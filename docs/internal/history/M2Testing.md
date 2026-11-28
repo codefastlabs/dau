@@ -1,6 +1,6 @@
 # M2 — Gõ thử trên máy thật
 
-Danh sách việc người dùng làm trên máy để kiểm chứng mốc M2. Kết quả ở đây là đầu vào để giải **câu hỏi mở A/B** (chi phí `selectedRange`) và câu hỏi **Chrome/Terminal** trong `Decisions.md`. Mọi ô kết quả để trống cho tới khi đo (N5); không chép kết quả vào giao diện hay website trước khi phiên chính tổng hợp và cập nhật `Decisions.md`.
+Danh sách việc gõ thử trên máy thật để kiểm chứng mốc M2, kèm kết quả. Người cần biết số đo nào đứng sau quyết định giữ cách A (chi phí `selectedRange`, D11) và sau câu hỏi Chrome/Terminal (D13, N4) đọc ở đây. Ô kết quả để trống cho tới khi đo (N5); kết quả chỉ vào giao diện hay website sau khi đã tổng hợp vào `Decisions.md`.
 
 ## 0. Chuẩn bị
 
@@ -38,13 +38,13 @@ Mỗi ứng dụng: mở một ô soạn thảo trống, gõ câu mẫu, ghi l�
 - **Gạch chân:** chữ đang gõ có bị gạch chân không. Dấu không dùng marked text ở M2, nên gạch chân (nếu có) là điều bất thường cần ghi lại.
 - **Nhảy chữ:** có ký tự bị lặp, mất, đảo thứ tự, con trỏ nhảy hoặc chữ bị thay sai chỗ không.
 
-Kết quả (30/10/2026): agent tự gõ câu mẫu qua System Events, 30 ms/phím, bản Debug. Số đo là phím có thay (n=12 mỗi app ở 5 app đầu), chép từ `docs/internal/Progress.md` mục "Số đo". "—" ở cột `count_unsupported`: lượt đo 29/10 không ghi riêng số này.
+Kết quả (30/10/2026): tự gõ câu mẫu qua System Events, 30 ms/phím, bản Debug. Số đo là phím có thay (n=12 mỗi app ở 5 app đầu); bảng gốc ở `docs/internal/history/LogM0ToM4.md` mục "Số đo". "—" ở cột `count_unsupported`: phép đo 29/10 không ghi riêng số này.
 
 | Ứng dụng | Bundle ID (cho `--app`) | Kết quả thực tế | Gạch chân? | Nhảy chữ? | `selectedRange` p50 / p99 (µs) | `count_unsupported` / `count_mismatch` | Ghi chú |
 |---|---|---|---|---|---|---|---|
-| TextEdit | `com.apple.TextEdit` | Đúng ở 30 ms/phím | Không | Không | 327 / 606 | — / 0 | `scripts/selftest-typing`, 29/10. Người dùng gõ tay 29/10 cũng đúng |
-| Safari (ô tìm kiếm + một ô soạn thảo trên web) | `com.apple.Safari` | Đúng ở 30 ms/phím | Không | Không | 622 / 1.057 | — / 0 | `scripts/selftest-typing`, 29/10. Người dùng gõ tay 29/10 cũng đúng |
-| Chrome (thanh địa chỉ + một ô soạn thảo trên web) | `com.google.Chrome` | Đúng ở 30 ms/phím | Không | Không ở 30 ms; có khi phím đến dồn | 415 / 694 | — / 0 | `scripts/selftest-typing`, 29/10. Sai khi phím đến cách nhau < 10 ms (app áp phím bất đồng bộ; M3 thử D13). Người dùng gõ tay 29/10 đúng |
+| TextEdit | `com.apple.TextEdit` | Đúng ở 30 ms/phím | Không | Không | 327 / 606 | — / 0 | `scripts/selftest-typing`, 29/10. Gõ tay 29/10 cũng đúng |
+| Safari (ô tìm kiếm + một ô soạn thảo trên web) | `com.apple.Safari` | Đúng ở 30 ms/phím | Không | Không | 622 / 1.057 | — / 0 | `scripts/selftest-typing`, 29/10. Gõ tay 29/10 cũng đúng |
+| Chrome (thanh địa chỉ + một ô soạn thảo trên web) | `com.google.Chrome` | Đúng ở 30 ms/phím | Không | Không ở 30 ms; có khi phím đến dồn | 415 / 694 | — / 0 | `scripts/selftest-typing`, 29/10. Sai khi phím đến cách nhau < 10 ms (app áp phím bất đồng bộ; M3 thử D13). Gõ tay 29/10 đúng |
 | Telegram (thay Slack) | `ru.keepcoder.Telegram` | "tôi yêu tiếng Việt, windows Sunrise car" | Không | Không | 240 / 1.670 | 0 / 0 | 30/10, tự gõ 30 ms/phím trong Saved Messages, chỉ gõ, không gửi. `insertText` p50 1.830 / p99 3.491 µs; cả phím có thay p50 2.171 / p99 5.313 µs; replace 12, pass 34 |
 | VS Code | `com.microsoft.VSCode` | Đúng ở 30 ms/phím | Không | Không ở 30 ms; có khi phím đến dồn | 230 / 885 | — / 0 | `scripts/selftest-typing`, 29/10. Sai khi phím đến cách nhau < 20 ms (Electron áp phím bất đồng bộ; M3 thử D13) |
 | Terminal | `com.apple.Terminal` | Đúng ở 30 ms/phím | Không | Không ở 30 ms; có khi phím đến dồn | 408 / 637 | — / 0 | `scripts/selftest-typing`, 29/10. Sai khi phím đến cách nhau < 10 ms (chờ shell echo; M3 thử D13) |
@@ -79,13 +79,13 @@ Các dòng cần chép vào bảng: `selectedRange_us` (chi phí của cách A),
 
 Làm trong TextEdit (và lặp lại ở ứng dụng nào có kết quả lạ ở mục 2).
 
-Kết quả (30/10/2026): agent tự gõ qua System Events. 9, 10 ĐẠT sau khi bỏ chế độ Anh. 16 (VoiceOver): hệ thống có đọc mỗi lần chuyển nguồn (người dùng, 30/10/2026); kiểm tên đọc đúng hoãn sang M7. Phần còn lại của 14 (xem biểu tượng V) hoãn sang M7 (người dùng chốt 30/10/2026). 3 bỏ qua (người dùng không cho gửi tin). Mong đợi của 6 và 10 đã sửa theo D4 × D20 (Decisions D20, 30/10/2026); kết quả ĐẠT ở M2 của hai dòng này là theo mong đợi cũ, trước khi có D20.
+Kết quả (30/10/2026): tự gõ qua System Events. 9, 10 ĐẠT sau khi bỏ chế độ Anh. 16 (VoiceOver): hệ thống có đọc mỗi lần chuyển nguồn (30/10/2026); kiểm tên đọc đúng hoãn sang M7. Phần còn lại của 14 (xem biểu tượng V) hoãn sang M7. 3 bỏ qua (không gửi tin nhắn thật). Mong đợi của 6 và 10 đã sửa theo D4 × D20 (Decisions D20, 30/10/2026); kết quả ĐẠT ở M2 của hai dòng này là theo mong đợi cũ, trước khi có D20.
 
 | # | Thao tác | Mong đợi | Kết quả |
 |---|---|---|---|
 | 1 | Gõ `hoaf`, rồi ⌫ | "hoà" rồi "hò" (D32) | ĐẠT: "hoà" → ⌫ → "hò" |
 | 2 | Gõ `windows` rồi nhấn Return | "windows" rồi xuống dòng | ĐẠT: lúc gõ hiện "ưindows", Return → "Windows⏎" (chữ hoa do TextEdit tự viết hoa đầu dòng, không phải Dấu) |
-| 3 | Trong Telegram (Saved Messages): gõ `carr` rồi nhấn Return | tin nhắn gửi đi là "car" (thay chữ xong trước khi Return được xử lý) | Bỏ qua: người dùng không cho gửi tin nhắn |
+| 3 | Trong Telegram (Saved Messages): gõ `carr` rồi nhấn Return | tin nhắn gửi đi là "car" (thay chữ xong trước khi Return được xử lý) | Bỏ qua: không gửi tin nhắn thật |
 | 4 | Gõ `to`, click chuột vào chỗ khác trong văn bản, gõ `o` | chỉ thêm "o" ở chỗ mới; chữ "to" cũ không đổi. Từ D20 (M3): nếu click ngay sau một chữ thì phím dấu kế tiếp có thể đặt dấu vào chữ đó (D4 × D20) | ĐẠT |
 | 5 | Gõ `tooi`, click vào chỗ khác, gõ `s` | chỉ thêm "s" ở chỗ mới; "tôi" cũ không đổi. Từ D20 (M3): click ngay sau một chữ thì "s" có thể đặt dấu vào chữ đó (D4 × D20) | ĐẠT |
 | 6 | Gõ `tooi`, nhấn ←, gõ `s` | D20 bật (mặc định): "tối" — ← chỉ xoá bộ đệm, không chặn D20; phím dấu đặt dấu vào chữ ngay trước con trỏ ("tô" → "tố"), "i" sau con trỏ giữ nguyên (D4 × D20). D20 tắt: thêm "s" ở vị trí con trỏ ("tôsi") | ĐẠT ở M2 theo mong đợi cũ (thêm "s", không bỏ dấu; trước khi có D20). Ghi chú: lần ← đầu sau một từ gõ dở bị macOS/TextEdit nuốt (với U.S. cũng vậy); lần ← thứ hai mới chạy, Dấu ghi log reset |
@@ -96,13 +96,13 @@ Kết quả (30/10/2026): agent tự gõ qua System Events. 9, 10 ĐẠT sau khi
 | 11 | Menu nguồn nhập liệu: có nhóm "Kiểu gõ" với Telex ✓ / VNI / Telex đơn giản và mục "Mở cài đặt Bàn phím…" | đúng như mô tả, chữ có dấu, tên "Dấu" | ĐẠT: Kiểu gõ Telex ✓ / VNI / Telex đơn giản, "Cài đặt Dấu…", "Mở cài đặt Bàn phím…"; chữ có dấu đúng |
 | 12 | Chọn VNI trong menu, gõ `to6i` | "tôi"; mở menu lại thấy VNI ✓. Chọn lại Telex sau khi thử | ĐẠT: `to6i` → "tôi", menu VNI ✓, đã chọn lại Telex |
 | 13 | Bấm "Mở cài đặt Bàn phím…" | Cài đặt hệ thống mở đúng mục Bàn phím (N4) | ĐẠT |
-| 14 | Biểu tượng trên thanh menu khi chọn Dấu; danh sách "+" của Nguồn đầu vào | "V" đơn sắc, đổi màu theo nền sáng/tối. Dấu chỉ có "Dấu – Tiếng Việt" trong nhóm Tiếng Việt, không có "Dấu – Tiếng Anh" ở nhóm Tiếng Anh (D2) | Một phần: không chụp được thanh menu; bundle khai báo biểu tượng V. Danh sách "+": TIS sau khi cài bản 72dc03c/1da2cfe chỉ còn nguồn `….Dau.vi` (30/10/2026, imk-dev đọc bằng `TISCreateInputSourceList`); xem bằng mắt hoãn sang M7. Phần xem biểu tượng V hoãn sang M7 (người dùng chốt 30/10/2026) |
+| 14 | Biểu tượng trên thanh menu khi chọn Dấu; danh sách "+" của Nguồn đầu vào | "V" đơn sắc, đổi màu theo nền sáng/tối. Dấu chỉ có "Dấu – Tiếng Việt" trong nhóm Tiếng Việt, không có "Dấu – Tiếng Anh" ở nhóm Tiếng Anh (D2) | Một phần: không chụp được thanh menu; bundle khai báo biểu tượng V. Danh sách "+": TIS sau khi cài bản 72dc03c/1da2cfe chỉ còn nguồn `….Dau.vi` (30/10/2026, đọc bằng `TISCreateInputSourceList`); xem bằng mắt hoãn sang M7. Phần xem biểu tượng V hoãn sang M7 |
 | 15 | Mở bảng Emoji (fn/🌐 E hoặc ⌃⌘Space), chèn một emoji, gõ tiếp `tooi` | không treo, không mất chữ (D18) | ĐẠT: "❤️ tôi", không treo |
-| 16 | Bật VoiceOver (⌘F5), chuyển "Dấu – Tiếng Việt" ↔ ABC bằng phím tắt nguồn nhập liệu | hệ thống tự đọc tên nguồn; Dấu không đọc thêm (D17). Hệ thống không đọc thì ghi lại để xét lại D17 | ĐẠT phần chính (người dùng, 30/10/2026): mỗi lần chuyển nguồn bằng ⌃Space hệ thống có đọc, Dấu không đọc thêm (đúng D17). Chưa xác nhận đọc đúng tên "Dấu – Tiếng Việt" (người dùng không nghe rõ): kiểm ở M7 |
+| 16 | Bật VoiceOver (⌘F5), chuyển "Dấu – Tiếng Việt" ↔ ABC bằng phím tắt nguồn nhập liệu | hệ thống tự đọc tên nguồn; Dấu không đọc thêm (D17). Hệ thống không đọc thì ghi lại để xét lại D17 | ĐẠT phần chính (30/10/2026): mỗi lần chuyển nguồn bằng ⌃Space hệ thống có đọc, Dấu không đọc thêm (đúng D17). Chưa xác nhận đọc đúng tên "Dấu – Tiếng Việt" (chưa nghe rõ): kiểm ở M7 |
 | 17 | Gõ ở ô mật khẩu (ví dụ ô mật khẩu trong Safari) | ghi lại hành vi (macOS thường tự chuyển bàn phím ASCII ở ô bảo mật) | Ghi lại: ở ô bảo mật macOS giữ `com.apple.keylayout.US`, Dấu không nhận phím nào |
 
 ## 5. Gửi lại
 
-Gửi lại bảng ở mục 2 và 4 (có thể chép nguyên văn kết quả `perf-report.sh`). Phiên chính dùng số liệu này để:
-- quyết định giữ cách A hay chuyển sang cách B (câu hỏi mở A/B) và ghi số đo vào `Decisions.md` / `Progress.md`;
-- quyết định ứng dụng nào cần gạch chân (D13) và trả lời câu hỏi Chrome/Terminal (không xin quyền Accessibility, N4).
+Bảng ở mục 2 và 4 (có thể chép nguyên văn kết quả `perf-report.sh`) là đầu vào để:
+- chọn giữ cách A hay chuyển sang cách B (kết quả: cách A) và ghi số đo vào `Decisions.md` và nhật ký của mốc;
+- chọn ứng dụng nào cần gạch chân (D13) và trả lời câu hỏi Chrome/Terminal (không xin quyền Accessibility, N4).

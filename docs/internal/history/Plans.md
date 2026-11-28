@@ -1,40 +1,40 @@
 # Kế hoạch của các mốc đã đóng
 
-Chép nguyên từ `docs/internal/Progress.md` khi sắp xếp lại tài liệu (03/11/2026). Kết quả từng việc nằm ở nhật ký của mốc đó trong `docs/internal/history/`.
+Kế hoạch ban đầu của từng mốc đã đóng: mốc đặt ra việc gì và theo thứ tự nào. Người cần so điều đã dự định với điều đã làm đọc ở đây; kết quả từng việc nằm ở nhật ký của mốc đó trong `docs/internal/history/`.
 
 ## M0 + M1
-| Việc | Agent | Song song |
-|---|---|---|
-| M0: git init, .gitignore, LICENSE, README, project.yml, khung 2 app + 2 package, build Debug universal | release-eng | với M1-nghiên cứu |
-| M1a: clone OpenKey ra /tmp, viết `docs/internal/research/OpenKeyNotes.md` | researcher | với M0 |
-| M1b: engine Telex + test (sau M1a, đối chiếu mâu thuẫn trước) | engine-dev | sau M1a |
-| M1c: VNI, Telex đơn giản, gõ tắt phụ âm, test hiệu năng | engine-dev | sau M1b |
-| Kiểm toán M0, M1 | auditor | cuối mỗi mốc |
+| Việc | Thứ tự |
+|---|---|
+| M0: git init, .gitignore, LICENSE, README, project.yml, khung 2 app + 2 package, build Debug universal | song song với phần nghiên cứu của M1 |
+| M1a: clone OpenKey ra /tmp, viết `docs/internal/research/OpenKeyNotes.md` | song song với M0 |
+| M1b: engine Telex + test (đối chiếu mâu thuẫn trước) | sau M1a |
+| M1c: VNI, Telex đơn giản, gõ tắt phụ âm, test hiệu năng | sau M1b |
+| Kiểm toán M0, M1 | cuối mỗi mốc |
 
 ## M3 (30/10/2026)
-| # | Việc | Agent | Song song |
-|---|---|---|---|
-| T1 | Chế độ gạch chân D13 (`setMarkedText`, chốt chữ khi kết thúc từ/reset), bật theo quy tắc người dùng; đo thử ở Chrome, VS Code, Terminal với phím dồn (0/5/10 ms) | imk-dev | cùng T5 |
-| T5 | Khung `docs/internal/Compatibility.md`: danh sách app cần thử (app phổ biến ở VN, app đã cài trên máy), cột kết quả, cách thử | researcher | cùng T1 |
-| T2 | D20 "Thêm dấu cho từ đã gõ" ở bộ gõ (đọc chữ trước con trỏ bằng `attributedSubstring` khi bộ đệm rỗng, `seed`); reset khi đổi nguồn không qua `activateServer`; rà D18 | imk-dev | sau T1 (cùng file controller) |
-| T3 | Danh sách tương thích có sẵn trong bản build (D7, D13): model ở DauShared, bộ gõ đọc, app hiện "Đề xuất"; nội dung theo kết quả T1 | imk-dev + app-ui-dev | sau T1 |
-| T4 | Mở lại giao diện đã làm xong (lựa chọn gạch chân, công tắc D20), bỏ ô trống M3 tương ứng | app-ui-dev | sau T2, T3 |
-| T6 | Chạy ma trận tương thích trên máy, ghi tự sửa chính tả (D4) | phiên chính + agent GUI | sau T4 |
-| T7 | VoiceOver đọc tên nguồn (D17), biểu tượng V | người dùng | bất kỳ lúc nào |
-| T8 | Kiểm toán M3 | auditor | cuối |
+| # | Việc | Thứ tự |
+|---|---|---|
+| T1 | Chế độ gạch chân D13 (`setMarkedText`, chốt chữ khi kết thúc từ/reset), bật theo quy tắc của người dùng; đo thử ở Chrome, VS Code, Terminal với phím dồn (0/5/10 ms) | cùng T5 |
+| T5 | Khung `docs/internal/Compatibility.md`: danh sách app cần thử (app phổ biến ở VN, app đã cài trên máy), cột kết quả, cách thử | cùng T1 |
+| T2 | D20 "Thêm dấu cho từ đã gõ" ở bộ gõ (đọc chữ trước con trỏ bằng `attributedSubstring` khi bộ đệm rỗng, `seed`); reset khi đổi nguồn không qua `activateServer`; rà D18 | sau T1 (cùng file controller) |
+| T3 | Danh sách tương thích có sẵn trong bản build (D7, D13): model ở DauShared, bộ gõ đọc, app hiện "Đề xuất"; nội dung theo kết quả T1 | sau T1 |
+| T4 | Mở lại giao diện đã làm xong (lựa chọn gạch chân, công tắc D20), bỏ ô trống M3 tương ứng | sau T2, T3 |
+| T6 | Chạy ma trận tương thích trên máy, ghi tự sửa chính tả (D4) | sau T4 |
+| T7 | VoiceOver đọc tên nguồn (D17), biểu tượng V | bất kỳ lúc nào |
+| T8 | Kiểm toán M3 | cuối |
 
 ## M5 (30/10/2026)
-| # | Việc | Agent | Song song |
-|---|---|---|---|
-| T1 | Trả lời câu hỏi mở: `TISRegisterInputSource`/`TISEnableInputSource` từ app chủ có cần người dùng xác nhận, có phải đăng xuất lần đầu không; app chủ có sandbox chép được bộ gõ vào `~/Library/Input Methods` không (temporary-exception); cách các bộ gõ mở cài/gỡ; danh sách bundle ID bộ gõ tiếng Việt cũ | researcher | cùng T2 |
-| T2 | Giao diện onboarding 3 bước theo artboard (OnboardingConflict, OnboardingEnable, Onboarding), dịch vụ cài/bật/phát hiện để giao diện gọi qua protocol, hiện đúng phím tắt hệ thống | app-ui-dev | cùng T1 |
-| T3 | Dịch vụ cài đặt thật: chép bộ gõ nhúng sẵn, đăng ký, bật (người dùng bấm, N4) có Hoàn tác, nâng cấp bản mới (dừng tiến trình cũ), gỡ cài đặt (D16, sheet xác nhận) | imk-dev (+ app-ui-dev nối giao diện) | sau T1 |
-| T4 | ~~Thử trên máy: gỡ bản Debug hiện tại rồi chạy onboarding từ đầu~~ — bỏ (người dùng chốt 04/11/2026). Phần gỡ qua app rồi chạy onboarding từ đầu đã làm 04/11 với bản Release (nhật ký 04/11); không thử trên tài khoản macOS mới | — | — |
-| T5 | Kiểm toán M5 | auditor | cuối |
+| # | Việc | Thứ tự |
+|---|---|---|
+| T1 | Trả lời câu hỏi mở: `TISRegisterInputSource`/`TISEnableInputSource` từ app chủ có cần người dùng xác nhận, có phải đăng xuất lần đầu không; app chủ có sandbox chép được bộ gõ vào `~/Library/Input Methods` không (temporary-exception); cách các bộ gõ mở cài/gỡ; danh sách bundle ID bộ gõ tiếng Việt cũ | cùng T2 |
+| T2 | Giao diện onboarding 3 bước theo artboard (OnboardingConflict, OnboardingEnable, Onboarding), dịch vụ cài/bật/phát hiện để giao diện gọi qua protocol, hiện đúng phím tắt hệ thống | cùng T1 |
+| T3 | Dịch vụ cài đặt thật: chép bộ gõ nhúng sẵn, đăng ký, bật (người dùng bấm, N4) có Hoàn tác, nâng cấp bản mới (dừng tiến trình cũ), gỡ cài đặt (D16, sheet xác nhận); nối giao diện | sau T1 |
+| T4 | ~~Thử trên máy: gỡ bản Debug hiện tại rồi chạy onboarding từ đầu~~ — bỏ ngày 04/11/2026. Phần gỡ qua app rồi chạy onboarding từ đầu đã làm 04/11 với bản Release (nhật ký 04/11); không thử trên tài khoản macOS mới | — |
+| T5 | Kiểm toán M5 | cuối |
 
 ## M6 (09/11/2026)
 
-Chép từ `docs/internal/Roadmap.md` khi đóng M6 (16/11/2026).
+Kế hoạch M6 như ghi khi đóng mốc (16/11/2026).
 
 - Tự gửi phím 20 phím/giây vào trang thử trong Safari, Chrome và VS Code trong khi CPU đầy và `memory_pressure` đang chạy (`scripts/selftest/load/heavy.sh`).
   - Không gõ vào Telegram: script sẽ gõ vào một cuộc trò chuyện thật.
@@ -43,18 +43,18 @@ Chép từ `docs/internal/Roadmap.md` khi đóng M6 (16/11/2026).
 - Chỉ số và ngưỡng: D42 (Ngưỡng hiệu năng).
 - Đối chứng là bộ gõ Telex có sẵn của macOS trong cùng điều kiện: chữ của nó dưới tải so với chữ của chính nó lúc rảnh.
   - Không so với bàn phím U.S.: nó ra nguyên chuỗi phím và không có log từng phím, nên không cho số nào để so.
-  - Không so với OpenKey ở mốc này: phải cài phần mềm ngoài và người dùng phải cấp quyền Accessibility.
-- Phần còn lại của ma trận tương thích (app chưa đo, bài click và mũi tên rồi gõ tiếp, tự sửa chính tả của macOS) chuyển sang sau bản thử đầu: người thử báo lỗi thay cho đo trước (người dùng chọn 13/11/2026). Danh sách app chưa đo: [`docs/internal/Compatibility.md`](../Compatibility.md) mục 7.
+  - Không so với OpenKey ở mốc này: phải cài phần mềm ngoài và cấp quyền Accessibility.
+- Phần còn lại của ma trận tương thích (app chưa đo, bài click và mũi tên rồi gõ tiếp, tự sửa chính tả của macOS) chuyển sang sau bản thử đầu: người thử báo lỗi thay cho đo trước. Danh sách app chưa đo: [`docs/internal/Compatibility.md`](../Compatibility.md) mục 7.
 - Xong khi:
   - `heavy.sh` chạy trọn một lượt, đạt ngưỡng D42 ở mọi ô, đối chứng hợp lệ: đạt 12/11/2026 (máy đang bận, một lượt; nhật ký [`docs/internal/history/LogM6.md`](LogM6.md) 12/11);
   - kiểm toán ĐẠT: 16/11/2026.
 
 ## Lần thử cài Dấu thật trên máy sạch (kế hoạch 03/11/2026, bỏ 04/11/2026)
 
-Chuyển từ mục 7.2–7.5 của `docs/internal/research/InputMethodInstall.md` ngày 10/11/2026. Lần thử này không chạy; số mục dẫn trong phần dưới là số mục của file đó.
+Kế hoạch lấy từ mục 7.2–7.5 của `docs/internal/research/InputMethodInstall.md`. Lần thử không chạy; số mục dẫn trong phần dưới là số mục của file đó.
 
 ### 7.2 Chuẩn bị (một lần)
-1. Tạo tài khoản macOS mới (chưa từng cài Dấu hay biến thể nào), đăng nhập, chờ khoảng một phút cho phiên ổn định. Lý do ghi ở `docs/internal/Progress.md` 02/11/2026: chỉ dịch vụ nguồn nhập liệu ghi được `com.apple.inputsources`, nên muốn máy sạch thật thì dùng tài khoản mới (mục 2.6). Không cài gì vào `~/Library/Input Methods` trước.
+1. Tạo tài khoản macOS mới (chưa từng cài Dấu hay biến thể nào), đăng nhập, chờ khoảng một phút cho phiên ổn định. Lý do: chỉ dịch vụ nguồn nhập liệu ghi được `com.apple.inputsources`, nên muốn máy sạch thật thì dùng tài khoản mới (mục 2.6). Không cài gì vào `~/Library/Input Methods` trước.
 2. Chạy `scripts/dev/clean-dau.sh` (không tham số, chỉ liệt kê) làm mốc "không có Dấu".
 3. Mở Terminal thứ hai chạy nhật ký liên tục, ghi vào file có giờ:
    `/usr/bin/log stream --info --debug --style compact --predicate 'process IN {"imklaunchagent","TextInputMenuAgent","TextInputSwitcher","keyboardservicesd","CursorUIViewService","cfprefsd","KeyboardSettings"} OR eventMessage CONTAINS[c] "inputsource" OR eventMessage CONTAINS[c] "codefastlabs.dau"' > ~/dau-t4-log.txt`
@@ -83,7 +83,7 @@ Mẫu ghi một dòng cho mỗi bước: `bước | mã trả về Register/Enab
 
 ### 7.5 Cách đọc kết quả
 - **Đối chứng đã HIỆN ngay (không đăng xuất):** câu trả lời cho Dấu là "không cần" trên bản macOS đó; ghi bản macOS.
-- **Chỉ bước đăng xuất làm hiện:** xác nhận kết luận của Apple DTS cho Dấu; đề xuất làm hướng dựng lại ảnh chụp và hướng "đã bật, chờ đăng xuất" (mục 7.1, chờ người dùng quyết) và đóng việc này.
+- **Chỉ bước đăng xuất làm hiện:** xác nhận kết luận của Apple DTS cho Dấu; đề xuất làm hướng dựng lại ảnh chụp và hướng "đã bật, chờ đăng xuất" (mục 7.1, chờ quyết) và đóng việc này.
 - **Đối chứng hiện trong "+" nhưng nguồn vẫn không bật được** (bật từ app trả 0, mục cha còn `enabled=0`, hoặc người dùng thêm bằng "+" rồi vẫn không dùng được): đây là hành vi của Enable ở mục 2.2, không phải câu trả lời cho câu hỏi về đăng xuất.
   - Ghi riêng hai kết quả ("có hiện trong '+'" và "bật được"). Nút "Bật Dấu" vẫn không được hứa bật được (mục 6.1 điểm 1).
 - **Máy vẫn còn mục Dấu cũ** (`scripts/dev/clean-dau.sh` không tham số báo `AppleEnabledThirdPartyInputSources` còn mục Dấu, hoặc Dấu "tự có sẵn" ngay sau đăng nhập): kết quả không dùng được để trả lời câu hỏi về đăng xuất, vì chỉ tài khoản macOS mới là sạch thật (mục 7.2, 2.6); làm lại trên tài khoản mới.
