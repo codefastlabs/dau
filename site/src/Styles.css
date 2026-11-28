@@ -9,6 +9,9 @@
   --color-ink: #10285a;
   --color-charcoal: #1d1d1f;
   --color-vermilion: #e0533d;
+  /* Seasonal decorations only (docs/Brand.md, Vàng mai): the plum blossom and its darker centre. */
+  --color-mai: #f5c33b;
+  --color-mai-dark: #b8741a;
   --color-ink-soft: #1b3a78;
   --color-ink-pale: #afc2e8;
   --color-white: #ffffff;

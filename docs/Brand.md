@@ -58,11 +58,14 @@ Các artboard "Nhận diện – …", "Ảnh chia sẻ Open Graph" và "Ảnh x
 | Tên | Mã | Dùng cho |
 |---|---|---|
 | Mực | `#10285A` (Tối: `#0B0F1A`) | Màu nền biểu tượng, nền ảnh chia sẻ và màu nhấn trên website. |
-| Son | `#E0533D` | Màu này chỉ dùng cho dấu sắc trong biểu tượng, không dùng cho nút, chữ hay nền. |
+| Son | `#E0533D` | Dấu sắc trong biểu tượng và, ở hình trang trí theo mùa của website, phong bao lì xì. Không dùng cho nút, chữ hay nền. |
 | Giấy | `#F6F1E7` | Màu chữ trên nền Mực và màu nền website. |
 | Than | `#1D1D1F` | Màu chữ chính. |
 | Chì | `#2C2F35` (Tối: `#1A1B1F`) | Màu này chỉ dùng cho nền biểu tượng bản phát triển. |
+| Vàng mai | `#F5C33B` | Chỉ dùng cho cánh hoa mai và chấm nhỏ trong hình trang trí theo mùa của website (chủ đề Tết ở mục Góp sức), kèm một màu tối hơn `#B8741A` cho nhị hoa. Không dùng cho nút, chữ hay nền, và không thay Hổ phách. |
 | Hổ phách | `#F2B705` (Tối: `#D9A400`) | Màu này chỉ dùng cho dải góc của biểu tượng bản phát triển, không dùng cho nút, chữ hay nền. |
+
+**Hình trang trí theo mùa** (Giáng sinh, Tết Dương lịch, Tết Nguyên đán) là ngoại lệ có giới hạn của bảng màu: Vàng mai và Son chỉ nằm trong hình minh hoạ của dải trên thẻ ủng hộ, không bao giờ làm chữ, nút hay nền. Chủ đề Giáng sinh và Tết Dương lịch chỉ dùng Mực, Giấy và Mực nhạt `#AFC2E8`.
 
 App dùng màu và phông của hệ thống (D9). Bảng màu này dành cho biểu tượng, website, ảnh chia sẻ và tài liệu.
 

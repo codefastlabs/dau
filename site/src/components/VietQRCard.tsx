@@ -20,6 +20,7 @@ const chipAmounts = [20_000, 50_000, 100_000, 200_000] as const;
 const maxAmountTextLength = maxAmountDigits + 4;
 
 const pngPixels = 1024;
+const pngFileName = "Dau-VietQR.png";
 
 function moneyFormat(locale: Locale) {
   return new Intl.NumberFormat(locale === "vi" ? "vi-VN" : "en-US");
@@ -79,13 +80,35 @@ function sceneToPng(scene: QrScene): Promise<Blob> {
   );
 }
 
-async function downloadPng(scene: QrScene) {
-  const url = URL.createObjectURL(await sceneToPng(scene));
+function downloadBlob(blob: Blob) {
+  const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = "Dau-VietQR.png";
+  link.download = pngFileName;
   link.click();
   URL.revokeObjectURL(url);
+}
+
+async function downloadPng(scene: QrScene) {
+  downloadBlob(await sceneToPng(scene));
+}
+
+/**
+ * Hands the PNG to the system share sheet where the browser offers one for files (a phone's
+ * "save image" lives there), and downloads it otherwise or when sharing is refused.
+ */
+async function savePng(scene: QrScene) {
+  const blob = await sceneToPng(scene);
+  const file = new File([blob], pngFileName, { type: "image/png" });
+  if (navigator.canShare?.({ files: [file] })) {
+    try {
+      await navigator.share({ files: [file] });
+      return;
+    } catch (error) {
+      if (error instanceof DOMException && error.name === "AbortError") return;
+    }
+  }
+  downloadBlob(blob);
 }
 
 const labelClass = "text-sm font-bold text-ink";
@@ -94,6 +117,9 @@ const inputClass =
   "box-border block h-12 w-full rounded-xl border-[1.5px] border-ink/35 bg-white px-3.5 font-[inherit] text-base text-ink";
 const downloadClass =
   "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border-[1.5px] border-ink bg-transparent px-[22px] font-[inherit] text-[15px] font-bold text-ink no-underline";
+
+const saveClass =
+  "inline-flex min-h-[52px] w-full cursor-pointer items-center justify-center rounded-full border-0 bg-ink px-[22px] font-[inherit] text-base font-bold text-paper";
 
 /**
  * The VietQR card (D39): amount chips, a free amount field, the name for the thank-you, and a
@@ -190,11 +216,21 @@ export function VietQRCard({ locale, messages }: { locale: Locale; messages: Mes
         </p>
       </div>
       <div className="flex flex-wrap items-center gap-5 border-t border-ink/14 pt-[18px]">
-        <div className="flex flex-none flex-col items-center gap-3">
+        <div className="flex flex-none flex-col items-center gap-3 max-[640px]:w-full">
           <QrSvg scene={scene} label={t.vietQRAlt} />
-          <button type="button" onClick={() => void downloadPng(scene)} className={downloadClass}>
+          <button
+            type="button"
+            onClick={() => void downloadPng(scene)}
+            className={`${downloadClass} max-[640px]:hidden`}
+          >
             {t.vietQRDownload}
           </button>
+          <div className="hidden w-full flex-col gap-2.5 max-[640px]:flex">
+            <button type="button" onClick={() => void savePng(scene)} className={saveClass}>
+              {t.vietQRSave}
+            </button>
+            <p className={`${hintClass} text-center`}>{t.vietQRSaveHint}</p>
+          </div>
         </div>
         <dl aria-live="polite" className="m-0 flex min-w-0 flex-[1_1_180px] flex-col gap-2.5">
           {labelledRows.map(([label, value]) => (

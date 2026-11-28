@@ -460,7 +460,7 @@ Gõ tắt w → qu chỉ có ở VNI. Với Telex, w ở đầu từ luôn là �
 
 ### D25. Nhận diện
 
-- Biểu tượng là chữ "ấ" màu Giấy trên nền Mực, riêng dấu sắc màu Son. Logo chữ "Dấu" dùng phông Be Vietnam Pro, một màu. Màu Son chỉ dùng trong biểu tượng, còn app vẫn dùng phông và màu hệ thống (D9 (Giao diện)).
+- Biểu tượng là chữ "ấ" màu Giấy trên nền Mực, riêng dấu sắc màu Son. Logo chữ "Dấu" dùng phông Be Vietnam Pro, một màu. Màu Son dùng trong biểu tượng và, ở hình trang trí theo mùa của website, cho phong bao lì xì (`docs/Brand.md`, bảng màu); app vẫn dùng phông và màu hệ thống (D9 (Giao diện)).
 - **Biểu tượng theo loại bản** (các loại bản ở D7 (Cập nhật và loại bản dựng)):
   - Biểu tượng chuẩn chỉ có ở bản phát hành, chọn bằng một cờ build mà chỉ quy trình phát hành trên CI đặt. Mặc định, tức mọi bản phát triển (Debug, Release tự dựng, bản người khác build), dùng biểu tượng **bản phát triển**.
   - Biểu tượng bản phát triển giữ chữ "ấ", đổi nền và có thêm một dấu hiệu bằng hình, để vẫn nhận ra khi macOS bỏ màu (kiểu Trong suốt, Phủ màu của Icon Composer). Biểu tượng đó có **nền Chì, dải chéo màu Hổ phách ở góc dưới phải**. Biểu tượng không có chữ, không dùng Son cho dải và không đảo màu.
@@ -478,6 +478,7 @@ Gõ tắt w → qu chỉ có ở VNI. Với Telex, w ở đầu từ luôn là �
 - Kênh Beta dùng biểu tượng chuẩn vì người dùng Beta là người dùng thật. Đổi biểu tượng mỗi lần đổi kênh chỉ gây rối.
 - Bản phát hành ghi số build trong ngoặc vì người dùng không đọc được commit. Số build tăng dần nên so được bản nào mới hơn và trùng chữ với cửa sổ cập nhật: khi bản mới và bản đang chạy cùng số hiển thị, Sparkle tự ghi số build sau cả hai (`SPUStandardVersionDisplay`, Sparkle 2.10.1). Bản phát triển giữ commit vì người đọc cần biết bản dựng từ đâu.
 - Không có dòng "Bản phát triển", vì người thấy bản phát triển là người phát triển. Biểu tượng cùng commit trong ngoặc đã cho biết loại bản. Bản Release không ghi "Release" vì đó là trạng thái bình thường. Debug là ngoại lệ (log mỗi phím, `get-task-allow`, D8) nên mới cần ghi.
+- Hình trang trí theo mùa của website dùng Son cho phong bao lì xì và một màu mới, Vàng mai, cho hoa mai, vì chủ đề Tết cần hai màu quen thuộc đó để người đọc nhận ra ngay. Ngoại lệ chỉ nằm trong hình minh hoạ của dải trên thẻ ủng hộ, không bao giờ làm chữ, nút hay nền, và không dùng Hổ phách. Chủ dự án giao quyết định màu này cho phiên chính ngày 29/11/2026.
 
 **Xem thêm:** màu và artboard ở [`docs/Brand.md`](Brand.md).
 

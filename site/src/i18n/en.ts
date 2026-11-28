@@ -307,6 +307,13 @@ export const en = {
       "This goes into the transfer message without accents, because banks accept only plain letters. Leave it empty and Dấu won’t name you.",
     vietQRAlt: "VietQR code for the bank transfer",
     vietQRDownload: "Download QR code",
+    vietQRSave: "Save QR code as an image",
+    vietQRSaveHint:
+      "After saving: open your banking app, choose to scan a QR code, then pick the image you just saved.",
+    seasonChristmas:
+      "Wishing you a peaceful Christmas. Here’s to typing Vietnamese with every mark in place.",
+    seasonNewYear: "Happy New Year! A new year of typing Vietnamese with every mark in place.",
+    seasonTet: "Happy Tết! May your Vietnamese this spring come with every mark in place.",
     vietQRRecipient: "Recipient",
     vietQRBank: "Bank",
     vietQRAmount: "Amount",
