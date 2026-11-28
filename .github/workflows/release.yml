@@ -1,7 +1,7 @@
 # Before building (signed mode) or promoting, the scripts check that the tagged commit is on
 # origin/main and passed the Test workflow (scripts/release/check-release-gate.sh); the whole
 # history is fetched for that.
-# Release: two paths by tag (docs/Releasing.md, "Phát hành một tag").
+# Release: two paths by tag (docs/internal/Releasing.md, "Phát hành một tag").
 # - vX.Y.Z-beta.N builds Dấu with scripts/release/build-release.sh and makes a DRAFT GitHub
 #   pre-release with the DMG, the dSYMs and the updated appcast. Nothing is published and the
 #   appcast on the site is not touched.
@@ -116,7 +116,7 @@ jobs:
           flags=(--draft --title "Dấu ${{ steps.build.outputs.label }}" --notes-file "${{ steps.build.outputs.notes }}" --generate-notes)
           case "$GITHUB_REF_NAME" in *-beta.*) flags+=(--prerelease) ;; esac
           files=("${{ steps.build.outputs.dmg }}" "${{ steps.build.outputs.dsyms }}" "${{ steps.build.outputs.checksums }}")
-          # The updated appcast and Checksums.json are release assets, not published: docs/Releasing.md.
+          # The updated appcast and Checksums.json are release assets, not published: docs/internal/Releasing.md.
           if [ -n "${{ steps.build.outputs.appcast }}" ]; then files+=("${{ steps.build.outputs.appcast }}"); fi
           gh release create "$GITHUB_REF_NAME" "${flags[@]}" "${files[@]}"
 

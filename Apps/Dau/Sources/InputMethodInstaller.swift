@@ -4,7 +4,7 @@ import DauShared
 import Security
 import os
 
-// The real `InputMethodInstaller` (D14, D16, D37; docs/research/InputMethodInstall.md
+// The real `InputMethodInstaller` (D14, D16, D37; docs/internal/research/InputMethodInstall.md
 // sections 1–6). It talks to the system through narrow interfaces, so the order of
 // operations and every failure path are tested with fakes
 // (Apps/Dau/Tests/DauAppTests/InputMethodInstallerTests.swift):
@@ -106,7 +106,7 @@ protocol InputMethodProcesses: AnyObject {
     func forceQuit(bundleID: String)
 }
 
-/// What "Turn On Dấu" and uninstall need from System Settings (D37, docs/research/InputMethodInstall.md
+/// What "Turn On Dấu" and uninstall need from System Settings (D37, docs/internal/research/InputMethodInstall.md
 /// sections 2 and 5): the enable request is only handled when System Settings has to open the
 /// Keyboard extension, and its input source cache must be rebuilt to drop a removed source.
 @MainActor
@@ -133,7 +133,7 @@ struct InputSourceCacheCounts: Equatable, Sendable {
     var failed = 0
 }
 
-/// The input source list caches of every app (D37; docs/research/InputMethodInstall.md section 3).
+/// The input source list caches of every app (D37; docs/internal/research/InputMethodInstall.md section 3).
 /// Each sandboxed app (System Settings' Keyboard
 /// extension too) keeps `com.apple.IntlDataCache.le*` in its own folder of the user cache
 /// folder and uses it as is, even after a relaunch; a missing cache is rebuilt from disk
@@ -399,7 +399,7 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
         // System Settings' input source cache still holds the removed bundle: the "+"
         // list keeps a row without a name (and TIS keeps listing it) until the cache is
         // rebuilt, otherwise only a logout rebuilds it. Deleting it makes System Settings rebuild
-        // it at once (D37, docs/research/InputMethodInstall.md section 5.1).
+        // it at once (D37, docs/internal/research/InputMethodInstall.md section 5.1).
         let cache = settings.clearKeyboardCache()
         installLogger.notice("event=uninstall-cache-cleared removed=\(cache.removed) failed=\(cache.failed)")
 

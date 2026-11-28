@@ -3,7 +3,7 @@
 
 /// A short run of Unicode scalars stored inline in a `SIMD32<UInt32>`.
 ///
-/// Inline SIMD storage: no allocation per key (docs/Architecture.md, "DauEngine"; D33).
+/// Inline SIMD storage: no allocation per key (docs/internal/Architecture.md, "DauEngine"; D33).
 /// `InlineArray` needs macOS 26, Dấu targets macOS 14 (D1).
 ///
 /// Capacity 32 covers the largest text the engine ever emits: a restore of the

@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Regenerates the background of the Dấu disk image window (docs/Brand.md "File cần xuất").
+# Regenerates the background of the Dấu disk image window (docs/internal/Brand.md "File cần xuất").
 # Side effects: builds, writes repo files
 #
 #   scripts/assets/make-dmg-background.sh

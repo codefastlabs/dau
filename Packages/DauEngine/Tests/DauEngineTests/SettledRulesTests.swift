@@ -2,7 +2,7 @@ import Testing
 import DauEngine
 
 /// Group 8 — rules settled from the comparison with other input
-/// methods' test inputs (docs/research/external-test-inputs/README.md section 2: the
+/// methods' test inputs (docs/internal/research/external-test-inputs/README.md section 2: the
 /// former classes D and E). Expected values follow Vietnamese orthography and Decisions.md, never
 /// another input method's output (D10).
 @Suite("8. Settled rules")

@@ -1,7 +1,7 @@
 # The website (site/, D45): type check, lint, format, build with the output check, Lighthouse CI.
 # main has no branch protection, so this reports a broken commit rather than blocking it; the layer
 # that blocks is Vercel keeping the last good deployment when `pnpm build` fails
-# (docs/research/WebsiteStack.md, section 3). No secrets are used: npm packages never run next to
+# (docs/internal/research/WebsiteStack.md, section 3). No secrets are used: npm packages never run next to
 # a signing key.
 name: Site
 
@@ -69,7 +69,7 @@ jobs:
           if-no-files-found: ignore
 
   # After a production deployment, the appcast the domain serves must be the bytes of the
-  # deployed commit (docs/research/WebsiteStack.md, section 3, "Cách bảo vệ" item 4).
+  # deployed commit (docs/internal/research/WebsiteStack.md, section 3, "Cách bảo vệ" item 4).
   appcast:
     if: >-
       github.event_name == 'deployment_status' &&

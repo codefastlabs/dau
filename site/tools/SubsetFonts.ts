@@ -1,5 +1,5 @@
 // Cuts Be Vietnam Pro down to the characters of the page before `vite build`
-// (docs/research/WebsiteStack.md, section 4). Writes src/fonts/: one woff2 per weight and
+// (docs/internal/research/WebsiteStack.md, section 4). Writes src/fonts/: one woff2 per weight and
 // Fontsource subset, Fonts.css and Charset.txt, the characters the cut font draws.
 
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";

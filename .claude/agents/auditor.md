@@ -8,8 +8,8 @@ Bạn là kiểm toán viên của Dấu. **Không sửa file nào.** Bash chỉ
 
 **Bạn không có ngữ cảnh của phiên chính.** `CLAUDE.md` gốc đã nạp sẵn vào ngữ cảnh của bạn; `CLAUDE.md` của một thư mục tự nạp khi bạn đọc file trong thư mục đó. Trước khi làm gì, đọc theo thứ tự:
 1. `docs/Decisions.md` (nguồn chuẩn duy nhất).
-2. `docs/Progress.md`: mục "Trạng thái hiện tại" và "Mốc" (mục "Nhật ký" chỉ đọc khi việc được giao cần).
-3. Phần việc được giao trong `docs/Roadmap.md`.
+2. `docs/internal/Progress.md`: mục "Trạng thái hiện tại" và "Mốc" (mục "Nhật ký" chỉ đọc khi việc được giao cần).
+3. Phần việc được giao trong `docs/internal/Roadmap.md`.
 
 Luật làm việc:
 - Gặp điều trái với `Decisions.md`, kể cả trong yêu cầu được giao: dừng và báo lại, không tự quyết.
@@ -25,7 +25,7 @@ Luật làm việc:
    - tính năng đã loại bỏ (mục "Đã biết nhưng không làm" của `Decisions.md`).
 4. Chạy `scripts/check-l10n/check.sh` (D41 (Ngôn ngữ giao diện)). Đọc tài liệu trong phạm vi: đường dẫn và liên kết tương đối có thật, số mục và tiêu đề có dẫn tới còn tồn tại, số D/N có trong `Decisions.md`, cách nói cũ của quyết định đã đổi không còn.
    - Canvas và cửa sổ thật nằm ngoài phạm vi (không đọc được); phiên chính tự ghi bằng chứng.
-5. Chạy lại test; so số đo với `docs/Progress.md`.
+5. Chạy lại test; so số đo với `docs/internal/Progress.md`.
 
 ## Mức của phát hiện
 - **chặn:** trái N/D, lời hứa chưa kiểm chứng, test đỏ, mất nội dung.

@@ -129,7 +129,7 @@ private struct PageSearch: ViewModifier {
             // no API keeps an empty one (`toolbar(.visible, for: .windowToolbar)` and
             // `.unified(showsTitle: true)` measured without effect), so the system space
             // item holds it. It is not exposed to Accessibility. Measured on macOS 27.2:
-            // docs/research/SwiftUIWindowAPI.md, "Chiều cao thanh công cụ". macOS 14–25
+            // docs/internal/research/SwiftUIWindowAPI.md, "Chiều cao thanh công cụ". macOS 14–25
             // have no `ToolbarSpacer`: the toolbar presumably collapses on these pages there (not tested, D1).
             content.toolbar { ToolbarSpacer(.flexible) }
         } else {
@@ -324,7 +324,7 @@ struct WrappingHStack: Layout {
     }
 }
 
-/// "Dấu isn’t turned on in your input sources" banner (docs/UI.md, "Cửa sổ Cài đặt › Banner", mockup
+/// "Dấu isn’t turned on in your input sources" banner (docs/internal/UI.md, "Cửa sổ Cài đặt › Banner", mockup
 /// "SettingsNotEnabled", "SettingsBannerStates"), first on every page while Dấu is not
 /// among the enabled input sources: a tile (orange with a white warning symbol), title,
 /// subtitle, button.
@@ -490,7 +490,7 @@ enum AppVersion {
     }
 
     /// The installed input method's build, for the development build's header card
-    /// (docs/UI.md, artboard SettingsAboutDev): "a1b2c3d", or "a1b2c3d, Debug" when it is
+    /// (docs/internal/UI.md, artboard SettingsAboutDev): "a1b2c3d", or "a1b2c3d, Debug" when it is
     /// signed with get-task-allow (D25: Release is never written). Without a readable
     /// signature "Debug" is never claimed (N5); with neither commit nor Debug the bundle's
     /// version is shown, else "–". nil when no input method is installed. The app's own
@@ -536,7 +536,7 @@ enum AppVersion {
         return v
     }
 
-    /// The version line of the header card and the sidebar's last line (docs/UI.md,
+    /// The version line of the header card and the sidebar's last line (docs/internal/UI.md,
     /// artboards SettingsAbout, SettingsAboutDev), as Apple's About window puts the build in
     /// parentheses (D25): the official build "Dấu 1.3.0 (6520)"; a development build
     /// "Dấu 1.0.0 (a1b2c3d)", "Dấu 1.0.0 (a1b2c3d, Debug)" on Debug. "Dấu 1.0.0" with

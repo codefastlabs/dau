@@ -1,4 +1,4 @@
-# Weekly dependency updates (docs/research/WebsiteStack.md, section 5). Versions in site/ are
+# Weekly dependency updates (docs/internal/research/WebsiteStack.md, section 5). Versions in site/ are
 # pinned exactly; each pull request runs site.yml, Lighthouse CI included.
 version: 2
 updates:

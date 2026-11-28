@@ -5,7 +5,7 @@ import DauShared
 import Testing
 
 /// Keys → composer → `LateDocument`, 100 ms apart (Chrome with a busy page at 100 ± 30 ms,
-/// `docs/history/LogM6.md` step 1b), so every key is past `InPlaceComposer.settleInterval`.
+/// `docs/internal/history/LogM6.md` step 1b), so every key is past `InPlaceComposer.settleInterval`.
 private struct LateSession {
     var engine: VietEngine
     var composer = InPlaceComposer()
@@ -48,7 +48,7 @@ private struct LateSession {
 
 @Suite("In-place mode with an app that answers late (Chrome with a busy page)")
 struct LateAnswerTests {
-    /// Each word that came out wrong in Chrome with a busy page (`docs/history/LogM6.md`
+    /// Each word that came out wrong in Chrome with a busy page (`docs/internal/history/LogM6.md`
     /// step 1b), replayed with the answers one edit late at the key where the page was
     /// late. `keys` is typed on time, then `late` with lag 1, then `rest` on time.
     @Test("words of the 1b log: the first replacement of a word, answer one key late",
@@ -78,7 +78,7 @@ struct LateAnswerTests {
         #expect(s.overCalls == 0)
     }
 
-    /// Chrome with a busy page (`docs/history/LogM6.md` step 1d): at each wrong word the
+    /// Chrome with a busy page (`docs/internal/history/LogM6.md` step 1d): at each wrong word the
     /// answer is one behind `followed.caret` and the read does not prove a late answer. Replayed
     /// with Chrome's cache as its source shows it: the page two
     /// edits behind, plus the latest key written into the cache at the page's caret
@@ -321,14 +321,14 @@ struct LateAnswerTests {
         #expect(late.overCalls == 0)
     }
 
-    /// Busy page (`--busy 300:1000`, docs/Compatibility.md 5.2): Chrome answers up to 12 edits
+    /// Busy page (`--busy 300:1000`, docs/internal/Compatibility.md 5.2): Chrome answers up to 12 edits
     /// late across word ends. In a word, and at a D20 read in Chromium's cache form, `rebuild`
     /// allows every edit since the app's last answer on time
     /// (`CursorTracker.LatenessBudget.editsSinceOnTimeAnswer`): with Chromium's cache (`which`
     /// 2, 3) every seed comes out right. In the snapshot form (0, 1) a D20 read after ⌫
     /// keeps the paced limit, as text the app changed into one this composer had looks the
     /// same, so "Hoc ⌫j" may give "Hocj": a known issue of the model, which is harsher than
-    /// the real runs (docs/research/LateAnswerFixes.md 3.3). The page is blocked
+    /// the real runs (docs/internal/research/LateAnswerFixes.md 3.3). The page is blocked
     /// 300 ms of every second; the lag grows by one per key while blocked (an app cannot
     /// drop edits it has applied) and is caught up after.
     @Test("the load-test strings in a burst, answers up to twelve keys late at random: same text as on time",

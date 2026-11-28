@@ -39,13 +39,13 @@
 #           in in that browser; one of them per run, see below)
 #           | all (= the first four)
 #     No TextEdit: it autosaves every new document to iCloud Drive, closed or not
-#     (docs/Troubleshooting.md); Safari's test page is the AppKit/WebKit reference.
+#     (docs/internal/Troubleshooting.md); Safari's test page is the AppKit/WebKit reference.
 #   --delay MS        pause between keys in ms (default 30). 0 sends the whole string in
 #                     one System Events keystroke (about 1 ms per key): a stress test,
-#                     results in docs/Compatibility.md 5.1. Only when --keys holds none of
+#                     results in docs/internal/Compatibility.md 5.1. Only when --keys holds none of
 #                     ⌫ ← ⇱ ↩ ⇄ and there is no --jitter; otherwise 0 sends the keys one by
 #                     one with no pause, as fast as System Events sends them (number in
-#                     docs/Compatibility.md 5.1). 120 is close to normal typing.
+#                     docs/internal/Compatibility.md 5.1). 120 is close to normal typing.
 #   --keys "…"        keys to type (default: the sample sentence below). Five marks are
 #                     not typed as characters: ⌫ sends the Delete key; ← the left arrow
 #                     key; ⇱ ⇧⌥←, which selects the word before the caret (a key typed next
@@ -58,7 +58,7 @@
 #                     The field keeps its input method (TIS reports the change, the field
 #                     does not), so this checks only that the input method's observer
 #                     reacts to the notification, not a real switch
-#                     (docs/Architecture.md, "Đổi nguồn đầu vào không qua
+#                     (docs/internal/Architecture.md, "Đổi nguồn đầu vào không qua
 #                     `activateServer`"). Example (D20): --keys "hoc ⌫j " --expect "học "
 #   --expect "…"      expected text (default: what the sample sentence must give). With --keys
 #                     and no --expect there is no answer: the text read back is printed, with no
@@ -368,7 +368,7 @@ DAU_SOURCE="$("$INPUT_SOURCE" enabled "$IM_ID" | grep '\.vi$' | head -1)"
 # disagree (TIS alone has been wrong on macOS 27.2).
 [[ -n "$DAU_SOURCE" ]] || {
   log_error "Nguồn đầu vào Dấu – Tiếng Việt chưa được bật (hoặc TIS và com.apple.inputsources không khớp, xem dòng trên)."
-  log_hint "Mở Dấu trong /Applications rồi bấm \"Bật Dấu\" (không bật được: docs/Compatibility.md mục 4.1)."
+  log_hint "Mở Dấu trong /Applications rồi bấm \"Bật Dấu\" (không bật được: docs/internal/Compatibility.md mục 4.1)."
   exit 1
 }
 if [[ -n "$SOURCE_ID" ]]; then
@@ -582,7 +582,7 @@ guarded() {
   out="$(osascript -e "$(front_guard "$1" "$2")" -e "$3" 2>&1)" && { printf '%s' "$out"; return 0; }
   # Only a failed check is retried: an error of $3 itself may come after it sent keys.
   # 15 s: on a Mac under heavy load the test page has been seen not to report the focus
-  # within 3 s (docs/history/LogM6.md). A longer wait that passes is reported, and
+  # within 3 s (docs/internal/history/LogM6.md). A longer wait that passes is reported, and
   # a failure says where the keyboard focus is, to tell a slow page from a focus elsewhere.
   if [[ "$out" == *"frontmost is "* || "$out" == *"front window of "* || "$out" == *"Can’t get"* || "$out" == *"Can't get"* ]]; then
     wait_until -i 0.4 15 front_ok "$1" "$2"
@@ -602,7 +602,7 @@ stopped() { [[ -e "$STOP_FILE" ]]; }
 # macOS reports the wanted source. The system then switches the source for the focused
 # field itself; a source selected from this script's process (TISSelectInputSource) is
 # reported as current, and shown in the menu bar, while the field keeps the old input
-# method (docs/history/LogM6.md). Only called when the wanted source is not the
+# method (docs/internal/history/LogM6.md). Only called when the wanted source is not the
 # current one. Shortcut off or unreadable: falls back to the API, and says so.
 cycle_to_source() { # source-id
   local json key mods using="" n
@@ -774,14 +774,14 @@ open_test_page_of() { # page file, browser app name, process
   wait_until -i 0.3 5 front_ok "$2" "$PAGE_TITLE" && return 0
   # `open -a` on a running Safari has been seen to load the page without bringing Safari
   # to the front (another browser stayed frontmost for 15 s); `activate`
-  # then did (docs/history/LogM6.md). Only the app being tested is activated.
+  # then did (docs/internal/history/LogM6.md). Only the app being tested is activated.
   osascript -e "tell application \"$1\" to activate" >/dev/null 2>&1
   wait_until -i 0.3 10 front_ok "$2" "$PAGE_TITLE"
 }
 
 # Puts the keyboard focus in the test page's text field of browser process $1 when the
 # page does not report it (title without "[focus]"): Safari has been seen to open the
-# page with the focus in its address field (docs/history/LogM6.md), and the
+# page with the focus in its address field (docs/internal/history/LogM6.md), and the
 # page's autofocus does not take it back. When the focus is in Safari's address field
 # (confirmed through Accessibility), sends Tab to reach the page's first field; otherwise
 # clicks the middle of the browser's focused window. Tries up to three times. Acts only while the browser is frontmost with the test page in that window: the
@@ -2380,7 +2380,7 @@ run_xcode() { cli_editor Xcode /usr/bin/xed; }
 #   compared with --expect: what a zsh prompt would hold. ⌃D is bound to accept the line,
 #   so no Return is needed (keys ending with ↩ show whether Ghostty passes Return on: the
 #   raw bytes then hold <0d>). Ghostty drops most keys that commit marked text (Return, ⌃C…,
-#   docs/research/TerminalAndUnderline.md), so with --underline and keys that do not
+#   docs/internal/research/TerminalAndUnderline.md), so with --underline and keys that do not
 #   end a word, the first ⌃D may only commit it: run_ghostty sends a second one;
 # - sets the window title to dau-selftest just before the line editor reads its first
 #   key: the guard waits for that title, so no key is sent before the editor is ready.

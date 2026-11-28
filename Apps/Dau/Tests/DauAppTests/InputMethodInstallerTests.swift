@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import Dau
 
-// The installer's state machine (D14, D16, D37; docs/research/InputMethodInstall.md sections
+// The installer's state machine (D14, D16, D37; docs/internal/research/InputMethodInstall.md sections
 // 1–6) on fake Text Input Sources, a fake process list and fake bundle files: the order
 // of the system calls, read-backs, and failure paths. No test touches the real input
 // sources or ~/Library/Input Methods; the file tests run in a temp folder.
@@ -24,10 +24,10 @@ final class FakeTextInputSources: TextInputSources {
     /// `enable` returns this status and changes nothing when false (the macOS 27.0
     /// report: noErr, mode still off).
     var enableTakesEffect = true
-    /// Enabling the parent also stores the mode, as on real Dấu (docs/research/InputMethodInstall.md section 1.1, step 3).
+    /// Enabling the parent also stores the mode, as on real Dấu (docs/internal/research/InputMethodInstall.md section 1.1, step 3).
     var enableCascadesToMode = true
     var enableStatus: OSStatus = noErr
-    /// What `register` makes appear (nothing here; real Dấu shows up after `enable`, with no logout: docs/research/InputMethodInstall.md section 1.1).
+    /// What `register` makes appear (nothing here; real Dấu shows up after `enable`, with no logout: docs/internal/research/InputMethodInstall.md section 1.1).
     var registerAdds: [Source] = []
     /// Stored-list reads, after `enable` is called, before macOS stores Dấu as enabled by itself (the user
     /// clicked Allow a bit later). nil: never.

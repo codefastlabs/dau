@@ -4,7 +4,7 @@ import Testing
 import DauShared
 @testable import Dau
 
-/// The "Dấu isn’t turned on in your input sources" banner (docs/UI.md "Cửa sổ Cài đặt › Banner", artboards
+/// The "Dấu isn’t turned on in your input sources" banner (docs/internal/UI.md "Cửa sổ Cài đặt › Banner", artboards
 /// "SettingsNotEnabled", "SettingsBannerStates"): first on every Settings page while Dấu is
 /// not among the enabled input sources, in each state "Turn On Again" leads to, and absent
 /// otherwise. The real window's split view (`SettingsSplitViewController`) is laid out in

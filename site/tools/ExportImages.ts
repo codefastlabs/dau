@@ -1,4 +1,4 @@
-// Exports the page's identity files into public/ (docs/Brand.md, "File cần xuất"): favicon.svg,
+// Exports the page's identity files into public/ (docs/internal/Brand.md, "File cần xuất"): favicon.svg,
 // favicon.ico (16 and 32 px), apple-touch-icon.png (180 px) from Resources/Brand/AppIcon.svg,
 // and og-image.png, og-image-en.png (1200 × 630) from the artboards OgImage.dc.html and
 // OgImageEn.dc.html. Run by hand when the icon or the artboards change:

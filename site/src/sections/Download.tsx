@@ -24,7 +24,7 @@ function emphasize(text: string): ReactNode[] {
 
 /**
  * 9. Download: the offered build from the appcast, its checksum, Homebrew once the cask exists
- * (D6). Off a Mac the copy-link box leads and the .dmg button steps back (docs/Website.md).
+ * (D6). Off a Mac the copy-link box leads and the .dmg button steps back (docs/internal/Website.md).
  */
 export function Download({ locale, messages, pageUrl }: SectionProps) {
   const t = messages.download;

@@ -3,7 +3,7 @@ import type { Messages } from "#i18n/vi";
 
 // The seasonal band on top of the support card (docs/canvas/src/Contribute*.dc.html). Decoration
 // only: the card's words and form do not change with the season (D39). Plum yellow and vermilion
-// appear here and nowhere else (docs/Brand.md, Vàng mai).
+// appear here and nowhere else (docs/internal/Brand.md, Vàng mai).
 
 const spark = "M0 -8Q1.2 -1.2 8 0Q1.2 1.2 0 8Q-1.2 1.2 -8 0Q-1.2 -1.2 0 -8Z";
 const rays = [0, 1, 2, 3, 4];

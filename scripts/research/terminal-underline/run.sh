@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Types the cells of docs/research/TerminalAndUnderline.md (sections 1–3) in Sublime Text, Ghostty, xterm.js, Terminal.app, the terminal and editor of VS Code and text fields, with Dấu and Apple's Vietnamese Telex as the control.
+# Types the cells of docs/internal/research/TerminalAndUnderline.md (sections 1–3) in Sublime Text, Ghostty, xterm.js, Terminal.app, the terminal and editor of VS Code and text fields, with Dấu and Apple's Vietnamese Telex as the control.
 # Side effects: builds, takes the screen, changes input source, changes user settings, kills processes
 #
 # Usage: scripts/research/terminal-underline/run.sh [--delay MS] [CELL]...
@@ -32,8 +32,8 @@ DELAY=120
 # 300:1000: the test page blocks its main thread 300 ms of every second); fast (30 ms
 # between keys instead of --delay).
 # Keys: ⌫ Delete, ← left arrow, ↩ Return (typing/run.sh).
-# Cell groups (results: docs/research/TerminalAndUnderline.md; measurements of the removed
-# D43 approach that erased with DEL: docs/history/ResearchLog.md section 4):
+# Cell groups (results: docs/internal/research/TerminalAndUnderline.md; measurements of the removed
+# D43 approach that erased with DEL: docs/internal/history/ResearchLog.md section 4):
 # - sub-*: Sublime Text holds the three edits of an already typed word: change the mark
 #   (D26), ⌫ back into a committed word then add a mark (D20), move left into a word then
 #   add a mark (D20).

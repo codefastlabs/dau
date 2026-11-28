@@ -35,7 +35,7 @@ function metrics(load: HeavyLoad, locale: Locale, messages: Messages): Metric[] 
 }
 
 /**
- * 7. Measured: shown only once the offered build has heavy-load numbers (docs/Website.md,
+ * 7. Measured: shown only once the offered build has heavy-load numbers (docs/internal/Website.md,
  * section 7), so the page never opens on a row of empty slots.
  */
 export function Measured({ locale, messages }: SectionProps) {

@@ -73,7 +73,7 @@ if [[ -n $beta ]]; then
       || log_die 1 "Các mục cũ đã đổi (phiên bản, thẻ kênh hay địa chỉ) so với appcast nền: bản mới chỉ được thêm một mục."
     new_version=${summary[1]%%|*}
     for line in $old; do
-      [[ ${line%%|*} != $new_version ]] || log_die 1 "Số build $new_version đã có trong appcast nền: Sparkle coi hai bản cùng số là một (docs/Releasing.md, \"Số build\")."
+      [[ ${line%%|*} != $new_version ]] || log_die 1 "Số build $new_version đã có trong appcast nền: Sparkle coi hai bản cùng số là một (docs/internal/Releasing.md, \"Số build\")."
     done
     log_ok "Chỉ thêm một mục; ${#old} mục cũ giữ nguyên phiên bản, thẻ kênh và địa chỉ"
   fi
@@ -122,5 +122,5 @@ if [[ -z $latest ]]; then
   exit 0
 fi
 [[ $content == *"/releases/download/$latest/"* ]] \
-  || log_die 1 "Appcast nền không có mục của $latest, bản beta mới nhất đã công bố: dựng bản mới sẽ làm mất nó. Chép appcast.xml của bản đó vào site/appcast.xml, đẩy lên main (bước Công bố, docs/Releasing.md) rồi tag lại."
+  || log_die 1 "Appcast nền không có mục của $latest, bản beta mới nhất đã công bố: dựng bản mới sẽ làm mất nó. Chép appcast.xml của bản đó vào site/appcast.xml, đẩy lên main (bước Công bố, docs/internal/Releasing.md) rồi tag lại."
 log_ok "Appcast nền có mục của $latest"

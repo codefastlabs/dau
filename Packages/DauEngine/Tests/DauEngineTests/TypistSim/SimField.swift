@@ -9,7 +9,7 @@ protocol SimField {
 }
 
 /// Changes to Dấu that exist only here, to measure them in the simulator before anything
-/// is decided (docs/research/EditingTypedText.md, section 4). Empty: Dấu as it is.
+/// is decided (docs/internal/research/EditingTypedText.md, section 4). Empty: Dấu as it is.
 /// Nothing in Sources knows about them; they act on the engine's state from outside
 /// (`@testable`) and on the test model of the input method (`ImkField`).
 struct SimVariant: OptionSet, Hashable, Sendable {
@@ -70,7 +70,7 @@ struct EngineField: SimField {
 /// synchronous (position and text always current), the caret always at the end.
 ///
 /// Checked against the input method: `TypistSimTests.matrixRows` replays the rows of
-/// docs/research/EditingTypedText.md, section 2, measured with the real `InPlaceComposer`
+/// docs/internal/research/EditingTypedText.md, section 2, measured with the real `InPlaceComposer`
 /// and a fake client, and expects the same text.
 /// Not modelled: apps that answer late or give no text, autocorrect (D20 "Từ hệ thống vừa
 /// sửa"), underline mode (D13), fields that ignore the replacement range (D43), arrows

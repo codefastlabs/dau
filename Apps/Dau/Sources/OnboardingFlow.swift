@@ -1,7 +1,7 @@
 import Foundation
 import Observation
 
-/// The onboarding window's state (D14, docs/UI.md "Onboarding"): which step shows, what
+/// The onboarding window's state (D14, docs/internal/UI.md "Onboarding"): which step shows, what
 /// was detected, Dấu's status and the result of the last action. Views only read it and
 /// call its actions; services come in through protocols (`OldInputMethodDetector`,
 /// `InputMethodInstaller`) so tests drive it with fakes.
@@ -328,7 +328,7 @@ final class OnboardingFlow {
     }
 }
 
-/// Which window opens at launch (docs/UI.md): onboarding while Dấu is not installed or
+/// Which window opens at launch (docs/internal/UI.md): onboarding while Dấu is not installed or
 /// not enabled, Settings otherwise. Unknown status opens Settings (nothing is claimed).
 enum LaunchRouter {
     static func opensOnboarding(_ status: InputMethodStatus) -> Bool {

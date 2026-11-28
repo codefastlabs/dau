@@ -1,7 +1,7 @@
 // Typist profiles for the simulator (TypistSimTests).
 //
 // Every number below is an assumption ("giả định") until it is replaced by a sourced
-// value from docs/research/EditingTypedText.md (typist profiles). To replace one, change
+// value from docs/internal/research/EditingTypedText.md (typist profiles). To replace one, change
 // the value in the profile and its comment; nothing else in the simulator holds numbers
 // about people.
 

@@ -7,7 +7,7 @@
 #       Xcode; no window is shown): <name>-<rendition>-<size>.png for the renditions Default,
 #       Dark, TintedLight, TintedDark, ClearLight, ClearDark at 16, 32, 128, 512, 1024 px.
 #       <out-dir> defaults to build/icon-check/ (git ignores build/); the pictures are
-#       never committed (docs/Brand.md asks for the check by eye at 16–32 pt, and in the
+#       never committed (docs/internal/Brand.md asks for the check by eye at 16–32 pt, and in the
 #       Clear and Tinted renditions).
 set -euo pipefail
 

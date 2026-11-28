@@ -6,9 +6,9 @@ import Testing
 
 /// An app that applies every edit in order (keys it types, `insertText` with absolute
 /// ranges) but answers `selectedRange` and `attributedSubstring` from an earlier state
-/// of its text: Chrome with a busy page (`docs/history/LogM6.md` step 1), and apps that
+/// of its text: Chrome with a busy page (`docs/internal/history/LogM6.md` step 1), and apps that
 /// apply keys asynchronously when keys come in a burst (Chromium, Electron, Firefox;
-/// `docs/Compatibility.md` 6.2). With `keyQueue`, WebKit instead: the input method's
+/// `docs/internal/Compatibility.md` 6.2). With `keyQueue`, WebKit instead: the input method's
 /// calls overtake the keys it left to the app (see "WebKit's key queue" below).
 ///
 /// Which earlier state: `lag` edits ago (set per key, so each word of a log can be
@@ -186,7 +186,7 @@ final class LateDocument: InPlaceClient {
     // MARK: WebKit's key queue
 
     /// WebKit (Safari), from its source (main, read 18/11 and 22/11/2026;
-    /// `docs/research/LateAnswerFixes.md` section 5.1): the view sends every key event it
+    /// `docs/internal/research/LateAnswerFixes.md` section 5.1): the view sends every key event it
     /// gets, key-down and key-up, whether the input method handled it or not, to
     /// `WebPageProxy::handleKeyboardEvent` (`WebViewImpl::keyDown`, `keyUp`), which puts it
     /// in `keyEventQueue`. The queue sends the page one event at a time; the next goes
@@ -267,7 +267,7 @@ final class LateDocument: InPlaceClient {
     ///   main thread.
     /// - The other models: the answers do not move. Chrome answers from a cache in the
     ///   browser process that is not updated while the input method blocks it (measured:
-    ///   every wait in Chrome with a busy page runs out, `docs/research/LateAnswerFixes.md`
+    ///   every wait in Chrome with a busy page runs out, `docs/internal/research/LateAnswerFixes.md`
     ///   5.4); Firefox, whose cache
     ///   is in its parent process, is taken to do the same (not measured). The time still
     ///   counts for the next key (`paused`).

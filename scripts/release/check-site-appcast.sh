@@ -5,7 +5,7 @@
 # (site/vercel.json), so after each production deployment this compares what the site serves with
 # site/appcast.xml of the commit that was deployed. It also checks the response header
 # Cache-Control holds max-age=0 and must-revalidate: Sparkle must always see the newest appcast.
-# docs/Releasing.md ("Vercel", "Công bố") and site.yml (job on deployment_status) call it.
+# docs/internal/Releasing.md ("Vercel", "Công bố") and site.yml (job on deployment_status) call it.
 #
 # Usage: scripts/release/check-site-appcast.sh [<git-ref>]
 #   <git-ref>   the commit whose site/appcast.xml is the expected file (default origin/main). site.yml

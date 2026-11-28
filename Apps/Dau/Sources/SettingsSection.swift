@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// The four sections of the Settings window (docs/UI.md).
+/// The four sections of the Settings window (docs/internal/UI.md).
 enum SettingsSection: String, CaseIterable, Identifiable, Hashable {
     case typing
     case smart
@@ -76,7 +76,7 @@ extension String {
 }
 
 /// Sidebar icon: a tile at System Settings' sidebar icon size (20 pt, measured; see
-/// docs/research/SystemSettingsReference.md) in a system color, with the mockup's solid
+/// docs/internal/research/SystemSettingsReference.md) in a system color, with the mockup's solid
 /// white glyph (canvas artboards "Settings…": tile 20 with corner radius 5, a 24-unit
 /// viewBox drawn at 18 pt in its centre).
 /// Drawn into a non-template image so the sidebar's vibrancy does not wash it out.

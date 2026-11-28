@@ -3,7 +3,7 @@ import { format, type Locale } from "#i18n/Locale";
 import type { Messages } from "#i18n/vi";
 
 // Two apps that type correctly in place, then every app labelled "Đề xuất" in the
-// compatibility list (D13, docs/Compatibility.md).
+// compatibility list (D13, docs/internal/Compatibility.md).
 const inPlaceApps = ["Safari", "Chrome"];
 
 const tileColor: Record<string, string> = {

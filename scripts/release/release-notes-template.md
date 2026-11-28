@@ -1,6 +1,6 @@
-<!-- Template of the notes of a draft release, filled by scripts/release/build-release.sh (docs/Releasing.md).
+<!-- Template of the notes of a draft release, filled by scripts/release/build-release.sh (docs/internal/Releasing.md).
      The part between the gatekeeper markers is kept only while the build is not notarized (D6).
-     Its macOS labels: docs/research/ReleaseSigning.md, sections 3.2 and 3.3. -->
+     Its macOS labels: docs/internal/research/ReleaseSigning.md, sections 3.2 and 3.3. -->
 **English**
 
 Dấu is a Vietnamese input method for macOS. Download the DMG below, open it and drag Dấu to Applications.

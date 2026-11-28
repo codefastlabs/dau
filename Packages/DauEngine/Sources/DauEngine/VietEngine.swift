@@ -1,6 +1,6 @@
 // Dấu's Vietnamese input engine (Telex, Telex đơn giản, VNI). Pure Swift, no Foundation.
 //
-// Hot path rules (docs/Architecture.md, section "DauEngine"): no `String`, no `any`, no closures, no heap allocation
+// Hot path rules (docs/internal/Architecture.md, section "DauEngine"): no `String`, no `any`, no closures, no heap allocation
 // per key. State is a handful of SIMD vectors and integers; output is a `TextBuffer`.
 //
 // Model: the engine keeps three things for the word being typed:

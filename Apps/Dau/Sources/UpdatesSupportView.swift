@@ -99,7 +99,7 @@ struct UpdatesSupportView: View {
                 LabeledContent("Remove Dấu from this Mac") {
                     // The system's destructive button, enabled and disabled look
                     // included (D9). macOS 27.2 draws it as a plain push button, text
-                    // not red (measured on macOS 27.2); docs/UI.md follows the system.
+                    // not red (measured on macOS 27.2); docs/internal/UI.md follows the system.
                     Button("Uninstall…", role: .destructive) {
                         actions?.confirmUninstall(in: NSApp.keyWindow)
                     }
@@ -108,7 +108,7 @@ struct UpdatesSupportView: View {
             } header: {
                 Text("Support")
             } footer: {
-                // Wording fixed by docs/UI.md (D8, N2). The page's closing note, after
+                // Wording fixed by docs/internal/UI.md (D8, N2). The page's closing note, after
                 // the last card (a footer, not a section description).
                 Subtitle(Text("Dấu never sends what you type off your Mac. The input method has no network access; only the updater connects, to download new versions. Open source under the GPLv3 license."))
             }

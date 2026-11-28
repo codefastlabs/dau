@@ -1,17 +1,17 @@
 // Every pass value of the Settings window UI checks, in one place. Compiled together
 // with AXCheck.swift (the real window, through the Accessibility API) and Check.swift
 // (pixels of its screenshots, and the in-app onboarding and uninstall captures) by
-// run.sh; docs/UIChecks.md holds no numbers, it points here. Unit: pt, origin at the
+// run.sh; docs/internal/UIChecks.md holds no numbers, it points here. Unit: pt, origin at the
 // window's (or sheet's) top-left, unless a name says otherwise.
 //
 // Where a number comes from:
 // - System Settings: measured on macOS 27.2 with the Accessibility API and pixels
-//   (docs/research/SystemSettingsReference.md); D9 makes it the layout reference.
+//   (docs/internal/research/SystemSettingsReference.md); D9 makes it the layout reference.
 // - Deliberate: Dấu's own choice, noted where it differs from System Settings.
 // - System: a value the system or SwiftUI fixes (measured, not chosen).
-// - Mockup: the artboards in docs/UI.md (content only under D9; noted where a size
+// - Mockup: the artboards in docs/internal/UI.md (content only under D9; noted where a size
 //   still comes from one).
-// - Content: follows from what a page holds (docs/UI.md), not from a metric.
+// - Content: follows from what a page holds (docs/internal/UI.md), not from a metric.
 // - Probe: how the check looks, not a property of the window; changing it changes what
 //   is sampled, not what is expected.
 import CoreGraphics
@@ -21,7 +21,7 @@ enum Reference {
 
     /// The four sections of the Settings window, in sidebar order.
     static let sections = ["typing", "smart", "apps", "updates"]
-    /// Content (docs/UI.md): their titles, in the same order: the system's page title and
+    /// Content (docs/internal/UI.md): their titles, in the same order: the system's page title and
     /// the window's title.
     static let sectionTitles = ["Gõ phím", "Thông minh", "Ứng dụng", "Cập nhật & hỗ trợ"]
 
@@ -179,7 +179,7 @@ enum Reference {
     /// floor, not a System Settings number).
     static let alertMinSize = CGSize(width: 200, height: 120)
     /// Capture check (h): the problem report sheet is as wide as System Settings'
-    /// grouped-Form sheet (Displays › Advanced…, docs/research/SystemSettingsReference.md
+    /// grouped-Form sheet (Displays › Advanced…, docs/internal/research/SystemSettingsReference.md
     /// "Sheet"), as the add-rule sheet.
     static let reportSheetWidth: CGFloat = 470
     /// Capture check (i) (Mockup: "SettingsAbout"): the version line of the release-build

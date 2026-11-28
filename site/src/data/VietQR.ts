@@ -1,6 +1,6 @@
 // The VietQR payload of the donation card (D39): the NAPAS VietQR profile of the EMVCo
 // Merchant-Presented Mode QR specification, built in the browser with no outside service.
-// Limits and sources: docs/Website.md, section 10.
+// Limits and sources: docs/internal/Website.md, section 10.
 
 /** The account a VietQR code pays into, as the code itself encodes it. */
 export interface VietQRAccount {

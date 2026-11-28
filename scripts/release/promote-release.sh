@@ -31,7 +31,7 @@
 # Output in --out: Dau-X.Y.Z.dmg, Dau-X.Y.Z.dSYMs.zip, appcast-before.xml (copy of origin/main's), appcast.xml,
 # checksums-before.json (copy of origin/main's), Checksums.json (the same plus the beta's entry if it was missing; the
 # entry must equal the SHA-256 of the renamed DMG, else the script stops). Checksums.json is attached to the draft like appcast.xml.
-# The draft is not a pre-release; publishing it and the Homebrew cask: docs/Releasing.md.
+# The draft is not a pre-release; publishing it and the Homebrew cask: docs/internal/Releasing.md.
 # Exit status: 0 done; 1 a check failed; 2 bad usage.
 
 set -euo pipefail
@@ -95,7 +95,7 @@ if [[ $app_info == *"Authority=Developer ID Application"* ]]; then
   xcrun stapler validate "$dmg" >/dev/null || log_die "DMG chưa có vé notarize."
   spctl --assess --type open --context context:primary-signature --verbose=2 "$dmg" || log_die "spctl từ chối DMG."
 elif [[ $app_info == *"Authority=Apple Development:"* ]]; then
-  log_die "$beta ký bằng Apple Development, không notarize: bản chính thức chỉ quảng bá từ một beta ký Developer ID và đã notarize (D6). Chuyển sang Developer ID rồi phát thêm một beta (docs/Releasing.md, \"Chuyển sang Developer ID\")."
+  log_die "$beta ký bằng Apple Development, không notarize: bản chính thức chỉ quảng bá từ một beta ký Developer ID và đã notarize (D6). Chuyển sang Developer ID rồi phát thêm một beta (docs/internal/Releasing.md, \"Chuyển sang Developer ID\")."
 else
   log_die "Dau.app trong DMG không ký bằng Developer ID Application."
 fi
@@ -143,4 +143,4 @@ if (( dry )); then
   exit 0
 fi
 gh release create "$tag" --verify-tag --draft --title "Dấu $version" --generate-notes "$dmg" "$dsyms" "$appcast" "$checksums"
-log_done "Đã tạo bản nháp $tag từ $beta, kèm appcast.xml đã bỏ thẻ beta và Checksums.json; công bố theo docs/Releasing.md"
+log_done "Đã tạo bản nháp $tag từ $beta, kèm appcast.xml đã bỏ thẻ beta và Checksums.json; công bố theo docs/internal/Releasing.md"

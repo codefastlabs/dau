@@ -1,4 +1,4 @@
-"""Section 3.2 of docs/research/external-test-inputs/README.md: join the key sequences, Dấu's output and the
+"""Section 3.2 of docs/internal/research/external-test-inputs/README.md: join the key sequences, Dấu's output and the
 other projects' expected output per case, normalise by `their_note`, and count agreement.
 Called by compare.sh (python3 -I). Reads only TSVs; writes build/external-review/<source>.tsv.
 
@@ -70,7 +70,7 @@ def main():
     ap.add_argument("--set", action="append", default=[], help="hand classifications: TSV source, id, class, rule_notes")
     ap.add_argument("sources", nargs="*")
     a = ap.parse_args()
-    pub = os.path.join(REPO, "docs/research/external-test-inputs")
+    pub = os.path.join(REPO, "docs/internal/research/external-test-inputs")
     out_dir = os.path.join(REPO, "build/external-review")
     os.makedirs(out_dir, exist_ok=True)
     sources = a.sources or sorted(f[:-4] for f in os.listdir(pub) if f.endswith(".tsv"))

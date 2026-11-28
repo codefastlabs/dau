@@ -10,13 +10,13 @@
 # reads their test files as plain text with the Python helpers in this directory
 # (python3 -I). Nothing from the clones is built, run or imported; git hooks are disabled.
 # Writes:
-#   docs/research/external-test-inputs/<source>.tsv   key sequences, no expected outputs (committed)
+#   docs/internal/research/external-test-inputs/<source>.tsv   key sequences, no expected outputs (committed)
 #   build/external-answers/<source>.tsv               their expected outputs (git-ignored)
 #   build/external-tests-stats/<source>.json          counts and skip reasons (git-ignored)
 # With the pinned commits it re-creates the committed TSVs byte for byte
-# (git diff --stat docs/research/external-test-inputs is empty afterwards).
-# Method, notation, licences: docs/research/external-test-inputs/README.md; attribution:
-# docs/research/external-test-inputs/NOTICE.md.
+# (git diff --stat docs/internal/research/external-test-inputs is empty afterwards).
+# Method, notation, licences: docs/internal/research/external-test-inputs/README.md; attribution:
+# docs/internal/research/external-test-inputs/NOTICE.md.
 set -euo pipefail
 here=${0:A:h}
 source "${0:A:h:h:h}/lib/log.sh"
@@ -64,4 +64,4 @@ py gonhanh.py       $base/gonhanh.org
 py uvie.py          $base/uvie-rs
 py xkey.py          $base/xkey
 log_done
-log_hint "So với bản đã commit: git diff --stat docs/research/external-test-inputs"
+log_hint "So với bản đã commit: git diff --stat docs/internal/research/external-test-inputs"

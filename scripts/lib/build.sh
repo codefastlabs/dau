@@ -20,7 +20,7 @@
 #                                 get-task-allow. Status 1 with the reason when one fails.
 #
 # It never passes -allowProvisioningUpdates: that flag can create a new certificate and
-# revoke the one of another Mac on the same Apple ID (docs/history/LogM5.md), so it is
+# revoke the one of another Mac on the same Apple ID (docs/internal/history/LogM5.md), so it is
 # the user's action, printed below, never a script's.
 
 # %x is the file being sourced; :A resolves it, each :h drops one path component.
@@ -39,7 +39,7 @@ dau_signing_identities() {
 dau_require_signing_identity() {
   dau_signing_identities >/dev/null && return 0
   log_error "Không có chứng chỉ \"Apple Development\" dùng được trong keychain (thiếu, hết hạn hoặc bị thu hồi)."
-  log_hint "scripts/dev/dau-version.sh cho biết lý do. Chọn một trong hai cách (docs/Troubleshooting.md, \"Chữ ký bị thu hồi khi dùng một Apple ID trên hai máy Mac\"):" \
+  log_hint "scripts/dev/dau-version.sh cho biết lý do. Chọn một trong hai cách (docs/internal/Troubleshooting.md, \"Chữ ký bị thu hồi khi dùng một Apple ID trên hai máy Mac\"):" \
     "a) Máy Mac khác dùng cùng Apple ID đang có chứng chỉ hợp lệ: xuất nó kèm khoá riêng ra" \
     "   .p12 ở máy đó (Keychain Access › login › My Certificates › Export), nhập ở máy này." \
     "b) Tạo chứng chỉ mới cho máy này. Chứng chỉ của máy Mac kia có thể bị thu hồi. Tự chạy:" \

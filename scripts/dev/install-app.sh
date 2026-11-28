@@ -17,7 +17,7 @@
 #    put back; no Finder, so no Automation prompt) and the new one is renamed into place.
 #    It is then registered with LaunchServices: ditto alone does not register it, and
 #    Spotlight and "Open With" miss an unregistered copy (HostApp, behind the input
-#    menu's "Cài đặt Dấu…", also looks in /Applications itself: docs/Architecture.md).
+#    menu's "Cài đặt Dấu…", also looks in /Applications itself: docs/internal/Architecture.md).
 # 3. Runs `Dau --reconcile-input-method` from the copy now in /Applications, the owner
 #    copy (D37): the app itself replaces the installed input method with the one inside
 #    it, as it does at every launch, and stops the old input method process. The script
@@ -120,7 +120,7 @@ fi
 # D25: a bundle must hold only the icon set its Info.plist names. Xcode's incremental build
 # keeps the other set's .icns after DAU_OFFICIAL changes (assetcatalog_output and the
 # product bundle are never pruned), and AppKit then showed the standard icon on a
-# development build (docs/history/LogM6.md). Prints the stray files.
+# development build (docs/internal/history/LogM6.md). Prints the stray files.
 stray_icons() { # bundle
   local named
   named=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' "$1/Contents/Info.plist" 2>/dev/null) || named=""
@@ -144,7 +144,7 @@ fi
 log_step "Kiểm tra bản build"
 if ! codesign --verify --deep --strict "$APP" 2>/dev/null; then
   log_error "Chữ ký của $APP không hợp lệ: không cài."
-  log_hint "Xem chứng chỉ \"Apple Development\" trong Keychain Access (docs/Troubleshooting.md)."
+  log_hint "Xem chứng chỉ \"Apple Development\" trong Keychain Access (docs/internal/Troubleshooting.md)."
   exit 1
 fi
 log_ok "Dấu.app: chữ ký hợp lệ (--deep --strict)"

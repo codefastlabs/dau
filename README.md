@@ -53,7 +53,7 @@ Việc nào macOS đã làm thì Dấu để macOS làm. Muốn gõ tắt cả c
 
 ## Sắp ra mắt
 
-Dấu chưa có bản cài để tải về. Dấu nhắm tới macOS 14 trở lên, nhưng tới nay mới chạy thử trên macOS 27.2 với máy Apple silicon và macOS 15.8.1 với máy Intel. Bản beta đầu tiên chỉ hứa những điều đã kiểm chứng.[^8] Các mốc phát triển ghi ở [`docs/Roadmap.md`](docs/Roadmap.md). Các ứng dụng đã thử và các giới hạn còn lại ghi ở [`docs/Compatibility.md`](docs/Compatibility.md).
+Dấu chưa có bản cài để tải về. Dấu nhắm tới macOS 14 trở lên, nhưng tới nay mới chạy thử trên macOS 27.2 với máy Apple silicon và macOS 15.8.1 với máy Intel. Bản beta đầu tiên chỉ hứa những điều đã kiểm chứng.[^8] Các mốc phát triển ghi ở [`docs/internal/Roadmap.md`](docs/internal/Roadmap.md). Các ứng dụng đã thử và các giới hạn còn lại ghi ở [`docs/internal/Compatibility.md`](docs/internal/Compatibility.md).
 
 ## Dành cho nhà phát triển
 
@@ -64,7 +64,7 @@ swift test --package-path Packages/DauEngine
 ```
 
 Các tài liệu sau giúp bạn tìm hiểu thêm về dự án:
-- Kiến trúc, cấu trúc thư mục và luồng xử lý một phím mô tả ở [`docs/Architecture.md`](docs/Architecture.md).
+- Kiến trúc, cấu trúc thư mục và luồng xử lý một phím mô tả ở [`docs/internal/Architecture.md`](docs/internal/Architecture.md).
 - Bản thiết kế của mọi màn hình nằm ở [`docs/canvas/README.md`](docs/canvas/README.md).
 - Mục lục mọi tài liệu kỹ thuật và nghiên cứu nằm ở [`docs/README.md`](docs/README.md).
 - Luật làm việc cho công cụ phát triển (Claude Code) nằm ở [CLAUDE.md](CLAUDE.md).
@@ -76,10 +76,10 @@ Các tài liệu sau giúp bạn tìm hiểu thêm về dự án:
 Dấu phát hành theo giấy phép GNU General Public License v3.0 (GPLv3). Toàn văn giấy phép nằm trong file [LICENSE](LICENSE).
 
 [^1]: Theo các quyết định D15 (Cài đặt mặc định), D29 (Telex đơn giản) và D30 (Kiểm tra chính tả). Các test `TonePlacementTests`, `VNITests` và `SpellingTests` của engine kiểm hành vi này. Các test nằm ở [`Packages/DauEngine/Tests`](https://github.com/codefastlabs/dau/tree/main/Packages/DauEngine/Tests).
-[^2]: Số này lấy từ một lượt đo ngày 09/11/2026 trên một máy chạy macOS 27.2, gõ Telex theo thứ tự chuẩn, mỗi phím cách nhau 30 ms. Từ sai duy nhất là "taxi" ra "tãi", vì "tãi" là âm tiết tiếng Việt hợp lệ và quyết định D4 (Từ nước ngoài) cho tiếng Việt thắng. Cách chấm không xét vị trí dấu thanh. Điều kiện đo và giới hạn của lượt đo nằm ở [`docs/research/CompetitorComparison.md`](https://github.com/codefastlabs/dau/blob/main/docs/research/CompetitorComparison.md), mục 1.
+[^2]: Số này lấy từ một lượt đo ngày 09/11/2026 trên một máy chạy macOS 27.2, gõ Telex theo thứ tự chuẩn, mỗi phím cách nhau 30 ms. Từ sai duy nhất là "taxi" ra "tãi", vì "tãi" là âm tiết tiếng Việt hợp lệ và quyết định D4 (Từ nước ngoài) cho tiếng Việt thắng. Cách chấm không xét vị trí dấu thanh. Điều kiện đo và giới hạn của lượt đo nằm ở [`docs/internal/research/CompetitorComparison.md`](https://github.com/codefastlabs/dau/blob/main/docs/internal/research/CompetitorComparison.md), mục 1.
 [^3]: Theo quyết định D28 (Đặt dấu tự do). Test `TonePlacementTests` của engine kiểm hành vi này. Các test nằm ở [`Packages/DauEngine/Tests`](https://github.com/codefastlabs/dau/tree/main/Packages/DauEngine/Tests).
 [^4]: Theo các quyết định D20 (Thêm dấu cho từ đã gõ) và D32 (Backspace). Thêm dấu cho từ đã gõ không áp dụng ở ứng dụng mà người dùng bật gạch chân, theo quyết định D13 (Gạch chân là đường lui cuối cùng). Ghostty là một ví dụ, vì Dấu đề xuất bật gạch chân cho trình giả lập dòng lệnh này theo quyết định D43 (Ô bỏ qua vùng thay chữ). Các quyết định nằm ở [`docs/Decisions.md`](https://github.com/codefastlabs/dau/blob/main/docs/Decisions.md).
-[^5]: Theo các quyết định D4 (Từ nước ngoài) và D26 (Gõ đúp phím dấu). Trong cùng lượt đo với chú thích [^2], Dấu xử lý đúng 184 trên 188 từ ở các câu trộn tiếng Việt và tiếng Anh. Với danh sách 105 từ tiếng Anh và từ khoá lập trình có chứa phím dấu của Telex, Dấu giữ nguyên 88 từ, xử lý sai 7 từ và có 10 từ trùng với một âm tiết tiếng Việt hợp lệ. Ở các ứng dụng bật tự sửa chính tả của macOS, hệ thống có thể sửa từ vừa gõ sau khi bạn bấm phím cách. Hệ thống làm vậy với mọi bộ gõ. Bạn hoàn tác được bằng ⌘Z. Số liệu nằm ở [`docs/research/CompetitorComparison.md`](https://github.com/codefastlabs/dau/blob/main/docs/research/CompetitorComparison.md), mục 1.
+[^5]: Theo các quyết định D4 (Từ nước ngoài) và D26 (Gõ đúp phím dấu). Trong cùng lượt đo với chú thích [^2], Dấu xử lý đúng 184 trên 188 từ ở các câu trộn tiếng Việt và tiếng Anh. Với danh sách 105 từ tiếng Anh và từ khoá lập trình có chứa phím dấu của Telex, Dấu giữ nguyên 88 từ, xử lý sai 7 từ và có 10 từ trùng với một âm tiết tiếng Việt hợp lệ. Ở các ứng dụng bật tự sửa chính tả của macOS, hệ thống có thể sửa từ vừa gõ sau khi bạn bấm phím cách. Hệ thống làm vậy với mọi bộ gõ. Bạn hoàn tác được bằng ⌘Z. Số liệu nằm ở [`docs/internal/research/CompetitorComparison.md`](https://github.com/codefastlabs/dau/blob/main/docs/internal/research/CompetitorComparison.md), mục 1.
 [^6]: Theo quyết định D2 (Chuyển Việt/Anh) và nguyên tắc N4 (Không tự đổi cài đặt hệ thống). Dấu không xin quyền Trợ năng, vì thay chữ tại chỗ không cần quyền đó, kể cả ở Chrome, VS Code và Terminal. Nguồn nằm ở [`docs/Decisions.md`](https://github.com/codefastlabs/dau/blob/main/docs/Decisions.md), mục N4.
 [^7]: Theo nguyên tắc N2 (Bộ gõ không có quyền mạng) và quyết định D8 (Không telemetry). Hai mục này nằm ở [`docs/Decisions.md`](https://github.com/codefastlabs/dau/blob/main/docs/Decisions.md).
-[^8]: Theo quyết định D1 (Nền tảng) và nguyên tắc N5 (Chỉ hứa điều đã kiểm chứng). Hai mục này nằm ở [`docs/Decisions.md`](https://github.com/codefastlabs/dau/blob/main/docs/Decisions.md). Bản beta đầu tiên thuộc mốc M7 (Phát hành) trong [`docs/Roadmap.md`](https://github.com/codefastlabs/dau/blob/main/docs/Roadmap.md).
+[^8]: Theo quyết định D1 (Nền tảng) và nguyên tắc N5 (Chỉ hứa điều đã kiểm chứng). Hai mục này nằm ở [`docs/Decisions.md`](https://github.com/codefastlabs/dau/blob/main/docs/Decisions.md). Bản beta đầu tiên thuộc mốc M7 (Phát hành) trong [`docs/internal/Roadmap.md`](https://github.com/codefastlabs/dau/blob/main/docs/internal/Roadmap.md).

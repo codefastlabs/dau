@@ -1,4 +1,4 @@
-/** The Dấu icon (docs/Brand.md): "ấ" in Paper on Ink, the acute in Vermilion. */
+/** The Dấu icon (docs/internal/Brand.md): "ấ" in Paper on Ink, the acute in Vermilion. */
 export function AppIcon({ size, outlined = false }: { size: number; outlined?: boolean }) {
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" className="flex-none">

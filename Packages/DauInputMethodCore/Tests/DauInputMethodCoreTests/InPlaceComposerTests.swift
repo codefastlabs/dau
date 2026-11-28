@@ -33,7 +33,7 @@ private final class FakeDocument: InPlaceClient {
 
     var lag: TimeInterval = 0
     var staleText = false
-    /// Chromium/Electron (docs/history/CompatibilityFixed.md): the app runs its own Delete for ⌫ even
+    /// Chromium/Electron (docs/internal/history/CompatibilityFixed.md): the app runs its own Delete for ⌫ even
     /// when the input method consumed the key, after the input method's `insertText`
     /// (`render_widget_host_view_cocoa.mm` forwards the raw key-down to the page after
     /// `interpretKeyEvents:` unless there is marked text).
@@ -588,7 +588,7 @@ struct InPlaceComposerTests {
         #expect(t.doc.text == "hocj")
     }
 
-    // MARK: Backspace (D32) in apps that delete even a consumed ⌫ (docs/history/CompatibilityFixed.md)
+    // MARK: Backspace (D32) in apps that delete even a consumed ⌫ (docs/internal/history/CompatibilityFixed.md)
 
     /// Both kinds of app: one that honours a consumed key (AppKit, WebKit, Firefox) and
     /// one that runs its own Delete anyway (Chromium, Electron).
@@ -980,7 +980,7 @@ struct InPlaceComposerLetterTests {
         #expect(s.overCalls == 0)
     }
 
-    /// Cases B33 and C12 of docs/research/EditingTypedText.md, and the sentence of the
+    /// Cases B33 and C12 of docs/internal/research/EditingTypedText.md, and the sentence of the
     /// real-app check of D20 at 5 and 30 ms.
     @Test("keys 30 ms apart: a mark after ⌫ over Space or after an arrow applies (D20 does not wait)",
           arguments: [("ban ⌫f ", "bàn "), ("tooi←s", "tối"),

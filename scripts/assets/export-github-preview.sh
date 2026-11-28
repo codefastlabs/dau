@@ -8,7 +8,7 @@
 #       screenshots the page with headless Chrome into Resources/Brand/github-preview.png.
 #       Why not the picture in docs/canvas/: the canvas puts its @import for the web font
 #       after other CSS rules, where browsers ignore it, so that picture is set in a fallback
-#       font; the logo must be Be Vietnam Pro (docs/Brand.md "Logo chữ").
+#       font; the logo must be Be Vietnam Pro (docs/internal/Brand.md "Logo chữ").
 #       Headless Chrome shows no window and keeps the keyboard focus where it is; the Dock
 #       icon may flash once while it starts (see scripts/design/render-canvas.sh). It runs on
 #       a profile of its own under build/. Needs network for the font download.

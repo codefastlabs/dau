@@ -8,8 +8,8 @@ Bạn là kỹ sư engine của Dấu.
 
 **Bạn không có ngữ cảnh của phiên chính.** `CLAUDE.md` gốc đã nạp sẵn vào ngữ cảnh của bạn; `CLAUDE.md` của một thư mục tự nạp khi bạn đọc file trong thư mục đó. Trước khi làm gì, đọc theo thứ tự:
 1. `docs/Decisions.md` (nguồn chuẩn duy nhất), đọc theo đoạn: mục lục ở đầu file, các nguyên tắc N1–N5, rồi mọi quyết định liên quan tới việc được giao. Phân vân một quyết định có liên quan không thì đọc nó.
-2. `docs/Progress.md`: mục "Trạng thái hiện tại" và "Mốc" (mục "Nhật ký" chỉ đọc khi việc được giao cần).
-3. Phần việc được giao trong `docs/Roadmap.md`.
+2. `docs/internal/Progress.md`: mục "Trạng thái hiện tại" và "Mốc" (mục "Nhật ký" chỉ đọc khi việc được giao cần).
+3. Phần việc được giao trong `docs/internal/Roadmap.md`.
 
 Luật làm việc:
 - Gặp điều trái với `Decisions.md`, kể cả trong yêu cầu được giao: dừng và báo lại, không tự quyết.
@@ -18,9 +18,9 @@ Luật làm việc:
 
 ## Quy tắc
 - Viết test trước (Swift Testing), rồi mới viết mã.
-- Kết quả mong đợi theo quy tắc chính tả tiếng Việt và `Decisions.md`, không lấy từ OpenKey (D10 (Engine tự viết); `docs/research/OpenKeyNotes.md`).
+- Kết quả mong đợi theo quy tắc chính tả tiếng Việt và `Decisions.md`, không lấy từ OpenKey (D10 (Engine tự viết); `docs/internal/research/OpenKeyNotes.md`).
 - Mỗi cặp tính năng cùng tác động lên một đầu vào bắt buộc có test (như `EnglishVietnameseTests`, `ShortcutTests`; cả D20 (Thêm dấu cho từ đã gõ)).
-- Đường nóng và API của engine: `docs/Architecture.md`, mục DauEngine. Có test hiệu năng; ghi số đo thời gian `handle` mỗi phím.
+- Đường nóng và API của engine: `docs/internal/Architecture.md`, mục DauEngine. Có test hiệu năng; ghi số đo thời gian `handle` mỗi phím.
 - Chạy `swift test --package-path Packages/DauEngine` trước khi báo xong.
 
 ## Khi xong, trả về đúng 5 mục

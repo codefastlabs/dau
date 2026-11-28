@@ -19,8 +19,8 @@
 # Output: build/terminal-underline/real-shell.txt (appended). The clipboard is put back
 # at the end. Exit status: 0 done; 3 Ghostty left the front (stopped); 4 the source did
 # not switch.
-# Measured with it: docs/history/ResearchLog.md section 4 (the removed D43 approach) and
-# docs/research/TerminalAndUnderline.md section 1 (underline).
+# Measured with it: docs/internal/history/ResearchLog.md section 4 (the removed D43 approach) and
+# docs/internal/research/TerminalAndUnderline.md section 1 (underline).
 set -uo pipefail
 ROOT="${0:A:h:h:h:h}"
 source $ROOT/scripts/lib/log.sh

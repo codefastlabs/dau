@@ -3,7 +3,7 @@ import Testing
 import DauShared
 @testable import Dau
 
-/// The onboarding window's state machine (D14, docs/UI.md "Onboarding") on fake
+/// The onboarding window's state machine (D14, docs/internal/UI.md "Onboarding") on fake
 /// services: which step shows, what the sidebar marks done, enabling (waiting for the
 /// user's Allow, retry, failure; no undo) and which window opens at launch.
 @MainActor
@@ -190,7 +190,7 @@ struct OnboardingFlowTests {
         #expect(InputMethodInstallerError.failed("swap errno 13").detail.contains("errno") == false)
     }
 
-    // MARK: "Reinstall" on the install error: one rule for every cause (D37, docs/UI.md "Lỗi cài")
+    // MARK: "Reinstall" on the install error: one rule for every cause (D37, docs/internal/UI.md "Lỗi cài")
 
     @Test("copy failed: Reinstall copies the input method again and enables nothing; Turn On Dấu then enables")
     func reinstallAfterCopyFailed() async {
@@ -555,7 +555,7 @@ struct OnboardingFlowTests {
     func knownList() {
         let ids = KnownInputMethods.all.flatMap(\.bundleIDs)
         #expect(Set(ids).count == ids.count)
-        // Bundle IDs from the released apps (docs/research/InputMethodInstall.md section 8).
+        // Bundle IDs from the released apps (docs/internal/research/InputMethodInstall.md section 8).
         #expect(Set(ids) == ["com.tuyenmai.openkey", "com.lamquangminh.evkey", "com.trankynam.GoTiengViet",
                              "com.codetay.XKey", "com.phamhungtien.phtv", "org.gonhanh.GoNhanh", "com.goxkey.app"])
         // XKey's IMK input method is an input source (soft note), not a conflict.

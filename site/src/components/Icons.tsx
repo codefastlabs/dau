@@ -1,4 +1,4 @@
-/** Download arrow: the download buttons carry no Apple logo (docs/Website.md). */
+/** Download arrow: the download buttons carry no Apple logo (docs/internal/Website.md). */
 export function DownloadIcon() {
   return (
     <svg

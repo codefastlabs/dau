@@ -95,7 +95,7 @@ settings:
   configs:
     # Local Swift packages ignore the app's ONLY_ACTIVE_ARCH and build only the active arch
     # when xcodebuild targets "My Mac". Debug therefore builds the active arch by default;
-    # pass -destination 'generic/platform=macOS' to get a universal Debug build (docs/Architecture.md, "Build").
+    # pass -destination 'generic/platform=macOS' to get a universal Debug build (docs/internal/Architecture.md, "Build").
     Debug:
       ONLY_ACTIVE_ARCH: YES
     Release:
@@ -126,7 +126,7 @@ targets:
         # sandbox. Never set ENABLE_APP_SANDBOX here.
         CODE_SIGN_ENTITLEMENTS: Apps/Dau/Dau.entitlements
         # Icon Composer documents Apps/Dau/Resources/AppIcon.icon and AppIconDev.icon
-        # (scripts/assets/make-app-icon.sh, docs/Brand.md); the one named here is compiled,
+        # (scripts/assets/make-app-icon.sh, docs/internal/Brand.md); the one named here is compiled,
         # chosen by DAU_OFFICIAL (D25). The input method shares them for its Finder icon.
         ASSETCATALOG_COMPILER_APPICON_NAME: $(DAU_APPICON)
     # build/generated/BuildCommit.txt is written by the input method's "Stamp build
@@ -154,7 +154,7 @@ targets:
           [ -f "$plist" ] || { echo "error: $plist not built yet" >&2; exit 1; }
           if [ "$DAU_OFFICIAL" = "YES" ]; then
             if [ -z "${DAU_SPARKLE_PUBLIC_KEY:-}" ]; then
-              echo "error: DAU_OFFICIAL=YES needs DAU_SPARKLE_PUBLIC_KEY (the public EdDSA key from Sparkle's generate_keys); see docs/Releasing.md" >&2
+              echo "error: DAU_OFFICIAL=YES needs DAU_SPARKLE_PUBLIC_KEY (the public EdDSA key from Sparkle's generate_keys); see docs/internal/Releasing.md" >&2
               exit 1
             fi
             for pair in "SUFeedURL:$DAU_SPARKLE_FEED_URL" "SUPublicEDKey:$DAU_SPARKLE_PUBLIC_KEY"; do
@@ -192,7 +192,7 @@ targets:
       # Assets.car, AppIcon.icns).
       # The input source icons (menu bar V, ⌃Space indicator) are not app icons: they
       # stay the template TIFF named in Info.plist (tsInputMethodIconFileKey, mode keys,
-      # TISIconIsTemplate; docs/history/CompatibilityFixed.md).
+      # TISIconIsTemplate; docs/internal/history/CompatibilityFixed.md).
       - path: Apps/Dau/Resources/AppIcon.icon
       - path: Apps/Dau/Resources/AppIconDev.icon
       - path: build/generated/BuildCommit.txt

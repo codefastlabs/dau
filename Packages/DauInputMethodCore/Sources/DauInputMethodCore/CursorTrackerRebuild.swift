@@ -1,7 +1,7 @@
 import Foundation
 
 /// The proof that an app answers late (D11 "App trả lời chậm"). The rules below and why each
-/// holds are in `docs/Architecture.md`, "App trả lời chậm"; the comments here name them.
+/// holds are in `docs/internal/Architecture.md`, "App trả lời chậm"; the comments here name them.
 extension CursorTracker {
     /// The text before `followed.caret`, if `snapshot` (the app's text ending at `selection`)
     /// is that text from before some of the latest edits and `accept` takes it; nil when the

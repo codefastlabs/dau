@@ -18,7 +18,7 @@ public protocol InPlaceClient {
 /// In-place mode (D11): the word being typed is replaced in the document with one
 /// `insertText(_:replacementRange:)` per key, at the position `selectedRange` gives.
 ///
-/// Which key asks the client what is set by N3 and tabled in `docs/Architecture.md`,
+/// Which key asks the client what is set by N3 and tabled in `docs/internal/Architecture.md`,
 /// "Vị trí thay chữ". A field that ignores `replacementRange` gets the same calls as any
 /// field (D43).
 public struct InPlaceComposer {
@@ -76,7 +76,7 @@ public struct InPlaceComposer {
     static let backspaceWaitWindow: TimeInterval = 0.3
     /// The longest a key waits, its asks included: the p99 bound of D42. A timed
     /// workaround, as IMK has no API that tells whether a key is still queued in the app
-    /// (`docs/research/IMKCapabilities.md` 4.1; numbers in `docs/research/LateAnswerFixes.md`
+    /// (`docs/internal/research/IMKCapabilities.md` 4.1; numbers in `docs/internal/research/LateAnswerFixes.md`
     /// 5.4).
     static let backspaceWaitLimit: TimeInterval = 0.02
     /// Pause between two asks while waiting: short next to the time Safari takes to apply
@@ -168,7 +168,7 @@ public struct InPlaceComposer {
 
     /// A key less than this after the previous key or click came in a burst. The D11 reads
     /// that re-sync from the app's text wait for it, as apps that apply keys asynchronously
-    /// answer from a snapshot that may still miss the previous keys (`docs/Compatibility.md`
+    /// answer from a snapshot that may still miss the previous keys (`docs/internal/Compatibility.md`
     /// 6.2; D11 "Dựng lại khi lệch"). The D20 read and the late-answer proof do not wait.
     static let settleInterval: TimeInterval = 0.05
 
@@ -453,7 +453,7 @@ public struct InPlaceComposer {
 
     /// D32 re-places the tone ("hoà" ⌫ → "hò"): the replacement puts the last character back
     /// at the end ("hòà") and the app's own Delete removes it, as Chromium runs its Delete
-    /// even for a consumed ⌫ (`docs/Architecture.md`, "Backspace thay tại chỗ"). A decomposed
+    /// even for a consumed ⌫ (`docs/internal/Architecture.md`, "Backspace thay tại chỗ"). A decomposed
     /// last character may be deleted mark by mark: no guess, reset.
     private mutating func replaceBeforeDelete(deleteCount: Int, insert: TextBuffer, lastShown: Unicode.Scalar?,
                                               word: [Unicode.Scalar]?, engine: inout VietEngine,
@@ -906,7 +906,7 @@ public struct InPlaceComposer {
             // Not proved, yet keys in a burst leave no time for a click IMK does not report:
             // the app is further behind than `rebuild` replays. Anchoring at the answer would
             // move the followed caret back to a stale one, and the next word's first
-            // replacement would land in this word (`docs/research/LateAnswerFixes.md` 3.3).
+            // replacement would land in this word (`docs/internal/research/LateAnswerFixes.md` 3.3).
             answer.staleInBurst = true
         }
         return answer
@@ -1120,7 +1120,7 @@ public struct InPlaceComposer {
     }
 
     /// The key's `selectedRange`, waiting for a ⌫ the app has not applied yet when armed
-    /// (N3 "Ngoại lệ sau ⌫ chưa áp"; `docs/Architecture.md`, "Chờ ⌫ chưa áp").
+    /// (N3 "Ngoại lệ sau ⌫ chưa áp"; `docs/internal/Architecture.md`, "Chờ ⌫ chưa áp").
     ///
     /// An answer at the caret before that ⌫ cannot tell Safari, which still holds the ⌫ in
     /// WebKit's key queue, from Chrome, whose cache answers late with the ⌫ already queued
@@ -1225,7 +1225,7 @@ public struct InPlaceComposer {
         // The first replacement of a word, the answer a little behind, and the word not whole
         // before it, as it would be had the app edited the text before the word. Taking such
         // an answer would replace the letter before the word and move the followed caret back
-        // (`docs/Architecture.md`, "App trả lời chậm").
+        // (`docs/internal/Architecture.md`, "App trả lời chậm").
         let behind = followed - selection.location
         if tracker.predictedCaret == nil, behind >= 1, behind <= CursorTracker.LatenessBudget.humanPaceEdits,
            Self.word(in: units) != word {
@@ -1237,7 +1237,7 @@ public struct InPlaceComposer {
 
     /// `replaceIfLate` once the client holds only the word before the caret: the range
     /// always comes from the followed caret, the held text after every edit sent, and the
-    /// answer, other than it, is only checked (`docs/Architecture.md`, "Ô chỉ giữ từ trước
+    /// answer, other than it, is only checked (`docs/internal/Architecture.md`, "Ô chỉ giữ từ trước
     /// con trỏ").
     private mutating func replaceInHeldText(deleteCount: Int, text: String, selection: NSRange, read: [UInt16],
                                             proof: CursorTracker.LateProof, word: [Unicode.Scalar],

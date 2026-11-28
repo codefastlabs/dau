@@ -5,7 +5,7 @@
 # The file maps sparkle:version (the build number of an appcast item) to the lowercase hex SHA-256
 # of that item's DMG. It travels like appcast.xml: the release scripts start from origin/main's
 # copy and attach the result to the draft release as the asset Checksums.json; the publish step
-# copies it to site/src/data/Checksums.json (docs/Releasing.md). Needs jq (macOS ships it).
+# copies it to site/src/data/Checksums.json (docs/internal/Releasing.md). Needs jq (macOS ships it).
 #
 #   checksums_sha256 FILE            SHA-256 of FILE, lowercase hex (stdout)
 #   checksums_from_ref REF           site/src/data/Checksums.json at git ref REF, "{}" when the ref

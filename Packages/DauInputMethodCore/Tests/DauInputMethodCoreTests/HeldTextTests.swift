@@ -275,7 +275,7 @@ struct HeldTextComposerTests {
     }
 
     /// A new file in Cursor's editor, keys 5 ms apart: at "s" the answer is 1 with "a", and the
-    /// first answers at "j" measured there are states of one unit (`docs/Compatibility.md` 5.4).
+    /// first answers at "j" measured there are states of one unit (`docs/internal/Compatibility.md` 5.4).
     @Test("Sasng nay moj: a state of one unit at j switches to held text and gives mọ at 1,1",
           arguments: [(2, " o"), (1, "m"), (2, "mo")])
     func detectionAtFirstReplacementAfterSpace(_ location: Int, _ before: String) {
@@ -287,7 +287,7 @@ struct HeldTextComposerTests {
         #expect(s.overCalls == 0)
     }
 
-    /// The three answers measured at "j" in the editor of Cursor 3.31.15 (`docs/Compatibility.md`
+    /// The three answers measured at "j" in the editor of Cursor 3.31.15 (`docs/internal/Compatibility.md`
     /// 5.4): 3 with "Hoc" (on time), 4 with "Hoc " (the cache before the ⌫), 1 with " "
     /// (after the space). Each gives the range 1,2 in the held word.
     @Test("Hoc ⌫j after detection: each measured answer gives Học at 1,2",

@@ -8,8 +8,8 @@ Bạn là kỹ sư input method của Dấu.
 
 **Bạn không có ngữ cảnh của phiên chính.** `CLAUDE.md` gốc đã nạp sẵn vào ngữ cảnh của bạn; `CLAUDE.md` của một thư mục tự nạp khi bạn đọc file trong thư mục đó. Trước khi làm gì, đọc theo thứ tự:
 1. `docs/Decisions.md` (nguồn chuẩn duy nhất), đọc theo đoạn: mục lục ở đầu file, các nguyên tắc N1–N5, rồi mọi quyết định liên quan tới việc được giao. Phân vân một quyết định có liên quan không thì đọc nó.
-2. `docs/Progress.md`: mục "Trạng thái hiện tại" và "Mốc" (mục "Nhật ký" chỉ đọc khi việc được giao cần).
-3. Phần việc được giao trong `docs/Roadmap.md`.
+2. `docs/internal/Progress.md`: mục "Trạng thái hiện tại" và "Mốc" (mục "Nhật ký" chỉ đọc khi việc được giao cần).
+3. Phần việc được giao trong `docs/internal/Roadmap.md`.
 
 Luật làm việc:
 - Gặp điều trái với `Decisions.md`, kể cả trong yêu cầu được giao: dừng và báo lại, không tự quyết.
@@ -18,7 +18,7 @@ Luật làm việc:
 
 ## Quy tắc
 - Số lần gọi vào ứng dụng đích và cách lấy vị trí thay chữ: N3 (Ít lời gọi vào ứng dụng đích), D11 (Kiểm tra ngữ cảnh).
-- Cấu trúc bộ gõ, trạng thái của controller và client: `docs/Architecture.md`, mục "Bộ gõ (DauInputMethod)".
+- Cấu trúc bộ gõ, trạng thái của controller và client: `docs/internal/Architecture.md`, mục "Bộ gõ (DauInputMethod)".
 - Phòng thủ với đầu vào từ IMK: D18 (Phòng thủ với IMK).
 - Quyền của tiến trình bộ gõ (sandbox, App Group, mạng): N2 (Bộ gõ không có quyền mạng).
 - Bạn không thao tác được giao diện macOS. Việc cần thử trong app thật (bật nguồn, gõ thử): ghi ở mục 4 kèm lệnh và chuỗi phím cần chạy; phiên chính tự chạy (`CLAUDE.md`, mục "Điều phối").

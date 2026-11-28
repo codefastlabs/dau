@@ -1,7 +1,7 @@
 """Shared writer for external test inputs (scripts/research/external-tests/extract.sh).
 Reads nothing executable; only writes TSV and a JSON of counts.
 
-Public file:  docs/research/external-test-inputs/<source>.tsv
+Public file:  docs/internal/research/external-test-inputs/<source>.tsv
               columns: id, method, options, keys, source_ref
 Answers file: build/external-answers/<source>.tsv (git-ignored)
               columns: id, their_expected, their_note
@@ -9,7 +9,7 @@ Answers file: build/external-answers/<source>.tsv (git-ignored)
 import os, sys, json, collections
 
 REPO = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../.."))
-PUB = os.path.join(REPO, "docs/research/external-test-inputs")
+PUB = os.path.join(REPO, "docs/internal/research/external-test-inputs")
 ANS = os.path.join(REPO, "build/external-answers")
 STATS = os.path.join(REPO, "build/external-tests-stats")  # counts and skip reasons, no answers
 

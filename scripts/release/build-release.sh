@@ -17,7 +17,7 @@
 # delete the draft and the tag and tag a new commit); and the appcast on origin/main holds the
 # newest published beta (check-appcast.sh), and the build number is not one already in it (Sparkle
 # treats two builds with one number as one: a hotfix from an older branch needs --build-number in
-# the gap, docs/Releasing.md "Số build"). The base appcast is that file, not the one at the
+# the gap, docs/internal/Releasing.md "Số build"). The base appcast is that file, not the one at the
 # tagged commit: an item reaches site/appcast.xml only after the tag, at the publish step.
 #
 # Usage:
@@ -68,7 +68,7 @@
 # (signed only: the site/appcast.xml of origin/main with this release added as a NEW item tagged
 # <sparkle:channel>beta</sparkle:channel> (generate_appcast --channel beta; D7: an item without the tag
 # is a stable release every channel sees); publishing it is a
-# separate act, docs/Releasing.md), release-notes.md (signed only: release-notes-template.md, without
+# separate act, docs/internal/Releasing.md), release-notes.md (signed only: release-notes-template.md, without
 # the Gatekeeper part when notarized), summary.txt; with $GITHUB_OUTPUT set also dmg, dsyms,
 # checksums, appcast, notes, display (X.Y.Z), label ("X.Y.Z beta N") and signed.
 # Exit status: 0 done; 1 a step or a check failed; 2 bad usage.
@@ -152,8 +152,8 @@ if (( signed )); then
   command -v gh >/dev/null || log_die "Cần GitHub CLI để kiểm bản phát hành đã có: brew install gh"
   existing=$(gh release view "$tag" --json isDraft --jq .isDraft 2>&1) || existing=${existing:-error}
   case $existing in
-    false) log_die "Tag $tag đã có bản phát hành đã công bố: không bao giờ dựng lại một tag đã công bố. Cần sửa gì thì phát beta mới trên commit mới (docs/Releasing.md, \"Khi một bản bị hỏng\")." ;;
-    true)  log_die "Tag $tag đã có bản nháp: xoá bản nháp và tag, rồi tag lại lên một commit mới (docs/Releasing.md, \"Phát hành một tag\")." ;;
+    false) log_die "Tag $tag đã có bản phát hành đã công bố: không bao giờ dựng lại một tag đã công bố. Cần sửa gì thì phát beta mới trên commit mới (docs/internal/Releasing.md, \"Khi một bản bị hỏng\")." ;;
+    true)  log_die "Tag $tag đã có bản nháp: xoá bản nháp và tag, rồi tag lại lên một commit mới (docs/internal/Releasing.md, \"Phát hành một tag\")." ;;
     *"release not found"*) ;;
     *)     log_die "Không đọc được bản phát hành $tag bằng gh: $existing" ;;
   esac
@@ -161,10 +161,10 @@ if (( signed )); then
   base_appcast=$(mktemp "${TMPDIR:-/tmp}/dau-appcast.XXXXXX")
   git -C "$DAU_ROOT" show origin/main:site/appcast.xml > "$base_appcast"
   # A build number already in the appcast would make Sparkle treat two builds as one (a hotfix
-  # from an older branch has a default number equal to a beta already out; docs/Releasing.md, "Số build").
+  # from an older branch has a default number equal to a beta already out; docs/internal/Releasing.md, "Số build").
   if appcast_has_version "$base_appcast" "$build_number"; then
     log_die "Số build $build_number đã có trong appcast nền (origin/main): Sparkle coi hai bản cùng số là một." \
-      "Dùng --build-number với số nằm trong khoảng trống chưa dùng giữa hai mốc (docs/Releasing.md, \"Số build\")."
+      "Dùng --build-number với số nằm trong khoảng trống chưa dùng giữa hai mốc (docs/internal/Releasing.md, \"Số build\")."
   fi
 fi
 signing_id=""
@@ -339,7 +339,7 @@ if (( developer_id )); then
   log_ok "DMG đã ký, notarize và staple"
 elif (( signed )); then
   # A DMG signed but not notarized gets its own Gatekeeper block before it mounts; the same
-  # image unsigned mounts at once (docs/Releasing.md, "Chế độ ký"). The app inside is signed.
+  # image unsigned mounts at once (docs/internal/Releasing.md, "Chế độ ký"). The app inside is signed.
   skipped+=("ký, notarize và staple DMG (DMG ký mà không notarize bị Gatekeeper chặn thêm một lần; app bên trong vẫn ký)")
 else
   skipped+=("ký, notarize và staple DMG")
@@ -407,7 +407,7 @@ if (( signed )); then
   appcast=$work/appcast.xml
   grep -q "sparkle:edSignature" "$appcast" || log_die "Appcast không có chữ ký EdDSA."
   if appcast_is_feed_signed "$appcast"; then
-    log_die "Appcast mang chữ ký của chính nó (SURequireSignedFeed): promote-release.sh sửa appcast sẽ làm chữ ký đó hỏng. Cần cập nhật cách quảng bá trước (docs/Releasing.md)."
+    log_die "Appcast mang chữ ký của chính nó (SURequireSignedFeed): promote-release.sh sửa appcast sẽ làm chữ ký đó hỏng. Cần cập nhật cách quảng bá trước (docs/internal/Releasing.md)."
   fi
   "$DAU_ROOT/scripts/release/check-appcast.sh" --beta "$tag" --appcast "$appcast" --base "$base_appcast" || exit 1
   log_ok "Appcast có chữ ký EdDSA: ${appcast#$DAU_ROOT/}"

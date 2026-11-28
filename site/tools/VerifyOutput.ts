@@ -1,5 +1,5 @@
 // Last step of `pnpm build`: checks dist/client and fails the build when it is wrong, so Vercel
-// keeps the deployment it has (docs/research/WebsiteStack.md, section 3, "Cách bảo vệ").
+// keeps the deployment it has (docs/internal/research/WebsiteStack.md, section 3, "Cách bảo vệ").
 // Along the way it inserts the CSP <meta> with the hash of every inline script, drops the
 // build-date <lastmod> from the sitemap and the plugin's pages.json, and lists every slot
 // still waiting for data.
@@ -57,7 +57,7 @@ function sha256(text: string) {
 }
 
 /**
- * The part of the policy that depends on the build (docs/research/WebsiteStack.md, section 3):
+ * The part of the policy that depends on the build (docs/internal/research/WebsiteStack.md, section 3):
  * vercel.json cannot hold per-build hashes, so they go in a <meta> at the top of <head>.
  */
 function insertCsp(html: string): string {
@@ -194,7 +194,7 @@ function checkExampleIds() {
   }
 }
 
-/** Each download page holds every section of docs/Website.md, so a render error cannot pass. */
+/** Each download page holds every section of docs/internal/Website.md, so a render error cannot pass. */
 function checkSections(file: string, html: string) {
   if (file === "404.html") return;
   for (const id of [

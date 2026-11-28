@@ -2,7 +2,7 @@
 # Builds the site before a push that carries a commit touching site/, and stops the push when the build fails.
 # Side effects: builds (pnpm install into site/node_modules when missing; site/dist)
 # Why: main has no branch protection and the release "Công bố" step pushes straight to it, so this
-# is the check that runs before a broken site commit reaches main (docs/research/WebsiteStack.md,
+# is the check that runs before a broken site commit reaches main (docs/internal/research/WebsiteStack.md,
 # "Cách bảo vệ", layer 3). `pnpm --dir site build` already ends with the output check.
 # Enable once per clone: git config core.hooksPath .githooks (scripts/dev/doctor.sh checks it).
 # Git passes "<local ref> <local sha> <remote ref> <remote sha>" per ref on stdin. A deleted ref

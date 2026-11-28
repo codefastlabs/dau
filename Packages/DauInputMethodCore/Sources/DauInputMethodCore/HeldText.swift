@@ -1,6 +1,6 @@
 /// The text a field that holds only the word before the caret gives the input method, as
 /// the input method works it out from the text it knows before the caret (D11 "Ô chỉ giữ
-/// từ trước con trỏ"; `docs/research/MonacoInput.md`, sections 2 and 6).
+/// từ trước con trỏ"; `docs/internal/research/MonacoInput.md`, sections 2 and 6).
 ///
 /// The rule is Monaco's for its hidden textarea when its screen reader mode is off (the
 /// editor of Cursor): the word right before the caret, stopped by `editor.wordSeparators`

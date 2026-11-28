@@ -3,8 +3,8 @@ import Testing
 @testable import DauEngine
 
 /// Step 2 of "test inputs from other Vietnamese input methods"
-/// (docs/research/external-test-inputs/README.md): replays the key sequences of
-/// `docs/research/external-test-inputs/*.tsv` through the engine and checks
+/// (docs/internal/research/external-test-inputs/README.md): replays the key sequences of
+/// `docs/internal/research/external-test-inputs/*.tsv` through the engine and checks
 /// invariants derived from Decisions.md. The other projects' expected outputs are
 /// never read (D10); the checks below need no per-case answer.
 ///
@@ -63,7 +63,7 @@ struct ExternalCasesTests {
         return cases
     }
 
-    /// Maps `method` and the Dấu-side options (docs/research/external-test-inputs/README.md 4.2).
+    /// Maps `method` and the Dấu-side options (docs/internal/research/external-test-inputs/README.md 4.2).
     static func engineOptions(_ c: ExternalCase) -> EngineOptions {
         var o = EngineOptions()
         switch c.method {
@@ -432,7 +432,7 @@ struct ExternalCasesTests {
 
     @Test func externalCases() throws {
         let started = Date()
-        let dir = Self.repoRoot.appendingPathComponent("docs/research/external-test-inputs")
+        let dir = Self.repoRoot.appendingPathComponent("docs/internal/research/external-test-inputs")
         let outDir = Self.repoRoot.appendingPathComponent("build/external-dau-output")
         try FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
         let files = try FileManager.default.contentsOfDirectory(atPath: dir.path)

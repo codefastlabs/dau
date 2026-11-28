@@ -3,7 +3,7 @@ import Carbon
 import SwiftUI
 import DauShared
 
-// The onboarding window (D14, docs/UI.md "Onboarding", mockup artboards
+// The onboarding window (D14, docs/internal/UI.md "Onboarding", mockup artboards
 // "OnboardingMoveToApplications", "OnboardingConflict", "OnboardingEnable", "Onboarding"): a 230 pt sidebar with the app
 // icon, the name and the three steps, and the current step on the right. 720 × 500 pt,
 // no title text. System controls and colors only (D9).
@@ -434,7 +434,7 @@ struct OtherAppIcon: View {
 
 // MARK: Step 2
 
-/// Step 2 has five screens (docs/UI.md "Onboarding"), one `StepLayout` each: before
+/// Step 2 has five screens (docs/internal/UI.md "Onboarding"), one `StepLayout` each: before
 /// "Turn On Dấu" (`OnboardingEnable`, `OnboardingEnableNotes`), waiting for the user to click
 /// Allow (`OnboardingEnableWaiting`), done (`OnboardingEnableDone`,
 /// `OnboardingEnableDoneNoShortcut`), "Couldn’t Turn On Dấu" (`OnboardingEnableFailed`), and an
@@ -684,7 +684,7 @@ struct NumberedLine: View {
 /// A small picture of macOS's "Allow … to enable …?" dialog, so the user knows what to
 /// look for. Not a control: hidden from VoiceOver. System colors only (D9); the text is
 /// the dialog's own wording. Drawn like the real dialog at about 0.75 scale (measured on
-/// macOS 27.2, docs/research/InputMethodInstall.md section 2.1; artboards OnboardingEnable*):
+/// macOS 27.2, docs/internal/research/InputMethodInstall.md section 2.1; artboards OnboardingEnable*):
 /// no icon, everything left-aligned, the whole body shown, two
 /// equal capsule buttons with "Allow" (the default) blue on the right.
 struct AllowDialogIllustration: View {

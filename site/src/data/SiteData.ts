@@ -1,5 +1,5 @@
 // Every number and promise on the page, read at build time from files in the repository
-// (docs/research/WebsiteStack.md, "Dữ liệu lúc build"). A value without data stays undefined,
+// (docs/internal/research/WebsiteStack.md, "Dữ liệu lúc build"). A value without data stays undefined,
 // and the page shows the bracketed slot instead (N5).
 
 import compatibilityFile from "../../../Apps/Dau/Resources/CompatibilityList.json" with { type: "json" };
@@ -91,10 +91,10 @@ const measurements = measurementsFile as {
 
 export const engineTests: EngineTests | undefined = measurements.engineTests ?? undefined;
 
-/** The latest heavy-load run (D42), shown with its build, Mac and date in Why Dấu (docs/Website.md, section 3). */
+/** The latest heavy-load run (D42), shown with its build, Mac and date in Why Dấu (docs/internal/Website.md, section 3). */
 export const latestHeavyLoad: HeavyLoad | undefined = measurements.heavyLoad ?? undefined;
 
-/** Heavy-load numbers, only when they were measured on the offered build (docs/Website.md, section 7). */
+/** Heavy-load numbers, only when they were measured on the offered build (docs/internal/Website.md, section 7). */
 export const heavyLoad: HeavyLoad | undefined =
   latestHeavyLoad && offeredBuild && latestHeavyLoad.sparkleVersion === offeredBuild.version
     ? latestHeavyLoad
@@ -110,7 +110,7 @@ const nameIn = (name: LocalizedName, locale: Locale) =>
 
 export const measuredAppCount: number = compatibility.filter((app) => app.measured).length;
 
-/** Measured typing correctly in place and not labelled "Đề xuất" (docs/Website.md, section 3). */
+/** Measured typing correctly in place and not labelled "Đề xuất" (docs/internal/Website.md, section 3). */
 const isVerified = (app: CompatibilityEntry) =>
   Boolean(app.measured && app.inPlaceCorrect && !app.suggestUnderline);
 

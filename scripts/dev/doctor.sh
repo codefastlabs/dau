@@ -111,7 +111,7 @@ done < <(security find-identity -v -p codesigning 2>/dev/null | grep -E '^ +[0-9
 if (( ${#teams} == 0 )); then
   log_warn "Không có chứng chỉ \"Apple Development\" hợp lệ trong keychain."
   log_hint "Mở Xcode › Settings › Accounts, đăng nhập Apple ID (Personal Team miễn phí là đủ); Xcode tạo chứng chỉ khi build." \
-    "Chứng chỉ bị thu hồi (CSSMERR_TP_CERT_REVOKED) thì không nằm trong danh sách hợp lệ: xem docs/Troubleshooting.md, mục dùng một Apple ID trên hai máy Mac."
+    "Chứng chỉ bị thu hồi (CSSMERR_TP_CERT_REVOKED) thì không nằm trong danh sách hợp lệ: xem docs/internal/Troubleshooting.md, mục dùng một Apple ID trên hai máy Mac."
 elif (( ${teams[(Ie)$want_team]} )); then
   log_ok "Có chứng chỉ \"Apple Development\" thuộc Team $want_team"
 else

@@ -153,7 +153,7 @@ final class ReleaseChannels {
     }
 
     /// Stable can be picked only once the appcast has a stable release (the segment is
-    /// off before that, docs/UI.md).
+    /// off before that, docs/internal/UI.md).
     func canChoose(_ choice: ReleaseChannel) -> Bool {
         choice == .beta || stableReleaseExists == true
     }

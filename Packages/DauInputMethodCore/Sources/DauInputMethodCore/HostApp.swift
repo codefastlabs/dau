@@ -257,7 +257,7 @@ public enum HostApp {
 /// copy whose Info.plist cannot be read is `HostApp.Trust.unknown`, not untrusted; what
 /// that allows is decided by `HostApp.accepts`. The Security calls themselves run inside
 /// the input method's sandbox (measured: "Dấu Settings…" opened the copy
-/// with no `host-app-signature-invalid`; `docs/history/LogM6.md`, `docs/Architecture.md`,
+/// with no `host-app-signature-invalid`; `docs/internal/history/LogM6.md`, `docs/internal/Architecture.md`,
 /// "Khởi chạy bộ gõ").
 enum HostAppSignature {
     /// Same subsystem and category as `settingsLogger`; a separate one because the test

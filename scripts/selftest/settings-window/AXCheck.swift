@@ -1,4 +1,4 @@
-// Real-window checker of the Settings window (docs/UIChecks.md). run.sh launches the
+// Real-window checker of the Settings window (docs/internal/UIChecks.md). run.sh launches the
 // Debug app itself, as the user opens it (`open -n Dau.app --args … --settings-window`),
 // once per state, and compiles this file together with Reference.swift (every expected
 // value, with its source). Nothing here runs inside the app.
@@ -685,7 +685,7 @@ let sheetPage = "add-sheet"
 /// The sheet attached to the Settings window: a window has at most one, so the role is the identity.
 func attachedSheet() -> AXUIElement? { children(window).first { role($0) == "AXSheet" } }
 /// The app list, by its accessibility label, not by order. The list has been read with too
-/// few rows for a reason not known (docs/history/LogM5.md); reading another outline (the
+/// few rows for a reason not known (docs/internal/history/LogM5.md); reading another outline (the
 /// Form) was not confirmed as the cause: at open the sheet holds only this outline.
 /// "app list settles" prints the outlines it finds.
 func appList(_ sheet: AXUIElement) -> AXUIElement? {
@@ -796,7 +796,7 @@ func inspectSheet(_ d: String, _ tag: String, _ sheet: AXUIElement) {
     // whole tree to find the outline again on every read.
     func rows() -> [AXUIElement] { (attr(list, kAXRowsAttribute) as? [AXUIElement]) ?? [] }
 
-    // The sheet's texts and buttons are there (content, docs/UI.md). Where they sit is not
+    // The sheet's texts and buttons are there (content, docs/internal/UI.md). Where they sit is not
     // measured: what the window does with them is (the list, search, selection, Huỷ).
     // Preferring the placeholder / title it is known to carry, else the topmost (the Form's
     // section headings lie below): a wrong text is then a FAIL at the text check.

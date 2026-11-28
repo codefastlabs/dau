@@ -2,14 +2,14 @@
 @import "./fonts/Fonts.css";
 
 /* Only the page's own colours exist, so a colour outside this table fails to resolve instead
-   of slipping in as a stray hex value (docs/research/WebsiteStack.md, section 4). */
+   of slipping in as a stray hex value (docs/internal/research/WebsiteStack.md, section 4). */
 @theme {
   --color-*: initial;
   --color-paper: #f6f1e7;
   --color-ink: #10285a;
   --color-charcoal: #1d1d1f;
   --color-vermilion: #e0533d;
-  /* Seasonal decorations only (docs/Brand.md, Vàng mai): the plum blossom and its darker centre. */
+  /* Seasonal decorations only (docs/internal/Brand.md, Vàng mai): the plum blossom and its darker centre. */
   --color-mai: #f5c33b;
   --color-mai-dark: #b8741a;
   --color-ink-soft: #1b3a78;
@@ -39,7 +39,7 @@
 
 /* Until Be Vietnam Pro arrives the text shows in Arial (Liberation Sans on Linux) resized to
    Be Vietnam Pro's widths and line metrics, so the layout barely moves when the web font
-   swaps in (measurement: docs/research/WebsiteStack.md, section 4). */
+   swaps in (measurement: docs/internal/research/WebsiteStack.md, section 4). */
 @font-face {
   font-family: "Be Vietnam Pro Fallback";
   font-weight: 100 600;
@@ -220,7 +220,7 @@
   }
 }
 
-/* Reduced motion shows only the finished text (docs/Website.md). */
+/* Reduced motion shows only the finished text (docs/internal/Website.md). */
 @media (prefers-reduced-motion: reduce) {
   .frame,
   .key-lit {

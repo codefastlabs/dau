@@ -1,5 +1,5 @@
 """Heuristic count of their expected outputs that break Vietnamese orthography
-(docs/research/external-test-inputs/README.md section 3.5). Reads build/external-answers/ and the
+(docs/internal/research/external-test-inputs/README.md section 3.5). Reads build/external-answers/ and the
 public TSVs; prints counts only (SHOW=1 also prints sample answers to the terminal, for the
 person doing the comparison step, never for the engine developer). Writes nothing.
 Usage: python3 -I scripts/research/external-tests/answer_stats.py [source ...]"""
@@ -113,7 +113,7 @@ def words(text):
 
 src = sys.argv[1:] or sorted(f[:-4] for f in os.listdir(os.path.join(REPO, "build/external-answers")))
 for name in src:
-    pub = {r["id"]: r for r in csv.DictReader(open(os.path.join(REPO, "docs/research/external-test-inputs", name + ".tsv"), encoding="utf-8"), delimiter="\t")}
+    pub = {r["id"]: r for r in csv.DictReader(open(os.path.join(REPO, "docs/internal/research/external-test-inputs", name + ".tsv"), encoding="utf-8"), delimiter="\t")}
     cnt, total, sample = collections.Counter(), 0, collections.defaultdict(list)
     for r in csv.DictReader(open(os.path.join(REPO, "build/external-answers", name + ".tsv"), encoding="utf-8"), delimiter="\t"):
         exp = r["their_expected"].replace("␣", " ").replace("⏎", "\n")

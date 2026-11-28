@@ -6,7 +6,7 @@ Cảm ơn bạn muốn góp sức cho Dấu. Dấu là phần mềm tự do theo
 
 - Bạn hãy đọc [`docs/Decisions.md`](docs/Decisions.md) trước. Đây là sổ quyết định và là nguồn chuẩn duy nhất của dự án. Thay đổi nào trái với một nguyên tắc (N) hay một quyết định (D) sẽ không được nhận. Nếu muốn đổi một quyết định, bạn hãy mở issue nêu lý do trước khi viết mã.
 - Với việc lớn, như thêm tính năng mới, đổi hành vi gõ hay đổi giao diện, bạn hãy mở issue trước để thống nhất hướng làm. Với lỗi nhỏ, bạn có thể gửi PR thẳng.
-- Kiến trúc và đường đi của một phím tả ở [`docs/Architecture.md`](docs/Architecture.md). Lộ trình của dự án nằm ở [`docs/Roadmap.md`](docs/Roadmap.md).
+- Kiến trúc và đường đi của một phím tả ở [`docs/internal/Architecture.md`](docs/internal/Architecture.md). Lộ trình của dự án nằm ở [`docs/internal/Roadmap.md`](docs/internal/Roadmap.md).
 
 ## Chuẩn bị máy
 
@@ -27,7 +27,7 @@ Các lệnh `swift test` dưới đây cần `xcode-select` trỏ tới Xcode (x
 | App chủ (`Apps/Dau`): cài bộ gõ, onboarding, cửa sổ Cài đặt dựng trong test (không hiện lên màn hình) | Không | `swift test --package-path Apps/Dau/Tests` |
 | Trang web (`site/`): kiểu, lint, định dạng, test chuỗi, build gồm bước kiểm đầu ra | Không | `pnpm --dir site install --frozen-lockfile`, rồi `pnpm --dir site typecheck`, `lint`, `format:check`, `test`, `build`. Node và pnpm theo `site/package.json`. |
 
-Mọi khẳng định về hiệu năng của engine đều cần số đo. Test hiệu năng chạy trong mọi lần `swift test` với ngưỡng lỏng. Số đo thì lấy từ bản Release bằng lệnh `swift test -c release --package-path Packages/DauEngine --filter Performance` (xem `docs/Architecture.md`).
+Mọi khẳng định về hiệu năng của engine đều cần số đo. Test hiệu năng chạy trong mọi lần `swift test` với ngưỡng lỏng. Số đo thì lấy từ bản Release bằng lệnh `swift test -c release --package-path Packages/DauEngine --filter Performance` (xem `docs/internal/Architecture.md`).
 
 ## Build và cài bằng Team của bạn
 
@@ -51,11 +51,11 @@ Bộ gõ và app chủ dùng chung phần cài đặt qua một App Group. macOS
 4. Lần đầu trên một máy, bạn mở Dấu trong `/Applications`, bấm "Bật Dấu", rồi bấm Allow trong hộp thoại của macOS. Bạn không cần đăng xuất. Nếu không bật được, bạn hãy làm theo màn "Chưa bật được Dấu" của app. Script không cài bộ gõ lần đầu và không bật gì (N4 (Không tự đổi cài đặt hệ thống)).
 5. Những lần sau, bạn chỉ cần chạy lại `scripts/dev/install-app.sh`. Dấu.app vừa cài tự thay bộ gõ đã cài bằng bản nằm trong nó và không đổi danh sách nguồn đầu vào bạn đã bật.
 
-Để gõ hằng ngày, bạn hãy dùng bản Release. Script chỉ build bản Release từ một commit, nên khi cây làm việc còn thay đổi chưa commit thì script dừng. Lệnh `scripts/dev/install-app.sh --debug` cài bản Debug của cây làm việc, kể cả thay đổi chưa commit. Đây là bản duy nhất ghi nhật ký theo từng phím để đo (D8 (Không telemetry)); cách đo nằm ở [`docs/Compatibility.md`](docs/Compatibility.md), mục 4. Đo xong, lệnh `scripts/dev/install-app.sh --no-build` cài lại bản Release đã build mà không build lại.
+Để gõ hằng ngày, bạn hãy dùng bản Release. Script chỉ build bản Release từ một commit, nên khi cây làm việc còn thay đổi chưa commit thì script dừng. Lệnh `scripts/dev/install-app.sh --debug` cài bản Debug của cây làm việc, kể cả thay đổi chưa commit. Đây là bản duy nhất ghi nhật ký theo từng phím để đo (D8 (Không telemetry)); cách đo nằm ở [`docs/internal/Compatibility.md`](docs/internal/Compatibility.md), mục 4. Đo xong, lệnh `scripts/dev/install-app.sh --no-build` cài lại bản Release đã build mà không build lại.
 
-Bản bạn tự dựng là **bản phát triển** (D7 (Cập nhật và loại bản dựng)), không phải bản phát hành. Bản phát hành chỉ do quy trình phát hành tạo ra, ký bằng danh tính phát hành của D6 (Phát hành). Quy trình đó nằm ở `scripts/release/` và `.github/workflows/release.yml` (xem `docs/Releasing.md`).
+Bản bạn tự dựng là **bản phát triển** (D7 (Cập nhật và loại bản dựng)), không phải bản phát hành. Bản phát hành chỉ do quy trình phát hành tạo ra, ký bằng danh tính phát hành của D6 (Phát hành). Quy trình đó nằm ở `scripts/release/` và `.github/workflows/release.yml` (xem `docs/internal/Releasing.md`).
 
-Nếu gặp lỗi ký, lỗi App Group hay chứng chỉ bị thu hồi, bạn hãy xem [`docs/Troubleshooting.md`](docs/Troubleshooting.md).
+Nếu gặp lỗi ký, lỗi App Group hay chứng chỉ bị thu hồi, bạn hãy xem [`docs/internal/Troubleshooting.md`](docs/internal/Troubleshooting.md).
 
 ## Gỡ và quay về bản phát hành
 
@@ -71,14 +71,14 @@ Quy ước đầy đủ nằm trong [CLAUDE.md](CLAUDE.md) và trong `CLAUDE.md`
 - Luật viết tài liệu nằm ở [`docs/CLAUDE.md`](docs/CLAUDE.md), theo D44 (Văn xuôi tiếng Việt).
 - Cách đo độ đúng khi gõ (đối chứng, câu thử, đáp án) nằm ở [`scripts/CLAUDE.md`](scripts/CLAUDE.md).
 - Cách viết script trong `scripts/` nằm ở [`scripts/README.md`](scripts/README.md).
-- Cách phát hành (tag, DMG, ký, appcast, secret của CI) nằm ở [`docs/Releasing.md`](docs/Releasing.md).
+- Cách phát hành (tag, DMG, ký, appcast, secret của CI) nằm ở [`docs/internal/Releasing.md`](docs/internal/Releasing.md).
 
 Người đóng góp cần nhớ thêm mấy điều sau:
 
 - Commit viết theo [Conventional Commits](https://www.conventionalcommits.org/), ví dụ `feat:`, `fix:`, `docs:`.
 - `Dau.xcodeproj` được sinh từ `project.yml`. Bạn hãy sửa `project.yml` và không sửa hay commit `.xcodeproj`.
-- Giao diện dùng thành phần của macOS và bố cục theo System Settings (D9 (Giao diện)). Nội dung từng màn hình nằm ở [`docs/UI.md`](docs/UI.md). Nếu muốn đổi giao diện, bạn hãy mở issue kèm ảnh chụp hoặc bản phác thảo trước khi viết mã.
-- Chuỗi giao diện có khoá là câu tiếng Anh và có bản tiếng Việt (D41 (Ngôn ngữ giao diện)). Thuật ngữ nằm ở [`docs/Glossary.md`](docs/Glossary.md). Chuỗi giao diện không được ghi lời hứa chưa kiểm chứng (N5 (Chỉ hứa điều đã kiểm chứng)). Bạn kiểm các chuỗi này bằng `scripts/check-l10n/check.sh`.
+- Giao diện dùng thành phần của macOS và bố cục theo System Settings (D9 (Giao diện)). Nội dung từng màn hình nằm ở [`docs/internal/UI.md`](docs/internal/UI.md). Nếu muốn đổi giao diện, bạn hãy mở issue kèm ảnh chụp hoặc bản phác thảo trước khi viết mã.
+- Chuỗi giao diện có khoá là câu tiếng Anh và có bản tiếng Việt (D41 (Ngôn ngữ giao diện)). Thuật ngữ nằm ở [`docs/internal/Glossary.md`](docs/internal/Glossary.md). Chuỗi giao diện không được ghi lời hứa chưa kiểm chứng (N5 (Chỉ hứa điều đã kiểm chứng)). Bạn kiểm các chuỗi này bằng `scripts/check-l10n/check.sh`.
 - Khi sửa tài liệu, bạn hãy đọc lại phần đã sửa và grep `docs/` để tìm đường dẫn, tên hay số mục mà thay đổi làm lỗi thời (CLAUDE.md, mục "Viết tài liệu").
 
 ## Gửi PR

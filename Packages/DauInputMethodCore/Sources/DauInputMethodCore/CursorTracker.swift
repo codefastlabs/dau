@@ -141,7 +141,7 @@ struct CursorTracker: Equatable {
         if coordinates == .heldText, location == 0 { followed.head = .lineStart }
         // No edit came after the app told this position: it counts as an answer on time,
         // otherwise an app late from the start of a document stays capped at
-        // `LatenessBudget.humanPaceEdits` (`docs/research/LateAnswerFixes.md` 3.3).
+        // `LatenessBudget.humanPaceEdits` (`docs/internal/research/LateAnswerFixes.md` 3.3).
         lateness.startOnTime(missing: 0)
     }
 
@@ -293,7 +293,7 @@ extension CursorTracker {
         /// How many of the latest edits an answer at `caret` cannot show were applied: those
         /// that left the caret where it was (a mark on a letter), and before them at most one
         /// text inserted at the caret, which Chromium's cache counts at once
-        /// (`docs/research/LateAnswerFixes.md` 3.3).
+        /// (`docs/internal/research/LateAnswerFixes.md` 3.3).
         var editsAnAnswerAtCaretMayLack: Int {
             guard var answer = caret else { return 0 }
             var missing = 0, sawCacheInsertion = false
@@ -346,7 +346,7 @@ extension CursorTracker {
     /// as late.
     struct LatenessBudget: Equatable {
         /// At a human pace a busy page answered at most one key behind (measurement under
-        /// the name `lateLimit` in `docs/history/LogM6.md`). More would also take for late an app whose
+        /// the name `lateLimit` in `docs/internal/history/LogM6.md`). More would also take for late an app whose
         /// text was replaced by the same letters at the same place (⌘A the input method never
         /// sees, then the word typed again), which D11 must re-read instead.
         static let humanPaceEdits = 2
@@ -356,11 +356,11 @@ extension CursorTracker {
         var keyInBurst = false
         /// How many of the latest edits came from keys in a burst: no person can click or
         /// press ⌘A between them, so a late answer may lack all of them
-        /// (`docs/Compatibility.md` 6.2).
+        /// (`docs/internal/Compatibility.md` 6.2).
         fileprivate(set) var editsInBurst = 0
         /// Edits since the app last answered on time or the caret was anchored at its answer;
         /// nil when neither happened since the caret was last followed. The app had every edit
-        /// up to then, so a late answer lacks at most these (`docs/research/LateAnswerFixes.md`
+        /// up to then, so a late answer lacks at most these (`docs/internal/research/LateAnswerFixes.md`
         /// 3.3).
         fileprivate(set) var editsSinceOnTimeAnswer: Int?
 

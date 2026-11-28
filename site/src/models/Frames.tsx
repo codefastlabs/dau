@@ -21,7 +21,7 @@ const cssName = (css: string) =>
 
 /**
  * Keyframes for `count` frames: each frame is a copy of the same element, shown during its
- * own slice of the cycle by `animation-delay`, so the whole animation is CSS (docs/Website.md).
+ * own slice of the cycle by `animation-delay`, so the whole animation is CSS (docs/internal/Website.md).
  * A key cap lights up the same way, for the frames its key produces.
  */
 function frameAnimation(count: number, timing: FrameTiming) {

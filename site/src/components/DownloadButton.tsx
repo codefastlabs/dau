@@ -17,7 +17,7 @@ interface DownloadButtonProps {
 
 /**
  * The download button on a Mac; elsewhere the "copy link" button in its place
- * (docs/Website.md, section 9). Both are in the HTML; Styles.css shows one by platform.
+ * (docs/internal/Website.md, section 9). Both are in the HTML; Styles.css shows one by platform.
  */
 export function DownloadButton({
   href,

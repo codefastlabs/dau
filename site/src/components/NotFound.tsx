@@ -10,7 +10,7 @@ const blocks: { locale: Locale; messages: typeof vi }[] = [
 
 /**
  * The 404 page in both languages at once: an unknown path does not say which one the reader
- * wants (docs/Website.md). Each block carries its own `lang`.
+ * wants (docs/internal/Website.md). Each block carries its own `lang`.
  */
 export function NotFound() {
   return (

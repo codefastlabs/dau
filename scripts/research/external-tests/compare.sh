@@ -4,16 +4,16 @@
 #
 # Usage: scripts/research/external-tests/compare.sh [--set FILE]... [source...]
 #   --set FILE   hand classifications to apply (TSV: source, id, class, rule_notes)
-#   source       e.g. gonhanh uvie-rs (default: every TSV in docs/research/external-test-inputs)
+#   source       e.g. gonhanh uvie-rs (default: every TSV in docs/internal/research/external-test-inputs)
 #
-# Reads docs/research/external-test-inputs/<source>.tsv (keys), build/external-dau-output/<source>.tsv
+# Reads docs/internal/research/external-test-inputs/<source>.tsv (keys), build/external-dau-output/<source>.tsv
 # (Dấu's output, written by the engine's ExternalCasesTests) and build/external-answers/<source>.tsv
 # (their expected output, written by extract.sh), joins them by id, normalises by their_note
 # (what their test checks), compares in NFC, and writes build/external-review/<source>.tsv
 # (git-ignored; it holds their answers). A disagreement keeps the class (A–E, X) of the previous
 # review file when keys, Dấu output and their expected text are unchanged; otherwise it is
 # "unreviewed" (with the old class in rule_notes). Prints the per-source counts and the
-# per-class table of docs/research/external-test-inputs/README.md section 1.
+# per-class table of docs/internal/research/external-test-inputs/README.md section 1.
 # Writes only under build/ (git-ignored), nothing is compiled. Runs nothing
 # from the other projects.
 set -euo pipefail

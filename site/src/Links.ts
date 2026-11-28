@@ -4,7 +4,7 @@ export const siteHostname = new URL(siteOrigin).hostname;
 export const repositoryUrl = "https://github.com/codefastlabs/dau";
 export const releasesUrl = `${repositoryUrl}/releases`;
 export const issuesUrl = `${repositoryUrl}/issues`;
-export const compatibilityListUrl = `${repositoryUrl}/blob/main/docs/Compatibility.md`;
+export const compatibilityListUrl = `${repositoryUrl}/blob/main/docs/internal/Compatibility.md`;
 export const sponsorsUrl = "https://github.com/sponsors/codefastlabs";
 /** D6 (Phát hành). */
 export const homebrewCommand = "brew install --cask codefastlabs/tap/dau";

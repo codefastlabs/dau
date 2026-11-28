@@ -1209,7 +1209,7 @@
       }
     },
     "Dấu never sends what you type off your Mac. The input method has no network access; only the updater connects, to download new versions. Open source under the GPLv3 license." : {
-      "comment" : "Privacy note at the bottom of the page. Wording fixed by docs/UI.md (D8, N2): translate without adding or removing promises.",
+      "comment" : "Privacy note at the bottom of the page. Wording fixed by docs/internal/UI.md (D8, N2): translate without adding or removing promises.",
       "localizations" : {
         "en" : {
           "stringUnit" : {

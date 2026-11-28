@@ -8,7 +8,7 @@ import Testing
 /// cache and replacement behaviour of each model comes from the app's source
 /// (`LateDocument`); the times are not measured: they are chosen so an input method
 /// without the late-answer proof (`CursorTracker.rebuild`) fails where the apps were
-/// measured to fail (`docs/Compatibility.md` section 5: Chrome at 0 ms
+/// measured to fail (`docs/internal/Compatibility.md` section 5: Chrome at 0 ms
 /// only, VS Code and Firefox at 0 and 5 ms, every app right from 20 ms).
 struct AppModel: CustomStringConvertible {
     var name: String
@@ -93,7 +93,7 @@ struct RapidSession {
         reads += doc.reads
         kinds.append(outcome.kind)
         if let wait = outcome.backspaceWait { waits.append(wait) }
-        // Costs of the calls, medians measured (Debug; docs/history/DecisionsLog.md,
+        // Costs of the calls, medians measured (Debug; docs/internal/history/DecisionsLog.md,
         // section D20): selectedRange 0.3 ms, attributedSubstring 0.8 ms (Chrome,
         // VS Code), insertText 0.6 ms; the rest of a key 0.3 ms.
         let end = start + 0.0003 + Double(doc.selections) * 0.0003 + Double(doc.reads) * 0.0008
