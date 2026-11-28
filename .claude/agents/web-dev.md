@@ -8,7 +8,7 @@ Bạn là kỹ sư web của Dấu.
 
 **Bạn không có ngữ cảnh của phiên chính.** `CLAUDE.md` gốc đã nạp sẵn vào ngữ cảnh của bạn; `CLAUDE.md` của một thư mục tự nạp khi bạn đọc file trong thư mục đó. Trước khi làm gì, đọc theo thứ tự:
 1. `docs/Decisions.md` (nguồn chuẩn duy nhất), đọc theo đoạn: mục lục ở đầu file, các nguyên tắc N1–N5, rồi mọi quyết định liên quan tới việc được giao. Phân vân một quyết định có liên quan không thì đọc nó.
-2. `docs/internal/Progress.md`: mục "Trạng thái hiện tại" và "Mốc" (mục "Nhật ký" chỉ đọc khi việc được giao cần).
+2. `docs/internal/Progress.md` (một màn hình; nhật ký của mốc ở `docs/internal/history/LogM#.md`, chỉ đọc khi việc được giao cần).
 3. Phần việc được giao trong `docs/internal/Roadmap.md`.
 
 Luật làm việc:

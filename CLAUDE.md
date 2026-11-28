@@ -2,13 +2,13 @@
 
 Dấu là input method tiếng Việt **chỉ dành cho macOS**, dựng trên InputMethodKit (IMK). Bộ gõ này thay chữ tại chỗ bằng `insertText(_:replacementRange:)` thay vì giả lập phím Backspace như OpenKey. Tên chính thức: **Dấu** (đã chốt). Quy tắc dùng tên và định danh kỹ thuật: xem D24 (Tên và định danh).
 
-Phiên mới đọc `docs/internal/Progress.md` trước (đang ở đâu, việc đang chờ, kế hoạch mốc đang làm, nhật ký lượt đo và chẩn đoán), rồi `docs/Decisions.md` — sổ quyết định (nguồn chuẩn duy nhất) — theo đoạn: mục lục ở đầu file (một dòng luật cho mỗi mục), các nguyên tắc N1–N5, rồi mọi quyết định liên quan tới việc đang làm. Các file sau đọc khi việc chạm tới, theo đoạn:
+Phiên mới đọc `docs/internal/Progress.md` trước (một màn hình: đang ở đâu, việc đang chờ, việc mở), rồi `docs/Decisions.md` — sổ quyết định (nguồn chuẩn duy nhất) — theo đoạn: mục lục ở đầu file (một dòng luật cho mỗi mục), các nguyên tắc N1–N5, rồi mọi quyết định liên quan tới việc đang làm. Các file sau đọc khi việc chạm tới, theo đoạn:
 1. `docs/internal/Architecture.md` — kiến trúc, target, luồng xử lý phím.
 2. `docs/internal/Roadmap.md` — các mốc, tiêu chí hoàn thành.
 3. `docs/internal/UI.md` — mô tả màn hình (mockup gốc nằm trên canvas, xem link trong file).
 4. `docs/internal/Brand.md` — biểu tượng, màu, chữ, danh sách file nhận diện cần xuất.
 
-Mục lục mọi tài liệu khác (tra cứu, nghiên cứu, lưu trữ): `docs/README.md`.
+Tài liệu chia hai lớp. Lớp cho chủ dự án và người ngoài gồm `README.md`, `docs/Overview.md` và mục lục của `docs/Decisions.md`. Lớp làm việc cho phiên chính và subagent nằm trong `docs/internal/` (tra cứu, nghiên cứu, nhật ký). Mục lục: `docs/README.md`.
 
 Luật chỉ dùng cho một loại việc nằm trong `CLAUDE.md` của thư mục đó. Claude Code tự nạp file đó khi đọc file trong thư mục; việc dưới đây chạm tới thư mục khác thì đọc nó trước:
 - [`docs/CLAUDE.md`](docs/CLAUDE.md) — viết tài liệu, cả README và CONTRIBUTING ở gốc.
@@ -17,7 +17,7 @@ Luật chỉ dùng cho một loại việc nằm trong `CLAUDE.md` của thư m�
 
 ## Điều phối
 
-Phiên chính là **người điều phối**: lập kế hoạch, giao việc cho subagent trong `.claude/agents/` (vai trò ghi ở phần mô tả của từng file), kiểm chứng kết quả, commit, cập nhật `docs/internal/Progress.md` (mục "Trạng thái hiện tại" và kế hoạch mốc sau mỗi bước; nhật ký theo mục "Nguồn chuẩn"). Phiên chính hạn chế tự viết mã lớn để giữ ngữ cảnh gọn.
+Phiên chính là **người điều phối**: lập kế hoạch, giao việc cho subagent trong `.claude/agents/` (vai trò ghi ở phần mô tả của từng file), kiểm chứng kết quả, commit, cập nhật `docs/internal/Progress.md` sau mỗi bước và ghi nhật ký theo mục "Nguồn chuẩn". Phiên chính hạn chế tự viết mã lớn để giữ ngữ cảnh gọn.
 
 - Lệnh `/milestone M#` chạy trọn một mốc; `/audit` kiểm tra toàn repo; `/dogfood` phiên chính tự gõ như người dùng thật để tìm chỗ vấp (chiếm màn hình).
 - Subagent không thừa hưởng ngữ cảnh của phiên chính: mỗi lần giao việc phải nêu phạm vi, file được sửa, tiêu chí xong.
@@ -31,11 +31,11 @@ Phiên chính là **người điều phối**: lập kế hoạch, giao việc c
 
 - `docs/Decisions.md` là nguồn chuẩn **duy nhất** cho quyết định. Canvas không chép sổ quyết định. Lịch sử trò chuyện trên claude.ai có nhiều đề xuất đã bị thay thế (Rust/WASM, nhúng UniKey, từ điển tiếng Anh, `NSSpellChecker`, phím chuyển nhấn-nhả ⇧, chạy OpenKey làm đáp án test…). Gặp thông tin trái với `Decisions.md` ở bất kỳ đâu thì theo `Decisions.md` và sửa hoặc báo chỗ lệch.
 - Khi một quyết định thay đổi (người dùng đã chốt hoặc đã giao quyết định đó trong chat): sửa `Decisions.md` trước, ghi lý do, trong cùng commit với thay đổi; rồi sửa artboard và mọi chỗ còn cách nói cũ cho khớp trong cùng lượt làm việc (cách tìm: mục "Viết tài liệu", ý "Tự soát trước khi commit").
-- **Mỗi sự kiện chỉ ghi ở một chỗ.** Quyết định ở `Decisions.md` (nơi khác dẫn số D/N, không chép lại nội dung); số đo giao diện ở `docs/internal/research/SystemSettingsReference.md` và script kiểm; số đo gõ theo từng app ở `docs/internal/Compatibility.md`; số đo và quan sát không thuộc tài liệu nào ở nhật ký `Progress.md` (mốc đã đóng: trong `docs/internal/history/`); diễn biến của một thay đổi (file đã sửa, số test) ở commit message; kiến trúc ở `Architecture.md` tả cấu trúc, không chép số. Dẫn mã bằng tên kiểu/hàm, không bằng số dòng. File agent trong `.claude/agents/` chỉ nêu vai trò và nơi đọc, không chép sự kiện.
-- **`Progress.md` chỉ giữ việc của mốc đang làm**, vì mọi phiên đều đọc nó. Đóng mốc theo `docs/internal/Roadmap.md` mục "Tiêu chí đóng mốc", gồm chuyển nhật ký và ghi nhớ của mốc sang `docs/internal/history/`.
-- **Nhật ký `Progress.md` chỉ ghi điều phiên sau cần mà chưa có nhà ở chỗ khác.** Mỗi mục: ngày — việc — kết quả — nơi chứa số, commit.
+- **Mỗi sự kiện chỉ ghi ở một chỗ.** Quyết định ở `Decisions.md` (nơi khác dẫn số D/N, không chép lại nội dung); số đo giao diện ở `docs/internal/research/SystemSettingsReference.md` và script kiểm; số đo gõ theo từng app ở `docs/internal/Compatibility.md`; số đo và quan sát không thuộc tài liệu nào ở nhật ký của mốc (`docs/internal/history/LogM#.md`); trạng thái ở mức mốc (đã phát hành gì, mốc nào tiếp theo) ở `docs/Overview.md`, cập nhật khi mở hay đóng mốc và khi phát hành; việc đang làm ở `Progress.md`; diễn biến của một thay đổi (file đã sửa, số test) ở commit message; kiến trúc ở `Architecture.md` tả cấu trúc, không chép số. Dẫn mã bằng tên kiểu/hàm, không bằng số dòng. File agent trong `.claude/agents/` chỉ nêu vai trò và nơi đọc, không chép sự kiện.
+- **`Progress.md` vừa một màn hình** (khoảng 400 từ), vì mọi phiên đều đọc nó. File chỉ giữ trạng thái của mốc đang làm, việc đang chờ quyết định, việc tiếp theo và việc mở, mỗi việc một dòng kèm chỗ chứa chi tiết. Kế hoạch mốc chỉ giữ các bước còn lại; bước xong chuyển sang nhật ký. Đóng mốc theo `docs/internal/Roadmap.md` mục "Tiêu chí đóng mốc".
+- **Nhật ký ghi thẳng vào `docs/internal/history/LogM#.md` của mốc đang làm, chỉ ghi điều phiên sau cần mà chưa có nhà ở chỗ khác.** Mỗi mục: ngày — việc — kết quả — nơi chứa số, commit.
   - Ghi: mỗi lượt đo (điều kiện, lệnh; số nằm ở tài liệu riêng thì chỉ dẫn tới), số đo và quan sát chưa có nhà (engine, D42, `/dogfood`), kết quả chẩn đoán kể cả "chưa rõ".
-  - Không ghi: quyết định (`Decisions.md`, `docs/internal/history/DecisionsLog.md`), bước kế hoạch đã xong (ghi "xong ngày…" ở mục kế hoạch), việc đang dở ("Trạng thái hiện tại"), kết quả tra cứu (quyết định hoặc `docs/internal/research/`), cài bản hay chuyển `stable` (trừ bước dọn của một lượt đo), thay đổi `.claude/`, các `CLAUDE.md`, hook, dọn tài liệu, sửa mã không có số đo (commit message).
+  - Không ghi: quyết định (`Decisions.md`, `docs/internal/history/DecisionsLog.md`), việc đang dở (`Progress.md`), kết quả tra cứu (quyết định hoặc `docs/internal/research/`), cài bản hay chuyển `stable` (trừ bước dọn của một lượt đo), thay đổi `.claude/`, các `CLAUDE.md`, hook, dọn tài liệu, sửa mã không có số đo (commit message).
 
 ## Viết tài liệu
 
@@ -87,7 +87,7 @@ Các luật dưới đây rút từ những lần làm sai trước đây. Chún
 - **Mỗi mạch việc một phiên:** xong một mạch việc hoặc khi ngữ cảnh đã dài, ghi trạng thái vào `docs/internal/Progress.md` rồi đề xuất phiên mới; phiên mới đọc `Progress.md` và tài liệu liên quan, không mang theo ngữ cảnh cũ.
 - **Giao việc gọn:** một tính năng một bản giao việc, phủ mọi phần nó chạm tới (cửa sổ, sheet, tài liệu, canvas). Đo một lần rồi dùng lại. Việc nhỏ (vài dòng tài liệu, một artboard) phiên chính tự làm.
   - Model theo loại việc: thiết kế, quyết định, kiểm toán, chẩn đoán dùng model mạnh nhất; script, công cụ đo, chụp canvas, ghi tài liệu từ báo cáo có sẵn, sửa chữ dùng sonnet; tra một chỗ hay đối chiếu cơ học dùng haiku. Model mặc định ghi trong tệp của từng agent; phiên chính đổi theo từng lần giao khi việc khác loại.
-  - Bản giao việc nói kết quả ghi vào đâu trong repo (nghiên cứu vào `docs/internal/research/`, số đo theo app vào `docs/internal/Compatibility.md`, số đo khác vào nhật ký `docs/internal/Progress.md`), để agent và phiên sau đọc thay vì làm lại; không gọi lại một agent chỉ để ghi kết quả của nó.
+  - Bản giao việc nói kết quả ghi vào đâu trong repo (nghiên cứu vào `docs/internal/research/`, số đo theo app vào `docs/internal/Compatibility.md`, số đo khác vào nhật ký `docs/internal/history/LogM#.md` của mốc), để agent và phiên sau đọc thay vì làm lại; không gọi lại một agent chỉ để ghi kết quả của nó.
   - Việc tiếp nối việc của một agent thì gọi lại chính agent đó (còn ngữ cảnh), không tạo agent mới phải đọc lại từ đầu.
 - **Ngữ cảnh gọn:** đọc file lớn bằng `grep`, `jq` hay theo đoạn, không in nguyên file vào ngữ cảnh. Kiểm toán một lần ở cuối mạch việc, theo phạm vi của diff; lượt kiểm toán lại chỉ xem các mục chặn.
 - **Làm quân sư, không làm người chuyển lời:** gặp thứ thừa, vô ích hay sai trong tài liệu (việc "chờ người dùng" về chi tiết vặt, phép đo không ai cần, câu lỗi thời) thì xử lý ngay trong lượt đó: xoá, gộp hoặc chốt theo nguyên tắc đã có, rồi báo ngắn đã làm gì. Chỉ đưa cho người dùng những quyết định thật sự đổi sản phẩm hoặc cần quyền của họ, kèm đề xuất. Không biến một việc dọn dẹp thành việc mới cho người dùng.
@@ -110,7 +110,7 @@ Các luật dưới đây rút từ những lần làm sai trước đây. Chún
 - **Tự phản biện trước khi giao:** kế hoạch, bản giao việc, bản tóm tắt, commit đều tự soát trước khi đưa người dùng: chỉ tới thứ có thật trong repo, không tự mâu thuẫn, không nói quá số đo, không chép lại điều đã ghi ở nơi khác.
 - **Giao diện:** canvas trước, mã sau; luật đầy đủ ở [`Apps/Dau/CLAUDE.md`](Apps/Dau/CLAUDE.md), đọc trước mọi thay đổi giao diện, kể cả trang web.
 - **Hướng dẫn bấm cho người dùng:** dùng đúng nhãn macOS đang hiện trên máy họ (đã thấy trên màn hình hoặc ảnh chụp); nhãn nào chưa kiểm thì nói rõ.
-- **Repo là công khai:** ghi quyết định và yêu cầu bằng lời trung tính, không trích lời, giọng hay nhận xét của người dùng. Không ghi máy nào ở đâu hay của ai, tên máy, tên tài khoản hay nơi làm việc; các máy phát triển gọi theo chip (máy M1, máy M3 Max). Nhận xét về cách phiên chính làm việc không ghi vào repo. Log và bản ghi thô của lượt đo, chẩn đoán hay chạy thử (log perf, byte thô, ảnh chụp, chữ đọc lại) không đưa lên repo, kể cả khi đã lọc hết thông tin cá nhân: chúng ở `build/` (git bỏ qua) và dọn theo luật dọn dẹp; repo chỉ giữ kết luận, số đo đã tổng hợp và lệnh để chạy lại. Không đặt giới hạn kích thước hay độ dài cho tài liệu; giữ tài liệu gọn bằng cách sắp xếp nội dung.
+- **Repo là công khai:** ghi quyết định và yêu cầu bằng lời trung tính, không trích lời, giọng hay nhận xét của người dùng. Không ghi máy nào ở đâu hay của ai, tên máy, tên tài khoản hay nơi làm việc; các máy phát triển gọi theo chip (máy M1, máy M3 Max). Nhận xét về cách phiên chính làm việc không ghi vào repo. Log và bản ghi thô của lượt đo, chẩn đoán hay chạy thử (log perf, byte thô, ảnh chụp, chữ đọc lại) không đưa lên repo, kể cả khi đã lọc hết thông tin cá nhân: chúng ở `build/` (git bỏ qua) và dọn theo luật dọn dẹp; repo chỉ giữ kết luận, số đo đã tổng hợp và lệnh để chạy lại.
 - **Sửa commit chưa push thì gộp vào nó** (`git commit --fixup` rồi `git rebase --autosquash` hoặc `git reset --soft` khi là các commit cuối), không thêm commit "sửa lại"; lịch sử không giữ câu sai đã sửa trước khi push. Trước mỗi lần push, xem `git log origin/main..` và chỉ gộp commit sửa commit khác; các thay đổi khác mục đích giữ riêng. Không bao giờ viết lại `main` đã push (lý do: `docs/internal/Releasing.md`, đoạn "Số build").
 - **Commit khi subagent đang chạy:** dùng `git commit --only <paths>` để không cuốn theo file subagent đã stage; dặn subagent làm như vậy.
 
