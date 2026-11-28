@@ -448,7 +448,7 @@
       "x": 0,
       "y": 4058,
       "w": 1280,
-      "h": 5253,
+      "h": 6336,
       "title": "Trang tải về – máy tính, phần dưới (Quyền riêng tư tới chân trang)"
     },
     "LandingEnLower.dc.html": {
@@ -457,7 +457,7 @@
       "x": 1360,
       "y": 4033,
       "w": 1280,
-      "h": 5228,
+      "h": 6293,
       "title": "Trang tải về – máy tính, phần dưới (tiếng Anh)"
     },
     "LandingMobileLower.dc.html": {
@@ -493,7 +493,7 @@
       "x": 2720,
       "y": 10954,
       "w": 390,
-      "h": 5071,
+      "h": 7189,
       "title": "Trang tải về – điện thoại, phần cuối (Tải về tới chân trang)"
     },
     "LandingMobileEnDownload.dc.html": {
@@ -502,7 +502,7 @@
       "x": 3190,
       "y": 10980,
       "w": 390,
-      "h": 4888,
+      "h": 7253,
       "title": "Trang tải về – điện thoại, phần cuối (tiếng Anh, Tải về tới chân trang)"
     }
   },
