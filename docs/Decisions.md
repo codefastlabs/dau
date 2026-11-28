@@ -52,7 +52,7 @@ Sổ này là nguồn chuẩn duy nhất cho mọi nguyên tắc (N) và quyết
 | [D36](#d36-vni-chữ-số-thành-dấu) | VNI: chữ số thành dấu | Với VNI, chữ số sau âm tiết hợp lệ thành dấu. |
 | [D37](#d37-cài-bộ-gõ) | Cài bộ gõ | App chủ không chạy sandbox, bản chủ giữ bộ gõ đã cài trùng với bản nhúng và app kiểm chữ ký bộ gõ. |
 | [D38](#d38-chữ-trên-giao-diện) | Chữ trên giao diện | Tên giao diện của macOS hiện đúng như macOS của người dùng đang hiện. |
-| [D39](#d39-ủng-hộ-dự-án) | Ủng hộ dự án | Dấu nhận ủng hộ tự nguyện, vẫn miễn phí trọn vẹn và ghi công người ủng hộ khi họ đồng ý. |
+| [D39](#d39-ủng-hộ-dự-án) | Ủng hộ dự án | Dấu nhận ủng hộ tự nguyện cho người làm Dấu, vẫn miễn phí trọn vẹn và ghi công người ủng hộ khi họ đồng ý. |
 | [D40](#d40-chữ-dựng-sẵn-và-phím-z) | Chữ dựng sẵn và phím z | Chữ dựng sẵn là chữ cái của từ. Phím z không bỏ mũ hay móc. |
 | [D41](#d41-ngôn-ngữ-giao-diện) | Ngôn ngữ giao diện | Giao diện có tiếng Việt và tiếng Anh, chọn theo ngôn ngữ ưu tiên của macOS. |
 | [D42](#d42-ngưỡng-hiệu-năng) | Ngưỡng hiệu năng | Trước mỗi bản phát hành phải chạy bài tải nặng. Vượt ngưỡng thì không phát hành. |
@@ -676,6 +676,9 @@ Với VNI, chữ số sau âm tiết hợp lệ thành dấu ("U23" → "Ủ", "
 
 - Dấu nhận ủng hộ tự nguyện qua GitHub Sponsors và qua chuyển khoản trong nước bằng mã VietQR cho người không có thẻ thanh toán quốc tế.
 - Ủng hộ không làm đổi chuyện Dấu miễn phí trọn vẹn (D6 (Phát hành)). Dấu không có bản trả phí, không khoá tính năng và không có quảng cáo.
+- **Tiền ủng hộ đến tay người làm Dấu,** với tư cách cá nhân, như lời cảm ơn cho công sức. Một phần dùng cho chi phí của Dấu, trước hết là tài khoản Apple Developer Program (99 USD/năm) để bản phát hành được ký Developer ID và notarize (D6). Trang web và app nói đúng điều này, không nói như thể tiền đến một nhóm hay một tổ chức.
+- **Mục tiêu tài khoản Apple:** mục Góp sức ghi mục tiêu này cùng trạng thái "đang gây quỹ" hay "đã đủ, đăng ký ngày …", không ghi số tiền. Khoản đã chi ghi ở phần "đã chi" như mọi khoản khác.
+- **Người ủng hộ tự chọn số tiền.** Mã VietQR trên trang mang sẵn số tiền và nội dung người ủng hộ chọn, sinh ngay trên trình duyệt, không gọi dịch vụ ngoài (D45 (Trang web)). Không có số tiền gợi ý mặc định nào được chọn sẵn.
 - Trang tải về có liên kết "Ủng hộ dự án" ở chân trang.
 - Trang Cập nhật & hỗ trợ của app có hàng "Ủng hộ dự án" với nút "Ủng hộ…" mở mục Góp sức của trang web trong trình duyệt.
 - Người dùng mở tài khoản Sponsors của tổ chức `codefastlabs` và tài khoản ngân hàng nhận chuyển khoản. Người dùng lo phần thuế, pháp lý, vì đây là việc cần tài khoản.
@@ -688,7 +691,7 @@ Với VNI, chữ số sau âm tiết hợp lệ thành dấu ("U23" → "Ủ", "
 - Dấu chỉ nêu tên khi người ủng hộ đồng ý. Người ủng hộ qua GitHub Sponsors để chế độ công khai thì được tính là đồng ý. Người chuyển khoản VietQR muốn được nêu tên thì ghi tên muốn hiện vào nội dung chuyển khoản; Dấu không bao giờ nêu tên chủ tài khoản ngân hàng.
 - Dấu không hiện số tiền, không xếp hạng người ủng hộ và không có huy hiệu hay đặc quyền nào trong app.
 
-**Vì sao ghi công như vậy:** người ủng hộ cần thấy tên mình ở chỗ họ dùng hằng ngày và thấy tiền của họ đã làm ra việc gì. Dấu không biết ai đã ủng hộ, vì Dấu không có tài khoản người dùng và không gửi dữ liệu đi (D8 (Không telemetry), N2 (Bộ gõ không có quyền mạng)), nên cách ghi nhận là ghi công công khai có sự đồng ý, không phải đặc quyền cần xác minh qua mạng. Số tiền và bảng xếp hạng bị loại vì chúng lộ thông tin riêng và tạo áp lực. Người dùng chốt ngày 22/11/2026.
+**Vì sao ghi công như vậy:** người ủng hộ cần thấy tên mình ở chỗ họ dùng hằng ngày và thấy tiền của họ đã làm ra việc gì. Dấu không biết ai đã ủng hộ, vì Dấu không có tài khoản người dùng và không gửi dữ liệu đi (D8 (Không telemetry), N2 (Bộ gõ không có quyền mạng)), nên cách ghi nhận là ghi công công khai có sự đồng ý, không phải đặc quyền cần xác minh qua mạng. Số tiền và bảng xếp hạng bị loại vì chúng lộ thông tin riêng và tạo áp lực. Tiền đến người làm Dấu theo tư cách cá nhân, nên trang phải nói thẳng như vậy để người ủng hộ biết tiền của mình đi đâu. Mục tiêu tài khoản Apple cho người ủng hộ thấy một việc cụ thể tiền của họ làm được. QR mang sẵn số tiền để người ủng hộ không phải gõ lại, còn việc không chọn sẵn số nào giữ cho ủng hộ là tự nguyện. Người dùng chốt ngày 22/11/2026; chủ dự án chốt phần tiền đến cá nhân, mục tiêu tài khoản Apple và QR tự chọn số tiền ngày 28/11/2026.
 
 ### D40. Chữ dựng sẵn và phím z
 

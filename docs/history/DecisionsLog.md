@@ -366,6 +366,8 @@ Lưu trữ cách từng nguyên tắc và quyết định trong `docs/Decisions.
 
 - 22/11/2026: thêm phần ghi nhận người ủng hộ ở bốn chỗ (mục "Người ủng hộ" trong app, phần Cảm ơn trên trang web, ghi chú phát hành, khoản chi công khai), cùng luật đồng ý nêu tên; người dùng chốt. Cùng ngày, người dùng duyệt nút "Ủng hộ…" ở trang Cập nhật & hỗ trợ, nên câu hỏi mở "Liên kết ủng hộ trong app" đã trả lời và bỏ khỏi sổ.
 
+- 28/11/2026 (chủ dự án chốt trong chat): tiền ủng hộ đến người làm Dấu theo tư cách cá nhân, một phần cho chi phí của Dấu; mục tiêu tài khoản Apple Developer ghi trạng thái, không ghi số tiền; VietQR mang sẵn số tiền và nội dung người ủng hộ chọn, sinh trên trình duyệt. Bản trước không nói tiền đến ai; mục lục ghi "Dấu nhận ủng hộ tự nguyện, vẫn miễn phí trọn vẹn và ghi công người ủng hộ khi họ đồng ý."
+
 ### D40. Chữ dựng sẵn và phím z
 
 - Tên cũ: "Phím ra chữ có dấu dựng sẵn và phím z".

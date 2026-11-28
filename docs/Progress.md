@@ -10,6 +10,7 @@ Chờ chủ dự án:
 - Không có.
 
 Việc tiếp theo:
+- D39 sửa ngày 28/11 (tiền ủng hộ đến người làm Dấu, mục tiêu tài khoản Apple, VietQR tự chọn số tiền); mục Góp sức của trang và chữ "nhóm" trong app chưa theo, làm ở phiên thiết kế lại mục Góp sức (canvas trước).
 - Phần beta của M7 đóng 28/11: `v0.1.0-beta.1` đã công bố, trang và cask trỏ vào nó, hai bản thử 0.0.1 đã xoá. Còn của M7: tóm tắt và chuyển nhật ký, kế hoạch M7 sang `docs/history/` khi đóng mốc (`docs/Roadmap.md`, "Tiêu chí đóng mốc"); Developer ID là việc sau beta (`docs/Roadmap.md`, "Chuyển sang Developer ID"); bốn ô chữ trong app cho beta 2.
 - Bốn ô chữ trong app của lần duyệt sau bước 4 (câu gợi ý của D20, câu thay cho "[Phím tắt hệ thống]", nhãn trợ năng của sidebar và onboarding, "Enter" hay "Return") để sang beta 2; chủ dự án giao phiên chính quyết ngày 28/11, lý do: không ô nào hứa sai và chúng đổi mã app trước D42.
 - Không chờ: tài liệu chính và tài liệu tra cứu đã viết lại theo D44 (Văn xuôi tiếng Việt) ngày 22/11; còn `docs/research/` và `docs/history/`.
