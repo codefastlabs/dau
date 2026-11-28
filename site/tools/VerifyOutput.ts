@@ -37,7 +37,7 @@ function cleanSitemap() {
   const path = join(outDir, "sitemap.xml");
   if (!existsSync(path)) return;
   // Start writes the build day as lastmod of every page; a wrong date is worse than none.
-  // crawlLinks also follows links to built files (the VietQR image download) and lists them
+  // crawlLinks also follows links to built files and lists them
   // as pages; only pages belong in a sitemap.
   const sitemap = readFileSync(path, "utf8")
     .replace(/\s*<lastmod>[^<]*<\/lastmod>/g, "")

@@ -43,7 +43,7 @@ export default defineConfig({
         crawlLinks: true,
         failOnError: true,
         autoSubfolderIndex: false,
-        // A link to a built file (the VietQR image download) is not a page: rendering it would
+        // A link to a built file is not a page: rendering it would
         // overwrite the file with the response.
         filter: (page) => !page.path.startsWith("/assets/"),
       },

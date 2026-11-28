@@ -1,6 +1,7 @@
 import { encode } from "uqr";
-import { useId, useMemo, useState, useSyncExternalStore } from "react";
-import vietQRUrl from "#assets/VietQR.png";
+import { useId, useMemo, useState } from "react";
+import { iconShapes } from "#data/AppIconMark";
+import { inkColor, paperColor, qrScene, type QrScene } from "#data/QrStyle";
 import { vietQR } from "#data/SiteData";
 import {
   buildVietQRPayload,
@@ -18,75 +19,68 @@ const chipAmounts = [20_000, 50_000, 100_000, 200_000] as const;
 /** An amount field holds the digits and up to four thousands separators. */
 const maxAmountTextLength = maxAmountDigits + 4;
 
-const quietZoneModules = 4;
-const pngModulePixels = 8;
+const pngPixels = 1024;
 
 function moneyFormat(locale: Locale) {
   return new Intl.NumberFormat(locale === "vi" ? "vi-VN" : "en-US");
 }
 
-type Matrix = boolean[][];
-
-/** True once the page runs in the browser; the prerendered page keeps the static image. */
-function useIsClient(): boolean {
-  return useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false,
-  );
-}
-
-/** The code as an inline SVG: one path of dark modules on a white quiet zone. */
-function QrSvg({ matrix, label }: { matrix: Matrix; label: string }) {
-  const size = matrix.length + 2;
-  let path = "";
-  matrix.forEach((row, y) =>
-    row.forEach((dark, x) => {
-      if (dark) path += `M${x + 1} ${y + 1}h1v1h-1z`;
-    }),
-  );
+/** The code as an inline SVG, so the prerendered page shows it without scripts. */
+function QrSvg({ scene, label }: { scene: QrScene; label: string }) {
+  const { logo } = scene;
   return (
     <svg
       role="img"
       aria-label={label}
-      viewBox={`0 0 ${size} ${size}`}
-      shapeRendering="crispEdges"
-      className="box-border size-44 flex-none rounded-xl border border-ink/14 bg-white p-2"
+      viewBox={`0 0 ${scene.side} ${scene.side}`}
+      className="box-border size-44 flex-none rounded-xl border border-ink/14 bg-white"
     >
-      <path d={path} fill="#000" />
+      <path
+        d={scene.dotsPath}
+        fill="none"
+        stroke={inkColor}
+        strokeWidth={scene.dotWidth}
+        strokeLinecap="round"
+      />
+      <path d={scene.findersPath} fill={inkColor} fillRule="evenodd" />
+      <g transform={`translate(${logo.x} ${logo.y}) scale(${logo.scale})`}>
+        {iconShapes.map((shape) => (
+          <path key={shape.fill + shape.d.slice(0, 12)} d={shape.d} fill={shape.fill} />
+        ))}
+      </g>
     </svg>
   );
 }
 
-/** Paints the code on a canvas with the four-module quiet zone scanners expect, as a PNG. */
-function matrixToPng(matrix: Matrix): Promise<Blob> {
-  const side = (matrix.length + 2 * quietZoneModules) * pngModulePixels;
+/** Paints the scene on a square canvas as a PNG, 1024 px wide. */
+function sceneToPng(scene: QrScene): Promise<Blob> {
   const canvas = document.createElement("canvas");
-  canvas.width = side;
-  canvas.height = side;
+  canvas.width = pngPixels;
+  canvas.height = pngPixels;
   const context = canvas.getContext("2d");
   if (!context) return Promise.reject(new Error("No 2D canvas context."));
-  context.fillStyle = "#fff";
-  context.fillRect(0, 0, side, side);
-  context.fillStyle = "#000";
-  matrix.forEach((row, y) =>
-    row.forEach((dark, x) => {
-      if (!dark) return;
-      context.fillRect(
-        (x + quietZoneModules) * pngModulePixels,
-        (y + quietZoneModules) * pngModulePixels,
-        pngModulePixels,
-        pngModulePixels,
-      );
-    }),
-  );
+  context.fillStyle = paperColor;
+  context.fillRect(0, 0, pngPixels, pngPixels);
+  context.scale(pngPixels / scene.side, pngPixels / scene.side);
+  context.strokeStyle = inkColor;
+  context.lineWidth = scene.dotWidth;
+  context.lineCap = "round";
+  context.stroke(new Path2D(scene.dotsPath));
+  context.fillStyle = inkColor;
+  context.fill(new Path2D(scene.findersPath), "evenodd");
+  context.translate(scene.logo.x, scene.logo.y);
+  context.scale(scene.logo.scale, scene.logo.scale);
+  for (const shape of iconShapes) {
+    context.fillStyle = shape.fill;
+    context.fill(new Path2D(shape.d));
+  }
   return new Promise((resolve, reject) =>
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("No PNG."))), "image/png"),
   );
 }
 
-async function downloadPng(matrix: Matrix) {
-  const url = URL.createObjectURL(await matrixToPng(matrix));
+async function downloadPng(scene: QrScene) {
+  const url = URL.createObjectURL(await sceneToPng(scene));
   const link = document.createElement("a");
   link.href = url;
   link.download = "Dau-VietQR.png";
@@ -104,22 +98,20 @@ const downloadClass =
 /**
  * The VietQR card (D39): amount chips, a free amount field, the name for the thank-you, and a
  * code that holds them. The code is built from the typed values in the browser and nothing
- * leaves the page; the prerendered page and a browser without scripts show the plain code.
+ * leaves the page; the prerendered page already draws the plain code, so it shows without scripts.
  */
 export function VietQRCard({ locale, messages }: { locale: Locale; messages: Messages }) {
   const t = messages.contribute;
   const ids = { amount: useId(), amountHint: useId(), name: useId(), nameHint: useId() };
   const [amountText, setAmountText] = useState("");
   const [nameText, setNameText] = useState("");
-  const isClient = useIsClient();
   const money = moneyFormat(locale);
   const amountVnd = parseAmount(amountText);
   const note = normalizeNote(nameText);
-  const matrix = useMemo<Matrix | undefined>(() => {
-    if (!isClient) return undefined;
+  const scene = useMemo(() => {
     const payload = buildVietQRPayload(vietQR, { amountVnd, note });
-    return encode(payload, { ecc: "M", border: 0 }).data;
-  }, [isClient, amountVnd, note]);
+    return qrScene(encode(payload, { ecc: "H", border: 0 }).data);
+  }, [amountVnd, note]);
   const labelledRows = [
     [t.vietQRRecipient, vietQR.recipient],
     [t.vietQRBank, vietQR.bank],
@@ -199,30 +191,10 @@ export function VietQRCard({ locale, messages }: { locale: Locale; messages: Mes
       </div>
       <div className="flex flex-wrap items-center gap-5 border-t border-ink/14 pt-[18px]">
         <div className="flex flex-none flex-col items-center gap-3">
-          {matrix ? (
-            <QrSvg matrix={matrix} label={t.vietQRAlt} />
-          ) : (
-            <img
-              src={vietQRUrl}
-              alt={t.vietQRAlt}
-              width={176}
-              height={176}
-              className="box-border size-44 flex-none rounded-xl border border-ink/14 bg-white p-2"
-            />
-          )}
-          {matrix ? (
-            <button
-              type="button"
-              onClick={() => void downloadPng(matrix)}
-              className={downloadClass}
-            >
-              {t.vietQRDownload}
-            </button>
-          ) : (
-            <a href={vietQRUrl} download="Dau-VietQR.png" className={downloadClass}>
-              {t.vietQRDownload}
-            </a>
-          )}
+          <QrSvg scene={scene} label={t.vietQRAlt} />
+          <button type="button" onClick={() => void downloadPng(scene)} className={downloadClass}>
+            {t.vietQRDownload}
+          </button>
         </div>
         <dl aria-live="polite" className="m-0 flex min-w-0 flex-[1_1_180px] flex-col gap-2.5">
           {labelledRows.map(([label, value]) => (
