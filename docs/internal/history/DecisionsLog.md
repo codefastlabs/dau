@@ -30,6 +30,11 @@ Lưu trữ cách từng nguyên tắc và quyết định trong `docs/Decisions.
 
 - 22/11/2026 (người dùng duyệt, dọn dẹp sau khi N3 đổi sang Dấu tự chèn ký tự): sửa câu cho khớp mã, không đổi hành vi. N3 thêm ba loại phím đi thẳng mà mã đã để đi thẳng nhưng sổ chưa nêu: phím chết, sự kiện mang nhiều ký tự và phím đến trong lúc đang xử lý phím trước (D18). D20, D26, D30, D33, D36 và câu hỏi mở "Từ tiếng Anh gõ nhầm rồi ⌫ trong từ" đổi "đi thẳng" thành "chèn nguyên" ở các chỗ nói về ký tự engine để nguyên, vì từ 22/11 "đi thẳng" trong N3 chỉ còn nghĩa là phím để app tự xử lý. D22 trích đúng nhãn giao diện "Cho phép phụ âm z, f, w, j" thay cho "Cho phép z, f, w, j". Bản trước của từng câu: lịch sử git của `docs/Decisions.md` (commit này).
 
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> - **Cách đọc:** tra số ở mục lục. Mỗi quyết định gồm luật, hệ quả đã chấp nhận (nếu có), **Vì sao** và **Xem thêm**. Sổ chỉ ghi luật và lý do. Cách mã làm nằm ở [`docs/internal/Architecture.md`](../Architecture.md), còn số đo theo ngày nằm ở nhật ký.
+
+
 ## Nguyên tắc
 
 ### N3. Ít lời gọi vào ứng dụng đích
@@ -49,6 +54,27 @@ Lưu trữ cách từng nguyên tắc và quyết định trong `docs/Decisions.
 
 - 26/11/2026 (người dùng duyệt): thêm ý "Ngoại lệ gõ đè vùng chọn" và đoạn "Vì sao" của nó; danh sách phím đi thẳng nêu thêm phím gõ đè vùng chọn. Trước đó mọi ký tự engine để nguyên đều do Dấu chèn, kể cả khi ô có vùng chọn. Bằng chứng: `docs/internal/Compatibility.md` mục 5.10.
 
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> Khi đang gõ, Dấu gọi vào ứng dụng đích ít nhất có thể.
+>
+> - Ở mọi app, ký tự mà engine để nguyên (chữ, số, dấu câu, dấu cách, phím không kèm ⌘, ⌃, ⌥) do Dấu chèn bằng `insertText` tại con trỏ (`NSNotFound`), không để phím đi thẳng. Nhờ vậy mọi thao tác chữ tới app qua cùng một đường. Phím đi thẳng chỉ còn ⌫ (D32 (Backspace)), Return, Tab, Esc, mũi tên, phím chức năng và phím có ⌘, ⌃, ⌥, cùng phím gõ đè vùng chọn (ý "Ngoại lệ gõ đè vùng chọn" bên dưới). Ba loại phím khác cũng đi thẳng. Phím chết là phím không cho ký tự, như dấu ´ của bàn phím quốc tế. Phím chết không có ký tự nào để Dấu chèn, nên app tự ghép nó với phím sau. Sự kiện mang nhiều ký tự một lúc đi thẳng vì engine chỉ nhận một ký tự mỗi phím. Phím đến trong lúc Dấu còn đang xử lý phím trước đi thẳng vì engine đang bận. Từ đang gõ kết thúc khi phím trước xong (D18 (Phòng thủ với IMK)). Không có ngoại lệ theo app (D5 (Quy tắc theo ứng dụng)).
+> - Dấu hỏi vị trí con trỏ (`selectedRange`) ở mỗi phím có thay chữ, không tự cộng dồn vị trí từ một vị trí gốc. Ở ô chỉ giữ từ trước con trỏ (D11, ý "Ô chỉ giữ từ trước con trỏ"), Dấu tự tính vị trí trong từ đó từ chữ chính nó đã gửi và dùng câu trả lời để kiểm vị trí đó. Chế độ gạch chân là ngoại lệ (D13 (Gạch chân là đường lui cuối cùng)). Phím Dấu tự chèn và phím đi thẳng không hỏi, trừ lần đọc của D20 (Thêm dấu cho từ đã gõ) và lần đọc của D11 (Kiểm tra ngữ cảnh) ở từ đã hết hợp lệ.
+> - Dấu chỉ đọc chữ trước con trỏ trong các trường hợp một quyết định cho phép. Mỗi trường hợp đọc một lần. Các trường hợp đó là lệch vị trí và từ đã hết hợp lệ (D11 (Kiểm tra ngữ cảnh)), cùng phím đầu khi chưa biết chữ trước con trỏ (D20).
+> - **Ngoại lệ sau ⌫ chưa áp:** phím đến trong hạn chờ ngay sau một ⌫ đi thẳng mà Dấu biết chữ bị xoá thì hỏi `selectedRange`. Trong trường hợp này, phím Dấu tự chèn cũng hỏi một lần. Nếu `selectedRange` đầu tiên trả đúng vị trí của con trỏ trước khi ⌫ áp, theo hệ vị trí đang dùng (D11), nghĩa là app chưa áp ⌫, thì Dấu hỏi lại `selectedRange` tới khi app áp xong ⌫ hoặc hết một hạn chờ. Sau đó Dấu xử lý phím như thường, kể cả một lần đọc chữ lại nếu đường đó cần. Hết hạn thì Dấu xử lý như khi không chờ. Không có ngoại lệ theo app.
+> - **Ngoại lệ gõ đè vùng chọn:** khi lần hỏi `selectedRange` của D20 cho thấy ô đang có vùng chọn (độ dài lớn hơn 0) và engine để nguyên phím, phím đó đi thẳng để app tự thay vùng chọn. Nếu phím kế tiếp đến trong hạn chờ, nó hỏi `selectedRange` và chờ app áp phím đó, như ở ngoại lệ sau ⌫ chưa áp. Mọi phím khác vẫn như trên. Không có ngoại lệ theo app.
+>
+> **Vì sao:** `insertText(_:replacementRange:)` cần vị trí của từ đang gõ trong chữ mà ô nhận đang giữ (tài liệu Apple của `NSTextInputClient`). Chỉ cộng dồn từ một vị trí gốc thì không biết lúc app tự sửa chữ hay con trỏ đi chỗ khác. VS Code đổi gốc toạ độ. Vị trí Dấu tự theo dõi chỉ dùng khi câu trả lời trùng nó hoặc khi chữ đọc được chứng minh app trả lời chậm (D11, ý "App trả lời chậm"). Ở ô chỉ giữ từ trước con trỏ, chữ ô giữ đổi ở mỗi từ, nên câu trả lời cũ tính trong một từ đã không còn. Chỉ vị trí Dấu tự tính từ chữ nó đã gửi mới đúng lúc app áp lời gọi (trình soạn thảo Cursor 3.31.15, [`docs/internal/research/MonacoInput.md`](../research/MonacoInput.md)).
+>
+> **Vì sao Dấu tự chèn ký tự:** Safari (WebKit) giữ phím bộ gõ để đi thẳng trong một hàng riêng, chỉ gửi trang phím sau khi trang xử lý xong phím trước, còn mọi lời gọi của bộ gõ tới trang ngay (đọc mã WebKit). Khi trang bận hay phím dồn, lần thay chữ của Dấu tới trang trước các phím đang chờ và chữ bị xáo (Safari 27.2 trang bận, nhịp người gõ nhanh, sai 3/3 lượt; 18/11/2026). Mọi lời gọi của bộ gõ đi cùng một đường theo đúng thứ tự gọi, nên khi mọi ký tự đều do bộ gõ gửi thì thứ tự đúng ở mọi app mà không cần biết app là gì. IMK không có API nào khác giữ được thứ tự này. ⌫ vẫn đi thẳng: ứng dụng Chromium tự chạy lệnh xoá cho ⌫ dù bộ gõ đã nhận phím (D32), còn Safari thì không, nên tự xoá cho mọi app sẽ xoá hai lần ở Chromium.
+>
+> **Vì sao ngoại lệ sau ⌫ chưa áp:** WebKit giữ cả ⌫ đi thẳng trong hàng phím, nên khi trang bận, phím dấu hay phím tự chèn ngay sau ⌫ có thể tới trước lúc trang áp ⌫ (Safari 27.2, máy M3 Max, 22/11/2026, trước ngoại lệ: "Hoc ⌫j" ra "Hocj" 1/3 lượt ở nhịp người gõ nhanh, "khoong⌫g" ra "khôngg kó" hay "khôngg khó" 2/3 ở trang bận 10 ms). Không có vùng thay nào đúng cho cả hai app. Chrome với bộ đệm cũ đã đúng nhờ phép chứng minh app chậm của D11, còn Safari cần ⌫ đã áp. Ở Safari, lần hỏi `selectedRange` đầu chặn tới khi trang rảnh, rồi ⌫ áp trong khoảng 3 ms (5 lần chờ, đều áp). Ở Chrome, câu trả lời không đổi trong lúc bộ gõ chặn, vì bộ đệm không cập nhật. Với hạn 0,3 s, mọi lần chờ hết hạn sau 402–414 ms. Chữ sai ở từ khác do các phím dồn sau lúc đứng. Vì vậy hạn chờ là 20 ms (ngưỡng p99 của D42). Với hạn đó, mỗi lần chờ hết hạn sau 21–22 ms và chữ không đổi. Với ngoại lệ, Safari trang bận đúng 3/3 ở cả hai ô trên. Số đo: [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.1.
+>
+> **Vì sao ngoại lệ gõ đè vùng chọn:** Google Docs trên Safari áp sai `insertText(…, NSNotFound)` của bộ gõ khi đang có vùng chọn: ký tự vào tài liệu nhưng vẫn ở trạng thái được chọn, nên phím sau gõ đè lên nó. Dấu mất ký tự đầu 4/4 lượt, còn Telex của Apple đúng 3/3. Chèn với vùng thay là chính vùng chọn vẫn sai 3/3; cho phím đó đi thẳng thì đúng 3/3 (Safari 27.2, máy M3 Max, 22/11/2026). Phím đi thẳng nằm trong hàng phím của WebKit, nên phím kế tiếp chờ nó áp như sau ⌫, để thứ tự đúng khi trang bận. Với ngoại lệ, Google Docs trên Safari giữ ký tự đầu 3/3 lượt, Safari trang bận đúng 3/3 lượt có vùng chọn, Word trên web đúng 3/3, còn Google Docs trên Chrome cho cùng chữ như khi không có vùng chọn (máy M1 Pro, 26/11/2026). Khi tắt D20, Dấu không hỏi nên không biết có vùng chọn; phím đầu mà engine đổi chữ (Telex "w" thành "ư") vẫn do Dấu chèn. Số đo: [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.10.
+>
+> **Xem thêm:** bảng phím nào hỏi gì ở [`docs/internal/Architecture.md`](../Architecture.md) mục "Vị trí thay chữ"; chi phí đo được của `selectedRange` ở [`docs/internal/history/DecisionsLog.md`](#nhật-ký-sổ-quyết-định) mục "Vị trí thay chữ".
+
+
 ### N4. Không tự đổi cài đặt hệ thống
 
 - Tên cũ: "Không tự ý đổi cài đặt hệ thống của người dùng."
@@ -58,15 +84,37 @@ Lưu trữ cách từng nguyên tắc và quyết định trong `docs/Decisions.
 - 11/11/2026 (sổ viết lại): hai ý về "Bật Dấu" và "Gỡ cài đặt" gộp thành một ý dẫn D37, D16; thêm "Dấu không xin quyền Trợ năng", chuyển từ câu hỏi đã trả lời "Chrome/Terminal có cần quyền Accessibility không".
 - 16/11/2026 (người dùng duyệt, sau kiểm toán M6): "đã bỏ Dấu bằng "–"" viết đủ "đã bỏ Dấu khỏi nguồn đầu vào bằng "–"" (`docs/internal/Glossary.md` mục "Từ dễ hiểu hai nghĩa"). Luật không đổi.
 
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> - Dấu chỉ đổi cài đặt hệ thống khi người dùng bấm đúng nút làm việc đó ("Bật Dấu", "Gỡ cài đặt"). Việc đổi luôn có Hoàn tác hoặc xác nhận. Dấu không bao giờ tự làm. Việc bật vẫn do người dùng xác nhận trong hộp thoại của macOS.
+>
+> - Sau khi bật, Dấu phải đọc lại trạng thái thật trước khi báo thành công (N5 (Chỉ hứa điều đã kiểm chứng)).
+> - Các việc đi kèm hai nút đó do quyết định nêu. "Bật Dấu" và "Bật lại" xoá bộ đệm danh sách nguồn và thoát System Settings (D37 (Cài bộ gõ)). "Gỡ cài đặt" xoá bộ đệm của System Settings sau khi người dùng đã bỏ Dấu khỏi nguồn đầu vào bằng "–" (D16 (Bảo trì và gỡ cài đặt)).
+
+
 ## Quyết định
 
 ### D1. Nền tảng
 
 - 23/11/2026 (người dùng giao phiên chính ghi): Dấu chạy được trên máy Intel. Bản Release universal của commit `2ab6cd5`, ký Apple Development, cài từ DMG trên một máy Intel Core i5 chạy macOS 15.8.1 (24H32); onboarding, bật và gõ thử đều đạt, không cần đăng xuất. Bản trước, nguyên văn: "Dấu mới được kiểm trên macOS 27 và Apple silicon. Beta đầu tiên nói rõ điều đó và không hứa macOS 14–26 hay máy Intel tới khi kiểm (N5 (Chỉ hứa điều đã kiểm chứng))."
 
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> Dấu chỉ chạy trên macOS, tối thiểu macOS 14 và là binary universal (Apple silicon và Intel). Dấu viết bằng Swift trong Xcode. Dấu không làm bản cho Windows, Linux hay web.
+>
+> - Dấu mới được kiểm trên macOS 27 với máy Apple silicon và trên macOS 15 với máy Intel. Trên máy Intel, phép kiểm gồm cài từ DMG, bật và gõ thử. Beta đầu tiên nói rõ điều đó và không hứa macOS 14 hay macOS 26 tới khi kiểm (N5 (Chỉ hứa điều đã kiểm chứng)).
+
+
 ### D2. Chuyển Việt/Anh
 
 - 30/10/2026: "Sửa 30/10/2026; bản trước: hai input mode 'Tiếng Việt'/'Tiếng Anh' trong Dấu. Lý do: chế độ Anh chỉ cho phím đi thẳng, trùng bàn phím tiếng Anh của macOS (N1); nằm ở nhóm 'Tiếng Anh' trong danh sách thêm nguồn nên người dùng không tìm thấy; làm mất các tiện ích chỉ nguồn của macOS có, như dùng Caps Lock để chuyển sang/về bàn phím tiếng Anh. Từ tiếng Anh lẫn trong câu Việt đã có D4 lo."
+
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> - Người dùng gõ tiếng Anh bằng nguồn đầu vào tiếng Anh sẵn có của macOS, như U.S. (bàn phím mặc định) hay ABC và chuyển nguồn bằng phím tắt nguồn đầu vào của macOS.
+>
+> **Vì sao:** một chế độ tiếng Anh trong Dấu chỉ cho phím đi thẳng, nên trùng với bàn phím tiếng Anh của macOS (N1). Chế độ đó nằm ở nhóm "Tiếng Anh" trong danh sách thêm nguồn, nên người dùng không tìm thấy. Chế độ này còn làm mất các tiện ích mà chỉ nguồn của macOS có, như dùng Caps Lock để chuyển sang hoặc về bàn phím tiếng Anh.
+
 
 ### D4. Từ nước ngoài
 
@@ -84,11 +132,38 @@ Lưu trữ cách từng nguyên tắc và quyết định trong `docs/Decisions.
 
 - 17/11/2026 (người dùng duyệt, sau kiểm toán số đo; luật không đổi): "từ macOS 27.2" thành "trên macOS 27.2 (bản đã đo)", vì chưa đo bản trước.
 
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> Dấu dùng một quy tắc duy nhất cho từ nước ngoài.
+>
+> - Khi kết thúc từ, từ không phải âm tiết tiếng Việt hợp lệ (D31 (Âm tiết tiếng Việt hợp lệ)) được khôi phục đúng như phím đã gõ (windows, Sunrise).
+> - Từ vừa là tiếng Anh vừa là tiếng Việt hợp lệ thì tiếng Việt thắng (car → cả, sex → sẽ, as → á). Muốn giữ chữ gốc thì gõ đúp phím dấu theo chuẩn Telex (carr → car).
+>
+> - **Ranh giới từ:** mọi ký tự kết thúc từ có in ra (Space, Enter, Tab và **mọi** dấu câu, ký hiệu, kể cả `! ? ( ) "`) kích hoạt kiểm tra và khôi phục như nhau ("windows," → "windows,", "Sunrise!" → "Sunrise!").
+> - Một số sự kiện chỉ reset bộ đệm mà **không** khôi phục. Đó là mũi tên, Esc, click chuột và tổ hợp có ⌘, ⌃ hoặc ⌥, cùng việc đổi cài đặt, đổi nguồn đầu vào, đổi ô nhập hoặc đổi ứng dụng giữa chừng một từ.
+> - **Mốc khôi phục:** "đúng như phím đã gõ" tính từ mốc gần nhất. Mặc định mốc là đầu từ. Sau gõ đúp (D26 (Gõ đúp phím dấu)), sau Backspace (D32 (Backspace)) hoặc khi từ được đọc từ ứng dụng (D20), mốc là chữ đang hiển thị lúc đó, cộng các phím gõ sau ("carr␣" → "car␣", "tesst␣" → "test␣", "nha" + f + k␣ → "nhafk␣").
+>
+> **Giới hạn đã biết — tự sửa chính tả của macOS:** trên macOS 27.2 (bản đã đo), ở app bật tự sửa chính tả, hệ thống có thể sửa chữ vừa gõ sau dấu cách, với mọi bộ gõ, kể cả chữ Dấu đã trả đúng ("carr" → "car" rồi thành "cả") và chữ cái đứng một mình. Dấu không tắt tự sửa (N4 (Không tự đổi cài đặt hệ thống)) và không chặn hệ thống thêm dấu cho từ gõ không dấu. Người gõ quay lại thêm dấu thì tính trên chữ đang hiện (D20, ý "Từ hệ thống vừa sửa"); Dấu không đoán từ người gõ định viết. Người dùng hoàn tác bằng ⌘Z hoặc bấm vào chữ bị sửa.
+>
+> **Vì sao:** từ điển tiếng Anh chỉ có tác dụng ở đúng nhóm từ trùng. Ở đó từ điển làm hỏng các từ tiếng Việt rất phổ biến như "cả", "sẽ". Mũi tên, Esc, click và tổ hợp phím không khôi phục vì lúc đó con trỏ có thể đã đi chỗ khác. Chuỗi phím trong bộ đệm khi ấy không còn ứng với chữ ở vị trí mới. Khôi phục theo chuỗi đó dễ thay sai vùng. Vì vậy bộ đệm bị xoá. Phím sau đó chỉ sửa chữ ngay trước con trỏ khi đọc lại được chính chữ đó từ app (D20).
+>
+> **Xem thêm:** các ca tự sửa đã thấy ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 6.1.
+
+
 ### D5. Quy tắc theo ứng dụng
 
 - 30/10/2026: "Sửa 30/10/2026 cùng D2; bản trước: quy tắc có 'chế độ khi mở app' và tuỳ chọn nhớ chế độ theo app. Lý do: khi bỏ chế độ Anh, đổi sang U.S. phải gọi `TISSelectInputSource` từ bộ gõ; đo 30/10/2026: lệnh đổi được nguồn nhưng bước macOS báo cho app đang gõ bị sandbox chặn (`deny mach-lookup com.apple.tsm.portname`, per-pid), thêm temporary-exception không gỡ được; còn khi U.S. đang bật thì Dấu không nhận sự kiện nào để đổi lại. Thêm một tiến trình chạy nền chỉ để đổi nguồn là không đáng."
 
 - 17/11/2026 (người dùng duyệt, sau kiểm toán các lượt đo trước `0bf8d3f`): câu "Đo được" trong "Vì sao" sửa cho đúng điều đã đo; luật không đổi. Bản trước, nguyên văn: "Đo được: lệnh đổi được nguồn nhưng bước macOS báo cho app đang gõ bị sandbox chặn (`deny mach-lookup com.apple.tsm.portname`, per-pid), thêm temporary-exception không gỡ được;"
+
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> - Quy tắc riêng của một app chỉ có một nội dung: có hay không gạch chân khi gõ trong app đó (D13 (Gạch chân là đường lui cuối cùng)). Quy tắc này luôn áp dụng.
+>
+> - Nhớ nguồn đầu vào theo từng cửa sổ thuộc về tuỳ chọn "Tự động chuyển sang nguồn đầu vào của tài liệu" của macOS (Cài đặt Bàn phím › Nguồn đầu vào, N1). Cài đặt của Dấu không hiện tuỳ chọn đó.
+>
+> **Vì sao:** Dấu chỉ có một input mode (D2 (Chuyển Việt/Anh)), nên muốn đổi sang U.S. thì bộ gõ phải gọi `TISSelectInputSource`. Lượt đo cho thấy TIS báo nguồn đã đổi. Lượt đó không kiểm ô gõ có đổi bộ gõ hay không; khi gọi từ tiến trình khác thì ô gõ giữ bộ gõ cũ (`0bf8d3f`). Nhật ký sandbox có `deny mach-lookup com.apple.tsm.portname` (per-pid). Thêm temporary-exception không gỡ được lời từ chối đó, nhưng chưa chứng minh nó là nguyên nhân. Ngoài ra, khi U.S. đang bật thì Dấu không nhận sự kiện nào để đổi lại. Thêm một tiến trình chạy nền chỉ để đổi nguồn là không đáng.
+
 
 ### D6. Phát hành
 
@@ -98,6 +173,22 @@ Lưu trữ cách từng nguyên tắc và quyết định trong `docs/Decisions.
 - 18/11/2026 (người dùng chốt, theo D7 cùng ngày): cask và nút "Tải về" trên trang web theo giai đoạn như kênh mặc định. Bản trước, nguyên văn: "khi chỉ có một kênh (D7 (Cập nhật và loại bản dựng)), cask trỏ vào bản mới nhất đã công bố, kể cả beta; khi có kênh Beta, cask chỉ trỏ vào bản ổn định."
 
 - 28/11/2026 (chủ dự án chốt trong chat): beta đầu tiên ra trước khi có Developer ID, ký Personal Team và không notarize; bản chính thức đầu tiên chờ một beta ký Developer ID. Bản trước, nguyên văn: "Bản phát hành là DMG ký Developer ID và notarize, đăng trên GitHub Releases."; mục lục: "Dấu phát hành theo GPLv3 dưới dạng DMG đã ký và notarize."
+
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> Dấu phát hành theo giấy phép GPLv3. Bản phát hành là DMG đăng trên GitHub Releases. Dấu không có trên Mac App Store.
+>
+>   - Tới khi codefastlabs có tài khoản Apple Developer Program, bản phát hành ký bằng chứng chỉ Apple Development của Personal Team `M58DANM3ZP` và không notarize. Lần mở đầu tiên, Gatekeeper chặn app và người cài tự cho phép mở một lần trong System Settings. Trang tải về và trang bản phát hành trên GitHub ghi cách làm bằng đúng nhãn đã đo.
+>
+>   - **Điều kiện chuyển sang Developer ID:** đã có chứng chỉ Developer ID Application và khoá notarize trong secret của GitHub. Đường chuyển (D7, ý "Chuyển danh tính ký") cũng đã có test. Việc chuyển diễn ra ở một beta, không ở bước quảng bá. Bản chính thức đầu tiên chỉ quảng bá từ một beta ký Developer ID và đã notarize.
+> - **Homebrew:** từ beta đầu tiên, cask `dau` (khai báo `auto_updates true`) nằm trong tap riêng `codefastlabs/homebrew-tap`. Lệnh cài là `brew install --cask codefastlabs/tap/dau`.
+> - **Cask và nút "Tải về" theo bản nào:** cả hai theo giai đoạn, như kênh mặc định (D7 (Cập nhật và loại bản dựng)). Khi chưa có bản chính thức, cask và nút "Tải về" trên trang web trỏ vào beta mới nhất đã công bố. Khi đã có, chúng chỉ trỏ vào bản chính thức. Cask chỉ quyết định bản cài lần đầu: vì có `auto_updates true` nên `brew upgrade` không nâng bản, mà Sparkle nâng.
+> - Khi repo đạt ngưỡng nổi bật của Homebrew, cask được gửi vào `homebrew/cask` và giữ tên `dau`. Tap riêng khi đó xoá cask và khai nó trong `tap_migrations.json`, theo [cách Homebrew chuyển gói giữa các tap](https://docs.brew.sh/Migrating-A-Formula-To-A-Tap).
+>
+> **Hệ quả đã chấp nhận:** trong giai đoạn Personal Team, người cài phải qua một bước Gatekeeper lần đầu. Chữ ký mang tên tài khoản Apple cá nhân của người bảo trì chứ không mang tên codefastlabs.
+>
+> **Vì sao:** beta đầu tiên ra trước khi có Developer ID để Dấu tới tay người dùng sớm (chủ dự án chốt ngày 28/11/2026). Chứng chỉ Apple Development của Personal Team miễn phí đã đủ cho App Group (D24 (Tên và định danh)) và cho kiểm chữ ký bộ gõ (D37 (Cài bộ gõ)). Sparkle tin bản cập nhật nhờ chữ ký EdDSA, không cần notarize. Bản chính thức là tệp của beta cuối (D7), nên beta cuối trước bản chính thức đầu tiên phải ký Developer ID: bản chính thức tới cả người cài không quen bước Gatekeeper. Apple không hỗ trợ phân phối input method qua Mac App Store. `homebrew/cask` chỉ nhận repo đạt [ngưỡng nổi bật](https://docs.brew.sh/Package-Acceptance-Policy#notability); khi chủ repo tự gửi, ngưỡng là 225 sao, 90 fork hoặc 90 người theo dõi. Repo có 0 sao (17/11/2026), nên lúc phát hành beta đầu tiên chỉ tap riêng làm được. Tap nằm trong tổ chức `codefastlabs` nên không ai giành được tên. Lệnh cài ghi đủ tên tap vì từ Homebrew 6.0 tap không chính thức phải được [tin rõ ràng](https://docs.brew.sh/Tap-Trust). Cài bằng tên đủ thì chỉ tin đúng cask đó. Tên repo `homebrew-tap` để lệnh cài không lặp chữ và để công cụ khác của codefastlabs dùng chung tap. Cask và nút "Tải về" theo giai đoạn để khớp kênh mặc định: người cài bằng `brew` hay từ trang web nhận đúng bản của kênh mà app sẽ ghi cho họ.
+
 
 ### D7. Cập nhật và loại bản dựng
 
@@ -116,6 +207,38 @@ Lưu trữ cách từng nguyên tắc và quyết định trong `docs/Decisions.
 
 - 28/11/2026 (chủ dự án chốt, cùng D6): bản phát hành định nghĩa theo quy trình dựng và danh tính phát hành của D6; thêm ý "Chuyển danh tính ký". Bản trước, nguyên văn: "Theo người ký, **bản phát hành** là bản ký Developer ID của codefastlabs, đã notarize và chỉ dựng bằng quy trình phát hành trên CI. Mọi bản khác (ký Personal Team, bản người khác tự build hay bản fork) là **bản phát triển**."; "Bản phát triển không bao giờ bị Sparkle thay bằng một bản khác Team ID."
 
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> - Sparkle 2 nằm trong app chủ, appcast ký EdDSA và có hai kênh là Beta và Chính thức. Phát hành theo đợt để sau beta đầu tiên.
+> - Appcast nằm ở `https://dau.codefastlabs.com/appcast.xml`. Chỉ bản phát hành có URL appcast và khoá công khai EdDSA, nên chỉ bản phát hành kiểm tra và cài bản mới. Sparkle không chạy trong bản phát triển, nên không bao giờ thay bản phát triển bằng bản phát hành.
+>
+>   - Kênh mặc định theo giai đoạn lúc cài. Khi appcast chưa có bản chính thức thì kênh mặc định là Beta, khi đã có thì là Chính thức. App ghi kênh này ở lần tải appcast thành công đầu tiên. Sau đó chỉ người dùng đổi được kênh. Bản chính thức ra đời không chuyển kênh của ai.
+>   - Khi appcast chưa có bản chính thức, lựa chọn Chính thức hiện nhưng bị tắt, kèm dòng giải thích. App biết đã có bản chính thức bằng cách đọc appcast lúc chạy, không bằng cờ build, vì bản chính thức là tệp của beta cuối (ý "Số phiên bản"), dựng lúc chưa có bản chính thức nào.
+>   - Trong appcast, mục beta gắn kênh `beta` của Sparkle. Mục không gắn kênh là bản chính thức. Kênh nào cũng thấy. Quảng bá beta cuối thành bản chính thức nghĩa là bỏ thẻ kênh khỏi mục của nó.
+>
+> - Danh sách ứng dụng tương thích đi kèm app và đổi theo bản cập nhật app. Danh sách không tải riêng.
+> - **Cửa sổ của Sparkle:** việc thông báo, tải và cài bản mới dùng cửa sổ chuẩn của Sparkle, vốn có tiếng Việt và tiếng Anh (D41 (Ngôn ngữ giao diện)). Trang Cập nhật & hỗ trợ chỉ có nút "Kiểm tra bản mới…", giờ kiểm tra lần cuối và công tắc "Tự động kiểm tra bản mới".
+> - **Khi nào kiểm tra:** Dấu.app thoát khi đóng cửa sổ cuối, nên app chỉ kiểm tra lúc Dấu đang mở, cụ thể là khi mở Dấu, tối đa mỗi ngày một lần. Kiểm tra cả khi Dấu không mở để sau beta đầu tiên.
+> - **Không cài ngầm:** app luôn hỏi người dùng trước khi cài. Cài xong, Sparkle mở lại Dấu. Bản chủ vừa mở thay bộ gõ đã cài. Lúc đó người dùng đang ở Dấu chứ không gõ ở app khác (D37, ý "Thay bộ gõ đã cài").
+> - **Loại bản dựng:** bản dựng phân loại theo ba trục độc lập và không có loại thứ tư.
+>   - Theo cấu hình build, bản dựng là **bản Debug** hoặc **bản Release** (D8 (Không telemetry) nói hai bản khác nhau ở đâu). Bản Debug chỉ có trên máy người dựng từ mã nguồn.
+>   - Theo người dựng, **bản phát hành** là bản quy trình phát hành trên CI dựng với cờ build chính thức, ký bằng danh tính phát hành của D6 (Phát hành) và công bố trên GitHub Releases. Mọi bản khác (bản người bảo trì tự build, bản người khác tự build hay bản fork) là **bản phát triển**. Khi bản phát hành còn ký Personal Team, chữ ký của nó giống bản phát triển của người bảo trì. Khi đó cờ build (biểu tượng, URL appcast, D25) và SHA-256 trên trang tải về phân biệt hai loại.
+>
+>   - Số hiển thị (`CFBundleShortVersionString`) luôn gồm ba số nguyên như "1.3.0", không có chữ beta. Mọi beta của một phiên bản và bản chính thức của nó có cùng một số hiển thị.
+>
+>   - Chữ "beta" chỉ nằm ngoài tệp nhị phân, ở tag git `v1.3.0-beta.2`, bản pre-release trên GitHub và appcast. Trong app và cửa sổ của Sparkle, các beta phân biệt bằng số build trong ngoặc sau số hiển thị (D25 (Nhận diện)).
+>
+>   - Beta đầu tiên là tag `v0.1.0-beta.1`, với số hiển thị "0.1.0".
+> - Bản dựng theo từng commit (Nightly), nếu làm, là bản phát triển. CI dựng bản đó và chỉ phát qua GitHub, không qua Sparkle.
+> - Tính năng mới có thể nằm sau công tắc "Thử nghiệm" ngay trong bản chính thức, như một cài đặt cục bộ. Tính năng đó được kiểm chéo với các tính năng cùng tác động lên một đầu vào như mọi tính năng khác.
+> - Dấu không phát hành dần theo số liệu và không có cờ tính năng điều khiển từ xa. Dấu không dùng TestFlight.
+> - Cách nhận diện từng loại bản nằm ở D25 (Nhận diện).
+>
+> **Hệ quả đã chấp nhận:** nếu người dùng đã chọn cài rồi thoát Dấu (⌘Q) trước khi cài xong, Sparkle cài lúc thoát mà không mở lại Dấu (`SPUUserDriver.h`, Sparkle 2.10.1). Bộ gõ cũ chạy tiếp tới lần mở Dấu sau. Lúc đó bản chủ thay nó (D37). Dấu không thêm mã cho trường hợp này.
+>
+> **Vì sao:** phát hành dần theo số liệu và cờ tính năng điều khiển từ xa đều cần số liệu từ máy người dùng (D8), nên Dấu dựa vào người dùng Beta và báo lỗi. Có hai kênh từ beta đầu tiên để người dùng tự chọn giữa bản mới nhất và bản đã chín. Kênh mặc định theo giai đoạn lúc cài, nên người cài để dùng thử vẫn ở Beta khi bản chính thức ra đời, còn người cài sau đó nhận bản chính thức. Danh sách tương thích đi kèm app vì beta đầu tiên cần tới tay người dùng sớm, còn phát theo đợt và file danh sách ký riêng là hạ tầng cho lúc đã có nhiều người dùng. Cửa sổ của Sparkle thay cho thẻ trạng thái và thông báo tự vẽ, vì Sparkle đã có bản tiếng Việt và tự kiểm chữ ký trước khi cài. Bản tự vẽ cần một user driver riêng và từng hứa điều chưa có, như quay về bản trước hay chữ ký "đã xác minh" trước khi tải (N5). Dấu không cài ngầm vì Sparkle cài ngầm lúc app thoát mà không mở lại app, nên bộ gõ cũ chạy tiếp tới lần mở Dấu sau. TestFlight chỉ dành cho app phân phối qua App Store (D6 (Phát hành)). Số phiên bản theo Apple: tài liệu `CFBundleShortVersionString` quy định ba số nguyên ngăn bằng dấu chấm. Apple đánh dấu bản beta bằng số build và kênh, không bằng số hiển thị. Phát nguyên bản beta cuối làm bản chính thức (như bản RC của Apple) thì bản tới tay mọi người là tệp người dùng Beta đã chạy, còn dựng lại từ cùng commit chưa chắc ra cùng tệp (máy CI, Xcode, gói phụ thuộc có thể đã khác) và người dùng Beta không phải tải lại một bản không đổi gì. Bản sửa gấp dựng từ nhánh cũ hơn `main` có số build nhỏ hơn beta đang chạy, nên không kéo người dùng Beta về bản cũ.
+
+
 ### D8. Không telemetry
 
 - 02/11/2026: nhật ký từng phím chỉ ở bản Debug, bật bằng `DauPerfLog` ("người dùng chốt 02/11/2026").
@@ -125,6 +248,17 @@ Lưu trữ cách từng nguyên tắc và quyết định trong `docs/Decisions.
 - 17/11/2026 (người dùng chọn khi duyệt artboard M7): bỏ đường email, chỉ còn GitHub issue điền sẵn; nút "Sao chép nội dung" bỏ khỏi sheet báo lỗi. Bản trước, nguyên văn: "Không telemetry. Báo lỗi qua GitHub issue điền sẵn hoặc "Sao chép nội dung" để gửi email." Lý do: repo chưa có địa chỉ email nhận báo lỗi.
 
 - 18/11/2026 (theo D7 cùng ngày, đổi từ ngữ): "bản phát hành" ở D8 nghĩa là cấu hình Release, viết lại thành "bản Release"; luật không đổi.
+
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> - Dấu không có telemetry. Báo lỗi chỉ đi qua GitHub issue điền sẵn. Người dùng xem lại trước khi gửi. Không có đường email, vì Dấu chưa có địa chỉ nhận báo lỗi.
+>
+> - Bản Release không ghi gì theo từng phím, kể cả bản ghi không có chữ.
+> - Nhật ký từng phím chỉ có ở bản Debug và chỉ bật bằng khoá `DauPerfLog`.
+> - Log của bộ gõ ở bản Release cũng không ghi app nào đang gõ hay gõ lúc nào. Log không có bundle ID của app đích, kể cả theo từng lần kích hoạt. Đường dẫn ghi ở mức riêng tư. Log chỉ ghi sự kiện của chính Dấu (khởi chạy, thoát, nạp cài đặt, mở app chủ).
+>
+> **Vì sao:** giờ và app của từng phím là siêu dữ liệu về cách gõ. Ai chạy được lệnh dưới tài khoản người dùng có thể bật rồi đọc mà không cần quyền Theo dõi đầu vào. Lý do đó áp cho cả app và giờ của từng lần kích hoạt (lúc người dùng đưa focus vào app nào), không chỉ từng phím.
+
 
 ### D9. Giao diện
 
@@ -138,6 +272,30 @@ Lưu trữ cách từng nguyên tắc và quyết định trong `docs/Decisions.
 
 - 11/11/2026 (sổ viết lại): bỏ chi tiết dựng `NSSplitViewController` (`canCollapse = false`, `canCollapseFromWindowResize = false`, độ dày tối thiểu bằng tối đa, `NSHostingController`, `sceneBridgingOptions`, `NSSearchField` `controlSize = .large`) và số "sidebar rộng 232"; cách dựng ở `docs/internal/Architecture.md` mục "Cửa sổ Cài đặt", số đo ở `docs/internal/research/SystemSettingsReference.md`. Luật không đổi.
 - 24/11/2026 (người dùng duyệt artboard): glyph của ô icon sidebar đổi từ nét sang trắng đặc, Dấu vẫn tự vẽ glyph thay vì dùng SF Symbols. Lý do: glyph nét 1 pt chiếm 10–11 pt của ô 20 trông nhỏ hơn icon System Settings (12–15 pt, đo trên macOS 27.2). Bản trước, nguyên văn: "Ô icon sidebar dùng `systemBlue/systemPurple/systemOrange/systemGreen` (glyph nét theo mockup)."
+
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> - **Chuẩn đối chiếu:** app dùng thành phần của macOS với thông số mặc định. Khi mockup và macOS khác nhau về bố cục, khoảng cách, cỡ chữ hay hình dáng control thì theo **System Settings của macOS hiện hành**.
+> - Mockup quy định nội dung, gồm có mục nào, chữ gì, thứ tự, icon và màu hệ thống.
+> - App không chỉnh thông số của thành phần hệ thống để khớp pixel mockup.
+> - Mọi thay đổi giao diện sửa artboard trên canvas trước. Người dùng duyệt artboard rồi mới sửa mã. Mã xong thì đối chiếu lại với artboard.
+> - **Màu:** app chỉ dùng màu hệ thống, không dùng mã hex, không có ngoại lệ. Ô icon sidebar dùng `systemBlue/systemPurple/systemOrange/systemGreen`, glyph trắng đặc theo mockup. Nhãn "Mới" có nền `accentColor`. Banner "Dấu chưa được bật" dùng cam hệ thống như mockup.
+>
+> - **Vỏ cửa sổ Cài đặt:** cửa sổ không có cụm Lùi/Tiến, vì chỉ có bốn trang và sidebar luôn hiện. Thanh công cụ cao như nhau trên mọi trang, kể cả trang không có nút, để cửa sổ không đổi dáng khi chuyển trang. Tiêu đề trang là `navigationTitle` của hệ thống. App không tự vẽ tiêu đề và không ẩn tiêu đề cửa sổ bằng cách với vào `NSWindow`.
+> - **Sidebar cố định như System Settings:** sidebar có độ rộng cố định, không kéo rộng hẹp và không thu gọn được. Con trỏ ở đường chia là mũi tên thường. Không có lệnh "Show/Hide Sidebar" (⌃⌘S). Sidebar dựng bằng `NSSplitViewController` của chính app, chỉ dùng thuộc tính có tài liệu Apple và không với vào cấu trúc bên trong của SwiftUI.
+>
+> - Ô tìm sidebar dùng lề chuẩn của sidebar, nên ô tìm và hàng đầu lệch System Settings 1–2 pt. App không chỉnh lề cho khớp pixel.
+> - Trang không có nút giữ chiều cao thanh công cụ bằng mục khoảng trống của hệ thống, mà mục này chỉ có từ macOS 26. Trên macOS 14–25, thanh co lại ở các trang đó (chưa kiểm, D1). App không thêm view giả để che các bản đó.
+>
+> **Vì sao:**
+>
+> - Chỉnh thông số cho khớp mockup (ví dụ lề hàng sidebar) trong khi app dựng bằng UI thuần vừa trái N1 vừa dễ vỡ khi macOS đổi.
+> - Nút "Nâng cao" tự ghép vì System Settings không có hàng mở/thu nào, còn `DisclosureGroup` trong Form không có vạch ngăn dưới hàng mở và không có AXPress cho trợ năng (đo trên macOS 27.2).
+> - Sidebar cố định vì kéo thu sidebar bị giật và System Settings không cho thu. SwiftUI không có API khoá sidebar của `NavigationSplitView`, nên app dùng `NSSplitViewController` của chính nó. Hai cách đã loại là duyệt cây view tìm `NSSplitView` mà `NavigationSplitView` dựng và phủ view lên đường chia.
+> - Glyph sidebar đặc vì glyph nét mảnh khoảng 1 pt trong ô 20 trông nhỏ và nhẹ hơn hẳn icon của System Settings, mà glyph trắng chiếm 12–15 pt của ô và phần lớn là hình đặc (số đo ở `docs/internal/research/SystemSettingsReference.md`).
+>
+> **Xem thêm:** số đo của System Settings ở [`docs/internal/research/SystemSettingsReference.md`](../research/SystemSettingsReference.md) và `scripts/selftest/settings-window/Reference.swift`; API cửa sổ ở [`docs/internal/research/SwiftUIWindowAPI.md`](../research/SwiftUIWindowAPI.md) (số đo trên app thử ở mục 1); cách dựng ở [`docs/internal/Architecture.md`](../Architecture.md) mục "Cửa sổ Cài đặt".
+
 
 ### D11. Kiểm tra ngữ cảnh
 
@@ -160,12 +318,50 @@ Lưu trữ cách từng nguyên tắc và quyết định trong `docs/Decisions.
 
 - 23/11/2026 (người dùng duyệt, sau khi đo hai phương án trên trình soạn thảo Cursor): ý "Ô chỉ giữ từ trước con trỏ" nhận cả câu trả lời là chữ ô giữ một đơn vị ở dạng bộ đệm, và câu trả lời một chữ cái của một trạng thái đã chậm trong từ đang gõ. Bản trước, nguyên văn: "Câu trả lời phải cho thấy toàn bộ chữ app giữ. Chữ đó phải là chữ ô giữ ở một trạng thái gần đây, tính từ chữ Dấu đã gửi, dài ít nhất hai đơn vị, và không trùng trạng thái nào của văn bản Dấu theo dõi tính từ đầu văn bản." "Vì sao", nguyên văn: "Điều kiện "ít nhất hai đơn vị" loại Google Docs, nơi app luôn trả một ký tự." Phương án chỉ đòi câu trả lời dài ít nhất hai đơn vị (Cursor câu `edit` 5 ms đúng 5/7) không chọn, vì nó còn sai khi câu trả lời là chữ cái đầu của từ. Google Docs chưa đo với luật mới.
 
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> - Engine tự theo dõi trạng thái trong bộ nhớ. Ở mỗi phím có thay chữ, Dấu hỏi `selectedRange` một lần để lấy vị trí con trỏ trong chữ mà ô nhận đang giữ (N3 (Ít lời gọi vào ứng dụng đích)). Ở hầu hết app, vị trí đó tính từ đầu văn bản hay đầu dòng.
+>
+> - **Gợi ý tự hoàn thành:** khi Dấu đang giữ một từ, vùng bôi đen bắt đầu đúng chỗ con trỏ là gợi ý tự hoàn thành của app (thanh địa chỉ trình duyệt, Spotlight). Dấu thay cả từ lẫn phần gợi ý, như phím thường gõ đè vùng chọn.
+> - **Dựng lại khi lệch:** khi lệch, nếu phím trước cách ít nhất 50 ms và app cho đọc chữ, Dấu đọc từ ngay trước con trỏ, dựng lại bộ đệm từ chữ thật rồi xử lý phím đó. Mốc 50 ms là biên an toàn khi gõ dồn, vì app áp phím bất đồng bộ có thể trả chữ từ ảnh chụp cũ. Không đọc được hoặc không có từ thì Dấu reset.
+> - **App trả lời chậm:** Dấu tự theo dõi vị trí con trỏ qua các từ, cùng các thao tác và các chữ chính nó vừa gõ. Ở phím có thay chữ mà `selectedRange` khác vị trí đó, ở mọi tốc độ gõ, Dấu đọc chữ trước con trỏ một lần. Nếu chữ đọc được chứng minh app chỉ chưa áp vài thao tác vừa gõ (số thao tác được chậm có giới hạn), Dấu thay ở vị trí nó theo dõi. Lần đọc chữ của D20 (Thêm dấu cho từ đã gõ) và của ý "Từ đã hết hợp lệ" bên dưới dùng cùng phép chứng minh này. Chứng minh được app chậm thì Dấu dùng vị trí nó theo dõi, thay vì tin chữ cũ app trả (Chrome trang bận, "Hoc␣⌫j" ra "Học", không ra "Hocj"). Các bất biến như sau:
+>   - Vùng thay luôn kết thúc ở vị trí Dấu theo dõi, tính theo hệ vị trí đang dùng.
+>
+>   - Khi không chứng minh được và đang ở giữa từ, Dấu làm như "Dựng lại khi lệch". Ở lần thay đầu của một từ, khi app chậm trong giới hạn và trước vị trí app trả không có đủ cả từ, Dấu vẫn thay ở vị trí nó theo dõi.
+>   - Ở đầu văn bản, khi mọi chữ trước con trỏ là chữ Dấu vừa gõ và phím đang xử lý thuộc cùng loạt phím dồn, Dấu coi là app chậm mà không cần chữ của app để so. Sau một quãng nghỉ thì luật này không áp dụng.
+> - **Ô chỉ giữ từ trước con trỏ:** có ô chỉ đưa bộ gõ từ ngay trước con trỏ, hoặc một ký tự khi không có từ, và áp vùng thay trong chữ đó lúc nhận lời gọi. Trình soạn thảo Cursor khi chế độ hỗ trợ trình đọc màn hình của Monaco tắt là loại ô này. Dấu nhận ra loại ô này từ câu trả lời, không theo tên app (D5 (Quy tắc theo ứng dụng)).
+>   - Dấu chỉ xét ở lần đọc chữ vốn có của ý "App trả lời chậm" và của D20, khi phép chứng minh app chậm không qua. Câu trả lời phải cho thấy toàn bộ chữ app giữ và khớp chữ ô giữ ở một trạng thái gần đây, tính từ chữ Dấu đã gửi, kể cả dạng bộ đệm (trạng thái đó cộng ký tự Dấu chèn sau nó). Câu trả lời chỉ một đơn vị chỉ được tính khi đó là một chữ cái, khớp một trạng thái của từ đang gõ đã chậm ít nhất một thao tác và không khớp trạng thái hiện tại. Câu trả lời không trùng trạng thái nào của văn bản Dấu theo dõi tính từ đầu văn bản.
+>   - Ở loại ô này, Dấu tự tính chữ ô giữ sau mọi thao tác nó đã gửi, theo luật ngăn từ của Monaco, và thay k đơn vị cuối của chữ đó. Câu trả lời chỉ dùng để kiểm. Trùng vị trí Dấu tính thì app đúng giờ. Khớp chữ ô giữ ở một trạng thái gần đây thì app chậm. Không khớp thì Dấu xử lý như lệch.
+>   - Câu trả lời cho thấy chữ ngoài từ trước con trỏ thì Dấu về cách tính từ đầu văn bản. Đổi client thì Dấu bắt đầu lại từ cách tính từ đầu văn bản.
+> - **Ô bỏ qua vùng thay chữ** (như terminal): Dấu không xử lý riêng, theo D43 (Ô bỏ qua vùng thay chữ).
+>
+> **Vì sao:**
+>
+> - Gợi ý tự hoàn thành: mọi cách người dùng tự chọn chữ (chuột, ⇧ + mũi tên, ⌘A) đều đã reset bộ đệm trước đó, nên vùng bôi đen như vậy chỉ có thể là gợi ý của app.
+> - Dựng lại khi lệch: bấm chuột vào thanh địa chỉ Chrome không được báo cho bộ gõ, nên "tieemf" từng ra "tieemf".
+> - Từ đã hết hợp lệ: ⌘A trong thanh địa chỉ Chrome là phím tắt menu và không tới bộ gõ. Chuỗi "tốt", ⌘A, "toots" từng ra "toots" và hỏng tới dấu cách.
+> - App trả lời chậm: khi trang bận, Chrome trả vị trí và chữ từ bộ đệm của trình duyệt, thường thiếu phím vừa gõ. Thay theo vị trí đó thì sai, còn thay theo vị trí Dấu tự theo dõi thì đúng. Telex của Apple khi trang bận ra cùng chữ như khi trang rảnh (trang rảnh 1/1; trang bận 2 ô hợp lệ trên 3, ô còn lại ra nguyên chuỗi phím nên là đo hỏng).
+> - Vùng thay kết thúc ở vị trí Dấu theo dõi vì, theo mã nguồn, VS Code (EditContext) và Firefox đưa con trỏ về cuối vùng vừa thay. Vùng kết thúc trước con trỏ sẽ làm phím sau rơi vào giữa từ. Log VS Code ngày 10/11/2026 khớp hơn với mô hình giữ con trỏ sau chữ. Luật này đúng với cả hai mô hình.
+> - Phép chứng minh app chậm coi app áp mọi thao tác theo thứ tự Dấu gửi. Giả định đó đúng với Chromium và Firefox theo mã nguồn. Ở Safari, giả định đó chỉ đúng khi mọi ký tự đều do Dấu chèn, hoặc phím sau chờ phím đi thẳng áp xong (N3 (Ít lời gọi vào ứng dụng đích), ý "Vì sao Dấu tự chèn ký tự" và ý "Ngoại lệ gõ đè vùng chọn"), vì WebKit cho lời gọi của bộ gõ vượt các phím đi thẳng đang chờ.
+> - Đầu văn bản: ở từ đầu tiên của tài liệu mới trong VS Code, "Chieeuf" từng ra "êhieuf" khi VS Code chưa báo phím nào của loạt phím dồn.
+> - Ô chỉ giữ từ trước con trỏ: ô textarea ẩn của Monaco được viết lại sau mỗi chữ, còn Chromium trả lời bộ gõ từ một bản sao cập nhật chậm. Câu trả lời cũ vì vậy tính trong một từ đã không còn, và vùng thay theo câu trả lời đó bị bỏ hoặc rơi lệch chỗ ("Hocj", "dđược", "meting"). Với cùng câu `edit` 10 ms, Cursor 3.31.15 sai 2/2 lượt khi chế độ đó tắt và đúng 2/2 khi bật hay khi dùng EditContext (máy M1 Pro, 23/11/2026). Trang áp lời gọi theo thứ tự Dấu gửi, nên chữ ô giữ lúc đó tính được từ chữ Dấu đã gửi. Google Docs luôn trả một ký tự, là ký tự ngay trước con trỏ (`docs/internal/Compatibility.md` mục 5.10), nên luật cho câu trả lời một đơn vị loại ký tự trùng trạng thái hiện tại, dấu cách và chữ cái của một từ đã qua ranh giới. Google Docs chỉ còn bị nhận nhầm khi chữ cái cuối của từ trùng chữ cái đầu của chính từ đó, và ca này chưa đo. Khi phím dồn, câu trả lời đầu tiên của Cursor khác vị trí theo dõi thường là chữ ô giữ một đơn vị: dấu cách cộng chữ cái Dấu vừa chèn, hoặc chữ cái đầu của từ. Với câu `edit` 5 ms, Cursor 3.31.15 đúng 13/20 lượt khi Dấu chỉ nhận trạng thái dài ít nhất hai đơn vị, và đúng 9/10 khi nhận cả hai loại câu trả lời này (máy M1 Pro, 23/11/2026). Điều kiện "không trùng trạng thái tính từ đầu văn bản" loại câu trả lời chậm của app tính từ đầu văn bản ở đầu tài liệu.
+>
+> **Xem thêm:** cơ chế và giới hạn ở [`docs/internal/Architecture.md`](../Architecture.md) mục "App trả lời chậm"; số lượt đo ở [`docs/internal/history/DecisionsLog.md`](#nhật-ký-sổ-quyết-định) mục D11; ô chỉ giữ từ trước con trỏ ở [`docs/internal/research/MonacoInput.md`](../research/MonacoInput.md) mục 6.
+
+
 ### D12. Ưu tiên tiến trình
 
 - 10/11/2026: thêm ý "Số đo" từ bài tải nặng của M6, người dùng duyệt. Lời quyết định không đổi.
 - 10/11/2026 (rà soát tài liệu, người dùng duyệt): ý "Số đo" ghi ô cao hơn lúc rảnh (p99 của Chrome) và cách đo; câu "Chưa có dấu hiệu App Nap hay bị xếp vào nhân tiết kiệm điện" thành "chưa đo trực tiếp". Lời quyết định không đổi.
 
 - 11/11/2026 (sổ viết lại): ý "Số đo" chuyển khỏi sổ. Nguyên văn: "Số đo (M6, 10/11/2026): dưới tải nặng (mọi nhân bận, bộ nhớ trống còn khoảng 40%), Dấu đúng chữ ở Safari, Chrome, VS Code và thời gian mỗi phím không cao hơn lúc rảnh, trừ p99 của phím có thay chữ ở Chrome (6,0 lên 6,7 ms). Mới đo một nhóm cho mỗi điều kiện, nhóm rảnh chạy trước nhóm tải. App Nap và việc bị xếp vào nhân tiết kiệm điện chưa đo trực tiếp; số đo trên không cho thấy cần bật gì thêm." Luật không đổi.
+
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> **Vì sao:** dưới tải nặng ở M6, Dấu đúng chữ ở Safari, Chrome, VS Code và thời gian mỗi phím gần như không đổi so với lúc rảnh; số đo đó không cho thấy cần bật gì. App Nap và việc bị xếp vào nhân tiết kiệm điện chưa đo trực tiếp.
+>
+> **Xem thêm:** số đo ở [`docs/internal/history/DecisionsLog.md`](#nhật-ký-sổ-quyết-định) mục D12.
+
 
 ### D13. Gạch chân là đường lui cuối cùng
 
@@ -189,9 +385,39 @@ Lưu trữ cách từng nguyên tắc và quyết định trong `docs/Decisions.
 
 - 17/11/2026 (người dùng chốt, theo luật sẵn có của D13 sau khi đo Terminal 2.15): Terminal có nhãn. Bản trước, nguyên văn: "Ghostty là app có nhãn. Terminal của macOS không đề xuất."; "Terminal của macOS: thay tại chỗ đúng ở 30 và 120 ms; gạch chân không làm tốt hơn (cả hai chỉ sai khi phím gửi một lượt, 0 ms, không phải tiêu chí), nên không đề xuất."
 
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> - Thay tại chỗ là cách gõ của Dấu. Gõ sai ở một app là lỗi của Dấu và phải sửa, không giải quyết bằng gạch chân. Gạch chân (marked text) là cách bộ gõ mặc định của macOS hiện chữ. Dấu muốn làm tốt hơn cách đó. Ngoại lệ là ô bỏ qua vùng thay chữ (terminal như Ghostty, xterm.js): ở đó gạch chân là cách gõ đúng. Dấu không xử lý riêng (D43 (Ô bỏ qua vùng thay chữ)).
+> - Gạch chân chỉ còn là đường lui cho app mà thay tại chỗ chưa sửa được. Người dùng tự bật theo từng app (D5 (Quy tắc theo ứng dụng)). **Mặc định mọi app không gạch chân.**
+> - Nhãn "Đề xuất" trong danh sách tương thích chỉ gắn cho app mà số đo cho thấy thay tại chỗ còn sai ở tốc độ gõ thật. Sửa được ở app nào thì bỏ nhãn của app đó. Dấu không gắn nhãn theo công nghệ giao diện khi chưa đo.
+> - Gửi cả chuỗi một lần (0 ms) không phải tốc độ gõ thật, nên không dùng làm tiêu chí.
+> - Ở chế độ gạch chân, ký tự chốt chữ (dấu cách, dấu câu) gửi cùng chữ chốt trong một `insertText`, không đi thẳng, cùng lý do với N3 (Ít lời gọi vào ứng dụng đích). Khi phím dồn, Safari từng dời dấu cách sang sau chữ kế.
+>
+> **Vì sao:**
+>
+> - Cursor 3.30.14 (17/11/2026) thay tại chỗ đúng ở trình soạn thảo, khung agent và ô nhập Agents, nên không có nhãn.
+> - Ở Ghostty, thay tại chỗ sai ở mọi nhịp vì app bỏ qua vùng thay (D43), còn gạch chân thì đúng.
+> - Chrome, Edge, Firefox và VS Code đúng ở nhịp danh nghĩa 5, 10, 20 ms (khoảng cách phím thật phần lớn 10–20 ms).
+> - Brave, Arc và các app Electron khác chưa đo, nên không có nhãn. Nhãn chỉ gắn khi số đo cho thấy sai (luật trên). Kết quả đo ở app này không suy ra cho app kia.
+> - Ở Terminal của macOS, thay tại chỗ sai khi phím dồn dưới 30 ms (5 ms 0/2, 10 và 20 ms 1/2) và đúng từ 30 ms, còn gạch chân đúng ở 5, 10, 20 ms (17/11/2026).
+>
+> **Xem thêm:** [`docs/internal/Compatibility.md`](../Compatibility.md) mục 6.2; số lượt đo theo app ở [`docs/internal/history/DecisionsLog.md`](#nhật-ký-sổ-quyết-định) mục D13.
+
+
 ### D14. Onboarding
 
 - 11/11/2026: ghi điều mã đã làm mà sổ chưa nói (`docs/internal/research/InputMethodInstall.md` mục 5 và 6.2), phiên chính chốt: bước 1 chỉ hiện khi một bộ gõ chặn phím trong `KnownInputMethods` đang chạy (đã cài mà không chạy thì không chặn); nguồn tiếng Việt kiểu IMK khác đang bật chỉ nhắc nhẹ ở bước 2. Thêm hai dòng dẫn D37 (bước 2 "Cài lại" khi chữ ký sai; màn chuyển vào Applications). Bản trước của bước 1: "Bước 1 phát hiện bộ gõ cũ đang chạy (OpenKey, EVKey, GoTiengViet…) qua `NSWorkspace` và hướng dẫn tắt (N4)."
+
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> - **Bước 1** chỉ hiện khi một bộ gõ chặn phím (OpenKey, EVKey, GoTiengViet…) đang chạy trong phiên người dùng. App phát hiện bộ gõ đó qua `NSWorkspace` theo bundle ID, hướng dẫn tắt nó và không tự thoát app đó (N4 (Không tự đổi cài đặt hệ thống)). Bộ gõ đó đã cài mà không chạy thì không chặn bước nào.
+> - Một nguồn tiếng Việt kiểu IMK khác đang bật (Telex hay VNI của Apple, XKeyIM) không phải xung đột. App chỉ nhắc nhẹ về nó ở bước 2 và không chặn bước nào.
+> - **Bước 2** bật Dấu, một nguồn đầu vào duy nhất (D2 (Chuyển Việt/Anh)). Nếu bộ gõ đã cài có chữ ký sai, bước này yêu cầu cài lại trước (D37 (Cài bộ gõ)).
+>
+> **Vì sao:** bộ gõ chặn phím bằng event tap biến đổi phím bất kể nguồn nào đang chọn, nên gõ chồng với Dấu. Bộ gõ IMK chỉ xử lý phím khi chính nó đang được chọn, nên không gõ chồng.
+>
+> **Xem thêm:** danh sách bộ gõ và cách tắt ở [`docs/internal/research/InputMethodInstall.md`](../research/InputMethodInstall.md) mục 8; mã ở [`docs/internal/Architecture.md`](../Architecture.md) mục "Danh sách tương thích, bộ gõ cũ".
+
 
 ### D16. Bảo trì và gỡ cài đặt
 
@@ -205,6 +431,29 @@ Lưu trữ cách từng nguyên tắc và quyết định trong `docs/Decisions.
 - 16/11/2026 (người dùng duyệt, sau kiểm toán M6): dòng mục lục "Gỡ chỉ chạy sau khi người dùng bỏ Dấu bằng "–"." viết đủ "bỏ Dấu khỏi nguồn đầu vào". Luật không đổi.
 - 23/11/2026 (người dùng chọn, sau một lượt phản biện): gỡ trọn cả app. Người dùng gỡ Dấu trên một máy Intel rồi thấy Dấu.app vẫn còn trong Applications, dù alert xác nhận hỏi "Gỡ Dấu khỏi máy?". Bản trước, nguyên văn: "App không tự xoá chính nó, chỉ hướng dẫn rồi thoát." Dòng mục lục trước: "App chỉ gỡ bộ gõ sau khi người dùng bỏ Dấu khỏi nguồn đầu vào bằng nút "–"." Artboard mới: UninstallDone.
 
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> - App có nút "Gỡ cài đặt", vì bộ gõ nằm trong `~/Library/Input Methods` và không gỡ được bằng cách kéo vào Thùng rác. "Quay về bản trước" (D19) để sau beta đầu tiên (D7).
+>
+>   - App không tự chuyển bàn phím. Nếu Dấu đang được chọn, sheet nhắc chọn bàn phím khác khi nút "–" bị mờ, để phòng các bản macOS khác chưa đo.
+>   - App tự nhận ra khi Dấu ra khỏi `com.apple.inputsources`. Chỉ khi đó app mới chuyển bộ gõ vào Thùng rác, dừng nó và xoá bộ đệm danh sách nguồn của System Settings, để "+" không còn dòng không tên.
+>   - Người dùng không bấm "–" thì app không gỡ gì.
+> - **Dấu đã cài nhưng không có trong nguồn đầu vào:** khi đó không có mục nào để bỏ, nên app gỡ luôn sau alert xác nhận. App không mở System Settings và không hiện sheet bấm "–".
+>
+> - App không đụng container riêng của bộ gõ (`~/Library/Containers/com.codefastlabs.dau.inputmethod.Dau`).
+> - **Gỡ trọn cả app:** sau khi bộ gõ đã ra khỏi máy, app chuyển chính nó (bản đang chạy) vào Thùng rác rồi thoát. Nếu app không chuyển được chính nó, chẳng hạn khi thiếu quyền ghi hay khi chạy từ ảnh đĩa, alert cuối có nút "Hiển thị trong Finder". Nút này mở Finder, chọn sẵn app để người dùng tự kéo vào Thùng rác, rồi app thoát.
+>
+> **Vì sao:**
+>
+> - Chỉ System Settings ghi được danh sách nguồn đang bật, nên app không tự bỏ được.
+> - App không tự chuyển bàn phím vì trên macOS 27.2 nút "–" bấm được cả khi Dấu đang được chọn. Khi đó macOS tự chuyển sang nguồn khác (đo bằng Dấu thật).
+> - App không đụng container riêng của bộ gõ vì một app khác đụng vào container có thể làm macOS hỏi quyền.
+> - Phương án gỡ tự động không cần "–" (xoá bộ gõ và bộ đệm, đo bằng bản thử) đã được cân nhắc và loại. Với phương án đó, mọi chỗ người dùng thấy đều sạch, nhưng mục "đã bật" của Dấu còn ẩn trong `com.apple.inputsources`. Khi cài lại thì macOS bật Dấu ngay mà không hỏi. Dấu chọn để máy sạch và để việc gỡ do chính người dùng xác nhận bằng "–".
+> - App tự chuyển chính nó vào Thùng rác vì alert xác nhận hỏi "Gỡ Dấu khỏi máy?". Người bấm "Gỡ cài đặt" chờ Dấu biến khỏi máy, không chờ phải tự tìm app trong Finder sau đó. Đồ trong Thùng rác vẫn lấy lại được, nên bấm nhầm không làm mất gì.
+>
+> **Xem thêm:** [`docs/internal/research/InputMethodInstall.md`](../research/InputMethodInstall.md) mục 5.
+
+
 ### D17. Trợ năng
 
 - 30/10/2026: "Sửa 30/10/2026 cùng D2; bản trước: Dấu thông báo khi đổi chế độ Việt/Anh của mình."
@@ -214,11 +463,37 @@ Lưu trữ cách từng nguyên tắc và quyết định trong `docs/Decisions.
 
 - 28/11/2026 (đo ở bước 4 kế hoạch M7, chủ dự án nghe cùng): VoiceOver đọc đúng "Dấu – Vietnamese" trên macOS để tiếng Anh; câu hỏi mở thu lại về macOS để tiếng Việt; thêm ý ⌃⌥Space trùng phím bổ trợ của VoiceOver. Bản trước, nguyên văn: "Lượt kiểm bằng VoiceOver cho thấy hệ thống có đọc khi chuyển nguồn (`docs/internal/history/LogM0ToM4.md`). VoiceOver có đọc đúng tên "Dấu – Tiếng Việt" hay không vẫn là câu hỏi mở."
 
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> - Chuyển Việt/Anh là chuyển nguồn đầu vào của hệ thống, nên VoiceOver tự đọc tên nguồn (N1 (Không làm lại việc hệ thống đã có)). Dấu không tự thông báo thêm.
+> - Trên macOS 27.2.1 để tiếng Anh, VoiceOver đọc đúng tên "Dấu – Vietnamese" khi người dùng chọn Dấu trong menu nguồn đầu vào (28/11/2026). Với macOS để tiếng Việt, tên "Dấu – Tiếng Việt" chưa nghe thử.
+> - Khi VoiceOver bật, phím tắt ⌃⌥Space không chuyển nguồn, vì ⌃⌥ là phím bổ trợ của VoiceOver. Người dùng VoiceOver chuyển nguồn bằng menu nguồn đầu vào, đường mà onboarding cũng chỉ.
+
+
 ### D18. Phòng thủ với IMK
 
 - 11/11/2026: thêm kiểm biên số do app trả, hoãn lời gọi lồng, thông báo từ tiến trình khác chỉ là gợi ý và test fuzz bắt buộc (người dùng duyệt), vì rà soát bảo mật tìm ra hai đường crash do tràn số.
 
 - 11/11/2026 (sổ viết lại): "rà soát ngày 11/11/2026" trong "Vì sao" bỏ ngày; thêm "yêu cầu thoát" vào danh sách thông báo từ tiến trình khác. Bộ gõ chỉ thoát khi bundle trên đĩa đã đổi (`InputMethodLifecycle.shouldQuit`).
+
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> Dấu coi mọi tham số từ IMK là có thể nil hoặc bất thường (ví dụ bảng Emoji từng truyền NSEvent rỗng). Dấu không bao giờ crash vì đầu vào.
+>
+> - Số do app trả (`selectedRange` và các vùng khác) kiểm biên ở một chỗ trước khi dùng. Số âm, `NSNotFound` hay vượt trần thì coi như app không cho dùng vị trí. Dấu không thay chữ theo nó.
+>
+> - Thông báo từ tiến trình khác (đổi nguồn, đổi cài đặt, yêu cầu thoát) chỉ là gợi ý để đọc lại trạng thái thật. Bản thân thông báo đó không làm reset hay đổi hành vi.
+> - **Kiểm bằng fuzz:** engine có test fuzz với seed cố định trong `swift test`, chạy mọi cấu hình với đầu vào thù địch. Khi sửa engine hay đường xử lý đầu vào, người sửa giữ test đó xanh và thêm loại đầu vào mới vào nó.
+>
+> **Vì sao:** một lần rà soát tìm ra hai đường crash vì tràn số (vị trí rất lớn từ app, số đếm rất lớn ở engine) mà test theo ca không chạm tới; fuzz trên engine và đồ giả tái hiện được cả hai.
+
+
+### D19. Quay về bản trước
+
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> - Tính năng này chưa làm ở beta đầu tiên (D7 (Cập nhật và loại bản dựng)).
+> - Bản cũ đặt vào chỗ bản chủ, nên bộ gõ lùi theo ở lần mở kế tiếp (D37 (Cài bộ gõ)).
 
 ### D20. Thêm dấu cho từ đã gõ
 
@@ -237,13 +512,78 @@ Lưu trữ cách từng nguyên tắc và quyết định trong `docs/Decisions.
 - 17/11/2026 (người dùng duyệt): ý "Phạm vi" về lần đọc không nhận được gì. Cách nói cũ: "Ở mọi ô, app không trả chữ cho một lần đọc thì Dấu không đọc lại tới lần kích hoạt sau". Nay hai lần đọc liền nhau đều hỏng mới thôi đọc, vì một lần hỏng thoáng qua ở app Claude làm D20 tắt tới khi đổi app ("cao␣⌫s" ra "caos", ⌫⌫s ra "cas"). Ca này đã dựng lại trên đồ giả (`BackspaceThenMarkTests`).
 - 17/11/2026 (người dùng duyệt): D20 đọc ở mọi nhịp gõ. Câu cũ ở "Phạm vi": "Chỉ đọc lại chữ khi phím trước đó trên cùng ô nhập cách ít nhất 50 ms (biên an toàn khi gõ dồn)." Câu cũ ở "Vì sao": "Ngưỡng 50 ms: app áp phím bất đồng bộ trả vị trí và chữ từ ảnh chụp cũ khi phím dồn, và chữ đọc từ ảnh chụp cũ có thể bị thay sai chỗ. Ở các app đã thử, không chờ cũng chưa hỏng chữ (…); vẫn giữ biên vì người quay lại sửa từ không gõ nhanh như vậy." Lý do đổi: "Hoc␣⌫j" gõ dồn ra "Hocj" ở Safari, Chrome, VS Code, Cursor, trong khi phép kiểm "App trả lời chậm" của D11 (M6) đã chặn rủi ro mà ngưỡng từng chặn. D11 "Dựng lại khi lệch" giữ ngưỡng 50 ms, bỏ chữ "(như D20 (Thêm dấu cho từ đã gõ))".
 
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> Tính năng "Thêm dấu cho từ đã gõ" đọc chữ đang hiển thị như chữ cái, không như chuỗi phím đã gõ. Tính năng chỉ áp dụng khi kết quả là âm tiết tiếng Việt hợp lệ; nếu không, Dấu chèn nguyên phím đó như chữ cái.
+>
+> - Nhờ vậy tính năng không xung đột với D4 (Từ nước ngoài). Chữ "car" giữ được bằng "carr". Quay lại gõ thêm "s" sau đó vẫn ra "cars". Trường hợp gõ liền trong cùng từ thì do D26 (Gõ đúp phím dấu) quy định.
+> - Áp dụng cho cả phím dấu thanh lẫn phím biến đổi (aa, ee, oo, w, dd…) theo luật bình thường trên chữ đang hiển thị.
+> - Không tự thêm biến đổi khác để từ thành hợp lệ ("viet" + j → "vietj" vì "viẹt" không hợp lệ; "viet" + e + j → "việt").
+> - "Hợp lệ" ở đây xét theo mức tiền tố của D30 (Kiểm tra chính tả), như lúc đang gõ ("viet" + e → "viêt"), với một khác biệt. Nguyên âm phải giữ đúng dấu phụ đang hiển thị, vì Dấu không tự thêm biến đổi khác. Vì vậy "viet" + j → "vietj", không chờ mũ như lúc gõ "viẹt". Hệ quả là "hoc" + f hiện "hòc". Khi kết thúc từ thì D31 (Âm tiết tiếng Việt hợp lệ) khôi phục thành "hocf".
+>
+> - Dấu không giữ "lịch sử từ" để Backspace quay lại sửa như OpenKey, vì trường hợp lùi về sau từ rồi gõ phím dấu đã được D20 phủ.
+> - **Khi nào đọc:** Dấu đọc ở phím chữ cái, phím dấu thanh hoặc phím biến đổi đầu tiên khi bộ đệm trống mà chưa biết chữ trước con trỏ (sau reset, click, ⌫, Return hoặc Tab). Luật này áp dụng cả khi trước con trỏ không có chữ hoặc khi phím đó cuối cùng được chèn nguyên. Mỗi lần như vậy gồm một `selectedRange` và một lần đọc chữ trước con trỏ (N3 (Ít lời gọi vào ứng dụng đích)). Gõ liền qua dấu cách thì không đọc.
+>
+>   - Tính năng không áp dụng ở app đang bật gạch chân (D13 (Gạch chân là đường lui cuối cùng)), vì từ đã chốt nằm ngoài vùng gạch chân và chế độ đó không thay chữ đã chốt.
+>   - Nếu app không trả vị trí hay chữ cho một lần đọc, phím đó đi như phím đầu của từ mới. Nếu hai lần đọc liền nhau đều không nhận được gì, Dấu không đọc lại tới lần kích hoạt sau (N3 (Ít lời gọi vào ứng dụng đích)). Một lần đọc được ở giữa thì bộ đếm bắt đầu lại.
+>   - Dấu đọc ở mọi nhịp gõ, kể cả khi phím dồn ("Hoc␣⌫j" gõ nhanh vẫn ra "Học"). Chữ đọc được kiểm như ở D11 (Kiểm tra ngữ cảnh), ý "App trả lời chậm". Nếu không tin được chữ đó, phím đó không đặt dấu vào chữ đã có.
+>
+> - **Chữ cái gõ sát chữ có sẵn:** khi phím đầu tiên là chữ cái thường, Dấu cũng đọc từ ngay trước con trỏ. Chữ đó chỉ nối vào từ khi từ ghép vẫn là tiền tố hợp lệ theo D30; ngược lại, chữ đó bắt đầu từ mới ("q" có sẵn + "uer" → "quẻ", "g" + "ias" → "giá", "tiê" + "ngs" → "tiếng"; "tôi" + "laf" → "tôilà", "sắc" + "mauf" → "sắcmàu").
+>   - Hệ quả là chữ cái gõ sau khi ⌫ qua dấu cách sẽ nối lại vào từ trước nếu kết quả hợp lệ ("ba␣⌫nj" → "bạn"). Ví dụ "duow␣⌫c" giữa từ hiện "dươc". Khi kết thúc từ thì D31 khôi phục "duơc", vì "ươc" cần sắc hoặc nặng.
+>
+>   - (a) Nếu chữ cuối của từ có sẵn là chữ thường mà phím là chữ hoa, phím đó bắt đầu từ mới, vì tiếng Việt không có chữ hoa giữa âm tiết ("#Hà" + "Nooij" → "#HàNội"; "VI" + "EEJT" → "VIỆT" và "V" + "ieejt" → "Việt" vẫn nối). Luật này không áp dụng khi phím đó đặt dấu thanh hoặc biến đổi lên từ có sẵn, vì khi đó phím không thêm chữ nào ("hoc" + "J" → "học").
+>   - (b) Nếu từ có sẵn không phải tiếng Việt, chữ gõ tiếp, kể cả phím dấu, thuộc về từ đó và được chèn nguyên tới hết từ, như khi gõ liền ("foo" + "bar" → "foobar", "keyboard" + "bar" → "keyboardbar"). Từ có sẵn không phải tiếng Việt khi nó không là tiền tố hợp lệ theo D30, dài hơn 7 chữ cái như D33 (Độ dài từ) hoặc có chữ cái engine không biết.
+>   - (b) thắng (a), vì chữ hoa giữa một từ nước ngoài là kiểu viết camelCase ("foo" + "Bar" → "fooBar", như gõ liền). Cái giá phải trả là từ tiếng Việt gõ dính sau từ nước ngoài cũng được chèn nguyên ("iPhone" + "mowis" → "iPhonemowis", như gõ liền).
+>   - (c) Nếu phím đầu tiên là phím dấu thanh hoặc phím biến đổi mà không áp dụng được lên từ tiếng Việt có sẵn (từ ghép hết hợp lệ), phím đó bắt đầu từ mới như chữ cái ("anh" + "emx" → "anhẽm", "tôi" + "ddi" → "tôiđi"). Gõ đúp để xoá dấu theo D26 vẫn tính là áp dụng được ("cả" + "r" → "car").
+> - **Từ hệ thống vừa sửa:** tự sửa chính tả của macOS (D4) có thể đổi từ Dấu vừa trả ngay sau dấu cách. Giả sử người gõ ⌫ qua dấu cách hoặc dấu câu vừa kết thúc từ (không tính Return, Tab) rồi gõ phím dấu và kết quả D20 trên từ Dấu đã trả trùng với chữ đang hiện (không phân biệt hoa thường). Khi đó Dấu giữ nguyên chữ, cho kết quả như khi hệ thống không sửa ("Tôi hoc␣⌫j bài" → "Tôi học bài", không thành "hocj"). Nếu hệ thống sửa thành chữ khác kết quả đó ("cat" → "cắt", ⌫ s), D20 tính trên chữ đang hiện như cũ.
+>   - Luật này không áp dụng khi từ Dấu đã trả kết thúc lúc còn hiện chữ của phím gõ đúp (D26) hoặc khi đó là từ D4 đã khôi phục, vì người gõ đã chọn chữ không dấu ("carr" → "car", hệ thống sửa thành "cả", ⌫ r vẫn ra "car"). Từ mà Backspace đã xoá chữ của phím gõ đúp thì tính như mọi từ ("carr" ⌫ r → "cả").
+>   - Dấu chỉ nhớ đúng từ vừa trả và quên nó khi có click, mũi tên, phím tắt, đổi nguồn hay ⌫ thứ hai. Đây không phải "lịch sử từ" nói ở trên.
+> - **Sau sự kiện reset của D4:** sự kiện reset của D4 (mũi tên, click, đổi nguồn, ⌘, ⌃, ⌥) chỉ xoá bộ đệm, không chặn D20. Phím dấu kế tiếp có thể đặt dấu vào chữ ngay trước con trỏ. Ví dụ gõ "tooi" rồi ← thì con trỏ ở "tô|i"; gõ tiếp "s" thì phần trước con trỏ "tô" thành "tố", chữ "i" sau con trỏ giữ nguyên và cả từ là "tối". Gõ "to", đổi nguồn rồi đổi về, gõ "o" thì ra "tô". Muốn không có hành vi này thì tắt công tắc D20.
+>
+> - Từ mới viết thường hoặc viết hoa như từ có sẵn, gõ dính sau từ tiếng Việt mà vài chữ đầu ghép lại vẫn hợp lệ thì vẫn nối ("#hà" + "nooij" → "#hànooij", "ba" + "nawm" → "banawm"). Giữ song song hai cách hiểu thì sửa được, nhưng phải viết lại cả chữ có sẵn trong app.
+> - Với từ hệ thống vừa sửa, nếu người gõ muốn xoá dấu hệ thống vừa thêm bằng cách gõ lại phím dấu, lần gõ đầu không đổi gì. Xoá bằng z hay ⌘Z vẫn chạy.
+>
+> **Vì sao:**
+>
+> - Ngưỡng là hai lần đọc hỏng liền nhau, không phải một. Ở app Claude, "cao␣⌫s" từng ra "caos". Gõ lại ⌫⌫s vẫn ra "cas". Trên đồ giả, chỉ việc thôi đọc sau một lần đọc hỏng trước đó mới tái hiện được đủ chuỗi đó. Lần đọc hỏng ấy chưa bắt được ngoài đời. Với ngưỡng hai lần, app không bao giờ cho đọc chỉ tốn thêm một lần đọc mỗi lần kích hoạt.
+> - Dấu không chờ khi phím dồn. App áp phím bất đồng bộ có thể trả vị trí và chữ từ ảnh chụp cũ. Chữ đó có thể bị thay sai chỗ; phép kiểm "App trả lời chậm" của D11 chặn việc đó cho lần đọc này. Khi chờ 50 ms sau phím trước, "Hoc␣⌫j" gõ cách nhau 5 hay 30 ms ra "Hocj" ở Safari, Chrome, VS Code; khi không chờ thì ra "Học" (đo 17/11/2026, máy M1 Pro). Khi không chờ, mô phỏng Chrome, VS Code, Firefox ở 0–20 ms không hỏng chữ nào. App thật cũng chưa hỏng chữ (`docs/internal/history/LogM0ToM4.md`, bảng "Số đo (M1–M3)", dòng "D20 không chờ").
+> - Cách xử lý chữ cái gõ sát chữ có sẵn chọn bằng mô phỏng engine trên 10.303 ca ngoài và các tình huống sửa chữ. Hai phương án đem so là chỉ đọc ở phím dấu và luôn nối; luôn nối làm hỏng 34 ca gõ từ mới sát từ cũ.
+> - Với ba ngoại lệ, trên cùng 10.303 ca, (a) không đổi ca nào, (b) đổi 2 ca, (c) đổi 24 ca và không bất biến nào hỏng.
+> - Luật "Từ hệ thống vừa sửa" có vì ở app bật tự sửa, hệ thống đổi "hoc" thành "học" trước phím j và gõ lại phím dấu là xoá dấu (D26), nên "Tôi hoc␣⌫j bài" từng ra "hocj".
+>
+> **Xem thêm:** mô phỏng ở [`docs/internal/research/external-test-inputs/README.md`](../research/external-test-inputs/README.md) mục 3.4; chi phí mỗi lần đọc và số đo "Từ hệ thống vừa sửa" ở [`docs/internal/history/DecisionsLog.md`](#nhật-ký-sổ-quyết-định) mục D20; cơ chế ở [`docs/internal/Architecture.md`](../Architecture.md) mục "Thêm dấu cho từ đã gõ".
+
+
+### D21. Gõ tắt phụ âm
+
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> - Gõ tắt chỉ áp dụng khi kết thúc từ (ranh giới theo D4 (Từ nước ngoài)) và chỉ khi kết quả là âm tiết tiếng Việt hợp lệ; nếu không thì D4 khôi phục. Cách này khác OpenKey, nơi gõ tắt chạy trước và chặn luôn bước khôi phục ("big" thành "bing" dù không hợp lệ).
+> - Từ trùng như "bag" → "bang", "fix" → "phĩ" vẫn xảy ra vì người dùng đã chủ động bật tuỳ chọn. Test ghi rõ các ca này.
+> - Trong lúc gõ, trước khi kết thúc từ, nếu tuỳ chọn bật thì f, j (VNI thêm w) ở đầu từ và g, h, k ở cuối từ được coi là phụ âm tạm hợp lệ, để phím dấu vẫn có tác dụng ("fanf" hiện "fàn", kết thúc từ ra "phàn").
+>
+> **Xem thêm:** cách OpenKey làm ở [`docs/internal/research/OpenKeyNotes.md`](../research/OpenKeyNotes.md) (B9).
+
 ### D22. Gõ tắt loại trừ z, f, w, j
 
 - Tên cũ: "Gõ tắt phụ âm và 'Cho phép z, f, w, j' loại trừ nhau".
 
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> Gõ tắt phụ âm và "Cho phép phụ âm z, f, w, j" loại trừ nhau.
+>
+> - Bật mục này thì mục kia tắt. Giao diện ghi rõ điều đó.
+> - Với Telex, w đầu từ luôn thành ư (D23 (w → qu chỉ ở VNI)), nên "cho phép w" không có tác dụng. Giao diện ghi chú điều này khi người dùng đang dùng Telex.
+
+
 ### D23. w → qu chỉ ở VNI
 
 - 29/10/2026: "sửa câu chữ 29/10/2026, bản trước ghi 'ư/ơ'".
+
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> **Vì sao:** trong OpenKey, quy tắc w → qu không bao giờ kích hoạt ở Telex, nên Dấu không đưa nó vào Telex.
+
 
 ### D24. Tên và định danh
 
@@ -256,6 +596,20 @@ Lưu trữ cách từng nguyên tắc và quyết định trong `docs/Decisions.
 - 17/11/2026 (người dùng chốt, cùng D6): tên cask `dau`, trong tap `codefastlabs/homebrew-tap`. Bản trước: "Tên cask Homebrew: chưa chọn (câu hỏi mở "Tên Dấu")."
 
 - 28/11/2026 (cùng D6): bản phát hành dùng Personal Team tới khi chuyển sang Developer ID; thêm ý App Group đổi theo Team ID. Bản trước, nguyên văn: "Bản phát triển dùng Personal Team `M58DANM3ZP`, còn bản phát hành ký Developer ID (D7 (Cập nhật và loại bản dựng))."
+
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> - "Dấu" là tên thương hiệu, như "Phở" hay "Mì Quảng". Ở mọi ngôn ngữ, tên vẫn viết là "Dấu", không dịch và không viết không dấu (`scripts/check-l10n/check.sh` chặn "Dau" trong chuỗi giao diện).
+> - Tên luôn viết có dấu ở mọi chỗ người dùng nhìn thấy: tên app, tên nguồn đầu vào ("Dấu – Tiếng Việt"; trên macOS tiếng Anh là "Dấu – Vietnamese", D41 (Ngôn ngữ giao diện)), website và logo.
+>
+> - Tên miền là `dau.codefastlabs.com`.
+> - Định danh kỹ thuật theo tên miền đảo. Bundle ID của app là `com.codefastlabs.dau`, của bộ gõ là `com.codefastlabs.dau.inputmethod.Dau`. ID của input mode là `com.codefastlabs.dau.inputmethod.Dau.vi`. App Group là `<Team ID>.com.codefastlabs.dau.shared`.
+> - Mọi bản phải ký bằng một Team ID, vì App Group cần Team ID. Bản phát triển của người bảo trì dùng Personal Team `M58DANM3ZP`. Bản phát hành dùng cùng Personal Team tới khi chuyển sang Developer ID (D6 (Phát hành)).
+> - Team ID của tài khoản Developer ID có thể khác `M58DANM3ZP`. Khi đó App Group đổi theo. App chủ mang cài đặt sang group mới một lần qua bản sao nó giữ trong cài đặt riêng của mình, không đọc group cũ, vì từ macOS 15 đọc group của team khác làm macOS hỏi quyền người dùng (D7 (Cập nhật và loại bản dựng), ý "Chuyển danh tính ký"; nguồn ở [`docs/internal/research/ReleaseSigning.md`](../research/ReleaseSigning.md)).
+> - Tên cask Homebrew là `dau`, nằm trong tap `codefastlabs/homebrew-tap` (D6 (Phát hành)).
+>
+> **Vì sao:** "dau" đứng một mình dễ bị đọc thành "đau" hay "dầu". Bản ký ad-hoc (không Team ID) bị macOS 27 từ chối App Group mà không báo gì; bản có Team ID, kể cả Personal Team miễn phí, dùng được App Group không cần hồ sơ cấp phép và không có hộp thoại.
+
 
 ### D25. Nhận diện
 
@@ -274,6 +628,30 @@ Lưu trữ cách từng nguyên tắc và quyết định trong `docs/Decisions.
 
 - 29/11/2026 (chủ dự án giao quyết định màu cho phiên chính): Son dùng thêm cho phong bao lì xì trong hình trang trí theo mùa của website; màu Vàng mai mới chỉ cho hình trang trí theo mùa (`docs/internal/Brand.md`). Bản trước: "Màu Son chỉ dùng trong biểu tượng".
 
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> - Biểu tượng là chữ "ấ" màu Giấy trên nền Mực, riêng dấu sắc màu Son. Logo chữ "Dấu" dùng phông Be Vietnam Pro, một màu. Màu Son dùng trong biểu tượng và, ở hình trang trí theo mùa của website, cho phong bao lì xì (`docs/internal/Brand.md`, bảng màu); app vẫn dùng phông và màu hệ thống (D9 (Giao diện)).
+> - **Biểu tượng theo loại bản** (các loại bản ở D7 (Cập nhật và loại bản dựng)):
+>   - Biểu tượng chuẩn chỉ có ở bản phát hành, chọn bằng một cờ build mà chỉ quy trình phát hành trên CI đặt. Mặc định, tức mọi bản phát triển (Debug, Release tự dựng, bản người khác build), dùng biểu tượng **bản phát triển**.
+>   - Biểu tượng bản phát triển giữ chữ "ấ", đổi nền và có thêm một dấu hiệu bằng hình, để vẫn nhận ra khi macOS bỏ màu (kiểu Trong suốt, Phủ màu của Icon Composer). Biểu tượng đó có **nền Chì, dải chéo màu Hổ phách ở góc dưới phải**. Biểu tượng không có chữ, không dùng Son cho dải và không đảo màu.
+>   - Kênh Beta dùng biểu tượng chuẩn. Số hiển thị không có chữ beta (D7). Bản phát hành ghi số build (`CFBundleVersion`) trong ngoặc ("Dấu 1.3.0 (6520)") ở trang Cập nhật & hỗ trợ và thanh bên, như bảng About chuẩn của AppKit (`orderFrontStandardAboutPanel`) và khớp cách cửa sổ của Sparkle ghi khi hai bản cùng số hiển thị. Hàng "Kênh phát hành" cho biết bản là beta hay chính thức; điều đó không ghi cạnh số phiên bản.
+>   - Báo lỗi điền sẵn (D8 (Không telemetry)) ghi cả số build và commit ("Dấu 1.3.0 (6520, a1b2c3d)"), vì từ số build không biết được bản dựng từ commit nào.
+>   - Debug và Release không có hai biểu tượng riêng. Bản phát triển ghi commit thay cho số build ("Dấu 1.0.0 (a1b2c3d)"), vì người đọc là người phát triển. Trang Cập nhật & hỗ trợ không có dòng ghi loại bản. Chỉ bản Debug ghi thêm "Debug" trong ngoặc cùng commit ("Dấu 1.0.0 (a1b2c3d, Debug)"), cả cho bộ gõ đã cài; bản Release không ghi cấu hình. `scripts/dev/dau-version.sh` in commit và cấu hình (Debug hay Release) của từng bản đã cài.
+>   - Bundle ID không đổi theo loại bản (D37 (Cài bộ gõ)).
+>   - Tên cũng không đổi: bản phát triển vẫn là "Dấu" (tên app, tên nguồn "Dấu – Tiếng Việt"). Biểu tượng và commit trong ngoặc đã đủ phân biệt. Đổi tên nguồn giữa hai lần cài có thể vướng bộ đệm TIS (D37).
+>
+> **Vì sao:**
+>
+> - Biểu tượng chỉ trả lời câu "đây có phải bản phát hành không". Bằng chứng là DMG tải từ GitHub Releases có SHA-256 khớp trang tải về, và từ khi chuyển sang Developer ID (D6 (Phát hành)) là chữ ký Developer ID đã notarize. App chủ kiểm chữ ký của bộ gõ (D37).
+> - Dấu hiệu là dải góc chứ không phải nền sọc, vì nền sọc mất ở 16–32 pt và ở kiểu Trong suốt. Biểu tượng không có chữ vì ở 16–32 pt chữ không đọc được. Biểu tượng không đảo màu vì dễ nhầm với kiểu Tối của biểu tượng chuẩn.
+> - Kênh Beta dùng biểu tượng chuẩn vì người dùng Beta là người dùng thật. Đổi biểu tượng mỗi lần đổi kênh chỉ gây rối.
+> - Bản phát hành ghi số build trong ngoặc vì người dùng không đọc được commit. Số build tăng dần nên so được bản nào mới hơn và trùng chữ với cửa sổ cập nhật: khi bản mới và bản đang chạy cùng số hiển thị, Sparkle tự ghi số build sau cả hai (`SPUStandardVersionDisplay`, Sparkle 2.10.1). Bản phát triển giữ commit vì người đọc cần biết bản dựng từ đâu.
+> - Không có dòng "Bản phát triển", vì người thấy bản phát triển là người phát triển. Biểu tượng cùng commit trong ngoặc đã cho biết loại bản. Bản Release không ghi "Release" vì đó là trạng thái bình thường. Debug là ngoại lệ (log mỗi phím, `get-task-allow`, D8) nên mới cần ghi.
+> - Hình trang trí theo mùa của website dùng Son cho phong bao lì xì và một màu mới, Vàng mai, cho hoa mai, vì chủ đề Tết cần hai màu quen thuộc đó để người đọc nhận ra ngay. Ngoại lệ chỉ nằm trong hình minh hoạ của dải trên thẻ ủng hộ, không bao giờ làm chữ, nút hay nền, và không dùng Hổ phách. Chủ dự án giao quyết định màu này cho phiên chính ngày 29/11/2026.
+>
+> **Xem thêm:** màu và artboard ở [`docs/internal/Brand.md`](../Brand.md).
+
+
 ### D26. Gõ đúp phím dấu
 
 - Tên cũ: "Sau khi gõ đúp phím dấu".
@@ -281,6 +659,31 @@ Lưu trữ cách từng nguyên tắc và quyết định trong `docs/Decisions.
 - 05/11/2026: "Giới hạn đã biết (người dùng chốt 05/11/2026, từ so sánh với ca thử của bộ gõ khác, `docs/research/EXTERNAL-TEST-INPUTS.md` mục 9)".
 - 05/11/2026: ngoại lệ chữ ư từ một phím w đứng riêng ("05/11/2026, người dùng giao phiên chính chọn sau khi phản biện").
 - 12/11/2026: Backspace xoá chữ của phím gõ đúp thì mở khoá (người dùng giao phiên chính chốt, sau một lượt kiểm tra độc lập). Cách nói cũ: "Khoá này giữ nguyên tới hết từ, kể cả sau Backspace ("tesst" ⌫ s → "tess")."; mục lục: "Gõ đúp bỏ dấu và khoá phím dấu tới hết từ." Lý do: chữ của phím gõ đúp đã bị xoá thì không còn dấu hiệu người gõ chọn chữ gốc, nên "tiếng Việt thắng" của D4 áp dụng lại; người lỡ gõ đúp phím dấu rồi ⌫ gõ lại dấu không ra chữ muốn ("carr⌫r" ra "car"); OpenKey, XKey (`testTelex_UndoBackspaceRetype_ToneMark`, `_DD`), bamboo-core (`TestProcessRefresh2`) và gonhanh (`bug7_backspace_resets_stroke_reverted`) cũng mở khoá như vậy; uvie-rs (`backspace_after_tone_cancel`) cũng bỏ trạng thái gõ đúp khi ⌫ nhưng xoá theo phím ("ass⌫" → "á"), nên ca đó vẫn khác Dấu theo D32. Số đo từ mô phỏng người gõ (`docs/internal/research/EditingTypedText.md` mục 4, phương án d). Cùng lượt: D20 "Từ hệ thống vừa sửa" đổi "từ người gõ đã bỏ dấu bằng gõ đúp" thành "từ kết thúc lúc còn hiện chữ của phím gõ đúp"; D33 bỏ câu so sánh "như khoá gõ đúp của D26".
+
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> Sau khi người gõ gõ đúp phím dấu để giữ chữ gốc (chuẩn Telex, D4 (Từ nước ngoài)), các phím dấu tiếp theo trong cùng từ được chèn nguyên như chữ cái. Khoá này kéo dài tới khi kết thúc từ (ranh giới theo D4) hoặc tới khi Backspace xoá chữ của phím gõ đúp ("carr" → "car", "carrs" → "cars"). Luật này khớp với ví dụ ở D20 (Thêm dấu cho từ đã gõ).
+>
+> - Gõ đúp phím biến đổi ("aaa" → "aa", "ddd" → "dd", "ww" → "w") và gõ đúp ở VNI ("a11" → "a1") theo cùng luật.
+> - **Backspace:** khi chữ của phím gõ đúp còn trên màn hình, khoá giữ nguyên ("tesst" ⌫ s → "tess"). Khi Backspace xoá chữ đó, khoá mở và phím sau lại đặt dấu và biến đổi như thường ("carr" ⌫ r → "cả", "nhaamff" ⌫ f → "nhầm", "aaa" ⌫ a → "â", VNI "a11" ⌫ 1 → "á"). Chính lần Backspace đó cho kết quả như khi còn khoá.
+> - Khoá không sang từ sau ("tesst" ⌫ s, dấu cách, "cas" → "tess cá").
+> - "ooo" là ngoại lệ: "ooo" → "oo" nhưng **không** khoá phím dấu sau đó, để gõ được "xoong", "boong", "xoòng" ("xooongf" → "xoòng").
+>
+> - Chữ ư từ một phím w đứng riêng (D23 (w → qu chỉ ở VNI)) là một ngoại lệ khác. Khi sau chữ ư đó đã có nguyên âm khác, phím w sau không bỏ móc của nó ("ww" → "w" vẫn theo D26). Phím w đó là chữ cái. Khi kết thúc từ thì D4 khôi phục ("Warwick", "waxwing" giữ nguyên).
+>
+> - Từ tiếng Anh có chữ cái lặp trùng phím dấu thanh mất một chữ nếu gõ bình thường ("password" → "pasword", "coffee" → "cofee"). Muốn giữ thì gõ chữ đó 3 lần ("passsword", "cofffee").
+> - Từ tiếng Anh có chữ cái lặp trùng phím dấu thanh hoặc phím biến đổi mất cả dấu lẫn một chữ ("worry" → "ưory", "express" → "êps", "versus" → "veus"). Dấu giữ nguyên hành vi này; người dùng gõ tiếng Anh bằng U.S. (D2 (Chuyển Việt/Anh)).
+> - Khi Backspace lùi qua chữ của phím gõ đúp rồi gõ lại, từ thành chữ Việt ("tesst" ⌫⌫ "st" → "tét", "passs" ⌫⌫ "ssword" → "pasword"). Muốn giữ chữ gốc thì gõ đúp lại ("tesst" ⌫⌫ "sst" → "test").
+> - "carr" ⌫ r ⌫ r ra "cr", vì Backspace trên "cả" bỏ cả chữ "ả" (D32 (Backspace)).
+>
+> **Vì sao:**
+>
+> - Phương án khôi phục theo phím gốc thay vì chữ hiển thị đã được cân nhắc. Với phương án đó, gõ "password" tự nhiên được, nhưng các từ vừa là tiếng Anh vừa là âm tiết hợp lệ có phím dấu thanh giữa từ (test, best, list, most, post) không còn cách nào gõ ở chế độ Tiếng Việt. Phương án bị loại vì mọi từ phải gõ được.
+> - Với chữ ư, cách áp D26 đã bị loại, vì "Warwick" → "Waick", "waxwing" → "waing" và chữ mất không khôi phục được.
+> - Backspace mở khoá vì khoá là dấu hiệu người gõ chọn chữ gốc. Dấu hiệu đó là chữ của phím gõ đúp trên màn hình. Xoá chữ đó thì không còn dấu hiệu, nên "tiếng Việt thắng" của D4 áp dụng lại. Người lỡ gõ đúp phím dấu thường xoá đúng chữ thừa rồi gõ lại dấu; khi khoá còn giữ qua Backspace, cách sửa đó không ra chữ muốn. OpenKey, XKey, bamboo-core và gonhanh cũng mở khoá như vậy.
+>
+> **Xem thêm:** ca thử của bộ gõ khác ở [`docs/internal/research/external-test-inputs/README.md`](../research/external-test-inputs/README.md) mục 1; mô phỏng người gõ sửa chữ ở [`docs/internal/research/EditingTypedText.md`](../research/EditingTypedText.md) mục 4.
+
 
 ### D27. Không có phím gõ nhanh ơ, ư
 
@@ -292,14 +695,42 @@ Lưu trữ cách từng nguyên tắc và quyết định trong `docs/Decisions.
 - 05/11/2026: "Phím biến đổi khác loại (người dùng chốt 05/11/2026, từ so sánh với ca thử của bộ gõ khác, `docs/research/EXTERNAL-TEST-INPUTS.md` mục 9)".
 - 16/11/2026: tên cũ "Bỏ dấu tự do".
 
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> - **Khi bật:** phím dấu thanh gõ ở bất kỳ đâu sau nguyên âm đầu cũng được, kể cả sau phụ âm cuối. Dấu thanh tự vào đúng nguyên âm và tự dời khi gõ thêm nguyên âm ("hof" + a → "hoà" kiểu mới).
+>   - Phím d sau nguyên âm vẫn biến d đầu từ thành đ ("did" → "đi"); với từ trùng thì tiếng Việt thắng theo D4 (Từ nước ngoài).
+>   - Phím biến đổi (aa, ee, oo, w, dd; VNI 6, 7, 8, 9) và phím dấu thanh tác dụng lên nguyên âm hay phụ âm phù hợp trong từ, không cần đứng sát ("tuongw" → "tương"; VNI "duo7c59" → "được").
+> - **Khi tắt:** phím dấu thanh chỉ có tác dụng khi gõ ngay sau nguyên âm. Dấu đã đặt vẫn tự dời khi gõ thêm nguyên âm ("hof" + a → "hoà"). Phím biến đổi nguyên âm (w, aa, ee, oo; VNI 6, 7, 8) vẫn tác dụng từ xa ("tuongw" → "tương"). d chỉ thành đ khi hai d liền nhau ("did" giữ "did").
+> - **Phím biến đổi khác loại:** gõ phím biến đổi lên nguyên âm đã có dấu phụ khác thì đổi sang dấu mới, kể cả trên cụm hai nguyên âm ("aaw" → "ă", "owo" → "ô", "ươ" + o → "uô", "cuoiwo" → "cuôi").
+
+
 ### D29. Telex đơn giản
 
 - 29/10/2026: "(29/10/2026, theo Simple Telex 1 của OpenKey — xem `docs/internal/research/OpenKeyNotes.md` 3.5)".
+
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> - w chỉ biến đổi khi trong từ có a, o, u để nhận dấu trăng hoặc móc. Theo D28 (Đặt dấu tự do), w không cần đứng sát ("tuongw" → "tương"). Nếu trong từ không có các nguyên âm đó thì w là chữ w và không thành ư, nên "web", "www" gõ thoải mái.
+> - Telex đơn giản không có `[ ]` (như D27 (Không có phím gõ nhanh ơ, ư)).
+> - Telex đơn giản không có gõ tắt w → qu (D23 (w → qu chỉ ở VNI)).
+>
+> **Xem thêm:** Simple Telex 1 của OpenKey ở [`docs/internal/research/OpenKeyNotes.md`](../research/OpenKeyNotes.md) mục 2.5.
+
 
 ### D30. Kiểm tra chính tả
 
 - 29/10/2026: luật gốc ("(29/10/2026)").
 - 05/11/2026: "Dấu thanh trên vần tắc (05/11/2026, người dùng giao phiên chính chọn sau khi phản biện; `docs/research/EXTERNAL-TEST-INPUTS.md` mục 9)".
+
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> - Trong lúc gõ, engine chỉ xét từ có còn là **tiền tố** của một âm tiết hợp lệ hay không. Vì vậy "viêt", "hoc", "tră" vẫn biến đổi tiếp ("vieetj" → "việt", "hocj" → "học", "trawngf" → "trằng"). Quy tắc đầy đủ của D31 (Âm tiết tiếng Việt hợp lệ) chỉ áp khi kết thúc từ.
+> - Sau Backspace (D32 (Backspace)), trạng thái sai chính tả tính lại từ chữ còn hiển thị.
+>
+> - **Dấu thanh trên vần tắc:** "tiền tố hợp lệ" chỉ xét chữ cái của âm tiết, còn dấu thanh chỉ được kiểm theo D31 khi kết thúc từ. Vì vậy huyền, hỏi, ngã trên vần có âm cuối p, t, c, ch vẫn được nhận giữa từ ("hoc" + f hiện "hòc"). Khi kết thúc từ, D4 (Từ nước ngoài) khôi phục từ đó ("metric", "catr" giữ nguyên).
+>
+> **Vì sao:** engine nhận dấu thanh trên vần tắc giữa từ để người gõ vẫn sửa được dấu bằng phím dấu thanh khác ("hocfj" → "học", "matfs" → "mát") và vẫn đặt dấu tự do được (D28 (Đặt dấu tự do), "cafts" → "cát"). Phương án chèn nguyên phím đó như chữ cái đã bị loại, vì nó làm hỏng cả ba cách gõ trên.
+
 
 ### D31. Âm tiết tiếng Việt hợp lệ
 
@@ -307,6 +738,38 @@ Lưu trữ cách từng nguyên tắc và quyết định trong `docs/Decisions.
 - 29/10/2026: "Nới cho địa danh (29/10/2026, phương án d)"; đo trên 428 từ tiếng Anh; vần "ăk" chỉ nhận khi ă đã có trước k ("(29/10/2026)").
 - 05/11/2026: "Bổ sung (người dùng chốt 05/11/2026, từ so sánh với ca thử của bộ gõ khác, `docs/research/EXTERNAL-TEST-INPUTS.md` mục 9)": phím dấu sau "qu", "qui" không hợp lệ, b, m, p, v với âm đệm o, u, vần "oao" và "uêu".
 - 10/11/2026: chữ ă, â (có hoặc không có dấu thanh) và đ đứng một mình giữ nguyên khi kết thúc từ, hoa hay thường như nhau, người dùng duyệt; tham chiếu Telex của Apple. Bản trước: "ă, â không đứng cuối âm tiết (\"aw\" khôi phục thành \"aw\")"; chữ đ đứng một mình cũng bị trả về "dd".
+
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> Định nghĩa này dùng cho D4 (Từ nước ngoài), D20 (Thêm dấu cho từ đã gõ), D21 (Gõ tắt phụ âm) và D30 (Kiểm tra chính tả), theo chính tả chuẩn.
+>
+> - Các chữ c, k, q, g, gh, ng, ngh phân bố theo các quy tắc sau.
+>   - gh và ngh chỉ đứng trước i, e, ê.
+>   - c, g, ng không đứng trước i, e, ê, y.
+>   - k đứng trước i, e, ê, y. Theo luật nới cho địa danh bên dưới thì k đứng trước mọi nguyên âm.
+>   - c không đứng trước oa, oă, oe, uy, uê, uâ, vì chính tả viết qu.
+>   - q luôn đi với u.
+> - iê không đứng đầu âm tiết, mà viết là yê (yên, yêu). yê sau phụ âm chỉ có trong uyê (khuyên, tuyết).
+> - Vần phải thuộc bảng vần hợp lệ do Dấu tự lập theo chính tả, không chép bảng của OpenKey. Bảng vần có "oao" (ngoao, ngoáo) và "uêu" (nguều).
+> - Vần kết thúc bằng p, t, c, ch chỉ mang sắc hoặc nặng. Vần đó không có dấu thanh là không hợp lệ. Vì vậy "bak" với gõ tắt phụ âm vẫn giữ nguyên "bak".
+>
+> - **Chữ cái đứng một mình:** một từ chỉ gồm đúng một chữ ă hoặc â (có hoặc không có dấu thanh) hoặc một chữ đ, được giữ khi kết thúc từ, hoa hay thường như nhau (`aw` → "ă", `aa` → "â", `dd` → "đ", `aas` → "ấ", `AA` → "Â", `DD/c` → "Đ/c"). Muốn giữ chữ gốc thì gõ đúp phím (D26 (Gõ đúp phím dấu): `aaa` → "aa", `ddd` → "dd"). Từ dài hơn một chữ không đổi. Với D20, chữ "a" hoặc "d" có sẵn sát con trỏ rồi gõ `a`, `w` hoặc `d` cũng là từ một chữ, nên ra "â", "ă", "đ".
+> - Phím dấu gõ ngay sau "qu" được nhận như sau "gi" ("qusa" → "quá"). "qui" vẫn không hợp lệ; theo chính tả chuẩn chỉ có "quy".
+> - b, m, p, v đi với âm đệm o, u là hợp lệ (buýt, boa, voan). Vì vậy "more" → "moẻ" theo D4. Người gõ gõ đúp để giữ chữ gốc.
+> - **Nới cho địa danh:** k được đứng trước mọi nguyên âm (Kon Tum, Bắc Kạn, Kơ Tu), "kr" được làm phụ âm đầu (Krông Pắc) và k được làm âm cuối **chỉ sau ă**, với cùng ràng buộc dấu như c (Đắk Lắk). Dấu không dùng danh sách ngoại lệ, cùng tinh thần với D4.
+>
+> - Với chữ cái đứng một mình, "AA", "DD", "aw", "dd" gõ hai phím ra "Â", "Đ", "ă", "đ". Muốn chữ gốc thì gõ đúp.
+> - Với luật nới cho địa danh, trên 428 từ tiếng Anh có 6 từ đổi (karma → kẩm, Kansas → Kâns, Kris → Krí, hawks → hắk, gawks → gắk, awkward → akward).
+>
+> **Vì sao:**
+>
+> - Chữ cái đứng một mình được giữ vì người viết bảng chữ cái hay người dạy tiếng Việt gõ từng mặt chữ ("a, ă, â… d, đ") và chữ viết tắt "Đ/c", "Đ." bắt đầu bằng một chữ đ đứng riêng. Trước đó ba chữ này bị D4 trả về phím gốc. Không có cách gõ nào ngoài việc tắt tự khôi phục. Telex của Apple giữ các chữ này, kể cả chữ hoa.
+> - Với địa danh, phương án cho k làm âm cuối ở mọi vần đã bị loại, vì nó làm hỏng 19 từ (ask → ák, task, desk, mask…).
+> - "ăk" chỉ được nhận khi ă có trước k, vì cho "ak" là tiền tố hợp lệ sẽ làm "asks", "tasks", "masks" mất một chữ s (D26).
+> - Phương án cho "qui" là hợp lệ đã bị loại, vì khi đó "quits" → "quít", "quips" → "quíp".
+>
+> **Xem thêm:** ba điểm "qu", âm đệm sau b, m, p, v và hai vần "oao", "uêu" lấy từ ca thử của bộ gõ khác ([`docs/internal/research/external-test-inputs/README.md`](../research/external-test-inputs/README.md) mục 2.2).
+
 
 ### D32. Backspace
 
@@ -319,18 +782,46 @@ Lưu trữ cách từng nguyên tắc và quyết định trong `docs/Decisions.
 - 05/11/2026: xoá hết từ bằng Backspace thì hết trạng thái đi thẳng ("người dùng chốt 05/11/2026, E9 của `docs/research/EXTERNAL-TEST-INPUTS.md`").
 - 12/11/2026 (theo D26): bỏ "như khoá gõ đúp của D26 (Gõ đúp phím dấu)" sau câu trên, vì khoá D26 nay mở khi ⌫ xoá chữ của phím gõ đúp, không phải khi xoá hết từ.
 
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> - Khi công tắc "Tự khôi phục từ không phải tiếng Việt" tắt, engine chỉ ngừng biến đổi mà không khôi phục, đúng với ý nghĩa của công tắc ở D30 (Kiểm tra chính tả).
+> - Xoá hết từ bằng Backspace thì trạng thái chèn nguyên chấm dứt ("permission" + 10 ⌫ + "vieetj" → "việt").
+
+
 ### D34. Chữ hoa với phím biến đổi
 
 - 29/10/2026: quyết định ghi ngày 29/10/2026.
+
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> Phím biến đổi và phím dấu thanh không đổi kiểu hoa của chữ. Chữ viết hoa hay thường theo chữ cái gõ đầu tiên ("dD" → "đ", "Dd" → "Đ", "aA" → "â").
+
 
 ### D35. "uơ" và "ươ"
 
 - 29/10/2026: luật gốc ("(29/10/2026)").
 - 05/11/2026: "Thứ tự u + móc + o (05/11/2026, người dùng giao phiên chính chọn sau khi phản biện) … trước đây VNI 'thu7o3' bị khôi phục thành phím gốc."
 
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> Móc trên cặp u-o (Telex "uow"/"uwo", VNI "uo7") cho "uơ" khi cặp đứng cuối từ ("huơ", "thuở") và tự thành "ươ" khi gõ thêm chữ sau ("uown" → "ươn", "nguwowif" → "người").
+>
+> - **Thứ tự u + móc + o:** Telex "uwo" và VNI "u7o" theo cùng luật ("uwo␣" → "uơ␣", "thuwor" → "thuở", VNI "thu7o3" → "thuở"; "nguwoif" → "người").
+> - Phím móc gõ thêm trên cặp đó thêm móc cho u ("nguwowif", VNI "ngu7o72i" → "người"), chứ không bỏ móc theo D26 (Gõ đúp phím dấu).
+>
+> **Hệ quả đã chấp nhận:** "thu7o73␣" và "thuwowr␣" giữa từ thành "thưở", không phải vần hợp lệ, nên khi kết thúc từ D4 (Từ nước ngoài) khôi phục phím đã gõ.
+
+
 ### D36. VNI: chữ số thành dấu
 
 - 29/10/2026: quyết định ghi ngày 29/10/2026.
+
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> Với VNI, chữ số sau âm tiết hợp lệ thành dấu ("U23" → "Ủ", "A4" → "Ã", "lan2" → "làn"), cùng luật tiếng Việt thắng (D4 (Từ nước ngoài)).
+>
+> - Muốn giữ chữ số thì gõ đúp ("U223" → "U23", D26 (Gõ đúp phím dấu)).
+
 
 ### D37. Cài bộ gõ
 
@@ -354,11 +845,65 @@ Lưu trữ cách từng nguyên tắc và quyết định trong `docs/Decisions.
 
 - 28/11/2026 (cùng D6): thêm ý "Danh tính phát hành trước" để bản cập nhật đầu tiên ký Developer ID không hiện banner "Cài lại"; câu về banner nói rõ chỉ khi khác Team ID. Bản trước, nguyên văn: "Người chuyển từ bản phát triển sang bản phát hành (khác Team ID) thấy banner một lần."
 
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> - **Không đổi giữa các bản:** bundle ID, ID mode `….Dau.vi`, tên kết nối, tên file, tên tiến trình bộ gõ và ngôn ngữ của nguồn không đổi giữa các bản. Tên hiển thị và biểu tượng nguồn cũng nên giữ nguyên.
+> - **Bật lần đầu:** khi người dùng bấm "Bật Dấu", app chép bộ gõ. Ngay trước khi đăng ký, app xoá bộ đệm danh sách nguồn đầu vào của System Settings và của từng app; thư mục nào không có quyền thì app bỏ qua và ghi nhật ký. App thoát System Settings nếu đang chạy, rồi xin macOS bật mục cha. Khi đó macOS mở System Settings và hỏi "Allow “Dấu” to enable “…”?". Trên macOS 27.2, ở tài khoản đã từng cài Dấu, các bước này cho bật mà không cần đăng xuất.
+> - App chỉ tính là đã bật khi `com.apple.inputsources` › `AppleEnabledThirdPartyInputSources` có mục của Dấu, chứ không tin cờ enabled của TIS.
+> - Sau khi đã bật, app quét lại một lượt. Bộ đệm nào vẫn không có bộ gõ của Dấu, vì dựng lại trong khoảng giữa lúc xoá và lúc đăng ký, thì app xoá rồi đăng ký lại một lần.
+> - Gỡ cài đặt chỉ xoá bộ đệm của System Settings (D16 (Bảo trì và gỡ cài đặt)). Bộ đệm riêng của từng app vẫn nhớ bộ gõ đã gỡ. Hậu quả của việc đó chưa đo.
+> - **Đường lui:** hành vi bộ đệm của System Settings và của từng app không có tài liệu Apple. Bản macOS sau có thể khác. Nếu đọc lại không thấy mục của Dấu, app hướng dẫn người dùng tự thêm bằng "+". Nếu "+" không có Dấu thì người dùng đăng xuất một lần (Apple DTS).
+> - **Một app vẫn không chọn được Dấu** khi bộ đệm riêng của nó không xoá được, như ở các thư mục hệ thống bảo vệ. Khi đó Dấu hướng dẫn đăng xuất rồi đăng nhập lại một lần, ở màn "Đã bật" của onboarding, ở sheet Báo lỗi và ở phần Hỏi đáp của trang tải về.
+>
+> - **Bản chủ:** Dấu.app nằm trực tiếp trong `/Applications` là bản chủ của bộ gõ đã cài. Dấu.app ở đây là bản app mang bundle ID của Dấu, tìm theo bundle ID chứ không theo tên file. Liên kết tượng trưng không tính. Nếu `/Applications` không có Dấu.app thì bản nằm trực tiếp trong `~/Applications` là bản chủ. Một bản Dấu đang chạy là bản chủ khi mã băm chữ ký (cdhash) của nó trùng với bản đó, bất kể nó đang chạy từ đường dẫn nào. Nếu thư mục đó có hơn một bản Dấu.app thì trùng với bản nào trong số đó cũng là bản chủ.
+> - **Chỉ bản chủ cài và thay bộ gõ:** bản không phải bản chủ (chạy từ ảnh đĩa, Downloads, thư mục build) không chép, không thay, không cài lại và không kiểm chữ ký bộ gõ đã cài. Khi bộ gõ chưa cài, bản đó hướng dẫn chuyển Dấu vào thư mục Applications rồi mở lại. Cài đặt, bật lại và gỡ cài đặt vẫn dùng được.
+> - **Bộ gõ đã cài là bản nhúng của bản chủ:** mỗi lần mở, bản chủ so mã băm chữ ký của bộ gõ đã cài với bản nhúng, ở mọi kiến trúc. Nếu khác nhau, bản chủ thay bộ gõ bằng bản nhúng mà không đổi trạng thái bật hay chọn. Bản chủ không so số phiên bản. Nếu bộ gõ chưa cài thì bản chủ không làm gì, vì lần cài đầu do người dùng bấm.
+>
+>   - App chép bản nhúng vào một thư mục tạm ẩn ngay trong thư mục đích, gỡ cờ quarantine, kiểm chữ ký bản tạm, rồi đổi chỗ cả khối trong một bước. App không ghi đè từng file lên bundle đang chạy.
+>   - App dừng bộ gõ cũ bằng một thông báo Darwin. Bộ gõ chốt từ đang gõ rồi tự thoát và chỉ thoát khi bundle trên đĩa không còn là bản nó đã chạy. Nếu quá hạn mà bộ gõ còn chạy, app chủ dừng đúng tiến trình bộ gõ của Dấu. macOS chạy bản mới ở phím kế tiếp.
+>   - App không dừng tiến trình hệ thống nào (`imklaunchagent`, `TextInputMenuAgent`…). App đăng ký lại bộ gõ và không đổi trạng thái bật hay chọn.
+>   - Lần thay diễn ra khi bản chủ vừa mở, nên lúc đó người dùng không gõ ở app khác (D7 (Cập nhật và loại bản dựng)).
+> - **Kiểm chữ ký:** mỗi lần mở app và mỗi lần app lên trước, app kiểm chữ ký của bộ gõ đã cài theo một yêu cầu mã (code requirement). Yêu cầu đó gồm chữ ký hợp lệ ở mọi kiến trúc, chứng chỉ do Apple cấp, chứng chỉ lá thuộc Team ID của app chủ và định danh là bundle ID của bộ gõ. App chủ không có Team ID thì không bản nào đạt. Không đạt thì app hiện banner "Cài lại". Bản tạm lúc cài và thay cũng được kiểm theo yêu cầu đó.
+>   - Mục "Cài đặt Dấu…" của bộ gõ cũng kiểm app chủ trước khi mở, theo bundle ID app chủ và cùng Team ID với bộ gõ. Bản nào đọc được mà không đạt thì không được mở.
+>   - **Giới hạn:** kiểm chữ ký chỉ phát hiện, không chặn. Mọi tiến trình của người dùng ghi được `~/Library/Input Methods`. Bản thay thế giữ trạng thái đã bật của Dấu nên macOS không hỏi lại. Bản thay thế nhận phím tới lúc người dùng mở app chủ. Cách chặn là cài bộ gõ vào thư mục chỉ quản trị viên ghi được. Dấu chỉ cài cho từng tài khoản (`~/Library/Input Methods`) nên chấp nhận giới hạn này; việc cài cho cả máy để sau, khi có người dùng cần.
+> - **Danh tính phát hành trước:** khi app chủ mang Team ID khác `M58DANM3ZP` (sau khi chuyển sang Developer ID, D6 (Phát hành)), bản chủ coi bộ gõ có chữ ký hợp lệ của Personal Team `M58DANM3ZP` là bản cũ của chính nó. Bản chủ thay bộ gõ đó bằng bản nhúng mà không hiện banner, như khi cùng Team ID. Ngoài ngoại lệ này, mọi Team ID khác vẫn theo ý dưới.
+> - **Chữ ký sai thì không tự thay:** khi bộ gõ đã cài có chữ ký sai hoặc khác Team ID, app không tự thay, kể cả khi nó khác bản nhúng. Banner "Cài lại" hiện ra và người dùng bấm. Trong onboarding (D14 (Onboarding)), bước 2 hiện màn lỗi cài với nút "Cài lại" thay cho "Bật Dấu". Cài lại xong mới bật. Bản chủ không bật một bộ gõ có chữ ký sai (bản không phải bản chủ không kiểm chữ ký).
+>
+> **Hệ quả đã chấp nhận:** nếu một bản đổi biểu tượng, macOS còn hiện biểu tượng cũ tới khi đăng xuất, vì Dấu không dừng tiến trình hệ thống giữ ảnh đó (đã đo, `docs/internal/research/InputMethodInstall.md` mục 6). Tên nguồn chưa đo, nên mọi bản giữ cùng tên (D25). Nên giữ cả biểu tượng lẫn tên không đổi.
+>
+> **Vì sao:**
+>
+> - App chủ không chạy sandbox vì app phải chép bộ gõ vào `~/Library/Input Methods`, nâng cấp tại chỗ và dừng tiến trình bộ gõ cũ. App có sandbox thì file chép ra luôn bị gắn cờ quarantine mà app không gỡ được. App không dừng được app khác (Apple DTS; không bộ gõ tham khảo nào làm vậy).
+> - Các định danh không đổi giữa các bản vì đổi thì bộ đệm TIS lệch và người dùng phải đăng xuất.
+> - Bật không cần đăng xuất nhờ xoá bộ đệm (đo bằng bản thử rồi bằng Dấu thật). Danh sách "+" và việc dựng hộp thoại đều đọc bộ đệm của System Settings. Bộ đệm không làm mới khi có nguồn mới đăng ký; nếu không xoá thì chỉ đăng xuất mới làm mới nó. Yêu cầu bật gửi lúc trang Keyboard đang mở sẵn bị bỏ qua mà không báo gì.
+> - Mỗi app có sandbox cũng giữ bộ đệm riêng và dùng nguyên bộ đệm có sẵn kể cả khi mở lại app. Telegram dựng bộ đệm lúc chưa có Dấu thì không chọn được Dấu từ menu nhập liệu. Vòng ⌃⌥Space bỏ qua Dấu. Khi xoá bộ đệm trước khi đăng ký, app đang chạy dựng lại bộ đệm ở lần đăng ký và dùng được nguồn mới mà không cần mở lại (bản thử).
+> - Đăng xuất là đường lui cho các app còn lại (đo bằng Dấu thật). Sau một lần đăng nhập mới, mỗi app có sandbox dựng lại bộ đệm của nó ở lần đầu đọc nguồn đầu vào; thoát rồi mở lại app thì không.
+> - App thay cả khối chứ không ghi đè từng file, vì tiến trình cũ còn đang ánh xạ mã của nó. App không dừng `imklaunchagent`, vì dừng nó làm app đang gõ mất kết nối với mọi bộ gõ cho tới khi mở lại app đó. Bộ gõ chỉ thoát khi bundle đã đổi, vì ai cũng phát được thông báo Darwin và một yêu cầu không kèm thay đổi không được làm đứt từ đang gõ (D18 (Phòng thủ với IMK)).
+> - App kiểm chữ ký vì tài khoản người dùng ghi được thư mục `~/Library/Input Methods`, nên bundle có thể bị thay. macOS có chặn bundle bị thay hay vẫn đưa phím cho nó thì chưa đo.
+> - Yêu cầu mã thay cho việc so hai Team ID, vì hai bản ký ad-hoc đều không có Team ID nên từng "khớp" nhau. Mã khác của cùng team cũng từng đạt. Bộ gõ đã cài bằng bản phát triển (Personal Team) đạt yêu cầu mới (`codesign -R`). Chứng chỉ Developer ID của cùng team cũng thoả `anchor apple generic` và Team ID.
+> - Chữ ký sai thì không tự thay, vì bộ gõ nhận mọi phím gõ và tự thay sẽ che dấu hiệu bundle bị can thiệp. Người chuyển từ bản phát triển sang bản phát hành khác Team ID thấy banner một lần. Ngoại lệ "Danh tính phát hành trước" có vì nếu không, mọi người dùng beta thấy banner "Cài lại" ngay sau bản cập nhật Sparkle đầu tiên ký Developer ID, dù bộ gõ đúng là của Dấu. Chỉ người giữ chứng chỉ của Personal Team `M58DANM3ZP` ký được bộ gõ đạt ngoại lệ này, nên nó không mở đường cho bundle của người khác. Onboarding theo cùng luật, vì nếu "Bật Dấu" bật luôn bộ gõ đã cài thì Dấu tự tay bật một bundle mà nó biết không phải của mình.
+> - Khi có hơn một bản trong cùng thư mục, mỗi bản đều do người dùng đặt vào Applications, nên mở bản nào thì bộ gõ theo bản đó. App không thêm màn yêu cầu xoá bớt.
+> - Cần có bản chủ vì nếu bản Dấu.app nào cũng cài và thay được bộ gõ và chỉ thay khi số build của bản nhúng lớn hơn, thì ba điều xảy ra. Mở một bản mới hơn từ ảnh đĩa sẽ làm bộ gõ khác bản app đã cài. Quay về bản trước (D19 (Quay về bản trước)) không lùi được bộ gõ. Bản phát triển cùng số build không bao giờ được thay.
+> - Bản chủ so mã băm với bản trong Applications, không xét đường dẫn đang chạy, vì macOS có thể chạy app từ một đường dẫn ngẫu nhiên (App Translocation). Điều kiện của việc đó không được Apple công bố. Không có cách được hỗ trợ để nhận biết hay lấy đường dẫn gốc (Apple DTS, Developer Forums 724969).
+>
+> **Xem thêm:** [`docs/internal/research/InputMethodInstall.md`](../research/InputMethodInstall.md) (mục 6 nâng cấp; mục 1 và 3 số đo khi bật); cách mã làm ở [`docs/internal/Architecture.md`](../Architecture.md) mục "Cài, bật, thay, gỡ bộ gõ".
+
+
 ### D38. Chữ trên giao diện
 
 - 04/11/2026: quyết định "người dùng chốt 04/11/2026"; bản đầu: chữ của Dấu chỉ tiếng Việt.
 - 05/11/2026: tên "Thùng rác" đọc từ chuỗi của macOS ("người dùng chốt 05/11/2026, từ kiểm toán M5").
 - 06/11/2026: chữ của Dấu theo ngôn ngữ giao diện của Dấu ("D41; sửa 06/11/2026, bản trước: chỉ tiếng Việt").
+
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> - Chữ của Dấu theo ngôn ngữ giao diện của Dấu (D41 (Ngôn ngữ giao diện)).
+> - Mọi tên giao diện của macOS (System Settings, Keyboard, Input Sources, Allow, tên bàn phím…) hiện **đúng như macOS của người dùng đang hiện**, theo ngôn ngữ của macOS chứ không theo ngôn ngữ của app. Dấu lấy chữ từ chính chuỗi của hệ thống và không tự dịch. Trên máy tiếng Anh, đường dẫn hiện là "System Settings › Keyboard › Input Sources"; trên máy tiếng Việt là "Cài đặt hệ thống › Bàn phím › Nguồn đầu vào". Tên bàn phím theo cùng tinh thần đó.
+> - Tên "Thùng rác" (Trash) trong các thông báo gỡ cài đặt cũng đọc từ chuỗi của macOS, không viết cứng. Nếu không đọc được thì Dấu dùng tên tiếng Anh.
+> - Khi nói về khái niệm chung, câu tiếng Việt dùng thuật ngữ Apple tiếng Việt ("nguồn đầu vào", không phải "nguồn nhập liệu"), còn câu tiếng Anh dùng thuật ngữ Apple tiếng Anh ("input source").
+>
+> **Vì sao:** hướng dẫn chỉ đúng khi tên khớp với thứ người dùng thấy. macOS tiếng Việt gọi Input Sources là "Nguồn đầu vào" (đọc từ chuỗi của System Settings 27.2).
+
 
 ### D39. Ủng hộ dự án
 
@@ -370,10 +915,35 @@ Lưu trữ cách từng nguyên tắc và quyết định trong `docs/Decisions.
 
 - 28/11/2026 (chủ dự án chốt trong chat): tiền ủng hộ đến người làm Dấu theo tư cách cá nhân, một phần cho chi phí của Dấu; mục tiêu tài khoản Apple Developer ghi trạng thái, không ghi số tiền; VietQR mang sẵn số tiền và nội dung người ủng hộ chọn, sinh trên trình duyệt. Bản trước không nói tiền đến ai; mục lục ghi "Dấu nhận ủng hộ tự nguyện, vẫn miễn phí trọn vẹn và ghi công người ủng hộ khi họ đồng ý."
 
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> - Dấu nhận ủng hộ tự nguyện qua GitHub Sponsors và qua chuyển khoản trong nước bằng mã VietQR cho người không có thẻ thanh toán quốc tế.
+> - Ủng hộ không làm đổi chuyện Dấu miễn phí trọn vẹn (D6 (Phát hành)). Dấu không có bản trả phí, không khoá tính năng và không có quảng cáo.
+> - **Tiền ủng hộ đến tay người làm Dấu,** với tư cách cá nhân, như lời cảm ơn cho công sức. Một phần dùng cho chi phí của Dấu, trước hết là tài khoản Apple Developer Program (99 USD/năm) để bản phát hành được ký Developer ID và notarize (D6). Trang web và app nói đúng điều này, không nói như thể tiền đến một nhóm hay một tổ chức.
+>
+> - **Người ủng hộ tự chọn số tiền.** Mã VietQR trên trang mang sẵn số tiền và nội dung người ủng hộ chọn, sinh ngay trên trình duyệt, không gọi dịch vụ ngoài (D45 (Trang web)). Không có số tiền gợi ý mặc định nào được chọn sẵn.
+> - Trang tải về có liên kết "Ủng hộ dự án" ở chân trang.
+> - Trang Cập nhật & hỗ trợ của app có hàng "Ủng hộ dự án" với nút "Ủng hộ…" mở mục Góp sức của trang web trong trình duyệt.
+> - Người dùng mở tài khoản Sponsors của tổ chức `codefastlabs` và tài khoản ngân hàng nhận chuyển khoản. `codefastlabs` là tài khoản của chính người làm Dấu, nên tiền qua Sponsors cũng đến người làm Dấu. Người dùng lo phần thuế, pháp lý, vì đây là việc cần tài khoản.
+>
+>   - Trang Cập nhật & hỗ trợ của app có mục "Người ủng hộ" liệt kê tên. Danh sách đi kèm bản phát hành, như danh sách tương thích (D7 (Cập nhật và loại bản dựng)); app không tải danh sách qua mạng.
+>
+>   - Mục Góp sức của trang web ghi tiền ủng hộ đã dùng vào việc gì. Mục này chỉ ghi khoản đã chi thật (N5 (Chỉ hứa điều đã kiểm chứng)).
+>
+> - Dấu chỉ nêu tên khi người ủng hộ đồng ý. Người ủng hộ qua GitHub Sponsors để chế độ công khai thì được tính là đồng ý. Người chuyển khoản VietQR muốn được nêu tên thì ghi tên muốn hiện vào nội dung chuyển khoản; Dấu không bao giờ nêu tên chủ tài khoản ngân hàng.
+>
+> **Vì sao ghi công như vậy:** người ủng hộ cần thấy tên mình ở chỗ họ dùng hằng ngày và thấy tiền của họ đã làm ra việc gì. Dấu không biết ai đã ủng hộ, vì Dấu không có tài khoản người dùng và không gửi dữ liệu đi (D8 (Không telemetry), N2 (Bộ gõ không có quyền mạng)), nên cách ghi nhận là ghi công công khai có sự đồng ý, không phải đặc quyền cần xác minh qua mạng. Số tiền và bảng xếp hạng bị loại vì chúng lộ thông tin riêng và tạo áp lực. Tiền đến người làm Dấu theo tư cách cá nhân, nên trang phải nói thẳng như vậy để người ủng hộ biết tiền của mình đi đâu. Mục tiêu tài khoản Apple cho người ủng hộ thấy một việc cụ thể tiền của họ làm được. QR mang sẵn số tiền để người ủng hộ không phải gõ lại, còn việc không chọn sẵn số nào giữ cho ủng hộ là tự nguyện. Người dùng chốt ngày 22/11/2026; chủ dự án chốt phần tiền đến cá nhân, mục tiêu tài khoản Apple và QR tự chọn số tiền ngày 28/11/2026.
+
+
 ### D40. Chữ dựng sẵn và phím z
 
 - Tên cũ: "Phím ra chữ có dấu dựng sẵn và phím z".
 - 05/11/2026: "người dùng chốt 05/11/2026, từ so sánh với ca thử của bộ gõ khác, `docs/research/EXTERNAL-TEST-INPUTS.md` mục 9".
+
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> **Xem thêm:** ca thử của bộ gõ khác ở [`docs/internal/research/external-test-inputs/README.md`](../research/external-test-inputs/README.md) mục 1.
+
 
 ### D41. Ngôn ngữ giao diện
 
@@ -384,6 +954,23 @@ Lưu trữ cách từng nguyên tắc và quyết định trong `docs/Decisions.
 
 - 11/11/2026 (sổ viết lại): bỏ ý "Thứ tự" (phần nền đã làm; phần còn lại thuộc M9 trong `docs/internal/Roadmap.md`) và "canvas trước, mã sau" (luật chung ở D9); số đo của mục ngôn ngữ riêng từng ứng dụng gộp vào "Vì sao". Nguyên văn ý cũ: "Thứ tự: phần nền (đổi khoá sang tiếng Anh kèm đủ bản tiếng Anh, bỏ việc ghim `vi` khi app khởi động, kiểm bản dịch đủ cả hai chiều) làm trước M7; phần còn lại ở M9 (đa ngôn ngữ)."
 
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> - **Chọn ngôn ngữ:** Dấu đi theo danh sách ngôn ngữ ưu tiên của macOS và lấy ngôn ngữ đầu tiên mà Dấu có bản dịch. Nếu không có ngôn ngữ nào như vậy thì Dấu dùng tiếng Anh. Ngôn ngữ khác chỉ được thêm khi có người nói thạo duyệt bản dịch (N5 (Chỉ hứa điều đã kiểm chứng)).
+> - **String Catalog:** ngôn ngữ gốc là tiếng Anh (`developmentLanguage: en`). Khoá là câu tiếng Anh. Tiếng Việt là bản dịch và phải đủ mọi chuỗi; thiếu chuỗi nào thì người dùng Việt thấy tiếng Anh ở chuỗi đó.
+> - **Tên nguồn đầu vào:** tên là "Dấu – Tiếng Việt" trên macOS tiếng Việt và "Dấu – Vietnamese" trên macOS tiếng Anh (như "Vietnamese Telex" của Apple). macOS chọn tên theo ngôn ngữ của hệ thống. Dấu không đổi được điều đó. ID input mode không đổi (D24 (Tên và định danh), D37 (Cài bộ gõ)).
+>   - Khi câu chữ của Dấu nhắc tên nguồn, câu đó dùng đúng tên macOS đang hiện, theo ngôn ngữ của hệ thống chứ không theo ngôn ngữ của app, như tên giao diện ở D38 (Chữ trên giao diện).
+>   - "Dấu" giữ nguyên ở mọi ngôn ngữ (D24).
+> - **Đặt ngôn ngữ riêng cho Dấu:** người dùng dùng mục ngôn ngữ riêng từng ứng dụng của macOS (System Settings › General › Language & Region › Applications). Dấu không làm ô chọn riêng. Cài đặt không có hàng "Ngôn ngữ" (N1 (Không làm lại việc hệ thống đã có)).
+>   - Menu bộ gõ theo ngôn ngữ hệ thống (câu hỏi mở "Bộ gõ trong mục ngôn ngữ riêng từng ứng dụng").
+>
+> **Vì sao:**
+>
+> - Dấu có hai ngôn ngữ vì có hai nhóm người dùng: người Việt (nhóm dùng rộng rãi) và người nước ngoài học tiếng Việt.
+> - Khoá là câu tiếng Anh vì macOS tự lùi về ngôn ngữ gốc nên không cần cấu hình riêng, sửa câu tiếng Việt không đổi khoá. Người dịch ngôn ngữ khác dịch từ tiếng Anh. Hai phương án đã loại là khoá bằng câu tiếng Việt, vì phải đặt vùng phát triển khác ngôn ngữ gốc để lùi về tiếng Anh, và khoá theo ngữ nghĩa (`onboarding.title`), vì Xcode không tự lấy chuỗi từ `Text("…")` và đọc mã không thấy chữ hiện ra.
+> - Mục ngôn ngữ của macOS thay cho ô chọn riêng. Ô chọn ngôn ngữ trong Cài đặt ghi khoá `AppleLanguages` ("Theo hệ thống", Tiếng Việt, English) đã bị loại vì làm lại việc macOS đã có; điều người dùng thiếu chỉ là biết chỗ đổi. Đo trên Dấu thật (macOS 27.2) cho thấy danh sách "+" của mục đó có Dấu.app. Chọn tiếng Việt thì Dấu hiện tiếng Việt trên máy tiếng Anh. Khi đó macOS ghi `AppleLanguages` vào miền cài đặt `com.codefastlabs.dau`. Đổi xong thì macOS hỏi có mở lại app ngay không. Hàng "Ngôn ngữ" chỉ đọc và nút "Mở lại Dấu" đã bỏ, vì chúng chỉ nhắc lại việc macOS đã làm.
+
+
 ### D42. Ngưỡng hiệu năng
 
 - 10/11/2026: quyết định mới, người dùng duyệt, từ số đo bài tải nặng của M6. Thay câu hỏi mở "Ngưỡng hiệu năng (độ trễ p99, bộ nhớ): chốt sau khi đo, so với gõ bằng U.S."; bàn phím U.S. không dùng làm mốc vì không có log từng phím, đối chứng là Telex của Apple.
@@ -392,6 +979,15 @@ Lưu trữ cách từng nguyên tắc và quyết định trong `docs/Decisions.
 - 11/11/2026 (sổ viết lại): bỏ "`heavy.sh` chưa chạy trọn lượt nào (10/11/2026): số ở 'Vì sao' lấy từ các nhóm đã chạy xong" (việc còn lại chuyển sang `docs/internal/Roadmap.md`); "Ngưỡng bộ nhớ chưa chốt: mới đo trong một lượt 4 phút" thành câu hỏi mở. "Vì sao" bỏ ngày; nguyên văn cũ: "số đo M6 ngày 10/11/2026 trên một máy (chip M1 Pro): p50 0,65–1,92 ms, p99 3,7–13,2 ms".
 
 - 12/11/2026 (người dùng giao phiên chính): thêm ngưỡng bộ nhớ, tiến trình bộ gõ không quá 96 MB, khoảng 1,5 lần mức cao nhất đã thấy (64 MB, bản Debug, lượt `heavy.sh` dừng giữa chừng 10/11/2026); câu hỏi mở "Ngưỡng bộ nhớ" bỏ, nguyên văn là "mới đo trong một lượt ngắn, chưa đủ để đặt ngưỡng". "Vì sao" thêm số của lượt chạy trọn 12/11/2026 (p99 tới 14,2 ms; bộ nhớ 44–46 MB); bản trước: "(p50 tới 1,92 ms, p99 tới 13,2 ms) khoảng 1,5 lần". Ngưỡng thời gian không đổi.
+
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> - Đối chứng là Telex của Apple: chữ nó gõ ra dưới tải phải giống chữ của chính nó lúc rảnh. Nếu khác thì lượt đo không hợp lệ.
+>
+> **Vì sao:** ngưỡng cao hơn mức cao nhất đã đo ở M6 khoảng 1,4–1,6 lần (p50 1,92 ms, p99 14,2 ms; bộ nhớ 44–64 MB ở bản Debug), để một lượt đo xấu không gây báo động giả. Đo trên bản Debug vì bản Release không ghi gì theo từng phím (D8 (Không telemetry)). Lời gọi chẩn đoán sau mỗi lần thay chữ của bản Debug nằm ngoài thời gian đo; chênh lệch giữa Debug và Release chưa đo.
+>
+> **Xem thêm:** số đo M6 ở [`docs/internal/history/DecisionsLog.md`](#nhật-ký-sổ-quyết-định) mục D42.
+
 
 ### D43. Ô bỏ qua vùng thay chữ
 
@@ -442,9 +1038,53 @@ Lưu trữ cách từng nguyên tắc và quyết định trong `docs/Decisions.
   >
   > **Xem thêm:** cơ chế đọc từ mã ở [`docs/internal/research/TerminalAndUnderline.md`](../research/TerminalAndUnderline.md); [`docs/internal/Compatibility.md`](../Compatibility.md) mục 6.8; cách nhận ra ở [`docs/internal/Architecture.md`](../Architecture.md) mục "Ô bỏ qua vùng thay chữ"; số đo ở [`docs/internal/history/DecisionsLog.md`](DecisionsLog.md) mục D43.
 
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> Có những ô nhận chữ của `insertText(_:replacementRange:)` nhưng bỏ qua vùng thay, nên chữ mới thêm vào sau thay vì thay chữ cũ. Các ô đã đo gồm Ghostty, terminal dựng bằng xterm.js và terminal Reworked của WebStorm (đo 17/11/2026, [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.9). Terminal xterm.js đã đo là terminal tích hợp của VS Code. Cursor và terminal trong app Claude cùng cơ chế nhưng chưa đo. **Dấu không xử lý riêng các ô này.** Dấu thay tại chỗ như ở mọi ô, nên chữ ở đó ra sai. Cách gõ đúng là gạch chân, do người dùng tự bật theo app (D13 (Gạch chân là đường lui cuối cùng)).
+>
+> - **Ghostty mang nhãn "Đề xuất"** (D13), vì cả app là terminal, nên bật gạch chân không làm hại ô nào khác.
+> - **App mà terminal chỉ là một ô** (VS Code, Cursor, app Claude, WebStorm) không được gắn nhãn vì terminal. Bật gạch chân cho cả app thì mọi ô của app đó mất D20 (Thêm dấu cho từ đã gõ), chỉ để chữa một ô.
+>
+> - Nếu không bật gạch chân, chữ trong các ô này sai từ đầu tới cuối. Ở Ghostty, `toois` ra "toôis"; ở xterm.js, `toois vieetj dd ` ra "toôoiís vieêetj dđd ".
+> - Ở Ghostty có gạch chân, Return nhấn ngay sau từ đang gạch chân bị nuốt. Người dùng phải nhấn lại. Đây là lỗi của Ghostty. Telex của Apple cũng bị ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 6.8).
+> - Gạch chân không có D20 (D13).
+>
+> **Vì sao:**
+>
+> - Gạch chân đo ra đúng ở cả hai loại ô: Ghostty (zsh, vim) và terminal tích hợp của VS Code, kể cả trình soạn thảo cùng cửa sổ khi chuyển ô. Telex của Apple (cũng là gạch chân) ra đúng ở cả hai.
+> - Cách sửa tại chỗ đã thử (gửi ký tự xoá DEL qua InputMethodKit, nhận ra ô theo vị trí con trỏ, đọc gói app để tránh app có nhân web) tốn khoảng 2 600 dòng mã và test mà vẫn không đạt.
+>   - Ở Ghostty, một hai từ đầu sai sau mỗi lần chuyển vào app. Lệnh thật thường ngắn và gõ ngay sau khi chuyển vào, nên trong shell dùng hằng ngày, chữ gần như luôn sai.
+>   - Ở xterm.js, cách sửa không bật được, vì ký tự xoá lọt vào trình soạn thảo cùng view.
+> - Mỗi nhánh riêng trong đường xử lý phím là thêm một chỗ có thể sinh lỗi. Mã đơn giản đáng giá hơn một cách sửa chỉ đúng một phần.
+>
+> **Xem thêm:** cơ chế và số đo ở [`docs/internal/research/TerminalAndUnderline.md`](../research/TerminalAndUnderline.md); [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.6, 6.8; cách làm cũ và lý do bỏ ở [`docs/internal/history/DecisionsLog.md`](#nhật-ký-sổ-quyết-định) mục D43.
+
+
 ### D44. Văn xuôi tiếng Việt
 
 - 22/11/2026: thêm luật "Văn tiếng Việt, không văn dịch" (danh mục ở `docs/CLAUDE.md`, nguồn ở `docs/internal/research/VietnameseProse.md`) và nói rõ `docs/internal/history/` được viết lại câu chữ nhưng giữ nguyên sự kiện, số đo, ngày. Người dùng chỉ ra lỗi dấu phẩy trước "và" và duyệt danh mục.
+
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> Tài liệu tiếng Việt trong dự án viết thành câu đủ ý, tự nhiên, rõ ràng và chính xác, theo cách một người viết tiếng Việt viết cho người khác đọc. Câu nào rút gọn đến mức người đọc phải tự điền chủ ngữ và vị ngữ hoặc tự đoán mối liên hệ giữa các vế thì câu đó chưa viết xong.
+>
+> - Mỗi câu nói trọn một việc hoặc một ý, có đủ chủ ngữ và vị ngữ.
+> - Khi có nhiều ý ngang hàng thì mỗi ý viết thành một câu riêng. Các ý đó xuống dòng hoặc đứng sau gạch đầu dòng. Mỗi gạch đầu dòng là một câu đủ ý, không phải một cụm danh từ cộc.
+> - Các câu nối tiếp nhau viết thành đoạn văn. Không nhồi nhiều việc vào một câu bằng dấu hai chấm, dấu gạch chéo hay ngoặc đơn chỉ để lấy ngắn.
+> - Khi viết lại hoặc viết mới, người viết giữ tối đa ý nghĩa gốc. Không thêm sự kiện, không bỏ số đo, không làm lệch dữ liệu kiểm chứng và không đổi các thuật ngữ đã chốt trong [`docs/internal/Glossary.md`](../Glossary.md). Số N/D, mã lệnh và đường dẫn giữ nguyên.
+> - Luật này áp cho mọi tài liệu markdown, kể cả sổ quyết định và tài liệu trong [`docs/internal/history/`](./), để người đọc không bị vấp khi tra cứu. Tài liệu trong `docs/internal/history/` được viết lại câu chữ nhưng giữ nguyên sự kiện, số đo và ngày như lúc ghi. Tài liệu hiện có được viết lại từng bước, có đối chiếu với bản cũ.
+> - **Văn tiếng Việt, không văn dịch.** Câu theo cú pháp tiếng Việt, không theo khuôn câu tiếng Anh. Luật này áp cho cả tài liệu lẫn chuỗi giao diện tiếng Việt. Danh mục các thói quen câu tiếng Anh phải tránh, kèm cách sửa, nằm ở [`docs/CLAUDE.md`](../../CLAUDE.md) mục "Văn tiếng Việt, không văn dịch". Nguồn và số đo nằm ở [`docs/internal/research/VietnameseProse.md`](../research/VietnameseProse.md).
+> - Tiêu đề mục và cột nhãn (như cột "Tên" trong bảng mục lục) được dùng cụm danh từ rõ nghĩa, không viết tắt khó hiểu. Phần diễn giải, tóm tắt luật (như cột "Luật") và ghi chú phân tích là văn xuôi và phải viết thành câu đủ ý.
+> - Chuỗi giao diện theo quy chuẩn thiết kế của macOS về độ dài và cách gọi tên, nhưng dấu câu và cú pháp theo luật "Văn tiếng Việt, không văn dịch". Phần mô tả và hướng dẫn đi kèm trong tài liệu phải là câu văn xuôi đủ ý.
+>
+> **Vì sao:** quy định cũ về viết câu ngắn ở [`docs/CLAUDE.md`](../../CLAUDE.md) từng bị hiểu máy móc thành bỏ động từ và nối các vế bằng dấu câu, làm câu cụt và buộc người đọc tự dịch lại trong đầu. Miễn trừ cho một số tài liệu (như giữ văn phong cũ trong tài liệu lịch sử hay sổ quyết định) không có lý do chính đáng, vì người đọc các tài liệu đó vẫn vấp như vậy. Tài liệu cần vừa giữ đúng chi tiết kỹ thuật, vừa đọc tự nhiên. Người dùng giao phiên chính chốt ngày 20/11/2026.
+>
+> **Vì sao có luật văn dịch:** các lượt viết lại đầu tiên theo D44 vẫn mang thói quen câu tiếng Anh, rõ nhất là dấu phẩy trước "và" (426 chỗ trong tài liệu chính, đếm ngày 22/11/2026). Người dùng chỉ ra lỗi này và duyệt danh mục luật cùng ngày.
+>
+> **Hệ quả đã chấp nhận:** phần diễn giải sẽ dài hơn. Tài liệu hiện có được rà và viết lại từng bước mà không đổi số đo hay dữ kiện thực nghiệm.
+>
+> **Xem thêm:** quy tắc viết tài liệu ở [`docs/CLAUDE.md`](../../CLAUDE.md), mục "Thứ tự theo người đọc" và "Câu đủ ý".
+
 
 ## Đã biết nhưng không làm
 
@@ -453,7 +1093,44 @@ Lưu trữ cách từng nguyên tắc và quyết định trong `docs/Decisions.
 
 - 11/11/2026 (sổ viết lại): lời dẫn sửa, vì cột "Bộ gõ khác có" có cả uvie-rs (theo ca thử ngoài) chứ không chỉ theo `OpenKeyNotes.md`. Hàng Quick Telex: lý do chuyển vào D21, nguyên văn cũ: "Kích hoạt cả giữa từ nên phá từ tiếng Anh có phụ âm đôi ('connect' → 'congect'); trùng mục đích với gõ tắt phụ âm (D21)". Hàng "Thông báo nổi và âm thanh" dẫn D2 thay cho D17. Các hàng chỉ còn dẫn số D/N.
 
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> Mục này liệt kê các tính năng người dùng có thể đã quen ở bộ gõ khác. Dấu biết các tính năng này và cố ý không làm; lý do nằm ở quyết định được dẫn. Muốn làm một mục thì phải sửa quyết định đó trước. Cột "Bộ gõ khác có" ghi bộ gõ đã đối chiếu: OpenKey theo `docs/internal/research/OpenKeyNotes.md`, uvie-rs theo ca thử ở `docs/internal/research/external-test-inputs/README.md`. Ký hiệu "—" nghĩa là chưa đối chiếu.
+
+
+## Đã cân nhắc và loại bỏ
+
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> Mục này ghi các cách làm đã bị loại; các tính năng không làm nằm ở mục trên.
+>
+> - Gửi ký tự xoá DEL qua InputMethodKit cho terminal (D43). Cách này bị bỏ ngày 12/11/2026 vì không đạt và tốn mã.
+>
+> - Các cách cho Google Docs gõ được, bị loại ngày 26/11/2026. Google Docs vẫn sai khi thay tại chỗ và là giới hạn đã biết ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.10). Nguyên nhân Google Docs sai chữ ở [`docs/internal/research/WebEditorInput.md`](../research/WebEditorInput.md).
+>   - Danh sách trang theo URL: Dấu phải đọc URL qua Accessibility, nên cần quyền Trợ năng (N4).
+>   - Input mode "Tiếng Việt (gạch chân)" thứ hai: người dùng phải tự bật mode và tự chọn mode ở từng tab mới, và D2 chỉ cho một input mode.
+>   - Quy tắc theo app ba trạng thái (Tự động, Thay tại chỗ, Gạch chân): một quy tắc theo app không tách được Google Docs với các tab khác trong cùng trình duyệt, và người dùng phải hiểu thêm một lựa chọn.
+>   - Sửa thay tại chỗ ngay trong Google Docs: mọi đường trong tầm bộ gõ đã thử và không được (mục 10.5 và 10.6 của file trên).
+>   - Gạch chân cho mọi app như Telex của Apple: mọi app mất D20.
+>   - Dấu tự nhận ra ô giấu chữ (app báo con trỏ nằm trong chính từ vừa gõ) và tự gạch chân riêng ô đó: Dấu đổi cách gõ mà người dùng không chọn, không thấy được vì sao, và không tắt được ở riêng ô đó, nên không minh bạch. Bản thật đo được Google Docs gõ đúng sau một hai từ đầu của mỗi tab và không nhận nhầm app nào (số đo ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.10); đã gỡ ngày 26/11/2026.
+>   - Cài đặt trợ năng trong Google Docs (chữ nổi, hỗ trợ trình đọc màn hình) và dùng Telex của Apple cho tab Google Docs: đều là cách vòng người dùng phải tự làm ([`docs/internal/research/WebEditorInput.md`](../research/WebEditorInput.md) mục 10.6 B).
+>   - Gạch chân vô hình (chữ đánh dấu kèm thuộc tính để trình duyệt không vẽ gạch chân): Google Docs tự vẽ gạch chân cho chữ đang soạn, với mọi bộ thuộc tính đã thử trên Chrome và Safari (mục 10.7 của file trên).
+
 ## Câu hỏi mở
+
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> Mục này chỉ giữ câu chưa có trả lời. Khi một câu đã được trả lời, luật chuyển vào quyết định liên quan, còn diễn biến ghi vào [`docs/internal/history/DecisionsLog.md`](#nhật-ký-sổ-quyết-định).
+>
+> - **Hộp thoại và đăng xuất khi bật bộ gõ** (D37): trên macOS 27.2 và macOS 15.8.1, việc bật có hộp thoại xin phép và không cần đăng xuất. Chưa biết điều đó có đúng trên macOS 14 và macOS 26, với bản ký Developer ID (kể cả bản mang quarantine) và trên tài khoản macOS mới hay không. Các nguồn nói trái nhau: Apple DTS nói cần đăng xuất, còn một dự án khác nói không (`docs/internal/research/InputMethodInstall.md` mục Hiện trạng, 1, 2, 10.4).
+> - **Bản chủ trong `~/Applications`** (D37): sandbox của bộ gõ không đọc được bản trong thư mục nhà, nên mục "Cài đặt Dấu…" không kiểm được chữ ký của bản đó và chỉ mở nó khi `/Applications` không có bản nào đạt. Việc mở nó từ sandbox có chạy thật không thì chưa đo. Với bản chủ trong `/Applications`, việc mở chạy được và kiểm chữ ký chạy trong sandbox.
+> - **Hộp thoại App Group với bản ký Developer ID** (D24): bản có Team ID Personal Team không có hộp thoại, còn bản Developer ID chưa kiểm.
+> - **Bộ gõ đã bật khi chữ ký đổi Team ID** (D6, D37): chưa biết macOS có giữ trạng thái bật và chọn của nguồn khi bộ gõ đã bật được thay bằng bản ký Team ID khác hay không. Cũng chưa biết macOS có chặn hay hỏi quyền khi app chủ của team mới thay bộ gõ ký bởi team cũ (bảo vệ App Management từ macOS 13; [`docs/internal/research/ReleaseSigning.md`](../research/ReleaseSigning.md)). Hai câu này chỉ đo được ở beta đầu tiên ký Developer ID.
+> - **Bộ gõ trong mục ngôn ngữ riêng từng ứng dụng** (D41): chưa biết danh sách "+" của System Settings › General › Language & Region › Applications có chọn được bộ gõ Dấu (`~/Library/Input Methods`) không, và chọn rồi thì menu bộ gõ ("Cài đặt Dấu…", tên kiểu gõ) có đổi theo không.
+> - **VoiceOver đọc tên nguồn tiếng Việt** (D17): trên macOS để tiếng Anh, VoiceOver đọc đúng "Dấu – Vietnamese". Chưa biết VoiceOver có đọc đúng "Dấu – Tiếng Việt" khi macOS để tiếng Việt không.
+>
+> - **Từ tiếng Anh gõ nhầm rồi ⌫ trong từ** (D32 (Backspace), D4): sau ⌫, mốc khôi phục là chữ đang hiện, mà chữ đang hiện của từ tiếng Anh là chữ Telex dở, nên từ đó có thể không được khôi phục ("with" gõ thừa một chữ rồi ⌫ ra "ưith"; 93/380 từ trong danh sách đo). Câu hỏi là giữ D32 như hiện nay hay đổi mốc khôi phục sau ⌫ cho phần chữ đã chèn nguyên (phương án c); xem [`docs/internal/research/EditingTypedText.md`](../research/EditingTypedText.md), K3 và mục 4.2.
+> - **Tên "Dấu"** (D24): việc tra nhãn hiệu (Cục Sở hữu trí tuệ VN) chưa làm. Một bộ gõ macOS khác có tên gần giống là DauKey (`emizuki/daukey`, GPLv3, repo tạo 23/10/2026, chưa có cask). Định danh không trùng, chỉ tên đọc lên gần nhau.
 
 ### Bộ gõ trong mục ngôn ngữ riêng từng ứng dụng
 
@@ -528,3 +1205,21 @@ Khi sổ viết lại dạng tra cứu (11/11/2026), mục "Câu hỏi đã tr�
 
 - 24/11/2026 (người dùng chốt): ban hành D45. Roadmap M8 trước đó ghi "Người dùng chốt công nghệ của trang web"; bản tiếng Anh của trang tải về trước đó thuộc M9.
 - 24/11/2026 (người dùng chọn): D45 đổi ý "Quyền riêng tư" từ "trang không đo người đọc (không analytics, không Speed Insights)" thành "Đo lượt xem" bằng Vercel Web Analytics và `@codefast/tracking` ở làn exempt.
+
+- 29/11/2026 (chủ dự án duyệt): sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
+
+> - **Công nghệ:** trang web dựng bằng TanStack Start bản React và Tailwind CSS. Mọi trang prerender thành HTML tĩnh lúc build. Trang không có server lúc chạy, không dùng Nitro và không dùng API mà TanStack ghi là thử nghiệm. Vercel phục vụ thư mục đầu ra như file tĩnh.
+> - **Chỗ đặt:** mã trang nằm trong repo của Dấu, ở `site/`. `site/appcast.xml` giữ nguyên chỗ. Bản build chép nó nguyên byte vào đầu ra. Trang đọc lúc build đúng các file dữ liệu mà app dùng, như danh sách tương thích và danh sách người ủng hộ (D39 (Ủng hộ dự án)).
+> - **Ngôn ngữ:** trang có tiếng Việt ở `/` và tiếng Anh ở `/en`, từ M8. `x-default` trỏ về `/en`, theo cách D41 (Ngôn ngữ giao diện) lùi về tiếng Anh. Trang không tự chuyển theo ngôn ngữ trình duyệt. Khi app mở trang web, app chọn bản theo ngôn ngữ app đang hiện (D41).
+> - **Đo lượt xem:** trang đếm lượt xem bằng Vercel Web Analytics, không cookie và không định danh người đọc. Sự kiện trên trang (bấm tải về, sao chép lệnh Homebrew, đổi ngôn ngữ) đi qua `@codefast/tracking`, chỉ ở làn không cần đồng ý (`consentRequirement: "exempt"`): không định danh ẩn danh, không banner xin đồng ý, không Google Analytics hay mạng quảng cáo. Vercel chỉ nhận sự kiện tuỳ chỉnh ở gói Pro trở lên. Ở gói Hobby, trang vẫn gửi sự kiện qua `@codefast/tracking` nhưng Vercel chỉ ghi lượt xem; mã giữ sẵn để khi lên Pro thì có số sự kiện ngay, đổi lại 2,9 KB JS chưa có tác dụng. Trang không gọi bên thứ ba; script và điểm nhận số liệu của Vercel nằm trên cùng tên miền. Phông tự phục vụ trên cùng tên miền.
+>
+> **Vì sao:**
+>
+> - Người dùng chọn họ TanStack bản React, Tailwind CSS và hai ngôn ngữ ngay từ M8. Trang tĩnh đủ cho nội dung của `docs/internal/Website.md`. Đo trên trang thử đầy đủ, Lighthouse đạt 100 ở cả bốn hạng mục trên điện thoại và máy tính ([`docs/internal/research/WebsiteStack.md`](../research/WebsiteStack.md)).
+> - Nitro chỉ cần khi trang render lúc chạy. Preset tĩnh của Nitro làm được cùng việc với `vercel.json` nhưng còn là bản RC và thay prerender của TanStack Start. API thử nghiệm (Deferred Hydration, Server Components) chỉ bớt vài KB JS khi hiệu năng đã là 100, đổi lại có lỗi mở làm mất HTML dựng sẵn.
+> - Repo chung giữ appcast và dữ liệu dùng chung trên một đường: địa chỉ feed nằm trong mọi bản app đã phát hành nên không đổi được. Script phát hành đọc `site/appcast.xml` trên `main`. Repo riêng chỉ bớt CI và pull request lẫn lộn, đổi lại appcast và dữ liệu phải đi qua hai repo.
+> - Người dùng chọn đo trang để cải thiện nó. Mức đo giới hạn ở đếm không cookie, không định danh để giữ tinh thần D8 (Không telemetry): đếm như vậy không cần banner xin đồng ý, không gửi gì tới Google hay mạng quảng cáo. Mục Quyền riêng tư của trang nói đúng điều trang làm. Dùng đủ `@codefast/tracking` (banner, định danh ẩn danh, phần server hỏi vùng) bị loại vì cần server lúc chạy, trái với trang tĩnh.
+> - Người dùng chốt ngày 24/11/2026.
+>
+> **Xem thêm:** nội dung trang ở [`docs/internal/Website.md`](../Website.md), cấu hình và số đo ở [`docs/internal/research/WebsiteStack.md`](../research/WebsiteStack.md).
+
