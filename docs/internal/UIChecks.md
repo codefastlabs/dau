@@ -1,6 +1,6 @@
 # Kiểm tra giao diện
 
-Danh sách này phải được chạy hết trước khi báo xong bất kỳ thay đổi giao diện nào của app Dấu. Mỗi mục là một lỗi người dùng đã gặp.
+Danh sách này dành cho người sửa giao diện app Dấu: chạy hết trước khi báo xong bất kỳ thay đổi giao diện nào. Mỗi mục là một lỗi người dùng đã gặp.
 
 ## Khi nào chạy, đạt nghĩa là gì
 

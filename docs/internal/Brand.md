@@ -28,7 +28,7 @@ Các artboard "Nhận diện – …", "Ảnh chia sẻ Open Graph" và "Ảnh x
 - Biểu tượng là chữ "ấ" màu Giấy trên nền Mực. Dấu mũ cùng màu với chữ, **riêng dấu sắc màu Son**, nên biểu tượng tự kể tên sản phẩm.
 - Biểu tượng dựng bằng Icon Composer của Apple. Một file nguồn cho đủ các kiểu Mặc định, Tối, Trong suốt và Phủ màu trên macOS 26 trở lên. File `.icns` cho macOS 14–15 do `actool` sinh từ cùng file đó; file này chỉ có các cỡ 16, 32, 128 và 256 pt, cỡ lớn hơn do hệ thống phóng to.
 - Chữ "a" trong biểu tượng là đường nét (outline) trong file nguồn, nên không phụ thuộc phông khi render.
-- Nét dấu dùng một bộ nét cho mọi cỡ (chốt 17/11/2026). File `.icon` không có bản nét dày riêng cho cỡ 16–32 pt, còn làm dày nét chung thì đổi cả biểu tượng ở cỡ lớn. Khi xem bằng mắt (`scripts/assets/preview-app-icon.sh`), ở 32 pt biểu tượng đọc ra "ấ"; ở 16 pt dấu mũ và dấu sắc chỉ còn vài điểm ảnh, nhưng chữ vẫn đọc là chữ "a" có dấu.
+- Nét dấu dùng một bộ nét cho mọi cỡ. File `.icon` không có bản nét dày riêng cho cỡ 16–32 pt, còn làm dày nét chung thì đổi cả biểu tượng ở cỡ lớn. Khi xem bằng mắt (`scripts/assets/preview-app-icon.sh`), ở 32 pt biểu tượng đọc ra "ấ"; ở 16 pt dấu mũ và dấu sắc chỉ còn vài điểm ảnh, nhưng chữ vẫn đọc là chữ "a" có dấu.
 - macOS tự vẽ viền mảnh quanh biểu tượng ở các kiểu Tối, Trong suốt và Phủ màu, nên file không thêm viền riêng.
 
 ## Biểu tượng bản phát triển
