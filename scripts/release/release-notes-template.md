@@ -9,11 +9,11 @@ Dấu is a Vietnamese input method for macOS. Download the DMG below, open it an
 This build is signed with a free Apple Developer account and is not notarized by Apple, so macOS Gatekeeper blocks it the first time you open it. To allow it once:
 
 1. Open Dấu from Applications. macOS shows “Dấu” Not Opened: click **Done**.
-2. Open **System Settings › Privacy & Security**. Under **Security**, next to “Dấu” was blocked to protect your Mac., click **Open Anyway**.
-3. In **Open “Dấu”?**, click **Open Anyway**, then confirm with Touch ID or your password.
+2. Open **System Settings › Privacy & Security**. Under **Security**, next to the line “Dấu” was blocked to protect your Mac, click **Open Anyway**.
+3. In **Open “Dấu”?**, click **Open Anyway**, then confirm with Touch ID or an administrator’s name and password.
 <!-- gatekeeper:end -->
 
-Later builds update themselves from inside Dấu.
+When a new build is out, Dấu tells you and asks before installing it.
 
 **Tiếng Việt**
 
@@ -23,10 +23,10 @@ Dấu là bộ gõ tiếng Việt cho macOS. Tải DMG bên dưới, mở ra và
 Bản này ký bằng tài khoản Apple Developer miễn phí và chưa được Apple notarize, nên Gatekeeper của macOS chặn nó ở lần mở đầu tiên. Để cho phép mở một lần:
 
 1. Mở Dấu trong Applications. macOS báo “Dấu” chưa được mở (“Dấu” Not Opened): bấm **Xong** (Done).
-2. Mở **Cài đặt hệ thống › Quyền riêng tư & Bảo mật** (System Settings › Privacy & Security). Ở mục **Bảo mật** (Security), cạnh dòng “Dấu” đã bị chặn để bảo vệ máy Mac của bạn., bấm **Vẫn mở** (Open Anyway).
-3. Ở hộp thoại **Mở “Dấu”?** (Open “Dấu”?), bấm **Vẫn mở** (Open Anyway), rồi xác nhận bằng Touch ID hoặc mật khẩu.
+2. Mở **Cài đặt hệ thống › Quyền riêng tư & Bảo mật** (System Settings › Privacy & Security). Ở mục **Bảo mật** (Security), cạnh dòng “Dấu” đã bị chặn để bảo vệ máy Mac của bạn, bấm **Vẫn mở** (Open Anyway).
+3. Ở hộp thoại **Mở “Dấu”?** (Open “Dấu”?), bấm **Vẫn mở** (Open Anyway), rồi xác nhận bằng Touch ID hoặc tên và mật khẩu của quản trị viên.
 <!-- gatekeeper:end -->
 
-Các bản sau tự cập nhật ngay trong Dấu.
+Khi có bản mới, Dấu báo cho bạn và hỏi trước khi cài.
 
 ---

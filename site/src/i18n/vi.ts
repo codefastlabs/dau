@@ -232,8 +232,8 @@ export const vi = {
     sizeValue: "{size} MB",
     requirements: "macOS 14 trở lên, đã kiểm trên macOS 27 (Apple silicon) và macOS 15 (Intel)",
     betaFirst:
-      "Bản beta đầu tiên ({version} beta {beta}). Các bản beta sau tự cập nhật ngay trong Dấu. Kênh Chính thức sẽ có sau.",
-    beta: "Bản beta ({version} beta {beta}). Các bản beta sau tự cập nhật ngay trong Dấu. Kênh Chính thức sẽ có sau.",
+      "Bản beta đầu tiên ({version} beta {beta}). Khi có bản mới, Dấu báo cho bạn và hỏi trước khi cài. Kênh Chính thức sẽ có sau.",
+    beta: "Bản beta ({version} beta {beta}). Khi có bản mới, Dấu báo cho bạn và hỏi trước khi cài. Kênh Chính thức sẽ có sau.",
     dmg: "Tải về (.dmg)",
     history: "Lịch sử phiên bản",
     homebrewTitle: "Hoặc cài bằng Homebrew",
@@ -250,8 +250,8 @@ export const vi = {
       "Bản này ký bằng tài khoản Apple Developer miễn phí và chưa được Apple notarize, nên Gatekeeper của macOS chặn nó ở lần mở đầu tiên. Để cho phép mở một lần:",
     firstOpenSteps: [
       "Mở Dấu trong Applications. macOS báo “Dấu” chưa được mở (“Dấu” Not Opened): bấm **Xong** (Done).",
-      "Mở **Cài đặt hệ thống › Quyền riêng tư & Bảo mật** (System Settings › Privacy & Security). Ở mục **Bảo mật** (Security), cạnh dòng “Dấu” đã bị chặn để bảo vệ máy Mac của bạn., bấm **Vẫn mở** (Open Anyway).",
-      "Ở hộp thoại **Mở “Dấu”?** (Open “Dấu”?), bấm **Vẫn mở** (Open Anyway), rồi xác nhận bằng Touch ID hoặc mật khẩu.",
+      "Mở **Cài đặt hệ thống › Quyền riêng tư & Bảo mật** (System Settings › Privacy & Security). Ở mục **Bảo mật** (Security), cạnh dòng “Dấu” đã bị chặn để bảo vệ máy Mac của bạn, bấm **Vẫn mở** (Open Anyway).",
+      "Ở hộp thoại **Mở “Dấu”?** (Open “Dấu”?), bấm **Vẫn mở** (Open Anyway), rồi xác nhận bằng Touch ID hoặc tên và mật khẩu của quản trị viên.",
     ],
     firstOpenHomebrew:
       "Cài bằng Homebrew cũng là bản này, nên lần mở đầu tiên bạn cũng làm đúng ba bước trên.",

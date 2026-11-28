@@ -233,8 +233,8 @@ export const en = {
     sizeValue: "{size} MB",
     requirements: "macOS 14 or later, tested on macOS 27 (Apple silicon) and macOS 15 (Intel)",
     betaFirst:
-      "First beta ({version} beta {beta}). Later betas update themselves from inside Dấu. The Stable channel comes later.",
-    beta: "Beta ({version} beta {beta}). Later betas update themselves from inside Dấu. The Stable channel comes later.",
+      "First beta ({version} beta {beta}). When a new build is out, Dấu tells you and asks before installing it. The Stable channel comes later.",
+    beta: "Beta ({version} beta {beta}). When a new build is out, Dấu tells you and asks before installing it. The Stable channel comes later.",
     dmg: "Download (.dmg)",
     history: "Version History",
     homebrewTitle: "Or install with Homebrew",
@@ -251,8 +251,8 @@ export const en = {
       "This build is signed with a free Apple Developer account and is not notarized by Apple, so macOS Gatekeeper blocks it the first time you open it. To allow it once:",
     firstOpenSteps: [
       "Open Dấu from Applications. macOS shows “Dấu” Not Opened: click **Done**.",
-      "Open **System Settings › Privacy & Security**. Under **Security**, next to “Dấu” was blocked to protect your Mac., click **Open Anyway**.",
-      "In **Open “Dấu”?**, click **Open Anyway**, then confirm with Touch ID or your password.",
+      "Open **System Settings › Privacy & Security**. Under **Security**, next to the line “Dấu” was blocked to protect your Mac, click **Open Anyway**.",
+      "In **Open “Dấu”?**, click **Open Anyway**, then confirm with Touch ID or an administrator’s name and password.",
     ],
     firstOpenHomebrew:
       "Installing with Homebrew gives you this same build, so the same three steps apply the first time you open it.",
