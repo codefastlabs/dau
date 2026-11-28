@@ -5,7 +5,7 @@ Tài liệu này ghi hành vi, trạng thái và quy tắc của giao diện app
 ## Nguồn của từng phần
 
 - **Trông như thế nào:** hình dáng của giao diện nằm trên canvas mockup https://claude.ai/artifact/B2xhNxL3voGwTkXkFV72Ln, chia trang theo khu vực ("Thiết lập Dấu", "Cài đặt", "Khi gõ", "Nhận diện", "Trang web"), gồm mục, thứ tự, icon và trạng thái. Khi sửa, sửa canvas trước, mã sau (D9 (Giao diện)).
-  - Repo giữ một bản chụp chỉ đọc của canvas. Mục lục nằm ở [`docs/canvas/README.md`](../canvas/README.md), ảnh nằm ở `docs/canvas/<Tên>.png` và nguồn artboard nằm ở `docs/canvas/src/<Tên>.dc.html`; agent đọc file nguồn này. Bản chụp sinh lại bằng `scripts/design/render-canvas.sh`.
+  - Repo giữ một bản chụp chỉ đọc của canvas. Mục lục nằm ở [`docs/canvas/README.md`](../canvas/README.md), ảnh nằm ở `docs/canvas/<Tên>.png` và nguồn artboard nằm ở `docs/canvas/src/<Tên>.dc.html`; file nguồn này là nơi đọc nội dung artboard. Bản chụp sinh lại bằng `scripts/design/render-canvas.sh`.
 - **Bố cục, khoảng cách, control:** phần này theo System Settings của macOS hiện hành (D9). Số đo nằm ở [`docs/internal/research/SystemSettingsReference.md`](research/SystemSettingsReference.md), mức đạt nằm ở [`scripts/selftest/settings-window/Reference.swift`](../../scripts/selftest/settings-window/Reference.swift). Cách kiểm nằm ở [`docs/internal/UIChecks.md`](UIChecks.md).
 - **Chữ:** chữ nằm trong String Catalog của mã (`Localizable.xcstrings`) và theo D41 (Ngôn ngữ giao diện). Canvas viết bằng tiếng Việt; câu mới giao cho mã kèm câu tiếng Anh làm khoá.
   - Tên giao diện của macOS (System Settings, Keyboard, Input Sources, Allow, Log Out, Applications, Thùng rác, tên bàn phím…) theo D38 (Chữ trên giao diện). Dấu ghi đúng như macOS của người dùng đang hiện, qua `SystemUINames` và `LayoutNames` (xem [`docs/internal/Architecture.md`](Architecture.md)).
@@ -169,7 +169,7 @@ Artboard: [Cập nhật & hỗ trợ](../canvas/SettingsAbout.png).
   - Nút kiểm tra bị tắt trong lúc Sparkle đang kiểm tra hoặc đang có một phiên cập nhật.
   - Nếu chưa kiểm lần nào, dòng kiểm tra lần cuối nói điều đó và không hiện giờ (N5).
   - Công tắc đọc và ghi lựa chọn của chính Sparkle (`automaticallyChecksForUpdates`, mặc định bật theo Info.plist); Dấu không có khoá riêng cho nó.
-  - Câu dưới công tắc ("khi bạn mở Dấu, tối đa mỗi ngày một lần", "hỏi bạn trước khi cài") chưa được kiểm trên bản phát hành. Lượt chạy Sparkle cập nhật của M7 sẽ kiểm câu này (N5).
+  - Câu dưới công tắc ("khi bạn mở Dấu, tối đa mỗi ngày một lần", "hỏi bạn trước khi cài") chưa được kiểm trên bản phát hành. Lượt chạy Sparkle cập nhật sẽ kiểm câu này (N5).
   - Hàng "Kênh phát hành" (D7, ý "Kênh") là một nút chia đoạn Beta / Chính thức. Khi appcast chưa có bản chính thức, lựa chọn Chính thức vẫn hiện nhưng bị tắt. Dòng phụ nói chưa có bản chính thức nào. Khi appcast đã có, dòng phụ nói rằng chuyển sang Chính thức thì Dấu giữ bản đang dùng cho tới khi có bản chính thức mới hơn. Hàng này chỉ hiện sau lần tải appcast thành công đầu tiên, vì trước đó Dấu chưa biết đã có bản chính thức hay chưa (N5). Lúc hàng chưa hiện không có artboard riêng: trang giống artboard, chỉ thiếu hàng này.
 - Dòng phiên bản ở thẻ đầu trang và ở cuối sidebar theo D25. Bản phát hành ghi số build trong ngoặc ("Dấu 0.1.0 (6520)"), còn bản phát triển ghi commit.
 - Nút "Báo lỗi…" mở sheet "Báo ứng dụng gõ lỗi" ở mọi loại bản (xem mục con bên dưới).

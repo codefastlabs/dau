@@ -20,7 +20,7 @@ flowchart TD
   pub -. "D6" .-> cask["Cask dau ở<br>codefastlabs/homebrew-tap"]
 ```
 
-Phiên chính và subagent không cầm khoá. Chứng chỉ, khoá App Store Connect và khoá EdDSA chỉ nằm ở máy người dùng và trong secret của GitHub. Mọi thứ trong repo chỉ là mã, mẫu cấu hình và tên secret.
+Không có khoá nào nằm trong repo. Chứng chỉ, khoá App Store Connect và khoá EdDSA chỉ nằm ở máy người phát hành và trong secret của GitHub. Mọi thứ trong repo chỉ là mã, mẫu cấu hình và tên secret.
 
 ## Kịch bản phát hành
 
@@ -68,7 +68,7 @@ Các kịch bản sau có thể chen vào vòng đó:
 
 Cách gọi và tuỳ chọn của từng script nằm ở đầu script đó.
 
-## Việc của người dùng (làm một lần)
+## Việc của người phát hành (làm một lần)
 
 Các bước dưới đây dành cho đường ký Personal Team. Việc thêm khi chuyển sang Developer ID nằm ở mục "Chuyển sang Developer ID".
 
@@ -176,8 +176,8 @@ flowchart TD
 ```
 
 1. Bảo đảm `main` đang xanh (workflow Test) và mọi thứ của bản này đã được commit.
-2. Chạy bài tải nặng của D42 (Ngưỡng hiệu năng) trên commit sẽ được tag: `scripts/selftest/load/heavy.sh` với bộ gõ bản Debug. Đây là lượt chạy chiếm màn hình, nên phiên chính chạy nó (`CLAUDE.md`, mục "Điều phối"). Chữ gõ ra phải đúng ở mọi ô và p99 cùng bộ nhớ phải nằm trong ngưỡng. Nếu không đạt thì không tag cho tới khi rõ nguyên nhân. Ghi số đo vào `site/src/data/Measurements.json`, trường `heavyLoad` (p99 và RSS cùng ngưỡng, bản dựng, máy, phiên bản macOS, ngày, commit đã đo, tên ngắn của các ứng dụng đã gõ thử trong `apps`; D42). Số ca test engine (`swift test --package-path Packages/DauEngine`) ghi vào trường `engineTests`. Trường `heavyLoad.sparkleVersion` là số build của bản sắp phát, ghi dạng chuỗi như `sparkle:version` của appcast, tức mười lần (số commit của HEAD cộng một) khi commit file này lên HEAD ("Số build" dưới đây). Commit file này lên `main`, đợi workflow Test đạt rồi tag đúng commit đó. Trang tải về chỉ hiện mục "Đo được" khi `sparkleVersion` khớp mục appcast mà trang đang cho tải, nên số đo của bản này không hiện cho bản khác. Hình dạng file: `docs/internal/research/WebsiteStack.md`, mục "Dữ liệu lúc build".
-3. Tag và đẩy tag. Việc này dẫn tới công bố, nên cần chủ dự án đồng ý trước mỗi lần tag.
+2. Chạy bài tải nặng của D42 (Ngưỡng hiệu năng) trên commit sẽ được tag: `scripts/selftest/load/heavy.sh` với bộ gõ bản Debug. Đây là lượt chạy chiếm màn hình (`CLAUDE.md`, mục "Điều phối"). Chữ gõ ra phải đúng ở mọi ô và p99 cùng bộ nhớ phải nằm trong ngưỡng. Nếu không đạt thì không tag cho tới khi rõ nguyên nhân. Ghi số đo vào `site/src/data/Measurements.json`, trường `heavyLoad` (p99 và RSS cùng ngưỡng, bản dựng, máy, phiên bản macOS, ngày, commit đã đo, tên ngắn của các ứng dụng đã gõ thử trong `apps`; D42). Số ca test engine (`swift test --package-path Packages/DauEngine`) ghi vào trường `engineTests`. Trường `heavyLoad.sparkleVersion` là số build của bản sắp phát, ghi dạng chuỗi như `sparkle:version` của appcast, tức mười lần (số commit của HEAD cộng một) khi commit file này lên HEAD ("Số build" dưới đây). Commit file này lên `main`, đợi workflow Test đạt rồi tag đúng commit đó. Trang tải về chỉ hiện mục "Đo được" khi `sparkleVersion` khớp mục appcast mà trang đang cho tải, nên số đo của bản này không hiện cho bản khác. Hình dạng file: `docs/internal/research/WebsiteStack.md`, mục "Dữ liệu lúc build".
+3. Tag và đẩy tag. Việc này dẫn tới công bố, nên cần người phát hành đồng ý trước mỗi lần tag.
 
    ```sh
    git tag v0.1.0-beta.1
@@ -263,7 +263,7 @@ Có hai kênh (D7): beta chỉ tới kênh Beta, còn bản chính thức tới 
 Việc này làm sau beta đầu tiên và xong trước bản chính thức đầu tiên (D6 (Phát hành), [`docs/internal/Roadmap.md`](Roadmap.md) mục "Chuyển sang Developer ID"). Khoá EdDSA của Sparkle giữ nguyên.
 
 1. **Apple Developer Program** (99 USD/năm). codefastlabs đăng ký dưới dạng tổ chức nếu là pháp nhân (cần mã D-U-N-S), để chữ ký mang tên tổ chức. Sau đó ghi lại **Team ID** (developer.apple.com › Account › Membership details).
-2. **Chứng chỉ Developer ID Application.** Trong Xcode, vào Settings › Accounts, chọn Team, chọn Manage Certificates, bấm "+" rồi chọn Developer ID Application. Xuất ra `.p12` như bước 1 của mục "Việc của người dùng".
+2. **Chứng chỉ Developer ID Application.** Trong Xcode, vào Settings › Accounts, chọn Team, chọn Manage Certificates, bấm "+" rồi chọn Developer ID Application. Xuất ra `.p12` như bước 1 của mục "Việc của người phát hành".
 3. **Khoá App Store Connect API cho notarize.** Trong App Store Connect, vào Users and Access › Integrations › App Store Connect API › Team Keys và tạo một khoá (vai trò Developer là đủ). Tải file `.p8` về. File này chỉ tải được một lần. Sau đó ghi lại **Key ID** và **Issuer ID** (hiện ở đầu trang).
 4. **Secret:** thay `DAU_TEAM_ID`, `DAU_SIGNING_P12` và `DAU_SIGNING_P12_PASSWORD` bằng giá trị của Developer ID, rồi thêm `DAU_NOTARY_KEY` (nội dung file `.p8`, cả dòng BEGIN/END), `DAU_NOTARY_KEY_ID` và `DAU_NOTARY_ISSUER_ID`. Có đủ ba secret notarize thì script đi đường Developer ID; thiếu một phần thì script dừng.
 5. **Beta chuyển đổi:** beta đầu tiên ký Developer ID phải cập nhật được qua Sparkle từ một bản ký Personal Team trên máy thật, giữ cài đặt và không hiện banner "Cài lại" (D7, ý "Chuyển danh tính ký"). Mục "Kiểm bản build" thêm `spctl` và `stapler validate` cho đường này.
@@ -281,7 +281,7 @@ Dấu đã cài chạy không cần mạng (N2, D8) và không có bản quyền
 | Apple Developer Program (gia hạn hằng năm, sau khi chuyển sang Developer ID) | Không lấy được chứng chỉ Developer ID mới, nên không ký hay notarize được bản mới. | Theo Apple, bản đã cài vẫn chạy[^devid]. | Gia hạn trước hạn. Nếu đã quá hạn thì gia hạn lại, rồi ký bản sau như thường. |
 | Chứng chỉ Developer ID Application (sau khi chuyển; hạn ghi trên chứng chỉ trong Keychain Access) | Không ký được bản mới. | Bản đã cài vẫn chạy, vì Gatekeeper xét chứng chỉ còn hạn vào lúc ký[^devid]. Bản ký có dấu thời gian (`--timestamp` trong `build-release.sh`) và không dùng provisioning profile (`project.yml`), nên không có profile nào hết hạn mỗi lần mở. | Tạo chứng chỉ mới, rồi thay secret `DAU_SIGNING_P12` và `DAU_SIGNING_P12_PASSWORD`. |
 | Chứng chỉ Developer ID **bị thu hồi** (khoá lộ, Apple thu hồi) | Mọi bản ký bằng chứng chỉ đó không cài được và không mở được nữa[^devid]. | Bản đã cài **không mở được**. | Giữ `.p12` ngoài repo, chỉ trong secret của GitHub và trình quản lý mật khẩu. Nếu đã bị thu hồi thì tạo chứng chỉ mới và phát ngay một bản mới; người dùng tải lại DMG hay chạy `brew reinstall`, vì bản cũ không tự cập nhật được nữa. |
-| Khoá EdDSA của Sparkle (không có hạn) | Nếu mất khoá riêng, bản đã cài vẫn chỉ tin chữ ký của đúng khoá này. | Bản đã cài vẫn chạy nhưng kẹt ở bản đó. | Cất bản sao trong trình quản lý mật khẩu ("Việc của người dùng", bước 2). Nếu đã mất thì xử lý như mất tên miền: người dùng cài tay bản mới một lần. |
+| Khoá EdDSA của Sparkle (không có hạn) | Nếu mất khoá riêng, bản đã cài vẫn chỉ tin chữ ký của đúng khoá này. | Bản đã cài vẫn chạy nhưng kẹt ở bản đó. | Cất bản sao trong trình quản lý mật khẩu ("Việc của người phát hành", bước 2). Nếu đã mất thì xử lý như mất tên miền: người dùng cài tay bản mới một lần. |
 | Khoá App Store Connect API (notarize, sau khi chuyển), bị thu hồi hay mất | Không notarize được. | Bản đã cài không bị ảnh hưởng. | Tạo khoá mới, rồi thay `DAU_NOTARY_KEY`, `DAU_NOTARY_KEY_ID`, `DAU_NOTARY_ISSUER_ID`. |
 
 [^devid]: Apple, Developer ID: https://developer.apple.com/support/developer-id/
@@ -316,7 +316,7 @@ Nếu không có cờ `--layout` thì script không mở Finder. Khi đó DMG c�
 
 ## Bố cục cửa sổ DMG
 
-Bố cục (kích thước cửa sổ, vị trí biểu tượng, nền) nằm trong `.DS_Store` của ảnh đĩa và do Finder ghi; macOS không có API công khai nào khác để làm việc này. `--layout` gọi `scripts/release/layout-dmg.sh`, script này dùng AppleScript điều khiển Finder trong vài giây và hiện một cửa sổ Finder. Vì vậy nó chỉ chạy trên CI (workflow Release đã bật cờ này) hoặc trên máy như một lượt chạy chiếm màn hình, do phiên chính chạy theo chế độ quyền của Claude Code ([`CLAUDE.md`](../../CLAUDE.md), mục "Điều phối"). Nếu bước này lỗi, script cảnh báo và vẫn ra DMG không có bố cục; hãy đọc dòng "Bố cục cửa sổ DMG" ở `summary.txt`.
+Bố cục (kích thước cửa sổ, vị trí biểu tượng, nền) nằm trong `.DS_Store` của ảnh đĩa và do Finder ghi; macOS không có API công khai nào khác để làm việc này. `--layout` gọi `scripts/release/layout-dmg.sh`, script này dùng AppleScript điều khiển Finder trong vài giây và hiện một cửa sổ Finder. Vì vậy nó chỉ chạy trên CI (workflow Release đã bật cờ này) hoặc trên máy như một lượt chạy chiếm màn hình, theo chế độ quyền của Claude Code ([`CLAUDE.md`](../../CLAUDE.md), mục "Điều phối"). Nếu bước này lỗi, script cảnh báo và vẫn ra DMG không có bố cục; hãy đọc dòng "Bố cục cửa sổ DMG" ở `summary.txt`.
 
 ## Kiểm bản build
 

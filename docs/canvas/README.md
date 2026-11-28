@@ -3,7 +3,7 @@
 Ảnh chụp các artboard trên mọi trang của canvas mockup, để xem thiết kế đã duyệt mà không cần mở canvas trên claude.ai. Canvas vẫn là nơi sửa thiết kế (`Apps/Dau/CLAUDE.md`); thư mục này chỉ là bản chụp, sinh bằng `scripts/design/render-canvas.sh`, không sửa tay.
 
 - `*.png`: ảnh chụp từng artboard.
-- `src/*.dc.html`: nguồn của artboard (nội dung, câu chữ chính xác); agent đọc file này thay cho canvas.
+- `src/*.dc.html`: nguồn của artboard (nội dung, câu chữ chính xác); đọc file này thay cho canvas.
 - `canvas.json`: vị trí, kích thước và tiêu đề các artboard.
 
 ## Thiết lập Dấu

@@ -1,6 +1,6 @@
 # Văn tiếng Việt: thói quen câu tiếng Anh và dấu câu
 
-Tài liệu này tìm nguồn cho các thói quen câu tiếng Anh ("văn dịch") đang có trong văn tiếng Việt của repo, đo mức phổ biến của từng thói quen và xếp chúng theo mức chắc chắn. Phiên chính dùng kết quả này để soạn luật viết theo D44 (Văn xuôi tiếng Việt).
+Tài liệu này tìm nguồn cho các thói quen câu tiếng Anh ("văn dịch") đang có trong văn tiếng Việt của repo, đo mức phổ biến của từng thói quen và xếp chúng theo mức chắc chắn. Kết quả này là cơ sở của luật viết theo D44 (Văn xuôi tiếng Việt).
 
 ## Hiện trạng
 
@@ -159,7 +159,7 @@ Mỗi mục ghi lý do, ngoại lệ, cách sửa và một cặp trước/sau l
 
 **C8. "các/những" thừa.** MOZ nói "Settings" là "Thiết lập", không phải "Các thiết lập". Tiêu đề như "Các hướng không chọn" (`docs/internal/research/`) vẫn đọc được, nên chỉ bỏ "các" khi danh từ đã đủ nghĩa số nhiều.
 
-**C9. "của bạn" và đại từ thừa.** PRO nói tiếng Việt cần ít đại từ, sở hữu hơn tiếng Anh. Repo chỉ có vài chỗ, phần lớn trong lời giao việc cho agent ("ngữ cảnh của bạn"), nơi đại từ có lý do.
+**C9. "của bạn" và đại từ thừa.** PRO nói tiếng Việt cần ít đại từ, sở hữu hơn tiếng Anh. Repo chỉ có vài chỗ, phần lớn trong lời giao việc ("ngữ cảnh của bạn"), nơi đại từ có lý do.
 
 **C10. "thất bại" trong câu báo lỗi.** MS mục 2.1.3 nói câu báo lỗi viết "Không lưu được hình ảnh" thay cho "Lưu hình ảnh thất bại". Trong văn kỹ thuật, "làm `enable()` thất bại" vẫn đúng nghĩa. Luật này nên áp chủ yếu cho chuỗi giao diện.
 

@@ -4,7 +4,7 @@ Danh sách này phải được chạy hết trước khi báo xong bất kỳ t
 
 ## Khi nào chạy, đạt nghĩa là gì
 
-- Danh sách chạy sau mọi thay đổi giao diện, trước khi cho người dùng xem bản build ([`Apps/Dau/CLAUDE.md`](../../Apps/Dau/CLAUDE.md)).
+- Danh sách chạy sau mọi thay đổi giao diện, trước khi trình bản build ([`Apps/Dau/CLAUDE.md`](../../Apps/Dau/CLAUDE.md)).
 - File này không ghi số. Mức đạt nằm ở [`scripts/selftest/settings-window/Reference.swift`](../../scripts/selftest/settings-window/Reference.swift), kèm nguồn của từng số. Số đo System Settings gốc nằm ở [`docs/internal/research/SystemSettingsReference.md`](research/SystemSettingsReference.md) (D9 (Giao diện)).
 - Mỗi hàng của bảng kết quả mang một trong ba giá trị:
   - `ok` nghĩa là đạt.
@@ -191,7 +191,7 @@ Mỗi mục có ba dòng: lỗi đã gặp, cách kiểm và điều kiện đ�
    ```
 
 2. Kiểm trên cửa sổ thật bằng `scripts/selftest/settings-window/run.sh <thư-mục-ra>`.
-   - **Chiếm màn hình:** lệnh này do phiên chính chạy, theo chế độ quyền của Claude Code (CLAUDE.md, mục "Điều phối").
+   - **Chiếm màn hình:** chạy lệnh này theo chế độ quyền của Claude Code (CLAUDE.md, mục "Điều phối").
    - Terminal cần quyền Trợ năng và Ghi màn hình. Lệnh không đổi cài đặt hệ thống nào.
    - Các lần mở app, mỗi lần kiểm gì, cách chờ và cách thử lại ghi trong chú thích đầu [`run.sh`](../../scripts/selftest/settings-window/run.sh), [`AXCheck.swift`](../../scripts/selftest/settings-window/AXCheck.swift) và [`Check.swift`](../../scripts/selftest/settings-window/Check.swift).
    - Lượt nhanh chỉ kiểm tiêu điểm và ô tìm sidebar (mục 15, 18) bằng `run.sh --focus <thư-mục-ra>`; lượt này vẫn chiếm màn hình.
@@ -228,7 +228,7 @@ Bước 1 và bước 4 cần chọn Xcode, vì Command Line Tools không có pl
     - Thẻ đầu rộng như ở (a).
     - Hàng "Kênh phát hành" nằm trong thẻ. Control nằm trong ô của hàng, tức là giữa hàng trên và đáy hàng. Form canh control theo dòng đầu của nhãn, nên control nhô lên trên khung nhãn vài điểm. Control cao như control của System Settings. Mép phải thẳng hàng với mép phải công tắc "Tự động kiểm tra bản mới".
     - Beta được chọn. Chính thức bị tắt khi chưa có bản chính thức và bật khi đã có.
-    - Ảnh này dùng trình cập nhật giả. Vì vậy ảnh này không kiểm Sparkle. Kênh thật, appcast và cập nhật thuộc bước 2 của M7. Biểu tượng là của bản phát triển (bản Debug không có biểu tượng chuẩn, D25).
+    - Ảnh này dùng trình cập nhật giả. Vì vậy ảnh này không kiểm Sparkle. Kênh thật, appcast và cập nhật thuộc mục kiểm phát hành ([`Releasing.md`](Releasing.md)). Biểu tượng là của bản phát triển (bản Debug không có biểu tượng chuẩn, D25).
     - Như các ảnh chụp trong app khác, app không được kích hoạt, vì macOS 14 trở lên kích hoạt theo kiểu hợp tác. Kích hoạt app sẽ lấy tiêu điểm của người dùng. Do đó đèn giao thông và đoạn được chọn có màu xám; màu so trên artboard.
     - Khung lấy từ các điểm đo bố cục trong app (đo hàng, không đo thẻ), như ở (f) và (h).
 

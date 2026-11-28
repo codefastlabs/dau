@@ -228,7 +228,7 @@ Hiện tượng: [`docs/internal/Progress.md`](../Progress.md), Việc mở về
 - Ghi đè `init(server:delegate:client:)` để đọc bundle ID ngay khi IMK tạo controller cũng được, nhưng header không bảo đảm client đã sẵn sàng trả lời lúc đó [Suy luận]; phím đầu tiên là chỗ chắc hơn.
 - **Đo, theo thứ tự:**
   1. Offline: tách phần "kích hoạt khi cần" thành hàm thuần và test với client giả. Phím đến khi chưa có `activateServer` thì quy tắc gạch chân của app áp từ phím đó; `activateServer` đến sau thì không chạy lại hai lần.
-  2. App thật: cài lại bộ gõ (`scripts/dev/install-app.sh`), gõ ngay một từ ở Safari và Chrome đang mở, đọc log (`app=` khác `?`). Gộp vào lượt có cài bộ gõ sẵn. Bước 3 của kế hoạch M7 đã có ô đo việc này khi Sparkle cập nhật.
+  2. App thật: cài lại bộ gõ (`scripts/dev/install-app.sh`), gõ ngay một từ ở Safari và Chrome đang mở, đọc log (`app=` khác `?`). Gộp vào lượt có cài bộ gõ sẵn.
 - **Đối chiếu:** thêm một lời gọi `bundleIdentifier()` mỗi controller, không theo phím. N3 giới hạn lời gọi khi gõ (`insertText`, `selectedRange`, đọc chữ); lời gọi này một lần mỗi phiên như ở `activateServer` hiện nay. Không trái quyết định nào; đổi [`docs/internal/Architecture.md`](../Architecture.md) mục "Input mode, quy tắc theo app, cài đặt" ("Bundle ID lấy từ client lúc `activateServer`").
 
 ### 4.6 Cursor trả vị trí theo từ

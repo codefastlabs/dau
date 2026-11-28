@@ -124,7 +124,7 @@ Bundle ID mà bộ gõ thật sự nhận có thể khác cột trên, ví dụ 
 
 ### 4.2 Gõ
 
-- Với ứng dụng có trong `scripts/selftest/typing/run.sh`, script tự gõ. Đầu script ghi ứng dụng nào được hỗ trợ, câu mẫu và đáp án, các tuỳ chọn (`--delay`, `--keys`, `--underline`, `--source`, `--busy`…), cách mở và đọc chữ và các quyền cần cấp. Script chiếm màn hình, nên phiên chính chạy nó theo chế độ quyền của Claude Code (CLAUDE.md, mục "Điều phối").
+- Với ứng dụng có trong `scripts/selftest/typing/run.sh`, script tự gõ. Đầu script ghi ứng dụng nào được hỗ trợ, câu mẫu và đáp án, các tuỳ chọn (`--delay`, `--keys`, `--underline`, `--source`, `--busy`…), cách mở và đọc chữ và các quyền cần cấp. Script chiếm màn hình; chạy nó theo chế độ quyền của Claude Code (CLAUDE.md, mục "Điều phối").
 - Về nhịp, 120 ms gần với gõ thường; 5, 10 và 20 ms dùng để tìm ngưỡng phím dồn; `--busy` dùng cho trang bận (M6).
 - Đối chứng là Telex của Apple trong cùng điều kiện (`--source`), theo [`scripts/CLAUDE.md`](../../scripts/CLAUDE.md) mục "Đo độ đúng khi gõ".
 - Với ứng dụng khác, gõ tay (tốc độ bình thường, rồi gõ nhanh hết sức) và ghi rõ cách thử ở mục 5.

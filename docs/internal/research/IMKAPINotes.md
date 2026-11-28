@@ -41,16 +41,16 @@ Những gì tài liệu và header chính thức của Apple nói về các API 
 
 ## Kết nối của IMKServer và sandbox
 
-Câu hỏi (M7 bước 1c): bộ gõ có sandbox có cần ngoại lệ `com.apple.security.temporary-exception.mach-register.global-name` cho tên trong `InputMethodConnectionName` không. Đo ngày 17/11/2026 trên máy M1 (M1 Pro), macOS 27.2.
+Câu hỏi: bộ gõ có sandbox có cần ngoại lệ `com.apple.security.temporary-exception.mach-register.global-name` cho tên trong `InputMethodConnectionName` không. Đo ngày 17/11/2026 trên máy M1 (M1 Pro), macOS 27.2.
 
 **Kết luận:**
 
 - Không có ngoại lệ thì `IMKServer` không đăng ký được tên kết nối: ngoại lệ là đường duy nhất sandbox cho phép tên `<bundle ID>_Connection` (mục 1, 2 bên dưới).
 - Trên macOS 27.2, app không nối vào Dấu qua tên đó mà qua endpoint XPC mà `IMKServer` gửi cho `imklaunchagent` (mục 5). `IMKServer` vẫn gửi endpoint khi đăng ký tên hỏng (mục 4). Vì vậy bỏ ngoại lệ có thể vẫn gõ được trên 27.2. [Suy luận]
-- Chưa biết: hệ thống còn tra tên ở bước nào khác không (lúc chạy bộ gõ, lúc nối lại sau khi bộ gõ thoát). Cũng chưa biết macOS 14–26 (D1 (Nền tảng)) có đi đường XPC không. Chỉ gõ thật trả lời được: trên 27.2 ở bước 3 của kế hoạch M7; các bản cũ hơn khi có máy.
+- Chưa biết: hệ thống còn tra tên ở bước nào khác không (lúc chạy bộ gõ, lúc nối lại sau khi bộ gõ thoát). Cũng chưa biết macOS 14–26 (D1 (Nền tảng)) có đi đường XPC không. Chỉ gõ thật trả lời được: trên 27.2; các bản cũ hơn khi có máy.
 - Không tìm thấy tài liệu Apple nói IMK cần hay không cần ngoại lệ này. Trang Temporary Exception Entitlements chỉ nói: với App Sandbox, đăng ký động một dịch vụ Mach toàn cục thất bại trừ khi khai ngoại lệ này; trang không nhắc bộ gõ. Chỉ App Store đòi giải trình ngoại lệ (notarize không xét, [`docs/internal/research/InputMethodInstall.md`](InputMethodInstall.md) mục 7). [Apple]
 - Bỏ ngoại lệ không giúp notarize; nó chỉ bớt một tên Mach mà bộ gõ được đăng ký. Đổi lại, mỗi lần bộ gõ khởi chạy có một lần sandbox từ chối và một dòng log "*Failed* to register NSConnection name" của IMK.
-- **Dấu giữ ngoại lệ** (phiên chính chốt 17/11/2026): bỏ không được gì, còn rủi ro trên các bản macOS chưa kiểm được thì có; mọi bộ gõ mã nguồn mở có sandbox gặp được đều giữ.
+- **Dấu giữ ngoại lệ** (chốt 17/11/2026): bỏ không được gì, còn rủi ro trên các bản macOS chưa kiểm được thì có; mọi bộ gõ mã nguồn mở có sandbox gặp được đều giữ.
 
 **Bằng chứng:**
 
