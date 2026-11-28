@@ -7,6 +7,7 @@ import supportersFile from "../../../Apps/Dau/Resources/Supporters.json" with { 
 import appcastXml from "#site/appcast.xml?raw";
 import type { Locale } from "#i18n/Locale";
 import { releasesUrl } from "#Links";
+import type { VietQRAccount } from "#data/VietQR";
 import { parseAppcast, selectItem, type AppcastItem } from "#data/Appcast";
 import checksums from "#data/Checksums.json" with { type: "json" };
 import distribution from "#data/Distribution.json" with { type: "json" };
@@ -73,7 +74,15 @@ export const homebrewCask: boolean = distribution.homebrewCask;
 export const githubSponsors: boolean = distribution.githubSponsors;
 
 /** The account the VietQR code pays into, as the code itself encodes it (D39). */
-export const vietQR: { recipient: string; bank: string } = distribution.vietQR;
+export const vietQR: VietQRAccount & { recipient: string; bank: string } = distribution.vietQR;
+
+/**
+ * Where the Apple Developer account goal stands (D39): the page shows the status only, never
+ * amounts. Once funded, `registeredOn` is the day (`YYYY-MM-DD`) the account was registered.
+ */
+export const appleDeveloperAccount = distribution.appleDeveloperAccount as
+  | { status: "fundraising" }
+  | { status: "funded"; registeredOn: string };
 
 const measurements = measurementsFile as {
   engineTests: EngineTests | null;

@@ -263,7 +263,7 @@ export const en = {
   contribute: {
     eyebrow: "Contribute",
     title: "Help make Dấu better.",
-    lead: "Dấu is open source and completely free. If Dấu helps you, you can pitch in however suits you. None of it is required.",
+    lead: "Dấu is open source, made by one person, and completely free. If Dấu helps you, you can pitch in however suits you. None of it is required.",
     handTitle: "Lend a hand",
     reportTitle: "Report a problem",
     reportText:
@@ -277,22 +277,49 @@ export const en = {
     shareTitle: "Tell people you know",
     shareText: "Share this page with friends and colleagues, or star Dấu on GitHub.",
     donateEyebrow: "Donate",
-    donateTitle: "Buy the Dấu team a coffee",
+    donateTitle: "Say thanks to the person who makes Dấu",
     donateText:
-      "Dấu stays completely free whether you donate or not. The end of this section shows what donations have paid for.",
-    vietQRAlt: "VietQR code for a bank transfer",
-    vietQRTitle: "Bank transfer in Vietnam",
+      "Dấu is completely free whether you donate or not: no paid version, no locked features, no ads. If Dấu makes typing Vietnamese easier for you, you can send a thank-you. The money goes straight to the person who makes Dấu, as thanks for the work; part of it pays Dấu’s costs.",
+    donateFree: "Send as much as you like, or nothing at all.",
+    goalLabel: "First goal",
+    goalRaising: "Raising funds",
+    goalFunded: "Fully funded, registered on ",
+    goalTitle: "Apple Developer account (99 USD a year)",
+    goalText:
+      "With this account, Apple signs and notarizes Dấu. Everyone who downloads it can open it right away, without the Gatekeeper steps in the Download section.",
+    goalNote:
+      "This page shows only the status, never amounts. Money already spent is listed at the end of this section.",
+    abroadLabel: "From outside Vietnam",
+    sponsorsButton: "Support the maker of Dấu on GitHub Sponsors",
+    sponsorsNote:
+      "GitHub Sponsors accepts international cards or PayPal. The money also goes to the person who makes Dấu.",
+    vietQRTitle: "Bank transfer in Vietnam with VietQR",
+    vietQRIntro:
+      "Pick the amount you’d like to send and the QR code will already hold it. Scan it with a Vietnamese banking app and you’re done.",
+    amountLegend: "Amount",
+    amountLabel: "Or type another amount (₫)",
+    amountPlaceholder: "e.g. 75,000",
+    amountHint:
+      "Send as much as you like. If you pick nothing, type the amount in your banking app.",
+    nameLabel: "Name to show in the thank-you (optional)",
+    namePlaceholder: "e.g. Nguyễn An",
+    nameHint:
+      "This goes into the transfer message without accents, because banks accept only plain letters. Leave it empty and Dấu won’t name you.",
+    vietQRAlt: "VietQR code for the bank transfer",
+    vietQRDownload: "Download QR code",
     vietQRRecipient: "Recipient",
     vietQRBank: "Bank",
-    vietQRNote:
-      "Scan the code with a Vietnamese banking app. To be named under Thanks, put the name you want shown in the transfer message.",
-    vietQRDownload: "Download the QR image",
-    sponsorsButton: "Donate via GitHub Sponsors",
-    sponsorsNote: "GitHub Sponsors accepts international cards or PayPal.",
+    vietQRAmount: "Amount",
+    vietQRAmountNone: "Type it in your banking app",
+    vietQRMemo: "Transfer message",
+    vietQRMemoNone: "Empty",
+    vietQRFoot: "The code is made in your browser. The amount and name you type are sent nowhere.",
     thanksTitle: "Thank you",
     thanksText:
-      "Thanks to everyone who reported problems, contributed code, or donated. Supporters’ names also appear in the Dấu app under Updates & Support, and in the notes of the releases they helped make.",
+      "The names of everyone who reported problems, contributed code, or donated to Dấu. Thank you for helping make Dấu. Supporters’ names also appear in the Dấu app under Updates & Support, and in the notes of the releases they helped make.",
     supportersLabel: "Supporters",
+    invite:
+      "Want to see your name here? Put it in the transfer message, or sponsor publicly on GitHub Sponsors.",
     consent:
       "Dấu lists your name only if you agree. Sponsoring publicly on GitHub Sponsors counts as agreeing. For a VietQR transfer, put the name you want shown in the transfer message; Dấu never shows the name on the account that sent the money. Dấu shows no amounts and no rankings.",
     expensesTitle: "What donations have paid for",

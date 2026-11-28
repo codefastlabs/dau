@@ -681,7 +681,7 @@ Với VNI, chữ số sau âm tiết hợp lệ thành dấu ("U23" → "Ủ", "
 - **Người ủng hộ tự chọn số tiền.** Mã VietQR trên trang mang sẵn số tiền và nội dung người ủng hộ chọn, sinh ngay trên trình duyệt, không gọi dịch vụ ngoài (D45 (Trang web)). Không có số tiền gợi ý mặc định nào được chọn sẵn.
 - Trang tải về có liên kết "Ủng hộ dự án" ở chân trang.
 - Trang Cập nhật & hỗ trợ của app có hàng "Ủng hộ dự án" với nút "Ủng hộ…" mở mục Góp sức của trang web trong trình duyệt.
-- Người dùng mở tài khoản Sponsors của tổ chức `codefastlabs` và tài khoản ngân hàng nhận chuyển khoản. Người dùng lo phần thuế, pháp lý, vì đây là việc cần tài khoản.
+- Người dùng mở tài khoản Sponsors của tổ chức `codefastlabs` và tài khoản ngân hàng nhận chuyển khoản. `codefastlabs` là tài khoản của chính người làm Dấu, nên tiền qua Sponsors cũng đến người làm Dấu. Người dùng lo phần thuế, pháp lý, vì đây là việc cần tài khoản.
 - **Ghi nhận người ủng hộ.** Dấu ghi công người ủng hộ ở bốn chỗ:
   - Trang Cập nhật & hỗ trợ của app có mục "Người ủng hộ" liệt kê tên. Danh sách đi kèm bản phát hành, như danh sách tương thích (D7 (Cập nhật và loại bản dựng)); app không tải danh sách qua mạng.
   - Mục Góp sức của trang web có phần Cảm ơn hiện cùng danh sách đó.

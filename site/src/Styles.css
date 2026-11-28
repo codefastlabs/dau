@@ -79,6 +79,14 @@
     outline-offset: 3px;
     border-radius: 8px;
   }
+  input:focus-visible {
+    outline: 3px solid var(--color-ink-soft);
+    outline-offset: 3px;
+  }
+  /* The support card's left column sits on Ink; its link needs a light ring. */
+  .on-ink a:focus-visible {
+    outline-color: var(--color-paper);
+  }
 }
 
 @layer components {

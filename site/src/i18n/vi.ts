@@ -262,7 +262,7 @@ export const vi = {
   contribute: {
     eyebrow: "Góp sức",
     title: "Cùng làm Dấu tốt hơn.",
-    lead: "Dấu là dự án mã nguồn mở, miễn phí trọn vẹn. Nếu Dấu giúp ích cho bạn, bạn có thể góp một tay theo cách mình thấy hợp, không cách nào bắt buộc.",
+    lead: "Dấu là dự án mã nguồn mở, do một người làm và miễn phí trọn vẹn. Nếu Dấu giúp ích cho bạn, bạn có thể góp một tay theo cách mình thấy hợp, không cách nào bắt buộc.",
     handTitle: "Góp công",
     reportTitle: "Báo lỗi",
     reportText:
@@ -276,22 +276,49 @@ export const vi = {
     shareTitle: "Giới thiệu cho người quen",
     shareText: "Gửi trang này cho bạn bè và đồng nghiệp hoặc gắn sao cho Dấu trên GitHub.",
     donateEyebrow: "Ủng hộ",
-    donateTitle: "Mời nhóm làm Dấu một ly cà phê",
+    donateTitle: "Gửi lời cảm ơn đến người làm Dấu",
     donateText:
-      "Dấu vẫn miễn phí trọn vẹn dù bạn có ủng hộ hay không. Cuối mục này ghi tiền ủng hộ đã dùng vào việc gì.",
+      "Dấu miễn phí trọn vẹn dù bạn có ủng hộ hay không: không bản trả phí, không khoá tính năng, không quảng cáo. Nếu Dấu giúp bạn gõ tiếng Việt dễ hơn, bạn có thể gửi một lời cảm ơn. Tiền đến thẳng người làm Dấu, như lời cảm ơn cho công sức; một phần dùng cho chi phí của Dấu.",
+    donateFree: "Gửi bao nhiêu tuỳ bạn, hoặc không gửi cũng không sao.",
+    goalLabel: "Mục tiêu đầu tiên",
+    goalRaising: "Đang gây quỹ",
+    goalFunded: "Đã đủ, đăng ký ngày ",
+    goalTitle: "Tài khoản Apple Developer (99 USD/năm)",
+    goalText:
+      "Có tài khoản này, bản Dấu được Apple ký và notarize. Ai tải Dấu cũng mở được ngay, không phải qua các bước Gatekeeper ở mục Tải về.",
+    goalNote: "Trang chỉ ghi trạng thái, không ghi số tiền. Khoản đã chi nằm ở cuối mục này.",
+    abroadLabel: "Từ nước ngoài",
+    sponsorsButton: "Ủng hộ người làm Dấu qua GitHub Sponsors",
+    sponsorsNote:
+      "GitHub Sponsors nhận thẻ quốc tế hoặc PayPal. Khoản ủng hộ cũng đến người làm Dấu.",
+    vietQRTitle: "Chuyển khoản trong nước bằng VietQR",
+    vietQRIntro:
+      "Chọn số tiền bạn muốn gửi, mã QR sẽ mang sẵn số tiền đó. Quét bằng ứng dụng ngân hàng là xong.",
+    amountLegend: "Số tiền",
+    amountLabel: "Hoặc nhập số tiền khác (₫)",
+    amountPlaceholder: "Ví dụ: 75.000",
+    amountHint:
+      "Chọn hoặc nhập bao nhiêu tuỳ bạn. Chưa chọn thì bạn tự nhập số tiền trong ứng dụng ngân hàng.",
+    nameLabel: "Tên muốn hiện trong lời cảm ơn (không bắt buộc)",
+    namePlaceholder: "Ví dụ: Nguyễn An",
+    nameHint:
+      "Tên này được ghi vào nội dung chuyển khoản, không có dấu vì ngân hàng chỉ nhận chữ không dấu. Để trống thì Dấu không nêu tên bạn.",
     vietQRAlt: "Mã VietQR để chuyển khoản",
-    vietQRTitle: "Chuyển khoản trong nước",
+    vietQRDownload: "Tải mã QR",
     vietQRRecipient: "Người nhận",
     vietQRBank: "Ngân hàng",
-    vietQRNote:
-      "Quét mã bằng ứng dụng ngân hàng. Muốn có tên trong phần Cảm ơn, bạn ghi tên muốn hiện vào nội dung chuyển khoản.",
-    vietQRDownload: "Tải ảnh mã QR",
-    sponsorsButton: "Ủng hộ qua GitHub Sponsors",
-    sponsorsNote: "GitHub Sponsors nhận thanh toán bằng thẻ quốc tế hoặc PayPal.",
+    vietQRAmount: "Số tiền",
+    vietQRAmountNone: "Bạn nhập trong ứng dụng ngân hàng",
+    vietQRMemo: "Nội dung chuyển khoản",
+    vietQRMemoNone: "Để trống",
+    vietQRFoot:
+      "Mã được tạo ngay trên trình duyệt của bạn. Số tiền và tên bạn nhập không gửi đi đâu.",
     thanksTitle: "Cảm ơn",
     thanksText:
-      "Cảm ơn những người đã báo lỗi, góp mã và ủng hộ Dấu. Tên người ủng hộ cũng hiện ở trang Cập nhật & hỗ trợ của ứng dụng Dấu và trong ghi chú của bản phát hành mà họ góp phần làm ra.",
+      "Tên của những người đã báo lỗi, góp mã và ủng hộ Dấu. Cảm ơn các bạn đã cùng làm nên Dấu. Tên người ủng hộ cũng hiện ở trang Cập nhật & hỗ trợ của ứng dụng Dấu và trong ghi chú của bản phát hành mà họ góp phần làm ra.",
     supportersLabel: "Người ủng hộ",
+    invite:
+      "Muốn thấy tên mình ở đây? Ghi tên vào nội dung chuyển khoản, hoặc ủng hộ công khai qua GitHub Sponsors.",
     consent:
       "Dấu chỉ nêu tên khi bạn đồng ý. Ủng hộ qua GitHub Sponsors ở chế độ công khai là đồng ý. Chuyển khoản VietQR thì ghi tên bạn muốn hiện vào nội dung chuyển khoản; Dấu không bao giờ nêu tên chủ tài khoản đã chuyển. Dấu không ghi số tiền và không xếp hạng.",
     expensesTitle: "Tiền ủng hộ đã dùng vào việc gì",
