@@ -1,6 +1,6 @@
 # Lộ trình
 
-Tài liệu này liệt kê các mốc từ khung dự án tới bản phát hành, tiêu chí xong của từng mốc và những việc tồn đọng chưa gắn mốc. Trạng thái của mốc đang làm và các bước còn lại nằm ở [`docs/internal/Progress.md`](Progress.md). Nhật ký, kế hoạch đã xong và số đo của từng mốc nằm ở `docs/internal/history/LogM#.md`.
+Tài liệu này cho người phát triển Dấu khi cần biết mốc nào đã xong, mốc nào tới và điều kiện xong của từng mốc. Nó liệt kê các mốc từ khung dự án tới bản phát hành, tiêu chí xong của từng mốc và những việc tồn đọng chưa gắn mốc. Trạng thái của mốc đang làm và các bước còn lại nằm ở [`docs/internal/Progress.md`](Progress.md). Nhật ký, kế hoạch đã xong và số đo của từng mốc nằm ở `docs/internal/history/LogM#.md`.
 
 ## Tiêu chí đóng mốc
 
@@ -111,4 +111,4 @@ Mục đích của M10 là để người dùng biết và học được cách 
 ## Tồn đọng chưa gắn mốc
 
 - Làm phần ghi nhận người ủng hộ theo D39 (Ủng hộ dự án): file danh sách tên trong repo, mục "Người ủng hộ" ở trang Cập nhật & hỗ trợ (`docs/internal/UI.md`) và dòng cảm ơn trong ghi chú phát hành (thêm vào `docs/internal/Releasing.md` khi làm). Phần trên trang web thuộc M8 (`docs/internal/Website.md`, mục Góp sức).
-- Phần ma trận tương thích còn lại ([`docs/internal/Compatibility.md`](Compatibility.md), mục 7: các app chưa đo, bài click hay bấm mũi tên rồi gõ tiếp và tự sửa chính tả của macOS) làm sau beta đầu tiên. Người thử báo lỗi thay vì đo trước; cách này chốt ngày 13/11/2026.
+- Phần ma trận tương thích còn lại ([`docs/internal/Compatibility.md`](Compatibility.md), mục 7: các app chưa đo, bài click hay bấm mũi tên rồi gõ tiếp và tự sửa chính tả của macOS) làm sau beta đầu tiên. Người thử báo lỗi thay vì đo trước.

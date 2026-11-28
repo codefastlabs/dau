@@ -1,5 +1,7 @@
 # Tổng quan
 
+Trang này cho người mới tới Dấu: Dấu là gì, đang ở đâu, tiếp theo là gì và các quyết định chính. Mỗi mục dẫn tới tài liệu có chi tiết.
+
 ## Dấu là gì
 
 Dấu là bộ gõ tiếng Việt miễn phí, mã nguồn mở (GPLv3), chỉ dành cho macOS. Dấu cài vào macOS như một bàn phím và thay chữ tại chỗ qua InputMethodKit, không giả lập phím Backspace. Engine viết từ đầu bằng Swift.
@@ -45,4 +47,4 @@ Danh sách đầy đủ nằm ở [mục lục của `Decisions.md`](Decisions.m
 - [README](../README.md) giới thiệu Dấu và cách cài.
 - [CONTRIBUTING](../CONTRIBUTING.md) ghi cách build và chạy test.
 - [`Decisions.md`](Decisions.md) là sổ quyết định, nguồn chuẩn cho mọi quy tắc.
-- [`internal/`](README.md#tài-liệu-làm-việc--docsinternal) là lớp làm việc của Claude và các agent. Theo dõi dự án không cần đọc thư mục này.
+- [`internal/`](README.md#tài-liệu-làm-việc--docsinternal) là tài liệu cho người phát triển Dấu (người góp mã, người bảo trì và agent làm việc trên repo): tra cứu, nghiên cứu và lịch sử. Theo dõi dự án không cần đọc thư mục này.

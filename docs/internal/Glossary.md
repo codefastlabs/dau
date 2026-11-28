@@ -1,6 +1,6 @@
 # Bảng thuật ngữ Anh–Việt
 
-Bảng này ghi thuật ngữ dùng trong chuỗi giao diện của Dấu (String Catalog, D41 (Ngôn ngữ giao diện)), để câu tiếng Anh và câu tiếng Việt gọi một thứ bằng cùng một từ ở mọi màn. Câu tiếng Anh theo thuật ngữ Apple tiếng Anh, còn câu tiếng Việt theo thuật ngữ Apple tiếng Việt (D38 (Chữ trên giao diện)). Từ mới phải được thêm vào đây trước khi viết câu dùng nó. Mục "Từ dễ hiểu hai nghĩa" áp dụng cả cho tài liệu. Lệnh `scripts/check-l10n/check.sh` kiểm mọi khoá có đủ bản `en` và `vi`.
+Bảng này cho người viết chuỗi giao diện và tài liệu tiếng Việt. Nó ghi thuật ngữ dùng trong chuỗi giao diện của Dấu (String Catalog, D41 (Ngôn ngữ giao diện)), để câu tiếng Anh và câu tiếng Việt gọi một thứ bằng cùng một từ ở mọi màn. Câu tiếng Anh theo thuật ngữ Apple tiếng Anh, còn câu tiếng Việt theo thuật ngữ Apple tiếng Việt (D38 (Chữ trên giao diện)). Từ mới phải được thêm vào đây trước khi viết câu dùng nó. Mục "Từ dễ hiểu hai nghĩa" áp dụng cả cho tài liệu. Lệnh `scripts/check-l10n/check.sh` kiểm mọi khoá có đủ bản `en` và `vi`.
 
 ## Không dịch
 

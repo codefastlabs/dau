@@ -1,5 +1,7 @@
 # Tài liệu
 
+Trang này là mục lục của thư mục `docs/`: người mới tới tìm tài liệu để đọc, người phát triển Dấu tìm tài liệu tra cứu, nghiên cứu và lịch sử.
+
 ## Đọc
 
 | Tài liệu | Nội dung |
@@ -11,7 +13,7 @@
 
 ## Tài liệu làm việc — `docs/internal/`
 
-Thư mục `docs/internal/` là lớp tài liệu làm việc của Claude và các agent: tài liệu tra cứu, nghiên cứu và lịch sử. Theo dõi dự án không cần đọc lớp này. Luật ghi và luật viết nằm ở [`CLAUDE.md`](../CLAUDE.md) mục "Nguồn chuẩn" và [`docs/CLAUDE.md`](CLAUDE.md).
+Thư mục `docs/internal/` là tài liệu cho người phát triển Dấu (người góp mã, người bảo trì và agent làm việc trên repo): tra cứu, nghiên cứu và lịch sử. Theo dõi dự án không cần đọc lớp này. Luật ghi và luật viết nằm ở [`CLAUDE.md`](../CLAUDE.md) mục "Nguồn chuẩn" và [`docs/CLAUDE.md`](CLAUDE.md).
 
 ### Tra cứu
 

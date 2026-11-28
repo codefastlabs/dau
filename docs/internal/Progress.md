@@ -1,6 +1,6 @@
 # Tiến độ
 
-File này ghi trạng thái của các mốc đang làm. Nhật ký của mỗi mốc nằm ở `docs/internal/history/LogM#.md`; các mốc và tiêu chí ở [`docs/internal/Roadmap.md`](Roadmap.md).
+File này ghi trạng thái hiện tại của dự án: mốc đang làm, việc đang chờ, việc tiếp theo và việc mở. Người phát triển Dấu đọc nó đầu tiên để biết dự án đang ở đâu. Nhật ký của mỗi mốc nằm ở `docs/internal/history/LogM#.md`; các mốc và tiêu chí ở [`docs/internal/Roadmap.md`](Roadmap.md).
 
 ## Trạng thái hiện tại
 
@@ -14,9 +14,9 @@ Không có.
 
 - Đóng M7: viết tóm tắt ở đầu [`LogM7.md`](history/LogM7.md).
 - Kiểm toán M8 theo phạm vi diff rồi đóng mốc. Các bước khác của M8 đã xong ([`LogM8.md`](history/LogM8.md)).
-- Bốn ô chữ trong app để sang beta 2 (chốt 28/11): câu gợi ý của D20, câu thay cho "[Phím tắt hệ thống]", nhãn trợ năng của sidebar và onboarding, "Enter" hay "Return".
+- Bốn ô chữ trong app để sang beta 2: câu gợi ý của D20, câu thay cho "[Phím tắt hệ thống]", nhãn trợ năng của sidebar và onboarding, "Enter" hay "Return".
 - Tài liệu trong `docs/internal/research/` và `docs/internal/history/` chưa viết lại theo D44.
-- Chuẩn bị offline phần chẩn đoán việc mở 2–4, rồi gộp vào một lượt chạy chiếm màn hình.
+- Chẩn đoán việc mở 2–4 (WebStorm, Cursor, Safari trang bận): phần tính được offline làm bằng test đơn vị, phần còn lại đo trên app thật trong một lần chạy chiếm màn hình.
 
 ## Việc mở
 

@@ -1,6 +1,6 @@
 # Xử lý sự cố
 
-Tài liệu này ghi các sự cố đã gặp khi dùng và khi phát triển Dấu, nguyên nhân đã xác định và cách xử lý. `scripts/dev/doctor.sh` tự kiểm phần lớn các mục dưới đây.
+Tài liệu này cho người dùng Dấu và người phát triển khi gặp sự cố. Nó ghi các sự cố đã gặp khi dùng và khi phát triển Dấu, nguyên nhân đã xác định và cách xử lý. `scripts/dev/doctor.sh` tự kiểm phần lớn các mục dưới đây.
 
 ## Khi dùng
 
