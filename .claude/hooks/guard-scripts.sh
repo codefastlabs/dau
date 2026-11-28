@@ -1,12 +1,12 @@
 #!/bin/zsh
 # PreToolUse hook (Bash): subagents never run the repo scripts that take over the screen or
-# change the installed Dấu (CLAUDE.md, section "Điều phối"); only the main session does.
+# change the installed Dấu (CLAUDE.md, section "Điều phối"); only the orchestrating agent does.
 # Side effects: none
 #
-# Only what Claude Code cannot do itself: its permission rules apply to the main session and
-# to subagents alike, and a subagent's `disallowedTools` removes all of Bash, not one command.
-# Whether the main session asks the user first is Claude Code's permission mode, so the
-# main session's calls pass here untouched.
+# Only what Claude Code cannot do itself: its permission rules apply to the orchestrating
+# agent and to subagents alike, and a subagent's `disallowedTools` removes all of Bash, not
+# one command. Whether Claude Code asks the maintainer before the orchestrating agent's calls
+# is its permission mode, so those calls pass here untouched.
 #
 # For a subagent's call (the hook input has agent_id), splits the command into simple
 # commands (on ; && || | & and parentheses). When one of them runs a script listed in the
@@ -14,8 +14,8 @@
 # is guarded for that simple command's arguments, the call is blocked with exit 2.
 # Reading a script (cat, grep, sed) is not running it and passes. Not a lock: a script
 # run after `cd` into its own folder is not seen.
-# The table is explicit: a new script whose "# Side effects:" line disturbs the user
-# must be added to it by hand.
+# The table is explicit: a new script whose "# Side effects:" line disturbs whoever is using
+# the Mac must be added to it by hand.
 set -uo pipefail
 setopt extendedglob
 
@@ -23,8 +23,8 @@ input=$(cat)
 cmd=$(jq -r '.tool_input.command // empty' <<< "$input")
 agent=$(jq -r '.agent_id // empty' <<< "$input")
 [[ -z $cmd ]] && exit 0
-# The main session runs every script; whether the user is asked first is Claude Code's
-# permission mode (Manual asks, Bypass permissions does not), not this hook.
+# The orchestrating agent runs every script; whether the maintainer is asked first is
+# Claude Code's permission mode (Manual asks, Bypass permissions does not), not this hook.
 [[ -z $agent ]] && exit 0
 
 root=${CLAUDE_PROJECT_DIR:-${0:A:h:h:h}}
@@ -80,5 +80,5 @@ done
 source "$root/scripts/lib/log.sh"
 log_error "Chặn: subagent không chạy script chiếm màn hình hay đổi bản Dấu đã cài (CLAUDE.md, mục \"Điều phối\"):"
 log_hint "${(@)blocked}"
-log_hint "Ghi vào mục 4 của báo cáo để phiên chính chạy."
+log_hint "Ghi vào mục 4 của báo cáo để agent điều phối chạy."
 exit 2

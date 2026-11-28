@@ -1,6 +1,6 @@
 # Script và đo độ đúng khi gõ
 
-Viết script: [`scripts/README.md`](README.md) (mục "Ngôn ngữ", "Đầu ra", tác dụng phụ). Ai được chạy script nào: [`CLAUDE.md`](../CLAUDE.md) gốc, mục "Điều phối".
+Trang này là luật cho agent và người góp mã khi viết script và khi đo độ đúng khi gõ. Viết script: [`scripts/README.md`](README.md) (mục "Ngôn ngữ", "Đầu ra", tác dụng phụ). Ai được chạy script nào: [`CLAUDE.md`](../CLAUDE.md) gốc, mục "Điều phối".
 
 ## Đo độ đúng khi gõ
 
@@ -16,4 +16,4 @@ Viết script: [`scripts/README.md`](README.md) (mục "Ngôn ngữ", "Đầu ra
 - Bước kiểm tự nó cũng là phép đo: phím gửi dồn, chữ gạch chân chưa chốt hay một từ thử không phải tiếng Việt đều cho kết quả sai về bộ gõ.
 - Chạy thẳng ô phân biệt được các giả thuyết, kèm đối chứng, thay vì cả ma trận.
 - Chạy trọn một app (mọi nhịp, mọi lượt, đối chứng) rồi mới sang app khác, để app sai được xử lý ngay ở ô đó. Trong một app, các điều kiện đem so với nhau (tải, chế độ) vẫn xen kẽ qua các lượt. Ngoại lệ: `load/heavy.sh` gõ mọi app trong mỗi pha tải, vì mỗi pha phải chờ tải tăng lên và các pha theo thứ tự rảnh, tải, tải, rảnh. Ghi giờ chạy từng app cạnh số đo; một app sai trong khi app chạy trước nó đúng thì chạy lại ngay một lượt ở app vừa đúng, cùng điều kiện, để loại trừ máy đổi tải giữa chừng.
-- Mọi thứ cần để dựng lại một lượt đo (chuỗi phím, đáp án, lệnh) nằm trong repo, không trong thư mục tạm. Log của lượt đo thì không (`CLAUDE.md` gốc, ý "Repo là công khai").
+- Mọi thứ cần để dựng lại một phép đo (chuỗi phím, đáp án, lệnh) nằm trong repo, không trong thư mục tạm. Log của phép đo thì không (`CLAUDE.md` gốc, ý "Repo là công khai").

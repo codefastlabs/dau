@@ -1,6 +1,6 @@
 # Scripts
 
-Công cụ dòng lệnh để build, cài, kiểm và đo Dấu. Ai được chạy script nào: [CLAUDE.md](../CLAUDE.md), mục "Điều phối".
+Công cụ dòng lệnh để build, cài, kiểm và đo Dấu. Trang này dành cho người góp mã và agent khi viết hay chạy script, gồm thư mục nào chứa gì, phần đầu của mỗi script, nghĩa của từng tác dụng phụ và cách script in ra terminal. Ai được chạy script nào: [CLAUDE.md](../CLAUDE.md), mục "Điều phối".
 
 ## Thư mục
 
@@ -38,14 +38,14 @@ File `.swift` trong `scripts/` là công cụ do một script `.sh` biên dịch
 | `installs input method` | thay bộ gõ trong `~/Library/Input Methods` (script không tự chép: Dấu.app vừa cài thay nó, D37 (Cài bộ gõ)) |
 | `installs app` | chép Dấu.app vào `/Applications` và đăng ký với LaunchServices |
 | `kills processes` | dừng tiến trình đang chạy (bộ gõ, Dấu.app, app do script tự mở) |
-| `takes the screen` | mở app, gõ phím hoặc bấm chuột tự động: người dùng không dùng máy được trong lúc chạy |
+| `takes the screen` | mở app, gõ phím hoặc bấm chuột tự động: người đang dùng máy không dùng được máy trong lúc chạy |
 | `changes input source` | chọn lại nguồn đầu vào hoặc bỏ Dấu khỏi nguồn đầu vào |
 | `changes user settings` | ghi `defaults`, cài đặt App Group của người dùng hoặc tệp cài đặt của app khác (script tự trả lại khi xong, trừ khi ghi khác; ví dụ `typing/run.sh` với `webstorm`: `trusted-paths.xml` và `recentProjects.xml` của WebStorm, chỉ trả lại khi script tự mở WebStorm) |
 | `deletes data` | xoá hoặc chuyển vào Thùng rác dữ liệu, bộ cài của Dấu |
 | `network` | gọi tới máy chủ ngoài (tải một trang, một file) và không đổi gì ở đó; chỉ ghi file tạm |
 | `changes GitHub` | tạo hoặc đổi thứ trên GitHub (bản nháp phát hành) bằng tài khoản đang đăng nhập `gh` |
 
-Hook `.claude/hooks/guard-scripts.sh` canh các script có tác dụng phụ làm phiền người dùng (mọi từ ngoài `none`, `builds`, `writes repo files`), theo bảng ghi rõ trong hook (script nào, với đối số nào): subagent gọi thì bị chặn; phiên chính chạy được. Có hỏi người dùng trước hay không là do chế độ quyền của Claude Code (`CLAUDE.md`, mục "Điều phối"). Hook không đọc dòng `# Side effects:`: đổi tác dụng phụ của một script thì sửa cả bảng ấy.
+Hook `.claude/hooks/guard-scripts.sh` canh các script có tác dụng phụ làm phiền người đang dùng máy (mọi từ ngoài `none`, `builds`, `writes repo files`), theo bảng ghi rõ trong hook (script nào, với đối số nào): subagent gọi thì bị chặn; agent điều phối chạy được. Claude Code có hỏi người bảo trì trước hay không là do chế độ quyền của nó (`CLAUDE.md`, mục "Điều phối"). Hook không đọc dòng `# Side effects:`: đổi tác dụng phụ của một script thì sửa cả bảng ấy.
 
 ## Ngôn ngữ
 

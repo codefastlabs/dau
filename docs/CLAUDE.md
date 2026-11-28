@@ -1,6 +1,6 @@
 # Viết tài liệu
 
-Luật cho mọi tài liệu của repo: `docs/`, README và CONTRIBUTING ở gốc, `.claude/`. Hai luật áp cho mọi thay đổi nằm ở [`CLAUDE.md`](../CLAUDE.md) gốc, mục "Viết tài liệu". Luật thứ nhất là đổi mã thì sửa tài liệu trong cùng commit, luật thứ hai là tự soát trước khi commit. Mỗi sự kiện ghi ở đâu thì xem mục "Nguồn chuẩn" cũng ở file gốc đó.
+Trang này là luật viết cho mọi tài liệu của repo (`docs/`, README và CONTRIBUTING ở gốc, `.claude/`), dành cho agent và người góp mã khi viết hay sửa tài liệu. Hai luật áp cho mọi thay đổi nằm ở [`CLAUDE.md`](../CLAUDE.md) gốc, mục "Viết tài liệu". Luật thứ nhất là đổi mã thì sửa tài liệu trong cùng commit, luật thứ hai là tự soát trước khi commit. Mỗi sự kiện ghi ở đâu thì xem mục "Nguồn chuẩn" cũng ở file gốc đó.
 
 Tài liệu mục nhanh hơn mã, vì không có test nào đỏ khi nó sai. Các luật dưới đây giữ cho nó ít, đúng và theo kịp mã.
 

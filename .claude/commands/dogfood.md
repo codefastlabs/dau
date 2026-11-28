@@ -1,8 +1,8 @@
 ---
-description: Phiên chính tự gõ tiếng Việt bằng Dấu như người dùng thật trong app thật, tìm chỗ khó chịu khi gõ
+description: Agent điều phối tự gõ tiếng Việt bằng Dấu như người dùng thật trong app thật, tìm chỗ khó chịu khi gõ
 disable-model-invocation: true
 ---
-Lượt "gõ như người thật" (dogfood). Phạm vi tuỳ chọn: $ARGUMENTS (app, chủ đề, thời lượng). Không có thì chọn theo mục "Chọn app" bên dưới.
+Lệnh này cho agent điều phối gõ tiếng Việt bằng Dấu như người thật (dogfood) trong app thật. Đây là một lần chạy chiếm màn hình. Phạm vi tuỳ chọn: $ARGUMENTS (app, chủ đề, thời lượng). Không có thì chọn theo mục "Chọn app" bên dưới.
 
 ## Mục đích
 
@@ -29,16 +29,16 @@ Mỗi ô gõ thử cả hai chế độ, cùng đoạn văn, cùng chuỗi phím
 
 ## Trước khi chạy (không chiếm màn hình)
 
-1. `scripts/dev/dau-version.sh`: biết bộ gõ đã cài là bản nào. Mặc định gõ bằng bản dùng hằng ngày, bản Release của commit mới nhất trên `main` (CLAUDE.md "Dọn sau mỗi lần chạy"); script báo chưa phải bản mới nhất thì cài bản đó trước (trên `main`, cây sạch: `git pull --ff-only` rồi `scripts/dev/install-app.sh`). Lượt này cần bản khác (bản Debug, bản thử) thì gộp vào cùng lượt chạy và cài lại bản dùng hằng ngày khi dọn.
+1. `scripts/dev/dau-version.sh`: biết bộ gõ đã cài là bản nào. Mặc định gõ bằng bản dùng hằng ngày, bản Release của commit mới nhất trên `main` (CLAUDE.md "Dọn sau mỗi lần chạy"); script báo chưa phải bản mới nhất thì cài bản đó trước (trên `main`, cây sạch: `git pull --ff-only` rồi `scripts/dev/install-app.sh`). Lượt này cần bản khác (bản Debug, bản thử) thì gộp vào cùng lần chạy và cài lại bản dùng hằng ngày khi dọn.
 2. Soạn sẵn văn bản sẽ gõ (mục "Văn bản") và kế hoạch app, ghi vào `build/dogfood/<ngày>/plan.md`. Mỗi đoạn có: chữ muốn ra, chuỗi phím Telex sẽ gõ (kể cả lỗi cố ý và chỗ sửa), app và ô gõ.
-3. Báo người dùng một dòng: "bắt đầu, khoảng N phút, dùng các app …", rồi chạy ngay; có hỏi trước hay không là do chế độ quyền của Claude Code (CLAUDE.md, mục "Điều phối").
+3. Báo người bảo trì một dòng: "bắt đầu, khoảng N phút, dùng các app …", rồi chạy ngay; có hỏi trước hay không là do chế độ quyền của Claude Code (CLAUDE.md, mục "Điều phối").
 
 ## Chọn app
 
 Ưu tiên app người dùng gõ hằng ngày và ô gõ đa dạng, mỗi lượt 2–3 ô (mỗi ô gõ hai chế độ), không cả ma trận:
 - ô gõ AppKit dài: Notes (ghi chú mới, xoá khi xong), Mail (thư mới, không điền người nhận, không bao giờ gửi);
 - trình duyệt: ô văn bản và ô contenteditable của trang thử cục bộ (như `typing/run.sh`), thanh địa chỉ Chrome (gõ rồi Esc, không Return);
-- trình soạn thảo mã: VS Code tài liệu chưa lưu (comment, chuỗi, commit message), có gợi ý tự động bật. Mở file có sẵn thì đọc `workbench.editorAssociations` trong cài đặt của người dùng trước: loại file gắn với trình xem (như `.md` mở bằng Markdown preview) không có ô gõ, phải mở lại bằng Command Palette › "Reopen Editor With…" › "Text Editor"; chụp ảnh xác nhận ô soạn thảo trước chùm phím đầu;
+- trình soạn thảo mã: VS Code tài liệu chưa lưu (comment, chuỗi, commit message), có gợi ý tự động bật. Mở file có sẵn thì đọc `workbench.editorAssociations` trong User Settings của VS Code trước: loại file gắn với trình xem (như `.md` mở bằng Markdown preview) không có ô gõ, phải mở lại bằng Command Palette › "Reopen Editor With…" › "Text Editor"; chụp ảnh xác nhận ô soạn thảo trước chùm phím đầu;
 - terminal: Ghostty, dòng lệnh không bao giờ Return;
 - ô ngắn: ô tìm kiếm Finder hoặc ô tìm (⌘F) trong app.
 
@@ -75,12 +75,12 @@ Biết giới hạn của cách làm: phím từ System Events không hẳn là 
 
 ## Dọn
 
-Như CLAUDE.md, "Dọn sau mỗi lần chạy": xoá chữ đã gõ, đóng cửa sổ không lưu (ở Notes thì xoá ghi chú, ở Mail thì chọn "Don't Save"), khôi phục clipboard và nguồn đầu vào, trả danh sách quy tắc theo app của Dấu về như trước lượt, xoá `build/dogfood/` sau khi chép phần cần giữ và cài lại bản dùng hằng ngày (`scripts/dev/install-app.sh --no-build`) nếu lượt này đã cài bản khác. Báo người dùng lúc bắt đầu, lúc xong và đã dọn gì.
+Như CLAUDE.md, "Dọn sau mỗi lần chạy": xoá chữ đã gõ, đóng cửa sổ không lưu (ở Notes thì xoá ghi chú, ở Mail thì chọn "Don't Save"), khôi phục clipboard và nguồn đầu vào, trả danh sách quy tắc theo app của Dấu về như trước lượt, xoá `build/dogfood/` sau khi chép phần cần giữ và cài lại bản dùng hằng ngày (`scripts/dev/install-app.sh --no-build`) nếu lượt này đã cài bản khác. Báo người bảo trì lúc bắt đầu, lúc xong và đã dọn gì.
 
 ## Sau lượt gõ
 
 1. Bảng quan sát, mỗi hàng: app và ô; chế độ (thay tại chỗ, gạch chân); đang làm gì; phím đã gõ; muốn ra; ra gì; lặp lại được không; Telex của Apple ra gì; mức độ (sai chữ, phải sửa tay, chỉ khó chịu).
 2. Ghi bảng vào nhật ký của mốc (`docs/internal/history/LogM#.md`) dưới mục có nhãn "Quan sát khi gõ tự nhiên", không rút kết luận (CLAUDE.md, "Bản thử không phải kết luận"). Chuỗi phím của các hàng đáng theo chép vào repo cùng hàng đó.
 3. Hàng lặp lại được và Telex của Apple ra đúng: tái hiện offline trước (test engine với chuỗi phím đó), không được thì một lệnh `typing/run.sh --keys … --expect …`; rồi đề xuất cách sửa (CLAUDE.md, "Sửa lỗi trước, đường lui sau"), đối chiếu `docs/Decisions.md`.
-4. Hàng là hành vi đúng theo một quyết định nhưng vẫn khó chịu: nêu quyết định đó và đề xuất cho người dùng; không tự sửa `Decisions.md`.
+4. Hàng là hành vi đúng theo một quyết định nhưng vẫn khó chịu: nêu quyết định đó và đề xuất cho người bảo trì; không tự sửa `Decisions.md`.
 5. Thao tác gõ nào xuất hiện nhiều lần mà `typing/run.sh --keys` chưa diễn tả được (nhấp đúp, ⌥⌫, ⌘Z, dán, chuyển app) thì ghi vào đề xuất, chưa xây công cụ khi chưa có lỗi cần nó.
