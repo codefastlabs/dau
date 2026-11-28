@@ -17,69 +17,41 @@
 
 ---
 
-### Không phải đánh đổi khi gõ tiếng Việt
+Người gõ tiếng Việt trên Mac thường phải chọn một trong hai đường. Bộ gõ có sẵn của macOS còn những chỗ gõ chưa đúng. Bộ gõ bên thứ ba đòi quyền can thiệp vào hệ thống rồi xoá và gõ lại chữ bằng phím giả. Dấu đặt dấu đúng chính tả và cài vào macOS như một bàn phím, nên bạn không phải chọn.
 
-Người gõ tiếng Việt trên Mac thường phải chọn một trong hai đường. Đường thứ nhất là dùng bộ gõ có sẵn của macOS và chịu những chỗ bộ gõ này gõ chưa đúng. Đường thứ hai là cài một bộ gõ của bên thứ ba. Khi đó người dùng phải cấp cho bộ gõ quyền can thiệp vào hệ thống và để bộ gõ xoá rồi gõ lại chữ bằng phím giả. Dấu ra đời để người gõ không phải chọn như vậy. Dấu đặt dấu đúng chính tả và cài vào macOS như một bàn phím, giống mọi bàn phím có sẵn của máy.
+- **Đúng chính tả.** Dấu có ba kiểu gõ là Telex, VNI và Telex đơn giản. Bạn chọn kiểu đặt dấu mới (hoà, thuý) hoặc kiểu cũ (hòa, thúy). Khi một từ đã sai chính tả, Dấu ngừng biến đổi từ đó chứ không đoán thay bạn.[^1] Trong một lượt gõ thử 60 câu văn xuôi trên Safari và Chrome, Dấu gõ đúng 677 trên 678 từ.[^2]
+- **Gõ phím dấu ở đâu trong từ cũng được.** Chuỗi `tuongw` ra "tương", chuỗi `hoaf` ra "hoà". Dấu thanh tự dời về đúng chỗ khi bạn gõ thêm nguyên âm.[^3]
+- **Thêm dấu cho từ đã gõ.** Gõ `ej` ngay sau từ "viet" đã gõ sẽ ra "việt". Phím ⌫ xoá chữ cái cuối và đặt lại dấu, ví dụ "hoà" thành "hò".[^4]
+- **Gõ câu xen tiếng Anh mà không chuyển bàn phím.** Từ nào không phải âm tiết tiếng Việt hợp lệ thì Dấu trả lại đúng các phím bạn đã gõ khi từ kết thúc, không cần từ điển. Gõ đúp phím dấu giữ chữ gốc, ví dụ `carr` ra "car".[^5]
+- **Cài như một bàn phím.** Dấu nằm trong Cài đặt hệ thống › Bàn phím › Nguồn đầu vào như bàn phím ABC. Bạn chuyển Việt/Anh bằng phím tắt hay menu nguồn đầu vào của macOS và không phải cấp quyền Trợ năng. Dấu thay chữ tại chỗ qua API nhập liệu của Apple, không giả lập phím Backspace.[^6]
+- **Chữ bạn gõ không rời khỏi máy.** Phần gõ chữ chạy trong sandbox của macOS và không có quyền mạng. Dấu không gửi dữ liệu sử dụng nào đi. Bản cài chính thức không ghi phím bạn bấm, lúc bạn gõ hay ứng dụng bạn dùng.[^7]
+- **Không làm lại việc macOS đã làm.** Muốn gõ tắt cả cụm từ, bạn dùng Thay thế văn bản của macOS. Dấu không có bảng mã cũ, quảng cáo hay bản trả phí. Mọi quy tắc gõ và lý do nằm trong [`docs/Decisions.md`](docs/Decisions.md).
 
-### Đúng chính tả, theo kiểu đặt dấu mới hay cũ
+## Cài bản beta
 
-Dấu có ba kiểu gõ là Telex, VNI và Telex đơn giản. Dấu thanh luôn tự vào đúng nguyên âm theo chính tả. Bạn chọn được kiểu đặt dấu mới (hoà, thuý) hoặc kiểu cũ (hòa, thúy). Khi một từ đã sai chính tả, Dấu ngừng biến đổi từ đó chứ không đoán thay bạn.[^1] Trong một lượt gõ thử 60 câu văn xuôi tiếng Việt hiện đại trên Safari và Chrome, Dấu gõ đúng 677 trên 678 từ.[^2]
+Bản beta đầu tiên `v0.1.0-beta.1` ra ngày 28/11/2026. Bạn tải DMG ở [dau.codefastlabs.com](https://dau.codefastlabs.com) hoặc cài bằng Homebrew:
 
-### Gõ phím dấu ở đâu trong từ cũng được
+```sh
+brew install --cask codefastlabs/tap/dau
+```
 
-Bạn không cần gõ phím dấu ngay sau chữ cái mang dấu. Chuỗi `tuongw` ra "tương", còn chuỗi `hoaf` ra "hoà". Khi bạn gõ thêm nguyên âm, dấu thanh tự dời về đúng chỗ.[^3]
+Bản beta ký bằng tài khoản Apple Developer miễn phí và Apple chưa notarize nó, nên Gatekeeper chặn lần mở đầu tiên. Trang tải về ghi cách cho phép mở. Dấu nhắm tới macOS 14 trở lên, nhưng tới nay mới kiểm trên macOS 27 với máy Apple silicon và macOS 15 với máy Intel.[^8] Các ứng dụng đã thử và giới hạn đã biết nằm ở [`docs/internal/Compatibility.md`](docs/internal/Compatibility.md).
 
-### Thêm dấu cho từ đã gõ
-
-Bạn có thể đặt con trỏ ngay sau một từ đã gõ không dấu rồi gõ phím dấu. Dấu sẽ thêm dấu vào từ đó, ví dụ gõ thêm `ej` sau `viet` sẽ ra "việt". Khi bạn bấm ⌫, Dấu xoá chữ cái cuối và đặt lại dấu theo phần vần còn lại, ví dụ "hoà" thành "hò".[^4]
-
-### Gõ câu xen tiếng Anh mà không chuyển bàn phím
-
-Bạn có thể gõ một câu xen tiếng Anh như "Sếp vừa gửi email về buổi meeting chiều nay" mà không phải chuyển bàn phím. Khi một từ kết thúc mà không phải âm tiết tiếng Việt hợp lệ, Dấu trả lại đúng các phím bạn đã gõ. Dấu làm được điều đó mà không cần từ điển. Muốn giữ chữ gốc ngay giữa từ thì bạn gõ đúp phím dấu, ví dụ gõ `carr` để được "car".[^5]
-
-### Cài vào macOS như một bàn phím
-
-Dấu cài vào macOS như một bàn phím, giống bàn phím ABC hay bộ gõ tiếng Việt có sẵn của máy. macOS gọi chung các bàn phím và bộ gõ này là nguồn đầu vào. Danh sách của chúng nằm ở Cài đặt hệ thống › Bàn phím › Nguồn đầu vào. Dấu không phải một ứng dụng chạy riêng bên ngoài để chặn phím bạn gõ. Bạn chuyển giữa tiếng Việt và tiếng Anh như chuyển giữa các bàn phím khác, bằng phím tắt của macOS hoặc bằng menu nguồn đầu vào. Menu này mở ra khi bạn bấm vào biểu tượng của bàn phím đang dùng ở góc phải thanh menu. Bạn cũng không phải cấp quyền Trợ năng (Accessibility).[^6] Dấu thay chữ tại chỗ qua API nhập liệu của Apple, không giả lập phím Backspace.
-
-### Chữ bạn gõ không rời khỏi máy
-
-Bộ gõ nào cũng thấy mọi chữ bạn gõ, từ tin nhắn riêng tới tài liệu công việc. Vì vậy Dấu được dựng để không mang được chữ đó đi đâu. Phần gõ chữ của Dấu chạy trong vùng cách ly của macOS (sandbox) và không được phép kết nối mạng, nên tự nó không mở được kết nối nào ra ngoài. Dấu không gửi dữ liệu sử dụng nào đi. Bản cài chính thức không ghi lại phím bạn bấm, thời điểm bạn gõ hay ứng dụng bạn đang dùng.[^7]
-
-### Không làm lại việc macOS đã làm
-
-Việc nào macOS đã làm thì Dấu để macOS làm. Muốn gõ tắt cả cụm từ thì macOS đã có mục Thay thế văn bản (Text Replacement). Muốn chuyển ngôn ngữ thì macOS đã có phím tắt nguồn đầu vào. Dấu không có bảng mã cũ, không có quảng cáo và không có bản trả phí. Mọi quy tắc gõ cùng lý do của từng quy tắc ghi trong [`docs/Decisions.md`](docs/Decisions.md).
-
----
-
-## Sắp ra mắt
-
-Dấu chưa có bản cài để tải về. Dấu nhắm tới macOS 14 trở lên, nhưng tới nay mới chạy thử trên macOS 27.2 với máy Apple silicon và macOS 15.8.1 với máy Intel. Bản beta đầu tiên chỉ hứa những điều đã kiểm chứng.[^8] Các mốc phát triển ghi ở [`docs/internal/Roadmap.md`](docs/internal/Roadmap.md). Các ứng dụng đã thử và các giới hạn còn lại ghi ở [`docs/internal/Compatibility.md`](docs/internal/Compatibility.md).
+Để báo lỗi gõ, bạn mở issue trên GitHub và ghi tên ứng dụng, kiểu gõ cùng chuỗi phím đã gõ. Đừng dán nội dung riêng tư vào issue.
 
 ## Dành cho nhà phát triển
 
-Cách build, cách cài bộ gõ bằng Apple ID cá nhân và cách chạy các bộ test ghi ở [CONTRIBUTING.md](CONTRIBUTING.md). Riêng test của engine thì bạn chạy được mà không cần Apple ID, bằng lệnh sau:
-
-```sh
-swift test --package-path Packages/DauEngine
-```
-
-Các tài liệu sau giúp bạn tìm hiểu thêm về dự án:
-- Kiến trúc, cấu trúc thư mục và luồng xử lý một phím mô tả ở [`docs/internal/Architecture.md`](docs/internal/Architecture.md).
-- Bản thiết kế của mọi màn hình nằm ở [`docs/canvas/README.md`](docs/canvas/README.md).
-- Mục lục mọi tài liệu kỹ thuật và nghiên cứu nằm ở [`docs/README.md`](docs/README.md).
-- Luật làm việc cho công cụ phát triển (Claude Code) nằm ở [CLAUDE.md](CLAUDE.md).
-
-Để báo lỗi gõ, bạn mở một issue trên GitHub và ghi tên ứng dụng bị lỗi, kiểu gõ đang dùng (Telex, VNI hay Telex đơn giản) và chuỗi phím đã gõ. Đừng dán thông tin hay nội dung riêng tư vào phần mô tả lỗi.
+Cách build, cài bằng Apple ID cá nhân và chạy test nằm ở [CONTRIBUTING.md](CONTRIBUTING.md). Dấu đang ở đâu, việc tiếp theo và các quyết định chính nằm ở [`docs/Overview.md`](docs/Overview.md). Thư mục [`docs/internal/`](docs/internal/) giữ chi tiết làm việc như kiến trúc, số đo, nghiên cứu và nhật ký.
 
 ## Giấy phép
 
-Dấu phát hành theo giấy phép GNU General Public License v3.0 (GPLv3). Toàn văn giấy phép nằm trong file [LICENSE](LICENSE).
+Dấu phát hành theo giấy phép GNU General Public License v3.0 (GPLv3). Toàn văn nằm trong [LICENSE](LICENSE).
 
-[^1]: Theo các quyết định D15 (Cài đặt mặc định), D29 (Telex đơn giản) và D30 (Kiểm tra chính tả). Các test `TonePlacementTests`, `VNITests` và `SpellingTests` của engine kiểm hành vi này. Các test nằm ở [`Packages/DauEngine/Tests`](https://github.com/codefastlabs/dau/tree/main/Packages/DauEngine/Tests).
-[^2]: Số này lấy từ một lượt đo ngày 09/11/2026 trên một máy chạy macOS 27.2, gõ Telex theo thứ tự chuẩn, mỗi phím cách nhau 30 ms. Từ sai duy nhất là "taxi" ra "tãi", vì "tãi" là âm tiết tiếng Việt hợp lệ và quyết định D4 (Từ nước ngoài) cho tiếng Việt thắng. Cách chấm không xét vị trí dấu thanh. Điều kiện đo và giới hạn của lượt đo nằm ở [`docs/internal/research/CompetitorComparison.md`](https://github.com/codefastlabs/dau/blob/main/docs/internal/research/CompetitorComparison.md), mục 1.
-[^3]: Theo quyết định D28 (Đặt dấu tự do). Test `TonePlacementTests` của engine kiểm hành vi này. Các test nằm ở [`Packages/DauEngine/Tests`](https://github.com/codefastlabs/dau/tree/main/Packages/DauEngine/Tests).
-[^4]: Theo các quyết định D20 (Thêm dấu cho từ đã gõ) và D32 (Backspace). Thêm dấu cho từ đã gõ không áp dụng ở ứng dụng mà người dùng bật gạch chân, theo quyết định D13 (Gạch chân là đường lui cuối cùng). Ghostty là một ví dụ, vì Dấu đề xuất bật gạch chân cho trình giả lập dòng lệnh này theo quyết định D43 (Ô bỏ qua vùng thay chữ). Các quyết định nằm ở [`docs/Decisions.md`](https://github.com/codefastlabs/dau/blob/main/docs/Decisions.md).
-[^5]: Theo các quyết định D4 (Từ nước ngoài) và D26 (Gõ đúp phím dấu). Trong cùng lượt đo với chú thích [^2], Dấu xử lý đúng 184 trên 188 từ ở các câu trộn tiếng Việt và tiếng Anh. Với danh sách 105 từ tiếng Anh và từ khoá lập trình có chứa phím dấu của Telex, Dấu giữ nguyên 88 từ, xử lý sai 7 từ và có 10 từ trùng với một âm tiết tiếng Việt hợp lệ. Ở các ứng dụng bật tự sửa chính tả của macOS, hệ thống có thể sửa từ vừa gõ sau khi bạn bấm phím cách. Hệ thống làm vậy với mọi bộ gõ. Bạn hoàn tác được bằng ⌘Z. Số liệu nằm ở [`docs/internal/research/CompetitorComparison.md`](https://github.com/codefastlabs/dau/blob/main/docs/internal/research/CompetitorComparison.md), mục 1.
-[^6]: Theo quyết định D2 (Chuyển Việt/Anh) và nguyên tắc N4 (Không tự đổi cài đặt hệ thống). Dấu không xin quyền Trợ năng, vì thay chữ tại chỗ không cần quyền đó, kể cả ở Chrome, VS Code và Terminal. Nguồn nằm ở [`docs/Decisions.md`](https://github.com/codefastlabs/dau/blob/main/docs/Decisions.md), mục N4.
-[^7]: Theo nguyên tắc N2 (Bộ gõ không có quyền mạng) và quyết định D8 (Không telemetry). Hai mục này nằm ở [`docs/Decisions.md`](https://github.com/codefastlabs/dau/blob/main/docs/Decisions.md).
-[^8]: Theo quyết định D1 (Nền tảng) và nguyên tắc N5 (Chỉ hứa điều đã kiểm chứng). Hai mục này nằm ở [`docs/Decisions.md`](https://github.com/codefastlabs/dau/blob/main/docs/Decisions.md). Bản beta đầu tiên thuộc mốc M7 (Phát hành) trong [`docs/internal/Roadmap.md`](https://github.com/codefastlabs/dau/blob/main/docs/internal/Roadmap.md).
+[^1]: Theo D15 (Cài đặt mặc định), D29 (Telex đơn giản) và D30 (Kiểm tra chính tả). Test `TonePlacementTests`, `VNITests` và `SpellingTests` ở [`Packages/DauEngine/Tests`](https://github.com/codefastlabs/dau/tree/main/Packages/DauEngine/Tests) kiểm hành vi này.
+[^2]: Lượt đo ngày 09/11/2026 trên macOS 27.2, gõ Telex, mỗi phím cách nhau 30 ms, không chấm vị trí dấu thanh. Từ sai duy nhất là "taxi" ra "tãi", vì "tãi" là âm tiết hợp lệ và D4 (Từ nước ngoài) cho tiếng Việt thắng. Điều kiện và giới hạn: [`CompetitorComparison.md`](https://github.com/codefastlabs/dau/blob/main/docs/internal/research/CompetitorComparison.md), mục 1.
+[^3]: Theo D28 (Đặt dấu tự do), kiểm bằng `TonePlacementTests` ở [`Packages/DauEngine/Tests`](https://github.com/codefastlabs/dau/tree/main/Packages/DauEngine/Tests).
+[^4]: Theo D20 (Thêm dấu cho từ đã gõ) và D32 (Backspace). Thêm dấu cho từ đã gõ không áp ở ứng dụng bạn đã bật gạch chân (D13), như Ghostty mà Dấu đề xuất bật gạch chân (D43). Nguồn: [`docs/Decisions.md`](https://github.com/codefastlabs/dau/blob/main/docs/Decisions.md).
+[^5]: Theo D4 (Từ nước ngoài) và D26 (Gõ đúp phím dấu). Cùng lượt đo với [^2], Dấu xử lý đúng 184 trên 188 từ ở câu trộn tiếng Việt và tiếng Anh. Trong 105 từ tiếng Anh và từ khoá lập trình có phím dấu Telex, Dấu giữ nguyên 88 từ, sai 7 từ và 10 từ trùng âm tiết tiếng Việt hợp lệ. Ứng dụng bật tự sửa chính tả của macOS có thể sửa từ vừa gõ sau phím cách, với mọi bộ gõ. Bạn hoàn tác bằng ⌘Z. Số liệu: [`CompetitorComparison.md`](https://github.com/codefastlabs/dau/blob/main/docs/internal/research/CompetitorComparison.md), mục 1.
+[^6]: Theo D2 (Chuyển Việt/Anh) và N4 (Không tự đổi cài đặt hệ thống). Thay chữ tại chỗ không cần quyền Trợ năng, kể cả ở Chrome, VS Code và Terminal. Nguồn: [`docs/Decisions.md`](https://github.com/codefastlabs/dau/blob/main/docs/Decisions.md), mục N4.
+[^7]: Theo N2 (Bộ gõ không có quyền mạng) và D8 (Không telemetry) trong [`docs/Decisions.md`](https://github.com/codefastlabs/dau/blob/main/docs/Decisions.md).
+[^8]: Theo D1 (Nền tảng) và N5 (Chỉ hứa điều đã kiểm chứng) trong [`docs/Decisions.md`](https://github.com/codefastlabs/dau/blob/main/docs/Decisions.md).
