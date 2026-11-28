@@ -6,6 +6,15 @@
         <description>Bản cập nhật của Dấu, bộ gõ tiếng Việt cho macOS.</description>
         <language>vi</language>
         <item>
+            <title>0.1.0</title>
+            <pubDate>Sat, 28 Nov 2026 15:56:22 +0000</pubDate>
+            <sparkle:channel>beta</sparkle:channel>
+            <sparkle:version>7610</sparkle:version>
+            <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/codefastlabs/dau/releases/download/v0.1.0-beta.1/Dau-0.1.0-beta.1.dmg" length="5929095" type="application/octet-stream" sparkle:edSignature="wyIh3bPe2zuEfpwAU5M1fpsntoVWupG/IY1zpkraMCWg6wpG3oxS19HYwbY1S7W8Mq4D0wcOlS8zoBg98VfSDA=="/>
+        </item>
+        <item>
             <title>0.0.1</title>
             <pubDate>Sat, 28 Nov 2026 03:28:41 +0000</pubDate>
             <sparkle:channel>beta</sparkle:channel>
