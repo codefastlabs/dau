@@ -95,13 +95,13 @@ Theo kế hoạch M8 mục 2 bên dưới.
 
 Tag; CI dựng bản nháp; kiểm DMG, `summary.txt` và `check-build.sh`. Publish: trang bản phát hành ghi rõ bản chưa notarize, cách mở qua Gatekeeper và việc bản sau sẽ tự cập nhật. Chép `appcast.xml` và `Checksums.json` vào `site/`, commit cùng phần dữ liệu trang rồi push, theo thứ tự của `docs/Releasing.md` (appcast chỉ lên sau khi DMG đã công bố). Rồi kiểm triển khai (kế hoạch M8 mục 2).
 
-### Bước 8 — Cask Homebrew
+### Bước 8 — Cask Homebrew: tap và cask có từ 28/11, cask trỏ vào `v0.0.1-beta.2`; còn trỏ sang `v0.1.0-beta.1` sau bước 7 và chạy lại `brew install`
 
 Tạo `codefastlabs/homebrew-tap` với cask `dau`. Kiểm Homebrew bản hiện tại xử lý app chưa notarize thế nào; câu trên trang và trong cask phải đúng theo kết quả đó. Chạy `brew install --cask codefastlabs/tap/dau`, rồi cài lại bản dùng hằng ngày.
 
 ### Bước 9 — Gỡ bản thử và đóng phần beta
 
-Gỡ mục 0.0.1 khỏi `site/appcast.xml` trước; đợi `scripts/release/check-site-appcast.sh` đạt rồi mới xoá hai bản phát hành và tag 0.0.1. Kiểm toán theo phạm vi diff, tóm tắt, chuyển nhật ký và kế hoạch M7 sang `docs/history/`.
+Cask phải trỏ sang `v0.1.0-beta.1` trước khi gỡ. Gỡ mục 0.0.1 khỏi `site/appcast.xml` trước; đợi `scripts/release/check-site-appcast.sh` đạt rồi mới xoá hai bản phát hành và tag 0.0.1. Kiểm toán theo phạm vi diff, tóm tắt, chuyển nhật ký và kế hoạch M7 sang `docs/history/`.
 
 ## Kế hoạch M8
 
@@ -120,6 +120,7 @@ Nhật ký M0–M4 ở `docs/history/LogM0ToM4.md` (kèm bảng số đo M1–M3
 
 - 28/11 — hai bản thử trên CI, ký Personal Team: `v0.0.1-beta.1` (build 7490, `e85f3f0`) và `v0.0.1-beta.2` (build 7510, `9aa9bc5`) dựng đạt ngay lần đầu, `check-build.sh --signed --team M58DANM3ZP` đạt trên app trong DMG, appcast giữ mục cũ và thêm mục mới, SHA-256 khớp `Checksums.json`; công bố cả hai, `check-site-appcast.sh` đạt sau mỗi lần. DMG ký Apple Development bị Gatekeeper chặn lúc mở; sửa ở `bba5aa3` (DMG không ký), chi tiết `docs/research/ReleaseSigning.md` mục 3.3.
 - 28/11 — lượt chạy chiếm màn hình bước 4 (máy M3 Max, macOS 27.2.1, ngôn ngữ ưu tiên en-VN rồi vi-VN; Dấu đặt riêng tiếng Việt, tạm bỏ khi xem bản tiếng Anh). Điều kiện: `clean-dau.sh --yes` không xoá được container của bộ gõ và App Group (thiếu Full Disk Access), nên App Group giữ cài đặt cũ; cài từ ảnh đĩa không ký mang quarantine của Safari, vì DMG đã ký bị chặn. Kết quả: Gatekeeper và xác thực (Touch ID) theo `docs/research/ReleaseSigning.md` mục 3.3; onboarding bật Dấu không cần đăng xuất; App Group đạt (chọn VNI trong app chủ, `typing/run.sh` Chrome và Safari ra "Việt Nam tươi đẹp"); Sparkle cập nhật 7490 → 7510 qua "Kiểm tra bản mới…", bộ gõ được thay (cdhash đổi, build 7510), câu mẫu đạt ở Chrome và Safari ngay sau đó; VoiceOver (D17) và Tab qua trang Updates & Support đạt (mọi control, tên đúng); chế độ tối: sheet báo lỗi và cửa sổ DMG đúng, biểu tượng "V" cùng màu biểu tượng hệ thống (hình nền tối, chưa thấy thanh menu nền sáng); ma trận `settings-window/run.sh` với bản Debug `bba5aa3` đạt (235 + 15 + 28 hàng cửa sổ thật, 326 hàng ảnh), 45 giây; Mail, Notes, Telegram, Edge 158 đạt (`docs/Compatibility.md`); D20 ở Notion đạt 3/3 lượt hợp lệ ở 80 ± 30 ms, đối chứng Chrome đạt; Telex của Apple ở Chrome ra cùng chữ khi trang rảnh (1/1) và trang bận 80:100 (3/3), Dấu trang bận đạt (D11). Việc mở 6 (lần gõ đầu sau Sparkle) không đo được với bản Release (D8). Ô đếm `activate` và `source-changed-reset` theo đường chuyển nguồn bỏ ở lượt này: lần thử trong thanh địa chỉ Safari không ghi dòng nào, chưa chắc phím vào ô; đường menu và ⇄ cần script riêng, và kết quả không đổi beta. Dọn: bản Release `a1e4eb7` cài lại, cài đặt và thiết lập ngôn ngữ của Dấu trả lại, Edge giữ lại theo ý chủ dự án.
+- 28/11 — `brew install --cask codefastlabs/tap/dau` (Homebrew 7.0.17, bản 0.0.1 (7510), máy M3 Max): cài được, lần mở đầu bị Gatekeeper chặn như app từ DMG và qua được bằng "Open Anyway", chi tiết `docs/research/ReleaseSigning.md` mục 3.3. `brew uninstall` để lại bộ gõ. Dọn: bản Release `a1e4eb7` cài lại, tap bỏ, `brew developer off`.
 - 28/11 — quan sát chưa rõ: sau `clean-dau.sh --yes`, miền `com.codefastlabs.dau` quay lại với nội dung trước khi xoá (vị trí cửa sổ, `AppleLanguages`). Thử `rm` trên một miền giả thì `cfprefsd` nhận ra file đã xoá, nên giả thuyết "cfprefsd ghi lại bản trong bộ nhớ" chưa đứng; chưa sửa script.
 - 28/11 — lỗi của phép đo: Safari báo ô nhập của trang thử chưa có focus 2 lần liên tiếp rồi đạt; ô Notion dừng khi trang phía trước chưa có tên (Notion tiếng Việt, tiêu đề "Trang mới"), sửa ở `a1e4eb7`.
 
