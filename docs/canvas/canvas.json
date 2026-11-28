@@ -493,7 +493,7 @@
       "x": 2720,
       "y": 10954,
       "w": 390,
-      "h": 7189,
+      "h": 7246,
       "title": "Trang tải về – điện thoại, phần cuối (Tải về tới chân trang)"
     },
     "LandingMobileEnDownload.dc.html": {
@@ -502,8 +502,40 @@
       "x": 3190,
       "y": 10980,
       "w": 390,
-      "h": 7253,
+      "h": 7330,
       "title": "Trang tải về – điện thoại, phần cuối (tiếng Anh, Tải về tới chân trang)"
+    },
+    "ContributeChristmas.dc.html": {
+      "page": "website",
+      "x": 3660,
+      "y": 3600,
+      "w": 1280,
+      "h": 1217,
+      "title": "Thẻ ủng hộ – chủ đề Giáng sinh (15–26/12)"
+    },
+    "ContributeNewYear.dc.html": {
+      "page": "website",
+      "x": 5020,
+      "y": 3600,
+      "w": 1280,
+      "h": 1217,
+      "title": "Thẻ ủng hộ – chủ đề Tết Dương lịch (27/12–2/1)"
+    },
+    "ContributeTet.dc.html": {
+      "page": "website",
+      "x": 6380,
+      "y": 3600,
+      "w": 1280,
+      "h": 1250,
+      "title": "Thẻ ủng hộ – chủ đề Tết Nguyên đán (hai tuần trước mùng 1 tới hết mùng 6)"
+    },
+    "ContributeTetMobile.dc.html": {
+      "page": "website",
+      "x": 7740,
+      "y": 3600,
+      "w": 390,
+      "h": 2843,
+      "title": "Thẻ ủng hộ – chủ đề Tết Nguyên đán, điện thoại"
     }
   },
   "createdOnFiles": {
@@ -586,6 +618,15 @@
       "w": 240,
       "x": 0,
       "y": 4520
+    },
+    "row7": {
+      "kind": "title1",
+      "maxW": 4470,
+      "page": "website",
+      "text": "Chủ đề theo dịp cho thẻ ủng hộ",
+      "w": 240,
+      "x": 3660,
+      "y": 3360
     }
   },
   "order": [
@@ -649,7 +690,11 @@
     "LandingMobileEn.dc.html",
     "LandingMobileEnLower.dc.html",
     "LandingMobileEnDownload.dc.html",
-    "NotFound.dc.html"
+    "NotFound.dc.html",
+    "ContributeChristmas.dc.html",
+    "ContributeNewYear.dc.html",
+    "ContributeTet.dc.html",
+    "ContributeTetMobile.dc.html"
   ],
   "pages": [
     {

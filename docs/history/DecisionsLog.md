@@ -272,6 +272,8 @@ Lưu trữ cách từng nguyên tắc và quyết định trong `docs/Decisions.
 
 - 28/11/2026 (cùng D6): bằng chứng bản phát hành. Bản trước, nguyên văn: "Bằng chứng là chữ ký Developer ID."
 
+- 29/11/2026 (chủ dự án giao quyết định màu cho phiên chính): Son dùng thêm cho phong bao lì xì trong hình trang trí theo mùa của website; màu Vàng mai mới chỉ cho hình trang trí theo mùa (`docs/Brand.md`). Bản trước: "Màu Son chỉ dùng trong biểu tượng".
+
 ### D26. Gõ đúp phím dấu
 
 - Tên cũ: "Sau khi gõ đúp phím dấu".

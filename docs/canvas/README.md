@@ -106,3 +106,10 @@
 
 - [Trang 404 – hai ngôn ngữ cùng lúc (Website, quy tắc chung)](NotFound.png) · [nguồn](src/NotFound.dc.html)
 
+## Thẻ ủng hộ
+
+- [Thẻ ủng hộ – chủ đề Giáng sinh (15–26/12)](ContributeChristmas.png) · [nguồn](src/ContributeChristmas.dc.html)
+- [Thẻ ủng hộ – chủ đề Tết Dương lịch (27/12–2/1)](ContributeNewYear.png) · [nguồn](src/ContributeNewYear.dc.html)
+- [Thẻ ủng hộ – chủ đề Tết Nguyên đán (hai tuần trước mùng 1 tới hết mùng 6)](ContributeTet.png) · [nguồn](src/ContributeTet.dc.html)
+- [Thẻ ủng hộ – chủ đề Tết Nguyên đán, điện thoại](ContributeTetMobile.png) · [nguồn](src/ContributeTetMobile.dc.html)
+
