@@ -448,7 +448,7 @@
       "x": 0,
       "y": 4058,
       "w": 1280,
-      "h": 4903,
+      "h": 5253,
       "title": "Trang tải về – máy tính, phần dưới (Quyền riêng tư tới chân trang)"
     },
     "LandingEnLower.dc.html": {
@@ -457,7 +457,7 @@
       "x": 1360,
       "y": 4033,
       "w": 1280,
-      "h": 4900,
+      "h": 5228,
       "title": "Trang tải về – máy tính, phần dưới (tiếng Anh)"
     },
     "LandingMobileLower.dc.html": {
@@ -466,8 +466,8 @@
       "x": 2720,
       "y": 7188,
       "w": 390,
-      "h": 7878,
-      "title": "Trang tải về – điện thoại, phần dưới"
+      "h": 3646,
+      "title": "Trang tải về – điện thoại, phần dưới (Quyền riêng tư tới Hỏi đáp)"
     },
     "LandingMobileEnLower.dc.html": {
       "expand": "fill",
@@ -475,8 +475,8 @@
       "x": 3190,
       "y": 7227,
       "w": 390,
-      "h": 7704,
-      "title": "Trang tải về – điện thoại, phần dưới (tiếng Anh)"
+      "h": 3633,
+      "title": "Trang tải về – điện thoại, phần dưới (tiếng Anh, Quyền riêng tư tới Hỏi đáp)"
     },
     "NotFound.dc.html": {
       "expand": "fill",
@@ -486,6 +486,24 @@
       "w": 1280,
       "h": 720,
       "title": "Trang 404 – hai ngôn ngữ cùng lúc (Website, quy tắc chung)"
+    },
+    "LandingMobileDownload.dc.html": {
+      "expand": "fill",
+      "page": "website",
+      "x": 2720,
+      "y": 10954,
+      "w": 390,
+      "h": 5024,
+      "title": "Trang tải về – điện thoại, phần cuối (Tải về tới chân trang)"
+    },
+    "LandingMobileEnDownload.dc.html": {
+      "expand": "fill",
+      "page": "website",
+      "x": 3190,
+      "y": 10980,
+      "w": 390,
+      "h": 4841,
+      "title": "Trang tải về – điện thoại, phần cuối (tiếng Anh, Tải về tới chân trang)"
     }
   },
   "createdOnFiles": {
@@ -616,6 +634,7 @@
     "LandingLower.dc.html",
     "LandingMobile.dc.html",
     "LandingMobileLower.dc.html",
+    "LandingMobileDownload.dc.html",
     "ModelThreeWays.dc.html",
     "ModelKeyFlow.dc.html",
     "ModelTonePlacement.dc.html",
@@ -629,6 +648,7 @@
     "LandingEnLower.dc.html",
     "LandingMobileEn.dc.html",
     "LandingMobileEnLower.dc.html",
+    "LandingMobileEnDownload.dc.html",
     "NotFound.dc.html"
   ],
   "pages": [
