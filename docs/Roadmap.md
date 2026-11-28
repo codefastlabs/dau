@@ -49,12 +49,11 @@ Mục tiêu của M7 là đưa beta đầu tiên (tag `v0.1.0-beta.1`, D7 (Cập
 - M7 đo Gatekeeper, App Group và hộp thoại bật bộ gõ với bản phát hành ký Personal Team cài từ DMG mang quarantine. Hai câu hỏi mở về bản ký Developer ID chuyển sang mục "Chuyển sang Developer ID" bên dưới.
 - Trước khi phát hành, một người phải kiểm các điều sau:
   - VoiceOver và Tab ("Điều hướng bàn phím") đi được qua cửa sổ Cài đặt.
-  - VoiceOver đọc đúng tên "Dấu – Tiếng Việt" khi chuyển nguồn. Theo D17 (Trợ năng), hệ thống có đọc, nhưng tên đọc ra chưa được xác nhận.
   - Biểu tượng "V" trên thanh menu đơn sắc và đổi màu theo nền sáng hay tối.
   - Khi máy để tiếng Anh hẳn, menu app và tên "Dấu" trong Finder hiện đúng.
   - Các sheet hiện đúng ở chế độ tối.
   - Danh sách "+" của System Settings có Dấu; điều này kiểm bằng mắt.
-- Đường chuyển sang Developer ID có thiết kế và test offline trước beta đầu tiên (D7, ý "Chuyển danh tính ký"): app chủ mang cài đặt sang App Group mới, bản chủ thay bộ gõ của danh tính trước mà không hiện banner (D37 (Cài bộ gõ)), và kết luận đọc tài liệu Sparkle về việc đổi danh tính ký.
+- Đường chuyển sang Developer ID có thiết kế và test offline trước beta đầu tiên (D7, ý "Chuyển danh tính ký"): app chủ mang cài đặt sang App Group mới, bản chủ thay bộ gõ của danh tính trước mà không hiện banner (D37 (Cài bộ gõ)) và kết luận đọc tài liệu Sparkle về việc đổi danh tính ký.
 - M7 xong khi bản `v0.1.0-beta.1` có trên GitHub Releases, cài được từ DMG và bằng `brew install --cask codefastlabs/tap/dau`, Sparkle cập nhật được giữa hai bản thử và chọn được kênh, `dau.codefastlabs.com` phát appcast và cho tải DMG, tài liệu, canvas và trang không còn hứa notarize, đồng thời kiểm toán ĐẠT.
 
 ### Chuyển sang Developer ID
@@ -63,7 +62,7 @@ Việc này làm sau beta đầu tiên và phải xong trước bản chính th�
 - codefastlabs đăng ký Apple Developer Program, tạo chứng chỉ Developer ID Application và khoá App Store Connect API cho notarize, rồi nạp vào secret của GitHub ([`docs/Releasing.md`](Releasing.md), mục "Việc của người dùng").
 - Trước khi notarize, phiên làm việc rà entitlement của bộ gõ và giữ `temporary-exception.mach-register.global-name`. Lần rà gần nhất là ngày 17/11/2026, ghi ở [`docs/research/IMKAPINotes.md`](research/IMKAPINotes.md), mục "Kết nối của IMKServer và sandbox".
 - Beta đầu tiên ký Developer ID phải cập nhật được qua Sparkle từ một bản ký Personal Team trên máy thật, giữ cài đặt và không hiện banner "Cài lại". Lượt đó cũng đo việc app chủ của team mới thay bộ gõ của team cũ có bị bảo vệ App Management chặn không; nếu bị chặn thì bản Personal Team cuối cần khai `NSUpdateSecurityPolicy` cho Team ID mới ([`docs/research/ReleaseSigning.md`](research/ReleaseSigning.md)).
-- Lượt chuyển trả lời ba câu hỏi mở của [`docs/Decisions.md`](Decisions.md): hộp thoại App Group với bản ký Developer ID, hộp thoại và việc đăng xuất khi bật bộ gõ với bản ký Developer ID mang quarantine, và trạng thái bật của bộ gõ khi chữ ký đổi Team ID.
+- Lượt chuyển trả lời ba câu hỏi mở của [`docs/Decisions.md`](Decisions.md): hộp thoại App Group với bản ký Developer ID, hộp thoại và việc đăng xuất khi bật bộ gõ với bản ký Developer ID mang quarantine và trạng thái bật của bộ gõ khi chữ ký đổi Team ID.
 - Trang tải về và trang bản phát hành bỏ hướng dẫn Gatekeeper cho bản mới khi bản đó đã notarize.
 
 ### Sau beta đầu tiên

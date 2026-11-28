@@ -2,7 +2,7 @@
 
 Tài liệu này tả cách một bản Dấu ra đời, từ tag git tới DMG, bản cập nhật Sparkle và Homebrew. Các quyết định liên quan là D6 (Phát hành), D7 (Cập nhật và loại bản dựng) và D25 (Nhận diện). Kế hoạch mốc nằm ở [`docs/Progress.md`](Progress.md), mục "Kế hoạch M7".
 
-Bản phát hành có một danh tính ký tại mỗi thời điểm (D6). Hiện nay đó là chứng chỉ Apple Development của Personal Team `M58DANM3ZP`, và bản phát hành không notarize. Khi codefastlabs có tài khoản Apple Developer Program, bản phát hành chuyển sang ký Developer ID và notarize (mục "Chuyển sang Developer ID"). Cả hai đường dùng chung script và workflow; script chọn đường theo secret có mặt (mục "Chế độ ký").
+Bản phát hành có một danh tính ký tại mỗi thời điểm (D6). Hiện nay đó là chứng chỉ Apple Development của Personal Team `M58DANM3ZP`. Bản phát hành không notarize. Khi codefastlabs có tài khoản Apple Developer Program, bản phát hành chuyển sang ký Developer ID và notarize (mục "Chuyển sang Developer ID"). Cả hai đường dùng chung script và workflow; script chọn đường theo secret có mặt (mục "Chế độ ký").
 
 ```mermaid
 flowchart TD
@@ -177,7 +177,7 @@ flowchart TD
 
 1. Bảo đảm `main` đang xanh (workflow Test) và mọi thứ của bản này đã được commit.
 2. Chạy bài tải nặng của D42 (Ngưỡng hiệu năng) trên commit sẽ được tag: `scripts/selftest/load/heavy.sh` với bộ gõ bản Debug. Đây là lượt chạy chiếm màn hình, nên phiên chính chạy nó (`CLAUDE.md`, mục "Điều phối"). Chữ gõ ra phải đúng ở mọi ô và p99 cùng bộ nhớ phải nằm trong ngưỡng. Nếu không đạt thì không tag cho tới khi rõ nguyên nhân. Ghi số đo vào `site/src/data/Measurements.json`, trường `heavyLoad` (p99 và RSS cùng ngưỡng, bản dựng, máy, phiên bản macOS, ngày, commit đã đo, tên ngắn của các ứng dụng đã gõ thử trong `apps`; D42). Số ca test engine (`swift test --package-path Packages/DauEngine`) ghi vào trường `engineTests`. Trường `heavyLoad.sparkleVersion` là số build của bản sắp phát, ghi dạng chuỗi như `sparkle:version` của appcast, tức mười lần (số commit của HEAD cộng một) khi commit file này lên HEAD ("Số build" dưới đây). Commit file này lên `main`, đợi workflow Test đạt rồi tag đúng commit đó. Trang tải về chỉ hiện mục "Đo được" khi `sparkleVersion` khớp mục appcast mà trang đang cho tải, nên số đo của bản này không hiện cho bản khác. Hình dạng file: `docs/research/WebsiteStack.md`, mục "Dữ liệu lúc build".
-3. Tag và đẩy tag. Việc này dẫn tới công bố, nên cần chủ dự án đồng ý; kế hoạch M7 đã có sự đồng ý đó cho hai bản thử 0.0.1 và beta đầu tiên.
+3. Tag và đẩy tag. Việc này dẫn tới công bố, nên cần chủ dự án đồng ý trước mỗi lần tag.
 
    ```sh
    git tag v0.1.0-beta.1
@@ -244,7 +244,7 @@ sequenceDiagram
 Cask `dau` nằm ở repo công khai [`codefastlabs/homebrew-tap`](https://github.com/codefastlabs/homebrew-tap), file `Casks/dau.rb`. Người phát hành sửa nó sau khi công bố mỗi bản và sau khi trang đã phát appcast (bước 6 và 7 của đường beta), vì cask tải DMG từ GitHub Releases. Cask không có CI và không tự cập nhật; `brew livecheck --cask codefastlabs/tap/dau` cho biết bản công bố mới nhất.
 
 - **Trỏ vào bản nào (D6):** khi chưa có bản chính thức, vào beta mới nhất đã công bố. Khi đã có, chỉ vào bản chính thức. Cask chỉ quyết định bản cài lần đầu, vì `auto_updates true` làm `brew upgrade` không nâng bản; Sparkle nâng.
-- **Trường phải đổi mỗi lần:** `version` là tên tag bỏ chữ `v` (`0.0.1-beta.2`; `url` dựng từ `version`), và `sha256` là SHA-256 của DMG, lấy từ `site/src/data/Checksums.json` (khoá là số build) hoặc từ `shasum -a 256` trên DMG đã tải. Mọi trường khác giữ nguyên.
+- **Trường phải đổi mỗi lần:** `version` là tên tag bỏ chữ `v` (`0.1.0-beta.1`; `url` dựng từ `version`). `sha256` là SHA-256 của DMG, lấy từ `site/src/data/Checksums.json` (khoá là số build) hoặc từ `shasum -a 256` trên DMG đã tải. Mọi trường khác giữ nguyên.
 - **Khi chuyển sang Developer ID:** bản đã notarize thì bỏ `caveats` về Gatekeeper (`docs/research/ReleaseSigning.md` mục 2.4).
 - **Kiểm trước khi đẩy:** `brew style` và `brew audit --cask` trên cask đã tap. Không dùng `--new`: nó đòi ngưỡng nổi bật và bản không phải pre-release của `homebrew/cask`, không áp cho tap riêng.
 - **Gỡ:** cask chỉ khai `app` (D37), nên `brew uninstall` không gỡ bộ gõ ở `~/Library/Input Methods`; `caveats` bảo người dùng chọn "Uninstall…" trong Dấu trước. Cask không có `zap`, vì cài đặt của người dùng thuộc luồng gỡ của app (D16).
@@ -335,8 +335,8 @@ Bố cục (kích thước cửa sổ, vị trí biểu tượng, nền) nằm t
 - Sparkle trong bản phát hành đọc appcast, ghi kênh Beta, cập nhật 7490 → 7510; mã Sparkle đã ký lại chạy được; bản chủ thay bộ gõ sau khi Sparkle mở lại Dấu.
 - `check-site-appcast.sh` với trang thật trên `dau.codefastlabs.com`.
 - DMG ký Apple Development mà không notarize bị Gatekeeper chặn trước khi mở; ảnh đĩa không ký mang cùng quarantine thì mở ngay. Vì vậy bản Personal Team không ký DMG (`docs/research/ReleaseSigning.md` mục 3.3).
+- Đường DMG không ký trên CI, chạy ở `v0.1.0-beta.1` (build 7610).
 
 Chưa chạy thật:
-- Đường DMG không ký trên CI (sau bản sửa nói trên). Lần đầu là beta đầu tiên `v0.1.0-beta.1`.
 - Đường quảng bá (`promote-release.sh`). Script này cần một bản beta đã công bố trên GitHub để `gh release download`, để kiểm chữ ký trên tệp đã đổi tên và để tạo bản nháp. Lần đầu thấy nó chạy sẽ là lúc quảng bá beta cuối ký Developer ID: khi đó chạy `--dry-run` trước, rồi sửa script hay tài liệu này theo log. Đổi tên DMG không làm hỏng chữ ký hay vé notarize mới chỉ là suy luận từ cách hai thứ này gắn vào nội dung tệp. Phần bỏ thẻ kênh khỏi appcast đã chạy offline (`scripts/release/test-appcast.sh` và `generate_appcast --channel beta` thử trên một archive giả).
 - Notarize và staple, lần đầu khi chuyển sang Developer ID.

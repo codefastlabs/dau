@@ -290,7 +290,7 @@ Cho bước 1 của D14 (Onboarding). Bundle ID lấy từ `Info.plist` của b�
 ## 10. Câu hỏi còn mở
 
 ### 10.1 Các bản macOS khác và bản ký Developer ID
-Bật không đăng xuất và hộp thoại "Allow" mới đo trên macOS 27.2 với bản Debug và trên macOS 15.8.1 (máy Intel) với bản Release ký Apple Development (mục 1.2). Cần đo macOS 14, macOS 26 và bản ký Developer ID đã notarize (M7 (Phát hành)).
+Bật không đăng xuất và hộp thoại "Allow" mới đo trên macOS 27.2 với bản Debug và trên macOS 15.8.1 (máy Intel) với bản Release ký Apple Development (mục 1.2). Cần đo macOS 14, macOS 26 và bản ký Developer ID đã notarize (`docs/Roadmap.md`, mục "Chuyển sang Developer ID").
 
 ### 10.2 Vì sao System Settings không dựng lại được nguồn
 Nhật ký "Invalid value on inputSourceToBeEnabled" (Dấu 02/11/2026 trước D37, bản thử 03/11/2026) phù hợp với giả thuyết bộ đệm của System Settings chưa có nguồn (mục 1.6); không tìm thấy nguồn Apple.

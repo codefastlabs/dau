@@ -23,7 +23,7 @@ Việc mở, xếp theo ảnh hưởng tới chữ gõ ra (sai chữ, rồi chư
 5. Gỡ dần mô hình app trong test (`LateDocument`: bộ đệm Chromium, ảnh chụp kiểu Firefox) theo luật "Tính offline trước, không dựng mô hình app" ở `CLAUDE.md`: mỗi lần sửa phần mã liên quan, test dựa trên mô hình được thay bằng test đơn vị logic của Dấu cộng lượt đo app thật. `Origin.word` đã gỡ cùng bản sửa Cursor.
 6. Sau khi cài lại bộ gõ, app đang có ô nhập không gửi `activateServer` cho tiến trình bộ gõ mới: phím vẫn được xử lý nhưng bộ gõ không biết app (`app=?` trong log), nên quy tắc theo app (D5) và log theo app không áp tới lần kích hoạt sau (17/11, 2/2 lần ngay sau `scripts/dev/install-app.sh`, Safari và Chrome). Ảnh hưởng khi Sparkle cập nhật: chưa đo.
 7. Bộ đệm nguồn đầu vào của các app: tiến trình trong thư mục cache được hệ thống bảo vệ (WebKit, Shortcuts) không xoá được, ảnh hưởng chưa đo; gỡ cài đặt chưa xoá bộ đệm của các app (`docs/research/InputMethodInstall.md` mục 10.7).
-8. Chưa chạy qua script: nhánh "đã trùng sẵn" và các nhánh lỗi của việc thay bộ gõ. `scripts/selftest/app-group.sh --install` chưa chạy lại kể từ khi gộp script cài 10/11. Chưa kiểm cờ `--tampered` trên cửa sổ thật; VoiceOver ở bước 4 của kế hoạch M7.
+8. Chưa chạy qua script: nhánh "đã trùng sẵn" và các nhánh lỗi của việc thay bộ gõ. `scripts/selftest/app-group.sh --install` chưa chạy lại kể từ khi gộp script cài 10/11. Chưa kiểm cờ `--tampered` trên cửa sổ thật.
 9. Chưa có artboard: tên các nguồn tiếng Việt khác trong ghi chú của D14 (Onboarding) vẫn theo tiếng Việt của app (`LayoutNames` chỉ có bàn phím).
 10. Ma trận tương thích còn lại, làm sau beta đầu tiên: `docs/Roadmap.md` mục "Tồn đọng chưa gắn mốc", danh sách ở `docs/Compatibility.md` mục 7.
 
@@ -45,7 +45,7 @@ Việc mở, xếp theo ảnh hưởng tới chữ gõ ra (sai chữ, rồi chư
 
 ## Kế hoạch M7
 
-Beta đầu tiên `v0.1.0-beta.1` ra trước khi có Developer ID: ký bằng chứng chỉ Apple Development của Personal Team `M58DANM3ZP`, không notarize, và đi trọn đường beta (GitHub Releases, appcast, Sparkle, cask Homebrew) (D6 (Phát hành), chủ dự án chốt 28/11/2026). Chủ dự án đã đồng ý cho mọi việc công bố trong kế hoạch này: hai bản thử 0.0.1, beta đầu tiên, appcast, cask và triển khai trang. Developer ID là việc sau beta (`docs/Roadmap.md`, mục "Chuyển sang Developer ID").
+Beta đầu tiên `v0.1.0-beta.1` ra trước khi có Developer ID: ký bằng chứng chỉ Apple Development của Personal Team `M58DANM3ZP`, không notarize và đi trọn đường beta (GitHub Releases, appcast, Sparkle, cask Homebrew) (D6 (Phát hành), chủ dự án chốt 28/11/2026). Chủ dự án đã đồng ý cho mọi việc công bố trong kế hoạch này: hai bản thử 0.0.1, beta đầu tiên, appcast, cask và triển khai trang. Developer ID là việc sau beta (`docs/Roadmap.md`, mục "Chuyển sang Developer ID").
 
 Đã xong trước 28/11: Sparkle, trang Cập nhật & hỗ trợ và báo lỗi, biểu tượng, nền DMG, script phát hành ở chế độ không ký, GitHub Actions và `docs/Releasing.md` (17/11); hai kênh Beta và Chính thức (18/11, phần chạy thật ở bước 4). Chi tiết ở commit message và `docs/history/LogM7.md`.
 

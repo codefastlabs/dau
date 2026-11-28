@@ -97,7 +97,7 @@ Các phím còn đi thẳng tới app (trả `false`) chỉ gồm ⌫ (bước 3
   - `observeChanges` giúp bộ gõ áp dụng thay đổi ngay. Ai cũng phát được thông báo này, nên bộ gõ gộp các thông báo đến dồn thành một lần đọc (`ChangeCoalescer`, sau `ChangeCoalescer.delay`).
 - `SettingsBackup` giữ bản sao cài đặt khi App Group đổi theo Team ID (D24 (Tên và định danh), D7 (Cập nhật và loại bản dựng), ý "Chuyển danh tính ký"):
   - App chủ giữ bản sao mọi khoá Dấu ghi trong suite App Group (`SettingsStore.storedKeys`) trong UserDefaults riêng của nó, theo bundle ID, kèm định danh của group đã chép. `SettingsModel` làm mới bản sao mỗi lần đọc và lưu cài đặt. Group chưa có cài đặt thì bản sao giữ nguyên.
-  - Lúc mở, `SettingsModel.appGroup` gọi `SettingsBackup.carryOver` trước khi đọc cài đặt. Hàm này chép bản sao vào group hiện tại một lần, phát thông báo đổi cài đặt và ghi nhật ký, chỉ khi group chưa có cài đặt của Dấu và bản sao lấy từ một group khác (`SettingsCarryOver.decide`). Group đã có cài đặt thì không bao giờ bị ghi đè.
+  - Lúc mở, `SettingsModel.appGroup` gọi `SettingsBackup.carryOver` trước khi đọc cài đặt. Hàm này chép bản sao vào group hiện tại một lần và phát thông báo đổi cài đặt. `SettingsModel` ghi nhật ký (`logCarryOver`). Việc chép chỉ xảy ra khi group chưa có cài đặt của Dấu và bản sao lấy từ một group khác (`SettingsCarryOver.decide`). Group đã có cài đặt thì không bao giờ bị ghi đè.
   - App chủ không đọc thẳng container của group cũ, vì từ macOS 15 việc đọc container group của team khác có thể làm macOS hiện hộp thoại xin quyền.
   - Bộ gõ chạy sandbox nên không giữ bản sao; nó chỉ đọc group của chính nó.
 - `CompatibilityList` (D7 (Cập nhật và loại bản dựng), D13) là danh sách app mang nhãn "Đề xuất".
