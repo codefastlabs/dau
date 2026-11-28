@@ -1,6 +1,6 @@
 # So sánh Dấu với các bộ gõ khác
 
-Nghiên cứu cho M10 (Học cách gõ), trang "Dấu khác các bộ gõ khác thế nào". Không thuộc M6 (Hiệu năng dưới tải) và không chặn phát hành.
+Nghiên cứu cho M10 (Học cách gõ), trang "Dấu khác các bộ gõ khác thế nào". Không thuộc M6 (Hiệu năng dưới tải) và không chặn phát hành. Người bảo trì đọc khi viết trang so sánh; người góp mã đọc khi cần chạy lại phép đo.
 
 ## Hiện trạng (12/11/2026)
 
@@ -17,7 +17,7 @@ Câu hỏi: khi gõ thật trong ứng dụng, tiếng Việt thông dụng và 
 
 ### 1.1 Kết quả (09/11/2026)
 
-Một lượt `scripts/research/compare-ims/run.sh`, 22 phút 29 giây, khoảng 5.700 phím mỗi app. Máy phát triển, macOS 27.2; Dấu bản Release 24e61ec, mặc định theo D15 (Cài đặt mặc định); Telex của Apple (`com.apple.inputmethod.VietnameseIM.VietnameseTelex`) với cài đặt sẵn có trên máy. Chữ đọc lại và bảng điểm ở `build/compare-ims/20261109-122753/` (không commit).
+Đo ngày 09/11/2026 bằng một lần chạy `scripts/research/compare-ims/run.sh`, 22 phút 29 giây, khoảng 5.700 phím mỗi app. Máy phát triển, macOS 27.2; Dấu bản Release 24e61ec, mặc định theo D15 (Cài đặt mặc định); Telex của Apple (`com.apple.inputmethod.VietnameseIM.VietnameseTelex`) với cài đặt sẵn có trên máy.
 
 | Nhóm | Số từ | Dấu | Telex của Apple |
 |---|---|---|---|
@@ -58,7 +58,7 @@ Bộ gõ của Apple chỉ đo được bằng cách gõ thật, vì không có 
   - Tiếng Anh đúng khi giữ nguyên chữ đã gõ. Từ vừa là tiếng Anh vừa là âm tiết tiếng Việt hợp lệ ("car", "as") tính riêng, không chấm đúng sai (D4); bảng điểm vẫn đếm chúng là từ không giữ nguyên, nên mục 1.1 tách số từ sai thật và số từ trùng.
   - Đáp án lấy từ chữ gốc, không từ kết quả của bộ gõ nào (D10 (Engine tự viết)).
 - **Ứng dụng:** trang thử trong Safari (WebKit, đúng ở mọi tốc độ từ M2 (Bộ gõ tối thiểu); dùng thay app thử riêng vì script đã có sẵn) và Chrome. Khoảng cách giữa hai phím 30 ms; không chạy 120 ms, vì ở 30 ms Dấu đã đúng trong cả hai app (M3, Độ tin cậy) và lượt chạy sẽ dài gấp bốn.
-- **Lệnh:** `scripts/research/compare-ims/run.sh` gọi `scripts/selftest/typing/run.sh` với `--source` (chọn nguồn theo ID) và `--save` (lưu chữ đọc lại). Mọi ca sai (chuỗi phím và chữ ra) lưu trong `build/`, không commit.
+- **Lệnh:** `scripts/research/compare-ims/run.sh` gọi `scripts/selftest/typing/run.sh` với `--source` (chọn nguồn theo ID) và `--save` (lưu chữ đọc lại). Mọi ca sai (chuỗi phím và chữ ra) ghi trong thư mục `build/` của lần chạy.
 
 ## 2. Ở mức engine: Dấu và 10 bộ gõ khác
 

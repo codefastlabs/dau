@@ -1,6 +1,6 @@
 # Ký bản phát hành khi chưa notarize: Sparkle, Homebrew, Gatekeeper và App Group
 
-Nghiên cứu cho D6 (Phát hành), D7 (Cập nhật và loại bản dựng) ý "Chuyển danh tính ký", D24 (Tên và định danh) và D37 (Cài bộ gõ). Bốn câu hỏi được trả lời ở đây. Câu thứ nhất là Sparkle có nhận bản cập nhật ký Developer ID của một Team ID khác khi bản đang cài ký Apple Development của Personal Team không. Câu thứ hai là Homebrew làm gì với cask có app ký mà không notarize. Câu thứ ba là Gatekeeper chặn lần mở đầu thế nào và hiện chữ gì. Câu thứ tư là app không sandbox đọc thư mục App Group của team khác có làm macOS hỏi người dùng không.
+Nghiên cứu cho D6 (Phát hành), D7 (Cập nhật và loại bản dựng) ý "Chuyển danh tính ký", D24 (Tên và định danh) và D37 (Cài bộ gõ). Bốn câu hỏi được trả lời ở đây. Câu thứ nhất là Sparkle có nhận bản cập nhật ký Developer ID của một Team ID khác khi bản đang cài ký Apple Development của Personal Team không. Câu thứ hai là Homebrew làm gì với cask có app ký mà không notarize. Câu thứ ba là Gatekeeper chặn lần mở đầu thế nào và hiện chữ gì. Câu thứ tư là app không sandbox đọc thư mục App Group của team khác có làm macOS hỏi người dùng không. Người bảo trì đọc trước khi đổi cách ký, đóng gói hoặc chuyển danh tính ký.
 
 Mỗi khẳng định mang một nhãn nguồn:
 - **[Mã Sparkle]** là mã của tag `2.10.1` (commit `ab7d712`), đúng bản `project.yml` ghim.

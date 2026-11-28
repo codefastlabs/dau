@@ -1,6 +1,6 @@
 # Gõ trong terminal (Ghostty, xterm.js) và sửa chữ ở chế độ gạch chân
 
-Vì sao thay tại chỗ hỏng trong Ghostty và terminal dựng bằng xterm.js, và vì sao chế độ gạch chân không sửa được dấu cho từ đã gõ. Cơ chế đọc từ mã nguồn, kết quả đo bằng lượt gõ thử có đối chứng Telex của Apple. Quyết định rút ra là D43 (Ô bỏ qua vùng thay chữ); file này không chép lại nó.
+Vì sao thay tại chỗ hỏng trong Ghostty và terminal dựng bằng xterm.js, và vì sao chế độ gạch chân không sửa được dấu cho từ đã gõ. Cơ chế đọc từ mã nguồn, kết quả đo bằng lượt gõ thử có đối chứng Telex của Apple. Quyết định rút ra là D43 (Ô bỏ qua vùng thay chữ); file này không chép lại nó. Người góp mã đọc khi sửa việc gõ trong terminal hoặc chế độ gạch chân.
 
 ## Hiện trạng (12/11/2026, soát lại 22/11/2026)
 

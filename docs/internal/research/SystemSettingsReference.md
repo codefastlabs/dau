@@ -1,6 +1,6 @@
 # Số đo System Settings làm chuẩn cho cửa sổ Cài đặt
 
-Khi mockup và macOS khác nhau về bố cục, khoảng cách, cỡ chữ hay hình dáng control thì cửa sổ Cài đặt của Dấu theo System Settings; mockup chỉ quy định nội dung (D9 (Giao diện)). File này giữ số đo của System Settings, chỗ SwiftUI mặc định khác số đó và chỗ Dấu cố ý khác. Số mà `scripts/selftest/settings-window/run.sh` kiểm trên cửa sổ thật nằm trong [`scripts/selftest/settings-window/Reference.swift`](../../../scripts/selftest/settings-window/Reference.swift).
+Khi mockup và macOS khác nhau về bố cục, khoảng cách, cỡ chữ hay hình dáng control thì cửa sổ Cài đặt của Dấu theo System Settings; mockup chỉ quy định nội dung (D9 (Giao diện)). File này giữ số đo của System Settings, chỗ SwiftUI mặc định khác số đó và chỗ Dấu cố ý khác. Số mà `scripts/selftest/settings-window/run.sh` kiểm trên cửa sổ thật nằm trong [`scripts/selftest/settings-window/Reference.swift`](../../../scripts/selftest/settings-window/Reference.swift). Người góp mã đọc khi chỉnh bố cục cửa sổ Cài đặt hoặc khi script kiểm cửa sổ báo lệch.
 
 ## Hiện trạng (24/11/2026)
 

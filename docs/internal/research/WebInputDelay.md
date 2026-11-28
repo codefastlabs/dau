@@ -1,9 +1,11 @@
 # Luồng chính của trang web bận bao lâu khi người dùng gõ
 
+Dữ liệu cho câu hỏi D13: khi luồng chính của trang bận lâu hơn khoảng cách giữa hai phím thì Dấu gặp gì. Người bảo trì và người góp mã đọc khi cân nhắc lỗi app trả lời chậm.
+
 ## Hiện trạng (11/11/2026)
 
 - **Đây là bối cảnh, không phải lỗi đang mở.** Câu hỏi đặt ra ngày 09/11/2026: khi luồng chính của trang bận lâu hơn khoảng cách giữa hai phím, Chrome trả `selectedRange` cũ và thay tại chỗ sai (gạch chân, D13 (Gạch chân là đường lui cuối cùng), không bị). Lỗi đó đã sửa ngày 10/11/2026: Dấu tự theo dõi vị trí con trỏ (D11 (Kiểm tra ngữ cảnh), ý "App trả lời chậm"), và đúng 3/3 lượt khi trang bận ở Chrome, Edge và Firefox (`docs/internal/Compatibility.md`, mục "Hiện trạng"). Các số dưới đây chỉ cho biết trang web bận tới mức nào.
-- **Dữ liệu:** số đo thật từ người dùng Chrome (CrUX), tháng 09/2026, bản desktop, theo origin, đọc qua trang công khai của Treo. Không cần tài khoản, không đo trên máy ai.
+- **Dữ liệu:** số đo thật từ người dùng Chrome (CrUX), tháng 09/2026, bản desktop, theo origin, đọc qua trang công khai của Treo. Không cần tài khoản và không đo trên máy nào.
 - **17 origin có dữ liệu** (mục 1): p75 INP từ 25 ms (vnexpress.net) đến 350 ms (chatgpt.com); tỉ lệ lượt truy cập có INP trên 200 ms từ 2,7% (vnexpress.net) đến 45,6% (app.slack.com). chat.zalo.me không có dữ liệu.
 - **Trang đọc và tìm kiếm ít lượt chậm** (vnexpress.net, github.com, www.google.com: 2,7–7,1% lượt trên 200 ms). **Ứng dụng chat, mạng xã hội, mua sắm nhiều lượt chậm** (Slack, ChatGPT, Shopee, X, Telegram, Discord, LinkedIn, YouTube, Facebook: 27–46%). Ngay ở origin có p75 tốt (www.notion.so, claude.ai, mail.google.com) vẫn có 15,8–16,7% lượt như vậy.
 - **Toàn web (Web Almanac 2025, tháng 7/2025):** desktop 97% origin có INP tốt, 2% cần cải thiện, dưới 1% kém; điện thoại 77% / 21% / 3%. Số này tính theo origin (p75), nên không thấy các lượt chậm trong một origin có p75 tốt.

@@ -1,6 +1,6 @@
 # Cửa sổ Cài đặt: API Apple cho sidebar, thanh công cụ, tiêu đề
 
-Cửa sổ Cài đặt của app chủ dựng theo System Settings (D9 (Giao diện)). File này ghi API Apple nào làm việc gì cho sidebar, thanh công cụ, tiêu đề và Lùi/Tiến (cụm này đã bỏ 13/11/2026), có nguồn và vì sao Dấu dựng cửa sổ như hiện nay. Mã: `SettingsWindow` (`Apps/Dau/Sources/SettingsWindow.swift`). Số đo giao diện ở [`docs/internal/research/SystemSettingsReference.md`](SystemSettingsReference.md).
+Cửa sổ Cài đặt của app chủ dựng theo System Settings (D9 (Giao diện)). File này ghi API Apple nào làm việc gì cho sidebar, thanh công cụ, tiêu đề và Lùi/Tiến (cụm này đã bỏ 13/11/2026), có nguồn và vì sao Dấu dựng cửa sổ như hiện nay. Mã: `SettingsWindow` (`Apps/Dau/Sources/SettingsWindow.swift`). Số đo giao diện ở [`docs/internal/research/SystemSettingsReference.md`](SystemSettingsReference.md). Người góp mã đọc khi đổi bố cục cửa sổ Cài đặt.
 
 ## Hiện trạng (13/11/2026)
 

@@ -1,6 +1,6 @@
 # Bốn kịch bản "app trả lời chậm": cơ chế và hướng sửa
 
-Kịch bản A có ở Chrome thật khi trang bận và phím dồn; kịch bản B có ở trình soạn thảo của Cursor 3.30.14 và 3.31.15 (mục "Hiện trạng"). File này giữ cơ chế và hướng sửa ngắn gọn. Cơ chế của `CursorTracker` ở [`docs/internal/Architecture.md`](../Architecture.md) mục "App trả lời chậm"; số đo Cursor ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.4.
+Kịch bản A có ở Chrome thật khi trang bận và phím dồn; kịch bản B có ở trình soạn thảo của Cursor 3.30.14 và 3.31.15 (mục "Hiện trạng"). File này giữ cơ chế và hướng sửa ngắn gọn. Cơ chế của `CursorTracker` ở [`docs/internal/Architecture.md`](../Architecture.md) mục "App trả lời chậm"; số đo Cursor ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.4. Người góp mã đọc khi sửa hoặc đo trường hợp app trả lời chậm.
 
 ## Hiện trạng (23/11/2026)
 
@@ -156,7 +156,7 @@ Các cách khác không chọn:
 
 ## 6. Cách dựng lại thí nghiệm
 
-Bản vá thí nghiệm nằm ngoài repo, ở `build/patches/late-answer-2A.patch` (git bỏ qua `build/`; mất thì dựng lại theo dưới đây). Thí nghiệm chạy trên bản sao của repo trong `build/`. Lệnh test theo [`CONTRIBUTING.md`](../../../CONTRIBUTING.md) mục "Chạy test". Bật từng hướng bằng biến môi trường `TEST_RUNNER_EXP_A`/`TEST_RUNNER_EXP_B`. Phần đổi mã:
+Các bản vá thí nghiệm không nằm trong repo; dựng lại theo phần đổi mã dưới đây, trên một bản sao của repo. Lệnh test theo [`CONTRIBUTING.md`](../../../CONTRIBUTING.md) mục "Chạy test". Bật từng hướng bằng biến môi trường `TEST_RUNNER_EXP_A`/`TEST_RUNNER_EXP_B`. Phần đổi mã:
 
 - 2A, bản thí nghiệm: `CursorTracker.rebuild` nhận thêm số thao tác nới thêm (4) và cờ cho phép câu trả lời ở `followed.caret`. Phần nới chỉ nhận dạng (b). Hướng đang dùng (mục 1.2) nới tới `editsSinceOnTimeAnswer` thay cho 4.
 - 1B: `InPlaceComposer.replaceIfLate` có thêm phần đếm bằng chứng (dùng chung lần đọc D11 của phím đó, `lateRead`) và phần thay theo vị trí trong từ. Đếm lại từ đầu ở `activate`. Bằng chứng: phím trước cách ít nhất `settleInterval`, `selectedRange` bằng số chữ của từ, `followed.caret` lớn hơn, chữ đọc được chỉ có từ đó; hai từ khác nhau; thoát khi vị trí vượt `readLength`.

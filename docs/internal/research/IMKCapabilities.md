@@ -1,6 +1,6 @@
 # Khả năng của InputMethodKit so với cách Dấu đang dùng
 
-Kiểm toán các API của InputMethodKit (IMK) và phía app (`NSTextInputClient`, `NSTextInputContext`), để tìm API của Apple có thể sửa các lỗi đang mở thay cho cách vá vòng. Danh sách lỗi đang mở: [`docs/internal/Progress.md`](../Progress.md) mục "Trạng thái hiện tại", ý "Việc mở". Điều đã ghi ở [`docs/internal/research/IMKAPINotes.md`](IMKAPINotes.md) (tham số nil, TSMDocumentAccess, cặp surrogate, kết nối `IMKServer` và sandbox) không chép lại ở đây.
+Kiểm toán các API của InputMethodKit (IMK) và phía app (`NSTextInputClient`, `NSTextInputContext`), để tìm API của Apple có thể sửa các lỗi đang mở thay cho cách vá vòng. Danh sách lỗi đang mở: [`docs/internal/Progress.md`](../Progress.md) mục "Trạng thái hiện tại", ý "Việc mở". Điều đã ghi ở [`docs/internal/research/IMKAPINotes.md`](IMKAPINotes.md) (tham số nil, TSMDocumentAccess, cặp surrogate, kết nối `IMKServer` và sandbox) không chép lại ở đây. Người góp mã đọc trước khi vá một lỗi tương thích, để biết Apple đã có API cho việc đó chưa.
 
 Cách ghi nguồn cho từng khẳng định:
 

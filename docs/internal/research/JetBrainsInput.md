@@ -1,6 +1,6 @@
 # Gõ trong WebStorm (JetBrains Runtime): terminal và trình soạn thảo
 
-Chữ của bộ gõ đi từ macOS tới terminal và trình soạn thảo của WebStorm theo đường nào. Phần còn lại cho biết Dấu (thay tại chỗ bằng `insertText(_:replacementRange:)`) ra chữ gì ở đó. Mục 1–3 tả cơ chế đọc từ mã nguồn. Mục 4 đặt dự đoán cạnh kết quả của lượt đo ngày 17/11/2026. Điều chưa đo được ghi rõ "chỉ từ mã nguồn".
+Chữ của bộ gõ đi từ macOS tới terminal và trình soạn thảo của WebStorm theo đường nào. Phần còn lại cho biết Dấu (thay tại chỗ bằng `insertText(_:replacementRange:)`) ra chữ gì ở đó. Mục 1–3 tả cơ chế đọc từ mã nguồn. Mục 4 đặt dự đoán cạnh kết quả của lượt đo ngày 17/11/2026. Điều chưa đo được ghi rõ "chỉ từ mã nguồn". Người góp mã đọc khi sửa hoặc đo việc gõ trong WebStorm và các IDE JetBrains.
 
 Phiên bản đã đọc:
 
@@ -220,7 +220,7 @@ Terminal Reworked có hiện tượng gần giống: chữ gắn vào ⌫/Return
 - Dấu bản Debug của commit 2990a91, cộng ô `webstorm`, `webstormterm` mới của script.
 - Nhịp 80 ± 30 ms mỗi phím, nghỉ 250 ms sau mỗi từ. Một lượt mỗi ô.
 
-Lệnh: `scripts/selftest/typing/run.sh --delay 80 --jitter 30 --word-pause 250 --save DIR --shot webstorm webstormterm`. Thêm `--underline` cho gạch chân, `--source com.apple.inputmethod.VietnameseIM.VietnameseTelex` cho Telex của Apple. Log của lượt đo không đưa lên repo; chạy lại lệnh trên với `--save` để có lại.
+Lệnh: `scripts/selftest/typing/run.sh --delay 80 --jitter 30 --word-pause 250 --save DIR --shot webstorm webstormterm`. Thêm `--underline` cho gạch chân, `--source com.apple.inputmethod.VietnameseIM.VietnameseTelex` cho Telex của Apple. Chạy lại lệnh trên với `--save` để có log theo phím.
 
 Chuỗi phím `windows carr tooi yeeu tieengs Vieetj, Sunrise `, đáp án "windows car tôi yêu tiếng Việt, Sunrise ".
 
@@ -236,7 +236,7 @@ Chuỗi phím `windows carr tooi yeeu tieengs Vieetj, Sunrise `, đáp án "wind
 
 ### 4.2 Chẩn đoán trình soạn thảo: vì sao mất khôi phục D4
 
-Log theo phím của ô trình soạn thảo (`webstorm.perf.log` do `--save` ghi), 47 dòng phím cho 47 phím của chuỗi (khớp từng phím):
+Log theo phím của ô trình soạn thảo (do `--save` ghi), 47 dòng phím cho 47 phím của chuỗi (khớp từng phím):
 
 - **Phím ngay sau một phím đi thẳng** (bản trước 22/11/2026; `pass` hay `seed_pass`, Dấu để app tự chèn chữ, nay Dấu tự chèn) luôn gặp engine rỗng và chưa biết chữ trước con trỏ. Phím đó đi đường đọc của D20 (`seed_none`, `seed_pass`, `seed`), kể cả chữ cái đầu mỗi từ sau dấu cách, nơi lẽ ra không cần đọc.
 - **Phím ngay sau một phím Dấu tự gửi chữ** (`seed`, `replace` hay `seed_none` có `insertText`) luôn còn từ trong engine (`typed_read=none`, `diff=1`). Ví dụ: "o" thứ hai của `tooi` thay thành "ô", rồi "i" đi thẳng không đọc; hai chữ "r" của `carr` liền nhau, nên D26 (Gõ đúp phím dấu) ra "car" đúng.
@@ -281,7 +281,7 @@ Cách ra "toôis vieêtj dđ " (terminal Reworked, 120 ms, shell kịp in lại 
 2. `i` đi thẳng. `s` cần thay "ôi": `selectedRange` lệch, phím trước cách quá 50 ms. Dấu đọc từ trước con trỏ là "toôi" (D11, "Dựng lại khi lệch"). Đó không phải tiếng Việt, nên `s` đi thẳng: "toôis".
 3. `vieetj` diễn ra như vậy. "ê" thêm vào ("vieê"), `j` gặp lệch, đọc "vieêt", rồi đi thẳng ra "vieêtj". `dd`: "dđ".
 
-Lượt đo cũng có reset sau mỗi phím đi thẳng trong terminal (cùng mẫu trong `webstormterm.perf.log`). Reset này đổi phím nào đi đường đọc, nhưng không đổi kết luận: chữ thay luôn nối sau chữ cũ.
+Lượt đo cũng có reset sau mỗi phím đi thẳng trong terminal (cùng mẫu trong log theo phím của ô terminal). Reset này đổi phím nào đi đường đọc, nhưng không đổi kết luận: chữ thay luôn nối sau chữ cũ.
 
 Byte xuống pty theo dự đoán:
 

@@ -1,6 +1,6 @@
 # Công nghệ cho trang web (M8)
 
-Tài liệu này ghi cách dựng trang web của Dấu bằng TanStack Start bản React: trang tĩnh, hai ngôn ngữ, triển khai trên Vercel. Nội dung trang nằm ở [`docs/internal/Website.md`](../Website.md), nhận diện ở [`docs/internal/Brand.md`](../Brand.md), mốc và tiêu chí xong ở [`docs/internal/Roadmap.md`](../Roadmap.md) mục M8.
+Tài liệu này ghi cách dựng trang web của Dấu bằng TanStack Start bản React: trang tĩnh, hai ngôn ngữ, triển khai trên Vercel. Nội dung trang nằm ở [`docs/internal/Website.md`](../Website.md), nhận diện ở [`docs/internal/Brand.md`](../Brand.md), mốc và tiêu chí xong ở [`docs/internal/Roadmap.md`](../Roadmap.md) mục M8. Người góp mã đọc trước khi sửa mã trang web ở `site/`.
 
 Mỗi khẳng định ghi rõ nguồn của nó: **đo** (điều kiện ở mục "Điều kiện đo"), **tài liệu** hay **mã nguồn** (URL ở mục "Nguồn") hoặc **suy luận** (ghi rõ tại chỗ).
 
@@ -9,7 +9,7 @@ Mỗi khẳng định ghi rõ nguồn của nó: **đo** (điều kiện ở m�
 **Kết luận.**
 
 - TanStack Start bản React dựng trang tải về thành HTML tĩnh. Trang thử đầy đủ có thẻ mô tả, favicon, màu đã sửa tương phản, nút tải nhận ra máy không phải Mac và chính sách CSP. Trang này đạt 100 ở cả bốn hạng mục Lighthouse, cả trên điện thoại lẫn máy tính (đo, mục 1).
-- Trang thật trong `site/` dựng theo tài liệu này ngày 24/11/2026 và cũng đạt 100 ở cả bốn hạng mục Lighthouse trên điện thoại, ở cả `/` lẫn `/en`. Số đo nằm ở nhật ký [`docs/internal/Progress.md`](../Progress.md) ngày 24/11.
+- Trang thật trong `site/` dựng theo tài liệu này ngày 24/11/2026 và cũng đạt 100 ở cả bốn hạng mục Lighthouse trên điện thoại, ở cả `/` lẫn `/en`. Số đo ở nhật ký [`docs/internal/history/LogM8.md`](../history/LogM8.md).
 - Phần JS tối thiểu của một trang React hydrate là phần chạy của React (66,6 KB gzip) cộng router của TanStack (30,2 KB gzip). Tuỳ chọn cấu hình của router và Vite không giảm được phần này (đo).
 - Trang hydrate cả trang theo mặc định, không dùng Deferred Hydration (`Hydrate`). `Hydrate` chỉ bớt 6,1 KB JS khi hiệu năng đã là 100. API này còn thử nghiệm và có lỗi mở làm mất HTML dựng sẵn (mục 1).
 - `site/dist/` phải nằm trong `.gitignore`. Tailwind tự dò nguồn và chỉ bỏ qua những gì git bỏ qua (mục 4).
@@ -355,7 +355,7 @@ Ba tương tác viết thành thành phần React.
 
 ## 8. Repo, cấu trúc thư mục và dữ liệu
 
-Trang nằm trong repo của Dấu, ở thư mục `site/`, không tách repo riêng. Thư mục `site/` làm gốc project Vercel đã chốt ngày 17/11/2026 cho appcast ([`docs/internal/Roadmap.md`](../Roadmap.md) mục M8).
+Trang nằm trong repo của Dấu, ở thư mục `site/`, không tách repo riêng. Thư mục `site/` là gốc project Vercel của appcast ([`docs/internal/Roadmap.md`](../Roadmap.md) mục M8).
 
 **Ràng buộc cố định.** App đọc feed ở `https://dau.codefastlabs.com/appcast.xml`. Địa chỉ này ghi trong `project.yml` (`DAU_SPARKLE_FEED_URL`) và đi vào `Info.plist` của mọi bản đã phát hành, nên không đổi được. Project Vercel nào giữ tên miền thì phải phục vụ appcast.
 

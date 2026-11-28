@@ -1,12 +1,12 @@
 # Đầu vào test lấy từ bộ gõ khác (thu thập và so sánh)
 
-Chạy engine của Dấu trên **chuỗi phím** lấy từ bộ test của 10 bộ gõ tiếng Việt khác, rồi so với đáp án của họ để tìm ca đáng xem lại. Đáp án của họ không bao giờ là kết quả mong đợi của Dấu (D10 (Engine tự viết)): engine được kiểm bằng bất biến rút từ chính tả và `docs/Decisions.md`, đáp án của họ chỉ dùng để so. Ghi công nguồn và giấy phép: [`docs/internal/research/external-test-inputs/NOTICE.md`](NOTICE.md). Diễn biến các lần đếm, quy trình dự kiến ban đầu và các bước chốt quyết định: `docs/internal/history/ResearchLog.md` mục 3.
+Chạy engine của Dấu trên **chuỗi phím** lấy từ bộ test của 10 bộ gõ tiếng Việt khác, rồi so với đáp án của họ để tìm ca đáng xem lại. Đáp án của họ không bao giờ là kết quả mong đợi của Dấu (D10 (Engine tự viết)): engine được kiểm bằng bất biến rút từ chính tả và `docs/Decisions.md`, đáp án của họ chỉ dùng để so. Ghi công nguồn và giấy phép: [`docs/internal/research/external-test-inputs/NOTICE.md`](NOTICE.md). Diễn biến các lần đếm, quy trình dự kiến ban đầu và các bước chốt quyết định: `docs/internal/history/ResearchLog.md` mục 3. Người góp mã đọc khi chạy lại phép so sánh hoặc xem lớp của một ca khác.
 
 ## Hiện trạng (12/11/2026)
 
 - **10.303 ca** từ 10 nguồn (Telex 8.222, VNI 2.028, Telex đơn giản 53). Họ không kiểm chữ ở 235 ca; còn lại **8.082 khớp, 1.986 khác**.
 - Ca khác theo lớp (mục 1; định nghĩa lớp ở mục 3.3): **A 422** (Dấu cố ý khác theo một quyết định), **B 1.493** (do tuỳ chọn của nguồn mà Dấu không có), **C 67** (đáp án của họ sai chính tả), **X 4** (không so được). **D 0** (lỗi của Dấu), **E 0** (cần quyết định mới), không còn ca chưa xếp lớp.
-- **Lỗi của Dấu tìm được: bốn kiểu, đã sửa** (mục 2.1). Mười một câu hỏi về luật đã chốt thành quyết định (mục 2.2).
+- **Lỗi của Dấu tìm được: bốn kiểu, đã sửa** (mục 2.1). Mười một câu hỏi về luật đã thành quyết định (mục 2.2).
 - Số đếm bằng `scripts/research/external-tests/compare.sh` trên engine sau D31 (Âm tiết tiếng Việt hợp lệ) đổi ngày 10/11/2026, chạy lại 12/11/2026 sau khi D26 (Gõ đúp phím dấu) đổi: ⌫ xoá chữ của phím gõ đúp thì mở khoá, 4 ca lớp A thành khớp (XKey `testTelex_UndoBackspaceRetype_ToneMark#5`, `_DD#5`; bamboo-core `TestProcessRefresh2#1`; gonhanh `bug7_backspace_resets_stroke_reverted#1`); test engine xanh. Khung test mô phỏng D20 (Thêm dấu cho từ đã gõ) theo cách đọc ở chữ cái đầu tiên cùng ba ngoại lệ (mục 3.4); mô phỏng, chưa chạy trên Dấu thật.
 - Không chạy mã nào của các dự án khác: chỉ đọc file. Không có đáp án của họ trong thư mục này; vài ca ví dụ ở mục 1 và 2 nhắc đáp án của họ, có ghi nguồn.
 - Không có khẳng định nào về API Apple trong file này.
@@ -114,7 +114,7 @@ Bốn kiểu lỗi (lớp D) ở lần xét đầu ngày 05/11/2026, sửa ở c
 
 ### 2.2 Câu hỏi đã chốt thành quyết định
 
-Chín câu hỏi lớp E của lần xét đầu (mã E1–E9) và hai câu của lần xét thứ hai, đều chốt ngày 05/11/2026; ca nào còn khác nay thuộc lớp A. Bảng câu hỏi, số ca và ví dụ: `docs/internal/history/ResearchLog.md` mục 3.
+Chín câu hỏi lớp E của lần xét đầu (mã E1–E9) và hai câu của lần xét thứ hai, đều đã thành quyết định ở `docs/Decisions.md` (ngày ở `docs/internal/history/DecisionsLog.md`); ca nào còn khác nay thuộc lớp A. Bảng câu hỏi, số ca và ví dụ: `docs/internal/history/ResearchLog.md` mục 3.
 - D30: huyền/hỏi/ngã trên vần tắc nhận giữa từ, kết thúc từ khôi phục (E1).
 - D28: phím biến đổi khác loại đổi sang dấu mới, kể cả "ươ" + o → "uô" (E2).
 - D31: dấu ngay sau "qu" được nhận, "qui" vẫn không hợp lệ (E3); b, m, p, v đi với âm đệm (E5); thêm vần "uêu", "oao" (E7). D32: "quá" ⌫ → "qu".
@@ -127,7 +127,7 @@ Chín câu hỏi lớp E của lần xét đầu (mã E1–E9) và hai câu củ
 
 ### 3.1 Bất biến thay cho đáp án từng ca
 
-`ExternalCasesTests` (`Packages/DauEngine/Tests/DauEngineTests`) chạy mọi ca qua engine, kiểm các bất biến rút từ chính tả và `docs/Decisions.md`, và ghi đầu ra của Dấu vào `build/external-dau-output/`. Không ai viết đáp án từng ca; người viết test chỉ đọc các file `*.tsv` và file này, không mở đáp án của họ.
+`ExternalCasesTests` (`Packages/DauEngine/Tests/DauEngineTests`) chạy mọi ca qua engine, kiểm các bất biến rút từ chính tả và `docs/Decisions.md`, và ghi đầu ra của Dấu vào `build/external-dau-output/`. Đáp án của họ không vào test. Không ai viết đáp án cho từng ca, và người viết test chỉ đọc các file `*.tsv` cùng file này, không mở đáp án của họ.
 
 ### 3.2 So với đáp án của họ
 
@@ -147,12 +147,12 @@ Mỗi ca mà Dấu và đáp án của họ khác nhau thuộc đúng một lớ
 - **B**: khác do tuỳ chọn `src:` của nguồn mà Dấu không có (mục 4.2);
 - **C**: đáp án của họ sai chính tả;
 - **D**: Dấu có vẻ sai, không quyết định nào biện minh;
-- **E**: `docs/Decisions.md` chưa nói hoặc nói chưa rõ, cần người dùng chọn;
+- **E**: `docs/Decisions.md` chưa nói hoặc nói chưa rõ, cần người bảo trì quyết;
 - **X**: không so được.
 
 Ca vừa thuộc B vừa có quyết định cụ thể của Dấu xếp vào A ("pass" ở nguồn có từ điển tiếng Anh, Dấu ra "pas" theo D26). Các ca còn lại: `agree` (khớp), `no-answer` (họ không kiểm chữ), `unreviewed` (khác nhưng chưa xếp).
 
-Script không tự xếp lớp. Ca khác giữ lớp cũ nếu phím, đầu ra của Dấu và đáp án của họ không đổi; còn lại thành `unreviewed` (lớp cũ ghi trong `rule_notes`), người so xem từng ca rồi áp lớp bằng `compare.sh --set`. Ca lớp D là lỗi của Dấu, sửa engine; ca lớp E hỏi người dùng rồi ghi quyết định.
+Script không tự xếp lớp. Ca khác giữ lớp cũ nếu phím, đầu ra của Dấu và đáp án của họ không đổi; còn lại thành `unreviewed` (lớp cũ ghi trong `rule_notes`), người so xem từng ca rồi áp lớp bằng `compare.sh --set`. Ca lớp D là lỗi của Dấu, sửa engine; ca lớp E thành câu hỏi về luật, rồi ghi quyết định.
 
 ### 3.4 Mô phỏng D20 trong khung test
 

@@ -1,6 +1,6 @@
 # Monaco đưa chữ cho bộ gõ thế nào: VS Code và Cursor
 
-File này tìm cơ chế gốc của kịch bản B ở [`LateAnswerFixes.md`](LateAnswerFixes.md): trình soạn thảo của Cursor có lúc trả `selectedRange` tính từ đầu từ, có lúc tính từ đầu văn bản, còn VS Code luôn tính từ đầu văn bản. Số đo nằm ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.3 và 5.4. Mục 6 là thiết kế bản sửa.
+File này tìm cơ chế gốc của kịch bản B ở [`LateAnswerFixes.md`](LateAnswerFixes.md): trình soạn thảo của Cursor có lúc trả `selectedRange` tính từ đầu từ, có lúc tính từ đầu văn bản, còn VS Code luôn tính từ đầu văn bản. Số đo nằm ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.3 và 5.4. Mục 6 là thiết kế bản sửa. Người góp mã đọc khi sửa việc gõ trong VS Code và Cursor.
 
 Cách ghi: mỗi khẳng định ghi nguồn. "Đọc mã" là điều đọc thấy trong mã nguồn, tả bằng lời của file này (không chép mã, D10 (Engine tự viết)). "Đọc gói app" là điều đọc thấy trong file JavaScript đã đóng gói của app cài trên máy, không chạy app. "Tác giả ghi" là điều tài liệu, ghi chú phát hành hay trả lời trên diễn đàn nói, chưa ai kiểm lại. "Suy luận, cần kiểm chứng" là ý của file này.
 

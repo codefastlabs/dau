@@ -1,6 +1,6 @@
 # Sửa chữ khi gõ: người gõ sửa thế nào, Dấu hỏng ở đâu và vì sao
 
-Người gõ tiếng Việt sửa chữ theo nhiều cách: đổi dấu trong từ đang gõ, ⌫ về từ vừa gõ để thêm dấu, dùng mũi tên vào giữa một từ cũ, xoá cả từ gõ lại. File này lập ma trận các cách sửa đó thành chuỗi phím có đáp án, ghi Dấu hôm nay ra gì (mô phỏng offline), gom các chỗ hỏng theo nguyên nhân, rồi đo các phương án sửa trong mô phỏng người gõ. Quyết định thuộc [`docs/Decisions.md`](../../Decisions.md); phương án d đã chọn (D26 (Gõ đúp phím dấu)), các phương án khác ở mục 4.4 vẫn là đề xuất.
+Người gõ tiếng Việt sửa chữ theo nhiều cách: đổi dấu trong từ đang gõ, ⌫ về từ vừa gõ để thêm dấu, dùng mũi tên vào giữa một từ cũ, xoá cả từ gõ lại. File này lập ma trận các cách sửa đó thành chuỗi phím có đáp án, ghi Dấu hôm nay ra gì (mô phỏng offline), gom các chỗ hỏng theo nguyên nhân, rồi đo các phương án sửa trong mô phỏng người gõ. Quyết định thuộc [`docs/Decisions.md`](../../Decisions.md); phương án d đã chọn (D26 (Gõ đúp phím dấu)), các phương án khác ở mục 4.4 vẫn là đề xuất. Người góp mã đọc trước khi đổi cách Dấu xử lý ⌫, mũi tên và đổi dấu sau khi từ đã chốt.
 
 ## Hiện trạng (17/11/2026)
 
@@ -348,7 +348,7 @@ Tự phản biện:
 
 ## 6. Phương pháp
 
-- **Cách chạy, mục 2:** hai file test tạm, đã xoá, không commit.
+- **Cách chạy, mục 2:** hai file test tạm (không nằm trong repo).
   - Một file trong `Packages/DauInputMethodCore/Tests` dựng lại ô nhập giả theo kiểu `InPlaceComposerTests` và `MarkedComposerTests`, thêm mũi tên dời con trỏ, ⌥⌫ xoá từ, sửa từ kiểu tự sửa chính tả. Chạy bằng `swift test --package-path Packages/DauInputMethodCore --filter …`.
   - Một file trong `Packages/DauEngine/Tests` dùng `typed` của `Typist` cho các số đo trên danh sách từ tiếng Anh. Chạy bằng `swift test --package-path Packages/DauEngine --filter …`.
 - **Cách chạy, mục 4** (Swift Testing; in bảng ra stdout):

@@ -1,6 +1,6 @@
 # Văn tiếng Việt: thói quen câu tiếng Anh và dấu câu
 
-Tài liệu này tìm nguồn cho các thói quen câu tiếng Anh ("văn dịch") đang có trong văn tiếng Việt của repo, đo mức phổ biến của từng thói quen và xếp chúng theo mức chắc chắn. Kết quả này là cơ sở của luật viết theo D44 (Văn xuôi tiếng Việt).
+Tài liệu này tìm nguồn cho các thói quen câu tiếng Anh ("văn dịch") đang có trong văn tiếng Việt của repo, đo mức phổ biến của từng thói quen và xếp chúng theo mức chắc chắn. Kết quả này là cơ sở của luật viết theo D44 (Văn xuôi tiếng Việt). Người viết tài liệu đọc khi cần biết vì sao luật D44 có từng ý.
 
 ## Hiện trạng
 

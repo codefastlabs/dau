@@ -1,10 +1,10 @@
 # Ghi chú API InputMethodKit
 
-Những gì tài liệu và header chính thức của Apple nói về các API mà bộ gõ của Dấu dùng (`Apps/DauInputMethod`), và hệ quả cho các quyết định. Chỉ ghi điều có nguồn; chỗ suy luận ghi rõ.
+Những gì tài liệu và header chính thức của Apple nói về các API mà bộ gõ của Dấu dùng (`Apps/DauInputMethod`), và hệ quả cho các quyết định. Chỉ ghi điều có nguồn; chỗ suy luận ghi rõ. Người góp mã đọc trước khi đổi chỗ gọi IMK trong bộ gõ.
 
 ## Hiện trạng (17/11/2026)
 
-- Header đọc trong Xcode 27.1, SDK `MacOSX27.0.sdk`, lúc làm M2 (Bộ gõ tối thiểu) và M3 (Độ tin cậy); chưa đọc lại trên SDK mới hơn. Chuyển nguyên từ `docs/internal/research/OpenKeyNotes.md` ngày 11/11/2026 vì không thuộc OpenKey.
+- Header đọc trong Xcode 27.1, SDK `MacOSX27.0.sdk`, lúc làm M2 (Bộ gõ tối thiểu) và M3 (Độ tin cậy); chưa đọc lại trên SDK mới hơn.
 - Hệ quả chính:
   - Tham số của IMK có thể nil. `NSEvent.characters` ném ngoại lệ trên sự kiện không phải phím: cơ sở của D18 (Phòng thủ với IMK).
   - Ứng dụng không hỗ trợ TSMDocumentAccess bỏ qua `replacementRange` và trả `NSNotFound` cho `selectedRange()`: ở đó thay chữ tại chỗ không thể đúng, cần marked text (D13 (Gạch chân là đường lui cuối cùng)).
@@ -50,7 +50,7 @@ Câu hỏi: bộ gõ có sandbox có cần ngoại lệ `com.apple.security.temp
 - Chưa biết: hệ thống còn tra tên ở bước nào khác không (lúc chạy bộ gõ, lúc nối lại sau khi bộ gõ thoát). Cũng chưa biết macOS 14–26 (D1 (Nền tảng)) có đi đường XPC không. Chỉ gõ thật trả lời được: trên 27.2; các bản cũ hơn khi có máy.
 - Không tìm thấy tài liệu Apple nói IMK cần hay không cần ngoại lệ này. Trang Temporary Exception Entitlements chỉ nói: với App Sandbox, đăng ký động một dịch vụ Mach toàn cục thất bại trừ khi khai ngoại lệ này; trang không nhắc bộ gõ. Chỉ App Store đòi giải trình ngoại lệ (notarize không xét, [`docs/internal/research/InputMethodInstall.md`](InputMethodInstall.md) mục 7). [Apple]
 - Bỏ ngoại lệ không giúp notarize; nó chỉ bớt một tên Mach mà bộ gõ được đăng ký. Đổi lại, mỗi lần bộ gõ khởi chạy có một lần sandbox từ chối và một dòng log "*Failed* to register NSConnection name" của IMK.
-- **Dấu giữ ngoại lệ** (chốt 17/11/2026): bỏ không được gì, còn rủi ro trên các bản macOS chưa kiểm được thì có; mọi bộ gõ mã nguồn mở có sandbox gặp được đều giữ.
+- **Dấu giữ ngoại lệ:** bỏ không được gì, còn rủi ro trên các bản macOS chưa kiểm được thì có; mọi bộ gõ mã nguồn mở có sandbox gặp được đều giữ.
 
 **Bằng chứng:**
 
@@ -78,4 +78,4 @@ Nguồn:
 - Apple, App Sandbox Temporary Exception Entitlements: https://developer.apple.com/library/archive/documentation/Miscellaneous/Reference/EntitlementKeyReference/Chapters/AppSandboxTemporaryExceptionEntitlements.html
 - vChewing, macOS Input Method Development Guidelines 2026: https://github.com/ShikiSuen/ShikiSuen/blob/main/TechNotes/macOS_Input_Method_Development_Guidelines_2026/macOS_Input_Method_Development_Guidelines_2026-ENU.md
 - OctoDot, `sandbox-test.sh`: https://github.com/n19htfall/OctoDot/blob/main/spikes/01-ime-host/sandbox-test.sh
-- Log của lượt đo không nằm trong repo (CLAUDE.md, "Repo là công khai"). Cách dựng lại: hỏi sandbox bằng `sandbox_check(pid, "mach-register", SANDBOX_FILTER_GLOBAL_NAME | SANDBOX_CHECK_NO_REPORT, tên)`; tra tên bằng `bootstrap_look_up`; xem endpoint bằng `log stream --predicate 'process == "imklaunchagent"'`.
+- Cách dựng lại các phép đo: hỏi sandbox bằng `sandbox_check(pid, "mach-register", SANDBOX_FILTER_GLOBAL_NAME | SANDBOX_CHECK_NO_REPORT, tên)`; tra tên bằng `bootstrap_look_up`; xem endpoint bằng `log stream --predicate 'process == "imklaunchagent"'`.

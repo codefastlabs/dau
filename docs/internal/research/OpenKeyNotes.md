@@ -1,6 +1,6 @@
 # Ghi chú đọc mã nguồn OpenKey
 
-Tài liệu tham khảo cho engine (M1 (Engine) trở đi): OpenKey làm gì, ở đâu Dấu làm khác và vì sao. Viết bằng lời của Dấu, **không chép mã**. Theo D10 (Engine tự viết), kết quả mong đợi trong test viết theo chính tả tiếng Việt và `docs/Decisions.md`, không lấy từ OpenKey. Bản trước (danh sách ca biên đã duyệt, các điểm mơ hồ đã chốt ngày 29/10/2026): `docs/internal/history/ResearchLog.md` mục 2.
+Tài liệu tham khảo cho engine (M1 (Engine) trở đi): OpenKey làm gì, ở đâu Dấu làm khác và vì sao. Viết bằng lời của Dấu, **không chép mã**. Theo D10 (Engine tự viết), kết quả mong đợi trong test viết theo chính tả tiếng Việt và `docs/Decisions.md`, không lấy từ OpenKey. Bản trước (danh sách ca biên, các điểm mơ hồ và quyết định về chúng ngày 29/10/2026): `docs/internal/history/ResearchLog.md` mục 2. Người góp mã đọc khi viết hoặc đổi quy tắc engine, để biết chỗ nào Dấu cố ý khác OpenKey.
 
 ## Hiện trạng (12/11/2026)
 
