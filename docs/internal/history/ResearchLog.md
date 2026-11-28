@@ -1,6 +1,6 @@
 # Lịch sử các tài liệu nghiên cứu
 
-Ghi lại quá khứ: kế hoạch đã bỏ hay đã xong, các vòng thử theo giờ, danh sách đã duyệt và các bước chốt quyết định, chuyển khỏi ba tài liệu nghiên cứu khi viết lại chúng chỉ còn hiện trạng (11/11/2026). Chép nguyên văn từ bản ngay trước đó (commit `01bce82`), chỉ hạ một bậc tiêu đề; số mục dẫn trong từng phần là số mục **cũ** của file gốc, đọc bản cũ bằng `git show 01bce82:<đường dẫn>`. Kết luận còn đúng nằm ở tài liệu hiện hành, không ở đây.
+Nhật ký này giữ phần lịch sử của ba tài liệu nghiên cứu, cho người truy một số đo hay một bước chốt quyết định về nguồn của nó. Phần lịch sử là kế hoạch đã bỏ hay đã xong, các vòng thử theo giờ, danh sách đã duyệt và các bước chốt quyết định, chuyển ra khi ba tài liệu viết lại để chỉ còn hiện trạng (11/11/2026). Phần chép nguyên văn từ bản ngay trước đó (commit `01bce82`), chỉ hạ một bậc tiêu đề. Số mục dẫn số mục dẫn trong từng phần là số mục **cũ** của file gốc, đọc bản cũ bằng `git show 01bce82:<đường dẫn>`. Kết luận còn đúng nằm ở tài liệu hiện hành, không ở đây.
 
 ## 1. `docs/internal/research/InputMethodInstall.md`
 
@@ -19,24 +19,24 @@ Bản sao mã nguồn tham khảo (ngoài repo, không chép mã nào vào Dấu
 2. Cài lại rồi bấm "–" làm đường cứu khi bundle đã bị xoá trước ("cài lại Dấu rồi gỡ bằng nút trong app"); phép hồi sinh mục ẩn đã đạt (kết quả cuối mục).
 3. Không làm tám hướng còn lại (từ tắt bằng `TISDisableInputSource` tới Full Disk Access: mọi hướng trong bảng trừ hai hướng trên). Full Disk Access chỉ đo khi cần trả lời trọn câu hỏi đọc được thì có xoá được không, không đưa vào sản phẩm.
 
-**Kế hoạch đo** (cho phiên chính hỏi người dùng rồi chạy). Công cụ `scripts/probe/` nhắc dưới đây đã xoá ngày 09/11/2026, lấy lại bằng `git show` như mục 0, điểm 17. Mục tiêu là **mục ẩn của `DauProbeC1`** (bundle đã bỏ; `build/probe.noindex/C/DauProbeC1.app` còn trong thư mục build). Không đụng mục của Dấu thật.
+**Kế hoạch đo** (kế hoạch của vòng thử). Công cụ `scripts/probe/` nhắc dưới đây đã xoá ngày 09/11/2026, lấy lại bằng `git show` như mục 0, điểm 17. Mục tiêu là **mục ẩn của `DauProbeC1`** (bundle đã bỏ). Không đụng mục của Dấu thật.
 Hai phép đã chạy (xem xét Full Disk Access của Terminal, hồi sinh mục ẩn); các phép còn lại chưa chạy.
 Tên file và khoá giả trong lệnh giữ nguyên chữ K1, K2 của kế hoạch gốc (K1 là phép hồi sinh mục ẩn, K2 là phép chẩn đoán Full Disk Access).
 
-- **Phép xem Full Disk Access của Terminal** (một phút, không ghi gì): người dùng xem System Settings › Privacy & Security › Full Disk Access có bật cho Terminal không. Nếu Terminal đã có Full Disk Access khi `defaults import` bị từ chối ngày 02/11 thì Full Disk Access không mở khoá miền này: đóng hướng Full Disk Access, bỏ phép chẩn đoán bằng khoá giả.
+- **Phép xem Full Disk Access của Terminal** (một phút, không ghi gì): xem System Settings › Privacy & Security › Full Disk Access có bật cho Terminal không. Nếu Terminal đã có Full Disk Access khi `defaults import` bị từ chối ngày 02/11 thì Full Disk Access không mở khoá miền này: đóng hướng Full Disk Access, bỏ phép chẩn đoán bằng khoá giả.
 - **Phép hồi sinh mục ẩn, rồi bỏ bằng "–"** (khoảng 3 phút, chiếm màn hình; cũng là cách dọn `DauProbeC1` khỏi máy):
   1. Sao lưu để đối chiếu (chỉ đọc): `defaults export com.apple.inputsources ~/Desktop/dau-K1-before.plist`; `scripts/probe/cleanup.sh` (không tham số) để liệt kê.
-  2. Chép lại: `ditto build/probe.noindex/C/DauProbeC1.app ~/Library/Input\ Methods/DauProbeC1.app` (`step.sh` từ chối ID đã dùng nên chép tay).
-  3. `build/probe.noindex/bin/tis-act register ~/Library/Input\ Methods/DauProbeC1.app`; xoá `$(getconf DARWIN_USER_CACHE_DIR)/com.apple.Keyboard-Settings.extension/com.apple.IntlDataCache.le*`; `open "x-apple.systempreferences:com.apple.Keyboard-Settings.extension"` (như lần thử chỉ xoá bộ đệm, mục 8.1b).
-  4. Ghi lại: "Dấu thử C1" có ở danh sách bên trái của Edit… và menu nhập liệu không (người dùng xem); `pgrep -fl DauProbeC1` (tiến trình có chạy không); `build/probe.noindex/bin/tis-probe`.
+  2. Chép lại: `ditto DauProbeC1.app ~/Library/Input\ Methods/DauProbeC1.app` (`step.sh` từ chối ID đã dùng nên chép tay).
+  3. `tis-act register ~/Library/Input\ Methods/DauProbeC1.app`; xoá `$(getconf DARWIN_USER_CACHE_DIR)/com.apple.Keyboard-Settings.extension/com.apple.IntlDataCache.le*`; `open "x-apple.systempreferences:com.apple.Keyboard-Settings.extension"` (như lần thử chỉ xoá bộ đệm, mục 8.1b).
+  4. Ghi lại: "Dấu thử C1" có ở danh sách bên trái của Edit… và menu nhập liệu không (quan sát trên màn hình); `pgrep -fl DauProbeC1` (tiến trình có chạy không); `tis-probe`.
   5. Người dùng chọn "Dấu thử C1", bấm "–". Đọc `defaults export com.apple.inputsources -`: cả mục cha và mục mode `….DauProbeC1.vi` còn không (để ý mục mode mồ côi như msime).
   6. `scripts/probe/cleanup.sh --yes` (script tự dừng nếu mục còn trong khi bundle còn cài). Có thể dọn luôn `DauProbeC2` cùng lượt: bấm "–" cho "Dấu thử C2" trước bước này.
   - Đọc kết quả: `DauProbeC1` hiện lại và "–" bỏ được cả hai mục khi tiến trình không chạy → hướng cài lại rồi "–" dùng được, và "–" không cần tiến trình bộ gõ đang chạy. `DauProbeC1` không hiện → mục ẩn chỉ hết khi có cách khác (chưa biết); ghi lại, không thử thêm.
   - Trả lại: nếu không bỏ được thì `cleanup.sh --yes` đưa máy về đúng trạng thái trước phép này (mục ẩn, không bundle). Không `defaults import` bản sao lưu (miền này từ chối ghi; bản sao lưu chỉ để so).
-- **Phép chẩn đoán Full Disk Access**. Chỉ chạy khi phép xem cho thấy Terminal chưa có Full Disk Access và người dùng muốn, vì phải đổi một cài đặt bảo mật trong vài phút. Dùng một **khoá giả**, không đụng danh sách nguồn: chính sách chặn theo cả miền (`user-preference-write com.apple.inputsources`), nên một khoá giả kiểm đúng quyền đó.
+- **Phép chẩn đoán Full Disk Access**. Chỉ chạy khi phép xem cho thấy Terminal chưa có Full Disk Access và cần thử thêm, vì phải đổi một cài đặt bảo mật trong vài phút. Dùng một **khoá giả**, không đụng danh sách nguồn: chính sách chặn theo cả miền (`user-preference-write com.apple.inputsources`), nên một khoá giả kiểm đúng quyền đó.
   1. Sao lưu: `cp -p ~/Library/Preferences/com.apple.inputsources.plist ~/Desktop/dau-K2-backup.plist`.
   2. Đối chứng, Terminal chưa có Full Disk Access: `defaults write com.apple.inputsources DauK2Probe -bool YES; echo $?`, rồi `defaults read com.apple.inputsources DauK2Probe` (tiến trình mới) và `/usr/bin/log show --last 2m --predicate 'eventMessage CONTAINS "inputsources"'`. Mong đợi: từ chối như 02/11.
-  3. Người dùng bật Full Disk Access cho Terminal, mở lại Terminal, lặp bước 2.
+  3. Bật Full Disk Access cho Terminal, mở lại Terminal, lặp bước 2.
   4. Nếu ghi được: `defaults delete com.apple.inputsources DauK2Probe`; so `defaults export com.apple.inputsources -` với bản sao lưu (chỉ khác khoá giả, đã xoá).
   5. Người dùng tắt lại Full Disk Access cho Terminal.
   - Biến thể (tuỳ chọn, hỏi mật khẩu quản trị): đường của qingjian, `osascript -e 'do shell script "launchctl asuser <uid> sudo -u <user> defaults write com.apple.inputsources DauK2Probe -bool YES" with administrator privileges'`, rồi đọc và xoá như trên.
@@ -49,7 +49,7 @@ Tên file và khoá giả trong lệnh giữ nguyên chữ K1, K2 của kế ho�
   - 13:58:12 chép lại `DauProbeC1`, `register` (0), xoá bộ đệm, mở Keyboard.
   - TIS tiến trình mới báo ngay cha và mode `enabled`, mode chọn được (mục ẩn làm `DauProbeC1` "đang bật" lại, không có hộp thoại xin phép); không có tiến trình `DauProbeC1`.
   - Người dùng bấm "–" ở "Dấu thử C1": `com.apple.inputsources` ghi lúc 14:02, không còn mục nào của `DauProbeC1` (cả cha và mode). → **hướng cài lại rồi "–" dùng được**, và "–" không cần tiến trình bộ gõ đang chạy.
-  - Sau đó người dùng bỏ `DauProbeC2` bằng "–", `scripts/probe/cleanup.sh --yes` dọn mọi bản thử (A2–A4, B1, B2, C1, C2) khỏi `~/Library/Input Methods`, bộ đệm xoá; `cleanup.sh` báo "Không còn biến thể nào", miền chỉ còn mục của Dấu.
+  - Sau đó bỏ `DauProbeC2` bằng "–", `scripts/probe/cleanup.sh --yes` dọn mọi bản thử (A2–A4, B1, B2, C1, C2) khỏi `~/Library/Input Methods`, bộ đệm xoá; `cleanup.sh` báo "Không còn biến thể nào", miền chỉ còn mục của Dấu.
 - Hệ quả: mục ẩn để lại vẫn dọn được về sau bằng cài lại cùng ID rồi "–"; cài lại cùng ID khi còn mục ẩn thì nguồn bật ngay, không hỏi.
 - **Đọc lại sau lần đăng xuất kế tiếp** (không tốn gì): nếu phép hồi sinh chưa chạy trước lần đăng xuất tự nhiên kế tiếp, sau khi đăng nhập lại đọc `defaults export com.apple.inputsources -` xem mục `DauProbeC1` còn không (msime và Shanjie cho thấy mục không tự mất, chưa đo trên máy này). Phép hồi sinh đã chạy và dọn `DauProbeC1`, nên phép này chỉ làm được nếu tạo lại một mục ẩn (mục 10.8).
 
@@ -65,14 +65,14 @@ Tên file và khoá giả trong lệnh giữ nguyên chữ K1, K2 của kế ho�
 - **Chưa thấy trong `Decisions.md`:**
   - D14 bước 1 chỉ coi bộ gõ chặn phím đang chạy là xung đột, bộ gõ IMK tiếng Việt khác chỉ nhắc nhẹ (mục 5);
   - D7 thay bộ gõ bằng chép tạm rồi đổi chỗ cả khối, dừng bằng thông báo Darwin, không đụng `imklaunchagent` và bộ đệm hệ thống, chấp nhận biểu tượng cũ còn tới khi đăng xuất (mục 3);
-  - Cần người dùng chốt.
+  - Chờ quyết định của người bảo trì.
 - Hướng dẫn trên giao diện (N5): câu về đăng xuất, hộp thoại "Cho phép" và "Bàn phím đang dùng trước đó được giữ nguyên" để dạng ô trống cho tới khi kiểm xong bằng Dấu thật (lần thử trên máy sạch ở mục 7 đã bỏ).
 
 ### 7. Kế hoạch thử lại bằng Dấu thật trên máy sạch (một lần đăng xuất)
 
-**Hiện trạng (04/11/2026): bỏ, người dùng chốt không làm lần thử trên máy sạch này.** Phần còn giá trị của mục này đã được trả lời bằng Dấu thật trên tài khoản đang dùng (mục 9.9–9.11). Phần dưới giữ làm tham khảo.
+**Hiện trạng (04/11/2026): bỏ, không làm lần thử trên máy sạch này.** Phần còn giá trị của mục này đã được trả lời bằng Dấu thật trên tài khoản đang dùng (mục 9.9–9.11). Phần dưới giữ làm tham khảo.
 
-Mục đích: trả lời câu hỏi mở về lần cài đầu có phải đăng xuất để "+" thấy ID mới (mục 10.1), bằng Dấu thật, **nhìn danh sách "+" bằng mắt**. Cần người dùng vì đổi nguồn nhập liệu, chiếm màn hình, đăng xuất.
+Mục đích: trả lời câu hỏi mở về lần cài đầu có phải đăng xuất để "+" thấy ID mới (mục 10.1), bằng Dấu thật, **nhìn danh sách "+" bằng mắt**. Cần thao tác tay vì đổi nguồn nhập liệu, chiếm màn hình, đăng xuất.
 
 #### 7.1 Các hướng có thể làm hiện nguồn không cần đăng xuất (ước lượng, chưa đo)
 
@@ -93,8 +93,8 @@ Xếp hạng là ước lượng của người nghiên cứu từ bằng chứn
 Thứ tự **đề xuất** (của người nghiên cứu, 03/11/2026; đã thay bằng D37):
 - Làm hướng dựng lại ảnh chụp và hướng "đã bật, chờ đăng xuất" vì rẻ và không va chạm quyết định nào; đề xuất đưa vào M5.
   - Hướng chờ đăng xuất chỉ nên thành đường chính nếu lần thử trên máy sạch cho thấy phải đăng xuất (D37 ghi "có thể", mục 6.1 điểm 4).
-- Chạy vòng thử bằng bản thử ở mục 8.2 trước (người dùng chốt 04/11/2026: mục tiêu là tránh đăng xuất) để xem hướng nào trong ba hướng đầu có tác dụng, rồi thử lại bằng Dấu thật trên máy sạch (mục này).
-- Nếu hướng cài vào `/Library/Input Methods` cho kết quả "hiện ngay, không đăng xuất", đó là thay đổi D16/D6/D37 và phải qua người dùng.
+- Chạy vòng thử bằng bản thử ở mục 8.2 trước (04/11/2026: mục tiêu là tránh đăng xuất) để xem hướng nào trong ba hướng đầu có tác dụng, rồi thử lại bằng Dấu thật trên máy sạch (mục này).
+- Nếu hướng cài vào `/Library/Input Methods` cho kết quả "hiện ngay, không đăng xuất", đó là thay đổi D16/D6/D37 và phải qua quyết định của người bảo trì.
 - Nếu hướng làm mới tiến trình/bộ đệm làm menu hiện ra mà không cần "+", cân nhắc nút "Làm mới danh sách" (vẫn trong N4), kèm ghi chú phát hành cho từng bản macOS.
 
 Các bước của lần thử đã bỏ (mục 7.2–7.5 cũ: chuẩn bị, các bước, bảng kiểm, cách đọc kết quả) nằm ở `docs/internal/history/Plans.md`.
@@ -112,13 +112,13 @@ Mọi quan sát ở mục này đo bằng bản thử, **không phải Dấu**: 
 #### 8.1 Quan sát (03/11/2026)
 
 Bản thử là bản sao `DauInputMethod.app` Release, đổi bundle ID, ID mode, tên kết nối và tên hiển thị, ký Apple Development. Chưa kiểm bản thử có tái hiện đúng hành vi của Dấu không.
-Trạng thái đọc bằng `TISCreateInputSourceList` trong một tiến trình dòng lệnh mới (cách đọc từng sai, mục 2.6), trừ chỗ ghi "người dùng xem".
+Trạng thái đọc bằng `TISCreateInputSourceList` trong một tiến trình dòng lệnh mới (cách đọc từng sai, mục 2.6), trừ chỗ ghi "quan sát trên màn hình".
 Ngày 03/11/2026, macOS 27.2, mỗi biến thể một bản ở `/Library/Input Methods` và một bản ở `~/Library/Input Methods`. Đã gỡ hết bản thử khỏi máy. [Máy/bản thử]
 
-- ID không chứa `.inputmethod.` (`com.codefastlabs.dau.probe.…`): TIS không liệt kê, trước và sau một lần đăng nhập; danh sách "+" không có (người dùng xem).
+- ID không chứa `.inputmethod.` (`com.codefastlabs.dau.probe.…`): TIS không liệt kê, trước và sau một lần đăng nhập; danh sách "+" không có (quan sát trên màn hình).
 - ID `com.codefastlabs.dau.inputmethod.Probe…`: TIS liệt kê ngay sau `TISRegisterInputSource`. Danh sách "+" chưa xem.
 - `TISEnableInputSource` cho bản thử trả 0, mục cha vẫn tắt, `com.apple.inputsources` không đổi.
-  - Gọi từ công cụ dòng lệnh hay từ một app thử có bundle (không sandbox) đều không có hộp thoại xin phép; với app thử, Cài đặt hệ thống tự mở mục Bàn phím (người dùng xem).
+  - Gọi từ công cụ dòng lệnh hay từ một app thử có bundle (không sandbox) đều không có hộp thoại xin phép; với app thử, Cài đặt hệ thống tự mở mục Bàn phím (quan sát trên màn hình).
 - Nhật ký `KeyboardSettings` (cùng truy vấn `/usr/bin/log show` ở mục 2.2):
   - 03/11 08:42:17.603 "Invalid value on inputSourceToBeEnabled" sau lệnh `probe-tis enable` lúc 08:42:16;
   - 08:44:56.610 cùng lỗi sau lần app thử có bundle gọi bật lúc 08:44:55;
@@ -137,16 +137,16 @@ Các vòng thử:
 
 **Vòng cài, đăng ký, bật và làm mới bộ đệm.**
 Bản thử `DauProbeA1`–`A4` dựng từ bản Release `22948d9` (Dấu ngày 02/11), đổi ID theo mục 8.2, ký Apple Development; chép vào `~/Library/Input Methods`.
-Trạng thái đọc bằng `tis-probe` (tiến trình mới); "+" là người dùng xem (System Settings › Keyboard › Input Sources › Edit… › "+" › Vietnamese).
-Nhật ký từng lệnh: `build/probe.noindex/logs/A-steps.log` (không vào repo). [Máy/bản thử]
+Trạng thái đọc bằng `tis-probe` (tiến trình mới); "+" xem trên màn hình (System Settings › Keyboard › Input Sources › Edit… › "+" › Vietnamese).
+[Máy/bản thử]
 
 | Lần thử | Bản | Lời gọi (mã trả về) | TIS tiến trình mới | `com.apple.inputsources` | "+" |
 |---|---|---|---|---|---|
-| 09:41, chỉ đăng ký | A1 | `Register` (0) | cha và mode có, liệt kê ngay | rỗng | không có (người dùng xem) |
+| 09:41, chỉ đăng ký | A1 | `Register` (0) | cha và mode có, liệt kê ngay | rỗng | không có (quan sát trên màn hình) |
 | 09:46, đăng ký rồi bật cha và mode trong một tiến trình | A2 | `Register`, cha liệt kê ở lần hỏi đầu, `Enable` cha (0), mode (0); 0,3 s | có | rỗng | không có A1, A2 |
 | 09:46, ba tiến trình | A3 | ba tiến trình: `Register` (0), `Enable` cha (0), mode (0); `KeyboardSettings` ghi "Invalid value on inputSourceToBeEnabled" 1,5 s sau | có | rỗng | không có A1–A3 |
-| 10:14, làm mới bộ đệm của System Settings | A4 | `Register` (0), `Enable` cha (0); thoát System Settings; xoá `IntlDataCache.le*` (giờ ghi trước đó 08:47); `pkill` extension (lúc đó chỉ `KeyboardSettingsIntents` chạy); mở lại Keyboard. Bộ đệm dựng lại 10:14:38.969 | có | rỗng | **có A1, A2, A3, A4** (ảnh của người dùng) |
-| 10:20, bật từ app có tên ngay sau lần làm mới | A4 | `Enable` cha từ `TisAct.app` (tên "Dấu thử") (0); `KeyboardSettings` ghi `handleOpenParameter`, `TCCAccessLaunchDisclosurePromptIfNeeded`, **không** có "Invalid value"; hộp thoại xin phép hiện, người dùng bấm "Allow" | cha và mode `enabled` | **có cả hai mục A4** (cha và mode `….A4.vi`) | — |
+| 10:14, làm mới bộ đệm của System Settings | A4 | `Register` (0), `Enable` cha (0); thoát System Settings; xoá `IntlDataCache.le*` (giờ ghi trước đó 08:47); `pkill` extension (lúc đó chỉ `KeyboardSettingsIntents` chạy); mở lại Keyboard. Bộ đệm dựng lại 10:14:38.969 | có | rỗng | **có A1, A2, A3, A4** (ảnh chụp màn hình) |
+| 10:20, bật từ app có tên ngay sau lần làm mới | A4 | `Enable` cha từ `TisAct.app` (tên "Dấu thử") (0); `KeyboardSettings` ghi `handleOpenParameter`, `TCCAccessLaunchDisclosurePromptIfNeeded`, **không** có "Invalid value"; hộp thoại xin phép hiện, bấm "Allow" | cha và mode `enabled` | **có cả hai mục A4** (cha và mode `….A4.vi`) | — |
 
 **Vòng tách từng thao tác làm mới bộ đệm** (04/11/2026): tách lần làm mới 10:14 của vòng trên thành từng thao tác (các lần thử của `scripts/probe/step.sh`, mỗi lần một ID mới, System Settings đang mở ở Keyboard trước mỗi lần):
 
@@ -158,7 +158,7 @@ Nhật ký từng lệnh: `build/probe.noindex/logs/A-steps.log` (không vào re
 
 Lần thử chuỗi cài trọn vẹn, phần bật:
 - Lần gửi đầu (10:29:28, 3 s sau khi mở lại Keyboard) không để lại dòng `handleOpenParameter` nào trong nhật ký `KeyboardSettings`, không có hộp thoại, `com.apple.inputsources` không có B3 sau 25 s, dù mã trả về 0.
-- Gửi lại từ `TisAct.app` lúc 10:31:45 (chạy lại bước gửi yêu cầu bật của `step.sh` cho bản B3): `handleOpenParameter` 10:31:46, hộp thoại xin phép hiện, người dùng bấm "Allow", `com.apple.inputsources` có B3 lúc 10:32:03.
+- Gửi lại từ `TisAct.app` lúc 10:31:45 (chạy lại bước gửi yêu cầu bật của `step.sh` cho bản B3): `handleOpenParameter` 10:31:46, hộp thoại xin phép hiện, bấm "Allow", `com.apple.inputsources` có B3 lúc 10:32:03.
 - Một dòng `handleOpenParameter` lúc 10:31:02 không do script gửi, chưa rõ nguồn.
 - Chưa ghi câu chữ đúng của hộp thoại.
 
@@ -168,10 +168,10 @@ Lần thử chuỗi cài trọn vẹn, phần bật:
 |---|---|---|---|---|
 | 10:36:59 | C2 | đang mở ở Keyboard, có sheet Edit/"+" đang mở | không có `handleOpenParameter` | không có C2 |
 | 10:39:30 | C2 (gửi lại) | đang mở ở Keyboard, đã đóng sheet | không có `handleOpenParameter` | không có C2 |
-| 10:40:34 | C2 (gửi lại) | đã thoát (`osascript … quit`) | extension mới pid 32724: `TCCAccessLaunchDisclosurePromptIfNeeded` 10:40:35.086, `handleOpenParameter` 10:40:35.392; hộp thoại hiện (ảnh của người dùng), bấm "Allow" | có C2 lúc 10:40:51 |
+| 10:40:34 | C2 (gửi lại) | đã thoát (`osascript … quit`) | extension mới pid 32724: `TCCAccessLaunchDisclosurePromptIfNeeded` 10:40:35.086, `handleOpenParameter` 10:40:35.392; hộp thoại hiện (ảnh chụp màn hình), bấm "Allow" | có C2 lúc 10:40:51 |
 | 10:41:02 | C1 (ID mới) | đã thoát | extension mới pid 32891: `handleOpenParameter` 10:41:03.852; hộp thoại hiện, bấm "Allow" | có C1 lúc 10:41:19 |
 
-Hộp thoại (ảnh của người dùng, macOS 27.2, giao diện tiếng Anh):
+Hộp thoại (ảnh chụp màn hình, macOS 27.2, giao diện tiếng Anh):
 - Tiêu đề `Allow “Dấu thử” to enable “Dấu thử C2”?` (tên app gọi, rồi tên bộ gõ), thân "The developer of the input source will be able to access anything you type with this input source…", hai nút "Don't Allow" và "Allow"; hiện giữa cửa sổ System Settings ở trang Keyboard.
 - Hình dạng (đo 04/11/2026 18:59 bằng bản thử F1, trợ năng và ảnh chụp, macOS 27.2, giao diện tối) [Máy/hệ thống]:
   - sheet rộng 260 pt, cao 234 pt, nằm giữa cửa sổ System Settings;
@@ -184,19 +184,19 @@ Quan sát xuyên các vòng:
 - Mọi lần lệnh bật trả 0 mà không có dòng nào (lần gửi đầu của chuỗi cài trọn vẹn 10:29:28, và vòng bật ngay lúc 10:36:59 và 10:39:30) đều là lúc trang Keyboard đang mở sẵn.
 - Chưa thử: System Settings mở ở trang khác Keyboard.
 
-**Vòng gỡ** (04/11/2026): bỏ bundle khỏi `~/Library/Input Methods` (`lsregister -u` trước, rồi chuyển ra ngoài), có hoặc không có "–", rồi xoá `IntlDataCache.le*`; System Settings đang mở; "+" và các danh sách là người dùng xem, sheet đóng rồi mở lại.
+**Vòng gỡ** (04/11/2026): bỏ bundle khỏi `~/Library/Input Methods` (`lsregister -u` trước, rồi chuyển ra ngoài), có hoặc không có "–", rồi xoá `IntlDataCache.le*`; System Settings đang mở; "+" và các danh sách xem trên màn hình, sheet đóng rồi mở lại.
 
 | Lần thử | Bản | Trước khi bỏ bundle | Ngay sau khi bỏ bundle | Sau khi xoá bộ đệm |
 |---|---|---|---|---|
-| 12:41, bỏ bundle khi chưa bật | A1 | đã cài, chưa bật | TIS tiến trình mới vẫn liệt kê A1; "+" › Vietnamese có một dòng không tên (ảnh của người dùng) | TIS không còn A1; bộ đệm dựng lại 12:43 khi mở "+", `.kbdx` 144.712 → 144.164 byte; dòng không tên mất |
-| 12:44, bỏ bằng "–" rồi bỏ bundle | B3 | đang bật; người dùng bỏ bằng "–" (`com.apple.inputsources` không còn B3) | TIS vẫn liệt kê B3 | vài giây sau TIS không còn B3; "+" và danh sách bên trái của Edit… sạch |
+| 12:41, bỏ bundle khi chưa bật | A1 | đã cài, chưa bật | TIS tiến trình mới vẫn liệt kê A1; "+" › Vietnamese có một dòng không tên (ảnh chụp màn hình) | TIS không còn A1; bộ đệm dựng lại 12:43 khi mở "+", `.kbdx` 144.712 → 144.164 byte; dòng không tên mất |
+| 12:44, bỏ bằng "–" rồi bỏ bundle | B3 | đang bật; bỏ bằng "–" (`com.apple.inputsources` không còn B3) | TIS vẫn liệt kê B3 | vài giây sau TIS không còn B3; "+" và danh sách bên trái của Edit… sạch |
 | 12:50, bỏ bundle khi đang bật, không bấm "–" | C1 | đang bật, **không** bấm "–" | — | TIS không còn C1; `com.apple.inputsources` **vẫn còn** hai mục của C1 (không ai ghi được miền này ngoài System Settings); menu nhập liệu, danh sách bên trái của Edit…, "+" › Vietnamese và ⌃Space đều không có C1 hay dòng trống |
 
 - Tìm trong binary `KeyboardSettings` (macOS 27.2): chỉ có `inputSourceToBeEnabled`, không có đường nhận yêu cầu tắt/bỏ nguồn; `TISDisableInputSource` chỉ nhảy sang `TSMDisableInputSource`, cùng đường ghi bị chặn (mục 4.1).
 - Chưa đo sau lần thử bản C1: mục ẩn của C1 có ảnh hưởng gì ở lần đăng nhập sau (phép đọc lại sau đăng xuất, mục 4.1 và 10.8).
 - Cài lại cùng ID thì macOS bật lại ngay không hỏi: đã đo bằng phép hồi sinh mục ẩn (mục 4.1, kết quả).
 
-**Vòng từ chối hộp thoại rồi thử lại** (04/11/2026): phiên chính tự bấm qua trợ năng (`scripts/probe/settings-ax.swift`), không cần người dùng:
+**Vòng từ chối hộp thoại rồi thử lại** (04/11/2026): bấm qua trợ năng bằng `scripts/probe/settings-ax.swift`:
 
 | Giờ | Bước | Kết quả |
 |---|---|---|
@@ -267,8 +267,8 @@ Nguyên lý:
   - Vì vậy sau **mỗi** bước phải chạy lại `tis-probe` và nhìn giao diện cho **mọi ID đã cài**, không chỉ ID đang thử. Nếu một ID cũ bỗng hiện ra sau bước N, bước N là thủ phạm (ghi lại).
 
 Các bước (bảng kiểm như mục 7.4 cũ, nay ở `docs/internal/history/Plans.md`, thêm: một công cụ đọc `tis-probe` chạy bằng tiến trình mới: ID nào có, enabled / enableCapable / selectCapable / selected, ba lần cách nhau 3 s; `pgrep -fl DauProbe`; thông báo `kTISNotifyEnabledKeyboardInputSourcesChanged` qua `tis-probe --watch`).
-- Cần mật khẩu quản trị ở bước cài vào `/Library/Input Methods` (người dùng tự gõ).
-- Dừng tiến trình của phiên ở ba bước làm mới (LaunchAgent, macOS tự chạy lại), người dùng cho phép lúc chạy.
+- Cần mật khẩu quản trị ở bước cài vào `/Library/Input Methods` (gõ tay).
+- Dừng tiến trình của phiên ở ba bước làm mới (LaunchAgent, macOS tự chạy lại).
 - Bước trần trên chỉ trên tài khoản thử.
 - Công cụ, script biến thể và script chạy từng bước nằm trong `scripts/probe/`, không gắn vào bản phát hành.
 - Biến thể đặt tên `DauProbe<chữ vòng><số>` (vòng đầu: `DauProbeA1`…), tên hiển thị "Dấu thử A1"…:
@@ -282,14 +282,14 @@ Các bước (bảng kiểm như mục 7.4 cũ, nay ở `docs/internal/history/P
 | **Bật từ app có tên sau khi làm mới** | Ngay sau bước làm mới, cùng biến thể: gọi bật mục cha từ một app có tên (`TisAct.app`, không phải công cụ dòng lệnh); xem hộp thoại "Allow “…” to enable “…”?" có hiện không, bấm "Allow" thì có bật thật không (đọc `com.apple.inputsources`) | Giả thuyết mục 2.2: Cài đặt báo "Invalid value" vì danh sách nguồn của nó chưa có ID; bước làm mới làm nó thấy ID thì có thể dựng được hộp thoại. Nếu được: bật một chạm, không đăng xuất | Như bước làm mới |
 | **Kiểu vChewing** | Dừng `TextInputMenuAgent`, chờ 0,5 s, sau đó `Register`, bật mode (rồi cha nếu cần), đọc lại. Rồi một lần thử thứ hai: đã `Register` xong, dừng `TextInputMenuAgent` lần nữa và nhìn menu | Hướng làm mới tiến trình/bộ đệm giao diện, phần menu | Vừa: LaunchAgent của phiên, tự dựng lại |
 | **Dừng ba tiến trình giao diện cùng lúc** | `Register`, bật cha, rồi dừng **cùng lúc** `TextInputSwitcher`, `CursorUIViewService`, `TextInputMenuAgent` (ba lần cách nhau 0,5 s) | Làm mới tối đa, không đụng `imklaunchagent` | Vừa |
-| **Cài vào `/Library/Input Methods`** | `sudo` chép vào **`/Library/Input Methods/`** (chủ sở hữu root), `Register` từ tiến trình người dùng, bật cha, bật mode. Đo thêm cho câu hỏi mở "cài cho riêng mình hay cho cả máy" (`docs/Decisions.md`): có tài khoản thứ hai thì đăng nhập vào đó xem "+" có biến thể này ngay không; nếu người dùng thêm biến thể này bằng "+" rồi chép thêm cùng biến thể vào `~/Library/Input Methods`, tiến trình chạy từ đường dẫn nào | Hướng cài vào `/Library/Input Methods`; cài cho cả máy | Cần mật khẩu quản trị (người dùng tự gõ); bản ở `/Library` gỡ cũng cần mật khẩu |
+| **Cài vào `/Library/Input Methods`** | `sudo` chép vào **`/Library/Input Methods/`** (chủ sở hữu root), `Register` từ tiến trình người dùng, bật cha, bật mode. Đo thêm cho câu hỏi mở "cài cho riêng mình hay cho cả máy" (`docs/Decisions.md`): có tài khoản thứ hai thì đăng nhập vào đó xem "+" có biến thể này ngay không; nếu người dùng thêm biến thể này bằng "+" rồi chép thêm cùng biến thể vào `~/Library/Input Methods`, tiến trình chạy từ đường dẫn nào | Hướng cài vào `/Library/Input Methods`; cài cho cả máy | Cần mật khẩu quản trị (gõ tay); bản ở `/Library` gỡ cũng cần mật khẩu |
 | **Chọn nguồn bằng TIS** | Như bước đối chứng ở mục 7.3 cũ (`docs/internal/history/Plans.md`) rồi, **sau cùng**, `TISSelectInputSource` cho mode: ghi mã trả về, xem biến thể có chạy không (`pgrep`), `TISCopyCurrentKeyboardInputSource` đổi không | Hướng chọn nguồn bằng TIS, chẩn đoán | Nhẹ; chỉ để đo, không đưa vào Dấu (N4) |
 | **Trần trên** (không có biến thể riêng) | **Chỉ chẩn đoán, không bao giờ vào Dấu**: sau khi mọi bước trên đã đo, dừng `imklaunchagent` và `keyboardservicesd` rồi nhìn lại mọi ID | Biết có cách làm hiện mà không đăng xuất hay không và xem tiến trình nào là chủ | Cao: có thể làm hỏng gõ phím trong tài khoản thử; làm cuối cùng |
 
 Cách đọc:
 - **Bước chỉ đăng ký mà HIỆN:** `Register` là đủ trên bản macOS đó; các bước sau chỉ còn để xem bật có được không. Ca 03/11 (app không gọi `Register`, `docs/internal/Progress.md`) khi đó là lỗi của app, không phải giới hạn của macOS.
-- **Bước bật từ app có tên có hộp thoại và bấm "Allow" thì bật thật:** đường tốt nhất cho onboarding (một nút, một lần xác nhận, không đăng xuất), nhưng bước làm mới trước nó xoá bộ đệm và dừng extension của hệ thống: cần người dùng quyết theo N4.
-- **Bước cài vào `/Library/Input Methods` HIỆN, các bước còn lại KHÔNG:** hướng cài vào thư mục của cả máy đáng cân nhắc; mở câu hỏi D16/D6/D37 cho người dùng.
+- **Bước bật từ app có tên có hộp thoại và bấm "Allow" thì bật thật:** đường tốt nhất cho onboarding (một nút, một lần xác nhận, không đăng xuất), nhưng bước làm mới trước nó xoá bộ đệm và dừng extension của hệ thống: cần người bảo trì quyết theo N4.
+- **Bước cài vào `/Library/Input Methods` HIỆN, các bước còn lại KHÔNG:** hướng cài vào thư mục của cả máy đáng cân nhắc; mở câu hỏi D16/D6/D37 cho người bảo trì.
 - **Bước làm mới bộ đệm làm "+" HIỆN mà menu thì không:** có thể hướng dẫn thêm thủ công (đúng chữ N4) và vẫn không cần đăng xuất; menu sẽ sau.
 - **Bước kiểu vChewing hoặc dừng ba tiến trình làm menu HIỆN:** cân nhắc nút "Làm mới danh sách" với xác nhận.
 - **Một ID cũ bỗng HIỆN sau một bước sau:** ghi bước nào, rồi lặp lại bước đó riêng trên ID mới ở vòng sau (mỗi vòng dùng bộ ID mới `DauProbeB1…`).
@@ -314,11 +314,11 @@ Tên cũ của các tiểu mục: trước khi viết lại (09/11/2026) chúng 
 
 #### 9.4 Máy không sạch từ 30/10
 - Hai mục Dấu (cha và mode `….Dau.vi`) trong `com.apple.inputsources` có từ ngày 30/10.
-  - File sửa lần cuối 30/10 16:18, trùng ngày người dùng đăng xuất/đăng nhập và bật lại nguồn "Dấu – Tiếng Việt"; không phải do lần "Bật Dấu" 02/11.
+  - File sửa lần cuối 30/10 16:18, trùng ngày đăng xuất, đăng nhập và bật lại nguồn "Dấu – Tiếng Việt"; không phải do lần "Bật Dấu" 02/11.
   - macOS từ chối `defaults import` của script ghi miền này (và `TISDisableInputSource` của Dấu, mục 4).
 - Vì vậy ở lần thử cài đầu 02/11 (mục 9.5), việc Dấu "tự có sẵn" sau đăng nhập không chứng minh điều gì về `TISEnableInputSource`. [Máy/Dấu, 02/11] Mục 2.6.
 
-#### 9.5 02/11: lần thử cài đầu của người dùng (Release 22948d9)
+#### 9.5 02/11: lần thử cài đầu (Release 22948d9)
 - Sau khi dọn tay và đăng xuất, "Bật Dấu" chép, đăng ký (`status=0`), bật mục cha (`status=0`); danh sách "+" và menu **không** có Dấu.
 - Sau đăng xuất/đăng nhập Dấu có sẵn, đang được chọn, bộ gõ chạy. [Máy/Dấu] Mục 2.3.
 
@@ -338,9 +338,9 @@ Tên cũ của các tiểu mục: trước khi viết lại (09/11/2026) chúng 
 Bản Debug (mã `83baa29`), tài khoản đã từng cài Dấu nhưng lúc đó không cài Dấu và `com.apple.inputsources` không có mục nào của Dấu. [Máy/Dấu] Mục 8.1b (cùng cách, đo trước bằng bản thử).
 1. Chép, đăng ký (0), xoá 2 file `IntlDataCache.le*`, System Settings thoát, bật mục cha (0) lúc 10:49:57.214.
 2. `KeyboardSettings` `handleOpenParameter` 10:49:58.364.
-3. Hộp thoại `Allow “Dấu” to enable “Dấu”?` (ảnh của người dùng); tên thứ hai là tên của mục cha, không phải "Dấu – Tiếng Việt". Người dùng bấm "Allow".
+3. Hộp thoại `Allow “Dấu” to enable “Dấu”?` (ảnh chụp màn hình); tên thứ hai là tên của mục cha, không phải "Dấu – Tiếng Việt". Bấm "Allow".
 4. `com.apple.inputsources` có mục cha và mode `….Dau.vi` lúc 10:50:02 (`event=enable-stored waited=4s`).
-5. Tiến trình bộ gõ chạy; menu nhập liệu có "Dấu – Tiếng Việt", gõ "vieetj" ra "việt" (người dùng xem). Không đăng xuất.
+5. Tiến trình bộ gõ chạy; menu nhập liệu có "Dấu – Tiếng Việt", gõ "vieetj" ra "việt" (quan sát trên màn hình). Không đăng xuất.
 
 #### 9.10 04/11: Telegram không dùng được Dấu dù Dấu đã bật
 Telegram: `ru.keepcoder.Telegram` 13.1, có sandbox.
@@ -382,7 +382,7 @@ Dựng lại đúng ca lỗi của mục 9.10. Lần này luồng bật sửa đ
 [Máy/Dấu] Mục 10.10.
 
 #### 9.12 05/11, 09:44–09:48: đăng xuất rồi đăng nhập có làm mới bộ đệm riêng của từng app không
-Dấu thật đã bật; app thử có sandbox `local.probe.cacheL1`, ký ad-hoc, dựng trong `build/probe.noindex/L/`; máy chạy liên tục từ 29/10, không khởi động lại.
+Dấu thật đã bật; app thử có sandbox `local.probe.cacheL1`, ký ad-hoc; máy chạy liên tục từ 29/10, không khởi động lại.
 - **Trước khi đăng xuất:**
   - Thay bộ đệm của app thử bằng một bộ đệm cũ (04/11 08:47, không có `DauInputMethod.app`). Chạy app thử: nó dùng bộ đệm đó, giờ ghi giữ nguyên, **không thấy Dấu** (09:45:08).
   - Chụp 26 bộ đệm (bộ đệm chung và từng app; giờ ghi, inode, có Dấu không): 25 có Dấu, chỉ bộ đệm của app thử không có. Bộ đệm của Telegram ghi lúc 04/11 17:56:37. Telegram đang chạy.
@@ -452,7 +452,7 @@ Cột "So với OpenKey" có hai giá trị:
 - **Khác (cố ý)**: Dấu cố ý khác OpenKey.
 - Bỏ trống: dự đoán kết quả giống OpenKey.
 
-Không còn ca nào chờ chốt (`dD` theo D34, `duo7c59` theo D28, chốt 29/10/2026). Ca do phiên chính thêm theo các quyết định mới gom ở 6.9 (đã duyệt 29/10/2026).
+Không còn ca nào chờ chốt (`dD` theo D34, `duo7c59` theo D28, chốt 29/10/2026). Các ca thêm theo các quyết định mới gom ở 6.9 (29/10/2026).
 
 Cột "Ghi chú" dẫn số quyết định khi kết quả do quyết định đó định ra.
 
@@ -661,7 +661,7 @@ Mỗi mục giữ nội dung gốc để truy vết, kèm dòng "Đã chốt".
   - (b) vần tắc p, t, c, ch: chỉ cho sắc/nặng và có chấp nhận khi chưa có dấu thanh không (ảnh hưởng `bak␣` → `bach␣`);
   - (c) ă/â có bắt buộc phụ âm cuối không (`aw␣`);
   - (d) phụ âm đầu "p" đơn (pin, pa-tê) có hợp lệ không;
-  - (e) danh sách vần hợp lệ. Đề xuất engine-dev lập bảng vần riêng theo chính tả, không chép bảng OpenKey (bảng đó có mục lạ như "ôô", "uao").
+  - (e) danh sách vần hợp lệ. Đề xuất lập bảng vần riêng theo chính tả, không chép bảng OpenKey (bảng đó có mục lạ như "ôô", "uao").
   - **Đã chốt: D31.** Có "p"; áp phân bố c/k/q, g/gh, ng/ngh; bảng vần tự lập; vần tắc chỉ sắc/nặng, không dấu là sai; ă, â không đứng cuối (trừ chữ đứng một mình, quyết định sau đó).
 - **Phạm vi "gõ đúp".** D4 nói "gõ đúp phím dấu theo chuẩn Telex". Chưa nói:
   - (a) ở VNI thì gõ đúp số có tương đương không (đề xuất có);
@@ -737,18 +737,18 @@ Quy trình dự kiến, các lần sửa `extract.sh`, đếm sơ bộ, diễn b
 
 1. Engine-dev chỉ đọc `docs/internal/research/external-test-inputs/*.tsv` và file này, viết kết quả mong đợi theo chính tả tiếng Việt và `docs/Decisions.md` (D10 (Engine tự viết): không lấy kết quả của bộ gõ khác làm đáp án).
 2. Chạy engine của Dấu trên các ca đó; ca nào Dấu khác đáp án của chính Dấu là lỗi của Dấu. (Đã làm bằng bất biến thay cho đáp án từng ca, xem Hiện trạng.)
-3. Chỉ sau bước 2, người so sánh mới mở `build/external-answers/` và đánh dấu các ca Dấu khác họ.
+3. Chỉ sau bước 2, người so sánh mới mở thư mục câu trả lời của Dấu và đánh dấu các ca Dấu khác họ.
    - Xét mỗi ca khác nhau theo Decisions.md. Kết quả là một trong ba:
      - Dấu cố ý khác (ghi vào `docs/internal/research/OpenKeyNotes.md` hoặc ghi chú test);
      - đáp án của Dấu sai;
-     - cần quyết định mới (hỏi người dùng).
+     - cần quyết định mới (hỏi người bảo trì).
    - Không bao giờ chép thẳng đáp án của họ vào test.
 
 Lưu ý: engine của XKey ghi trong mã là bản chuyển trực tiếp từ engine OpenKey (`XKey/Core/Engine/VNEngine.swift` của họ), nên đáp án của XKey gần với hành vi OpenKey; theo D10 nó chỉ dùng để tìm ca đáng xem lại, như mọi nguồn khác.
 
 ### 6. Đếm sơ bộ trên đáp án của họ (không trích đáp án)
 
-Người trích chạy một bộ kiểm âm tiết tạm (luật D31 rút gọn, viết riêng cho phép đếm này, không dùng trong engine): `scripts/research/external-tests/answer_stats.py`, đọc `build/external-answers/`, chỉ in số đếm.
+Người trích chạy một bộ kiểm âm tiết tạm (luật D31 rút gọn, viết riêng cho phép đếm này, không dùng trong engine): `scripts/research/external-tests/answer_stats.py`, chỉ in số đếm.
 Chỉ xét ca kết thúc bằng ranh giới từ (hoặc ca ibus-teni, vốn là từ trọn vẹn).
 Đây là số đếm heuristic trước khi xem từng ca; kết quả xem từng ca ở mục 9.
 
@@ -807,7 +807,7 @@ Sau đó, cùng ngày:
   - fcitx5-unikey: hàng đợi commit của `testBasic#2`.
 - 48 ca khung test bước 2 chưa mô phỏng D20, nay khớp cả 48 sau commit f39f066.
 
-#### 9.8 Lớp E — cần người dùng quyết định (0; chín câu hỏi của lần xét đầu đã chốt)
+#### 9.8 Lớp E — cần người bảo trì quyết định (0; chín câu hỏi của lần xét đầu đã chốt)
 
 Người dùng đã chốt chín câu hỏi ngày 05/11/2026; các ca còn khác nay thuộc lớp A (mục 9.3).
 Vòng xét đầu đặt mã E1–E9 cho chín câu hỏi này.

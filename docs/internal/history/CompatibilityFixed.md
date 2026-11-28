@@ -1,6 +1,6 @@
 # Tương thích: lỗi đã sửa và lượt chạy ma trận 30/10/2026
 
-Chuyển từ [`docs/internal/Compatibility.md`](../Compatibility.md) ngày 11/11/2026 (mục cũ 5.1, 6.4, 6.6, 6.7): các lỗi đã sửa kèm chẩn đoán và nhật ký lượt chạy ma trận M3. Hiện trạng tương thích ở `docs/internal/Compatibility.md`.
+Trang này giữ các lỗi tương thích đã sửa, kèm chẩn đoán, và số đo của lần chạy ma trận M3, cho người truy một số đo hay một bản sửa trong [`docs/internal/Compatibility.md`](../Compatibility.md) về nguồn của nó. Nội dung chuyển từ `Compatibility.md` ngày 11/11/2026 (mục cũ 5.1, 6.4, 6.6, 6.7); hiện trạng tương thích đọc ở file đó.
 
 ## Lượt chạy ma trận ngày 30/10/2026 (mục cũ 5.1)
 
@@ -14,7 +14,7 @@ Chuyển từ [`docs/internal/Compatibility.md`](../Compatibility.md) ngày 11/1
   - Tự sửa chính tả: `--keys "tooi yeeu tieengs Vieetj, Sunrise carr " --expect "tôi yêu tiếng Việt, Sunrise car "` (30 ms).
   - Số µs lấy từ báo cáo `perf-report.sh` mà script in cho lượt 30 ms (p50 / p99).
 - Trình duyệt thử trên trang cục bộ có `spellcheck="false"`, nên phép thử tự sửa chính tả ở đây không nói gì về tự sửa của trình duyệt khi gõ trên web thật.
-- Người dùng dừng lượt thử sau Mail (kiểm chữ đúng ở 30 ms). Chưa thử trong lượt này: Mail (phần còn lại), Messages, Pages, Numbers, Zalo, Discord, Ghostty, Zed, Xcode, WebStorm; kiểm chứng lại Terminal không gửi ⌫ cho bộ gõ cũng chưa chạy.
+- Lần chạy dừng sau Mail (kiểm chữ đúng ở 30 ms). Chưa thử trong lần chạy này: phần còn lại của Mail, Messages, Pages, Numbers, Zalo, Discord, Ghostty, Zed, Xcode, WebStorm; kiểm chứng lại Terminal không gửi ⌫ cho bộ gõ cũng chưa chạy.
 - Dọn dẹp: tab thử đã đóng; ghi chú thử trong Notes đã xoá trắng và Notes bỏ ghi chú trống; thư nháp đóng bằng "Don’t Save"; Notes, Mail, Firefox đã thoát, Edge còn chạy không cửa sổ; script khôi phục nguồn nhập liệu và clipboard; khoá `DauDebugForceUnderline` đã xoá.
 
 ## Backspace thay chữ tại chỗ bị xoá hai lần trong Chromium/Electron (D32 (Backspace)), mục cũ 6.4

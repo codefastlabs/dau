@@ -1,6 +1,6 @@
 # Nhật ký tài liệu
 
-Lưu trữ phần lịch sử đã chuyển ra khỏi các tài liệu sống khi viết lại chúng để đọc hiện trạng cho nhanh (09/11/2026, người dùng duyệt cách làm): ngày, người chốt, số phiên bản canvas, cách nói và mã nội bộ của các vòng làm việc trước. Tài liệu này ghi lại quá khứ, không sửa cho khớp hiện trạng; hiện trạng chỉ đọc ở tài liệu gốc. Mỗi mục "## <file>" gồm các đoạn chuyển nguyên văn từ file đó, kèm mục nguồn.
+Nhật ký này giữ phần lịch sử đã chuyển ra khỏi các tài liệu tra cứu ngày 09/11/2026, khi các tài liệu đó viết lại để chỉ còn hiện trạng: ngày, người chốt, số phiên bản canvas, cách nói và mã nội bộ của các vòng làm việc trước. Người truy một câu cũ của tài liệu nào đó đọc mục "## <file>" của file ấy, gồm các đoạn chuyển nguyên văn kèm mục nguồn. Nhật ký ghi quá khứ và không sửa cho khớp hiện trạng; hiện trạng đọc ở tài liệu gốc.
 
 ## docs/internal/Architecture.md
 
