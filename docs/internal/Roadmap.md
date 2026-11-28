@@ -1,15 +1,15 @@
 # Lộ trình
 
-Tài liệu này liệt kê các mốc từ khung dự án tới bản phát hành, tiêu chí xong của từng mốc và những việc tồn đọng chưa gắn mốc. Mốc đang làm, kế hoạch chi tiết và số đo nằm ở [`docs/internal/Progress.md`](Progress.md).
+Tài liệu này liệt kê các mốc từ khung dự án tới bản phát hành, tiêu chí xong của từng mốc và những việc tồn đọng chưa gắn mốc. Trạng thái của mốc đang làm và các bước còn lại nằm ở [`docs/internal/Progress.md`](Progress.md). Nhật ký, kế hoạch đã xong và số đo của từng mốc nằm ở `docs/internal/history/LogM#.md`.
 
 ## Tiêu chí đóng mốc
 
-Một mốc đóng khi đủ các điều kiện sau:
+Nhật ký của mốc ghi thẳng vào `docs/internal/history/LogM#.md` trong suốt mốc, nên đóng mốc không chuyển nhật ký. Một mốc đóng khi đủ các điều kiện sau:
 - Mọi test đều xanh.
-- Phiên làm việc đã tự rà soát mốc với [`docs/Decisions.md`](../Decisions.md).
+- Mốc đã qua lượt tự rà soát với [`docs/Decisions.md`](../Decisions.md).
 - Kiểm toán của mốc ĐẠT.
-- Mốc có một bản tóm tắt ngắn ghi việc đã làm, số đo và các câu hỏi còn mở.
-- Nhật ký của mốc đã được chuyển sang `docs/internal/history/`.
+- Đầu nhật ký của mốc có một bản tóm tắt ngắn ghi việc đã làm, số đo và các câu hỏi còn mở.
+- `docs/internal/Progress.md` không còn dòng nào của mốc.
 
 ## Mốc đã đóng
 
@@ -27,9 +27,9 @@ Kế hoạch của các mốc này nằm ở [`docs/internal/history/Plans.md`](
 
 ## M7 — Phát hành
 
-Mục tiêu của M7 là đưa beta đầu tiên (tag `v0.1.0-beta.1`, D7 (Cập nhật và loại bản dựng)) tới tay người dùng qua DMG, Sparkle và Homebrew. Kế hoạch theo từng bước và việc của từng bên nằm ở [`docs/internal/Progress.md`](Progress.md), mục "Kế hoạch M7". Phần đã xong và phần còn lại cũng ghi ở mục đó, nên danh sách dưới đây không đánh dấu từng dòng.
+Mục tiêu của M7 là đưa beta đầu tiên (tag `v0.1.0-beta.1`, D7 (Cập nhật và loại bản dựng)) tới tay người dùng qua DMG, Sparkle và Homebrew. Kế hoạch theo từng bước và việc của từng bên nằm ở [`docs/internal/history/LogM7.md`](history/LogM7.md), mục "Kế hoạch M7". Mọi bước của kế hoạch đó xong ngày 28/11/2026, nên danh sách dưới đây không đánh dấu từng dòng.
 
-- Trước khi phát hành, phiên làm việc chạy bài đo của D42. Trong cùng lượt đó, phiên ghi bộ nhớ (RSS) của tiến trình bộ gõ bản Release cạnh số của bản Debug, vì D42 ghi chênh lệch này là chưa đo.
+- Trước khi phát hành, bài đo của D42 chạy một lượt. Lượt đó cũng ghi bộ nhớ (RSS) của tiến trình bộ gõ bản Release cạnh số của bản Debug, vì D42 ghi chênh lệch này là chưa đo.
 - Beta đầu tiên ký Personal Team, không notarize và đóng thành DMG (D6 (Phát hành)). Trang bản phát hành trên GitHub và trang tải về ghi cách mở qua Gatekeeper bằng đúng nhãn đã đo.
 - Sparkle 2 dùng chữ ký EdDSA, appcast và loại bản theo D7. Có hai kênh, Beta và Chính thức:
   - Công tắc chọn kênh nằm ở trang Cập nhật & hỗ trợ. Artboard phải có trước.
@@ -45,7 +45,7 @@ Mục tiêu của M7 là đưa beta đầu tiên (tag `v0.1.0-beta.1`, D7 (Cập
   - Số build tăng dần. Số hiển thị gồm ba số và không có chữ beta. Bản chính thức là tệp của beta cuối, không dựng lại.
 - `.gitignore` và `project.yml` sửa như sau. `project.yml` ghim phiên bản Sparkle chính xác, vì `Package.resolved` bị git bỏ qua. `.gitignore` thêm `*.p8`, `*.pem`, `*.key`, `*.p12`, `*.xcarchive`.
 - Biểu tượng thật dựng bằng Icon Composer để thay biểu tượng tạm ([`docs/internal/Brand.md`](Brand.md), mục "Hiện trạng").
-- Phiên làm việc xuất các file nhận diện mà beta đầu tiên cần theo [`docs/internal/Brand.md`](Brand.md): biểu tượng app, biểu tượng bản phát triển, ảnh template thanh menu, ảnh xem trước GitHub và nền DMG. Favicon, ảnh Open Graph và thẻ meta đi cùng website (M8).
+- Các file nhận diện mà beta đầu tiên cần xuất theo [`docs/internal/Brand.md`](Brand.md) gồm biểu tượng app, biểu tượng bản phát triển, ảnh template thanh menu, ảnh xem trước GitHub và nền DMG. Favicon, ảnh Open Graph và thẻ meta đi cùng website (M8).
 - M7 đo Gatekeeper, App Group và hộp thoại bật bộ gõ với bản phát hành ký Personal Team cài từ DMG mang quarantine. Hai câu hỏi mở về bản ký Developer ID chuyển sang mục "Chuyển sang Developer ID" bên dưới.
 - Trước khi phát hành, một người phải kiểm các điều sau:
   - VoiceOver và Tab ("Điều hướng bàn phím") đi được qua cửa sổ Cài đặt.
@@ -59,8 +59,8 @@ Mục tiêu của M7 là đưa beta đầu tiên (tag `v0.1.0-beta.1`, D7 (Cập
 ### Chuyển sang Developer ID
 
 Việc này làm sau beta đầu tiên và phải xong trước bản chính thức đầu tiên (D6):
-- codefastlabs đăng ký Apple Developer Program, tạo chứng chỉ Developer ID Application và khoá App Store Connect API cho notarize, rồi nạp vào secret của GitHub ([`docs/internal/Releasing.md`](Releasing.md), mục "Việc của người dùng").
-- Trước khi notarize, phiên làm việc rà entitlement của bộ gõ và giữ `temporary-exception.mach-register.global-name`. Lần rà gần nhất là ngày 17/11/2026, ghi ở [`docs/internal/research/IMKAPINotes.md`](research/IMKAPINotes.md), mục "Kết nối của IMKServer và sandbox".
+- codefastlabs đăng ký Apple Developer Program, tạo chứng chỉ Developer ID Application và khoá App Store Connect API cho notarize, rồi nạp vào secret của GitHub ([`docs/internal/Releasing.md`](Releasing.md), mục "Việc của người phát hành").
+- Trước khi notarize, entitlement của bộ gõ cần rà lại, trong đó giữ `temporary-exception.mach-register.global-name`. Lần rà gần nhất là ngày 17/11/2026, ghi ở [`docs/internal/research/IMKAPINotes.md`](research/IMKAPINotes.md), mục "Kết nối của IMKServer và sandbox".
 - Beta đầu tiên ký Developer ID phải cập nhật được qua Sparkle từ một bản ký Personal Team trên máy thật, giữ cài đặt và không hiện banner "Cài lại". Lượt đó cũng đo việc app chủ của team mới thay bộ gõ của team cũ có bị bảo vệ App Management chặn không; nếu bị chặn thì bản Personal Team cuối cần khai `NSUpdateSecurityPolicy` cho Team ID mới ([`docs/internal/research/ReleaseSigning.md`](research/ReleaseSigning.md)).
 - Lượt chuyển trả lời ba câu hỏi mở của [`docs/Decisions.md`](../Decisions.md): hộp thoại App Group với bản ký Developer ID, hộp thoại và việc đăng xuất khi bật bộ gõ với bản ký Developer ID mang quarantine và trạng thái bật của bộ gõ khi chữ ký đổi Team ID.
 - Trang tải về và trang bản phát hành bỏ hướng dẫn Gatekeeper cho bản mới khi bản đó đã notarize.
@@ -69,10 +69,10 @@ Việc này làm sau beta đầu tiên và phải xong trước bản chính th�
 
 Các việc dưới đây không chặn việc đóng M7 và sẽ làm khi đã có người dùng:
 - Dấu cần một quy trình sửa gấp bản chính thức từ một nhánh khi `main` đã có việc dở. Trong quy trình đó, `check-release-gate.sh` và workflow Test nhận nhánh phát hành, còn script phát hành từ chối số build đã phát ([`docs/internal/Releasing.md`](Releasing.md), mục "Kịch bản phát hành"). Việc này cần xong trước bản chính thức đầu tiên.
-- Phiên làm việc kiểm `generate_appcast` có ghi `sparkle:minimumSystemVersion` không và thêm nếu thiếu. Việc này cần xong trước lần nâng bản macOS tối thiểu.
+- Cần kiểm `generate_appcast` có ghi `sparkle:minimumSystemVersion` không và thêm nếu thiếu. Việc này cần xong trước lần nâng bản macOS tối thiểu.
 - Dấu sẽ có phát hành theo đợt (D7) và quay về bản trước (D19 (Quay về bản trước)).
 - CI sẽ có artifact attestation và phép đếm cấp phát (`malloc_logger`).
-- Phiên làm việc cài, bật và gõ thử trên macOS 14 và macOS 26. Theo D1 (Nền tảng), tới lúc đó Dấu chỉ nói đã kiểm trên macOS 27 với máy Apple silicon và macOS 15 với máy Intel. Câu hỏi mở "Hộp thoại và đăng xuất khi bật bộ gõ" trên hai bản macOS đó cũng cần lượt thử này.
+- Dấu cần một lượt cài, bật và gõ thử trên macOS 14 và macOS 26. Theo D1 (Nền tảng), tới lúc đó Dấu chỉ nói đã kiểm trên macOS 27 với máy Apple silicon và macOS 15 với máy Intel. Câu hỏi mở "Hộp thoại và đăng xuất khi bật bộ gõ" trên hai bản macOS đó cũng cần lượt thử này.
 - Cask sẽ được gửi vào `homebrew/cask` khi repo đạt ngưỡng (D6).
 
 ## M8 — Website
@@ -106,9 +106,9 @@ Mục đích của M10 là để người dùng biết và học được cách 
   - Nguồn là [`docs/internal/research/CompetitorComparison.md`](research/CompetitorComparison.md), [`docs/internal/research/OpenKeyNotes.md`](research/OpenKeyNotes.md) và bộ dữ liệu kiểm thử (đặt dấu kiểu mới hay kiểu cũ, đặt dấu tự do, khôi phục từ nước ngoài, uơ và ươ…).
   - Trang dẫn tới mục "Đã biết nhưng không làm" của `docs/Decisions.md`.
 - Nội dung có bản tiếng Việt và tiếng Anh nếu M9 đã xong.
-- M10 xong khi người dùng duyệt nội dung trên canvas, mọi ví dụ trong phần học có test engine tương ứng và kiểm toán ĐẠT.
+- M10 xong khi nội dung trên canvas đã duyệt, mọi ví dụ trong phần học có test engine tương ứng và kiểm toán ĐẠT.
 
 ## Tồn đọng chưa gắn mốc
 
 - Làm phần ghi nhận người ủng hộ theo D39 (Ủng hộ dự án): file danh sách tên trong repo, mục "Người ủng hộ" ở trang Cập nhật & hỗ trợ (`docs/internal/UI.md`) và dòng cảm ơn trong ghi chú phát hành (thêm vào `docs/internal/Releasing.md` khi làm). Phần trên trang web thuộc M8 (`docs/internal/Website.md`, mục Góp sức).
-- Phần ma trận tương thích còn lại ([`docs/internal/Compatibility.md`](Compatibility.md), mục 7: các app chưa đo, bài click hay bấm mũi tên rồi gõ tiếp và tự sửa chính tả của macOS) làm sau beta đầu tiên. Người thử báo lỗi thay vì đo trước; người dùng chọn cách này ngày 13/11/2026.
+- Phần ma trận tương thích còn lại ([`docs/internal/Compatibility.md`](Compatibility.md), mục 7: các app chưa đo, bài click hay bấm mũi tên rồi gõ tiếp và tự sửa chính tả của macOS) làm sau beta đầu tiên. Người thử báo lỗi thay vì đo trước; cách này chốt ngày 13/11/2026.
