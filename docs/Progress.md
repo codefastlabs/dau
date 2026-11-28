@@ -120,6 +120,8 @@ Nhật ký M0–M4 ở `docs/history/LogM0ToM4.md` (kèm bảng số đo M1–M3
 
 (ngày — việc — kết quả — nơi chứa số, commit; điều gì được ghi: [`CLAUDE.md`](../CLAUDE.md), mục "Nguồn chuẩn")
 
+- 29/11 — nút "Lưu mã QR thành ảnh" trên `dau.codefastlabs.com` (`4789f6d`): chủ dự án bấm trên điện thoại thật, lưu được ảnh và ứng dụng ngân hàng quét được từ ảnh đó.
+
 - 28/11 — VietQR tự chọn số tiền: ba mã mẫu (50.000 ₫ kèm "NGUYEN AN", chỉ 50.000 ₫, chỉ "NGUYEN AN"; payload trong `site/tests/VietQR.test.ts`) quét bằng ứng dụng ngân hàng của chủ dự án đều điền đúng người nhận, số tiền và nội dung; không chuyển tiền.
 
 - 29/11 — chủ đề theo mùa của thẻ ủng hộ và nút lưu ảnh trên điện thoại, máy M3 Max: JS của chunk route 22,3 → 24,7 KB gzip (lõi 125,28 → 125,57 KB). Lighthouse CI `/` và `/en` (ngày thường, không có chủ đề): 100 cả bốn hạng mục, LCP 0,90 s và 0,97 s, TBT 0, CLS 0. Chrome headless với ngày giả: Giáng sinh, Tết Dương lịch (qua nửa đêm Việt Nam) và Tết hiện đúng câu chúc VI và EN, ngày thường không hiện; trang tạo trước không có dải. `navigator.share` nhận tệp `Dau-VietQR.png` khi giả `canShare` bật, và tải về khi tắt. Với ngày giả Tết và Giáng sinh, CLS đo bằng `PerformanceObserver` ở màn hình máy tính (1280×800) và điện thoại (390×844) đều là 0.
