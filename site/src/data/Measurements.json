@@ -1,21 +1,25 @@
 {
-  "engineTests": null,
+  "engineTests": {
+    "cases": 1006,
+    "commit": "b757b20",
+    "date": "2026-11-28"
+  },
   "heavyLoad": {
-    "sparkleVersion": null,
+    "sparkleVersion": 7610,
     "apps": [
       "Safari",
       "Chrome",
       "VS Code"
     ],
-    "p99Ms": 5.14,
+    "p99Ms": 2.69,
     "p99LimitMs": 20,
     "p99Build": "Debug",
-    "rssMB": 64,
+    "rssMB": 67,
     "rssLimitMB": 96,
     "rssBuild": "Debug",
     "machine": "M3 Max",
-    "macOS": "27.2",
-    "date": "2026-11-22",
-    "commit": "622c2b2"
+    "macOS": "27.2.1",
+    "date": "2026-11-28",
+    "commit": "b757b20"
   }
 }
