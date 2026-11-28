@@ -35,7 +35,7 @@ export const en = {
     download: "Download",
     source: "View Source Code",
     requirements:
-      "Free · macOS 14 or later, tested on macOS 15 and macOS 27 · Apple silicon and Intel",
+      "Free · macOS 14 or later, tested on macOS 27 (Apple silicon) and macOS 15 (Intel)",
     windowTitle: "Notes",
     lastKey: "Last key",
     illustration:
@@ -184,7 +184,7 @@ export const en = {
         "The built-in one underlines the word you’re typing; Dấu changes letters in place, as shown in ",
       aLink: "Three ways to type Vietnamese",
       aAfter: ".",
-      verified: "Verified correct in {apps} (macOS {macOS}).",
+      verified: "Tested and typing correctly in {count} apps (macOS {macOS}): {apps}.",
     },
     switching: {
       q: "I use another input method. How do I switch?",
@@ -231,8 +231,10 @@ export const en = {
     datePlaceholder: "[release date]",
     sizePlaceholder: "[size]",
     sizeValue: "{size} MB",
-    requirements:
-      "macOS 14 or later, tested on macOS 27 (Apple silicon) and macOS 15 (Intel) · [signing, notarization, how updates work — fill in at M7]",
+    requirements: "macOS 14 or later, tested on macOS 27 (Apple silicon) and macOS 15 (Intel)",
+    betaFirst:
+      "First beta ({version} beta {beta}). Later betas update themselves from inside Dấu. The Stable channel comes later.",
+    beta: "Beta ({version} beta {beta}). Later betas update themselves from inside Dấu. The Stable channel comes later.",
     dmg: "Download (.dmg)",
     history: "Version History",
     homebrewTitle: "Or install with Homebrew",
@@ -243,7 +245,17 @@ export const en = {
     checksumPlaceholder: "[checksum]",
     verifiableTitle: "A download you can verify",
     verifiableText:
-      "[Built automatically from public source, signed, notarized, provenance attestation — fill in at M7]",
+      "Built automatically by GitHub Actions from the public source. This build is signed with a free Apple Developer account and is not notarized by Apple. Updates inside Dấu (Sparkle) are verified with an EdDSA signature. Compare the SHA-256 above with the file you downloaded.",
+    firstOpenTitle: "Opening Dấu the first time",
+    firstOpenIntro:
+      "This build is signed with a free Apple Developer account and is not notarized by Apple, so macOS Gatekeeper blocks it the first time you open it. To allow it once:",
+    firstOpenSteps: [
+      "Open Dấu from Applications. macOS shows “Dấu” Not Opened: click **Done**.",
+      "Open **System Settings › Privacy & Security**. Under **Security**, next to “Dấu” was blocked to protect your Mac., click **Open Anyway**.",
+      "In **Open “Dấu”?**, click **Open Anyway**, then confirm with Touch ID or your password.",
+    ],
+    firstOpenHomebrew:
+      "Installing with Homebrew gives you this same build, so the same three steps apply the first time you open it.",
     otherDeviceBefore: "On an iPhone or a Windows PC? Dấu runs only on Mac. ",
     otherDeviceLink: "Copy the link",
     otherDeviceAfter: " to open it on your Mac.",

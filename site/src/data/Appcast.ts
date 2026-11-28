@@ -9,6 +9,8 @@ export interface AppcastItem {
   pubDate: Date | undefined;
   url: string | undefined;
   lengthBytes: number | undefined;
+  /** The beta number in the download tag ("v0.1.0-beta.2" is 2); undefined for a stable build. */
+  betaNumber: number | undefined;
 }
 
 function element(block: string, name: string): string | undefined {
@@ -40,6 +42,7 @@ export function parseAppcast(xml: string): AppcastItem[] {
       pubDate: date ? new Date(date) : undefined,
       url: attribute(enclosure, "url"),
       lengthBytes: length ? Number(length) : undefined,
+      betaNumber: betaNumberIn(attribute(enclosure, "url")),
     });
   }
   return items;
@@ -59,4 +62,10 @@ export function selectItem(items: readonly AppcastItem[]): AppcastItem | undefin
   return stable.length > 0
     ? newest(stable)
     : newest(items.filter((item) => item.channel === "beta"));
+}
+
+/** The beta number the release tag carries, read from the download URL (D7: the tag has the word "beta"). */
+function betaNumberIn(url: string | undefined): number | undefined {
+  const number = url ? /-beta\.(\d+)\//.exec(url)?.[1] : undefined;
+  return number ? Number(number) : undefined;
 }

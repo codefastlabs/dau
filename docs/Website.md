@@ -11,7 +11,7 @@ Mọi trang theo các quy tắc chung sau:
 - Nút tải không dùng logo Apple, vì đó là nhãn hiệu của Apple; nút dùng biểu tượng mũi tên tải xuống.
 - Mỗi trang có bản tiếng Việt và bản tiếng Anh với cùng nội dung và cùng mã mục. Tên giao diện macOS trong bản tiếng Việt ghi bằng tiếng Việt của Apple, kèm tiếng Anh trong ngoặc, vì trang không biết macOS của người đọc dùng ngôn ngữ nào. Bản tiếng Anh chỉ ghi tên tiếng Anh của Apple (D38 (Chữ trên giao diện)).
 - Trang không có ảnh chụp app. Các mô hình minh hoạ thay cho ảnh chụp, vì ảnh chụp phải chụp lại mỗi khi giao diện đổi và phải có bản cho từng ngôn ngữ.
-- Hướng dẫn cài và bật Dấu nằm trong mục Hỏi đáp và trong onboarding của app, không có trang riêng.
+- Hướng dẫn cài và bật Dấu nằm trong mục Hỏi đáp và trong onboarding của app, không có trang riêng. Bước mở Dấu lần đầu qua Gatekeeper nằm ở mục Tải về, vì bản beta chưa được Apple notarize (D6 (Phát hành)).
 - Trang lỗi 404 hiện cùng lúc tiếng Việt và tiếng Anh, vì một đường dẫn lạ không cho biết người đọc muốn bản nào ([artboard](canvas/NotFound.png)).
 
 ## Trang tải về (M8)
@@ -56,10 +56,12 @@ Các mục xếp theo thứ tự sau. Trang mở bằng một ý: Dấu thay ch�
    - Chín câu hỏi về: Dấu có miễn phí không; Dấu có thu thập dữ liệu không; cần cấp quyền gì; Dấu khác bộ gõ có sẵn thế nào; chuyển từ bộ gõ khác sang ra sao; vì sao không có gõ tắt, viết hoa đầu câu hay chuyển mã; VNI gõ chữ số ra dấu và cách giữ chữ số bằng cách gõ đúp (D36 (VNI: chữ số thành dấu)); làm gì khi một ứng dụng không chọn được Dấu (D37 (Cài bộ gõ)); cách gỡ cài đặt.
    - Câu "Dấu khác bộ gõ có sẵn thế nào" trả lời bằng một câu dẫn lên mục 3, kèm danh sách ứng dụng đã kiểm chứng như ở mục 3.
 9. **Tải về** (`#download`):
-   - Mục này ghi phiên bản, ngày phát hành, dung lượng và yêu cầu hệ thống.
+   - Mục này ghi phiên bản, ngày phát hành, dung lượng và yêu cầu hệ thống (bản macOS đã kiểm theo D1 (Nền tảng), không hứa bản chưa kiểm).
+   - Khi bản đang cho tải là beta, dưới yêu cầu hệ thống có một dòng nói đó là bản beta nào, các bản beta sau tự cập nhật ngay trong Dấu và kênh Chính thức sẽ có sau (D7 (Cập nhật và loại bản dựng)). Số beta lấy lúc build từ tag trong đường dẫn tải của mục appcast mà nút "Tải về" trỏ tới, nên bản beta sau không cần sửa tay. Dòng chỉ nói "đầu tiên" khi số beta là 1 và ẩn khi bản đang cho tải là bản chính thức.
    - Mục có nút "Tải về (.dmg)" và nút "Lịch sử phiên bản". Nút "Lịch sử phiên bản" mở trang Releases của repo trên GitHub.
    - Lệnh Homebrew xuất hiện khi đã có cask, tức sau bản beta đầu tiên; lệnh ghi ở D6 (Phát hành). Lệnh xuống dòng được và có nút "Sao chép".
-   - Mục ghi mã SHA-256 của file tải về, cạnh cam kết "Bản tải về kiểm chứng được".
+   - Mục ghi mã SHA-256 của file tải về, cạnh cam kết "Bản tải về kiểm chứng được". Cam kết chỉ nói điều đúng với bản beta: GitHub Actions dựng từ mã công khai, ký bằng tài khoản Apple Developer miễn phí và chưa được Apple notarize, bản cập nhật qua Sparkle được kiểm bằng chữ ký EdDSA, và người đọc đối chiếu SHA-256 với tệp đã tải. Cam kết không nhắc chứng thực nguồn gốc (artifact attestation), vì chưa làm (N5 (Chỉ hứa điều đã kiểm chứng)).
+   - Một ô "Mở Dấu lần đầu" nằm dưới nút tải, trải hết bề ngang thẻ tải về, ghi ba bước Gatekeeper đúng nhãn đã đo ([`docs/research/ReleaseSigning.md`](research/ReleaseSigning.md), mục 3.2 và 3.3) và đúng lời của ghi chú bản phát hành (`scripts/release/release-notes-template.md`). Bản tiếng Việt ghi nhãn tiếng Việt kèm nhãn tiếng Anh trong ngoặc, bản tiếng Anh chỉ ghi nhãn tiếng Anh. Khi đã có cask, ô thêm một câu nói cài bằng Homebrew cũng qua ba bước đó (đã kiểm bằng một lượt `brew install` thật). Khi bản phát hành được notarize (D6), ô này và các câu "chưa được Apple notarize" phải bỏ hoặc sửa trong cùng lần chuyển; trang chưa có cờ dữ liệu cho việc đó.
    - Khi người đọc không dùng Mac, nút chính ở thanh điều hướng, hero và mục này đổi thành "Sao chép liên kết", kèm câu "Dấu chỉ chạy trên Mac. Mở lại trang này trên máy Mac để tải về." Trong mục này, câu đó lên đầu và "Tải về (.dmg)" thành nút phụ. Artboard điện thoại vẽ trạng thái này. Trang là trang tĩnh nên không gửi email.
 10. **Góp sức** (`#contribute`):
    - Người đọc có thể góp công: báo lỗi, dùng thử bản mới khi có kênh Beta, góp mã nguồn, giới thiệu Dấu cho người khác.

@@ -2,11 +2,25 @@ import { track } from "#analytics/Tracking";
 import { AppIcon } from "#components/AppIcon";
 import { CopyButton } from "#components/CopyButton";
 import { DownloadIcon, LinkIcon } from "#components/Icons";
+import type { ReactNode } from "react";
 import { checksum, downloadUrl, homebrewCask, offeredBuild } from "#data/SiteData";
 import { format } from "#i18n/Locale";
 import { homebrewCommand, releasesUrl } from "#Links";
 import type { SectionProps } from "#sections/Context";
 import { formatDate, formatMegabytes } from "#sections/Formatting";
+
+/** Renders the `**bold**` runs of a dictionary string as <strong>. */
+function emphasize(text: string): ReactNode[] {
+  return text.split("**").map((part, index) =>
+    index % 2 === 1 ? (
+      <strong key={index} className="text-charcoal">
+        {part}
+      </strong>
+    ) : (
+      part
+    ),
+  );
+}
 
 /**
  * 9. Download: the offered build from the appcast, its checksum, Homebrew once the cask exists
@@ -19,6 +33,11 @@ export function Download({ locale, messages, pageUrl }: SectionProps) {
   const size = offeredBuild?.lengthBytes
     ? format(t.sizeValue, { size: formatMegabytes(offeredBuild.lengthBytes, locale) })
     : t.sizePlaceholder;
+  const betaNumber = offeredBuild?.betaNumber;
+  const betaLine =
+    betaNumber === undefined
+      ? undefined
+      : format(betaNumber === 1 ? t.betaFirst : t.beta, { version, beta: betaNumber });
   return (
     <section id="download">
       <div className="mx-auto box-content flex max-w-[1120px] flex-col gap-10 px-6 py-24">
@@ -49,6 +68,11 @@ export function Download({ locale, messages, pageUrl }: SectionProps) {
               </div>
             </div>
             <span className="text-[15px] leading-relaxed text-slate">{t.requirements}</span>
+            {betaLine ? (
+              <span className="text-[15px] leading-relaxed font-semibold text-charcoal">
+                {betaLine}
+              </span>
+            ) : null}
             <div className="flex flex-wrap gap-3">
               <a
                 href={downloadUrl}
@@ -104,6 +128,18 @@ export function Download({ locale, messages, pageUrl }: SectionProps) {
               </CopyButton>
               {t.otherDeviceAfter}
             </div>
+          </div>
+          <div className="col-[1/-1] flex flex-col gap-3 rounded-2xl bg-mist px-6 py-5">
+            <span className="text-[15px] font-bold text-charcoal">{t.firstOpenTitle}</span>
+            <span className="text-sm leading-relaxed text-slate">{t.firstOpenIntro}</span>
+            <ol className="m-0 flex list-decimal flex-col gap-2 pl-[22px] text-sm leading-relaxed text-slate">
+              {t.firstOpenSteps.map((step) => (
+                <li key={step}>{emphasize(step)}</li>
+              ))}
+            </ol>
+            {homebrewCask ? (
+              <span className="text-sm leading-relaxed text-slate">{t.firstOpenHomebrew}</span>
+            ) : null}
           </div>
         </div>
       </div>

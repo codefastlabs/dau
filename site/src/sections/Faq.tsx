@@ -42,6 +42,7 @@ function Question({
 export function Faq({ locale, messages }: SectionProps) {
   const t = messages.faq;
   const verified = format(t.builtIn.verified, {
+    count: verifiedApps(locale).length,
     apps: joinList(verifiedApps(locale), locale),
     macOS: verifiedMacOS,
   });

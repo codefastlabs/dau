@@ -37,3 +37,14 @@ test("the version may sit on the enclosure", () => {
     [["7", "0.2.0"]],
   );
 });
+
+test("the beta number comes from the tag in the download URL", () => {
+  const xml = feed(
+    '<item><sparkle:version>7</sparkle:version><enclosure url="https://github.com/o/r/releases/download/v0.1.0-beta.2/Dau-0.1.0-beta.2.dmg" length="1"/></item>',
+    '<item><sparkle:version>8</sparkle:version><enclosure url="https://github.com/o/r/releases/download/v0.1.0/Dau-0.1.0.dmg" length="1"/></item>',
+  );
+  assert.deepEqual(
+    parseAppcast(xml).map((entry) => entry.betaNumber),
+    [2, undefined],
+  );
+});

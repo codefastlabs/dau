@@ -34,7 +34,7 @@ export const vi = {
     download: "Tải về",
     source: "Xem mã nguồn",
     requirements:
-      "Miễn phí · macOS 14 trở lên, đã kiểm trên macOS 15 và macOS 27 · Apple silicon và Intel",
+      "Miễn phí · macOS 14 trở lên, đã kiểm trên macOS 27 (Apple silicon) và macOS 15 (Intel)",
     windowTitle: "Ghi chú",
     lastKey: "Phím vừa gõ",
     illustration: "Minh hoạ: gõ {keys1} ra {text1}, rồi gõ {keys2} ra {text2}",
@@ -177,7 +177,7 @@ export const vi = {
       aBefore: "Bộ gõ có sẵn gạch chân từ đang gõ, còn Dấu thay chữ ngay tại chỗ như mục ",
       aLink: "Ba cách gõ tiếng Việt trên Mac",
       aAfter: " cho thấy.",
-      verified: "Dấu đã được kiểm chứng gõ đúng ở {apps} (macOS {macOS}).",
+      verified: "Đã thử và gõ đúng trong {count} ứng dụng (macOS {macOS}): {apps}.",
     },
     switching: {
       q: "Tôi đang dùng bộ gõ khác, chuyển sang thế nào?",
@@ -230,8 +230,10 @@ export const vi = {
     datePlaceholder: "[ngày phát hành]",
     sizePlaceholder: "[dung lượng]",
     sizeValue: "{size} MB",
-    requirements:
-      "macOS 14 trở lên, đã kiểm trên macOS 27 (Apple silicon) và macOS 15 (Intel) · [ký số, notarize, cách cập nhật — điền ở M7]",
+    requirements: "macOS 14 trở lên, đã kiểm trên macOS 27 (Apple silicon) và macOS 15 (Intel)",
+    betaFirst:
+      "Bản beta đầu tiên ({version} beta {beta}). Các bản beta sau tự cập nhật ngay trong Dấu. Kênh Chính thức sẽ có sau.",
+    beta: "Bản beta ({version} beta {beta}). Các bản beta sau tự cập nhật ngay trong Dấu. Kênh Chính thức sẽ có sau.",
     dmg: "Tải về (.dmg)",
     history: "Lịch sử phiên bản",
     homebrewTitle: "Hoặc cài bằng Homebrew",
@@ -242,7 +244,17 @@ export const vi = {
     checksumPlaceholder: "[mã kiểm tra]",
     verifiableTitle: "Bản tải về kiểm chứng được",
     verifiableText:
-      "[Build tự động từ mã công khai, ký số, notarize, chứng thực nguồn gốc — điền ở M7]",
+      "Dựng tự động bằng GitHub Actions từ mã nguồn công khai. Bản này ký bằng tài khoản Apple Developer miễn phí, chưa được Apple notarize. Bản cập nhật trong Dấu (Sparkle) được kiểm bằng chữ ký EdDSA. So SHA-256 ở trên với tệp bạn tải về.",
+    firstOpenTitle: "Mở Dấu lần đầu",
+    firstOpenIntro:
+      "Bản này ký bằng tài khoản Apple Developer miễn phí và chưa được Apple notarize, nên Gatekeeper của macOS chặn nó ở lần mở đầu tiên. Để cho phép mở một lần:",
+    firstOpenSteps: [
+      "Mở Dấu trong Applications. macOS báo “Dấu” chưa được mở (“Dấu” Not Opened): bấm **Xong** (Done).",
+      "Mở **Cài đặt hệ thống › Quyền riêng tư & Bảo mật** (System Settings › Privacy & Security). Ở mục **Bảo mật** (Security), cạnh dòng “Dấu” đã bị chặn để bảo vệ máy Mac của bạn., bấm **Vẫn mở** (Open Anyway).",
+      "Ở hộp thoại **Mở “Dấu”?** (Open “Dấu”?), bấm **Vẫn mở** (Open Anyway), rồi xác nhận bằng Touch ID hoặc mật khẩu.",
+    ],
+    firstOpenHomebrew:
+      "Cài bằng Homebrew cũng là bản này, nên lần mở đầu tiên bạn cũng làm đúng ba bước trên.",
     otherDeviceBefore: "Đang xem trên iPhone hay Windows? Dấu chỉ chạy trên Mac. ",
     otherDeviceLink: "Sao chép liên kết",
     otherDeviceAfter: " để mở lại trên máy Mac.",
