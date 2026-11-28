@@ -1,6 +1,6 @@
 # Sổ quyết định
 
-Sổ này là nguồn chuẩn duy nhất cho mọi nguyên tắc (N) và quyết định (D) đang có hiệu lực. Mỗi mục có số và tên ngắn. Tài liệu khác dẫn tới mục theo dạng "D4 (Từ nước ngoài)". Lần dẫn đầu tiên trong mỗi file kèm tên.
+Sổ này là nguồn chuẩn duy nhất cho mọi nguyên tắc (N) và quyết định (D) đang có hiệu lực. Người dùng và người góp mã đọc sổ để biết Dấu theo luật nào và vì sao. Mỗi mục có số và tên ngắn. Tài liệu khác dẫn tới mục theo dạng "D4 (Từ nước ngoài)". Lần dẫn đầu tiên trong mỗi file kèm tên.
 
 - **Cách đọc:** tra số ở mục lục. Mỗi mục gồm luật, hệ quả đã chấp nhận (nếu có), một hai câu **Vì sao** và **Xem thêm**. Số đo, ví dụ thêm, phương án đã so và lý do đầy đủ nằm ở [`docs/internal/history/DecisionsLog.md`](internal/history/DecisionsLog.md), dưới mục cùng số. Cách mã làm nằm ở [`docs/internal/Architecture.md`](internal/Architecture.md).
 - **Cách đổi:** sửa luật và lý do ở đây. Ngày, bản cũ và số đo dẫn tới thay đổi ghi vào [`docs/internal/history/DecisionsLog.md`](internal/history/DecisionsLog.md). Thay đổi trong sổ nằm cùng commit với thay đổi mã.
@@ -176,7 +176,7 @@ Dấu phát hành theo GPLv3, dạng DMG trên GitHub Releases. Dấu không có
 
 **Hệ quả đã chấp nhận:** trong giai đoạn Personal Team, người cài qua một bước Gatekeeper lần đầu. Chữ ký mang tên tài khoản Apple cá nhân của người bảo trì chứ không mang tên codefastlabs.
 
-**Vì sao:** beta đầu tiên ra trước khi có Developer ID để Dấu tới tay người dùng sớm, vì Personal Team miễn phí đã đủ cho App Group (D24 (Tên và định danh)) và kiểm chữ ký bộ gõ (D37), còn Sparkle tin bản cập nhật nhờ chữ ký EdDSA. Apple không phân phối input method qua Mac App Store. `homebrew/cask` chỉ nhận repo đạt [ngưỡng nổi bật](https://docs.brew.sh/Package-Acceptance-Policy#notability).
+**Vì sao:** beta đầu tiên của Dấu ra trước khi có tài khoản Apple Developer, để người dùng thử sớm. Bản này chưa được Apple notarize, nên lần mở đầu cần cho phép trong Cài đặt hệ thống. Khi đủ tiền đăng ký tài khoản (99 USD/năm), các bản sau sẽ được notarize và mở được ngay. Personal Team miễn phí đã đủ cho App Group (D24 (Tên và định danh)) và kiểm chữ ký bộ gõ (D37), còn Sparkle tin bản cập nhật nhờ chữ ký EdDSA. Apple không phân phối input method qua Mac App Store. `homebrew/cask` chỉ nhận repo đạt [ngưỡng nổi bật](https://docs.brew.sh/Package-Acceptance-Policy#notability).
 
 **Xem thêm:** [nhật ký D6](internal/history/DecisionsLog.md#d6-phát-hành).
 
@@ -197,7 +197,7 @@ Dấu phát hành theo GPLv3, dạng DMG trên GitHub Releases. Dấu không có
   - Theo cấu hình build, bản dựng là **bản Debug** hoặc **bản Release** (khác nhau ở D8 (Không telemetry)). Bản Debug chỉ có trên máy người dựng từ mã nguồn.
   - Theo người dựng, **bản phát hành** là bản quy trình phát hành trên CI dựng với cờ build chính thức, ký bằng danh tính phát hành (D6) và công bố trên GitHub Releases. Mọi bản khác, kể cả bản fork, là **bản phát triển**. Khi bản phát hành còn ký Personal Team, cờ build (biểu tượng, URL appcast, D25) và SHA-256 trên trang tải về phân biệt hai loại.
   - Theo giai đoạn, **bản beta** chỉ tới kênh Beta, còn **bản chính thức** tới cả hai kênh. Chỉ bản phát hành có kênh.
-- **Chuyển danh tính ký** (D6): bản ký Developer ID đầu tiên tới máy đã cài bản Personal Team qua Sparkle như mọi bản cập nhật, vì chữ ký EdDSA không đổi. App Group đổi theo Team ID (D24 (Tên và định danh)), nên app chủ mang cài đặt sang group mới. Bản chủ thay bộ gõ ký bởi danh tính phát hành trước mà không hiện banner "Cài lại" (D37 (Cài bộ gõ)). Kênh và giờ kiểm tra lần cuối nằm trong cài đặt riêng của app chủ, theo bundle ID, nên không đổi.
+- **Chuyển danh tính ký** (D6): bản ký Developer ID đầu tiên tới máy đã cài bản Personal Team qua Sparkle như mọi bản cập nhật, vì chữ ký EdDSA không đổi. App Group đổi theo Team ID (D24 (Tên và định danh)), nên app chủ mang cài đặt sang group mới. Bản chủ thay bộ gõ mang chữ ký của danh tính phát hành trước mà không hiện banner "Cài lại" (D37 (Cài bộ gõ)). Kênh và giờ kiểm tra lần cuối nằm trong cài đặt riêng của app chủ, theo bundle ID, nên không đổi.
 - Quay về bản trước (D19 (Quay về bản trước)) để sau beta đầu tiên.
 - **Số phiên bản** theo cách Apple đánh số:
   - Số hiển thị (`CFBundleShortVersionString`) gồm ba số nguyên như "1.3.0", không có chữ beta. Mọi beta của một phiên bản và bản chính thức của nó cùng một số hiển thị.
@@ -343,7 +343,7 @@ Dấu coi mọi tham số từ IMK là có thể nil hoặc bất thường và 
 - Thông báo từ tiến trình khác (đổi nguồn, đổi cài đặt, yêu cầu thoát) chỉ là gợi ý để đọc lại trạng thái thật, không tự làm reset hay đổi hành vi.
 - **Kiểm bằng fuzz:** engine có test fuzz với seed cố định trong `swift test`, chạy mọi cấu hình với đầu vào thù địch. Người sửa engine hay đường xử lý đầu vào giữ test đó xanh và thêm loại đầu vào mới vào nó.
 
-**Vì sao:** một lần rà soát tìm ra hai đường crash vì tràn số mà test theo ca không chạm tới, còn fuzz tái hiện được cả hai.
+**Vì sao:** rà soát mã đã tìm ra hai đường crash vì tràn số mà test theo ca không chạm tới, còn fuzz tái hiện được cả hai.
 
 **Xem thêm:** [nhật ký D18](internal/history/DecisionsLog.md#d18-phòng-thủ-với-imk).
 
@@ -652,11 +652,11 @@ Trước mỗi bản phát hành, chạy `scripts/selftest/load/heavy.sh` với 
 
 - Chữ gõ ra phải khớp đáp án ở mọi ô.
 - Với phím có thay chữ, thời gian xử lý phía bộ gõ có p50 không quá 3 ms và p99 không quá 20 ms.
-- Đối chứng là Telex của Apple: chữ nó gõ ra dưới tải phải giống chữ của chính nó lúc rảnh, khác thì lượt đo không hợp lệ.
+- Đối chứng là Telex của Apple: chữ nó gõ ra dưới tải phải giống chữ của chính nó lúc rảnh, khác thì lần chạy đó không hợp lệ.
 - Bộ nhớ của tiến trình bộ gõ (RSS, đo trước và sau mỗi nhóm) không quá 96 MB.
 - Vượt ngưỡng thì không phát hành cho tới khi rõ nguyên nhân.
 
-**Vì sao:** ngưỡng cao hơn mức cao nhất đã đo khoảng 1,4–1,6 lần, để một lượt đo xấu không gây báo động giả. Đo trên bản Debug vì bản Release không ghi gì theo từng phím (D8). Lời gọi chẩn đoán của bản Debug nằm ngoài thời gian đo; chênh lệch giữa Debug và Release chưa đo.
+**Vì sao:** ngưỡng cao hơn mức cao nhất đã đo khoảng 1,4–1,6 lần, để một lần chạy xấu không gây báo động giả. Đo trên bản Debug vì bản Release không ghi gì theo từng phím (D8). Lời gọi chẩn đoán của bản Debug nằm ngoài thời gian đo; chênh lệch giữa Debug và Release chưa đo.
 
 **Xem thêm:** số đo ở [nhật ký D42](internal/history/DecisionsLog.md#d42-ngưỡng-hiệu-năng).
 
@@ -753,7 +753,7 @@ Mục này chỉ giữ câu chưa có trả lời. Khi một câu đã được 
 - **Bản chủ trong `~/Applications`** (D37): sandbox của bộ gõ không đọc được bản trong thư mục nhà, nên mục "Cài đặt Dấu…" không kiểm được chữ ký của bản đó và chỉ mở nó khi `/Applications` không có bản nào đạt. Việc mở nó từ sandbox có chạy thật không thì chưa đo.
 - **Hộp thoại App Group với bản ký Developer ID** (D24): bản Personal Team không có hộp thoại, còn bản Developer ID chưa kiểm.
 - **Bộ gõ đã bật khi chữ ký đổi Team ID** (D6, D37): chưa biết macOS có giữ trạng thái bật và chọn hay không. Cũng chưa biết macOS có chặn hay hỏi quyền khi app chủ của team mới thay bộ gõ của team cũ hay không. Hai câu này chỉ đo được ở beta đầu tiên ký Developer ID.
-- **Bộ gõ trong mục ngôn ngữ riêng từng ứng dụng** (D41): chưa biết mục đó có chọn được bộ gõ Dấu không, và chọn rồi thì menu bộ gõ có đổi theo không.
+- **Bộ gõ trong mục ngôn ngữ riêng từng ứng dụng** (D41): chưa biết mục đó có chọn được bộ gõ Dấu không. Nếu chọn được, cũng chưa biết menu bộ gõ có đổi theo không.
 - **VoiceOver đọc tên nguồn tiếng Việt** (D17): chưa biết VoiceOver có đọc đúng "Dấu – Tiếng Việt" khi macOS để tiếng Việt không.
 - **Độ ổn định của "Thêm dấu cho từ đã gõ"** (D20) trên các web editor (Google Docs, Notion…) chưa được biết.
 - **Từ tiếng Anh gõ nhầm rồi ⌫ trong từ** (D32, D4): giữ D32 hay đổi mốc khôi phục sau ⌫ cho phần chữ đã chèn nguyên ([`EditingTypedText.md`](internal/research/EditingTypedText.md), K3 và mục 4.2).
