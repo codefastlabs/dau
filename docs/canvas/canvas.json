@@ -60,7 +60,7 @@
     },
     "Landing.dc.html": {
       "expand": "fill",
-      "h": 4927,
+      "h": 4976,
       "page": "website",
       "title": "Trang tải về – máy tính, phần trên (đầu trang tới Bảng gõ)",
       "w": 1280,
@@ -69,7 +69,7 @@
     },
     "LandingMobile.dc.html": {
       "expand": "fill",
-      "h": 6571,
+      "h": 6607,
       "page": "website",
       "title": "Trang tải về – điện thoại, phần trên (đầu trang tới Tính năng)",
       "w": 390,
@@ -420,7 +420,7 @@
       "expand": "fill",
       "page": "website",
       "x": 0,
-      "y": 5047,
+      "y": 5096,
       "w": 1280,
       "h": 3448,
       "title": "Trang tải về – máy tính, phần dưới (Quyền riêng tư tới Hỏi đáp)"
@@ -429,7 +429,7 @@
       "expand": "fill",
       "page": "website",
       "x": 1360,
-      "y": 6691,
+      "y": 6727,
       "w": 390,
       "h": 7537,
       "title": "Trang tải về – điện thoại, phần giữa (Bảng gõ tới Hỏi đáp)"
@@ -447,9 +447,9 @@
       "expand": "fill",
       "page": "website",
       "x": 1360,
-      "y": 14348,
+      "y": 14384,
       "w": 390,
-      "h": 3719,
+      "h": 3741,
       "title": "Trang tải về – điện thoại, Tải về"
     },
     "ContributeChristmas.dc.html": {
@@ -498,7 +498,7 @@
       "x": 5020,
       "y": 6900,
       "w": 1280,
-      "h": 4492,
+      "h": 4528,
       "title": "Trang tải về – Vì sao có Dấu (chi tiết)",
       "expand": "fill"
     },
@@ -507,7 +507,7 @@
       "x": 6380,
       "y": 6900,
       "w": 1280,
-      "h": 1615,
+      "h": 1639,
       "title": "Trang tải về – Giao diện tối (chi tiết)",
       "expand": "fill"
     },
@@ -516,7 +516,7 @@
       "x": 7740,
       "y": 6900,
       "w": 1280,
-      "h": 4127,
+      "h": 3901,
       "title": "Trang tải về – Bảng gõ (chi tiết)",
       "expand": "fill"
     },
@@ -534,7 +534,7 @@
       "x": 10460,
       "y": 6900,
       "w": 1280,
-      "h": 2780,
+      "h": 2829,
       "title": "Trang tải về – Đo được (chi tiết)",
       "expand": "fill"
     },
@@ -552,7 +552,7 @@
       "x": 13180,
       "y": 6900,
       "w": 1280,
-      "h": 4320,
+      "h": 4386,
       "title": "Trang tải về – Mở Dấu lần đầu (chi tiết)",
       "expand": "fill"
     },
@@ -569,7 +569,7 @@
       "expand": "fill",
       "page": "website",
       "x": 1360,
-      "y": 18187,
+      "y": 18245,
       "w": 390,
       "h": 4954,
       "title": "Trang tải về – điện thoại, phần cuối (Góp sức tới chân trang)"
@@ -578,9 +578,9 @@
       "expand": "fill",
       "page": "website",
       "x": 0,
-      "y": 8615,
+      "y": 8664,
       "w": 1280,
-      "h": 4777,
+      "h": 4801,
       "title": "Trang tải về – máy tính, phần cuối (Tải về tới chân trang)"
     }
   },

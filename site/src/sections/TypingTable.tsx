@@ -1,14 +1,37 @@
 import { Section, SectionHeading } from "#components/SectionHeading";
 import { TypingKeyboard } from "#components/TypingKeyboard";
-import { rowResult, tableKeys, typingRows } from "#data/typing-keys";
+import {
+  rowResult,
+  tableKeys,
+  tableWord,
+  typingRows,
+  type Layout,
+  type Row,
+} from "#data/typing-keys";
 import { Vni } from "#models/Vni";
 import type { SectionProps } from "#sections/context";
 
-const cell = "border-t border-hairline/7 px-4 py-3";
+const cell = "border-t border-hairline/7 px-4 py-3 max-[640px]:px-2.5";
+
+/** The keys of `row` in `layout`, and under them a whole word typed with them. */
+function KeysCell({ row, layout }: { row: Row; layout: Layout }) {
+  const word = tableWord(row, layout);
+  return (
+    <td className={`${cell} font-mono`}>
+      {tableKeys(row, layout).join(" ") || "—"}
+      {word ? (
+        <span className="mt-1 block text-sm whitespace-nowrap text-slate max-[640px]:text-[13px]">
+          {word.keys} →{" "}
+          <span className="font-sans font-semibold text-charcoal">{word.expected}</span>
+        </span>
+      ) : null}
+    </td>
+  );
+}
 
 /**
- * 5. Telex and VNI: a drawn keyboard with the mark keys lit, then the chart, a real table; the
- * Name column hides on phones.
+ * 5. Telex and VNI: a drawn keyboard with the mark keys lit, then the chart, a real table with one
+ * whole word typed per row and layout; the Name column hides on phones.
  */
 export function TypingTable({ messages }: SectionProps) {
   const t = messages.typingTable;
@@ -41,8 +64,8 @@ export function TypingTable({ messages }: SectionProps) {
                 <tr key={row.name}>
                   <td className={`${cell} text-xl font-bold`}>{rowResult(row)}</td>
                   <td className={`${cell} text-slate max-[640px]:hidden`}>{t.rows[row.name]}</td>
-                  <td className={`${cell} font-mono`}>{tableKeys(row, "telex").join(" ")}</td>
-                  <td className={`${cell} font-mono`}>{tableKeys(row, "vni").join(" ") || "—"}</td>
+                  <KeysCell row={row} layout="telex" />
+                  <KeysCell row={row} layout="vni" />
                 </tr>
               ))}
             </tbody>

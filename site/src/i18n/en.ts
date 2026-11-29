@@ -39,7 +39,7 @@ export const en = {
     download: "Download",
     source: "View Source Code",
     requirements:
-      "Free · For For macOS 14 or later. Tested on macOS 27 (Apple silicon) and macOS 15 (Intel).",
+      "Free · Dấu {version} · {size} · macOS 14 or later, tested on macOS 27 (Apple silicon) and macOS 15 (Intel)",
     windowTitle: "Notes",
     lastKey: "Last key",
     illustration:
@@ -76,7 +76,8 @@ export const en = {
     busyPlaceholder: "[Heavy-load test result]",
     busyText:
       "is how long Dấu takes to handle 99% of the keys that change text while the Mac is under heavy load. A 60 Hz screen redraws every {frame} ms. Text came out right in every run in {apps}.",
-    busyConditions: "Measured {date} on an {machine}, {build} build.",
+    busyConditions:
+      "Measured {date} on an {machine}, {build} build, because the release build records nothing per key.",
     scaleDau: "Dấu handles 99% of the keys that change text",
     scaleFrame: "One redraw of a 60 Hz screen",
     scaleAxis: "same scale",
@@ -193,7 +194,8 @@ export const en = {
     eyebrow: "Measured",
     title: "Every claim comes with a measurement",
     lead: "Every change to the code has to pass the typing-rules test suite. Before each release, Dấu is also typed on in Safari, Chrome, and VS Code while the Mac is under heavy load. Every number comes with how it was measured.",
-    appCountText: "apps tested, including where Dấu still types wrong.",
+    appCountText:
+      "apps tested: {verified} type right, {suggested} are better with underline, {unverified} not enough to tell.",
     appCountLink: "See the compatibility list",
     barLabel:
       "{total} apps measured: {verified} typing right when replacing in place, {suggested} with underline suggested, {unverified} not yet enough to call correct.",
@@ -203,7 +205,7 @@ export const en = {
     suggestedLegendTitle: "Underline suggested",
     suggestedLegendText:
       "Replacing in place measured wrong and underlining measured right, so Dấu labels them “Suggested”: {apps}.",
-    unverifiedLegendTitle: "Not yet enough to call correct",
+    unverifiedLegendTitle: "Not enough to tell",
     unverifiedReasons: {
       Cursor: "the editor is not right in every run.",
       Xcode: "measured only in a plain text file.",
@@ -306,7 +308,7 @@ export const en = {
       "GitHub Actions builds the installer automatically from the public source code. Every update carries a digital signature that Dấu checks before installing. To be sure your download is intact, compare it with the SHA-256 above.",
     firstOpenTitle: "Opening Dấu the first time",
     firstOpenIntro:
-      "Dấu still uses a free Apple Developer account, so it isn’t notarized by Apple. That’s why macOS keeps Dấu at the door the first time you open it. You only need to let it in once, in three steps:",
+      "Dấu still uses a free Apple Developer account, so it isn’t notarized by Apple. That’s why, after you drag Dấu into the Applications folder, macOS keeps Dấu at the door the first time you open it. You only need to let it in once, in three steps:",
     firstOpenPrepareLabel: "Get ready",
     firstOpenPrepare: "Open the disk image, then drag **Dấu** into the Applications folder.",
     firstOpenSteps: [

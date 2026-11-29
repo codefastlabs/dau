@@ -1,8 +1,6 @@
 import {
   highlights,
   keyboardRows,
-  legendChips,
-  type Chip,
   type Highlight,
   type KeyRole,
   type Layout,
@@ -35,12 +33,6 @@ const swatch: Record<KeyRole, string> = {
   mark: "border border-ink-edge bg-ink-pale",
   remove: "border-2 border-ink bg-card",
 };
-const chipKey: Record<KeyRole, string> = {
-  tone: "bg-action text-on-action",
-  mark: "bg-ink-pale text-navy",
-  remove: "border-[1.5px] border-ink bg-card text-ink",
-};
-
 /** The small caption under a lit key: what it does, in the words of the legend. */
 function keyCaption(t: T["keyboard"], layout: Layout, light: Highlight): string {
   const [first] = light.rows;
@@ -50,17 +42,6 @@ function keyCaption(t: T["keyboard"], layout: Layout, light: Highlight): string 
   if (layout === "vni" && first && first in t.marks)
     return t.marks[first as keyof T["keyboard"]["marks"]];
   return light.results.join(" ");
-}
-
-function chipText(t: T["keyboard"], layout: Layout, chip: Chip): string {
-  const [first] = chip.rows;
-  if (chip.role === "tone" && first && first in t.tones)
-    return t.tones[first as keyof T["keyboard"]["tones"]];
-  if (chip.role === "remove") return t.removeChip;
-  if (chip.standalone) return `${t.standalone} → ${chip.results.join(", ")}`;
-  if (layout === "vni" && first && first in t.marks)
-    return t.marks[first as keyof T["keyboard"]["marks"]];
-  return `→ ${chip.results.join(", ")}`;
 }
 
 function Keyboard({ t, layout }: { t: T["keyboard"]; layout: Layout }) {
@@ -97,58 +78,34 @@ function Keyboard({ t, layout }: { t: T["keyboard"]; layout: Layout }) {
   );
 }
 
-function Legend({
-  t,
-  layout,
-  removeTitle,
-}: {
-  t: T["keyboard"];
-  layout: Layout;
-  removeTitle: string;
-}) {
-  const chips = legendChips(layout);
+/** What the three kinds of lit key look like; the keys themselves are listed in the table. */
+function Legend({ t, removeTitle }: { t: T["keyboard"]; removeTitle: string }) {
   const groups: { role: KeyRole; title: string }[] = [
     { role: "tone", title: t.tonesLegend },
     { role: "remove", title: removeTitle },
     { role: "mark", title: t.marksLegend },
   ];
   return (
-    <div className="grid grid-cols-3 gap-x-7 gap-y-5 max-[640px]:grid-cols-1 max-[640px]:gap-y-3.5">
+    <ul className="m-0 grid list-none grid-cols-3 gap-x-7 gap-y-3.5 p-0 max-[640px]:grid-cols-1">
       {groups.map(({ role, title }) => (
-        <div key={role} className="flex min-w-0 flex-col gap-2.5">
-          <div className="flex items-center gap-2.5 text-[15px] font-bold text-charcoal">
-            <span
-              aria-hidden="true"
-              className={`h-4 w-[22px] flex-none rounded-[5px] ${swatch[role]}`}
-            />
-            {title}
-          </div>
-          <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
-            {chips
-              .filter((chip) => chip.role === role)
-              .map((chip) => (
-                <li
-                  key={`${chip.key}-${chip.standalone}`}
-                  className="inline-flex h-[30px] items-center gap-[7px] rounded-full border border-ink/10 bg-linen pr-2.5 pl-1 text-sm whitespace-nowrap text-iron"
-                >
-                  <span
-                    className={`inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-md px-1.5 font-mono text-sm font-bold ${chipKey[role]}`}
-                  >
-                    {chip.key}
-                  </span>
-                  {chipText(t, layout, chip)}
-                </li>
-              ))}
-          </ul>
-        </div>
+        <li
+          key={role}
+          className="flex min-w-0 items-center gap-2.5 text-[15px] font-bold text-charcoal"
+        >
+          <span
+            aria-hidden="true"
+            className={`h-4 w-[22px] flex-none rounded-[5px] ${swatch[role]}`}
+          />
+          {title}
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }
 
 /**
  * A drawn Mac keyboard with the keys that carry marks lit, and a Telex or VNI toggle. The keys
- * are for looking at (aria-hidden); the legend below says what each one does. Without script
+ * are for looking at (aria-hidden); the legend below names the three kinds of lit key, and the table lists them. Without script
  * the page shows Telex.
  */
 export function TypingKeyboard({ messages }: { messages: Messages }) {
@@ -171,7 +128,7 @@ export function TypingKeyboard({ messages }: { messages: Messages }) {
         ))}
       </fieldset>
       <Keyboard t={t.keyboard} layout={layout} />
-      <Legend t={t.keyboard} layout={layout} removeTitle={t.rows.removeMark} />
+      <Legend t={t.keyboard} removeTitle={t.rows.removeMark} />
     </div>
   );
 }

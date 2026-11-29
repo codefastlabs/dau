@@ -178,7 +178,7 @@ export function Measured({ locale, messages }: SectionProps) {
             </span>
             <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-2.5">
               <span className="text-xl leading-[1.45] font-semibold text-charcoal">
-                {t.appCountText}
+                {format(t.appCountText, compatibilityCounts)}
               </span>
               <a
                 href={compatibilityListUrl}

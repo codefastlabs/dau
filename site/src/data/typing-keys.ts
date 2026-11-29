@@ -1,7 +1,7 @@
 // The keys of the typing table, shared by the table and the drawn keyboard above it. Both read
 // the rows below and typing-examples.json, so what the keyboard lights up is what the table lists.
 
-import { typingExample } from "#data/examples";
+import { typingExample, type TypingExample } from "#data/examples";
 import type { Messages } from "#i18n/vi";
 
 export type Layout = "telex" | "vni";
@@ -20,6 +20,9 @@ export interface Row {
   telex: string[];
   telexShown: Shown;
   vni: string[];
+  /** A whole word typed in Telex, and in VNI when the row has VNI keys, that shows the row's keys at work. */
+  telexWord: string;
+  vniWord?: string;
 }
 
 export const typingRows: Row[] = [
@@ -29,6 +32,8 @@ export const typingRows: Row[] = [
     telex: ["table-telex-sac"],
     telexShown: "markKey",
     vni: ["table-vni-sac"],
+    telexWord: "table-word-telex-sac",
+    vniWord: "table-word-vni-sac",
   },
   {
     name: "huyen",
@@ -36,6 +41,8 @@ export const typingRows: Row[] = [
     telex: ["table-telex-huyen"],
     telexShown: "markKey",
     vni: ["table-vni-huyen"],
+    telexWord: "table-word-telex-huyen",
+    vniWord: "table-word-vni-huyen",
   },
   {
     name: "hoi",
@@ -43,6 +50,8 @@ export const typingRows: Row[] = [
     telex: ["table-telex-hoi"],
     telexShown: "markKey",
     vni: ["table-vni-hoi"],
+    telexWord: "table-word-telex-hoi",
+    vniWord: "table-word-vni-hoi",
   },
   {
     name: "nga",
@@ -50,6 +59,8 @@ export const typingRows: Row[] = [
     telex: ["table-telex-nga"],
     telexShown: "markKey",
     vni: ["table-vni-nga"],
+    telexWord: "table-word-telex-nga",
+    vniWord: "table-word-vni-nga",
   },
   {
     name: "nang",
@@ -57,6 +68,8 @@ export const typingRows: Row[] = [
     telex: ["table-telex-nang"],
     telexShown: "markKey",
     vni: ["table-vni-nang"],
+    telexWord: "table-word-telex-nang",
+    vniWord: "table-word-vni-nang",
   },
   {
     name: "circumflex",
@@ -64,6 +77,8 @@ export const typingRows: Row[] = [
     telex: ["table-telex-circumflex-a", "table-telex-circumflex-e", "table-telex-circumflex-o"],
     telexShown: "whole",
     vni: ["table-vni-circumflex"],
+    telexWord: "table-word-telex-circumflex",
+    vniWord: "table-word-vni-circumflex",
   },
   {
     name: "breve",
@@ -71,6 +86,8 @@ export const typingRows: Row[] = [
     telex: ["table-telex-breve"],
     telexShown: "whole",
     vni: ["table-vni-breve"],
+    telexWord: "table-word-telex-breve",
+    vniWord: "table-word-vni-breve",
   },
   {
     name: "horn",
@@ -78,6 +95,8 @@ export const typingRows: Row[] = [
     telex: ["table-telex-horn-o", "table-telex-horn-u"],
     telexShown: "whole",
     vni: ["table-vni-horn-o", "table-vni-horn-u"],
+    telexWord: "table-word-telex-horn",
+    vniWord: "table-word-vni-horn",
   },
   {
     name: "wAlone",
@@ -85,6 +104,7 @@ export const typingRows: Row[] = [
     telex: ["table-telex-w-alone"],
     telexShown: "whole",
     vni: [],
+    telexWord: "table-word-telex-w-alone",
   },
   {
     name: "dStroke",
@@ -92,6 +112,8 @@ export const typingRows: Row[] = [
     telex: ["table-telex-d-stroke"],
     telexShown: "whole",
     vni: ["table-vni-d-stroke"],
+    telexWord: "table-word-telex-d-stroke",
+    vniWord: "table-word-vni-d-stroke",
   },
   {
     name: "removeMark",
@@ -99,6 +121,8 @@ export const typingRows: Row[] = [
     telex: ["table-telex-remove-mark"],
     telexShown: "markKey",
     vni: ["table-vni-remove-mark"],
+    telexWord: "table-word-telex-remove-mark",
+    vniWord: "table-word-vni-remove-mark",
   },
 ];
 
@@ -114,6 +138,12 @@ export function tableKeys(row: Row, layout: Layout): string[] {
   const keys = exampleIds(row, layout).map((id) => typingExample(id).keys);
   if (layout === "vni") return [...new Set(keys.map(markKey))];
   return keys.map((typed) => (row.telexShown === "whole" ? typed : markKey(typed)));
+}
+
+/** The whole word the table shows for `row` in `layout`, with the keys typed and the text they give. */
+export function tableWord(row: Row, layout: Layout): TypingExample | undefined {
+  const id = layout === "telex" ? row.telexWord : row.vniWord;
+  return id ? typingExample(id) : undefined;
 }
 
 /** The text the table's result cell shows for `row`. */
@@ -149,40 +179,6 @@ export function highlights(layout: Layout): Highlight[] {
     }
   }
   return [...byKey.values()];
-}
-
-/** One chip of the legend: the keys typed and what they do. Doubled Telex letters (aa) show whole. */
-export interface Chip extends Highlight {
-  /** True for the Telex w typed on its own, which is not the w typed after a vowel. */
-  standalone: boolean;
-}
-
-const isDoubled = (keys: string) => keys.length === 2 && keys[0] === keys[1];
-
-/** The legend chips for `layout`: doubled letters first, then single keys; VNI in digit order. */
-export function legendChips(layout: Layout): Chip[] {
-  const chips = new Map<string, Chip>();
-  for (const row of typingRows) {
-    for (const id of exampleIds(row, layout)) {
-      const example = typingExample(id);
-      const key = isDoubled(example.keys) ? example.keys : markKey(example.keys);
-      const standalone = row.name === "wAlone";
-      const chipId = `${key}|${standalone}`;
-      const found = chips.get(chipId);
-      if (found) addTo(found, row, example.expected);
-      else {
-        chips.set(chipId, {
-          key,
-          role: row.role,
-          rows: [row.name],
-          results: [example.expected],
-          standalone,
-        });
-      }
-    }
-  }
-  const byDigit = (a: Chip, b: Chip) => (layout === "vni" ? a.key.localeCompare(b.key) : 0);
-  return [...chips.values()].sort((a, b) => b.key.length - a.key.length || byDigit(a, b));
 }
 
 /** A key of the drawn Mac keyboard; `flex` is its width relative to a letter key. */

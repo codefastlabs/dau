@@ -39,7 +39,7 @@ export const vi = {
     download: "Tải về",
     source: "Xem mã nguồn",
     requirements:
-      "Miễn phí · Dành cho macOS 14 trở lên, đã gõ thử trên macOS 27 (Apple silicon) và macOS 15 (Intel)",
+      "Miễn phí · Dấu {version} · {size} · macOS 14 trở lên, đã gõ thử trên macOS 27 (Apple silicon) và macOS 15 (Intel)",
     windowTitle: "Ghi chú",
     lastKey: "Phím vừa gõ",
     illustration: "Minh hoạ: gõ {keys1} ra {text1}, rồi gõ {keys2} ra {text2}",
@@ -75,7 +75,8 @@ export const vi = {
     busyPlaceholder: "[Kết quả bài test tải nặng]",
     busyText:
       "là thời gian Dấu xử lý 99% số phím có đổi chữ, trong lúc máy chạy nặng. Một lần màn hình 60 Hz vẽ lại mất {frame} ms. Chữ gõ ra đúng ở mọi lần thử trong {apps}.",
-    busyConditions: "Đo ngày {date} trên {machine}, bản {build}.",
+    busyConditions:
+      "Đo ngày {date} trên {machine}, bản {build}, vì bản phát hành không ghi gì theo từng phím.",
     scaleDau: "Dấu xử lý 99% số phím có đổi chữ",
     scaleFrame: "Một lần màn hình 60 Hz vẽ lại",
     scaleAxis: "cùng một thang đo",
@@ -187,7 +188,8 @@ export const vi = {
     eyebrow: "Đo được",
     title: "Nói có sách, mách có chứng",
     lead: "Mỗi thay đổi trong mã đều phải qua bộ kiểm thử quy tắc gõ. Trước mỗi bản phát hành, Dấu còn được gõ thử khi máy chạy nặng trong Safari, Chrome và VS Code. Con số nào cũng ghi kèm điều kiện đo.",
-    appCountText: "ứng dụng đã đo, kể cả những chỗ Dấu còn gõ sai.",
+    appCountText:
+      "ứng dụng đã thử: {verified} gõ đúng, {suggested} nên bật gạch chân, {unverified} chưa đủ để kết luận.",
     appCountLink: "Xem danh sách tương thích",
     barLabel:
       "{total} ứng dụng đã đo: {verified} gõ đúng khi thay tại chỗ, {suggested} đề xuất gạch chân, {unverified} chưa đủ để ghi là gõ đúng.",
@@ -197,7 +199,7 @@ export const vi = {
     suggestedLegendTitle: "Đề xuất gạch chân",
     suggestedLegendText:
       "Thay tại chỗ đo ra sai, gạch chân đo ra đúng, nên Dấu gắn nhãn “Đề xuất”: {apps}.",
-    unverifiedLegendTitle: "Chưa đủ để ghi là gõ đúng",
+    unverifiedLegendTitle: "Chưa đủ để kết luận",
     unverifiedReasons: {
       Cursor: "trình soạn thảo chưa đúng ở mọi lượt.",
       Xcode: "mới đo trên tệp văn bản.",
@@ -305,7 +307,7 @@ export const vi = {
       "Bản cài do GitHub Actions dựng tự động từ chính mã nguồn công khai. Mỗi bản cập nhật đều mang chữ ký số để Dấu kiểm trước khi cài. Muốn chắc tệp tải về còn nguyên vẹn, bạn đối chiếu mã SHA-256 ở trên.",
     firstOpenTitle: "Mở Dấu lần đầu",
     firstOpenIntro:
-      "Dấu còn dùng tài khoản Apple Developer miễn phí nên chưa được Apple xác nhận (notarize). Vì thế, ở lần mở đầu tiên, macOS sẽ giữ Dấu lại ngoài cửa. Bạn chỉ cần mở cửa một lần, qua ba bước:",
+      "Dấu còn dùng tài khoản Apple Developer miễn phí nên chưa được Apple xác nhận (notarize). Vì thế, sau khi bạn kéo Dấu vào thư mục Ứng dụng, lần mở đầu tiên macOS sẽ giữ Dấu lại ngoài cửa. Bạn chỉ cần mở cửa một lần, qua ba bước:",
     firstOpenPrepareLabel: "Chuẩn bị",
     firstOpenPrepare: "Mở ảnh đĩa rồi kéo **Dấu** vào thư mục Ứng dụng (Applications).",
     firstOpenSteps: [

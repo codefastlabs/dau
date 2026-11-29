@@ -79,7 +79,7 @@ export function Download({ locale, messages, pageUrl }: SectionProps) {
           </div>
           <div className="flex min-w-0 flex-col gap-3.5">
             {homebrewCask ? (
-              <>
+              <div id="homebrew" className="flex flex-col gap-3.5">
                 <span className="text-sm font-bold text-charcoal">{t.homebrewTitle}</span>
                 <div className="flex flex-wrap items-start gap-x-3 gap-y-2.5 rounded-2xl bg-than py-3.5 pr-3.5 pl-5">
                   <code className="min-w-0 flex-[1_1_220px] py-[5px] font-mono text-[15px] leading-normal wrap-anywhere whitespace-pre-wrap text-cream">
@@ -95,7 +95,7 @@ export function Download({ locale, messages, pageUrl }: SectionProps) {
                     {t.homebrewCopy}
                   </CopyButton>
                 </div>
-              </>
+              </div>
             ) : null}
             <div className="flex min-w-0 flex-col gap-1">
               <span className="text-xs font-semibold tracking-[0.3px] text-muted">
@@ -121,7 +121,10 @@ export function Download({ locale, messages, pageUrl }: SectionProps) {
               {t.otherDeviceAfter}
             </div>
           </div>
-          <div className="col-[1/-1] flex flex-col gap-3.5 rounded-2xl bg-mist px-4 py-5 min-[1100px]:rounded-none min-[1100px]:border-t min-[1100px]:border-ink/8 min-[1100px]:bg-transparent min-[1100px]:px-0 min-[1100px]:pt-8 min-[1100px]:pb-0 sm:p-6">
+          <div
+            id="first-open"
+            className="col-[1/-1] flex flex-col gap-3.5 rounded-2xl bg-mist px-4 py-5 min-[1100px]:rounded-none min-[1100px]:border-t min-[1100px]:border-ink/8 min-[1100px]:bg-transparent min-[1100px]:px-0 min-[1100px]:pt-8 min-[1100px]:pb-0 sm:p-6"
+          >
             <span className="text-xl font-extrabold text-charcoal sm:text-[22px]">
               {t.firstOpenTitle}
             </span>

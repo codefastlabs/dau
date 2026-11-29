@@ -3,12 +3,20 @@ import { test } from "vitest";
 import {
   highlights,
   keyboardRows,
-  legendChips,
   markKey,
+  rowResult,
   tableKeys,
+  tableWord,
   typingRows,
   type Layout,
 } from "#data/typing-keys";
+
+/** A word shows what a row's letter does when it has the same combining mark, or the letter itself (đ, a). */
+function makesTheSame(letter: string, word: string): boolean {
+  const marks = letter.normalize("NFD").match(/\p{M}/gu) ?? [];
+  const wordMarks = word.normalize("NFD");
+  return marks.length > 0 ? marks.some((mark) => wordMarks.includes(mark)) : word.includes(letter);
+}
 
 const layouts: Layout[] = ["telex", "vni"];
 
@@ -26,9 +34,21 @@ for (const layout of layouts) {
     for (const light of highlights(layout)) assert.ok(drawn.has(light.key), light.key);
   });
 
-  test(`${layout}: every lit key has a legend chip`, () => {
-    const chips = new Set(legendChips(layout).map((chip) => markKey(chip.key)));
-    for (const light of highlights(layout)) assert.ok(chips.has(light.key), light.key);
+  test(`${layout}: each example word is typed with the keys its row shows`, () => {
+    for (const row of typingRows) {
+      const word = tableWord(row, layout);
+      if (!word) continue;
+      assert.ok(
+        tableKeys(row, layout).some((keys) => word.keys.includes(keys)),
+        `${row.name}: ${word.keys}`,
+      );
+      assert.ok(
+        rowResult(row)
+          .split(" ")
+          .some((letter) => makesTheSame(letter, word.expected)),
+        `${row.name}: ${word.expected}`,
+      );
+    }
   });
 }
 
@@ -46,4 +66,9 @@ test("telex lights the tone keys, the mark keys and z", () => {
 test("vni lights digits 1 to 5, 6 to 9 and 0", () => {
   const keys = highlights("vni").map((light) => light.key);
   assert.deepEqual(keys.sort(), ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]);
+});
+
+test("only the Telex w typed alone has no VNI example word", () => {
+  const without = typingRows.filter((row) => !tableWord(row, "vni")).map((row) => row.name);
+  assert.deepEqual(without, ["wAlone"]);
 });
