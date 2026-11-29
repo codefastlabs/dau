@@ -1,0 +1,17 @@
+{
+  "Firefox": "browsers",
+  "Google Chrome": "browsers",
+  "Microsoft Edge": "browsers",
+  "Safari": "browsers",
+  "Antigravity": "codeEditors",
+  "Sublime Text": "codeEditors",
+  "Visual Studio Code": "codeEditors",
+  "Zed": "codeEditors",
+  "Notes": "documents",
+  "Notion": "documents",
+  "Obsidian": "documents",
+  "TextEdit": "documents",
+  "Word on the web": "documents",
+  "Mail": "messaging",
+  "Telegram": "messaging"
+}

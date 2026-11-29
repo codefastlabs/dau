@@ -388,6 +388,7 @@ Mọi ô số liệu và lời hứa trên trang ([`docs/internal/Website.md`](.
 | Số ca test engine | `site/src/data/measurements.json`, trường `engineTests` (số ca, commit, ngày) | Bước chạy bài tải nặng của quy trình phát hành |
 | p99 thời gian xử lý một phím có thay chữ, bộ nhớ RSS | `site/src/data/measurements.json`, trường `heavyLoad` (p99 ms, RSS MB, bản dựng, máy, phiên bản macOS, ngày, commit, `apps` là tên ngắn của các ứng dụng đã gõ thử như "Chrome" hay "VS Code"), theo D42 (Ngưỡng hiệu năng) | Bước chạy bài tải nặng ghi file này thay cho nhật ký `docs/internal/Progress.md` |
 | Số ứng dụng đã đo, danh sách ứng dụng đã kiểm chứng gõ đúng, ứng dụng mang nhãn "Đề xuất" | `Apps/Dau/Resources/CompatibilityList.json`, file app đọc qua `CompatibilityList.bundled()` | Phiên đo tương thích. Trang đọc các trường `measured`, `inPlaceCorrect` và `measuredMacOS` của từng mục, cùng danh sách `webApps` cho trang web đã đo (không có bundle ID). `init(from:)` của `CompatibilityList` chỉ đọc theo các khoá nó khai báo, nên thêm trường không đổi hành vi của app (đọc mã). |
+| Nhóm của từng ứng dụng đã kiểm chứng (trình duyệt, soạn thảo mã, ghi chú và văn bản, thư và tin nhắn) | `site/src/data/app-categories.json`, khoá là tên tiếng Anh trong `CompatibilityList.json`. Ứng dụng đã kiểm chứng mà thiếu nhóm làm bản dựng lỗi (`groupByCategory` trong `site/src/data/compatibility.ts`, test `site/tests/compatibility.test.ts`) | Phiên đo tương thích, khi một ứng dụng mới đạt "gõ đúng" |
 | Tên người ủng hộ | `Apps/Dau/Resources/Supporters.json`, một file cho app, trang và ghi chú phát hành theo D39 | Người duy trì, khi người ủng hộ đồng ý |
 | Khoản đã chi | `site/src/data/expenses.json` (ngày, khoản chi, số tiền), chỉ ghi khoản đã chi (D39); danh sách trống thì trang ẩn phần này | Người duy trì, khi đã chi |
 | Ví dụ chữ trong mô hình minh hoạ | `site/src/data/typing-examples.json` (chuỗi phím, kiểu gõ, chữ mong đợi) | Người viết trang. Một test engine mới (`WebsiteExamplesTests`) đọc cùng file này và kiểm engine gõ ra đúng chữ đó, như `ExternalCasesTests` đọc file trong `docs/internal/research/`. Ví dụ trên trang và engine không thể lệch nhau. |
@@ -418,7 +419,7 @@ site/
    ├─ routeTree.gen.ts      # plugin sinh, có commit
    ├─ styles.css            # @import 'tailwindcss', @theme, nạp fonts/Fonts.css
    ├─ fonts/                # phông đã cắt, sinh lúc build, nằm trong .gitignore
-   ├─ data/                 # checksums.json, distribution.json, measurements.json, expenses.json, typing-examples.json
+   ├─ data/                 # checksums.json, distribution.json, measurements.json, expenses.json, app-categories.json, typing-examples.json
    ├─ i18n/
    │  ├─ vi.ts              # bản gốc, định nghĩa kiểu Messages
    │  ├─ en.ts              # satisfies Messages

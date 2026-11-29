@@ -58,13 +58,35 @@ export const en = {
     dauTitle: "Dấu: replaces in place",
     dauCaption:
       "Dấu replaces just the letters that change, in one clean step. No fake keys, no underline by default.",
+    receivesTitle: "What the app receives",
+    receivesAxis: "time",
+    builtInReceives:
+      "What the app receives from the built-in macOS input method: the word “hoà” sits under an underline from the h key to the f key, then is committed when you press Space.",
+    builtInMarked: "the underlined word",
+    builtInCommitted: "committed",
+    simulatedReceives:
+      "What the app receives from an input method that simulates keys: the letters h, o, a, then at the f key a fake ⌫ key followed by the retyped text.",
+    dauReceives:
+      "What the app receives from Dấu: the letters h, o, a, then at the f key a single in-place replacement that makes “hoà”.",
+    dauInPlace: "replaced in place, once",
     busyEyebrow: "Dấu on a busy Mac",
     busyValue: "under {ms} ms",
     busyPlaceholder: "[Heavy-load test result]",
     busyText:
-      "is how long Dấu takes to handle 99% of the keys that change text while the Mac is under heavy load. A 60 Hz screen redraws every 16.7 ms. Text came out right in every run in {apps}.",
+      "is how long Dấu takes to handle 99% of the keys that change text while the Mac is under heavy load. A 60 Hz screen redraws every {frame} ms. Text came out right in every run in {apps}.",
     busyConditions: "Measured {date} on an {machine}, {build} build.",
+    scaleDau: "Dấu handles 99% of the keys that change text",
+    scaleFrame: "One redraw of a 60 Hz screen",
+    scaleAxis: "same scale",
+    scaleLabel:
+      "Drawn to scale: Dấu handles 99% of the keys that change text in under {ms} milliseconds, and one redraw of a 60 Hz screen takes {frame} milliseconds.",
     verifiedTitle: "Tested and typing correctly in {count} apps (macOS {macOS})",
+    categories: {
+      browsers: "Browsers",
+      codeEditors: "Code editors",
+      documents: "Notes and documents",
+      messaging: "Mail and messaging",
+    },
   },
   features: {
     eyebrow: "Features",
@@ -137,17 +159,27 @@ export const en = {
     inputMethodTitle: "The Dấu input method",
     inputMethodSubtitle: "runs whenever you type",
     inputMethodNetwork:
-      "macOS blocks the input method from the internet, so it cannot send what you type anywhere.",
+      "macOS blocks the input method from the internet, so what you type cannot leave your Mac.",
     inputMethodSandbox: "The input method runs in a macOS sandbox.",
     inputMethodLog: "Dấu keeps no record of what you type, in which app, or when.",
-    link: "The two parts share only settings, such as Telex or VNI, never what you type",
     appTitle: "The Dấu app",
     appSubtitle: "the settings window",
-    appNetwork:
-      "Goes online only to check for and download updates. The list of compatible apps comes with the install and is never downloaded separately.",
+    appNetwork: "Goes online only to check for and download updates.",
+    appList:
+      "The list of compatible apps comes with the install and is never downloaded separately.",
     appReports:
       "Report a Problem opens a prefilled GitHub page. You review it and send it yourself.",
     appTelemetry: "Dấu collects no usage data.",
+    settingsLead: "settings only",
+    settingsText: "such as Telex or VNI, never what you type",
+    settingsForward: "From the Dấu input method to the Dấu app: settings only",
+    settingsBack: "From the Dấu app to the Dấu input method: settings only",
+    internet: "Internet",
+    blockedLabel: "blocked by macOS",
+    blockedAlt: "Blocked",
+    updates: "Updates",
+    updatesLabel: "only to check for and download updates",
+    updatesArrow: "From the Dấu app to Updates: only to check for and download",
     sourceLead: "Open source.",
     sourceText:
       " Anyone can read all of the code on GitHub (GPLv3 license) and build it themselves.",
@@ -161,13 +193,24 @@ export const en = {
     lead: "Every change to the code has to pass the typing-rules test suite. Before each release, Dấu is also typed on in Safari, Chrome, and VS Code while the Mac is under heavy load. Every number comes with how it was measured.",
     appCountText: "apps tested, including where Dấu still types wrong.",
     appCountLink: "See the compatibility list",
-    otherLabel: "Other measurements",
+    barLabel:
+      "{total} apps measured: {verified} typing right when replacing in place, {suggested} with underline suggested, {unverified} not yet enough to call correct.",
+    verifiedLegendTitle: "Right when replacing in place",
+    verifiedLegendText:
+      "Replacing in place measured right, no underline needed. App names are in the “Why Dấu” section.",
+    suggestedLegendTitle: "Underline suggested",
+    suggestedLegendText:
+      "Replacing in place measured wrong and underlining measured right, so Dấu labels them “Suggested”: {apps}.",
+    unverifiedLegendTitle: "Not yet enough to call correct",
+    unverifiedReasons: {
+      Cursor: "the editor is not right in every run.",
+      Xcode: "measured only in a plain text file.",
+      WebStorm: "English words are not restored.",
+      "Google Docs": "replacing in place is wrong.",
+    },
     casesPlaceholder: "[case count]",
     casesText:
       "typing-rule test cases for Telex, VNI, and Simple Telex, rerun after every change to the code.",
-    p99Text:
-      "is how long Dấu takes to handle 99% of the keys that change text, even when the Mac is under heavy load.",
-    p99Note: "Typing 20 keys per second on an {machine}, {build} build, {date}.",
     rssText: "is the memory the input method uses when the Mac is under heavy load.",
     rssNote: "Measured in the same typing run, on an {machine}, {build} build, {date}.",
     machine: "{chip} Mac, macOS {macOS}",

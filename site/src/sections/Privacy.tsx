@@ -1,5 +1,5 @@
 import { Section, SectionHeading } from "#components/SectionHeading";
-import { Privacy as PrivacyModel } from "#models/Privacy";
+import { FactRow, icons, Privacy as PrivacyModel } from "#models/Privacy";
 import type { SectionProps } from "#sections/context";
 
 /** 6. Privacy, on Ink: the two parts of Dấu, open source, and how the page counts (D8, N2, D45). */
@@ -9,13 +9,16 @@ export function Privacy({ messages }: SectionProps) {
     <Section id="privacy" className="bg-ink">
       <SectionHeading eyebrow={t.eyebrow} title={t.title} lead={t.lead} onInk />
       <PrivacyModel messages={messages} />
-      <p className="m-0 text-[15px] leading-relaxed text-paper/80">
-        <b className="text-paper">{t.sourceLead}</b>
-        {t.sourceText}
-        <br />
-        <b className="text-paper">{t.countsLead}</b>
-        {t.countsText}
-      </p>
+      <div className="grid grid-cols-1 gap-3 min-[900px]:grid-cols-2 min-[900px]:gap-12">
+        <FactRow icon={icons.source}>
+          <b>{t.sourceLead}</b>
+          {t.sourceText}
+        </FactRow>
+        <FactRow icon={icons.viewsOnly}>
+          <b>{t.countsLead}</b>
+          {t.countsText}
+        </FactRow>
+      </div>
     </Section>
   );
 }

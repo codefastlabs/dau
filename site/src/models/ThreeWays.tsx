@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { keyCaps, typingExample, typingFrames } from "#data/examples";
 import type { Messages } from "#i18n/vi";
+import { BuiltInReceives, InPlaceReceives, SimulatedReceives } from "#models/AppReceives";
 import { TypingDemo } from "#models/Frames";
 
 const hoa = typingExample("three-ways-hoa");
@@ -49,6 +50,7 @@ export function ThreeWays({ messages }: { messages: Messages }) {
           // Space commits the underlined word.
           frames={[...frames.map(underlined), `${hoa.expected} `]}
         />
+        <BuiltInReceives messages={messages} keys={keys} word={hoa.expected} />
       </Card>
       <Card title={t.simulatedTitle} caption={t.simulatedCaption}>
         <TypingDemo
@@ -65,9 +67,11 @@ export function ThreeWays({ messages }: { messages: Messages }) {
             keys.length - 1,
           ]}
         />
+        <SimulatedReceives messages={messages} keys={keys} word={hoa.expected} />
       </Card>
       <Card title={t.dauTitle} caption={t.dauCaption} emphasized>
         <TypingDemo keys={keys} frames={frames} />
+        <InPlaceReceives messages={messages} keys={keys} word={hoa.expected} />
       </Card>
     </>
   );
