@@ -4,7 +4,7 @@ Google Docs trong Chrome và Safari làm Dấu sai chữ: mọi lần thay hai, 
 
 Cách ghi: mỗi khẳng định ghi nguồn. "Đọc mã" là điều đọc thấy trong mã nguồn của dự án đó, tả bằng lời của file này (không chép mã, D10 (Engine tự viết)). "Tác giả ghi" là điều chú thích, tài liệu hay trả lời issue của dự án nói, chưa ai kiểm lại. "Suy luận, cần kiểm chứng" là ý của file này. Không chạy mã của dự án nào.
 
-## Hiện trạng (26/11/2026)
+## Hiện trạng (29/11/2026)
 
 ### Bảng tóm tắt
 
@@ -13,6 +13,7 @@ Cách ghi: mỗi khẳng định ghi nguồn. "Đọc mã" là điều đọc th
 | VietTelex | IMK; thêm event tap khi có quyền Trợ năng | mặc định thay tại chỗ (`insertText` với `replacementRange`); app hay ô không đạt thì chữ đánh dấu (marked text) hoặc event tap | nhận ra ô Google Docs qua URL bằng Accessibility và ép chữ đánh dấu; không có quyền Trợ năng thì mọi ô của trình duyệt đều chữ đánh dấu (mục 1) |
 | XKey (XKeyIM) | IMK; khi có quyền thì event tap làm hết | chữ đánh dấu ở mọi app; bỏ chế độ thay tại chỗ, trừ Spotlight, Raycast, Alfred | không quyền: chữ đánh dấu. Có quyền: event tap, quy tắc riêng cho Google Docs (gửi chậm, từng ký tự, ký tự rỗng trước) (mục 2) |
 | Phím Việt | IMK (bản chính); app event tap tách riêng | chữ đánh dấu cho tới khi app chứng minh đọc lại đúng ở hai vị trí khác nhau, rồi thay tại chỗ, kiểm sau mỗi lần ghi | không có xử lý riêng; tác giả ghi Google Docs sẽ tự về chữ đánh dấu, ô kiểm thử Google Docs còn trống (mục 3) |
+| VieLotus (Sen Việt) | IMK; không event tap, không xin quyền Trợ năng | chọn theo nhóm app đoán từ bundle id: thay tại chỗ ở app AppKit (Safari, Notes, Xcode); chữ đánh dấu ở app Chromium và Electron; app thay tại chỗ mà vị trí lệch thì cả app về chữ đánh dấu | không có xử lý riêng; Chrome dùng chữ đánh dấu như mọi app Chromium, Safari thay tại chỗ tới khi thấy lệch (mục 12) |
 | fcitx5-macos (fcitx5-unikey, fcitx5-bamboo) | IMK | luôn chữ đánh dấu cho cả từ; chốt bằng `insertText` không có vùng thay | không có xử lý riêng (mục 4) |
 | KeyIn, VietIME, InputKey, GoTiengViet (isthaison) | IMK | chỉ chữ đánh dấu | không có xử lý riêng (mục 5) |
 | Telex của Apple | IMK | chữ đánh dấu | gõ đúng (Dấu đo, [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.10); tác giả VietTelex cũng ghi bộ gõ của Apple gạch chân trong Google Docs; theo WebKit, Telex đơn giản thay tại chỗ và chỉ lùi về chữ đánh dấu khi app không áp đúng (mục 6) |
@@ -22,7 +23,7 @@ Cách ghi: mỗi khẳng định ghi nguồn. "Đọc mã" là điều đọc th
 
 ### Kết luận
 
-- **Không bộ gõ IMK nào đã đọc gõ Google Docs bằng thay tại chỗ.** VietTelex ép chữ đánh dấu cho cả từ riêng ở Google Docs; XKeyIM khi không có quyền Trợ năng, fcitx5-macos và các bộ gõ ở mục 5 dùng chữ đánh dấu ở mọi app; Phím Việt dùng chữ đánh dấu tới khi app chứng minh đọc lại đúng. Tác giả VietTelex ghi rằng chữ đánh dấu là cách duy nhất chạy đúng với trình soạn thảo của Google Docs (mục 1). Khớp với số đo của Dấu: Telex của Apple gõ đúng ở đó. Theo hai tác giả khác thì nó cũng dùng chữ đánh dấu (mục 6; Dấu chưa đo điều này).
+- **Không bộ gõ IMK nào đã đọc gõ Google Docs bằng thay tại chỗ.** VietTelex ép chữ đánh dấu cho cả từ riêng ở Google Docs; XKeyIM khi không có quyền Trợ năng, fcitx5-macos và các bộ gõ ở mục 5 dùng chữ đánh dấu ở mọi app; Phím Việt dùng chữ đánh dấu tới khi app chứng minh đọc lại đúng; VieLotus dùng chữ đánh dấu ở mọi app Chromium, kể cả Chrome (mục 12). Tác giả VietTelex ghi rằng chữ đánh dấu là cách duy nhất chạy đúng với trình soạn thảo của Google Docs (mục 1). Khớp với số đo của Dấu: Telex của Apple gõ đúng ở đó. Theo hai tác giả khác thì nó cũng dùng chữ đánh dấu (mục 6; Dấu chưa đo điều này).
 - **Nhận ra ô Google Docs:**
   - VietTelex đọc URL của vùng web đang có con trỏ bằng Accessibility, nên cần quyền Trợ năng. Dấu không xin quyền đó (N4 (Không tự đổi cài đặt hệ thống), ý cuối).
   - Chỉ dùng IMK thì có Phím Việt: một app được tin khi đọc lại đúng ở **hai vị trí khác nhau**. Tác giả ghi lý do: app báo một vị trí sai cố định chỉ có thể trùng đúng ở một vị trí. Đây chính là ca `(1, 0)` của Google Docs. Nhưng Phím Việt tin hay không theo cả app (bundle id), nên một tab Google Docs làm cả Chrome về chữ đánh dấu tới hết phiên (mục 3).
@@ -399,13 +400,29 @@ Câu hỏi: có bộ gõ IMK nào cho tiếng khác làm như Dấu (sửa chữ
 - Tiện ích Chrome AVIM (gõ tiếng Việt bên trong trang, không phải bộ gõ của hệ điều hành) ghi Google Docs trong mục "WHERE IT WORKS" (cập nhật 08/09/2026). Đây là mã chạy trong trang, Dấu không dùng được cách này (suy luận).
 - **Hỗ trợ bộ gõ cần chữ quanh con trỏ:** không tìm thấy trang nào của Google Docs nói về vấn đề này. Phía Chromium và W3C chỉ có đề xuất `contextrequest` (mục 10.1), đang ở giai đoạn prototype.
 
+## 12. VieLotus (Sen Việt)
+
+- Mã nguồn: https://github.com/stevedat/VieLotus-IM (MIT), đọc ở commit `0d87d6e` (26/11/2026, cùng bản phát hành v2.0.11). Bản macOS là bộ gõ IMK viết bằng Swift, cài bằng Homebrew cask. Cùng repo có engine C++ cho Windows và Linux. Tác giả ghi trong `docs/ARCHITECTURE.md` rằng bản macOS không dùng event tap và không xin quyền Trợ năng khi gõ.
+- **Cách sửa chữ đã gõ (đọc mã `Sources/VieLotusCore/ClientAdapter.swift`, `Resources/typing-modes.yml`, `Sources/VieLotusIM/VieLotusIMController.swift`, `Sources/VieLotusIM/Preferences.swift`):**
+  - Mỗi app dùng một trong bốn chế độ: thay tại chỗ (`insertText` có vùng thay), chữ đánh dấu, "Terminal Direct" ([`TerminalAndUnderline.md`](TerminalAndUnderline.md) mục 4) và để phím đi thẳng. Chế độ người dùng chọn cho từng app thắng chế độ chung người dùng chọn. Sau đó tới file quy tắc `typing-modes.yml`, cuối cùng là nhóm app đoán từ bundle id.
+  - Nhóm app đoán theo chuỗi con của bundle id. App có tên chứa `chrome`, `brave`, `vscode`, `cursor`, `slack`, `notion`, `zalo`, `claude` và app có `Electron Framework.framework` hay CEF trong bundle thuộc nhóm Chromium, dùng chữ đánh dấu. Safari, Firefox, Notes, Xcode và JetBrains thuộc nhóm AppKit, dùng thay tại chỗ. App không thuộc nhóm nào cũng thay tại chỗ.
+  - Ở app thay tại chỗ, khi `selectedRange` trả NSNotFound hoặc phép kiểm vị trí (`DirectReplacementGuard`) thấy vị trí app báo lệch vị trí bộ gõ tự theo dõi trong lúc soạn từ, bộ gõ chuyển sang chữ đánh dấu. Bộ gõ ghim cả app (bundle id) vào chữ đánh dấu. Danh sách ghim chỉ nằm trong bộ nhớ và mất khi tiến trình bộ gõ chạy lại; người dùng gỡ được từng app trong cài đặt.
+  - Ở chế độ chữ đánh dấu, ⌫ về từ đã chốt mở lại từ đó, và bộ gõ thay cả từ bằng `insertText` có vùng thay. Chú thích trong mã ghi lý do: `setMarkedText` có vùng thay làm Chromium nhân đôi từ.
+  - Một tuỳ chọn thử nghiệm, mặc định tắt, cho app Chromium thay tại chỗ kèm phép kiểm vị trí. ⌫ không dời vị trí thì ô đó về chữ đánh dấu tới khi chuyển ô.
+- **Gạch chân:** một tuỳ chọn chỉ đặt được bằng `defaults write` đổi thuộc tính của chữ đánh dấu ở nhóm Chromium thành màu device RGB alpha 1/255, `NSColor.clear` hoặc kiểu gạch chân 0. Mặc định là gạch chân đơn của Apple, nên chữ đang soạn có gạch chân như Telex của Apple. Ở Google Docs, bộ alpha 1/255 không nằm trong năm bộ Dấu đã thử, nhưng Google Docs tự vẽ gạch chân và Chrome bỏ màu gạch chân trước khi chuyển cho trang dùng EditContext (mục 10.7). Vậy tuỳ chọn này không giấu được gạch chân ở Google Docs (suy luận, cần kiểm chứng).
+- **Google Docs:** VieLotus không có xử lý riêng. Chuỗi "docs.google" chỉ có trong hàm nhận ra URL ở thanh địa chỉ.
+  - Ở Chrome và trình duyệt Chromium khác, mọi tab và mọi ô dùng chữ đánh dấu, nên Google Docs nhận chữ như với Telex của Apple (mục 6).
+  - Ở Safari, VieLotus thay tại chỗ. Google Docs báo vị trí `(1, 0)` cố định ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.10), nên theo mã thì phép kiểm vị trí thấy lệch ngay trong từ đầu và ghim cả Safari vào chữ đánh dấu. Từ đang gõ lúc đó có thể đã sai (suy luận, cần kiểm chứng).
+- **Kiểm thử tác giả ghi:** `docs/FIELD_TEST_CHECKLIST.md` ghi Safari, Chrome và Edge là "PASS (maintainer-reported)", không có chi tiết. Danh sách không có ô Google Docs.
+
 ## Nguồn
 
-Kho mã (đọc ngày 17 và 18/11/2026, commit ghi ở từng mục):
+Kho mã (đọc ngày 17, 18 và 29/11/2026, commit ghi ở từng mục):
 
 - VietTelex: https://github.com/ptrinh/VietTelex ; issue #37: https://github.com/ptrinh/VietTelex/issues/37
 - XKey: https://github.com/xmannv/xkey ; issue #97: https://github.com/xmannv/xkey/issues/97
 - Phím Việt: https://github.com/phamcongdanh98/Phim_Viet
+- VieLotus (Sen Việt): https://github.com/stevedat/VieLotus-IM
 - fcitx5-macos: https://github.com/fcitx-contrib/fcitx5-macos ; fcitx5-unikey: https://github.com/fcitx/fcitx5-unikey ; fcitx5-bamboo: https://github.com/fcitx/fcitx5-bamboo
 - KeyIn: https://github.com/tuoitrevohoc/KeyIn ; VietIME: https://github.com/truongtv91/VietIME ; InputKey: https://github.com/vuminhquang/InputKey ; GoTiengViet (isthaison): https://github.com/isthaison/gotiengviet
 - OpenKey: https://github.com/tuyenvm/OpenKey/issues/89 ; https://github.com/tuyenvm/OpenKey/issues/171

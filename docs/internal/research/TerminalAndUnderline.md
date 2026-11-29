@@ -80,6 +80,10 @@ Sublime Text tự vẽ chữ nhưng trả đúng vị trí con trỏ và chữ t
 
 ## 4. Bộ gõ khác
 
+- VieLotus (bộ gõ IMK, không event tap; đọc mã ở commit `0d87d6e`, 26/11/2026; cách gõ ở các app khác: [`WebEditorInput.md`](WebEditorInput.md) mục 12):
+  - VieLotus nhận ra terminal theo bundle id (Terminal.app, iTerm, Ghostty, kitty, WezTerm, Warp, Alacritty). Ở đó tuỳ chọn "Terminal Direct", mặc định bật, gửi phần chữ đổi bằng `insertText` không vùng thay ngay trong lúc xử lý phím, mở đầu bằng đủ số ký tự DEL (`\x7F`) để xoá phần cũ. Tắt tuỳ chọn thì terminal dùng chữ đánh dấu.
+  - Đây là cách "ký tự xoá gửi trong phím" mà Dấu đã đo ở Ghostty: mọi lần thay có DEL đều mất ([`docs/internal/history/ResearchLog.md`](../history/ResearchLog.md) mục 4). Theo mã Ghostty (mục 1), chữ bắt đầu bằng ký tự điều khiển mà bộ gõ đưa trong lúc Ghostty xử lý phím bị bỏ. Vậy ở Ghostty, VieLotus với cài đặt mặc định mất mọi lần sửa chữ có DEL, tức gần như mọi lần thêm dấu (suy luận, cần kiểm chứng). Mã của các terminal khác chưa đọc.
+  - Terminal dựng bằng xterm.js nằm trong app Electron (VS Code, Cursor, app Claude), nên VieLotus dùng chữ đánh dấu như ở mục 2. Khi ⌫ về một từ đã chốt mà ô không dời vị trí sau ⌫, VieLotus coi đó là ô terminal và gửi DEL cộng phần chữ mới bằng `insertText` không vùng thay. Dấu đã thấy DEL kiểu này lọt vào trình soạn thảo cùng view ([`ResearchLog.md`](../history/ResearchLog.md) mục 4). VieLotus chỉ gửi DEL sau dấu hiệu trên, nên trình soạn thảo có nhận DEL hay không thì chưa rõ.
 - VietTelex (bộ gõ IMK): README ghi phải cấp quyền Accessibility mới gõ được trong Terminal, iTerm, Chrome/Edge/Brave, và nhắc "dấu Backspace của tap", tức Backspace giả qua event tap. https://github.com/ptrinh/viettelex
 - OpenKey: Backspace giả qua event tap ([`docs/internal/research/OpenKeyNotes.md`](OpenKeyNotes.md)). goxkey bắt buộc quyền Accessibility (https://github.com/huytd/goxkey); cơ chế chi tiết không có trong phần README đã đọc.
 - Bộ gõ tiếng Việt của Apple dùng marked text; một PR không merge tả bộ gõ đó trong Ghostty giữ từ gạch chân tới ký tự ngắt từ: https://github.com/ghostty-org/ghostty/pull/12976
