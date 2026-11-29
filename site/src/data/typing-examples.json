@@ -10,18 +10,18 @@
     "typedWord": "Optional. D20 scenario: a word already in the document, right before the cursor, that the engine is seeded with before keys are typed. expected is then the word after the keys."
   },
   "examples": [
-    { "id": "hero-sentence", "method": "telex", "keys": "tooi yeeu tieengs Vieetj", "expected": "tôi yêu tiếng Việt", "frames": ["t","to","tô","tôi","tôi ","tôi y","tôi ye","tôi yê","tôi yêu","tôi yêu ","tôi yêu t","tôi yêu ti","tôi yêu tie","tôi yêu tiê","tôi yêu tiên","tôi yêu tiêng","tôi yêu tiếng","tôi yêu tiếng ","tôi yêu tiếng V","tôi yêu tiếng Vi","tôi yêu tiếng Vie","tôi yêu tiếng Viê","tôi yêu tiếng Viêt","tôi yêu tiếng Việt"] },
-    { "id": "hero-hoa-binh", "method": "telex", "keys": "hofa binhf", "expected": "hoà bình", "frames": ["h","ho","hò","hoà","hoà ","hoà b","hoà bi","hoà bin","hoà binh","hoà bình"] },
+    { "id": "hero-line-1", "method": "telex", "keys": "Soong nusi nuowcs Nam", "expected": "Sông núi nước Nam", "frames": ["S","So","Sô","Sôn","Sông","Sông ","Sông n","Sông nu","Sông nú","Sông núi","Sông núi ","Sông núi n","Sông núi nu","Sông núi nuo","Sông núi nuơ","Sông núi nươc","Sông núi nước","Sông núi nước ","Sông núi nước N","Sông núi nước Na","Sông núi nước Nam"] },
+    { "id": "hero-line-2", "method": "telex", "keys": "vua Nam owr", "expected": "vua Nam ở", "frames": ["v","vu","vua","vua ","vua N","vua Na","vua Nam","vua Nam ","vua Nam o","vua Nam ơ","vua Nam ở"] },
 
-    { "id": "three-ways-hoa", "method": "telex", "keys": "hoaf", "expected": "hoà", "frames": ["h","ho","hoa","hoà"] },
+    { "id": "three-ways-viet", "method": "telex", "keys": "Vieetj", "expected": "Việt", "frames": ["V","Vi","Vie","Viê","Viêt","Việt"] },
 
-    { "id": "tone-placement-end", "method": "telex", "keys": "hoaf", "expected": "hoà", "frames": ["h","ho","hoa","hoà"] },
-    { "id": "tone-placement-middle", "method": "telex", "keys": "hofa", "expected": "hoà", "frames": ["h","ho","hò","hoà"] },
-    { "id": "tone-placement-horn", "method": "telex", "keys": "tuongw", "expected": "tương", "frames": ["t","tu","tuo","tuon","tuong","tương"] },
-    { "id": "tone-placement-new-hoa", "method": "telex", "keys": "hoaf", "expected": "hoà", "frames": ["h","ho","hoa","hoà"] },
-    { "id": "tone-placement-new-thuy", "method": "telex", "keys": "thuys", "expected": "thuý", "frames": ["t","th","thu","thuy","thuý"] },
-    { "id": "tone-placement-classic-hoa", "method": "telex", "keys": "hoaf", "expected": "hòa", "settings": { "tonePlacement": "classic" }, "frames": ["h","ho","hoa","hòa"] },
-    { "id": "tone-placement-classic-thuy", "method": "telex", "keys": "thuys", "expected": "thúy", "settings": { "tonePlacement": "classic" }, "frames": ["t","th","thu","thuy","thúy"] },
+    { "id": "tone-placement-end", "method": "telex", "keys": "khoer", "expected": "khoẻ", "frames": ["k","kh","kho","khoe","khoẻ"] },
+    { "id": "tone-placement-middle", "method": "telex", "keys": "khore", "expected": "khoẻ", "frames": ["k","kh","kho","khỏ","khoẻ"] },
+    { "id": "tone-placement-horn", "method": "telex", "keys": "cuongwf", "expected": "cường", "frames": ["c","cu","cuo","cuon","cuong","cương","cường"] },
+    { "id": "tone-placement-new-khoe", "method": "telex", "keys": "khoer", "expected": "khoẻ", "frames": ["k","kh","kho","khoe","khoẻ"] },
+    { "id": "tone-placement-new-luy", "method": "telex", "keys": "luyx", "expected": "luỹ", "frames": ["l","lu","luy","luỹ"] },
+    { "id": "tone-placement-classic-khoe", "method": "telex", "keys": "khoer", "expected": "khỏe", "settings": { "tonePlacement": "classic" }, "frames": ["k","kh","kho","khoe","khỏe"] },
+    { "id": "tone-placement-classic-luy", "method": "telex", "keys": "luyx", "expected": "lũy", "settings": { "tonePlacement": "classic" }, "frames": ["l","lu","luy","lũy"] },
 
     { "id": "foreign-windows", "method": "telex", "keys": "windows ", "expected": "windows ", "frames": ["ư","ưi","ưin","ưind","ưindo","ưindow","ưindows","windows "] },
     { "id": "foreign-sunrise", "method": "telex", "keys": "Sunrise ", "expected": "Sunrise ", "frames": ["S","Su","Sun","Sủn","Sủni","Sủnis","Sủnise","Sunrise "] },
@@ -30,7 +30,7 @@
 
     { "id": "add-marks-viet", "method": "telex", "typedWord": "viet", "keys": "ej", "expected": "việt", "frames": ["viêt","việt"] },
     { "id": "add-marks-hoc", "method": "telex", "typedWord": "hoc", "keys": "j", "expected": "học", "frames": ["học"] },
-    { "id": "add-marks-backspace", "method": "telex", "typedWord": "hoà", "keys": "⌫", "expected": "hò", "frames": ["hò"] },
+    { "id": "add-marks-backspace", "method": "telex", "typedWord": "khoẻ", "keys": "⌫", "expected": "khỏ", "frames": ["khỏ"] },
 
     { "id": "vni-viet", "method": "vni", "keys": "vie6t5", "expected": "việt", "frames": ["v","vi","vie","viê","viêt","việt"] },
     { "id": "vni-double-digit", "method": "vni", "keys": "U223", "expected": "U23", "frames": ["U","Ù","U2","U23"] },

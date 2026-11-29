@@ -43,12 +43,12 @@ export const en = {
     windowTitle: "Notes",
     lastKey: "Last key",
     illustration:
-      "Illustration: typing {keys1} gives {text1} (I love Vietnamese), then typing {keys2} gives {text2} (peace)",
+      "Illustration: typing {keys1} gives {text1} (the mountains and rivers of the South), then typing {keys2} gives {text2} (the Southern emperor dwells there)",
   },
   why: {
     eyebrow: "Why Dấu",
-    title: "One word, “hoà”, three ways to type it",
-    lead: "Given the same four keys, h, o, a, f, each kind of input method puts text into an app its own way.",
+    title: "One word, “Việt”, three ways to type it",
+    lead: "Given the same six keys, V, i, e, e, t, j, each kind of input method puts text into an app its own way.",
     builtInTitle: "Built-in macOS input: underline",
     builtInCaption:
       "The word you’re typing sits under an underline until you press Space, and only then goes into the app.",
@@ -56,21 +56,21 @@ export const en = {
     simulatedFakeDelete: "fake ⌫",
     simulatedRetype: "retype",
     simulatedCaption:
-      "The input method blocks f, sends fake ⌫ keys to erase the old letters, then retypes the new ones. The app has to receive both the deletes and the retyped keys.",
+      "The input method blocks the second e and j, each time sending a fake ⌫ key to erase the old letter, then retypes the new one. The app has to receive both the deletes and the retyped keys.",
     dauTitle: "Dấu: replaces in place",
     dauCaption:
       "Dấu replaces just the letters that change, in one clean step. No fake keys, no underline by default.",
     receivesTitle: "What the app receives",
     receivesAxis: "time",
     builtInReceives:
-      "What the app receives from the built-in macOS input method: the word “hoà” sits under an underline from the h key to the f key, then is committed when you press Space.",
+      "What the app receives from the built-in macOS input method: the word “Việt” sits under an underline from the V key to the j key, then is committed when you press Space.",
     builtInMarked: "the underlined word",
-    builtInCommitted: "committed",
+    builtInCommitted: "final",
     simulatedReceives:
-      "What the app receives from an input method that simulates keys: the letters h, o, a, then at the f key a fake ⌫ key followed by the retyped text.",
+      "What the app receives from an input method that simulates keys: the letters V, i, e, t, plus two moments, at the second e and at j, each a fake ⌫ key followed by the retyped text.",
     dauReceives:
-      "What the app receives from Dấu: the letters h, o, a, then at the f key a single in-place replacement that makes “hoà”.",
-    dauInPlace: "replaced in place, once",
+      "What the app receives from Dấu: the letters V, i, e, t, plus two in-place replacements: at the second e, e becomes ê, and at j, ê becomes ệ.",
+    dauInPlace: "in place",
     busyEyebrow: "Dấu on a busy Mac",
     busyValue: "under {ms} ms",
     busyPlaceholder: "[Heavy-load test result]",
@@ -240,7 +240,7 @@ export const en = {
       q: "How does it differ from the built-in Vietnamese input?",
       aBefore:
         "The built-in one underlines the word you’re typing; Dấu changes letters in place, as shown in ",
-      aLink: "One word, “hoà”, three ways to type it",
+      aLink: "One word, “Việt”, three ways to type it",
       aAfter: ".",
       verified: "Tested and typing correctly in {count} apps (macOS {macOS}): {apps}.",
     },

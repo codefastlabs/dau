@@ -46,8 +46,8 @@ export const vi = {
   },
   why: {
     eyebrow: "Vì sao có Dấu",
-    title: "Một chữ “hoà”, ba cách gõ",
-    lead: "Cùng bốn phím h, o, a, f, mỗi loại bộ gõ đưa chữ vào ứng dụng theo một lối riêng.",
+    title: "Một chữ “Việt”, ba cách gõ",
+    lead: "Cùng sáu phím V, i, e, e, t, j, mỗi loại bộ gõ đưa chữ vào ứng dụng theo một lối riêng.",
     builtInTitle: "Bộ gõ có sẵn của macOS: gạch chân",
     builtInCaption:
       "Từ đang gõ nằm dưới một nét gạch chân, chờ bạn gõ dấu cách mới chốt vào ứng dụng.",
@@ -55,21 +55,21 @@ export const vi = {
     simulatedFakeDelete: "⌫ giả",
     simulatedRetype: "gõ lại",
     simulatedCaption:
-      "Bộ gõ chặn phím f, gửi phím ⌫ giả xoá chữ cũ rồi gõ lại chữ mới. Ứng dụng phải nhận cả phím xoá lẫn phím gõ lại.",
+      "Bộ gõ chặn phím e thứ hai và phím j, mỗi lần gửi phím ⌫ giả xoá chữ cũ rồi gõ lại chữ mới. Ứng dụng phải nhận cả phím xoá lẫn phím gõ lại.",
     dauTitle: "Dấu: thay chữ tại chỗ",
     dauCaption:
       "Dấu chỉ thay đúng phần chữ cần đổi, gọn trong một lần. Không phím giả, mặc định không gạch chân.",
     receivesTitle: "Ứng dụng nhận được",
     receivesAxis: "thời gian",
     builtInReceives:
-      "Ứng dụng nhận được ở bộ gõ có sẵn của macOS: một đoạn chữ “hoà” nằm dưới nét gạch chân từ phím h tới phím f, rồi được chốt khi gõ dấu cách.",
+      "Ứng dụng nhận được ở bộ gõ có sẵn của macOS: một đoạn chữ “Việt” nằm dưới nét gạch chân từ phím V tới phím j, rồi được chốt khi gõ dấu cách.",
     builtInMarked: "đoạn chữ đang gạch chân",
     builtInCommitted: "chốt",
     simulatedReceives:
-      "Ứng dụng nhận được ở bộ gõ giả lập phím: các chữ h, o, a, rồi ở phím f là một phím ⌫ giả và sau đó là chữ gõ lại.",
+      "Ứng dụng nhận được ở bộ gõ giả lập phím: các chữ V, i, e, t, cùng hai lần ở phím e thứ hai và ở phím j, mỗi lần là một phím ⌫ giả rồi chữ gõ lại.",
     dauReceives:
-      "Ứng dụng nhận được ở Dấu: các chữ h, o, a, rồi ở phím f chỉ một lần thay chữ tại chỗ thành “hoà”.",
-    dauInPlace: "thay tại chỗ, một lần",
+      "Ứng dụng nhận được ở Dấu: các chữ V, i, e, t, cùng hai lần thay chữ tại chỗ: ở phím e thứ hai e thành ê, ở phím j ê thành ệ.",
+    dauInPlace: "tại chỗ",
     busyEyebrow: "Dấu khi máy đang bận",
     busyValue: "dưới {ms} ms",
     busyPlaceholder: "[Kết quả bài test tải nặng]",
@@ -232,7 +232,7 @@ export const vi = {
     builtIn: {
       q: "Khác gì bộ gõ tiếng Việt có sẵn của macOS?",
       aBefore: "Bộ gõ có sẵn gạch chân từ đang gõ, còn Dấu thay chữ ngay tại chỗ như mục ",
-      aLink: "Một chữ “hoà”, ba cách gõ",
+      aLink: "Một chữ “Việt”, ba cách gõ",
       aAfter: " cho thấy.",
       verified: "Đã thử và gõ đúng trong {count} ứng dụng (macOS {macOS}): {apps}.",
     },

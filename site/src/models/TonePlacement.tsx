@@ -3,24 +3,24 @@ import { format } from "#i18n/locale";
 import type { Messages } from "#i18n/vi";
 import { Frames, type FrameTiming } from "#models/Frames";
 
-const sentence = typingExample("hero-sentence");
-const markMidWord = typingExample("hero-hoa-binh");
+const firstLine = typingExample("hero-line-1");
+const secondLine = typingExample("hero-line-2");
 
-// The hero starts on the empty field, types the sentence, Return, then a phrase whose first word
-// has its mark key before its last vowel (D28): "hofa" passes through "hò". The phrase's own
-// empty start is the Return frame, so it is skipped.
+// The hero starts on the empty field, types the first line, Return, then the second line. The
+// first line types the mark of "núi" before its last letter (D28). The second line's own empty
+// start is the Return frame, so it is skipped.
 const textFrames = [
-  ...typingFrames(sentence),
-  `${sentence.expected}\n`,
-  ...typingFrames(markMidWord)
+  ...typingFrames(firstLine),
+  `${firstLine.expected}\n`,
+  ...typingFrames(secondLine)
     .slice(1)
-    .map((text) => `${sentence.expected}\n${text}`),
+    .map((text) => `${firstLine.expected}\n${text}`),
 ];
 const keyFrames = [
   "",
-  ...sentence.keys.replaceAll(" ", "␣"),
+  ...firstLine.keys.replaceAll(" ", "␣"),
   "↩",
-  ...markMidWord.keys.replaceAll(" ", "␣"),
+  ...secondLine.keys.replaceAll(" ", "␣"),
 ];
 
 if (textFrames.length !== keyFrames.length) {
@@ -32,10 +32,10 @@ const timing: FrameTiming = { stepSeconds: 0.24, holdSeconds: 2.64 };
 /** Hero animation: keys become marked text, showing only the key just typed (D28, D15). */
 export function TonePlacement({ messages }: { messages: Messages }) {
   const label = format(messages.hero.illustration, {
-    keys1: sentence.keys,
-    text1: sentence.expected,
-    keys2: markMidWord.keys,
-    text2: markMidWord.expected,
+    keys1: firstLine.keys,
+    text1: firstLine.expected,
+    keys2: secondLine.keys,
+    text2: secondLine.expected,
   });
   return (
     <div
@@ -72,9 +72,9 @@ export function TonePlacement({ messages }: { messages: Messages }) {
         aria-hidden="true"
         className="[container-type:inline-size] flex flex-col gap-7 px-8 pt-9 pb-7"
       >
-        {/* Each typed line stays on one line: 11cqi fits "tôi yêu tiếng Việt" and the caret in
-            the narrowest card (Be Vietnam Pro 600 is 8.45 em wide for that line). */}
-        <div className="relative h-[2.6em] text-[min(44px,11cqi)] leading-[1.3] font-semibold text-charcoal">
+        {/* Each typed line stays on one line: 10cqi fits "Sông núi nước Nam" and the caret in
+            the narrowest card (Be Vietnam Pro 600 is 9.4 em wide for that line). */}
+        <div className="relative h-[2.6em] text-[min(44px,10cqi)] leading-[1.3] font-semibold text-charcoal">
           <Frames
             timing={timing}
             className="absolute inset-0 whitespace-pre"

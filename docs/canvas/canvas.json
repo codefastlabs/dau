@@ -60,7 +60,7 @@
     },
     "Landing.dc.html": {
       "expand": "fill",
-      "h": 4904,
+      "h": 4927,
       "page": "website",
       "title": "Trang tải về – máy tính, phần trên (đầu trang tới Bảng gõ)",
       "w": 1280,
@@ -69,7 +69,7 @@
     },
     "LandingMobile.dc.html": {
       "expand": "fill",
-      "h": 6561,
+      "h": 6571,
       "page": "website",
       "title": "Trang tải về – điện thoại, phần trên (đầu trang tới Tính năng)",
       "w": 390,
@@ -143,7 +143,7 @@
     "ModelThreeWays.dc.html": {
       "h": 703,
       "page": "website",
-      "title": "Mô hình – Ba cách gõ “hoà” (N3, D13; Website mục 3)",
+      "title": "Mô hình – Ba cách gõ “Việt” (N3, D13; Website mục 3)",
       "w": 1200,
       "x": 3660,
       "y": 0
@@ -420,7 +420,7 @@
       "expand": "fill",
       "page": "website",
       "x": 0,
-      "y": 5024,
+      "y": 5047,
       "w": 1280,
       "h": 3448,
       "title": "Trang tải về – máy tính, phần dưới (Quyền riêng tư tới Hỏi đáp)"
@@ -429,7 +429,7 @@
       "expand": "fill",
       "page": "website",
       "x": 1360,
-      "y": 6681,
+      "y": 6691,
       "w": 390,
       "h": 7537,
       "title": "Trang tải về – điện thoại, phần giữa (Bảng gõ tới Hỏi đáp)"
@@ -447,7 +447,7 @@
       "expand": "fill",
       "page": "website",
       "x": 1360,
-      "y": 14338,
+      "y": 14348,
       "w": 390,
       "h": 3719,
       "title": "Trang tải về – điện thoại, Tải về"
@@ -498,7 +498,7 @@
       "x": 5020,
       "y": 6900,
       "w": 1280,
-      "h": 4451,
+      "h": 4492,
       "title": "Trang tải về – Vì sao có Dấu (chi tiết)",
       "expand": "fill"
     },
@@ -507,7 +507,7 @@
       "x": 6380,
       "y": 6900,
       "w": 1280,
-      "h": 1593,
+      "h": 1615,
       "title": "Trang tải về – Giao diện tối (chi tiết)",
       "expand": "fill"
     },
@@ -569,7 +569,7 @@
       "expand": "fill",
       "page": "website",
       "x": 1360,
-      "y": 18177,
+      "y": 18187,
       "w": 390,
       "h": 4954,
       "title": "Trang tải về – điện thoại, phần cuối (Góp sức tới chân trang)"
@@ -578,7 +578,7 @@
       "expand": "fill",
       "page": "website",
       "x": 0,
-      "y": 8592,
+      "y": 8615,
       "w": 1280,
       "h": 4777,
       "title": "Trang tải về – máy tính, phần cuối (Tải về tới chân trang)"

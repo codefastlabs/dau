@@ -1,9 +1,50 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { Messages } from "#i18n/vi";
 
-/** Columns of a strip: one per key, the last one wider when it holds the answer to the last key. */
-const fourColumns = "grid-cols-[repeat(3,minmax(0,1fr))_minmax(0,1.7fr)]";
-const fiveColumns = "grid-cols-5";
+/** What one key does to the field: it appends its letter, or replaces the tail of the text. */
+export type KeyStep =
+  | { kind: "typed" }
+  | {
+      kind: "replaced";
+      /** The text kept in front of the replaced letters. */
+      kept: string;
+      /** The letters replaced, and what they become. */
+      before: string;
+      after: string;
+    };
+
+/** The step of each key, read from the field text before the first key and after each key. */
+export function keySteps(frames: readonly string[]): KeyStep[] {
+  return frames.slice(1).map((text, index): KeyStep => {
+    const previous = frames[index] ?? "";
+    if (text.startsWith(previous)) return { kind: "typed" };
+    let kept = 0;
+    while (text[kept] === previous[kept]) kept += 1;
+    let tail = 0;
+    while (
+      tail < previous.length - kept &&
+      tail < text.length - kept &&
+      text.at(-1 - tail) === previous.at(-1 - tail)
+    ) {
+      tail += 1;
+    }
+    return {
+      kind: "replaced",
+      kept: text.slice(0, kept),
+      before: previous.slice(kept, previous.length - tail),
+      after: text.slice(kept, text.length - tail),
+    };
+  });
+}
+
+/** Columns of a strip: one per key, wider where the key's answer needs room. */
+function columnsFor(steps: readonly KeyStep[], extraLast = false) {
+  const columns: string[] = steps.map((step) =>
+    step.kind === "replaced" ? "minmax(0,2.2fr)" : "minmax(0,1fr)",
+  );
+  if (extraLast) columns.push("minmax(0,2.4fr)");
+  return { gridTemplateColumns: columns.join(" ") };
+}
 
 /** The time axis: the keys below it are typed left to right. */
 function Axis() {
@@ -16,9 +57,9 @@ function Axis() {
   );
 }
 
-function KeyRow({ keys, columns }: { keys: readonly string[]; columns: string }) {
+function KeyRow({ keys, columns }: { keys: readonly string[]; columns: CSSProperties }) {
   return (
-    <div className={`grid justify-items-center gap-1.5 ${columns}`} aria-hidden="true">
+    <div className="grid justify-items-center gap-1.5" style={columns} aria-hidden="true">
       {keys.map((key, index) => (
         // Keys never reorder; the index is the key's identity.
         // oxlint-disable-next-line react/no-array-index-key
@@ -52,7 +93,7 @@ function Committed({ text, note }: { text: string; note: string }) {
 /** A key the input method made up. */
 function FakeKey({ children }: { children: string }) {
   return (
-    <span className="inline-flex h-[26px] items-center justify-center rounded-[7px] border-[1.5px] border-dashed border-ink/60 bg-card px-2 text-[13px] font-semibold whitespace-nowrap text-charcoal">
+    <span className="inline-flex h-[26px] items-center justify-center rounded-[7px] border-[1.5px] border-dashed border-ink/60 bg-card px-1.5 text-xs font-semibold whitespace-nowrap text-charcoal">
       {children}
     </span>
   );
@@ -68,7 +109,7 @@ function Strip({
   messages: Messages;
   label: string;
   keys: readonly string[];
-  keyColumns: string;
+  keyColumns: CSSProperties;
   children: ReactNode;
 }) {
   const t = messages.why;
@@ -98,24 +139,30 @@ function Strip({
 
 interface ReceivesProps {
   messages: Messages;
-  /** The keys of the example, last one included: the letters before it reach the app as typed. */
+  /** The key caps of the example. */
   keys: readonly string[];
-  /** The word the last key produces. */
+  /** What each key does, from `keySteps`. */
+  steps: readonly KeyStep[];
+  /** The word the keys produce. */
   word: string;
 }
 
 /** Built-in input: one underlined stretch of text from first to last key, committed at Space. */
-export function BuiltInReceives({ messages, keys, word }: ReceivesProps) {
+export function BuiltInReceives({ messages, keys, steps, word }: ReceivesProps) {
   const t = messages.why;
+  const columns = columnsFor(steps, true);
   return (
     <Strip
       messages={messages}
       label={t.builtInReceives}
       keys={[...keys, "Space"]}
-      keyColumns={fiveColumns}
+      keyColumns={columns}
     >
-      <div className={`grid items-stretch gap-1.5 ${fiveColumns}`}>
-        <div className="col-[1/span_4] flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-lg border-2 border-dashed border-ink bg-ink/5 text-center text-lg font-bold text-charcoal">
+      <div className="grid items-stretch gap-1.5" style={columns}>
+        <div
+          className="flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-lg border-2 border-dashed border-ink bg-ink/5 text-center text-lg font-bold text-charcoal"
+          style={{ gridColumn: `1 / span ${steps.length}` }}
+        >
           <span className="underline decoration-2 underline-offset-[5px]">{word}</span>
           <small className="text-xs leading-tight font-medium text-iron">{t.builtInMarked}</small>
         </div>
@@ -125,37 +172,50 @@ export function BuiltInReceives({ messages, keys, word }: ReceivesProps) {
   );
 }
 
-/** Simulated keys: the letters, then at the last key a fake ⌫ and the text typed again. */
-export function SimulatedReceives({ messages, keys }: ReceivesProps) {
+/** Simulated keys: each letter as typed, and where a key replaces letters, a fake ⌫ and the text typed again. */
+export function SimulatedReceives({ messages, keys, steps }: ReceivesProps) {
   const t = messages.why;
+  const columns = columnsFor(steps);
   return (
-    <Strip messages={messages} label={t.simulatedReceives} keys={keys} keyColumns={fourColumns}>
-      <div className={`grid items-stretch gap-1.5 ${fourColumns}`}>
-        {keys.slice(0, -1).map((key) => (
-          <Letter key={key}>{key}</Letter>
-        ))}
-        <div className="flex flex-col items-center justify-center gap-0.5">
-          <FakeKey>{t.simulatedFakeDelete}</FakeKey>
-          <svg width="10" height="8" viewBox="0 0 10 8">
-            <path d="M0 0 L10 0 L5 8 Z" className="fill-ink/70" />
-          </svg>
-          <FakeKey>{t.simulatedRetype}</FakeKey>
-        </div>
+    <Strip messages={messages} label={t.simulatedReceives} keys={keys} keyColumns={columns}>
+      <div className="grid items-stretch gap-1.5" style={columns}>
+        {steps.map((step, index) =>
+          step.kind === "typed" ? (
+            // Keys never reorder; the index is the key's identity.
+            // oxlint-disable-next-line react/no-array-index-key
+            <Letter key={index}>{keys[index] ?? ""}</Letter>
+          ) : (
+            // oxlint-disable-next-line react/no-array-index-key
+            <div key={index} className="flex flex-col items-center justify-center gap-0.5">
+              <FakeKey>{t.simulatedFakeDelete}</FakeKey>
+              <svg width="10" height="8" viewBox="0 0 10 8">
+                <path d="M0 0 L10 0 L5 8 Z" className="fill-ink/70" />
+              </svg>
+              <FakeKey>{t.simulatedRetype}</FakeKey>
+            </div>
+          ),
+        )}
       </div>
     </Strip>
   );
 }
 
-/** Dấu: the letters, then at the last key one in-place replacement. */
-export function InPlaceReceives({ messages, keys, word }: ReceivesProps) {
+/** Dấu: each letter as typed, and where a key replaces letters, one in-place replacement. */
+export function InPlaceReceives({ messages, keys, steps }: ReceivesProps) {
   const t = messages.why;
+  const columns = columnsFor(steps);
   return (
-    <Strip messages={messages} label={t.dauReceives} keys={keys} keyColumns={fourColumns}>
-      <div className={`grid items-stretch gap-1.5 ${fourColumns}`}>
-        {keys.slice(0, -1).map((key) => (
-          <Letter key={key}>{key}</Letter>
-        ))}
-        <Committed text={word} note={t.dauInPlace} />
+    <Strip messages={messages} label={t.dauReceives} keys={keys} keyColumns={columns}>
+      <div className="grid items-stretch gap-1.5" style={columns}>
+        {steps.map((step, index) =>
+          step.kind === "typed" ? (
+            // oxlint-disable-next-line react/no-array-index-key
+            <Letter key={index}>{keys[index] ?? ""}</Letter>
+          ) : (
+            // oxlint-disable-next-line react/no-array-index-key
+            <Committed key={index} text={`${step.before}→${step.after}`} note={t.dauInPlace} />
+          ),
+        )}
       </div>
     </Strip>
   );

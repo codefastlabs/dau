@@ -1,15 +1,13 @@
 import type { ReactNode } from "react";
 import { keyCaps, typingExample, typingFrames } from "#data/examples";
 import type { Messages } from "#i18n/vi";
-import { BuiltInReceives, InPlaceReceives, SimulatedReceives } from "#models/AppReceives";
-import { TypingDemo } from "#models/Frames";
+import { BuiltInReceives, InPlaceReceives, keySteps, SimulatedReceives } from "#models/AppReceives";
+import { type FieldFrame, TypingDemo } from "#models/Frames";
 
-const hoa = typingExample("three-ways-hoa");
-const keys = keyCaps(hoa);
-const frames = typingFrames(hoa);
-const beforeLastKey = frames.slice(0, -1);
-// The simulated input method erases back to the text before the replaced letter.
-const erasedTo = frames.at(-3) ?? "";
+const viet = typingExample("three-ways-viet");
+const keys = keyCaps(viet);
+const frames = typingFrames(viet);
+const steps = keySteps(frames);
 
 function Card({
   title,
@@ -47,39 +45,50 @@ const underlined = (text: string) => (
 
 const fakeKey = (label: string) => <span className="key-cap ml-3 text-[13px]">{label}</span>;
 
+/**
+ * The simulated input method erases back to the text before the replaced letters and retypes
+ * from there: a replacing key shows two frames, the fake ⌫ and the retyped text.
+ */
+function simulatedDemo(messages: Messages) {
+  const t = messages.why;
+  const demoFrames: FieldFrame[] = [frames[0] ?? ""];
+  const keyForFrame = [-1];
+  steps.forEach((step, key) => {
+    const text = frames[key + 1] ?? "";
+    if (step.kind === "replaced") {
+      demoFrames.push({ text: step.kept, afterCaret: fakeKey(t.simulatedFakeDelete) });
+      keyForFrame.push(key);
+      demoFrames.push({ text, afterCaret: fakeKey(t.simulatedRetype) });
+    } else {
+      demoFrames.push(text);
+    }
+    keyForFrame.push(key);
+  });
+  return { frames: demoFrames, keyForFrame };
+}
+
 /** Three ways the same keys reach the app (N3, D13): underline, fake keys, in place. */
 export function ThreeWays({ messages }: { messages: Messages }) {
   const t = messages.why;
+  const receives = { messages, keys, steps, word: viet.expected };
+  const simulated = simulatedDemo(messages);
   return (
     <>
       <Card title={t.builtInTitle} caption={t.builtInCaption}>
         <TypingDemo
           keys={[...keys, "Space"]}
           // Space commits the underlined word.
-          frames={[...frames.map(underlined), `${hoa.expected} `]}
+          frames={[...frames.map(underlined), `${viet.expected} `]}
         />
-        <BuiltInReceives messages={messages} keys={keys} word={hoa.expected} />
+        <BuiltInReceives {...receives} />
       </Card>
       <Card title={t.simulatedTitle} caption={t.simulatedCaption}>
-        <TypingDemo
-          keys={keys}
-          frames={[
-            ...beforeLastKey,
-            { text: erasedTo, afterCaret: fakeKey(t.simulatedFakeDelete) },
-            { text: hoa.expected, afterCaret: fakeKey(t.simulatedRetype) },
-          ]}
-          // The last key shows two frames: the fake ⌫, then the retyped letters.
-          keyForFrame={[
-            ...beforeLastKey.map((_, index) => index - 1),
-            keys.length - 1,
-            keys.length - 1,
-          ]}
-        />
-        <SimulatedReceives messages={messages} keys={keys} word={hoa.expected} />
+        <TypingDemo keys={keys} frames={simulated.frames} keyForFrame={simulated.keyForFrame} />
+        <SimulatedReceives {...receives} />
       </Card>
       <Card title={t.dauTitle} caption={t.dauCaption} emphasized>
         <TypingDemo keys={keys} frames={frames} />
-        <InPlaceReceives messages={messages} keys={keys} word={hoa.expected} />
+        <InPlaceReceives {...receives} />
       </Card>
     </>
   );
