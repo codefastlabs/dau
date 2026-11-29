@@ -20,10 +20,8 @@ export interface HeavyLoad {
   /** Display names of the apps the run typed in. */
   apps: string[];
   p99Ms: number;
-  p99LimitMs: number;
   p99Build: string;
   rssMB: number;
-  rssLimitMB: number;
   rssBuild: string;
   machine: string;
   macOS: string;

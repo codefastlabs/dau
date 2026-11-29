@@ -79,10 +79,6 @@ export function Contribute({ locale, messages }: SectionProps) {
               </div>
               <h4 className="m-0 text-lg leading-[1.3] font-bold text-paper">{t.goalTitle}</h4>
               <p className="m-0 text-[15px] leading-[1.55] text-paper/88">{t.goalText}</p>
-              <p className="m-0 text-[13px] leading-normal text-paper/72">
-                {t.goalNote}
-                {expenses.length > 0 ? ` ${t.goalNoteExpenses}` : null}
-              </p>
             </div>
             {githubSponsors ? (
               <div className="flex flex-col gap-2.5 border-t border-paper/18 pt-5">

@@ -9,27 +9,27 @@ import { formatDate, machineLabel } from "#sections/formatting";
 interface Metric {
   value: string;
   text: string;
-  notes: string[];
+  /** Measurement conditions, shown in small type under the text. */
+  conditions?: string;
 }
 
 function metrics(load: HeavyLoad, locale: Locale, messages: Messages): Metric[] {
   const t = messages.measured;
-  const conditions = { machine: machineLabel(load, messages), date: formatDate(load.date, locale) };
+  const measuredOn = { machine: machineLabel(load, messages), date: formatDate(load.date, locale) };
   return [
     {
       value: engineTests ? engineTests.cases.toLocaleString(locale) : t.casesPlaceholder,
       text: t.casesText,
-      notes: [t.casesNote],
     },
     {
       value: `${load.p99Ms.toLocaleString(locale)} ms`,
-      text: format(t.p99Text, { limit: load.p99LimitMs }),
-      notes: [format(t.p99Note, { build: load.p99Build, ...conditions }), t.gate],
+      text: t.p99Text,
+      conditions: format(t.p99Note, { build: load.p99Build, ...measuredOn }),
     },
     {
       value: `${load.rssMB.toLocaleString(locale)} MB`,
-      text: format(t.rssText, { limit: load.rssLimitMB }),
-      notes: [format(t.rssNote, { build: load.rssBuild, ...conditions })],
+      text: t.rssText,
+      conditions: format(t.rssNote, { build: load.rssBuild, ...measuredOn }),
     },
   ];
 }
@@ -64,11 +64,9 @@ export function Measured({ locale, messages }: SectionProps) {
             <div key={item.text} className="flex min-w-0 flex-col gap-1.5 bg-white px-[22px] py-5">
               <span className="text-[22px] font-extrabold text-ink">{item.value}</span>
               <span className="text-sm leading-normal text-slate">{item.text}</span>
-              {item.notes.map((note) => (
-                <span key={note} className="text-[13px] leading-normal text-muted">
-                  {note}
-                </span>
-              ))}
+              {item.conditions ? (
+                <span className="text-[13px] leading-normal text-muted">{item.conditions}</span>
+              ) : null}
             </div>
           ))}
         </div>
@@ -84,11 +82,9 @@ export function Measured({ locale, messages }: SectionProps) {
               <span className="text-[15px] leading-normal text-slate">
                 <b className="text-lg font-extrabold text-ink">{item.value}</b> {item.text}
               </span>
-              {item.notes.map((note) => (
-                <span key={note} className="text-[13px] leading-normal text-muted">
-                  {note}
-                </span>
-              ))}
+              {item.conditions ? (
+                <span className="text-[13px] leading-normal text-muted">{item.conditions}</span>
+              ) : null}
             </li>
           ))}
         </ul>

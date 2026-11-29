@@ -35,7 +35,6 @@ function BusyCard({
               date: formatDate(load.date, locale),
               machine: machineLabel(load, messages),
               build: load.p99Build,
-              limit: load.p99LimitMs,
             })}
           </p>
         </>

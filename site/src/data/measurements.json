@@ -12,10 +12,8 @@
       "VS Code"
     ],
     "p99Ms": 2.69,
-    "p99LimitMs": 20,
     "p99Build": "Debug",
     "rssMB": 67,
-    "rssLimitMB": 96,
     "rssBuild": "Debug",
     "machine": "M3 Max",
     "macOS": "27.2.1",

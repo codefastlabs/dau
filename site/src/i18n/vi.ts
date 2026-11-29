@@ -45,7 +45,7 @@ export const vi = {
   why: {
     eyebrow: "Vì sao có Dấu",
     title: "Một chữ “hoà”, ba cách gõ",
-    lead: "Cùng bốn phím h, o, a, f, mỗi loại bộ gõ đưa chữ vào ứng dụng theo một lối riêng. Hình dưới chỉ tả cách làm. Số đo khi máy bận chỉ có ở cột Dấu, vì Dấu chỉ đo chính mình.",
+    lead: "Cùng bốn phím h, o, a, f, mỗi loại bộ gõ đưa chữ vào ứng dụng theo một lối riêng.",
     builtInTitle: "Bộ gõ có sẵn của macOS: gạch chân",
     builtInCaption:
       "Từ đang gõ nằm dưới một nét gạch chân, chờ bạn gõ dấu cách mới chốt vào ứng dụng.",
@@ -62,8 +62,7 @@ export const vi = {
     busyPlaceholder: "[Kết quả bài test tải nặng]",
     busyText:
       "là thời gian Dấu xử lý 99% số phím có đổi chữ, trong lúc máy chạy nặng. Một lần màn hình 60 Hz vẽ lại mất 16,7 ms. Chữ gõ ra đúng ở mọi lần thử trong {apps}.",
-    busyConditions:
-      "Đo ngày {date} trên {machine}, bản dùng để đo ({build}). Bản nào chậm quá {limit} ms thì không được phát hành.",
+    busyConditions: "Đo ngày {date} trên {machine}, bản {build}.",
     verifiedTitle: "Đã thử và gõ đúng trong {count} ứng dụng (macOS {macOS})",
   },
   features: {
@@ -129,7 +128,7 @@ export const vi = {
     inputMethodNetwork:
       "macOS chặn bộ gõ khỏi Internet, nên bộ gõ không gửi được chữ bạn gõ ra ngoài.",
     inputMethodSandbox: "Bộ gõ chạy trong vùng cách ly (sandbox) của macOS.",
-    inputMethodLog: "Bản tải về không ghi lại bạn gõ gì, gõ ở ứng dụng nào hay vào lúc nào.",
+    inputMethodLog: "Dấu không ghi lại bạn gõ gì, gõ ở ứng dụng nào hay vào lúc nào.",
     link: "Hai phần chỉ trao đổi cài đặt, như kiểu gõ Telex hay VNI, không bao giờ trao đổi chữ bạn gõ",
     appTitle: "Ứng dụng Dấu",
     appSubtitle: "cửa sổ cài đặt",
@@ -145,19 +144,17 @@ export const vi = {
   measured: {
     eyebrow: "Đo được",
     title: "Nói có sách, mách có chứng",
-    lead: "Bộ test engine chạy lại sau mỗi commit. Trước mỗi bản phát hành, Dấu còn gõ thử dưới tải nặng trong Safari, Chrome và VS Code. Con số nào cũng ghi kèm điều kiện đo.",
+    lead: "Mỗi thay đổi trong mã đều phải qua bộ kiểm thử quy tắc gõ. Trước mỗi bản phát hành, Dấu còn được gõ thử khi máy chạy nặng trong Safari, Chrome và VS Code. Con số nào cũng ghi kèm điều kiện đo.",
     appCountText: "ứng dụng đã đo, kể cả những chỗ Dấu còn gõ sai.",
     appCountLink: "Xem danh sách tương thích",
     otherLabel: "Số đo khác",
     casesPlaceholder: "[số ca]",
-    casesText: "ca test engine, chạy lại trên mỗi commit.",
-    casesNote: "Telex, VNI và Telex đơn giản.",
-    p99Text:
-      "là p99 thời gian bộ gõ xử lý một phím có thay chữ khi máy chạy tải nặng. Ngưỡng là {limit} ms.",
-    p99Note: "Bản {build}, 20 phím mỗi giây, {machine}, {date}.",
-    gate: "Bản nào vượt ngưỡng ở ô này hay ô bộ nhớ thì không được phát hành.",
-    rssText: "là bộ nhớ của bộ gõ khi máy chạy tải nặng. Ngưỡng là {limit} MB.",
-    rssNote: "Đo trong bài tải nặng, bản {build}, {machine}, {date}.",
+    casesText:
+      "ca kiểm thử quy tắc gõ Telex, VNI và Telex đơn giản, chạy lại sau mỗi thay đổi trong mã.",
+    p99Text: "là thời gian Dấu xử lý 99% số phím có đổi chữ, kể cả khi máy chạy nặng.",
+    p99Note: "Gõ 20 phím mỗi giây trên {machine}, bản {build}, ngày {date}.",
+    rssText: "là bộ nhớ bộ gõ dùng khi máy chạy nặng.",
+    rssNote: "Đo trong cùng lượt gõ thử ấy, trên {machine}, bản {build}, ngày {date}.",
     machine: "máy {chip}, macOS {macOS}",
   },
   faq: {
@@ -288,9 +285,7 @@ export const vi = {
     goalFunded: "Đã đủ, đăng ký ngày ",
     goalTitle: "Tài khoản Apple Developer (99 USD/năm)",
     goalText:
-      "Có tài khoản này, Dấu được ký bằng Developer ID và được Apple notarize. Ai tải Dấu cũng mở được ngay, không phải qua các bước Gatekeeper ở mục Tải về.",
-    goalNote: "Trang chỉ ghi trạng thái, không ghi số tiền.",
-    goalNoteExpenses: "Khoản đã chi nằm ở cuối mục này.",
+      "Có tài khoản này, Dấu sẽ được Apple xác nhận (notarize). Ai tải Dấu về cũng mở được ngay, không phải qua ba bước ở mục Tải về.",
     abroadLabel: "Từ nước ngoài",
     sponsorsButton: "Ủng hộ người làm Dấu qua GitHub Sponsors",
     sponsorsNote:
@@ -328,7 +323,7 @@ export const vi = {
     invite:
       "Muốn thấy tên mình ở đây? Ghi tên vào nội dung chuyển khoản hoặc ủng hộ công khai qua GitHub Sponsors.",
     consent:
-      "Dấu chỉ nêu tên khi bạn đồng ý. Ủng hộ qua GitHub Sponsors ở chế độ công khai là đồng ý. Chuyển khoản VietQR thì ghi tên bạn muốn hiện vào nội dung chuyển khoản; Dấu không bao giờ nêu tên chủ tài khoản đã chuyển. Dấu không ghi số tiền và không xếp hạng.",
+      "Dấu chỉ nêu tên khi bạn muốn, không bao giờ nêu tên chủ tài khoản đã chuyển, không ghi số tiền và không xếp hạng.",
     expensesTitle: "Khoản đã chi",
     expensesDate: "Ngày",
     expensesItem: "Khoản chi",

@@ -46,7 +46,7 @@ export const en = {
   why: {
     eyebrow: "Why Dấu",
     title: "One word, “hoà”, three ways to type it",
-    lead: "Given the same four keys, h, o, a, f, each kind of input method puts text into an app its own way. The pictures only show how each works. Only Dấu’s column has a busy-Mac number, because Dấu measures only itself.",
+    lead: "Given the same four keys, h, o, a, f, each kind of input method puts text into an app its own way.",
     builtInTitle: "Built-in macOS input: underline",
     builtInCaption:
       "The word you’re typing sits under an underline until you press Space, and only then goes into the app.",
@@ -63,8 +63,7 @@ export const en = {
     busyPlaceholder: "[Heavy-load test result]",
     busyText:
       "is how long Dấu takes to handle 99% of the keys that change text while the Mac is under heavy load. A 60 Hz screen redraws every 16.7 ms. Text came out right in every run in {apps}.",
-    busyConditions:
-      "Measured {date} on an {machine}, using the build made for measuring ({build}). A build slower than {limit} ms is not released.",
+    busyConditions: "Measured {date} on an {machine}, {build} build.",
     verifiedTitle: "Tested and typing correctly in {count} apps (macOS {macOS})",
   },
   features: {
@@ -130,8 +129,7 @@ export const en = {
     inputMethodNetwork:
       "macOS blocks the input method from the internet, so it cannot send what you type anywhere.",
     inputMethodSandbox: "The input method runs in a macOS sandbox.",
-    inputMethodLog:
-      "The downloadable build keeps no record of what you type, in which app, or when.",
+    inputMethodLog: "Dấu keeps no record of what you type, in which app, or when.",
     link: "The two parts share only settings, such as Telex or VNI, never what you type",
     appTitle: "The Dấu app",
     appSubtitle: "the settings window",
@@ -150,19 +148,18 @@ export const en = {
   measured: {
     eyebrow: "Measured",
     title: "Every claim comes with a measurement",
-    lead: "The engine test suite runs again after every commit. Before each release, Dấu also types under heavy load in Safari, Chrome, and VS Code. Every number comes with how it was measured.",
+    lead: "Every change to the code has to pass the typing-rules test suite. Before each release, Dấu is also typed on in Safari, Chrome, and VS Code while the Mac is under heavy load. Every number comes with how it was measured.",
     appCountText: "apps tested, including where Dấu still types wrong.",
     appCountLink: "See the compatibility list",
     otherLabel: "Other measurements",
     casesPlaceholder: "[case count]",
-    casesText: "engine test cases, rerun on every commit.",
-    casesNote: "Telex, VNI, and Simple Telex.",
+    casesText:
+      "typing-rule test cases for Telex, VNI, and Simple Telex, rerun after every change to the code.",
     p99Text:
-      "is the p99 time to handle a key that replaces text, under heavy load. Limit: {limit} ms.",
-    p99Note: "{build} build, 20 keys/s, {machine}, {date}.",
-    gate: "A build over the limit here or for memory isn’t released.",
-    rssText: "is input method memory under heavy load. Limit: {limit} MB.",
-    rssNote: "Heavy-load test, {build} build, {machine}, {date}.",
+      "is how long Dấu takes to handle 99% of the keys that change text, even when the Mac is under heavy load.",
+    p99Note: "Typing 20 keys per second on an {machine}, {build} build, {date}.",
+    rssText: "is the memory the input method uses when the Mac is under heavy load.",
+    rssNote: "Measured in the same typing run, on an {machine}, {build} build, {date}.",
     machine: "{chip} Mac, macOS {macOS}",
   },
   faq: {
@@ -288,9 +285,7 @@ export const en = {
     goalFunded: "Fully funded, registered on ",
     goalTitle: "Apple Developer account (99 USD a year)",
     goalText:
-      "With this account, Dấu is signed with a Developer ID and notarized by Apple. Everyone who downloads it can open it right away, without the Gatekeeper steps in the Download section.",
-    goalNote: "This page shows only the status, never amounts.",
-    goalNoteExpenses: "Money already spent is listed at the end of this section.",
+      "With this account, Dấu will be notarized by Apple. Anyone who downloads Dấu can open it right away, without the three steps under Download.",
     abroadLabel: "From outside Vietnam",
     sponsorsButton: "Support the maker of Dấu on GitHub Sponsors",
     sponsorsNote:
@@ -330,7 +325,7 @@ export const en = {
     invite:
       "Want to see your name here? Put it in the transfer message, or sponsor publicly on GitHub Sponsors.",
     consent:
-      "Dấu lists your name only if you agree. Sponsoring publicly on GitHub Sponsors counts as agreeing. For a VietQR transfer, put the name you want shown in the transfer message; Dấu never shows the name on the account that sent the money. Dấu shows no amounts and no rankings.",
+      "Dấu names you only if you want it to, never shows the name on the account that sent money, never shows amounts, and never ranks anyone.",
     expensesTitle: "Money spent",
     expensesDate: "Date",
     expensesItem: "Expense",
