@@ -1,5 +1,5 @@
 # The website (site/, D45): type check, lint, format, build with the output check, Lighthouse CI.
-# main has no branch protection, so this reports a broken commit rather than blocking it; the layer
+# main's ruleset requires no passing check, so this reports a broken commit rather than blocking it; the layer
 # that blocks is Vercel keeping the last good deployment when `pnpm build` fails
 # (docs/internal/research/WebsiteStack.md, section 3). No secrets are used: npm packages never run next to
 # a signing key.

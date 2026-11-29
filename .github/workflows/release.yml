@@ -27,19 +27,27 @@ permissions:
   contents: write
   actions: read
 
-env:
-  # Whether the certificate secret is set (a boolean, not the secret): `if:` cannot read secrets.
-  DAU_HAS_SIGNING_CERTIFICATE: ${{ secrets.DAU_SIGNING_P12 != '' }}
-
-# Secrets live only in the env of the two steps that use them, never workflow-wide: other
-# steps run third-party code (Homebrew formulae, actions).
+# The signing secrets are secrets of the `release` environment, not of the repository: only a
+# job that names the environment reads them, the environment accepts only `v*` tags and waits
+# for a maintainer's approval (docs/internal/Releasing.md, "Bảo vệ khoá ký"). Within the job they
+# live only in the env of the steps that use them, never job-wide: other steps run third-party
+# code (Homebrew formulae, actions).
 jobs:
   # Any tag with a hyphen (a beta, or a malformed one that the script then refuses).
   release:
     if: contains(github.ref_name, '-')
     runs-on: xcode-27
     timeout-minutes: 90
+    environment: release
     steps:
+      # `if:` cannot read secrets: this step turns "the certificate secret is set" into a boolean.
+      - name: Check whether the signing certificate is set
+        env:
+          DAU_SIGNING_P12: ${{ secrets.DAU_SIGNING_P12 }}
+        run: |
+          if [ -n "$DAU_SIGNING_P12" ]; then set=true; else set=false; fi
+          echo "DAU_HAS_SIGNING_CERTIFICATE=$set" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The build number comes from the commit count of HEAD: needs the whole history.

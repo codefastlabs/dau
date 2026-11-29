@@ -90,15 +90,15 @@ Các bước dưới đây dành cho đường ký Personal Team. Việc thêm k
    ```
 
    Khoá công khai được in ra (một chuỗi base64 ngắn) là `DAU_SPARKLE_PUBLIC_KEY`. Nội dung file xuất ra là `DAU_SPARKLE_PRIVATE_KEY`. Xong việc, hãy cất một bản sao ở nơi an toàn (trình quản lý mật khẩu), rồi xoá file xuất. Nếu mất khoá riêng, mọi bản đã cài sẽ không cập nhật được nữa, vì chúng chỉ tin chữ ký của đúng khoá này. Khoá này giữ nguyên khi chuyển sang Developer ID. Sau đó dọn `build/DerivedData-keys`.
-3. **Nạp secret vào GitHub** bằng `gh secret set TÊN` (lệnh đọc giá trị từ stdin hoặc hỏi khi không có stdin). Bảng dưới ghi tên chính xác mà workflow dùng:
+3. **Nạp secret vào môi trường `release` của GitHub** bằng `gh secret set TÊN --env release` (lệnh đọc giá trị từ stdin hoặc hỏi khi không có stdin). Secret nằm ở môi trường, không ở mức repo, vì lý do ghi ở mục "Bảo vệ khoá ký" bên dưới. Bảng dưới ghi tên chính xác mà workflow dùng:
 
    | Secret | Giá trị | Lệnh |
    |---|---|---|
-   | `DAU_TEAM_ID` | `M58DANM3ZP` | `gh secret set DAU_TEAM_ID --body M58DANM3ZP` |
-   | `DAU_SIGNING_P12` | file `.p12` mã base64 | `base64 -i ~/dau-signing.p12 \| gh secret set DAU_SIGNING_P12` |
-   | `DAU_SIGNING_P12_PASSWORD` | mật khẩu của `.p12` | `gh secret set DAU_SIGNING_P12_PASSWORD` |
-   | `DAU_SPARKLE_PUBLIC_KEY` | khoá công khai (bước 2) | `gh secret set DAU_SPARKLE_PUBLIC_KEY` |
-   | `DAU_SPARKLE_PRIVATE_KEY` | khoá riêng (bước 2) | `gh secret set DAU_SPARKLE_PRIVATE_KEY < ~/dau-sparkle.key` |
+   | `DAU_TEAM_ID` | `M58DANM3ZP` | `gh secret set DAU_TEAM_ID --env release --body M58DANM3ZP` |
+   | `DAU_SIGNING_P12` | file `.p12` mã base64 | `base64 -i ~/dau-signing.p12 \| gh secret set DAU_SIGNING_P12 --env release` |
+   | `DAU_SIGNING_P12_PASSWORD` | mật khẩu của `.p12` | `gh secret set DAU_SIGNING_P12_PASSWORD --env release` |
+   | `DAU_SPARKLE_PUBLIC_KEY` | khoá công khai (bước 2) | `gh secret set DAU_SPARKLE_PUBLIC_KEY --env release` |
+   | `DAU_SPARKLE_PRIVATE_KEY` | khoá riêng (bước 2) | `gh secret set DAU_SPARKLE_PRIVATE_KEY --env release < ~/dau-sparkle.key` |
 
    Nạp xong thì xoá `~/dau-signing.p12` và `~/dau-sparkle.key` sau khi đã cất bản sao. Nếu cấu hình còn dở dang (chỉ có một phần), script dừng và báo tên các secret còn thiếu, thay vì âm thầm ra một bản không ký. Nếu chưa có secret nào, script chạy ở chế độ không ký (xem bên dưới).
 4. **Vercel.** Nối repo `codefastlabs/dau` với project của `dau.codefastlabs.com`. Thư mục `site/` là trang web TanStack Start dựng thành HTML tĩnh ([`docs/internal/research/WebsiteStack.md`](research/WebsiteStack.md), mục 3), nên project cần build. Cấu hình build (`framework`, lệnh build, thư mục đầu ra, header) nằm trong `site/vercel.json`; trong bảng điều khiển cần sáu việc sau:
@@ -111,8 +111,19 @@ Các bước dưới đây dành cho đường ký Personal Team. Việc thêm k
 
    Sau lần triển khai đầu, kiểm bằng `scripts/release/check-site-appcast.sh` rằng `https://dau.codefastlabs.com/appcast.xml` trả về đúng file `site/appcast.xml` của `origin/main` với header `Cache-Control` không cache lâu. Workflow `site.yml` cũng chạy script này sau mỗi lần triển khai production (bước 7 của đường beta nói thêm).
 
-   Bật hook build trang ở mỗi bản clone bằng `git config core.hooksPath .githooks` (`scripts/dev/doctor.sh` kiểm). Hook `.githooks/pre-push` build `site/` trước khi đẩy một commit có chạm thư mục này và chặn lần đẩy khi build hỏng, vì `main` không có branch protection và bước "Công bố" đẩy thẳng lên `main`.
+   Bật hook build trang ở mỗi bản clone bằng `git config core.hooksPath .githooks` (`scripts/dev/doctor.sh` kiểm). Hook `.githooks/pre-push` build `site/` trước khi đẩy một commit có chạm thư mục này và chặn lần đẩy khi build hỏng. Ruleset của `main` chỉ cấm force-push và xoá nhánh, không đòi CI xanh, còn bước "Công bố" đẩy thẳng lên `main`.
 5. **Nền DMG.** Ảnh nền là `Resources/Brand/dmg-background.png` (640×400 pt, theo artboard "Cửa sổ ảnh đĩa DMG" trong `docs/canvas/src/DmgWindow.dc.html`) và có thể thêm `dmg-background@2x.png` (1280×800, cho màn hình Retina). Script ghép hai file thành một TIFF. Nếu thiếu `dmg-background.png` thì DMG không có nền.
+
+## Bảo vệ khoá ký
+
+Ai có khoá riêng của Sparkle và đẩy được `appcast.xml` lên `main` thì phát được một bản cập nhật mà mọi bản Dấu đã cài đều tin. Vì vậy repo giữ bốn lớp bảo vệ dưới đây trên GitHub. Lệnh `gh api repos/codefastlabs/dau/rulesets` và `gh api repos/codefastlabs/dau/environments/release` in cấu hình đang có.
+
+- **Môi trường `release`.** Các secret ký nằm trong môi trường này. Chỉ job `release` của `release.yml` khai báo môi trường đó, nên một workflow khác, kể cả workflow mới trên một nhánh bất kỳ, không đọc được khoá. Môi trường chỉ nhận tag `v*` và chờ người bảo trì duyệt mỗi lần chạy trên trang của lần chạy đó.
+- **Ruleset "Release tags: admins only".** Chỉ người có vai trò admin của repo tạo, đổi hay xoá được tag `v*`. Người bảo trì vẫn xoá và tag lại được khi điều kiện chung ở mục dưới chưa đạt.
+- **Ruleset "main: no force-push or deletion".** Không ai, kể cả admin, force-push hay xoá được `main`. Ruleset này không đòi CI xanh, nên bước "Công bố" vẫn đẩy thẳng lên `main`.
+- **Secret scanning và push protection** bật cho repo. GitHub chặn lần đẩy có chứa khoá theo các mẫu mà GitHub nhận ra.
+
+Các lớp này không chặn được một người cầm token có quyền admin của người bảo trì. Token đó phải được giữ như chính khoá ký.
 
 ## Phát hành một tag
 
@@ -183,6 +194,8 @@ flowchart TD
    git tag v0.1.0-beta.1
    git push origin v0.1.0-beta.1
    ```
+
+   Job `release` chờ người bảo trì duyệt môi trường `release` trên trang của lần chạy rồi mới chạy (mục "Bảo vệ khoá ký").
 
    Mỗi beta cần một commit mới. Script từ chối tag beta đặt lên commit đã có tag beta khác, vì cùng commit thì cùng số build.
 
@@ -265,7 +278,7 @@ Việc này làm sau beta đầu tiên và xong trước bản chính thức đ�
 1. **Apple Developer Program** (99 USD/năm). codefastlabs đăng ký dưới dạng tổ chức nếu là pháp nhân (cần mã D-U-N-S), để chữ ký mang tên tổ chức. Sau đó ghi lại **Team ID** (developer.apple.com › Account › Membership details).
 2. **Chứng chỉ Developer ID Application.** Trong Xcode, vào Settings › Accounts, chọn Team, chọn Manage Certificates, bấm "+" rồi chọn Developer ID Application. Xuất ra `.p12` như bước 1 của mục "Việc của người phát hành".
 3. **Khoá App Store Connect API cho notarize.** Trong App Store Connect, vào Users and Access › Integrations › App Store Connect API › Team Keys và tạo một khoá (vai trò Developer là đủ). Tải file `.p8` về. File này chỉ tải được một lần. Sau đó ghi lại **Key ID** và **Issuer ID** (hiện ở đầu trang).
-4. **Secret:** thay `DAU_TEAM_ID`, `DAU_SIGNING_P12` và `DAU_SIGNING_P12_PASSWORD` bằng giá trị của Developer ID, rồi thêm `DAU_NOTARY_KEY` (nội dung file `.p8`, cả dòng BEGIN/END), `DAU_NOTARY_KEY_ID` và `DAU_NOTARY_ISSUER_ID`. Có đủ ba secret notarize thì script đi đường Developer ID; thiếu một phần thì script dừng.
+4. **Secret của môi trường `release`:** thay `DAU_TEAM_ID`, `DAU_SIGNING_P12` và `DAU_SIGNING_P12_PASSWORD` bằng giá trị của Developer ID, rồi thêm `DAU_NOTARY_KEY` (nội dung file `.p8`, cả dòng BEGIN/END), `DAU_NOTARY_KEY_ID` và `DAU_NOTARY_ISSUER_ID`. Có đủ ba secret notarize thì script đi đường Developer ID; thiếu một phần thì script dừng.
 5. **Beta chuyển đổi:** beta đầu tiên ký Developer ID phải cập nhật được qua Sparkle từ một bản ký Personal Team trên máy thật, giữ cài đặt và không hiện banner "Cài lại" (D7, ý "Chuyển danh tính ký"). Mục "Kiểm bản build" thêm `spctl` và `stapler validate` cho đường này.
 
 ## Hết hạn và gia hạn

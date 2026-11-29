@@ -4,7 +4,7 @@ Tài liệu này ghi cách dựng trang web của Dấu bằng TanStack Start b�
 
 Mỗi khẳng định ghi rõ nguồn của nó: **đo** (điều kiện ở mục "Điều kiện đo"), **tài liệu** hay **mã nguồn** (URL ở mục "Nguồn") hoặc **suy luận** (ghi rõ tại chỗ).
 
-## Hiện trạng (24/11/2026)
+## Hiện trạng (29/11/2026)
 
 **Kết luận.**
 
@@ -13,7 +13,7 @@ Mỗi khẳng định ghi rõ nguồn của nó: **đo** (điều kiện ở m�
 - Phần JS tối thiểu của một trang React hydrate là phần chạy của React (66,6 KB gzip) cộng router của TanStack (30,2 KB gzip). Tuỳ chọn cấu hình của router và Vite không giảm được phần này (đo).
 - Trang hydrate cả trang theo mặc định, không dùng Deferred Hydration (`Hydrate`). `Hydrate` chỉ bớt 6,1 KB JS khi hiệu năng đã là 100. API này còn thử nghiệm và có lỗi mở làm mất HTML dựng sẵn (mục 1).
 - `site/dist/` phải nằm trong `.gitignore`. Tailwind tự dò nguồn và chỉ bỏ qua những gì git bỏ qua (mục 4).
-- Nhánh `main` không có branch protection (`gh api repos/codefastlabs/dau/branches/main` trả `protected: false`). Bước "Công bố" của quy trình phát hành đẩy thẳng lên `main`. Vì vậy CI không chặn được một commit hỏng trước khi nó tới `main`. Lớp chặn thật là Vercel giữ bản triển khai cũ khi build hỏng (mục 3).
+- Nhánh `main` chỉ có một ruleset cấm force-push và xoá nhánh, không đòi CI xanh (`gh api repos/codefastlabs/dau/rules/branches/main`). Bước "Công bố" của quy trình phát hành đẩy thẳng lên `main`. Vì vậy CI không chặn được một commit hỏng trước khi nó tới `main`. Lớp chặn thật là Vercel giữ bản triển khai cũ khi build hỏng (mục 3).
 
 **Đề xuất.**
 
@@ -221,7 +221,7 @@ Chính sách chia làm hai phần:
 
 ### Cách bảo vệ
 
-`main` không có branch protection. Bước "Công bố" đẩy thẳng lên `main`. Workflow `site.yml` chạy sau khi commit đã ở `main`, nên nó báo lỗi chứ không chặn được lỗi. Bốn lớp dưới đây là những gì thật sự chặn hay phát hiện lỗi:
+Ruleset của `main` không đòi CI xanh. Bước "Công bố" đẩy thẳng lên `main`. Workflow `site.yml` chạy sau khi commit đã ở `main`, nên nó báo lỗi chứ không chặn được lỗi. Bốn lớp dưới đây là những gì thật sự chặn hay phát hiện lỗi:
 
 1. **Vercel giữ bản cũ khi build hỏng.** Đây là lớp chặn có sẵn. Script `build` kết thúc bằng bước kiểm đầu ra (`tools/verify-output.ts`). Bước này làm build hỏng khi đầu ra sai, nên Vercel không đưa bản sai lên. Bước này kiểm:
    - `dist/client/appcast.xml` giống từng byte `site/appcast.xml`.
