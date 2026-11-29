@@ -36,8 +36,8 @@ function Way({ mark, title, text }: { mark: string; title: string; text: string 
 
 /**
  * 10. Contribute: ways to help, a thank-you to the person who makes Dấu (D39) with the Apple
- * account goal and the VietQR card, thanks with the supporters who agreed to be named, and
- * only money actually spent.
+ * account goal and the VietQR card, then thanks and money spent, each shown only once there is
+ * a supporter who agreed to be named or an actual expense.
  */
 export function Contribute({ locale, messages }: SectionProps) {
   const t = messages.contribute;
@@ -67,7 +67,6 @@ export function Contribute({ locale, messages }: SectionProps) {
               {t.donateTitle}
             </h3>
             <p className="m-0 text-base leading-[1.6] text-paper/88">{t.donateText}</p>
-            <p className="m-0 text-base leading-[1.6] font-bold text-paper">{t.donateFree}</p>
             <div className="flex flex-col gap-2.5 rounded-[18px] border border-paper/18 bg-paper/8 p-5">
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                 <span className="text-[13px] font-bold text-ink-pale">{t.goalLabel}</span>
@@ -96,12 +95,12 @@ export function Contribute({ locale, messages }: SectionProps) {
           <VietQRCard locale={locale} messages={messages} />
         </div>
       </div>
-      <div className="flex flex-col gap-5 rounded-[28px] border border-ink/8 bg-white p-[clamp(28px,4vw,48px)]">
-        <h3 className="m-0 text-[clamp(28px,3.4vw,36px)] font-extrabold tracking-[-0.5px] text-ink">
-          {t.thanksTitle}
-        </h3>
-        <p className="m-0 max-w-[760px] text-[17px] leading-[1.6] text-slate">{t.thanksText}</p>
-        {supporters.length > 0 ? (
+      {supporters.length > 0 ? (
+        <div className="flex flex-col gap-5 rounded-[28px] border border-ink/8 bg-white p-[clamp(28px,4vw,48px)]">
+          <h3 className="m-0 text-[clamp(28px,3.4vw,36px)] font-extrabold tracking-[-0.5px] text-ink">
+            {t.thanksTitle}
+          </h3>
+          <p className="m-0 max-w-[760px] text-[17px] leading-[1.6] text-slate">{t.thanksText}</p>
           <ul aria-label={t.supportersLabel} className="m-0 flex list-none flex-wrap gap-2.5 p-0">
             {supporters.map((supporter) => (
               <li
@@ -112,10 +111,9 @@ export function Contribute({ locale, messages }: SectionProps) {
               </li>
             ))}
           </ul>
-        ) : null}
-        <p className="m-0 text-base leading-[1.6] font-semibold text-ink">{t.invite}</p>
-        <p className="m-0 text-sm leading-[1.55] text-graphite">{t.consent}</p>
-      </div>
+          <p className="m-0 text-sm leading-[1.55] text-graphite">{t.consent}</p>
+        </div>
+      ) : null}
       {expenses.length > 0 ? (
         <div className="flex flex-col gap-3.5 border-t border-ink/12 pt-[18px]">
           <h3 className="m-0 text-xl font-bold text-charcoal">{t.expensesTitle}</h3>

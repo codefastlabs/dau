@@ -187,12 +187,12 @@ export const en = {
     },
     switching: {
       q: "I use another input method. How do I switch?",
-      a: "When you first open Dấu, if another input method is running and intercepting your keys, Dấu detects it and shows how to turn it off, because that input method handles keys before Dấu and the text comes out wrong. One that is installed but not running is fine.",
+      a: "When you first open Dấu, if another input method is running and intercepting your keys, Dấu detects it and shows how to turn it off, because that input method handles keys before Dấu and the text comes out wrong. One that is installed but not running has no effect.",
     },
     skipped: {
       q: "Why no macros, auto-capitalization, or encoding conversion?",
       intro:
-        "Dấu deliberately skips what macOS already does and what makes an input method more complex. If you used these elsewhere:",
+        "These features either already come with macOS or would weigh the input method down, so Dấu leaves them out. If you’re used to them elsewhere:",
       items: [
         { term: "Macros:", text: "use Text Replacements… in System Settings › Keyboard." },
         {
@@ -262,7 +262,7 @@ export const en = {
   contribute: {
     eyebrow: "Contribute",
     title: "Help Dấu get every word just right",
-    lead: "Dấu is open source, made by one person, and completely free. If Dấu is useful to you, please pitch in however suits you. None of it is required.",
+    lead: "Dấu is open source, made by one person, and completely free. If Dấu is useful to you, please pitch in however suits you.",
     handTitle: "Lend a hand",
     reportTitle: "Report a problem",
     reportText:
@@ -278,8 +278,7 @@ export const en = {
     donateEyebrow: "Donate",
     donateTitle: "It’s the thought that counts",
     donateText:
-      "Dấu is completely free, whether you donate or not: no paid version, no locked features, no ads. If Dấu makes typing Vietnamese easier for you, a thank-you is always appreciated. Donations go straight to the person who makes Dấu; part of them covers the project’s costs.",
-    donateFree: "Give what you like, or nothing at all.",
+      "Dấu is completely free: no paid version, no locked features, no ads. If Dấu has made typing Vietnamese easier for you and you’d like to say thanks, your donation goes straight to the person who makes Dấu, with part of it covering the project’s costs.",
     goalLabel: "First goal",
     goalRaising: "Raising funds",
     goalFunded: "Fully funded, registered on ",
@@ -288,20 +287,18 @@ export const en = {
       "With this account, Dấu will be notarized by Apple. Anyone who downloads Dấu can open it right away, without the three steps under Download.",
     abroadLabel: "From outside Vietnam",
     sponsorsButton: "Support the maker of Dấu on GitHub Sponsors",
-    sponsorsNote:
-      "GitHub Sponsors accepts international cards or PayPal. The money also goes to the person who makes Dấu.",
+    sponsorsNote: "GitHub Sponsors accepts international cards and PayPal.",
     vietQRTitle: "Bank transfer in Vietnam with VietQR",
     vietQRIntro:
-      "Pick the amount you’d like to send and the QR code will already hold it. Scan it with a Vietnamese banking app and you’re done.",
+      "Pick an amount and the QR code will hold it, ready to scan with a Vietnamese banking app.",
     amountLegend: "Amount",
     amountLabel: "Or type another amount (₫)",
     amountPlaceholder: "e.g. 75,000",
-    amountHint:
-      "Send as much as you like. If you pick nothing, type the amount in your banking app.",
+    amountHint: "If you don’t pick an amount, enter it in your banking app.",
     nameLabel: "Name to show in the thank-you (optional)",
     namePlaceholder: "e.g. Nguyễn An",
     nameHint:
-      "This site writes the name into the transfer message without accents, because banks accept only plain letters. Leave it empty and Dấu won’t name you.",
+      "Banks accept only plain letters, so the name goes into the transfer message without accents. Leave it empty and Dấu won’t name you, not even by the account holder’s name.",
     vietQRAlt: "VietQR code for the bank transfer",
     vietQRDownload: "Download QR code",
     vietQRSave: "Save QR as image",
@@ -320,12 +317,9 @@ export const en = {
     vietQRFoot:
       "Your browser makes the code on your device. The amount and name you type are sent nowhere.",
     thanksTitle: "Remembering those who planted the tree",
-    thanksText: "Dấu is where it is today thanks to everyone who has supported it and lent a hand.",
+    thanksText: "Thank you to everyone who has supported Dấu.",
     supportersLabel: "Supporters",
-    invite:
-      "Want to see your name here? Put it in the transfer message, or sponsor publicly on GitHub Sponsors.",
-    consent:
-      "Dấu names you only if you want it to, never shows the name on the account that sent money, never shows amounts, and never ranks anyone.",
+    consent: "Dấu shows no amounts and ranks no one.",
     expensesTitle: "Money spent",
     expensesDate: "Date",
     expensesItem: "Expense",

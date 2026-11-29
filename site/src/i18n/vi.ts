@@ -181,12 +181,12 @@ export const vi = {
     },
     switching: {
       q: "Tôi đang dùng bộ gõ khác, chuyển sang thế nào?",
-      a: "Lần đầu mở, nếu có bộ gõ khác đang chạy và chặn phím bạn gõ, Dấu phát hiện và hướng dẫn bạn tắt nó, vì bộ gõ đó xử lý phím trước Dấu nên chữ ra sai. Bộ gõ đã cài mà không chạy thì không sao.",
+      a: "Lần đầu mở, nếu có bộ gõ khác đang chạy và chặn phím bạn gõ, Dấu phát hiện và hướng dẫn bạn tắt nó, vì bộ gõ đó xử lý phím trước Dấu nên chữ ra sai. Bộ gõ đã cài nhưng không chạy thì không ảnh hưởng gì.",
     },
     skipped: {
       q: "Vì sao Dấu không có gõ tắt, viết hoa đầu câu hay chuyển mã?",
       intro:
-        "Dấu cố ý không làm những tính năng mà macOS đã có sẵn hoặc làm bộ gõ phức tạp thêm. Nếu bạn quen dùng ở bộ gõ khác:",
+        "Những tính năng này hoặc macOS đã có sẵn, hoặc sẽ làm bộ gõ nặng nề thêm, nên Dấu không làm. Nếu bạn đã quen dùng ở bộ gõ khác:",
       items: [
         {
           term: "Gõ tắt (macro):",
@@ -262,7 +262,7 @@ export const vi = {
   contribute: {
     eyebrow: "Góp sức",
     title: "Cho Dấu thêm tròn\u00a0vành\u00a0rõ\u00a0chữ",
-    lead: "Dấu là dự án mã nguồn mở, do một người làm và miễn phí trọn vẹn. Nếu Dấu có ích cho bạn, xin góp một tay theo cách bạn thấy hợp. Không cách nào là bắt buộc.",
+    lead: "Dấu là dự án mã nguồn mở, do một người làm và miễn phí trọn vẹn. Nếu Dấu có ích cho bạn, xin góp một tay theo cách bạn thấy hợp.",
     handTitle: "Góp công",
     reportTitle: "Báo lỗi",
     reportText:
@@ -278,8 +278,7 @@ export const vi = {
     donateEyebrow: "Ủng hộ",
     donateTitle: "Của ít, lòng nhiều",
     donateText:
-      "Dấu miễn phí trọn vẹn, dù bạn có ủng hộ hay không: không bản trả phí, không khoá tính năng, không quảng cáo. Nếu Dấu giúp bạn gõ tiếng Việt nhẹ nhàng hơn, một lời cảm ơn luôn được trân trọng. Khoản ủng hộ đến thẳng người làm Dấu; một phần dùng trang trải chi phí của dự án.",
-    donateFree: "Nhiều ít tuỳ lòng, không gửi cũng chẳng sao.",
+      "Dấu miễn phí trọn vẹn: không bản trả phí, không khoá tính năng, không quảng cáo. Nếu Dấu đã giúp bạn gõ tiếng Việt nhẹ nhàng hơn và bạn muốn gửi lời cảm ơn, khoản ủng hộ sẽ đến thẳng người làm Dấu, một phần trang trải chi phí của dự án.",
     goalLabel: "Mục tiêu đầu tiên",
     goalRaising: "Đang gây quỹ",
     goalFunded: "Đã đủ, đăng ký ngày ",
@@ -288,20 +287,17 @@ export const vi = {
       "Có tài khoản này, Dấu sẽ được Apple xác nhận (notarize). Ai tải Dấu về cũng mở được ngay, không phải qua ba bước ở mục Tải về.",
     abroadLabel: "Từ nước ngoài",
     sponsorsButton: "Ủng hộ người làm Dấu qua GitHub Sponsors",
-    sponsorsNote:
-      "GitHub Sponsors nhận thẻ quốc tế hoặc PayPal. Khoản ủng hộ cũng đến người làm Dấu.",
+    sponsorsNote: "GitHub Sponsors nhận thẻ quốc tế và PayPal.",
     vietQRTitle: "Chuyển khoản trong nước bằng VietQR",
-    vietQRIntro:
-      "Chọn số tiền bạn muốn gửi, mã QR sẽ mang sẵn số tiền đó. Quét bằng ứng dụng ngân hàng là xong.",
+    vietQRIntro: "Chọn số tiền, mã QR sẽ mang sẵn số tiền ấy để bạn quét bằng ứng dụng ngân hàng.",
     amountLegend: "Số tiền",
     amountLabel: "Hoặc nhập số tiền khác (₫)",
     amountPlaceholder: "Ví dụ: 75.000",
-    amountHint:
-      "Chọn hoặc nhập bao nhiêu tuỳ bạn. Chưa chọn thì bạn tự nhập số tiền trong ứng dụng ngân hàng.",
+    amountHint: "Chưa chọn số tiền thì bạn nhập trong ứng dụng ngân hàng.",
     nameLabel: "Tên muốn hiện trong lời cảm ơn (không bắt buộc)",
     namePlaceholder: "Ví dụ: Nguyễn An",
     nameHint:
-      "Trang ghi tên này vào nội dung chuyển khoản dưới dạng chữ không dấu, vì ngân hàng chỉ nhận chữ không dấu. Để trống thì Dấu không nêu tên bạn.",
+      "Ngân hàng chỉ nhận chữ không dấu, nên tên sẽ được ghi không dấu trong nội dung chuyển khoản. Để trống thì Dấu không nêu tên bạn, kể cả tên chủ tài khoản.",
     vietQRAlt: "Mã VietQR để chuyển khoản",
     vietQRDownload: "Tải mã QR",
     vietQRSave: "Lưu mã QR thành ảnh",
@@ -318,12 +314,9 @@ export const vi = {
     vietQRFoot:
       "Trình duyệt của bạn tạo mã ngay trên máy. Số tiền và tên bạn nhập không gửi đi đâu.",
     thanksTitle: "Ăn quả nhớ kẻ trồng cây",
-    thanksText: "Dấu có được hôm nay là nhờ những người đã ủng hộ và cùng góp sức.",
+    thanksText: "Xin cảm ơn những người đã ủng hộ Dấu.",
     supportersLabel: "Người ủng hộ",
-    invite:
-      "Muốn thấy tên mình ở đây? Ghi tên vào nội dung chuyển khoản hoặc ủng hộ công khai qua GitHub Sponsors.",
-    consent:
-      "Dấu chỉ nêu tên khi bạn muốn, không bao giờ nêu tên chủ tài khoản đã chuyển, không ghi số tiền và không xếp hạng.",
+    consent: "Dấu không ghi số tiền và không xếp hạng.",
     expensesTitle: "Khoản đã chi",
     expensesDate: "Ngày",
     expensesItem: "Khoản chi",
