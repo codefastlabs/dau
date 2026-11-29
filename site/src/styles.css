@@ -33,6 +33,20 @@
   --color-accent-purple: #5b3fa8;
   --color-accent-green: #3c8a4a;
   --color-accent-blue: #2f6fde;
+  /* Drawn macOS dialogs and windows (components/MacMock.tsx). */
+  --color-stage-from: #dce6f6;
+  --color-stage-to: #bccdea;
+  --color-titlebar: #ececec;
+  --color-settings: #f5f5f7;
+  --color-placeholder: #d1d1d6;
+  --color-placeholder-dark: #b9b9bf;
+  --color-system-blue: #0a64d8;
+  --color-folder-back: #5cb3f7;
+  --color-folder-front: #7cc4fa;
+  --color-folder-mark: #3b8fd6;
+
+  /* Smallest width at which every nav link fits one row (docs/internal/Website.md, section 1). */
+  --breakpoint-nav: 860px;
 
   --font-sans:
     "Be Vietnam Pro", "Be Vietnam Pro Fallback", -apple-system, "Helvetica Neue", sans-serif;
@@ -73,6 +87,8 @@
     color: var(--color-charcoal);
     font-family: var(--font-sans);
     -webkit-text-size-adjust: 100%;
+    /* The sticky bar must not cover the heading an anchor link scrolls to. */
+    scroll-padding-top: 72px;
   }
   body {
     margin: 0;
@@ -186,6 +202,27 @@
     vertical-align: -0.12em;
     margin-left: 2px;
     animation: caret-blink 1s step-end infinite;
+  }
+  .mac-dialog {
+    box-shadow:
+      0 0 0 0.5px color-mix(in srgb, var(--color-black) 20%, transparent),
+      0 10px 24px color-mix(in srgb, var(--color-black) 25%, transparent);
+  }
+  .mac-pill {
+    box-shadow:
+      0 0 0 0.5px color-mix(in srgb, var(--color-black) 20%, transparent),
+      0 4px 10px color-mix(in srgb, var(--color-black) 15%, transparent);
+  }
+  .mac-window {
+    box-shadow:
+      0 0 0 0.5px color-mix(in srgb, var(--color-black) 20%, transparent),
+      0 8px 20px color-mix(in srgb, var(--color-black) 22%, transparent);
+  }
+  /* The control a drawn dialog asks the reader to click. */
+  .mac-highlight {
+    outline: 2.5px solid var(--color-ink);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-ink) 20%, transparent);
   }
   .faq summary {
     list-style: none;

@@ -1,9 +1,12 @@
 import type { ReactNode } from "react";
+import { AppIcon } from "#components/AppIcon";
+import { MacAlert, MacBar, MacButton, MacStage } from "#components/MacMock";
 import { Section, SectionHeading } from "#components/SectionHeading";
 import { typingExample } from "#data/examples";
 import { verifiedApps, verifiedMacOS } from "#data/site-data";
 import { format, joinList } from "#i18n/locale";
 import type { SectionProps } from "#sections/context";
+import { emphasize } from "#sections/emphasize";
 
 const markExample = typingExample("faq-vni-lan");
 const digitExample = typingExample("faq-vni-double-digit");
@@ -38,6 +41,35 @@ function Question({
   );
 }
 
+/** The drawn "Allow “Dấu” to enable “Dấu”?" dialog; its body lines and the other button are bars. */
+function PermissionDialog({ messages }: { messages: SectionProps["messages"]["faq"] }) {
+  const t = messages.permissions;
+  return (
+    <MacStage label={t.dialogLabel} className="h-[280px]">
+      <MacAlert
+        icon={<AppIcon size={44} />}
+        title={t.dialogTitle}
+        titleClassName="text-[13px] leading-[17px]"
+        width={250}
+        className="gap-[7px] px-4 pt-4 pb-3.5"
+      >
+        <MacBar width={196} />
+        <span className="mb-2 block">
+          <MacBar width={150} />
+        </span>
+        <div className="flex w-full gap-2">
+          <MacButton height={26}>
+            <MacBar width={54} dark />
+          </MacButton>
+          <MacButton primary highlighted height={26} className="text-xs">
+            {t.dialogAllow}
+          </MacButton>
+        </div>
+      </MacAlert>
+    </MacStage>
+  );
+}
+
 /** 8. FAQ: nine questions, each a <details>. */
 export function Faq({ locale, messages }: SectionProps) {
   const t = messages.faq;
@@ -57,7 +89,14 @@ export function Faq({ locale, messages }: SectionProps) {
           <p className={answer}>{t.data.a}</p>
         </Question>
         <Question question={t.permissions.q}>
-          <p className={answer}>{t.permissions.a}</p>
+          <div className="flex flex-col items-start gap-[18px] pb-[22px] min-[900px]:flex-row min-[900px]:gap-10 min-[900px]:pb-6">
+            <p className="m-0 max-w-[520px] min-w-0 flex-1 text-base leading-relaxed text-slate">
+              {emphasize(t.permissions.a)}
+            </p>
+            <div className="w-full flex-none min-[900px]:w-[420px]">
+              <PermissionDialog messages={t} />
+            </div>
+          </div>
         </Question>
         <Question question={t.builtIn.q}>
           <p className={answer}>

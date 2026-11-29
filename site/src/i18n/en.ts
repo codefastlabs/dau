@@ -18,8 +18,10 @@ export const en = {
     label: "Main",
     features: "Features",
     typingTable: "Key Chart",
+    privacy: "Privacy",
     faq: "FAQ",
     github: "GitHub",
+    sections: "Menu",
     otherLanguage: "Tiếng Việt",
     download: "Download",
   },
@@ -228,7 +230,11 @@ export const en = {
     },
     permissions: {
       q: "Does it need permissions?",
-      a: "No Accessibility access needed. The first time you turn Dấu on, macOS may ask “Allow “Dấu” to enable “Dấu”?”, since an input method receives every key you type. Click Allow.",
+      a: "No Accessibility access needed. The first time you turn Dấu on, macOS may ask “Allow “Dấu” to enable “Dấu”?”, since an input method receives every key you type. Click **Allow**.",
+      dialogLabel:
+        "Illustration: the Allow “Dấu” to enable “Dấu”? dialog with the Allow button highlighted",
+      dialogTitle: "Allow “Dấu” to enable “Dấu”?",
+      dialogAllow: "Allow",
     },
     builtIn: {
       q: "How does it differ from the built-in Vietnamese input?",
@@ -301,11 +307,42 @@ export const en = {
     firstOpenTitle: "Opening Dấu the first time",
     firstOpenIntro:
       "Dấu still uses a free Apple Developer account, so it isn’t notarized by Apple. That’s why macOS keeps Dấu at the door the first time you open it. You only need to let it in once, in three steps:",
+    firstOpenPrepareLabel: "Get ready",
+    firstOpenPrepare: "Open the disk image, then drag **Dấu** into the Applications folder.",
     firstOpenSteps: [
       "Open Dấu from Applications. macOS shows “Dấu” Not Opened: click **Done**.",
       "Open **System Settings › Privacy & Security**. Under **Security**, next to the line “Dấu” was blocked to protect your Mac, click **Open Anyway**.",
       "In **Open “Dấu”?**, click **Open Anyway**, then confirm with Touch ID or an administrator’s name and password.",
     ],
+    firstOpenArt: {
+      trash: "Move to Trash",
+      done: "Done",
+      openAnyway: "Open Anyway",
+      prepare: {
+        label:
+          "Illustration: the Dấu disk image window with the Dấu icon, an arrow and the Applications folder",
+        folder: "Applications",
+      },
+      notOpened: {
+        label: "Illustration: the “Dấu” Not Opened dialog with the Done button highlighted",
+        title: "“Dấu” Not Opened",
+      },
+      settings: {
+        label:
+          "Illustration: the Privacy & Security pane of System Settings, Security section, the “Dấu” was blocked line with the Open Anyway button highlighted",
+        windowTitle: "Privacy & Security",
+        security: "Security",
+        blocked: "“Dấu” was blocked to protect your Mac.",
+        allowFrom: "Allow applications from",
+      },
+      confirm: {
+        label:
+          "Illustration: the Open “Dấu”? dialog with the Open Anyway button highlighted, and the prompt to confirm with Touch ID or a password",
+        title: "Open “Dấu”?",
+        touchId: "Touch ID",
+        or: "or",
+      },
+    },
     firstOpenHomebrew:
       "Installing with Homebrew gives you this same build, so the first open takes the same three steps.",
     otherDeviceBefore: "On a phone or a Windows PC? Dấu runs only on Mac. ",

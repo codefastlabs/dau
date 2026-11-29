@@ -18,8 +18,10 @@ export const vi = {
     label: "Chính",
     features: "Tính năng",
     typingTable: "Bảng gõ",
+    privacy: "Quyền riêng tư",
     faq: "Hỏi đáp",
     github: "GitHub",
+    sections: "Mục lục",
     otherLanguage: "English",
     download: "Tải về",
   },
@@ -222,7 +224,10 @@ export const vi = {
     },
     permissions: {
       q: "Có cần cấp quyền gì không?",
-      a: "Không cần quyền Trợ năng (Accessibility). Lần đầu bật Dấu, macOS có thể hỏi “Cho phép “Dấu” bật “Dấu”?” (Allow “Dấu” to enable “Dấu”?), vì bộ gõ nhận mọi phím bạn gõ. Bạn bấm Cho phép (Allow).",
+      a: "Không cần quyền Trợ năng (Accessibility). Lần đầu bật Dấu, macOS có thể hỏi “Cho phép “Dấu” bật “Dấu”?” (Allow “Dấu” to enable “Dấu”?), vì bộ gõ nhận mọi phím bạn gõ. Bạn bấm **Cho phép** (Allow).",
+      dialogLabel: "Minh hoạ: hộp thoại Cho phép “Dấu” bật “Dấu”? với nút Cho phép được tô sáng",
+      dialogTitle: "Cho phép “Dấu” bật “Dấu”?",
+      dialogAllow: "Cho phép",
     },
     builtIn: {
       q: "Khác gì bộ gõ tiếng Việt có sẵn của macOS?",
@@ -301,11 +306,41 @@ export const vi = {
     firstOpenTitle: "Mở Dấu lần đầu",
     firstOpenIntro:
       "Dấu còn dùng tài khoản Apple Developer miễn phí nên chưa được Apple xác nhận (notarize). Vì thế, ở lần mở đầu tiên, macOS sẽ giữ Dấu lại ngoài cửa. Bạn chỉ cần mở cửa một lần, qua ba bước:",
+    firstOpenPrepareLabel: "Chuẩn bị",
+    firstOpenPrepare: "Mở ảnh đĩa rồi kéo **Dấu** vào thư mục Ứng dụng (Applications).",
     firstOpenSteps: [
       "Mở Dấu trong thư mục Ứng dụng (Applications). macOS báo “Dấu” chưa được mở (“Dấu” Not Opened): bấm **Xong** (Done).",
       "Mở **Cài đặt hệ thống › Quyền riêng tư & Bảo mật** (System Settings › Privacy & Security). Ở mục **Bảo mật** (Security), cạnh dòng “Dấu” đã bị chặn để bảo vệ máy Mac của bạn (“Dấu” was blocked to protect your Mac), bấm **Vẫn mở** (Open Anyway).",
       "Ở hộp thoại **Mở “Dấu”?** (Open “Dấu”?), bấm **Vẫn mở** (Open Anyway), rồi xác nhận bằng Touch ID hoặc tên và mật khẩu của quản trị viên.",
     ],
+    firstOpenArt: {
+      trash: "Chuyển vào Thùng rác",
+      done: "Xong",
+      openAnyway: "Vẫn mở",
+      prepare: {
+        label: "Minh hoạ: cửa sổ ảnh đĩa Dấu với biểu tượng Dấu, mũi tên và thư mục Applications",
+        folder: "Applications",
+      },
+      notOpened: {
+        label: "Minh hoạ: hộp thoại “Dấu” chưa được mở, nút Xong được tô sáng",
+        title: "“Dấu” chưa được mở",
+      },
+      settings: {
+        label:
+          "Minh hoạ: trang Quyền riêng tư & Bảo mật trong Cài đặt hệ thống, mục Bảo mật, dòng “Dấu” đã bị chặn với nút Vẫn mở được tô sáng",
+        windowTitle: "Quyền riêng tư & Bảo mật",
+        security: "Bảo mật",
+        blocked: "“Dấu” đã bị chặn để bảo vệ máy Mac của bạn.",
+        allowFrom: "Cho phép các ứng dụng từ",
+      },
+      confirm: {
+        label:
+          "Minh hoạ: hộp thoại Mở “Dấu”? với nút Vẫn mở được tô sáng, và lời nhắc xác nhận bằng Touch ID hoặc mật khẩu",
+        title: "Mở “Dấu”?",
+        touchId: "Touch ID",
+        or: "hoặc",
+      },
+    },
     firstOpenHomebrew: "Cài qua Homebrew cũng là bản này, nên lần đầu mở cũng qua ba bước trên.",
     otherDeviceBefore: "Đang xem trên điện thoại hay máy Windows? Dấu chỉ chạy trên Mac. Hãy ",
     otherDeviceLink: "sao chép liên kết",

@@ -2,25 +2,12 @@ import { track } from "#analytics/tracking";
 import { AppIcon } from "#components/AppIcon";
 import { CopyButton } from "#components/CopyButton";
 import { DownloadIcon, LinkIcon } from "#components/Icons";
-import type { ReactNode } from "react";
+import { FirstOpenSteps } from "#components/FirstOpenSteps";
 import { checksum, downloadUrl, homebrewCask, offeredBuild } from "#data/site-data";
 import { format } from "#i18n/locale";
 import { homebrewCommand, releasesUrl } from "#links";
 import type { SectionProps } from "#sections/context";
 import { formatDate, formatMegabytes } from "#sections/formatting";
-
-/** Renders the `**bold**` runs of a dictionary string as <strong>. */
-function emphasize(text: string): ReactNode[] {
-  return text.split("**").map((part, index) =>
-    index % 2 === 1 ? (
-      <strong key={index} className="text-charcoal">
-        {part}
-      </strong>
-    ) : (
-      part
-    ),
-  );
-}
 
 /**
  * 9. Download: the offered build from the appcast, its checksum, Homebrew once the cask exists
@@ -134,16 +121,18 @@ export function Download({ locale, messages, pageUrl }: SectionProps) {
               {t.otherDeviceAfter}
             </div>
           </div>
-          <div className="col-[1/-1] flex flex-col gap-3 rounded-2xl bg-mist px-6 py-5">
-            <span className="text-[15px] font-bold text-charcoal">{t.firstOpenTitle}</span>
-            <span className="text-sm leading-relaxed text-slate">{t.firstOpenIntro}</span>
-            <ol className="m-0 flex list-decimal flex-col gap-2 pl-[22px] text-sm leading-relaxed text-slate">
-              {t.firstOpenSteps.map((step) => (
-                <li key={step}>{emphasize(step)}</li>
-              ))}
-            </ol>
+          <div className="col-[1/-1] flex flex-col gap-3.5 rounded-2xl bg-mist px-4 py-5 sm:p-6">
+            <span className="text-xl font-extrabold text-charcoal sm:text-[22px]">
+              {t.firstOpenTitle}
+            </span>
+            <span className="max-w-[760px] text-sm leading-relaxed text-slate sm:text-[15px]">
+              {t.firstOpenIntro}
+            </span>
+            <FirstOpenSteps messages={t} />
             {homebrewCask ? (
-              <span className="text-sm leading-relaxed text-slate">{t.firstOpenHomebrew}</span>
+              <span className="text-sm leading-relaxed text-slate sm:text-[15px]">
+                {t.firstOpenHomebrew}
+              </span>
             ) : null}
           </div>
         </div>
