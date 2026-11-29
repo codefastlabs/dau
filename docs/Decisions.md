@@ -697,8 +697,9 @@ Tài liệu tiếng Việt viết thành câu đủ ý, tự nhiên, rõ ràng v
 - **Chỗ đặt:** mã trang nằm trong repo của Dấu, ở `site/`. `site/appcast.xml` giữ nguyên chỗ và được chép nguyên byte vào đầu ra. Trang đọc lúc build đúng các file dữ liệu app dùng (danh sách tương thích, người ủng hộ, D39 (Ủng hộ dự án)).
 - **Ngôn ngữ:** tiếng Việt ở `/`, tiếng Anh ở `/en`, `x-default` trỏ về `/en` như cách D41 lùi về tiếng Anh. Trang không tự chuyển theo ngôn ngữ trình duyệt. App mở trang theo ngôn ngữ app đang hiện (D41).
 - **Đo lượt xem:** trang đếm lượt xem bằng Vercel Web Analytics, không cookie, không định danh người đọc. Sự kiện (bấm tải về, sao chép lệnh Homebrew, đổi ngôn ngữ) đi qua `@codefast/tracking`, chỉ ở làn không cần đồng ý (`consentRequirement: "exempt"`), nên không có định danh ẩn danh, banner xin đồng ý, Google Analytics hay mạng quảng cáo. Ở gói Hobby, Vercel chỉ ghi lượt xem; mã gửi sự kiện giữ sẵn cho khi lên Pro. Trang không gọi bên thứ ba: script, điểm nhận số liệu và phông đều trên cùng tên miền.
+- **Giao diện tối:** trang theo chế độ sáng hay tối của hệ thống (`prefers-color-scheme`), không có nút chuyển riêng. Bảng màu tối dựng từ màu thương hiệu, mọi cặp chữ và nền đạt tương phản WCAG AA; Son vẫn chỉ nằm trong biểu tượng.
 
-**Vì sao:** trang tĩnh đủ cho nội dung trang, còn repo chung giữ appcast và dữ liệu dùng chung trên một đường, vì địa chỉ feed nằm trong mọi bản app đã phát hành. Trang chỉ đếm không cookie, không định danh để giữ tinh thần D8.
+**Vì sao:** trang tĩnh đủ cho nội dung trang, còn repo chung giữ appcast và dữ liệu dùng chung trên một đường, vì địa chỉ feed nằm trong mọi bản app đã phát hành. Trang chỉ đếm không cookie, không định danh để giữ tinh thần D8. Trang theo chế độ tối của hệ thống như app chủ theo macOS, nên người đọc không phải chọn lại.
 
 **Xem thêm:** nội dung ở [`Website.md`](internal/Website.md); cấu hình và số đo ở [`WebsiteStack.md`](internal/research/WebsiteStack.md); [nhật ký D45](internal/history/DecisionsLog.md#d45-trang-web).
 

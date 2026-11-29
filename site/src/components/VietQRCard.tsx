@@ -34,7 +34,7 @@ function QrSvg({ scene, label }: { scene: QrScene; label: string }) {
       role="img"
       aria-label={label}
       viewBox={`0 0 ${scene.side} ${scene.side}`}
-      className="box-border size-44 flex-none rounded-xl border border-ink/14 bg-white"
+      className="box-border size-44 flex-none rounded-xl border border-ink/14 bg-snow"
     >
       <path
         d={scene.dotsPath}
@@ -114,12 +114,12 @@ async function savePng(scene: QrScene) {
 const labelClass = "text-sm font-bold text-ink";
 const hintClass = "m-0 text-[13px] leading-normal text-slate";
 const inputClass =
-  "box-border block h-12 w-full rounded-xl border-[1.5px] border-ink/35 bg-white px-3.5 font-[inherit] text-base text-ink";
+  "box-border block h-12 w-full rounded-xl border-[1.5px] border-ink/35 bg-card px-3.5 font-[inherit] text-base text-ink";
 const downloadClass =
   "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border-[1.5px] border-ink bg-transparent px-[22px] font-[inherit] text-[15px] font-bold text-ink no-underline";
 
 const saveClass =
-  "inline-flex min-h-[52px] w-full cursor-pointer items-center justify-center rounded-full border-0 bg-ink px-[22px] font-[inherit] text-base font-bold text-paper";
+  "inline-flex min-h-[52px] w-full cursor-pointer items-center justify-center rounded-full border-0 bg-action px-[22px] font-[inherit] text-base font-bold text-on-action";
 
 /**
  * The VietQR card (D39): amount chips, a free amount field, the name for the thank-you, and a
@@ -168,7 +168,7 @@ export function VietQRCard({ locale, messages }: { locale: Locale; messages: Mes
                 type="button"
                 aria-pressed={pressed}
                 onClick={() => setAmountText(pressed ? "" : money.format(chip))}
-                className={`min-h-12 cursor-pointer rounded-xl border-[1.5px] px-2 font-[inherit] text-base font-bold whitespace-nowrap ${pressed ? "border-ink bg-ink text-paper" : "border-ink/35 bg-white text-ink"}`}
+                className={`min-h-12 cursor-pointer rounded-xl border-[1.5px] px-2 font-[inherit] text-base font-bold whitespace-nowrap ${pressed ? "border-action bg-action text-on-action" : "border-ink/35 bg-card text-ink"}`}
               >
                 {money.format(chip)} ₫
               </button>

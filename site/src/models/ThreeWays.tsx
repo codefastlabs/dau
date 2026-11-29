@@ -24,11 +24,19 @@ function Card({
 }) {
   return (
     <div
-      className={`flex min-w-0 flex-col gap-4 rounded-3xl bg-white p-6 ${emphasized ? "border-2 border-ink" : "border border-ink/8"}`}
+      className={`flex min-w-0 flex-col gap-4 rounded-3xl p-6 ${emphasized ? "border-2 border-ink bg-emphasis" : "border border-ink/8 bg-card"}`}
     >
-      <h3 className="m-0 text-[15px] font-bold text-ink">{title}</h3>
+      <h3
+        className={`m-0 text-[15px] font-bold ${emphasized ? "text-ink dark:text-cream" : "text-ink"}`}
+      >
+        {title}
+      </h3>
       {children}
-      <p className="m-0 text-[15px] leading-[1.55] text-iron">{caption}</p>
+      <p
+        className={`m-0 text-[15px] leading-[1.55] ${emphasized ? "text-iron dark:text-ink-mist" : "text-iron"}`}
+      >
+        {caption}
+      </p>
     </div>
   );
 }

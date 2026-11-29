@@ -21,7 +21,7 @@ function useSeason(): Season | undefined {
 /** A card with a stroke icon; on phones the icon sits left of the title and text. */
 function Way({ icon, title, text }: { icon: ReactNode; title: string; text: string }) {
   return (
-    <li className="grid min-w-0 grid-cols-[56px_minmax(0,1fr)] gap-x-4 gap-y-1.5 rounded-[20px] border border-ink/8 bg-white p-[22px] min-[641px]:flex min-[641px]:flex-col min-[641px]:gap-3.5 min-[641px]:rounded-3xl min-[641px]:p-7">
+    <li className="grid min-w-0 grid-cols-[56px_minmax(0,1fr)] gap-x-4 gap-y-1.5 rounded-[20px] border border-ink/8 bg-card p-[22px] min-[641px]:flex min-[641px]:flex-col min-[641px]:gap-3.5 min-[641px]:rounded-3xl min-[641px]:p-7">
       <span
         aria-hidden="true"
         className="row-span-2 flex size-14 items-center justify-center rounded-2xl bg-ink/8 p-[13px] text-ink min-[641px]:mb-1 min-[641px]:size-16 min-[641px]:rounded-[18px] min-[641px]:p-[15px]"
@@ -60,37 +60,37 @@ export function Contribute({ locale, messages }: SectionProps) {
           <Way icon={<StarIcon />} title={t.shareTitle} text={t.shareText} />
         </ul>
       </div>
-      <div className="overflow-hidden rounded-[28px] bg-ink">
+      <div className="overflow-hidden rounded-[28px] bg-navy">
         {season ? <SeasonBand season={season} messages={messages} /> : null}
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,400px),1fr))] items-start gap-9 p-[clamp(24px,4vw,44px)]">
           <div className="on-ink flex min-w-0 flex-col gap-5">
             <span className="text-[13px] font-bold text-ink-pale">{t.donateEyebrow}</span>
-            <h3 className="m-0 text-[clamp(26px,3vw,34px)] leading-[1.15] font-extrabold text-paper">
+            <h3 className="m-0 text-[clamp(26px,3vw,34px)] leading-[1.15] font-extrabold text-cream">
               {t.donateTitle}
             </h3>
-            <p className="m-0 text-base leading-[1.6] text-paper/88">{t.donateText}</p>
-            <div className="flex flex-col gap-2.5 rounded-[18px] border border-paper/18 bg-paper/8 p-5">
+            <p className="m-0 text-base leading-[1.6] text-cream/88">{t.donateText}</p>
+            <div className="flex flex-col gap-2.5 rounded-[18px] border border-cream/18 bg-cream/8 p-5">
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                 <span className="text-[13px] font-bold text-ink-pale">{t.goalLabel}</span>
-                <span className="inline-flex h-7 items-center rounded-full border-[1.5px] border-paper/50 px-3 text-[13px] font-bold text-paper">
+                <span className="inline-flex h-7 items-center rounded-full border-[1.5px] border-cream/50 px-3 text-[13px] font-bold text-cream">
                   {appleDeveloperAccount.status === "funded"
                     ? t.goalFunded + formatDate(appleDeveloperAccount.registeredOn, locale)
                     : t.goalRaising}
                 </span>
               </div>
-              <h4 className="m-0 text-lg leading-[1.3] font-bold text-paper">{t.goalTitle}</h4>
-              <p className="m-0 text-[15px] leading-[1.55] text-paper/88">{t.goalText}</p>
+              <h4 className="m-0 text-lg leading-[1.3] font-bold text-cream">{t.goalTitle}</h4>
+              <p className="m-0 text-[15px] leading-[1.55] text-cream/88">{t.goalText}</p>
             </div>
             {githubSponsors ? (
-              <div className="flex flex-col gap-2.5 border-t border-paper/18 pt-5">
-                <span className="text-[15px] font-bold text-paper">{t.abroadLabel}</span>
+              <div className="flex flex-col gap-2.5 border-t border-cream/18 pt-5">
+                <span className="text-[15px] font-bold text-cream">{t.abroadLabel}</span>
                 <a
                   href={sponsorsUrl}
-                  className="inline-flex min-h-12 items-center self-start rounded-full bg-paper px-[22px] py-3 text-[15px] font-bold text-ink no-underline"
+                  className="inline-flex min-h-12 items-center self-start rounded-full bg-cream px-[22px] py-3 text-[15px] font-bold text-navy no-underline"
                 >
                   {t.sponsorsButton}
                 </a>
-                <span className="text-[13px] leading-normal text-paper/78">{t.sponsorsNote}</span>
+                <span className="text-[13px] leading-normal text-cream/78">{t.sponsorsNote}</span>
               </div>
             ) : null}
           </div>
@@ -98,7 +98,7 @@ export function Contribute({ locale, messages }: SectionProps) {
         </div>
       </div>
       {supporters.length > 0 ? (
-        <div className="flex flex-col gap-5 rounded-[28px] border border-ink/8 bg-white p-[clamp(28px,4vw,48px)]">
+        <div className="flex flex-col gap-5 rounded-[28px] border border-ink/8 bg-card p-[clamp(28px,4vw,48px)]">
           <h3 className="m-0 text-[clamp(28px,3.4vw,36px)] font-extrabold tracking-[-0.5px] text-ink">
             {t.thanksTitle}
           </h3>

@@ -174,7 +174,7 @@ function VerifiedApps({ locale, messages }: { locale: Locale; messages: Messages
         {verifiedAppGroups(locale).map(({ category, apps }) => (
           <li
             key={category}
-            className="flex min-w-0 flex-col gap-3 rounded-[20px] border border-ink/8 bg-white p-[18px]"
+            className="flex min-w-0 flex-col gap-3 rounded-[20px] border border-ink/8 bg-card p-[18px]"
           >
             <div className="flex items-center gap-2.5 text-[15px] font-bold text-ink">
               <CategoryIcon>{categoryIcons[category]}</CategoryIcon>
@@ -208,7 +208,7 @@ export function Why({ locale, messages }: SectionProps) {
         <ThreeWays messages={messages} />
         <div className="col-[1/-1] flex min-w-0 flex-col gap-10">
           <div
-            className={`grid grid-cols-1 items-center gap-x-10 gap-y-6 rounded-[20px] border border-ink/12 bg-white px-7 py-6 ${latestHeavyLoad ? "min-[860px]:grid-cols-2" : ""}`}
+            className={`grid grid-cols-1 items-center gap-x-10 gap-y-6 rounded-[20px] border border-ink/12 bg-card px-7 py-6 ${latestHeavyLoad ? "min-[860px]:grid-cols-2" : ""}`}
           >
             <BusyText load={latestHeavyLoad} locale={locale} messages={messages} />
             {latestHeavyLoad ? (

@@ -33,7 +33,7 @@ function KeyRow({ keys, columns }: { keys: readonly string[]; columns: string })
 /** A letter the app received on its own. */
 function Letter({ children }: { children: string }) {
   return (
-    <div className="flex min-h-14 items-center justify-center rounded-lg border border-ink/18 bg-white text-lg font-bold text-charcoal">
+    <div className="flex min-h-14 items-center justify-center rounded-lg border border-ink/18 bg-card text-lg font-bold text-charcoal">
       {children}
     </div>
   );
@@ -42,7 +42,7 @@ function Letter({ children }: { children: string }) {
 /** Dark cell: text the app committed in one go. */
 function Committed({ text, note }: { text: string; note: string }) {
   return (
-    <div className="flex min-h-14 flex-col items-center justify-center gap-px rounded-lg bg-ink p-1 text-center text-lg font-bold text-paper">
+    <div className="flex min-h-14 flex-col items-center justify-center gap-px rounded-lg bg-navy p-1 text-center text-lg font-bold text-cream">
       {text}
       <small className="text-xs leading-tight font-medium text-ink-pale/90">{note}</small>
     </div>
@@ -52,7 +52,7 @@ function Committed({ text, note }: { text: string; note: string }) {
 /** A key the input method made up. */
 function FakeKey({ children }: { children: string }) {
   return (
-    <span className="inline-flex h-[26px] items-center justify-center rounded-[7px] border-[1.5px] border-dashed border-ink/60 bg-white px-2 text-[13px] font-semibold whitespace-nowrap text-charcoal">
+    <span className="inline-flex h-[26px] items-center justify-center rounded-[7px] border-[1.5px] border-dashed border-ink/60 bg-card px-2 text-[13px] font-semibold whitespace-nowrap text-charcoal">
       {children}
     </span>
   );

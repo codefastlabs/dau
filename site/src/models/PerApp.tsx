@@ -9,7 +9,7 @@ const inPlaceApps = ["Safari", "Chrome"];
 const tileColor: Record<string, string> = {
   Safari: "bg-accent-blue",
   Chrome: "bg-accent-green",
-  Terminal: "bg-charcoal",
+  Terminal: "bg-than",
   Ghostty: "bg-accent-purple",
 };
 
@@ -23,7 +23,7 @@ export function PerApp({ locale, messages }: { locale: Locale; messages: Message
       .map((name) => ({ name, underline: true })),
   ];
   return (
-    <div className="overflow-hidden rounded-[14px] border border-ink/10 bg-white">
+    <div className="overflow-hidden rounded-[14px] border border-ink/10 bg-card">
       {rows.map(({ name, underline }, index) => (
         <div
           key={name}
@@ -31,7 +31,7 @@ export function PerApp({ locale, messages }: { locale: Locale; messages: Message
         >
           <span
             aria-hidden="true"
-            className={`flex size-[30px] flex-none items-center justify-center rounded-lg text-[13px] font-bold text-white ${tileColor[name] ?? "bg-ink"}`}
+            className={`flex size-[30px] flex-none items-center justify-center rounded-lg text-[13px] font-bold text-snow ${tileColor[name] ?? "bg-navy"}`}
           >
             {name[0]}
           </span>

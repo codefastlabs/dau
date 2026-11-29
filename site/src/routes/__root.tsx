@@ -11,7 +11,7 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "theme-color", content: "#f6f1e7" },
+      { name: "color-scheme", content: "light dark" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -33,6 +33,9 @@ function RootDocument({ children }: { children: ReactNode }) {
     <html lang={localeFromParam(params.locale)} suppressHydrationWarning>
       <head>
         <HeadContent />
+        {/* HeadContent keeps one tag per name, so the two scheme-specific theme colours are written here. */}
+        <meta name="theme-color" content="#f6f1e7" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#0b0f1a" media="(prefers-color-scheme: dark)" />
       </head>
       <body>
         {children}

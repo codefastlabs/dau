@@ -11,7 +11,7 @@ function PrepareArt({ art }: { art: Illustrations }) {
   return (
     <MacStage label={art.prepare.label} className="h-[220px] w-[216px] sm:w-full">
       <MacWindow title="Dấu" width={196}>
-        <div className="flex h-28 items-center justify-center gap-1 bg-paper text-[10.5px]">
+        <div className="flex h-28 items-center justify-center gap-1 bg-window text-[10.5px]">
           <div className="flex w-[68px] flex-col items-center gap-1">
             <AppIcon size={46} />
             <span>Dấu</span>
@@ -76,14 +76,14 @@ function SettingsArt({ art }: { art: Illustrations }) {
         <div className="flex flex-col gap-[7px] px-[9px] pt-[9px] pb-2.5 text-[10.5px]">
           <MacBar width={70} />
           <span className="px-0.5 font-semibold">{t.security}</span>
-          <div className="rounded-lg border border-black/6 bg-white">
+          <div className="rounded-lg border border-hairline/6 bg-dialog">
             <div className="flex items-center gap-1.5 p-2">
               <span className="flex-1 leading-[13px]">{t.blocked}</span>
               <MacButton primary highlighted height={20} className="w-auto! flex-none px-2.5">
                 {art.openAnyway}
               </MacButton>
             </div>
-            <div className="ml-2 h-px bg-black/7" />
+            <div className="ml-2 h-px bg-hairline/7" />
             <div className="flex items-center justify-between gap-1.5 p-2">
               <span className="leading-[13px]">{t.allowFrom}</span>
               <span className="h-3 w-[34px] flex-none rounded-md bg-placeholder" />
@@ -117,7 +117,7 @@ function ConfirmArt({ art }: { art: Illustrations }) {
         </MacButton>
         <MacButton>{art.done}</MacButton>
       </MacAlert>
-      <div className="mac-pill box-border flex h-7 w-[188px] max-w-full flex-none items-center justify-center gap-1.5 rounded-full bg-white/97 text-[10.5px]">
+      <div className="mac-pill box-border flex h-7 w-[188px] max-w-full flex-none items-center justify-center gap-1.5 rounded-full bg-dialog/97 text-[10.5px]">
         <svg
           width="16"
           height="16"
@@ -134,7 +134,7 @@ function ConfirmArt({ art }: { art: Illustrations }) {
         </svg>
         <span className="font-semibold">{t.touchId}</span>
         <span className="text-graphite">{t.or}</span>
-        <span className="inline-flex h-4 items-center gap-[3px] rounded-lg bg-black/7 px-2">
+        <span className="inline-flex h-4 items-center gap-[3px] rounded-lg bg-hairline/7 px-2">
           {[0, 1, 2, 3, 4, 5].map((dot) => (
             <span key={dot} className="size-1 rounded-full bg-graphite" />
           ))}
@@ -156,7 +156,7 @@ function Step({
   last?: boolean;
 }) {
   return (
-    <li className="relative flex min-w-0 list-none flex-col gap-2.5 rounded-2xl border border-ink/8 bg-white p-3.5">
+    <li className="relative flex min-w-0 list-none flex-col gap-2.5 rounded-2xl border border-ink/8 bg-card p-3.5">
       {badge}
       <div className="flex justify-center min-[390px]:max-sm:[zoom:1.28]">{art}</div>
       <span className="text-[15px] leading-relaxed text-slate min-[1100px]:text-sm">{text}</span>
@@ -168,7 +168,7 @@ function Step({
           viewBox="0 0 28 28"
           className="absolute -bottom-[34px] left-1/2 -translate-x-1/2 rotate-90 min-[1100px]:top-[162px] min-[1100px]:-right-[29px] min-[1100px]:bottom-auto min-[1100px]:left-auto min-[1100px]:translate-x-0 min-[1100px]:rotate-0"
         >
-          <circle cx="14" cy="14" r="13" className="fill-white stroke-ink/18" />
+          <circle cx="14" cy="14" r="13" className="fill-card stroke-ink/18" />
           <path
             d="M11.5 8.5 L17 14 L11.5 19.5"
             fill="none"
@@ -187,7 +187,7 @@ function NumberBadge({ n }: { n: number }) {
   return (
     <span
       aria-hidden="true"
-      className="inline-flex size-[26px] items-center justify-center rounded-full bg-ink text-sm font-bold text-paper"
+      className="inline-flex size-[26px] items-center justify-center rounded-full bg-action text-sm font-bold text-on-action"
     >
       {n}
     </span>

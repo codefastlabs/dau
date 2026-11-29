@@ -8,7 +8,7 @@ import type { SectionProps } from "#sections/context";
 
 function Card({ model, title, text }: { model: ReactNode; title: string; text: string }) {
   return (
-    <article className="row-span-3 box-border grid min-w-0 grid-rows-subgrid gap-y-[18px] rounded-[28px] border border-ink/8 bg-white p-7">
+    <article className="row-span-3 box-border grid min-w-0 grid-rows-subgrid gap-y-[18px] rounded-[28px] border border-ink/8 bg-card p-7">
       <div className="box-border flex min-h-[120px] flex-col justify-center gap-3.5 rounded-[18px] bg-linen p-5">
         {model}
       </div>

@@ -46,10 +46,10 @@ function metrics(load: HeavyLoad, locale: Locale, messages: Messages): Metric[] 
  * pale Ink, and diagonal stripes. The same classes paint a bar segment and its legend swatch.
  */
 const fills = {
-  verified: "bg-ink text-paper",
-  suggested: "bg-ink-pale text-ink",
+  verified: "bg-action text-on-action",
+  suggested: "bg-ink-pale text-navy",
   unverified:
-    "border-2 border-ink bg-[repeating-linear-gradient(135deg,var(--color-ink)_0_2px,var(--color-white)_2px_6px)] text-ink",
+    "border-2 border-ink bg-[repeating-linear-gradient(135deg,var(--color-ink)_0_2px,var(--color-card)_2px_6px)] text-ink",
 } as const;
 
 type Result = keyof typeof fills;
@@ -88,7 +88,7 @@ function ResultBar({ messages }: { messages: Messages }) {
             style={{ flex: `${compatibilityCounts[result]} 1 0` }}
           >
             {result === "unverified" ? (
-              <span className="inline-flex h-[26px] min-w-[26px] items-center justify-center rounded-full bg-white text-base">
+              <span className="inline-flex h-[26px] min-w-[26px] items-center justify-center rounded-full bg-card text-base">
                 {compatibilityCounts[result]}
               </span>
             ) : (
@@ -171,7 +171,7 @@ export function Measured({ locale, messages }: SectionProps) {
     <Section id="measured">
       <SectionHeading eyebrow={t.eyebrow} title={t.title} lead={t.lead} leadWidth="max-w-[680px]" />
       <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-7 rounded-[28px] border border-ink/8 bg-white p-[clamp(20px,4vw,48px)]">
+        <div className="flex flex-col gap-7 rounded-[28px] border border-ink/8 bg-card p-[clamp(20px,4vw,48px)]">
           <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
             <span className="text-[clamp(56px,7vw,88px)] leading-none font-extrabold tracking-[-2px] text-ink">
               {measuredAppCount}
@@ -193,7 +193,7 @@ export function Measured({ locale, messages }: SectionProps) {
         </div>
         <div className="grid grid-cols-1 gap-px overflow-hidden rounded-[20px] border border-ink/8 bg-ink/8 min-[641px]:grid-cols-2">
           {items.map((item) => (
-            <div key={item.text} className="flex min-w-0 flex-col gap-1.5 bg-white px-[22px] py-5">
+            <div key={item.text} className="flex min-w-0 flex-col gap-1.5 bg-card px-[22px] py-5">
               <span className="text-[22px] font-extrabold text-ink">{item.value}</span>
               <span className="text-sm leading-normal text-slate">{item.text}</span>
               {item.conditions ? (

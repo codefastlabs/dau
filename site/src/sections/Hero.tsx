@@ -24,7 +24,7 @@ export function Hero({ messages, pageUrl }: SectionProps) {
               <DownloadButton
                 href="#download"
                 withIcon
-                className="box-border inline-flex items-center gap-2.5 rounded-full border-0 bg-ink px-7 py-[15px] text-base font-bold text-paper no-underline"
+                className="box-border inline-flex items-center gap-2.5 rounded-full border-0 bg-action px-7 py-[15px] text-base font-bold text-on-action no-underline"
                 copyLabel={messages.copyLink.label}
                 copiedMessage={messages.copyLink.copied}
                 pageUrl={pageUrl}

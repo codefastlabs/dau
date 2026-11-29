@@ -28,7 +28,7 @@ export function Download({ locale, messages, pageUrl }: SectionProps) {
   return (
     <section id="download">
       <div className="mx-auto box-content flex max-w-[1120px] flex-col gap-10 px-6 py-24">
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] items-center gap-10 rounded-[32px] border border-ink/10 bg-white p-[clamp(28px,5vw,56px)]">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] items-center gap-10 rounded-[32px] border border-ink/10 bg-card p-[clamp(28px,5vw,56px)]">
           <div className="col-[1/-1] hidden flex-col items-start gap-3 rounded-2xl bg-mist p-4 non-mac:flex">
             <span className="text-[15px] leading-normal font-semibold text-charcoal">
               {messages.copyLink.macOnly}
@@ -36,7 +36,7 @@ export function Download({ locale, messages, pageUrl }: SectionProps) {
             <CopyButton
               text={pageUrl}
               copiedMessage={messages.copyLink.copied}
-              className="box-border inline-flex cursor-pointer items-center gap-2.5 rounded-full border-0 bg-ink px-6 py-[13px] text-base font-bold text-paper"
+              className="box-border inline-flex cursor-pointer items-center gap-2.5 rounded-full border-0 bg-action px-6 py-[13px] text-base font-bold text-on-action"
             >
               <LinkIcon />
               {messages.copyLink.label}
@@ -64,7 +64,7 @@ export function Download({ locale, messages, pageUrl }: SectionProps) {
               <a
                 href={downloadUrl}
                 onClick={() => track("download_click", { locale })}
-                className="inline-flex items-center gap-2.5 rounded-full bg-ink px-7 py-[15px] text-base font-bold text-paper no-underline non-mac:bg-ink/8 non-mac:px-6 non-mac:font-semibold non-mac:text-ink"
+                className="inline-flex items-center gap-2.5 rounded-full bg-action px-7 py-[15px] text-base font-bold text-on-action no-underline non-mac:bg-ink/8 non-mac:px-6 non-mac:font-semibold non-mac:text-ink"
               >
                 <DownloadIcon />
                 {t.dmg}
@@ -81,8 +81,8 @@ export function Download({ locale, messages, pageUrl }: SectionProps) {
             {homebrewCask ? (
               <>
                 <span className="text-sm font-bold text-charcoal">{t.homebrewTitle}</span>
-                <div className="flex flex-wrap items-start gap-x-3 gap-y-2.5 rounded-2xl bg-charcoal py-3.5 pr-3.5 pl-5">
-                  <code className="min-w-0 flex-[1_1_220px] py-[5px] font-mono text-[15px] leading-normal wrap-anywhere whitespace-pre-wrap text-paper">
+                <div className="flex flex-wrap items-start gap-x-3 gap-y-2.5 rounded-2xl bg-than py-3.5 pr-3.5 pl-5">
+                  <code className="min-w-0 flex-[1_1_220px] py-[5px] font-mono text-[15px] leading-normal wrap-anywhere whitespace-pre-wrap text-cream">
                     {homebrewCommand}
                   </code>
                   <CopyButton
@@ -90,7 +90,7 @@ export function Download({ locale, messages, pageUrl }: SectionProps) {
                     copiedMessage={t.homebrewCopied}
                     ariaLabel={t.homebrewCopyLabel}
                     onCopied={() => track("homebrew_copy", { locale })}
-                    className="box-border inline-flex h-[34px] flex-none cursor-pointer items-center rounded-full border-0 bg-paper/14 px-3.5 text-sm font-semibold text-paper"
+                    className="box-border inline-flex h-[34px] flex-none cursor-pointer items-center rounded-full border-0 bg-cream/14 px-3.5 text-sm font-semibold text-cream"
                   >
                     {t.homebrewCopy}
                   </CopyButton>

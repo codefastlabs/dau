@@ -17,7 +17,7 @@ function Card({
   children: ReactNode;
 }) {
   return (
-    <div className="flex min-w-0 flex-col gap-3 rounded-[20px] border border-ink/8 bg-white p-5">
+    <div className="flex min-w-0 flex-col gap-3 rounded-[20px] border border-ink/8 bg-card p-5">
       <h3 className="m-0 text-sm font-bold text-ink">{title}</h3>
       {children}
       <p className="m-0 text-[15px] leading-[1.55] text-iron">{caption}</p>

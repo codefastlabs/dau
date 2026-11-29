@@ -13,7 +13,7 @@ function Spark({ x, y, scale, pale = false, opacity = 1 }: SparkProps) {
     <path
       transform={`translate(${x} ${y}) scale(${scale})`}
       d={spark}
-      className={pale ? "fill-ink-pale" : "fill-paper"}
+      className={pale ? "fill-ink-pale" : "fill-cream"}
       opacity={opacity}
     />
   );
@@ -29,7 +29,7 @@ interface SparkProps {
 
 function Dots({ dots }: { dots: readonly (readonly [number, number, number, number])[] }) {
   return dots.map(([x, y, radius, opacity]) => (
-    <circle key={`${x}-${y}`} cx={x} cy={y} r={radius} className="fill-paper" opacity={opacity} />
+    <circle key={`${x}-${y}`} cx={x} cy={y} r={radius} className="fill-cream" opacity={opacity} />
   ));
 }
 
@@ -37,7 +37,7 @@ function Snowflake({ x, y, radius }: { x: number; y: number; radius: number }) {
   return (
     <g
       transform={`translate(${x} ${y})`}
-      className="stroke-paper"
+      className="stroke-cream"
       strokeWidth="1.4"
       strokeLinecap="round"
       fill="none"
@@ -112,7 +112,7 @@ function Burst({
     const at = (radius: number) =>
       `${(x + radius * Math.cos(angle)).toFixed(1)} ${(y + radius * Math.sin(angle)).toFixed(1)}`;
     return (
-      <g key={index} className={pale ? "fill-ink-pale stroke-ink-pale" : "fill-paper stroke-paper"}>
+      <g key={index} className={pale ? "fill-ink-pale stroke-ink-pale" : "fill-cream stroke-cream"}>
         <path
           d={`M${at(inner)}L${at(reach)}`}
           strokeWidth="1.6"
@@ -200,7 +200,7 @@ function Tet() {
         </g>
         <ellipse id="season-petal" rx="3.2" ry="4.6" className="fill-mai" />
       </defs>
-      <g className="stroke-paper" strokeWidth="3" strokeLinecap="round" fill="none">
+      <g className="stroke-cream" strokeWidth="3" strokeLinecap="round" fill="none">
         <path d="M520 82C474 88 426 68 372 64S268 70 218 52S116 44 52 36" />
         <path d="M446 76C452 62 454 48 458 36" />
         <path d="M374 64C366 50 358 40 352 30" />
@@ -208,7 +208,7 @@ function Tet() {
         <path d="M226 54C222 42 216 32 212 22" />
         <path d="M150 45C146 38 142 32 134 28" />
       </g>
-      <g className="stroke-paper" strokeWidth="2" strokeLinecap="round" fill="none">
+      <g className="stroke-cream" strokeWidth="2" strokeLinecap="round" fill="none">
         <path d="M410 70C412 62 418 58 424 56" />
         <path d="M264 64C262 58 256 54 250 52" />
         <path d="M96 40C94 32 98 26 104 22" />
@@ -232,7 +232,7 @@ function Tet() {
       ))}
       <path
         d="M490 0V8"
-        className="stroke-paper"
+        className="stroke-cream"
         strokeWidth="1.4"
         strokeLinecap="round"
         opacity="0.85"
@@ -241,13 +241,13 @@ function Tet() {
         <rect x="-12" y="0" width="24" height="32" rx="3.5" className="fill-vermilion" />
         <path
           d="M-12 0L0 12L12 0"
-          className="stroke-paper"
+          className="stroke-cream"
           strokeWidth="1.5"
           strokeLinejoin="round"
           fill="none"
         />
         <circle cx="0" cy="18" r="3.6" className="fill-mai" />
-        <path d="M-4.5 26H4.5" className="stroke-paper" strokeWidth="1.3" strokeLinecap="round" />
+        <path d="M-4.5 26H4.5" className="stroke-cream" strokeWidth="1.3" strokeLinecap="round" />
       </g>
     </>
   );
@@ -269,8 +269,8 @@ export function SeasonBand({ season, messages }: { season: Season; messages: Mes
   }[season];
   const { width, height, viewBox, drawing } = art[season];
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 overflow-hidden border-b border-paper/14 bg-paper/7 px-[clamp(24px,4vw,44px)] py-3.5">
-      <p className="m-0 max-w-[520px] flex-[1_1_280px] text-lg leading-[1.45] font-bold text-paper">
+    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 overflow-hidden border-b border-cream/14 bg-cream/7 px-[clamp(24px,4vw,44px)] py-3.5">
+      <p className="m-0 max-w-[520px] flex-[1_1_280px] text-lg leading-[1.45] font-bold text-cream">
         {greeting}
       </p>
       <svg

@@ -1208,6 +1208,7 @@ Khi sổ viết lại dạng tra cứu (11/11/2026), mục "Câu hỏi đã tr�
 
 - 24/11/2026: ban hành D45. Roadmap M8 trước đó ghi "Người dùng chốt công nghệ của trang web"; bản tiếng Anh của trang tải về trước đó thuộc M9.
 - 24/11/2026: D45 đổi ý "Quyền riêng tư" từ "trang không đo người đọc (không analytics, không Speed Insights)" thành "Đo lượt xem" bằng Vercel Web Analytics và `@codefast/tracking` ở làn exempt.
+- 29/11/2026: D45 thêm ý "Giao diện tối". Người bảo trì duyệt cùng chín đề xuất trực quan hoá trang web; artboard đề xuất liệt kê các cặp tương phản đã tính.
 
 - 29/11/2026: sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
 

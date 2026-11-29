@@ -26,7 +26,7 @@ function Question({
   children: ReactNode;
 }) {
   return (
-    <details id={id} open={open} className="rounded-[20px] border border-ink/8 bg-white px-6">
+    <details id={id} open={open} className="rounded-[20px] border border-ink/8 bg-card px-6">
       <summary className="flex min-h-16 items-center gap-4 text-lg font-bold text-charcoal max-sm:py-3.5">
         <span className="flex-1">{question}</span>
         <span

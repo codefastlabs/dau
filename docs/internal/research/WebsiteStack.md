@@ -246,8 +246,13 @@ Khai báo trong `@theme` của `src/styles.css`, mở đầu bằng `--color-*: 
 | `ink-soft` | `#1B3A78` | Nhãn nhỏ của mục |
 | `ink-pale` | `#AFC2E8` | Chữ phụ trên nền Mực, phím mũ, trăng, móc của bàn phím vẽ |
 | `ink-edge`, `keyboard` | `#7F99D0`, `#EBE8E1` | Viền phím sáng và thân bàn phím vẽ ở Bảng gõ |
-| `white` | `#FFFFFF` | Thẻ, cửa sổ minh hoạ |
-| `black` | `#000000` | Viền và bóng (dùng với độ mờ, ví dụ `border-black/7`) |
+| `card`, `field`, `keycap`, `window`, `dialog`, `snow` | `#FFFFFF` (tối: `#131A2B`, `#0B0F1A`, `#2E3140`, `#1D1D1F`, `#2A2B30`; `snow` không đổi) | Thẻ, ô gõ, phím, cửa sổ và hộp thoại vẽ, chữ trắng trên nút xanh và nền mã QR |
+| `window-bar`, `titlebar`, `settings` | `#F3F1EC`, `#ECECEC`, `#F5F5F7` (tối: `#2A2B30`, `#2A2B30`, `#232327`) | Thanh tiêu đề và nền ô cài đặt của cửa sổ vẽ |
+| `cream`, `navy`, `than`, `ink-mist` | `#F6F1E7`, `#10285A`, `#1D1D1F`, `#DDE3F2`, không đổi giữa hai chế độ | Chữ và nền luôn nằm trên nền tối: Giấy trên Mực hay Than, Mực làm nền thẻ nhấn mạnh và mục Quyền riêng tư, Mực làm chữ trên nút Mực nhạt |
+| `action`, `on-action` | `#10285A`, `#F6F1E7` (tối: `#AFC2E8`, `#10285A`) | Nút đặc, phím lên màu, số bước và công tắc bật |
+| `emphasis` | `#FFFFFF` (tối: `#10285A`) | Nền thẻ nhấn mạnh "Dấu: thay chữ tại chỗ" |
+| `hairline`, `shade` | `#000000`, `#10285A` (tối: `#F6F1E7`, `#000000`) | Viền mảnh, nền mờ trong hình vẽ macOS và màu bóng đổ của cửa sổ |
+| `black` | `#000000` | Bóng (dùng với độ mờ, ví dụ `shadow-black/18`) |
 | `mist` | `#F3F1EC` | Nền xen kẽ của mục |
 | `linen` | `#F8F6F1` | Nền ô trong thẻ |
 | `slate` | `#4A4A52` | Chữ phụ |
@@ -257,7 +262,9 @@ Khai báo trong `@theme` của `src/styles.css`, mở đầu bằng `--color-*: 
 | `window-close`, `window-minimize`, `window-zoom` | `#FF5F57`, `#FEBC2E`, `#28C840` | Ba chấm cửa sổ macOS trong mô hình |
 | `error`, `accent-purple`, `accent-green`, `accent-blue` | `#B42318`, `#5B3FA8`, `#3C8A4A`, `#2F6FDE` | Chi tiết trong mô hình minh hoạ |
 
-Màu `rgba` của artboard là các màu trên cộng độ mờ, viết bằng hậu tố của Tailwind (ví dụ `bg-ink/8`, `text-paper/85`). Biến `--color-*` sinh các tiện ích `bg-paper`, `text-ink`…; biến `--font-*` sinh `font-*` (tài liệu Tailwind "Theme variables").
+Chế độ tối đổi giá trị của các token có cột "tối" ở bảng trên trong khối `@media (prefers-color-scheme: dark)` của `styles.css`; token chưa nêu giữ nguyên. Vì vậy token đặt theo vai trò chứ không theo màu: `card` là nền thẻ, `cream` là chữ trên nền tối, `action` là nút đặc. Giá trị và tỉ lệ tương phản của chế độ tối nằm ở [`docs/internal/Brand.md`](../Brand.md).
+
+Màu `rgba` của artboard là các màu trên cộng độ mờ, viết bằng hậu tố của Tailwind (ví dụ `bg-ink/8`, `text-cream/85`). Biến `--color-*` sinh các tiện ích `bg-paper`, `text-ink`…; biến `--font-*` sinh `font-*` (tài liệu Tailwind "Theme variables").
 
 ### `.gitignore` và CSS
 

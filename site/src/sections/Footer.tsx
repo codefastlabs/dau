@@ -2,16 +2,16 @@ import { AppIcon } from "#components/AppIcon";
 import { issuesUrl, releasesUrl, repositoryUrl } from "#links";
 import type { SectionProps } from "#sections/context";
 
-const link = "text-paper no-underline";
+const link = "text-cream no-underline";
 
 /** 11. Footer on Charcoal: outlined logo and links (D39 asks for "Ủng hộ dự án" here). */
 export function Footer({ messages }: SectionProps) {
   const t = messages.footer;
   return (
-    <footer className="bg-charcoal text-paper/75">
+    <footer className="bg-than text-cream/75">
       <div className="mx-auto box-content flex max-w-[1120px] flex-wrap items-start gap-x-12 gap-y-6 px-6 py-12 text-sm">
         <div className="flex flex-[1_1_260px] flex-col gap-3">
-          <span className="flex items-center gap-2.5 text-xl font-extrabold text-paper">
+          <span className="flex items-center gap-2.5 text-xl font-extrabold text-cream">
             <AppIcon size={32} outlined />
             Dấu
           </span>

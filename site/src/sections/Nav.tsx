@@ -142,7 +142,7 @@ export function Nav({ locale, messages, pageUrl }: SectionProps) {
         <LanguageLink path="/" from={locale} label={t.otherLanguage} className={link} />
         <DownloadButton
           href="#download"
-          className="box-border rounded-full border-0 bg-ink px-3.5 py-[9px] text-[15px] font-bold text-paper no-underline min-[641px]:px-[18px]"
+          className="box-border rounded-full border-0 bg-action px-3.5 py-[9px] text-[15px] font-bold text-on-action no-underline min-[641px]:px-[18px]"
           copyLabel={messages.copyLink.label}
           copiedMessage={messages.copyLink.copied}
           pageUrl={pageUrl}
@@ -153,7 +153,7 @@ export function Nav({ locale, messages, pageUrl }: SectionProps) {
       <div
         id="menu"
         hidden={!menuOpen}
-        className="absolute top-[68px] right-3 left-3 flex flex-col rounded-2xl bg-white p-1.5 shadow-[0_0_0_1px_color-mix(in_srgb,var(--color-ink)_10%,transparent),0_14px_34px_color-mix(in_srgb,var(--color-ink)_20%,transparent)] nav:hidden!"
+        className="absolute top-[68px] right-3 left-3 flex flex-col rounded-2xl bg-card p-1.5 shadow-[0_0_0_1px_color-mix(in_srgb,var(--color-ink)_10%,transparent),0_14px_34px_color-mix(in_srgb,var(--color-shade)_20%,transparent)] nav:hidden!"
       >
         {sections.map(({ id, label }) => (
           <a

@@ -4,7 +4,7 @@ import { rowResult, tableKeys, typingRows } from "#data/typing-keys";
 import { Vni } from "#models/Vni";
 import type { SectionProps } from "#sections/context";
 
-const cell = "border-t border-black/7 px-4 py-3";
+const cell = "border-t border-hairline/7 px-4 py-3";
 
 /**
  * 5. Telex and VNI: a drawn keyboard with the mark keys lit, then the chart, a real table; the
@@ -17,7 +17,7 @@ export function TypingTable({ messages }: SectionProps) {
       <SectionHeading eyebrow={t.eyebrow} title={t.title} lead={t.lead} leadWidth="max-w-[680px]" />
       <TypingKeyboard messages={messages} />
       <div className="grid grid-cols-1 items-start gap-5 min-[901px]:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-        <div className="overflow-x-auto rounded-3xl border border-ink/8 bg-white">
+        <div className="overflow-x-auto rounded-3xl border border-ink/8 bg-card">
           <table className="w-full border-collapse text-left text-base text-charcoal">
             <caption className="sr-only">{t.caption}</caption>
             <thead>

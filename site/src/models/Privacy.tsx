@@ -55,7 +55,7 @@ const eye = (
 );
 
 const strike = (d: string, width = 2) => (
-  <path d={d} className="stroke-paper" strokeWidth={width} />
+  <path d={d} className="stroke-cream" strokeWidth={width} />
 );
 
 /** The page-wide icons: one per fact, drawn the same way. */
@@ -107,7 +107,7 @@ export const icons = {
 /** One fact: an icon and a short line, on a band a shade lighter than the page. */
 export function FactRow({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
-    <div className="flex items-center gap-3.5 rounded-xl border border-paper/22 bg-paper/8 px-4 py-3 text-[15px] leading-[1.45] text-paper">
+    <div className="flex items-center gap-3.5 rounded-xl border border-cream/22 bg-cream/8 px-4 py-3 text-[15px] leading-[1.45] text-cream">
       {icon}
       <span className="min-w-0">{children}</span>
     </div>
@@ -129,13 +129,13 @@ function Part({
 }) {
   return (
     <div
-      className={`flex min-w-0 flex-col gap-2.5 rounded-[18px] border border-paper/30 p-[18px] min-[900px]:p-6 ${className}`}
+      className={`flex min-w-0 flex-col gap-2.5 rounded-[18px] border border-cream/30 p-[18px] min-[900px]:p-6 ${className}`}
     >
       <div className="mb-1 flex items-center gap-3.5">
         {icon}
-        <h3 className="m-0 text-xl leading-[1.3] font-extrabold text-paper min-[900px]:text-[22px]">
+        <h3 className="m-0 text-xl leading-[1.3] font-extrabold text-cream min-[900px]:text-[22px]">
           {title}
-          <span className="block text-sm leading-5 font-normal text-paper/75">{subtitle}</span>
+          <span className="block text-sm leading-5 font-normal text-cream/75">{subtitle}</span>
         </h3>
       </div>
       {children}
@@ -155,7 +155,7 @@ function Place({
 }) {
   return (
     <div
-      className={`flex h-20 w-[220px] items-center justify-center gap-2.5 self-center rounded-[14px] border-[1.5px] border-paper/50 bg-paper/8 text-lg font-bold text-paper ${className ?? ""}`}
+      className={`flex h-20 w-[220px] items-center justify-center gap-2.5 self-center rounded-[14px] border-[1.5px] border-cream/50 bg-cream/8 text-lg font-bold text-cream ${className ?? ""}`}
     >
       {icon}
       {children}
@@ -228,7 +228,7 @@ function Connector({
           // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
           role="img"
           aria-label={alt}
-          className="absolute flex h-7 w-7 items-center justify-center rounded-full border-2 border-paper bg-ink"
+          className="absolute flex h-7 w-7 items-center justify-center rounded-full border-2 border-cream bg-navy"
         >
           <svg
             aria-hidden="true"
@@ -239,14 +239,14 @@ function Connector({
             stroke="currentColor"
             strokeWidth="2"
             strokeLinecap="round"
-            className="text-paper"
+            className="text-cream"
           >
             <path d="M2 2l8 8M10 2l-8 8" />
           </svg>
         </div>
       ) : null}
       <span
-        className={`absolute w-[min(240px,calc(50%-30px))] text-[13px] leading-4 font-semibold text-paper ${labelSide === "right" ? "left-[calc(50%+24px)]" : "left-[calc(50%+24px)] min-[900px]:right-[calc(50%+24px)] min-[900px]:left-auto min-[900px]:text-right"}`}
+        className={`absolute w-[min(240px,calc(50%-30px))] text-[13px] leading-4 font-semibold text-cream ${labelSide === "right" ? "left-[calc(50%+24px)]" : "left-[calc(50%+24px)] min-[900px]:right-[calc(50%+24px)] min-[900px]:left-auto min-[900px]:text-right"}`}
       >
         {label}
       </span>
@@ -297,8 +297,8 @@ export function Privacy({ messages }: { messages: Messages }) {
           <Arrow label={t.settingsForward} />
           <Arrow label={t.settingsBack} back />
         </div>
-        <div className="order-2 flex w-[210px] flex-col gap-0.5 text-[13px] leading-4 text-paper/85 min-[900px]:contents">
-          <span className="font-semibold text-paper min-[900px]:order-0 min-[900px]:text-center">
+        <div className="order-2 flex w-[210px] flex-col gap-0.5 text-[13px] leading-4 text-cream/85 min-[900px]:contents">
+          <span className="font-semibold text-cream min-[900px]:order-0 min-[900px]:text-center">
             {t.settingsLead}
           </span>
           <span className="min-[900px]:order-2 min-[900px]:text-center">{t.settingsText}</span>

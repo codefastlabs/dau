@@ -22,13 +22,13 @@ export function SectionHeading({
         {eyebrow}
       </span>
       <h2
-        className={`m-0 max-w-[820px] text-[clamp(30px,4.2vw,48px)] leading-[1.08] font-extrabold tracking-[-1px] ${onInk ? "text-paper" : "text-charcoal"}`}
+        className={`m-0 max-w-[820px] text-[clamp(30px,4.2vw,48px)] leading-[1.08] font-extrabold tracking-[-1px] ${onInk ? "text-cream" : "text-charcoal"}`}
       >
         {title}
       </h2>
       {lead ? (
         <p
-          className={`m-0 text-lg leading-relaxed ${leadWidth} ${onInk ? "text-paper/85" : "text-slate"}`}
+          className={`m-0 text-lg leading-relaxed ${leadWidth} ${onInk ? "text-cream/85" : "text-slate"}`}
         >
           {lead}
         </p>

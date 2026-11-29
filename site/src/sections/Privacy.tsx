@@ -6,7 +6,7 @@ import type { SectionProps } from "#sections/context";
 export function Privacy({ messages }: SectionProps) {
   const t = messages.privacy;
   return (
-    <Section id="privacy" className="bg-ink">
+    <Section id="privacy" className="bg-navy">
       <SectionHeading eyebrow={t.eyebrow} title={t.title} lead={t.lead} onInk />
       <PrivacyModel messages={messages} />
       <div className="grid grid-cols-1 gap-3 min-[900px]:grid-cols-2 min-[900px]:gap-12">

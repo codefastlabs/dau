@@ -20,22 +20,22 @@ const layouts: { layout: Layout; label: keyof Pick<T, "telex" | "vni"> }[] = [
 // Tone keys are solid Ink, mark keys pale Ink, the remove key outlined: they differ in form as
 // well as colour, so the keyboard does not rest on colour alone (D25).
 const lit: Record<KeyRole, string> = {
-  tone: "border-ink bg-ink text-paper shadow-[0_2px_0_color-mix(in_srgb,var(--color-ink)_70%,var(--color-black))]",
-  mark: "border-ink-edge bg-ink-pale text-ink shadow-[0_2px_0_var(--color-ink-edge)]",
-  remove: "border-2 border-ink bg-white text-ink shadow-[0_2px_0_var(--color-ink)]",
+  tone: "border-action bg-action text-on-action shadow-[0_2px_0_color-mix(in_srgb,var(--color-action)_70%,var(--color-black))]",
+  mark: "border-ink-edge bg-ink-pale text-navy shadow-[0_2px_0_var(--color-ink-edge)]",
+  remove: "border-2 border-ink bg-keycap text-ink shadow-[0_2px_0_var(--color-ink)]",
 };
 const unlit =
-  "border-ink/16 bg-white text-charcoal shadow-[0_2px_0_color-mix(in_srgb,var(--color-ink)_16%,transparent)]";
+  "border-ink/16 bg-keycap text-charcoal shadow-[0_2px_0_color-mix(in_srgb,var(--color-ink)_16%,transparent)]";
 
 const swatch: Record<KeyRole, string> = {
   tone: "bg-ink",
   mark: "border border-ink-edge bg-ink-pale",
-  remove: "border-2 border-ink bg-white",
+  remove: "border-2 border-ink bg-card",
 };
 const chipKey: Record<KeyRole, string> = {
-  tone: "bg-ink text-paper",
-  mark: "bg-ink-pale text-ink",
-  remove: "border-[1.5px] border-ink bg-white text-ink",
+  tone: "bg-action text-on-action",
+  mark: "bg-ink-pale text-navy",
+  remove: "border-[1.5px] border-ink bg-card text-ink",
 };
 
 /** The small caption under a lit key: what it does, in the words of the legend. */
@@ -152,7 +152,7 @@ export function TypingKeyboard({ messages }: { messages: Messages }) {
   const t = messages.typingTable;
   const [layout, setLayout] = useState<Layout>("telex");
   return (
-    <div className="flex flex-col gap-[22px] rounded-3xl border border-ink/8 bg-white px-8 pt-7 pb-8 max-[640px]:gap-4 max-[640px]:rounded-[20px] max-[640px]:px-3 max-[640px]:pt-4 max-[640px]:pb-5">
+    <div className="flex flex-col gap-[22px] rounded-3xl border border-ink/8 bg-card px-8 pt-7 pb-8 max-[640px]:gap-4 max-[640px]:rounded-[20px] max-[640px]:px-3 max-[640px]:pt-4 max-[640px]:pb-5">
       <fieldset className="m-0 inline-flex min-w-0 gap-0.5 self-start rounded-full border-0 bg-ink/8 p-[3px]">
         <legend className="sr-only">{t.keyboard.layoutLabel}</legend>
         {layouts.map((option) => (
@@ -161,7 +161,7 @@ export function TypingKeyboard({ messages }: { messages: Messages }) {
             type="button"
             aria-pressed={layout === option.layout}
             onClick={() => setLayout(option.layout)}
-            className="inline-flex h-9 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent px-[22px] text-[15px] font-semibold text-ink aria-pressed:bg-ink aria-pressed:font-bold aria-pressed:text-paper"
+            className="inline-flex h-9 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent px-[22px] text-[15px] font-semibold text-ink aria-pressed:bg-action aria-pressed:font-bold aria-pressed:text-on-action"
           >
             {t[option.label]}
           </button>

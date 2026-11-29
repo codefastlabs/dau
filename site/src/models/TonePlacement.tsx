@@ -43,9 +43,9 @@ export function TonePlacement({ messages }: { messages: Messages }) {
       // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
       role="img"
       aria-label={label}
-      className="box-border w-full overflow-hidden rounded-[22px] border border-ink/12 bg-white shadow-[0_30px_60px_-20px] shadow-ink/35"
+      className="box-border w-full overflow-hidden rounded-[22px] border border-ink/12 bg-window shadow-[0_30px_60px_-20px] shadow-shade/35"
     >
-      <div className="flex h-10 items-center gap-2 border-b border-black/6 bg-mist px-4">
+      <div className="flex h-10 items-center gap-2 border-b border-hairline/6 bg-window-bar px-4">
         <div aria-hidden="true" className="flex gap-2">
           <span className="size-3 rounded-full bg-window-close" />
           <span className="size-3 rounded-full bg-window-minimize" />
@@ -88,7 +88,7 @@ export function TonePlacement({ messages }: { messages: Messages }) {
         </div>
         <div className="flex items-center gap-3.5">
           <span className="text-[13px] text-muted">{messages.hero.lastKey}</span>
-          <span className="relative inline-block size-14 rounded-xl border border-black/16 bg-white font-mono text-2xl font-semibold text-charcoal shadow-[0_3px_0] shadow-black/14">
+          <span className="relative inline-block size-14 rounded-xl border border-hairline/16 bg-keycap font-mono text-2xl font-semibold text-charcoal shadow-[0_3px_0] shadow-black/14">
             <Frames
               timing={timing}
               className="absolute inset-0 flex items-center justify-center"

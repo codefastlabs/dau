@@ -15,8 +15,23 @@
   --color-ink-soft: #1b3a78;
   --color-ink-pale: #afc2e8;
   --color-ink-edge: #7f99d0;
+  --color-ink-mist: #dde3f2;
+  --color-navy: #10285a;
+  --color-cream: #f6f1e7;
+  --color-than: #1d1d1f;
+  --color-action: #10285a;
+  --color-on-action: #f6f1e7;
+  --color-emphasis: #ffffff;
+  --color-hairline: #000000;
+  --color-shade: #10285a;
   --color-keyboard: #ebe8e1;
-  --color-white: #ffffff;
+  --color-card: #ffffff;
+  --color-field: #ffffff;
+  --color-keycap: #ffffff;
+  --color-window: #ffffff;
+  --color-window-bar: #f3f1ec;
+  --color-dialog: #ffffff;
+  --color-snow: #ffffff;
   --color-black: #000000;
   --color-mist: #f3f1ec;
   --color-linen: #f8f6f1;
@@ -53,6 +68,48 @@
   --font-mono: ui-monospace, Menlo, monospace;
 }
 
+/* The page follows the system setting and has no switch (D45). Only the tokens whose role flips
+   change: surfaces go dark, Ink as text, border and solid fill becomes Ink pale, and the text
+   greys lighten. Cream, Navy, Snow, Than and Ink pale keep their value, for text and fills that
+   sit on a dark surface in both schemes. Every pair and its ratio:
+   docs/internal/Brand.md, "Website dark palette". */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-paper: #0b0f1a;
+    --color-mist: #0f1626;
+    --color-linen: #0f1626;
+    --color-keyboard: #0b0f1a;
+    --color-card: #131a2b;
+    --color-field: #0b0f1a;
+    --color-keycap: #2e3140;
+    --color-window: #1d1d1f;
+    --color-window-bar: #2a2b30;
+    --color-dialog: #2a2b30;
+    --color-emphasis: #10285a;
+    --color-charcoal: #f6f1e7;
+    --color-ink: #afc2e8;
+    --color-ink-soft: #afc2e8;
+    --color-action: #afc2e8;
+    --color-on-action: #10285a;
+    --color-slate: #c3c7d2;
+    --color-iron: #c3c7d2;
+    --color-smoke: #c3c7d2;
+    --color-graphite: #a0a6b6;
+    --color-muted: #a0a6b6;
+    --color-switch-off: #4a4b52;
+    --color-hairline: #f6f1e7;
+    --color-shade: #000000;
+    --color-error: #f4a29b;
+    --color-stage-from: #26324d;
+    --color-stage-to: #161e33;
+    --color-titlebar: #2a2b30;
+    --color-settings: #232327;
+    --color-placeholder: #4a4b52;
+    --color-placeholder-dark: #62636c;
+    --color-system-blue: #2272e8;
+  }
+}
+
 /* Until Be Vietnam Pro arrives the text shows in Arial (Liberation Sans on Linux) resized to
    Be Vietnam Pro's widths and line metrics, so the layout barely moves when the web font
    swaps in (measurement: docs/internal/research/WebsiteStack.md, section 4). */
@@ -85,6 +142,7 @@
   html {
     background: var(--color-paper);
     color: var(--color-charcoal);
+    color-scheme: light dark;
     font-family: var(--font-sans);
     -webkit-text-size-adjust: 100%;
     /* The sticky bar must not cover the heading an anchor link scrolls to. */
@@ -106,7 +164,7 @@
   }
   /* The support card's left column sits on Ink; its link needs a light ring. */
   .on-ink a:focus-visible {
-    outline-color: var(--color-paper);
+    outline-color: var(--color-cream);
   }
 }
 
@@ -121,7 +179,7 @@
     padding: 0 8px;
     box-sizing: border-box;
     border-radius: 7px;
-    background: var(--color-white);
+    background: var(--color-keycap);
     border: 1px solid color-mix(in srgb, var(--color-ink) 18%, transparent);
     box-shadow: 0 1px 0 color-mix(in srgb, var(--color-ink) 18%, transparent);
     font-size: 15px;
@@ -132,7 +190,7 @@
     position: relative;
     height: 64px;
     border-radius: 12px;
-    background: var(--color-white);
+    background: var(--color-field);
     border: 1px solid color-mix(in srgb, var(--color-ink) 14%, transparent);
     box-sizing: border-box;
     font-size: 28px;
@@ -185,11 +243,11 @@
     width: 20px;
     height: 20px;
     border-radius: 10px;
-    background: var(--color-white);
+    background: var(--color-snow);
     box-shadow: 0 1px 3px color-mix(in srgb, var(--color-black) 30%, transparent);
   }
   .switch:checked {
-    background: var(--color-ink);
+    background: var(--color-action);
   }
   .switch:checked::after {
     left: 18px;
@@ -249,8 +307,8 @@
   align-items: center;
   justify-content: center;
   border-radius: 7px;
-  background: var(--color-ink);
-  color: var(--color-paper);
+  background: var(--color-action);
+  color: var(--color-on-action);
 }
 
 @keyframes caret-blink {

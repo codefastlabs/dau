@@ -56,7 +56,7 @@ export function MacButton({
 }) {
   return (
     <span
-      className={`box-border flex w-full items-center justify-center rounded-full text-[10.5px] font-medium whitespace-nowrap ${primary ? "bg-system-blue text-white" : "bg-black/7 text-charcoal"} ${highlighted ? "mac-highlight" : ""} ${className}`}
+      className={`box-border flex w-full items-center justify-center rounded-full text-[10.5px] font-medium whitespace-nowrap ${primary ? "bg-system-blue text-snow" : "bg-hairline/7 text-charcoal"} ${highlighted ? "mac-highlight" : ""} ${className}`}
       style={{ height, ...style }}
     >
       {children}
@@ -82,7 +82,7 @@ export function MacAlert({
 }) {
   return (
     <div
-      className={`mac-dialog box-border flex max-w-full flex-none flex-col items-center gap-[5px] rounded-[14px] bg-white/97 p-3 text-center ${className}`}
+      className={`mac-dialog box-border flex max-w-full flex-none flex-col items-center gap-[5px] rounded-[14px] bg-dialog/97 p-3 text-center ${className}`}
       style={{ width }}
     >
       {icon}
@@ -106,7 +106,7 @@ export function MacWindow({
 }) {
   return (
     <div
-      className={`mac-window max-w-full flex-none overflow-hidden rounded-[9px] bg-white ${className}`}
+      className={`mac-window max-w-full flex-none overflow-hidden rounded-[9px] bg-window ${className}`}
       style={{ width }}
     >
       <div className="relative flex h-[22px] items-center bg-titlebar pr-1 pl-[50px] text-[10.5px] font-semibold whitespace-nowrap text-charcoal/85 shadow-[inset_0_-1px_0_rgb(0_0_0/0.1)]">
