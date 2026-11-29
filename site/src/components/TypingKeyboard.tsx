@@ -25,7 +25,10 @@ const lit: Record<KeyRole, string> = {
   remove: "border-2 border-ink bg-keycap text-ink shadow-[0_2px_0_var(--color-ink)]",
 };
 const unlit =
-  "border-ink/16 bg-keycap text-charcoal shadow-[0_2px_0_color-mix(in_srgb,var(--color-ink)_16%,transparent)]";
+  "border-ink/16 bg-keycap shadow-[0_2px_0_color-mix(in_srgb,var(--color-ink)_16%,transparent)]";
+// A word key (tab, caps, return) is set smaller and, when unlit, muted, like a real keycap legend.
+const letterKey = "text-[20px] font-semibold max-[640px]:text-[13px]";
+const wordKey = "text-[13px] font-medium max-[640px]:text-[8px]";
 
 const swatch: Record<KeyRole, string> = {
   tone: "bg-ink",
@@ -75,9 +78,9 @@ function Keyboard({ t, layout }: { t: T["keyboard"]; layout: Layout }) {
               <span
                 key={position}
                 style={{ flex: `${cap.flex} 1 0` }}
-                className={`box-border flex h-(--kh) min-w-0 flex-col items-center justify-center rounded-[9px] border text-[20px] leading-[1.05] font-semibold whitespace-nowrap max-[640px]:rounded-[5px] max-[640px]:text-[13px] max-[640px]:shadow-none ${
-                  cap.word ? "text-[13px] font-medium max-[640px]:text-[8px]" : ""
-                } ${light ? lit[light.role] : unlit} ${cap.word && !light ? "text-muted" : ""}`}
+                className={`box-border flex h-(--kh) min-w-0 flex-col items-center justify-center rounded-[9px] border leading-[1.05] whitespace-nowrap max-[640px]:rounded-[5px] max-[640px]:shadow-none ${
+                  cap.word ? wordKey : letterKey
+                } ${light ? lit[light.role] : `${unlit} ${cap.word ? "text-muted" : "text-charcoal"}`}`}
               >
                 {cap.label}
                 {light ? (
