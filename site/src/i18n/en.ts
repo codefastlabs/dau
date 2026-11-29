@@ -7,7 +7,7 @@ export const en = {
   head: {
     title: "Dấu – Vietnamese input method for macOS",
     description:
-      "Dấu changes letters right where you type: no underline, no fake Delete keys. Telex or VNI, as you’re used to. Free and open source.",
+      "Type, and every mark falls into place. Dấu places each mark right in the word you just typed: no underline waiting to commit, no deleting and retyping. Free and open source.",
     ogLocale: "en_US",
     ogImage: "/og-image-en.png",
     ogImageAlt: "Dấu – Vietnamese input method for macOS",
@@ -31,13 +31,13 @@ export const en = {
   hero: {
     eyebrow: "Vietnamese input method for macOS",
     eyebrowSuffix: " · Open source",
-    title: "Vietnamese typing that feels native to your Mac.",
+    title: "Type, and every mark falls into place",
     subtitle:
-      "Dấu changes letters right where you type: no underline, no fake Delete keys. Telex or VNI, as you’re used to.",
+      "No underline waiting to commit, no deleting and retyping. Dấu places each mark right in the word you just typed, as quietly as your Mac’s own keyboard. Telex or VNI, type the way your hands already know.",
     download: "Download",
     source: "View Source Code",
     requirements:
-      "Free · macOS 14 or later, tested on macOS 27 (Apple silicon) and macOS 15 (Intel)",
+      "Free · For For macOS 14 or later. Tested on macOS 27 (Apple silicon) and macOS 15 (Intel).",
     windowTitle: "Notes",
     lastKey: "Last key",
     illustration:
@@ -45,19 +45,19 @@ export const en = {
   },
   why: {
     eyebrow: "Why Dấu",
-    title: "Three ways to type Vietnamese.",
-    lead: "Given the same four keys, h, o, a, f, three kinds of input methods put text into an app in three ways. The pictures only show how each works. Dấu measures only itself, so only its column has a busy-Mac number.",
+    title: "One word, “hoà”, three ways to type it",
+    lead: "Given the same four keys, h, o, a, f, each kind of input method puts text into an app its own way. The pictures only show how each works. Only Dấu’s column has a busy-Mac number, because Dấu measures only itself.",
     builtInTitle: "Built-in macOS input: underline",
     builtInCaption:
-      "The input method underlines the word you’re typing until you press Space, then commits it to the app.",
+      "The word you’re typing sits under an underline until you press Space, and only then goes into the app.",
     simulatedTitle: "Simulated keys: delete and retype",
     simulatedFakeDelete: "fake ⌫",
     simulatedRetype: "retype",
     simulatedCaption:
-      "The input method blocks f, sends fake ⌫ keys to erase the old letters, then fake-types the new ones. The app receives both the deletes and the retyped keys.",
+      "The input method blocks f, sends fake ⌫ keys to erase the old letters, then retypes the new ones. The app has to receive both the deletes and the retyped keys.",
     dauTitle: "Dấu: replaces in place",
     dauCaption:
-      "Dấu replaces just the letters that change, in one step. No fake keys, and no underline by default.",
+      "Dấu replaces just the letters that change, in one clean step. No fake keys, no underline by default.",
     busyEyebrow: "Dấu on a busy Mac",
     busyValue: "under {ms} ms",
     busyPlaceholder: "[Heavy-load test result]",
@@ -69,33 +69,33 @@ export const en = {
   },
   features: {
     eyebrow: "Features",
-    title: "Smart where it matters. Quiet everywhere else.",
-    foreignTitle: "Keeps foreign words",
+    title: "Attentive when needed, silent when not",
+    foreignTitle: "Foreign words keep their shape",
     foreignText:
-      "Type “windows” or “Sunrise”, press Space, and it stays as typed. A word that’s also Vietnamese stays Vietnamese; press the mark key twice to keep your letters.",
+      "Type “windows” or “Sunrise”, press Space, and it stays exactly as typed. When a word is also Vietnamese, Vietnamese comes first. To keep your letters, press the mark key twice.",
     addMarksContext: "Hẹn gặp ở ",
-    addMarksTitle: "Add marks to typed words",
+    addMarksTitle: "Forgot a mark? It’s not too late",
     addMarksText:
-      "Forgot a mark? Put the cursor right after the word and type a mark key, no retyping. Doesn’t work in apps with underline turned on.",
+      "Put the cursor right after the word and type a mark key, no deleting and retyping. This feature pauses in apps with underline turned on.",
     perAppInPlace: "In place",
     perAppUnderline: "Underline",
     perAppSuggested: "Suggested",
     perAppSwitch: "Underline while typing in {app}",
-    perAppTitle: "Underline when needed",
+    perAppTitle: "Underline, only when it’s needed",
     perAppText:
-      "By default, Dấu replaces letters in place, without underline. If an app garbles text when you type fast, turn on underline just for that app.",
+      "By default, Dấu replaces letters in place. If an app garbles text when you type fast, turn on underline just for that app.",
     menuClock: "Thu 9:41",
     menuDau: "Dấu – Vietnamese",
     menuUS: "U.S.",
     menuSettings: "Dấu Settings…",
-    macOSTitle: "Feels like part of macOS",
+    macOSTitle: "As if born with macOS",
     macOSText:
-      "You switch between Vietnamese and English with the system shortcut. The input source indicator appears right under the cursor. The settings window looks like System Settings. The menu bar shows only the macOS input source icon.",
+      "You switch between Vietnamese and English with the system’s own shortcut. The input source indicator appears right under the cursor. The settings window takes the shape of System Settings. The menu bar adds no icon beyond the macOS input source icon.",
   },
   typingTable: {
     eyebrow: "Key Chart",
-    title: "Telex and VNI at a glance.",
-    lead: "Type a mark key anywhere in the word. Press a mark key twice to remove the mark and keep the letter you typed.",
+    title: "Telex and VNI, all in one table",
+    lead: "Type a mark key anywhere in the word. Press it twice and the mark leaves, while your letter stays.",
     caption: "Telex and VNI keys",
     result: "Result",
     name: "Name",
@@ -123,8 +123,8 @@ export const en = {
   },
   privacy: {
     eyebrow: "Privacy",
-    title: "What you type stays on your Mac",
-    lead: "Dấu never sends what you type anywhere. macOS fully blocks internet access for the Dấu input method.",
+    title: "Your words stay with you",
+    lead: "Dấu never sends what you type anywhere. From the start, macOS closes off the input method’s way out to the internet.",
     inputMethodTitle: "The Dấu input method",
     inputMethodSubtitle: "runs whenever you type",
     inputMethodNetwork:
@@ -149,8 +149,8 @@ export const en = {
   },
   measured: {
     eyebrow: "Measured",
-    title: "Numbers, not promises.",
-    lead: "Engine tests run on every commit. Before each release, Dấu also runs a typing test under heavy load in Safari, Chrome, and VS Code. Every number below lists how it was measured.",
+    title: "Every claim comes with a measurement",
+    lead: "The engine test suite runs again after every commit. Before each release, Dấu also types under heavy load in Safari, Chrome, and VS Code. Every number comes with how it was measured.",
     appCountText: "apps tested, including where Dấu still types wrong.",
     appCountLink: "See the compatibility list",
     otherLabel: "Other measurements",
@@ -184,7 +184,7 @@ export const en = {
       q: "How does it differ from the built-in Vietnamese input?",
       aBefore:
         "The built-in one underlines the word you’re typing; Dấu changes letters in place, as shown in ",
-      aLink: "Three ways to type Vietnamese",
+      aLink: "One word, “hoà”, three ways to type it",
       aAfter: ".",
       verified: "Tested and typing correctly in {count} apps (macOS {macOS}): {apps}.",
     },
@@ -233,10 +233,10 @@ export const en = {
     datePlaceholder: "[release date]",
     sizePlaceholder: "[size]",
     sizeValue: "{size} MB",
-    requirements: "macOS 14 or later, tested on macOS 27 (Apple silicon) and macOS 15 (Intel)",
+    requirements: "For macOS 14 or later. Tested on macOS 27 (Apple silicon) and macOS 15 (Intel).",
     betaFirst:
-      "First beta ({version} beta {beta}). When you open Dấu and a new build is out, Dấu tells you and asks before installing it. The Stable channel comes later.",
-    beta: "Beta ({version} beta {beta}). When you open Dấu and a new build is out, Dấu tells you and asks before installing it. The Stable channel comes later.",
+      "First beta ({version} beta {beta}). Each time you open Dấu, if a new build is out, Dấu asks you before installing it. The stable release comes later.",
+    beta: "Beta ({version} beta {beta}). Each time you open Dấu, if a new build is out, Dấu asks you before installing it. The stable release comes later.",
     dmg: "Download (.dmg)",
     history: "Version History",
     homebrewTitle: "Or install with Homebrew",
@@ -245,31 +245,31 @@ export const en = {
     homebrewCopied: "Homebrew command copied",
     checksumLabel: "SHA-256",
     checksumPlaceholder: "[checksum]",
-    verifiableTitle: "A download you can verify",
+    verifiableTitle: "Transparent from source to installer",
     verifiableText:
-      "GitHub Actions builds this automatically from the public source. This build is signed with a free Apple Developer account and is not notarized by Apple. Sparkle in Dấu verifies the EdDSA signature of every update. Compare the SHA-256 above with the file you downloaded.",
+      "GitHub Actions builds the installer automatically from the public source code. Every update carries a digital signature that Dấu checks before installing. To be sure your download is intact, compare it with the SHA-256 above.",
     firstOpenTitle: "Opening Dấu the first time",
     firstOpenIntro:
-      "This build is signed with a free Apple Developer account and is not notarized by Apple, so macOS Gatekeeper blocks it the first time you open it. To allow it once:",
+      "Dấu still uses a free Apple Developer account, so it isn’t notarized by Apple. That’s why macOS keeps Dấu at the door the first time you open it. You only need to let it in once, in three steps:",
     firstOpenSteps: [
       "Open Dấu from Applications. macOS shows “Dấu” Not Opened: click **Done**.",
       "Open **System Settings › Privacy & Security**. Under **Security**, next to the line “Dấu” was blocked to protect your Mac, click **Open Anyway**.",
       "In **Open “Dấu”?**, click **Open Anyway**, then confirm with Touch ID or an administrator’s name and password.",
     ],
     firstOpenHomebrew:
-      "Installing with Homebrew gives you this same build, so the same three steps apply the first time you open it.",
-    otherDeviceBefore: "On an iPhone or a Windows PC? Dấu runs only on Mac. ",
+      "Installing with Homebrew gives you this same build, so the first open takes the same three steps.",
+    otherDeviceBefore: "On a phone or a Windows PC? Dấu runs only on Mac. ",
     otherDeviceLink: "Copy the link",
     otherDeviceAfter: " to open it on your Mac.",
   },
   contribute: {
     eyebrow: "Contribute",
-    title: "Help make Dấu better.",
-    lead: "Dấu is open source, made by one person, and completely free. If Dấu helps you, you can pitch in however suits you. None of it is required.",
+    title: "Help Dấu get every word just right",
+    lead: "Dấu is open source, made by one person, and completely free. If Dấu is useful to you, please pitch in however suits you. None of it is required.",
     handTitle: "Lend a hand",
     reportTitle: "Report a problem",
     reportText:
-      "Wrong letters in an app, or a word Dấu got wrong? Open Dấu › Updates & Support › Report a Problem… Each report makes Dấu more accurate for everyone.",
+      "Wrong letters in an app, or a word Dấu got wrong? Open Dấu › Updates & Support › Report a Problem… Every report adds one more correct word for everyone.",
     betaTitle: "Try the beta",
     betaText:
       "Choose the Beta channel in Updates & Support to get new builds sooner and report what you find.",
@@ -277,12 +277,12 @@ export const en = {
     codeText:
       "Dấu’s source code is on GitHub under the GPLv3 license. You can read it, give feedback, and send changes.",
     shareTitle: "Tell people you know",
-    shareText: "Share this page with friends and colleagues, or star Dấu on GitHub.",
+    shareText: "Share this page with friends and colleagues, or give Dấu a star on GitHub.",
     donateEyebrow: "Donate",
-    donateTitle: "Say thanks to the person who makes Dấu",
+    donateTitle: "It’s the thought that counts",
     donateText:
-      "Dấu is completely free whether you donate or not: no paid version, no locked features, no ads. If Dấu makes typing Vietnamese easier for you, you can send a thank-you. The money goes straight to the person who makes Dấu, as thanks for the work; part of it pays Dấu’s costs.",
-    donateFree: "Send as much as you like, or nothing at all.",
+      "Dấu is completely free, whether you donate or not: no paid version, no locked features, no ads. If Dấu makes typing Vietnamese easier for you, a thank-you is always appreciated. Donations go straight to the person who makes Dấu; part of them covers the project’s costs.",
+    donateFree: "Give what you like, or nothing at all.",
     goalLabel: "First goal",
     goalRaising: "Raising funds",
     goalFunded: "Fully funded, registered on ",
@@ -324,8 +324,8 @@ export const en = {
     vietQRMemoNone: "Empty",
     vietQRFoot:
       "Your browser makes the code on your device. The amount and name you type are sent nowhere.",
-    thanksTitle: "Thank you",
-    thanksText: "Thank you to everyone who has supported and helped make Dấu.",
+    thanksTitle: "Remembering those who planted the tree",
+    thanksText: "Dấu is where it is today thanks to everyone who has supported it and lent a hand.",
     supportersLabel: "Supporters",
     invite:
       "Want to see your name here? Put it in the transfer message, or sponsor publicly on GitHub Sponsors.",

@@ -57,7 +57,7 @@ Sổ này là nguồn chuẩn duy nhất cho mọi nguyên tắc (N) và quyết
 | [D41](#d41-ngôn-ngữ-giao-diện) | Ngôn ngữ giao diện | Giao diện có tiếng Việt và tiếng Anh, chọn theo ngôn ngữ ưu tiên của macOS. |
 | [D42](#d42-ngưỡng-hiệu-năng) | Ngưỡng hiệu năng | Trước mỗi bản phát hành phải chạy bài tải nặng. Vượt ngưỡng thì không phát hành. |
 | [D43](#d43-ô-bỏ-qua-vùng-thay-chữ) | Ô bỏ qua vùng thay chữ | Dấu không xử lý riêng ô bỏ qua vùng thay chữ. Người dùng tự bật gạch chân để gõ đúng ở đó. Ghostty mang nhãn "Đề xuất". |
-| [D44](#d44-văn-xuôi-tiếng-việt) | Văn xuôi tiếng Việt | Tài liệu viết thành câu tiếng Việt tự nhiên, rõ ràng, đủ ý và giữ tối đa ý nghĩa gốc, không theo khuôn câu tiếng Anh. |
+| [D44](#d44-văn-xuôi-tiếng-việt) | Văn xuôi tiếng Việt | Tài liệu viết thành câu tiếng Việt tự nhiên, rõ ràng, đủ ý và giữ tối đa ý nghĩa gốc, không theo khuôn câu tiếng Anh; chữ trên trang web viết giọng trong sáng, trang nhã. |
 | [D45](#d45-trang-web) | Trang web | Trang web là trang tĩnh dựng bằng TanStack Start bản React, nằm trong repo của Dấu ở `site/`, có tiếng Việt ở `/` và tiếng Anh ở `/en`, chỉ đếm lượt xem và sự kiện không cookie, không định danh. |
 
 Cuối sổ: [Đã biết nhưng không làm](#đã-biết-nhưng-không-làm), [Đã cân nhắc và loại bỏ](#đã-cân-nhắc-và-loại-bỏ), [Câu hỏi mở](#câu-hỏi-mở).
@@ -683,10 +683,11 @@ Tài liệu tiếng Việt viết thành câu đủ ý, tự nhiên, rõ ràng v
 - **Văn tiếng Việt, không văn dịch.** Câu theo cú pháp tiếng Việt, không theo khuôn câu tiếng Anh, ở cả tài liệu lẫn chuỗi giao diện tiếng Việt. Danh mục lỗi và cách sửa ở [`docs/CLAUDE.md`](CLAUDE.md) mục "Văn tiếng Việt, không văn dịch"; nguồn ở [`VietnameseProse.md`](internal/research/VietnameseProse.md).
 - Tiêu đề và cột nhãn dùng cụm danh từ rõ nghĩa, không viết tắt khó hiểu. Phần diễn giải, tóm tắt luật và ghi chú phân tích là văn xuôi đủ câu.
 - Chuỗi giao diện theo quy chuẩn của macOS về độ dài và cách gọi tên, nhưng dấu câu và cú pháp theo luật văn tiếng Việt.
+- Chữ trên trang web là lời giới thiệu sản phẩm, viết bằng giọng trong sáng và trang nhã. Tiêu đề và câu dẫn được viết gọn, dùng phép đối, từ láy và thành ngữ có nghĩa đen khớp nội dung, và không câu nào buộc phải mở bằng chủ ngữ "Dấu". Hướng dẫn từng bước, quyền riêng tư và hỏi đáp vẫn viết câu đủ ý. Luật văn tiếng Việt, không văn dịch áp cho mọi chữ trên trang.
 
 **Hệ quả đã chấp nhận:** phần diễn giải dài hơn.
 
-**Vì sao:** câu cụt buộc người đọc tự dịch lại trong đầu ở mọi loại tài liệu, nên luật không miễn trừ tài liệu nào.
+**Vì sao:** câu cụt buộc người đọc tự dịch lại trong đầu ở mọi loại tài liệu, nên luật không miễn trừ tài liệu nào. Trang web có giọng riêng vì câu đủ chủ ngữ ở mọi chỗ làm lời giới thiệu đọc như biên bản.
 
 **Xem thêm:** [`docs/CLAUDE.md`](CLAUDE.md), mục "Thứ tự theo người đọc" và "Câu đủ ý"; [nhật ký D44](internal/history/DecisionsLog.md#d44-văn-xuôi-tiếng-việt).
 

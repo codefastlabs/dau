@@ -7,7 +7,7 @@ export const vi = {
   head: {
     title: "Dấu – Bộ gõ tiếng Việt cho macOS",
     description:
-      "Dấu thay chữ ngay tại chỗ bạn gõ: không gạch chân, không phím xoá giả. Gõ Telex hay VNI như bạn vẫn quen. Miễn phí, mã nguồn mở.",
+      "Gõ đến đâu, dấu về đến đó. Dấu đặt dấu ngay vào chữ bạn vừa gõ, không gạch chân chờ chốt, không xoá đi gõ lại. Miễn phí, mã nguồn mở.",
     ogLocale: "vi_VN",
     ogImage: "/og-image.png",
     ogImageAlt: "Dấu – Bộ gõ tiếng Việt cho macOS",
@@ -31,32 +31,32 @@ export const vi = {
   hero: {
     eyebrow: "Bộ gõ tiếng Việt cho macOS",
     eyebrowSuffix: " · Mã nguồn mở",
-    title: "Gõ tiếng Việt trên Mac, tự nhiên như vốn có.",
+    title: "Gõ đến đâu, dấu về đến đó",
     subtitle:
-      "Dấu thay chữ ngay tại chỗ bạn gõ: không gạch chân, không phím xoá giả. Gõ Telex hay VNI như bạn vẫn quen.",
+      "Không gạch chân chờ chốt, không xoá đi gõ lại. Dấu đặt dấu ngay vào chữ bạn vừa gõ, lặng lẽ như chính bàn phím của Mac. Telex hay VNI, tay quen thế nào cứ gõ thế ấy.",
     download: "Tải về",
     source: "Xem mã nguồn",
     requirements:
-      "Miễn phí · macOS 14 trở lên, đã kiểm trên macOS 27 (Apple silicon) và macOS 15 (Intel)",
+      "Miễn phí · Dành cho macOS 14 trở lên, đã gõ thử trên macOS 27 (Apple silicon) và macOS 15 (Intel)",
     windowTitle: "Ghi chú",
     lastKey: "Phím vừa gõ",
     illustration: "Minh hoạ: gõ {keys1} ra {text1}, rồi gõ {keys2} ra {text2}",
   },
   why: {
     eyebrow: "Vì sao có Dấu",
-    title: "Ba cách gõ tiếng Việt trên Mac.",
-    lead: "Cùng bốn phím h, o, a, f, ba loại bộ gõ đưa chữ vào ứng dụng theo ba cách khác nhau. Hình dưới chỉ tả cách làm của từng loại. Dấu chỉ đo chính mình, nên chỉ cột của Dấu có số đo khi máy bận.",
+    title: "Một chữ “hoà”, ba cách gõ",
+    lead: "Cùng bốn phím h, o, a, f, mỗi loại bộ gõ đưa chữ vào ứng dụng theo một lối riêng. Hình dưới chỉ tả cách làm. Số đo khi máy bận chỉ có ở cột Dấu, vì Dấu chỉ đo chính mình.",
     builtInTitle: "Bộ gõ có sẵn của macOS: gạch chân",
     builtInCaption:
-      "Bộ gõ gạch chân từ đang gõ cho tới khi bạn gõ dấu cách, rồi mới chốt chữ vào ứng dụng.",
+      "Từ đang gõ nằm dưới một nét gạch chân, chờ bạn gõ dấu cách mới chốt vào ứng dụng.",
     simulatedTitle: "Bộ gõ giả lập phím: xoá rồi gõ lại",
     simulatedFakeDelete: "⌫ giả",
     simulatedRetype: "gõ lại",
     simulatedCaption:
-      "Bộ gõ chặn phím f, gửi phím ⌫ giả để xoá chữ cũ, rồi gõ lại chữ mới bằng phím giả. Ứng dụng nhận cả phím xoá lẫn phím gõ lại.",
+      "Bộ gõ chặn phím f, gửi phím ⌫ giả xoá chữ cũ rồi gõ lại chữ mới. Ứng dụng phải nhận cả phím xoá lẫn phím gõ lại.",
     dauTitle: "Dấu: thay chữ tại chỗ",
     dauCaption:
-      "Dấu thay đúng phần chữ cần đổi, trong một lần. Dấu không dùng phím giả và mặc định không gạch chân.",
+      "Dấu chỉ thay đúng phần chữ cần đổi, gọn trong một lần. Không phím giả, mặc định không gạch chân.",
     busyEyebrow: "Dấu khi máy đang bận",
     busyValue: "dưới {ms} ms",
     busyPlaceholder: "[Kết quả bài test tải nặng]",
@@ -68,33 +68,33 @@ export const vi = {
   },
   features: {
     eyebrow: "Tính năng",
-    title: "Thông minh ở đúng chỗ, im lặng ở mọi chỗ khác.",
-    foreignTitle: "Giữ nguyên từ nước ngoài",
+    title: "Tinh ý khi cần, lặng im khi đủ",
+    foreignTitle: "Từ ngoại, giữ nguyên dáng",
     foreignText:
-      "Gõ “windows” hay “Sunrise” rồi gõ dấu cách, chữ y nguyên. Từ trùng với tiếng Việt thì tiếng Việt được ưu tiên; gõ đúp phím dấu để giữ chữ gốc.",
+      "Gõ “windows” hay “Sunrise” rồi gõ dấu cách, chữ vẫn y nguyên. Khi một từ trùng với tiếng Việt, tiếng Việt được ưu tiên. Muốn giữ chữ gốc, bạn gõ đúp phím dấu.",
     addMarksContext: "Hẹn gặp ở ",
-    addMarksTitle: "Thêm dấu cho từ đã gõ",
+    addMarksTitle: "Quên dấu, thêm sau cũng kịp",
     addMarksText:
-      "Quên dấu? Đặt con trỏ ngay sau từ rồi gõ phím dấu, không cần xoá gõ lại. Không áp ở ứng dụng đang bật gạch chân.",
+      "Đặt con trỏ ngay sau từ rồi gõ phím dấu, chẳng cần xoá đi gõ lại. Tính năng này tạm nghỉ ở ứng dụng đang bật gạch chân.",
     perAppInPlace: "Thay tại chỗ",
     perAppUnderline: "Gạch chân",
     perAppSuggested: "Đề xuất",
     perAppSwitch: "Gạch chân khi gõ trong {app}",
-    perAppTitle: "Gạch chân khi cần",
+    perAppTitle: "Gạch chân, chỉ khi cần đến",
     perAppText:
-      "Mặc định Dấu thay chữ ngay tại chỗ, không gạch chân. Ứng dụng nào gõ nhanh bị sai chữ thì bật gạch chân riêng cho ứng dụng đó.",
+      "Mặc định Dấu thay chữ ngay tại chỗ. Ứng dụng nào gõ nhanh mà sai chữ, bạn bật gạch chân riêng cho ứng dụng ấy.",
     menuClock: "Th 5 9:41",
     menuDau: "Dấu – Tiếng Việt",
     menuUS: "U.S.",
     menuSettings: "Cài đặt Dấu…",
-    macOSTitle: "Như một phần của macOS",
+    macOSTitle: "Như vốn sinh ra cùng macOS",
     macOSText:
-      "Bạn chuyển Việt/Anh bằng phím tắt của hệ thống. Chỉ báo nguồn đầu vào hiện ngay dưới con trỏ. Cửa sổ cài đặt trông như Cài đặt hệ thống (System Settings). Trên thanh menu chỉ có biểu tượng nguồn đầu vào của macOS, không có biểu tượng riêng.",
+      "Bạn chuyển Việt – Anh bằng chính phím tắt của hệ thống. Chỉ báo nguồn đầu vào hiện ngay dưới con trỏ. Cửa sổ cài đặt mang dáng Cài đặt hệ thống (System Settings). Thanh menu không thêm biểu tượng nào ngoài biểu tượng nguồn đầu vào của macOS.",
   },
   typingTable: {
     eyebrow: "Bảng gõ",
-    title: "Telex và VNI, gọn trong một bảng.",
-    lead: "Gõ phím dấu ở bất kỳ đâu trong từ. Gõ đúp phím dấu để xoá dấu và giữ chữ gốc.",
+    title: "Telex và VNI, gói trọn một bảng",
+    lead: "Phím dấu gõ ở đâu trong từ cũng được. Gõ đúp phím dấu thì dấu rời đi, chữ gốc ở lại.",
     caption: "Bảng phím gõ Telex và VNI",
     result: "Kết quả",
     name: "Tên",
@@ -122,8 +122,8 @@ export const vi = {
   },
   privacy: {
     eyebrow: "Quyền riêng tư",
-    title: "Những gì bạn gõ ở lại trên máy bạn",
-    lead: "Dấu không gửi chữ bạn gõ đi đâu cả. Bộ gõ Dấu bị macOS chặn hẳn khỏi Internet.",
+    title: "Chữ của bạn, ở lại với bạn",
+    lead: "Dấu không gửi chữ bạn gõ đi đâu cả. Ngay từ đầu, macOS đã khoá đường ra Internet của bộ gõ.",
     inputMethodTitle: "Bộ gõ Dấu",
     inputMethodSubtitle: "chạy mỗi khi bạn gõ",
     inputMethodNetwork:
@@ -144,8 +144,8 @@ export const vi = {
   },
   measured: {
     eyebrow: "Đo được",
-    title: "Con số, không phải lời hứa.",
-    lead: "Test engine chạy trên mỗi commit. Trước mỗi bản phát hành, Dấu chạy thêm một bài gõ dưới tải nặng ở Safari, Chrome và VS Code. Mỗi số dưới đây ghi kèm điều kiện đo.",
+    title: "Nói có sách, mách có chứng",
+    lead: "Bộ test engine chạy lại sau mỗi commit. Trước mỗi bản phát hành, Dấu còn gõ thử dưới tải nặng trong Safari, Chrome và VS Code. Con số nào cũng ghi kèm điều kiện đo.",
     appCountText: "ứng dụng đã đo, kể cả những chỗ Dấu còn gõ sai.",
     appCountLink: "Xem danh sách tương thích",
     otherLabel: "Số đo khác",
@@ -178,7 +178,7 @@ export const vi = {
     builtIn: {
       q: "Khác gì bộ gõ tiếng Việt có sẵn của macOS?",
       aBefore: "Bộ gõ có sẵn gạch chân từ đang gõ, còn Dấu thay chữ ngay tại chỗ như mục ",
-      aLink: "Ba cách gõ tiếng Việt trên Mac",
+      aLink: "Một chữ “hoà”, ba cách gõ",
       aAfter: " cho thấy.",
       verified: "Đã thử và gõ đúng trong {count} ứng dụng (macOS {macOS}): {apps}.",
     },
@@ -233,10 +233,11 @@ export const vi = {
     datePlaceholder: "[ngày phát hành]",
     sizePlaceholder: "[dung lượng]",
     sizeValue: "{size} MB",
-    requirements: "macOS 14 trở lên, đã kiểm trên macOS 27 (Apple silicon) và macOS 15 (Intel)",
+    requirements:
+      "Dành cho macOS 14 trở lên. Đã gõ thử trên macOS 27 (Apple silicon) và macOS 15 (Intel).",
     betaFirst:
-      "Bản beta đầu tiên ({version} beta {beta}). Khi bạn mở Dấu và có bản mới, Dấu báo cho bạn và hỏi trước khi cài. Kênh Chính thức sẽ có sau.",
-    beta: "Bản beta ({version} beta {beta}). Khi bạn mở Dấu và có bản mới, Dấu báo cho bạn và hỏi trước khi cài. Kênh Chính thức sẽ có sau.",
+      "Bản beta đầu tiên ({version} beta {beta}). Mỗi lần bạn mở Dấu, nếu đã có bản mới, Dấu sẽ hỏi ý bạn trước khi cài. Bản chính thức sẽ đến sau.",
+    beta: "Bản beta ({version} beta {beta}). Mỗi lần bạn mở Dấu, nếu đã có bản mới, Dấu sẽ hỏi ý bạn trước khi cài. Bản chính thức sẽ đến sau.",
     dmg: "Tải về (.dmg)",
     history: "Lịch sử phiên bản",
     homebrewTitle: "Hoặc cài bằng Homebrew",
@@ -245,31 +246,30 @@ export const vi = {
     homebrewCopied: "Đã sao chép lệnh Homebrew",
     checksumLabel: "SHA-256",
     checksumPlaceholder: "[mã kiểm tra]",
-    verifiableTitle: "Bản tải về kiểm chứng được",
+    verifiableTitle: "Minh bạch từ mã nguồn tới bản cài",
     verifiableText:
-      "Bản này dựng tự động bằng GitHub Actions từ mã nguồn công khai. Bản này ký bằng tài khoản Apple Developer miễn phí, chưa được Apple notarize. Sparkle trong Dấu kiểm chữ ký EdDSA của mỗi bản cập nhật. So SHA-256 ở trên với tệp bạn tải về.",
+      "Bản cài do GitHub Actions dựng tự động từ chính mã nguồn công khai. Mỗi bản cập nhật đều mang chữ ký số để Dấu kiểm trước khi cài. Muốn chắc tệp tải về còn nguyên vẹn, bạn đối chiếu mã SHA-256 ở trên.",
     firstOpenTitle: "Mở Dấu lần đầu",
     firstOpenIntro:
-      "Bản này ký bằng tài khoản Apple Developer miễn phí và chưa được Apple notarize, nên Gatekeeper của macOS chặn nó ở lần mở đầu tiên. Để cho phép mở một lần:",
+      "Dấu còn dùng tài khoản Apple Developer miễn phí nên chưa được Apple xác nhận (notarize). Vì thế, ở lần mở đầu tiên, macOS sẽ giữ Dấu lại ngoài cửa. Bạn chỉ cần mở cửa một lần, qua ba bước:",
     firstOpenSteps: [
       "Mở Dấu trong thư mục Ứng dụng (Applications). macOS báo “Dấu” chưa được mở (“Dấu” Not Opened): bấm **Xong** (Done).",
       "Mở **Cài đặt hệ thống › Quyền riêng tư & Bảo mật** (System Settings › Privacy & Security). Ở mục **Bảo mật** (Security), cạnh dòng “Dấu” đã bị chặn để bảo vệ máy Mac của bạn (“Dấu” was blocked to protect your Mac), bấm **Vẫn mở** (Open Anyway).",
       "Ở hộp thoại **Mở “Dấu”?** (Open “Dấu”?), bấm **Vẫn mở** (Open Anyway), rồi xác nhận bằng Touch ID hoặc tên và mật khẩu của quản trị viên.",
     ],
-    firstOpenHomebrew:
-      "Cài bằng Homebrew cũng là bản này, nên lần mở đầu tiên bạn cũng làm đúng ba bước trên.",
-    otherDeviceBefore: "Đang xem trên iPhone hay Windows? Dấu chỉ chạy trên Mac. ",
-    otherDeviceLink: "Sao chép liên kết",
-    otherDeviceAfter: " để mở lại trên máy Mac.",
+    firstOpenHomebrew: "Cài qua Homebrew cũng là bản này, nên lần đầu mở cũng qua ba bước trên.",
+    otherDeviceBefore: "Đang xem trên điện thoại hay máy Windows? Dấu chỉ chạy trên Mac. Hãy ",
+    otherDeviceLink: "sao chép liên kết",
+    otherDeviceAfter: " để mở lại trên Mac.",
   },
   contribute: {
     eyebrow: "Góp sức",
-    title: "Cùng làm Dấu tốt hơn.",
-    lead: "Dấu là dự án mã nguồn mở, do một người làm và miễn phí trọn vẹn. Nếu Dấu giúp ích cho bạn, bạn có thể góp một tay theo cách mình thấy hợp, không cách nào bắt buộc.",
+    title: "Cho Dấu thêm tròn\u00a0vành\u00a0rõ\u00a0chữ",
+    lead: "Dấu là dự án mã nguồn mở, do một người làm và miễn phí trọn vẹn. Nếu Dấu có ích cho bạn, xin góp một tay theo cách bạn thấy hợp. Không cách nào là bắt buộc.",
     handTitle: "Góp công",
     reportTitle: "Báo lỗi",
     reportText:
-      "Khi một ứng dụng gõ sai chữ hay Dấu gõ sai một từ, hãy mở Dấu › Cập nhật & hỗ trợ › Báo lỗi… Mỗi báo lỗi giúp Dấu đúng thêm cho mọi người.",
+      "Gặp ứng dụng gõ sai chữ hay Dấu gõ sai một từ, bạn mở Dấu › Cập nhật & hỗ trợ › Báo lỗi… Mỗi lần báo lỗi là thêm một chữ đúng cho mọi người.",
     betaTitle: "Dùng thử bản beta",
     betaText:
       "Chọn kênh Beta trong Cập nhật & hỗ trợ để dùng bản mới sớm hơn và báo lại những gì bạn thấy.",
@@ -277,12 +277,12 @@ export const vi = {
     codeText:
       "Mã nguồn của Dấu ở trên GitHub theo giấy phép GPLv3. Bạn có thể đọc, góp ý và gửi thay đổi.",
     shareTitle: "Giới thiệu cho người quen",
-    shareText: "Gửi trang này cho bạn bè và đồng nghiệp hoặc gắn sao cho Dấu trên GitHub.",
+    shareText: "Gửi trang này cho bạn bè và đồng nghiệp hoặc tặng Dấu một ngôi sao trên GitHub.",
     donateEyebrow: "Ủng hộ",
-    donateTitle: "Gửi lời cảm ơn đến người làm Dấu",
+    donateTitle: "Của ít, lòng nhiều",
     donateText:
-      "Dấu miễn phí trọn vẹn dù bạn có ủng hộ hay không: không bản trả phí, không khoá tính năng, không quảng cáo. Nếu Dấu giúp bạn gõ tiếng Việt dễ hơn, bạn có thể gửi một lời cảm ơn. Tiền đến thẳng người làm Dấu, như lời cảm ơn cho công sức; một phần dùng cho chi phí của Dấu.",
-    donateFree: "Gửi bao nhiêu tuỳ bạn, hoặc không gửi cũng không sao.",
+      "Dấu miễn phí trọn vẹn, dù bạn có ủng hộ hay không: không bản trả phí, không khoá tính năng, không quảng cáo. Nếu Dấu giúp bạn gõ tiếng Việt nhẹ nhàng hơn, một lời cảm ơn luôn được trân trọng. Khoản ủng hộ đến thẳng người làm Dấu; một phần dùng trang trải chi phí của dự án.",
+    donateFree: "Nhiều ít tuỳ lòng, không gửi cũng chẳng sao.",
     goalLabel: "Mục tiêu đầu tiên",
     goalRaising: "Đang gây quỹ",
     goalFunded: "Đã đủ, đăng ký ngày ",
@@ -322,8 +322,8 @@ export const vi = {
     vietQRMemoNone: "Để trống",
     vietQRFoot:
       "Trình duyệt của bạn tạo mã ngay trên máy. Số tiền và tên bạn nhập không gửi đi đâu.",
-    thanksTitle: "Cảm ơn",
-    thanksText: "Cảm ơn những người đã ủng hộ và cùng làm nên Dấu.",
+    thanksTitle: "Ăn quả nhớ kẻ trồng cây",
+    thanksText: "Dấu có được hôm nay là nhờ những người đã ủng hộ và cùng góp sức.",
     supportersLabel: "Người ủng hộ",
     invite:
       "Muốn thấy tên mình ở đây? Ghi tên vào nội dung chuyển khoản hoặc ủng hộ công khai qua GitHub Sponsors.",
