@@ -121,7 +121,7 @@ export function Download({ locale, messages, pageUrl }: SectionProps) {
               {t.otherDeviceAfter}
             </div>
           </div>
-          <div className="col-[1/-1] flex flex-col gap-3.5 rounded-2xl bg-mist px-4 py-5 sm:p-6">
+          <div className="col-[1/-1] flex flex-col gap-3.5 rounded-2xl bg-mist px-4 py-5 min-[1100px]:rounded-none min-[1100px]:border-t min-[1100px]:border-ink/8 min-[1100px]:bg-transparent min-[1100px]:px-0 min-[1100px]:pt-8 min-[1100px]:pb-0 sm:p-6">
             <span className="text-xl font-extrabold text-charcoal sm:text-[22px]">
               {t.firstOpenTitle}
             </span>

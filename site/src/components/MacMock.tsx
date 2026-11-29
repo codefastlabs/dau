@@ -28,12 +28,32 @@ export function MacStage({
   );
 }
 
+/** Width classes that read the two custom properties `widthStyle` sets. */
+const WIDTH_CLASS = "w-(--width) min-[1100px]:w-(--wide-width)";
+
+/** A width, and the width from 1100 px (the same one when there is none); a class sets it so the breakpoint can override. */
+function widthStyle(width: number, wideWidth: number | undefined): CSSProperties {
+  return {
+    "--width": `${width}px`,
+    "--wide-width": `${wideWidth ?? width}px`,
+  } as CSSProperties;
+}
+
 /** A placeholder line standing for text whose wording has not been verified. */
-export function MacBar({ width, dark = false }: { width: number; dark?: boolean }) {
+export function MacBar({
+  width,
+  wideWidth,
+  dark = false,
+}: {
+  width: number;
+  /** Width from 1100 px, where the first-open drawings are drawn larger. */
+  wideWidth?: number;
+  dark?: boolean;
+}) {
   return (
     <span
-      className={`block h-[5px] max-w-full rounded-[3px] ${dark ? "bg-placeholder-dark" : "bg-placeholder"}`}
-      style={{ width }}
+      className={`block h-[5px] max-w-full rounded-[3px] ${dark ? "bg-placeholder-dark" : "bg-placeholder"} ${WIDTH_CLASS}`}
+      style={widthStyle(width, wideWidth)}
     />
   );
 }
@@ -70,6 +90,7 @@ export function MacAlert({
   title,
   titleClassName = "text-[11.5px] leading-[14px]",
   width,
+  wideWidth,
   className = "",
   children,
 }: {
@@ -77,13 +98,14 @@ export function MacAlert({
   title: string;
   titleClassName?: string;
   width: number;
+  wideWidth?: number;
   className?: string;
   children: ReactNode;
 }) {
   return (
     <div
-      className={`mac-dialog box-border flex max-w-full flex-none flex-col items-center gap-[5px] rounded-[14px] bg-dialog/97 p-3 text-center ${className}`}
-      style={{ width }}
+      className={`mac-dialog box-border flex max-w-full flex-none flex-col items-center gap-[5px] rounded-[14px] bg-dialog/97 p-3 text-center ${WIDTH_CLASS} ${className}`}
+      style={widthStyle(width, wideWidth)}
     >
       {icon}
       <span className={`font-bold text-charcoal ${titleClassName}`}>{title}</span>
@@ -96,20 +118,25 @@ export function MacAlert({
 export function MacWindow({
   title,
   width,
+  wideWidth,
   className = "",
   children,
 }: {
   title: string;
   width: number;
+  /** Width from 1100 px, where the first-open drawings are drawn larger. */
+  wideWidth?: number;
   className?: string;
   children: ReactNode;
 }) {
   return (
     <div
-      className={`mac-window max-w-full flex-none overflow-hidden rounded-[9px] bg-window ${className}`}
-      style={{ width }}
+      className={`mac-window max-w-full flex-none overflow-hidden rounded-[9px] bg-window ${WIDTH_CLASS} ${className}`}
+      style={widthStyle(width, wideWidth)}
     >
-      <div className="relative flex h-[22px] items-center bg-titlebar pr-1 pl-[50px] text-[10.5px] font-semibold whitespace-nowrap text-charcoal/85 shadow-[inset_0_-1px_0_rgb(0_0_0/0.1)]">
+      <div
+        className={`relative flex h-[22px] items-center bg-titlebar pr-1 pl-[50px] ${wideWidth === undefined ? "" : "min-[1100px]:pl-[60px]"} text-[10.5px] font-semibold whitespace-nowrap text-charcoal/85 shadow-[inset_0_-1px_0_rgb(0_0_0/0.1)]`}
+      >
         <span className="absolute top-[7px] left-2 size-2 rounded-full bg-window-close" />
         <span className="absolute top-[7px] left-[21px] size-2 rounded-full bg-window-minimize" />
         <span className="absolute top-[7px] left-[34px] size-2 rounded-full bg-window-zoom" />

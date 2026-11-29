@@ -9,10 +9,13 @@ type Illustrations = Messages["download"]["firstOpenArt"];
 /** The disk image window: the Dấu icon, an arrow and the Applications folder. */
 function PrepareArt({ art }: { art: Illustrations }) {
   return (
-    <MacStage label={art.prepare.label} className="h-[220px] w-[216px] sm:w-full">
-      <MacWindow title="Dấu" width={196}>
-        <div className="flex h-28 items-center justify-center gap-1 bg-window text-[10.5px]">
-          <div className="flex w-[68px] flex-col items-center gap-1">
+    <MacStage
+      label={art.prepare.label}
+      className="h-[220px] w-[216px] min-[1100px]:h-[244px] sm:w-full"
+    >
+      <MacWindow title="Dấu" width={196} wideWidth={300}>
+        <div className="flex h-28 items-center justify-center gap-1 bg-window text-[10.5px] min-[1100px]:h-[150px] min-[1100px]:gap-2.5">
+          <div className="flex w-[68px] flex-col items-center gap-1 min-[1100px]:w-24 min-[1100px]:[&>svg]:size-16">
             <AppIcon size={46} />
             <span>Dấu</span>
           </div>
@@ -26,7 +29,7 @@ function PrepareArt({ art }: { art: Illustrations }) {
               className="stroke-ink/50"
             />
           </svg>
-          <div className="flex w-[68px] flex-col items-center gap-1">
+          <div className="flex w-[68px] flex-col items-center gap-1 min-[1100px]:w-24 min-[1100px]:[&>svg]:size-16">
             <svg width="46" height="46" viewBox="0 0 128 128" aria-hidden="true">
               <path
                 d="M10 30 Q10 22 18 22 H50 Q55 22 58 27 L62 33 H110 Q118 33 118 41 V100 Q118 108 110 108 H18 Q10 108 10 100 Z"
@@ -52,11 +55,19 @@ function PrepareArt({ art }: { art: Illustrations }) {
 /** The "Not Opened" alert, with Done highlighted. */
 function NotOpenedArt({ art }: { art: Illustrations }) {
   return (
-    <MacStage label={art.notOpened.label} className="h-[220px] w-[216px] sm:w-full">
-      <MacAlert icon={<AppIcon size={32} />} title={art.notOpened.title} width={188}>
-        <MacBar width={142} />
+    <MacStage
+      label={art.notOpened.label}
+      className="h-[220px] w-[216px] min-[1100px]:h-[244px] sm:w-full"
+    >
+      <MacAlert
+        icon={<AppIcon size={32} />}
+        title={art.notOpened.title}
+        width={188}
+        wideWidth={244}
+      >
+        <MacBar width={142} wideWidth={190} />
         <span className="mb-[5px] block">
-          <MacBar width={104} />
+          <MacBar width={104} wideWidth={140} />
         </span>
         <MacButton>{art.trash}</MacButton>
         <MacButton primary highlighted className="mt-[3px]">
@@ -71,8 +82,8 @@ function NotOpenedArt({ art }: { art: Illustrations }) {
 function SettingsArt({ art }: { art: Illustrations }) {
   const t = art.settings;
   return (
-    <MacStage label={t.label} className="h-[220px] w-[216px] sm:w-full">
-      <MacWindow title={t.windowTitle} width={198} className="bg-settings">
+    <MacStage label={t.label} className="h-[220px] w-[216px] min-[1100px]:h-[244px] sm:w-full">
+      <MacWindow title={t.windowTitle} width={198} wideWidth={316} className="bg-settings">
         <div className="flex flex-col gap-[7px] px-[9px] pt-[9px] pb-2.5 text-[10.5px]">
           <MacBar width={70} />
           <span className="px-0.5 font-semibold">{t.security}</span>
@@ -100,16 +111,20 @@ function SettingsArt({ art }: { art: Illustrations }) {
 function ConfirmArt({ art }: { art: Illustrations }) {
   const t = art.confirm;
   return (
-    <MacStage label={t.label} className="h-[220px] w-[216px] gap-[7px] sm:w-full">
+    <MacStage
+      label={t.label}
+      className="h-[220px] w-[216px] gap-[7px] min-[1100px]:h-[244px] sm:w-full"
+    >
       <MacAlert
         icon={<AppIcon size={28} />}
         title={t.title}
         width={188}
+        wideWidth={244}
         className="gap-1 px-3 py-2.5"
       >
-        <MacBar width={142} />
+        <MacBar width={142} wideWidth={190} />
         <span className="mb-1 block">
-          <MacBar width={104} />
+          <MacBar width={104} wideWidth={140} />
         </span>
         <MacButton>{art.trash}</MacButton>
         <MacButton primary highlighted className="my-[3px]">
@@ -117,7 +132,7 @@ function ConfirmArt({ art }: { art: Illustrations }) {
         </MacButton>
         <MacButton>{art.done}</MacButton>
       </MacAlert>
-      <div className="mac-pill box-border flex h-7 w-[188px] max-w-full flex-none items-center justify-center gap-1.5 rounded-full bg-dialog/97 text-[10.5px]">
+      <div className="mac-pill box-border flex h-7 w-[188px] max-w-full flex-none items-center justify-center gap-1.5 rounded-full bg-dialog/97 text-[10.5px] min-[1100px]:w-[244px]">
         <svg
           width="16"
           height="16"
@@ -149,24 +164,29 @@ function Step({
   art,
   text,
   last = false,
+  endOfRow = false,
 }: {
   badge: ReactNode;
   art: ReactNode;
   text: ReactNode;
   last?: boolean;
+  /** The last card of a row in the 2 × 2 grid from 1100 px has no chevron after it. */
+  endOfRow?: boolean;
 }) {
   return (
-    <li className="relative flex min-w-0 list-none flex-col gap-2.5 rounded-2xl border border-ink/8 bg-card p-3.5">
+    <li className="relative flex min-w-0 list-none flex-col gap-2.5 rounded-2xl border border-ink/8 bg-card p-3.5 min-[1100px]:gap-4 min-[1100px]:p-5">
       {badge}
-      <div className="flex justify-center min-[390px]:max-sm:[zoom:1.28]">{art}</div>
-      <span className="text-[15px] leading-relaxed text-slate min-[1100px]:text-sm">{text}</span>
+      <div className="flex justify-center min-[390px]:max-sm:[zoom:1.28] min-[1100px]:[zoom:1.2]">
+        {art}
+      </div>
+      <span className="text-[15px] leading-relaxed text-slate">{text}</span>
       {last ? null : (
         <svg
           aria-hidden="true"
           width="28"
           height="28"
           viewBox="0 0 28 28"
-          className="absolute -bottom-[34px] left-1/2 -translate-x-1/2 rotate-90 min-[1100px]:top-[162px] min-[1100px]:-right-[29px] min-[1100px]:bottom-auto min-[1100px]:left-auto min-[1100px]:translate-x-0 min-[1100px]:rotate-0"
+          className={`absolute -bottom-[34px] left-1/2 -translate-x-1/2 rotate-90 ${endOfRow ? "min-[1100px]:hidden" : ""} min-[1100px]:top-[206px] min-[1100px]:-right-[30px] min-[1100px]:bottom-auto min-[1100px]:left-auto min-[1100px]:translate-x-0 min-[1100px]:rotate-0`}
         >
           <circle cx="14" cy="14" r="13" className="fill-card stroke-ink/18" />
           <path
@@ -206,7 +226,7 @@ export function FirstOpenSteps({ messages }: { messages: Messages["download"] })
       // Safari drops the list semantics of a list with list-style: none.
       // oxlint-disable-next-line jsx-a11y/no-redundant-roles
       role="list"
-      className="m-0 mt-2.5 mb-1.5 flex list-none flex-col gap-10 p-0 min-[1100px]:grid min-[1100px]:grid-cols-4 min-[1100px]:gap-x-7"
+      className="m-0 mt-2.5 mb-1.5 flex list-none flex-col gap-10 p-0 min-[1100px]:grid min-[1100px]:grid-cols-2 min-[1100px]:gap-8"
     >
       <Step
         badge={
@@ -224,6 +244,7 @@ export function FirstOpenSteps({ messages }: { messages: Messages["download"] })
         badge={<NumberBadge n={1} />}
         art={<NotOpenedArt art={art} />}
         text={emphasize(notOpened)}
+        endOfRow
       />
       <Step
         badge={<NumberBadge n={2} />}

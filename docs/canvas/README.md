@@ -79,7 +79,8 @@
 ## Trang tải về
 
 - [Trang tải về – máy tính, phần trên (đầu trang tới Bảng gõ)](Landing.png) · [nguồn](src/Landing.dc.html)
-- [Trang tải về – máy tính, phần dưới (Quyền riêng tư tới chân trang)](LandingLower.png) · [nguồn](src/LandingLower.dc.html)
+- [Trang tải về – máy tính, phần dưới (Quyền riêng tư tới Hỏi đáp)](LandingLower.png) · [nguồn](src/LandingLower.dc.html)
+- [Trang tải về – máy tính, phần cuối (Tải về tới chân trang)](LandingDownload.png) · [nguồn](src/LandingDownload.dc.html)
 - [Trang tải về – điện thoại, phần trên (đầu trang tới Tính năng)](LandingMobile.png) · [nguồn](src/LandingMobile.dc.html)
 - [Trang tải về – điện thoại, phần giữa (Bảng gõ tới Hỏi đáp)](LandingMobileLower.png) · [nguồn](src/LandingMobileLower.dc.html)
 - [Trang tải về – điện thoại, Tải về](LandingMobileDownload.png) · [nguồn](src/LandingMobileDownload.dc.html)

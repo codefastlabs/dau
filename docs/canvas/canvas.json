@@ -422,8 +422,8 @@
       "x": 0,
       "y": 5024,
       "w": 1280,
-      "h": 7780,
-      "title": "Trang tải về – máy tính, phần dưới (Quyền riêng tư tới chân trang)"
+      "h": 3448,
+      "title": "Trang tải về – máy tính, phần dưới (Quyền riêng tư tới Hỏi đáp)"
     },
     "LandingMobileLower.dc.html": {
       "expand": "fill",
@@ -552,7 +552,7 @@
       "x": 13180,
       "y": 6900,
       "w": 1280,
-      "h": 3835,
+      "h": 4320,
       "title": "Trang tải về – Mở Dấu lần đầu (chi tiết)",
       "expand": "fill"
     },
@@ -573,6 +573,15 @@
       "w": 390,
       "h": 4954,
       "title": "Trang tải về – điện thoại, phần cuối (Góp sức tới chân trang)"
+    },
+    "LandingDownload.dc.html": {
+      "expand": "fill",
+      "page": "website",
+      "x": 0,
+      "y": 8592,
+      "w": 1280,
+      "h": 4777,
+      "title": "Trang tải về – máy tính, phần cuối (Tải về tới chân trang)"
     }
   },
   "createdOnFiles": {
@@ -718,6 +727,7 @@
     "DmgWindow.dc.html",
     "Landing.dc.html",
     "LandingLower.dc.html",
+    "LandingDownload.dc.html",
     "LandingMobile.dc.html",
     "LandingMobileLower.dc.html",
     "LandingMobileDownload.dc.html",
