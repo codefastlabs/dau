@@ -1,8 +1,8 @@
-// Typed examples shown by the illustration models. Each comes from TypingExamples.json, which
+// Typed examples shown by the illustration models. Each comes from typing-examples.json, which
 // DauEngine's WebsiteExamplesTests replays through the engine, so the page cannot show text
 // the engine does not produce.
 
-import file from "#data/TypingExamples.json" with { type: "json" };
+import file from "#data/typing-examples.json" with { type: "json" };
 
 export interface TypingExample {
   id: string;
@@ -19,7 +19,7 @@ const examples = new Map(file.examples.map((entry) => [entry.id, entry as Typing
 /** The example `id`. A missing id throws while the page prerenders, so the build fails. */
 export function typingExample(id: string): TypingExample {
   const found = examples.get(id);
-  if (!found) throw new Error(`TypingExamples.json has no example "${id}"`);
+  if (!found) throw new Error(`typing-examples.json has no example "${id}"`);
   return found;
 }
 
@@ -37,7 +37,7 @@ export function typingFrames(example: TypingExample): string[] {
   const { frames } = example;
   if (!frames || frames.length !== [...example.keys].length || frames.at(-1) !== example.expected) {
     throw new Error(
-      `TypingExamples.json: "${example.id}" needs one frame per key, ending on expected`,
+      `typing-examples.json: "${example.id}" needs one frame per key, ending on expected`,
     );
   }
   return [example.typedWord ?? "", ...frames];

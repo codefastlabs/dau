@@ -1,8 +1,8 @@
 import { AppIcon } from "#components/AppIcon";
 import { DownloadButton } from "#components/DownloadButton";
 import { LanguageLink } from "#components/LanguageLink";
-import { repositoryUrl } from "#Links";
-import type { SectionProps } from "#sections/Context";
+import { repositoryUrl } from "#links";
+import type { SectionProps } from "#sections/context";
 
 const link = "text-slate no-underline";
 

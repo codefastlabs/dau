@@ -1,5 +1,5 @@
-import { track } from "#analytics/Tracking";
-import { localizedPath, type Locale } from "#i18n/Locale";
+import { track } from "#analytics/tracking";
+import { localizedPath, type Locale } from "#i18n/locale";
 
 /** Link to the same page in the other language, read in that language's voice (D45). */
 export function LanguageLink({

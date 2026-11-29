@@ -1,5 +1,5 @@
-// The text the page can show, for cutting the font (SubsetFonts.ts) and checking the output
-// against it (VerifyOutput.ts). docs/internal/research/WebsiteStack.md, section 4.
+// The text the page can show, for cutting the font (subset-fonts.ts) and checking the output
+// against it (verify-output.ts). docs/internal/research/WebsiteStack.md, section 4.
 
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";

@@ -1,12 +1,12 @@
 import { Section, SectionHeading } from "#components/SectionHeading";
-import { typingExample } from "#data/Examples";
+import { typingExample } from "#data/examples";
 import type { Messages } from "#i18n/vi";
 import { Vni } from "#models/Vni";
-import type { SectionProps } from "#sections/Context";
+import type { SectionProps } from "#sections/context";
 
 type RowName = keyof Messages["typingTable"]["rows"];
 
-// Each row's result and keys come from TypingExamples.json; some rows group several examples
+// Each row's result and keys come from typing-examples.json; some rows group several examples
 // (â ê ô, ơ ư). A row shows either the whole key sequence (aa, dd) or only the mark key typed
 // after the vowel (s, 1).
 type Shown = "whole" | "markKey";

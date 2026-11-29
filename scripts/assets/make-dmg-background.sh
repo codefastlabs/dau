@@ -3,7 +3,7 @@
 # Side effects: builds, writes repo files
 #
 #   scripts/assets/make-dmg-background.sh
-#       Write Resources/Brand/DmgBackground.png (640 × 400 px, 72 dpi) and DmgBackground@2x.png
+#       Write Resources/Brand/dmg-background.png (640 × 400 px, 72 dpi) and dmg-background@2x.png
 #       (1280 × 800 px, 144 dpi), drawn from the canvas artboard "Cửa sổ ảnh đĩa DMG"
 #       (docs/canvas/src/DmgWindow.dc.html). Giấy and the faint Mực arrow only: no icon, no
 #       text, Finder draws those.
@@ -31,6 +31,6 @@ trap 'rm -rf "$TMP"' EXIT
 # The renderer's "wrote …" lines are English; they are shown only when it fails.
 out=$("$TOOL" "$TMP" 2>&1) || { log_error "Không dựng được nền DMG"; log_hint "${(@f)out}"; exit 1; }
 mkdir -p "$OUT"
-cp "$TMP/DmgBackground.png" "$TMP/DmgBackground@2x.png" "$OUT"/
-log_detail "đã ghi $OUT/DmgBackground.png và DmgBackground@2x.png"
+cp "$TMP/dmg-background.png" "$TMP/dmg-background@2x.png" "$OUT"/
+log_detail "đã ghi $OUT/dmg-background.png và dmg-background@2x.png"
 log_done "Đã dựng nền cửa sổ DMG"

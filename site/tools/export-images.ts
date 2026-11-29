@@ -3,7 +3,7 @@
 // and og-image.png, og-image-en.png (1200 × 630) from the artboards OgImage.dc.html and
 // OgImageEn.dc.html. Run by hand when the icon or the artboards change:
 //
-//   node tools/ExportImages.ts
+//   node tools/export-images.ts
 //
 // Pictures are taken by headless Chrome, which shows no window, on a profile of its own in a
 // temporary folder. The artboards are set in the Fontsource copy of Be Vietnam Pro, so the
@@ -14,7 +14,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { siteDir } from "#tools/TextSources";
+import { siteDir } from "#tools/text-sources";
 
 const chrome = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const repoDir = join(siteDir, "..");

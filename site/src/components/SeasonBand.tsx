@@ -1,4 +1,4 @@
-import type { Season } from "#data/Season";
+import type { Season } from "#data/season";
 import type { Messages } from "#i18n/vi";
 
 // The seasonal band on top of the support card (docs/canvas/src/Contribute*.dc.html). Decoration

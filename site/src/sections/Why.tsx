@@ -1,10 +1,10 @@
 import { Section, SectionHeading } from "#components/SectionHeading";
-import { latestHeavyLoad, verifiedApps, verifiedMacOS, type HeavyLoad } from "#data/SiteData";
-import { format, joinList, type Locale } from "#i18n/Locale";
+import { latestHeavyLoad, verifiedApps, verifiedMacOS, type HeavyLoad } from "#data/site-data";
+import { format, joinList, type Locale } from "#i18n/locale";
 import type { Messages } from "#i18n/vi";
 import { ThreeWays } from "#models/ThreeWays";
-import type { SectionProps } from "#sections/Context";
-import { formatDate, machineLabel } from "#sections/Formatting";
+import type { SectionProps } from "#sections/context";
+import { formatDate, machineLabel } from "#sections/formatting";
 
 /** Dấu on a busy Mac: the p99 of the latest heavy-load run, rounded up to a whole ms (D42). */
 function BusyCard({

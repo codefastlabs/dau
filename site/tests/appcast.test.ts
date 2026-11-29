@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { parseAppcast, selectItem } from "#data/Appcast";
+import { parseAppcast, selectItem } from "#data/appcast";
 
 function item(version: string, channel?: string) {
   return `<item><title>0.1.0</title><pubDate>Tue, 17 Nov 2026 10:00:00 +0700</pubDate>${

@@ -1,10 +1,10 @@
 import { Section, SectionHeading } from "#components/SectionHeading";
-import { engineTests, heavyLoad, measuredAppCount, type HeavyLoad } from "#data/SiteData";
-import { compatibilityListUrl } from "#Links";
-import { format, type Locale } from "#i18n/Locale";
+import { engineTests, heavyLoad, measuredAppCount, type HeavyLoad } from "#data/site-data";
+import { compatibilityListUrl } from "#links";
+import { format, type Locale } from "#i18n/locale";
 import type { Messages } from "#i18n/vi";
-import type { SectionProps } from "#sections/Context";
-import { formatDate, machineLabel } from "#sections/Formatting";
+import type { SectionProps } from "#sections/context";
+import { formatDate, machineLabel } from "#sections/formatting";
 
 interface Metric {
   value: string;

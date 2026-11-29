@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { dayInVietnam, seasonOn } from "#data/Season";
+import { dayInVietnam, seasonOn } from "#data/season";
 
 test("Christmas runs 15/12 to 26/12, edges included", () => {
   assert.equal(seasonOn("2026-12-14"), undefined);

@@ -1,5 +1,5 @@
 import { en } from "#i18n/en";
-import { localizedPath, type Locale } from "#i18n/Locale";
+import { localizedPath, type Locale } from "#i18n/locale";
 import { vi } from "#i18n/vi";
 import { AppIcon } from "#components/AppIcon";
 

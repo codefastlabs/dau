@@ -29,8 +29,8 @@
 # Before anything it runs check-release-gate.sh: the commit must be on origin/main and have passed the
 # Test workflow. Needs the GitHub CLI (gh), logged in (GH_TOKEN on CI), and the tags and origin/main fetched.
 # Output in --out: Dau-X.Y.Z.dmg, Dau-X.Y.Z.dSYMs.zip, appcast-before.xml (copy of origin/main's), appcast.xml,
-# checksums-before.json (copy of origin/main's), Checksums.json (the same plus the beta's entry if it was missing; the
-# entry must equal the SHA-256 of the renamed DMG, else the script stops). Checksums.json is attached to the draft like appcast.xml.
+# checksums-before.json (copy of origin/main's), checksums.json (the same plus the beta's entry if it was missing; the
+# entry must equal the SHA-256 of the renamed DMG, else the script stops). checksums.json is attached to the draft like appcast.xml.
 # The draft is not a pre-release; publishing it and the Homebrew cask: docs/internal/Releasing.md.
 # Exit status: 0 done; 1 a check failed; 2 bad usage.
 
@@ -122,20 +122,21 @@ appcast_untag "$before" "$beta" > "$appcast"
 
 # --- the checksums ---------------------------------------------------------------------------
 # The stable DMG is the beta's, byte for byte, so it has the beta's sparkle:version and, once the
-# beta was published, the beta's entry in origin/main's Checksums.json. The entry must match the
-# renamed DMG; a missing entry (beta published before Checksums.json existed) is added.
-log_step "Checksums.json: SHA-256 của $beta khớp DMG đã đổi tên"
-checksums=$out/Checksums.json
+# beta was published, the beta's entry in origin/main's checksums.json. The entry must match the
+# renamed DMG; a missing entry (beta published before checksums.json existed) is added.
+log_step "checksums.json: SHA-256 của $beta khớp DMG đã đổi tên"
+checksums=$out/checksums.json
 beta_version=$(appcast_item_version "$before" "$beta") || log_die "Không đọc được sparkle:version của $beta trong appcast."
 dmg_sha256=$(checksums_sha256 "$dmg")
 base_checksums=$out/checksums-before.json
-checksums_from_ref origin/main > "$base_checksums"
+checksums_from_ref origin/main > "$base_checksums" \
+  || log_die "origin/main không có site/src/data/checksums.json hợp lệ: không ghi được SHA-256 mà không mất các bản đã công bố."
 recorded=$(checksums_get "$base_checksums" "$beta_version")
 [[ -z $recorded || $recorded == $dmg_sha256 ]] \
-  || log_die "Checksums.json của origin/main ghi SHA-256 $recorded cho build $beta_version, nhưng ${dmg:t} là $dmg_sha256: DMG của bản chính thức không phải DMG đã công bố."
-[[ -n $recorded ]] || log_warn "Checksums.json của origin/main chưa có build $beta_version: thêm vào từ DMG đã tải."
+  || log_die "checksums.json của origin/main ghi SHA-256 $recorded cho build $beta_version, nhưng ${dmg:t} là $dmg_sha256: DMG của bản chính thức không phải DMG đã công bố."
+[[ -n $recorded ]] || log_warn "checksums.json của origin/main chưa có build $beta_version: thêm vào từ DMG đã tải."
 checksums_merge "$base_checksums" "$beta_version" "$dmg_sha256" > "$checksums"
-log_ok "Checksums.json: build $beta_version = ${dmg_sha256[1,16]}… (${dmg:t})"
+log_ok "checksums.json: build $beta_version = ${dmg_sha256[1,16]}… (${dmg:t})"
 
 # --- draft release ---------------------------------------------------------------------
 if (( dry )); then
@@ -143,4 +144,4 @@ if (( dry )); then
   exit 0
 fi
 gh release create "$tag" --verify-tag --draft --title "Dấu $version" --generate-notes "$dmg" "$dsyms" "$appcast" "$checksums"
-log_done "Đã tạo bản nháp $tag từ $beta, kèm appcast.xml đã bỏ thẻ beta và Checksums.json; công bố theo docs/internal/Releasing.md"
+log_done "Đã tạo bản nháp $tag từ $beta, kèm appcast.xml đã bỏ thẻ beta và checksums.json; công bố theo docs/internal/Releasing.md"

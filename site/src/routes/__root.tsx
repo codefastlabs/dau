@@ -1,10 +1,10 @@
 import { HeadContent, Scripts, createRootRoute, useParams } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
-import { startAnalytics } from "#analytics/Tracking";
+import { startAnalytics } from "#analytics/tracking";
 import { NotFound } from "#components/NotFound";
-import { platformScript } from "#components/Platform";
-import { localeFromParam } from "#i18n/Locale";
-import appCss from "#Styles.css?url";
+import { platformScript } from "#components/platform";
+import { localeFromParam } from "#i18n/locale";
+import appCss from "#styles.css?url";
 
 export const Route = createRootRoute({
   head: () => ({

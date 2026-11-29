@@ -111,7 +111,7 @@ Mã mục viết bằng tiếng Anh và giống nhau ở hai bản, để liên 
 
 ### Thẻ trong `<head>`
 
-Một hàm dùng chung (`localizedHead(path, locale, messages)`, file `src/i18n/Head.ts`) dựng mọi thẻ phụ thuộc đường dẫn. Bản tiếng Việt của `path` là chính `path`. Bản tiếng Anh là `/en` cộng `path`, trừ trang chủ là `/en`. Nhờ vậy, trang so sánh của M10 (`/compare` và `/en/compare`, đường dẫn tiếng Anh ở cả hai bản) dùng lại cùng hàm.
+Một hàm dùng chung (`localizedHead(path, locale, messages)`, file `src/i18n/head.ts`) dựng mọi thẻ phụ thuộc đường dẫn. Bản tiếng Việt của `path` là chính `path`. Bản tiếng Anh là `/en` cộng `path`, trừ trang chủ là `/en`. Nhờ vậy, trang so sánh của M10 (`/compare` và `/en/compare`, đường dẫn tiếng Anh ở cả hai bản) dùng lại cùng hàm.
 
 - `canonical` trỏ về chính trang. `alternate` có `hreflang` cho `vi`, `en` và `x-default`. Hai bản trỏ qua lại nhau, đúng yêu cầu của Google là mỗi bản liệt kê chính nó và mọi bản khác.
 - Open Graph gồm `og:site_name` là "Dấu" (D24 (Tên và định danh)), `og:locale` (`vi_VN` hoặc `en_US`), `og:locale:alternate` (bản còn lại), `og:url` (bằng `canonical`), `og:title`, `og:description` và `og:image`.
@@ -223,7 +223,7 @@ Chính sách chia làm hai phần:
 
 `main` không có branch protection. Bước "Công bố" đẩy thẳng lên `main`. Workflow `site.yml` chạy sau khi commit đã ở `main`, nên nó báo lỗi chứ không chặn được lỗi. Bốn lớp dưới đây là những gì thật sự chặn hay phát hiện lỗi:
 
-1. **Vercel giữ bản cũ khi build hỏng.** Đây là lớp chặn có sẵn. Script `build` kết thúc bằng bước kiểm đầu ra (`tools/VerifyOutput.ts`). Bước này làm build hỏng khi đầu ra sai, nên Vercel không đưa bản sai lên. Bước này kiểm:
+1. **Vercel giữ bản cũ khi build hỏng.** Đây là lớp chặn có sẵn. Script `build` kết thúc bằng bước kiểm đầu ra (`tools/verify-output.ts`). Bước này làm build hỏng khi đầu ra sai, nên Vercel không đưa bản sai lên. Bước này kiểm:
    - `dist/client/appcast.xml` giống từng byte `site/appcast.xml`.
    - Đầu ra có đủ `index.html`, `en.html`, `404.html`, `sitemap.xml` và `robots.txt`.
    - Mọi `href` và `src` nội bộ trong HTML trỏ tới file có thật.
@@ -238,7 +238,7 @@ Chính sách chia làm hai phần:
 
 ### Token màu
 
-Khai báo trong `@theme` của `src/Styles.css`, mở đầu bằng `--color-*: initial;` để chỉ còn token của trang. Mọi màu artboard dùng đều có token. Màu nào không thuộc bảng màu của [`docs/internal/Brand.md`](../Brand.md) thì vẫn có tên, để một màu lạ trong mã là lỗi build chứ không là một mã hex rời.
+Khai báo trong `@theme` của `src/styles.css`, mở đầu bằng `--color-*: initial;` để chỉ còn token của trang. Mọi màu artboard dùng đều có token. Màu nào không thuộc bảng màu của [`docs/internal/Brand.md`](../Brand.md) thì vẫn có tên, để một màu lạ trong mã là lỗi build chứ không là một mã hex rời.
 
 | Token | Giá trị | Dùng ở artboard |
 |---|---|---|
@@ -282,14 +282,14 @@ Số đo trong bảng dùng cấu hình điện thoại. CLS bằng 0 là số �
 
 **Cắt phông.**
 
-- Script `tools/SubsetFonts.ts` chạy trước `vite build` trong script `build` (`"build": "node tools/SubsetFonts.ts && vite build && node tools/VerifyOutput.ts"`).
+- Script `tools/subset-fonts.ts` chạy trước `vite build` trong script `build` (`"build": "node tools/subset-fonts.ts && vite build && node tools/verify-output.ts"`).
 - Script dùng gói `subset-font` (giấy phép BSD-3-Clause, dùng HarfBuzz) cắt từng file woff2 của Fontsource, giữ `unicode-range`. File ra ghi vào `site/src/fonts/`, kèm `site/src/fonts/Fonts.css` và danh sách ký tự đã giữ (`site/src/fonts/Charset.txt`).
 - Vite băm tên file theo nội dung, nên khi tập ký tự đổi thì tên file đổi và cache cũ không dùng nhầm.
 - `site/src/fonts/` nằm trong `.gitignore`. File trong đó sinh lại ở mỗi lần build từ gói Fontsource đã ghim, nên không có bản commit nào để lệch với nội dung.
 - Đầu vào gồm mọi nguồn chữ của trang: `src/i18n/vi.ts`, `src/i18n/en.ts`, các file dữ liệu ở mục 8, chữ trong `src/models/` và toàn bộ ASCII in được.
 - Bước kiểm đầu ra so mọi ký tự trong phần chữ của HTML đầu ra với `Charset.txt`. Một ký tự nằm ngoài tập là lỗi build, nên chữ thêm từ một nguồn mới không thể hiện bằng phông dự phòng mà không ai biết.
 
-**Phông dự phòng chỉnh theo kích thước.** Trên máy chạy Ubuntu của GitHub, Lighthouse CI đo CLS 0,159 ở `/en` (3/3 lượt, 24/11/2026), còn trên máy Mac là 0. Báo cáo của CI ghi nguyên nhân là "Web font loaded": lần vẽ đầu ở 314 ms, mười lăm file phông tải xong khoảng 1000 ms, nên chữ hiện trước bằng phông dự phòng của Linux rồi mới đổi sang Be Vietnam Pro. Khối chữ ở hero đổi chiều cao và đẩy khối hoạt ảnh bên dưới (hero xếp một cột trên điện thoại). Trên Mac, phông tải xong trước khi hết thời gian chờ nên không có lần đổi này. `Styles.css` vì vậy khai "Be Vietnam Pro Fallback": Arial, trên Linux là Liberation Sans cùng kích thước, chỉnh bằng `size-adjust` và `ascent-override`/`descent-override` cho khớp Be Vietnam Pro. Số đo bằng Chrome trên một đoạn chữ Anh và Việt ở cỡ 1000 px: bản thường (400 so với Arial) `size-adjust` 107,54%, ascent 92,99%, descent 24,64%; bản đậm (800 so với Arial Bold) 105,96%, 94,37%, 25,01%. Đo trên máy Mac với phông tải chậm thật (`throttlingMethod=devtools`, 2 lượt mỗi bản): không có phông dự phòng này, `/en` dịch 0,111 và 0,122 ở đúng phần tử CI báo; có phông này, cả hai lượt còn 0,029.
+**Phông dự phòng chỉnh theo kích thước.** Trên máy chạy Ubuntu của GitHub, Lighthouse CI đo CLS 0,159 ở `/en` (3/3 lượt, 24/11/2026), còn trên máy Mac là 0. Báo cáo của CI ghi nguyên nhân là "Web font loaded": lần vẽ đầu ở 314 ms, mười lăm file phông tải xong khoảng 1000 ms, nên chữ hiện trước bằng phông dự phòng của Linux rồi mới đổi sang Be Vietnam Pro. Khối chữ ở hero đổi chiều cao và đẩy khối hoạt ảnh bên dưới (hero xếp một cột trên điện thoại). Trên Mac, phông tải xong trước khi hết thời gian chờ nên không có lần đổi này. `styles.css` vì vậy khai "Be Vietnam Pro Fallback": Arial, trên Linux là Liberation Sans cùng kích thước, chỉnh bằng `size-adjust` và `ascent-override`/`descent-override` cho khớp Be Vietnam Pro. Số đo bằng Chrome trên một đoạn chữ Anh và Việt ở cỡ 1000 px: bản thường (400 so với Arial) `size-adjust` 107,54%, ascent 92,99%, descent 24,64%; bản đậm (800 so với Arial Bold) 105,96%, 94,37%, 25,01%. Đo trên máy Mac với phông tải chậm thật (`throttlingMethod=devtools`, 2 lượt mỗi bản): không có phông dự phòng này, `/en` dịch 0,111 và 0,122 ở đúng phần tử CI báo; có phông này, cả hai lượt còn 0,029.
 
 Preload không đổi LCP (đo), nên không thêm. Vite đặt file phông vào `dist/client/assets/` cùng tên miền, nên trang không gọi bên thứ ba.
 
@@ -301,7 +301,7 @@ Preload không đổi LCP (đo), nên không thêm. Vite đặt file phông vào
   3. `pnpm typecheck` (`tsc --noEmit`).
   4. `pnpm lint` (`oxlint --deny-warnings`) và `pnpm format:check` (`oxfmt --check`).
   5. `pnpm build`, gồm cắt phông và bước kiểm đầu ra.
-  6. Lighthouse CI (`@lhci/cli`) đo `/` và `/en` qua `tools/ServeDist.ts`, `numberOfRuns: 3`. Script này phục vụ `dist/client` như Vercel: đường dẫn sạch, `404.html`, header của `vercel.json` và nén brotli. Server tĩnh có sẵn của LHCI (`collect.staticDistDir`) chỉ phục vụ trang tiếng Anh ở `/en.html`. Router không biết đường dẫn đó nên dựng trang 404 thay vào, và LCP lên 2,7 s (đo).
+  6. Lighthouse CI (`@lhci/cli`) đo `/` và `/en` qua `tools/serve-dist.ts`, `numberOfRuns: 3`. Script này phục vụ `dist/client` như Vercel: đường dẫn sạch, `404.html`, header của `vercel.json` và nén brotli. Server tĩnh có sẵn của LHCI (`collect.staticDistDir`) chỉ phục vụ trang tiếng Anh ở `/en.html`. Router không biết đường dẫn đó nên dựng trang 404 thay vào, và LCP lên 2,7 s (đo).
      - Phần `assert` đặt bốn hạng mục ở mức `["error", {"minScore": 0.95}]` với `aggregationMethod: "median"`.
      - Phần `assert` thêm ngưỡng số liệu: `largest-contentful-paint` tối đa 2500 ms, `total-blocking-time` tối đa 200 ms, `cumulative-layout-shift` tối đa 0,1. Điểm số trên máy chạy chung có thể dao động, còn ngưỡng số liệu cho biết chỉ số nào hỏng.
      - `upload.target` là `filesystem`, rồi tải kết quả lên làm artifact. Đích `temporary-public-storage` đẩy báo cáo lên kho công khai, nên không dùng.
@@ -312,7 +312,7 @@ Preload không đổi LCP (đo), nên không thêm. Vite đặt file phông vào
   - Vercel, pnpm: Vercel chọn bản pnpm theo `lockfileVersion`, mà `9.0` ứng với pnpm 9 hoặc 10, không đọc được lockfile hai tài liệu của pnpm 12 (lỗi `ERR_PNPM_BROKEN_LOCKFILE` ở lần build đầu). Corepack không dùng được ở đây: theo tài liệu Vercel, `packageManager` phải nằm trong `package.json` ở gốc repo, còn `package.json` của Dấu nằm ở `site/` (log lần build đầu ghi `package.json is missing "packageManager"`), và Corepack là tính năng thử nghiệm của Node. Vì vậy `installCommand` gọi `npx pnpm@<phiên bản>` với phiên bản đọc từ `packageManager`, giữ phiên bản pnpm ở một chỗ. `buildCommand` là `npm run build` để không phụ thuộc pnpm mà Vercel chọn.
   - GitHub Actions: `actions/setup-node` đọc `engines.node` qua `node-version-file`, còn `pnpm/action-setup` đọc `packageManager` khi không có `version`.
 - **Lint: oxlint 1.95.0.** Cấu hình `.oxlintrc.json` bật plugin `react`, `typescript` và `jsx-a11y`. File này có `ignorePatterns: ["src/routeTree.gen.ts"]`. `--deny-warnings` biến cảnh báo thành lỗi (đo: một `<img>` thiếu `alt` làm lệnh thoát mã 1).
-- **Format: oxfmt 0.80.0.** Cấu hình `.oxfmtrc.json` có `ignorePatterns: ["src/routeTree.gen.ts", "src/data/*.json"]` (file dữ liệu do script phát hành và người viết test ghi, không theo định dạng của oxfmt) và `sortTailwindcss: { "stylesheet": "./src/Styles.css" }`.
+- **Format: oxfmt 0.80.0.** Cấu hình `.oxfmtrc.json` có `ignorePatterns: ["src/routeTree.gen.ts", "src/data/*.json"]` (file dữ liệu do script phát hành và người viết test ghi, không theo định dạng của oxfmt) và `sortTailwindcss: { "stylesheet": "./src/styles.css" }`.
   - Đo: `stylesheet` cho oxfmt đọc token trong `@theme`, nên `text-ink zzz-unknown p-4 bg-paper flex mt-2` thành `zzz-unknown mt-2 flex bg-paper p-4 text-ink`. Khi không có `stylesheet`, oxfmt coi `bg-paper` và `text-ink` là class lạ và để chúng ở đầu.
   - oxfmt còn dưới 1.0, nên phiên bản ghim chính xác và cập nhật qua Dependabot như các gói khác.
 - **Cập nhật phụ thuộc: Dependabot.** Theo tài liệu GitHub, Dependabot hỗ trợ pnpm từ bản 7 tới bản 12. File `.github/dependabot.yml` có hai mục:
@@ -320,8 +320,8 @@ Preload không đổi LCP (đo), nên không thêm. Vite đặt file phông vào
   - `github-actions` cho `/`.
 - **Phiên bản chính xác.** `package.json` ghim phiên bản chính xác, vì TanStack Start ra bản thường xuyên (mục 7) và các gói `@tanstack/start-*` đi theo cặp.
 - **`.gitignore`.** Thêm `site/node_modules/`, `site/dist/`, `site/src/fonts/`, `site/.tanstack/`, `site/.lighthouseci/` và `site/.vercel/`. Commit `src/routeTree.gen.ts`, theo FAQ của TanStack Router.
-- **Tên file.** Tên file mã và dữ liệu theo quy ước chung của repo (`CLAUDE.md` gốc, mục "Quy ước mã nguồn"): PascalCase, kể cả module không phải thành phần và bước build (`Head.ts`, `SiteData.ts`, `SubsetFonts.ts`, `TypingExamples.json`). Thành phần React mỗi file một thành phần cùng tên (`DownloadButton.tsx`). Tên do công cụ hay URL quy định giữ nguyên: tệp cấu hình, `router.tsx` và tệp route của TanStack Router (`__root.tsx`, `{-$locale}/index.tsx`, `not-found.tsx`, vì tên tệp route là đường dẫn), `subset-font.d.ts` (tên gói npm), `vi.ts` và `en.ts` (mã ngôn ngữ), `appcast.xml` và mọi file trong `public/` (tên là địa chỉ URL).
-- **Import.** Mã trong `site/` import qua alias trong mục `imports` của `package.json`, không dùng đường dẫn tương đối và không ghi đuôi `.ts`: `#…` trỏ tới `src/` (ví dụ `#i18n/Locale`), `#tools/…` trỏ tới `tools/`, `#site/…` trỏ tới gốc `site/`, ví dụ `#site/appcast.xml` cho feed. Feed dùng mẫu có `*` chứ không dùng khoá cố định, vì server dev so cả chuỗi `#appcast.xml?raw` với khoá nên không khớp (đo bằng `pnpm dev`). Đích của `#*` là mảng `["./src/*", "./src/*.ts", "./src/*.tsx"]`. Vite và Vitest khớp đích đầu rồi tự dò đuôi. TypeScript không dò đuôi cho đích của `imports` (đo bằng `tsc --traceResolution`), nên nó bỏ qua đích đầu và lấy đích có đuôi; vì vậy `tsconfig.json` không cần `paths`. `#tools/*` ghi sẵn đuôi `.ts` trong đích, vì các bước trong `tools/` chạy thẳng bằng Node và Node không dò đuôi. Test chạy bằng Vitest, vì test nạp mã của `src/`. File dữ liệu của app nằm ngoài gói `site/` nên vẫn import bằng đường dẫn tương đối: đích của `imports` không ra ngoài gói được.
+- **Tên file.** Tên file theo quy ước chung của repo (`CLAUDE.md` gốc, mục "Quy ước mã nguồn"). Mỗi file thành phần React chứa một thành phần cùng tên (`DownloadButton.tsx`); riêng `Icons.tsx` gom các biểu tượng. Test mang tên module nó kiểm (`viet-qr.test.ts`). Tên do công cụ hay URL quy định giữ nguyên: tệp cấu hình, `router.tsx` và tệp route của TanStack Router (`__root.tsx`, `{-$locale}/index.tsx`, `not-found.tsx`, vì tên tệp route là đường dẫn), `subset-font.d.ts` (tên gói npm), `vi.ts` và `en.ts` (mã ngôn ngữ), `appcast.xml` và mọi file trong `public/` (tên là địa chỉ URL).
+- **Import.** Mã trong `site/` import qua alias trong mục `imports` của `package.json`, không dùng đường dẫn tương đối và không ghi đuôi `.ts`: `#…` trỏ tới `src/` (ví dụ `#i18n/locale`), `#tools/…` trỏ tới `tools/`, `#site/…` trỏ tới gốc `site/`, ví dụ `#site/appcast.xml` cho feed. Feed dùng mẫu có `*` chứ không dùng khoá cố định, vì server dev so cả chuỗi `#appcast.xml?raw` với khoá nên không khớp (đo bằng `pnpm dev`). Đích của `#*` là mảng `["./src/*", "./src/*.ts", "./src/*.tsx"]`. Vite và Vitest khớp đích đầu rồi tự dò đuôi. TypeScript không dò đuôi cho đích của `imports` (đo bằng `tsc --traceResolution`), nên nó bỏ qua đích đầu và lấy đích có đuôi; vì vậy `tsconfig.json` không cần `paths`. `#tools/*` ghi sẵn đuôi `.ts` trong đích, vì các bước trong `tools/` chạy thẳng bằng Node và Node không dò đuôi. Test chạy bằng Vitest, vì test nạp mã của `src/`. File dữ liệu của app nằm ngoài gói `site/` nên vẫn import bằng đường dẫn tương đối: đích của `imports` không ra ngoài gói được.
 
 ## 6. Tương tác nhỏ
 
@@ -332,7 +332,7 @@ Ba tương tác viết thành thành phần React.
   - Safari trên iPad mặc định ở chế độ máy tính. Khi đó chuỗi User-Agent giống Safari trên macOS (blog WebKit, Safari 13). Mã WebKit (`WebPageProxyIOS.mm`) đặt `navigator.platform` là `"MacIntel"`.
   - Mã WebKit (`Navigator::maxTouchPoints`) trả về 5 trên thiết bị cảm ứng iOS và 0 trên Mac, nên `maxTouchPoints > 1` tách được iPad ra.
   - Thứ tự kiểm: nếu có `userAgentData` thì dùng `platform === 'macOS'`. Nếu không có, máy là Mac khi chuỗi User-Agent có `Macintosh` và `maxTouchPoints < 2`.
-  - HTML dựng sẵn luôn ở trạng thái "máy Mac", vì đó là trạng thái của người tải thật. HTML chứa cả hai trạng thái. Một script nhỏ trong `<head>` (`src/components/Platform.ts`) đặt `data-platform="other"` lên `<html>` trước lần vẽ đầu. CSS theo thuộc tính đó chọn trạng thái để hiện. Trên điện thoại, câu "Dấu chỉ chạy trên Mac…" nằm ngay dưới nút ở hero, trong màn hình đầu. Nếu câu đó chèn vào sau khi hydrate, hoạt ảnh bên dưới bị đẩy xuống (suy luận). Khi quyết định trước lần vẽ đầu, CLS là 0 ở cả hai trang với cấu hình điện thoại của Lighthouse (đo).
+  - HTML dựng sẵn luôn ở trạng thái "máy Mac", vì đó là trạng thái của người tải thật. HTML chứa cả hai trạng thái. Một script nhỏ trong `<head>` (`src/components/platform.ts`) đặt `data-platform="other"` lên `<html>` trước lần vẽ đầu. CSS theo thuộc tính đó chọn trạng thái để hiện. Trên điện thoại, câu "Dấu chỉ chạy trên Mac…" nằm ngay dưới nút ở hero, trong màn hình đầu. Nếu câu đó chèn vào sau khi hydrate, hoạt ảnh bên dưới bị đẩy xuống (suy luận). Khi quyết định trước lần vẽ đầu, CLS là 0 ở cả hai trang với cấu hình điện thoại của Lighthouse (đo).
   - Trang chỉ đọc các giá trị này trên máy người đọc, không gửi đi và không lưu lại.
 - **Nút sao chép.** Dùng `navigator.clipboard.writeText` (MDN: "Baseline: Widely available" từ tháng 3/2020, chỉ chạy trong secure context). Nút bắt lỗi `NotAllowedError` để không hỏng. Một vùng `aria-live="polite"` báo "Đã sao chép liên kết" cho trình đọc màn hình.
 - **Đổi ngôn ngữ.** Dùng liên kết thường (mục 2). Liên kết này cũng là cách `crawlLinks` tìm ra trang tiếng Anh lúc prerender.
@@ -379,17 +379,17 @@ Mọi ô số liệu và lời hứa trên trang ([`docs/internal/Website.md`](.
 | Ô trên trang | Nguồn | Ai ghi, khi nào |
 |---|---|---|
 | Phiên bản, ngày phát hành, dung lượng, địa chỉ tải DMG | Mục đã chọn trong `site/appcast.xml`: `sparkle:shortVersionString` và tiêu đề, `pubDate`, `length` và `url` của `enclosure` | Bước "Công bố" (đã có) |
-| SHA-256 của DMG | `site/src/data/Checksums.json`, khoá là `sparkle:version` của mục | `build-release.sh` ghi file này thành tài sản của bản nháp. Bước "Công bố" commit nó cùng `appcast.xml`. Appcast không có SHA-256, chỉ có chữ ký EdDSA. |
-| Lệnh Homebrew và nút "Sao chép" của nó | `site/src/data/Distribution.json`, trường `homebrewCask` (mặc định `false`) | Commit đổi sang `true` khi cask có thật trong `codefastlabs/homebrew-tap` (D6 (Phát hành)) |
-| Nút "Ủng hộ qua GitHub Sponsors" và dòng chú thích của nó | `site/src/data/Distribution.json`, trường `githubSponsors` (mặc định `false`) | Commit đổi sang `true` khi tài khoản Sponsors của `codefastlabs` nhận ủng hộ (D39 (Ủng hộ dự án)) |
-| Mã VietQR, người nhận, ngân hàng | `site/src/data/Distribution.json`, trường `vietQR` (người nhận, ngân hàng, mã ngân hàng, số tài khoản, mã dịch vụ). Trang dựng mã từ các trường này (`site/src/data/VietQR.ts`) và vẽ ngay khi tạo trước, nên không có ảnh mã nào nằm trong repo | Người bảo trì, khi đổi tài khoản nhận (D39 (Ủng hộ dự án)) |
-| Trạng thái mục tiêu tài khoản Apple | `site/src/data/Distribution.json`, trường `appleDeveloperAccount` (`fundraising`, hoặc `funded` kèm `registeredOn`) | Người bảo trì, khi đã đủ tiền và đã đăng ký tài khoản (D39) |
-| Số ca test engine | `site/src/data/Measurements.json`, trường `engineTests` (số ca, commit, ngày) | Bước chạy bài tải nặng của quy trình phát hành |
-| p99 thời gian xử lý một phím có thay chữ, bộ nhớ RSS | `site/src/data/Measurements.json`, trường `heavyLoad` (p99 ms, RSS MB, ngưỡng 20 ms và 96 MB, bản dựng, máy, phiên bản macOS, ngày, commit, `apps` là tên ngắn của các ứng dụng đã gõ thử như "Chrome" hay "VS Code"), theo D42 (Ngưỡng hiệu năng) | Bước chạy bài tải nặng ghi file này thay cho nhật ký `docs/internal/Progress.md` |
+| SHA-256 của DMG | `site/src/data/checksums.json`, khoá là `sparkle:version` của mục | `build-release.sh` ghi file này thành tài sản của bản nháp. Bước "Công bố" commit nó cùng `appcast.xml`. Appcast không có SHA-256, chỉ có chữ ký EdDSA. |
+| Lệnh Homebrew và nút "Sao chép" của nó | `site/src/data/distribution.json`, trường `homebrewCask` (mặc định `false`) | Commit đổi sang `true` khi cask có thật trong `codefastlabs/homebrew-tap` (D6 (Phát hành)) |
+| Nút "Ủng hộ qua GitHub Sponsors" và dòng chú thích của nó | `site/src/data/distribution.json`, trường `githubSponsors` (mặc định `false`) | Commit đổi sang `true` khi tài khoản Sponsors của `codefastlabs` nhận ủng hộ (D39 (Ủng hộ dự án)) |
+| Mã VietQR, người nhận, ngân hàng | `site/src/data/distribution.json`, trường `vietQR` (người nhận, ngân hàng, mã ngân hàng, số tài khoản, mã dịch vụ). Trang dựng mã từ các trường này (`site/src/data/viet-qr.ts`) và vẽ ngay khi tạo trước, nên không có ảnh mã nào nằm trong repo | Người bảo trì, khi đổi tài khoản nhận (D39 (Ủng hộ dự án)) |
+| Trạng thái mục tiêu tài khoản Apple | `site/src/data/distribution.json`, trường `appleDeveloperAccount` (`fundraising`, hoặc `funded` kèm `registeredOn`) | Người bảo trì, khi đã đủ tiền và đã đăng ký tài khoản (D39) |
+| Số ca test engine | `site/src/data/measurements.json`, trường `engineTests` (số ca, commit, ngày) | Bước chạy bài tải nặng của quy trình phát hành |
+| p99 thời gian xử lý một phím có thay chữ, bộ nhớ RSS | `site/src/data/measurements.json`, trường `heavyLoad` (p99 ms, RSS MB, ngưỡng 20 ms và 96 MB, bản dựng, máy, phiên bản macOS, ngày, commit, `apps` là tên ngắn của các ứng dụng đã gõ thử như "Chrome" hay "VS Code"), theo D42 (Ngưỡng hiệu năng) | Bước chạy bài tải nặng ghi file này thay cho nhật ký `docs/internal/Progress.md` |
 | Số ứng dụng đã đo, danh sách ứng dụng đã kiểm chứng gõ đúng, ứng dụng mang nhãn "Đề xuất" | `Apps/Dau/Resources/CompatibilityList.json`, file app đọc qua `CompatibilityList.bundled()` | Phiên đo tương thích. Trang đọc các trường `measured`, `inPlaceCorrect` và `measuredMacOS` của từng mục, cùng danh sách `webApps` cho trang web đã đo (không có bundle ID). `init(from:)` của `CompatibilityList` chỉ đọc theo các khoá nó khai báo, nên thêm trường không đổi hành vi của app (đọc mã). |
 | Tên người ủng hộ | `Apps/Dau/Resources/Supporters.json`, một file cho app, trang và ghi chú phát hành theo D39 | Người duy trì, khi người ủng hộ đồng ý |
-| Tiền ủng hộ đã dùng vào việc gì | `site/src/data/Expenses.json` (ngày, khoản chi, số tiền), chỉ ghi khoản đã chi (D39) | Người duy trì, khi đã chi |
-| Ví dụ chữ trong mô hình minh hoạ | `site/src/data/TypingExamples.json` (chuỗi phím, kiểu gõ, chữ mong đợi) | Người viết trang. Một test engine mới (`WebsiteExamplesTests`) đọc cùng file này và kiểm engine gõ ra đúng chữ đó, như `ExternalCasesTests` đọc file trong `docs/internal/research/`. Ví dụ trên trang và engine không thể lệch nhau. |
+| Tiền ủng hộ đã dùng vào việc gì | `site/src/data/expenses.json` (ngày, khoản chi, số tiền), chỉ ghi khoản đã chi (D39) | Người duy trì, khi đã chi |
+| Ví dụ chữ trong mô hình minh hoạ | `site/src/data/typing-examples.json` (chuỗi phím, kiểu gõ, chữ mong đợi) | Người viết trang. Một test engine mới (`WebsiteExamplesTests`) đọc cùng file này và kiểm engine gõ ra đúng chữ đó, như `ExternalCasesTests` đọc file trong `docs/internal/research/`. Ví dụ trên trang và engine không thể lệch nhau. |
 
 **Luật chọn mục appcast** (D6, D7 (Cập nhật và loại bản dựng)):
 
@@ -410,19 +410,19 @@ site/
 ├─ lighthouserc.json        # mục 5
 ├─ public/                  # chép nguyên vào đầu ra: favicon, ảnh Open Graph, robots.txt
 ├─ tools/                   # bước build viết bằng TypeScript, chạy bằng Node
-│  ├─ SubsetFonts.ts        # cắt phông theo mọi nguồn chữ, chạy trước vite build (mục 4)
-│  └─ VerifyOutput.ts       # kiểm đầu ra, chèn CSP, xoá lastmod và pages.json (mục 3)
+│  ├─ subset-fonts.ts        # cắt phông theo mọi nguồn chữ, chạy trước vite build (mục 4)
+│  └─ verify-output.ts       # kiểm đầu ra, chèn CSP, xoá lastmod và pages.json (mục 3)
 └─ src/
    ├─ router.tsx            # createRouter, trailingSlash: 'never'
    ├─ routeTree.gen.ts      # plugin sinh, có commit
-   ├─ Styles.css            # @import 'tailwindcss', @theme, nạp fonts/Fonts.css
+   ├─ styles.css            # @import 'tailwindcss', @theme, nạp fonts/Fonts.css
    ├─ fonts/                # phông đã cắt, sinh lúc build, nằm trong .gitignore
-   ├─ data/                 # Checksums.json, Distribution.json, Measurements.json, Expenses.json, TypingExamples.json
+   ├─ data/                 # checksums.json, distribution.json, measurements.json, expenses.json, typing-examples.json
    ├─ i18n/
    │  ├─ vi.ts              # bản gốc, định nghĩa kiểu Messages
    │  ├─ en.ts              # satisfies Messages
-   │  ├─ Locale.ts          # 'vi' | 'en' từ tham số đường dẫn
-   │  └─ Head.ts            # localizedHead: canonical, alternate, Open Graph theo đường dẫn
+   │  ├─ locale.ts          # 'vi' | 'en' từ tham số đường dẫn
+   │  └─ head.ts            # localizedHead: canonical, alternate, Open Graph theo đường dẫn
    ├─ routes/
    │  ├─ __root.tsx         # <html lang>, head chung, nạp CSS, notFoundComponent
    │  ├─ {-$locale}/index.tsx   # trang tải về: / và /en

@@ -4,7 +4,7 @@ import { AddMarks } from "#models/AddMarks";
 import { ForeignWords } from "#models/ForeignWords";
 import { PartOfMacOS } from "#models/PartOfMacOS";
 import { PerApp } from "#models/PerApp";
-import type { SectionProps } from "#sections/Context";
+import type { SectionProps } from "#sections/context";
 
 function Card({ model, title, text }: { model: ReactNode; title: string; text: string }) {
   return (

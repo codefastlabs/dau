@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { Section, SectionHeading } from "#components/SectionHeading";
-import { typingExample } from "#data/Examples";
-import { verifiedApps, verifiedMacOS } from "#data/SiteData";
-import { format, joinList } from "#i18n/Locale";
-import type { SectionProps } from "#sections/Context";
+import { typingExample } from "#data/examples";
+import { verifiedApps, verifiedMacOS } from "#data/site-data";
+import { format, joinList } from "#i18n/locale";
+import type { SectionProps } from "#sections/context";
 
 const markExample = typingExample("faq-vni-lan");
 const digitExample = typingExample("faq-vni-double-digit");

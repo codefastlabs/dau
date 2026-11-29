@@ -1,5 +1,5 @@
-import { suggestedApps } from "#data/SiteData";
-import { format, type Locale } from "#i18n/Locale";
+import { suggestedApps } from "#data/site-data";
+import { format, type Locale } from "#i18n/locale";
 import type { Messages } from "#i18n/vi";
 
 // Two apps that type correctly in place, then every app labelled "Đề xuất" in the

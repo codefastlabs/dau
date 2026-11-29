@@ -6,7 +6,7 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import subsetFont from "subset-font";
-import { charsetFile, fontsDir, pageCharacters } from "#tools/TextSources";
+import { charsetFile, fontsDir, pageCharacters } from "#tools/text-sources";
 
 /** The five weights the artboards use. */
 const weights = [400, 500, 600, 700, 800];

@@ -5,14 +5,14 @@
 import compatibilityFile from "../../../Apps/Dau/Resources/CompatibilityList.json" with { type: "json" };
 import supportersFile from "../../../Apps/Dau/Resources/Supporters.json" with { type: "json" };
 import appcastXml from "#site/appcast.xml?raw";
-import type { Locale } from "#i18n/Locale";
-import { releasesUrl } from "#Links";
-import type { VietQRAccount } from "#data/VietQR";
-import { parseAppcast, selectItem, type AppcastItem } from "#data/Appcast";
-import checksums from "#data/Checksums.json" with { type: "json" };
-import distribution from "#data/Distribution.json" with { type: "json" };
-import expensesFile from "#data/Expenses.json" with { type: "json" };
-import measurementsFile from "#data/Measurements.json" with { type: "json" };
+import type { Locale } from "#i18n/locale";
+import { releasesUrl } from "#links";
+import type { VietQRAccount } from "#data/viet-qr";
+import { parseAppcast, selectItem, type AppcastItem } from "#data/appcast";
+import checksums from "#data/checksums.json" with { type: "json" };
+import distribution from "#data/distribution.json" with { type: "json" };
+import expensesFile from "#data/expenses.json" with { type: "json" };
+import measurementsFile from "#data/measurements.json" with { type: "json" };
 
 export interface HeavyLoad {
   /** The build number of a released build; null for a run on a commit that was not released. */

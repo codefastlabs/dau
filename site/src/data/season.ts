@@ -1,7 +1,7 @@
 // Which seasonal theme the support card wears on a given day (D39; docs/internal/Website.md, section 10).
-// The windows and the days of mùng 1 Tết are data (Seasons.json); the code computes no lunar dates.
+// The windows and the days of mùng 1 Tết are data (seasons.json); the code computes no lunar dates.
 
-import seasonsFile from "#data/Seasons.json" with { type: "json" };
+import seasonsFile from "#data/seasons.json" with { type: "json" };
 
 export type Season = "christmas" | "newYear" | "tet";
 

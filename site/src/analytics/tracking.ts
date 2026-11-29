@@ -6,7 +6,7 @@ import { defineEventCatalog } from "@codefast/tracking/core/event-catalog";
 import { createVercelAnalyticsDestination } from "@codefast/tracking/destinations/vercel-analytics";
 import { inject } from "@vercel/analytics";
 import * as v from "valibot";
-import { siteHostname } from "#Links";
+import { siteHostname } from "#links";
 
 const locale = v.picklist(["vi", "en"]);
 

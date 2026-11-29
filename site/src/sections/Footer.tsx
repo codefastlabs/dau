@@ -1,6 +1,6 @@
 import { AppIcon } from "#components/AppIcon";
-import { issuesUrl, releasesUrl, repositoryUrl } from "#Links";
-import type { SectionProps } from "#sections/Context";
+import { issuesUrl, releasesUrl, repositoryUrl } from "#links";
+import type { SectionProps } from "#sections/context";
 
 const link = "text-paper no-underline";
 

@@ -1,8 +1,8 @@
 import { encode } from "uqr";
 import { useId, useMemo, useState } from "react";
-import { iconShapes } from "#data/AppIconMark";
-import { inkColor, paperColor, qrScene, type QrScene } from "#data/QrStyle";
-import { vietQR } from "#data/SiteData";
+import { iconShapes } from "#data/app-icon-mark";
+import { inkColor, paperColor, qrScene, type QrScene } from "#data/qr-style";
+import { vietQR } from "#data/site-data";
 import {
   buildVietQRPayload,
   maxAmountDigits,
@@ -10,8 +10,8 @@ import {
   normalizeNote,
   parseAmount,
   sanitizeAmountText,
-} from "#data/VietQR";
-import type { Locale } from "#i18n/Locale";
+} from "#data/viet-qr";
+import type { Locale } from "#i18n/locale";
 import type { Messages } from "#i18n/vi";
 
 const chipAmounts = [20_000, 50_000, 100_000, 200_000] as const;

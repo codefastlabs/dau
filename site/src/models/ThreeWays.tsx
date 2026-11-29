@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { keyCaps, typingExample, typingFrames } from "#data/Examples";
+import { keyCaps, typingExample, typingFrames } from "#data/examples";
 import type { Messages } from "#i18n/vi";
 import { TypingDemo } from "#models/Frames";
 

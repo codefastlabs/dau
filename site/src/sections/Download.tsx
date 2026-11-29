@@ -1,13 +1,13 @@
-import { track } from "#analytics/Tracking";
+import { track } from "#analytics/tracking";
 import { AppIcon } from "#components/AppIcon";
 import { CopyButton } from "#components/CopyButton";
 import { DownloadIcon, LinkIcon } from "#components/Icons";
 import type { ReactNode } from "react";
-import { checksum, downloadUrl, homebrewCask, offeredBuild } from "#data/SiteData";
-import { format } from "#i18n/Locale";
-import { homebrewCommand, releasesUrl } from "#Links";
-import type { SectionProps } from "#sections/Context";
-import { formatDate, formatMegabytes } from "#sections/Formatting";
+import { checksum, downloadUrl, homebrewCask, offeredBuild } from "#data/site-data";
+import { format } from "#i18n/locale";
+import { homebrewCommand, releasesUrl } from "#links";
+import type { SectionProps } from "#sections/context";
+import { formatDate, formatMegabytes } from "#sections/formatting";
 
 /** Renders the `**bold**` runs of a dictionary string as <strong>. */
 function emphasize(text: string): ReactNode[] {

@@ -1,12 +1,12 @@
 import { Section, SectionHeading } from "#components/SectionHeading";
 import { SeasonBand } from "#components/SeasonBand";
 import { VietQRCard } from "#components/VietQRCard";
-import { dayInVietnam, seasonOn, type Season } from "#data/Season";
+import { dayInVietnam, seasonOn, type Season } from "#data/season";
 import { useSyncExternalStore } from "react";
-import { appleDeveloperAccount, expenses, githubSponsors, supporters } from "#data/SiteData";
-import { sponsorsUrl } from "#Links";
-import type { SectionProps } from "#sections/Context";
-import { formatDate } from "#sections/Formatting";
+import { appleDeveloperAccount, expenses, githubSponsors, supporters } from "#data/site-data";
+import { sponsorsUrl } from "#links";
+import type { SectionProps } from "#sections/context";
+import { formatDate } from "#sections/formatting";
 
 /** The theme for today in Vietnam, chosen in the browser: the prerendered page has none. */
 function useSeason(): Season | undefined {

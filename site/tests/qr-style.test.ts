@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { encode } from "uqr";
 import { test } from "vitest";
-import { iconShapes } from "#data/AppIconMark";
-import distribution from "#data/Distribution.json" with { type: "json" };
-import { qrScene, quietZoneModules } from "#data/QrStyle";
-import { buildVietQRPayload } from "#data/VietQR";
+import { iconShapes } from "#data/app-icon-mark";
+import distribution from "#data/distribution.json" with { type: "json" };
+import { qrScene, quietZoneModules } from "#data/qr-style";
+import { buildVietQRPayload } from "#data/viet-qr";
 
 const matrix = encode(buildVietQRPayload(distribution.vietQR, { amountVnd: 50_000 }), {
   ecc: "H",

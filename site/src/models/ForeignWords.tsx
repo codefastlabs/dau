@@ -1,4 +1,4 @@
-import { keyCaps, typingExample, typingFrames } from "#data/Examples";
+import { keyCaps, typingExample, typingFrames } from "#data/examples";
 import { TypingDemo } from "#models/Frames";
 
 const windows = typingExample("foreign-windows");

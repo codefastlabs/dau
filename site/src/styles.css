@@ -61,7 +61,7 @@
   line-gap-override: 0%;
 }
 
-/* Set before first paint by the platform check in the document head (components/Platform.ts):
+/* Set before first paint by the platform check in the document head (components/platform.ts):
    the page offers the download on a Mac and the copy-link button elsewhere. */
 @custom-variant non-mac (&:where([data-platform="other"], [data-platform="other"] *));
 

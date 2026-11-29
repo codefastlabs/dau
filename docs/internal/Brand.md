@@ -9,8 +9,8 @@ Tài liệu này ghi biểu tượng, logo chữ, màu, phông và các file nh�
 - Bản sao phẳng cho README và web là `Resources/Brand/AppIcon.svg` và `AppIconDev.svg`, do cùng script sinh ra.
 - Ảnh xem trước GitHub là `Resources/Brand/github-preview.png`, cỡ 1280 × 640, xuất từ artboard bằng `scripts/assets/export-github-preview.sh`. Script không dùng bản chụp trong `docs/canvas/`, vì canvas đặt `@import` phông sau các luật CSS khác nên bản chụp dùng phông thay thế chứ không phải Be Vietnam Pro. Ảnh tải lên ở Settings › Social preview của repo.
 - Ảnh template thanh menu hiện là bản tạm `Apps/DauInputMethod/Resources/ModeVietnamese.tiff`, sinh bằng `scripts/assets/make-mode-icons.sh`.
-- Nền cửa sổ DMG gồm `Resources/Brand/DmgBackground.png` (640 × 400) và `DmgBackground@2x.png` (1280 × 800). `scripts/assets/make-dmg-background.sh` vẽ hai ảnh này theo artboard "Cửa sổ ảnh đĩa DMG". Ảnh chỉ có màu Giấy và một mũi tên Mực mờ, không có biểu tượng và không có chữ, vì Finder tự vẽ những thứ đó. Cỡ cửa sổ, cỡ biểu tượng và toạ độ hai biểu tượng ghi ở đầu script. `scripts/release/build-release.sh` ghép hai ảnh thành một file TIFF nhiều độ phân giải bằng `tiffutil -cathidpicheck`, nên repo không giữ file TIFF.
-- Favicon (`favicon.svg`, `favicon.ico`), `apple-touch-icon.png` và hai ảnh Open Graph nằm ở `site/public/`. `node site/tools/ExportImages.ts` xuất chúng: favicon lấy từ `Resources/Brand/AppIcon.svg`, bỏ lề và bóng để mặt biểu tượng phủ kín ô vuông; ảnh Open Graph chụp artboard `OgImage.dc.html` và `OgImageEn.dc.html` bằng Chrome headless với Be Vietnam Pro của Fontsource, nên không cần mạng.
+- Nền cửa sổ DMG gồm `Resources/Brand/dmg-background.png` (640 × 400) và `dmg-background@2x.png` (1280 × 800). `scripts/assets/make-dmg-background.sh` vẽ hai ảnh này theo artboard "Cửa sổ ảnh đĩa DMG". Ảnh chỉ có màu Giấy và một mũi tên Mực mờ, không có biểu tượng và không có chữ, vì Finder tự vẽ những thứ đó. Cỡ cửa sổ, cỡ biểu tượng và toạ độ hai biểu tượng ghi ở đầu script. `scripts/release/build-release.sh` ghép hai ảnh thành một file TIFF nhiều độ phân giải bằng `tiffutil -cathidpicheck`, nên repo không giữ file TIFF.
+- Favicon (`favicon.svg`, `favicon.ico`), `apple-touch-icon.png` và hai ảnh Open Graph nằm ở `site/public/`. `node site/tools/export-images.ts` xuất chúng: favicon lấy từ `Resources/Brand/AppIcon.svg`, bỏ lề và bóng để mặt biểu tượng phủ kín ô vuông; ảnh Open Graph chụp artboard `OgImage.dc.html` và `OgImageEn.dc.html` bằng Chrome headless với Be Vietnam Pro của Fontsource, nên không cần mạng.
 
 ## Mockup
 
@@ -84,7 +84,7 @@ App dùng màu và phông của hệ thống (D9). Bảng màu này dành cho bi
 | `og-image.png` | 1200×630 | `og:image`, `twitter:image` cho link chia sẻ trên Zalo, Messenger, Slack, iMessage, X |
 | `og-image-en.png` | 1200×630 | Như `og-image.png`, cho bản tiếng Anh `/en` của trang (artboard "Ảnh chia sẻ Open Graph 1200×630 (tiếng Anh)") |
 | GitHub social preview: `Resources/Brand/github-preview.png` | 1280×640 | Settings › Social preview của repo |
-| Nền DMG: `Resources/Brand/DmgBackground.png`, `DmgBackground@2x.png` | 640×400 và 1280×800 | File DMG phát hành |
+| Nền DMG: `Resources/Brand/dmg-background.png`, `dmg-background@2x.png` | 640×400 và 1280×800 | File DMG phát hành |
 
 ## Thẻ cho website
 Website dùng các thẻ `<title>Dấu – Bộ gõ tiếng Việt cho macOS</title>`, `meta description`, `og:title`, `og:description`, `og:image`, `og:locale=vi_VN` và `twitter:card=summary_large_image`. Mô tả và tiêu đề không chứa lời hứa chưa kiểm chứng (N5 (Chỉ hứa điều đã kiểm chứng)).

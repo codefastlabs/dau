@@ -3,7 +3,7 @@
 // both draw this scene, so they cannot differ. Error correction H (30% of the code) covers the
 // modules the icon hides.
 
-import { plateOrigin, plateSide } from "#data/AppIconMark";
+import { plateOrigin, plateSide } from "#data/app-icon-mark";
 
 export const quietZoneModules = 4;
 const finderModules = 7;

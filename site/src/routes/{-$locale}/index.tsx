@@ -1,7 +1,7 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { localizedHead } from "#i18n/Head";
-import { localeFromParam, localizedPath, messagesFor } from "#i18n/Locale";
-import { siteOrigin } from "#Links";
+import { localizedHead } from "#i18n/head";
+import { localeFromParam, localizedPath, messagesFor } from "#i18n/locale";
+import { siteOrigin } from "#links";
 import { Contribute } from "#sections/Contribute";
 import { Download } from "#sections/Download";
 import { Faq } from "#sections/Faq";

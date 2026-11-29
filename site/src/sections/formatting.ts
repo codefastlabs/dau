@@ -1,5 +1,5 @@
-import type { HeavyLoad } from "#data/SiteData";
-import { format, type Locale } from "#i18n/Locale";
+import type { HeavyLoad } from "#data/site-data";
+import { format, type Locale } from "#i18n/locale";
 import type { Messages } from "#i18n/vi";
 
 // Dates are calendar days written in the data files; formatting in UTC keeps the prerendered

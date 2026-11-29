@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Offline self-test of the appcast channel logic (scripts/lib/appcast.sh, check-appcast.sh --beta and --promoted) and of the Checksums.json merge (scripts/lib/checksums.sh).
+# Offline self-test of the appcast channel logic (scripts/lib/appcast.sh, check-appcast.sh --beta and --promoted) and of the checksums.json merge (scripts/lib/checksums.sh).
 # Side effects: builds (build/appcast-test, deleted when it ends; no network, no signing)
 # Uses a hand-made appcast in the shape generate_appcast writes (one element per line, no final
 # newline), never a real key or archive. What it covers: the beta item is found by tag (beta.1 is
@@ -104,7 +104,7 @@ expect "mất một mục cũ thì lỗi" 1 $check --beta v0.1.0-beta.11 --appca
 expect "số build trùng mục cũ thì lỗi" 1 $check --beta v0.1.0-beta.11 --appcast $dir/dup-build.xml --base $before
 expect "mục đầu không phải của tag thì lỗi" 1 $check --beta v0.1.0-beta.1 --appcast $dir/new-ok.xml
 
-# --- Checksums.json (scripts/lib/checksums.sh) ---
+# --- checksums.json (scripts/lib/checksums.sh) ---
 [[ $(appcast_item_version $before v0.1.0-beta.10) == 100 ]] && log_ok "sparkle:version của mục beta.10 là 100" \
   || { log_error "appcast_item_version beta.10"; fails=$(( fails + 1 )); }
 expect "tag không có mục thì appcast_item_version lỗi" 1 appcast_item_version $before v9.9.9-beta.1
@@ -124,6 +124,8 @@ same "merge giữ mục cũ, khoá xếp theo số, thụt 2 dấu cách, có xu
 checksums_merge $dir/cs-two.json 1230 $fake_sha > $dir/cs-again.json
 same "merge cùng số, cùng SHA-256 thì không đổi gì" $dir/cs-two.json $dir/cs-again.json
 expect "merge cùng số build, SHA-256 khác thì lỗi" 1 checksums_merge $dir/cs-two.json 1230 deadbeef
-[[ $(checksums_from_ref no-such-ref) == '{}' ]] && log_ok "ref không có file thì ra {}" || { log_error "checksums_from_ref"; fails=$(( fails + 1 )); }
+[[ $(checksums_from_ref no-such-ref) == '{}' ]] && log_ok "ref không tồn tại thì ra {}" || { log_error "checksums_from_ref"; fails=$(( fails + 1 )); }
+expect "ref có thật mà thiếu file thì lỗi" 1 checksums_from_ref "$(git -C $DAU_ROOT rev-list --max-parents=0 HEAD | head -1)"
+[[ $(checksums_from_ref HEAD | jq -r 'type') == object ]] && log_ok "ref có file thì đọc được" || { log_error "checksums_from_ref HEAD"; fails=$(( fails + 1 )); }
 (( fails == 0 )) || log_die "$fails ca không đạt."
 log_done "Mọi ca đạt"

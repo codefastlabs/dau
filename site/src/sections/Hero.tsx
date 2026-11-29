@@ -1,8 +1,8 @@
 import { DownloadButton } from "#components/DownloadButton";
 import { DownloadIcon } from "#components/Icons";
-import { repositoryUrl } from "#Links";
+import { repositoryUrl } from "#links";
 import { TonePlacement } from "#models/TonePlacement";
-import type { SectionProps } from "#sections/Context";
+import type { SectionProps } from "#sections/context";
 
 /** 2. Hero: the one idea of the page, the main buttons and the typing animation. */
 export function Hero({ messages, pageUrl }: SectionProps) {

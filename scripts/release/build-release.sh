@@ -63,7 +63,7 @@
 # Signed Personal mode skips only the export, the DMG signature, notarize and staple.
 #
 # Output in --out: Dau-<version>.dmg (signed) or Dau-<version>-dev-unsigned.dmg,
-# Dau-<version>.dSYMs.zip, Checksums.json (origin/main's site/src/data/Checksums.json, "{}" when absent, plus
+# Dau-<version>.dSYMs.zip, checksums.json (origin/main's site/src/data/checksums.json, "{}" without origin/main, plus
 # "<sparkle:version>": "<SHA-256 of the DMG>"; made in both modes, published like the appcast), appcast/appcast.xml
 # (signed only: the site/appcast.xml of origin/main with this release added as a NEW item tagged
 # <sparkle:channel>beta</sparkle:channel> (generate_appcast --channel beta; D7: an item without the tag
@@ -306,16 +306,16 @@ ditto "$app" "$staging/Dau.app"
 ln -s /Applications "$staging/Applications"
 bg_dir=$DAU_ROOT/Resources/Brand
 if (( layout )); then
-  if [[ -f $bg_dir/DmgBackground.png ]]; then
+  if [[ -f $bg_dir/dmg-background.png ]]; then
     mkdir -p "$staging/.background"
-    if [[ -f $bg_dir/DmgBackground@2x.png ]]; then
+    if [[ -f $bg_dir/dmg-background@2x.png ]]; then
       # One TIFF with both scales: Finder picks the one that fits the screen.
-      tiffutil -cathidpicheck "$bg_dir/DmgBackground.png" "$bg_dir/DmgBackground@2x.png" -out "$staging/.background/DmgBackground.tiff" >/dev/null
+      tiffutil -cathidpicheck "$bg_dir/dmg-background.png" "$bg_dir/dmg-background@2x.png" -out "$staging/.background/dmg-background.tiff" >/dev/null
     else
-      cp "$bg_dir/DmgBackground.png" "$staging/.background/DmgBackground.png"
+      cp "$bg_dir/dmg-background.png" "$staging/.background/dmg-background.png"
     fi
   else
-    log_warn "Resources/Brand/DmgBackground.png chưa có: DMG không có ảnh nền."
+    log_warn "Resources/Brand/dmg-background.png chưa có: DMG không có ảnh nền."
   fi
 fi
 rw=$out/rw.dmg
@@ -433,16 +433,17 @@ fi
 # --- checksums ----------------------------------------------------------------
 # Same flow as the appcast: start from origin/main's file (not the one at the tagged commit, which
 # can lack the previous release), add this build. The key is sparkle:version, the build number.
-log_step "Ghi SHA-256 của DMG vào Checksums.json"
-checksums=$out/Checksums.json
+log_step "Ghi SHA-256 của DMG vào checksums.json"
+checksums=$out/checksums.json
 base_checksums=$(mktemp "${TMPDIR:-/tmp}/dau-checksums.XXXXXX")
-checksums_from_ref origin/main > "$base_checksums"
+checksums_from_ref origin/main > "$base_checksums" \
+  || log_die "origin/main không có site/src/data/checksums.json hợp lệ: không ghi được SHA-256 mà không mất các bản đã công bố."
 dmg_sha256=$(checksums_sha256 "$dmg")
 checksums_merge "$base_checksums" "$build_number" "$dmg_sha256" > "$checksums" \
-  || log_die "Checksums.json của origin/main đã ghi SHA-256 khác cho số build $build_number."
+  || log_die "checksums.json của origin/main đã ghi SHA-256 khác cho số build $build_number."
 command rm -f "$base_checksums"
-[[ $(checksums_get "$checksums" "$build_number") == "$dmg_sha256" ]] || log_die "Checksums.json không khớp DMG."
-log_ok "Checksums.json: build $build_number = ${dmg_sha256[1,16]}… (${dmg_name})"
+[[ $(checksums_get "$checksums" "$build_number") == "$dmg_sha256" ]] || log_die "checksums.json không khớp DMG."
+log_ok "checksums.json: build $build_number = ${dmg_sha256[1,16]}… (${dmg_name})"
 
 # --- summary -----------------------------------------------------------------
 {

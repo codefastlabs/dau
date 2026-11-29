@@ -2,8 +2,8 @@
 // canvas artboard "Cửa sổ ảnh đĩa DMG" (docs/canvas/src/DmgWindow.dc.html). No icon and no
 // text: Finder draws the Dấu icon and the Applications link.
 //
-//   make-dmg-background <out-dir>   writes DmgBackground.png (640 × 400 px, 72 dpi) and
-//                                   DmgBackground@2x.png (1280 × 800 px, 144 dpi)
+//   make-dmg-background <out-dir>   writes dmg-background.png (640 × 400 px, 72 dpi) and
+//                                   dmg-background@2x.png (1280 × 800 px, 144 dpi)
 //
 // Arrow: the artboard's 120 × 40 svg placed at (260, 160) pt of the content area; a shaft
 // M6 20 H108 and a head M94 8 L110 20 L94 32, each 4 wide, round caps and joins, Mực at 45%,
@@ -46,7 +46,7 @@ guard CommandLine.arguments.count == 2 else {
 let dir = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
 try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
 for scale in [1, 2] {
-    let url = dir.appendingPathComponent(scale == 1 ? "DmgBackground.png" : "DmgBackground@2x.png")
+    let url = dir.appendingPathComponent(scale == 1 ? "dmg-background.png" : "dmg-background@2x.png")
     let dest = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil)!
     let dpi = 72 * scale
     CGImageDestinationAddImage(dest, render(scale: scale),

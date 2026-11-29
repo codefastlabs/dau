@@ -4,13 +4,13 @@
 // serves /en only as /en.html, a path the router does not know, so the English page would be
 // measured as the 404 page.
 //
-//   node tools/ServeDist.ts [port]      default port 4173
+//   node tools/serve-dist.ts [port]      default port 4173
 
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join } from "node:path";
 import { brotliCompressSync, gzipSync } from "node:zlib";
-import { siteDir } from "#tools/TextSources";
+import { siteDir } from "#tools/text-sources";
 
 const root = join(siteDir, "dist/client");
 const port = Number(process.argv[2] ?? 4173);

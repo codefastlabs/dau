@@ -7,7 +7,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { charsetFile, siteDir } from "#tools/TextSources";
+import { charsetFile, siteDir } from "#tools/text-sources";
 
 const outDir = join(siteDir, "dist/client");
 const failures: string[] = [];
@@ -171,12 +171,12 @@ function checkImages() {
 }
 
 /**
- * Every example id the models ask for exists in TypingExamples.json. A missing id throws
+ * Every example id the models ask for exists in typing-examples.json. A missing id throws
  * while the page prerenders, but Start can still exit 0 (TanStack/router#8120), so the ids
  * are also checked here from the sources.
  */
 function checkExampleIds() {
-  const file = JSON.parse(readFileSync(join(siteDir, "src/data/TypingExamples.json"), "utf8")) as {
+  const file = JSON.parse(readFileSync(join(siteDir, "src/data/typing-examples.json"), "utf8")) as {
     examples: { id: string }[];
   };
   const known = new Set(file.examples.map((example) => example.id));
@@ -189,7 +189,7 @@ function checkExampleIds() {
     for (const [, called, listed] of readFileSync(source, "utf8").matchAll(idLiteral)) {
       const id = called ?? listed ?? "";
       if (!known.has(id))
-        fail(`${source.slice(siteDir.length)}: TypingExamples.json không có ví dụ "${id}".`);
+        fail(`${source.slice(siteDir.length)}: typing-examples.json không có ví dụ "${id}".`);
     }
   }
 }
@@ -218,7 +218,7 @@ cleanSitemap();
 stripScriptsFrom404();
 
 const charset = new Set(existsSync(charsetFile) ? [...readFileSync(charsetFile, "utf8")] : []);
-if (charset.size === 0) fail("Không có src/fonts/Charset.txt; chạy tools/SubsetFonts.ts trước.");
+if (charset.size === 0) fail("Không có src/fonts/Charset.txt; chạy tools/subset-fonts.ts trước.");
 
 console.log("Ô còn chờ dữ liệu (N5):");
 for (const file of readdirSync(outDir).filter((name) => name.endsWith(".html"))) {

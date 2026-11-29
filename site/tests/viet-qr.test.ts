@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import distribution from "#data/Distribution.json" with { type: "json" };
+import distribution from "#data/distribution.json" with { type: "json" };
 import {
   buildVietQRPayload,
   crc16,
@@ -9,7 +9,7 @@ import {
   normalizeNote,
   parseAmount,
   sanitizeAmountText,
-} from "#data/VietQR";
+} from "#data/viet-qr";
 
 const account = distribution.vietQR;
 

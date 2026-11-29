@@ -1,5 +1,5 @@
-import { siteOrigin } from "#Links";
-import { localizedPath, type Locale } from "#i18n/Locale";
+import { siteOrigin } from "#links";
+import { localizedPath, type Locale } from "#i18n/locale";
 import type { Messages } from "#i18n/vi";
 
 type Meta =

@@ -1,5 +1,5 @@
-import { typingExample, typingFrames } from "#data/Examples";
-import { format } from "#i18n/Locale";
+import { typingExample, typingFrames } from "#data/examples";
+import { format } from "#i18n/locale";
 import type { Messages } from "#i18n/vi";
 import { Frames, type FrameTiming } from "#models/Frames";
 

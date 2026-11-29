@@ -12,8 +12,8 @@
     ]
   },
   "scripts": {
-    "dev": "node tools/SubsetFonts.ts && vite dev",
-    "build": "node tools/SubsetFonts.ts && vite build && node tools/VerifyOutput.ts",
+    "dev": "node tools/subset-fonts.ts && vite dev",
+    "build": "node tools/subset-fonts.ts && vite build && node tools/verify-output.ts",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --deny-warnings",
     "format": "oxfmt",
