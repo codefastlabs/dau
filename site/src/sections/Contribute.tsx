@@ -79,7 +79,10 @@ export function Contribute({ locale, messages }: SectionProps) {
               </div>
               <h4 className="m-0 text-lg leading-[1.3] font-bold text-paper">{t.goalTitle}</h4>
               <p className="m-0 text-[15px] leading-[1.55] text-paper/88">{t.goalText}</p>
-              <p className="m-0 text-[13px] leading-normal text-paper/72">{t.goalNote}</p>
+              <p className="m-0 text-[13px] leading-normal text-paper/72">
+                {t.goalNote}
+                {expenses.length > 0 ? ` ${t.goalNoteExpenses}` : null}
+              </p>
             </div>
             {githubSponsors ? (
               <div className="flex flex-col gap-2.5 border-t border-paper/18 pt-5">
@@ -117,10 +120,9 @@ export function Contribute({ locale, messages }: SectionProps) {
         <p className="m-0 text-base leading-[1.6] font-semibold text-ink">{t.invite}</p>
         <p className="m-0 text-sm leading-[1.55] text-graphite">{t.consent}</p>
       </div>
-      <div className="flex flex-col gap-3.5 border-t border-ink/12 pt-[18px]">
-        <h3 className="m-0 text-xl font-bold text-charcoal">{t.expensesTitle}</h3>
-        <p className="m-0 text-base leading-relaxed text-slate">{t.expensesText}</p>
-        {expenses.length > 0 ? (
+      {expenses.length > 0 ? (
+        <div className="flex flex-col gap-3.5 border-t border-ink/12 pt-[18px]">
+          <h3 className="m-0 text-xl font-bold text-charcoal">{t.expensesTitle}</h3>
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-[15px] text-charcoal">
               <thead>
@@ -148,7 +150,7 @@ export function Contribute({ locale, messages }: SectionProps) {
               <tbody>
                 {expenses.map((expense) => (
                   <tr key={`${expense.date}-${expense.item.en}`}>
-                    <td className="border-t border-ink/10 py-3 pr-4">
+                    <td className="border-t border-ink/10 py-3 pr-4 whitespace-nowrap">
                       {formatDate(expense.date, locale)}
                     </td>
                     <td className="border-t border-ink/10 py-3 pr-4">{expense.item[locale]}</td>
@@ -162,10 +164,8 @@ export function Contribute({ locale, messages }: SectionProps) {
               </tbody>
             </table>
           </div>
-        ) : (
-          <p className="m-0 text-base leading-relaxed text-slate">{t.expensesEmpty}</p>
-        )}
-      </div>
+        </div>
+      ) : null}
     </Section>
   );
 }

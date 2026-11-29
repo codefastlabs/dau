@@ -289,7 +289,8 @@ export const vi = {
     goalTitle: "Tài khoản Apple Developer (99 USD/năm)",
     goalText:
       "Có tài khoản này, Dấu được ký bằng Developer ID và được Apple notarize. Ai tải Dấu cũng mở được ngay, không phải qua các bước Gatekeeper ở mục Tải về.",
-    goalNote: "Trang chỉ ghi trạng thái, không ghi số tiền. Khoản đã chi nằm ở cuối mục này.",
+    goalNote: "Trang chỉ ghi trạng thái, không ghi số tiền.",
+    goalNoteExpenses: "Khoản đã chi nằm ở cuối mục này.",
     abroadLabel: "Từ nước ngoài",
     sponsorsButton: "Ủng hộ người làm Dấu qua GitHub Sponsors",
     sponsorsNote:
@@ -328,12 +329,10 @@ export const vi = {
       "Muốn thấy tên mình ở đây? Ghi tên vào nội dung chuyển khoản hoặc ủng hộ công khai qua GitHub Sponsors.",
     consent:
       "Dấu chỉ nêu tên khi bạn đồng ý. Ủng hộ qua GitHub Sponsors ở chế độ công khai là đồng ý. Chuyển khoản VietQR thì ghi tên bạn muốn hiện vào nội dung chuyển khoản; Dấu không bao giờ nêu tên chủ tài khoản đã chuyển. Dấu không ghi số tiền và không xếp hạng.",
-    expensesTitle: "Tiền ủng hộ đã dùng vào việc gì",
-    expensesText: "Mục này chỉ ghi khoản đã chi thật.",
+    expensesTitle: "Khoản đã chi",
     expensesDate: "Ngày",
     expensesItem: "Khoản chi",
     expensesAmount: "Số tiền",
-    expensesEmpty: "Chưa có khoản chi nào.",
   },
   footer: {
     tagline: "Bộ gõ tiếng Việt cho macOS. Mã nguồn mở theo giấy phép GPLv3.",

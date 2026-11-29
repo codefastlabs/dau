@@ -289,8 +289,8 @@ export const en = {
     goalTitle: "Apple Developer account (99 USD a year)",
     goalText:
       "With this account, Dấu is signed with a Developer ID and notarized by Apple. Everyone who downloads it can open it right away, without the Gatekeeper steps in the Download section.",
-    goalNote:
-      "This page shows only the status, never amounts. Money already spent is listed at the end of this section.",
+    goalNote: "This page shows only the status, never amounts.",
+    goalNoteExpenses: "Money already spent is listed at the end of this section.",
     abroadLabel: "From outside Vietnam",
     sponsorsButton: "Support the maker of Dấu on GitHub Sponsors",
     sponsorsNote:
@@ -331,12 +331,10 @@ export const en = {
       "Want to see your name here? Put it in the transfer message, or sponsor publicly on GitHub Sponsors.",
     consent:
       "Dấu lists your name only if you agree. Sponsoring publicly on GitHub Sponsors counts as agreeing. For a VietQR transfer, put the name you want shown in the transfer message; Dấu never shows the name on the account that sent the money. Dấu shows no amounts and no rankings.",
-    expensesTitle: "What donations have paid for",
-    expensesText: "This lists only money actually spent.",
+    expensesTitle: "Money spent",
     expensesDate: "Date",
     expensesItem: "Expense",
     expensesAmount: "Amount",
-    expensesEmpty: "No expenses yet.",
   },
   footer: {
     tagline: "Vietnamese input method for macOS. Open source, GPLv3.",
