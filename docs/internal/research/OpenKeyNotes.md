@@ -210,7 +210,7 @@ Dấu theo D4 (ý "Ranh giới từ") và D21. Mọi ký tự kết thúc từ c
 
 ### 2.17 Backspace và lịch sử từ
 
-- Backspace bỏ một chữ hiển thị và một phím gốc, rồi kiểm chính tả và đặt lại dấu ("hoà" ⌫ → "hò"). Chữ tạo từ nhiều phím ("ệ" = e, e, j) làm hai bộ đệm lệch (suy luận).
+- Backspace bỏ một chữ hiển thị cùng dấu thanh nằm trên chữ đó và một phím gốc, rồi `checkGrammar` dời dấu còn lại (nếu có) về đúng chỗ. Ở kiểu đặt dấu mới (mặc định), dấu của "hoà" nằm trên "à", nên "hoà" ⌫ → "ho"; ở kiểu cũ, "hòa" ⌫ → "hò". Đọc mã nhánh `KEY_DELETE` của `vKeyHandleEvent`, chưa chạy. Dấu khác ở ca kiểu mới: D32 đặt lại dấu cho phần còn lại ("hò"). Chữ tạo từ nhiều phím ("ệ" = e, e, j) làm hai bộ đệm lệch (suy luận).
 - Bộ đệm rỗng hoặc Backspace xoá dấu cách vừa gõ, thì engine lấy từ trước ra khỏi lịch sử để sửa tiếp ("viet␣" ⌫ `j` → "việt"). Lịch sử bị xoá ở Enter, Tab, mũi tên, Esc, chuột, tổ hợp phím. Lấy ra thì chỉ có bộ đệm chữ, không có phím gốc (B12).
 - Không có "Thêm dấu cho từ đã gõ": bộ đệm rỗng (sau khi click vào chữ có sẵn) thì phím dấu là chữ ("hoc" + `j` → "hocj").
 

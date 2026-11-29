@@ -10,6 +10,7 @@ Nghiên cứu cho M10 (Học cách gõ), trang "Dấu khác các bộ gõ khác 
   - Số của Apple: khớp ở 9 từ đã kiểm mẫu (Chrome, 12/11/2026, `scripts/selftest/typing/run.sh` hiện hành); các ô khác (Safari, các số 677/678, 169/188) chưa kiểm lại (mục 1.2).
 - **Ở mức engine, so với 10 bộ gõ khác (mục 2): xong, dùng số đã có.**
 - **So với Telex của iOS (mục 4): đo xong 29/11/2026 trên Simulator, 39 ca.** Hai bên khác nhau ở 11 ca. Tám ca nằm ở ⌫ ngay sau phím dấu thanh, phím biến đổi hay phím gõ đúp (D26 (Gõ đúp phím dấu), D32 (Backspace)). Ba ca còn lại là "huơ" (D35), "windows" (D4) và "xooongf" (D26).
+  - Đoạn sáu lần sửa bằng ⌫, mỗi lần một ý định (mục 4.2): Dấu ra đúng ý 2/6, Telex của macOS 0/6, Telex của iOS 3/6. Không cách xử lý ⌫ nào đúng cả sáu, vì có những lần sửa cùng phím tới lúc ⌫ mà khác ý.
 - **Nhịp gõ thật, hai phím cách nhau dưới 10 ms (mục 3): dừng.** Dữ liệu công khai không đủ độ chính xác. Câu hỏi gốc của D13 (Gạch chân là đường lui cuối cùng) đã trả lời ở M6 bằng các lượt Chrome khi trang bận (09–10/11/2026, mục 3), không phải bằng bài test tải nặng `heavy.sh`.
 
 ## 1. Trong ứng dụng thật: Dấu và Telex của macOS
@@ -117,14 +118,39 @@ Hai bên giống nhau ở 28 ca còn lại:
 
 Phần lớn chỗ khác nhau nằm ở ⌫. Ngay sau phím dấu thanh hay phím biến đổi, ⌫ của iOS bỏ tác dụng của chính phím đó (`vieetj⌫` → viêt, `toans⌫` → toan, `cass⌫` → cá). Khi dấu nằm ở chữ cuối, ⌫ của iOS xoá cả chữ đó (`cas⌫` → c, `hoaf⌫` → ho). Dấu luôn xoá chữ cuối đang hiện rồi đặt lại dấu cho phần còn lại (D32).
 
-### 4.2 Giới hạn
+### 4.2 Sửa chữ theo ý người gõ: Dấu, Telex của macOS và Telex của iOS (29/11/2026)
+
+Đoạn thử gồm sáu câu, mỗi câu có một lần sửa bằng ⌫ với một ý định rõ. Cả ba bộ gõ gõ cùng chuỗi phím:
+
+`Bes ngoans⌫ hocj gioir. Hoaf⌫ ddepj quas. Cass⌫ bowi vui. Cass⌫s bowi vui. Bans⌫f ghees mowis. Hoaf⌫e nowr ddepj. `
+
+Người gõ muốn ra "Bé ngoan học giỏi. Hoa đẹp quá. Cá bơi vui. Cá bơi vui. Bàn ghế mới. Hoè nở đẹp."
+
+| Lần sửa | Ý người gõ | Dấu | Telex của macOS | Telex của iOS |
+|---|---|---|---|---|
+| `ngoans⌫` | lỡ gõ phím dấu, ⌫ để bỏ nó | ngoá | ngoá | **ngoan** |
+| `Hoaf⌫` | như trên, dấu ở chữ cuối | Hò | Ho | Ho |
+| `Cass⌫` | phím dấu nảy, ⌫ để bỏ phím thừa | Ca | Ca | **Cá** |
+| `Cass⌫s` | phím dấu nảy, ⌫ rồi gõ lại dấu | **Cá** | Cas | Cas |
+| `Bans⌫f` | ⌫ để bỏ dấu rồi gõ dấu khác | Bà | Báf | **Bàn** |
+| `Hoaf⌫e` | gõ nhầm nguyên âm cuối, giữ dấu | **Hoè** | Hoe | Hoe |
+
+Chữ đậm là ra đúng ý: Dấu đúng 2/6 câu, Telex của macOS 0/6, Telex của iOS 3/6.
+- Không cách xử lý ⌫ nào đúng cả sáu câu. `Hoaf⌫` và `Hoaf⌫e` có cùng phím tới lúc ⌫ nhưng khác ý: một người muốn bỏ dấu vừa gõ, một người muốn sửa chữ cuối và giữ dấu. Tương tự, `Cass⌫` và `Cass⌫s` là hai thói quen sửa phím nảy khác nhau.
+- Vì vậy, cách xử lý nào có lợi hơn phụ thuộc vào ý nào hay gặp hơn và mỗi cách tốn bao nhiêu phím để chữa khi đoán sai ý. Repo chưa có số đo tần suất các ý này ([`EditingTypedText.md`](EditingTypedText.md) mục 5).
+
+Điều kiện đo:
+- Dấu và Telex của macOS gõ trong Safari bằng `scripts/selftest/typing/run.sh`, 30 ms giữa hai phím, máy M3 Max, macOS 27.2.1. Dấu chạy bản Release đã cài, mặc định theo D15. Telex của Apple dùng `--source com.apple.inputmethod.VietnameseIM.VietnameseTelex` với cài đặt sẵn có trên máy. Mỗi bộ gõ chạy một lượt, mỗi lượt khoảng 12 giây. Chữ Dấu ra trong Safari trùng với chữ khi chạy offline.
+- Telex của iOS gõ trên Simulator theo cách ở mục 4.4, một lượt.
+
+### 4.3 Giới hạn
 
 - Số đo lấy trên Simulator, không phải iPhone thật. Ca `cass⌫` cho cùng kết quả với một lần thử trên iPhone thật.
 - Phím vào Simulator qua lệnh gõ phím của công cụ điều khiển Simulator. Hai ca `hoaf⌫` và `cass⌫` gõ lại bằng cách bấm phím ảo trên màn hình và cho cùng kết quả.
 - Ô nhập tắt tự sửa, tự viết hoa và gợi ý chữ. iPhone để mặc định thì bật các tính năng đó, nên từ tiếng Anh như "windows" có thể ra khác.
 - Chưa đo: VNI, gõ tắt phụ âm (D21 (Gõ tắt phụ âm)), từ dài hơn 7 chữ cái (D33 (Độ dài từ)), và thêm dấu cho từ đã gõ ngoài ca ⌫ qua dấu cách.
 
-### 4.3 Cách đo
+### 4.4 Cách đo
 
 - **iOS:** Safari trong Simulator mở một trang cục bộ qua `127.0.0.1`. Trang có một ô `textarea` và một nút gửi giá trị của ô về máy Mac rồi xoá ô, nên mỗi ca bắt đầu từ ô trống. Chữ ghi lại kèm mã Unicode và đều ở dạng NFC.
 - **Dấu:** chuỗi phím chạy qua `InPlaceComposer.handle` với một ô giả. Ô giả áp mọi `insertText` lên bộ đệm UTF-16 và tự xoá một ký tự khi bộ gõ không nhận ⌫, như app thật. Trước khi chạy, công cụ này cho đúng kết quả của 6 ca trong test engine (như `carr⌫r` → cả, `test␣⌫⌫st␣` → test).

@@ -48,6 +48,7 @@ Mỗi file có mục "Hiện trạng" ghi kết luận và ngày ở đầu.
 | [`SwiftUIWindowAPI.md`](internal/research/SwiftUIWindowAPI.md) | API của Apple cho sidebar, thanh công cụ và ô tìm kiếm. |
 | [`external-test-inputs/`](internal/research/external-test-inputs/README.md) | Chuỗi phím thử lấy từ test của các bộ gõ khác ([ghi công](internal/research/external-test-inputs/NOTICE.md)). |
 | [`CompetitorComparison.md`](internal/research/CompetitorComparison.md) | Dấu so với Telex của macOS, Telex của iOS và các bộ gõ khác. |
+| [`TypingCorrectionHabits.md`](internal/research/TypingCorrectionHabits.md) | Bộ gõ khác xử lý ⌫ và gõ đúp thế nào, người dùng muốn gì khi sửa chữ. |
 | [`CompetitorPrivacy.md`](internal/research/CompetitorPrivacy.md) | Bộ gõ khác gửi gì ra mạng và ghi gì trên máy. |
 | [`TerminalAndUnderline.md`](internal/research/TerminalAndUnderline.md) | Gõ trong Ghostty, xterm.js và sửa chữ ở chế độ gạch chân. |
 | [`JetBrainsInput.md`](internal/research/JetBrainsInput.md) | Đường ký tự vào terminal và trình soạn thảo WebStorm. |
