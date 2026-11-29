@@ -119,6 +119,16 @@ export const en = {
     doubleCaption: "Type a digit twice to remove the mark and keep the digit.",
     standaloneTitle: "Standalone numbers",
     standaloneCaption: "Digits typed before any letter stay as they are.",
+    keyboard: {
+      layoutLabel: "Typing method",
+      tonesLegend: "Tone marks",
+      marksLegend: "Circumflex, breve, horn and the letter đ",
+      tones: { sac: "acute", huyen: "grave", hoi: "hook", nga: "tilde", nang: "dot below" },
+      marks: { circumflex: "circumflex", breve: "breve", horn: "horn" },
+      removeKey: "remove",
+      removeChip: "removes the tone mark",
+      standalone: "on its own",
+    },
   },
   privacy: {
     eyebrow: "Privacy",

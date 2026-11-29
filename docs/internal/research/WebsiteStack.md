@@ -244,7 +244,8 @@ Khai báo trong `@theme` của `src/styles.css`, mở đầu bằng `--color-*: 
 |---|---|---|
 | `paper`, `ink`, `charcoal`, `vermilion` | Giá trị của Giấy, Mực, Than, Son trong `docs/internal/Brand.md` | Nền, màu nhấn, chữ chính, dấu sắc của logo |
 | `ink-soft` | `#1B3A78` | Nhãn nhỏ của mục |
-| `ink-pale` | `#AFC2E8` | Chữ phụ trên nền Mực |
+| `ink-pale` | `#AFC2E8` | Chữ phụ trên nền Mực, phím mũ, trăng, móc của bàn phím vẽ |
+| `ink-edge`, `keyboard` | `#7F99D0`, `#EBE8E1` | Viền phím sáng và thân bàn phím vẽ ở Bảng gõ |
 | `white` | `#FFFFFF` | Thẻ, cửa sổ minh hoạ |
 | `black` | `#000000` | Viền và bóng (dùng với độ mờ, ví dụ `border-black/7`) |
 | `mist` | `#F3F1EC` | Nền xen kẽ của mục |

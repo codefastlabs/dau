@@ -118,6 +118,16 @@ export const vi = {
     doubleCaption: "Gõ đúp chữ số thì Dấu xoá dấu và giữ lại chữ số.",
     standaloneTitle: "Số đứng riêng",
     standaloneCaption: "Chữ số gõ khi chưa có chữ nào thì giữ nguyên.",
+    keyboard: {
+      layoutLabel: "Kiểu gõ",
+      tonesLegend: "Dấu thanh",
+      marksLegend: "Mũ, trăng, móc và chữ đ",
+      tones: { sac: "sắc", huyen: "huyền", hoi: "hỏi", nga: "ngã", nang: "nặng" },
+      marks: { circumflex: "mũ", breve: "trăng", horn: "móc" },
+      removeKey: "xoá",
+      removeChip: "xoá dấu thanh",
+      standalone: "đứng riêng",
+    },
   },
   privacy: {
     eyebrow: "Quyền riêng tư",

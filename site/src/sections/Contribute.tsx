@@ -2,7 +2,8 @@ import { Section, SectionHeading } from "#components/SectionHeading";
 import { SeasonBand } from "#components/SeasonBand";
 import { VietQRCard } from "#components/VietQRCard";
 import { dayInVietnam, seasonOn, type Season } from "#data/season";
-import { useSyncExternalStore } from "react";
+import { CodeIcon, FlagIcon, FlaskIcon, StarIcon } from "#components/Icons";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { appleDeveloperAccount, expenses, githubSponsors, supporters } from "#data/site-data";
 import { sponsorsUrl } from "#links";
 import type { SectionProps } from "#sections/context";
@@ -17,20 +18,21 @@ function useSeason(): Season | undefined {
   );
 }
 
-const symbol =
-  "flex size-9 flex-none items-center justify-center rounded-[10px] bg-ink/8 text-lg text-ink";
-
-function Way({ mark, title, text }: { mark: string; title: string; text: string }) {
+/** A card with a stroke icon; on phones the icon sits left of the title and text. */
+function Way({ icon, title, text }: { icon: ReactNode; title: string; text: string }) {
   return (
-    <div className="flex items-start gap-3.5 border-t border-ink/10 py-4">
-      <span aria-hidden="true" className={symbol}>
-        {mark}
+    <li className="grid min-w-0 grid-cols-[56px_minmax(0,1fr)] gap-x-4 gap-y-1.5 rounded-[20px] border border-ink/8 bg-white p-[22px] min-[641px]:flex min-[641px]:flex-col min-[641px]:gap-3.5 min-[641px]:rounded-3xl min-[641px]:p-7">
+      <span
+        aria-hidden="true"
+        className="row-span-2 flex size-14 items-center justify-center rounded-2xl bg-ink/8 p-[13px] text-ink min-[641px]:mb-1 min-[641px]:size-16 min-[641px]:rounded-[18px] min-[641px]:p-[15px]"
+      >
+        {icon}
       </span>
-      <div className="flex min-w-0 flex-col gap-1">
-        <h3 className="m-0 text-lg font-bold text-charcoal">{title}</h3>
-        <p className="m-0 text-[15px] leading-[1.55] text-slate">{text}</p>
-      </div>
-    </div>
+      <h3 className="m-0 text-xl leading-tight font-bold text-charcoal">{title}</h3>
+      <p className="col-start-2 m-0 text-[15px] leading-[1.6] text-slate min-[641px]:col-auto">
+        {text}
+      </p>
+    </li>
   );
 }
 
@@ -49,14 +51,14 @@ export function Contribute({ locale, messages }: SectionProps) {
   return (
     <Section id="contribute">
       <SectionHeading eyebrow={t.eyebrow} title={t.title} lead={t.lead} />
-      <div className="flex flex-col">
-        <span className="pb-1.5 text-[13px] font-bold text-ink-soft">{t.handTitle}</span>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,460px),1fr))] gap-x-8">
-          <Way mark="!" title={t.reportTitle} text={t.reportText} />
-          <Way mark="β" title={t.betaTitle} text={t.betaText} />
-          <Way mark="{ }" title={t.codeTitle} text={t.codeText} />
-          <Way mark="♥" title={t.shareTitle} text={t.shareText} />
-        </div>
+      <div className="flex flex-col gap-4">
+        <h3 className="m-0 text-[13px] font-bold text-ink-soft">{t.handTitle}</h3>
+        <ul className="m-0 grid list-none grid-cols-1 gap-3.5 p-0 min-[641px]:grid-cols-2 min-[641px]:gap-5">
+          <Way icon={<FlagIcon />} title={t.reportTitle} text={t.reportText} />
+          <Way icon={<FlaskIcon />} title={t.betaTitle} text={t.betaText} />
+          <Way icon={<CodeIcon />} title={t.codeTitle} text={t.codeText} />
+          <Way icon={<StarIcon />} title={t.shareTitle} text={t.shareText} />
+        </ul>
       </div>
       <div className="overflow-hidden rounded-[28px] bg-ink">
         {season ? <SeasonBand season={season} messages={messages} /> : null}

@@ -14,9 +14,10 @@ const subsets = ["vietnamese", "latin-ext", "latin"];
 
 /**
  * Symbols the page shows in the system font, not in Be Vietnam Pro: key caps in the
- * monospace face (␣ ↩ ⌫), the menu check mark and the contribute icons (β ♥).
+ * monospace face (␣ ↩ ⌫), the menu check mark, the arrow of the legend chips and the modifier
+ * keys of the drawn keyboard (⇧ ⌃ ⌥ ⌘).
  */
-export const systemFontChars = new Set(["␣", "↩", "⌫", "✓", "♥", "β"]);
+export const systemFontChars = new Set(["␣", "↩", "⌫", "✓", "→", "⇧", "⌃", "⌥", "⌘"]);
 
 const fontsource = dirname(
   createRequire(import.meta.url).resolve("@fontsource/be-vietnam-pro/package.json"),
