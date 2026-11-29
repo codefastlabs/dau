@@ -162,7 +162,9 @@ export function Contribute({ locale, messages }: SectionProps) {
               </tbody>
             </table>
           </div>
-        ) : null}
+        ) : (
+          <p className="m-0 text-base leading-relaxed text-slate">{t.expensesEmpty}</p>
+        )}
       </div>
     </Section>
   );

@@ -12,7 +12,7 @@ export const vi = {
     ogImage: "/og-image.png",
     ogImageAlt: "Dấu – Bộ gõ tiếng Việt cho macOS",
     ogImageHeadline: "Bộ gõ tiếng Việt cho macOS",
-    ogImageTagline: "Mã nguồn mở · Miễn phí · Tự động cập nhật",
+    ogImageTagline: "Mã nguồn mở · Miễn phí · Cập nhật trong ứng dụng",
   },
   nav: {
     label: "Chính",
@@ -71,7 +71,7 @@ export const vi = {
     title: "Thông minh ở đúng chỗ, im lặng ở mọi chỗ khác.",
     foreignTitle: "Giữ nguyên từ nước ngoài",
     foreignText:
-      "Gõ “windows” hay “Sunrise” rồi nhấn Space, chữ y nguyên. Từ trùng với tiếng Việt thì tiếng Việt được ưu tiên; gõ đúp phím dấu để giữ chữ gốc.",
+      "Gõ “windows” hay “Sunrise” rồi gõ dấu cách, chữ y nguyên. Từ trùng với tiếng Việt thì tiếng Việt được ưu tiên; gõ đúp phím dấu để giữ chữ gốc.",
     addMarksContext: "Hẹn gặp ở ",
     addMarksTitle: "Thêm dấu cho từ đã gõ",
     addMarksText:
@@ -89,7 +89,7 @@ export const vi = {
     menuSettings: "Cài đặt Dấu…",
     macOSTitle: "Như một phần của macOS",
     macOSText:
-      "Chuyển Việt/Anh bằng phím tắt của hệ thống, chỉ báo ngay dưới con trỏ, cài đặt giống Cài đặt hệ thống. Trên thanh menu chỉ có biểu tượng nguồn đầu vào của macOS, không có biểu tượng riêng.",
+      "Bạn chuyển Việt/Anh bằng phím tắt của hệ thống. Chỉ báo nguồn đầu vào hiện ngay dưới con trỏ. Cửa sổ cài đặt trông như Cài đặt hệ thống (System Settings). Trên thanh menu chỉ có biểu tượng nguồn đầu vào của macOS, không có biểu tượng riêng.",
   },
   typingTable: {
     eyebrow: "Bảng gõ",
@@ -111,24 +111,24 @@ export const vi = {
       horn: "Dấu móc",
       wAlone: "Chữ ư (chỉ Telex)",
       dStroke: "Chữ đ",
-      removeMark: "Xoá dấu",
+      removeMark: "Xoá dấu thanh",
     },
     vniTitle: "VNI: chữ số là dấu",
     vniCaption: "6 thêm mũ, 5 là dấu nặng.",
     doubleTitle: "Gõ đúp để giữ chữ số",
-    doubleCaption: "Gõ đúp chữ số thì Dấu bỏ dấu và giữ chữ số.",
+    doubleCaption: "Gõ đúp chữ số thì Dấu xoá dấu và giữ lại chữ số.",
     standaloneTitle: "Số đứng riêng",
     standaloneCaption: "Chữ số gõ khi chưa có chữ nào thì giữ nguyên.",
   },
   privacy: {
     eyebrow: "Quyền riêng tư",
     title: "Những gì bạn gõ ở lại trên máy bạn",
-    lead: "Dấu không gửi chữ bạn gõ đi đâu cả. Phần nhận phím của Dấu bị macOS chặn hẳn khỏi Internet.",
-    inputMethodTitle: "Phần nhận phím",
+    lead: "Dấu không gửi chữ bạn gõ đi đâu cả. Bộ gõ Dấu bị macOS chặn hẳn khỏi Internet.",
+    inputMethodTitle: "Bộ gõ Dấu",
     inputMethodSubtitle: "chạy mỗi khi bạn gõ",
     inputMethodNetwork:
-      "macOS chặn phần này khỏi Internet, nên phần này không gửi được chữ bạn gõ ra ngoài.",
-    inputMethodSandbox: "Phần này chạy trong vùng cách ly (sandbox) của macOS.",
+      "macOS chặn bộ gõ khỏi Internet, nên bộ gõ không gửi được chữ bạn gõ ra ngoài.",
+    inputMethodSandbox: "Bộ gõ chạy trong vùng cách ly (sandbox) của macOS.",
     inputMethodLog: "Bản tải về không ghi lại bạn gõ gì, gõ ở ứng dụng nào hay vào lúc nào.",
     link: "Hai phần chỉ trao đổi cài đặt, như kiểu gõ Telex hay VNI, không bao giờ trao đổi chữ bạn gõ",
     appTitle: "Ứng dụng Dấu",
@@ -138,8 +138,8 @@ export const vi = {
     appReports: "Nút báo lỗi mở một trang GitHub điền sẵn. Bạn xem lại rồi tự bấm gửi.",
     appTelemetry: "Dấu không thu thập số liệu sử dụng.",
     sourceLead: "Mã nguồn công khai.",
-    sourceText: " Ai cũng đọc được toàn bộ mã trên GitHub (giấy phép GPLv3) và tự build được.",
-    countsLead: "Trang web này chỉ đếm lượt xem và lượt bấm nút.",
+    sourceText: " Ai cũng đọc được toàn bộ mã trên GitHub (giấy phép GPLv3) và tự dựng được.",
+    countsLead: "Trang web này chỉ đếm lượt xem.",
     countsText: " Không cookie, không nhận diện bạn. Số đếm lưu ở Vercel, nơi đặt trang.",
   },
   measured: {
@@ -173,7 +173,7 @@ export const vi = {
     },
     permissions: {
       q: "Có cần cấp quyền gì không?",
-      a: "Không cần quyền Trợ năng. Lần đầu bật Dấu, macOS có thể hỏi “Cho phép “Dấu” bật “Dấu”?” (Allow “Dấu” to enable “Dấu”?), vì bộ gõ nhận mọi phím bạn gõ. Bạn bấm Cho phép (Allow).",
+      a: "Không cần quyền Trợ năng (Accessibility). Lần đầu bật Dấu, macOS có thể hỏi “Cho phép “Dấu” bật “Dấu”?” (Allow “Dấu” to enable “Dấu”?), vì bộ gõ nhận mọi phím bạn gõ. Bạn bấm Cho phép (Allow).",
     },
     builtIn: {
       q: "Khác gì bộ gõ tiếng Việt có sẵn của macOS?",
@@ -184,7 +184,7 @@ export const vi = {
     },
     switching: {
       q: "Tôi đang dùng bộ gõ khác, chuyển sang thế nào?",
-      a: "Lần đầu mở, Dấu tự phát hiện bộ gõ cũ đang chạy và hướng dẫn tắt, vì hai bộ gõ cùng chạy sẽ ra chữ lỗi.",
+      a: "Lần đầu mở, nếu có bộ gõ khác đang chạy và chặn phím bạn gõ, Dấu phát hiện và hướng dẫn bạn tắt nó, vì bộ gõ đó xử lý phím trước Dấu nên chữ ra sai. Bộ gõ đã cài mà không chạy thì không sao.",
     },
     skipped: {
       q: "Vì sao Dấu không có gõ tắt, viết hoa đầu câu hay chuyển mã?",
@@ -193,7 +193,7 @@ export const vi = {
       items: [
         {
           term: "Gõ tắt (macro):",
-          text: "dùng Thay thế văn bản… (Text Replacements…) trong Cài đặt hệ thống (System Settings) › Bàn phím.",
+          text: "dùng Thay thế văn bản… (Text Replacements…) trong Cài đặt hệ thống › Bàn phím (System Settings › Keyboard).",
         },
         {
           term: "Viết hoa đầu câu:",
@@ -220,11 +220,11 @@ export const vi = {
     },
     cannotChoose: {
       q: "Một ứng dụng không chọn được Dấu?",
-      a: "Ứng dụng đó có thể còn giữ danh sách nguồn đầu vào cũ, từ trước khi có Dấu. Đăng xuất (menu Apple › Đăng xuất, Log Out) rồi đăng nhập lại một lần: khi mở lại, mỗi ứng dụng đọc lại danh sách này. Chỉ thoát rồi mở lại ứng dụng thì chưa đủ.",
+      a: "Ứng dụng đó có thể còn giữ danh sách nguồn đầu vào cũ, từ trước khi có Dấu. Chọn menu Apple › Đăng xuất (Apple menu › Log Out), rồi đăng nhập lại một lần. Khi mở lại, mỗi ứng dụng đọc lại danh sách này. Chỉ thoát rồi mở lại ứng dụng thì chưa đủ.",
     },
     uninstall: {
       q: "Gỡ Dấu thế nào?",
-      a: "Mở Dấu, vào Cập nhật & hỗ trợ và bấm Gỡ cài đặt…. Dấu mở sẵn danh sách Nguồn đầu vào (Input Sources) trong Cài đặt hệ thống: chọn “Dấu – Tiếng Việt” rồi bấm “–”. Khi Dấu không còn trong danh sách, Dấu tự chuyển bộ gõ rồi chính ứng dụng vào Thùng rác và thoát. Nếu bạn không bấm “–” thì không có gì bị gỡ.",
+      a: "Mở Dấu, vào Cập nhật & hỗ trợ rồi bấm Gỡ cài đặt… Dấu mở sẵn danh sách Nguồn đầu vào (Input Sources) trong Cài đặt hệ thống (System Settings): chọn “Dấu – Tiếng Việt” (Dấu – Vietnamese) rồi bấm “–”. Khi Dấu không còn trong danh sách, Dấu chuyển bộ gõ vào Thùng rác (Trash), rồi chuyển chính ứng dụng vào Thùng rác và thoát. Nếu bạn không bấm “–” thì không có gì bị gỡ.",
     },
   },
   download: {
@@ -235,25 +235,25 @@ export const vi = {
     sizeValue: "{size} MB",
     requirements: "macOS 14 trở lên, đã kiểm trên macOS 27 (Apple silicon) và macOS 15 (Intel)",
     betaFirst:
-      "Bản beta đầu tiên ({version} beta {beta}). Khi có bản mới, Dấu báo cho bạn và hỏi trước khi cài. Kênh Chính thức sẽ có sau.",
-    beta: "Bản beta ({version} beta {beta}). Khi có bản mới, Dấu báo cho bạn và hỏi trước khi cài. Kênh Chính thức sẽ có sau.",
+      "Bản beta đầu tiên ({version} beta {beta}). Khi bạn mở Dấu và có bản mới, Dấu báo cho bạn và hỏi trước khi cài. Kênh Chính thức sẽ có sau.",
+    beta: "Bản beta ({version} beta {beta}). Khi bạn mở Dấu và có bản mới, Dấu báo cho bạn và hỏi trước khi cài. Kênh Chính thức sẽ có sau.",
     dmg: "Tải về (.dmg)",
     history: "Lịch sử phiên bản",
     homebrewTitle: "Hoặc cài bằng Homebrew",
     homebrewCopy: "Sao chép",
     homebrewCopyLabel: "Sao chép lệnh Homebrew",
     homebrewCopied: "Đã sao chép lệnh Homebrew",
-    checksum: "SHA-256: {checksum}",
+    checksumLabel: "SHA-256",
     checksumPlaceholder: "[mã kiểm tra]",
     verifiableTitle: "Bản tải về kiểm chứng được",
     verifiableText:
-      "Dựng tự động bằng GitHub Actions từ mã nguồn công khai. Bản này ký bằng tài khoản Apple Developer miễn phí, chưa được Apple notarize. Bản cập nhật trong Dấu (Sparkle) được kiểm bằng chữ ký EdDSA. So SHA-256 ở trên với tệp bạn tải về.",
+      "Bản này dựng tự động bằng GitHub Actions từ mã nguồn công khai. Bản này ký bằng tài khoản Apple Developer miễn phí, chưa được Apple notarize. Sparkle trong Dấu kiểm chữ ký EdDSA của mỗi bản cập nhật. So SHA-256 ở trên với tệp bạn tải về.",
     firstOpenTitle: "Mở Dấu lần đầu",
     firstOpenIntro:
       "Bản này ký bằng tài khoản Apple Developer miễn phí và chưa được Apple notarize, nên Gatekeeper của macOS chặn nó ở lần mở đầu tiên. Để cho phép mở một lần:",
     firstOpenSteps: [
-      "Mở Dấu trong Applications. macOS báo “Dấu” chưa được mở (“Dấu” Not Opened): bấm **Xong** (Done).",
-      "Mở **Cài đặt hệ thống › Quyền riêng tư & Bảo mật** (System Settings › Privacy & Security). Ở mục **Bảo mật** (Security), cạnh dòng “Dấu” đã bị chặn để bảo vệ máy Mac của bạn, bấm **Vẫn mở** (Open Anyway).",
+      "Mở Dấu trong thư mục Ứng dụng (Applications). macOS báo “Dấu” chưa được mở (“Dấu” Not Opened): bấm **Xong** (Done).",
+      "Mở **Cài đặt hệ thống › Quyền riêng tư & Bảo mật** (System Settings › Privacy & Security). Ở mục **Bảo mật** (Security), cạnh dòng “Dấu” đã bị chặn để bảo vệ máy Mac của bạn (“Dấu” was blocked to protect your Mac), bấm **Vẫn mở** (Open Anyway).",
       "Ở hộp thoại **Mở “Dấu”?** (Open “Dấu”?), bấm **Vẫn mở** (Open Anyway), rồi xác nhận bằng Touch ID hoặc tên và mật khẩu của quản trị viên.",
     ],
     firstOpenHomebrew:
@@ -269,8 +269,8 @@ export const vi = {
     handTitle: "Góp công",
     reportTitle: "Báo lỗi",
     reportText:
-      "Một ứng dụng gõ sai chữ hay một từ Dấu gõ ra không đúng: mở Dấu › Cập nhật & hỗ trợ › Báo lỗi…. Mỗi báo lỗi giúp Dấu đúng thêm cho mọi người.",
-    betaTitle: "Dùng thử bản Beta",
+      "Khi một ứng dụng gõ sai chữ hay Dấu gõ sai một từ, hãy mở Dấu › Cập nhật & hỗ trợ › Báo lỗi… Mỗi báo lỗi giúp Dấu đúng thêm cho mọi người.",
+    betaTitle: "Dùng thử bản beta",
     betaText:
       "Chọn kênh Beta trong Cập nhật & hỗ trợ để dùng bản mới sớm hơn và báo lại những gì bạn thấy.",
     codeTitle: "Góp mã nguồn",
@@ -288,7 +288,7 @@ export const vi = {
     goalFunded: "Đã đủ, đăng ký ngày ",
     goalTitle: "Tài khoản Apple Developer (99 USD/năm)",
     goalText:
-      "Có tài khoản này, bản Dấu được Apple ký và notarize. Ai tải Dấu cũng mở được ngay, không phải qua các bước Gatekeeper ở mục Tải về.",
+      "Có tài khoản này, Dấu được ký bằng Developer ID và được Apple notarize. Ai tải Dấu cũng mở được ngay, không phải qua các bước Gatekeeper ở mục Tải về.",
     goalNote: "Trang chỉ ghi trạng thái, không ghi số tiền. Khoản đã chi nằm ở cuối mục này.",
     abroadLabel: "Từ nước ngoài",
     sponsorsButton: "Ủng hộ người làm Dấu qua GitHub Sponsors",
@@ -305,7 +305,7 @@ export const vi = {
     nameLabel: "Tên muốn hiện trong lời cảm ơn (không bắt buộc)",
     namePlaceholder: "Ví dụ: Nguyễn An",
     nameHint:
-      "Tên này được ghi vào nội dung chuyển khoản, không có dấu vì ngân hàng chỉ nhận chữ không dấu. Để trống thì Dấu không nêu tên bạn.",
+      "Trang ghi tên này vào nội dung chuyển khoản dưới dạng chữ không dấu, vì ngân hàng chỉ nhận chữ không dấu. Để trống thì Dấu không nêu tên bạn.",
     vietQRAlt: "Mã VietQR để chuyển khoản",
     vietQRDownload: "Tải mã QR",
     vietQRSave: "Lưu mã QR thành ảnh",
@@ -320,13 +320,12 @@ export const vi = {
     vietQRMemo: "Nội dung chuyển khoản",
     vietQRMemoNone: "Để trống",
     vietQRFoot:
-      "Mã được tạo ngay trên trình duyệt của bạn. Số tiền và tên bạn nhập không gửi đi đâu.",
+      "Trình duyệt của bạn tạo mã ngay trên máy. Số tiền và tên bạn nhập không gửi đi đâu.",
     thanksTitle: "Cảm ơn",
-    thanksText:
-      "Tên của những người đã báo lỗi, góp mã và ủng hộ Dấu. Cảm ơn các bạn đã cùng làm nên Dấu. Tên người ủng hộ cũng hiện ở trang Cập nhật & hỗ trợ của ứng dụng Dấu và trong ghi chú của bản phát hành mà họ góp phần làm ra.",
+    thanksText: "Cảm ơn những người đã ủng hộ và cùng làm nên Dấu.",
     supportersLabel: "Người ủng hộ",
     invite:
-      "Muốn thấy tên mình ở đây? Ghi tên vào nội dung chuyển khoản, hoặc ủng hộ công khai qua GitHub Sponsors.",
+      "Muốn thấy tên mình ở đây? Ghi tên vào nội dung chuyển khoản hoặc ủng hộ công khai qua GitHub Sponsors.",
     consent:
       "Dấu chỉ nêu tên khi bạn đồng ý. Ủng hộ qua GitHub Sponsors ở chế độ công khai là đồng ý. Chuyển khoản VietQR thì ghi tên bạn muốn hiện vào nội dung chuyển khoản; Dấu không bao giờ nêu tên chủ tài khoản đã chuyển. Dấu không ghi số tiền và không xếp hạng.",
     expensesTitle: "Tiền ủng hộ đã dùng vào việc gì",
@@ -334,6 +333,7 @@ export const vi = {
     expensesDate: "Ngày",
     expensesItem: "Khoản chi",
     expensesAmount: "Số tiền",
+    expensesEmpty: "Chưa có khoản chi nào.",
   },
   footer: {
     tagline: "Bộ gõ tiếng Việt cho macOS. Mã nguồn mở theo giấy phép GPLv3.",

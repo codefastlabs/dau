@@ -13,20 +13,20 @@ This build is signed with a free Apple Developer account and is not notarized by
 3. In **Open “Dấu”?**, click **Open Anyway**, then confirm with Touch ID or an administrator’s name and password.
 <!-- gatekeeper:end -->
 
-When a new build is out, Dấu tells you and asks before installing it.
+When you open Dấu and a new build is out, Dấu tells you and asks before installing it.
 
 **Tiếng Việt**
 
-Dấu là bộ gõ tiếng Việt cho macOS. Tải DMG bên dưới, mở ra và kéo Dấu vào Applications.
+Dấu là bộ gõ tiếng Việt cho macOS. Tải DMG bên dưới, mở ra và kéo Dấu vào thư mục Ứng dụng (Applications).
 <!-- gatekeeper:begin -->
 
 Bản này ký bằng tài khoản Apple Developer miễn phí và chưa được Apple notarize, nên Gatekeeper của macOS chặn nó ở lần mở đầu tiên. Để cho phép mở một lần:
 
-1. Mở Dấu trong Applications. macOS báo “Dấu” chưa được mở (“Dấu” Not Opened): bấm **Xong** (Done).
-2. Mở **Cài đặt hệ thống › Quyền riêng tư & Bảo mật** (System Settings › Privacy & Security). Ở mục **Bảo mật** (Security), cạnh dòng “Dấu” đã bị chặn để bảo vệ máy Mac của bạn, bấm **Vẫn mở** (Open Anyway).
+1. Mở Dấu trong thư mục Ứng dụng (Applications). macOS báo “Dấu” chưa được mở (“Dấu” Not Opened): bấm **Xong** (Done).
+2. Mở **Cài đặt hệ thống › Quyền riêng tư & Bảo mật** (System Settings › Privacy & Security). Ở mục **Bảo mật** (Security), cạnh dòng “Dấu” đã bị chặn để bảo vệ máy Mac của bạn (“Dấu” was blocked to protect your Mac), bấm **Vẫn mở** (Open Anyway).
 3. Ở hộp thoại **Mở “Dấu”?** (Open “Dấu”?), bấm **Vẫn mở** (Open Anyway), rồi xác nhận bằng Touch ID hoặc tên và mật khẩu của quản trị viên.
 <!-- gatekeeper:end -->
 
-Khi có bản mới, Dấu báo cho bạn và hỏi trước khi cài.
+Khi bạn mở Dấu và có bản mới, Dấu báo cho bạn và hỏi trước khi cài.
 
 ---

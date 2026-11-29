@@ -110,9 +110,14 @@ export function Download({ locale, messages, pageUrl }: SectionProps) {
                 </div>
               </>
             ) : null}
-            <span className="text-[13px] wrap-anywhere text-muted">
-              {format(t.checksum, { checksum: checksum ?? t.checksumPlaceholder })}
-            </span>
+            <div className="flex min-w-0 flex-col gap-1">
+              <span className="text-xs font-semibold tracking-[0.3px] text-muted">
+                {t.checksumLabel}
+              </span>
+              <code className="max-w-[32ch] font-mono text-xs leading-normal wrap-anywhere text-slate">
+                {checksum ?? t.checksumPlaceholder}
+              </code>
+            </div>
             <div className="flex flex-col gap-1 border-t border-ink/10 pt-3.5">
               <span className="text-sm font-bold text-charcoal">{t.verifiableTitle}</span>
               <span className="text-sm leading-normal text-slate">{t.verifiableText}</span>

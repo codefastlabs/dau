@@ -12,7 +12,7 @@ export const en = {
     ogImage: "/og-image-en.png",
     ogImageAlt: "Dấu – Vietnamese input method for macOS",
     ogImageHeadline: "Vietnamese input method for macOS",
-    ogImageTagline: "Open source · Free · Automatic updates",
+    ogImageTagline: "Open source · Free · In-app updates",
   },
   nav: {
     label: "Main",
@@ -90,7 +90,7 @@ export const en = {
     menuSettings: "Dấu Settings…",
     macOSTitle: "Feels like part of macOS",
     macOSText:
-      "Switch languages with the system shortcut, see an indicator under the cursor, and use settings laid out like System Settings. The menu bar shows only the macOS input source icon.",
+      "You switch between Vietnamese and English with the system shortcut. The input source indicator appears right under the cursor. The settings window looks like System Settings. The menu bar shows only the macOS input source icon.",
   },
   typingTable: {
     eyebrow: "Key Chart",
@@ -112,24 +112,24 @@ export const en = {
       horn: "Horn",
       wAlone: "Letter ư (Telex only)",
       dStroke: "Letter đ",
-      removeMark: "Remove mark",
+      removeMark: "Remove tone mark",
     },
     vniTitle: "VNI: digits are marks",
     vniCaption: "6 adds the circumflex, 5 the dot below.",
     doubleTitle: "Type twice to keep the digit",
-    doubleCaption: "Type a digit twice to drop the mark and keep the digit.",
+    doubleCaption: "Type a digit twice to remove the mark and keep the digit.",
     standaloneTitle: "Standalone numbers",
     standaloneCaption: "Digits typed before any letter stay as they are.",
   },
   privacy: {
     eyebrow: "Privacy",
     title: "What you type stays on your Mac",
-    lead: "Dấu never sends what you type anywhere. macOS fully blocks internet access for the part of Dấu that reads your keys.",
-    inputMethodTitle: "The part that reads your keys",
+    lead: "Dấu never sends what you type anywhere. macOS fully blocks internet access for the Dấu input method.",
+    inputMethodTitle: "The Dấu input method",
     inputMethodSubtitle: "runs whenever you type",
     inputMethodNetwork:
-      "macOS blocks it from the internet, so it cannot send what you type anywhere.",
-    inputMethodSandbox: "It runs in a macOS sandbox.",
+      "macOS blocks the input method from the internet, so it cannot send what you type anywhere.",
+    inputMethodSandbox: "The input method runs in a macOS sandbox.",
     inputMethodLog:
       "The downloadable build keeps no record of what you type, in which app, or when.",
     link: "The two parts share only settings, such as Telex or VNI, never what you type",
@@ -143,7 +143,7 @@ export const en = {
     sourceLead: "Open source.",
     sourceText:
       " Anyone can read all of the code on GitHub (GPLv3 license) and build it themselves.",
-    countsLead: "This site only counts visits and button clicks.",
+    countsLead: "This site only counts page views.",
     countsText:
       " No cookies, nothing that identifies you. The counts are kept at Vercel, which hosts the site.",
   },
@@ -190,7 +190,7 @@ export const en = {
     },
     switching: {
       q: "I use another input method. How do I switch?",
-      a: "When you first open Dấu, it finds an old input method still running and shows how to turn it off, since two running at once garble text.",
+      a: "When you first open Dấu, if another input method is running and intercepting your keys, Dấu detects it and shows how to turn it off, because that input method handles keys before Dấu and the text comes out wrong. One that is installed but not running is fine.",
     },
     skipped: {
       q: "Why no macros, auto-capitalization, or encoding conversion?",
@@ -220,11 +220,11 @@ export const en = {
     },
     cannotChoose: {
       q: "An app won’t let you choose Dấu?",
-      a: "That app may still have an old list of input sources from before Dấu was installed. Log out (Apple menu › Log Out) and log back in once: when apps open again, each one reads the list again. Just quitting and reopening the app isn’t enough.",
+      a: "That app may still have an old list of input sources from before Dấu was installed. Choose Apple menu › Log Out, then log back in once. When apps open again, each one reads the list again. Just quitting and reopening the app isn’t enough.",
     },
     uninstall: {
       q: "How do I uninstall Dấu?",
-      a: "Open Dấu, go to Updates & Support, and click Uninstall…. Dấu opens the Input Sources list in System Settings for you: select “Dấu – Vietnamese” and click “–”. Once Dấu is off the list, Dấu moves the input method and then the app itself to the Trash, and quits. If you don’t click “–”, nothing is removed.",
+      a: "Open Dấu, go to Updates & Support, then click Uninstall… Dấu opens the Input Sources list in System Settings for you: select “Dấu – Vietnamese” and click “–”. Once Dấu is off the list, Dấu moves the input method to the Trash, then moves the app itself to the Trash and quits. If you don’t click “–”, nothing is removed.",
     },
   },
   download: {
@@ -235,19 +235,19 @@ export const en = {
     sizeValue: "{size} MB",
     requirements: "macOS 14 or later, tested on macOS 27 (Apple silicon) and macOS 15 (Intel)",
     betaFirst:
-      "First beta ({version} beta {beta}). When a new build is out, Dấu tells you and asks before installing it. The Stable channel comes later.",
-    beta: "Beta ({version} beta {beta}). When a new build is out, Dấu tells you and asks before installing it. The Stable channel comes later.",
+      "First beta ({version} beta {beta}). When you open Dấu and a new build is out, Dấu tells you and asks before installing it. The Stable channel comes later.",
+    beta: "Beta ({version} beta {beta}). When you open Dấu and a new build is out, Dấu tells you and asks before installing it. The Stable channel comes later.",
     dmg: "Download (.dmg)",
     history: "Version History",
     homebrewTitle: "Or install with Homebrew",
     homebrewCopy: "Copy",
     homebrewCopyLabel: "Copy Homebrew command",
     homebrewCopied: "Homebrew command copied",
-    checksum: "SHA-256: {checksum}",
+    checksumLabel: "SHA-256",
     checksumPlaceholder: "[checksum]",
     verifiableTitle: "A download you can verify",
     verifiableText:
-      "Built automatically by GitHub Actions from the public source. This build is signed with a free Apple Developer account and is not notarized by Apple. Updates inside Dấu (Sparkle) are verified with an EdDSA signature. Compare the SHA-256 above with the file you downloaded.",
+      "GitHub Actions builds this automatically from the public source. This build is signed with a free Apple Developer account and is not notarized by Apple. Sparkle in Dấu verifies the EdDSA signature of every update. Compare the SHA-256 above with the file you downloaded.",
     firstOpenTitle: "Opening Dấu the first time",
     firstOpenIntro:
       "This build is signed with a free Apple Developer account and is not notarized by Apple, so macOS Gatekeeper blocks it the first time you open it. To allow it once:",
@@ -269,7 +269,7 @@ export const en = {
     handTitle: "Lend a hand",
     reportTitle: "Report a problem",
     reportText:
-      "Wrong letters in an app, or a word Dấu got wrong? Open Dấu › Updates & Support › Report a Problem…. Each report makes Dấu more accurate for everyone.",
+      "Wrong letters in an app, or a word Dấu got wrong? Open Dấu › Updates & Support › Report a Problem… Each report makes Dấu more accurate for everyone.",
     betaTitle: "Try the beta",
     betaText:
       "Choose the Beta channel in Updates & Support to get new builds sooner and report what you find.",
@@ -288,7 +288,7 @@ export const en = {
     goalFunded: "Fully funded, registered on ",
     goalTitle: "Apple Developer account (99 USD a year)",
     goalText:
-      "With this account, Apple signs and notarizes Dấu. Everyone who downloads it can open it right away, without the Gatekeeper steps in the Download section.",
+      "With this account, Dấu is signed with a Developer ID and notarized by Apple. Everyone who downloads it can open it right away, without the Gatekeeper steps in the Download section.",
     goalNote:
       "This page shows only the status, never amounts. Money already spent is listed at the end of this section.",
     abroadLabel: "From outside Vietnam",
@@ -306,7 +306,7 @@ export const en = {
     nameLabel: "Name to show in the thank-you (optional)",
     namePlaceholder: "e.g. Nguyễn An",
     nameHint:
-      "This goes into the transfer message without accents, because banks accept only plain letters. Leave it empty and Dấu won’t name you.",
+      "This site writes the name into the transfer message without accents, because banks accept only plain letters. Leave it empty and Dấu won’t name you.",
     vietQRAlt: "VietQR code for the bank transfer",
     vietQRDownload: "Download QR code",
     vietQRSave: "Save QR as image",
@@ -322,10 +322,10 @@ export const en = {
     vietQRAmountNone: "Type it in your banking app",
     vietQRMemo: "Transfer message",
     vietQRMemoNone: "Empty",
-    vietQRFoot: "The code is made in your browser. The amount and name you type are sent nowhere.",
+    vietQRFoot:
+      "Your browser makes the code on your device. The amount and name you type are sent nowhere.",
     thanksTitle: "Thank you",
-    thanksText:
-      "The names of everyone who reported problems, contributed code, or donated to Dấu. Thank you for helping make Dấu. Supporters’ names also appear in the Dấu app under Updates & Support, and in the notes of the releases they helped make.",
+    thanksText: "Thank you to everyone who has supported and helped make Dấu.",
     supportersLabel: "Supporters",
     invite:
       "Want to see your name here? Put it in the transfer message, or sponsor publicly on GitHub Sponsors.",
@@ -336,6 +336,7 @@ export const en = {
     expensesDate: "Date",
     expensesItem: "Expense",
     expensesAmount: "Amount",
+    expensesEmpty: "No expenses yet.",
   },
   footer: {
     tagline: "Vietnamese input method for macOS. Open source, GPLv3.",
