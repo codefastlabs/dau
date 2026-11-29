@@ -60,7 +60,7 @@
     },
     "Landing.dc.html": {
       "expand": "fill",
-      "h": 3799,
+      "h": 4904,
       "page": "website",
       "title": "Trang tải về – máy tính, phần trên (đầu trang tới Bảng gõ)",
       "w": 1280,
@@ -69,9 +69,9 @@
     },
     "LandingMobile.dc.html": {
       "expand": "fill",
-      "h": 7060,
+      "h": 6561,
       "page": "website",
-      "title": "Trang tải về – điện thoại, phần trên",
+      "title": "Trang tải về – điện thoại, phần trên (đầu trang tới Tính năng)",
       "w": 390,
       "x": 1360,
       "y": 0
@@ -420,19 +420,19 @@
       "expand": "fill",
       "page": "website",
       "x": 0,
-      "y": 3919,
+      "y": 5024,
       "w": 1280,
-      "h": 6241,
+      "h": 7780,
       "title": "Trang tải về – máy tính, phần dưới (Quyền riêng tư tới chân trang)"
     },
     "LandingMobileLower.dc.html": {
       "expand": "fill",
       "page": "website",
       "x": 1360,
-      "y": 7180,
+      "y": 6681,
       "w": 390,
-      "h": 3709,
-      "title": "Trang tải về – điện thoại, phần dưới (Quyền riêng tư tới Hỏi đáp)"
+      "h": 7537,
+      "title": "Trang tải về – điện thoại, phần giữa (Bảng gõ tới Hỏi đáp)"
     },
     "NotFound.dc.html": {
       "expand": "fill",
@@ -447,10 +447,10 @@
       "expand": "fill",
       "page": "website",
       "x": 1360,
-      "y": 11009,
+      "y": 14338,
       "w": 390,
-      "h": 6824,
-      "title": "Trang tải về – điện thoại, phần cuối (Tải về tới chân trang)"
+      "h": 3719,
+      "title": "Trang tải về – điện thoại, Tải về"
     },
     "ContributeChristmas.dc.html": {
       "page": "website",
@@ -483,6 +483,96 @@
       "w": 390,
       "h": 2843,
       "title": "Thẻ ủng hộ – chủ đề Tết Nguyên đán, điện thoại"
+    },
+    "WebsiteNav.dc.html": {
+      "page": "website",
+      "x": 3660,
+      "y": 6900,
+      "w": 1280,
+      "h": 1466,
+      "title": "Trang tải về – Thanh điều hướng (chi tiết)",
+      "expand": "fill"
+    },
+    "WebsiteWhy.dc.html": {
+      "page": "website",
+      "x": 5020,
+      "y": 6900,
+      "w": 1280,
+      "h": 4451,
+      "title": "Trang tải về – Vì sao có Dấu (chi tiết)",
+      "expand": "fill"
+    },
+    "WebsiteDarkMode.dc.html": {
+      "page": "website",
+      "x": 6380,
+      "y": 6900,
+      "w": 1280,
+      "h": 1593,
+      "title": "Trang tải về – Giao diện tối (chi tiết)",
+      "expand": "fill"
+    },
+    "WebsiteTypingTable.dc.html": {
+      "page": "website",
+      "x": 7740,
+      "y": 6900,
+      "w": 1280,
+      "h": 4127,
+      "title": "Trang tải về – Bảng gõ (chi tiết)",
+      "expand": "fill"
+    },
+    "WebsitePrivacy.dc.html": {
+      "page": "website",
+      "x": 9100,
+      "y": 6900,
+      "w": 1280,
+      "h": 3127,
+      "title": "Trang tải về – Quyền riêng tư (chi tiết)",
+      "expand": "fill"
+    },
+    "WebsiteMeasured.dc.html": {
+      "page": "website",
+      "x": 10460,
+      "y": 6900,
+      "w": 1280,
+      "h": 2780,
+      "title": "Trang tải về – Đo được (chi tiết)",
+      "expand": "fill"
+    },
+    "WebsiteFaqPermissions.dc.html": {
+      "page": "website",
+      "x": 11820,
+      "y": 6900,
+      "w": 1280,
+      "h": 1719,
+      "title": "Trang tải về – Hỏi đáp về quyền (chi tiết)",
+      "expand": "fill"
+    },
+    "WebsiteFirstOpen.dc.html": {
+      "page": "website",
+      "x": 13180,
+      "y": 6900,
+      "w": 1280,
+      "h": 3835,
+      "title": "Trang tải về – Mở Dấu lần đầu (chi tiết)",
+      "expand": "fill"
+    },
+    "WebsiteContribute.dc.html": {
+      "page": "website",
+      "x": 14540,
+      "y": 6900,
+      "w": 1280,
+      "h": 2336,
+      "title": "Trang tải về – Góp công (chi tiết)",
+      "expand": "fill"
+    },
+    "LandingMobileContribute.dc.html": {
+      "expand": "fill",
+      "page": "website",
+      "x": 1360,
+      "y": 18177,
+      "w": 390,
+      "h": 4954,
+      "title": "Trang tải về – điện thoại, phần cuối (Góp sức tới chân trang)"
     }
   },
   "createdOnFiles": {
@@ -574,6 +664,15 @@
       "w": 240,
       "x": 3660,
       "y": 3360
+    },
+    "row8": {
+      "kind": "title1",
+      "maxW": 12160,
+      "page": "website",
+      "text": "Chi tiết từng mục của trang tải về",
+      "w": 240,
+      "x": 3660,
+      "y": 6640
     }
   },
   "order": [
@@ -622,6 +721,7 @@
     "LandingMobile.dc.html",
     "LandingMobileLower.dc.html",
     "LandingMobileDownload.dc.html",
+    "LandingMobileContribute.dc.html",
     "ModelThreeWays.dc.html",
     "ModelKeyFlow.dc.html",
     "ModelTonePlacement.dc.html",
@@ -635,7 +735,16 @@
     "ContributeChristmas.dc.html",
     "ContributeNewYear.dc.html",
     "ContributeTet.dc.html",
-    "ContributeTetMobile.dc.html"
+    "ContributeTetMobile.dc.html",
+    "WebsiteNav.dc.html",
+    "WebsiteWhy.dc.html",
+    "WebsiteDarkMode.dc.html",
+    "WebsiteTypingTable.dc.html",
+    "WebsitePrivacy.dc.html",
+    "WebsiteMeasured.dc.html",
+    "WebsiteFaqPermissions.dc.html",
+    "WebsiteFirstOpen.dc.html",
+    "WebsiteContribute.dc.html"
   ],
   "pages": [
     {

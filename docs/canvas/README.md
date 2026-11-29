@@ -80,9 +80,19 @@
 
 - [Trang tải về – máy tính, phần trên (đầu trang tới Bảng gõ)](Landing.png) · [nguồn](src/Landing.dc.html)
 - [Trang tải về – máy tính, phần dưới (Quyền riêng tư tới chân trang)](LandingLower.png) · [nguồn](src/LandingLower.dc.html)
-- [Trang tải về – điện thoại, phần trên](LandingMobile.png) · [nguồn](src/LandingMobile.dc.html)
-- [Trang tải về – điện thoại, phần dưới (Quyền riêng tư tới Hỏi đáp)](LandingMobileLower.png) · [nguồn](src/LandingMobileLower.dc.html)
-- [Trang tải về – điện thoại, phần cuối (Tải về tới chân trang)](LandingMobileDownload.png) · [nguồn](src/LandingMobileDownload.dc.html)
+- [Trang tải về – điện thoại, phần trên (đầu trang tới Tính năng)](LandingMobile.png) · [nguồn](src/LandingMobile.dc.html)
+- [Trang tải về – điện thoại, phần giữa (Bảng gõ tới Hỏi đáp)](LandingMobileLower.png) · [nguồn](src/LandingMobileLower.dc.html)
+- [Trang tải về – điện thoại, Tải về](LandingMobileDownload.png) · [nguồn](src/LandingMobileDownload.dc.html)
+- [Trang tải về – điện thoại, phần cuối (Góp sức tới chân trang)](LandingMobileContribute.png) · [nguồn](src/LandingMobileContribute.dc.html)
+- [Trang tải về – Thanh điều hướng (chi tiết)](WebsiteNav.png) · [nguồn](src/WebsiteNav.dc.html)
+- [Trang tải về – Vì sao có Dấu (chi tiết)](WebsiteWhy.png) · [nguồn](src/WebsiteWhy.dc.html)
+- [Trang tải về – Giao diện tối (chi tiết)](WebsiteDarkMode.png) · [nguồn](src/WebsiteDarkMode.dc.html)
+- [Trang tải về – Bảng gõ (chi tiết)](WebsiteTypingTable.png) · [nguồn](src/WebsiteTypingTable.dc.html)
+- [Trang tải về – Quyền riêng tư (chi tiết)](WebsitePrivacy.png) · [nguồn](src/WebsitePrivacy.dc.html)
+- [Trang tải về – Đo được (chi tiết)](WebsiteMeasured.png) · [nguồn](src/WebsiteMeasured.dc.html)
+- [Trang tải về – Hỏi đáp về quyền (chi tiết)](WebsiteFaqPermissions.png) · [nguồn](src/WebsiteFaqPermissions.dc.html)
+- [Trang tải về – Mở Dấu lần đầu (chi tiết)](WebsiteFirstOpen.png) · [nguồn](src/WebsiteFirstOpen.dc.html)
+- [Trang tải về – Góp công (chi tiết)](WebsiteContribute.png) · [nguồn](src/WebsiteContribute.dc.html)
 
 ## Mô hình
 
