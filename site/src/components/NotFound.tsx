@@ -14,7 +14,7 @@ const blocks: { locale: Locale; messages: typeof vi }[] = [
  */
 export function NotFound() {
   return (
-    <main className="mx-auto box-content flex min-h-svh max-w-[1120px] flex-col justify-center gap-12 px-6 py-24">
+    <main className="mx-auto box-content flex min-h-[calc(100svh-12rem)] max-w-[1120px] flex-col justify-center gap-12 px-6 py-24">
       <AppIcon size={72} />
       {blocks.map(({ locale, messages }) => (
         <section key={locale} lang={locale} className="flex flex-col gap-3.5">

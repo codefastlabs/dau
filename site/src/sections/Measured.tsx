@@ -54,7 +54,7 @@ export function Measured({ locale, messages }: SectionProps) {
             <span className="text-xl leading-[1.45] font-semibold text-charcoal">
               {t.appCountText}
             </span>
-            <a href={compatibilityListUrl} className="text-[15px] font-semibold text-ink">
+            <a href={compatibilityListUrl} className="text-[15px] font-semibold text-ink underline">
               {t.appCountLink}
             </a>
           </div>

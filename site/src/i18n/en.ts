@@ -54,7 +54,7 @@ export const en = {
     simulatedFakeDelete: "fake ⌫",
     simulatedRetype: "retype",
     simulatedCaption:
-      "It blocks f, sends fake ⌫ keys to erase the old letters, then fake-types the new ones. The app receives both the deletes and the retyped keys.",
+      "The input method blocks f, sends fake ⌫ keys to erase the old letters, then fake-types the new ones. The app receives both the deletes and the retyped keys.",
     dauTitle: "Dấu: replaces in place",
     dauCaption:
       "Dấu replaces just the letters that change, in one step. No fake keys, and no underline by default.",
@@ -64,7 +64,7 @@ export const en = {
     busyText:
       "is how long Dấu takes to handle 99% of the keys that change text while the Mac is under heavy load. A 60 Hz screen redraws every 16.7 ms. Text came out right in every run in {apps}.",
     busyConditions:
-      "Measured {date} on an {machine}, measurement ({build}) build. A build slower than {limit} ms is not released.",
+      "Measured {date} on an {machine}, using the build made for measuring ({build}). A build slower than {limit} ms is not released.",
     verifiedTitle: "Tested and typing correctly in {count} apps (macOS {macOS})",
   },
   features: {
@@ -76,7 +76,7 @@ export const en = {
     addMarksContext: "Hẹn gặp ở ",
     addMarksTitle: "Add marks to typed words",
     addMarksText:
-      "Forgot a mark? Put the cursor right after the word and type a mark key, no retyping. Not in apps with underline on.",
+      "Forgot a mark? Put the cursor right after the word and type a mark key, no retyping. Doesn’t work in apps with underline turned on.",
     perAppInPlace: "In place",
     perAppUnderline: "Underline",
     perAppSuggested: "Suggested",
@@ -124,7 +124,7 @@ export const en = {
   privacy: {
     eyebrow: "Privacy",
     title: "What you type stays on your Mac",
-    lead: "Dấu never sends what you type anywhere. macOS blocks the part of Dấu that reads your keys from the internet entirely.",
+    lead: "Dấu never sends what you type anywhere. macOS fully blocks internet access for the part of Dấu that reads your keys.",
     inputMethodTitle: "The part that reads your keys",
     inputMethodSubtitle: "runs whenever you type",
     inputMethodNetwork:
@@ -136,7 +136,7 @@ export const en = {
     appTitle: "The Dấu app",
     appSubtitle: "the settings window",
     appNetwork:
-      "Goes online only to check for and download updates. The list of compatible apps comes with the install; the list isn’t downloaded separately.",
+      "Goes online only to check for and download updates. The list of compatible apps comes with the install and is never downloaded separately.",
     appReports:
       "Report a Problem opens a prefilled GitHub page. You review it and send it yourself.",
     appTelemetry: "Dấu collects no usage data.",
@@ -151,8 +151,8 @@ export const en = {
     eyebrow: "Measured",
     title: "Numbers, not promises.",
     lead: "Engine tests run on every commit. Before each release, Dấu also runs a typing test under heavy load in Safari, Chrome, and VS Code. Every number below lists how it was measured.",
-    appCountText: "apps tested, including where Dấu still fails.",
-    appCountLink: "See the Compatibility List",
+    appCountText: "apps tested, including where Dấu still types wrong.",
+    appCountLink: "See the compatibility list",
     otherLabel: "Other measurements",
     casesPlaceholder: "[case count]",
     casesText: "engine test cases, rerun on every commit.",
@@ -272,7 +272,7 @@ export const en = {
       "Wrong letters in an app, or a word Dấu got wrong? Open Dấu › Updates & Support › Report a Problem…. Each report makes Dấu more accurate for everyone.",
     betaTitle: "Try the beta",
     betaText:
-      "Choose the Beta channel in Updates & Support to get new builds sooner and tell us what you find.",
+      "Choose the Beta channel in Updates & Support to get new builds sooner and report what you find.",
     codeTitle: "Contribute code",
     codeText:
       "Dấu’s source code is on GitHub under the GPLv3 license. You can read it, give feedback, and send changes.",
@@ -309,7 +309,7 @@ export const en = {
       "This goes into the transfer message without accents, because banks accept only plain letters. Leave it empty and Dấu won’t name you.",
     vietQRAlt: "VietQR code for the bank transfer",
     vietQRDownload: "Download QR code",
-    vietQRSave: "Save QR code as an image",
+    vietQRSave: "Save QR as image",
     vietQRSaveHint:
       "After saving: open your banking app, choose to scan a QR code, then pick the image you just saved.",
     seasonChristmas:

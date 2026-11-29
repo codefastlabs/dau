@@ -62,7 +62,7 @@ export function Faq({ locale, messages }: SectionProps) {
         <Question question={t.builtIn.q}>
           <p className={answer}>
             {t.builtIn.aBefore}
-            <a href="#why" className="font-bold text-ink">
+            <a href="#why" className="font-bold text-ink underline">
               {t.builtIn.aLink}
             </a>
             {t.builtIn.aAfter} {verified}
