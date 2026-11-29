@@ -187,7 +187,7 @@ Số ca theo kết quả, thay tại chỗ, không tính X5:
 | K3 | Sau ⌫ trong từ, mốc khôi phục là chữ đang hiện. Với từ tiếng Anh đã khoá chính tả, chữ đó là chữ Telex dở, nên kết thúc từ "khôi phục" về chữ dở. | D32, D4 (mốc) | 2 ca + 93/380 từ | A20, A21 |
 | K4 | Khoá gõ đúp còn tới hết từ, kể cả khi ⌫ đã xoá chữ của phím đúp. Đã sửa 12/11/2026: D26 mở khoá khi ⌫ xoá chữ đó. | D26 | 0 (trước: 2) | A16, A17 |
 | K5 | Quá 7 chữ thì khôi phục ngay và engine để nguyên các phím sau; ⌫ về 7 chữ không trở lại. | D33 | 2 | A18, B32 |
-| K6 | ⌫ xoá chữ cuối, không xoá dấu thanh (người mới có thể chờ ⌫ xoá dấu; kỳ vọng này là giả định). | D32 | 1 | A19 |
+| K6 | ⌫ xoá chữ cuối, không xoá dấu thanh. Telex của iOS bỏ dấu thanh ở ⌫ ngay sau phím dấu khi dấu không nằm ở chữ cuối ([`CompetitorComparison.md`](CompetitorComparison.md) mục 4), nên người quen iPhone có thể chờ ⌫ xoá dấu; tỉ lệ người gõ như vậy chưa có số. | D32 | 1 | A19 |
 | K7 | Gạch chân không có D20: từ đã chốt nằm ngoài vùng gạch chân, và chế độ đó không thay chữ đã chốt. | D13, D20 (phạm vi), N3 (Ít lời gọi vào ứng dụng đích) | 31 | các ô "/ K7" |
 | K8 | D20 không tự thêm mũ/móc để từ thành hợp lệ. | D20, "Đã biết nhưng không làm" | 1 | B23 |
 | K10 | Tự sửa chính tả của macOS đổi từ thành chữ khác kết quả của phím. | D4 (giới hạn đã biết), D20 | 1 | B36 |

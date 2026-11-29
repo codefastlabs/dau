@@ -2,13 +2,14 @@
 
 Nghiên cứu cho M10 (Học cách gõ), trang "Dấu khác các bộ gõ khác thế nào". Không thuộc M6 (Hiệu năng dưới tải) và không chặn phát hành. Người bảo trì đọc khi viết trang so sánh; người góp mã đọc khi cần chạy lại phép đo.
 
-## Hiện trạng (12/11/2026)
+## Hiện trạng (29/11/2026)
 
 - **Trong ứng dụng thật, so với Telex của macOS (mục 1): đo xong 09/11/2026; số của Apple đã kiểm mẫu lại 12/11/2026.**
   - Tiếng Việt: hai bộ gõ ngang nhau. Từ tiếng Anh và câu trộn Việt–Anh: Dấu giữ nguyên nhiều từ hơn, vì chỉ Dấu khôi phục từ không phải tiếng Việt (D4 (Từ nước ngoài)). Số đo ở mục 1.1.
   - Số của Dấu đứng được: chữ trong hai app trùng từng byte với engine chạy offline.
   - Số của Apple: khớp ở 9 từ đã kiểm mẫu (Chrome, 12/11/2026, `scripts/selftest/typing/run.sh` hiện hành); các ô khác (Safari, các số 677/678, 169/188) chưa kiểm lại (mục 1.2).
 - **Ở mức engine, so với 10 bộ gõ khác (mục 2): xong, dùng số đã có.**
+- **So với Telex của iOS (mục 4): đo xong 29/11/2026 trên Simulator, 39 ca.** Hai bên khác nhau ở 11 ca. Tám ca nằm ở ⌫ ngay sau phím dấu thanh, phím biến đổi hay phím gõ đúp (D26 (Gõ đúp phím dấu), D32 (Backspace)). Ba ca còn lại là "huơ" (D35), "windows" (D4) và "xooongf" (D26).
 - **Nhịp gõ thật, hai phím cách nhau dưới 10 ms (mục 3): dừng.** Dữ liệu công khai không đủ độ chính xác. Câu hỏi gốc của D13 (Gạch chân là đường lui cuối cùng) đã trả lời ở M6 bằng các lượt Chrome khi trang bận (09–10/11/2026, mục 3), không phải bằng bài test tải nặng `heavy.sh`.
 
 ## 1. Trong ứng dụng thật: Dấu và Telex của macOS
@@ -80,6 +81,53 @@ Câu hỏi: gõ tay thật có tạo ra hai phím cách nhau dưới 10 ms khôn
   - Bộ Buffalo phải xin qua email; KeyRecs chỉ có độ trễ theo cặp chữ, gõ câu cố định.
   - Kể cả có dữ liệu thì người trong đó gõ tiếng Anh; Telex có cặp phím riêng ("ee", "ow", phím dấu thanh ở cuối từ), nên chỉ ước lượng được.
 - **Câu hỏi đặt sai chỗ (đo ở M6, 09/11/2026, `docs/internal/history/LogM6.md` nhật ký): app bận không dồn phím; lỗi khi Chrome bận là vị trí con trỏ cũ, ở nhịp gõ bình thường.** Giả thuyết ban đầu là phím dồn dưới 10 ms không do người gõ nhanh mà do app đích bận (Chrome đang tải trang, VS Code đang lập chỉ mục) rồi chuyển một loạt phím đã xếp hàng cùng lúc; nếu vậy thì bài test tải nặng của M6 mới là chỗ trả lời câu hỏi của D13.
+
+## 4. Telex của iOS
+
+Câu hỏi: bàn phím Telex của iPhone khác Dấu ở những ca nào, và mỗi ca chạm tới quyết định nào.
+
+### 4.1 Kết quả (29/11/2026)
+
+Đo ngày 29/11/2026 trên máy M3 Max, macOS 27.2.1, Xcode 27.2. Phía iOS là iOS Simulator (iPhone 17 Pro, iOS 26.5) với bàn phím "Vietnamese – Telex" bố cục QWERTY. Phía Dấu là `InPlaceComposer` với `VietEngine` chạy offline ở commit `498b4e2`, mặc định theo D15 (Cài đặt mặc định). Mỗi ca chạy một lần; ␣ là dấu cách, ⌫ là Backspace.
+
+Hai bên khác nhau ở 11 trong 39 ca:
+
+| Chuỗi phím | iOS | Dấu | Quyết định |
+|---|---|---|---|
+| `cass⌫` | cá | ca | D26 (Gõ đúp phím dấu), D32 (Backspace) |
+| `carr⌫r` | car | cả | D26 |
+| `hoaf⌫` | ho | hò | D32 |
+| `tieengs⌫` | tiêng | tiến | D32 |
+| `tieengs⌫⌫` | tiên | tiế | D32 |
+| `nguowif⌫` | ngươi | ngườ | D32 |
+| `vieetj⌫` | viêt | việ | D32 |
+| `toans⌫` | toan | toá | D32 |
+| `huow␣` | hươ | huơ | D35 ("uơ" và "ươ") |
+| `windows␣` | ưindows | windows | D4 (Từ nước ngoài) |
+| `xooongf␣` | xoongf | xoòng | D26 |
+
+Hai bên giống nhau ở 28 ca còn lại:
+- ⌫ sau chữ cái thường và sau dấu nằm ở chữ cuối: `cas⌫` → c, `tosan⌫` → toá.
+- Thêm dấu sau khi ⌫ qua dấu cách (D20 (Thêm dấu cho từ đã gõ)): `ca␣⌫s` → cá.
+- Đặt dấu kiểu mới (D15): hoà, thuý, khoẻ, quá, già.
+- Đặt dấu tự do (D28 (Đặt dấu tự do)): `tosan␣` → toán, `truongwf␣` → trường, `vieejt␣` → việt.
+- Chữ ư và cặp u-o (D23 (w → qu chỉ ở VNI), D35): `w␣` → ư, `ww␣` → w, hương, thuở, đường.
+- Dấu ngoặc, chữ hoa và phím z (D27 (Không có phím gõ nhanh ơ, ư), D34 (Chữ hoa với phím biến đổi), D40 (Chữ dựng sẵn và phím z)): `[` giữ nguyên, `dD` → đ, `Dd` → Đ, `VIEETJ` → VIỆT, `aasz` → â, `casz` → ca.
+- Gõ đúp và từ tiếng Anh (D4, D26, D30 (Kiểm tra chính tả)): `test` → tét, `tesst` → test, `carrs` → cars, `password` → pasword, `ddd` → dd, `clas` → clas.
+
+Phần lớn chỗ khác nhau nằm ở ⌫. Ngay sau phím dấu thanh hay phím biến đổi, ⌫ của iOS bỏ tác dụng của chính phím đó (`vieetj⌫` → viêt, `toans⌫` → toan, `cass⌫` → cá). Khi dấu nằm ở chữ cuối, ⌫ của iOS xoá cả chữ đó (`cas⌫` → c, `hoaf⌫` → ho). Dấu luôn xoá chữ cuối đang hiện rồi đặt lại dấu cho phần còn lại (D32).
+
+### 4.2 Giới hạn
+
+- Số đo lấy trên Simulator, không phải iPhone thật. Ca `cass⌫` cho cùng kết quả với một lần thử trên iPhone thật.
+- Phím vào Simulator qua lệnh gõ phím của công cụ điều khiển Simulator. Hai ca `hoaf⌫` và `cass⌫` gõ lại bằng cách bấm phím ảo trên màn hình và cho cùng kết quả.
+- Ô nhập tắt tự sửa, tự viết hoa và gợi ý chữ. iPhone để mặc định thì bật các tính năng đó, nên từ tiếng Anh như "windows" có thể ra khác.
+- Chưa đo: VNI, gõ tắt phụ âm (D21 (Gõ tắt phụ âm)), từ dài hơn 7 chữ cái (D33 (Độ dài từ)), và thêm dấu cho từ đã gõ ngoài ca ⌫ qua dấu cách.
+
+### 4.3 Cách đo
+
+- **iOS:** Safari trong Simulator mở một trang cục bộ qua `127.0.0.1`. Trang có một ô `textarea` và một nút gửi giá trị của ô về máy Mac rồi xoá ô, nên mỗi ca bắt đầu từ ô trống. Chữ ghi lại kèm mã Unicode và đều ở dạng NFC.
+- **Dấu:** chuỗi phím chạy qua `InPlaceComposer.handle` với một ô giả. Ô giả áp mọi `insertText` lên bộ đệm UTF-16 và tự xoá một ký tự khi bộ gõ không nhận ⌫, như app thật. Trước khi chạy, công cụ này cho đúng kết quả của 6 ca trong test engine (như `carr⌫r` → cả, `test␣⌫⌫st␣` → test).
 
 ## Để sau
 
