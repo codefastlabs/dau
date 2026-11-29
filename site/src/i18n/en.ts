@@ -1,5 +1,5 @@
-// English strings. Same keys and order as vi.ts; text comes from the English artboards
-// (docs/canvas/src/LandingEn*.dc.html).
+// English strings. Same keys and order as vi.ts. The artboards are drawn in Vietnamese only
+// (docs/canvas/src/Landing*.dc.html); each string here says what its vi.ts string says.
 
 import type { Messages } from "#i18n/vi";
 
@@ -11,6 +11,8 @@ export const en = {
     ogLocale: "en_US",
     ogImage: "/og-image-en.png",
     ogImageAlt: "Dấu – Vietnamese input method for macOS",
+    ogImageHeadline: "Vietnamese input method for macOS",
+    ogImageTagline: "Open source · Free · Automatic updates",
   },
   nav: {
     label: "Main",

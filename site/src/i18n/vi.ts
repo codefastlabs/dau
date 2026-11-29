@@ -1,5 +1,6 @@
 // Vietnamese strings, the source dictionary. en.ts mirrors every key in the same order.
-// Text comes from the approved artboards (docs/canvas/src/Landing*.dc.html). Strings in
+// Text comes from the approved artboards (docs/canvas/src/Landing*.dc.html; head.ogImageHeadline
+// and head.ogImageTagline from OgImage.dc.html, which tools/export-images.ts checks). Strings in
 // square brackets are slots without verified data yet (N5).
 
 export const vi = {
@@ -10,6 +11,8 @@ export const vi = {
     ogLocale: "vi_VN",
     ogImage: "/og-image.png",
     ogImageAlt: "Dấu – Bộ gõ tiếng Việt cho macOS",
+    ogImageHeadline: "Bộ gõ tiếng Việt cho macOS",
+    ogImageTagline: "Mã nguồn mở · Miễn phí · Tự động cập nhật",
   },
   nav: {
     label: "Chính",

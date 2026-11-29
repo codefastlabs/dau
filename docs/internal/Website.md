@@ -10,18 +10,17 @@ Mọi trang theo các quy tắc chung sau:
 - Trang không gọi tên sản phẩm khác.
 - Nút tải không dùng logo Apple, vì đó là nhãn hiệu của Apple; nút dùng biểu tượng mũi tên tải xuống.
 - Mỗi trang có bản tiếng Việt và bản tiếng Anh với cùng nội dung và cùng mã mục. Tên giao diện macOS trong bản tiếng Việt ghi bằng tiếng Việt của Apple, kèm tiếng Anh trong ngoặc, vì trang không biết macOS của người đọc dùng ngôn ngữ nào. Bản tiếng Anh chỉ ghi tên tiếng Anh của Apple (D38 (Chữ trên giao diện)).
+- Artboard chỉ vẽ bản tiếng Việt, để mỗi thay đổi giao diện chỉ phải vẽ một lần. Bản tiếng Anh dùng cùng bố cục; chữ của nó nằm ở `site/src/i18n/en.ts`, mỗi chuỗi nói cùng ý với chuỗi cùng khoá trong `vi.ts`. Chữ tiếng Anh dài ngắn khác tiếng Việt, nên mỗi lần đổi chữ thì xem `/en` của bản build ở cỡ máy tính và cỡ điện thoại để bắt dòng ngắt sai hay nút vỡ.
 - Trang không có ảnh chụp app. Các mô hình minh hoạ thay cho ảnh chụp, vì ảnh chụp phải chụp lại mỗi khi giao diện đổi và phải có bản cho từng ngôn ngữ.
 - Hướng dẫn cài và bật Dấu nằm trong mục Hỏi đáp và trong onboarding của app, không có trang riêng. Bước mở Dấu lần đầu qua Gatekeeper nằm ở mục Tải về, vì bản beta chưa được Apple notarize (D6 (Phát hành)).
 - Trang lỗi 404 hiện cùng lúc tiếng Việt và tiếng Anh, vì một đường dẫn lạ không cho biết người đọc muốn bản nào ([artboard](../canvas/NotFound.png)).
 
 ## Trang tải về (M8)
 
-Artboard của trang có bản máy tính và bản điện thoại, mỗi bản bằng tiếng Việt và tiếng Anh. Canvas giới hạn mỗi artboard cao 8.000 px, nên mỗi bản tách thành phần trên (đầu trang tới Bảng gõ) và phần dưới (Quyền riêng tư tới chân trang):
+Artboard của trang có bản máy tính và bản điện thoại. Canvas giới hạn mỗi artboard cao 8.000 px, nên mỗi bản tách thành phần trên (đầu trang tới Bảng gõ) và phần dưới (Quyền riêng tư tới chân trang); bản điện thoại có thêm phần cuối:
 
-- Máy tính, tiếng Việt: [phần trên](../canvas/Landing.png), [phần dưới](../canvas/LandingLower.png).
-- Máy tính, tiếng Anh: [phần trên](../canvas/LandingEn.png), [phần dưới](../canvas/LandingEnLower.png).
-- Điện thoại, tiếng Việt: [phần trên](../canvas/LandingMobile.png), [phần dưới](../canvas/LandingMobileLower.png), [phần cuối](../canvas/LandingMobileDownload.png).
-- Điện thoại, tiếng Anh: [phần trên](../canvas/LandingMobileEn.png), [phần dưới](../canvas/LandingMobileEnLower.png), [phần cuối](../canvas/LandingMobileEnDownload.png).
+- Máy tính: [phần trên](../canvas/Landing.png), [phần dưới](../canvas/LandingLower.png).
+- Điện thoại: [phần trên](../canvas/LandingMobile.png), [phần dưới](../canvas/LandingMobileLower.png), [phần cuối](../canvas/LandingMobileDownload.png).
 
 - Trang dùng phông Be Vietnam Pro, nền Giấy và màu nhấn Mực (D25 (Nhận diện)).
 - Một mã nguồn responsive phục vụ cả máy tính lẫn điện thoại.

@@ -5,6 +5,7 @@
   "imports": {
     "#site/*": "./*",
     "#tools/*": "./tools/*.ts",
+    "#i18n/*": "./src/i18n/*.ts",
     "#*": [
       "./src/*",
       "./src/*.ts",

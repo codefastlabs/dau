@@ -115,7 +115,7 @@ Một hàm dùng chung (`localizedHead(path, locale, messages)`, file `src/i18n/
 
 - `canonical` trỏ về chính trang. `alternate` có `hreflang` cho `vi`, `en` và `x-default`. Hai bản trỏ qua lại nhau, đúng yêu cầu của Google là mỗi bản liệt kê chính nó và mọi bản khác.
 - Open Graph gồm `og:site_name` là "Dấu" (D24 (Tên và định danh)), `og:locale` (`vi_VN` hoặc `en_US`), `og:locale:alternate` (bản còn lại), `og:url` (bằng `canonical`), `og:title`, `og:description` và `og:image`.
-- Ảnh Open Graph hiện có chữ tiếng Việt (artboard `docs/canvas/src/OgImage.dc.html`: "Bộ gõ tiếng Việt cho macOS"). Bản `/en` dùng ảnh riêng `og-image-en.png` vẽ từ một artboard tiếng Anh, bản `/` giữ `og-image.png`.
+- Ảnh Open Graph hiện có chữ tiếng Việt (artboard `docs/canvas/src/OgImage.dc.html`: "Bộ gõ tiếng Việt cho macOS"). Bản `/en` dùng ảnh riêng `og-image-en.png`, chụp từ cùng artboard với chữ lấy từ `en.ts` (`site/tools/export-images.ts`), bản `/` giữ `og-image.png`.
 
 ### Sitemap và `robots.txt`
 

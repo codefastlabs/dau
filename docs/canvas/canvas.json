@@ -55,7 +55,7 @@
       "page": "brand",
       "title": "Ảnh xem trước GitHub 1280×640",
       "w": 1280,
-      "x": 2560,
+      "x": 1280,
       "y": 1864
     },
     "Landing.dc.html": {
@@ -67,31 +67,13 @@
       "x": 0,
       "y": 0
     },
-    "LandingEn.dc.html": {
-      "expand": "fill",
-      "h": 3913,
-      "page": "website",
-      "title": "Trang tải về – máy tính, phần trên (tiếng Anh)",
-      "w": 1280,
-      "x": 1360,
-      "y": 0
-    },
     "LandingMobile.dc.html": {
       "expand": "fill",
       "h": 7068,
       "page": "website",
       "title": "Trang tải về – điện thoại, phần trên",
       "w": 390,
-      "x": 2720,
-      "y": 0
-    },
-    "LandingMobileEn.dc.html": {
-      "expand": "fill",
-      "h": 7100,
-      "page": "website",
-      "title": "Trang tải về – điện thoại, phần trên (tiếng Anh)",
-      "w": 390,
-      "x": 3190,
+      "x": 1360,
       "y": 0
     },
     "Main.dc.html": {
@@ -188,14 +170,6 @@
       "title": "Ảnh chia sẻ Open Graph 1200×630",
       "w": 1200,
       "x": 0,
-      "y": 1864
-    },
-    "OgImageEn.dc.html": {
-      "h": 630,
-      "page": "brand",
-      "title": "Ảnh chia sẻ Open Graph 1200×630 (tiếng Anh)",
-      "w": 1200,
-      "x": 1280,
       "y": 1864
     },
     "Onboarding.dc.html": {
@@ -451,32 +425,14 @@
       "h": 6336,
       "title": "Trang tải về – máy tính, phần dưới (Quyền riêng tư tới chân trang)"
     },
-    "LandingEnLower.dc.html": {
-      "expand": "fill",
-      "page": "website",
-      "x": 1360,
-      "y": 4033,
-      "w": 1280,
-      "h": 6293,
-      "title": "Trang tải về – máy tính, phần dưới (tiếng Anh)"
-    },
     "LandingMobileLower.dc.html": {
       "expand": "fill",
       "page": "website",
-      "x": 2720,
+      "x": 1360,
       "y": 7188,
       "w": 390,
       "h": 3646,
       "title": "Trang tải về – điện thoại, phần dưới (Quyền riêng tư tới Hỏi đáp)"
-    },
-    "LandingMobileEnLower.dc.html": {
-      "expand": "fill",
-      "page": "website",
-      "x": 3190,
-      "y": 7227,
-      "w": 390,
-      "h": 3633,
-      "title": "Trang tải về – điện thoại, phần dưới (tiếng Anh, Quyền riêng tư tới Hỏi đáp)"
     },
     "NotFound.dc.html": {
       "expand": "fill",
@@ -490,20 +446,11 @@
     "LandingMobileDownload.dc.html": {
       "expand": "fill",
       "page": "website",
-      "x": 2720,
+      "x": 1360,
       "y": 10954,
       "w": 390,
       "h": 7246,
       "title": "Trang tải về – điện thoại, phần cuối (Tải về tới chân trang)"
-    },
-    "LandingMobileEnDownload.dc.html": {
-      "expand": "fill",
-      "page": "website",
-      "x": 3190,
-      "y": 10980,
-      "w": 390,
-      "h": 7330,
-      "title": "Trang tải về – điện thoại, phần cuối (tiếng Anh, Tải về tới chân trang)"
     },
     "ContributeChristmas.dc.html": {
       "page": "website",
@@ -585,9 +532,9 @@
     },
     "row5": {
       "kind": "title1",
-      "maxW": 3580,
+      "maxW": 1750,
       "page": "website",
-      "text": "Trang tải về: tiếng Việt và tiếng Anh",
+      "text": "Trang tải về",
       "w": 240,
       "x": 0,
       "y": -260
@@ -670,7 +617,6 @@
     "MenuBarIcons.dc.html",
     "AppIconDev.dc.html",
     "DmgWindow.dc.html",
-    "OgImageEn.dc.html",
     "Landing.dc.html",
     "LandingLower.dc.html",
     "LandingMobile.dc.html",
@@ -685,11 +631,6 @@
     "ModelPartOfMacOS.dc.html",
     "ModelPrivacy.dc.html",
     "ModelVNI.dc.html",
-    "LandingEn.dc.html",
-    "LandingEnLower.dc.html",
-    "LandingMobileEn.dc.html",
-    "LandingMobileEnLower.dc.html",
-    "LandingMobileEnDownload.dc.html",
     "NotFound.dc.html",
     "ContributeChristmas.dc.html",
     "ContributeNewYear.dc.html",

@@ -10,7 +10,7 @@ Tài liệu này ghi biểu tượng, logo chữ, màu, phông và các file nh�
 - Ảnh xem trước GitHub là `Resources/Brand/github-preview.png`, cỡ 1280 × 640, xuất từ artboard bằng `scripts/assets/export-github-preview.sh`. Script không dùng bản chụp trong `docs/canvas/`, vì canvas đặt `@import` phông sau các luật CSS khác nên bản chụp dùng phông thay thế chứ không phải Be Vietnam Pro. Ảnh tải lên ở Settings › Social preview của repo.
 - Ảnh template thanh menu hiện là bản tạm `Apps/DauInputMethod/Resources/ModeVietnamese.tiff`, sinh bằng `scripts/assets/make-mode-icons.sh`.
 - Nền cửa sổ DMG gồm `Resources/Brand/dmg-background.png` (640 × 400) và `dmg-background@2x.png` (1280 × 800). `scripts/assets/make-dmg-background.sh` vẽ hai ảnh này theo artboard "Cửa sổ ảnh đĩa DMG". Ảnh chỉ có màu Giấy và một mũi tên Mực mờ, không có biểu tượng và không có chữ, vì Finder tự vẽ những thứ đó. Cỡ cửa sổ, cỡ biểu tượng và toạ độ hai biểu tượng ghi ở đầu script. `scripts/release/build-release.sh` ghép hai ảnh thành một file TIFF nhiều độ phân giải bằng `tiffutil -cathidpicheck`, nên repo không giữ file TIFF.
-- Favicon (`favicon.svg`, `favicon.ico`), `apple-touch-icon.png` và hai ảnh Open Graph nằm ở `site/public/`. `node site/tools/export-images.ts` xuất chúng: favicon lấy từ `Resources/Brand/AppIcon.svg`, bỏ lề và bóng để mặt biểu tượng phủ kín ô vuông; ảnh Open Graph chụp artboard `OgImage.dc.html` và `OgImageEn.dc.html` bằng Chrome headless với Be Vietnam Pro của Fontsource, nên không cần mạng.
+- Favicon (`favicon.svg`, `favicon.ico`), `apple-touch-icon.png` và hai ảnh Open Graph nằm ở `site/public/`. `node site/tools/export-images.ts` xuất chúng: favicon lấy từ `Resources/Brand/AppIcon.svg`, bỏ lề và bóng để mặt biểu tượng phủ kín ô vuông; ảnh Open Graph chụp artboard `OgImage.dc.html` bằng Chrome headless với Be Vietnam Pro của Fontsource, nên không cần mạng. Artboard chỉ vẽ bản tiếng Việt; với `og-image-en.png`, script thay hai dòng chữ bằng `head.ogImageHeadline` và `head.ogImageTagline` của `en.ts`, và dừng khi artboard không còn hiện đúng hai chuỗi đó của `vi.ts`.
 
 ## Mockup
 
@@ -21,7 +21,7 @@ Các artboard "Nhận diện – …", "Ảnh chia sẻ Open Graph" và "Ảnh x
 - [nơi hình đại diện xuất hiện](../canvas/BrandInUse.png)
 - [biểu tượng trong hệ thống](../canvas/MenuBarIcons.png)
 - [biểu tượng bản phát triển](../canvas/AppIconDev.png)
-- [ảnh chia sẻ Open Graph](../canvas/OgImage.png), [bản tiếng Anh](../canvas/OgImageEn.png)
+- [ảnh chia sẻ Open Graph](../canvas/OgImage.png)
 - [ảnh xem trước GitHub](../canvas/GithubPreview.png)
 
 ## Biểu tượng
@@ -82,7 +82,7 @@ App dùng màu và phông của hệ thống (D9). Bảng màu này dành cho bi
 | `favicon.ico` + `favicon.svg` | 16, 32 | Tab trình duyệt, kết quả tìm kiếm |
 | `apple-touch-icon.png` | 180×180 | Ghim trang trên iPhone, iPad |
 | `og-image.png` | 1200×630 | `og:image`, `twitter:image` cho link chia sẻ trên Zalo, Messenger, Slack, iMessage, X |
-| `og-image-en.png` | 1200×630 | Như `og-image.png`, cho bản tiếng Anh `/en` của trang (artboard "Ảnh chia sẻ Open Graph 1200×630 (tiếng Anh)") |
+| `og-image-en.png` | 1200×630 | Như `og-image.png`, cho bản tiếng Anh `/en` của trang (cùng artboard, chữ lấy từ `en.ts`) |
 | GitHub social preview: `Resources/Brand/github-preview.png` | 1280×640 | Settings › Social preview của repo |
 | Nền DMG: `Resources/Brand/dmg-background.png`, `dmg-background@2x.png` | 640×400 và 1280×800 | File DMG phát hành |
 

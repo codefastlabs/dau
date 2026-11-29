@@ -62,7 +62,6 @@
 - [Ảnh chia sẻ Open Graph 1200×630](OgImage.png) · [nguồn](src/OgImage.dc.html)
 - [Ảnh xem trước GitHub 1280×640](GithubPreview.png) · [nguồn](src/GithubPreview.dc.html)
 - [Cửa sổ ảnh đĩa DMG (bản phát hành)](DmgWindow.png) · [nguồn](src/DmgWindow.dc.html)
-- [Ảnh chia sẻ Open Graph 1200×630 (tiếng Anh)](OgImageEn.png) · [nguồn](src/OgImageEn.dc.html)
 
 ## Gỡ cài đặt
 
@@ -84,11 +83,6 @@
 - [Trang tải về – điện thoại, phần trên](LandingMobile.png) · [nguồn](src/LandingMobile.dc.html)
 - [Trang tải về – điện thoại, phần dưới (Quyền riêng tư tới Hỏi đáp)](LandingMobileLower.png) · [nguồn](src/LandingMobileLower.dc.html)
 - [Trang tải về – điện thoại, phần cuối (Tải về tới chân trang)](LandingMobileDownload.png) · [nguồn](src/LandingMobileDownload.dc.html)
-- [Trang tải về – máy tính, phần trên (tiếng Anh)](LandingEn.png) · [nguồn](src/LandingEn.dc.html)
-- [Trang tải về – máy tính, phần dưới (tiếng Anh)](LandingEnLower.png) · [nguồn](src/LandingEnLower.dc.html)
-- [Trang tải về – điện thoại, phần trên (tiếng Anh)](LandingMobileEn.png) · [nguồn](src/LandingMobileEn.dc.html)
-- [Trang tải về – điện thoại, phần dưới (tiếng Anh, Quyền riêng tư tới Hỏi đáp)](LandingMobileEnLower.png) · [nguồn](src/LandingMobileEnLower.dc.html)
-- [Trang tải về – điện thoại, phần cuối (tiếng Anh, Tải về tới chân trang)](LandingMobileEnDownload.png) · [nguồn](src/LandingMobileEnDownload.dc.html)
 
 ## Mô hình
 
