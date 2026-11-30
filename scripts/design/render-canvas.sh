@@ -22,9 +22,9 @@
 # build/canvas/ as a file:// page for the render only and never copied into the repo.
 # A page board ("expand": "fill") is captured at the height of its content, not of its frame,
 # so a longer text is never cut off. When that height differs from the frame, the new height
-# goes into the snapshot's canvas.json and into <dir>/project/canvas.json, boards below it in its
-# column move by the same amount, and the script says so: publish that file to the canvas
-# (Apps/Dau/CLAUDE.md) so the frames match the snapshot.
+# goes into the snapshot's canvas.json and into <dir>/project/canvas.json, the rows below its row
+# move by as much as that row's bottom edge moved (CanvasIndex.swift, resize), and the script
+# says so: publish that file to the canvas (Apps/Dau/CLAUDE.md) so the frames match the snapshot.
 # Writes <name>.png, src/<name>.dc.html, canvas.json and README.md (index by section) into
 # the output folder. The old snapshot is replaced only after every board rendered; when a
 # board fails or the run is interrupted it stays as it was. build/canvas/ and the Chrome
@@ -114,25 +114,14 @@ resized=()  # name height, for the page boards whose content is not their frame 
 (( warned == 0 )) || log_hint "Ảnh của các artboard trên có thể thiếu phông hoặc hình; kiểm lại mạng rồi chạy lại."
 
 if (( ${#resized} )); then
-  heights="{}"
   for name h in "${resized[@]}"; do
     log_detail "$name: khung trên canvas thành $h px cho vừa nội dung"
     (( h <= 8000 )) || log_warn "$name cao $h px, quá giới hạn 8000 px của canvas: tách artboard ở ranh giới một mục (Apps/Dau/CLAUDE.md)."
-    heights=$(jq --arg n "$name" --argjson h "$h" '. + {($n): $h}' <<< "$heights")
   done
-  # Each resized board takes its new height, and every board on its page that starts below its
-  # old bottom and shares part of its columns moves by the same amount: the gap between rows
-  # stays and no frame covers another.
-  jq --argjson heights "$heights" '
-    reduce ($heights | to_entries[]) as $r (.;
-      .boards[$r.key] as $b
-      | ($r.value - $b.h) as $delta
-      | .boards |= with_entries(
-          if .key == $r.key then .value.h = $r.value
-          elif (.value.page // "") == ($b.page // "") and .value.y >= $b.y + $b.h
-               and .value.x < $b.x + $b.w and $b.x < .value.x + .value.w
-          then .value.y += $delta
-          else . end))' "$WORK/project/canvas.json" > "$WORK/canvas.json"
+  frames=$("$INDEX" resize "$WORK/project/canvas.json" "${resized[@]}") || exit 1
+  jq --argjson frames "$frames" '.boards |= with_entries(
+      if $frames[.key] then .value += $frames[.key] else . end)' \
+    "$WORK/project/canvas.json" > "$WORK/canvas.json"
   mv "$WORK/canvas.json" "$WORK/project/canvas.json"
   cp "$WORK/project/canvas.json" "$SRC/project/canvas.json"
   log_hint "Publish $SRC/project/canvas.json lên canvas để khung khớp bản chụp (Apps/Dau/CLAUDE.md)."
