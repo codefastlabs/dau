@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { AppIcon } from "#components/AppIcon";
-import { DownloadButton } from "#components/DownloadButton";
 import { LanguageLink } from "#components/LanguageLink";
 import { repositoryUrl } from "#links";
 import type { SectionProps } from "#sections/context";
@@ -49,8 +48,8 @@ function useCurrentSection(): { current: SectionId | undefined; scrolled: boolea
   return { current, scrolled };
 }
 
-/** 1. Navigation: logo, section links with the current one marked, and the main button. */
-export function Nav({ locale, messages, pageUrl }: SectionProps) {
+/** 1. Navigation: logo, section links with the current one marked, and on a Mac the main button. */
+export function Nav({ locale, messages }: SectionProps) {
   const t = messages.nav;
   const { current, scrolled } = useCurrentSection();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -140,20 +139,18 @@ export function Nav({ locale, messages, pageUrl }: SectionProps) {
           {t.sections}
         </button>
         <LanguageLink path="/" from={locale} label={t.otherLanguage} className={link} />
-        <DownloadButton
+        {/* Not on a Mac, the hero and the download section offer "copy link" instead (Website.md, section 1). */}
+        <a
           href="#download"
-          className="box-border rounded-full border-0 bg-action px-3.5 py-[9px] text-[15px] font-bold text-on-action no-underline min-[641px]:px-[18px]"
-          copyLabel={messages.copyLink.label}
-          copiedMessage={messages.copyLink.copied}
-          pageUrl={pageUrl}
+          className="box-border rounded-full border-0 bg-action px-3.5 py-[9px] text-[15px] font-bold text-on-action no-underline min-[641px]:px-[18px] non-mac:hidden"
         >
           {t.download}
-        </DownloadButton>
+        </a>
       </nav>
       <div
         id="menu"
         hidden={!menuOpen}
-        className="absolute top-[68px] right-3 left-3 flex flex-col rounded-2xl bg-card p-1.5 shadow-[0_0_0_1px_color-mix(in_srgb,var(--color-ink)_10%,transparent),0_14px_34px_color-mix(in_srgb,var(--color-shade)_20%,transparent)] nav:hidden!"
+        className="absolute top-[calc(100%-4px)] right-3 left-3 flex flex-col rounded-2xl bg-card p-1.5 shadow-[0_0_0_1px_color-mix(in_srgb,var(--color-ink)_10%,transparent),0_14px_34px_color-mix(in_srgb,var(--color-shade)_20%,transparent)] nav:hidden!"
       >
         {sections.map(({ id, label }) => (
           <a
