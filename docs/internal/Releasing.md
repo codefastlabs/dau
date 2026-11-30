@@ -60,6 +60,7 @@ Các kịch bản sau có thể chen vào vòng đó:
 | Tự kiểm offline phần đọc và sửa appcast cùng phần hợp nhất `checksums.json` (không mạng, không khoá), dùng thư viện `scripts/lib/appcast.sh` và `scripts/lib/checksums.sh` | `scripts/release/test-appcast.sh` |
 | Sắp xếp cửa sổ DMG bằng Finder (chỉ CI) | `scripts/release/layout-dmg.sh` |
 | Test ở mỗi lần đẩy mã | `.github/workflows/test.yml` |
+| Chạy lại Test một lần khi GitHub không cấp máy `xcode-27` cho job, tức job bị huỷ sau 15 phút mà chưa chạy bước nào. Lần chạy bị huỷ vì lý do khác và lần test đỏ thật không được chạy lại | `.github/workflows/retry-test.yml` |
 | Tag `v*`: beta dựng bản nháp, bản chính thức quảng bá beta cuối, trên GitHub Releases | `.github/workflows/release.yml` |
 | Thư mục gốc của project Vercel: trang web, `appcast.xml` và `src/data/checksums.json` (SHA-256 của từng DMG đã công bố) | `site/` |
 | Hợp nhất SHA-256 của DMG vào `checksums.json` (thư viện dùng chung của hai script phát hành) | `scripts/lib/checksums.sh` |
