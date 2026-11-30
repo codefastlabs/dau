@@ -76,7 +76,7 @@ Trang web đổi sang bảng màu này khi hệ thống đặt chế độ tối
 | Vai trò | Mã | Tương phản |
 |---|---|---|
 | Nền trang | `#0B0F1A` | Giấy 17,0 |
-| Mục xen kẽ | `#0F1626` | Giấy 16,0; chữ phụ 10,7 |
+| Mục xen kẽ | `#0F1626` | Giấy 16,0; chữ phụ 10,7; Mực nhạt 10,1 |
 | Thẻ | `#131A2B` | Giấy 15,4; chữ phụ 10,3; chữ mờ 7,1; Mực nhạt 9,7 |
 | Thẻ nhấn mạnh và mục Quyền riêng tư | Mực `#10285A`, viền Mực nhạt | Giấy 12,7; Mực nhạt 7,9; chữ phụ 8,4; chữ mờ 5,9; `#DDE3F2` 11,1 |
 | Chữ chính | Giấy `#F6F1E7` | Các dòng trên |
@@ -84,7 +84,8 @@ Trang web đổi sang bảng màu này khi hệ thống đặt chế độ tối
 | Chữ mờ | `#A0A6B6` | Nền trang 7,9; phím 5,3 |
 | Nhãn, liên kết, viền nhấn | Mực nhạt `#AFC2E8` | Nền trang 10,7 |
 | Nút chính | Nền Mực nhạt, chữ Mực | 7,9 |
-| Cửa sổ gõ, hộp Homebrew, chân trang | Than `#1D1D1F` | Giấy 15,0; Mực nhạt 9,4 |
+| Nút phụ | Mực nhạt 8% trên nền trang, chữ Mực nhạt | 9,4 |
+| Cửa sổ gõ, hộp Homebrew, chân trang | Than `#1D1D1F` | Giấy 15,0; Mực nhạt 9,4; chữ mờ 6,9 |
 | Thanh tiêu đề, hộp thoại và ô vẽ macOS | `#2A2B30` | Giấy 12,6; chữ phụ 8,4; chữ mờ 5,8 |
 | Phím | `#2E3140` | Giấy 11,5; Mực nhạt 7,2; chữ phụ 7,6 |
 | Nút xanh trong hộp thoại vẽ | `#2272E8` | Chữ trắng 4,5; so với hộp thoại 3,1 |

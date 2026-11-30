@@ -1,5 +1,5 @@
 // Vietnamese strings, the source dictionary. en.ts mirrors every key in the same order.
-// Text comes from the approved artboards (docs/canvas/src/Landing*.dc.html; head.ogImageHeadline
+// Text comes from the approved artboards (docs/canvas/src/Website*.dc.html; head.ogImageHeadline
 // and head.ogImageTagline from OgImage.dc.html, which tools/export-images.ts checks). Strings in
 // square brackets are slots without verified data yet (N5).
 

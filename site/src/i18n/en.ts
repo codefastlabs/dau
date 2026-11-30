@@ -1,5 +1,5 @@
 // English strings. Same keys and order as vi.ts. The artboards are drawn in Vietnamese only
-// (docs/canvas/src/Landing*.dc.html); each string here says what its vi.ts string says.
+// (docs/canvas/src/Website*.dc.html); each string here says what its vi.ts string says.
 
 import type { Messages } from "#i18n/vi";
 

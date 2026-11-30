@@ -78,7 +78,7 @@ Mỗi mục ghi lý do, ngoại lệ, cách sửa và một cặp trước/sau l
 
 - Cách nhận ra: sau "và" không có chủ ngữ mới. Chủ ngữ của vế sau chính là chủ ngữ của vế trước.
 - Ngoại lệ: vế sau rất dài hoặc có ngoặc, trạng ngữ chen giữa. Khi đó nên tách câu hơn là giữ dấu phẩy.
-- Trước (`docs/canvas/src/ModelTonePlacement.dc.html`): "Dấu tự đặt dấu vào đúng chỗ theo chính tả, và dời dấu khi từ dài thêm."
+- Trước: "Dấu tự đặt dấu vào đúng chỗ theo chính tả, và dời dấu khi từ dài thêm."
 - Sau: "Dấu tự đặt dấu vào đúng chỗ theo chính tả và dời dấu khi từ dài thêm."
 - Trước (`CONTRIBUTING.md`): "Bạn hãy sửa `project.yml`, và không sửa hay commit `.xcodeproj`."
 - Sau: "Bạn hãy sửa `project.yml` và không sửa hay commit `.xcodeproj`."

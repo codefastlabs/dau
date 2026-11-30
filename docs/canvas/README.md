@@ -62,6 +62,43 @@
 - [Ảnh chia sẻ Open Graph 1200×630](OgImage.png) · [nguồn](src/OgImage.dc.html)
 - [Ảnh xem trước GitHub 1280×640](GithubPreview.png) · [nguồn](src/GithubPreview.dc.html)
 - [Cửa sổ ảnh đĩa DMG (bản phát hành)](DmgWindow.png) · [nguồn](src/DmgWindow.dc.html)
+- [Thanh điều hướng](WebsiteNav.png) · [nguồn](src/WebsiteNav.dc.html)
+- [Thanh điều hướng · điện thoại](WebsiteNavMobile.png) · [nguồn](src/WebsiteNavMobile.dc.html)
+- [Hero](WebsiteHero.png) · [nguồn](src/WebsiteHero.dc.html)
+- [Hero · điện thoại](WebsiteHeroMobile.png) · [nguồn](src/WebsiteHeroMobile.dc.html)
+- [Vì sao có Dấu](WebsiteWhy.png) · [nguồn](src/WebsiteWhy.dc.html)
+- [Vì sao có Dấu · điện thoại](WebsiteWhyMobile.png) · [nguồn](src/WebsiteWhyMobile.dc.html)
+- [Tính năng](WebsiteFeatures.png) · [nguồn](src/WebsiteFeatures.dc.html)
+- [Tính năng · điện thoại](WebsiteFeaturesMobile.png) · [nguồn](src/WebsiteFeaturesMobile.dc.html)
+- [Bảng gõ](WebsiteTypingTable.png) · [nguồn](src/WebsiteTypingTable.dc.html)
+- [Bảng gõ · điện thoại](WebsiteTypingTableMobile.png) · [nguồn](src/WebsiteTypingTableMobile.dc.html)
+- [VNI · Bảng gõ](WebsiteTypingTableVni.png) · [nguồn](src/WebsiteTypingTableVni.dc.html)
+- [Quyền riêng tư](WebsitePrivacy.png) · [nguồn](src/WebsitePrivacy.dc.html)
+- [Quyền riêng tư · điện thoại](WebsitePrivacyMobile.png) · [nguồn](src/WebsitePrivacyMobile.dc.html)
+- [Đo được](WebsiteMeasured.png) · [nguồn](src/WebsiteMeasured.dc.html)
+- [Đo được · điện thoại](WebsiteMeasuredMobile.png) · [nguồn](src/WebsiteMeasuredMobile.dc.html)
+- [Hỏi đáp](WebsiteFaq.png) · [nguồn](src/WebsiteFaq.dc.html)
+- [Hỏi đáp · điện thoại](WebsiteFaqMobile.png) · [nguồn](src/WebsiteFaqMobile.dc.html)
+- [Câu về quyền mở · Hỏi đáp](WebsiteFaqStates.png) · [nguồn](src/WebsiteFaqStates.dc.html)
+- [Tải về](WebsiteDownload.png) · [nguồn](src/WebsiteDownload.dc.html)
+- [Tải về · điện thoại](WebsiteDownloadMobile.png) · [nguồn](src/WebsiteDownloadMobile.dc.html)
+- [Góp sức](WebsiteContribute.png) · [nguồn](src/WebsiteContribute.dc.html)
+- [Góp sức · điện thoại](WebsiteContributeMobile.png) · [nguồn](src/WebsiteContributeMobile.dc.html)
+- [Chân trang](WebsiteFooter.png) · [nguồn](src/WebsiteFooter.dc.html)
+- [Chân trang · điện thoại](WebsiteFooterMobile.png) · [nguồn](src/WebsiteFooterMobile.dc.html)
+- [Đường đi của một phím (N3, N2)](ModelKeyFlow.png) · [nguồn](src/ModelKeyFlow.dc.html)
+- [Giáng sinh · Góp sức](ContributeChristmas.png) · [nguồn](src/ContributeChristmas.dc.html)
+- [Tết Dương lịch · Góp sức](ContributeNewYear.png) · [nguồn](src/ContributeNewYear.dc.html)
+- [Tết Nguyên đán · Góp sức](ContributeTet.png) · [nguồn](src/ContributeTet.dc.html)
+- [Tết Nguyên đán · Góp sức · điện thoại](ContributeTetMobile.png) · [nguồn](src/ContributeTetMobile.dc.html)
+- [Câu về quyền mở · Hỏi đáp · điện thoại](WebsiteFaqStatesMobile.png) · [nguồn](src/WebsiteFaqStatesMobile.dc.html)
+- [Thanh điều hướng · tối](WebsiteNavDark.png) · [nguồn](src/WebsiteNavDark.dc.html)
+- [Hero · tối](WebsiteHeroDark.png) · [nguồn](src/WebsiteHeroDark.dc.html)
+- [Vì sao có Dấu · tối](WebsiteWhyDark.png) · [nguồn](src/WebsiteWhyDark.dc.html)
+- [Đã cuộn · Thanh điều hướng](WebsiteNavScrolled.png) · [nguồn](src/WebsiteNavScrolled.dc.html)
+- [Cửa sổ 768 px · Thanh điều hướng](WebsiteNavTablet.png) · [nguồn](src/WebsiteNavTablet.dc.html)
+- [Đã cuộn · Thanh điều hướng · điện thoại](WebsiteNavScrolledMobile.png) · [nguồn](src/WebsiteNavScrolledMobile.dc.html)
+- [Menu mở · Thanh điều hướng · điện thoại](WebsiteNavMenuMobile.png) · [nguồn](src/WebsiteNavMenuMobile.dc.html)
 
 ## Gỡ cài đặt
 
@@ -76,45 +113,7 @@
 - [Nhận diện – biểu tượng trong hệ thống](MenuBarIcons.png) · [nguồn](src/MenuBarIcons.dc.html)
 - [Nhận diện – biểu tượng bản phát triển](AppIconDev.png) · [nguồn](src/AppIconDev.dc.html)
 
-## Trang tải về
-
-- [Trang tải về – máy tính, phần trên (đầu trang tới Bảng gõ)](Landing.png) · [nguồn](src/Landing.dc.html)
-- [Trang tải về – máy tính, phần dưới (Quyền riêng tư tới Hỏi đáp)](LandingLower.png) · [nguồn](src/LandingLower.dc.html)
-- [Trang tải về – máy tính, phần cuối (Tải về tới chân trang)](LandingDownload.png) · [nguồn](src/LandingDownload.dc.html)
-- [Trang tải về – điện thoại, phần trên (đầu trang tới Tính năng)](LandingMobile.png) · [nguồn](src/LandingMobile.dc.html)
-- [Trang tải về – điện thoại, phần giữa (Bảng gõ tới Hỏi đáp)](LandingMobileLower.png) · [nguồn](src/LandingMobileLower.dc.html)
-- [Trang tải về – điện thoại, Tải về](LandingMobileDownload.png) · [nguồn](src/LandingMobileDownload.dc.html)
-- [Trang tải về – điện thoại, phần cuối (Góp sức tới chân trang)](LandingMobileContribute.png) · [nguồn](src/LandingMobileContribute.dc.html)
-- [Trang tải về – Thanh điều hướng (chi tiết)](WebsiteNav.png) · [nguồn](src/WebsiteNav.dc.html)
-- [Trang tải về – Vì sao có Dấu (chi tiết)](WebsiteWhy.png) · [nguồn](src/WebsiteWhy.dc.html)
-- [Trang tải về – Giao diện tối (chi tiết)](WebsiteDarkMode.png) · [nguồn](src/WebsiteDarkMode.dc.html)
-- [Trang tải về – Bảng gõ (chi tiết)](WebsiteTypingTable.png) · [nguồn](src/WebsiteTypingTable.dc.html)
-- [Trang tải về – Quyền riêng tư (chi tiết)](WebsitePrivacy.png) · [nguồn](src/WebsitePrivacy.dc.html)
-- [Trang tải về – Đo được (chi tiết)](WebsiteMeasured.png) · [nguồn](src/WebsiteMeasured.dc.html)
-- [Trang tải về – Hỏi đáp về quyền (chi tiết)](WebsiteFaqPermissions.png) · [nguồn](src/WebsiteFaqPermissions.dc.html)
-- [Trang tải về – Mở Dấu lần đầu (chi tiết)](WebsiteFirstOpen.png) · [nguồn](src/WebsiteFirstOpen.dc.html)
-- [Trang tải về – Góp công (chi tiết)](WebsiteContribute.png) · [nguồn](src/WebsiteContribute.dc.html)
-
-## Mô hình
-
-- [Mô hình – Ba cách gõ “Việt” (N3, D13; Website mục 3)](ModelThreeWays.png) · [nguồn](src/ModelThreeWays.dc.html)
-- [Mô hình – Đường đi của một phím (N3, N2; trang M10)](ModelKeyFlow.png) · [nguồn](src/ModelKeyFlow.dc.html)
-- [Mô hình – Gõ phím dấu ở đâu cũng được (D28, D15; Website mục 2)](ModelTonePlacement.png) · [nguồn](src/ModelTonePlacement.dc.html)
-- [Mô hình – Giữ nguyên từ nước ngoài (D4, D26; Website mục 4)](ModelForeignWords.png) · [nguồn](src/ModelForeignWords.dc.html)
-- [Mô hình – Thêm dấu cho từ đã gõ (D20, D13; Website mục 4)](ModelAddMarks.png) · [nguồn](src/ModelAddMarks.dc.html)
-- [Mô hình – Theo từng ứng dụng (D5, D13, D43; Website mục 4)](ModelPerApp.png) · [nguồn](src/ModelPerApp.dc.html)
-- [Mô hình – Như một phần của macOS (D2, N1, N4; Website mục 4)](ModelPartOfMacOS.png) · [nguồn](src/ModelPartOfMacOS.dc.html)
-- [Mô hình – Hai phần chạy riêng (N2, D8; Website mục 6)](ModelPrivacy.png) · [nguồn](src/ModelPrivacy.dc.html)
-- [Mô hình – VNI: chữ số thành dấu (D36, D26; Website mục 5 và Hỏi đáp)](ModelVNI.png) · [nguồn](src/ModelVNI.dc.html)
-
 ## Trang 404
 
 - [Trang 404 – hai ngôn ngữ cùng lúc (Website, quy tắc chung)](NotFound.png) · [nguồn](src/NotFound.dc.html)
-
-## Thẻ ủng hộ
-
-- [Thẻ ủng hộ – chủ đề Giáng sinh (15–26/12)](ContributeChristmas.png) · [nguồn](src/ContributeChristmas.dc.html)
-- [Thẻ ủng hộ – chủ đề Tết Dương lịch (27/12–2/1)](ContributeNewYear.png) · [nguồn](src/ContributeNewYear.dc.html)
-- [Thẻ ủng hộ – chủ đề Tết Nguyên đán (hai tuần trước mùng 1 tới hết mùng 6)](ContributeTet.png) · [nguồn](src/ContributeTet.dc.html)
-- [Thẻ ủng hộ – chủ đề Tết Nguyên đán, điện thoại](ContributeTetMobile.png) · [nguồn](src/ContributeTetMobile.dc.html)
 
