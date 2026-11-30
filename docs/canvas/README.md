@@ -81,6 +81,7 @@
 - [Hỏi đáp · điện thoại](WebsiteFaqMobile.png) · [nguồn](src/WebsiteFaqMobile.dc.html)
 - [Câu về quyền mở · Hỏi đáp](WebsiteFaqStates.png) · [nguồn](src/WebsiteFaqStates.dc.html)
 - [Tải về](WebsiteDownload.png) · [nguồn](src/WebsiteDownload.dc.html)
+- [Cửa sổ 820 px · Tải về](WebsiteDownloadTablet.png) · [nguồn](src/WebsiteDownloadTablet.dc.html)
 - [Tải về · điện thoại](WebsiteDownloadMobile.png) · [nguồn](src/WebsiteDownloadMobile.dc.html)
 - [Góp sức](WebsiteContribute.png) · [nguồn](src/WebsiteContribute.dc.html)
 - [Góp sức · điện thoại](WebsiteContributeMobile.png) · [nguồn](src/WebsiteContributeMobile.dc.html)

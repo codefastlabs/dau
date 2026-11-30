@@ -49,7 +49,7 @@
       "title": "Giáng sinh · Góp sức",
       "w": 1280,
       "x": 1360,
-      "y": 11252
+      "y": 11415
     },
     "ContributeNewYear.dc.html": {
       "expand": "fill",
@@ -58,7 +58,7 @@
       "title": "Tết Dương lịch · Góp sức",
       "w": 1280,
       "x": 2720,
-      "y": 11252
+      "y": 11415
     },
     "ContributeTet.dc.html": {
       "expand": "fill",
@@ -67,7 +67,7 @@
       "title": "Tết Nguyên đán · Góp sức",
       "w": 1280,
       "x": 4080,
-      "y": 11252
+      "y": 11415
     },
     "ContributeTetMobile.dc.html": {
       "expand": "fill",
@@ -76,7 +76,7 @@
       "title": "Tết Nguyên đán · Góp sức · điện thoại",
       "w": 390,
       "x": 8070,
-      "y": 18860
+      "y": 18712
     },
     "DmgWindow.dc.html": {
       "h": 620,
@@ -386,7 +386,7 @@
       "title": "Góp sức",
       "w": 1280,
       "x": 0,
-      "y": 11252
+      "y": 11415
     },
     "WebsiteContributeMobile.dc.html": {
       "expand": "fill",
@@ -395,11 +395,11 @@
       "title": "Góp sức · điện thoại",
       "w": 390,
       "x": 7600,
-      "y": 18860
+      "y": 18712
     },
     "WebsiteDownload.dc.html": {
       "expand": "fill",
-      "h": 1923,
+      "h": 1975,
       "page": "website",
       "title": "Tải về",
       "w": 1280,
@@ -408,7 +408,7 @@
     },
     "WebsiteDownloadMobile.dc.html": {
       "expand": "fill",
-      "h": 3741,
+      "h": 3593,
       "page": "website",
       "title": "Tải về · điện thoại",
       "w": 390,
@@ -467,7 +467,7 @@
       "title": "Chân trang",
       "w": 1280,
       "x": 0,
-      "y": 13753
+      "y": 13916
     },
     "WebsiteFooterMobile.dc.html": {
       "expand": "fill",
@@ -476,7 +476,7 @@
       "title": "Chân trang · điện thoại",
       "w": 390,
       "x": 7600,
-      "y": 23191
+      "y": 23043
     },
     "WebsiteHero.dc.html": {
       "expand": "fill",
@@ -666,6 +666,15 @@
       "h": 400,
       "x": 8540,
       "y": 0
+    },
+    "WebsiteDownloadTablet.dc.html": {
+      "expand": "fill",
+      "h": 2086,
+      "page": "website",
+      "title": "Cửa sổ 820 px · Tải về",
+      "w": 820,
+      "x": 1360,
+      "y": 9249
     }
   },
   "createdOnFiles": {
@@ -837,6 +846,7 @@
     "WebsiteFaqMobile.dc.html",
     "WebsiteFaqStates.dc.html",
     "WebsiteDownload.dc.html",
+    "WebsiteDownloadTablet.dc.html",
     "WebsiteDownloadMobile.dc.html",
     "WebsiteContribute.dc.html",
     "WebsiteContributeMobile.dc.html",
