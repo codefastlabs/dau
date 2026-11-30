@@ -264,17 +264,20 @@
   .mac-dialog {
     box-shadow:
       0 0 0 0.5px color-mix(in srgb, var(--color-black) 20%, transparent),
-      0 10px 24px color-mix(in srgb, var(--color-black) 25%, transparent);
+      0 calc(var(--u) * 10) calc(var(--u) * 24)
+        color-mix(in srgb, var(--color-black) 25%, transparent);
   }
   .mac-pill {
     box-shadow:
       0 0 0 0.5px color-mix(in srgb, var(--color-black) 20%, transparent),
-      0 4px 10px color-mix(in srgb, var(--color-black) 15%, transparent);
+      0 calc(var(--u) * 4) calc(var(--u) * 10)
+        color-mix(in srgb, var(--color-black) 15%, transparent);
   }
   .mac-window {
     box-shadow:
       0 0 0 0.5px color-mix(in srgb, var(--color-black) 20%, transparent),
-      0 8px 20px color-mix(in srgb, var(--color-black) 22%, transparent);
+      0 calc(var(--u) * 8) calc(var(--u) * 20)
+        color-mix(in srgb, var(--color-black) 22%, transparent);
   }
   /* The control a drawn dialog asks the reader to click. */
   .mac-highlight {

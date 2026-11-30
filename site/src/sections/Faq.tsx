@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
-import { AppIcon } from "#components/AppIcon";
-import { MacAlert, MacBar, MacButton, MacStage } from "#components/MacMock";
+import { MacAlert, MacBar, MacButton, MacIcon, MacStage, u } from "#components/MacMock";
 import { Section, SectionHeading } from "#components/SectionHeading";
 import { typingExample } from "#data/examples";
 import { verifiedApps, verifiedMacOS } from "#data/site-data";
@@ -45,23 +44,23 @@ function Question({
 function PermissionDialog({ messages }: { messages: SectionProps["messages"]["faq"] }) {
   const t = messages.permissions;
   return (
-    <MacStage label={t.dialogLabel} className="h-[280px]">
+    <MacStage label={t.dialogLabel} height={280}>
       <MacAlert
-        icon={<AppIcon size={44} />}
+        icon={<MacIcon size={44} />}
         title={t.dialogTitle}
-        titleClassName="text-[13px] leading-[17px]"
+        titleFontSize={13}
+        titleLineHeight={17}
         width={250}
-        className="gap-[7px] px-4 pt-4 pb-3.5"
+        gap={7}
+        padding={{ top: 16, x: 16, bottom: 14 }}
       >
         <MacBar width={196} />
-        <span className="mb-2 block">
-          <MacBar width={150} />
-        </span>
-        <div className="flex w-full gap-2">
+        <MacBar width={150} marginBottom={8} />
+        <div className="flex w-full" style={{ gap: u(8) }}>
           <MacButton height={26}>
             <MacBar width={54} dark />
           </MacButton>
-          <MacButton primary highlighted height={26} className="text-xs">
+          <MacButton primary highlighted height={26} fontSize={12}>
             {t.dialogAllow}
           </MacButton>
         </div>
@@ -93,7 +92,7 @@ export function Faq({ locale, messages }: SectionProps) {
             <p className="m-0 max-w-[520px] min-w-0 flex-1 text-base leading-relaxed text-slate">
               {emphasize(t.permissions.a)}
             </p>
-            <div className="w-full flex-none min-[900px]:w-[420px]">
+            <div className="@container w-full flex-none [--u:min(1px,100cqi_/_282)] min-[900px]:w-[420px]">
               <PermissionDialog messages={t} />
             </div>
           </div>

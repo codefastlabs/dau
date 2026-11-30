@@ -28,7 +28,7 @@ export function Download({ locale, messages, pageUrl }: SectionProps) {
   return (
     <section id="download">
       <div className="mx-auto box-content flex max-w-[1120px] flex-col gap-10 px-6 py-24">
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] items-center gap-10 rounded-[32px] border border-ink/10 bg-card p-[clamp(28px,5vw,56px)]">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] items-center gap-10 rounded-[32px] border border-ink/10 bg-card p-[clamp(20px,5vw,56px)]">
           <div className="col-[1/-1] hidden flex-col items-start gap-3 rounded-2xl bg-mist p-4 non-mac:flex">
             <span className="text-[15px] leading-normal font-semibold text-charcoal">
               {messages.copyLink.macOnly}
@@ -123,7 +123,7 @@ export function Download({ locale, messages, pageUrl }: SectionProps) {
           </div>
           <div
             id="first-open"
-            className="col-[1/-1] flex flex-col gap-3.5 rounded-2xl bg-mist px-4 py-5 min-[1100px]:rounded-none min-[1100px]:border-t min-[1100px]:border-ink/8 min-[1100px]:bg-transparent min-[1100px]:px-0 min-[1100px]:pt-8 min-[1100px]:pb-0 sm:p-6"
+            className="col-[1/-1] flex min-w-0 flex-col gap-3.5 border-t border-ink/8 pt-8"
           >
             <span className="text-xl font-extrabold text-charcoal sm:text-[22px]">
               {t.firstOpenTitle}
