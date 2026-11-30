@@ -38,7 +38,11 @@ jobs:
     if: contains(github.ref_name, '-')
     runs-on: xcode-27
     timeout-minutes: 90
-    environment: release
+    # deployment: false keeps the secrets and the approval but creates no GitHub Deployment; each status
+    # of one would start a site.yml run (deployment_status) that only skips.
+    environment:
+      name: release
+      deployment: false
     steps:
       # `if:` cannot read secrets: this step turns "the certificate secret is set" into a boolean.
       - name: Check whether the signing certificate is set

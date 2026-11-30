@@ -60,7 +60,6 @@ Các kịch bản sau có thể chen vào vòng đó:
 | Tự kiểm offline phần đọc và sửa appcast cùng phần hợp nhất `checksums.json` (không mạng, không khoá Sparkle; kiểm cả dạng khoá công khai và việc kiểm chữ ký bằng một cặp khoá tạo trong lúc thử), dùng thư viện `scripts/lib/appcast.sh`, `scripts/lib/checksums.sh` và công cụ `scripts/lib/EdSignature.swift` | `scripts/release/test-appcast.sh` |
 | Sắp xếp cửa sổ DMG bằng Finder (chỉ CI) | `scripts/release/layout-dmg.sh` |
 | Test ở mỗi lần đẩy mã | `.github/workflows/test.yml` |
-| Chạy lại Test một lần khi GitHub không cấp máy `xcode-27` cho job, tức job bị huỷ sau 15 phút mà chưa chạy bước nào. Lần chạy bị huỷ vì lý do khác và lần test đỏ thật không được chạy lại | `.github/workflows/retry-test.yml` |
 | Tag `v*`: beta dựng bản nháp, bản chính thức quảng bá beta cuối, trên GitHub Releases | `.github/workflows/release.yml` |
 | Thư mục gốc của project Vercel: trang web, `appcast.xml` và `src/data/checksums.json` (SHA-256 của từng DMG đã công bố) | `site/` |
 | Hợp nhất SHA-256 của DMG vào `checksums.json` (thư viện dùng chung của hai script phát hành) | `scripts/lib/checksums.sh` |
@@ -119,7 +118,7 @@ Các bước dưới đây dành cho đường ký Personal Team. Việc thêm k
 
 Ai có khoá riêng của Sparkle và đẩy được `appcast.xml` lên `main` thì phát được một bản cập nhật mà mọi bản Dấu đã cài đều tin. Vì vậy repo giữ bốn lớp bảo vệ dưới đây trên GitHub. Lệnh `gh api repos/codefastlabs/dau/rulesets` và `gh api repos/codefastlabs/dau/environments/release` in cấu hình đang có.
 
-- **Môi trường `release`.** Các secret ký nằm trong môi trường này. Chỉ job `release` của `release.yml` khai báo môi trường đó, nên một workflow khác, kể cả workflow mới trên một nhánh bất kỳ, không đọc được khoá. Môi trường chỉ nhận tag `v*` và chờ người bảo trì duyệt mỗi lần chạy trên trang của lần chạy đó.
+- **Môi trường `release`.** Các secret ký nằm trong môi trường này. Chỉ job `release` của `release.yml` khai báo môi trường đó, nên một workflow khác, kể cả workflow mới trên một nhánh bất kỳ, không đọc được khoá. Môi trường chỉ nhận tag `v*` và chờ người bảo trì duyệt mỗi lần chạy trên trang của lần chạy đó. Job khai `deployment: false`, nên GitHub không tạo Deployment cho mỗi lần chạy; khoá và bước duyệt vẫn giữ nguyên, còn `site.yml` không bị gọi theo `deployment_status` của môi trường này.
 - **Ruleset "Release tags: admins only".** Chỉ người có vai trò admin của repo tạo, đổi hay xoá được tag `v*`. Người bảo trì vẫn xoá và tag lại được khi điều kiện chung ở mục dưới chưa đạt.
 - **Ruleset "main: no force-push or deletion".** Không ai, kể cả admin, force-push hay xoá được `main`. Ruleset này không đòi CI xanh, nên bước "Công bố" vẫn đẩy thẳng lên `main`.
 - **Secret scanning và push protection** bật cho repo. GitHub chặn lần đẩy có chứa khoá theo các mẫu mà GitHub nhận ra.
