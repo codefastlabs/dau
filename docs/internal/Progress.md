@@ -8,7 +8,7 @@ M7 (Phát hành) đóng phần beta ngày 28/11/2026: `v0.1.0-beta.1` ký Person
 
 ## Đang chờ quyết định
 
-Không có.
+- Phát hành `v0.1.0-beta.2` trên `main`: bản này mang Backspace theo D32 và hướng dẫn bỏ hay đổi dấu gõ sai trong onboarding. Các bước theo [`Releasing.md`](Releasing.md) mục "Đường beta".
 
 ## Việc tiếp theo
 
