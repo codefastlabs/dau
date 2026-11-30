@@ -3622,6 +3622,40 @@
         }
       }
     },
+    "Wrong tone mark? Type %@ to remove it, or the right tone key to change it: %@, then %@, gives %@." : {
+      "comment" : "Onboarding step 3, Telex. Placeholders: remove key z, word typed (toans), right tone key (f), result (toàn).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wrong tone mark? Type %1$@ to remove it, or the right tone key to change it: %2$@, then %3$@, gives %4$@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lỡ gõ sai dấu thanh? Gõ %1$@ để bỏ, hoặc gõ luôn phím đúng để đổi: %2$@ rồi %3$@ ra %4$@."
+          }
+        }
+      }
+    },
+    "Wrong tone mark? Type %@ to remove it, or the right tone number to change it: %@, then %@, gives %@." : {
+      "comment" : "Onboarding step 3, VNI. Placeholders: remove key 0, word typed (toan1), right tone number (2), result (toàn).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wrong tone mark? Type %1$@ to remove it, or the right tone number to change it: %2$@, then %3$@, gives %4$@."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lỡ gõ sai dấu thanh? Gõ %1$@ để bỏ, hoặc gõ luôn số đúng để đổi: %2$@ rồi %3$@ ra %4$@."
+          }
+        }
+      }
+    },
     "You can change this anytime in Dấu Settings." : {
       "comment" : "Onboarding step 3 subtitle. “Dấu Settings” = the Settings window's name.",
       "localizations" : {

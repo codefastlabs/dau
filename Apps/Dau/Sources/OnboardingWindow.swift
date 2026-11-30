@@ -1056,6 +1056,7 @@ struct TypingStep: View {
                 .accessibilityLabel(Text("Try typing"))
                 .layoutProbe("onbTryField-3")
                 Hint(Text("Try typing: \(SettingsSamples.tryIt(model.settings.typingMethod).keys)"))
+                toneFixHint(SettingsSamples.toneFix(model.settings.typingMethod))
                 if flow.status != .selected {
                     notActive
                 }
@@ -1066,6 +1067,14 @@ struct TypingStep: View {
                 .buttonStyle(.borderedProminent)
                 .keyboardShortcut(.defaultAction)
         }
+    }
+
+    /// With ⌫ deleting the letter with its marks (D32), the remove and tone keys are the way
+    /// to fix a wrong tone; VNI names a tone number rather than a tone key.
+    private func toneFixHint(_ fix: ToneFix) -> some View {
+        model.settings.typingMethod == .vni
+            ? Hint(Text("Wrong tone mark? Type \(fix.removeKey) to remove it, or the right tone number to change it: \(fix.typed), then \(fix.changeKey), gives \(fix.changed.result).", comment: "Onboarding step 3, VNI. Placeholders: remove key 0, word typed (toan1), right tone number (2), result (toàn)."))
+            : Hint(Text("Wrong tone mark? Type \(fix.removeKey) to remove it, or the right tone key to change it: \(fix.typed), then \(fix.changeKey), gives \(fix.changed.result).", comment: "Onboarding step 3, Telex. Placeholders: remove key z, word typed (toans), right tone key (f), result (toàn)."))
     }
 
     /// The field types with the current input source, which is not Dấu yet. The real

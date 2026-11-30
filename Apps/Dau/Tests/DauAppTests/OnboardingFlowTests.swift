@@ -654,4 +654,13 @@ struct TryItSampleTests {
     func tryIt(_ method: DauSettings.TypingMethod) {
         #expect(SettingsSamples.tryIt(method).result == "tôi yêu tiếng Việt")
     }
+
+    @Test("the tone-fix hint removes and changes the tone as it says (N5)",
+          arguments: DauSettings.TypingMethod.allCases)
+    func toneFix(_ method: DauSettings.TypingMethod) {
+        let fix = SettingsSamples.toneFix(method)
+        #expect(TypingExample(keys: fix.typed, options: DauSettings(typingMethod: method).engineOptions).result == "toán")
+        #expect(fix.removed.result == "toan")
+        #expect(fix.changed.result == "toàn")
+    }
 }

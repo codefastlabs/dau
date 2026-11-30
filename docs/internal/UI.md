@@ -111,6 +111,7 @@ Artboard: [OnboardingEnableError](../canvas/OnboardingEnableError.png).
 Artboard: [Onboarding](../canvas/Onboarding.png), [Dấu chưa là nguồn đang dùng](../canvas/OnboardingNotSelected.png).
 
 - Ví dụ gõ thử phải đúng quy tắc của kiểu gõ đang chọn.
+- Dưới câu gợi ý gõ thử có câu chỉ cách sửa dấu thanh gõ sai: phím bỏ dấu (z, với VNI là 0) hoặc gõ luôn phím dấu đúng để đổi. Câu này cần vì ⌫ xoá chữ cuối cùng mọi dấu trên chữ đó (D32). Ví dụ trong câu do engine tính, như câu gợi ý gõ thử (N5).
 - Nếu Dấu chưa phải nguồn đang dùng, màn có câu gợi ý cách chọn Dấu, kèm phím tắt thật bằng keycap nếu đọc được (N5).
 
 ## Cửa sổ Cài đặt

@@ -49,8 +49,34 @@ enum SettingsSamples {
         return TypingExample(keys: keys, options: DauSettings(typingMethod: method).engineOptions)
     }
 
+    /// The tone-fix hint under the onboarding's try-it field (step 3): after a wrong tone,
+    /// the remove key drops it and the right tone key replaces it.
+    static func toneFix(_ method: DauSettings.TypingMethod) -> ToneFix {
+        let settings = DauSettings(typingMethod: method)
+        return method == .vni
+            ? ToneFix(typed: "toan1", removeKey: "0", changeKey: "2", settings: settings)
+            : ToneFix(typed: "toans", removeKey: "z", changeKey: "f", settings: settings)
+    }
+
     /// "Add marks to typed words" (D20): "hoc" is already in the app, then the nặng key.
     static func addMarks(_ method: DauSettings.TypingMethod) -> TypingExample {
         smart(method == .vni ? "5" : "j", after: "hoc", method)
+    }
+}
+
+/// A word typed with the wrong tone, and the keys that remove or change that tone.
+struct ToneFix {
+    let typed: String
+    let removeKey: String
+    let changeKey: String
+    let removed: TypingExample
+    let changed: TypingExample
+
+    init(typed: String, removeKey: String, changeKey: String, settings: DauSettings) {
+        self.typed = typed
+        self.removeKey = removeKey
+        self.changeKey = changeKey
+        removed = TypingExample(keys: typed + removeKey, options: settings.engineOptions)
+        changed = TypingExample(keys: typed + changeKey, options: settings.engineOptions)
     }
 }

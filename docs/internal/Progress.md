@@ -8,7 +8,7 @@ M7 (Phát hành) đóng phần beta ngày 28/11/2026: `v0.1.0-beta.1` ký Person
 
 ## Đang chờ quyết định
 
-- Câu gợi ý sửa dấu thanh trong onboarding, bản nháp Telex: "Lỡ gõ sai dấu thanh? Gõ z để bỏ, hoặc gõ luôn phím đúng để đổi: toans rồi f ra toàn." (VNI dùng 0 và số, như `toan1` rồi `2`). Câu này chờ duyệt rồi mới sửa artboard onboarding và String Catalog.
+Không có.
 
 ## Việc tiếp theo
 
