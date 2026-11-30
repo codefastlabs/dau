@@ -17,6 +17,7 @@
 #                notarization ticket (stapler validate). Without it the signature must be Apple
 #                Development (the Personal Team build, not notarized; D6).
 # Env: DAU_SPARKLE_PUBLIC_KEY, when set, must equal the SUPublicEDKey in the build (--signed).
+#      SUPublicEDKey must be a valid Ed25519 public key, base64 of 32 bytes (--signed).
 # Exit status: 0 every check passed; 1 at least one failed; 2 bad usage.
 #
 # What is checked (Roadmap), both modes: both binaries are universal (D1) and stripped
@@ -30,6 +31,7 @@
 
 set -uo pipefail
 source "${${(%):-%x}:A:h:h}/lib/build.sh"
+source "${${(%):-%x}:A:h:h}/lib/appcast.sh"
 
 app="" feed="" archive="" signed=0 team="" developer_id=0
 while (( $# )); do
@@ -108,7 +110,8 @@ done
 got_feed=$(plist "$app" SUFeedURL) key=$(plist "$app" SUPublicEDKey)
 if (( signed )); then
   [[ $got_feed == $feed ]] && log_ok "SUFeedURL = $feed" || fail "SUFeedURL = '${got_feed}', cần $feed"
-  if [[ -n $key ]]; then log_ok "SUPublicEDKey có mặt"; else fail "SUPublicEDKey trống hoặc thiếu"; fi
+  if appcast_is_ed25519_public_key "$key"; then log_ok "SUPublicEDKey là khoá công khai Ed25519 (32 byte)"
+  else fail "SUPublicEDKey trống hoặc không phải base64 của 32 byte: generate_appcast sẽ không ký bản cập nhật (docs/internal/Releasing.md, \"Việc của người phát hành\")"; fi
   if [[ -n ${DAU_SPARKLE_PUBLIC_KEY-} && $key != "$DAU_SPARKLE_PUBLIC_KEY" ]]; then
     fail "SUPublicEDKey khác DAU_SPARKLE_PUBLIC_KEY"
   fi

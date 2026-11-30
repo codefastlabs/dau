@@ -77,6 +77,7 @@ set -euo pipefail
 source "${${(%):-%x}:A:h:h}/lib/build.sh"
 source "${${(%):-%x}:A:h:h}/lib/appcast.sh"
 source "${${(%):-%x}:A:h:h}/lib/checksums.sh"
+source "${${(%):-%x}:A:h:h}/lib/swift-tool.sh"
 
 # hdiutil still works but prints a "deprecated, use diskutil image" warning on every call
 # (macOS 27); other lines, including errors, pass through. Revisit if Apple removes it.
@@ -137,6 +138,11 @@ if (( ! force_unsigned && ${#set_core} + ${#set_notary} > 0 )); then
 fi
 if (( signed )) && [[ -z $display ]]; then
   log_die 2 "Bản ký cần --tag vX.Y.Z-beta.N: tag đặt số phiên bản và địa chỉ tải trong appcast."
+fi
+# generate_appcast skips signing without an error when the key is not a valid Ed25519 one, and the
+# app would then carry a SUPublicEDKey no signature can match: refuse before the long build.
+if (( signed )) && ! appcast_is_ed25519_public_key "$DAU_SPARKLE_PUBLIC_KEY"; then
+  log_die "DAU_SPARKLE_PUBLIC_KEY không phải khoá công khai Ed25519 (base64 của 32 byte). Nạp lại bằng \$B/generate_keys -p (docs/internal/Releasing.md, \"Việc của người phát hành\")."
 fi
 # --- gates (signed mode only: an unsigned build only checks the pipeline) ----------------------
 # B1 the tagged commit is on origin/main and the Test workflow passed on it; B2 a published tag is
@@ -386,6 +392,17 @@ ditto -c -k --keepParent "$archive/dSYMs" "$dsyms"
 log_ok "dSYM đã lưu: ${dsyms:t}"
 
 # --- appcast -----------------------------------------------------------------
+# The signature of the new item must verify over the DMG under the public key built into the app:
+# otherwise the secrets are not a pair and no installed app would accept the update.
+verify_appcast_signature() { # appcast tag dmg
+  local signature tool
+  signature=$(appcast_item_signature "$1" "$2")
+  [[ -n $signature ]] || log_die "Mục của $2 trong appcast không có chữ ký EdDSA: DAU_SPARKLE_PUBLIC_KEY hoặc DAU_SPARKLE_PRIVATE_KEY sai (docs/internal/Releasing.md, \"Việc của người phát hành\")."
+  tool=$(dau_swift_tool ed-signature "$DAU_ROOT/scripts/lib/EdSignature.swift") || exit 1
+  "$tool" verify "$DAU_SPARKLE_PUBLIC_KEY" "$signature" "$3" \
+    || log_die "Chữ ký EdDSA của $2 không khớp DMG theo DAU_SPARKLE_PUBLIC_KEY: hai secret DAU_SPARKLE_PUBLIC_KEY và DAU_SPARKLE_PRIVATE_KEY không phải một cặp, hoặc khoá sai (docs/internal/Releasing.md, \"Việc của người phát hành\")."
+}
+
 appcast=""
 if (( signed )); then
   log_step "Sinh appcast (ký EdDSA)"
@@ -405,12 +422,12 @@ if (( signed )); then
     --download-url-prefix "$download_base/$tag/" "$work"
   command rm -f "$work/$dmg_name"
   appcast=$work/appcast.xml
-  grep -q "sparkle:edSignature" "$appcast" || log_die "Appcast không có chữ ký EdDSA."
+  verify_appcast_signature "$appcast" "$tag" "$dmg"
   if appcast_is_feed_signed "$appcast"; then
     log_die "Appcast mang chữ ký của chính nó (SURequireSignedFeed): promote-release.sh sửa appcast sẽ làm chữ ký đó hỏng. Cần cập nhật cách quảng bá trước (docs/internal/Releasing.md)."
   fi
   "$DAU_ROOT/scripts/release/check-appcast.sh" --beta "$tag" --appcast "$appcast" --base "$base_appcast" || exit 1
-  log_ok "Appcast có chữ ký EdDSA: ${appcast#$DAU_ROOT/}"
+  log_ok "Appcast có chữ ký EdDSA, khớp DMG: ${appcast#$DAU_ROOT/}"
 else
   skipped+=("ký bản cập nhật và sinh appcast")
 fi

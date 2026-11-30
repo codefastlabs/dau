@@ -10,6 +10,8 @@
 #                                "missing" (no item for TAG)
 #   appcast_has_version FILE N   status 0 when some item has sparkle:version N
 #   appcast_item_version FILE TAG   sparkle:version of the item of TAG (stdout); status 1 when TAG has no item
+#   appcast_item_signature FILE TAG   sparkle:edSignature of the enclosure of TAG (stdout); empty when the item has none
+#   appcast_is_ed25519_public_key KEY   status 0 when KEY is base64 of exactly 32 bytes (a valid SUPublicEDKey)
 #   appcast_is_feed_signed FILE  status 0 when the appcast carries its own signature block
 #                                (Sparkle's SURequireSignedFeed): editing it would break that signature
 #   appcast_untag FILE TAG       FILE with the beta channel tag removed from the item of TAG only,
@@ -85,4 +87,21 @@ appcast_item_version() { # file tag
     fi
   done
   return 1
+}
+
+appcast_item_signature() { # file tag
+  awk -v url="/releases/download/$2/" '
+    /<enclosure / && index($0, url) {
+      s = $0
+      if (sub(/.*sparkle:edSignature="/, "", s)) { sub(/".*/, "", s); print s }
+      exit
+    }
+  ' "$1"
+}
+
+# Sparkle's public key (SUPublicEDKey, generate_keys -p) is the base64 of the 32 raw bytes of an
+# Ed25519 public key. generate_appcast signs nothing when the key is anything else.
+appcast_is_ed25519_public_key() { # key
+  [[ $1 =~ '^[A-Za-z0-9+/]{43}=$' ]] || return 1
+  [[ $(print -rn -- "$1" | base64 -D 2>/dev/null | wc -c | tr -d ' ') == 32 ]]
 }

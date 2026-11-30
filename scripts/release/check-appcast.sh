@@ -13,7 +13,8 @@
 #
 # 2. --beta TAG: the appcast build-release.sh made. The item of TAG is the newest (first) and
 # carries <sparkle:channel>beta</sparkle:channel>: an item without it is a stable release every
-# channel sees (D7). With --base FILE (the appcast it was made from) also: exactly one item was
+# channel sees (D7). Its <enclosure> also carries sparkle:edSignature: generate_appcast leaves the
+# new item unsigned, without an error, when the build's public key is not a valid one. With --base FILE (the appcast it was made from) also: exactly one item was
 # added, every earlier item keeps its version, channel tag and URL, and the build number of the
 # new item is not one of the earlier ones.
 #
@@ -65,6 +66,9 @@ if [[ -n $beta ]]; then
   [[ $channel == beta ]] \
     || log_die 1 "Mục của $beta ghi kênh '$channel', cần <sparkle:channel>beta</sparkle:channel>: thiếu thẻ thì mọi người dùng, kể cả kênh Chính thức, nhận bản beta (D7)."
   log_ok "Mục của $beta mang thẻ kênh beta"
+  [[ -n $(appcast_item_signature "$file" "$beta") ]] \
+    || log_die 1 "Mục của $beta không có sparkle:edSignature trên <enclosure>: Sparkle của người dùng không cài bản không ký. Thường do DAU_SPARKLE_PUBLIC_KEY không phải khoá công khai Ed25519 (docs/internal/Releasing.md, \"Việc của người phát hành\")."
+  log_ok "Mục của $beta có chữ ký EdDSA"
   if [[ -n $base ]]; then
     [[ -f $base ]] || log_die 2 "Không thấy $base."
     old=(${(f)"$(appcast_summary "$base")"})

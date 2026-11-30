@@ -56,8 +56,8 @@ Các kịch bản sau có thể chen vào vòng đó:
 | Script quảng bá beta cuối thành bản chính thức (sao tài sản, bỏ thẻ kênh beta khỏi appcast, không dựng) | `scripts/release/promote-release.sh` |
 | Kiểm một bản build (biểu tượng, ký hiệu, khoá Sparkle, bộ gõ, chữ ký của app, bộ gõ và mã Sparkle) | `scripts/release/check-build.sh` |
 | Kiểm điều kiện của một tag: commit nằm trong `origin/main`, workflow Test đã đạt (dùng chung cho dựng và quảng bá) | `scripts/release/check-release-gate.sh` |
-| Kiểm appcast: nền có mục của beta mới nhất đã công bố; mục beta mới mang thẻ `beta`; appcast quảng bá chỉ khác bản trước ở thẻ đó | `scripts/release/check-appcast.sh` |
-| Tự kiểm offline phần đọc và sửa appcast cùng phần hợp nhất `checksums.json` (không mạng, không khoá), dùng thư viện `scripts/lib/appcast.sh` và `scripts/lib/checksums.sh` | `scripts/release/test-appcast.sh` |
+| Kiểm appcast: nền có mục của beta mới nhất đã công bố; mục beta mới mang thẻ `beta` và có `sparkle:edSignature`; appcast quảng bá chỉ khác bản trước ở thẻ đó | `scripts/release/check-appcast.sh` |
+| Tự kiểm offline phần đọc và sửa appcast cùng phần hợp nhất `checksums.json` (không mạng, không khoá Sparkle; kiểm cả dạng khoá công khai và việc kiểm chữ ký bằng một cặp khoá tạo trong lúc thử), dùng thư viện `scripts/lib/appcast.sh`, `scripts/lib/checksums.sh` và công cụ `scripts/lib/EdSignature.swift` | `scripts/release/test-appcast.sh` |
 | Sắp xếp cửa sổ DMG bằng Finder (chỉ CI) | `scripts/release/layout-dmg.sh` |
 | Test ở mỗi lần đẩy mã | `.github/workflows/test.yml` |
 | Chạy lại Test một lần khi GitHub không cấp máy `xcode-27` cho job, tức job bị huỷ sau 15 phút mà chưa chạy bước nào. Lần chạy bị huỷ vì lý do khác và lần test đỏ thật không được chạy lại | `.github/workflows/retry-test.yml` |
@@ -98,7 +98,7 @@ Các bước dưới đây dành cho đường ký Personal Team. Việc thêm k
    | `DAU_TEAM_ID` | `M58DANM3ZP` | `gh secret set DAU_TEAM_ID --env release --body M58DANM3ZP` |
    | `DAU_SIGNING_P12` | file `.p12` mã base64 | `base64 -i ~/dau-signing.p12 \| gh secret set DAU_SIGNING_P12 --env release` |
    | `DAU_SIGNING_P12_PASSWORD` | mật khẩu của `.p12` | `gh secret set DAU_SIGNING_P12_PASSWORD --env release` |
-   | `DAU_SPARKLE_PUBLIC_KEY` | khoá công khai (bước 2) | `gh secret set DAU_SPARKLE_PUBLIC_KEY --env release` |
+   | `DAU_SPARKLE_PUBLIC_KEY` | khoá công khai (bước 2) | `$B/generate_keys -p \| gh secret set DAU_SPARKLE_PUBLIC_KEY --env release` |
    | `DAU_SPARKLE_PRIVATE_KEY` | khoá riêng (bước 2) | `gh secret set DAU_SPARKLE_PRIVATE_KEY --env release < ~/dau-sparkle.key` |
 
    Nạp xong thì xoá `~/dau-signing.p12` và `~/dau-sparkle.key` sau khi đã cất bản sao. Nếu cấu hình còn dở dang (chỉ có một phần), script dừng và báo tên các secret còn thiếu, thay vì âm thầm ra một bản không ký. Nếu chưa có secret nào, script chạy ở chế độ không ký (xem bên dưới).
@@ -173,7 +173,9 @@ flowchart TD
   fmt -- có --> sec{"Secret?"}
   sec -- "không có cái nào" --> uns["Bản không ký, là bản phát triển:<br>DMG chỉ là artifact của lần chạy, 7 ngày"]
   sec -- "thiếu một phần" --> stop2["Dừng, báo secret còn thiếu"]
-  sec -- đủ --> gate{"check-release-gate.sh:<br>commit trên main,<br>Test đã đạt?"}
+  sec -- đủ --> key{"DAU_SPARKLE_PUBLIC_KEY<br>là khoá Ed25519<br>32 byte?"}
+  key -- không --> stopk["Dừng: nạp lại secret"]
+  key -- có --> gate{"check-release-gate.sh:<br>commit trên main,<br>Test đã đạt?"}
   gate -- không --> stopg["Dừng: xoá tag, sửa, tag lại"]
   gate -- có --> exist{"Tag đã có<br>bản phát hành?"}
   exist -- "đã công bố" --> stope["Dừng: phát một beta mới"]
@@ -182,7 +184,7 @@ flowchart TD
   ac -- không --> stopa["Dừng: công bố xong bản trước"]
   ac -- có --> b["Archive, ký, DMG;<br>Developer ID: xuất,<br>notarize, staple"]
   b --> cb["check-build.sh trên archive và DMG"]
-  cb --> appc["Appcast của origin/main<br>thêm mục bản mới, ký EdDSA"]
+  cb --> appc["Appcast của origin/main<br>thêm mục bản mới, ký EdDSA;<br>chữ ký phải khớp DMG<br>theo khoá công khai"]
   appc --> sums["checksums.json: của origin/main<br>cộng SHA-256 của DMG"]
   sums --> draft["Bản nháp pre-release:<br>DMG, dSYM, checksums.json,<br>appcast.xml"]
 ```
@@ -335,7 +337,7 @@ Bố cục (kích thước cửa sổ, vị trí biểu tượng, nền) nằm t
 ## Kiểm bản build
 
 `scripts/release/check-build.sh` chạy trong script phát hành, trên cả bản trong archive lẫn bản trong DMG đã mở.
-- Với bản chính thức (`--signed`), `CFBundleIconName` của Dấu.app và của bộ gõ phải là `AppIcon` (D25). App chủ phải có `SUFeedURL` cùng `SUPublicEDKey`.
+- Với bản chính thức (`--signed`), `CFBundleIconName` của Dấu.app và của bộ gõ phải là `AppIcon` (D25). App chủ phải có `SUFeedURL` cùng `SUPublicEDKey`, và `SUPublicEDKey` phải là base64 của đúng 32 byte (khoá công khai Ed25519): `generate_appcast` không ký mục mới, cũng không báo lỗi, khi khoá sai dạng.
 - Với bản không ký, biểu tượng phải là `AppIconDev`. App không có hai khoá đó.
 - Ở cả hai loại, hai binary phải là universal và đã lược ký hiệu cục bộ (`nm`), dSYM của cả hai phải có trong archive, bộ gõ không có khoá `SU…`, `SUEnableSystemProfiling` là false (D8) và bộ gõ không link Sparkle và không có quyền mạng (N2).
 - Bản ký (`--signed --team <Team ID>`) còn kiểm bằng `codesign` trên Dau.app, bộ gõ và mọi mã lồng trong Sparkle.framework (Updater.app, Downloader.xpc, Installer.xpc, Autoupdate): chữ ký hợp lệ ở từng kiến trúc (`--deep --strict`), chứng chỉ lá thuộc Team ID đã cho, hardened runtime bật, có dấu thời gian bảo mật và không có `get-task-allow` (D8). Chữ ký của app phải là Apple Development, hoặc Developer ID nếu có `--developer-id`.

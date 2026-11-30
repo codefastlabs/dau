@@ -1,11 +1,12 @@
 #!/bin/zsh
 # Offline self-test of the appcast channel logic (scripts/lib/appcast.sh, check-appcast.sh --beta and --promoted) and of the checksums.json merge (scripts/lib/checksums.sh).
-# Side effects: builds (build/appcast-test, deleted when it ends; no network, no signing)
+# Side effects: builds (build/appcast-test, deleted when it ends, and build/tools/ed-signature; no network, no Sparkle key)
 # Uses a hand-made appcast in the shape generate_appcast writes (one element per line, no final
 # newline), never a real key or archive. What it covers: the beta item is found by tag (beta.1 is
 # not beta.10), promotion removes only that item's channel tag and changes no other byte (with and
 # without a final newline), the EdDSA signature line is untouched, and the checks accept the right
-# files and refuse the wrong ones.
+# files and refuse the wrong ones. Ed25519 key validation and signature verification run on a key pair
+# made in the test (scripts/lib/EdSignature.swift).
 # Usage: scripts/release/test-appcast.sh
 # Exit status: 0 every case passed; 1 at least one failed.
 
@@ -13,6 +14,7 @@ set -uo pipefail
 source "${${(%):-%x}:A:h:h}/lib/log.sh"
 source "${${(%):-%x}:A:h:h}/lib/appcast.sh"
 source "${${(%):-%x}:A:h:h}/lib/checksums.sh"
+source "${${(%):-%x}:A:h:h}/lib/swift-tool.sh"
 DAU_ROOT=${${(%):-%x}:A:h:h:h}
 check=$DAU_ROOT/scripts/release/check-appcast.sh
 dir=$DAU_ROOT/build/appcast-test
@@ -103,6 +105,30 @@ expect "mất một mục cũ thì lỗi" 1 $check --beta v0.1.0-beta.11 --appca
 { item 100 v0.1.0-beta.11 beta; item 100 v0.1.0-beta.10 beta; item 10 v0.1.0-beta.1 beta; } | wrap > $dir/dup-build.xml
 expect "số build trùng mục cũ thì lỗi" 1 $check --beta v0.1.0-beta.11 --appcast $dir/dup-build.xml --base $before
 expect "mục đầu không phải của tag thì lỗi" 1 $check --beta v0.1.0-beta.1 --appcast $dir/new-ok.xml
+sed 's/ sparkle:edSignature="SIG110=="//' $dir/new-ok.xml > $dir/new-unsigned.xml
+expect "mục mới không có chữ ký EdDSA thì lỗi" 1 $check --beta v0.1.0-beta.11 --appcast $dir/new-unsigned.xml --base $before
+[[ $(appcast_item_signature $dir/new-ok.xml v0.1.0-beta.11) == SIG110== ]] && log_ok "appcast_item_signature đọc chữ ký của beta.11" \
+  || { log_error "appcast_item_signature beta.11"; fails=$(( fails + 1 )); }
+[[ $(appcast_item_signature $dir/new-ok.xml v0.1.0-beta.1) == SIG10== ]] && log_ok "beta.1 không lẫn với beta.11" \
+  || { log_error "appcast_item_signature beta.1"; fails=$(( fails + 1 )); }
+[[ -z $(appcast_item_signature $dir/new-unsigned.xml v0.1.0-beta.11) ]] && log_ok "mục không ký thì không in gì" \
+  || { log_error "appcast_item_signature mục không ký"; fails=$(( fails + 1 )); }
+
+log_step "Khoá công khai và chữ ký Ed25519"
+ed=$(dau_swift_tool ed-signature "$DAU_ROOT/scripts/lib/EdSignature.swift") || log_die "Không dựng được ed-signature."
+keys=(${(f)"$($ed keygen)"}); pub=$keys[1] priv=$keys[2]
+other=(${(f)"$($ed keygen)"})
+expect "khoá công khai thật được nhận" 0 appcast_is_ed25519_public_key $pub
+expect "một từ thường không phải khoá" 1 appcast_is_ed25519_public_key release
+expect "base64 hợp lệ nhưng không đủ 32 byte thì lỗi" 1 appcast_is_ed25519_public_key "$(print -rn -- short | base64)"
+expect "chuỗi rỗng thì lỗi" 1 appcast_is_ed25519_public_key ""
+head -c 4096 /dev/zero > $dir/payload.dmg   # zeros: the byte replaced below is never already an X
+sig=$($ed sign $priv $dir/payload.dmg)
+expect "chữ ký đúng thì đạt" 0 $ed verify $pub $sig $dir/payload.dmg
+{ head -c 100 $dir/payload.dmg; print -rn -- X; tail -c +102 $dir/payload.dmg; } > $dir/flipped.dmg
+expect "đổi một byte của DMG thì lỗi" 1 $ed verify $pub $sig $dir/flipped.dmg
+expect "khoá công khai của cặp khác thì lỗi" 1 $ed verify $other[1] $sig $dir/payload.dmg
+expect "khoá công khai sai dạng thì lỗi đầu vào" 2 $ed verify release $sig $dir/payload.dmg
 
 # --- checksums.json (scripts/lib/checksums.sh) ---
 [[ $(appcast_item_version $before v0.1.0-beta.10) == 100 ]] && log_ok "sparkle:version của mục beta.10 là 100" \
