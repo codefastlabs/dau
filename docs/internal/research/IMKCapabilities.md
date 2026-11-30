@@ -170,7 +170,7 @@ Nguyên nhân và hướng đã chọn: [`docs/internal/research/LateAnswerFixes
 
 - Nhận ⌫ qua `didCommand(by:client:)` (`deleteBackward:`) thay vì `handle` không đổi gì phía Chromium: Chromium không xét bộ gõ nhận phím bằng cách nào.
 - Mẹo duy nhất theo mã là làm cho phím đó có chữ đánh dấu, tức thêm một `setMarkedText` trong cùng phím: trái N3 (Ít lời gọi vào ứng dụng đích, mỗi phím tối đa một `insertText`) và vẫn là chữ đánh dấu. Không đề xuất.
-- Cách hiện tại (D32 (Backspace): thay kèm lại chữ cuối, để lệnh xoá của app bỏ nó) là cách đúng với mã Chromium; giữ nguyên.
+- Dấu không thay chữ khi ⌫ (D32 (Backspace)), nên ở Chromium ⌫ chỉ chạy lệnh xoá của chính app, như ở mọi app khác.
 
 **Safari:** ⌫ vẫn đi thẳng như D32; lỗi "⌫ rồi phím dấu khi trang bận" đã sửa bằng cách chờ ⌫ áp xong rồi mới xử lý phím kế (ngoại lệ N3, hạn 20 ms; [`docs/internal/research/LateAnswerFixes.md`](LateAnswerFixes.md) mục 5.4). Bản thử tự xoá riêng cho Safari không gộp; trong bản thử đó Safari 27.2 bỏ qua `insertText` với chuỗi rỗng (đã đo), nên Dấu thay hai ký tự bằng ký tự đầu.
 

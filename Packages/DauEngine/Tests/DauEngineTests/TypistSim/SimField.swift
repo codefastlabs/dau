@@ -191,12 +191,8 @@ struct ImkField: SimField {
         }
         tail.removeAll()
         let composing = field.engine.isComposing
-        let action = field.engine.backspace()
-        if case .passThrough = action {
-            if !field.text.isEmpty { field.text.removeLast() }
-        } else {
-            field.apply(action, passing: nil)
-        }
+        if !field.text.isEmpty { field.text.removeLast() }
+        field.engine.backspace()
         if !field.engine.isComposing { field.knownNoWord = false }
 
         guard !composing else { return }

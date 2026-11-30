@@ -374,7 +374,7 @@ public struct InPlaceComposer {
             reset(engine: &engine)
             return Outcome(kind: .reset)
         case .backspace:
-            return handleBackspace(lastProduced: lastProduced, engine: &engine, client: client)
+            return handleBackspace(lastProduced: lastProduced, engine: &engine)
         case .endWord:
             return handleEndWord(engine: &engine, client: client)
         case .character(let scalar):
@@ -417,24 +417,16 @@ public struct InPlaceComposer {
         return lastProduced
     }
 
-    /// ⌫ is never consumed (D32): the app's own Delete removes the last character.
-    private mutating func handleBackspace(lastProduced: ProducedWord?, engine: inout VietEngine,
-                                          client: some InPlaceClient) -> Outcome {
+    /// ⌫ is never consumed and makes no client call (D32, N3): the app's own Delete removes
+    /// the last character shown, marks included, and the engine drops the same letter.
+    private mutating func handleBackspace(lastProduced: ProducedWord?, engine: inout VietEngine) -> Outcome {
         let wasComposing = engine.isComposing
         let recordedBefore = tracker.followed.editsRecorded
-        let lastShown = engine.lastShown
-        let wordBefore = engine.isComposing ? engine.shown : nil
-        var result = Outcome()
-        switch engine.backspace() {
-        case .passThrough:
-            if wasComposing {
-                tracker.backspacePassedThrough()
-            } else {
-                tracker.backspaceOutsideWord()
-            }
-        case .replace(let deleteCount, let insert):
-            result = replaceBeforeDelete(deleteCount: deleteCount, insert: insert, lastShown: lastShown,
-                                         word: wordBefore, engine: &engine, client: client)
+        engine.backspace()
+        if wasComposing {
+            tracker.backspacePassedThrough()
+        } else {
+            tracker.backspaceOutsideWord()
         }
         if !engine.isComposing {
             tracker.endWord()
@@ -448,30 +440,7 @@ public struct InPlaceComposer {
         if tracker.followed.editsRecorded != recordedBefore, let pending = tracker.caretBeforeDeletion {
             caretBeforeLastDeletion = pending
         }
-        return result
-    }
-
-    /// D32 re-places the tone ("hoà" ⌫ → "hò"): the replacement puts the last character back
-    /// at the end ("hòà") and the app's own Delete removes it, as Chromium runs its Delete
-    /// even for a consumed ⌫ (`docs/internal/Architecture.md`, "Backspace thay tại chỗ"). A decomposed
-    /// last character may be deleted mark by mark: no guess, reset.
-    private mutating func replaceBeforeDelete(deleteCount: Int, insert: TextBuffer, lastShown: Unicode.Scalar?,
-                                              word: [Unicode.Scalar]?, engine: inout VietEngine,
-                                              client: some InPlaceClient) -> Outcome {
-        var result = Outcome()
-        if let lastShown, lastShown.properties.generalCategory != .nonspacingMark, deleteCount >= 1 {
-            result = replace(deleteCount: deleteCount, insert: insert, appending: lastShown,
-                             selection: nil, client: client, word: word)
-        } else {
-            result.kind = .reset
-        }
-        result.consumed = false
-        if result.kind == .replace || result.kind == .late || result.kind == .lateGuess {
-            tracker.backspacePassedThrough()
-        } else {
-            reset(engine: &engine)
-        }
-        return result
+        return Outcome()
     }
 
     /// Return, Tab, keypad Enter: restore the word if needed (D4), then let the app handle
@@ -1148,12 +1117,10 @@ public struct InPlaceComposer {
     }
 
     /// Applies `.replace` with exactly one `insertText` (N3), asking `selectedRange` unless
-    /// this key already did (`selection`). `appending`: one more scalar after `insert`
-    /// (Backspace, `replaceBeforeDelete`). `word`: the engine's word before this key, when
+    /// this key already did (`selection`). `word`: the engine's word before this key, when
     /// the answer may be checked for a late app (`replaceIfLate`).
-    private mutating func replace(deleteCount: Int, insert: TextBuffer, appending extra: Unicode.Scalar? = nil,
-                                  selection known: NSRange?, client: some InPlaceClient,
-                                  word: [Unicode.Scalar]? = nil) -> Outcome {
+    private mutating func replace(deleteCount: Int, insert: TextBuffer, selection known: NSRange?,
+                                  client: some InPlaceClient, word: [Unicode.Scalar]? = nil) -> Outcome {
         if deleteCount == 0 {
             insertAtCursor(insert, client: client)
             return Outcome(consumed: true, kind: .insert)
@@ -1165,8 +1132,7 @@ public struct InPlaceComposer {
             tracker.answeredOnTime()
             if tracker.coordinates == .heldText { keyHeld.answer = .now }
         }
-        var text = insert.description
-        if let extra { text.unicodeScalars.append(extra) }
+        let text = insert.description
         var attempt = Attempt(deleteCount: deleteCount, selection: selection, predictedCaret: tracker.predictedCaret,
                               followedCaret: tracker.followed.caret, inHeldText: tracker.coordinates == .heldText,
                               insertedLength: text.utf16.count)

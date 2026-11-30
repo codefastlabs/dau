@@ -777,6 +777,7 @@ Nhật ký thay đổi của `docs/Decisions.md`, đọc khi cần biết một 
 
 - 29/10/2026: luật gốc ("(29/10/2026)").
 - 05/11/2026: "quá" ⌫ → "qu" ("(05/11/2026)").
+- 30/11/2026 (người bảo trì chốt): ⌫ bỏ chữ cuối cùng mọi dấu trên chữ đó, dấu thanh ở chữ khác giữ nguyên chỗ, và ở chế độ thay tại chỗ ⌫ luôn đi thẳng tới app. Cách nói cũ: "Backspace bỏ chữ cuối đang hiển thị khỏi bộ đệm và đặt lại dấu theo vần còn lại ("hoà" ⌫ → "hò")."; ý "Khi chỉ còn lại "qu" thì không còn vần để đặt dấu ("quá" ⌫ → "qu")."; mục lục: "Backspace bỏ chữ cuối đang hiện và đặt lại dấu."; Vì sao: "để tránh hai bộ đệm lệch nhau như ở OpenKey." Lý do: phép so bốn cách xử lý ⌫ trên mọi âm tiết ([`BackspacePolicy.md`](../research/BackspacePolicy.md)). Với luật cũ, ⌫ trong từ đang gõ khác ⌫ của app trên cùng chữ ở 675 âm tiết, thói quen xoá tới chữ sai rồi gõ lại hỏng ở thêm 5.200 trên 12.975 ca lỡ phím dấu, và xoá hết 12.975 từ có dấu cần 5.635 lần thay chữ. Luật cũ chỉ hơn ở lỗi nhầm nguyên âm cuối (trung bình 2,39 so với 2,52 phím). Ở kiểu đặt dấu cũ, phần còn lại không được đặt lại dấu, để ⌫ luôn đi thẳng.
 
 ### D33. Độ dài từ
 

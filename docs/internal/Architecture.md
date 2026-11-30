@@ -54,7 +54,7 @@ Dấu chạy thành hai tiến trình, nối với nhau chỉ qua App Group và 
 
 1. IMK gọi `handle(event, client)` trên main thread. Event nil hay bất thường bị bỏ qua (D18).
 2. Với phím điều khiển (mũi tên, tổ hợp ⌘/⌃/⌥, Esc…), phím chết và sự kiện mang nhiều ký tự (`KeyRouter`), bộ gõ reset engine và trả `false` để hệ thống xử lý. Trường hợp này không khôi phục từ (D4 (Từ nước ngoài)).
-3. Với Backspace, engine bỏ chữ cuối đang hiển thị và đặt lại dấu (D32 (Backspace)). Phím luôn đi tiếp tới app để app tự xoá chữ cuối. Khi dấu phải dời, bộ gõ thay phần chữ đứng trước trong cùng phím đó (mục "Backspace thay tại chỗ").
+3. Với Backspace, engine bỏ chữ cuối đang hiển thị cùng mọi dấu trên chữ đó (D32 (Backspace)). Phím luôn đi tiếp tới app để app tự xoá chữ đó. Bộ gõ không gọi gì vào app (mục "Backspace").
 4. Với ký tự, bộ gõ gọi `engine.handle(scalar)`.
    - Nếu engine trả `passThrough`, bộ gõ tự chèn ký tự đó tại con trỏ bằng `client.insertText(ký tự, replacementRange: NSNotFound)` và trả `true`. Ngoại lệ: khi lần hỏi của D20 cho thấy ô đang có vùng chọn, bộ gõ trả `false` để app tự thay vùng chọn (`InPlaceComposer.passOverSelection`; N3, ý "Ngoại lệ gõ đè vùng chọn"). Bộ gõ không hỏi `selectedRange`, trừ ngay sau một ⌫ đi thẳng (mục "App trả lời chậm", ý "Chờ ⌫ chưa áp"). Nhờ vậy mọi thao tác chữ tới app qua cùng một đường, theo đúng thứ tự bộ gõ gọi (N3, ý "Vì sao Dấu tự chèn ký tự"). Cách này áp cho mọi app và cho mọi nhánh mà phím cuối cùng để nguyên: D4, D20, D30, D33 và các nhánh dựng lại hay reset của D11.
    - Nếu engine trả `replace(n, s)`, bộ gõ gọi `client.insertText(s, replacementRange: vùng n ký tự trước con trỏ)` và trả `true`.
@@ -70,9 +70,9 @@ Các phím còn đi thẳng tới app (trả `false`) chỉ gồm ⌫ (bước 3
 - `struct VietEngine: Sendable` giữ từ đang gõ trong một bộ đệm có dung lượng cố định.
   - Bộ đệm là `TextBuffer`; dung lượng và cách lưu ghi trong comment của kiểu này.
   - Engine không cấp phát bộ nhớ ở mỗi phím (số đo nằm ở bảng "Số đo (M1–M3)" trong `docs/internal/history/LogM0ToM4.md`, dòng cấp phát).
-- Mọi hàm của API đều là `mutating` và trả `Action`.
+- Mọi hàm của API đều là `mutating`. `handle` và `endWord()` trả `Action`.
   - `handle(_ key: Unicode.Scalar)` nối chữ cái và chữ số vào từ. Ký tự in ra khác (Space, Enter, Tab, dấu câu) kết thúc từ (D4) và nằm luôn trong `insert`. Ký tự điều khiển, 0x7F và phím chức năng 0xF700–0xF8FF chỉ gây `reset()`.
-  - `backspace()` (D32) là hàm IMK gọi cho phím xoá; bộ gõ **không** đưa 0x7F vào `handle`.
+  - `backspace()` (D32) là hàm IMK gọi cho phím xoá; bộ gõ **không** đưa 0x7F vào `handle`. Hàm này không trả gì, vì ⌫ luôn đi thẳng tới app.
   - `endWord()` kết thúc từ mà không chèn ký tự. Hàm này dùng cho Return, Tab và Enter bàn phím số (0x03) khi IMK để app tự xử lý phím.
   - `seed(displayed:) -> Bool` (D20) nạp từ đọc được từ ứng dụng, ở dạng NFC hoặc NFD.
   - `seedOverflow(shown:)` (D20 ngoại lệ (b), D33 (Độ dài từ)) dùng cho từ có sẵn mà `seed` không nhận: engine vào trạng thái của D33 cho phần còn lại của từ, trong đó nó để nguyên mọi phím.
@@ -130,7 +130,7 @@ Mọi lần đọc chữ là một lần gọi `attributedSubstring` cho phần 
 |---|---|---|---|
 | Ký tự engine để nguyên, khi đang có từ hoặc sau ký tự kết thúc từ gõ ở đây: Dấu tự chèn tại con trỏ (một `insertText`, `NSNotFound`) | không | không | N3 |
 | Ký tự Dấu tự chèn tại con trỏ (kể cả chữ chỉ thêm ở cuối từ) đến chưa tới `InPlaceComposer.backspaceWaitWindow` sau một ⌫ đi thẳng mà Dấu biết chữ bị xoá | một lần, rồi chờ như hàng dưới nếu câu trả lời là vị trí trước khi ⌫ áp | không | N3 (ý "Ngoại lệ sau ⌫ chưa áp") |
-| Phím đi thẳng: ⌫ không phải dời dấu, Return và Tab không phải khôi phục, Esc, mũi tên, phím chức năng, phím có ⌘, ⌃, ⌥ | không | không | N3 |
+| Phím đi thẳng: ⌫, Return và Tab không phải khôi phục, Esc, mũi tên, phím chức năng, phím có ⌘, ⌃, ⌥ | không | không | N3 |
 | Phím đến chưa tới `InPlaceComposer.backspaceWaitWindow` sau một ⌫ đi thẳng mà Dấu biết chữ bị xoá, khi `selectedRange` đầu tiên của nó trả đúng vị trí của con trỏ trước khi ⌫ áp | thêm một lần mỗi `InPlaceComposer.backspaceWaitStep`, tới khi app áp xong ⌫ hoặc hết `backspaceWaitLimit` | như đường của phím đó sau khi chờ | N3 (ý "Ngoại lệ sau ⌫ chưa áp") |
 | Có thay chữ, vị trí trùng vị trí Dấu theo dõi | một lần | không | N3, D11 |
 | Có thay chữ, vị trí khác vị trí Dấu theo dõi | một lần | một lần, để chứng minh app chậm; chỉ dựng lại từ chữ đó khi phím trước cách đủ `settleInterval` | D11 |
@@ -214,15 +214,15 @@ Phần này nằm ở `InPlaceComposer.addMarks` (D20). Điều kiện đọc gh
 - **Log perf** có các kind `seed` (đã thay), `seed_pass` (đã đọc và seed, rồi chèn phím nguyên văn tại con trỏ), `seed_kept`, `seed_none` (đã đọc nhưng không có từ hoặc chữ cái không nối được), `overtype` (câu trả lời có vùng chọn, phím đi thẳng) và trường `read_ns`. Bản Debug ghi thêm `typed_read=mark|letter|none`, `seeded=0|1`, `diff=0|1|-`. `scripts/perf/perf-report.sh` đếm các trường này.
   - Ở phím có lần đọc của D20, bản Debug còn ghi các con số của phép chứng minh app chậm (`InPlaceComposer.TypedWordReadProof`). `typed_read_sel` là câu trả lời của app, `typed_read_known` là `followed.caret`, `typed_read_since` là `editsSinceOnTimeAnswer`. `typed_read_burst` và `typed_read_inburst` cho biết `editsInBurst` và phím có thuộc loạt phím dồn không. `typed_read_after_bksp` cho biết phím có đến ngay sau một ⌫ mà Dấu biết chữ bị xoá không; nếu phím đã chờ ⌫ đó thì dòng có thêm trường `bksp`. `typed_read_limit` và `typed_read_limit_b` là giới hạn của dạng (a) và (b). `typed_read_lag` và `typed_read_form=a|b|m` là số thao tác app thiếu và dạng chữ, `typed_read_proved` là kết quả, `typed_read_reject=answer|limit|fit|deleted|typed|agrees|accept` là phép kiểm đã từ chối, còn `typed_read_stale` cho biết Dấu không neo vị trí. `typed_read_len` là số đơn vị UTF-16 đọc được, còn `typed_read_as_typed` là số đơn vị cuối của phần đọc trùng phần cuối của `typedBeforeCaret`. Khi phép kiểm từ chối vì giới hạn, `typed_read_lag` là số thao tác mà nếu dựng lại thì chứng minh được. Các trường chỉ có số và từ cố định (D8); `perf-report.sh` không đếm chúng.
 - Khi gõ liền qua dấu cách, Dấu không đọc thêm lần nào; nó đọc tối đa một lần ở phím đầu của phiên (test `sample`, `InPlaceComposerLetterTests.sentence`).
-- Terminal không chuyển phím ⌫ cho bộ gõ (`docs/internal/Compatibility.md` mục 6.5). Vì vậy ở Terminal, D20 sau ⌫ không bao giờ chạy. ⌫ giữa từ không đi qua D32: "hoaf⌫␣" ra "ho " thay vì "hò ". Tương tự, "tooi⌫s" ra "tôs" (`CursorTracker` bắt được lệch).
+- Terminal không chuyển phím ⌫ cho bộ gõ (`docs/internal/Compatibility.md` mục 6.5). Vì vậy ở Terminal, D20 sau ⌫ không bao giờ chạy. Engine cũng không biết chữ đã bị xoá, nên "tooi⌫s" ra "tôs" (`CursorTracker` bắt được lệch).
 
-### Backspace thay tại chỗ
+### Backspace
 
-Phần này theo D32. Khi `backspace()` trả `passThrough`, ⌫ đi thẳng. Khi nó trả `replace` (dấu phải dời, ví dụ "hoà" ⌫ → "hò"), bộ gõ vẫn **không nuốt phím**. Bộ gõ gọi một `selectedRange` và một `insertText` thay phần chữ cần đổi **kèm lại chữ cuối** ("oà" → "òà"), rồi lệnh xoá của chính ứng dụng bỏ chữ cuối đó (`VietEngine.lastShown`).
+Phần này theo D32. ⌫ luôn đi thẳng tới app ở cả hai chế độ. Lệnh xoá của chính app bỏ đúng chữ cuối đang hiện, kể cả mọi dấu trên chữ đó, nên bộ gõ không nuốt phím và không gọi gì vào app (N3). Engine bỏ cùng chữ đó khỏi từ (`VietEngine.backspace()`), còn dấu trên chữ khác giữ nguyên chỗ. Nhờ vậy từ của engine vẫn khớp chữ trên màn hình mà không phải thay chữ nào.
 
-- Lý do là Chromium/Electron luôn gửi phím ⌫ gốc cho trang sau chữ của bộ gõ, dù bộ gõ đã nuốt phím, nên nuốt phím sẽ làm mất thêm một chữ (`docs/internal/history/CompatibilityFixed.md`).
-- Cách này cần ứng dụng áp `insertText` trước lệnh xoá. AppKit làm vậy trong lúc `handle`. Chromium cũng vậy theo mã nguồn. Nếu thứ tự ngược lại, phím thay chữ kế tiếp sẽ thấy lệch (D11) và reset.
-- Nếu chữ cuối là dấu kết hợp (NFD), Dấu không đoán: nó reset và để ⌫ đi thẳng.
+- Khi thay tại chỗ, `InPlaceComposer.handleBackspace` ghi thao tác xoá vào `CursorTracker`. Khi đang có từ, thao tác này xoá một đơn vị UTF-16 trước con trỏ (`backspacePassedThrough`). Khi không có từ, Dấu chỉ biết chữ bị xoá nếu đó là ký tự mà nó tự chèn và không ghép được với chữ đứng trước (`backspaceOutsideWord`); nếu không, Dấu bỏ vị trí đang theo dõi.
+- Thao tác xoá mà Dấu biết chữ bị xoá cho phép phím kế tiếp chờ app áp xong ⌫ (mục "App trả lời chậm", ý "Chờ ⌫ chưa áp"). ⌫ không hỏi vị trí, nên chỉ phím đầu tiên không phải ⌫ mới chờ.
+- Từ mà D20 giữ nguyên như đọc được (mục "Thêm dấu cho từ đã gõ", ý "Từ hệ thống vừa sửa") có thể ở dạng NFD. Sau ⌫, engine hiện phần còn lại ở dạng dựng sẵn, còn lệnh xoá của app có thể bỏ cả chữ hoặc từng dấu một. Khi phần engine hiện không còn là phần trước ⌫ bớt một ký tự, Dấu reset (D18). Phím kế tiếp đọc lại chữ theo D20.
 
 ### Chế độ gạch chân
 
@@ -239,7 +239,7 @@ Mỗi phím có tối đa một lời gọi (N3), như sau:
 
 Ký tự kết thúc từ không bao giờ đi riêng sau chữ chốt. Ký tự này nằm trong cùng `insertText` với chữ chốt, kể cả khi D4 khôi phục từ (D13 (Gạch chân là đường lui cuối cùng)).
 
-Gõ đúp, khôi phục và độ dài từ hoạt động giống hệt thay tại chỗ: `MarkedComposer` giữ bản sao phần chữ engine đang hiển thị và áp nguyên `Action` lên đó (một test so khớp ngẫu nhiên với thay tại chỗ). Chuỗi chữ dài hơn 32 ký tự không có dấu cách (chỉ sau D33) chốt sớm; phần còn lại của từ chèn từng ký tự bằng `insertText`, như ký tự ngoài từ. Có thể gõ thử chế độ này bằng `scripts/selftest/typing/run.sh --underline`.
+Gõ đúp, khôi phục và độ dài từ hoạt động giống hệt thay tại chỗ: `MarkedComposer` giữ bản sao phần chữ engine đang hiển thị và áp nguyên `Action` lên đó; với ⌫, nó bỏ chữ cuối của bản sao như engine bỏ chữ cuối của từ (một test so khớp ngẫu nhiên với thay tại chỗ). Chuỗi chữ dài hơn 32 ký tự không có dấu cách (chỉ sau D33) chốt sớm; phần còn lại của từ chèn từng ký tự bằng `insertText`, như ký tự ngoài từ. Có thể gõ thử chế độ này bằng `scripts/selftest/typing/run.sh --underline`.
 
 ### Đầu vào từ IMK
 

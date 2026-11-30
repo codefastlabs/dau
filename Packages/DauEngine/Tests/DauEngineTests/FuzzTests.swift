@@ -43,6 +43,40 @@ struct FuzzTests {
         #expect(failures == 0, "\(failures) of \(cases) cases broke an invariant")
     }
 
+    /// D32: ⌫ goes to the app, which deletes the last character shown, so the engine
+    /// must end up showing exactly that: the word before ⌫ minus its last scalar.
+    @Test(arguments: [
+        EngineOptions(), EngineOptions(tonePlacement: .classic),
+        EngineOptions(inputMethod: .vni), EngineOptions(inputMethod: .vni, tonePlacement: .classic),
+    ])
+    func backspaceShowsWhatTheAppLeaves(_ options: EngineOptions) {
+        let alphabet = options.inputMethod == .vni ? Fuzz.vniKeys : Fuzz.telexKeys
+        var failures: [String] = []
+        for index in 0..<4_000 {
+            var r = SplitMix(seed: FuzzTests.defaultSeed, index: UInt64(index))
+            var engine = VietEngine(options: options)
+            var keys: [Unicode.Scalar] = []
+            for _ in 0..<(1 + r.below(24)) {
+                if r.chance(25) {
+                    keys.append("⌫")
+                    let before = engine.shown
+                    let tracked = engine.isComposing && !engine.overflow
+                    engine.backspace()
+                    if tracked, engine.shown != Array(before.dropLast()) {
+                        failures.append("\(escaped(keys)): \(escaped(before)) ⌫ → \(escaped(engine.shown))")
+                        break
+                    }
+                } else {
+                    let key = r.chance(4) ? " " : r.pick(alphabet)
+                    keys.append(key)
+                    _ = engine.handle(key)
+                }
+            }
+            if failures.count >= 5 { break }
+        }
+        #expect(failures.isEmpty, "\(failures.joined(separator: "; "))")
+    }
+
     /// Input method × free marking × auto restore × advanced × tone placement.
     static let allConfigs: [EngineOptions] = {
         var all: [EngineOptions] = []
@@ -241,15 +275,9 @@ enum Fuzz {
                     }
                 }
             case .backspace:
-                let wasTracking = engine.isComposing && !engine.overflow
-                action = engine.backspace()
-                if case .replace = action, !wasTracking {
-                    return "step \(step): ⌫ replaced text outside a tracked word"
-                }
-                if case .passThrough = action, !doc.isEmpty {
-                    // The engine's contract: the app's Delete removes `lastShown`.
-                    doc.removeLast()
-                }
+                // D32: the app's own Delete removes the last character; the engine follows.
+                if !doc.isEmpty { doc.removeLast() }
+                engine.backspace()
             case .endWord:
                 action = engine.endWord()
             case .key(let k):

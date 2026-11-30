@@ -186,23 +186,13 @@ public struct MarkedComposer {
     private mutating func backspace(engine: inout VietEngine, client: some MarkedTextClient) -> Outcome {
         if detached || text.isEmpty {
             // Nothing marked: the app deletes a character of committed text itself.
-            // The engine never replaces here (overflow or no word); if it did, its word
-            // is not on screen as it thinks: forget it.
-            if case .replace = engine.backspace() { engine.reset() }
+            engine.backspace()
             if !engine.isComposing { detached = false }
             return Outcome(consumed: false, call: .none)
         }
-        switch engine.backspace() {
-        case .passThrough:
-            // The app's own Delete would remove the last letter shown; here it is marked,
-            // so remove it from the marked text (D32).
-            text.removeLast()
-        case .replace(let deleteCount, let insert):
-            if !apply(deleteCount: deleteCount, insert: insert) {
-                text.removeLast()
-                engine.reset()
-            }
-        }
+        // The last character marked goes, marks included, as the engine drops it (D32).
+        text.removeLast()
+        engine.backspace()
         if !engine.isComposing && !text.isEmpty {
             // The engine dropped the word but letters are still shown: keep them.
             let string = Self.string(text)

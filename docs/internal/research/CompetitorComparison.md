@@ -9,8 +9,8 @@ Nghiên cứu cho M10 (Học cách gõ), trang "Dấu khác các bộ gõ khác 
   - Số của Dấu đứng được: chữ trong hai app trùng từng byte với engine chạy offline.
   - Số của Apple: khớp ở 9 từ đã kiểm mẫu (Chrome, 12/11/2026, `scripts/selftest/typing/run.sh` hiện hành); các ô khác (Safari, các số 677/678, 169/188) chưa kiểm lại (mục 1.2).
 - **Ở mức engine, so với 10 bộ gõ khác (mục 2): xong, dùng số đã có.**
-- **So với Telex của iOS (mục 4): đo xong 29/11/2026 trên Simulator, 39 ca.** Hai bên khác nhau ở 11 ca. Tám ca nằm ở ⌫ ngay sau phím dấu thanh, phím biến đổi hay phím gõ đúp (D26 (Gõ đúp phím dấu), D32 (Backspace)). Ba ca còn lại là "huơ" (D35), "windows" (D4) và "xooongf" (D26).
-  - Đoạn sáu lần sửa bằng ⌫, mỗi lần một ý định (mục 4.2): Dấu ra đúng ý 2/6, Telex của macOS 0/6, Telex của iOS 3/6. Không cách xử lý ⌫ nào đúng cả sáu, vì có những lần sửa cùng phím tới lúc ⌫ mà khác ý.
+- **So với Telex của iOS (mục 4): đo xong 29/11/2026 trên Simulator, 39 ca.** Với luật ⌫ hiện nay của Dấu, hai bên khác nhau ở 10 ca. Bảy ca nằm ở ⌫ ngay sau phím dấu thanh, phím biến đổi hay phím gõ đúp (D26 (Gõ đúp phím dấu), D32 (Backspace)). Ba ca còn lại là "huơ" (D35), "windows" (D4) và "xooongf" (D26).
+  - Đoạn sáu lần sửa bằng ⌫, mỗi lần một ý định (mục 4.2): Dấu ra đúng ý 1/6, Telex của macOS 0/6, Telex của iOS 3/6. Không cách xử lý ⌫ nào đúng cả sáu, vì có những lần sửa cùng phím tới lúc ⌫ mà khác ý.
 - **Nhịp gõ thật, hai phím cách nhau dưới 10 ms (mục 3): dừng.** Dữ liệu công khai không đủ độ chính xác. Câu hỏi gốc của D13 (Gạch chân là đường lui cuối cùng) đã trả lời ở M6 bằng các lượt Chrome khi trang bận (09–10/11/2026, mục 3), không phải bằng bài test tải nặng `heavy.sh`.
 
 ## 1. Trong ứng dụng thật: Dấu và Telex của macOS
@@ -89,15 +89,14 @@ Câu hỏi: bàn phím Telex của iPhone khác Dấu ở những ca nào, và m
 
 ### 4.1 Kết quả (29/11/2026)
 
-Đo ngày 29/11/2026 trên máy M3 Max, macOS 27.2.1, Xcode 27.2. Phía iOS là iOS Simulator (iPhone 17 Pro, iOS 26.5) với bàn phím "Vietnamese – Telex" bố cục QWERTY. Phía Dấu là `InPlaceComposer` với `VietEngine` chạy offline ở commit `498b4e2`, mặc định theo D15 (Cài đặt mặc định). Mỗi ca chạy một lần; ␣ là dấu cách, ⌫ là Backspace.
+Đo ngày 29/11/2026 trên máy M3 Max, macOS 27.2.1, Xcode 27.2. Phía iOS là iOS Simulator (iPhone 17 Pro, iOS 26.5) với bàn phím "Vietnamese – Telex" bố cục QWERTY. Phía Dấu là `InPlaceComposer` với `VietEngine` chạy offline ở commit `498b4e2`, mặc định theo D15 (Cài đặt mặc định). Các ca có ⌫ chạy lại offline ngày 30/11/2026 với luật ⌫ hiện nay (D32); chỉ `hoaf⌫` và `hoaf⌫e` đổi kết quả. Mỗi ca chạy một lần; ␣ là dấu cách, ⌫ là Backspace.
 
-Hai bên khác nhau ở 11 trong 39 ca:
+Hai bên khác nhau ở 10 trong 39 ca:
 
 | Chuỗi phím | iOS | Dấu | Quyết định |
 |---|---|---|---|
 | `cass⌫` | cá | ca | D26 (Gõ đúp phím dấu), D32 (Backspace) |
 | `carr⌫r` | car | cả | D26 |
-| `hoaf⌫` | ho | hò | D32 |
 | `tieengs⌫` | tiêng | tiến | D32 |
 | `tieengs⌫⌫` | tiên | tiế | D32 |
 | `nguowif⌫` | ngươi | ngườ | D32 |
@@ -108,7 +107,7 @@ Hai bên khác nhau ở 11 trong 39 ca:
 | `xooongf␣` | xoongf | xoòng | D26 |
 
 Hai bên giống nhau ở 28 ca còn lại:
-- ⌫ sau chữ cái thường và sau dấu nằm ở chữ cuối: `cas⌫` → c, `tosan⌫` → toá.
+- ⌫ sau chữ cái thường và sau dấu nằm ở chữ cuối: `cas⌫` → c, `hoaf⌫` → ho, `tosan⌫` → toá.
 - Thêm dấu sau khi ⌫ qua dấu cách (D20 (Thêm dấu cho từ đã gõ)): `ca␣⌫s` → cá.
 - Đặt dấu kiểu mới (D15): hoà, thuý, khoẻ, quá, già.
 - Đặt dấu tự do (D28 (Đặt dấu tự do)): `tosan␣` → toán, `truongwf␣` → trường, `vieejt␣` → việt.
@@ -116,7 +115,7 @@ Hai bên giống nhau ở 28 ca còn lại:
 - Dấu ngoặc, chữ hoa và phím z (D27 (Không có phím gõ nhanh ơ, ư), D34 (Chữ hoa với phím biến đổi), D40 (Chữ dựng sẵn và phím z)): `[` giữ nguyên, `dD` → đ, `Dd` → Đ, `VIEETJ` → VIỆT, `aasz` → â, `casz` → ca.
 - Gõ đúp và từ tiếng Anh (D4, D26, D30 (Kiểm tra chính tả)): `test` → tét, `tesst` → test, `carrs` → cars, `password` → pasword, `ddd` → dd, `clas` → clas.
 
-Phần lớn chỗ khác nhau nằm ở ⌫. Ngay sau phím dấu thanh hay phím biến đổi, ⌫ của iOS bỏ tác dụng của chính phím đó (`vieetj⌫` → viêt, `toans⌫` → toan, `cass⌫` → cá). Khi dấu nằm ở chữ cuối, ⌫ của iOS xoá cả chữ đó (`cas⌫` → c, `hoaf⌫` → ho). Dấu luôn xoá chữ cuối đang hiện rồi đặt lại dấu cho phần còn lại (D32).
+Phần lớn chỗ khác nhau nằm ở ⌫. Ngay sau phím dấu thanh hay phím biến đổi, ⌫ của iOS bỏ tác dụng của chính phím đó (`vieetj⌫` → viêt, `toans⌫` → toan, `cass⌫` → cá). Khi dấu nằm ở chữ cuối, ⌫ của iOS xoá cả chữ đó (`cas⌫` → c, `hoaf⌫` → ho). Dấu luôn xoá chữ cuối đang hiện cùng mọi dấu trên chữ đó (D32).
 
 ### 4.2 Sửa chữ theo ý người gõ: Dấu, Telex của macOS và Telex của iOS (29/11/2026)
 
@@ -129,13 +128,13 @@ Người gõ muốn ra "Bé ngoan học giỏi. Hoa đẹp quá. Cá bơi vui. C
 | Lần sửa | Ý người gõ | Dấu | Telex của macOS | Telex của iOS |
 |---|---|---|---|---|
 | `ngoans⌫` | lỡ gõ phím dấu, ⌫ để bỏ nó | ngoá | ngoá | **ngoan** |
-| `Hoaf⌫` | như trên, dấu ở chữ cuối | Hò | Ho | Ho |
+| `Hoaf⌫` | như trên, dấu ở chữ cuối | Ho | Ho | Ho |
 | `Cass⌫` | phím dấu nảy, ⌫ để bỏ phím thừa | Ca | Ca | **Cá** |
 | `Cass⌫s` | phím dấu nảy, ⌫ rồi gõ lại dấu | **Cá** | Cas | Cas |
 | `Bans⌫f` | ⌫ để bỏ dấu rồi gõ dấu khác | Bà | Báf | **Bàn** |
-| `Hoaf⌫e` | gõ nhầm nguyên âm cuối, giữ dấu | **Hoè** | Hoe | Hoe |
+| `Hoaf⌫e` | gõ nhầm nguyên âm cuối, giữ dấu | Hoe | Hoe | Hoe |
 
-Chữ đậm là ra đúng ý: Dấu đúng 2/6 câu, Telex của macOS 0/6, Telex của iOS 3/6.
+Chữ đậm là ra đúng ý: Dấu đúng 1/6 câu, Telex của macOS 0/6, Telex của iOS 3/6. Cột Dấu là luật ⌫ hiện nay, gõ trong Safari và Chrome ngày 30/11/2026 ([`Compatibility.md`](../Compatibility.md) mục 5.1). Luật ⌫ trước đó của Dấu ra "Hò" và "Hoè", đúng 2/6; lý do đổi luật nằm ở [`BackspacePolicy.md`](BackspacePolicy.md).
 - Không cách xử lý ⌫ nào đúng cả sáu câu. `Hoaf⌫` và `Hoaf⌫e` có cùng phím tới lúc ⌫ nhưng khác ý: một người muốn bỏ dấu vừa gõ, một người muốn sửa chữ cuối và giữ dấu. Tương tự, `Cass⌫` và `Cass⌫s` là hai thói quen sửa phím nảy khác nhau.
 - Vì vậy, cách xử lý nào có lợi hơn phụ thuộc vào ý nào hay gặp hơn và mỗi cách tốn bao nhiêu phím để chữa khi đoán sai ý. Repo chưa có số đo tần suất các ý này ([`EditingTypedText.md`](EditingTypedText.md) mục 5).
 

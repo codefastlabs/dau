@@ -33,11 +33,6 @@ private final class FakeDocument: InPlaceClient {
 
     var lag: TimeInterval = 0
     var staleText = false
-    /// Chromium/Electron (docs/internal/history/CompatibilityFixed.md): the app runs its own Delete for ⌫ even
-    /// when the input method consumed the key, after the input method's `insertText`
-    /// (`render_widget_host_view_cocoa.mm` forwards the raw key-down to the page after
-    /// `interpretKeyEvents:` unless there is marked text).
-    var deletesConsumedBackspace = false
     private var lastEdit: TimeInterval = -.infinity
     private var previous: (text: String, cursor: Int, selectionLength: Int) = ("", 0, 0)
     /// Current time of the scripted session.
@@ -181,7 +176,7 @@ private struct Session {
         traces.append(outcome.typedWordRead)
         diffs.append(outcome.seedDiffers)
         #endif
-        if leftToApp(route, outcome) || (route == .backspace && doc.deletesConsumedBackspace) {
+        if leftToApp(route, outcome) {
             doc.defaultAction(route)
         }
     }
@@ -366,32 +361,30 @@ struct InPlaceComposerTests {
           ])
     func backspaceReleasesDoubleLock(_ typed: String, _ locked: String, _ afterBackspace: String,
                                      _ key: String, _ expected: String) {
-        for var s in Self.sessions() {
-            s.type(typed)
-            #expect(s.doc.text == locked)
-            let before = s.doc.calls.count
-            s.type("⌫")
-            #expect(s.doc.text == afterBackspace)
-            #expect(s.consumed.last == false)
-            #expect(s.kinds.last == .pass)
-            #expect(s.doc.calls.count == before, "the releasing ⌫ made a call: \(Array(s.doc.calls[before...]))")
-            let beforeKey = s.doc.calls.count
-            s.type(key)
-            #expect(s.doc.text == expected)
-            #expect(s.kinds.last == .replace)
-            // An ordinary in-word replacement: one selectedRange, one insertText.
-            #expect(s.doc.calls.count == beforeKey + 2)
-            #expect(s.overCalls == 0)
-        }
+        var s = Self.backspaceSession()
+        s.type(typed)
+        #expect(s.doc.text == locked)
+        let before = s.doc.calls.count
+        s.type("⌫")
+        #expect(s.doc.text == afterBackspace)
+        #expect(s.consumed.last == false)
+        #expect(s.kinds.last == .pass)
+        #expect(s.doc.calls.count == before, "the releasing ⌫ made a call: \(Array(s.doc.calls[before...]))")
+        let beforeKey = s.doc.calls.count
+        s.type(key)
+        #expect(s.doc.text == expected)
+        #expect(s.kinds.last == .replace)
+        // An ordinary in-word replacement: one selectedRange, one insertText.
+        #expect(s.doc.calls.count == beforeKey + 2)
+        #expect(s.overCalls == 0)
     }
 
     @Test("while the double key's letter is shown, ⌫ keeps the lock — tesst⌫s → tess (D26)")
     func backspaceKeepsDoubleLock() {
-        for var s in Self.sessions() {
-            s.type("tesst⌫s ")
-            #expect(s.doc.text == "tess ")
-            #expect(s.overCalls == 0)
-        }
+        var s = Self.backspaceSession()
+        s.type("tesst⌫s ")
+        #expect(s.doc.text == "tess ")
+        #expect(s.overCalls == 0)
     }
 
     @Test("cả + r → car, ⌫ → ca, r → cả (D20 + D26 + D32)")
@@ -588,62 +581,48 @@ struct InPlaceComposerTests {
         #expect(t.doc.text == "hocj")
     }
 
-    // MARK: Backspace (D32) in apps that delete even a consumed ⌫ (docs/internal/history/CompatibilityFixed.md)
+    // MARK: Backspace (D32): the app deletes the last character, no client call
 
-    /// Both kinds of app: one that honours a consumed key (AppKit, WebKit, Firefox) and
-    /// one that runs its own Delete anyway (Chromium, Electron).
-    private static func sessions(_ text: String = "") -> [Session] {
-        var honours = Session(text)
-        honours.interval = 0.12
-        var chromium = Session(text)
-        chromium.interval = 0.12
-        chromium.doc.deletesConsumedBackspace = true
-        return [honours, chromium]
+    /// Keys 120 ms apart: settled for D11, inside `backspaceWaitWindow`.
+    private static func backspaceSession(_ text: String = "") -> Session {
+        var s = Session(text)
+        s.interval = 0.12
+        return s
     }
 
-    @Test("hoaf ⌫ → hò in both kinds of app; the ⌫ is left to the app, same calls (N3)")
+    @Test("hoaf ⌫ → ho: the ⌫ is left to the app with no client call (N3)")
     func backspaceTone() {
-        for var s in Self.sessions() {
-            s.type("hoaf")
-            let before = s.doc.calls.count
-            s.type("⌫")
-            #expect(s.doc.text == "hò")
-            #expect(s.consumed.last == false)
-            #expect(s.kinds.last == .replace)
-            // The replacement keeps the last character for the app's own Delete.
-            #expect(Array(s.doc.calls[before...]) == [.selectedRange, .insert("òà", NSRange(location: 1, length: 2))])
-            s.type(" ")
-            #expect(s.doc.text == "hò ")
-            #expect(s.overCalls == 0)
-        }
+        var s = Self.backspaceSession()
+        s.type("hoaf")
+        let before = s.doc.calls.count
+        s.type("⌫")
+        #expect(s.doc.text == "ho")
+        #expect(s.consumed.last == false)
+        #expect(s.kinds.last == .pass)
+        #expect(s.doc.calls.count == before)
+        s.type(" ")
+        #expect(s.doc.text == "ho ")
+        #expect(s.overCalls == 0)
     }
 
-    @Test("model of FakeDocument.deletesConsumedBackspace: after a consumed ⌫ the app still deletes one letter")
-    func fakeDeletesConsumedBackspace() {
-        // Checks the fake, not the composer: replace "oà" with "ò" and consume the key, as
-        // 0ac50c3 did. The fake still deletes, giving the "h" measured in Chrome, Edge and
-        // VS Code.
-        let doc = FakeDocument("hoà")
-        doc.deletesConsumedBackspace = true
-        doc.insertText("ò", replacementRange: NSRange(location: 1, length: 2))
-        doc.defaultAction(.backspace)
-        #expect(doc.text == "h")
-    }
-
-    @Test("longer words: D32 with ⌫ that passes, ⌫ that re-places the tone, keys after it",
+    @Test("longer words: ⌫ deletes the last character with its marks, keys after it",
           arguments: [
-            ("hoaf⌫ ", "hò "), ("hoaf⌫a ", "hoà "), ("vieetj⌫⌫ ", "vị "),
-            ("vieetj⌫s ", "việs "), ("tieengs⌫⌫ ", "tiế "), ("thuyr⌫ ", "thủ "),
-            ("hoaf⌫⌫⌫ ", " "),
+            ("hoaf⌫ ", "ho "), ("hoaf⌫a ", "hoa "), ("toans⌫ ", "toá "), ("quas⌫ ", "qu "),
+            ("vieetj⌫⌫ ", "vi "), ("vieetj⌫s ", "việs "), ("tieengs⌫⌫ ", "tiế "),
+            ("thuyr⌫ ", "thu "), ("hoaf⌫⌫⌫ ", " "),
           ])
     func backspaceWords(_ keys: String, _ expected: String) {
         var engineOnly = VietEngine()
         var shown = ""
         for c in keys.unicodeScalars {
-            let action = c == "⌫" ? engineOnly.backspace() : engineOnly.handle(c)
-            switch action {
+            if c == "⌫" {
+                engineOnly.backspace()
+                if !shown.isEmpty { shown.unicodeScalars.removeLast() }
+                continue
+            }
+            switch engineOnly.handle(c) {
             case .passThrough:
-                if c == "⌫" { if !shown.isEmpty { shown.unicodeScalars.removeLast() } } else { shown.unicodeScalars.append(c) }
+                shown.unicodeScalars.append(c)
             case .replace(let n, let insert):
                 shown.unicodeScalars.removeLast(n)
                 shown += insert.description
@@ -651,98 +630,92 @@ struct InPlaceComposerTests {
         }
         // The engine's own answer (DauEngine tests check it against Decisions.md).
         #expect(shown == expected)
-        for var s in Self.sessions() {
-            s.type(keys)
-            #expect(s.doc.text == expected, "deletesConsumedBackspace=\(s.doc.deletesConsumedBackspace)")
-            #expect(s.overCalls == 0)
-            #expect(!s.kinds.contains(.mismatch))
-        }
+        var s = Self.backspaceSession()
+        s.type(keys)
+        #expect(s.doc.text == expected)
+        #expect(s.overCalls == 0)
+        #expect(!s.kinds.contains(.mismatch))
     }
 
     @Test("text after the cursor is kept")
     func backspaceBeforeText() {
-        for var s in Self.sessions(" xyz") {
-            s.doc.cursor = 0
-            s.type("hoaf⌫ ")
-            #expect(s.doc.text == "hò  xyz")
-        }
+        var s = Self.backspaceSession(" xyz")
+        s.doc.cursor = 0
+        s.type("hoaf⌫ ")
+        #expect(s.doc.text == "ho  xyz")
     }
 
-    @Test("a word read by D20 (decomposed in the app), then ⌫ that re-places the tone")
+    @Test("a word read by D20, then ⌫: the app deletes, the engine follows")
     func backspaceAfterSeed() {
-        for var s in Self.sessions("xin cha\u{0300}o") {
-            s.type("←")
-            s.type("s")   // D20 reads "chào" (NFD) → "cháo", rewritten precomposed
-            #expect(s.kinds.last == .seed)
-            #expect(s.doc.text == "xin cháo")
-            s.type("⌫ ")  // "chá" is not a syllable: D4 restores what was shown after ⌫
-            #expect(s.doc.text == "xin chá ")
-            #expect(s.kinds.contains(.mismatch) == false)
-        }
-        for var s in Self.sessions("hoa") {
-            s.type("f⌫")  // D20 → "hoà", ⌫ → "hò"
-            #expect(s.kinds == [.seed, .replace])
-            #expect(s.doc.text == "hò")
-        }
+        var decomposed = Self.backspaceSession("xin cha\u{0300}o")
+        decomposed.type("←")
+        decomposed.type("s")   // D20 reads "chào" (NFD) → "cháo", rewritten precomposed
+        #expect(decomposed.kinds.last == .seed)
+        #expect(decomposed.doc.text == "xin cháo")
+        decomposed.type("⌫ ")  // "chá" is not a syllable: D4 restores what was shown after ⌫
+        #expect(decomposed.doc.text == "xin chá ")
+        #expect(decomposed.kinds.contains(.mismatch) == false)
+
+        var s = Self.backspaceSession("hoa")
+        s.type("f⌫")  // D20 → "hoà", ⌫ → "ho"
+        #expect(s.kinds == [.seed, .pass])
+        #expect(s.doc.text == "ho")
     }
 
-    @Test("stale snapshot right after a ⌫ the app deleted: the next ⌫ waits until the app has it (N3), same text as on time")
+    @Test("stale snapshot right after a ⌫ the app deleted: the next key waits until the app has it (N3), same text as on time")
     func backspaceStale() {
-        for var s in Self.sessions() {
-            s.type("vieetj")
-            #expect(s.doc.text == "việt")
-            // The app answers from a snapshot 25 ms old; the next two ⌫ come 10 ms apart.
-            s.doc.lag = 0.025
-            s.interval = 0.01
-            s.type("⌫⌫")
-            // The second ⌫ sees the cursor before the first deletion: it asks again until
-            // the answer has it (15 ms more of the snapshot), then D32 replaces as on time.
-            #expect(s.kinds.suffix(2) == [.pass, .replace])
-            #expect(s.waits.last??.applied == true)
-            #expect(s.waits.last??.asks == 8)
-            #expect(s.doc.text == "vị")
-            #expect(s.overCalls == 0)
-        }
+        var s = Self.backspaceSession()
+        s.type("vieetj")
+        #expect(s.doc.text == "việt")
+        // The app answers from a snapshot 25 ms old; ⌫ and the next key come 10 ms apart.
+        s.doc.lag = 0.025
+        s.interval = 0.01
+        s.type("⌫s")
+        // "s" sees the cursor before the deletion: it asks again until the answer has it
+        // (15 ms more of the snapshot), then replaces as on time.
+        #expect(s.kinds.suffix(2) == [.pass, .replace])
+        #expect(s.waits.last??.applied == true)
+        #expect(s.waits.last??.asks == 8)
+        #expect(s.doc.text == "viế")
+        #expect(s.overCalls == 0)
     }
 
     /// N3 "Ngoại lệ sau ⌫ chưa áp", the limit runs out: the key goes on as it did without
     /// the wait. Here the text read with the deletion is the engine's word, so the app is
-    /// only late (keys in a burst): D32 replaces at the followed position.
+    /// only late (keys in a burst): the key replaces at the followed position.
     @Test("stale snapshot right after a ⌫, older than the wait limit: as without the wait (late answer)")
     func backspaceStaleTimeout() {
-        for var s in Self.sessions() {
-            s.type("vieetj")
-            s.doc.lag = 1.0
-            s.interval = 0.01
-            s.type("⌫⌫")
-            #expect(s.kinds.suffix(2) == [.pass, .late])
-            #expect(s.waits.last??.applied == false)
-            #expect((s.waits.last??.waited ?? 0) >= InPlaceComposer.backspaceWaitLimit)
-            #expect((s.waits.last??.waited ?? 1) < InPlaceComposer.backspaceWaitLimit + InPlaceComposer.backspaceWaitStep * 1.5)
-            #expect(s.doc.text == "vị")
-            #expect(s.overCalls == 0)
-        }
+        var s = Self.backspaceSession()
+        s.type("vieetj")
+        s.doc.lag = 1.0
+        s.interval = 0.01
+        s.type("⌫s")
+        #expect(s.kinds.suffix(2) == [.pass, .late])
+        #expect(s.waits.last??.applied == false)
+        #expect((s.waits.last??.waited ?? 0) >= InPlaceComposer.backspaceWaitLimit)
+        #expect((s.waits.last??.waited ?? 1) < InPlaceComposer.backspaceWaitLimit + InPlaceComposer.backspaceWaitStep * 1.5)
+        #expect(s.doc.text == "viế")
+        #expect(s.overCalls == 0)
     }
 
     @Test("an app on time: no key waits, whatever the pace; a character right after ⌫ asks one selectedRange (N3)")
     func noWaitOnTime() {
         let keys = "Hoc ⌫j tieesng Anh khoong⌫g khos, hoaf⌫ ⌫⌫ "
         for interval in [0.005, 0.03, 0.12, 0.5] {
-            for var s in Self.sessions() {
-                s.interval = interval
-                s.type(keys)
-                #expect(s.waits.allSatisfy { $0 == nil })
-                #expect(s.overCalls == 0)
-                // A character key right after a ⌫ asks once (to see the ⌫ applied) when it
-                // comes within the wait limit, the reads of its path included; later, as any
-                // character typed at the caret, not at all ("g" of khoong⌫g).
-                let scalars = Array(keys.unicodeScalars)
-                for index in 1..<scalars.count where scalars[index - 1] == "⌫" && scalars[index] != "⌫" {
-                    #expect(s.selectionCounts[index] <= 1, "key \(index), \(interval) s")
-                }
-                let afterDelete = scalars.indices.first { $0 > 0 && scalars[$0 - 1] == "⌫" && scalars[$0] == "g" }!
-                #expect(s.selectionCounts[afterDelete] == (interval < InPlaceComposer.backspaceWaitWindow ? 1 : 0))
+            var s = Self.backspaceSession()
+            s.interval = interval
+            s.type(keys)
+            #expect(s.waits.allSatisfy { $0 == nil })
+            #expect(s.overCalls == 0)
+            // A character key right after a ⌫ asks once (to see the ⌫ applied) when it
+            // comes within the wait limit, the reads of its path included; later, as any
+            // character typed at the caret, not at all ("g" of khoong⌫g).
+            let scalars = Array(keys.unicodeScalars)
+            for index in 1..<scalars.count where scalars[index - 1] == "⌫" && scalars[index] != "⌫" {
+                #expect(s.selectionCounts[index] <= 1, "key \(index), \(interval) s")
             }
+            let afterDelete = scalars.indices.first { $0 > 0 && scalars[$0 - 1] == "⌫" && scalars[$0] == "g" }!
+            #expect(s.selectionCounts[afterDelete] == (interval < InPlaceComposer.backspaceWaitWindow ? 1 : 0))
         }
     }
 
@@ -1304,6 +1277,23 @@ struct InPlaceComposerSystemFixTests {
         #expect(s.doc.text == "Tôi h")
         s.type("oaf ")
         #expect(s.doc.text == "Tôi hoà ")
+    }
+
+    @Test("⌫ in a kept word the app shows decomposed: the word is forgotten, the next mark key reads it again (D18, D20)")
+    func backspaceInDecomposedKeptWord() {
+        var s = Self.session()
+        s.type("hoc ")
+        s.doc.autocorrect(to: "ho\u{0323}c")
+        s.type("⌫j")
+        #expect(s.kinds.last == .seedKept)
+        s.type("⌫")
+        #expect(s.consumed.last == false)
+        #expect(!s.engine.isComposing)
+        // An engine that went on from "họ" precomposed would replace one unit, the dot: "hoó".
+        s.type("s")
+        #expect(s.kinds.last == .seed)
+        #expect(s.doc.text == "hó")
+        #expect(s.overCalls == 0)
     }
 
     @Test("4: another key than the system's is D20 as usual — học ⌫s → hóc")

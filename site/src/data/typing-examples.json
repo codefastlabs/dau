@@ -30,7 +30,6 @@
 
     { "id": "add-marks-viet", "method": "telex", "typedWord": "viet", "keys": "ej", "expected": "việt", "frames": ["viêt","việt"] },
     { "id": "add-marks-hoc", "method": "telex", "typedWord": "hoc", "keys": "j", "expected": "học", "frames": ["học"] },
-    { "id": "add-marks-backspace", "method": "telex", "typedWord": "khoẻ", "keys": "⌫", "expected": "khỏ", "frames": ["khỏ"] },
 
     { "id": "vni-viet", "method": "vni", "keys": "vie6t5", "expected": "việt", "frames": ["v","vi","vie","viê","viêt","việt"] },
     { "id": "vni-double-digit", "method": "vni", "keys": "U223", "expected": "U23", "frames": ["U","Ù","U2","U23"] },

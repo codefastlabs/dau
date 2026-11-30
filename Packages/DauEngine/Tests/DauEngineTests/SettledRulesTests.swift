@@ -156,13 +156,13 @@ struct SettledRulesTests {
     }
 }
 
-/// D32 × D31: ⌫ re-places the tone on the rhyme that is left; a bare "qu" has none,
-/// so the tone goes ("qú" from "qus" is only a mid-word step).
+/// D32 × D31: ⌫ after "qu" or "gi" deletes the toned vowel with its tone, even when the
+/// tone was typed on the initial's own vowel ("qú" from "qus" is only a mid-word step).
 @Suite("8b. Backspace after qu")
 struct BackspaceAfterQuTests {
     @Test(arguments: [
         Case("quas⌫", "qu"), Case("quas⌫ ", "qu "), Case("qusa⌫", "qu"),
-        Case("quas⌫a", "qua"), Case("gias⌫", "gí"), Case("qus⌫", "q"),
+        Case("quas⌫a", "qua"), Case("gias⌫", "gi"), Case("gias⌫a", "gia"), Case("qus⌫", "q"),
     ])
     func backspace(_ c: Case) { expectTyped(c.keys, c.expected) }
 }

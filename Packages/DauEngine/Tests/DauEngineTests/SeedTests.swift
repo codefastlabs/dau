@@ -36,6 +36,17 @@ struct SeedTests {
         #expect(t.text.map(\.value) == scalars(c.expected), "gave \"\(t.string)\"")
     }
 
+    /// D20 × D32: ⌫ on a word read from the app as decomposed text leaves the engine
+    /// believing what the app shows, so the next key replaces the right characters.
+    /// An app's Delete may take a decomposed letter whole or mark by mark, so ⌫ on a word
+    /// still held as the app's decomposed text forgets it; the next key reads it again (D20).
+    @Test func backspaceForgetsDecomposedWord() {
+        var t = Typist()
+        do { let result = t.seed("quye\u{302}\u{300}n"); #expect(result) }
+        t.type("⌫")
+        #expect(!t.engine.isComposing)
+    }
+
     @Test(arguments: [
         SeedCase("hoc", "j", "học"),
         SeedCase("dep", "j", "dẹp"),        // not "đẹp": no transform is added (D20)

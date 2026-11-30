@@ -135,7 +135,7 @@ Bundle ID mà bộ gõ thật sự nhận có thể khác cột trên, ví dụ 
 |---|---|---|
 | Chữ đúng | So từng ký tự với đáp án. | Chữ khớp hoàn toàn. |
 | Gạch chân, nhảy chữ | Nhìn trong lúc gõ. | Ở chế độ thường không có gạch chân; chữ không lặp, không mất, không đảo và con trỏ không nhảy. |
-| Backspace (D32 (Backspace)) | Gõ `hoaf` rồi ⌫. | "hoà" rồi "hò". |
+| Backspace (D32 (Backspace)) | Gõ `hoaf` rồi ⌫. | "hoà" rồi "ho". |
 | Click reset (D4 (Từ nước ngoài), D11) | Gõ `tooi`, click sau dấu cách hoặc ở đầu dòng, rồi gõ `s`. | Chỉ thêm "s" ở chỗ mới. Nếu click ngay sau một chữ thì D20 có thể đặt dấu vào chữ đó. |
 | Mũi tên reset (D4 × D20) | Gõ `tooi`, bấm ←, nghỉ một nhịp, rồi gõ `s`. | Khi D20 bật: "tối" (dấu vào chữ trước con trỏ, "i" giữ nguyên). Khi D20 tắt: "tôsi". |
 | Thêm dấu cho từ đã gõ (D20) | Gõ `hoc`, dấu cách, ⌫, rồi `j`. | "học", ở mọi nhịp gõ; ở ứng dụng gạch chân thì ra "hocj". |
@@ -164,8 +164,9 @@ Số M1–M3 (29–30/10/2026) nằm ở bảng "Số đo (M1–M3)" của [`doc
   | mũi tên khi trang bận (`--delay 10 --keys "Hoom nay ← dduowcj" --expect "Hôm nay được "`) | đúng 3/3 | đúng 1/1 |
   | `std`, gửi một lần, gạch chân (`--underline`) | đúng 2/2, không còn dấu cách dời chỗ (trước: dời 2/3) | chưa đo |
   | `edit`, 5 ms, trang rảnh | đúng 1/1 | đúng 1/1 |
-  | `hoaf⌫ ` (`--keys "hoaf⌫ " --expect "hò "`, 30 ms) | đúng | đúng |
+  | `hoaf⌫ ` (`--keys "hoaf⌫ " --expect "ho "`, 30 ms; đo lại sau khi D32 đổi, xem ý dưới bảng) | đúng | đúng |
 
+  - Sau khi D32 đổi sang xoá chữ cùng mọi dấu trên chữ đó và ⌫ luôn đi thẳng tới app (đo 30/11/2026, 19:34–19:38, máy M3 Max, macOS 27.2.1, bản Debug của cây làm việc trên `e6518d8`): ô `hoaf⌫ ` ra "ho" ở cả Safari và Chrome. Chuỗi `edit` khi trang bận, nhịp người gõ nhanh, đúng 3/3 ở Safari và 3/3 ở Chrome. Đoạn sáu lần sửa bằng ⌫ ([`CompetitorComparison.md`](research/CompetitorComparison.md) mục 4.2) ra đúng chữ của luật mới ở cả hai app, 1/1 mỗi app.
   - Telex của Apple trong cùng điều kiện (trang bận, chuỗi `edit`) ra đúng chữ của chính nó ("mêting", "Hocj"), nên ô hợp lệ. Telex của Apple không có D20 (Thêm dấu cho từ đã gõ), nên "Hocj" là chữ nó luôn ra, kể cả khi trang rảnh. Vì vậy đối chứng này chỉ cho biết ô hợp lệ và không dùng để so với kết quả "Hocj" của Dấu.
   - Lý do chọn tự chèn cho mọi app, giữ ⌫ đi thẳng và chờ ⌫ chưa áp nằm ở [`docs/Decisions.md`](../Decisions.md) N3 (ý 2 và đoạn "Vì sao Dấu tự chèn ký tự"). Các hướng đã xét và lý do không chọn nằm ở [`docs/internal/research/LateAnswerFixes.md`](research/LateAnswerFixes.md) mục 5.
 - Chờ ⌫ chưa áp (ngoại lệ của N3) đo ngày 22/11/2026, 11:14–11:45, trên máy M3 Max, với bản Debug của cây làm việc trên `28901f8`, cài bằng `scripts/dev/install-app.sh --debug`. Đối chứng là bản Release của `28901f8`, không có phần chờ, cùng máy, cùng ô. Lệnh như trên, thêm `--save <dir>`; "trang bận 10 ms" là `--busy 300:1000 --delay 10`. Thời gian chờ đọc từ các trường `bksp`, `bksp_asks`, `bksp_wait_ns` trong log perf của bản Debug.
@@ -378,7 +379,7 @@ Các lỗi đã sửa (mục cũ 6.4 Backspace trong Chromium, 6.6 và 6.7 biể
 
 ### 6.5 Terminal không gửi ⌫ cho bộ gõ
 
-Terminal xử lý ⌫ mà không đưa phím cho bộ gõ, nên D32 không giữ được ở đó. D20 sau ⌫ không chạy ("hocj"). Lượt đo D20 ngày 30/10/2026 phát hiện lỗi này (nhật ký 30/10 trong [`docs/internal/history/LogM0ToM4.md`](history/LogM0ToM4.md)). Lượt đo ngày 12/11/2026 (`hoaf⌫` trong câu, 120 và 30 ms) xác nhận rằng Terminal ra "ho" thay vì "hò". Ở các app khác đã đo `hoaf⌫` (mục 5), ⌫ đều tới bộ gõ, kể cả các app có trình soạn thảo riêng như Zed, Xcode, Obsidian và Notion (mục 5.11).
+Terminal xử lý ⌫ mà không đưa phím cho bộ gõ, nên Dấu không biết chữ đã bị xoá. Chữ sau ⌫ vẫn như D32, vì Terminal cũng xoá chữ cuối cùng dấu trên chữ đó, nhưng phím gõ tiếp tính trên từ cũ ("tooi⌫s" ra "tôs"). D20 sau ⌫ không chạy ("hocj"). Lượt đo D20 ngày 30/10/2026 phát hiện lỗi này (nhật ký 30/10 trong [`docs/internal/history/LogM0ToM4.md`](history/LogM0ToM4.md)). Lượt đo ngày 12/11/2026 (`hoaf⌫` trong câu, 120 và 30 ms) xác nhận rằng Terminal ra "ho". Ở các app khác đã đo `hoaf⌫` (mục 5), ⌫ đều tới bộ gõ, kể cả các app có trình soạn thảo riêng như Zed, Xcode, Obsidian và Notion (mục 5.11).
 
 ### 6.8 Terminal bỏ qua vùng thay; gạch chân không sửa được từ đã chốt
 

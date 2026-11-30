@@ -145,7 +145,6 @@ Mọi lần thay của Dấu thay k đơn vị cuối ngay trước con trỏ, v
 | Gõ đúp xoá dấu (D26) | như trên | như trên |
 | Lần gieo của D20 sau ⌫ ("Hoc␣⌫j") | k ≤ độ dài từ gieo; L là 3 sau khi ⌫ xoá dấu cách Dấu biết, vùng (1, 2) | như trên |
 | Khôi phục khi kết thúc từ (D4) và khôi phục ngay (D33) | k chữ của từ, chữ chèn là phím gốc cộng ký tự kết thúc từ | tính lại từ chữ chèn: ký tự kết thúc là ranh giới thì L là 1, nếu không thì cộng dồn |
-| Backspace dời dấu (D32) | k chữ, chữ chèn kèm lại chữ cuối; ⌫ của app xoá chữ đó | như dòng đầu, rồi trừ 1 khi ⌫ áp |
 | Ký tự Dấu tự chèn (N3) | không có vùng | thuộc từ thì cộng 1 (tối đa 51), không thuộc từ thì là 1 |
 | ⌫ đi thẳng | không có vùng | xoá chữ Dấu biết thì tính lại theo mục 6.2; không biết thì L chưa biết |
 | Reset (click, mũi tên, phím tắt, Return, Tab, đổi nguồn) | không có vùng | chưa biết; lần đọc kế tiếp (D20) neo lại |
@@ -234,7 +233,7 @@ Các test dưới đây (`HeldTextTests`, `HeldTextComposerTests`) là hàm thu�
 
 1. **Chữ ô giữ** (mục 6.2), từ chữ Dấu biết và phần đứng trước: "nay. Hoc" ra 3 "Hoc"; "nay. Hoc␣" ra 1 "␣"; "x.y" ra 1; "“Hoc" sau dấu cách ra 4; "foo_hoc" ra 7; 60 chữ cái ra 51; Tab ra 1; chữ rỗng ở đầu dòng ra 0; "Hoc" mà phần trước chưa biết ra chưa biết; neo a = 20 với 16 đơn vị đọc được thì cộng 4.
 2. **L sau từng thao tác** (bảng mục 6.3): chèn "␣" sau "Hoc" ra 1; ⌫ xoá dấu cách đã biết ra 3 "Hoc"; ⌫ xoá chữ chưa biết ra chưa biết; khôi phục D4 có ký tự kết thúc "," ra 1; khôi phục kết thúc bằng "…" thì cộng dồn.
-3. **Vùng thay:** dấu thanh trên "tie" + e ra (2, 1); gieo "Hoc" + j ra (1, 2); D4 "mẻt" + dấu cách ra (1, 2) với chữ "etr␣"; D32 "hoà" ⌫ ra (1, 2) với "òà"; D26 "cả" + r ra (1, 1) với "ar"; từ 55 đơn vị + dấu thanh ra (51 − k, k); k > L thì không gửi.
+3. **Vùng thay:** dấu thanh trên "tie" + e ra (2, 1); gieo "Hoc" + j ra (1, 2); D4 "mẻt" + dấu cách ra (1, 2) với chữ "etr␣"; D26 "cả" + r ra (1, 1) với "ar"; từ 55 đơn vị + dấu thanh ra (51 − k, k); k > L thì không gửi.
 4. **Câu trả lời ở hệ mới** (mục 6.5), với lịch sử của "chiều nay. Hoc␣⌫": (3, "Hoc") là đúng giờ; (4, "Hoc␣") là dạng (b) thiếu 2; (1, "␣") là dạng (a) thiếu 1; (2, "Ho") không khớp; trạng thái quá giới hạn thì không khớp.
 5. **Sang hệ mới** (mục 6.4): lịch sử "chiều nay. Hoc␣⌫" theo hệ văn bản với vị trí 14, câu trả lời (3, "Hoc") thì sang; tài liệu mới "Hoc nay. Hoc␣⌫" với (3, "Hoc") thì không sang (điều kiện 4); (1, "h") kiểu Google Docs thì không sang; câu trả lời chậm của Chrome trong giới hạn thì phép chứng minh app chậm thắng; câu trả lời bằng vị trí theo dõi thì không xét. Với lịch sử "Sáng nay mo", (2, "␣o") là dạng (b) thiếu 2 và (1, "m") là dạng (a) thiếu 1, nên đều sang; (1, "o") trùng chữ ô giữ hiện tại ở "Sáng o o", (1, "o") của từ trước dấu cách ở "Sáng o mo" và (1, "␣") thì không sang.
 6. **Về hệ văn bản:** ở hệ mới, (219, "…nay. Hoc") thì về; (53, …) thì về; (14, "ay. Hoc") khi chữ đó trùng chữ Dấu đã gõ thì về; (4, "Hoc␣"), (2, "␣H") và (2, "ab") thì không về.

@@ -53,10 +53,6 @@ struct Word: Sendable, Equatable {
         if tonePos == count { tone = Tone.none; tonePos = -1 }
     }
 
-    /// The word is the initial "qu" alone: its u is not a rhyme, so it shows a tone
-    /// typed right after it (D31) but keeps none after ⌫ (D32: "quá" ⌫ → "qu").
-    var isBareQu: Bool { count == 2 && code(0) == Ch.q && base[1] == Ch.u && mod[1] == Mod.none }
-
     var hasVowel: Bool {
         var i = 0
         while i < count {

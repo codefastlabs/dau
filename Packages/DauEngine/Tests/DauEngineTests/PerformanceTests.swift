@@ -50,13 +50,11 @@ struct PerformanceTests {
             var replacesThisRun = 0
             let elapsed = clock.measure {
                 for key in keys {
-                    let action: Action
                     if key == "⌫" {
-                        action = engine.backspace()
-                    } else {
-                        action = engine.handle(key)
+                        engine.backspace()
+                    } else if case .replace = engine.handle(key) {
+                        replacesThisRun += 1
                     }
-                    if case .replace = action { replacesThisRun += 1 }
                 }
             }
             replaces = replacesThisRun

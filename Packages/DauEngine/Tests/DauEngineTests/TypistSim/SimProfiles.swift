@@ -82,8 +82,8 @@ enum SimFixStyle: Int, CaseIterable, Sendable {
     /// Keeps the letters that are right and types the missing or right mark key where the
     /// caret is (D28: "hoc" + j, "tơ" + o → "tô").
     case markKeys
-    /// Deletes back until everything on screen is right (D32 moves the tone while
-    /// deleting), then types the rest of the word again.
+    /// Deletes back until everything on screen is right (D32 deletes each letter with
+    /// its marks), then types the rest of the word again.
     case backspaceToError
 
     var label: String {

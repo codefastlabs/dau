@@ -1,7 +1,8 @@
 import DauEngine
 
 /// Simulates a text field driven by the engine the way the IMK layer drives it:
-/// `.passThrough` adds the key unchanged, `.replace` deletes and inserts.
+/// `.passThrough` adds the key unchanged, `.replace` deletes and inserts, and ⌫ goes to
+/// the app, which deletes the last character, while the engine follows (D32).
 ///
 /// Key script notation:
 /// - `⌫` Backspace (`engine.backspace()`)
@@ -31,12 +32,8 @@ struct Typist {
         for key in keys.unicodeScalars {
             switch key {
             case "⌫":
-                let action = engine.backspace()
-                if case .passThrough = action {
-                    if !text.isEmpty { text.removeLast() }
-                } else {
-                    apply(action, passing: nil)
-                }
+                if !text.isEmpty { text.removeLast() }
+                engine.backspace()
             case "←":
                 engine.reset()
             case "⏎":

@@ -26,7 +26,7 @@ public struct PerfLog {
     public enum Kind: String {
         /// In-place mode: a character the engine left unchanged, inserted at the caret by
         /// the input method (one insertText, replacementRange NSNotFound, no selectedRange;
-        /// N3). Other keys (⌫, Return, Tab with nothing to restore): went to the app, no call.
+        /// N3). Other keys (⌫; Return, Tab with nothing to restore): went to the app, no call.
         case pass
         /// selectedRange + insertText(replacementRange:).
         case replace

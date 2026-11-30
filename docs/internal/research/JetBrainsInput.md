@@ -28,7 +28,7 @@ Phiên bản đã đọc:
 
 Chỉ từ mã nguồn, chưa đo:
 
-- **Phím vừa thay chữ vừa để đi** (⌫ dời dấu theo D32 (Backspace), Return/Tab sau từ cần khôi phục): dự đoán sai trong trình soạn thảo. IDE chạy action Backspace/Enter trên vùng vừa chọn rồi bỏ chữ thay: `hoaf⌫` ra "h", từ cần khôi phục rồi Return thì từ biến mất. Chưa đo; mục 3.3, 5.
+- **Phím vừa thay chữ vừa để đi** (Return/Tab sau từ cần khôi phục): dự đoán sai trong trình soạn thảo. IDE chạy action Enter trên vùng vừa chọn rồi bỏ chữ thay, nên từ cần khôi phục rồi Return thì từ biến mất. ⌫ không thuộc đường này, vì Dấu không thay chữ khi ⌫ (D32 (Backspace)). Chưa đo; mục 3.3, 5.
 - **Terminal Classic (JediTerm)**, nếu người dùng chọn lại: `selectedRange` luôn là {0, 0}, không đọc được chữ, vùng thay bị bỏ qua. Cùng kiểu với Ghostty đã đo (D43). Mục 2.3.
 - **Return ngay sau từ đang gạch chân không bị nuốt** (khác Ghostty), vì JBR xếp sự kiện Return sau sự kiện chốt chữ. Chuỗi đã đo không có Return; mục 2.2.
 
@@ -38,7 +38,7 @@ Chỉ từ mã nguồn, chưa đo:
 
 ### 1.1 Một phím đi qua `keyDown:` thế nào
 
-- `AWTView.keyDown:` bật cờ "đang xử lý phím", rồi gọi `interpretKeyEvents:` để hệ thống đưa phím cho bộ gõ. Theo [`docs/internal/Architecture.md`](../Architecture.md) mục "Backspace thay tại chỗ", AppKit áp lời gọi của bộ gõ trong lúc `handle` chạy, nên `selectedRange`, `insertText`… của Dấu tới ngay trong bước này.
+- `AWTView.keyDown:` bật cờ "đang xử lý phím", rồi gọi `interpretKeyEvents:` để hệ thống đưa phím cho bộ gõ. AppKit áp lời gọi của bộ gõ trong lúc `handle` chạy, trước khi phím tới ứng dụng, nên `selectedRange`, `insertText`… của Dấu tới ngay trong bước này.
 - Sau đó, nếu không có marked text và cờ "cần sự kiện phím" đang bật, JBR tạo sự kiện phím Java (`deliverJavaKeyEventHelper` → `CPlatformResponder.handleKeyEvent`): một KEY_PRESSED mang mã phím thật, rồi một KEY_TYPED cho **mỗi ký tự** của chuỗi mà `insertText` vừa đưa (`actualCharacters`). Không có chuỗi nào thì KEY_TYPED mang ký tự gốc của phím.
 - Có marked text sau `interpretKeyEvents` thì JBR không tạo sự kiện phím Java nào.
 - `doCommandBySelector` với `insertNewline:`, `insertTab:`, `deleteBackward:` bật lại cờ "cần sự kiện phím". Phím bộ gõ để đi vẫn tới Java như phím thường.
@@ -192,18 +192,16 @@ Ngoại lệ có thể:
 
 ### 3.3 Phím vừa thay chữ vừa để đi
 
-Dấu có hai đường gọi `insertText` rồi trả phím cho ứng dụng: ⌫ dời dấu (D32; [`docs/internal/Architecture.md`](../Architecture.md) mục "Backspace thay tại chỗ"), và Return/Tab sau một từ cần khôi phục (D4; `InPlaceComposer`, nhánh `endWord`). Trong JBR, trên EDT:
+Dấu có một đường gọi `insertText` rồi trả phím cho ứng dụng: Return/Tab sau một từ cần khôi phục (D4; `InPlaceComposer`, nhánh `endWord`). ⌫ luôn đi thẳng mà không thay chữ (D32). Trong JBR, trên EDT:
 
 1. Chọn vùng thay.
-2. KEY_PRESSED của ⌫, Return hay Tab. `IdeKeyEventDispatcher` chạy action trên vùng vừa chọn:
-   - Backspace xoá vùng chọn;
+2. KEY_PRESSED của Return hay Tab. `IdeKeyEventDispatcher` chạy action trên vùng vừa chọn:
    - Enter (`EnterAction.insertNewLineAtCaret`) xoá vùng chọn rồi xuống dòng;
    - Tab có vùng chọn thì thụt lề các dòng được chọn (suy luận, chưa đọc `TabAction`).
 3. Các KEY_TYPED mang chữ thay bị bỏ, vì action đã chạy (mục 3.1).
 
 Dự đoán:
 
-- `hoaf⌫`: chọn "oà", Backspace xoá, chữ "òà" bị bỏ, ra "h". Đúng phải là "hò".
 - Một từ Dấu khôi phục ở cuối từ, gõ Return ngay sau: từ đang hiện bị xoá, xuống dòng, chữ khôi phục bị bỏ. Từ biến mất.
 - Cùng từ đó với dấu cách thì đúng: Dấu nuốt dấu cách và đưa từ khôi phục kèm dấu cách trong một `insertText`.
 
@@ -297,7 +295,6 @@ Byte xuống pty theo dự đoán:
 Đáp án theo luật, không theo dự đoán. Mỗi ca kèm điều nó quyết định:
 
 - **Ghi `commitComposition` vào log Debug rồi chạy lại ô `webstorm`** (mục 4.2). Quyết định H1' đúng hay sai, tức lỗi D4 ở WebStorm do JBR hay do chỗ khác gây ra. Đây là điều kiện để chọn cách sửa: Dấu bỏ qua `commitComposition` ngay sau phím đi thẳng hay sửa ở chỗ khác.
-- **Trình soạn thảo: `hoaf⌫`** (đáp án "hò"; dự đoán "h"). Quyết định đường "thay rồi để phím đi" của D32 có hỏng trong JBR không (mục 3.3).
 - **Trình soạn thảo: một từ Dấu khôi phục theo D4, rồi Return ngay sau.** Dự đoán từ biến mất. Với reset sau phím đi thẳng (mục 4.2), từ nước ngoài có thể không được khôi phục chút nào, khi đó Return không có chữ để thay. Chọn từ mà phím ngay trước Return là phím Dấu tự gửi chữ (ví dụ một từ kết thúc bằng phím dấu), soát chuỗi với engine trước khi chạy. Quyết định Return/Tab có cần đường riêng trong JBR không.
 - **Trình soạn thảo ở nhịp 30 ms:** D20 đọc lại sau reset ở mọi nhịp (D20, "Phạm vi"), nên nếu H1' đúng thì chữ ở 30 ms dự đoán như ở nhịp 80 ms đã đo. Quyết định lỗi có lan sang chữ tiếng Việt khi gõ nhanh không, tức mức nghiêm trọng của lỗi cho người dùng thật.
 

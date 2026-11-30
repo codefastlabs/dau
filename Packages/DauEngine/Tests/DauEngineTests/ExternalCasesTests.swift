@@ -264,13 +264,9 @@ struct ExternalCasesTests {
             var plainKey: Unicode.Scalar = key
             switch key {
             case "⌫":
-                let action = f.engine.backspace()
-                defer { if !f.engine.isComposing { f.knownNoWord = false } }
-                if case .passThrough = action {
-                    if !f.text.isEmpty { f.text.removeLast() }
-                } else {
-                    f.apply(action, passing: nil)
-                }
+                if !f.text.isEmpty { f.text.removeLast() }
+                f.engine.backspace()
+                if !f.engine.isComposing { f.knownNoWord = false }
             case "←", "⎋":
                 f.engine.reset()
                 f.knownNoWord = false

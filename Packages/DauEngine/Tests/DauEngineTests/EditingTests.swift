@@ -4,13 +4,25 @@ import Testing
 /// Group 5 — Backspace (D32), word length (D33), letter case (D34), digits.
 @Suite("5. Backspace, word length, capitals, digits")
 struct EditingTests {
-    /// D32: Backspace drops the last letter shown and re-places the tone.
+    /// D32: Backspace deletes the last letter shown with every mark on it.
     @Test(arguments: [
-        Case("hoaf⌫", "hò"), Case("hoaf⌫ ", "hò "), Case("vieetj⌫", "việ"),
-        Case("vieetj⌫⌫", "vị"), Case("as⌫", ""), Case("⌫", ""), Case("dd⌫", ""),
-        Case("hoaf⌫a", "hoà"),
+        Case("hoaf⌫", "ho"), Case("hoaf⌫ ", "ho "), Case("vieetj⌫", "việ"),
+        Case("vieetj⌫⌫", "vi"), Case("as⌫", ""), Case("⌫", ""), Case("dd⌫", ""),
+        Case("quas⌫", "qu"), Case("gias⌫", "gi"), Case("hoaf⌫a", "hoa"),
+        Case("hoaf⌫e", "hoe"), Case("hoaf⌫ef", "hoè"), Case("dduwowngf⌫⌫", "đườ"),
     ])
-    func backspaceReplacesTone(_ c: Case) { expectTyped(c.keys, c.expected) }
+    func backspaceDeletesLetterWithItsMarks(_ c: Case) { expectTyped(c.keys, c.expected) }
+
+    /// D32: a tone on another letter stays where it is; ⌫ never moves it, in either
+    /// placement.
+    @Test(arguments: [
+        Case("toans⌫", "toá"), Case("hoafn⌫", "hoà"), Case("thuyeenf⌫", "thuyề"),
+        Case("nguwowif⌫", "ngườ"),
+    ])
+    func backspaceLeavesToneInPlace(_ c: Case) {
+        expectTyped(c.keys, c.expected)
+        expectTyped(c.keys, c.expected, classic)
+    }
 
     /// D26: the double-key lock holds while the double key's letter is shown, also after
     /// ⌫, and never carries into the next word.
@@ -38,18 +50,16 @@ struct EditingTests {
     ])
     func backspaceReleasesDoubleLock(_ c: Case) { expectTyped(c.keys, c.expected) }
 
-    /// D26 × D32: the ⌫ that releases the lock gives what it gave with the lock (the
-    /// release counts from the next key), so it still goes straight to the app.
+    /// D26 × D32: the ⌫ that releases the lock leaves what it leaves with the lock (the
+    /// release counts from the next key).
     @Test(arguments: ["carr", "aaa", "ddd", "nhaamff", "bass", "tooiss", "tesst⌫", "hoaff", "tooiff"])
     func releasingBackspaceUnchanged(_ keys: String) {
         var t = Typist()
         t.type(keys)
         var locked = t.engine
-        let action = t.engine.backspace()
-        // The same ⌫ on an engine that keeps the lock: same action, same text shown.
+        t.engine.backspace()
         locked.doubleLetters = 0
-        let lockedAction = locked.backspace()
-        #expect(action == lockedAction)
+        locked.backspace()
         #expect(t.engine.shown == locked.shown)
         #expect(!t.engine.lockedByDouble && locked.lockedByDouble)
     }
@@ -90,24 +100,14 @@ struct EditingTests {
     ])
     func backspaceMovesRestoreBaseline(_ c: Case) { expectTyped(c.keys, c.expected) }
 
-    /// Backspace that only removes the last character is left to the app.
-    @Test func backspaceLeavesToAppWhenSimple() {
-        var engine = VietEngine()
-        _ = engine.handle("c")
-        _ = engine.handle("a")
-        do { let result = engine.backspace(); #expect(result == .passThrough) }
-        var empty = VietEngine()
-        do { let result = empty.backspace(); #expect(result == .passThrough) }
-    }
-
     /// `lastShown` is the character the app's own Delete would remove (IMK layer, D32).
     @Test func lastShownTracksTheScreen() {
         var engine = VietEngine()
         #expect(engine.lastShown == nil)
         for key in "hoaf".unicodeScalars { _ = engine.handle(key) }
         #expect(engine.lastShown == "à")
-        _ = engine.backspace()
-        #expect(engine.lastShown == "ò")
+        engine.backspace()
+        #expect(engine.lastShown == "o")
         _ = engine.handle(" ")
         #expect(engine.lastShown == nil)
         var seeded = VietEngine()

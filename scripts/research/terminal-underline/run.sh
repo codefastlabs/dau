@@ -39,7 +39,7 @@ DELAY=120
 #   add a mark (D20).
 # - gh-*: Ghostty cells start at an empty line, as right after Return; the underline cell
 #   ends with Return.
-# - t4-*: one line covering D32 (hoaf ⌫), D4 (windows), a word whose first replacement
+# - t4-*: one line covering D32 (hoaf ⌫ f), D4 (windows), a word whose first replacement
 #   comes late (nguwowif) and short ones, in terminals (Ghostty with zsh and vim, xterm.js)
 #   and text fields (Chrome, also with a busy page; Safari; Sublime Text).
 # - t5-*: in-place typing in Terminal.app (120 and 30 ms) and VS Code's integrated
@@ -56,7 +56,7 @@ DELAY=120
 # The t5/t6 sentence is Vietnamese with a meaning: "tôi dùng windows để hò hát với bạn",
 # then, after a Return, "đường đẹp vui vẻ". Keys checked one by one against the answer
 # (Telex, D4, D32): tooi→tôi (oo); dungf→dùng (tone f); windows→windows (D4, restored);
-# ddeer→để (dd, ee, hỏi r); hoaf⌫→hò (⌫ in the middle of a word that took a tone, D32);
+# ddeer→để (dd, ee, hỏi r); hoaf⌫f→hò (⌫ takes the tone with the "à", then f, D32);
 # hats→hát; vowis→với (ow→ơ, sắc s on ơ); banj→bạn; ↩; dduwowngf→đường (dd, uw→ư, ow→ơ,
 # huyền f); ddepj→đẹp; vui; ver→vẻ. The editor line of t5-vsswitch: hoom→hôm, nay,
 # dduwowngf→đường, ddepj→đẹp, vui, ver→vẻ.
@@ -76,22 +76,22 @@ CELLS=(
   "gh-apple-toois|ghostty|apple|inplace|toois|tối"
   "gh-apple-vieetj|ghostty|apple|inplace|vieetj|việt"
   "gh-apple-ret|ghostty|apple|inplace|toois vieetj↩|tối việt"
-  "t4-gh|ghostty|dau|inplace|toois vieetj ddi hocj nhaf nguwowif hoaf⌫ windows |tối việt đi học nhà người hò windows "
-  "t4-ghv|ghosttyvim|dau|inplace|toois vieetj ddi hocj nhaf nguwowif hoaf⌫ windows |tối việt đi học nhà người hò windows "
-  "t4-gh-fast|ghostty|dau|inplace+fast|toois vieetj ddi hocj nhaf nguwowif hoaf⌫ windows |tối việt đi học nhà người hò windows "
-  "t4-xt|xterm|dau|inplace|toois vieetj ddi hocj nhaf nguwowif hoaf⌫ windows |tối việt đi học nhà người hò windows "
-  "t4-chrome|chrome|dau|inplace|toois vieetj ddi hocj nhaf nguwowif hoaf⌫ windows |tối việt đi học nhà người hò windows "
-  "t4-chrome-busy|chrome|dau|inplace+busy|toois vieetj ddi hocj nhaf nguwowif hoaf⌫ windows |tối việt đi học nhà người hò windows "
-  "t4-safari|safari|dau|inplace|toois vieetj ddi hocj nhaf nguwowif hoaf⌫ windows |tối việt đi học nhà người hò windows "
-  "t4-sublime|sublime|dau|inplace|toois vieetj ddi hocj nhaf nguwowif hoaf⌫ windows |tối việt đi học nhà người hò windows "
-  "t5-term120|terminal|dau|inplace|tooi dungf windows ddeer hoaf⌫ hats vowis banj |tôi dùng windows để hò hát với bạn "
-  "t5-term30|terminal|dau|inplace+fast|tooi dungf windows ddeer hoaf⌫ hats vowis banj |tôi dùng windows để hò hát với bạn "
-  "t5-ghostty|ghostty|dau|inplace|tooi dungf windows ddeer hoaf⌫ hats vowis banj |tôi dùng windows để hò hát với bạn "
-  "t5-vsterm|vscodeterm|dau|inplace|tooi dungf windows ddeer hoaf⌫ hats vowis banj ↩dduwowngf ddepj vui ver |tôi dùng windows để hò hát với bạn ↩đường đẹp vui vẻ "
-  "t5-vsswitch|vscodeswitch|dau|inplace|tooi dungf windows ddeer hoaf⌫ hats vowis banj ↩|tôi dùng windows để hò hát với bạn ↩|hoom nay dduwowngf ddepj vui ver |hôm nay đường đẹp vui vẻ "
-  "t5-vsterm-apple|vscodeterm|apple|inplace|tooi dungf windows ddeer hoaf⌫ hats vowis banj ↩dduwowngf ddepj vui ver |tôi dùng windows để hò hát với bạn ↩đường đẹp vui vẻ "
-  "t6-vsterm-ul|vscodeterm|dau|underline|tooi dungf windows ddeer hoaf⌫ hats vowis banj ↩dduwowngf ddepj vui ver |tôi dùng windows để hò hát với bạn ↩đường đẹp vui vẻ "
-  "t6-vsswitch-ul|vscodeswitch|dau|underline|tooi dungf windows ddeer hoaf⌫ hats vowis banj ↩|tôi dùng windows để hò hát với bạn ↩|hoom nay dduwowngf ddepj vui ver |hôm nay đường đẹp vui vẻ "
+  "t4-gh|ghostty|dau|inplace|toois vieetj ddi hocj nhaf nguwowif hoaf⌫f windows |tối việt đi học nhà người hò windows "
+  "t4-ghv|ghosttyvim|dau|inplace|toois vieetj ddi hocj nhaf nguwowif hoaf⌫f windows |tối việt đi học nhà người hò windows "
+  "t4-gh-fast|ghostty|dau|inplace+fast|toois vieetj ddi hocj nhaf nguwowif hoaf⌫f windows |tối việt đi học nhà người hò windows "
+  "t4-xt|xterm|dau|inplace|toois vieetj ddi hocj nhaf nguwowif hoaf⌫f windows |tối việt đi học nhà người hò windows "
+  "t4-chrome|chrome|dau|inplace|toois vieetj ddi hocj nhaf nguwowif hoaf⌫f windows |tối việt đi học nhà người hò windows "
+  "t4-chrome-busy|chrome|dau|inplace+busy|toois vieetj ddi hocj nhaf nguwowif hoaf⌫f windows |tối việt đi học nhà người hò windows "
+  "t4-safari|safari|dau|inplace|toois vieetj ddi hocj nhaf nguwowif hoaf⌫f windows |tối việt đi học nhà người hò windows "
+  "t4-sublime|sublime|dau|inplace|toois vieetj ddi hocj nhaf nguwowif hoaf⌫f windows |tối việt đi học nhà người hò windows "
+  "t5-term120|terminal|dau|inplace|tooi dungf windows ddeer hoaf⌫f hats vowis banj |tôi dùng windows để hò hát với bạn "
+  "t5-term30|terminal|dau|inplace+fast|tooi dungf windows ddeer hoaf⌫f hats vowis banj |tôi dùng windows để hò hát với bạn "
+  "t5-ghostty|ghostty|dau|inplace|tooi dungf windows ddeer hoaf⌫f hats vowis banj |tôi dùng windows để hò hát với bạn "
+  "t5-vsterm|vscodeterm|dau|inplace|tooi dungf windows ddeer hoaf⌫f hats vowis banj ↩dduwowngf ddepj vui ver |tôi dùng windows để hò hát với bạn ↩đường đẹp vui vẻ "
+  "t5-vsswitch|vscodeswitch|dau|inplace|tooi dungf windows ddeer hoaf⌫f hats vowis banj ↩|tôi dùng windows để hò hát với bạn ↩|hoom nay dduwowngf ddepj vui ver |hôm nay đường đẹp vui vẻ "
+  "t5-vsterm-apple|vscodeterm|apple|inplace|tooi dungf windows ddeer hoaf⌫f hats vowis banj ↩dduwowngf ddepj vui ver |tôi dùng windows để hò hát với bạn ↩đường đẹp vui vẻ "
+  "t6-vsterm-ul|vscodeterm|dau|underline|tooi dungf windows ddeer hoaf⌫f hats vowis banj ↩dduwowngf ddepj vui ver |tôi dùng windows để hò hát với bạn ↩đường đẹp vui vẻ "
+  "t6-vsswitch-ul|vscodeswitch|dau|underline|tooi dungf windows ddeer hoaf⌫f hats vowis banj ↩|tôi dùng windows để hò hát với bạn ↩|hoom nay dduwowngf ddepj vui ver |hôm nay đường đẹp vui vẻ "
 )
 
 WANT=()

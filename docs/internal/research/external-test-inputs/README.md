@@ -2,12 +2,13 @@
 
 Chạy engine của Dấu trên **chuỗi phím** lấy từ bộ test của 10 bộ gõ tiếng Việt khác, rồi so với đáp án của họ để tìm ca đáng xem lại. Đáp án của họ không bao giờ là kết quả mong đợi của Dấu (D10 (Engine tự viết)): engine được kiểm bằng bất biến rút từ chính tả và `docs/Decisions.md`, đáp án của họ chỉ dùng để so. Ghi công nguồn và giấy phép: [`docs/internal/research/external-test-inputs/NOTICE.md`](NOTICE.md). Diễn biến các lần đếm, quy trình dự kiến ban đầu và các bước chốt quyết định: `docs/internal/history/ResearchLog.md` mục 3. Người góp mã đọc khi chạy lại phép so sánh hoặc xem lớp của một ca khác.
 
-## Hiện trạng (12/11/2026)
+## Hiện trạng (30/11/2026)
 
 - **10.303 ca** từ 10 nguồn (Telex 8.222, VNI 2.028, Telex đơn giản 53). Họ không kiểm chữ ở 235 ca; còn lại **8.082 khớp, 1.986 khác**.
 - Ca khác theo lớp (mục 1; định nghĩa lớp ở mục 3.3): **A 422** (Dấu cố ý khác theo một quyết định), **B 1.493** (do tuỳ chọn của nguồn mà Dấu không có), **C 67** (đáp án của họ sai chính tả), **X 4** (không so được). **D 0** (lỗi của Dấu), **E 0** (cần quyết định mới), không còn ca chưa xếp lớp.
 - **Lỗi của Dấu tìm được: bốn kiểu, đã sửa** (mục 2.1). Mười một câu hỏi về luật đã thành quyết định (mục 2.2).
 - Số đếm bằng `scripts/research/external-tests/compare.sh` trên engine sau D31 (Âm tiết tiếng Việt hợp lệ) đổi ngày 10/11/2026, chạy lại 12/11/2026 sau khi D26 (Gõ đúp phím dấu) đổi: ⌫ xoá chữ của phím gõ đúp thì mở khoá, 4 ca lớp A thành khớp (XKey `testTelex_UndoBackspaceRetype_ToneMark#5`, `_DD#5`; bamboo-core `TestProcessRefresh2#1`; gonhanh `bug7_backspace_resets_stroke_reverted#1`); test engine xanh. Khung test mô phỏng D20 (Thêm dấu cho từ đã gõ) theo cách đọc ở chữ cái đầu tiên cùng ba ngoại lệ (mục 3.4); mô phỏng, chưa chạy trên Dấu thật.
+- Chạy lại ngày 30/11/2026 sau khi D32 (Backspace) đổi sang xoá chữ cùng dấu trên chữ đó: 6 ca đổi đầu ra, đều ở kiểu đặt dấu cũ. Ba ca của ibus-telex thành khớp (`tiees⌫␣` ra "ti" như họ); ba ca của bamboo-core thành khác, lớp A theo D32 (`turyn⌫⌫` ra "tu", họ ra "tủ"). Tổng số khớp, khác và từng lớp không đổi.
 - Không chạy mã nào của các dự án khác: chỉ đọc file. Không có đáp án của họ trong thư mục này; vài ca ví dụ ở mục 1 và 2 nhắc đáp án của họ, có ghi nguồn.
 - Không có khẳng định nào về API Apple trong file này.
 
@@ -21,10 +22,10 @@ Theo nguồn ("Khác" gồm cả lớp X; cột `src:`: ca có tuỳ chọn củ
 | ibus-teni | 3.050 | 1 | 0 | 0 | 1.627 | 1.422 |
 | fcitx5-unikey | 1.325 | 1 | 7 | 0 | 1.225 | 92 |
 | uvie-rs | 947 | 37 | 1 | 0 | 744 | 165 |
-| ibus-telex | 323 | 11 | 280 | 31 | 0 | 1 |
+| ibus-telex | 323 | 11 | 283 | 28 | 0 | 1 |
 | XKey | 263 | 30 | 216 | 4 | 10 | 3 |
 | vi-rs | 182 | 12 | 166 | 4 | 0 | 0 |
-| bamboo-core | 67 | 7 | 51 | 9 | 0 | 0 |
+| bamboo-core | 67 | 7 | 48 | 12 | 0 | 0 |
 | ibus-bamboo | 32 | 17 | 14 | 1 | 0 | 0 |
 | goxkey | 4 | 0 | 3 | 1 | 0 | 0 |
 | **Tổng** | **10.303** | **235** | **2.967** | **135** | **5.115** | **1.851** |
@@ -37,10 +38,10 @@ Ca khác, theo lớp:
 | ibus-teni | 0 | 1.416 | 6 | 0 | 0 | 0 | 0 |
 | fcitx5-unikey | 84 | 8 | 0 | 0 | 0 | 0 | 0 |
 | uvie-rs | 102 | 46 | 17 | 0 | 0 | 0 | 0 |
-| ibus-telex | 22 | 1 | 9 | 0 | 0 | 0 | 0 |
+| ibus-telex | 19 | 1 | 9 | 0 | 0 | 0 | 0 |
 | XKey | 4 | 1 | 1 | 0 | 0 | 1 | 0 |
 | vi-rs | 4 | 0 | 0 | 0 | 0 | 0 | 0 |
-| bamboo-core | 7 | 0 | 0 | 0 | 0 | 2 | 0 |
+| bamboo-core | 10 | 0 | 0 | 0 | 0 | 2 | 0 |
 | ibus-bamboo | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 | goxkey | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
 | **Tổng** | **422** | **1.493** | **67** | **0** | **0** | **4** | **0** |
@@ -53,7 +54,7 @@ Ca khác, theo lớp:
 | D30 (Kiểm tra chính tả), dấu thanh trên vần tắc | 36 | huyền, hỏi, ngã trên vần có âm cuối p, t, c, ch được nhận giữa từ ("catr" hiện "cảt"); kết thúc từ D4 khôi phục; tắt tự khôi phục thì chữ đó ở lại |
 | D31, nới cho địa danh | 33 | k đứng trước mọi nguyên âm ("kò", "ká", "Kẩ", "kô" hợp lệ); âm cuối k chỉ sau ă và phải có sắc/nặng, nên "Busk", "Ddawk" được khôi phục |
 | D4, tiếng Việt thắng | 21 | từ vừa là tiếng Anh vừa là âm tiết hợp lệ ra chữ Việt (sims → sím, per → pẻ, wrong → ưởng) |
-| D32 (Backspace) | 20 | ⌫ xoá chữ cuối đang hiển thị và đặt lại dấu ("tiế" ⌫ → "tí"; "thật" ⌫⌫ → "th"); nguồn khác xoá theo phím ("thật" ⌫⌫ → "thạ") |
+| D32 (Backspace) | 20 | ⌫ xoá chữ cuối đang hiển thị cùng dấu trên chữ đó, ở kiểu đặt dấu cũ không đặt lại dấu (kiểu cũ "loạn" ⌫ → "loạ", bamboo-core ra "lọa"); nguồn khác xoá theo phím ("thật" ⌫⌫ → "th", uvie-rs ra "thạ") |
 | D30 | 19 | từ đã sai chính tả thì engine để nguyên phím sau như chữ cái, không biến đổi và không bị nuốt |
 | D30, D20, không tự thêm dấu phụ | 15 | không tự thêm mũ hay móc người gõ chưa gõ ("thuocs" giữa từ hiện "thuóc", kết thúc từ khôi phục; uvie-rs ra "thuốc") |
 | D26, giới hạn đã biết | 13 | từ tiếng Anh có chữ lặp trùng phím dấu thanh hay phím biến đổi mất cả dấu lẫn chữ ("worry" → "ưory", "express" → "êps", "versus" → "veus") |

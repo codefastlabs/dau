@@ -150,7 +150,7 @@ struct MarkedComposerTests {
         s.type("hoaf")
         #expect(s.app.marked == "hoà")
         s.key(.backspace)
-        #expect(s.app.marked == "hò")
+        #expect(s.app.marked == "ho")
         s.key(.backspace)
         s.key(.backspace)
         #expect(s.app.marked == "")
@@ -302,7 +302,8 @@ struct MarkedComposerTests {
         case .character(let c):
             apply(engine.handle(c)) { screen.append(c) }
         case .backspace:
-            apply(engine.backspace()) { if !screen.isEmpty { screen.removeLast() } }
+            engine.backspace()
+            if !screen.isEmpty { screen.removeLast() }
         case .endWord:
             apply(engine.endWord()) {}
             engine.reset()

@@ -53,9 +53,7 @@ public struct VietEngine: Sendable {
     public var isComposing: Bool { word.count > 0 || overflow }
 
     /// The last scalar of the word as the engine believes it is shown (nil when no
-    /// word is tracked, or after D33 overflow, when the rest goes in unchanged). The IMK
-    /// layer reads it before `backspace()`: that is the character the app's own Delete
-    /// removes when the key is not consumed.
+    /// word is tracked, or after D33 overflow, when the rest goes in unchanged).
     public var lastShown: Unicode.Scalar? {
         guard !overflow, screen.count > 0 else { return nil }
         return screen[screen.count - 1]
@@ -118,48 +116,35 @@ public struct VietEngine: Sendable {
         finishWord(appending: nil)
     }
 
-    /// Backspace (D32): drops the last letter shown, re-places the tone for the rest,
-    /// and makes the text shown the new restore baseline. D30's lock is recomputed.
-    /// D26's lock stays while the double key's letter is shown; deleting that letter
-    /// releases it from the next key on, so this ⌫ gives what it gave locked (a
-    /// `.passThrough` stays one, N3). Returns `.passThrough` when the app's own Backspace
-    /// gives the right result (or when the engine is not tracking a word).
-    public mutating func backspace() -> Action {
+    /// Backspace (D32): the app deletes the last character shown, marks included, and the
+    /// engine drops that letter, and the tone with it when the tone was on it. The rest
+    /// keeps its marks where they are, so the word matches the screen with nothing to
+    /// replace. The text shown becomes the new restore baseline and D30's lock is
+    /// recomputed. D26's lock stays while the double key's letter is shown; deleting that
+    /// letter releases it from the next key on.
+    public mutating func backspace() {
         if overflow {
             // D33: deleting the whole word ends the unchanged-typing state.
             overflowShown -= 1
             if overflowShown <= 0 { reset() }
-            return .passThrough
+            return
         }
-        if word.count == 0 {
+        if word.count == 0 || screen != render(word) {
+            // The word is still the app's decomposed text (D20 keeps a seeded word as
+            // read), and an app's Delete may take a decomposed letter whole or mark by
+            // mark: the engine cannot tell what is left, so it forgets the word and the
+            // next key reads it again (D20).
             reset()
-            return .passThrough
+            return
         }
         seedPending = false
-        let tone = word.tone
         word.removeLast()
-        // D32: the tone stays with the word and moves to the remaining rhyme
-        // ("hoà" ⌫ → "hò"); it goes when no rhyme is left ("quá" ⌫ → "qu").
-        if word.hasVowel && !word.isBareQu {
-            word.tone = tone
-            lockedBySpelling = !isValid(word, .prefix)
-            if !isLocked || word.tonePos < 0 { word.placeTone(modern: modern) }
-        } else {
-            word.tone = Tone.none
-            word.tonePos = -1
-            lockedBySpelling = !isValid(word, .prefix)
-        }
-        let rendered = render(word)
-        raw = rendered
-        var action = VietEngine.diff(from: screen, to: rendered, typed: nil)
-        if case .replace(let deleteCount, let insert) = action, deleteCount == 1, insert.isEmpty {
-            action = .passThrough
-        }
-        screen = rendered
+        lockedBySpelling = !isValid(word, .prefix)
+        screen = render(word)
+        raw = screen
         // D26: the double key's letter is gone; Vietnamese wins again (D4).
         if word.count < doubleLetters { lockedByDouble = false }
         if word.count == 0 { reset() }
-        return action
     }
 
     /// "Thêm dấu cho từ đã gõ" (D20): starts a word from text already in the app,

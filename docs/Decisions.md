@@ -45,7 +45,7 @@ Sổ này là nguồn chuẩn duy nhất cho mọi nguyên tắc (N) và quyết
 | [D29](#d29-telex-đơn-giản) | Telex đơn giản | Telex đơn giản là Telex, trừ w thành ư, `[ ]` và w → qu. |
 | [D30](#d30-kiểm-tra-chính-tả) | Kiểm tra chính tả | Khi từ không còn là tiền tố hợp lệ thì engine ngừng biến đổi. |
 | [D31](#d31-âm-tiết-tiếng-việt-hợp-lệ) | Âm tiết tiếng Việt hợp lệ | Âm tiết hợp lệ định nghĩa theo chính tả chuẩn, có nới cho địa danh. |
-| [D32](#d32-backspace) | Backspace | Backspace bỏ chữ cuối đang hiện và đặt lại dấu. |
+| [D32](#d32-backspace) | Backspace | Backspace bỏ chữ cuối đang hiện cùng mọi dấu trên chữ đó. |
 | [D33](#d33-độ-dài-từ) | Độ dài từ | Từ dài hơn 7 chữ cái được khôi phục ngay. Phần còn lại của từ để nguyên. |
 | [D34](#d34-chữ-hoa-với-phím-biến-đổi) | Chữ hoa với phím biến đổi | Chữ hoa hay thường theo chữ cái gõ đầu tiên. |
 | [D35](#d35-uơ-và-ươ) | "uơ" và "ươ" | Cặp u-o có móc là "uơ" ở cuối từ và thành "ươ" khi gõ thêm. |
@@ -526,12 +526,16 @@ Kiểm tra chính tả luôn chạy trong engine và không có công tắc riê
 
 ### D32. Backspace
 
-Backspace bỏ chữ cuối đang hiển thị khỏi bộ đệm và đặt lại dấu theo vần còn lại ("hoà" ⌫ → "hò").
+Backspace bỏ chữ cuối đang hiển thị cùng mọi dấu trên chữ đó. Dấu thanh nằm ở chữ khác thì giữ nguyên chỗ ("hoà" ⌫ → "ho", "toán" ⌫ → "toá").
 
 - Từ lúc đó, mốc khôi phục của từ là chữ đang hiển thị; Dấu không giữ chuỗi phím gốc cũ.
-- Khi chỉ còn lại "qu" thì không còn vần để đặt dấu ("quá" ⌫ → "qu").
+- Ở chế độ thay tại chỗ, ⌫ luôn đi thẳng tới app và Dấu không thay chữ khi ⌫.
 
-**Vì sao:** để tránh hai bộ đệm lệch nhau như ở OpenKey.
+**Hệ quả đã chấp nhận:** ở kiểu đặt dấu cũ, dấu thanh của phần còn lại có thể đứng ở chỗ của kiểu mới cho tới khi từ đổi tiếp ("hoàn" ⌫ → "hoà", không phải "hòa").
+
+**Vì sao:** người gõ không phân biệt được từ đang gõ với từ đã nằm trong app (D13 (Gạch chân là đường lui cuối cùng)). ⌫ trên từ đã nằm trong app do app tự xoá chữ cuối cùng dấu trên chữ đó, nên ⌫ trong từ đang gõ làm đúng như vậy. Dấu chỉ có một bộ đệm là chữ đang hiển thị, nên hai bộ đệm không lệch nhau như ở OpenKey.
+
+**Xem thêm:** bốn cách xử lý ⌫ so trên mọi âm tiết ở [`BackspacePolicy.md`](internal/research/BackspacePolicy.md).
 
 ### D33. Độ dài từ
 

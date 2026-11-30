@@ -52,7 +52,7 @@ Các mục xếp theo thứ tự sau. Trang mở bằng một ý: Dấu thay ch�
    - Mục không có tên API. Mô hình [Đường đi của một phím](../canvas/ModelKeyFlow.png) thuộc trang M10, không thuộc trang này.
 4. **Tính năng** (`#features`) gồm bốn thẻ. Mỗi thẻ đặt phần hoạt ảnh (ô gõ và phím) của mô hình tương ứng, không đặt tiêu đề hay đoạn dẫn của mô hình:
    - [Giữ nguyên từ nước ngoài](../canvas/ModelForeignWords.png) (D4, D26).
-   - [Thêm dấu cho từ đã gõ](../canvas/ModelAddMarks.png) (D20, D32, D13). Thẻ nói rõ tính năng không áp ở ứng dụng đang bật gạch chân.
+   - [Thêm dấu cho từ đã gõ](../canvas/ModelAddMarks.png) (D20, D13). Thẻ nói rõ tính năng không áp ở ứng dụng đang bật gạch chân.
    - [Theo từng ứng dụng](../canvas/ModelPerApp.png) (D5, D13, D43). Ứng dụng mang nhãn "Đề xuất" chỉ lấy từ `docs/internal/Compatibility.md`.
    - [Như một phần của macOS](../canvas/ModelPartOfMacOS.png) (D2, N1, N4).
 5. **Bảng gõ Telex và VNI** (`#typing-table`) mở bằng một bàn phím Mac vẽ sẵn (component `TypingKeyboard`, [artboard](../canvas/WebsiteTypingTable.png)) với nút chuyển Telex | VNI, rồi tới một bảng thật (`<table>`). Cột "Tên" ẩn trên điện thoại. Dưới phím ở cột Telex và cột VNI, mỗi hàng ghi một từ tiếng Việt gõ trọn bằng kiểu gõ của cột (ví dụ `sangs → sáng`, `sang1 → sáng`); hàng chữ ư (chỉ Telex) không có ví dụ VNI.

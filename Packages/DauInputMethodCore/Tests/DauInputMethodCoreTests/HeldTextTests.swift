@@ -302,7 +302,7 @@ struct HeldTextComposerTests {
         #expect(s.overCalls == 0)
     }
 
-    @Test("D4 restore at a word end, D26 double key and D32 backspace: ranges in the held word")
+    @Test("D4 restore at a word end, D26 double key and a key after ⌫ (D32): ranges in the held word")
     func otherReplacements() {
         // "metr" shows "mẻt"; the space restores "etr " over "ẻt", ending at the held caret.
         var s = Session.detected()
@@ -312,10 +312,14 @@ struct HeldTextComposerTests {
         var d = Session.detected()
         d.type(" carr", answers: [3: (2, "ca"), 4: (2, "cả")])
         #expect(d.sent == "ar 1,1")
-        // "hoaf" shows "hoà"; ⌫ re-places the tone with the last letter put back.
+        // "hoaf" shows "hoà"; ⌫ goes to the app with no call, and "s" marks the "ho" left.
         var b = Session.detected()
-        b.type(" hoaf⌫", answers: [4: (3, "hoa"), 5: (3, "hoà")])
-        #expect(b.sent == "òà 1,2")
+        b.type(" hoaf", answers: [4: (3, "hoa")])
+        let inserts = b.client.inserts.count
+        b.type("⌫")
+        #expect(b.last.consumed == false && b.client.inserts.count == inserts)
+        b.type("s", answers: [0: (2, "ho")])
+        #expect(b.sent == "ó 1,1")
         #expect(s.overCalls == 0 && d.overCalls == 0 && b.overCalls == 0)
     }
 

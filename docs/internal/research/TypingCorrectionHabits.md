@@ -2,10 +2,10 @@
 
 Trang này gom bằng chứng kiểm được về cách người gõ tiếng Việt sửa chữ. Bằng chứng gồm ba phần: các bộ gõ phổ biến xử lý ⌫ và gõ đúp phím dấu ra sao, người dùng phàn nàn hay mong muốn gì, và nghiên cứu nào đã công bố. Người bảo trì và người góp mã đọc trang trước khi bàn lại cách Dấu xử lý ⌫ sau phím dấu, gõ đúp rồi ⌫ hay đổi dấu. Trang không đề xuất đổi quyết định nào. Luật hiện hành nằm ở [`docs/Decisions.md`](../../Decisions.md), gồm D26 (Gõ đúp phím dấu) và D32 (Backspace). Ma trận ca sửa chữ và mô phỏng nằm ở [`EditingTypedText.md`](EditingTypedText.md).
 
-## Hiện trạng (29/11/2026)
+## Hiện trạng (30/11/2026)
 
-- **Các bộ gõ máy tính có mã nguồn mở đều cho ⌫ xoá chữ cuối đang hiện, không hoàn tác phím dấu.** Kết luận này lấy từ mã và test của engine UniKey (bản dùng trong fcitx5-unikey và ibus-unikey), bamboo, Gõ Nhanh, XKey, OpenKey và VietTelex. Bộ gõ m17n trên Linux có tuỳ chọn cho ⌫ hoàn tác phím vừa gõ, nhưng tuỳ chọn đó tắt theo mặc định. Telex của iOS 26.5 là bộ gõ duy nhất đã đo thấy ⌫ hoàn tác phím dấu ([`CompetitorComparison.md`](CompetitorComparison.md) mục 4). Ở ba ca `toans⌫`, `cas⌫` và `cass⌫` rồi `s`, Dấu cho cùng kết quả với nhóm xoá chữ khi so cùng kiểu đặt dấu (mục 1). Telex có sẵn của macOS 27.2.1 cũng xoá chữ, nhưng sau `cass⌫` không cho gõ lại dấu (`cass⌫s` → cas).
-- **Ca `hoaf⌫` ở kiểu đặt dấu mới làm Dấu khác mọi bộ gõ đã kiểm.** Telex của iOS và năm bộ gõ đã đọc mã (UniKey, bamboo, Gõ Nhanh, XKey và OpenKey) đều ra "ho", vì dấu thanh nằm trên chữ "à" vừa bị xoá. Dấu ra "hò", vì D32 đặt lại dấu cho phần còn lại. Ở kiểu đặt dấu cũ thì mọi bộ gõ đều ra "hò". Không nguồn nào ở mục 2 nói về ca này.
+- **Các bộ gõ máy tính có mã nguồn mở đều cho ⌫ xoá chữ cuối đang hiện, không hoàn tác phím dấu.** Kết luận này lấy từ mã và test của engine UniKey (bản dùng trong fcitx5-unikey và ibus-unikey), bamboo, Gõ Nhanh, XKey, OpenKey và VietTelex. Bộ gõ m17n trên Linux có tuỳ chọn cho ⌫ hoàn tác phím vừa gõ, nhưng tuỳ chọn đó tắt theo mặc định. Telex của iOS 26.5 là bộ gõ duy nhất đã đo thấy ⌫ hoàn tác phím dấu ([`CompetitorComparison.md`](CompetitorComparison.md) mục 4). Ở cả bốn ca của mục 1, Dấu cho cùng kết quả với nhóm xoá chữ khi so cùng kiểu đặt dấu. Telex có sẵn của macOS 27.2.1 cũng xoá chữ, nhưng sau `cass⌫` không cho gõ lại dấu (`cass⌫s` → cas).
+- **Ca `hoaf⌫` ở kiểu đặt dấu mới ra "ho" ở mọi bộ gõ đã kiểm, kể cả Dấu.** Dấu thanh nằm trên chữ "à" vừa bị xoá nên mất theo chữ đó. Ở kiểu đặt dấu cũ thì mọi bộ gõ đều ra "hò". Không nguồn nào ở mục 2 nói về ca này. Lý do Dấu xoá dấu cùng chữ (D32) nằm ở [`BackspacePolicy.md`](BackspacePolicy.md).
 - **Laban Key, Gboard, bàn phím Samsung và EVKey chưa kiểm.** Bốn bộ gõ này không công khai mã engine, và tài liệu chính thức của chúng không tả hành vi của ⌫. Laban Key có hơn 50 triệu lượt cài trên Google Play, nên đây là chỗ trống lớn nhất của câu hỏi "thói quen do bộ gõ phổ biến tạo ra".
 - **Tiếng nói người dùng xoay quanh việc sửa được chữ, không xoay quanh việc ⌫ xoá dấu hay xoá chữ.** Trong 32 nguồn đã đọc (issue GitHub, diễn đàn, đánh giá App Store), chủ đề nhiều nhất là sửa dấu cho từ đã gõ xong (12 nguồn, 8 nguồn từ người dùng Mac). Chủ đề kế tiếp là gõ đúp phím dấu rồi ⌫ mà không gõ lại dấu được (6 nguồn). Không nguồn nào đòi ⌫ chỉ xoá dấu, và cũng không nguồn nào chê ⌫ của Telex trên iOS. Một người dùng Mac mong ⌫ sau phím gõ đúp trả lại chữ có dấu, giống iOS, nhưng chấp nhận phương án gõ lại phím dấu (mục 2.2).
 - **Chưa tìm thấy nghiên cứu nào đo cách người Việt sửa chữ khi gõ.** Có một bộ nhật ký phím công khai của 45 người gõ Telex, có ghi cả ⌫ ([Dong và cộng sự, 2026](https://arxiv.org/abs/2610.07700)). Bộ dữ liệu này có thể cho biết ⌫ theo sau phím dấu thanh thường đến mức nào. Phép tính đó chưa làm (mục 3, mục 4).
@@ -20,7 +20,7 @@ Hai bộ gõ đặt dấu thanh khác nhau tuỳ kiểu đặt dấu, nên cột
 
 | Bộ gõ (kiểu đặt dấu mặc định) | `toans⌫` | `cas⌫` | `cass⌫`, rồi `s` | `hoaf⌫` | Nguồn |
 |---|---|---|---|---|---|
-| Dấu (mới) | toá | c | ca, rồi cá | hò | Đo offline ([`CompetitorComparison.md`](CompetitorComparison.md) mục 4); `carr⌫r` → cả là ví dụ của D26 |
+| Dấu (mới) | toá | c | ca, rồi cá | ho | Đo offline ([`CompetitorComparison.md`](CompetitorComparison.md) mục 4); `carr⌫r` → cả là ví dụ của D26 |
 | Telex của iOS 26.5 | toan | c | cá, rồi cas | ho | Đo trên Simulator ([`CompetitorComparison.md`](CompetitorComparison.md) mục 4.1 và 4.2) |
 | Telex của macOS 27.2.1 (mới) | ca cùng dạng `ngoans⌫` → ngoá | chưa đo | ca, rồi cas | ho | Đo trong Safari ([`CompetitorComparison.md`](CompetitorComparison.md) mục 4.2) |
 | UniKey: engine của fcitx5-unikey và ibus-unikey (cũ) | mới: toá; cũ: tóa | c | ca, rồi cá | mới: ho; cũ: hò | Đọc mã |
@@ -49,7 +49,7 @@ Ghi chú theo từng bộ gõ:
 
 Các bộ gõ đã kiểm chia thành hai nhóm:
 
-- **Xoá chữ đang hiện.** UniKey, bamboo, Gõ Nhanh, XKey, OpenKey, VietTelex, m17n ở mặc định và Dấu thuộc nhóm này. Trong nhóm, các bộ gõ chỉ khác nhau khi dấu thanh nằm trên chính chữ bị xoá. UniKey, bamboo, Gõ Nhanh, XKey và OpenKey đều để dấu mất theo chữ đó ("hoà" ⌫ → "ho"). Riêng Dấu giữ dấu và đặt lại cho phần còn lại ("hò").
+- **Xoá chữ đang hiện.** UniKey, bamboo, Gõ Nhanh, XKey, OpenKey, VietTelex, m17n ở mặc định và Dấu thuộc nhóm này. Trong nhóm, các bộ gõ chỉ khác nhau khi dấu thanh nằm trên chính chữ bị xoá. UniKey, bamboo, Gõ Nhanh, XKey, OpenKey và Dấu đều để dấu mất theo chữ đó ("hoà" ⌫ → "ho"). Riêng UniKey, bamboo và OpenKey dời dấu còn lại theo kiểu đặt dấu, còn Dấu để dấu còn lại nguyên chỗ (D32).
 - **Hoàn tác phím vừa gõ.** Telex của iOS thuộc nhóm này khi phím vừa gõ là phím dấu thanh hay phím biến đổi; m17n thuộc nhóm này khi người dùng tự bật tuỳ chọn. Khi phím vừa gõ là chữ cái, iOS xoá chữ như nhóm kia, nên `cas⌫` ra "c" ở mọi bộ gõ.
 
 Người gõ tiếng Việt trên máy tính (Windows, Linux, bộ gõ bên thứ ba trên Mac) đã quen với nhóm thứ nhất qua mọi bộ gõ mã mở đã kiểm. Người gõ trên iPhone quen với nhóm thứ hai nếu dùng bàn phím của Apple. Người gõ trên Android và người dùng Laban Key quen với nhóm nào thì chưa biết.
@@ -126,27 +126,18 @@ Không tìm thấy nghiên cứu HCI, luận văn hay bài báo nào đo cách n
 - Trên máy tính, mọi bộ gõ mã mở đã đọc đều xoá chữ đang hiện khi ⌫. Telex có sẵn của macOS cũng xoá chữ (`ngoans⌫` → ngoá, `hoaf⌫` → ho), nên người gõ trên máy tính quen với cách này. Riêng sau `cass⌫`, Telex của macOS không cho gõ lại dấu (`cass⌫s` → cas), khác các bộ gõ mã mở và khác D26.
 - Sau khi gõ đúp phím dấu rồi ⌫ chữ thừa, UniKey, bamboo, XKey, OpenKey (khi bật kiểm tra chính tả) và Gõ Nhanh cho gõ lại phím dấu, giống D26. Người dùng báo lỗi khi bộ gõ không cho làm vậy (6 nguồn, mục 2.2).
 - Điều người dùng đòi nhiều nhất là sửa được dấu cho từ đã gõ xong mà không phải xoá cả từ. D20 nhắm đúng nhu cầu này.
-- Ở ca `hoaf⌫` theo kiểu mới, Dấu khác mọi bộ gõ đã kiểm. Chưa có nguồn nào cho biết người gõ thích "hò" hay "ho".
+- Dấu thuộc nhóm xoá chữ ở cả bốn ca; vì sao chọn nhóm này nằm ở [`BackspacePolicy.md`](BackspacePolicy.md) mục 5.
 
 ### 4.2 Còn thiếu
 
 - Hành vi của Laban Key, Gboard, bàn phím Samsung và EVKey ở bốn ca. Ba bộ gõ đầu đo được theo cách đã đo Telex của iOS: máy ảo Android có Google Play cài Laban Key và Gboard, mỗi ca một lần. Bàn phím Samsung cần máy Galaxy thật. EVKey cần máy Windows hay máy Mac có cài EVKey.
 - Bản Windows của UniKey ở bốn ca, kể cả kiểu đặt dấu mặc định của nó.
-- Số đo tần suất. Chưa biết người gõ bấm ⌫ ngay sau phím dấu thanh thường đến mức nào, và phím tiếp theo sau ⌫ đó là gì: phím dấu khác, chính phím đó hay chữ cái. Bộ dữ liệu của Dong và cộng sự có thể trả lời một phần cho người gõ Telex trên máy tính, nếu giấy phép cho dùng.
+- Số đo tần suất. Chưa biết người gõ bấm ⌫ ngay sau phím dấu thanh thường đến mức nào. Con số này không đổi lựa chọn luật ⌫ ([`BackspacePolicy.md`](BackspacePolicy.md) mục 5), nhưng cho biết việc giúp người gõ biết phím z và cách đổi dấu đáng tới đâu. Bộ dữ liệu của Dong và cộng sự có thể trả lời một phần cho người gõ Telex trên máy tính, nếu giấy phép cho dùng.
 - Tiếng nói của người dùng điện thoại Android và iPhone. Gần hết nguồn ở mục 2 là người dùng máy tính có tài khoản GitHub, tức là nhóm biết kỹ thuật; đánh giá trên store hầu như không nói về sửa chữ.
 
-### 4.3 Câu hỏi chỉ người dùng thật trả lời được
+### 4.3 Câu hỏi về hành vi ⌫
 
-Các câu dưới đây dành cho một khảo sát sau này. Câu nào hỏi về hành vi thì nên hiện cả hai kết quả bằng hình, không mô tả bằng lời.
-
-1. Bạn gõ tiếng Việt chủ yếu trên thiết bị nào (iPhone, Android, Windows, Mac) và bằng bộ gõ nào trên mỗi thiết bị?
-2. Gõ "toán" xong, bạn nhận ra muốn "toàn". Bạn thường sửa thế nào: gõ thêm `f`, bấm ⌫, gõ `z` rồi `f`, hay xoá cả từ?
-3. Màn hình đang hiện "toán", bạn bấm ⌫ một lần. Bạn chờ thấy "toá" hay "toan"?
-4. Màn hình đang hiện "hoà", bạn bấm ⌫ một lần. Bạn chờ thấy "hò" hay "ho"?
-5. Bạn gõ "cá" rồi lỡ gõ thêm `s`, màn hình ra "cas". Bấm ⌫ một lần, bạn chờ thấy "ca" hay "cá"?
-6. Khi chuyển giữa điện thoại và máy tính, bạn có từng vấp vì ⌫ trên hai máy làm khác nhau không? Nếu có, ở ca nào?
-7. Bạn gõ đúp phím dấu (`ss`, `ff`, `rr`) để giữ chữ tiếng Anh có chủ ý, hay chủ yếu do lỡ tay?
-8. Khi quên dấu ở một từ đã gõ xong, bạn sửa ngay sau dấu cách, sửa sau khi gõ thêm vài từ, hay sửa khi đọc lại cả câu? Bạn đưa con trỏ về bằng ⌫, phím mũi tên hay chuột?
+Lựa chọn giữa các cách xử lý ⌫ ("hò" hay "ho", xoá chữ hay hoàn tác phím, bỏ dấu trước) không cần hỏi ý người gõ. Lựa chọn đó quyết bằng ba phép đo trên mọi âm tiết ở [`BackspacePolicy.md`](BackspacePolicy.md): ⌫ có cho cùng kết quả trên cùng chữ đang hiện không, thói quen sửa có ra đúng không, và cần bao nhiêu phím để sửa xong.
 
 ## Nguồn
 

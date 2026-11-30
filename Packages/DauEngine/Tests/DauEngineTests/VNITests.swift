@@ -121,7 +121,11 @@ struct VNITests {
     ])
     func letterCase(_ c: Case) { expectTyped(c.keys, c.expected, vni) }
 
-    @Test(arguments: [Case("hoa2⌫", "hò"), Case("vie6t5⌫", "việ"), Case("hoa2⌫a", "hoà")])
+    /// D32: ⌫ deletes the last letter with every mark on it.
+    @Test(arguments: [
+        Case("hoa2⌫", "ho"), Case("vie6t5⌫", "việ"), Case("vie6t5⌫⌫", "vi"), Case("hoa2⌫a", "hoa"),
+        Case("hoa2⌫e2", "hoè"), Case("toa1n⌫", "toá"),
+    ])
     func backspace(_ c: Case) { expectTyped(c.keys, c.expected, vni) }
 
     /// D21 + D23: in VNI, w → qu at the start is one of the consonant shortcuts.

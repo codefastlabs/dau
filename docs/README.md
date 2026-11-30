@@ -49,6 +49,7 @@ Mỗi file có mục "Hiện trạng" ghi kết luận và ngày ở đầu.
 | [`external-test-inputs/`](internal/research/external-test-inputs/README.md) | Chuỗi phím thử lấy từ test của các bộ gõ khác ([ghi công](internal/research/external-test-inputs/NOTICE.md)). |
 | [`CompetitorComparison.md`](internal/research/CompetitorComparison.md) | Dấu so với Telex của macOS, Telex của iOS và các bộ gõ khác. |
 | [`TypingCorrectionHabits.md`](internal/research/TypingCorrectionHabits.md) | Bộ gõ khác xử lý ⌫ và gõ đúp thế nào, người dùng muốn gì khi sửa chữ. |
+| [`BackspacePolicy.md`](internal/research/BackspacePolicy.md) | Bốn cách xử lý ⌫ so trên mọi âm tiết; cơ sở của D32. |
 | [`CompetitorPrivacy.md`](internal/research/CompetitorPrivacy.md) | Bộ gõ khác gửi gì ra mạng và ghi gì trên máy. |
 | [`TerminalAndUnderline.md`](internal/research/TerminalAndUnderline.md) | Gõ trong Ghostty, xterm.js và sửa chữ ở chế độ gạch chân. |
 | [`JetBrainsInput.md`](internal/research/JetBrainsInput.md) | Đường ký tự vào terminal và trình soạn thảo WebStorm. |
