@@ -202,6 +202,20 @@ struct CursorTracker: Equatable {
         return last.cursor
     }
 
+    /// The caret before the replacement whose range `answer` is, still selected; nil when
+    /// `answer` is no such range. Blink applies a replacement by selecting its range,
+    /// inserting, then restoring the caret, and reports the selection after each step
+    /// (`InputMethodController::ReplaceTextAndKeepSelection`), so an answer between the first
+    /// two is that range over the text from before the edit: the answer of an app that has
+    /// not applied that edit and those after it (D11 "App trả lời chậm").
+    func caretBeforeReplacing(_ answer: NSRange) -> Int? {
+        guard answer.length > 0, answer.location != NSNotFound, followed.caret != nil else { return nil }
+        let scanned = min(lateness.replayLimit(inWord: true), followed.edits.count)
+        return followed.edits.suffix(scanned).last {
+            !$0.atCaret && $0.location == answer.location && $0.deleted == answer.length
+        }?.cursor
+    }
+
     private mutating func forgetFollowedCaret() {
         followed.forget()
         lateness.forget()

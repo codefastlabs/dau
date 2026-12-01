@@ -133,6 +133,7 @@ final class DauInputController: IMKInputController {
             result.seedDiffers = outcome.seedDiffers
             result.backspaceWait = outcome.backspaceWait
             result.held = outcome.held
+            result.answeredMidReplacement = outcome.answeredMidReplacement
             #endif
         }
         result.selectedRangeNs = timed.selectedRangeNs
@@ -168,6 +169,8 @@ final class DauInputController: IMKInputController {
         var waitNs: Int64 = -1
         /// Held text: where positions count from, what the answer showed (in-place mode).
         var held: InPlaceComposer.HeldCheck?
+        /// The answer was a replacement the app was still applying (`CursorTracker.caretBeforeReplacing`).
+        var answeredMidReplacement = false
         #endif
     }
 
@@ -208,6 +211,7 @@ final class DauInputController: IMKInputController {
                 extra += " bksp=\(wait.applied ? "applied" : "timeout") bksp_asks=\(wait.asks) bksp_wait_ns=\(result.waitNs)"
             }
             extra += result.held?.logFields ?? ""
+            extra += " mid_replace=\(result.answeredMidReplacement ? 1 : 0)"
         }
         #endif
         perf.record(result.kind,

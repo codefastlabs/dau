@@ -110,6 +110,8 @@ public struct InPlaceComposer {
         public internal(set) var applied: Bool
     }
     private var keyWait: BackspaceWait?
+    /// This key's answer was a replacement still being applied (`currentAnswer`).
+    private var answeredMidReplacement = false
 
     /// What the key's answer showed about held text (`CursorTracker.Coordinates.heldText`),
     /// and where the client's positions count from after the key (Debug perf log, tests).
@@ -202,6 +204,9 @@ public struct InPlaceComposer {
         /// Set when this key waited for the ⌫ before it (Debug perf log, tests).
         public internal(set) var backspaceWait: BackspaceWait?
         public internal(set) var held = HeldCheck()
+        /// The app answered with the range of a replacement it was still applying
+        /// (`CursorTracker.caretBeforeReplacing`; Debug perf log, tests).
+        public internal(set) var answeredMidReplacement = false
         #if DEBUG
         /// Set when this key made a D20 read (Debug perf log).
         public internal(set) var typedWordRead: TypedWordRead?
@@ -321,11 +326,13 @@ public struct InPlaceComposer {
         }
         outcome.backspaceWait = keyWait
         outcome.held = heldAfterKey
+        outcome.answeredMidReplacement = answeredMidReplacement
         return outcome
         #else
         var outcome = handleTracked(route, time: time, engine: &engine, client: client)
         outcome.backspaceWait = keyWait
         outcome.held = heldAfterKey
+        outcome.answeredMidReplacement = answeredMidReplacement
         return outcome
         #endif
     }
@@ -364,6 +371,7 @@ public struct InPlaceComposer {
         lateRead = nil
         readProvedLate = false
         keyHeld = HeldCheck()
+        answeredMidReplacement = false
         tracker.lateness.keyInBurst = !settled
         armBackspaceWait(sinceLast: sinceLast)
         let lastProduced = takeProducedWord(for: route)
@@ -1088,6 +1096,15 @@ public struct InPlaceComposer {
         ClientRange.sanitized(client.selectedRange())
     }
 
+    /// The client's answer, with the range of a replacement it is still applying read as the
+    /// caret before that replacement (`CursorTracker.caretBeforeReplacing`).
+    private mutating func currentAnswer(of client: some InPlaceClient) -> NSRange {
+        let answer = Self.selectedRange(of: client)
+        guard let caret = tracker.caretBeforeReplacing(answer) else { return answer }
+        answeredMidReplacement = true
+        return NSRange(location: caret, length: 0)
+    }
+
     /// The key's `selectedRange`, waiting for a ⌫ the app has not applied yet when armed
     /// (N3 "Ngoại lệ sau ⌫ chưa áp"; `docs/internal/Architecture.md`, "Chờ ⌫ chưa áp").
     ///
@@ -1097,7 +1114,7 @@ public struct InPlaceComposer {
     /// or `backspaceWaitLimit` passes, then goes on with the latest answer. Only the first
     /// `selectedRange` of a key can wait.
     private mutating func askSelection(client: some InPlaceClient) -> NSRange {
-        var answer = Self.selectedRange(of: client)
+        var answer = currentAnswer(of: client)
         guard let wait = armedBackspaceWait else { return answer }
         armedBackspaceWait = nil
         let pending = wait.pending
@@ -1108,7 +1125,7 @@ public struct InPlaceComposer {
         while client.waitClock - start < Self.backspaceWaitLimit {
             client.pause(Self.backspaceWaitStep)
             asks += 1
-            answer = Self.selectedRange(of: client)
+            answer = currentAnswer(of: client)
             if answer != pending { break }
         }
         keyWait = BackspaceWait(asks: asks, waited: client.waitClock - start,
