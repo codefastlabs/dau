@@ -75,6 +75,7 @@ Mỗi mốc ghi nhật ký thẳng vào `LogM#.md` của nó. Sự kiện, số 
 | [`LogM6.md`](internal/history/LogM6.md) | Nhật ký M6. |
 | [`LogM7.md`](internal/history/LogM7.md) | Nhật ký và kế hoạch M7. |
 | [`LogM8.md`](internal/history/LogM8.md) | Nhật ký và kế hoạch M8. |
+| [`LogM11.md`](internal/history/LogM11.md) | Nhật ký M11. |
 | [`DecisionsLog.md`](internal/history/DecisionsLog.md) | Ngày chốt, bản cũ và lý do đổi của từng quyết định. |
 | [`ResearchLog.md`](internal/history/ResearchLog.md) | Nhật ký tách khỏi các tài liệu nghiên cứu. |
 | [`CompatibilityFixed.md`](internal/history/CompatibilityFixed.md) | Lỗi tương thích đã sửa và chẩn đoán. |
