@@ -49,6 +49,39 @@ Kế hoạch M6 như ghi khi đóng mốc (16/11/2026).
   - `heavy.sh` chạy trọn một lượt, đạt ngưỡng D42 ở mọi ô, đối chứng hợp lệ: đạt 12/11/2026 (máy đang bận, một lượt; nhật ký [`docs/internal/history/LogM6.md`](LogM6.md) 12/11);
   - kiểm toán ĐẠT: 16/11/2026.
 
+## M7 (17/11/2026)
+
+Mục tiêu và tiêu chí xong của M7 như ghi ở `docs/internal/Roadmap.md` khi đóng mốc (01/12/2026).
+
+Mục tiêu của M7 là đưa beta đầu tiên (tag `v0.1.0-beta.1`, D7 (Cập nhật và loại bản dựng)) tới tay người dùng qua DMG, Sparkle và Homebrew. Kế hoạch theo từng bước và việc của từng bên nằm ở [`docs/internal/history/LogM7.md`](LogM7.md), mục "Kế hoạch M7". Mọi bước của kế hoạch đó xong ngày 28/11/2026, nên danh sách dưới đây không đánh dấu từng dòng.
+
+- Trước khi phát hành, bài đo của D42 chạy một lượt. Lượt đó cũng ghi bộ nhớ (RSS) của tiến trình bộ gõ bản Release cạnh số của bản Debug, vì D42 ghi chênh lệch này là chưa đo.
+- Beta đầu tiên ký Personal Team, không notarize và đóng thành DMG (D6 (Phát hành)). Trang bản phát hành trên GitHub và trang tải về ghi cách mở qua Gatekeeper bằng đúng nhãn đã đo.
+- Sparkle 2 dùng chữ ký EdDSA, appcast và loại bản theo D7. Có hai kênh, Beta và Chính thức:
+  - Công tắc chọn kênh nằm ở trang Cập nhật & hỗ trợ. Artboard phải có trước.
+  - Kênh mặc định theo giai đoạn lúc cài.
+  - Mục beta trong appcast gắn kênh `beta`; quảng bá một bản là bỏ thẻ kênh của nó.
+  - Cài bản mới xong, app gọi `SystemInputMethodInstaller.reconcile` để bộ gõ đã cài được thay bằng bản nhúng trong Dấu.app mới.
+- GitHub Actions chạy test ở mỗi lần đẩy mã, build bản phát hành từ tag và chạy cả test hiệu năng của engine (`PerformanceTests`).
+- Homebrew cask `dau` có `auto_updates true` và nằm trong tap riêng `codefastlabs/homebrew-tap` (D6 (Phát hành)).
+- Báo lỗi dùng URL issue điền sẵn (D8 (Không telemetry)). Hàng "Ứng dụng gõ sai chữ" trong `UpdatesSupportView` làm theo artboard "Cập nhật & hỗ trợ".
+- Loại bản dựng theo D7 và D25 (Nhận diện):
+  - Một cờ build chọn biểu tượng chuẩn. Chỉ quy trình phát hành trên CI đặt cờ này. Bản build phát hành truyền `DAU_OFFICIAL=YES` cho `xcodebuild` (`project.yml`), rồi kiểm bản build: `CFBundleIconName` của Dấu.app và của bộ gõ phải là `AppIcon`, không phải `AppIconDev`.
+  - Cũng bước kiểm đó xác nhận binary của Dấu.app và của bộ gõ đã lược ký hiệu cục bộ. Bước kiểm dùng `nm`; archive có lược, còn `xcodebuild build` thì không. dSYM của mỗi bản phát hành lưu lại để đọc được báo lỗi crash.
+  - Số build tăng dần. Số hiển thị gồm ba số và không có chữ beta. Bản chính thức là tệp của beta cuối, không dựng lại.
+- `.gitignore` và `project.yml` sửa như sau. `project.yml` ghim phiên bản Sparkle chính xác, vì `Package.resolved` bị git bỏ qua. `.gitignore` thêm `*.p8`, `*.pem`, `*.key`, `*.p12`, `*.xcarchive`.
+- Biểu tượng thật dựng bằng Icon Composer để thay biểu tượng tạm ([`docs/internal/Brand.md`](../Brand.md), mục "Hiện trạng").
+- Các file nhận diện mà beta đầu tiên cần xuất theo [`docs/internal/Brand.md`](../Brand.md) gồm biểu tượng app, biểu tượng bản phát triển, ảnh template thanh menu, ảnh xem trước GitHub và nền DMG. Favicon, ảnh Open Graph và thẻ meta đi cùng website (M8).
+- M7 đo Gatekeeper, App Group và hộp thoại bật bộ gõ với bản phát hành ký Personal Team cài từ DMG mang quarantine. Hai câu hỏi mở về bản ký Developer ID chuyển sang [`docs/internal/Roadmap.md`](../Roadmap.md) mục "Chuyển sang Developer ID".
+- Trước khi phát hành, một người phải kiểm các điều sau:
+  - VoiceOver và Tab ("Điều hướng bàn phím") đi được qua cửa sổ Cài đặt.
+  - Biểu tượng "V" trên thanh menu đơn sắc và đổi màu theo nền sáng hay tối.
+  - Khi máy để tiếng Anh hẳn, menu app và tên "Dấu" trong Finder hiện đúng.
+  - Các sheet hiện đúng ở chế độ tối.
+  - Danh sách "+" của System Settings có Dấu; điều này kiểm bằng mắt.
+- Đường chuyển sang Developer ID có thiết kế và test offline trước beta đầu tiên (D7, ý "Chuyển danh tính ký"): app chủ mang cài đặt sang App Group mới, bản chủ thay bộ gõ của danh tính trước mà không hiện banner (D37 (Cài bộ gõ)) và kết luận đọc tài liệu Sparkle về việc đổi danh tính ký.
+- M7 xong khi bản `v0.1.0-beta.1` có trên GitHub Releases, cài được từ DMG và bằng `brew install --cask codefastlabs/tap/dau`, Sparkle cập nhật được giữa hai bản thử và chọn được kênh, `dau.codefastlabs.com` phát appcast và cho tải DMG, tài liệu, canvas và trang không còn hứa notarize, đồng thời kiểm toán ĐẠT.
+
 ## Lần thử cài Dấu thật trên máy sạch (kế hoạch 03/11/2026, bỏ 04/11/2026)
 
 Kế hoạch lấy từ mục 7.2–7.5 của `docs/internal/research/InputMethodInstall.md`. Lần thử không chạy; số mục dẫn trong phần dưới là số mục của file đó.

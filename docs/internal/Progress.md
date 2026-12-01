@@ -4,13 +4,12 @@ File này ghi trạng thái hiện tại của dự án: mốc đang làm, việ
 
 ## Trạng thái hiện tại
 
-M7 (Phát hành) đóng phần beta ngày 28/11/2026: `v0.1.0-beta.1` ký Personal Team, không notarize (D6), kiểm toán ĐẠT. `v0.1.0-beta.2` (build 8290) công bố ngày 01/12/2026, mang Backspace theo D32 và hướng dẫn bỏ hay đổi dấu gõ sai trong onboarding; trang, appcast và cask trỏ vào bản này ([`LogM7.md`](history/LogM7.md) ngày 01/12). Developer ID làm sau beta ([`docs/internal/Roadmap.md`](Roadmap.md) mục "Chuyển sang Developer ID"). M8 (Website) làm từ 24/11/2026; trang đã lên `dau.codefastlabs.com` cùng beta. Phần nền của M9 (D41) và câu chữ tiếng Anh xong 06–09/11/2026.
+M7 (Phát hành) đóng ngày 01/12/2026, kiểm toán ĐẠT; tóm tắt ở đầu [`LogM7.md`](history/LogM7.md). Bản mới nhất là `v0.1.0-beta.2` (build 8290); trang, appcast và cask trỏ vào bản này. Developer ID chưa gắn mốc ([`docs/internal/Roadmap.md`](Roadmap.md) mục "Chuyển sang Developer ID"). M8 (Website) làm từ 24/11/2026; trang đã lên `dau.codefastlabs.com` cùng beta. Phần nền của M9 (D41) và câu chữ tiếng Anh xong 06–09/11/2026.
 
 ## Việc tiếp theo
 
-- Đóng M7: viết tóm tắt ở đầu [`LogM7.md`](history/LogM7.md).
-- Kiểm toán M8 theo phạm vi diff rồi đóng mốc. Các bước khác của M8 đã xong ([`LogM8.md`](history/LogM8.md)).
-- Bốn ô chữ trong app chưa làm ở beta 2, để sang bản beta sau: câu gợi ý của D20, câu thay cho "[Phím tắt hệ thống]", nhãn trợ năng của sidebar và onboarding, "Enter" hay "Return".
+- Đóng M8: kiểm toán ngày 01/12 CHƯA ĐẠT, còn hai mục chặn ở mục "Vì sao có Dấu" (chữ "16,7 ms" thiếu tương phản ở chế độ tối; dải "Ứng dụng nhận được" ghi Dấu thay "ê" thay vì "êt"). Sửa canvas trước rồi mới sửa mã, kèm các mục nên sửa ([`LogM8.md`](history/LogM8.md) ngày 01/12).
+- Bốn ô chữ trong app để sang bản beta sau: câu gợi ý của D20, câu thay cho "[Phím tắt hệ thống]", nhãn trợ năng của sidebar và onboarding, "Enter" hay "Return".
 - Tài liệu trong `docs/internal/research/` và `docs/internal/history/` chưa viết lại theo D44.
 - Chẩn đoán việc mở 2–4 (WebStorm, Cursor, Safari trang bận): phần tính được offline làm bằng test đơn vị, phần còn lại đo trên app thật trong một lần chạy chiếm màn hình.
 

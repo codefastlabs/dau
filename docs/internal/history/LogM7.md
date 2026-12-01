@@ -1,10 +1,27 @@
-# Nhật ký M7 (từ 17/11/2026)
+# Nhật ký M7 (17/11–01/12/2026)
 
-Nhật ký của M7 (Phát hành), cho người truy một số đo hay một bước phát hành về nguồn của nó. Nhật ký chỉ thêm, không sửa. File có bốn phần theo thứ tự dưới đây; từ 29/11/2026, mục mới của M7 ghi thẳng vào cuối phần thứ tư.
+Nhật ký của M7 (Phát hành), cho người truy một số đo hay một bước phát hành về nguồn của nó. Nhật ký chỉ thêm, không sửa. Mốc đóng ngày 01/12/2026, nên file không nhận mục mới. Sau bản tóm tắt, file có bốn phần theo thứ tự dưới đây.
 - Phần thứ nhất là nhật ký ngày 17/11/2026, lấy từ `docs/internal/Progress.md` cùng ngày, trước khi áp luật nhật ký ở [`CLAUDE.md`](../../../CLAUDE.md) mục "Nguồn chuẩn" (hai mục về quy trình làm việc cùng ngày không chép).
 - Phần thứ hai là kế hoạch M7 của ngày 29/11/2026, khi mọi mục đã xong.
 - Phần thứ ba là trạng thái, việc mở và bảng mốc ngày 29/11/2026, lấy từ `docs/internal/Progress.md` khi file đó thu gọn.
 - Phần thứ tư là nhật ký từ 17/11/2026, lấy từ `docs/internal/Progress.md` ngày 29/11/2026, giữ thứ tự. Các mục về trang web (M8) nằm ở [`docs/internal/history/LogM8.md`](LogM8.md).
+
+## Tóm tắt
+
+M7 đưa Dấu tới người dùng qua DMG trên GitHub Releases, Sparkle và cask Homebrew `codefastlabs/tap/dau`. Các bản phát hành ký bằng chứng chỉ Apple Development của Personal Team và không notarize (D6). Hai bản thử 0.0.1 chạy trọn đường phát hành trên CI và trên máy thật rồi bị xoá. `v0.1.0-beta.1` (build 7610) công bố ngày 28/11/2026. `v0.1.0-beta.2` (build 8290) công bố ngày 01/12/2026, mang Backspace theo D32 và câu hướng dẫn bỏ hay đổi dấu gõ sai trong onboarding. Trong cùng thời gian, bộ gõ tự chèn ký tự ở mọi app (N3), chờ ⌫ chưa áp và chuyển phần logic sang `Packages/DauInputMethodCore`. Tự gạch chân ở ô giấu chữ có một bản thật ngày 26/11 và bị gỡ cùng ngày.
+
+Số đo chính:
+- Bài đo D42 trước tag beta 1 đúng chữ ở 16/16 ô, trước tag beta 2 đúng chữ ở 12/12 ô. Ở lượt beta 2, phím có thay chữ mất p50 0,52–1,27 ms và p99 0,79–3,17 ms (ngưỡng 3 ms và 20 ms), RSS cao nhất 67 MB (ngưỡng 96 MB). Cả hai lượt chạy bản Debug trên máy M3 Max, macOS 27.2.1; số ở `site/src/data/measurements.json`.
+- Engine bản Release mất 0,13 µs mỗi phím Telex và 0,12 µs mỗi phím VNI (máy M3 Max). Thời gian mỗi phím nằm ở số lời gọi vào app, không nằm ở engine.
+- Gatekeeper, App Group, onboarding, Sparkle cập nhật 7490 → 7510, VoiceOver qua trang Updates & Support và cask Homebrew đạt trên bản ký Personal Team mang quarantine (các mục 28/11 bên dưới; nhãn Gatekeeper ở [`docs/internal/research/ReleaseSigning.md`](../research/ReleaseSigning.md) mục 3.3).
+- Test lúc đóng mốc (01/12/2026, `f307b17` cùng các bản sửa tài liệu): engine 135 test (1037 ca), bộ gõ 245 test (20 known issue của mô hình app, việc mở 5), DauShared 47 test, app chủ 207 test, tất cả đạt.
+- Kiểm toán phần beta ĐẠT ngày 28/11/2026 ở lần hai. Kiểm toán đóng mốc theo diff `4e14933..f307b17` ĐẠT ngày 01/12/2026 ở lần hai, sau khi bỏ cách nói cũ của D32 ở hai tài liệu.
+
+Câu hỏi còn mở:
+- Việc chuyển sang Developer ID và ba câu hỏi mở về bản ký Developer ID nằm ở [`docs/internal/Roadmap.md`](../Roadmap.md) mục "Chuyển sang Developer ID". Việc sau beta nằm ở mục "Sau beta đầu tiên" của cùng file.
+- Bốn ô chữ trong app chưa làm (câu gợi ý của D20, câu thay cho "[Phím tắt hệ thống]", nhãn trợ năng của sidebar và onboarding, "Enter" hay "Return") chuyển sang `docs/internal/Progress.md`.
+- Ô đếm `activate` và `source-changed-reset` theo từng đường chuyển nguồn chưa đo. Lần gõ đầu sau khi Sparkle cập nhật (việc mở 6) không đo được với bản Release (mục 28/11 bên dưới).
+- Lỗi gõ còn lại ở WebStorm, Cursor, Safari trang bận và giới hạn ở Google Docs nằm ở mục "Việc mở" của `docs/internal/Progress.md`.
 
 ## Nhật ký ngày 17/11/2026
 
