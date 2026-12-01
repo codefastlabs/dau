@@ -337,7 +337,7 @@ Cursor là một app với một bundle ID, nhưng có hai kiểu cửa sổ. C�
 
 Các app này được đo để biết ngoài Terminal (mục 6.5) còn app nào giữ ⌫ lại, không đưa cho bộ gõ. Ở cả năm app, ⌫ tới bộ gõ và chữ đúng.
 
-- Đo ngày 23/11/2026, 06:34–06:44 và 07:03–07:04 (Notion), máy M3 Max, bộ gõ Release của `db57e09`. Nhịp là 30 ms một phím. Có hai chuỗi phím. Chuỗi thứ nhất là câu `edit` (`scripts/selftest/load/run.sh --text edit --print keys|expect`), có ⌫ giữa từ ("khoong⌫g") và ⌫ qua dấu cách rồi thêm dấu (D20, "Hoc ⌫j"). Chuỗi thứ hai là `--keys "hoaf⌫ " --expect "hò "` (D32). Lệnh là `scripts/selftest/typing/run.sh` với ô `zed`, `xcode`, `antigravity`, `obsidian`, `notion`; ô nào gõ vào đâu ghi ở đầu script.
+- Đo ngày 23/11/2026, 06:34–06:44 và 07:03–07:04 (Notion), máy M3 Max, bộ gõ Release của `db57e09`. Nhịp là 30 ms một phím. Có hai chuỗi phím. Chuỗi thứ nhất là câu `edit` (`scripts/selftest/load/run.sh --text edit --print keys|expect`), có ⌫ giữa từ ("khoong⌫g") và ⌫ qua dấu cách rồi thêm dấu (D20, "Hoc ⌫j"). Chuỗi thứ hai là `--keys "hoaf⌫ " --expect "hò "`, theo luật D32 trước ngày 30/11/2026. Luật hiện nay ra "ho ". Chuỗi này chưa đo lại theo luật mới, nhưng kết luận ⌫ tới bộ gõ không phụ thuộc chữ gõ ra. Lệnh là `scripts/selftest/typing/run.sh` với ô `zed`, `xcode`, `antigravity`, `obsidian`, `notion`; ô nào gõ vào đâu ghi ở đầu script.
 - Zed 1.29.2 (trình soạn thảo, tệp văn bản trống) đúng 1/1 câu `edit` và 2/2 `hoaf⌫`.
 - Xcode 27.2 (trình soạn mã, tệp văn bản trống mở bằng `xed`) đúng 1/1 câu `edit` và 1/1 `hoaf⌫`. Lượt này chỉ đo tệp văn bản. Ở tệp mã, Xcode có gợi ý hoàn thành mã, và trường hợp đó chưa đo.
 - Antigravity 2.33.0 (ô nhắn tin của app agent, không gửi) đúng 1/1 câu `edit` và 1/1 `hoaf⌫`.
@@ -399,7 +399,7 @@ Các mục dưới đây làm sau beta đầu tiên: người thử báo lỗi t
 - Với Google Docs (Chrome và Safari), cần tìm cách sửa khi trước con trỏ bộ gõ chỉ thấy một ký tự (mục 5.10; các đường đã xét nằm ở [`docs/internal/research/WebEditorInput.md`](research/WebEditorInput.md) mục 10). Sửa nhiều bước và gửi thẳng vùng thay rộng hơn đều đã đo và không được (mục 10.6 của file đó).
 - Safari trang bận: phím gõ ngay sau một phím chọn chữ đi thẳng (⇧⌥←) mà trang chưa áp thì không thấy vùng chọn, nên gõ tiếp sau chữ thay vì thay nó ("XemXin" 3/6 lượt ở nhịp 10 ms, 1/3 ở nhịp người gõ; mục 5.10). Cùng loại với ⌫ chưa áp (N3), nhưng phím chọn chữ chưa có cách chờ.
 - Click reset và mũi tên reset chưa được đo cho phần lớn ứng dụng (mũi tên reset theo D4 × D20).
-- Trình soạn thảo WebStorm mất khôi phục D4 vì Dấu bị reset sau mỗi phím (mục 5.9). Số đo có trước khi Dấu tự chèn ký tự và chưa đo lại. Bước kế tiếp và các ca còn đáng đo (⌫ dời dấu, Return sau từ cần khôi phục, nhịp 30 ms) nằm ở [`docs/internal/research/JetBrainsInput.md`](research/JetBrainsInput.md) mục 5.
+- Trình soạn thảo WebStorm mất khôi phục D4 vì Dấu bị reset sau mỗi phím (mục 5.9). Số đo có trước khi Dấu tự chèn ký tự và chưa đo lại. Bước kế tiếp và các ca còn đáng đo (Return sau từ cần khôi phục, nhịp 30 ms) nằm ở [`docs/internal/research/JetBrainsInput.md`](research/JetBrainsInput.md) mục 5.
 - Ở Chrome, "vieetj" giữ nguyên trong thanh địa chỉ tab mới và chưa tái hiện được.
 - Edge chưa được đo trong điều kiện trang bận từ khi Dấu tự chèn ký tự. Word trên web đo lại ngày 22/11 và vẫn đúng (mục 5.10); Google Docs đã đo lại ngày 22/11 và ra chữ như cũ (mục 5.10).
 - Với tự sửa chính tả của macOS (mục 6.1), còn phải biết những ứng dụng nào bật nó và từ nào bị sửa.

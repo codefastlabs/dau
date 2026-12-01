@@ -142,8 +142,8 @@ Mỗi mục ghi lý do, ngoại lệ, cách sửa và một cặp trước/sau l
 **C1. Dấu phẩy trước "và/hoặc" nối hai vế có chủ ngữ riêng.** NPTV mục 5.3 cho phép giữ hay bỏ dấu phẩy giữa các vế câu ghép có kết từ. MS cấm dấu phẩy trước "và" mà không phân biệt, nhưng các ví dụ của MS đều là chuỗi liệt kê. Đây là phần lớn trong 426 chỗ của tài liệu chính. Mật độ cao cho thấy thói quen nối hai câu bằng ", và" của tiếng Anh. Theo D44, hai ý ngang hàng nên viết thành hai câu.
 
 - Cách sửa đề xuất: vế nào là một ý riêng thì tách thành câu riêng. Hai vế ngắn và gắn chặt thì bỏ dấu phẩy. Chỉ giữ dấu phẩy khi bỏ nó làm người đọc ghép nhầm chủ ngữ của vế sau vào vế trước.
-- Trước (`CONTRIBUTING.md`): "Dấu là phần mềm tự do theo giấy phép GPLv3 ([LICENSE](LICENSE)), và mọi đóng góp gửi vào repo cũng theo giấy phép này."
-- Sau: "Dấu là phần mềm tự do theo giấy phép GPLv3 ([LICENSE](LICENSE)). Mọi đóng góp gửi vào repo cũng theo giấy phép này."
+- Trước (`CONTRIBUTING.md`): "Dấu là phần mềm tự do theo giấy phép GPLv3 (`[LICENSE](LICENSE)`), và mọi đóng góp gửi vào repo cũng theo giấy phép này."
+- Sau: "Dấu là phần mềm tự do theo giấy phép GPLv3 (`[LICENSE](LICENSE)`). Mọi đóng góp gửi vào repo cũng theo giấy phép này."
 
 **C2. "là một".** MS mục 4.1.4 nói mạo từ "a" chỉ dịch khi nó mang nghĩa "một". Câu phân loại "X là một Y" vẫn tự nhiên trong tiếng Việt, nên phần lớn chỗ khớp không cần sửa. Chỉ bỏ "một" khi nó không thêm nghĩa và câu đã dài. Ví dụ "`advanced` là một enum" (`docs/internal/Architecture.md`) đọc được cả hai cách.
 

@@ -53,13 +53,13 @@ Việc nào macOS đã làm thì Dấu để macOS làm. Muốn gõ tắt cả c
 
 ## Cài bản beta
 
-Bản beta đầu tiên của Dấu là `v0.1.0-beta.1`, ra ngày 28/11/2026. Bạn tải file DMG ở [dau.codefastlabs.com](https://dau.codefastlabs.com) hoặc cài bằng Homebrew với lệnh sau:
+Dấu đang ở giai đoạn beta. Bạn tải file DMG của bản mới nhất ở [dau.codefastlabs.com](https://dau.codefastlabs.com) hoặc cài bằng Homebrew với lệnh sau:
 
 ```sh
 brew install --cask codefastlabs/tap/dau
 ```
 
-Beta đầu tiên của Dấu ra trước khi có tài khoản Apple Developer, để người dùng thử sớm. Bản này chưa được Apple notarize, nên lần mở đầu cần cho phép trong Cài đặt hệ thống. Trang tải về ghi từng bước cho phép. Khi đủ tiền đăng ký tài khoản (99 USD/năm), các bản sau sẽ được notarize và mở được ngay.
+Các bản beta của Dấu ra trước khi có tài khoản Apple Developer, để người dùng thử sớm. Các bản này chưa được Apple notarize, nên lần mở đầu cần cho phép trong Cài đặt hệ thống. Trang tải về ghi từng bước cho phép. Khi đủ tiền đăng ký tài khoản (99 USD/năm), các bản sau sẽ được notarize và mở được ngay.
 
 Dấu nhắm tới macOS 14 trở lên, nhưng tới nay mới chạy thử trên macOS 27.2 với máy Apple silicon và macOS 15.8.1 với máy Intel. Bản beta chỉ hứa những điều đã kiểm chứng.[^8] Các mốc phát triển ghi ở [`docs/internal/Roadmap.md`](docs/internal/Roadmap.md). Các ứng dụng đã thử và các giới hạn còn lại ghi ở [`docs/internal/Compatibility.md`](docs/internal/Compatibility.md).
 

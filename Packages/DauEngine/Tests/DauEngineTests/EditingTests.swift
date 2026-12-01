@@ -100,7 +100,7 @@ struct EditingTests {
     ])
     func backspaceMovesRestoreBaseline(_ c: Case) { expectTyped(c.keys, c.expected) }
 
-    /// `lastShown` is the character the app's own Delete would remove (IMK layer, D32).
+    /// `lastShown` is the character the app's own Delete would remove (D32).
     @Test func lastShownTracksTheScreen() {
         var engine = VietEngine()
         #expect(engine.lastShown == nil)

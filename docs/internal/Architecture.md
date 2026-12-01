@@ -72,7 +72,7 @@ Các phím còn đi thẳng tới app (trả `false`) chỉ gồm ⌫ (bước 3
   - Engine không cấp phát bộ nhớ ở mỗi phím (số đo nằm ở bảng "Số đo (M1–M3)" trong `docs/internal/history/LogM0ToM4.md`, dòng cấp phát).
 - Mọi hàm của API đều là `mutating`. `handle` và `endWord()` trả `Action`.
   - `handle(_ key: Unicode.Scalar)` nối chữ cái và chữ số vào từ. Ký tự in ra khác (Space, Enter, Tab, dấu câu) kết thúc từ (D4) và nằm luôn trong `insert`. Ký tự điều khiển, 0x7F và phím chức năng 0xF700–0xF8FF chỉ gây `reset()`.
-  - `backspace()` (D32) là hàm IMK gọi cho phím xoá; bộ gõ **không** đưa 0x7F vào `handle`. Hàm này không trả gì, vì ⌫ luôn đi thẳng tới app.
+  - `backspace()` (D32) là hàm IMK gọi cho phím xoá; bộ gõ **không** đưa 0x7F vào `handle`. Hàm này không trả gì. Khi thay tại chỗ, ⌫ đi thẳng tới app. Ở chế độ gạch chân, `MarkedComposer` tự cập nhật marked text.
   - `endWord()` kết thúc từ mà không chèn ký tự. Hàm này dùng cho Return, Tab và Enter bàn phím số (0x03) khi IMK để app tự xử lý phím.
   - `seed(displayed:) -> Bool` (D20) nạp từ đọc được từ ứng dụng, ở dạng NFC hoặc NFD.
   - `seedOverflow(shown:)` (D20 ngoại lệ (b), D33 (Độ dài từ)) dùng cho từ có sẵn mà `seed` không nhận: engine vào trạng thái của D33 cho phần còn lại của từ, trong đó nó để nguyên mọi phím.
@@ -218,7 +218,7 @@ Phần này nằm ở `InPlaceComposer.addMarks` (D20). Điều kiện đọc gh
 
 ### Backspace
 
-Phần này theo D32. ⌫ luôn đi thẳng tới app ở cả hai chế độ. Lệnh xoá của chính app bỏ đúng chữ cuối đang hiện, kể cả mọi dấu trên chữ đó, nên bộ gõ không nuốt phím và không gọi gì vào app (N3). Engine bỏ cùng chữ đó khỏi từ (`VietEngine.backspace()`), còn dấu trên chữ khác giữ nguyên chỗ. Nhờ vậy từ của engine vẫn khớp chữ trên màn hình mà không phải thay chữ nào.
+Phần này theo D32. Ở chế độ thay tại chỗ, ⌫ luôn đi thẳng tới app. Chế độ gạch chân xử lý ⌫ trong từ theo mục "Chế độ gạch chân". Lệnh xoá của chính app bỏ đúng chữ cuối đang hiện, kể cả mọi dấu trên chữ đó, nên bộ gõ không nuốt phím và không gọi gì vào app (N3). Engine bỏ cùng chữ đó khỏi từ (`VietEngine.backspace()`), còn dấu trên chữ khác giữ nguyên chỗ. Nhờ vậy từ của engine vẫn khớp chữ trên màn hình mà không phải thay chữ nào.
 
 - Khi thay tại chỗ, `InPlaceComposer.handleBackspace` ghi thao tác xoá vào `CursorTracker`. Khi đang có từ, thao tác này xoá một đơn vị UTF-16 trước con trỏ (`backspacePassedThrough`). Khi không có từ, Dấu chỉ biết chữ bị xoá nếu đó là ký tự mà nó tự chèn và không ghép được với chữ đứng trước (`backspaceOutsideWord`); nếu không, Dấu bỏ vị trí đang theo dõi.
 - Thao tác xoá mà Dấu biết chữ bị xoá cho phép phím kế tiếp chờ app áp xong ⌫ (mục "App trả lời chậm", ý "Chờ ⌫ chưa áp"). ⌫ không hỏi vị trí, nên chỉ phím đầu tiên không phải ⌫ mới chờ.
