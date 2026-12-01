@@ -14,7 +14,6 @@ Số đo chính:
 
 Câu hỏi còn mở:
 - TextEdit nằm trong danh sách đã kiểm chứng theo số đo ngày 29–30/10, trước N3, và chưa đo lại.
-- Tên file người dùng thấy (`Dau-….dmg`, `Dau-VietQR.png`) viết "Dau" không dấu. D24 chưa nói gì về tên file.
 
 ## Kế hoạch M8
 

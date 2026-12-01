@@ -220,7 +220,7 @@ Bản chính thức là tệp nhị phân của bản beta cuối, giữ nguyên
    ```
 
    Workflow Release chạy `scripts/release/promote-release.sh`. Script làm các việc sau:
-   - Script này tìm tag `v0.1.0-beta.N` cùng commit (lấy N lớn nhất), tải DMG và dSYM của bản phát hành đó và đổi tên chúng thành `Dau-0.1.0.dmg` và `Dau-0.1.0.dSYMs.zip`. Đổi tên không làm đổi chữ ký hay vé notarize, vì cả hai nằm trên nội dung DMG; script kiểm lại bằng `codesign`, `stapler validate`, `spctl` và số hiển thị của Dau.app trong DMG.
+   - Script này tìm tag `v0.1.0-beta.N` cùng commit (lấy N lớn nhất), tải DMG và dSYM của bản phát hành đó và đổi tên chúng thành `dau-0.1.0.dmg` và `dau-0.1.0.dSYMs.zip`. Đổi tên không làm đổi chữ ký hay vé notarize, vì cả hai nằm trên nội dung DMG; script kiểm lại bằng `codesign`, `stapler validate`, `spctl` và số hiển thị của Dau.app trong DMG.
    - Script này lấy `site/appcast.xml` của `origin/main`, bỏ đúng thẻ `beta` khỏi item của beta cuối (không đổi byte nào khác và không thêm item), rồi kiểm bằng `check-appcast.sh --promoted`.
    - Script này kiểm `checksums.json` của `origin/main` ghi đúng SHA-256 của DMG đã đổi tên cho `sparkle:version` của beta (thiếu dòng thì thêm từ DMG đã tải).
    - Script này tạo một **bản nháp** không pre-release kèm DMG, dSYM, `checksums.json` và `appcast.xml` đã quảng bá, như đường beta.
@@ -259,7 +259,7 @@ sequenceDiagram
 Cask `dau` nằm ở repo công khai [`codefastlabs/homebrew-tap`](https://github.com/codefastlabs/homebrew-tap), file `Casks/dau.rb`. Người phát hành sửa nó sau khi công bố mỗi bản và sau khi trang đã phát appcast (bước 6 và 7 của đường beta), vì cask tải DMG từ GitHub Releases. Cask không có CI và không tự cập nhật; `brew livecheck --cask codefastlabs/tap/dau` cho biết bản công bố mới nhất.
 
 - **Trỏ vào bản nào (D6):** khi chưa có bản chính thức, vào beta mới nhất đã công bố. Khi đã có, chỉ vào bản chính thức. Cask chỉ quyết định bản cài lần đầu, vì `auto_updates true` làm `brew upgrade` không nâng bản; Sparkle nâng.
-- **Trường phải đổi mỗi lần:** `version` là tên tag bỏ chữ `v` (`0.1.0-beta.1`; `url` dựng từ `version`). `sha256` là SHA-256 của DMG, lấy từ `site/src/data/checksums.json` (khoá là số build) hoặc từ `shasum -a 256` trên DMG đã tải. Mọi trường khác giữ nguyên.
+- **Trường phải đổi mỗi lần:** `version` là tên tag bỏ chữ `v` (`0.1.0-beta.1`; `url` dựng từ `version`). `sha256` là SHA-256 của DMG, lấy từ `site/src/data/checksums.json` (khoá là số build) hoặc từ `shasum -a 256` trên DMG đã tải. Mọi trường khác giữ nguyên, trừ một lần: bản đầu tiên sau `v0.1.0-beta.2` đổi `url` từ `…/Dau-#{version}.dmg` sang `…/dau-#{version}.dmg` (D24).
 - **Khi chuyển sang Developer ID:** bản đã notarize thì bỏ `caveats` về Gatekeeper (`docs/internal/research/ReleaseSigning.md` mục 2.4).
 - **Kiểm trước khi đẩy:** `brew style` và `brew audit --cask` trên cask đã tap. Không dùng `--new`: nó đòi ngưỡng nổi bật và bản không phải pre-release của `homebrew/cask`, không áp cho tap riêng.
 - **Gỡ:** cask chỉ khai `app` (D37), nên `brew uninstall` không gỡ bộ gõ ở `~/Library/Input Methods`; `caveats` bảo người dùng chọn "Uninstall…" trong Dấu trước. Cask không có `zap`, vì cài đặt của người dùng thuộc luồng gỡ của app (D16).
@@ -319,7 +319,7 @@ Khi không có secret nào (hoặc khi dùng `--unsigned`), script vẫn chạy 
 
 - `DAU_OFFICIAL=NO`, nên bản này dùng biểu tượng bản phát triển và không có `SUFeedURL`, `SUPublicEDKey`; vì vậy Sparkle không khởi động.
 - App ký tạm (ad hoc) và không có Team ID, nên App Group bị từ chối (D24).
-- DMG có tên `Dau-<phiên bản>-dev-unsigned.dmg` (nếu không có tag thì là `Dau-dev-unsigned.dmg`) và không có appcast. Script vẫn ra `checksums.json` (khoá là số build, giá trị là SHA-256 của DMG không ký) để kiểm phần hợp nhất; đừng chép file này vào `site/`.
+- DMG có tên `dau-<phiên bản>-dev-unsigned.dmg` (nếu không có tag thì là `dau-dev-unsigned.dmg`) và không có appcast. Script vẫn ra `checksums.json` (khoá là số build, giá trị là SHA-256 của DMG không ký) để kiểm phần hợp nhất; đừng chép file này vào `site/`.
 
 Lệnh dưới chạy trên máy phát triển và không cần chứng chỉ; nó mất khoảng một phút và ghi vào `build/release/`:
 

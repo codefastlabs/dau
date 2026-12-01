@@ -37,7 +37,7 @@ Sổ này là nguồn chuẩn duy nhất cho mọi nguyên tắc (N) và quyết
 | [D21](#d21-gõ-tắt-phụ-âm) | Gõ tắt phụ âm | Gõ tắt phụ âm là tuỳ chọn Nâng cao, chỉ chạy khi kết thúc từ và khi kết quả hợp lệ. |
 | [D22](#d22-gõ-tắt-loại-trừ-z-f-w-j) | Gõ tắt loại trừ z, f, w, j | Hai tuỳ chọn gõ tắt phụ âm và cho phép z, f, w, j loại trừ nhau. |
 | [D23](#d23-w--qu-chỉ-ở-vni) | w → qu chỉ ở VNI | Với Telex, w đầu từ luôn là ư. |
-| [D24](#d24-tên-và-định-danh) | Tên và định danh | Trước người dùng, "Dấu" luôn viết có dấu, còn định danh kỹ thuật theo tên miền đảo. |
+| [D24](#d24-tên-và-định-danh) | Tên và định danh | Trước người dùng, "Dấu" luôn viết có dấu. Định danh kỹ thuật theo tên miền đảo, tên file tải về bắt đầu bằng `dau-`. |
 | [D25](#d25-nhận-diện) | Nhận diện | Chỉ bản phát hành mang biểu tượng chuẩn. |
 | [D26](#d26-gõ-đúp-phím-dấu) | Gõ đúp phím dấu | Gõ đúp phím dấu xoá dấu và khoá phím dấu tới hết từ hoặc tới khi ⌫ xoá chữ của phím gõ đúp. |
 | [D27](#d27-không-có-phím-gõ-nhanh-ơ-ư) | Không có phím gõ nhanh ơ, ư | `[` và `]` luôn là dấu câu. |
@@ -416,9 +416,12 @@ Gõ tắt w → qu chỉ có ở VNI. Với Telex, w ở đầu từ luôn là �
 
 - "Dấu" là tên thương hiệu, như "Phở". Ở mọi ngôn ngữ, tên vẫn viết là "Dấu", không dịch và không viết không dấu (`scripts/check-l10n/check.sh` chặn "Dau" trong chuỗi giao diện). Tên luôn có dấu ở mọi chỗ người dùng thấy: tên app, tên nguồn đầu vào ("Dấu – Tiếng Việt", trên macOS tiếng Anh là "Dấu – Vietnamese", D41), website và logo.
 - Bản không dấu "dau" chỉ dùng cho định danh kỹ thuật (bundle ID, tên target, repo, cask) và không bao giờ đứng một mình trước người dùng.
+- Tên file người dùng tải về hay lưu (DMG, dSYM, ảnh) cũng là định danh kỹ thuật. Tên đó viết chữ thường kebab-case và bắt đầu bằng `dau-` (`dau-0.1.0-beta.2.dmg`, `dau-vietqr.png`). Tên thương hiệu hiện ở tên ổ đĩa và tên app.
 - Tên miền là `dau.codefastlabs.com`. Định danh kỹ thuật theo tên miền đảo: app `com.codefastlabs.dau`, bộ gõ `com.codefastlabs.dau.inputmethod.Dau`, input mode `com.codefastlabs.dau.inputmethod.Dau.vi`, App Group `<Team ID>.com.codefastlabs.dau.shared`. Tên cask Homebrew là `dau`, trong tap `codefastlabs/homebrew-tap` (D6).
 - Mọi bản phải ký bằng một Team ID, vì App Group cần Team ID. Bản phát triển của người bảo trì và bản phát hành (tới khi chuyển sang Developer ID, D6) dùng Personal Team `M58DANM3ZP`.
 - Nếu Team ID của tài khoản Developer ID khác `M58DANM3ZP`, App Group đổi theo. App chủ mang cài đặt sang group mới một lần qua bản sao trong cài đặt riêng của nó, không đọc group cũ, vì từ macOS 15 đọc group của team khác làm macOS hỏi quyền (D7, ý "Chuyển danh tính ký"; [`ReleaseSigning.md`](internal/research/ReleaseSigning.md)).
+
+**Hệ quả đã chấp nhận:** `v0.1.0-beta.1` và `v0.1.0-beta.2` giữ tên file `Dau-…` cũ, vì appcast và cask đã trỏ vào chúng.
 
 **Vì sao:** "dau" đứng một mình dễ bị đọc thành "đau" hay "dầu". Bản ký ad-hoc bị macOS 27 từ chối App Group mà không báo gì, còn bản có Team ID, kể cả Personal Team miễn phí, dùng được App Group không cần hồ sơ cấp phép và không có hộp thoại.
 

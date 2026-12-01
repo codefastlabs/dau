@@ -41,7 +41,7 @@ item() { # version tag [channel]
   print -r -- "            <sparkle:version>$1</sparkle:version>
             <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
-            <enclosure url=\"https://github.com/codefastlabs/dau/releases/download/$2/Dau-${2#v}.dmg\" length=\"100\" type=\"application/octet-stream\" sparkle:edSignature=\"SIG$1==\"/>
+            <enclosure url=\"https://github.com/codefastlabs/dau/releases/download/$2/dau-${2#v}.dmg\" length=\"100\" type=\"application/octet-stream\" sparkle:edSignature=\"SIG$1==\"/>
         </item>"
 }
 wrap() { # items on stdin; no final newline, like generate_appcast

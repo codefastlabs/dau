@@ -62,8 +62,8 @@
 # Skipped there: signature, notarize, staple, DMG signature, appcast.
 # Signed Personal mode skips only the export, the DMG signature, notarize and staple.
 #
-# Output in --out: Dau-<version>.dmg (signed) or Dau-<version>-dev-unsigned.dmg,
-# Dau-<version>.dSYMs.zip, checksums.json (origin/main's site/src/data/checksums.json, "{}" without origin/main, plus
+# Output in --out: dau-<version>.dmg (signed) or dau-<version>-dev-unsigned.dmg,
+# dau-<version>.dSYMs.zip, checksums.json (origin/main's site/src/data/checksums.json, "{}" without origin/main, plus
 # "<sparkle:version>": "<SHA-256 of the DMG>"; made in both modes, published like the appcast), appcast/appcast.xml
 # (signed only: the site/appcast.xml of origin/main with this release added as a NEW item tagged
 # <sparkle:channel>beta</sparkle:channel> (generate_appcast --channel beta; D7: an item without the tag
@@ -282,9 +282,9 @@ if (( developer_id )); then
   chmod 600 "$notary_key_file"
   print -r -- "$DAU_NOTARY_KEY" > "$notary_key_file"
   log_step "Notarize Dau.app"
-  ditto -c -k --keepParent "$app" "$out/Dau-notarize.zip"
-  notarize "$out/Dau-notarize.zip"
-  command rm -f "$out/Dau-notarize.zip"
+  ditto -c -k --keepParent "$app" "$out/dau-notarize.zip"
+  notarize "$out/dau-notarize.zip"
+  command rm -f "$out/dau-notarize.zip"
   xcrun stapler staple "$app" >/dev/null
   log_ok "Dau.app đã notarize và staple"
 else
@@ -300,10 +300,10 @@ DAU_SPARKLE_PUBLIC_KEY=${DAU_SPARKLE_PUBLIC_KEY-} "${check[@]}" || log_die "Bả
 # --- DMG ---------------------------------------------------------------------
 dmg_suffix=""
 if (( ! signed )); then
-  # Without a tag file_version is already "dev": Dau-dev-unsigned, not Dau-dev-dev-unsigned.
+  # Without a tag file_version is already "dev": dau-dev-unsigned, not dau-dev-dev-unsigned.
   [[ $file_version == dev ]] && dmg_suffix=-unsigned || dmg_suffix=-dev-unsigned
 fi
-dmg_name=Dau-$file_version$dmg_suffix.dmg
+dmg_name=dau-$file_version$dmg_suffix.dmg
 dmg=$out/$dmg_name
 log_step "Dựng DMG: $dmg_name"
 staging=$out/dmg-root
@@ -387,7 +387,7 @@ trap cleanup EXIT
 detach
 
 # --- dSYM --------------------------------------------------------------------
-dsyms=$out/Dau-$file_version.dSYMs.zip
+dsyms=$out/dau-$file_version.dSYMs.zip
 ditto -c -k --keepParent "$archive/dSYMs" "$dsyms"
 log_ok "dSYM đã lưu: ${dsyms:t}"
 

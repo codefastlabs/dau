@@ -2,7 +2,7 @@
 # Promotes the last beta of a version to its stable release: a draft GitHub release for vX.Y.Z with the beta's DMG and dSYMs and the promoted appcast (D7).
 # Side effects: builds (downloads the beta's assets into build/); unless --dry-run also: changes GitHub (creates a draft release)
 # The stable release is the binary of the last beta, unchanged and not rebuilt (like an Apple
-# release candidate): same DMG, same signature, same stapled notarization ticket, same CFBundleVersion. Only the file name changes (Dau-X.Y.Z-beta.N.dmg -> Dau-X.Y.Z.dmg),
+# release candidate): same DMG, same signature, same stapled notarization ticket, same CFBundleVersion. Only the file name changes (dau-X.Y.Z-beta.N.dmg -> dau-X.Y.Z.dmg),
 # which the DMG signature and the ticket do not cover (they are over the contents, checked below
 # with codesign, stapler and spctl on the renamed file; the signature type is read from the Dau.app inside,
 # because the DMG of a Personal Team beta is not signed). Only a Developer ID, notarized beta can be
@@ -28,7 +28,7 @@
 #     --out      download directory (default build/promote; wiped first, must be inside build/).
 # Before anything it runs check-release-gate.sh: the commit must be on origin/main and have passed the
 # Test workflow. Needs the GitHub CLI (gh), logged in (GH_TOKEN on CI), and the tags and origin/main fetched.
-# Output in --out: Dau-X.Y.Z.dmg, Dau-X.Y.Z.dSYMs.zip, appcast-before.xml (copy of origin/main's), appcast.xml,
+# Output in --out: dau-X.Y.Z.dmg, dau-X.Y.Z.dSYMs.zip, appcast-before.xml (copy of origin/main's), appcast.xml,
 # checksums-before.json (copy of origin/main's), checksums.json (the same plus the beta's entry if it was missing; the
 # entry must equal the SHA-256 of the renamed DMG, else the script stops). checksums.json is attached to the draft like appcast.xml.
 # The draft is not a pre-release; publishing it and the Homebrew cask: docs/internal/Releasing.md.
@@ -73,11 +73,11 @@ state=$(gh release view "$beta" --json isDraft,isPrerelease --jq '"\(.isDraft) \
 
 # --- download, rename --------------------------------------------------------------
 rm -rf "$out"; mkdir -p "$out"
-gh release download "$beta" --dir "$out" --pattern "Dau-*.dmg" --pattern "Dau-*.dSYMs.zip"
-src_dmg=(${out}/Dau-*.dmg(N)) src_dsyms=(${out}/Dau-*.dSYMs.zip(N))
+gh release download "$beta" --dir "$out" --pattern "dau-*.dmg" --pattern "dau-*.dSYMs.zip"
+src_dmg=(${out}/dau-*.dmg(N)) src_dsyms=(${out}/dau-*.dSYMs.zip(N))
 (( ${#src_dmg} == 1 && ${#src_dsyms} == 1 )) || log_die "$beta cần đúng một DMG và một dSYM; có ${#src_dmg} và ${#src_dsyms}."
 [[ $src_dmg[1] != *-unsigned.dmg ]] || log_die "${src_dmg[1]:t} là bản không ký, không quảng bá."
-dmg=$out/Dau-$version.dmg dsyms=$out/Dau-$version.dSYMs.zip
+dmg=$out/dau-$version.dmg dsyms=$out/dau-$version.dSYMs.zip
 mv "$src_dmg[1]" "$dmg"; mv "$src_dsyms[1]" "$dsyms"
 log_ok "Đã tải ${beta} và đổi tên: ${dmg:t}, ${dsyms:t}"
 

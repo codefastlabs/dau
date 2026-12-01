@@ -20,7 +20,7 @@ const chipAmounts = [20_000, 50_000, 100_000, 200_000] as const;
 const maxAmountTextLength = maxAmountDigits + 4;
 
 const pngPixels = 1024;
-const pngFileName = "Dau-VietQR.png";
+const pngFileName = "dau-vietqr.png";
 
 function moneyFormat(locale: Locale) {
   return new Intl.NumberFormat(locale === "vi" ? "vi-VN" : "en-US");
