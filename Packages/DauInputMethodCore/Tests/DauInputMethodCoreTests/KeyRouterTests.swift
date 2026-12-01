@@ -43,13 +43,13 @@ struct KeyRouterTests {
         #expect(route(0x4C, "\u{03}") == .endWord)
     }
 
-    @Test("arrows, Esc, navigation and function keys only reset (D4)")
+    @Test("arrows, Esc, navigation and function keys only reset (D4); those that move the caret say so")
     func navigation() {
-        #expect(route(0x7B, "\u{F702}", [.function, .numericPad]) == .ignore)
-        #expect(route(0x7E, "\u{F700}", [.function, .numericPad]) == .ignore)
+        #expect(route(0x7B, "\u{F702}", [.function, .numericPad]) == .move)
+        #expect(route(0x7E, "\u{F700}", [.function, .numericPad]) == .move)
         #expect(route(0x35, "\u{1B}") == .ignore)
         #expect(route(0x75, "\u{F728}", .function) == .ignore)
-        #expect(route(0x73, "\u{F729}", .function) == .ignore)
+        #expect(route(0x73, "\u{F729}", .function) == .move)
         // F5 has no dedicated route: its private-use character resets.
         #expect(route(0x60, "\u{F708}", .function) == .ignore)
     }

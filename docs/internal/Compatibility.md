@@ -2,11 +2,11 @@
 
 Tài liệu này ghi Dấu gõ đúng hay sai trong từng ứng dụng, ở nhịp nào và vì sao, cùng các giới hạn còn lại và cách thử. Người bảo trì đọc khi đổi nhãn "Đề xuất" hay đo lại một ứng dụng; agent đọc khi sửa lỗi gõ ở một app. Mọi số đo được lấy trên máy M1 (M1 Pro), macOS 27.2, trừ các lượt trên máy M3 Max (Chrome khi trang bận, phím dồn ở Chrome và Firefox, 10/11/2026). Ô nào chưa thử thì để trống, không điền bằng phỏng đoán. Đây không phải lời hứa (N5 (Chỉ hứa điều đã kiểm chứng)); trang web chỉ dùng kết quả theo [`docs/internal/Website.md`](Website.md).
 
-## Hiện trạng (23/11/2026)
+## Hiện trạng (01/12/2026)
 
 Tiêu chí của nhãn "Đề xuất" nằm ở D13 (Gạch chân là đường lui cuối cùng). Nhịp là khoảng cách giữa hai phím khi tự gõ. Gửi cả chuỗi một lần (0 ms) không phải tốc độ gõ thật, nên không là tiêu chí. Chi tiết và điều kiện đo nằm ở mục 5.
 
-Dưới tải nặng (`scripts/selftest/load/heavy.sh`, 22/11/2026, sau khi Dấu tự chèn ký tự, một lượt, máy M3 Max), chữ đúng ở mọi ô của Dấu ở Safari, Chrome và VS Code. Thời gian mỗi phím cùng bộ nhớ đều đạt ngưỡng D42 (Ngưỡng hiệu năng). Số chi tiết nằm ở nhật ký [`docs/internal/history/LogM7.md`](history/LogM7.md) ngày 22/11.
+Dưới tải nặng (`scripts/selftest/load/heavy.sh`, 22/11/2026, sau khi Dấu tự chèn ký tự, một lượt, máy M3 Max), chữ đúng ở mọi ô của Dấu ở Safari, Chrome và VS Code. Thời gian mỗi phím cùng bộ nhớ đều đạt ngưỡng D42 (Ngưỡng hiệu năng). Số chi tiết nằm ở nhật ký [`docs/internal/history/LogM7.md`](history/LogM7.md) ngày 22/11. Lượt ngày 01/12/2026 (13:09–13:17, máy M1 Pro, macOS 27.2.1, bản Debug có chờ sau phím di chuyển, tải trung bình 1 phút lúc bắt đầu 4,83) cũng đạt: chữ đúng ở mọi ô, p50 thời gian thay 0,73–1,80 ms, p99 4,3–15,2 ms, bộ nhớ cao nhất 62 MB. Telex của Apple dưới tải cũng ra chữ giống lúc rảnh. Câu của bài này không có ⌫ hay phím di chuyển, nên không phím nào phải chờ.
 
 | Ứng dụng | Thay tại chỗ | Gạch chân | Nhãn "Đề xuất" |
 |---|---|---|---|
@@ -331,6 +331,12 @@ Cursor là một app với một bundle ID, nhưng có hai kiểu cửa sổ. C�
     - `gdocs`: 3/3 lượt ra "Xin chaò bạn", giống đối chứng không có ⇱ (3/3).
     - `wordweb`: đúng 3/3.
     - Safari trang bận (`safari --busy 300:1000 --delay 10`, câu "Xem⇱Xin chaof banj, hoom nay raats vui " ra "Xin chào bạn, hôm nay rất vui "): ở 3/6 lượt, câu trả lời của D20 có vùng chọn và chữ đúng 3/3; ở lượt 1 phím kế tiếp chờ 2,9 ms tới khi Safari áp phím đi thẳng. Ở 3/6 lượt còn lại, câu trả lời của D20 là `(3, 0)`, tức trang chưa áp ⇧⌥←, và chữ ra "XemXin chào bạn, hôm nay rất vui". Đường đó không có vùng chọn nên mã không đổi. Cùng câu ở nhịp người gõ (`--delay 80 --jitter 30 --word-pause 250`) với bản Release `2a71ffe` cũng ra "XemXin…" 1/3 lượt (16:33). Trang rảnh, nhịp 10 ms: đúng 1/1.
+  - **Đã sửa** theo N3, ý "Ngoại lệ sau phím di chuyển chưa áp" (01/12/2026, 12:47–12:54, máy M1 Pro, macOS 27.2.1, Safari 27.2, Chrome 158.0.8127.88). Hai bản Debug cài xen kẽ qua từng lượt bằng `scripts/dev/install-app.sh --debug --no-build`: bản của `99a52a3` (đối chứng) và bản của cây làm việc trên đó kèm bản sửa. Lệnh: `scripts/selftest/typing/run.sh --busy 300:1000 --delay 10 --keys "Xem⇱Xin chaof banj, hoom nay raats vui " --expect "Xin chào bạn, hôm nay rất vui " safari`. Kết quả:
+    - Bản `99a52a3`: sai 2/3, ra "XemXin chào bạn, hôm nay rất vui", như lỗi đã ghi ở ý trên.
+    - Bản sửa: đúng 6/6, phím "X" sau ⇧⌥← luôn thấy vùng chọn `(0, 3)` và đi thẳng để Safari gõ đè (kind `overtype`). Ở 3/6 lượt, câu trả lời đầu của "X" còn là vị trí trước ⇧⌥← và "X" chờ một lần hỏi, 3,1–6,0 ms. Ở 3/6 lượt còn lại, câu trả lời đầu đã có vùng chọn. Khi đó phím "i" sau đó chờ phím gõ đè 2,9–5,6 ms như trước. Ở nhịp người gõ (`--delay 80 --jitter 30 --word-pause 250`, trang bận) đúng 2/2 và không phím nào phải chờ.
+    - Đối chứng Telex của Apple, trang bận, nhịp 10 ms: đúng 1/1, nên ô đo hợp lệ.
+    - Chrome trang bận, nhịp 10 ms, cùng bản sửa: đúng 2/2, không phím nào phải chờ (Chrome đã báo vùng chọn ở câu trả lời đầu).
+    - Với luật "Chỉ chờ khi có ích" thêm vào sau đó (13:07–13:09, bản Debug có luật đó, trừ bước cuối nêu ở cuối ý này): Safari trang bận đúng 3/3 với câu trên và 2/2 với câu `edit` (có ⌫); mỗi lần chờ một lần hỏi, 2,7–4,8 ms, không lần nào hết hạn. Chrome trang bận đúng 2/2 với câu trên và 2/2 với câu `edit`, không phím nào phải chờ, nên lượt này chưa lần nào kích hoạt luật đó trên Chrome thật. Test đơn vị `MoveKeyTests` kiểm luật đó. Bản đo chưa có bước cuối của luật, tức lần chờ sau phím di chuyển hết hạn thì không tính. Bước đó chỉ đổi kết quả khi một lần chờ hết hạn, mà lượt này không có lần nào.
 
 ### 5.11 Zed, Xcode, Antigravity, Obsidian, Notion
 
@@ -396,7 +402,6 @@ Các mục dưới đây làm sau beta đầu tiên: người thử báo lỗi t
 - Các ứng dụng chưa đo (mục 3) là Arc, Brave, JetBrains IDE trừ WebStorm, iTerm2, Warp, Zalo, Messenger (web), Telegram Desktop, Discord, Slack, Microsoft Teams, Word, Excel, PowerPoint, Pages, Numbers, Keynote, Google Sheets, Messages, Spotlight, Finder, Figma, Raycast, Alfred và phần còn lại của Mail. Các ứng dụng Electron đáng thử thêm là Claude (`com.anthropic.claudefordesktop`), GitHub Desktop (`com.github.GitHubClient`) và Postman (`com.postmanlabs.mac`); ngoài ra còn Zoom (`us.zoom.xos`).
 - VS Code khi app bận chưa được đo.
 - Với Google Docs (Chrome và Safari), cần tìm cách sửa khi trước con trỏ bộ gõ chỉ thấy một ký tự (mục 5.10; các đường đã xét nằm ở [`docs/internal/research/WebEditorInput.md`](research/WebEditorInput.md) mục 10). Sửa nhiều bước và gửi thẳng vùng thay rộng hơn đều đã đo và không được (mục 10.6 của file đó).
-- Safari trang bận: phím gõ ngay sau một phím chọn chữ đi thẳng (⇧⌥←) mà trang chưa áp thì không thấy vùng chọn, nên gõ tiếp sau chữ thay vì thay nó ("XemXin" 3/6 lượt ở nhịp 10 ms, 1/3 ở nhịp người gõ; mục 5.10). Cùng loại với ⌫ chưa áp (N3), nhưng phím chọn chữ chưa có cách chờ.
 - Click reset và mũi tên reset chưa được đo cho phần lớn ứng dụng (mũi tên reset theo D4 × D20).
 - Trình soạn thảo WebStorm mất khôi phục D4 vì Dấu bị reset sau mỗi phím (mục 5.9). Số đo có trước khi Dấu tự chèn ký tự và chưa đo lại. Bước kế tiếp và các ca còn đáng đo (Return sau từ cần khôi phục, nhịp 30 ms) nằm ở [`docs/internal/research/JetBrainsInput.md`](research/JetBrainsInput.md) mục 5.
 - Ở Chrome, "vieetj" giữ nguyên trong thanh địa chỉ tab mới và chưa tái hiện được.

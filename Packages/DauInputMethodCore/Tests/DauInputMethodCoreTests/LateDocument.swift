@@ -333,7 +333,7 @@ final class LateDocument: InPlaceClient {
             let n = inserts
             insertText("\n", replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
             inserts = n
-        case .ignore:
+        case .ignore, .move:
             break
         }
     }

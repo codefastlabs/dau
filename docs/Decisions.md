@@ -82,6 +82,8 @@ Khi đang gõ, Dấu gọi vào ứng dụng đích ít nhất có thể.
 - Dấu chỉ đọc chữ trước con trỏ khi một quyết định cho phép, mỗi trường hợp một lần. Đó là lệch vị trí, từ đã hết hợp lệ (D11) và phím đầu khi chưa biết chữ trước con trỏ (D20).
 - **Ngoại lệ sau ⌫ chưa áp:** phím đến trong hạn chờ ngay sau một ⌫ đi thẳng mà Dấu biết chữ bị xoá thì hỏi `selectedRange`, kể cả phím Dấu tự chèn. Nếu câu trả lời đầu là vị trí con trỏ trước khi ⌫ áp (theo hệ vị trí đang dùng, D11), Dấu hỏi lại tới khi app áp xong ⌫ hoặc hết hạn 20 ms, rồi xử lý phím như thường, kể cả một lần đọc chữ nếu đường đó cần. Hết hạn thì Dấu xử lý như khi không chờ. Không có ngoại lệ theo app.
 - **Ngoại lệ gõ đè vùng chọn:** khi lần hỏi của D20 cho thấy ô có vùng chọn (độ dài lớn hơn 0) và engine để nguyên phím, phím đó đi thẳng để app tự thay vùng chọn. Phím kế tiếp đến trong hạn chờ thì hỏi `selectedRange` và chờ app áp phím đó, như sau ⌫. Khi D20 tắt, Dấu không hỏi nên không biết có vùng chọn. Phím đầu mà engine đổi chữ vẫn do Dấu chèn. Không có ngoại lệ theo app.
+- **Ngoại lệ sau phím di chuyển chưa áp:** phím đến trong hạn chờ ngay sau một phím di chuyển con trỏ hay vùng chọn (mũi tên, Home, End, Page Up, Page Down, kèm mọi phím bổ trợ) thì hỏi `selectedRange` và chờ như sau ⌫, nếu Dấu biết vị trí con trỏ trước phím đó. Dấu không biết trước phím di chuyển đưa con trỏ tới đâu, nên Dấu coi mọi câu trả lời khác vị trí ấy là app đã áp phím. Không có ngoại lệ theo app.
+- **Chỉ chờ khi có ích:** khi một lần chờ ⌫ hay chờ phím gõ đè vùng chọn hết hạn mà câu trả lời không đổi lần nào, Dấu thôi chờ ở client đó tới lần kích hoạt sau, ở cả ba ngoại lệ chờ trên. Lần chờ sau phím di chuyển không tính, vì phím đó có thể không dời con trỏ.
 
 **Vì sao:** `insertText(_:replacementRange:)` cần vị trí của từ trong chữ ô nhận đang giữ (tài liệu Apple của `NSTextInputClient`), mà cộng dồn vị trí thì không biết lúc app tự sửa chữ hay con trỏ đi chỗ khác.
 
@@ -90,6 +92,10 @@ Khi đang gõ, Dấu gọi vào ứng dụng đích ít nhất có thể.
 **Vì sao ngoại lệ sau ⌫ chưa áp:** WebKit giữ cả ⌫ trong hàng đó, nên khi trang bận, phím ngay sau ⌫ có thể tới trước lúc ⌫ áp. Hạn chờ bằng ngưỡng p99 của D42, vì ở Chrome mọi lần chờ đều hết hạn.
 
 **Vì sao ngoại lệ gõ đè vùng chọn:** Google Docs trên Safari áp sai ký tự bộ gõ chèn khi có vùng chọn, còn phím đi thẳng thì đúng.
+
+**Vì sao ngoại lệ sau phím di chuyển chưa áp:** WebKit giữ cả phím di chuyển trong hàng phím. Khi trang bận, ký tự Dấu chèn ngay sau ⇧⌥← tới trang trước lúc trang tạo vùng chọn, nên ký tự đó nằm sau chữ thay vì thay chữ đã chọn.
+
+**Vì sao chỉ chờ khi có ích:** Chrome trả lời từ bộ đệm không cập nhật trong lúc bộ gõ chặn phím. Vì vậy mọi lần chờ ở Chrome đều hết hạn và chỉ cộng 20 ms vào phím, bằng đúng ngưỡng p99 của D42.
 
 **Xem thêm:** bảng phím nào hỏi gì ở [`Architecture.md`](internal/Architecture.md) mục "Vị trí thay chữ"; số đo ở [`Compatibility.md`](internal/Compatibility.md) mục 5.1, 5.10; [nhật ký N3](internal/history/DecisionsLog.md#n3-ít-lời-gọi-vào-ứng-dụng-đích); chi phí `selectedRange` ở [nhật ký, mục "Vị trí thay chữ"](internal/history/DecisionsLog.md#vị-trí-thay-chữ-câu-hỏi-ab).
 

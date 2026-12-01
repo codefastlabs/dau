@@ -3,9 +3,13 @@ import Carbon
 
 /// What the controller does with one key-down event, decided from the event fields only.
 public enum KeyRoute: Equatable {
-    /// Reset the engine and let the app handle the key: ⌘/⌃/⌥ shortcuts, arrows, Esc,
-    /// navigation and function keys, dead keys, multi-character events (D4, D18).
+    /// Reset the engine and let the app handle the key: ⌘/⌃/⌥ shortcuts, Esc, function
+    /// keys, dead keys, multi-character events (D4, D18).
     case ignore
+    /// As `ignore`, for a key that moves the caret or the selection: arrows, Home, End,
+    /// Page Up, Page Down, with any modifier. The next key may wait for the app to apply
+    /// it (N3 "Ngoại lệ sau phím di chuyển chưa áp").
+    case move
     /// Delete key: `VietEngine.backspace()` (D32). 0x7F is never fed to `handle`.
     case backspace
     /// Return, Tab, keypad Enter: `VietEngine.endWord()`, then the app handles the key
@@ -39,14 +43,19 @@ public enum KeyRouter {
     ///   - characters: `NSEvent.characters`, read only for key-down events (it throws for
     ///     other event types). nil or empty for dead keys.
     public static func route(keyCode: UInt16, modifiers: NSEvent.ModifierFlags, characters: String?) -> KeyRoute {
+        switch keyCode {
+        case keyHome, keyEnd, keyPageUp, keyPageDown, keyLeft, keyRight, keyDown, keyUp:
+            return .move
+        default:
+            break
+        }
         if !modifiers.intersection(shortcutModifiers).isEmpty { return .ignore }
         switch keyCode {
         case keyDelete:
             return .backspace
         case keyReturn, keyTab, keyKeypadEnter:
             return .endWord
-        case keyEscape, keyForwardDelete, keyHome, keyEnd, keyPageUp, keyPageDown,
-             keyLeft, keyRight, keyDown, keyUp:
+        case keyEscape, keyForwardDelete:
             return .ignore
         default:
             break

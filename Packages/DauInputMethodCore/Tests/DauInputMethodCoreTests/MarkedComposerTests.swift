@@ -42,7 +42,7 @@ private final class FakeApp: MarkedTextClient {
         case .character(let c): document.unicodeScalars.append(c)
         case .backspace: if !document.isEmpty { document.removeLast() }
         case .endWord: document += "⏎"
-        case .ignore: break
+        case .ignore, .move: break
         }
     }
 }
@@ -308,7 +308,7 @@ struct MarkedComposerTests {
             apply(engine.endWord()) {}
             engine.reset()
             screen.append("⏎")
-        case .ignore:
+        case .ignore, .move:
             engine.reset()
         }
     }

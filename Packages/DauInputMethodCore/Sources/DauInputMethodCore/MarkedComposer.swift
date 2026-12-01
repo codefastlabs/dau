@@ -73,7 +73,7 @@ public struct MarkedComposer {
     /// One key in underline mode.
     public mutating func handle(_ route: KeyRoute, engine: inout VietEngine, client: some MarkedTextClient) -> Outcome {
         switch route {
-        case .ignore:
+        case .ignore, .move:
             // D4: arrows, Esc, shortcuts end the word without restoring it; what is shown
             // is committed as is, then the app gets the key.
             let call = commit(engine: &engine, client: client)

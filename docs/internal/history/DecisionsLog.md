@@ -74,6 +74,7 @@ Nhật ký thay đổi của `docs/Decisions.md`, đọc khi cần biết một 
 >
 > **Xem thêm:** bảng phím nào hỏi gì ở [`docs/internal/Architecture.md`](../Architecture.md) mục "Vị trí thay chữ"; chi phí đo được của `selectedRange` ở [`docs/internal/history/DecisionsLog.md`](#nhật-ký-sổ-quyết-định) mục "Vị trí thay chữ".
 
+- 01/12/2026: thêm ý "Ngoại lệ sau phím di chuyển chưa áp" và ý "Chỉ chờ khi có ích", mỗi ý một đoạn "Vì sao"; người bảo trì chọn mở rộng ngoại lệ chờ sang phím di chuyển và chọn chữ, với điều kiện không chờ ở app có câu trả lời không đổi trong lúc bộ gõ chặn. Lý do: ở Safari trang bận, nhịp 10 ms, câu "Xem⇱Xin chaof banj, hoom nay raats vui " ra "XemXin…" 2/3 lượt với bản `99a52a3` (26/11: 3/6 ở nhịp 10 ms và 1/3 ở nhịp người gõ). Bản có ngoại lệ đúng 6/6, rồi 3/3 với luật "chỉ chờ khi có ích"; mỗi lần chờ một lần hỏi, 2,7–6,0 ms. Chrome trang bận đúng 4/4 và không phải chờ. Ở Chrome, mọi lần chờ ⌫ đo ngày 22/11 đều hết hạn, nên luật "chỉ chờ khi có ích" áp cho cả ba ngoại lệ chờ. Số đo ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.10.
 
 ### N4. Không tự đổi cài đặt hệ thống
 

@@ -183,7 +183,7 @@ final class DauInputController: IMKInputController {
         var result = KeyResult(consumed: outcome.consumed)
         switch outcome.call {
         case .none:
-            if case .ignore = route { result.kind = .reset }
+            if route == .ignore || route == .move { result.kind = .reset }
         case .setMarkedText:
             result.kind = .mark
         case .insertText:

@@ -69,8 +69,9 @@ public struct InPlaceComposer {
     /// followed caret, not the app's answer, and no answer on time (`replace`).
     private var readProvedLate = false
 
-    /// A key less than this after a ⌫ or a key over a selection may wait for the app to apply
-    /// it (N3 "Ngoại lệ sau ⌫ chưa áp", "Ngoại lệ gõ đè vùng chọn"). Not tuned by
+    /// A key less than this after a ⌫, a key over a selection or a key that moves the caret
+    /// may wait for the app to apply it (N3 "Ngoại lệ sau ⌫ chưa áp", "Ngoại lệ gõ đè vùng
+    /// chọn", "Ngoại lệ sau phím di chuyển chưa áp"). Not tuned by
     /// measurement: it only bounds which keys are armed, and only an answer from before that
     /// key makes a key wait.
     static let backspaceWaitWindow: TimeInterval = 0.3
@@ -88,15 +89,22 @@ public struct InPlaceComposer {
     private var caretBeforeLastDeletion: Int?
     /// The previous key overtyped a selection and went to the app (`passOverSelection`).
     private var overtypeNotApplied: KeyNotApplied?
+    /// The previous key moved the caret or the selection and went to the app (`KeyRoute.move`).
+    private var moveNotApplied: KeyNotApplied?
     /// Set for the current key's first `selectedRange` (`askSelection`): a key the app may
     /// not have applied yet.
     private var armedBackspaceWait: KeyNotApplied?
+    /// A wait for a key that changes the answer (⌫, a key over a selection) ran out with the
+    /// same answer at every ask on this client: its answers do not change while the input
+    /// method holds a key (Chrome's cache), so no key waits on it until the next activation
+    /// (N3 "Chỉ chờ khi có ích").
+    private var answersStillWhileWaiting = false
 
     /// A key that went to the app: the app's answer while it still holds the key, and once
-    /// it has applied it.
+    /// it has applied it (nil: any other answer, where the key's effect is the app's).
     struct KeyNotApplied {
         var pending: NSRange
-        var applied: NSRange
+        var applied: NSRange?
     }
 
     /// What waiting for a ⌫ did on this key (Debug perf log, tests).
@@ -105,7 +113,7 @@ public struct InPlaceComposer {
         public internal(set) var asks: Int
         /// Seconds from the first pause to the end of the last ask (`waitClock`).
         var waited: TimeInterval
-        /// The app answered with the ⌫ applied; false: the limit ran out, or it answered some
+        /// The app answered with the key applied; false: the limit ran out, or it answered some
         /// other position, taken as is.
         public internal(set) var applied: Bool
     }
@@ -285,6 +293,7 @@ public struct InPlaceComposer {
         undidMarkLetters = nil
         caretBeforeLastDeletion = nil
         overtypeNotApplied = nil
+        moveNotApplied = nil
     }
 
     /// A click (or any non-key event that moves the caret) at `time`.
@@ -292,6 +301,7 @@ public struct InPlaceComposer {
         if let time { lastEventTime = time }
         caretBeforeLastDeletion = nil  // the click came between the ⌫ and the next key
         overtypeNotApplied = nil
+        moveNotApplied = nil
     }
 
     /// New activation (or another client): the client may give text again.
@@ -301,6 +311,8 @@ public struct InPlaceComposer {
         produced = nil
         caretBeforeLastDeletion = nil
         overtypeNotApplied = nil
+        moveNotApplied = nil
+        answersStillWhileWaiting = false
     }
 
     // MARK: - Keys
@@ -378,8 +390,14 @@ public struct InPlaceComposer {
 
         switch route {
         case .ignore:
-            // D4: shortcuts, arrows, Esc only reset; nothing is restored.
+            // D4: shortcuts, Esc only reset; nothing is restored.
             reset(engine: &engine)
+            return Outcome(kind: .reset)
+        case .move:
+            // D4, as `ignore`. The app may apply the key after this composer's next call.
+            let caret = tracker.followed.caret
+            reset(engine: &engine)
+            moveNotApplied = caret.map { KeyNotApplied(pending: NSRange(location: $0, length: 0), applied: nil) }
             return Outcome(kind: .reset)
         case .backspace:
             return handleBackspace(lastProduced: lastProduced, engine: &engine)
@@ -392,7 +410,8 @@ public struct InPlaceComposer {
 
     /// Arms the wait of N3 "Ngoại lệ sau ⌫ chưa áp" when this key came less than
     /// `backspaceWaitWindow` after a ⌫ whose deleted text the tracker still holds at the
-    /// followed caret, or after a key over a selection ("Ngoại lệ gõ đè vùng chọn"). The
+    /// followed caret, after a key over a selection ("Ngoại lệ gõ đè vùng chọn"), or after a
+    /// key that moved the caret from the followed one ("Ngoại lệ sau phím di chuyển chưa áp"). The
     /// key's first `selectedRange` disarms it.
     private mutating func armBackspaceWait(sinceLast: TimeInterval?) {
         keyWait = nil
@@ -408,8 +427,13 @@ public struct InPlaceComposer {
         if let overtype = overtypeNotApplied, let sinceLast, sinceLast >= 0, sinceLast < Self.backspaceWaitWindow {
             armedBackspaceWait = overtype
         }
+        if let move = moveNotApplied, let sinceLast, sinceLast >= 0, sinceLast < Self.backspaceWaitWindow {
+            armedBackspaceWait = move
+        }
+        if answersStillWhileWaiting { armedBackspaceWait = nil }
         caretBeforeLastDeletion = nil
         overtypeNotApplied = nil
+        moveNotApplied = nil
     }
 
     /// Hands the produced word to this key, its last one; a character right after the one ⌫
@@ -1129,7 +1153,9 @@ public struct InPlaceComposer {
             if answer != pending { break }
         }
         keyWait = BackspaceWait(asks: asks, waited: client.waitClock - start,
-                                applied: answer == wait.applied)
+                                applied: wait.applied.map { answer == $0 } ?? (answer != pending))
+        // Only a key known to change the answer tells: a move key may leave the caret where it was.
+        if answer == pending, wait.applied != nil { answersStillWhileWaiting = true }
         return answer
     }
 
