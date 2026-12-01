@@ -108,7 +108,7 @@ remind_release() {
   [[ "$INSTALLED_DEBUG" == 1 ]] || return 0
   INSTALLED_DEBUG=0
   log_warn "Dấu.app và bộ gõ đang cài là bản Debug (do --install)."
-  log_hint "Cài lại bản dùng hằng ngày: scripts/dev/install-app.sh --no-build"
+  log_hint "Trả bộ gõ về bản đã cài trước lần chạy (nếu là bản Release thì dùng scripts/dev/install-app.sh --no-build)."
 }
 cleanup() { restore_typing_method; restore_source; remind_release; }
 trap cleanup EXIT
