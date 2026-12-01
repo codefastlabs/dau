@@ -37,13 +37,13 @@ final class DauInputController: IMKInputController {
     private var sourceObserver: InputSourceObserver?
     /// Quit request from the host app (main.swift), see `startObservingQuit`.
     private var quitObserver: NSObjectProtocol?
-    /// When IMK last activated this controller (`ProcessInfo.systemUptime`).
+    /// When this controller was last activated (`ProcessInfo.systemUptime`).
     private var activatedAt: TimeInterval = 0
     /// Identity of the last client proxy seen, to reset when the client changes.
     private var clientID: ObjectIdentifier?
-    /// Bundle ID of the client app, for perf logs and per-app rules (D13); read once
-    /// at activation, never while typing (N3).
-    private var clientApp = "?"
+    /// Whether the activation work has run, and the client app it read.
+    private var activation = ClientActivation()
+    private var clientApp: String { activation.app }
     private let perf = PerfLog()
     /// Underline mode (D13) for the current client: the word is marked text, committed
     /// at its end. Decided at activation and on settings changes, never per key.
@@ -113,6 +113,7 @@ final class DauInputController: IMKInputController {
             perf.note("client-not-text-input", app: clientApp)
             return false
         }
+        if activation.keyNeedsActivation { activate(sender, cause: .firstKey) }
         noteClient(sender)
 
         // `characters` throws for non-key events; the type was checked above (D18).
@@ -264,12 +265,18 @@ final class DauInputController: IMKInputController {
 
     override func activateServer(_ sender: Any!) {
         super.activateServer(sender)
-        // A client uses this process: a user launch must not quit it (main.swift).
-        NotificationCenter.default.post(name: .dauClientActivated, object: nil)
-        outsideKey { [self] in activate(sender) }
+        outsideKey { [self] in activate(sender, cause: .server) }
     }
 
-    private func activate(_ sender: Any?) {
+    private enum ActivationCause {
+        case server
+        /// A key reached a controller IMK never activated (`ClientActivation`).
+        case firstKey
+    }
+
+    private func activate(_ sender: Any?, cause: ActivationCause) {
+        // A client uses this process: a user launch must not quit it (main.swift).
+        NotificationCenter.default.post(name: .dauClientActivated, object: nil)
         resetComposition(client: sender)
         activatedAt = ProcessInfo.processInfo.systemUptime
         // The source this activation is for: a change notification compares with it.
@@ -280,12 +287,15 @@ final class DauInputController: IMKInputController {
         startObservingQuit()
         // D18: a nil sender must not keep the previous app's ID (and its underline rule).
         clientID = sender.map { ObjectIdentifier($0 as AnyObject) }
-        clientApp = clientBundleID(sender)
+        readClientApp(sender)
         // Catch up on anything missed while no observer was registered (or if the
         // registration failed). One small JSON decode per activation, not per key.
         // After `clientApp` is known, so the app's underline rule applies (D13).
         apply(SettingsStore.inputMethod.load())
-        perf.note("activate", app: clientApp)
+        switch cause {
+        case .server: perf.note("activate", app: clientApp)
+        case .firstKey: perf.note("activate-first-key", app: clientApp)
+        }
         #if DEBUG
         // D8: Debug only. Release logs nothing per activation, not even without the app:
         // when focus went to an app (and to one in underline mode) is typing metadata.
@@ -295,16 +305,14 @@ final class DauInputController: IMKInputController {
         #endif
     }
 
-    /// The client app's bundle ID, read once at activation. Chrome sometimes activates
-    /// the input method through a client whose `bundleIdentifier()` is nil (seen in
-    /// Chrome; its per-app rule would not apply); the frontmost app is the one receiving
-    /// keys, so it stands in. "?" if neither is known (D18).
-    private func clientBundleID(_ sender: Any?) -> String {
-        if let id = (sender as? IMKTextInput)?.bundleIdentifier(), !id.isEmpty { return id }
-        let frontmost = onMain { NSWorkspace.shared.frontmostApplication?.bundleIdentifier } ?? nil
-        guard let frontmost, !frontmost.isEmpty else { return "?" }
-        perf.note("client-bundle-id-frontmost", app: frontmost)
-        return frontmost
+    /// One `bundleIdentifier()` call per activation (N3); `ClientActivation` picks the app.
+    private func readClientApp(_ sender: Any?) {
+        activation.activate(
+            clientBundleID: { (sender as? IMKTextInput)?.bundleIdentifier() },
+            frontmost: { onMain { NSWorkspace.shared.frontmostApplication?.bundleIdentifier } ?? nil })
+        if activation.appSource == .frontmost {
+            perf.note("client-bundle-id-frontmost", app: clientApp)
+        }
     }
 
     override func deactivateServer(_ sender: Any!) {
@@ -381,8 +389,8 @@ final class DauInputController: IMKInputController {
         }
     }
 
-    /// Notifications this soon after `activateServer` are taken as the echo of that
-    /// activation.
+    /// Notifications this soon after an activation are taken as the echo of the switch
+    /// that caused it.
     static let activationEcho: TimeInterval = 0.5
 
     private func inputSourceDidChange() {

@@ -9,19 +9,20 @@ Cách ghi nguồn cho từng khẳng định:
 - **[Đo offline]**: chạy trên máy M1 Pro, macOS 27.2.1, không mở cửa sổ, không chạm app nào (mục 3.1).
 - **[Suy luận]**: ý của file này, cần kiểm chứng.
 
-## Hiện trạng (22/11/2026)
+## Hiện trạng (01/12/2026)
 
 **Kết luận chung:** IMK công khai không có API nào sửa thẳng các lỗi đang mở. Mọi lời gọi tới app vẫn chỉ là các lời gọi Dấu đã dùng (`selectedRange`, đọc chữ, `insertText`, `setMarkedText`); các API còn lại là hình học (khung chữ, chỉ số theo điểm), thông tin phiên (bundle ID, độ dài tài liệu) hoặc luồng soạn chữ dựng sẵn mà Dấu không cần. Phần có giá trị nằm ở mã của app: WebKit và VS Code cho thấy nguyên nhân hoặc tín hiệu mà Dấu chưa dùng.
 
 Các hướng, xếp theo triển vọng:
 
-1. **App không gửi `activateServer` sau khi cài lại bộ gõ:** làm phần việc của lần kích hoạt ngay ở phím đầu tiên của controller chưa được kích hoạt (đọc `bundleIdentifier()` từ client của phím đó, đăng ký các bộ nghe). Chỉ đổi mã của Dấu, không cần API mới, không trái quyết định nào. Đo trước: test với client giả cho "phím đến khi chưa có `activateServer`"; rồi cài lại bộ gõ và gõ ngay một từ ở Safari, xem log có còn `app=?` không. Mục 4.5.
-2. **Cursor trả vị trí theo từ:** mã VS Code cho một giải thích khớp quan sát. Ô nhập dạng `textarea` của VS Code trên macOS chỉ chứa **từ ngay trước con trỏ** khi trình soạn thảo tin là không có trình đọc màn hình. Ở chế độ hỗ trợ trình đọc màn hình, ô đó chứa một trang chữ; ô dùng EditContext chứa các dòng có con trỏ. Đo trước: đọc hai cài đặt `editor.editContext`, `editor.accessibilitySupport` của Cursor, rồi chạy ô `edit` 5 ms một lượt với `editor.accessibilitySupport` đặt "on" và một lượt đặt "off". Mục 4.6.
-3. **WebStorm reset sau mỗi phím:** IMK không cho biết vì sao `commitComposition` tới. Hướng khả dĩ là ở chế độ thay tại chỗ, coi `commitComposition` chỉ là gợi ý, vì phép kiểm vị trí của D11 vẫn chạy ở mọi phím thay chữ. Đo trước: phép đo log đã lên kế hoạch ([`docs/internal/research/JetBrainsInput.md`](JetBrainsInput.md) mục 5); có kết quả mới chọn hướng. Mục 4.4.
-4. **Google Docs:** không có API công khai nào cho bộ gõ thấy hay sửa quá cửa sổ một ký tự. WebKit có một đường riêng báo cho bộ gõ "trang này cần chữ đánh dấu" với docs.google.com, nhưng `IMKTextInput` không có lời gọi đó, nên bộ gõ bên thứ ba không dùng được. Mục 4.3.
-5. **Chữ đánh dấu không gạch chân:** không làm được ở Chromium (đọc mã), làm được ở WebKit bằng thuộc tính màu chữ (đọc mã) và vẫn là chữ đánh dấu với mọi hệ quả của nó. Không phải hướng sửa. Mục 3.
+1. **Cursor trả vị trí theo từ:** mã VS Code cho một giải thích khớp quan sát. Ô nhập dạng `textarea` của VS Code trên macOS chỉ chứa **từ ngay trước con trỏ** khi trình soạn thảo tin là không có trình đọc màn hình. Ở chế độ hỗ trợ trình đọc màn hình, ô đó chứa một trang chữ; ô dùng EditContext chứa các dòng có con trỏ. Đo trước: đọc hai cài đặt `editor.editContext`, `editor.accessibilitySupport` của Cursor, rồi chạy ô `edit` 5 ms một lượt với `editor.accessibilitySupport` đặt "on" và một lượt đặt "off". Mục 4.6.
+2. **WebStorm reset sau mỗi phím:** lỗi này hết từ khi Dấu tự chèn ký tự (N3). Lần đo lại ngày 01/12/2026 không có reset nào trong lúc gõ và không có lời gọi `commitComposition` nào ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.9). Không cần API mới. Mục 4.4.
+3. **Google Docs:** không có API công khai nào cho bộ gõ thấy hay sửa quá cửa sổ một ký tự. WebKit có một đường riêng báo cho bộ gõ "trang này cần chữ đánh dấu" với docs.google.com, nhưng `IMKTextInput` không có lời gọi đó, nên bộ gõ bên thứ ba không dùng được. Mục 4.3.
+4. **Chữ đánh dấu không gạch chân:** không làm được ở Chromium (đọc mã), làm được ở WebKit bằng thuộc tính màu chữ (đọc mã) và vẫn là chữ đánh dấu với mọi hệ quả của nó. Không phải hướng sửa. Mục 3.
 
 Hai việc đã xong ngày 22/11/2026 bằng N3 (Ít lời gọi vào ứng dụng đích), nên không còn trong danh sách trên. Dấu sửa lỗi Safari thay sai khi trang chưa nhận kịp phím bằng cách tự chèn mọi ký tự engine để nguyên, vì IMK không có cách nào khác giữ thứ tự với các phím đang chờ trong hàng của WebKit (mục 4.1). Lỗi ⌫ rồi phím dấu ở Safari khi trang bận sửa bằng ngoại lệ chờ ⌫ chưa áp của N3, còn ⌫ vẫn đi thẳng ở mọi app (D32 (Backspace); mục 4.2).
+
+Việc app không gửi `activateServer` sau khi cài lại bộ gõ đã có bản sửa trong mã của Dấu, không cần API mới. Phím đầu tiên của một controller chưa từng kích hoạt tự chạy phần việc kích hoạt với client của chính phím đó (mục 4.5). Bản sửa đã đo trên Safari ngày 01/12/2026.
 
 Điều mới so với tài liệu khác (mục 5): theo commit message của WebKit, Telex đơn giản của Apple (commit gọi theo tên, không ghi ID nguồn) gõ bằng `insertText` có vùng thay (thay tại chỗ), kiểm lại bằng `selectedRange` và tự chuyển sang chữ đánh dấu khi app không áp đúng. Phát hiện này khác cách nói "Telex của Apple dùng chữ đánh dấu" ở [`docs/internal/research/WebEditorInput.md`](WebEditorInput.md) mục 6.
 
@@ -31,7 +32,7 @@ Kiểm bằng grep trong mã của bộ gõ (22/11/2026, nhánh main). Mã đó 
 
 - `DauInputController` ghi đè `recognizedEvents`, `handle(_:client:)`, `activateServer`, `deactivateServer`, `commitComposition`, `inputControllerWillClose`, `setValue(_:forTag:client:)` và `menu`. Controller này không ghi đè `init(server:delegate:client:)`.
 - Mọi lời gọi vào client (`IMKTextInput`) trong lúc gõ đi qua `TimedClient` (`DauInputController.swift`). Đó là `selectedRange`, `attributedSubstring(from:)`, `insertText(_:replacementRange:)` và `setMarkedText(_:selectionRange:replacementRange:)`. `setMarkedText` chỉ dùng ở chế độ gạch chân, với chuỗi trơn và vùng thay `NSNotFound` (`MarkedComposer.showMarked`).
-- Dấu gọi `bundleIdentifier()` một lần mỗi lần kích hoạt, trong `clientBundleID` (từ `activateServer`).
+- Dấu gọi `bundleIdentifier()` một lần mỗi lần kích hoạt, trong `readClientApp`. Lần kích hoạt đến từ `activateServer` hoặc từ phím đầu tiên của một controller chưa từng kích hoạt (mục 4.5).
 - Dấu chỉ hỏi `selectedRange` ở chế độ thay tại chỗ, qua `InPlaceComposer.askSelection`. Dấu gọi hàm này ở `replace` khi phím thay chữ trước con trỏ mà chưa hỏi vị trí ở bước trước, ở `addMarks` (lần đọc của D20), ở `checkLockedWord` (lần đọc của D11 ở từ đã hết hợp lệ) và ở `waitForBackspace` (ngoại lệ sau ⌫ chưa áp của N3, cho phím chèn tại con trỏ). Chế độ gạch chân không bao giờ hỏi `selectedRange`. Riêng bản Debug khi bật log hiệu năng, `ReplaceDiag.log` hỏi thêm một lần sau mỗi lần thay chữ, sau khi đã ghi thời gian của phím.
 - Dấu dùng `IMKInputController.client()` ở bốn chỗ, đều để chốt hoặc bỏ từ đang gõ ngoài một phím: `quitRequested` (app chủ yêu cầu thoát), `inputSourceDidChange` (đổi nguồn đầu vào mà IMK không báo), `apply` (đổi cài đặt) và `setTypingMethod` (chọn kiểu gõ trong menu).
 - `main.swift` tạo `IMKServer(name:bundleIdentifier:)` một lần.
@@ -48,7 +49,7 @@ Cột "Giúp gì" ghi việc mở mà API có thể chạm tới; "—" là khô
 | `inputText(_:key:modifiers:client:)`, `inputText(_:client:)` | Hai cách nhận phím khác: ký tự kèm mã phím, hoặc chuỗi khi phím không ánh xạ ra lệnh [Apple] | không | — | — |
 | `didCommand(by:client:)` | Gọi khi hệ thống ánh xạ phím ra một lệnh (`insertNewline:`, `deleteBackward:`…); trả không để phím tới app. Chỉ thuộc cách nhận phím theo ánh xạ phím [Apple] | không | Chromium vẫn gửi phím gốc cho trang sau lời gọi của bộ gõ, bất kể bộ gõ nhận phím theo cách nào (`keyEvent:` trong `render_widget_host_view_cocoa.mm`) [Chromium] | — (mục 4.2) |
 | `recognizedEvents(_:)` | Mặc định chỉ keyDown. Khi chỉ nhận keyDown, IMK tự gửi `commitComposition` lúc người dùng bấm chuột ngoài vùng đang soạn [Apple] | có, thêm chuột | — | — |
-| `activateServer(_:)`, `deactivateServer(_:)` | "Kích hoạt", "thôi kích hoạt" bộ gõ; header không nói khi nào hệ thống gọi [Apple] | có | — | việc mở về `activateServer`, mục 4.5 |
+| `activateServer(_:)`, `deactivateServer(_:)` | "Kích hoạt", "thôi kích hoạt" bộ gõ; header không nói khi nào hệ thống gọi [Apple] | có | — | app không gửi `activateServer` sau khi cài lại bộ gõ, mục 4.5 |
 | `init(server:delegate:client:)` | IMKServer tạo một controller cho mỗi phiên nhập của client; client lưu trong controller [Apple] | không ghi đè | — | mục 4.5 |
 | `client()` | Trả client của controller, luôn theo `IMKTextInput` [Apple] | có (`apply`) | — | mục 4.5 |
 | `inputControllerWillClose()` | Báo controller sắp bị đóng [Apple] | có | — | — |
@@ -91,7 +92,7 @@ Header ghi cho cả nhóm: `selectedRange`, `attributedSubstring(from:)` và `le
 | `characterIndex(for:tracking:inMarkedRange:)` | Điểm trên màn hình ra chỉ số ký tự [Apple] | không | Hỏi trang [WebKit] | Hỏi renderer đồng bộ (`SyncGetCharacterIndexAtPoint`) [Chromium] | — |
 | `attributes(forCharacterIndex:lineHeightRectangle:)` | Phông, hướng chữ, khung dòng; để đặt cửa sổ ứng viên [Apple] | không | — | — | — |
 | `validAttributesForMarkedText()` | Thuộc tính client nhận cho chữ đánh dấu; bộ gõ nên chỉ dùng các thuộc tính này [Apple] | không | gạch chân, màu gạch chân, đoạn soạn, phương án chữ, hoàn tác chèn, **màu nền, màu chữ** (`validAttributesForMarkedTextSingleton`) [WebKit] | gạch chân, màu gạch chân, đoạn soạn, vùng thay (`validAttributesForMarkedText`) [Chromium] | mục 3 |
-| `bundleIdentifier()` | Bundle ID của tiến trình chứa phiên nhập [Apple] | có, ở `activateServer` | — | Chrome đôi khi trả nil ([`docs/internal/Architecture.md`](../Architecture.md) mục "Input mode, quy tắc theo app, cài đặt") | mục 4.5 |
+| `bundleIdentifier()` | Bundle ID của tiến trình chứa phiên nhập [Apple] | có, một lần mỗi lần kích hoạt | — | Chrome đôi khi trả nil ([`docs/internal/Architecture.md`](../Architecture.md) mục "Input mode, quy tắc theo app, cài đặt") | mục 4.5 |
 | `uniqueClientIdentifierString()` | Header: bọc quanh `globallyUniqueString` của `NSProcessInfo` [Apple] | không | — | — | — (không phân biệt được ô nhập) |
 | `supportsProperty(_:)` | Hỏi phiên có hỗ trợ một thuộc tính TSM không [Apple]. SDK 27.2 không còn khai các hằng thuộc tính tài liệu TSM (grep header HIToolbox chỉ thấy hai hằng nguồn đầu vào) | không | — | — | — |
 | `overrideKeyboard(withKeyboardNamed:)`, `selectInputMode(_:)`, `supportsUnicode()`, `windowLevel()` | Bố cục bàn phím, đổi mode, Unicode, mức cửa sổ [Apple] | không | — | — | — |
@@ -192,7 +193,7 @@ Các đường đã xét và đã đo: [`docs/internal/research/WebEditorInput.m
 - **Đo:** phép đo `actualRange` và `length()` đã chạy ngày 22/11/2026 (tín hiệu ở ý trên). Không còn phép đo nào cho thay tại chỗ. Các tuỳ chọn hỗ trợ tiếp cận của Google Docs không đo, vì chúng chỉ là cách vòng người dùng phải tự bật ([`docs/internal/research/WebEditorInput.md`](WebEditorInput.md) mục 10.6 B).
 
 ### 4.4 WebStorm reset sau mỗi phím
-Số đo và giả thuyết dưới đây có từ trước khi Dấu tự chèn ký tự (N3, 22/11/2026): nay chỉ ⌫, Return, Tab, Esc, mũi tên và phím có ⌘, ⌃, ⌥ đi thẳng. Ca WebStorm chưa đo lại (WebStorm không có trên máy đo ngày 22/11/2026).
+Số đo và giả thuyết dưới đây có từ trước khi Dấu tự chèn ký tự (N3, 22/11/2026). Nay chỉ ⌫, Return, Tab, Esc, mũi tên và phím có ⌘, ⌃, ⌥ đi thẳng. Lần đo lại ngày 01/12/2026 không còn reset nào trong lúc gõ ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.9), nên phần dưới chỉ còn giá trị tra cứu.
 
 Chẩn đoán và giả thuyết: [`docs/internal/research/JetBrainsInput.md`](JetBrainsInput.md) mục 4.2. Giả thuyết khớp mọi quan sát là lời báo bỏ chữ đang soạn mà JBR gửi sau mỗi `insertText` tới Dấu thành `commitComposition`, chỉ khi Dấu không đang xử lý phím.
 
@@ -213,23 +214,30 @@ Chẩn đoán và giả thuyết: [`docs/internal/research/JetBrainsInput.md`](J
 
 ### 4.5 App không gửi `activateServer` sau khi cài lại bộ gõ
 
-Hiện tượng: [`docs/internal/Progress.md`](../Progress.md), Việc mở về cài lại bộ gõ (17/11/2026, 2/2 lần, Safari và Chrome: phím vẫn tới, log ghi `app=?`).
+Hiện tượng: sau khi cài lại bộ gõ, app đang có ô nhập vẫn gửi phím tới tiến trình bộ gõ mới nhưng không gửi `activateServer`. Log của lần đo đó ghi `app=?` (17/11/2026, 2/2 lần, Safari và Chrome). Nguồn là [`docs/internal/history/LogM7.md`](../history/LogM7.md), mục "Trạng thái, việc mở và bảng mốc ngày 29/11/2026", việc mở số 6.
 
 **Cơ chế trong mã Dấu** (đọc `DauInputController`):
 
-- `clientApp`, quy tắc gạch chân theo app, bộ nghe cài đặt, nguồn đầu vào và yêu cầu thoát chỉ đặt trong `activate`, tức chỉ sau `activateServer`.
-- Cài đặt (kiểu gõ, D20) vẫn đúng: đọc khi tạo controller.
-- Controller chưa được kích hoạt nên: không biết app (`app=?`), không áp quy tắc gạch chân (D5), không nghe đổi cài đặt (đổi kiểu gõ trong app chủ không tới controller này), không nghe yêu cầu thoát.
+- Phần việc kích hoạt nằm trong `DauInputController.activate`. Hàm này đọc bundle ID của app (`clientApp`), áp quy tắc gạch chân theo app (D5), đọc lại cài đặt và đăng ký bộ nghe cài đặt, bộ nghe nguồn đầu vào và bộ nghe yêu cầu thoát.
+- Nếu chỉ `activateServer` gọi `activate`, controller nhận phím mà không có `activateServer` sẽ không biết app (`app=?`), không áp quy tắc gạch chân, không nghe đổi cài đặt và không nghe yêu cầu thoát. Kiểu gõ và D20 vẫn đúng, vì controller đọc cài đặt khi được tạo.
 
-**API nào có thể giúp:**
+**Dấu làm gì:**
 
-- Phím vẫn tới `handle(_:client:)` kèm client. `client()` trả client của controller [Apple]. `bundleIdentifier()` đọc được từ client đó bất cứ lúc nào.
-- Hướng [Suy luận]: ở phím đầu tiên của một controller chưa từng nhận `activateServer`, chạy phần việc của `activate` một lần (đọc bundle ID, đăng ký bộ nghe, áp quy tắc theo app), rồi xử lý phím. Có thể gộp vào chỗ `noteClient` đã nhận ra client mới.
-- Ghi đè `init(server:delegate:client:)` để đọc bundle ID ngay khi IMK tạo controller cũng được, nhưng header không bảo đảm client đã sẵn sàng trả lời lúc đó [Suy luận]; phím đầu tiên là chỗ chắc hơn.
-- **Đo, theo thứ tự:**
-  1. Offline: tách phần "kích hoạt khi cần" thành hàm thuần và test với client giả. Phím đến khi chưa có `activateServer` thì quy tắc gạch chân của app áp từ phím đó; `activateServer` đến sau thì không chạy lại hai lần.
-  2. App thật: cài lại bộ gõ (`scripts/dev/install-app.sh`), gõ ngay một từ ở Safari và Chrome đang mở, đọc log (`app=` khác `?`). Gộp vào lượt có cài bộ gõ sẵn.
-- **Đối chiếu:** thêm một lời gọi `bundleIdentifier()` mỗi controller, không theo phím. N3 giới hạn lời gọi khi gõ (`insertText`, `selectedRange`, đọc chữ); lời gọi này một lần mỗi phiên như ở `activateServer` hiện nay. Không trái quyết định nào; đổi [`docs/internal/Architecture.md`](../Architecture.md) mục "Input mode, quy tắc theo app, cài đặt" ("Bundle ID lấy từ client lúc `activateServer`").
+- Phím đầu tiên của một controller chưa từng kích hoạt chạy `activate` với client của chính phím đó, rồi mới xử lý phím (`ClientActivation.keyNeedsActivation`). Quy tắc gạch chân của app áp từ chính phím này. Log Debug ghi `activate-first-key` thay cho `activate`.
+- Mỗi lần `activateServer` vẫn là một lần kích hoạt đầy đủ, kể cả khi phím đầu đã kích hoạt controller trước đó. Bộ gõ reset từ đang gõ (D4) và đọc lại bundle ID một lần. Các bộ nghe đã đăng ký thì không đăng ký lại.
+- `deactivateServer` không xoá trạng thái kích hoạt. Phím đến sau `deactivateServer` không kích hoạt lại, còn `activateServer` kế tiếp kích hoạt như mọi lần.
+- Bộ gõ đọc bundle ID ở phím đầu, không ở `init(server:delegate:client:)`. Header nói controller lưu client lúc IMK tạo nó và `client()` trả client đó [Apple], nhưng không nói từ lúc nào client trả lời được `bundleIdentifier()`. Lúc phím tới thì client vừa gửi chính phím đó [Suy luận].
+- `ClientActivationTests` kiểm phần quyết định với client giả: phím đến trước mọi lần kích hoạt thì cần kích hoạt, quy tắc gạch chân áp từ phím đó, các phím sau không đọc lại bundle ID, còn `activateServer` đến sau đọc đúng một lần.
+
+**Đối chiếu:** mỗi lần kích hoạt có một lời gọi `bundleIdentifier()`, không theo phím. N3 giới hạn lời gọi khi gõ (`insertText`, `selectedRange`, đọc chữ); lời gọi này một lần mỗi lần kích hoạt như ở `activateServer`. Bản sửa không trái quyết định nào.
+
+**Đo trên app thật** (01/12/2026, máy M1 Pro, macOS 27.2.1, Safari 27.2, bản Debug). Safari ở trước, với một ô `textarea` có focus. Sau khi cài lại bộ gõ, phím được gửi bằng System Events mà không đổi focus. Ở bản chưa có bản sửa, Dấu xử lý phím nhưng log ghi `app=?` và không có lần kích hoạt nào (3/3 lượt). Ở bản có bản sửa, phím đầu mà Dấu nhận ghi `activate-first-key` với `app=com.apple.Safari` (3/3 lượt), tức client trả bundle ID ngay ở phím đầu. Chrome không đo riêng, vì đường sửa không phụ thuộc app và cách đọc bundle ID giống lần kích hoạt thường. Chạy `scripts/selftest/typing/run.sh` ngay sau khi cài thì lỗi không hiện, vì script đưa app ra trước nên app gửi `activateServer`.
+
+**Phím gõ lúc tiến trình bộ gõ mới đang khởi động** (01/12/2026, Safari 27.2, có video của lượt tái hiện). Cài lại một bản khác làm tiến trình cũ dừng. Tiến trình mới chỉ chạy khi có phím tới và sẵn sàng sau khoảng một giây. Các phím gõ trong khoảng đó đi thẳng vào app ở dạng thô. Log của Dấu không có dòng nào cho chúng. Vì vậy " vieetj " gõ 2 giây sau khi cài ra "vieetj".
+
+Khi chữ đứng trước là tiếng Việt, tính năng tự sửa chính tả của macOS sửa chữ thô đó thành "viết" ngay ở dấu cách và đánh dấu từ vừa sửa bằng gạch chân màu xanh (giới hạn tự sửa chính tả ở D4). Ở ô trống hay đầu một dòng mới, chữ giữ nguyên "vieetj". Lần gõ thứ hai, 3 giây sau, luôn ra "việt". Cài lại đúng bản đang chạy thì tiến trình không dừng nên không có phím nào bị bỏ qua. Bản có và bản chưa có kích hoạt ở phím đầu đều như vậy.
+
+Hướng sửa [Suy luận]: khởi động tiến trình bộ gõ ngay sau khi cài, trước khi người dùng gõ. Cập nhật qua Sparkle cũng cài lại bộ gõ, nên người dùng gặp đúng ca này.
 
 ### 4.6 Cursor trả vị trí theo từ
 
