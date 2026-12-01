@@ -5,8 +5,8 @@
 # recentProjects.xml; the script puts both files back only when it launched WebStorm itself and
 # quit it normally, and says what else changed. A WebStorm it launched is quit at the end.)
 # Needs the Accessibility permission for the process running the script
-# (System Events keystrokes); the input method must be installed (Debug for the per-key
-# timings: a Release build types the same but logs nothing per key, D8), the Dấu input
+# (System Events keystrokes; CGEvents with --cgevent); the input method must be installed
+# (Debug for the per-key timings: a Release build types the same but logs nothing per key, D8), the Dấu input
 # source enabled (scripts/dev/install-app.sh, with --debug for a Debug build; the first
 # time, "Bật Dấu" in Dấu.app), and the apps installed. Terminal and Ghostty are driven
 # through AppleScript too, and Notes for deleting its test note: the Automation
@@ -85,6 +85,14 @@
 #   --jitter MS       each pause is --delay plus a random whole number of ms between -MS
 #                     and +MS (never below 0), drawn per key: closer to a human than an
 #                     even pace. With --delay 0 the keys still go one by one.
+#   --cgevent         post the keys of --keys and --keys2 as CGEvents with a timed pause
+#                     (KeySender.swift) instead of System Events keystrokes, so the gap between
+#                     two sent keys is --delay: System Events sends keys no closer than about
+#                     10 ms apart (docs/internal/Compatibility.md 5.5). With --delay 0 every
+#                     key goes one by one with no pause (a burst, not one keystroke). The app
+#                     may still hand the keys to the input method in bunches: the perf log's
+#                     gap_* counts say how they arrived, <app>.sent (with --save) how they were
+#                     sent. ⇄ is not supported with it (error at option parsing).
 #   --busy MS:PERIOD  browsers only (safari chrome edge firefox; any other app is an
 #                     error): the local test page runs a JavaScript loop that blocks the
 #                     page's main thread for MS ms every PERIOD ms (MS < PERIOD), from when
@@ -107,7 +115,9 @@
 #                     beforeinput events); vscodeterm, vscodeswitch, webstormterm: <app>.raw (the raw
 #                     bytes the terminal sent to the cell), <app>.phases (the time of each
 #                     phase, to read next to the perf log's activations) and, for
-#                     vscodeswitch, <app>.editor.txt (the editor's text); with --shot:
+#                     vscodeswitch, <app>.editor.txt (the editor's text); with --cgevent:
+#                     <app>.sent (the measured gap between two sent keys, in ms, one per line;
+#                     <app>.sent2 for --keys2); with --shot:
 #                     <app>.png. In a Debug build, <app>.perf.log also holds the
 #                     input method's `name=activate`, `name=deactivate` and
 #                     `name=commit-composition` lines (perf category).
@@ -274,6 +284,7 @@ SAVE_DIR=""
 KEEP_SOURCE=0
 JITTER_MS=0
 WORD_PAUSE_MS=0
+CGEVENT=0
 BUSY=""
 DOC_FILE=""
 FORCE_KEY=DauDebugForceUnderline
@@ -294,6 +305,7 @@ while [[ $# -gt 0 ]]; do
     --keep-source) KEEP_SOURCE=1; shift ;;
     --jitter) JITTER_MS="${2:?--jitter cần số ms}"; shift 2 ;;
     --word-pause) WORD_PAUSE_MS="${2:?--word-pause cần số ms}"; shift 2 ;;
+    --cgevent) CGEVENT=1; shift ;;
     --busy) BUSY="${2:?--busy cần MS:PERIOD, ví dụ 300:1000}"; shift 2 ;;
     --doc-file) DOC_FILE="${2:?--doc-file cần đường dẫn file}"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
@@ -310,6 +322,7 @@ NO_ANSWER=0
 (( KEYS_GIVEN && ! EXPECT_GIVEN )) && NO_ANSWER=1
 [[ "$JITTER_MS" =~ ^[0-9]+$ ]] || log_die 2 "--jitter phải là số nguyên ms"
 [[ "$WORD_PAUSE_MS" =~ ^[0-9]+$ ]] || log_die 2 "--word-pause phải là số nguyên ms"
+(( CGEVENT == 0 )) || [[ "$KEYS$KEYS2" != *"⇄"* ]] || log_die 2 "--cgevent không gửi được ⇄ (dùng System Events, bỏ --cgevent)"
 # --save DIR need not exist yet (compare-ims and load/run.sh create theirs; a call by hand may not).
 [[ -z "$SAVE_DIR" ]] || mkdir -p "$SAVE_DIR" || log_die "Không tạo được thư mục $SAVE_DIR"
 BUSY_MS=0; BUSY_PERIOD=0
@@ -356,6 +369,7 @@ fi
 INPUT_SOURCE="$(dau_swift_tool input-source "$ROOT/scripts/lib/InputSource.swift")" || exit 1
 CLIPBOARD="$(dau_swift_tool clipboard "$HERE/Clipboard.swift")" || exit 1
 POINTER="$(dau_swift_tool pointer "$HERE/Pointer.swift")" || exit 1
+(( CGEVENT == 0 )) || KEY_SENDER="$(dau_swift_tool key-sender "$HERE/KeySender.swift")" || exit 1
 
 IM_PLIST="$HOME/Library/Input Methods/DauInputMethod.app/Contents/Info.plist"
 [[ -f "$IM_PLIST" ]] || log_die "Chưa cài bộ gõ: chạy scripts/dev/install-app.sh, rồi mở Dấu trong /Applications và bấm \"Bật Dấu\"."
@@ -637,7 +651,11 @@ type_keys() { # process [window-title-substring]
   # The delay goes in as whole milliseconds: coercing "0.030" to a real follows the
   # user's locale (Vietnamese uses a decimal comma, so it became 30 seconds).
   guarded "$1" "${2:-}" 'return' >/dev/null || return 1
-  if ! osascript - "$KEYS" "$DELAY_MS" "$1" "$SWITCH_CMD" "$JITTER_MS" "$WORD_PAUSE_MS" 2>"$WORK/osa.err" <<'OSA'
+  if ! if (( CGEVENT )); then
+    "$KEY_SENDER" --keys "$KEYS" --delay "$DELAY_MS" --jitter "$JITTER_MS" --word-pause "$WORD_PAUSE_MS" \
+      ${SAVE_DIR:+--trace} ${SAVE_DIR:+$SAVE_DIR/$app.sent${SENT_SUFFIX:-}} 2>"$WORK/osa.err"
+  else
+  osascript - "$KEYS" "$DELAY_MS" "$1" "$SWITCH_CMD" "$JITTER_MS" "$WORD_PAUSE_MS" 2>"$WORK/osa.err" <<'OSA'
 on run argv
   set s to item 1 of argv
   set dms to (item 2 of argv) as integer
@@ -688,13 +706,17 @@ on run argv
   end tell
 end run
 OSA
+  fi
   then
     if [[ "$(cat "$STOP_FILE" 2>/dev/null)" == source ]]; then
       log_error "Dừng: sau ⇄, nguồn đầu vào không thành nguồn vừa chọn trong 3 giây; không gõ tiếp."
       stop_run source "sau ⇄, nguồn đầu vào không thành nguồn vừa chọn trong 3 giây"
     else
       local oerr; oerr="$(<"$WORK/osa.err")"
-      if [[ "$oerr" == *"frontmost changed"* ]]; then
+      if [[ "$oerr" == *"no Accessibility permission"* ]]; then
+        log_error "Dừng: tiến trình chạy script chưa có quyền Trợ năng cho --cgevent (key-sender); không gửi phím nào."
+        stop_run front "key-sender không có quyền Trợ năng"
+      elif [[ "$oerr" == *"frontmost changed"* ]]; then
         log_error "Dừng: app đang thử không còn ở trước giữa lúc gõ."
         stop_run front "app đang thử không còn ở trước giữa lúc gõ"
       else
@@ -1500,7 +1522,7 @@ run_vscodeterm() {
 }
 
 # --keys2 in the editor: type_keys reads $KEYS, so it gets --keys2 under that name.
-type_keys2() { local KEYS="$KEYS2"; type_keys "$@"; }
+type_keys2() { local KEYS="$KEYS2" SENT_SUFFIX=2; type_keys "$@"; }
 # The focus from the terminal to the empty editor, as a user moves it: a click in the window's
 # editor area (so the input method hears no deactivation from this script, and no keybinding of
 # VS Code or the terminal can swallow it), at 60 % of the width and 25 % of the height: right of

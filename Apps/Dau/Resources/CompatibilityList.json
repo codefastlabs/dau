@@ -154,7 +154,7 @@
       "measured": true,
       "inPlaceCorrect": false,
       "measuredMacOS": "27",
-      "note": "Apple Terminal. Measured 17/11/2026 (2.15, docs/internal/Compatibility.md 5.5): in-place right at 30 ms and above, wrong with keys under 30 ms apart (5 ms 0/2, 10 ms 1/2, 20 ms 1/2); underline right 3/3 at 5, 10 and 20 ms; Apple Telex also wrong under 30 ms. Terminal does not pass ⌫ to the input method (6.5)."
+      "note": "Apple Terminal. Measured 17/11/2026 (2.15, docs/internal/Compatibility.md 5.5): in-place right at 30 ms and above, wrong at a nominal pace under 30 ms (5 ms 0/2, 10 ms 1/2, 20 ms 1/2; System Events keys arrive at least about 10 ms apart). Keys sent at an even pace as CGEvents (01/12/2026, M3 Max machine): wrong 0/3 at 10 ms, right 2/3 at 20 ms, Apple Telex also wrong at both; underline right 3/3 at 5, 10 and 20 ms; Apple Telex also wrong under 30 ms. Terminal does not pass ⌫ to the input method (6.5)."
     },
     {
       "name": "Safari",
