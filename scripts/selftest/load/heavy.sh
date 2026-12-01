@@ -51,8 +51,10 @@
 # back the clipboard and DauPerfLog. The last group leaves Dấu selected; if the source
 # at the start was another one, it is selected again and the script says so.
 #
-# Exit status: 0 when every group ran (wrong texts are results, in the summary); 1 on an
-# error; 2 on a bad call; 3/4 as typing/run.sh, which stops the run; 130 on ⌃C.
+# Exit status: 0 when every group ran and wrote at least one summary row (wrong texts are
+# results, in the summary); 1 on an error, including a group with no row (typing/run.sh
+# left no text: locked screen, app not typed into); 2 on a bad call; 3/4 as
+# typing/run.sh, which stops the run; 130 on ⌃C.
 set -uo pipefail
 
 SELF="${0:A}"
@@ -182,6 +184,11 @@ sum() {
   (( any )) && print -r -- $total || print -r -- "-"
 }
 
+# Numbers of the groups 1..$1 that have no row in summary file $2.
+groups_without_rows() {
+  awk -F'\t' -v n="$1" 'NR > 1 { seen[$1] = 1 } END { for (i = 1; i <= n; i++) if (!seen[i]) print i }' "$2"
+}
+
 STATUS=0
 index=0
 loaded=0
@@ -256,6 +263,18 @@ for g in $PLAN; do
   # Fixed, as load/run.sh: typing/run.sh reads the log from a start time in whole seconds.
   sleep 1
 done
+
+if (( STATUS == 0 )); then
+  empty=(${(f)"$(groups_without_rows ${#PLAN} "$SUMMARY")"})
+  if (( ${#empty} == ${#PLAN} )); then
+    log_error "Không nhóm nào đo được: bảng tóm tắt không có dòng nào."
+    log_hint "Nguyên nhân thường gặp: màn hình đang khoá hoặc không app nào nhận được phím gõ." "Xem $OUT/*/typing.log rồi chạy lại khi màn hình đang mở."
+    STATUS=1
+  elif (( ${#empty} )); then
+    for n in $empty; do log_error "Nhóm $n không có dòng nào trong bảng tóm tắt (xem $OUT/$n-*/typing.log)"; done
+    STATUS=1
+  fi
+fi
 
 (( STATUS == 0 )) && log_done
 exit $STATUS
