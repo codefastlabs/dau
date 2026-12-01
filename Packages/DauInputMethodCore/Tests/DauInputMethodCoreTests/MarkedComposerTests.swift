@@ -320,8 +320,8 @@ struct MarkedComposerTests {
         settings.upsert(AppRule(bundleID: "com.apple.Safari", underline: false))
         #expect(UnderlineMode.isOn(settings: settings, bundleID: "com.google.Chrome", debugForced: []))
         #expect(!UnderlineMode.isOn(settings: settings, bundleID: "com.apple.Safari", debugForced: []))
-        #expect(!UnderlineMode.isOn(settings: settings, bundleID: "com.apple.TextEdit", debugForced: []))
-        #expect(UnderlineMode.isOn(settings: settings, bundleID: "com.apple.TextEdit", debugForced: ["com.apple.TextEdit"]))
+        #expect(!UnderlineMode.isOn(settings: settings, bundleID: "com.apple.calculator", debugForced: []))
+        #expect(UnderlineMode.isOn(settings: settings, bundleID: "com.apple.calculator", debugForced: ["com.apple.calculator"]))
         #expect(!UnderlineMode.isOn(settings: settings, bundleID: "?", debugForced: ["?"]))
         #expect(!UnderlineMode.isOn(settings: settings, bundleID: "", debugForced: [""]))
     }

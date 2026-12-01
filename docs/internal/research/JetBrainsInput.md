@@ -248,7 +248,7 @@ Giả thuyết và dự đoán của từng giả thuyết:
 | H1'. Như H1, nhưng chỉ lời gọi đến khi Dấu không còn trong `handle` mới có tác dụng: chữ AppKit tự chèn cho phím đi thẳng (hành vi trước 22/11/2026; nay Dấu tự chèn các ký tự đó, nên H1' có thể không còn áp dụng, chưa đo). Lời gọi sinh ra từ chính `insertText` của Dấu, trong lúc IMK chờ Dấu trả lời, không tới hoặc bị bỏ | Reset sau mọi phím đi thẳng, không bao giờ sau phím Dấu tự gửi chữ | Khớp mọi dòng. Phần "chỉ khi không trong `handle`" chưa có nguồn |
 | H2. IntelliJ gọi `InputContext.endComposition` khi tài liệu hay con trỏ đổi; JBR chuyển thành `abandonInput:` trên luồng chính (`nativeEndComposition`, không chờ) | Reset sau mọi phím làm đổi chữ, gồm cả phím Dấu tự gửi chữ | Không |
 | H3. Nguồn reset riêng của Dấu: kích hoạt lại, đổi client, chuột, đổi nguồn đầu vào, phím đến lúc đang bận (D18) | Có dòng `activate`, `client-changed`, `reset`, `source-changed-reset`, hoặc thiếu dòng phím | Không: không có dòng nào như vậy, đủ 47 dòng |
-| H4. macOS reset bộ gõ sau mọi phím đi thẳng, ở mọi app | Mất khôi phục D4 ở mọi app | Không: cùng chuỗi phím ra đúng "windows … Sunrise" trong TextEdit ngày 03/11/2026 ([`docs/internal/history/LogM5.md`](../history/LogM5.md)) |
+| H4. macOS reset bộ gõ sau mọi phím đi thẳng, ở mọi app | Mất khôi phục D4 ở mọi app | Không: câu `std` (có "Deadline", "email", "meeting" cần khôi phục D4) ra đúng ở Safari và Chrome (Safari 3/3, Chrome 1/1; [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.1) |
 
 Kết luận:
 

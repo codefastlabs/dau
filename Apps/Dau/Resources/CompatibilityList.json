@@ -157,17 +157,6 @@
       "note": "Apple Terminal. Measured 17/11/2026 (2.15, docs/internal/Compatibility.md 5.5): in-place right at 30 ms and above, wrong with keys under 30 ms apart (5 ms 0/2, 10 ms 1/2, 20 ms 1/2); underline right 3/3 at 5, 10 and 20 ms; Apple Telex also wrong under 30 ms. Terminal does not pass ⌫ to the input method (6.5)."
     },
     {
-      "name": "TextEdit",
-      "bundleIDs": [
-        "com.apple.TextEdit"
-      ],
-      "suggestUnderline": false,
-      "measured": true,
-      "inPlaceCorrect": true,
-      "measuredMacOS": "27",
-      "note": "AppKit. Measured (docs/internal/Compatibility.md 5.1): in-place right at 30 and 120 ms."
-    },
-    {
       "name": "Safari",
       "bundleIDs": [
         "com.apple.Safari"

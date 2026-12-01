@@ -10,7 +10,7 @@ Dưới tải nặng (`scripts/selftest/load/heavy.sh`, 22/11/2026, sau khi Dấ
 
 | Ứng dụng | Thay tại chỗ | Gạch chân | Nhãn "Đề xuất" |
 |---|---|---|---|
-| Safari, TextEdit | Đúng ở 30 ms (29–30/10/2026) và ở 120 ms (Backspace, thêm dấu). Từ khi Dấu tự chèn ký tự (N3, 22/11/2026, máy M3 Max), Safari 27.2 đúng khi gửi cả chuỗi một lần (3/3), khi trang bận ở nhịp người gõ nhanh (3/3), ở ô mũi tên khi trang bận (3/3) và ở ca ⌫ rồi phím dấu ngay sau khi trang bận (3/3 ở hai ô, nhờ ngoại lệ chờ ⌫ chưa áp của N3). Xem mục 5.1. | Đúng, kể cả khi gửi cả chuỗi một lần (2/2, 22/11/2026). | không |
+| Safari | Đúng ở 30 ms (29–30/10/2026) và ở 120 ms (Backspace, thêm dấu). Từ khi Dấu tự chèn ký tự (N3, 22/11/2026, máy M3 Max), Safari 27.2 đúng khi gửi cả chuỗi một lần (3/3), khi trang bận ở nhịp người gõ nhanh (3/3), ở ô mũi tên khi trang bận (3/3) và ở ca ⌫ rồi phím dấu ngay sau khi trang bận (3/3 ở hai ô, nhờ ngoại lệ chờ ⌫ chưa áp của N3). Xem mục 5.1. | Đúng, kể cả khi gửi cả chuỗi một lần (2/2, 22/11/2026). | không |
 | Chrome | Đúng ở 5–20 ms (10/11/2026, máy M3 Max) và trong trình soạn thảo TipTap (9/9, 12/11/2026). Từ khi Dấu tự chèn ký tự (N3, 22/11/2026, máy M3 Max, Chrome 157), khi trang bận ở nhịp người gõ nhanh Dấu đúng 3/3, rồi 5/6 với ngoại lệ chờ ⌫. Sau bản sửa phép chứng minh app chậm (22/11/2026, Chrome 158), Dấu đúng 9/9 khi trang bận ở nhịp người gõ nhanh và 9/9 khi trang bận ở 10 ms (trước đó sai 5/5). Xem mục 5.2. | Đúng ở 0 ms. | không |
 | Edge | Đúng ở 5–20 ms và khi trang bận (10/11/2026, máy M1; 17/11/2026, Edge 157.0.4341.60). Đo lại sau khi Dấu tự chèn ký tự (N3): đúng ở 5 ms, 20 ms và 20 ms khi trang bận (28/11/2026, máy M3 Max, Edge 158.0.4370.45, bản phát hành 0.0.1 (7510)). | Đúng ở 0 ms. | không |
 | Firefox | Đúng ở 5–20 ms (10/11/2026, máy M3 Max) và khi trang bận (10/11/2026, máy M1; 17/11/2026, Firefox 160.0; 22/11/2026, máy M3 Max, Firefox 160.0.1, sau khi Dấu tự chèn ký tự, 2/2 ở 10 ms và nhịp người gõ nhanh). | Đúng ở 0 ms. | không |
@@ -49,7 +49,7 @@ Dưới tải nặng (`scripts/selftest/load/heavy.sh`, 22/11/2026, sau khi Dấ
 
 Dấu thay chữ tại chỗ: ở phím có thay chữ, Dấu hỏi `selectedRange` một lần rồi gọi `insertText(_:replacementRange:)` (D11 (Kiểm tra ngữ cảnh), N3 (Ít lời gọi vào ứng dụng đích)). Cách này cần ứng dụng trả vị trí con trỏ đúng vào lúc hỏi và thay theo vùng thay. Trước khi đo, công nghệ giao diện là dấu hiệu dự đoán tốt nhất:
 
-- AppKit (TextEdit, Notes) áp phím ngay và chưa thấy lỗi.
+- AppKit (Notes) áp phím ngay và chưa thấy lỗi.
 - WebKit (Safari) giữ phím đi thẳng trong một hàng riêng khi trang bận hay khi phím dồn, còn lời gọi của bộ gõ tới trang ngay. Vì vậy Dấu tự chèn mọi ký tự (N3, mục 5.1), trừ ký tự gõ đè vùng chọn; phím sau ký tự đó chờ nó áp (mục 5.10).
 - Chromium, Electron và Terminal áp phím bất đồng bộ và trả vị trí cũ khi phím dồn hay khi app bận (mục 6.2).
 - Terminal tự vẽ (Ghostty) và xterm.js bỏ qua vùng thay (mục 6.8).
@@ -62,7 +62,6 @@ Cột "Máy này" tra trong `/Applications`, `~/Applications`, `/System/Applicat
 
 | Nhóm | Ứng dụng | Bundle ID | Máy này | Công nghệ giao diện | Kết quả hoặc dự đoán |
 |---|---|---|---|---|---|
-| Hệ thống | TextEdit | `com.apple.TextEdit` | có (1.21) | AppKit (NSTextView) | đã đo, mục 5.1 (phiên bản lúc đo: không rõ) |
 | Trình duyệt | Safari | `com.apple.Safari` | có (27.2) | WebKit | đã đo, mục 5.1 (lúc đo: 27.2 ngày 17/11/2026; các lượt trước: không rõ) |
 | Trình duyệt | Chrome | `com.google.Chrome` | có (157.0.8103.79) | Chromium | đã đo, mục 5.2 (lúc đo: 157 ngày 17/11/2026; các lượt trước: không rõ) |
 | Trình duyệt | Firefox | `org.mozilla.firefox` (Nightly: `org.mozilla.nightly`) | có (160.0; Nightly 162.0a1) | Gecko | đã đo, mục 5.2 (lúc đo: 160.0 ngày 17/11/2026; các lượt trước: không rõ) |
@@ -152,9 +151,9 @@ Bundle ID mà bộ gõ thật sự nhận có thể khác cột trên, ví dụ 
 
 Số M1–M3 (29–30/10/2026) nằm ở bảng "Số đo (M1–M3)" của [`docs/internal/history/LogM0ToM4.md`](history/LogM0ToM4.md) và ở nhật ký 30/10 trong cùng file. Ma trận chạy ngày 30/10/2026 nằm ở [`docs/internal/history/CompatibilityFixed.md`](history/CompatibilityFixed.md). Số M6 nằm ở [`docs/internal/history/LogM6.md`](history/LogM6.md). Số sau M6 nằm ở nhật ký [`docs/internal/history/LogM7.md`](history/LogM7.md), theo ngày. Số µs là `selectedRange` p50 / p99 ở 30 ms, với phím có thay chữ, trên bản Debug. Phím dồn ở M6 có nhịp danh nghĩa 5, 10, 20 ms, nhưng khoảng cách phím thật phần lớn là 10–20 ms. Trang bận ở M6 là trang thử chặn luồng chính 300 ms mỗi giây, với phím cách nhau 100 ± 30 ms.
 
-### 5.1 Safari, TextEdit
+### 5.1 Safari
 
-- Câu mẫu đúng ở 30 ms, gõ tay đúng và gạch chân đúng ở 30 ms (29–30/10/2026). Cả hai app cũng đúng khi gửi cả chuỗi một lần (0 ms), nhưng đó không là tiêu chí (D13). Từ khi Dấu tự chèn ký tự (N3, 22/11/2026), Safari 27.2 đúng ở mọi ô đã đo dưới đây, kể cả khi phím dồn, khi trang bận và ở ca ⌫ khi trang bận. Trước đó Safari sai khi phím dồn hay trang bận, vì WebKit để phím đi thẳng chờ trong hàng, còn lần thay của bộ gõ tới trang trước các phím đó. Số đo và chẩn đoán của giai đoạn đó nằm ở [`docs/internal/history/CompatibilityFixed.md`](history/CompatibilityFixed.md) mục "Safari và Chrome khi phím dồn hay trang bận, trước khi Dấu tự chèn ký tự"; cơ chế nằm ở [`docs/internal/research/LateAnswerFixes.md`](research/LateAnswerFixes.md) mục 5.
+- Câu mẫu đúng ở 30 ms, gõ tay đúng và gạch chân đúng ở 30 ms (29–30/10/2026). Safari cũng đúng khi gửi cả chuỗi một lần (0 ms), nhưng đó không là tiêu chí (D13). Từ khi Dấu tự chèn ký tự (N3, 22/11/2026), Safari 27.2 đúng ở mọi ô đã đo dưới đây, kể cả khi phím dồn, khi trang bận và ở ca ⌫ khi trang bận. Trước đó Safari sai khi phím dồn hay trang bận, vì WebKit để phím đi thẳng chờ trong hàng, còn lần thay của bộ gõ tới trang trước các phím đó. Số đo và chẩn đoán của giai đoạn đó nằm ở [`docs/internal/history/CompatibilityFixed.md`](history/CompatibilityFixed.md) mục "Safari và Chrome khi phím dồn hay trang bận, trước khi Dấu tự chèn ký tự"; cơ chế nằm ở [`docs/internal/research/LateAnswerFixes.md`](research/LateAnswerFixes.md) mục 5.
 - Sau khi Dấu tự chèn ký tự, trước khi có ngoại lệ chờ ⌫ chưa áp (N3; đo 22/11/2026, máy M3 Max, macOS 27.2.x, Safari 27.2, bản Debug của cây làm việc trên `1bfbcd3` kèm thay đổi tự chèn, cài bằng `scripts/dev/install-app.sh --debug`, 10:23–10:36): Dấu tự chèn bằng `insertText` mọi ký tự mà engine để nguyên, ở mọi app (không theo bundle ID), nên chữ không còn chờ trong hàng phím của Safari. ⌫, Return, Tab, Esc, mũi tên và phím có ⌘, ⌃, ⌥ vẫn đi thẳng. Ở chế độ gạch chân, ký tự chốt chữ đi cùng chữ chốt trong một `insertText`. Lệnh đo là `scripts/selftest/typing/run.sh` với chuỗi `edit` hoặc `std` lấy từ `scripts/selftest/load/run.sh --text edit|std --print keys|expect`; "trang bận, nhịp người gõ nhanh" là `--busy 300:1000 --delay 40 --jitter 20 --word-pause 150`.
 
   | Ô | Safari | Chrome |
@@ -181,8 +180,7 @@ Số M1–M3 (29–30/10/2026) nằm ở bảng "Số đo (M1–M3)" của [`doc
   - Ở lượt trước với bản chờ (11:24–11:30), Safari đúng 9/9 ô (5 ms, `std` 0 ms, `hoaf⌫`). Chrome 5 ms, VS Code, Firefox, `cursoragents`, Notes và Terminal đều đúng, `hoaf⌫` ở Chrome, VS Code và Firefox cũng đúng. Không ô nào phải chờ.
   - Ở Chrome, trong lúc bộ gõ chờ, câu trả lời không đổi, vì bộ đệm của Chrome không cập nhật khi bộ gõ đang chặn. Với hạn 0,3 s, mọi lần chờ đều hết hạn sau 402–414 ms. Chữ sai ở từ khác do các phím dồn lại sau lúc đứng. Vì vậy hạn chờ là 20 ms (ngưỡng p99 của D42). Khoảng xét chờ là 0,3 s sau ⌫ (`backspaceWaitWindow`, `backspaceWaitLimit` trong `InPlaceComposer`). Với hạn 20 ms, mỗi lần chờ ở Chrome hết hạn sau 21–22 ms và chữ không đổi; ở Chrome, thứ tự do phép chứng minh app chậm của D11 giữ. Không có ngoại lệ theo app. Số đo Chrome nằm ở mục 5.2.
 - Backspace và thêm dấu cho từ đã gõ (120 ms) đều đúng.
-- `selectedRange` của TextEdit là 327 / 606 µs, của Safari là 622 / 1.057 µs; mismatch là 0.
-- Với TextEdit, mũi tên reset theo mong đợi D4 × D20 chưa được đo ([`docs/internal/history/M2Testing.md`](history/M2Testing.md) mục 4). TextEdit không nằm trong script, vì nó tự lưu tài liệu thử lên iCloud Drive ([`docs/internal/Troubleshooting.md`](Troubleshooting.md)).
+- `selectedRange` của Safari là 622 / 1.057 µs; mismatch là 0.
 - Kiểm lại "Hoc ⌫j" (23/11/2026, 12:58–13:10, máy M1 Pro, macOS 27.2.1, bản Release của bản sửa "Hocj"; câu `edit` có "Hoc ⌫j"; Safari 27.2): trang bận 10 ms đúng 2/2, trang bận nhịp người gõ nhanh 1/1, trang rảnh 10 ms 1/1.
 
 ### 5.2 Chrome, Edge, Firefox

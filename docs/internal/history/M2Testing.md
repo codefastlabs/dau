@@ -42,14 +42,13 @@ Kết quả (30/10/2026): tự gõ câu mẫu qua System Events, 30 ms/phím, b�
 
 | Ứng dụng | Bundle ID (cho `--app`) | Kết quả thực tế | Gạch chân? | Nhảy chữ? | `selectedRange` p50 / p99 (µs) | `count_unsupported` / `count_mismatch` | Ghi chú |
 |---|---|---|---|---|---|---|---|
-| TextEdit | `com.apple.TextEdit` | Đúng ở 30 ms/phím | Không | Không | 327 / 606 | — / 0 | `scripts/selftest-typing`, 29/10. Gõ tay 29/10 cũng đúng |
 | Safari (ô tìm kiếm + một ô soạn thảo trên web) | `com.apple.Safari` | Đúng ở 30 ms/phím | Không | Không | 622 / 1.057 | — / 0 | `scripts/selftest-typing`, 29/10. Gõ tay 29/10 cũng đúng |
 | Chrome (thanh địa chỉ + một ô soạn thảo trên web) | `com.google.Chrome` | Đúng ở 30 ms/phím | Không | Không ở 30 ms; có khi phím đến dồn | 415 / 694 | — / 0 | `scripts/selftest-typing`, 29/10. Sai khi phím đến cách nhau < 10 ms (app áp phím bất đồng bộ; M3 thử D13). Gõ tay 29/10 đúng |
 | Telegram (thay Slack) | `ru.keepcoder.Telegram` | "tôi yêu tiếng Việt, windows Sunrise car" | Không | Không | 240 / 1.670 | 0 / 0 | 30/10, tự gõ 30 ms/phím trong Saved Messages, chỉ gõ, không gửi. `insertText` p50 1.830 / p99 3.491 µs; cả phím có thay p50 2.171 / p99 5.313 µs; replace 12, pass 34 |
 | VS Code | `com.microsoft.VSCode` | Đúng ở 30 ms/phím | Không | Không ở 30 ms; có khi phím đến dồn | 230 / 885 | — / 0 | `scripts/selftest-typing`, 29/10. Sai khi phím đến cách nhau < 20 ms (Electron áp phím bất đồng bộ; M3 thử D13) |
 | Terminal | `com.apple.Terminal` | Đúng ở 30 ms/phím | Không | Không ở 30 ms; có khi phím đến dồn | 408 / 637 | — / 0 | `scripts/selftest-typing`, 29/10. Sai khi phím đến cách nhau < 10 ms (chờ shell echo; M3 thử D13) |
 
-Bundle ID thật mà bộ gõ nhận được có thể khác cột trên (ví dụ tiến trình con của trình duyệt). `--app` nhận tên app hoặc một phần bundle ID, không phân biệt hoa thường (`--app TextEdit`, `--app chrome`), **không nhận PID**. Nếu `--app` không ra số, script in danh sách app có số đo trong khoảng thời gian đó.
+Bundle ID thật mà bộ gõ nhận được có thể khác cột trên (ví dụ tiến trình con của trình duyệt). `--app` nhận tên app hoặc một phần bundle ID, không phân biệt hoa thường (`--app Safari`, `--app chrome`), **không nhận PID**. Nếu `--app` không ra số, script in danh sách app có số đo trong khoảng thời gian đó.
 
 Ý nghĩa các loại sự kiện trong báo cáo:
 - `replace`: hỏi `selectedRange` rồi thay chữ tại chỗ bằng một lần `insertText` (cách A).
@@ -65,7 +64,7 @@ Bundle ID thật mà bộ gõ nhận được có thể khác cột trên (ví d
 Ngay sau khi gõ xong ở một ứng dụng (khoá `DauPerfLog` phải đã bật từ lúc gõ, mục 0 bước 6):
 
 ```
-scripts/perf-report.sh --last 5m --app com.apple.TextEdit
+scripts/perf-report.sh --last 5m --app com.apple.Safari
 ```
 
 Các dòng cần chép vào bảng: `selectedRange_us` (chi phí của cách A), `handle_replace_us` (tổng thời gian xử lý một phím có thay chữ), `insertText_us` và các dòng `count_…`. Muốn có p99 đáng tin hơn, gõ thêm vài đoạn văn tiếng Việt dài (tối thiểu vài trăm phím có dấu) trong cùng ứng dụng rồi chạy lại.
@@ -73,22 +72,22 @@ Các dòng cần chép vào bảng: `selectedRange_us` (chi phí của cách A),
 Đo xong thì tắt nhật ký từng phím: `defaults delete -g DauPerfLog` (nhật ký có giờ và app của từng phím, D8).
 
 **Tuỳ chọn — máy đang tải nặng** (bài test đầy đủ ở M6): mở Terminal và chạy
-`for i in $(seq $(sysctl -n hw.ncpu)); do yes > /dev/null & done`, gõ lại câu mẫu trong TextEdit và Chrome, chạy `perf-report.sh`, rồi dừng tải bằng `killall yes`.
+`for i in $(seq $(sysctl -n hw.ncpu)); do yes > /dev/null & done`, gõ lại câu mẫu trong Safari và Chrome, chạy `perf-report.sh`, rồi dừng tải bằng `killall yes`.
 
 ## 4. Kiểm tra hành vi
 
-Làm trong TextEdit (và lặp lại ở ứng dụng nào có kết quả lạ ở mục 2).
+Làm tay, và lặp lại ở ứng dụng nào có kết quả lạ ở mục 2.
 
 Kết quả (30/10/2026): tự gõ qua System Events. 9, 10 ĐẠT sau khi bỏ chế độ Anh. 16 (VoiceOver): hệ thống có đọc mỗi lần chuyển nguồn (30/10/2026); kiểm tên đọc đúng hoãn sang M7. Phần còn lại của 14 (xem biểu tượng V) hoãn sang M7. 3 bỏ qua (không gửi tin nhắn thật). Mong đợi của 6 và 10 đã sửa theo D4 × D20 (Decisions D20, 30/10/2026); kết quả ĐẠT ở M2 của hai dòng này là theo mong đợi cũ, trước khi có D20.
 
 | # | Thao tác | Mong đợi | Kết quả |
 |---|---|---|---|
 | 1 | Gõ `hoaf`, rồi ⌫ | "hoà" rồi "hò" (D32) | ĐẠT: "hoà" → ⌫ → "hò" |
-| 2 | Gõ `windows` rồi nhấn Return | "windows" rồi xuống dòng | ĐẠT: lúc gõ hiện "ưindows", Return → "Windows⏎" (chữ hoa do TextEdit tự viết hoa đầu dòng, không phải Dấu) |
+| 2 | Gõ `windows` rồi nhấn Return | "windows" rồi xuống dòng | ĐẠT: lúc gõ hiện "ưindows", Return xuống dòng |
 | 3 | Trong Telegram (Saved Messages): gõ `carr` rồi nhấn Return | tin nhắn gửi đi là "car" (thay chữ xong trước khi Return được xử lý) | Bỏ qua: không gửi tin nhắn thật |
 | 4 | Gõ `to`, click chuột vào chỗ khác trong văn bản, gõ `o` | chỉ thêm "o" ở chỗ mới; chữ "to" cũ không đổi. Từ D20 (M3): nếu click ngay sau một chữ thì phím dấu kế tiếp có thể đặt dấu vào chữ đó (D4 × D20) | ĐẠT |
 | 5 | Gõ `tooi`, click vào chỗ khác, gõ `s` | chỉ thêm "s" ở chỗ mới; "tôi" cũ không đổi. Từ D20 (M3): click ngay sau một chữ thì "s" có thể đặt dấu vào chữ đó (D4 × D20) | ĐẠT |
-| 6 | Gõ `tooi`, nhấn ←, gõ `s` | D20 bật (mặc định): "tối" — ← chỉ xoá bộ đệm, không chặn D20; phím dấu đặt dấu vào chữ ngay trước con trỏ ("tô" → "tố"), "i" sau con trỏ giữ nguyên (D4 × D20). D20 tắt: thêm "s" ở vị trí con trỏ ("tôsi") | ĐẠT ở M2 theo mong đợi cũ (thêm "s", không bỏ dấu; trước khi có D20). Ghi chú: lần ← đầu sau một từ gõ dở bị macOS/TextEdit nuốt (với U.S. cũng vậy); lần ← thứ hai mới chạy, Dấu ghi log reset |
+| 6 | Gõ `tooi`, nhấn ←, gõ `s` | D20 bật (mặc định): "tối" — ← chỉ xoá bộ đệm, không chặn D20; phím dấu đặt dấu vào chữ ngay trước con trỏ ("tô" → "tố"), "i" sau con trỏ giữ nguyên (D4 × D20). D20 tắt: thêm "s" ở vị trí con trỏ ("tôsi") | ĐẠT ở M2 theo mong đợi cũ (thêm "s", không bỏ dấu; trước khi có D20). Ghi chú: lần ← đầu sau một từ gõ dở bị macOS nuốt (với U.S. cũng vậy); lần ← thứ hai mới chạy, Dấu ghi log reset |
 | 7 | Chọn một đoạn chữ bằng chuột, gõ `tooi` | đoạn chọn bị thay bằng "tôi" | ĐẠT |
 | 8 | Gõ `tooi`, nhấn ⌘Z | ứng dụng hoàn tác bình thường, không lỗi | ĐẠT (⌘Z hoàn tác bình thường) |
 | 9 | Chuyển sang ABC (hoặc U.S.) bằng phím tắt nguồn nhập liệu của macOS, gõ `tooi` | "tooi" (D2: tiếng Anh dùng nguồn của hệ thống) | ĐẠT (30/10, ⌃Space, 2/2 lần): "tôi" → U.S. → "tooi" giữ nguyên |

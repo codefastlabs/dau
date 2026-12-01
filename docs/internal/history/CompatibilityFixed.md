@@ -21,12 +21,12 @@ Trang này giữ các lỗi tương thích đã sửa, kèm chẩn đoán, và s
 
 Ghi ngày 30/10/2026, đã sửa cùng ngày.
 
-- Hiện tượng (bản cbb8179): ở Chrome, Edge, VS Code, gõ `hoaf` ("hoà") rồi ⌫ ra "h" thay vì "hò", ở cả 30 và 120 ms/phím. Không gặp ở TextEdit, Safari, Firefox, Notes; chế độ gạch chân (D13 (Gạch chân là đường lui cuối cùng)) ở Edge đúng.
+- Hiện tượng (bản cbb8179): ở Chrome, Edge, VS Code, gõ `hoaf` ("hoà") rồi ⌫ ra "h" thay vì "hò", ở cả 30 và 120 ms/phím. Không gặp ở Safari, Firefox, Notes; chế độ gạch chân (D13 (Gạch chân là đường lui cuối cùng)) ở Edge đúng.
 - **Nguyên nhân (đã kiểm chứng):** ứng dụng Chromium tự chạy lệnh xoá của mình cho phím ⌫ dù bộ gõ đã nuốt phím. Không phải `selectedRange` cũ, không phải đường đọc D20 (Thêm dấu cho từ đã gõ).
   - Log `diag`/`perf` của lượt chạy ma trận (Debug, 120 ms/phím, chỉ số):
     - Phím ⌫ ở Chrome là `key kind=replace … read_ns=-1` và `replace kind=replace del=2 sel=3,0 expected=3 rep=1,2 ins_len=1 after=3,0 after_expected=2`; VS Code (30 ms) và Edge giống hệt.
     - Vị trí hỏi được đúng bằng dự đoán (`sel=3` = `expected=3`), vùng thay đúng (`rep=1,2` = "oà" → "ò"), không có lần đọc D20 (`read_ns=-1`, không có kind `seed*`).
-    - TextEdit, Safari, Notes cùng dòng đó trừ `after=2,0` (ứng dụng áp ngay).
+    - Safari, Notes cùng dòng đó trừ `after=2,0` (ứng dụng áp ngay).
     - Firefox `after=3,0` (bất đồng bộ) mà vẫn ra "hò", nên bất đồng bộ không phải nguyên nhân.
     - Kết quả "h" = "hò" mất thêm đúng một chữ.
   - Mã Chromium (`content/app_shim_remote_cocoa/render_widget_host_view_cocoa.mm`, `keyEvent:`, nhánh chính lúc đó):
@@ -39,9 +39,9 @@ Ghi ngày 30/10/2026, đã sửa cùng ngày.
   - Vẫn một `selectedRange` và một `insertText` như trước (N3 (Ít lời gọi vào ứng dụng đích)); D32 giữ nguyên.
   - Cần thứ tự: chữ của bộ gõ được áp trước lệnh xoá. Ứng dụng AppKit áp `insertText` trước khi `handle` trả về; Chromium gửi `ImeCommitText` trước phím gốc. Nếu thứ tự ngược ở một ứng dụng nào đó, phím có thay chữ kế tiếp thấy lệch (D11 (Kiểm tra ngữ cảnh)) và reset.
 - Kết quả sau khi sửa (Debug, 30/10/2026, 82d9ecc):
-  - `hoaf⌫ ` → "hò" ở 120 ms: TextEdit, Safari, Chrome, VS Code, Edge PASS (replace 2, mismatch 0).
-  - Chạy lại ở 30 ms: `hoaf⌫ ` → "hò", `vieetj⌫⌫ ` → "vị", `tieengs⌫⌫ ` → "tiế" PASS ở cả 6 app (TextEdit, Safari, Chrome, VS Code, Edge, Firefox); câu mẫu ở 30 ms PASS ở cả 6 app.
-  - `vieetj⌫s ` → "việs" ở 120 ms PASS (TextEdit, Chrome, Firefox).
+  - `hoaf⌫ ` → "hò" ở 120 ms: Safari, Chrome, VS Code, Edge PASS (replace 2, mismatch 0).
+  - Chạy lại ở 30 ms: `hoaf⌫ ` → "hò", `vieetj⌫⌫ ` → "vị", `tieengs⌫⌫ ` → "tiế" PASS ở cả 5 app (Safari, Chrome, VS Code, Edge, Firefox); câu mẫu ở 30 ms PASS ở cả 5 app.
+  - `vieetj⌫s ` → "việs" ở 120 ms PASS (Chrome, Firefox).
 - Test: `InPlaceComposerTests` có client giả kiểu Chromium (`deletesConsumedBackspace`: luôn xoá sau `insertText`) và kiểu AppKit, chạy cùng các chuỗi ⌫; thêm ca ảnh chụp cũ (phím cách 10 ms, ứng dụng trễ 50 ms): D11 bắt lệch, chỉ mất dấu, không mất chữ.
 
 ## Biểu tượng nguồn nhập liệu trên máy nhiều màn hình (mục cũ 6.6)
@@ -65,7 +65,7 @@ Ghi ngày 30/10/2026, đã sửa cùng ngày.
 - Cách sửa: thêm `TISIconIsTemplate = true` vào từ điển của input mode.
   - Cờ TIS đổi ngay khi cài lại, không cần đăng xuất.
   - Bong bóng hiện ô V trắng khoét chữ (cùng ảnh thanh menu), không phải chữ trần như "A": hệ thống không cho bộ gõ bên ngoài nhãn chữ.
-- Kiểm chứng (TextEdit, ⌃Space Dấu → U.S. → Dấu, chụp 0,25 s sau phím):
+- Kiểm chứng (⌃Space Dấu → U.S. → Dấu, chụp 0,25 s sau phím):
   - Có khoá ở mode: hiện V. Bỏ khoá (đối chứng, cùng cách khởi động lại dịch vụ): trống. Thanh menu hai màn hình vẫn đúng.
   - `CursorUIViewService` giữ ảnh cũ trong bộ nhớ đệm và bỏ qua SIGTERM: máy đã cài bản cũ thấy V sau khi đăng xuất hoặc `killall -9 CursorUIViewService` (dịch vụ tự chạy lại).
 - Không thử (không cần sau khi tìm ra nguyên nhân): ảnh PDF, `TISIconLabels` cấp bundle, nhãn bản địa hoá. Chuyển sang IMK extension (`.appex`) có lẽ cũng không cho nhãn chữ, vì bảng nhãn khoá theo ID của Apple (suy luận, chưa thử).

@@ -42,7 +42,7 @@ Mỗi ô gõ thử cả hai chế độ, cùng đoạn văn, cùng chuỗi phím
 - terminal: Ghostty, dòng lệnh không bao giờ Return;
 - ô ngắn: ô tìm kiếm Finder hoặc ô tìm (⌘F) trong app.
 
-Không dùng: TextEdit (`docs/internal/Troubleshooting.md`), ô mật khẩu, trang hay app đã đăng nhập tài khoản thật, bất kỳ ô nào mà Return hay ⌘↩ gửi đi (Messages, Slack, ô chat).
+Không dùng: ô mật khẩu, trang hay app đã đăng nhập tài khoản thật, bất kỳ ô nào mà Return hay ⌘↩ gửi đi (Messages, Slack, ô chat).
 
 ## Văn bản
 

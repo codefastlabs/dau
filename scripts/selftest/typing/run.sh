@@ -38,8 +38,7 @@
 #           a new Word for the web document in Chrome, created by the run in the account signed
 #           in in that browser; one of them per run, see below)
 #           | all (= the first four)
-#     No TextEdit: it autosaves every new document to iCloud Drive, closed or not
-#     (docs/internal/Troubleshooting.md); Safari's test page is the AppKit/WebKit reference.
+#     Safari's test page is the AppKit/WebKit reference.
 #   --delay MS        pause between keys in ms (default 30). 0 sends the whole string in
 #                     one System Events keystroke (about 1 ms per key): a stress test,
 #                     results in docs/internal/Compatibility.md 5.1. Only when --keys holds none of
@@ -2743,7 +2742,7 @@ for app in "${APPS[@]}"; do
     fi
   else
     ok=0; [[ "$got_trimmed" == "$EXPECT_TRIMMED" ]] && ok=1
-    # TextEdit, Notes, Pages… capitalize the first word of a new document by themselves
+    # Notes, Pages… capitalize the first word of a new document by themselves
     # (macOS "Capitalize words automatically") when keys come slowly enough: not the
     # input method's doing.
     if [[ $ok == 0 ]]; then

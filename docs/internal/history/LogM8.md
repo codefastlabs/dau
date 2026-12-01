@@ -12,9 +12,6 @@ Số đo chính:
 - Sau khi trang tải xong, trang không gửi request mạng nào, trừ một request phông cùng tên miền ở `/en` (mục 28/11).
 - Kiểm toán đóng mốc theo diff `5925400..f307b17` ĐẠT ngày 01/12/2026 ở lần hai, sau khi sửa tương phản của thanh "16,7 ms" ở chế độ tối và dải "Ứng dụng nhận được" của Dấu.
 
-Câu hỏi còn mở:
-- TextEdit nằm trong danh sách đã kiểm chứng theo số đo ngày 29–30/10, trước N3, và chưa đo lại.
-
 ## Kế hoạch M8
 
 1. Dựng `site/`, dữ liệu lúc build, kiểm đầu ra, CI, hook `pre-push`, checksum trong script phát hành, test engine cho ví dụ trên trang, các lượt sửa theo artboard (hero, thẻ số đo, quyền riêng tư, hoạt ảnh từng phím, VietQR, GitHub Sponsors): xong và push 24/11.

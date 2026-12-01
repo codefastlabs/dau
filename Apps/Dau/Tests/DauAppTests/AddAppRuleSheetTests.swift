@@ -10,7 +10,7 @@ struct AddAppRuleSheetTests {
     static let candidates = [
         AppCandidate(bundleID: "com.google.Chrome", name: "Google Chrome", icon: NSImage()),
         AppCandidate(bundleID: "com.microsoft.VSCode", name: "Visual Studio Code", icon: NSImage(), suggested: true),
-        AppCandidate(bundleID: "com.apple.TextEdit", name: "TextEdit", icon: NSImage()),
+        AppCandidate(bundleID: "com.apple.calculator", name: "Calculator", icon: NSImage()),
         AppCandidate(bundleID: "vn.example.tiengviet", name: "Tiếng Việt", icon: NSImage()),
     ]
 
@@ -32,11 +32,11 @@ struct AddAppRuleSheetTests {
         // Selected, then a query that keeps it on screen.
         #expect(AppCandidate.selection(chrome, among: AppCandidate.matching(c, query: "goo")) == chrome)
         // Selected app A, then a query that hides A: nothing selected, "Add" off.
-        #expect(AppCandidate.selection(chrome, among: AppCandidate.matching(c, query: "TextEdit")) == nil)
+        #expect(AppCandidate.selection(chrome, among: AppCandidate.matching(c, query: "Calculator")) == nil)
         #expect(AppCandidate.selection(chrome, among: AppCandidate.matching(c, query: "zzz")) == nil)
         #expect(AppCandidate.selection(nil, among: c) == nil)
         // Clearing the query brings the list back, not a hidden selection.
-        let cleared = AppCandidate.selection(chrome, among: AppCandidate.matching(c, query: "TextEdit"))
+        let cleared = AppCandidate.selection(chrome, among: AppCandidate.matching(c, query: "Calculator"))
         #expect(AppCandidate.selection(cleared, among: AppCandidate.matching(c, query: "")) == nil)
     }
 }

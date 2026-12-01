@@ -21,11 +21,6 @@ Bộ gõ chỉ mở một bản Dấu.app đạt kiểm chữ ký. Bộ gõ ch�
 
 ## Khi phát triển
 
-### Thử gõ bằng TextEdit để lại file trên iCloud Drive
-
-- **Nguyên nhân:** TextEdit tự lưu mọi tài liệu "Untitled" vào `~/Library/Mobile Documents/com~apple~TextEdit/Documents/`. Đóng tài liệu mà không lưu vẫn để lại file. File đó đồng bộ sang mọi thiết bị của người dùng.
-- **Xử lý:** thử gõ bằng trang thử trong trình duyệt (`scripts/selftest/typing/run.sh safari chrome`) hoặc bằng một app thử riêng. Không dùng TextEdit hay app nào tự lưu lên iCloud.
-
 ### `swift test` hoặc `xcodebuild` báo không thấy SDK
 
 - **Nguyên nhân:** `xcode-select -p` đang trỏ tới Command Line Tools.

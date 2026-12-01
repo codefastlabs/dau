@@ -346,13 +346,13 @@ Bản Debug (mã `83baa29`), tài khoản đã từng cài Dấu nhưng lúc đ�
 Telegram: `ru.keepcoder.Telegram` 13.1, có sandbox.
 - **Triệu chứng:**
   - Chọn "Dấu – Tiếng Việt" từ menu nhập liệu trong Telegram không đổi được nguồn. U.S. và Telex thì đổi được.
-  - Vòng ⌃⌥Space trong Telegram chỉ có Telex và U.S. TextEdit, Finder và Sublime Text đi đủ ba nguồn.
+  - Vòng ⌃⌥Space trong Telegram chỉ có Telex và U.S.; Finder và Sublime Text đi đủ ba nguồn.
   - Chọn Dấu bằng TIS từ một tiến trình khác thì TIS báo Dấu, nhưng Dấu không nhận phím nào (signpost `handle` bằng 0), phím vẫn tới Telex.
   - Thoát rồi mở lại Telegram không đổi gì.
 - **Nguyên nhân:** bộ đệm riêng của Telegram, `$(getconf DARWIN_USER_CACHE_DIR)ru.keepcoder.Telegram/com.apple.IntlDataCache.le*`, ghi lúc 10:16:41.
   - Lúc đó `~/Library/Input Methods` chỉ có các bản thử `DauProbeA1–A4` của vòng đầu ở mục 8.1b, nên bộ đệm liệt kê các bản thử mà không có `DauInputMethod.app`.
   - Lần mở lại lúc 16:36 không ghi lại bộ đệm này.
-  - Bộ đệm của TextEdit và của một app thử có sandbox, dựng sau khi cài Dấu, thì có `DauInputMethod.app`.
+  - Bộ đệm của một app thử có sandbox, dựng sau khi cài Dấu, thì có `DauInputMethod.app`.
 - **Đã sửa được:** thoát Telegram, chuyển hai file đó ra chỗ khác, mở lại. Bộ đệm mới có `DauInputMethod.app`; chọn Dấu bằng menu và bằng ⌃⌥Space đều được; Dấu nhận 11/11 phím.
 - Ngày 30/10, Dấu gõ đúng trong Telegram (nhật ký 30/10).
 - **Đã đo để loại trừ:**

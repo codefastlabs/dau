@@ -174,7 +174,7 @@ enum Reference {
     /// folder, whose visible names are the same in English and Vietnamese (the sheet
     /// shows localized names; checked on macOS 27.2). The sheet must list
     /// them unless the user stored a rule for one.
-    static let alwaysInstalledApps = ["TextEdit", "FaceTime", "QuickTime Player", "Terminal"]
+    static let alwaysInstalledApps = ["Mail", "FaceTime", "QuickTime Player", "Terminal"]
     /// Capture check (g): the uninstall alerts' sheets are at least this big (deliberate
     /// floor, not a System Settings number).
     static let alertMinSize = CGSize(width: 200, height: 120)

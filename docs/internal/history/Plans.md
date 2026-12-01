@@ -38,7 +38,6 @@ Kế hoạch M6 như ghi khi đóng mốc (16/11/2026).
 
 - Tự gửi phím 20 phím/giây vào trang thử trong Safari, Chrome và VS Code trong khi CPU đầy và `memory_pressure` đang chạy (`scripts/selftest/load/heavy.sh`).
   - Không gõ vào Telegram: script sẽ gõ vào một cuộc trò chuyện thật.
-  - Không dùng TextEdit: nó tự lưu tài liệu thử lên iCloud Drive ([`docs/internal/Troubleshooting.md`](../Troubleshooting.md)).
   - Chrome và VS Code là hai app áp phím bất đồng bộ (D11 (Kiểm tra ngữ cảnh), ý "App trả lời chậm").
 - Chỉ số và ngưỡng: D42 (Ngưỡng hiệu năng).
 - Đối chứng là bộ gõ Telex có sẵn của macOS trong cùng điều kiện: chữ của nó dưới tải so với chữ của chính nó lúc rảnh.

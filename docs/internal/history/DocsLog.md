@@ -44,7 +44,7 @@ Nhật ký này giữ phần lịch sử đã chuyển ra khỏi các tài liệ
 
 ## docs/internal/Roadmap.md
 
-- M2: "**Giải quyết câu hỏi A/B** (đã chốt cách A, D11) (vị trí thay chữ): đo chi phí `selectedRange` trên TextEdit, Safari, Chrome, Telegram (thay Slack, 30/10/2026), VS Code, Terminal; cập nhật `Decisions.md`." (Trong bản hiện hành: "câu hỏi A/B" = hỏi `selectedRange` ở mỗi phím hay tự cộng dồn vị trí; "cách A" = hỏi ở mỗi phím, theo `docs/Decisions.md`, mục "Vị trí thay chữ".)
+- M2: "**Giải quyết câu hỏi A/B** (đã chốt cách A, D11) (vị trí thay chữ): đo chi phí `selectedRange` trên Safari, Chrome, Telegram (thay Slack, 30/10/2026), VS Code, Terminal; cập nhật `Decisions.md`." (Trong bản hiện hành: "câu hỏi A/B" = hỏi `selectedRange` ở mỗi phím hay tự cộng dồn vị trí; "cách A" = hỏi ở mỗi phím, theo `docs/Decisions.md`, mục "Vị trí thay chữ".)
 - M3: "Reset khi nguồn nhập liệu đổi mà bộ gõ không nhận `activateServer` — xong (6c1c055). Đo 30/10/2026 lúc M2: chọn lại Dấu bằng `TISSelectInputSource` từ tiến trình khác thì từ đang gõ dở không được reset. Kịch bản đo cũ (`to` → U.S. → Dấu → `o` ra "tô") nay không còn là lỗi: "tô" là hành vi của D20 sau sự kiện reset (D4 × D20). Bản sửa được kiểm bằng `to⇄cj␣` → "tocj" (tắt bộ nghe để đối chứng: "tọc")."
 - M6: "Chạy tiếp ma trận tương thích `docs/internal/Compatibility.md` (người dùng chốt 30/10/2026): … K5, K6 cho phần lớn app (K6 theo D4 × D20)."
 - M7: "Làm trước: phần nền đa ngôn ngữ (mục M9, D41)."; "Kiểm tra trước phát hành (cần người, hoãn từ M4)"; "VoiceOver đọc đúng tên "Dấu – Tiếng Việt" khi chuyển nguồn (M3 mới xác nhận là hệ thống có đọc, D17); biểu tượng "V" trên thanh menu đơn sắc, đổi màu theo nền sáng/tối (hoãn từ M2/M3, người dùng chốt 30/10/2026)".
