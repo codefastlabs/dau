@@ -112,7 +112,7 @@ final class FakeProcesses: InputMethodProcesses {
     /// The bundles `launch` was asked to start, in order.
     var launched: [URL] = []
     var launchAnswer: InputMethodLaunch = .started
-    func launch(bundleURL: URL) async -> InputMethodLaunch {
+    func launch(bundleURL: URL, bundleID: String) async -> InputMethodLaunch {
         log.append("launch"); order?.log.append("launch")
         launched.append(bundleURL)
         return launchAnswer
@@ -321,6 +321,12 @@ struct InputMethodInstallerTests {
         rig.processes.launchAnswer = answer
         try await rig.installer.install()
         #expect(rig.processes.log == ["requestQuit", "launch"])
+    }
+
+    @Test("start: a bundle open cannot find is reported as failed with open's exit status")
+    func launchMissingBundle() async {
+        let missing = URL(fileURLWithPath: "/nonexistent/DauInputMethod.app")
+        #expect(await SystemInputMethodProcesses().launch(bundleURL: missing, bundleID: "com.codefastlabs.dau.test.missing") == .failed(code: 1))
     }
 
     @Test("install: a failed copy or a bad signature stops before registering")

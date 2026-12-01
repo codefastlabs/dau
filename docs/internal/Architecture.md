@@ -281,13 +281,13 @@ Phần này theo D18. Dưới đây là mọi điểm vào và cách bộ gõ x�
 
 ### Khởi chạy bộ gõ
 
-Phần này nằm ở `LaunchOrigin.swift` và `InputMethodAppDelegate.swift`. Bundle là `LSBackgroundOnly`, nên khi người dùng mở nó (nháy đúp trong Finder) thì không thấy gì. Bộ gõ phân biệt năm cách nó chạy. Bốn cách đầu dựa theo log LaunchServices và Apple event ở `applicationDidFinishLaunching` trên macOS 27.2. Cách cuối chưa đo trên app thật:
+Phần này nằm ở `LaunchOrigin.swift` và `InputMethodAppDelegate.swift`. Bundle là `LSBackgroundOnly`, nên khi người dùng mở nó (nháy đúp trong Finder) thì không thấy gì. Bộ gõ phân biệt năm cách nó chạy, theo log LaunchServices và Apple event ở `applicationDidFinishLaunching` trên macOS 27.2:
 
 - **Hệ thống:** imklaunchagent nhờ LaunchServices chạy bộ gõ khi một client cần nó. Không có Apple event nào ngoài `aevt/oapp` do AppKit tự tạo. Người gửi là chính tiến trình. `NSApplicationLaunchIsDefaultLaunchKey`, tiến trình cha và `XPC_SERVICE_NAME` giống nhau ở mọi đường, nên không dùng được để phân biệt.
 - **Finder** (Mở hoặc nháy đúp): LaunchServices gửi một `aevt/oapp` thật từ tiến trình khác. Bộ gõ mở app chủ (`HostApp`), rồi thoát nếu trong lúc đó chưa client nào kích hoạt nó (`DauClientActivated`).
 - **Mở lại khi đang chạy** (Finder, `open`, `NSWorkspace`): tiến trình đang chạy nhận `aevt/rapp`. Bộ gõ mở app chủ và **không** thoát, vì nó có thể đang phục vụ việc gõ. `rapp` đến trong `LaunchPolicy.reopenSettleSeconds` đầu tiên sau khởi chạy bị bỏ qua, để phòng trường hợp hệ thống xin chạy hai lần.
 - **`open` trong Terminal khi bộ gõ chưa chạy:** cách này giống hệt đường của hệ thống, nên bộ gõ coi đó là hệ thống, chạy tiếp và không mở gì. Khi không chắc, bộ gõ luôn chạy tiếp.
-- **App chủ chạy bản mới sau khi thay** (D37): `SystemInputMethodProcesses.launch` gọi `NSWorkspace.openApplication` với `activates`, `addsToRecentItems` và `promptsUserIfNeeded` đều tắt, kèm Apple event đầu tiên của riêng Dấu (`InputMethodLifecycle.hostStartEventClass`, `'DauI'`/`'Strt'`) thay cho `aevt/oapp`. Theo `NSWorkspace.h`, event này thay cho `aevt/oapp`. Không có nó thì LaunchServices gửi một `aevt/oapp` thật từ app chủ, giống đường Finder ở trên. Khi đó bộ gõ sẽ mở app chủ rồi thoát [Suy luận, chưa đo]. `LaunchPolicy` coi event của Dấu là hệ thống. Lượt đo ngày 01/12/2026 (Safari 27.2, 3/3 lượt) cho thấy ở `applicationDidFinishLaunching` bộ gõ chỉ thấy `aevt/oapp` do AppKit tạo, người gửi là chính nó, nên ghi `origin=system`, không thoát và không mở app chủ. Event của Dấu không tới tay bộ gõ, nên bộ gõ không xử lý nó.
+- **App chủ chạy bản mới sau khi thay** (D37): `SystemInputMethodProcesses.launch` chạy `/usr/bin/open -g -j` với đường dẫn bundle, rồi chờ tới khi bộ gõ có trong `NSWorkspace.runningApplications` (KVO), tối đa `SystemInputMethodProcesses.launchTimeout`. Khi chưa có tiến trình bộ gõ nào, `open` không gửi Apple event nào, nên đây là đường `open` ở ý trên: bộ gõ ghi `origin=system`, chạy tiếp và không mở app chủ. App chủ không dùng `NSWorkspace.openApplication`, vì trên macOS 27 bộ gõ mở theo cách đó thành việc chạy nền của Dau.app ([`InputMethodInstall.md`](research/InputMethodInstall.md) mục 6).
 
 **Tìm app chủ** (cùng cách với mục "Cài đặt Dấu…", `HostApp`): bộ gõ tìm theo thứ tự sau. Trước hết là bản đang chạy, rồi bản chứa bộ gõ, rồi bản cùng phiên bản, ưu tiên bản trong thư mục Applications. Sau đó bộ gõ tìm thẳng trong /Applications khi LaunchServices chưa biết bản vừa chép vào, rồi tới bản trong `~/Applications` (luật bên dưới). Cuối cùng là bản duy nhất LaunchServices biết, nếu chữ ký đạt (`Reason.onlyKnown`).
 
@@ -398,7 +398,7 @@ Vòng chờ kiểm việc huỷ task ở mỗi lượt: `OnboardingFlow` giữ t
 
 `reconcile` không đụng tới trạng thái bật hay chọn; `CFBundleVersion` chỉ dùng để ghi nhật ký.
 
-**Lệnh `Dau --reconcile-input-method`** (`ReconcileCommand`) có ở cả bản Debug và Release; `main.swift` gọi nó trước khi dựng app. Lệnh chạy đúng `reconcile` rồi thoát, không tạo `NSApplication`; vòng lặp `RunLoop.main` chạy các bước chờ. Muốn nhận kết quả thì chạy thẳng file thực thi trong bundle. Khi lệnh chạy bản mới, nó chờ LaunchServices trả lời, tối đa `SystemInputMethodProcesses.launchTimeout`, rồi mới thoát. Lệnh in một dòng `reconcile-input-method: <từ>: <giải thích>`. Mã thoát (`ReconcileCommand.Status`) như sau:
+**Lệnh `Dau --reconcile-input-method`** (`ReconcileCommand`) có ở cả bản Debug và Release; `main.swift` gọi nó trước khi dựng app. Lệnh chạy đúng `reconcile` rồi thoát, không tạo `NSApplication`; vòng lặp `RunLoop.main` chạy các bước chờ. Muốn nhận kết quả thì chạy thẳng file thực thi trong bundle. Khi lệnh chạy bản mới, nó chờ tới khi tiến trình bộ gõ chạy, tối đa `SystemInputMethodProcesses.launchTimeout`, rồi mới thoát. Lệnh in một dòng `reconcile-input-method: <từ>: <giải thích>`. Mã thoát (`ReconcileCommand.Status`) như sau:
 
 | Mã thoát | Từ | Nghĩa |
 |---|---|---|

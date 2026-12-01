@@ -1,5 +1,4 @@
 @testable import DauInputMethodCore
-import DauShared
 import Testing
 
 /// Signals as measured on macOS 27.2: see LaunchOrigin.swift.
@@ -41,15 +40,6 @@ struct LaunchOriginTests {
             #expect(LaunchPolicy.origin(of: event, ownPID: Self.ownPID) == .system)
         }
         #expect(LaunchEvent(eventClass: nil, eventID: nil, senderPID: nil).senderKind(ownPID: 1) == "none")
-    }
-
-    @Test("the host app's start after a replace is a system launch, whoever the sender (D37)")
-    func hostStart() {
-        for sender: Int32? in [47_570, Self.ownPID, nil] {
-            let event = LaunchEvent(eventClass: InputMethodLifecycle.hostStartEventClass,
-                                    eventID: InputMethodLifecycle.hostStartEventID, senderPID: sender)
-            #expect(LaunchPolicy.origin(of: event, ownPID: Self.ownPID) == .system)
-        }
     }
 
     @Test("quit after a user launch only while no client has activated")

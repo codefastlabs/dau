@@ -104,16 +104,16 @@ protocol InputMethodProcesses: AnyObject {
     /// Last resort when the request is not heard (an input method older than the
     /// request): ends Dấu's own input method process, nothing else.
     func forceQuit(bundleID: String)
-    /// Starts the input method bundle at `bundleURL` with no window and without the
-    /// user-launch path (`InputMethodLifecycle.hostStartEventClass`); returns once
-    /// LaunchServices answered or a short wait ran out.
-    func launch(bundleURL: URL) async -> InputMethodLaunch
+    /// Starts the input method bundle at `bundleURL` with no window, without the user-launch
+    /// path and without making it a background task of this app; returns once the process
+    /// runs, the request failed or a short wait ran out.
+    func launch(bundleURL: URL, bundleID: String) async -> InputMethodLaunch
 }
 
 /// What came of starting the input method after a replace (D37).
 enum InputMethodLaunch: Equatable, Sendable {
     case started
-    /// LaunchServices refused; the code of its error.
+    /// `open` failed: its exit status, or the error code when it could not run.
     case failed(code: Int)
     /// No answer within `SystemInputMethodProcesses.launchTimeout`.
     case timedOut
@@ -266,7 +266,7 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
         let status = sources.register(files.installedURL)
         installLogger.notice("event=register status=\(status)")
         guard status == noErr else { throw InputMethodInstallerError.failed("TISRegisterInputSource \(status)") }
-        if let launch = await startReplacement(after: stop) {
+        if let launch = await startReplacement(after: stop, bundleID: embedded.bundleID) {
             installLogger.notice("event=install-launch result=\(launch.word, privacy: .public)")
         }
     }
@@ -374,7 +374,7 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
         // (harmless, keeps TIS current), then start the new bundle if the old one ran.
         let stop = await stopInputMethod(embedded.bundleID)
         let status = sources.register(files.installedURL)
-        let launch = await startReplacement(after: stop)
+        let launch = await startReplacement(after: stop, bundleID: embedded.bundleID)
         installLogger.notice("event=reconcile-replaced from=\(installed.version ?? "?", privacy: .public) to=\(embedded.version ?? "?", privacy: .public) register=\(status) launch=\(launch?.word ?? "none", privacy: .public)")
         return .replaced
     }
@@ -517,9 +517,9 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
     ///
     /// Otherwise macOS starts it only when a key arrives, and the keys typed while it
     /// starts reach the app raw (docs/internal/research/IMKCapabilities.md section 4.5).
-    private func startReplacement(after stop: InputMethodStop) async -> InputMethodLaunch? {
+    private func startReplacement(after stop: InputMethodStop, bundleID: String) async -> InputMethodLaunch? {
         guard stop == .stopped else { return nil }
-        let launch = await processes.launch(bundleURL: files.installedURL)
+        let launch = await processes.launch(bundleURL: files.installedURL, bundleID: bundleID)
         if case .failed(let code) = launch {
             installLogger.error("event=launch-failed code=\(code)")
         }
@@ -981,36 +981,62 @@ final class SystemInputMethodProcesses: InputMethodProcesses {
         }
     }
 
-    /// How long `launch(bundleURL:)` waits for LaunchServices. `Dau --reconcile-input-method`
-    /// exits right after the replace, so the wait keeps the process alive until the input
-    /// method has been started, and never holds it longer than this.
+    /// How long `launch(bundleURL:bundleID:)` waits for the input method process.
+    /// `Dau --reconcile-input-method` exits right after the replace, so the wait keeps the
+    /// process alive until the input method runs, and never holds it longer than this.
     static let launchTimeout: Duration = .seconds(3)
 
-    func launch(bundleURL: URL) async -> InputMethodLaunch {
-        let configuration = NSWorkspace.OpenConfiguration()
-        configuration.activates = false
-        configuration.addsToRecentItems = false
-        configuration.promptsUserIfNeeded = false
-        // Replaces the `aevt/oapp` LaunchServices would send from this process, which the
-        // input method takes for the user opening it; a process already running gets this
-        // event instead of `aevt/rapp` (NSWorkspace.h, `appleEvent`).
-        configuration.appleEvent = NSAppleEventDescriptor(
-            eventClass: AEEventClass(InputMethodLifecycle.hostStartEventClass),
-            eventID: AEEventID(InputMethodLifecycle.hostStartEventID),
-            targetDescriptor: nil,
-            returnID: AEReturnID(kAutoGenerateReturnID),
-            transactionID: AETransactionID(kAnyTransactionID))
+    /// The tool that asks LaunchServices to start the input method on its own behalf.
+    static let openTool = URL(fileURLWithPath: "/usr/bin/open")
+
+    /// Starts the input method through `open`, not `NSWorkspace`.
+    ///
+    /// macOS 27 counts a background-only app that an app starts through LaunchServices as a
+    /// background task of that app: Dấu.app gets a "background tasks" item and stays in the
+    /// Dock with "Stop Running in Background" after it quits. `open` is a tool, not an app,
+    /// so no app owns the input method, as when the system starts it. `NSWorkspace` has no
+    /// option to launch without that owner (docs/internal/research/InputMethodInstall.md
+    /// section 6).
+    /// With no process running, `open` sends no Apple event, so the input method takes this
+    /// for a system launch (`LaunchOrigin`).
+    ///
+    /// `open` exits once LaunchServices has taken the request, before the process runs, so
+    /// the answer is `.started` only when the process shows in `runningApplications`.
+    func launch(bundleURL: URL, bundleID: String) async -> InputMethodLaunch {
+        let open = Process()
+        open.executableURL = Self.openTool
+        // -g: leave the frontmost app in front; -j: launch hidden.
+        open.arguments = ["-g", "-j", bundleURL.path]
+        open.standardInput = FileHandle.nullDevice
+        open.standardOutput = FileHandle.nullDevice
+        open.standardError = FileHandle.nullDevice
+        let requested = ContinuousClock.now
         let answer = FirstAnswer<InputMethodLaunch>()
-        return await withCheckedContinuation { continuation in
+        var observation: NSKeyValueObservation?
+        let launch = await withCheckedContinuation { continuation in
             answer.wait(with: continuation)
-            NSWorkspace.shared.openApplication(at: bundleURL, configuration: configuration) { _, error in
-                answer.give(error.map { .failed(code: ($0 as NSError).code) } ?? .started)
+            observation = NSWorkspace.shared.observe(\.runningApplications, options: [.initial]) { workspace, _ in
+                if workspace.runningApplications.contains(where: { $0.bundleIdentifier == bundleID }) {
+                    answer.give(.started)
+                }
+            }
+            open.terminationHandler = { finished in
+                if finished.terminationStatus != 0 { answer.give(.failed(code: Int(finished.terminationStatus))) }
+            }
+            do {
+                try open.run()
+            } catch {
+                answer.give(.failed(code: (error as NSError).code))
             }
             Task {
                 try? await Task.sleep(for: Self.launchTimeout)
                 answer.give(.timedOut)
             }
         }
+        observation?.invalidate()
+        let waited = requested.duration(to: .now).components
+        installLogger.notice("event=launch-answer result=\(launch.word, privacy: .public) ms=\(waited.seconds * 1000 + waited.attoseconds / 1_000_000_000_000_000)")
+        return launch
     }
 }
 
