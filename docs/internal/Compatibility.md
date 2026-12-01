@@ -125,7 +125,8 @@ Bundle ID mà bộ gõ thật sự nhận có thể khác cột trên, ví dụ 
 
 - Với ứng dụng có trong `scripts/selftest/typing/run.sh`, script tự gõ. Đầu script ghi ứng dụng nào được hỗ trợ, câu mẫu và đáp án, các tuỳ chọn (`--delay`, `--keys`, `--underline`, `--source`, `--busy`…), cách mở và đọc chữ và các quyền cần cấp. Script chiếm màn hình; chạy nó theo chế độ quyền của Claude Code (CLAUDE.md, mục "Điều phối").
 - Về nhịp, 120 ms gần với gõ thường; 5, 10 và 20 ms dùng để tìm ngưỡng phím dồn; `--busy` dùng cho trang bận (M6).
-- Script mặc định gửi mỗi phím bằng một lệnh System Events, nên khoảng cách thật giữa hai phím không xuống dưới khoảng 10 ms. Ở nhịp 1 và 5 ms, phím tới bộ gõ cách nhau trung bình khoảng 23 ms (mục 5.5). Các ô 5 và 10 ms gửi qua System Events trong file này vì vậy là nhịp danh nghĩa. `--cgevent` gửi phím bằng CGEvent đúng nhịp đã chọn và ghi khoảng cách lúc gửi vào `<app>.sent` (khi có `--save`).
+- Từ ngày 02/12/2026, script gửi phím thử bằng CGEvent theo mặc định, đúng nhịp đã chọn, và ghi khoảng cách lúc gửi vào `<app>.sent` khi có `--save`. Ô có `⇄` hay `--delay 0` vẫn đi qua System Events, để giữ đúng cách gửi của các số đã có (`--sender` ở đầu script).
+- Mọi ô gửi qua System Events, tức mọi số đo trước ngày 02/12/2026, có nhịp thật chậm hơn nhịp ghi. System Events gửi mỗi phím bằng một lệnh và cộng thêm khoảng 20 ms vào mỗi khoảng nghỉ. Ở Safari, nhịp 30, 50 và 100 ms cho khoảng cách thật trung bình 50,0, 70,5 và 120,9 ms (mục 5.1). Ở nhịp 1 và 5 ms, phím tới bộ gõ cách nhau trung bình khoảng 23 ms và không xuống dưới khoảng 10 ms (mục 5.5).
 - Đối chứng là Telex của Apple trong cùng điều kiện (`--source`), theo [`scripts/CLAUDE.md`](../../scripts/CLAUDE.md) mục "Đo độ đúng khi gõ".
 - Với ứng dụng khác, gõ tay (tốc độ bình thường, rồi gõ nhanh hết sức) và ghi rõ cách thử ở mục 5.
 
@@ -184,6 +185,7 @@ Số M1–M3 (29–30/10/2026) nằm ở bảng "Số đo (M1–M3)" của [`doc
 - `selectedRange` của Safari là 622 / 1.057 µs; mismatch là 0.
 - Kiểm lại "Hoc ⌫j" (23/11/2026, 12:58–13:10, máy M1 Pro, macOS 27.2.1, bản Release của bản sửa "Hocj"; câu `edit` có "Hoc ⌫j"; Safari 27.2): trang bận 10 ms đúng 2/2, trang bận nhịp người gõ nhanh 1/1, trang rảnh 10 ms 1/1.
 - Gửi đều bằng `--cgevent` (01/12/2026, 22:16–22:19, máy M3 Max, macOS 27.2.1, bản Debug của `40f050b`, câu `edit`, trang rảnh, nhịp 5 và 10 ms, ba lượt mỗi nhịp xen kẽ, tải trung bình 1 phút 1,82–3,34), Safari 27.2 đúng 6/6 và không có `mismatch` hay `resync`. Khoảng cách lúc gửi ghi ở `<app>.sent` có p50 5,00 và 10,01 ms. Phím vẫn tới bộ gõ thành cụm. Ở 5 ms, 188–193 trong khoảng 281 khoảng cách lúc tới bộ gõ ngắn hơn 2 ms, và phần lớn số còn lại từ 10 ms trở lên. Ở 10 ms vẫn còn 107–109 khoảng ngắn hơn 2 ms. Mỗi lượt vì vậy có phím tới dồn dưới 2 ms, và Dấu vẫn đúng. Lệnh: `scripts/selftest/typing/run.sh --cgevent --delay 5|10 --keys "$(scripts/selftest/load/run.sh --text edit --print keys)" --expect "$(scripts/selftest/load/run.sh --text edit --print expect)" --save DIR safari`.
+- Nhịp thật của hai cách gửi đo ngày 02/12/2026, 06:37–06:40, cùng máy và bản, câu `edit`, một lượt mỗi ô. Dấu đúng ở cả 6 ô và không có `mismatch`. Qua System Events, nhịp 30, 50 và 100 ms cho khoảng cách trung bình giữa hai mốc giờ của event (`ev_ns`) là 50,0, 70,5 và 120,9 ms. Bằng CGEvent, khoảng cách lúc gửi trung bình là 30,1, 50,0 và 100,0 ms, còn khoảng cách theo `ev_ns` là 34,4, 54,3 và 103,8 ms. Lệnh: `scripts/selftest/typing/run.sh --sender system-events|cgevent --delay 30|50|100 --keys … --expect … --save DIR safari`, với câu `edit` như ý trên.
 
 ### 5.2 Chrome, Edge, Firefox
 
@@ -274,6 +276,7 @@ Cursor là một app với một bundle ID, nhưng có hai kiểu cửa sổ. C�
 - Thay tại chỗ sai ở 120 ms (`dd` → "dđ", `toois` → "toôis", `vieetj` → "vieetj"). `selectedRange` luôn là `{0,0}`. Telex của Apple thì đúng.
 - Cách gửi ký tự xoá (D43 cũ, đã bỏ ngày 12/11/2026) chỉ đúng từ từ thứ hai, thứ ba sau mỗi lần chuyển vào Ghostty, kể cả trong shell thật của người dùng (oh-my-zsh, powerlevel10k, zsh-autosuggestions; `scripts/research/terminal-underline/real-shell.sh`). Lệnh thật thường ngắn, nên cách đó gần như luôn sai. Số đo nằm ở [`docs/internal/research/TerminalAndUnderline.md`](research/TerminalAndUnderline.md) mục 1.
 - Với gạch chân, chữ đúng, kể cả trong shell thật của người dùng ngay từ từ đầu (12/11/2026, bản sau khi bỏ D43 cũ). Return ngay sau từ đang gạch chân bị nuốt, kể cả với Telex của Apple (mục 6.8).
+- Ngày 02/12/2026 (06:43–06:49, máy M3 Max, macOS 27.2.1, bản Debug của `40f050b`, câu mẫu mặc định của `typing/run.sh`), gạch chân đúng 1/1 với mỗi cách gửi, CGEvent và System Events. Thay tại chỗ sai với cả hai cách, nhưng chữ sai đổi theo nhịp thật. CGEvent ở 30 ms ra chữ lặp ("toôi yeêu"), với 10 lần `late` trong log. System Events ở 30 ms (nhịp thật khoảng 50 ms, mục 4.2) ra nguyên phím từ từ thứ hai ("caảar tooi yeeu") ở 3/3 lượt, mỗi lượt 8 lần `mismatch`. CGEvent ở 50 ms cũng ra nguyên phím ("carr tooi yeeu") ở 3/3 lượt, mỗi lượt 9–10 lần `mismatch`. Vậy kiểu chữ sai đi theo nhịp thật chứ không theo cách gửi. Từ đầu tiên vẫn khác nhau giữa hai cách gửi ở cùng nhịp thật, chưa rõ vì sao.
 
 ### 5.7 Sublime Text
 

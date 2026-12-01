@@ -5,7 +5,7 @@
 # recentProjects.xml; the script puts both files back only when it launched WebStorm itself and
 # quit it normally, and says what else changed. A WebStorm it launched is quit at the end.)
 # Needs the Accessibility permission for the process running the script
-# (System Events keystrokes; CGEvents with --cgevent); the input method must be installed
+# (CGEvents, or System Events keystrokes, see --sender); the input method must be installed
 # (Debug for the per-key timings: a Release build types the same but logs nothing per key, D8), the Dấu input
 # source enabled (scripts/dev/install-app.sh, with --debug for a Debug build; the first
 # time, "Bật Dấu" in Dấu.app), and the apps installed. Terminal and Ghostty are driven
@@ -39,9 +39,10 @@
 #           in in that browser; one of them per run, see below)
 #           | all (= the first four)
 #     Safari's test page is the AppKit/WebKit reference.
-#   --delay MS        pause between keys in ms (default 30). 0 sends the whole string in
-#                     one System Events keystroke (about 1 ms per key): a stress test,
-#                     results in docs/internal/Compatibility.md 5.1. Only when --keys holds none of
+#   --delay MS        pause between keys in ms (default 30). Through System Events (the
+#                     --sender default for 0), 0 sends the whole string in one keystroke
+#                     (about 1 ms per key): a stress test, results in
+#                     docs/internal/Compatibility.md 5.1. Only when --keys holds none of
 #                     ⌫ ← ⇱ ↩ ⇄ and there is no --jitter; otherwise 0 sends the keys one by
 #                     one with no pause, as fast as System Events sends them (number in
 #                     docs/internal/Compatibility.md 5.1). 120 is close to normal typing.
@@ -85,14 +86,21 @@
 #   --jitter MS       each pause is --delay plus a random whole number of ms between -MS
 #                     and +MS (never below 0), drawn per key: closer to a human than an
 #                     even pace. With --delay 0 the keys still go one by one.
-#   --cgevent         post the keys of --keys and --keys2 as CGEvents with a timed pause
-#                     (KeySender.swift) instead of System Events keystrokes, so the gap between
-#                     two sent keys is --delay: System Events sends keys no closer than about
-#                     10 ms apart (docs/internal/Compatibility.md 5.5). With --delay 0 every
-#                     key goes one by one with no pause (a burst, not one keystroke). The app
-#                     may still hand the keys to the input method in bunches: the perf log's
-#                     gap_* counts say how they arrived, <app>.sent (with --save) how they were
-#                     sent. ⇄ is not supported with it (error at option parsing).
+#   --sender S        how the test keys of --keys and --keys2 are sent (other keys, such as
+#                     the shortcuts that open or empty a field, always go through System Events):
+#                     auto (default) is cgevent, except system-events when the keys hold ⇄ or
+#                     --delay is 0, so those cells keep the stimulus of the numbers already in
+#                     docs/internal/Compatibility.md.
+#                     cgevent: CGEvents with a timed pause (KeySender.swift), so the gap between
+#                     two sent keys is --delay; with --delay 0 every key goes one by one with no
+#                     pause (a burst, not one keystroke); ⇄ is an error. With --save, <app>.sent
+#                     holds the measured gap between two sent keys.
+#                     system-events: one System Events command per key, which adds its own time
+#                     to every pause, so keys arrive at least about 10 ms apart whatever --delay
+#                     (docs/internal/Compatibility.md 4.2).
+#                     The app may still hand the keys to the input method in bunches: the perf
+#                     log gives how they arrived.
+#   --cgevent         same as --sender cgevent.
 #   --busy MS:PERIOD  browsers only (safari chrome edge firefox; any other app is an
 #                     error): the local test page runs a JavaScript loop that blocks the
 #                     page's main thread for MS ms every PERIOD ms (MS < PERIOD), from when
@@ -115,7 +123,7 @@
 #                     beforeinput events); vscodeterm, vscodeswitch, webstormterm: <app>.raw (the raw
 #                     bytes the terminal sent to the cell), <app>.phases (the time of each
 #                     phase, to read next to the perf log's activations) and, for
-#                     vscodeswitch, <app>.editor.txt (the editor's text); with --cgevent:
+#                     vscodeswitch, <app>.editor.txt (the editor's text); with CGEvents:
 #                     <app>.sent (the measured gap between two sent keys, in ms, one per line;
 #                     <app>.sent2 for --keys2); with --shot:
 #                     <app>.png. In a Debug build, <app>.perf.log also holds the
@@ -284,7 +292,7 @@ SAVE_DIR=""
 KEEP_SOURCE=0
 JITTER_MS=0
 WORD_PAUSE_MS=0
-CGEVENT=0
+SENDER=auto
 BUSY=""
 DOC_FILE=""
 FORCE_KEY=DauDebugForceUnderline
@@ -305,7 +313,8 @@ while [[ $# -gt 0 ]]; do
     --keep-source) KEEP_SOURCE=1; shift ;;
     --jitter) JITTER_MS="${2:?--jitter cần số ms}"; shift 2 ;;
     --word-pause) WORD_PAUSE_MS="${2:?--word-pause cần số ms}"; shift 2 ;;
-    --cgevent) CGEVENT=1; shift ;;
+    --sender) SENDER="${2:?--sender cần auto, cgevent hoặc system-events}"; shift 2 ;;
+    --cgevent) SENDER=cgevent; shift ;;
     --busy) BUSY="${2:?--busy cần MS:PERIOD, ví dụ 300:1000}"; shift 2 ;;
     --doc-file) DOC_FILE="${2:?--doc-file cần đường dẫn file}"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
@@ -322,7 +331,12 @@ NO_ANSWER=0
 (( KEYS_GIVEN && ! EXPECT_GIVEN )) && NO_ANSWER=1
 [[ "$JITTER_MS" =~ ^[0-9]+$ ]] || log_die 2 "--jitter phải là số nguyên ms"
 [[ "$WORD_PAUSE_MS" =~ ^[0-9]+$ ]] || log_die 2 "--word-pause phải là số nguyên ms"
-(( CGEVENT == 0 )) || [[ "$KEYS$KEYS2" != *"⇄"* ]] || log_die 2 "--cgevent không gửi được ⇄ (dùng System Events, bỏ --cgevent)"
+case "$SENDER" in
+  auto) if [[ "$KEYS$KEYS2" == *"⇄"* ]] || [[ "$DELAY_MS" == 0 ]]; then SENDER=system-events; else SENDER=cgevent; fi ;;
+  cgevent) [[ "$KEYS$KEYS2" != *"⇄"* ]] || log_die 2 "CGEvent không gửi được ⇄ (dùng --sender system-events)" ;;
+  system-events) ;;
+  *) log_die 2 "--sender cần auto, cgevent hoặc system-events (nhận: $SENDER)" ;;
+esac
 # --save DIR need not exist yet (compare-ims and load/run.sh create theirs; a call by hand may not).
 [[ -z "$SAVE_DIR" ]] || mkdir -p "$SAVE_DIR" || log_die "Không tạo được thư mục $SAVE_DIR"
 BUSY_MS=0; BUSY_PERIOD=0
@@ -369,7 +383,7 @@ fi
 INPUT_SOURCE="$(dau_swift_tool input-source "$ROOT/scripts/lib/InputSource.swift")" || exit 1
 CLIPBOARD="$(dau_swift_tool clipboard "$HERE/Clipboard.swift")" || exit 1
 POINTER="$(dau_swift_tool pointer "$HERE/Pointer.swift")" || exit 1
-(( CGEVENT == 0 )) || KEY_SENDER="$(dau_swift_tool key-sender "$HERE/KeySender.swift")" || exit 1
+[[ "$SENDER" != cgevent ]] || KEY_SENDER="$(dau_swift_tool key-sender "$HERE/KeySender.swift")" || exit 1
 
 IM_PLIST="$HOME/Library/Input Methods/DauInputMethod.app/Contents/Info.plist"
 [[ -f "$IM_PLIST" ]] || log_die "Chưa cài bộ gõ: chạy scripts/dev/install-app.sh, rồi mở Dấu trong /Applications và bấm \"Bật Dấu\"."
@@ -651,7 +665,7 @@ type_keys() { # process [window-title-substring]
   # The delay goes in as whole milliseconds: coercing "0.030" to a real follows the
   # user's locale (Vietnamese uses a decimal comma, so it became 30 seconds).
   guarded "$1" "${2:-}" 'return' >/dev/null || return 1
-  if ! if (( CGEVENT )); then
+  if ! if [[ "$SENDER" == cgevent ]]; then
     "$KEY_SENDER" --keys "$KEYS" --delay "$DELAY_MS" --jitter "$JITTER_MS" --word-pause "$WORD_PAUSE_MS" \
       ${SAVE_DIR:+--trace} ${SAVE_DIR:+$SAVE_DIR/$app.sent${SENT_SUFFIX:-}} 2>"$WORK/osa.err"
   else
@@ -714,7 +728,7 @@ OSA
     else
       local oerr; oerr="$(<"$WORK/osa.err")"
       if [[ "$oerr" == *"no Accessibility permission"* ]]; then
-        log_error "Dừng: tiến trình chạy script chưa có quyền Trợ năng cho --cgevent (key-sender); không gửi phím nào."
+        log_error "Dừng: tiến trình chạy script chưa có quyền Trợ năng để gửi phím bằng CGEvent (key-sender); không gửi phím nào."
         stop_run front "key-sender không có quyền Trợ năng"
       elif [[ "$oerr" == *"frontmost changed"* ]]; then
         log_error "Dừng: app đang thử không còn ở trước giữa lúc gõ."
@@ -2736,6 +2750,7 @@ bundle_id() {
   esac
 }
 [[ $UNDERLINE == 1 ]] && log_detail "chế độ gạch chân (D13) ép bằng $FORCE_KEY cho từng app"
+if [[ "$SENDER" == cgevent ]]; then log_detail "phím thử gửi bằng CGEvent"; else log_detail "phím thử gửi bằng System Events"; fi
 (( JITTER_MS > 0 )) && log_detail "nghỉ giữa phím dao động ±${JITTER_MS} ms"
 (( BUSY_MS > 0 )) && log_detail "trang thử chặn luồng chính ${BUSY_MS} ms mỗi ${BUSY_PERIOD} ms (--busy)"
 for app in "${APPS[@]}"; do

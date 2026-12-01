@@ -150,7 +150,7 @@ for app in $APPS; do
   done
 done
 
-# Estimate: each key costs the pause plus ~15 ms for System Events to send it; each cell
+# Estimate: each key costs the pause plus up to ~15 ms of sending and handling; each cell
 # ~12 s more (start the script, open the app or page, select Dấu, read the text back,
 # close, read the log).
 KEY_COUNT=${#TEXT_KEYS}   # ASCII keys: characters = bytes, whatever the locale
