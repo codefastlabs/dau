@@ -4,17 +4,13 @@ File này ghi trạng thái hiện tại của dự án: mốc đang làm, việ
 
 ## Trạng thái hiện tại
 
-M7 (Phát hành) đóng phần beta ngày 28/11/2026: `v0.1.0-beta.1` ký Personal Team, không notarize (D6), kiểm toán ĐẠT; trang, appcast và cask trỏ vào bản này. Developer ID làm sau beta ([`docs/internal/Roadmap.md`](Roadmap.md) mục "Chuyển sang Developer ID"). M8 (Website) làm từ 24/11/2026; trang đã lên `dau.codefastlabs.com` cùng beta. Phần nền của M9 (D41) và câu chữ tiếng Anh xong 06–09/11/2026.
-
-## Đang chờ quyết định
-
-- Phát hành `v0.1.0-beta.2` trên `main`: bản này mang Backspace theo D32 và hướng dẫn bỏ hay đổi dấu gõ sai trong onboarding. Các bước theo [`Releasing.md`](Releasing.md) mục "Đường beta".
+M7 (Phát hành) đóng phần beta ngày 28/11/2026: `v0.1.0-beta.1` ký Personal Team, không notarize (D6), kiểm toán ĐẠT. `v0.1.0-beta.2` (build 8290) công bố ngày 01/12/2026, mang Backspace theo D32 và hướng dẫn bỏ hay đổi dấu gõ sai trong onboarding; trang, appcast và cask trỏ vào bản này ([`LogM7.md`](history/LogM7.md) ngày 01/12). Developer ID làm sau beta ([`docs/internal/Roadmap.md`](Roadmap.md) mục "Chuyển sang Developer ID"). M8 (Website) làm từ 24/11/2026; trang đã lên `dau.codefastlabs.com` cùng beta. Phần nền của M9 (D41) và câu chữ tiếng Anh xong 06–09/11/2026.
 
 ## Việc tiếp theo
 
 - Đóng M7: viết tóm tắt ở đầu [`LogM7.md`](history/LogM7.md).
 - Kiểm toán M8 theo phạm vi diff rồi đóng mốc. Các bước khác của M8 đã xong ([`LogM8.md`](history/LogM8.md)).
-- Bốn ô chữ trong app để sang beta 2: câu gợi ý của D20, câu thay cho "[Phím tắt hệ thống]", nhãn trợ năng của sidebar và onboarding, "Enter" hay "Return".
+- Bốn ô chữ trong app chưa làm ở beta 2, để sang bản beta sau: câu gợi ý của D20, câu thay cho "[Phím tắt hệ thống]", nhãn trợ năng của sidebar và onboarding, "Enter" hay "Return".
 - Tài liệu trong `docs/internal/research/` và `docs/internal/history/` chưa viết lại theo D44.
 - Chẩn đoán việc mở 2–4 (WebStorm, Cursor, Safari trang bận): phần tính được offline làm bằng test đơn vị, phần còn lại đo trên app thật trong một lần chạy chiếm màn hình.
 
@@ -32,3 +28,4 @@ API của IMK có thể giúp từng việc ghi ở [`IMKCapabilities.md`](resea
 8. Script chưa chạy qua các nhánh lỗi của việc thay bộ gõ (LogM7 ngày 29/11).
 9. Tên các nguồn tiếng Việt khác trong ghi chú của D14 chưa có artboard (LogM7 ngày 29/11).
 10. Ma trận tương thích còn lại làm sau beta ([`Compatibility.md`](Compatibility.md) mục 7).
+11. `scripts/selftest/load/heavy.sh` thoát 0 và in "Xong" khi mọi nhóm dừng ngay (màn hình khoá), bảng tóm tắt rỗng (LogM7 ngày 01/12).
