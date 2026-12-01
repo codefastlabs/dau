@@ -27,7 +27,8 @@ let settingsReloadLog: SettingsChangeObserver? = nil
 // D7, D16, D37: the host app asks this process to quit after replacing the bundle
 // (upgrade) or before moving it to the Trash (uninstall). Every live controller first
 // ends its word (underline mode commits the marked text as shown, `quitRequested`), then
-// the process exits; macOS launches the bundle on disk at the next key.
+// the process exits. After an upgrade the host app starts the new bundle on disk right
+// away (D37).
 let executablePath = Bundle.main.executablePath ?? ""
 let launchedFrom = InputMethodLifecycle.BundleFile.at(executablePath)
 let quitObserver = InputMethodLifecycle.observeQuitRequests(

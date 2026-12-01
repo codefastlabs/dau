@@ -894,6 +894,8 @@ Nhật ký thay đổi của `docs/Decisions.md`, đọc khi cần biết một 
 >
 > **Xem thêm:** [`docs/internal/research/InputMethodInstall.md`](../research/InputMethodInstall.md) (mục 6 nâng cấp; mục 1 và 3 số đo khi bật); cách mã làm ở [`docs/internal/Architecture.md`](../Architecture.md) mục "Cài, bật, thay, gỡ bộ gõ".
 
+- 01/12/2026 (người bảo trì chốt): ý "Thay bộ gõ đã cài" nay quy định app chủ chạy bản mới ngay sau khi bản cũ thoát, khi bộ gõ cũ đang chạy lúc thay. Bản trước, nguyên văn: "macOS chạy bản mới ở phím kế tiếp." Lý do: tiến trình mới chỉ chạy khi có phím tới và cần khoảng một giây để sẵn sàng, nên các phím gõ trong khoảng đó đi thẳng vào app ở dạng thô mà Dấu không thấy. Khi chữ đứng trước là tiếng Việt, tính năng tự sửa chính tả của macOS còn đổi chữ thô thành từ khác ("vieetj" thành "viết"). Số đo (Safari 27.2) ở [`docs/internal/research/IMKCapabilities.md`](../research/IMKCapabilities.md) mục 4.5. App chủ gửi Apple event đầu tiên của riêng Dấu thay cho `aevt/oapp`, vì bộ gõ coi một `aevt/oapp` từ tiến trình khác là người dùng mở nó và sẽ mở app chủ rồi thoát.
+
 
 ### D38. Chữ trên giao diện
 

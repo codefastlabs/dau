@@ -58,7 +58,6 @@ Mục đích của M10 là để người dùng biết và học được cách 
 Mục đích của M11 là đóng các lỗi gõ sai đã đo và các việc mở về độ đúng khi gõ còn lại sau M7 và M8. Mốc mở ngày 01/12/2026. Nhật ký của mốc nằm ở [`docs/internal/history/LogM11.md`](history/LogM11.md).
 
 - Trình soạn thảo Cursor còn ca "đeeuf" chưa rõ cơ chế và ca thế hoà ở đầu văn bản ([`docs/internal/research/MonacoInput.md`](research/MonacoInput.md) mục 6.7).
-- Phím gõ ngay sau khi cài lại bộ gõ đi thẳng vào app ở dạng thô, vì tiến trình bộ gõ mới chưa chạy. macOS còn có thể tự sửa chữ thô đó thành từ khác ([`docs/internal/research/IMKCapabilities.md`](research/IMKCapabilities.md) mục 4.5).
 - Ca Return ngay sau một từ cần khôi phục trong trình soạn thảo WebStorm chưa đo ([`docs/internal/research/JetBrainsInput.md`](research/JetBrainsInput.md) mục 5).
 - Bản chụp canvas trong `docs/canvas/` phải khớp số đo mới của WebStorm ([`docs/internal/Compatibility.md`](Compatibility.md) mục 5.9). Danh sách tương thích, trang web và file nguồn artboard đã khớp.
 - M11 xong khi đủ tiêu chí đóng mốc chung ở đầu file này cùng ba điều sau. Mỗi việc trên hoặc đã sửa và đo lại trên app thật, hoặc ghi "chưa rõ" kèm các giả thuyết đã loại. `heavy.sh` đạt D42 trên bản cuối của mốc. Danh sách tương thích, trang web và canvas khớp `docs/internal/Compatibility.md`.

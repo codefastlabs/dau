@@ -29,6 +29,7 @@ final class FakeTextInputSources: TextInputSources {
     var enableStatus: OSStatus = noErr
     /// What `register` makes appear (nothing here; real Dấu shows up after `enable`, with no logout: docs/internal/research/InputMethodInstall.md section 1.1).
     var registerAdds: [Source] = []
+    var registerStatus: OSStatus = noErr
     /// Stored-list reads, after `enable` is called, before macOS stores Dấu as enabled by itself (the user
     /// clicked Allow a bit later). nil: never.
     var storedAfterReads: Int?
@@ -66,7 +67,7 @@ final class FakeTextInputSources: TextInputSources {
     func register(_ url: URL) -> OSStatus {
         log.append("register"); order?.log.append("register")
         for s in registerAdds where !all.contains(where: { $0.entry.id == s.entry.id }) { all.append(s) }
-        return noErr
+        return registerStatus
     }
 
     func sources(bundleID: String, includeDisabled: Bool) -> [InputSourceEntry] {
@@ -95,15 +96,26 @@ final class FakeProcesses: InputMethodProcesses {
     /// The process exits when asked (an input method that listens for the request).
     var honoursQuit = true
     var log: [String] = []
+    /// The process outlives `forceQuit` too.
+    var survivesForceQuit = false
+    var order: Order?
 
     func isRunning(bundleID: String) -> Bool { running }
     func requestQuit(bundleID: String) {
-        log.append("requestQuit")
+        log.append("requestQuit"); order?.log.append("requestQuit")
         if honoursQuit { running = false }
     }
     func forceQuit(bundleID: String) {
         log.append("forceQuit")
-        running = false
+        if !survivesForceQuit { running = false }
+    }
+    /// The bundles `launch` was asked to start, in order.
+    var launched: [URL] = []
+    var launchAnswer: InputMethodLaunch = .started
+    func launch(bundleURL: URL) async -> InputMethodLaunch {
+        log.append("launch"); order?.log.append("launch")
+        launched.append(bundleURL)
+        return launchAnswer
     }
 }
 
@@ -265,17 +277,50 @@ struct InputMethodInstallerTests {
 
     // MARK: Install
 
-    @Test("install: copy, stop the old process, register")
+    @Test("install: copy, stop the old process, register, start the installed bundle")
     func install() async throws {
         let rig = Rig()
+        let order = Order()
+        rig.processes.order = order
+        rig.tis.order = order
         rig.processes.running = true
         try await rig.installer.install()
         #expect(rig.files.log == ["copy"])
-        #expect(rig.processes.log == ["requestQuit"])
-        #expect(rig.tis.log == ["register"])
+        #expect(order.log == ["requestQuit", "register", "launch"])
+        #expect(rig.processes.launched == [rig.files.installedURL])
         #expect(rig.files.isInstalled)
         // Installing never enables or selects anything (N4).
         #expect(!rig.tis.log.contains { $0.hasPrefix("enable") || $0.hasPrefix("select") })
+    }
+
+    @Test("install: with no input method process running (the first install), nothing is started")
+    func installNothingRunning() async throws {
+        let rig = Rig()
+        try await rig.installer.install()
+        #expect(rig.tis.log == ["register"])
+        #expect(rig.processes.log.isEmpty)
+    }
+
+    @Test("install: a failed registration throws and starts nothing")
+    func installRegisterFails() async {
+        let rig = Rig()
+        rig.processes.running = true
+        rig.tis.registerStatus = -50
+        await #expect(throws: InputMethodInstallerError.failed("TISRegisterInputSource -50")) {
+            try await rig.installer.install()
+        }
+        #expect(rig.processes.log == ["requestQuit"])
+    }
+
+    @Test("install: a failed or unanswered start does not fail the install", arguments: [
+        InputMethodLaunch.failed(code: -10810), .timedOut,
+    ])
+    func installLaunchFails(answer: InputMethodLaunch) async throws {
+        let rig = Rig()
+        rig.processes.running = true
+        rig.processes.launchAnswer = answer
+        try await rig.installer.install()
+        #expect(rig.processes.log == ["requestQuit", "launch"])
     }
 
     @Test("install: a failed copy or a bad signature stops before registering")
@@ -441,17 +486,20 @@ struct InputMethodInstallerTests {
 
     // MARK: Reconcile (D37): the launch rule and `Dau --reconcile-input-method`
 
-    @Test("reconcile: the owner copy replaces an installed input method whose code differs: copy, stop the old process, register; enabled state kept; build numbers are not compared",
+    @Test("reconcile: the owner copy replaces an installed input method whose code differs: copy, stop the old process, register, start the installed bundle; enabled state kept; build numbers are not compared",
           arguments: ["1", "2", "10"])
     func reconcileReplaces(installedVersion: String) async throws {
         let installed = InputMethodBundleInfo(bundleID: imID, version: installedVersion, shortVersion: nil, modeIDs: [modeID])
         let rig = Rig(installed: installed, sources: FakeTextInputSources.dau(enabled: true))
+        let order = Order()
+        rig.processes.order = order
+        rig.tis.order = order
         rig.tis.currentID = modeID
         rig.processes.running = true
         #expect(try await rig.installer.reconcile() == .replaced)
         #expect(rig.files.log == ["copy"])
-        #expect(rig.processes.log == ["requestQuit"])
-        #expect(rig.tis.log == ["register"])
+        #expect(order.log == ["requestQuit", "register", "launch"])
+        #expect(rig.processes.launched == [rig.files.installedURL])
         // Neither enabled nor selected changes.
         #expect(rig.installer.status() == .selected)
         // A second run finds nothing to do.
@@ -459,21 +507,49 @@ struct InputMethodInstallerTests {
         #expect(rig.files.log == ["copy"])
     }
 
-    @Test("reconcile: an input method that ignores the request is ended after the timeout")
+    @Test("reconcile: an input method that ignores the request is ended after the timeout, then the installed bundle starts")
     func reconcileForceQuit() async throws {
         let rig = Rig(installed: old)
         rig.processes.running = true
         rig.processes.honoursQuit = false
         #expect(try await rig.installer.reconcile() == .replaced)
-        #expect(rig.processes.log == ["requestQuit", "forceQuit"])
+        #expect(rig.processes.log == ["requestQuit", "forceQuit", "launch"])
         #expect(!rig.processes.running)
     }
 
-    @Test("reconcile: same code, nothing installed, another bundle ID, an unreadable bundle → untouched")
+    @Test("reconcile: no input method process running → replaced and registered, nothing started (macOS starts it when a client needs it)")
+    func reconcileNothingRunning() async throws {
+        let rig = Rig(installed: old)
+        #expect(try await rig.installer.reconcile() == .replaced)
+        #expect(rig.tis.log == ["register"])
+        #expect(rig.processes.log.isEmpty)
+    }
+
+    @Test("reconcile: an old process that outlives the forced quit is not started again")
+    func reconcileStillRunning() async throws {
+        let rig = Rig(installed: old)
+        rig.processes.running = true
+        rig.processes.honoursQuit = false
+        rig.processes.survivesForceQuit = true
+        #expect(try await rig.installer.reconcile() == .replaced)
+        #expect(rig.processes.log == ["requestQuit", "forceQuit"])
+    }
+
+    @Test("reconcile: a failed start still reports replaced")
+    func reconcileLaunchFails() async throws {
+        let rig = Rig(installed: old)
+        rig.processes.running = true
+        rig.processes.launchAnswer = .failed(code: -10810)
+        #expect(try await rig.installer.reconcile() == .replaced)
+        #expect(rig.processes.log == ["requestQuit", "launch"])
+    }
+
+    @Test("reconcile: same code, nothing installed, another bundle ID, an unreadable bundle → untouched, nothing started even while the input method runs")
     func reconcileLeavesAlone() async throws {
         // An older build number with the same code is not replaced: versions are not compared.
         let same = Rig(installed: old)
         same.files.matches = true
+        same.processes.running = true
         #expect(try await same.installer.reconcile() == .alreadyCurrent)
         let none = Rig()
         #expect(try await none.installer.reconcile() == .notInstalled)
@@ -656,7 +732,7 @@ struct InputMethodInstallerTests {
         #expect(rig.files.log.isEmpty)
     }
 
-    @Test("finish: once removed → stop the input method, Trash; data deleted only when the box is ticked", arguments: [false, true])
+    @Test("finish: once removed → stop the input method and never start it again, Trash; data deleted only when the box is ticked", arguments: [false, true])
     func finish(deleteSettings: Bool) async throws {
         let rig = Rig(installed: old, sources: FakeTextInputSources.dau(enabled: true))
         rig.processes.running = true

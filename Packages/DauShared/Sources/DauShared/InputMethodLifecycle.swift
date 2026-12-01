@@ -4,9 +4,10 @@ import notify
 /// How the host app asks the running input method to quit (D7, D16, D37): after the
 /// bundle in ~/Library/Input Methods was replaced (upgrade) or before it is moved to the
 /// Trash (uninstall). The host posts a Darwin notification; the input method commits
-/// the word it shows (underline mode) and exits, and macOS launches the new bundle at
-/// the next key. No signal to any system process (`imklaunchagent` and the like are
-/// never touched, docs/internal/research/InputMethodInstall.md section 6).
+/// the word it shows (underline mode) and exits. After an upgrade the host starts the new
+/// bundle itself (`hostStartEventClass`). No signal to any system process
+/// (`imklaunchagent` and the like are never touched,
+/// docs/internal/research/InputMethodInstall.md section 6).
 ///
 /// The name is derived from the input method's bundle ID, which never changes between
 /// versions (D37), so an old input method hears a new host app.
@@ -38,6 +39,16 @@ public enum InputMethodLifecycle {
         guard let launch else { return true }
         return current != launch
     }
+
+    /// Class of the first Apple event the host app sends when it starts the input method
+    /// after replacing a running one (D37): 'DauI'.
+    ///
+    /// Without its own first event, a launch by another process delivers a real
+    /// `aevt/oapp` from that process, which the input method reads as the user opening
+    /// the bundle (`LaunchPolicy`): it would open the host app and quit.
+    public static let hostStartEventClass: UInt32 = 0x4461_7549
+    /// ID of that event: 'Strt'.
+    public static let hostStartEventID: UInt32 = 0x5374_7274
 
     public static func quitNotificationName(inputMethodBundleID: String) -> String {
         inputMethodBundleID + ".quitRequested"

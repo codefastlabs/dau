@@ -10,7 +10,7 @@ import os
 // (Apps/Dau/Tests/DauAppTests/InputMethodInstallerTests.swift):
 // - `InputMethodFiles`: the bundle inside the app and the copy in ~/Library/Input Methods;
 // - `TextInputSources`: register, enable, read back;
-// - `InputMethodProcesses`: is the input method running, ask it to quit;
+// - `InputMethodProcesses`: is the input method running, ask it to quit, start it;
 // - `SystemSettingsControl`: System Settings' Keyboard cache and the System Settings
 //   process (D37, InputMethodInstall.md sections 2 and 5);
 // - `InputSourceCaches`: the input source list cache of every app (D37, InputMethodInstall.md
@@ -104,6 +104,28 @@ protocol InputMethodProcesses: AnyObject {
     /// Last resort when the request is not heard (an input method older than the
     /// request): ends Dấu's own input method process, nothing else.
     func forceQuit(bundleID: String)
+    /// Starts the input method bundle at `bundleURL` with no window and without the
+    /// user-launch path (`InputMethodLifecycle.hostStartEventClass`); returns once
+    /// LaunchServices answered or a short wait ran out.
+    func launch(bundleURL: URL) async -> InputMethodLaunch
+}
+
+/// What came of starting the input method after a replace (D37).
+enum InputMethodLaunch: Equatable, Sendable {
+    case started
+    /// LaunchServices refused; the code of its error.
+    case failed(code: Int)
+    /// No answer within `SystemInputMethodProcesses.launchTimeout`.
+    case timedOut
+
+    /// The word for the log (D8: no more than this and the code).
+    var word: String {
+        switch self {
+        case .started: "started"
+        case .failed: "failed"
+        case .timedOut: "timeout"
+        }
+    }
 }
 
 /// What "Turn On Dấu" and uninstall need from System Settings (D37, docs/internal/research/InputMethodInstall.md
@@ -240,10 +262,13 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
         try files.installEmbedded()
         installLogger.notice("event=installed version=\(embedded.version ?? "?", privacy: .public)")
         // A process still running from an older copy keeps the old code until it exits.
-        await stopInputMethod(embedded.bundleID)
+        let stop = await stopInputMethod(embedded.bundleID)
         let status = sources.register(files.installedURL)
         installLogger.notice("event=register status=\(status)")
         guard status == noErr else { throw InputMethodInstallerError.failed("TISRegisterInputSource \(status)") }
+        if let launch = await startReplacement(after: stop) {
+            installLogger.notice("event=install-launch result=\(launch.word, privacy: .public)")
+        }
     }
 
     func enable() async throws -> EnableOutcome {
@@ -345,11 +370,12 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
             installLogger.notice("event=reconcile-gone")
             return .notInstalled
         }
-        // The old process keeps the old code mapped: ask it to quit; macOS launches the
-        // new bundle at the next key. Then register again (harmless, keeps TIS current).
-        await stopInputMethod(embedded.bundleID)
+        // The old process keeps the old code mapped: ask it to quit, register again
+        // (harmless, keeps TIS current), then start the new bundle if the old one ran.
+        let stop = await stopInputMethod(embedded.bundleID)
         let status = sources.register(files.installedURL)
-        installLogger.notice("event=reconcile-replaced from=\(installed.version ?? "?", privacy: .public) to=\(embedded.version ?? "?", privacy: .public) register=\(status)")
+        let launch = await startReplacement(after: stop)
+        installLogger.notice("event=reconcile-replaced from=\(installed.version ?? "?", privacy: .public) to=\(embedded.version ?? "?", privacy: .public) register=\(status) launch=\(launch?.word ?? "none", privacy: .public)")
         return .replaced
     }
 
@@ -458,26 +484,46 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
         }
     }
 
-    /// Asks the input method to quit, waits up to `quitTimeout`, then ends it. Returns
-    /// false if it still runs.
+    /// What `stopInputMethod` found and did.
+    private enum InputMethodStop {
+        case notRunning
+        case stopped
+        case stillRunning
+    }
+
+    /// Asks the input method to quit, waits up to `quitTimeout`, then ends it.
     @discardableResult
-    private func stopInputMethod(_ bundleID: String) async -> Bool {
-        guard processes.isRunning(bundleID: bundleID) else { return true }
+    private func stopInputMethod(_ bundleID: String) async -> InputMethodStop {
+        guard processes.isRunning(bundleID: bundleID) else { return .notRunning }
         processes.requestQuit(bundleID: bundleID)
         var waited: Duration = .zero
         while waited < quitTimeout {
             await pause(pollInterval)
             waited += pollInterval
-            if !processes.isRunning(bundleID: bundleID) { return true }
+            if !processes.isRunning(bundleID: bundleID) { return .stopped }
         }
         installLogger.notice("event=quit-timeout, ending the input method")
         processes.forceQuit(bundleID: bundleID)
         for _ in 0..<10 {
             await pause(pollInterval)
-            if !processes.isRunning(bundleID: bundleID) { return true }
+            if !processes.isRunning(bundleID: bundleID) { return .stopped }
         }
         installLogger.error("event=still-running")
-        return false
+        return .stillRunning
+    }
+
+    /// Starts the replaced input method when a process of the old one was stopped (D37);
+    /// nil when nothing was started.
+    ///
+    /// Otherwise macOS starts it only when a key arrives, and the keys typed while it
+    /// starts reach the app raw (docs/internal/research/IMKCapabilities.md section 4.5).
+    private func startReplacement(after stop: InputMethodStop) async -> InputMethodLaunch? {
+        guard stop == .stopped else { return nil }
+        let launch = await processes.launch(bundleURL: files.installedURL)
+        if case .failed(let code) = launch {
+            installLogger.error("event=launch-failed code=\(code)")
+        }
+        return launch
     }
 }
 
@@ -933,6 +979,55 @@ final class SystemInputMethodProcesses: InputMethodProcesses {
         for app in NSRunningApplication.runningApplications(withBundleIdentifier: bundleID) {
             app.forceTerminate()
         }
+    }
+
+    /// How long `launch(bundleURL:)` waits for LaunchServices. `Dau --reconcile-input-method`
+    /// exits right after the replace, so the wait keeps the process alive until the input
+    /// method has been started, and never holds it longer than this.
+    static let launchTimeout: Duration = .seconds(3)
+
+    func launch(bundleURL: URL) async -> InputMethodLaunch {
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.activates = false
+        configuration.addsToRecentItems = false
+        configuration.promptsUserIfNeeded = false
+        // Replaces the `aevt/oapp` LaunchServices would send from this process, which the
+        // input method takes for the user opening it; a process already running gets this
+        // event instead of `aevt/rapp` (NSWorkspace.h, `appleEvent`).
+        configuration.appleEvent = NSAppleEventDescriptor(
+            eventClass: AEEventClass(InputMethodLifecycle.hostStartEventClass),
+            eventID: AEEventID(InputMethodLifecycle.hostStartEventID),
+            targetDescriptor: nil,
+            returnID: AEReturnID(kAutoGenerateReturnID),
+            transactionID: AETransactionID(kAnyTransactionID))
+        let answer = FirstAnswer<InputMethodLaunch>()
+        return await withCheckedContinuation { continuation in
+            answer.wait(with: continuation)
+            NSWorkspace.shared.openApplication(at: bundleURL, configuration: configuration) { _, error in
+                answer.give(error.map { .failed(code: ($0 as NSError).code) } ?? .started)
+            }
+            Task {
+                try? await Task.sleep(for: Self.launchTimeout)
+                answer.give(.timedOut)
+            }
+        }
+    }
+}
+
+/// Resumes one continuation with whichever answer comes first; later answers are dropped.
+private final class FirstAnswer<Value: Sendable>: Sendable {
+    private let continuation = OSAllocatedUnfairLock<CheckedContinuation<Value, Never>?>(initialState: nil)
+
+    func wait(with continuation: CheckedContinuation<Value, Never>) {
+        self.continuation.withLock { $0 = continuation }
+    }
+
+    func give(_ value: Value) {
+        let waiting = continuation.withLock { stored in
+            defer { stored = nil }
+            return stored
+        }
+        waiting?.resume(returning: value)
     }
 }
 

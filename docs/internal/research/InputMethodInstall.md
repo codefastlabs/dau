@@ -219,7 +219,7 @@ Các hướng đã xét (04/11/2026, chỉ đọc):
 Cách app làm (D7 (Cập nhật và loại bản dựng), D37; `SystemInputMethodInstaller.reconcile()`):
 - Mỗi lần mở, bản chủ so mã băm chữ ký bộ gõ đã cài với bản nhúng; khác thì thay. Không so số phiên bản.
 - Bản mới chép vào chỗ tạm trong cùng thư mục, gỡ quarantine, kiểm chữ ký, rồi đổi chỗ bằng một lần đổi tên. Không ghi đè từng file lên bundle đang chạy: tiến trình cũ còn ánh xạ mã của nó. [Suy luận, cần kiểm chứng; vChewing cũng chép tạm rồi đổi chỗ]
-- Bộ gõ cũ nhận yêu cầu thoát qua thông báo Darwin (`InputMethodLifecycle`); macOS chạy bản mới ở phím kế tiếp. Quá hạn thì app dừng tiến trình bộ gõ của chính Dấu, không đụng tiến trình nào khác.
+- Bộ gõ cũ nhận yêu cầu thoát qua thông báo Darwin (`InputMethodLifecycle`). Quá hạn thì app dừng tiến trình bộ gõ của chính Dấu, không đụng tiến trình nào khác. Khi bộ gõ cũ đang chạy lúc thay, app chạy bản mới ngay sau khi bản cũ thoát; cách chạy ở [`docs/internal/Architecture.md`](../Architecture.md) mục "Khởi chạy bộ gõ", lý do ở [`IMKCapabilities.md`](IMKCapabilities.md) mục 4.5.
 - Gọi lại `TISRegisterInputSource` (vô hại); không đổi trạng thái bật hay chọn: ID giữ nguyên thì lựa chọn của người dùng còn nguyên.
 - Các định danh không được đổi giữa các bản: D37. Đổi bundle ID tại chỗ (30/10/2026, Dấu thật) làm bộ đệm TIS lệch: ID nguồn mới nhưng `kTISPropertyBundleID` vẫn cũ, thêm nguồn không kích hoạt được tới khi đăng xuất. [Máy/Dấu]
 

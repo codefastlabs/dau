@@ -9,7 +9,7 @@ import os
 ///   activated the input method meanwhile.
 /// - Reopen (the user opens the bundle while this process runs, e.g. `open` or Finder):
 ///   open the host app, keep running (this process may be serving typing).
-/// - System launch: nothing changes.
+/// - System launch, or the host app starting it after a replace (D37): nothing changes.
 @MainActor
 final class InputMethodAppDelegate: NSObject, NSApplicationDelegate {
     private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "DauInputMethod", category: "launch")

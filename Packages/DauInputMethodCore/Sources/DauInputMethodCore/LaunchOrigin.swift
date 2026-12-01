@@ -16,6 +16,10 @@
 ///   system. Indistinguishable with public API (only LaunchServices sees the flags), so
 ///   it is treated as a system launch: keep running (the safe default).
 ///
+/// The host app, when it starts a replaced bundle (D37), gives LaunchServices its own first
+/// event (`InputMethodLifecycle.hostStartEventClass`) instead of `aevt/oapp`; the process
+/// then sees only AppKit's own `oapp` (measured on macOS 27.2), a system launch.
+///
 /// `InputMethodAppDelegate` reads the event.
 public enum LaunchOrigin: String, Equatable, Sendable {
     case user

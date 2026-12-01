@@ -24,6 +24,8 @@ Hai việc đã xong ngày 22/11/2026 bằng N3 (Ít lời gọi vào ứng dụ
 
 Việc app không gửi `activateServer` sau khi cài lại bộ gõ đã có bản sửa trong mã của Dấu, không cần API mới. Phím đầu tiên của một controller chưa từng kích hoạt tự chạy phần việc kích hoạt với client của chính phím đó (mục 4.5). Bản sửa đã đo trên Safari ngày 01/12/2026.
 
+Sau khi thay bộ gõ, các phím gõ trong khoảng một giây mà tiến trình bộ gõ mới cần để khởi động đi thẳng vào app ở dạng thô. App chủ chạy bản mới ngay sau khi bản cũ thoát để bản mới sẵn sàng trước khi người dùng gõ. Lượt đo ngày 01/12/2026 trên Safari cho thấy phím gõ 0,5 giây sau khi cài tới Dấu (mục 4.5).
+
 Điều mới so với tài liệu khác (mục 5): theo commit message của WebKit, Telex đơn giản của Apple (commit gọi theo tên, không ghi ID nguồn) gõ bằng `insertText` có vùng thay (thay tại chỗ), kiểm lại bằng `selectedRange` và tự chuyển sang chữ đánh dấu khi app không áp đúng. Phát hiện này khác cách nói "Telex của Apple dùng chữ đánh dấu" ở [`docs/internal/research/WebEditorInput.md`](WebEditorInput.md) mục 6.
 
 ## 1. Dấu đang dùng gì
@@ -237,7 +239,10 @@ Hiện tượng: sau khi cài lại bộ gõ, app đang có ô nhập vẫn gử
 
 Khi chữ đứng trước là tiếng Việt, tính năng tự sửa chính tả của macOS sửa chữ thô đó thành "viết" ngay ở dấu cách và đánh dấu từ vừa sửa bằng gạch chân màu xanh (giới hạn tự sửa chính tả ở D4). Ở ô trống hay đầu một dòng mới, chữ giữ nguyên "vieetj". Lần gõ thứ hai, 3 giây sau, luôn ra "việt". Cài lại đúng bản đang chạy thì tiến trình không dừng nên không có phím nào bị bỏ qua. Bản có và bản chưa có kích hoạt ở phím đầu đều như vậy.
 
-Hướng sửa [Suy luận]: khởi động tiến trình bộ gõ ngay sau khi cài, trước khi người dùng gõ. Cập nhật qua Sparkle cũng cài lại bộ gõ, nên người dùng gặp đúng ca này.
+**Dấu làm gì:** khi tiến trình bộ gõ cũ đang chạy lúc thay, app chủ chạy bản mới ngay sau khi bản cũ thoát, trước khi người dùng gõ (D37 (Cài bộ gõ), `SystemInputMethodInstaller.startReplacement`). App gọi `NSWorkspace.openApplication` kèm Apple event đầu tiên của riêng Dấu thay cho `aevt/oapp`, để bộ gõ không coi lần chạy này là người dùng mở nó ([`docs/internal/Architecture.md`](../Architecture.md) mục "Khởi chạy bộ gõ"). Mọi lần thay đi đường này, gồm `reconcile` (lúc mở app sau cập nhật qua Sparkle, `scripts/dev/install-app.sh`) và `install()` (nút "Cài lại"). **Đo trên app thật** (01/12/2026, máy M1 Pro, macOS 27.2.1, Safari 27.2, bản Debug, có video). Safari ở trước, với một ô `textarea` có focus và bộ gõ cũ đang chạy. Bản có bản sửa và bản `fe755cf` chưa có nó được cài xen kẽ bằng `scripts/dev/install-app.sh --no-build --debug`, mỗi bản 3 lượt. Mỗi lượt gõ " vieetj " 0,5 giây sau khi cài xong, rồi gõ lại 3 giây sau.
+
+- Bản có bản sửa: dòng reconcile ghi `launch=started`. Tiến trình mới chạy 0,07–0,12 giây sau đó, trước khi cài xong. Dấu nhận mọi phím của lần gõ đầu (`activate-first-key` cùng các dòng phím trong log), nên từ ra "việt" mà không có gạch chân tự sửa của macOS (3/3 lượt).
+- Bản chưa có bản sửa: tiến trình mới chỉ chạy 0,7–1,5 giây sau khi cài xong, sau phím đầu. Log không có dòng nào cho lần gõ đầu. Từ đó mang gạch chân màu xanh của tính năng tự sửa chính tả. Lần này macOS sửa chữ thô thành "việt", vì ô đã có nhiều chữ "việt" (3/3 lượt).
 
 ### 4.6 Cursor trả vị trí theo từ
 
