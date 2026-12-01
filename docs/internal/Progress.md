@@ -6,10 +6,6 @@ Người phát triển Dấu đọc file này đầu tiên để biết dự án
 
 M7 (Phát hành) và M8 (Website) đóng ngày 01/12/2026; tóm tắt ở đầu [`LogM7.md`](history/LogM7.md) và [`LogM8.md`](history/LogM8.md). Bản mới nhất là `v0.1.0-beta.2` (build 8290). Chưa mở mốc mới; Developer ID chưa gắn mốc ([`Roadmap.md`](Roadmap.md) mục "Chuyển sang Developer ID").
 
-## Chờ quyết định
-
-- Trang web giữ artboard đầy đủ và sửa canvas trước (D9) hay lấy bản build làm chuẩn, chỉ phác trên canvas cho thay đổi lớn về hình.
-
 ## Việc tiếp theo
 
 - Bốn ô chữ trong app để sang bản beta sau: câu gợi ý của D20, câu thay cho "[Phím tắt hệ thống]", nhãn trợ năng của sidebar và onboarding, "Enter" hay "Return".

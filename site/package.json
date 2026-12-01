@@ -20,7 +20,8 @@
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "test": "vitest run",
-    "lighthouse": "node tools/lighthouse.ts"
+    "lighthouse": "node tools/lighthouse.ts",
+    "screenshots": "node tools/screenshots.ts"
   },
   "dependencies": {
     "@codefast/tracking": "0.10.0",
@@ -42,6 +43,7 @@
     "@vitejs/plugin-react": "6.3.0",
     "oxfmt": "0.80.0",
     "oxlint": "1.95.0",
+    "puppeteer-core": "25.18.1",
     "subset-font": "2.9.0",
     "tailwindcss": "4.3.5",
     "typescript": "7.0.2",

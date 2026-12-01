@@ -18,7 +18,7 @@ Luật làm việc:
 
 ## Quy tắc
 - Công nghệ, chỗ đặt (`site/`) và ngôn ngữ của trang theo D45 (Trang web). Cấu hình, cấu trúc thư mục, nguồn dữ liệu và cách kiểm nằm ở `docs/internal/research/WebsiteStack.md`.
-- Nội dung: `docs/internal/Website.md` và artboard. Đọc artboard từ file nguồn trong `docs/canvas/src/` (ảnh PNG cùng tên trong `docs/canvas/`; mục lục `docs/canvas/README.md`). Canvas đã duyệt trước khi giao mã.
+- Nội dung: `docs/internal/Website.md` và artboard. Đọc artboard từ file nguồn trong `docs/canvas/src/` (ảnh PNG cùng tên trong `docs/canvas/`; mục lục `docs/canvas/README.md`). Canvas đã duyệt trước khi giao mã; không có artboard đã duyệt đi kèm thì dừng và báo. Đối chiếu trang với artboard theo `Apps/Dau/CLAUDE.md` (`pnpm screenshots`) và gửi kèm đường dẫn ảnh trong kết quả.
 - Nhận diện: `docs/internal/Brand.md`, D25 (Nhận diện). Cách viết tên: D24 (Tên và định danh).
 - Ô số liệu và lời hứa: chỉ điền từ kết quả đã ghi trong `docs/internal/Website.md`, `docs/internal/Compatibility.md` và `docs/internal/research/` (N5 (Chỉ hứa điều đã kiểm chứng)); chưa có thì để ô trống dạng `[...]`.
 - Trang so sánh (M10): chỉ ghi khác biệt đã đo, dẫn nguồn theo `docs/internal/Roadmap.md` mục M10.

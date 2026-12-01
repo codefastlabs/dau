@@ -24,7 +24,7 @@ Luật làm việc:
    - chữ "dau" đứng một mình trước người dùng (D24 (Tên và định danh));
    - tính năng đã loại bỏ (mục "Đã biết nhưng không làm" của `Decisions.md`).
 4. Chạy `scripts/check-l10n/check.sh` (D41 (Ngôn ngữ giao diện)). Đọc tài liệu trong phạm vi: đường dẫn và liên kết tương đối có thật, số mục và tiêu đề có dẫn tới còn tồn tại, số D/N có trong `Decisions.md`, cách nói cũ của quyết định đã đổi không còn.
-   - Canvas và cửa sổ thật nằm ngoài phạm vi (không đọc được); agent điều phối tự ghi bằng chứng.
+   - Cửa sổ thật và canvas trên claude.ai nằm ngoài phạm vi (không đọc được); agent điều phối tự ghi bằng chứng. Với trang web, so chữ trong `site/src/i18n/vi.ts` với nguồn artboard ở `docs/canvas/src/` (ô số liệu là ô mẫu, bỏ qua).
 5. Chạy lại test; so số đo với nhật ký của mốc (`docs/internal/history/LogM#.md`) và tài liệu chứa số.
 
 ## Mức của phát hiện
