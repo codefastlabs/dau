@@ -26,14 +26,6 @@ public struct InPlaceComposer {
     /// activation and on change, never read per key from the store.
     public var addMarksEnabled = true
 
-    #if DEBUG
-    /// Tests only: leave unchanged characters to the app instead of `typeCharacter`, the
-    /// control for WebKitQueueTests.
-    var passesCharactersThrough = false
-    /// Tests only: never wait for a ⌫, to compare with.
-    var skipsBackspaceWait = false
-    #endif
-
     public init() {}
 
     /// What precedes the caret while the engine has no word; a D20 read costs two client
@@ -416,9 +408,6 @@ public struct InPlaceComposer {
     private mutating func armBackspaceWait(sinceLast: TimeInterval?) {
         keyWait = nil
         armedBackspaceWait = nil
-        #if DEBUG
-        if skipsBackspaceWait { caretBeforeLastDeletion = nil }
-        #endif
         if let pending = caretBeforeLastDeletion, let sinceLast, sinceLast >= 0, sinceLast < Self.backspaceWaitWindow,
            let caret = tracker.followed.caret, tracker.caretBeforeDeletion == pending {
             armedBackspaceWait = KeyNotApplied(pending: NSRange(location: pending, length: 0),
@@ -1364,9 +1353,6 @@ public struct InPlaceComposer {
     /// (`passOverSelection`). Returns whether the key is
     /// consumed; the caller records the edit in `tracker`.
     private mutating func typeCharacter(_ scalar: Unicode.Scalar, client: some InPlaceClient) -> Bool {
-        #if DEBUG
-        if passesCharactersThrough { return false }
-        #endif
         waitForBackspace(client: client)
         client.insertText(String(Character(scalar)), replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
         return true

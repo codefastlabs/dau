@@ -309,7 +309,7 @@ struct InPlaceComposerTests {
     func noResyncWhenFast() {
         // Not at the start of a document: there, keys in one burst and an answer from
         // before all of them are an app that is slow to start
-        // (`RapidKeysTests.firstWordOfEmptyDocument`).
+        // (`LateAnswerTests.firstWordOfEmptyDocument`).
         var s = Session("xy ")
         s.interval = 0.01
         s.type("oo")
@@ -1470,7 +1470,7 @@ struct ProducedWordTests {
 
 /// A word typed without its tone, Space, ⌫ back over the Space, then the mark key: the
 /// mark reaches the word ("học", not "hocj") at any pace and after a read that got
-/// nothing. An answer within `LatenessBudget.humanPaceEdits` edits late is in `LateBackspaceMarkTests`.
+/// nothing. Late answers are in `LateAnswerTests` and `LateBackspaceMarkTests`.
 @Suite("InPlaceComposer: ⌫ over Space, then a mark key")
 struct BackspaceThenMarkTests {
     @Test("1: ⌫ then the mark key under 50 ms: the mark applies (D20 does not wait)", arguments: [0.005, 0.03])
