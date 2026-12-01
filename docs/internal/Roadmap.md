@@ -23,15 +23,9 @@ Nhật ký của mốc ghi thẳng vào `docs/internal/history/LogM#.md` trong s
 | M5 Onboarding, cài, gỡ | Làm onboarding, phần phát hiện bộ gõ cũ, cùng việc cài và gỡ bộ gõ. | [`docs/internal/history/LogM5.md`](history/LogM5.md) |
 | M6 Hiệu năng dưới tải | Bảo đảm Dấu gõ đúng khi app bận và khi cả máy dưới tải (`scripts/selftest/load/heavy.sh`, ngưỡng D42), có đối chứng với Telex của Apple. | [`docs/internal/history/LogM6.md`](history/LogM6.md) |
 | M7 Phát hành | Đưa beta đầu tiên tới người dùng qua DMG, Sparkle và Homebrew, ký Personal Team và không notarize (D6). | [`docs/internal/history/LogM7.md`](history/LogM7.md) |
+| M8 Website | Dựng trang tải về song ngữ `dau.codefastlabs.com`: trang tĩnh, theo chế độ sáng hay tối, Lighthouse từ 95 trở lên (D45). | [`docs/internal/history/LogM8.md`](history/LogM8.md) |
 
 Kế hoạch của các mốc này nằm ở [`docs/internal/history/Plans.md`](history/Plans.md). Phần nền của M9 (Đa ngôn ngữ) đã làm xong giữa M5 và M6; nhật ký của phần đó nằm ở [`docs/internal/history/LogBetweenM5AndM6.md`](history/LogBetweenM5AndM6.md).
-
-## M8 — Website
-
-- Công nghệ, chỗ đặt và ngôn ngữ của trang theo D45 (Trang web). Cấu hình, cấu trúc thư mục và nguồn dữ liệu nằm ở [`docs/internal/research/WebsiteStack.md`](research/WebsiteStack.md).
-- Trang tải về dựng theo [`docs/internal/Website.md`](Website.md) (mục "Trang tải về (M8)") và [`docs/internal/Brand.md`](Brand.md), có bản tiếng Việt và tiếng Anh. Trang là trang tĩnh, responsive, có thẻ meta, ảnh Open Graph và favicon.
-- Các ô số liệu và lời hứa chỉ được điền từ kết quả đã đo (N5 (Chỉ hứa điều đã kiểm chứng)).
-- M8 xong khi kiểm toán ĐẠT và Lighthouse đạt từ 95 trở lên ở cả bốn hạng mục trên điện thoại. Lighthouse đo cả `/` lẫn `/en`.
 
 ## M9 — Đa ngôn ngữ (phần còn lại)
 

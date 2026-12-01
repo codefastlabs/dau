@@ -82,6 +82,15 @@ Mục tiêu của M7 là đưa beta đầu tiên (tag `v0.1.0-beta.1`, D7 (Cập
 - Đường chuyển sang Developer ID có thiết kế và test offline trước beta đầu tiên (D7, ý "Chuyển danh tính ký"): app chủ mang cài đặt sang App Group mới, bản chủ thay bộ gõ của danh tính trước mà không hiện banner (D37 (Cài bộ gõ)) và kết luận đọc tài liệu Sparkle về việc đổi danh tính ký.
 - M7 xong khi bản `v0.1.0-beta.1` có trên GitHub Releases, cài được từ DMG và bằng `brew install --cask codefastlabs/tap/dau`, Sparkle cập nhật được giữa hai bản thử và chọn được kênh, `dau.codefastlabs.com` phát appcast và cho tải DMG, tài liệu, canvas và trang không còn hứa notarize, đồng thời kiểm toán ĐẠT.
 
+## M8 (24/11/2026)
+
+Mục tiêu và tiêu chí xong của M8 như ghi ở `docs/internal/Roadmap.md` khi đóng mốc (01/12/2026). Kế hoạch theo từng bước nằm ở [`docs/internal/history/LogM8.md`](LogM8.md) mục "Kế hoạch M8".
+
+- Công nghệ, chỗ đặt và ngôn ngữ của trang theo D45 (Trang web). Cấu hình, cấu trúc thư mục và nguồn dữ liệu nằm ở [`docs/internal/research/WebsiteStack.md`](../research/WebsiteStack.md).
+- Trang tải về dựng theo [`docs/internal/Website.md`](../Website.md) (mục "Trang tải về (M8)") và [`docs/internal/Brand.md`](../Brand.md), có bản tiếng Việt và tiếng Anh. Trang là trang tĩnh, responsive, có thẻ meta, ảnh Open Graph và favicon.
+- Các ô số liệu và lời hứa chỉ được điền từ kết quả đã đo (N5 (Chỉ hứa điều đã kiểm chứng)).
+- M8 xong khi kiểm toán ĐẠT và Lighthouse đạt từ 95 trở lên ở cả bốn hạng mục trên điện thoại. Lighthouse đo cả `/` lẫn `/en`.
+
 ## Lần thử cài Dấu thật trên máy sạch (kế hoạch 03/11/2026, bỏ 04/11/2026)
 
 Kế hoạch lấy từ mục 7.2–7.5 của `docs/internal/research/InputMethodInstall.md`. Lần thử không chạy; số mục dẫn trong phần dưới là số mục của file đó.

@@ -1,11 +1,25 @@
-# Nhật ký M8 (từ 24/11/2026)
+# Nhật ký M8 (24/11–01/12/2026)
 
-Nhật ký của M8 (Website): phần đầu là việc M8 đặt ra, phần sau là bản ghi theo ngày từ 24/11/2026. Đọc khi cần biết số đo nào đứng sau một dòng của tài liệu tra cứu về trang web. Mục mới ghi vào cuối phần nhật ký; bước còn lại của mốc nằm ở `docs/internal/Progress.md`. Các mục đo bộ gõ và phát hành trong cùng thời gian nằm ở [`docs/internal/history/LogM7.md`](LogM7.md).
+Nhật ký của M8 (Website): phần đầu là việc M8 đặt ra, phần sau là bản ghi theo ngày từ 24/11/2026. Đọc khi cần biết số đo nào đứng sau một dòng của tài liệu tra cứu về trang web. Mốc đóng ngày 01/12/2026, nên file không nhận mục mới. Các mục đo bộ gõ và phát hành trong cùng thời gian nằm ở [`docs/internal/history/LogM7.md`](LogM7.md).
+
+## Tóm tắt
+
+M8 dựng trang tải về song ngữ của Dấu trong `site/` bằng TanStack Start, prerender thành HTML tĩnh và phục vụ trên Vercel ở `dau.codefastlabs.com` (D45). Trang lên cùng `v0.1.0-beta.1` ngày 28/11/2026 và nay trỏ vào `v0.1.0-beta.2`. Trang phát appcast cho Sparkle, cho tải DMG kèm SHA-256 và lệnh Homebrew. Các mục của trang gồm hero có hoạt ảnh gõ, so ba cách gõ, bảng gõ có bàn phím vẽ, quyền riêng tư, số đo khi máy bận, hỏi đáp, tải về kèm các bước Gatekeeper và mục góp sức có VietQR tự chọn số tiền cùng chủ đề theo mùa. Trang theo chế độ sáng hay tối của hệ thống.
+
+Số đo chính:
+- Lighthouse lúc đóng mốc (01/12/2026, máy M1 Pro, Chrome 158 headless, 3 lượt mỗi trang, `pnpm lighthouse`) đạt 100 cả bốn hạng mục ở `/` và `/en`, cả chế độ sáng lẫn chế độ tối. LCP là 0,91 s và 0,97 s, CLS là 0.
+- Ba mã VietQR mẫu quét bằng ứng dụng ngân hàng đều điền đúng người nhận, số tiền và nội dung. Nút lưu mã QR thành ảnh chạy trên điện thoại thật.
+- Sau khi trang tải xong, trang không gửi request mạng nào, trừ một request phông cùng tên miền ở `/en` (mục 28/11).
+- Kiểm toán đóng mốc theo diff `5925400..f307b17` ĐẠT ngày 01/12/2026 ở lần hai, sau khi sửa tương phản của thanh "16,7 ms" ở chế độ tối và dải "Ứng dụng nhận được" của Dấu.
+
+Câu hỏi còn mở:
+- TextEdit nằm trong danh sách đã kiểm chứng theo số đo ngày 29–30/10, trước N3, và chưa đo lại.
+- Tên file người dùng thấy (`Dau-….dmg`, `Dau-VietQR.png`) viết "Dau" không dấu. D24 chưa nói gì về tên file.
 
 ## Kế hoạch M8
 
 1. Dựng `site/`, dữ liệu lúc build, kiểm đầu ra, CI, hook `pre-push`, checksum trong script phát hành, test engine cho ví dụ trên trang, các lượt sửa theo artboard (hero, thẻ số đo, quyền riêng tư, hoạt ảnh từng phím, VietQR, GitHub Sponsors): xong và push 24/11.
-2. Lên `dau.codefastlabs.com` cùng beta đầu tiên:
+2. Lên `dau.codefastlabs.com` cùng beta đầu tiên: xong 28/11. Kết quả kiểm trên tên miền nằm ở mục "phát hành `v0.1.0-beta.1`" ngày 28/11 của [`docs/internal/history/LogM7.md`](LogM7.md).
    - Canvas trước: artboard trang tải về và trang "Dấu khác các bộ gõ khác thế nào" theo cách ký mới, bỏ mọi câu hứa notarize, hướng dẫn mở qua Gatekeeper bằng đúng nhãn đo khi phát hành M7, dòng beta, và các ô đang hứa quá số đo (ô "đo ở M6", ô "kiểm chứng ở M7", câu "đã kiểm chứng ở…" trong mục Hỏi đáp). Chụp lại `docs/canvas/`, rồi sửa mã trong `site/`. Bản tiếng Anh và tiếng Việt cùng ý.
    - Dữ liệu: điền các ô `[…]` theo nguồn ở `docs/internal/research/WebsiteStack.md` mục "Dữ liệu lúc build": phiên bản, ngày, dung lượng, SHA-256 (`checksums.json`), mục "Đo được" (`measurements.json`) và danh sách app đã kiểm chứng.
    - Kiểm cục bộ: mọi script trong `site/package.json` (`typecheck`, `lint`, `format:check`, `test`, `build` kể cả `verify-output`, và `dev` với curl `/`, `/en`, `appcast.xml` rồi tắt server); Lighthouse theo `lighthouserc.json` nếu workflow Site có bước đó; hook `pre-push` đạt.
@@ -31,3 +45,4 @@ Mỗi mục: ngày — việc — kết quả — nơi chứa số, commit. Đi�
 - 30/11 — chạy lại sau khi D32 đổi sang xoá chữ cùng dấu trên chữ đó, máy M3 Max: phép so bốn cách xử lý ⌫ (lệnh như trên) cho luật mới đúng các số đã đo của cách xoá chữ kèm dấu, riêng ô kiểu cũ khác ⌫ của app từ 1.125 xuống 0 ([`BackspacePolicy.md`](../research/BackspacePolicy.md)); mô phỏng người gõ (`DAU_SIM=1 swift test -c release --package-path Packages/DauEngine --filter TypistSimOptions`) đổi cột Telex ([`EditingTypedText.md`](../research/EditingTypedText.md) mục 4.2); ca thử của bộ gõ khác (`scripts/research/external-tests/extract.sh`, rồi `ExternalCasesTests` trên luật cũ và luật mới) đổi 6 ca, tổng không đổi ([`external-test-inputs/README.md`](../research/external-test-inputs/README.md)).
 - 30/11 — gõ thử luật ⌫ mới trong Safari và Chrome (`scripts/selftest/typing/run.sh`, bản Debug, máy M3 Max, macOS 27.2.1): `hoaf⌫ `, đoạn sáu lần sửa bằng ⌫ và chuỗi `edit` khi trang bận đều đúng. Số và lệnh ở [`Compatibility.md`](../Compatibility.md) mục 5.1.
 - 01/12 — kiểm toán đóng M8 theo diff `5925400..f307b17`: CHƯA ĐẠT. Hai mục chặn nằm ở mục "Vì sao có Dấu". Chữ "16,7 ms" ở chế độ tối có tương phản 3,21:1 (`#AFC2E8` trên `#596680`, dưới mức AA 4,5:1). Dải "Ứng dụng nhận được" ghi Dấu thay "ê" thành "ệ" ở phím j, trong khi Dấu thay "êt" thành "ệt" (`VietEngine.diff` chỉ bỏ phần đầu giống nhau). Lighthouse CI `/` và `/en` trên máy M1 Pro, macOS 27.2.1, Node 26.13.1, Chrome 158.0.8127.88 headless, Lighthouse 13.6.0, 3 lượt mỗi trang, bản build của `f307b17` (`pnpm build`, `pnpm exec lhci autorun`). Ở chế độ tối (theo giao diện của máy), trung vị là hiệu năng 100, trợ năng 97, thực hành tốt 100 và SEO 100 ở cả hai trang; LCP 909 ms và 991 ms, CLS 0; trợ năng mất điểm ở `color-contrast` của chữ "16,7 ms". Ở chế độ sáng (thêm `--collect.settings.chromeFlags="--blink-settings=preferredColorScheme=1"`), cả bốn hạng mục 100, LCP 905 ms và 969 ms, TBT 0, CLS 0. Một lượt `/` ở chế độ tối có hiệu năng 76 (TBT 1.227 ms) vì `swift test` chạy cùng lúc trên máy. JS gzip của chunk route 35,04 KB, lõi 129,13 KB.
+- 01/12 — sửa theo kiểm toán đóng M8, canvas trước rồi mới sửa mã. Thanh "16,7 ms" ở chế độ tối dùng Mực nhạt độ đục 20%, tương phản 6,16:1. Dải của Dấu ở phím j hiện "êt→ệt". Ngày phát hành tính theo giờ Việt Nam. Bản tiếng Việt ghi "Ghi chú" thay cho "Notes" (khoá `localizedNames` trong `CompatibilityList.json`). Cửa sổ ảnh đĩa ở bước "Chuẩn bị" giữ nền Giấy ở cả hai chế độ như ảnh nền DMG thật. `pnpm lighthouse` (`site/tools/lighthouse.ts`) đo cả hai chế độ màu bằng `--blink-settings=preferredColorScheme=1` (sáng) và `=0` (tối); nhãn kiểm bằng ảnh chụp cuối của báo cáo. Lighthouse trên máy M1 Pro, macOS 27.2.1, Node 26.13.1, Chrome 158.0.8127.88 headless, Lighthouse 13.6.0, 3 lượt mỗi trang: 100 cả bốn hạng mục ở `/` và `/en`, cả sáng lẫn tối; LCP 0,91 s và 0,97 s, TBT 0–3 ms, CLS 0. Test của trang 56 đạt; app chủ 207 đạt.
