@@ -7,6 +7,15 @@
         <language>vi</language>
         <item>
             <title>0.1.0</title>
+            <pubDate>Mon, 30 Nov 2026 23:56:44 +0000</pubDate>
+            <sparkle:channel>beta</sparkle:channel>
+            <sparkle:version>8290</sparkle:version>
+            <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <enclosure url="https://github.com/codefastlabs/dau/releases/download/v0.1.0-beta.2/Dau-0.1.0-beta.2.dmg" length="5930197" type="application/octet-stream" sparkle:edSignature="oepEOGaDFPagD6XRhiFwO50dgo2ce1ygnaysJVwxm5k4DooXdVyRHZcndumLVJs9BSkJ/hoLw5E0ty1IDp0bAQ=="/>
+        </item>
+        <item>
+            <title>0.1.0</title>
             <pubDate>Sat, 28 Nov 2026 15:56:22 +0000</pubDate>
             <sparkle:channel>beta</sparkle:channel>
             <sparkle:version>7610</sparkle:version>
