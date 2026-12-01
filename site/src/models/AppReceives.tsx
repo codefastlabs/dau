@@ -13,26 +13,22 @@ export type KeyStep =
       after: string;
     };
 
-/** The step of each key, read from the field text before the first key and after each key. */
+/**
+ * The step of each key, read from the field text before the first key and after each key. Like the
+ * engine's diff (`VietEngine.diff`), only the shared start is kept: everything after it is
+ * replaced, including letters that do not change.
+ */
 export function keySteps(frames: readonly string[]): KeyStep[] {
   return frames.slice(1).map((text, index): KeyStep => {
     const previous = frames[index] ?? "";
     if (text.startsWith(previous)) return { kind: "typed" };
     let kept = 0;
     while (text[kept] === previous[kept]) kept += 1;
-    let tail = 0;
-    while (
-      tail < previous.length - kept &&
-      tail < text.length - kept &&
-      text.at(-1 - tail) === previous.at(-1 - tail)
-    ) {
-      tail += 1;
-    }
     return {
       kind: "replaced",
       kept: text.slice(0, kept),
-      before: previous.slice(kept, previous.length - tail),
-      after: text.slice(kept, text.length - tail),
+      before: previous.slice(kept),
+      after: text.slice(kept),
     };
   });
 }

@@ -85,6 +85,7 @@ Trang web đổi sang bảng màu này khi hệ thống đặt chế độ tối
 | Nhãn, liên kết, viền nhấn | Mực nhạt `#AFC2E8` | Nền trang 10,7 |
 | Nút chính | Nền Mực nhạt, chữ Mực | 7,9 |
 | Nút phụ | Mực nhạt 8% trên nền trang, chữ Mực nhạt | 9,4 |
+| Thanh "Một lần màn hình 60 Hz vẽ lại" (token `frame-fill`) | Mực nhạt `#AFC2E8` độ đục 20% trên thẻ (nền thanh thành `#323C51`); chữ Mực nhạt | 6,16 |
 | Cửa sổ gõ, hộp Homebrew, chân trang | Than `#1D1D1F` | Giấy 15,0; Mực nhạt 9,4; chữ mờ 6,9 |
 | Thanh tiêu đề, hộp thoại và ô vẽ macOS | `#2A2B30` | Giấy 12,6; chữ phụ 8,4; chữ mờ 5,8 |
 | Phím | `#2E3140` | Giấy 11,5; Mực nhạt 7,2; chữ phụ 7,6 |

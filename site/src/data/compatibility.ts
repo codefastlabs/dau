@@ -7,6 +7,8 @@ export type LocalizedName = string | Record<Locale, string>;
 
 export interface CompatibilityEntry {
   name: LocalizedName;
+  /** The name where it differs from `name`, for an app macOS names in the language (the app reads `name` only). */
+  localizedNames?: Partial<Record<Locale, string>>;
   suggestUnderline?: boolean;
   measured?: boolean;
   inPlaceCorrect?: boolean;
@@ -20,6 +22,10 @@ export type AppCategory = (typeof appCategories)[number];
 
 export const nameIn = (name: LocalizedName, locale: Locale): string =>
   typeof name === "string" ? name : name[locale];
+
+/** The name `locale`'s readers know the app by. */
+export const displayName = (entry: CompatibilityEntry, locale: Locale): string =>
+  entry.localizedNames?.[locale] ?? nameIn(entry.name, locale);
 
 /** The English name: the stable key of the category map and of the reasons in the dictionaries. */
 export const englishName = (entry: CompatibilityEntry): string => nameIn(entry.name, "en");
@@ -75,7 +81,7 @@ export function groupByCategory(
       category,
       apps: verified
         .filter((entry) => categoryOf[englishName(entry)] === category)
-        .map((entry) => nameIn(entry.name, locale))
+        .map((entry) => displayName(entry, locale))
         .sort((a, b) => a.localeCompare(b, locale)),
     }))
     .filter((group) => group.apps.length > 0);

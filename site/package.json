@@ -19,7 +19,8 @@
     "lint": "oxlint --deny-warnings",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "test": "vitest run"
+    "test": "vitest run",
+    "lighthouse": "node tools/lighthouse.ts"
   },
   "dependencies": {
     "@codefast/tracking": "0.10.0",

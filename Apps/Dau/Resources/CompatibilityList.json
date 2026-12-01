@@ -235,6 +235,9 @@
     },
     {
       "name": "Notes",
+      "localizedNames": {
+        "vi": "Ghi chú"
+      },
       "bundleIDs": [
         "com.apple.Notes"
       ],

@@ -96,3 +96,9 @@ test("every measured app that is neither verified nor suggested has a reason in 
     }
   }
 });
+
+test("an app macOS names in Vietnamese shows that name in vi and the English name in en", () => {
+  assert.ok(verifiedApps("vi").includes("Ghi chú"));
+  assert.ok(!verifiedApps("vi").includes("Notes"));
+  assert.ok(verifiedApps("en").includes("Notes"));
+});

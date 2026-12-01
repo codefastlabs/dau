@@ -67,9 +67,9 @@ export const en = {
     builtInMarked: "the underlined word",
     builtInCommitted: "final",
     simulatedReceives:
-      "What the app receives from an input method that simulates keys: the letters V, i, e, t, plus two moments, at the second e and at j, each a fake ⌫ key followed by the retyped text.",
+      "What the app receives from an input method that simulates keys: the letters V, i, e, t, plus two moments, at the second e and at j, each time fake ⌫ input followed by the retyped text.",
     dauReceives:
-      "What the app receives from Dấu: the letters V, i, e, t, plus two in-place replacements: at the second e, e becomes ê, and at j, ê becomes ệ.",
+      "What the app receives from Dấu: the letters V, i, e, t, plus two in-place replacements: at the second e, e becomes ê, and at j, êt becomes ệt.",
     dauInPlace: "in place",
     busyEyebrow: "Dấu on a busy Mac",
     busyValue: "under {ms} ms",
@@ -151,7 +151,6 @@ export const en = {
       tones: { sac: "acute", huyen: "grave", hoi: "hook", nga: "tilde", nang: "dot below" },
       marks: { circumflex: "circumflex", breve: "breve", horn: "horn" },
       removeKey: "remove",
-      removeChip: "removes the tone mark",
       standalone: "on its own",
     },
   },
@@ -293,8 +292,8 @@ export const en = {
     sizeValue: "{size} MB",
     requirements: "For macOS 14 or later. Tested on macOS 27 (Apple silicon) and macOS 15 (Intel).",
     betaFirst:
-      "First beta ({version} beta {beta}). Each time you open Dấu, if a new build is out, Dấu asks you before installing it. The stable release comes later.",
-    beta: "Beta ({version} beta {beta}). Each time you open Dấu, if a new build is out, Dấu asks you before installing it. The stable release comes later.",
+      "First beta ({version} beta {beta}). Dấu checks for a new build when you open it, at most once a day, then asks you before installing it. The stable release comes later.",
+    beta: "Beta ({version} beta {beta}). Dấu checks for a new build when you open it, at most once a day, then asks you before installing it. The stable release comes later.",
     dmg: "Download (.dmg)",
     history: "Version History",
     homebrewTitle: "Or install with Homebrew",

@@ -135,7 +135,8 @@ function checkLinks(file: string, html: string) {
 }
 
 function listPlaceholders(file: string, text: string) {
-  const slots = [...new Set(text.match(/\[[^\]\n]+\]/g) ?? [])];
+  // A slot names what is missing, so it holds a letter; the `[` and `]` keys of the drawn keyboard do not.
+  const slots = [...new Set(text.match(/\[[^\]\n]*\p{L}[^\]\n]*\]/gu) ?? [])];
   for (const slot of slots) console.log(`  ${file}: ô chờ dữ liệu ${slot}`);
 }
 

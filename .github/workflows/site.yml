@@ -53,19 +53,17 @@ jobs:
       # Cuts the font, builds, and checks the output (appcast bytes, links, font, CSP).
       - run: pnpm build
 
-      # Scores and LCP/TBT/CLS limits in lighthouserc.json; reports stay in the run's artifacts,
-      # never on public storage.
+      # Scores and LCP/TBT/CLS limits in lighthouserc.json, in light and then dark (D45);
+      # reports stay in the run's artifacts, never on public storage.
       - name: Lighthouse CI
-        run: pnpm exec lhci autorun
+        run: pnpm lighthouse
 
       - name: Upload Lighthouse reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lighthouse
-          path: site/.lighthouseci/
-          # The reports live in a dot folder, which upload-artifact skips unless told.
-          include-hidden-files: true
+          path: site/lighthouse-reports/
           if-no-files-found: ignore
 
   # After a production deployment, the appcast the domain serves must be the bytes of the

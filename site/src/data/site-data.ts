@@ -17,7 +17,7 @@ import appCategoriesFile from "#data/app-categories.json" with { type: "json" };
 import {
   englishName,
   groupByCategory,
-  nameIn,
+  displayName,
   splitCompatibility,
   type AppGroup,
   type CompatibilityEntry,
@@ -115,14 +115,14 @@ export const compatibilityCounts = {
 
 /** Names, in `locale`, of the apps labelled "Đề xuất" for underlining (D13). */
 export function suggestedAppNames(locale: Locale): string[] {
-  return split.suggested.map((app) => nameIn(app.name, locale));
+  return split.suggested.map((app) => displayName(app, locale));
 }
 
 /** The measured apps not yet called correct: English name (the key of the reason) and `locale` name. */
 export function unverifiedApps(locale: Locale): { key: string; name: string }[] {
   return split.unverified.map((app) => ({
     key: englishName(app),
-    name: nameIn(app.name, locale),
+    name: displayName(app, locale),
   }));
 }
 
@@ -139,7 +139,7 @@ export function verifiedAppGroups(locale: Locale): AppGroup[] {
 /** Names of the verified apps, in the language's alphabetical order. */
 export function verifiedApps(locale: Locale): string[] {
   return split.verified
-    .map((app) => nameIn(app.name, locale))
+    .map((app) => displayName(app, locale))
     .sort((a, b) => a.localeCompare(b, locale));
 }
 

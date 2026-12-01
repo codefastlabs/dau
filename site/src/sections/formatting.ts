@@ -2,11 +2,12 @@ import type { HeavyLoad } from "#data/site-data";
 import { format, type Locale } from "#i18n/locale";
 import type { Messages } from "#i18n/vi";
 
-// Dates are calendar days written in the data files; formatting in UTC keeps the prerendered
-// text and the hydrated text the same wherever the reader is.
+// A calendar day written in the data files stays that day, and a build's publication time reads as
+// the day it was in Vietnam, as the seasonal theme does (docs/internal/Website.md, section 9).
+// A fixed zone keeps the prerendered text and the hydrated text the same wherever the reader is.
 const dateFormats: Record<Locale, Intl.DateTimeFormatOptions> = {
-  vi: { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" },
-  en: { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" },
+  vi: { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Ho_Chi_Minh" },
+  en: { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Ho_Chi_Minh" },
 };
 
 /** A `YYYY-MM-DD` day or a `Date`, as the language writes dates. */

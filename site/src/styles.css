@@ -16,6 +16,7 @@
   --color-ink-pale: #afc2e8;
   --color-ink-edge: #7f99d0;
   --color-ink-mist: #dde3f2;
+  --color-frame-fill: rgb(175 194 232 / 0.45);
   --color-navy: #10285a;
   --color-cream: #f6f1e7;
   --color-than: #1d1d1f;
@@ -107,6 +108,7 @@
     --color-placeholder: #4a4b52;
     --color-placeholder-dark: #62636c;
     --color-system-blue: #2272e8;
+    --color-frame-fill: rgb(175 194 232 / 0.2);
   }
 }
 

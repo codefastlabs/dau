@@ -95,7 +95,7 @@ function FrameScale({
       </div>
       <div className="flex flex-col gap-1.5" aria-hidden="true">
         <span className="text-[13px] font-semibold text-charcoal">{t.scaleFrame}</span>
-        <div className="box-border flex h-7 items-center justify-end rounded-md border border-ink/35 bg-ink-pale/45 px-2.5 text-[15px] font-extrabold text-ink">
+        <div className="box-border flex h-7 items-center justify-end rounded-md border border-ink/35 bg-frame-fill px-2.5 text-[15px] font-extrabold text-ink">
           {frameLabel(locale)} ms
         </div>
       </div>

@@ -66,9 +66,9 @@ export const vi = {
     builtInMarked: "đoạn chữ đang gạch chân",
     builtInCommitted: "chốt",
     simulatedReceives:
-      "Ứng dụng nhận được ở bộ gõ giả lập phím: các chữ V, i, e, t, cùng hai lần ở phím e thứ hai và ở phím j, mỗi lần là một phím ⌫ giả rồi chữ gõ lại.",
+      "Ứng dụng nhận được ở bộ gõ giả lập phím: các chữ V, i, e, t, cùng hai lần ở phím e thứ hai và ở phím j, mỗi lần là phím ⌫ giả rồi chữ gõ lại.",
     dauReceives:
-      "Ứng dụng nhận được ở Dấu: các chữ V, i, e, t, cùng hai lần thay chữ tại chỗ: ở phím e thứ hai e thành ê, ở phím j ê thành ệ.",
+      "Ứng dụng nhận được ở Dấu: các chữ V, i, e, t, cùng hai lần thay chữ tại chỗ: ở phím e thứ hai e thành ê, ở phím j êt thành ệt.",
     dauInPlace: "tại chỗ",
     busyEyebrow: "Dấu khi máy đang bận",
     busyValue: "dưới {ms} ms",
@@ -150,7 +150,6 @@ export const vi = {
       tones: { sac: "sắc", huyen: "huyền", hoi: "hỏi", nga: "ngã", nang: "nặng" },
       marks: { circumflex: "mũ", breve: "trăng", horn: "móc" },
       removeKey: "xoá",
-      removeChip: "xoá dấu thanh",
       standalone: "đứng riêng",
     },
   },
@@ -292,8 +291,8 @@ export const vi = {
     requirements:
       "Dành cho macOS 14 trở lên. Đã gõ thử trên macOS 27 (Apple silicon) và macOS 15 (Intel).",
     betaFirst:
-      "Bản beta đầu tiên ({version} beta {beta}). Mỗi lần bạn mở Dấu, nếu đã có bản mới, Dấu sẽ hỏi ý bạn trước khi cài. Bản chính thức sẽ đến sau.",
-    beta: "Bản beta ({version} beta {beta}). Mỗi lần bạn mở Dấu, nếu đã có bản mới, Dấu sẽ hỏi ý bạn trước khi cài. Bản chính thức sẽ đến sau.",
+      "Bản beta đầu tiên ({version} beta {beta}). Dấu kiểm tra bản mới khi bạn mở Dấu, nhiều nhất mỗi ngày một lần, rồi hỏi ý bạn trước khi cài. Bản chính thức sẽ đến sau.",
+    beta: "Bản beta ({version} beta {beta}). Dấu kiểm tra bản mới khi bạn mở Dấu, nhiều nhất mỗi ngày một lần, rồi hỏi ý bạn trước khi cài. Bản chính thức sẽ đến sau.",
     dmg: "Tải về (.dmg)",
     history: "Lịch sử phiên bản",
     homebrewTitle: "Hoặc cài bằng Homebrew",

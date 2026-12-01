@@ -14,7 +14,7 @@ function PrepareArt({ art }: { art: Illustrations }) {
     <MacStage label={art.prepare.label} height={STAGE_HEIGHT}>
       <MacWindow title="Dấu" width={196}>
         <div
-          className="flex items-center justify-center bg-window"
+          className="flex items-center justify-center bg-cream text-than"
           style={{ height: u(150), gap: u(6), fontSize: u(10.5) }}
         >
           <div className="flex flex-col items-center" style={{ width: u(68), gap: u(5) }}>
@@ -33,7 +33,7 @@ function PrepareArt({ art }: { art: Illustrations }) {
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
-              className="stroke-ink/50"
+              className="stroke-navy/50"
             />
           </svg>
           <div className="flex flex-col items-center" style={{ width: u(68), gap: u(5) }}>
