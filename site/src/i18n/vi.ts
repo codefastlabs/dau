@@ -202,7 +202,6 @@ export const vi = {
     unverifiedReasons: {
       Cursor: "trình soạn thảo chưa đúng ở mọi lượt.",
       Xcode: "mới đo trên tệp văn bản.",
-      WebStorm: "từ tiếng Anh chưa được khôi phục.",
       "Google Docs": "thay tại chỗ sai.",
     },
     casesPlaceholder: "[số ca]",

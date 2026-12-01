@@ -1,7 +1,7 @@
 {
   "version": 10,
   "updated": "2026-11-24",
-  "about": "Dấu labels “Đề xuất” for underlining (D13) only on an app where in-place replacement measured wrong and underline right: Ghostty, Terminal. Every app types without underline until the user turns it on. Apps where a terminal is one field among many (VS Code, Cursor, Claude) are not labeled for their terminal (D43). Bundle IDs from docs/internal/Compatibility.md section 3. The website (site/) reads measured, inPlaceCorrect and measuredMacOS for its app count and its list of apps verified to type correctly; webApps are measured web pages, which have no bundle ID. The app ignores these keys.",
+  "about": "Dấu labels “Đề xuất” for underlining (D13) only on an app where in-place replacement measured wrong and underline right: Ghostty, Terminal. Every app types without underline until the user turns it on. Apps where a terminal is one field among many (VS Code, Cursor, Claude, WebStorm) are not labeled for their terminal (D43). Bundle IDs from docs/internal/Compatibility.md section 3. The website (site/) reads measured, inPlaceCorrect and measuredMacOS for its app count and its list of apps verified to type correctly; webApps are measured web pages, which have no bundle ID. The app ignores these keys.",
   "apps": [
     {
       "name": "Visual Studio Code",
@@ -254,9 +254,9 @@
       ],
       "suggestUnderline": false,
       "measured": true,
-      "inPlaceCorrect": false,
+      "inPlaceCorrect": true,
       "measuredMacOS": "27",
-      "note": "JetBrains Runtime. Measured (2026.3, docs/internal/Compatibility.md 5.9): Vietnamese right at 80 ms, but English words are not restored (D4), a Dấu bug."
+      "note": "JetBrains Runtime. Measured (2026.3, docs/internal/Compatibility.md 5.9): the editor in-place right with English words restored (D4), 2 of 2 at 80 ms and 1 of 1 at 30 ms on 01/12/2026 (WS-263.7307.348). The Reworked terminal ignores the replacement range (D43) and is not labeled for it."
     }
   ],
   "webApps": [

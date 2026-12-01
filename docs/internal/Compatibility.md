@@ -23,7 +23,7 @@ Dưới tải nặng (`scripts/selftest/load/heavy.sh`, 22/11/2026, sau khi Dấ
 | Sublime Text | Đúng, kể cả thêm dấu cho từ đã gõ sau ⌫ và sau ←. Đo lại sau khi Dấu tự chèn ký tự (23/11/2026, 30 ms) vẫn đúng. | Không thêm dấu được cho từ đã chốt. | không |
 | Zed | Đúng ở 30 ms, kể cả ⌫ và thêm dấu cho từ đã gõ (23/11/2026, mục 5.11). | chưa đo | không |
 | Xcode | Đúng ở 30 ms trên tệp văn bản, kể cả ⌫ và thêm dấu cho từ đã gõ (23/11/2026, mục 5.11). | chưa đo | không |
-| WebStorm, trình soạn thảo | Chữ tiếng Việt đúng ở 80 ms. Từ tiếng Anh không được khôi phục (D4); đây là lỗi của Dấu, chưa sửa (mục 5.9). | Đúng ở 80 ms. | không |
+| WebStorm, trình soạn thảo | Đúng ở 80 ms và 30 ms, kể cả khôi phục từ tiếng Anh (D4), đo lại sau khi Dấu tự chèn ký tự (01/12/2026, mục 5.9). | Đúng ở 80 ms. | không |
 | WebStorm, terminal | Sai (D43; mục 6.8). | Đúng ở 80 ms. | không: bật cho cả app thì mọi ô mất D20 |
 | Notes | Đúng ở 30 ms (30/10/2026; đo lại sau N3 ngày 28/11/2026, máy M3 Max, bản phát hành 0.0.1 (7510): đúng). | chưa đo | không |
 | Mail | Đúng ở 30 ms (30/10/2026; đo lại sau N3 ngày 28/11/2026, máy M3 Max, bản phát hành 0.0.1 (7510): đúng). Số đo ngày 11/11 (120 ms) và 12/11/2026 (30 ms) chỉ nói về tự sửa chính tả của macOS (mục 6.1). | chưa đo | không |
@@ -288,7 +288,8 @@ Cursor là một app với một bundle ID, nhưng có hai kiểu cửa sổ. C�
 ### 5.9 WebStorm
 
 - Phiên bản 2026.3 (WS-263.7307.202, JetBrains Runtime 25.0.4.1 b635.79) đo ngày 17/11/2026 bằng `typing/run.sh`, ở hai ô: `webstorm` (trình soạn thảo, tệp `.txt` trong dự án tạm) và `webstormterm` (terminal Reworked, mặc định của bản này). Lượt đo dùng câu mẫu mặc định, 80 ± 30 ms một phím, nghỉ 250 ms sau mỗi từ, một lượt mỗi ô, có đối chứng Telex của Apple. Cơ chế và chẩn đoán nằm ở [`docs/internal/research/JetBrainsInput.md`](research/JetBrainsInput.md).
-- Ở trình soạn thảo, thay tại chỗ ra "ưindows car tôi yêu tiếng Việt, Sủnise". Từ tiếng Việt đúng, nhưng hai từ tiếng Anh không được khôi phục (D4). Sau mỗi phím mà Dấu để đi thẳng, Dấu bị reset. Số đo này có trước khi Dấu tự chèn ký tự theo N3. Nay chỉ ⌫, Return, Tab, Esc, mũi tên và phím có ⌘, ⌃, ⌥ đi thẳng. Phần này chưa đo lại, vì WebStorm không có trên máy đo ngày 22/11/2026. Vì bị reset, phím kế tiếp đi qua lần đọc của D20 (`seed`, `seed_pass`, `seed_none`). Mốc khôi phục của D4 dời tới chữ đang hiện. Ai gây reset thì chưa rõ (giả thuyết: `markedTextAbandoned:` của JetBrains Runtime). Đây là lỗi của Dấu (D13), chưa sửa (mục 7).
+- Ở trình soạn thảo, thay tại chỗ ra "ưindows car tôi yêu tiếng Việt, Sủnise". Từ tiếng Việt đúng, nhưng hai từ tiếng Anh không được khôi phục (D4). Sau mỗi phím mà Dấu để đi thẳng, Dấu bị reset. Số đo này có trước khi Dấu tự chèn ký tự theo N3. Nay chỉ ⌫, Return, Tab, Esc, mũi tên và phím có ⌘, ⌃, ⌥ đi thẳng. Vì bị reset, phím kế tiếp đi qua lần đọc của D20 (`seed`, `seed_pass`, `seed_none`). Mốc khôi phục của D4 dời tới chữ đang hiện.
+- Đo lại ngày 01/12/2026 (13:06–13:08, máy M1 Pro, macOS 27.2.1, WebStorm 2026.3 bản WS-263.7307.348 đang mở một dự án khác, bản Debug có ghi `commitComposition` và `deactivateServer`), cùng câu mẫu mặc định: Dấu thay tại chỗ đúng 2/2 ở 80 ± 30 ms (nghỉ 250 ms sau mỗi từ) và 1/1 ở 30 ms, ra "windows car tôi yêu tiếng Việt, Sunrise". Trong lúc gõ không có reset nào. Chỉ phím đầu có lần đọc của D20, và log không có dòng `name=commit-composition` nào. Telex của Apple ra "ưindows car tôi yêu tiếng Việt, Sủnise" (1/1), như lần đo trước. Vì vậy lỗi khôi phục D4 đã hết từ khi Dấu tự chèn ký tự (N3). Cơ chế của reset cũ nằm ở [`docs/internal/research/JetBrainsInput.md`](research/JetBrainsInput.md) mục 4.2 và 4.4.
 - Ở terminal, thay tại chỗ ra "ưindows caảr toôi yeêu tieêngs Vieêtj, Sunủnise", byte gửi xuống shell giống hệt và không có ký tự xoá: đây là ô bỏ qua vùng thay (mục 6.8).
 - Gạch chân đúng ở cả hai ô. Telex của Apple ra "ưindows car tôi yêu tiếng Việt, Sủnise" ở cả hai ô (nó không có khôi phục từ tiếng Anh).
 
@@ -374,7 +375,7 @@ Các lỗi đã sửa (mục cũ 6.4 Backspace trong Chromium, 6.6 và 6.7 biể
 - Chromium, Electron và Terminal áp phím bất đồng bộ, nên khi phím đến dồn hay app bận, `selectedRange` trả vị trí cũ. Ảnh chụp cũ này không cập nhật trong lúc `handle` đang chạy (hỏi lại 10 lần, cách nhau 2 ms, vẫn y nguyên).
 - Nguyên nhân không phải do thiếu quyền Trợ năng, vì bộ gõ không có quyền đó mà vẫn đúng ở 20 ms trở lên.
 - Cách xử lý theo D11 ý "App trả lời chậm" (cơ chế nằm ở [`docs/internal/Architecture.md`](Architecture.md) mục "App trả lời chậm"). Dấu vẫn hỏi `selectedRange` ở phím có thay chữ và tự theo dõi vị trí con trỏ. Khi vị trí app trả khác, Dấu đọc chữ trước con trỏ một lần để chứng minh app chỉ chưa áp các thao tác vừa gõ, rồi thay ở vị trí tự theo dõi. Nếu không chứng minh được thì Dấu dựng lại hoặc reset.
-- Ở các app đã đo, chữ tiếng Việt đúng, trừ app bỏ qua vùng thay (mục 6.8); riêng trình soạn thảo WebStorm mất khôi phục D4 (mục 5.9). Ngoại lệ là Terminal: nó đúng từ 30 ms trừ ⌫ (mục 5.5, 6.5) và còn có lượt sai khi phím dồn dưới 30 ms.
+- Ở các app đã đo, chữ tiếng Việt đúng, trừ app bỏ qua vùng thay (mục 6.8). Ngoại lệ là Terminal: nó đúng từ 30 ms trừ ⌫ (mục 5.5, 6.5) và còn có lượt sai khi phím dồn dưới 30 ms.
 - Các hướng không dùng gồm: tự cộng dồn vị trí từ một vị trí gốc thay vì hỏi, vì vị trí gốc cũng là ảnh chụp cũ và VS Code đổi gốc toạ độ; chờ ứng dụng rồi hỏi lại; và so chữ trước con trỏ bằng `attributedSubstring` làm phép thay (Safari trả chữ cũ, nên cách này hỏng cả Safari).
 - Người gõ tay hiếm khi có hai phím cách nhau dưới 10 ms, nhưng phím lặp khi giữ phím, máy tải nặng hay ứng dụng tạm đứng có thể làm phím đến dồn (suy luận).
 
@@ -403,7 +404,7 @@ Các mục dưới đây làm sau beta đầu tiên: người thử báo lỗi t
 - VS Code khi app bận chưa được đo.
 - Với Google Docs (Chrome và Safari), cần tìm cách sửa khi trước con trỏ bộ gõ chỉ thấy một ký tự (mục 5.10; các đường đã xét nằm ở [`docs/internal/research/WebEditorInput.md`](research/WebEditorInput.md) mục 10). Sửa nhiều bước và gửi thẳng vùng thay rộng hơn đều đã đo và không được (mục 10.6 của file đó).
 - Click reset và mũi tên reset chưa được đo cho phần lớn ứng dụng (mũi tên reset theo D4 × D20).
-- Trình soạn thảo WebStorm mất khôi phục D4 vì Dấu bị reset sau mỗi phím (mục 5.9). Số đo có trước khi Dấu tự chèn ký tự và chưa đo lại. Bước kế tiếp và các ca còn đáng đo (Return sau từ cần khôi phục, nhịp 30 ms) nằm ở [`docs/internal/research/JetBrainsInput.md`](research/JetBrainsInput.md) mục 5.
+- Trình soạn thảo WebStorm: Return ngay sau một từ cần khôi phục (D4) chưa đo, vì `typing/run.sh` chỉ gửi Return ở các ô terminal ([`docs/internal/research/JetBrainsInput.md`](research/JetBrainsInput.md) mục 5).
 - Ở Chrome, "vieetj" giữ nguyên trong thanh địa chỉ tab mới và chưa tái hiện được.
 - Edge chưa được đo trong điều kiện trang bận từ khi Dấu tự chèn ký tự. Word trên web đo lại ngày 22/11 và vẫn đúng (mục 5.10); Google Docs đã đo lại ngày 22/11 và ra chữ như cũ (mục 5.10).
 - Với tự sửa chính tả của macOS (mục 6.1), còn phải biết những ứng dụng nào bật nó và từ nào bị sửa.

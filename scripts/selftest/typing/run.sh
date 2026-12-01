@@ -109,8 +109,8 @@
 #                     phase, to read next to the perf log's activations) and, for
 #                     vscodeswitch, <app>.editor.txt (the editor's text); with --shot:
 #                     <app>.png. In a Debug build, <app>.perf.log also holds the
-#                     input method's `name=activate` lines (perf category). There is no
-#                     deactivation line: the input method does not log deactivateServer.
+#                     input method's `name=activate`, `name=deactivate` and
+#                     `name=commit-composition` lines (perf category).
 #   --underline       force underline mode (D13: marked text, committed at the word end)
 #                     for each app tested, without touching the user's Dấu settings.
 #                     Debug input method only: the script writes the bundle ID into the
@@ -2799,8 +2799,8 @@ for app in "${APPS[@]}"; do
     --predicate "subsystem == \"$IM_ID\" AND (category == \"perf\" OR category == \"diag\")" > "$WORK/perf.log" 2>/dev/null
   [[ -n "$SAVE_DIR" ]] && cp "$WORK/perf.log" "$SAVE_DIR/$app.perf.log"
   # VS Code and WebStorm terminal cells: the time of each phase and the activations (a Debug build logs
-  # `name=activate` for each; deactivateServer logs nothing), to see whether the switch to
-  # the editor activated the input method again.
+  # `name=activate` for each), to see whether the switch to the editor activated the input
+  # method again.
   if [[ ( "$app" == vscodeterm || "$app" == vscodeswitch || "$app" == webstormterm ) && -s "$VSCODE_PHASES" ]]; then
     log_detail "$([[ $app == webstormterm ]] && echo WebStorm || echo VS Code), các pha: $(tr '\n' ';' < "$VSCODE_PHASES")"
     [[ -n "$SAVE_DIR" ]] && cp "$VSCODE_PHASES" "$SAVE_DIR/$app.phases"

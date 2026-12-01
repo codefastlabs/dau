@@ -208,7 +208,6 @@ export const en = {
     unverifiedReasons: {
       Cursor: "the editor is not right in every run.",
       Xcode: "measured only in a plain text file.",
-      WebStorm: "English words are not restored.",
       "Google Docs": "replacing in place is wrong.",
     },
     casesPlaceholder: "[case count]",

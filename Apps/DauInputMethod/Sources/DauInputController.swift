@@ -308,7 +308,10 @@ final class DauInputController: IMKInputController {
     }
 
     override func deactivateServer(_ sender: Any!) {
-        outsideKey { [self] in _ = resetComposition(client: sender) }
+        outsideKey { [self] in
+            _ = resetComposition(client: sender)
+            perf.note("deactivate", app: clientApp)
+        }
         super.deactivateServer(sender)
     }
 
@@ -317,7 +320,10 @@ final class DauInputController: IMKInputController {
     /// insert and forgets the word. super is not called: its default would insert
     /// `composedString`, which Dấu does not use.
     override func commitComposition(_ sender: Any!) {
-        outsideKey { [self] in _ = resetComposition(client: sender) }
+        outsideKey { [self] in
+            _ = resetComposition(client: sender)
+            perf.note("commit-composition", app: clientApp)
+        }
     }
 
     override func inputControllerWillClose() {
