@@ -415,7 +415,7 @@ Terminal xử lý ⌫ mà không đưa phím cho bộ gõ, nên Dấu không bi�
 - Ghostty 1.4.0 không thay theo `replacementRange` và báo `selectedRange` là `{0,0}`. Đây không phải trường hợp app trả lời chậm (mục 6.2), nên hỏi lại bao lâu cũng không đúng. Dấu không xử lý riêng (D43): thay tại chỗ sai, gạch chân đúng và Ghostty mang nhãn "Đề xuất". Số đo nằm ở mục 5.6.
 - Terminal Reworked của WebStorm 2026.3 cùng loại: thay tại chỗ sai, gạch chân đúng (mục 5.9). Terminal này không gắn nhãn, cùng lý do như VS Code.
 - Terminal dựng bằng xterm.js cho thay tại chỗ sai và gạch chân đúng, kể cả ở trình soạn thảo cùng cửa sổ khi chuyển ô (số đo nằm ở mục 2 của tài liệu research nói trên). Đó là terminal tích hợp của VS Code. Cursor và app Claude dùng cùng cơ chế nhưng chưa đo. Các app này không được gắn nhãn, vì chúng có nhiều ô gõ khác. Bật gạch chân cho cả app thì mọi ô mất D20.
-- Ghostty nuốt Return ngay sau khi chốt chữ gạch chân, với Dấu và với Telex của Apple. Đây là lỗi của Ghostty (PR #15048 của Ghostty tả lỗi này, đã đóng mà chưa merge).
+- Ghostty nuốt Return ngay sau khi chốt chữ gạch chân, với Dấu và với Telex của Apple. Đây là lỗi của Ghostty; tình trạng bản sửa của Ghostty nằm ở [`docs/internal/research/TerminalAndUnderline.md`](research/TerminalAndUnderline.md) mục 1.
 - Gạch chân (D13) không có D20: ⌫ về từ đã chốt hay ← vào giữa từ rồi gõ dấu, thì ra chữ gốc ("baj", "tôsi"); Telex của Apple cũng vậy. Ứng dụng thay tại chỗ đúng (như Sublime Text) không nên bật gạch chân.
 
 ## 7. Còn mở

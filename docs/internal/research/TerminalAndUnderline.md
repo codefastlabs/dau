@@ -2,7 +2,7 @@
 
 Vì sao thay tại chỗ hỏng trong Ghostty và terminal dựng bằng xterm.js, và vì sao chế độ gạch chân không sửa được dấu cho từ đã gõ. Cơ chế đọc từ mã nguồn, kết quả đo bằng lượt gõ thử có đối chứng Telex của Apple. Quyết định rút ra là D43 (Ô bỏ qua vùng thay chữ); file này không chép lại nó. Người góp mã đọc khi sửa việc gõ trong terminal hoặc chế độ gạch chân.
 
-## Hiện trạng (12/11/2026, soát lại 22/11/2026)
+## Hiện trạng (12/11/2026, soát lại 22/11/2026; mã Ghostty so lại 02/12/2026)
 
 - **Dấu không xử lý riêng terminal bỏ qua vùng thay (D43, 12/11/2026).** Ở Ghostty và terminal dựng bằng xterm.js, Dấu thay tại chỗ như mọi ô nên chữ ra sai; cách gõ đúng là gạch chân, người dùng tự bật theo app. Ghostty mang nhãn "Đề xuất" (D13). Cách gửi ký tự xoá đã thử ([`docs/internal/history/ResearchLog.md`](../history/ResearchLog.md) mục 4) cùng mã và mô hình của nó (`RangeIgnoreDetector`, `WebHost`, `FakeXtermPage`, `SharedViewTests`) đã bỏ; còn trong git ở commit d916a0d.
 - **Gạch chân đúng ở cả hai loại terminal:** Ghostty (zsh, vim; mục 1) và terminal tích hợp của VS Code, kể cả trình soạn thảo cùng cửa sổ khi chuyển ô (mục 2, cuối phần đo trên VS Code). Telex của Apple, cũng là gạch chân, đúng ở cả hai.
@@ -13,12 +13,12 @@ Vì sao thay tại chỗ hỏng trong Ghostty và terminal dựng bằng xterm.j
 
 ## 1. Ghostty
 
-Cơ chế (mã Ghostty 1.4.0):
+Cơ chế (mã Ghostty 1.4.0; phần IME không đổi ở `main` 69722b9 ngày 01/12/2026, bản phát hành mới nhất vẫn là 1.4.0):
 - `insertText(_:replacementRange:)` bỏ qua tham số vùng thay, gửi chuỗi xuống pty như phím gõ.
 - `selectedRange` trả `{0,0}` khi không bôi đen; có bôi đen thì trả vùng bôi đen trên màn hình. Apple quy định `{NSNotFound, 0}` khi không có vùng chọn.
 - `attributedSubstring` trả chữ đang bôi đen bất kể vùng hỏi, không bôi đen thì không trả gì. Vì vậy lần đọc kiểm chứng của D43 cũ không bác được Ghostty.
 - Chữ bộ gõ đưa **trong lúc** Ghostty xử lý phím mà bắt đầu bằng ký tự điều khiển bị bỏ (`String.keyEventText`). Chữ đưa **sau** đó đi đường khác (`committedTextAction`) và giữ nguyên DEL.
-- Sau khi chốt chữ gạch chân, Ghostty chỉ gửi lại ↑ ↓ → (và ← có phím bổ trợ); Return, Tab, Esc, ← thường, ⌃C bị nuốt (`shouldReplayCommittedPreeditKey`). PR #15048 và #14272 tả đúng lỗi này với IME tiếng Hàn, đã đóng, chưa merge.
+- Sau khi chốt chữ gạch chân, Ghostty chỉ gửi lại ↑ ↓ → (và ← có phím bổ trợ); Return, Tab, Esc, ← thường, ⌃C bị nuốt (`shouldReplayCommittedPreeditKey`). Đó là khi bộ gõ chốt chữ rồi để phím đi tiếp: AppKit gọi `doCommand(by:)`, Ghostty bỏ qua lệnh đó. PR #15048 và #14272 tả đúng lỗi này với IME tiếng Hàn. PR #14272 bị đóng tự động vì tác giả chưa được Ghostty duyệt cho mở PR (vouch). Tác giả của #15048 tự đóng PR này sau khi một người bảo trì Ghostty báo họ đang tự làm lại toàn bộ phần IME. Bản làm lại là PR #15232 (mở ngày 14/11/2026, chờ PR #15204, chưa duyệt; kiểm ngày 02/12/2026): `keyDown` theo cách của `NSTextView`, có `doCommand` thì gửi phím đi tiếp, bỏ `shouldReplayCommittedPreeditKey`. Theo mã của PR và lượt thử với IME tiếng Hàn ghi trong PR, Return sau chữ gạch chân sẽ tới shell; PR không đổi `insertText`, `selectedRange` hay `attributedSubstring`, nên không giúp thay tại chỗ. Chưa có issue hay PR nào về `replacementRange`, `selectedRange` hay tiếng Việt.
 
 Dấu không nhận ra riêng ô này (D43), nên thấy vị trí 0 khác vị trí nó tự theo dõi (`CursorTracker`): vài chữ đầu thì coi app là chậm (D11 (Kiểm tra ngữ cảnh), ý "App trả lời chậm", nhánh `lateGuess`) và thay có vùng thay, nên phần thay bị nối thêm; dài hơn thì `plan` báo `.mismatch`, phím đi thẳng như chữ gốc.
 
@@ -102,7 +102,7 @@ Sublime Text tự vẽ chữ nhưng trả đúng vị trí con trỏ và chữ t
 - Chuỗi phím và đáp án: [`scripts/research/terminal-underline/run.sh`](../../../scripts/research/terminal-underline/run.sh) (gọi `scripts/selftest/typing/run.sh` cho từng ô; đáp án là chữ đúng theo luật Telex, không phải chữ dự đoán). Số đo từng lượt: nhật ký [`docs/internal/history/LogM6.md`](../history/LogM6.md) ngày 11/11 và 12/11/2026 (lượt 12/11 dùng `scripts/selftest/typing/run.sh xterm` với phím Return trong chuỗi).
 - Đối chứng: Telex của Apple trong cùng ô. Byte gửi cho shell đọc ở Ghostty, dữ liệu xterm.js gửi đọc ở trang thử.
 - Bản đã đọc (bản sao tạm ngoài repo, không chép mã nào vào Dấu, D10 (Engine tự viết)):
-  - Ghostty: nhánh main, commit de70b9f476c39ce3f5b293ecba813b674f037a80 (10/11/2026), đã so với tag v1.4.0: SurfaceView_AppKit.swift (vùng IME) và src/input/key_encode.zig giống hệt. https://github.com/ghostty-org/ghostty
+  - Ghostty: nhánh main, commit de70b9f476c39ce3f5b293ecba813b674f037a80 (10/11/2026), đã so với tag v1.4.0: SurfaceView_AppKit.swift (vùng IME) và src/input/key_encode.zig giống hệt. So lại ngày 02/12/2026 với `main` 69722b9e8db99056eb19cbd707b8b0ca73ce834d (01/12/2026): các file có `insertText`, `setMarkedText`, `selectedRange`, `attributedSubstring`, `keyEventText`, `committedTextAction` vẫn là cùng một tập; `key_encode.zig`, `String+Extension.swift`, `Ghostty.Input.swift`, `embedded.zig` không đổi; SurfaceView_AppKit.swift chỉ có commit 4edde79 (chuột khi chuyển ô chia). Đọc thêm mã PR #15232 (head 65347e1). https://github.com/ghostty-org/ghostty
   - Claude.app 4.23118.1 (`com.anthropic.claudefordesktop`): chỉ grep và cắt byte trong `ion-dist.asar` của bundle, không giải nén.
   - Chromium: nhánh main, tải ngày 10/11/2026: content/app_shim_remote_cocoa/render_widget_host_view_cocoa.mm, third_party/blink/renderer/core/editing/ime/input_method_controller.cc, third_party/blink/renderer/core/exported/web_input_method_controller_impl.cc, third_party/blink/renderer/core/editing/commands/typing_command.cc, third_party/blink/renderer/core/editing/editing_utilities.cc. Tải thêm ngày 12/11/2026 (chẩn đoán chữ dồn): third_party/blink/renderer/core/editing/plain_text_range.cc, third_party/blink/renderer/core/html/forms/text_control_element.cc, third_party/blink/renderer/core/events/input_event.cc, third_party/blink/renderer/core/editing/editor.cc, content/renderer/render_frame_impl.cc, content/browser/renderer_host/render_widget_host_view_mac.mm. https://chromium.googlesource.com/chromium/src/
   - xterm.js: master, bản 6.0.0 (src/browser/input/CompositionHelper.ts, src/browser/CoreBrowserTerminal.ts); tag 5.5.0, commit 9ba6c00a195c95fcf8292a2b9084d91450e5daae, bản trang thử nạp (src/browser/Terminal.ts, src/browser/input/CompositionHelper.ts, src/common/input/Keyboard.ts). https://github.com/xtermjs/xterm.js
