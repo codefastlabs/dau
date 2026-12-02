@@ -1178,9 +1178,12 @@ public struct InPlaceComposer {
     /// D11 "App trả lời chậm": when the answer is not the followed caret, one read at the
     /// answer (the D11 read, N3) may prove the app has not applied the latest edits yet
     /// (`CursorTracker.prove`); the key then replaces at the followed caret, which the app
-    /// reaches as it applies everything in order. The same read may show that the client
-    /// holds only the word before the caret (`CursorTracker.heldTextShown`, D11 "Ô chỉ giữ
-    /// từ trước con trỏ"). nil: the answer stands.
+    /// reaches as it applies everything in order. In a burst, the answer last proved late,
+    /// with the same text, needs no new proof (`CursorTracker.isStillProvedLate`), and one
+    /// from before every edit kept is late even unproved (`isStaleInBurst`). The same read
+    /// may show that the client holds only the word before the caret
+    /// (`CursorTracker.heldTextShown`, D11 "Ô chỉ giữ từ trước con trỏ"). nil: the answer
+    /// stands.
     private mutating func replaceIfLate(deleteCount: Int, text: String, selection: NSRange, word: [Unicode.Scalar],
                                         attempt: inout Attempt, client: some InPlaceClient) -> Outcome? {
         guard !readUnavailable, let followed = tracker.followed.caret, followed >= deleteCount,
@@ -1195,17 +1198,25 @@ public struct InPlaceComposer {
         #endif
         guard let read else { return nil }
         let units = Array(read.utf16)
-        let proof = tracker.prove(units, at: selection, inWord: true, accept: { Self.word(in: $0) == word })
         #if DEBUG
         attempt.proofRead = units.count
-        attempt.proofRebuilt = proof.text?.count ?? -1
         attempt.proofWordAtAnswer = Self.word(in: units) == word ? 1 : 0
+        #endif
+        if tracker.isStillProvedLate(selection, read: units) {
+            return replaceAtFollowed(followed, deleteCount: deleteCount, text: text, kind: .lateSame,
+                                     attempt: attempt, client: client)
+        }
+        let proof = tracker.prove(units, at: selection, inWord: true, accept: { Self.word(in: $0) == word })
+        #if DEBUG
+        attempt.proofRebuilt = proof.text?.count ?? -1
         #endif
         if tracker.coordinates == .heldText {
             return replaceInHeldText(deleteCount: deleteCount, text: text, selection: selection, read: units,
                                      proof: proof, word: word, attempt: attempt, client: client)
         }
-        if let rebuilt = proof.text, rebuilt.count >= deleteCount {
+        let provedLate = proof.text.map { $0.count >= deleteCount } ?? false
+        tracker.noteLateProof(of: selection, read: units, proved: provedLate)
+        if provedLate {
             return replaceAtFollowed(followed, deleteCount: deleteCount, text: text, kind: .late,
                                      attempt: attempt, client: client)
         }
@@ -1230,7 +1241,24 @@ public struct InPlaceComposer {
             return replaceAtFollowed(followed, deleteCount: deleteCount, text: text, kind: .lateGuess,
                                      attempt: attempt, client: client)
         }
+        if isStaleInBurst(selection, read: units, word: word) {
+            return replaceAtFollowed(followed, deleteCount: deleteCount, text: text, kind: .lateBurst,
+                                     attempt: attempt, client: client)
+        }
         return nil
+    }
+
+    /// An answer in document coordinates that `prove` could not show late is still stale
+    /// when the key is in a burst and the answer is from before every edit kept
+    /// (`FollowedText.isBeforeHistory`): no click or shortcut the input method does not see
+    /// came between the keys, and only the history ran out (D11 "App trả lời chậm"). While
+    /// the history reaches the answer, a failed proof is the app's text contradicting the
+    /// edits, as in a client that ignores the replacement range (D43), and the answer stands.
+    /// So does one whose text `read` ends with the whole `word`, which an app late for this
+    /// word cannot show: the app changed the text before the word (autocorrect, smart dashes).
+    private func isStaleInBurst(_ selection: NSRange, read: [UInt16], word: [Unicode.Scalar]) -> Bool {
+        tracker.lateness.keyInBurst && selection.length == 0
+            && tracker.followed.isBeforeHistory(selection.location) && Self.word(in: read) != word
     }
 
     /// `replaceIfLate` once the client holds only the word before the caret: the range

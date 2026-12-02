@@ -78,6 +78,14 @@ public struct PerfLog {
         /// whole word not before it (which an app that edited the text would show). Replaced
         /// at the followed position (`InPlaceComposer.replaceIfLate`).
         case lateGuess = "late_guess"
+        /// As `late`, without a new proof: in a burst, the same answer and the same text
+        /// before it as the last ones proved late (`CursorTracker.isStillProvedLate`).
+        case lateSame = "late_same"
+        /// In a burst, an answer from before every edit the input method keeps, which the
+        /// text read cannot prove late, without the whole word before it: replaced at the
+        /// followed position, at a word start or inside a word
+        /// (`InPlaceComposer.replaceIfLate`, `CursorTracker.FollowedText.isBeforeHistory`).
+        case lateBurst = "late_burst"
     }
 
     /// Off unless `DauPerfLog` is set, in Debug builds too (D8). Set in the global domain,

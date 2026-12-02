@@ -352,6 +352,8 @@ Nhật ký thay đổi của `docs/Decisions.md`, đọc khi cần biết một 
 > **Xem thêm:** cơ chế và giới hạn ở [`docs/internal/Architecture.md`](../Architecture.md) mục "App trả lời chậm"; số lượt đo ở [`docs/internal/history/DecisionsLog.md`](#nhật-ký-sổ-quyết-định) mục D11; ô chỉ giữ từ trước con trỏ ở [`docs/internal/research/MonacoInput.md`](../research/MonacoInput.md) mục 6.
 
 
+- 02/12/2026 (người bảo trì duyệt; sửa từ gốc lỗi khi app tụt xa trong loạt phím dồn): ý "App trả lời chậm" thêm bất biến "Trong một loạt phím dồn, khi Dấu đã quên bớt các thao tác cũ…". Bản trước không có ý này: chứng minh không qua thì Dấu tin câu trả lời của app ở đầu từ và làm như "Dựng lại khi lệch" ở giữa từ, kể cả khi app tụt quá `FollowedText.editLimit` (256) thao tác. Ở Chrome và VS Code, khi phím gửi bằng CGEvent cách nhau 1–2 ms, app trả cùng một vị trí cũ gần đầu văn bản suốt loạt phím; quá 256 thao tác Dấu thay gần đầu văn bản ("Sáng" ra "éáng"). Số đo ở `docs/internal/Compatibility.md` mục 5.2 và 5.3, chẩn đoán ở `docs/internal/history/LogM11.md` ngày 02/12. Hai cách đã loại nằm ở mục "Đã cân nhắc và loại bỏ" cuối nhật ký này.
+
 ### D12. Ưu tiên tiến trình
 
 - 10/11/2026: thêm ý "Số đo" từ bài tải nặng của M6. Lời quyết định không đổi.
@@ -1123,6 +1125,8 @@ Nhật ký thay đổi của `docs/Decisions.md`, đọc khi cần biết một 
 >   - Dấu tự nhận ra ô giấu chữ (app báo con trỏ nằm trong chính từ vừa gõ) và tự gạch chân riêng ô đó: Dấu đổi cách gõ mà người dùng không chọn, không thấy được vì sao, và không tắt được ở riêng ô đó, nên không minh bạch. Bản thật đo được Google Docs gõ đúng sau một hai từ đầu của mỗi tab và không nhận nhầm app nào (số đo ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.10); đã gỡ ngày 26/11/2026.
 >   - Cài đặt trợ năng trong Google Docs (chữ nổi, hỗ trợ trình đọc màn hình) và dùng Telex của Apple cho tab Google Docs: đều là cách vòng người dùng phải tự làm ([`docs/internal/research/WebEditorInput.md`](../research/WebEditorInput.md) mục 10.6 B).
 >   - Gạch chân vô hình (chữ đánh dấu kèm thuộc tính để trình duyệt không vẽ gạch chân): Google Docs tự vẽ gạch chân cho chữ đang soạn, với mọi bộ thuộc tính đã thử trên Chrome và Safari (mục 10.7 của file trên).
+
+- 02/12/2026: hai cách sửa lỗi app tụt quá lịch sử thao tác của D11 trong loạt phím dồn bị loại. (1) Nâng `FollowedText.editLimit`: lỗi chỉ dời tới loạt phím dài hơn, và mỗi phím phát lại nhiều thao tác hơn. (2) Giữ vị trí tự theo dõi với mọi câu trả lời lùi mà không chứng minh được trong loạt phím dồn: ở Terminal, chuỗi `std` ở 2 ms ra nhiều từ sai hơn bản Release (đo ngày 02/12/2026, máy M1 Pro, `docs/internal/history/LogM11.md`), vì Terminal không áp mọi thao tác theo thứ tự nên chữ của nó trái với lịch sử còn đủ, và khi đó câu trả lời của app mới đúng.
 
 ## Câu hỏi mở
 

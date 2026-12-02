@@ -31,6 +31,9 @@ struct CursorTracker: Equatable {
     private(set) var followed = FollowedText()
     /// How many of the latest edits a late answer may lack.
     var lateness = LatenessBudget()
+    /// The latest answer proved late in document coordinates, with the text read before it
+    /// (`noteLateProof`), until an answer on time, an anchor or a forgotten caret.
+    private(set) var provedLateAnswer: LateAnswer?
 
     enum Plan: Equatable {
         /// Replace this range (deleteCount UTF-16 units before the cursor).
@@ -134,6 +137,7 @@ struct CursorTracker: Equatable {
     /// `ClientRange.limit` is forgotten (D18). With `HeldText`, what is before it is known
     /// once the text there is read (`learnHeldText`), or at 0: the start of a line.
     mutating func anchor(at location: Int) {
+        provedLateAnswer = nil
         guard followed.caret != location else { return }
         forgetFollowedCaret()
         guard ClientRange.isUsable(position: location) else { return }
@@ -158,7 +162,23 @@ struct CursorTracker: Equatable {
     /// answer cannot show (`FollowedText.editsAnAnswerAtCaretMayLack`). Held text is
     /// rewritten at every word, so no such count applies there.
     mutating func answeredOnTime() {
+        provedLateAnswer = nil
         lateness.startOnTime(missing: coordinates == .heldText ? 0 : followed.editsAnAnswerAtCaretMayLack)
+    }
+
+    /// `read`, the text before `answer`, was checked by `prove`: remembered when it proved
+    /// the app late in document coordinates, forgotten otherwise.
+    mutating func noteLateProof(of answer: NSRange, read: [UInt16], proved: Bool) {
+        provedLateAnswer = proved && coordinates == .document ? LateAnswer(selection: answer, read: read) : nil
+    }
+
+    /// `answer` and `read`, the text before it, in a burst, are those last proved late: the
+    /// proof would see the same text again, so the app is late without a new one (D11 "App
+    /// trả lời chậm"). Only document coordinates count: in held text the same length comes
+    /// back with each word of that length.
+    func isStillProvedLate(_ answer: NSRange, read: [UInt16]) -> Bool {
+        lateness.keyInBurst && coordinates == .document && followed.caret != nil
+            && provedLateAnswer == LateAnswer(selection: answer, read: read)
     }
 
     /// The client holds only the word before the caret (`InPlaceComposer`, from its
@@ -166,6 +186,7 @@ struct CursorTracker: Equatable {
     /// keep the held text after each, which is all `heldTextMatch` compares.
     mutating func useHeldText() {
         coordinates = .heldText
+        provedLateAnswer = nil
         guard let held = followed.held else {
             invalidate()
             return
@@ -217,6 +238,7 @@ struct CursorTracker: Equatable {
     }
 
     private mutating func forgetFollowedCaret() {
+        provedLateAnswer = nil
         followed.forget()
         lateness.forget()
     }
@@ -253,6 +275,12 @@ struct CursorTracker: Equatable {
 // MARK: - State
 
 extension CursorTracker {
+    /// An answer of the app and the text read before it.
+    struct LateAnswer: Equatable {
+        var selection: NSRange
+        var read: [UInt16]
+    }
+
     /// One edit of the document made by this composer or by a key it let through (⌫).
     struct Edit: Equatable {
         /// The caret before the edit.
@@ -292,9 +320,12 @@ extension CursorTracker {
         /// Edits recorded so far, wrapping: tells the caller whether a key recorded one.
         /// Forgetting the caret keeps it counting.
         fileprivate(set) var editsRecorded = 0
+        /// Edits past `editLimit` were dropped since the caret was followed.
+        fileprivate(set) var droppedEdits = false
 
-        /// Enough for an app far behind a burst of keys; `rebuild` replays only the counts
-        /// whose caret matches the answer.
+        /// A bound on memory, not on how late an app may be: in a burst an answer from
+        /// before every edit kept is still taken as late without a proof
+        /// (`isBeforeHistory`). `rebuild` replays only the counts whose caret matches the answer.
         static let editLimit = 256
         /// Long enough to compare, past `editLimit` units of edits, the app's text before
         /// them (`rebuild`).
@@ -326,11 +357,20 @@ extension CursorTracker {
             return missing
         }
 
+        /// An answer at `position` is before every place the edits kept touched, and older
+        /// edits were dropped: no edit kept can show what the app holds there, so a failed
+        /// proof is no evidence against an app late by more than `editLimit` edits.
+        func isBeforeHistory(_ position: Int) -> Bool {
+            guard droppedEdits, let lowest = edits.lazy.map(\.location).min() else { return false }
+            return position < lowest
+        }
+
         fileprivate mutating func forget() {
             caret = nil
             typedBeforeCaret = []
             head = .unknown
             edits = []
+            droppedEdits = false
         }
 
         fileprivate mutating func append(cursor: Int, location: Int, deleted: Int, inserted: [UInt16],
@@ -352,7 +392,10 @@ extension CursorTracker {
             editsRecorded &+= 1
             edits.append(Edit(cursor: cursor, location: location, deleted: deleted,
                               deletedText: deletedText, inserted: inserted, atCaret: atCaret, heldAfter: held))
-            if edits.count > Self.editLimit { edits.removeFirst(edits.count - Self.editLimit) }
+            if edits.count > Self.editLimit {
+                edits.removeFirst(edits.count - Self.editLimit)
+                droppedEdits = true
+            }
         }
     }
 

@@ -243,7 +243,7 @@ for g in $PLAN; do
       fi
       row=(
         $index $src $load $app $ok
-        "$(sum "$(metric "$p" count_late)" "$(metric "$p" count_late_guess)")"
+        "$(sum "$(metric "$p" count_late)" "$(metric "$p" count_late_guess)" "$(metric "$p" count_late_burst)" "$(metric "$p" count_late_same)")"
         "$(metric "$p" count_mismatch)"
         "$(sum "$(metric "$p" count_resync)" "$(metric "$p" count_resync_pass)")"
         "$(sum "$(metric "$p" gap_a_lt2ms)" "$(metric "$p" gap_b_2to10ms)")"

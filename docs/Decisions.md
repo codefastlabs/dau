@@ -265,8 +265,9 @@ Engine do Dấu tự viết bằng Swift thuần (struct, hàm thuần, không F
 - **App trả lời chậm:** Dấu tự theo dõi vị trí con trỏ qua các từ, cùng các thao tác và chữ nó vừa gõ. Ở phím có thay chữ mà `selectedRange` khác vị trí đó, ở mọi tốc độ gõ, Dấu đọc chữ trước con trỏ một lần. Nếu chữ đó chứng minh app chỉ chưa áp vài thao tác vừa gõ (số thao tác được chậm có giới hạn), Dấu thay ở vị trí nó theo dõi thay vì tin chữ cũ app trả. Lần đọc của D20 (Thêm dấu cho từ đã gõ) và của ý "Từ đã hết hợp lệ" dùng cùng phép chứng minh. Các bất biến:
   - Vùng thay luôn kết thúc ở vị trí Dấu theo dõi, theo hệ vị trí đang dùng.
   - Vị trí app trả mà có thể là vị trí cũ thì không ghi đè vị trí Dấu theo dõi.
-  - Không chứng minh được và đang ở giữa từ thì Dấu làm như "Dựng lại khi lệch". Ở lần thay đầu của một từ, khi app chậm trong giới hạn và trước vị trí app trả không có đủ cả từ, Dấu vẫn thay ở vị trí nó theo dõi.
+  - Không chứng minh được và đang ở giữa từ thì Dấu làm như "Dựng lại khi lệch", trừ ý về loạt phím dồn ở dưới. Ở lần thay đầu của một từ, khi app chậm trong giới hạn và trước vị trí app trả không có đủ cả từ, Dấu vẫn thay ở vị trí nó theo dõi.
   - Ở đầu văn bản, khi mọi chữ trước con trỏ là chữ Dấu vừa gõ và phím thuộc cùng loạt phím dồn, Dấu coi là app chậm mà không cần chữ của app để so. Sau một quãng nghỉ thì luật này không áp dụng.
+  - Trong một loạt phím dồn, khi Dấu đã quên bớt các thao tác cũ (lịch sử có giới hạn) và câu trả lời lùi về trước mọi thao tác Dấu còn nhớ, Dấu vẫn thay ở vị trí nó theo dõi, trừ khi chữ trước câu trả lời kết thúc bằng trọn từ đang gõ. Còn đủ lịch sử mà chữ của app trái với các thao tác Dấu đã gửi thì câu trả lời của app vẫn đứng, như ở Terminal. Câu trả lời và chữ trước nó giống hệt lần vừa chứng minh là chậm thì Dấu không chứng minh lại. Hệ quả đã chấp nhận: ở phím đầu sau một quãng nghỉ, khi app vẫn chậm hơn số thao tác được chậm, Dấu tin câu trả lời cũ.
 - **Ô chỉ giữ từ trước con trỏ:** có ô chỉ đưa bộ gõ từ ngay trước con trỏ (hoặc một ký tự khi không có từ) và áp vùng thay trong chữ đó, như trình soạn thảo Cursor khi chế độ hỗ trợ trình đọc màn hình của Monaco tắt. Dấu nhận ra loại ô này từ câu trả lời, không theo tên app (D5).
   - Dấu chỉ xét ở lần đọc vốn có của ý "App trả lời chậm" và của D20, khi phép chứng minh app chậm không qua. Câu trả lời phải cho thấy toàn bộ chữ app giữ, khớp chữ ô giữ ở một trạng thái gần đây tính từ chữ Dấu đã gửi (kể cả trạng thái đó cộng ký tự Dấu chèn sau nó) và không trùng trạng thái nào của văn bản tính từ đầu văn bản. Câu trả lời một đơn vị chỉ được tính khi đó là một chữ cái khớp một trạng thái của từ đang gõ đã chậm ít nhất một thao tác, không khớp trạng thái hiện tại. Google Docs luôn trả một ký tự là ký tự ngay trước con trỏ, nên chỉ còn bị nhận nhầm khi chữ cái cuối của từ trùng chữ cái đầu của chính từ đó; ca này chưa đo.
   - Ở loại ô này, Dấu tự tính chữ ô giữ sau mọi thao tác nó đã gửi theo luật ngăn từ của Monaco và thay k đơn vị cuối của chữ đó. Câu trả lời chỉ dùng để kiểm: trùng vị trí Dấu tính là app đúng giờ, khớp một trạng thái gần đây là app chậm, không khớp thì xử lý như lệch.
@@ -274,7 +275,7 @@ Engine do Dấu tự viết bằng Swift thuần (struct, hàm thuần, không F
 - **Ô bỏ qua vùng thay chữ** (như terminal): Dấu không xử lý riêng (D43 (Ô bỏ qua vùng thay chữ)).
 - **Từ đã hết hợp lệ:** khi từ trong bộ đệm đã hết hợp lệ (D30 (Kiểm tra chính tả), không tính D33 (Độ dài từ)) mà người dùng gõ phím dấu thanh hoặc phím biến đổi, Dấu đọc chữ trước con trỏ một lần cho từ đó. Nếu chữ đó khác bộ đệm, Dấu dựng lại từ chữ thật rồi xử lý phím, với cùng điều kiện 50 ms. Mỗi từ không phải tiếng Việt được đọc tối đa một lần.
 
-**Vì sao:** app có thể tự sửa chữ, dời con trỏ mà không báo bộ gõ, hay trả vị trí và chữ cũ khi trang bận, nên Dấu kiểm vị trí ở mỗi lần thay và chỉ tin vị trí nó tự theo dõi trong các trường hợp luật trên nêu. Phép chứng minh app chậm coi app áp mọi thao tác theo thứ tự Dấu gửi, điều đúng với Chromium và Firefox theo mã nguồn và đúng với Safari nhờ N3.
+**Vì sao:** app có thể tự sửa chữ, dời con trỏ mà không báo bộ gõ, hay trả vị trí và chữ cũ khi trang bận, nên Dấu kiểm vị trí ở mỗi lần thay và chỉ tin vị trí nó tự theo dõi trong các trường hợp luật trên nêu. Phép chứng minh app chậm coi app áp mọi thao tác theo thứ tự Dấu gửi, điều đúng với Chromium và Firefox theo mã nguồn và đúng với Safari nhờ N3. Trong loạt phím dồn, người dùng không kịp làm thao tác nào mà bộ gõ không thấy, nên câu trả lời lùi quá mọi thao tác Dấu còn nhớ chỉ có thể là chữ cũ.
 
 **Xem thêm:** cơ chế ở [`Architecture.md`](internal/Architecture.md) mục "App trả lời chậm"; ô chỉ giữ từ trước con trỏ ở [`MonacoInput.md`](internal/research/MonacoInput.md) mục 6; lý do theo từng ý và số đo ở [nhật ký D11](internal/history/DecisionsLog.md#d11-kiểm-tra-ngữ-cảnh).
 
@@ -751,6 +752,7 @@ Các cách làm dưới đây đã bị loại; lý do đầy đủ ở [nhật 
 - Nhúng engine UniKey qua C++ interop.
 - Chạy engine OpenKey làm đáp án cho test (oracle).
 - Tách engine ra giấy phép MIT hay MPL riêng.
+- Nâng giới hạn lịch sử thao tác của D11, hay giữ vị trí tự theo dõi với mọi câu trả lời lùi không chứng minh được trong loạt phím dồn.
 - Các cách cho Google Docs gõ được. Google Docs vẫn sai khi thay tại chỗ và là giới hạn đã biết ([`Compatibility.md`](internal/Compatibility.md) mục 5.10; nguyên nhân ở [`WebEditorInput.md`](internal/research/WebEditorInput.md)). Các cách đã loại:
   - Danh sách trang theo URL cần quyền Trợ năng (N4).
   - Input mode "Tiếng Việt (gạch chân)" thứ hai trái D2, vốn chỉ cho một input mode.

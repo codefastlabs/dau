@@ -10,6 +10,19 @@ struct CursorTrackerTests {
         NSRange(location: location, length: length)
     }
 
+    @Test("the history reaches every position until edits past editLimit are dropped")
+    func beforeHistory() {
+        var t = CursorTracker()
+        t.anchor(at: 10)
+        for _ in 0..<CursorTracker.FollowedText.editLimit { t.typedAtCaret("a") }
+        #expect(!t.followed.isBeforeHistory(0))
+        t.typedAtCaret("a")
+        #expect(t.followed.isBeforeHistory(10))
+        #expect(!t.followed.isBeforeHistory(11))
+        t.anchor(at: 400)
+        #expect(!t.followed.isBeforeHistory(0))
+    }
+
     @Test("first replacement of a word trusts selectedRange")
     func firstReplacement() {
         let t = CursorTracker()
