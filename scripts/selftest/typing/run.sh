@@ -258,11 +258,29 @@
 # The "Dấu is enabled" check is cross-checked against com.apple.inputsources ›
 # AppleEnabledThirdPartyInputSources (InputSource.swift).
 #
-# Exit status: 0 if every app gives the expected text (or, with --keys and no --expect,
-# the run finished: no verdict); 1 if an app gave other text; 3 the run stopped on a failed
-# front/focus/window check, or before the first app without the Accessibility permission; 4 it stopped on the input source (not selected, not the current one right after the keys, or without
-# effect in the field). Per-key timings are reported only for Dấu, and only when the
-# installed input method is a Debug build (a Release one prints a line saying so).
+# Exit status, one meaning each:
+#   0  every app gave the expected text (or, with --keys and no --expect, the run finished: no verdict);
+#   1  the text was read back and an app gave other text (and no app is a 3, 4 or 5);
+#   2  not run: a bad call, or a failed preparation (input method not installed, screen locked,
+#      --source not enabled, a Swift tool that did not build, DauPerfLog of an unsupported type);
+#   3  the run stopped on a failed front/focus/window check, or before the first app without the
+#      Accessibility permission;
+#   4  it stopped on the input source (not selected, not the current one right after the keys, or
+#      without effect in the field);
+#   5  no result: the text could not be read back (empty read-back, no window, a missing line
+#      file). Not a wrong text. When a run has apps of several kinds the order is 3 or 4, then 5,
+#      then 1.
+# Per app, <app>.status in the evidence folder holds ok, wrong, none (no result), stopped or
+# read (no answer given), a line "timing: ok" or the reason the per-key timings are missing (Release
+# build, log show failed, empty log, no line of the app, no t_ns), and a line "underline: missing" when --underline was asked and the
+# input method did not report underline-on: the text of that cell was typed in place, not in
+# underline mode, so the cell is invalid for the mode (a warning says so; the exit status is
+# the text's). The summary block (--- tóm tắt) has the three counts apart: pass, wrong,
+# no_result; and evidence: the folder with the text read back, the perf log and the full
+# perf-report output of every app. It is DIR with --save; without --save a run that did not pass
+# every cell copies it to build/typing/<time>-<reason>/ (a run that passed everything keeps
+# nothing). Per-key timings are reported only for Dấu, and only when the installed input method
+# is a Debug build (a Release one prints a line saying so).
 # Messages: Vietnamese, through
 # scripts/lib/log.sh (the per-app text and verdict go to stdout, stops and warnings to stderr).
 set -uo pipefail
@@ -344,7 +362,7 @@ case "$SENDER" in
   *) log_die 2 "--sender cần auto, cgevent hoặc system-events (nhận: $SENDER)" ;;
 esac
 # --save DIR need not exist yet (compare-ims and load/run.sh create theirs; a call by hand may not).
-[[ -z "$SAVE_DIR" ]] || mkdir -p "$SAVE_DIR" || log_die "Không tạo được thư mục $SAVE_DIR"
+[[ -z "$SAVE_DIR" ]] || mkdir -p "$SAVE_DIR" || log_die 2 "Không tạo được thư mục $SAVE_DIR"
 BUSY_MS=0; BUSY_PERIOD=0
 if [[ -n "$BUSY" ]]; then
   [[ "$BUSY" =~ ^[0-9]+:[0-9]+$ ]] || log_die 2 "--busy phải có dạng MS:PERIOD (số nguyên ms), ví dụ 300:1000"
@@ -359,7 +377,7 @@ fi
 # keeps every app from coming to the front: nothing would be typed, and the test pages
 # opened would be left behind. Refuse before opening anything.
 if ioreg -n Root -d1 -a | grep -A1 CGSSessionScreenIsLocked | grep -q '<true/>'; then
-  log_die "Màn hình Mac đang khoá: không mở app, không gõ. Mở khoá rồi chạy lại."
+  log_die 2 "Màn hình Mac đang khoá: không mở app, không gõ. Mở khoá rồi chạy lại."
 fi
 US_SOURCE=com.apple.keylayout.US
 if [[ "$KEYS" == *$'\n'*|| "$KEYS" == *$'\r'* ]]; then
@@ -386,13 +404,13 @@ elif (( KEYS2_GIVEN || EXPECT2_GIVEN )); then
 fi
 
 # --- helpers -------------------------------------------------------------------------
-INPUT_SOURCE="$(dau_swift_tool input-source "$ROOT/scripts/lib/InputSource.swift")" || exit 1
-CLIPBOARD="$(dau_swift_tool clipboard "$HERE/Clipboard.swift")" || exit 1
-POINTER="$(dau_swift_tool pointer "$HERE/Pointer.swift")" || exit 1
-[[ "$SENDER" != cgevent ]] || KEY_SENDER="$(dau_swift_tool key-sender "$HERE/KeySender.swift")" || exit 1
+INPUT_SOURCE="$(dau_swift_tool input-source "$ROOT/scripts/lib/InputSource.swift")" || exit 2
+CLIPBOARD="$(dau_swift_tool clipboard "$HERE/Clipboard.swift")" || exit 2
+POINTER="$(dau_swift_tool pointer "$HERE/Pointer.swift")" || exit 2
+[[ "$SENDER" != cgevent ]] || KEY_SENDER="$(dau_swift_tool key-sender "$HERE/KeySender.swift")" || exit 2
 
 IM_PLIST="$HOME/Library/Input Methods/DauInputMethod.app/Contents/Info.plist"
-[[ -f "$IM_PLIST" ]] || log_die "Chưa cài bộ gõ: chạy scripts/dev/install-app.sh, rồi mở Dấu trong /Applications và bấm \"Bật Dấu\"."
+[[ -f "$IM_PLIST" ]] || log_die 2 "Chưa cài bộ gõ: chạy scripts/dev/install-app.sh, rồi mở Dấu trong /Applications và bấm \"Bật Dấu\"."
 IM_ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$IM_PLIST")"
 # Debug or Release (scripts/lib/bundle-config.sh): only Debug logs per key (D8).
 IM_CONFIG="$(bundle_config "${IM_PLIST:h:h}")"
@@ -402,16 +420,16 @@ DAU_SOURCE="$("$INPUT_SOURCE" enabled "$IM_ID" | grep '\.vi$' | head -1)"
 [[ -n "$DAU_SOURCE" ]] || {
   log_error "Nguồn đầu vào Dấu – Tiếng Việt chưa được bật (hoặc TIS và com.apple.inputsources không khớp, xem dòng trên)."
   log_hint "Mở Dấu trong /Applications rồi bấm \"Bật Dấu\" (không bật được: docs/internal/Compatibility.md mục 4.1)."
-  exit 1
+  exit 2
 }
 if [[ -n "$SOURCE_ID" ]]; then
   # Another source in place of Dấu: it must be enabled already (nothing is enabled, N4).
   (( ${${(f)"$("$INPUT_SOURCE" enabled "$SOURCE_ID")"}[(Ie)$SOURCE_ID]} )) \
-    || log_die "Nguồn $SOURCE_ID chưa được bật (script không tự bật, N4)."
+    || log_die 2 "Nguồn $SOURCE_ID chưa được bật (script không tự bật, N4)."
   DAU_SOURCE="$SOURCE_ID"
 fi
 if [[ "$KEYS" == *"⇄"* ]] && (( ! ${${(f)"$("$INPUT_SOURCE" enabled "$US_SOURCE")"}[(Ie)$US_SOURCE]} )); then
-  log_die "⇄ cần nguồn $US_SOURCE đã bật (script không tự bật, N4)."
+  log_die 2 "⇄ cần nguồn $US_SOURCE đã bật (script không tự bật, N4)."
 fi
 
 WORK="$(mktemp -d)"
@@ -427,6 +445,18 @@ stop_run() { # kind (front|source) reason
   echo "$1" > "$STOP_FILE"
   [[ -e "$STOP_REASON_FILE" ]] || print -r -- "$2" > "$STOP_REASON_FILE"
 }
+# The text of the cell could not be read back: not a wrong text, no result (exit 5). Unlike
+# stop_run the run goes on to the next app. A file, because the cell runs in a subshell.
+NO_RESULT_FILE="$WORK/no-result"
+no_result() { # reason
+  [[ -e "$NO_RESULT_FILE" ]] || print -r -- "$1" > "$NO_RESULT_FILE"
+  log_error "Không đọc được chữ: $1"
+}
+# What every cell leaves behind: the text read back, the perf log, the perf-report output. With
+# --save it is that folder; otherwise a folder of the work directory that the end of the run
+# copies to build/typing/ unless every cell passed.
+EVID="${SAVE_DIR:-$WORK/evidence}"
+mkdir -p "$EVID" || log_die 2 "Không tạo được thư mục $EVID"
 # ⇄: U.S., then back to Dấu, from this (unsandboxed) process. AppleScript's `do shell
 # script` runs it with /bin/sh. Each select waits (3 s at most) until TIS reports the new
 # source as current; if it never does, "source" goes into the stop file and the keys stop.
@@ -435,7 +465,7 @@ stop_run() { # kind (front|source) reason
 SWITCH_CMD="$(printf 'sw() { %q select "$1" >/dev/null || exit 1; i=0; while [ "$(%q current)" != "$1" ]; do i=$((i+1)); if [ $i -ge 30 ]; then echo source > %q; exit 1; fi; sleep 0.1; done; sleep 0.3; }; sw %q; sw %q' \
   "$INPUT_SOURCE" "$INPUT_SOURCE" "$STOP_FILE" "$US_SOURCE" "$DAU_SOURCE")"
 ORIGINAL_SOURCE="$("$INPUT_SOURCE" current)"
-"$CLIPBOARD" save "$WORK/clipboard.plist" || exit 1
+"$CLIPBOARD" save "$WORK/clipboard.plist" || exit 2
 # The per-key log is off unless DauPerfLog is set (D8); turn it on for this run only.
 PERF_KEY=DauPerfLog
 # Remember the key exactly: absent, or its type and value, so cleanup can put it back.
@@ -447,7 +477,7 @@ if PERF_TYPE="$(defaults read-type -g "$PERF_KEY" 2>/dev/null)"; then
     boolean|integer|float|string) ;;
     *) log_error "$PERF_KEY có kiểu $PERF_TYPE: script không khôi phục được kiểu này."
        log_hint "Xoá hoặc đổi tay (defaults delete -g $PERF_KEY) rồi chạy lại."
-       exit 1 ;;
+       exit 2 ;;
   esac
 else
   PERF_TYPE=""
@@ -765,7 +795,8 @@ OSA
 }
 
 # ⌘A ⌘C in the focused text field of process $1 (front tab title $2), then the plain
-# text of the clipboard.
+# text of the clipboard. Nothing on the clipboard is no result (no_result), except with
+# COPY_ALLOW_EMPTY=1, for the check that a box holds no draft: an empty box is the answer there.
 copy_all() {
   stopped && return 1
   # Empty the clipboard first so a failed copy cannot return an earlier run's text.
@@ -779,6 +810,10 @@ copy_all() {
   # The copy lands on the clipboard emptied above. No text after 3 s: the copy failed or
   # the field is empty, and the comparison reports it.
   wait_until 3 clipboard_has_text
+  if ! clipboard_has_text && [[ -z "${COPY_ALLOW_EMPTY:-}" ]]; then
+    no_result "⌘A ⌘C không chép ra chữ nào (trường rỗng, hoặc phím không tới $1)"
+    return 1
+  fi
   "$CLIPBOARD" text
 }
 clipboard_has_text() { [[ -n "$("$CLIPBOARD" text 2>/dev/null)" ]]; }
@@ -992,7 +1027,7 @@ run_webdoc() { # gdocs | gdocssafari | wordweb
   type_keys "$WD_PROC" "$title"
   shot_window "$WD_PROC" "$1"
   local text
-  text="$(copy_all "$WD_PROC" "$title")"
+  text="$(COPY_ALLOW_EMPTY=1 copy_all "$WD_PROC" "$title")"
   if [[ -z "$text" ]]; then
     log_error "Dừng: ⌘A ⌘C sau khi gõ không chép ra chữ nào: phím không tới tài liệu, không có kết quả."
     stop_run front "phím không tới tài liệu: đọc lại không có chữ"
@@ -1531,7 +1566,8 @@ vscode_terminal_part() {
   type_keys Code "$VSCODE_TITLE" || return 1
   phase "terminal-keys-done"
   vscode_end_line || return 1
-  [[ -e "$VSCODE_LINE" ]] && print -r -- "$(<"$VSCODE_LINE")"
+  if [[ -e "$VSCODE_LINE" ]]; then print -r -- "$(<"$VSCODE_LINE")"
+  else stopped || no_result "cell của terminal không ghi tệp dòng (dòng chưa kết thúc sau ⌃D)"; fi
   return 0
 }
 
@@ -1818,7 +1854,7 @@ run_cursoragents() {
     >/dev/null || return 0
   sleep 0.5  # Fixed: time for Cursor to open the new draft; read back next
   local draft
-  draft="$(copy_all Cursor "Cursor Agents")"
+  draft="$(COPY_ALLOW_EMPTY=1 copy_all Cursor "Cursor Agents")"
   if [[ -n "$draft" ]]; then
     log_error "Dừng: ô nhập của Cursor Agents không trống — không gõ gì"
     stop_run front "ô nhập của Cursor Agents không trống"
@@ -1857,7 +1893,7 @@ run_antigravity() {
     return 0
   fi
   local draft
-  draft="$(copy_all Antigravity Antigravity)"
+  draft="$(COPY_ALLOW_EMPTY=1 copy_all Antigravity Antigravity)"
   if [[ -n "$draft" ]]; then
     log_error "Dừng: ô nhập của Antigravity không trống — không gõ gì"
     stop_run front "ô nhập của Antigravity không trống"
@@ -1915,7 +1951,7 @@ run_cursorchat() {
     cursorchat_close
     return 0
   fi
-  draft="$(copy_all Cursor dau-selftest)"
+  draft="$(COPY_ALLOW_EMPTY=1 copy_all Cursor dau-selftest)"
   if [[ -n "$draft" ]]; then
     log_error "Dừng: ô nhập agent của Cursor không trống — không gõ gì"
     stop_run front "ô nhập agent của cửa sổ IDE Cursor không trống"
@@ -2060,7 +2096,7 @@ run_telegram() {
   # Search's first result, showed Saved Messages. What keeps the user's chats safe is the
   # rest: Return is never sent in the message box, a box holding a draft is left alone, and
   # the box is emptied and checked empty at the end.
-  draft="$(copy_all Telegram)"
+  draft="$(COPY_ALLOW_EMPTY=1 copy_all Telegram)"
   if [[ -n "$draft" ]]; then
     tg_stop "ô soạn tin của \"$TG_QUERY\" đã có bản nháp (không đụng tới)" $launched
     return 0
@@ -2103,12 +2139,14 @@ run_terminal() {
   win=""
   running="$(osascript -e 'application "Terminal" is running')"
   if [[ "$running" == false ]]; then
-    osascript -e 'tell application "Terminal" to activate' >/dev/null || return 0
+    osascript -e 'tell application "Terminal" to activate' >/dev/null \
+      || { no_result "Terminal không mở được (activate lỗi, quyền Automation?)"; return 0; }
     wait_until 5 terminal_front_window
   fi
   # Already running, or set to open no window at launch: a new window of our own.
   [[ -n "$win" ]] || win="$(osascript -e 'tell application "Terminal"' -e 'activate' -e 'do script ""' \
-    -e 'return id of front window' -e 'end tell')" || return 0
+    -e 'return id of front window' -e 'end tell')" \
+    || { no_result "Terminal không mở được cửa sổ mới (do script lỗi, quyền Automation?)"; return 0; }
   # Wait for the shell prompt: keys sent before the shell is ready (a slow zsh theme
   # takes ~3 s) are lost and never reach the input method. Ready: the window shows some
   # text and it stays the same on 3 reads (a theme may redraw its prompt). Not settled in
@@ -2524,6 +2562,7 @@ run_ghostty() { # [vim]
   if ! win="$(ghostty_new_window "$(ghostty_command)" 2>&1)" || [[ -z "$win" ]]; then
     log_error "Không mở được cửa sổ Ghostty: ${win:-không rõ lý do}"
     log_hint "Cần quyền Automation cho Ghostty (System Settings › Privacy & Security › Automation) và macos-applescript chưa tắt trong cấu hình Ghostty."
+    no_result "không mở được cửa sổ Ghostty: ${win:-không rõ lý do}"
     return 0
   fi
   # Not there in time: type_keys's guard reports it and stops the run.
@@ -2536,7 +2575,7 @@ run_ghostty() { # [vim]
       wait_until 4 test -s "$GHOSTTY_LINE" || log_warn "Ghostty (vim): vim chưa ghi tệp sau 4 giây"
     fi
     ghostty_close "$win"
-    [[ -e "$GHOSTTY_LINE" ]] && print -r -- "$(<"$GHOSTTY_LINE")"
+    ghostty_print_line
     return 0
   fi
   # Keys ending with ↩: if Ghostty passed Return on, the line editor has ended already and
@@ -2550,8 +2589,13 @@ run_ghostty() { # [vim]
     fi
   fi
   wait_until 5 ghostty_window_gone "$win" || ghostty_close "$win"
-  [[ -e "$GHOSTTY_LINE" ]] && print -r -- "$(<"$GHOSTTY_LINE")"
+  ghostty_print_line
   return 0
+}
+# Prints the line the cell wrote; no file is no result, unless the run was stopped.
+ghostty_print_line() {
+  if [[ -e "$GHOSTTY_LINE" ]]; then print -r -- "$(<"$GHOSTTY_LINE")"
+  else stopped || no_result "Ghostty: cell không ghi tệp dòng (dòng chưa kết thúc)"; fi
 }
 # The bytes of file $1 for reading: DEL as ⌫, ⌃D as ⌃D, ESC as ⎋, other control bytes as
 # <hex>, text as is.
@@ -2759,8 +2803,68 @@ bundle_id() {
 if [[ "$SENDER" == cgevent ]]; then log_detail "phím thử gửi bằng CGEvent"; else log_detail "phím thử gửi bằng System Events"; fi
 (( JITTER_MS > 0 )) && log_detail "nghỉ giữa phím dao động ±${JITTER_MS} ms"
 (( BUSY_MS > 0 )) && log_detail "trang thử chặn luồng chính ${BUSY_MS} ms mỗi ${BUSY_PERIOD} ms (--busy)"
+PASS=0; WRONG=0; NO_RESULT=0; READ_ONLY=0
+INVALID_UNDERLINE=()
+# The app part of the perf-report's --app filter and of the activation count below.
+perf_filter() { # app
+  case "$1" in
+    safari) echo Safari ;; chrome|xterm|tiptap) echo Chrome ;;
+    vscode|vscodeterm|vscodeswitch) echo VSCode ;; terminal) echo Terminal ;;
+    *) bundle_id "$1" ;;
+  esac
+}
+# Why the per-key timings of a cell are there or not, in words, from what the log holds. The
+# callers that need them (the load matrices) print it when they find none.
+timing_state() { # app
+  local f lines_all lines_app lines_t
+  f="$(perf_filter "$1")"
+  if (( ! DAU_RUN )); then print -r -- "không áp dụng (nguồn khác Dấu)"; return; fi
+  if [[ "$IM_CONFIG" == Release ]]; then print -r -- "bộ gõ đã cài là bản Release: không ghi nhật ký từng phím (D8)"; return; fi
+  if (( ! PERF_LOG_OK )); then print -r -- "bộ gõ đã cài là bản $IM_CONFIG, nhưng log show lỗi: không đọc được nhật ký"; return; fi
+  lines_all="$(grep -c ' kind=' "$WORK/perf.log" || true)"
+  if (( lines_all == 0 )); then
+    print -r -- "bộ gõ đã cài là bản $IM_CONFIG, nhật ký không có dòng phím nào (log tới muộn, hoặc DauPerfLog chưa có hiệu lực)"; return
+  fi
+  lines_app="$(grep ' kind=' "$WORK/perf.log" | grep -ci "app=[^ ]*$f" || true)"
+  if (( lines_app == 0 )); then
+    print -r -- "bộ gõ đã cài là bản $IM_CONFIG, nhật ký có $lines_all dòng phím nhưng không dòng nào của app $f (lọc app không khớp; app trong nhật ký: $(grep -o 'app=[^ ]*' "$WORK/perf.log" | sort -u | sed 's/^app=//' | tr '\n' ' '))"; return
+  fi
+  lines_t="$(grep ' kind=' "$WORK/perf.log" | grep -i "app=[^ ]*$f" | grep -c 't_ns=' || true)"
+  if (( lines_t == 0 )); then
+    print -r -- "bộ gõ đã cài là bản $IM_CONFIG, có $lines_app dòng phím của app $f nhưng không dòng nào có t_ns (bản Debug cũ hơn thay đổi ghi t_ns)"; return
+  fi
+  print -r -- ok
+}
+# Everything of the cell that is read after it, to EVID, before any verdict or stop check: a
+# cell that stopped leaves its evidence too. Sets PERF_LOG_OK to 0 when `log show` failed.
+save_cell_evidence() { # app start text
+  local app="$1" start="$2" raw_file=""
+  print -r -- "$3" > "$EVID/$app.txt"
+  case "$app" in
+    ghostty*) raw_file="$GHOSTTY_RAW" ;;
+    vscodeterm|vscodeswitch|webstormterm) raw_file="$VSCODE_RAW" ;;
+  esac
+  [[ -n "$raw_file" && -e "$raw_file" ]] && cp "$raw_file" "$EVID/$app.raw"
+  [[ "$app" == vscodeswitch && -e "$VSCODE_EDITOR_TEXT" ]] && cp "$VSCODE_EDITOR_TEXT" "$EVID/$app.editor.txt"
+  [[ ( "$app" == vscodeterm || "$app" == vscodeswitch || "$app" == webstormterm ) && -s "$VSCODE_PHASES" ]] \
+    && cp "$VSCODE_PHASES" "$EVID/$app.phases"
+  # Perf and diag whole; the settings category (underline-on) is read with the verdict.
+  PERF_LOG_OK=1
+  "$LOG" show --start "$start" --style compact \
+    --predicate "subsystem == \"$IM_ID\" AND (category == \"perf\" OR category == \"diag\")" > "$WORK/perf.log" 2>/dev/null \
+    || PERF_LOG_OK=0
+  cp "$WORK/perf.log" "$EVID/$app.perf.log"
+  CELL_TIMING="$(timing_state "$app")"
+  if (( DAU_RUN )) && [[ "$IM_CONFIG" != Release ]]; then
+    "$ROOT/scripts/perf/perf-report.sh" --input "$WORK/perf.log" --app "$(perf_filter "$app")" > "$EVID/$app.perf-report.txt" 2>&1
+  fi
+}
+cell_status() { # app word [underline line]
+  { print -r -- "$2"; [[ -z "${3:-}" ]] || print -r -- "$3"; print -r -- "timing: ${CELL_TIMING:-ok}"; } > "$EVID/$1.status"
+}
 for app in "${APPS[@]}"; do
   if stopped; then break; fi
+  rm -f "$NO_RESULT_FILE"
   if [[ $UNDERLINE == 1 ]]; then
     defaults write -g "$FORCE_KEY" -array "$(bundle_id "$app")"
   fi
@@ -2769,13 +2873,27 @@ for app in "${APPS[@]}"; do
   # Fixed: the input method's perf lines reach the log store asynchronously, and how many
   # to expect is not known, so there is nothing to wait for.
   sleep 0.3
+  save_cell_evidence "$app" "$start" "$got"
   if stopped; then
     # Another app came to the front, or Dấu could not be selected: no verdict for this app.
     log_error "Dừng $app: không có kết quả (xem thông báo dừng ở trên)."
+    cell_status "$app" stopped
+    NO_RESULT=$(( NO_RESULT + 1 ))
     break
   fi
-  [[ -n "$SAVE_DIR" ]] && print -r -- "$got" > "$SAVE_DIR/$app.txt"
   got_trimmed="$(printf '%s' "$got" | trim_right)"
+  if [[ ! -e "$NO_RESULT_FILE" && -z "$got_trimmed" ]]; then
+    no_result "chữ đọc lại rỗng (phím không tới ô gõ, hoặc app không trả chữ)"
+  elif [[ ! -e "$NO_RESULT_FILE" && "$app" == vscodeswitch && ! -e "$VSCODE_EDITOR_TEXT" ]]; then
+    no_result "không đọc được chữ của trình soạn thảo (phần soạn thảo không chạy tới)"
+  fi
+  if [[ -e "$NO_RESULT_FILE" ]]; then
+    log_error "$app không có kết quả: $(<"$NO_RESULT_FILE")"
+    cell_status "$app" none
+    NO_RESULT=$(( NO_RESULT + 1 ))
+    continue
+  fi
+  cell_wrong=0
   if [[ "$app" == terminal ]]; then
     ok=0; [[ "$got_trimmed" == *"$EXPECT_TRIMMED" ]] && ok=1
     # A long text wraps over several rows; if Terminal drops the space where a row
@@ -2797,10 +2915,13 @@ for app in "${APPS[@]}"; do
   # A control source that did not take: the text is the keys as typed. Not a result.
   if (( ! NO_ANSWER )) && [[ -n "$SOURCE_ID" && "$got_trimmed" == "$(printf '%s' "$KEYS" | trim_right)" && "$KEYS" != "$EXPECT" ]]; then
     log_error "Ô không hợp lệ: $app ra nguyên chuỗi phím, $SOURCE_ID không có tác dụng trong ô gõ"
-    stop_run source "$app ra nguyên chuỗi phím: $SOURCE_ID không có tác dụng trong ô gõ"; break
+    stop_run source "$app ra nguyên chuỗi phím: $SOURCE_ID không có tác dụng trong ô gõ"
+    cell_status "$app" stopped
+    NO_RESULT=$(( NO_RESULT + 1 ))
+    break
   fi
   if (( NO_ANSWER )); then log_detail "$app: không có đáp án, chữ đọc lại: \"$got_trimmed\""
-  elif [[ $ok == 1 ]]; then log_ok "$app đạt: \"$got_trimmed\""; else log_error "$app sai: \"$got_trimmed\""; FAILED=1; fi
+  elif [[ $ok == 1 ]]; then log_ok "$app đạt: \"$got_trimmed\""; else log_error "$app sai: \"$got_trimmed\""; cell_wrong=1; fi
   # Ghostty and the VS Code and WebStorm terminals: the bytes the terminal sent, before the line editor
   # applied ⌫ (DEL).
   raw_file=""; raw_who=""
@@ -2811,51 +2932,46 @@ for app in "${APPS[@]}"; do
   esac
   if [[ -n "$raw_file" && -e "$raw_file" ]]; then
     log_detail "byte $raw_who gửi xuống terminal: \"$(visible_bytes "$raw_file")\""
-    [[ -n "$SAVE_DIR" ]] && cp "$raw_file" "$SAVE_DIR/$app.raw"
   fi
   # The editor half of vscodeswitch: its own verdict (U+007F shown as ␡).
-  if [[ "$app" == vscodeswitch && -e "$VSCODE_EDITOR_TEXT" ]]; then
+  if [[ "$app" == vscodeswitch ]]; then
     editor_text="$(<"$VSCODE_EDITOR_TEXT")"
     editor_trimmed="$(printf '%s' "$editor_text" | trim_right)"
     del=$'\x7f'
     del_only="${editor_text//[^$del]/}"
     editor_shown="${editor_trimmed//$del/␡}"
-    [[ -n "$SAVE_DIR" ]] && print -r -- "$editor_text" > "$SAVE_DIR/$app.editor.txt"
     log_detail "VS Code: số ký tự U+007F (␡) trong trình soạn thảo: ${#del_only}"
     if [[ -n "$SOURCE_ID" && "$editor_trimmed" == "$(printf '%s' "$KEYS2" | trim_right)" && "$KEYS2" != "$EXPECT2" ]] && (( EXPECT2_GIVEN )); then
       log_error "Ô không hợp lệ: trình soạn thảo ra nguyên chuỗi phím, $SOURCE_ID không có tác dụng trong ô gõ"
-      stop_run source "trình soạn thảo ra nguyên chuỗi phím: $SOURCE_ID không có tác dụng trong ô gõ"; break
+      stop_run source "trình soạn thảo ra nguyên chuỗi phím: $SOURCE_ID không có tác dụng trong ô gõ"
+      cell_status "$app" stopped
+      NO_RESULT=$(( NO_RESULT + 1 ))
+      break
     fi
     if (( ! EXPECT2_GIVEN )); then
       log_detail "trình soạn thảo: không có đáp án (--keys2 không kèm --expect2), chữ đọc lại: \"$editor_shown\""
     elif [[ "$editor_trimmed" == "$(printf '%s' "$EXPECT2" | trim_right)" ]]; then
       log_ok "trình soạn thảo đạt: \"$editor_shown\""
     else
-      log_error "trình soạn thảo sai: \"$editor_shown\""; FAILED=1
+      log_error "trình soạn thảo sai: \"$editor_shown\""; cell_wrong=1
     fi
-  elif [[ "$app" == vscodeswitch ]]; then
-    log_warn "vscodeswitch: không đọc được chữ của trình soạn thảo (phần soạn thảo không chạy tới)"
-    FAILED=1
   fi
-  # Perf and diag whole; the settings category (underline-on) is read below.
-  "$LOG" show --start "$start" --style compact \
-    --predicate "subsystem == \"$IM_ID\" AND (category == \"perf\" OR category == \"diag\")" > "$WORK/perf.log" 2>/dev/null
-  [[ -n "$SAVE_DIR" ]] && cp "$WORK/perf.log" "$SAVE_DIR/$app.perf.log"
   # VS Code and WebStorm terminal cells: the time of each phase and the activations (a Debug build logs
-  # `name=activate` for each), to see whether the switch to the editor activated the input
+  # `name=activate app=<bundle>` for each), to see whether the switch to the editor activated the input
   # method again.
   if [[ ( "$app" == vscodeterm || "$app" == vscodeswitch || "$app" == webstormterm ) && -s "$VSCODE_PHASES" ]]; then
     log_detail "$([[ $app == webstormterm ]] && echo WebStorm || echo VS Code), các pha: $(tr '\n' ';' < "$VSCODE_PHASES")"
-    [[ -n "$SAVE_DIR" ]] && cp "$VSCODE_PHASES" "$SAVE_DIR/$app.phases"
     if (( DAU_RUN )) && [[ "$IM_CONFIG" != Release ]]; then
-      log_detail "kích hoạt bộ gõ (name=activate): $(grep -c 'name=activate' "$WORK/perf.log") lần: $(grep 'name=activate' "$WORK/perf.log" | awk '{print $2}' | tr '\n' ' ')"
+      if (( ! PERF_LOG_OK )); then
+        log_detail "không có log perf: \`log show\` lỗi, không đếm được lần kích hoạt bộ gõ"
+      elif [[ ! -s "$WORK/perf.log" ]]; then
+        log_detail "không có log perf: nhật ký của bộ gõ rỗng, không đếm được lần kích hoạt bộ gõ (name=activate)"
+      else
+        activations="$(grep 'name=activate' "$WORK/perf.log" | grep -i "app=[^ ]*$(perf_filter "$app")" || true)"
+        log_detail "kích hoạt bộ gõ (name=activate, app $(perf_filter "$app")): ${#${(f)activations}} lần: $(print -r -- "$activations" | awk '{print $2}' | tr '\n' ' ')"
+      fi
     fi
   fi
-  case "$app" in
-    safari) filter=Safari ;; chrome|xterm|tiptap) filter=Chrome ;;
-    vscode|vscodeterm|vscodeswitch) filter=VSCode ;; terminal) filter=Terminal ;;
-    *) filter="$(bundle_id "$app")" ;;
-  esac
   # Timings come from the per-key log of a Debug Dấu (D8): a Release build and another input
   # method write none, so say that in one line instead of reporting "no measurements".
   if (( ! DAU_RUN )); then
@@ -2863,22 +2979,30 @@ for app in "${APPS[@]}"; do
   elif [[ "$IM_CONFIG" == Release ]]; then
     log_detail "bộ gõ bản Release không ghi nhật ký từng phím (D8): không có số đo thời gian"
   else
-    "$ROOT/scripts/perf/perf-report.sh" --input "$WORK/perf.log" --app "$filter" \
-      | grep -E 'count_|gap_|lag_us|handle_replace_us|selectedRange_us|insertText_us|attributedSubstring_us|event_' || true
+    # The screen gets the main rows; the saved file has them all.
+    grep -E 'count_|gap_|lag_us|handle_replace_us|selectedRange_us|insertText_us|attributedSubstring_us|event_' "$EVID/$app.perf-report.txt" || true
   fi
   settings_log="$("$LOG" show --start "$start" --style compact \
       --predicate "subsystem == \"$IM_ID\" AND category == \"settings\"" 2>/dev/null)"
+  underline_line=""
   if [[ $UNDERLINE == 1 ]] && (( DAU_RUN )); then
     if [[ "$settings_log" == *"event=underline-on app=$(bundle_id "$app")"* ]]; then
       log_detail "underline-on"
-    elif [[ "$IM_CONFIG" == Release ]]; then
-      log_warn "Không thấy underline-on: bộ gõ bản Release không đọc khoá $FORCE_KEY (chỉ bản Debug)"
     else
-      log_warn "Không thấy underline-on trong nhật ký của bộ gõ (cấu hình bộ gõ: $IM_CONFIG)"
+      underline_line="underline: missing"
+      INVALID_UNDERLINE+=("$app")
+      if [[ "$IM_CONFIG" == Release ]]; then
+        log_warn "Không thấy underline-on: bộ gõ bản Release không đọc khoá $FORCE_KEY (chỉ bản Debug); ô $app không đo chế độ gạch chân"
+      else
+        log_warn "Không thấy underline-on trong nhật ký của bộ gõ (cấu hình bộ gõ: $IM_CONFIG); ô $app không đo chế độ gạch chân"
+      fi
     fi
   elif [[ $UNDERLINE == 1 ]]; then
     log_warn "--underline chỉ có tác dụng với Dấu: $SOURCE_ID không đọc khoá $FORCE_KEY"
   fi
+  if (( NO_ANSWER )); then cell_status "$app" read "$underline_line"; READ_ONLY=$(( READ_ONLY + 1 ))
+  elif (( cell_wrong )); then cell_status "$app" wrong "$underline_line"; WRONG=$(( WRONG + 1 ))
+  else cell_status "$app" ok "$underline_line"; PASS=$(( PASS + 1 )); fi
 done
 if stopped; then
   # Not overwritten by an earlier failure: the run did not finish.
@@ -2888,8 +3012,42 @@ if stopped; then
   else
     log_error "Đã dừng: ${stop_why:-kiểm tra trước khi gõ không đạt (không có lý do ghi lại)} (mã thoát 3)."; FAILED=3
   fi
+elif (( NO_RESULT )); then FAILED=5
+elif (( WRONG )); then FAILED=1
 fi
-if [[ $FAILED == 0 ]] && (( NO_ANSWER )); then log_detail "Đã gõ xong; không có đáp án (--keys không kèm --expect), nên không có kết quả đạt hay sai."; log_done
-elif [[ $FAILED == 0 ]]; then log_ok "Mọi app cho đúng chữ mong đợi"; log_done; elif (( FAILED == 1 )); then log_error "Có app cho chữ khác chữ mong đợi (mã thoát 1)"
-else log_error "Lượt chạy đã dừng, chưa đủ kết quả (mã thoát $FAILED)"; fi
+# The evidence stays: in DIR with --save, otherwise copied out of the work directory (removed at
+# exit) when the run did not pass every cell.
+if [[ -n "$SAVE_DIR" ]]; then
+  evidence_path="$SAVE_DIR"
+elif (( FAILED != 0 )); then
+  case $FAILED in 1) why=sai ;; 5) why=khong-ket-qua ;; *) why=dung ;; esac
+  evidence_path="$ROOT/build/typing/$(date +%Y%m%d-%H%M%S)-$why"
+  if mkdir -p "$evidence_path" && cp -R "$EVID/." "$evidence_path/"; then
+    log_detail "bằng chứng của lượt chạy: $evidence_path"
+  else
+    log_warn "Không chép được bằng chứng ra $evidence_path (còn ở $EVID tới khi script thoát)"
+    evidence_path="không chép được ra build/typing/"
+  fi
+else
+  evidence_path="không giữ (mọi ô đạt, không có --save)"
+fi
+log_facts "evidence: $evidence_path" "pass: $PASS" "wrong: $WRONG" "no_result: $NO_RESULT" \
+  ${${(M)READ_ONLY:#[1-9]*}:+"no_answer: $READ_ONLY"} \
+  ${INVALID_UNDERLINE:+"underline_missing: ${(j: :)INVALID_UNDERLINE}"} "exit: $FAILED"
+if (( FAILED == 0 )) && (( NO_ANSWER )); then
+  log_detail "Đã gõ xong; không có đáp án (--keys không kèm --expect), nên không có kết quả đạt hay sai."
+  log_done "đã gõ, không có đáp án: $READ_ONLY ô"
+elif (( FAILED == 0 )); then
+  log_ok "Mọi app cho đúng chữ mong đợi"
+  log_done "$PASS ô đạt"
+elif (( FAILED == 1 )); then
+  log_error "Có app cho chữ khác chữ mong đợi (mã thoát 1)"
+  log_done "$PASS đạt, $WRONG sai, $NO_RESULT không có kết quả"
+elif (( FAILED == 5 )); then
+  log_error "Có ô không đọc lại được chữ, chưa đủ kết quả (mã thoát 5)"
+  log_done "$PASS đạt, $WRONG sai, $NO_RESULT không có kết quả"
+else
+  log_error "Lượt chạy đã dừng, chưa đủ kết quả (mã thoát $FAILED)"
+  log_done "$PASS đạt, $WRONG sai, $NO_RESULT không có kết quả"
+fi
 exit $FAILED

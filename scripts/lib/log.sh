@@ -60,14 +60,24 @@ _dau_log_color() { # fd -> 0 when that stream gets colors
   (( ! ${DAU_LOG_AGENT:-0} )) && [[ -z ${NO_COLOR-} && ${TERM-} != dumb && -t $1 ]]
 }
 
+_dau_worst_now() { # ok|warn|fail, whichever of this run's output was the worst so far
+  [[ -s $_dau_worst_file ]] && print -r -- "$(<$_dau_worst_file)" || print -r -- ok
+}
+
+_dau_set_worst() { # warn|fail: never lowers the level
+  local now="$(_dau_worst_now)"
+  [[ $now == fail || $now == $1 ]] && return 0
+  print -r -- "$1" >| $_dau_worst_file
+}
+
 _dau_log() { # fd mark color-code indent text...
   local fd=$1 mark=$2 code=$3 indent=$4 line on='' off='' text
   shift 4
   if _dau_log_color $fd && [[ -n $code ]]; then on=$'\e['"${code}m"; off=$'\e[0m'; fi
   [[ $mark == '==>' ]] && _dau_gutter=0
   case $mark in
-    '!') [[ $_dau_worst == fail ]] || _dau_worst=warn ;;
-    '✗') _dau_worst=fail ;;
+    '!') _dau_set_worst warn ;;
+    '✗') _dau_set_worst fail ;;
   esac
   for line in "$@"; do
     if [[ -n $mark ]]; then text="${on}${mark}${off} ${line}"; else text="${indent}${line}"; fi
@@ -117,7 +127,13 @@ if (( ! ${+DAU_LOG_LIVE} )); then
       elif [[ -z ${CI-} ]] && _dau_log_color 1; then DAU_LOG_LIVE=1; fi
       ;;
   esac
-  typeset -g _dau_worst=ok
+  # The worst level of the run lives in a file named after this process: a command
+  # substitution is a subshell that shares $$ but not variables, and a warning or an error
+  # printed there must still change the last "==>" line. A script run by this one is another
+  # process with its own file. Removed at the start so a file left by an earlier process
+  # with the same pid says nothing.
+  typeset -g _dau_worst_file="${${TMPDIR:-/tmp}%/}/dau-log-worst.$$"
+  rm -f -- $_dau_worst_file
   typeset -gi _dau_done_said=0 _dau_facts_said=0
   typeset -ga _dau_plan=() _dau_done_secs=()
   typeset -g _dau_phase='' _dau_phase_text='' _dau_counter='' _dau_spin_pid=''
@@ -185,19 +201,37 @@ _dau_spin_stop() { # the spinner is gone and its row cleared when this returns
 
 # A script that exits with a phase open (exit after log_error, ^C) leaves no spinner behind
 # in the live view: the row ends as stopped. Plain output already holds the error lines.
-# Subshells (the spinner, command substitutions) run this hook too, and must not.
-_dau_log_exit() {
-  local -i st=$?
+# Agent output ends with "==> fail · dừng, mã thoát N" when the script exits with a status
+# other than 0 without having said "==> …" itself.
+# Subshells (the spinner, command substitutions) run these hooks too, and must not.
+# zsh runs zshexit_functions on every exit except the one set -e causes, so the same
+# work is also done by TRAPZERR, which zsh runs before set -e ends the script.
+_dau_finish() { # exit status
+  local -i st=$1
   (( sysparams[pid] == _dau_main_pid )) || return 0
   if (( DAU_LOG_AGENT )); then
     [[ -n $_dau_phase ]] && _dau_phase_end fail "dừng"
     [[ -z $_dau_notes_file ]] || rm -f -- $_dau_notes_file
-    (( _dau_done_said || st == 0 )) || print -r -- "==> fail · dừng, mã thoát $st"
+    if (( ! _dau_done_said && st != 0 )); then
+      _dau_set_worst fail
+      _dau_done_said=1
+      print -r -- "==> fail · dừng, mã thoát $st"
+    fi
+    rm -f -- $_dau_worst_file
     return 0
   fi
+  rm -f -- $_dau_worst_file
   (( DAU_LOG_LIVE )) || return 0
   [[ -n $_dau_phase ]] && _dau_phase_end fail "dừng"
   [[ -z $_dau_notes_file ]] || rm -f -- $_dau_notes_file
+  return 0
+}
+
+_dau_log_exit() { _dau_finish $?; }
+
+TRAPZERR() {
+  local -i st=$?
+  [[ -o errexit ]] && _dau_finish $st
   return 0
 }
 
@@ -296,8 +330,7 @@ _dau_agent_row() { # kind text seconds
     ok) mark=✓ ;; warn) mark=! ;; fail) mark=✗ ;; skip) mark=· ;; info) mark=• ;;
   esac
   case $kind in
-    warn) [[ $_dau_worst == fail ]] || _dau_worst=warn ;;
-    fail) _dau_worst=fail ;;
+    warn|fail) _dau_set_worst $kind ;;
   esac
   (( passed > 1 && ${#kept} == passed )) && [[ $kind == ok ]] && text+="${text:+ }($passed điều kiện đạt)"
   (( secs >= 1 )) && [[ $kind != (skip|info) ]] && text+=" · $(log_duration $secs)"
@@ -421,7 +454,7 @@ log_duration() { # seconds (may be fractional)
 log_done() {
   if (( DAU_LOG_AGENT )); then
     _dau_done_said=1
-    print -r -- "==> $_dau_worst · ${1:-Xong} · $(log_duration $(( EPOCHREALTIME - DAU_LOG_START )))"
+    print -r -- "==> $(_dau_worst_now) · ${1:-Xong} · $(log_duration $(( EPOCHREALTIME - DAU_LOG_START )))"
     return 0
   fi
   log_step "${1:-Xong} · $(log_duration $(( EPOCHREALTIME - DAU_LOG_START )))"

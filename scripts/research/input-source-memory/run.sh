@@ -93,16 +93,19 @@ cycle_to() { # source-id
 }
 
 # Which input method handles keys in the focused field: types "vieetj " and reads the title.
-probe() { # page-name -> prints "dau", "us" or the text seen
-  local title text
+# Prints "dau", "us", other(<text seen>), or "không đọc được" with status 1 when the keys
+# were not sent or the title is not the page's "<name>:<text>|" form (an error, no page).
+probe() {
+  local title text unreadable="không đọc được"
   # One key every 120 ms, close to normal typing; a whole-string keystroke sends the keys
   # at once, which is not a real typing speed (D13).
   key 'repeat with c in characters of "vieetj "
     keystroke c
     delay 0.12
-  end repeat' || { print "?"; return 1; }
+  end repeat' || { print "$unreadable"; return 1; }
   sleep 0.6
-  title="$(chrome 'title of active tab of front window')"
+  title="$(chrome 'title of active tab of front window')" && [[ "$title" == *:*'|' ]] \
+    || { key 'key code 53' >/dev/null; print "$unreadable"; return 1; }
   text="${${title#*:}%|}"
   key 'key code 53' >/dev/null  # Esc empties the field
   sleep 0.3
@@ -131,6 +134,7 @@ read_step() { # step-name
 }
 
 cleanup() {
+  trap - EXIT
   log_step "Dọn dẹp"
   [[ -n "${WIN_ID:-}" ]] && chrome "close (first window whose id is $WIN_ID)"
   if [[ "$(current)" != "$START_SOURCE" ]]; then
@@ -138,7 +142,9 @@ cleanup() {
   fi
   log_ok "Đã đóng cửa sổ Chrome của phép đo, nguồn đầu vào: $(short "$(current)")"
 }
-trap cleanup EXIT INT TERM
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 log_step "Mở cửa sổ Chrome mới với hai tab"
 chrome 'activate'
@@ -178,4 +184,7 @@ read_step "C, tab mới mở từ tab A"
 
 log_ok "Bảng: $TABLE"
 cat "$TABLE"
+cleanup
+(( ERR )) && log_warn "Có bước không đọc được (hàng \"không đọc được\" trong bảng): kết quả chưa đủ"
+log_done
 exit $ERR

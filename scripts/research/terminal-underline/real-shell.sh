@@ -16,9 +16,11 @@
 # already applied by zle). The leading space keeps it out of the history when
 # hist_ignore_space is set (oh-my-zsh sets it). Bringing Ghostty to the front is an
 # activation of the input method, as when the user switches to it.
-# Output: build/terminal-underline/real-shell.txt (appended). The clipboard is put back
-# at the end. Exit status: 0 done; 3 Ghostty left the front (stopped); 4 the source did
-# not switch.
+# Output: build/terminal-underline/real-shell-<time>.txt, one file per run, with one line per
+# keys-line. The run counts the lines that reached the file: none is an error, fewer than
+# the keys-lines is a warning. The clipboard is put back at the end. Exit status: 0 done;
+# 3 Ghostty left the front (stopped); 4 the source did not switch; 5 no line reached the
+# file; 6 fewer lines than keys-lines.
 # Measured with it: docs/internal/history/ResearchLog.md section 4 (the removed D43 approach) and
 # docs/internal/research/TerminalAndUnderline.md section 1 (underline).
 set -uo pipefail
@@ -28,7 +30,7 @@ source $ROOT/scripts/lib/swift-tool.sh
 CLIP="$(dau_swift_tool clipboard $ROOT/scripts/selftest/typing/Clipboard.swift)" || exit 1
 SRC="$(dau_swift_tool input-source $ROOT/scripts/lib/InputSource.swift)" || exit 1
 
-OUT=$ROOT/build/terminal-underline/real-shell.txt; mkdir -p ${OUT:h}
+OUT=$ROOT/build/terminal-underline/real-shell-$(date +%Y%m%d-%H%M%S).txt; mkdir -p ${OUT:h}
 WANT=$1 LABEL=$2; shift 2
 SAVED=$(mktemp -t dau-clip)
 $CLIP save $SAVED
@@ -87,4 +89,13 @@ OSA
   sleep 0.8 # Fixed: time for zsh to run the line before the next paste; the output file is
             # appended by zsh itself, so its size is not a sign that the prompt is back
 done
-log_ok "xong $LABEL"
+LINES_WRITTEN=0
+[[ -f $OUT ]] && LINES_WRITTEN=$(wc -l < $OUT | tr -d ' ')
+(( LINES_WRITTEN > 0 )) || log_die 5 "Không có dòng nào vào $OUT: lệnh print của zsh không chạy (Ghostty không ở dấu nhắc rỗi?)"
+if (( LINES_WRITTEN < $# )); then
+  log_warn "Chỉ $LINES_WRITTEN trên $# dòng vào $OUT"
+  log_done "$LABEL: thiếu dòng"
+  exit 6
+fi
+log_ok "$LABEL: $LINES_WRITTEN dòng trong $OUT"
+log_done

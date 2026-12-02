@@ -63,8 +63,13 @@
 #   app load mode rep text_ok mismatch resync gap_lt2 gap_2_10 gap_10_20 gap_ge20
 #   bad_lt10 bad_ge10 evgap_lt10 lag_p50_us lag_p99_us
 # (bad_* = mismatch + resync keys by their arrival gap; evgap_lt10 = keys sent < 10 ms
-# after the previous one; "-" = not in the log.) The summary is printed at the end, also
-# after ⌃C (cells done so far).
+# after the previous one; "-" = not in the log.) text_ok is 1 (the text is the expected one),
+# 0 (read back, other text), none (no result: the text could not be read back, or the cell
+# stopped; the metrics are "-") or invalid (a mode=underline cell where the input method did
+# not report underline-on, so the cell typed in place: its text_ok is the text's, the cell is
+# not an underline measurement). Cells with none or invalid are never counted as right or
+# wrong; the summary block of the run counts pass, wrong, no_result and invalid apart. The
+# summary is printed at the end, also after ⌃C (cells done so far).
 #
 # Cleanup: each typing/run.sh call cleans up after itself, also on ⌃C (both scripts get
 # it). As a second line, this script saves at start and puts back at exit the selected
@@ -72,10 +77,14 @@
 # cannot make the next call take a test value for the user's. It refuses to start while
 # DauDebugForceUnderline is set (typing/run.sh --underline deletes it at exit).
 #
-# Exit status: 0 when the matrix ran (wrong texts are results, not failures, and are in
-# the summary); 1 on an error; 2 on a bad call; 3/4 as typing/run.sh (3: the run stopped on a
-# failed front/focus/window check; 4: on the input source, not selected or without effect
-# in the field), which stops the matrix; 130 on ⌃C.
+# Exit status: 0 when the matrix ran and every cell has a text (wrong texts are results, not
+# failures, and are in the summary); 1 on an error; 2 on a bad call or when the typing run
+# could not prepare (code 2: input method not installed, screen locked, …), which stops the
+# matrix; 3/4 as the typing run (3: it stopped on a failed front/focus/window check; 4: on the
+# input source, not selected or without effect in the field), which stops the matrix; 5 when
+# the matrix ran but some cell has no result (code 5 of the typing run: the text could not be
+# read back; that cell's row says none); 130 on ⌃C. A matrix whose input method logs no key
+# times stops at the first cell (1) with the reason the typing run found.
 set -uo pipefail
 
 SELF="${0:A}"
@@ -161,6 +170,7 @@ log_detail "mỗi ô $KEY_COUNT phím, nghỉ ${DELAY_MS} ± ${JITTER_MS} ms gi�
 log_detail "ước tính: khoảng $(log_duration $CELL_S) mỗi ô, tổng khoảng $(log_duration $TOTAL_S)"
 if (( DRY_RUN )); then
   for c in $CELLS; do log_detail "$c"; done
+    log_done "kế hoạch, không chạy gì"
   exit 0
 fi
 
@@ -201,10 +211,14 @@ restore_perf_key() {
     # Other types: typing/run.sh refuses to start, so nothing was changed.
   esac
 }
-print_summary() {
+SUMMARY_PRINTED=0
+print_summary() { # once: at the end of the run, or in cleanup after ⌃C or a stop
+  (( SUMMARY_PRINTED )) && return 0
+  SUMMARY_PRINTED=1
   [[ -s "$SUMMARY" ]] || return 0
   log_step "Tóm tắt ($SUMMARY)"
   column -t -s $'\t' "$SUMMARY"
+  log_detail "kết quả: $OUT"
 }
 cleanup() {
   restore_perf_key
@@ -215,7 +229,6 @@ cleanup() {
     "$INPUT_SOURCE" select "$ORIGINAL_SOURCE" >/dev/null 2>&1 || log_warn "Không chọn lại được nguồn $ORIGINAL_SOURCE"
   fi
   print_summary
-  log_detail "kết quả: $OUT"
 }
 trap cleanup EXIT
 trap 'exit 130' INT
@@ -241,6 +254,7 @@ sum() { # numbers or "-": their sum, "-" if all are "-"
 
 STATUS=0
 index=0
+PASS=0; WRONG=0; NO_RESULT=0; INVALID=0
 for cell in $CELLS; do
   (( index += 1 ))
   parts=(${=cell}); app=$parts[1]; load=$parts[2]; mode=$parts[3]; rep=$parts[4]
@@ -254,10 +268,23 @@ for cell in $CELLS; do
   log_step "Ô $index/${#CELLS}: $app, tải $load, $mode, lần $rep"
   rc=0
   "$TYPING" $args $app > "$dir/typing.log" 2>&1 || rc=$?
-  # 1 is also log_die's status (no text saved then): only a saved text makes it a result.
-  if (( rc > 1 )) || [[ ! -f "$dir/$app.txt" ]]; then
+  status_file="$dir/$app.status"
+  cell_state="$(head -1 "$status_file" 2>/dev/null)"
+  # 0 and 1 are results (the text differs from the expected one); 5 is a cell with no result
+  # and the matrix goes on; anything else stops it (2: not prepared, 3, 4: stopped).
+  if (( rc == 5 )) || [[ $cell_state == none ]]; then
+    NO_RESULT=$(( NO_RESULT + 1 ))
+    log_error "Ô $index không có kết quả: không đọc được chữ (mã thoát $rc); nhật ký: $dir/typing.log"
+    row=($app $load $mode $rep none - - - - - - - - - - -)
+    print -r -- "${(pj:\t:)row}" >> "$SUMMARY"
+    STATUS=5
+    sleep 1
+    continue
+  fi
+  if (( rc > 1 )) || [[ -z $cell_state ]]; then
     tail -5 "$dir/typing.log" >&2
     log_error "Ô $index dừng (mã thoát $rc); nhật ký: $dir/typing.log"
+    NO_RESULT=$(( NO_RESULT + 1 ))
     (( rc > 1 )) && STATUS=$rc || STATUS=1
     break
   fi
@@ -265,14 +292,19 @@ for cell in $CELLS; do
   "$REPORT" --input "$dir/$app.perf.log" --app $app > "$dir/perf.txt" 2>&1
   p="$dir/perf.txt"
   if [[ "$(metric "$p" gap_d_ge20ms)" == - ]]; then
-    log_error "Ô $index không có thời điểm phím (t_ns) trong nhật ký: bộ gõ đã cài là bản Release, hoặc bản Debug cũ hơn thay đổi ghi t_ns."
-    log_hint "Cài bản Debug mới (scripts/dev/install-app.sh --debug) rồi chạy lại; đo xong trả bộ gõ về bản đã cài trước lần đo (nếu là bản Release thì dùng scripts/dev/install-app.sh --no-build)."
+    log_error "Ô $index không có thời điểm phím (t_ns) trong nhật ký: $(grep '^timing: ' "$status_file" | sed 's/^timing: //')."
+    log_hint "Nhật ký của ô: $dir/$app.perf.log; số đo: $p. Bản Debug mới: scripts/dev/install-app.sh --debug, rồi chạy lại; đo xong trả bộ gõ về bản đã cài trước lần đo (nếu là bản Release thì dùng scripts/dev/install-app.sh --no-build)."
     STATUS=1
     break
   fi
   ok=$(( rc == 0 ))
+  text_ok=$ok
+  if [[ $mode == underline ]] && grep -qx 'underline: missing' "$status_file"; then
+    text_ok=invalid; INVALID=$(( INVALID + 1 ))
+    log_warn "Ô $index: bộ gõ không báo underline-on, ô này gõ tại chỗ: không phải ô đo chế độ gạch chân (text_ok = invalid)"
+  fi
   row=(
-    $app $load $mode $rep $ok
+    $app $load $mode $rep $text_ok
     "$(metric "$p" count_mismatch)"
     "$(sum "$(metric "$p" count_resync)" "$(metric "$p" count_resync_pass)")"
     "$(metric "$p" gap_a_lt2ms)" "$(metric "$p" gap_b_2to10ms)"
@@ -283,11 +315,15 @@ for cell in $CELLS; do
     "$(metric "$p" lag_us p50)" "$(metric "$p" lag_us p99)"
   )
   print -r -- "${(pj:\t:)row}" >> "$SUMMARY"
-  if (( ok )); then log_ok "đúng chữ"; else log_error "sai chữ (xem $dir/$app.txt)"; fi
+  if (( ok )); then PASS=$(( PASS + 1 )); log_ok "đúng chữ"; else WRONG=$(( WRONG + 1 )); log_error "sai chữ (xem $dir/$app.txt)"; fi
   # Fixed: typing/run.sh reads the log from a start time in whole seconds; one second
   # between cells keeps this cell's lines out of the next cell's log.
   sleep 1
 done
 
-(( STATUS == 0 )) && log_done
+print_summary
+log_facts "evidence: $OUT (mỗi ô một thư mục: chữ đọc lại, log perf, perf.txt, <app>.status, typing.log; summary.tsv)" \
+  "pass: $PASS" "wrong: $WRONG" "no_result: $NO_RESULT" "invalid_underline: $INVALID"
+if (( STATUS == 0 )); then log_done "$PASS đạt, $WRONG sai, $NO_RESULT không có kết quả"
+else log_error "Ma trận chưa đủ kết quả (mã thoát $STATUS): $PASS đạt, $WRONG sai, $NO_RESULT không có kết quả"; log_done "mã thoát $STATUS"; fi
 exit $STATUS

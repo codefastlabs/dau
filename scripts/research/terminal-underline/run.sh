@@ -13,9 +13,13 @@
 # already (N4). xterm cells load xterm.js from jsDelivr (network). The text of each cell,
 # raw bytes or xterm.js data, pictures, the perf/diag log and the full output go to
 # build/terminal-underline/<time>/<cell>/, a table of all cells to summary.md there.
-# Exit status: 0 when every cell gave the expected text; 1 when a cell gave other text or
-# had no result (the run goes on); 3 the run stopped at a cell on a failed check before
-# typing (typing/run.sh, code 3).
+# Exit status: 0 when every cell gave the expected text; 1 when a cell gave other text; 5
+# when a cell had no result (the typing run's codes 4 and 5: the input source did not take, the
+# text could not be read back; the run goes on); 2 or 3 the run stopped at a cell (the typing
+# run's codes: preparation failed, a failed check before typing). When there are several the
+# order is 2 or 3, then 5, then 1. A cell with no result is never counted as right or wrong.
+# A cell run with underline whose underline-on was not reported is listed apart as
+# underline_missing: its text was typed in place.
 # "expect" is correct Vietnamese typing (Telex rules, D4, D20, D26, D32), not the
 # predicted result.
 set -uo pipefail
@@ -123,7 +127,8 @@ mkdir -p "$OUT"
   print "|---|---|---|---|---|---|---|---|---|"
 } > "$OUT/summary.md"
 
-FAILED=0
+PASS=0 WRONG=0 NO_RESULT=0 STOP=0
+NO_RESULT_IDS=(); UNDERLINE_MISSING=()
 for cell in $CELLS; do
   parts=("${(@s:|:)cell}")
   id=$parts[1] app=$parts[2] src=$parts[3] mode=$parts[4] keys=$parts[5] expect=$parts[6] keys2=${parts[7]:-} expect2=${parts[8]:-}
@@ -160,15 +165,27 @@ for cell in $CELLS; do
   fi
   print -r -- "| $id | \`$keys\` | $expect | ${got:-—} | ${raw:-—} | ${k2col:-—} | ${expect2:-—} | ${got2:-—} | $rc |" >> "$OUT/summary.md"
   case $rc in
-    0) log_ok "$id: \"$got\"" ;;
-    1) log_warn "$id: \"$got\" (mong đợi \"$expect\")" ;;
-    3) tail -5 "$dir/typing.log" >&2; log_error "Dừng ở ô $id: kiểm tra trước khi gõ không đạt (mã 3, lý do ở dòng trên)"; FAILED=3; break ;;
-    *) tail -5 "$dir/typing.log" >&2; log_error "Ô $id không có kết quả (mã $rc), sang ô sau"; FAILED=1 ;;
+    0) PASS=$(( PASS + 1 )); log_ok "$id: \"$got\"" ;;
+    1) WRONG=$(( WRONG + 1 )); log_error "$id: \"$got\" (mong đợi \"$expect\")" ;;
+    2|3) tail -5 "$dir/typing.log" >&2
+      NO_RESULT=$(( NO_RESULT + 1 )); NO_RESULT_IDS+=($id); STOP=$rc
+      log_error "Dừng ở ô $id: không chạy được hoặc kiểm tra trước khi gõ không đạt (mã $rc, lý do ở dòng trên)"; break ;;
+    *) tail -5 "$dir/typing.log" >&2
+      NO_RESULT=$(( NO_RESULT + 1 )); NO_RESULT_IDS+=($id)
+      log_error "Ô $id không có kết quả (mã $rc), sang ô sau" ;;
   esac
+  grep -qx 'underline: missing' "$dir/$app.status" 2>/dev/null && UNDERLINE_MISSING+=($id)
   grep -h 'Không thấy' "$dir/typing.log" | sed "s/^/$id: /" >&2
 done
 
 cat "$OUT/summary.md"
 log_detail "kết quả: $OUT"
-(( FAILED == 0 )) && log_done
+log_facts "evidence: $OUT (mỗi ô một thư mục: chữ đọc lại, byte, log perf, <ô>.status, typing.log)" \
+  "pass: $PASS" "wrong: $WRONG" "no_result: $NO_RESULT${NO_RESULT_IDS:+ (${(j: :)NO_RESULT_IDS})}" \
+  ${UNDERLINE_MISSING:+"underline_missing: ${(j: :)UNDERLINE_MISSING}"}
+if (( STOP )); then FAILED=$STOP
+elif (( NO_RESULT )); then FAILED=5
+elif (( WRONG )); then FAILED=1
+else FAILED=0; fi
+log_done "$PASS đạt, $WRONG sai, $NO_RESULT không có kết quả"
 exit $FAILED

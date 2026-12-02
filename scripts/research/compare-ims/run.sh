@@ -11,6 +11,11 @@
 # while the test page is in front, the input source and clipboard put back at the end).
 # Both sources must already be enabled; nothing is enabled or disabled (N4). Text read
 # back and the score go to build/compare-ims/<time>/ (git-ignored).
+#
+# Only the cells whose text was read back (the typing run wrote <app>.status as ok or wrong) are
+# scored; any other cell (no result, stopped) is listed as having no result, never counted as
+# right or wrong. Exit status: 0 every cell scored; 5 some cell has no result (the score covers
+# the others); 3, 4 as the typing run, which stops it; 2 a bad call or a failed preparation.
 set -euo pipefail
 ROOT="${0:A:h:h:h:h}"
 HERE="${0:A:h}"
@@ -32,10 +37,11 @@ done
 
 OUT="$ROOT/build/compare-ims/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$OUT"
-CASES=$(dau_swift_tool compare-ims-cases "$HERE/Cases.swift") || exit 1
+CASES=$(dau_swift_tool compare-ims-cases "$HERE/Cases.swift") || exit 2
 KEYS="$("$CASES" keys)"
 EXPECT="$("$CASES" expect)"
 
+SCORED=(); MISSING=(); STOP=0
 for src in $SOURCES; do
   mkdir -p "$OUT/$src"
   args=(--delay "$DELAY" --keys "$KEYS" --expect "$EXPECT" --save "$OUT/$src")
@@ -43,13 +49,34 @@ for src in $SOURCES; do
   log_step "Gõ bằng nguồn \"$src\" trong Safari và Chrome (${#KEYS} phím mỗi app, ${DELAY} ms giữa hai phím)"
   rc=0
   "$ROOT/scripts/selftest/typing/run.sh" $args safari chrome >"$OUT/$src/typing.log" 2>&1 || rc=$?
-  # 1 only means the text differs from the expected one, which the score below counts.
-  if (( rc != 0 && rc != 1 )); then
+  if (( rc == 2 )); then
     tail -5 "$OUT/$src/typing.log" >&2
-    log_die "Lượt \"$src\" dừng (mã thoát $rc); nhật ký: $OUT/$src/typing.log"
+    log_die 2 "Lượt \"$src\" không chạy được (mã thoát 2, lỗi chuẩn bị); nhật ký: $OUT/$src/typing.log"
+  fi
+  for app in safari chrome; do
+    st="$(head -1 "$OUT/$src/$app.status" 2>/dev/null || true)"
+    if [[ $st == (ok|wrong) ]]; then
+      SCORED+=("$OUT/$src/$app.txt")
+    else
+      MISSING+=("$src/$app: ${st:-chưa chạy tới} (mã thoát $rc)")
+    fi
+  done
+  if (( rc == 3 || rc == 4 )); then
+    tail -5 "$OUT/$src/typing.log" >&2
+    log_error "Lượt \"$src\" dừng (mã thoát $rc); nhật ký: $OUT/$src/typing.log"
+    STOP=$rc
+    break
   fi
 done
 
-"$CASES" score "$OUT"/*/(safari|chrome).txt | tee "$OUT/score.md"
+if (( ${#SCORED} )); then
+  "$CASES" score $SCORED | tee "$OUT/score.md"
+fi
+for m in $MISSING; do log_warn "Không có kết quả, không chấm: $m"; done
+(( ${#SCORED} )) || log_error "Không ô nào đọc lại được chữ: không có gì để chấm."
 log_detail "kết quả: $OUT"
+log_facts "evidence: $OUT (mỗi nguồn một thư mục: chữ đọc lại, log perf, <app>.status, typing.log)" \
+  "scored: ${#SCORED}" "no_result: ${#MISSING}"
+if (( STOP )); then log_done "dừng, mã $STOP; ${#SCORED} ô đã chấm"; exit $STOP; fi
+if (( ${#MISSING} )); then log_done "${#SCORED} ô đã chấm, ${#MISSING} không có kết quả"; exit 5; fi
 log_done

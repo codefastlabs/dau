@@ -311,7 +311,7 @@ if (( DAU_LOG_AGENT )); then
   [[ -z $v_note ]] || facts+=("note: $v_note")
   [[ -z $v_fix ]] || facts+=("fix: ${v_fix#*|}   (${v_fix%%|*})")
   log_facts $facts
-  [[ $v_kind == (ok|debug|branch) ]] || _dau_worst=warn
+  [[ $v_kind == (ok|debug|branch) ]] || _dau_set_worst warn
   log_done "${v_label[$v_kind]}"
   exit 0
 fi

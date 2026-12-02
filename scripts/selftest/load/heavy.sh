@@ -43,18 +43,24 @@
 # of a group:
 #   group source load app text_ok late mismatch resync gap_lt10 lag_p50_us lag_p99_us
 #   replace_p50_us replace_p99_us
-# ("-" = not in the log). text_ok for Dấu: 1 when the text is the expected one. For Apple
-# Telex: "ref" in the idle group (its text is the reference), then 1 when the loaded
-# text is the same as its idle text.
+# ("-" = not in the log). text_ok for Dấu: 1 when the text is the expected one, 0 when the
+# text was read back and differs. For Apple Telex: "ref" in the idle group (its text is the
+# reference), then 1 when the loaded text is the same as its idle text, 0 when it differs;
+# when there is no reference (the idle cell gave no text) there is nothing to compare with and
+# the cell is none. none = no result (the text could not be read back, or the cell stopped):
+# never counted as right or wrong. The summary block counts pass, wrong, no_result apart.
 #
 # Cleanup: the load is stopped; each typing/run.sh call closes what it opened and puts
 # back the clipboard and DauPerfLog. The last group leaves Dấu selected; if the source
 # at the start was another one, it is selected again and the script says so.
 #
-# Exit status: 0 when every group ran and wrote at least one summary row (wrong texts are
-# results, in the summary); 1 on an error, including a group with no row (typing/run.sh
-# left no text: locked screen, app not typed into); 2 on a bad call; 3/4 as
-# typing/run.sh, which stops the run; 130 on ⌃C.
+# Exit status: 0 when every cell has a text (wrong texts are results, in the summary); 1 on an
+# error (no key times in the log of a Debug input method); 2 on a bad call, or when the typing
+# run could not prepare (code 2: input method not installed, screen locked, …), which stops
+# the run; 3/4 as the typing run (a failed front/focus/window check; the input source), which
+# stops the run; 5 when the run went through but some cell has no result (the typing run's
+# code 5: the text could not be read back; a group that gave no text at all counts here too);
+# 130 on ⌃C.
 set -uo pipefail
 
 SELF="${0:A}"
@@ -101,6 +107,7 @@ log_detail "tải: $CORES tiến trình yes và memory_pressure -l warn, bật �
 log_detail "ước tính: khoảng $(log_duration $TOTAL_S)"
 if (( DRY_RUN )); then
   for g in $PLAN; do log_detail "$g"; done
+    log_done "kế hoạch, không chạy gì"
   exit 0
 fi
 
@@ -145,13 +152,18 @@ stats() { # stage
   [[ -n "$pid" ]] && rss="$(ps -o rss= -p $pid | tr -d ' ')"
   print -r -- "$1"$'\t'"$(date +%T)"$'\t'"$(load_1m)"$'\t'"$(memory_pressure -Q 2>/dev/null | tail -1 | sed 's/.*: //')"$'\t'"$rss" >> "$STATS"
 }
-cleanup() {
-  stop_load
+restore_source() {
   if [[ "$("$INPUT_SOURCE" current 2>/dev/null)" != "$ORIGINAL_SOURCE" ]]; then
     "$INPUT_SOURCE" select "$ORIGINAL_SOURCE" >/dev/null 2>&1 \
       && log_warn "Đã chọn lại nguồn lúc đầu ($ORIGINAL_SOURCE) bằng API" \
       || log_warn "Không chọn lại được nguồn $ORIGINAL_SOURCE"
   fi
+}
+SUMMARY_PRINTED=0
+# Once: at the end of the run, or in cleanup after ⌃C or a stop.
+print_summary() {
+  (( SUMMARY_PRINTED )) && return 0
+  SUMMARY_PRINTED=1
   log_step "Tóm tắt ($SUMMARY)"
   column -t -s $'\t' "$SUMMARY"
   column -t -s $'\t' "$STATS"
@@ -162,6 +174,11 @@ cleanup() {
   max_kb="$(awk -F'\t' 'NR > 1 && $5 ~ /^[0-9]+$/ && $5 > m { m = $5 } END { if (m) print m }' "$STATS")"
   [[ -n "$max_kb" ]] && log_detail "bộ nhớ tiến trình bộ gõ cao nhất: $(( max_kb / 1000 )) MB (ngưỡng D42: $MEMORY_LIMIT_MB MB)"
   log_detail "kết quả: $OUT"
+}
+cleanup() {
+  stop_load
+  restore_source
+  print_summary
 }
 trap cleanup EXIT
 trap 'exit 130' INT
@@ -184,14 +201,16 @@ sum() {
   (( any )) && print -r -- $total || print -r -- "-"
 }
 
-# Numbers of the groups 1..$1 that have no row in summary file $2.
-groups_without_rows() {
-  awk -F'\t' -v n="$1" 'NR > 1 { seen[$1] = 1 } END { for (i = 1; i <= n; i++) if (!seen[i]) print i }' "$2"
+# Numbers of the groups 1..$1 that have no row with a text (text_ok other than none) in summary file $2.
+groups_without_results() {
+  awk -F'\t' -v n="$1" 'NR > 1 && $5 != "none" { seen[$1] = 1 } END { for (i = 1; i <= n; i++) if (!seen[i]) print i }' "$2"
 }
+has_text() { [[ -f "$1" ]] && grep -q '[^[:space:]]' "$1"; }
 
 STATUS=0
 index=0
 loaded=0
+PASS=0; WRONG=0; NO_RESULT=0; REF=0
 for g in $PLAN; do
   (( index += 1 ))
   parts=(${=g}); src=$parts[1]; load=$parts[2]; apps=(${parts[3,-1]})
@@ -211,50 +230,66 @@ for g in $PLAN; do
   "$TYPING" $args $apps > "$dir/typing.log" 2>&1 || rc=$?
   stats "$index-after"
   for app in $apps; do
-    [[ -f "$dir/$app.txt" ]] || continue
-    ok=0; grep -q "^✓ $app đạt" "$dir/typing.log" && ok=1
+    cell_state="$(head -1 "$dir/$app.status" 2>/dev/null)"
+    # 0 and 1 of the typing run are results (ok, wrong); anything else is a cell with no result
+    # (5: the text could not be read back; 2, 3, 4: the run stopped or was not prepared).
+    if [[ $cell_state != (ok|wrong) ]]; then
+      NO_RESULT=$(( NO_RESULT + 1 ))
+      log_error "Nhóm $index, $app: không có kết quả (${cell_state:-chưa chạy tới}, mã thoát $rc của typing/run.sh); nhật ký: $dir/typing.log"
+      row=($index $src $load $app none - - - - - - - -)
+      print -r -- "${(pj:\t:)row}" >> "$SUMMARY"
+      continue
+    fi
+    ok=0; [[ $cell_state == ok ]] && ok=1
     row=($index $src $load $app $ok - - - - - - - -)
     if [[ $src != dau ]]; then
       # The control is compared with itself: its idle text is the reference for its
       # loaded text. Dấu's expected text is not the control's (Apple's Telex keeps
-      # "mêting" where Dấu restores "meeting", D4).
+      # "mêting" where Dấu restores "meeting", D4). The reference is only a text that was read
+      # back and is not blank.
       ref="$OUT/$src-$app.idle.txt"
       if [[ $load == idle ]]; then
-        cp "$dir/$app.txt" "$ref"; ok=ref
-        log_ok "$app: chữ lúc rảnh của $src, làm mốc"
-      elif [[ -f "$ref" ]] && cmp -s "$dir/$app.txt" "$ref"; then
-        ok=1; log_ok "$app: chữ giống lúc rảnh"
+        if has_text "$dir/$app.txt"; then
+          cp "$dir/$app.txt" "$ref"; ok=ref; REF=$(( REF + 1 ))
+          log_ok "$app: chữ lúc rảnh của $src, làm mốc"
+        else
+          ok=none; NO_RESULT=$(( NO_RESULT + 1 ))
+          log_error "$app: chữ lúc rảnh của $src rỗng, không làm mốc được"
+        fi
+      elif ! has_text "$ref"; then
+        ok=none; NO_RESULT=$(( NO_RESULT + 1 ))
+        log_error "$app: không có mốc (chữ lúc rảnh của $src không đọc được): không so được chữ lúc tải"
+      elif cmp -s "$dir/$app.txt" "$ref"; then
+        ok=1; PASS=$(( PASS + 1 )); log_ok "$app: chữ giống lúc rảnh"
       else
-        ok=0; log_error "$app: chữ khác lúc rảnh (so $dir/$app.txt với $ref)"
+        ok=0; WRONG=$(( WRONG + 1 )); log_error "$app: chữ khác lúc rảnh (so $dir/$app.txt với $ref)"
       fi
       row=($index $src $load $app $ok - - - - - - - -)
       print -r -- "${(pj:\t:)row}" >> "$SUMMARY"
       continue
     fi
-    if [[ $src == dau ]]; then
-      p="$dir/$app.perf.txt"
-      # --app matches part of the bundle ID: vscodefile is VS Code.
-      "$REPORT" --input "$dir/$app.perf.log" --app ${app%file} > "$p" 2>&1
-      if [[ "$(metric "$p" gap_d_ge20ms)" == - ]]; then
-        log_error "Nhóm $index, $app: nhật ký không có thời điểm phím (t_ns): bộ gõ đã cài là bản Release."
-        log_hint "Cài bản Debug rồi chạy lại."
-        STATUS=1
-        break 2
-      fi
-      row=(
-        $index $src $load $app $ok
-        "$(sum "$(metric "$p" count_late)" "$(metric "$p" count_late_guess)" "$(metric "$p" count_late_burst)" "$(metric "$p" count_late_same)")"
-        "$(metric "$p" count_mismatch)"
-        "$(sum "$(metric "$p" count_resync)" "$(metric "$p" count_resync_pass)")"
-        "$(sum "$(metric "$p" gap_a_lt2ms)" "$(metric "$p" gap_b_2to10ms)")"
-        "$(metric "$p" lag_us p50)" "$(metric "$p" lag_us p99)"
-        "$(metric "$p" handle_replace_us p50)" "$(metric "$p" handle_replace_us p99)"
-      )
+    p="$dir/$app.perf.txt"
+    # --app matches part of the bundle ID: vscodefile is VS Code.
+    "$REPORT" --input "$dir/$app.perf.log" --app ${app%file} > "$p" 2>&1
+    if [[ "$(metric "$p" gap_d_ge20ms)" == - ]]; then
+      log_error "Nhóm $index, $app: nhật ký không có thời điểm phím (t_ns): $(grep '^timing: ' "$dir/$app.status" | sed 's/^timing: //')."
+      log_hint "Nhật ký: $dir/$app.perf.log; số đo: $p. Bản Debug mới: scripts/dev/install-app.sh --debug, rồi chạy lại."
+      STATUS=1
+      break 2
     fi
+    row=(
+      $index $src $load $app $ok
+      "$(sum "$(metric "$p" count_late)" "$(metric "$p" count_late_guess)" "$(metric "$p" count_late_burst)" "$(metric "$p" count_late_same)")"
+      "$(metric "$p" count_mismatch)"
+      "$(sum "$(metric "$p" count_resync)" "$(metric "$p" count_resync_pass)")"
+      "$(sum "$(metric "$p" gap_a_lt2ms)" "$(metric "$p" gap_b_2to10ms)")"
+      "$(metric "$p" lag_us p50)" "$(metric "$p" lag_us p99)"
+      "$(metric "$p" handle_replace_us p50)" "$(metric "$p" handle_replace_us p99)"
+    )
     print -r -- "${(pj:\t:)row}" >> "$SUMMARY"
-    if (( ok )); then log_ok "$app: đúng chữ"; else log_error "$app: sai chữ (xem $dir/$app.txt)"; fi
+    if (( ok )); then PASS=$(( PASS + 1 )); log_ok "$app: đúng chữ"; else WRONG=$(( WRONG + 1 )); log_error "$app: sai chữ (xem $dir/$app.txt)"; fi
   done
-  if (( rc > 1 )); then
+  if (( rc > 1 && rc != 5 )); then
     tail -5 "$dir/typing.log" >&2
     log_error "Nhóm $index dừng (mã thoát $rc); nhật ký: $dir/typing.log"
     STATUS=$rc
@@ -265,16 +300,21 @@ for g in $PLAN; do
 done
 
 if (( STATUS == 0 )); then
-  empty=(${(f)"$(groups_without_rows ${#PLAN} "$SUMMARY")"})
+  empty=(${(f)"$(groups_without_results ${#PLAN} "$SUMMARY")"})
   if (( ${#empty} == ${#PLAN} )); then
-    log_error "Không nhóm nào đo được: bảng tóm tắt không có dòng nào."
+    log_error "Không nhóm nào đo được: bảng tóm tắt không có dòng nào có chữ."
     log_hint "Nguyên nhân thường gặp: màn hình đang khoá hoặc không app nào nhận được phím gõ." "Xem $OUT/*/typing.log rồi chạy lại khi màn hình đang mở."
-    STATUS=1
   elif (( ${#empty} )); then
-    for n in $empty; do log_error "Nhóm $n không có dòng nào trong bảng tóm tắt (xem $OUT/$n-*/typing.log)"; done
-    STATUS=1
+    for n in $empty; do log_error "Nhóm $n không có dòng nào có chữ trong bảng tóm tắt (xem $OUT/$n-*/typing.log)"; done
   fi
+  (( NO_RESULT || ${#empty} )) && STATUS=5
 fi
 
-(( STATUS == 0 )) && log_done
+stop_load
+restore_source
+print_summary
+log_facts "evidence: $OUT (mỗi nhóm một thư mục: chữ đọc lại, log perf, <app>.status, typing.log; summary.tsv, stats.tsv)" \
+  "pass: $PASS" "wrong: $WRONG" "no_result: $NO_RESULT" "control_reference: $REF"
+if (( STATUS == 0 )); then log_done "$PASS đạt, $WRONG sai, $NO_RESULT không có kết quả"
+else log_error "Chưa đủ kết quả (mã thoát $STATUS): $PASS đạt, $WRONG sai, $NO_RESULT không có kết quả"; log_done "mã thoát $STATUS"; fi
 exit $STATUS
