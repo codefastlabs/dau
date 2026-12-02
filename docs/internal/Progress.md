@@ -19,7 +19,7 @@ API IMK giúp được từng việc: [`IMKCapabilities.md`](research/IMKCapabil
 
 1. Google Docs (Chrome, Safari) thay tại chỗ sai vì trang luôn báo con trỏ ở `(1, 0)`. Đây là giới hạn đã biết ([`Compatibility.md`](Compatibility.md) mục 5.10; [`Decisions.md`](../Decisions.md) mục "Đã cân nhắc và loại bỏ").
 2. M11: Cursor còn ca "đeeuf" chưa rõ cơ chế (không gặp lại trong 10 lượt trên 3.32.10) và thế hoà ở đầu văn bản; ca vùng thay còn chọn đã sửa ([`MonacoInput.md`](research/MonacoInput.md) mục 6.7).
-3. M11: Cursor ở 5 ms gửi bằng CGEvent (nhịp thật) sai khi phím dồn từ đầu văn bản: bộ đệm của Chromium đứng ở từ đầu tiên, nên câu trả lời không phân biệt được ô chỉ giữ từ với app chậm; hướng sửa chờ chọn. Safari ở 1 ms có lượt sai một hai từ cuối với cả bản cũ, chưa rõ cơ chế ([`Compatibility.md`](Compatibility.md) mục 5.4, 5.1).
+3. M11: ở Safari 1 ms gửi bằng CGEvent, có lượt chữ đọc lại thiếu phím cuối, với cả bản Release; chưa phân biệt được phím chưa tới bộ gõ hay script đọc chữ sớm, nên chưa tính là lỗi của Dấu ([`Compatibility.md`](Compatibility.md) mục 5.1).
 4. Gỡ cài đặt chưa xoá bộ đệm nguồn đầu vào của các app ([`InputMethodInstall.md`](research/InputMethodInstall.md) mục 10.7).
 5. Script chưa chạy qua các nhánh lỗi của việc thay bộ gõ (LogM7 ngày 29/11).
 6. Tên các nguồn tiếng Việt khác trong ghi chú của D14 chưa có artboard (LogM7 ngày 29/11).

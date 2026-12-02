@@ -167,6 +167,10 @@ func post(_ key: Key) {
         }
         // Set on both events, also when empty, so no modifier of the real keyboard leaks in.
         event.flags = key.flags
+        // The time of posting, as a keyboard stamps the time of the key: left unset, the
+        // event gets a later time on the way to the app, and keys sent evenly reach the input
+        // method (`NSEvent.timestamp`) with gaps the sender never made.
+        event.timestamp = clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
         // No keyboardSetUnicodeString: an event carrying its own string reaches the app
         // without going through the input method. The characters come from the key code
         // and the keyboard layout, as for a real key.
