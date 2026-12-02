@@ -83,6 +83,8 @@
 #   --word-pause MS   an extra pause of MS ms after each space, on top of --delay and
 #                     --jitter: people type a word in one burst and stop between words.
 #                     Example close to everyday typing: --delay 80 --jitter 30 --word-pause 250
+#   --settle MS       wait MS ms after the last key before reading the text back (default
+#                     800): apps that apply text asynchronously may still be catching up.
 #   --jitter MS       each pause is --delay plus a random whole number of ms between -MS
 #                     and +MS (never below 0), drawn per key: closer to a human than an
 #                     even pace. With --delay 0 the keys still go one by one.
@@ -292,6 +294,7 @@ SAVE_DIR=""
 KEEP_SOURCE=0
 JITTER_MS=0
 WORD_PAUSE_MS=0
+SETTLE_MS=800
 SENDER=auto
 BUSY=""
 DOC_FILE=""
@@ -313,6 +316,7 @@ while [[ $# -gt 0 ]]; do
     --keep-source) KEEP_SOURCE=1; shift ;;
     --jitter) JITTER_MS="${2:?--jitter cần số ms}"; shift 2 ;;
     --word-pause) WORD_PAUSE_MS="${2:?--word-pause cần số ms}"; shift 2 ;;
+    --settle) SETTLE_MS="${2:?--settle cần số ms}"; shift 2 ;;
     --sender) SENDER="${2:?--sender cần auto, cgevent hoặc system-events}"; shift 2 ;;
     --cgevent) SENDER=cgevent; shift ;;
     --busy) BUSY="${2:?--busy cần MS:PERIOD, ví dụ 300:1000}"; shift 2 ;;
@@ -331,6 +335,7 @@ NO_ANSWER=0
 (( KEYS_GIVEN && ! EXPECT_GIVEN )) && NO_ANSWER=1
 [[ "$JITTER_MS" =~ ^[0-9]+$ ]] || log_die 2 "--jitter phải là số nguyên ms"
 [[ "$WORD_PAUSE_MS" =~ ^[0-9]+$ ]] || log_die 2 "--word-pause phải là số nguyên ms"
+[[ "$SETTLE_MS" =~ ^[0-9]+$ ]] || log_die 2 "--settle phải là số nguyên ms"
 case "$SENDER" in
   auto) if [[ "$KEYS$KEYS2" == *"⇄"* ]] || [[ "$DELAY_MS" == 0 ]]; then SENDER=system-events; else SENDER=cgevent; fi ;;
   cgevent) [[ "$KEYS$KEYS2" != *"⇄"* ]] || log_die 2 "CGEvent không gửi được ⇄ (dùng --sender system-events)"
@@ -753,10 +758,10 @@ OSA
     stop_run source "nguồn đầu vào sau khi gõ là \"$after\", không phải nguồn cần đo"
     return 1
   fi
-  # Fixed: apps that apply text asynchronously (browsers, Electron) may still be
-  # catching up with the last keys, and their text can only be read through ⌘A ⌘C,
-  # which changes the selection; no state to poll for that is common to every app.
-  sleep 0.8
+  # Apps that apply text asynchronously (browsers, Electron) may still be catching up
+  # with the last keys, and their text can only be read through ⌘A ⌘C, which changes
+  # the selection; no state to poll for that is common to every app.
+  sleep $(( SETTLE_MS / 1000 )).$(printf "%03d" $(( SETTLE_MS % 1000 )))
 }
 
 # ⌘A ⌘C in the focused text field of process $1 (front tab title $2), then the plain
