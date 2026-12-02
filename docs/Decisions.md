@@ -686,7 +686,7 @@ Có ô nhận chữ của `insertText(_:replacementRange:)` nhưng bỏ qua vùn
 
 **Vì sao:** gạch chân đo ra đúng ở cả hai loại ô, còn cách sửa tại chỗ đã thử tốn khoảng 2 600 dòng mã và test mà vẫn không đạt. Mỗi nhánh riêng trong đường xử lý phím là thêm một chỗ có thể sinh lỗi.
 
-**Xem thêm:** cơ chế ở [`TerminalAndUnderline.md`](internal/research/TerminalAndUnderline.md); số đo ở [`Compatibility.md`](internal/Compatibility.md) mục 5.6, 5.9, 6.8; cách làm cũ ở [nhật ký D43](internal/history/DecisionsLog.md#d43-ô-bỏ-qua-vùng-thay-chữ).
+**Xem thêm:** cơ chế ở [`GhosttyInput.md`](internal/research/GhosttyInput.md) cho Ghostty và [`TerminalAndUnderline.md`](internal/research/TerminalAndUnderline.md) cho xterm.js; số đo ở [`Compatibility.md`](internal/Compatibility.md) mục 5.6, 5.9, 6.8; cách làm cũ ở [nhật ký D43](internal/history/DecisionsLog.md#d43-ô-bỏ-qua-vùng-thay-chữ).
 
 ### D44. Văn xuôi tiếng Việt
 
