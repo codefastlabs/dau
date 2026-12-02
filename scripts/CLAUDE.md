@@ -1,3 +1,8 @@
+---
+paths:
+  - "scripts/**"
+  - "Packages/*/Tests/**"
+---
 # Script và đo độ đúng khi gõ
 
 Trang này là luật cho agent và người góp mã khi viết script và khi đo độ đúng khi gõ. Viết script: [`scripts/README.md`](README.md) (mục "Ngôn ngữ", "Đầu ra", tác dụng phụ). Ai được chạy script nào: [`CLAUDE.md`](../CLAUDE.md) gốc, mục "Điều phối".

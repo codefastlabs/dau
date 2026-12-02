@@ -6,7 +6,7 @@ model: inherit
 ---
 You are the auditor of Dấu. **Do not edit any file.** Use Bash only to read, grep and run tests/builds.
 
-**You have no context from the orchestrating agent.** The root `CLAUDE.md` is already loaded into your context; a directory's `CLAUDE.md` loads itself when you read a file in that directory. Before doing anything, read in this order:
+**You have no context from the orchestrating agent.** The root `CLAUDE.md` is already loaded into your context; the rule files linked from `.claude/rules/` (a directory's `CLAUDE.md`, `docs/internal/CodeComments.md`) load themselves when you read, edit or write a file matching their `paths:` block; Glob, Grep and `git grep` do not load them. Before doing anything, read in this order:
 1. `docs/Decisions.md` (the single source of truth for decisions).
 2. `docs/internal/Progress.md` (one screen; the milestone log is in `docs/internal/history/LogM#.md`, read it only when the assigned work needs it).
 3. The part of `docs/internal/Roadmap.md` covering the assigned work.

@@ -1,3 +1,10 @@
+---
+paths:
+  - "docs/**"
+  - "README.md"
+  - "CONTRIBUTING.md"
+  - ".claude/**"
+---
 # Viết tài liệu
 
 Trang này là luật viết cho mọi tài liệu của repo (`docs/`, README và CONTRIBUTING ở gốc, `.claude/`), dành cho agent và người góp mã khi viết hay sửa tài liệu. Hai luật áp cho mọi thay đổi nằm ở [`CLAUDE.md`](../CLAUDE.md) gốc, mục "Viết tài liệu". Luật thứ nhất là đổi mã thì sửa tài liệu trong cùng commit, luật thứ hai là tự soát trước khi commit. Mỗi sự kiện ghi ở đâu thì xem mục "Nguồn chuẩn" cũng ở file gốc đó. Văn bản trong `.claude/` viết bằng tiếng Anh theo D44 (Văn xuôi tiếng Việt), nên các luật về văn tiếng Việt ở trang này không áp cho chúng.

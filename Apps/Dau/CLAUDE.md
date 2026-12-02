@@ -1,3 +1,9 @@
+---
+paths:
+  - "Apps/Dau/**"
+  - "site/**"
+  - "docs/canvas/**"
+---
 # Giao diện
 
 Trang này là luật cho agent và người góp mã khi đổi giao diện: app chủ (`Apps/Dau`), trang web (`site/`), canvas (`docs/canvas/`).

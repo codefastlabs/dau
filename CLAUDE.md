@@ -12,10 +12,11 @@ Mỗi phiên làm việc mới đọc `docs/internal/Progress.md` trước (mộ
 
 Tài liệu chia hai lớp. Lớp ngoài viết cho người dùng Dấu và người mới tới. Lớp trong nằm ở `docs/internal/` và viết cho người phát triển Dấu. Luật của hai lớp nằm ở `docs/CLAUDE.md`, còn mục lục nằm ở `docs/README.md`.
 
-Luật chỉ dùng cho một loại việc nằm trong `CLAUDE.md` của thư mục đó. Claude Code tự nạp file đó khi đọc file trong thư mục; việc dưới đây chạm tới thư mục khác thì đọc nó trước:
-- [`docs/CLAUDE.md`](docs/CLAUDE.md) — viết tài liệu, cả README và CONTRIBUTING ở gốc.
-- [`scripts/CLAUDE.md`](scripts/CLAUDE.md) — đo độ đúng khi gõ: mọi lượt gõ thử (script, `/dogfood`) và câu thử trong test.
+Luật chỉ dùng cho một loại việc nằm trong các file dưới đây. Mỗi file ghi các đường dẫn nó áp vào ở khối `paths:` đầu file và có một symlink trong `.claude/rules/`, nên Claude Code tự nạp file đó khi đọc, sửa hay ghi một file khớp; sau `/compact`, file nạp lại ở lần chạm file khớp kế tiếp. Glob, Grep và `git grep` không làm file nạp: việc chỉ chạm file khớp qua các lệnh đó hay qua script (như `/dogfood`) thì đọc file luật trước. Luật mới cho một loại việc thêm theo cùng cách.
+- [`docs/CLAUDE.md`](docs/CLAUDE.md) — viết tài liệu, cả README, CONTRIBUTING ở gốc và `.claude/`.
+- [`scripts/CLAUDE.md`](scripts/CLAUDE.md) — đo độ đúng khi gõ: mọi lượt gõ thử (script, `/dogfood`) và câu thử trong test (`Packages/*/Tests/`).
 - [`Apps/Dau/CLAUDE.md`](Apps/Dau/CLAUDE.md) — giao diện (app chủ, trang web, canvas): canvas trước, mã sau.
+- [`docs/internal/CodeComments.md`](docs/internal/CodeComments.md) — mã tự nói trước, comment sau; comment không kể lịch sử. Nạp khi đọc file mã.
 
 ## Điều phối
 
@@ -60,7 +61,7 @@ Luật viết đầy đủ ở [`docs/CLAUDE.md`](docs/CLAUDE.md). Hai luật d�
 - Tên file theo thứ gọi tới nó. Xét lần lượt, gặp ý đúng thì dừng:
   1. Tên do công cụ, chuẩn hay URL quy định giữ nguyên (`package.json`, `project.yml`, `main.swift`, `dependabot.yml`, tệp route, file trong `site/public/`); file lấy từ dự án khác (như `docs/internal/research/external-test-inputs/`) giữ tên gốc. Các tên này ở trang web: `docs/internal/research/WebsiteStack.md` mục 5.
   2. File mang tên một thứ có tên trong dự án viết PascalCase đúng tên đó: thành phần React (`DownloadButton.tsx`), file entitlements của một target (`DauInputMethod.entitlements`), bản phẳng của một biểu tượng Xcode (`AppIcon.svg`), artboard canvas và ảnh chụp của nó.
-  3. File là một lệnh viết kebab-case: script zsh (`build-release.sh`), agent, lệnh và hook trong `.claude/`, bước build của trang web (`subset-fonts.ts`).
+  3. File là một lệnh viết kebab-case: script zsh (`build-release.sh`), agent, lệnh, rule và hook trong `.claude/`, bước build của trang web (`subset-fonts.ts`).
   4. Còn lại theo quy ước của ngôn ngữ hay công cụ:
      - Swift và file của Xcode viết PascalCase: file Swift đặt theo kiểu chính khi có; `Info.plist`, `Signing.xcconfig` và mọi file ở cấp đầu của `Apps/*/Resources/` (`CompatibilityList.json`, `Localizable.xcstrings`).
      - Module TypeScript, CSS và JSON của trang web viết kebab-case (`site-data.ts`). Python viết snake_case.
@@ -70,16 +71,6 @@ Luật viết đầy đủ ở [`docs/CLAUDE.md`](docs/CLAUDE.md). Hai luật d�
   Tên tài liệu theo `docs/CLAUDE.md`.
 - Test bằng Swift Testing. Tên định danh, comment và commit message bằng tiếng Anh; chuỗi giao diện trong String Catalog, khoá là câu tiếng Anh, có bản tiếng Việt (D41 (Ngôn ngữ giao diện); thuật ngữ ở `docs/internal/Glossary.md`).
 - **API của Apple trước, vá vòng sau.** Đọc tài liệu Apple và HIG trước, ghi API mà Apple thiết kế cho việc đó. Cách vá vòng (duyệt cây view, thử lại có hẹn giờ, số cố định bù bố cục) chỉ dùng khi tài liệu cho thấy không có API và ghi lý do.
-- **Mã tự nói trước, comment sau.** Trước khi viết comment, đưa ý vào mã. Tên nói điều nó giữ hay làm, kèm đơn vị khi có. Một khái niệm có kiểu riêng thay vì nhiều `Int?` cùng một đoạn giải thích. Comment chia đoạn trong hàm được thay bằng hàm con có tên. Ví dụ hành vi nằm trong test có tên tả hành vi đó, không nằm trong comment. Comment chỉ giữ điều mã không nói được: ràng buộc từ bên ngoài (macOS hay một app làm cách hiển nhiên sai), lý do của một lựa chọn không hiển nhiên, số D/N.
-  - Comment tài liệu (`///`) mở bằng một câu tóm tắt. Đoạn sau chỉ thêm khi người gọi cần nó để dùng đúng.
-  - Không chép số đo, bảng ca theo từng app hay diễn giải nghiên cứu vào comment; dẫn mục tài liệu thay vào đó. Tên app chỉ nêu khi chính app đó là ràng buộc, một ví dụ là đủ.
-  - Comment dài hơn đoạn mã nó tả là dấu hiệu mã cần đặt tên hay tách lại, không phải dấu hiệu cần thêm comment.
-- **Comment tả mã đang có và vì sao, không kể lịch sử.** Phép thử: người lần đầu đọc file, không có lịch sử commit, có hiểu mã tốt hơn nhờ comment không.
-  - Không viết bản trước làm gì ("used to", "as before", "old behaviour", "after the fix"); diễn biến ở commit message. Bản trước sai thế nào thì viết thành hệ quả ở hiện tại ("otherwise …").
-  - Không mang ngữ cảnh của phiên làm việc: ngày, tên lượt đo, mốc (M#, "step 2"), mã commit, đường dẫn `build/`, "canvas version N", ý kiến của người bảo trì. Số đo cần nguồn thì dẫn mục tài liệu và ghi phiên bản macOS hay app; ca thật minh hoạ thì giữ một ví dụ chữ.
-  - Một lý do ghi một chỗ, ở kiểu hay hàm chủ của nó; nơi khác dẫn tên. Không chép tài liệu vào comment, không ghi "unit tested in …".
-  - Không bao biện ("on purpose", "safe because"): ràng buộc thật viết thành câu khẳng định. Dẫn quyết định bằng số D/N; lựa chọn cấp mã chỉ giữ một câu về ràng buộc khiến cách khác không dùng được.
-  - Nhãn giao diện trích bằng khoá tiếng Anh của String Catalog, như trong mã.
 - Script trong `scripts/` viết bằng zsh, dòng đầu `#!/bin/zsh` (bash có sẵn trên macOS là bản 3.2); phần cần API Apple hay logic đáng kể viết bằng Swift biên dịch một lần, không dùng Python hay Perl (lý do và ngoại lệ duy nhất: `scripts/README.md` mục "Ngôn ngữ"); in ra terminal bằng tiếng Việt qua `scripts/lib/log.sh` (`scripts/README.md` mục "Đầu ra").
 - Giấy phép GPLv3 cho toàn bộ repo. Engine là của Dấu, viết từ đầu bằng Swift. Không chép mã từ OpenKey hay UniKey.
 - **OpenKey là tài liệu tham khảo, không phải đáp án** (D10). Đọc mã OpenKey thì clone **ra ngoài repo** (ví dụ `/tmp/OpenKey`, chủ yếu `Sources/OpenKey/engine/`) và ghi hiểu biết **bằng lời của mình** vào `docs/internal/research/OpenKeyNotes.md`, kèm Dấu làm hay không làm (dẫn số quyết định). Kết quả mong đợi trong test viết theo chính tả tiếng Việt và `Decisions.md`, không lấy từ kết quả chạy OpenKey; chỗ Dấu cố ý khác OpenKey ghi trong `OpenKeyNotes.md`.
@@ -107,7 +98,7 @@ Các luật dưới đây áp cho mọi việc trên repo. Luật nào nói về
 - **Nhận sai ngay khi thấy:** thấy một câu trả lời, số đo, đề xuất hay thay đổi trước đó của mình sai thì nói ở câu đầu của tin nhắn hay báo cáo kế tiếp, kèm chỗ sai, hệ quả và cách sửa. Không đợi tới cuối lượt và không làm nhẹ đi.
 - **Giao diện:** canvas trước, mã sau; luật đầy đủ ở [`Apps/Dau/CLAUDE.md`](Apps/Dau/CLAUDE.md), đọc trước mọi thay đổi giao diện, kể cả trang web.
 - **Hướng dẫn bấm cho người bảo trì:** dùng đúng nhãn macOS đang hiện trên máy họ (đã thấy trên màn hình hoặc ảnh chụp); nhãn nào chưa kiểm thì nói rõ.
-- **Repo là công khai:** ghi quyết định và yêu cầu bằng lời trung tính, không trích lời, giọng hay nhận xét của người bảo trì. Không ghi máy nào ở đâu hay của ai, tên máy, tên tài khoản hay nơi làm việc; các máy phát triển gọi theo chip (máy M1, máy M3 Max). Nhận xét về cách agent làm việc không ghi vào repo. Log và bản ghi thô của lượt đo, chẩn đoán hay chạy thử (log perf, byte thô, ảnh chụp, chữ đọc lại) không đưa lên repo, kể cả khi đã lọc hết thông tin cá nhân: chúng ở `build/` (git bỏ qua) và dọn theo luật dọn dẹp; repo chỉ giữ kết luận, số đo đã tổng hợp và lệnh để chạy lại.
+- **Repo là công khai:** ghi quyết định và yêu cầu bằng lời trung tính, không trích lời, giọng hay nhận xét của người bảo trì. Không ghi máy nào ở đâu hay của ai, tên máy, tên tài khoản hay nơi làm việc; các máy phát triển gọi theo chip (máy M1, máy M3 Max). Nhận xét về cách agent làm việc không ghi vào repo mà ghi vào auto memory của máy (`~/.claude/projects/<dự án>/memory/`). Log và bản ghi thô của lượt đo, chẩn đoán hay chạy thử (log perf, byte thô, ảnh chụp, chữ đọc lại) không đưa lên repo, kể cả khi đã lọc hết thông tin cá nhân: chúng ở `build/` (git bỏ qua) và dọn theo luật dọn dẹp; repo chỉ giữ kết luận, số đo đã tổng hợp và lệnh để chạy lại.
 - **Sửa commit chưa push thì gộp vào nó** (`git commit --fixup` rồi `git rebase --autosquash` hoặc `git reset --soft` khi là các commit cuối), không thêm commit "sửa lại"; lịch sử không giữ câu sai đã sửa trước khi push. Trước mỗi lần push, xem `git log origin/main..` và chỉ gộp commit sửa commit khác; các thay đổi khác mục đích giữ riêng. Không bao giờ viết lại `main` đã push (lý do: `docs/internal/Releasing.md`, đoạn "Số build").
 - **Commit khi subagent đang chạy:** dùng `git commit --only <paths>` để không cuốn theo file subagent đã stage; dặn subagent làm như vậy.
 

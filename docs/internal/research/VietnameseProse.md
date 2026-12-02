@@ -231,7 +231,7 @@ rg -N --no-filename . docs/internal/research -g '*.md' > $D/research
 rg -N --no-filename . docs/internal/history -g '*.md' > $D/history
 for f in docs/canvas/src/*.dc.html; do sed -E 's/<[^>]*>/ /g' $f; done | rg '[à-ỹđ]' > $D/canvas
 jq -r '.strings[] | .localizations.vi.stringUnit.value // empty' Apps/Dau/Resources/Localizable.xcstrings > $D/xcs
-cat CLAUDE.md docs/CLAUDE.md scripts/CLAUDE.md Apps/Dau/CLAUDE.md > $D/claudemd
+cat CLAUDE.md docs/CLAUDE.md scripts/CLAUDE.md Apps/Dau/CLAUDE.md docs/internal/CodeComments.md > $D/claudemd
 # Đếm một biểu thức P trên một nhóm G:
 rg --pcre2 -o -- "$P" $D/$G | wc -l
 ```

@@ -43,7 +43,7 @@ Read lean, following the "Ngữ cảnh gọn" (Lean context) rule of the root `C
 5. For work that needs a real app run, note the installed Dấu build (`scripts/dev/dau-version.sh`) and the target app's version, because the "Tái hiện trên mã mới nhất" (Reproduce on the latest code) rule compares against them.
 6. Read code only to learn the names of the types, functions, files and scripts this work touches. Do not design the fix at this step.
 
-When the request touches many areas and the reading is too broad, hand steps 3 and 5 to the `Explore` subagent (haiku model), telling it to return only paths, section names and one sentence per finding.
+When the request touches many areas and the reading is too broad, hand steps 3 and 5 to the `Explore` subagent (haiku model), telling it to return only paths, section names and one sentence per finding. Explore starts without `CLAUDE.md`, so the brief itself says to search with `git grep` and never inside `.claude/worktrees/`.
 
 ## 3. Challenge the request
 
