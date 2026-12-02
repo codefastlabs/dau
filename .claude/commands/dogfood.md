@@ -73,9 +73,9 @@ Tooling: keys are sent with `osascript` (System Events `keystroke`, `key code`),
 
 Know the limits of the method: keys from System Events are not quite keys from a keyboard; screenshots do not see text that flickers between two captures. Record these limits next to the related observation.
 
-## Cleaning up
+## Putting the machine back
 
-As in CLAUDE.md, "Dọn sau mỗi lần chạy": delete the typed text, close windows without saving (in Notes delete the note, in Mail choose "Don't Save"), restore the clipboard and the input source, return Dấu's per-app rule list to how it was before the run, delete `build/dogfood/` after copying out what needs to be kept, then return the input method and the `defaults` keys containing `Dau` to exactly what was recorded in step 1 if this run changed them. Tell the maintainer at the start, at the end, and what was cleaned up.
+Right after the typing, as in CLAUDE.md, "Dọn sau mỗi lần chạy": delete the typed text, close windows without saving (in Notes delete the note, in Mail choose "Don't Save"), restore the clipboard and the input source, return Dấu's per-app rule list to how it was before the run, then return the input method and the `defaults` keys containing `Dau` to exactly what was recorded in step 1 if this run changed them. Keep `build/dogfood/` for now: "After the typing run" still needs its screenshots, `plan.md` and `keys.log`. Tell the maintainer at the start, at the end, and what was cleaned up.
 
 ## After the typing run
 
@@ -84,3 +84,7 @@ As in CLAUDE.md, "Dọn sau mỗi lần chạy": delete the typed text, close wi
 3. A row that is reproducible and where Apple's Telex gives the right result: reproduce offline first (an engine test with that key sequence), and if that is not possible, one `typing/run.sh --keys … --expect …` command; then propose a fix (CLAUDE.md, "Sửa lỗi trước, đường lui sau" (Fix first, fallback after)), checking against `docs/Decisions.md`.
 4. A row that is correct behavior according to a decision but still annoying: state that decision and propose to the maintainer; do not edit `Decisions.md` yourself.
 5. Any typing action that appears many times and that `typing/run.sh --keys` cannot yet express (double-click, ⌥⌫, ⌘Z, paste, switching app) goes into the proposal; do not build tooling before there is a bug that needs it.
+
+## Deleting the evidence
+
+Delete `build/dogfood/` last, only once every observation in the table has been checked against its screenshot or read-back text, and the table and the key sequences of the rows worth following are in the milestone log. An observation whose screenshot or text could not be read is recorded as "not measured", not filled in from memory (CLAUDE.md, "Thiếu bằng chứng thì nói là thiếu").
