@@ -104,9 +104,9 @@ Mọi script in ra terminal bằng tiếng Việt, qua các hàm của `scripts/
 Script người bảo trì tự chạy trong Terminal, chạy lâu và qua vài bước dài, chia lần chạy thành các bước bằng `log_plan` và `log_phase`. Hiện có `dev/install-app.sh`, `dev/doctor.sh`, `dev/clean-dau.sh` và `release/build-release.sh`; `dev/dau-version.sh` chạy dưới một giây nhưng cũng in theo các hàng, khung và danh sách việc này ở terminal, còn bảng cũ giữ cho chế độ dòng thường. Ở `doctor.sh`, mỗi khu vực kiểm là một bước. Ở `clean-dau.sh`, mỗi nhóm dấu vết là một bước (`log_phase_info`) với số mục tìm thấy và việc `--yes` sẽ làm; `--list` in từng đường dẫn cả khi chạy trong terminal. Mỗi bước kết thúc bằng một dòng kết quả kèm thời gian, và lần chạy kết thúc bằng `log_receipt`:
 
 ```
- Dấu  0.1.0  bac2a80 · Release · universal → /Applications
+ Dấu  0.1.0  e84e60a · Release · universal → /Applications
 ────────────────────────────────────────────────────────────
-✓ Build        Dau.app Release, commit bac2a80        22 giây
+✓ Build        Dau.app Release, commit e84e60a        22 giây
 ✓ Kiểm         chữ ký hợp lệ · universal (D1) · …      1 giây
 ✓ Cài          bản cũ → Thùng rác, bản mới đã đăng…    0 giây
 ✓ Bộ gõ        đã thay bộ gõ đã cài bằng bản nằm…      2 giây
