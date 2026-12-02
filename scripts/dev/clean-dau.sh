@@ -420,10 +420,10 @@ done
 step_end $before "khoá đã xoá"
 
 reinstall=("next|Cài lại để thử: scripts/dev/install-app.sh, rồi mở Dấu và bấm \"Bật Dấu\"" \
-  "info|  Không cần đăng xuất: lần bật xoá bộ đệm của mọi app trước khi đăng ký (D37).")
+  "info|Không cần đăng xuất: lần bật xoá bộ đệm của mọi app trước khi đăng ký (D37).")
 undo=()
-[[ -n $backup_dir ]] && undo+=("info|Sao lưu nguồn đầu vào:" "info|  $backup_dir")
-(( ${#trashed_names} )) && undo+=("info|Vừa vào Thùng rác: ${(j:, :)trashed_names}" "info|  Put Back để lấy lại; dọn Thùng rác nếu muốn.")
+[[ -n $backup_dir ]] && undo+=("info|Sao lưu nguồn đầu vào:" "info|$backup_dir")
+(( ${#trashed_names} )) && undo+=("info|Vừa vào Thùng rác: ${(j:, :)trashed_names}" "info|Put Back để lấy lại; dọn Thùng rác nếu muốn.")
 if (( unremoved )); then
   log_receipt "Chưa xoá hết" "warn|Còn $unremoved mục --yes không xoá được" \
     "next|Làm tay ${#manual} việc liệt kê bên dưới, rồi chạy lại để kiểm" $undo $reinstall
