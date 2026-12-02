@@ -3,7 +3,10 @@
 # Side effects: none
 #
 # Usage:
-#   scripts/dev/dau-version.sh             the table below
+#   scripts/dev/dau-version.sh             in a terminal: one row per bundle, the process and the
+#                                          signing certificate, the verdict in a box and what to do
+#                                          under it (scripts/README.md, "Bảng các bước"); piped or
+#                                          for an assistant: the table below, unchanged
 #   scripts/dev/dau-version.sh --summary   for scripts/dev/install-app.sh: one "KIND|TEXT" line per
 #                                          finding (KIND: ok, warn, info), no table; a Debug build
 #                                          installed on purpose is info, not warn
@@ -36,8 +39,6 @@ case ${1-} in
   -h|--help) log_usage "$0"; exit 0 ;;
   *) log_die 2 "Tham số không hợp lệ: $1 (dùng: dau-version.sh [--summary])" ;;
 esac
-row() { (( summary )) || print -r -- "$1"; }    # a line of the table
-item() { (( summary )) && print -r -- "$1|$2"; return 0; }   # a finding of --summary
 im="$HOME/Library/Input Methods/DauInputMethod.app"
 app="$root/build/DerivedData.noindex/Build/Products/Debug/Dau.app"
 host="/Applications/Dau.app"
@@ -58,40 +59,24 @@ signature_of() { # bundle -> "hợp lệ, Team X" or the codesign error
   fi
 }
 
+# --- What is there --------------------------------------------------------------------------------
 head=$(git -C "$root" rev-parse --short=7 HEAD 2>/dev/null)
 [[ -n $(git -C "$root" status --porcelain --untracked-files=no 2>/dev/null) ]] && head+="+"
-row "Repo:              $head"
-
+im_commit='' im_cfg='' im_signature='' host_commit='' host_cfg='' host_signature='' app_commit=''
 if [[ -d $im ]]; then
-  im_signature=$(signature_of "$im")
-  row "Bộ gõ đã cài:      $(commit_of "$im") · $(bundle_config "$im")  (ghi lúc $(stat -f '%Sm' "$im/Contents/MacOS/DauInputMethod"))"
-  row "  chữ ký:          $im_signature"
-  if [[ $im_signature == hợp* ]]; then
-    item ok "Bộ gõ đã cài: $(commit_of "$im") · $(bundle_config "$im"), chữ ký $im_signature"
-  else
-    item warn "Bộ gõ đã cài: $(commit_of "$im"), chữ ký $im_signature"
-  fi
-else
-  row "Bộ gõ đã cài:      chưa cài"
-  item warn "Bộ gõ chưa cài trên tài khoản này"
+  im_commit=$(commit_of "$im") im_cfg=$(bundle_config "$im") im_signature=$(signature_of "$im")
+  im_written=$(stat -f %m "$im/Contents/MacOS/DauInputMethod")
 fi
 if [[ -d $host ]]; then
-  row "Dấu.app (/Applications): $(commit_of "$host") · $(bundle_config "$host")"
-  row "  chữ ký:          $(signature_of "$host")"
-  # The app replaces the installed input method with its own at launch (D37): differing
-  # commits mean the app has not been opened since it was installed.
-  if [[ -d $im && $(commit_of "$host") != $(commit_of "$im") ]]; then
-    if (( summary )); then
-      item warn "Dấu.app ($(commit_of "$host")) khác bộ gõ đã cài ($(commit_of "$im")): mở Dấu.app một lần để nó thay bộ gõ"
-    else
-      log_warn "Dấu.app ($(commit_of "$host")) khác bộ gõ đã cài ($(commit_of "$im"))"
-      log_hint "mở Dấu.app một lần để nó thay bộ gõ đã cài"
-    fi
-  fi
+  host_commit=$(commit_of "$host") host_cfg=$(bundle_config "$host") host_signature=$(signature_of "$host")
 fi
+# The app replaces the installed input method with its own at launch (D37): differing
+# commits mean the app has not been opened since it was installed.
+differ=0
+[[ -n $im_commit && -n $host_commit && $host_commit != $im_commit ]] && differ=1
 # Whether the installed build is the latest of main: the block below, not HEAD (a branch or
 # uncommitted changes are not the day-to-day build).
-[[ -d $app ]] && row "Dấu.app (Debug):   $(commit_of "$app")"
+[[ -d $app ]] && app_commit=$(commit_of "$app")
 
 # --- Is the day-to-day build the latest? -------------------------------------------------------
 # The answer to "bản dùng hằng ngày đã mới nhất chưa": the installed input method against ref
@@ -161,27 +146,66 @@ latest_verdict() { # prints "ok|<reason>", "reinstall|<reason>" or "unknown|<rea
   fi
 }
 verdict=$(latest_verdict)
-if (( summary )); then
-  if [[ ${verdict%%|*} == ok ]]; then
-    item ok "mới nhất: ${verdict#*|}"
-  elif [[ -d $im && $(bundle_config "$im") == Debug ]]; then
-    # A Debug build is installed on purpose (a measurement, a day of trying it out).
-    item info "không phải bản dùng hằng ngày: ${verdict#*|}"
-  else
-    item warn "cần cài lại: ${verdict#*|}"
-  fi
-else
-  case ${verdict%%|*} in
-    ok) log_ok "mới nhất: ${verdict#*|}" ;;
-    reinstall) log_warn "cần cài lại: ${verdict#*|}"; log_hint "$reinstall_cmd" ;;
-    *) log_warn "không rõ bản dùng hằng ngày đã mới nhất chưa: ${verdict#*|}"; log_hint "$reinstall_cmd" ;;
-  esac
-fi
+verdict_kind=${verdict%%|*} verdict_text=${verdict#*|}
 
 # Apple Development identities: valid, or why not (revoked, expired).
 # find-identity prints "Matching identities" then "Valid identities only": keep the first list.
-if (( ! summary )); then
-  ids=$(security find-identity -p codesigning 2>/dev/null | sed '/Valid identities only/q' | grep -E '^ +[0-9]+\) .*"Apple Development' | sed -E 's/^ +[0-9]+\) [0-9A-F]+ //')
+ids=$(security find-identity -p codesigning 2>/dev/null | sed '/Valid identities only/q' | grep -E '^ +[0-9]+\) .*"Apple Development' | sed -E 's/^ +[0-9]+\) [0-9A-F]+ //')
+
+# The input method process: none, ok (started after the installed bundle was written), old or
+# unknown (start time not readable: never claim an old build runs then).
+pid=$(pgrep -f "Input Methods/DauInputMethod.app/Contents/MacOS/DauInputMethod" | head -1)
+proc=none
+if [[ -n $pid && -d $im ]]; then
+  started=$(date -j -f "%a %b %d %T %Y" "$(ps -o lstart= -p $pid | sed 's/  */ /g; s/^ //; s/ $//')" +%s 2>/dev/null)
+  if [[ -z $started ]]; then proc=unknown
+  elif (( started >= im_written )); then proc=ok
+  else proc=old; fi
+fi
+
+# --- --summary: one finding per line, for install-app.sh and doctor.sh ----------------------------
+if (( summary )); then
+  if [[ -z $im_commit ]]; then print -r -- "warn|Bộ gõ chưa cài trên tài khoản này"
+  elif [[ $im_signature == hợp* ]]; then print -r -- "ok|Bộ gõ đã cài: $im_commit · $im_cfg, chữ ký $im_signature"
+  else print -r -- "warn|Bộ gõ đã cài: $im_commit, chữ ký $im_signature"; fi
+  (( differ )) && print -r -- "warn|Dấu.app ($host_commit) khác bộ gõ đã cài ($im_commit): mở Dấu.app một lần để nó thay bộ gõ"
+  if [[ $verdict_kind == ok ]]; then print -r -- "ok|mới nhất: $verdict_text"
+  # A Debug build is installed on purpose (a measurement, a day of trying it out).
+  elif [[ $im_cfg == Debug ]]; then print -r -- "info|không phải bản dùng hằng ngày: $verdict_text"
+  else print -r -- "warn|cần cài lại: $verdict_text"; fi
+  case $proc in
+    none) [[ -z $pid ]] && print -r -- "info|Tiến trình bộ gõ chưa chạy: macOS mở nó khi gõ phím với nguồn Dấu" ;;
+    ok) print -r -- "ok|Tiến trình bộ gõ pid $pid chạy bản đã cài" ;;
+    old) print -r -- "warn|Tiến trình bộ gõ pid $pid chạy bản CŨ: chuyển nguồn đầu vào ra rồi vào lại Dấu" ;;
+    unknown) print -r -- "warn|Tiến trình bộ gõ pid $pid: không xác định bản nào (không đọc được giờ khởi động)" ;;
+  esac
+  exit 0
+fi
+
+# --- Plain output: the table, read by assistants and /dogfood -------------------------------------
+reinstall_cmd="trên main, cây sạch: git pull --ff-only rồi scripts/dev/install-app.sh"
+if (( ! DAU_LOG_LIVE )); then
+  print -r -- "Repo:              $head"
+  if [[ -n $im_commit ]]; then
+    print -r -- "Bộ gõ đã cài:      $im_commit · $im_cfg  (ghi lúc $(stat -f '%Sm' "$im/Contents/MacOS/DauInputMethod"))"
+    print -r -- "  chữ ký:          $im_signature"
+  else
+    print -r -- "Bộ gõ đã cài:      chưa cài"
+  fi
+  if [[ -n $host_commit ]]; then
+    print -r -- "Dấu.app (/Applications): $host_commit · $host_cfg"
+    print -r -- "  chữ ký:          $host_signature"
+    if (( differ )); then
+      log_warn "Dấu.app ($host_commit) khác bộ gõ đã cài ($im_commit)"
+      log_hint "mở Dấu.app một lần để nó thay bộ gõ đã cài"
+    fi
+  fi
+  [[ -n $app_commit ]] && print -r -- "Dấu.app (Debug):   $app_commit"
+  case $verdict_kind in
+    ok) log_ok "mới nhất: $verdict_text" ;;
+    reinstall) log_warn "cần cài lại: $verdict_text"; log_hint "$reinstall_cmd" ;;
+    *) log_warn "không rõ bản dùng hằng ngày đã mới nhất chưa: $verdict_text"; log_hint "$reinstall_cmd" ;;
+  esac
   if [[ -z $ids ]]; then
     print -r -- "Chứng chỉ ký:      không có \"Apple Development\" trong keychain"
   else
@@ -190,27 +214,119 @@ if (( ! summary )); then
       if [[ $l == *CSSMERR* ]]; then print -r -- "  KHÔNG dùng được: $l"; else print -r -- "  dùng được:       $l"; fi
     done
   fi
+  if [[ -z $pid ]]; then
+    print -r -- "Tiến trình bộ gõ:  chưa chạy (macOS mở khi gõ phím với nguồn Dấu)"
+  else
+    case $proc in
+      unknown) print -r -- "Tiến trình bộ gõ:  pid $pid, không xác định bản nào (không đọc được giờ khởi động)" ;;
+      ok) print -r -- "Tiến trình bộ gõ:  pid $pid, chạy bản đã cài" ;;
+      old)
+        print -r -- "Tiến trình bộ gõ:  pid $pid, đang chạy bản CŨ"
+        log_warn "Tiến trình bộ gõ đang chạy bản CŨ (khởi động trước lúc bản đã cài được ghi)"
+        log_hint "chuyển nguồn đầu vào ra rồi vào lại Dấu"
+        ;;
+    esac
+  fi
+  exit 0
 fi
 
-pid=$(pgrep -f "Input Methods/DauInputMethod.app/Contents/MacOS/DauInputMethod" | head -1)
-if [[ -z $pid ]]; then
-  row "Tiến trình bộ gõ:  chưa chạy (macOS mở khi gõ phím với nguồn Dấu)"
-  item info "Tiến trình bộ gõ chưa chạy: macOS mở nó khi gõ phím với nguồn Dấu"
-elif [[ -d $im ]]; then
-  started=$(date -j -f "%a %b %d %T %Y" "$(ps -o lstart= -p $pid | sed 's/  */ /g; s/^ //; s/ $//')" +%s 2>/dev/null)
-  written=$(stat -f %m "$im/Contents/MacOS/DauInputMethod")
-  if [[ -z $started ]]; then
-    # Never claim an old build runs when the start time could not be parsed.
-    row "Tiến trình bộ gõ:  pid $pid, không xác định bản nào (không đọc được giờ khởi động)"
-    item warn "Tiến trình bộ gõ pid $pid: không xác định bản nào (không đọc được giờ khởi động)"
-  elif (( started >= written )); then
-    row "Tiến trình bộ gõ:  pid $pid, chạy bản đã cài"
-    item ok "Tiến trình bộ gõ pid $pid chạy bản đã cài"
-  elif (( summary )); then
-    item warn "Tiến trình bộ gõ pid $pid chạy bản CŨ: chuyển nguồn đầu vào ra rồi vào lại Dấu"
+# --- Live view ------------------------------------------------------------------------------------
+when() { # epoch -> "09:49 hôm nay" or "01/12 09:49"
+  if [[ $(strftime %F $1) == $(strftime %F $EPOCHSECONDS) ]]; then strftime '%H:%M hôm nay' $1
+  else strftime '%d/%m %H:%M' $1; fi
+}
+signature_short() { # "hợp lệ, Team X" -> "hợp lệ · X"; an invalid one -> "KHÔNG hợp lệ"
+  if [[ $1 == hợp* ]]; then print -r -- "hợp lệ · ${1#*Team }"; else print -r -- "KHÔNG hợp lệ"; fi
+}
+todo=()
+open_app="Mở Dấu.app một lần để nó thay bộ gõ đã cài bằng bản của nó|open /Applications/Dau.app"
+reinstall_todo="Cài bản dùng hằng ngày của main (cây sạch)|git pull --ff-only && scripts/dev/install-app.sh"
+
+log_plan "Bộ gõ đã cài" Dấu.app "Bản Debug" "Tiến trình" "Chứng chỉ"
+log_title "phiên bản" "repo $head · $(git -C "$root" branch --show-current 2>/dev/null)"
+
+log_phase "Bộ gõ đã cài"
+if [[ -z $im_commit ]]; then
+  log_phase_warn "chưa cài trên tài khoản này" " "
+  todo+=("Lần cài đầu do bạn bấm (N4): mở Dấu rồi bấm \"Bật Dấu\"|open /Applications/Dau.app")
+else
+  im_text="$im_commit · $im_cfg · ghi $(when $im_written)"
+  if [[ $im_signature != hợp* ]]; then
+    log_phase_fail "$im_text" "$(signature_short "$im_signature")"
+    log_detail "${im_signature#*: }"
+  elif [[ $verdict_kind == ok ]]; then log_phase_ok "$im_text" "$(signature_short "$im_signature")"
+  elif [[ $im_cfg == Debug ]]; then log_phase_info "$im_text" "$(signature_short "$im_signature")"
+  else log_phase_warn "$im_text" "$(signature_short "$im_signature")"; fi
+fi
+
+log_phase Dấu.app
+if [[ -z $host_commit ]]; then
+  log_phase_skip "chưa có trong /Applications"
+else
+  host_text="$host_commit · $host_cfg · /Applications"
+  if [[ $host_signature != hợp* ]]; then
+    log_phase_fail "$host_text" "$(signature_short "$host_signature")"
+    log_detail "${host_signature#*: }"
+  elif (( differ )); then
+    log_phase_warn "$host_text" "$(signature_short "$host_signature")"
+    log_warn "Dấu.app khác bộ gõ đã cài: app chưa được mở từ lúc cài"
+    todo+=("$open_app")
   else
-    print -r -- "Tiến trình bộ gõ:  pid $pid, đang chạy bản CŨ"
-    log_warn "Tiến trình bộ gõ đang chạy bản CŨ (khởi động trước lúc bản đã cài được ghi)"
-    log_hint "chuyển nguồn đầu vào ra rồi vào lại Dấu"
+    log_phase_ok "$host_text" "$(signature_short "$host_signature")"
   fi
 fi
+
+log_phase "Bản Debug"
+if [[ -n $app_commit ]]; then log_phase_skip "$app_commit · build/DerivedData.noindex · không cài"
+else log_phase_skip "chưa build"; fi
+
+log_phase "Tiến trình"
+case $proc in
+  ok) log_phase_ok "pid $pid chạy bản đã cài" " " ;;
+  old)
+    log_phase_warn "pid $pid chạy bản CŨ (khởi động trước lúc ghi bản đã cài)" " "
+    todo+=("Bộ gõ đang chạy bản cũ: chuyển nguồn đầu vào ra rồi vào lại Dấu|menu nguồn đầu vào trên thanh menu")
+    ;;
+  unknown) log_phase_warn "pid $pid, không đọc được giờ khởi động" " " ;;
+  none)
+    if [[ -n $pid ]]; then log_phase_warn "pid $pid nhưng bộ gõ chưa cài" " "
+    else log_phase_ok "chưa chạy · macOS mở khi gõ phím với nguồn Dấu" " "; fi
+    ;;
+esac
+
+log_phase "Chứng chỉ"
+# The name without the account e-mail: a screenshot of this view does not carry it.
+certs=() revoked=0
+for l in ${(f)ids}; do
+  name=${${l#\"}%%\"*}
+  [[ $name == *"("*")" ]] && name="Apple Development (${${name##*\(}%\)})"
+  if [[ $l == *CSSMERR* ]]; then certs+=("$name bị thu hồi"); revoked=1; else certs+=("$name"); fi
+done
+cert_fix="Chứng chỉ không dùng được: xem cách xử lý|docs/internal/Troubleshooting.md, \"Chữ ký bị thu hồi khi dùng một Apple ID trên hai máy Mac\""
+if (( ! ${#certs} )); then
+  log_phase_warn "không có \"Apple Development\" trong keychain" " "
+  todo+=("$cert_fix")
+elif (( revoked )); then
+  log_phase_fail "${(j: · :)certs}" " "
+  todo+=("$cert_fix")
+else
+  log_phase_ok "${(j: · :)certs} · dùng được" " "
+fi
+
+# The verdict: "<what>; <toolchain>" or "<what>: <files>" split into two lines.
+first=${verdict_text%%; *} rest=${verdict_text#*; }
+[[ $rest == $verdict_text ]] && rest=''
+if [[ $verdict_kind == ok ]]; then
+  log_receipt "Mới nhất" "ok|${(C)first[1]}${first[2,-1]}" ${rest:+"info|$rest"}
+elif [[ $im_cfg == Debug ]]; then
+  log_receipt "Không phải bản dùng hằng ngày" "info|$verdict_text"
+  todo+=("Khi xong lượt đo, trả về bản dùng hằng ngày|scripts/dev/install-app.sh --no-build")
+else
+  title="Cần cài lại"
+  [[ $verdict_kind == unknown ]] && title="Không rõ đã mới nhất chưa"
+  files=${verdict_text#*: }
+  [[ $files == $verdict_text ]] && files=''
+  log_receipt "$title" "warn|${verdict_text%%: *}" ${files:+"info|$files"}
+  todo+=("$reinstall_todo")
+fi
+log_todo "Cần làm · ${#todo} việc" $todo

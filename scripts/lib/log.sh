@@ -19,9 +19,9 @@
 #   log_title TEXT DETAIL the header line of the live view; nothing in plain output
 #   log_phase NAME [TEXT] a phase starts; plain output: "==> NAME · TEXT"
 #   log_phase_status TEXT what the running phase does now (live view only)
-#   log_phase_ok|warn|fail|skip TEXT
-#                         the phase ends, with one line of result and its duration (skip: a dim
-#                         row without duration, TEXT says why)
+#   log_phase_ok|warn|fail|skip TEXT [RIGHT]
+#                         the phase ends, with one line of result and its duration, or RIGHT in
+#                         that column in the live view (skip: a dim row without it, TEXT says why)
 #   log_phase_info TEXT [RIGHT]
 #                         the phase found something and changed nothing (a listing); RIGHT replaces
 #                         the duration, e.g. what a later step will do with it
@@ -205,15 +205,15 @@ log_phase_status() { # text
 }
 
 _dau_phase_end() { # ok|warn|fail|skip text
-  local kind=$1 text=$2 took   # info takes a third argument: the right column
+  local kind=$1 text=$2 took   # a third argument replaces the duration in the right column
   local -F secs=$(( EPOCHREALTIME - _dau_phase_t0 ))
   took=$(log_duration $secs)
   if (( DAU_LOG_LIVE )); then
     _dau_spin_stop
     case $kind in
-      ok)   _dau_row 32 ✓ "$_dau_phase" "$text" "$took" ;;
-      warn) _dau_row '1;33' ! "$_dau_phase" "$text" "$took" ;;
-      fail) _dau_row '1;31' ✗ "$_dau_phase" "$text" "$took" ;;
+      ok)   _dau_row 32 ✓ "$_dau_phase" "$text" "${3:-$took}" ;;
+      warn) _dau_row '1;33' ! "$_dau_phase" "$text" "${3:-$took}" ;;
+      fail) _dau_row '1;31' ✗ "$_dau_phase" "$text" "${3:-$took}" ;;
       skip) _dau_row 2 · "$_dau_phase" "$text" "" ;;
       info) _dau_row '1;34' • "$_dau_phase" "$text" "${3:-$took}" ;;
     esac
@@ -236,16 +236,17 @@ _dau_phase_end() { # ok|warn|fail|skip text
   esac
   return 0
 }
-log_phase_ok()   { _dau_phase_end ok "$1"; }
-log_phase_warn() { _dau_phase_end warn "$1"; }
-log_phase_fail() { _dau_phase_end fail "$1"; }
+log_phase_ok()   { _dau_phase_end ok "$1" "${2-}"; }
+log_phase_warn() { _dau_phase_end warn "$1" "${2-}"; }
+log_phase_fail() { _dau_phase_end fail "$1" "${2-}"; }
 log_phase_skip() { _dau_phase_end skip "$1"; }
 log_phase_info() { _dau_phase_end info "$1" "${2-}"; }
 
 _dau_time_bar() { # the phases as one bar, each as wide as its share of the time
   local -F total=0 s
   for s in $_dau_done_secs; do (( total += s )); done
-  (( total > 0 )) || return 0
+  # A run under two seconds has nothing to show in a bar.
+  (( EPOCHREALTIME - DAU_LOG_START >= 2 && total > 0 )) || return 0
   local -i room=$(( _dau_cols - 14 )) w i
   local bar='' e=$_dau_e
   local -a colors=(34 36)
