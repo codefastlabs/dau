@@ -8,6 +8,7 @@ Vì sao thay tại chỗ hỏng trong Ghostty và terminal dựng bằng xterm.j
 - **Gạch chân đúng ở cả hai loại terminal:** Ghostty (zsh, vim; mục 1) và terminal tích hợp của VS Code, kể cả trình soạn thảo cùng cửa sổ khi chuyển ô (mục 2, cuối phần đo trên VS Code). Telex của Apple, cũng là gạch chân, đúng ở cả hai.
 - **Vì sao bỏ cách gửi ký tự xoá:** ở Ghostty nó chỉ đúng từ từ thứ hai, thứ ba sau mỗi lần chuyển vào app; lệnh thật thường ngắn, nên trong shell thật dùng hằng ngày gần như luôn sai ([`docs/internal/history/ResearchLog.md`](../history/ResearchLog.md) mục 4). Ở xterm.js nó không bật được vì ký tự xoá lọt vào trình soạn thảo cùng view (cùng mục đó). Tất cả tốn khoảng 2 600 dòng mã và test.
 - **Ghostty nuốt Return ngay sau từ gạch chân**, cả với Telex của Apple: lỗi của Ghostty (mục 1).
+- **Muốn Ghostty gõ đúng khi thay tại chỗ thì phải mở lại D43.** Qua InputMethodKit chỉ còn cách gửi ký tự xoá, vì phần nhập liệu của Ghostty `main` ngày 01/12/2026 vẫn bỏ qua vùng thay. Các hướng đã xét nằm ở mục 5.
 - **Gạch chân không sửa được dấu cho từ đã chốt** (⌫ về từ cũ, ← vào giữa từ), giống Telex của Apple. Bật gạch chân cho app mà terminal chỉ là một ô (VS Code, Cursor, app Claude) thì mọi ô của app đó mất D20 (mục 3); vì vậy các app này không mang nhãn vì terminal.
 - **Terminal trong app Claude chưa đo.** Theo bundle Claude.app 5.1231.2 (đọc 12/11/2026; bản hiện có 5.11492.5, cùng Electron và Chromium), terminal dùng xterm.js 5.x trong Electron 45.2.1 (Chromium 156) với cùng logic nhập liệu như mục 2. Không đo tự động được vì app Claude là nơi chạy công cụ điều khiển phiên đo.
 
@@ -19,6 +20,7 @@ Cơ chế (mã Ghostty 1.4.0; phần IME không đổi ở `main` 69722b9 ngày 
 - `attributedSubstring` trả chữ đang bôi đen bất kể vùng hỏi, không bôi đen thì không trả gì. Vì vậy lần đọc kiểm chứng của D43 cũ không bác được Ghostty.
 - Chữ bộ gõ đưa **trong lúc** Ghostty xử lý phím mà bắt đầu bằng ký tự điều khiển bị bỏ (`String.keyEventText`). Chữ đưa **sau** đó đi đường khác (`committedTextAction`) và giữ nguyên DEL.
 - Sau khi chốt chữ gạch chân, Ghostty chỉ gửi lại ↑ ↓ → (và ← có phím bổ trợ); Return, Tab, Esc, ← thường, ⌃C bị nuốt (`shouldReplayCommittedPreeditKey`). Đó là khi bộ gõ chốt chữ rồi để phím đi tiếp: AppKit gọi `doCommand(by:)`, Ghostty bỏ qua lệnh đó. PR #15048 và #14272 tả đúng lỗi này với IME tiếng Hàn. PR #14272 bị đóng tự động vì tác giả chưa được Ghostty duyệt cho mở PR (vouch). Tác giả của #15048 tự đóng PR này sau khi một người bảo trì Ghostty báo họ đang tự làm lại toàn bộ phần IME. Bản làm lại là PR #15232 (mở ngày 14/11/2026, chờ PR #15204, chưa duyệt; kiểm ngày 02/12/2026): `keyDown` theo cách của `NSTextView`, có `doCommand` thì gửi phím đi tiếp, bỏ `shouldReplayCommittedPreeditKey`. Theo mã của PR và lượt thử với IME tiếng Hàn ghi trong PR, Return sau chữ gạch chân sẽ tới shell; PR không đổi `insertText`, `selectedRange` hay `attributedSubstring`, nên không giúp thay tại chỗ. Chưa có issue hay PR nào về `replacementRange`, `selectedRange` hay tiếng Việt.
+- Theo mã `main` 69722b9 (chưa đo), khi đang có chữ gạch chân mà bộ gõ đưa chữ chốt kèm `\r` trong một `insertText` lúc Ghostty xử lý Return rồi báo đã xử lý phím, Ghostty gửi nguyên chuỗi đó xuống pty. Nhánh chốt chữ gạch chân chỉ bỏ chuỗi gồm đúng một ký tự điều khiển (`shouldSuppressComposingControlInput`), nên `\r` đưa riêng thì bị bỏ.
 
 Dấu không nhận ra riêng ô này (D43), nên thấy vị trí 0 khác vị trí nó tự theo dõi (`CursorTracker`): vài chữ đầu thì coi app là chậm (D11 (Kiểm tra ngữ cảnh), ý "App trả lời chậm", nhánh `lateGuess`) và thay có vùng thay, nên phần thay bị nối thêm; dài hơn thì `plan` báo `.mismatch`, phím đi thẳng như chữ gốc.
 
@@ -88,7 +90,22 @@ Sublime Text tự vẽ chữ nhưng trả đúng vị trí con trỏ và chữ t
 - OpenKey: Backspace giả qua event tap ([`docs/internal/research/OpenKeyNotes.md`](OpenKeyNotes.md)). goxkey bắt buộc quyền Accessibility (https://github.com/huytd/goxkey); cơ chế chi tiết không có trong phần README đã đọc.
 - Bộ gõ tiếng Việt của Apple dùng marked text; một PR không merge tả bộ gõ đó trong Ghostty giữ từ gạch chân tới ký tự ngắt từ: https://github.com/ghostty-org/ghostty/pull/12976
 - Chương trình trong terminal cũng có lỗi riêng: Claude Code làm rơi chữ với bộ gõ Backspace giả (https://github.com/anthropics/claude-code/issues/22853); lỗi Backspace của IME trong Ghostty: https://github.com/ghostty-org/ghostty/issues/7225
-- Không tìm thấy issue nào của Ghostty về `replacementRange` hay IME tiếng Việt trên macOS (tìm 10/11/2026).
+- Không tìm thấy issue nào của Ghostty về `replacementRange` hay IME tiếng Việt trên macOS (tìm 10/11/2026 và 02/12/2026).
+
+## 5. Các hướng để Ghostty gõ đúng (xét ngày 02/12/2026)
+
+Ghostty không làm theo vùng thay và không báo vị trí con trỏ (mục 1). Vì vậy qua InputMethodKit chỉ còn một cách thay tại chỗ: gửi ký tự xoá để chương trình trong terminal tự xoá chữ cũ. Bảng dưới so các hướng với quyết định hiện hành. Chưa hướng nào làm đổi D43.
+
+| Hướng | Quyết định bị chạm | Chi phí | Chỗ còn sai | Bằng chứng |
+|---|---|---|---|---|
+| 1. Giữ D43, người dùng tự bật gạch chân | Không | Không có | Chưa bật thì chữ sai từ phím đầu. Đã bật thì Return ngay sau từ đang gạch chân bị nuốt, tới khi Ghostty sửa (mục 1). | Gạch chân đúng trong zsh, vim và shell thật (mục 1; [`Compatibility.md`](../Compatibility.md) mục 5.6). |
+| 2. Gạch chân mặc định cho Ghostty | D13 (mặc định mọi app không gạch chân) | Nhỏ. Mặc định nằm trong mã dùng chung với bộ gõ để có hiệu lực ngay sau khi cập nhật; quy tắc người dùng đã đặt thắng mặc định. Trang "Ứng dụng" và artboard của nó phải sửa. | Như hướng 1 khi đã bật. | Như hướng 1. |
+| 3. Nhận Ghostty theo bundle ID, gửi ký tự xoá từ phím đầu | D43, D5 và mục "Đã cân nhắc và loại bỏ" | Lớn: dựng lại đường gửi sau phím (mã cũ ở commit d916a0d). | Return hay Tab kết thúc một từ cần khôi phục (D4) giữ từ như đang hiện. vim ở chế độ lệnh và less nhận DEL như phím thường. D20 không chạy. Hướng này dựa vào cách Ghostty xử lý phím, mà PR #15232 đang viết lại phần đó. | Cách cũ chỉ đúng từ từ thứ hai, thứ ba, vì cần vài phím mới nhận ra ô ([`ResearchLog.md`](../history/ResearchLog.md) mục 4). Bundle ID bỏ khâu nhận ra; chưa đo. |
+| 4. Góp bản sửa để Ghostty làm theo vùng thay | Không | Lớn. Ghostty phải tự theo dõi chữ bộ gõ đã gửi xuống shell. | Không có số đo. | Người mới phải được Ghostty duyệt (vouch) trước khi mở PR. Phần IME đang do một người bảo trì Ghostty làm lại, và PR IME độc lập #15048 đã không được nhận. Chưa ai bàn về vùng thay. |
+| 5. Thử PR #15232 rồi báo kết quả cho Ghostty | Không | Nhỏ. | Hướng này chỉ sửa Return, không sửa thay tại chỗ. | Chưa thử. |
+| 6. Ở chế độ gạch chân, gửi chữ chốt kèm `\r` trong một `insertText` | D5, nếu chỉ áp cho Ghostty | Nhỏ. | Áp cho mọi app thì ô chat xuống dòng thay vì gửi tin, nên hướng này chỉ dùng riêng cho Ghostty được. PR #15232 làm hướng này thừa. | Suy từ mã (mục 1), chưa đo. |
+
+Hướng 3 khác D43 cũ ở chỗ bỏ khâu nhận ra ô, nên nó chỉ sửa được lỗi sai một, hai từ đầu. Các chỗ sai còn lại của D43 cũ vẫn giữ, và đường xử lý phím thêm một nhánh riêng cho terminal.
 
 ## Giới hạn
 
