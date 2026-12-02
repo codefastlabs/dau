@@ -86,10 +86,10 @@ source "${${(%):-%x}:A:h:h}/lib/swift-tool.sh"
 # (macOS 27); other lines, including errors, pass through. Revisit if Apple removes it.
 hdiutil() { command hdiutil "$@" 2> >(grep -v 'is deprecated' >&2); }
 
-# A command whose output the live view shows only when it fails, under the phase's row; plain
-# output (CI, assistants) streams it as it always did.
+# A command whose output the live view and agent output show only when it fails; plain output
+# (CI, pipes) streams it as it always did.
 live_quiet() { # command...
-  (( DAU_LOG_LIVE )) || { "$@"; return; }
+  (( DAU_LOG_LIVE || DAU_LOG_AGENT )) || { "$@"; return; }
   local out st=0
   out=$("$@" 2>&1) || st=$?
   out=${(F)${${(f)out}:#*is deprecated*}}
@@ -242,6 +242,10 @@ if (( DAU_LOG_LIVE )); then
   mkdir -p "${archive_log:h}"
   log_phase_status "xcodebuild archive Release universal"
   _dau_xcodebuild_live "$archive_log" "${archive_cmd[@]}" || { _dau_build_errors "$archive_log" $?; log_die "Archive lỗi."; }
+elif (( DAU_LOG_AGENT )); then
+  archive_log=$DAU_ROOT/build/logs/xcodebuild-archive.log
+  mkdir -p "${archive_log:h}"
+  "${archive_cmd[@]}" >| "$archive_log" 2>&1 || { _dau_build_errors "$archive_log" $?; log_die "Archive lỗi."; }
 else
   log_detail "xcodebuild archive Release universal (DAU_OFFICIAL=$official)"
   "${archive_cmd[@]}" -quiet
@@ -559,6 +563,9 @@ if [[ -n ${GITHUB_STEP_SUMMARY-} ]]; then
   } >> "$GITHUB_STEP_SUMMARY"
 fi
 command rm -rf "$derived"
+log_facts "mode: $mode" "out: ${out#$DAU_ROOT/}" "dmg: ${dmg#$DAU_ROOT/} · $(du -h "$dmg" | cut -f1 | tr -d ' ') · sha256 $dmg_sha256" \
+  ${appcast:+"appcast: ${appcast#$DAU_ROOT/}"} ${notes:+"notes: ${notes#$DAU_ROOT/}"} \
+  "skipped: ${(j:; :)skipped}"
 if (( DAU_LOG_LIVE )); then
   products=("ok|$dmg_name · $(du -h "$dmg" | cut -f1 | tr -d ' ') · sha256 ${dmg_sha256[1,16]}…")
   extras=(${dsyms:t} checksums.json)
@@ -572,7 +579,7 @@ if (( DAU_LOG_LIVE )); then
     products+=("info|Bản không ký chỉ để kiểm quy trình: không phát cho người dùng")
   fi
   log_receipt "Sản phẩm · ${out#$DAU_ROOT/}" $products
-else
+elif (( ! DAU_LOG_AGENT )); then
   log_step "Kết quả trong ${out#$DAU_ROOT/}"
   cat "$out/summary.txt"
   (( ${#skipped} )) && log_warn "Đã bỏ qua ${#skipped} bước (liệt kê ở trên)."

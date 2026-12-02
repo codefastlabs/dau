@@ -133,7 +133,7 @@ Các luật dưới đây áp cho mọi việc trên repo. Luật nào nói về
 
 ## Lệnh thường dùng
 
-Mọi script và tác dụng phụ: [`scripts/README.md`](scripts/README.md); tuỳ chọn ghi ở đầu từng script. Mọi bộ test: [CONTRIBUTING.md](CONTRIBUTING.md), mục "Chạy test".
+Mọi script và tác dụng phụ: [`scripts/README.md`](scripts/README.md); tuỳ chọn ghi ở đầu từng script. Mọi bộ test: [CONTRIBUTING.md](CONTRIBUTING.md), mục "Chạy test". Agent chạy script thì nhận đầu ra cho agent (`scripts/README.md`, mục "Đầu ra cho agent"): đọc khối `--- tóm tắt` (trạng thái trước và sau, `restore:`, `fix:`) và dòng cuối `==> ok|warn|fail`; `scripts/dev/dau-version.sh` cho đủ dữ kiện cần ghi trước khi đổi bản cài.
 
 - `brew install xcodegen && xcodegen generate` — sinh `Dau.xcodeproj`.
 - `scripts/dev/doctor.sh` — máy thiếu gì để build, test, chạy Dấu, kèm lệnh sửa; không đổi gì trên hệ thống.

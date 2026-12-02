@@ -58,7 +58,7 @@ DO=0
 case "${1:-}" in
   "") ;;
   --yes) DO=1 ;;
-  --list) DAU_LOG_LIVE=0 ;;
+  --list) DAU_LOG_LIVE=0 DAU_LOG_AGENT=0 ;;
   -h|--help) log_usage "$0"; exit 0 ;;
   *) log_die 2 "Tham số không hợp lệ: $1 (không tham số để xem, --list để xem từng đường dẫn, --yes để xoá)" ;;
 esac
@@ -95,7 +95,9 @@ finder_path() { # path
 
 # A group of what is there ends with its count, what it holds and what --yes does with it.
 group_end() { # count summary action
-  if (( $1 && ! DAU_LOG_LIVE )); then
+  if (( $1 && DAU_LOG_AGENT )); then
+    log_phase_info "$1 · $2 → $3"   # the paths: --list
+  elif (( $1 && ! DAU_LOG_LIVE )); then
     log_phase_info ""   # plain output already lists every path
   elif (( $1 )); then
     log_phase_info "$(printf '%3d' $1)  $2" "→ $3"
@@ -228,6 +230,9 @@ if (( ! DO )); then
   else
     log_todo "Tiếp" "Xoá những gì xoá được|scripts/dev/clean-dau.sh --yes"
   fi
+  log_facts "found: ${#procs} tiến trình, ${#bundles} bundle, ${#data} mục dữ liệu, $pref_count mục nguồn đầu vào, ${#registered} đăng ký LaunchServices, ${#keys} khoá" \
+    "before_yes: ${#before_yes} việc của người bảo trì" "remove: scripts/dev/clean-dau.sh --yes (chỉ người bảo trì chạy)"
+  log_done "Chưa xoá gì"
   exit 0
 fi
 if (( selected )); then
@@ -424,7 +429,11 @@ reinstall=("next|Cài lại để thử: scripts/dev/install-app.sh, rồi mở 
 undo=()
 [[ -n $backup_dir ]] && undo+=("info|Sao lưu nguồn đầu vào:" "info|$backup_dir")
 (( ${#trashed_names} )) && undo+=("info|Vừa vào Thùng rác: ${(j:, :)trashed_names}" "info|Put Back để lấy lại; dọn Thùng rác nếu muốn.")
+clean_facts=("removed: $removed" "left: $unremoved")
+[[ -n $backup_dir ]] && clean_facts+=("backup: $backup_dir (defaults import <domain> <file> để trả lại)")
+(( ${#trashed_names} )) && clean_facts+=("trash: ${(j:, :)trashed_names} (Put Back để lấy lại)")
 if (( unremoved )); then
+  log_facts $clean_facts
   log_receipt "Chưa xoá hết" "warn|Còn $unremoved mục --yes không xoá được" \
     "next|Làm tay ${#manual} việc liệt kê bên dưới, rồi chạy lại để kiểm" $undo $reinstall
   log_todo "Cần làm tay · ${#manual} việc" $manual \
@@ -437,4 +446,5 @@ else
   (( ${#trashed_names} )) && log_detail "Dọn Thùng rác nếu muốn (vừa chuyển vào: ${(j:, :)trashed_names})."
   log_detail "${reinstall[@]#*|}"
 fi
+log_facts $clean_facts
 log_done "Đã xoá dấu vết của Dấu"

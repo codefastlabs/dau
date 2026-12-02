@@ -59,6 +59,7 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 source "$ROOT/scripts/lib/log.sh"
 source "$ROOT/scripts/lib/wait.sh"
 source "$ROOT/scripts/lib/build.sh"
+source "$ROOT/scripts/lib/bundle-config.sh"
 DERIVED="$DAU_DERIVED"
 DEST="/Applications/Dau.app"
 LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
@@ -98,6 +99,13 @@ if [[ "$CONFIG" == Release && "$BUILD_ONLY" == 0 && "$SKIP_BUILD" == 0 ]]; then
 fi
 
 head_commit="$(git -C "$ROOT" rev-parse --short=7 HEAD 2>/dev/null || true)"
+# The install before this run, for the agent output's "how to put it back".
+IM_INSTALLED="$HOME/Library/Input Methods/DauInputMethod.app"
+installed_as() { # bundle -> "<commit> · <configuration>", or empty when not there
+  [[ -f "$1/Contents/Resources/BuildCommit.txt" ]] || return 0
+  print -r -- "$(<"$1/Contents/Resources/BuildCommit.txt") · $(bundle_config "$1")"
+}
+before_im=$(installed_as "$IM_INSTALLED")
 head_label=$head_commit
 [[ -n "$(git -C "$ROOT" status --porcelain --untracked-files=no 2>/dev/null)" ]] && head_label+="+"
 version="$(dau_marketing_version)"
@@ -176,6 +184,8 @@ log_phase_ok "$checks"
 
 if [[ "$BUILD_ONLY" == 1 ]]; then
   log_receipt "Đã build, chưa cài" "ok|Dau.app $CONFIG, commit ${built_commit:-không rõ}" "info|${APP#$ROOT/}"
+  log_facts "built: ${APP#$ROOT/} · ${built_commit:-không rõ} · $CONFIG" \
+    "install_with: scripts/dev/install-app.sh${${CONFIG:#Release}:+ --debug} --no-build"
   log_done "Đã build Dấu.app"
   exit 0
 fi
@@ -297,11 +307,32 @@ log_receipt "$title" "ok|Dấu ${installed_version:-?} · ${built_commit:-?} · 
 if (( result )) || [[ -n ${(M)summary:#warn\|*} ]]; then
   if (( DAU_LOG_LIVE )); then
     log_todo "Cần làm" $summary_todo "Bản nào đã cài, của commit nào, chữ ký nào|scripts/dev/dau-version.sh"
-  else
+  elif (( ! DAU_LOG_AGENT )); then   # agent output: the facts below carry the fix
     log_step "Chi tiết: scripts/dev/dau-version.sh"
     "$ROOT/scripts/dev/dau-version.sh" || true
   fi
 fi
+# Agent output: before, after, what changed and how to put the earlier install back.
+after_im=$(installed_as "$IM_INSTALLED")
+restore="không cần: bản trước và bản sau là một"
+if [[ -z $before_im ]]; then
+  restore="trước lần chạy chưa cài bộ gõ: gỡ bằng nút \"Gỡ cài đặt\" trong Dấu nếu cần"
+elif [[ $before_im != $after_im ]]; then
+  before_cfg=${before_im##* · }
+  in_build=$(installed_as "$DERIVED/Build/Products/$before_cfg/Dau.app")
+  if [[ $in_build == $before_im ]]; then
+    restore="scripts/dev/install-app.sh${${before_cfg:#Release}:+ --debug} --no-build   (bản $before_cfg trong build/ là bản trước)"
+  else
+    restore="bản trước ($before_im) không còn trong build/ (ở đó: ${in_build:-không có}): Put Back Dau.app cũ từ Thùng rác rồi mở nó một lần, hoặc dựng lại commit ${before_im%% *}"
+  fi
+fi
+changed=("$DEST")
+(( reconcile_status == 3 )) && changed+=("${IM_INSTALLED/#$HOME/~}")
+log_facts "before: ${before_im:-chưa cài bộ gõ}" "after: ${after_im:-chưa cài bộ gõ}" \
+  "changed: ${(j:, :)changed}" \
+  ${${old_trashed:#0}:+"trash: Dau.app cũ (Put Back để lấy lại)"} \
+  "restore: $restore" ${summary_todo/#/fix: } \
+  ${${SKIP_BUILD:#1}:+"build_log: build/logs/xcodebuild-Dau-$CONFIG.log"}
 if [[ "$result" != 0 ]]; then
   log_die "$result" "Đã cài Dấu.app; bộ gõ chưa đổi (xem lỗi ở trên)."
 fi

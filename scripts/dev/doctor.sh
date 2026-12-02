@@ -42,7 +42,7 @@ area() { # name [what it checks]
 area_end() {
   [[ -n $area_name ]] || return 0
   area_result[$area_name]=$area_state
-  if (( ! DAU_LOG_LIVE )); then
+  if (( ! DAU_LOG_LIVE && ! DAU_LOG_AGENT )); then
     log_phase_ok ""   # plain output already has a line per check
   elif [[ $area_state == ok ]]; then
     log_phase_ok "${(j: · :)area_parts}"
@@ -375,6 +375,7 @@ log_receipt "$title" "${items[@]}"
 # Plain output already has each fix under its check.
 (( DAU_LOG_LIVE )) && log_todo "Cần làm · ${#todos} việc" $todos
 
+log_facts "can: $can" "todo: ${#todos} việc"
 if (( blocked )); then
   log_error "Còn mục chặn build hoặc test (dấu ✗ ở trên)."
   exit 1

@@ -31,6 +31,15 @@
 #   log_todo TITLE WHY|COMMAND...
 #                         what the user does by hand, numbered, under the box: WHY, then COMMAND
 #                         alone on its line (no box border), so it copies as is
+#   log_facts "KEY: VALUE"...
+#                         facts an assistant needs from the run (state before and after, what
+#                         changed, how to put it back), agent output only, under "--- tóm tắt"
+#
+# Output mode, chosen once: DAU_OUTPUT=live|agent|plain when set; otherwise agent for an
+# assistant's shell (CLAUDECODE or AI_AGENT set), live for a color terminal without CI, plain
+# for the rest (CI, a pipe, a file). Agent output is plain without colors, made short: a phase is
+# one line, its ✓ and detail lines are counted or shown only when it ends badly, warnings and
+# errors print at once, and the last line is "==> ok|warn|fail · …".
 #
 # Colors only when that stream is a terminal, NO_COLOR is unset (https://no-color.org)
 # and TERM is not "dumb"; the marks stay, so a log written to a file still reads and greps.
@@ -48,7 +57,7 @@ zmodload -F zsh/system p:sysparams
 typeset -gF DAU_LOG_START=${DAU_LOG_START:-$EPOCHREALTIME}
 
 _dau_log_color() { # fd -> 0 when that stream gets colors
-  [[ -z ${NO_COLOR-} && ${TERM-} != dumb && -t $1 ]]
+  (( ! ${DAU_LOG_AGENT:-0} )) && [[ -z ${NO_COLOR-} && ${TERM-} != dumb && -t $1 ]]
 }
 
 _dau_log() { # fd mark color-code indent text...
@@ -56,6 +65,10 @@ _dau_log() { # fd mark color-code indent text...
   shift 4
   if _dau_log_color $fd && [[ -n $code ]]; then on=$'\e['"${code}m"; off=$'\e[0m'; fi
   [[ $mark == '==>' ]] && _dau_gutter=0
+  case $mark in
+    '!') [[ $_dau_worst == fail ]] || _dau_worst=warn ;;
+    '✗') _dau_worst=fail ;;
+  esac
   for line in "$@"; do
     if [[ -n $mark ]]; then text="${on}${mark}${off} ${line}"; else text="${indent}${line}"; fi
     _dau_note $fd "$text" || print -r -u $fd -- "$text"
@@ -67,6 +80,13 @@ _dau_log() { # fd mark color-code indent text...
 # under the row once it ends, then printed at once until the next phase or "==>" line, all
 # behind a "│" gutter. Status 1: print the line as usual.
 _dau_note() { # fd line
+  # Agent output: a phase's ✓ and detail lines (stdout) are kept until it ends; warnings and
+  # errors (stderr) print at once, so a script stopped by set -e still shows them.
+  if (( DAU_LOG_AGENT )); then
+    [[ $1 == 1 && -n $_dau_phase && -n $_dau_notes_file ]] || return 1
+    print -r -- "$2" >> $_dau_notes_file
+    return 0
+  fi
   (( DAU_LOG_LIVE )) && [[ -t $1 ]] || return 1
   if [[ -n $_dau_phase && -n $_dau_notes_file ]]; then
     print -r -- "$2" >> $_dau_notes_file
@@ -87,8 +107,18 @@ _dau_notes_flush() { # the kept lines of the phase, under its row
 # --- Phases ------------------------------------------------------------------------------------
 # Sourced again (scripts/lib/build.sh sources this file too): keep the state of the run.
 if (( ! ${+DAU_LOG_LIVE} )); then
-  typeset -gi DAU_LOG_LIVE=0
-  [[ -z ${CI-} ]] && _dau_log_color 1 && DAU_LOG_LIVE=1
+  typeset -gi DAU_LOG_LIVE=0 DAU_LOG_AGENT=0
+  case ${DAU_OUTPUT-} in
+    live)  DAU_LOG_LIVE=1 ;;
+    agent) DAU_LOG_AGENT=1 ;;
+    plain) ;;
+    *)
+      if [[ -n ${CLAUDECODE-}${AI_AGENT-} ]]; then DAU_LOG_AGENT=1
+      elif [[ -z ${CI-} ]] && _dau_log_color 1; then DAU_LOG_LIVE=1; fi
+      ;;
+  esac
+  typeset -g _dau_worst=ok
+  typeset -gi _dau_done_said=0 _dau_facts_said=0
   typeset -ga _dau_plan=() _dau_done_secs=()
   typeset -g _dau_phase='' _dau_phase_text='' _dau_counter='' _dau_spin_pid=''
   typeset -gF _dau_phase_t0=0
@@ -157,7 +187,15 @@ _dau_spin_stop() { # the spinner is gone and its row cleared when this returns
 # in the live view: the row ends as stopped. Plain output already holds the error lines.
 # Subshells (the spinner, command substitutions) run this hook too, and must not.
 _dau_log_exit() {
-  (( DAU_LOG_LIVE && sysparams[pid] == _dau_main_pid )) || return 0
+  local -i st=$?
+  (( sysparams[pid] == _dau_main_pid )) || return 0
+  if (( DAU_LOG_AGENT )); then
+    [[ -n $_dau_phase ]] && _dau_phase_end fail "dừng"
+    [[ -z $_dau_notes_file ]] || rm -f -- $_dau_notes_file
+    (( _dau_done_said || st == 0 )) || print -r -- "==> fail · dừng, mã thoát $st"
+    return 0
+  fi
+  (( DAU_LOG_LIVE )) || return 0
   [[ -n $_dau_phase ]] && _dau_phase_end fail "dừng"
   [[ -z $_dau_notes_file ]] || rm -f -- $_dau_notes_file
   return 0
@@ -183,10 +221,14 @@ log_phase() { # name [text]
   _dau_phase=$1 _dau_phase_text=${2-} _dau_phase_t0=$EPOCHREALTIME _dau_counter=''
   local -i n=${_dau_plan[(ie)$1]}
   (( n <= ${#_dau_plan} )) && _dau_counter="$n/${#_dau_plan}"
-  if (( DAU_LOG_LIVE )); then
-    _dau_cols=$(_dau_width) _dau_gutter=0
+  if (( DAU_LOG_LIVE || DAU_LOG_AGENT )); then
     [[ -n $_dau_notes_file ]] || _dau_notes_file=$(mktemp "${${TMPDIR:-/tmp}%/}/dau-log.XXXXXX")
     : >| $_dau_notes_file
+  fi
+  if (( DAU_LOG_AGENT )); then
+    :   # the phase prints one line when it ends
+  elif (( DAU_LOG_LIVE )); then
+    _dau_cols=$(_dau_width) _dau_gutter=0
     _dau_spin_start
   elif [[ ${GITHUB_ACTIONS-} == true ]]; then
     # GitHub folds each phase into a group; the result line comes after it, so it shows folded.
@@ -221,6 +263,11 @@ _dau_phase_end() { # ok|warn|fail|skip text
     _dau_notes_flush
     _dau_gutter=1
   fi
+  if (( DAU_LOG_AGENT )); then
+    _dau_agent_row $kind "$text" $secs
+    _dau_phase=''
+    return 0
+  fi
   _dau_phase=''
   [[ $kind == (skip|info) ]] || _dau_done_secs+=($secs)
   (( DAU_LOG_LIVE )) && return 0
@@ -236,6 +283,31 @@ _dau_phase_end() { # ok|warn|fail|skip text
   esac
   return 0
 }
+# Agent output: one line per phase, "<mark> <name>: <text>", with how many checks passed when the
+# phase printed ✓ lines; when it ends badly, the detail lines it kept follow, indented.
+_dau_agent_row() { # kind text seconds
+  local kind=$1 text=$2 mark l
+  local -F secs=$3
+  local -a kept=()
+  [[ -s $_dau_notes_file ]] && kept=("${(@f)$(<$_dau_notes_file)}")
+  : >| $_dau_notes_file
+  local -i passed=${#${(M)kept:#✓ *}}
+  case $kind in
+    ok) mark=✓ ;; warn) mark=! ;; fail) mark=✗ ;; skip) mark=· ;; info) mark=• ;;
+  esac
+  case $kind in
+    warn) [[ $_dau_worst == fail ]] || _dau_worst=warn ;;
+    fail) _dau_worst=fail ;;
+  esac
+  (( passed > 1 && ${#kept} == passed )) && [[ $kind == ok ]] && text+="${text:+ }($passed điều kiện đạt)"
+  (( secs >= 1 )) && [[ $kind != (skip|info) ]] && text+=" · $(log_duration $secs)"
+  print -r -- "$mark $_dau_phase${text:+: $text}"
+  if [[ $kind == (warn|fail) ]]; then
+    for l in ${kept:#✓ *}; do print -r -- "    ${l#"${l%%[! ]*}"}"; done
+  fi
+  return 0
+}
+
 log_phase_ok()   { _dau_phase_end ok "$1" "${2-}"; }
 log_phase_warn() { _dau_phase_end warn "$1" "${2-}"; }
 log_phase_fail() { _dau_phase_end fail "$1" "${2-}"; }
@@ -347,7 +419,18 @@ log_duration() { # seconds (may be fractional)
 }
 
 log_done() {
+  if (( DAU_LOG_AGENT )); then
+    _dau_done_said=1
+    print -r -- "==> $_dau_worst · ${1:-Xong} · $(log_duration $(( EPOCHREALTIME - DAU_LOG_START )))"
+    return 0
+  fi
   log_step "${1:-Xong} · $(log_duration $(( EPOCHREALTIME - DAU_LOG_START )))"
+}
+
+log_facts() { # "key: value"...
+  (( DAU_LOG_AGENT )) || return 0
+  (( _dau_facts_said )) || { print -r -- "--- tóm tắt"; _dau_facts_said=1; }
+  print -rl -- "$@"
 }
 
 log_usage() { # file: prints its leading comment block, for -h/--help

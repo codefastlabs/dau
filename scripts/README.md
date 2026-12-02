@@ -112,8 +112,27 @@ Script người bảo trì tự chạy trong Terminal, chạy lâu và qua vài 
 ✓ Bộ gõ        đã thay bộ gõ đã cài bằng bản nằm…      2 giây
 ```
 
-- Khi stdout là terminal có màu và không có biến `CI`, hàng của bước đang chạy có biểu tượng xoay và được vẽ lại tại chỗ. Lần chạy kết thúc bằng một thanh thời gian chia theo bước và một khung tóm tắt. Script do agent hay CI chạy, hoặc chạy với `NO_COLOR=1` hay qua pipe, in các dòng `==>`, `✓`, `!` như mọi script khác, nên vẫn grep được.
+- Khi stdout là terminal có màu và không có biến `CI`, hàng của bước đang chạy có biểu tượng xoay và được vẽ lại tại chỗ. Lần chạy kết thúc bằng một thanh thời gian chia theo bước và một khung tóm tắt. Script do agent chạy in đầu ra cho agent (mục dưới). Script do CI chạy, hoặc chạy với `NO_COLOR=1` hay qua pipe, in các dòng `==>`, `✓`, `!` như mọi script khác, nên vẫn grep được.
 - Trên GitHub Actions (`GITHUB_ACTIONS=true`), mỗi bước là một nhóm `::group::` gập lại được, dòng kết quả nằm ngay sau nhóm, và `log_phase_fail` thêm một dòng `::error::`. `release/build-release.sh` còn ghi bảng sản phẩm vào `GITHUB_STEP_SUMMARY`, hiện ở trang của lần chạy.
 - Trong lúc một bước chạy, chỉ `log.sh` được ghi ra terminal. Script bắt đầu ra của mọi lệnh mà bước đó gọi, và chỉ in nó khi lệnh lỗi; nếu không, dòng của lệnh đó chen vào giữa hàng đang vẽ. Các dòng cảnh báo, lỗi và gợi ý mà script in trong lúc bước chạy hiện dưới hàng của bước khi bước kết thúc, sau rãnh `│`.
 - Việc người dùng phải làm tay (lệnh sửa của `doctor.sh`, phần `clean-dau.sh` không xoá được) in bằng `log_todo` dưới khung, không nằm trong khung: mỗi việc có số thứ tự và lý do, lệnh in đậm nằm riêng một dòng, nên chép lệnh không dính viền khung và không bị cắt ở terminal hẹp. Khi có điều cần xem, `install-app.sh` chỉ tới `dev/dau-version.sh` theo cách này thay vì in cả bảng; chế độ dòng thường vẫn in bảng.
-- `log_die` và `log_phase_fail` kết thúc hàng của bước bằng `✗`. Khi script thoát lúc một bước còn mở, `log.sh` cũng kết thúc hàng đó bằng `✗`; riêng khi `set -e` dừng script, hàng đó bị xoá. Cả hai cách đều không để lại biểu tượng xoay nào.
+- `log_die` và `log_phase_fail` kết thúc hàng của bước bằng `✗`. Khi script thoát lúc một bước còn mở, kể cả khi `set -e` dừng script, `log.sh` cũng kết thúc hàng đó bằng `✗ … dừng` kèm các dòng bước đó đã in, nên không còn biểu tượng xoay nào sót lại.
+
+### Đầu ra cho agent
+
+`log.sh` chọn chế độ một lần: `DAU_OUTPUT=live|agent|plain` nếu có đặt; nếu không, shell có `CLAUDECODE` hoặc `AI_AGENT` (shell mà Claude Code hay agent khác chạy lệnh) nhận đầu ra cho agent, terminal có màu nhận bảng, còn lại (CI, pipe, file) nhận dòng thường. Đầu ra cho agent nhằm một điều: agent đọc ít mà đủ để làm tiếp và dọn dẹp theo [`CLAUDE.md`](../CLAUDE.md), mục "Dọn sau mỗi lần chạy".
+
+```
+✓ Build: Dau.app Release, commit 6be15e1 · 31 giây
+✓ Kiểm: chữ ký hợp lệ · universal (D1) · không quyền mạng (N2) · không get-task-allow
+--- tóm tắt
+before: 9aa2bff · Release
+after: 6be15e1 · Release
+restore: scripts/dev/install-app.sh --no-build   (bản Release trong build/ là bản trước)
+==> ok · Đã cài Dấu.app · 34 giây
+```
+
+- Mỗi bước là một dòng `<dấu> <tên bước>: <kết quả>`, không có dòng `==>` mở đầu. Các dòng `✓` của bước được đếm thành "(N điều kiện đạt)"; dòng chi tiết chỉ hiện khi bước kết thúc bằng `!` hay `✗`. Cảnh báo, lỗi và gợi ý in ngay lúc xảy ra, nên script dừng giữa chừng vẫn để lại chúng.
+- Khối `--- tóm tắt` (`log_facts`) ghi dữ kiện agent cần dưới dạng `khoá: giá trị`, khoá viết bằng ASCII để grep: trạng thái trước và sau, thứ đã đổi, cách trả lại kèm điều kiện, đường dẫn log, lệnh sửa (`fix:`). `dev/dau-version.sh` ở chế độ này in toàn dữ kiện thay cho bảng: bộ gõ đã cài, Dấu.app, bản Release và bản Debug trong `build/` (thứ `--no-build` sẽ cài), tiến trình, chứng chỉ, các khoá `defaults` `Dau*`, kết luận.
+- Dòng cuối luôn là `==> ok|warn|fail · …`: `warn` khi lần chạy có cảnh báo, `fail` khi có lỗi. Script thoát với mã khác 0 mà chưa in dòng đó thì `log.sh` in `==> fail · dừng, mã thoát N`.
+- Không có mã màu và không vẽ lại. Lệnh con (xcodebuild, codesign, hdiutil) ghi vào log hoặc chỉ hiện khi lỗi, như ở terminal. Danh sách dài in số đếm; `clean-dau.sh --list` in từng đường dẫn.

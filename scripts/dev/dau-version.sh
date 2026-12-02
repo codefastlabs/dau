@@ -271,7 +271,52 @@ if (( summary )); then
   exit 0
 fi
 
-# --- Plain output: the table, read by assistants and /dogfood -------------------------------------
+# --- Agent output: facts, one "key: value" per line --------------------------------------------------
+# What an assistant records before it changes the install and checks after (CLAUDE.md, "Dọn sau
+# mỗi lần chạy"): the installed build, what --no-build would put back, the debug keys.
+if (( DAU_LOG_AGENT )); then
+  built_in() { # configuration -> "<commit> · Xcode <build>" of the Dau.app in build/, or "không có"
+    local b=$root/build/DerivedData.noindex/Build/Products/$1/Dau.app
+    [[ -d $b ]] || { print -r -- "không có"; return; }
+    print -r -- "$(commit_of "$b") · Xcode $(/usr/libexec/PlistBuddy -c 'Print :DTXcodeBuild' "$b/Contents/Info.plist" 2>/dev/null)"
+  }
+  keys=(${(f)"$(defaults read -g 2>/dev/null | sed -nE 's/^ *(Dau[A-Za-z]*) = (.*);$/\1=\2/p')"})
+  clean=sạch
+  [[ -n $(git -C "$root" status --porcelain --untracked-files=no 2>/dev/null) ]] && clean="có thay đổi chưa commit"
+  facts=("repo: $head · ${$(git -C "$root" branch --show-current 2>/dev/null):-không ở nhánh nào} · cây $clean")
+  if [[ -n $im_commit ]]; then
+    facts+=("installed: $im_commit · $im_cfg · ghi $(strftime '%Y-%m-%d %H:%M' $im_written) · chữ ký $im_signature")
+  else
+    facts+=("installed: chưa cài")
+  fi
+  if [[ -n $host_commit ]]; then
+    facts+=("app: $host_commit · $host_cfg · /Applications · chữ ký $host_signature$( (( differ )) && print -r -- ' · KHÁC bộ gõ đã cài: mở Dấu.app một lần')")
+  else
+    facts+=("app: không có trong /Applications")
+  fi
+  facts+=("build_release: $(built_in Release) (scripts/dev/install-app.sh --no-build cài bản này)"
+          "build_debug: $(built_in Debug) (--debug --no-build cài bản này)")
+  case $proc in
+    ok) facts+=("process: pid $pid, chạy bản đã cài") ;;
+    old) facts+=("process: pid $pid, chạy bản CŨ: chuyển nguồn đầu vào ra rồi vào lại Dấu") ;;
+    unknown) facts+=("process: pid $pid, không đọc được giờ khởi động") ;;
+    none) facts+=("process: ${pid:+pid $pid, bộ gõ chưa cài}${pid:-chưa chạy}") ;;
+  esac
+  usable=(${(f)"$(print -r -- "$ids" | grep -v CSSMERR | sed -nE 's/.*\((.*)\)"$/Apple Development (\1)/p')"})
+  revoked=(${(f)"$(print -r -- "$ids" | grep CSSMERR | sed -nE 's/.*\(([^)]*)\)".*/Apple Development (\1)/p')"})
+  facts+=("certificate: ${${(j:, :)usable}:-không có} dùng được${revoked:+; bị thu hồi: ${(j:, :)revoked}}"
+          "defaults: ${${(j:, :)keys}:-không có khoá Dau* trong -g}"
+          "verdict: ${v_label[$v_kind]} · $v_text")
+  for d in $v_detail; do facts+=("verdict_detail: $d"); done
+  [[ -z $v_note ]] || facts+=("note: $v_note")
+  [[ -z $v_fix ]] || facts+=("fix: ${v_fix#*|}   (${v_fix%%|*})")
+  log_facts $facts
+  [[ $v_kind == (ok|debug|branch) ]] || _dau_worst=warn
+  log_done "${v_label[$v_kind]}"
+  exit 0
+fi
+
+# --- Plain output: the table, read by CI logs and pipes ---------------------------------------------
 if (( ! DAU_LOG_LIVE )); then
   print -r -- "Repo:              $head"
   if [[ -n $im_commit ]]; then
