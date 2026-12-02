@@ -5,7 +5,9 @@
 #
 # Usage:
 #   scripts/dev/clean-dau.sh         list what would be removed; changes nothing
-#   scripts/dev/clean-dau.sh --yes   remove what it can of the list, then say to log out
+#   scripts/dev/clean-dau.sh --yes   remove what it can of the list
+#   scripts/dev/clean-dau.sh --list  the same as without arguments, one line per path even in a
+#                                    terminal (the live view counts paths per group)
 #
 # Covers the bundle IDs of Dấu (com.codefastlabs.dau…) and of the placeholder
 # (com.example.dau…), for both prefixes alike:
@@ -29,14 +31,23 @@
 #         source service write it (System Policy denies `defaults import`, which still
 #         exits 0), so the script does not try; remove Dấu with "–"
 #         in System Settings › Keyboard › "All Input Sources" (before --yes).
+#   - System Settings' input source cache (com.apple.IntlDataCache.le* in
+#     com.apple.Keyboard-Settings.extension of the user cache folder), deleted after the
+#     bundles are gone, as the app's "Gỡ cài đặt" does (D16): otherwise "+" keeps a row
+#     without a name until a logout (docs/internal/research/InputMethodInstall.md section 5.1).
+#     System Settings rebuilds it. Other apps' caches stay; the next "Bật Dấu" clears them
+#     before it registers Dấu (D37);
 #   - LaunchServices registrations of any Dau.app / DauInputMethod.app copy;
 #   - the global debug defaults keys DauPerfLog and DauDebugForceUnderline.
 #
 # Exit status 1 if --yes could not remove something (the lines say what and how); the
 # script reads back and never claims a removal it could not see. Run it yourself: it
 # changes input source settings and deletes app data, which the assistant does not do on
-# its own. Then log out and back in: macOS keeps a catalog of input sources per login
-# session and forgets Dấu only at the next login.
+# its own.
+#
+# Output: one phase per group of what is there (scripts/README.md, "Đầu ra", "Bảng các bước"),
+# then, with --yes, one phase per removal step. The live view gives each group one row with
+# its count; plain output lists every path.
 set -uo pipefail
 setopt null_glob
 source "${0:A:h:h}/lib/log.sh"
@@ -47,8 +58,9 @@ DO=0
 case "${1:-}" in
   "") ;;
   --yes) DO=1 ;;
+  --list) DAU_LOG_LIVE=0 ;;
   -h|--help) log_usage "$0"; exit 0 ;;
-  *) log_die 2 "Tham số không hợp lệ: $1 (không tham số để xem, --yes để xoá)" ;;
+  *) log_die 2 "Tham số không hợp lệ: $1 (không tham số để xem, --list để xem từng đường dẫn, --yes để xoá)" ;;
 esac
 
 # A boundary after "dau": com.codefastlabs.dau and com.codefastlabs.dau.* but not ….daufoo.
@@ -56,27 +68,86 @@ ID_PATTERN='^com\.(codefastlabs|example)\.dau(\.|$)'
 # Same boundary for the process list: the line must end with the executable path.
 PROC_PATTERN='Dau\.app/Contents/MacOS/Dau$|DauInputMethod\.app/Contents/MacOS/DauInputMethod$'
 LIB="$HOME/Library"
+ROOT=${0:A:h:h:h}
 LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 found=0
 unremoved=0
-note() { log_detail "$1"; found=1 }
+removed=0
+note() { found=1; (( DAU_LOG_LIVE )) || log_detail "$1"; }
 # Something --yes could not remove: say so, and make the exit status non-zero.
 notremoved() { log_error "$1"; (( unremoved++ )) }
+# How to finish by hand what --yes could not do ("WHY|COMMAND", log_todo), each command once.
+manual=()
+typeset -A manual_seen
+by_hand() { # command why
+  [[ -n ${manual_seen[$1]-} ]] && return 0
+  manual_seen[$1]=1
+  manual+=("$2|$1")
+}
+# Something --yes removed: one line in plain output, a count in the live view.
+did() { (( removed++ )); (( DAU_LOG_LIVE )) || log_detail "$1"; }
+
+# A path for a command line the user pastes: under the home folder as ~/"…", so it stays short
+# and still expands.
+finder_path() { # path
+  if [[ $1 == $HOME/* ]]; then print -r -- "~/\"${1#$HOME/}\""; else print -r -- "\"$1\""; fi
+}
+
+# A group of what is there ends with its count, what it holds and what --yes does with it.
+group_end() { # count summary action
+  if (( $1 && ! DAU_LOG_LIVE )); then
+    log_phase_info ""   # plain output already lists every path
+  elif (( $1 )); then
+    log_phase_info "$(printf '%3d' $1)  $2" "→ $3"
+  else
+    log_phase_skip "không có"
+  fi
+}
+# Where LaunchServices copies are: grouped, so 100 build folders read as one line.
+where_registered() {
+  local r in_repo=0 temp=0 xcode=0 other=0 parts=()
+  for r in "$@"; do
+    case $r in
+      $ROOT/*) (( in_repo++ )) ;;
+      /private/tmp/*|/tmp/*|/private/var/folders/*) (( temp++ )) ;;
+      $LIB/Developer/Xcode/DerivedData/*) (( xcode++ )) ;;
+      *) (( other++ )) ;;
+    esac
+  done
+  (( in_repo )) && parts+=("$in_repo trong repo")
+  (( temp )) && parts+=("$temp thư mục tạm")
+  (( xcode )) && parts+=("$xcode DerivedData của Xcode")
+  (( other )) && parts+=("$other nơi khác")
+  print -r -- "${(j: · :)parts}"
+}
+
+GROUPS=("Tiến trình" "Ứng dụng" "Dữ liệu app" "Nguồn đầu vào" "LaunchServices" "Khoá defaults")
+if (( DO )); then
+  log_plan $GROUPS "Dừng" "Bỏ đăng ký" "Vào Thùng rác" "Xoá bộ đệm" "Xoá dữ liệu" "Bỏ mục nguồn" "Xoá khoá"
+  log_title "gỡ sạch" "--yes · xoá những gì xoá được"
+else
+  log_plan $GROUPS
+  log_title "gỡ sạch" "xem trước · chưa xoá gì"
+fi
 
 # --- what is there -----------------------------------------------------------------
 
-log_step "Tiến trình"
+log_phase "Tiến trình"
 procs=(${(f)"$(pgrep -fl "$PROC_PATTERN" 2>/dev/null)"})
 for p in $procs; do note "$p"; done
+proc_names=()
+for p in $procs; do proc_names+=("${${p#* }:t} (pid ${p%% *})"); done
+group_end ${#procs} "${(j: · :)proc_names}" "dừng"
 
-log_step "Ứng dụng và bộ gõ"
+log_phase "Ứng dụng"
 bundles=()
 trashed_names=()
 for b in /Applications/Dau.app "/Applications/Dấu.app" "$LIB/Input Methods/DauInputMethod.app"; do
   [[ -e "$b" ]] && { bundles+=("$b"); note "$b"; }
 done
+group_end ${#bundles} "${(j: · :)${bundles[@]/#$HOME/~}}" "Thùng rác"
 
-log_step "Dữ liệu của app"
+log_phase "Dữ liệu app"
 data=()
 for d in "$LIB"/Containers/com.{codefastlabs,example}.dau{,.*} \
          "$LIB/Group Containers/"*{codefastlabs,example}.dau{,.*} \
@@ -92,46 +163,70 @@ for d in "$LIB"/Containers/com.{codefastlabs,example}.dau{,.*} \
   [[ -e $d || -L $d ]] || continue
   data+=("$d"); note "${d#$HOME/}"
 done
+data_kinds=(${(u)${${data#$LIB/}%%/*}})   # Containers, Preferences, …
+group_end ${#data} "${(j: · :)data_kinds}" "xoá"
 
 # Input source preferences: count Dấu's entries per array, without changing anything.
 INPUT_SOURCE=$(dau_swift_tool input-source "${0:A:h:h}/lib/InputSource.swift") || exit 1
 inputsource_entries() { # domain key
   defaults export "$1" - 2>/dev/null | "$INPUT_SOURCE" count "$2" "$ID_PATTERN"
 }
-log_step "Nguồn đầu vào"
+log_phase "Nguồn đầu vào"
 prefs=()
+pref_parts=()
+pref_count=0
 for spec in "com.apple.inputsources AppleEnabledThirdPartyInputSources" \
             "com.apple.HIToolbox AppleEnabledInputSources" \
             "com.apple.HIToolbox AppleInputSourceHistory"; do
   n=$(inputsource_entries ${=spec})
-  if [[ -n $n && $n != 0 ]]; then prefs+=("$spec"); note "${spec/ / › }: $n mục của Dấu"; fi
+  if [[ -n $n && $n != 0 ]]; then
+    prefs+=("$spec"); note "${spec/ / › }: $n mục của Dấu"
+    pref_parts+=("${${spec%% *}#com.apple.} $n")
+    (( pref_count += n ))
+  fi
 done
+inputsources_left=(${(M)prefs:#com.apple.inputsources *})
+# System Settings' input source cache: not a trace of Dấu by itself (it is always there),
+# deleted by --yes after the bundles so that "+" forgets Dấu.
+SETTINGS_CACHE="$(getconf DARWIN_USER_CACHE_DIR)com.apple.Keyboard-Settings.extension"
+settings_cache=("$SETTINGS_CACHE"/com.apple.IntlDataCache.le*)
+(( DAU_LOG_LIVE )) || log_detail "bộ đệm của System Settings: ${#settings_cache} file (--yes xoá, System Settings dựng lại)"
+(( ${#settings_cache} )) && pref_parts+=("bộ đệm System Settings ${#settings_cache} file")
 selected=0
 n=$(inputsource_entries com.apple.HIToolbox AppleSelectedInputSources)
 [[ -n $n && $n != 0 ]] && selected=1
 (( selected )) && note "Dấu đang là nguồn được chọn: chuyển sang bàn phím khác trước (menu nguồn đầu vào)."
+group_end $pref_count "${(j: · :)pref_parts}" "bỏ mục"
 
-log_step "Đăng ký LaunchServices"
+log_phase "LaunchServices"
 registered=(${(f)"$("$LSREGISTER" -dump 2>/dev/null | grep -E '^path: .*/(Dau|DauInputMethod)\.app \(0x' | sed -E 's/^path: +//; s/ \(0x[0-9a-f]+\)$//')"})
 for r in $registered; do note "$r"; done
+group_end ${#registered} "$(where_registered $registered)" "bỏ đăng ký"
 
-log_step "Khoá defaults gỡ lỗi"
+log_phase "Khoá defaults"
 keys=()
 for k in DauPerfLog DauDebugForceUnderline; do
   defaults read -g "$k" >/dev/null 2>&1 && { keys+=("$k"); note "-g $k"; }
 done
+group_end ${#keys} "${(j: · :)keys}" "xoá"
 
 if (( ! found )); then
-  log_ok "Không còn gì của Dấu"
-  log_detail "Nếu vừa gỡ, đăng xuất rồi đăng nhập lại một lần."
+  log_receipt "Không còn gì của Dấu" "ok|Không còn gì của Dấu trên tài khoản này"
   exit 0
 fi
+
+# What the maintainer does before --yes can remove everything ("WHY|WHERE OR COMMAND", log_todo).
+before_yes=()
+(( selected )) && before_yes+=("Dấu đang là nguồn được chọn: chuyển sang bàn phím khác|menu nguồn đầu vào trên thanh menu")
+(( ${#inputsources_left} )) && before_yes+=("Mục của Dấu trong com.apple.inputsources (macOS không cho script xoá): mở chỗ dưới đây, chọn dòng của Dấu, bấm \"–\", bấm Done|System Settings › Keyboard › (danh sách nguồn đầu vào, \"All Input Sources\")")
+
 if (( ! DO )); then
-  log_step "Chưa xoá gì"
-  log_detail "Chạy lại với --yes để xoá những gì xoá được trong danh sách trên."
-  if (( ${prefs[(I)com.apple.inputsources *]} )); then
-    log_warn "Các mục trong com.apple.inputsources không xoá được bằng script (macOS từ chối ghi)"
-    log_hint "Trong System Settings › Keyboard › (danh sách nguồn đầu vào, \"All Input Sources\"), bỏ Dấu khỏi nguồn đầu vào bằng \"–\" TRƯỚC khi chạy --yes."
+  log_receipt "Chưa xoá gì" "info|Xem từng đường dẫn: scripts/dev/clean-dau.sh --list"
+  if (( ${#before_yes} )); then
+    log_todo "Trước khi chạy --yes · ${#before_yes} việc của bạn" $before_yes \
+      "Rồi xoá những gì xoá được|scripts/dev/clean-dau.sh --yes"
+  else
+    log_todo "Tiếp" "Xoá những gì xoá được|scripts/dev/clean-dau.sh --yes"
   fi
   exit 0
 fi
@@ -144,7 +239,7 @@ fi
 # entries in com.apple.inputsources can no longer be removed with "–" and stay behind
 # (D16). Stop before touching anything while those entries exist and the
 # bundle is still installed.
-if (( ${prefs[(I)com.apple.inputsources *]} )) && (( ${#bundles} )); then
+if (( ${#inputsources_left} )) && (( ${#bundles} )); then
   log_error "Dấu còn trong danh sách nguồn đầu vào đang bật. Chưa xoá gì."
   log_hint "Bỏ nó trước, rồi chạy lại:" \
     "System Settings › Keyboard › (danh sách nguồn đầu vào, \"All Input Sources\"): chọn dòng của Dấu, bấm \"–\", bấm Done." \
@@ -153,8 +248,21 @@ if (( ${prefs[(I)com.apple.inputsources *]} )) && (( ${#bundles} )); then
 fi
 
 # --- remove --------------------------------------------------------------------------
+# Each step ends with how many it removed; what it could not remove is printed as it happens.
+step_end() { # removed-before-step what
+  local n=$(( removed - $1 ))
+  local -i left=$(( unremoved - step_unremoved ))
+  if (( n == 0 && left == 0 )); then
+    log_phase_skip "không có"
+  elif (( left )); then
+    log_phase_warn "$n $2, $left KHÔNG được"
+  else
+    log_phase_ok "$n $2"
+  fi
+}
 
-log_step "Đang xoá"
+log_phase "Dừng"
+before=$removed step_unremoved=$unremoved
 no_dau_process() { ! pgrep -f "$PROC_PATTERN" >/dev/null 2>&1; }
 if (( ${#procs} )); then
   # Ask Dấu.app to quit only if it is running: `tell application` would launch it.
@@ -169,53 +277,106 @@ if (( ${#procs} )); then
   pkill -f 'DauInputMethod\.app/Contents/MacOS/DauInputMethod$' 2>/dev/null
   wait_until 2 no_dau_process
   still=(${(f)"$(pgrep -fl "$PROC_PATTERN" 2>/dev/null)"})
-  for p in $still; do notremoved "KHÔNG dừng được tiến trình: $p"; done
+  for p in $still; do
+    notremoved "KHÔNG dừng được tiến trình: $p"
+    by_hand "kill ${p%% *}" "Tiến trình ${${p#* }:t} chưa dừng"
+  done
+  (( removed += ${#procs} - ${#still} ))
 fi
+step_end $before "tiến trình đã dừng"
+
 # Unregister before the bundles move: LaunchServices follows a bundle into the Trash and
 # keeps it registered there, so unregistering the old path afterwards misses it.
-for r in $registered; do "$LSREGISTER" -u "$r" >/dev/null 2>&1 && log_detail "bỏ đăng ký: $r"; done
+log_phase "Bỏ đăng ký"
+before=$removed step_unremoved=$unremoved
+i=0
+for r in $registered; do
+  log_phase_status "$(( ++i ))/${#registered} · ${r:t}"
+  "$LSREGISTER" -u "$r" >/dev/null 2>&1 && did "bỏ đăng ký: $r"
+done
+step_end $before "bản đã bỏ đăng ký"
+
+log_phase "Vào Thùng rác"
+before=$removed step_unremoved=$unremoved
 for b in $bundles; do
   if /usr/bin/trash -s "$b" >/dev/null 2>&1; then
-    log_detail "vào Thùng rác: $b"
+    did "vào Thùng rác: $b"
     trashed_names+=("${b:t}")
   else
     # Never `rm -rf` a bundle: the user can take it back from the Trash, not from here.
     notremoved "KHÔNG chuyển được vào Thùng rác: $b"
-    log_hint "Kéo $b vào Thùng rác bằng tay."
+    by_hand "open -R $(finder_path "$b")" "${b:t} chưa vào Thùng rác được: lệnh dưới mở Finder ở đúng mục, rồi bấm ⌘⌫"
   fi
 done
 # A bundle that was never registered gets registered once it lands in the Trash:
-# unregister every copy there too.
+# unregister every copy there too. These do not count as bundles moved.
 trashed_registered() { "$LSREGISTER" -dump 2>/dev/null | grep -qE "^path: +$HOME/\.Trash/.*(Dau|DauInputMethod)\.app \(0x"; }
 if (( ${#bundles} )); then
   # LaunchServices registers a bundle in the Trash shortly after the move; wait for that
   # (at most 3 s; nothing to unregister if it never happens).
+  log_phase_status "bỏ đăng ký các bản trong Thùng rác"
   wait_until -i 0.5 3 trashed_registered
   trashed=(${(f)"$("$LSREGISTER" -dump 2>/dev/null | grep -E "^path: +$HOME/\.Trash/.*(Dau|DauInputMethod)\.app \(0x" | sed -E 's/^path: +//; s/ \(0x[0-9a-f]+\)$//')"})
-  for r in $trashed; do "$LSREGISTER" -u "$r" >/dev/null 2>&1 && log_detail "bỏ đăng ký: $r"; done
+  for r in $trashed; do
+    "$LSREGISTER" -u "$r" >/dev/null 2>&1 && { (( DAU_LOG_LIVE )) || log_detail "bỏ đăng ký: $r"; }
+  done
 fi
-for d in $data; do
-  rm -rf -- "$d"
-  if [[ -e $d ]]; then
-    notremoved "KHÔNG xoá được: ${d#$HOME/}"
-    # Seen: rm gets "Operation not permitted" on a container when the process
-    # running the script has no Full Disk Access. Not tried with that permission granted.
-    [[ $d == */Containers/* || $d == */"Group Containers"/* ]] &&
-      log_hint "Tiến trình chạy script có thể thiếu Full Disk Access (System Settings › Privacy & Security). Hoặc mở Finder › Go › Go to Folder… \"${d:h}\", kéo \"${d:t}\" vào Thùng rác."
+# `lsregister -u` exits 0 even when the record stays (seen: /Applications/Dau.app listed
+# after the bundle was gone): read back.
+left_registered=(${(f)"$("$LSREGISTER" -dump 2>/dev/null | grep -E '^path: .*/(Dau|DauInputMethod)\.app \(0x' | sed -E 's/^path: +//; s/ \(0x[0-9a-f]+\)$//')"})
+for r in $left_registered; do notremoved "KHÔNG bỏ được đăng ký LaunchServices: $r"; done
+(( ${#left_registered} )) && by_hand "scripts/dev/clean-dau.sh --yes" \
+  "Còn ${#left_registered} đăng ký LaunchServices: chạy lại --yes để bỏ"
+step_end $before "bundle vào Thùng rác"
+
+# After the bundles: a cache rebuilt while a bundle is still there lists it again.
+log_phase "Xoá bộ đệm" "System Settings"
+before=$removed step_unremoved=$unremoved
+for c in "$SETTINGS_CACHE"/com.apple.IntlDataCache.le*; do
+  rm -f -- "$c" 2>/dev/null
+  if [[ -e $c ]]; then
+    notremoved "KHÔNG xoá được bộ đệm của System Settings: ${c:t}"
+    by_hand "rm -f \"$c\"" "Bộ đệm danh sách nguồn của System Settings chưa xoá được"
   else
-    log_detail "đã xoá: ${d#$HOME/}"
+    did "đã xoá bộ đệm: $c"
   fi
 done
+step_end $before "file bộ đệm của System Settings đã xoá"
+
+log_phase "Xoá dữ liệu"
+before=$removed step_unremoved=$unremoved
+for d in $data; do
+  rm -rf -- "$d" 2>/dev/null   # its error lines would break the live row; the check below reports
+  if [[ ! -e $d ]]; then
+    did "đã xoá: ${d#$HOME/}"
+    continue
+  fi
+  notremoved "KHÔNG xoá được: ${d#$HOME/}"
+  # Seen: rm gets "Operation not permitted" on a container when the process
+  # running the script has no Full Disk Access. Not tried with that permission granted.
+  if [[ $d == */Containers/* || $d == */"Group Containers"/* ]]; then
+    by_hand "open -R $(finder_path "$d")" "Container cần Full Disk Access để xoá: lệnh dưới mở Finder ở đúng mục, rồi bấm ⌘⌫"
+  else
+    by_hand "rm -rf $(finder_path "$d")" "Dữ liệu của Dấu chưa xoá được"
+  fi
+done
+step_end $before "mục dữ liệu đã xoá"
 
 # `defaults import` replaces the whole domain: export it first, once per domain.
+log_phase "Bỏ mục nguồn"
+before=$removed step_unremoved=$unremoved
 backup_dir=""
 typeset -A backed_up
 backup_domain() { # domain → 0 if a backup of the domain exists
   [[ -n ${backed_up[$1]:-} ]] && return 0
-  [[ -n $backup_dir ]] || backup_dir=$(mktemp -d "${TMPDIR:-/tmp}/dau-clean-backup.XXXXXX") || return 1
+  [[ -n $backup_dir ]] || backup_dir=$(mktemp -d "${${TMPDIR:-/tmp}%/}/dau-clean-backup.XXXXXX") || return 1
   defaults export "$1" "$backup_dir/$1.plist" 2>/dev/null || return 1
   backed_up[$1]=1
-  log_detail "sao lưu $1: $backup_dir/$1.plist"
+  (( DAU_LOG_LIVE )) || log_detail "sao lưu $1: $backup_dir/$1.plist"
+}
+remove_in_settings() { # why
+  by_hand "System Settings › Keyboard › (danh sách nguồn đầu vào, \"All Input Sources\")" \
+    "$1: mở chỗ dưới đây, chọn dòng của Dấu, bấm \"–\", bấm Done"
 }
 for spec in $prefs; do
   domain=${spec%% *} key=${spec#* }
@@ -224,11 +385,12 @@ for spec in $prefs; do
     # changes nothing): do not try, report what remains.
     left=$(inputsource_entries "$domain" "$key")
     notremoved "KHÔNG xoá được ($left mục của Dấu còn trong $domain › $key): macOS chỉ cho dịch vụ nguồn đầu vào ghi domain này."
-    log_hint "Trong System Settings › Keyboard › (danh sách nguồn đầu vào, \"All Input Sources\"), bỏ Dấu khỏi nguồn đầu vào bằng \"–\"."
+    remove_in_settings "Mục của Dấu trong com.apple.inputsources (macOS không cho script xoá)"
     continue
   fi
   if ! backup_domain "$domain"; then
     notremoved "KHÔNG sao lưu được $domain nên không sửa: $domain › $key vẫn còn mục của Dấu."
+    remove_in_settings "Chưa sao lưu được $domain nên script không sửa"
     continue
   fi
   tmp=$(mktemp)
@@ -237,23 +399,42 @@ for spec in $prefs; do
   # `defaults import` exits 0 even when the write is refused: read back.
   left=$(inputsource_entries "$domain" "$key")
   if [[ $left == 0 ]]; then
-    log_detail "đã bỏ các mục của Dấu: $domain › $key"
+    did "đã bỏ các mục của Dấu: $domain › $key"
   else
     notremoved "KHÔNG bỏ được ($left mục còn lại): $domain › $key. Bản sao lưu: $backup_dir/$domain.plist"
-    log_hint "Gỡ bằng \"–\" trong System Settings › Keyboard › (danh sách nguồn đầu vào, \"All Input Sources\") nếu Dấu còn trong danh sách;" \
-      "muốn thử cài lần đầu thật sạch thì dùng một tài khoản macOS mới."
+    remove_in_settings "$domain › $key còn $left mục của Dấu"
   fi
 done
-for k in $keys; do
-  if defaults delete -g "$k" 2>/dev/null; then log_detail "đã xoá khoá: -g $k"; else notremoved "KHÔNG xoá được khoá: -g $k"; fi
-done
+step_end $before "mảng đã bỏ mục của Dấu"
 
+log_phase "Xoá khoá"
+before=$removed step_unremoved=$unremoved
+for k in $keys; do
+  if defaults delete -g "$k" 2>/dev/null; then
+    did "đã xoá khoá: -g $k"
+  else
+    notremoved "KHÔNG xoá được khoá: -g $k"
+    by_hand "defaults delete -g $k" "Khoá gỡ lỗi chưa xoá được"
+  fi
+done
+step_end $before "khoá đã xoá"
+
+reinstall=("next|Cài lại để thử: scripts/dev/install-app.sh, rồi mở Dấu và bấm \"Bật Dấu\"" \
+  "info|  Không cần đăng xuất: lần bật xoá bộ đệm của mọi app trước khi đăng ký (D37).")
+undo=()
+[[ -n $backup_dir ]] && undo+=("info|Sao lưu nguồn đầu vào:" "info|  $backup_dir")
+(( ${#trashed_names} )) && undo+=("info|Vừa vào Thùng rác: ${(j:, :)trashed_names}" "info|  Put Back để lấy lại; dọn Thùng rác nếu muốn.")
 if (( unremoved )); then
-  log_error "Chưa xoá hết: còn $unremoved mục (các dòng KHÔNG … ở trên)."
-  log_hint "Xử lý tay theo hướng dẫn rồi chạy lại để kiểm." \
-    "Sau khi xử lý xong, đăng xuất rồi đăng nhập lại: macOS chỉ quên Dấu trong danh sách nguồn đầu vào ở lần đăng nhập sau."
+  log_receipt "Chưa xoá hết" "warn|Còn $unremoved mục --yes không xoá được" \
+    "next|Làm tay ${#manual} việc liệt kê bên dưới, rồi chạy lại để kiểm" $undo $reinstall
+  log_todo "Cần làm tay · ${#manual} việc" $manual \
+    "Xong thì chạy lại để kiểm không còn gì|scripts/dev/clean-dau.sh"
   exit 1
 fi
-(( ${#trashed_names} )) && log_detail "Dọn Thùng rác nếu muốn (vừa chuyển vào: ${(j:, :)trashed_names})."
-log_detail "Đăng xuất rồi đăng nhập lại: macOS chỉ quên Dấu trong danh sách nguồn đầu vào ở lần đăng nhập sau."
+if (( DAU_LOG_LIVE )); then
+  log_receipt "Đã gỡ" "ok|Đã gỡ mọi thứ của Dấu trong danh sách trên" $undo $reinstall
+else
+  (( ${#trashed_names} )) && log_detail "Dọn Thùng rác nếu muốn (vừa chuyển vào: ${(j:, :)trashed_names})."
+  log_detail "${reinstall[@]#*|}"
+fi
 log_done "Đã xoá dấu vết của Dấu"
