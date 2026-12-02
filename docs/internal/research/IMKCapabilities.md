@@ -197,7 +197,7 @@ Các đường đã xét và đã đo: [`docs/internal/research/WebEditorInput.m
 ### 4.4 WebStorm reset sau mỗi phím
 Số đo và giả thuyết dưới đây có từ trước khi Dấu tự chèn ký tự (N3, 22/11/2026). Nay chỉ ⌫, Return, Tab, Esc, mũi tên và phím có ⌘, ⌃, ⌥ đi thẳng. Lần đo lại ngày 01/12/2026 không còn reset nào trong lúc gõ ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.9), nên phần dưới chỉ còn giá trị tra cứu.
 
-Chẩn đoán và giả thuyết: [`docs/internal/research/JetBrainsInput.md`](JetBrainsInput.md) mục 4.2. Giả thuyết khớp mọi quan sát là lời báo bỏ chữ đang soạn mà JBR gửi sau mỗi `insertText` tới Dấu thành `commitComposition`, chỉ khi Dấu không đang xử lý phím.
+Chẩn đoán và giả thuyết: [`docs/internal/research/JetBrainsInput.md`](JetBrainsInput.md) mục 4.2 (kết luận) và [`docs/internal/history/ResearchLog.md`](../history/ResearchLog.md) mục 5 (các giả thuyết). Giả thuyết khớp mọi quan sát là lời báo bỏ chữ đang soạn mà JBR gửi sau mỗi `insertText` tới Dấu thành `commitComposition`, chỉ khi Dấu không đang xử lý phím.
 
 **API nào có thể giúp:**
 
@@ -246,7 +246,7 @@ Khi chữ đứng trước là tiếng Việt, tính năng tự sửa chính t�
 
 ### 4.6 Cursor trả vị trí theo từ
 
-Hiện tượng: trình soạn thảo Cursor 3.30.14 có lúc tính vị trí từ đầu văn bản, có lúc từ đầu từ ([`docs/internal/research/LateAnswerFixes.md`](LateAnswerFixes.md) mục 2; số đo ở `docs/internal/Compatibility.md` mục 5.4).
+Hiện tượng: trình soạn thảo Cursor 3.30.14 có lúc tính vị trí từ đầu văn bản, có lúc từ đầu từ ([`docs/internal/research/LateAnswerFixes.md`](LateAnswerFixes.md) mục 2; số đo ở [`docs/internal/history/CompatibilityFixed.md`](../history/CompatibilityFixed.md) mục "Cursor (mục cũ 5.4)").
 
 **Mã VS Code giải thích được** [VS Code; Cursor là bản tách từ VS Code, chưa đối chiếu mã của Cursor]. VS Code có hai cách nhận chữ từ bộ gõ, chọn bằng cài đặt `editor.editContext`:
 

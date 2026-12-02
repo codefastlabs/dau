@@ -1,6 +1,6 @@
 # Lịch sử các tài liệu nghiên cứu
 
-Nhật ký này giữ phần lịch sử của ba tài liệu nghiên cứu, cho người truy một số đo hay một bước chốt quyết định về nguồn của nó. Phần lịch sử là kế hoạch đã bỏ hay đã xong, các vòng thử theo giờ, danh sách đã duyệt và các bước chốt quyết định, chuyển ra khi ba tài liệu viết lại để chỉ còn hiện trạng (11/11/2026). Phần chép nguyên văn từ bản ngay trước đó (commit `01bce82`), chỉ hạ một bậc tiêu đề. Số mục dẫn số mục dẫn trong từng phần là số mục **cũ** của file gốc, đọc bản cũ bằng `git show 01bce82:<đường dẫn>`. Kết luận còn đúng nằm ở tài liệu hiện hành, không ở đây.
+Nhật ký này giữ phần lịch sử của các tài liệu nghiên cứu, cho người truy một số đo hay một bước chốt quyết định về nguồn của nó. Phần lịch sử là kế hoạch đã bỏ hay đã xong, các vòng thử theo giờ, danh sách đã duyệt và các bước chốt quyết định, chuyển ra khi tài liệu viết lại để chỉ còn hiện trạng. Mục 1–3 chuyển ngày 11/11/2026 từ bản ở commit `01bce82`; mỗi mục sau ghi ngày và commit của bản cũ ở đoạn mở của nó. Phần chép nguyên văn, chỉ hạ một bậc tiêu đề. Số mục dẫn trong từng phần là số mục **cũ** của file gốc, đọc bản cũ bằng `git show <commit>:<đường dẫn>`. Kết luận còn đúng nằm ở tài liệu hiện hành, không ở đây.
 
 ## 1. `docs/internal/research/InputMethodInstall.md`
 
@@ -966,3 +966,178 @@ Kết quả trên trang thử (xterm.js 5.5.0 trong Chrome, 120 ms, một lượ
 | D43 cũ gửi trong phím ngay từ phím nhận ra (lượt thứ tư) | sai nặng hơn: mỗi lần gửi lặp lại các lần sửa trước cộng một chữ "ê" thừa (H1) |
 | D43 cũ gửi trong phím từ dòng sau Return (đo 12/11/2026, chuỗi dài hơn có Return; đã bỏ) | dòng đang gõ lúc nhận ra sai như trước D43 cũ; dòng sau Return đúng ("tối việt đi học nhà người hò windows ưa ước"), như mô hình dự đoán |
 
+## 5. `docs/internal/research/JetBrainsInput.md`
+
+Chuyển ngày 02/12/2026, khi tài liệu viết lại theo hiện trạng: dự đoán trước lượt đo ngày 17/11/2026, kết quả trình soạn thảo của lượt đó và chẩn đoán lỗi mất khôi phục D4 (Từ nước ngoài). Lỗi này chỉ có ở bản Dấu trước khi Dấu tự chèn ký tự (N3) và đã hết từ lượt đo lại ngày 01/12/2026 (mục 4.4 của tài liệu hiện hành). Phần dưới chép nguyên văn từ bản ngay trước đó (commit `0e1edb5`), chỉ hạ một bậc tiêu đề và sửa liên kết tương đối cho đúng chỗ mới. Số mục là số mục của `JetBrainsInput.md`, vẫn giữ ở tài liệu hiện hành; đọc bản cũ bằng `git show 0e1edb5:docs/internal/research/JetBrainsInput.md`. Kết luận còn đúng nằm ở tài liệu hiện hành, không ở đây.
+
+### Hiện trạng cũ (đo 17/11/2026, soát lại 01/12/2026): đoạn mở và ba ý đầu
+
+**Đo lại ngày 01/12/2026, sau khi Dấu tự chèn ký tự (N3):** trình soạn thảo của WebStorm 2026.3 (WS-263.7307.348) ra đúng "windows car tôi yêu tiếng Việt, Sunrise" ở 80 ms (2/2) và 30 ms (1/1). Trong lúc gõ không có reset nào và không có lời gọi `commitComposition` nào ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.9). Lỗi khôi phục D4 ở trình soạn thảo đã hết. Các số đo bên dưới là của bản Dấu trước N3, khi ký tự engine để nguyên đi thẳng tới app và AppKit tự chèn; nay chỉ ⌫, Return, Tab, Esc, mũi tên và phím có ⌘, ⌃, ⌥ còn đi thẳng. Chữ "phím đi thẳng" trong file này, trừ chỗ nói khác, có nghĩa phím đó khi ấy do app xử lý.
+
+Đã đo (một lượt mỗi ô, mục 4):
+
+- **Trình soạn thảo, Dấu thay tại chỗ (17/11, trước N3): chữ tiếng Việt đúng, nhưng mất khôi phục từ nước ngoài (D4 (Từ nước ngoài)).** Chuỗi `windows carr tooi yeeu tieengs Vieetj, Sunrise ` ra "ưindows car tôi yêu tiếng Việt, Sủnise".
+- **Nguyên nhân gần của lỗi trên (từ log):** sau **mỗi phím Dấu để đi thẳng**, Dấu bị reset. Phím kế tiếp vì vậy đi đường đọc chữ của D20 (Thêm dấu cho từ đã gõ). D20 dựng lại được từ tiếng Việt từ chữ đang hiện, nên chữ tiếng Việt vẫn đúng. Nhưng mỗi lần dựng lại dời mốc khôi phục của D4 tới chữ đang hiện, nên phím gốc của từ nước ngoài bị mất. Sau phím Dấu tự gửi chữ thì không có reset. Mục 4.2.
+- **Ai gây reset thì chưa rõ, nhưng không còn cần biết để sửa lỗi.** Giả thuyết duy nhất giải thích mọi quan sát ngày 17/11 là H1': lời gọi `markedTextAbandoned:` mà JBR làm ở cuối mỗi `insertText` tới được Dấu thành `commitComposition`, chỉ với chữ AppKit tự chèn cho phím đi thẳng. Lượt đo 01/12 khớp dự đoán của H1' (không còn reset khi mọi ký tự do Dấu gửi), nhưng không cho thấy lời gọi đó trực tiếp, vì đường chữ do AppKit chèn không còn. Mục 4.2, 4.4.
+
+### Mục 4.1 cũ: bảng kết quả của lượt đo 17/11/2026
+
+Điều kiện, lệnh, chuỗi phím và các ghi chú dưới bảng vẫn ở mục 4.1 của tài liệu hiện hành; chỉ ô "Dấu thay tại chỗ" của trình soạn thảo đã đổi sau N3.
+
+| Ô | Dấu thay tại chỗ | Dấu gạch chân (D13) | Telex của Apple |
+|---|---|---|---|
+| Trình soạn thảo | "ưindows car tôi yêu tiếng Việt, Sủnise " | đúng | "ưindows car tôi yêu tiếng Việt, Sủnise " |
+| Terminal Reworked | "ưindows caảr toôi yeêu tieêngs Vieêtj, Sunủnise " | đúng | "ưindows car tôi yêu tiếng Việt, Sủnise " |
+
+### Mục 4.2 cũ: chẩn đoán trình soạn thảo, vì sao mất khôi phục D4
+
+Log theo phím của ô trình soạn thảo (do `--save` ghi), 47 dòng phím cho 47 phím của chuỗi (khớp từng phím):
+
+- **Phím ngay sau một phím đi thẳng** (bản trước 22/11/2026; `pass` hay `seed_pass`, Dấu để app tự chèn chữ, nay Dấu tự chèn) luôn gặp engine rỗng và chưa biết chữ trước con trỏ. Phím đó đi đường đọc của D20 (`seed_none`, `seed_pass`, `seed`), kể cả chữ cái đầu mỗi từ sau dấu cách, nơi lẽ ra không cần đọc.
+- **Phím ngay sau một phím Dấu tự gửi chữ** (`seed`, `replace` hay `seed_none` có `insertText`) luôn còn từ trong engine (`typed_read=none`, `diff=1`). Ví dụ: "o" thứ hai của `tooi` thay thành "ô", rồi "i" đi thẳng không đọc; hai chữ "r" của `carr` liền nhau, nên D26 (Gõ đúp phím dấu) ra "car" đúng.
+- Không có dòng `activate` nào trong lúc gõ (một dòng trước phím đầu). Không có `client-changed`, `source-changed-reset`, phím `reset` hay `commit` do chuột.
+
+Giả thuyết và dự đoán của từng giả thuyết:
+
+| Giả thuyết | Dự đoán | Khớp log? |
+|---|---|---|
+| H1. `markedTextAbandoned:` ở cuối **mọi** `insertText` của JBR (mục 1.2) tới Dấu thành `commitComposition`, engine reset | Reset sau cả phím đi thẳng lẫn phím Dấu tự gửi chữ | Không: phím sau phím Dấu tự gửi chữ còn từ |
+| H1'. Như H1, nhưng chỉ lời gọi đến khi Dấu không còn trong `handle` mới có tác dụng: chữ AppKit tự chèn cho phím đi thẳng (hành vi trước 22/11/2026; nay Dấu tự chèn các ký tự đó, nên H1' có thể không còn áp dụng, chưa đo). Lời gọi sinh ra từ chính `insertText` của Dấu, trong lúc IMK chờ Dấu trả lời, không tới hoặc bị bỏ | Reset sau mọi phím đi thẳng, không bao giờ sau phím Dấu tự gửi chữ | Khớp mọi dòng. Phần "chỉ khi không trong `handle`" chưa có nguồn |
+| H2. IntelliJ gọi `InputContext.endComposition` khi tài liệu hay con trỏ đổi; JBR chuyển thành `abandonInput:` trên luồng chính (`nativeEndComposition`, không chờ) | Reset sau mọi phím làm đổi chữ, gồm cả phím Dấu tự gửi chữ | Không |
+| H3. Nguồn reset riêng của Dấu: kích hoạt lại, đổi client, chuột, đổi nguồn đầu vào, phím đến lúc đang bận (D18) | Có dòng `activate`, `client-changed`, `reset`, `source-changed-reset`, hoặc thiếu dòng phím | Không: không có dòng nào như vậy, đủ 47 dòng |
+| H4. macOS reset bộ gõ sau mọi phím đi thẳng, ở mọi app | Mất khôi phục D4 ở mọi app | Không: câu `std` (có "Deadline", "email", "meeting" cần khôi phục D4) ra đúng ở Safari và Chrome (Safari 3/3, Chrome 1/1; [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.1) |
+
+Kết luận:
+
+- **Reset sau mỗi phím đi thẳng là quan sát chắc** từ log.
+- **Ai gây reset thì chưa rõ.** H1' giải thích mọi quan sát, nhưng phần quyết định của nó chưa có nguồn: chỉ chữ chèn ngoài `handle` mới làm Dấu reset. Bản đo ngày 17/11 không ghi các lời gọi `commitComposition` và `deactivateServer` vào log perf, nên log không thấy trực tiếp chúng.
+- **Cách phân biệt:** ghi một dòng `perf.note` trong `commitComposition` và `deactivateServer` của bản Debug, rồi chạy lại ô `webstorm` một lần. H1' dự đoán một dòng `commitComposition` ngay sau mỗi phím đi thẳng và không có dòng nào sau phím Dấu tự gửi chữ.
+
+Vì sao mất khôi phục:
+
+- D20 dựng lại từ từ chữ đang hiện. Theo [`docs/internal/Architecture.md`](../Architecture.md) mục "Thêm dấu cho từ đã gõ", mốc khôi phục D4 là chữ đã đọc.
+- `windows`: "w" đầu từ thành "ư". "i" đi thẳng rồi reset. Từ đó mỗi phím đọc lại. Mốc khôi phục luôn là chữ đang hiện "ưi…". Phím gốc "w" không còn trong engine, nên ở dấu cách không có gì để khôi phục: "ưindows".
+- `Sunrise`: "S", "u", "n" mỗi phím một lần đọc. "r" đặt dấu hỏi lên từ vừa đọc: "Sủn" (Dấu tự gửi chữ, engine còn từ). "i" đi thẳng rồi reset. "s", "e" đọc lại "Sủni…", không còn là tiếng Việt nên đi thẳng. Mốc là "Sủni", nên dấu cách không khôi phục: "Sủnise". Ở app không reset, từ hết hợp lệ và dấu cách khôi phục "Sunrise".
+- Chữ tiếng Việt vẫn đúng: mỗi lần đọc dựng lại đúng từ đang hiện. Các phím biến đổi hay dấu thanh áp lên từ đó (D20). Dự đoán cũ "mọi nhịp đều đúng" sai ở phần D4; dự đoán phụ "reset sau mỗi lần thay" sai ở chỗ reset theo phím đi thẳng chứ không theo lần thay.
+
+### Mục 4.3 cũ: dự đoán trước lượt đo (chuỗi `toois vieetj dd `)
+
+Giữ lại để so với các ca chưa đo ở mục 5. Đáp án "tối việt đ "; "120 ms" là khoảng cách giữa hai phím, như các lượt đo terminal trước ([`docs/internal/research/TerminalAndUnderline.md`](../research/TerminalAndUnderline.md)).
+
+| Ô | Dấu thay tại chỗ | Dấu gạch chân (D13) | Telex của Apple |
+|---|---|---|---|
+| Trình soạn thảo (tệp .txt) | "tối việt đ "; đã đo cùng loại phím trên chuỗi khác: chữ tiếng Việt đúng ở 80 ± 30 ms (mục 4.1) | "tối việt đ "; đo: đúng | "tối việt đ "; đo: đúng |
+| Terminal Reworked (đang cấu hình) | 120 ms: "toôis vieêtj dđ "; đo trên chuỗi khác: chữ thay nối sau chữ cũ như dự đoán | "tối việt đ "; đo: đúng | "tối việt đ "; đo: đúng |
+| Terminal Classic (tham khảo) | như Ghostty đã đo (D43, [`docs/internal/research/GhosttyInput.md`](../research/GhosttyInput.md) mục 2); chưa đo | "tối việt đ "; chưa đo | "tối việt đ "; chưa đo |
+
+Cách ra "toôis vieêtj dđ " (terminal Reworked, 120 ms, shell kịp in lại mỗi phím):
+
+1. `t`: lần đọc của D20 thấy dấu nhắc, không có từ; Dấu biết vị trí. `o`, `o`: lần thay đầu khớp vị trí, nên Dấu thay "o" bằng "ô". Terminal nhận thêm "ô": "toô". Từ đây vị trí thật đi trước vị trí Dấu theo dõi một ký tự.
+2. `i` đi thẳng. `s` cần thay "ôi": `selectedRange` lệch, phím trước cách quá 50 ms. Dấu đọc từ trước con trỏ là "toôi" (D11, "Dựng lại khi lệch"). Đó không phải tiếng Việt, nên `s` đi thẳng: "toôis".
+3. `vieetj` diễn ra như vậy. "ê" thêm vào ("vieê"), `j` gặp lệch, đọc "vieêt", rồi đi thẳng ra "vieêtj". `dd`: "dđ".
+
+Lượt đo cũng có reset sau mỗi phím đi thẳng trong terminal (cùng mẫu trong log theo phím của ô terminal). Reset này đổi phím nào đi đường đọc, nhưng không đổi kết luận: chữ thay luôn nối sau chữ cũ.
+
+Byte xuống pty theo dự đoán:
+
+- **Dấu thay tại chỗ, Reworked, 120 ms:** `74 6f c3b4 69 73 20 76 69 65 c3aa 74 6a 20 64 c491 20`, tức t o ô i s ␠ v i e ê t j ␠ d đ ␠. Mỗi phím một lần ghi, không có byte DEL (`7f`). Lượt đo: không DEL, đúng.
+- **Dấu gạch chân:** mỗi từ cùng dấu cách là một lần ghi. Lượt đo: đúng.
+- **Return:**
+  - Gạch chân: Return ngay sau từ đang soạn ra chữ của từ rồi `0d`, không bị nuốt.
+  - Thay tại chỗ: Return sau từ cần khôi phục chỉ ra `0d`; chữ khôi phục bị bỏ (mục 2.2).
+  - Chưa đo.
+
+## 6. `docs/internal/research/MonacoInput.md`
+
+Chuyển ngày 02/12/2026, khi file viết lại theo hiện trạng: mục "Hiện trạng" cũ, mục 4 cũ (dự đoán và ba giả thuyết H1, H2, H3), mục 5 cũ (phép đo xác nhận H1), đoạn mở của mục 6 cũ (thiết kế) và các đoạn của mục 6.6, 6.7, 6.9, 6.10, 6.11 cũ viết theo quá trình sửa. Phần chép nguyên văn từ bản ở commit `0e1edb5`, chỉ hạ một bậc tiêu đề. Số mục dẫn trong phần này là số mục của bản đó, đọc bằng `git show 0e1edb5:docs/internal/research/MonacoInput.md`. Kết luận còn đúng nằm ở tài liệu hiện hành, không ở đây.
+
+### Hiện trạng cũ (23/11/2026, soát lại 01/12/2026)
+
+- **Cursor 3.31.15 nhận chữ qua ô `<textarea>` ẩn, VS Code 1.147.0 qua EditContext.** Hai app chạy cùng Electron 43.8.9 và Chromium 150.0.7871.250 (đọc gói app). Phần khác nhau chỉ nằm ở Monaco. Trong gói của Cursor, tuỳ chọn `editor.experimentalEditContextEnabled` mặc định tắt ở bản `stable`, như VS Code trước 1.101. VS Code bật EditContext mặc định từ 1.101 (mục 1).
+- **Ô textarea chứa gì tuỳ chế độ hỗ trợ trình đọc màn hình của Monaco** (mục 2). Ở chế độ tắt, trên macOS, ô chỉ chứa từ ngay trước con trỏ, hoặc một ký tự trước con trỏ nếu không có từ. Ô được viết lại ngay mỗi khi con trỏ đổi. Ở chế độ bật, ô chứa cả một trang dòng, nên vị trí tính từ đầu văn bản. Với giá trị mặc định `auto`, chế độ đi theo việc Electron có thấy công nghệ hỗ trợ (assistive technology) hay không.
+- **Chromium trả lời bộ gõ theo toạ độ của ô textarea** (mục 3). Vì vậy ở chế độ tắt, `selectedRange` và vùng thay tính từ đầu từ. Câu trả lời lấy từ bản sao bất đồng bộ đã tả ở [`WebEditorInput.md`](../research/WebEditorInput.md) mục 8 và 10.2. Blink áp vùng thay theo nội dung ô lúc nó xử lý lời gọi. Vùng bắt đầu sau cuối ô bị bỏ, vùng chỉ có phần cuối vượt ô bị cắt.
+- **Giả thuyết H1 giải thích mọi quan sát của trình soạn thảo Cursor, trừ điều gì bật chế độ hỗ trợ trình đọc màn hình, và phép đo đã xác nhận nó** (mục 4, 5). H1: Cursor dùng ô textarea, kiểu vị trí đi theo chế độ đó, và chế độ được chốt khi mở cửa sổ. Nó giải thích ba câu trả lời ở "j" của "Hoc␣⌫j" (3 với "Hoc", 4 với "Hoc␣", 1 với một dấu cách) và các từ sai qua ranh giới từ. Điều gì làm Electron bật chế độ đó trên máy đo thì chưa rõ. Script gõ thử hỏi Cursor qua System Events, nhưng theo mã Electron, chỉ hỏi như vậy thì chưa đủ để bật.
+- **Phép đo xác nhận** (mục 5, 23/11/2026): với `accessibilitySupport` `off`, vị trí tính từ đầu từ và chữ sai; với `on`, hoặc với `off` kèm EditContext, vị trí tính từ đầu văn bản và chữ đúng cả câu.
+- **Bản sửa** (mục 6, đã đo ở mục 6.11): Dấu nhận ra ô chỉ giữ từ trước con trỏ qua câu trả lời mà lần đọc vốn có của D11 và D20 đã lấy. Ở ô đó, Dấu tính vùng thay trong chữ ô giữ lúc trang áp lời gọi, từ chữ chính nó đã gõ; câu trả lời của app chỉ dùng để kiểm. N3 và D11 đã đổi theo đó. `CursorTracker.wordFromWordStart` và mô hình "app tính vị trí theo từ" trong test đã bỏ. Với câu `edit` ở chế độ tắt, Cursor 3.31.15 đúng 9/10 lượt ở 5 ms và 3/3 ở 10 ms. Ngày 01/12/2026, Cursor 3.32.10 đúng 10/10 ở 5 ms. Ca câu trả lời là vùng thay vừa gửi đã có cơ chế và bản sửa; ca "đeeuf" và thế hoà ở đầu văn bản còn ở mục 6.7.
+
+### Mục 4 cũ: dự đoán cho "chiều nay. Hoc␣⌫j" ở 10 ms/phím
+
+**Ở chế độ tắt** (đường textarea, theo mục 2 và 3; trình tự trong trang là đọc mã, thời điểm bản sao nhận cập nhật là suy luận):
+1. Sau "c", ô là "Hoc", con trỏ ở 3, và trang báo lên bản sao.
+2. Dấu chèn dấu cách (`insertText` không có vùng thay). Bản sao lập tức thành "Hoc␣", con trỏ ở 4 (sửa tạm). Trong trang, Blink chèn dấu cách vào ô. Monaco áp dấu cách vào mô hình, con trỏ dời, ô được viết lại thành " ", con trỏ ở 1, và trang báo lên.
+3. ⌫ đi thẳng. Trong trang, Blink xoá dấu cách trong ô. Monaco suy ra xoá một ký tự, con trỏ lùi, ô được viết lại thành "Hoc", con trỏ ở 3, và trang báo lên.
+4. Ở "j", Dấu đọc bản sao. Tuỳ bản sao đã nhận tới bước nào, có ba câu trả lời:
+   - Chưa nhận báo nào sau bước 1: 4 với "Hoc␣". Câu trả lời này cũng có nếu trang chậm hơn nữa, vì các chữ Dấu chèn đều được sửa tạm vào bản sao.
+   - Đã nhận báo của bước 2, chưa nhận bước 3: 1 với " ".
+   - Đã nhận bước 3: 3 với "Hoc".
+5. Lời thay của "j" tới trang sau ⌫, vì trang xử lý theo thứ tự gửi. Lúc đó ô là "Hoc", nên vùng đúng là (1, 2) trong ô, dù bản sao đã trả gì.
+
+**Ở chế độ bật**, ô chứa cả trang, nên vị trí ở "j" tính từ đầu văn bản (14 trở lên). Bản sao chậm theo đúng dạng bộ đệm Chromium mà phép chứng minh app chậm của D11 đã xử lý. **Ở đường EditContext** (VS Code 1.147), chữ là cả dòng hiện tại và vị trí tính từ đầu dòng. Với câu thử một dòng thì đó cũng là đầu văn bản. Chế độ hỗ trợ trình đọc màn hình không đổi gì ở đường này.
+
+**Câu trả lời cũ qua ranh giới từ** (chế độ tắt; suy luận, cần kiểm chứng từng từ). Ở phím thay chữ đầu tiên của một từ mới, bản sao có thể còn chứa từ trước, chỉ " ", hoặc từ trước cộng các chữ Dấu vừa chèn. Vị trí đó tính theo một ô đã không còn. Dấu dựng vùng thay từ vị trí đó hoặc từ vị trí nó theo dõi theo toạ độ tài liệu. Khi lời gọi tới trang, ô chỉ chứa từ mới, nên có ba khả năng. Vùng bắt đầu sau cuối ô thì lời gọi bị bỏ, nên dấu không được đặt ("meting", "nguoiwf", "trươcs"). Vùng rơi vào chỗ khác trong ô thì chữ bị chèn hay thay lệch, sinh chữ lặp ("keế", "moột", "dđược", "àyay"). Vùng trùng đúng chỗ thì chữ đúng. Câu trả lời ở chế độ này không quá độ dài một từ cộng vài chữ sửa tạm, khớp quan sát `selectedRange` không quá 6 trong cả câu dài.
+
+**Ba giả thuyết và các quan sát:**
+- H1: Cursor dùng ô textarea. Chế độ hỗ trợ trình đọc màn hình chốt kiểu vị trí cho từng cửa sổ: tắt thì tính từ đầu từ, bật thì tính từ đầu văn bản.
+- H2: Cursor có lúc dùng ô textarea ở chế độ tắt, có lúc dùng EditContext, do cài đặt hay cấu hình từ xa đổi.
+- H3: chỉ do bản sao của Chromium, không do Monaco.
+
+| Quan sát | H1 | H2 | H3 |
+|---|---|---|---|
+| Kiểu tính từ đầu từ, `selectedRange` không quá 6 trong câu dài | giải thích | giải thích | không: VS Code cùng Chromium 150 luôn tính từ đầu văn bản, và bản sao giữ vị trí tuyệt đối trong phần tử |
+| Ở "j": 3 với "Hoc", 4 với "Hoc␣", 1 với một đơn vị không phải "c" | giải thích cả ba (bước 4 ở trên; đơn vị đó là dấu cách) | giải thích, ở lúc dùng ô textarea | không |
+| Từ sai qua ranh giới từ ở 5–10 ms | giải thích loại lỗi (bỏ vùng, cắt vùng); từng từ chưa đối chiếu | như H1 | không |
+| Kiểu tính từ đầu văn bản, chậm 1–4 thao tác dạng bộ đệm Chromium, chữ đúng | giải thích (chế độ bật) | giải thích (EditContext) | — |
+| Cùng bản Cursor, buổi sáng tính từ đầu văn bản, buổi chiều tính từ đầu từ; 1/10 lượt lẻ tính từ đầu văn bản | giải thích nếu trạng thái trợ năng của Electron khác nhau lúc mở từng cửa sổ thử. Điều gì bật nó thì chưa rõ. | chỉ giải thích nếu cài đặt hay cấu hình từ xa đổi giữa các lượt; lượt lẻ giữa một vòng khó giải thích | không |
+| VS Code 1.147 luôn đúng, luôn tính từ đầu văn bản | giải thích (EditContext bật mặc định) | giải thích | — |
+| Khung agent và ô nhập Agents luôn đúng | không nói gì: hai ô này không phải trình soạn thảo Monaco (suy luận, cần kiểm chứng) | như H1 | — |
+
+H1 và H2 đều giải thích các câu trả lời ở "j" và các lỗi qua ranh giới từ, vì hai giả thuyết chung phần ô textarea ở chế độ tắt. Hai giả thuyết chỉ khác nhau ở kiểu "tính từ đầu văn bản" đến từ đâu. H1 hợp hơn với lượt lẻ giữa một vòng. Gói Cursor mặc định tắt EditContext, nên H2 cần một thay đổi cài đặt chưa ai thấy. Không giả thuyết nào chỉ ra điều gì đã bật chế độ trợ năng trên máy đo. Các ứng viên gồm VoiceOver, app quản lý cửa sổ hay app tiện ích đặt `AXEnhancedUserInterface`, và một app đặt `AXManualAccessibility` (suy luận, cần kiểm chứng).
+
+### Mục 5 cũ: phép đo xác nhận
+
+Phép đo ngày 23/11/2026 (máy M1 Pro, Cursor 3.31.15, câu `edit` 10 ms; số ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.4) khớp dự đoán của H1 ở cả ba cài đặt: `"editor.accessibilitySupport": "off"` cho vị trí tính từ đầu từ và chữ sai; `"on"`, hoặc `"off"` kèm `"editor.experimentalEditContextEnabled": true`, cho vị trí tính từ đầu văn bản (câu một dòng) và chữ đúng cả câu. Kiểu vị trí đi theo đường nhập và chế độ hỗ trợ trình đọc màn hình của Monaco, không theo Dấu. Điều gì bật chế độ đó khi cài đặt là `auto` vẫn chưa rõ.
+
+### Mục 6 cũ: các đoạn viết theo quá trình sửa
+
+Đoạn mở của mục 6 (thiết kế sửa: ô chỉ giữ từ trước con trỏ):
+
+Mục này là thiết kế của hướng B, đã làm trong mã (`HeldText`, `CursorTracker.Coordinates.heldText`; cấu trúc ở [`docs/internal/Architecture.md`](../Architecture.md), ý "Ô chỉ giữ từ trước con trỏ"). Luật nằm ở [`docs/Decisions.md`](../../Decisions.md) N3 và D11. Bằng chứng là phép đo trên app thật ở cuối mục; test đơn vị chỉ kiểm logic của chính Dấu, không dựng mô hình ô textarea hay bộ đệm của Chromium.
+
+Đoạn cuối của mục 6.6:
+
+Ở Cursor chế độ tắt, mã hiện nay đọc một lần ở lần thay đầu của mỗi từ, vì câu trả lời luôn khác vị trí theo dõi. Ở hệ mới, Dấu chỉ đọc khi app chậm. Việc nhận ra kiểu ô dùng lần đọc vốn có, nên không thêm lời gọi.
+
+Hàng "câu trả lời là chính vùng thay Dấu vừa gửi" của bảng ở mục 6.7:
+
+| Ca | Hệ quả | Giới hạn |
+|---|---|---|
+| Câu trả lời là chính vùng thay Dấu vừa gửi, có độ dài khác 0 (`(2, 2)` sau lần thay "ươc") | Trước bản sửa, Dấu coi là lệch, nên chữ cái sau đó không thêm dấu ("trươcs"; 1 lần trên Cursor 3.31.15 ở 5 ms) | Đã sửa. Ca này chưa tái hiện sau 10 lượt `edit` 5 ms trên Cursor 3.32.10. Blink áp một vùng thay bằng ba bước: chọn vùng, chèn chữ, đặt lại con trỏ (`InputMethodController::ReplaceTextAndKeepSelection`, Chromium 150.0.7871.250). Mỗi bước đổi vùng chọn và báo lên trình duyệt ngay (`FrameSelection::SetSelectionDeprecated` → `Editor::SyncSelection` → `RenderFrameImpl::SyncSelectionIfRequired`, vì đang xử lý lời gọi của bộ gõ). Câu hỏi rơi giữa hai bước đầu nhận chính vùng thay, còn chữ là chữ trước thao tác đó. Dấu đọc câu trả lời ấy như vị trí con trỏ trước thao tác đó (`CursorTracker.caretBeforeReplacing`), rồi chứng minh app chậm như mọi câu trả lời khác. Cách đọc này áp cho cả hai hệ vị trí. Bản Debug ghi `mid_replace=1` ở phím đó. |
+
+Mục 6.9 (điều thay cho `wordFromWordStart`):
+
+Bản sửa ở commit `0208bdd` (`CursorTracker.wordFromWordStart`) đã bỏ, cùng `WordStartAnswer` và các trường log `typed_read_word_start*`. Hệ mới phủ cả ba câu trả lời ở "j", gồm cả câu trả lời 1 mà bản sửa đó không nhận. Ràng buộc duy nhất cần giữ của bản sửa đó, câu trả lời khớp một trạng thái cũ của hệ văn bản thì không hiểu là tính từ đầu từ, trở thành điều kiện 4 của mục 6.4.
+
+Các luật của phép chứng minh app chậm mà lý do ghi là "app tính theo từ" vẫn giữ: hai đơn vị so ở `typedHere`, `agrees`, và luật đơn vị thiếu đứng sau đơn vị đã so ở `withMissingUnits`. Trước khi Dấu nhận ra kiểu ô, Cursor vẫn đi đường của hệ văn bản, và các luật đó giữ cho câu trả lời đúng giờ của Cursor không bị coi là chậm. Nếu phép đo ở mục 6.11 cho thấy Dấu luôn nhận ra kiểu ô trước lần thay thứ hai của phiên, ba luật đó được xem lại.
+
+Câu cuối của mục 6.10:
+
+Các ca của mô hình "app tính vị trí theo từ" từng có trong test nay là test 4, 5 và 9.
+
+Mục 6.11 (phép đo trên app thật):
+
+App thật là bằng chứng. Bản Debug có thêm các trường log chỉ có số (D8): `held=0|1` (hệ đang dùng), `held_len` (L), `held_match=now|a|b|anchor|none`, `held_lag` (số thao tác app thiếu), `held_switch=held|doc|-`. Các trường `typed_read_*` hiện có giữ nguyên, trừ `typed_read_word_start*`.
+
+Ở chế độ tắt, Cursor 3.31.15 với câu `edit` đúng 9/10 lượt ở 5 ms và 3/3 ở 10 ms; Cursor 3.32.10 đúng 10/10 ở 5 ms (01/12/2026). Ở chế độ bật, khi dùng EditContext và ở cài đặt `auto` của máy đo, log không đổi hệ. Chrome, Edge, Firefox, Safari, VS Code, Notes, Terminal và TipTap cho chữ như trước và không đổi hệ lần nào. Số đo và điều kiện nằm ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.4 (Cursor) và mục của từng app.
+
+## 7. `docs/internal/research/WebEditorInput.md`
+
+Phần này chép nguyên văn thí nghiệm A của mục 10.6 trong bản ngay trước lần viết lại theo hiện trạng (02/12/2026; đọc bản cũ bằng `git show 0e1edb5:docs/internal/research/WebEditorInput.md`). Kết luận còn đúng nằm ở mục 10.6 A của tài liệu hiện hành.
+
+### Mục 10.6 A cũ: sửa nhiều bước theo cửa sổ (đo 17/11/2026)
+
+- **A. Sửa nhiều bước theo cửa sổ: đã đo 17/11/2026, không được.**
+  - Cách làm: ở phím cần thay từ hai ký tự trở lên khi app báo `(1, 0)`, bộ gõ giữ phím; sau khi `handle` trả về, xoá ký tự trong cửa sổ bằng `insertText("", (0, 1))`, hỏi lại cách 1–2 ms (tối đa 300 ms mỗi bước) tới khi cửa sổ hiện ký tự kế trước, lặp lại, rồi ghi phần đuôi mới bằng một `insertText(đuôi, (0, 1))`; không trượt thì trả lại ký tự đã xoá. Log chỉ ghi số và lớp ký tự (D8). Mã thí nghiệm chỉ dựng ở bản Debug cho lượt đo này và không giữ lại trong repo: hướng này đã đóng.
+  - Đo: máy M3 Max, Chrome 157.0.8103.79, Safari 27.2, câu không có ⌫ của mục 5.10 trong Compatibility, 80 ± 30 ms một phím.
+  - Chrome (1 lượt có thí nghiệm chạy): lần nhìn đầu, cửa sổ chứa đúng chữ cuối của từ. Xoá xong, cửa sổ vẫn hiện chữ cũ rồi chuyển thành một dấu cách, không thành chữ kế trước, trong khoảng 100 ms trước khi phím kế tiếp (không phải chữ cái) làm thí nghiệm dừng và trả lại chữ đã xoá. Từ đó tab ấy không áp lần thay chữ nào nữa (hai lượt sau: 12 và 13 lần thay gửi đi, chữ không đổi: "hoc", "Viet", "voi"); tải lại trang thì về như cũ (một lượt đối chứng không bật thí nghiệm).
+  - Safari (3 lượt, 19 lần thử): lần nào cũng dừng trước khi xoá gì vì cửa sổ không hiện chữ cuối của từ; 7 lần có ghi lớp ký tự, cả 7 là một ký tự vô hình (zero-width) Google Docs đặt sẵn. Chữ trong tài liệu không đổi.
+  - Kết luận: không dùng được ở cả hai trình duyệt và ở Chrome còn làm hỏng ô nhập của Google Docs tới khi tải lại trang.

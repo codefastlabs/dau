@@ -4,7 +4,7 @@ Google Docs trong Chrome và Safari làm Dấu sai chữ: mọi lần thay hai, 
 
 Cách ghi: mỗi khẳng định ghi nguồn. "Đọc mã" là điều đọc thấy trong mã nguồn của dự án đó, tả bằng lời của file này (không chép mã, D10 (Engine tự viết)). "Tác giả ghi" là điều chú thích, tài liệu hay trả lời issue của dự án nói, chưa ai kiểm lại. "Suy luận, cần kiểm chứng" là ý của file này. Không chạy mã của dự án nào.
 
-## Hiện trạng (29/11/2026)
+## Hiện trạng (02/12/2026)
 
 ### Bảng tóm tắt
 
@@ -50,19 +50,19 @@ Cách ghi: mỗi khẳng định ghi nguồn. "Đọc mã" là điều đọc th
 
 ### Ý cho cách sửa của Dấu (suy luận, cần kiểm chứng)
 
-Các phương án đang bàn, đối chiếu với điều bộ gõ khác làm và với `docs/Decisions.md`:
+Các phương án đã xét cho Google Docs, đối chiếu với điều bộ gõ khác làm và với `docs/Decisions.md`. Các cách đã loại và lý do nằm ở `docs/Decisions.md` mục "Đã cân nhắc và loại bỏ"; Google Docs là giới hạn đã biết.
 
 - **Tự bật chữ đánh dấu cho từng ô khi con trỏ đứng yên.**
   - Bộ gõ khác: Phím Việt và VietTelex làm gần như vậy, chỉ bằng IMK.
   - Tín hiệu Dấu đã có: ở phím có thay chữ, `selectedRange` vẫn là `(1, 0)` sau khi Dấu đã gõ vài chữ vào đó. Đây là tín hiệu "vị trí sai cố định" của Phím Việt và cùng loại với "app báo con trỏ sai" mà VietTelex dùng.
   - Giới hạn chung của hai bộ gõ đó: từ đang gõ khi phát hiện thì không cứu được, vì các chữ trước đã nằm trong tài liệu và Google Docs không cho thay chúng. Phím Việt tránh từ hỏng đó bằng cách gõ chữ đánh dấu cho hai từ đầu của mọi app.
   - Đơn vị nhớ: tác giả VietTelex ghi Chrome báo cả cửa sổ là một client. Dấu đo thấy khác (25/11/2026, máy M1 Pro, Chrome 157.0.8103.79, bản Debug có log định danh client): mỗi tab là một client IMK riêng với một controller riêng của Dấu, và quay về tab nào thì nhận lại đúng client và controller của tab đó. Vậy trạng thái giữ trong controller là trạng thái của tab và còn nguyên khi chuyển tab. VietTelex quên khi có click, phím tắt hay kích hoạt lại.
-  - Dấu đã làm hướng này rồi gỡ ngày 26/11/2026, vì Dấu tự đổi cách gõ mà người dùng không chọn (`docs/Decisions.md` mục "Đã cân nhắc và loại bỏ"). Số đo ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.10.
+  - Dấu đã làm hướng này rồi gỡ ngày 26/11/2026, vì Dấu tự đổi cách gõ mà người dùng không chọn (`docs/Decisions.md` mục "Đã cân nhắc và loại bỏ"). Số đo của bản đã gỡ ở [`docs/internal/history/CompatibilityFixed.md`](../history/CompatibilityFixed.md) mục "Google Docs, Word trên web (mục cũ 5.10)".
 - **Cài đặt phía người dùng trong Google Docs** (chế độ chữ nổi, hỗ trợ trình đọc màn hình, hỗ trợ kính lúp): không có nguồn nói nó sửa được. Dấu không đo, vì kể cả khi chạy được thì đó cũng chỉ là cách vòng người dùng phải tự bật (mục 10.6 B).
 - **Nhận ra Google Docs theo URL hay tiêu đề cửa sổ** (VietTelex, XKey): cần quyền Trợ năng, trái N4. Tiêu đề cửa sổ còn đổi theo ngôn ngữ giao diện ("Google Tài liệu").
 - **Bật gạch chân theo app như hiện nay** (D13, D5): người dùng bật cho Chrome thì mọi ô của Chrome mất D20 (Thêm dấu cho từ đã gõ), để chữa một trang. Cùng lý do D43 (Ô bỏ qua vùng thay chữ) không gắn nhãn cho app mà terminal chỉ là một ô.
 - **Gửi từng phím, gửi chậm** (OpenKey, XKey, PHTV, Gõ Nhanh): mẹo của event tap, không áp được cho IMK. Thay hai, ba ký tự cần vùng thay vượt ra ngoài chữ Google Docs cho thấy. Bản IMK của ý này là sửa nhiều bước theo cửa sổ một ký tự (mục 10, thí nghiệm A): tách một lần thay thành nhiều lần `insertText`, trái N3 (Ít lời gọi vào ứng dụng đích).
-- **Giữ thay tại chỗ:** các đường còn mở và thí nghiệm để phân định ở mục 10.
+- **Giữ thay tại chỗ:** mọi đường trong tầm bộ gõ đã đo và không được (mục 10). Đường còn lại là `contextrequest` của Chromium, nằm ngoài tầm Dấu (mục 10.5).
 
 ## 1. VietTelex
 
@@ -204,9 +204,11 @@ Mã: `content/app_shim_remote_cocoa/render_widget_host_view_cocoa.mm` và `third
   - Một bài tiếng Việt (gcs.vn, 28/01/2026, giả định Windows và UniKey, EVKey, OpenKey) nói chế độ chữ nổi có thể làm con trỏ nhảy về đầu dòng và khuyên **tắt** nó. Bài không nối việc đó với lỗi gõ tiếng Việt.
   - Kết luận: không có nguồn nói chế độ chữ nổi hay hỗ trợ trình đọc màn hình làm bộ gõ thấy cả đoạn văn. Chỉ một lượt đo trên Dấu (Debug, ghi `selectedRange` như lượt chẩn đoán ở mục 5.10) mới trả lời được.
 
-## 10. Thay tại chỗ trong Google Docs: các đường còn mở
+## 10. Thay tại chỗ trong Google Docs: các đường đã xét
 
 Mục này xét các cách giữ thay tại chỗ trong Google Docs chỉ bằng API chính thức: không xin quyền Trợ năng, không dùng chữ đánh dấu.
+
+Kết luận: không đường nào trong tầm bộ gõ thay được quá một ký tự trong Google Docs. Các đường đã đo đều không được (mục 10.5, 10.6). Đường duy nhất chưa đóng là `contextrequest` của Chromium, nằm ngoài tầm Dấu (mục 10.5).
 
 Mốc là quan sát của Dấu ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.10, Chrome 157):
 - Vị trí con trỏ là `(1, 0)` ở mọi phím, ở cả Chrome và Safari.
@@ -278,21 +280,21 @@ Mã: `render_widget_host_view_cocoa.mm`, `render_widget_host_view_mac.mm`, `rend
 | Tuỳ chọn hỗ trợ tiếp cận của Google Docs | không làm (thí nghiệm B dưới) |
 | `contextrequest` (prototype Chromium, 10/2026) | ngoài tầm Dấu: cần Chrome phát hành và Google Docs dùng. #156 còn hỏi cách trả lời bộ gõ hỏi đồng bộ, đúng trường hợp của macOS. Có thể góp ca tiếng Việt (thay hai, ba ký tự) vào issue đó |
 
-### 10.6 Thí nghiệm đề xuất
+### 10.6 Thí nghiệm trên bản thử
 
-Các thí nghiệm làm trên bản Debug và ghi riêng nhãn "bản thử" (ý "Bản thử không phải kết luận" của `CLAUDE.md`). Log không ghi chữ (D8 (Không telemetry)), chỉ ghi vị trí, độ dài, số bước, thời gian.
+Các thí nghiệm làm trên bản Debug và ghi riêng nhãn "bản thử" (ý "Bản thử không phải kết luận" của `CLAUDE.md`). Log không ghi chữ (D8 (Không telemetry)), chỉ ghi vị trí, độ dài, số bước, thời gian. Mã thí nghiệm không giữ lại trong repo, vì các hướng này đã đóng.
 
 - **A. Sửa nhiều bước theo cửa sổ: đã đo 17/11/2026, không được.**
-  - Cách làm: ở phím cần thay từ hai ký tự trở lên khi app báo `(1, 0)`, bộ gõ giữ phím; sau khi `handle` trả về, xoá ký tự trong cửa sổ bằng `insertText("", (0, 1))`, hỏi lại cách 1–2 ms (tối đa 300 ms mỗi bước) tới khi cửa sổ hiện ký tự kế trước, lặp lại, rồi ghi phần đuôi mới bằng một `insertText(đuôi, (0, 1))`; không trượt thì trả lại ký tự đã xoá. Log chỉ ghi số và lớp ký tự (D8). Mã thí nghiệm chỉ dựng ở bản Debug cho lượt đo này và không giữ lại trong repo: hướng này đã đóng.
-  - Đo: máy M3 Max, Chrome 157.0.8103.79, Safari 27.2, câu không có ⌫ của mục 5.10 trong Compatibility, 80 ± 30 ms một phím.
-  - Chrome (1 lượt có thí nghiệm chạy): lần nhìn đầu, cửa sổ chứa đúng chữ cuối của từ. Xoá xong, cửa sổ vẫn hiện chữ cũ rồi chuyển thành một dấu cách, không thành chữ kế trước, trong khoảng 100 ms trước khi phím kế tiếp (không phải chữ cái) làm thí nghiệm dừng và trả lại chữ đã xoá. Từ đó tab ấy không áp lần thay chữ nào nữa (hai lượt sau: 12 và 13 lần thay gửi đi, chữ không đổi: "hoc", "Viet", "voi"); tải lại trang thì về như cũ (một lượt đối chứng không bật thí nghiệm).
-  - Safari (3 lượt, 19 lần thử): lần nào cũng dừng trước khi xoá gì vì cửa sổ không hiện chữ cuối của từ; 7 lần có ghi lớp ký tự, cả 7 là một ký tự vô hình (zero-width) Google Docs đặt sẵn. Chữ trong tài liệu không đổi.
-  - Kết luận: không dùng được ở cả hai trình duyệt và ở Chrome còn làm hỏng ô nhập của Google Docs tới khi tải lại trang.
+  - Bản thử tách một lần thay hai ký tự trở lên thành nhiều bước chạy sau khi `handle` trả về. Mỗi bước xoá ký tự trong cửa sổ bằng `insertText("", (0, 1))` và chờ cửa sổ trượt về ký tự kế trước; bước cuối ghi phần đuôi mới.
+  - Đo trên máy M3 Max, Chrome 157.0.8103.79, Safari 27.2, với câu không có ⌫ của [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.10, 80 ± 30 ms một phím.
+  - Ở Chrome, xoá xong thì cửa sổ không trượt về chữ kế trước mà chuyển thành một dấu cách. Từ đó tab ấy không áp lần thay chữ nào nữa cho tới khi tải lại trang.
+  - Ở Safari, cửa sổ không hiện chữ cuối của từ mà chỉ có một ký tự vô hình (zero-width) Google Docs đặt sẵn, nên thí nghiệm dừng trước khi xoá gì (3 lượt, 19 lần thử). Chữ trong tài liệu không đổi.
+  - Kết luận: không dùng được ở cả hai trình duyệt và ở Chrome còn làm hỏng ô nhập của Google Docs tới khi tải lại trang. Cách làm chi tiết và số của từng lượt nằm ở [`docs/internal/history/ResearchLog.md`](../history/ResearchLog.md) mục 7.
 - **B. Đo chữ bộ gõ thấy khi bật tuỳ chọn hỗ trợ tiếp cận của Google Docs: không làm.**
   - Phần Safari đã đo ngày 17/11/2026 (mục 10.3). Chữ bộ gõ thấy khi chưa bật tuỳ chọn nào nằm ở thí nghiệm C.
   - Các tuỳ chọn hỗ trợ trình đọc màn hình (⌘⌥Z), chữ nổi (⌘⌥H) và kính lúp là cài đặt trong tài khoản Google của người dùng. Kể cả khi một tuỳ chọn cho bộ gõ thấy cả từ, đó chỉ là cách vòng mà người dùng phải tự bật, không phải cách sửa trong Dấu. Google cũng khuyên tắt chữ nổi nếu không dùng màn hình chữ nổi (mục 9). Vì vậy không đo.
 - **C. Đọc rộng và gửi thẳng vùng thay rộng: đã đo 22/11/2026, không được.**
-  - Cách làm: bản Debug ghi trước mỗi phím vị trí con trỏ, `length()` và kết quả đọc nhiều vùng (độ dài và số ký tự theo lớp, không ghi chữ). Ở lượt gửi thẳng, phím cần xoá N ký tự khi vị trí là 1 gửi `insertText(…, (0, N))` thay vì cho phím đi thẳng. Mã thí nghiệm không giữ lại trong repo.
+  - Cách làm: bản Debug ghi trước mỗi phím vị trí con trỏ, `length()` và kết quả đọc nhiều vùng (độ dài và số ký tự theo lớp, không ghi chữ). Ở lượt gửi thẳng, phím cần xoá N ký tự khi vị trí là 1 gửi `insertText(…, (0, N))` thay vì cho phím đi thẳng.
   - Đo: máy M3 Max, Chrome 157.0.8103.79, Safari 27.2, câu không có ⌫, 80 ± 30 ms một phím; mỗi trình duyệt một lượt chỉ đọc và một lượt gửi thẳng. Số và chữ ra ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.10.
   - Kết luận: trước con trỏ chỉ có một ký tự ở cả hai trình duyệt, nên đọc rộng không cho thấy thêm chữ của từ. Gửi thẳng vùng rộng làm hỏng tab ở Chrome và chỉ thay một ký tự ở Safari. Đường này đã đóng.
 
@@ -331,7 +333,7 @@ Chưa đối chiếu với đúng Chrome 157 và Safari 27.2 Dấu đã đo. M�
 **Chrome, trang dùng EditContext (Google Docs):**
 - Trang dùng EditContext thì Blink không vẽ chữ đang soạn. `EditContext::DispatchTextFormatEvent` gửi cho trang sự kiện `textformatupdate`, mỗi đoạn chỉ mang vị trí, kiểu và độ dày gạch chân. Màu bị bỏ. Đoạn mặc định của Blink ở trên không áp cho EditContext, nên danh sách rỗng thì trang nhận sự kiện không có đoạn nào.
 - Vì `ExtractUnderlines` luôn sinh nét liền, cứ có `NSUnderlineStyleAttributeName` (bất kể giá trị hay màu) thì Google Docs nhận "gạch liền, mảnh" hoặc "gạch liền, dày". Cách duy nhất để không báo gạch chân là chuỗi có thuộc tính nhưng không có kiểu gạch chân.
-- Google Docs có vẽ gạch chân theo `textformatupdate` không hay luôn tự vẽ gạch chân cho chữ đang soạn: không tìm được nguồn. Chỉ có lời tác giả VietTelex rằng Google Docs gạch chân chữ đánh dấu (mục 1), mà bộ gõ đó gửi kiểu gạch chân. Chỉ đo mới trả lời được.
+- Google Docs có vẽ gạch chân theo `textformatupdate` không hay luôn tự vẽ gạch chân cho chữ đang soạn: không tìm được nguồn. Chỉ có lời tác giả VietTelex rằng Google Docs gạch chân chữ đánh dấu (mục 1), mà bộ gõ đó gửi kiểu gạch chân. Bản thử ở đầu mục trả lời câu này: Google Docs trên Chrome vẫn gạch chân với thuộc tính rỗng và với chỉ nền `NSColor.clear`, hai bộ không có kiểu gạch chân. Vậy Google Docs tự vẽ gạch chân cho chữ đang soạn.
 
 **Safari (WebKit):**
 - `WebViewImpl::setMarkedText` cũng phân hai nhánh. Chuỗi trơn thành một gạch chân màu chữ, nét mảnh.

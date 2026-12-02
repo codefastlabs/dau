@@ -1,6 +1,6 @@
 # Gõ trong WebStorm (JetBrains Runtime): terminal và trình soạn thảo
 
-Chữ của bộ gõ đi từ macOS tới terminal và trình soạn thảo của WebStorm theo đường nào. Phần còn lại cho biết Dấu (thay tại chỗ bằng `insertText(_:replacementRange:)`) ra chữ gì ở đó. Mục 1–3 tả cơ chế đọc từ mã nguồn. Mục 4 đặt dự đoán cạnh kết quả của lượt đo ngày 17/11/2026 và lượt đo lại ngày 01/12/2026. Điều chưa đo được ghi rõ "chỉ từ mã nguồn". Người góp mã đọc khi sửa hoặc đo việc gõ trong WebStorm và các IDE JetBrains.
+Chữ của bộ gõ đi từ macOS tới terminal và trình soạn thảo của WebStorm theo đường nào. Phần còn lại cho biết Dấu (thay tại chỗ bằng `insertText(_:replacementRange:)`) ra chữ gì ở đó. Mục 1–3 tả cơ chế đọc từ mã nguồn. Mục 4 ghi kết quả của lượt đo ngày 17/11/2026 và lượt đo lại ngày 01/12/2026. Dự đoán trước lượt đo và chẩn đoán chi tiết của lỗi đã hết nằm ở [`docs/internal/history/ResearchLog.md`](../history/ResearchLog.md) mục 5. Điều chưa đo được ghi rõ "chỉ từ mã nguồn". Người góp mã đọc khi sửa hoặc đo việc gõ trong WebStorm và các IDE JetBrains.
 
 Phiên bản đã đọc:
 
@@ -11,19 +11,19 @@ Phiên bản đã đọc:
 
 Đường dẫn trong bài là tên lớp và hàm; liên kết cố định theo commit ở mục 7.
 
-## Hiện trạng (đo 17/11/2026, soát lại 01/12/2026)
+## Hiện trạng (đo 17/11/2026 và 01/12/2026)
 
-**Đo lại ngày 01/12/2026, sau khi Dấu tự chèn ký tự (N3):** trình soạn thảo của WebStorm 2026.3 (WS-263.7307.348) ra đúng "windows car tôi yêu tiếng Việt, Sunrise" ở 80 ms (2/2) và 30 ms (1/1). Trong lúc gõ không có reset nào và không có lời gọi `commitComposition` nào ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.9). Lỗi khôi phục D4 ở trình soạn thảo đã hết. Các số đo bên dưới là của bản Dấu trước N3, khi ký tự engine để nguyên đi thẳng tới app và AppKit tự chèn; nay chỉ ⌫, Return, Tab, Esc, mũi tên và phím có ⌘, ⌃, ⌥ còn đi thẳng. Chữ "phím đi thẳng" trong file này, trừ chỗ nói khác, có nghĩa phím đó khi ấy do app xử lý.
+Số đo ngày 17/11/2026 là của bản Dấu trước khi Dấu tự chèn ký tự (N3), khi ký tự engine để nguyên đi thẳng tới app và AppKit tự chèn. Nay chỉ các phím mà N3 liệt kê còn đi thẳng, như ⌫, Return, Tab, Esc, mũi tên và phím có ⌘, ⌃, ⌥. Chữ "phím đi thẳng" trong file này, trừ chỗ nói khác, có nghĩa phím đó khi ấy do app xử lý.
 
-Đã đo (một lượt mỗi ô, mục 4):
+Đã đo (mục 4):
 
-- **Trình soạn thảo, Dấu thay tại chỗ (17/11, trước N3): chữ tiếng Việt đúng, nhưng mất khôi phục từ nước ngoài (D4 (Từ nước ngoài)).** Chuỗi `windows carr tooi yeeu tieengs Vieetj, Sunrise ` ra "ưindows car tôi yêu tiếng Việt, Sủnise".
-- **Nguyên nhân gần của lỗi trên (từ log):** sau **mỗi phím Dấu để đi thẳng**, Dấu bị reset. Phím kế tiếp vì vậy đi đường đọc chữ của D20 (Thêm dấu cho từ đã gõ). D20 dựng lại được từ tiếng Việt từ chữ đang hiện, nên chữ tiếng Việt vẫn đúng. Nhưng mỗi lần dựng lại dời mốc khôi phục của D4 tới chữ đang hiện, nên phím gốc của từ nước ngoài bị mất. Sau phím Dấu tự gửi chữ thì không có reset. Mục 4.2.
+- **Trình soạn thảo, Dấu thay tại chỗ: đúng, kể cả khôi phục từ nước ngoài (D4 (Từ nước ngoài)).** Ngày 01/12/2026, sau N3, trình soạn thảo của WebStorm 2026.3 (WS-263.7307.348) ra đúng "windows car tôi yêu tiếng Việt, Sunrise" ở 80 ms (2/2) và 30 ms (1/1). Trong lúc gõ không có reset nào và không có lời gọi `commitComposition` nào ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.9). Mục 4.4.
+- **Lỗi mất khôi phục D4 của bản trước N3 đã hết.** Ngày 17/11, trình soạn thảo ra "ưindows car tôi yêu tiếng Việt, Sủnise": chữ tiếng Việt đúng, hai từ tiếng Anh không được khôi phục. Log cho thấy Dấu bị reset sau mỗi phím đi thẳng, không sau phím Dấu tự gửi chữ. Phím kế tiếp vì vậy đi đường đọc chữ của D20 (Thêm dấu cho từ đã gõ), và mỗi lần dựng lại dời mốc khôi phục của D4 tới chữ đang hiện. Mục 4.2.
 - **Ai gây reset thì chưa rõ, nhưng không còn cần biết để sửa lỗi.** Giả thuyết duy nhất giải thích mọi quan sát ngày 17/11 là H1': lời gọi `markedTextAbandoned:` mà JBR làm ở cuối mỗi `insertText` tới được Dấu thành `commitComposition`, chỉ với chữ AppKit tự chèn cho phím đi thẳng. Lượt đo 01/12 khớp dự đoán của H1' (không còn reset khi mọi ký tự do Dấu gửi), nhưng không cho thấy lời gọi đó trực tiếp, vì đường chữ do AppKit chèn không còn. Mục 4.2, 4.4.
-- **Terminal (Reworked), Dấu thay tại chỗ:** ra "ưindows caảr toôi yeêu tieêngs Vieêtj, Sunủnise". Byte xuống pty là đúng chuỗi đó, không có DEL. Đây là ô bỏ qua vùng thay chữ như D43 (Ô bỏ qua vùng thay chữ), khớp cơ chế ở mục 2.2.
-- **Gạch chân của Dấu đúng ở cả hai ô.** Telex của Apple ra chữ tiếng Việt đúng ở cả hai ô; Telex của Apple không khôi phục từ nước ngoài, nên cũng ra "ưindows", "Sủnise".
-- **JBR làm vùng thay bằng hai bước: chọn vùng rồi gõ chữ mới** (mục 1.2). Lượt đo thấy đúng hai bước này trong trình soạn thảo. Log chẩn đoán hỏi `selectedRange` ngay sau `insertText`, trước khi JBR gửi chữ và nhận về đúng vùng thay dưới dạng vùng chọn (`after` = `rep`). Chữ cuối cùng đúng chỗ (mục 4.1).
-- **Return gõ khi Dấu đang bật tới được terminal:** sau ⌘V, phím Return của script (Dấu để đi, dòng `pass` trong log terminal) chạy được ô ghi byte. Vậy nhánh "giữ phím" của JBR không nuốt Return với Dấu (mục 1.5, 1.6).
+- **Terminal (Reworked), Dấu thay tại chỗ (17/11, một lượt):** ra "ưindows caảr toôi yeêu tieêngs Vieêtj, Sunủnise". Byte xuống pty là đúng chuỗi đó, không có DEL. Đây là ô bỏ qua vùng thay chữ như D43 (Ô bỏ qua vùng thay chữ), khớp cơ chế ở mục 2.2.
+- **Gạch chân của Dấu đúng ở cả hai ô** (17/11, một lượt mỗi ô). Telex của Apple ra chữ tiếng Việt đúng ở cả hai ô; Telex của Apple không khôi phục từ nước ngoài, nên cũng ra "ưindows", "Sủnise".
+- **JBR làm vùng thay bằng hai bước: chọn vùng rồi gõ chữ mới** (mục 1.2). Lượt đo 17/11 thấy đúng hai bước này trong trình soạn thảo. Log chẩn đoán hỏi `selectedRange` ngay sau `insertText`, trước khi JBR gửi chữ và nhận về đúng vùng thay dưới dạng vùng chọn (`after` = `rep`). Chữ cuối cùng đúng chỗ (mục 4.1).
+- **Return gõ khi Dấu đang bật tới được terminal (17/11):** sau ⌘V, phím Return của script (Dấu để đi, dòng `pass` trong log terminal) chạy được ô ghi byte. Vậy nhánh "giữ phím" của JBR không nuốt Return với Dấu (mục 1.5, 1.6).
 - **Terminal đang dùng là Reworked, chạy trình giả lập Ghostty VT** (mục 2.1). Script đo đọc cùng kết luận từ cài đặt; trên màn hình chưa xem.
 
 Chỉ từ mã nguồn, chưa đo:
@@ -207,7 +207,7 @@ Dự đoán:
 
 Terminal Reworked có hiện tượng gần giống: chữ gắn vào ⌫/Return bị bỏ (mục 2.2). Ở đó chữ đã sai từ trước.
 
-## 4. Dự đoán và kết quả đo
+## 4. Kết quả đo
 
 ### 4.1 Lượt đo 17/11/2026
 
@@ -224,71 +224,23 @@ Chuỗi phím `windows carr tooi yeeu tieengs Vieetj, Sunrise `, đáp án "wind
 
 | Ô | Dấu thay tại chỗ | Dấu gạch chân (D13) | Telex của Apple |
 |---|---|---|---|
-| Trình soạn thảo | "ưindows car tôi yêu tiếng Việt, Sủnise " | đúng | "ưindows car tôi yêu tiếng Việt, Sủnise " |
+| Trình soạn thảo | đúng từ N3 (đo lại 01/12/2026, mục 4.4); kết quả ngày 17/11, trước N3, ở mục 4.2 | đúng | "ưindows car tôi yêu tiếng Việt, Sủnise " |
 | Terminal Reworked | "ưindows caảr toôi yeêu tieêngs Vieêtj, Sunủnise " | đúng | "ưindows car tôi yêu tiếng Việt, Sủnise " |
 
 - Telex của Apple không khôi phục từ nước ngoài, nên "ưindows", "Sủnise" là cách gõ của nó, không phải lỗi của ô.
-- Terminal, Dấu thay tại chỗ: byte xuống pty (`webstormterm.raw`) đúng chuỗi trên, không có DEL. Chữ thay được nối sau chữ cũ, đúng cơ chế mục 2.2. Log chẩn đoán: ở chữ "r" thứ hai của `carr`, vị trí app trả (510) đi trước vị trí Dấu theo dõi (509) một ký tự, nên Dấu đọc lại và để phím đi thẳng (`resync_pass`). Đây là cách giải ở mục 4.3.
+- Terminal, Dấu thay tại chỗ: byte xuống pty (`webstormterm.raw`) đúng chuỗi trên, không có DEL. Chữ thay được nối sau chữ cũ, đúng cơ chế mục 2.2. Log chẩn đoán: ở chữ "r" thứ hai của `carr`, vị trí app trả (510) đi trước vị trí Dấu theo dõi (509) một ký tự, nên Dấu đọc lại và để phím đi thẳng (`resync_pass`). Cách Dấu ra chữ đó theo từng phím nằm ở mục 4.3.
 - Terminal, gạch chân: mỗi từ cùng dấu cách xuống pty một lần, như dự đoán.
-- Thời gian xử lý mỗi phím trong trình soạn thảo (47 phím của chuỗi): trung vị 1,4 ms, lớn nhất 4,9 ms.
+- Thời gian xử lý mỗi phím trong trình soạn thảo (47 phím của chuỗi, bản Dấu trước N3): trung vị 1,4 ms, lớn nhất 4,9 ms.
 
 ### 4.2 Chẩn đoán trình soạn thảo: vì sao mất khôi phục D4
 
-Log theo phím của ô trình soạn thảo (do `--save` ghi), 47 dòng phím cho 47 phím của chuỗi (khớp từng phím):
+Lỗi này chỉ có ở bản Dấu trước N3 và đã hết (mục 4.4). Ngày 17/11/2026, Dấu thay tại chỗ trong trình soạn thảo ra "ưindows car tôi yêu tiếng Việt, Sủnise ". Log theo phím cho thấy chắc chắn rằng Dấu bị reset sau mỗi phím đi thẳng và không bị reset sau phím Dấu tự gửi chữ. Phím kế tiếp vì vậy đi đường đọc của D20. D20 dựng lại được từ tiếng Việt từ chữ đang hiện, nên chữ tiếng Việt vẫn đúng, nhưng mỗi lần dựng lại dời mốc khôi phục D4 tới chữ đang hiện, nên phím gốc của từ nước ngoài bị mất.
 
-- **Phím ngay sau một phím đi thẳng** (bản trước 22/11/2026; `pass` hay `seed_pass`, Dấu để app tự chèn chữ, nay Dấu tự chèn) luôn gặp engine rỗng và chưa biết chữ trước con trỏ. Phím đó đi đường đọc của D20 (`seed_none`, `seed_pass`, `seed`), kể cả chữ cái đầu mỗi từ sau dấu cách, nơi lẽ ra không cần đọc.
-- **Phím ngay sau một phím Dấu tự gửi chữ** (`seed`, `replace` hay `seed_none` có `insertText`) luôn còn từ trong engine (`typed_read=none`, `diff=1`). Ví dụ: "o" thứ hai của `tooi` thay thành "ô", rồi "i" đi thẳng không đọc; hai chữ "r" của `carr` liền nhau, nên D26 (Gõ đúp phím dấu) ra "car" đúng.
-- Không có dòng `activate` nào trong lúc gõ (một dòng trước phím đầu). Không có `client-changed`, `source-changed-reset`, phím `reset` hay `commit` do chuột.
+Trong năm giả thuyết đã xét (H1, H1', H2, H3, H4), chỉ H1' khớp mọi dòng log: lời gọi `markedTextAbandoned:` mà JBR làm ở cuối mỗi `insertText` (mục 1.2) tới Dấu thành `commitComposition`, chỉ khi lời gọi đến lúc Dấu không còn trong `handle`, tức với chữ AppKit tự chèn cho phím đi thẳng. Phần quyết định của H1' chưa có nguồn. Log theo phím, bảng giả thuyết và diễn giải từng từ nằm ở [`docs/internal/history/ResearchLog.md`](../history/ResearchLog.md) mục 5 (mục 4.2 cũ).
 
-Giả thuyết và dự đoán của từng giả thuyết:
+### 4.3 Dự đoán trước lượt đo
 
-| Giả thuyết | Dự đoán | Khớp log? |
-|---|---|---|
-| H1. `markedTextAbandoned:` ở cuối **mọi** `insertText` của JBR (mục 1.2) tới Dấu thành `commitComposition`, engine reset | Reset sau cả phím đi thẳng lẫn phím Dấu tự gửi chữ | Không: phím sau phím Dấu tự gửi chữ còn từ |
-| H1'. Như H1, nhưng chỉ lời gọi đến khi Dấu không còn trong `handle` mới có tác dụng: chữ AppKit tự chèn cho phím đi thẳng (hành vi trước 22/11/2026; nay Dấu tự chèn các ký tự đó, nên H1' có thể không còn áp dụng, chưa đo). Lời gọi sinh ra từ chính `insertText` của Dấu, trong lúc IMK chờ Dấu trả lời, không tới hoặc bị bỏ | Reset sau mọi phím đi thẳng, không bao giờ sau phím Dấu tự gửi chữ | Khớp mọi dòng. Phần "chỉ khi không trong `handle`" chưa có nguồn |
-| H2. IntelliJ gọi `InputContext.endComposition` khi tài liệu hay con trỏ đổi; JBR chuyển thành `abandonInput:` trên luồng chính (`nativeEndComposition`, không chờ) | Reset sau mọi phím làm đổi chữ, gồm cả phím Dấu tự gửi chữ | Không |
-| H3. Nguồn reset riêng của Dấu: kích hoạt lại, đổi client, chuột, đổi nguồn đầu vào, phím đến lúc đang bận (D18) | Có dòng `activate`, `client-changed`, `reset`, `source-changed-reset`, hoặc thiếu dòng phím | Không: không có dòng nào như vậy, đủ 47 dòng |
-| H4. macOS reset bộ gõ sau mọi phím đi thẳng, ở mọi app | Mất khôi phục D4 ở mọi app | Không: câu `std` (có "Deadline", "email", "meeting" cần khôi phục D4) ra đúng ở Safari và Chrome (Safari 3/3, Chrome 1/1; [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.1) |
-
-Kết luận:
-
-- **Reset sau mỗi phím đi thẳng là quan sát chắc** từ log.
-- **Ai gây reset thì chưa rõ.** H1' giải thích mọi quan sát, nhưng phần quyết định của nó chưa có nguồn: chỉ chữ chèn ngoài `handle` mới làm Dấu reset. Bản đo ngày 17/11 không ghi các lời gọi `commitComposition` và `deactivateServer` vào log perf, nên log không thấy trực tiếp chúng.
-- **Cách phân biệt:** ghi một dòng `perf.note` trong `commitComposition` và `deactivateServer` của bản Debug, rồi chạy lại ô `webstorm` một lần. H1' dự đoán một dòng `commitComposition` ngay sau mỗi phím đi thẳng và không có dòng nào sau phím Dấu tự gửi chữ.
-
-Vì sao mất khôi phục:
-
-- D20 dựng lại từ từ chữ đang hiện. Theo [`docs/internal/Architecture.md`](../Architecture.md) mục "Thêm dấu cho từ đã gõ", mốc khôi phục D4 là chữ đã đọc.
-- `windows`: "w" đầu từ thành "ư". "i" đi thẳng rồi reset. Từ đó mỗi phím đọc lại. Mốc khôi phục luôn là chữ đang hiện "ưi…". Phím gốc "w" không còn trong engine, nên ở dấu cách không có gì để khôi phục: "ưindows".
-- `Sunrise`: "S", "u", "n" mỗi phím một lần đọc. "r" đặt dấu hỏi lên từ vừa đọc: "Sủn" (Dấu tự gửi chữ, engine còn từ). "i" đi thẳng rồi reset. "s", "e" đọc lại "Sủni…", không còn là tiếng Việt nên đi thẳng. Mốc là "Sủni", nên dấu cách không khôi phục: "Sủnise". Ở app không reset, từ hết hợp lệ và dấu cách khôi phục "Sunrise".
-- Chữ tiếng Việt vẫn đúng: mỗi lần đọc dựng lại đúng từ đang hiện. Các phím biến đổi hay dấu thanh áp lên từ đó (D20). Dự đoán cũ "mọi nhịp đều đúng" sai ở phần D4; dự đoán phụ "reset sau mỗi lần thay" sai ở chỗ reset theo phím đi thẳng chứ không theo lần thay.
-
-### 4.3 Dự đoán trước lượt đo (chuỗi `toois vieetj dd `)
-
-Giữ lại để so với các ca chưa đo ở mục 5. Đáp án "tối việt đ "; "120 ms" là khoảng cách giữa hai phím, như các lượt đo terminal trước ([`docs/internal/research/TerminalAndUnderline.md`](TerminalAndUnderline.md)).
-
-| Ô | Dấu thay tại chỗ | Dấu gạch chân (D13) | Telex của Apple |
-|---|---|---|---|
-| Trình soạn thảo (tệp .txt) | "tối việt đ "; đã đo cùng loại phím trên chuỗi khác: chữ tiếng Việt đúng ở 80 ± 30 ms (mục 4.1) | "tối việt đ "; đo: đúng | "tối việt đ "; đo: đúng |
-| Terminal Reworked (đang cấu hình) | 120 ms: "toôis vieêtj dđ "; đo trên chuỗi khác: chữ thay nối sau chữ cũ như dự đoán | "tối việt đ "; đo: đúng | "tối việt đ "; đo: đúng |
-| Terminal Classic (tham khảo) | như Ghostty đã đo (D43, [`docs/internal/research/GhosttyInput.md`](GhosttyInput.md) mục 2); chưa đo | "tối việt đ "; chưa đo | "tối việt đ "; chưa đo |
-
-Cách ra "toôis vieêtj dđ " (terminal Reworked, 120 ms, shell kịp in lại mỗi phím):
-
-1. `t`: lần đọc của D20 thấy dấu nhắc, không có từ; Dấu biết vị trí. `o`, `o`: lần thay đầu khớp vị trí, nên Dấu thay "o" bằng "ô". Terminal nhận thêm "ô": "toô". Từ đây vị trí thật đi trước vị trí Dấu theo dõi một ký tự.
-2. `i` đi thẳng. `s` cần thay "ôi": `selectedRange` lệch, phím trước cách quá 50 ms. Dấu đọc từ trước con trỏ là "toôi" (D11, "Dựng lại khi lệch"). Đó không phải tiếng Việt, nên `s` đi thẳng: "toôis".
-3. `vieetj` diễn ra như vậy. "ê" thêm vào ("vieê"), `j` gặp lệch, đọc "vieêt", rồi đi thẳng ra "vieêtj". `dd`: "dđ".
-
-Lượt đo cũng có reset sau mỗi phím đi thẳng trong terminal (cùng mẫu trong log theo phím của ô terminal). Reset này đổi phím nào đi đường đọc, nhưng không đổi kết luận: chữ thay luôn nối sau chữ cũ.
-
-Byte xuống pty theo dự đoán:
-
-- **Dấu thay tại chỗ, Reworked, 120 ms:** `74 6f c3b4 69 73 20 76 69 65 c3aa 74 6a 20 64 c491 20`, tức t o ô i s ␠ v i e ê t j ␠ d đ ␠. Mỗi phím một lần ghi, không có byte DEL (`7f`). Lượt đo: không DEL, đúng.
-- **Dấu gạch chân:** mỗi từ cùng dấu cách là một lần ghi. Lượt đo: đúng.
-- **Return:**
-  - Gạch chân: Return ngay sau từ đang soạn ra chữ của từ rồi `0d`, không bị nuốt.
-  - Thay tại chỗ: Return sau từ cần khôi phục chỉ ra `0d`; chữ khôi phục bị bỏ (mục 2.2).
-  - Chưa đo.
+Dự đoán trước lượt đo 17/11 (chuỗi `toois vieetj dd `), cách Dấu ra "toôis vieêtj dđ " ở terminal Reworked theo từng phím và byte xuống pty theo dự đoán nằm ở [`docs/internal/history/ResearchLog.md`](../history/ResearchLog.md) mục 5 (mục 4.3 cũ). Lượt đo khớp các dự đoán đã đo được: ở terminal, chữ thay nối sau chữ cũ và không có byte DEL; gạch chân đúng ở cả hai ô (mục 4.1). Các dự đoán chưa đo về Return và terminal Classic nằm ở mục "Hiện trạng", ý "Chỉ từ mã nguồn, chưa đo", và ở mục 2.2, 2.3.
 
 ### 4.4 Lượt đo 01/12/2026, sau N3
 
