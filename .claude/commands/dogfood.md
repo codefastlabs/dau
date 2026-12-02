@@ -1,86 +1,86 @@
 ---
-description: Agent điều phối tự gõ tiếng Việt bằng Dấu như người dùng thật trong app thật, tìm chỗ khó chịu khi gõ
+description: The orchestrating agent types Vietnamese with Dấu like a real user in real apps, looking for what is awkward when typing
 disable-model-invocation: true
 ---
-Lệnh này cho agent điều phối gõ tiếng Việt bằng Dấu như người thật (dogfood) trong app thật. Đây là một lần chạy chiếm màn hình. Phạm vi tuỳ chọn: $ARGUMENTS (app, chủ đề, thời lượng). Không có thì chọn theo mục "Chọn app" bên dưới.
+This command has the orchestrating agent type Vietnamese with Dấu like a real person (dogfooding) in real apps. This is a screen-taking run. Optional scope: $ARGUMENTS (app, topic, duration). If there is none, choose by the section "Choosing apps" below.
 
-## Mục đích
+## Purpose
 
-Các lượt đo trong `scripts/selftest/` trả lời câu hỏi đã biết trước (một chuỗi phím, một đáp án, ✓/✗). Lượt này đi tìm câu hỏi: dùng Dấu để viết văn bản thật trong app thật, theo nhịp và thói quen của người gõ, rồi ghi lại mọi chỗ vấp. Đầu ra là danh sách quan sát, không phải kết luận; quan sát nào đáng theo thì biến thành ca tái hiện được (mục "Sau lượt gõ").
+The measurement runs in `scripts/selftest/` answer questions known in advance (one key sequence, one expected answer, pass/fail). This run goes looking for the questions: use Dấu to write real text in real apps, at the typist's pace and habits, then record every place that trips. The output is a list of observations, not conclusions; any observation worth following becomes a reproducible case (section "After the typing run").
 
-Không thay thế test: lỗi tìm được ở đây phải kết thúc bằng một test đơn vị hoặc một lệnh `scripts/selftest/typing/run.sh --keys … --expect …`.
+It does not replace tests: a bug found here must end as a unit test or a `scripts/selftest/typing/run.sh --keys … --expect …` command.
 
-## Hai chế độ gõ
+## Two typing modes
 
-Mỗi ô gõ thử cả hai chế độ, cùng đoạn văn, cùng chuỗi phím, để so cặp:
-- **thay tại chỗ** (mặc định, D13 (Gạch chân là đường lui cuối cùng));
-- **gạch chân**, bật như người dùng bật: quy tắc riêng cho app đó trong cửa sổ Cài đặt của Dấu (D5 (Quy tắc theo ứng dụng)). Ghi lại danh sách quy tắc trước khi đổi và trả về đúng như cũ khi xong. Cách bật đó vướng gì cũng là một quan sát.
+Each typing cell is run in both modes, with the same passage and the same key sequence, so the pair can be compared:
+- **in-place replacement** (the default, D13 (Gạch chân là đường lui cuối cùng; Underline is the last-resort fallback));
+- **underline**, turned on the way a user turns it on: a per-app rule for that app in Dấu's Settings window (D5 (Quy tắc theo ứng dụng; Per-app rules)). Record the list of rules before changing it and return it exactly as it was when done. Anything that gets in the way of turning it on that way is also an observation.
 
-Ở chế độ gạch chân, chỗ cần tìm là lúc người dùng làm việc khác trong khi chữ gạch chân còn đang chờ chốt. Ở chế độ này dồn thời gian vào các thao tác trong mục "Cách gõ" diễn ra giữa một từ chưa chốt:
-- ←/→, ↑/↓, Home/End, nhấp chuột chỗ khác, chọn chữ bằng ⇧←;
-- ⌫ lùi qua ranh giới giữa chữ gạch chân và chữ đã chốt, ⌫ hết chữ gạch chân;
-- quay lại thêm hay đổi dấu cho từ đã chốt;
-- phím tắt khi còn gạch chân: ⌘Z, ⌘A, ⌘C/⌘V, ⌘S, ⌘F, Esc, Tab;
-- Return, dấu câu ngay sau từ (`.` `,` `?` `)`), số, chữ hoa giữa từ;
-- gợi ý tự động hay sửa chính tả của app hiện ra khi còn gạch chân;
-- chuyển app, chuyển cửa sổ, chuyển nguồn đầu vào khi còn gạch chân, rồi quay lại.
+In underline mode, the thing to look for is the moment the user does something else while underlined text is still waiting to be committed. In this mode, spend the time on the actions in the section "How to type" that happen in the middle of an uncommitted word:
+- ←/→, ↑/↓, Home/End, clicking elsewhere, selecting text with ⇧←;
+- ⌫ backing across the boundary between underlined text and committed text, ⌫ through all the underlined text;
+- going back to add or change a mark on an already committed word;
+- shortcuts while underlined: ⌘Z, ⌘A, ⌘C/⌘V, ⌘S, ⌘F, Esc, Tab;
+- Return, punctuation right after a word (`.` `,` `?` `)`), digits, capital letters in the middle of a word;
+- the app's autocomplete or spelling correction appearing while text is still underlined;
+- switching app, switching window, switching input source while text is still underlined, then coming back.
 
-Ở chế độ thay tại chỗ, các thao tác này cũng phải gõ, vì đó là chỗ thay tại chỗ dựa vào vị trí con trỏ do app báo. Hàng nào hai chế độ cho kết quả khác nhau là hàng đáng ghi.
+In in-place replacement mode, these actions must also be typed, because that is where in-place replacement depends on the cursor position the app reports. A row where the two modes give different results is a row worth recording.
 
-## Trước khi chạy (không chiếm màn hình)
+## Before running (not a screen-taking run)
 
-1. Ghi lại bộ gõ đang cài và giá trị các khoá `defaults` có chữ `Dau`, để trả lại khi dọn (CLAUDE.md, "Dọn sau mỗi lần chạy"). `scripts/dev/dau-version.sh` cho biết bộ gõ đang cài là bản Release hay Debug, của commit nào. Lượt gõ mặc định dùng bản dùng hằng ngày, tức bản Release của commit mới nhất trên `main`. Nếu bản đang cài khác bản đó thì cài bản đó trước (trên `main`, cây sạch: `git pull --ff-only` rồi `scripts/dev/install-app.sh`). Lượt này cần bản khác (bản Debug, bản thử) thì gộp vào cùng lần chạy.
-2. Soạn sẵn văn bản sẽ gõ (mục "Văn bản") và kế hoạch app, ghi vào `build/dogfood/<ngày>/plan.md`. Mỗi đoạn có: chữ muốn ra, chuỗi phím Telex sẽ gõ (kể cả lỗi cố ý và chỗ sửa), app và ô gõ.
-3. Báo người bảo trì một dòng: "bắt đầu, khoảng N phút, dùng các app …", rồi chạy ngay; có hỏi trước hay không là do chế độ quyền của Claude Code (CLAUDE.md, mục "Điều phối").
+1. Record the installed input method and the values of the `defaults` keys containing `Dau`, to restore them when cleaning up (CLAUDE.md, "Dọn sau mỗi lần chạy" (Clean up after every run)). `scripts/dev/dau-version.sh` says whether the installed input method is a Release or Debug build, and of which commit. The default typing run uses the everyday build, that is, the Release build of the latest commit on `main`. If the installed build differs from that, install that one first (on `main`, clean tree: `git pull --ff-only` then `scripts/dev/install-app.sh`). If this run needs another build (a Debug build, a trial build), fold that into the same run.
+2. Prepare the text to be typed (section "Text") and the app plan, and write them to `build/dogfood/<date>/plan.md`. Each passage has: the text to come out, the Telex key sequence to type (including deliberate mistakes and corrections), and the app and field.
+3. Tell the maintainer in one line: "bắt đầu, khoảng N phút, dùng các app …" (starting, about N minutes, using apps …), then run right away; whether to ask first is decided by Claude Code's permission mode (CLAUDE.md, section "Điều phối" (Orchestration)).
 
-## Chọn app
+## Choosing apps
 
-Ưu tiên app người dùng gõ hằng ngày và ô gõ đa dạng, mỗi lượt 2–3 ô (mỗi ô gõ hai chế độ), không cả ma trận:
-- ô gõ AppKit dài: Notes (ghi chú mới, xoá khi xong), Mail (thư mới, không điền người nhận, không bao giờ gửi);
-- trình duyệt: ô văn bản và ô contenteditable của trang thử cục bộ (như `typing/run.sh`), thanh địa chỉ Chrome (gõ rồi Esc, không Return);
-- trình soạn thảo mã: VS Code tài liệu chưa lưu (comment, chuỗi, commit message), có gợi ý tự động bật. Mở file có sẵn thì đọc `workbench.editorAssociations` trong User Settings của VS Code trước: loại file gắn với trình xem (như `.md` mở bằng Markdown preview) không có ô gõ, phải mở lại bằng Command Palette › "Reopen Editor With…" › "Text Editor"; chụp ảnh xác nhận ô soạn thảo trước chùm phím đầu;
-- terminal: Ghostty, dòng lệnh không bao giờ Return;
-- ô ngắn: ô tìm kiếm Finder hoặc ô tìm (⌘F) trong app.
+Prefer apps the user types in every day and a variety of fields, 2–3 fields per run (each field typed in both modes), not a full matrix:
+- long AppKit fields: Notes (new note, delete when done), Mail (new message, no recipient filled in, never sent);
+- browsers: text fields and contenteditable fields of a local test page (as in `typing/run.sh`), the Chrome address bar (type then Esc, no Return);
+- code editors: VS Code with an unsaved document (comment, string, commit message), with autocomplete on. If opening an existing file, first read `workbench.editorAssociations` in VS Code's User Settings: file types bound to a viewer (such as `.md` opened with Markdown preview) have no typing field and must be reopened through the Command Palette › "Reopen Editor With…" › "Text Editor"; take a screenshot to confirm the editing field before the first key burst;
+- terminal: Ghostty, never Return on a command line;
+- short fields: the Finder search field or an in-app find field (⌘F).
 
-Không dùng: ô mật khẩu, trang hay app đã đăng nhập tài khoản thật, bất kỳ ô nào mà Return hay ⌘↩ gửi đi (Messages, Slack, ô chat).
+Do not use: password fields, pages or apps signed in to a real account, any field where Return or ⌘↩ sends something (Messages, Slack, chat fields).
 
-## Văn bản
+## Text
 
-Tự soạn tại chỗ, mỗi lượt chủ đề khác, như một người viết thật: một thư công việc, một ghi chú họp, một đoạn kể chuyện, một comment trong mã, một câu tìm kiếm. Trong đó có:
-- câu dài, viết hoa đầu câu, tên riêng (Hà Nội, Nguyễn Thị Thuỷ), số, ngày giờ, dấu câu, ngoặc kép, gạch đầu dòng;
-- từ tiếng Anh và tên sản phẩm lẫn trong câu (email, deadline, GitHub, iPhone), viết tắt (HN, ok, k), URL hay tên file;
-- từ dễ vấp: uơ, ươ, gi/qu (giường, quyển, quốc), từ không dấu chen giữa từ có dấu.
+Compose it on the spot, a different topic each run, like a real writer: a work email, meeting notes, a short story passage, a code comment, a search query. It includes:
+- long sentences, capitalized sentence starts, proper names (Hà Nội, Nguyễn Thị Thuỷ), numbers, dates and times, punctuation, quotation marks, bullet points;
+- English words and product names mixed into sentences (email, deadline, GitHub, iPhone), abbreviations (HN, ok, k), URLs or file names;
+- tricky words: uơ, ươ, gi/qu (giường, quyển, quốc), unmarked words inserted between marked words.
 
-Mỗi câu có nghĩa và mang ý tích cực, kể cả câu dựng riêng cho một ca (`scripts/CLAUDE.md`, "Đo độ đúng khi gõ"). Trước khi gõ, soát từng chuỗi phím ra đúng chữ muốn ra.
+Every sentence is meaningful and carries a positive idea, even a sentence built for one specific case (`scripts/CLAUDE.md`, "Đo độ đúng khi gõ" (Measuring typing accuracy)). Before typing, check that each key sequence produces the intended text.
 
-## Cách gõ
+## How to type
 
-Gõ như người, không như máy:
-- nhịp như người: trong một từ 50–110 ms một phím, nghỉ sau mỗi từ (như `typing/run.sh --delay 80 --jitter 30 --word-pause 250`), nghỉ 0,5–3 giây giữa câu; nhịp đều từng phím không phải cách người gõ;
-- đặt dấu tự do: dấu ở cuối từ (`tieengs`), giữa từ (`tiesng`), đổi dấu (`as` rồi `f`), xoá dấu (`z`), gõ nhầm rồi ⌫ vài phím, ⌫ cả từ rồi gõ lại;
-- quay lại sửa: ← về giữa từ đã gõ thêm hay đổi dấu, nhấp đúp chọn một từ rồi gõ đè, ⌥⌫ xoá một từ, ⌘Z rồi gõ tiếp;
-- lẫn thao tác khác: dán một đoạn rồi gõ tiếp ngay sau, Return xuống dòng giữa đoạn, Tab nhận gợi ý tự động (VS Code), chuyển sang app khác rồi quay lại gõ tiếp giữa câu, sang U.S. bằng phím tắt chuyển nguồn của hệ thống để gõ một từ tiếng Anh rồi chuyển lại, như D2 (Chuyển Việt/Anh) hướng dẫn.
+Type like a person, not like a machine:
+- human pace: within a word 50–110 ms per key, a pause after each word (as in `typing/run.sh --delay 80 --jitter 30 --word-pause 250`), 0.5–3 seconds between sentences; a perfectly even pace per key is not how people type;
+- free mark placement: tone at the end of the word (`tieengs`), in the middle of the word (`tiesng`), changing a tone (`as` then `f`), removing a tone (`z`), mistyping and then ⌫ a few keys, ⌫ a whole word and retyping;
+- going back to fix: ← to the middle of an already typed word to add or change a mark, double-click to select a word then type over it, ⌥⌫ to delete a word, ⌘Z then keep typing;
+- mixing in other actions: paste a passage and keep typing right after it, Return for a new line in the middle of a passage, Tab to accept autocomplete (VS Code), switch to another app and come back to keep typing mid-sentence, switch to U.S. with the system's input source shortcut to type one English word and switch back, as D2 (Chuyển Việt/Anh; Switching Vietnamese/English) directs.
 
-Công cụ: phím gửi bằng `osascript` (System Events `keystroke`, `key code`), từng chùm ngắn, không gửi cả đoạn một lần. Trước mỗi chùm kiểm app đích đang ở trước (như "Safety" ở đầu `typing/run.sh`); app khác ra trước thì dừng hẳn, không gửi tiếp. Chuỗi phím đã gửi (kể cả nhịp) ghi nối vào `build/dogfood/<ngày>/keys.log` để dựng lại được.
+Tooling: keys are sent with `osascript` (System Events `keystroke`, `key code`), in short bursts, never a whole passage at once. Before each burst, check that the target app is in front (as in "Safety" at the top of `typing/run.sh`); if another app comes to the front, stop completely and send nothing further. The key sequences sent (including the pace) are appended to `build/dogfood/<date>/keys.log` so they can be reconstructed.
 
-## Quan sát
+## Observation
 
-- Chụp cửa sổ app (`screencapture -l <window id>`) sau mỗi câu và ngay sau mỗi thao tác sửa, xem ảnh bằng Read: chữ có đúng không, gạch chân có hiện không, con trỏ ở đâu, gợi ý tự động hay sửa chính tả của macOS có chen vào không.
-- Bong bóng gợi ý sửa của macOS (chữ đề xuất kèm ×) hiện dưới từ khi người gõ dừng sau từ; dấu cách chấp nhận gợi ý. Người thật nhìn thấy nó, script thì không: chụp màn hình trước dấu cách ở chỗ dừng sau từ, ghi gợi ý như một quan sát và soạn bước tiếp theo như người đã thấy nó (gõ tiếp, bấm ×, hay chấp nhận rồi sửa).
-- Cuối mỗi ô đọc lại toàn bộ chữ (⌘A ⌘C, khôi phục clipboard như `typing/run.sh`) và so từng từ với chữ muốn ra.
-- Ghi cả chỗ "đúng nhưng khó chịu": phải gõ lại, phải nghĩ cách gõ, gạch chân ở chỗ không cần, chữ nhảy, chậm thấy được, hành vi khác Telex của Apple mà người quen Telex của Apple sẽ bất ngờ.
-- Chỗ nghi ngờ: gõ lại đúng đoạn đó một lần nữa bằng Dấu (có lặp lại không), rồi bằng Telex của Apple trong cùng ô, chuyển bằng phím tắt chuyển nguồn của hệ thống khi ô đã có focus (`scripts/CLAUDE.md`, "Đo độ đúng khi gõ"). Telex của Apple ra cùng kết quả thì ghi là hành vi của app hay macOS, không phải lỗi Dấu. Telex của Apple cũng hiện chữ bằng gạch chân, nên nó là đối chứng sát nhất cho chế độ gạch chân của Dấu.
+- Capture the app window (`screencapture -l <window id>`) after each sentence and right after each correction, and view the image with Read: is the text right, does the underline appear, where is the cursor, does macOS autocomplete or spelling correction butt in.
+- The macOS correction suggestion bubble (suggested text with a ×) appears under a word when the typist pauses after the word; the space bar accepts the suggestion. A real person sees it, a script does not: take a screenshot before the space at the pause after a word, record the suggestion as an observation, and compose the next step like someone who has seen it (keep typing, click ×, or accept it and then correct).
+- At the end of each field read back all the text (⌘A ⌘C, restoring the clipboard as `typing/run.sh` does) and compare word by word with the intended text.
+- Also record "correct but annoying": having to retype, having to think about how to type, underline where it is not needed, text that jumps, visibly slow, behavior that differs from Apple's Telex that someone used to Apple's Telex would find surprising.
+- Suspicious spots: retype exactly that passage once more with Dấu (does it repeat), then with Apple's Telex in the same field, switching with the system's input source shortcut once the field has focus (`scripts/CLAUDE.md`, "Đo độ đúng khi gõ"). If Apple's Telex gives the same result, record it as app or macOS behavior, not a Dấu bug. Apple's Telex also shows text with an underline, so it is the closest control for Dấu's underline mode.
 
-Biết giới hạn của cách làm: phím từ System Events không hẳn là phím từ bàn phím; ảnh chụp không thấy chữ nháy giữa hai lần chụp. Ghi các giới hạn này cạnh quan sát liên quan.
+Know the limits of the method: keys from System Events are not quite keys from a keyboard; screenshots do not see text that flickers between two captures. Record these limits next to the related observation.
 
-## Dọn
+## Cleaning up
 
-Như CLAUDE.md, "Dọn sau mỗi lần chạy": xoá chữ đã gõ, đóng cửa sổ không lưu (ở Notes thì xoá ghi chú, ở Mail thì chọn "Don't Save"), khôi phục clipboard và nguồn đầu vào, trả danh sách quy tắc theo app của Dấu về như trước lượt, xoá `build/dogfood/` sau khi chép phần cần giữ, rồi trả bộ gõ và các khoá `defaults` có chữ `Dau` về đúng như đã ghi ở bước 1 nếu lượt này đã đổi chúng. Báo người bảo trì lúc bắt đầu, lúc xong và đã dọn gì.
+As in CLAUDE.md, "Dọn sau mỗi lần chạy": delete the typed text, close windows without saving (in Notes delete the note, in Mail choose "Don't Save"), restore the clipboard and the input source, return Dấu's per-app rule list to how it was before the run, delete `build/dogfood/` after copying out what needs to be kept, then return the input method and the `defaults` keys containing `Dau` to exactly what was recorded in step 1 if this run changed them. Tell the maintainer at the start, at the end, and what was cleaned up.
 
-## Sau lượt gõ
+## After the typing run
 
-1. Bảng quan sát, mỗi hàng: app và ô; chế độ (thay tại chỗ, gạch chân); đang làm gì; phím đã gõ; muốn ra; ra gì; lặp lại được không; Telex của Apple ra gì; mức độ (sai chữ, phải sửa tay, chỉ khó chịu).
-2. Ghi bảng vào nhật ký của mốc (`docs/internal/history/LogM#.md`) dưới mục có nhãn "Quan sát khi gõ tự nhiên", không rút kết luận (CLAUDE.md, "Bản thử không phải kết luận"). Chuỗi phím của các hàng đáng theo chép vào repo cùng hàng đó.
-3. Hàng lặp lại được và Telex của Apple ra đúng: tái hiện offline trước (test engine với chuỗi phím đó), không được thì một lệnh `typing/run.sh --keys … --expect …`; rồi đề xuất cách sửa (CLAUDE.md, "Sửa lỗi trước, đường lui sau"), đối chiếu `docs/Decisions.md`.
-4. Hàng là hành vi đúng theo một quyết định nhưng vẫn khó chịu: nêu quyết định đó và đề xuất cho người bảo trì; không tự sửa `Decisions.md`.
-5. Thao tác gõ nào xuất hiện nhiều lần mà `typing/run.sh --keys` chưa diễn tả được (nhấp đúp, ⌥⌫, ⌘Z, dán, chuyển app) thì ghi vào đề xuất, chưa xây công cụ khi chưa có lỗi cần nó.
+1. An observation table, each row: app and field; mode (in-place replacement, underline); what was being done; keys typed; intended output; actual output; reproducible or not; what Apple's Telex gives; severity (wrong text, needed manual fix, merely annoying).
+2. Write the table into the milestone log (`docs/internal/history/LogM#.md`) under a labeled section "Quan sát khi gõ tự nhiên" (Observations from natural typing), drawing no conclusions (CLAUDE.md, "Bản thử không phải kết luận" (A trial build is not a conclusion)). The key sequences of rows worth following are copied into the repo alongside that row.
+3. A row that is reproducible and where Apple's Telex gives the right result: reproduce offline first (an engine test with that key sequence), and if that is not possible, one `typing/run.sh --keys … --expect …` command; then propose a fix (CLAUDE.md, "Sửa lỗi trước, đường lui sau" (Fix first, fallback after)), checking against `docs/Decisions.md`.
+4. A row that is correct behavior according to a decision but still annoying: state that decision and propose to the maintainer; do not edit `Decisions.md` yourself.
+5. Any typing action that appears many times and that `typing/run.sh --keys` cannot yet express (double-click, ⌥⌫, ⌘Z, paste, switching app) goes into the proposal; do not build tooling before there is a bug that needs it.

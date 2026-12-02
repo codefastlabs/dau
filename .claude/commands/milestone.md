@@ -1,13 +1,13 @@
 ---
-description: Điều phối trọn một mốc trong docs/internal/Roadmap.md bằng các subagent, có kiểm toán trước khi đóng mốc
+description: Orchestrate a whole milestone in docs/internal/Roadmap.md with subagents, with an audit before closing the milestone
 argument-hint: <M0..M10>
 disable-model-invocation: true
 ---
-Lệnh này cho agent điều phối chạy trọn mốc **$ARGUMENTS**, theo mục "Điều phối" trong `CLAUDE.md`:
+This command has the orchestrating agent run the whole milestone **$ARGUMENTS**, following section "Điều phối" (Orchestration) in `CLAUDE.md`:
 
-1. Đọc `docs/internal/Progress.md`, `docs/Decisions.md`, mục $ARGUMENTS trong `docs/internal/Roadmap.md`. Nếu mốc trước chưa ĐẠT thì dừng và báo.
-2. Chia mốc thành việc nhỏ, ghi kế hoạch vào `docs/internal/Progress.md`, mỗi việc một dòng (việc nào chạy song song được); bước xong chuyển sang nhật ký của mốc (`docs/internal/history/LogM#.md`).
-3. Việc nhỏ và vừa agent điều phối tự làm; việc lớn giao subagent phù hợp, việc độc lập thì giao song song. Giao từ 3 agent trở lên trong một lượt thì báo người bảo trì số agent và mức nặng. Mỗi lần giao: nêu rõ phạm vi, file được sửa, tiêu chí xong.
-4. Sau mỗi kết quả: đọc 5 mục báo cáo, chạy lại lệnh kiểm chứng (đổi chuỗi giao diện thì thêm `scripts/check-l10n/check.sh`), đọc lại tài liệu đã sửa và grep chỗ dẫn tới thứ đã đổi, commit nếu xanh. Mâu thuẫn hoặc câu hỏi mở thì ghi một dòng vào mục "Việc mở" của `docs/internal/Progress.md`.
-5. Gọi `auditor` một lần khi mốc xong, rà cả **nội dung** `docs/` và `scripts/` (mâu thuẫn giữa các file, giả thiết ghi như sự thật, nhật ký có kết luận đã bị bác mà chưa đánh dấu, đường dẫn và số mục có dẫn tới). CHƯA ĐẠT thì giao sửa các mục "chặn", rồi kiểm toán lại chỉ trên danh sách đó; mục "ghi chú" vào nhật ký của mốc.
-6. Đóng mốc theo `docs/internal/Roadmap.md` mục "Tiêu chí đóng mốc": tóm tắt mốc ở đầu nhật ký của mốc, dọn các dòng của mốc khỏi `docs/internal/Progress.md`, cập nhật `docs/Overview.md`, tóm tắt cho người bảo trì, liệt kê việc người bảo trì cần làm. Chỉ chuyển mốc tiếp khi không còn việc chờ người bảo trì chặn đường.
+1. Read `docs/internal/Progress.md`, `docs/Decisions.md`, and section $ARGUMENTS in `docs/internal/Roadmap.md`. If the previous milestone is not yet ĐẠT (passed), stop and report.
+2. Split the milestone into small tasks and write the plan into `docs/internal/Progress.md`, one task per line (marking which can run in parallel); steps that are done move to the milestone log (`docs/internal/history/LogM#.md`).
+3. The orchestrating agent does small and medium tasks itself; large tasks go to a suitable subagent, and independent tasks are given in parallel. When handing out 3 or more agents in one round, tell the maintainer the number of agents and how heavy the load is. Each time, state the scope, the files that may be edited, and the done criteria.
+4. After each result: read the 5 report sections, rerun the verification commands (if UI strings changed, also `scripts/check-l10n/check.sh`), reread the edited docs and grep for places that refer to what changed, and commit if green. For a contradiction or an open question, write one line in the "Việc mở" (Open items) section of `docs/internal/Progress.md`.
+5. Call `auditor` once when the milestone is done, covering the **content** of `docs/` and `scripts/` as well (contradictions between files, assumptions written as facts, logs holding conclusions that have been refuted but not marked, and the paths and section numbers that are referenced). If the verdict is CHƯA ĐẠT (not passed), hand out fixes for the "chặn" (blocking) items, then re-audit only on that list; "ghi chú" (note) items go into the milestone log.
+6. Close the milestone per `docs/internal/Roadmap.md`, section "Tiêu chí đóng mốc" (Milestone closing criteria): put the milestone summary at the top of the milestone log, clear the milestone's lines from `docs/internal/Progress.md`, update `docs/Overview.md`, summarize for the maintainer, and list what the maintainer needs to do. Move to the next milestone only when no item waiting on the maintainer is blocking the way.

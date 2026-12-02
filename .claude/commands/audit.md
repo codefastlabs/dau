@@ -1,5 +1,5 @@
 ---
-description: Gọi auditor kiểm tra toàn repo với docs/Decisions.md
+description: Call the auditor to check the whole repo against docs/Decisions.md
 disable-model-invocation: true
 ---
-Lệnh này giao cho agent điều phối một lần kiểm toán repo với `docs/Decisions.md`. Gọi subagent `auditor` kiểm tra toàn bộ repo (hoặc phạm vi: $ARGUMENTS). Auditor chỉ đọc; agent điều phối ghi kết luận vào nhật ký của mốc (`docs/internal/history/LogM#.md`) và việc phải sửa vào mục "Việc mở" của `docs/internal/Progress.md`, mỗi việc một dòng. Không sửa gì khác trong lần kiểm toán này.
+This command gives the orchestrating agent one audit of the repo against `docs/Decisions.md`. Call the `auditor` subagent to check the whole repo (or the scope: $ARGUMENTS). The auditor is read-only; the orchestrating agent writes the conclusions into the milestone log (`docs/internal/history/LogM#.md`) and the work to be fixed into the "Việc mở" (Open items) section of `docs/internal/Progress.md`, one item per line. Do not edit anything else in this audit.

@@ -1,65 +1,65 @@
 ---
-description: Quân sư của dự án — đọc hiện trạng repo và sổ quyết định, viết lại yêu cầu ngắn của người bảo trì thành một prompt đầy đủ cho agent điều phối
-argument-hint: <yêu cầu ngắn>
+description: The project's advisor — reads the repo state and the decision record, and rewrites the maintainer's short request into a full prompt for the orchestrating agent
+argument-hint: <short request>
 disable-model-invocation: true
 ---
-Lệnh này cho agent điều phối làm quân sư: nhận yêu cầu ngắn của người bảo trì (**$ARGUMENTS**) và viết ra một prompt bao quát hơn, để agent điều phối (phiên này hoặc một phiên mới) làm theo. Yêu cầu rỗng thì hỏi người bảo trì muốn làm gì, rồi dừng.
+This command has the orchestrating agent act as advisor: it takes the maintainer's short request (**$ARGUMENTS**) and writes a more complete prompt for the orchestrating agent (this session or a new one) to follow. If the request is empty, ask the maintainer what they want to do, then stop.
 
-Lệnh này không làm chính việc được yêu cầu và không sửa file nào của repo. Lệnh chỉ đọc, rồi ghi prompt vào `build/prompts/`.
+This command does not do the requested work itself and does not edit any file in the repo. It only reads, then writes the prompt into `build/prompts/`.
 
-## Prompt thêm được gì
+## What the prompt adds
 
-Người bảo trì viết yêu cầu theo điều họ đang nghĩ. Agent nhận yêu cầu đó thì không biết điều repo đã biết. Prompt tốt nối hai thứ này lại:
-- việc đang dở và điều đã khoanh được trong `docs/internal/Progress.md` và nhật ký của mốc, để agent không dò lại từ đầu;
-- các mục N/D áp vào việc này, kể cả mục ở "Đã biết nhưng không làm", "Đã cân nhắc và loại bỏ" và "Câu hỏi mở";
-- những luật trong các `CLAUDE.md` mà việc này dễ vấp nhất;
-- phạm vi, agent nhận việc, lệnh kiểm chứng, tài liệu phải sửa cùng commit, điểm dừng và tiêu chí xong.
+The maintainer writes the request from what they are thinking about. An agent that receives that request does not know what the repo already knows. A good prompt joins the two:
+- the work in progress and what has already been narrowed down in `docs/internal/Progress.md` and the milestone log, so the agent does not probe from scratch;
+- the N/D entries that apply to this work, including entries in "Đã biết nhưng không làm" (Known but not done), "Đã cân nhắc và loại bỏ" (Considered and rejected) and "Câu hỏi mở" (Open questions);
+- the rules in the `CLAUDE.md` files that this work is most likely to trip on;
+- scope, the agent that takes the work, verification commands, docs to fix in the same commit, stopping points and done criteria.
 
-Prompt không chép lại `CLAUDE.md` gốc, vì phiên nào cũng nạp nó. Prompt chỉ nêu tên mục của luật nào áp đặc biệt vào việc này (ví dụ "Gốc trước, sửa sau") và vì sao.
+The prompt does not copy the root `CLAUDE.md`, because every session loads it. The prompt only names the section of the rule that applies especially to this work (for example "Gốc trước, sửa sau" (Root first, fix after)) and why.
 
-## 1. Xác định loại việc
+## 1. Identify the type of work
 
-Loại việc quyết định đọc gì và giao cho ai. Một yêu cầu có thể thuộc nhiều loại.
+The type of work decides what to read and whom to hand it to. One request can belong to several types.
 
-| Loại việc | Đọc thêm | Agent nhận việc |
+| Type of work | Read in addition | Agent that takes the work |
 |---|---|---|
-| Quy tắc gõ trong engine | `Packages/DauEngine/`, `docs/internal/research/OpenKeyNotes.md`, `docs/internal/Glossary.md` | `engine-dev` |
-| Lỗi gõ ở một app, IMK, thay chữ tại chỗ | `scripts/CLAUDE.md`, `docs/internal/Compatibility.md`, tài liệu nghiên cứu của app đó (theo liên kết của việc mở trong `Progress.md`, không có thì grep tên app trong `docs/internal/research/`) | `imk-dev` |
-| Giao diện app chủ | `Apps/Dau/CLAUDE.md`, `docs/internal/UI.md`, `docs/internal/UIChecks.md` | `app-ui-dev` |
-| Trang web | `Apps/Dau/CLAUDE.md`, `docs/internal/Website.md`, `docs/internal/Brand.md` | `web-dev` |
-| Phát hành, CI, ký, cập nhật | `docs/internal/Releasing.md`, `docs/internal/research/ReleaseSigning.md` | `release-eng` |
-| Tra cứu Apple, OpenKey, app khác | `docs/internal/research/` (mục "Hiện trạng" của từng file) | `researcher` |
-| Đo, gõ thử, chẩn đoán | `scripts/CLAUDE.md`, `scripts/README.md`, nhật ký của mốc | agent điều phối chạy, agent theo phần mã sửa |
-| Tài liệu | `docs/CLAUDE.md`, `docs/internal/research/VietnameseProse.md` | agent điều phối tự làm |
+| Typing rules in the engine | `Packages/DauEngine/`, `docs/internal/research/OpenKeyNotes.md`, `docs/internal/Glossary.md` | `engine-dev` |
+| Typing bug in one app, IMK, in-place replacement | `scripts/CLAUDE.md`, `docs/internal/Compatibility.md`, the research doc for that app (by the link of the open item in `Progress.md`; if there is none, grep the app name in `docs/internal/research/`) | `imk-dev` |
+| Host app UI | `Apps/Dau/CLAUDE.md`, `docs/internal/UI.md`, `docs/internal/UIChecks.md` | `app-ui-dev` |
+| Website | `Apps/Dau/CLAUDE.md`, `docs/internal/Website.md`, `docs/internal/Brand.md` | `web-dev` |
+| Release, CI, signing, updates | `docs/internal/Releasing.md`, `docs/internal/research/ReleaseSigning.md` | `release-eng` |
+| Research on Apple, OpenKey, other apps | `docs/internal/research/` (the "Hiện trạng" (Current state) section of each file) | `researcher` |
+| Measuring, typing trial runs, diagnosis | `scripts/CLAUDE.md`, `scripts/README.md`, the milestone log | the orchestrating agent runs it; the agent for the code part being changed |
+| Docs | `docs/CLAUDE.md`, `docs/internal/research/VietnameseProse.md` | the orchestrating agent does it itself |
 
-## 2. Đọc hiện trạng
+## 2. Read the current state
 
-Đọc gọn theo luật "Ngữ cảnh gọn" của `CLAUDE.md` gốc: grep và đọc theo đoạn, không in nguyên file lớn.
+Read lean, following the "Ngữ cảnh gọn" (Lean context) rule of the root `CLAUDE.md`: grep and read by section, do not print whole large files.
 
-1. `docs/internal/Progress.md`, cả file. Ghi lại mốc đang làm và tên file nhật ký của mốc. Nếu yêu cầu trùng một việc mở hay một bước của mốc, đọc theo liên kết của việc đó và mục của mốc trong `docs/internal/Roadmap.md`, vì tiêu chí đóng việc thường đã ghi ở đó.
-2. Mục lục của `docs/Decisions.md`, rồi thân các mục N/D liên quan. Đọc trọn ba mục cuối sổ ("Đã biết nhưng không làm", "Đã cân nhắc và loại bỏ", "Câu hỏi mở"), không grep, vì phương án đã loại thường không chung từ khoá với yêu cầu.
-3. Grep từ khoá của yêu cầu (tên app, tính năng, tên kiểu, tên script) trong `docs/`, `scripts/`, `Packages/`, `Apps/` và trong `git log --oneline -n 40`. Không grep cả repo, vì `.claude/worktrees/` chứa bản sao cũ của mọi file. Mục tiêu là biết điều đã đo, đã khoanh, đã sửa và đã loại.
-4. Các file ở cột "Đọc thêm" của loại việc, theo đoạn liên quan.
-5. Với việc cần chạy app thật, ghi bản Dấu đang cài (`scripts/dev/dau-version.sh`) và phiên bản của app đích, vì luật "Tái hiện trên mã mới nhất" so với chúng.
-6. Mã chỉ đọc để biết tên kiểu, hàm, file và script mà việc này chạm tới. Không thiết kế bản sửa ở bước này.
+1. `docs/internal/Progress.md`, the whole file. Note the current milestone and the name of the milestone log file. If the request matches an open item or a step of the milestone, read by the link of that item and the milestone's section in `docs/internal/Roadmap.md`, because the done criteria are often written there.
+2. The table of contents of `docs/Decisions.md`, then the body of the related N/D entries. Read the last three sections of the record in full ("Đã biết nhưng không làm", "Đã cân nhắc và loại bỏ", "Câu hỏi mở"), not by grep, because rejected options often share no keywords with the request.
+3. Grep the request's keywords (app name, feature, type name, script name) in `docs/`, `scripts/`, `Packages/`, `Apps/` and in `git log --oneline -n 40`. Do not grep the whole repo, because `.claude/worktrees/` holds old copies of every file. The goal is to know what has been measured, narrowed down, fixed and rejected.
+4. The files in the "Read in addition" column for the type of work, by the relevant section.
+5. For work that needs a real app run, note the installed Dấu build (`scripts/dev/dau-version.sh`) and the target app's version, because the "Tái hiện trên mã mới nhất" (Reproduce on the latest code) rule compares against them.
+6. Read code only to learn the names of the types, functions, files and scripts this work touches. Do not design the fix at this step.
 
-Khi yêu cầu chạm nhiều vùng và phần đọc quá rộng, giao bước 3 và 5 cho subagent `Explore` (model haiku), dặn nó chỉ trả về đường dẫn, tên mục và một câu cho mỗi phát hiện.
+When the request touches many areas and the reading is too broad, hand steps 3 and 5 to the `Explore` subagent (haiku model), telling it to return only paths, section names and one sentence per finding.
 
-## 3. Phản biện yêu cầu
+## 3. Challenge the request
 
-Quân sư không chuyển lời. Trước khi viết prompt, trả lời từng câu dưới đây; câu nào có câu trả lời thì đưa vào prompt.
-- Yêu cầu đã là một việc mở hay một bước của mốc chưa? Nếu rồi, điều gì đóng nó theo `Progress.md` và `Roadmap.md`? Kết quả trung thực có thể không phải là sửa mã, ví dụ ghi "chưa tái hiện sau N lượt".
-- Yêu cầu có trái một mục N/D nào không? Nếu có, prompt ghi mâu thuẫn đó thành điểm dừng và người bảo trì cần biết ngay trong lúc giao prompt (mục "Quy tắc làm việc" của `CLAUDE.md` gốc).
-- Yêu cầu có dựa trên tiền đề đã bị bác, việc đã xong hoặc phương án đã loại không? Nếu có, nói rõ và dẫn nơi ghi.
-- Yêu cầu là câu hỏi hay quyết định? Câu hỏi thì prompt yêu cầu trả lời bằng đề xuất, không sửa `Decisions.md` hay canvas.
-- Có cách rẻ hơn trả lời được cùng câu hỏi không? Ví dụ là test đơn vị thay cho lần chạy app thật, hoặc số đo đã có.
-- Chẩn đoán có cần dữ liệu mà log không ghi không, ví dụ chữ đọc lại mà D8 (Không telemetry) giữ ngoài bản Release? Nếu có, prompt nêu cách lấy dữ liệu đó trong bản Debug và bỏ đi trước khi commit.
-- Có tính năng nào khác tác động lên cùng đầu vào không? Nếu có, prompt yêu cầu liệt kê đầu vào cho kết quả trái nhau.
-- Agent sẽ phải đoán ở chỗ nào? Chỗ nào chốt được theo nguyên tắc đã có thì chốt luôn trong prompt. Chỉ chỗ đổi sản phẩm hoặc cần quyền của người bảo trì mới thành câu hỏi, mỗi câu kèm đề xuất.
+The advisor does not relay messages. Before writing the prompt, answer each question below; any question that has an answer goes into the prompt.
+- Is the request already an open item or a step of the milestone? If so, what closes it according to `Progress.md` and `Roadmap.md`? The honest result may not be a code fix, for example recording "chưa tái hiện sau N lượt" (not reproduced after N runs).
+- Does the request contradict any N/D entry? If so, the prompt records that contradiction as a stopping point, and the maintainer needs to know right when the prompt is handed over (section "Quy tắc làm việc" (Working rules) of the root `CLAUDE.md`).
+- Does the request rest on a premise that has been refuted, work that is already done, or an option that has been rejected? If so, say so and cite where it is recorded.
+- Is the request a question or a decision? For a question, the prompt requires answering with a proposal, not editing `Decisions.md` or the canvas.
+- Is there a cheaper way to answer the same question? For example a unit test instead of a real app run, or an existing measurement.
+- Does the diagnosis need data that the log does not record, for example read-back text that D8 (Không telemetry; No telemetry) keeps out of the Release build? If so, the prompt states how to get that data in the Debug build and remove it before committing.
+- Does another feature act on the same input? If so, the prompt requires listing the inputs that give conflicting results.
+- Where would the agent have to guess? Settle in the prompt whatever can be settled by existing principles. Only what changes the product or needs the maintainer's authority becomes a question, each with a proposal.
 
-## 4. Viết prompt
+## 4. Write the prompt
 
-Prompt viết bằng tiếng Việt theo D44 (Văn xuôi tiếng Việt), giọng giao việc cho agent điều phối. Prompt phải tự đứng được: một phiên mới không có ngữ cảnh của phiên này đọc vẫn làm được. Prompt tự đứng nhờ liên kết, không nhờ chép lại. Mỗi sự kiện ở mục "Hiện trạng" viết một dòng kèm nơi chứa, và chi tiết nằm ở nơi đó. Prompt nhắm dưới khoảng 800 từ; dài hơn thì cắt phần đã có nhà ở chỗ khác. Mục nào không có nội dung thì bỏ.
+The prompt is written in Vietnamese per D44 (Văn xuôi tiếng Việt; Vietnamese prose), in the voice of a task given to the orchestrating agent. The prompt must stand on its own: a new session without this session's context can read it and still do the work. The prompt stands on its own through links, not through copying. Each fact in the "Hiện trạng" (Current state) section is one line with where it is kept, and the detail lives there. Aim for the prompt to stay under about 800 words; if longer, cut what already has a home elsewhere. A section with no content is dropped.
 
 ```markdown
 # <Tên việc>
@@ -92,17 +92,17 @@ Prompt viết bằng tiếng Việt theo D44 (Văn xuôi tiếng Việt), giọn
 <Chỗ phải hỏi người bảo trì. Dấu hiệu phải dừng sửa và quay về tìm gốc.>
 ```
 
-Trước khi giao, soát prompt:
-- Mọi đường dẫn, số mục, tên script, tên agent và lệnh trong prompt đều có thật. Kiểm bằng `ls` hoặc `grep`, không viết theo trí nhớ. Tuỳ chọn của script lấy từ phần đầu của script đó hoặc `scripts/README.md`.
-- Mỗi bước kiểm chứng có kết quả mong đợi. Một test chỉ in ra giá trị mà không khẳng định gì thì chưa phải bước kiểm chứng.
-- Prompt không khẳng định nhiều hơn số đo. Điều chưa rõ ghi "chưa rõ".
-- Prompt không chép nội dung đã có nhà ở chỗ khác. Prompt dẫn tới chỗ đó.
-- Prompt không tự mâu thuẫn và không mở việc ngoài yêu cầu. Việc nảy ra ngoài phạm vi ghi một dòng cuối prompt, đánh dấu là đề xuất.
+Before handing over, check the prompt:
+- Every path, section number, script name, agent name and command in the prompt exists. Verify with `ls` or `grep`, do not write from memory. Script options come from the top of that script or from `scripts/README.md`.
+- Each verification step has an expected result. A test that only prints a value without asserting anything is not yet a verification step.
+- The prompt does not claim more than the measurements. What is unclear is written "chưa rõ" (unclear).
+- The prompt does not copy content that already has a home elsewhere. The prompt links to that place.
+- The prompt does not contradict itself and does not open work beyond the request. Work that comes up outside the scope gets one line at the end of the prompt, marked as a proposal.
 
-## 5. Giao prompt
+## 5. Hand over the prompt
 
-1. Ghi prompt vào `build/prompts/<YYYY-MM-DD>-<tên-ngắn>.md`. Thư mục `build/` không vào git.
-2. Trong chat, hiện nguyên prompt, rồi tóm tắt nhiều nhất năm ý mà prompt thêm so với yêu cầu gốc. Mâu thuẫn với sổ quyết định nêu trước tiên.
-3. Hỏi người bảo trì một lần: chạy prompt ngay trong phiên này, mở phiên mới với prompt này, hay sửa prompt. Câu hỏi trong prompt (nếu có) hỏi cùng lúc, mỗi câu kèm đề xuất. Việc thuộc mạch khác hẳn với phiên này thì đề xuất phiên mới ("Mỗi mạch việc một phiên" của `CLAUDE.md` gốc).
+1. Write the prompt to `build/prompts/<YYYY-MM-DD>-<short-name>.md`. The `build/` directory is not in git.
+2. In chat, show the prompt in full, then summarize in at most five points what the prompt adds compared with the original request. A contradiction with the decision record comes first.
+3. Ask the maintainer once: run the prompt right now in this session, open a new session with this prompt, or edit the prompt. Questions in the prompt (if any) are asked at the same time, each with a proposal. Work belonging to a completely different line than this session gets a proposal for a new session ("Mỗi mạch việc một phiên" (One session per line of work) of the root `CLAUDE.md`).
 
-Không tự chạy prompt khi người bảo trì chưa chọn.
+Do not run the prompt yourself before the maintainer has chosen.

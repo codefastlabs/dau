@@ -1213,6 +1213,7 @@ Khi sổ viết lại dạng tra cứu (11/11/2026), mục "Câu hỏi đã tr�
 
 - 20/11/2026 (người bảo trì giao agent điều phối chốt): ban hành D44. Quy định văn xuôi trong mọi tài liệu markdown phải viết thành câu tiếng Việt hoàn chỉnh, tự nhiên, rõ ràng và chuẩn xác cao nhất, bảo toàn tối đa ý nghĩa gốc và số liệu thực nghiệm. Bỏ các ngoại lệ miễn trừ làm ảnh hưởng đến trải nghiệm của người đọc. Thay thế quy tắc viết câu ngắn cũ ở `docs/CLAUDE.md`.
 - 29/11/2026: thêm vế cho chữ trên trang web. Trang viết giọng trong sáng, trang nhã, dùng phép đối, từ láy và thành ngữ hợp nghĩa ở tiêu đề và câu dẫn; hướng dẫn, quyền riêng tư và hỏi đáp vẫn viết câu đủ ý. Lý do: chữ trên trang theo đúng luật viết tài liệu (câu nào cũng đủ chủ ngữ "Dấu" hay "Bản này") đọc khô cứng, như biên bản.
+- 02/12/2026: thêm ngoại lệ cho `.claude/` (file agent, lệnh). Văn bản ở đó viết bằng tiếng Anh, còn chữ agent ghi vào tài liệu, chat và đầu ra của script vẫn theo D44. Trước đó `.claude/` theo D44 và được viết lại bằng tiếng Việt. Lý do: người đọc của các file này là agent, không phải người.
 
 ## D45. Trang web
 
