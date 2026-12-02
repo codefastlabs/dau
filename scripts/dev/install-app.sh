@@ -285,6 +285,9 @@ fi
 installed_version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$DEST/Contents/Info.plist" 2>/dev/null || true)
 summary=("${(@f)$("$ROOT/scripts/dev/dau-version.sh" --summary 2>/dev/null)}")
 summary=(${summary:#})
+# "todo|WHY|COMMAND" lines are steps, not findings: they go to the to-do list.
+summary_todo=(${${(M)summary:#todo\|*}#todo|})
+summary=(${summary:#todo\|*})
 title="Đã cài"
 (( result )) && title="Đã cài Dấu.app, bộ gõ chưa đổi"
 log_receipt "$title" "ok|Dấu ${installed_version:-?} · ${built_commit:-?} · $CONFIG trong /Applications" \
@@ -293,7 +296,7 @@ log_receipt "$title" "ok|Dấu ${installed_version:-?} · ${built_commit:-?} · 
 # points to it; plain output, read by scripts and assistants, gets it at once).
 if (( result )) || [[ -n ${(M)summary:#warn\|*} ]]; then
   if (( DAU_LOG_LIVE )); then
-    log_todo "Cần xem" "Bản nào đã cài, của commit nào, chữ ký nào|scripts/dev/dau-version.sh"
+    log_todo "Cần làm" $summary_todo "Bản nào đã cài, của commit nào, chữ ký nào|scripts/dev/dau-version.sh"
   else
     log_step "Chi tiết: scripts/dev/dau-version.sh"
     "$ROOT/scripts/dev/dau-version.sh" || true

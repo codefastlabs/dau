@@ -218,8 +218,11 @@ elif [[ ! -d $im ]]; then
     "Mở Dấu trong /Applications rồi bấm \"Bật Dấu\" (lần cài đầu do bạn bấm, N4)."
 else
   ok "$(<"$im/Contents/Resources/BuildCommit.txt") · $(bundle_config "$im")" ""
-  # The findings of dau-version.sh --summary: "ok|…", "warn|…", "info|…".
-  for line in "${(@f)$("$root/scripts/dev/dau-version.sh" --summary 2>/dev/null)}"; do
+  # The findings of dau-version.sh --summary: "ok|…", "warn|…", "info|…", and "todo|WHY|COMMAND"
+  # for the install command that fits this checkout.
+  findings=("${(@f)$("$root/scripts/dev/dau-version.sh" --summary 2>/dev/null)}")
+  install_cmd=${${(M)findings:#todo\|*}##*|}
+  for line in $findings; do
     case ${line%%|*} in
       ok)
         text=${line#ok|}
@@ -230,7 +233,7 @@ else
       warn)
         text=${line#warn|}
         fix="scripts/dev/dau-version.sh (chi tiết)"
-        [[ $text == "cần cài lại:"* ]] && fix="git pull --ff-only && scripts/dev/install-app.sh (trên main)"
+        [[ $text == ("cần cài lại"|"nên cài lại khi tiện"):* && -n $install_cmd ]] && fix=$install_cmd
         warn "$text" "$text" "$fix"
         ;;
       info) note "${line#info|}" ;;

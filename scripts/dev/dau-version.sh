@@ -6,10 +6,11 @@
 #   scripts/dev/dau-version.sh             in a terminal: one row per bundle, the process and the
 #                                          signing certificate, the verdict in a box and what to do
 #                                          under it (scripts/README.md, "Bảng các bước"); piped or
-#                                          for an assistant: the table below, unchanged
-#   scripts/dev/dau-version.sh --summary   for scripts/dev/install-app.sh: one "KIND|TEXT" line per
-#                                          finding (KIND: ok, warn, info), no table; a Debug build
-#                                          installed on purpose is info, not warn
+#                                          for an assistant: the table below
+#   scripts/dev/dau-version.sh --summary   for install-app.sh and doctor.sh: one "KIND|TEXT" line per
+#                                          finding (KIND: ok, warn, info; a Debug or branch build
+#                                          installed on purpose is info), then "todo|WHY|COMMAND"
+#                                          when there is a command to run
 #
 # Prints the commit (Resources/BuildCommit.txt, scripts/build/stamp-build-commit.sh) of the
 # installed input method, of the Dấu.app in /Applications (with its signature) and of the
@@ -22,11 +23,13 @@
 # CSSMERR_TP_CERT_REVOKED) and the Apple Development identities in the keychain, and warns
 # when the Dấu.app in /Applications and the installed input method differ (D37).
 # It also answers "is the day-to-day build the latest?" (the installed input method
-# against ref main, the commit `install-app.sh` builds on main): "mới nhất" only when the build
-# inputs are unchanged between the two commits (the paths that do not count: see the block
-# below), the same Xcode and SDK built it, and it is a Release without "+";
-# otherwise "cần cài lại" or "không rõ" with the reason and the command. Details: the block
-# after the Debug line; the test-only overrides are listed there too.
+# against ref main, the commit `install-app.sh` builds on main): "mới nhất" only when no build
+# input changed between the two commits (the inputs: see the block below), the same Xcode and SDK
+# built it, and it is a Release without "+" on a commit of main. Otherwise it says why ("cần cài
+# lại" with the commits that change the app and their areas, "nên cài lại khi tiện" when only
+# Xcode changed, a Debug or branch build, "không rõ") and gives the install command that fits
+# this checkout (--no-build when the Release in build/ is already main's). Details: the block
+# below; the test-only overrides are listed there too.
 # Reads only; changes nothing.
 set -uo pipefail
 root=${0:A:h:h:h}
@@ -81,72 +84,154 @@ differ=0
 # --- Is the day-to-day build the latest? -------------------------------------------------------
 # The answer to "bản dùng hằng ngày đã mới nhất chưa": the installed input method against ref
 # main (the commit `install-app.sh` builds when run on main, not HEAD). "Latest" needs all three:
-#   1. the build inputs are the same between the installed commit and main;
+#   1. no build input changed between the installed commit and main;
 #   2. the same toolchain built it (DTXcodeBuild, DTSDKBuild in its Info.plist);
-#   3. it is a Release with no "+" (no uncommitted changes) on its commit.
-# Anything that cannot be read (commit not in git, no input method, no Xcode) is "cần cài lại" or
-# "không rõ", never "mới nhất" (N5).
-# Paths that do NOT count as build inputs (the only list, here): documentation, the website,
-# CI and agent settings, any Markdown, and the test folders: none of them goes into Dấu.app.
-# scripts/ is NOT excluded: the build calls scripts (stamp-build-commit.sh, check steps), so
-# installing once too often is better than once too few.
+#   3. it is a Release with no "+" (no uncommitted changes) on a commit of main.
+# Build inputs (the only list, here) are what project.yml builds Dấu.app from: Apps/ and Packages/
+# without their tests, project.yml, Config/, and the scripts the build runs or that set its flags
+# (scripts/build/, scripts/lib/build.sh). Anything else (other scripts, docs, site, Markdown) never
+# goes into the app. A path project.yml uses outside that list makes the answer "không rõ", and
+# anything that cannot be read is "cần cài lại" or "không rõ": never "mới nhất" (N5).
 # Test-only overrides (env): DAU_VERSION_MAIN_REF replaces "main", DAU_VERSION_INSTALLED_COMMIT the
 # installed commit, DAU_VERSION_INSTALLED_XCODE_BUILD the installed DTXcodeBuild.
-non_inputs=(':(exclude)docs' ':(exclude)site' ':(exclude).github' ':(exclude).claude'
-            ':(exclude,glob)**/*.md' ':(exclude,glob)Apps/*/Tests/**' ':(exclude,glob)Packages/*/Tests/**')
-reinstall_cmd="trên main, cây sạch: git pull --ff-only rồi scripts/dev/install-app.sh"
+inputs=(project.yml Config scripts/build scripts/lib/build.sh Apps Packages
+        ':(exclude,glob)Apps/*/Tests/**' ':(exclude,glob)Packages/*/Tests/**' ':(exclude,glob)**/*.md')
 
-latest_verdict() { # prints "ok|<reason>", "reinstall|<reason>" or "unknown|<reason>"
-  local main_ref=${DAU_VERSION_MAIN_REF:-main} built plist cfg
-  if [[ ! -d $im ]]; then print -r -- "reinstall|chưa cài bộ gõ"; return; fi
+uncovered_inputs() { # repo paths project.yml uses (comments aside) that $inputs does not cover
+  local p
+  for p in ${(u)${(f)"$(sed 's/#.*//' "$root/project.yml" | grep -oE '(Apps|Packages|Config|Resources|scripts|site|docs)/[A-Za-z0-9._/-]+')"}}; do
+    [[ $p == *.md || $p == (Apps|Packages|Config|scripts/build)/* || $p == scripts/lib/build.sh ]] || print -r -- $p
+  done
+}
+
+area_of() { # changed path -> the part of Dấu it belongs to
+  case $1 in
+    Packages/DauEngine/*) print -r -- engine ;;
+    Apps/DauInputMethod/*|Packages/DauInputMethodCore/*) print -r -- "bộ gõ" ;;
+    Apps/Dau/*) print -r -- "app chủ" ;;
+    Packages/DauShared/*) print -r -- "dùng chung" ;;
+    *) print -r -- "cấu hình build" ;;
+  esac
+}
+
+# What latest_verdict found, for the three outputs:
+#   v_kind   ok, reinstall, toolchain (code unchanged, Xcode or SDK not), debug, branch, unknown
+#   v_text   one line; v_detail more lines (areas, commits, toolchain); v_note origin/main ahead
+#   v_fix    "WHY|COMMAND" for log_todo, empty when there is nothing to run
+v_kind='' v_text='' v_detail=() v_note='' v_fix=''
+
+install_fix() { # why: the install command that fits this checkout
+  local cmd=scripts/dev/install-app.sh built_rel rel=$root/build/DerivedData.noindex/Build/Products/Release/Dau.app
+  if [[ -n $(git -C "$root" status --porcelain --untracked-files=no 2>/dev/null) ]]; then
+    v_fix="Cây có thay đổi chưa commit, mà install-app.sh chỉ cài bản Release của một commit: commit hoặc cất chúng trước|git status"
+    return
+  fi
+  if [[ $(git -C "$root" branch --show-current 2>/dev/null) != main ]]; then
+    v_fix="$1 (bản dùng hằng ngày dựng từ main)|git switch main && $cmd"
+    return
+  fi
+  # The Release already in build/ is main's, with this Xcode: install it without building.
+  built_rel=$(cat "$rel/Contents/Resources/BuildCommit.txt" 2>/dev/null)
+  if [[ -n $built_rel && $built_rel != *+ && -z $v_note ]] \
+     && git -C "$root" cat-file -e "$built_rel^{commit}" 2>/dev/null \
+     && [[ -z $(git -C "$root" diff --name-only "$built_rel" main -- $inputs 2>/dev/null) ]] \
+     && [[ $(/usr/libexec/PlistBuddy -c "Print :DTXcodeBuild" "$rel/Contents/Info.plist" 2>/dev/null) == $n_xc ]]; then
+    v_fix="$1: bản Release trong build/ đã là main, không cần build lại|$cmd --no-build"
+    return
+  fi
+  [[ -n $v_note ]] && cmd="git pull --ff-only && $cmd"
+  v_fix="$1|$cmd"
+}
+
+latest_verdict() {
+  local main_ref=${DAU_VERSION_MAIN_REF:-main} built plist cfg main_sha
+  n_xc=$(xcodebuild -version 2>/dev/null | sed -n 's/^Build version //p')
+  if [[ ! -d $im ]]; then v_kind=reinstall v_text="chưa cài bộ gõ"; return; fi
   built=${DAU_VERSION_INSTALLED_COMMIT:-}
   if [[ -z $built ]]; then
-    [[ -f $im/Contents/Resources/BuildCommit.txt ]] || { print -r -- "unknown|bộ gõ đã cài không ghi commit (BuildCommit.txt)"; return; }
+    [[ -f $im/Contents/Resources/BuildCommit.txt ]] || { v_kind=unknown v_text="bộ gõ đã cài không ghi commit (BuildCommit.txt)"; return; }
     built=$(<"$im/Contents/Resources/BuildCommit.txt")
   fi
-  [[ $built == *+ ]] && { print -r -- "reinstall|bộ gõ đã cài dựng từ cây có thay đổi chưa commit ($built)"; return; }
-  [[ $built =~ '^[0-9a-f]{7,40}$' ]] || { print -r -- "unknown|không đọc được commit đã cài ('$built')"; return; }
-  git -C "$root" cat-file -e "$built^{commit}" 2>/dev/null \
-    || { print -r -- "reinstall|commit đã cài $built không có trong repo này"; return; }
-  local main_sha
   main_sha=$(git -C "$root" rev-parse --verify --quiet --short=7 "$main_ref^{commit}") \
-    || { print -r -- "unknown|không thấy ref $main_ref trong repo"; return; }
+    || { v_kind=unknown v_text="không thấy ref $main_ref trong repo"; return; }
+  # origin/main as of the last fetch (this script never fetches): new app commits there mean a pull.
+  local ahead=0 ahead_app=0
+  if [[ $main_ref == main ]] && git -C "$root" rev-parse --verify --quiet origin/main >/dev/null; then
+    ahead=$(git -C "$root" rev-list --count main..origin/main 2>/dev/null || print 0)
+    ahead_app=$(git -C "$root" rev-list --count main..origin/main -- $inputs 2>/dev/null || print 0)
+    (( ahead )) && v_note="origin/main mới hơn main $ahead commit ($ahead_app commit đổi app), theo lần fetch gần nhất"
+    (( ahead_app )) || v_note=''
+  fi
+  local uncovered
+  uncovered=$(uncovered_inputs)
+  if [[ -n $uncovered ]]; then
+    v_kind=unknown v_text="project.yml dùng đường dẫn chưa có trong danh sách đầu vào build của dau-version.sh: ${(j:, :)${(f)uncovered}}"
+    return
+  fi
+  [[ $built == *+ ]] && { v_kind=reinstall v_text="bộ gõ đã cài dựng từ cây có thay đổi chưa commit ($built)"; install_fix "Cài bản Release của main"; return; }
+  [[ $built =~ '^[0-9a-f]{7,40}$' ]] || { v_kind=unknown v_text="không đọc được commit đã cài ('$built')"; return; }
+  git -C "$root" cat-file -e "$built^{commit}" 2>/dev/null \
+    || { v_kind=reinstall v_text="commit đã cài $built không có trong repo này"; install_fix "Cài bản Release của main"; return; }
   cfg=$(bundle_config "$im")
   case $cfg in
     Release) ;;
-    Debug) print -r -- "reinstall|bộ gõ đã cài là bản Debug (bản dùng hằng ngày là Release)"; return ;;
-    *) print -r -- "unknown|không đọc được cấu hình của bộ gõ đã cài"; return ;;
+    Debug) v_kind=debug v_text="bộ gõ đã cài là bản Debug (bản dùng hằng ngày là Release)"
+           install_fix "Khi xong việc cần bản Debug, trả về bản dùng hằng ngày"; return ;;
+    *) v_kind=unknown v_text="không đọc được cấu hình của bộ gõ đã cài"; return ;;
   esac
+  if ! git -C "$root" merge-base --is-ancestor "$built" "$main_ref" 2>/dev/null; then
+    v_kind=branch v_text="bộ gõ đã cài dựng từ ${built[1,7]}, commit không nằm trên $main_ref"
+    install_fix "Khi xong việc với nhánh đó, trả về bản dùng hằng ngày"
+    return
+  fi
   # Toolchain: installed DTXcodeBuild / DTSDKBuild against the Xcode and SDK of this Mac.
-  local i_xc i_sdk n_xc n_sdk
+  local i_xc i_sdk n_sdk
   plist=$im/Contents/Info.plist
   i_xc=${DAU_VERSION_INSTALLED_XCODE_BUILD:-$(/usr/libexec/PlistBuddy -c "Print :DTXcodeBuild" "$plist" 2>/dev/null)}
   i_sdk=$(/usr/libexec/PlistBuddy -c "Print :DTSDKBuild" "$plist" 2>/dev/null)
-  n_xc=$(xcodebuild -version 2>/dev/null | sed -n 's/^Build version //p')
   n_sdk=$(xcrun --sdk macosx --show-sdk-build-version 2>/dev/null | head -1)
-  if [[ -z $i_xc || -z $i_sdk ]]; then print -r -- "unknown|bộ gõ đã cài không ghi DTXcodeBuild hoặc DTSDKBuild"; return; fi
-  if [[ -z $n_xc || -z $n_sdk ]]; then print -r -- "unknown|không đọc được Xcode hoặc SDK hiện tại (xcodebuild -version, xcrun --show-sdk-build-version)"; return; fi
-  if [[ $i_xc != $n_xc || $i_sdk != $n_sdk ]]; then
-    print -r -- "reinstall|bộ công cụ dựng khác: đã cài Xcode $i_xc, SDK $i_sdk; hiện tại Xcode $n_xc, SDK $n_sdk"; return
-  fi
-  # Build inputs between the installed commit and main.
-  local changed rc
-  changed=$(git -C "$root" diff --name-only "$built" "$main_ref" -- . $non_inputs 2>/dev/null); rc=$?
-  (( rc == 0 )) || { print -r -- "unknown|git diff $built $main_ref lỗi"; return; }
+  if [[ -z $i_xc || -z $i_sdk ]]; then v_kind=unknown v_text="bộ gõ đã cài không ghi DTXcodeBuild hoặc DTSDKBuild"; return; fi
+  if [[ -z $n_xc || -z $n_sdk ]]; then v_kind=unknown v_text="không đọc được Xcode hoặc SDK hiện tại (xcodebuild -version, xcrun --show-sdk-build-version)"; return; fi
+  # Build inputs between the installed commit and main: the commits that change the app.
+  local changed rc app_commits all_commits
+  changed=$(git -C "$root" diff --name-only "$built" "$main_ref" -- $inputs 2>/dev/null); rc=$?
+  (( rc == 0 )) || { v_kind=unknown v_text="git diff $built $main_ref lỗi"; return; }
+  all_commits=$(git -C "$root" rev-list --count "$built..$main_ref" 2>/dev/null || print 0)
   if [[ -n $changed ]]; then
-    local n first
-    n=$(print -r -- "$changed" | wc -l | tr -d ' ')
-    first=$(print -r -- "$changed" | head -5 | paste -sd ',' - | sed 's/,/, /g')
-    print -r -- "reinstall|$n file đầu vào build đã đổi từ $built tới $main_ref ($main_sha): $first$( (( n > 5 )) && print -r -- ', …')"; return
+    local -a subjects areas
+    local p
+    app_commits=$(git -C "$root" rev-list --count "$built..$main_ref" -- $inputs 2>/dev/null || print '?')
+    for p in ${(f)changed}; do areas+=("$(area_of $p)"); done
+    subjects=(${(f)"$(git -C "$root" log --format='%s' -3 "$built..$main_ref" -- $inputs 2>/dev/null)"})
+    v_kind=reinstall
+    v_text="$app_commits commit đổi app từ ${built[1,7]} tới $main_ref ($main_sha): ${(j:, :)${(@u)areas}}"
+    v_detail=($subjects)
+    (( app_commits > ${#subjects} )) && v_detail+=("… và $(( app_commits - ${#subjects} )) commit khác")
+    install_fix "Cài bản dùng hằng ngày của main"
+    return
   fi
+  local skipped_note=''
+  (( all_commits )) && skipped_note="$all_commits commit sau ${built[1,7]} chỉ đổi script, tài liệu hoặc test: không vào app"
+  if [[ $i_xc != $n_xc || $i_sdk != $n_sdk ]]; then
+    v_kind=toolchain
+    v_text="mã của app không đổi, nhưng máy này đã đổi Xcode hoặc SDK"
+    v_detail=("đã cài: Xcode $i_xc, SDK $i_sdk; máy này: Xcode $n_xc, SDK $n_sdk")
+    install_fix "Dựng lại bằng Xcode của máy này"
+    return
+  fi
+  v_kind=ok
   if [[ ${built} == ${main_sha}* || ${main_sha} == ${built}* ]]; then
-    print -r -- "ok|bộ gõ đã cài là $main_ref ($main_sha); Release, cùng Xcode $n_xc, SDK $n_sdk"
+    v_text="bộ gõ đã cài là $main_ref ($main_sha)"
   else
-    print -r -- "ok|các commit sau ${built[1,7]} tới $main_ref ($main_sha) không đổi đầu vào build; cùng Xcode $n_xc, SDK $n_sdk"
+    v_text="bộ gõ đã cài là ${built[1,7]}, app giống $main_ref ($main_sha)"
+    v_detail=("$skipped_note")
   fi
+  v_detail+=("Release, cùng Xcode $n_xc, SDK $n_sdk")
+  [[ -n $v_note ]] && install_fix "Lấy các commit đổi app trên origin/main rồi cài"
 }
-verdict=$(latest_verdict)
-verdict_kind=${verdict%%|*} verdict_text=${verdict#*|}
+latest_verdict
+typeset -A v_label=(ok "mới nhất" reinstall "cần cài lại" toolchain "nên cài lại khi tiện"
+  debug "không phải bản dùng hằng ngày" branch "bản của nhánh khác" unknown "không rõ đã mới nhất chưa")
 
 # Apple Development identities: valid, or why not (revoked, expired).
 # find-identity prints "Matching identities" then "Valid identities only": keep the first list.
@@ -169,10 +254,14 @@ if (( summary )); then
   elif [[ $im_signature == hợp* ]]; then print -r -- "ok|Bộ gõ đã cài: $im_commit · $im_cfg, chữ ký $im_signature"
   else print -r -- "warn|Bộ gõ đã cài: $im_commit, chữ ký $im_signature"; fi
   (( differ )) && print -r -- "warn|Dấu.app ($host_commit) khác bộ gõ đã cài ($im_commit): mở Dấu.app một lần để nó thay bộ gõ"
-  if [[ $verdict_kind == ok ]]; then print -r -- "ok|mới nhất: $verdict_text"
-  # A Debug build is installed on purpose (a measurement, a day of trying it out).
-  elif [[ $im_cfg == Debug ]]; then print -r -- "info|không phải bản dùng hằng ngày: $verdict_text"
-  else print -r -- "warn|cần cài lại: $verdict_text"; fi
+  # A Debug or branch build is installed on purpose (a measurement, a day of trying it out).
+  case $v_kind in
+    ok) print -r -- "ok|${v_label[$v_kind]}: $v_text" ;;
+    debug|branch) print -r -- "info|${v_label[$v_kind]}: $v_text" ;;
+    *) print -r -- "warn|${v_label[$v_kind]}: $v_text" ;;
+  esac
+  [[ -z $v_note ]] || print -r -- "info|$v_note"
+  [[ -z $v_fix ]] || print -r -- "todo|$v_fix"
   case $proc in
     none) [[ -z $pid ]] && print -r -- "info|Tiến trình bộ gõ chưa chạy: macOS mở nó khi gõ phím với nguồn Dấu" ;;
     ok) print -r -- "ok|Tiến trình bộ gõ pid $pid chạy bản đã cài" ;;
@@ -183,7 +272,6 @@ if (( summary )); then
 fi
 
 # --- Plain output: the table, read by assistants and /dogfood -------------------------------------
-reinstall_cmd="trên main, cây sạch: git pull --ff-only rồi scripts/dev/install-app.sh"
 if (( ! DAU_LOG_LIVE )); then
   print -r -- "Repo:              $head"
   if [[ -n $im_commit ]]; then
@@ -201,11 +289,11 @@ if (( ! DAU_LOG_LIVE )); then
     fi
   fi
   [[ -n $app_commit ]] && print -r -- "Dấu.app (Debug):   $app_commit"
-  case $verdict_kind in
-    ok) log_ok "mới nhất: $verdict_text" ;;
-    reinstall) log_warn "cần cài lại: $verdict_text"; log_hint "$reinstall_cmd" ;;
-    *) log_warn "không rõ bản dùng hằng ngày đã mới nhất chưa: $verdict_text"; log_hint "$reinstall_cmd" ;;
-  esac
+  if [[ $v_kind == ok ]]; then log_ok "${v_label[$v_kind]}: $v_text"
+  else log_warn "${v_label[$v_kind]}: $v_text"; fi
+  (( ${#v_detail} )) && log_detail $v_detail
+  [[ -z $v_note ]] || log_detail "$v_note"
+  [[ -z $v_fix ]] || log_hint "${v_fix#*|}   (${v_fix%%|*})"
   if [[ -z $ids ]]; then
     print -r -- "Chứng chỉ ký:      không có \"Apple Development\" trong keychain"
   else
@@ -240,7 +328,6 @@ signature_short() { # "hợp lệ, Team X" -> "hợp lệ · X"; an invalid one 
 }
 todo=()
 open_app="Mở Dấu.app một lần để nó thay bộ gõ đã cài bằng bản của nó|open /Applications/Dau.app"
-reinstall_todo="Cài bản dùng hằng ngày của main (cây sạch)|git pull --ff-only && scripts/dev/install-app.sh"
 
 log_plan "Bộ gõ đã cài" Dấu.app "Bản Debug" "Tiến trình" "Chứng chỉ"
 log_title "phiên bản" "repo $head · $(git -C "$root" branch --show-current 2>/dev/null)"
@@ -254,8 +341,8 @@ else
   if [[ $im_signature != hợp* ]]; then
     log_phase_fail "$im_text" "$(signature_short "$im_signature")"
     log_detail "${im_signature#*: }"
-  elif [[ $verdict_kind == ok ]]; then log_phase_ok "$im_text" "$(signature_short "$im_signature")"
-  elif [[ $im_cfg == Debug ]]; then log_phase_info "$im_text" "$(signature_short "$im_signature")"
+  elif [[ $v_kind == ok ]]; then log_phase_ok "$im_text" "$(signature_short "$im_signature")"
+  elif [[ $v_kind == (debug|branch) ]]; then log_phase_info "$im_text" "$(signature_short "$im_signature")"
   else log_phase_warn "$im_text" "$(signature_short "$im_signature")"; fi
 fi
 
@@ -313,20 +400,14 @@ else
   log_phase_ok "${(j: · :)certs} · dùng được" " "
 fi
 
-# The verdict: "<what>; <toolchain>" or "<what>: <files>" split into two lines.
-first=${verdict_text%%; *} rest=${verdict_text#*; }
-[[ $rest == $verdict_text ]] && rest=''
-if [[ $verdict_kind == ok ]]; then
-  log_receipt "Mới nhất" "ok|${(C)first[1]}${first[2,-1]}" ${rest:+"info|$rest"}
-elif [[ $im_cfg == Debug ]]; then
-  log_receipt "Không phải bản dùng hằng ngày" "info|$verdict_text"
-  todo+=("Khi xong lượt đo, trả về bản dùng hằng ngày|scripts/dev/install-app.sh --no-build")
-else
-  title="Cần cài lại"
-  [[ $verdict_kind == unknown ]] && title="Không rõ đã mới nhất chưa"
-  files=${verdict_text#*: }
-  [[ $files == $verdict_text ]] && files=''
-  log_receipt "$title" "warn|${verdict_text%%: *}" ${files:+"info|$files"}
-  todo+=("$reinstall_todo")
-fi
+# The verdict in a box: its label as the title, the reason, then the details.
+title=${v_label[$v_kind]}
+title="${(U)title[1]}${title[2,-1]}"
+case $v_kind in
+  ok) mark=ok ;;
+  debug|branch) mark=info ;;
+  *) mark=warn ;;
+esac
+log_receipt "$title" "$mark|${(U)v_text[1]}${v_text[2,-1]}" ${v_detail/#/info|} ${v_note:+"warn|$v_note"}
+[[ -z $v_fix ]] || todo+=("$v_fix")
 log_todo "Cần làm · ${#todo} việc" $todo
