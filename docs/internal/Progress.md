@@ -22,3 +22,4 @@ API IMK giúp được từng việc: [`IMKCapabilities.md`](research/IMKCapabil
 3. Gỡ cài đặt chưa xoá bộ đệm nguồn đầu vào của các app ([`InputMethodInstall.md`](research/InputMethodInstall.md) mục 10.7).
 4. Script chưa chạy qua các nhánh lỗi của việc thay bộ gõ (LogM7 ngày 29/11).
 5. Tên các nguồn tiếng Việt khác trong ghi chú của D14 chưa có artboard (LogM7 ngày 29/11).
+6. Số ca khác theo lớp của bộ test ngoài ([`external-test-inputs/README.md`](research/external-test-inputs/README.md) mục 1) chỉ có bằng chứng trong `build/external-review/` của máy đã xếp lớp; máy M1 Pro không còn thư mục này. Cần lấy lại file đó hoặc xếp lớp lại, rồi đưa vào repo một file lớp không chứa đáp án của nguồn ngoài, để `compare.sh --set` dựng lại được số.

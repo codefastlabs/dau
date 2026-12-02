@@ -2,12 +2,12 @@
 
 Nghiên cứu cho M10 (Học cách gõ), trang "Dấu khác các bộ gõ khác thế nào". Không thuộc M6 (Hiệu năng dưới tải) và không chặn phát hành. Người bảo trì đọc khi viết trang so sánh; người góp mã đọc khi cần chạy lại phép đo.
 
-## Hiện trạng (29/11/2026)
+## Hiện trạng (02/12/2026)
 
-- **Trong ứng dụng thật, so với Telex của macOS (mục 1): đo xong 09/11/2026; số của Apple đã kiểm mẫu lại 12/11/2026.**
+- **Trong ứng dụng thật, so với Telex của macOS (mục 1): đo xong 09/11/2026; số của cả hai bộ gõ đã kiểm lại trọn ngày 02/12/2026.**
   - Tiếng Việt: hai bộ gõ ngang nhau. Từ tiếng Anh và câu trộn Việt–Anh: Dấu giữ nguyên nhiều từ hơn, vì chỉ Dấu khôi phục từ không phải tiếng Việt (D4 (Từ nước ngoài)). Số đo ở mục 1.1.
   - Số của Dấu đứng được: chữ trong hai app trùng từng byte với engine chạy offline.
-  - Số của Apple: khớp ở 9 từ đã kiểm mẫu (Chrome, 12/11/2026, `scripts/selftest/typing/run.sh` hiện hành); các ô khác (Safari, các số 677/678, 169/188) chưa kiểm lại (mục 1.2).
+  - Số của Apple đứng được: lượt chạy lại ngày 02/12/2026 bằng script hiện hành, có chuyển nguồn đã sửa và kiểm focus, ra đúng các số ở mục 1.1 trong cả Safari lẫn Chrome (mục 1.2).
 - **Ở mức engine, so với 10 bộ gõ khác (mục 2): xong, dùng số đã có.**
 - **So với Telex của iOS (mục 4): đo xong 29/11/2026 trên Simulator, 39 ca.** Với luật ⌫ hiện nay của Dấu, hai bên khác nhau ở 10 ca. Bảy ca nằm ở ⌫ ngay sau phím dấu thanh, phím biến đổi hay phím gõ đúp (D26 (Gõ đúp phím dấu), D32 (Backspace)). Ba ca còn lại là "huơ" (D35), "windows" (D4) và "xooongf" (D26).
   - Đoạn sáu lần sửa bằng ⌫, mỗi lần một ý định (mục 4.2): Dấu ra đúng ý 1/6, Telex của macOS 0/6, Telex của iOS 3/6. Không cách xử lý ⌫ nào đúng cả sáu, vì có những lần sửa cùng phím tới lúc ⌫ mà khác ý.
@@ -37,8 +37,8 @@ Câu hỏi: khi gõ thật trong ứng dụng, tiếng Việt thông dụng và 
 
 ### 1.2 Giới hạn
 
-- **Số của Apple (53/105, 169/188, 677/678):** lượt đo chọn nguồn của Apple bằng API từ tiến trình của script (`--source`), không bằng phím tắt hệ thống kèm bước xác nhận trong ô gõ. Ngày 10/11/2026 đã xác định cách chọn đó có thể để ô gõ không dùng bộ gõ của Apple (các ô "ra nguyên chuỗi phím" là đo hỏng, `docs/internal/history/LogM6.md` nhật ký 10/11). Chữ Apple ra ở lượt này là chữ kiểu Telex chứ không phải nguyên chuỗi phím. Lượt kiểm mẫu bằng script hiện hành (chuyển nguồn đã sửa) khớp ở 9 từ đã kiểm mẫu (Chrome, 12/11/2026); các ô khác (Safari, các số 677/678, 169/188) chưa kiểm lại.
-- **Focus:** script tự gõ lúc đó chưa kiểm focus (sửa 09/11/2026, `docs/internal/Compatibility.md` mục Hiện trạng), nên chưa loại được khả năng một số lượt gõ vào thanh địa chỉ thay vì ô của trang. Chữ của Dấu vẫn trùng engine nên kết quả về chữ đứng được; chỉ chưa chắc là ô nào.
+- **Số của Apple (53/105, 169/188, 677/678):** lượt đo chọn nguồn của Apple bằng API từ tiến trình của script (`--source`), không bằng phím tắt hệ thống kèm bước xác nhận trong ô gõ. Ngày 10/11/2026 đã xác định cách chọn đó có thể để ô gõ không dùng bộ gõ của Apple (các ô "ra nguyên chuỗi phím" là đo hỏng, `docs/internal/history/LogM6.md` nhật ký 10/11). Chữ Apple ra ở lượt này là chữ kiểu Telex chứ không phải nguyên chuỗi phím. Lượt kiểm mẫu bằng script hiện hành (chuyển nguồn đã sửa) khớp ở 9 từ đã kiểm mẫu (Chrome, 12/11/2026). Ngày 02/12/2026, một lượt chạy trọn bằng script hiện hành (máy M1 Pro, macOS 27.2.1, Dấu bản Release `9aa2bff`, 30 ms) ra đúng 677/678, 169/188 và 53/105 cho Apple, 677/678, 184/188 và 88/105 cho Dấu, ở cả Safari và Chrome. Các số của mục 1.1 vì vậy đứng được.
+- **Focus:** script tự gõ ngày 09/11/2026 chưa kiểm focus (sửa cùng ngày, `docs/internal/Compatibility.md` mục Hiện trạng). Lượt chạy ngày 02/12/2026 có kiểm focus và ra cùng các số, nên giới hạn này không còn ảnh hưởng tới kết quả.
 - Một máy, một lượt, chỉ 30 ms giữa hai phím, chỉ Telex thứ tự chuẩn.
 - Dữ liệu do Dấu tự viết. Danh sách từ tiếng Anh cố ý chọn từ có phím dấu thanh hoặc phím biến đổi của Telex. Từ không có các phím đó thì bộ gõ nào cũng để nguyên, nên 88/105 và 53/105 không phải tỉ lệ trên tiếng Anh nói chung.
 - Cách chấm bỏ qua vị trí dấu thanh (hoà/hòa coi như nhau), nên không bắt được dấu đặt sai nguyên âm.
