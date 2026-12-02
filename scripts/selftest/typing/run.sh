@@ -92,8 +92,8 @@
 #                     --delay is 0, so those cells keep the stimulus of the numbers already in
 #                     docs/internal/Compatibility.md.
 #                     cgevent: CGEvents with a timed pause (KeySender.swift), so the gap between
-#                     two sent keys is --delay; with --delay 0 every key goes one by one with no
-#                     pause (a burst, not one keystroke); ⇄ is an error. With --save, <app>.sent
+#                     two sent keys is --delay; ⇄ and --delay 0 are errors (keys posted with no
+#                     pause are lost before the app: docs/internal/Compatibility.md 4.2). With --save, <app>.sent
 #                     holds the measured gap between two sent keys.
 #                     system-events: one System Events command per key, which adds its own time
 #                     to every pause, so keys arrive at least about 10 ms apart whatever --delay
@@ -333,7 +333,8 @@ NO_ANSWER=0
 [[ "$WORD_PAUSE_MS" =~ ^[0-9]+$ ]] || log_die 2 "--word-pause phải là số nguyên ms"
 case "$SENDER" in
   auto) if [[ "$KEYS$KEYS2" == *"⇄"* ]] || [[ "$DELAY_MS" == 0 ]]; then SENDER=system-events; else SENDER=cgevent; fi ;;
-  cgevent) [[ "$KEYS$KEYS2" != *"⇄"* ]] || log_die 2 "CGEvent không gửi được ⇄ (dùng --sender system-events)" ;;
+  cgevent) [[ "$KEYS$KEYS2" != *"⇄"* ]] || log_die 2 "CGEvent không gửi được ⇄ (dùng --sender system-events)"
+    [[ "$DELAY_MS" != 0 ]] || log_die 2 "CGEvent ở --delay 0 làm mất phím trước khi tới app (dùng --delay 1 trở lên)" ;;
   system-events) ;;
   *) log_die 2 "--sender cần auto, cgevent hoặc system-events (nhận: $SENDER)" ;;
 esac
