@@ -57,6 +57,8 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+[[ -z "$INPUT" || -r "$INPUT" ]] || log_die "Không đọc được file --input: $INPUT"
+
 INSTALLED_PLIST="$HOME/Library/Input Methods/DauInputMethod.app/Contents/Info.plist"
 SUBSYSTEM="${DAU_IM_BUNDLE_ID:-}"
 if [[ -z "$SUBSYSTEM" && -f "$INSTALLED_PLIST" ]]; then
@@ -156,16 +158,26 @@ read_log | awk -v want="$(printf '%s' "$APP_FILTER" | tr '[:upper:]' '[:lower:]'
 ' | sort -k1,1 -k2,2 -k3,3g > "$TMP"
 
 if [[ ! -s "$TMP" ]]; then
-  log_warn "Không có số đo nào (subsystem $SUBSYSTEM, --last $LAST${APP_FILTER:+, app $APP_FILTER})."
-  log_hint "Chỉ bộ gõ bản Debug ghi nhật ký từng phím (D8), và chỉ khi có gõ trong khoảng thời gian này."
+  if [[ -n "$INPUT" ]]; then
+    source_text="file $INPUT"
+  else
+    source_text="nhật ký của $SUBSYSTEM, --last $LAST"
+  fi
+  log_warn "Không có số đo nào trong $source_text${APP_FILTER:+, app $APP_FILTER}."
+  if [[ -n "$INPUT" ]]; then
+    log_hint "File phải là đầu ra của \`log show --style compact\` với các dòng \"key kind=…\" của bộ gõ bản Debug (D8)."
+  else
+    log_hint "Chỉ bộ gõ bản Debug ghi nhật ký từng phím (D8), và chỉ khi có gõ trong khoảng thời gian này."
+  fi
   if [[ -n "$APP_FILTER" ]]; then
     others="$(read_log | grep -o 'app=[^ ]*' | sort -u | sed 's/^app=//')" || true
     if [[ -n "$others" ]]; then
       log_hint "--app so khớp một phần bundle ID (không phân biệt hoa thường), không nhận PID."
-      log_step "Các app có số đo trong khoảng này"
+      log_step "Các app có số đo trong nguồn này"
       print -r -- "$others" | while IFS= read -r a; do log_detail "$a"; done
     fi
   fi
+  log_done "không có dữ liệu"
   exit 0
 fi
 
@@ -194,3 +206,4 @@ awk '
   }
   END { flush() }
 ' "$TMP"
+log_done "Đã in số đo"

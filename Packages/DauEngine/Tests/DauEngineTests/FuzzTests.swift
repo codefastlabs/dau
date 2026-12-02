@@ -21,9 +21,9 @@ struct FuzzTests {
     static let defaultSeed: UInt64 = 20_261_111
 
     @Test func randomOperationsKeepTheInvariants() {
-        let env = ProcessInfo.processInfo.environment
-        let cases = env["DAU_FUZZ_CASES"].flatMap { Int($0) } ?? FuzzTests.defaultCases
-        let seed = env["DAU_FUZZ_SEED"].flatMap { UInt64($0) } ?? FuzzTests.defaultSeed
+        guard let cases = FuzzTests.environmentNumber("DAU_FUZZ_CASES", default: FuzzTests.defaultCases),
+              let seed = FuzzTests.environmentNumber("DAU_FUZZ_SEED", default: FuzzTests.defaultSeed)
+        else { return }
         let configs = FuzzTests.allConfigs
         var failures = 0
         for index in 0..<cases {
@@ -41,6 +41,19 @@ struct FuzzTests {
             }
         }
         #expect(failures == 0, "\(failures) of \(cases) cases broke an invariant")
+        if failures == 0 { print("fuzz: \(cases) cases, seed \(seed), no invariant broken") }
+    }
+
+    /// The number in environment variable `name`, `default` when it is unset. A value that is
+    /// not a plain number (digits only, no separators) records an issue and returns nil, so a
+    /// mistyped long run fails instead of quietly running the default.
+    static func environmentNumber<T: FixedWidthInteger>(_ name: String, default: T) -> T? {
+        guard let raw = ProcessInfo.processInfo.environment[name] else { return `default` }
+        guard let value = T(raw) else {
+            Issue.record("\(name)=\"\(raw)\" is not a plain number (digits only, e.g. 200000)")
+            return nil
+        }
+        return value
     }
 
     /// D32: ⌫ goes to the app, which deletes the last character shown, so the engine

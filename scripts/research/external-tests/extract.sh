@@ -54,7 +54,7 @@ for name url sha in $sources; do
   fetch $name $url $sha
 done
 
-py() { python3 -I $here/$1 ${@:2} | cut -c1-160 }
+py() { python3 -I $here/$1 ${@:2} }
 py vi_rs.py         $base/vi-rs
 py teni.py          $base/ibus-teni
 py ibus_telex.py    $base/ibus-telex
