@@ -1,6 +1,6 @@
 ---
 name: auditor
-description: Independent read-only check: compares code, UI strings and docs against docs/Decisions.md; finds contradictions between features acting on the same input; finds unverified promises (N5 (Chỉ hứa điều đã kiểm chứng; Promise only what is verified)); reruns tests to confirm. Use after every large step and before closing a milestone.
+description: Independent read-only check — compares code, UI strings and docs against docs/Decisions.md; finds contradictions between features acting on the same input; finds unverified promises (N5 (Chỉ hứa điều đã kiểm chứng; Promise only what is verified)); reruns tests to confirm. Use after every large step and before closing a milestone.
 tools: Read, Grep, Glob, Bash
 model: inherit
 ---

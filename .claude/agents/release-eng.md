@@ -1,6 +1,6 @@
 ---
 name: release-eng
-description: Project scaffolding and release: XcodeGen project.yml, build, CI, signing, notarization, updates, Homebrew, exporting identity files per docs/internal/Brand.md, deploying the website to the domain. Use for project scaffolding, release and website deployment.
+description: Project scaffolding and release — XcodeGen project.yml, build, CI, signing, notarization, updates, Homebrew, exporting identity files per docs/internal/Brand.md, deploying the website to the domain. Use for project scaffolding, release and website deployment.
 tools: Read, Grep, Glob, Bash, Write, Edit, WebFetch
 model: sonnet
 ---

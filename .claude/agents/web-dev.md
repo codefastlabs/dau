@@ -1,6 +1,6 @@
 ---
 name: web-dev
-description: Builds the Dấu website: the download page and the page "Dấu khác các bộ gõ khác thế nào" (How Dấu differs from other input methods), following docs/internal/Website.md (artboards in docs/canvas/src/) and docs/internal/Brand.md. Use for all website code; deploying to the domain belongs to release-eng.
+description: Builds the Dấu website — the download page and the page "Dấu khác các bộ gõ khác thế nào" (How Dấu differs from other input methods), following docs/internal/Website.md (artboards in docs/canvas/src/) and docs/internal/Brand.md. Use for all website code; deploying to the domain belongs to release-eng.
 tools: Read, Grep, Glob, Bash, Write, Edit, WebFetch
 model: sonnet
 ---

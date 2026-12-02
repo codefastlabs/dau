@@ -1,6 +1,6 @@
 ---
 name: imk-dev
-description: Writes the DauInputMethod target (InputMethodKit): controller, in-place text replacement, underline, input mode, Info.plist, entitlements. Use for all work in Apps/DauInputMethod and Packages/DauInputMethodCore.
+description: Writes the DauInputMethod target (InputMethodKit) — controller, in-place text replacement, underline, input mode, Info.plist, entitlements. Use for all work in Apps/DauInputMethod and Packages/DauInputMethodCore.
 tools: Read, Grep, Glob, Bash, Write, Edit, WebFetch
 model: inherit
 ---
