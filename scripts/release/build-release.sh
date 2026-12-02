@@ -71,6 +71,9 @@
 # separate act, docs/internal/Releasing.md), release-notes.md (signed only: release-notes-template.md, without
 # the Gatekeeper part when notarized), summary.txt; with $GITHUB_OUTPUT set also dmg, dsyms,
 # checksums, appcast, notes, display (X.Y.Z), label ("X.Y.Z beta N") and signed.
+# Terminal output: one phase per step (scripts/README.md, "Bảng các bước"); a step this mode skips
+# is a dim row. On GitHub Actions each step is a ::group:: and the products go to
+# $GITHUB_STEP_SUMMARY too.
 # Exit status: 0 done; 1 a step or a check failed; 2 bad usage.
 
 set -euo pipefail
@@ -82,6 +85,17 @@ source "${${(%):-%x}:A:h:h}/lib/swift-tool.sh"
 # hdiutil still works but prints a "deprecated, use diskutil image" warning on every call
 # (macOS 27); other lines, including errors, pass through. Revisit if Apple removes it.
 hdiutil() { command hdiutil "$@" 2> >(grep -v 'is deprecated' >&2); }
+
+# A command whose output the live view shows only when it fails, under the phase's row; plain
+# output (CI, assistants) streams it as it always did.
+live_quiet() { # command...
+  (( DAU_LOG_LIVE )) || { "$@"; return; }
+  local out st=0
+  out=$("$@" 2>&1) || st=$?
+  out=${(F)${${(f)out}:#*is deprecated*}}
+  (( st )) && [[ -n $out ]] && log_detail "${(@f)out}"
+  return $st
+}
 
 official_feed="https://dau.codefastlabs.com/appcast.xml"
 download_base="https://github.com/codefastlabs/dau/releases/download"
@@ -144,17 +158,32 @@ fi
 if (( signed )) && ! appcast_is_ed25519_public_key "$DAU_SPARKLE_PUBLIC_KEY"; then
   log_die "DAU_SPARKLE_PUBLIC_KEY không phải khoá công khai Ed25519 (base64 của 32 byte). Nạp lại bằng \$B/generate_keys -p (docs/internal/Releasing.md, \"Việc của người phát hành\")."
 fi
+if (( developer_id )); then mode="ký Developer ID (Team $DAU_TEAM_ID), notarize, appcast"
+elif (( signed )); then mode="ký Apple Development của Personal Team $DAU_TEAM_ID, không notarize, appcast"
+else mode="KHÔNG KÝ: bản phát triển (D7), chỉ để kiểm quy trình"; fi
+log_plan Cổng Archive Xuất "Ký lại" Notarize "Kiểm app" DMG "Ký DMG" "Kiểm DMG" dSYM Appcast "Ghi chú" Checksum
+log_title "phát hành ${label:-${display:-dev}}" "build $build_number · $(git -C "$DAU_ROOT" rev-parse --short=7 HEAD) · $mode"
+skipped=()
+# The live view has the mode in its title.
+if (( ! DAU_LOG_LIVE )); then
+  log_step "Phát hành Dấu ${display:-(phiên bản trong project.yml)}, số build $build_number"
+  if (( signed )); then log_detail "chế độ: $mode"
+  else log_warn "Chế độ KHÔNG KÝ: dựng như bản phát triển (D7), để kiểm quy trình; không phát cho người dùng, không lên appcast."; fi
+fi
+
 # --- gates (signed mode only: an unsigned build only checks the pipeline) ----------------------
 # B1 the tagged commit is on origin/main and the Test workflow passed on it; B2 a published tag is
 # never built again; A1 the appcast on origin/main holds the newest published beta, so the new
 # item does not replace it. All before the long build, so a refusal costs nothing.
 base_appcast=""
 trap '[[ -z $base_appcast ]] || command rm -f "$base_appcast"' EXIT
-if (( signed )); then
-  log_step "Kiểm điều kiện phát hành"
+log_phase Cổng "điều kiện phát hành"
+if (( ! signed )); then
+  log_phase_skip "bản không ký không qua cổng phát hành"
+else
   [[ $tag_commit == $(git -C "$DAU_ROOT" rev-parse HEAD) ]] \
     || log_die "Tag $tag không trỏ vào HEAD (${tag_commit[1,9]}): bản ký chỉ dựng đúng commit được tag."
-  "$DAU_ROOT/scripts/release/check-release-gate.sh" --tag "$tag" --commit "$tag_commit" || exit 1
+  live_quiet "$DAU_ROOT/scripts/release/check-release-gate.sh" --tag "$tag" --commit "$tag_commit" || exit 1
   command -v gh >/dev/null || log_die "Cần GitHub CLI để kiểm bản phát hành đã có: brew install gh"
   existing=$(gh release view "$tag" --json isDraft --jq .isDraft 2>&1) || existing=${existing:-error}
   case $existing in
@@ -163,8 +192,8 @@ if (( signed )); then
     *"release not found"*) ;;
     *)     log_die "Không đọc được bản phát hành $tag bằng gh: $existing" ;;
   esac
-  "$DAU_ROOT/scripts/release/check-appcast.sh" || exit 1
-  base_appcast=$(mktemp "${TMPDIR:-/tmp}/dau-appcast.XXXXXX")
+  live_quiet "$DAU_ROOT/scripts/release/check-appcast.sh" || exit 1
+  base_appcast=$(mktemp "${${TMPDIR:-/tmp}%/}/dau-appcast.XXXXXX")
   git -C "$DAU_ROOT" show origin/main:site/appcast.xml > "$base_appcast"
   # A build number already in the appcast would make Sparkle treat two builds as one (a hotfix
   # from an older branch has a default number equal to a beta already out; docs/internal/Releasing.md, "Số build").
@@ -172,6 +201,7 @@ if (( signed )); then
     log_die "Số build $build_number đã có trong appcast nền (origin/main): Sparkle coi hai bản cùng số là một." \
       "Dùng --build-number với số nằm trong khoảng trống chưa dùng giữa hai mốc (docs/internal/Releasing.md, \"Số build\")."
   fi
+  log_phase_ok "tag là HEAD · trên origin/main · Test đạt · chưa phát hành · appcast mới nhất"
 fi
 signing_id=""
 if (( developer_id )); then
@@ -183,18 +213,13 @@ elif (( signed )); then
     || log_die "Không thấy chứng chỉ \"Apple Development\" của Team $DAU_TEAM_ID (còn hạn, chưa bị thu hồi) trong keychain."
 fi
 
-skipped=()
-log_step "Phát hành Dấu ${display:-(phiên bản trong project.yml)}, số build $build_number"
-if (( developer_id )); then log_detail "chế độ: ký Developer ID (Team $DAU_TEAM_ID), notarize, appcast"
-elif (( signed )); then log_detail "chế độ: ký Apple Development của Personal Team $DAU_TEAM_ID, không notarize, appcast"
-else log_warn "Chế độ KHÔNG KÝ: dựng như bản phát triển (D7), để kiểm quy trình; không phát cho người dùng, không lên appcast."; fi
 
 # --- archive -----------------------------------------------------------------
 rm -rf "$out"; mkdir -p "$out"
 derived=$out/DerivedData archive=$out/Dau.xcarchive
 command -v xcodegen >/dev/null || log_die "Cần XcodeGen: brew install xcodegen"
-log_step "Sinh Dau.xcodeproj"
-(cd "$DAU_ROOT" && xcodegen generate --quiet)
+log_phase Archive "xcodegen generate"
+(cd "$DAU_ROOT" && live_quiet xcodegen generate --quiet)
 
 if (( signed )); then
   official=YES
@@ -207,21 +232,30 @@ else
   sign_args=(CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM=)
   sparkle_args=()
 fi
-log_step "Archive Release universal (DAU_OFFICIAL=$official)"
-xcodebuild archive \
-  -project "$DAU_ROOT/Dau.xcodeproj" -scheme Dau -configuration Release \
-  -destination 'generic/platform=macOS' -archivePath "$archive" -derivedDataPath "$derived" \
-  -quiet DAU_OFFICIAL=$official $sparkle_args \
-  $version_args $sign_args
+archive_cmd=(xcodebuild archive
+  -project "$DAU_ROOT/Dau.xcodeproj" -scheme Dau -configuration Release
+  -destination 'generic/platform=macOS' -archivePath "$archive" -derivedDataPath "$derived"
+  DAU_OFFICIAL=$official $sparkle_args $version_args $sign_args)
+if (( DAU_LOG_LIVE )); then
+  # The row names the target xcodebuild is building; its log stays in build/logs/.
+  archive_log=$DAU_ROOT/build/logs/xcodebuild-archive.log
+  mkdir -p "${archive_log:h}"
+  log_phase_status "xcodebuild archive Release universal"
+  _dau_xcodebuild_live "$archive_log" "${archive_cmd[@]}" || { _dau_build_errors "$archive_log" $?; log_die "Archive lỗi."; }
+else
+  log_detail "xcodebuild archive Release universal (DAU_OFFICIAL=$official)"
+  "${archive_cmd[@]}" -quiet
+fi
 
 app=$archive/Products/Applications/Dau.app
 [[ -d $app ]] || log_die "Archive không có Dau.app."
+log_phase_ok "Release universal · DAU_OFFICIAL=$official"
 
 # --- export (Developer ID) ---------------------------------------------------
 # The Personal Team build is taken from the archive: Xcode already signed it with the Apple
 # Development identity, and -exportArchive has no method for that certificate that keeps it.
+log_phase Xuất "Developer ID"
 if (( developer_id )); then
-  log_step "Xuất bản ký Developer ID"
   cat > "$out/ExportOptions.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -232,13 +266,15 @@ if (( developer_id )); then
 <key>signingCertificate</key><string>Developer ID Application</string>
 </dict></plist>
 PLIST
-  xcodebuild -exportArchive -archivePath "$archive" -exportPath "$out/export" \
+  live_quiet xcodebuild -exportArchive -archivePath "$archive" -exportPath "$out/export" \
     -exportOptionsPlist "$out/ExportOptions.plist" -quiet
   app=$out/export/Dau.app
   [[ -d $app ]] || log_die "Xuất archive không ra Dau.app."
+  log_phase_ok "Dau.app ký Developer ID"
 else
   (( signed )) && skipped+=("xuất Developer ID (app lấy từ archive, ký Apple Development)") \
     || skipped+=("xuất và ký Developer ID (app ký tạm ad hoc)")
+  (( signed )) && log_phase_skip "Personal Team: app lấy từ archive" || log_phase_skip "bản không ký: app ký tạm ad hoc"
 fi
 
 # --- re-sign Sparkle (Personal Team) -------------------------------------------
@@ -253,9 +289,14 @@ resign_sparkle() { # app identity
     codesign --force --sign "$identity" --timestamp --options runtime --preserve-metadata=entitlements "$item"
   done
 }
+log_phase "Ký lại" "Sparkle và Dau.app"
 if (( signed && ! developer_id )); then
-  log_step "Ký lại mã của Sparkle và app bằng Apple Development"
-  resign_sparkle "$app" "$signing_id"
+  live_quiet resign_sparkle "$app" "$signing_id"
+  log_phase_ok "Sparkle và Dau.app · Apple Development"
+elif (( developer_id )); then
+  log_phase_skip "bản Developer ID: -exportArchive đã ký lại Sparkle"
+else
+  log_phase_skip "bản không ký"
 fi
 
 # --- notarize ----------------------------------------------------------------
@@ -273,29 +314,35 @@ notarize() { # file: submit, wait, fail unless Accepted (the log of a rejection 
   id=$(print -r -- "$result" | /usr/libexec/PlistBuddy -c "Print :id" /dev/stdin 2>/dev/null) || id=""
   nstatus=$(print -r -- "$result" | /usr/libexec/PlistBuddy -c "Print :status" /dev/stdin 2>/dev/null) || nstatus=""
   if [[ $nstatus != Accepted ]]; then
-    [[ -z $id ]] || xcrun notarytool log "$id" --key "$notary_key_file" --key-id "$DAU_NOTARY_KEY_ID" --issuer "$DAU_NOTARY_ISSUER_ID" >&2 || true
+    [[ -z $id ]] || log_detail "${(@f)$(xcrun notarytool log "$id" --key "$notary_key_file" --key-id "$DAU_NOTARY_KEY_ID" --issuer "$DAU_NOTARY_ISSUER_ID" 2>&1)}"
     log_die "Apple không chấp nhận ${file:t} (notarize, trạng thái '${nstatus}')."
   fi
 }
 if (( developer_id )); then
-  notary_key_file=$(mktemp "${TMPDIR:-/tmp}/dau-notary.XXXXXX")
+  notary_key_file=$(mktemp "${${TMPDIR:-/tmp}%/}/dau-notary.XXXXXX")
   chmod 600 "$notary_key_file"
   print -r -- "$DAU_NOTARY_KEY" > "$notary_key_file"
-  log_step "Notarize Dau.app"
+  log_phase Notarize "Dau.app, notarytool --wait"
   ditto -c -k --keepParent "$app" "$out/dau-notarize.zip"
   notarize "$out/dau-notarize.zip"
   command rm -f "$out/dau-notarize.zip"
-  xcrun stapler staple "$app" >/dev/null
-  log_ok "Dau.app đã notarize và staple"
+  live_quiet xcrun stapler staple "$app" >/dev/null
+  log_phase_ok "Dau.app đã notarize và staple"
 else
   skipped+=("notarize và staple Dau.app")
+  log_phase Notarize
+  (( signed )) && log_phase_skip "Personal Team không notarize (D6)" || log_phase_skip "bản không ký"
 fi
 
 # --- check the app -----------------------------------------------------------
 check=("$DAU_ROOT/scripts/release/check-build.sh" "$app" --archive "$archive")
 (( signed )) && check+=(--feed "$official_feed" --signed --team "$DAU_TEAM_ID")
 (( developer_id )) && check+=(--developer-id)
-DAU_SPARKLE_PUBLIC_KEY=${DAU_SPARKLE_PUBLIC_KEY-} "${check[@]}" || log_die "Bản build không đạt kiểm tra."
+log_phase "Kiểm app" "check-build.sh"
+# check-build.sh reads the public key from the environment (empty for an unsigned build).
+export DAU_SPARKLE_PUBLIC_KEY=${DAU_SPARKLE_PUBLIC_KEY-}
+live_quiet "${check[@]}" || log_die "Bản build không đạt kiểm tra."
+log_phase_ok "icon, ký hiệu, khoá Sparkle, bộ gõ, chữ ký (check-build.sh)"
 
 # --- DMG ---------------------------------------------------------------------
 dmg_suffix=""
@@ -305,7 +352,7 @@ if (( ! signed )); then
 fi
 dmg_name=dau-$file_version$dmg_suffix.dmg
 dmg=$out/$dmg_name
-log_step "Dựng DMG: $dmg_name"
+log_phase DMG "$dmg_name"
 staging=$out/dmg-root
 mkdir -p "$staging"
 ditto "$app" "$staging/Dau.app"
@@ -325,36 +372,43 @@ if (( layout )); then
   fi
 fi
 rw=$out/rw.dmg
-hdiutil create -srcfolder "$staging" -volname "Dấu" -fs APFS -format UDRW -ov "$rw" >/dev/null
+live_quiet hdiutil create -srcfolder "$staging" -volname "Dấu" -fs APFS -format UDRW -ov "$rw" >/dev/null
 laid_out=no
 if (( layout )); then
-  if "$DAU_ROOT/scripts/release/layout-dmg.sh" "$rw"; then laid_out=yes
+  log_phase_status "bố cục cửa sổ (layout-dmg.sh)"
+  if live_quiet "$DAU_ROOT/scripts/release/layout-dmg.sh" "$rw"; then laid_out=yes
   else log_warn "Bố cục cửa sổ DMG không đạt: DMG vẫn dùng được nhưng mở ra không có bố cục thiết kế."; fi
 else
   skipped+=("bố cục cửa sổ DMG (không có --layout: Finder mặc định, không nền)")
 fi
 # ULFO: lzfse, the compression Sparkle's documentation recommends for APFS images.
-hdiutil convert "$rw" -format ULFO -o "$dmg" >/dev/null
+live_quiet hdiutil convert "$rw" -format ULFO -o "$dmg" >/dev/null
 command rm -rf "$rw" "$staging"
+dmg_parts=("Dau.app + Applications" "$(du -h "$dmg" | cut -f1 | tr -d ' ')")
+[[ $laid_out == yes ]] && dmg_parts+=("có bố cục")
+log_phase_ok "$dmg_name · ${(j: · :)dmg_parts}"
 
+log_phase "Ký DMG" "ký, notarize, staple"
 if (( developer_id )); then
-  log_step "Ký và notarize DMG"
-  codesign --force --sign "$signing_id" --timestamp "$dmg"
+  live_quiet codesign --force --sign "$signing_id" --timestamp "$dmg"
   notarize "$dmg"
-  xcrun stapler staple "$dmg" >/dev/null
-  log_ok "DMG đã ký, notarize và staple"
+  live_quiet xcrun stapler staple "$dmg" >/dev/null
+  log_phase_ok "DMG đã ký, notarize và staple"
 elif (( signed )); then
   # A DMG signed but not notarized gets its own Gatekeeper block before it mounts; the same
   # image unsigned mounts at once (docs/internal/Releasing.md, "Chế độ ký"). The app inside is signed.
   skipped+=("ký, notarize và staple DMG (DMG ký mà không notarize bị Gatekeeper chặn thêm một lần; app bên trong vẫn ký)")
+  log_phase_skip "DMG ký mà không notarize bị Gatekeeper chặn thêm một lần"
 else
   skipped+=("ký, notarize và staple DMG")
+  log_phase_skip "bản không ký"
 fi
 
 # --- check the DMG -----------------------------------------------------------
-log_step "Mở DMG (không hiện Finder) để kiểm nội dung"
-mnt=$(mktemp -d "${TMPDIR:-/tmp}/dau-mnt.XXXXXX")
-hdiutil attach "$dmg" -nobrowse -readonly -mountpoint "$mnt" >/dev/null
+log_phase "Kiểm DMG" "mở DMG, không hiện Finder"
+dmg_checks=()
+mnt=$(mktemp -d "${${TMPDIR:-/tmp}%/}/dau-mnt.XXXXXX")
+live_quiet hdiutil attach "$dmg" -nobrowse -readonly -mountpoint "$mnt" >/dev/null
 detach() { hdiutil detach "$mnt" -quiet 2>/dev/null || hdiutil detach "$mnt" -force -quiet 2>/dev/null || true; rmdir "$mnt" 2>/dev/null || true; }
 trap 'detach; cleanup' EXIT
 [[ -d $mnt/Dau.app ]] || log_die "DMG không có Dau.app."
@@ -362,34 +416,37 @@ trap 'detach; cleanup' EXIT
 # diskutil prints the name decomposed (NFD): convert to NFC before comparing.
 vol=$(diskutil info "$mnt" | awk -F': +' '/Volume Name/ {print $2}' | iconv -f UTF-8-MAC -t UTF-8)
 [[ $vol == "Dấu" ]] || log_die "Tên ổ là '$vol', cần 'Dấu'."
-log_ok "DMG có Dau.app, liên kết Applications, ổ tên Dấu"
+dmg_checks+=("Dau.app, Applications, ổ tên Dấu")
 if [[ $laid_out == yes ]]; then
-  [[ -f $mnt/.DS_Store ]] && log_ok "DMG có bố cục (.DS_Store)" || log_die "DMG thiếu .DS_Store dù đã sắp xếp."
+  [[ -f $mnt/.DS_Store ]] && dmg_checks+=("bố cục (.DS_Store)") || log_die "DMG thiếu .DS_Store dù đã sắp xếp."
 fi
 dmg_check=("$DAU_ROOT/scripts/release/check-build.sh" "$mnt/Dau.app")
 (( signed )) && dmg_check+=(--feed "$official_feed" --signed --team "$DAU_TEAM_ID")
 (( developer_id )) && dmg_check+=(--developer-id)
-DAU_SPARKLE_PUBLIC_KEY=${DAU_SPARKLE_PUBLIC_KEY-} "${dmg_check[@]}" || log_die "App trong DMG không đạt kiểm tra."
+live_quiet "${dmg_check[@]}" || log_die "App trong DMG không đạt kiểm tra."
+dmg_checks+=("app đạt check-build.sh")
 if (( signed && ! developer_id )); then
   [[ $(codesign -dvv "$dmg" 2>&1) == *"not signed at all"* ]] || log_die "DMG của bản Personal Team phải không ký (Gatekeeper chặn DMG ký mà không notarize)."
-  log_ok "DMG không ký, đúng với bản không notarize"
+  dmg_checks+=("DMG không ký, đúng với bản không notarize")
 fi
 if (( developer_id )); then
   codesign --verify --strict "$dmg" || log_die "Chữ ký DMG không hợp lệ."
   [[ $(codesign -dvv "$dmg" 2>&1) == *"TeamIdentifier=$DAU_TEAM_ID"$'\n'* ]] || log_die "DMG không ký bằng Team $DAU_TEAM_ID."
-  log_ok "DMG: chữ ký hợp lệ, Team $DAU_TEAM_ID"
-  spctl --assess --type open --context context:primary-signature --verbose=2 "$dmg" \
+  dmg_checks+=("chữ ký hợp lệ, Team $DAU_TEAM_ID")
+  live_quiet spctl --assess --type open --context context:primary-signature --verbose=2 "$dmg" \
     || log_die "spctl từ chối DMG."
   xcrun stapler validate "$dmg" >/dev/null || log_die "DMG chưa có vé notarize."
-  log_ok "spctl chấp nhận DMG, vé notarize đã đính kèm"
+  dmg_checks+=("spctl chấp nhận, có vé notarize")
 fi
 trap cleanup EXIT
 detach
+log_phase_ok "${(j: · :)dmg_checks}"
 
 # --- dSYM --------------------------------------------------------------------
+log_phase dSYM
 dsyms=$out/dau-$file_version.dSYMs.zip
 ditto -c -k --keepParent "$archive/dSYMs" "$dsyms"
-log_ok "dSYM đã lưu: ${dsyms:t}"
+log_phase_ok "${dsyms:t}"
 
 # --- appcast -----------------------------------------------------------------
 # The signature of the new item must verify over the DMG under the public key built into the app:
@@ -404,8 +461,8 @@ verify_appcast_signature() { # appcast tag dmg
 }
 
 appcast=""
+log_phase Appcast "generate_appcast, ký EdDSA"
 if (( signed )); then
-  log_step "Sinh appcast (ký EdDSA)"
   gen=$(print -rl -- "$derived"/SourcePackages/artifacts/sparkle/Sparkle/bin/generate_appcast(N) | head -1)
   [[ -x $gen ]] || log_die "Không thấy generate_appcast trong $derived/SourcePackages/artifacts."
   work=$out/appcast
@@ -418,22 +475,27 @@ if (( signed )); then
   # --channel beta tags only the new item (every release this script builds is a beta, D7); items
   # already in the file keep what they have. The stable release is made by promote-release.sh,
   # which removes the tag from the item of the last beta.
-  print -rn -- "$DAU_SPARKLE_PRIVATE_KEY" | "$gen" --ed-key-file - -o "$work/appcast.xml" --channel beta \
-    --download-url-prefix "$download_base/$tag/" "$work"
+  gen_appcast() {
+    print -rn -- "$DAU_SPARKLE_PRIVATE_KEY" | "$gen" --ed-key-file - -o "$work/appcast.xml" --channel beta \
+      --download-url-prefix "$download_base/$tag/" "$work"
+  }
+  live_quiet gen_appcast
   command rm -f "$work/$dmg_name"
   appcast=$work/appcast.xml
   verify_appcast_signature "$appcast" "$tag" "$dmg"
   if appcast_is_feed_signed "$appcast"; then
     log_die "Appcast mang chữ ký của chính nó (SURequireSignedFeed): promote-release.sh sửa appcast sẽ làm chữ ký đó hỏng. Cần cập nhật cách quảng bá trước (docs/internal/Releasing.md)."
   fi
-  "$DAU_ROOT/scripts/release/check-appcast.sh" --beta "$tag" --appcast "$appcast" --base "$base_appcast" || exit 1
-  log_ok "Appcast có chữ ký EdDSA, khớp DMG: ${appcast#$DAU_ROOT/}"
+  live_quiet "$DAU_ROOT/scripts/release/check-appcast.sh" --beta "$tag" --appcast "$appcast" --base "$base_appcast" || exit 1
+  log_phase_ok "chữ ký EdDSA khớp DMG: ${appcast#$DAU_ROOT/}"
 else
   skipped+=("ký bản cập nhật và sinh appcast")
+  log_phase_skip "bản không ký không lên appcast"
 fi
 
 # --- release notes ------------------------------------------------------------
 notes=""
+log_phase "Ghi chú" "release-notes.md"
 if (( signed )); then
   notes=$out/release-notes.md
   # Drops the template comment and the marker lines; the part between the markers only without notarization.
@@ -444,15 +506,17 @@ if (( signed )); then
     /<!-- gatekeeper:end -->/ {part=0; next}
     !(part && notarized) {print}
   ' "$DAU_ROOT/scripts/release/release-notes-template.md" > "$notes"
-  log_ok "Ghi chú bản phát hành: ${notes#$DAU_ROOT/}"
+  log_phase_ok "${notes#$DAU_ROOT/}"
+else
+  log_phase_skip "bản không ký không có ghi chú phát hành"
 fi
 
 # --- checksums ----------------------------------------------------------------
 # Same flow as the appcast: start from origin/main's file (not the one at the tagged commit, which
 # can lack the previous release), add this build. The key is sparkle:version, the build number.
-log_step "Ghi SHA-256 của DMG vào checksums.json"
+log_phase Checksum "SHA-256 của DMG vào checksums.json"
 checksums=$out/checksums.json
-base_checksums=$(mktemp "${TMPDIR:-/tmp}/dau-checksums.XXXXXX")
+base_checksums=$(mktemp "${${TMPDIR:-/tmp}%/}/dau-checksums.XXXXXX")
 checksums_from_ref origin/main > "$base_checksums" \
   || log_die "origin/main không có site/src/data/checksums.json hợp lệ: không ghi được SHA-256 mà không mất các bản đã công bố."
 dmg_sha256=$(checksums_sha256 "$dmg")
@@ -460,7 +524,7 @@ checksums_merge "$base_checksums" "$build_number" "$dmg_sha256" > "$checksums" \
   || log_die "checksums.json của origin/main đã ghi SHA-256 khác cho số build $build_number."
 command rm -f "$base_checksums"
 [[ $(checksums_get "$checksums" "$build_number") == "$dmg_sha256" ]] || log_die "checksums.json không khớp DMG."
-log_ok "checksums.json: build $build_number = ${dmg_sha256[1,16]}… (${dmg_name})"
+log_phase_ok "checksums.json: build $build_number = ${dmg_sha256[1,16]}…"
 
 # --- summary -----------------------------------------------------------------
 {
@@ -476,8 +540,41 @@ if [[ -n ${GITHUB_OUTPUT-} ]]; then
     print -r -- "display=${display:-dev}"; print -r -- "label=${label:-${display:-dev}}"; print -r -- "signed=$signed"
   } >> "$GITHUB_OUTPUT"
 fi
+if [[ -n ${GITHUB_STEP_SUMMARY-} ]]; then
+  # The page of the run on GitHub shows this under the jobs.
+  {
+    print -r -- "### Dấu ${label:-${display:-dev}}, build $build_number"
+    print -r -- ""
+    print -r -- "Chế độ: $mode"
+    print -r -- ""
+    print -r -- "| Sản phẩm | Kích thước | SHA-256 |"
+    print -r -- "|---|---|---|"
+    print -r -- "| \`$dmg_name\` | $(du -h "$dmg" | cut -f1 | tr -d ' ') | \`$dmg_sha256\` |"
+    [[ -z $appcast ]] || print -r -- "| \`appcast.xml\` | | chữ ký EdDSA khớp DMG |"
+    if (( ${#skipped} )); then
+      print -r -- ""
+      print -r -- "Bỏ qua theo chế độ:"
+      for s in $skipped; do print -r -- "- $s"; done
+    fi
+  } >> "$GITHUB_STEP_SUMMARY"
+fi
 command rm -rf "$derived"
-log_step "Kết quả trong ${out#$DAU_ROOT/}"
-cat "$out/summary.txt"
-(( ${#skipped} )) && log_warn "Đã bỏ qua ${#skipped} bước (liệt kê ở trên)."
+if (( DAU_LOG_LIVE )); then
+  products=("ok|$dmg_name · $(du -h "$dmg" | cut -f1 | tr -d ' ') · sha256 ${dmg_sha256[1,16]}…")
+  extras=(${dsyms:t} checksums.json)
+  [[ -n $appcast ]] && extras+=(appcast.xml)
+  [[ -n $notes ]] && extras+=(release-notes.md)
+  products+=("info|${(j: · :)extras}")
+  (( ${#skipped} )) && products+=("warn|Các hàng · bỏ qua theo chế độ ký")
+  if (( signed )); then
+    products+=("next|Tiếp: bước công bố trong docs/internal/Releasing.md")
+  else
+    products+=("info|Bản không ký chỉ để kiểm quy trình: không phát cho người dùng")
+  fi
+  log_receipt "Sản phẩm · ${out#$DAU_ROOT/}" $products
+else
+  log_step "Kết quả trong ${out#$DAU_ROOT/}"
+  cat "$out/summary.txt"
+  (( ${#skipped} )) && log_warn "Đã bỏ qua ${#skipped} bước (liệt kê ở trên)."
+fi
 log_done "Phát hành xong"
