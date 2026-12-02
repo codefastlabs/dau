@@ -2459,7 +2459,7 @@ run_xcode() { cli_editor Xcode /usr/bin/xed; }
 #   compared with --expect: what a zsh prompt would hold. ⌃D is bound to accept the line,
 #   so no Return is needed (keys ending with ↩ show whether Ghostty passes Return on: the
 #   raw bytes then hold <0d>). Ghostty drops most keys that commit marked text (Return, ⌃C…,
-#   docs/internal/research/TerminalAndUnderline.md), so with --underline and keys that do not
+#   docs/internal/research/GhosttyInput.md), so with --underline and keys that do not
 #   end a word, the first ⌃D may only commit it: run_ghostty sends a second one;
 # - sets the window title to dau-selftest just before the line editor reads its first
 #   key: the guard waits for that title, so no key is sent before the editor is ready.

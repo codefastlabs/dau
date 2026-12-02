@@ -271,7 +271,7 @@ Giữ lại để so với các ca chưa đo ở mục 5. Đáp án "tối việ
 |---|---|---|---|
 | Trình soạn thảo (tệp .txt) | "tối việt đ "; đã đo cùng loại phím trên chuỗi khác: chữ tiếng Việt đúng ở 80 ± 30 ms (mục 4.1) | "tối việt đ "; đo: đúng | "tối việt đ "; đo: đúng |
 | Terminal Reworked (đang cấu hình) | 120 ms: "toôis vieêtj dđ "; đo trên chuỗi khác: chữ thay nối sau chữ cũ như dự đoán | "tối việt đ "; đo: đúng | "tối việt đ "; đo: đúng |
-| Terminal Classic (tham khảo) | như Ghostty đã đo (D43, [`docs/internal/research/TerminalAndUnderline.md`](TerminalAndUnderline.md) mục 1); chưa đo | "tối việt đ "; chưa đo | "tối việt đ "; chưa đo |
+| Terminal Classic (tham khảo) | như Ghostty đã đo (D43, [`docs/internal/research/GhosttyInput.md`](GhosttyInput.md) mục 2); chưa đo | "tối việt đ "; chưa đo | "tối việt đ "; chưa đo |
 
 Cách ra "toôis vieêtj dđ " (terminal Reworked, 120 ms, shell kịp in lại mỗi phím):
 

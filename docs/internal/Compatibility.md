@@ -287,7 +287,7 @@ Cursor là một app với một bundle ID, nhưng có hai kiểu cửa sổ. C�
 
 - Phiên bản 1.4.0 đo ngày 11/11/2026 bằng `scripts/research/terminal-underline/run.sh` và `typing/run.sh` (`ghostty`, `ghosttyvim`), ở dấu nhắc của trình sửa dòng zsh và trong vim, có đối chứng Telex của Apple.
 - Thay tại chỗ sai ở 120 ms (`dd` → "dđ", `toois` → "toôis", `vieetj` → "vieetj"). `selectedRange` luôn là `{0,0}`. Telex của Apple thì đúng.
-- Cách gửi ký tự xoá (D43 cũ, đã bỏ ngày 12/11/2026) chỉ đúng từ từ thứ hai, thứ ba sau mỗi lần chuyển vào Ghostty, kể cả trong shell thật của người dùng (oh-my-zsh, powerlevel10k, zsh-autosuggestions; `scripts/research/terminal-underline/real-shell.sh`). Lệnh thật thường ngắn, nên cách đó gần như luôn sai. Số đo nằm ở [`docs/internal/research/TerminalAndUnderline.md`](research/TerminalAndUnderline.md) mục 1.
+- Cách gửi ký tự xoá (D43 cũ, đã bỏ ngày 12/11/2026) chỉ đúng từ từ thứ hai, thứ ba sau mỗi lần chuyển vào Ghostty, kể cả trong shell thật của người dùng (oh-my-zsh, powerlevel10k, zsh-autosuggestions; `scripts/research/terminal-underline/real-shell.sh`). Lệnh thật thường ngắn, nên cách đó gần như luôn sai. Số đo nằm ở [`docs/internal/research/GhosttyInput.md`](research/GhosttyInput.md) mục 2.
 - Với gạch chân, chữ đúng, kể cả trong shell thật của người dùng ngay từ từ đầu (12/11/2026, bản sau khi bỏ D43 cũ). Return ngay sau từ đang gạch chân bị nuốt, kể cả với Telex của Apple (mục 6.8).
 - Ngày 02/12/2026 (06:43–06:49, máy M3 Max, macOS 27.2.1, bản Debug của `40f050b`, câu mẫu mặc định của `typing/run.sh`), gạch chân đúng 1/1 với mỗi cách gửi, CGEvent và System Events. Thay tại chỗ sai với cả hai cách, nhưng chữ sai đổi theo nhịp thật. CGEvent ở 30 ms ra chữ lặp ("toôi yeêu"), với 10 lần `late` trong log. System Events ở 30 ms (nhịp thật khoảng 50 ms, mục 4.2) ra nguyên phím từ từ thứ hai ("caảar tooi yeeu") ở 3/3 lượt, mỗi lượt 8 lần `mismatch`. CGEvent ở 50 ms cũng ra nguyên phím ("carr tooi yeeu") ở 3/3 lượt, mỗi lượt 9–10 lần `mismatch`. Vậy kiểu chữ sai đi theo nhịp thật chứ không theo cách gửi. Từ đầu tiên vẫn khác nhau giữa hai cách gửi ở cùng nhịp thật, chưa rõ vì sao.
 
@@ -411,11 +411,11 @@ Terminal xử lý ⌫ mà không đưa phím cho bộ gõ, nên Dấu không bi�
 
 ### 6.8 Terminal bỏ qua vùng thay; gạch chân không sửa được từ đã chốt
 
-- Cơ chế (đọc từ mã) và các hướng đã xét nằm ở [`docs/internal/research/TerminalAndUnderline.md`](research/TerminalAndUnderline.md). Chuỗi phím và đáp án nằm ở `scripts/research/terminal-underline/run.sh`. Quyết định là D43.
+- Cơ chế (đọc từ mã) và các hướng đã xét nằm ở [`docs/internal/research/GhosttyInput.md`](research/GhosttyInput.md) cho Ghostty và [`docs/internal/research/TerminalAndUnderline.md`](research/TerminalAndUnderline.md) cho xterm.js. Chuỗi phím và đáp án nằm ở `scripts/research/terminal-underline/run.sh`. Quyết định là D43.
 - Ghostty 1.4.0 không thay theo `replacementRange` và báo `selectedRange` là `{0,0}`. Đây không phải trường hợp app trả lời chậm (mục 6.2), nên hỏi lại bao lâu cũng không đúng. Dấu không xử lý riêng (D43): thay tại chỗ sai, gạch chân đúng và Ghostty mang nhãn "Đề xuất". Số đo nằm ở mục 5.6.
 - Terminal Reworked của WebStorm 2026.3 cùng loại: thay tại chỗ sai, gạch chân đúng (mục 5.9). Terminal này không gắn nhãn, cùng lý do như VS Code.
 - Terminal dựng bằng xterm.js cho thay tại chỗ sai và gạch chân đúng, kể cả ở trình soạn thảo cùng cửa sổ khi chuyển ô (số đo nằm ở mục 2 của tài liệu research nói trên). Đó là terminal tích hợp của VS Code. Cursor và app Claude dùng cùng cơ chế nhưng chưa đo. Các app này không được gắn nhãn, vì chúng có nhiều ô gõ khác. Bật gạch chân cho cả app thì mọi ô mất D20.
-- Ghostty nuốt Return ngay sau khi chốt chữ gạch chân, với Dấu và với Telex của Apple. Đây là lỗi của Ghostty; tình trạng bản sửa của Ghostty nằm ở [`docs/internal/research/TerminalAndUnderline.md`](research/TerminalAndUnderline.md) mục 1.
+- Ghostty nuốt Return ngay sau khi chốt chữ gạch chân, với Dấu và với Telex của Apple. Đây là lỗi của Ghostty; tình trạng bản sửa của Ghostty nằm ở [`docs/internal/research/GhosttyInput.md`](research/GhosttyInput.md) mục 4.
 - Gạch chân (D13) không có D20: ⌫ về từ đã chốt hay ← vào giữa từ rồi gõ dấu, thì ra chữ gốc ("baj", "tôsi"); Telex của Apple cũng vậy. Ứng dụng thay tại chỗ đúng (như Sublime Text) không nên bật gạch chân.
 
 ## 7. Còn mở
