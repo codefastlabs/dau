@@ -117,6 +117,7 @@ trap 'exit 143' TERM
 
 if [[ "$BUILD" == 1 ]]; then
   # Scheme Dau includes the input method.
+  log_step "Build Dau Debug"
   dau_build Dau Debug || fail "build Dau"
 fi
 [[ -x "$APP_BIN" ]] || fail "không thấy $APP_BIN (chạy không có --no-build)"
@@ -125,8 +126,9 @@ if [[ "$INSTALL" == 1 ]]; then
   # Set before the call: a run that fails halfway may already have swapped the app.
   INSTALLED_DEBUG=1
   install_log="$("$ROOT/scripts/dev/install-app.sh" --debug --no-build 2>&1)" || { print -r -- "$install_log"; fail "install-app.sh lỗi"; }
-  # The check results and the line of the app's reconcile command.
-  print -r -- "$install_log" | grep -E 'kiến trúc|^✓|^!|reconcile-input-method' | sed -E 's/^(✓|!) *//; s/^ *//; s/^/    /'
+  # The check results and the line of the app's reconcile command (printed only when it is
+  # not a plain replacement).
+  print -r -- "$install_log" | grep -E '^✓|^!|reconcile-input-method' | sed -E 's/^(✓|!) *//; s/^ *//; s/^/    /'
 fi
 [[ -d "$IM_APP" ]] || fail "chưa cài $IM_APP: lần cài đầu là nút \"Bật Dấu\" trong Dấu.app ở /Applications (scripts/dev/install-app.sh đặt app vào đó, không cài bộ gõ lần đầu)"
 commit_of() { local f="$1/Contents/Resources/BuildCommit.txt"; [[ -f "$f" ]] && cat "$f" || echo "không có mã commit"; }

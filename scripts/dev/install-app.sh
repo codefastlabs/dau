@@ -29,7 +29,13 @@
 #            clicks "Cài lại" in the app. The script exits 1
 #      1, 5, 7, other  error: Dấu.app is in /Applications, the input method is unchanged.
 #            The script exits 1
-# 4. Opens Dấu.app again if it was running, then prints scripts/dev/dau-version.sh.
+# 4. Opens Dấu.app again if it was running, then sums up what is installed and running
+#    (scripts/dev/dau-version.sh --summary); the full table of dau-version.sh follows only
+#    when something is off.
+#
+# Output: four phases (Build, Kiểm, Cài, Bộ gõ) with one result line each, then the summary
+# (scripts/README.md, "Đầu ra"). xcodebuild's own output goes to build/logs/; its error lines
+# are printed when it fails.
 #
 # Nothing is enabled or selected (N4).
 #
@@ -91,30 +97,37 @@ if [[ "$CONFIG" == Release && "$BUILD_ONLY" == 0 && "$SKIP_BUILD" == 0 ]]; then
   fi
 fi
 
-if [[ "$SKIP_BUILD" == 0 ]]; then
-  # dau_build stops before building when the keychain has no usable certificate.
-  dau_build Dau "$CONFIG" || exit 1
+head_commit="$(git -C "$ROOT" rev-parse --short=7 HEAD 2>/dev/null || true)"
+head_label=$head_commit
+[[ -n "$(git -C "$ROOT" status --porcelain --untracked-files=no 2>/dev/null)" ]] && head_label+="+"
+version="$(dau_marketing_version)"
+[[ -n "$version" ]] || version="$(sed -n 's/^ *MARKETING_VERSION: *//p' "$ROOT/project.yml" | head -1)"
+if [[ "$BUILD_ONLY" == 1 ]]; then
+  log_plan Build Kiểm
+  log_title "$version" "$head_label · $CONFIG · universal · chỉ build"
 else
-  log_step "--no-build: dùng bản $CONFIG có sẵn trong build/DerivedData.noindex"
+  log_plan Build Kiểm Cài "Bộ gõ"
+  log_title "$version" "$head_label · $CONFIG · universal → /Applications"
+fi
+
+if [[ "$SKIP_BUILD" == 0 ]]; then
+  log_phase Build "$CONFIG universal"
+  # dau_build stops before building when the keychain has no usable certificate.
+  dau_build Dau "$CONFIG" || log_die "Không build được Dau.app."
+else
+  log_phase Build "--no-build: bản $CONFIG có sẵn trong build/DerivedData.noindex"
 fi
 
 APP="$DERIVED/Build/Products/$CONFIG/Dau.app"
 EMBEDDED_IM="$APP/Contents/Library/Input Methods/DauInputMethod.app"
 [[ -d "$APP" ]] || log_die "Không thấy $APP (bản $CONFIG chưa build)."
+built_commit="$(cat "$APP/Contents/Resources/BuildCommit.txt" 2>/dev/null || true)"
 
-# --no-build installs whatever is in build/: say which commit that is (stamp rule of
-# scripts/build/stamp-build-commit.sh: "+" = built with uncommitted changes). A Release
-# with "+" (only --build-only makes one) is not installed: an installed Release is one commit.
-if [[ "$SKIP_BUILD" == 1 ]]; then
-  built_commit="$(cat "$APP/Contents/Resources/BuildCommit.txt" 2>/dev/null || true)"
-  head_commit="$(git -C "$ROOT" rev-parse --short=7 HEAD 2>/dev/null || true)"
-  log_detail "bản build: ${built_commit:-không có mã commit}; HEAD: ${head_commit:-không rõ}"
-  if [[ "$CONFIG" == Release && ( -z "$built_commit" || "$built_commit" == *+ ) ]]; then
-    log_die "Bản Release trong build/ không phải của một commit (${built_commit:-không có mã}): không cài. Commit rồi chạy scripts/dev/install-app.sh."
-  fi
-  if [[ "${built_commit%+}" != "$head_commit" ]]; then
-    log_warn "Bản $CONFIG trong build/ là của ${built_commit:-?}, không phải HEAD: --no-build cài bản đã build, không build lại."
-  fi
+# --no-build installs whatever is in build/ (stamp rule of scripts/build/stamp-build-commit.sh:
+# "+" = built with uncommitted changes). A Release with "+" (only --build-only makes one) is
+# not installed: an installed Release is one commit.
+if [[ "$SKIP_BUILD" == 1 && "$CONFIG" == Release && ( -z "$built_commit" || "$built_commit" == *+ ) ]]; then
+  log_die "Bản Release trong build/ không phải của một commit (${built_commit:-không có mã}): không cài. Commit rồi chạy scripts/dev/install-app.sh."
 fi
 
 # D25: a bundle must hold only the icon set its Info.plist names. Xcode's incremental build
@@ -135,28 +148,40 @@ if (( ${#stray} )) && [[ "$SKIP_BUILD" == 0 ]]; then
   log_warn "Bản build còn biểu tượng của lần build trước: ${stray[*]}. Xoá đầu ra asset catalog cũ rồi build lại."
   rm -rf "$DERIVED"/Build/Intermediates.noindex/Dau.build/"$CONFIG"/*.build/assetcatalog_output \
          "$DERIVED/Build/Products/$CONFIG/Dau.app" "$DERIVED/Build/Products/$CONFIG/DauInputMethod.app"
-  dau_build Dau "$CONFIG" || exit 1
+  dau_build Dau "$CONFIG" || log_die "Không build được Dau.app."
   stray=("${(@f)$(stray_icons "$APP"; stray_icons "$EMBEDDED_IM")}")
   stray=(${stray:#})
 fi
 (( ${#stray} )) && log_die "Bản build có biểu tượng không đúng tên trong Info.plist: ${stray[*]} (D25): không cài."
 
-log_step "Kiểm tra bản build"
+if [[ "$SKIP_BUILD" == 0 ]]; then
+  log_phase_ok "Dau.app $CONFIG, commit ${built_commit:-không rõ}"
+elif [[ "${built_commit%+}" != "$head_commit" ]]; then
+  log_phase_warn "dùng bản $CONFIG đã build của ${built_commit:-?}, không phải HEAD ($head_commit)"
+else
+  log_phase_ok "dùng bản $CONFIG đã build: ${built_commit}"
+fi
+
+log_phase Kiểm "codesign --deep --strict"
 if ! codesign --verify --deep --strict "$APP" 2>/dev/null; then
-  log_error "Chữ ký của $APP không hợp lệ: không cài."
+  log_phase_fail "Chữ ký của Dau.app không hợp lệ: không cài."
   log_hint "Xem chứng chỉ \"Apple Development\" trong Keychain Access (docs/internal/Troubleshooting.md)."
   exit 1
 fi
-log_ok "Dấu.app: chữ ký hợp lệ (--deep --strict)"
-dau_check_input_method "$EMBEDDED_IM" "$CONFIG" || log_die "Bộ gõ nằm trong Dấu.app không đạt: không cài."
+log_phase_status "bộ gõ nằm trong Dau.app"
+dau_check_input_method "$EMBEDDED_IM" "$CONFIG" --quiet || log_die "Bộ gõ nằm trong Dấu.app không đạt: không cài."
+checks="chữ ký hợp lệ · universal (D1) · không mạng (N2)"
+[[ "$CONFIG" == Release ]] && checks+=" · không get-task-allow"
+log_phase_ok "$checks"
 
 if [[ "$BUILD_ONLY" == 1 ]]; then
-  log_step "--build-only: không cài. Bản build: $APP"
+  log_receipt "Đã build, chưa cài" "ok|Dau.app $CONFIG, commit ${built_commit:-không rõ}" "info|${APP#$ROOT/}"
   log_done "Đã build Dấu.app"
   exit 0
 fi
 
 BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Contents/Info.plist")
+log_phase Cài "$DEST"
 
 # Quit a running copy normally (never force quit) and remember to open it again, in the
 # background (open -g): its window must not take the focus from the app the user, or a
@@ -164,12 +189,12 @@ BUNDLE_ID=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Content
 was_running=0
 if pgrep -f "$DEST/Contents/MacOS/" >/dev/null 2>&1; then
   was_running=1
-  log_step "Thoát Dấu.app đang chạy"
+  log_phase_status "chờ Dấu.app đang chạy thoát"
   osascript -e "tell application id \"$BUNDLE_ID\" to quit" >/dev/null 2>&1 || true
   app_gone() { ! pgrep -f "$DEST/Contents/MacOS/" >/dev/null 2>&1; }
   wait_until 10 app_gone || true
   if pgrep -f "$DEST/Contents/MacOS/" >/dev/null 2>&1; then
-    log_error "Dấu.app chưa thoát sau 10 giây: không cài."
+    log_phase_fail "Dấu.app chưa thoát sau 10 giây: không cài."
     log_hint "Thoát app rồi chạy lại."
     exit 1
   fi
@@ -189,53 +214,63 @@ install_cleanup() {
 }
 trap install_cleanup EXIT
 trap 'exit 130' INT TERM HUP
-log_step "Chép bản mới cạnh $DEST"
-ditto "$APP" "$STAGED"
+log_phase_status "chép bản mới cạnh $DEST"
+if ! copy_out=$(ditto "$APP" "$STAGED" 2>&1); then
+  log_phase_fail "Không chép được Dau.app vào ${DEST:h}: bản đã cài giữ nguyên."
+  log_hint "${(@f)copy_out}"
+  exit 1
+fi
+installed="bản mới đã đăng ký LaunchServices"
 if [[ -e "$DEST" || -L "$DEST" ]]; then
-  log_step "Chuyển bản cũ vào Thùng rác"
+  log_phase_status "chuyển bản cũ vào Thùng rác"
   # Set before the move: stopped while trash runs, install_cleanup still sees that
   # /Applications lost its copy (it only speaks when $DEST is gone).
   old_trashed=1
-  if ! /usr/bin/trash -s "$DEST"; then
-    log_error "Không chuyển được $DEST vào Thùng rác: bản đã cài giữ nguyên."
+  if ! /usr/bin/trash -s "$DEST" >/dev/null 2>&1; then
+    log_phase_fail "Không chuyển được $DEST vào Thùng rác: bản đã cài giữ nguyên."
     log_hint "Kéo $DEST vào Thùng rác bằng tay rồi chạy lại."
     exit 1
   fi
+  installed="bản cũ → Thùng rác, $installed"
 fi
-log_step "Đặt bản mới vào $DEST và đăng ký với LaunchServices"
+log_phase_status "đặt bản mới vào $DEST, đăng ký với LaunchServices"
 if ! mv "$STAGED" "$DEST"; then
-  log_error "Không đổi tên $STAGED thành $DEST."
+  log_phase_fail "Không đổi tên $STAGED thành $DEST."
   exit 1   # install_cleanup says where the old copy is
 fi
 # Not fatal: the app is in place; only Spotlight and "Open With" may miss it for a while.
-if ! "$LSREGISTER" -f "$DEST"; then
-  log_warn "lsregister lỗi: Dấu.app đã vào $DEST nhưng LaunchServices có thể chưa biết bản này."
+if ! "$LSREGISTER" -f "$DEST" >/dev/null 2>&1; then
+  log_phase_warn "Dấu.app đã vào $DEST, nhưng lsregister lỗi: LaunchServices có thể chưa biết bản này."
+else
+  log_phase_ok "$installed"
 fi
 
 # The app replaces the input method, not the script (D37). The binary is run directly,
 # not through `open`, so its line and exit status come back (ReconcileCommand).
 RECONCILE=("$DEST/Contents/MacOS/Dau" --reconcile-input-method)
-log_step "Bộ gõ: Dấu.app trong /Applications so bộ gõ đã cài với bản nằm trong nó"
+log_phase "Bộ gõ" "Dấu.app thay bộ gõ đã cài bằng bản nằm trong nó"
 reconcile_status=0
-reconcile_line="$("${RECONCILE[@]}")" || reconcile_status=$?
-[[ -n "$reconcile_line" ]] && log_detail "$reconcile_line"
+reconcile_line="$("${RECONCILE[@]}" 2>&1)" || reconcile_status=$?
 result=0
+next=()
 case "$reconcile_status" in
-  0) log_ok "Bộ gõ đã cài đã là bản nằm trong Dấu.app vừa cài" ;;
-  3) log_ok "Bộ gõ đã cài được thay bằng bản nằm trong Dấu.app vừa cài" ;;
+  0) log_phase_ok "bộ gõ đã cài đã là bản nằm trong Dấu.app vừa cài" ;;
+  3) log_phase_ok "đã thay bộ gõ đã cài bằng bản nằm trong Dấu.app vừa cài" ;;
   4)
-    log_warn "Bộ gõ chưa cài trên tài khoản này: script không cài lần đầu và không bật gì (N4)."
-    log_hint "Mở Dấu trong /Applications rồi bấm \"Bật Dấu\"."
+    log_phase_warn "Bộ gõ chưa cài trên tài khoản này: script không cài lần đầu và không bật gì (N4)."
+    next+=("next|Mở Dấu trong /Applications rồi bấm \"Bật Dấu\"")
     ;;
   6)
-    log_error "Bộ gõ đã cài có chữ ký sai hoặc khác Team ID: không thay (D37). Dấu.app đã vào /Applications."
+    log_phase_fail "Bộ gõ đã cài có chữ ký sai hoặc khác Team ID: không thay (D37). Dấu.app đã vào /Applications."
+    [[ -n "$reconcile_line" ]] && log_detail "$reconcile_line"
     log_hint "Mở Dấu trong /Applications rồi bấm \"Cài lại\"."
     result=1
     ;;
   *)
     retry="scripts/dev/install-app.sh --no-build"
     [[ "$CONFIG" == Debug ]] && retry+=" --debug"
-    log_error "Dấu.app đã vào /Applications, còn bộ gõ đã cài thì CHƯA đổi (lệnh thoát với mã $reconcile_status)."
+    log_phase_fail "Dấu.app đã vào /Applications, còn bộ gõ đã cài thì CHƯA đổi (lệnh thoát với mã $reconcile_status)."
+    [[ -n "$reconcile_line" ]] && log_detail "$reconcile_line"
     log_hint "Chạy lại riêng bước này: ${RECONCILE[*]}" \
       "Hoặc cài lại từ bản đã build: $retry"
     result=1
@@ -243,12 +278,27 @@ case "$reconcile_status" in
 esac
 
 if [[ "$was_running" == 1 ]]; then
-  log_step "Mở lại Dấu.app ở nền"
   open -g "$DEST"
+  next+=("info|Dấu.app đã mở lại ở nền, như trước lần cài")
 fi
 
-log_step "Phiên bản đã cài"
-"$ROOT/scripts/dev/dau-version.sh" || true
+installed_version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$DEST/Contents/Info.plist" 2>/dev/null || true)
+summary=("${(@f)$("$ROOT/scripts/dev/dau-version.sh" --summary 2>/dev/null)}")
+summary=(${summary:#})
+title="Đã cài"
+(( result )) && title="Đã cài Dấu.app, bộ gõ chưa đổi"
+log_receipt "$title" "ok|Dấu ${installed_version:-?} · ${built_commit:-?} · $CONFIG trong /Applications" \
+  "${summary[@]}" "${next[@]}"
+# Something is off: the full table says which bundle, commit and signature (the live view
+# points to it; plain output, read by scripts and assistants, gets it at once).
+if (( result )) || [[ -n ${(M)summary:#warn\|*} ]]; then
+  if (( DAU_LOG_LIVE )); then
+    log_todo "Cần xem" "Bản nào đã cài, của commit nào, chữ ký nào|scripts/dev/dau-version.sh"
+  else
+    log_step "Chi tiết: scripts/dev/dau-version.sh"
+    "$ROOT/scripts/dev/dau-version.sh" || true
+  fi
+fi
 if [[ "$result" != 0 ]]; then
   log_die "$result" "Đã cài Dấu.app; bộ gõ chưa đổi (xem lỗi ở trên)."
 fi

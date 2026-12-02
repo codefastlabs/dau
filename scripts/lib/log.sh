@@ -14,11 +14,37 @@
 #   log_duration SECONDS "8 giây", "2 phút 14 giây"
 #   log_usage FILE       the comment block at the top of FILE, without "# " and the shebang (stdout)
 #
+# Phases, for a script with a few long steps (scripts/README.md, "Đầu ra", "Bảng các bước"):
+#   log_plan NAME...      the phases the run will go through, in order ("[2/4]" in the live view)
+#   log_title TEXT DETAIL the header line of the live view; nothing in plain output
+#   log_phase NAME [TEXT] a phase starts; plain output: "==> NAME · TEXT"
+#   log_phase_status TEXT what the running phase does now (live view only)
+#   log_phase_ok|warn|fail|skip TEXT
+#                         the phase ends, with one line of result and its duration (skip: a dim
+#                         row without duration, TEXT says why)
+#   log_phase_info TEXT [RIGHT]
+#                         the phase found something and changed nothing (a listing); RIGHT replaces
+#                         the duration, e.g. what a later step will do with it
+#   log_receipt TITLE KIND|TEXT...
+#                         the end of the run; KIND is ok, warn, info or next. Live view: a time bar
+#                         of the phases and a box; plain output: one ✓, ! or detail line per item
+#   log_todo TITLE WHY|COMMAND...
+#                         what the user does by hand, numbered, under the box: WHY, then COMMAND
+#                         alone on its line (no box border), so it copies as is
+#
 # Colors only when that stream is a terminal, NO_COLOR is unset (https://no-color.org)
 # and TERM is not "dumb"; the marks stay, so a log written to a file still reads and greps.
 # Several lines in one call: each argument is a line, e.g. log_hint "line 1" "line 2".
+# The live view (a spinner on the row of the running phase, redrawn in place) needs colors on
+# stdout and no CI variable; anything else, an assistant's shell or a pipe included, gets the
+# plain lines. In the live view nothing but log.sh may write to the terminal while a phase
+# runs: capture the output of the commands a phase calls.
+# The lines log.sh prints while a phase runs (warnings, errors, hints) go under that phase's row
+# once it ends, behind a "│" gutter, like the lines right after it.
 
 zmodload zsh/datetime
+zmodload zsh/zselect
+zmodload -F zsh/system p:sysparams
 typeset -gF DAU_LOG_START=${DAU_LOG_START:-$EPOCHREALTIME}
 
 _dau_log_color() { # fd -> 0 when that stream gets colors
@@ -26,15 +52,270 @@ _dau_log_color() { # fd -> 0 when that stream gets colors
 }
 
 _dau_log() { # fd mark color-code indent text...
-  local fd=$1 mark=$2 code=$3 indent=$4 line on='' off=''
+  local fd=$1 mark=$2 code=$3 indent=$4 line on='' off='' text
   shift 4
   if _dau_log_color $fd && [[ -n $code ]]; then on=$'\e['"${code}m"; off=$'\e[0m'; fi
+  [[ $mark == '==>' ]] && _dau_gutter=0
   for line in "$@"; do
-    if [[ -n $mark ]]; then
-      print -r -u $fd -- "${on}${mark}${off} ${line}"
-    else
-      print -r -u $fd -- "${indent}${line}"
-    fi
+    if [[ -n $mark ]]; then text="${on}${mark}${off} ${line}"; else text="${indent}${line}"; fi
+    _dau_note $fd "$text" || print -r -u $fd -- "$text"
+  done
+  return 0
+}
+
+# In the live view the lines a phase prints belong to its row: kept while it runs and printed
+# under the row once it ends, then printed at once until the next phase or "==>" line, all
+# behind a "│" gutter. Status 1: print the line as usual.
+_dau_note() { # fd line
+  (( DAU_LOG_LIVE )) && [[ -t $1 ]] || return 1
+  if [[ -n $_dau_phase && -n $_dau_notes_file ]]; then
+    print -r -- "$2" >> $_dau_notes_file
+  elif (( _dau_gutter )); then
+    print -r -u $1 -- "  ${_dau_e}[2m│${_dau_e}[0m $2"
+  else
+    return 1
+  fi
+}
+
+_dau_notes_flush() { # the kept lines of the phase, under its row
+  [[ -s $_dau_notes_file ]] || return 0
+  local l
+  while IFS= read -r l; do print -r -- "  ${_dau_e}[2m│${_dau_e}[0m $l"; done < $_dau_notes_file
+  : >| $_dau_notes_file
+}
+
+# --- Phases ------------------------------------------------------------------------------------
+# Sourced again (scripts/lib/build.sh sources this file too): keep the state of the run.
+if (( ! ${+DAU_LOG_LIVE} )); then
+  typeset -gi DAU_LOG_LIVE=0
+  [[ -z ${CI-} ]] && _dau_log_color 1 && DAU_LOG_LIVE=1
+  typeset -ga _dau_plan=() _dau_done_secs=()
+  typeset -g _dau_phase='' _dau_phase_text='' _dau_counter='' _dau_spin_pid=''
+  typeset -gF _dau_phase_t0=0
+  typeset -gi _dau_cols=80 _dau_name_w=12
+  typeset -g _dau_e=$'\e' _dau_notes_file=''
+  typeset -gi _dau_main_pid=$$ _dau_gutter=0
+  zshexit_functions+=(_dau_log_exit)
+fi
+# Widths count characters, not bytes: without a UTF-8 locale "đã" is four columns to zsh.
+# Unexported, so the commands the script runs keep their own locale.
+[[ ${${LC_ALL:-${LC_CTYPE:-${LANG-}}}:l} == *utf(-|)8* ]] || typeset -g LC_CTYPE=en_US.UTF-8
+
+_dau_fill() { # count [char]: the char (default a space) count times; nothing when count < 1
+  (( $1 > 0 )) || return 0
+  local c=${2:- }
+  print -rn -- "${(pl:$1::$c:)${:-}}"
+}
+
+_dau_width() { # columns of the terminal, at most 88 so the rows stay readable
+  local -a size=(${=$(stty size </dev/tty 2>/dev/null)})
+  local c=${size[2]-80}
+  [[ $c == <-> ]] && (( c >= 40 )) || c=80
+  print -r -- $(( c > 88 ? 88 : c ))
+}
+
+_dau_row() { # color-code mark name text right: one phase row, cut to the width, no newline
+  local code=$1 mark=$2 name=$3 text=$4 right=$5 e=$_dau_e
+  local -i room=$(( _dau_cols - _dau_name_w - 4 - ${#right} ))
+  (( ${#text} > room )) && text="${text[1,room-1]}…"
+  print -rn -- "${e}[2K"$'\r'"${e}[${code}m${mark}${e}[0m ${e}[1m${(r:_dau_name_w:)name}${e}[0m ${text}$(_dau_fill $(( room - ${#text} + 1 )))${e}[2m${right}${e}[0m"
+}
+
+_dau_spin_start() {
+  (( DAU_LOG_LIVE )) && [[ -n $_dau_phase ]] || return 0
+  local parent=$$
+  (
+    trap 'exit 0' TERM
+    local -a frames=(⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏)
+    local -i i=0
+    while kill -0 $parent 2>/dev/null; do
+      _dau_row '1;34' ${frames[i % 10 + 1]} "$_dau_phase" "$_dau_phase_text" \
+        "$_dau_counter $(log_duration $(( EPOCHREALTIME - _dau_phase_t0 )))"
+      zselect -t 10 2>/dev/null || true
+      i=$(( i + 1 ))
+    done
+    # The script is gone without stopping the spinner (set -e skips zshexit): end the row as
+    # stopped, with the lines the phase kept.
+    _dau_row '1;31' ✗ "$_dau_phase" "dừng" ""
+    print
+    _dau_notes_flush
+    rm -f -- $_dau_notes_file
+  ) &!
+  _dau_spin_pid=$!
+}
+
+_dau_spin_stop() { # the spinner is gone and its row cleared when this returns
+  [[ -n $_dau_spin_pid ]] || return 0
+  local -i n=0
+  kill $_dau_spin_pid 2>/dev/null || true
+  while kill -0 $_dau_spin_pid 2>/dev/null && (( n++ < 50 )); do zselect -t 1 2>/dev/null || true; done
+  _dau_spin_pid=''
+  print -rn -- "${_dau_e}[2K"$'\r'
+}
+
+# A script that exits with a phase open (exit after log_error, ^C) leaves no spinner behind
+# in the live view: the row ends as stopped. Plain output already holds the error lines.
+# Subshells (the spinner, command substitutions) run this hook too, and must not.
+_dau_log_exit() {
+  (( DAU_LOG_LIVE && sysparams[pid] == _dau_main_pid )) || return 0
+  [[ -n $_dau_phase ]] && _dau_phase_end fail "dừng"
+  [[ -z $_dau_notes_file ]] || rm -f -- $_dau_notes_file
+  return 0
+}
+
+log_plan() { # the name column is as wide as the longest name, at least 12
+  _dau_plan=("$@") _dau_name_w=12
+  local n
+  for n in "$@"; do (( ${#n} > _dau_name_w )) && _dau_name_w=${#n}; done
+  return 0
+}
+
+log_title() { # text detail
+  (( DAU_LOG_LIVE )) || return 0
+  local e=$_dau_e
+  _dau_cols=$(_dau_width)
+  print -r -- "${e}[1;7m Dấu ${e}[0m ${e}[1m$1${e}[0m  ${e}[2m$2${e}[0m"
+  print -r -- "${e}[2m$(_dau_fill $_dau_cols ─)${e}[0m"
+}
+
+log_phase() { # name [text]
+  [[ -n $_dau_phase ]] && _dau_phase_end ok ""
+  _dau_phase=$1 _dau_phase_text=${2-} _dau_phase_t0=$EPOCHREALTIME _dau_counter=''
+  local -i n=${_dau_plan[(ie)$1]}
+  (( n <= ${#_dau_plan} )) && _dau_counter="$n/${#_dau_plan}"
+  if (( DAU_LOG_LIVE )); then
+    _dau_cols=$(_dau_width) _dau_gutter=0
+    [[ -n $_dau_notes_file ]] || _dau_notes_file=$(mktemp "${${TMPDIR:-/tmp}%/}/dau-log.XXXXXX")
+    : >| $_dau_notes_file
+    _dau_spin_start
+  elif [[ ${GITHUB_ACTIONS-} == true ]]; then
+    # GitHub folds each phase into a group; the result line comes after it, so it shows folded.
+    print -r -- "::group::$1${2:+ · $2}"
+  else
+    log_step "$1${2:+ · $2}"
+  fi
+  return 0
+}
+
+log_phase_status() { # text
+  (( DAU_LOG_LIVE )) && [[ -n $_dau_phase ]] || return 0
+  _dau_spin_stop
+  _dau_phase_text=$1
+  _dau_spin_start
+}
+
+_dau_phase_end() { # ok|warn|fail|skip text
+  local kind=$1 text=$2 took   # info takes a third argument: the right column
+  local -F secs=$(( EPOCHREALTIME - _dau_phase_t0 ))
+  took=$(log_duration $secs)
+  if (( DAU_LOG_LIVE )); then
+    _dau_spin_stop
+    case $kind in
+      ok)   _dau_row 32 ✓ "$_dau_phase" "$text" "$took" ;;
+      warn) _dau_row '1;33' ! "$_dau_phase" "$text" "$took" ;;
+      fail) _dau_row '1;31' ✗ "$_dau_phase" "$text" "$took" ;;
+      skip) _dau_row 2 · "$_dau_phase" "$text" "" ;;
+      info) _dau_row '1;34' • "$_dau_phase" "$text" "${3:-$took}" ;;
+    esac
+    print
+    _dau_notes_flush
+    _dau_gutter=1
+  fi
+  _dau_phase=''
+  [[ $kind == (skip|info) ]] || _dau_done_secs+=($secs)
+  (( DAU_LOG_LIVE )) && return 0
+  [[ ${GITHUB_ACTIONS-} == true ]] && print -r -- "::endgroup::"
+  [[ ${GITHUB_ACTIONS-} == true && $kind == fail ]] && print -r -- "::error::$text"
+  (( secs >= 1 )) && [[ -n $text && $kind != skip && $kind != info ]] && text+=" · $took"
+  case $kind in
+    ok)   [[ -z $text ]] || log_ok "$text" ;;
+    warn) log_warn "$text" ;;
+    fail) log_error "$text" ;;
+    skip) log_detail "$text" ;;
+    info) [[ -z $text ]] || log_detail "$text" ;;
+  esac
+  return 0
+}
+log_phase_ok()   { _dau_phase_end ok "$1"; }
+log_phase_warn() { _dau_phase_end warn "$1"; }
+log_phase_fail() { _dau_phase_end fail "$1"; }
+log_phase_skip() { _dau_phase_end skip "$1"; }
+log_phase_info() { _dau_phase_end info "$1" "${2-}"; }
+
+_dau_time_bar() { # the phases as one bar, each as wide as its share of the time
+  local -F total=0 s
+  for s in $_dau_done_secs; do (( total += s )); done
+  (( total > 0 )) || return 0
+  local -i room=$(( _dau_cols - 14 )) w i
+  local bar='' e=$_dau_e
+  local -a colors=(34 36)
+  for i in {1..${#_dau_done_secs}}; do
+    w=$(( _dau_done_secs[i] / total * room + 0.5 ))
+    (( w < 1 )) && w=1
+    bar+="${e}[${colors[(i - 1) % 2 + 1]}m$(_dau_fill $w █)${e}[0m"
+  done
+  print -r -- "$bar  ${e}[1m$(log_duration $(( EPOCHREALTIME - DAU_LOG_START )))${e}[0m"
+}
+
+log_receipt() { # title kind|text...
+  local title=$1 item kind text
+  shift
+  _dau_gutter=0
+  if (( ! DAU_LOG_LIVE )); then
+    for item in "$@"; do
+      kind=${item%%|*} text=${item#*|}
+      case $kind in
+        ok)   log_ok "$text" ;;
+        warn) log_warn "$text" ;;
+        next) log_detail "Tiếp: $text" ;;
+        *)    log_detail "$text" ;;
+      esac
+    done
+    return 0
+  fi
+  local e=$_dau_e title_code=32 mark code
+  local -i inner=$(( _dau_cols - 4 ))
+  [[ -n ${(M)@:#warn\|*} ]] && title_code='1;33'
+  print -r -- "${e}[2m$(_dau_fill $_dau_cols ─)${e}[0m"
+  _dau_time_bar
+  print
+  print -r -- "${e}[2m╭─${e}[0m ${e}[${title_code}m$title${e}[0m ${e}[2m$(_dau_fill $(( _dau_cols - 5 - ${#title} )) ─)╮${e}[0m"
+  for item in "$@"; do
+    kind=${item%%|*} text=${item#*|}
+    case $kind in
+      ok)   mark=✓ code=32 ;;
+      warn) mark=! code='1;33' ;;
+      next) mark=› code='1;34' ;;
+      *)    mark=' ' code=2 ;;
+    esac
+    (( ${#text} > inner - 2 )) && text="${text[1,inner-3]}…"
+    print -r -- "${e}[2m│${e}[0m ${e}[${code}m${mark}${e}[0m ${text}$(_dau_fill $(( inner - 2 - ${#text} ))) ${e}[2m│${e}[0m"
+  done
+  print -r -- "${e}[2m╰$(_dau_fill $(( _dau_cols - 2 )) ─)╯${e}[0m"
+}
+
+log_todo() { # title why|command...
+  local title=$1 item e=$_dau_e
+  local -i n=0
+  shift
+  (( $# )) || return 0
+  _dau_gutter=0
+  if (( ! DAU_LOG_LIVE )); then
+    log_step "$title"
+    for item in "$@"; do
+      n+=1
+      log_detail "$n. ${item%%|*}" "   ${item#*|}"
+    done
+    return 0
+  fi
+  # Live view: a numbered badge and the reason, then the command bold on its own line, indented
+  # only by spaces so that a copied line runs as is.
+  print
+  print -r -- "${e}[2m── ${e}[0m${e}[1m$title${e}[0m ${e}[2m$(_dau_fill $(( _dau_cols - 4 - ${#title} )) ─)${e}[0m"
+  for item in "$@"; do
+    n+=1
+    print -r -- " ${e}[1;7;34m $n ${e}[0m ${item%%|*}"
+    print -r -- "     ${e}[1m${item#*|}${e}[0m"
   done
 }
 
@@ -48,7 +329,13 @@ log_hint()   { _dau_log 2 ''    ''     '    ' "$@"; }
 log_die() {
   local code=1
   [[ $1 == <-> ]] && { code=$1; shift; }
-  log_error "$@"
+  if [[ -n $_dau_phase ]]; then
+    log_phase_fail "$1"
+    shift
+    (( $# )) && log_error "$@"
+  else
+    log_error "$@"
+  fi
   exit $code
 }
 

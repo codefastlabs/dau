@@ -12,12 +12,15 @@
 #                                 "Apple Development" identity (revoked, expired, missing)
 #   dau_marketing_version         X.Y.Z of the nearest vX.Y.Z[-beta.N] tag on HEAD; empty with no tag
 #   dau_build SCHEME CONFIG       xcodegen, then xcodebuild universal into $DAU_DERIVED, with
-#                                 MARKETING_VERSION from dau_marketing_version when there is one
-#   dau_check_input_method BUNDLE CONFIG
+#                                 MARKETING_VERSION from dau_marketing_version when there is one.
+#                                 xcodebuild's output goes to build/logs/xcodebuild-SCHEME-CONFIG.log;
+#                                 on failure the error lines and the log path are printed
+#   dau_check_input_method BUNDLE CONFIG [--quiet]
 #                                 the checks of an input method bundle (the one inside a
 #                                 built Dau.app): universal (D1), valid signature, no
 #                                 network entitlement (N2), and for Release no
-#                                 get-task-allow. Status 1 with the reason when one fails.
+#                                 get-task-allow. Status 1 with the reason when one fails;
+#                                 --quiet prints nothing when all pass.
 #
 # It never passes -allowProvisioningUpdates: that flag can create a new certificate and
 # revoke the one of another Mac on the same Apple ID (docs/internal/history/LogM5.md), so it is
@@ -94,31 +97,82 @@ dau_build() {
     return 1
   fi
   dau_require_signing_identity || return 1
-  log_step "Sinh Dau.xcodeproj"
-  (cd "$DAU_ROOT" && xcodegen generate --quiet) || return 1
-  log_step "Build $config universal (scheme $scheme)${version:+, số hiển thị $version}"
-  xcodebuild \
-    -project "$DAU_ROOT/Dau.xcodeproj" \
-    -scheme "$scheme" \
-    -configuration "$config" \
-    -destination 'generic/platform=macOS' \
-    -derivedDataPath "$DAU_DERIVED" \
-    -quiet \
-    $version_args \
-    build
+  local log="$DAU_ROOT/build/logs/xcodebuild-$scheme-$config.log" xcodegen_out
+  mkdir -p "${log:h}"
+  _dau_build_note "xcodegen generate"
+  xcodegen_out=$(cd "$DAU_ROOT" && xcodegen generate --quiet 2>&1) || {
+    log_error "xcodegen generate lỗi."
+    [[ -z $xcodegen_out ]] || log_hint "${(@f)xcodegen_out}"
+    return 1
+  }
+  _dau_build_note "xcodebuild $config universal (scheme $scheme)" \
+    ${version:+"số hiển thị $version"} "log: ${log#$DAU_ROOT/}"
+  local -a cmd=(xcodebuild
+    -project "$DAU_ROOT/Dau.xcodeproj"
+    -scheme "$scheme"
+    -configuration "$config"
+    -destination 'generic/platform=macOS'
+    -derivedDataPath "$DAU_DERIVED"
+    $version_args
+    build)
+  local -i st=0
+  if (( DAU_LOG_LIVE )); then
+    _dau_xcodebuild_live "$log" "${cmd[@]}" || st=$?
+  else
+    "${cmd[@]}" >| "$log" 2>&1 || st=$?
+  fi
+  (( st == 0 )) && return 0
+  _dau_build_errors "$log" $st
+  return 1
+}
+
+# What dau_build is doing: the status of the running phase in the live view, a detail line
+# in plain output.
+_dau_build_note() { # line [more plain-only lines]
+  if (( DAU_LOG_LIVE )) && [[ -n $_dau_phase ]]; then log_phase_status "$1"; else log_detail "$@"; fi
+}
+
+# xcodebuild writes its log; the phase row shows the target it is building. It runs in the
+# background so the shell can follow the log, and a background command does not get ^C:
+# the trap passes it on.
+_dau_xcodebuild_live() { # log command...
+  setopt local_options local_traps
+  local log=$1 target last=''
+  shift
+  "$@" >| "$log" 2>&1 &
+  local -i xb=$!
+  trap "kill -INT $xb 2>/dev/null; wait $xb 2>/dev/null; exit 130" INT TERM HUP
+  while kill -0 $xb 2>/dev/null; do
+    target=$(tail -c 16384 "$log" 2>/dev/null | grep -o "(in target '[^']*'" | tail -1) || target=''
+    target=${${target#\(in target \'}%\'}
+    if [[ -n $target && $target != $last ]]; then
+      log_phase_status "xcodebuild · $target"
+      last=$target
+    fi
+    zselect -t 50 2>/dev/null || true
+  done
+  wait $xb
+}
+
+_dau_build_errors() { # log status: the compiler's error lines and where the whole log is
+  local log=$1 st=$2
+  local -a errors=("${(@f)$(grep -E '(^|: )(fatal )?error: ' "$log" | sed "s|$DAU_ROOT/||g" | awk '!seen[$0]++' | head -8)}")
+  errors=(${errors:#})
+  (( ${#errors} )) || errors=("${(@f)$(tail -5 "$log")}")
+  log_error "xcodebuild lỗi (mã $st)."
+  log_hint "${errors[@]}" "Log đầy đủ: ${log#$DAU_ROOT/}"
 }
 
 dau_check_input_method() {
-  local bundle="$1" config="$2" binary archs entitlements
+  local bundle="$1" config="$2" quiet="${3-}" binary archs entitlements
   binary="$bundle/Contents/MacOS/${bundle:t:r}"
   if [[ ! -f "$binary" ]]; then
     log_error "Không thấy bộ gõ ở $bundle."
     return 1
   fi
   archs="$(lipo -archs "$binary" 2>/dev/null)"
-  log_detail "kiến trúc bộ gõ: ${archs:-không đọc được}"
   if [[ "$archs" != *arm64* || "$archs" != *x86_64* ]]; then
-    log_error "Bộ gõ không phải universal (D1)."
+    log_error "Bộ gõ không phải universal (D1): kiến trúc ${archs:-không đọc được}."
     return 1
   fi
   if ! codesign --verify --strict "$bundle" 2>/dev/null; then
@@ -142,6 +196,7 @@ dau_check_input_method() {
     log_error "Bộ gõ bản Release còn get-task-allow (cho phép gắn debugger)."
     return 1
   fi
+  [[ $quiet == --quiet ]] && return 0
   if [[ "$config" == Release ]]; then
     log_ok "Bộ gõ: universal (D1), chữ ký hợp lệ, không có quyền mạng (N2), không có get-task-allow"
   else

@@ -96,4 +96,24 @@ Mọi script in ra terminal bằng tiếng Việt, qua các hàm của `scripts/
 - Màu chỉ có khi luồng đó là terminal; `NO_COLOR=1` tắt màu. Ghi ra file thì còn dấu, không có mã màu, nên vẫn grep được.
 - Tên kỹ thuật (đường dẫn, lệnh, cờ, khoá, bundle ID, số D/N) giữ nguyên trong câu tiếng Việt.
 - Không đi qua `log.sh`: dữ liệu cho máy đọc hay để so (TSV, JSON, bảng số, các dòng in theo cột); đầu ra của công cụ Swift mà script đọc lại; đầu ra của lệnh khác (`xcodebuild`, `git`, `codesign`).
+- Đầu ra của `xcodebuild` ghi vào `build/logs/`, không ra terminal. Khi build lỗi, `scripts/lib/build.sh` in các dòng lỗi và đường dẫn tới log.
 - Chỉ `log.sh` in mã màu ANSI và dấu `==>`.
+
+### Bảng các bước
+
+Script người bảo trì tự chạy trong Terminal, chạy lâu và qua vài bước dài, chia lần chạy thành các bước bằng `log_plan` và `log_phase`. Hiện có `dev/install-app.sh`, `dev/doctor.sh`, `dev/clean-dau.sh` và `release/build-release.sh`. Ở `doctor.sh`, mỗi khu vực kiểm là một bước. Ở `clean-dau.sh`, mỗi nhóm dấu vết là một bước (`log_phase_info`) với số mục tìm thấy và việc `--yes` sẽ làm; `--list` in từng đường dẫn cả khi chạy trong terminal. Mỗi bước kết thúc bằng một dòng kết quả kèm thời gian, và lần chạy kết thúc bằng `log_receipt`:
+
+```
+ Dấu  0.1.0  bac2a80 · Release · universal → /Applications
+────────────────────────────────────────────────────────────
+✓ Build        Dau.app Release, commit bac2a80        22 giây
+✓ Kiểm         chữ ký hợp lệ · universal (D1) · …      1 giây
+✓ Cài          bản cũ → Thùng rác, bản mới đã đăng…    0 giây
+✓ Bộ gõ        đã thay bộ gõ đã cài bằng bản nằm…      2 giây
+```
+
+- Khi stdout là terminal có màu và không có biến `CI`, hàng của bước đang chạy có biểu tượng xoay và được vẽ lại tại chỗ. Lần chạy kết thúc bằng một thanh thời gian chia theo bước và một khung tóm tắt. Script do agent hay CI chạy, hoặc chạy với `NO_COLOR=1` hay qua pipe, in các dòng `==>`, `✓`, `!` như mọi script khác, nên vẫn grep được.
+- Trên GitHub Actions (`GITHUB_ACTIONS=true`), mỗi bước là một nhóm `::group::` gập lại được, dòng kết quả nằm ngay sau nhóm, và `log_phase_fail` thêm một dòng `::error::`. `release/build-release.sh` còn ghi bảng sản phẩm vào `GITHUB_STEP_SUMMARY`, hiện ở trang của lần chạy.
+- Trong lúc một bước chạy, chỉ `log.sh` được ghi ra terminal. Script bắt đầu ra của mọi lệnh mà bước đó gọi, và chỉ in nó khi lệnh lỗi; nếu không, dòng của lệnh đó chen vào giữa hàng đang vẽ. Các dòng cảnh báo, lỗi và gợi ý mà script in trong lúc bước chạy hiện dưới hàng của bước khi bước kết thúc, sau rãnh `│`.
+- Việc người dùng phải làm tay (lệnh sửa của `doctor.sh`, phần `clean-dau.sh` không xoá được) in bằng `log_todo` dưới khung, không nằm trong khung: mỗi việc có số thứ tự và lý do, lệnh in đậm nằm riêng một dòng, nên chép lệnh không dính viền khung và không bị cắt ở terminal hẹp. Khi có điều cần xem, `install-app.sh` chỉ tới `dev/dau-version.sh` theo cách này thay vì in cả bảng; chế độ dòng thường vẫn in bảng.
+- `log_die` và `log_phase_fail` kết thúc hàng của bước bằng `✗`. Khi script thoát lúc một bước còn mở, `log.sh` cũng kết thúc hàng đó bằng `✗`; riêng khi `set -e` dừng script, hàng đó bị xoá. Cả hai cách đều không để lại biểu tượng xoay nào.
