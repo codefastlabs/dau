@@ -21,7 +21,7 @@ Luật chỉ dùng cho một loại việc nằm trong `CLAUDE.md` của thư m�
 
 Phiên Claude Code chính là **agent điều phối**: lập kế hoạch, giao việc cho subagent trong `.claude/agents/` (vai trò ghi ở phần mô tả của từng file), kiểm chứng kết quả, commit, cập nhật `docs/internal/Progress.md` một lần khi xong một việc (không theo từng commit) và ghi nhật ký theo mục "Nguồn chuẩn". Agent điều phối hạn chế tự viết mã lớn để giữ ngữ cảnh gọn.
 
-- Lệnh `/milestone M#` chạy trọn một mốc; `/audit` kiểm tra toàn repo; `/dogfood` cho agent điều phối tự gõ như người dùng thật để tìm chỗ vấp (chiếm màn hình).
+- Lệnh `/milestone M#` chạy trọn một mốc; `/audit` kiểm tra toàn repo; `/dogfood` cho agent điều phối tự gõ như người dùng thật để tìm chỗ vấp (chiếm màn hình); `/advisor <yêu cầu>` viết yêu cầu ngắn của người bảo trì thành prompt đầy đủ theo hiện trạng repo, chưa làm việc đó.
 - Subagent không thừa hưởng ngữ cảnh của agent điều phối: mỗi lần giao việc phải nêu phạm vi, file được sửa, tiêu chí xong.
 - Giao song song các việc độc lập, tức các việc không cần kết quả của nhau và không sửa chung file.
 - Mỗi việc xong → kiểm chứng lại bằng lệnh thật (đổi chuỗi giao diện thì thêm `scripts/check-l10n/check.sh`) → tự soát tài liệu (mục "Viết tài liệu") → commit nhỏ (Conventional Commits, tiếng Anh). Không commit khi test đỏ.
