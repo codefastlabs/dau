@@ -66,7 +66,7 @@ Lỗi ký, lỗi App Group hay chứng chỉ bị thu hồi có cách xử lý �
 
 ## Quy ước
 
-- Quy ước mã nguồn nằm ở [CLAUDE.md](CLAUDE.md), mục "Quy ước mã nguồn", cách viết comment ở [`docs/internal/CodeComments.md`](docs/internal/CodeComments.md). Mã, comment và commit viết bằng tiếng Anh. Engine không chép mã từ OpenKey hay UniKey.
+- Quy ước mã nguồn nằm ở [CLAUDE.md](CLAUDE.md), mục "Quy ước mã nguồn", cách viết comment ở [`docs/internal/CodeComments.md`](docs/internal/CodeComments.md). Trước khi commit, bạn chạy `scripts/check-comments/check.sh` để kiểm comment trong diff đang stage. Mã, comment và commit viết bằng tiếng Anh. Engine không chép mã từ OpenKey hay UniKey.
 - Commit theo [Conventional Commits](https://www.conventionalcommits.org/), ví dụ `feat:`, `fix:`, `docs:`.
 - `Dau.xcodeproj` sinh từ `project.yml`. Bạn sửa `project.yml` và không sửa hay commit `.xcodeproj`.
 - Giao diện dùng thành phần của macOS và bố cục theo System Settings (D9 (Giao diện)). Nội dung từng màn hình nằm ở [`docs/internal/UI.md`](docs/internal/UI.md). Muốn đổi giao diện thì bạn mở issue kèm ảnh chụp hoặc bản phác thảo trước.

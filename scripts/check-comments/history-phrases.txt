@@ -1,0 +1,37 @@
+# Phrases that tell history instead of the code as it is (docs/internal/CodeComments.md,
+# "Comment tả mã đang có và vì sao, không kể lịch sử"). One phrase per line, lowercase,
+# matched as whole words anywhere in a comment, case-insensitive. check.sh fails on a hit.
+previously
+formerly
+originally
+as before
+was previously
+old behaviour
+old behavior
+old version
+previous version
+previous behaviour
+previous behavior
+earlier version
+after the fix
+before the fix
+since the fix
+this fix
+anymore
+any more
+was added
+was renamed
+was moved
+has been removed
+has been renamed
+we now
+now uses
+now that we
+workaround for the old
+used to be
+it used to
+this used to
+that used to
+they used to
+we used to
+which used to

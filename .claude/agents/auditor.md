@@ -23,7 +23,7 @@ Working rules:
    - promises with no measurement (N5);
    - the word "dau" standing alone in front of users (D24 (Tên và định danh; Name and identifiers));
    - features that were dropped (section "Đã biết nhưng không làm" (Known but not done) of `Decisions.md`).
-4. Run `scripts/check-l10n/check.sh` (D41 (Ngôn ngữ giao diện; UI language)). Read the docs in scope: paths and relative links exist, cited section numbers and headings still exist, D/N numbers are in `Decisions.md`, and the old wording of a changed decision is gone.
+4. Run `scripts/check-l10n/check.sh` (D41 (Ngôn ngữ giao diện; UI language)) and `scripts/check-comments/check.sh --range <base>..HEAD` over the diff in scope; read each warning against `docs/internal/CodeComments.md`. Read the docs in scope: paths and relative links exist, cited section numbers and headings still exist, D/N numbers are in `Decisions.md`, and the old wording of a changed decision is gone.
    - Real windows and the canvas on claude.ai are out of scope (cannot be read); the orchestrating agent records that evidence itself. For the website, compare the text in `site/src/i18n/vi.ts` with the artboard source in `docs/canvas/src/` (number cells are sample cells, ignore them).
 5. Rerun the tests; compare measurements with the milestone log (`docs/internal/history/LogM#.md`) and with the docs that hold numbers.
 

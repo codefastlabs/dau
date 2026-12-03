@@ -19,3 +19,5 @@ Trang này là luật cho agent và người góp mã khi viết hay sửa mã v
   - Một lý do ghi một chỗ, ở kiểu hay hàm chủ của nó; nơi khác dẫn tên. Không chép tài liệu vào comment, không ghi "unit tested in …".
   - Không bao biện ("on purpose", "safe because"): ràng buộc thật viết thành câu khẳng định. Dẫn quyết định bằng số D/N; lựa chọn cấp mã chỉ giữ một câu về ràng buộc khiến cách khác không dùng được.
   - Nhãn giao diện trích bằng khoá tiếng Anh của String Catalog, như trong mã.
+- **Sửa mã thì viết lại comment theo hiện trạng.** Khi sửa một hàm hay một kiểu, đọc lại comment của nó và viết lại cho đúng mã sau khi sửa, không thêm câu vào cuối comment cũ. Comment dài thêm sau mỗi lần sửa là dấu hiệu cần tách hàm hay đặt một kiểu riêng.
+- **Kiểm trước khi commit.** `scripts/check-comments/check.sh` kiểm comment trong diff đang stage. Script chặn những lỗi kiểm được bằng máy: ngày có năm, mã commit, đường dẫn tới một lượt chạy trong `build/`, số mốc (M#) và cụm từ kể lịch sử. Script cảnh báo, kèm vị trí, những chỗ cần đọc lại: comment dài, câu comment trùng với câu đã có ở chỗ khác và diff có tỉ lệ comment cao.

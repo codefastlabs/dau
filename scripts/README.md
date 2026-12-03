@@ -12,6 +12,7 @@ Công cụ dòng lệnh để build, cài, kiểm và đo Dấu. Trang này dàn
 | `scripts/assets/` | sinh nguồn biểu tượng app (file Icon Composer chuẩn và bản phát triển) và xem thử bằng `ictool`, xuất ảnh xem trước GitHub, vẽ nền cửa sổ DMG, sinh ảnh template thanh menu |
 | `scripts/selftest/` | thử trên app thật (chiếm màn hình hoặc đổi nguồn đầu vào): gõ thử một câu (`typing/`), ma trận gõ khi app bận và lượt đo khi cả máy bận (`load/`), cửa sổ Cài đặt, App Group |
 | `scripts/check-l10n/` | kiểm String Catalog |
+| `scripts/check-comments/` | kiểm comment trong mã theo `docs/internal/CodeComments.md` (diff đã stage, `--all`, `--range A..B`, `--paths`); `comments.awk` là bộ phân tích, `history-phrases.txt` là danh sách cụm từ kể lịch sử; hook `.claude/hooks/check-comments.sh` chạy nó trước mỗi `git commit` |
 | `scripts/lib/` | công cụ dùng chung giữa các script (đọc và sửa appcast `appcast.sh`, hợp nhất SHA-256 của DMG vào `checksums.json` bằng `checksums.sh`, kiểm chữ ký Ed25519 của bản cập nhật bằng công cụ `EdSignature.swift`) |
 | `.githooks/` | hook git của repo, ngoài `scripts/`: `pre-push` build `site/` trước khi đẩy commit có chạm thư mục đó; bật bằng `git config core.hooksPath .githooks`, `scripts/dev/doctor.sh` kiểm việc bật này |
 | `scripts/research/` | công cụ cho tài liệu nghiên cứu: trích dữ liệu từ dự án khác (chỉ đọc file, không chạy mã của họ), so Dấu với bộ gõ có sẵn của macOS bằng cách gõ thật (`compare-ims/`, `terminal-underline/`, `terminal-unseen-keys/`), đo cách macOS nhớ nguồn đầu vào theo ô nhập (`input-source-memory/`) |
