@@ -57,7 +57,7 @@ Mỗi file có mục "Hiện trạng" ghi kết luận và ngày ở đầu.
 | [`JetBrainsInput.md`](internal/research/JetBrainsInput.md) | Đường ký tự vào terminal và trình soạn thảo WebStorm. |
 | [`WebInputDelay.md`](internal/research/WebInputDelay.md) | Trang web bận khi gõ và rủi ro với cách thay tại chỗ. |
 | [`LateAnswerFixes.md`](internal/research/LateAnswerFixes.md) | Hướng sửa cho các ca ứng dụng trả lời chậm. |
-| [`UnseenEdits.md`](internal/research/UnseenEdits.md) | Phím mà app tự xử lý, không đưa cho bộ gõ, làm phép chứng minh app chậm sai; đề xuất sửa D11. |
+| [`UnseenEdits.md`](internal/research/UnseenEdits.md) | Phím mà app tự xử lý, không đưa cho bộ gõ, làm phép chứng minh app chậm sai; luật sửa D11 đã đo và đã loại. |
 | [`WebsiteStack.md`](internal/research/WebsiteStack.md) | Công nghệ, cấu hình và số đo của trang web. |
 | [`MonacoInput.md`](internal/research/MonacoInput.md) | Monaco (VS Code, Cursor) đưa chữ cho bộ gõ thế nào. |
 | [`EditingTypedText.md`](internal/research/EditingTypedText.md) | Cách người gõ sửa chữ đang gõ và chỗ Dấu sai. |

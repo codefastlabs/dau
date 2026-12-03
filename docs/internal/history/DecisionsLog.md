@@ -353,6 +353,7 @@ Nhật ký thay đổi của `docs/Decisions.md`, đọc khi cần biết một 
 
 
 - 02/12/2026 (người bảo trì duyệt; sửa từ gốc lỗi khi app tụt xa trong loạt phím dồn): ý "App trả lời chậm" thêm bất biến "Trong một loạt phím dồn, khi Dấu đã quên bớt các thao tác cũ…". Bản trước không có ý này: chứng minh không qua thì Dấu tin câu trả lời của app ở đầu từ và làm như "Dựng lại khi lệch" ở giữa từ, kể cả khi app tụt quá `FollowedText.editLimit` (256) thao tác. Ở Chrome và VS Code, khi phím gửi bằng CGEvent cách nhau 1–2 ms, app trả cùng một vị trí cũ gần đầu văn bản suốt loạt phím; quá 256 thao tác Dấu thay gần đầu văn bản ("Sáng" ra "éáng"). Số đo ở `docs/internal/Compatibility.md` mục 5.2 và 5.3, chẩn đoán ở `docs/internal/history/LogM11.md` ngày 02/12. Hai cách đã loại nằm ở mục "Đã cân nhắc và loại bỏ" cuối nhật ký này.
+- 03/12/2026 (người bảo trì chốt): D11 giữ nguyên. Ý "App trả lời chậm" thêm hệ quả đã chấp nhận: ở app tự xử lý ⌫, ⌃W, ⌃U hay ← mà không đưa phím đó cho bộ gõ, chữ đã xoá có thể hiện lại. Ở Terminal 2.15, `ha⌫as⌫as⌫as⌫` ra "hâ" thay cho "h" (`docs/internal/Compatibility.md` mục 6.5). Luật thay thế đã đo nằm ở mục "Đã cân nhắc và loại bỏ" cuối nhật ký này.
 
 ### D12. Ưu tiên tiến trình
 
@@ -1127,6 +1128,8 @@ Nhật ký thay đổi của `docs/Decisions.md`, đọc khi cần biết một 
 >   - Gạch chân vô hình (chữ đánh dấu kèm thuộc tính để trình duyệt không vẽ gạch chân): Google Docs tự vẽ gạch chân cho chữ đang soạn, với mọi bộ thuộc tính đã thử trên Chrome và Safari (mục 10.7 của file trên).
 
 - 02/12/2026: hai cách sửa lỗi app tụt quá lịch sử thao tác của D11 trong loạt phím dồn bị loại. (1) Nâng `FollowedText.editLimit`: lỗi chỉ dời tới loạt phím dài hơn, và mỗi phím phát lại nhiều thao tác hơn. (2) Giữ vị trí tự theo dõi với mọi câu trả lời lùi mà không chứng minh được trong loạt phím dồn: ở Terminal, chuỗi `std` ở 2 ms ra nhiều từ sai hơn bản Release (đo ngày 02/12/2026, máy M1 Pro, `docs/internal/history/LogM11.md`), vì Terminal không áp mọi thao tác theo thứ tự nên chữ của nó trái với lịch sử còn đủ, và khi đó câu trả lời của app mới đúng.
+
+- 03/12/2026: luật chỉ coi chữ dạng phần đầu là bằng chứng app chậm sau khi client đã đưa ⌫ hay phím di chuyển trong lần kích hoạt bị loại. Luật đo bằng một bản Debug tạm ngày 03/12/2026, máy M1 Pro. Terminal 2.15 đúng 12/12. Firefox 161 khi trang bận, nhịp người, trước ⌫ đầu tiên sai 5/5 lượt, trong khi D11 hiện tại đúng 6/6 ở cùng ô. Chrome, Edge và Safari không đổi. Lỗi luật này gây ở Firefox, một trình duyệt phổ biến, nặng hơn lỗi nó sửa ở Terminal, vốn đã có nhãn. Chưa có tín hiệu nào tách được hai trường hợp mà không gắn với tên app (D5) (`docs/internal/research/UnseenEdits.md` mục 2 và 3.3).
 
 ## Câu hỏi mở
 
