@@ -1,8 +1,8 @@
 import DauEngine
 
 extension DauSettings {
-    /// Engine options for these settings. "Thêm dấu cho từ đã gõ" and the per-app
-    /// settings are handled by the input method, not the engine.
+    /// Engine options for these settings; `addMarksToTypedWords` and the app rules are the
+    /// input method's.
     public var engineOptions: EngineOptions {
         EngineOptions(
             inputMethod: typingMethod.engineValue,

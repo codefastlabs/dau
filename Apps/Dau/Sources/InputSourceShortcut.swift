@@ -1,15 +1,9 @@
 import Foundation
 
-/// The system shortcut that switches input sources, read (never written, N4) from the
-/// user's preferences so "Typing" can show it as keycaps (D2):
-/// - `com.apple.symbolichotkeys` → `AppleSymbolicHotKeys`, entries 60 ("Select the
-///   previous input source", ⌃Space by default) and 61 ("Select next source in input
-///   menu"); each holds `enabled` and `value.parameters = (character, key code,
-///   modifier flags)`.
-/// - `com.apple.HIToolbox` → `AppleFnUsageType`; 1 means the 🌐/fn key changes the
-///   input source.
-/// Read only, never written (N4); the app is not sandboxed (D37), so no exception is
-/// needed. When nothing can be read the UI keeps a placeholder (N5).
+/// The system shortcut that switches input sources, read (never written, N4) so "Typing"
+/// can show it as keycaps (D2): `AppleSymbolicHotKeys` entries 60 and 61 (previous and next
+/// input source, `value.parameters = (character, key code, modifier flags)`), and
+/// `AppleFnUsageType` 1, the 🌐 key.
 struct InputSourceShortcut: Equatable, Sendable {
     /// Keycaps of the first enabled shortcut, e.g. ["⌃", "Space"]; empty if none.
     var keys: [String]
@@ -24,8 +18,8 @@ struct InputSourceShortcut: Equatable, Sendable {
         /// Known to be off: both entries 60 and 61 are present and disabled, and the 🌐
         /// key is set to something else.
         case none
-        /// Not readable, or entries missing (the system default then applies, which
-        /// Dấu does not guess, N5).
+        /// Not readable, or entries missing: the system default applies, which Dấu does not
+        /// guess (N5).
         case unknown
 
         var shortcut: InputSourceShortcut? {
@@ -34,12 +28,11 @@ struct InputSourceShortcut: Equatable, Sendable {
         }
     }
 
-    /// Reads the current shortcut; `nil` when the preferences cannot be read or set none.
+    /// nil when the preferences cannot be read or set none.
     static func current() -> InputSourceShortcut? {
         read().shortcut
     }
 
-    /// Reads the user's preferences (read only, N4).
     static func read() -> Reading {
         let hotKeys = CFPreferencesCopyAppValue(
             "AppleSymbolicHotKeys" as CFString, "com.apple.symbolichotkeys" as CFString) as? [String: Any]
@@ -60,8 +53,7 @@ struct InputSourceShortcut: Equatable, Sendable {
         return bothOff && fnUsage != nil ? .none : .unknown
     }
 
-    /// The keys as one short string for running text, e.g. "⌃Space" or
-    /// "⌃Space hoặc 🌐".
+    /// The keys as one short string for running text, e.g. "⌃Space or 🌐".
     var inlineText: String {
         let combo = keys.joined()
         switch (combo.isEmpty, globeKey) {

@@ -1,22 +1,16 @@
-// A per-app rule (D5, D13).
-
-/// What Dấu does in one app, identified by bundle ID. A rule always applies (D5),
-/// whether the user added it or it came from the compatibility list.
-///
-/// A rule has one setting, underline or not (D13); there is no start mode per app (D2).
-/// Unknown keys such as the legacy `"mode"` are ignored and dropped on save (D18).
+/// What Dấu does in one app, identified by bundle ID: underline or not (D5, D13), whatever
+/// its `source`.
 public struct AppRule: Sendable, Codable, Equatable, Hashable, Identifiable {
     /// Where the rule comes from.
     public enum Source: String, Sendable, Codable, CaseIterable {
-        /// From the bundled compatibility list (D7, D13); shown with the "Đề xuất" badge.
+        /// From the compatibility list (D13); shown with the "Suggested" chip.
         case suggested
         /// Added by the user.
         case user
     }
 
     public var bundleID: String
-    /// Name to show when the app cannot be found on this Mac (e.g. a suggested rule for
-    /// an app that is not installed). The app's own localized name is preferred.
+    /// Name to show when the app cannot be found on this Mac.
     public var displayName: String?
     /// Use marked text (underlined) instead of replacing in place (D13).
     public var underline: Bool
@@ -40,8 +34,8 @@ public struct AppRule: Sendable, Codable, Equatable, Hashable, Identifiable {
         case bundleID, displayName, underline, source
     }
 
-    /// Lenient like `DauSettings`: only `bundleID` is required; unknown keys (such as the
-    /// old `"mode"`) are ignored.
+    /// Lenient like `DauSettings` (D18): only `bundleID` is required, and unknown keys are
+    /// dropped on save.
     public init(from decoder: any Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         let bundleID = try c.decode(String.self, forKey: .bundleID)

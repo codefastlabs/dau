@@ -2,10 +2,8 @@ import Foundation
 import Testing
 @testable import Dau
 
-// The installer's state machine (D14, D16, D37; docs/internal/research/InputMethodInstall.md sections
-// 1–6) on fake Text Input Sources, a fake process list and fake bundle files: the order
-// of the system calls, read-backs, and failure paths. No test touches the real input
-// sources or ~/Library/Input Methods; the file tests run in a temp folder.
+// The installer (D14, D16, D37) on fakes of every system interface: the order of the system
+// calls, the read-backs and the failure paths. The file tests run in a temp folder.
 
 private let imID = "com.codefastlabs.dau.inputmethod.Dau"
 private let modeID = imID + ".vi"
@@ -21,22 +19,21 @@ final class FakeTextInputSources: TextInputSources {
     var currentID: String?
     var log: [String] = []
     var order: Order?
-    /// `enable` returns this status and changes nothing when false (the macOS 27.0
-    /// report: noErr, mode still off).
+    /// False: `enable` returns its status and changes nothing, as macOS may.
     var enableTakesEffect = true
-    /// Enabling the parent also stores the mode, as on real Dấu (docs/internal/research/InputMethodInstall.md section 1.1, step 3).
+    /// Enabling the parent also stores the mode, as on real Dấu
+    /// (docs/internal/research/InputMethodInstall.md section 1.1).
     var enableCascadesToMode = true
     var enableStatus: OSStatus = noErr
-    /// What `register` makes appear (nothing here; real Dấu shows up after `enable`, with no logout: docs/internal/research/InputMethodInstall.md section 1.1).
+    /// What `register` makes appear; real Dấu shows up only after `enable`.
     var registerAdds: [Source] = []
     var registerStatus: OSStatus = noErr
-    /// Stored-list reads, after `enable` is called, before macOS stores Dấu as enabled by itself (the user
-    /// clicked Allow a bit later). nil: never.
+    /// Stored-list reads after `enable` before macOS stores Dấu as enabled, as when the
+    /// user clicks Allow later; nil: never.
     var storedAfterReads: Int?
     private var storedReads = 0
     private var enableCalled = false
-    /// What macOS has stored as enabled (`com.apple.inputsources`). nil: follows the
-    /// enabled flags. Set to model TIS saying off while the stored entries stay.
+    /// What macOS has stored as enabled; nil follows the enabled flags.
     var stored: Set<String>?
     /// The user clicks "–" in System Settings: Dấu's entries go, stored and listed.
     func userRemovesDau() {

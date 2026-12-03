@@ -1,25 +1,13 @@
 import Foundation
 import notify
 
-/// How the host app asks the running input method to quit (D7, D16, D37): after the
-/// bundle in ~/Library/Input Methods was replaced (upgrade) or before it is moved to the
-/// Trash (uninstall). The host posts a Darwin notification; the input method commits
-/// the word it shows (underline mode) and exits. After an upgrade the host starts the new
-/// bundle itself. No signal to any system process
-/// (`imklaunchagent` and the like are never touched,
-/// docs/internal/research/InputMethodInstall.md section 6).
-///
-/// The name is derived from the input method's bundle ID, which never changes between
-/// versions (D37), so an old input method hears a new host app.
-///
-/// Any process of the user can post a Darwin notification, and it says nothing about the
-/// sender. So the input method quits only when its bundle on disk is no longer the one it
-/// was launched from (`BundleFile`): replaced by an upgrade, or moved to the Trash by an
-/// uninstall (the host app moves it first, then asks). A request out of the blue is
-/// ignored instead of breaking the word being typed every time it is posted.
+/// How the host app asks the running input method to quit after replacing or trashing its
+/// bundle (D16, D37): a Darwin notification named after the bundle ID, so an old input method
+/// hears a new host app. Any process can post one anonymously, so the input method quits only
+/// when `shouldQuit` (docs/internal/research/InputMethodInstall.md section 6).
 public enum InputMethodLifecycle {
-    /// Which file a path points to: inode and modification time of the executable. A
-    /// bundle swapped in by `renamex_np` or moved away no longer matches.
+    /// Which file a path points to: inode and modification time, so a bundle swapped in by
+    /// `renamex_np` or moved away no longer matches.
     public struct BundleFile: Equatable, Sendable {
         let inode: UInt64
         let modified: Int64
@@ -33,8 +21,8 @@ public enum InputMethodLifecycle {
         }
     }
 
-    /// Whether a quit request should be honoured: the executable at launch is no longer
-    /// the one on disk (replaced or gone). Unknown at launch: honour it.
+    /// Whether the executable at launch is no longer the one on disk; true when unknown at
+    /// launch.
     public static func shouldQuit(launchedFrom launch: BundleFile?, now current: BundleFile?) -> Bool {
         guard let launch else { return true }
         return current != launch

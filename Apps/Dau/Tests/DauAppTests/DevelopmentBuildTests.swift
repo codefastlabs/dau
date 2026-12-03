@@ -2,14 +2,8 @@ import Foundation
 import Testing
 @testable import Dau
 
-// D25: the version line. The official build puts its build number in the parentheses (the
-// problem report adds the commit). A development build puts the commit there, then
-// "Debug" on a Debug build, for the app and for the installed input method; "Release" is
-// never shown, nor a line naming the kind of build. Debug is read from the get-task-allow
-// entitlement, as
-// scripts/dev/dau-version.sh does; without a readable signature nothing is claimed (N5).
-// The bundles are minimal .app folders around a copy of /usr/bin/true, signed ad hoc here
-// (or not signed).
+// The version lines of `AppVersion` (D25) for the app and the installed input method, on
+// minimal bundles around a copy of /usr/bin/true, signed ad hoc here or not at all.
 
 private enum Signing { case none, release, debug }
 

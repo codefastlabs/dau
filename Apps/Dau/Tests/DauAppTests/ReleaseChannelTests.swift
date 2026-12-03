@@ -4,11 +4,8 @@ import Testing
 import DauShared
 @testable import Dau
 
-// D7: beta items carry Sparkle's channel `beta`, untagged items are stable. The
-// default is written once, at the first appcast load (no stable item: Beta; one: Stable);
-// afterwards only the user changes it. Sparkle is not linked here: the appcast is the
-// list of item channels its delegate passes on (`SparkleChannelDelegate`), the store an
-// in-memory fake: no test writes the user's preferences. No network, no window on screen.
+// The release channel (D7; `ReleaseChannels`) without Sparkle: an appcast is the list of
+// item channels `SparkleChannelDelegate` passes on, and the store is an in-memory fake.
 
 @MainActor
 final class FakeChannelStore: ReleaseChannelStore {
@@ -151,9 +148,7 @@ struct ReleaseChannelRowTests {
     /// The Updates & Support page with `channels`; the segmented controls on it and
     /// whether the row reported a frame.
     func layout(_ channels: ReleaseChannels) -> (controls: [NSSegmentedControl], row: Bool) {
-        // The page needs a settings model; its store is only read here (nothing is saved,
-        // so no preferences file is made). A fresh suite name each time: never an earlier
-        // run's state, and nothing to delete afterwards.
+        // Only read, so no preferences file is made; a fresh suite never sees an earlier run.
         let suite = "dau.tests.channelrow.\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: suite) ?? .standard
         let model = SettingsModel(store: SettingsStore(defaults: defaults, suiteName: suite))
@@ -209,11 +204,8 @@ struct ReleaseChannelRowTests {
         #expect(control.isEnabled(forSegment: 0) && control.isEnabled(forSegment: 1))
     }
 
-    /// SwiftUI reads the control's binding on
-    /// NSHostingView's asynchronous rendering thread, and a `Binding(get:set:)` made of
-    /// main-actor closures traps there (Swift 6 executor check). A window that is never
-    /// shown renders on the main thread only, so the test reads the row's binding off the
-    /// main thread itself, as that rendering does.
+    /// A window that is never shown renders on the main thread only, so the test reads the
+    /// binding off the main thread itself (`ReleaseChannelRow.body`).
     @Test("the channel binding can be read off the main thread")
     func bindingOffMain() async {
         let channels = ReleaseChannels(store: FakeChannelStore())

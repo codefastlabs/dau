@@ -3,10 +3,8 @@ import Testing
 import Security
 @testable import Dau
 
-// D37: the installed input method must meet a code requirement (Apple-issued certificate,
-// this app's team, the input method's identifier), not merely carry the same Team ID as
-// the app: two ad-hoc signatures both have no Team ID. The binaries are temp copies of
-// /usr/bin/true, signed ad hoc here.
+// The code requirement of `CodeSignature` (D37), on temp copies of /usr/bin/true signed ad
+// hoc here.
 
 /// A temp copy of /usr/bin/true signed ad hoc with `identifier`.
 private func adHocBinary(identifier: String) throws -> (url: URL, folder: URL) {
@@ -71,9 +69,7 @@ struct CodeSignatureTests {
     }
 }
 
-/// D37, "Danh tính phát hành trước": a host signed by another team than the Personal Team
-/// that signed earlier releases takes an input method of that Personal Team for an older
-/// build of itself; any other team still gets the banner.
+/// `InputMethodSigningTeams` (D37, "Danh tính phát hành trước").
 @Suite("Signing teams of the input method (D37)")
 struct InputMethodSigningTeamsTests {
     static let personalTeam = "M58DANM3ZP"

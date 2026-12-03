@@ -2,26 +2,18 @@ import AppKit
 import SwiftUI
 import DauShared
 
-/// Host app: the Settings window, the onboarding window and, on the official
-/// build only, Sparkle's updater (D7, `SparkleUpdater`). The entry point is main.swift.
+/// Host app: the Settings window, the onboarding window and, on the official build only,
+/// Sparkle's updater (D7). The entry point is main.swift.
 ///
-/// The Settings window is the app's main window, so opening Dấu from Finder shows it;
-/// the input menu's "Dấu Settings…" item is meant to open the app the same way. ⌘,
-/// reopens it after it was closed. At launch, while Dấu is not installed or not enabled,
-/// the onboarding window opens instead (`LaunchRouter`); "Help › Setup Guide…" opens it at
-/// any time.
-///
-/// At launch, the owner copy replaces an input method in ~/Library/Input Methods that
-/// differs from the one inside it (D37: `reconcile`); nothing happens when none is
-/// installed, when its signature is wrong, or when this copy is not the owner copy.
+/// The Settings window is the main window, so opening Dấu from Finder shows it; at launch
+/// the onboarding window may open instead (`LaunchRouter`).
 struct DauApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var model = SettingsModel.appGroup()
     @State private var inputSource = InputSourceStatus()
     @State private var onboarding: OnboardingFlow
     @State private var actions: InputMethodActions
-    /// Sparkle, started at launch on the official build only; nil on every other build,
-    /// which has no feed URL or key (D7). Sparkle checks on its own schedule from here.
+    /// Nil on every build but the official one (`SparkleUpdater`).
     @State private var updates: UpdatesModel?
     private let opensOnboarding: Bool
 
@@ -29,7 +21,6 @@ struct DauApp: App {
         // "Report a Problem…" fills in the app used right before Dấu (ReportSheet).
         PreviousAppTracker.shared.start()
         #if DEBUG
-        // `--capture-updates`: the release build's update rows on a fake updater.
         _updates = State(initialValue: DebugCapture.updatesModel ?? SparkleUpdater.startIfConfigured())
         #else
         _updates = State(initialValue: SparkleUpdater.startIfConfigured())
@@ -55,13 +46,12 @@ struct DauApp: App {
         if DebugCapture.onboardingDirectory != nil || DebugCapture.uninstallDirectory != nil
             || DebugCapture.reportDirectory != nil || DebugCapture.updatesDirectory != nil { return }
         #endif
-        // After the launch has gone on: the check validates the whole installed bundle.
+        // After the launch: the check validates the whole installed bundle.
         Task { @MainActor in actions.checkInstalled() }
     }
 
-    /// D37: keep the installed input method equal to the one inside the owner copy. The
-    /// user just opened Dấu (or the updater relaunched it), so no word is being typed
-    /// (D7); the input method still ends its word before it quits (InputMethodLifecycle).
+    /// D37: at launch the user is in Dấu, not typing elsewhere (D7), so the installed input
+    /// method can be replaced (`InputMethodActions.startLaunchReconcile`).
     @MainActor
     private static func reconcileAtLaunch(_ actions: InputMethodActions) {
         #if DEBUG
@@ -73,9 +63,7 @@ struct DauApp: App {
         actions.startLaunchReconcile()
     }
 
-    /// The Settings window's first section: "Typing", or "Updates & Support" for the
-    /// `--capture-report` (its sheet is presented from that page) and `--capture-updates`
-    /// captures.
+    /// "Typing", or "Updates & Support" for the captures that show that page.
     private static var initialSection: SettingsSection {
         #if DEBUG
         if DebugCapture.reportDirectory != nil || DebugCapture.updatesDirectory != nil { return .updates }
@@ -93,12 +81,11 @@ struct DauApp: App {
             || DebugCapture.updatesDirectory != nil
             || DebugCapture.settingsWindowOnly { opens = false }
         if let step = DebugCapture.onboardingStep {
-            // `--onboarding <1|2|3>`: open onboarding at that step.
             flow.forcedStartStep = step
             opens = true
         }
         if DebugCapture.onboardingDirectory != nil {
-            // `--capture-onboarding <dir>`: fixed services, so every step has content.
+            // Fixed services, so every step has content.
             let detector = FakeInputMethodDetector([FakeInputMethodDetector.running("OpenKey", bundleID: "com.tuyenmai.openkey")])
             let fake = FakeInputMethodInstaller(.installed(version: nil))
             DebugCapture.onboardingDetector = detector
@@ -126,8 +113,7 @@ struct DauApp: App {
                 .environment(\.layoutProbe, DebugCapture.probe)
                 #endif
                 .modifier(LaunchRouting(opens: opensOnboarding))
-                // The installed input method's signature, whenever Dấu comes to the
-                // front (TamperedBanner): any process of the user can replace it.
+                // Any process of the user can replace the installed input method.
                 .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
                     DauApp.checkInstalled(actions)
                 }
@@ -137,15 +123,8 @@ struct DauApp: App {
         .windowResizability(.contentSize)
         .commands {
             SettingsCommands()
-            // No `SidebarCommands`: the sidebar is fixed, so the View menu has no
-            // Show/Hide Sidebar (D9).
-            // Edit › Find › Find… (⌘F) for the sidebar search (D9;
-            // `SettingsSplitViewController.performFindPanelAction(_:)`). The system's
-            // built-in group "for searching, editing, and transforming selections of
-            // text" (https://developer.apple.com/documentation/swiftui/texteditingcommands):
-            // the text-editing placement's Find, Spelling and Grammar, Substitutions,
-            // Transformations and Speech submenus
-            // (https://developer.apple.com/documentation/swiftui/commandgroupplacement/textediting).
+            // No `SidebarCommands`: the sidebar is fixed (D9). Edit › Find › Find… reaches the
+            // sidebar search (`SettingsSplitViewController.performFindPanelAction(_:)`).
             TextEditingCommands()
         }
 
@@ -158,17 +137,14 @@ struct DauApp: App {
                 .environment(\.layoutProbe, DebugCapture.probe)
                 #endif
         }
-        // "Hides both the window's title and the backing of the titlebar area"
-        // (https://developer.apple.com/documentation/swiftui/hiddentitlebarwindowstyle):
-        // the mockup has no title text. The title stays set, for the Window menu.
+        // The mockup has no title text; the title stays set for the Window menu.
         .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentSize)
     }
 }
 
-/// Opens the onboarding window instead of Settings at launch when `opens` is true.
-/// SwiftUI opens the first window scene (Settings) by itself; this swaps it on its first
-/// appearance, once per launch.
+/// Swaps the Settings window, which SwiftUI opens first, for the onboarding window once per
+/// launch when `opens` is true.
 struct LaunchRouting: ViewModifier {
     let opens: Bool
     @Environment(\.openWindow) private var openWindow

@@ -2,10 +2,8 @@ import AppKit
 import SwiftUI
 import DauShared
 
-/// "Apps" (mockup "SettingsApps"): "App rules", the stored rules (D5, D13); and
-/// "Suggested", the installed apps of the compatibility list without a rule, each with
-/// "Turn On Underline" (D13: nothing is turned on until the user clicks it).
-/// Search field and + sit in the toolbar, as in the mockup header.
+/// "Apps" (mockup "SettingsApps"): the stored app rules (D5), and the suggested apps of the
+/// compatibility list, turned on only by the user's click (D13).
 struct AppRulesView: View {
     @Environment(SettingsModel.self) private var model
     @State private var query = ""
@@ -13,7 +11,7 @@ struct AppRulesView: View {
     @State private var installedSuggestions = AppDirectory.installedSuggestions(in: .empty)
     @FocusState private var focusedRule: String?
 
-    /// Installed suggested apps without a stored rule (not stored, D13).
+    /// Installed suggested apps without a stored rule.
     private var suggestions: [AppRule] {
         model.settings.suggestions(from: model.compatibility,
                                    isInstalled: installedSuggestions.contains)
@@ -33,7 +31,6 @@ struct AppRulesView: View {
         let visibleSuggestions = matching(suggestions)
         SettingsPage(search: $query, searchPrompt: Text("Search apps"),
                      add: HeaderAdd(label: String(localized: "Add App"), action: { isAdding = true })) {
-            // The page's first row reports as `firstRow`, as on the other pages.
             Section(header: Text("App rules")) {
                 if rules.isEmpty {
                     Text("No app rules yet. Click + to add one.")
@@ -59,8 +56,6 @@ struct AppRulesView: View {
                 }
             }
 
-            // Only while an installed suggested app has no rule (D13); hidden too when
-            // the search matches none of them.
             if !visibleSuggestions.isEmpty {
                 Section {
                     ForEach(visibleSuggestions) { suggestion in
@@ -69,11 +64,7 @@ struct AppRulesView: View {
                         }
                     }
                 } header: {
-                    // The section's description goes under its title, above the card,
-                    // as in System Settings. N5, D13: the label goes only to apps whose
-                    // measurements show in-place replacement still failing,
-                    // where underlining is the right choice; the text says when to choose
-                    // it, not that it always helps.
+                    // N5, D13: says when to choose underline, not that it always helps.
                     SectionHeader(
                         title: Text("Suggested"),
                         description: Text("Text may come out wrong in apps labeled “Suggested” unless underline is on. Choose “Underline” only if an app garbles text as you type."))
@@ -97,9 +88,8 @@ struct AppRulesView: View {
     }
 }
 
-/// One stored rule: icon 24, name, "Suggested" chip when it came from the compatibility
-/// list, underline popup (D5). Removed with the context menu or the Delete key while
-/// focused (the system draws the focus ring).
+/// One stored rule with its underline popup (D5); removed with the context menu or the
+/// Delete key while focused.
 struct AppRuleRow: View {
     @Environment(SettingsModel.self) private var model
     let rule: AppRule
@@ -141,9 +131,8 @@ struct AppRuleRow: View {
     }
 }
 
-/// One suggestion: icon 32, name, a secondary line, and "Turn On Underline", which stores
-/// the rule. The list's per-app notes are for maintainers and are not shown (N5);
-/// every row says the same, as the section description does.
+/// One suggestion with "Turn On Underline", which stores the rule. The list's per-app notes
+/// are for maintainers and are not shown (N5).
 struct SuggestionRow: View {
     let suggestion: AppRule
     let accept: () -> Void
@@ -168,14 +157,9 @@ struct SuggestionRow: View {
     }
 }
 
-/// An app's icon, hidden from VoiceOver (the row reads the name). Sizes as System
-/// Settings shows app icons in its rows (measured on macOS 27.2, 1x display; the icon
-/// art fills about 80% of its frame, Dấu's own icon included):
-/// - `singleLine` 24: a one-line row of an app list with a control, Privacy & Security
-///   › Accessibility (art 20 pt, rows 42 tall);
-/// - `twoLine` 32: an app with a secondary line, General › Login Items & Extensions ›
-///   Background App Activity and Notifications › Application Notifications (art 26 pt,
-///   frame from the card's edge + 10, text 10 after it).
+/// An app's icon, hidden from VoiceOver since the row reads the name. Sizes as System
+/// Settings' app rows, one-line and with a secondary line
+/// (docs/internal/research/SystemSettingsReference.md, "Icon ứng dụng trong hàng").
 struct AppIcon: View {
     static let singleLine: CGFloat = 24
     static let twoLine: CGFloat = 32
@@ -203,8 +187,7 @@ enum AppDirectory {
             .replacingOccurrences(of: ".app", with: "", options: [.anchored, .backwards])
     }
 
-    /// The app's own name if it is installed, else the name stored in the rule, else
-    /// the bundle ID.
+    /// The installed app's name, else the rule's, else the bundle ID.
     static func name(for rule: AppRule) -> String {
         if let url = url(for: rule.bundleID) { return name(at: url) }
         return rule.displayName ?? rule.bundleID

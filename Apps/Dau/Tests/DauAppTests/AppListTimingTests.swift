@@ -3,10 +3,8 @@ import Testing
 import DauShared
 @testable import Dau
 
-// Measurement, not a check (CLAUDE.md "Đo trước khi tối ưu"): how long the "Add App
-// Rule" sheet's app list takes to build on this Mac, stage by stage, with the real
-// folders, bundles and icons (`AddAppRuleSheet.loadApps`, `AppListing.installed`). Off by
-// default (it reads every app on the Mac and prints timings); run with
+// A measurement, not a check: how long the "Add App Rule" sheet's app list takes to build
+// on this Mac, stage by stage, with the real apps. Off by default; run with
 //   DAU_MEASURE_APP_LIST=1 swift test --package-path Apps/Dau/Tests --filter AppListTiming
 // Repetition 1 is the first in this process (Bundle's cache empty); 2 and 3 are warm.
 @MainActor

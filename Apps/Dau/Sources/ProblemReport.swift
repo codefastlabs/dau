@@ -2,13 +2,8 @@ import AppKit
 import DauShared
 import Foundation
 
-/// The content of "Report a Typing Problem" (artboard Report, `ReportSheet`) and the GitHub
-/// issue it opens (D8: reports go only through a prefilled GitHub issue that the user
-/// reviews and sends; Dấu sends nothing itself, N2).
-///
-/// Everything the issue URL carries is on the sheet: the four fields and the "Included"
-/// line. Nothing else goes in it (the sheet says "Only what’s shown here is sent."),
-/// so no bundle ID, no path, no other setting.
+/// The content of "Report a Typing Problem" (`ReportSheet`) and the prefilled GitHub issue it
+/// opens (D8). The issue URL carries only what the sheet shows, as the sheet promises.
 struct ProblemReport: Equatable {
     /// "Problem".
     enum Kind: String, CaseIterable, Identifiable {
@@ -35,14 +30,13 @@ struct ProblemReport: Equatable {
     // "Included":
     /// "macOS 27.2".
     var macOS: String
-    /// `AppVersion.reportVersion` (D25): "Dấu 0.1.0 (6520, a1b2c3d)" on the official build,
-    /// the page's version line ("Dấu 1.0.0 (a1b2c3d)") on a development build.
+    /// `AppVersion.reportVersion`.
     var dauVersion: String
     /// "Telex", "VNI", "Simple Telex".
     var typingMethod: String
     /// The underline rule of the chosen app: "Underline" or "No Underline" (D5, D13).
     var underline: String
-    /// The chosen app's version, when its bundle has one (never made up, N5).
+    /// The chosen app's version, when its bundle has one (N5).
     var appVersion: String?
 
     /// Where the issue is filed, and the issue form it opens
@@ -62,9 +56,8 @@ struct ProblemReport: Equatable {
     /// The issue title: the app and the kind, both shown on the sheet.
     var title: String { "\(app): \(kind.title)" }
 
-    /// The issue form's fields, by their `id` in typing-problem.yml (GitHub fills an issue
-    /// form's fields from URL query parameters named after the field ids). Empty fields
-    /// are left out.
+    /// The non-empty issue form fields, by their `id` in typing-problem.yml, which GitHub
+    /// fills from query parameters of the same names.
     var fields: [(id: String, value: String)] {
         let all: [(String, String?)] = [
             ("app", app),
@@ -82,9 +75,8 @@ struct ProblemReport: Equatable {
         }
     }
 
-    /// The prefilled "new issue" URL. Values are percent-encoded down to RFC 3986's
-    /// unreserved characters: `URLQueryItem` leaves "+" as is, which GitHub reads as a
-    /// space, and "&", "=" or "#" in a field must not cut the query.
+    /// The prefilled "new issue" URL, encoded down to RFC 3986's unreserved characters:
+    /// `URLQueryItem` leaves "+", which GitHub reads as a space.
     func issueURL() -> URL {
         let items = [("template", Self.template), ("title", title)] + fields.map { ($0.id, $0.value) }
         var components = URLComponents(url: Self.newIssueURL, resolvingAgainstBaseURL: false)!
@@ -108,8 +100,7 @@ struct ProblemReport: Equatable {
         return name
     }
 
-    /// The underline rule of `bundleID` as the Apps page names it (D5, D13): no rule means
-    /// no underline.
+    /// The underline rule of `bundleID` as the Apps page names it (D5, D13).
     static func underlineName(_ settings: DauSettings, bundleID: String?) -> String {
         let on = bundleID.flatMap { settings.rule(for: $0)?.underline } ?? false
         return on ? String(localized: "Underline") : String(localized: "No Underline")
@@ -154,17 +145,9 @@ struct ReportedApp: Identifiable, Equatable, Sendable {
     }
 }
 
-/// The app the user was in right before Dấu, to fill "App" (artboard Report: the
-/// field is filled in for the user).
-///
-/// Why this app: people open "Report a Problem…" right after an app typed wrong, by switching to
-/// Dấu from it (its input menu's "Dấu Settings…" or the Dock), so the last other app that
-/// was frontmost is the likely subject. macOS keeps no history of the frontmost app, so
-/// Dấu follows `NSWorkspace.didActivateApplicationNotification` from launch, and takes
-/// the frontmost app at launch (still the one Dấu was opened from). The user can pick
-/// another app in the popup.
-///
-/// Kept in memory only for the sheet: never stored, logged or sent (D8).
+/// The app the user was in right before Dấu, the likely subject of a report, to fill "App".
+/// macOS keeps no history of the frontmost app, so Dấu follows activations from launch. Kept
+/// in memory only (D8).
 @MainActor
 final class PreviousAppTracker {
     static let shared = PreviousAppTracker()

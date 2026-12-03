@@ -4,11 +4,11 @@ import Foundation
 enum SystemUIName: String, CaseIterable, Sendable {
     case systemSettings, general, loginItemsAndExtensions, keyboard, inputSources
     case edit, add, done, allow, dontAllow, logOut, applications, trash, vietnamese
-    /// The "Allow … to enable …?" dialog macOS shows: title (two `%@`: the input method's name twice) and body.
+    /// The "Allow … to enable …?" dialog macOS shows; the title takes the input method's name
+    /// twice.
     case allowDialogTitle, allowDialogBody
-    /// Dấu's own input source as macOS lists it: "Dấu – Vietnamese" on an English Mac,
-    /// "Dấu – Tiếng Việt" on a Vietnamese one (D41). macOS picks the input method's
-    /// localization by the system's languages, so Dấu's text must too, not by the app's.
+    /// Dấu's own input source as macOS lists it, in the system's languages like every name
+    /// here (D41).
     case dauInputSource
 
     /// The name in English: what the macOS strings are keyed by, and the fallback.
@@ -43,24 +43,18 @@ enum SystemUITable: String, CaseIterable, Sendable {
     case dauInputMethod
 }
 
-/// Names of macOS's interface as the user's macOS shows them (D38), for every sentence
-/// that points the user at a place in System Settings: "System Settings › Keyboard ›
-/// Input Sources" on an English Mac, "Cài đặt hệ thống › Bàn phím › Nguồn đầu vào" on a
-/// Vietnamese one. The words come from the system's own tables, not from Dấu's
-/// translation, and follow the system's preferred languages, not this process's (which
-/// can differ, D41): same idea as `LayoutNames`. A name with no entry in any
-/// preferred language is shown in English.
+/// Names of macOS's interface as the user's macOS shows them (D38), read from the system's
+/// own tables in the system's preferred languages, which can differ from this process's
+/// (D41), as `LayoutNames` does. A name found in no preferred language is shown in English.
 ///
-/// The tables are `language → key → value` (the shape of a `.loctable`), found by the
-/// key whose English value is the name's English text (`SystemUIName.english`), or by a
-/// fixed key where the English text lives in the Info.plist (the app's display name).
+/// The tables are `language → key → value` (the shape of a `.loctable`), searched by the key
+/// whose English value is `SystemUIName.english`, or by a fixed key.
 struct SystemUINames: Sendable {
     typealias Table = [String: [String: String]]
 
     let languages: [String]
     let tables: [SystemUITable: Table]
-    /// The name of a language in another one ("Vietnamese" in English, "Tiếng Việt" in
-    /// Vietnamese), for the Input Sources group; nil when unknown.
+    /// The name of a language in another one, for the Input Sources group; nil when unknown.
     let languageName: @Sendable (_ code: String, _ in: String) -> String?
 
     /// Table and lookup rule of each name. `nil` key: match the English text.
@@ -73,8 +67,8 @@ struct SystemUINames: Sendable {
         case .logOut: (.loginWindow, nil)
         case .applications: (.folderNames, nil)
         case .trash: (.finderNames, nil)
-        // Keyed by the input mode ID (D24, never changes: D37), not by the English value:
-        // an older installed input method may name itself differently, and macOS shows that.
+        // By the input mode ID (D24, D37): an older installed input method may name itself
+        // differently, and macOS shows that name.
         case .dauInputSource: (.dauInputMethod, "com.codefastlabs.dau.inputmethod.Dau.vi")
         case .vietnamese: nil
         }
@@ -95,8 +89,7 @@ struct SystemUINames: Sendable {
             for candidate in Self.candidates(language) {
                 if let value = table[candidate]?[key], !value.isEmpty { return value }
             }
-            // English is the base text of the system's strings (no column of its own in some
-            // tables): a first language of English means the English name, not a later language's.
+            // Some tables have no English column: an English language means the English name.
             if Self.candidates(language).last == "en" { return name.english }
         }
         return name.english
@@ -119,21 +112,16 @@ struct SystemUINames: Sendable {
     var done: String { name(.done) }
     var logOut: String { name(.logOut) }
     var vietnamese: String { name(.vietnamese) }
-    /// "Dấu – Vietnamese" / "Dấu – Tiếng Việt", as macOS's Input menu and list show it.
     var dauInputSource: String { name(.dauInputSource) }
-    /// "Allow “Dấu” to enable “Dấu”?" in the user's language.
     func allowDialogTitle(app: String) -> String {
         String(format: name(.allowDialogTitle), app, app)
     }
     var allowDialogBody: String { name(.allowDialogBody) }
-    /// "System Settings › Keyboard".
     var keyboardPath: String { path(.systemSettings, .keyboard) }
-    /// "System Settings › Keyboard › Input Sources".
     var inputSourcesPath: String { path(.systemSettings, .keyboard, .inputSources) }
-    /// "System Settings › General › Login Items & Extensions".
     var loginItemsPath: String { path(.systemSettings, .general, .loginItemsAndExtensions) }
 
-    /// "zh-Hans-CN" → zh_Hans_CN, zh_Hans, zh (`LayoutNames.candidates`).
+    /// `LayoutNames.candidates`.
     static func candidates(_ language: String) -> [String] { LayoutNames.candidates(for: language) }
 
     /// The key whose English value is `english`; tables without an English column
@@ -159,7 +147,7 @@ struct SystemUINames: Sendable {
 
     static let folderNamesDirectory = URL(fileURLWithPath: "/System/Library/CoreServices/SystemFolderLocalizations")
 
-    /// Finder's own strings: one `Localizable.strings` per language, where "Trash" is keyed by its English name.
+    /// Finder's own strings, where "Trash" is keyed by its English name.
     static let finderResources = URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app/Contents/Resources")
 
     /// Reads every table; one that cannot be read is left out (its names come out in English).
@@ -192,8 +180,7 @@ struct SystemUINames: Sendable {
             }
         }
         result[.finderNames] = finder
-        // Dấu's input method: the installed copy is the one macOS lists; before install,
-        // the copy inside the app (same names).
+        // macOS lists the installed copy; before install, the embedded one has the same names.
         let embedded = InputMethodBundleFiles.standardEmbeddedURL
         let installed = InputMethodBundleFiles.standardDirectory.appendingPathComponent(embedded.lastPathComponent)
         let inputMethod = (try? installed.checkResourceIsReachable()) == true ? installed : embedded

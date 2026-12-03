@@ -2,18 +2,9 @@ import AppKit
 import SwiftUI
 import DauShared
 
-/// "Report a Typing Problem" (artboard Report), from "Report a Problem…" on "Updates & Support".
-///
-/// Content from the artboard: the title and the line saying the user reviews the report
-/// and that GitHub issues are public; the hint for an app that cannot select Dấu (log
-/// out once, D37; macOS's own menu name, D38); the fields "App", "Website", "Problem",
-/// "What you typed"; "Included" with exactly what goes along; "Cancel" / "Open on GitHub".
-/// "Open on GitHub" opens the prefilled issue in the browser, where the user reads it
-/// again and sends it: Dấu itself sends nothing (D8, N2; `ProblemReport`).
-///
-/// Built like the add-rule sheet (D9): a header, the content as cards of a grouped
-/// `Form` with the system's rows and controls, and the sheet's own button bar from the
-/// toolbar's cancellation and confirmation placements.
+/// "Report a Typing Problem" (artboard Report): "Open on GitHub" opens the prefilled issue
+/// in the browser, where the user reviews and sends it (D8; `ProblemReport`). Built like
+/// the add-rule sheet (D9).
 struct ReportSheet: View {
     @Environment(SettingsModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -24,11 +15,9 @@ struct ReportSheet: View {
     @State private var kind: ProblemReport.Kind = .missingText
     @State private var example = ""
 
-    /// System Settings' grouped-Form sheet width, as the add-rule sheet.
     static let width: CGFloat = AddAppRuleSheet.width
     static let margin: CGFloat = AddAppRuleSheet.margin
 
-    /// macOS's own names (D38), in the system's language.
     private var ui: SystemUINames { SystemUINames.system() }
 
     private var chosen: ReportedApp? { choices.first { $0.bundleID == appID } }
@@ -94,7 +83,7 @@ struct ReportSheet: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityElement(children: .combine)
-                    // Capture check (h): the footer lies inside the sheet (not cut).
+                    // Capture check (h): the footer is not cut.
                     .layoutProbe("reportIncluded")
                 }
             }
@@ -117,8 +106,7 @@ struct ReportSheet: View {
         .onAppear(perform: loadApps)
     }
 
-    /// The hint's second line. The Apple menu symbol is the SF Symbol `applelogo`, as in
-    /// onboarding (`EnableStep.logOutHint`).
+    /// The hint's second line, drawn as `EnableStep.logOutHint`.
     static func logOutHint(logOut: String) -> Text {
         Text("That app may still keep an old list of input sources. Log out (\(Image(systemName: "applelogo")) › \(logOut)) and log back in once, then try again; quitting and reopening the app isn’t enough. If it still happens, send a report below.")
     }
@@ -127,7 +115,7 @@ struct ReportSheet: View {
     private func loadApps() {
         #if DEBUG
         if DebugCapture.reportDirectory != nil {
-            // `--capture-report`: the artboard's sample, never the user's running apps.
+            // Never the user's running apps.
             let sample = DebugCapture.reportSample
             choices = [sample.app]
             appID = sample.app.bundleID

@@ -1,28 +1,18 @@
-// The compatibility list (D7, D13): apps for which Dấu suggests underlining.
-//
-// The list ships inside the host app as a JSON resource
-// (Apps/Dau/Resources/CompatibilityList.json) and changes with app updates; it is never
-// downloaded separately (D7). The input method never reads the list: underlining only
-// follows the stored rules (D13), and a suggestion only becomes a rule when the user
-// clicks "Bật gạch chân" in Settings.
-
 import Foundation
 
-/// The apps Dấu labels "Đề xuất" on the Apps page (D13). Suggestions are labels only:
-/// every app types without underline until the user turns it on (D13).
+/// The apps Dấu labels "Suggested" on the Apps page (D13), shipped inside the host app and
+/// updated with it (D7). The input method never reads it: underlining follows only the
+/// stored rules (D13).
 ///
-/// Decoding is lenient (D18): unknown keys are ignored, a malformed entry is dropped
-/// without losing the others, and blank bundle IDs are skipped.
+/// Decoding is lenient (D18): a malformed entry is dropped and blank bundle IDs are skipped.
 public struct CompatibilityList: Sendable, Codable, Equatable {
-    /// One app. An app may ship under several bundle IDs (e.g. two editions); rules
-    /// are per bundle ID, so each installed ID gets its own row.
+    /// One app, possibly under several bundle IDs; rules are per bundle ID.
     public struct Entry: Sendable, Codable, Equatable {
         public var bundleIDs: [String]
         /// Name used when the app's own name is not available.
         public var name: String?
-        /// Whether Dấu suggests "Có gạch chân" for this app.
         public var suggestUnderline: Bool
-        /// Maintainers' note (where the entry comes from). Not shown to the user (N5).
+        /// Maintainers' note, never shown (N5).
         public var note: String?
 
         public init(bundleIDs: [String], name: String? = nil, suggestUnderline: Bool = true,
@@ -68,7 +58,6 @@ public struct CompatibilityList: Sendable, Codable, Equatable {
         self.apps = apps
     }
 
-    /// No suggestions.
     public static let empty = CompatibilityList()
 
     private enum CodingKeys: String, CodingKey {
@@ -117,13 +106,9 @@ public struct CompatibilityList: Sendable, Codable, Equatable {
 }
 
 extension DauSettings {
-    /// The rows of "Đề xuất" (D13): the installed suggested apps that have no stored
-    /// rule, in list order. Each row is the rule "Bật gạch chân" would store (underline
-    /// on, source `.suggested`); nothing is stored until the user accepts it.
-    ///
-    /// Any stored rule for the app, user-made or accepted, takes it out of "Đề xuất",
-    /// even when it is set back to "Không gạch chân". Removing the rule brings the
-    /// suggestion back. "Quy tắc riêng" lists `appRules` as stored.
+    /// The rows of "Suggested" (D13): the installed suggested apps with no stored rule of any
+    /// kind, each as the rule "Turn On Underline" would store. Nothing is stored until the
+    /// user accepts it.
     public func suggestions(from list: CompatibilityList,
                             isInstalled: (String) -> Bool) -> [AppRule] {
         list.suggestedBundleIDs.compactMap { id in
@@ -133,9 +118,8 @@ extension DauSettings {
         }
     }
 
-    /// "Bật gạch chân" on a row of `suggestions`: stores the rule with underline on and
-    /// source `.suggested`, at the end of "Quy tắc riêng". D13: this is the only way a
-    /// suggestion turns underline on.
+    /// "Turn On Underline" on a row of `suggestions`, the only way a suggestion turns
+    /// underline on (D13).
     public mutating func acceptSuggestion(_ suggestion: AppRule) {
         var rule = suggestion
         rule.underline = true
@@ -143,9 +127,8 @@ extension DauSettings {
         upsert(rule)
     }
 
-    /// Sets the underline choice of the stored rule for `bundleID`, keeping the rule and
-    /// its source (a suggested rule set to "Không gạch chân" stays a rule). Does nothing
-    /// if there is no stored rule.
+    /// Sets the underline choice of the stored rule for `bundleID`, keeping the rule and its
+    /// source; does nothing without a stored rule.
     public mutating func setUnderline(_ underline: Bool, for bundleID: String) {
         guard var updated = rule(for: bundleID) else { return }
         updated.underline = underline

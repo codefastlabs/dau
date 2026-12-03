@@ -2,18 +2,14 @@ import Foundation
 import Observation
 import SwiftUI
 
-// The update part of "Updates & Support" (D7), without Sparkle: the Sparkle-backed side
-// is SparkleUpdater.swift, left out of the unit-test package, so the choice of build,
-// the page's state, the release channel and the wording are tested without linking Sparkle.
+// The update part of "Updates & Support" (D7) without Sparkle, which only
+// SparkleUpdater.swift imports, so the unit-test package does not link it.
 
-/// Whether this build updates itself (D7): only the official build has an appcast URL and
-/// a public EdDSA key, written into its Info.plist by the "Sparkle keys" phase of
-/// project.yml. Every other build has neither, so Sparkle is never created there and a
-/// development build is never replaced by a build of another team.
+/// Whether this build updates itself (D7): only the official build gets an appcast URL and
+/// a public EdDSA key in its Info.plist (project.yml, "Sparkle keys" phase).
 enum UpdaterConfiguration {
-    /// True when `info` (a bundle's Info.plist) carries both `SUFeedURL` and
-    /// `SUPublicEDKey` as non-empty strings. Both are required: Sparkle refuses an update
-    /// it cannot check against the key, so a feed without one would only fail.
+    /// True when `info` carries an https `SUFeedURL` and a `SUPublicEDKey`; Sparkle refuses an
+    /// update it cannot check against the key.
     static func isConfigured(info: [String: Any]?) -> Bool {
         func value(_ key: String) -> String? {
             guard let text = info?[key] as? String else { return nil }
@@ -36,30 +32,26 @@ protocol UpdaterBackend: AnyObject {
     var canCheckForUpdates: Bool { get }
     var lastUpdateCheckDate: Date? { get }
     var automaticallyChecksForUpdates: Bool { get set }
-    /// "Check for Updates…": Sparkle's own windows show the result (D7).
+    /// Sparkle's own windows show the result.
     func checkForUpdates()
     /// Calls `changed` on the main actor whenever one of the three properties changes.
     func observeChanges(_ changed: @escaping @MainActor @Sendable () -> Void)
-    /// The user picked another release channel: the updater re-reads the allowed channels
-    /// (Sparkle: `resetUpdateCycleAfterShortDelay`, which checks in the background when
-    /// the allowed channels changed since the last check).
+    /// Makes the updater re-read the allowed channels after the user picked another one.
     func allowedChannelsChanged()
 }
 
 // MARK: - Release channel (D7)
 
-/// The release channels of D7. In the appcast a beta item carries Sparkle's channel
-/// `beta`; an item without a channel is a stable release, which every channel sees.
+/// The release channels of D7. In the appcast a beta item carries Sparkle's channel `beta`;
+/// an item without a channel is a stable release, which every channel sees.
 enum ReleaseChannel: String, CaseIterable, Sendable {
     case beta
     case stable
 
-    /// The appcast channel of beta items (`<sparkle:channel>beta</sparkle:channel>`).
     static let betaAppcastChannel = "beta"
 
-    /// What the updater delegate returns from Sparkle's `allowedChannels(for:)`: the
-    /// default channel (untagged, stable items) is always allowed, so Stable is the empty
-    /// set and Beta adds `beta`.
+    /// The answer to Sparkle's `allowedChannels(for:)`, which always adds the default
+    /// (untagged) channel.
     var allowedAppcastChannels: Set<String> {
         switch self {
         case .beta: [Self.betaAppcastChannel]
@@ -68,15 +60,15 @@ enum ReleaseChannel: String, CaseIterable, Sendable {
     }
 }
 
-/// Where the channel and what the last appcast said are kept: the app's own defaults
-/// (`DefaultsReleaseChannelStore`), a fake in tests. nil means "never decided / never read".
+/// Where the channel and what the last appcast said are kept; nil means never decided or
+/// never read.
 @MainActor
 protocol ReleaseChannelStore: AnyObject {
     var channel: ReleaseChannel? { get set }
     var stableReleaseExists: Bool? { get set }
 }
 
-/// The app's defaults (not the App Group: the input method has no use for them, N2).
+/// The app's own defaults, not the App Group: the input method never reads them.
 @MainActor
 final class DefaultsReleaseChannelStore: ReleaseChannelStore {
     static let channelKey = "DauReleaseChannel"
@@ -88,7 +80,7 @@ final class DefaultsReleaseChannelStore: ReleaseChannelStore {
     }
 
     var channel: ReleaseChannel? {
-        // A value this build does not know is as good as none: decided again at the next load.
+        // An unknown value is decided again at the next load.
         get { defaults.string(forKey: Self.channelKey).flatMap(ReleaseChannel.init(rawValue:)) }
         set { defaults.set(newValue?.rawValue, forKey: Self.channelKey) }
     }
@@ -99,28 +91,16 @@ final class DefaultsReleaseChannelStore: ReleaseChannelStore {
     }
 }
 
-/// The release channel (D7): the user's choice, and whether the appcast has a
-/// stable release yet. Both come from the appcast as Sparkle loads it, never from a build
-/// flag: the stable release is the unchanged file of the last beta, built while no
-/// stable release existed.
+/// The release channel (D7) and whether the appcast has a stable release yet, both read
+/// from the appcast: a stable release is the unchanged file of a beta.
 ///
-/// Sparkle 2.10.1 (`SUAppcastDriver.m`, `downloadDriverDidDownloadData:`): after a successful
-/// parse it calls the updater delegate's `updater(_:didFinishLoading:)` with the whole
-/// appcast, unfiltered (every item, every channel), and only then asks
-/// `allowedChannels(for:)` to filter that same appcast. `SPUUpdater` also asks
-/// `allowedChannels(for:)` at the start of each check and in `resetUpdateCycle`, before
-/// any appcast is read, only to compare with the next answer. So:
-/// - The default is written in `appcastLoaded`, the first time an appcast loads: no
-///   stable item, Beta; a stable item, Stable. Afterwards only `choose` changes it; a
-///   stable release appearing later switches nobody (D7).
-/// - Before that first load `allowedAppcastChannels` is the default channel only (the
-///   stable items). That answer is never wrong whatever the call order: it can only hide
-///   a beta for one check, never offer a beta to someone who will be on Stable; and
-///   in 2.10.1's order the first filtering already sees the decided default.
+/// Sparkle 2.10.1 passes the unfiltered appcast to `appcastLoaded` before it filters it
+/// (`SUAppcastDriver.m`). Until that first load `allowedAppcastChannels` is stable only, which
+/// can hide a beta for one check but never offers one to a future Stable user.
 @MainActor
 @Observable
 final class ReleaseChannels {
-    /// nil until the first appcast load (D7: the default depends on the appcast).
+    /// nil until the first appcast load.
     private(set) var channel: ReleaseChannel?
     /// Whether the last appcast loaded had a stable item; nil before the first load.
     private(set) var stableReleaseExists: Bool?
@@ -133,8 +113,8 @@ final class ReleaseChannels {
         stableReleaseExists = store.stableReleaseExists
     }
 
-    /// Sparkle loaded the appcast: `itemChannels` holds each item's `channel` (nil for an
-    /// untagged item, a stable release).
+    /// Records a loaded appcast; `itemChannels` holds each item's channel, nil for a stable
+    /// release. Only the first load sets the channel (D7).
     func appcastLoaded(itemChannels: [String?]) {
         let exists = itemChannels.contains { $0 == nil }
         if stableReleaseExists != exists {
@@ -152,8 +132,7 @@ final class ReleaseChannels {
         channel?.allowedAppcastChannels ?? []
     }
 
-    /// Stable can be picked only once the appcast has a stable release (the segment is
-    /// off before that, docs/internal/UI.md).
+    /// Stable can be picked only once the appcast has a stable release.
     func canChoose(_ choice: ReleaseChannel) -> Bool {
         choice == .beta || stableReleaseExists == true
     }
@@ -175,8 +154,8 @@ final class ReleaseChannels {
 final class UpdatesModel {
     private(set) var canCheck: Bool
     private(set) var lastCheck: Date?
-    /// "Automatically check for updates". Sparkle stores the choice in the app's defaults; its
-    /// default is `SUEnableAutomaticChecks` in Info.plist (D7).
+    /// "Automatically check for updates", stored by Sparkle; the default is
+    /// `SUEnableAutomaticChecks` in Info.plist.
     var automaticChecks: Bool {
         didSet {
             guard automaticChecks != oldValue, backend.automaticallyChecksForUpdates != automaticChecks else { return }
@@ -184,8 +163,7 @@ final class UpdatesModel {
         }
     }
 
-    /// "Release channel" (D7). The same object answers Sparkle's delegate
-    /// (`SparkleUpdaterBackend`), so the page and the updater never disagree.
+    /// Shared with Sparkle's delegate, so the page and the updater never disagree.
     let channels: ReleaseChannels
 
     @ObservationIgnored private let backend: UpdaterBackend
@@ -204,21 +182,19 @@ final class UpdatesModel {
         backend.checkForUpdates()
     }
 
-    /// The selection of "Release channel", for a key-path binding (`$updates.channel` through
-    /// `@Bindable`, as every other Settings row binds). Beta until the first appcast load,
-    /// when the row is not shown anyway. Setting it is `chooseChannel`.
+    /// The selection of "Release channel", for a key-path binding (`ReleaseChannelRow.body`).
+    /// Beta before the first appcast load, when the row is hidden.
     var channel: ReleaseChannel {
         get { channels.channel ?? .beta }
         set { chooseChannel(newValue) }
     }
 
-    /// The user picked a channel in "Release channel".
     func chooseChannel(_ choice: ReleaseChannel) {
         guard channels.choose(choice) else { return }
         backend.allowedChannelsChanged()
     }
 
-    /// Reads the backend again (after a change it reported).
+    /// Reads the backend again after a change it reported.
     func reload() {
         canCheck = backend.canCheckForUpdates
         lastCheck = backend.lastUpdateCheckDate
@@ -227,18 +203,17 @@ final class UpdatesModel {
         }
     }
 
-    /// "Last checked: today at 9:41" (artboard SettingsAbout). Before the first
-    /// check Sparkle has no date: the line says so rather than show a time (N5).
+    /// "Last checked: today at 9:41" (artboard SettingsAbout), or "Not checked yet" before
+    /// Sparkle has a date (N5).
     static func lastCheckLine(_ date: Date?, now: Date = Date(), calendar: Calendar = .current,
                               locale: Locale = .current) -> String {
         guard let date else { return String(localized: "Not checked yet") }
         return String(localized: "Last checked: \(when(date, now: now, calendar: calendar, locale: locale))")
     }
 
-    /// "today at 9:41", "yesterday at 9:41", else the date "at" the time. Built from the
-    /// catalog rather than `DateFormatter.doesRelativeDateFormatting`: the Vietnamese
-    /// relative style puts the time first ("9:41 Hôm nay"), where the catalog's "today
-    /// at %@" puts it last. The date and time themselves follow the user's region (`locale`).
+    /// "today at 9:41", "yesterday at 9:41", else the date "at" the time, in `locale`. Not
+    /// `DateFormatter.doesRelativeDateFormatting`: its Vietnamese style puts the time first
+    /// ("9:41 Hôm nay").
     static func when(_ date: Date, now: Date, calendar: Calendar, locale: Locale) -> String {
         let time = date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: locale, calendar: calendar, timeZone: calendar.timeZone))
         if calendar.isDate(date, inSameDayAs: now) {

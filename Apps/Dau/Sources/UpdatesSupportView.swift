@@ -1,34 +1,24 @@
 import AppKit
 import SwiftUI
 
-/// "Updates & Support" (artboards "SettingsAbout", "SettingsAboutDev").
-///
-/// - The version card. On the official build (an updater exists, `UpdatesModel`, D7) it
-///   has the last check and "Check for Updates…", then the rows "Automatically check for updates"
-///   and "Release channel"; Sparkle's own windows show what a check finds, the download and
-///   the install (D7). A development build has none of these; its card shows the
-///   installed input method's build (D25, D37).
-/// - "Support": "Report a Problem…" (`ReportSheet`, D8) and "Uninstall…" (D16,
-///   `InputMethodActions.confirmUninstall`), then the privacy note.
+/// "Updates & Support" (artboards "SettingsAbout", "SettingsAboutDev"): the version card with
+/// the update rows on the official build (D7) or the installed input method's build on a
+/// development build (D25), then "Support".
 struct UpdatesSupportView: View {
     @Environment(\.inputMethodActions) private var actions
     @Environment(\.updates) private var updates
-    /// The installed input method's line: development builds only (D25, D37), and not in
-    /// the Debug capture of a release build's page (`--capture-updates`).
+    /// Development builds only, and not in `--capture-updates`.
     private static var showsInstalledInputMethod: Bool {
         #if DEBUG
         if DebugCapture.releaseVersionSample != nil { return false }
         #endif
         return AppVersion.isDevelopmentBuild
     }
-    /// The installed input method's build (development builds only): read off the main
-    /// thread when the page appears and after each check of the installed copy
-    /// (`InputMethodActions.installedChecks`: the launch reconcile, "Reinstall", app
-    /// activation), not on every body evaluation. Nothing is shown before the first read
-    /// ends (N5: "not installed" only once that was read).
+    /// The installed input method's build, read off the main thread after each
+    /// `InputMethodActions.installedChecks`; nothing shows before the first read (N5).
     @State private var installed: InstalledRead = .unread
     enum InstalledRead: Equatable { case unread, notInstalled, build(String) }
-    /// "Report a Problem…" shows the sheet; the Debug capture `--capture-report` opens it at once.
+    /// `--capture-report` opens the sheet at once.
     @State private var isReporting = Self.reportAtStart
 
     private static var reportAtStart: Bool {
@@ -43,9 +33,7 @@ struct UpdatesSupportView: View {
         SettingsPage {
             Section {
                 HStack(spacing: 12) {
-                    // System Settings' pane header card (Notifications, Siri: icon,
-                    // title, description) shows its icon 26 pt; Dấu's app icon fills
-                    // about 80% of its frame, so 32 draws it at that size.
+                    // Artwork as large as System Settings' pane header icons (`AppIcon`).
                     Image(nsImage: NSApp.applicationIconImage)
                         .resizable()
                         .frame(width: AppIcon.twoLine, height: AppIcon.twoLine)
@@ -56,9 +44,7 @@ struct UpdatesSupportView: View {
                         if let updates {
                             Subtitle(Text(verbatim: UpdatesModel.lastCheckLine(updates.lastCheck)))
                         }
-                        // D25: no line naming the kind of build; the icon and the commit
-                        // in the version line tell it. A development build shows what the
-                        // installed input method is.
+                        // D25: no line names the kind of build.
                         if Self.showsInstalledInputMethod {
                             switch installed {
                             case .unread: EmptyView()
@@ -70,7 +56,7 @@ struct UpdatesSupportView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityElement(children: .combine)
                     if let updates {
-                        // Sparkle allows one check at a time; the button is off meanwhile.
+                        // Sparkle allows one check at a time.
                         Button("Check for Updates…") { updates.checkForUpdates() }
                             .disabled(!updates.canCheck)
                     }
@@ -80,8 +66,7 @@ struct UpdatesSupportView: View {
                     @Bindable var updates = updates
                     Toggle(isOn: $updates.automaticChecks) {
                         Text("Automatically check for updates")
-                        // D7: when Dấu opens, at most once a day (SUScheduledCheckInterval);
-                        // never installs without asking (SUAllowsAutomaticUpdates false).
+                        // Matches SUScheduledCheckInterval and SUAllowsAutomaticUpdates (D7).
                         Text("When you open Dấu, at most once a day. Dấu asks you before installing.")
                     }
                     .layoutProbe("autoCheck")
@@ -97,9 +82,7 @@ struct UpdatesSupportView: View {
                     Text("Or a word Dấu typed came out wrong. You review the report before it’s sent.")
                 }
                 LabeledContent("Remove Dấu from this Mac") {
-                    // The system's destructive button, enabled and disabled look
-                    // included (D9). macOS 27.2 draws it as a plain push button, text
-                    // not red (measured on macOS 27.2); docs/internal/UI.md follows the system.
+                    // The system's destructive button (D9); macOS 27.2 draws its text not red.
                     Button("Uninstall…", role: .destructive) {
                         actions?.confirmUninstall(in: NSApp.keyWindow)
                     }
@@ -108,8 +91,7 @@ struct UpdatesSupportView: View {
             } header: {
                 Text("Support")
             } footer: {
-                // Wording fixed by docs/internal/UI.md (D8, N2). The page's closing note, after
-                // the last card (a footer, not a section description).
+                // Wording fixed by docs/internal/UI.md (D8, N2).
                 Subtitle(Text("Dấu never sends what you type off your Mac. The input method has no network access; only the updater connects, to download new versions. Open source under the GPLv3 license."))
             }
         }
@@ -120,19 +102,15 @@ struct UpdatesSupportView: View {
             guard Self.showsInstalledInputMethod else { return }
             let url = InputMethodBundleFiles.standard().installedURL
             let build = await Task.detached { AppVersion.installedInputMethodBuild(at: url) }.value
-            // A newer check replaced this task: its read wins, never this older one.
+            // A newer check replaced this task.
             guard !Task.isCancelled else { return }
             installed = build.map(InstalledRead.build) ?? .notInstalled
         }
     }
 }
 
-/// "Release channel" (D7; artboard SettingsAbout, both values of its `stage`): the
-/// system segmented control Beta / Stable at the right of the row, like "Tone mark
-/// placement". Until the appcast has a stable release, Stable is shown but off and the
-/// description says there is none yet. The row appears once an appcast has loaded: before
-/// that Dấu cannot tell which of the two is true (N5). With automatic checks on, Sparkle
-/// checks at the first launch (no last check date yet, SPUUpdater.m 2.10.1).
+/// "Release channel" (D7; artboard SettingsAbout): Beta / Stable, Stable off until the
+/// appcast has a stable release. The row shows only once an appcast has loaded (N5).
 struct ReleaseChannelRow: View {
     let updates: UpdatesModel
 
@@ -140,14 +118,12 @@ struct ReleaseChannelRow: View {
         let channels = updates.channels
         if let stableExists = channels.stableReleaseExists, channels.channel != nil {
             LabeledContent {
-                // `SegmentedPicker`: SwiftUI's `Picker` cannot turn the Stable segment off.
-                // The selection is a key-path binding (`selection(updates)`), as every other
-                // Settings row binds, never `Binding(get:set:)` with closures made here: a
-                // closure formed in this main-actor body is main-actor isolated, and under
-                // Swift 6 it checks its executor when called (SE-0423). SwiftUI may read the
-                // binding while NSHostingView renders asynchronously off the main thread
-                // (it reads the representable's dynamic properties there); the check then
-                // traps (dispatch_assert_queue_fail) when the stage changes under a shown window.
+                // `SegmentedPicker`: SwiftUI's `Picker` cannot turn one segment off.
+                // Settings rows bind through key paths (`selection(updates)`), never
+                // `Binding(get:set:)` with closures made here: such a closure is main-actor
+                // isolated and checks its executor when called (SE-0423), and SwiftUI may
+                // read the binding while NSHostingView renders off the main thread, where
+                // the check traps.
                 SegmentedPicker(String(localized: "Release channel"),
                                 selection: Self.selection(updates),
                                 options: [(.beta, String(localized: "Beta")), (.stable, String(localized: "Stable"))],
@@ -168,9 +144,7 @@ struct ReleaseChannelRow: View {
 }
 
 extension ReleaseChannelRow {
-    /// The control's selection: `$updates.channel` through `@Bindable`, safe to read on
-    /// SwiftUI's rendering thread (see the comment in `body`; `ReleaseChannelRowTests`
-    /// reads it off the main thread).
+    /// The control's selection as a key-path binding (see `body`).
     static func selection(_ updates: UpdatesModel) -> Binding<ReleaseChannel> {
         @Bindable var updates = updates
         return $updates.channel

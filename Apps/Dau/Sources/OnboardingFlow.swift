@@ -1,29 +1,10 @@
 import Foundation
 import Observation
 
-/// The onboarding window's state (D14, docs/internal/UI.md "Onboarding"): which step shows, what
-/// was detected, Dấu's status and the result of the last action. Views only read it and
-/// call its actions; services come in through protocols (`OldInputMethodDetector`,
-/// `InputMethodInstaller`) so tests drive it with fakes.
-///
-/// Before the steps, "Move Dấu to %@" (artboard OnboardingMoveToApplications):
-/// while this copy of Dấu is not the owner copy and no input method is installed (D37).
-/// It only guides: open the Applications folder, quit Dấu. No step has started then.
-///
-/// Steps:
-/// 1. "Turn Off Other Input Methods": only while another Vietnamese input method is running.
-///    Rechecked when the window becomes active; it moves on by itself once none runs,
-///    and skipping is allowed.
-/// 2. "Turn On Dấu": install if needed (the owner copy only, D37), then enable: macOS asks the user to allow it, so the
-///    step waits ("Waiting for you to click %@"), then shows the result read back from Text Input Sources
-///    (N4, N5): enabled → "Dấu Is On"; still off or not listed → "Couldn’t Turn On Dấu" with the
-///    ways around it (retry, add it by hand, one logout, D37). No undo: Dấu cannot
-///    switch itself off, only the user can. While the owner copy finds the installed
-///    input method's signature wrong, the step shows the install error, whose "Reinstall"
-///    reinstalls (artboard OnboardingEnableError; D37): reinstall first, then enable.
-/// 3. "Choose a Typing Method and Try It".
-///
-/// No step has a back button: each one moves forward only.
+/// The onboarding window's state (D14; the steps and screens are in docs/internal/UI.md,
+/// "Onboarding"): which step shows, what was detected, Dấu's status and the result of the
+/// last action. Views only read it and call its actions; services come in through protocols
+/// so tests drive it with fakes.
 @MainActor
 @Observable
 final class OnboardingFlow {
@@ -39,22 +20,18 @@ final class OnboardingFlow {
     /// Other input methods running now (installed but not running ones do not clash).
     private(set) var conflicts: [DetectedInputMethod] = []
     private(set) var status: InputMethodStatus = .unknown
-    /// This copy of Dấu is not the owner copy and no input method is installed (D37):
-    /// the window shows "Move Dấu to %@" instead of the steps. Read again
-    /// with everything else, so it follows the system (the user moved Dấu, or another
-    /// copy installed the input method).
+    /// This copy is not the owner copy and no input method is installed (D37), so the window
+    /// shows "Move Dấu to %@" instead of the steps.
     private(set) var needsMoveToApplications = false
     private(set) var shortcut: InputSourceShortcut.Reading = .unknown
     /// Name of the keyboard layout used for English, e.g. "U.S."; nil if unknown.
     private(set) var englishLayout: String?
-    /// Other Vietnamese input sources enabled in the system (soft note, step 2).
+    /// Other Vietnamese input sources enabled in the system, noted on step 2.
     private(set) var otherSources: [String] = []
     /// `enable()` is running: installing, or waiting for the user to click Allow.
     private(set) var isWorking = false
-    /// This copy is the owner copy and the installed input method's signature is invalid
-    /// or by another team (D37): step 2 shows the install error, whose "Reinstall"
-    /// reinstalls before Dấu can be turned on.
-    /// Read again with everything else; a copy that is not the owner copy never checks.
+    /// The installed input method's signature is invalid or by another team (D37), so step 2
+    /// shows the install error (`readInstalledTampered`).
     private(set) var installedTampered = false
     /// "Reinstall" is running.
     private(set) var isReinstalling = false
@@ -64,8 +41,7 @@ final class OnboardingFlow {
     enum Problem: Equatable, Sendable {
         /// An error: the copy, the signature, the registration…
         case failed
-        /// Nothing stored as enabled after the wait (the dialog did not show, or the user
-        /// declined it).
+        /// Nothing stored as enabled after the wait: no dialog, or the user declined.
         case notEnabled
         /// Text Input Sources does not list Dấu (D37).
         case notListed
@@ -81,9 +57,8 @@ final class OnboardingFlow {
         case done
         /// `notEnabled` or `notListed`: retry, add by hand, log out.
         case notEnabled
-        /// "Couldn’t Install Dấu" (artboard OnboardingEnableError): an install error (copy,
-        /// signature, registration), or the installed input method's signature is wrong
-        /// (D37). Its "Reinstall" is `reinstall()` for every cause.
+        /// "Couldn’t Install Dấu" (artboard OnboardingEnableError), whatever the cause; its
+        /// "Reinstall" is `reinstall()`.
         case error
     }
 
@@ -99,12 +74,12 @@ final class OnboardingFlow {
     }
 
     var failed: Bool { problem != nil }
-    /// "Details" on the error screen (no placeholder, N5): the last error's own
-    /// description, else the signature check's while the installed copy is not Dấu's own.
+    /// "Details" on the error screen (N5): the last error's description, else the signature
+    /// check's.
     var errorDetail: String? {
         failureDetail ?? (installedTampered ? InputMethodInstallerError.invalidSignature.detail : nil)
     }
-    /// The last error's description. Set with `problem == .failed`.
+    /// Set with `problem == .failed`.
     private var failureDetail: String?
     /// Text of the try-it field (step 3).
     var tryText = ""
@@ -118,8 +93,8 @@ final class OnboardingFlow {
     @ObservationIgnored private let openKeyboardSettings: () -> Void
     @ObservationIgnored private let applicationsFolderOpener: @MainActor () -> Void
     @ObservationIgnored private let quitter: @MainActor () -> Void
-    /// The running `enable()` and which call it belongs to: "Try Again" cancels it, and a
-    /// call that was replaced leaves the state alone.
+    /// The running `enable()` and its call number: "Try Again" cancels it, and a replaced call
+    /// leaves the state alone.
     @ObservationIgnored private var enableTask: Task<EnableOutcome, Error>?
     @ObservationIgnored private var attempt = 0
 
@@ -156,8 +131,7 @@ final class OnboardingFlow {
     func refresh() {
         readSystem()
         if step == .oldInputMethods && conflicts.isEmpty { step = .enable }
-        // macOS turned Dấu on (the user allowed it, or added it by hand): the failure no
-        // longer holds.
+        // The user allowed Dấu or added it by hand.
         if status.isEnabled { problem = nil }
     }
 
@@ -177,14 +151,10 @@ final class OnboardingFlow {
         step = .typing
     }
 
-    /// Step 2, "Turn On Dấu" and "Try Again": installs first when nothing is installed, then
-    /// waits for macOS to store Dấu as enabled. A run still waiting is cancelled first
-    /// (the new one makes macOS ask again). A copy that is not the owner copy never
-    /// installs (D37): with nothing installed it shows "Move Dấu to %@" and
-    /// this does nothing; with the input method installed it only enables. While the
-    /// installed input method's signature is wrong nothing is enabled and nothing is
-    /// replaced (D37): the install error shows, and only its "Reinstall" replaces it. An
-    /// `enable()` that finds the wrong signature only now shows that screen too.
+    /// Step 2, "Turn On Dấu" and "Try Again": the owner copy installs first when nothing is
+    /// installed (D37), then waits for macOS to store Dấu as enabled. A run still waiting is
+    /// cancelled, since the new one makes macOS ask again. With a wrong signature nothing is
+    /// enabled or replaced; only `reinstall()` replaces it.
     func enable() async {
         guard step == .enable, !status.isEnabled, !needsMoveToApplications, !isReinstalling,
               !installedTampered else { return }
@@ -202,7 +172,7 @@ final class OnboardingFlow {
         }
         enableTask = task
         let result = await task.result
-        // Replaced by a newer run, or cancelled: not this call's state.
+        // Replaced by a newer run, or cancelled.
         guard mine == attempt else { return }
         enableTask = nil
         isWorking = false
@@ -220,15 +190,10 @@ final class OnboardingFlow {
         if status.isEnabled { problem = nil }
     }
 
-    /// Step 2, "Reinstall" on the install error (artboard OnboardingEnableError; D37), the
-    /// same for every cause: the copy failed, the registration failed, or the installed
-    /// input method's signature is wrong. The owner copy copies its embedded input method
-    /// again (which registers it) and enables nothing: once the installed copy is there
-    /// and genuine, the step shows "Turn On Dấu" ("Turn On Dấu"), and only that click
-    /// enables. Otherwise the install error stays, with the new detail.
-    /// A copy that is not the owner copy copies nothing (D37); the only error it can
-    /// reach is an installed input method that failed to register or enable, so it
-    /// registers and enables that one again (`enable()`).
+    /// Step 2, "Reinstall" on the install error, for every cause. The owner copy copies its
+    /// embedded input method again and enables nothing; only "Turn On Dấu" enables. Another
+    /// copy copies nothing (D37): its only possible error is a failed registration or enable,
+    /// so it runs `enable()` again.
     func reinstall() async {
         guard step == .enable, !isReinstalling, !status.isEnabled, !needsMoveToApplications,
               installedTampered || problem == .failed else { return }
@@ -251,7 +216,7 @@ final class OnboardingFlow {
         status = installer.status()
         installedTampered = readInstalledTampered()
         if installedTampered, problem == nil {
-            // Installed without an error, and still not Dấu's own: say so, never "Turn On Dấu".
+            // Installed without an error, yet still not Dấu's own.
             problem = .failed
             failureDetail = InputMethodInstallerError.invalidSignature.detail
         }
@@ -261,19 +226,17 @@ final class OnboardingFlow {
     /// What the error screen shows under "Details": the error's description.
     nonisolated static func describe(_ error: Error) -> String {
         if let error = error as? InputMethodInstallerError { return error.detail }
-        // Any other error (a file operation): its text is in the system's language, not
-        // Dấu's, so the screen says only where it happened; the log has the error.
+        // A file operation's error text is in the system's language, not Dấu's; the log has it.
         return String(localized: "Something went wrong while copying or registering the input method.")
     }
 
     /// "Open %@" on the "Couldn’t Turn On Dấu" screen (N4: only opens the pane).
     func openSystemSettings() { openKeyboardSettings() }
 
-    /// "Open %@ Folder" on "Move Dấu to %@": shows the folder in
-    /// Finder. Dấu never moves itself.
+    /// "Open %@ Folder" on "Move Dấu to %@"; Dấu never moves itself.
     func openApplicationsFolder() { applicationsFolderOpener() }
 
-    /// "Quit Dấu" on "Move Dấu to %@": a normal quit.
+    /// "Quit Dấu" on "Move Dấu to %@".
     func quit() { quitter() }
 
     private func cancelEnable() {
@@ -303,8 +266,8 @@ final class OnboardingFlow {
         self.step = step
     }
 
-    /// D37: only the owner copy checks, only an installed input method that is not on
-    /// yet (once it is on, the Settings window's banner asks). `status` is read first.
+    /// Only the owner copy checks, and only an installed input method that is not on yet;
+    /// once it is on, the Settings window's banner takes over (D37). Reads `status`.
     private func readInstalledTampered() -> Bool {
         guard case .installed = status, installer.isOwnerCopy else { return false }
         return !installer.installedIsGenuine()
@@ -319,7 +282,7 @@ final class OnboardingFlow {
         needsMoveToApplications = needsMove
         if !isReinstalling {
             let tampered = readInstalledTampered()
-            // No wait for Allow outlives the screen: nothing is enabled while it shows.
+            // Nothing is enabled while the install error shows.
             if tampered && !installedTampered { cancelEnable() }
             installedTampered = tampered
         }
@@ -328,8 +291,8 @@ final class OnboardingFlow {
     }
 }
 
-/// Which window opens at launch (docs/internal/UI.md): onboarding while Dấu is not installed or
-/// not enabled, Settings otherwise. Unknown status opens Settings (nothing is claimed).
+/// Which window opens at launch: onboarding while Dấu is not installed or not enabled,
+/// Settings otherwise, including when the status is unknown (N5).
 enum LaunchRouter {
     static func opensOnboarding(_ status: InputMethodStatus) -> Bool {
         switch status {

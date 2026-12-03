@@ -4,11 +4,8 @@ import Testing
 import DauShared
 @testable import Dau
 
-/// The "Dấu isn’t turned on in your input sources" banner (docs/internal/UI.md "Cửa sổ Cài đặt › Banner", artboards
-/// "SettingsNotEnabled", "SettingsBannerStates"): first on every Settings page while Dấu is
-/// not among the enabled input sources, in each state "Turn On Again" leads to, and absent
-/// otherwise. The real window's split view (`SettingsSplitViewController`) is laid out in
-/// a window that is never shown; the pages' `layoutProbe`s report where each view is.
+/// `NotEnabledBanner` in each state, through the real split view laid out in a window that
+/// is never shown; the pages' `layoutProbe`s report where each view is.
 @MainActor
 @Suite("Not-enabled banner")
 struct NotEnabledBannerTests {
@@ -45,9 +42,8 @@ struct NotEnabledBannerTests {
         return frames
     }
 
-    /// The banner probe `banner` is there and above every other view the page reports
-    /// (the first card, a section header's card, a control): nothing of the page comes
-    /// before it. At least one other view must report, or the order says nothing.
+    /// The banner probe `banner` is above every other view the page reports; at least one
+    /// other view must report, or the order says nothing.
     func expectBannerFirst(_ frames: [String: CGRect], _ banner: String, on section: SettingsSection) {
         let banners = frames.keys.filter { $0.hasPrefix("banner") }
         #expect(banners == [banner], "\(section): banner probes \(banners.sorted())")

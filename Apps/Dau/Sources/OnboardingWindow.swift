@@ -3,10 +3,8 @@ import Carbon
 import SwiftUI
 import DauShared
 
-// The onboarding window (D14, docs/internal/UI.md "Onboarding", mockup artboards
-// "OnboardingMoveToApplications", "OnboardingConflict", "OnboardingEnable", "Onboarding"): a 230 pt sidebar with the app
-// icon, the name and the three steps, and the current step on the right. 720 × 500 pt,
-// no title text. System controls and colors only (D9).
+// The onboarding window (D14; docs/internal/UI.md "Onboarding" and its artboards): a sidebar
+// with the app icon, the name and the three steps, and the current step on the right.
 
 @MainActor
 enum OnboardingScene {
@@ -14,7 +12,7 @@ enum OnboardingScene {
     /// The window, title bar included (mockup).
     static let size = CGSize(width: 720, height: 500)
     /// The hidden title bar still counts as top safe area, and SwiftUI adds it to the
-    /// window's size: the content is laid out below it (32 pt on macOS 27, 28 on earlier versions).
+    /// window's size; its height differs between macOS versions.
     static let titleBarHeight: CGFloat = {
         let content = NSRect(x: 0, y: 0, width: 100, height: 100)
         return NSWindow.frameRect(forContentRect: content, styleMask: [.titled, .closable]).height - content.height
@@ -29,8 +27,7 @@ struct OnboardingWindow: View {
     @Environment(\.controlActiveState) private var activeState
 
     var body: some View {
-        // A plain split, not NavigationSplitView: the steps are not a selectable list,
-        // and the mockup's sidebar runs the full height under the traffic lights.
+        // Not NavigationSplitView: the steps are not a selectable list.
         HStack(spacing: 0) {
             // 229 + the 1 pt divider: the content starts at 230, as in the mockup.
             OnboardingSidebar()
@@ -44,7 +41,7 @@ struct OnboardingWindow: View {
         .frame(width: OnboardingScene.size.width,
                height: OnboardingScene.size.height - OnboardingScene.titleBarHeight)
         .onAppear { flow.start() }
-        // Step 1 is rechecked whenever the user comes back to the window.
+        // Step 1 rechecks whenever the user comes back to the window.
         .onChange(of: activeState) { _, state in
             if state == .key { flow.refresh() }
         }
@@ -207,9 +204,7 @@ struct OnboardingStepView: View {
                 }
             }
         }
-        // No side margin here: `StepLayout` puts it inside the scroll area, so the scroll
-        // bar sits at the window's edge as in System Settings (D9; artboard
-        // OnboardingEnableNotes).
+        // No side margin: `StepLayout` puts it inside the scroll area.
         .padding(.top, OnboardingScene.belowTitleBar(40))
         .padding(.bottom, 28)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -218,15 +213,14 @@ struct OnboardingStepView: View {
     }
 }
 
-/// Title (22 bold), subtitle (13 secondary), content, then the buttons at the bottom
-/// right, as in the artboards. The title, subtitle and content scroll when they are taller
-/// than the window (a long note, a large text size) while the buttons stay in place under a
-/// separator, so nothing can run out of the window or under the buttons.
+/// Title, subtitle, content, then the buttons at the bottom right. Everything but the buttons
+/// scrolls when taller than the window (a long note, a large text size), so nothing runs out
+/// of the window or under the buttons.
 struct StepLayout<Content: View, Buttons: View>: View {
-    /// Names the layout probes (captures): a step leaving the window can still report.
+    /// Names the layout probes, so a step leaving the window can still report.
     let step: OnboardingFlow.Step
-    /// Step 2 swaps whole screens: each names its probes apart (`onbTitle-2.waiting`),
-    /// so a screen that disappears does not clear the frames of the one that replaced it.
+    /// Names step 2's screens' probes apart (`onbTitle-2.waiting`), so a screen that
+    /// disappears does not clear the frames of the one that replaced it.
     var screen: String = ""
     let title: Text
     let subtitle: Text
@@ -256,16 +250,14 @@ struct StepLayout<Content: View, Buttons: View>: View {
                     }
                     content
                 }
-                // The side margin is inside the scroll area: the area reaches the window's
-                // edge and so does its scroll bar (System Settings, D9).
+                // Margin inside the scroll area, so the scroll bar sits at the window's edge (D9).
                 .padding(.horizontal, Self.sideMargin)
                 .frame(maxWidth: .infinity, alignment: .topLeading)
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
             }
             .scrollBounceBehavior(.basedOnSize)
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { viewportHeight = $0 }
-            // The separator shows only when something is scrolled out of sight; it runs the
-            // full width, edge to edge, as in the artboard.
+            // Only when something is scrolled out of sight; edge to edge.
             if contentHeight > viewportHeight + 0.5 {
                 Divider()
                     .layoutProbe("onbDivider-\(step.rawValue)\(screen)")
@@ -300,10 +292,9 @@ struct OnboardingCard<Content: View>: View {
 
 // MARK: Before step 1
 
-/// "Move Dấu to %@" (artboard OnboardingMoveToApplications; D37): this copy of
-/// Dấu is not the owner copy and no input method is installed, so it installs nothing and
-/// says how to get the copy that will. The folder's name is macOS's own (D38). Its probes
-/// are named as a screen of step 1 (`onbTitle-1.move`): it shows before that step.
+/// "Move Dấu to %@" (artboard OnboardingMoveToApplications; D37), for a copy that is not
+/// the owner copy while nothing is installed. Its probes are named as a screen of step 1
+/// (`onbTitle-1.move`), since it shows before that step.
 struct MoveToApplicationsStep: View {
     @Environment(OnboardingFlow.self) private var flow
     private var ui: SystemUINames { SystemUINames.system() }
@@ -434,16 +425,11 @@ struct OtherAppIcon: View {
 
 // MARK: Step 2
 
-/// Step 2 has five screens (docs/internal/UI.md "Onboarding"), one `StepLayout` each: before
-/// "Turn On Dấu" (`OnboardingEnable`, `OnboardingEnableNotes`), waiting for the user to click
-/// Allow (`OnboardingEnableWaiting`), done (`OnboardingEnableDone`,
-/// `OnboardingEnableDoneNoShortcut`), "Couldn’t Turn On Dấu" (`OnboardingEnableFailed`), and an
-/// install error or an installed input method whose signature is wrong
-/// (`OnboardingEnableError`). The first card of each is the `onbCard-2` probe.
+/// Step 2, one `StepLayout` per `OnboardingFlow.EnableScreen` (docs/internal/UI.md
+/// "Onboarding"). The first card of each is the `onbCard-2` probe.
 struct EnableStep: View {
     @Environment(OnboardingFlow.self) private var flow
     @Environment(\.inputMethodActions) private var actions
-    /// macOS's own names (D38), in the system's language.
     private var ui: SystemUINames { SystemUINames.system() }
 
     var body: some View {
@@ -537,9 +523,8 @@ struct EnableStep: View {
         }
     }
 
-    /// D37: one app that still cannot select Dấu is fixed by a fresh login. The menu name
-    /// is macOS's own (D38). The Apple menu symbol is drawn with the SF Symbol `applelogo`
-    /// (macOS 11+), because the private-use glyph U+F8FF is missing from most fonts.
+    /// A fresh login fixes an app that still cannot select Dấu (D37). The Apple menu is the
+    /// SF Symbol `applelogo`: the private-use glyph U+F8FF is missing from most fonts.
     static func logOutHint(logOut: String) -> Text {
         Text("If an app can’t select Dấu yet, log out (\(Image(systemName: "applelogo")) › \(logOut)) and log back in once.")
     }
@@ -592,9 +577,7 @@ struct EnableStep: View {
         }
     }
 
-    // An error while copying, checking the signature or registering; or the installed
-    // input method's signature is wrong (D37: Dấu does not turn that one on, and replaces
-    // it only on this click).
+    // `.error`: any install error, including a wrong signature of the installed copy (D37).
     private var installError: some View {
         StepLayout(step: .enable, screen: ".error", title: Text("Couldn’t Install Dấu"),
                    subtitle: Text("Dấu’s input method on this Mac can’t be used yet: it couldn’t be copied to this Mac, or it was replaced after it was installed.")) {
@@ -604,7 +587,7 @@ struct EnableStep: View {
             }
             .layoutProbe("onbCard-2.error")
             if let detail = flow.errorDetail {
-                // The error's own text, selectable so it can be copied into a report.
+                // Selectable, to copy into a report.
                 VStack(alignment: .leading, spacing: 2) {
                     Hint(Text("Details"))
                     Text(verbatim: detail)
@@ -615,13 +598,10 @@ struct EnableStep: View {
                 .accessibilityElement(children: .combine)
             }
         } buttons: {
-            // Every cause: copy the embedded input method again, enable nothing
-            // (`OnboardingFlow.reinstall`).
             Button("Reinstall") {
                 Task {
                     await flow.reinstall()
-                    // The Settings window's banner reads the same bundle: it follows now,
-                    // not at the next activation.
+                    // The Settings window's banner follows now, not at the next activation.
                     actions?.checkInstalled()
                 }
             }
@@ -681,12 +661,9 @@ struct NumberedLine: View {
     }
 }
 
-/// A small picture of macOS's "Allow … to enable …?" dialog, so the user knows what to
-/// look for. Not a control: hidden from VoiceOver. System colors only (D9); the text is
-/// the dialog's own wording. Drawn like the real dialog at about 0.75 scale (measured on
-/// macOS 27.2, docs/internal/research/InputMethodInstall.md section 2.1; artboards OnboardingEnable*):
-/// no icon, everything left-aligned, the whole body shown, two
-/// equal capsule buttons with "Allow" (the default) blue on the right.
+/// A small picture of macOS's "Allow … to enable …?" dialog in its own wording, so the user
+/// knows what to look for; hidden from VoiceOver. Drawn like the real dialog on macOS 27.2
+/// (docs/internal/research/InputMethodInstall.md section 2.1).
 struct AllowDialogIllustration: View {
     /// The dialog's own words, in the system's language (D38).
     private let ui = SystemUINames.system()
@@ -724,12 +701,8 @@ struct AllowDialogIllustration: View {
     }
 }
 
-/// "Choose Dấu from the Input menu, or press %@ to switch between Dấu and “%@”.":
-/// the real shortcut (N5), as the "Once it’s on" card reads it, drawn as keycaps like the
-/// Settings "Typing" page (`OnboardingEnableDone`). No shortcut set: says so and offers
-/// "Set a Shortcut in %@" (`OnboardingEnableDoneNoShortcut`). A shortcut
-/// that cannot be read: only "Choose Dấu from the Input menu." and the same button, no
-/// claim about the shortcut.
+/// How to choose Dấu, with the real shortcut as keycaps when it can be read (N5; artboards
+/// OnboardingEnableDone, OnboardingEnableDoneNoShortcut).
 struct ChooseDauLine: View {
     let reading: InputSourceShortcut.Reading
     let englishLayout: String?
@@ -765,18 +738,16 @@ struct ChooseDauLine: View {
     }
 }
 
-/// A sentence that names the input-source shortcut, with the shortcut drawn as keycaps
-/// (`ShortcutKeycaps`, the Settings "Typing" page's) where the text names it. The
-/// sentence is localized with `marker` in the shortcut's place, so a translation puts the
-/// keys wherever its word order needs them. VoiceOver reads it as one sentence with the
-/// keys spelled out (`InputSourceShortcut.inlineText`).
+/// A sentence with the input-source shortcut drawn as keycaps at `marker`, so a translation
+/// puts the keys wherever its word order needs them. VoiceOver reads it as one sentence
+/// (`spoken`).
 struct ShortcutSentence: View {
     /// U+FFFC OBJECT REPLACEMENT CHARACTER: stands for the keycaps in the localized text.
     nonisolated static let marker = "\u{FFFC}"
 
     enum Wrap {
-        /// The text before the keys, the keys and the text after them stay three pieces,
-        /// laid side by side (artboard OnboardingEnableDone).
+        /// Text before, keys, text after: three pieces side by side (artboard
+        /// OnboardingEnableDone).
         case pieces
         /// Word by word, as running text (artboard OnboardingNotSelected).
         case words
@@ -788,8 +759,8 @@ struct ShortcutSentence: View {
     var keycaps: Keycap.Size = .regular
     var wrap: Wrap
 
-    /// The text before and after the marker, without the spaces around it, and whether
-    /// a space separates each from the keys (a comma right after them does not).
+    /// The text around the marker, trimmed, and whether a space separated each side from
+    /// the keys.
     struct Parts: Equatable {
         var before: String
         var after: String
@@ -932,8 +903,7 @@ struct InlineFlow: Layout {
 }
 
 /// The input source shortcut row of step 2: the real shortcut as keycaps (D2), never a
-/// guessed one. None set: says so, with a way to System Settings. Not readable: one line
-/// saying so, with the same button and no empty keycap (`OnboardingEnableNotes`).
+/// guessed one (N5; artboards OnboardingEnable, OnboardingEnableNotes).
 struct ShortcutLine: View {
     let reading: InputSourceShortcut.Reading
     let englishLayout: String?
@@ -976,10 +946,9 @@ struct ShortcutLine: View {
     }
 }
 
-/// A small capsule button that opens the Keyboard pane of System Settings (N4: only opens
-/// it), 24 pt tall as in the artboards.
+/// A small capsule button that opens the Keyboard pane of System Settings (N4).
 struct SystemSettingsLinkButton: View {
-    /// Already in the user's language (`String(localized:)`).
+    /// Already localized.
     let title: String
 
     var body: some View {
@@ -990,8 +959,8 @@ struct SystemSettingsLinkButton: View {
     }
 }
 
-/// Soft note under the cards: other Vietnamese input sources are on (D14). Not a block.
-/// The names are macOS's own, in English.
+/// Note under the cards that other Vietnamese input sources are on (D14), named as macOS
+/// names them.
 struct OtherSourcesNote: View {
     let names: [String]
     private let ui = SystemUINames.system()
@@ -1008,9 +977,8 @@ struct OtherSourcesNote: View {
     }
 }
 
-/// The input mode icon, drawn from the same geometry as `scripts/assets/MakeModeIcons.swift`
-/// (22 × 16 pt: a rounded badge with the V cut out). Fill it with even-odd so the V is
-/// a hole, like the template image the menu bar shows.
+/// The input mode icon, from the geometry of `scripts/assets/MakeModeIcons.swift`. Fill it
+/// even-odd so the V is a hole, as in the menu bar's template image.
 struct InputModeBadge: Shape {
     func path(in rect: CGRect) -> Path {
         let sx = rect.width / 22, sy = rect.height / 16
@@ -1077,8 +1045,7 @@ struct TypingStep: View {
             : Hint(Text("Wrong tone mark? Type \(fix.removeKey) to remove it, or the right tone key to change it: \(fix.typed), then \(fix.changeKey), gives \(fix.changed.result).", comment: "Onboarding step 3, Telex. Placeholders: remove key z, word typed (toans), right tone key (f), result (toàn)."))
     }
 
-    /// The field types with the current input source, which is not Dấu yet. The real
-    /// shortcut as small keycaps in the hint (N5; artboard OnboardingNotSelected).
+    /// The hint while Dấu is not the current input source (N5; artboard OnboardingNotSelected).
     @ViewBuilder private var notActive: some View {
         if let shortcut = flow.shortcut.shortcut {
             ShortcutSentence(sentence: Self.notActiveSentence(dauInputSource: ui.dauInputSource),

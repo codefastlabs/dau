@@ -3,10 +3,8 @@ import Testing
 import DauShared
 @testable import Dau
 
-// D7: only a build whose Info.plist has the feed URL and the public key gets an updater;
-// the page follows the updater. D8: the problem report opens a prefilled GitHub issue that
-// carries only what the sheet shows. The views' strings are read from `Bundle.main` (the
-// test runner's), so the tests see the English keys.
+// `UpdaterConfiguration`, `UpdatesModel` (D7) and `ProblemReport` (D8). The views' strings
+// come from the test runner's `Bundle.main`, so the tests see the English keys.
 
 @Suite("Updater choice (D7)")
 struct UpdaterConfigurationTests {

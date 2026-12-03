@@ -3,12 +3,9 @@ import Foundation
 import DauShared
 
 /// Debug only: `Dau --set-typing-method <telex|vni|simpleTelex>` saves the typing method
-/// through the same store the Settings window uses, posts the change notification, prints
-/// one line and exits without opening a window. Used by `scripts/selftest/app-group.sh`
-/// to check, without typing, that the input method hears the change.
-///
-/// Run the built binary directly (not through `open`) so the line reaches the terminal;
-/// the process has the app's real signature and App Group entitlement.
+/// through the Settings window's store, prints one line and exits without a window, for
+/// `scripts/selftest/app-group.sh`. Run the binary directly, not through `open`, so the
+/// line reaches the terminal.
 enum DebugSettingsCommand {
     static let flag = "--set-typing-method"
 
@@ -23,8 +20,7 @@ enum DebugSettingsCommand {
             exit(2)
         }
 
-        // Same choice as SettingsModel.appGroup(): the App Group suite, else the app's
-        // own defaults.
+        // As `SettingsModel.appGroup()` chooses.
         let (store, kind, suite): (SettingsStore, String, String) = {
             if let store = SettingsStore.appGroup(),
                let suite = SettingsStore.appGroupIdentifier() {
@@ -38,9 +34,8 @@ enum DebugSettingsCommand {
         let previous = settings.typingMethod.rawValue
         settings.typingMethod = method
         store.save(settings) // also posts the Darwin notification
-        // Hand the write to cfprefsd before the process exits. Returns false when cfprefsd
-        // refused the write: the value read back below then only comes from this
-        // process's cache and no other process will see it.
+        // Hand the write to cfprefsd before exiting; false means cfprefsd refused it, and
+        // the value read back comes only from this process's cache.
         let synchronized = store.defaults.synchronize()
 
         let readBack = store.load().typingMethod.rawValue
@@ -50,8 +45,8 @@ enum DebugSettingsCommand {
         exit(readBack == method.rawValue ? 0 : 1)
     }
 
-    /// Where the suite's plist lives, as the app sees it, with whether the
-    /// file exists. "unknown" when the App Group container cannot be resolved.
+    /// Where the suite's plist lives and whether it exists; "unknown" when the App Group
+    /// container cannot be resolved.
     private static func plistPath(kind: String, suite: String) -> String {
         let fileManager = FileManager.default
         let url: URL?
@@ -59,7 +54,7 @@ enum DebugSettingsCommand {
             url = fileManager.containerURL(forSecurityApplicationGroupIdentifier: suite)?
                 .appendingPathComponent("Library/Preferences/\(suite).plist")
         } else {
-            // The app's standard suite (not sandboxed since D37: ~/Library/Preferences).
+            // The app is not sandboxed (D37).
             url = URL(fileURLWithPath: NSHomeDirectory())
                 .appendingPathComponent("Library/Preferences/\(suite).plist")
         }

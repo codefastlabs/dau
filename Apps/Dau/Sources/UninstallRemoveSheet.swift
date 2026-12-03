@@ -1,18 +1,12 @@
 import Carbon
 import SwiftUI
 
-/// "Remove Dấu from Your Input Sources": the sheet over the Settings window after "Uninstall"
-/// (D16). macOS lets only the user remove an input source, so it lists what is done
-/// and what the user does, and waits until Dấu is gone from the list; then Dấu stops the
-/// input method and moves it to the Trash (`InputMethodActions.performUninstall`). Built
-/// like the add-rule sheet (D9): the sheet's own button bar from the toolbar's
-/// cancellation and primary placements, no default button (Return must not cancel or
-/// open anything by accident). Names of macOS's own screens come from the system's strings
-/// in the user's macOS language (D38, `SystemUINames`).
+/// "Remove Dấu from Your Input Sources": the sheet that waits while the user removes Dấu,
+/// which only the user can do (D16; `InputMethodActions.performUninstall`). Built like the
+/// add-rule sheet (D9), with no default button, so Return opens nothing by accident.
 struct UninstallRemoveSheet: View {
     let actions: InputMethodActions
     @Environment(\.controlActiveState) private var activeState
-    /// macOS's own names (D38), in the system's language.
     private var ui: SystemUINames { SystemUINames.system() }
 
     static let width: CGFloat = 470
@@ -44,8 +38,7 @@ struct UninstallRemoveSheet: View {
             }
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.updatesFrequently)
-            // Only while Dấu is the selected input source, which can dim "–": it goes away
-            // when the user switches to another keyboard.
+            // Dấu being the selected input source can dim "–".
             if actions.dauIsSelected {
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
                     Image(systemName: "info.circle")
@@ -67,16 +60,15 @@ struct UninstallRemoveSheet: View {
                 Button("Open \(ui.systemSettings)") { actions.showInputSources() }
             }
         }
-        // Read again when the sheet appears, when its window becomes key again and whenever
-        // the selected input source changes, so the hint follows the user's switch.
+        // So the hint follows the user's switch of input source.
         .onAppear { actions.refreshDauIsSelected() }
         .onChange(of: activeState) { _, state in
             if state == .key { actions.refreshDauIsSelected() }
         }
         .onReceive(DistributedNotificationCenter.default().publisher(
             for: Notification.Name(kTISNotifySelectedKeyboardInputSourceChanged as String))) { _ in
-            // The notification can come before this process's input source state has
-            // changed: read now and again shortly after; the wait's poll covers the rest.
+            // The notification can come before this process's state changes
+            // (`InputMethodActions.selectionPollInterval`).
             actions.refreshDauIsSelected()
             Task {
                 try? await Task.sleep(for: .milliseconds(300))

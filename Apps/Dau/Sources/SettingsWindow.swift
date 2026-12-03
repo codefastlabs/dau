@@ -1,20 +1,12 @@
 import AppKit
 import SwiftUI
 
-/// The Settings window, built like System Settings (D9: native components with their
-/// default metrics; numbers in docs/internal/research/SystemSettingsReference.md): a fixed
-/// sidebar, 232 pt wide, with a search field and the four sections, and a grouped `Form`
-/// per section. The toolbar holds the system's own page title (`navigationTitle`, set by
-/// `SettingsDetail`). The mockup only sets the content (sections, rows, copy, order,
-/// icons).
+/// The Settings window, built like System Settings (D9): a fixed sidebar with a search field
+/// and the sections, and a grouped `Form` per section.
 ///
-/// The sidebar cannot be resized or collapsed, as in System Settings (D9). SwiftUI has no
-/// API to lock the sidebar of a
-/// `NavigationSplitView`, so the scene's content is an AppKit split view the app owns
-/// (`SettingsSplitViewController`), wrapped in an `NSViewControllerRepresentable`
-/// (https://developer.apple.com/documentation/swiftui/nsviewcontrollerrepresentable). The
-/// sidebar and the pages stay SwiftUI views, each in an `NSHostingController`; nothing
-/// here reaches into views SwiftUI builds (docs/internal/research/SwiftUIWindowAPI.md, section 1).
+/// SwiftUI has no API to lock the sidebar of a `NavigationSplitView`, so the content is an
+/// AppKit split view the app owns (`SettingsSplitViewController`) whose sidebar and pages
+/// are SwiftUI views (docs/internal/research/SwiftUIWindowAPI.md, section 1).
 struct SettingsWindow: View {
     @State private var state: SettingsWindowState
     @Environment(SettingsModel.self) private var model
@@ -32,41 +24,35 @@ struct SettingsWindow: View {
         SettingsSplitView(state: state, environment: SettingsEnvironment(
             model: model, inputSource: inputSource, actions: actions, layoutProbe: layoutProbe,
             openWindow: openWindow, updates: updates))
-            // The split view reaches the window's top edge, under the toolbar, so the
-            // sidebar runs the full height as in System Settings
-            // (https://developer.apple.com/documentation/swiftui/view/ignoressafearea(_:edges:)).
+            // Under the toolbar to the window's top edge, so the sidebar runs full height.
             .ignoresSafeArea()
-            // "Uninstall…": the sheet that waits for the user to remove Dấu from the input
-            // sources (`InputMethodActions.performUninstall`); closing it cancels the removal.
-            // A key-path binding, not `Binding(get:set:)` (`ReleaseChannelRow.body`).
+            // "Uninstall…" (`InputMethodActions.performUninstall`).
             .sheet(isPresented: Self.uninstallSheetPresented(actions)) {
                 if let actions {
                     UninstallRemoveSheet(actions: actions)
                 }
             }
-            // Fixed width like System Settings' window (740 pt); only the height changes.
+            // Fixed width, flexible height (`SettingsScene.minSize`).
             .frame(minWidth: SettingsScene.minSize.width, maxWidth: SettingsScene.minSize.width,
                    minHeight: SettingsScene.minSize.height, maxHeight: .infinity)
     }
 }
 
-/// What the sidebar and the page share: the section shown and the sidebar's query. One
-/// per window (`SettingsWindow`'s `@State`), observed by both hosting controllers
-/// (https://developer.apple.com/documentation/observation/observable()).
+/// What the sidebar and the page share: the section shown and the sidebar's query, one per
+/// window.
 @MainActor @Observable
 final class SettingsWindowState {
     var section: SettingsSection
     var query = ""
-    /// The sidebar's search field, handed over by `SidebarSearchField` when it makes it,
-    /// for Edit › Find (`SettingsSplitViewController.performFindPanelAction(_:)`).
+    /// The sidebar's search field, for Edit › Find
+    /// (`SettingsSplitViewController.performFindPanelAction(_:)`).
     @ObservationIgnored weak var searchField: NSSearchField?
 
     init(_ section: SettingsSection) {
         self.section = section
     }
 
-    /// The sidebar list's selection, for a key-path binding (`SettingsSidebar`): the list
-    /// never clears the page shown, so a nil selection is ignored.
+    /// The sidebar list's selection; nil is ignored, so the list never clears the page shown.
     var listSelection: SettingsSection? {
         get { section }
         set { if let newValue { section = newValue } }
@@ -76,9 +62,8 @@ final class SettingsWindowState {
         SettingsSection.allCases.filter { $0.matches(query) }
     }
 
-    /// The sidebar search's jump: when the page shown does not match, show the first
-    /// section that does, so the result is visible right away. Nothing matches: the page
-    /// stays (the sidebar shows the system's empty state).
+    /// Shows the first matching section when the page shown does not match the query; with
+    /// no match the page stays.
     func showFirstMatch() {
         let visible = visibleSections
         guard let first = visible.first, !visible.contains(section) else { return }
@@ -86,17 +71,16 @@ final class SettingsWindowState {
     }
 }
 
-/// The scene's environment, passed on to the two hosting controllers. A hosting
-/// controller has its own SwiftUI hierarchy, and Apple documents no inheritance of the
-/// environment into one placed inside a representable, so the window hands over
-/// explicitly what the sidebar and the pages read.
+/// The scene's environment, handed to the two hosting controllers explicitly: Apple
+/// documents no inheritance of the environment into a hosting controller placed inside a
+/// representable.
 struct SettingsEnvironment: ViewModifier {
     let model: SettingsModel
     let inputSource: InputSourceStatus
     let actions: InputMethodActions?
     let layoutProbe: (@MainActor @Sendable (String, CGRect) -> Void)?
-    /// The scene's `openWindow` (read-only in `EnvironmentValues`), under a key of its own.
-    /// Nil only in tests, which have no scene.
+    /// The scene's `openWindow`, passed under `settingsOpenWindow` because the system key is
+    /// read-only. Nil in tests, which have no scene.
     let openWindow: OpenWindowAction?
     /// The official build's updater (D7); nil on every other build and in tests.
     var updates: UpdatesModel? = nil
@@ -113,8 +97,8 @@ struct SettingsEnvironment: ViewModifier {
 }
 
 extension EnvironmentValues {
-    /// The Settings scene's `openWindow`, inside the window's hosting controllers
-    /// (`SettingsEnvironment`). Nil outside the Settings window: use `openWindow`.
+    /// The Settings scene's `openWindow` inside the window's hosting controllers; nil
+    /// outside the Settings window, where `openWindow` works.
     @Entry var settingsOpenWindow: OpenWindowAction?
 }
 
@@ -134,10 +118,8 @@ struct SettingsSplitView: NSViewControllerRepresentable {
     }
 }
 
-/// The window's split view: AppKit's `NSSplitViewController`
-/// (https://developer.apple.com/documentation/appkit/nssplitviewcontroller) with a sidebar
-/// the user cannot collapse or resize, and SwiftUI content in `NSHostingController`s
-/// (https://developer.apple.com/documentation/swiftui/nshostingcontroller).
+/// The window's split view: a sidebar the user cannot collapse or resize (D9), and SwiftUI
+/// content in `NSHostingController`s.
 final class SettingsSplitViewController: NSSplitViewController {
     private let sidebarHost: NSHostingController<SettingsSidebarRoot>
     private let detailHost: NSHostingController<SettingsDetailRoot>
@@ -149,31 +131,17 @@ final class SettingsSplitViewController: NSSplitViewController {
         detailHost = NSHostingController(rootView: detail)
         super.init(nibName: nil, bundle: nil)
 
-        // Which aspects of the window a host manages (`sceneBridgingOptions`, macOS 14,
-        // https://developer.apple.com/documentation/swiftui/nshostingcontroller/scenebridgingoptions):
-        // `.toolbars` "will have its toolbar populated with any items provided to the
-        // toolbar(content:) modifier", `.title` "title and subtitle populated with the
-        // values provided to the navigationTitle(_:) and navigationSubtitle(_:)
-        // modifiers". The default is `.all` only for a window's `contentViewController`,
-        // `[]` otherwise. The page host brings the whole toolbar: the page title and the
-        // Apps page's "+" and search field. The sidebar host brings
-        // nothing: two hosts filling one toolbar has no documented outcome.
+        // `sceneBridgingOptions` is `[]` for a host that is not the window's
+        // `contentViewController`. Only the page host fills the toolbar and title (page
+        // title, the Apps page's "+" and search field): two hosts filling one toolbar has
+        // no documented outcome.
         sidebarHost.sceneBridgingOptions = []
         detailHost.sceneBridgingOptions = [.toolbars, .title]
 
-        // The system sidebar: its material, full height under the full-size content view
-        // (https://developer.apple.com/documentation/appkit/nssplitviewitem/init(sidebarwithviewcontroller:)).
         let sidebarItem = NSSplitViewItem(sidebarWithViewController: sidebarHost)
-        // "determines whether a user interaction can collapse the child view controller"
-        // (https://developer.apple.com/documentation/appkit/nssplitviewitem/cancollapse).
         sidebarItem.canCollapse = false
-        // "determines whether a window resize can collapse"; set after `canCollapse`, which
-        // "for sidebars resets this value"
-        // (https://developer.apple.com/documentation/appkit/nssplitviewitem/cancollapsefromwindowresize).
+        // After `canCollapse`, which resets this value for sidebars.
         sidebarItem.canCollapseFromWindowResize = false
-        // A fixed width, System Settings' sidebar column: minimum = maximum
-        // (https://developer.apple.com/documentation/appkit/nssplitviewitem/minimumthickness,
-        // https://developer.apple.com/documentation/appkit/nssplitviewitem/maximumthickness).
         sidebarItem.minimumThickness = SettingsScene.sidebarWidth
         sidebarItem.maximumThickness = SettingsScene.sidebarWidth
 
@@ -189,12 +157,9 @@ final class SettingsSplitViewController: NSSplitViewController {
         detailHost.rootView = detail
     }
 
-    /// The sidebar's divider has no mouse area, so it shows the normal arrow and cannot
-    /// be dragged, as in System Settings: "Allows the split view controller to modify the
-    /// rectangle where mouse clicks initiate divider dragging"
-    /// (https://developer.apple.com/documentation/appkit/nssplitviewcontroller/splitview(_:effectiverect:fordrawnrect:ofdividerat:)).
-    /// The class reference asks overrides of split view delegate methods to call super
-    /// (https://developer.apple.com/documentation/appkit/nssplitviewcontroller).
+    /// Gives the sidebar's divider no mouse area, so it cannot be dragged and shows the normal
+    /// arrow (D9). The class reference asks overrides of split view delegate methods to call
+    /// super.
     override func splitView(_ splitView: NSSplitView, effectiveRect proposedEffectiveRect: NSRect,
                             forDrawnRect drawnRect: NSRect, ofDividerAt dividerIndex: Int) -> NSRect {
         let rect = super.splitView(splitView, effectiveRect: proposedEffectiveRect, forDrawnRect: drawnRect,
@@ -202,12 +167,8 @@ final class SettingsSplitViewController: NSSplitViewController {
         return dividerIndex == 0 ? .zero : rect
     }
 
-    /// AppKit's own Show/Hide Sidebar action (`toggleSidebar(_:)`,
-    /// https://developer.apple.com/documentation/appkit/nssplitviewcontroller/togglesidebar(_:))
-    /// stays off should any menu item or key send it, and Edit › Find › Find… is on while
-    /// the sidebar has its search field (the other Find items stay off): the controller
-    /// validates its actions
-    /// (https://developer.apple.com/documentation/appkit/nsuserinterfacevalidations).
+    /// Keeps AppKit's `toggleSidebar(_:)` off (D9) and enables only Edit › Find › Find…,
+    /// while the sidebar has its search field.
     override func validateUserInterfaceItem(_ item: any NSValidatedUserInterfaceItem) -> Bool {
         if item.action == #selector(NSSplitViewController.toggleSidebar(_:)) { return false }
         if item.action == #selector(performFindPanelAction(_:)) {
@@ -216,26 +177,17 @@ final class SettingsSplitViewController: NSSplitViewController {
         return super.validateUserInterfaceItem(item)
     }
 
-    /// Menu items ask `validateMenuItem(_:)` when their target implements it
-    /// (https://developer.apple.com/documentation/appkit/nsmenuitemvalidation/validatemenuitem(_:)):
-    /// the same answers as `validateUserInterfaceItem(_:)`.
+    /// Menu items ask this when their target implements it: same answers as
+    /// `validateUserInterfaceItem(_:)`.
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
         validateUserInterfaceItem(menuItem)
     }
 
-    /// Edit › Find › Find… (⌘F; the Find submenu of `TextEditingCommands` in `DauApp`)
-    /// puts the focus in the sidebar's search field (D9). The item travels up the
-    /// responder chain, which runs through this controller from either column, as AppKit's
-    /// find action `performFindPanelAction(_:)` with the tag
-    /// `NSFindPanelAction.showFindPanel`
-    /// (https://developer.apple.com/documentation/appkit/nstextview/performfindpanelaction(_:),
-    /// https://developer.apple.com/documentation/appkit/nsfindpanelaction/showfindpanel).
-    /// SwiftUI does not document which action its Find submenu sends; its binary
-    /// references this selector and not `performTextFinderAction:` (its selector
-    /// references, read in-process on macOS 27.2). run.sh --focus checks the item and ⌘F
-    /// on the real window. The field becomes first responder with `makeFirstResponder(_:)`
-    /// (https://developer.apple.com/documentation/appkit/nswindow/makefirstresponder(_:)).
-    /// A responder nearer the focus that handles Find itself (the Apps page's toolbar
+    /// Edit › Find › Find… (⌘F) puts the focus in the sidebar's search field (D9).
+    ///
+    /// SwiftUI does not document which action its Find submenu sends; its binary references
+    /// this selector with `NSFindPanelAction.showFindPanel`, not `performTextFinderAction:`
+    /// (macOS 27.2). A responder nearer the focus that handles Find itself (the Apps page's
     /// search field) answers first.
     @objc func performFindPanelAction(_ sender: Any?) {
         guard (sender as? NSValidatedUserInterfaceItem)?.tag == Self.showFindPanelTag,
@@ -262,23 +214,14 @@ struct SettingsSidebarRoot: View {
 /// the app's name and version below.
 struct SettingsSidebar: View {
     @Bindable var state: SettingsWindowState
-    /// The list, not the search field, has the focus when the window opens, so its
-    /// selected row shows the accent color (as with the system's sidebar search). The list
-    /// is bound with `focused(_:)`, and setting the binding to true "moves focus to the
-    /// view" (https://developer.apple.com/documentation/swiftui/view/focused(_:),
-    /// https://developer.apple.com/documentation/swiftui/focusstate): it is set when the
-    /// list appears. `defaultFocus(_:_:priority:)` alone does not take inside this hosting
-    /// controller: the real window opens with no focus and a grey selection; set on
-    /// appear, the list becomes the window's first responder in a
-    /// window that is never shown (`swift test` "Settings window shell").
+    /// Focuses the list on appear, so its selected row shows the accent color.
+    /// `defaultFocus(_:_:priority:)` does not take inside this hosting controller: the window
+    /// opens with no focus and a grey selection.
     @FocusState private var listFocused: Bool
 
     var body: some View {
         let visible = state.visibleSections
-        // The list never clears the page shown (`listSelection` ignores nil). A key-path
-        // binding, not `Binding(get:set:)`: closures made in this main-actor body trap
-        // when SwiftUI reads them on its asynchronous rendering thread (Swift 6 executor
-        // check; `ReleaseChannelRow.body`).
+        // A key-path binding (`ReleaseChannelRow.body`).
         List(visible, selection: Self.selection(state)) { section in
             Label {
                 Text(section.title)
@@ -287,39 +230,29 @@ struct SettingsSidebar: View {
             }
             .tag(section)
         }
-        // A plain hosting controller is no sidebar column to SwiftUI: ask for the sidebar
-        // style (https://developer.apple.com/documentation/swiftui/liststyle/sidebar).
+        // A plain hosting controller is no sidebar column to SwiftUI, so ask for the style.
         .listStyle(.sidebar)
         .focused($listFocused)
         .onAppear { listFocused = true }
         .overlay {
-            // No section matches: the system's search empty state in the sidebar. The
-            // page keeps the section shown and its title.
+            // No section matches: the system's search empty state; the page stays.
             if visible.isEmpty {
                 ContentUnavailableView.search(text: state.query.trimmingCharacters(in: .whitespaces))
             }
         }
         .onChange(of: state.query) {
-            // Jump to the first match (`showFirstMatch`).
             state.showFirstMatch()
         }
         .safeAreaInset(edge: .bottom, alignment: .leading) {
-            // Mockup content: the app name and version under the sections.
             Text(verbatim: AppVersion.nameAndVersion)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 20)
                 .padding(.bottom, 14)
         }
-        // The search field at the top of the sidebar, under the toolbar, above the list
-        // (https://developer.apple.com/documentation/swiftui/view/safeareainset(edge:alignment:spacing:content:)).
-        // `searchable(placement: .sidebar)` needs a `NavigationSplitView` sidebar: in this
-        // hosting controller it goes to the toolbar (docs/internal/research/SwiftUIWindowAPI.md,
-        // section 4). The field's height is its own at the large control size (no frame
-        // height), set on the SwiftUI side too
-        // (https://developer.apple.com/documentation/swiftui/view/controlsize(_:)); the
-        // inset is the sidebar's standard 10 pt, no other offset (D9 accepts the 1–2 pt
-        // to System Settings).
+        // Not `searchable(placement: .sidebar)`: it needs a `NavigationSplitView` sidebar and
+        // goes to the toolbar in this hosting controller
+        // (docs/internal/research/SwiftUIWindowAPI.md, section 4). Standard inset only (D9).
         .safeAreaInset(edge: .top, spacing: 0) {
             SidebarSearchField(text: $state.query, prompt: String(localized: "Search"),
                                made: { state.searchField = $0 })
@@ -329,16 +262,12 @@ struct SettingsSidebar: View {
     }
 }
 
-/// The system search field (`NSSearchField`,
-/// https://developer.apple.com/documentation/appkit/nssearchfield) at the large control
-/// size (https://developer.apple.com/documentation/appkit/nscontrol/controlsize), in
-/// SwiftUI (https://developer.apple.com/documentation/swiftui/nsviewrepresentable). The
-/// query follows every edit (`controlTextDidChange(_:)`) and the field's action (its
-/// cancel button).
+/// The system `NSSearchField` at the large control size; the query follows every edit and
+/// the cancel button.
 struct SidebarSearchField: NSViewRepresentable {
     @Binding var text: String
     let prompt: String
-    /// Called with the field once made (Edit › Find needs it).
+    /// Called with the field once made, for Edit › Find.
     var made: (NSSearchField) -> Void = { _ in }
 
     func makeCoordinator() -> Coordinator { Coordinator(text: $text) }
@@ -389,12 +318,8 @@ struct SettingsDetailRoot: View {
     }
 }
 
-/// One section page. Its title is the system's navigation title: on macOS the inline
-/// title of the unified toolbar, and the window's
-/// title in the Window menu, Mission Control and VoiceOver
-/// (https://developer.apple.com/documentation/swiftui/view/navigationtitle(_:)); the HIG
-/// asks a settings window to title itself after the visible pane
-/// (https://developer.apple.com/design/human-interface-guidelines/settings).
+/// One section page, titled with the system's navigation title (D9), which the HIG asks a
+/// settings window to take from the visible pane.
 struct SettingsDetail: View {
     let section: SettingsSection
 
@@ -417,17 +342,14 @@ enum SettingsScene {
     static let defaultSize = CGSize(width: 740, height: 560)
     /// System Settings' sidebar column, fixed (`SettingsSplitViewController`).
     static let sidebarWidth: CGFloat = 232
-    /// The window's width is fixed at System Settings' 740 pt, as System Settings' own
-    /// window is (measured on macOS 27.2: setting another width reads back 740); only the
-    /// height changes. At least 400 pt under the 52 pt toolbar, so the window is at least
-    /// 740 × 452.
+    /// Fixed width, as System Settings' window has (macOS 27.2); `height` is the minimum
+    /// under the toolbar.
     static let minSize = CGSize(width: 740, height: 400)
 }
 
 extension SettingsWindow {
-    /// The uninstall sheet's `isPresented`: `$actions.uninstallSheetPresented` through
-    /// `@Bindable`, never shown without actions. Safe to read on SwiftUI's rendering
-    /// thread (`SettingsBindingTests`).
+    /// The uninstall sheet's `isPresented` as a key-path binding (`ReleaseChannelRow.body`);
+    /// false without actions.
     static func uninstallSheetPresented(_ actions: InputMethodActions?) -> Binding<Bool> {
         guard let actions else { return .constant(false) }
         @Bindable var bindable = actions
@@ -436,8 +358,7 @@ extension SettingsWindow {
 }
 
 extension SettingsSidebar {
-    /// The list's selection: `$state.listSelection` through `@Bindable`. Safe to read on
-    /// SwiftUI's rendering thread (`SettingsBindingTests`).
+    /// The list's selection as a key-path binding (`ReleaseChannelRow.body`).
     static func selection(_ state: SettingsWindowState) -> Binding<SettingsSection?> {
         @Bindable var state = state
         return $state.listSelection

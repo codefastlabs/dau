@@ -3,9 +3,7 @@ import Testing
 import DauShared
 @testable import Dau
 
-/// The onboarding window's state machine (D14, docs/internal/UI.md "Onboarding") on fake
-/// services: which step shows, what the sidebar marks done, enabling (waiting for the
-/// user's Allow, retry, failure; no undo) and which window opens at launch.
+/// `OnboardingFlow` (D14) and `LaunchRouter` on fake services.
 @MainActor
 @Suite("Onboarding flow")
 struct OnboardingFlowTests {
@@ -120,7 +118,7 @@ struct OnboardingFlowTests {
         #expect(opened.count == 0)
         flow.next()
         #expect(flow.step == .enable)
-        // "Open %@" opens the Keyboard pane (N4: only opens it).
+        // "Open %@" only opens the Keyboard pane (N4).
         flow.openSystemSettings()
         #expect(opened.count == 1)
         // The user added Dấu by hand: the window notices and shows step 2 done.

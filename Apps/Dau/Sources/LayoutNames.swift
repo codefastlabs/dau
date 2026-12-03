@@ -1,16 +1,11 @@
 import Foundation
 
-/// Names of keyboard layouts as the macOS menu bar shows them ("U.S." on an English
-/// system), for every place Dấu names a layout to the user (the shortcut lines, the
-/// uninstall messages). `kTISPropertyLocalizedName` cannot be used: it follows the
-/// language of this process, which can differ from the system's (a language chosen for
-/// Dấu alone, or a `-AppleLanguages` argument, D41) and then gives "Mỹ" for the U.S.
-/// layout on an English system (D38).
+/// Names of keyboard layouts as the macOS menu bar shows them (D38).
+/// `kTISPropertyLocalizedName` follows this process's language, which can differ from the
+/// system's (D41), and would give "Mỹ" for the U.S. layout on an English system.
 ///
-/// The names live in the layout bundle's `InfoPlist.loctable` (language → name key →
-/// name), keyed by the layout's ID without "com.apple.keylayout." ("US"). The language is
-/// the system's own preferred language list (`AppleLanguages` of the global domain), not
-/// the process's. No match in any preferred language: the name TIS gave. Read only (N4).
+/// The names come from the layout bundle's `InfoPlist.loctable`, keyed by the layout's ID
+/// without "com.apple.keylayout.", in the system's preferred languages; else TIS's name.
 struct LayoutNames: Sendable {
     /// language ("en", "vi", "pt_BR") → name key ("US") → localized name.
     let table: [String: [String: String]]
@@ -19,8 +14,8 @@ struct LayoutNames: Sendable {
 
     static let sourceIDPrefix = "com.apple.keylayout."
 
-    /// The name to show for the layout `sourceID`; `fallback` (TIS's name) when the table
-    /// has none for the user's languages.
+    /// The name of the layout `sourceID`; `fallback` when the table has none for the user's
+    /// languages.
     func displayName(sourceID: String, fallback: String) -> String {
         guard sourceID.hasPrefix(Self.sourceIDPrefix) else { return fallback }
         let key = String(sourceID.dropFirst(Self.sourceIDPrefix.count))
@@ -49,8 +44,7 @@ struct LayoutNames: Sendable {
     static let layoutBundleTable = URL(fileURLWithPath:
         "/System/Library/Keyboard Layouts/AppleKeyboardLayouts.bundle/Contents/Resources/InfoPlist.loctable")
 
-    /// The system's language list: the global domain, not this process's (whose argument
-    /// or app domain can hold a language of its own, D41).
+    /// The global domain's language list, not this process's (D41).
     static func systemLanguages() -> [String] {
         CFPreferencesCopyValue("AppleLanguages" as CFString, kCFPreferencesAnyApplication,
                                kCFPreferencesCurrentUser, kCFPreferencesAnyHost) as? [String] ?? []
@@ -63,7 +57,7 @@ struct LayoutNames: Sendable {
         else { return [:] }
         var table: [String: [String: String]] = [:]
         for (language, value) in plist {
-            // Some tables hold other kinds of values beside the strings (plural variants): keep the strings.
+            // Some tables also hold plural variants.
             if let entries = value as? [String: Any] { table[language] = entries.compactMapValues { $0 as? String } }
         }
         return table
@@ -72,7 +66,8 @@ struct LayoutNames: Sendable {
     /// Read once: the table does not change while the app runs.
     private static let loadedTable = loadTable()
 
-    /// On the real system. The language list is read at each call (the user may change it).
+    /// On the real system; the language list is read at each call, since the user may change
+    /// it.
     static func system() -> LayoutNames {
         LayoutNames(table: loadedTable, languages: systemLanguages())
     }

@@ -3,9 +3,9 @@ import Observation
 import DauShared
 import os
 
-/// The host app's view of the shared settings. Every change is saved right away to the
-/// App Group suite, which posts the change notification the input method listens to.
-/// Changes made elsewhere (the input method's "Typing method" menu) are reloaded the same way.
+/// The host app's view of the shared settings: every change is saved at once to the App
+/// Group (`SettingsStore`), and changes made elsewhere, such as the input method's menu, are
+/// reloaded.
 @MainActor
 @Observable
 final class SettingsModel {
@@ -17,12 +17,10 @@ final class SettingsModel {
         }
     }
 
-    /// Apps labelled "Suggested" on the Apps page (D13). Bundled with the app and updated
-    /// with it (D7). Not shared with the input method.
+    /// Apps labelled "Suggested" on the Apps page (D13).
     @ObservationIgnored let compatibility: CompatibilityList
     @ObservationIgnored private let store: SettingsStore
-    /// The copy of the App Group in the app's own defaults, refreshed at every load and
-    /// save (D24); nil when the store is not an App Group.
+    /// Refreshed at every load and save; nil when the store is not an App Group.
     @ObservationIgnored private let backup: SettingsBackup?
     @ObservationIgnored private var observer: SettingsChangeObserver?
     @ObservationIgnored private var isReloading = false
@@ -40,10 +38,8 @@ final class SettingsModel {
         }
     }
 
-    /// The App Group store declared in Info.plist, after bringing the settings of a
-    /// previous App Group into it when it is empty (D24). Falls back to the app's own
-    /// defaults when no App Group is available, so Settings stays usable; the input
-    /// method will not see those changes.
+    /// The App Group store, after `SettingsBackup.carryOver`; else the app's own defaults,
+    /// which keep Settings usable though the input method never sees them.
     static func appGroup() -> SettingsModel {
         if let store = SettingsStore.appGroup(), let group = SettingsStore.appGroupIdentifier() {
             let backup = SettingsBackup(defaults: .standard, groupIdentifier: group)

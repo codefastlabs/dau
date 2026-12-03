@@ -4,25 +4,10 @@ import DauShared
 import Security
 import os
 
-// The real `InputMethodInstaller` (D14, D16, D37; docs/internal/research/InputMethodInstall.md
-// sections 1–6). It talks to the system through narrow interfaces, so the order of
-// operations and every failure path are tested with fakes
-// (Apps/Dau/Tests/DauAppTests/InputMethodInstallerTests.swift):
-// - `InputMethodFiles`: the bundle inside the app and the copy in ~/Library/Input Methods;
-// - `TextInputSources`: register, enable, read back;
-// - `InputMethodProcesses`: is the input method running, ask it to quit, start it;
-// - `SystemSettingsControl`: System Settings' Keyboard cache and the System Settings
-//   process (D37, InputMethodInstall.md sections 2 and 5);
-// - `InputSourceCaches`: the input source list cache of every app (D37, InputMethodInstall.md
-//   section 3);
-// - `OwnerCopyCheck`: whether the running copy of Dấu is the owner copy of the installed
-//   input method (D37).
-//
-// N4: install copies Dấu's own files; enable and uninstall run only from a button the
-// user clicked ("Turn On Dấu", "Turn On Again", "Uninstall"); `reconcile` replaces Dấu's own
-// bundle (D7, D37). Only the owner copy copies or replaces the input method (D37). Dấu
-// never selects itself as the input source, and never switches its own input source off:
-// macOS blocks that from an app, the user removes it in System Settings.
+// The real `InputMethodInstaller` (D14, D16, D37, N4; docs/internal/research/InputMethodInstall.md
+// sections 1–6). It reaches the system only through the protocols below, so tests drive
+// every failure path with fakes. Dấu never selects itself as the input source and never
+// switches it off: macOS blocks that from an app.
 
 let installLogger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Dau", category: "install")
 
@@ -53,21 +38,16 @@ protocol InputMethodFiles {
     var isInstalled: Bool { get }
     /// The installed copy's Info.plist, read fresh from disk (no Bundle cache).
     var installed: InputMethodBundleInfo? { get }
-    /// False when an installed copy is there but its signature is invalid or by a team
-    /// other than this app's and the previous release identity's
-    /// (`InputMethodSigningTeams.installed`): replaced or modified after install. True when
-    /// nothing is installed.
+    /// False when the installed copy's signature is invalid or by a team outside
+    /// `InputMethodSigningTeams.installed`; true when nothing is installed.
     var installedIsGenuine: Bool { get }
     /// The installed copy's code directory hash equals the embedded one's at every
     /// architecture (D37). False when either cannot be read.
     var installedMatchesEmbedded: Bool { get }
-    /// Copies the embedded bundle to a staging folder next to the destination, clears
-    /// quarantine, checks the signature, then swaps it in place in one rename (or moves
-    /// it there when nothing is installed).
+    /// Puts the embedded bundle in place in one rename (`InputMethodBundleFiles.stageAndRename`).
     func installEmbedded() throws
-    /// The same, but only ever swaps with an installed bundle that is there at the
-    /// rename: returns false, nothing installed and no staging folder left, when there
-    /// is none. Never installs anew.
+    /// The same, but only swapping with a bundle installed at the rename; false, leaving
+    /// nothing behind, when there is none.
     func replaceInstalledWithEmbedded() throws -> Bool
     func moveInstalledToTrash() throws
 }
@@ -88,11 +68,9 @@ protocol TextInputSources: AnyObject {
     func sources(bundleID: String, includeDisabled: Bool) -> [InputSourceEntry]
     func enable(_ id: String) -> OSStatus
     func current() -> InputSourceEntry?
-    /// The IDs of `bundleID` macOS has stored as enabled (`com.apple.inputsources`
-    /// › `AppleEnabledThirdPartyInputSources`; the parent's entry has no input mode, its
-    /// ID is the bundle ID). This is what the next login enables, and what the user's
-    /// "–" in System Settings removes. The TIS list of this process can disagree with it
-    /// for a while.
+    /// The IDs of `bundleID` macOS has stored as enabled (`AppleEnabledThirdPartyInputSources`;
+    /// the parent's ID is the bundle ID): what the next login enables and the user's "–"
+    /// removes. This process's TIS list can disagree with it for a while.
     func storedEnabledIDs(bundleID: String) -> Set<String>
 }
 
@@ -101,12 +79,10 @@ protocol InputMethodProcesses: AnyObject {
     func isRunning(bundleID: String) -> Bool
     /// Darwin notification the input method exits on (`InputMethodLifecycle`).
     func requestQuit(bundleID: String)
-    /// Last resort when the request is not heard (an input method older than the
-    /// request): ends Dấu's own input method process, nothing else.
+    /// Last resort when the request is not heard: ends Dấu's own input method process only.
     func forceQuit(bundleID: String)
-    /// Starts the input method bundle at `bundleURL` with no window, without the user-launch
-    /// path and without making it a background task of this app; returns once the process
-    /// runs, the request failed or a short wait ran out.
+    /// Starts the input method as the system would (`SystemInputMethodProcesses.launch`);
+    /// returns once the process runs, the request failed or a short wait ran out.
     func launch(bundleURL: URL, bundleID: String) async -> InputMethodLaunch
 }
 
@@ -118,7 +94,7 @@ enum InputMethodLaunch: Equatable, Sendable {
     /// No answer within `SystemInputMethodProcesses.launchTimeout`.
     case timedOut
 
-    /// The word for the log (D8: no more than this and the code).
+    /// The word for the log (D8).
     var word: String {
         switch self {
         case .started: "started"
@@ -128,17 +104,14 @@ enum InputMethodLaunch: Equatable, Sendable {
     }
 }
 
-/// What "Turn On Dấu" and uninstall need from System Settings (D37, docs/internal/research/InputMethodInstall.md
-/// sections 2 and 5): the enable request is only handled when System Settings has to open the
-/// Keyboard extension, and its input source cache must be rebuilt to drop a removed source.
+/// What "Turn On Dấu" and uninstall need from System Settings (D37;
+/// docs/internal/research/InputMethodInstall.md sections 2 and 5).
 @MainActor
 protocol SystemSettingsControl: AnyObject {
-    /// Deletes `com.apple.IntlDataCache.le*` in the user cache folder of System
-    /// Settings' Keyboard extension (uninstall). `failed` counts files that could not be
-    /// removed.
+    /// Deletes the input source cache of System Settings' Keyboard extension.
     func clearKeyboardCache() -> (removed: Int, failed: Int)
     var isRunning: Bool { get }
-    /// Polite request to quit (`terminate()`, never a forced end).
+    /// Asks to quit, never forces.
     func terminate()
 }
 
@@ -150,17 +123,15 @@ struct InputSourceCacheCounts: Equatable, Sendable {
     var stale = 0
     /// Cache files deleted.
     var removed = 0
-    /// Folders that could not be listed, `.kbdx` files that could not be read, cache files
-    /// that could not be removed. Skipped, never an error of the caller.
+    /// Folders, `.kbdx` files or cache files that could not be listed, read or removed;
+    /// skipped, never an error of the caller.
     var failed = 0
 }
 
-/// The input source list caches of every app (D37; docs/internal/research/InputMethodInstall.md section 3).
-/// Each sandboxed app (System Settings' Keyboard
-/// extension too) keeps `com.apple.IntlDataCache.le*` in its own folder of the user cache
-/// folder and uses it as is, even after a relaunch; a missing cache is rebuilt from disk
-/// at the next `TISRegisterInputSource`. The shared cache in the folder's root refreshes
-/// itself and is never touched.
+/// The input source list caches of every app (D37; docs/internal/research/InputMethodInstall.md
+/// section 3). Each sandboxed app keeps `com.apple.IntlDataCache.le*` in its own subfolder of
+/// the user cache folder and uses it as is, even after a relaunch; a missing cache is rebuilt
+/// at the next `TISRegisterInputSource`. The shared cache in the root refreshes itself.
 @MainActor
 protocol InputSourceCaches {
     /// Deletes `com.apple.IntlDataCache.le*` in every immediate subfolder of the user
@@ -196,16 +167,14 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
     private let pause: @MainActor (Duration) async -> Void
     private let openInputSources: @MainActor () -> Void
 
-    /// How long `enable()` waits for macOS to store Dấu as enabled: the user needs time
-    /// to read the "Allow" dialog and click it (D37).
+    /// How long `enable()` waits for the user to read and click the "Allow" dialog.
     var enableTimeout: Duration = .seconds(60)
     /// How long System Settings has to quit on request before `enable()` goes on.
     var settingsQuitTimeout: Duration = .seconds(5)
     /// How long the input method has to quit on request before it is ended.
     var quitTimeout: Duration = .seconds(2)
-    // Poll intervals, not measured: whether `kTISNotifyEnabledKeyboardInputSourcesChanged`
-    // arrives after the stored list is readable is unknown (`InputMethodActions` measured
-    // that it does not for the selection).
+    // Polls, not `kTISNotifyEnabledKeyboardInputSourcesChanged`: whether it arrives after the
+    // stored list is readable is unknown. The intervals are not measured.
     /// How often uninstall looks for the user to have removed Dấu from the input sources.
     var removalPollInterval: Duration = .milliseconds(500)
     /// Interval of the `isRunning` polls in `quitSystemSettings` and `stopInputMethod`.
@@ -253,7 +222,7 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
     var isOwnerCopy: Bool { owner.runningCopyIsOwner }
 
     func install() async throws {
-        // D37: only the owner copy copies the input method, whoever calls.
+        // D37: only the owner copy copies the input method.
         guard owner.runningCopyIsOwner else {
             installLogger.notice("event=install-refused reason=not-owner-copy")
             throw InputMethodInstallerError.notOwnerCopy
@@ -274,25 +243,20 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
     func enable() async throws -> EnableOutcome {
         guard let embedded = files.embedded else { throw InputMethodInstallerError.unavailable }
         guard files.isInstalled else { throw InputMethodInstallerError.failed("not installed") }
-        // D37: Dấu never turns on an input method it knows is not its own, whoever calls;
-        // the user reinstalls first. Before anything is cleared or registered. A copy
-        // that is not the owner copy does not check the installed input method.
+        // D37: never turn on an input method known not to be Dấu's own; only the owner copy
+        // checks.
         if owner.runningCopyIsOwner, !files.installedIsGenuine {
             installLogger.error("event=enable-refused reason=bad-signature")
             return .needsReinstall
         }
         let bundleID = embedded.bundleID, mode = embedded.vietnameseModeID
 
-        // Every app's input source cache goes right before registering: an app keeps a
-        // cache built before Dấu was installed forever, and rebuilds a missing one from
-        // disk at the register below, running or not (D37; System Settings' Keyboard
-        // extension is one of them). As short a gap as possible: an app may rebuild it
-        // in between.
+        // Right before registering, which rebuilds the caches (`InputSourceCaches`): an app may
+        // rebuild one in between (`refreshStaleCaches`).
         let cleared = caches.clearAll()
         installLogger.notice("event=enable-caches-cleared removed=\(cleared.removed) failed=\(cleared.failed)")
 
-        // Always register: harmless, and what makes TIS list a bundle installed in this
-        // session (D37).
+        // Registering makes TIS list a bundle installed in this session (D37).
         let registered = sources.register(files.installedURL)
         installLogger.notice("event=enable-register status=\(registered)")
         guard !sources.sources(bundleID: bundleID, includeDisabled: true).isEmpty else {
@@ -300,8 +264,6 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
             return .notListed
         }
 
-        // "Enabled" is what macOS has stored, not TIS's flag: right after register TIS
-        // reports the mode enabled while the stored list is empty (InputMethodInstall.md section 4).
         if isEnabled(mode, of: bundleID) {
             installLogger.notice("event=enable-already-stored")
             refreshStaleCaches()
@@ -309,19 +271,18 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
         }
 
         // System Settings handles the enable request only when it builds the Keyboard
-        // extension afresh: make it quit (InputMethodInstall.md section 2.1). Its cache went with the others above.
+        // extension afresh (InputMethodInstall.md section 2.1).
         await quitSystemSettings()
 
-        // The parent only; macOS stores the mode with it. TISEnableInputSource sends the
-        // request to System Settings and returns 0 whatever happens next.
+        // The parent only; macOS stores the mode with it.
         let storedBefore = sources.storedEnabledIDs(bundleID: bundleID)
         if !storedBefore.contains(bundleID) {
             let status = sources.enable(bundleID)
             installLogger.notice("event=enable id=\(bundleID, privacy: .public) status=\(status)")
         }
 
-        // The status code proves nothing: wait for the stored entry (N4, N5). The user
-        // may take a while to click Allow; "Try Again" cancels the wait.
+        // TISEnableInputSource returns 0 whatever the user does: wait for the stored entry
+        // (N5). "Try Again" cancels the wait.
         var waited: Duration = .zero
         while true {
             try Task.checkCancellation()
@@ -352,26 +313,21 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
             return .skipped("installed bundle unreadable")
         }
         guard installed.bundleID == embedded.bundleID else {
-            // D37: IDs never change between versions; another identity means another
-            // install, which needs the user (and a logout), not a silent swap.
+            // D37: IDs never change between versions, so this is another install.
             return .skipped("bundle ID \(installed.bundleID)")
         }
-        // D37: a copy with a wrong signature or another team (`InputMethodSigningTeams`) is
-        // never replaced silently; the "Reinstall" banner shows and the user decides.
+        // D37: never replaced silently; the "Reinstall" banner lets the user decide.
         guard files.installedIsGenuine else {
             installLogger.error("event=reconcile-bad-signature")
             return .badSignature
         }
         guard !files.installedMatchesEmbedded else { return .alreadyCurrent }
-        // Swap only: if another process uninstalled the input method since the checks
-        // above (D16), nothing is installed again, stopped or registered (D37: the first
-        // install is the user's).
+        // Swap only: an uninstall since the checks above must not be undone (D16, D37).
         guard try files.replaceInstalledWithEmbedded() else {
             installLogger.notice("event=reconcile-gone")
             return .notInstalled
         }
-        // The old process keeps the old code mapped: ask it to quit, register again
-        // (harmless, keeps TIS current), then start the new bundle if the old one ran.
+        // The old process keeps the old code mapped until it quits.
         let stop = await stopInputMethod(embedded.bundleID)
         let status = sources.register(files.installedURL)
         let launch = await startReplacement(after: stop, bundleID: embedded.bundleID)
@@ -386,8 +342,8 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
 
     func prepareUninstall() async throws {
         guard files.embedded != nil else { throw InputMethodInstallerError.unavailable }
-        // Only opens the list: "–" works for the selected source too, and macOS selects a
-        // keyboard itself when Dấu goes away (measured on macOS 27.2).
+        // Only opens the list: "–" works for the selected source too, and macOS then selects
+        // a keyboard itself (macOS 27.2).
         openInputSources()
         installLogger.notice("event=uninstall-prepared")
     }
@@ -404,8 +360,7 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
     func finishUninstall(deleteSettings: Bool) async throws -> UninstallReport {
         guard let embedded = files.embedded else { throw InputMethodInstallerError.unavailable }
         let bundleID = embedded.bundleID
-        // Only once the user removed Dấu from the list: a bundle gone before that leaves
-        // an entry nobody can remove.
+        // A bundle gone before the user removed Dấu leaves an entry nobody can remove (D16).
         let stored = sources.storedEnabledIDs(bundleID: bundleID)
         guard stored.isEmpty else {
             installLogger.error("event=uninstall-still-stored ids=\(stored.sorted(), privacy: .public)")
@@ -413,27 +368,22 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
         }
         var report = UninstallReport()
 
-        // Move it to the Trash, then stop it: the input method quits only once its
-        // bundle is gone from disk (InputMethodLifecycle), the running process keeps its
-        // code mapped meanwhile.
+        // Trash first: the input method quits only once its bundle is gone
+        // (`InputMethodLifecycle`).
         if files.isInstalled {
             try files.moveInstalledToTrash()
             report.movedToTrash = true
         }
         await stopInputMethod(bundleID)
 
-        // System Settings' input source cache still holds the removed bundle: the "+"
-        // list keeps a row without a name (and TIS keeps listing it) until the cache is
-        // rebuilt, otherwise only a logout rebuilds it. Deleting it makes System Settings rebuild
-        // it at once (D37, docs/internal/research/InputMethodInstall.md section 5.1).
+        // Otherwise System Settings' "+" list keeps a nameless row until a logout (D37;
+        // docs/internal/research/InputMethodInstall.md section 5.1).
         let cache = settings.clearKeyboardCache()
         installLogger.notice("event=uninstall-cache-cleared removed=\(cache.removed) failed=\(cache.failed)")
 
-        // The App Group data, only when asked.
         if deleteSettings {
             report.dataDeleted = deleteSharedData()
         }
-        // What macOS stored, not TIS's flag (it can stay true after the source is gone).
         report.stillEnabled = !sources.storedEnabledIDs(bundleID: bundleID).isEmpty
         installLogger.notice("event=uninstalled stillEnabled=\(report.stillEnabled) dataDeleted=\(report.dataDeleted)")
         return report
@@ -441,20 +391,19 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
 
     // MARK: Helpers
 
-    /// The mode is among the entries macOS stored as enabled (D37, N4): not TIS's flag,
-    /// which is true right after `TISRegisterInputSource`.
+    /// The mode is among the entries macOS stored as enabled. Not TIS's flag: it is true
+    /// right after `TISRegisterInputSource` and can stay true after the source is gone
+    /// (InputMethodInstall.md section 4).
     private func isEnabled(_ mode: String, of bundleID: String) -> Bool {
         sources.storedEnabledIDs(bundleID: bundleID).contains(mode)
     }
 
-    /// One pass once Dấu is enabled (D37): a cache an app rebuilt between the clearing and
-    /// the register may still miss Dấu; such caches go, and one more register makes the
-    /// apps rebuild them. Never throws, never changes the outcome of `enable()`.
+    /// Once Dấu is enabled, removes caches an app rebuilt without Dấu between the clearing and
+    /// the register, and registers once more so they are rebuilt (D37). Never changes the
+    /// outcome of `enable()`.
     ///
-    /// Heuristic on an undocumented format: a cache that lists the input method is taken
-    /// to contain its path, ".../Input Methods/DauInputMethod.app", as UTF-8
-    /// (InputMethodInstall.md section 3.2 found the bundle name in rebuilt caches; the exact
-    /// bytes are not documented and may change).
+    /// Heuristic on an undocumented format: a cache that lists the input method contains its
+    /// path ".../Input Methods/DauInputMethod.app" as UTF-8 (InputMethodInstall.md section 3.2).
     private func refreshStaleCaches() {
         let url = files.installedURL
         let marker = url.deletingLastPathComponent().lastPathComponent + "/" + url.lastPathComponent
@@ -512,11 +461,9 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
         return .stillRunning
     }
 
-    /// Starts the replaced input method when a process of the old one was stopped (D37);
-    /// nil when nothing was started.
-    ///
-    /// Otherwise macOS starts it only when a key arrives, and the keys typed while it
-    /// starts reach the app raw (docs/internal/research/IMKCapabilities.md section 4.5).
+    /// Starts the replaced input method when a process of the old one was stopped; nil when
+    /// nothing was started. Otherwise macOS starts it at the next key, and the keys typed
+    /// meanwhile reach the app raw (docs/internal/research/IMKCapabilities.md section 4.5).
     private func startReplacement(after stop: InputMethodStop, bundleID: String) async -> InputMethodLaunch? {
         guard stop == .stopped else { return nil }
         let launch = await processes.launch(bundleURL: files.installedURL, bundleID: bundleID)
@@ -533,20 +480,12 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
 struct InputMethodBundleFiles: InputMethodFiles {
     let embeddedURL: URL
     let directory: URL
-    /// Signature check of the staged copy (default: `CodeSignature.isValidAndSameTeam`, a code
-    /// requirement: Apple-issued certificate, this app's team, the input method's identifier).
     var verifyStaged: (URL) -> Bool = CodeSignature.isValidAndSameTeam
-    /// Signature check of the installed copy (default: `CodeSignature.isDauInputMethod`, the
-    /// same requirement, which also takes the previous release identity, D37).
     var verifyInstalled: (URL) -> Bool = CodeSignature.isDauInputMethod
-    /// The code directory hashes of a bundle, every architecture; nil when unreadable.
     var codeHashes: (URL) -> CodeHashes? = CodeSignature.codeHashes
-    /// Default: the user's Trash (`FileManager.trashItem`).
     var trash: (URL) throws -> Void = { try FileManager.default.trashItem(at: $0, resultingItemURL: nil) }
 
-    /// The input method inside this app.
     nonisolated static let standardEmbeddedURL = Bundle.main.bundleURL.appendingPathComponent("Contents/Library/Input Methods/DauInputMethod.app")
-    /// The user's Input Methods folder.
     nonisolated static let standardDirectory = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Input Methods")
 
     static func standard() -> InputMethodBundleFiles {
@@ -587,9 +526,9 @@ struct InputMethodBundleFiles: InputMethodFiles {
         try stageAndRename(swapOnly: true)
     }
 
-    /// Stages the embedded bundle and puts it at `installedURL`. `swapOnly`: only by
-    /// swapping with a bundle that is there; false when there is none. Otherwise a
-    /// missing destination gets the staged copy. True when the embedded bundle is in place.
+    /// Copies the embedded bundle to a hidden staging folder, clears quarantine, checks the
+    /// signature and renames it to `installedURL`. True when the embedded bundle is in place;
+    /// with `swapOnly`, false when no bundle was there to swap with.
     private func stageAndRename(swapOnly: Bool) throws -> Bool {
         let fm = FileManager.default
         guard (try? embeddedURL.checkResourceIsReachable()) == true else {
@@ -607,16 +546,14 @@ struct InputMethodBundleFiles: InputMethodFiles {
         try fm.copyItem(at: embeddedURL, to: staging)
         Quarantine.clear(staging)
         guard verifyStaged(staging) else { throw InputMethodInstallerError.invalidSignature }
-        // One atomic swap: the running process never sees half a bundle. The old bundle
-        // ends up at `staging` and is removed by the defer above. The rename itself says
-        // whether the destination is there (ENOENT), so nothing can slip in between a
-        // check and the rename.
+        // One atomic swap, so the running process never sees half a bundle; the old bundle
+        // lands at `staging`. The rename itself tells whether the destination exists
+        // (ENOENT), so nothing slips in between a check and the rename.
         if renamex_np(staging.path, installedURL.path, UInt32(RENAME_SWAP)) == 0 { return true }
         let swapError = errno
         guard swapError == ENOENT else {
             throw InputMethodInstallerError.failed("swap errno \(swapError)")
         }
-        // The destination is gone (the staged copy is still there: the defer removes it).
         guard !swapOnly else { return false }
         guard renamex_np(staging.path, installedURL.path, UInt32(RENAME_EXCL)) == 0 else {
             throw InputMethodInstallerError.failed("rename errno \(errno)")
@@ -649,14 +586,12 @@ enum Quarantine {
 
 /// The signing teams whose input method is Dấu's own, for a host app of `hostTeamID` (D37).
 struct InputMethodSigningTeams: Equatable, Sendable {
-    /// The Personal Team that signed releases before the switch to Developer ID (D6). A
-    /// host of another team takes an input method of this team for an older build of
-    /// itself (D37, "Danh tính phát hành trước").
+    /// The Personal Team of earlier releases (D6), still taken as Dấu's own (D37, "Danh tính
+    /// phát hành trước").
     static let previousReleaseTeamID = "M58DANM3ZP"
 
     let hostTeamID: String
 
-    /// The copy the app stages is its own embedded input method: the host's team only.
     var staged: [String] { [hostTeamID] }
 
     /// An installed input method may also be the previous release identity's.
@@ -667,16 +602,15 @@ struct InputMethodSigningTeams: Equatable, Sendable {
 
 /// Code signature checks of the input method before it is installed.
 enum CodeSignature {
-    /// Valid signature (all architectures, nested code) that chains to Apple, signed by
-    /// this app's team, with the input method's identifier (D37). A requirement, not a
-    /// comparison of two Team IDs: two ad-hoc signatures both have no Team ID, and a team's
-    /// other code (another app of the same team) has another identifier.
+    /// Valid signature chaining to Apple, by this app's team, with the input method's
+    /// identifier (D37). A requirement rather than a Team ID comparison: two ad-hoc signatures
+    /// both lack a Team ID.
     static func isValidAndSameTeam(_ url: URL) -> Bool {
         isValid(url, signedByOneOf: \.staged)
     }
 
-    /// The same requirement, with the teams of `InputMethodSigningTeams.installed`: the
-    /// check of the input method already in ~/Library/Input Methods.
+    /// The same requirement for the installed input method, with the teams of
+    /// `InputMethodSigningTeams.installed`.
     static func isDauInputMethod(_ url: URL) -> Bool {
         isValid(url, signedByOneOf: \.installed)
     }
@@ -691,9 +625,8 @@ enum CodeSignature {
                                                          teamIDs: teams(InputMethodSigningTeams(hostTeamID: host))))
     }
 
-    /// The requirement an input method must meet: Apple-issued certificate (Developer ID
-    /// or Apple Development), leaf certificate of one of `teamIDs`, `identifier`. nil when
-    /// there is no team or a value cannot be quoted safely.
+    /// The code requirement text; nil when there is no team or a value cannot be quoted
+    /// safely.
     static func requirementText(identifier: String, teamIDs: [String]) -> String? {
         let allowed = Set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-_")
         func quotable(_ value: String) -> Bool { !value.isEmpty && value.allSatisfy(allowed.contains) }
@@ -703,9 +636,8 @@ enum CodeSignature {
         return "anchor apple generic and identifier \"\(identifier)\" and \(team)"
     }
 
-    /// Whether the bundle at `url` is signed with get-task-allow: a Debug build (D8: Release
-    /// never has it, scripts/dev/install-app.sh checks). Read from the signature, not
-    /// validated. nil when there is no readable signature: nothing is claimed (N5).
+    /// Whether the bundle at `url` is signed with get-task-allow, i.e. a Debug build (D8);
+    /// nil when the signature is unreadable (N5). Not validated.
     static func hasGetTaskAllow(_ url: URL) -> Bool? {
         var code: SecStaticCode?
         var raw: CFDictionary?
@@ -717,8 +649,7 @@ enum CodeSignature {
         return entitlements?["com.apple.security.get-task-allow"] as? Bool == true
     }
 
-    /// `url` is validly signed (all architectures, nested code, strict) and meets
-    /// `requirement`; false when there is no requirement.
+    /// `url` is validly signed and meets `requirement`; false when there is no requirement.
     static func isValid(_ url: URL, requirement text: String?) -> Bool {
         var code: SecStaticCode?
         var requirement: SecRequirement?
@@ -734,10 +665,8 @@ enum CodeSignature {
         return status == errSecSuccess
     }
 
-    /// The code directory hash (cdhash) of every architecture slice of the bundle at
-    /// `url` (D37). nil when the bundle, its executable or one slice's signature cannot be
-    /// read (not signed): nothing is claimed about such a bundle. The hash is read, the
-    /// signature is not validated here (`isValidAndSameTeam` and `isDauInputMethod` do that).
+    /// The cdhash of every architecture slice of the bundle at `url` (D37); nil when any of
+    /// them cannot be read. Not validated.
     static func codeHashes(of url: URL) -> CodeHashes? {
         guard let slices = MachOSlices.read(bundle: url), !slices.isEmpty else { return nil }
         var hashes: CodeHashes = [:]
@@ -756,8 +685,7 @@ enum CodeSignature {
         return hashes
     }
 
-    /// The same code at every architecture: the same slices, each with the same hash.
-    /// Nothing to compare is not the same.
+    /// The same slices, each with the same hash; empty is never the same.
     static func sameCode(_ a: CodeHashes, _ b: CodeHashes) -> Bool {
         !a.isEmpty && a == b
     }
@@ -835,12 +763,9 @@ enum MachOSlices {
 
 // MARK: - Owner copy
 
-/// The owner copy of the installed input method (D37): the bundle with Dấu's bundle ID
-/// directly inside the first of `directories` that holds one (/Applications, then
-/// ~/Applications). Found by bundle ID, never by file name. The running copy is the owner
-/// when its code directory hashes equal that bundle's at every architecture; the path it
-/// runs from is never looked at (D37: macOS may run an app from a random path).
-/// Directories and the hash readers are parameters so tests run on a temp folder.
+/// The owner copy of the installed input method (D37): the bundle with Dấu's bundle ID in the
+/// first of `directories` that holds one. The running copy is the owner when its code hashes
+/// match; its own path is never used, since macOS may run an app from a random path.
 struct ApplicationsOwnerCopy: OwnerCopyCheck {
     let bundleID: String
     let directories: [URL]
@@ -857,13 +782,12 @@ struct ApplicationsOwnerCopy: OwnerCopyCheck {
     static func standard() -> ApplicationsOwnerCopy {
         ApplicationsOwnerCopy(bundleID: Bundle.main.bundleIdentifier ?? "",
                               directories: standardDirectories,
-                              // Reads the running copy's own bundle on disk to get every
-                              // architecture; where that bundle sits decides nothing.
+                              // Every architecture, read from the bundle on disk.
                               runningHashes: { CodeSignature.codeHashes(of: Bundle.main.bundleURL) })
     }
 
-    /// The bundles with `bundleID` directly inside the first directory that has one, by
-    /// name. Usually one; two copies in the same folder are both candidates.
+    /// The bundles with `bundleID` directly inside the first directory that has one, sorted
+    /// by name.
     func candidates() -> [URL] {
         guard !bundleID.isEmpty else { return [] }
         let fm = FileManager.default
@@ -929,8 +853,7 @@ final class SystemTextInputSources: TextInputSources {
         Self.readStoredEnabledIDs(bundleID: bundleID)
     }
 
-    /// Also used by the banner (`InputSourceStatus.query`), so every "is Dấu on" answer
-    /// comes from the same place.
+    /// Shared with `InputSourceStatus.query`, so every "is Dấu on" answer comes from here.
     nonisolated static func readStoredEnabledIDs(bundleID: String) -> Set<String> {
         let domain = "com.apple.inputsources" as CFString
         CFPreferencesAppSynchronize(domain)
@@ -981,27 +904,17 @@ final class SystemInputMethodProcesses: InputMethodProcesses {
         }
     }
 
-    /// How long `launch(bundleURL:bundleID:)` waits for the input method process.
-    /// `Dau --reconcile-input-method` exits right after the replace, so the wait keeps the
-    /// process alive until the input method runs, and never holds it longer than this.
+    /// How long `launch(bundleURL:bundleID:)` waits; it keeps `Dau --reconcile-input-method`
+    /// alive until the input method runs.
     static let launchTimeout: Duration = .seconds(3)
 
-    /// The tool that asks LaunchServices to start the input method on its own behalf.
     static let openTool = URL(fileURLWithPath: "/usr/bin/open")
 
-    /// Starts the input method through `open`, not `NSWorkspace`.
-    ///
-    /// macOS 27 counts a background-only app that an app starts through LaunchServices as a
-    /// background task of that app: Dấu.app gets a "background tasks" item and stays in the
-    /// Dock with "Stop Running in Background" after it quits. `open` is a tool, not an app,
-    /// so no app owns the input method, as when the system starts it. `NSWorkspace` has no
-    /// option to launch without that owner (docs/internal/research/InputMethodInstall.md
-    /// section 6).
-    /// With no process running, `open` sends no Apple event, so the input method takes this
-    /// for a system launch (`LaunchOrigin`).
-    ///
-    /// `open` exits once LaunchServices has taken the request, before the process runs, so
-    /// the answer is `.started` only when the process shows in `runningApplications`.
+    /// Starts the input method through `open` and answers `.started` once the process shows
+    /// in `runningApplications`, since `open` exits before it runs. Through `NSWorkspace`,
+    /// macOS 27 would keep Dấu.app in the Dock as the owner of a background task
+    /// (docs/internal/research/InputMethodInstall.md section 6); `open` sends no Apple event,
+    /// so the input method takes it for a system launch (`LaunchOrigin`).
     func launch(bundleURL: URL, bundleID: String) async -> InputMethodLaunch {
         let open = Process()
         open.executableURL = Self.openTool
@@ -1107,7 +1020,7 @@ struct UserInputSourceCaches: InputSourceCaches {
     static let prefix = "com.apple.IntlDataCache.le"
     static let index = prefix + ".kbdx"
 
-    /// The user cache folder (`$(getconf DARWIN_USER_CACHE_DIR)`); nil when unknown.
+    /// `$(getconf DARWIN_USER_CACHE_DIR)`; nil when unknown.
     let root: URL?
 
     static func standard() -> UserInputSourceCaches {
@@ -1173,9 +1086,7 @@ struct UserInputSourceCaches: InputSourceCaches {
         }
     }
 
-    /// Deletes `com.apple.IntlDataCache.le*` in `folder`; a folder that cannot be listed
-    /// or a file that cannot be removed is skipped and counted as failed. Logs folder and
-    /// file names only.
+    /// Deletes the caches in `folder`, counting what fails. Logs folder and file names only.
     private func removeCacheFiles(in folder: URL, into counts: inout InputSourceCacheCounts) {
         let fm = FileManager.default
         let names: [String]

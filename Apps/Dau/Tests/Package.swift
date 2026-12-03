@@ -1,11 +1,7 @@
 // swift-tools-version: 6.0
-// The host app's unit tests. The app's code is compiled straight from Apps/Dau/Sources
-// (symlink "Dau/App"), minus its entry point, with the app's String Catalog (symlink
-// "Dau/Localizable.xcstrings"), so the tests run with `swift test`: no Xcode project, no
-// signing. No test puts a window on screen.
-//
-//   swift test --package-path Apps/Dau/Tests   (needs Xcode, not only the Command Line Tools:
-//   CONTRIBUTING.md, "Chuẩn bị máy")
+// The host app's unit tests: the app's sources (symlink "Dau/App") minus its entry point,
+// with its String Catalog, so they run with `swift test` and no signing. Needs Xcode, not
+// only the Command Line Tools (CONTRIBUTING.md, "Chuẩn bị máy").
 
 import PackageDescription
 

@@ -1,13 +1,10 @@
 import DauShared
 
-/// Every "keys → result" shown in Settings, with key sequences taken from the mockup.
-/// Results always come from the engine (`TypingExample` runs `VietEngine`), so the
-/// window can only show what Dấu really types (N5). Pinned by
-/// `SettingsSamplesTests` (Apps/Dau/Tests).
+/// Every "keys → result" shown in Settings, keys from the mockup and results from the
+/// engine (`TypingPreview`), so the window shows only what Dấu really types (N5).
 enum SettingsSamples {
-    /// "Preview" on "Typing", typed with the user's settings. With "Free mark placement"
-    /// off the tone keys follow the vowel directly, since that is how the user types
-    /// then (D28).
+    /// "Preview" on "Typing" with the user's settings; without "Free mark placement" the
+    /// tone keys follow the vowel directly (D28).
     static func preview(_ settings: DauSettings) -> TypingExample {
         let keys: String
         switch (settings.typingMethod, settings.freeMarking) {
@@ -49,8 +46,7 @@ enum SettingsSamples {
         return TypingExample(keys: keys, options: DauSettings(typingMethod: method).engineOptions)
     }
 
-    /// The tone-fix hint under the onboarding's try-it field (step 3): after a wrong tone,
-    /// the remove key drops it and the right tone key replaces it.
+    /// The tone-fix hint under the onboarding's try-it field (step 3).
     static func toneFix(_ method: DauSettings.TypingMethod) -> ToneFix {
         let settings = DauSettings(typingMethod: method)
         return method == .vni

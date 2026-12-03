@@ -2,25 +2,12 @@ import AppKit
 import SwiftUI
 import DauShared
 
-// Pieces shared by the Settings pages, the add-rule sheet and the onboarding window.
-// The Settings pages and the add-rule sheet are grouped `Form`s with the system's
-// metrics (D9, System Settings as the reference); the custom pieces are content from
-// the mockup that has no system equivalent, kept as the mockup draws them: the preview
-// (`PreviewCard`, `PreviewBox`), example chips (`Chip`, `ExampleChips`), "New"
-// (`NewBadge`), the shortcut keycaps (`Keycap`, TypingSettingsView.swift; System
-// Settings writes shortcuts as text) and the "Dấu isn’t turned on in your input sources" banner. The card
-// primitive (`SettingsCard`), `SettingsColors` and `settingsButton` remain for the
-// onboarding window only. Colors are system colors only.
+// Pieces shared by the Settings pages, the add-rule sheet and the onboarding window. The
+// custom pieces are mockup content with no system equivalent (D9); `SettingsCard`,
+// `SettingsColors` and `settingsButton` serve the onboarding window only.
 
-/// Page and card backgrounds of the onboarding window (the Settings pages and the
-/// add-rule sheet use the grouped Form's own colors), chosen among system colors (no
-/// blending, no opacity) so the card is lighter than the page in both appearances, as
-/// in the mockup. Resolved on macOS 27:
-/// - light: page `underPageBackgroundColor` (light gray), card `controlBackgroundColor`
-///   (white), as the mockup's light gray page and white cards;
-/// - dark: page `controlBackgroundColor` (near black), card `underPageBackgroundColor`
-///   (dark gray), as the mockup's dark page and lighter cards.
-/// Both are dynamic system colors, so they follow Increase Contrast too.
+/// Page and card backgrounds of the onboarding window: system colors swapped by appearance
+/// so the card is lighter than the page in both (D9), as in the mockup.
 enum SettingsColors {
     static let page = Color(nsColor: NSColor(name: "DauSettingsPage") { appearance in
         appearance.isDark ? .controlBackgroundColor : .underPageBackgroundColor
@@ -43,14 +30,8 @@ struct HeaderAdd {
     var action: () -> Void
 }
 
-/// A Settings page: a grouped `Form` whose sections are the page's content, after the
-/// "Dấu isn’t turned on in your input sources" banner when it shows. The Form brings System Settings' metrics:
-/// 20 pt margins, cards, section headers, row heights, separators, and it scrolls
-/// under the toolbar with the system's scroll edge.
-///
-/// The title is the system's navigation title (`SettingsDetail`). `search` and `add`:
-/// the Apps page's header controls, as toolbar items: the system search field
-/// (`searchable`) and a "+" button.
+/// A Settings page: a grouped `Form` with System Settings' metrics (D9), after the banners.
+/// `search` and `add` are the Apps page's toolbar search field and "+".
 struct SettingsPage<Content: View>: View {
     var search: Binding<String>?
     var searchPrompt: Text?
@@ -72,16 +53,13 @@ struct SettingsPage<Content: View>: View {
             content
         }
         .formStyle(.grouped)
-        // Content scrolled under the toolbar must not show through the title (UIChecks
-        // item 9): the system's hard scroll edge on macOS 26+.
         .modifier(HardTopScrollEdge())
         .modifier(PageSearch(text: search, prompt: searchPrompt, add: add))
     }
 }
 
-/// macOS 26+: the system's hard scroll-edge effect under the toolbar (solid material
-/// and edge) instead of the soft fade, so content scrolled under the header never
-/// shows through the title. A system style, not a custom metric.
+/// The system's hard scroll-edge effect under the toolbar on macOS 26+, so content scrolled
+/// under it never shows through the title (docs/internal/UIChecks.md item 9).
 struct HardTopScrollEdge: ViewModifier {
     func body(content: Content) -> some View {
         if #available(macOS 26, *) {
@@ -92,11 +70,9 @@ struct HardTopScrollEdge: ViewModifier {
     }
 }
 
-/// The page's toolbar search field and "+" (Apps), on the trailing side of the
-/// toolbar, after the title. The system puts the search
-/// field of `searchable` last, after the "+" (macOS 27.2: a
-/// `DefaultToolbarItem(kind: .search)` placed before the "+" does not move it), the
-/// order of the "SettingsApps" artboard.
+/// The page's toolbar search field and "+" at the trailing side. The system puts the
+/// `searchable` field after the "+" whatever the order of items (macOS 27.2), as the
+/// "SettingsApps" artboard has it.
 private struct PageSearch: ViewModifier {
     let text: Binding<String>?
     let prompt: Text?
@@ -124,13 +100,9 @@ private struct PageSearch: ViewModifier {
                     .searchable(text: text, placement: .toolbar, prompt: prompt)
             }
         } else if #available(macOS 26, *) {
-            // A page with no toolbar item of its own still keeps the 52 pt toolbar and the
-            // large title, as on "Apps" (D9). Without an item SwiftUI drops the toolbar;
-            // no API keeps an empty one (`toolbar(.visible, for: .windowToolbar)` and
-            // `.unified(showsTitle: true)` measured without effect), so the system space
-            // item holds it. It is not exposed to Accessibility. Measured on macOS 27.2:
-            // docs/internal/research/SwiftUIWindowAPI.md, "Chiều cao thanh công cụ". macOS 14–25
-            // have no `ToolbarSpacer`: the toolbar presumably collapses on these pages there (not tested, D1).
+            // Keeps the toolbar's height on a page with no item of its own (D9): without an
+            // item SwiftUI drops the toolbar and no API keeps an empty one
+            // (docs/internal/research/SwiftUIWindowAPI.md, "Chiều cao thanh công cụ").
             content.toolbar { ToolbarSpacer(.flexible) }
         } else {
             content
@@ -150,8 +122,7 @@ struct HeaderAddButton: View {
     }
 }
 
-/// Secondary text in a Form row or section header: System Settings' subtitle, 11 pt
-/// regular, secondary color.
+/// Secondary text in a Form row or section header, as System Settings' subtitle.
 struct Subtitle: View {
     let text: Text
     init(_ text: Text) { self.text = text }
@@ -180,7 +151,7 @@ struct SectionHeader: View {
     }
 }
 
-/// A rounded card holding rows (onboarding): radius 14, 1 pt separator border.
+/// A rounded card holding rows (onboarding).
 struct SettingsCard<Content: View>: View {
     var padding: CGFloat = 0
     @ViewBuilder var content: Content
@@ -214,7 +185,7 @@ struct Hint: View {
 }
 
 extension View {
-    /// Onboarding buttons as in the mockup: capsule, about 30 pt tall.
+    /// Onboarding buttons as in the mockup.
     func settingsButton() -> some View {
         self.controlSize(.large).buttonBorderShape(.capsule)
     }
@@ -264,8 +235,8 @@ struct NewBadge: View {
     }
 }
 
-/// "keys › result" as two chips (mockup "Smart Typing"); the result is emphasized.
-/// Both come from the engine (`TypingExample`). VoiceOver reads "%@ becomes %@".
+/// "keys › result" as two chips from the engine (`TypingExample`); VoiceOver reads
+/// "%@ becomes %@".
 struct ExampleChips: View {
     let example: TypingExample
 
@@ -324,27 +295,18 @@ struct WrappingHStack: Layout {
     }
 }
 
-/// "Dấu isn’t turned on in your input sources" banner (docs/internal/UI.md, "Cửa sổ Cài đặt › Banner", mockup
-/// "SettingsNotEnabled", "SettingsBannerStates"), first on every page while Dấu is not
-/// among the enabled input sources: a tile (orange with a white warning symbol), title,
-/// subtitle, button.
-///
-/// "Turn On Again" enables Dấu (N4: the user's click, read back from Text Input Sources). While
-/// macOS waits for the user's Allow the banner waits too (spinner, "Try Again" cancels the
-/// wait and asks again); when macOS keeps Dấu off it says so with the way to add it by
-/// hand and "Try Again"; once enabled it turns into a green confirmation with the real
-/// shortcut and "Hide", which hides it for this session. No undo: Dấu cannot switch itself
-/// off. Not installed or not listed yet: the onboarding window opens.
+/// The "Dấu isn’t turned on in your input sources" banner, first on every page while Dấu is
+/// not enabled, in the states of `InputMethodActions.banner` (docs/internal/UI.md, "Cửa sổ
+/// Cài đặt › Banner").
 struct NotEnabledBanner: View {
     @Environment(InputSourceStatus.self) private var status
     @Environment(\.inputMethodActions) private var actions
     @Environment(\.openWindow) private var openWindow
-    /// The Settings scene's `openWindow`: the pages live in a hosting controller of the
-    /// window's split view (`SettingsEnvironment`).
+    /// Inside the Settings window, where `openWindow` does not reach (`SettingsEnvironment`).
     @Environment(\.settingsOpenWindow) private var settingsOpenWindow
 
     var body: some View {
-        let ui = SystemUINames.system()   // macOS's own names (D38)
+        let ui = SystemUINames.system()
         let state = actions?.banner ?? .idle
         switch state {
         case .enabled:
@@ -378,8 +340,7 @@ struct NotEnabledBanner: View {
         }
     }
 
-    /// "Choose Dấu from the Input menu, or press %@ to switch between Dấu and “%@”.": the
-    /// real shortcut (N5); without a readable one, only the first half.
+    /// The real shortcut (N5); without a readable one, only the first half.
     private var enabledHint: Text {
         guard let actions else { return Text("Choose Dấu from the Input menu.") }
         switch (actions.shortcut.shortcut, actions.englishLayout) {
@@ -393,8 +354,7 @@ struct NotEnabledBanner: View {
     }
 
     private func tile(_ tint: Color, symbol: String) -> some View {
-        // Mockup "SettingsNotEnabled": a tile in a system color with a white symbol, at
-        // the size of the app icons in Form rows. System colors only (D9).
+        // As large as the app icons in Form rows.
         Image(systemName: symbol)
             .font(.system(size: 13, weight: .semibold))
             .foregroundStyle(.white)
@@ -417,10 +377,8 @@ struct NotEnabledBanner: View {
     }
 }
 
-/// "Dấu’s input method on this Mac has been changed" (mockup "SettingsTampered"): the input
-/// method in ~/Library/Input Methods does not carry this app's signature, so whatever
-/// replaced it gets every key typed with the enabled "Dấu – Tiếng Việt". "Reinstall"
-/// installs the app's own copy.
+/// "Dấu’s input method on this Mac has been changed" (mockup "SettingsTampered"): the
+/// installed input method is not genuine (`InputMethodInstaller.installedIsGenuine`).
 struct TamperedBanner: View {
     @Environment(\.inputMethodActions) private var actions
 
@@ -444,10 +402,9 @@ struct TamperedBanner: View {
     }
 }
 
-/// A notice as the first section of the page's Form: one row with the tile, the
-/// title and its subtitle, and the buttons, on the Form's card like System
-/// Settings' own notices (a grouped Form on macOS draws no row background set with
-/// `listRowBackground`, measured on macOS 27.2); the tile carries the color.
+/// A notice as the first section of the page's Form, on the Form's card like System
+/// Settings' own notices; the tile carries the color, since a grouped Form draws no
+/// `listRowBackground` (macOS 27.2).
 @MainActor @ViewBuilder
 private func noticeBanner<Leading: View, Buttons: View>(probe: String = "banner", leading: Leading, title: Text, hint: Text,
                                                         @ViewBuilder buttons: () -> Buttons) -> some View {
@@ -476,12 +433,10 @@ enum AppVersion {
         return v
     }
 
-    /// The git commit of this build (Resources/BuildCommit.txt, written by
-    /// scripts/build/stamp-build-commit.sh), "+" when built with uncommitted changes; nil when
-    /// the build had no git.
+    /// The git commit of this build (scripts/build/stamp-build-commit.sh), ending in "+" with
+    /// uncommitted changes; nil when the build had no git.
     static let commit: String? = stampedCommit(at: Bundle.main.bundleURL)
 
-    /// The commit stamped into the bundle at `url` (Contents/Resources/BuildCommit.txt).
     nonisolated static func stampedCommit(at url: URL) -> String? {
         let file = url.appendingPathComponent("Contents/Resources/BuildCommit.txt")
         guard let c = try? String(contentsOf: file, encoding: .utf8),
@@ -489,28 +444,22 @@ enum AppVersion {
         return c
     }
 
-    /// The installed input method's build, for the development build's header card
-    /// (docs/internal/UI.md, artboard SettingsAboutDev): "a1b2c3d", or "a1b2c3d, Debug" when it is
-    /// signed with get-task-allow (D25: Release is never written). Without a readable
-    /// signature "Debug" is never claimed (N5); with neither commit nor Debug the bundle's
-    /// version is shown, else "–". nil when no input method is installed. The app's own
-    /// line says what was opened; this says what types, which can differ (D37 compares the
-    /// code-signature hash, not the build number, so a differing build is replaced).
+    /// The installed input method's build for the development build's header card (artboard
+    /// SettingsAboutDev): `buildInfo`, else its version, else "–"; nil when none is installed.
+    /// It can differ from the app's own line.
     nonisolated static func installedInputMethodBuild(at url: URL) -> String? {
         guard FileManager.default.fileExists(atPath: url.path) else { return nil }
         return buildInfo(commit: stampedCommit(at: url), debug: CodeSignature.hasGetTaskAllow(url) == true)
             ?? InputMethodBundleFiles.info(at: url)?.shortVersion ?? "–"
     }
 
-    /// What goes in the parentheses after the version, as Apple's About window puts the
-    /// build there (D25): the commit, then "Debug" on a Debug build; Release adds nothing.
-    /// nil when there is neither.
+    /// The parentheses after a development build's version (D25): the commit, then "Debug"
+    /// on a Debug build; nil when there is neither.
     nonisolated static func buildInfo(commit: String?, debug: Bool) -> String? {
         let parts = [commit, debug ? "Debug" : nil].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: ", ")
     }
 
-    /// This build is a Debug build.
     static let isDebug: Bool = {
         #if DEBUG
         return true
@@ -519,8 +468,7 @@ enum AppVersion {
         #endif
     }()
 
-    /// Every build but the official one is a development build (D7, D25): only the CI
-    /// release process sets DAU_OFFICIAL, so a Release built locally is one too.
+    /// Every build but the official one (D7, D25); only the CI release sets DAU_OFFICIAL.
     static let isDevelopmentBuild: Bool = {
         #if DAU_OFFICIAL
         return false
@@ -536,24 +484,19 @@ enum AppVersion {
         return v
     }
 
-    /// The version line of the header card and the sidebar's last line (docs/internal/UI.md,
-    /// artboards SettingsAbout, SettingsAboutDev), as Apple's About window puts the build in
-    /// parentheses (D25): the official build "Dấu 1.3.0 (6520)"; a development build
-    /// "Dấu 1.0.0 (a1b2c3d)", "Dấu 1.0.0 (a1b2c3d, Debug)" on Debug. "Dấu 1.0.0" with
-    /// nothing to put in the parentheses, "Dấu" without a version.
+    /// The version line of the header card and the sidebar (D25): "Dấu 1.3.0 (6520)" on the
+    /// official build, "Dấu 1.0.0 (a1b2c3d, Debug)" on a development one.
     static var nameAndVersion: String {
         #if DEBUG
-        // `--capture-updates` only: the page as a release build shows it, on sample values.
+        // `--capture-updates` only.
         if let sample = DebugCapture.releaseVersionSample { return sample }
         #endif
         return nameAndVersion(marketing: marketing, build: buildNumber, commit: commit, debug: isDebug,
                               official: !isDevelopmentBuild)
     }
 
-    /// The version in the prefilled problem report (D25, D8): the official build adds the
-    /// commit after the build number, "Dấu 1.3.0 (6520, a1b2c3d)", since the number alone
-    /// does not tell which commit it was built from; a development build's line is the
-    /// page's.
+    /// The version in the prefilled problem report (D8, D25): the official build adds the
+    /// commit, "Dấu 1.3.0 (6520, a1b2c3d)", which its build number does not tell.
     static var reportVersion: String {
         reportVersion(marketing: marketing, build: buildNumber, commit: commit, debug: isDebug,
                       official: !isDevelopmentBuild)
@@ -582,9 +525,8 @@ enum AppVersion {
 
 // MARK: - Layout probe (tests only)
 
-/// Reports a view's frame in window coordinates, and `.null` when the view disappears.
-/// Nil in the app; the onboarding captures (`DebugCapture`, check (f) of
-/// scripts/selftest/settings-window) and the banner tests (Apps/Dau/Tests) set it.
+/// Reports a view's frame in window coordinates, and `.null` when the view disappears; set
+/// only by `DebugCapture` and tests.
 struct LayoutProbeKey: EnvironmentKey {
     static let defaultValue: (@MainActor @Sendable (String, CGRect) -> Void)? = nil
 }
@@ -596,10 +538,9 @@ extension EnvironmentValues {
     }
 }
 
-/// Always the same view structure, probe or not: a probe that changed the structure
-/// (an `if` around the modifier) makes the captures lay out a sidebar row 8 pt away from
-/// the real window. Put probes on a row's content or on a whole
-/// control, never outside list-row modifiers (`listRowInsets`, `listRowBackground`).
+/// The same view structure with or without a probe: a probe that changed it would lay the
+/// captures out unlike the real window. Put probes on a row's content or a whole control,
+/// never outside list-row modifiers.
 struct LayoutProbeModifier: ViewModifier {
     @Environment(\.layoutProbe) private var probe
     let name: String
@@ -609,7 +550,7 @@ struct LayoutProbeModifier: ViewModifier {
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
                 probe?(name, frame)
             }
-            // A view that is gone must not keep reporting its last frame (check (f)).
+            // A view that is gone must not keep its last frame (check (f)).
             .onDisappear { probe?(name, .null) }
     }
 }

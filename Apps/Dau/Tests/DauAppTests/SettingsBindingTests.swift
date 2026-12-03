@@ -3,12 +3,9 @@ import Testing
 import DauShared
 @testable import Dau
 
-// SwiftUI may read a binding on NSHostingView's asynchronous rendering thread. A
-// `Binding(get:set:)` made of closures in a main-actor view body traps there under Swift 6
-// (the executor check). The
-// Settings window's bindings are key-path bindings through `@Bindable`; these tests read
-// each one off the main thread, as that rendering does (a window that is never shown only
-// renders on the main thread). `ReleaseChannelRowTests.bindingOffMain` covers the channel.
+// The Settings window's key-path bindings read off the main thread, as SwiftUI's
+// asynchronous rendering reads them (`ReleaseChannelRow.body`); a window that is never shown
+// renders on the main thread only.
 
 /// `binding`'s value read on a new thread.
 func readOffMain<Value: Sendable>(_ binding: Binding<Value>) async -> Value {

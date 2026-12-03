@@ -1,20 +1,10 @@
 import AppKit
 import SwiftUI
 
-/// The system segmented control (NSSegmentedControl).
-///
-/// - The onboarding window's (the default): segments of equal width filling the width it
-///   is given, large size. SwiftUI's segmented `Picker` keeps its intrinsic width on
-///   macOS 14–15; on macOS 26+ `buttonSizing(.flexible)` makes it fill (measured on 27.2:
-///   "Typing method" in Settings spans the row, 528 pt), which the Settings window uses.
-/// - A Settings row with a segment shown but not selectable ("Release channel", D7):
-///   `fillsWidth: false`, regular size, as the row's SwiftUI segmented `Picker` would
-///   draw. SwiftUI's segmented `Picker` cannot turn one segment off: `.disabled` on a
-///   tagged option left the segment enabled on macOS 27.2 (a `Picker` laid out in a
-///   window never shown), while `NSSegmentedControl.setEnabled(_:forSegment:)`
-///   is the AppKit API for it.
-///
-/// Its look (selection color, height, separators) is the system's (D9).
+/// The system segmented control, for what SwiftUI's segmented `Picker` cannot do: fill the
+/// width with equal segments on macOS 14–15 (the default; macOS 26+ has
+/// `buttonSizing(.flexible)`), and turn one segment off (`fillsWidth: false`), which
+/// `.disabled` on a tagged option does not do on macOS 27.2.
 struct SegmentedPicker<Value: Hashable>: NSViewRepresentable {
     let label: String
     let options: [(Value, String)]

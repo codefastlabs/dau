@@ -2,10 +2,8 @@ import Foundation
 import Testing
 @testable import Dau
 
-// The owner copy of the installed input method (D37): which bundle it is, when the running
-// copy is it, the code hash reader behind both, and `Dau --reconcile-input-method`. The
-// folders are temp folders and the bundles are made here; no test reads /Applications,
-// ~/Applications or ~/Library/Input Methods.
+// The owner copy of the installed input method (D37), the code hash reader behind it, and
+// `Dau --reconcile-input-method`, on bundles made in temp folders.
 
 private let appID = "com.codefastlabs.dau"
 
@@ -56,8 +54,7 @@ private struct Folders {
         return result
     }
 
-    /// The check for a running copy with `running` as its hashes. The running copy has no
-    /// path here at all: where it runs from is never part of the answer.
+    /// The check for a running copy with `running` as its hashes, and no path at all.
     func owner(running: CodeHashes? = Folders.release) -> ApplicationsOwnerCopy {
         ApplicationsOwnerCopy(bundleID: appID, directories: [applications, userApplications],
                               runningHashes: { running }, hashes: Folders.hashes)

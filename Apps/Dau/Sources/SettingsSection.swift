@@ -22,9 +22,8 @@ enum SettingsSection: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
-    /// Words the sidebar search matches, besides the title, as catalog entries: the
-    /// visible row titles, section headers, choices and buttons of the section, so the
-    /// search finds the words in the language the window shows them.
+    /// The section's visible words the sidebar search matches besides the title, as catalog
+    /// entries, so the search works in the language shown.
     var keywordResources: [LocalizedStringResource] {
         switch self {
         case .typing:
@@ -46,14 +45,12 @@ enum SettingsSection: String, CaseIterable, Identifiable, Hashable {
         }
     }
 
-    /// Case- and diacritic-insensitive match on the words as shown ("go phim" finds
-    /// "Typing" in Vietnamese, "typing" finds "Typing" in English).
+    /// Matches the words as shown, ignoring case and diacritics (`searchContains`).
     func matches(_ query: String) -> Bool {
         matches(query) { String(localized: $0) }
     }
 
-    /// `localize` turns a catalog entry into the shown words: `String(localized:)` in the
-    /// app; tests pass one that reads a chosen language of the catalog.
+    /// `localize` turns a catalog entry into the shown words; tests pick the language.
     func matches(_ query: String, localize: (LocalizedStringResource) -> String) -> Bool {
         let query = query.trimmingCharacters(in: .whitespaces)
         guard !query.isEmpty else { return true }
@@ -63,9 +60,9 @@ enum SettingsSection: String, CaseIterable, Identifiable, Hashable {
 }
 
 extension String {
-    /// Whether `query` occurs in the string, ignoring case and diacritics, with "đ" read
-    /// as "d" too (it is a letter of its own, not a "d" with a mark, so diacritic folding
-    /// keeps it): "de xuat" finds "Suggested", as people type without marks.
+    /// Whether `query` occurs in the string, ignoring case and diacritics, as people type
+    /// without marks. "đ" also reads as "d": it is a letter of its own, which diacritic
+    /// folding keeps.
     func searchContains(_ query: String) -> Bool {
         func fold(_ s: String) -> String {
             s.folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil)
@@ -75,12 +72,9 @@ extension String {
     }
 }
 
-/// Sidebar icon: a tile at System Settings' sidebar icon size (20 pt, measured; see
-/// docs/internal/research/SystemSettingsReference.md) in a system color, with the mockup's solid
-/// white glyph (canvas artboards "Settings…": tile 20 with corner radius 5, a 24-unit
-/// viewBox drawn at 18 pt in its centre).
-/// Drawn into a non-template image so the sidebar's vibrancy does not wash it out.
-/// Decorative; the label beside it carries the meaning.
+/// Sidebar icon: a system-color tile at System Settings' sidebar icon size
+/// (docs/internal/research/SystemSettingsReference.md) with the mockup's white glyph (D9).
+/// A non-template image, so the sidebar's vibrancy does not wash it out.
 struct SectionIcon: View {
     let section: SettingsSection
 
@@ -136,7 +130,7 @@ struct SectionGlyph {
 }
 
 extension SettingsSection {
-    /// Tile colors: the system colors of the mockup's hues (D9: no custom colors).
+    /// The system colors of the mockup's hues (D9).
     var tileColor: NSColor {
         switch self {
         case .typing: .systemBlue

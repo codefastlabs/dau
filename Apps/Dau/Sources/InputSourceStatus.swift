@@ -2,14 +2,12 @@ import AppKit
 import Carbon
 import Observation
 
-/// Whether Dấu is among the user's enabled input sources (as stored by macOS, read only).
-/// Drives the "Dấu isn’t turned on in your input sources" banner. Rechecked when the app becomes active and
-/// when the system announces a change of enabled input sources.
+/// Whether Dấu is among the user's enabled input sources, for the "Dấu isn’t turned on in
+/// your input sources" banner; rechecked on activation and on input source changes.
 @MainActor
 @Observable
 final class InputSourceStatus {
-    /// `nil` when the state cannot be determined (no input method bundle found):
-    /// the banner stays hidden rather than showing something unverified (N5).
+    /// nil when it cannot be told, which hides the banner (N5).
     private(set) var isEnabled: Bool?
 
     @ObservationIgnored private var tokens: [NSObjectProtocol] = []
@@ -35,11 +33,8 @@ final class InputSourceStatus {
         isEnabled = Self.query()
     }
 
-    /// Is "Dấu – Tiếng Việt" (the `.vi` mode, D2) among the sources macOS has stored as
-    /// enabled (`com.apple.inputsources`, D37)? Not TIS's enabled flag: it reads true
-    /// right after registering, before macOS enables anything. The same test as
-    /// `SystemInputMethodInstaller.status()`. `nil` when the input method bundle is not
-    /// found inside the app.
+    /// Whether Dấu's Vietnamese mode is among the sources macOS stored as enabled, the same
+    /// test as `SystemInputMethodInstaller.status()`; nil without an input method bundle.
     nonisolated static func query() -> Bool? {
         guard let modeID = inputModeID, let bundleID = inputMethodBundleID else { return nil }
         return SystemTextInputSources.readStoredEnabledIDs(bundleID: bundleID).contains(modeID)
@@ -50,8 +45,7 @@ final class InputSourceStatus {
         at: Bundle.main.bundleURL.appendingPathComponent("Contents/Library/Input Methods/DauInputMethod.app"))?
         .vietnameseModeID
 
-    /// Bundle ID of the input method shipped inside this app (project.yml embeds it in
-    /// Contents/Library/Input Methods).
+    /// Bundle ID of the input method shipped inside this app.
     nonisolated static let inputMethodBundleID: String? = {
         let url = Bundle.main.bundleURL
             .appendingPathComponent("Contents/Library/Input Methods/DauInputMethod.app")

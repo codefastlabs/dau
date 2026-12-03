@@ -3,41 +3,33 @@ import AppKit
 import ApplicationServices
 import SwiftUI
 
-/// Where the capture modes put a window: the middle of the primary display (the one with
-/// the menu bar), in view. Not off-screen: macOS pulls such a window into a corner of the
-/// main screen and AppKit saves that frame for the next launch. Not `NSScreen.main`: that
-/// is the screen of the user's key window, which can be a 1x display and give 1x captures
-/// that the pass values (made on the Retina display) do not fit.
+/// The middle of the primary display (the one with the menu bar), where captures put a
+/// window. Not off-screen: macOS pulls such a window into a corner and AppKit saves that
+/// frame. Not `NSScreen.main`: the key window's screen may be 1x, and the pass values are
+/// made at 2x.
 @MainActor func centeredFrame(size: NSSize) -> NSRect {
     let visible = NSScreen.screens.first?.visibleFrame ?? NSRect(x: 0, y: 0, width: size.width, height: size.height)
     return NSRect(x: (visible.midX - size.width / 2).rounded(), y: (visible.midY - size.height / 2).rounded(),
                   width: size.width, height: size.height)
 }
 
-/// Puts a capture window in the middle of the primary display. The shot holds that window
-/// alone (`DebugCapture.compositedImage`), so what lies behind it on screen does not show
-/// in the shot.
+/// Puts a capture window in the middle of the primary display; the shot holds that window
+/// alone (`DebugCapture.compositedImage`).
 @MainActor func placeForCapture(_ window: NSWindow, size: NSSize) {
     window.setFrame(centeredFrame(size: size), display: false)
 }
 
-/// Debug only: in-app captures that need fake services, run by
-/// scripts/selftest/settings-window on a copy re-signed ad hoc without entitlements:
-/// `--capture-onboarding` (the onboarding window on fixed services),
-/// `--capture-uninstall` (the uninstall alerts and the "Remove Dấu from Your Input Sources"
-/// sheet, laid out without running anything), `--capture-report` (the "Report a Typing
-/// Problem" sheet on fixed sample content; nothing is opened or sent), `--capture-updates`
-/// ("Updates & Support" as a release build shows it, on a fake updater; Sparkle itself is
-/// tested only with real release builds). The Settings window
-/// itself is measured from outside, in the real app (`--settings-window`, AXCheck.swift).
+/// Debug only: the in-app captures that need fake services, run by
+/// scripts/selftest/settings-window on an ad hoc re-signed copy (docs/internal/UIChecks.md).
+/// Each `--capture-*` flag writes PNGs, light and dark, and a `frames.json` that Check.swift
+/// reads.
 @MainActor
 enum DebugCapture {
-    /// Frames the onboarding window's layout probes report, while capturing; a view that
-    /// disappears takes its frame out (`LayoutProbeModifier`), so a shot only lists the
-    /// views it shows.
+    /// The layout probes' frames while capturing; a view that disappears takes its frame out
+    /// (`LayoutProbeModifier`).
     static var frames: [String: CGRect] = [:]
 
-    /// The probe closure installed in the onboarding scene while capturing.
+    /// The probe closure installed while capturing.
     static var probe: (@MainActor @Sendable (String, CGRect) -> Void)? {
         guard onboardingDirectory != nil || reportDirectory != nil || updatesDirectory != nil else { return nil }
         return { @MainActor name, frame in DebugCapture.frames[name] = frame.isNull ? nil : frame }
@@ -53,14 +45,8 @@ enum DebugCapture {
         return OnboardingFlow.Step(rawValue: n)
     }()
 
-    /// `--capture-onboarding <dir>`: the onboarding window on fixed services (OpenKey
-    /// running, Dấu installed but not enabled). Writes `onboarding-<step>-<mode>.png` for
-    /// "Move Dấu to %@" (`0-move`: not the owner copy, nothing installed),
-    /// steps 1, 2 before "Turn On Dấu" (`2`), 2 with an unreadable shortcut and another
-    /// Vietnamese source on (`2-notes`), 2 waiting for Allow (`2-waiting`), 2 when macOS
-    /// left Dấu off (`2-failed`), 2 on an install error (`2-error`), 2 once enabled
-    /// (`2-done`), 2 enabled with no shortcut set (`2-done-noshortcut`) and 3, light and
-    /// dark, plus `frames.json`.
+    /// `--capture-onboarding <dir>`: every onboarding screen on fixed services
+    /// (`onboarding-<shot>-<mode>.png`, shots listed in `startOnboarding`).
     static let onboardingDirectory: URL? = {
         let args = CommandLine.arguments
         guard let i = args.firstIndex(of: "--capture-onboarding"), i + 1 < args.count else { return nil }
@@ -78,14 +64,13 @@ enum DebugCapture {
         }
     }()
 
-    /// What the captures' flow reads as the shortcut: a shot may set it; nil reads the
-    /// real one.
+    /// The shortcut the captures' flow reads; nil reads the real one.
     static var shortcutNow: InputSourceShortcut.Reading? = shortcutArgument
 
     static var onboardingFlow: OnboardingFlow?
     static var onboardingDetector: FakeInputMethodDetector?
     static var onboardingInstaller: FakeInputMethodInstaller?
-    /// The Settings window's actions (`--capture-uninstall` lays the sheet out through them).
+    /// The Settings window's actions, for `--capture-uninstall`.
     static var actions: InputMethodActions?
 
     static func startOnboarding() {
@@ -103,8 +88,8 @@ enum DebugCapture {
                 window.makeKeyAndOrderFront(nil)
             }
             var report: [String: [String: [Double]]] = [:]
-            // Show another step first so step 1's probes report again; drop the
-            // Settings window's probes.
+            // Probes report changes only: show another step so step 1's report again, and
+            // drop the Settings window's probes.
             flow.show(.typing)
             require(await poll { frames.keys.contains { $0.hasSuffix("-3") } }, "step 3's probes")
             frames = frames.filter { $0.key.hasPrefix("onb") }
@@ -121,14 +106,13 @@ enum DebugCapture {
                 let installer = onboardingInstaller
                 let detector = onboardingDetector
                 let shots: [(String, @MainActor () async -> Void)] = [
-                    // Before step 1: this copy is not the owner copy and nothing is
-                    // installed (D37).
+                    // "Move Dấu to %@": not the owner copy, nothing installed (D37).
                     ("0-move", {
                         installer?.ownerCopy = false
                         installer?.current = .notInstalled
                         flow.refresh()
                     }),
-                    // Back to the fixed services: the owner copy, Dấu installed, not enabled.
+                    // The fixed services: the owner copy, Dấu installed, not enabled.
                     ("1", {
                         installer?.ownerCopy = true
                         installer?.current = .installed(version: nil)
@@ -137,14 +121,13 @@ enum DebugCapture {
                     }),
                     // As in the mockup: the user quit OpenKey, step 1 is done.
                     ("2", { detector?.found = []; flow.refresh(); flow.show(.enable) }),
-                    // The shortcut cannot be read and another Vietnamese source is on
-                    // (D14).
+                    // Unreadable shortcut, another Vietnamese source on (D14).
                     ("2-notes", {
                         shortcutNow = InputSourceShortcut.Reading.unknown
                         detector?.otherSources = ["Tiếng Việt – Telex"]
                         flow.refresh()
                     }),
-                    // "Turn On Dấu" is waiting for the click on macOS's dialog.
+                    // Waiting for the click on macOS's dialog.
                     ("2-waiting", {
                         shortcutNow = shortcutArgument
                         detector?.otherSources = []
@@ -165,7 +148,7 @@ enum DebugCapture {
                         installer?.failure = .invalidSignature
                         await flow.enable()
                     }),
-                    // Enabled from there (the capture skips "Reinstall"), and this time the user allows it.
+                    // The capture skips "Reinstall"; this time the user allows.
                     ("2-done", {
                         installer?.failure = nil
                         installer?.enableOutcome = .enabled
@@ -175,9 +158,6 @@ enum DebugCapture {
                     ("3", { shortcutNow = shortcutArgument; flow.refresh(); flow.tryText = "Tôi yêu tiếng Việt"; flow.show(.typing) }),
                 ]
                 for (key, setUp) in shots {
-                    // Probes report changes only: a view still shown keeps its frame
-                    // from the shot before, a view gone has none (it is FAIL in check (f)),
-                    // the step's own views report again when the step changes.
                     await setUp()
                     await captureSettled(window, to: directory.appendingPathComponent("onboarding-\(key)-\(mode).png"),
                                          "onboarding \(key) \(mode)")
@@ -199,7 +179,7 @@ enum DebugCapture {
                         entry["close"] = [Double(r.minX), Double(window.frame.height - r.maxY), Double(r.width), Double(r.height)]
                     }
                     entry["window"] = [0, 0, Double(window.frame.width), Double(window.frame.height)]
-                    // Check (f): the window shows no title text (`.hiddenTitleBar`, DauApp).
+                    // Check (f): no title text (`.hiddenTitleBar`, DauApp).
                     entry["titleHidden"] = [window.titleVisibility == .hidden ? 1 : 0]
                     report["onboarding-\(key)-\(mode)"] = entry
                     if mode == "light" {
@@ -220,13 +200,8 @@ enum DebugCapture {
 
     // MARK: Uninstall alert
 
-    /// `--capture-uninstall <dir>`: opens the Settings window in the middle of the primary
-    /// display, lays out the "Uninstall Dấu?" alert, the result alert and the "Remove Dấu
-    /// from Your Input Sources" sheet there without running anything, and writes
-    /// `uninstall-confirm-<mode>.png`, `uninstall-done-<mode>.png`,
-    /// `uninstall-remove-<mode>.png` (Dấu not selected) and
-    /// `uninstall-remove-hint-<mode>.png` (Dấu selected: with the "–" hint), plus `frames.json`
-    /// (sheet sizes).
+    /// `--capture-uninstall <dir>`: the uninstall alerts and the "Remove Dấu from Your Input
+    /// Sources" sheet, laid out without running anything (`uninstall-<shot>-<mode>.png`).
     static let uninstallDirectory: URL? = {
         let args = CommandLine.arguments
         guard let i = args.firstIndex(of: "--capture-uninstall"), i + 1 < args.count else { return nil }
@@ -256,15 +231,14 @@ enum DebugCapture {
                     panel.appearance = NSAppearance(named: name)
                     panel.orderFront(nil)
                     placeForCapture(panel, size: panel.frame.size)
-                    // The shot holds the alert alone, so its glass has nothing behind it: put
-                    // it on the window background, roughly what it covers over the Settings window.
+                    // The shot holds the alert alone, so its glass gets the window background
+                    // behind it, roughly what it covers over the Settings window.
                     await captureSettled(panel, to: directory.appendingPathComponent("uninstall-\(key)-\(mode).png"),
                                          background: .windowBackgroundColor, "alert \(key) \(mode)")
                     report["uninstall-\(key)-\(mode)"] = ["sheet": [0, 0, Double(panel.frame.width), Double(panel.frame.height)]]
                     panel.orderOut(nil)
                     require(await poll { !panel.isVisible }, "alert \(key) to close")
                 }
-                // The sheet of the Settings window, on the fake preparation.
                 window.makeKeyAndOrderFront(nil)
                 let sheets: [(String, Bool)] = [("remove", false), ("remove-hint", true)]
                 for (key, dauIsSelected) in sheets {
@@ -288,13 +262,8 @@ enum DebugCapture {
 
     // MARK: Problem report sheet
 
-    /// `--capture-report <dir>`: the Settings window opens on "Updates & Support" with the
-    /// "Report a Typing Problem" sheet shown (`UpdatesSupportView`), filled with
-    /// `reportSample` instead of the running apps (the shot must not show the user's apps
-    /// and must compare with the Report artboard). Writes `report-<mode>.png` (light,
-    /// dark) and `frames.json`: per shot the sheet's size ("sheet") and the "Included" footer
-    /// ("reportIncluded", sheet points), so check (h) can tell a cut sheet. "Open on
-    /// GitHub" is never pressed.
+    /// `--capture-report <dir>`: the "Report a Typing Problem" sheet filled with
+    /// `reportSample`, never the user's apps (`report-<mode>.png`). Nothing is sent.
     static let reportDirectory: URL? = {
         let args = CommandLine.arguments
         guard let i = args.firstIndex(of: "--capture-report"), i + 1 < args.count else { return nil }
@@ -316,8 +285,7 @@ enum DebugCapture {
             for (mode, name) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
                 await applyAppearance(name, to: window)
                 window.makeKeyAndOrderFront(nil)
-                // The sheet opens with the page (`UpdatesSupportView`); `captureSettled`
-                // then waits for its layout (the footer probe included) and its slide-in.
+                // The sheet opens with the page (`UpdatesSupportView`).
                 require(await poll { window.attachedSheet != nil }, "report sheet")
                 guard let sheet = window.attachedSheet else { print("no report sheet"); exit(1) }
                 await captureSettled(sheet, to: directory.appendingPathComponent("report-\(mode).png"),
@@ -338,45 +306,30 @@ enum DebugCapture {
 
     // MARK: Updates page of a release build
 
-    /// `--capture-updates <dir>`: the Settings window opens on "Updates & Support" as a
-    /// release build shows it, on a fake updater (`CaptureUpdater`: checked today at 9:41,
-    /// automatic checks on) and an in-memory channel store, so Sparkle never runs, nothing
-    /// is downloaded and no setting is written. As on a release build, the version line
-    /// reads `releaseVersionSample` and the installed input method's line is absent. Like
-    /// the other captures the app is not activated (macOS 14+ activation is cooperative,
-    /// and it would take focus from the user), so selected segments are grey. Writes
-    /// `updates-release-<stage>-<mode>.png` for both values of the SettingsAbout artboard's
-    /// `stage` tweak, light and dark: `nostable` (the appcast has betas only: Beta selected,
-    /// Stable off, first description) and `stable` (a stable item exists, the user stays on
-    /// Beta: both on, second description); and `frames.json`: per shot, window points from
-    /// the top-left, the window and the page's layout probes (`updatesProbes`), plus flags:
-    /// the segments' enabled state, the selected segment, whether the version line is
-    /// `releaseVersionSample`. Not the
-    /// Accessibility API: the ad hoc re-signed copy has no Accessibility permission.
+    /// `--capture-updates <dir>`: "Updates & Support" as a release build shows it, at each of
+    /// `updatesStages`, on fake updater and channel store, so Sparkle never runs and no
+    /// setting is written (`updates-release-<stage>-<mode>.png`). The app is not activated,
+    /// so as not to take focus from the user, and selected segments are grey. Frames come
+    /// from the layout probes: the ad hoc re-signed copy has no Accessibility permission.
     static let updatesDirectory: URL? = {
         let args = CommandLine.arguments
         guard let i = args.firstIndex(of: "--capture-updates"), i + 1 < args.count else { return nil }
         return URL(fileURLWithPath: args[i + 1], isDirectory: true)
     }()
 
-    /// The version line of the capture: a release build's "Dấu 0.1.0 (6520)" (D25), on
-    /// fixed sample values (version 0.1.0, build 6520, as the artboard). nil outside
-    /// `--capture-updates`, so no real path ever shows it.
+    /// The artboard's release version line (D25); nil outside `--capture-updates`.
     nonisolated static let releaseVersionSample: String? = CommandLine.arguments.contains("--capture-updates")
         ? AppVersion.nameAndVersion(marketing: "0.1.0", build: "6520", commit: nil, debug: false, official: true)
         : nil
 
-    /// The capture's appcasts, as `SUAppcast.items.map(\.channel)` (D7: betas carry `beta`,
-    /// a stable release none).
+    /// The SettingsAbout artboard's `stage` values, as appcast item channels (`ReleaseChannel`).
     static let updatesStages: [(key: String, itemChannels: [String?])] = [
         ("nostable", ["beta", "beta"]),
         ("stable", ["beta", nil, "beta"]),
     ]
 
-    /// The probes of "Updates & Support" that `--capture-updates` records: the version card's
-    /// first row, the "Automatically check for updates" row (its switch at the right), the "Release
-    /// channel" row and its control, and the installed input method's line
-    /// (a development build's; the capture must not show it).
+    /// The probes `--capture-updates` records; "installedBuild" must be absent on a release
+    /// build.
     static let updatesProbes = ["firstRow", "autoCheck", "releaseChannel", "channelControl", "installedBuild"]
 
     /// The release build's update model for `--capture-updates`; nil otherwise.
@@ -397,10 +350,8 @@ enum DebugCapture {
                 await applyAppearance(name, to: window)
                 window.makeKeyAndOrderFront(nil)
                 for stage in updatesStages {
-                    // The first load decides Beta (no stable item); a later one with a
-                    // stable item leaves the user on Beta (D7), as the artboard's stage.
+                    // The first load decides Beta; a later stable item leaves the user there (D7).
                     updates.channels.appcastLoaded(itemChannels: stage.itemChannels)
-                    // The row shows the stage: Stable on only once a stable item exists.
                     let stableOn = stage.itemChannels.contains { $0 == nil }
                     require(await poll {
                         segmentedControls(in: window.contentView).first {
@@ -409,8 +360,7 @@ enum DebugCapture {
                     }, "the channel row of stage \(stage.key)")
                     let key = "updates-release-\(stage.key)-\(mode)"
                     await captureSettled(window, to: directory.appendingPathComponent("\(key).png"), key)
-                    // The page's layout probes (`UpdatesSupportView`), window points from
-                    // the top-left; a view gone has no frame (`LayoutProbeModifier`).
+                    // Window points from the top-left.
                     var shot: [String: [Double]] = [:]
                     for name in updatesProbes {
                         if let r = frames[name] { shot[name] = [r.minX, r.minY, r.width, r.height].map(Double.init) }
@@ -438,11 +388,10 @@ enum DebugCapture {
         return view.subviews.flatMap { ($0 as? NSSegmentedControl).map { [$0] } ?? segmentedControls(in: $0) }
     }
 
-    /// The window's accessibility tree as VoiceOver gets it, one element per line:
-    /// role, title/description, value, help, indented by depth. Uses the AX API on this
-    /// process (SwiftUI builds its tree only for an AX client), from a background thread
-    /// while the main thread keeps answering. Needs the Accessibility permission of the
-    /// launching app (Terminal); empty without it.
+    /// The window's accessibility tree as VoiceOver gets it, one element per line. Read through
+    /// the AX API, because SwiftUI builds its tree only for an AX client, from a background
+    /// thread while the main thread answers. Needs the launching app's Accessibility
+    /// permission.
     static func accessibilityTree(_ window: NSWindow) async -> String {
         let pid = ProcessInfo.processInfo.processIdentifier
         let title = window.title
@@ -488,19 +437,17 @@ enum DebugCapture {
         return lines.joined(separator: "\n") + "\n"
     }
 
-    /// `--settings-window`: open the Settings window at launch, never the onboarding,
-    /// and leave the installed input method alone (real-window checks).
+    /// `--settings-window`: open the Settings window at launch and leave the installed input
+    /// method alone.
     static let settingsWindowOnly = CommandLine.arguments.contains("--settings-window")
 
-    /// `--tampered`: the Settings window shows the "Reinstall" banner whatever is installed
-    /// (`InputMethodActions.forceTampered`), and the installed input method is left alone:
-    /// no launch reconcile, no signature check.
+    /// `--tampered`: show the "Reinstall" banner (`InputMethodActions.forceTampered`) and leave
+    /// the installed input method alone.
     static let tampered = CommandLine.arguments.contains("--tampered")
 
-    /// `--appearance light|dark`: this app only draws in that appearance (the real-window
-    /// checks capture the sheet in the appearance the system is not in). The system
-    /// appearance is not changed (N4); `-AppleInterfaceStyle` as an argument does not
-    /// change the windows' appearance (measured on macOS 27.2).
+    /// `--appearance light|dark`: this app alone draws in that appearance (N4).
+    /// `-AppleInterfaceStyle` as an argument does not change the windows' appearance
+    /// (macOS 27.2).
     static func applyAppearanceOverride() {
         let args = CommandLine.arguments
         guard let i = args.firstIndex(of: "--appearance"), i + 1 < args.count else { return }
@@ -513,8 +460,8 @@ enum DebugCapture {
 
     // MARK: Waiting for a state, not a clock
 
-    /// One display frame at 60 Hz: the polling step. Each step is a `Task.sleep`, so the
-    /// main run loop turns between reads and SwiftUI applies its pending updates.
+    /// The polling step, one frame at 60 Hz: a `Task.sleep`, so the run loop turns and
+    /// SwiftUI applies its updates between reads.
     static let frameStep = Duration.milliseconds(16)
 
     /// Polls `condition` once per frame until it holds; false after `timeout`.
@@ -527,9 +474,8 @@ enum DebugCapture {
         return true
     }
 
-    /// Waits until `read` gives the same value on `reads` reads one frame apart (a step
-    /// before each read, so the first read already sees what the last change laid out);
-    /// false after `timeout`.
+    /// Waits until `read` gives the same value on `reads` reads one frame apart; false after
+    /// `timeout`.
     static func settled<T: Equatable>(reads: Int = 3, timeout: Duration = .seconds(3), _ read: () -> T) async -> Bool {
         let clock = ContinuousClock(), deadline = clock.now + timeout
         try? await Task.sleep(for: frameStep)
@@ -544,16 +490,15 @@ enum DebugCapture {
         return true
     }
 
-    /// Ends the capture run with a reason (run.sh shows the app's last lines) when a state
-    /// the next step needs did not come.
+    /// Ends the capture run, naming `what`, when a state the next step needs did not come.
     static func require(_ ok: Bool, _ what: String) {
         guard !ok else { return }
         print("capture: timed out waiting for \(what)")
         exit(1)
     }
 
-    /// The first visible window `matching`, once it is there (up to 10 s: the app is still
-    /// launching); ends the run otherwise.
+    /// The first visible window `matching`, waiting while the app launches; ends the run
+    /// otherwise.
     static func window(_ what: String, matching: (NSWindow) -> Bool) async -> NSWindow {
         var found: NSWindow?
         _ = await poll(timeout: .seconds(10)) {
@@ -574,20 +519,16 @@ enum DebugCapture {
                 "the \(name.rawValue) appearance")
     }
 
-    /// What a shot of `window` depends on that the app can read: its frame, its attached
-    /// sheet's, the layout probes' frames. Equal on consecutive frames = laid out.
+    /// What a shot of `window` depends on that the app can read; equal on consecutive frames
+    /// means laid out.
     static func layoutState(_ window: NSWindow) -> String {
         let probes = frames.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: ";")
         return "\(window.frame) \(window.isVisible) \(window.attachedSheet.map { "\($0.frame)" } ?? "-") \(probes)"
     }
 
-    /// Captures `window` once what it shows has come to rest, then writes the PNG:
-    /// 1. its layout state (`layoutState`) is the same on 3 frames;
-    /// 2. pending drawing is done and handed to the window server;
-    /// 3. two composited images in a row agree (< 0.5% of sampled pixels differ), so a
-    ///    sheet sliding in or an alert fading in has ended; a spinner in the shot (the
-    ///    uninstall sheet, "2-waiting") moves on fewer pixels than that.
-    /// Each step ends the run on timeout (3 s), naming `what`.
+    /// Writes a PNG of `window` once its layout state is stable, its drawing is flushed and two
+    /// composited images in a row agree (`nearlyEqual`), so a sheet sliding in has ended; a
+    /// spinner changes fewer pixels than that. Ends the run on timeout, naming `what`.
     static func captureSettled(_ window: NSWindow, to url: URL, background: NSColor? = nil, _ what: String) async {
         let layoutOwner = window.sheetParent ?? window
         require(await settled { layoutState(layoutOwner) }, "\(what): layout")
@@ -630,10 +571,9 @@ enum DebugCapture {
         return total > 0 && differ * 200 < total
     }
 
-    /// The window as the window server composites it (materials, scroll edge effects),
-    /// through `CGWindowListCreateImage`, which needs no permission for the app's own
-    /// windows. The function is unavailable to Swift in the macOS 15+ SDK, so it is
-    /// looked up at run time; nil if it is gone.
+    /// The window as the window server composites it, through `CGWindowListCreateImage`, which
+    /// needs no permission for the app's own windows. The macOS 15+ SDK hides it from Swift,
+    /// so it is looked up at run time; nil if it is gone.
     private static func compositedImage(_ window: NSWindow) -> CGImage? {
         typealias Create = @convention(c) (CGRect, UInt32, UInt32, UInt32) -> Unmanaged<CGImage>?
         guard let handle = dlopen(nil, RTLD_NOW), let sym = dlsym(handle, "CGWindowListCreateImage") else { return nil }
@@ -643,8 +583,7 @@ enum DebugCapture {
         return create(.null, 8, UInt32(window.windowNumber), 1 | 8)?.takeRetainedValue()
     }
 
-    /// Writes `image` (or, without one, what `window` composites now, or its own drawing)
-    /// to `url` as a PNG.
+    /// Writes `image`, else what `window` composites now, else its own drawing, as a PNG.
     private static func capture(_ window: NSWindow, image settledImage: CGImage? = nil, to url: URL, background: NSColor? = nil) {
         var image = settledImage ?? compositedImage(window)
         if image == nil, let frameView = window.contentView?.superview {
@@ -676,8 +615,7 @@ enum DebugCapture {
     }
 }
 
-/// The updater of `--capture-updates`: Sparkle's state as a release build shows it after a
-/// check today at 9:41 (the artboard's time), automatic checks on; a check does nothing.
+/// The updater of `--capture-updates`: checked today at 9:41 (the artboard's time).
 @MainActor
 final class CaptureUpdater: UpdaterBackend {
     var canCheckForUpdates = true
@@ -688,7 +626,7 @@ final class CaptureUpdater: UpdaterBackend {
     func allowedChannelsChanged() {}
 }
 
-/// The channel store of `--capture-updates`: in memory, so the capture writes no defaults.
+/// The in-memory channel store of `--capture-updates`.
 @MainActor
 final class CaptureChannelStore: ReleaseChannelStore {
     var channel: ReleaseChannel?

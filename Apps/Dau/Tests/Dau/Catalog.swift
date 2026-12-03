@@ -1,10 +1,7 @@
 import Foundation
 
-/// The app's String Catalog (Localizable.xcstrings, symlinked from Apps/Dau/Resources and
-/// compiled by SwiftPM into this target's resource bundle), for the tests.
-///
-/// The app's views look their text up in `Bundle.main`, which in the test runner is
-/// Xcode's, so the tests read a language straight from `bundle(_:)`.
+/// The app's String Catalog as compiled into this target, for the tests: the views look
+/// their text up in the test runner's `Bundle.main`, so the tests read a language here.
 enum Catalog {
     /// The compiled `<language>.lproj` of the catalog (`en`, `vi`), or nil.
     static func bundle(_ language: String) -> Bundle? {

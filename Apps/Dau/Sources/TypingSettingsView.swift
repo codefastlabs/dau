@@ -1,8 +1,8 @@
 import SwiftUI
 import DauShared
 
-/// "Typing" (mockup "SettingsTyping"): preview, typing method, tone placement, free
-/// marking, and the system shortcut that switches input sources, e.g. Dấu ↔ U.S. (D2).
+/// "Typing" (mockup "SettingsTyping"), with the system shortcut that switches input
+/// sources (D2).
 struct TypingSettingsView: View {
     @Environment(SettingsModel.self) private var model
     var shortcut: InputSourceShortcut? = InputSourceShortcut.current()
@@ -15,8 +15,8 @@ struct TypingSettingsView: View {
             }
 
             Section(header: Text("Typing method")) {
-                // No row label: the section title names it (mockup). System Settings
-                // spans such a segmented control across the row (Sound, Output/Input).
+                // No row label: the section title names it. System Settings spans such a
+                // control across the row (Sound).
                 Picker("Typing method", selection: $model.settings.typingMethod) {
                     ForEach(DauSettings.TypingMethod.allCases, id: \.self) { method in
                         Text(verbatim: method.title).tag(method)
@@ -70,9 +70,8 @@ struct FlexibleSegments: ViewModifier {
     }
 }
 
-/// The "Preview" row: chips for the configuration, then keys › result computed by
-/// the engine with the current settings, in two boxes set into the card. Custom
-/// content of the mockup; the Form draws the card around it.
+/// The "Preview" row: chips for the configuration, then keys › result from the engine with
+/// the current settings.
 struct PreviewCard: View {
     let settings: DauSettings
 
@@ -88,8 +87,7 @@ struct PreviewCard: View {
                 Chip(Text(settings.tonePlacement.title))
             }
             HStack(spacing: 10) {
-                // The keys box takes the width of its text, the result box the rest:
-                // two equal boxes cut the keys at the 740 pt window.
+                // Two equal boxes would cut the keys at the window's fixed width.
                 PreviewBox(fills: false) {
                     Text(verbatim: example.keys)
                         .font(.system(size: 12, design: .monospaced))
@@ -112,9 +110,8 @@ struct PreviewCard: View {
     }
 }
 
-/// One of the two boxes of the preview: height 40, a system fill so it reads as set
-/// into the card. `fills`: takes the room left in the row; otherwise as wide as its
-/// content.
+/// One box of the preview, on a system fill. `fills` takes the room left in the row;
+/// otherwise it is as wide as its content.
 struct PreviewBox<Content: View>: View {
     var fills = true
     @ViewBuilder var content: Content
@@ -131,8 +128,7 @@ struct PreviewBox<Content: View>: View {
 }
 
 /// The input-source shortcut as keycaps, or the placeholder when it cannot be read.
-/// `inSentence`: drawn inside running text (onboarding, `ShortcutSentence`), so "or"
-/// takes the sentence's font and color instead of the Settings row's value style.
+/// `inSentence` draws inside running text (`ShortcutSentence`), with the sentence's style.
 struct ShortcutKeycaps: View {
     let shortcut: InputSourceShortcut?
     var size: Keycap.Size = .regular
@@ -150,7 +146,7 @@ struct ShortcutKeycaps: View {
                             Text("or")
                                 .padding(.horizontal, 1)
                         } else {
-                            // System Settings' value text: 13 pt, secondary.
+                            // System Settings' value text.
                             Text("or")
                                 .foregroundStyle(.secondary)
                                 .padding(.horizontal, 2)
@@ -164,15 +160,13 @@ struct ShortcutKeycaps: View {
             .accessibilityAddTraits(.isStaticText)
             .accessibilityValue(Text(verbatim: spokenValue(shortcut)))
         } else {
-            // Not readable: keep the placeholder rather than guess (N5).
-            // System Settings' value text: 13 pt, secondary.
+            // Not readable: the placeholder rather than a guess (N5).
             Text("[System shortcut]")
                 .foregroundStyle(.secondary)
         }
     }
 
-    /// In a sentence the caps keep the primary color, also inside a secondary hint
-    /// (artboard OnboardingNotSelected).
+    /// In a sentence the caps keep the primary color, even in a secondary hint.
     @ViewBuilder private func cap(_ key: String) -> some View {
         if inSentence {
             Keycap(key, size: size).foregroundStyle(.primary)
@@ -188,10 +182,8 @@ struct ShortcutKeycaps: View {
     }
 }
 
-/// A key cap: radius 6, height 24, 12 pt text; system fill and separator. Mockup
-/// content (System Settings shows shortcuts as text, not keycaps): kept as drawn in
-/// the mockup, see the header of Components.swift. `.small` is the artboards' keycap
-/// inside a 12 pt hint (OnboardingNotSelected): radius 4, height 18, 11 pt text.
+/// A key cap as the mockup draws it; System Settings shows shortcuts as text. `.small` sits
+/// in a hint (artboard OnboardingNotSelected).
 struct Keycap: View {
     enum Size {
         case regular, small

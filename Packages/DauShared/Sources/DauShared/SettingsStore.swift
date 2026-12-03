@@ -1,53 +1,44 @@
 import Foundation
 import notify
 
-/// Reads and writes `DauSettings` in a `UserDefaults` suite and announces changes with
-/// a Darwin notification, so the input method can apply them right away.
+/// Reads and writes `DauSettings` in the App Group suite that the host app and the input
+/// method share, and announces changes with a Darwin notification.
 ///
-/// The host app and the input method open the same suite: the App Group identifier
-/// found in each bundle's Info.plist under `appGroupInfoKey` (see project.yml,
-/// `APP_GROUP_ID`). Settings are one JSON value under `settingsKey`, written in one
-/// `set` call, so a reader never sees half of a change.
+/// Settings are one JSON value under `settingsKey`, written in one `set` call, so a reader
+/// never sees half of a change.
 public struct SettingsStore: @unchecked Sendable {
-    // @unchecked: `UserDefaults` is documented as thread-safe; the other stored
-    // properties are immutable values.
+    // @unchecked: `UserDefaults` is documented as thread-safe.
 
-    /// Info.plist key, present in both bundles, whose value is the App Group identifier.
+    /// Info.plist key, in both bundles, of the App Group identifier (project.yml,
+    /// `APP_GROUP_ID`).
     public static let appGroupInfoKey = "DauAppGroupIdentifier"
-    /// UserDefaults key holding the JSON-encoded `DauSettings`.
     public static let settingsKey = "settings"
-    /// Every key Dấu writes in the suite: what `SettingsBackup` copies and carries over.
+    /// Every key Dấu writes in the suite, for `SettingsBackup`.
     public static let storedKeys = [settingsKey]
 
     public let defaults: UserDefaults
-    /// Darwin notification posted after every `save`. Observers must re-read with
-    /// `load()`; the notification carries no payload.
+    /// Posted after every `save`; it carries no payload, so observers call `load()`.
     public let changeNotificationName: String
 
-    /// - Parameters:
-    ///   - defaults: the suite to read and write.
-    ///   - suiteName: the suite's name, used to derive `changeNotificationName` so two
-    ///     installations with different App Groups never hear each other.
+    /// `suiteName` names the notification, so installations with different App Groups never
+    /// hear each other.
     public init(defaults: UserDefaults, suiteName: String) {
         self.defaults = defaults
         self.changeNotificationName = SettingsStore.changeNotificationName(suiteName: suiteName)
     }
 
-    /// Name of the Darwin notification announcing a settings change in `suiteName`.
     public static func changeNotificationName(suiteName: String) -> String {
         suiteName + ".settingsDidChange"
     }
 
-    /// The App Group identifier declared in `bundle`'s Info.plist, or `nil` when it is
-    /// missing, empty, or an unexpanded build setting.
+    /// The App Group identifier in `bundle`'s Info.plist; nil when missing or unexpanded.
     public static func appGroupIdentifier(in bundle: Bundle = .main) -> String? {
         guard let value = bundle.object(forInfoDictionaryKey: appGroupInfoKey) as? String,
               !value.isEmpty, !value.contains("$(") else { return nil }
         return value
     }
 
-    /// The store backed by the App Group suite of `bundle`, or `nil` if the bundle
-    /// declares no App Group or the suite cannot be opened.
+    /// The store of `bundle`'s App Group; nil when there is none or it cannot be opened.
     public static func appGroup(bundle: Bundle = .main) -> SettingsStore? {
         guard let suite = appGroupIdentifier(in: bundle),
               let defaults = UserDefaults(suiteName: suite) else { return nil }
@@ -63,8 +54,7 @@ public struct SettingsStore: @unchecked Sendable {
         return settings
     }
 
-    /// The values of `storedKeys` present in the suite, as stored; empty when Dấu has
-    /// stored nothing there.
+    /// The values of `storedKeys` present in the suite, as stored.
     public var storedValues: [String: Any] {
         var values: [String: Any] = [:]
         for key in SettingsStore.storedKeys {
@@ -73,7 +63,6 @@ public struct SettingsStore: @unchecked Sendable {
         return values
     }
 
-    /// Saves `settings` and posts `changeNotificationName`.
     public func save(_ settings: DauSettings) {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
@@ -82,15 +71,13 @@ public struct SettingsStore: @unchecked Sendable {
         postChange()
     }
 
-    /// Posts `changeNotificationName` as a Darwin notification (notify(3)), heard by
-    /// every process, including the sandboxed input method.
+    /// A Darwin notification reaches every process, the sandboxed input method included.
     public func postChange() {
         notify_post(changeNotificationName)
     }
 
-    /// Starts observing changes; `handler` runs on `queue`. Keep the returned object
-    /// alive for as long as you want to be called. Returns `nil` if the system refuses
-    /// the registration.
+    /// Calls `handler` on `queue` after each change while the returned object lives; nil
+    /// when the system refuses the registration.
     public func observeChanges(
         on queue: DispatchQueue = .main,
         _ handler: @escaping @Sendable () -> Void

@@ -3,21 +3,9 @@ import SwiftUI
 import UniformTypeIdentifiers
 import DauShared
 
-/// "Add App Rule" sheet (mockup "SettingsAppsAdd" for the content: title,
-/// search, the apps without a stored rule (apps of the compatibility list carry the
-/// "Suggested" chip), "While typing" (the rule's only setting, D5), "Cancel" / "Add").
-///
-/// Built from system parts as System Settings builds its sheets (D9; measured on macOS
-/// 27.2, Displays › Advanced… and Keyboard › Input Sources › Edit…): a header row
-/// (title left, the system search field right), the app list in a `GroupBox` card, the
-/// "While typing" card of a grouped `Form` (cards 20 pt from the sheet's edges, 10 pt
-/// apart) and the sheet's own button bar under a divider, from the toolbar's
-/// cancellation and confirmation placements (64 × 24 buttons, 20 pt from the right and
-/// bottom edges). The list is outside the Form because a `List` nested in a grouped
-/// Form cannot scroll. `searchable` would put the field in a toolbar band of its own,
-/// apart from the title (and a sheet shows no toolbar title), so the header row holds
-/// an `NSSearchField` instead. "Choose Another App…" (an automatic toolbar item, at the
-/// leading end of the button bar) opens the system open panel for apps stored elsewhere.
+/// "Add App Rule" sheet (mockup "SettingsAppsAdd"): the apps without a stored rule and the
+/// rule's one setting (D5), built from system parts as System Settings builds its sheets
+/// (D9; docs/internal/research/SystemSettingsReference.md, "Sheet").
 struct AddAppRuleSheet: View {
     @Environment(SettingsModel.self) private var model
     @Environment(\.dismiss) private var dismiss
@@ -27,11 +15,10 @@ struct AddAppRuleSheet: View {
     @State private var selection: AppCandidate.ID?
     @State private var underline = false
 
-    /// System Settings' grouped-Form sheet (Displays › Advanced…) is 470 wide.
     static let width: CGFloat = 470
-    /// Height of the app list: the mockup's list card.
+    /// The mockup's list card.
     static let listHeight: CGFloat = 188
-    /// The sheet's margin, and the search field's size, as `searchable` has it in a sheet.
+    /// The search field's size is the one `searchable` has in a sheet.
     static let margin: CGFloat = 20
     static let headerToCard: CGFloat = 10
     static let cardGap: CGFloat = 10
@@ -49,7 +36,8 @@ struct AddAppRuleSheet: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // One header row, title left and the system search field right.
+            // Not `searchable`: it puts the field in a toolbar band apart from the title
+            // (`SheetSearchField`).
             HStack {
                 Text("Add App Rule")
                     .font(.headline)
@@ -59,8 +47,7 @@ struct AddAppRuleSheet: View {
                     .frame(width: Self.searchWidth, height: Self.searchHeight)
             }
             .padding([.horizontal, .top], Self.margin)
-            // Outside the Form: a List nested in a grouped Form has its scrolling
-            // switched off, so the list sits in its own card and scrolls there.
+            // Outside the Form: a List nested in a grouped Form cannot scroll.
             GroupBox {
                 List(visibleCandidates, selection: $selection) { candidate in
                     row(candidate)
@@ -83,9 +70,8 @@ struct AddAppRuleSheet: View {
             }
             .formStyle(.grouped)
             .scrollDisabled(true)
-            // The grouped Form starts its card 20 below its top (SwiftUI's default);
-            // pull it up so the two cards are `cardGap` apart. If macOS changes that
-            // margin, ax-check's "list card → While typing card" fails.
+            // The grouped Form starts its card 20 below its top; pull it up so the cards are
+            // `cardGap` apart.
             .contentMargins(.top, Self.cardGap - 20, for: .scrollContent)
             .fixedSize(horizontal: false, vertical: true)
         }
@@ -111,8 +97,6 @@ struct AddAppRuleSheet: View {
 
     private func row(_ candidate: AppCandidate) -> some View {
         HStack {
-            // System Settings' app list rows (Privacy & Security › Accessibility): a
-            // 24 pt icon (`AppIcon.singleLine`).
             Image(nsImage: candidate.icon)
                 .resizable()
                 .frame(width: AppIcon.singleLine, height: AppIcon.singleLine)
@@ -170,8 +154,7 @@ struct AddAppRuleSheet: View {
         selection = id
     }
 
-    /// Stores the rule. An app of the compatibility list keeps its "Suggested" chip in
-    /// "App rules" (source `.suggested`), as when it is accepted from "Suggested".
+    /// Stores the rule; an app of the compatibility list keeps its "Suggested" chip.
     private func add() {
         guard let id = visibleSelection, let candidate = candidates.first(where: { $0.id == id }) else { return }
         model.settings.upsert(AppRule(
@@ -197,8 +180,7 @@ struct AppCandidate: Identifiable {
         return candidates.filter { $0.name.searchContains(query) || $0.bundleID.searchContains(query) }
     }
 
-    /// `selection` if it is among `visible`, else nil: a selected app hidden by the
-    /// search is not selected, so "Add" turns off.
+    /// `selection` if it is among `visible`, else nil, so "Add" turns off.
     static func selection(_ selection: ID?, among visible: [AppCandidate]) -> ID? {
         guard let selection, visible.contains(where: { $0.id == selection }) else { return nil }
         return selection
@@ -231,17 +213,15 @@ struct AppListing: Sendable {
     }
 }
 
-/// The system search field (`NSSearchField`), the one `searchable` shows, placed in the
-/// sheet's header row: `searchable` itself puts it in a toolbar band of its own, apart
-/// from the title. Focused when the sheet opens, as `searchable` does.
+/// The system search field in the sheet's header row, focused when the sheet opens as
+/// `searchable` does; `searchable` would put it in a toolbar band apart from the title.
 struct SheetSearchField: NSViewRepresentable {
     @Binding var text: String
     let prompt: String
 
     func makeCoordinator() -> Coordinator { Coordinator(text: $text) }
 
-    /// Takes the keyboard focus once it joins the sheet's window (`viewDidMoveToWindow`,
-    /// https://developer.apple.com/documentation/appkit/nsview/viewdidmovetowindow()).
+    /// Takes the keyboard focus once it joins the sheet's window.
     final class FocusedSearchField: NSSearchField {
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
@@ -253,7 +233,7 @@ struct SheetSearchField: NSViewRepresentable {
         let field = FocusedSearchField()
         field.placeholderString = prompt
         field.delegate = context.coordinator
-        // The field's action is what its cancel (✕) button sends, as in `SidebarSearchField`.
+        // The cancel (✕) button sends the field's action.
         field.target = context.coordinator
         field.action = #selector(Coordinator.searched(_:))
         field.setAccessibilityLabel(prompt)

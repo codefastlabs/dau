@@ -1,10 +1,8 @@
 import AppKit
 import Carbon
 
-// Services the onboarding window (D14) and the Settings window call through protocols,
-// so previews, captures and tests run on fakes: detecting other Vietnamese input methods
-// (NSWorkspace, Text Input Sources) and installing, enabling, reconciling and removing
-// Dấu's input method (`SystemInputMethodInstaller`, InputMethodInstaller.swift).
+// Services the onboarding (D14) and Settings windows call through protocols, so previews,
+// captures and tests run on fakes.
 
 // MARK: - Other Vietnamese input methods (step 1)
 
@@ -14,34 +12,30 @@ struct DetectedInputMethod: Identifiable, Equatable, Sendable {
     let name: String
     let bundleID: String
     let isRunning: Bool
-    /// How to quit it and keep it from starting again, one line per step (N4: Dấu only
-    /// explains, it never quits other apps or edits login items).
+    /// How to quit it and keep it from starting again, one line per step; Dấu only explains
+    /// (N4).
     let quitSteps: [String]
 }
 
 /// Finds other Vietnamese input methods.
 @MainActor
 protocol OldInputMethodDetector {
-    /// Key-intercepting apps (event taps) installed or running. Only running ones clash
-    /// with Dấu: they change keys whatever input source is selected.
+    /// Key-intercepting apps installed or running; only running ones clash with Dấu, since
+    /// they change keys whatever input source is selected.
     func detect() -> [DetectedInputMethod]
-    /// Names of other Vietnamese input sources enabled in the system (Apple's
-    /// Vietnamese input modes, another IMK input method). They only handle keys while
-    /// selected, so they never type over Dấu: a soft note, not a block (D14).
+    /// Names of other enabled Vietnamese input sources. They only handle keys while selected,
+    /// so step 2 only notes them (D14).
     func otherVietnameseSources() -> [String]
 }
 
-/// The key-intercepting input methods step 1 looks for, with the bundle IDs read from
-/// each app's released Info.plist (docs/internal/research/InputMethodInstall.md section 8).
-/// Matched by bundle ID, never by process name. UniKey, VietKey and Laban Key have no
-/// macOS app. XKey also installs an IMK input method (`com.codetay.inputmethod.XKey`,
-/// process `XKeyIM`): as an input source it is only a soft note
-/// (`otherVietnameseSources`), so it is not listed here.
+/// The key-intercepting input methods step 1 looks for, matched by bundle ID
+/// (docs/internal/research/InputMethodInstall.md section 8). XKey's IMK input method is an
+/// input source, so `otherVietnameseSources` notes it instead.
 enum KnownInputMethods {
     struct Entry: Sendable {
         let name: String
         let bundleIDs: [String]
-        /// Steps verified for this app (research section 8); nil: the generic steps.
+        /// Steps verified for this app; nil gives the generic steps.
         let steps: [String]?
     }
 
@@ -71,8 +65,7 @@ enum KnownInputMethods {
         Entry(name: "GoKey", bundleIDs: ["com.goxkey.app"], steps: nil),
     ]
 
-    /// The steps shown for `name`: the verified ones, or generic ones that claim no
-    /// menu wording (N5).
+    /// The verified steps for `name`, else generic ones that claim no menu wording (N5).
     static func quitSteps(for name: String) -> [String] {
         all.first { $0.name == name }?.steps ?? [
             String(localized: "Quit \(name)"),
@@ -80,14 +73,13 @@ enum KnownInputMethods {
         ]
     }
 
-    /// System Settings path on macOS 27.2 (research section 8).
+    /// The login items step, with the System Settings path of `SystemUINames`.
     static func loginItemsStep(_ name: String) -> String {
         String(localized: "In \(SystemUINames.system().loginItemsPath), turn off \(name)")
     }
 }
 
-/// Real detector, read only: running apps of this user session (NSWorkspace) and
-/// installed apps by bundle ID; enabled input sources (Text Input Sources).
+/// The real detector; reads only.
 @MainActor
 struct WorkspaceInputMethodDetector: OldInputMethodDetector {
     var entries: [KnownInputMethods.Entry] = KnownInputMethods.all
@@ -132,11 +124,10 @@ final class FakeInputMethodDetector: OldInputMethodDetector {
 
 /// Where Dấu's input source stands in the system.
 enum InputMethodStatus: Equatable, Sendable {
-    /// Cannot be read (no input method bundle inside the app): nothing is claimed (N5).
+    /// No input method bundle inside the app, so nothing is claimed (N5).
     case unknown
     case notInstalled
-    /// Installed in ~/Library/Input Methods but "Dấu – Tiếng Việt" is not among the
-    /// enabled input sources. `version` is nil when it cannot be read.
+    /// Installed but not among the enabled input sources.
     case installed(version: String?)
     /// Among the enabled input sources.
     case enabled
@@ -147,57 +138,47 @@ enum InputMethodStatus: Equatable, Sendable {
 }
 
 enum InputMethodInstallerError: Error, Equatable {
-    /// The action is not available (no input method bundle inside the app).
+    /// No input method bundle inside the app.
     case unavailable
     /// The input method inside the app is not validly signed by the app's own team.
     case invalidSignature
     case failed(String)
-    /// Dấu's entries are still among the stored input sources: the user has not removed
-    /// it yet, so nothing is deleted (a bundle gone before that leaves an entry that
-    /// cannot be removed).
+    /// The user has not removed Dấu from the input sources yet, so nothing is deleted
+    /// (`SystemInputMethodInstaller.finishUninstall`).
     case stillListed
-    /// This copy of Dấu is not the owner copy: it never copies the input method (D37).
+    /// This copy is not the owner copy, which alone copies the input method (D37).
     case notOwnerCopy
 }
 
-/// What Text Input Sources reports after "Turn On Dấu" (N4: re-read, never assumed).
+/// What Text Input Sources reports after "Turn On Dấu", read back (N5).
 enum EnableOutcome: Equatable, Sendable {
-    /// "Dấu – Tiếng Việt" is among the enabled input sources.
     case enabled
-    /// The calls went through but the source is still off (macOS may wait for the user
-    /// to allow it, or ignore the call: docs/internal/research/InputMethodInstall.md section 2.1).
+    /// The calls went through but the source is still off
+    /// (docs/internal/research/InputMethodInstall.md section 2.1).
     case notEnabled
-    /// Text Input Sources does not list Dấu at all: macOS shows a new input method only
-    /// after a logout (D37), when none of the ways around it worked.
+    /// Text Input Sources does not list Dấu; only a logout helps (D37).
     case notListed
-    /// The owner copy found the installed input method's signature invalid or by another
-    /// team: nothing was registered or enabled (D37). The interface leads to "Reinstall".
+    /// The owner copy found the installed input method not genuine; nothing was registered
+    /// or enabled (D37).
     case needsReinstall
 }
 
 /// What `reconcile` did (D37).
 enum ReconcileOutcome: Equatable, Sendable {
-    /// The installed input method differed from the one inside the app and was replaced.
     case replaced
-    /// The installed input method is the one inside the app, at every architecture.
     case alreadyCurrent
-    /// Nothing installed (the first install is the user's, from onboarding), or the
-    /// installed bundle went away while this ran (another process uninstalled it):
-    /// reconcile only swaps with a bundle that is there, it never installs anew.
+    /// Nothing installed, or it went away while this ran; reconcile never installs anew.
     case notInstalled
-    /// This copy of Dấu is not the owner copy: nothing read, nothing touched.
     case notOwnerCopy
-    /// The installed copy's signature is invalid or by another team: not replaced; the
-    /// "Reinstall" banner shows and the user decides.
+    /// Not replaced; the "Reinstall" banner lets the user decide.
     case badSignature
-    /// Not replaced: the installed bundle has another identity (D37: IDs never change)
-    /// or cannot be read.
+    /// Not replaced: the installed bundle has another bundle ID or cannot be read.
     case skipped(String)
 }
 
 extension InputMethodInstallerError {
-    /// What the "Details" line of the error screen says, in Vietnamese and only what the
-    /// error is (N5). The technical text (system status codes) goes to the log, not here.
+    /// The "Details" line of the error screen, saying only what the error is (N5); status
+    /// codes go to the log.
     var detail: String {
         switch self {
         case .unavailable:
@@ -211,8 +192,7 @@ extension InputMethodInstallerError {
         case .stillListed:
             String(localized: "Dấu is still in the input sources.")
         case .notOwnerCopy:
-            // No screen leads here (a copy that is not the owner copy shows "Move Dấu to
-            // Applications" instead of installing); the line says what is true anyway.
+            // No screen leads here: such a copy shows "Move Dấu to %@" instead.
             String(localized: "The input method hasn’t been copied to this Mac.")
         }
     }
@@ -220,61 +200,46 @@ extension InputMethodInstallerError {
 
 /// What the uninstall did (D16), for the result alert.
 struct UninstallReport: Equatable, Sendable {
-    /// The input method bundle was moved to the Trash (false: it was not installed).
     var movedToTrash = false
     /// One of Dấu's sources still reads as enabled afterwards.
     var stillEnabled = false
-    /// The App Group settings were deleted (the user ticked the box).
     var dataDeleted = false
 }
 
-/// Installs, enables, reconciles and removes Dấu's input method. The user starts enable
-/// and uninstall (N4); results are read back from Text Input Sources (N5). Dấu cannot
-/// switch its own input source off (macOS blocks `TISDisableInputSource` from an app,
-/// docs/internal/research/InputMethodInstall.md section 5.2): only the user removes it, in System
-/// Settings, so there is no undo and uninstall waits for that.
+/// Installs, enables, reconciles and removes Dấu's input method. The user starts enable and
+/// uninstall (N4); results are read back (N5). macOS blocks `TISDisableInputSource` from an
+/// app, so only the user removes Dấu, in System Settings, and uninstall waits for that
+/// (docs/internal/research/InputMethodInstall.md section 5.2).
 @MainActor
 protocol InputMethodInstaller: AnyObject {
     func status() -> InputMethodStatus
-    /// Whether this running copy of Dấu is the owner copy of the installed input method
-    /// (D37). Only the owner copy copies, replaces or checks it; any copy enables,
-    /// changes settings and uninstalls.
+    /// Whether this copy is the owner copy, which alone copies, replaces or checks the
+    /// installed input method (D37).
     var isOwnerCopy: Bool { get }
-    /// Copies the input method bundled in the app to ~/Library/Input Methods and
-    /// registers it. Throws `notOwnerCopy`, nothing touched, when this copy is not the
-    /// owner copy.
+    /// Copies the embedded input method to ~/Library/Input Methods and registers it; throws
+    /// `notOwnerCopy` from another copy.
     func install() async throws
-    /// Adds "Dấu – Tiếng Việt" to the user's input sources, then reads it back. Waits for
-    /// the user to allow it in macOS's dialog; throws `CancellationError` when the task
-    /// is cancelled. The owner copy never enables an installed input method whose
-    /// signature is wrong (D37): it returns `needsReinstall`, nothing touched. A copy
-    /// that is not the owner copy does not check.
+    /// Adds Dấu to the user's input sources and waits for the user to allow it; throws
+    /// `CancellationError` when cancelled.
     func enable() async throws -> EnableOutcome
-    /// Whether the installed input method is the one this app installs (valid signature
-    /// by the same team); true when none is installed. ~/Library/Input Methods is
-    /// writable by any process of the user, and macOS keeps feeding keys to an enabled
-    /// input source whatever bundle sits there.
+    /// Whether the installed input method is validly signed by Dấu's team; true when none
+    /// is installed. Any process of the user can write ~/Library/Input Methods, and macOS
+    /// feeds keys to whatever bundle sits there.
     func installedIsGenuine() -> Bool
-    /// Keeps the installed input method equal to the one inside the owner copy (D37):
-    /// replaces it when its code differs at any architecture, never when its signature
-    /// is wrong, and does nothing when none is installed or this is not the owner copy.
-    /// The enabled and selected state is left alone. Runs at launch and from
-    /// `Dau --reconcile-input-method`.
+    /// Replaces the installed input method when its code differs from the owner copy's
+    /// embedded one (D37). Runs at launch and from `Dau --reconcile-input-method`.
     func reconcile() async throws -> ReconcileOutcome
-    /// Whether one of Dấu's entries is stored among the input sources (the same reading
-    /// as `waitUntilRemovedFromInputSources`). True when it cannot tell (no bundle in the
-    /// app), so uninstall takes the usual path and reports the error there.
+    /// Whether one of Dấu's entries is stored among the input sources; true when it cannot
+    /// tell, so uninstall takes the usual path and reports the error there.
     func isListedInInputSources() -> Bool
-    /// Uninstall, step 1 (D16): opens the Input Sources list of System Settings, where the
-    /// user removes Dấu. Selects nothing and removes nothing: macOS picks a keyboard itself
-    /// when Dấu goes away.
+    /// Uninstall, step 1 (D16): opens System Settings' Input Sources list, where the user
+    /// removes Dấu.
     func prepareUninstall() async throws
-    /// Uninstall, step 2: returns once none of Dấu's entries is stored as enabled any
-    /// more (the user removed it). Polls; throws `CancellationError` when cancelled.
+    /// Uninstall, step 2: returns once the user removed Dấu; throws `CancellationError` when
+    /// cancelled.
     func waitUntilRemovedFromInputSources() async throws
-    /// Uninstall, step 3, only once none of Dấu's entries is stored (else throws
-    /// `stillListed`, nothing touched): stops the input method, moves it to the Trash,
-    /// deletes the App Group data when `deleteSettings`, and reads the result back (D16).
+    /// Uninstall, step 3: moves the input method to the Trash, stops it and deletes the App
+    /// Group data when `deleteSettings`; throws `stillListed` before the user removed Dấu.
     func finishUninstall(deleteSettings: Bool) async throws -> UninstallReport
 }
 
@@ -285,19 +250,16 @@ final class FakeInputMethodInstaller: InputMethodInstaller {
     var failure: InputMethodInstallerError?
     /// What the next `enable()` reports.
     var enableOutcome: EnableOutcome = .enabled
-    /// `enable()` waits (like the real one for the user's click) until `release` is set,
-    /// or throws `CancellationError` when the task is cancelled. Captures and tests.
+    /// `enable()` waits, as for the user's click, until `release` is set or it is cancelled.
     var enableWaits = false
     private(set) var enableWaiting = false
     var release: EnableOutcome?
     var uninstallReport = UninstallReport()
-    /// Dấu is still among the stored input sources: `finishUninstall` throws, and
-    /// `waitUntilRemovedFromInputSources` waits until this is false or it is cancelled.
+    /// Dấu is still among the stored input sources.
     var stillListed = false
-    /// `finishUninstall` throws this (a failure after the wait).
+    /// What `finishUninstall` throws after the wait.
     var finishFailure: InputMethodInstallerError?
     var genuine = true
-    /// This copy is the owner copy (D37). False: `install` throws, `reconcile` reports it.
     var ownerCopy = true
     /// What `reconcile` reports as the owner copy with a good installed input method.
     var reconcileOutcome: ReconcileOutcome = .alreadyCurrent
@@ -324,7 +286,6 @@ final class FakeInputMethodInstaller: InputMethodInstaller {
         calls.append("enable")
         if let failure { throw failure }
         guard current != .notInstalled else { throw InputMethodInstallerError.failed("not installed") }
-        // As the real one: the owner copy never enables a copy with a bad signature.
         if ownerCopy, !genuine { return .needsReinstall }
         var outcome = enableOutcome
         if enableWaits {
@@ -348,7 +309,6 @@ final class FakeInputMethodInstaller: InputMethodInstaller {
         if let failure { throw failure }
         guard ownerCopy else { return .notOwnerCopy }
         if current == .notInstalled || current == .unknown { return .notInstalled }
-        // As the real one: a copy with a bad signature is never replaced.
         return genuine ? reconcileOutcome : .badSignature
     }
 
@@ -379,16 +339,13 @@ final class FakeInputMethodInstaller: InputMethodInstaller {
 
 // MARK: - "Move Dấu to Applications" (D37)
 
-/// What the buttons of the onboarding screen for a copy that is not the owner copy do.
-/// Dấu only guides (N4): it never moves itself.
+/// The buttons of "Move Dấu to %@"; Dấu only guides and never moves itself (N4).
 @MainActor
 enum OwnerCopyGuide {
-    /// Shows the Applications folder in Finder.
     static func openApplicationsFolder() {
         NSWorkspace.shared.open(ApplicationsOwnerCopy.standardDirectories[0])
     }
 
-    /// A normal quit.
     static func quit() {
         NSApp.terminate(nil)
     }
@@ -397,8 +354,8 @@ enum OwnerCopyGuide {
 // MARK: - Text Input Sources, read only
 
 extension InputSourceStatus {
-    /// Localized name of an enabled keyboard layout other than Dấu, e.g. "U.S.": the one
-    /// the user switches to for English (D2). `nil` when there is none to name.
+    /// The name of the enabled keyboard layout the user switches to for English (D2), e.g.
+    /// "U.S.", as the menu bar shows it; nil when there is none.
     nonisolated static func englishLayoutName() -> String? {
         let filter = [kTISPropertyInputSourceType as String: kTISTypeKeyboardLayout as String,
                       kTISPropertyInputSourceIsSelectCapable as String: true] as CFDictionary
@@ -413,9 +370,7 @@ extension InputSourceStatus {
             let languages = Unmanaged<CFArray>.fromOpaque(raw).takeUnretainedValue() as? [String] ?? []
             return languages.first == "en"
         }
-        // An English layout first (U.S., or another English one), else any other layout.
         let ordered = list.filter(isEnglish) + list.filter { !isEnglish($0) }
-        // The name as the menu bar shows it (`LayoutNames`), TIS's own as the fallback.
         let names = LayoutNames.system()
         return ordered.lazy.compactMap { source -> String? in
             guard let tisName = string(source, kTISPropertyLocalizedName), !tisName.isEmpty else { return nil }
@@ -423,8 +378,7 @@ extension InputSourceStatus {
         }.first
     }
 
-    /// Localized names of enabled, selectable Vietnamese input sources that are not
-    /// Dấu's (Apple's Telex/VNI modes, XKeyIM…), for step 2's soft note.
+    /// Names of enabled Vietnamese input sources that are not Dấu's, for step 2's note.
     nonisolated static func otherVietnameseSourceNames() -> [String] {
         let filter = [kTISPropertyInputSourceIsSelectCapable as String: true] as CFDictionary
         guard let list = TISCreateInputSourceList(filter, false)?.takeRetainedValue() as? [TISInputSource] else {

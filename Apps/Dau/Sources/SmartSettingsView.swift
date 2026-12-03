@@ -1,9 +1,7 @@
 import SwiftUI
 import DauShared
 
-/// "Smart Typing" (mockups "SettingsSmart", "SettingsSmartAdvanced"): automatic restore
-/// of foreign words (D4), adding marks to a typed word (D20), and the collapsed
-/// "Advanced" group (D21, D22, D23).
+/// "Smart Typing" (mockups "SettingsSmart", "SettingsSmartAdvanced"; D4, D20, D21–D23).
 struct SmartSettingsView: View {
     @Environment(SettingsModel.self) private var model
     @State private var advancedExpanded = false
@@ -34,10 +32,8 @@ struct SmartSettingsView: View {
                         Text("Add marks to typed words")
                         NewBadge()
                     }
-                    // D20: only the text right before the cursor,
-                    // never in apps with an "Underline" rule. N5: stability on web
-                    // editors is an open question in Decisions.md; the placeholder
-                    // stays until it is measured.
+                    // D20: only the text right before the cursor, never with an "Underline"
+                    // rule.
                     Text("Put the cursor right after a word, then type a mark key. Not available in apps with an “Underline” rule.")
                 }
                 WrappingHStack {
@@ -46,8 +42,8 @@ struct SmartSettingsView: View {
             }
 
             Section {
-                // D9: a system button with a chevron, accepted for "Advanced" (the
-                // disclosure group indents the options).
+                // D9 allows a system button with a chevron here; a disclosure group would
+                // indent the options.
                 Button {
                     withAnimation(.easeInOut(duration: 0.15)) { advancedExpanded.toggle() }
                 } label: {

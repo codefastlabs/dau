@@ -1,35 +1,22 @@
 import Foundation
 
-/// `Dau --reconcile-input-method`, in Debug and Release builds: runs what the app runs at
-/// launch (`InputMethodInstaller.reconcile`, D37), prints one line to standard output and
-/// exits, without opening a window. Install scripts call it after they put a new Dấu.app
-/// in place.
-///
-/// Run the binary inside the bundle directly (not through `open`), so the line and the
-/// exit status reach the caller. The exit status says what happened
-/// (`Status`; docs/internal/Architecture.md lists the values).
+/// `Dau --reconcile-input-method`: runs the launch's `InputMethodInstaller.reconcile` (D37)
+/// without a window, prints one line and exits with a `Status`. Install scripts call it after
+/// putting a new Dấu.app in place; run the binary directly, not through `open`, so the line
+/// and the status reach the caller.
 enum ReconcileCommand {
     static let flag = "--reconcile-input-method"
 
-    /// The exit statuses. 2 is left out: a command line that cannot be read, as in the
-    /// debug commands.
+    /// The exit statuses; 2 means an unreadable command line, as in the debug commands.
     enum Status: Int32, CaseIterable, Sendable {
-        /// The installed input method already is the one inside this copy.
         case alreadyCurrent = 0
-        /// An error: nothing inside the app to install, or the copy, the signature check
-        /// of the new bundle or the swap failed. A registration that fails after the swap
-        /// is not one: `reconcile` logs its status and still reports `replaced`.
+        /// An error before or during the swap; a registration that fails after the swap
+        /// still reports `replaced`.
         case failed = 1
-        /// The installed input method differed and was replaced.
         case replaced = 3
-        /// No input method is installed, or it went away while the command ran: nothing
-        /// done (the first install is the user's).
         case notInstalled = 4
-        /// This copy of Dấu is not the owner copy: nothing read, nothing touched.
         case notOwnerCopy = 5
-        /// The installed input method's signature is wrong: not replaced.
         case badSignature = 6
-        /// The installed bundle has another identity or cannot be read: not replaced.
         case skipped = 7
 
         /// The word the printed line starts with.
@@ -48,7 +35,7 @@ enum ReconcileCommand {
 
     struct Report: Equatable, Sendable {
         let status: Status
-        /// The one line printed: "reconcile-input-method: <word>: <what it means>".
+        /// "reconcile-input-method: <word>: <what it means>".
         let line: String
     }
 
@@ -98,10 +85,8 @@ enum ReconcileCommand {
             print(report.line)
             exit(report.status.rawValue)
         }
-        // No NSApplication: no window, no Dock icon. The main run loop runs the main
-        // actor's jobs (the installer's waits), and `NSRunningApplication` updates what
-        // changes over time (the input method has exited) only while the main run loop
-        // runs (https://developer.apple.com/documentation/appkit/nsrunningapplication).
+        // No NSApplication, so no window or Dock icon. The main run loop must run:
+        // `NSRunningApplication` updates its state only while it does.
         RunLoop.main.run()
         // Only reached if the run loop had nothing to wait on.
         dispatchMain()

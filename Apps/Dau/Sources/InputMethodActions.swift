@@ -1,53 +1,47 @@
 import AppKit
 import SwiftUI
 
-/// The Settings window's input method actions: "Turn On Again" on the "Dấu isn’t turned on in your input sources"
-/// banner (N4; there is no undo, Dấu cannot switch itself off) and "Uninstall…" (D16):
-/// confirmation, a sheet that waits for the user to remove Dấu from the input sources
-/// in System Settings, then the removal. Views
-/// get it from the environment; nil there (previews, tests): "Turn On Again"
-/// opens Keyboard settings and "Uninstall…" is disabled.
+/// The Settings window's input method actions: the banners' "Turn On Again" and "Reinstall"
+/// (N4) and "Uninstall…" (D16). Nil in previews and tests, where "Turn On Again" opens
+/// Keyboard settings and "Uninstall…" is disabled.
 @MainActor
 @Observable
 final class InputMethodActions {
     /// What the banner shows after "Turn On Again" (mockup "SettingsBannerStates").
     enum BannerState: Equatable {
         case idle
-        /// Waiting for the user's Allow ("Try Again" cancels and asks again).
+        /// Waiting for the user's Allow.
         case working
-        /// Dấu was enabled from the banner: a confirmation with "Hide".
+        /// Dấu was enabled from the banner.
         case enabled
         /// The wait ended, Dấu still off: how to add it by hand.
         case notEnabled
-        /// An error (copy, signature, registration): shown like `notEnabled`.
+        /// An install error, shown like `notEnabled`.
         case failed
     }
 
     private(set) var banner: BannerState = .idle
     private(set) var isUninstalling = false
-    /// The uninstall sheet ("Remove Dấu from Your Input Sources") is showing.
     private(set) var isShowingUninstallSheet = false
-    /// Dấu is the selected input source (re-read by the sheet while it waits): the sheet
-    /// then warns that "–" may be dimmed and asks to select another keyboard first.
+    /// Dấu is the selected input source, so the sheet warns that "–" may be dimmed.
     private(set) var dauIsSelected = false
-    /// Captures fix `dauIsSelected`: the sheet does not read the real one then.
+    /// Captures fix `dauIsSelected`.
     @ObservationIgnored private var selectionPinned = false
     #if DEBUG
-    /// Captures fix `installedTampered` (`forceTampered`): `checkInstalled` leaves it alone.
+    /// Captures fix `installedTampered` (`forceTampered`).
     @ObservationIgnored private var tamperedPinned = false
     #endif
 
-    /// The installed input method is not the one this app installs (`installedIsGenuine`).
+    /// The installed input method is not genuine (`InputMethodInstaller.installedIsGenuine`).
     private(set) var installedTampered = false
     enum ReinstallState: Equatable { case idle, working, failed }
     private(set) var reinstall: ReinstallState = .idle
-    /// Counts the checks of the installed copy: `checkInstalled` (after the launch
-    /// reconcile, whenever the app becomes active) and the end of "Reinstall". Views that show what is installed (the development
-    /// build's "Installed input method" line, D25) read it again when it changes.
+    /// Counts the checks of the installed copy, so views that show what is installed read
+    /// it again.
     private(set) var installedChecks = 0
 
-    /// The input source shortcut and the English layout, read when Dấu got enabled from
-    /// the banner (its confirmation names the real shortcut, N5).
+    /// Read when Dấu got enabled from the banner, whose confirmation names the real shortcut
+    /// (N5).
     private(set) var shortcut: InputSourceShortcut.Reading = .unknown
     private(set) var englishLayout: String?
 
@@ -72,10 +66,8 @@ final class InputMethodActions {
         self.readEnglishLayout = englishLayout
     }
 
-    /// "Turn On Again" and "Try Again". Returns true when the onboarding window should take over:
-    /// the input method is not installed, or macOS does not list it yet. A run still
-    /// waiting for the user's Allow is cancelled first. An installed copy with a wrong
-    /// signature is not enabled (D37): the "Reinstall" banner shows instead.
+    /// "Turn On Again" and "Try Again", cancelling a run still waiting. True when the
+    /// onboarding window should take over: not installed, or not listed yet.
     func enableFromBanner() async -> Bool {
         bannerTask?.cancel()
         bannerAttempt += 1
@@ -86,7 +78,7 @@ final class InputMethodActions {
             banner = .idle
             return true
         case .unknown:
-            // No input method inside the app: nothing to enable here (N4: guide only).
+            // No input method inside the app: only guide (N4).
             banner = .idle
             openKeyboardSettings()
             return false
@@ -113,8 +105,7 @@ final class InputMethodActions {
             banner = .idle
             return true
         case .success(.needsReinstall):
-            // D37: nothing was enabled. The tampered banner, with "Reinstall", shows above
-            // this one, which goes back to "Turn On Again" for after the reinstall.
+            // D37: the "Reinstall" banner shows above this one.
             installedTampered = true
             banner = .idle
         case .failure:
@@ -123,15 +114,13 @@ final class InputMethodActions {
         return false
     }
 
-    /// "Hide" on the confirmation: hides it for this session.
+    /// "Hide" on the confirmation, for this session.
     func dismissBanner() {
         guard banner == .enabled else { return }
         banner = .idle
     }
 
-    /// D37, at launch: the owner copy replaces an installed input method that differs
-    /// from the one inside it (`reconcile`), then the signature is checked. A copy with
-    /// a wrong signature is not replaced, so the check shows "Reinstall" for it.
+    /// At launch: `reconcile`, then `checkInstalled` (D37).
     func startLaunchReconcile() {
         guard launchReconcile == nil else { return }
         let installer = self.installer
@@ -151,13 +140,11 @@ final class InputMethodActions {
         await launchReconcile?.value
     }
 
-    /// Checks the installed input method's signature (at launch and whenever the app
-    /// becomes active). A copy that is not the owner copy checks nothing and shows no
-    /// banner (D37).
+    /// Checks the installed input method's signature, at launch and whenever the app becomes
+    /// active; only the owner copy checks (D37).
     func checkInstalled() {
         installedChecks += 1
         #if DEBUG
-        // `--tampered`: the banner stays for the capture, whatever is installed.
         if tamperedPinned { return }
         #endif
         guard reinstall != .working else { return }
@@ -170,13 +157,11 @@ final class InputMethodActions {
         if !installedTampered { reinstall = .idle }
     }
 
-    /// "Reinstall" on the tampered banner: installs the app's own copy (signature checked
-    /// before it is swapped in); the replaced one quits, its bundle on disk having changed.
-    /// Only the owner copy (D37): the banner does not show otherwise.
+    /// "Reinstall" on the tampered banner, which only the owner copy shows (D37).
     func reinstallInputMethod() async {
         guard reinstall != .working, installer.isOwnerCopy else { return }
         #if DEBUG
-        // Captures (`--tampered`): the banner is pinned; "Reinstall" never touches the real copy.
+        // Captures never touch the real copy.
         if tamperedPinned { return }
         #endif
         reinstall = .working
@@ -192,13 +177,12 @@ final class InputMethodActions {
     }
 
     #if DEBUG
-    /// Captures (`--tampered`): show the banner without touching the installed copy, and
-    /// keep it: no later check (the launch reconcile's, an activation's) reads the real one.
+    /// Captures (`--tampered`): shows the banner and keeps it, whatever is installed.
     func forceTampered() {
         tamperedPinned = true
         installedTampered = true
     }
-    /// Captures (`--capture-uninstall`): show or hide the uninstall sheet, running nothing.
+    /// Captures (`--capture-uninstall`): shows or hides the uninstall sheet, running nothing.
     func showUninstallSheetForCapture(_ shown: Bool, dauIsSelected: Bool = false) {
         selectionPinned = shown
         isShowingUninstallSheet = shown
@@ -206,8 +190,7 @@ final class InputMethodActions {
     }
     #endif
 
-    /// The input sources changed: once Dấu is on (e.g. the user added it in Keyboard
-    /// settings) the "not enabled" guidance is out of date.
+    /// Drops the "not enabled" guidance once Dấu is on, e.g. added by hand.
     func inputSourcesChanged(isEnabled: Bool?) {
         if isEnabled == true, banner == .notEnabled || banner == .failed { banner = .idle }
     }
@@ -222,13 +205,12 @@ final class InputMethodActions {
     }
 
     @ObservationIgnored private var uninstallTask: Task<UninstallOutcome, Never>?
-    /// How often the sheet re-reads the selected input source while it waits. The change
-    /// notification can arrive before this process's Text Input Sources state has caught
-    /// up (measured: the hint lagged one change behind), so the poll is what keeps the hint
-    /// right; the notification only makes it quicker.
+    /// How often the sheet re-reads the selected input source. The change notification can
+    /// arrive before this process's Text Input Sources state catches up, so only a poll keeps
+    /// the hint right.
     var selectionPollInterval: Duration = .milliseconds(500)
 
-    /// "Uninstall…": confirmation alert ("Uninstall"), then the sheet and the removal.
+    /// "Uninstall…": the confirmation alert, then `uninstall`.
     func confirmUninstall(in window: NSWindow?) {
         guard !isUninstalling else { return }
         let (alert, deleteData) = UninstallAlert.confirmation()
@@ -239,8 +221,8 @@ final class InputMethodActions {
         }
     }
 
-    /// Moves Dấu.app itself to the Trash once its input method is gone (D16). False when
-    /// macOS refuses it, such as without write access to its folder or from a disk image.
+    /// Moves Dấu.app itself to the Trash (D16); false when macOS refuses, e.g. from a disk
+    /// image.
     private static func moveAppToTrash(_ app: URL) -> Bool {
         do {
             try FileManager.default.trashItem(at: app, resultingItemURL: nil)
@@ -258,9 +240,8 @@ final class InputMethodActions {
         case .cancelled:
             break
         case .done(let report):
-            // Both alerts are built before the app leaves its folder: once it is in the
-            // Trash, Bundle.main no longer finds its string tables and the text falls
-            // back to the English keys.
+            // Built before the app moves: from the Trash, Bundle.main no longer finds its
+            // string tables.
             let app = Bundle.main.bundleURL
             let removed = UninstallAlert.done(report, appMovedToTrash: true)
             let leftBehind = UninstallAlert.done(report, appMovedToTrash: false)
@@ -276,19 +257,16 @@ final class InputMethodActions {
         }
     }
 
-    /// Without the alerts (tests): `prepareUninstall` (only opens the list of input
-    /// sources, the keyboard is not changed, D16), the sheet while it waits until Dấu is
-    /// gone from the stored input sources, then `finishUninstall` (stop, Trash, data).
-    /// `cancelUninstall()` ends the wait and removes nothing.
+    /// The removal without the alerts: `prepareUninstall`, the sheet while waiting for the
+    /// user, then `finishUninstall` (D16). `cancelUninstall()` ends the wait, removing
+    /// nothing.
     func performUninstall(deleteSettings: Bool) async -> UninstallOutcome {
         guard !isUninstalling else { return .cancelled }
         isUninstalling = true
         let installer = self.installer
         let task = Task { @MainActor [weak self] () -> UninstallOutcome in
             do {
-                // D16: Dấu installed but not among the input sources (never enabled, or the
-                // user removed it already): nothing to wait for, so no System Settings and
-                // no sheet; straight to the removal.
+                // D16: not among the input sources, so nothing to wait for.
                 guard installer.isListedInInputSources() else {
                     return .done(try await installer.finishUninstall(deleteSettings: deleteSettings))
                 }
@@ -299,7 +277,7 @@ final class InputMethodActions {
                 let poller = Task { @MainActor [weak self] in
                     while !Task.isCancelled {
                         try? await Task.sleep(for: poll)
-                        // Not after the sheet closed: a read in flight must not set the hint again.
+                        // A read in flight after the sheet closed must not set the hint.
                         if self?.isShowingUninstallSheet == true { self?.refreshDauIsSelected() }
                     }
                 }
@@ -307,7 +285,6 @@ final class InputMethodActions {
                 try await installer.waitUntilRemovedFromInputSources()
                 return .done(try await installer.finishUninstall(deleteSettings: deleteSettings))
             } catch is CancellationError {
-                // "Cancel Uninstall": nothing was switched or removed.
                 return .cancelled
             } catch {
                 installLogger.error("event=uninstall-failed error=\(String(describing: error), privacy: .public)")
@@ -323,26 +300,24 @@ final class InputMethodActions {
         return outcome
     }
 
-    /// The uninstall sheet's `isPresented`, for a key-path binding (`SettingsWindow`): it
-    /// reads `isShowingUninstallSheet`; the system closing the sheet (Esc) cancels the
-    /// removal. See `ReleaseChannelRow.body` for why not `Binding(get:set:)`.
+    /// The uninstall sheet's `isPresented`, for a key-path binding (`ReleaseChannelRow.body`);
+    /// the system closing the sheet (Esc) cancels the removal.
     var uninstallSheetPresented: Bool {
         get { isShowingUninstallSheet }
         set { if !newValue { cancelUninstall() } }
     }
 
-    /// "Cancel Uninstall" on the sheet (or Esc).
+    /// "Cancel Uninstall" or Esc on the sheet.
     func cancelUninstall() {
         uninstallTask?.cancel()
     }
 
-    /// Reads again whether Dấu is the selected input source (the sheet's hint follows it).
     func refreshDauIsSelected() {
         guard !selectionPinned else { return }
         dauIsSelected = installer.status() == .selected
     }
 
-    /// "Open %@" on the sheet: the Input Sources list (N4: only opens it).
+    /// "Open %@" on the sheet: opens the Input Sources list (N4).
     func showInputSources() { inputSourcesOpener() }
 }
 
@@ -350,19 +325,17 @@ extension EnvironmentValues {
     @Entry var inputMethodActions: InputMethodActions?
 }
 
-/// The uninstall alerts (mockup "ConfirmDialogs", "Uninstall Dấu?"): a system alert
-/// with the app icon, a checkbox and stacked buttons, the destructive one first. The
-/// buttons' look is the system's (D9): macOS 27 draws a destructive button as red text
-/// on a red tint, the mockup as white on red.
+/// The uninstall alerts (mockups "ConfirmDialogs", "UninstallDone"), drawn by the system
+/// (D9).
 @MainActor
 enum UninstallAlert {
     /// The confirmation, and its "Also delete settings and app rules" checkbox (off).
     static func confirmation() -> (NSAlert, NSButton) {
         let alert = NSAlert()
         alert.messageText = String(localized: "Uninstall Dấu?")
-        // macOS lets only the user remove an input source, so the alert says what happens
-        // in order (docs/internal/research/InputMethodInstall.md section 5.1).
-        let ui = SystemUINames.system()   // macOS's own names (D38)
+        // Only the user can remove an input source, so the alert says what happens in order
+        // (docs/internal/research/InputMethodInstall.md section 5.1).
+        let ui = SystemUINames.system()
         alert.informativeText = String(localized: "You’ll remove Dấu from \(ui.inputSources) in \(ui.systemSettings). Then the input method and the Dấu app are moved to \(ui.trash).")
         let remove = alert.addButton(withTitle: String(localized: "Uninstall"))
         remove.hasDestructiveAction = true
@@ -377,11 +350,10 @@ enum UninstallAlert {
         return (alert, checkbox)
     }
 
-    /// The result (mockup "UninstallDone"). Without `appMovedToTrash` its one button reveals
-    /// the app in Finder, where the user drags it to the Trash.
+    /// The result. Without `appMovedToTrash` its button reveals the app in Finder.
     static func done(_ report: UninstallReport, appMovedToTrash: Bool) -> NSAlert {
         let alert = NSAlert()
-        let ui = SystemUINames.system()   // macOS's own names (D38)
+        let ui = SystemUINames.system()
         var lines: [String] = []
         if appMovedToTrash {
             alert.messageText = String(localized: "Dấu was removed")
@@ -420,9 +392,7 @@ enum UninstallAlert {
         return alert
     }
 
-    /// App-modal, centered: the mockup's alert (app icon, centered text, stacked
-    /// buttons) is how macOS 26+ draws an app-modal alert; as a sheet it is
-    /// left-aligned with side-by-side buttons. `window` is brought forward first.
+    /// App-modal, not a sheet: macOS 26+ draws the mockup's centered alert only app-modal.
     static func present(_ alert: NSAlert, in window: NSWindow?, then handler: @escaping @MainActor (NSApplication.ModalResponse) -> Void) {
         window?.makeKeyAndOrderFront(nil)
         // After the button's action returns, so SwiftUI is not inside a modal loop.

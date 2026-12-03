@@ -1,13 +1,10 @@
 import DauEngine
 
-/// Runs the real engine over a key sequence, the way the input method drives it, and
-/// returns the text an app would show. The host app builds every "keys → result"
-/// shown in Settings with it (Apps/Dau/Sources/SettingsSamples.swift), so they are
-/// produced by the engine itself (N5).
+/// Runs the real engine over a key sequence as the input method drives it and returns the
+/// text an app would show, so every example in Settings comes from the engine (N5).
 public enum TypingPreview {
-    /// Types `keys` into a field that already contains `displayed` (D20: the engine is
-    /// seeded from it, as the input method does when the buffer is empty), then ends
-    /// the word as a word boundary would (D4).
+    /// Types `keys` after `displayed`, seeding the engine from it as the input method does
+    /// (D20), then ends the word (D4).
     public static func type(_ keys: String, options: EngineOptions, after displayed: String = "") -> String {
         var engine = VietEngine(options: options)
         var text = Array(displayed.unicodeScalars)
@@ -35,9 +32,8 @@ public enum TypingPreview {
 
 /// One "keys → result" example shown in Settings. `result` is computed by the engine.
 public struct TypingExample: Sendable, Hashable, Identifiable {
-    /// Text already in the app before typing (D20 examples), or empty.
+    /// Text already in the app before typing (D20), or empty.
     public let displayed: String
-    /// Keys the user types.
     public let keys: String
     public let result: String
 
