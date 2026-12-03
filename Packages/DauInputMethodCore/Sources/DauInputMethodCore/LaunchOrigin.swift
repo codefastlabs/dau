@@ -1,25 +1,9 @@
-/// Who started the input method process, and what to do about it.
+/// Who started the input method process: the user opening the bundle, or the system to
+/// serve typing.
 ///
-/// The bundle is `LSBackgroundOnly`: launched by the user (Finder double-click) it would
-/// show nothing. So a user launch opens the host app (Dấu, Settings) and the process
-/// quits; a launch by the system to serve typing keeps running.
-///
-/// Signals measured on macOS 27.2 (Architecture.md "Khởi chạy bộ gõ"):
-/// - System (imklaunchagent asks LaunchServices, no launch event, flags dontSwitch):
-///   no Apple event reaches the app; in `applicationDidFinishLaunching` the current
-///   event is the `aevt/oapp` that AppKit makes up, whose sender is the process itself.
-/// - Finder double-click (Finder › Open): LaunchServices sends a real `aevt/oapp`; its
-///   sender PID is another process.
-/// - Any launch request while the process already runs (Finder, `open`, NSWorkspace,
-///   with or without dontSwitch): no new process; the running one gets `aevt/rapp`.
-/// - `open` from Terminal with no process running: no Apple event either, same as the
-///   system. Indistinguishable with public API (only LaunchServices sees the flags), so
-///   it is treated as a system launch: keep running (the safe default).
-///
-/// The host app starts a replaced bundle (D37) with `open`, so that launch is a system
-/// launch too.
-///
-/// `InputMethodAppDelegate` reads the event.
+/// The bundle is `LSBackgroundOnly`, so a user launch would show nothing: it opens the host
+/// app instead. A launch the signals cannot tell apart counts as a system launch and keeps
+/// running. The signals of each launch path are in Architecture.md, "Khởi chạy bộ gõ".
 public enum LaunchOrigin: String, Equatable, Sendable {
     case user
     case system
@@ -44,7 +28,7 @@ public struct LaunchEvent: Equatable, Sendable {
         self.senderPID = senderPID
     }
 
-    /// For the log (D8: flags only).
+    /// The sender as a fixed word for the log (D8).
     public func senderKind(ownPID: Int32) -> String {
         guard let senderPID else { return "none" }
         return senderPID == ownPID ? "self" : "other"
@@ -52,14 +36,12 @@ public struct LaunchEvent: Equatable, Sendable {
 }
 
 public enum LaunchPolicy {
-    /// Reopen events in this window after launch are ignored: a second launch request
-    /// that raced the first one (not observed; precaution against the system asking
-    /// twice while the process starts) must not open the host app.
+    /// Reopen events this soon after launch are ignored, in case the system asks twice while
+    /// the process starts (not observed).
     static let reopenSettleSeconds: Double = 1
 
-    /// User only for a real "open application" event sent by another process.
-    /// Anything else (no event, the event AppKit makes up, another event, an unknown
-    /// sender) is a system launch: keep running.
+    /// User only for a real "open application" event sent by another process; AppKit makes
+    /// one up with the process itself as sender when the system launches it.
     public static func origin(of event: LaunchEvent, ownPID: Int32) -> LaunchOrigin {
         guard event.eventClass == LaunchEvent.coreEventClass,
               event.eventID == LaunchEvent.openApplication,

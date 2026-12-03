@@ -3,13 +3,11 @@ import DauShared
 
 /// Applies settings to one controller's engine.
 public enum EngineSettings {
-    /// Gives `engine` the options of `settings`. When they differ, the word being typed
-    /// is dropped first (`reset()`): its letters were built under the old rules (another
-    /// typing method, tone placement…), and continuing it under the new ones could
-    /// replace text the user never typed that way. Nothing is restored (D4: only a word
-    /// boundary restores).
+    /// Gives `engine` the options of `settings`; true if they changed.
     ///
-    /// Returns true if the options changed (and the engine was reset).
+    /// A change first drops the word being typed, without a restore (D4): its letters were
+    /// built under the old rules, and continuing it under the new ones could replace text
+    /// the user never typed that way.
     @discardableResult
     public static func apply(_ settings: DauSettings, to engine: inout VietEngine) -> Bool {
         let options = settings.engineOptions
@@ -20,14 +18,13 @@ public enum EngineSettings {
     }
 }
 
-/// Coalesces change notifications that come in a burst into one reload (D18: any
-/// process may post the settings change notification, as often as it likes, and each
-/// reload decodes the settings). The first change schedules a reload after `delay`;
-/// changes until it runs are folded into it. The reload clears the mark before it reads,
-/// so a change that comes while it reads schedules the next one: no change is lost.
+/// Folds the change notifications of a burst into one reload: any process may post the
+/// settings notification as often as it likes (D18), and each reload decodes the settings.
+///
+/// The reload calls `willReload` before it reads, so a change that comes while it reads
+/// schedules the next one.
 public struct ChangeCoalescer {
-    /// Time from the first change of a burst to the reload: short enough that a change
-    /// made in the Settings app shows by the next key a person types after it.
+    /// Short enough that a change made in the Settings app applies by the next key typed.
     public static let delay: Double = 0.1
 
     /// A reload is scheduled and has not run yet.
@@ -35,14 +32,14 @@ public struct ChangeCoalescer {
 
     public init() {}
 
-    /// A change came. True when the caller must schedule a reload (none is scheduled).
+    /// True when the caller must schedule a reload.
     public mutating func noteChange() -> Bool {
         guard !isScheduled else { return false }
         isScheduled = true
         return true
     }
 
-    /// The scheduled reload runs now (call before reading the settings).
+    /// Call before reading the settings.
     public mutating func willReload() {
         isScheduled = false
     }

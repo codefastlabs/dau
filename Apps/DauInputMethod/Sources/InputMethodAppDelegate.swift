@@ -2,14 +2,8 @@ import AppKit
 import DauInputMethodCore
 import os
 
-/// Application delegate of the input method process: tells a user launch from a system
-/// launch (`LaunchPolicy`) and opens the host app for the user.
-///
-/// - User launch (Finder double-click): open the host app, then quit unless a client
-///   activated the input method meanwhile.
-/// - Reopen (the user opens the bundle while this process runs, e.g. `open` or Finder):
-///   open the host app, keep running (this process may be serving typing).
-/// - System launch, or the host app starting it after a replace (D37): nothing changes.
+/// Application delegate of the input method process: opens the host app on a user launch
+/// or a reopen, as `LaunchPolicy` decides.
 @MainActor
 final class InputMethodAppDelegate: NSObject, NSApplicationDelegate {
     private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "DauInputMethod", category: "launch")

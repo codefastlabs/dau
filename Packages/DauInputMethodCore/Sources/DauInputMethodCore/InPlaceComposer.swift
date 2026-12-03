@@ -63,17 +63,13 @@ public struct InPlaceComposer {
 
     /// A key less than this after a ⌫, a key over a selection or a key that moves the caret
     /// may wait for the app to apply it (N3 "Ngoại lệ sau ⌫ chưa áp", "Ngoại lệ gõ đè vùng
-    /// chọn", "Ngoại lệ sau phím di chuyển chưa áp"). Not tuned by
-    /// measurement: it only bounds which keys are armed, and only an answer from before that
-    /// key makes a key wait.
+    /// chọn", "Ngoại lệ sau phím di chuyển chưa áp"). Not measured: it only bounds which keys
+    /// are armed, and only an answer from before that key makes a key wait.
     static let backspaceWaitWindow: TimeInterval = 0.3
-    /// The longest a key waits, its asks included: the p99 bound of D42. A timed
-    /// workaround, as IMK has no API that tells whether a key is still queued in the app
-    /// (`docs/internal/research/IMKCapabilities.md` 4.1; numbers in `docs/internal/research/LateAnswerFixes.md`
-    /// 5.4).
+    /// The longest a key waits, its asks included (N3). A timed wait, as IMK has no API that
+    /// tells whether a key is still queued in the app (IMKCapabilities.md 4.1).
     static let backspaceWaitLimit: TimeInterval = 0.02
-    /// Pause between two asks while waiting: short next to the time Safari takes to apply
-    /// the ⌫ after the first answer. Not tuned by measurement.
+    /// Short next to the time Safari takes to apply the ⌫ after the first answer; not measured.
     static let backspaceWaitStep: TimeInterval = 0.002
 
     /// The previous key was a ⌫ the app deletes itself, deleting text the tracker knows:
@@ -87,8 +83,7 @@ public struct InPlaceComposer {
     /// not have applied yet.
     private var armedBackspaceWait: KeyNotApplied?
     /// A wait for a key that changes the answer (⌫, a key over a selection) ran out with the
-    /// same answer at every ask on this client: its answers do not change while the input
-    /// method holds a key (Chrome's cache), so no key waits on it until the next activation
+    /// same answer at every ask, so no key on this client waits until the next activation
     /// (N3 "Chỉ chờ khi có ích").
     private var answersStillWhileWaiting = false
 
@@ -168,10 +163,9 @@ public struct InPlaceComposer {
     /// most 13 scalars decomposed, and one more shows whether the word goes on past the read.
     static let readLength = 16
 
-    /// A key less than this after the previous key or click came in a burst. The D11 reads
-    /// that re-sync from the app's text wait for it, as apps that apply keys asynchronously
-    /// answer from a snapshot that may still miss the previous keys (`docs/internal/Compatibility.md`
-    /// 6.2; D11 "Dựng lại khi lệch"). The D20 read and the late-answer proof do not wait.
+    /// A key less than this after the previous key or click came in a burst. The D11 re-sync
+    /// waits for a pause (D11 "Dựng lại khi lệch"); the D20 read and the late-answer proof
+    /// do not.
     static let settleInterval: TimeInterval = 0.05
 
     /// Positions of the last replacement attempt of a key (Debug diagnostics).
@@ -598,11 +592,9 @@ public struct InPlaceComposer {
             && selection.length != NSNotFound && selection.length > 0
     }
 
-    /// N3 "Ngoại lệ gõ đè vùng chọn": a key the engine leaves unchanged over a selection goes
-    /// to the app, which replaces the selection itself. Google Docs in Safari leaves the
-    /// input method's `insertText` selected there, so the next key would overtype it. The
-    /// next key waits for this one as after a ⌫ (`askSelection`). The caret is followed from
-    /// the selection's start, which the late-app proof (D11) needs.
+    /// N3 "Ngoại lệ gõ đè vùng chọn": the key goes to the app, which replaces the selection
+    /// itself, and the next key waits for it as after a ⌫ (`askSelection`). The caret is
+    /// followed from the selection's start for the late-answer proof (D11).
     private mutating func passOverSelection(_ scalar: Unicode.Scalar, selection: NSRange) -> Outcome {
         let typed = String(Character(scalar))
         tracker.anchor(at: selection.location)
@@ -614,8 +606,8 @@ public struct InPlaceComposer {
     }
 
     /// D11: the app's text is not what the engine thinks and nothing was sent for this key,
-    /// so the key starts over alone. The caret is forgotten, so the tracker records nothing.
-    /// Returns whether the key is consumed.
+    /// so the key starts over alone; whether it is consumed. The caret is forgotten, so the
+    /// tracker records nothing.
     private mutating func typeAlone(_ scalar: Unicode.Scalar, engine: inout VietEngine,
                                     client: some InPlaceClient) -> Bool {
         reset(engine: &engine)
@@ -655,8 +647,7 @@ public struct InPlaceComposer {
     /// from a restore.
     static func producedWord(_ word: [Unicode.Scalar], ending key: Unicode.Scalar, action: Action,
                              engineBefore: VietEngine?) -> [Unicode.Scalar]? {
-        let v = key.value
-        guard v >= 0x20, v != 0x7F, !(v >= 0xF700 && v <= 0xF8FF) else { return nil }
+        guard !KeyRouter.isControlOrFunctionKey(key) else { return nil }
         switch action {
         case .passThrough:
             return word
@@ -715,9 +706,9 @@ public struct InPlaceComposer {
 
     /// On the first mark key of a word past valid (D30), reads the word before the caret once:
     /// if it is not the engine's word, starts over from the real text and applies the key.
-    /// Such a word's keys go in at the caret and ask nothing, so a text the app replaced
-    /// without telling the input method (⌘A in Chrome's address bar never reaches it) would
-    /// otherwise go unnoticed. nil: the word is the engine's, handle the key as usual.
+    /// Such a word's keys ask nothing, so a text the app replaced without telling the input
+    /// method (⌘A in Chrome's address bar) would otherwise go unnoticed. nil: handle the key
+    /// as usual.
     private mutating func checkLockedWord(_ scalar: Unicode.Scalar, engine: inout VietEngine,
                                           client: some InPlaceClient) -> Outcome? {
         checkedLockedWord = true
@@ -777,13 +768,13 @@ public struct InPlaceComposer {
         var allowsSeed: Bool { !(didRead && read == nil || staleInBurst) }
     }
 
-    /// Reads the word right before the caret, seeds the engine with it as displayed, and
-    /// lets the engine decide (D20): the key either changes the word in place or goes in
-    /// unchanged at the caret. Any odd answer from the client means no seed (D18).
+    /// D20: seeds the engine with the word right before the caret, as displayed, and applies
+    /// the key to it in place or at the caret. Any odd answer from the client means no seed
+    /// (D18).
     ///
-    /// `letter`: the key is a plain letter, not a mark key. Whether it joins the word read
-    /// is decided from the text read before anything is sent (`seedWord`), so a key that
-    /// does not join makes the same calls as an unseeded key after the read.
+    /// `letter`: a plain letter, not a mark key. Whether it joins the word is decided before
+    /// anything is sent (`seedWord`), so a letter that does not join makes the same calls as
+    /// an unseeded key after the read.
     private mutating func addMarks(_ scalar: Unicode.Scalar, letter: Bool = false, engine: inout VietEngine,
                                    client: some InPlaceClient) -> Outcome {
         #if DEBUG
@@ -801,14 +792,12 @@ public struct InPlaceComposer {
                        rule: letter ? .letter : .mark)
             : nil
         if var failed = outcome, failed.kind == .mismatch || failed.kind == .unsupported {
-            // The seeded word could not be replaced (nothing was sent; engine and caret were
-            // reset): the key goes in as typed (N3).
+            // Nothing was sent and the engine and caret were reset: the key goes in as typed.
             failed.consumed = typeCharacter(scalar, client: client)
             outcome = failed
         }
         if outcome == nil {
-            // Not seeded: the key starts a word as usual. With an empty engine it never
-            // replaces text, so it asks nothing more.
+            // With an empty engine the key never replaces text, so it asks nothing more.
             engine.reset()
             outcome = character(scalar, selection: selection, engine: &engine, client: client)
             if outcome?.kind == .pass || outcome?.kind == .insert { outcome?.kind = .seedNone }
@@ -825,13 +814,9 @@ public struct InPlaceComposer {
         return traced
     }
 
-    /// The app may answer from before the last Delete: one read at its answer (the D20 read
-    /// itself, N3), and if that text plus the edits it lacks (each one's removed text
-    /// checked) ends at the followed caret, the read is that text there (D11 "App trả lời
-    /// chậm"). An answer at the followed caret is checked too, in Chromium's cache form
-    /// only: that cache puts the caret after the unit typed last, the one the Delete
-    /// removed, so an app three edits behind answers at the followed caret
-    /// (`CursorTracker.prove`, `cacheForm`).
+    /// The answer a D20 read starts from. The app may answer from before the last ⌫: when the
+    /// D20 read at its answer plus the edits it lacks ends at the followed caret, the read is
+    /// that text there (D11 "App trả lời chậm"; `CursorTracker.prove`, `cacheForm`).
     private mutating func answerForRead(_ selection: NSRange, client: some InPlaceClient) -> ReadAnswer {
         var answer = ReadAnswer(selection: selection)
         #if DEBUG
@@ -887,16 +872,13 @@ public struct InPlaceComposer {
                 keyHeld.switched = .doc
             } else {
                 keyHeld.answer = HeldCheck.Answer.none
-                // In a burst the answer is too late to show (`replaceInHeldText`); after a
-                // pause the caret is anchored at it, and what the client holds learnt from
-                // the read (`addMarks`).
+                // As in `replaceInHeldText`; after a pause `addMarks` anchors at the answer.
                 if tracker.lateness.keyInBurst { answer.staleInBurst = true }
             }
         } else if selection.location < caret, tracker.lateness.keyInBurst {
-            // Not proved, yet keys in a burst leave no time for a click IMK does not report:
-            // the app is further behind than `rebuild` replays. Anchoring at the answer would
-            // move the followed caret back to a stale one, and the next word's first
-            // replacement would land in this word (`docs/internal/research/LateAnswerFixes.md` 3.3).
+            // Not proved, but in a burst (`LatenessBudget.editsInBurst`): the app is further
+            // behind than `rebuild` replays. Anchoring here would move the followed caret back,
+            // and the next word's first replacement would land in this word.
             answer.staleInBurst = true
         }
         return answer
@@ -1176,14 +1158,10 @@ public struct InPlaceComposer {
     }
 
     /// D11 "App trả lời chậm": when the answer is not the followed caret, one read at the
-    /// answer (the D11 read, N3) may prove the app has not applied the latest edits yet
-    /// (`CursorTracker.prove`); the key then replaces at the followed caret, which the app
-    /// reaches as it applies everything in order. In a burst, the answer last proved late,
-    /// with the same text, needs no new proof (`CursorTracker.isStillProvedLate`), and one
-    /// from before every edit kept is late even unproved (`isStaleInBurst`). The same read
-    /// may show that the client holds only the word before the caret
-    /// (`CursorTracker.heldTextShown`, D11 "Ô chỉ giữ từ trước con trỏ"). nil: the answer
-    /// stands.
+    /// answer (N3) may show the app has not applied the latest edits yet; the key then
+    /// replaces at the followed caret, which the app reaches as it applies everything in
+    /// order. The same read may show the client holds only the word before the caret
+    /// (`CursorTracker.heldTextShown`). nil: the answer stands.
     private mutating func replaceIfLate(deleteCount: Int, text: String, selection: NSRange, word: [Unicode.Scalar],
                                         attempt: inout Attempt, client: some InPlaceClient) -> Outcome? {
         guard !readUnavailable, let followed = tracker.followed.caret, followed >= deleteCount,
@@ -1231,10 +1209,9 @@ public struct InPlaceComposer {
             }
             return nil
         }
-        // The first replacement of a word, the answer a little behind, and the word not whole
-        // before it, as it would be had the app edited the text before the word. Taking such
-        // an answer would replace the letter before the word and move the followed caret back
-        // (`docs/internal/Architecture.md`, "App trả lời chậm").
+        // The first replacement of a word, a little behind, without the whole word before it
+        // (which an app that edited the text before the word would show): taking the answer
+        // would replace the letter before the word.
         let behind = followed - selection.location
         if tracker.predictedCaret == nil, behind >= 1, behind <= CursorTracker.LatenessBudget.humanPaceEdits,
            Self.word(in: units) != word {
@@ -1248,23 +1225,20 @@ public struct InPlaceComposer {
         return nil
     }
 
-    /// An answer in document coordinates that `prove` could not show late is still stale
-    /// when the key is in a burst and the answer is from before every edit kept
-    /// (`FollowedText.isBeforeHistory`): no click or shortcut the input method does not see
-    /// came between the keys, and only the history ran out (D11 "App trả lời chậm"). While
-    /// the history reaches the answer, a failed proof is the app's text contradicting the
-    /// edits, as in a client that ignores the replacement range (D43), and the answer stands.
-    /// So does one whose text `read` ends with the whole `word`, which an app late for this
-    /// word cannot show: the app changed the text before the word (autocorrect, smart dashes).
+    /// An answer `prove` could not show late is still stale in a burst
+    /// (`LatenessBudget.editsInBurst`) when it is from before every edit kept
+    /// (`FollowedText.isBeforeHistory`), unless `read` ends with the whole `word`: the app
+    /// then changed the text before the word (autocorrect, smart dashes). While the history
+    /// reaches the answer, a failed proof stands, as in a client that ignores the replacement
+    /// range (D43).
     private func isStaleInBurst(_ selection: NSRange, read: [UInt16], word: [Unicode.Scalar]) -> Bool {
         tracker.lateness.keyInBurst && selection.length == 0
             && tracker.followed.isBeforeHistory(selection.location) && Self.word(in: read) != word
     }
 
-    /// `replaceIfLate` once the client holds only the word before the caret: the range
-    /// always comes from the followed caret, the held text after every edit sent, and the
-    /// answer, other than it, is only checked (`docs/internal/Architecture.md`, "Ô chỉ giữ từ trước
-    /// con trỏ").
+    /// `replaceIfLate` once the client holds only the word before the caret: the range comes
+    /// from the followed caret, and an answer elsewhere is only checked (D11 "Ô chỉ giữ từ
+    /// trước con trỏ").
     private mutating func replaceInHeldText(deleteCount: Int, text: String, selection: NSRange, read: [UInt16],
                                             proof: CursorTracker.LateProof, word: [Unicode.Scalar],
                                             attempt: Attempt, client: some InPlaceClient) -> Outcome? {
@@ -1299,8 +1273,8 @@ public struct InPlaceComposer {
             tracker.learnHeldText(read, at: answer)
             return nil
         }
-        // In a burst no event the input method does not see came in between: the answer is
-        // too late to show, the held text is still the one followed.
+        // In a burst (`LatenessBudget.editsInBurst`) the answer is too late to show; the held
+        // text is still the one followed.
         guard let caret = tracker.followed.caret, caret >= deleteCount else { return mismatch(attempt) }
         return replaceAtFollowed(caret, deleteCount: deleteCount, text: text, kind: .lateGuess,
                                  attempt: attempt, client: client)
@@ -1376,10 +1350,8 @@ public struct InPlaceComposer {
         trailingWord(String(decoding: units, as: UTF16.self).precomposedStringWithCanonicalMapping)
     }
 
-    /// A character the engine leaves as typed, inserted at the caret by the input method
-    /// (N3, "Vì sao Dấu tự chèn ký tự"); only a key over a selection goes to the app
-    /// (`passOverSelection`). Returns whether the key is
-    /// consumed; the caller records the edit in `tracker`.
+    /// Inserts a character the engine leaves as typed at the caret (N3, "Vì sao Dấu tự chèn
+    /// ký tự"); whether the key is consumed. The caller records the edit in `tracker`.
     private mutating func typeCharacter(_ scalar: Unicode.Scalar, client: some InPlaceClient) -> Bool {
         waitForBackspace(client: client)
         client.insertText(String(Character(scalar)), replacementRange: NSRange(location: NSNotFound, length: NSNotFound))

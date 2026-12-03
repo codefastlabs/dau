@@ -199,7 +199,7 @@ private struct Session {
 
 @Suite("InPlaceComposer (method A, D20)")
 struct InPlaceComposerTests {
-    // MARK: Method A, unchanged behaviour
+    // MARK: In-place replacement
 
     @Test("the sample sentence, one insertText and at most one selectedRange per key")
     func sample() {
@@ -1341,7 +1341,7 @@ struct InPlaceComposerSystemFixTests {
     @Test("6: the exclusion decides when the un-toned word is still Vietnamese — xooong → xoong")
     func doubleKeyVietnameseWord() {
         // "xooo" undoes the circumflex (D26: "ooo" → "oo"); "xoong" is a valid syllable,
-        // so D20 on it would apply: only the exclusion keeps today's behaviour.
+        // so only the exclusion keeps D20 "Từ hệ thống vừa sửa" from applying.
         var s = Self.session()
         s.type("xooong ")
         #expect(s.doc.text == "xoong ")
@@ -1513,10 +1513,7 @@ struct BackspaceThenMarkTests {
     }
 
     /// The Claude app: "khuyến" right, then "cao␣⌫s" gave "caos", ⌫⌫ gave "ca", s gave
-    /// "cas". Of the mechanisms here, only an earlier read that got nothing gives all of
-    /// it at 150 ms between keys: an answer 3 edits late
-    /// (Chrome's cache model) gives "caos" but then "cá"; 4 late also breaks "khuyến";
-    /// the 50 ms gap would have to happen twice in a row.
+    /// "cas". At 150 ms between keys, only an earlier read that got nothing explains all of it.
     @Test("2: the reported keys — khuyeens cao␣⌫s after one earlier read that got nothing")
     func reportedKeys() {
         var s = Session("Hello ")

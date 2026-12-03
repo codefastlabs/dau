@@ -100,35 +100,34 @@ private struct LateSession {
 
 @Suite("In-place mode with an app that answers late (Chrome with a busy page)")
 struct LateAnswerTests {
-    /// Words that came out wrong in Chrome with a busy page at 100 ± 30 ms between keys
-    /// (`docs/internal/history/LogM6.md`, measurements 1b and 1d; the dau-busy runs of
-    /// `docs/internal/research/LateAnswerFixes.md`), with each late answer as logged: the
-    /// text from before the latest edits (form a), or Chromium's cache form, that text with
-    /// the latest key inserted at the caret the page reported (form b). Each pair is keys,
-    /// then the text the app answered them from (nil: on time).
+    /// Words that came out wrong in Chrome with a busy page (LogM6.md, LateAnswerFixes.md),
+    /// with each late answer as logged: the text from before the latest edits (form a), or
+    /// that text with the latest key inserted at the caret the page reported (Chromium's
+    /// cache, form b). Each pair is keys, then the text the app answered them from (nil: on
+    /// time).
     @Test("words that came out wrong in Chrome with a busy page, replayed with the logged answers: the text is right",
           arguments: [
-              // 1b, one edit late at the first replacement of a word.
+              // One edit late at the first replacement of a word.
               ([("nguoiwf ban", nil), ("j", "người ba"), (" ", nil)], "người bạn "),
               ([("truwocs me", nil), ("e", "trước m"), ("ting ", nil)], "trước meeting "),
               ([("mooix ngay", nil), ("f", "mỗi nga"), (". ", nil)], "mỗi ngày. "),
               ([("phari vie", nil), ("e", "phải vi"), ("tjs ", nil)], "phải viết "),
               ([("meeting chie", nil), ("e", "meeting chi"), ("uf nay", nil)], "meeting chiều nay"),
               ([("Sa", nil), ("s", "S"), ("ng nay", nil)], "Sáng nay"),
-              // 1d, the answer one behind the followed caret in Chromium's cache form.
+              // The answer one behind the followed caret in Chromium's cache form.
               ([("gửi email hoi", nil), ("r", "gửi email hi"), (" veef", nil)], "gửi email hỏi về"),
               ([("project. Minh", nil), ("f", "project. Mih"), (" phari", nil)], "project. Mình phải"),
               ([("meeting chie", nil), ("e", "meeting che"), ("uf nay", nil)], "meeting chiều nay"),
               ([("daanx nhe", nil), ("s", "dẫn ne"), (". ", nil)], "dẫn nhé. "),
               ([("cuar dea", nil), ("d", "của da"), ("line ", nil)], "của deadline "),
-              // dau-busy-2: a stale answer taken as the followed caret must not hide the next one.
+              // A stale answer taken as the followed caret must not hide the next one.
               ([("tieesng Anh kho", nil), ("o", "tiếng Anh ko"), ("ng⌫g kho", nil), ("s", "tiếng Anh không ko"),
                 (", ", nil)], "tiếng Anh không khó, "),
-              // dau-busy-3: the D11 check of a word that stopped being Vietnamese, one edit late.
+              // The D11 check of a word that stopped being Vietnamese, one edit late.
               ([("cuar dea", nil), ("d", "của de"), ("line ", nil)], "của deadline "),
-              // dau-busy-2: the D20 read after ⌫ answered from before the ⌫.
+              // The D20 read after ⌫ answered from before the ⌫.
               ([("nay. Hoc ⌫", nil), ("j", "nay. Hoc "), (" tieesng", nil)], "nay. Học tiếng"),
-              // dau-busy-2: answers behind the input method's own replacements.
+              // Answers behind the input method's own replacements.
               ([("caanf dduwo", nil), ("w", "cần đư"), ("jc luyeen", nil), ("j", "cần được luye"), (" ", nil)],
                "cần được luyện "),
           ] as [([(String, String?)], String)])
@@ -391,9 +390,9 @@ struct BackspaceNotAppliedTests {
     }
 }
 
-/// D11 "App trả lời chậm" in a burst: no click or shortcut the input method does not see
-/// comes between the keys, so an answer from before every edit kept is stale however far
-/// behind, and the answer last proved late, with the same text, needs no new proof.
+/// D11 "App trả lời chậm" in a burst (`LatenessBudget.editsInBurst`): an answer from before
+/// every edit kept is stale however far behind, and the answer last proved late, with the
+/// same text, needs no new proof.
 @Suite("In-place mode: an app late by a whole burst of keys")
 struct LateBurstTests {
     /// The `edit` sentence of `scripts/selftest/load/run.sh`, typed after "Sas".

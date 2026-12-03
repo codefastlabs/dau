@@ -127,9 +127,7 @@ struct MarkedComposerTests {
     }
 
     /// D13: the character that ends a word goes in the same `insertText` as the word, on
-    /// every branch (nothing to restore, a D4 restore, a word that ends with punctuation),
-    /// never on its own after it: Safari with keys in a burst moved such a space after
-    /// the next word.
+    /// every branch (nothing to restore, a D4 restore, a word that ends with punctuation).
     @Test("the word-ending character goes in the same insertText as the word, restored or not",
           arguments: [("tooi ", ["tôi "]), ("windows ", ["windows "]), ("carr.", ["car."]),
                       // The space after the comma: no word shown, a character of its own.

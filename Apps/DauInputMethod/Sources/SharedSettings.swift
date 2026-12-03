@@ -2,28 +2,19 @@ import Foundation
 import DauShared
 import os
 
-/// Logger for settings and per-app rule events. D8: never the text typed; only fixed
-/// event names and settings values. Release logs only Dấu's own events (which store was
-/// opened, once per process; a failure to observe settings); events per activation or
-/// per key, and the client's bundle ID, are typing metadata: Debug builds only.
+/// Logger for settings and per-app rule events: fixed event names and settings values only.
+/// Events per activation or per key, and the client's bundle ID, are typing metadata and
+/// logged in Debug builds only (D8).
 let settingsLogger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "DauInputMethod",
                             category: "settings")
 
 extension SettingsStore {
-    /// The store the input method reads and the input menu's typing methods write, opened once per
-    /// process (a `static let` is initialized exactly once, thread-safely, so the choice
-    /// below is logged once).
+    /// The store the input method reads and the input menu writes, opened once per process.
     ///
-    /// Normally the App Group suite shared with the Settings app. Without one (no
-    /// `DauAppGroupIdentifier` in Info.plist, or the suite cannot be opened) the input
-    /// method falls back to its own defaults, like the Settings app does: typing keeps
-    /// working with D15 defaults plus the menu's choice, but the two apps do not see each
-    /// other's changes.
-    ///
-    /// Note: an ad-hoc signed build (no Team ID) may get a suite that is *not* shared
-    /// with the Settings app even though it opens fine; that cannot be detected here
-    /// without touching the group container, so it is checked by `scripts/selftest/app-group.sh`.
-    /// D24 requires a Team ID, so this ad-hoc case is only a safeguard.
+    /// Normally the App Group suite shared with the Settings app. Without one, the input
+    /// method falls back to its own defaults, as the Settings app does: typing keeps working,
+    /// but the two apps do not see each other's changes. An ad-hoc signed build may get a
+    /// suite that opens but is not shared; only `scripts/selftest/app-group.sh` can tell.
     static var inputMethod: SettingsStore { inputMethodChoice.store }
 
     /// Which suite `inputMethod` uses, for diagnostics.
@@ -32,7 +23,7 @@ extension SettingsStore {
         case standard
     }
 
-    /// Opened once per process: see `inputMethod`.
+    /// A `static let`, so the choice is made and logged once.
     static let inputMethodChoice: (store: SettingsStore, kind: InputMethodStoreKind) = {
         if let store = SettingsStore.appGroup() {
             settingsLogger.notice("store=appGroup")
@@ -46,15 +37,10 @@ extension SettingsStore {
 }
 
 #if DEBUG
-/// Debug only: one log line per settings load done for the process, so
-/// `scripts/selftest/app-group.sh` can check without typing that a change saved by the
-/// Settings app reaches this process through the App Group and the Darwin notification.
+/// Debug only: one log line per settings load, so `scripts/selftest/app-group.sh` can check
+/// without typing that a change saved by the Settings app reaches this process.
 ///
-/// Process-wide: controllers only observe changes while a client is active,
-/// and the self test must also work when no client has been activated yet. It reads the
-/// same store the controllers read, on the same queue.
-///
-/// D8: settings values only (fixed enum names), never anything typed.
+/// Process-wide, because controllers observe changes only while a client is active.
 enum SettingsReloadLog {
     /// Logs the settings at launch and returns the observer that logs every reload.
     /// Keep the result alive for the life of the process.

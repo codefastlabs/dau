@@ -1,7 +1,7 @@
 import Foundation
 
-/// The proof that an app answers late (D11 "App trả lời chậm"). The rules below and why each
-/// holds are in `docs/internal/Architecture.md`, "App trả lời chậm"; the comments here name them.
+/// The proof that an app answers late (D11 "App trả lời chậm"). Why each rule holds is in
+/// Architecture.md, "App trả lời chậm".
 extension CursorTracker {
     /// The text before `followed.caret`, if `snapshot` (the app's text ending at `selection`)
     /// is that text from before some of the latest edits and `accept` takes it; nil when the
@@ -59,7 +59,7 @@ extension CursorTracker {
         var fitsPastLimits: Bool { text == nil && rejected == .limit && edits != nil }
     }
 
-    /// `rebuild`, with the numbers of its decision (Debug diagnostics, D8: numbers only).
+    /// `rebuild`, with the numbers of its decision for the Debug log (D8).
     ///
     /// `inWord`: a replacement inside the word being typed, which may replay back to the
     /// last answer on time (`LatenessBudget.replayLimit`). `cacheForm`: a D20 read, whose
@@ -235,8 +235,7 @@ extension CursorTracker {
         let limitBefore = min(lateness.replayLimit(inWord: inWord), edits)
         let limitCache = cacheForm ? min(lateness.cacheReplayLimit, edits) : limitBefore
         (proof.limit, proof.cacheLimit) = (limitBefore, limitCache)
-        // As in `prove`, form (a) is never at the followed caret: an answer there is the
-        // client's own text, which a D20 read takes as it is.
+        // Form (a) is never at the followed caret, as in `prove`.
         guard let match = heldTextMatch(snapshot, at: end, limit: end == caret ? 0 : limitBefore,
                                         cacheLimit: limitCache, fromNow: false, whole: false) else {
             proof.rejected = .limit
@@ -347,10 +346,8 @@ extension CursorTracker {
     /// with what this composer typed, which reaches at least two units into the part read
     /// (one when that part starts the document and is all typed here). `fromStart`: the part
     /// read starts the document.
-    ///
-    /// With nothing read at the start of the document, the answer counts as late only while
-    /// the key being handled is in the same burst: there was no time for a click IMK does
-    /// not report (D11, "Ở đầu văn bản").
+    /// With nothing read at the start of the document, the answer counts as late only in a
+    /// burst (D11, "Ở đầu văn bản").
     private func typedHere(_ text: [UInt16], before count: Int, fromStart: Bool) -> Bool {
         let typed = followed.typedBeforeCaret
         let n = min(text.count, typed.count)

@@ -4,11 +4,9 @@ import DauInputMethodCore
 import InputMethodKit
 import os
 
-/// Debug only: positions involved in one in-place replacement, logged in category
-/// "diag" to find why some apps end up with wrong text (D11, `selectedRange` on every replacing key).
+/// Debug only: the positions of one in-place replacement (D11), logged in category "diag".
 ///
-/// D8: numbers only (UTF-16 offsets and lengths) plus the client's bundle ID. Never the
-/// text typed, inserted or read from the client.
+/// D8: UTF-16 offsets and lengths plus the client's bundle ID, never text.
 struct ReplaceDiag {
     static let logger = Logger(subsystem: PerfLog.subsystem, category: "diag")
 

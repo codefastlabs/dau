@@ -4,36 +4,11 @@ import Security
 
 /// Finds the host app (Dấu, the Settings app) for the input menu's "Dấu Settings…".
 ///
-/// Not "whatever LaunchServices returns for the bundle ID": on a development machine
-/// LaunchServices may know many old copies (DerivedData, temporary builds), and
-/// `urlForApplication(withBundleIdentifier:)` can pick any of them. The order is:
-///
-/// 1. A running copy of the host app: the user already has it; activate that one.
-/// 2. The app this bundle is nested in (`Dau.app/Contents/Library/Input Methods/`), when
-///    the input method runs from inside the app.
-/// 3. The installed input method is a copy made by the host app, so a matching host
-///    app has the same version: among the copies LaunchServices knows, keep those whose
-///    CFBundleShortVersionString and CFBundleVersion equal the input method's, preferring
-///    one in an Applications folder. No match: nothing is opened (logged by the caller),
-///    rather than an older or newer app.
-///    The input method's sandbox can read Info.plist of copies in /Applications but not
-///    in a home folder (measured: `deny file-read-data` for a DerivedData
-///    copy), so a build that is neither running nor in /Applications never matches.
-/// 4. Not registered: an app copied into /Applications without Finder (`ditto`, `cp`, a
-///    package manager) may be unknown to LaunchServices for a while (measured:
-///    after `ditto` into /Applications only the DerivedData copies were known, and the
-///    menu item opened nothing). So the Applications folder is scanned for a bundle with
-///    the host's ID and the same version, like step 3.
-/// 5. The copy directly in ~/Applications, when /Applications has no copy that passes the
-///    signature check: then it is the host (D37). LaunchServices must know it.
-/// 6. LaunchServices knows exactly one copy (any version): open it if its signature
-///    passes. A copy whose Info.plist cannot be read (a development build in the home
-///    folder) is not opened (`accepts`).
-///
-/// At every step a copy is opened only if its signature passes (`accepts`,
-/// `HostAppSignature`): signed by this input method's team, with the host's bundle ID.
-/// Any app can claim the bundle ID. Steps 1, 2 and 5 also open a copy the sandbox does
-/// not let the input method check.
+/// LaunchServices may know many old copies on a development machine, and
+/// `urlForApplication(withBundleIdentifier:)` can pick any of them. So `choose` tries the
+/// candidates in a fixed order and opens a copy only if its signature passes (`accepts`),
+/// since any app can claim the host's bundle ID. The order and the sandbox limits behind it
+/// are in Architecture.md, "Khởi chạy bộ gõ".
 public enum HostApp {
     /// Info.plist key of the input method holding the host app's bundle ID
     /// (`$(BUNDLE_ID_PREFIX)` in project.yml), so the ID is never written in code.
@@ -49,9 +24,7 @@ public enum HostApp {
         case onlyKnown = "only-known"
     }
 
-    /// The host app to open and why, or nil if none fits. Every candidate must pass
-    /// `verify` (`accepts`): any app can claim the host's bundle ID, and the menu item
-    /// must not open one that is not Dấu.
+    /// The host app to open and why, or nil if none fits.
     static func url(bundle: Bundle = .main, workspace: NSWorkspace = .shared,
                     folders: [URL] = applicationFolders(),
                     verify: ((URL, String) -> Trust)? = nil) -> (url: URL, reason: Reason)? {
@@ -72,16 +45,18 @@ public enum HostApp {
         return choose(candidates, verify: check)
     }
 
-    /// The copies `url` chooses from, in its order (see the type's comment).
+    /// The copies `choose` tries, in this order.
     struct Candidates {
         /// Running copies of the host app.
         var running: [URL]
         /// The app this bundle is nested in, if it has the host's bundle ID.
         var enclosing: URL?
-        /// Copies LaunchServices knows with the input method's version.
+        /// Copies LaunchServices knows with the input method's version: the installed input
+        /// method is a copy the host app made, so a matching host has the same version.
         var sameVersion: [URL]
-        /// The first copy in the Applications folder with the host's ID and version that
-        /// the closure accepts (read only when the steps before found nothing).
+        /// The first copy in the Applications folder with the host's ID and version that the
+        /// closure accepts, read only when the steps before found nothing: an app copied
+        /// without Finder (`ditto`, a package manager) may be unknown to LaunchServices for a while.
         var scanned: ((URL) -> Bool) -> URL?
         /// Every copy LaunchServices knows.
         var known: [URL]
@@ -91,17 +66,16 @@ public enum HostApp {
         var userFolder: URL?
     }
 
-    /// The first candidate, in the order of the type's comment, that `verify` accepts
-    /// for its reason (`accepts`).
+    /// The first candidate, in the order of `Candidates`, that `verify` accepts for its
+    /// reason (`accepts`).
     static func choose(_ c: Candidates, verify: (URL) -> Trust) -> (url: URL, reason: Reason)? {
         func ok(_ url: URL, _ reason: Reason) -> Bool { accepts(verify(url), reason: reason) }
         if let url = c.running.first(where: { ok($0, .running) }) { return (url, .running) }
         if let url = c.enclosing, ok(url, .enclosing) { return (url, .enclosing) }
         if let url = preferred(c.sameVersion.filter { ok($0, .sameVersion) }) { return (url, .sameVersion) }
         if let url = c.scanned({ ok($0, .applicationsFolder) }) { return (url, .applicationsFolder) }
-        // D37: with no Dấu.app in /Applications that passes, the copy directly in
-        // ~/Applications is the host. The sandbox cannot read it (`Trust.unknown`), so it
-        // opens unchecked; one that was read and failed never opens.
+        // D37: with no copy in /Applications that passes, the copy directly in
+        // ~/Applications is the host.
         if let system = c.systemFolder, let user = c.userFolder,
            !c.known.contains(where: { isDirectly($0, in: system) && verify($0) == .trusted }),
            let url = c.known.first(where: { isDirectly($0, in: user) && ok($0, .userApplications) }) {
@@ -117,18 +91,14 @@ public enum HostApp {
         case trusted
         /// Readable, and not signed that way: never opened.
         case untrusted
-        /// Could not be checked: the sandbox does not let the input method read the
-        /// bundle (a copy in a home folder), or this input method has
-        /// no Team ID of its own (ad-hoc signed).
+        /// Could not be checked: the sandbox hides the bundle (a copy in a home folder), or
+        /// this input method has no Team ID of its own (ad-hoc signed).
         case unknown
     }
 
-    /// A candidate that could not be checked (`Trust.unknown`) is still opened when it is
-    /// the running host app, the app this bundle is nested in, or the copy directly in
-    /// ~/Applications when /Applications has none that passes (D37; `choose` checks that
-    /// condition): the sandbox cannot read a home folder, and the enclosing app is the
-    /// bundle this input method came in. Any other candidate must be `trusted`;
-    /// `untrusted` never opens.
+    /// An unchecked candidate (`Trust.unknown`) opens only as the running host app, the app
+    /// this bundle came in, or the ~/Applications copy (D37), because the sandbox cannot
+    /// read a home folder. `untrusted` never opens.
     static func accepts(_ trust: Trust, reason: Reason) -> Bool {
         switch trust {
         case .trusted: return true
@@ -150,8 +120,7 @@ public enum HostApp {
             completion?(false)
             return
         }
-        // The path may name the home folder (a development build): private, like the
-        // error, whose description may carry it too.
+        // The path, and the error's description, may name the home folder.
         logger.notice("event=host-app-open reason=\(reason.rawValue, privacy: .public) path=\(url.path, privacy: .private)")
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.activates = true
@@ -167,15 +136,14 @@ public enum HostApp {
         }
     }
 
-    /// The local Applications folder (/Applications). The user domain is left out: in the
-    /// sandbox it resolves inside the container, and a home folder copy is not readable.
+    /// /Applications. The user domain would resolve inside the sandbox container.
     static func applicationFolders() -> [URL] {
         FileManager.default.urls(for: .applicationDirectory, in: .localDomainMask)
     }
 
-    /// ~/Applications in the user's real home folder. Not `FileManager`'s user domain or
-    /// `homeDirectoryForCurrentUser`: in the sandbox they resolve inside the container.
-    /// The password database gives the real home (getpwuid(3)). nil if unknown.
+    /// ~/Applications in the user's real home folder, from the password database: in the
+    /// sandbox, `FileManager`'s user domain and `homeDirectoryForCurrentUser` resolve inside
+    /// the container.
     static func userApplicationsFolder() -> URL? {
         guard let entry = getpwuid(getuid()), let dir = entry.pointee.pw_dir else { return nil }
         let home = String(cString: dir)
@@ -188,9 +156,8 @@ public enum HostApp {
         url.standardizedFileURL.deletingLastPathComponent().path == folder.standardizedFileURL.path
     }
 
-    /// First `.app` directly in one of `folders` whose bundle ID is `hostID`, whose
-    /// version is `version`, and that `accept` takes (not recursive: only where an
-    /// install puts the app).
+    /// First `.app` directly in one of `folders`, where an install puts it, with `hostID`
+    /// and `version`, that `accept` takes.
     static func scan(_ folders: [URL], hostID: String, version: Version,
                      accept: (URL) -> Bool = { _ in true }) -> URL? {
         for folder in folders {
@@ -245,20 +212,14 @@ public enum HostApp {
     }
 }
 
-/// The signature check of a host app candidate (`HostApp.url`): the copy must be validly
-/// signed, chain to Apple (Developer ID or Apple Development), have the host's bundle ID
-/// and a leaf certificate of this input method's own team. A requirement, as the host
-/// app checks the input method (`CodeSignature` in Apps/Dau, D37): comparing two Team IDs
-/// read from the signatures would take two ad-hoc signatures (no Team ID) for the same
-/// team, and the Team ID of an ad-hoc signature is whatever its maker wrote.
+/// The signature check of a host app candidate: validly signed, chaining to Apple, with the
+/// host's bundle ID and a leaf certificate of this input method's own team (D37).
 ///
-/// The sandbox: the input method can read bundles in /Applications (measured for
-/// Info.plist) but not in a home folder. The check needs the bundle's files, so a
-/// copy whose Info.plist cannot be read is `HostApp.Trust.unknown`, not untrusted; what
-/// that allows is decided by `HostApp.accepts`. The Security calls themselves run inside
-/// the input method's sandbox (measured: "Dấu Settings…" opened the copy
-/// with no `host-app-signature-invalid`; `docs/internal/history/LogM6.md`, `docs/internal/Architecture.md`,
-/// "Khởi chạy bộ gõ").
+/// A code requirement, as the host app checks the input method (`CodeSignature` in
+/// Apps/Dau): comparing Team IDs read from two signatures would accept two ad-hoc
+/// signatures, whose Team ID is whatever their maker wrote. The Security calls run inside
+/// the sandbox but need the bundle's files, so a copy the sandbox hides is
+/// `HostApp.Trust.unknown`.
 enum HostAppSignature {
     /// Same subsystem and category as `settingsLogger`; a separate one because the test
     /// target compiles this file without SharedSettings.swift (project.yml).
@@ -271,15 +232,14 @@ enum HostAppSignature {
         trust(url, hostID: hostID, teamID: ownTeamID)
     }
 
-    /// Trust of the bundle at `url` for `hostID` and `teamID` (nil: this process has no
-    /// Team ID, nothing can be checked).
+    /// Trust of the bundle at `url` for `hostID` and `teamID`; a nil `teamID` checks nothing.
     static func trust(_ url: URL, hostID: String, teamID: String?) -> HostApp.Trust {
         guard isReadable(url) else { return .unknown }
         guard let teamID, let requirement = requirementText(identifier: hostID, teamID: teamID) else { return .unknown }
         return isValid(url, requirement: requirement) ? .trusted : .untrusted
     }
 
-    /// The bundle's Info.plist can be read (the sandbox lets this process see the copy).
+    /// The sandbox lets this process read the bundle's Info.plist.
     static func isReadable(_ url: URL) -> Bool {
         (try? Data(contentsOf: url.appendingPathComponent("Contents/Info.plist"))) != nil
     }

@@ -52,9 +52,8 @@ struct CursorTracker: Equatable {
         if deleteCount < 0 { return .mismatch }
         if let predictedCaret, predictedCaret != selection.location { return .mismatch }
         if selection.location < deleteCount { return .mismatch }
-        // A selection starting at the caret while a word is being typed is an app's inline
-        // autocomplete: every way the user selects text resets the engine first. The word
-        // replaces it, as any typed key replaces a selection (D11).
+        // A selection starting at the caret inside a word is an app's inline autocomplete,
+        // since every way the user selects text resets the engine first (D11).
         return .replace(NSRange(location: selection.location - deleteCount,
                                 length: deleteCount + selection.length))
     }
@@ -134,8 +133,7 @@ struct CursorTracker: Equatable {
     }
 
     /// The app told where the caret is (a D20 read): follow from there. A location outside
-    /// `ClientRange.limit` is forgotten (D18). With `HeldText`, what is before it is known
-    /// once the text there is read (`learnHeldText`), or at 0: the start of a line.
+    /// `ClientRange.limit` is forgotten (D18).
     mutating func anchor(at location: Int) {
         provedLateAnswer = nil
         guard followed.caret != location else { return }
@@ -143,9 +141,8 @@ struct CursorTracker: Equatable {
         guard ClientRange.isUsable(position: location) else { return }
         followed.caret = location
         if coordinates == .heldText, location == 0 { followed.head = .lineStart }
-        // No edit came after the app told this position: it counts as an answer on time,
-        // otherwise an app late from the start of a document stays capped at
-        // `LatenessBudget.humanPaceEdits` (`docs/internal/research/LateAnswerFixes.md` 3.3).
+        // An answer on time; otherwise an app late from the start of a document stays capped
+        // at `LatenessBudget.humanPaceEdits` (LateAnswerFixes.md 3.3).
         lateness.startOnTime(missing: 0)
     }
 
@@ -172,10 +169,9 @@ struct CursorTracker: Equatable {
         provedLateAnswer = proved && coordinates == .document ? LateAnswer(selection: answer, read: read) : nil
     }
 
-    /// `answer` and `read`, the text before it, in a burst, are those last proved late: the
-    /// proof would see the same text again, so the app is late without a new one (D11 "App
-    /// trả lời chậm"). Only document coordinates count: in held text the same length comes
-    /// back with each word of that length.
+    /// In a burst, `answer` and `read`, the text before it, are those last proved late, so
+    /// the app is late without a new proof (D11 "App trả lời chậm"). Document coordinates
+    /// only: in held text the same length comes back with each word of that length.
     func isStillProvedLate(_ answer: NSRange, read: [UInt16]) -> Bool {
         lateness.keyInBurst && coordinates == .document && followed.caret != nil
             && provedLateAnswer == LateAnswer(selection: answer, read: read)
@@ -224,11 +220,13 @@ struct CursorTracker: Equatable {
     }
 
     /// The caret before the replacement whose range `answer` is, still selected; nil when
-    /// `answer` is no such range. Blink applies a replacement by selecting its range,
-    /// inserting, then restoring the caret, and reports the selection after each step
-    /// (`InputMethodController::ReplaceTextAndKeepSelection`), so an answer between the first
-    /// two is that range over the text from before the edit: the answer of an app that has
-    /// not applied that edit and those after it (D11 "App trả lời chậm").
+    /// `answer` is no such range.
+    ///
+    /// Blink applies a replacement by selecting its range, inserting, then restoring the
+    /// caret, and reports the selection after each step
+    /// (`InputMethodController::ReplaceTextAndKeepSelection`). An answer between the first two
+    /// is that range over the text from before the edit: the app has not applied that edit
+    /// and those after it (D11 "App trả lời chậm").
     func caretBeforeReplacing(_ answer: NSRange) -> Int? {
         guard answer.length > 0, answer.location != NSNotFound, followed.caret != nil else { return nil }
         let scanned = min(lateness.replayLimit(inWord: true), followed.edits.count)
@@ -323,9 +321,7 @@ extension CursorTracker {
         /// Edits past `editLimit` were dropped since the caret was followed.
         fileprivate(set) var droppedEdits = false
 
-        /// A bound on memory, not on how late an app may be: in a burst an answer from
-        /// before every edit kept is still taken as late without a proof
-        /// (`isBeforeHistory`). `rebuild` replays only the counts whose caret matches the answer.
+        /// A bound on memory, not on how late an app may be (`isBeforeHistory`).
         static let editLimit = 256
         /// Long enough to compare, past `editLimit` units of edits, the app's text before
         /// them (`rebuild`).
@@ -402,23 +398,20 @@ extension CursorTracker {
     /// How many of the latest edits an app may lack from an answer `rebuild` still takes
     /// as late.
     struct LatenessBudget: Equatable {
-        /// At a human pace a busy page answered at most one key behind (measurement under
-        /// the name `lateLimit` in `docs/internal/history/LogM6.md`). More would also take for late an app whose
-        /// text was replaced by the same letters at the same place (⌘A the input method never
-        /// sees, then the word typed again), which D11 must re-read instead.
+        /// At a human pace a busy page answered at most one key behind (LogM6.md). More would
+        /// also take for late a text replaced by the same letters at the same place (⌘A the
+        /// input method never sees, then the word typed again), which D11 must re-read.
         static let humanPaceEdits = 2
 
         /// The key being handled came less than `InPlaceComposer.settleInterval` after the
         /// previous one.
         var keyInBurst = false
-        /// How many of the latest edits came from keys in a burst: no person can click or
-        /// press ⌘A between them, so a late answer may lack all of them
-        /// (`docs/internal/Compatibility.md` 6.2).
+        /// How many of the latest edits came from keys in a burst. No person can click or
+        /// press ⌘A between them, so a late answer may lack all of them (D11 "App trả lời chậm").
         fileprivate(set) var editsInBurst = 0
-        /// Edits since the app last answered on time or the caret was anchored at its answer;
-        /// nil when neither happened since the caret was last followed. The app had every edit
-        /// up to then, so a late answer lacks at most these (`docs/internal/research/LateAnswerFixes.md`
-        /// 3.3).
+        /// Edits since the app last answered on time or the caret was anchored at its answer,
+        /// which a late answer lacks at most; nil when neither happened since the caret was
+        /// last followed.
         fileprivate(set) var editsSinceOnTimeAnswer: Int?
 
         /// How many edits `rebuild` may replay. Back to the last answer on time only inside a
@@ -430,11 +423,8 @@ extension CursorTracker {
         }
 
         /// How many edits a D20 read in Chromium's cache form may replay: back to the last
-        /// answer on time, across word ends too. Form (a) keeps `replayLimit(inWord: false)`,
-        /// as autocorrect can turn the text into one this composer had a few edits ago ("car"
-        /// to "cả"). The cache form ends with the unit this composer inserted at the caret
-        /// last, written after an older state of the text, which such a change does not leave
-        /// (`CursorTracker.prove`).
+        /// answer on time, across word ends too. Autocorrect cannot leave the cache form, which
+        /// ends with the unit inserted at the caret last over an older text (`prove`).
         var cacheReplayLimit: Int { replayLimit(inWord: true) }
 
         fileprivate mutating func countEdit() {

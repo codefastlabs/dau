@@ -254,12 +254,8 @@ struct KeyReentryTests {
         #expect(r.key({ true }) == true)
     }
 
-    /// `DauInputController`'s pattern with the real composers and the real `KeyReentry`:
-    /// `handle` through `reentry.key`, every other entry point through `run`
-    /// (`outsideKey`), `resetComposition` committing the underlined word. The controller
-    /// itself is an `IMKInputController` that IMK creates for an `IMKServer` connection;
-    /// it is not in this package (no InputMethodKit here), so this copies its
-    /// three methods.
+    /// `DauInputController`'s reentry pattern with the real composers and `KeyReentry`; the
+    /// controller itself needs InputMethodKit, which this package does not link.
     final class Controller {
         var engine = VietEngine()
         var inPlace = InPlaceComposer()
@@ -557,8 +553,8 @@ struct HostAppUserFolderTests {
 
     @Test("not when /Applications has a copy that passes (of any version)")
     func systemWins() {
-        // The /Applications copy is of another version (steps 3 and 4 skip it): it is
-        // still the host, so the ~/Applications copy is not.
+        // The /Applications copy is of another version (`sameVersion` and `scanned` skip
+        // it): it is still the host, so the ~/Applications copy is not.
         #expect(HostApp.choose(candidates(known: [system, user]), verify: sandboxed(systemTrust: .trusted)) == nil)
     }
 

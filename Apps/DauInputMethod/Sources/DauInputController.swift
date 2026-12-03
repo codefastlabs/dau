@@ -6,65 +6,56 @@ import DauEngine
 import DauShared
 import DauInputMethodCore
 
-/// One instance per client session (IMKServer creates it). Each controller owns its own
-/// `VietEngine` and cursor tracker: no global mutable state (Architecture.md).
+/// One instance per client session, owning its own engine and composers: the input method
+/// has no global mutable state.
 ///
-/// Dấu has a single input mode, "Tiếng Việt" (D2). English is typed with a
-/// system input source (U.S.…), so there is no mode state here: whatever mode ID IMK
-/// reports (an old install may still have "….Dau.en" enabled), keys are handled as
-/// Vietnamese (D18).
+/// Dấu has one input mode (D2), so there is no mode state: whatever mode ID IMK reports
+/// (an old install may still have "….Dau.en" enabled) is handled as Vietnamese (D18).
 ///
-/// The Objective-C name is pinned so Info.plist `InputMethodServerControllerClass`
-/// does not depend on the Swift module name.
+/// The Objective-C name is pinned so Info.plist `InputMethodServerControllerClass` does not
+/// depend on the Swift module name.
 ///
-/// Threading: IMK calls every method here on the main thread (the IMKServer connection
-/// is serviced by the main run loop). AppKit UI types (NSMenu, NSWorkspace) are
-/// main-actor isolated, so those calls go through `onMain`, which refuses to run (instead
-/// of trapping) if that ever stops being true (D18).
+/// IMK calls every method here on the main thread, where the main run loop services the
+/// IMKServer connection. Calls into main-actor AppKit types go through `onMain`, which
+/// refuses to run rather than trap if that ever stops being true (D18).
 @objc(DauInputController)
 final class DauInputController: IMKInputController {
-    /// Shared settings as last read from `SettingsStore.inputMethod`. Re-read on
-    /// every change notification and at activation.
+    /// Re-read at activation and on every change notification.
     private var settings = SettingsStore.inputMethod.load()
     private lazy var engine = VietEngine(options: settings.engineOptions)
-    /// In-place mode (method A): cursor tracking and D20 "Thêm dấu cho từ đã gõ".
+    /// In-place mode (D11, D20).
     private var inPlace = InPlaceComposer()
     /// Keeps the Darwin notification registration alive; dropped when the client closes.
     private var settingsObserver: SettingsChangeObserver?
     /// `event=observe-failed` is logged once per process (D8).
     private static let observeFailureLogged = OSAllocatedUnfairLock(initialState: false)
-    /// Selected-input-source change observer (see `startObservingInputSource`).
+    /// See `startObservingInputSource`.
     private var sourceObserver: InputSourceObserver?
-    /// Quit request from the host app (main.swift), see `startObservingQuit`.
+    /// See `startObservingQuit`.
     private var quitObserver: NSObjectProtocol?
     /// When this controller was last activated (`ProcessInfo.systemUptime`).
     private var activatedAt: TimeInterval = 0
     /// Identity of the last client proxy seen, to reset when the client changes.
     private var clientID: ObjectIdentifier?
-    /// Whether the activation work has run, and the client app it read.
     private var activation = ClientActivation()
     private var clientApp: String { activation.app }
     private let perf = PerfLog()
-    /// Underline mode (D13) for the current client: the word is marked text, committed
-    /// at its end. Decided at activation and on settings changes, never per key.
+    /// Underline mode (D13) for the current client, decided at activation and on settings
+    /// changes, never per key.
     private var underline = false
     private var composer = MarkedComposer()
     /// The client the marked text was sent to, so a reset that arrives with another
     /// client (or none) still commits it where it is shown.
     private weak var markedClient: AnyObject?
-    /// Runs keys, resets and reloads one at a time (D18, `KeyReentry`): `handle` goes
-    /// through `reentry.key`, every other entry point through `outsideKey`.
+    /// `handle` goes through `reentry.key`, every other entry point through `outsideKey`.
     private let reentry = KeyReentry()
-    /// Folds settings change notifications that come in a burst into one reload.
     private var settingsReload = ChangeCoalescer()
     /// The selected input source seen last (`InputSourceChange`), nil if unknown.
     private var lastSourceID: String?
 
     // MARK: - Keys
 
-    /// Runs `body` now, or right after the key, reset or reload that is running when called
-    /// from inside it (a client calling back during `insertText`, `selectedRange` or
-    /// `setMarkedText`; D18, `KeyReentry`).
+    /// Runs `body` now, or right after the key, reset or reload that is running (`KeyReentry`).
     private func outsideKey(_ body: @escaping () -> Void) {
         reentry.run(body)
     }
@@ -78,10 +69,8 @@ final class DauInputController: IMKInputController {
 
     override func handle(_ event: NSEvent!, client sender: Any!) -> Bool {
         guard let consumed = reentry.key({ handleOutsideReentry(event, client: sender) }) else {
-            // D18: a key sent from inside a client call made while a key, reset or reload
-            // runs. The engine is borrowed: this key goes to the app untouched (N3, list
-            // of pass-through keys), and the word ends once the running body is done (the
-            // text no longer matches it).
+            // D18: a key sent from inside a client call while the engine is borrowed goes to
+            // the app untouched, and the word ends once the running body is done.
             reentry.run { [weak self] in _ = self?.resetComposition(client: sender) }
             return false
         }
@@ -93,7 +82,7 @@ final class DauInputController: IMKInputController {
         let signpost = PerfLog.signposter.beginInterval("handle")
         defer { PerfLog.signposter.endInterval("handle", signpost) }
 
-        // D18: IMK may pass nil or odd events (the Emoji palette once sent an empty one).
+        // D18: IMK may pass nil or odd events (seen from the Emoji palette).
         guard let event else { return false }
         switch event.type {
         case .keyDown:
@@ -175,9 +164,7 @@ final class DauInputController: IMKInputController {
         #endif
     }
 
-    /// Underline mode (D13): at most one `setMarkedText` or `insertText` per key, both
-    /// with replacementRange NSNotFound; never `selectedRange` (N3), and no D20 read
-    /// (see Architecture.md). See `MarkedComposer`.
+    /// Underline mode (D13, `MarkedComposer`).
     private func processMarked(_ route: KeyRoute, client: TimedClient) -> KeyResult {
         let outcome = composer.handle(route, engine: &engine, client: client)
         markedClient = composer.isComposing ? (client.client as AnyObject) : nil
@@ -204,7 +191,6 @@ final class DauInputController: IMKInputController {
             } else {
                 extra = " typed_read=none"
             }
-            // Seeded word differs from the unseeded one (any key while that word lasts).
             extra += " diff=\(result.seedDiffers.map { $0 ? "1" : "0" } ?? "-")"
             // A key that waited for the ⌫ before it: handle_ns includes wait_ns, so the
             // time without the wait is their difference (scripts/perf/perf-report.sh).
@@ -228,9 +214,9 @@ final class DauInputController: IMKInputController {
 
     // MARK: - Session state (D11 resets)
 
-    /// Ends the word without restoring it (D4). In underline mode the marked word is
-    /// committed as shown, never dropped: to the client it was shown in if still alive,
-    /// else to `client`. Returns true if text was committed.
+    /// Ends the word without restoring it (D4); true if text was committed. In underline mode
+    /// the marked word is committed as shown, to the client it was shown in if still alive,
+    /// else to `client`.
     @discardableResult
     private func resetComposition(client: Any? = nil) -> Bool {
         inPlace.reset(engine: &engine)
@@ -288,17 +274,16 @@ final class DauInputController: IMKInputController {
         // D18: a nil sender must not keep the previous app's ID (and its underline rule).
         clientID = sender.map { ObjectIdentifier($0 as AnyObject) }
         readClientApp(sender)
-        // Catch up on anything missed while no observer was registered (or if the
-        // registration failed). One small JSON decode per activation, not per key.
-        // After `clientApp` is known, so the app's underline rule applies (D13).
+        // Catch up on changes missed while no observer was registered; after `clientApp` is
+        // known, so the app's rule applies (D5).
         apply(SettingsStore.inputMethod.load())
         switch cause {
         case .server: perf.note("activate", app: clientApp)
         case .firstKey: perf.note("activate-first-key", app: clientApp)
         }
         #if DEBUG
-        // D8: Debug only. Release logs nothing per activation, not even without the app:
-        // when focus went to an app (and to one in underline mode) is typing metadata.
+        // D8: when focus went to an app in underline mode is typing metadata, so Release
+        // logs nothing per activation.
         if underline {
             settingsLogger.notice("event=underline-on app=\(self.clientApp, privacy: .public)")
         }
@@ -323,10 +308,8 @@ final class DauInputController: IMKInputController {
         super.deactivateServer(sender)
     }
 
-    /// The client wants the composition ended now (click elsewhere, focus change…).
-    /// Underline mode commits the marked word as shown; in-place mode has nothing to
-    /// insert and forgets the word. super is not called: its default would insert
-    /// `composedString`, which Dấu does not use.
+    /// The client wants the composition ended now (click elsewhere, focus change…). super is
+    /// not called: its default would insert `composedString`, which Dấu does not use.
     override func commitComposition(_ sender: Any!) {
         outsideKey { [self] in
             _ = resetComposition(client: sender)
@@ -345,9 +328,8 @@ final class DauInputController: IMKInputController {
 
     // MARK: - Quit requested by the host app (upgrade, uninstall)
 
-    /// The process is about to exit (main.swift): end the word like any reset (D4), so
-    /// underline mode commits the marked text where it is shown instead of leaving it
-    /// to a process that is gone.
+    /// The process is about to exit (main.swift): end the word like any reset (D4), so a
+    /// marked word is committed rather than left to a process that is gone.
     private func startObservingQuit() {
         guard quitObserver == nil else { return }
         let target = WeakController(self)
@@ -367,19 +349,11 @@ final class DauInputController: IMKInputController {
 
     // MARK: - Input source changes IMK may not report
 
-    /// A switch to another input source and back that IMK does not report with
-    /// `deactivateServer`/`activateServer` must still end the word (D4: reset, no
-    /// restore). The system shortcut makes IMK call `activateServer`/`deactivateServer`;
-    /// this observer is for a real switch IMK does not report (for example "Automatically
-    /// switch to a document's input source", or another app calling TIS; not measured).
-    /// What `TISSelectInputSource` from another process does is in `InputSourceChange`.
-    /// The system posts the
-    /// distributed notification `kTISNotifySelectedKeyboardInputSourceChanged` for every
-    /// switch, and a sandboxed process may observe it. A switch made with the keyboard
-    /// shortcut or the menu also activates this controller; its notification arrives just
-    /// after and is ignored, so keys typed right after the switch keep their word. Any
-    /// process can post the notification: only a real change of the selected source ends
-    /// the word (`InputSourceChange`).
+    /// Ends the word on a switch of input source that IMK does not report with
+    /// `deactivateServer`/`activateServer` (Architecture.md, "Đổi nguồn đầu vào không qua
+    /// `activateServer`"). `InputSourceChange` tells a real switch; a notification right
+    /// after this controller's own activation is its echo (`activationEcho`) and is ignored,
+    /// so keys typed right after a switch keep their word.
     private func startObservingInputSource() {
         guard sourceObserver == nil else { return }
         let target = WeakController(self)
@@ -414,9 +388,8 @@ final class DauInputController: IMKInputController {
 
     // MARK: - Shared settings
 
-    /// Registers for the settings change notification once per controller. Each
-    /// controller re-reads the store itself, so there is no registry of live controllers
-    /// to keep in sync (no global mutable state).
+    /// Registers for the settings change notification once per controller; each controller
+    /// re-reads the store itself, so no registry of live controllers is needed.
     private func startObservingSettings() {
         guard settingsObserver == nil else { return }
         let target = WeakController(self)
@@ -436,8 +409,7 @@ final class DauInputController: IMKInputController {
         }
     }
 
-    /// Any process can post the change notification: changes that come in a burst are
-    /// read once (`ChangeCoalescer`), at most every `ChangeCoalescer.delay`.
+    /// Changes that come in a burst are read once (`ChangeCoalescer`).
     private func settingsDidChange() {
         guard settingsReload.noteChange() else { return }
         let target = WeakController(self)
@@ -472,10 +444,7 @@ final class DauInputController: IMKInputController {
         inPlace.addMarksEnabled = new.addMarksToTypedWords
     }
 
-    /// Debug builds only: bundle IDs forced into underline mode for trials
-    /// (`UnderlineMode.debugForceKey` in the global defaults domain; see
-    /// scripts/selftest/typing/run.sh `--underline`). Read at activation and on settings
-    /// changes, never per key. Release builds never read it.
+    /// Bundle IDs forced into underline mode for trials (`UnderlineMode.debugForceKey`).
     private static func debugForcedUnderline() -> [String] {
         debugList(UnderlineMode.debugForceKey)
     }
@@ -496,9 +465,8 @@ final class DauInputController: IMKInputController {
 
     // MARK: - Input mode (D2)
 
-    /// IMK reports the selected input mode here. Dấu has one mode (D2), so the value is
-    /// not used beyond a reset (D4: a source/mode change ends the word without restoring
-    /// it). Any value, including an old "….Dau.en" ID or garbage, is accepted (D18).
+    /// IMK reports the selected input mode here. Dấu has one mode (D2), so any value, even an
+    /// old "….Dau.en" ID or garbage, only ends the word without a restore (D4, D18).
     override func setValue(_ value: Any!, forTag tag: Int, client sender: Any!) {
         // D18: a nil value carries nothing to store; super is not given it.
         if let value { super.setValue(value, forTag: tag, client: sender) }
@@ -639,8 +607,7 @@ private final class TimedClient: MarkedTextClient, InPlaceClient {
 
 /// Observes the distributed notification for a change of the selected keyboard input
 /// source (`kTISNotifySelectedKeyboardInputSourceChanged`) on the main queue; removes
-/// itself when released. The notification carries no text (D8) and nothing is read from
-/// it: it only says that a switch happened.
+/// itself when released.
 private final class InputSourceObserver {
     private let token: NSObjectProtocol
 

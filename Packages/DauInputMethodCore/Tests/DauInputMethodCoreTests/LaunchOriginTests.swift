@@ -1,7 +1,7 @@
 @testable import DauInputMethodCore
 import Testing
 
-/// Signals as measured on macOS 27.2: see LaunchOrigin.swift.
+/// Signals of each launch path, measured on macOS 27.2: Architecture.md, "Khởi chạy bộ gõ".
 @Suite("LaunchPolicy (user launch opens the host app)")
 struct LaunchOriginTests {
     static let ownPID: Int32 = 38_139

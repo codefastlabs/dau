@@ -24,18 +24,14 @@ let settingsReloadLog = SettingsReloadLog.start()
 let settingsReloadLog: SettingsChangeObserver? = nil
 #endif
 
-// D7, D16, D37: the host app asks this process to quit after replacing the bundle
-// (upgrade) or before moving it to the Trash (uninstall). Every live controller first
-// ends its word (underline mode commits the marked text as shown, `quitRequested`), then
-// the process exits. After an upgrade the host app starts the new bundle on disk right
-// away (D37).
+// D16, D37: the host app asks this process to quit after replacing the bundle or moving
+// it to the Trash (Architecture.md, "Thoát theo yêu cầu của app chủ").
 let executablePath = Bundle.main.executablePath ?? ""
 let launchedFrom = InputMethodLifecycle.BundleFile.at(executablePath)
 let quitObserver = InputMethodLifecycle.observeQuitRequests(
     inputMethodBundleID: Bundle.main.bundleIdentifier ?? "DauInputMethod", on: .main) {
     MainActor.assumeIsolated {
-        // Anyone can post this notification: quit only after an upgrade or uninstall
-        // really changed the bundle on disk (InputMethodLifecycle).
+        // Anyone can post this notification: quit only when the bundle on disk changed.
         guard InputMethodLifecycle.shouldQuit(launchedFrom: launchedFrom,
                                               now: InputMethodLifecycle.BundleFile.at(executablePath)) else {
             logger.notice("event=quit-ignored reason=bundle-unchanged")
@@ -43,7 +39,7 @@ let quitObserver = InputMethodLifecycle.observeQuitRequests(
         }
         logger.notice("event=quit-requested")
         NotificationCenter.default.post(name: .dauQuitRequested, object: nil)
-        // Next turn of the run loop, so the commits above reach the clients first.
+        // Next turn of the run loop, so the controllers' commits reach the clients first.
         DispatchQueue.main.async { exit(0) }
     }
 }
@@ -51,9 +47,7 @@ if quitObserver == nil {
     logger.error("event=quit-observe-failed (the host app falls back to terminating the process)")
 }
 
-// Launched by the user (Finder double-click) rather than by the system to serve typing:
-// open the host app and quit; reopened while running: open the host app
-// (InputMethodAppDelegate, LaunchPolicy). NSApplication keeps the delegate weakly.
+// NSApplication keeps the delegate weakly.
 let appDelegate = InputMethodAppDelegate()
 NSApplication.shared.delegate = appDelegate
 
