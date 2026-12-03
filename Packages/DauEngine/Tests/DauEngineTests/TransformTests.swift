@@ -1,7 +1,6 @@
 import Testing
 import DauEngine
 
-/// Group 2 — Telex transform keys (aa ee oo aw ow uw w dd, "uo" + w) and doubles.
 @Suite("2. Telex transform keys")
 struct TransformTests {
     @Test(arguments: [
@@ -31,8 +30,8 @@ struct TransformTests {
     ])
     func tripleO(_ c: Case) { expectTyped(c.keys, c.expected) }
 
-    /// D35: "uo" + w → ươ when something follows, "uơ" when the pair ends the word
-    /// (thuở, huơ); "ưo"/"uơ" + a following letter → "ươ".
+    /// D35: "uo" + w is "uơ" while the pair ends the word ("thuở") and "ươ" once a letter
+    /// follows.
     @Test(arguments: [
         Case("nguoiwf", "người"), Case("nguwowif", "người"), Case("dduowcj", "được"),
         Case("truwowngf", "trường"), Case("tuwongf", "tường"), Case("thuowngf", "thường"),
@@ -59,7 +58,7 @@ struct TransformTests {
     ])
     func hardWords(_ c: Case) { expectTyped(c.keys, c.expected) }
 
-    /// D29: Telex đơn giản = Telex except w with no a/o/u in the word stays w.
+    /// D29: in Telex đơn giản a lone w stays w.
     @Test(arguments: [
         Case("web ", "web "), Case("wa", "wa"), Case("wa ", "wa "), Case("www", "www"),
         Case("w", "w"), Case("tw", "tw"),

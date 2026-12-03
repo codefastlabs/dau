@@ -2,13 +2,11 @@
 // orthography (not copied from OpenKey, D10).
 
 enum SpellMode {
-    /// While typing (D30): can the word still become a valid syllable by adding
-    /// letters, diacritics or a tone? "viêt", "hoc", "tră", "viet" all pass.
+    /// While typing (D30): the word can still become a valid syllable by adding
+    /// letters, diacritics or a tone ("viet" passes).
     case prefix
-    /// First key after `seed(displayed:)` (D20): the D30 prefix level, except that
-    /// the vowels keep the diacritics they have now. D20 adds no other transform, so
-    /// "viet" + j → "viẹt" is not accepted (the plain e cannot be fixed by the same
-    /// key) while "viet" + e → "viêt" and "tra" + w → "tră" are.
+    /// First key after `seed(displayed:)` (D20): like `prefix`, but the vowels keep the
+    /// diacritics they have now, so "viet" + j is refused while "viet" + e → "viêt" passes.
     case seeded
     /// At a word boundary (D4, D21): a complete valid syllable.
     case full
@@ -24,12 +22,9 @@ enum Spelling {
     /// Extra initials accepted with "Cho phép phụ âm z, f, w, j" (D22).
     static let extraInitials: [UInt32] = parse("f j w z")
 
-    /// Rhymes (vowel cluster + final consonant), one line per main vowel or cluster:
-    /// a, ă, â, e, ê, i, iê, y/yê, o, oo, oa, oă, oe, ô, ơ, u, uâ, uê, uô, uơ, uy/uyê,
-    /// ư, ươ.
-    /// ă and â never end a syllable (D31), except as a word of one letter (see
-    /// `check`). Rhymes with final p, t, c, ch take only
-    /// sắc or nặng; that rule is checked separately.
+    /// Rhymes (vowel cluster + final consonant), one line per main vowel or cluster.
+    /// ă and â never end a syllable (D31) except as a one-letter word (`check`); the
+    /// tone rule for finals p, t, c, ch is in `check`.
     static let rhymes: [UInt32] = parse("""
         a ac ach ai am an ang anh ao ap at au ay
         ăc ăm ăn ăng ăp ăt
@@ -56,10 +51,9 @@ enum Spelling {
         ươc ươi ươm ươn ương ươp ươt ươu
         """)
 
-    /// Splits a whitespace-separated list of Vietnamese strings into packed codes
-    /// (one `Code` byte per letter, first letter in the low byte, at most 4 letters).
-    /// Runs once, when the table is first used. Decodes UTF-8 by hand so the module
-    /// needs no `String` handling.
+    /// Splits a whitespace-separated list into packed codes (one `Code` byte per letter,
+    /// first letter in the low byte, at most 4 letters). Decodes UTF-8 by hand so the
+    /// module needs no `String`.
     static func parse(_ text: StaticString) -> [UInt32] {
         var out: [UInt32] = []
         let p = text.utf8Start
@@ -105,9 +99,7 @@ enum Spelling {
     static func check(_ w: Word, _ mode: SpellMode, allowZFWJ: Bool) -> Bool {
         let n = w.count
         if n == 0 { return mode != .full }
-        // D31 "Chữ cái đứng một mình": a word that is exactly one letter ă or â (any
-        // tone) or đ is kept at a boundary, for people typing the alphabet and for
-        // abbreviations such as "Đ/c". Longer words follow the rules below.
+        // D31 "Chữ cái đứng một mình": a lone ă, â (any tone) or đ is kept ("Đ/c").
         if n == 1 && mode == .full {
             let c = w.code(0)
             if c == Code.aBreve || c == Code.aHat || c == Code.dStroke { return true }
@@ -191,9 +183,8 @@ enum Spelling {
         if k != n { return false }
         let length = n - rs
         if length > 4 { return false }
-        // D31, place names: final k only after ă ("ăk": Đắk, Lắk), matched as "ăc"
-        // with the same tone rule as c. Allowing k after every vowel turned common
-        // English words into syllables (ask → ák, task, desk, mask), so it stops here.
+        // D31, place names: final k only after ă ("Đắk"), matched as "ăc". After other
+        // vowels it would turn English words into syllables (ask → ák).
         let finalK = finalStart == n - 1 && w.code(finalStart) == Ch.k
             && finalStart >= 1 && w.code(finalStart - 1) == Code.aBreve
         var packed: UInt32 = 0
@@ -217,7 +208,7 @@ enum Spelling {
                 case .full:
                     if w.tone != Tone.acute && w.tone != Tone.dot { return false }
                 case .prefix, .seeded:
-                    break // D30, D20: the tone can still change before the word ends.
+                    break // The tone can still change before the word ends.
                 }
             }
         }

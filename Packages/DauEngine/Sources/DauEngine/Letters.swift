@@ -1,6 +1,5 @@
-// Letters: composition to precomposed NFC scalars (D3) and decomposition back.
-// Pure Swift, no Foundation (D10). Tables are written from the Unicode charts,
-// not copied from OpenKey.
+// Composition to precomposed NFC scalars (D3) and decomposition back. Tables are
+// written from the Unicode charts (D10).
 
 /// ASCII constants used across the engine.
 enum Ch {
@@ -135,9 +134,8 @@ enum Letters {
         Mod.none, Mod.hat, Mod.hook, Mod.none, Mod.hook, Mod.none,
     ]
 
-    /// Uppercase of a lowercase scalar from `composed` (or ASCII, or đ).
-    /// In Latin-1 the pairs are 0x20 apart; in Latin Extended-A/B and Latin
-    /// Extended Additional the uppercase letter directly precedes the lowercase one.
+    /// Uppercase of a lowercase scalar from `composed`, ASCII or đ: Latin-1 pairs are
+    /// 0x20 apart; in the Latin Extended blocks the uppercase letter directly precedes.
     @inline(__always)
     static func uppercased(_ lower: UInt32) -> UInt32 {
         lower < 0x100 ? lower - 0x20 : lower - 1
@@ -161,9 +159,8 @@ enum Letters {
         return upper ? uppercased(lower) : lower
     }
 
-    /// Decomposes a scalar that can be part of a word: ASCII letters and digits,
-    /// đ/Đ, and precomposed Vietnamese vowels. Anything else returns nil and ends the
-    /// word (D4).
+    /// Decomposes a scalar that can be part of a word (ASCII letters and digits, đ,
+    /// precomposed Vietnamese vowels); nil ends the word (D4).
     static func decompose(_ v: UInt32) -> LetterInfo? {
         if v >= 0x61 && v <= 0x7A { return LetterInfo(base: UInt8(v), mod: Mod.none, tone: Tone.none, upper: false) }
         if v >= 0x41 && v <= 0x5A { return LetterInfo(base: UInt8(v + 0x20), mod: Mod.none, tone: Tone.none, upper: true) }
@@ -190,8 +187,8 @@ enum Letters {
         return nil
     }
 
-    /// Effect of a combining mark (for decomposed text read from an app, D20).
-    /// Returns (tone, mod) where either may be 0, or nil if not a Vietnamese mark.
+    /// Effect of a combining mark in decomposed text read from an app (D20); nil if not
+    /// a Vietnamese mark.
     static func combiningMark(_ v: UInt32) -> (tone: UInt8, mod: UInt8)? {
         switch v {
         case 0x0301, 0x0341: return (Tone.acute, 0)
@@ -205,10 +202,8 @@ enum Letters {
         }
     }
 
-    /// Whether the modifier mark `v` (U+0302, U+0306 or U+031B) makes a Vietnamese
-    /// letter on `base`: circumflex on a/e/o (â ê ô), breve on a (ă), horn on o/u
-    /// (ơ ư). Any other pairing ("i\u{302}" = î, "u\u{306}" = ŭ, "a\u{31B}") is a
-    /// letter the engine does not know (D20 exception (b)).
+    /// Whether the modifier mark `v` makes a Vietnamese letter on `base`; other
+    /// pairings ("i\u{302}" = î) are letters the engine does not know (D20).
     @inline(__always)
     static func modifierMarkFits(_ v: UInt32, base: UInt8) -> Bool {
         switch v {

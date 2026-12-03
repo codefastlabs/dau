@@ -1,9 +1,8 @@
 import Testing
 import DauEngine
 
-/// Expects `keys` to produce exactly `expected`, scalar for scalar (so NFC is
-/// enforced, D3). Expected values follow Vietnamese orthography and Decisions.md,
-/// never OpenKey's output (D10).
+/// Expects `keys` to produce `expected` scalar for scalar, so NFC is enforced (D3).
+/// Expected values follow Vietnamese orthography and Decisions.md (D10).
 func expectTyped(
     _ keys: String,
     _ expected: String,

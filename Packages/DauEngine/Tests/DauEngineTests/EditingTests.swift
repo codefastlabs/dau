@@ -1,7 +1,6 @@
 import Testing
 @testable import DauEngine
 
-/// Group 5 — Backspace (D32), word length (D33), letter case (D34), digits.
 @Suite("5. Backspace, word length, capitals, digits")
 struct EditingTests {
     /// D32: Backspace deletes the last letter shown with every mark on it.
@@ -13,8 +12,7 @@ struct EditingTests {
     ])
     func backspaceDeletesLetterWithItsMarks(_ c: Case) { expectTyped(c.keys, c.expected) }
 
-    /// D32: a tone on another letter stays where it is; ⌫ never moves it, in either
-    /// placement.
+    /// D32: ⌫ never moves a tone on another letter, in either placement.
     @Test(arguments: [
         Case("toans⌫", "toá"), Case("hoafn⌫", "hoà"), Case("thuyeenf⌫", "thuyề"),
         Case("nguwowif⌫", "ngườ"),
@@ -35,8 +33,7 @@ struct EditingTests {
     ])
     func doubleLockHoldsWhileShown(_ c: Case) { expectTyped(c.keys, c.expected) }
 
-    /// D26: ⌫ that deletes the double key's letter releases the lock; the next key marks
-    /// again (Vietnamese wins, D4).
+    /// D26: ⌫ that deletes the double key's letter releases the lock.
     @Test(arguments: [
         Case("carr⌫r", "cả"), Case("carr⌫r ", "cả "), Case("aaa⌫a", "â"), Case("aaa⌫a ", "â "),
         Case("ddd⌫d", "đ"), Case("ddd⌫d ", "đ "), Case("nhaamff⌫f", "nhầm"), Case("bass⌫f", "bà"),
@@ -50,8 +47,7 @@ struct EditingTests {
     ])
     func backspaceReleasesDoubleLock(_ c: Case) { expectTyped(c.keys, c.expected) }
 
-    /// D26 × D32: the ⌫ that releases the lock leaves what it leaves with the lock (the
-    /// release counts from the next key).
+    /// D26 × D32: the releasing ⌫ itself leaves the same text as with the lock.
     @Test(arguments: ["carr", "aaa", "ddd", "nhaamff", "bass", "tooiss", "tesst⌫", "hoaff", "tooiff"])
     func releasingBackspaceUnchanged(_ keys: String) {
         var t = Typist()
@@ -64,7 +60,7 @@ struct EditingTests {
         #expect(!t.engine.lockedByDouble && locked.lockedByDouble)
     }
 
-    /// D33: deleting the whole overflowed word ends the unchanged-typing state (like D26's lock).
+    /// D33: deleting the whole overflowed word ends the unchanged-typing state.
     @Test(arguments: [
         Case("permission⌫⌫⌫⌫⌫⌫⌫⌫⌫⌫vieetj", "việt"),
         Case("permission⌫⌫⌫⌫⌫⌫⌫⌫⌫⌫vieetj ", "việt "),
@@ -93,8 +89,7 @@ struct EditingTests {
     ])
     func spellingLockRecomputed(_ c: Case) { expectTyped(c.keys, c.expected) }
 
-    /// D32 + D4: after Backspace the restore baseline is the text shown then, plus
-    /// the keys typed after it.
+    /// D32 + D4: after Backspace the restore baseline is the text shown then.
     @Test(arguments: [
         Case("Hasak⌫i ", "Hấi "), Case("toans⌫k ", "toák "), Case("vieet⌫k ", "viêk "),
     ])
@@ -123,8 +118,7 @@ struct EditingTests {
     ])
     func sevenLetters(_ c: Case) { expectTyped(c.keys, c.expected) }
 
-    /// D33: an 8th letter restores the keys typed immediately (no waiting for the
-    /// boundary) and the rest of the word passes through; nothing is lost.
+    /// D33: an 8th letter restores the keys typed at once and the rest passes through.
     @Test func overflowRestoresImmediately() {
         var t = Typist()
         t.type("Sunrisea")          // "Sủnise" + "a" → 7 letters (8 keys), still transformed

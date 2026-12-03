@@ -2,8 +2,6 @@ import Foundation
 import Testing
 @testable import DauEngine
 
-/// Group 6 — "Thêm dấu cho từ đã gõ" (D20): the engine is seeded from the text shown
-/// in the app (read as letters), then the key is handled.
 @Suite("6. Marks on a word already typed (D20)")
 struct SeedTests {
     struct SeedCase: Sendable, CustomTestStringConvertible {
@@ -36,10 +34,7 @@ struct SeedTests {
         #expect(t.text.map(\.value) == scalars(c.expected), "gave \"\(t.string)\"")
     }
 
-    /// D20 × D32: ⌫ on a word read from the app as decomposed text leaves the engine
-    /// believing what the app shows, so the next key replaces the right characters.
-    /// An app's Delete may take a decomposed letter whole or mark by mark, so ⌫ on a word
-    /// still held as the app's decomposed text forgets it; the next key reads it again (D20).
+    /// D20 × D32: reason at `VietEngine.backspace`.
     @Test func backspaceForgetsDecomposedWord() {
         var t = Typist()
         do { let result = t.seed("quye\u{302}\u{300}n"); #expect(result) }
@@ -79,8 +74,7 @@ struct SeedTests {
         #expect(t.text.map(\.value) == scalars(c.expected), "got \"\(t.string)\"")
     }
 
-    /// Text read from an app may be decomposed (NFD); output is always NFC (D3) and
-    /// the replacement covers the decomposed scalars.
+    /// D3: a word read as NFD comes out NFC, and the replacement covers the decomposed scalars.
     @Test func decomposedInput() {
         var t = Typist()
         do { let result = t.seed("vie\u{0302}t"); #expect(result) }
@@ -93,8 +87,8 @@ struct SeedTests {
         #expect(u.text.map(\.value) == scalars("hóc"))
     }
 
-    /// D20 exception (b) + D33: a word the engine cannot seed (here 8 letters) takes the
-    /// keys typed after it unchanged until it ends, like an over-long word typed here.
+    /// D20 + D33: a word the engine cannot seed (here 8 letters) takes the next keys
+    /// unchanged until it ends.
     @Test func seedOverflowKeepsTheRestOfTheWordUnchanged() {
         var t = Typist()
         t.text.append(contentsOf: "keyboard".unicodeScalars)
@@ -132,10 +126,8 @@ struct SeedTests {
         #expect(!engine.isComposing)
     }
 
-    /// D20 exception (b): a combining modifier mark the engine cannot place in a
-    /// Vietnamese letter (circumflex only on a/e/o, breve only on a, horn only on o/u)
-    /// is a letter the engine does not know. Seeding fails and the key goes straight,
-    /// as with the precomposed "maître" + s.
+    /// D20: a modifier mark on a letter that does not take it in Vietnamese is a letter
+    /// the engine does not know, so seeding fails, as with the precomposed "maître".
     @Test(arguments: [
         SeedCase("mai\u{302}tre", "s", "mai\u{302}tres"),
         SeedCase("maître", "s", "maîtres"),
@@ -147,8 +139,7 @@ struct SeedTests {
         SeedCase("a\u{31B}", "n", "a\u{31B}n"),
         SeedCase("E\u{31B}", "s", "E\u{31B}s"),
         SeedCase("y\u{302}", "s", "y\u{302}s"),
-        // A circumflex or breve written after a tone mark above the same letter is
-        // not canonically "ấ" (both have combining class 230).
+        // Not canonically "ấ" (`VietEngine.seed`).
         SeedCase("a\u{301}\u{302}", "f", "a\u{301}\u{302}f"),
         SeedCase("á\u{306}", "f", "á\u{306}f"),
     ])
@@ -179,9 +170,8 @@ struct SeedTests {
         #expect(t.text.map(\.value) == scalars(c.expected), "got \"\(t.string)\"")
     }
 
-    /// Invariant: when `seed` accepts a text, the word it builds renders to a text
-    /// canonically equivalent to it. Otherwise the next key would rewrite letters the
-    /// user never touched.
+    /// When `seed` accepts a text, the word renders canonically equivalent to it, so the
+    /// next key rewrites no letter the user never touched.
     @Test(arguments: [
         "việt", "nghiêng", "người", "được", "thuở", "khuỷu", "quyền", "ĐẮK", "Hà", "cả",
         "ươ", "uơ", "ưo", "gi", "qu", "ă", "â", "đ", "a1", "U23",
@@ -197,8 +187,7 @@ struct SeedTests {
         }
     }
 
-    /// D18: an absurd count from the IMK layer cannot overflow the counter; it is
-    /// clamped, so typing and deleting stay well defined.
+    /// D18: an absurd count from the IMK layer is clamped.
     @Test func seedOverflowClampsTheCount() {
         for shown in [Int.max, Int.max - 1, VietEngine.overflowShownLimit, VietEngine.overflowShownLimit + 1] {
             var t = Typist()
@@ -232,7 +221,7 @@ struct SeedTests {
     }
 }
 
-/// NFC of a scalar list (tests only: the engine itself has no Foundation, D10).
+/// NFC of a scalar list, with Foundation, which the engine does not import.
 func nfc(_ text: [Unicode.Scalar]) -> [Unicode.Scalar] {
     var view = String.UnicodeScalarView()
     view.append(contentsOf: text)

@@ -4,18 +4,15 @@
 enum Origin {
     /// Typed letter, or a modifier put on it by a key.
     static let typed: UInt8 = 0
-    /// "ư" produced by a lone Telex `w` (D23), so a second `w` turns it back into the
-    /// letter w (D26 "ww" → "w").
+    /// "ư" produced by a lone Telex `w` (D23); a second `w` turns it back into w (D26).
     static let loneW: UInt8 = 1
-    /// "ơ" of an open "uơ" whose horn was typed on the u (Telex "uwo", VNI "u7o"; D35).
-    /// A horn key typed next adds the horn on u ("nguwowif", "ngu7o72i" → "người")
-    /// instead of undoing (D26).
+    /// "ơ" of an open "uơ" whose horn was typed on the u (D35: Telex "uwo"); a horn key
+    /// typed next adds the horn on u instead of undoing (D26).
     static let movedHorn: UInt8 = 2
 }
 
 struct Word: Sendable, Equatable {
-    /// Letters tracked per word. D33 caps a word at 7 letters; consonant shortcuts
-    /// (D21) can add two more when the word is rendered at a boundary.
+    /// Above `maxLetters` because consonant shortcuts (D21) add letters at a boundary.
     static let capacity = 16
     /// D33: the longest Vietnamese syllable ("nghiêng") has 7 letters.
     static let maxLetters = 7
@@ -62,12 +59,12 @@ struct Word: Sendable, Equatable {
         return false
     }
 
-    /// The vowel cluster that can carry the tone, as a half-open range of indices.
-    /// The `u` of "qu" and the `i` of "gi" (when another vowel follows) belong to the
-    /// initial consonant, so "quá", "giá" put the tone on `a`, while "gì" keeps `i`.
-    /// A bare "qu" is treated like a bare "gi": its u holds a tone typed right after it
-    /// until the next vowel takes it (D31: "qusa" → "quá").
-    /// Returns an empty range when there is no such cluster.
+    /// The vowel cluster that can carry the tone, as a half-open range; empty when
+    /// there is none.
+    ///
+    /// The `u` of "qu" and the `i` of "gi" before another vowel belong to the initial
+    /// ("giá", but "gì"). A bare "qu" holds a tone until the next vowel takes it (D31:
+    /// "qusa" → "quá").
     func nucleus() -> (start: Int, end: Int) {
         var v = 0
         while v < count && !isVowel(v) { v += 1 }
@@ -83,16 +80,13 @@ struct Word: Sendable, Equatable {
         return (s, e)
     }
 
-    /// Puts `tone` on the right vowel (D15 modern/classic placement).
-    ///
-    /// Rules (Vietnamese orthography):
-    /// 1. If the cluster has a vowel with a diacritic (ă â ê ô ơ ư), the tone goes on
-    ///    the last such vowel: "mưa", "việt", "người", "khuyến", "thuở".
-    /// 2. One vowel: on it. Three vowels: the middle one ("hoài", "khuỷu", "khuya").
-    /// 3. Two vowels followed by a final consonant: the second ("hoàng", "xoòng").
-    /// 4. Two vowels, open syllable: "oa", "oe", "uy" take the second in modern
-    ///    style ("hoà", "khoẻ", "thuý") and the first in classic style ("hòa");
-    ///    "oo" takes the second; everything else the first ("mùa", "kìa", "hai").
+    /// Puts `tone` on the vowel Vietnamese orthography gives it (D15 modern or classic):
+    /// 1. A vowel with a diacritic (ă â ê ô ơ ư): the last such vowel ("người").
+    /// 2. One vowel: on it. Three vowels: the middle one ("hoài").
+    /// 3. Two vowels followed by a final consonant: the second ("hoàng").
+    /// 4. Two vowels, open syllable: "oa", "oe", "uy" take the second in modern style
+    ///    ("hoà") and the first in classic style ("hòa"); "oo" the second; others the
+    ///    first ("mùa").
     mutating func placeTone(modern: Bool) {
         if tone == Tone.none { tonePos = -1; return }
         let (s, e) = nucleus()
@@ -118,11 +112,9 @@ struct Word: Sendable, Equatable {
         }
     }
 
-    /// "uơ"/"ưo" followed by another letter becomes "ươ" ("tưon" → "tươn",
-    /// "đuơc" → "đươc", "huơu" → "hươu"). Without a following letter "uơ" stays, for
-    /// "thuở" and "huơ", and a typed "ưo" ending the word is that same pair: "uơ"
-    /// (D35 "Thứ tự u + móc + o": Telex "uwo", VNI "u7o"). An "ư" from a lone `w` is
-    /// not a typed u, so "two", "wood" keep their letters.
+    /// D35: "uơ" or "ưo" followed by another letter becomes "ươ" ("đuơc" → "đươc");
+    /// ending the word, both are "uơ" ("thuở"). An "ư" from a lone `w` is not a typed u,
+    /// so "two" keeps its letters.
     mutating func normalizeHornedUO() {
         let (s, e) = nucleus()
         var i = s
@@ -146,12 +138,12 @@ struct Word: Sendable, Equatable {
         }
     }
 
-    /// The word with consonant shortcuts applied (D21): f → ph, j → gi (j → g before
-    /// i) and, in VNI only, w → qu (D23) at the start; g → ng, h → nh, k → ch at the
-    /// end after a vowel.
-    /// Case: the added letter is uppercase only if the shortcut letter and the next
-    /// letter are both uppercase ("Fan" → "Phan", "FAN" → "PHAN"); a final shortcut
-    /// copies its own case. Returns `changed == false` when nothing applies.
+    /// The word with consonant shortcuts applied (D21): f → ph, j → gi (g before i) and,
+    /// in VNI only, w → qu (D23) at the start; g → ng, h → nh, k → ch at the end after a
+    /// vowel. `changed` is false when nothing applies.
+    ///
+    /// An added initial letter is uppercase only if the shortcut letter and the next
+    /// one are ("Fan" → "Phan"); a final shortcut copies its own case.
     func expandedShortcuts(vni: Bool) -> (word: Word, changed: Bool) {
         var out = Word()
         out.tone = tone

@@ -1,7 +1,6 @@
 import Testing
 import DauEngine
 
-/// Group 4 — syllable spelling (D31) and stopping transforms on misspelled words (D30).
 @Suite("4. Syllable spelling (D30, D31)")
 struct SpellingTests {
     /// D31 c/k/q, g/gh, ng/ngh distribution: misspelled words stop transforming (D30)
@@ -21,9 +20,8 @@ struct SpellingTests {
     @Test(arguments: [Case("pin ", "pin "), Case("pins ", "pín "), Case("pa ", "pa ")])
     func initialP(_ c: Case) { expectTyped(c.keys, c.expected) }
 
-    /// D31: stop finals p, t, c, ch take only sắc or nặng; without a tone they are not
-    /// valid either. While typing only the prefix matters (D30), so the tone shows;
-    /// the full rule applies at the boundary.
+    /// D31: stop finals p, t, c, ch take only sắc or nặng, checked at the boundary; while
+    /// typing only the prefix matters (D30).
     @Test(arguments: [
         Case("catf", "càt"), Case("catf ", "catf "), Case("capf ", "capf "),
         Case("cacr ", "cacr "), Case("cachx ", "cachx "),
@@ -34,8 +32,8 @@ struct SpellingTests {
     ])
     func stopFinals(_ c: Case) { expectTyped(c.keys, c.expected) }
 
-    /// D31: ă and â do not end a syllable; D30: they are fine while typing. A word
-    /// longer than one letter that ends in ă or â is still restored (D4).
+    /// D31: ă and â do not end a syllable of more than one letter; while typing they are
+    /// fine (D30).
     @Test(arguments: [
         Case("traw", "tră"), Case("traw ", "traw "), Case("trawngf ", "trằng "),
         Case("caan ", "cân "), Case("traa ", "traa "), Case("hoaw ", "hoaw "),
@@ -44,8 +42,7 @@ struct SpellingTests {
     ])
     func breveAndCircumflexNeedFinal(_ c: Case) { expectTyped(c.keys, c.expected) }
 
-    /// D31 "Chữ cái đứng một mình": a word that is exactly one letter ă or â (with or
-    /// without a tone) or đ is kept at the boundary, upper or lower case.
+    /// D31 "Chữ cái đứng một mình": a lone ă, â (any tone) or đ is kept at the boundary.
     @Test(arguments: [
         Case("aw ", "ă "), Case("aa ", "â "), Case("dd ", "đ "),
         Case("aas ", "ấ "), Case("aws ", "ắ "),
@@ -115,7 +112,7 @@ struct SpellingTests {
             expectTyped("traw traa ", "traw traa ", options)
         }
         expectTyped("w ", "w ", simpleTelex)
-        // autoRestore off: nothing was restored before either.
+        // autoRestore off: nothing is restored.
         expectTyped("aw aa dd traw ", "ă â đ tră ", noRestore)
     }
 
@@ -127,9 +124,8 @@ struct SpellingTests {
     ])
     func stopTransforming(_ c: Case) { expectTyped(c.keys, c.expected) }
 
-    /// D31: iê without an initial is written yê; yê after a consonant needs the u of
-    /// uyê (or qu); c never takes oa, oă, oe, uy, uê, uâ (written qu). Misspelled forms
-    /// stop transforming and are restored; the valid spellings next to them stay.
+    /// D31: iê without an initial is written yê; yê after a consonant needs the u of uyê;
+    /// c never takes oa, oă, oe, uy, uê, uâ (written qu).
     @Test(arguments: [
         Case("ieen ", "ieen "), Case("ieeu ", "ieeu "), Case("ieens", "ieens"),
         Case("tyeen ", "tyeen "), Case("tyeens", "tyeens"),
@@ -157,9 +153,8 @@ struct SpellingTests {
     ])
     func placeNames(_ c: Case) { expectTyped(c.keys, c.expected) }
 
-    /// Accepted consequences of the D31 place-name rules (measured on a 428-word list):
-    /// these English words spell a valid syllable, or start one, so Vietnamese wins
-    /// (D4) or a later key counts as a double (D26).
+    /// Accepted consequences of the D31 place-name rules: these English words spell or
+    /// start a valid syllable, so Vietnamese wins (D4) or a later key is a double (D26).
     @Test(arguments: [
         Case("karma ", "kẩm "), Case("Kansas ", "Kâns "), Case("Kris ", "Krí "),
         Case("hawks ", "hắk "), Case("gawks ", "gắk "), Case("awkward ", "akward "),
@@ -174,8 +169,7 @@ struct SpellingTests {
     ])
     func englishWordsWithK(_ c: Case) { expectTyped(c.keys, c.expected) }
 
-    /// D31: final k is accepted only when ă already stands before it; a later breve
-    /// does not turn "ak" into "ăk", so these stay as typed.
+    /// D31: final k needs ă already before it; a later breve does not turn "ak" into "ăk".
     @Test func breveMustPrecedeFinalK() {
         expectTyped("lakws ", "lakws ")
         expectTyped("lak81 ", "lak81 ", vni)

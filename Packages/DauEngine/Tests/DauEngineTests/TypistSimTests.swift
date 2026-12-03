@@ -1,16 +1,11 @@
-// Typist simulator: simulated people (beginner, ordinary, skilled, very fast) type the
-// sentences of `SimCorpus` in Telex and VNI with their own key orders (D28 (Đặt dấu tự
-// do)), make mistakes and correct them. Measurement only: nothing here asserts a rate.
+// Typist simulator: the profiles of `SimProfile` type the sentences of `SimCorpus` in
+// Telex and VNI with their own key orders (D28), make mistakes and correct them.
+// Measurement only: nothing here asserts a rate. Corrections after the space need the
+// D20 read, so they run only on `ImkField`.
 //
 // Small fixed run: part of every `swift test`. Large run, with tables on stdout:
 //   DAU_SIM=1 swift test --package-path Packages/DauEngine --filter TypistSim
 // Optional: DAU_SIM_SENTENCES (per profile and method, default 3000), DAU_SIM_SEED.
-//
-// Profiles and their assumed numbers: TypistSim/SimProfiles.swift. Corrections after the
-// space (⌫ over it, then fix) need the input method to read the word back (D20 (Thêm dấu
-// cho từ đã gõ)); they are counted as outside the engine's scope, and run only on the
-// test model of that read (`ImkField`, checked against the input method in
-// TypistSimOptionsTests). Options for correcting text: TypistSimOptionsTests.
 import Foundation
 import Testing
 import DauEngine

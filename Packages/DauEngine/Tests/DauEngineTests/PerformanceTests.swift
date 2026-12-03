@@ -1,7 +1,7 @@
 import Testing
 import DauEngine
 
-/// Group 7 — cost of `handle` per key on a long mixed Vietnamese/English text.
+/// Cost of `handle` per key on a long mixed Vietnamese/English text.
 /// Run `swift test -c release --filter Performance` for release numbers; the bound
 /// below is loose so debug builds pass too.
 @Suite("7. Performance", .serialized)

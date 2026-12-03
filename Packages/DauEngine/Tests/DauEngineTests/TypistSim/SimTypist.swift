@@ -38,7 +38,7 @@ struct SimEpisode: Sendable {
     var error: SimError?
     var correction: SimCorrection?
     var style: SimFixStyle?
-    /// The mistake left no trace on screen (nothing to correct).
+    /// The mistake left no trace on screen.
     var absorbed = false
     /// The typist's natural fix did not give the intended word.
     var deadEnd = false
@@ -62,11 +62,10 @@ struct SimEpisode: Sendable {
     /// Clean keys (no mistake) in the profile's order did not give the word.
     var orderFellBack = false
     /// An English or code word the engine changes even when typed without a mistake
-    /// (D4 (Từ nước ngoài), D26 (Gõ đúp phím dấu)): not a correction failure.
+    /// (D4, D26), so not a correction failure.
     var alteredAnyway = false
     /// The sentence came out with a different number of words, so this one is counted wrong.
     var misaligned = false
-    /// Final text of the field at this word is the intended word.
     var correct = false
 }
 

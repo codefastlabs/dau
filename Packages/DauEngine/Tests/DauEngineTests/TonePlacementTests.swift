@@ -14,7 +14,6 @@ struct PlacementCase: Sendable, CustomTestStringConvertible {
     var testDescription: String { "\(keys) → \(modern) / \(classic)" }
 }
 
-/// Group 3 — tone placement (modern/classic) and free marking (D15, D28).
 @Suite("3. Tone mark position, free tone placement")
 struct TonePlacementTests {
     @Test(arguments: [
@@ -51,8 +50,7 @@ struct TonePlacementTests {
         expectTyped(c.keys, c.classic, classic)
     }
 
-    /// D28 on: the tone can be typed anywhere after the first vowel and moves when a
-    /// vowel is added ("hof" + a → "hoà").
+    /// D28 on: the tone can be typed anywhere after the first vowel.
     @Test(arguments: [
         Case("hof", "hò"), Case("hofa", "hoà"), Case("hocj", "học"), Case("vieetj", "việt"),
         Case("thuowngf", "thường"), Case("trawngf", "trằng"), Case("tuyf", "tuỳ"),
@@ -60,10 +58,8 @@ struct TonePlacementTests {
     ])
     func freeMarkingOn(_ c: Case) { expectTyped(c.keys, c.expected) }
 
-    /// D28 off: tone keys only work right after a vowel; d → đ only for two adjacent d;
-    /// a tone already placed still moves when a vowel is added ("hofa" → "hoà"); the
-    /// transform keys w, aa, ee, oo still reach their vowel from a distance
-    /// ("tuongw" → "tương").
+    /// D28 off: tone keys only right after a vowel and d → đ only for "dd"; a placed tone
+    /// still moves and w, aa, ee, oo still reach their vowel from a distance.
     @Test(arguments: [
         Case("hoaf", "hoà"), Case("hocj", "hocj"), Case("vieejt", "việt"),
         Case("vieetj", "viêtj"), Case("did", "did"), Case("did ", "did "), Case("ddi", "đi"),

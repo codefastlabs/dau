@@ -2,10 +2,8 @@
 // everyday writing, some with English and code words mixed in (scripts/CLAUDE.md, "Đo độ đúng khi
 // gõ"). The expected output of each sentence is the sentence itself.
 //
-// Source: copied from scripts/research/compare-ims/vi-sentences.txt and
-// mixed-sentences.txt (written for Dấu, GPLv3); the few sentences there with a negative
-// meaning were rewritten to a positive one, and the last group was added here using words
-// from scripts/research/compare-ims/en-words.txt.
+// Source: scripts/research/compare-ims/vi-sentences.txt and mixed-sentences.txt, with
+// every sentence positive; the last group uses words from en-words.txt there.
 
 enum SimCorpus {
     static let sentences: [String] = [

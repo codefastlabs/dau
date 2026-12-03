@@ -7,8 +7,8 @@ let vniNoFreeMarking = EngineOptions(inputMethod: .vni, freeMarking: false)
 let vniShortcuts = EngineOptions(inputMethod: .vni, advanced: .consonantShortcuts)
 let vniZFWJ = EngineOptions(inputMethod: .vni, advanced: .allowZFWJ)
 
-/// VNI: 1 sắc, 2 huyền, 3 hỏi, 4 ngã, 5 nặng, 0 removes the tone, 6 â ê ô, 7 ơ ư,
-/// 8 ă, 9 đ. Shares spelling, placement, restore and seeding with Telex.
+/// VNI shares spelling, placement, restore and seeding with Telex; only the transform
+/// keys differ (`VietEngine.vniTransform`).
 @Suite("VNI")
 struct VNITests {
     @Test(arguments: [
@@ -59,8 +59,7 @@ struct VNITests {
         expectTyped(c.keys, c.classic, vniClassic)
     }
 
-    /// D26: doubling a digit undoes it and locks the rest of the word while the digit is
-    /// shown; ⌫ of the digit releases the lock.
+    /// D26: doubling a digit undoes it and locks the word until ⌫ deletes the digit.
     @Test(arguments: [
         Case("a11", "a1"), Case("a111", "a11"), Case("a11 ", "a1 "), Case("a113", "a13"),
         Case("a66", "a6"), Case("a88", "a8"), Case("o77", "o7"), Case("d99", "d9"),
@@ -69,8 +68,7 @@ struct VNITests {
     ])
     func doubleDigit(_ c: Case) { expectTyped(c.keys, c.expected, vni) }
 
-    /// A digit that changes nothing is an ordinary character; the engine and the
-    /// screen stay in step (OpenKeyNotes B13).
+    /// A digit that changes nothing is an ordinary character (OpenKeyNotes B13).
     @Test(arguments: [
         Case("2024 ", "2024 "), Case("a7", "a7"), Case("a71 ", "a71 "), Case("o8", "o8"),
         Case("x2y ", "x2y "), Case("mp3 ", "mp3 "), Case("Win10 ", "Win10 "), Case("h2o ", "h2o "),
@@ -97,8 +95,7 @@ struct VNITests {
     ])
     func restore(_ c: Case) { expectTyped(c.keys, c.expected, vni) }
 
-    /// D31 "Chữ cái đứng một mình" in VNI: one letter ă, â (with or without a tone)
-    /// or đ is kept at the boundary; a double key gives the keys back (D26).
+    /// D31 "Chữ cái đứng một mình" in VNI; a double key gives the keys back (D26).
     @Test(arguments: [
         Case("a6 ", "â "), Case("a8 ", "ă "), Case("d9 ", "đ "),
         Case("a61 ", "ấ "), Case("a82 ", "ằ "), Case("a63 ", "ẩ "), Case("a84 ", "ẵ "), Case("a65 ", "ậ "),

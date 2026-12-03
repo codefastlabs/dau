@@ -1,8 +1,6 @@
 import Testing
 import DauEngine
 
-/// Group 1 — English/Vietnamese overlaps, doubled keys and word boundaries
-/// (D4, D26, D28, D31).
 @Suite("1. English–Vietnamese words, double keys, word boundaries")
 struct EnglishVietnameseTests {
     /// D4: a valid Vietnamese syllable wins over the English word.
@@ -19,7 +17,7 @@ struct EnglishVietnameseTests {
     func vietnameseWins(_ c: Case) { expectTyped(c.keys, c.expected) }
 
     /// D4 + D26: double the tone key to keep the letters; the restore baseline after a
-    /// double key is the text shown ("carr␣" → "car␣", "tesst␣" → "test␣").
+    /// double key is the text shown.
     @Test(arguments: [
         Case("carr", "car"),
         Case("carr ", "car "),
@@ -34,10 +32,8 @@ struct EnglishVietnameseTests {
     ])
     func doubleKeepsLetters(_ c: Case) { expectTyped(c.keys, c.expected) }
 
-    /// D26: after a doubled tone key the restore baseline
-    /// is the text shown, so an English word whose double letter is a tone key loses
-    /// one letter; typing the letter three times keeps both. "passsword" also crosses
-    /// D33 at its 8th letter, where the baseline already equals the screen.
+    /// D26: an English word whose double letter is a tone key loses one letter, since the
+    /// restore baseline after a double is the text shown; typing it three times keeps both.
     @Test(arguments: [
         Case("password ", "pasword "), Case("passsword ", "password "),
         Case("coffee ", "cofee "), Case("cofffee ", "coffee "),
@@ -46,8 +42,7 @@ struct EnglishVietnameseTests {
     ])
     func doubledToneLettersInEnglishWords(_ c: Case) { expectTyped(c.keys, c.expected) }
 
-    /// D4: words that are not valid syllables are restored at the boundary, exactly as
-    /// typed, including case.
+    /// D4: words that are not valid syllables are restored at the boundary as typed.
     @Test(arguments: [
         Case("windows ", "windows "),
         Case("Sunrise ", "Sunrise "),
@@ -76,7 +71,6 @@ struct EnglishVietnameseTests {
     @Test func resetDoesNotRestore() {
         expectTyped("Sunrise←", "Sủnise")
         expectTyped("Sunrise← ", "Sủnise ")
-        // After the reset a new word starts.
         expectTyped("Sunrise←as", "Sủniseá")
     }
 
@@ -87,8 +81,8 @@ struct EnglishVietnameseTests {
         expectTyped("[as]", "[á]")
     }
 
-    /// Auto restore off: the boundary keeps what is shown (D4 switch); spelling still
-    /// stops transforms (D30).
+    /// Auto restore off: the boundary keeps what is shown (D4); spelling still stops
+    /// transforms (D30).
     @Test func autoRestoreOff() {
         expectTyped("Sunrise ", "Sủnise ", noRestore)
         expectTyped("windows ", "ưindows ", noRestore)

@@ -6,15 +6,12 @@ import Foundation
 import Testing
 @testable import DauEngine
 
-/// Group 8 — robustness (D18): random operations in every configuration.
-///
-/// Invariants checked after every operation:
-/// - no crash (a trap ends the test run);
-/// - a replacement never deletes more than the engine has written for the current
-///   word, and the word the engine believes is shown is exactly the tail of the
-///   simulated document;
-/// - after a successful `seed`, the engine's reading of the text renders to a text
-///   canonically equivalent to it (D20: nothing the user did not touch is rewritten).
+/// Random operations in every configuration. After every operation:
+/// - no crash;
+/// - a replacement never deletes more than the engine wrote for the word, and the word
+///   the engine believes is shown is the tail of the simulated document;
+/// - after a successful `seed`, the engine renders text canonically equivalent to what
+///   it read (D20: nothing the user did not touch is rewritten).
 @Suite("8. Robustness (D18)")
 struct FuzzTests {
     static let defaultCases = 15_000
@@ -44,9 +41,8 @@ struct FuzzTests {
         if failures == 0 { print("fuzz: \(cases) cases, seed \(seed), no invariant broken") }
     }
 
-    /// The number in environment variable `name`, `default` when it is unset. A value that is
-    /// not a plain number (digits only, no separators) records an issue and returns nil, so a
-    /// mistyped long run fails instead of quietly running the default.
+    /// The number in environment variable `name`, `default` when unset. A value that is not
+    /// digits only records an issue and returns nil, so a mistyped long run fails.
     static func environmentNumber<T: FixedWidthInteger>(_ name: String, default: T) -> T? {
         guard let raw = ProcessInfo.processInfo.environment[name] else { return `default` }
         guard let value = T(raw) else {
@@ -56,8 +52,7 @@ struct FuzzTests {
         return value
     }
 
-    /// D32: ⌫ goes to the app, which deletes the last character shown, so the engine
-    /// must end up showing exactly that: the word before ⌫ minus its last scalar.
+    /// D32: after ⌫ the engine shows the word before ⌫ minus its last scalar, as the app does.
     @Test(arguments: [
         EngineOptions(), EngineOptions(tonePlacement: .classic),
         EngineOptions(inputMethod: .vni), EngineOptions(inputMethod: .vni, tonePlacement: .classic),

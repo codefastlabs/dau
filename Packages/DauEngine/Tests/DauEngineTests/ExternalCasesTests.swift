@@ -2,14 +2,10 @@ import Foundation
 import Testing
 @testable import DauEngine
 
-/// Step 2 of "test inputs from other Vietnamese input methods"
-/// (docs/internal/research/external-test-inputs/README.md): replays the key sequences of
-/// `docs/internal/research/external-test-inputs/*.tsv` through the engine and checks
-/// invariants derived from Decisions.md. The other projects' expected outputs are
-/// never read (D10); the checks below need no per-case answer.
-///
-/// Dấu's own output per case goes to `build/external-dau-output/<source>.tsv`
-/// (git-ignored) for the comparison in step 3.
+/// Replays the key sequences of `docs/internal/research/external-test-inputs/*.tsv`
+/// through the engine and checks invariants from Decisions.md, never the other
+/// projects' expected outputs (D10). Dấu's output per case feeds
+/// `scripts/research/external-tests/compare.sh`.
 @Suite("External cases (blind invariant check)")
 struct ExternalCasesTests {
 
@@ -31,7 +27,6 @@ struct ExternalCasesTests {
         var output: String
         var failures: [Failure]
         var boundaryChecks = 0
-        /// D20 reads the harness simulated, and how many of them seeded the engine.
         var typedWordReads = 0
         var typedWordSeeds = 0
         var kinds: [String] { Array(Set(failures.map(\.kind))).sorted() }
@@ -63,7 +58,7 @@ struct ExternalCasesTests {
         return cases
     }
 
-    /// Maps `method` and the Dấu-side options (docs/internal/research/external-test-inputs/README.md 4.2).
+    /// Option names: docs/internal/research/external-test-inputs/README.md, section 4.2.
     static func engineOptions(_ c: ExternalCase) -> EngineOptions {
         var o = EngineOptions()
         switch c.method {
@@ -86,8 +81,8 @@ struct ExternalCasesTests {
 
     // MARK: - Replay
 
-    /// A text field driven like the IMK layer drives it, but recording errors instead of
-    /// trapping when the engine's replacement does not fit the field.
+    /// A text field driven like the IMK layer drives it, recording errors instead of
+    /// trapping.
     struct Field {
         var engine: VietEngine
         var text: [Unicode.Scalar] = []
@@ -96,8 +91,7 @@ struct ExternalCasesTests {
         var boundaryChecks = 0
         var typedWordReads = 0
         var typedWordSeeds = 0
-        /// Mirror of `InPlaceComposer.Before`: false = `.unknown` (the cursor may follow a
-        /// word the engine does not know), true = `.noWord`.
+        /// `InPlaceComposer.Before`: false is `.unknown`, true is `.noWord`.
         var knownNoWord = false
 
         mutating func fail(_ kind: String, _ detail: String) {
@@ -130,7 +124,7 @@ struct ExternalCasesTests {
         }
     }
 
-    /// The letters, digits and marks at the end of `text` (`InPlaceComposer.trailingWord`).
+    /// `InPlaceComposer.trailingWord`.
     static func trailingWord(_ text: [Unicode.Scalar]) -> [Unicode.Scalar] {
         var word: [Unicode.Scalar] = []
         for scalar in text.reversed() {
@@ -153,24 +147,9 @@ struct ExternalCasesTests {
         }
     }
 
-    /// D20 as `InPlaceComposer.addMarks`/`seedWord` do it: a mark key or a plain ASCII
-    /// letter (D20 plain letter) with no word in the engine and an unknown text before the cursor reads
-    /// the word before the cursor (16 UTF-16 units), seeds the engine with it and lets the
-    /// engine decide, with the three exceptions of D20:
-    /// - (b) a word that is not Vietnamese takes the key unchanged, any case: one the
-    ///   engine cannot seed (all letters, longer than 7 or unknown) goes to D33's
-    ///   unchanged-typing state (`VietEngine.seedOverflow`), one locked by spelling before
-    ///   the key stays seeded;
-    /// - (a) on a Vietnamese word, an upper-case key after a lower-case letter is not
-    ///   seeded ("#Hà" + N), unless a mark key changes the word ("hoc" + J → "học");
-    /// - D20 plain letter: a plain letter on a Vietnamese word joins only if the result is still a
-    ///   valid prefix (D30: not locked by spelling, not past D33's length);
-    /// - (c) a mark key on a Vietnamese word that stays unchanged and leaves it locked or
-    ///   past 7 letters is not seeded ("anh" + e, "tôi" + d); a D26 double key applies.
-    /// Returns the engine's action, or nil when the key takes the normal path (nothing
-    /// seeded: the engine is reset and the caller handles the key as the first key of a
-    /// word).
-    /// Not mirrored: apps that answer late or give no text.
+    /// D20 as `InPlaceComposer.addMarks` and `seedWord` do it, with the exceptions of
+    /// D20. Returns nil when nothing is seeded and the key starts a new word. Apps that
+    /// answer late or give no text are not mirrored.
     static func seedTypedWord(_ f: inout Field, key: Unicode.Scalar, letter: Bool) -> Action? {
         f.typedWordReads += 1
         let count = min(f.text.count, 16)
@@ -201,7 +180,7 @@ struct ExternalCasesTests {
         let validPrefix = !f.engine.isSpellingLocked && !f.engine.overflow
         if !lockedBefore, !validPrefix {
             if letter {
-                // D20 plain letter: "tôi" + l starts a new word "l" (`InPlaceComposer.isValidPrefix`).
+                // `InPlaceComposer.isValidPrefix`: "tôi" + l starts a new word.
                 f.engine.reset()
                 return nil
             }
@@ -215,7 +194,7 @@ struct ExternalCasesTests {
         return action
     }
 
-    /// `InPlaceComposer.isLetter`: ASCII letters, any case.
+    /// `InPlaceComposer.isLetter`.
     static func isLetter(_ scalar: Unicode.Scalar) -> Bool {
         let v = scalar.value
         return (v >= 0x41 && v <= 0x5A) || (v >= 0x61 && v <= 0x7A)
@@ -252,8 +231,8 @@ struct ExternalCasesTests {
                 before = Array(inner[..<bar])
                 after = Array(inner[(bar + 1)...])
             }
-            // Text already in the field: the engine does not know it; the first mark key
-            // or letter reads it (D20 plain letter), and only the last word before the cursor.
+            // Text the engine does not know; the first mark key or letter reads its last
+            // word (D20).
             f.text.append(contentsOf: before)
         }
 
@@ -353,7 +332,7 @@ struct ExternalCasesTests {
             }
         }
 
-        // D3: output is NFC (decomposed input is the exception: it is the input's doing).
+        // D3: output is NFC unless the keys themselves were decomposed.
         if !f.combiningAllowed {
             var view = String.UnicodeScalarView()
             view.append(contentsOf: f.text)
@@ -396,10 +375,9 @@ struct ExternalCasesTests {
         #expect(run("du⏎j").output == "du⏎j" && run("du⏎j").typedWordReads == 2)
         #expect(run("⟦ngả nghieng⟧e").output == "ngả␣nghiêng")
         #expect(run("viet␣⌫j").output == "vietj")
-        // Only the first key of the field reads (D20 plain letter: a letter too); a mark key after a
-        // word end typed here does not.
+        // Only the first key of the field reads; a mark key after a word end typed here does not.
         #expect(run("hoc,a").typedWordReads == 1)
-        // D20 plain letter: a plain letter reads too, and joins only a valid prefix.
+        // A plain letter reads too and joins only a valid prefix.
         #expect(run("⟦q⟧uer␣").output == "quẻ␣" && run("⟦q⟧uer␣").typedWordSeeds == 1)
         #expect(run("ba␣⌫nj␣").output == "bạn␣")
         #expect(run("⟦tôi⟧laf␣").output == "tôilà␣" && run("⟦tôi⟧laf␣").typedWordSeeds == 0)

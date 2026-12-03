@@ -1,9 +1,6 @@
-// Options for correcting typed text, measured in the typist simulator before anything is
-// decided (docs/internal/research/EditingTypedText.md, section 4). The options exist only in
-// tests (`SimVariant`); nothing here asserts a rate.
-//
-// Always: `matrixRows` checks that the input method's model (`ImkField`) gives what the
-// real `InPlaceComposer` gave on the scenario matrix of the note.
+// Candidate options for correcting typed text (`SimVariant`), measured in the typist
+// simulator (docs/internal/research/EditingTypedText.md, section 4); nothing here asserts
+// a rate. Only `matrixRows` always runs.
 // With tables on stdout:
 //   DAU_SIM=1 swift test --package-path Packages/DauEngine --filter TypistSimOptions
 // Sensitivity of the dead-end causes to the profile numbers (slower):
@@ -39,8 +36,7 @@ struct TypistSimOptionsTests {
     // MARK: - The model against the input method
 
     /// Rows of section 2 of the note with the result the real `InPlaceComposer` gave
-    /// (synchronous fake client, D15 defaults); rows with arrows inside a word, ⌥⌫,
-    /// timing or autocorrect are not modelled.
+    /// (synchronous fake client, D15 defaults), except rows `ImkField` does not model.
     static let matrix: [(String, String, String)] = [
         ("A8", "nhaq⌫f␣", "nhà"), ("A9", "ddeo⌫pj␣", "đẹp"), ("A10", "vieetk⌫j␣", "việt"),
         ("A11", "ddungsg⌫␣", "đúng"), ("A12", "nhuwngg⌫x␣", "những"), ("A14", "tieeng⌫⌫⌫eengs␣", "tiếng"),
@@ -212,10 +208,8 @@ struct TypistSimOptionsTests {
 
     // MARK: - Existing engine tests
 
-    /// `Case("keys", "expected")` with ⌫ in the engine's tests, typed through the engine
-    /// with each engine option (b, c), no D20 read, as `Typist` types them. Options per
-    /// file: VNI for VNITests.swift, Telex otherwise; a case that does not pass today
-    /// with that is skipped (its options are elsewhere).
+    /// The engine tests' cases with ⌫, typed with each `SimVariant` and no D20 read. Cases
+    /// that need options other than VNI for VNITests.swift and Telex elsewhere are skipped.
     @Test(.enabled(if: ProcessInfo.processInfo.environment["DAU_SIM"] != nil))
     func existingCases() throws {
         let dir = ExternalCasesTests.repoRoot.appendingPathComponent("Packages/DauEngine/Tests/DauEngineTests")
@@ -348,7 +342,6 @@ struct TypistSimOptionsTests {
     // MARK: - Sensitivity
 
     /// What a dead end of today would need: replays its keys with each single option.
-    /// (D26's release after ⌫ is in the engine, so it is not a cause.)
     enum Cause: String, CaseIterable {
         case restored = "K1 từ đã khôi phục (b′ sửa)"
         case baseline = "K3 mốc sau ⌫ (c sửa)"

@@ -1,22 +1,13 @@
-// Dấu's Vietnamese input engine (Telex, Telex đơn giản, VNI). Pure Swift, no Foundation.
-//
-// Hot path rules (docs/internal/Architecture.md, section "DauEngine"): no `String`, no `any`, no closures, no heap allocation
-// per key. State is a handful of SIMD vectors and integers; output is a `TextBuffer`.
-//
-// Model: the engine keeps three things for the word being typed:
-// - `word`: letters with modifiers and one tone (what the word *is*);
-// - `screen`: the scalars currently shown in the app for this word;
-// - `raw`: the restore baseline (D4): keys typed since the last baseline. The
-//   baseline is the start of the word, or the text shown right after a double key
-//   (D26), a Backspace (D32) or a seed (D20).
-// Each key updates `word`, renders it, and diffs against `screen` to produce the
-// smallest replacement.
+// Dấu's Vietnamese input engine. Hot path rules: docs/internal/Architecture.md, section
+// "DauEngine". For the word being typed it keeps `word` (letters, modifiers, one tone),
+// `screen` (what the app shows) and `raw` (the restore baseline of D4: keys typed since
+// the word started, or since the text shown after a double key, a Backspace or a seed).
+// Each key updates `word`, renders it and diffs against `screen`.
 
 public struct VietEngine: Sendable {
-    /// Restore-baseline capacity. A 7-letter word (D33) needs at most about 3 keys per
-    /// letter (base, modifier, tone) plus a few corrections; 31 leaves room for that and
-    /// for the word-ending key inside one 32-scalar `TextBuffer`. Typing more keys than
-    /// this inside one word is treated like an over-long word (D33).
+    /// Restore-baseline capacity: room for a 7-letter word (D33) at about 3 keys per
+    /// letter, plus the word-ending key, in one `TextBuffer`. More keys count as an
+    /// over-long word (D33).
     public static let rawCapacity = TextBuffer.capacity - 1
 
     public var options: EngineOptions
@@ -24,23 +15,18 @@ public struct VietEngine: Sendable {
     var word = Word()
     var screen = TextBuffer()
     var raw = TextBuffer()
-    /// D26: a doubled key; transforms stay off until the word ends, or until ⌫ deletes
-    /// the letter the double key left (`doubleLetters`).
+    /// D26: transforms stay off until the word ends or ⌫ leaves fewer than
+    /// `doubleLetters` letters.
     var lockedByDouble = false
-    /// D26: letters of the word up to and including the one the double key left (the
-    /// key itself, or the letter it turned back: "ww" → "w"). A ⌫ that leaves fewer
-    /// letters releases `lockedByDouble`.
+    /// D26: letters up to and including the one the double key left ("ww" → "w").
     var doubleLetters = 0
     /// D30: the word is no longer a prefix of a valid syllable.
     var lockedBySpelling = false
     /// D33: the word grew past 7 letters; every key goes in unchanged until it ends.
     var overflow = false
     /// D33: letters the app shows for the overflowed word; ⌫ to zero ends the state.
-    /// At most `overflowShownLimit`.
     var overflowShown = 0
-    /// D18: ceiling for `overflowShown`, so neither a hostile count from the IMK layer
-    /// nor an endless word can overflow the counter. Far above any word a person
-    /// types; past it, ⌫ ends the unchanged-typing state early, which only resets.
+    /// D18: keeps a hostile count or an endless word from overflowing `overflowShown`.
     static let overflowShownLimit = 1 << 20
     /// D20: the next key is the first one after `seed(displayed:)`.
     var seedPending = false
@@ -49,19 +35,17 @@ public struct VietEngine: Sendable {
         self.options = options
     }
 
-    /// Whether the engine is tracking a word (useful for the IMK layer).
+    /// Whether the engine is tracking a word.
     public var isComposing: Bool { word.count > 0 || overflow }
 
-    /// The last scalar of the word as the engine believes it is shown (nil when no
-    /// word is tracked, or after D33 overflow, when the rest goes in unchanged).
+    /// The last scalar of the word as the engine believes it is shown; nil when no
+    /// word is tracked or after D33 overflow.
     public var lastShown: Unicode.Scalar? {
         guard !overflow, screen.count > 0 else { return nil }
         return screen[screen.count - 1]
     }
 
-    /// D30: the word is no longer a prefix of a valid syllable, so keys go in unchanged
-    /// until it ends (not D33's overflow). The IMK layer checks the app's text then
-    /// (D11): a word that stopped being Vietnamese may be one the app replaced.
+    /// `lockedBySpelling` outside D33 overflow: keys go in unchanged until the word ends.
     public var isSpellingLocked: Bool { lockedBySpelling && !overflow }
 
     /// The word as the engine believes it is shown (empty when no word is tracked).
@@ -108,32 +92,24 @@ public struct VietEngine: Sendable {
         return handleLetter(v, info)
     }
 
-    /// Ends the word without inserting a character, for word-ending keys the IMK layer
-    /// prefers to pass to the app itself (Return, Tab). Performs the same restore /
-    /// shortcut expansion as `handle` with a boundary character, then resets.
-    /// `.passThrough` means there is nothing to replace.
+    /// Ends the word like `handle` with a boundary character, without inserting one, for
+    /// keys the IMK layer passes to the app (Return, Tab).
     public mutating func endWord() -> Action {
         finishWord(appending: nil)
     }
 
-    /// Backspace (D32): the app deletes the last character shown, marks included, and the
-    /// engine drops that letter, and the tone with it when the tone was on it. The rest
-    /// keeps its marks where they are, so the word matches the screen with nothing to
-    /// replace. The text shown becomes the new restore baseline and D30's lock is
-    /// recomputed. D26's lock stays while the double key's letter is shown; deleting that
-    /// letter releases it from the next key on.
+    /// Backspace (D32): the app deletes the last character shown, so the engine drops
+    /// that letter and leaves the rest as shown; nothing is replaced. The text shown
+    /// becomes the restore baseline.
     public mutating func backspace() {
         if overflow {
-            // D33: deleting the whole word ends the unchanged-typing state.
             overflowShown -= 1
             if overflowShown <= 0 { reset() }
             return
         }
         if word.count == 0 || screen != render(word) {
-            // The word is still the app's decomposed text (D20 keeps a seeded word as
-            // read), and an app's Delete may take a decomposed letter whole or mark by
-            // mark: the engine cannot tell what is left, so it forgets the word and the
-            // next key reads it again (D20).
+            // A seeded word still in the app's decomposed text: Delete may take a
+            // letter whole or mark by mark, so the next key reads the word again (D20).
             reset()
             return
         }
@@ -142,21 +118,15 @@ public struct VietEngine: Sendable {
         lockedBySpelling = !isValid(word, .prefix)
         screen = render(word)
         raw = screen
-        // D26: the double key's letter is gone; Vietnamese wins again (D4).
         if word.count < doubleLetters { lockedByDouble = false }
         if word.count == 0 { reset() }
     }
 
-    /// "Thêm dấu cho từ đã gõ" (D20): starts a word from text already in the app,
-    /// read as letters (not keystrokes). Call with the word right before the cursor
-    /// when the buffer is empty, then pass the key to `handle`. The seeded text becomes
-    /// the restore baseline (D4). The first key after seeding applies only if the
-    /// result is a valid prefix (D30) with the diacritics shown ("viet" + j → "vietj",
-    /// "viet" + e → "viêt"); a double key still undoes (D26: "cả" + r → "car").
+    /// D20: starts a word from the text right before the cursor, read as letters, and
+    /// makes it the restore baseline; then pass the key to `handle`.
     ///
-    /// Accepts precomposed or decomposed (NFD) text. Returns false, and stays empty,
-    /// if the text is not a word the engine can track (non-letters, letters the engine
-    /// does not know such as "i\u{302}" or "u\u{306}", more than 7 letters, too long).
+    /// Accepts NFC or NFD text. Returns false and stays empty when the engine cannot track
+    /// the text (non-letters, unknown letters such as "i\u{302}", more than 7 letters).
     @discardableResult
     public mutating func seed<S: Sequence>(displayed: S) -> Bool where S.Element == Unicode.Scalar {
         reset()
@@ -176,10 +146,9 @@ public struct VietEngine: Sendable {
                     if w.mod[last] != Mod.none || !Letters.modifierMarkFits(v, base: w.base[last]) {
                         reset(); return false
                     }
-                    // Circumflex and breve share combining class 230 with the tone
-                    // marks above the letter, so after one of those they are a
-                    // different text (stacked the other way), not "ấ" or "ắ".
-                    // The dot below (220) and the horn (216) reorder freely.
+                    // Circumflex and breve share combining class 230 with the tone marks
+                    // above, so after one of those they stack the other way and are not
+                    // "ấ". The dot below (220) and the horn (216) reorder freely.
                     if v != 0x031B && w.tonePos == last && w.tone != Tone.dot { reset(); return false }
                     w.mod[last] = mark.mod
                 }
@@ -207,14 +176,11 @@ public struct VietEngine: Sendable {
         return true
     }
 
-    /// D20 (exception b) with D33: the app already shows, right before the cursor, a
-    /// word that is not Vietnamese and that `seed(displayed:)` cannot take (longer than
-    /// 7 letters, or letters the engine does not know). The keys typed next belong to
-    /// that word: as with an over-long word typed here (D33), every key goes in
-    /// unchanged until the word ends, and nothing is restored (D4: the engine never
-    /// changed it). `shown`: how many characters the app shows for the word; ⌫ ends
-    /// the state once they are all deleted. A count of zero or less leaves the engine
-    /// empty; a larger count than `overflowShownLimit` is clamped to it (D18).
+    /// D20 with D33: the app shows a word before the cursor that `seed(displayed:)`
+    /// cannot take, so the next keys go in unchanged until the word ends.
+    ///
+    /// `shown` is the word's length in the app; ⌫ ends the state once all of it is
+    /// deleted. Zero or less leaves the engine empty.
     public mutating func seedOverflow(shown: Int) {
         reset()
         guard shown > 0 else { return }
@@ -233,7 +199,7 @@ public struct VietEngine: Sendable {
         /// The key undid an earlier transform (D26). `appendKey`: add the key as a
         /// letter. `lock`: lock transforms for the rest of the word (not for "ooo").
         case doubled(appendKey: Bool, lock: Bool)
-        /// Lone Telex `w`: append "ư" (D23).
+        /// D23: lone Telex `w` appends "ư".
         case appendHornedU
         /// Not a transform here: the key is a plain letter.
         case none
@@ -242,8 +208,7 @@ public struct VietEngine: Sendable {
     mutating func handleLetter(_ v: UInt32, _ info: LetterInfo) -> Action {
         let seeded = seedPending
         seedPending = false
-        // Transform keys: ASCII letters in Telex, ASCII digits in VNI. Digits have no
-        // case; transforms never change a letter's case (D34).
+        // Transforms never change a letter's case (D34).
         let isTransformKey = options.inputMethod == .vni
             ? (v < 0x80 && isDigit(info.base))
             : (v < 0x80 && !isDigit(info.base))
@@ -265,7 +230,7 @@ public struct VietEngine: Sendable {
                     if w.count >= Word.maxLetters { return startOverflow(v) }
                     w.append(base: info.base, mod: Mod.none, upper: info.upper)
                 }
-                // A double key always undoes, also on a seeded word (D20: "cả" + r → "car").
+                // Also on a seeded word (D20: "cả" + r → "car").
                 if lock {
                     lockedByDouble = true
                     doubleLetters = appendKey ? w.count : VietEngine.firstChange(word, w) + 1
@@ -274,7 +239,7 @@ public struct VietEngine: Sendable {
                 lockedBySpelling = !isValid(word, .prefix)
                 if !isLocked { word.placeTone(modern: modern) }
                 let rendered = render(word)
-                raw = rendered // D4: the baseline after a double key is the text shown.
+                raw = rendered
                 return commit(typed: v)
             case .appendHornedU:
                 if w.count >= Word.maxLetters { return startOverflow(v) }
@@ -307,7 +272,7 @@ public struct VietEngine: Sendable {
         }
         word.append(base: info.base, mod: info.mod, upper: info.upper)
         if info.tone != Tone.none {
-            // A precomposed toned letter typed directly. Two tones cannot be valid.
+            // A precomposed toned letter; a second tone makes the word invalid.
             if word.tone == Tone.none {
                 word.tone = info.tone
                 word.tonePos = word.count - 1
@@ -334,7 +299,6 @@ public struct VietEngine: Sendable {
         case Ch.x: return toneKey(&w, Tone.tilde)
         case Ch.j: return toneKey(&w, Tone.dot)
         case Ch.z:
-            // z removes the tone; without one it is the letter z.
             if w.tone == Tone.none { return .none }
             w.tone = Tone.none
             w.tonePos = -1
@@ -348,9 +312,8 @@ public struct VietEngine: Sendable {
     }
 
     /// VNI: 1–5 tones, 0 removes the tone, 6 circumflex, 7 horn, 8 breve, 9 đ.
-    /// Letters are never transforms. A digit that does nothing here is an ordinary
-    /// character of the word (it then makes the word invalid, D30), so the engine and
-    /// the screen never disagree (OpenKeyNotes B13).
+    /// A digit that does nothing here stays in the word (making it invalid, D30), so the
+    /// engine and the screen never disagree (OpenKeyNotes B13).
     func vniTransform(_ w: inout Word, key: UInt8, mode: SpellMode) -> Outcome {
         switch key {
         case UInt8(ascii: "1"): return toneKey(&w, Tone.acute)
@@ -371,9 +334,8 @@ public struct VietEngine: Sendable {
         }
     }
 
-    /// VNI 6: circumflex on a, e or o of the cluster, trying the last one first
-    /// ("toi6" → "tôi", "uo6" → "uô", "tua6n" → "tuân"). Again undoes it and locks
-    /// (D26: a66 gives a6, as "a11" → "a1"). VNI needs no "ooo" exception: "xoong" has no 6 in it.
+    /// VNI 6: circumflex on the last a, e or o of the cluster that takes it ("tua6n" →
+    /// "tuân"). Again undoes and locks (D26); unlike Telex "ooo", "xoong" has no 6.
     func hatAnyKey(_ w: inout Word, mode: SpellMode) -> Outcome {
         let (s, e) = w.nucleus()
         var i = e - 1
@@ -399,8 +361,8 @@ public struct VietEngine: Sendable {
         return .none
     }
 
-    /// s f r x j. With free marking (D28) anywhere after the first vowel; without it
-    /// only right after a vowel. The same tone again undoes it (D26: "carr" → "car").
+    /// Tone key: anywhere after the first vowel with free marking (D28), otherwise only
+    /// right after a vowel. The same tone again undoes it (D26).
     func toneKey(_ w: inout Word, _ tone: UInt8) -> Outcome {
         let (s, e) = w.nucleus()
         if s >= e { return .none }
@@ -414,9 +376,9 @@ public struct VietEngine: Sendable {
         return .applied
     }
 
-    /// aa ee oo: puts a circumflex on the matching vowel of the cluster, even across a
-    /// final consonant ("viet" + e → "viêt", D28). Again undoes it ("aaa" → "aa");
-    /// "ooo" → "oo" does not lock (D26, for "xoong").
+    /// aa ee oo: circumflex on the matching vowel of the cluster, even across a final
+    /// consonant (D28: "viet" + e → "viêt"). Again undoes it; "ooo" does not lock (D26,
+    /// for "xoong").
     func hatKey(_ w: inout Word, _ key: UInt8) -> Outcome {
         let (s, e) = w.nucleus()
         var target = -1
@@ -434,15 +396,13 @@ public struct VietEngine: Sendable {
         return .applied
     }
 
-    /// Circumflex on letter `i`, replacing the diacritic it has (D28 "Phím biến đổi
-    /// khác loại": "aaw" → "ă", "owo" → "ô"). On the cluster ươ the horn of the u goes
-    /// with it ("cươi" + o → "cuôi", VNI "bương" + 6 → "buông").
+    /// Circumflex on letter `i`, replacing its diacritic (D28 "Phím biến đổi khác
+    /// loại"). On the cluster ươ the u loses its horn too ("cươi" + o → "cuôi").
     @inline(__always)
     static func putHat(_ w: inout Word, at i: Int) {
         if w.base[i] == Ch.o && w.mod[i] == Mod.hook && i >= 1 && w.base[i - 1] == Ch.u
             && w.mod[i - 1] == Mod.hook {
-            // Only the cluster ươ: "ưo" + o stays invalid ("ưô"), so "wo" + o does not
-            // turn a lone-w ư into a u the user never typed.
+            // Not "ưo": a lone-w ư must not become a u the user never typed.
             w.mod[i - 1] = Mod.none
             w.origin[i - 1] = Origin.typed
         }
@@ -450,19 +410,17 @@ public struct VietEngine: Sendable {
         w.origin[i] = Origin.typed
     }
 
-    /// Breve/horn key: Telex w (a, o, u), VNI 7 (o, u) and VNI 8 (a).
-    /// "uo" gets the horn on both, except an open "uơ" (thuở, huơ; D35). With no target in
-    /// the word (or only the initial "gi"), Telex w appends "ư" (`loneU`, D23); Telex
-    /// đơn giản keeps the letter w (D29); VNI keeps the digit.
+    /// Breve/horn key: Telex w (a, o, u), VNI 7 (o, u) and VNI 8 (a). "uo" gets the
+    /// horn on both except an open "uơ" (D35: "thuở"). With no target, `loneU` appends
+    /// "ư" (D23).
     func hookKey(_ w: inout Word, mode: SpellMode, onA: Bool, onOU: Bool, loneU: Bool) -> Outcome {
-        // D23, D31: the i of a bare "gi" belongs to the initial, so a lone w there is
-        // ư as after any consonant ("giw" → "giư", "giwax" → "giữa").
+        // D23, D31: the i of a bare "gi" belongs to the initial, so a lone w there is ư
+        // ("giwax" → "giữa").
         if loneU && w.count == 2 && w.code(0) == Ch.g && w.base[1] == Ch.i && w.mod[1] == Mod.none {
             return .appendHornedU
         }
         let (s, e) = w.nucleus()
         if s < e {
-            // "uo" pair: both get the horn, except an open "uơ" (thuở, huơ).
             var i = s
             while onOU && i + 1 < e {
                 if w.base[i] == Ch.u && w.base[i + 1] == Ch.o {
@@ -470,8 +428,7 @@ public struct VietEngine: Sendable {
                     let oHook = w.mod[i + 1] == Mod.hook
                     let hasFollower = i + 2 < w.count
                     if oHook && !uHook && !hasFollower && w.origin[i + 1] == Origin.movedHorn {
-                        // "uwo" + w, "u7o" + 7: the horn goes on u too (D35 "nguwowif",
-                        // "ngu7o72i" → "người").
+                        // D35: "uwo" + w puts the horn on u too ("nguwowif" → "người").
                         let saved = w
                         w.mod[i] = Mod.hook
                         w.origin[i + 1] = Origin.typed
@@ -494,8 +451,7 @@ public struct VietEngine: Sendable {
                 }
                 i += 1
             }
-            // Single a/o/u: try from the last one backwards ("mua" → "mưa",
-            // "hoa" → "hoă"), keeping the first that leaves a valid prefix.
+            // Single a/o/u: the last one that leaves a valid prefix ("mua" → "mưa").
             var hooked = -1
             var unhookedTargets = 0
             i = e - 1
@@ -515,16 +471,13 @@ public struct VietEngine: Sendable {
                 i -= 1
             }
             if hooked >= 0 {
-                // Every other target was tried and cannot take it: undo (D26
-                // "aww" → "aw", "huaww" → "huaw").
+                // No other target takes it: undo (D26 "aww" → "aw").
                 if w.origin[hooked] != Origin.loneW {
                     w.mod[hooked] = Mod.none
                     return .doubled(appendKey: true, lock: true)
                 }
-                // D26 "Ngoại lệ": a lone-w "ư" (D23) is not unhooked by a later w.
-                // It turns back into w ("ww" → "w") only when it is the only target;
-                // with another vowel after it the key stays a letter ("waw",
-                // "Warwick", "waxwing" are restored whole at the boundary, D4).
+                // D26 "Ngoại lệ": a lone-w "ư" turns back into w ("ww" → "w") only
+                // when it is the only target; otherwise the key stays a letter ("waw").
                 if unhookedTargets == 0 {
                     w.base[hooked] = Ch.w
                     w.mod[hooked] = Mod.none
@@ -538,9 +491,8 @@ public struct VietEngine: Sendable {
         return .none
     }
 
-    /// Telex d / VNI 9 → đ on the initial d: right after it ("dd", "d9"), or anywhere
-    /// after a vowel with free marking (D28: "did" → "đi", "duo7c59" → "được"). Again
-    /// undoes it ("ddd" → "dd", "d99" → "d9").
+    /// Telex d / VNI 9 → đ on the initial d: right after it, or anywhere after a vowel
+    /// with free marking (D28: "did" → "đi"). Again undoes it.
     func dKey(_ w: inout Word) -> Outcome {
         guard w.count >= 1, w.base[0] == Ch.d else { return .none }
         let eligible = w.count == 1 || (options.freeMarking && w.hasVowel)
@@ -595,8 +547,8 @@ public struct VietEngine: Sendable {
         return action
     }
 
-    /// D33: the word is longer than any syllable. Restore the keys typed (if anything
-    /// was transformed and auto restore is on) and let the rest of the word go in unchanged.
+    /// D33: restores the keys typed when auto restore is on and lets the rest of the
+    /// word go in unchanged.
     mutating func startOverflow(_ v: UInt32) -> Action {
         overflow = true
         overflowShown = (options.autoRestore && raw != screen ? raw.length : screen.length) + 1
@@ -653,8 +605,8 @@ public struct VietEngine: Sendable {
         return p
     }
 
-    /// Smallest replacement turning `old` into `new`. If the only change is the typed
-    /// character appended at the end, returns `.passThrough`: nothing to replace.
+    /// Smallest replacement turning `old` into `new`; `.passThrough` when the only change
+    /// is `typed` appended.
     static func diff(from old: TextBuffer, to new: TextBuffer, typed: UInt32?) -> Action {
         let p = commonPrefix(old, new)
         if let typed, p == old.length, new.length == old.length + 1, new.value(at: p) == typed {

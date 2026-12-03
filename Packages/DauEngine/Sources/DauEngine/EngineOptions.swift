@@ -6,8 +6,7 @@ public struct EngineOptions: Sendable, Equatable {
         case telex
         /// Telex without the lone-`w` rule and without `[ ]` (D29).
         case simpleTelex
-        /// VNI: 1–5 tones, 0 removes the tone, 6 â ê ô, 7 ơ ư, 8 ă, 9 đ. Letters are
-        /// plain letters; w → qu exists only here, with consonant shortcuts (D23).
+        /// VNI: digits are the transform keys (`VietEngine.vniTransform`).
         case vni
     }
 
@@ -18,16 +17,12 @@ public struct EngineOptions: Sendable, Equatable {
         case classic
     }
 
-    /// The "Nâng cao" group. One enum instead of two booleans because the two options
-    /// are mutually exclusive (D22): the invalid combination cannot be expressed.
+    /// The "Nâng cao" group: one enum because its two options exclude each other (D22).
     public enum Advanced: Sendable, Equatable {
         case off
-        /// Consonant shortcuts (D21): f → ph, j → gi at the start, g → ng, h → nh,
-        /// k → ch at the end, VNI w → qu (D23); applied only at a word boundary and only
-        /// when the result is a valid syllable.
+        /// Consonant shortcuts (D21, `Word.expandedShortcuts`).
         case consonantShortcuts
-        /// Accept z, f, w, j as initial consonants (D22). In Telex a leading w is
-        /// always ư (D23), so only z, f, j matter there.
+        /// Accept z, f, w, j as initial consonants (D22); a leading Telex w stays ư (D23).
         case allowZFWJ
     }
 
@@ -35,8 +30,8 @@ public struct EngineOptions: Sendable, Equatable {
     public var tonePlacement: TonePlacement
     /// "Đặt dấu tự do" (D28).
     public var freeMarking: Bool
-    /// "Tự khôi phục từ không phải tiếng Việt" (D4, D30): only controls the restore at
-    /// a word boundary. Spelling checks always run (D30).
+    /// "Tự khôi phục từ không phải tiếng Việt" (D4): the restore at a word boundary;
+    /// spelling checks run either way (D30).
     public var autoRestore: Bool
     public var advanced: Advanced
 

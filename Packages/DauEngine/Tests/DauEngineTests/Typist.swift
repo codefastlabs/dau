@@ -1,8 +1,7 @@
 import DauEngine
 
-/// Simulates a text field driven by the engine the way the IMK layer drives it:
-/// `.passThrough` adds the key unchanged, `.replace` deletes and inserts, and ⌫ goes to
-/// the app, which deletes the last character, while the engine follows (D32).
+/// A text field driven by the engine the way the IMK layer drives it; ⌫ goes to the app
+/// and the engine follows (D32).
 ///
 /// Key script notation:
 /// - `⌫` Backspace (`engine.backspace()`)
@@ -45,8 +44,7 @@ struct Typist {
         }
     }
 
-    /// Puts `displayed` in the field as if it was already there, then seeds the engine
-    /// from it (D20), as the IMK layer does when the buffer is empty.
+    /// Puts `displayed` in the field, then seeds the engine from it (D20).
     mutating func seed(_ displayed: String) -> Bool {
         text.append(contentsOf: displayed.unicodeScalars)
         return engine.seed(displayed: displayed.unicodeScalars)

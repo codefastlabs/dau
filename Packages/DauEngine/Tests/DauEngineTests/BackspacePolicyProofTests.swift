@@ -44,9 +44,8 @@ private struct Field {
         history = []
     }
 
-    /// A word already in the app (typing moved on, or the caret came back to it). ⌫
-    /// never reads the word back (D20 reads on letter and mark keys only), so the app
-    /// deletes the last character itself.
+    /// A word already in the app. ⌫ never reads it back (D20 reads on letter and mark
+    /// keys only), so the app deletes the last character itself.
     mutating func committed(_ shown: String) {
         e = VietEngine(options: e.options)
         text = Array(shown.unicodeScalars)
@@ -70,8 +69,8 @@ private struct Field {
         w.count == 2 && w.code(0) == Ch.q && w.base[1] == Ch.u && w.mod[1] == Mod.none
     }
 
-    /// The tone survives ⌫ while a vowel is left and goes back where the placement
-    /// style puts it for the rest of the word; the word on screen is replaced to match.
+    /// The tone survives ⌫ while a vowel is left and is placed again on the rest of the
+    /// word.
     mutating func keepToneBackspace() {
         let tone = e.word.tone
         let tracking = e.isComposing && !e.overflow
@@ -235,9 +234,8 @@ struct BackspacePolicyProofTests {
 
     @Test(.enabled(if: enabled))
     func modelsReproduceMeasuredResults() {
-        // iOS 26.5 Telex and keepTone (Dấu before D32 changed), CompetitorComparison.md
-        // sections 4.1 and 4.2; dau: engines read in TypingCorrectionHabits.md section 1.1
-        // and the examples of D32.
+        // undo: iOS 26.5 Telex; keepTone: CompetitorComparison.md sections 4.1 and 4.2;
+        // dau: TypingCorrectionHabits.md section 1.1 and the examples of D32.
         let cases: [(String, [Policy: String])] = [
             ("cass⌫", [.undo: "cá", .keepTone: "ca", .dau: "ca"]),
             ("carr⌫r", [.undo: "car", .keepTone: "cả", .dau: "cả"]),

@@ -8,35 +8,23 @@ protocol SimField {
     var text: [Unicode.Scalar] { get }
 }
 
-/// Changes to Dấu that exist only here, to measure them in the simulator before anything
-/// is decided (docs/internal/research/EditingTypedText.md, section 4). Empty: Dấu as it is.
-/// Nothing in Sources knows about them; they act on the engine's state from outside
-/// (`@testable`) and on the test model of the input method (`ImkField`).
+/// Candidate changes to Dấu that exist only in the simulator, acting on the engine from
+/// outside and on `ImkField` (docs/internal/research/EditingTypedText.md, section 4.2).
+/// Empty is Dấu as it is.
 struct SimVariant: OptionSet, Hashable, Sendable {
     let rawValue: Int
 
-    /// (b) Narrow H1. When a word-ending character made D4 restore a word, remember the
-    /// text Dấu left (the keys). Kept through that character and at most one more
-    /// word-ending character, then the ⌫ over them, then ⌫ inside the word (each drops
-    /// the last remembered key); forgotten at any other key, a reset or an activation.
-    /// At the first letter or mark key, inside the D20 read that key already makes: if
-    /// the word read is exactly the remembered text, the remembered keys plus this key
-    /// are typed again into a fresh engine; if that gives a valid prefix (D30) that
-    /// differs from the keys as letters, the word is replaced with it (the D20
-    /// `insertText`) and the engine goes on from those keys. Otherwise D20 as today.
-    /// Not in underline mode, fields that ignore the replacement range (D43) or bursts
-    /// (the model has none of those).
+    /// (b) After ⌫ back into a word D4 restored, the next letter or mark key retypes the
+    /// remembered keys plus itself into a fresh engine and shows the result when it is a
+    /// valid prefix (D30). The memory lasts through at most two word-ending characters
+    /// and the ⌫ over them.
     static let restoredKeys = SimVariant(rawValue: 1)
-    /// (b′) as (b), and also rewrite at the ⌫ itself when the remembered keys left form a
-    /// full valid syllable (D31): "ddungsg␣⌫⌫" shows "đúng". Costs a read, a
-    /// `selectedRange` and an `insertText` on that ⌫ (N3).
+    /// (b′) As (b), and also rewrite at the ⌫ itself when the remembered keys left form a
+    /// full valid syllable (D31): "ddungsg␣⌫⌫" shows "đúng".
     static let rewriteOnBackspace = SimVariant(rawValue: 2)
-    /// (c) H4 "tail typed straight": ⌫ that deletes a character added (typed unchanged)
-    /// while the word is locked by spelling (D30) puts the engine back as it was before
-    /// that key, raw keys included (only the last raw key is dropped). Any other ⌫: D32.
+    /// (c) ⌫ over a character typed unchanged on a word locked by spelling (D30) restores
+    /// the engine state from before that key.
     static let tailStraight = SimVariant(rawValue: 4)
-    // No variant (d): ⌫ that deletes the letter a double key added releases the lock of
-    // D26 in the engine itself.
 
     var label: String {
         if isEmpty { return "a" }
@@ -46,16 +34,14 @@ struct SimVariant: OptionSet, Hashable, Sendable {
         return parts.joined(separator: "+")
     }
 
-    /// The options of section 4, in table order.
+    /// The rows of section 4.2, in table order.
     static let options: [SimVariant] = [
         [], [.restoredKeys], [.restoredKeys, .rewriteOnBackspace], [.tailStraight],
         [.restoredKeys, .tailStraight], [.restoredKeys, .rewriteOnBackspace, .tailStraight],
     ]
 }
 
-/// The engine alone, through the `Typist` helper: ⌫ over a space deletes it in the app,
-/// and nothing reads the word before the caret back (that is the input method's job, D20).
-/// Ignores `variant`.
+/// The engine alone through `Typist`, with no D20 read; ignores `variant`.
 struct EngineField: SimField {
     var typist: Typist
     init(_ options: EngineOptions, variant: SimVariant = []) { typist = Typist(options) }
@@ -63,25 +49,18 @@ struct EngineField: SimField {
     var text: [Unicode.Scalar] { typist.text }
 }
 
-/// The engine plus the test model of the input method's D20 reads that
-/// `ExternalCasesTests` already uses (`ExternalCasesTests.seedTypedWord`, a port of
-/// `InPlaceComposer.addMarks`/`seedWord`/`continueForeignWord`): after ⌫ empties the
-/// engine, the next letter or mark key reads the word before the caret. The field is
-/// synchronous (position and text always current), the caret always at the end.
+/// The engine plus the input method's D20 reads (`ExternalCasesTests.seedTypedWord`) in
+/// a synchronous field with the caret at the end.
 ///
-/// Checked against the input method: `TypistSimTests.matrixRows` replays the rows of
-/// docs/internal/research/EditingTypedText.md, section 2, measured with the real `InPlaceComposer`
-/// and a fake client, and expects the same text.
-/// Not modelled: apps that answer late or give no text, autocorrect (D20 "Từ hệ thống vừa
-/// sửa"), underline mode (D13), fields that ignore the replacement range (D43), arrows
-/// and clicks.
+/// `TypistSimTests.matrixRows` checks it against rows measured with the real
+/// `InPlaceComposer`. Not modelled: late or empty answers, autocorrect, underline mode
+/// (D13), fields that ignore the replacement range (D43), arrows and clicks.
 struct ImkField: SimField {
     var field: ExternalCasesTests.Field
     let method: EngineOptions.InputMethod
     let variant: SimVariant
 
-    /// (b): the restored word, while the ⌫ over the characters after it have not all come
-    /// (`after` of them left), then while inside it.
+    /// (b): the restored word, with `after` word-ending characters still after the caret.
     enum Memory: Equatable {
         case ended(word: [Unicode.Scalar], after: Int)
         case inside([Unicode.Scalar])
@@ -90,7 +69,7 @@ struct ImkField: SimField {
     /// (c): the engine before each character typed straight on a word locked by spelling.
     var tail: [VietEngine] = []
 
-    /// False: the engine alone, as `Typist` drives it (no D20 read), with the variant.
+    /// False: no D20 read, as with `Typist`, but with the variant.
     var reads = true
 
     init(_ options: EngineOptions, variant: SimVariant = []) {
@@ -108,7 +87,7 @@ struct ImkField: SimField {
     mutating func press(_ key: Unicode.Scalar) {
         if key == "⌫" { backspace(); return }
         if key == "←" {
-            // An arrow: D4 reset, the caret stays at the end here.
+            // D4 reset; the caret stays at the end in this model.
             field.engine.reset()
             field.knownNoWord = false
             memory = nil
@@ -209,7 +188,7 @@ struct ImkField: SimField {
         }
     }
 
-    /// (b′): the keys left form a full syllable: show it now.
+    /// (b′): shows the keys left when they form a full syllable.
     mutating func rewriteAtBackspace(_ keys: [Unicode.Scalar]) {
         guard ExternalCasesTests.trailingWord(Array(field.text.suffix(16))) == keys else { return }
         var e = VietEngine(options: field.engine.options)

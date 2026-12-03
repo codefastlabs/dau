@@ -14,9 +14,8 @@ struct SimLetter: Equatable, Sendable {
     var isVowel: Bool { "aeiouyAEIOUY".unicodeScalars.contains(base) }
 }
 
-/// A word read as letters with modifiers and one tone. Two words are equal when their
-/// letters and tone are equal, wherever the tone sits ("hoà" == "hòa"), like the scorer
-/// of scripts/research/compare-ims/Cases.swift.
+/// A word read as letters with modifiers and one tone. Equality ignores where the tone
+/// sits ("hoà" == "hòa").
 struct SimWord: Equatable, Sendable {
     var letters: [SimLetter] = []
     var tone: SimTone = .none
