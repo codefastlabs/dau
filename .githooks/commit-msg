@@ -1,0 +1,11 @@
+#!/bin/zsh
+# Checks the commit message before the commit is made: a Conventional Commits subject of at most
+# 72 characters, a blank line 2 and a short body (scripts/check-commit-msg/check.sh).
+# Side effects: none
+# A failure stops the commit; warnings are printed and the commit goes through.
+# Enable once per clone: git config core.hooksPath .githooks (scripts/dev/doctor.sh checks it).
+# Skip once: git commit --no-verify.
+
+set -uo pipefail
+root=$(git rev-parse --show-toplevel) || exit 1
+exec "$root/scripts/check-commit-msg/check.sh" "$1"

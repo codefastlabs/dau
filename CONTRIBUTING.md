@@ -13,7 +13,7 @@ Cảm ơn bạn muốn góp sức cho Dấu. Dấu là phần mềm tự do theo
 - Bạn cần Xcode đúng bản ghi trong [`.xcode-version`](.xcode-version) và XcodeGen (`brew install xcodegen`). Chỉ có Command Line Tools thì không đủ, vì `swift test` hỏng khi build sạch do thiếu plugin `TestingMacros`.
 - Mọi lệnh và script dùng bản Xcode mà `xcode-select` chọn. Nếu `xcode-select -p` trỏ tới Command Line Tools, bạn chọn Xcode một lần bằng `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`.
 - Bạn nên chạy `scripts/dev/doctor.sh` trước tiên. Script liệt kê những gì máy còn thiếu kèm lệnh sửa và không đổi gì trên hệ thống.
-- Nếu sửa trang web (`site/`), bạn bật hook `pre-push` một lần bằng `git config core.hooksPath .githooks`. Hook build trang trước mỗi lần đẩy có commit chạm `site/`.
+- Bạn bật các hook của repo một lần bằng `git config core.hooksPath .githooks`. Hook `commit-msg` kiểm commit message, còn hook `pre-push` build trang trước mỗi lần đẩy có commit chạm `site/`.
 
 ## Chạy test
 
@@ -67,7 +67,7 @@ Lỗi ký, lỗi App Group hay chứng chỉ bị thu hồi có cách xử lý �
 ## Quy ước
 
 - Quy ước mã nguồn nằm ở [CLAUDE.md](CLAUDE.md), mục "Quy ước mã nguồn", cách viết comment ở [`docs/internal/CodeComments.md`](docs/internal/CodeComments.md). Trước khi commit, bạn chạy `scripts/check-comments/check.sh` để kiểm comment trong diff đang stage. Mã, comment và commit viết bằng tiếng Anh. Engine không chép mã từ OpenKey hay UniKey.
-- Commit theo [Conventional Commits](https://www.conventionalcommits.org/), ví dụ `feat:`, `fix:`, `docs:`.
+- Mỗi việc là một commit, theo [Conventional Commits](https://www.conventionalcommits.org/), ví dụ `feat:`, `fix:`, `docs:`. Tiêu đề dài không quá 72 ký tự. Thân ngắn, nói vì sao đổi và đã kiểm bằng gì, không liệt kê file đã sửa.
 - `Dau.xcodeproj` sinh từ `project.yml`. Bạn sửa `project.yml` và không sửa hay commit `.xcodeproj`.
 - Giao diện dùng thành phần của macOS và bố cục theo System Settings (D9 (Giao diện)). Nội dung từng màn hình nằm ở [`docs/internal/UI.md`](docs/internal/UI.md). Muốn đổi giao diện thì bạn mở issue kèm ảnh chụp hoặc bản phác thảo trước.
 - Chuỗi giao diện nằm trong String Catalog, khoá là câu tiếng Anh và có bản tiếng Việt (D41 (Ngôn ngữ giao diện)). Thuật ngữ nằm ở [`docs/internal/Glossary.md`](docs/internal/Glossary.md). Chuỗi không hứa điều chưa kiểm chứng (N5 (Chỉ hứa điều đã kiểm chứng)). `scripts/check-l10n/check.sh` kiểm các chuỗi này.
