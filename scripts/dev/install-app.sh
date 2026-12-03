@@ -6,18 +6,16 @@
 #
 # 1. Builds scheme Dau (the app with the input method inside it, universal), shown as the X.Y.Z
 #    of the nearest vX.Y.Z[-beta.N] tag on HEAD (no tag: the number in project.yml), and checks the
-#    build before anything outside the repo is touched: each bundle holds only the icon set
-#    its Info.plist names (an earlier build's other set, left by Xcode after DAU_OFFICIAL
-#    changed, is removed by one clean rebuild; D25), the app's signature (--deep --strict)
-#    and the input method inside it (dau_check_input_method, scripts/lib/build.sh).
-#    --build-only stops here.
-# 2. Quits a running Dấu.app normally. The new copy is written next to the installed one
-#    first (a hidden sibling in /Applications), so a failed copy leaves the installed app
-#    as it was; then the installed copy goes to the Trash with /usr/bin/trash (it can be
-#    put back; no Finder, so no Automation prompt) and the new one is renamed into place.
-#    It is then registered with LaunchServices: ditto alone does not register it, and
-#    Spotlight and "Open With" miss an unregistered copy (HostApp, behind the input
-#    menu's "Cài đặt Dấu…", also looks in /Applications itself: docs/internal/Architecture.md).
+#    build before anything outside the repo is touched: each bundle holds only the icon set its
+#    Info.plist names (D25), the app's signature (--deep --strict) and the input method inside it
+#    (dau_check_input_method, scripts/lib/build.sh). --build-only stops here.
+# 2. Quits a running Dấu.app normally. The new copy is written next to the installed one first (a
+#    hidden sibling in /Applications), so a failed copy leaves the installed app as it was; then the
+#    installed copy goes to the Trash with /usr/bin/trash (it can be put back; no Finder, so no
+#    Automation prompt) and the new one is renamed into place. It is then registered with
+#    LaunchServices: ditto alone does not, and Spotlight and "Open With" miss an unregistered copy
+#    (HostApp, behind the input menu's "Cài đặt Dấu…", also looks in /Applications itself:
+#    docs/internal/Architecture.md).
 # 3. Runs `Dau --reconcile-input-method` from the copy now in /Applications, the owner
 #    copy (D37): the app itself replaces the installed input method with the one inside
 #    it, as it does at every launch, and stops the old input method process. The script
@@ -138,10 +136,10 @@ if [[ "$SKIP_BUILD" == 1 && "$CONFIG" == Release && ( -z "$built_commit" || "$bu
   log_die "Bản Release trong build/ không phải của một commit (${built_commit:-không có mã}): không cài. Commit rồi chạy scripts/dev/install-app.sh."
 fi
 
-# D25: a bundle must hold only the icon set its Info.plist names. Xcode's incremental build
-# keeps the other set's .icns after DAU_OFFICIAL changes (assetcatalog_output and the
-# product bundle are never pruned), and AppKit then showed the standard icon on a
-# development build (docs/internal/history/LogM6.md). Prints the stray files.
+# D25: a bundle must hold only the icon set its Info.plist names. Xcode's incremental build keeps
+# the other set's .icns after DAU_OFFICIAL changes (the asset catalog output and the product bundle
+# are never pruned), and AppKit then shows the standard icon on a development build. Prints the
+# stray files.
 stray_icons() { # bundle
   local named
   named=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIconFile' "$1/Contents/Info.plist" 2>/dev/null) || named=""

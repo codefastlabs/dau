@@ -10,11 +10,10 @@
 # does Dấu still type the right text, and do its per-key times grow. load/run.sh asks
 # the other question (one app's page is busy, the Mac is not).
 #
-# Load: one `yes > /dev/null` per core and `memory_pressure -l warn`, started by this
-# script and stopped by it (their PIDs only), also on ⌃C. Typing starts RAMP_S after.
-# When the 1-minute load average is already at or above the number of cores, the script
-# warns and runs anyway: the "idle" groups then measure the machine as it is, not a quiet
-# baseline, and the load at the start is printed so the numbers are read with it.
+# Load: one `yes > /dev/null` per core and `memory_pressure -l warn`, started by this script and
+# stopped by it (their PIDs only), also on ⌃C. Typing starts RAMP_S after. When the 1-minute load
+# average is already at or above the number of cores, the script warns and runs anyway: the "idle"
+# groups then measure the machine as it is, and the load at the start is printed.
 #
 # Plan, one call of scripts/selftest/typing/run.sh per group (its safety rules apply),
 # every call with --keep-source so the input source is switched once per source, not
@@ -167,9 +166,8 @@ print_summary() {
   log_step "Tóm tắt ($SUMMARY)"
   column -t -s $'\t' "$SUMMARY"
   column -t -s $'\t' "$STATS"
-  # D42 memory threshold, printed next to the highest reading, not judged (the time
-  # thresholds are not judged here either; the summary has the numbers). MB = KB / 1000,
-  # as the docs give these readings.
+  # D42 memory threshold, printed next to the highest reading, not judged (the time thresholds are
+  # not judged here either). MB = KB / 1000, as the docs give these readings.
   local max_kb
   max_kb="$(awk -F'\t' 'NR > 1 && $5 ~ /^[0-9]+$/ && $5 > m { m = $5 } END { if (m) print m }' "$STATS")"
   [[ -n "$max_kb" ]] && log_detail "bộ nhớ tiến trình bộ gõ cao nhất: $(( max_kb / 1000 )) MB (ngưỡng D42: $MEMORY_LIMIT_MB MB)"

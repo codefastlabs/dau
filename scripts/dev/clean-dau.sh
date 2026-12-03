@@ -11,43 +11,39 @@
 #
 # Covers the bundle IDs of Dấu (com.codefastlabs.dau…) and of the placeholder
 # (com.example.dau…), for both prefixes alike:
-#   - running Dấu / input method processes (Dấu.app is asked to quit if it is running,
-#     then the processes are ended);
-#   - /Applications/Dau.app and ~/Library/Input Methods/DauInputMethod.app, moved to the
-#     Trash with /usr/bin/trash so they can be taken back. If that fails, the script prints
-#     the path and says to drag it to the Trash yourself: it never deletes a bundle;
-#   - sandbox containers, App Group containers, preference files, saved state, caches,
-#     HTTP storages, Application Support, Logs, and the test preference files
+#   - running Dấu / input method processes (Dấu.app is asked to quit if it is running, then the
+#     processes are ended);
+#   - /Applications/Dau.app and ~/Library/Input Methods/DauInputMethod.app, moved to the Trash with
+#     /usr/bin/trash so they can be taken back. If that fails, the script prints the path and says
+#     to drag it to the Trash yourself: it never deletes a bundle;
+#   - sandbox containers, App Group containers, preference files, saved state, caches, HTTP
+#     storages, Application Support, Logs, and the test preference files
 #     (dau.snapshot-settings.plist, dau.tests.*.plist);
-#   - Dấu's entries in the input source preferences. Only entries whose Bundle ID is Dấu's
-#     count; every other input source stays:
-#       com.apple.HIToolbox › AppleEnabledInputSources / AppleInputSourceHistory:
-#         removed with `defaults import`, after the whole domain is exported to a backup
-#         file under the temp directory (its path is printed);
-#       the entries are counted and filtered by scripts/lib/InputSource.swift (`count`,
-#       `drop`), built into build/tools/ on the first run;
-#       com.apple.inputsources › AppleEnabledThirdPartyInputSources (where macOS keeps
-#         third-party sources that are enabled): only reported. macOS lets only its input
-#         source service write it (System Policy denies `defaults import`, which still
-#         exits 0), so the script does not try; remove Dấu with "–"
-#         in System Settings › Keyboard › "All Input Sources" (before --yes).
+#   - Dấu's entries in the input source preferences. Only entries whose Bundle ID is Dấu's count;
+#     every other input source stays:
+#       com.apple.HIToolbox › AppleEnabledInputSources / AppleInputSourceHistory: removed with
+#         `defaults import`, after the whole domain is exported to a backup file under the temp
+#         directory (its path is printed); the entries are counted and filtered by
+#         scripts/lib/InputSource.swift (`count`, `drop`), built into build/tools/ on the first run;
+#       com.apple.inputsources › AppleEnabledThirdPartyInputSources (where macOS keeps enabled
+#         third-party sources): only reported. Only macOS's input source service can write it
+#         (System Policy denies `defaults import`, which still exits 0); remove Dấu with "–" in
+#         System Settings › Keyboard › "All Input Sources" before --yes.
 #   - System Settings' input source cache (com.apple.IntlDataCache.le* in
-#     com.apple.Keyboard-Settings.extension of the user cache folder), deleted after the
-#     bundles are gone, as the app's "Gỡ cài đặt" does (D16): otherwise "+" keeps a row
-#     without a name until a logout (docs/internal/research/InputMethodInstall.md section 5.1).
-#     System Settings rebuilds it. Other apps' caches stay; the next "Bật Dấu" clears them
-#     before it registers Dấu (D37);
+#     com.apple.Keyboard-Settings.extension of the user cache folder), deleted after the bundles are
+#     gone, as the app's "Gỡ cài đặt" does (D16): otherwise "+" keeps a row without a name until a
+#     logout (docs/internal/research/InputMethodInstall.md section 5.1). System Settings rebuilds
+#     it; other apps' caches stay; the next "Bật Dấu" clears them before it registers Dấu (D37);
 #   - LaunchServices registrations of any Dau.app / DauInputMethod.app copy;
 #   - the global debug defaults keys DauPerfLog and DauDebugForceUnderline.
 #
-# Exit status 1 if --yes could not remove something (the lines say what and how); the
-# script reads back and never claims a removal it could not see. Run it yourself: it
-# changes input source settings and deletes app data, which the assistant does not do on
-# its own.
+# Exit status 1 if --yes could not remove something (the lines say what and how); the script reads
+# back and never claims a removal it could not see. Run it yourself: it changes input source
+# settings and deletes app data, which the assistant does not do on its own.
 #
 # Output: one phase per group of what is there (scripts/README.md, "Đầu ra", "Bảng các bước"),
-# then, with --yes, one phase per removal step. The live view gives each group one row with
-# its count; plain output lists every path.
+# then, with --yes, one phase per removal step. The live view gives each group one row with its
+# count; plain output lists every path.
 set -uo pipefail
 setopt null_glob
 source "${0:A:h:h}/lib/log.sh"
@@ -326,8 +322,7 @@ if (( ${#bundles} )); then
     "$LSREGISTER" -u "$r" >/dev/null 2>&1 && { (( DAU_LOG_LIVE )) || log_detail "bỏ đăng ký: $r"; }
   done
 fi
-# `lsregister -u` exits 0 even when the record stays (seen: /Applications/Dau.app listed
-# after the bundle was gone): read back.
+# `lsregister -u` exits 0 even when the record stays: read back.
 left_registered=(${(f)"$("$LSREGISTER" -dump 2>/dev/null | grep -E '^path: .*/(Dau|DauInputMethod)\.app \(0x' | sed -E 's/^path: +//; s/ \(0x[0-9a-f]+\)$//')"})
 for r in $left_registered; do notremoved "KHÔNG bỏ được đăng ký LaunchServices: $r"; done
 (( ${#left_registered} )) && by_hand "scripts/dev/clean-dau.sh --yes" \
@@ -357,8 +352,8 @@ for d in $data; do
     continue
   fi
   notremoved "KHÔNG xoá được: ${d#$HOME/}"
-  # Seen: rm gets "Operation not permitted" on a container when the process
-  # running the script has no Full Disk Access. Not tried with that permission granted.
+  # rm gets "Operation not permitted" on a container when the process running the script has no
+  # Full Disk Access.
   if [[ $d == */Containers/* || $d == */"Group Containers"/* ]]; then
     by_hand "open -R $(finder_path "$d")" "Container cần Full Disk Access để xoá: lệnh dưới mở Finder ở đúng mục, rồi bấm ⌘⌫"
   else

@@ -4,38 +4,36 @@
 # Does a setting saved by the host app reach the input method through the App Group
 # suite and the Darwin notification?
 #
-#   1. Builds Debug (universal) into build/DerivedData.noindex (scheme Dau, which includes
-#      the input method). By default the input method already installed in
-#      ~/Library/Input Methods is used as it is and the script says so; only with
-#      --install is the Debug build installed first (scripts/dev/install-app.sh with --debug
-#      and --no-build, so the build is not made twice): the Debug Dấu.app goes into
-#      /Applications (the old copy to the Trash) and replaces the installed input method
-#      with the Debug one inside it, stopping the old input method process. The Debug
-#      build then stays installed: the script ends by saying to put the day-to-day build
-#      back (scripts/dev/install-app.sh --no-build).
-#   2. Makes sure the input method runs. macOS launches it on demand, when a client
-#      activates it; if it is not running, the helper reselects the Dấu input source,
-#      which must already be enabled (the helper never enables or disables a source, N4),
-#      and if that is not enough, `open -g -j` launches the bundle in the background.
-#      The input source selected before the test is selected again at the end.
-#   3. Waits for the input method's `event=settings-loaded` line: a process that has just
-#      been launched may take several seconds before it reads the settings and starts
-#      observing, and a change saved before that is not reported as a reload.
-#   4. Runs `Dau --set-typing-method vni` (Debug flag, the app's real signature and App
-#      Group entitlement; the host app is not sandboxed, D37), waits for the reload
-#      line (10 seconds at most), and checks the input method's log (subsystem <IM bundle ID>, category settings)
-#      for `event=settings-reloaded … typingMethod=vni`. Then the same with telex, which
-#      also checks that a new app process reads vni back (`previous=vni`): the value
-#      reached disk, not only the first process's cache. The typing method found before
-#      the test (`previous=` of the first call) is written back at the end, also when the
-#      test fails or is interrupted.
+#   1. Builds Debug (universal) into build/DerivedData.noindex (scheme Dau, which includes the input
+#      method). By default the input method already installed in ~/Library/Input Methods is used as
+#      it is and the script says so; only with --install is the Debug build installed first
+#      (scripts/dev/install-app.sh with --debug and --no-build, so the build is not made twice): the
+#      Debug Dấu.app goes into /Applications (the old copy to the Trash) and replaces the installed
+#      input method with the Debug one inside it, stopping the old input method process. The Debug
+#      build then stays installed: the script ends by saying to put the day-to-day build back
+#      (scripts/dev/install-app.sh --no-build).
+#   2. Makes sure the input method runs. macOS launches it on demand, when a client activates it; if
+#      it is not running, the helper reselects the Dấu input source, which must already be enabled
+#      (the helper never enables or disables a source, N4), and if that is not enough, `open -g -j`
+#      launches the bundle in the background. The input source selected before the test is selected
+#      again at the end.
+#   3. Waits for the input method's `event=settings-loaded` line: a process just launched may take
+#      several seconds before it reads the settings and starts observing, and a change saved before
+#      that is not reported as a reload.
+#   4. Runs `Dau --set-typing-method vni` (Debug flag, the app's real signature and App Group
+#      entitlement; the host app is not sandboxed, D37), waits for the reload line (10 seconds at
+#      most), and checks the input method's log (subsystem <IM bundle ID>, category settings) for
+#      `event=settings-reloaded … typingMethod=vni`. Then the same with telex, which also checks
+#      that a new app process reads vni back (`previous=vni`): the value reached disk, not only the
+#      first process's cache. The typing method found before the test (`previous=` of the first
+#      call) is written back at the end, also when the test fails or is interrupted.
 #
 # The "Dấu is enabled" check is cross-checked against com.apple.inputsources ›
-# AppleEnabledThirdPartyInputSources (InputSource.swift): TIS alone has been wrong.
+# AppleEnabledThirdPartyInputSources (InputSource.swift).
 #
-# `synchronize=failed` from the app is only reported, not a failure: on macOS 27 the
-# App Group suite's synchronize() returns false even when the write goes through (the
-# input method and a new app process both read it back; docs/internal/Architecture.md, DauShared;
+# `synchronize=failed` from the app is only reported, not a failure: on macOS 27 the App Group
+# suite's synchronize() returns false even when the write goes through (the input method and a new
+# app process both read it back; docs/internal/Architecture.md, DauShared;
 # docs/internal/history/DecisionsLog.md, "Câu hỏi đã trả lời", "App Group với bản ký ad-hoc").
 #
 # Ends with a "✓" verdict or a "✗" verdict plus hints (scripts/lib/log.sh); exit status 0 only on success.
@@ -151,8 +149,7 @@ im_running() { pgrep -f "$IM_APP/Contents/MacOS/" >/dev/null; }
 
 log_step "Bảo đảm bộ gõ đang chạy"
 if ! wait_until 2 im_running; then
-  # The helper cross-checks TIS with com.apple.inputsources and says on stderr when they
-  # disagree (TIS alone has been wrong on macOS 27.2).
+  # The helper cross-checks TIS with com.apple.inputsources and says on stderr when they disagree.
   enabled_ids="$("$HELPER" enabled "$IM_ID")"
   DAU_SOURCE="$(print -r -- "$enabled_ids" | grep '\.vi$' | head -1)"
   [[ -n "$DAU_SOURCE" ]] || DAU_SOURCE="$(print -r -- "$enabled_ids" | head -1)"

@@ -113,16 +113,15 @@ enum Reference {
     /// Search field: x 10, 212 × 28 as System Settings. Deliberate y: Dấu's field is an
     /// `NSSearchField` at the large size with the sidebar's standard 10 pt inset under the
     /// toolbar (D9, fixed sidebar), so it sits at 62 where System Settings' is at 61; D9
-    /// accepts the 1–2 pt rather than an offset tuned to the pixel. Probe (a test app
-    /// with the same split view): 10,62 212×28.
+    /// accepts the 1–2 pt rather than an offset tuned to the pixel.
     static let sidebarSearchY: CGFloat = 62
     static let sidebarSearchHeight: CGFloat = 28
     static var sidebarSearchFrame: CGRect {
         CGRect(x: sidebarInset, y: sidebarSearchY, width: sidebarWidth - 2 * sidebarInset, height: sidebarSearchHeight)
     }
     static let sidebarRowHeight: CGFloat = 32
-    /// First row's y (below the search field). Deliberate, as the search field: 100,
-    /// System Settings 98 (D9 accepts 1–2 pt). Probe: 100.
+    /// First row's y (below the search field). Deliberate, as the search field: 100, System
+    /// Settings 98 (D9 accepts 1–2 pt).
     static let sidebarFirstRowY: CGFloat = 100
     /// Selection cell of row `i`: x 10, as wide as the column minus both insets.
     static func sidebarRowFrame(_ i: Int) -> CGRect {

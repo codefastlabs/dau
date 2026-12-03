@@ -78,7 +78,6 @@ final class Chrome {
 
         var actions: posix_spawn_file_actions_t?
         posix_spawn_file_actions_init(&actions)
-        // Chrome's own log lines are not this tool's output.
         posix_spawn_file_actions_addopen(&actions, 0, "/dev/null", O_RDONLY, 0)
         posix_spawn_file_actions_addopen(&actions, 1, "/dev/null", O_WRONLY, 0)
         posix_spawn_file_actions_addopen(&actions, 2, "/dev/null", O_WRONLY, 0)
@@ -86,7 +85,6 @@ final class Chrome {
         posix_spawn_file_actions_adddup2(&actions, ends[3], 4)
         var attributes: posix_spawnattr_t?
         posix_spawnattr_init(&attributes)
-        // Only the descriptors named above reach Chrome.
         posix_spawnattr_setflags(&attributes, Int16(POSIX_SPAWN_CLOEXEC_DEFAULT))
 
         var argv: [UnsafeMutablePointer<CChar>?] = ([executable] + arguments).map { strdup($0) }

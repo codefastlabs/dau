@@ -13,24 +13,16 @@
 #                                          when there is a command to run
 #
 # Prints the commit (Resources/BuildCommit.txt, scripts/build/stamp-build-commit.sh) of the
-# installed input method, of the Dấu.app in /Applications (with its signature) and of the
-# Debug Dấu.app, each installed bundle's build configuration
-# (Debug when signed with get-task-allow, D8), the repo's HEAD, and whether the
-# running input method process started after the installed bundle was written (if not,
-# switch input source away from Dấu and back, so macOS starts the new one). Also prints
-# whether each installed bundle's signature still verifies (a revoked "Apple Development"
-# certificate, e.g. after the same Apple ID made a new one on another Mac, shows here as
-# CSSMERR_TP_CERT_REVOKED) and the Apple Development identities in the keychain, and warns
-# when the Dấu.app in /Applications and the installed input method differ (D37).
-# It also answers "is the day-to-day build the latest?" (the installed input method
-# against ref main, the commit `install-app.sh` builds on main): "mới nhất" only when no build
-# input changed between the two commits (the inputs: see the block below), the same Xcode and SDK
-# built it, and it is a Release without "+" on a commit of main. Otherwise it says why ("cần cài
-# lại" with the commits that change the app and their areas, "nên cài lại khi tiện" when only
-# Xcode changed, a Debug or branch build, "không rõ") and gives the install command that fits
-# this checkout (--no-build when the Release in build/ is already main's). Details: the block
-# below; the test-only overrides are listed there too.
-# Reads only; changes nothing.
+# installed input method, of the Dấu.app in /Applications (with its signature) and of the Debug
+# Dấu.app, each installed bundle's build configuration (Debug when signed with get-task-allow, D8),
+# the repo's HEAD, and whether the running input method process started after the installed bundle
+# was written (if not, switch input source away from Dấu and back, so macOS starts the new one).
+# Also whether each installed bundle's signature still verifies (a revoked "Apple Development"
+# certificate shows as CSSMERR_TP_CERT_REVOKED), the Apple Development identities in the keychain,
+# and a warning when the Dấu.app in /Applications and the installed input method differ (D37).
+# It also answers "is the day-to-day build the latest?": verdicts, the install command that fits
+# this checkout and the test-only overrides are in the block "Is the day-to-day build the latest?"
+# below. Reads only; changes nothing.
 set -uo pipefail
 root=${0:A:h:h:h}
 source "${0:A:h:h}/lib/log.sh"

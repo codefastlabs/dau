@@ -23,7 +23,7 @@
 #                                 --quiet prints nothing when all pass.
 #
 # It never passes -allowProvisioningUpdates: that flag can create a new certificate and
-# revoke the one of another Mac on the same Apple ID (docs/internal/history/LogM5.md), so it is
+# revoke the one of another Mac on the same Apple ID, so it is
 # the user's action, printed below, never a script's.
 
 # %x is the file being sourced; :A resolves it, each :h drops one path component.

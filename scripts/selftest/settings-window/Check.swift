@@ -1,41 +1,40 @@
-// Pixel checks of the real Settings window's screenshots, and frame checks of the in-app
-// captures: onboarding, uninstall, problem report, release-build Updates page
-// (docs/internal/UIChecks.md). run.sh compiles this file with Reference.swift (every pass value)
-// and runs it after the app launches.
+// Pixel checks of the real Settings window's screenshots, and frame checks of the in-app captures:
+// onboarding, uninstall, problem report, release-build Updates page (docs/internal/UIChecks.md).
+// run.sh compiles this file with Reference.swift (every pass value) and runs it after the app
+// launches.
 //
 // Usage: check <out-dir> whenScrolling:<dir> always:<dir>…
 //   whenScrolling:<dir>  ax-check --geometry output (When scrolling scroll bars): (b), (c), (e)
 //   always:<dir>   ax-check --pixels output (Always scroll bars): (b), (c), (d), (e)
-// Each <dir> holds the screenshots and frames.json written by ax-check (window points,
-// origin at the window's top-left; "meta": the primary display's scale and the
-// appearance). Only the primary display's screenshots are checked. Sample positions are
-// in points, so the checks follow the image's scale; the probe offsets in Reference.swift
-// were set on a 2x display, which the output says when the primary display is 1x.
-//   (b) The page color reaches the right edge (or the scroll bar sitting there), the
-//       toolbar band is one color from the middle to the right edge.
-//   (c) No strip of another color in the Form's right margin: every When scrolling screenshot,
-//       and a Always one only on a page without a scroll bar (a Always bar fills the strip).
+// Each <dir> holds the screenshots and frames.json written by ax-check (window points, origin at
+// the window's top-left; "meta": the primary display's scale and the appearance). Only the primary
+// display's screenshots are checked. Sample positions are in points, so the checks follow the
+// image's scale; the probe offsets in Reference.swift were set on a 2x display, which the output
+// says when the primary display is 1x.
+//   (b) The page color reaches the right edge (or the scroll bar sitting there), the toolbar band
+//       is one color from the middle to the right edge.
+//   (c) No strip of another color in the Form's right margin: every When scrolling screenshot, and
+//       an Always one only on a page without a scroll bar (an Always bar fills the strip).
 //   (d) Scrolled (Reference.scrollingSection, Always): the header looks as when not scrolled.
 //   (e) The Ứng dụng toolbar "+" is drawn round.
-//   (f) onboarding/, onboarding-no-shortcut/ (Dau --capture-onboarding): every shot has
-//       the app name, title, card and buttons where the mockup puts them, and the window
-//       shows no title text; a view missing from a shot is FAIL (the app drops a view's
-//       frame when it disappears).
-//   (g) uninstall/ (Dau --capture-uninstall): both alerts and both sheets of "Bỏ Dấu khỏi
-//   nguồn đầu vào" in both appearances, not cut.
-//   (h) report/ (Dau --capture-report): the "Báo ứng dụng gõ lỗi" sheet in both
-//   appearances, Reference.reportSheetWidth wide, its "Gửi kèm" footer inside the sheet.
-//   (i) updates-release/ (Dau --capture-updates): Cập nhật & hỗ trợ as a release build
-//   shows it, on a fake updater (Sparkle itself is tested only with real release builds), for both
-//   stages of the SettingsAbout artboard in both appearances (the window is not active,
-//   so selected segments are grey): the version line on its sample values, no installed
-//   input method line, the first card as wide as the real window's (a), the "Kênh phát
-//   hành" row in the card, its control in the row's slot, right-aligned with the "Tự
-//   động kiểm tra bản mới" switch and Reference.controlHeight tall, the segments on or
-//   off by stage, Beta selected. Frames are the app's layout probes (rows, not cards),
-//   as for (f) and (h).
-// Results as ax-check: FAIL for a UI result off Reference; HARNESS when an input the
-// check needs is missing (the step that writes it says why in its own table); no skip.
+//   (f) onboarding/, onboarding-no-shortcut/ (Dau --capture-onboarding): every shot has the app
+//       name, title, card and buttons where the mockup puts them, and the window shows no title
+//       text; a view missing from a shot is FAIL (the app drops a view's frame when it
+//       disappears).
+//   (g) uninstall/ (Dau --capture-uninstall): both alerts and both sheets of "Bỏ Dấu khỏi nguồn
+//       đầu vào" in both appearances, not cut.
+//   (h) report/ (Dau --capture-report): the "Báo ứng dụng gõ lỗi" sheet in both appearances,
+//       Reference.reportSheetWidth wide, its "Gửi kèm" footer inside the sheet.
+//   (i) updates-release/ (Dau --capture-updates): Cập nhật & hỗ trợ as a release build shows it, on
+//       a fake updater, for both stages of the SettingsAbout artboard in both appearances (the
+//       window is not active, so selected segments are grey): the version line on its sample
+//       values, no installed input method line, the first card as wide as the real window's (a),
+//       the "Kênh phát hành" row in the card, its control in the row's slot, right-aligned with
+//       the "Tự động kiểm tra bản mới" switch and Reference.controlHeight tall, the segments on
+//       or off by stage, Beta selected. Frames are the app's layout probes (rows, not cards), as
+//       for (f) and (h).
+// Results as ax-check: FAIL for a UI result off Reference; HARNESS when an input the check needs is
+// missing (the step that writes it says why in its own table); no skip.
 // Exit status 0 only when every row is ok.
 import AppKit
 
@@ -157,10 +156,9 @@ for (style, dirName) in windowDirs {
         }
 
         // (c) No strip of another color in the Form's right margin (item 11). When scrolling bars
-        // are not drawn at rest, so the whole strip is sampled. A Always bar fills the
-        // strip (it lies in the margin), so (c) runs only on a page without one; on a page
-        // with one, (a) in ax-check holds the lane to the bar's width and (b) reads the page
-        // color left of it.
+        // are not drawn at rest, so the whole strip is sampled. An Always bar fills the strip, so
+        // (c) runs only on a page without one; with one, (a) in ax-check holds the lane to the
+        // bar's width and (b) reads the page color left of it.
         if style == "whenScrolling" || scroller == nil {
             var stray = 0, samples = 0
             for x in stride(from: W - Reference.formMargin + Reference.strayStripInset, to: W, by: 1) {
@@ -173,12 +171,11 @@ for (style, dirName) in windowDirs {
         }
 
         // (e) Item 8: the toolbar "+" is drawn round. Its accessibility frame is the toolbar
-        // item's (taller than wide), so the drawn button is found in pixels: the box of the
-        // pixels that differ from the toolbar at the top of the frame, scanning a little to
-        // its left (the drawn button starts at or before the frame) and not past it to the
-        // right (the search field follows).
-        // The toolbar does not depend on the scroll-bar style: (e) runs on the geometry
-        // launch's captures (When scrolling), the only ones that record the "+" frame.
+        // item's (taller than wide), so the drawn button is found in pixels: the box of the pixels
+        // that differ from the toolbar at the top of the frame, scanning a little to its left (the
+        // drawn button starts at or before the frame) and not past it to the right (the search
+        // field follows). The toolbar does not depend on the scroll-bar style: (e) runs on the
+        // geometry launch's captures (When scrolling), the only ones that record the "+" frame.
         if section == "apps" && style == "whenScrolling" {
             guard let add = f["headerAdd"] else {
                 harness(at, "(e) + drawn round", "no \"+\" frame (see \(dirName).txt)")
@@ -264,11 +261,10 @@ for dirName in ["onboarding", "onboarding-no-shortcut"] {
         place("onbAppName", { near($0.minX, name.x) && near($0.minY, name.y) }, expected: "at \(fmt(name.x)),\(fmt(name.y))")
         place("onbTitle", { near($0.minX, title.x) && near($0.minY, title.y, Reference.onboardingTitleYTolerance) },
               expected: "at \(fmt(title.x)),\(fmt(title.y)) (y ± \(fmt(Reference.onboardingTitleYTolerance)))")
-        // The step scrolls when its content is taller than the window (the divider above
-        // the buttons shows then). With the system's Always scroll bars (Always, or Automatic
-        // with a mouse) the bar takes its own width from the cards; When scrolling bars take none.
-        // Same rule as the Settings window: full width, or one system scroller less, and only
-        // while the content scrolls.
+        // The step scrolls when its content is taller than the window (the divider above the
+        // buttons shows then). With the system's Always scroll bars the bar takes its own width from
+        // the cards; When scrolling bars take none. Same rule as the Settings window: full width, or
+        // one system scroller less, and only while the content scrolls.
         let scrolls = f["onbDivider"] != nil
         let cardWidths = scrolls ? [Reference.onboardingCardWidth, Reference.onboardingCardWidth - alwaysScrollerWidth]
                                  : [Reference.onboardingCardWidth]

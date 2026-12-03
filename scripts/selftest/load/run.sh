@@ -27,28 +27,25 @@
 #       or wrong text with even gaps.
 #   H3  neither: the text is right and there are no mismatches.
 #
-# Matrix, each cell one call of scripts/selftest/typing/run.sh (its safety rules apply:
-# keys only while the app under test is in front, its windows closed, the input source,
-# clipboard, DauPerfLog and DauDebugForceUnderline put back after each call):
+# Matrix, each cell one call of scripts/selftest/typing/run.sh (its safety rules apply):
 #   apps   safari chrome vscode terminal
-#   load   idle; busy (--busy 300:1000: the test page blocks its main thread 300 ms of
-#          every second; browsers only)
+#   load   idle; busy (--busy 300:1000: the test page blocks its main thread 300 ms of every second;
+#          browsers only)
 #   mode   inplace; underline (--underline, D13)
 #   rep    1..N
-# = (2 browsers × 2 loads + 2 apps × 1 load) × 2 modes × N = 36 cells for N = 3. The
-# loop runs app, then rep, then load, then mode: each app is done before the next one
-# (scripts/CLAUDE.md), and within an app slow drift (heat, other work on the Mac) spreads
-# over the loads and modes compared instead of landing on one.
+# = (2 browsers × 2 loads + 2 apps × 1 load) × 2 modes × N = 36 cells for N = 3. The loop runs app,
+# then rep, then load, then mode: each app is done before the next one (scripts/CLAUDE.md), and
+# within an app slow drift (heat, other work on the Mac) spreads over the loads and modes compared
+# instead of landing on one.
 #
-# Text: a fixed Telex string (TEXT_KEYS below, 227 keys) and the text the engine gives for
-# it (TEXT_EXPECT): four sentences of modern Vietnamese with English words that must be
-# restored (Deadline, project, email, meeting, Netflix, YouTube; D4) and the word ends
-# Space , . ? (D4). Not built from scripts/research/compare-ims/*.txt: those cases are
-# 100+ sentences (too long to type 60 times), and their scoring accepts both tone
-# placements while typing/run.sh compares exactly. Words that are also valid Vietnamese
-# ("reset" → "rết", "password" → "pasword" by D26) are left out on purpose, so a wrong
-# text means the replacement went wrong. Under macOS 27.2 autocorrect a word may still
-# change after Dấu typed it right (D4, known limit): the idle cells are the control.
+# Text: a fixed Telex string (TEXT_KEYS below) and the text the engine gives for it (TEXT_EXPECT):
+# four sentences of modern Vietnamese with English words that must be restored (Deadline, project,
+# email, meeting, Netflix, YouTube; D4) and the word ends Space , . ? (D4). Not built from
+# scripts/research/compare-ims/*.txt: those are 100+ sentences, too long to type 60 times, and
+# their scoring accepts both tone placements while typing/run.sh compares exactly. Words that are
+# also valid Vietnamese ("reset" → "rết", "password" → "pasword" by D26) are left out, so a wrong
+# text means the replacement went wrong. macOS autocorrect may still change a word after Dấu typed
+# it right (D4, known limit): the idle cells are the control.
 #
 # Needs: the Debug input method built from a commit that logs t_ns (DauPerfLog lines; a
 # Release build or an older Debug build logs no arrival times, and the run stops after
@@ -56,35 +53,32 @@
 # Accessibility permission for the terminal running it. Takes the screen for the whole
 # run; the estimate is printed before the first cell.
 #
-# Output in build/load/<time>/: per cell <app>-<load>-<mode>-<rep>/ with the text read
-# back (<app>.txt), the raw perf log lines (<app>.perf.log, numbers and bundle IDs only,
-# D8), perf-report output (perf.txt) and typing/run.sh's own output (typing.log); and
-# summary.tsv, one row per cell:
+# Output in build/load/<time>/: per cell <app>-<load>-<mode>-<rep>/ with the text read back
+# (<app>.txt), the raw perf log lines (<app>.perf.log, numbers and bundle IDs only, D8),
+# perf-report output (perf.txt) and typing/run.sh's own output (typing.log); and summary.tsv, one
+# row per cell:
 #   app load mode rep text_ok mismatch resync gap_lt2 gap_2_10 gap_10_20 gap_ge20
 #   bad_lt10 bad_ge10 evgap_lt10 lag_p50_us lag_p99_us
-# (bad_* = mismatch + resync keys by their arrival gap; evgap_lt10 = keys sent < 10 ms
-# after the previous one; "-" = not in the log.) text_ok is 1 (the text is the expected one),
-# 0 (read back, other text), none (no result: the text could not be read back, or the cell
-# stopped; the metrics are "-") or invalid (a mode=underline cell where the input method did
-# not report underline-on, so the cell typed in place: its text_ok is the text's, the cell is
-# not an underline measurement). Cells with none or invalid are never counted as right or
-# wrong; the summary block of the run counts pass, wrong, no_result and invalid apart. The
+# (bad_* = mismatch + resync keys by their arrival gap; evgap_lt10 = keys sent < 10 ms after the
+# previous one; "-" = not in the log.) text_ok is 1 (the text is the expected one), 0 (read back,
+# other text), none (no result: the text could not be read back, or the cell stopped; the metrics
+# are "-") or invalid (a mode=underline cell where the input method did not report underline-on,
+# so the cell typed in place: not an underline measurement). Cells with none or invalid are never
+# counted as right or wrong; the summary block counts pass, wrong, no_result and invalid apart. The
 # summary is printed at the end, also after ⌃C (cells done so far).
 #
-# Cleanup: each typing/run.sh call cleans up after itself, also on ⌃C (both scripts get
-# it). As a second line, this script saves at start and puts back at exit the selected
-# input source, the clipboard and DauPerfLog, so a call that died without its cleanup
-# cannot make the next call take a test value for the user's. It refuses to start while
-# DauDebugForceUnderline is set (typing/run.sh --underline deletes it at exit).
+# Cleanup: each typing/run.sh call cleans up after itself, also on ⌃C. As a second line this script
+# saves at start and puts back at exit the selected input source, the clipboard and DauPerfLog, so
+# a call that died without its cleanup cannot make the next call take a test value for the user's.
+# It refuses to start while DauDebugForceUnderline is set (typing/run.sh --underline deletes it at
+# exit).
 #
-# Exit status: 0 when the matrix ran and every cell has a text (wrong texts are results, not
-# failures, and are in the summary); 1 on an error; 2 on a bad call or when the typing run
-# could not prepare (code 2: input method not installed, screen locked, …), which stops the
-# matrix; 3/4 as the typing run (3: it stopped on a failed front/focus/window check; 4: on the
-# input source, not selected or without effect in the field), which stops the matrix; 5 when
-# the matrix ran but some cell has no result (code 5 of the typing run: the text could not be
-# read back; that cell's row says none); 130 on ⌃C. A matrix whose input method logs no key
-# times stops at the first cell (1) with the reason the typing run found.
+# Exit status: 0 when the matrix ran and every cell has a text (wrong texts are results, in the
+# summary); 1 on an error; 2 on a bad call or when the typing run could not prepare (its code 2:
+# input method not installed, screen locked, …), which stops the matrix; 3/4 as the typing run
+# (3: failed front/focus/window check; 4: input source), which stops the matrix; 5 when the matrix
+# ran but some cell has no result (its row says none); 130 on ⌃C. A matrix whose input method logs
+# no key times stops at the first cell (1) with the reason the typing run found.
 set -uo pipefail
 
 SELF="${0:A}"

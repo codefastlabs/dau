@@ -115,7 +115,6 @@ read_log | awk -v want="$(printf '%s' "$APP_FILTER" | tr '[:upper:]' '[:lower:]'
       timed[app] = 1
       if (app in last_t) {
         gap = (t - last_t[app]) / 1e6
-        # Over 1 s: another run, or a word typed after a pause; not a gap between keys.
         if (gap >= 0 && gap <= 1000) {
           print app, "gap_" bucket(gap), 1
           bad = (kind == "mismatch") ? "mismatch" : (kind ~ /^resync/ ? "resync" : "")

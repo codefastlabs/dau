@@ -17,10 +17,8 @@
 # passes `-AppleLanguages (vi)`: the expected texts are the Vietnamese ones, whatever the
 # Mac's language (the app follows macOS's language list, D41), and
 # `-ApplePersistenceIgnoreState YES`: a capture ends with exit(), so macOS keeps its open
-# windows as state to restore, and the next launch of the ad hoc copy reopens the
-# onboarding window in front of Settings (the uninstall and report captures found no
-# sheet in 3 of 3 launches without the flag, 0 of 3 with it). The installed Dấu
-# opens Settings as usual.
+# windows as state to restore, and the next launch of the ad hoc copy would reopen the
+# onboarding window in front of Settings. The installed Dấu opens Settings as usual.
 #
 # In-app captures, on a copy of the Debug app re-signed ad hoc without entitlements (so
 # the copy has no App Group and its fake services cannot touch the user's settings):
@@ -52,17 +50,15 @@
 #      launch 7 plus the add-rule sheet shots (the sheet is not checked again).
 # The screens of the onboarding captures and their fake services: DebugCapture.swift
 # (Apps/Dau/Sources). No launch uses `Automatic` scroll bars: the system turns it into
-# When scrolling or Always, both run. Waits, retries, FAIL and HARNESS rows: the header of
-# AXCheck.swift; the letter checks (a)–(i): the headers of AXCheck.swift and Check.swift.
+# When scrolling or Always, both run. Waits, retries, FAIL and HARNESS rows and the letter
+# checks (a)–(i): the headers of AXCheck.swift and Check.swift.
 # Tables: <dir>.txt per launch, check.txt (rows ok / FAIL / HARNESS: data, docs/internal/UIChecks.md).
 # Exit status 0 only if every row is ok. The script's own messages are Vietnamese, through
 # scripts/lib/log.sh; the rows shown under each step are the tail of those tables.
 #
 # ax-check moves and resizes the window, and the app saves its frame: both saved window
-# frames of com.codefastlabs.dau, and the sidebar's saved split (AppKit's autosave, left by
-# builds before the fixed sidebar, which has none), are put back as they were at the end.
-# Every pass sets the window to the default size itself, so the size a launch opens at
-# does not matter.
+# frames of com.codefastlabs.dau, and the sidebar's saved split (AppKit's autosave), are put
+# back as they were at the end. Every pass sets the window to the default size itself.
 set -euo pipefail
 here=${0:A:h}
 source "${here:h:h}/lib/log.sh"
@@ -71,19 +67,17 @@ focus_only=0
 if [[ ${1:-} == --focus ]]; then focus_only=1; shift; fi
 [[ -n ${1:-} ]] || log_die 2 "Thiếu thư mục kết quả. Dùng: scripts/selftest/settings-window/run.sh [--focus] <output-dir> [Dau.app]"
 out=$1
-# Absolute: the copy is made from it and pgrep matches its full path (a relative argument
-# never matched the launched process).
+# Absolute: the copy is made from it and pgrep matches its full path.
 app=${2:-${here:h:h:h}/build/DerivedData.noindex/Build/Products/Debug/Dau.app}
 app=${app:A}
 [[ -d $app ]] || log_die 2 "Không thấy $app (build Debug trước, hoặc truyền đường dẫn Dau.app)"
 work=$(mktemp -d)
 lsregister=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
-# Running the copy registers it with LaunchServices; unregister it before deleting it,
-# or Spotlight and "Open With" keep listing a second Dấu.app with a blank icon.
-# The copy and the real app share Dấu's bundle ID, so AppKit saves the frames of the
-# windows they show and the checker moves into Dấu's own preferences; a later normal
-# launch then opened onboarding squeezed into a screen corner. Keep the saved frames as
-# they were before the run and put them back at the end.
+# Running the copy registers it with LaunchServices; unregister it before deleting it, or
+# Spotlight and "Open With" keep listing a second Dấu.app with a blank icon. The copy and the
+# real app share Dấu's bundle ID, so AppKit saves the frames of the windows they show and the
+# checker moves into Dấu's own preferences: keep the saved frames as they were before the run
+# and put them back at the end.
 frames_domain=com.codefastlabs.dau
 frame_keys=("NSWindow Frame onboarding" "NSWindow Frame settings"
   "NSSplitView Subview Frames settings, SidebarNavigationSplitView")
@@ -165,8 +159,7 @@ capture() {   # <step name> <Dau arguments…>
   fi
 }
 
-# The onboarding window (steps 1, 2 before "Bật Dấu", 2 with notes, 2 waiting for Allow,
-# 2 failed, 2 install error, 2 done, 2 done without a shortcut, 3; light and dark), on fixed services; once with the real
+# The onboarding window (every step, light and dark), on fixed services; once with the real
 # input-source shortcut, once as if none were set.
 capture "onboarding" --capture-onboarding "$out/onboarding"
 capture "onboarding without shortcut" --capture-onboarding "$out/onboarding-no-shortcut" \
@@ -208,19 +201,16 @@ real_window() {   # <dir name> <appearance> <ax-check modes…> -- <app argument
   local dir="$out/$name"
   mkdir -p "$dir"
   local before=$(pgrep -f "$app/Contents/MacOS/Dau" | sort)
-  # --settings-window goes last: launched as `--settings-window --appearance light`
-  # (or any flag-value pair after it) the app opened no window at all, while
-  # `--appearance light --settings-window` does (measured on Dấu). AppKit
-  # pairs each dash argument with the next one, so `--settings-window` takes
-  # `--appearance` and `light` is left alone; a windowless test app was handed that
-  # leftover as a file to open (`application(_:openFiles:)`). The 8 argument sets measured
-  # on Dấu fit this; that SwiftUI then opens no window is not measured. Put every app
-  # flag that takes a value (`-AppleShowScrollBars`, `--appearance`) before --settings-window.
+  # --settings-window goes last: launched as `--settings-window --appearance light` (or any
+  # flag-value pair after it) the app opened no window at all. AppKit pairs each dash argument
+  # with the next one, so `--settings-window` takes `--appearance` and `light` is left alone; a
+  # windowless test app was handed that leftover as a file to open
+  # (`application(_:openFiles:)`). Put every app flag that takes a value (`-AppleShowScrollBars`,
+  # `--appearance`) before --settings-window.
   open -n "$app" --args -AppleLanguages '(vi)' -ApplePersistenceIgnoreState YES "$@" --settings-window
   pid=""
   wait_until 10 new_app_pid "$before" || true
   if [[ -z $pid ]]; then
-    # The row is data (docs/internal/UIChecks.md): kept as it is in the result file.
     print -r -- "HARNESS real window ($name): the app did not start; not a UI result" > "$dir.txt"
     log_error "Không mở được app cho cửa sổ thật ($name); đây không phải kết quả giao diện."
     return 1

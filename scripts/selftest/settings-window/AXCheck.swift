@@ -1,55 +1,49 @@
 // Real-window checker of the Settings window (docs/internal/UIChecks.md). run.sh launches the
-// Debug app itself, as the user opens it (`open -n Dau.app --args … --settings-window`),
-// once per state, and compiles this file together with Reference.swift (every expected
-// value, with its source). Nothing here runs inside the app.
+// Debug app itself, as the user opens it (`open -n Dau.app --args … --settings-window`), once per
+// state, and compiles this file together with Reference.swift (every expected value, with its
+// source). Nothing here runs inside the app.
 //
 // Usage: ax-check <pid> <output-dir> <light|dark> <mode>…
 //   <light|dark>   the appearance the app draws in (run.sh knows it); written to frames.json.
-//   --geometry     (When scrolling scroll bars) The page at launch. Then on every
-//                  display, one pass per backing scale (rows labelled "2x" / "1x"): each
-//                  section, selected through the sidebar's accessibility, against System
-//                  Settings (toolbar, system title, sidebar, Form). On the primary display only: the sidebar search with a query
-//                  nothing matches; the add-rule sheet ("+" on Ứng dụng): the app list
-//                  (settles, overflows, scroll bar, wheel, always-installed apps, end of
-//                  list), search focus at open, search, its ✕ button and selection wiring,
-//                  Huỷ. Then the window's size limits
-//                  (by resizing it; the width is fixed, only the height changes).
-//                  Last, the shell: the sidebar's width at the widest and narrowest
-//                  window. What a test can hold without a real window (the
-//                  View menu's sidebar item, the divider's mouse area) is `swift test`
-//                  "Settings window shell"; the not-enabled banner is `swift test`
+//   --geometry     (When scrolling scroll bars) The --focus launch rows, then the page at launch.
+//                  Then on every display, one pass per backing scale (rows labelled "2x" / "1x"):
+//                  each section, selected through the sidebar's accessibility, against System
+//                  Settings (toolbar, system title, sidebar, Form). Primary display only: the
+//                  sidebar search with a query nothing matches; the add-rule sheet ("+" on Ứng
+//                  dụng): the app list (settles, overflows, scroll bar, wheel, always-installed
+//                  apps, end of list), search focus at open, search, its ✕ button and selection
+//                  wiring, Huỷ. Then the window's size limits (by resizing it; the width is
+//                  fixed). Last, the shell: the sidebar's width at the widest and narrowest
+//                  window. What a test can hold without a real window is `swift test` "Settings
+//                  window shell" (View menu's sidebar item, the divider's mouse area) and
 //                  "Not-enabled banner".
-//                  --geometry starts with the --focus launch rows.
-//   --focus        At launch, before anything else: the sidebar list has the focus (not
-//                  the search field) and the selected row shows the accent selection
-//                  (pixels of `launch-focus.png` against the system's accent and inactive
-//                  grey, in the app's appearance). Alone (run.sh --focus): then Tab and ⌘F
-//                  into the sidebar search and the sidebar search rows, primary display.
-//   --pixels       (Always scroll bars) Primary display: per section the scroll room rule
-//                  (a) and a screenshot; on the section that overflows
-//                  (Reference.scrollingSection) a scroll through its scroll bar, the
-//                  scroll bar's lane (d) and a second screenshot. Check.swift reads the
-//                  screenshots for (b)–(d).
-//   --sheet-shots  Primary display: screenshots of the add-rule sheet, empty and with a
-//                  row selected (no rows: --geometry checks the sheet).
-// Screenshots are `screencapture -l` of the Settings window only (an attached sheet is
-// in it), named <name>-<scale>x.png; <output-dir>/frames.json holds the frames of every
-// screenshot (window points, origin at the window's top-left) for Check.swift, plus
-// "meta": the primary display's scale and the appearance.
+//   --focus        At launch, before anything else: the sidebar list has the focus (not the
+//                  search field) and the selected row shows the accent selection (pixels of
+//                  `launch-focus.png` against the system's accent and inactive grey, in the app's
+//                  appearance). Alone (run.sh --focus): then Tab and ⌘F into the sidebar search
+//                  and the sidebar search rows, primary display.
+//   --pixels       (Always scroll bars) Primary display: per section the scroll room rule (a) and
+//                  a screenshot; on the section that overflows (Reference.scrollingSection) a
+//                  scroll through its scroll bar, the scroll bar's lane (d) and a second
+//                  screenshot. Check.swift reads the screenshots for (b)–(d).
+//   --sheet-shots  Primary display: screenshots of the add-rule sheet, empty and with a row
+//                  selected (no rows: --geometry checks the sheet).
+// Screenshots are `screencapture -l` of the Settings window only (an attached sheet is in it),
+// named <name>-<scale>x.png; <output-dir>/frames.json holds the frames of every screenshot
+// (window points, origin at the window's top-left) for Check.swift, plus "meta": the primary
+// display's scale and the appearance.
 //
 // Results, one row each, `display | page | metric | expected | got | result`:
-// - HARNESS only when the checker cannot run: no Accessibility permission, no window for
-//   the pid, an Accessibility call that errors or times out, a screenshot the system
-//   will not take, or a state the next steps need that does not come in time (rows
-//   "wait: …"). Not a UI result.
-// - Waits are for a state (`waitUntil`, `waitSettled`), not a fixed time; a fixed `wait`
-//   is left only where nothing can be read, and says why.
-// - FAIL for everything the window should show but does not, or shows in a wrong state: a
-//   missing element (card, header, button, "+", search field, scroll bar), a list that
-//   never settles or stays empty, a sheet that does not open, a value off Reference.
-// - There is no skip. Every lookup goes through `require`, which records FAIL or HARNESS
-//   when it finds nothing; a check that cannot run without it says so in that row. Every
-//   return while the add-rule sheet is open goes back through `closeSheet`.
+// - HARNESS only when the checker cannot run: no Accessibility permission, no window for the pid,
+//   an Accessibility call that errors or times out, a screenshot the system will not take, or a
+//   state the next steps need that does not come in time (rows "wait: …"). Not a UI result.
+// - Waits are for a state (`waitUntil`, `waitSettled`), not a fixed time; a fixed `wait` is left
+//   only where nothing can be read, and says why.
+// - FAIL for everything the window should show but does not, or shows in a wrong state: a missing
+//   element (card, header, button, "+", search field, scroll bar), a list that never settles or
+//   stays empty, a sheet that does not open, a value off Reference.
+// - There is no skip. Every lookup goes through `require`, which records FAIL or HARNESS when it
+//   finds nothing; every return while the add-rule sheet is open goes back through `closeSheet`.
 // Exit status 0 only when every row is ok.
 import AppKit
 
@@ -654,9 +648,9 @@ func measureSidebarSearch(_ d: String, _ tag: String) {
     let query = "zzzz-no-such-setting"
     guard let field = require(d, p, "sidebar search field", find: sidebarSearchField),
           let outline = findSidebarOutline(d, p),
-          // The field reports a value as an edit only while it has focus (measured with
-          // the earlier SwiftUI field: a value set without focus showed in the field but
-          // filtered nothing; the NSSearchField's edits come through its field editor).
+          // The field reports a value as an edit only while it has focus: a value set without
+          // focus shows in the field but filters nothing (the NSSearchField's edits come through
+          // its field editor).
           drive(d, p, "focus the search field", set(field, kAXFocusedAttribute, kCFBooleanTrue)),
           drive(d, p, "type the query", set(field, kAXValueAttribute, query as CFString))
     else { return }
@@ -684,10 +678,8 @@ let sheetPage = "add-sheet"
 
 /// The sheet attached to the Settings window: a window has at most one, so the role is the identity.
 func attachedSheet() -> AXUIElement? { children(window).first { role($0) == "AXSheet" } }
-/// The app list, by its accessibility label, not by order. The list has been read with too
-/// few rows for a reason not known (docs/internal/history/LogM5.md); reading another outline (the
-/// Form) was not confirmed as the cause: at open the sheet holds only this outline.
-/// "app list settles" prints the outlines it finds.
+/// The app list, by its accessibility label, not by order: at open the sheet holds only this
+/// outline. "app list settles" prints the outlines it finds.
 func appList(_ sheet: AXUIElement) -> AXUIElement? {
     all(sheet) { role($0) == "AXOutline" && string($0, kAXDescriptionAttribute) == "Ứng dụng" }.first
 }
@@ -740,19 +732,17 @@ func closeSheet(_ d: String) {
     }
 }
 
-/// Reads of the app list's row count that must agree, 0.1 s apart, before it counts as
-/// settled. The sheet builds its list off the main thread and sets it in one assignment
-/// (`AddAppRuleSheet.loadApps`): about 0.15 s on the first open, and the list already
-/// held every row at the first read, so 3 reads suffice. A list caught short would still
-/// FAIL loudly at "search cleared", which compares with this count.
+/// Reads of the app list's row count that must agree, 0.1 s apart, before it counts as settled.
+/// The sheet sets its list in one assignment off the main thread (`AddAppRuleSheet.loadApps`), so
+/// 3 reads suffice; a list caught short would still FAIL at "search cleared", which compares with
+/// this count.
 let appListSettleReads = 3
 let appListSettleInterval = 0.1
 
-/// Waits for the app list: the same row count, more than none, on `appListSettleReads`
-/// reads `appListSettleInterval` s apart, within 15 s. The count is the outline's own
-/// `AXRows` (`rowCount`), read on the outline found once, not a walk of the sheet's tree
-/// on every read (a walk took about 0.25 s per read). Returns that count; nil (recorded
-/// FAIL) when it never settles, stays empty or there is no list.
+/// Waits for the app list: the same row count, more than none, on `appListSettleReads` reads
+/// `appListSettleInterval` s apart, within 15 s. The count is the outline's own `AXRows`
+/// (`rowCount`), read on the outline found once, not a walk of the sheet's tree on every read.
+/// Returns that count; nil (recorded FAIL) when it never settles, stays empty or there is no list.
 func settledAppCount(_ d: String, _ sheet: AXUIElement) -> Int? {
     let outlinesAtOpen = all(sheet) { role($0) == "AXOutline" }
         .map { "\(string($0, kAXDescriptionAttribute) ?? "-"):\(rowCount($0))" }
@@ -827,9 +817,9 @@ func inspectSheet(_ d: String, _ tag: String, _ sheet: AXUIElement) {
     }
     _ = screenshot(d, p, "apps-add-sheet-\(tag)", frames: ["sheet": frame(sheet).offsetBy(dx: -frame(window).minX, dy: -frame(window).minY)])
 
-    // The list scrolls inside its card (the bug: a List nested in a grouped Form has its
-    // scroller switched off; once, 3 rows and no scroll bar). /System/Applications alone
-    // holds dozens of apps, so the list always overflows its card.
+    // The list scrolls inside its card (a List nested in a grouped Form can have its scroller
+    // switched off). /System/Applications alone holds dozens of apps, so the list always
+    // overflows its card.
     guard let listArea = require(d, p, "app list scroll area", find: {
         // The smallest scroll area that holds the list.
         all(sheet) { role($0) == "AXScrollArea" && !all($0) { CFEqual($0, list) }.isEmpty }
@@ -849,9 +839,8 @@ func inspectSheet(_ d: String, _ tag: String, _ sheet: AXUIElement) {
         let before = frame(firstRow).minY
         let area = frame(listArea)
         let point = CGPoint(x: area.midX, y: area.midY)
-        // The first wheel after the sheet opens can land before the window is under the
-        // pointer (two of the first runs did not scroll; cause not found): up to 5 tries,
-        // the count is in the row.
+        // The first wheel after the sheet opens can land before the window is under the pointer:
+        // up to 5 tries, the count is in the row.
         var tries = 0
         while tries < 5 && frame(firstRow).minY >= before - 0.5 {
             tries += 1
@@ -1109,12 +1098,10 @@ func systemColor(_ color: NSColor) -> [CGFloat] {
 func distance(_ a: [CGFloat], _ b: [CGFloat]) -> CGFloat { sqrt(zip(a, b).map { ($0 - $1) * ($0 - $1) }.reduce(0, +)) }
 func rgb(_ c: [CGFloat]) -> String { c.map { String(Int(($0 * 255).rounded())) }.joined(separator: ",") }
 
-/// The window as it opens, before the checker selects, moves or types anything: the
-/// sidebar list has the keyboard focus (not its search field, not nothing), so the
-/// selected row (Gõ phím) is drawn with the accent selection, as on the canvas.
-/// Without care the list gets no focus at launch, and the
-/// selection is drawn grey (inactive). Dấu is brought to the front first: a window that
-/// is not key draws every selection grey.
+/// The window as it opens, before the checker selects, moves or types anything: the sidebar list
+/// has the keyboard focus (not its search field, not nothing), so the selected row (Gõ phím) is
+/// drawn with the accent selection, as on the canvas; without focus it is drawn grey (inactive).
+/// Dấu is brought to the front first: a window that is not key draws every selection grey.
 func measureLaunchFocus() {
     let d = "-", p = "launch-focus"
     bringToFront(d, p)
@@ -1320,9 +1307,9 @@ func measurePixels(_ d: String, _ tag: String) {
         if let bar {
             let r = rel(bar)
             shot["scroller"] = r
-            // The bar's accessibility frame is not the lane the page gives up: it measured
-            // 19 pt wide, reaching 1 pt past the window, against the system's 17.
-            // So the bar's width is not compared; the card width below holds the lane rule.
+            // The bar's accessibility frame is not the lane the page gives up (it reaches past
+            // the window), so the bar's width is not compared; the card width below holds the lane
+            // rule.
             record(d, page, "(a) first card width with the scroll bar", expected: "\(fmt(full)) or \(fmt(full - alwaysBarWidth)) (narrower by the bar)",
                    got: fmt(card.frame.width), ok: near(card.frame.width, full) || near(card.frame.width, full - alwaysBarWidth))
         } else {

@@ -79,7 +79,6 @@ grep -q 'sparkle:edSignature="SIG10=="' $dir/promoted.xml && grep -q 'sparkle:ed
 [[ -z $(tail -c1 $dir/promoted.xml) ]] && { log_error "file mất/được thêm dòng cuối"; fails=$((fails+1)); } || log_ok "không có dòng cuối, như bản gốc"
 expect "mục đã quảng bá thì không quảng bá lại" 1 appcast_untag $dir/promoted.xml v0.1.0-beta.1
 expect "tag không có mục thì từ chối" 1 appcast_untag $before v0.1.0-beta.2
-# a file with a final newline stays identical too
 print -r -- "$(cat $before)" > $dir/nl.xml
 appcast_untag $dir/nl.xml v0.1.0-beta.1 > $dir/nl-promoted.xml
 { print -r -- "$(cat $dir/promoted.xml)"; } > $dir/nl-expected.xml

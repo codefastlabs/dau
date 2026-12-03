@@ -222,7 +222,6 @@ struct Matcher {
 
 func score(_ paths: [String]) {
     let cases = tokens()
-    // Tokens as integers, one per distinct code point sequence.
     var ids: [[UInt32]: Int] = [:]
     func id(_ s: String) -> Int {
         let key = s.unicodeScalars.map(\.value)
@@ -240,7 +239,6 @@ func score(_ paths: [String]) {
         let blocks = matcher.matchingBlocks()
         var ok = Set<Int>()
         for (a, _, size) in blocks { ok.formUnion(a..<a + size) }
-        // Pair the non-matching expected tokens with what stands in their place.
         for (i1, i2, j1, j2) in matcher.changes(blocks) {
             for k in i1..<i2 {
                 let j = j1 + (k - i1)

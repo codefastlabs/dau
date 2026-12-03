@@ -21,7 +21,6 @@ func render(scale: Int) -> CGImage {
     let ctx = CGContext(data: nil, width: width * scale, height: height * scale, bitsPerComponent: 8,
                         bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!,
                         bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
-    // Flip to a top-left origin in points.
     ctx.translateBy(x: 0, y: CGFloat(height * scale))
     ctx.scaleBy(x: CGFloat(scale), y: -CGFloat(scale))
     ctx.setFillColor(giay)

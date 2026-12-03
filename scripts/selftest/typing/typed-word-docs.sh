@@ -29,7 +29,6 @@ HERE="${0:A:h}"
 source "$ROOT/scripts/lib/log.sh"
 
 APPLE_TELEX=com.apple.inputmethod.VietnameseIM.VietnameseTelex
-# Checked offline through the input method's model (ImkField) before it was used.
 # ⌫ over the space then o / j / es / ej: D20 on the word before; onlinr⌫e: ⌫ inside a word.
 KEYS='Hom ⌫o nay minhf hoc ⌫j tieng ⌫es Viet ⌫ej voiws banj, buooir hojc onlinr⌫e raats vui. '
 EXPECT='Hôm nay mình học tiếng Việt với bạn, buổi học online rất vui. '

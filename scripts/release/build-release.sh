@@ -6,19 +6,18 @@
 # The release signs with one identity at a time (D6): the Personal Team's Apple Development
 # certificate (not notarized) until the notary variables below are set, then Developer ID.
 #
-# A stable tag (vX.Y.Z) is NOT built: the stable release is the binary of the last beta,
-# unchanged and not rebuilt (D7), so it has no build to run and nothing to sign. This script
-# refuses it and points to promote-release.sh, which copies the beta's assets. Anything to fix
-# after the last beta is a new beta, on a new commit.
+# A stable tag (vX.Y.Z) is NOT built: the stable release is the binary of the last beta, unchanged
+# (D7). The script refuses it and points to promote-release.sh, which copies the beta's assets;
+# anything to fix after the last beta is a new beta, on a new commit.
 #
-# Signed mode refuses to start (before the long build) unless, in order: the tagged commit is
-# HEAD, is on origin/main and passed the Test workflow (check-release-gate.sh); the tag has no
-# release yet, draft or published (a published tag is never built again; after a failed run,
-# delete the draft and the tag and tag a new commit); and the appcast on origin/main holds the
-# newest published beta (check-appcast.sh), and the build number is not one already in it (Sparkle
-# treats two builds with one number as one: a hotfix from an older branch needs --build-number in
-# the gap, docs/internal/Releasing.md "Số build"). The base appcast is that file, not the one at the
-# tagged commit: an item reaches site/appcast.xml only after the tag, at the publish step.
+# Signed mode refuses to start (before the long build) unless, in order: the tagged commit is HEAD,
+# is on origin/main and passed the Test workflow (check-release-gate.sh); the tag has no release
+# yet, draft or published (a published tag is never built again; after a failed run, delete the
+# draft and the tag and tag a new commit); and the appcast on origin/main holds the newest
+# published beta (check-appcast.sh) and does not already hold the build number (Sparkle treats
+# two builds with one number as one: a hotfix from an older branch needs --build-number in the
+# gap, docs/internal/Releasing.md "Số build"). The base appcast is origin/main's file, not the one
+# at the tagged commit: an item reaches site/appcast.xml only after the tag, at the publish step.
 #
 # Usage:
 #   scripts/release/build-release.sh [--tag vX.Y.Z-beta.N] [--build-number N] [--unsigned] [--layout] [--out DIR]
@@ -55,20 +54,20 @@
 # and deleted when the script ends.
 #
 # Unsigned mode builds the app AS A DEVELOPMENT BUILD (D7, D25, D24): DAU_OFFICIAL=NO, so the
-# development icon, no SUFeedURL and no SUPublicEDKey (Sparkle does not start), and ad hoc
-# signing. It is for checking the pipeline, not for giving to users. With no Team ID the App
-# Group is refused, so the input method and the app cannot share settings: it does not run
-# like a real build. The DMG is named *-dev-unsigned.dmg and no appcast is made.
-# Skipped there: signature, notarize, staple, DMG signature, appcast.
-# Signed Personal mode skips only the export, the DMG signature, notarize and staple.
+# development icon, no SUFeedURL and no SUPublicEDKey (Sparkle does not start), and ad hoc signing.
+# It is for checking the pipeline, not for giving to users: with no Team ID the App Group is
+# refused, so the input method and the app cannot share settings. The DMG is named
+# *-dev-unsigned.dmg and no appcast is made. Skipped there: signature, notarize, staple, DMG
+# signature, appcast. Signed Personal mode skips only the export, the DMG signature, notarize and
+# staple.
 #
 # Output in --out: dau-<version>.dmg (signed) or dau-<version>-dev-unsigned.dmg,
-# dau-<version>.dSYMs.zip, checksums.json (origin/main's site/src/data/checksums.json, "{}" without origin/main, plus
-# "<sparkle:version>": "<SHA-256 of the DMG>"; made in both modes, published like the appcast), appcast/appcast.xml
-# (signed only: the site/appcast.xml of origin/main with this release added as a NEW item tagged
-# <sparkle:channel>beta</sparkle:channel> (generate_appcast --channel beta; D7: an item without the tag
-# is a stable release every channel sees); publishing it is a
-# separate act, docs/internal/Releasing.md), release-notes.md (signed only: release-notes-template.md, without
+# dau-<version>.dSYMs.zip, checksums.json (origin/main's site/src/data/checksums.json, "{}" without
+# origin/main, plus "<sparkle:version>": "<SHA-256 of the DMG>"; both modes, published like the
+# appcast), appcast/appcast.xml (signed only: origin/main's site/appcast.xml with this release
+# added as a NEW item tagged <sparkle:channel>beta</sparkle:channel>, D7: an item without the tag
+# is a stable release every channel sees; publishing it is a separate act,
+# docs/internal/Releasing.md), release-notes.md (signed only: release-notes-template.md, without
 # the Gatekeeper part when notarized), summary.txt; with $GITHUB_OUTPUT set also dmg, dsyms,
 # checksums, appcast, notes, display (X.Y.Z), label ("X.Y.Z beta N") and signed.
 # Terminal output: one phase per step (scripts/README.md, "Bảng các bước"); a step this mode skips
@@ -82,12 +81,12 @@ source "${${(%):-%x}:A:h:h}/lib/appcast.sh"
 source "${${(%):-%x}:A:h:h}/lib/checksums.sh"
 source "${${(%):-%x}:A:h:h}/lib/swift-tool.sh"
 
-# hdiutil still works but prints a "deprecated, use diskutil image" warning on every call
-# (macOS 27); other lines, including errors, pass through. Revisit if Apple removes it.
+# hdiutil prints a "deprecated, use diskutil image" warning on every call (macOS 27); other lines,
+# including errors, pass through.
 hdiutil() { command hdiutil "$@" 2> >(grep -v 'is deprecated' >&2); }
 
 # A command whose output the live view and agent output show only when it fails; plain output
-# (CI, pipes) streams it as it always did.
+# (CI, pipes) streams it.
 live_quiet() { # command...
   (( DAU_LOG_LIVE || DAU_LOG_AGENT )) || { "$@"; return; }
   local out st=0
@@ -474,11 +473,10 @@ if (( signed )); then
   cp "$base_appcast" "$work/appcast.xml"   # site/appcast.xml of origin/main, checked above
   cp "$dmg" "$work/"
   # -o: generate_appcast otherwise names the file after SUFeedURL. It keeps the items already in
-  # the file (checked with an older item whose DMG was absent) and puts the new one first.
-  # The private key goes in on stdin: no file, no argument (which `ps` would show), no log.
-  # --channel beta tags only the new item (every release this script builds is a beta, D7); items
-  # already in the file keep what they have. The stable release is made by promote-release.sh,
-  # which removes the tag from the item of the last beta.
+  # the file and puts the new one first. The private key goes in on stdin: no file, no argument
+  # (which `ps` would show), no log. --channel beta tags only the new item (every release this
+  # script builds is a beta, D7); promote-release.sh makes the stable release by removing the tag
+  # from the item of the last beta.
   gen_appcast() {
     print -rn -- "$DAU_SPARKLE_PRIVATE_KEY" | "$gen" --ed-key-file - -o "$work/appcast.xml" --channel beta \
       --download-url-prefix "$download_base/$tag/" "$work"
