@@ -134,4 +134,11 @@ extension DauSettings {
         updated.underline = underline
         upsert(updated)
     }
+
+    /// The underline choice of the stored rule for `bundleID`, `fallback` without one; a
+    /// key path to it gives a binding with no closures. Setting it is `setUnderline(_:for:)`.
+    public subscript(underline bundleID: String, fallback fallback: Bool) -> Bool {
+        get { rule(for: bundleID)?.underline ?? fallback }
+        set { setUnderline(newValue, for: bundleID) }
+    }
 }

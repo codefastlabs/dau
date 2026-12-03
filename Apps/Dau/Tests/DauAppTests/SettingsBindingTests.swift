@@ -40,4 +40,22 @@ struct SettingsBindingTests {
         #expect(await readOffMain(binding) == true)
         #expect(await readOffMain(SettingsWindow.uninstallSheetPresented(nil)) == false)
     }
+
+    @Test("an app rule's underline popup: read off the main thread, keeps the rule's source")
+    func appRuleUnderline() async {
+        let suite = "dau.tests.appruleunderline"
+        let defaults = UserDefaults(suiteName: suite) ?? .standard
+        defaults.removePersistentDomain(forName: suite)
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let model = SettingsModel(store: SettingsStore(defaults: defaults, suiteName: suite),
+                                  compatibility: .empty)
+        let rule = AppRule(bundleID: "com.example.editor", underline: true, source: .suggested)
+        model.settings.acceptSuggestion(rule)
+        let binding = AppRuleRow.underline(of: rule, in: model)
+        #expect(await readOffMain(binding) == true)
+        binding.wrappedValue = false
+        #expect(model.settings.rule(for: rule.bundleID) == AppRule(
+            bundleID: "com.example.editor", underline: false, source: .suggested))
+        #expect(await readOffMain(binding) == false)
+    }
 }

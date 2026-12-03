@@ -97,7 +97,7 @@ struct AppRuleRow: View {
     var body: some View {
         let name = AppDirectory.name(for: rule)
         LabeledContent {
-            Picker(selection: underlineBinding) {
+            Picker(selection: Self.underline(of: rule, in: model)) {
                 Text("No Underline").tag(false)
                 Text("Underline").tag(true)
             } label: {
@@ -121,13 +121,14 @@ struct AppRuleRow: View {
         .accessibilityLabel(Text(verbatim: name))
     }
 
-    /// The stored rule keeps its place and source whatever the choice (D13).
-    private var underlineBinding: Binding<Bool> {
-        Binding {
-            (model.settings.rule(for: rule.bundleID) ?? rule).underline
-        } set: { newValue in
-            model.settings.setUnderline(newValue, for: rule.bundleID)
-        }
+}
+
+extension AppRuleRow {
+    /// The popup's selection as a key-path binding (`ReleaseChannelRow.body`). The stored
+    /// rule keeps its place and source whatever the choice (D13).
+    static func underline(of rule: AppRule, in model: SettingsModel) -> Binding<Bool> {
+        @Bindable var model = model
+        return $model.settings[underline: rule.bundleID, fallback: rule.underline]
     }
 }
 
