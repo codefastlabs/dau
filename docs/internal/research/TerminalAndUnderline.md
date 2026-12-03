@@ -1,14 +1,16 @@
 # Gõ trong terminal (Ghostty, xterm.js) và sửa chữ ở chế độ gạch chân
 
-Vì sao thay tại chỗ hỏng trong terminal dựng bằng xterm.js, và vì sao chế độ gạch chân không sửa được dấu cho từ đã gõ. Mọi điều về Ghostty nằm ở [`GhosttyInput.md`](GhosttyInput.md); mục 1 ở đây chỉ tóm tắt. Cơ chế đọc từ mã nguồn, kết quả đo bằng lượt gõ thử có đối chứng Telex của Apple. Quyết định rút ra là D43 (Ô bỏ qua vùng thay chữ); file này không chép lại nó. Người góp mã đọc khi sửa việc gõ trong terminal hoặc chế độ gạch chân.
+Vì sao thay tại chỗ hỏng trong terminal dựng bằng xterm.js, các hướng để nó gõ đúng, và vì sao chế độ gạch chân không sửa được dấu cho từ đã gõ. Mọi điều về Ghostty nằm ở [`GhosttyInput.md`](GhosttyInput.md); mục 1 ở đây chỉ tóm tắt. Cơ chế đọc từ mã nguồn, kết quả đo bằng lượt gõ thử có đối chứng Telex của Apple. Quyết định rút ra là D43 (Ô bỏ qua vùng thay chữ); file này không chép lại nó. Người góp mã đọc khi sửa việc gõ trong terminal hoặc chế độ gạch chân.
 
-## Hiện trạng (12/11/2026, soát lại 22/11/2026)
+## Hiện trạng (12/11/2026, soát lại 22/11/2026 và 03/12/2026)
 
+- **Sau khi Dấu tự chèn ký tự (N3), thay tại chỗ vẫn sai trong xterm.js** (đo 03/12/2026 ở trang thử và ở terminal của VS Code 1.149.0, mục 2). Gốc nằm ở xterm.js: textarea không giữ chữ đã gửi xuống shell, và không có đường nào biến một lần thay thành ký tự xoá. xterm.js nhánh master và bản 6.1 beta trong VS Code vẫn như vậy.
+- **Các hướng để thay tại chỗ đúng** nằm ở mục 2.1. Hướng nào tự nhận ra ô xterm.js trong Dấu cũng chạm một quyết định đã chốt, vì IMK không báo loại phần tử đang focus. Báo lỗi hay góp bản sửa cho xterm.js sửa ở gốc và không chạm quyết định nào. Chưa hướng nào làm đổi D43.
 - **Dấu không xử lý riêng terminal bỏ qua vùng thay (D43, 12/11/2026).** Ở Ghostty và terminal dựng bằng xterm.js, Dấu thay tại chỗ như mọi ô nên chữ ra sai; cách gõ đúng là gạch chân, người dùng tự bật theo app. Ghostty mang nhãn "Đề xuất" (D13). Cách gửi ký tự xoá đã thử ([`docs/internal/history/ResearchLog.md`](../history/ResearchLog.md) mục 4) cùng mã và mô hình của nó (`RangeIgnoreDetector`, `WebHost`, `FakeXtermPage`, `SharedViewTests`) đã bỏ; còn trong git ở commit d916a0d.
 - **Gạch chân đúng ở cả hai loại terminal:** Ghostty ([`GhosttyInput.md`](GhosttyInput.md) mục 2) và terminal tích hợp của VS Code, kể cả trình soạn thảo cùng cửa sổ khi chuyển ô (mục 2, cuối phần đo trên VS Code). Telex của Apple, cũng là gạch chân, đúng ở cả hai.
 - **Vì sao bỏ cách gửi ký tự xoá:** ở Ghostty nó chỉ đúng từ từ thứ hai, thứ ba sau mỗi lần chuyển vào app; lệnh thật thường ngắn, nên trong shell thật dùng hằng ngày gần như luôn sai ([`docs/internal/history/ResearchLog.md`](../history/ResearchLog.md) mục 4). Ở xterm.js nó không bật được vì ký tự xoá lọt vào trình soạn thảo cùng view (cùng mục đó). Tất cả tốn khoảng 2 600 dòng mã và test.
 - **Gạch chân không sửa được dấu cho từ đã chốt** (⌫ về từ cũ, ← vào giữa từ), giống Telex của Apple. Bật gạch chân cho app mà terminal chỉ là một ô (VS Code, Cursor, app Claude) thì mọi ô của app đó mất D20 (mục 3); vì vậy các app này không mang nhãn vì terminal.
-- **Terminal trong app Claude chưa đo.** Theo bundle Claude.app 5.1231.2 (đọc 12/11/2026; bản hiện có 5.11492.5, cùng Electron và Chromium), terminal dùng xterm.js 5.x trong Electron 45.2.1 (Chromium 156) với cùng logic nhập liệu như mục 2. Không đo tự động được vì app Claude là nơi chạy công cụ điều khiển phiên đo.
+- **Terminal trong app Claude chưa đo.** Theo bundle Claude.app 5.1231.2 (đọc 12/11/2026; bản hiện có 5.11492.5, cùng Electron và Chromium), terminal dùng xterm.js 5.x trong Electron 45.2.1 (Chromium 156) với cùng logic nhập liệu như mục 2. Không đo tự động được vì app Claude là nơi chạy công cụ điều khiển phiên đo. Bản 18.19841.1 đọc ngày 03/12/2026 không cho biết bản xterm.js của terminal (mục 2.1).
 
 ## 1. Ghostty
 
@@ -29,10 +31,66 @@ Cơ chế (mã Chromium nhánh main ngày 12/11/2026 và xterm.js 5.5.0, bản t
 - **xterm.js:**
   - `_keyDown` gửi ngay chữ thường, số, dấu câu (mã phím từ 48, một ký tự) rồi chặn mặc định, nên textarea gần như rỗng. Chữ hoa A–Z và phím cách không có `result.key` ở đây, đi tiếp sang `_keyPress`; `_keyPress` gửi chữ mà không chặn mặc định (`cancelEvents` mặc định tắt), nên chữ đó cũng vào textarea.
   - `_inputEvent` chỉ gửi chữ tới giữa keyup và keydown kế (`!ev.composed || !this._keyDownSeen`): chữ có vùng thay tới trước keydown của chính phím đó, nên tới shell, rồi keydown thật gửi thêm phím gốc. Đây là "phím gốc và chữ thay đều tới shell" của cách cũ.
-  - Keydown 229 khi không soạn chữ đi `CompositionHelper._handleAnyTextareaChanges`: nhớ giá trị textarea, sau `setTimeout(0)` gửi `newValue.replace(oldValue, '')`. Phép trừ này chỉ đúng khi chữ mới chèn ở cuối (hoặc đầu) giá trị cũ. Chèn ở giữa thì giá trị cũ không còn là một đoạn liền của giá trị mới, và xterm.js gửi **cả textarea**.
+  - Keydown 229 khi không soạn chữ đi `CompositionHelper._handleAnyTextareaChanges`: nhớ giá trị textarea, sau `setTimeout(0)` so với giá trị mới. Giá trị dài ra thì xterm.js gửi `newValue.replace(oldValue, '')`. Phép trừ này chỉ đúng khi chữ mới chèn ở cuối (hoặc đầu) giá trị cũ. Chèn ở giữa thì giá trị cũ không còn là một đoạn liền của giá trị mới, và xterm.js gửi **cả textarea**. Giá trị ngắn đi thì xterm.js gửi đúng một DEL, dù bao nhiêu ký tự bị bỏ. Giá trị giữ độ dài mà khác chữ thì xterm.js gửi cả giá trị mới.
   - Textarea chỉ được làm rỗng khi Return, ⌃C hay mất focus.
 
-Thay tại chỗ sai ở trang thử (xterm.js 5.5.0 trong Chrome) và ở terminal tích hợp của VS Code: phím gốc và chữ thay đều tới shell ("toôoiís vieêetj dđd "; 12/11/2026, 120 ms, một lượt mỗi ô, Telex của Apple ra đúng). Số đo này có từ trước khi Dấu tự chèn ký tự (N3, 22/11/2026) và chưa đo lại; D43 không đổi theo nó, vì gạch chân là cách gõ đúng ở các ô này. Các cách gửi ký tự xoá đã thử, bảng giả thuyết và các lượt đo của chúng ở [`docs/internal/history/ResearchLog.md`](../history/ResearchLog.md) mục 4.
+Thay tại chỗ sai ở trang thử (xterm.js 5.5.0 trong Chrome) và ở terminal tích hợp của VS Code, trước và sau khi Dấu tự chèn ký tự (N3). Lượt đo ngày 12/11/2026 (120 ms, một lượt mỗi ô, Telex của Apple ra đúng) cho thấy phím gốc và chữ thay đều tới shell ("toôoiís vieêetj dđd "). Các cách gửi ký tự xoá đã thử, bảng giả thuyết và các lượt đo của chúng ở [`docs/internal/history/ResearchLog.md`](../history/ResearchLog.md) mục 4.
+
+Đo lại sau N3 ngày 03/12/2026 (máy M1 Pro, macOS 27.2.1, Dấu bản Release `495145b`, 120 ms, một lượt mỗi ô; `scripts/research/terminal-underline/run.sh t4-xt t5-vsterm t5-vsterm-apple`):
+
+| Ô và phím | Chữ trên dòng lệnh |
+|---|---|
+| Trang thử, xterm.js 5.5.0, Chrome 158; `toois vieetj ddi hocj nhaf nguwowif hoaf⌫f windows ` | "toôoiís vieêetj dđdi hocọcj nhaàf nguưwoơwiờif hoaàòf windows " |
+| Terminal tích hợp của VS Code 1.149.0, xterm.js `^6.1.0-beta.337`; `tooi dungf windows ddeer hoaf⌫f hats vowis banj ↩dduwowngf ddepj vui ver ` | "tooi dungùngf windows dđdeêer hoaàòf hatáts voơwiís banạnj ↩dduwowngf dđdepj vui veẻr " |
+| Cùng ô VS Code, Telex của Apple (đối chứng) | "tôi dùng ưindows để hof hát với bạn ↩đường đẹp vui vẻ ": đúng tiếng Việt, chỉ khác Dấu ở từ tiếng Anh (D4) và ở ⌫ (D32) |
+
+- Ở trang thử, mỗi lần thay vẫn gửi cho shell chữ thay rồi tới phím gốc, như lượt 12/11. N3 không đổi đường của phím thay chữ, nên kết quả này khớp với cơ chế ở trên.
+- Một số chữ thay tới shell không phải phần đúng của âm tiết: phím s của "toois" và "vowis" gửi "í" thay cho "ối" và "ới". Dữ liệu xterm.js gửi đi chính là chữ trong lời gọi `insertText`, nên Dấu đã gửi "í". Giả thuyết là Dấu đọc chữ của textarea ở lần kiểm lệch vị trí (D11), mà textarea không giữ chữ đã gõ, nên engine làm việc trên một từ sai. Chưa kiểm, vì bản Release không ghi log theo phím (D8).
+- Ở VS Code, nhiều lần thay không tới shell: cả từ "tooi" và "dduwowngf" ra đúng như phím gõ, còn "ddeer" thiếu "ể". Có ba giả thuyết chưa phân biệt được. Một là Dấu không gửi lần thay vì từ engine thấy đã sai. Hai là Blink bỏ lần thay vì vùng thay bắt đầu sau hết chữ của textarea. Ba là xterm.js 6 bỏ sự kiện `input` của lần thay. Lượt đo bằng bản Debug, có log vị trí của từng lần thay, phân biệt được giả thuyết một với hai giả thuyết còn lại. Không hướng nào ở mục 2.1 phụ thuộc vào kết quả đó, nên lượt đo này chỉ cần khi viết báo lỗi hay bản sửa cho xterm.js.
+
+D43 không đổi theo các số đo này, vì gạch chân là cách gõ đúng ở các ô đó. Các hướng để thay tại chỗ đúng trong xterm.js nằm ở mục 2.1.
+
+### 2.1 Các hướng để thay tại chỗ đúng trong xterm.js (xét ngày 03/12/2026)
+
+Gốc của lỗi nằm ở xterm.js. xterm.js coi textarea là đường dẫn chữ xuống shell chứ không phải một ô giữ chữ: chữ đã gửi không nằm lại trong textarea, và không có đường nào biến một lần thay thành ký tự xoá cho shell. Theo mã Chromium nhánh main (`1f0e25ec`), lần thay tới trang như một lần chèn thường. Sự kiện `beforeinput` và `input` mang inputType `insertText`, `getTargetRanges()` rỗng với textarea, và không có sự kiện soạn chữ nào. Trang vì thế chỉ biết chữ nào bị thay khi so giá trị của textarea trước và sau lần chèn. Sau lần thay, Chromium còn gửi keydown thật của chính phím đó (mục 2), nên xterm.js gửi thêm phím gốc.
+
+xterm.js nhánh master (`196f7bca`, 27/11/2026) và bản 6.1.0-beta.337 trong VS Code 1.149.0 vẫn giữ nguyên các điểm trên so với 5.5.0. Mã không có trình nghe `beforeinput`, không xử lý `insertReplacementText` và không đọc `getTargetRanges()`. IMK cũng không cho bộ gõ biết phần tử đang focus là loại gì. Không phương thức nào của `IMKTextInput` báo loại phần tử. Chromium biết textarea hay contenteditable nhưng chỉ dùng điều đó cho ô mật khẩu (không trả input context), Touch Bar và kiểm chính tả của chính nó.
+
+| Hướng | Quyết định bị chạm | Chi phí | Chỗ còn sai | Bằng chứng |
+|---|---|---|---|---|
+| 1. Giữ D43, người dùng tự bật gạch chân cho app | Không | Không có | Chưa bật thì terminal sai. Đã bật thì mọi ô khác của app (trình soạn thảo, ô chat) mất D20. | Gạch chân đúng ở terminal của VS Code, kể cả khi chuyển sang trình soạn thảo (mục 2). |
+| 2. Dấu nhận ra ô xterm.js rồi gửi ký tự xoá | D43 và mục "Đã cân nhắc và loại bỏ" | Lớn: cách cũ tốn khoảng 2 600 dòng mã và test | Ký tự xoá lọt vào trình soạn thảo cùng view. Một, hai từ đầu sai trước khi Dấu nhận ra ô. | Đã đo rồi bỏ ([`ResearchLog.md`](../history/ResearchLog.md) mục 4). |
+| 3. Dấu nhận ra ô xterm.js rồi tự gạch chân riêng ô đó | D13, D43 và mục "Đã cân nhắc và loại bỏ" (tự nhận ra ô rồi tự gạch chân ô đó) | Vừa: dựng lại khâu nhận ra ô | IMK không báo loại phần tử, nên Dấu chỉ nhận ra ô theo hành vi. Từ đầu sau mỗi lần vào terminal vẫn sai. Nhận nhầm một ô trống của trình soạn thảo thì ô đó mất D20 cho tới khi Dấu bỏ kết luận. | Suy từ mã, chưa đo. |
+| 4. Xin quyền Trợ năng để biết phần tử đang focus là textarea của xterm.js | N4 (Dấu không xin quyền Trợ năng) | Lớn: thêm bước xin quyền và theo dõi focus | Chưa kiểm Chromium có đưa lớp CSS của phần tử qua API trợ năng hay không. | Chưa đọc mã. |
+| 5. Góp bản sửa để xterm.js làm theo lần thay | Không | Lớn, ở dự án khác. Người bảo trì xterm.js phải nhận, và mỗi app chỉ có bản sửa khi nâng xterm.js. | Như hướng 1 cho tới khi app nâng xterm.js. | Chưa ai đề xuất cách này với xterm.js (ý dưới). |
+| 6. Báo lỗi cho xterm.js kèm số đo, không viết bản sửa | Không | Nhỏ | Như hướng 1 cho tới khi xterm.js sửa. | Các issue cùng triệu chứng còn mở và chưa có trả lời của người bảo trì (ý dưới). |
+
+Hướng 2, 3 và 4 đều phải nhận ra ô xterm.js, và mỗi hướng chạm một quyết định đã chốt vì đúng khó khăn đó. Hướng 5 và 6 sửa ở gốc và không chạm quyết định nào. Chưa hướng nào làm đổi D43.
+
+Bản sửa phía xterm.js (hướng 5) phải làm hai việc. Hai việc này suy từ mã, chưa thử:
+
+- xterm.js giữ trong textarea phần chữ đã gửi xuống shell từ lần làm rỗng gần nhất (Return, ⌃C, mất focus). Khi đó vùng thay mà bộ gõ tính từ `selectedRange` có chữ để thay. Sau mỗi sự kiện `input`, xterm.js so giá trị mới với giá trị cũ theo phần đầu chung, gửi một DEL cho mỗi ký tự bị bỏ rồi gửi phần đuôi mới. Nhánh "giá trị ngắn đi" hiện nay chỉ gửi một DEL, nên nhánh đó cũng phải sửa.
+- xterm.js không gửi phím gốc của phím mà bộ gõ đã xử lý. Lần thay tới trước keydown của cùng phím, lúc `_keyDownSeen` còn sai, nên xterm.js nhận ra được lần chèn đó và bỏ chữ của keydown liền sau.
+
+Khi textarea giữ đúng chữ đã gửi, lần đọc của D11 và D20 thấy đúng chữ đó, nên theo mã Dấu không cần đổi gì. Điều này chưa thử.
+
+Tình trạng phía xterm.js:
+
+- Issue cùng triệu chứng, tức chữ cũ không bị xoá khi chữ mới thay nó, đều còn mở. [#6078](https://github.com/xtermjs/xterm.js/issues/6078) nêu giữ phím để chọn chữ có dấu, đọc chính tả và tự sửa trên Android; một người ngoài nhóm bảo trì đề xuất so phần đầu chung rồi gửi DEL, chưa có trả lời. [#6289](https://github.com/xtermjs/xterm.js/issues/6289) là bàn phím Android thay chữ mà thiếu DEL. [#4385](https://github.com/xtermjs/xterm.js/issues/4385) là giữ phím trên macOS ra chữ lặp; VS Code dẫn về đó từ [microsoft/vscode#172536](https://github.com/microsoft/vscode/issues/172536). Cách macOS gửi chữ của bảng giữ phím chưa đọc, nên chưa biết #4385 có cùng gốc với lỗi của Dấu không.
+- Cách duy nhất người bảo trì xterm.js đã nêu là giả lập sự kiện soạn chữ từ `insertText` và `insertReplacementText` cho tiếng Hàn trên WebKit ([PR #5704](https://github.com/xtermjs/xterm.js/pull/5704)). Cách này không xoá được chữ đã gửi xuống shell, nên không sửa được lỗi của Dấu.
+- [PR #6243](https://github.com/xtermjs/xterm.js/pull/6243) sửa đọc chính tả bị đóng vì gây lỗi ở chế độ trình đọc màn hình và phím mũi tên trên iOS. Bản sửa giữ chữ trong textarea chạm đúng các phần đó.
+- Không tìm thấy issue nào của xterm.js về bộ gõ tiếng Việt. [microsoft/vscode#334414](https://github.com/microsoft/vscode/issues/334414) báo Telex của Apple làm con trỏ nhảy trong terminal của VS Code; issue còn mở, chưa có trả lời.
+
+Bản xterm.js trong các app, theo nguồn công khai hoặc bản đã cài (03/12/2026):
+
+| App | xterm.js |
+|---|---|
+| VS Code 1.149.0 | 6.1.0-beta.337 |
+| Cursor 3.32.25 | 6.1.0-beta.304 (đọc từ bản đã cài) |
+| Wave 0.14.5 | 6.0.0 |
+| Tabby 1.0.238 | 5.5.0 |
+| Hyper 3.4.1 | 4.19.0 |
+| App Claude 18.19841.1 | chưa xác định: mã trong `app.asar` là bản 6.0.0 hoặc cũ hơn, còn terminal có thể nạp mã từ chỗ khác |
 
 Gạch chân trong VS Code (12/11/2026, bộ gõ Debug 2122e53, 120 ms, một lượt mỗi ô; `scripts/research/terminal-underline/run.sh 't6-*'`; cùng chuỗi phím với lượt xác nhận `WebHost`; gạch chân ép cho cả app, như khi người dùng bật theo D13):
 
@@ -76,7 +134,8 @@ Sublime Text tự vẽ chữ nhưng trả đúng vị trí con trỏ và chữ t
 ## Giới hạn
 
 - Một máy, một lượt mỗi ô, phím gửi bằng script, 120 ms giữa hai phím. Trang thử dùng xterm.js 5.5.0.
-- App Claude và Cursor chưa đo; terminal tích hợp của VS Code và việc chuyển ô ở VS Code đo một lượt (mục 2). Bản xterm.js trong app Claude là 5.x, cùng logic nhập liệu như trang thử, nhưng chưa xác định bản cụ thể.
+- App Claude và Cursor chưa đo. Terminal tích hợp của VS Code đo một lượt ở mỗi lần đo (12/11 và 03/12/2026), việc chuyển ô ở VS Code đo một lượt (mục 2). Bản xterm.js trong app Claude chưa xác định (mục 2.1).
+- Hướng 5 của mục 2.1 chỉ là suy từ mã xterm.js và Chromium, chưa dựng thử.
 - Script gửi phím tuần tự: nhả phím trước rồi mới nhấn phím sau. Người gõ nhanh hay nhấn phím sau trước khi nhả phím trước. Khi đó `_keyDownSeen` của xterm.js còn đúng lúc chữ có vùng thay tới, nên theo mã `_inputEvent` bỏ chữ đó. Chưa mô hình, chưa đo.
 
 ## Phương pháp và bản mã đã đọc
@@ -87,6 +146,7 @@ Sublime Text tự vẽ chữ nhưng trả đúng vị trí con trỏ và chữ t
   - Ghostty: [`GhosttyInput.md`](GhosttyInput.md) mục "Phương pháp và bản mã đã đọc".
   - Claude.app 4.23118.1 (`com.anthropic.claudefordesktop`): chỉ grep và cắt byte trong `ion-dist.asar` của bundle, không giải nén.
   - Chromium: nhánh main, tải ngày 10/11/2026: content/app_shim_remote_cocoa/render_widget_host_view_cocoa.mm, third_party/blink/renderer/core/editing/ime/input_method_controller.cc, third_party/blink/renderer/core/exported/web_input_method_controller_impl.cc, third_party/blink/renderer/core/editing/commands/typing_command.cc, third_party/blink/renderer/core/editing/editing_utilities.cc. Tải thêm ngày 12/11/2026 (chẩn đoán chữ dồn): third_party/blink/renderer/core/editing/plain_text_range.cc, third_party/blink/renderer/core/html/forms/text_control_element.cc, third_party/blink/renderer/core/events/input_event.cc, third_party/blink/renderer/core/editing/editor.cc, content/renderer/render_frame_impl.cc, content/browser/renderer_host/render_widget_host_view_mac.mm. https://chromium.googlesource.com/chromium/src/
+  - Đọc thêm ngày 03/12/2026 (mục 2.1): Chromium nhánh main `1f0e25ec`, gồm third_party/blink/renderer/core/exported/web_input_method_controller_impl.cc, core/editing/ime/input_method_controller.cc, core/editing/editing_utilities.cc, core/editing/commands/editing_commands_utilities.cc, core/events/input_event.cc và content/app_shim_remote_cocoa/render_widget_host_view_cocoa.mm. xterm.js nhánh master `196f7bca` (27/11/2026), so với tag 5.5.0. Header SDK `IMKInputSession.h` và `TextServices.h` của macOS. Bản xterm.js của từng app đọc từ `pnpm-lock.yaml`, `yarn.lock`, `package-lock.json` của bản phát hành, từ npm và từ bản đã cài.
   - xterm.js: master, bản 6.0.0 (src/browser/input/CompositionHelper.ts, src/browser/CoreBrowserTerminal.ts); tag 5.5.0, commit 9ba6c00a195c95fcf8292a2b9084d91450e5daae, bản trang thử nạp (src/browser/Terminal.ts, src/browser/input/CompositionHelper.ts, src/common/input/Keyboard.ts). https://github.com/xtermjs/xterm.js
 - Tài liệu Apple:
   - `insertText(_:replacementRange:)`: https://developer.apple.com/documentation/appkit/nstextinputclient/inserttext(_:replacementrange:)

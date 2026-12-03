@@ -9,6 +9,7 @@ M7 (Phát hành) và M8 (Website) đóng ngày 01/12/2026; tóm tắt ở đầu
 ## Việc tiếp theo
 
 - Chờ người bảo trì: làm tiếp hay bỏ hướng gạch chân mặc định cho Ghostty (đổi D13; [`GhosttyInput.md`](research/GhosttyInput.md) mục 5, hướng 2). Hướng này đã được chọn ngày 02/12/2026 rồi dừng trước khi sửa artboard "Ứng dụng". `Decisions.md`, canvas và mã chưa đổi.
+- Chờ người bảo trì: có báo lỗi hay góp bản sửa cho xterm.js không, để thay tại chỗ đúng trong terminal của VS Code, Cursor và app Claude ([`TerminalAndUnderline.md`](research/TerminalAndUnderline.md) mục 2.1, hướng 5 và 6). Các hướng sửa trong Dấu đều chạm một quyết định đã chốt.
 - Ở tag beta kế tiếp, đọc log CI của `scripts/release/build-release.sh`. Chế độ ký (Personal Team, Developer ID) lần đầu chạy theo các bước của `log.sh` ở đó; bản không ký đã chạy đạt (commit `33b5605`).
 - Bốn ô chữ trong app để sang bản beta sau: câu gợi ý của D20, câu thay cho "[Phím tắt hệ thống]", nhãn trợ năng của sidebar và onboarding, "Enter" hay "Return".
 - Tài liệu trong `docs/internal/research/` và `docs/internal/history/` chưa viết lại theo D44.
