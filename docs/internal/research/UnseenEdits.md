@@ -8,7 +8,7 @@ Trang này phân tích vì sao Dấu đưa chữ đã xoá trở lại trong Ter
 - **Phím không tới bộ gõ trong Terminal.** Đã đo ⌫, ⌃W, ⌃U, ←, →, ↑ và ⇥ ở 120 ms: không phím nào tới bộ gõ. Bốn phím đầu làm Dấu ra sai ("hâ" thay cho "h", "chào ânh" thay cho "chào anh", "nh" thay cho "anh"); ← cho chữ đúng nhờ cách Terminal áp vùng thay. Ba phím sau không làm sai, vì chữ chúng để lại không trùng trạng thái cũ nào (mục 1).
 - **Không tín hiệu nào trong một phím tách được hai trường hợp.** Hỏi lại `selectedRange` trong lúc `handle` chạy không thấy câu trả lời đổi ở Terminal (cả khi Terminal chậm thật), Chrome lẫn Firefox. Hình dạng chữ cũng không tách được: Firefox khi trang bận trả đúng dạng chữ mà ⌫ không thấy để lại ở 17/19 phím chậm thật, và ở 26/27 khi đo lại (mục 3.3). Bộ đếm phím của hệ thống đọc được nhưng cập nhật trễ, còn sự kiện nhả phím không tới bộ gõ (mục 2).
 - **Đề xuất cho D11** (mục 3): ở nhịp người, chữ trước câu trả lời mà là phần đầu của chữ Dấu đã gõ chỉ chứng minh app chậm khi client đã đưa cho bộ gõ một ⌫ hay một phím di chuyển trong lần kích hoạt đó. Terminal không bao giờ đưa các phím ấy, nên câu trả lời của nó đứng và Dấu dựng lại từ chữ thật.
-- **Luật đã đo bằng một bản Debug tạm và chưa dùng được như đang viết** (mục 3.3). Bốn ô Terminal đúng 12/12. Firefox khi trang bận sai 2/2 lượt (8 và 5 từ), trong khi không có luật thì đúng 3/3. Firefox cũng trả lời chậm theo dạng phần đầu khi trang rảnh, ở nhịp người (3 phím trong 1/6 lượt), nên cái giá không chỉ ở trang bận. Sau một ⌫, Firefox đúng 3/3. Đề xuất chờ người bảo trì chọn hướng; `Decisions.md` và mã chưa đổi.
+- **Luật đã đo bằng một bản Debug tạm và chưa dùng được như đang viết** (mục 3.3). Bốn ô Terminal đúng 12/12. Trong bốn trình duyệt đã đo (Firefox, Chrome, Edge, Safari), luật chỉ làm Firefox sai: trang bận, nhịp người, trước ⌫ đầu tiên của lần kích hoạt, sai 5/5 lượt, trong khi D11 hiện tại đúng 6/6. Firefox cũng có lúc trả lời chậm theo dạng phần đầu khi trang rảnh (3 phím trong 1/9 lượt). Sau một ⌫, Firefox có luật đúng 6/6. Chrome và Edge trả dạng (b), Safari không trả lời chậm ở phím nào, nên ở ba trình duyệt này luật không từ chối phép chứng minh nào. Đề xuất chờ người bảo trì chọn hướng; `Decisions.md` và mã chưa đổi.
 
 ## 1. Phím sửa dòng lệnh mà không tới bộ gõ
 
@@ -71,11 +71,12 @@ Kết luận: trong một phím, câu trả lời của app chậm và câu tr�
 
 | Trường hợp | Số đo hay ví dụ | Dạng câu trả lời | Hôm nay | Theo luật đề xuất |
 |---|---|---|---|---|
-| Chrome, Edge, app Electron khi trang bận, nhịp người | `std`, 120 ms, 3/3 | (b), không phải phần đầu | `late`, đúng | không đổi |
+| Chrome, Edge, app Electron khi trang bận, nhịp người | `std`, 120 ms, 3/3; Chrome và Edge 6 lượt mỗi trình duyệt (mục 3.3) | (b), không phải phần đầu | `late`, đúng | không đổi; đo: không phép chứng minh nào bị từ chối |
+| Safari khi trang bận, nhịp người | 7 lượt `std` (mục 3.3) | không trả lời chậm | đúng | không đổi |
 | App thiếu một phép thay, nhịp người | 2/19 phím Firefox; Chrome theo mã nguồn | (a), không phải phần đầu | `late`, đúng | không đổi |
-| Bộ đệm Chromium trả giữa hai lần cập nhật (dạng thiếu đơn vị cuối) | không gặp trong 3 lượt Chrome | phần đầu | `late` | trước ⌫ đầu tiên: câu trả lời đứng; cần đo sau khi làm |
-| Firefox khi trang bận, nhịp người | 17/19 phím, `std`, 120 ms; đo lại 26/27 (mục 3.3) | (a), phần đầu | `late`, đúng 6/6 (có và không có ⌫) | sau ⌫: không đổi, đúng 3/3; trước ⌫: dựng lại, sai 2/2 lượt (8 và 5 từ) |
-| Firefox khi trang rảnh, nhịp người (80 ± 30 ms) | 3 phím trong 1/6 lượt `std` (mục 3.3) | (a), phần đầu | `late`, đúng | trước ⌫: dựng lại từ chữ cũ như khi trang bận; không gặp trong 3 lượt có luật |
+| Bộ đệm Chromium trả giữa hai lần cập nhật (dạng thiếu đơn vị cuối) | không gặp trong 3 lượt Chrome, rồi trong 6 lượt Chrome và 6 lượt Edge (mục 3.3) | phần đầu | `late` | trước ⌫ đầu tiên: dựng lại từ chữ thật; chưa gặp |
+| Firefox khi trang bận, nhịp người | 17/19 phím, `std`, 120 ms; đo lại 26/27 (mục 3.3) | (a), phần đầu | `late`, đúng 10/10 (có và không có ⌫) | sau ⌫: không đổi, đúng 6/6; trước ⌫: dựng lại, sai 5/5 lượt (3–8 từ mỗi lượt) |
+| Firefox khi trang rảnh, nhịp người (80 ± 30 ms) | 3 phím trong 1/9 lượt `std` (mục 3.3) | (a), phần đầu | `late`, đúng | trước ⌫: dựng lại từ chữ cũ như khi trang bận; không gặp trong 3 lượt có luật |
 | Loạt phím dồn (Chrome, VS Code, Firefox, Terminal; `late_same`, `late_burst`) | `Compatibility.md` mục 5.2, 5.3, 5.5 | mọi dạng | như D11 | không đổi |
 | Đầu văn bản trong loạt phím dồn | D11, ý "Ở đầu văn bản" | không cần chữ của app | như D11 | không đổi |
 | Ô chỉ giữ từ trước con trỏ (Cursor) | `MonacoInput.md` mục 6 | (b) ở bộ đệm Chromium | như D11 | không đổi với dạng (b); dạng (a) phần đầu trước ⌫ đầu tiên: câu trả lời đứng; cần đo Cursor ở nhịp người sau khi làm |
@@ -115,9 +116,26 @@ Luật sửa được Terminal khi phím bị từ chối được dựng lại 
 
 Lệnh: `scripts/research/terminal-unseen-keys/run.sh --runs 3 bksp ctrlw ctrlu left`; Firefox: `scripts/selftest/typing/run.sh --cgevent --keys "$(scripts/selftest/load/run.sh --text std --print keys)" --expect "$(scripts/selftest/load/run.sh --text std --print expect)" firefox` với `--delay 120 --busy 300:1000` cho (a) và (b), `--delay 80 --jitter 30 --word-pause 250` cho (c).
 
+#### Bốn trình duyệt
+
+Đo ngày 03/12/2026, 16:47–17:12, máy M1 Pro, macOS 27.2.1, Firefox 161.0, Chrome 158.0.8127.107, Edge 157.0.4341.60 và Safari 27.2. Bản Debug của cây làm việc trên `aebb95b` có cùng luật tạm như bảng trên (phím bị từ chối đi đường dựng lại), không commit. Ở lượt luật tắt, bản đo chạy thêm phép chứng minh như khi luật bật, chỉ để ghi log, nên log ghi cả những phím mà luật sẽ từ chối. Lần chạy thêm đó không gọi vào app (N3). Mỗi trình duyệt chạy trọn rồi mới sang trình duyệt sau. Trong một trình duyệt, ba vòng xen kẽ trang bận có luật, trang bận không có luật và trang rảnh không có luật. Sau đó là một lượt phím dồn. Firefox có thêm câu có ⌫. Firefox Nightly cũng có trên máy nhưng script gõ thử không hỗ trợ; nó dùng cùng engine Gecko với Firefox.
+
+| Trình duyệt | Trang bận, 120 ms, câu `std` | Trang bận, câu có "nayy⌫" | Trang rảnh, 80 ± 30 ms, nghỉ 250 ms sau dấu cách | Phím dồn 10 ms, trang bận |
+|---|---|---|---|---|
+| Firefox | D11 hiện tại đúng 3/3. Có 21 phép chứng minh qua, luật sẽ từ chối 19. Có luật: sai 3/3, với 6, khoảng 8 (hai từ dính nhau) và 3 từ sai, thêm chữ thừa ở cuối câu; 5, 8 và 2 phím bị từ chối. | có luật đúng 3/3, D11 hiện tại đúng 1/1; không phím nào bị từ chối | D11 hiện tại đúng 3/3; không phím nào trả lời chậm | có luật đúng 1/1; 10 phép chứng minh, luật không áp |
+| Chrome | cả hai đúng 3/3; 7 phép chứng minh, không phím nào bị hay sẽ bị từ chối | không đo (luật không động tới phím nào ở trang bận) | đúng 3/3; không phím nào trả lời chậm | có luật đúng 1/1; 11 phép chứng minh, luật không áp |
+| Edge | cả hai đúng 3/3; 8 phép chứng minh, không phím nào bị hay sẽ bị từ chối | không đo (như Chrome) | đúng 3/3; không phím nào trả lời chậm | có luật đúng 1/1; 14 phép chứng minh, luật không áp |
+| Safari | cả hai đúng 3/3; không phím nào trả lời chậm | không đo (như Chrome) | đúng 3/3; không phím nào trả lời chậm | có luật đúng 1/1; không phím nào trả lời chậm |
+
+Ở phím dồn, luật không áp ở phím nào, vì mọi phím đều thuộc loạt phím dồn. Ở Chrome, Edge và Safari, lượt có luật và lượt không có luật đi cùng một đường ở mọi phím, nên các ô khác của ba trình duyệt này không cần lượt có luật.
+
+Kết luận: trong bốn trình duyệt, chỉ Firefox trả lời chậm theo dạng phần đầu, và luật chỉ làm Firefox sai. Ca sai là trang bận, nhịp người, trước ⌫ hay phím di chuyển đầu tiên của lần kích hoạt; gộp với lượt đầu, Firefox sai 5/5 lượt có luật và đúng 6/6 lượt không có luật ở ô đó. Khi trang rảnh, Firefox trả lời chậm theo dạng phần đầu ở 1/9 lượt.
+
+Lệnh của mỗi ô: như Firefox ở trên, đổi tên app (`chrome`, `edge`, `safari`), với `--delay 10 --busy 300:1000` cho phím dồn.
+
 ### 3.4 Khi làm
 
 - Composer ghi cho client hiện tại việc đã nhận một ⌫ hay một phím di chuyển (`KeyRoute.move`), xoá khi kích hoạt lại. `CursorTracker.prove` nhận cờ đó và từ chối ứng viên dạng phần đầu ở phím không thuộc loạt phím dồn, với một lý do từ chối mới để bản Debug ghi được. Phép kiểm `late_guess` trong `InPlaceComposer.replaceIfLate` theo cùng luật.
 - Test đơn vị dựng đúng trạng thái của Dấu ở các ca đã đo: bốn ô Terminal của mục 1 và một ca Firefox trang bận trước và sau ⌫.
 - Phím bị từ chối đi đường "Dựng lại khi lệch" (`resync`), cả ở lần thay đầu của từ; thay tại câu trả lời thì sai (mục 3.3).
-- Đo lại: Chrome trang bận với câu `std` và biến thể có ⌫, Terminal 30 và 20 ms, Cursor ở nhịp người. Terminal ở nhịp người và Firefox đã đo ở mục 3.3.
+- Đo lại: Terminal 30 và 20 ms, Cursor ở nhịp người. Terminal ở nhịp người và bốn trình duyệt đã đo ở mục 3.3.
