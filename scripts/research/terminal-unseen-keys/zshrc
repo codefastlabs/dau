@@ -1,0 +1,11 @@
+# The shell of scripts/research/terminal-unseen-keys/run.sh: zsh with no plugins, one
+# history entry for ↑, one file for Tab, a short prompt. Nothing is saved.
+unsetopt beep
+HISTFILE=
+HISTSIZE=20
+SAVEHIST=0
+PS1='$ '
+RPS1=
+bindkey -e
+cd "$ZDOTDIR/files"
+print -s 'echo xin chào'

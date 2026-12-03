@@ -3,7 +3,8 @@
 // (docs/internal/Compatibility.md 5.5).
 //
 // Usage: key-sender --keys STRING --delay MS --jitter MS --word-pause MS [--trace FILE] [--dry-run]
-//   Characters: a-z A-Z 0-9 space , . ? ! ' - ; : / ( ) "  and the marks ⌫ ← ⇱ (⇧⌥←) ↩.
+//   Characters: a-z A-Z 0-9 space , . ? ! ' - ; : / ( ) "  and the marks ⌫ ← ⇱ (⇧⌥←) ↩, and for
+//   the terminal only (run.sh checks): ⇥ Tab, ↑ up arrow, → right arrow, ␗ ⌃W, ␕ ⌃U.
 //   ⇄ and any other character: exit 64, nothing posted.
 //   --trace writes the measured gap between two posted keys to FILE, in ms, one per line.
 //   --dry-run prints key code, flags and planned offset per key and posts nothing.
@@ -50,6 +51,11 @@ func key(for character: Character) -> Key? {
     case "←": return Key(code: kVK_LeftArrow, flags: [], character: nil)
     case "⇱": return Key(code: kVK_LeftArrow, flags: [.maskShift, .maskAlternate], character: nil)
     case "↩": return Key(code: kVK_Return, flags: [], character: nil)
+    case "⇥": return Key(code: kVK_Tab, flags: [], character: nil)
+    case "↑": return Key(code: kVK_UpArrow, flags: [], character: nil)
+    case "→": return Key(code: kVK_RightArrow, flags: [], character: nil)
+    case "␗": return Key(code: kVK_ANSI_W, flags: .maskControl, character: nil)
+    case "␕": return Key(code: kVK_ANSI_U, flags: .maskControl, character: nil)
     default: break
     }
     let text = String(character)

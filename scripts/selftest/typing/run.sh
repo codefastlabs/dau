@@ -60,6 +60,14 @@
 #                     reacts to the notification, not a real switch
 #                     (docs/internal/Architecture.md, "Đổi nguồn đầu vào không qua
 #                     `activateServer`"). Example (D20): --keys "hoc ⌫j " --expect "học "
+#                     Five more marks, terminal only and sent as CGEvents only: ⇥ Tab, ↑
+#                     the up arrow, → the right arrow, ␗ ⌃W, ␕ ⌃U (keys a shell's line
+#                     editor acts on; docs/internal/research/UnseenEdits.md).
+#   --terminal-command CMD
+#                     terminal only: the window runs CMD (Terminal's `do script`) instead of
+#                     just showing the default shell's prompt, so a run can use a shell set
+#                     up for it (scripts/research/terminal-unseen-keys/run.sh). CMD should
+#                     `exec` that shell, so closing the window asks nothing.
 #   --expect "…"      expected text (default: what the sample sentence must give). With --keys
 #                     and no --expect there is no answer: the text read back is printed, with no
 #                     verdict (neither ✓ nor ✗), and the exit status is 0 unless the run stopped.
@@ -316,6 +324,7 @@ SETTLE_MS=800
 SENDER=auto
 BUSY=""
 DOC_FILE=""
+TERMINAL_COMMAND=""
 FORCE_KEY=DauDebugForceUnderline
 APPS=()
 # Prints the whole leading comment block.
@@ -339,6 +348,7 @@ while [[ $# -gt 0 ]]; do
     --cgevent) SENDER=cgevent; shift ;;
     --busy) BUSY="${2:?--busy cần MS:PERIOD, ví dụ 300:1000}"; shift 2 ;;
     --doc-file) DOC_FILE="${2:?--doc-file cần đường dẫn file}"; shift 2 ;;
+    --terminal-command) TERMINAL_COMMAND="${2:?--terminal-command cần một lệnh}"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
     all) APPS+=(safari chrome vscode terminal); shift ;;
     safari|chrome|vscode|terminal|edge|firefox|notes|mail|cursor|cursoragents|cursorchat|vscodefile|sublime|zed|xcode|antigravity|obsidian|notion|ghostty|ghosttyvim|xterm|tiptap|vscodeterm|vscodeswitch|webstorm|webstormterm|telegram|gdocs|gdocssafari|wordweb) APPS+=("$1"); shift ;;
@@ -387,6 +397,10 @@ if [[ "$KEYS" == *↩* ]]; then
   for app in "${APPS[@]}"; do
     [[ $app == (ghostty|xterm|vscodeterm|vscodeswitch|webstormterm) ]] || log_die 2 "↩ (Return) chỉ dùng với ghostty, xterm, vscodeterm, vscodeswitch và webstormterm, không với $app"
   done
+fi
+if [[ "$KEYS" == *[⇥↑→␗␕]* || -n "$TERMINAL_COMMAND" ]]; then
+  [[ "${APPS[*]}" == terminal ]] || log_die 2 "⇥ ↑ → ␗ ␕ và --terminal-command chỉ dùng với terminal (một mình), không với ${APPS[*]}"
+  [[ "$SENDER" == cgevent || "$KEYS" != *[⇥↑→␗␕]* ]] || log_die 2 "⇥ ↑ → ␗ ␕ chỉ gửi được bằng CGEvent (--delay 1 trở lên, không ⇄)"
 fi
 WEBDOC_APPS=(${(M)APPS:#(gdocs|gdocssafari|wordweb)})
 if (( ${#WEBDOC_APPS} )); then
@@ -2147,6 +2161,21 @@ run_terminal() {
   [[ -n "$win" ]] || win="$(osascript -e 'tell application "Terminal"' -e 'activate' -e 'do script ""' \
     -e 'return id of front window' -e 'end tell')" \
     || { no_result "Terminal không mở được cửa sổ mới (do script lỗi, quyền Automation?)"; return 0; }
+  if [[ -n "$TERMINAL_COMMAND" ]]; then
+    # Wait for the default shell first: a command typed before it reads input is lost.
+    local shown
+    shown="$(wait_settled 8 3 terminal_text "$win")"
+    osascript - "$TERMINAL_COMMAND" "$win" <<'OSA' >/dev/null \
+      || { no_result "Terminal không chạy được --terminal-command (do script lỗi)"; return 0; }
+on run argv
+  tell application "Terminal" to do script (item 1 of argv) in window id ((item 2 of argv) as integer)
+end run
+OSA
+    # The command's shell is up once the window shows more than before and stops changing.
+    terminal_changed() { [[ "$(terminal_text "$win")" != "$shown" ]]; }
+    wait_until 8 terminal_changed \
+      || { no_result "cửa sổ Terminal không đổi sau --terminal-command trong 8 giây"; return 0; }
+  fi
   # Wait for the shell prompt: keys sent before the shell is ready (a slow zsh theme
   # takes ~3 s) are lost and never reach the input method. Ready: the window shows some
   # text and it stays the same on 3 reads (a theme may redraw its prompt). Not settled in
