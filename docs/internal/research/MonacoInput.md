@@ -177,7 +177,7 @@ Khi về, câu trả lời được xử lý như mọi câu trả lời khác v
 - Câu trả lời bằng L: app đúng giờ, Dấu không đọc.
 - Câu trả lời khác L: Dấu đọc một lần. Nếu (a, R) khớp chữ ô giữ của một trạng thái sau một trong các thao tác gần nhất, Dấu coi là app chậm và thay ở (L − k, k). Có hai dạng khớp: dạng (a) là đúng trạng thái đó; dạng (b) là trạng thái đó cộng ký tự Dấu chèn tại con trỏ mới nhất sau nó (bộ đệm Chromium, mục 3). Giới hạn số thao tác như D11. Mọi thao tác xoá ở giữa phải biết chữ bị xoá.
 - R kết thúc bằng toàn bộ chữ Dấu đã gõ của từ đang gõ, nhưng phần đứng trước khác dự đoán: đó là trạng thái hiện tại, với ranh giới từ khác luật mặc định (mục 6.7). Dấu neo lại L bằng a và phần đứng trước theo R, rồi thay ở (L − k, k).
-- Không khớp và không cho thấy hệ văn bản: giữa từ là lệch (D11: dựng lại khi phím trước cách đủ 50 ms, nếu không thì reset). Ở đầu từ, khi phím trước cách đủ 50 ms, Dấu neo lại theo mục 6.3; khi phím dồn, Dấu giữ L, vì người dùng không kịp làm gì mà IMK không báo.
+- Không khớp và không cho thấy hệ văn bản: giữa từ là lệch (D11: dựng lại khi phím trước cách đủ 50 ms, nếu không thì reset). Ở đầu từ, khi phím trước cách đủ 50 ms, Dấu neo lại theo mục 6.3; khi phím dồn, Dấu giữ L, vì giữa hai phím dồn người dùng không kịp bấm chuột hay dùng phím tắt.
 
 Ba câu trả lời đo được ở "j" của "Hoc␣⌫j" đều được xử lý như vậy: 3 với "Hoc" là đúng giờ; 4 với "Hoc␣" là dạng (b) của trạng thái sau "c"; 1 với "␣" là dạng (a) của trạng thái sau dấu cách. Cả ba cho vùng (1, 2). Lần gieo của D20 dùng chữ dựng lại từ trạng thái đó và các thao tác sau nó, như phép chứng minh app chậm ở hệ văn bản.
 

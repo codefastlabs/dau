@@ -354,6 +354,10 @@ Nhật ký thay đổi của `docs/Decisions.md`, đọc khi cần biết một 
 
 - 02/12/2026 (người bảo trì duyệt; sửa từ gốc lỗi khi app tụt xa trong loạt phím dồn): ý "App trả lời chậm" thêm bất biến "Trong một loạt phím dồn, khi Dấu đã quên bớt các thao tác cũ…". Bản trước không có ý này: chứng minh không qua thì Dấu tin câu trả lời của app ở đầu từ và làm như "Dựng lại khi lệch" ở giữa từ, kể cả khi app tụt quá `FollowedText.editLimit` (256) thao tác. Ở Chrome và VS Code, khi phím gửi bằng CGEvent cách nhau 1–2 ms, app trả cùng một vị trí cũ gần đầu văn bản suốt loạt phím; quá 256 thao tác Dấu thay gần đầu văn bản ("Sáng" ra "éáng"). Số đo ở `docs/internal/Compatibility.md` mục 5.2 và 5.3, chẩn đoán ở `docs/internal/history/LogM11.md` ngày 02/12. Hai cách đã loại nằm ở mục "Đã cân nhắc và loại bỏ" cuối nhật ký này.
 - 03/12/2026 (người bảo trì chốt): D11 giữ nguyên. Ý "App trả lời chậm" thêm hệ quả đã chấp nhận: ở app tự xử lý ⌫, ⌃W, ⌃U hay ← mà không đưa phím đó cho bộ gõ, chữ đã xoá có thể hiện lại. Ở Terminal 2.15, `ha⌫as⌫as⌫as⌫` ra "hâ" thay cho "h" (`docs/internal/Compatibility.md` mục 6.5). Luật thay thế đã đo nằm ở mục "Đã cân nhắc và loại bỏ" cuối nhật ký này.
+- 03/12/2026 (người bảo trì duyệt; sửa câu chữ, hành vi không đổi): thêm ý "Vùng thay còn chọn", trước đó chỉ có ở `docs/internal/Architecture.md`, kèm thứ tự xét trước ý "Gợi ý tự hoàn thành" và ý "Ngoại lệ gõ đè vùng chọn" của N3, đúng thứ tự trong mã (`InPlaceComposer.currentAnswer`). Ba câu khác của ý "App trả lời chậm" và "Vì sao" sửa cho khớp mã và hệ quả về Terminal:
+  - Bản trước: "Lần đọc của D20 … dùng cùng phép chứng minh." Mã dùng cùng phép chứng minh với giới hạn chậm riêng cho từng lần đọc.
+  - Bản trước: "…câu trả lời của app vẫn đứng, như ở Terminal." Terminal là ví dụ của hệ quả ngược lại (phép chứng minh qua nhầm), nên ví dụ đổi thành ô bỏ qua vùng thay (D43).
+  - Bản trước: "Trong loạt phím dồn, người dùng không kịp làm thao tác nào mà bộ gõ không thấy…". Câu đó sai ở app tự xử lý phím mà không đưa cho bộ gõ, như Terminal, nên tiền đề thu về app đưa cho bộ gõ mọi phím sửa chữ hay dời con trỏ.
 
 ### D12. Ưu tiên tiến trình
 
