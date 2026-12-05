@@ -49,7 +49,7 @@
       "title": "Giáng sinh · Góp sức",
       "w": 1280,
       "x": 1360,
-      "y": 12260
+      "y": 12474
     },
     "ContributeNewYear.dc.html": {
       "expand": "fill",
@@ -58,7 +58,7 @@
       "title": "Tết Dương lịch · Góp sức",
       "w": 1280,
       "x": 2720,
-      "y": 12260
+      "y": 12474
     },
     "ContributeTet.dc.html": {
       "expand": "fill",
@@ -67,7 +67,7 @@
       "title": "Tết Nguyên đán · Góp sức",
       "w": 1280,
       "x": 4080,
-      "y": 12260
+      "y": 12474
     },
     "ContributeTetMobile.dc.html": {
       "expand": "fill",
@@ -75,8 +75,8 @@
       "page": "website",
       "title": "Tết Nguyên đán · Góp sức · điện thoại",
       "w": 390,
-      "x": 8070,
-      "y": 19274
+      "x": 17270,
+      "y": 19275
     },
     "DmgWindow.dc.html": {
       "h": 620,
@@ -115,7 +115,7 @@
       "page": "website",
       "title": "Đường đi của một phím (N3, N2)",
       "w": 1200,
-      "x": 9410,
+      "x": 18610,
       "y": 0
     },
     "NotFound.dc.html": {
@@ -124,7 +124,7 @@
       "page": "website",
       "title": "Trang 404 – hai ngôn ngữ cùng lúc (Website, quy tắc chung)",
       "w": 1280,
-      "x": 9410,
+      "x": 18610,
       "y": 1100
     },
     "OgImage.dc.html": {
@@ -386,7 +386,7 @@
       "title": "Góp sức",
       "w": 1280,
       "x": 0,
-      "y": 12260
+      "y": 12474
     },
     "WebsiteContributeMobile.dc.html": {
       "expand": "fill",
@@ -394,8 +394,8 @@
       "page": "website",
       "title": "Góp sức · điện thoại",
       "w": 390,
-      "x": 7600,
-      "y": 19274
+      "x": 16800,
+      "y": 19275
     },
     "WebsiteDownload.dc.html": {
       "expand": "fill",
@@ -404,7 +404,7 @@
       "title": "Tải về",
       "w": 1280,
       "x": 0,
-      "y": 10062
+      "y": 10276
     },
     "WebsiteDownloadMobile.dc.html": {
       "expand": "fill",
@@ -412,8 +412,8 @@
       "page": "website",
       "title": "Tải về · điện thoại",
       "w": 390,
-      "x": 7600,
-      "y": 15569
+      "x": 16800,
+      "y": 15570
     },
     "WebsiteFaq.dc.html": {
       "expand": "fill",
@@ -422,7 +422,7 @@
       "title": "Hỏi đáp",
       "w": 1280,
       "x": 0,
-      "y": 8505
+      "y": 8719
     },
     "WebsiteFaqMobile.dc.html": {
       "expand": "fill",
@@ -430,8 +430,8 @@
       "page": "website",
       "title": "Hỏi đáp · điện thoại",
       "w": 390,
-      "x": 7600,
-      "y": 13817
+      "x": 16800,
+      "y": 13818
     },
     "WebsiteFaqStates.dc.html": {
       "expand": "fill",
@@ -440,7 +440,7 @@
       "w": 1280,
       "h": 1477,
       "x": 1360,
-      "y": 8505
+      "y": 8719
     },
     "WebsiteFeatures.dc.html": {
       "expand": "fill",
@@ -449,7 +449,7 @@
       "title": "Tính năng",
       "w": 1280,
       "x": 0,
-      "y": 2621
+      "y": 2835
     },
     "WebsiteFeaturesMobile.dc.html": {
       "expand": "fill",
@@ -457,8 +457,8 @@
       "page": "website",
       "title": "Tính năng · điện thoại",
       "w": 390,
-      "x": 7600,
-      "y": 4865
+      "x": 16800,
+      "y": 4866
     },
     "WebsiteFooter.dc.html": {
       "expand": "fill",
@@ -467,7 +467,7 @@
       "title": "Chân trang",
       "w": 1280,
       "x": 0,
-      "y": 14857
+      "y": 15071
     },
     "WebsiteFooterMobile.dc.html": {
       "expand": "fill",
@@ -475,12 +475,12 @@
       "page": "website",
       "title": "Chân trang · điện thoại",
       "w": 390,
-      "x": 7600,
-      "y": 23637
+      "x": 16800,
+      "y": 23638
     },
     "WebsiteHero.dc.html": {
       "expand": "fill",
-      "h": 609,
+      "h": 823,
       "page": "website",
       "title": "Hero",
       "w": 1280,
@@ -489,11 +489,11 @@
     },
     "WebsiteHeroMobile.dc.html": {
       "expand": "fill",
-      "h": 1093,
+      "h": 1094,
       "page": "website",
       "title": "Hero · điện thoại",
       "w": 390,
-      "x": 7600,
+      "x": 16800,
       "y": 480
     },
     "WebsiteMeasured.dc.html": {
@@ -503,7 +503,7 @@
       "title": "Đo được",
       "w": 1280,
       "x": 0,
-      "y": 7340
+      "y": 7554
     },
     "WebsiteMeasuredMobile.dc.html": {
       "expand": "fill",
@@ -511,8 +511,8 @@
       "page": "website",
       "title": "Đo được · điện thoại",
       "w": 390,
-      "x": 7600,
-      "y": 12179
+      "x": 16800,
+      "y": 12180
     },
     "WebsiteNav.dc.html": {
       "expand": "fill",
@@ -529,7 +529,7 @@
       "page": "website",
       "title": "Thanh điều hướng · điện thoại",
       "w": 390,
-      "x": 7600,
+      "x": 16800,
       "y": 0
     },
     "WebsitePrivacy.dc.html": {
@@ -539,7 +539,7 @@
       "title": "Quyền riêng tư",
       "w": 1280,
       "x": 0,
-      "y": 6108
+      "y": 6322
     },
     "WebsitePrivacyMobile.dc.html": {
       "expand": "fill",
@@ -547,8 +547,8 @@
       "page": "website",
       "title": "Quyền riêng tư · điện thoại",
       "w": 390,
-      "x": 7600,
-      "y": 10170
+      "x": 16800,
+      "y": 10171
     },
     "WebsiteTypingTable.dc.html": {
       "expand": "fill",
@@ -557,7 +557,7 @@
       "title": "Bảng gõ",
       "w": 1280,
       "x": 0,
-      "y": 4144
+      "y": 4358
     },
     "WebsiteTypingTableMobile.dc.html": {
       "expand": "fill",
@@ -565,8 +565,8 @@
       "page": "website",
       "title": "Bảng gõ · điện thoại",
       "w": 390,
-      "x": 7600,
-      "y": 7615
+      "x": 16800,
+      "y": 7616
     },
     "WebsiteTypingTableVni.dc.html": {
       "expand": "fill",
@@ -575,7 +575,7 @@
       "w": 1280,
       "h": 1884,
       "x": 1360,
-      "y": 4144
+      "y": 4358
     },
     "WebsiteWhy.dc.html": {
       "expand": "fill",
@@ -584,7 +584,7 @@
       "title": "Vì sao có Dấu",
       "w": 1280,
       "x": 0,
-      "y": 1029
+      "y": 1243
     },
     "WebsiteWhyMobile.dc.html": {
       "expand": "fill",
@@ -592,8 +592,8 @@
       "page": "website",
       "title": "Vì sao có Dấu · điện thoại",
       "w": 390,
-      "x": 7600,
-      "y": 1653
+      "x": 16800,
+      "y": 1654
     },
     "WebsiteFaqStatesMobile.dc.html": {
       "expand": "fill",
@@ -601,8 +601,8 @@
       "title": "Câu về quyền mở · Hỏi đáp · điện thoại",
       "w": 390,
       "h": 1672,
-      "x": 8070,
-      "y": 13817
+      "x": 17270,
+      "y": 13818
     },
     "WebsiteNavScrolled.dc.html": {
       "expand": "fill",
@@ -628,7 +628,7 @@
       "title": "Đã cuộn · Thanh điều hướng · điện thoại",
       "w": 390,
       "h": 240,
-      "x": 8070,
+      "x": 17270,
       "y": 0
     },
     "WebsiteNavMenuMobile.dc.html": {
@@ -637,7 +637,7 @@
       "title": "Menu mở · Thanh điều hướng · điện thoại",
       "w": 390,
       "h": 400,
-      "x": 8540,
+      "x": 17740,
       "y": 0
     },
     "WebsiteDownloadTablet.dc.html": {
@@ -647,15 +647,87 @@
       "title": "Cửa sổ 820 px · Tải về",
       "w": 820,
       "x": 1360,
-      "y": 10062
+      "y": 10276
     },
     "WebsiteHeroPaused.dc.html": {
       "expand": "fill",
-      "h": 609,
+      "h": 823,
       "page": "website",
       "title": "Hình động đã tạm dừng · Hero",
       "w": 1280,
       "x": 1360,
+      "y": 340
+    },
+    "WebsiteHeroNoon.dc.html": {
+      "expand": "fill",
+      "h": 823,
+      "page": "website",
+      "title": "Buổi trưa · Hero",
+      "w": 1280,
+      "x": 2720,
+      "y": 340
+    },
+    "WebsiteHeroAfternoon.dc.html": {
+      "expand": "fill",
+      "h": 823,
+      "page": "website",
+      "title": "Buổi chiều · Hero",
+      "w": 1280,
+      "x": 4080,
+      "y": 340
+    },
+    "WebsiteHeroEvening.dc.html": {
+      "expand": "fill",
+      "h": 823,
+      "page": "website",
+      "title": "Buổi tối · Hero",
+      "w": 1280,
+      "x": 5440,
+      "y": 340
+    },
+    "WebsiteHeroLate.dc.html": {
+      "expand": "fill",
+      "h": 823,
+      "page": "website",
+      "title": "Đêm khuya · Hero",
+      "w": 1280,
+      "x": 6800,
+      "y": 340
+    },
+    "WebsiteHeroChristmas.dc.html": {
+      "expand": "fill",
+      "h": 823,
+      "page": "website",
+      "title": "Giáng sinh · Hero",
+      "w": 1280,
+      "x": 8160,
+      "y": 340
+    },
+    "WebsiteHeroNewYear.dc.html": {
+      "expand": "fill",
+      "h": 823,
+      "page": "website",
+      "title": "Tết Dương lịch · Hero",
+      "w": 1280,
+      "x": 9520,
+      "y": 340
+    },
+    "WebsiteHeroTet.dc.html": {
+      "expand": "fill",
+      "h": 823,
+      "page": "website",
+      "title": "Tết Nguyên đán · Hero",
+      "w": 1280,
+      "x": 10880,
+      "y": 340
+    },
+    "WebsiteHeroNoScript.dc.html": {
+      "expand": "fill",
+      "h": 823,
+      "page": "website",
+      "title": "Không có JS · Hero",
+      "w": 1280,
+      "x": 12240,
       "y": 340
     }
   },
@@ -719,7 +791,7 @@
       "page": "website",
       "text": "Trang M10 – Học cách gõ",
       "w": 240,
-      "x": 9410,
+      "x": 18610,
       "y": -260
     },
     "settingsShared": {
@@ -746,7 +818,7 @@
       "page": "website",
       "text": "Trang 404",
       "w": 240,
-      "x": 9410,
+      "x": 18610,
       "y": 840
     },
     "rowMobile": {
@@ -755,7 +827,7 @@
       "page": "website",
       "text": "Trang tải về – điện thoại",
       "w": 240,
-      "x": 7600,
+      "x": 16800,
       "y": -260
     }
   },
@@ -804,6 +876,14 @@
     "WebsiteNavMobile.dc.html",
     "WebsiteHero.dc.html",
     "WebsiteHeroPaused.dc.html",
+    "WebsiteHeroNoon.dc.html",
+    "WebsiteHeroAfternoon.dc.html",
+    "WebsiteHeroEvening.dc.html",
+    "WebsiteHeroLate.dc.html",
+    "WebsiteHeroChristmas.dc.html",
+    "WebsiteHeroNewYear.dc.html",
+    "WebsiteHeroTet.dc.html",
+    "WebsiteHeroNoScript.dc.html",
     "WebsiteHeroMobile.dc.html",
     "WebsiteWhy.dc.html",
     "WebsiteWhyMobile.dc.html",
