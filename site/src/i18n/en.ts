@@ -93,8 +93,8 @@ export const en = {
   },
   features: {
     eyebrow: "Features",
-    title: "Attentive when needed,",
-    titleTail: " silent when not",
+    title: "The small stuff, handled.",
+    titleTail: " You\u00a0just\u00a0write.",
     foreignTitle: "Foreign words keep their shape",
     foreignText:
       "Type “windows” or “Sunrise”, press Space, and it stays exactly as typed. When a word is also Vietnamese, Vietnamese comes first. To keep your letters, press the mark key twice.",

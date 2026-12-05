@@ -93,8 +93,8 @@ export const vi = {
   },
   features: {
     eyebrow: "Tính năng",
-    title: "Tinh ý khi cần,",
-    titleTail: " lặng im khi đủ",
+    title: "Việc nhỏ, Dấu lo.",
+    titleTail: " Bạn\u00a0cứ\u00a0viết.",
     foreignTitle: "Từ ngoại, giữ nguyên dáng",
     foreignText:
       "Gõ “windows” hay “Sunrise” rồi gõ dấu cách, chữ vẫn y nguyên. Khi một từ trùng với tiếng Việt, tiếng Việt được ưu tiên. Muốn giữ chữ gốc, bạn gõ đúp phím dấu.",
