@@ -30,6 +30,7 @@ Số đo lấy bằng `getComputedStyle` trong trình duyệt của app Claude, 
 - Mục xen kẽ nền đen (`#000`, `#1D1D1F`) và nền xám rất nhạt (`#F5F5F7`) (đo).
 - Khoảng đệm trên của mục là 144 px ở máy tính và 112 px ở điện thoại. Trang Các ứng dụng dùng 87–128 px (đo).
 - Vùng nội dung rộng 1.134 px ở cửa sổ 1.296 px; dải thẻ thì tràn ra hai mép (đo).
+- Chiều cao mục theo nội dung, không theo chiều cao màn hình. Mọi mục có `min-height: 0`, và các quy tắc CSS dùng đơn vị `vh` hay `dvh` chỉ nằm ở thanh điều hướng chung. Ở cửa sổ 1.440 px, chín mục của trang macOS 27 cao 739–1.213 px, giữ nguyên khi màn hình cao 900 hay 1.300 px. Mục ngắn nhất của trang macOS 27 bằng 0,82 lần màn hình 900 px; trang Các ứng dụng có mục chỉ cao 519 và 592 px (đo).
 
 ### 2.2. Chữ
 
