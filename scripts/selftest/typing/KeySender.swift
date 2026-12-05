@@ -42,7 +42,7 @@ let punctuationCodes: [Character: (code: Int, shifted: Bool)] = [
     "?": (kVK_ANSI_Slash, true), "!": (kVK_ANSI_1, true), "'": (kVK_ANSI_Quote, false),
     "-": (kVK_ANSI_Minus, false), ";": (kVK_ANSI_Semicolon, false),
     ":": (kVK_ANSI_Semicolon, true), "/": (kVK_ANSI_Slash, false),
-    "(": (kVK_ANSI_9, true), ")": (kVK_ANSI_0, true), "\"": (kVK_ANSI_Quote, true),
+    "(": (kVK_ANSI_9, true), ")": (kVK_ANSI_0, true), "\"": (kVK_ANSI_Quote, true), "=": (kVK_ANSI_Equal, false),
 ]
 
 func key(for character: Character) -> Key? {

@@ -13,6 +13,7 @@
 #   scripts/selftest/typing/run.sh [options] <app>...
 #     app:  safari (the AppKit/WebKit reference) | chrome | edge | firefox | vscode | terminal |
 #           notes | mail | cursor | sublime | zed | xcode (source editor, file opened with xed)
+#           | xcodeswift (the same on a .swift file, where Xcode offers code completion)
 #           | cursoragents (prompt box of Cursor's agents window) | cursorchat (agent prompt box
 #           in a Cursor IDE window, ⌘L) | vscodefile (VS Code on a file, as cursor is)
 #           | antigravity (message box of Antigravity 2.x; nothing is sent)
@@ -287,7 +288,7 @@ while [[ $# -gt 0 ]]; do
     --terminal-command) TERMINAL_COMMAND="${2:?--terminal-command cần một lệnh}"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
     all) APPS+=(safari chrome vscode terminal); shift ;;
-    safari|chrome|vscode|terminal|edge|firefox|notes|mail|cursor|cursoragents|cursorchat|vscodefile|sublime|zed|xcode|antigravity|obsidian|notion|ghostty|ghosttyvim|xterm|tiptap|vscodeterm|vscodeswitch|webstorm|webstormterm|telegram|gdocs|gdocssafari|wordweb) APPS+=("$1"); shift ;;
+    safari|chrome|vscode|terminal|edge|firefox|notes|mail|cursor|cursoragents|cursorchat|vscodefile|sublime|zed|xcode|xcodeswift|antigravity|obsidian|notion|ghostty|ghosttyvim|xterm|tiptap|vscodeterm|vscodeswitch|webstorm|webstormterm|telegram|gdocs|gdocssafari|wordweb) APPS+=("$1"); shift ;;
     *) log_die 2 "Tham số không hợp lệ: $1" ;;
   esac
 done
@@ -1158,12 +1159,17 @@ open_editor_window() { # process cli file
   done
 }
 
+# Cursor ships as "Grok Build.app" from 3.33 on (same bundle ID, process still "Cursor"):
+# the app is found by its bundle ID, not by its file name.
+CURSOR_ID=com.todesktop.230313mzl4w4u92
+cursor_cli() { local app; app="$(mdfind "kMDItemCFBundleIdentifier == '$CURSOR_ID'" | head -1)"; print -r -- "${app:-/Applications/Cursor.app}/Contents/Resources/app/bin/cursor"; }
+
 # Cursor's editor, as run_vscode does it: `--classic` opens an editor window instead of
 # the Agent Window (`cursor --help`), with no workspace and no file; ⌘N there opens an
 # untitled editor (in the Agent Window ⌘N starts a new agent).
 run_cursor() {
-  /Applications/Cursor.app/Contents/Resources/app/bin/cursor --classic --new-window >/dev/null 2>&1
-  osascript -e 'tell application "Cursor" to activate' >/dev/null
+  "$(cursor_cli)" --classic --new-window >/dev/null 2>&1
+  osascript -e "tell application id \"$CURSOR_ID\" to activate" >/dev/null
   wait_until -i 0.3 20 front_ok Cursor
   guarded Cursor "" 'tell application "System Events" to keystroke "n" using {command down}' \
     >/dev/null || return 0
@@ -1717,7 +1723,7 @@ run_webstormterm() {
 # prompt; a prompt that is not empty (the user's draft) stops the run before anything is typed.
 # Return is never sent: nothing goes to an agent. The prompt is emptied at the end.
 run_cursoragents() {
-  open -a Cursor
+  open -b "$CURSOR_ID"
   osascript -e 'tell application "System Events" to tell process "Cursor"
     set frontmost to true
     perform action "AXRaise" of (first window whose name is "Cursor Agents")
@@ -1801,7 +1807,7 @@ cursor_chat_focus() {
 }
 run_cursorchat() {
   local file="$WORK/dau-selftest.txt" draft
-  open_editor_window Cursor /Applications/Cursor.app/Contents/Resources/app/bin/cursor "$file"
+  open_editor_window Cursor "$(cursor_cli)" "$file"
   # The window takes a moment to load after it is in front: a ⌘L sent at once was lost.
   osascript -e 'tell application "System Events" to tell process "Cursor" to set value of attribute "AXManualAccessibility" to true' >/dev/null 2>&1
   sleep 3
@@ -2087,7 +2093,7 @@ editor_front() { # process
 editor_closed() { [[ "$(window_names "$1")" != *"$SELFTEST_TITLE"* ]]; }
 cli_editor() { # process command...
   local proc="$1"; shift
-  local file="$WORK/$SELFTEST_TITLE.txt"
+  local file="$WORK/$SELFTEST_TITLE.${CLI_EDITOR_EXT:-txt}"
   : > "$file"
   "$@" "$file" >/dev/null 2>&1
   # An app started by the command can drop the file while it restores its own windows
@@ -2306,6 +2312,7 @@ run_notion() {
 run_zed() { cli_editor Zed /Applications/Zed.app/Contents/MacOS/cli -n; }
 # Xcode's source editor; xed opens the file in Xcode.
 run_xcode() { cli_editor Xcode /usr/bin/xed; }
+run_xcodeswift() { CLI_EDITOR_EXT=swift cli_editor Xcode /usr/bin/xed; }
 
 # Ghostty (System Events process "ghostty"). Its AppleScript cannot read a window's text, so the
 # new window runs a small line editor of this run's own (the cell below) in place of the user's
@@ -2638,7 +2645,7 @@ bundle_id() {
     cursor|cursoragents|cursorchat) echo com.todesktop.230313mzl4w4u92 ;;
     vscodefile) echo com.microsoft.VSCode ;;
     sublime) echo com.sublimetext.4 ;; ghostty|ghosttyvim) echo com.mitchellh.ghostty ;;
-    zed) echo dev.zed.Zed ;; xcode) echo com.apple.dt.Xcode ;; antigravity) echo com.google.antigravity ;;
+    zed) echo dev.zed.Zed ;; xcode|xcodeswift) echo com.apple.dt.Xcode ;; antigravity) echo com.google.antigravity ;;
     obsidian) echo md.obsidian ;; notion) echo notion.id ;;
     xterm|tiptap|gdocs|wordweb) echo com.google.Chrome ;;
     gdocssafari) echo com.apple.Safari ;;
