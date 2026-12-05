@@ -39,3 +39,8 @@ minimumReleaseAgeExclude:
   - "@oxlint/binding-win32-x64-msvc@1.95.0"
   - oxfmt@0.80.0
   - oxlint@1.95.0
+
+overrides:
+  # @lhci/cli pins chrome-launcher 0.13.4, whose rimraf 3 pulls glob 7 (GHSA for glob <= 14.0.5).
+  # lhci only calls Launcher.getInstallations(), which 1.2.3 keeps; Lighthouse itself already uses 1.2.3.
+  "@lhci/cli>chrome-launcher": 1.2.3
