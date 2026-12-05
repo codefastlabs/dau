@@ -65,6 +65,7 @@
 - [Thanh điều hướng](WebsiteNav.png) · [nguồn](src/WebsiteNav.dc.html)
 - [Thanh điều hướng · điện thoại](WebsiteNavMobile.png) · [nguồn](src/WebsiteNavMobile.dc.html)
 - [Hero](WebsiteHero.png) · [nguồn](src/WebsiteHero.dc.html)
+- [Hình động đã tạm dừng · Hero](WebsiteHeroPaused.png) · [nguồn](src/WebsiteHeroPaused.dc.html)
 - [Hero · điện thoại](WebsiteHeroMobile.png) · [nguồn](src/WebsiteHeroMobile.dc.html)
 - [Vì sao có Dấu](WebsiteWhy.png) · [nguồn](src/WebsiteWhy.dc.html)
 - [Vì sao có Dấu · điện thoại](WebsiteWhyMobile.png) · [nguồn](src/WebsiteWhyMobile.dc.html)
