@@ -64,6 +64,7 @@ Mỗi file có mục "Hiện trạng" ghi kết luận và ngày ở đầu.
 | [`EditingTypedText.md`](internal/research/EditingTypedText.md) | Cách người gõ sửa chữ đang gõ và chỗ Dấu sai. |
 | [`WebEditorInput.md`](internal/research/WebEditorInput.md) | Bộ gõ nhập chữ vào Google Docs thế nào. |
 | [`VietnameseProse.md`](internal/research/VietnameseProse.md) | Thói quen câu tiếng Anh trong văn tiếng Việt và cách sửa. |
+| [`AppleVietnameseWebsite.md`](internal/research/AppleVietnameseWebsite.md) | Cách Apple dựng trang giới thiệu phần mềm (bố cục, chữ, hiệu ứng) và cách nào hợp với trang Dấu. |
 
 ### Lịch sử
 
