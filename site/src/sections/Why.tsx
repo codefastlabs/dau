@@ -186,7 +186,7 @@ function VerifiedApps({ locale, messages }: { locale: Locale; messages: Messages
               {apps.map((app) => (
                 <li
                   key={app}
-                  className="inline-flex h-[26px] items-center rounded-full border border-ink/12 bg-linen px-2.5 text-[13px] whitespace-nowrap text-iron"
+                  className="box-content inline-flex h-[26px] items-center rounded-full border border-ink/12 bg-linen px-2.5 text-[13px] whitespace-nowrap text-iron"
                 >
                   {app}
                 </li>

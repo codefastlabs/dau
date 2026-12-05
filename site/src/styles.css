@@ -3,6 +3,25 @@
 
 /* Only the page's own colours exist, so a colour outside this table fails to resolve instead
    of slipping in as a stray hex value (docs/internal/research/WebsiteStack.md, section 4). */
+/* Type sizes and line heights as the artboards set them: a named size does not bring its own
+   line height, and relaxed text is 1.6. */
+@theme {
+  --text-xs--line-height: normal;
+  --text-sm--line-height: normal;
+  --text-base--line-height: normal;
+  --text-lg--line-height: normal;
+  --text-xl--line-height: normal;
+  --text-2xl--line-height: normal;
+  --text-3xl--line-height: normal;
+  --leading-relaxed: 1.6;
+}
+
+@layer base {
+  html {
+    line-height: normal;
+  }
+}
+
 @theme {
   --color-*: initial;
   --color-paper: #f6f1e7;

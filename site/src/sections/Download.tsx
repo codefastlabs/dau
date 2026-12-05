@@ -117,7 +117,7 @@ export function Download({ locale, messages, pageUrl }: SectionProps) {
               <CopyButton
                 text={pageUrl}
                 copiedMessage={messages.copyLink.copied}
-                className="cursor-pointer border-0 bg-transparent p-0 text-sm font-bold text-ink underline"
+                className="cursor-pointer border-0 bg-transparent p-0 font-bold text-ink underline"
               >
                 {t.otherDeviceLink}
               </CopyButton>

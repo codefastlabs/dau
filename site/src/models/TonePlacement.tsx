@@ -47,7 +47,7 @@ export function TonePlacement({ messages }: { messages: Messages }) {
     <div className="box-border w-full overflow-hidden rounded-[22px] border border-ink/12 bg-window shadow-[0_30px_60px_-20px] shadow-shade/35">
       <div
         aria-hidden="true"
-        className="flex h-10 items-center gap-2 border-b border-hairline/6 bg-window-bar px-4"
+        className="box-content flex h-10 items-center gap-2 border-b border-hairline/6 bg-window-bar px-4"
       >
         <div className="flex gap-2">
           <span className="size-3 rounded-full bg-window-close" />
@@ -103,7 +103,7 @@ export function TonePlacement({ messages }: { messages: Messages }) {
               className="my-7 ml-7 flex items-center gap-3.5 self-center min-[641px]:mt-14 min-[641px]:mb-11 min-[641px]:ml-12"
             >
               <span className="text-[13px] text-muted">{messages.hero.lastKey}</span>
-              <span className="relative inline-block size-14 rounded-xl border border-hairline/16 bg-keycap font-mono text-2xl font-semibold text-charcoal shadow-[0_3px_0] shadow-black/14">
+              <span className="relative box-content inline-block size-14 rounded-xl border border-hairline/16 bg-keycap font-mono text-2xl font-semibold text-charcoal shadow-[0_3px_0] shadow-black/14">
                 <Frames
                   timing={timing}
                   className="absolute inset-0 flex items-center justify-center"

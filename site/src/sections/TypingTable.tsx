@@ -12,13 +12,13 @@ import {
 import { Vni } from "#models/Vni";
 import type { SectionProps } from "#sections/context";
 
-const cell = "border-t border-hairline/7 px-4 py-3 max-[640px]:px-2.5";
+const cell = "border-t border-hairline/7 px-4 py-3";
 
 /** The keys of `row` in `layout`, and under them a whole word typed with them. */
 function KeysCell({ row, layout }: { row: Row; layout: Layout }) {
   const word = tableWord(row, layout);
   return (
-    <td className={`${cell} font-mono`}>
+    <td className={`${cell} font-mono max-[640px]:px-2.5`}>
       {tableKeys(row, layout).join(" ") || "—"}
       {word ? (
         <span className="mt-1 block text-sm whitespace-nowrap text-slate max-[640px]:text-[13px]">

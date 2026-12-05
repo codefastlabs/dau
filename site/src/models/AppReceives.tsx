@@ -89,7 +89,7 @@ function Committed({ text, note }: { text: string; note: string }) {
 /** A key the input method made up. */
 function FakeKey({ children }: { children: string }) {
   return (
-    <span className="inline-flex h-[26px] items-center justify-center rounded-[7px] border-[1.5px] border-dashed border-ink/60 bg-card px-1.5 text-xs font-semibold whitespace-nowrap text-charcoal">
+    <span className="box-content inline-flex h-[26px] items-center justify-center rounded-[7px] border-[1.5px] border-dashed border-ink/60 bg-card px-1.5 text-xs font-semibold whitespace-nowrap text-charcoal">
       {children}
     </span>
   );
@@ -118,7 +118,7 @@ function Strip({
       className="flex flex-col gap-2 rounded-[14px] bg-linen p-3"
     >
       <div
-        className="flex items-baseline justify-between gap-2 text-xs leading-snug text-muted"
+        className="flex items-baseline justify-between gap-2 text-xs leading-[1.3] text-muted"
         aria-hidden="true"
       >
         <b className="text-[13px] text-ink">{t.receivesTitle}</b>

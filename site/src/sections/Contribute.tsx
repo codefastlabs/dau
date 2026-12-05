@@ -75,7 +75,7 @@ export function Contribute({ locale, messages }: SectionProps) {
             <div className="flex flex-col gap-2.5 rounded-[18px] border border-cream/18 bg-cream/8 p-5">
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                 <span className="text-[13px] font-bold text-ink-pale">{t.goalLabel}</span>
-                <span className="inline-flex h-7 items-center rounded-full border-[1.5px] border-cream/50 px-3 text-[13px] font-bold text-cream">
+                <span className="box-content inline-flex h-7 items-center rounded-full border-[1.5px] border-cream/50 px-3 text-[13px] font-bold text-cream">
                   {appleDeveloperAccount.status === "funded"
                     ? t.goalFunded + formatDate(appleDeveloperAccount.registeredOn, locale)
                     : t.goalRaising}

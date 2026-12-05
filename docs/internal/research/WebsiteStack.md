@@ -268,6 +268,14 @@ Token đặt theo vai trò chứ không theo màu: `card` là nền thẻ, `crea
 
 Màu `rgba` của artboard là các màu trên cộng độ mờ, viết bằng hậu tố của Tailwind (ví dụ `bg-ink/8`, `text-cream/85`). Biến `--color-*` sinh các tiện ích `bg-paper`, `text-ink`…; biến `--font-*` sinh `font-*` (tài liệu Tailwind "Theme variables").
 
+### Chiều cao dòng và hộp
+
+Artboard để chiều cao dòng mặc định là `normal` và hộp theo `content-box`, còn Tailwind mặc định khác ở ba chỗ. `src/styles.css` đưa trang về cách của artboard, để mỗi mục cao đúng như artboard.
+
+- Lớp nền của Tailwind đặt `line-height: 1.5` cho `html`. Trang đặt lại `normal`.
+- Mỗi cỡ chữ có tên (`text-xs` tới `text-3xl`) mang chiều cao dòng riêng. Trang đặt các biến `--text-*--line-height` về `normal`, nên cỡ chữ không đổi chiều cao dòng; chữ nào cần dòng khác thì ghi `leading-*` như artboard. `leading-relaxed` là 1,6, đúng chiều cao dòng đoạn văn của artboard.
+- Lớp nền của Tailwind đặt `box-sizing: border-box` cho mọi phần tử. Phần tử nào artboard cho cao cố định cộng viền hay đệm (phím vẽ, nhãn tròn, thanh tiêu đề cửa sổ vẽ) thì ghi `box-content`.
+
 ### `.gitignore` và CSS
 
 CSS nhập bằng `?url` như hướng dẫn Tailwind của TanStack Start, với `site/dist/` trong `.gitignore` ở gốc repo.

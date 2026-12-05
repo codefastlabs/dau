@@ -33,7 +33,7 @@ export function Hero({ locale, messages, pageUrl }: SectionProps) {
   const downloadsFile = downloadUrl !== releasesUrl;
   return (
     <section id="top">
-      <div className="mx-auto box-border grid max-w-[1168px] grid-cols-1 items-center gap-14 px-6 pt-12 pb-24 min-[901px]:min-h-[calc(100svh-77px)] min-[901px]:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] min-[901px]:content-center min-[901px]:gap-16 min-[901px]:py-16">
+      <div className="mx-auto box-border grid max-w-[1168px] grid-cols-1 items-center gap-14 px-6 pt-12 pb-24 min-[901px]:min-h-[calc(100svh-73px)] min-[901px]:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] min-[901px]:content-center min-[901px]:gap-16 min-[901px]:py-16">
         <div className="flex min-w-0 flex-col gap-6">
           <span className="text-[13px] font-bold tracking-[1px] text-ink-soft uppercase">
             {t.eyebrow}
