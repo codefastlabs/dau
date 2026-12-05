@@ -80,7 +80,7 @@ export function Faq({ locale, messages }: SectionProps) {
   return (
     <Section id="faq" className="bg-mist">
       <SectionHeading eyebrow={t.eyebrow} title={t.title} />
-      <div className="faq flex flex-col gap-3">
+      <div data-reveal className="faq flex flex-col gap-3">
         <Question question={t.free.q} open>
           <p className={answer}>{t.free.a}</p>
         </Question>

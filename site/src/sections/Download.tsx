@@ -27,8 +27,11 @@ export function Download({ locale, messages, pageUrl }: SectionProps) {
       : format(betaNumber === 1 ? t.betaFirst : t.beta, { version, beta: betaNumber });
   return (
     <section id="download">
-      <div className="mx-auto box-content flex max-w-[1120px] flex-col gap-10 px-6 py-24">
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] items-center gap-10 rounded-[32px] border border-ink/10 bg-card p-[clamp(20px,5vw,56px)]">
+      <div className="mx-auto box-content flex max-w-[1120px] flex-col gap-10 px-6 py-[clamp(112px,11.25vw,144px)]">
+        <div
+          data-reveal
+          className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] items-center gap-10 rounded-[32px] border border-ink/10 bg-card p-[clamp(20px,5vw,56px)]"
+        >
           <div className="col-[1/-1] hidden flex-col items-start gap-3 rounded-2xl bg-mist p-4 non-mac:flex">
             <span className="text-[15px] leading-normal font-semibold text-charcoal">
               {messages.copyLink.macOnly}

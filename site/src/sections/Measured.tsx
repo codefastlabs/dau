@@ -169,9 +169,18 @@ export function Measured({ locale, messages }: SectionProps) {
   const items = metrics(heavyLoad, locale, messages);
   return (
     <Section id="measured">
-      <SectionHeading eyebrow={t.eyebrow} title={t.title} lead={t.lead} leadWidth="max-w-[680px]" />
+      <SectionHeading
+        eyebrow={t.eyebrow}
+        title={t.title}
+        titleTail={t.titleTail}
+        lead={t.lead}
+        leadWidth="max-w-[680px]"
+      />
       <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-7 rounded-[28px] border border-ink/8 bg-card p-[clamp(20px,4vw,48px)]">
+        <div
+          data-reveal
+          className="flex flex-col gap-7 rounded-[28px] border border-ink/8 bg-card p-[clamp(20px,4vw,48px)]"
+        >
           <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
             <span className="text-[clamp(56px,7vw,88px)] leading-none font-extrabold tracking-[-2px] text-ink">
               {measuredAppCount}
@@ -191,7 +200,10 @@ export function Measured({ locale, messages }: SectionProps) {
           <ResultBar messages={messages} />
           <ResultLegend locale={locale} messages={messages} />
         </div>
-        <div className="grid grid-cols-1 gap-px overflow-hidden rounded-[20px] border border-ink/8 bg-ink/8 min-[641px]:grid-cols-2">
+        <div
+          data-reveal
+          className="grid grid-cols-1 gap-px overflow-hidden rounded-[20px] border border-ink/8 bg-ink/8 min-[641px]:grid-cols-2"
+        >
           {items.map((item) => (
             <div key={item.text} className="flex min-w-0 flex-col gap-1.5 bg-card px-[22px] py-5">
               <span className="text-[22px] font-extrabold text-ink">{item.value}</span>

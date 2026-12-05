@@ -14,6 +14,8 @@
   --color-mai-dark: #b8741a;
   --color-ink-soft: #1b3a78;
   --color-ink-pale: #afc2e8;
+  /* Second part of a section title (docs/internal/Brand.md, Tro). */
+  --color-title-tail: #6e6e73;
   --color-ink-edge: #7f99d0;
   --color-ink-mist: #dde3f2;
   --color-frame-fill: rgb(175 194 232 / 0.45);
@@ -279,7 +281,8 @@
   }
 }
 
-/* Reduced motion shows only the finished text (docs/internal/Website.md). */
+/* Reduced motion, and the pause button (components/PauseButton.tsx), show only the finished
+   text with the caret still (docs/internal/Website.md). */
 @media (prefers-reduced-motion: reduce) {
   .frame,
   .key-lit {
@@ -291,5 +294,35 @@
   }
   .hero-caret {
     animation: none;
+  }
+  .motion-toggle {
+    display: none;
+  }
+}
+html[data-motion="paused"] {
+  .frame,
+  .key-lit {
+    animation: none !important;
+    opacity: 0;
+  }
+  .frame.last {
+    opacity: 1;
+  }
+  .hero-caret {
+    animation: none;
+  }
+}
+
+/* Headings and cards rise and fade in once as they enter the viewport (components/reveal.ts).
+   Only a script that has run marks the page ready, so without it everything stays visible. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-reveal-ready] [data-reveal]:not([data-revealed]) {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  html[data-reveal-ready] [data-reveal][data-revealed] {
+    transition:
+      opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
   }
 }

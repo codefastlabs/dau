@@ -3,6 +3,7 @@ import { useEffect, type ReactNode } from "react";
 import { startAnalytics } from "#analytics/tracking";
 import { NotFound } from "#components/NotFound";
 import { platformScript } from "#components/platform";
+import { startReveal } from "#components/reveal";
 import { localeFromParam } from "#i18n/locale";
 import appCss from "#styles.css?url";
 
@@ -29,6 +30,9 @@ export const Route = createRootRoute({
 function RootDocument({ children }: { children: ReactNode }) {
   const params = useParams({ strict: false }) as { locale?: string };
   useEffect(startAnalytics, []);
+  // Another language renders new elements, which the reveal has to pick up.
+  const language = params.locale;
+  useEffect(startReveal, [language]);
   return (
     // The platform script in the head adds data-platform before React hydrates.
     <html lang={localeFromParam(params.locale)} suppressHydrationWarning>

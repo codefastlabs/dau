@@ -13,7 +13,7 @@ Mỗi khẳng định ghi rõ nguồn: **đo** (đo trên trang của Apple, đi
 3. **Tiêu đề hai tông.** Apple viết vế đầu của tiêu đề bằng màu chữ chính, vế sau bằng màu xám.
 4. **Khoảng đệm mục rộng hơn.** Apple đệm 144 px trên máy tính và 112 px trên điện thoại; trang Dấu đệm 96 px.
 
-Ý 1 sửa một chỗ trang Dấu chưa đạt chuẩn trợ năng. Ý 2, 3 và 4 đổi cảm giác của trang và cần người bảo trì chọn. Ý nào được chọn thì vẽ artboard trước (`Apps/Dau/CLAUDE.md`). Những cách làm của Apple không hợp với Dấu nằm ở mục 4, câu chữ ở mục 5.
+Trang Dấu đã làm cả bốn ý, theo artboard đã duyệt. Cách làm cụ thể (vị trí nút, thời gian hiện dần, màu vế sau) ghi ở `Website.md`. Những cách làm của Apple không hợp với Dấu nằm ở mục 4, câu chữ ở mục 5.
 
 ## 1. Nguồn và cách đo
 
@@ -54,26 +54,26 @@ Số đo lấy bằng `getComputedStyle` trong trình duyệt của app Claude, 
 
 ## 3. Đề xuất cho trang Dấu
 
-### 3.1. Nút tạm dừng cho hoạt ảnh lặp (nên làm)
+### 3.1. Nút tạm dừng cho hoạt ảnh lặp (đã làm)
 
 - **Hiện trạng của Dấu:** các hình minh hoạ gõ phím chạy bằng CSS và lặp mãi (`step-end infinite` trong `site/src/models/Frames.tsx`). Vì hoạt ảnh lặp không dừng, chuyển động kéo dài quá 5 giây dù một vòng ngắn hay dài. Trang có nhiều hình chạy cùng lúc và không có nút dừng. Người bật giảm chuyển động trong macOS chỉ thấy khung cuối (repo).
 - **Chuẩn:** tiêu chí 2.2.2 (Tạm dừng, dừng, ẩn) của WCAG 2.2, mức A, đòi một cách cho người đọc tạm dừng thông tin chuyển động tự chạy quá 5 giây và chạy song song với nội dung khác. Cài đặt giảm chuyển động của hệ thống không thay cho cách đó, vì người đọc phải đổi cả máy (suy luận từ tiêu chí; chưa có bên thứ ba kiểm).
 - **Cách của Apple:** một nút tròn nhỏ cạnh băng trình chiếu, đổi giữa tạm dừng và phát.
 - **Cách cho Dấu:** một nút tạm dừng chung cho mọi hoạt ảnh của trang, hoặc một nút cho mỗi hình. Khi tạm dừng, hình đứng ở khung cuối, giống khi bật giảm chuyển động. Trang CSS-only vẫn làm được bằng `animation-play-state` gắn vào một lớp trên phần tử gốc. Nút cần nhãn trợ năng và vùng bấm 44 px. Chọn một nút chung hay mỗi hình một nút là việc của artboard.
 
-### 3.2. Nội dung hiện dần khi cuộn tới (cần chọn)
+### 3.2. Nội dung hiện dần khi cuộn tới (đã làm)
 
 - **Lợi:** trang có nhịp, mắt theo từng mục khi cuộn.
 - **Ràng buộc của Dấu:** trang là HTML tĩnh đạt 100 điểm Lighthouse (`WebsiteStack.md`). Hiệu ứng không được làm ẩn nội dung khi JS chưa chạy, không áp cho hero (phần tử lớn nhất trên màn hình đầu), tắt khi bật giảm chuyển động và chỉ dùng `transform` với `opacity` để không xô bố cục.
 - **Cách làm:** CSS `animation-timeline: view()` không cần JS và trình duyệt không hỗ trợ thì nội dung hiện ngay. Trình duyệt nào hỗ trợ thì cần kiểm trước khi chọn (chưa kiểm). Cách thứ hai là `IntersectionObserver` với lớp CSS chỉ gắn khi JS đã chạy.
 - **Rủi ro:** trang Dấu đã có nhiều hoạt ảnh gõ phím; thêm chuyển động khi cuộn có thể làm trang rối (suy luận).
 
-### 3.3. Tiêu đề hai tông (cần chọn)
+### 3.3. Tiêu đề hai tông (đã làm)
 
 - **Lợi:** một tiêu đề nói được hai ý mà không thêm dòng phụ.
-- **Ràng buộc của Dấu:** bảng màu trong `Brand.md` chưa có màu xám cho chữ. Màu vế sau phải đạt tương phản 3:1 trên nền Giấy, vì đó là chữ lớn (D45 (Trang web)). Màu mới thì ghi vào `Brand.md` trước. Tiêu đề hiện tại của các mục có cần vế thứ hai không là câu hỏi về chữ, không chỉ về màu.
+- **Ràng buộc của Dấu:** màu vế sau phải đạt tương phản 3:1 trên nền Giấy, vì đó là chữ lớn (D45 (Trang web)). Trang dùng màu Tro `#6E6E73` trong `Brand.md`, đạt 4,5:1. Tiêu đề hiện tại của các mục có cần vế thứ hai không là câu hỏi về chữ, không chỉ về màu.
 
-### 3.4. Khoảng đệm mục rộng hơn (cần chọn)
+### 3.4. Khoảng đệm mục rộng hơn (đã làm)
 
 - **Hiện trạng của Dấu:** phần lớn mục đệm 96 px trên và dưới ở mọi cỡ màn hình (repo).
 - **Đề xuất:** thử 128–144 px ở máy tính và giữ 96–112 px ở điện thoại trên artboard, rồi xem trang có thoáng hơn mà không quá dài. Trang Dấu có chín mục, nên mỗi 32 px thêm là khoảng 600 px chiều dài trang (suy luận).

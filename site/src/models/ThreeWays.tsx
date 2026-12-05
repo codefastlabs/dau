@@ -22,6 +22,7 @@ function Card({
 }) {
   return (
     <div
+      data-reveal
       className={`flex min-w-0 flex-col gap-4 rounded-3xl p-6 ${emphasized ? "border-2 border-ink bg-emphasis" : "border border-ink/8 bg-card"}`}
     >
       <h3 className="m-0 text-[15px] font-bold text-ink">{title}</h3>

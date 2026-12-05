@@ -61,6 +61,7 @@ Các artboard "Nhận diện – …", "Ảnh chia sẻ Open Graph" và "Ảnh x
 | Son | `#E0533D` | Dấu sắc trong biểu tượng và, ở hình trang trí theo mùa của website, phong bao lì xì. Không dùng cho nút, chữ hay nền. |
 | Giấy | `#F6F1E7` | Màu chữ trên nền Mực và màu nền website. |
 | Than | `#1D1D1F` | Màu chữ chính. |
+| Tro | `#6E6E73` | Vế sau của tiêu đề mục trên website; 4,5:1 trên Giấy. |
 | Chì | `#2C2F35` (Tối: `#1A1B1F`) | Màu này chỉ dùng cho nền biểu tượng bản phát triển. |
 | Vàng mai | `#F5C33B` | Chỉ dùng cho cánh hoa mai và chấm nhỏ trong hình trang trí theo mùa của website (chủ đề Tết ở mục Góp sức), kèm một màu tối hơn `#B8741A` cho nhị hoa. Không dùng cho nút, chữ hay nền, và không thay Hổ phách. |
 | Hổ phách | `#F2B705` (Tối: `#D9A400`) | Màu này chỉ dùng cho dải góc của biểu tượng bản phát triển, không dùng cho nút, chữ hay nền. |

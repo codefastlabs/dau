@@ -1,3 +1,4 @@
+import { PauseButton } from "#components/PauseButton";
 import { Section, SectionHeading } from "#components/SectionHeading";
 import { TypingKeyboard } from "#components/TypingKeyboard";
 import {
@@ -37,10 +38,16 @@ export function TypingTable({ messages }: SectionProps) {
   const t = messages.typingTable;
   return (
     <Section id="typing-table" className="bg-mist">
-      <SectionHeading eyebrow={t.eyebrow} title={t.title} lead={t.lead} leadWidth="max-w-[680px]" />
+      <SectionHeading
+        eyebrow={t.eyebrow}
+        title={t.title}
+        titleTail={t.titleTail}
+        lead={t.lead}
+        leadWidth="max-w-[680px]"
+      />
       <TypingKeyboard messages={messages} />
       <div className="grid grid-cols-1 items-start gap-5 min-[901px]:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-        <div className="overflow-x-auto rounded-3xl border border-ink/8 bg-card">
+        <div data-reveal className="overflow-x-auto rounded-3xl border border-ink/8 bg-card">
           <table className="w-full border-collapse text-left text-base text-charcoal">
             <caption className="sr-only">{t.caption}</caption>
             <thead>
@@ -72,6 +79,9 @@ export function TypingTable({ messages }: SectionProps) {
           </table>
         </div>
         <Vni messages={messages} />
+      </div>
+      <div className="-mt-6 flex justify-end">
+        <PauseButton messages={messages} />
       </div>
     </Section>
   );

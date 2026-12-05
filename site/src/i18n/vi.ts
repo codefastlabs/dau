@@ -46,7 +46,8 @@ export const vi = {
   },
   why: {
     eyebrow: "Vì sao có Dấu",
-    title: "Một chữ “Việt”, ba cách gõ",
+    title: "Một chữ “Việt”,",
+    titleTail: " ba cách gõ",
     lead: "Cùng sáu phím V, i, e, e, t, j, mỗi loại bộ gõ đưa chữ vào ứng dụng theo một lối riêng.",
     builtInTitle: "Bộ gõ có sẵn của macOS: gạch chân",
     builtInCaption:
@@ -92,7 +93,8 @@ export const vi = {
   },
   features: {
     eyebrow: "Tính năng",
-    title: "Tinh ý khi cần, lặng im khi đủ",
+    title: "Tinh ý khi cần,",
+    titleTail: " lặng im khi đủ",
     foreignTitle: "Từ ngoại, giữ nguyên dáng",
     foreignText:
       "Gõ “windows” hay “Sunrise” rồi gõ dấu cách, chữ vẫn y nguyên. Khi một từ trùng với tiếng Việt, tiếng Việt được ưu tiên. Muốn giữ chữ gốc, bạn gõ đúp phím dấu.",
@@ -117,7 +119,8 @@ export const vi = {
   },
   typingTable: {
     eyebrow: "Bảng gõ",
-    title: "Telex và VNI, gói trọn một bảng",
+    title: "Telex và VNI,",
+    titleTail: " gói trọn một bảng",
     lead: "Phím dấu gõ ở đâu trong từ cũng được. Gõ đúp phím dấu thì dấu rời đi, chữ gốc ở lại.",
     caption: "Bảng phím gõ Telex và VNI",
     result: "Kết quả",
@@ -155,7 +158,8 @@ export const vi = {
   },
   privacy: {
     eyebrow: "Quyền riêng tư",
-    title: "Chữ của bạn, ở lại với bạn",
+    title: "Chữ của bạn,",
+    titleTail: " ở lại với bạn",
     lead: "Dấu không gửi chữ bạn gõ đi đâu cả. Ngay từ đầu, macOS đã khoá đường ra Internet của bộ gõ.",
     inputMethodTitle: "Bộ gõ Dấu",
     inputMethodSubtitle: "chạy mỗi khi bạn gõ",
@@ -185,7 +189,8 @@ export const vi = {
   },
   measured: {
     eyebrow: "Đo được",
-    title: "Nói có sách, mách có chứng",
+    title: "Nói có sách,",
+    titleTail: " mách có chứng",
     lead: "Mỗi thay đổi trong mã đều phải qua bộ kiểm thử quy tắc gõ. Trước mỗi bản phát hành, Dấu còn được gõ thử khi máy chạy nặng trong Safari, Chrome và VS Code. Con số nào cũng ghi kèm điều kiện đo.",
     appCountText:
       "ứng dụng đã thử: {verified} gõ đúng, {suggested} nên bật gạch chân, {unverified} chưa đủ để kết luận.",
@@ -346,7 +351,8 @@ export const vi = {
   },
   contribute: {
     eyebrow: "Góp sức",
-    title: "Cho Dấu thêm tròn\u00a0vành\u00a0rõ\u00a0chữ",
+    title: "Cho Dấu thêm",
+    titleTail: " tròn\u00a0vành\u00a0rõ\u00a0chữ",
     lead: "Dấu là dự án mã nguồn mở, do một người làm và miễn phí trọn vẹn. Nếu Dấu có ích cho bạn, xin góp một tay theo cách bạn thấy hợp.",
     handTitle: "Góp công",
     reportTitle: "Báo lỗi",
@@ -415,6 +421,10 @@ export const vi = {
     history: "Lịch sử phiên bản",
     uninstall: "Hướng dẫn gỡ cài đặt",
     donate: "Ủng hộ dự án",
+  },
+  motion: {
+    pause: "Tạm dừng hình động",
+    play: "Chạy hình động",
   },
   notFound: {
     title: "Không tìm thấy trang này",

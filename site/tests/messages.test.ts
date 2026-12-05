@@ -32,3 +32,27 @@ test("en has the same keys as vi, in the same order", () => {
     strings(vi).map(([path]) => path),
   );
 });
+
+const twoToneSections = [
+  "why",
+  "features",
+  "typingTable",
+  "privacy",
+  "measured",
+  "contribute",
+] as const;
+
+for (const [name, messages] of [
+  ["vi", vi],
+  ["en", en],
+] as const) {
+  test(`${name}: two-tone titles split into a title and a tail that starts with a space`, () => {
+    for (const section of twoToneSections) {
+      const { title, titleTail } = messages[section];
+      assert.ok(titleTail.startsWith(" "), `${section}: the tail carries the joining space`);
+      assert.equal(title, title.trim(), `${section}: the title has no outer space`);
+    }
+    assert.equal("titleTail" in messages.faq, false);
+    assert.equal("titleTail" in messages.hero, false);
+  });
+}

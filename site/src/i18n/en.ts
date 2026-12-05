@@ -47,7 +47,8 @@ export const en = {
   },
   why: {
     eyebrow: "Why Dấu",
-    title: "One word, “Việt”, three ways to type it",
+    title: "One word, “Việt”,",
+    titleTail: " three ways to type it",
     lead: "Given the same six keys, V, i, e, e, t, j, each kind of input method puts text into an app its own way.",
     builtInTitle: "Built-in macOS input: underline",
     builtInCaption:
@@ -93,7 +94,8 @@ export const en = {
   },
   features: {
     eyebrow: "Features",
-    title: "Attentive when needed, silent when not",
+    title: "Attentive when needed,",
+    titleTail: " silent when not",
     foreignTitle: "Foreign words keep their shape",
     foreignText:
       "Type “windows” or “Sunrise”, press Space, and it stays exactly as typed. When a word is also Vietnamese, Vietnamese comes first. To keep your letters, press the mark key twice.",
@@ -118,7 +120,8 @@ export const en = {
   },
   typingTable: {
     eyebrow: "Key Chart",
-    title: "Telex and VNI, all in one table",
+    title: "Telex and VNI,",
+    titleTail: " all in one table",
     lead: "Type a mark key anywhere in the word. Press it twice and the mark leaves, while your letter stays.",
     caption: "Telex and VNI keys",
     result: "Result",
@@ -156,7 +159,8 @@ export const en = {
   },
   privacy: {
     eyebrow: "Privacy",
-    title: "Your words stay with you",
+    title: "Your words",
+    titleTail: " stay with you",
     lead: "Dấu never sends what you type anywhere. From the start, macOS closes off the input method’s way out to the internet.",
     inputMethodTitle: "The Dấu input method",
     inputMethodSubtitle: "runs whenever you type",
@@ -191,7 +195,8 @@ export const en = {
   },
   measured: {
     eyebrow: "Measured",
-    title: "Every claim comes with a measurement",
+    title: "Every claim",
+    titleTail: " comes with a measurement",
     lead: "Every change to the code has to pass the typing-rules test suite. Before each release, Dấu is also typed on in Safari, Chrome, and VS Code while the Mac is under heavy load. Every number comes with how it was measured.",
     appCountText:
       "apps tested: {verified} type right, {suggested} are better with underline, {unverified} not enough to tell.",
@@ -349,7 +354,8 @@ export const en = {
   },
   contribute: {
     eyebrow: "Contribute",
-    title: "Help Dấu get every word just right",
+    title: "Help Dấu",
+    titleTail: " get every word just right",
     lead: "Dấu is open source, made by one person, and completely free. If Dấu is useful to you, please pitch in however suits you.",
     handTitle: "Lend a hand",
     reportTitle: "Report a problem",
@@ -421,6 +427,10 @@ export const en = {
     history: "Version History",
     uninstall: "Uninstall Guide",
     donate: "Donate",
+  },
+  motion: {
+    pause: "Pause animations",
+    play: "Play animations",
   },
   notFound: {
     title: "Page not found",

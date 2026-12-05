@@ -4,18 +4,21 @@ import type { ReactNode } from "react";
 export function SectionHeading({
   eyebrow,
   title,
+  titleTail,
   lead,
   leadWidth = "max-w-[760px]",
   onInk = false,
 }: {
   eyebrow: string;
   title: string;
+  /** Second part of the title, in a lighter tone and the same size; starts with its space. */
+  titleTail?: string;
   lead?: ReactNode;
   leadWidth?: string;
   onInk?: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-3.5">
+    <div data-reveal className="flex flex-col gap-3.5">
       <span
         className={`text-[13px] font-bold tracking-[1px] uppercase ${onInk ? "text-ink-pale" : "text-ink-soft"}`}
       >
@@ -25,6 +28,9 @@ export function SectionHeading({
         className={`m-0 max-w-[820px] text-[clamp(30px,4.2vw,48px)] leading-[1.08] font-extrabold tracking-[-1px] ${onInk ? "text-cream" : "text-charcoal"}`}
       >
         {title}
+        {titleTail ? (
+          <span className={onInk ? "text-ink-pale" : "text-title-tail"}>{titleTail}</span>
+        ) : null}
       </h2>
       {lead ? (
         <p
@@ -49,7 +55,7 @@ export function Section({
 }) {
   return (
     <section id={id} className={className}>
-      <div className="mx-auto box-content flex max-w-[1120px] flex-col gap-10 px-6 py-24">
+      <div className="mx-auto box-content flex max-w-[1120px] flex-col gap-10 px-6 py-[clamp(112px,11.25vw,144px)]">
         {children}
       </div>
     </section>

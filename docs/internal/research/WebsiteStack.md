@@ -246,6 +246,7 @@ Khai báo trong `@theme` của `src/styles.css`, mở đầu bằng `--color-*: 
 | `paper`, `ink`, `charcoal`, `vermilion` | Giá trị của Giấy, Mực, Than, Son trong `docs/internal/Brand.md` | Nền, màu nhấn, chữ chính, dấu sắc của logo |
 | `ink-soft` | `#1B3A78` | Nhãn nhỏ của mục |
 | `ink-pale` | `#AFC2E8` | Chữ phụ trên nền Mực, phím mũ, trăng, móc của bàn phím vẽ |
+| `title-tail` | `#6E6E73` | Vế sau của tiêu đề mục (Tro) |
 | `ink-edge`, `keyboard` | `#7F99D0`, `#EBE8E1` | Viền phím sáng và thân bàn phím vẽ ở Bảng gõ |
 | `card`, `field`, `keycap`, `window`, `dialog`, `snow` | `#FFFFFF` | Thẻ, ô gõ, phím, cửa sổ và hộp thoại vẽ, chữ trắng trên nút xanh và nền mã QR |
 | `window-bar`, `titlebar`, `settings` | `#F3F1EC`, `#ECECEC`, `#F5F5F7` | Thanh tiêu đề và nền ô cài đặt của cửa sổ vẽ |

@@ -1,3 +1,4 @@
+import { PauseButton } from "#components/PauseButton";
 import type { ReactNode } from "react";
 import { Section, SectionHeading } from "#components/SectionHeading";
 import {
@@ -203,11 +204,15 @@ export function Why({ locale, messages }: SectionProps) {
   const t = messages.why;
   return (
     <Section id="why" className="bg-mist">
-      <SectionHeading eyebrow={t.eyebrow} title={t.title} lead={t.lead} />
+      <SectionHeading eyebrow={t.eyebrow} title={t.title} titleTail={t.titleTail} lead={t.lead} />
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] items-stretch gap-5">
         <ThreeWays messages={messages} />
+        <div className="col-[1/-1] -my-3 flex justify-end">
+          <PauseButton messages={messages} />
+        </div>
         <div className="col-[1/-1] flex min-w-0 flex-col gap-10">
           <div
+            data-reveal
             className={`grid grid-cols-1 items-center gap-x-10 gap-y-6 rounded-[20px] border border-ink/12 bg-card px-7 py-6 ${latestHeavyLoad ? "min-[860px]:grid-cols-2" : ""}`}
           >
             <BusyText load={latestHeavyLoad} locale={locale} messages={messages} />
