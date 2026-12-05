@@ -49,7 +49,7 @@
       "title": "Giáng sinh · Góp sức",
       "w": 1280,
       "x": 1360,
-      "y": 12474
+      "y": 12478
     },
     "ContributeNewYear.dc.html": {
       "expand": "fill",
@@ -58,7 +58,7 @@
       "title": "Tết Dương lịch · Góp sức",
       "w": 1280,
       "x": 2720,
-      "y": 12474
+      "y": 12478
     },
     "ContributeTet.dc.html": {
       "expand": "fill",
@@ -67,11 +67,11 @@
       "title": "Tết Nguyên đán · Góp sức",
       "w": 1280,
       "x": 4080,
-      "y": 12474
+      "y": 12478
     },
     "ContributeTetMobile.dc.html": {
       "expand": "fill",
-      "h": 2355,
+      "h": 2345,
       "page": "website",
       "title": "Tết Nguyên đán · Góp sức · điện thoại",
       "w": 390,
@@ -386,11 +386,11 @@
       "title": "Góp sức",
       "w": 1280,
       "x": 0,
-      "y": 12474
+      "y": 12478
     },
     "WebsiteContributeMobile.dc.html": {
       "expand": "fill",
-      "h": 4283,
+      "h": 4273,
       "page": "website",
       "title": "Góp sức · điện thoại",
       "w": 390,
@@ -404,7 +404,7 @@
       "title": "Tải về",
       "w": 1280,
       "x": 0,
-      "y": 10276
+      "y": 10280
     },
     "WebsiteDownloadMobile.dc.html": {
       "expand": "fill",
@@ -422,7 +422,7 @@
       "title": "Hỏi đáp",
       "w": 1280,
       "x": 0,
-      "y": 8719
+      "y": 8723
     },
     "WebsiteFaqMobile.dc.html": {
       "expand": "fill",
@@ -440,7 +440,7 @@
       "w": 1280,
       "h": 1477,
       "x": 1360,
-      "y": 8719
+      "y": 8723
     },
     "WebsiteFeatures.dc.html": {
       "expand": "fill",
@@ -449,7 +449,7 @@
       "title": "Tính năng",
       "w": 1280,
       "x": 0,
-      "y": 2835
+      "y": 2839
     },
     "WebsiteFeaturesMobile.dc.html": {
       "expand": "fill",
@@ -467,7 +467,7 @@
       "title": "Chân trang",
       "w": 1280,
       "x": 0,
-      "y": 15071
+      "y": 15075
     },
     "WebsiteFooterMobile.dc.html": {
       "expand": "fill",
@@ -476,11 +476,11 @@
       "title": "Chân trang · điện thoại",
       "w": 390,
       "x": 16800,
-      "y": 23638
+      "y": 23628
     },
     "WebsiteHero.dc.html": {
       "expand": "fill",
-      "h": 823,
+      "h": 827,
       "page": "website",
       "title": "Hero",
       "w": 1280,
@@ -503,7 +503,7 @@
       "title": "Đo được",
       "w": 1280,
       "x": 0,
-      "y": 7554
+      "y": 7558
     },
     "WebsiteMeasuredMobile.dc.html": {
       "expand": "fill",
@@ -539,7 +539,7 @@
       "title": "Quyền riêng tư",
       "w": 1280,
       "x": 0,
-      "y": 6322
+      "y": 6326
     },
     "WebsitePrivacyMobile.dc.html": {
       "expand": "fill",
@@ -557,7 +557,7 @@
       "title": "Bảng gõ",
       "w": 1280,
       "x": 0,
-      "y": 4358
+      "y": 4362
     },
     "WebsiteTypingTableMobile.dc.html": {
       "expand": "fill",
@@ -575,7 +575,7 @@
       "w": 1280,
       "h": 1884,
       "x": 1360,
-      "y": 4358
+      "y": 4362
     },
     "WebsiteWhy.dc.html": {
       "expand": "fill",
@@ -584,7 +584,7 @@
       "title": "Vì sao có Dấu",
       "w": 1280,
       "x": 0,
-      "y": 1243
+      "y": 1247
     },
     "WebsiteWhyMobile.dc.html": {
       "expand": "fill",
@@ -647,11 +647,11 @@
       "title": "Cửa sổ 820 px · Tải về",
       "w": 820,
       "x": 1360,
-      "y": 10276
+      "y": 10280
     },
     "WebsiteHeroPaused.dc.html": {
       "expand": "fill",
-      "h": 823,
+      "h": 827,
       "page": "website",
       "title": "Hình động đã tạm dừng · Hero",
       "w": 1280,
@@ -660,7 +660,7 @@
     },
     "WebsiteHeroNoon.dc.html": {
       "expand": "fill",
-      "h": 823,
+      "h": 827,
       "page": "website",
       "title": "Buổi trưa · Hero",
       "w": 1280,
@@ -669,7 +669,7 @@
     },
     "WebsiteHeroAfternoon.dc.html": {
       "expand": "fill",
-      "h": 823,
+      "h": 827,
       "page": "website",
       "title": "Buổi chiều · Hero",
       "w": 1280,
@@ -678,7 +678,7 @@
     },
     "WebsiteHeroEvening.dc.html": {
       "expand": "fill",
-      "h": 823,
+      "h": 827,
       "page": "website",
       "title": "Buổi tối · Hero",
       "w": 1280,
@@ -687,7 +687,7 @@
     },
     "WebsiteHeroLate.dc.html": {
       "expand": "fill",
-      "h": 823,
+      "h": 827,
       "page": "website",
       "title": "Đêm khuya · Hero",
       "w": 1280,
@@ -696,7 +696,7 @@
     },
     "WebsiteHeroChristmas.dc.html": {
       "expand": "fill",
-      "h": 823,
+      "h": 827,
       "page": "website",
       "title": "Giáng sinh · Hero",
       "w": 1280,
@@ -705,7 +705,7 @@
     },
     "WebsiteHeroNewYear.dc.html": {
       "expand": "fill",
-      "h": 823,
+      "h": 827,
       "page": "website",
       "title": "Tết Dương lịch · Hero",
       "w": 1280,
@@ -714,7 +714,7 @@
     },
     "WebsiteHeroTet.dc.html": {
       "expand": "fill",
-      "h": 823,
+      "h": 827,
       "page": "website",
       "title": "Tết Nguyên đán · Hero",
       "w": 1280,
@@ -723,7 +723,7 @@
     },
     "WebsiteHeroNoScript.dc.html": {
       "expand": "fill",
-      "h": 823,
+      "h": 827,
       "page": "website",
       "title": "Không có JS · Hero",
       "w": 1280,
