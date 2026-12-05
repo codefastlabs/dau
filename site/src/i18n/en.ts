@@ -35,7 +35,7 @@ export const en = {
     eyebrowSuffix: " · Open source",
     title: "Type, and every mark falls into place",
     subtitle:
-      "No underline waiting to commit, no deleting and retyping. Dấu places each mark right in the word you just typed, as quietly as your Mac’s own keyboard. Telex or VNI, type the way your hands already know.",
+      "No underline waiting to commit by default, no deleting and retyping. Dấu places each mark right in the word you just typed; type in bursts or on a busy Mac, and the text still comes out right in Safari, Chrome and VS Code. Telex or VNI, type the way your hands already know.",
     download: "Download",
     source: "View Source Code",
     requirements:
@@ -100,14 +100,14 @@ export const en = {
     addMarksContext: "Hẹn gặp ở ",
     addMarksTitle: "Forgot a mark? It’s not too late",
     addMarksText:
-      "Put the cursor right after the word and type a mark key, no deleting and retyping. This feature pauses in apps with underline turned on.",
+      "Put the cursor right after the word and type a mark key, no deleting and retyping. This works only when Dấu replaces letters in place, so it pauses in apps with underline turned on.",
     perAppInPlace: "In place",
     perAppUnderline: "Underline",
     perAppSuggested: "Suggested",
     perAppSwitch: "Underline while typing in {app}",
     perAppTitle: "Underline, only when it’s needed",
     perAppText:
-      "By default, Dấu replaces letters in place. If an app garbles text when you type fast, turn on underline just for that app.",
+      "By default, Dấu replaces letters in place. A few apps, such as terminal windows, don’t accept that kind of replacement, so you turn on underline just for that app. Apps measured to need it get a “Suggested” label. With underline on, Dấu still follows its own typing rules; it just can’t add marks to a word you’ve already finished.",
     menuClock: "Thu 9:41",
     menuDau: "Dấu – Vietnamese",
     menuUS: "U.S.",

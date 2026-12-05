@@ -35,7 +35,7 @@ export const vi = {
     eyebrowSuffix: " · Mã nguồn mở",
     title: "Gõ đến đâu, dấu về đến đó",
     subtitle:
-      "Không gạch chân chờ chốt, không xoá đi gõ lại. Dấu đặt dấu ngay vào chữ bạn vừa gõ, lặng lẽ như chính bàn phím của Mac. Telex hay VNI, tay quen thế nào cứ gõ thế ấy.",
+      "Mặc định không gạch chân chờ chốt, không xoá đi gõ lại. Dấu đặt dấu ngay vào chữ bạn vừa gõ; gõ dồn hay máy bận, chữ vẫn đâu ra đấy trong Safari, Chrome và VS Code. Telex hay VNI, tay quen thế nào cứ gõ thế ấy.",
     download: "Tải về",
     source: "Xem mã nguồn",
     requirements:
@@ -99,14 +99,14 @@ export const vi = {
     addMarksContext: "Hẹn gặp ở ",
     addMarksTitle: "Quên dấu, thêm sau cũng kịp",
     addMarksText:
-      "Đặt con trỏ ngay sau từ rồi gõ phím dấu, chẳng cần xoá đi gõ lại. Tính năng này tạm nghỉ ở ứng dụng đang bật gạch chân.",
+      "Đặt con trỏ ngay sau từ rồi gõ phím dấu, chẳng cần xoá đi gõ lại. Tính năng này chỉ có khi Dấu thay chữ tại chỗ, nên tạm nghỉ ở ứng dụng đang bật gạch chân.",
     perAppInPlace: "Thay tại chỗ",
     perAppUnderline: "Gạch chân",
     perAppSuggested: "Đề xuất",
     perAppSwitch: "Gạch chân khi gõ trong {app}",
     perAppTitle: "Gạch chân, chỉ khi cần đến",
     perAppText:
-      "Mặc định Dấu thay chữ ngay tại chỗ. Ứng dụng nào gõ nhanh mà sai chữ, bạn bật gạch chân riêng cho ứng dụng ấy.",
+      "Mặc định Dấu thay chữ ngay tại chỗ. Vài ứng dụng, như cửa sổ dòng lệnh, không nhận cách thay ấy, nên bạn bật gạch chân riêng cho ứng dụng đó. Ứng dụng nào đã đo ra cần bật thì Dấu gắn nhãn “Đề xuất”. Khi gạch chân, Dấu vẫn theo đúng luật gõ của mình, chỉ không thêm dấu được cho từ đã gõ xong.",
     menuClock: "Th 5 9:41",
     menuDau: "Dấu – Tiếng Việt",
     menuUS: "U.S.",

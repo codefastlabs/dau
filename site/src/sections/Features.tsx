@@ -25,12 +25,12 @@ export function Features({ locale, messages }: SectionProps) {
     <Section id="features">
       <SectionHeading eyebrow={t.eyebrow} title={t.title} />
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,440px),1fr))] gap-5">
-        <Card model={<ForeignWords />} title={t.foreignTitle} text={t.foreignText} />
         <Card
           model={<AddMarks messages={messages} />}
           title={t.addMarksTitle}
           text={t.addMarksText}
         />
+        <Card model={<ForeignWords />} title={t.foreignTitle} text={t.foreignText} />
         <Card
           model={<PerApp locale={locale} messages={messages} />}
           title={t.perAppTitle}
