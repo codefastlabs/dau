@@ -604,33 +604,6 @@
       "x": 8070,
       "y": 13497
     },
-    "WebsiteNavDark.dc.html": {
-      "expand": "fill",
-      "page": "website",
-      "title": "Thanh điều hướng · tối",
-      "w": 1280,
-      "h": 73,
-      "x": 5840,
-      "y": 0
-    },
-    "WebsiteHeroDark.dc.html": {
-      "expand": "fill",
-      "page": "website",
-      "title": "Hero · tối",
-      "w": 1280,
-      "h": 609,
-      "x": 5840,
-      "y": 153
-    },
-    "WebsiteWhyDark.dc.html": {
-      "expand": "fill",
-      "page": "website",
-      "title": "Vì sao có Dấu · tối",
-      "w": 1280,
-      "h": 1376,
-      "x": 5840,
-      "y": 842
-    },
     "WebsiteNavScrolled.dc.html": {
       "expand": "fill",
       "page": "website",
@@ -775,15 +748,6 @@
       "w": 240,
       "x": 7600,
       "y": -260
-    },
-    "rowDark": {
-      "kind": "title1",
-      "maxW": 1280,
-      "page": "website",
-      "text": "Trang tải về – máy tính, giao diện tối",
-      "w": 240,
-      "x": 5840,
-      "y": -260
     }
   },
   "order": [
@@ -859,9 +823,6 @@
     "ContributeTet.dc.html",
     "ContributeTetMobile.dc.html",
     "WebsiteFaqStatesMobile.dc.html",
-    "WebsiteNavDark.dc.html",
-    "WebsiteHeroDark.dc.html",
-    "WebsiteWhyDark.dc.html",
     "WebsiteNavScrolled.dc.html",
     "WebsiteNavTablet.dc.html",
     "WebsiteNavScrolledMobile.dc.html",

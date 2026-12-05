@@ -69,49 +69,6 @@
   --font-mono: ui-monospace, Menlo, monospace;
 }
 
-/* The page follows the system setting and has no switch (D45). Only the tokens whose role flips
-   change: surfaces go dark, Ink as text, border and solid fill becomes Ink pale, and the text
-   greys lighten. Cream, Navy, Snow, Than and Ink pale keep their value, for text and fills that
-   sit on a dark surface in both schemes. Every pair and its ratio:
-   docs/internal/Brand.md, "Website dark palette". */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-paper: #0b0f1a;
-    --color-mist: #0f1626;
-    --color-linen: #0f1626;
-    --color-keyboard: #0b0f1a;
-    --color-card: #131a2b;
-    --color-field: #0b0f1a;
-    --color-keycap: #2e3140;
-    --color-window: #1d1d1f;
-    --color-window-bar: #2a2b30;
-    --color-dialog: #2a2b30;
-    --color-emphasis: #10285a;
-    --color-charcoal: #f6f1e7;
-    --color-ink: #afc2e8;
-    --color-ink-soft: #afc2e8;
-    --color-action: #afc2e8;
-    --color-on-action: #10285a;
-    --color-slate: #c3c7d2;
-    --color-iron: #c3c7d2;
-    --color-smoke: #c3c7d2;
-    --color-graphite: #a0a6b6;
-    --color-muted: #a0a6b6;
-    --color-switch-off: #4a4b52;
-    --color-hairline: #f6f1e7;
-    --color-shade: #000000;
-    --color-error: #f4a29b;
-    --color-stage-from: #26324d;
-    --color-stage-to: #161e33;
-    --color-titlebar: #2a2b30;
-    --color-settings: #232327;
-    --color-placeholder: #4a4b52;
-    --color-placeholder-dark: #62636c;
-    --color-system-blue: #2272e8;
-    --color-frame-fill: rgb(175 194 232 / 0.2);
-  }
-}
-
 /* Until Be Vietnam Pro arrives the text shows in Arial (Liberation Sans on Linux) resized to
    Be Vietnam Pro's widths and line metrics, so the layout barely moves when the web font
    swaps in (measurement: docs/internal/research/WebsiteStack.md, section 4). */
@@ -144,7 +101,7 @@
   html {
     background: var(--color-paper);
     color: var(--color-charcoal);
-    color-scheme: light dark;
+    color-scheme: only light;
     font-family: var(--font-sans);
     -webkit-text-size-adjust: 100%;
     /* The sticky bar must not cover the heading an anchor link scrolls to. */

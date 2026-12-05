@@ -71,7 +71,7 @@ Số đo lấy bằng `getComputedStyle` trong trình duyệt của app Claude, 
 ### 3.3. Tiêu đề hai tông (cần chọn)
 
 - **Lợi:** một tiêu đề nói được hai ý mà không thêm dòng phụ.
-- **Ràng buộc của Dấu:** bảng màu trong `Brand.md` chưa có màu xám cho chữ. Màu vế sau phải đạt tương phản 3:1 trên nền Giấy và trên nền tối, vì đó là chữ lớn (D45 (Trang web)). Màu mới thì ghi vào `Brand.md` trước. Tiêu đề hiện tại của các mục có cần vế thứ hai không là câu hỏi về chữ, không chỉ về màu.
+- **Ràng buộc của Dấu:** bảng màu trong `Brand.md` chưa có màu xám cho chữ. Màu vế sau phải đạt tương phản 3:1 trên nền Giấy, vì đó là chữ lớn (D45 (Trang web)). Màu mới thì ghi vào `Brand.md` trước. Tiêu đề hiện tại của các mục có cần vế thứ hai không là câu hỏi về chữ, không chỉ về màu.
 
 ### 3.4. Khoảng đệm mục rộng hơn (cần chọn)
 
@@ -80,7 +80,7 @@ Số đo lấy bằng `getComputedStyle` trong trình duyệt của app Claude, 
 
 ## 4. Cách làm của Apple không hợp với Dấu
 
-- **Mục nền đen xen kẽ:** nền của Dấu là Giấy và màu nhấn là Mực (D25 (Nhận diện)). Trang Dấu theo chế độ sáng hay tối của hệ thống (D45), nên mục nền tối cố định sẽ trái chế độ sáng.
+- **Mục nền đen xen kẽ:** nền của Dấu là Giấy và màu nhấn là Mực (D25 (Nhận diện)). Trang Dấu chỉ có giao diện sáng như trang của Apple (D45), nhưng mục nền đen không thuộc bảng màu của Dấu.
 - **Ảnh thiết bị cỡ lớn, video, ảnh chụp ứng dụng:** trang Dấu không dùng ảnh chụp app mà vẽ hình minh hoạ bằng HTML, CSS và SVG (`Website.md`).
 - **Dải thẻ cuộn ngang:** dải giấu phần lớn thẻ ngoài màn hình và cần JS cho nút trước, sau. Mục Tính năng của Dấu chỉ có bốn thẻ, vừa một lưới hai cột.
 - **Phông SF Pro:** giấy phép của Apple chỉ cho dùng SF Pro để làm mockup giao diện (`Brand.md`, mục "Chữ"). Trang Dấu dùng Be Vietnam Pro.

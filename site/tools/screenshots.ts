@@ -1,5 +1,5 @@
 // Screenshots of the built page to compare with its artboards (D9): every section with
-// an id, in both languages, at desktop and phone width, light and dark, plus the whole page.
+// an id, in both languages, at desktop and phone width, plus the whole page.
 // Run `pnpm build` first; Chrome runs headless, so no window appears. Images go to
 // <repo>/build/site-screenshots/ (git ignores build/; the repo keeps no screenshots).
 //
@@ -69,44 +69,34 @@ try {
   await waitForServer();
   const browser = await puppeteer.launch({ executablePath: chromePath, headless: true });
   try {
-    for (const scheme of ["light", "dark"] as const) {
-      const context = await browser.createBrowserContext();
-      for (const width of [1280, 390]) {
-        const group = shots.filter((shot) => shot.scheme === scheme && shot.width === width);
-        for (const path of new Set(group.map((shot) => shot.path))) {
-          const page = await context.newPage();
-          await page.setViewport({ width, height: 900, deviceScaleFactor: 1 });
-          await page.emulateMediaFeatures([
-            { name: "prefers-color-scheme", value: scheme },
-            { name: "prefers-reduced-motion", value: "reduce" },
-          ]);
-          await page.goto(`http://127.0.0.1:${port}${path}`, { waitUntil: "networkidle0" });
-          await page.evaluate(() => document.fonts.ready);
-          const matches = await page.evaluate(
-            (expected) => matchMedia(`(prefers-color-scheme: ${expected})`).matches,
-            scheme,
-          );
-          if (!matches) throw new Error(`Chrome không ở chế độ ${scheme}.`);
-          for (const shot of group.filter((candidate) => candidate.path === path)) {
-            const file = join(outDir, shot.file);
-            if (shot.target === wholePage) {
-              await page.screenshot({ path: file, fullPage: true });
-              continue;
-            }
-            const box = await page.evaluate((id) => {
-              const element = document.getElementById(id);
-              if (element === null) return null;
-              const { x, y, width, height } = element.getBoundingClientRect();
-              return { x, y: y + scrollY, width, height };
-            }, shot.target);
-            if (box === null) throw new Error(`Trang không có mục #${shot.target} (${shot.file}).`);
-            await page.screenshot({ path: file, clip: box, captureBeyondViewport: true });
+    const context = await browser.createBrowserContext();
+    for (const width of [1280, 390]) {
+      const group = shots.filter((shot) => shot.width === width);
+      for (const path of new Set(group.map((shot) => shot.path))) {
+        const page = await context.newPage();
+        await page.setViewport({ width, height: 900, deviceScaleFactor: 1 });
+        await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+        await page.goto(`http://127.0.0.1:${port}${path}`, { waitUntil: "networkidle0" });
+        await page.evaluate(() => document.fonts.ready);
+        for (const shot of group.filter((candidate) => candidate.path === path)) {
+          const file = join(outDir, shot.file);
+          if (shot.target === wholePage) {
+            await page.screenshot({ path: file, fullPage: true });
+            continue;
           }
-          await page.close();
+          const box = await page.evaluate((id) => {
+            const element = document.getElementById(id);
+            if (element === null) return null;
+            const { x, y, width, height } = element.getBoundingClientRect();
+            return { x, y: y + scrollY, width, height };
+          }, shot.target);
+          if (box === null) throw new Error(`Trang không có mục #${shot.target} (${shot.file}).`);
+          await page.screenshot({ path: file, clip: box, captureBeyondViewport: true });
         }
+        await page.close();
       }
-      await context.close();
     }
+    await context.close();
   } finally {
     await browser.close();
   }

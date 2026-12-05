@@ -20,7 +20,7 @@
     "format": "oxfmt",
     "format:check": "oxfmt --check",
     "test": "vitest run",
-    "lighthouse": "node tools/lighthouse.ts",
+    "lighthouse": "rm -rf lighthouse-reports && lhci autorun",
     "screenshots": "node tools/screenshots.ts"
   },
   "dependencies": {

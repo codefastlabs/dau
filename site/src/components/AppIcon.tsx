@@ -1,21 +1,23 @@
 /**
- * The Dấu icon (docs/internal/Brand.md): "ấ" in Paper on Ink, the acute in Vermilion. The faint
- * outline is always drawn on a dark page and, with `outlined`, on a light one too.
+ * The Dấu icon (docs/internal/Brand.md): "ấ" in Paper on Ink, the acute in Vermilion. `outlined`
+ * adds a faint outline that keeps the icon's edge visible on a dark surface.
  */
 export function AppIcon({ size, outlined = false }: { size: number; outlined?: boolean }) {
   return (
     <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" className="flex-none">
       <rect x="0" y="0" width="100" height="100" rx="22.4" className="fill-navy" />
-      <rect
-        x="0.75"
-        y="0.75"
-        width="98.5"
-        height="98.5"
-        rx="21.7"
-        fill="none"
-        strokeWidth="1.5"
-        className={outlined ? "stroke-cream/35" : "stroke-transparent dark:stroke-cream/35"}
-      />
+      {outlined && (
+        <rect
+          x="0.75"
+          y="0.75"
+          width="98.5"
+          height="98.5"
+          rx="21.7"
+          fill="none"
+          strokeWidth="1.5"
+          className="stroke-cream/35"
+        />
+      )}
       <text
         x="48"
         y="80"

@@ -3,23 +3,19 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "vitest";
 import { pageSections, planShots } from "#tools/screenshot-plan";
 
-test("by default every section and the whole page are shot in both languages, widths and schemes", () => {
+test("by default every section and the whole page are shot in both languages and widths", () => {
   const shots = planShots();
-  assert.equal(shots.length, 2 * (pageSections.length + 1) * 2 * 2);
+  assert.equal(shots.length, 2 * (pageSections.length + 1) * 2);
   assert.equal(new Set(shots.map((shot) => shot.file)).size, shots.length);
 });
 
-test("file names are language-section-width-scheme", () => {
+test("file names are language-section-width", () => {
   const files = planShots(["why"]).map((shot) => shot.file);
   assert.deepEqual(files, [
-    "vi-why-1280-light.png",
-    "vi-why-1280-dark.png",
-    "vi-why-390-light.png",
-    "vi-why-390-dark.png",
-    "en-why-1280-light.png",
-    "en-why-1280-dark.png",
-    "en-why-390-light.png",
-    "en-why-390-dark.png",
+    "vi-why-1280.png",
+    "vi-why-390.png",
+    "en-why-1280.png",
+    "en-why-390.png",
   ]);
 });
 

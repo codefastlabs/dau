@@ -11,7 +11,6 @@
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
 .dau-light{--paper:#F6F1E7;--charcoal:#1D1D1F;--slate:#4A4A52;--iron:#3A3A40;--muted:#5C5C63;--muted-2:#6E6E73;--ink:#10285A;--ink-soft:#1B3A78;--action:#10285A;--on-action:#F6F1E7;--card:#FFFFFF;--emphasis:#FFFFFF;--keycap:#FFFFFF;--field:#FFFFFF;--window:#FFFFFF;--window-bar:#F3F1EC;--emphasis-title:#10285A;--emphasis-text:#3A3A40;--mist:#F3F1EC;--linen:#F8F6F1;--ink-rgb:16,40,90;--shade-rgb:16,40,90;--hairline-rgb:0,0,0;--paper-rgb:246,241,231;--icon-outline:transparent;--frame-fill:rgba(175,194,232,.45)}
-.dau-dark{--paper:#0B0F1A;--charcoal:#F6F1E7;--slate:#C3C7D2;--iron:#C3C7D2;--muted:#A0A6B6;--muted-2:#A0A6B6;--ink:#AFC2E8;--ink-soft:#AFC2E8;--action:#AFC2E8;--on-action:#10285A;--card:#131A2B;--emphasis:#10285A;--keycap:#2E3140;--field:#0B0F1A;--window:#1D1D1F;--window-bar:#2A2B30;--emphasis-title:#F6F1E7;--emphasis-text:#DDE3F2;--mist:#0F1626;--linen:#0F1626;--ink-rgb:175,194,232;--shade-rgb:0,0,0;--hairline-rgb:246,241,231;--paper-rgb:11,15,26;--icon-outline:rgba(246,241,231,0.35);--frame-fill:rgba(175,194,232,.2);color-scheme:dark}
 body{margin:0}
 .mkc{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:30px;padding:0 8px;box-sizing:border-box;border-radius:7px;background:var(--keycap);border:1px solid rgba(var(--ink-rgb),.18);box-shadow:0 1px 0 rgba(var(--shade-rgb),.18);font-size:15px;font-weight:600;color:var(--charcoal)}
 .mkeys{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -138,7 +137,7 @@ a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible{o
 @container (min-width:1024px){.wy-groups{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </helmet>
-<div class="{{ themeClass }}" style="background: var(--paper); color: var(--charcoal); font-family: 'Be Vietnam Pro', -apple-system, 'Helvetica Neue', sans-serif; --acc: #10285A; container-type: inline-size">
+<div class="dau-light" style="background: var(--paper); color: var(--charcoal); font-family: 'Be Vietnam Pro', -apple-system, 'Helvetica Neue', sans-serif; --acc: #10285A; container-type: inline-size">
 <section id="why" style="background: var(--mist)"><div style="max-width: 1120px; margin: 0 auto; padding: 96px 24px; display: flex; flex-direction: column; gap: 40px"><div style="display: flex; flex-direction: column; gap: 14px"><span style="font-size: 13px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--ink-soft)">Vì sao có Dấu</span><h2 style="margin: 0; font-family: 'Be Vietnam Pro', -apple-system, 'Helvetica Neue', sans-serif; font-size: clamp(30px, 4.2vw, 48px); line-height: 1.08; font-weight: 800; letter-spacing: -1px; color: var(--charcoal); max-width: 820px">Một chữ “Việt”, ba cách gõ</h2><p style="margin: 0; font-size: 18px; line-height: 1.6; color: var(--slate); max-width: 760px">Cùng sáu phím V, i, e, e, t, j, mỗi loại bộ gõ đưa chữ vào ứng dụng theo một lối riêng.</p></div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; align-items: stretch">
 <div style="background: var(--card); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 16px; border: 1px solid rgba(var(--ink-rgb),0.08); min-width: 0"><h3 style="margin: 0; font-size: 15px; font-weight: 700; color: var(--ink)">Bộ gõ có sẵn của macOS: gạch chân</h3><div class="mkeys"><span class="mkc" style="position: relative">V<span class="klit ulk0">V</span></span><span class="mkc" style="position: relative">i<span class="klit ulk1">i</span></span><span class="mkc" style="position: relative">e<span class="klit ulk2">e</span></span><span class="mkc" style="position: relative">e<span class="klit ulk3">e</span></span><span class="mkc" style="position: relative">t<span class="klit ulk4">t</span></span><span class="mkc" style="position: relative">j<span class="klit ulk5">j</span></span><span class="mkc" style="position: relative">Space<span class="klit ulk6">Space</span></span></div><div class="mfield" aria-hidden="true"><div class="mfr ul0"><span class="mcaret"></span></div>
@@ -169,10 +168,10 @@ a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible{o
 </div></div></section>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"$preview":{"width":1280,"height":1342}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1342}}'>
 class Component extends DCLogic {
   renderVals() {
-    return { themeClass: 'dau-' + (this.props.theme ?? 'light'), };
+    return {};
   }
 }
 </script>

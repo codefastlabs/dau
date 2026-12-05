@@ -53,7 +53,7 @@ jobs:
       # Cuts the font, builds, and checks the output (appcast bytes, links, font, CSP).
       - run: pnpm build
 
-      # Scores and LCP/TBT/CLS limits in lighthouserc.json, in light and then dark (D45);
+      # Scores and LCP/TBT/CLS limits in lighthouserc.json;
       # reports stay in the run's artifacts, never on public storage.
       - name: Lighthouse CI
         run: pnpm lighthouse

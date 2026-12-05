@@ -23,7 +23,7 @@ Nhật ký của mốc ghi thẳng vào `docs/internal/history/LogM#.md` trong s
 | M5 Onboarding, cài, gỡ | Làm onboarding, phần phát hiện bộ gõ cũ, cùng việc cài và gỡ bộ gõ. | [`docs/internal/history/LogM5.md`](history/LogM5.md) |
 | M6 Hiệu năng dưới tải | Bảo đảm Dấu gõ đúng khi app bận và khi cả máy dưới tải (`scripts/selftest/load/heavy.sh`, ngưỡng D42), có đối chứng với Telex của Apple. | [`docs/internal/history/LogM6.md`](history/LogM6.md) |
 | M7 Phát hành | Đưa beta đầu tiên tới người dùng qua DMG, Sparkle và Homebrew, ký Personal Team và không notarize (D6). | [`docs/internal/history/LogM7.md`](history/LogM7.md) |
-| M8 Website | Dựng trang tải về song ngữ `dau.codefastlabs.com`: trang tĩnh, theo chế độ sáng hay tối, Lighthouse từ 95 trở lên (D45). | [`docs/internal/history/LogM8.md`](history/LogM8.md) |
+| M8 Website | Dựng trang tải về song ngữ `dau.codefastlabs.com`: trang tĩnh, chỉ giao diện sáng, Lighthouse từ 95 trở lên (D45). | [`docs/internal/history/LogM8.md`](history/LogM8.md) |
 
 Kế hoạch của các mốc này nằm ở [`docs/internal/history/Plans.md`](history/Plans.md). Phần nền của M9 (Đa ngôn ngữ) đã làm xong giữa M5 và M6; nhật ký của phần đó nằm ở [`docs/internal/history/LogBetweenM5AndM6.md`](history/LogBetweenM5AndM6.md).
 
