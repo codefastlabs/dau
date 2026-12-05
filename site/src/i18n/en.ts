@@ -206,8 +206,6 @@ export const en = {
       "Replacing in place measured wrong and underlining measured right, so Dấu labels them “Suggested”: {apps}.",
     unverifiedLegendTitle: "Not enough to tell",
     unverifiedReasons: {
-      Cursor: "the editor is not right in every run.",
-      Xcode: "measured only in a plain text file.",
       "Google Docs": "replacing in place is wrong.",
     },
     casesPlaceholder: "[case count]",

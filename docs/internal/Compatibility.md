@@ -2,7 +2,7 @@
 
 Tài liệu này ghi Dấu gõ đúng hay sai trong từng ứng dụng, ở nhịp nào và vì sao, cùng các giới hạn còn lại và cách thử. Người bảo trì đọc khi đổi nhãn "Đề xuất" hay đo lại một ứng dụng; agent đọc khi sửa lỗi gõ ở một app. Mọi số đo được lấy trên máy M1 (M1 Pro), macOS 27.2, trừ các lượt trên máy M3 Max (Chrome khi trang bận, phím dồn ở Chrome và Firefox, 10/11/2026). Ô nào chưa thử thì để trống, không điền bằng phỏng đoán. Đây không phải lời hứa (N5 (Chỉ hứa điều đã kiểm chứng)); trang web chỉ dùng kết quả theo [`docs/internal/Website.md`](Website.md).
 
-## Hiện trạng (02/12/2026)
+## Hiện trạng (05/12/2026)
 
 Tiêu chí của nhãn "Đề xuất" nằm ở D13 (Gạch chân là đường lui cuối cùng). Nhịp là khoảng nghỉ giữa hai phím khi tự gõ (`--delay` của `scripts/selftest/typing/run.sh`), không phải khoảng cách thật giữa hai phím lúc tới bộ gõ (mục 4.2). Gửi cả chuỗi một lần (0 ms) không phải tốc độ gõ thật, nên không là tiêu chí. Chi tiết và điều kiện đo nằm ở mục 5.
 
@@ -15,14 +15,14 @@ Dưới tải nặng (`scripts/selftest/load/heavy.sh`), chữ đúng ở mọi 
 | Edge | Đúng ở 5–20 ms và khi trang bận. Đo lại sau khi Dấu tự chèn ký tự (N3), Edge đúng ở 5 ms, 20 ms và 20 ms khi trang bận (28/11/2026, máy M3 Max, Edge 158.0.4370.45, bản phát hành 0.0.1 (7510)). Mục 5.2. | Đúng ở 0 ms. | không |
 | Firefox | Đúng ở 5–20 ms và khi trang bận. Sau khi Dấu tự chèn ký tự, Firefox đúng 2/2 khi trang bận, ở 10 ms và ở nhịp người gõ nhanh (22/11/2026, máy M3 Max, Firefox 160.0.1). Mục 5.2. | Đúng ở 0 ms. | không |
 | VS Code | Đúng ở mọi nhịp đã đo trên mã hiện nay. Gửi đều bằng CGEvent ở 5 và 10 ms, Dấu đúng 6/6 (01/12/2026, máy M3 Max, VS Code 1.148.0). Ở 5, 2 và 1 ms, sau bản sửa của D11, Dấu đúng 8/9; lượt sai do quãng nghỉ giả của phím thử, và khi phím thử mang mốc giờ lúc gửi thì 5 ms đúng 3/3 (02/12/2026, máy M1 Pro). Mục 5.3. | Đúng ở 0 ms. | không |
-| Cursor | Khung agent (⌘L) và ô nhập Agents đúng ở mọi lượt đã đo. Trình soạn thảo đúng hay sai tuỳ cài đặt `editor.accessibilitySupport`: với `on`, hoặc `off` kèm EditContext, đúng 2/2 (3.31.15); với `off`, đúng 10/10 (3.32.10). Với `auto` gửi bằng CGEvent (3.32.24), câu `edit` đúng ở 20 ms, sai 1 từ ở 10 ms và sai nhiều từ ở 5 ms khi phím dồn từ đầu văn bản trống. Ca 5 ms chỉ tái hiện bằng phím thử tốc độ máy gõ, không có ở nhịp gõ thật, nên không ghi là giới hạn. Mục 5.4. | chưa đo | không |
+| Cursor | Khung agent (⌘L) và ô nhập Agents đúng ở mọi lượt đã đo. Trình soạn thảo đúng ở nhịp gõ thật với cả cài đặt `editor.accessibilitySupport` là `on` và mặc định `auto`: câu `edit` đúng 10/10 ở 30 và 20 ms (Grok Build 3.33.23, tên mới của Cursor, 05/12/2026, máy M3 Max). Các lượt trước: với `on`, hoặc `off` kèm EditContext, đúng 2/2 (3.31.15); với `off`, đúng 10/10 (3.32.10). Với `auto` gửi bằng CGEvent (3.32.24), câu `edit` đúng ở 20 ms, sai 1 từ ở 10 ms và sai nhiều từ ở 5 ms khi phím dồn từ đầu văn bản trống. Ca 5 ms chỉ tái hiện bằng phím thử tốc độ máy gõ, không có ở nhịp gõ thật, nên không ghi là giới hạn. Mục 5.4. | chưa đo | không |
 | Terminal | Đúng ở 30 ms (2/2 ngày 02/12 và 2/2 ngày 03/12/2026). Sai khi phím dồn: gửi đều bằng CGEvent, Dấu sai ở 10 ms (0/3), còn sai ở 20 ms (đúng 2/3), như nhau ở lượt ngày 02/12 và lượt đo lại ngày 03/12/2026, và sai 9/9 ở 5, 2 và 1 ms; Telex của Apple cũng sai ở 10 và 20 ms. ⌫, ⌃W, ⌃U, các mũi tên và ⇥ không tới bộ gõ, nên ở nhịp người chữ đã xoá có thể hiện lại (D11 chứng minh nhầm là app chậm). Mục 5.5, 6.5. | Đúng ở 5–20 ms (17/11/2026), sai ở 0 ms. | **có** |
 | Ghostty | Sai ở mọi nhịp đã đo, vì app bỏ qua vùng thay và Dấu không xử lý riêng (D43; mục 5.6). | Chữ đúng, nhưng Return ngay sau từ bị nuốt. | **có** |
 | xterm.js (trang thử trong Chrome) | Sai (D43; mục 6.8), cả khi đo lại sau khi Dấu tự chèn ký tự (03/12/2026, máy M1 Pro, Chrome 158, xterm.js 5.5.0). | Đúng. | không |
 | Terminal tích hợp của VS Code (xterm.js) | Sai (D43), cả khi đo lại sau khi Dấu tự chèn ký tự (03/12/2026, máy M1 Pro, VS Code 1.149.0, xterm.js 6.1 beta). Trình soạn thảo cùng cửa sổ vẫn đúng sau khi chuyển từ terminal sang (mục 6.8). | Đúng, cả khi chuyển sang trình soạn thảo. | không: bật cho cả app thì mọi ô mất D20 |
 | Sublime Text | Đúng, kể cả thêm dấu cho từ đã gõ sau ⌫ và sau ←, ở 120 ms và ở 30 ms sau khi Dấu tự chèn ký tự (23/11/2026). Mục 5.7. | Không thêm dấu được cho từ đã chốt. | không |
 | Zed | Đúng ở 30 ms, kể cả ⌫ và thêm dấu cho từ đã gõ (23/11/2026, mục 5.11). | chưa đo | không |
-| Xcode | Đúng ở 30 ms trên tệp văn bản, kể cả ⌫ và thêm dấu cho từ đã gõ (23/11/2026, mục 5.11). | chưa đo | không |
+| Xcode | Đúng ở 30 ms trên tệp Swift, nơi Xcode gợi ý hoàn thành mã: dòng mã có chuỗi tiếng Việt 3/3, câu `edit` trong comment 3/3 (05/12/2026, máy M3 Max). Đúng ở 30 ms trên tệp văn bản, kể cả ⌫ và thêm dấu cho từ đã gõ (23/11/2026). Mục 5.11. | chưa đo | không |
 | WebStorm, trình soạn thảo | Đúng ở 80 ms và 30 ms, kể cả khôi phục từ tiếng Anh (D4), đo lại sau khi Dấu tự chèn ký tự (01/12/2026, mục 5.9). | Đúng ở 80 ms. | không |
 | WebStorm, terminal | Sai (D43; mục 6.8). | Đúng ở 80 ms. | không: bật cho cả app thì mọi ô mất D20 |
 | Notes | Đúng ở 30 ms, đo lại sau khi Dấu tự chèn ký tự (28/11/2026, máy M3 Max, bản phát hành 0.0.1 (7510)). Mục 5.8. | chưa đo | không |
@@ -69,11 +69,11 @@ Cột "Máy này" tra trong `/Applications`, `~/Applications`, `/System/Applicat
 | Trình duyệt | Arc | `company.thebrowser.Browser` | không | Chromium (suy luận) | như Chrome |
 | Trình duyệt | Brave | `com.brave.Browser` | không | Chromium (suy luận) | như Chrome |
 | Soạn mã | VS Code | `com.microsoft.VSCode` | có (1.146.0) | Electron | đã đo, mục 5.3 (lúc đo: 1.146.0 ngày 17/11/2026; 1.145.2 ngày 10/11/2026) |
-| Soạn mã | Cursor | `com.todesktop.230313mzl4w4u92` | có (3.30.14) | Electron (dựng từ VS Code) | đã đo, mục 5.4 (lúc đo: 3.30.14) |
+| Soạn mã | Cursor (từ 3.33 tên app là Grok Build) | `com.todesktop.230313mzl4w4u92` | có (3.33.23) | Electron (dựng từ VS Code) | đã đo, mục 5.4 (lúc đo gần nhất: 3.33.23) |
 | Soạn mã | Zed | `dev.zed.Zed` | có (1.29.2) | tự vẽ bằng Metal (GPUI, Rust), vỏ AppKit | đã đo, mục 5.11 (lúc đo: 1.29.2) |
 | Soạn mã | Sublime Text | `com.sublimetext.4` | có (Build 4215) | tự vẽ, vỏ AppKit | đã đo, mục 5.7 (lúc đo: Build 4215) |
 | Soạn mã | JetBrains IDE | `com.jetbrains.WebStorm`; khác: `com.jetbrains.intellij`, `com.jetbrains.intellij.ce`, `com.jetbrains.pycharm`, `com.jetbrains.goland`, `com.google.android.studio` | WebStorm có (2026.3, `~/Applications`); các ID khác không | Java (JetBrains Runtime); terminal Reworked dựng trên trình giả lập Ghostty VT | WebStorm đã đo, mục 5.9 (lúc đo: 2026.3) |
-| Soạn mã | Xcode | `com.apple.dt.Xcode` | có (27.2) | AppKit, trình soạn mã riêng | đã đo trên tệp văn bản, mục 5.11 (lúc đo: 27.2); có gợi ý hoàn thành mã, chưa đo ở tệp mã |
+| Soạn mã | Xcode | `com.apple.dt.Xcode` | có (27.2) | AppKit, trình soạn mã riêng | đã đo trên tệp văn bản và tệp Swift có gợi ý hoàn thành mã, mục 5.11 (lúc đo: 27.2) |
 | Soạn mã | Antigravity | `com.google.antigravity` | có (2.33.0) | Electron; bản 2.x là app agent, chỉ có ô nhắn tin | đã đo, mục 5.11 (lúc đo: 2.33.0) |
 | Terminal | Terminal | `com.apple.Terminal` | có (2.15) | AppKit, chờ shell in lại chữ | đã đo, mục 5.5 (lúc đo: 2.15 ngày 17/11/2026; các lượt trước: không rõ) |
 | Terminal | iTerm2 | `com.googlecode.iterm2` | không | AppKit (suy luận) | như Terminal (suy luận) |
@@ -233,7 +233,7 @@ VS Code thay tại chỗ đúng ở mọi nhịp đã đo trên mã hiện nay. 
 
 ### 5.4 Cursor
 
-Cursor là một app với một bundle ID, nhưng có hai kiểu cửa sổ. Cửa sổ Agents mở khi chạy app và có ô nhập ở giữa. Cửa sổ IDE có giao diện kiểu VS Code, gồm trình soạn thảo và khung agent (mở bằng ⌘L). File › Open IDE trong cửa sổ Agents không mở gì khi chưa có workspace, còn `cursor --new-window <tệp>` thì mở được.
+Cursor là một app với một bundle ID, nhưng có hai kiểu cửa sổ. Từ bản 3.33, gói app mang tên Grok Build (`Grok Build.app`, cask Homebrew `grok-build-app`), còn bundle ID và tên tiến trình vẫn như cũ, nên `typing/run.sh` tìm app theo bundle ID. Cửa sổ Agents mở khi chạy app và có ô nhập ở giữa. Cửa sổ IDE có giao diện kiểu VS Code, gồm trình soạn thảo và khung agent (mở bằng ⌘L). File › Open IDE trong cửa sổ Agents không mở gì khi chưa có workspace, còn `cursor --new-window <tệp>` thì mở được.
 
 Khung agent (`cursorchat`) và ô nhập Agents (`cursoragents`) thay tại chỗ đúng ở mọi lượt đã đo, kể cả câu `edit` ở 10 ms sau khi Dấu tự chèn ký tự (2/2 mỗi ô, 23/11/2026, Cursor 3.31.15). Trình soạn thảo (`cursor`) đúng hay sai tuỳ kiểu vị trí mà Cursor trả, và kiểu vị trí đi theo cài đặt `editor.accessibilitySupport` của Cursor (cơ chế ở [`docs/internal/research/MonacoInput.md`](research/MonacoInput.md) mục 2 và 5):
 
@@ -267,6 +267,10 @@ Khung agent (`cursorchat`) và ô nhập Agents (`cursoragents`) thay tại ch�
 **Trình soạn thảo, cài đặt `auto` và nhịp thật (Cursor 3.32.24)**
 
 - Cursor 3.32.24, trình soạn thảo, câu `edit` (02/12/2026, máy M1 Pro, cài đặt `accessibilitySupport` mặc định `auto`). Gửi bằng CGEvent ở 5 ms, bản Release `9aa2bff` sai 3/3 lượt (32 từ mỗi lượt) và bản có sửa của D11 sai 4/4 (13–32 từ), chữ ra hầu hết thiếu dấu ("mot nguoi ban gui"). Cùng bản có sửa, gửi qua System Events ở "5 ms" (nhịp thật khoảng 23 ms, mục 4.2) đúng 2/2, gửi bằng CGEvent ở 30 và 20 ms đúng 1/1 mỗi nhịp, ở 10 ms sai 1 từ. Lỗi vì thế đi theo nhịp thật, không do bản Cursor mới. Log diag: ở 5 ms, Dấu không lần nào nhận ra ô chỉ giữ từ trước con trỏ (mọi dòng `held=0`), còn ở 10–30 ms Dấu nhận ra ngay từ đầu (`held=1`). Khi phím dồn từ đầu văn bản, bộ đệm của Chromium đứng ở trạng thái của từ đầu tiên (câu trả lời `sel=1` suốt loạt phím). Câu trả lời đó vừa khớp một ô chỉ giữ từ trước con trỏ, vừa khớp một app tính từ đầu văn bản đang chậm, nên phép chứng minh app chậm qua và Dấu giữ hệ vị trí tính từ đầu văn bản. Monaco bỏ các vùng thay rơi ra ngoài chữ ô đang giữ. Khi phím thử mang mốc giờ lúc gửi (12:58–12:59), ở 5 ms Cursor vẫn sai 3/3 lượt, 32 từ mỗi lượt. Ca này cần 200 phím mỗi giây đều đặn từ đầu một văn bản trống. Người gõ thật không tạo ra nhịp đó (phân bố đo ở `docs/internal/history/LogM11.md` ngày 02/12), còn công cụ gõ tắt thường gửi chuỗi ký tự kèm trong event, vốn không đi qua bộ gõ. Vì vậy ca này không ghi là giới hạn của Dấu và Cursor không có nhãn.
+
+**Trình soạn thảo, nhịp thật trên Grok Build 3.33.23**
+
+- Đo ngày 05/12/2026, 21:07–21:10, máy M3 Max, macOS 27.2.1, Grok Build 3.33.23, bộ gõ bản Release `b712a57`, câu `edit` gửi bằng CGEvent. Với cài đặt `"editor.accessibilitySupport": "on"`, câu đúng 3/3 ở 30 ms và 2/2 ở 20 ms. Với mặc định `auto` (bỏ khoá khỏi `settings.json`, thoát app bình thường để nạp lại, rồi trả file nguyên bản sau lượt đo), câu cũng đúng 3/3 ở 30 ms và 2/2 ở 20 ms. Bản Release không ghi log theo phím (D8), nên lượt này không cho biết Cursor trả vị trí theo kiểu nào. Lệnh: `scripts/selftest/typing/run.sh --cgevent --delay 30 --keys "$(scripts/selftest/load/run.sh --text edit --print keys)" --expect "$(scripts/selftest/load/run.sh --text edit --print expect)" cursor`, với `--delay 20` cho nhịp 20 ms.
 
 **Khung agent và ô nhập Agents**
 
@@ -392,7 +396,7 @@ Google Docs trên Safari áp sai ký tự mà bộ gõ chèn khi ô có vùng ch
 
 ### 5.11 Zed, Xcode, Antigravity, Obsidian, Notion
 
-Các app này được đo để biết ngoài Terminal (mục 6.5) còn app nào giữ ⌫ lại, không đưa cho bộ gõ. Ở cả năm app, ⌫ tới bộ gõ và chữ đúng. Dấu thay tại chỗ đúng ở 30 ms, kể cả ⌫ giữa từ và thêm dấu cho từ đã gõ (D20), sau khi Dấu tự chèn ký tự (23/11/2026). Ở Notion, thêm dấu cho từ đã gõ cũng đúng ở 80 ± 30 ms (3/3, 26/11/2026). Xcode chỉ đo ở tệp văn bản; tệp mã, nơi có gợi ý hoàn thành mã, chưa đo. Gạch chân chưa đo ở năm app này, và không app nào có nhãn "Đề xuất".
+Các app này được đo để biết ngoài Terminal (mục 6.5) còn app nào giữ ⌫ lại, không đưa cho bộ gõ. Ở cả năm app, ⌫ tới bộ gõ và chữ đúng. Dấu thay tại chỗ đúng ở 30 ms, kể cả ⌫ giữa từ và thêm dấu cho từ đã gõ (D20), sau khi Dấu tự chèn ký tự (23/11/2026). Ở Notion, thêm dấu cho từ đã gõ cũng đúng ở 80 ± 30 ms (3/3, 26/11/2026). Xcode được đo thêm trên tệp Swift, nơi có gợi ý hoàn thành mã (ý cuối của mục này). Gạch chân chưa đo ở năm app này, và không app nào có nhãn "Đề xuất".
 
 Đo ngày 23/11/2026, 06:34–06:44 và 07:03–07:04 (Notion), máy M3 Max, bộ gõ Release của `db57e09`. Nhịp là 30 ms một phím. Có hai chuỗi phím. Chuỗi thứ nhất là câu `edit` (`scripts/selftest/load/run.sh --text edit --print keys|expect`), có ⌫ giữa từ ("khoong⌫g") và ⌫ qua dấu cách rồi thêm dấu (D20, "Hoc ⌫j"). Chuỗi thứ hai là `--keys "hoaf⌫ " --expect "hò "`, theo luật D32 trước ngày 30/11/2026. Luật hiện nay ra "ho ". Chuỗi này chưa đo lại theo luật mới, nhưng kết luận ⌫ tới bộ gõ không phụ thuộc chữ gõ ra. Lệnh là `scripts/selftest/typing/run.sh` với ô `zed`, `xcode`, `antigravity`, `obsidian`, `notion`; ô nào gõ vào đâu ghi ở đầu script.
 
@@ -404,7 +408,7 @@ Các app này được đo để biết ngoài Terminal (mục 6.5) còn app nà
 | Obsidian 1.15.1 | ghi chú trong một kho tạm | đúng 1/1 | đúng 1/1 |
 | Notion 7.44.1 | thân một trang riêng tư mới, đưa vào Trash sau khi đo | đúng 1/1 | đúng 1/1 |
 
-- Lượt này chỉ đo tệp văn bản của Xcode. Ở tệp mã, Xcode có gợi ý hoàn thành mã, và trường hợp đó chưa đo.
+- Xcode 27.2 trên tệp Swift (05/12/2026, 21:02–21:07, máy M3 Max, macOS 27.2.1, bộ gõ bản Release `b712a57`, 30 ms, CGEvent; ô `xcodeswift` mở tệp `.swift` trống bằng `xed`). Câu `edit` sau `// ` (trong comment) đúng 3/3. Dòng mã `--keys 'let greeting = "Chucs banj mootj ngayf vui ver"' --expect 'let greeting = "Chúc bạn một ngày vui vẻ"'` đúng 3/3, và cùng dòng trong tệp văn bản (ô `xcode`) đúng 1/1. Ô đối chứng Telex của Apple không có kết quả, vì phím tắt chuyển nguồn không tới được Telex của Apple và script phải chọn bằng API.
 - Notion 7.43.2, giao diện tiếng Việt (26/11/2026, 15:30–15:32, máy M1 Pro, bản Debug của `cf1a29a`): câu thêm dấu cho từ đã gõ của `scripts/selftest/typing/typed-word-docs.sh` ("Hom ⌫o nay minhf hoc ⌫j tieng ⌫es Viet ⌫ej voiws banj, buooir hojc onlinr⌫e raats vui. ") với `typing/run.sh --delay 80 --jitter 30 --word-pause 250 notion`. Dấu đúng 3/3, cả bốn chỗ D20 và ⌫ giữa từ. Telex của Apple ra "Hm Ho nay mình hoc hoj tieng tiené Viet Vieẹ với bạn, buổi học online rất vui.": ô hợp lệ, và Telex của Apple không có D20.
 - Sublime Text cũng đo lại trong phép đo này (mục 5.7).
 - Bộ gõ bản Release không ghi nhật ký từng phím (D8), nên phép đo này không có số đo thời gian.

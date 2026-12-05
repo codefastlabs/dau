@@ -200,8 +200,6 @@ export const vi = {
       "Thay tại chỗ đo ra sai, gạch chân đo ra đúng, nên Dấu gắn nhãn “Đề xuất”: {apps}.",
     unverifiedLegendTitle: "Chưa đủ để kết luận",
     unverifiedReasons: {
-      Cursor: "trình soạn thảo chưa đúng ở mọi lượt.",
-      Xcode: "mới đo trên tệp văn bản.",
       "Google Docs": "thay tại chỗ sai.",
     },
     casesPlaceholder: "[số ca]",

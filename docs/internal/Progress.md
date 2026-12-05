@@ -13,7 +13,7 @@ M7 (Phát hành) và M8 (Website) đóng ngày 01/12/2026; tóm tắt ở đầu
 - Ở tag beta kế tiếp, đọc log CI của `scripts/release/build-release.sh`. Chế độ ký (Personal Team, Developer ID) lần đầu chạy theo các bước của `log.sh` ở đó; bản không ký đã chạy đạt (commit `33b5605`).
 - Bốn ô chữ trong app để sang bản beta sau: câu gợi ý của D20, câu thay cho "[Phím tắt hệ thống]", nhãn trợ năng của sidebar và onboarding, "Enter" hay "Return".
 - Tài liệu trong `docs/internal/research/` và `docs/internal/history/` chưa viết lại theo D44.
-- M11: file nguồn của các artboard "Đo được", "Vì sao có Dấu" và "Hỏi đáp" trong `docs/canvas/src/` đã ghi WebStorm gõ đúng. Ảnh chụp và `docs/canvas/canvas.json` chưa cập nhật, vì `scripts/design/render-canvas.sh` treo ở `Page.captureScreenshot` (9/10 lượt ngày 01/12/2026). Script chỉ chạy lại sau khi đã thêm log cho từng artboard để biết nó treo ở đâu.
+- M11: các artboard "Đo được", "Vì sao có Dấu" và "Hỏi đáp" đã ghi WebStorm, Cursor và Xcode gõ đúng, cả trong `docs/canvas/src/` lẫn trên canvas. Ảnh chụp và `docs/canvas/canvas.json` chưa cập nhật, vì `scripts/design/render-canvas.sh` treo ở `Page.captureScreenshot` (9/10 lượt ngày 01/12/2026). Script chỉ chạy lại sau khi đã thêm log cho từng artboard để biết nó treo ở đâu.
 
 ## Việc mở
 

@@ -61,9 +61,9 @@
       ],
       "suggestUnderline": false,
       "measured": true,
-      "inPlaceCorrect": false,
+      "inPlaceCorrect": true,
       "measuredMacOS": "27",
-      "note": "Electron. One app with two kinds of window: Agents (a prompt box) and IDE (the editor and an agent panel, ⌘L). Measured 23/11/2026 (3.31.15, docs/internal/Compatibility.md 5.4): agent panel and Agents box in-place right at 5 ms; the editor right when it reports positions from the start of the document, and when its field holds only the word before the cursor the edit string is right 9 of 10 at 5 ms and 3 of 3 at 10 ms. Underline not measured."
+      "note": "Electron. One app with two kinds of window: Agents (a prompt box) and IDE (the editor and an agent panel, ⌘L); from 3.33 the bundle is named Grok Build. Measured 05/12/2026 (Grok Build 3.33.23, M3 Max machine, docs/internal/Compatibility.md 5.4): the editor in-place right 10 of 10 at 30 and 20 ms, with editor.accessibilitySupport on and with the default auto. 02/12/2026 (3.32.24, M1 Pro machine): right at 30 and 20 ms, one word wrong at 10 ms. Agent panel and Agents box right in every run. Underline not measured."
     },
     {
       "name": "Ghostty",
@@ -196,9 +196,9 @@
       ],
       "suggestUnderline": false,
       "measured": true,
-      "inPlaceCorrect": false,
+      "inPlaceCorrect": true,
       "measuredMacOS": "27",
-      "note": "AppKit. Measured 23/11/2026 (27.2, docs/internal/Compatibility.md 5.11) in a plain text file only: in-place right at 30 ms. Code files, with code completion, not measured, so not listed as verified."
+      "note": "AppKit. Measured 05/12/2026 (27.2, M3 Max machine, docs/internal/Compatibility.md 5.11): in-place right in a Swift file, where Xcode offers code completion, 3 of 3 for a line of code with a Vietnamese string and 3 of 3 for the edit sentence in a comment; 23/11/2026 in a plain text file, right at 30 ms. Underline not measured."
     },
     {
       "name": "Antigravity",
