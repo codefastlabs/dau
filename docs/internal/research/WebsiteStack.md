@@ -91,6 +91,7 @@ Trang hydrate cả trang (chưa có nút tải thật) đạt hiệu năng 100 v
   - Mã `hydration/never.tsx` lấy bản chép `innerHTML` làm fallback của `Suspense`. Ngay sau khi hydrate, nút DOM của vùng bị thay bằng nút mới. Khi phần tử LCP nằm trong vùng đó, LCP giả lập lên 2,7–2,9 s (đo).
   - Issue #8778 (mở): vùng `Hydrate` mất HTML dựng sẵn khi một context phía trên đổi giá trị trước khi cổng mở.
   - Issue #8668 (mở): `<Hydrate when={never()}>` không hiện gì khi gắn sau một lần điều hướng phía client.
+- **TanStack Redact** (phần chạy thay cho React). Phương án này chưa dùng. Lý do và điều kiện xem lại nằm ở [`TanStackRedact.md`](TanStackRedact.md).
 - **React Server Components** (`tanstackStart({ rsc: { enabled: true } })`, tài liệu ghi là thử nghiệm). JS chỉ bớt 1,9 KB (100,5 so với 102,4 KB). HTML tăng 14 KB gzip (từ 12,1 lên 26,1 KB) vì chứa payload Flight. LCP là 0,93 s (đo).
 
 ## 2. Hai ngôn ngữ
