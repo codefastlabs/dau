@@ -25,7 +25,7 @@ body{margin:0}
 @keyframes blink{50%{opacity:0}}
 .caret{display:inline-block;width:3px;height:1em;background:var(--action);vertical-align:-0.12em;margin-left:2px;animation:blink 1s step-end infinite}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:64px;align-items:center;align-content:center;box-sizing:border-box;padding:64px 24px}
-@media (min-width: 901px){.hero{min-height:calc(var(--screen-h) - 73px)}}
+@media (min-width: 901px){.hero{min-height:calc(var(--screen-h) * 0.8 - 73px)}}
 .note-body{padding:64px 48px 44px;gap:56px}
 @media (max-width: 900px){.hero{grid-template-columns:minmax(0,1fr);gap:56px;padding:48px 24px 96px}}
 @media (max-width: 640px){.note-body{padding:36px 28px 28px;gap:28px}}
