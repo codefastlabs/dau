@@ -326,3 +326,22 @@ html[data-motion="paused"] {
       transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
   }
 }
+
+/* The hero holds one typed sentence per moment (models/TonePlacement.tsx). The head script sets
+   data-moment on <html> before first paint; without it the "default" sentence shows. The shown
+   sentence's elements take part in the hero's grid directly. */
+[data-hero-moment] {
+  display: none;
+}
+html:not([data-moment]) [data-hero-moment="default"],
+html[data-moment="morning"] [data-hero-moment="morning"],
+html[data-moment="noon"] [data-hero-moment="noon"],
+html[data-moment="afternoon"] [data-hero-moment="afternoon"],
+html[data-moment="evening"] [data-hero-moment="evening"],
+html[data-moment="late"] [data-hero-moment="late"],
+html[data-moment="christmas"] [data-hero-moment="christmas"],
+html[data-moment="new-year"] [data-hero-moment="new-year"],
+html[data-moment="tet"] [data-hero-moment="tet"],
+html[data-moment="default"] [data-hero-moment="default"] {
+  display: contents;
+}

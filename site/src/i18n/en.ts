@@ -42,8 +42,7 @@ export const en = {
       "Free · Dấu {version} · {size} · macOS 14 or later, tested on macOS 27 (Apple silicon) and macOS 15 (Intel)",
     windowTitle: "Notes",
     lastKey: "Last key",
-    illustration:
-      "Illustration: typing {keys1} gives {text1} (the mountains and rivers of the South), then typing {keys2} gives {text2} (the Southern emperor dwells there)",
+    illustration: "Illustration: typing {keys1} gives {text1}, then typing {keys2} gives {text2}",
   },
   why: {
     eyebrow: "Why Dấu",

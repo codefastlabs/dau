@@ -10,8 +10,24 @@
     "typedWord": "Optional. D20 scenario: a word already in the document, right before the cursor, that the engine is seeded with before keys are typed. expected is then the word after the keys."
   },
   "examples": [
-    { "id": "hero-line-1", "method": "telex", "keys": "Soong nusi nuowcs Nam", "expected": "Sông núi nước Nam", "frames": ["S","So","Sô","Sôn","Sông","Sông ","Sông n","Sông nu","Sông nú","Sông núi","Sông núi ","Sông núi n","Sông núi nu","Sông núi nuo","Sông núi nuơ","Sông núi nươc","Sông núi nước","Sông núi nước ","Sông núi nước N","Sông núi nước Na","Sông núi nước Nam"] },
-    { "id": "hero-line-2", "method": "telex", "keys": "vua Nam owr", "expected": "vua Nam ở", "frames": ["v","vu","vua","vua ","vua N","vua Na","vua Nam","vua Nam ","vua Nam o","vua Nam ơ","vua Nam ở"] },
+    { "id": "hero-morning-1", "method": "telex", "keys": "Chusc banj mootj ngayf", "expected": "Chúc bạn một ngày", "frames": ["C","Ch","Chu","Chú","Chúc","Chúc ","Chúc b","Chúc ba","Chúc ban","Chúc bạn","Chúc bạn ","Chúc bạn m","Chúc bạn mo","Chúc bạn mô","Chúc bạn môt","Chúc bạn một","Chúc bạn một ","Chúc bạn một n","Chúc bạn một ng","Chúc bạn một nga","Chúc bạn một ngay","Chúc bạn một ngày"] },
+    { "id": "hero-morning-2", "method": "telex", "keys": "toots lanhf!", "expected": "tốt lành!", "frames": ["t","to","tô","tôt","tốt","tốt ","tốt l","tốt la","tốt lan","tốt lanh","tốt lành","tốt lành!"] },
+    { "id": "hero-noon-1", "method": "telex", "keys": "Truwa nay", "expected": "Trưa nay", "frames": ["T","Tr","Tru","Trư","Trưa","Trưa ","Trưa n","Trưa na","Trưa nay"] },
+    { "id": "hero-noon-2", "method": "telex", "keys": "awn gif ddaay?", "expected": "ăn gì đây?", "frames": ["a","ă","ăn","ăn ","ăn g","ăn gi","ăn gì","ăn gì ","ăn gì d","ăn gì đ","ăn gì đa","ăn gì đâ","ăn gì đây","ăn gì đây?"] },
+    { "id": "hero-afternoon-1", "method": "telex", "keys": "Chieeuf nay ddi", "expected": "Chiều nay đi", "frames": ["C","Ch","Chi","Chie","Chiê","Chiêu","Chiều","Chiều ","Chiều n","Chiều na","Chiều nay","Chiều nay ","Chiều nay d","Chiều nay đ","Chiều nay đi"] },
+    { "id": "hero-afternoon-2", "method": "telex", "keys": "caf phee nhes!", "expected": "cà phê nhé!", "frames": ["c","ca","cà","cà ","cà p","cà ph","cà phe","cà phê","cà phê ","cà phê n","cà phê nh","cà phê nhe","cà phê nhé","cà phê nhé!"] },
+    { "id": "hero-evening-1", "method": "telex", "keys": "Veef nhaf", "expected": "Về nhà", "frames": ["V","Ve","Vê","Về","Về ","Về n","Về nh","Về nha","Về nhà"] },
+    { "id": "hero-evening-2", "method": "telex", "keys": "awn cowm thooi!", "expected": "ăn cơm thôi!", "frames": ["a","ă","ăn","ăn ","ăn c","ăn co","ăn cơ","ăn cơm","ăn cơm ","ăn cơm t","ăn cơm th","ăn cơm tho","ăn cơm thô","ăn cơm thôi","ăn cơm thôi!"] },
+    { "id": "hero-late-1", "method": "telex", "keys": "Ngur ngon nhes,", "expected": "Ngủ ngon nhé,", "frames": ["N","Ng","Ngu","Ngủ","Ngủ ","Ngủ n","Ngủ ng","Ngủ ngo","Ngủ ngon","Ngủ ngon ","Ngủ ngon n","Ngủ ngon nh","Ngủ ngon nhe","Ngủ ngon nhé","Ngủ ngon nhé,"] },
+    { "id": "hero-late-2", "method": "telex", "keys": "mai gawpj laij!", "expected": "mai gặp lại!", "frames": ["m","ma","mai","mai ","mai g","mai ga","mai gă","mai găp","mai gặp","mai gặp ","mai gặp l","mai gặp la","mai gặp lai","mai gặp lại","mai gặp lại!"] },
+    { "id": "hero-christmas-1", "method": "telex", "keys": "Giasng sinh", "expected": "Giáng sinh", "frames": ["G","Gi","Gia","Giá","Gián","Giáng","Giáng ","Giáng s","Giáng si","Giáng sin","Giáng sinh"] },
+    { "id": "hero-christmas-2", "method": "telex", "keys": "an lanhf nhes!", "expected": "an lành nhé!", "frames": ["a","an","an ","an l","an la","an lan","an lanh","an lành","an lành ","an lành n","an lành nh","an lành nhe","an lành nhé","an lành nhé!"] },
+    { "id": "hero-new-year-1", "method": "telex", "keys": "Chusc muwngf", "expected": "Chúc mừng", "frames": ["C","Ch","Chu","Chú","Chúc","Chúc ","Chúc m","Chúc mu","Chúc mư","Chúc mưn","Chúc mưng","Chúc mừng"] },
+    { "id": "hero-new-year-2", "method": "telex", "keys": "nawm mowis!", "expected": "năm mới!", "frames": ["n","na","nă","năm","năm ","năm m","năm mo","năm mơ","năm mơi","năm mới","năm mới!"] },
+    { "id": "hero-tet-1", "method": "telex", "keys": "Nawm mowsi an khang", "expected": "Năm mới an khang", "frames": ["N","Na","Nă","Năm","Năm ","Năm m","Năm mo","Năm mơ","Năm mớ","Năm mới","Năm mới ","Năm mới a","Năm mới an","Năm mới an ","Năm mới an k","Năm mới an kh","Năm mới an kha","Năm mới an khan","Năm mới an khang"] },
+    { "id": "hero-tet-2", "method": "telex", "keys": "thinhj vuowngj!", "expected": "thịnh vượng!", "frames": ["t","th","thi","thin","thinh","thịnh","thịnh ","thịnh v","thịnh vu","thịnh vuo","thịnh vuơ","thịnh vươn","thịnh vương","thịnh vượng","thịnh vượng!"] },
+    { "id": "hero-default-1", "method": "telex", "keys": "Camr own banj", "expected": "Cảm ơn bạn", "frames": ["C","Ca","Cam","Cảm","Cảm ","Cảm o","Cảm ơ","Cảm ơn","Cảm ơn ","Cảm ơn b","Cảm ơn ba","Cảm ơn ban","Cảm ơn bạn"] },
+    { "id": "hero-default-2", "method": "telex", "keys": "nhieeuf nhes!", "expected": "nhiều nhé!", "frames": ["n","nh","nhi","nhie","nhiê","nhiêu","nhiều","nhiều ","nhiều n","nhiều nh","nhiều nhe","nhiều nhé","nhiều nhé!"] },
 
     { "id": "three-ways-viet", "method": "telex", "keys": "Vieetj", "expected": "Việt", "frames": ["V","Vi","Vie","Viê","Viêt","Việt"] },
 

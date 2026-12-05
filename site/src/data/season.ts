@@ -29,21 +29,42 @@ function shiftDay(day: string, days: number): string {
   return date.toISOString().slice(0, 10);
 }
 
-function inYearWindow(day: string, { from, to }: YearWindow): boolean {
-  const monthDay = day.slice(5);
-  return from <= to ? monthDay >= from && monthDay <= to : monthDay >= from || monthDay <= to;
+/** One stretch of days with a theme: `MM-DD` bounds repeat every year, `YYYY-MM-DD` bounds are one stretch. */
+export interface SeasonWindow {
+  season: Season;
+  from: string;
+  to: string;
+}
+
+/**
+ * Every window of the table as plain bounds, the Tết windows expanded around each mùng 1. It is
+ * the one form both the Contribute band (seasonOn) and the head script of the hero
+ * (data/moment.ts) read.
+ */
+export function seasonWindows(table: SeasonTable = seasonsFile): SeasonWindow[] {
+  const { daysBeforeFirstDay, daysAfterFirstDay, firstDays } = table.tet;
+  return [
+    { season: "christmas", ...table.christmas },
+    { season: "newYear", ...table.newYear },
+    ...firstDays.map((first) => ({
+      season: "tet" as const,
+      from: shiftDay(first, -daysBeforeFirstDay),
+      to: shiftDay(first, daysAfterFirstDay),
+    })),
+  ];
+}
+
+/** The theme of a calendar day (`YYYY-MM-DD`) in `windows`, or nothing outside every window. */
+export function seasonIn(day: string, windows: readonly SeasonWindow[]): Season | undefined {
+  return windows.find(({ from, to }) => {
+    const point = from.length === 5 ? day.slice(5) : day;
+    return from <= to ? point >= from && point <= to : point >= from || point <= to;
+  })?.season;
 }
 
 /** The theme for a calendar day (`YYYY-MM-DD`), or nothing outside every window. */
 export function seasonOn(day: string, table: SeasonTable = seasonsFile): Season | undefined {
-  if (inYearWindow(day, table.christmas)) return "christmas";
-  if (inYearWindow(day, table.newYear)) return "newYear";
-  const { daysBeforeFirstDay, daysAfterFirstDay, firstDays } = table.tet;
-  const inTet = firstDays.some(
-    (first) =>
-      day >= shiftDay(first, -daysBeforeFirstDay) && day <= shiftDay(first, daysAfterFirstDay),
-  );
-  return inTet ? "tet" : undefined;
+  return seasonIn(day, seasonWindows(table));
 }
 
 /** The calendar day in Vietnam (`YYYY-MM-DD`) at the moment `now`, wherever the reader is. */

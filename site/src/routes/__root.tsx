@@ -3,6 +3,7 @@ import { useEffect, type ReactNode } from "react";
 import { startAnalytics } from "#analytics/tracking";
 import { NotFound } from "#components/NotFound";
 import { platformScript } from "#components/platform";
+import { momentScript } from "#data/moment";
 import { startReveal } from "#components/reveal";
 import { localeFromParam } from "#i18n/locale";
 import appCss from "#styles.css?url";
@@ -21,7 +22,7 @@ export const Route = createRootRoute({
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
     ],
-    scripts: [{ children: platformScript }],
+    scripts: [{ children: platformScript }, { children: momentScript() }],
   }),
   shellComponent: RootDocument,
   notFoundComponent: NotFound,

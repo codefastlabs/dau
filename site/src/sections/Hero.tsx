@@ -33,16 +33,18 @@ export function Hero({ locale, messages, pageUrl }: SectionProps) {
   const downloadsFile = downloadUrl !== releasesUrl;
   return (
     <section id="top">
-      <div className="mx-auto box-content grid max-w-[1120px] grid-cols-1 items-center gap-14 px-6 pt-12 pb-24 min-[901px]:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
+      <div className="mx-auto box-border grid max-w-[1168px] grid-cols-1 items-center gap-14 px-6 pt-12 pb-24 min-[901px]:min-h-[calc(100svh-77px)] min-[901px]:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] min-[901px]:content-center min-[901px]:gap-16 min-[901px]:py-16">
         <div className="flex min-w-0 flex-col gap-6">
           <span className="text-[13px] font-bold tracking-[1px] text-ink-soft uppercase">
             {t.eyebrow}
             <span className="max-[640px]:hidden">{t.eyebrowSuffix}</span>
           </span>
-          <h1 className="m-0 text-[clamp(42px,4.7vw,60px)] leading-[1.04] font-extrabold tracking-[-2px] text-balance text-charcoal">
+          <h1 className="m-0 text-[clamp(42px,5.6vw,72px)] leading-[1.02] font-extrabold tracking-[-2px] text-balance text-charcoal [html[lang=en]_&]:text-[clamp(42px,5.6vw,64px)]">
             {t.title}
           </h1>
-          <p className="m-0 max-w-[560px] text-[19px] leading-[1.55] text-slate">{t.subtitle}</p>
+          <p className="m-0 max-w-[560px] text-[19px] leading-[1.55] text-pretty text-slate">
+            {t.subtitle}
+          </p>
           <div className="flex flex-col gap-3">
             <div className="flex flex-wrap gap-3">
               <DownloadButton
