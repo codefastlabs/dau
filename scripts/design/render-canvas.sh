@@ -11,6 +11,8 @@
 #           with the Artifact tool (action "read", path <id>, which names the file <id>.<ext>).
 #   --out   write the snapshot to <folder> instead of docs/canvas/ (to try a render without
 #           touching the repo). The folder must be missing, empty or an earlier snapshot.
+#   DAU_CANVAS_TRACE=1  print every DevTools step with its board and time to stderr, to see
+#           where a run hangs.
 #
 # Renders every artboard on every canvas page except "archive" with one
 # headless Chrome for the whole run (CanvasRender.swift drives it over the DevTools pipe):

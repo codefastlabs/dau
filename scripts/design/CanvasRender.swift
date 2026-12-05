@@ -16,6 +16,8 @@
 //   warn<TAB>name<TAB>text               a resource of the board did not load
 //   fail<TAB>name<TAB>text               the board was not written
 // Exit status 0 when every board was written, 1 otherwise (also when Chrome did not start).
+// With DAU_CANVAS_TRACE set in the environment, every protocol command goes to stderr with
+// its board and the seconds since start, so a run that hangs shows the board and the step.
 //
 // One headless Chrome serves the whole run. It is driven over the DevTools protocol on
 // --remote-debugging-pipe: Chrome reads commands on fd 3 and answers on fd 4, each message
@@ -46,6 +48,16 @@ let renderTimeout = 60.0  // real seconds for a board to use up its virtual time
 func fail(_ message: String) -> Never {
     FileHandle.standardError.write(Data((message + "\n").utf8))
     exit(1)
+}
+
+let traceStart = Date()
+let tracing = ProcessInfo.processInfo.environment["DAU_CANVAS_TRACE"] != nil
+nonisolated(unsafe) var tracedBoard = "-"
+/// With DAU_CANVAS_TRACE set, writes each protocol step to stderr with the seconds since start.
+func trace(_ text: String) {
+    guard tracing else { return }
+    let line = String(format: "%7.2f  %@  %@\n", Date().timeIntervalSince(traceStart), tracedBoard, text)
+    FileHandle.standardError.write(Data(line.utf8))
 }
 
 /// Set once before the signal handlers are installed, then only read.
@@ -149,6 +161,8 @@ final class Chrome {
             }
             sent += count
         }
+        trace("\(method) sent")
+        defer { trace("\(method) answered or gave up") }
         let deadline = Date(timeIntervalSinceNow: timeout)
         while let answer = readMessage(until: deadline) {
             guard answer["id"] as? Int == id else {
@@ -370,6 +384,7 @@ for board in boards {
     // A viewport is a whole number of pixels; a fractional board size is rounded up so that
     // nothing is cut off.
     let width = Int(Double(board.width)!.rounded(.up)), height = Int(Double(board.height)!.rounded(.up))
+    tracedBoard = board.name
     do {
         let rendering = try render(chrome, url: page.absoluteString, width: width, height: height,
                                    isPage: board.isPage, png: "\(out)/\(stem).png")
