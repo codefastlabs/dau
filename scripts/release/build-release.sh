@@ -67,8 +67,9 @@
 # appcast), appcast/appcast.xml (signed only: origin/main's site/appcast.xml with this release
 # added as a NEW item tagged <sparkle:channel>beta</sparkle:channel>, D7: an item without the tag
 # is a stable release every channel sees; publishing it is a separate act,
-# docs/internal/Releasing.md), release-notes.md (signed only: release-notes-template.md, without
-# the Gatekeeper part when notarized), summary.txt; with $GITHUB_OUTPUT set also dmg, dsyms,
+# docs/internal/Releasing.md), release-notes.md (signed only: compose-notes.sh --markdown, from
+# notes/<version>.md and release-notes-template.md, without the Gatekeeper part when notarized; the
+# same notes go into the new appcast item as its <description>), summary.txt; with $GITHUB_OUTPUT set also dmg, dsyms,
 # checksums, appcast, notes, display (X.Y.Z), label ("X.Y.Z beta N") and signed.
 # Terminal output: one phase per step (scripts/README.md, "Bảng các bước"); a step this mode skips
 # is a dim row. On GitHub Actions each step is a ::group:: and the products go to
@@ -171,8 +172,9 @@ if (( ! DAU_LOG_LIVE )); then
 fi
 
 # --- gates (signed mode only: an unsigned build only checks the pipeline) ----------------------
-# B1 the tagged commit is on origin/main and the Test workflow passed on it; B2 a published tag is
-# never built again; A1 the appcast on origin/main holds the newest published beta, so the new
+# B0 the notes file of the release exists and has both languages (compose-notes.sh); B1 the tagged
+# commit is on origin/main and the Test workflow passed on it; B2 a published tag is never built
+# again; A1 the appcast on origin/main holds the newest published beta, so the new
 # item does not replace it. All before the long build, so a refusal costs nothing.
 base_appcast=""
 trap '[[ -z $base_appcast ]] || command rm -f "$base_appcast"' EXIT
@@ -182,6 +184,7 @@ if (( ! signed )); then
 else
   [[ $tag_commit == $(git -C "$DAU_ROOT" rev-parse HEAD) ]] \
     || log_die "Tag $tag không trỏ vào HEAD (${tag_commit[1,9]}): bản ký chỉ dựng đúng commit được tag."
+  live_quiet "$DAU_ROOT/scripts/release/compose-notes.sh" "$tag" --check || exit 1
   live_quiet "$DAU_ROOT/scripts/release/check-release-gate.sh" --tag "$tag" --commit "$tag_commit" || exit 1
   command -v gh >/dev/null || log_die "Cần GitHub CLI để kiểm bản phát hành đã có: brew install gh"
   existing=$(gh release view "$tag" --json isDraft --jq .isDraft 2>&1) || existing=${existing:-error}
@@ -472,6 +475,10 @@ if (( signed )); then
   mkdir -p "$work"
   cp "$base_appcast" "$work/appcast.xml"   # site/appcast.xml of origin/main, checked above
   cp "$dmg" "$work/"
+  # generate_appcast embeds a .html file named like the archive as the <description> of the new item
+  # (the text of the update dialog); it is deleted with the DMG copy below.
+  notes_html=$work/${dmg_name%.dmg}.html
+  "$DAU_ROOT/scripts/release/compose-notes.sh" "$tag" --html > "$notes_html"
   # -o: generate_appcast otherwise names the file after SUFeedURL. It keeps the items already in
   # the file and puts the new one first. The private key goes in on stdin: no file, no argument
   # (which `ps` would show), no log. --channel beta tags only the new item (every release this
@@ -482,7 +489,7 @@ if (( signed )); then
       --download-url-prefix "$download_base/$tag/" "$work"
   }
   live_quiet gen_appcast
-  command rm -f "$work/$dmg_name"
+  command rm -f "$work/$dmg_name" "$notes_html"
   appcast=$work/appcast.xml
   verify_appcast_signature "$appcast" "$tag" "$dmg"
   if appcast_is_feed_signed "$appcast"; then
@@ -500,14 +507,7 @@ notes=""
 log_phase "Ghi chú" "release-notes.md"
 if (( signed )); then
   notes=$out/release-notes.md
-  # Drops the template comment and the marker lines; the part between the markers only without notarization.
-  awk -v notarized=$developer_id '
-    /^<!-- Template/ {comment=1}
-    comment {if (/-->/) comment=0; next}
-    /<!-- gatekeeper:begin -->/ {part=1; next}
-    /<!-- gatekeeper:end -->/ {part=0; next}
-    !(part && notarized) {print}
-  ' "$DAU_ROOT/scripts/release/release-notes-template.md" > "$notes"
+  "$DAU_ROOT/scripts/release/compose-notes.sh" "$tag" --markdown $( (( developer_id )) && print -- --notarized ) > "$notes"
   log_phase_ok "${notes#$DAU_ROOT/}"
 else
   log_phase_skip "bản không ký không có ghi chú phát hành"

@@ -124,8 +124,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # The notes (bilingual, built from scripts/release/release-notes-template.md) come first, the generated changelog after.
-          flags=(--draft --title "Dấu ${{ steps.build.outputs.label }}" --notes-file "${{ steps.build.outputs.notes }}" --generate-notes)
+          # The notes (bilingual, from scripts/release/notes/<version>.md and the template) carry the changelog link themselves.
+          flags=(--draft --title "Dấu ${{ steps.build.outputs.label }}" --notes-file "${{ steps.build.outputs.notes }}")
           case "$GITHUB_REF_NAME" in *-beta.*) flags+=(--prerelease) ;; esac
           files=("${{ steps.build.outputs.dmg }}" "${{ steps.build.outputs.dsyms }}" "${{ steps.build.outputs.checksums }}")
           # The updated appcast and checksums.json are release assets, not published: docs/internal/Releasing.md.

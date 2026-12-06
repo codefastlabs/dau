@@ -31,6 +31,7 @@
 # Output in --out: dau-X.Y.Z.dmg, dau-X.Y.Z.dSYMs.zip, appcast-before.xml (copy of origin/main's), appcast.xml,
 # checksums-before.json (copy of origin/main's), checksums.json (the same plus the beta's entry if it was missing; the
 # entry must equal the SHA-256 of the renamed DMG, else the script stops). checksums.json is attached to the draft like appcast.xml.
+# The notes of the draft are scripts/release/notes/<X.Y.Z>.md through compose-notes.sh (release-notes.md in --out); the file must exist, checked before anything else.
 # The draft is not a pre-release; publishing it and the Homebrew cask: docs/internal/Releasing.md.
 # Exit status: 0 done; 1 a check failed; 2 bad usage.
 
@@ -56,6 +57,7 @@ command -v gh >/dev/null || log_die "Cần GitHub CLI: brew install gh"
 
 version=${tag#v}
 commit=$(git -C "$DAU_ROOT" rev-list -n1 "$tag" 2>/dev/null) || log_die "Không thấy tag $tag trong repo (đã fetch tag chưa?)."
+"$DAU_ROOT/scripts/release/compose-notes.sh" "$tag" --check >/dev/null || exit 1   # before anything is downloaded or created
 
 # --- find the beta ---------------------------------------------------------------
 betas=(${(f)"$(git -C "$DAU_ROOT" tag --points-at "$commit" -l "v$version-beta.*")"})
@@ -80,6 +82,8 @@ src_dmg=(${out}/dau-*.dmg(N)) src_dsyms=(${out}/dau-*.dSYMs.zip(N))
 dmg=$out/dau-$version.dmg dsyms=$out/dau-$version.dSYMs.zip
 mv "$src_dmg[1]" "$dmg"; mv "$src_dsyms[1]" "$dsyms"
 log_ok "Đã tải ${beta} và đổi tên: ${dmg:t}, ${dsyms:t}"
+notes=$out/release-notes.md
+"$DAU_ROOT/scripts/release/compose-notes.sh" "$tag" --markdown --notarized > "$notes"
 
 # --- check: the renamed file is still the signed beta ---------------------
 mnt=$(mktemp -d "${TMPDIR:-/tmp}/dau-mnt.XXXXXX")
@@ -143,5 +147,5 @@ if (( dry )); then
   log_done "Chạy thử xong: chưa tạo gì trên GitHub (${out#$DAU_ROOT/})"
   exit 0
 fi
-gh release create "$tag" --verify-tag --draft --title "Dấu $version" --generate-notes "$dmg" "$dsyms" "$appcast" "$checksums"
+gh release create "$tag" --verify-tag --draft --title "Dấu $version" --notes-file "$notes" "$dmg" "$dsyms" "$appcast" "$checksums"
 log_done "Đã tạo bản nháp $tag từ $beta, kèm appcast.xml đã bỏ thẻ beta và checksums.json; công bố theo docs/internal/Releasing.md"

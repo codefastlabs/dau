@@ -33,11 +33,12 @@ same() { # description, file a, file b
   if cmp -s "$2" "$3"; then log_ok "$1"; else log_error "$1: hai file khác nhau"; fails=$(( fails + 1 )); fi
 }
 
-item() { # version tag [channel]
+item() { # version tag [channel] [description: any value adds one]
   print -r -- "        <item>
             <title>0.1.0</title>
             <pubDate>Tue, 17 Nov 2026 10:00:00 +0700</pubDate>"
   [[ -n ${3-} ]] && print -r -- "            <sparkle:channel>$3</sparkle:channel>"
+  [[ -n ${4-} ]] && print -r -- "            <description><![CDATA[<h3>Co gi moi</h3>]]></description>"
   print -r -- "            <sparkle:version>$1</sparkle:version>
             <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
@@ -93,8 +94,12 @@ expect "đổi chữ ký hay chỗ khác ngoài thẻ thì lỗi" 1 $check --pro
 expect "thêm một mục khi quảng bá thì lỗi" 1 $check --promoted v0.1.0-beta.1 --appcast $dir/added.xml --before $before
 
 log_step "check-appcast.sh --beta"
-{ item 110 v0.1.0-beta.11 beta; item 100 v0.1.0-beta.10 beta; item 10 v0.1.0-beta.1 beta; } | wrap > $dir/new-ok.xml
+{ item 110 v0.1.0-beta.11 beta desc; item 100 v0.1.0-beta.10 beta; item 10 v0.1.0-beta.1 beta; } | wrap > $dir/new-ok.xml
 expect "mục mới gắn beta, mục cũ giữ nguyên thì đạt" 0 $check --beta v0.1.0-beta.11 --appcast $dir/new-ok.xml --base $before
+{ item 110 v0.1.0-beta.11 beta; item 100 v0.1.0-beta.10 beta; item 10 v0.1.0-beta.1 beta; } | wrap > $dir/new-nodesc.xml
+expect "mục mới không có <description> thì lỗi" 1 $check --beta v0.1.0-beta.11 --appcast $dir/new-nodesc.xml --base $before
+expect "appcast_item_has_description thấy mục có ghi chú" 0 appcast_item_has_description $dir/new-ok.xml v0.1.0-beta.11
+expect "ghi chú của mục khác không tính cho beta.10" 1 appcast_item_has_description $dir/new-ok.xml v0.1.0-beta.10
 { item 110 v0.1.0-beta.11; item 100 v0.1.0-beta.10 beta; item 10 v0.1.0-beta.1 beta; } | wrap > $dir/new-untagged.xml
 expect "mục mới thiếu thẻ beta thì lỗi" 1 $check --beta v0.1.0-beta.11 --appcast $dir/new-untagged.xml --base $before
 { item 110 v0.1.0-beta.11 beta; item 100 v0.1.0-beta.10 beta; item 10 v0.1.0-beta.1; } | wrap > $dir/old-changed.xml

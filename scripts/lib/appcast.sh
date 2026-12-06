@@ -11,6 +11,7 @@
 #   appcast_has_version FILE N   status 0 when some item has sparkle:version N
 #   appcast_item_version FILE TAG   sparkle:version of the item of TAG (stdout); status 1 when TAG has no item
 #   appcast_item_signature FILE TAG   sparkle:edSignature of the enclosure of TAG (stdout); empty when the item has none
+#   appcast_item_has_description FILE TAG   status 0 when the item of TAG carries a <description> (the notes the update dialog shows)
 #   appcast_is_ed25519_public_key KEY   status 0 when KEY is base64 of exactly 32 bytes (a valid SUPublicEDKey)
 #   appcast_is_feed_signed FILE  status 0 when the appcast carries its own signature block
 #                                (Sparkle's SURequireSignedFeed): editing it would break that signature
@@ -96,6 +97,16 @@ appcast_item_signature() { # file tag
       if (sub(/.*sparkle:edSignature="/, "", s)) { sub(/".*/, "", s); print s }
       exit
     }
+  ' "$1"
+}
+
+appcast_item_has_description() { # file tag
+  awk -v url="/releases/download/$2/" '
+    /<item>/ { hasDesc = 0; mine = 0 }
+    /<description>/ { hasDesc = 1 }
+    /<enclosure / && index($0, url) { mine = 1 }
+    /<\/item>/ { if (mine) { found = hasDesc; exit } }
+    END { exit !found }
   ' "$1"
 }
 
