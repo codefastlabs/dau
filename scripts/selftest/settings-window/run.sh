@@ -5,6 +5,11 @@
 #
 # Usage: scripts/selftest/settings-window/run.sh [--focus] <output-dir> [Dau.app]
 #
+# Without Dau.app: builds the Debug Dau.app of this checkout first (scripts/lib/build.sh,
+# a few seconds when nothing changed), before any window shows, and stops if the build fails.
+# With Dau.app: checks that bundle as it is. Either way the commit the bundle was built from
+# (BuildCommit.txt) is printed at the start and in the summary.
+#
 # --focus: only two real-window launches (no in-app captures, no pixel check), one per
 # appearance, ax-check --focus: the launch focus and accent selection of the sidebar,
 # Tab and ⌘F into the sidebar search, the sidebar search rows on the primary display.
@@ -68,9 +73,24 @@ if [[ ${1:-} == --focus ]]; then focus_only=1; shift; fi
 [[ -n ${1:-} ]] || log_die 2 "Thiếu thư mục kết quả. Dùng: scripts/selftest/settings-window/run.sh [--focus] <output-dir> [Dau.app]"
 out=$1
 # Absolute: the copy is made from it and pgrep matches its full path.
-app=${2:-${here:h:h:h}/build/DerivedData.noindex/Build/Products/Debug/Dau.app}
-app=${app:A}
-[[ -d $app ]] || log_die 2 "Không thấy $app (build Debug trước, hoặc truyền đường dẫn Dau.app)"
+# Without a Dau.app argument, the Debug app of this checkout is built first: a build left from
+# an older commit would pass these checks for code it does not contain. A given Dau.app is
+# checked as it is.
+if [[ -n ${2:-} ]]; then
+  app=${2:A}
+  [[ -d $app ]] || log_die 2 "Không thấy $app"
+else
+  source "${here:h:h}/lib/build.sh"
+  app=$DAU_DERIVED/Build/Products/Debug/Dau.app
+  if pgrep -f "$app/Contents/MacOS/Dau" >/dev/null; then
+    log_warn "Một Dấu bản Debug từ $app đang chạy; bản build mới thay app đó trên đĩa."
+  fi
+  log_step "Build Dau Debug"
+  dau_build Dau Debug || log_die "Không build được Dau.app Debug, nên không kiểm (không kiểm trên bản cũ)."
+fi
+app_commit="không có mã commit"
+[[ -f $app/Contents/Resources/BuildCommit.txt ]] && app_commit=$(<"$app/Contents/Resources/BuildCommit.txt")
+log_detail "Kiểm Dau.app của commit $app_commit: $app"
 work=$(mktemp -d)
 lsregister=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 # Running the copy registers it with LaunchServices; unregister it before deleting it, or
@@ -116,6 +136,7 @@ mkdir -p "$out"
 result=0
 # The last line: a verdict, then the exit status.
 finish() {
+  log_facts "app: $app_commit" "app_path: $app" "results: $out"
   if (( result == 0 )); then
     log_ok "Mọi hàng đều ok (kết quả trong $out)"
     log_done
