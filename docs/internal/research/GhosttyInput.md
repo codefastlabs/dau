@@ -2,10 +2,10 @@
 
 Trang này gom mọi điều Dấu biết về Ghostty: Ghostty làm gì với từng lời gọi của bộ gõ, Dấu và các bộ gõ khác gõ ra sao trong đó, lỗi phía Ghostty và các hướng để Ghostty gõ đúng. Cơ chế đọc từ mã nguồn Ghostty, kết quả đo bằng lượt gõ thử có đối chứng Telex của Apple. Quyết định rút ra là D43 (Ô bỏ qua vùng thay chữ); trang này không chép lại nó. Người góp mã đọc trang này khi sửa việc gõ trong Ghostty hay khi xét lại D43.
 
-## Hiện trạng (02/12/2026)
+## Hiện trạng (06/12/2026)
 
 - **Thay tại chỗ không làm được trong Ghostty.** Ghostty bỏ qua vùng thay, luôn báo con trỏ ở vị trí 0 và không trả lại chữ đã gõ (mục 1). Dấu không xử lý riêng Ghostty (D43), nên khi thay tại chỗ chữ ra sai từ phím đầu (mục 2).
-- **Gạch chân gõ đúng ngay từ từ đầu**, kể cả trong shell thật dùng hằng ngày. Ghostty mang nhãn "Đề xuất" (D13), và người dùng tự bật gạch chân cho nó.
+- **Gạch chân gõ đúng ngay từ từ đầu**, kể cả trong shell thật dùng hằng ngày. Ghostty mang nhãn "Đề xuất" (D13) và người dùng tự bật gạch chân cho nó. Dấu không bật gạch chân mặc định cho Ghostty (mục 5, hướng 2 đã loại).
 - **Gạch chân còn một lỗi của Ghostty:** Return nhấn ngay sau từ đang gạch chân bị nuốt, với cả Dấu và Telex của Apple. PR #15232 của Ghostty sẽ sửa lỗi này nếu được merge (mục 4).
 - **Muốn gõ đúng khi thay tại chỗ thì phải mở lại D43.** Qua InputMethodKit chỉ còn cách gửi ký tự xoá để shell tự xoá chữ cũ (mục 5).
 - **Mã đã đọc:** Ghostty 1.4.0, bản phát hành mới nhất. Phần nhập liệu không đổi ở `main` 69722b9 ngày 01/12/2026.
@@ -76,6 +76,8 @@ Ghostty không làm theo vùng thay và không báo vị trí con trỏ (mục 1
 | 4. Góp bản sửa để Ghostty làm theo vùng thay | Không | Lớn. Ghostty phải tự theo dõi chữ bộ gõ đã gửi xuống shell. | Không có số đo. | Phần IME đang do một người bảo trì Ghostty làm lại, và PR IME độc lập #15048 đã không được nhận. Chưa ai bàn về vùng thay (mục 4). |
 | 5. Thử PR #15232 rồi báo kết quả cho Ghostty | Không | Nhỏ. | Hướng này chỉ sửa Return, không sửa thay tại chỗ. | Chưa thử. |
 | 6. Ở chế độ gạch chân, gửi chữ chốt kèm `\r` trong một `insertText` | D5, nếu chỉ áp cho Ghostty | Nhỏ. | Áp cho mọi app thì ô chat xuống dòng thay vì gửi tin, nên hướng này chỉ dùng riêng cho Ghostty được. PR #15232 làm hướng này thừa. | Suy từ mã (mục 1), chưa đo. |
+
+Dấu theo hướng 1. Hướng 2 đã loại, vì mặc định theo bundle ID là mã Dấu phải giữ cho một app mà nhiều người dùng không cài ([`Decisions.md`](../../Decisions.md) mục "Đã cân nhắc và loại bỏ").
 
 Hướng 3 khác D43 cũ ở chỗ bỏ khâu nhận ra ô, nên nó chỉ sửa được lỗi sai một, hai từ đầu. Các chỗ sai còn lại của D43 cũ vẫn giữ, và đường xử lý phím thêm một nhánh riêng cho terminal.
 

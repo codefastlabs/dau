@@ -414,6 +414,8 @@ Nhật ký thay đổi của `docs/Decisions.md`, đọc khi cần biết một 
 > **Xem thêm:** [`docs/internal/Compatibility.md`](../Compatibility.md) mục 6.2; số lượt đo theo app ở [`docs/internal/history/DecisionsLog.md`](#nhật-ký-sổ-quyết-định) mục D13.
 
 
+- 06/12/2026 (luật không đổi): bỏ hướng gạch chân mặc định cho Ghostty ([`GhosttyInput.md`](../research/GhosttyInput.md) mục 5, hướng 2). Hướng này được chọn ngày 02/12/2026 rồi dừng trước khi sửa artboard "Ứng dụng". Ghostty giữ nhãn "Đề xuất" và người dùng tự bật gạch chân (hướng 1). Người bảo trì chốt, vì mặc định theo bundle ID là mã Dấu phải giữ, trong khi không phải người dùng nào cũng cài Ghostty.
+
 ### D14. Onboarding
 
 - 11/11/2026: ghi điều mã đã làm mà sổ chưa nói (`docs/internal/research/InputMethodInstall.md` mục 5 và 6.2, agent điều phối chốt: bước 1 chỉ hiện khi một bộ gõ chặn phím trong `KnownInputMethods` đang chạy (đã cài mà không chạy thì không chặn); nguồn tiếng Việt kiểu IMK khác đang bật chỉ nhắc nhẹ ở bước 2. Thêm hai dòng dẫn D37 (bước 2 "Cài lại" khi chữ ký sai; màn chuyển vào Applications). Bản trước của bước 1: "Bước 1 phát hiện bộ gõ cũ đang chạy (OpenKey, EVKey, GoTiengViet…) qua `NSWorkspace` và hướng dẫn tắt (N4)."

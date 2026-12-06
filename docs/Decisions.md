@@ -752,6 +752,7 @@ Các cách làm dưới đây đã bị loại; lý do đầy đủ ở [nhật 
 - Thử gõ trên trang web.
 - Event tap kèm Backspace giả (cách của OpenKey).
 - Gửi ký tự xoá DEL qua InputMethodKit cho terminal (D43), vì không đạt và tốn mã.
+- Gạch chân mặc định cho Ghostty (D13). Ghostty chỉ mang nhãn "Đề xuất" và người dùng tự bật gạch chân, vì mặc định theo bundle ID là mã Dấu phải giữ cho một app mà nhiều người dùng không cài.
 - Dùng `NSSpellChecker` trong đường nóng.
 - Nhúng engine UniKey qua C++ interop.
 - Chạy engine OpenKey làm đáp án cho test (oracle).
