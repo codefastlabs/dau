@@ -39,7 +39,7 @@ Bạn có thể gõ một câu xen tiếng Anh như "Sếp vừa gửi email v�
 
 ### Cài vào macOS như một bàn phím
 
-Dấu cài vào macOS như một bàn phím, giống bàn phím ABC hay bộ gõ tiếng Việt có sẵn của máy. macOS gọi chung các bàn phím và bộ gõ này là nguồn đầu vào. Danh sách của chúng nằm ở Cài đặt hệ thống › Bàn phím › Nguồn đầu vào. Dấu không phải một ứng dụng chạy riêng bên ngoài để chặn phím bạn gõ. Bạn chuyển giữa tiếng Việt và tiếng Anh như chuyển giữa các bàn phím khác, bằng phím tắt của macOS hoặc bằng menu nguồn đầu vào. Menu này mở ra khi bạn bấm vào biểu tượng của bàn phím đang dùng ở góc phải thanh menu. Bạn cũng không phải cấp quyền Trợ năng (Accessibility).[^6] Dấu thay chữ tại chỗ qua API nhập liệu của Apple, không giả lập phím Backspace.
+Dấu cài vào macOS như một bàn phím, giống bàn phím U.S. hay bộ gõ tiếng Việt có sẵn của máy. macOS gọi chung các bàn phím và bộ gõ này là nguồn đầu vào. Danh sách của chúng nằm ở Cài đặt hệ thống › Bàn phím › Nguồn đầu vào. Dấu không phải một ứng dụng chạy riêng bên ngoài để chặn phím bạn gõ. Bạn chuyển giữa tiếng Việt và tiếng Anh như chuyển giữa các bàn phím khác, bằng phím tắt của macOS hoặc bằng menu nguồn đầu vào. Menu này mở ra khi bạn bấm vào biểu tượng của bàn phím đang dùng ở góc phải thanh menu. Bạn cũng không phải cấp quyền Trợ năng (Accessibility).[^6] Dấu thay chữ tại chỗ qua API nhập liệu của Apple, không giả lập phím Backspace.
 
 ### Chữ bạn gõ không rời khỏi máy
 
