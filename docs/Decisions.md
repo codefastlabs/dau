@@ -54,7 +54,7 @@ Sổ này là nguồn chuẩn duy nhất cho mọi nguyên tắc (N) và quyết
 | [D38](#d38-chữ-trên-giao-diện) | Chữ trên giao diện | Tên giao diện của macOS hiện đúng như macOS của người dùng đang hiện. |
 | [D39](#d39-ủng-hộ-dự-án) | Ủng hộ dự án | Dấu nhận ủng hộ tự nguyện cho người làm Dấu, vẫn miễn phí trọn vẹn và ghi công người ủng hộ khi họ đồng ý. |
 | [D40](#d40-chữ-dựng-sẵn-và-phím-z) | Chữ dựng sẵn và phím z | Chữ dựng sẵn là chữ cái của từ. Phím z không bỏ mũ hay móc. |
-| [D41](#d41-ngôn-ngữ-giao-diện) | Ngôn ngữ giao diện | Giao diện có tiếng Việt và tiếng Anh, chọn theo ngôn ngữ ưu tiên của macOS. |
+| [D41](#d41-ngôn-ngữ-giao-diện) | Ngôn ngữ giao diện | Giao diện có tiếng Việt và tiếng Anh, chọn theo ngôn ngữ ưu tiên của macOS. Nội dung song ngữ đặt tiếng Việt trước. |
 | [D42](#d42-ngưỡng-hiệu-năng) | Ngưỡng hiệu năng | Trước mỗi bản phát hành phải chạy bài tải nặng. Vượt ngưỡng thì không phát hành. |
 | [D43](#d43-ô-bỏ-qua-vùng-thay-chữ) | Ô bỏ qua vùng thay chữ | Dấu không xử lý riêng ô bỏ qua vùng thay chữ. Người dùng tự bật gạch chân để gõ đúng ở đó. Ghostty mang nhãn "Đề xuất". |
 | [D44](#d44-văn-xuôi-tiếng-việt) | Văn xuôi tiếng Việt | Tài liệu viết thành câu tiếng Việt tự nhiên, rõ ràng, đủ ý và giữ tối đa ý nghĩa gốc, không theo khuôn câu tiếng Anh; chữ trên trang web viết giọng trong sáng, trang nhã; văn bản trong `.claude/` viết bằng tiếng Anh. |
@@ -657,9 +657,10 @@ App chủ và bộ gõ có tiếng Việt và tiếng Anh.
 - **Chọn ngôn ngữ:** Dấu lấy ngôn ngữ đầu tiên có bản dịch trong danh sách ngôn ngữ ưu tiên của macOS, không có thì dùng tiếng Anh. Ngôn ngữ khác chỉ được thêm khi có người nói thạo duyệt bản dịch (N5).
 - **String Catalog:** ngôn ngữ gốc là tiếng Anh (`developmentLanguage: en`) và khoá là câu tiếng Anh. Tiếng Việt là bản dịch và phải đủ mọi chuỗi; thiếu chuỗi nào thì người dùng Việt thấy tiếng Anh ở chuỗi đó.
 - **Tên nguồn đầu vào:** "Dấu – Tiếng Việt" trên macOS tiếng Việt và "Dấu – Vietnamese" trên macOS tiếng Anh. macOS chọn tên theo ngôn ngữ hệ thống, Dấu không đổi được. ID input mode không đổi (D24, D37). Câu chữ của Dấu nhắc tên nguồn thì dùng đúng tên macOS đang hiện, như ở D38 (Chữ trên giao diện).
+- **Nội dung song ngữ:** chỗ nào đặt hai thứ tiếng cạnh nhau, như ghi chú phát hành, hộp thoại cập nhật hay mẫu issue, thì tiếng Việt đứng trước.
 - **Đặt ngôn ngữ riêng cho Dấu:** người dùng dùng mục ngôn ngữ riêng từng ứng dụng của macOS (System Settings › General › Language & Region › Applications). Dấu không làm ô chọn riêng. Cài đặt không có hàng "Ngôn ngữ" (N1). Menu bộ gõ theo ngôn ngữ hệ thống (câu hỏi mở "Bộ gõ trong mục ngôn ngữ riêng từng ứng dụng").
 
-**Vì sao:** Dấu có hai nhóm người dùng, người Việt và người nước ngoài học tiếng Việt. Khoá là câu tiếng Anh vì macOS tự lùi về ngôn ngữ gốc. Mục ngôn ngữ của macOS đã làm việc của một ô chọn riêng (N1).
+**Vì sao:** Dấu có hai nhóm người dùng, người Việt và người nước ngoài học tiếng Việt. Người Việt là nhóm chính, nên nội dung song ngữ đặt tiếng Việt trước. Khoá là câu tiếng Anh vì macOS tự lùi về ngôn ngữ gốc. Mục ngôn ngữ của macOS đã làm việc của một ô chọn riêng (N1).
 
 **Xem thêm:** [nhật ký D41](internal/history/DecisionsLog.md#d41-ngôn-ngữ-giao-diện).
 

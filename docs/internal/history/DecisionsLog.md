@@ -967,6 +967,7 @@ Nhật ký thay đổi của `docs/Decisions.md`, đọc khi cần biết một 
 - 06/11/2026: hai ngôn ngữ, String Catalog gốc tiếng Anh ("người dùng chốt 06/11/2026"); tên nguồn trong câu chữ theo ngôn ngữ hệ thống ("người dùng chốt 06/11/2026").
 - 06/11/2026: ô chọn ngôn ngữ trong Cài đặt ghi khoá `AppleLanguages` ("Theo hệ thống", Tiếng Việt, English; 06/11/2026), sau bị loại.
 - 08/11/2026: "sửa 08/11/2026": dùng mục ngôn ngữ riêng từng ứng dụng của macOS ("N1; người dùng chốt 08/11/2026"). "Đo 08/11/2026 trên Dấu thật (macOS 27.2)": danh sách "+" có Dấu.app; macOS hỏi mở lại app và không tự mở lại ("đo 08/11/2026"). Nút "Mở lại Dấu" ("người dùng chốt 08/11/2026, canvas phiên bản 137").
+- 06/12/2026 (người bảo trì chốt): chỗ nào đặt hai thứ tiếng cạnh nhau thì tiếng Việt đứng trước, vì người dùng chính là người Việt. Bản trước: ghi chú phát hành trên GitHub đặt tiếng Anh trước; hộp thoại cập nhật và mẫu issue đã đặt tiếng Việt trước.
 
 - 11/11/2026 (sổ viết lại): bỏ ý "Thứ tự" (phần nền đã làm; phần còn lại thuộc M9 trong `docs/internal/Roadmap.md`) và "canvas trước, mã sau" (luật chung ở D9); số đo của mục ngôn ngữ riêng từng ứng dụng gộp vào "Vì sao". Nguyên văn ý cũ: "Thứ tự: phần nền (đổi khoá sang tiếng Anh kèm đủ bản tiếng Anh, bỏ việc ghim `vi` khi app khởi động, kiểm bản dịch đủ cả hai chiều) làm trước M7; phần còn lại ở M9 (đa ngôn ngữ)."
 

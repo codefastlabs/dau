@@ -2,9 +2,9 @@
 # Composes the notes of a release from its notes file: the GitHub release body (Markdown) or the Sparkle update dialog text (HTML), or checks that the file is there.
 # Side effects: none (reads scripts/release/notes/ and git tags; prints to stdout)
 # The notes of a version are written by hand in scripts/release/notes/<version>.md (version = the tag
-# without "v"): a leading HTML comment, then the sections "## English" and "## Tiếng Việt", each with
-# only "- " bullets of plain text, and optionally "## Known limits" and "## Giới hạn đã biết" in the
-# same form (both or neither). What the releaser writes and from which commits:
+# without "v"): a leading HTML comment, then the sections "## Tiếng Việt" and "## English", each with
+# only "- " bullets of plain text, and optionally "## Giới hạn đã biết" and "## Known limits" in the
+# same form (both or neither). Vietnamese comes first everywhere (D41). What the releaser writes and from which commits:
 # docs/internal/Releasing.md, "Đường beta".
 #
 # Usage:
@@ -61,11 +61,11 @@ vi=(${(f)"$(bullets "$file" "Tiếng Việt")"})
 (( ${#vi} )) || log_die "$rel không có dòng \"- \" nào dưới \"## Tiếng Việt\"."
 en_limits=(${(f)"$(bullets "$file" "Known limits")"})
 vi_limits=(${(f)"$(bullets "$file" "Giới hạn đã biết")"})
-(( (${#en_limits} > 0) == (${#vi_limits} > 0) )) || log_die "$rel có giới hạn đã biết ở một thứ tiếng mà thiếu ở thứ tiếng kia (\"## Known limits\", \"## Giới hạn đã biết\")."
+(( (${#en_limits} > 0) == (${#vi_limits} > 0) )) || log_die "$rel có giới hạn đã biết ở một thứ tiếng mà thiếu ở thứ tiếng kia (\"## Giới hạn đã biết\", \"## Known limits\")."
 
 case $mode in
   check)
-    log_ok "$rel: ${#en} dòng tiếng Anh, ${#vi} dòng tiếng Việt, ${#en_limits} giới hạn đã biết"
+    log_ok "$rel: ${#vi} dòng tiếng Việt, ${#en} dòng tiếng Anh, ${#vi_limits} giới hạn đã biết"
     ;;
 
   html)
