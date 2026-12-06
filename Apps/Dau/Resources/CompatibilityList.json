@@ -93,8 +93,10 @@
         "com.hnc.Discord"
       ],
       "suggestUnderline": false,
-      "measured": false,
-      "note": "Electron. Not measured."
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "Electron. Measured 06/12/2026 (0.0.425, docs/internal/Compatibility.md 5.12): channel message box in-place right at 80 ± 30, 30 and 10 ms."
     },
     {
       "name": "Slack",

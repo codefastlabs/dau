@@ -31,6 +31,7 @@ Dưới tải nặng (`scripts/selftest/load/heavy.sh`), chữ đúng ở mọi 
 | Zalo | Ô soạn tin của My Documents (tên cũ "Cloud của tôi") đúng ở 80 ± 30 ms, 30 ms và 10 ms với câu `edit`: 8/8 (06/12/2026, máy M3 Max, Zalo 26.11.20). Mục 5.12. | chưa đo | không |
 | Facebook (Chrome) | Ô soạn bài viết đúng ở 80 ± 30 ms, 30 ms và 10 ms với câu `edit`: 8/8 (06/12/2026, máy M3 Max, Chrome 158). Mục 5.12. | chưa đo | không |
 | Messenger (`messenger.com`, Chrome) | Ô soạn tin đúng ở 80 ± 30 ms, 30 ms và 10 ms với câu `edit`: 8/8 (06/12/2026, máy M3 Max, Chrome 158). Mục 5.12. | chưa đo | không |
+| Discord | Ô soạn tin của một kênh đúng ở 80 ± 30 ms, 30 ms và 10 ms với câu `edit`: 8/8 (06/12/2026, máy M3 Max, Discord 0.0.425). Mục 5.12. | chưa đo | không |
 | Antigravity | Ô nhắn tin đúng ở 30 ms, kể cả ⌫ và thêm dấu cho từ đã gõ (23/11/2026, mục 5.11). | chưa đo | không |
 | Obsidian | Đúng ở 30 ms, kể cả ⌫ và thêm dấu cho từ đã gõ (23/11/2026, mục 5.11). | chưa đo | không |
 | Notion | Đúng ở 30 ms, kể cả ⌫ và thêm dấu cho từ đã gõ (23/11/2026, mục 5.11); câu thêm dấu cho từ đã gõ ở 80 ± 30 ms đúng 3/3 (26/11/2026, máy M1 Pro, Notion 7.43.2). | chưa đo | không |
@@ -39,7 +40,7 @@ Dưới tải nặng (`scripts/selftest/load/heavy.sh`), chữ đúng ở mọi 
 
 - Brave, Arc và các app Electron khác không có nhãn. Chúng chưa được đo, nên chưa có số đo nào cho thấy sai (D13). Kết quả của Chrome, Edge, VS Code hay Cursor không được suy ra cho các app này, vì kết quả đo ở app này không suy ra cho app kia. Nếu đo mà thấy sai thì gắn lại nhãn theo D13.
 - Với trình duyệt, script chỉ gõ khi ô của trang có focus, nên mọi số đo trình duyệt là gõ vào ô của trang.
-- 23 trong 44 ứng dụng ở mục 3 có số đo (với JetBrains IDE thì chỉ có WebStorm). Danh sách chưa đo nằm ở mục 7.
+- 24 trong 44 ứng dụng ở mục 3 có số đo (với JetBrains IDE thì chỉ có WebStorm). Danh sách chưa đo nằm ở mục 7.
 
 ## 1. Danh sách tương thích
 
@@ -86,7 +87,7 @@ Cột "Máy này" tra trong `/Applications`, `~/Applications`, `/System/Applicat
 | Chat | Messenger | web (`messenger.com`, `facebook.com`) | web | trình duyệt | đã đo ô soạn tin của `messenger.com` và ô soạn bài viết của `facebook.com` trong Chrome, mục 5.12. Meta ngừng app Messenger cho Mac từ 15/12/2025 ([TechCrunch](https://techcrunch.com/2025/10/16/meta-to-shut-down-messenger-desktop-apps-for-mac-and-windows/), [AppleInsider](https://appleinsider.com/articles/25/12/15/facebook-messenger-for-macos-departs-the-desktop)) |
 | Chat | Telegram | `ru.keepcoder.Telegram` | có (13.1.0) | AppKit, Swift ("Telegram for macOS") | đã đo, mục 5.8 (lúc đo: 13.1.0) |
 | Chat | Telegram Desktop | `org.telegram.desktop` | không | Qt (suy luận) | chưa biết; đại diện nhóm Qt |
-| Chat | Discord | `com.hnc.Discord` | có (0.0.415) | Electron | như VS Code (suy luận) |
+| Chat | Discord | `com.hnc.Discord` | có (0.0.425) | Electron | đã đo, mục 5.12 (lúc đo: 0.0.425) |
 | Chat | Slack | `com.tinyspeck.slackmacgap` | không | Electron (suy luận) | như VS Code (suy luận) |
 | Chat | Microsoft Teams | `com.microsoft.teams2` (bản cũ `com.microsoft.teams`) | không | web view (suy luận) | chưa biết |
 | Văn phòng | Word | `com.microsoft.Word` | không | vỏ AppKit, bộ soạn chữ riêng (suy luận) | chưa biết |
@@ -425,19 +426,19 @@ Các app này được đo để biết ngoài Terminal (mục 6.5) còn app nà
 - Sublime Text cũng đo lại trong phép đo này (mục 5.7).
 - Bộ gõ bản Release không ghi nhật ký từng phím (D8), nên phép đo này không có số đo thời gian.
 
-### 5.12 Zalo, Facebook, Messenger
+### 5.12 Zalo, Discord, Facebook, Messenger
 
-Ở ô soạn tin của Zalo, ô soạn bài viết của Facebook và ô soạn tin của Messenger trong Chrome, Dấu thay tại chỗ đúng ở mọi ô đã đo, kể cả ⌫ giữa từ, thêm dấu cho từ đã gõ và từ tiếng Anh xen giữa câu. Các ô này cần đăng nhập, nên script gõ bằng ô `focused` của `scripts/selftest/typing/run.sh`: ô gõ đã mở và có focus từ trước, script không mở, không gửi và không đóng gì, rồi xoá trống ô sau khi đọc chữ.
+Ở ô soạn tin của Zalo và Discord, ô soạn bài viết của Facebook và ô soạn tin của Messenger trong Chrome, Dấu thay tại chỗ đúng ở mọi ô đã đo, kể cả ⌫ giữa từ, thêm dấu cho từ đã gõ và từ tiếng Anh xen giữa câu. Các ô này cần đăng nhập, nên script gõ bằng ô `focused` của `scripts/selftest/typing/run.sh`: ô gõ đã mở và có focus từ trước, script không mở, không gửi và không đóng gì, rồi xoá trống ô sau khi đọc chữ.
 
-Đo ngày 06/12/2026, 15:47–16:00, máy M3 Max, macOS 27.2.1, bộ gõ bản Release `6e7d616`, gửi phím bằng CGEvent. Zalo 26.11.20 gõ vào ô soạn tin của My Documents (tên cũ "Cloud của tôi"), không gửi. Chrome 158.0.8127.108 gõ vào ô soạn bài viết của `facebook.com/post/create`, không đăng. Messenger đo cùng ngày, 16:11–16:17, cùng máy và cùng bản bộ gõ: Chrome gõ vào ô soạn tin của cuộc chat với chính tài khoản đang đăng nhập trên `messenger.com`, không gửi.
+Đo ngày 06/12/2026, 15:47–16:00, máy M3 Max, macOS 27.2.1, bộ gõ bản Release `6e7d616`, gửi phím bằng CGEvent. Zalo 26.11.20 gõ vào ô soạn tin của My Documents (tên cũ "Cloud của tôi"), không gửi. Chrome 158.0.8127.108 gõ vào ô soạn bài viết của `facebook.com/post/create`, không đăng. Messenger đo cùng ngày, 16:11–16:17, cùng máy và cùng bản bộ gõ: Chrome gõ vào ô soạn tin của cuộc chat với chính tài khoản đang đăng nhập trên `messenger.com`, không gửi. Discord 0.0.425 đo cùng ngày, 16:22–16:28, cùng máy và cùng bản bộ gõ: script gõ vào ô soạn tin của một kênh thuộc chính tài khoản đang đăng nhập, không gửi.
 
-| Ô | Facebook (Chrome) | Messenger (Chrome) | Zalo |
-|---|---|---|---|
-| Câu `edit`, 80 ± 30 ms, nghỉ thêm 250 ms sau dấu cách | đúng 3/3 | đúng 3/3 | đúng 3/3 |
-| Câu `edit`, 30 ms | đúng 3/3 | đúng 3/3 | đúng 3/3 |
-| Câu `edit`, 10 ms | đúng 2/2 | đúng 2/2 | đúng 2/2 |
-| Chuỗi chuẩn "Hoom nay tooi vieets baif…", 80 ± 30 ms | đúng 1/1 | đúng 1/1 | đúng 1/1 |
-| Chuỗi chuẩn, Telex của Apple | đúng 1/1 | đúng 1/1 | sai 1/1: từ đầu ra "Hom" thay cho "Hôm" |
+| Ô | Facebook (Chrome) | Messenger (Chrome) | Zalo | Discord |
+|---|---|---|---|---|
+| Câu `edit`, 80 ± 30 ms, nghỉ thêm 250 ms sau dấu cách | đúng 3/3 | đúng 3/3 | đúng 3/3 | đúng 3/3 |
+| Câu `edit`, 30 ms | đúng 3/3 | đúng 3/3 | đúng 3/3 | đúng 3/3 |
+| Câu `edit`, 10 ms | đúng 2/2 | đúng 2/2 | đúng 2/2 | đúng 2/2 |
+| Chuỗi chuẩn "Hoom nay tooi vieets baif…", 80 ± 30 ms | đúng 1/1 | đúng 1/1 | đúng 1/1 | đúng 1/1 |
+| Chuỗi chuẩn, Telex của Apple | đúng 1/1 | đúng 1/1 | sai 1/1: từ đầu ra "Hom" thay cho "Hôm" | đúng 1/1 |
 
 - Câu `edit` là `EDIT_KEYS` của `scripts/selftest/load/run.sh`.
 - Ở ô Telex của Apple trong Zalo, các từ sau từ đầu đều đúng, nên Telex có tác dụng và ô đo hợp lệ. Lỗi ở từ đầu của ô trống chỉ có 1 lượt, chưa đo thêm.
@@ -496,7 +497,7 @@ Lỗi này còn làm chữ đã xoá hiện lại. Sau một ⌫ mà Dấu khôn
 
 Các mục dưới đây làm sau beta đầu tiên: người thử báo lỗi thay vì đo trước (`docs/internal/Roadmap.md` mục "Tồn đọng chưa gắn mốc").
 
-- Các ứng dụng chưa đo (mục 3) là Arc, Brave, JetBrains IDE trừ WebStorm, iTerm2, Warp, Telegram Desktop, Discord, Slack, Microsoft Teams, Word, Excel, PowerPoint, Pages, Numbers, Keynote, Google Sheets, Messages, Spotlight, Finder, Figma, Raycast, Alfred và phần còn lại của Mail. Các ứng dụng Electron đáng thử thêm là Claude (`com.anthropic.claudefordesktop`), GitHub Desktop (`com.github.GitHubClient`) và Postman (`com.postmanlabs.mac`); ngoài ra còn Zoom (`us.zoom.xos`).
+- Các ứng dụng chưa đo (mục 3) là Arc, Brave, JetBrains IDE trừ WebStorm, iTerm2, Warp, Telegram Desktop, Slack, Microsoft Teams, Word, Excel, PowerPoint, Pages, Numbers, Keynote, Google Sheets, Messages, Spotlight, Finder, Figma, Raycast, Alfred và phần còn lại của Mail. Các ứng dụng Electron đáng thử thêm là Claude (`com.anthropic.claudefordesktop`), GitHub Desktop (`com.github.GitHubClient`) và Postman (`com.postmanlabs.mac`); ngoài ra còn Zoom (`us.zoom.xos`).
 - VS Code khi app bận chưa được đo.
 - Với Google Docs (Chrome và Safari), cần tìm cách sửa khi trước con trỏ bộ gõ chỉ thấy một ký tự (mục 5.10; các đường đã xét nằm ở [`docs/internal/research/WebEditorInput.md`](research/WebEditorInput.md) mục 10). Sửa nhiều bước và gửi thẳng vùng thay rộng hơn đều đã đo và không được (mục 10.6 của file đó).
 - Click reset và mũi tên reset chưa được đo cho phần lớn ứng dụng (mũi tên reset theo D4 × D20).
