@@ -5,7 +5,12 @@ import DauShared
 /// sources (D2).
 struct TypingSettingsView: View {
     @Environment(SettingsModel.self) private var model
-    var shortcut: InputSourceShortcut? = InputSourceShortcut.current()
+    var shortcut: InputSourceShortcut.Reading = {
+        #if DEBUG
+        if let reading = DebugCapture.shortcutArgument { return reading }
+        #endif
+        return InputSourceShortcut.read()
+    }()
 
     var body: some View {
         @Bindable var model = model
@@ -44,7 +49,7 @@ struct TypingSettingsView: View {
             Section(header: Text("Switch Vietnamese ↔ English")) {
                 LabeledContent {
                     HStack(spacing: 8) {
-                        ShortcutKeycaps(shortcut: shortcut)
+                        ShortcutValue(reading: shortcut)
                         Button("Change…") { SystemSettings.openKeyboard() }
                             .layoutProbe("button")
                             .accessibilityHint(Text("Open \(SystemUINames.system().systemSettings)"))
@@ -127,15 +132,41 @@ struct PreviewBox<Content: View>: View {
     }
 }
 
-/// The input-source shortcut as keycaps, or the placeholder when it cannot be read.
-/// `inSentence` draws inside running text (`ShortcutSentence`), with the sentence's style.
+/// The value of the shortcut row: the keycaps, or a word saying there is none or it could not
+/// be read, never a guessed shortcut (N5; artboards SettingsTypingNoShortcut,
+/// SettingsTypingShortcutUnknown).
+struct ShortcutValue: View {
+    let reading: InputSourceShortcut.Reading
+
+    var body: some View {
+        switch reading {
+        case .shortcut(let shortcut):
+            ShortcutKeycaps(shortcut: shortcut)
+        case .none:
+            status(Text("Not Set"))
+        case .unknown:
+            status(Text("Couldn’t Read"))
+        }
+    }
+
+    /// System Settings' value text.
+    private func status(_ text: Text) -> some View {
+        text
+            .foregroundStyle(.secondary)
+            .accessibilityLabel(Text("Current shortcut"))
+            .accessibilityValue(text)
+    }
+}
+
+/// The input-source shortcut as keycaps. `inSentence` draws inside running text
+/// (`ShortcutSentence`), with the sentence's style.
 struct ShortcutKeycaps: View {
-    let shortcut: InputSourceShortcut?
+    let shortcut: InputSourceShortcut
     var size: Keycap.Size = .regular
     var inSentence = false
 
     var body: some View {
-        if let shortcut, !shortcut.isEmpty {
+        if !shortcut.isEmpty {
             HStack(spacing: size.spacing) {
                 ForEach(Array(shortcut.keys.enumerated()), id: \.offset) { _, key in
                     cap(key)
@@ -159,10 +190,6 @@ struct ShortcutKeycaps: View {
             .accessibilityLabel(Text("Current shortcut"))
             .accessibilityAddTraits(.isStaticText)
             .accessibilityValue(Text(verbatim: spokenValue(shortcut)))
-        } else {
-            // Not readable: the placeholder rather than a guess (N5).
-            Text("[System shortcut]")
-                .foregroundStyle(.secondary)
         }
     }
 

@@ -28,11 +28,6 @@ struct InputSourceShortcut: Equatable, Sendable {
         }
     }
 
-    /// nil when the preferences cannot be read or set none.
-    static func current() -> InputSourceShortcut? {
-        read().shortcut
-    }
-
     static func read() -> Reading {
         let hotKeys = CFPreferencesCopyAppValue(
             "AppleSymbolicHotKeys" as CFString, "com.apple.symbolichotkeys" as CFString) as? [String: Any]

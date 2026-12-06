@@ -919,6 +919,23 @@
         }
       }
     },
+    "Couldn’t Read" : {
+      "comment" : "Value of the input source shortcut row in Typing when the system shortcut cannot be read (N5).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn’t Read"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không đọc được"
+          }
+        }
+      }
+    },
     "Couldn’t Remove Dấu" : {
       "comment" : "Alert title when the uninstall failed.",
       "localizations" : {
@@ -1820,6 +1837,23 @@
         }
       }
     },
+    "Not Set" : {
+      "comment" : "Value of the input source shortcut row in Typing when macOS has no shortcut to switch input sources.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not Set"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chưa đặt"
+          }
+        }
+      }
+    },
     "Not checked yet" : {
       "comment" : "Updates & Support, under the version (official build): Sparkle has not checked for updates yet.",
       "localizations" : {
@@ -2547,6 +2581,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hướng dẫn thiết lập…"
+          }
+        }
+      }
+    },
+    "Settings sections" : {
+      "comment" : "VoiceOver name of the sidebar of the Settings window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Settings sections"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mục cài đặt"
           }
         }
       }
@@ -3532,7 +3583,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Khi gõ xong một từ (Space, dấu câu, Enter), từ không phải tiếng Việt giữ nguyên như bạn gõ"
+            "value" : "Khi gõ xong một từ (Space, dấu câu, Return), từ không phải tiếng Việt giữ nguyên như bạn gõ"
           }
         }
       }
@@ -3754,23 +3805,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bạn đang dùng Dấu. Nếu nút – bị mờ, chọn bàn phím khác trên menu nguồn đầu vào trước."
-          }
-        }
-      }
-    },
-    "[System shortcut]" : {
-      "comment" : "Placeholder shown when the system shortcut cannot be read (N5).",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "[System shortcut]"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "[Phím tắt hệ thống]"
           }
         }
       }

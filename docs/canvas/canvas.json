@@ -729,6 +729,22 @@
       "w": 1280,
       "x": 12240,
       "y": 340
+    },
+    "SettingsTypingNoShortcut.dc.html": {
+      "x": 0,
+      "y": 880,
+      "w": 900,
+      "h": 680,
+      "page": "settings",
+      "title": "Cài đặt – Gõ phím, chưa đặt phím tắt"
+    },
+    "SettingsTypingShortcutUnknown.dc.html": {
+      "x": 0,
+      "y": 1680,
+      "w": 900,
+      "h": 680,
+      "page": "settings",
+      "title": "Cài đặt – Gõ phím, không đọc được phím tắt"
     }
   },
   "createdOnFiles": {
@@ -916,7 +932,9 @@
     "WebsiteNavScrolled.dc.html",
     "WebsiteNavTablet.dc.html",
     "WebsiteNavScrolledMobile.dc.html",
-    "WebsiteNavMenuMobile.dc.html"
+    "WebsiteNavMenuMobile.dc.html",
+    "SettingsTypingNoShortcut.dc.html",
+    "SettingsTypingShortcutUnknown.dc.html"
   ],
   "pages": [
     {

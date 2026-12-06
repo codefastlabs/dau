@@ -232,6 +232,7 @@ struct SettingsSidebar: View {
         }
         // A plain hosting controller is no sidebar column to SwiftUI, so ask for the style.
         .listStyle(.sidebar)
+        .accessibilityLabel(Text("Settings sections"))
         .focused($listFocused)
         .onAppear { listFocused = true }
         .overlay {

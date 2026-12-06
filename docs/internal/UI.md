@@ -127,10 +127,11 @@ Artboard: [tìm không khớp](../canvas/SettingsSearchEmpty.png).
 
 ### Gõ phím
 
-Artboard: [Gõ phím](../canvas/SettingsTyping.png).
+Artboard: [Gõ phím](../canvas/SettingsTyping.png), [chưa đặt phím tắt](../canvas/SettingsTypingNoShortcut.png), [không đọc được phím tắt](../canvas/SettingsTypingShortcutUnknown.png).
 
 - Thẻ xem trước tính bằng engine thật và cập nhật ngay khi kiểu gõ hay vị trí dấu thay đổi.
 - Chuyển Việt ↔ Anh là chuyển nguồn đầu vào (D2). Vì vậy hàng phím tắt hiện phím tắt hiện tại của hệ thống. Nút "Đổi…" mở Cài đặt Bàn phím (N4).
+- Khi macOS không có phím tắt chuyển nguồn, hàng phím tắt ghi "Chưa đặt". Khi không đọc được phím tắt, hàng ghi "Không đọc được" và không đoán phím tắt mặc định (N5). Cả hai trường hợp vẫn có nút "Đổi…".
 
 ### Thông minh
 

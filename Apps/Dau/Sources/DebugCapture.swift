@@ -53,7 +53,8 @@ enum DebugCapture {
         return URL(fileURLWithPath: args[i + 1], isDirectory: true)
     }()
 
-    /// `--shortcut none|unknown`: pretend the input source shortcut reads so (captures).
+    /// `--shortcut none|unknown`: pretend the input source shortcut reads so (captures, and
+    /// the shortcut row of Typing).
     static let shortcutArgument: InputSourceShortcut.Reading? = {
         let args = CommandLine.arguments
         guard let i = args.firstIndex(of: "--shortcut"), i + 1 < args.count else { return nil }

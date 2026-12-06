@@ -28,6 +28,8 @@
 - [Cài đặt – Cập nhật & hỗ trợ](SettingsAbout.png) · [nguồn](src/SettingsAbout.dc.html)
 - [Cài đặt – Cập nhật & hỗ trợ (bản phát triển)](SettingsAboutDev.png) · [nguồn](src/SettingsAboutDev.dc.html)
 - [Cài đặt – tìm không có kết quả](SettingsSearchEmpty.png) · [nguồn](src/SettingsSearchEmpty.dc.html)
+- [Cài đặt – Gõ phím, chưa đặt phím tắt](SettingsTypingNoShortcut.png) · [nguồn](src/SettingsTypingNoShortcut.dc.html)
+- [Cài đặt – Gõ phím, không đọc được phím tắt](SettingsTypingShortcutUnknown.png) · [nguồn](src/SettingsTypingShortcutUnknown.dc.html)
 
 ## Thông minh
 
