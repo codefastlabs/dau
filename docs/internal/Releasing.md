@@ -24,7 +24,7 @@ Không có khoá nào nằm trong repo. Chứng chỉ, khoá App Store Connect v
 
 ## Kịch bản phát hành
 
-Dấu đi theo một vòng: phát nhiều bản beta để người dùng thử sớm và góp ý, rồi chốt beta cuối thành bản chính thức, rồi lại phát beta cho phiên bản sau. Vòng này không có nhịp cố định. Bản mới ra tuỳ theo khối lượng việc, độ hoàn thiện của tính năng, các app cần hỗ trợ thêm và các bản macOS mới. Kênh và từ ngữ theo D7 (Cập nhật và loại bản dựng) và [`docs/internal/Glossary.md`](Glossary.md).
+Dấu đi theo một vòng: phát nhiều bản beta để người dùng thử sớm và góp ý, rồi chốt beta cuối thành bản chính thức, rồi lại phát beta cho phiên bản sau. Beta ra theo các điều kiện ở mục "Khi nào phát beta", không chờ một tính năng xong. Kênh và từ ngữ theo D7 (Cập nhật và loại bản dựng) và [`docs/internal/Glossary.md`](Glossary.md).
 
 | Giai đoạn | Tag | Ai nhận |
 |---|---|---|
@@ -47,6 +47,20 @@ Các kịch bản sau có thể chen vào vòng đó:
 | Quay về bản trước | Việc này theo D19 (Quay về bản trước) và để sau beta đầu tiên. |
 | Tên miền, chứng chỉ, khoá hết hạn | Xem mục "Hết hạn và gia hạn". |
 
+## Khi nào phát beta
+
+Một beta mới ra ngay khi gặp một trong ba điều kiện dưới đây. Nhờ đó người dùng Beta nhận một bản sửa trong một khoảng thời gian biết trước, và lần phát nào cũng theo cùng một luật.
+
+1. **Một mốc đóng.** Beta ra trên commit đóng mốc nếu `main` có thay đổi sản phẩm mà beta trước chưa có.
+2. **Một thay đổi sản phẩm đã chờ 7 ngày.** Hạn tính từ ngày commit của thay đổi sản phẩm cũ nhất chưa có trong beta nào. Beta ra khi tới hạn, kể cả khi mốc đang làm chưa đóng.
+3. **Một beta bị lỗi.** Beta sửa ra ngay, theo mục "Khi một bản bị hỏng".
+
+Thay đổi sản phẩm là commit chạm thứ đi vào DMG. Đó là mã nguồn và tài nguyên của app chủ và bộ gõ (kể cả danh sách tương thích), mã nguồn của các package, `project.yml` và `scripts/build/`. Test, tài liệu, trang web và các script khác không tính. `scripts/release/pending.sh` liệt kê các commit này từ tag gần nhất, đếm số ngày đã chờ và báo khi tới hạn. Mỗi lần cập nhật `docs/internal/Progress.md` sau một việc, chạy script này. Khi tới hạn, `Progress.md` ghi việc phát beta ở đầu mục "Việc tiếp theo", kèm ngày tới hạn.
+
+Beta tới hạn phát với những gì `main` đang có. Việc chưa xong không giữ beta lại mà đi vào beta sau. Các việc `Progress.md` ghi là "để sang beta sau" được xét lại ở mỗi lần phát: việc nào xong kịp thì vào beta đó, việc nào chưa xong thì chờ beta kế tiếp.
+
+Hạn không lùi khi một điều kiện của đường beta chưa đạt, như bài tải nặng của D42 hay workflow Test. Beta không tag khi các điều kiện đó chưa đạt (mục "Đường beta"). Việc sửa cho chúng đạt đứng đầu hàng việc, và beta ra ngay khi chúng đạt.
+
 ## Thành phần
 
 | Thành phần | Ở đâu |
@@ -58,6 +72,7 @@ Các kịch bản sau có thể chen vào vòng đó:
 | Kiểm điều kiện của một tag: commit nằm trong `origin/main`, workflow Test đã đạt (dùng chung cho dựng và quảng bá) | `scripts/release/check-release-gate.sh` |
 | Kiểm appcast: nền có mục của beta mới nhất đã công bố; mục beta mới mang thẻ `beta` và có `sparkle:edSignature`; appcast quảng bá chỉ khác bản trước ở thẻ đó | `scripts/release/check-appcast.sh` |
 | Tự kiểm offline phần đọc và sửa appcast cùng phần hợp nhất `checksums.json` (không mạng, không khoá Sparkle; kiểm cả dạng khoá công khai và việc kiểm chữ ký bằng một cặp khoá tạo trong lúc thử), dùng thư viện `scripts/lib/appcast.sh`, `scripts/lib/checksums.sh` và công cụ `scripts/lib/EdSignature.swift` | `scripts/release/test-appcast.sh` |
+| Báo `main` lệch tag gần nhất bao nhiêu thay đổi sản phẩm và beta đã tới hạn chưa (mục "Khi nào phát beta") | `scripts/release/pending.sh` |
 | Sắp xếp cửa sổ DMG bằng Finder (chỉ CI) | `scripts/release/layout-dmg.sh` |
 | Test ở mỗi lần đẩy mã | `.github/workflows/test.yml` |
 | Tag `v*`: beta dựng bản nháp, bản chính thức quảng bá beta cuối, trên GitHub Releases | `.github/workflows/release.yml` |
