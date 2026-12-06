@@ -2,12 +2,13 @@
 
 Kịch bản A có ở Chrome thật khi trang bận và phím dồn; kịch bản B có ở trình soạn thảo của Cursor 3.30.14 và 3.31.15 (mục "Hiện trạng"). File này giữ cơ chế và hướng sửa ngắn gọn. Cơ chế của `CursorTracker` ở [`docs/internal/Architecture.md`](../Architecture.md) mục "App trả lời chậm"; số đo Cursor ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.4. Người góp mã đọc khi sửa hoặc đo trường hợp app trả lời chậm.
 
-## Hiện trạng (23/11/2026, soát lại 02/12/2026)
+## Hiện trạng (23/11/2026, soát lại 06/12/2026)
 
 - **Kịch bản A: D20 sau ⌫ khi app chậm từ 3 thao tác trở lên** (dạng bộ đệm Chromium). Ở nhịp người, Chrome thật khi trang bận trả lời lần đọc này đúng giờ (mục 4). Trước bản sửa, ở 10 ms, Chrome thật khi trang bận có lượt ra "Hocj" ở "Hoc ⌫j", không hỏng chữ. Nguyên nhân là giới hạn số thao tác được chậm của lần đọc này (mục 1.1). Hướng đã chọn: dạng bộ đệm Chromium được dựng lại tới lần cuối app trả lời đúng lúc, kể cả khi vị trí trùng vị trí theo dõi (mục 1.2). Ở Chrome thật, các trường `typed_read_*` của log Debug cho thấy lần đọc này chậm 6 và 7 thao tác ở dạng bộ đệm, và bản sửa chứng minh được cả hai ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.2; các trường ở [`docs/internal/Architecture.md`](../Architecture.md) mục "Thêm dấu cho từ đã gõ", ý "Log perf").
 - **Kịch bản B: ô chỉ giữ từ trước con trỏ** (trình soạn thảo Cursor khi chế độ hỗ trợ trình đọc màn hình của Monaco tắt): đã sửa từ gốc bằng hệ vị trí riêng cho loại ô này (D11, ý "Ô chỉ giữ từ trước con trỏ"; cơ chế và thiết kế ở [`MonacoInput.md`](MonacoInput.md), số đo ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.4). Mục 2 chỉ còn dẫn tới đó.
 - **Kịch bản C: trang bận, app chậm qua chỗ ngắt từ** (đo 18/11/2026, mục 3): trước các bản sửa, Chrome và Safari sai khi trang bận, cả ở nhịp người gõ nhanh. Nguyên nhân ở Chrome: hạn mức độ chậm của phép chứng minh về 0 ở mỗi chỗ ngắt từ. Đã sửa (mục 3.3): ở phím thay chữ trong từ, app được chậm mọi thao tác kể từ lần cuối nó trả lời đúng lúc (`d171ab9`). Câu trả lời trùng vị trí theo dõi không còn được coi là đúng lúc khi các thao tác cuối không dời con trỏ (lỗi "được"), lần đọc của D20 chậm quá phép chứng minh trong loạt phím dồn không còn neo vị trí theo dõi vào câu trả lời cũ, và vị trí neo đầu tiên là một mốc như câu trả lời đúng lúc (lỗi "mọot" ở đầu văn bản). Lượt đo ngày 22/11/2026 cho Chrome trang bận đúng 9/9 ở 10 ms và 9/9 ở nhịp người gõ nhanh; số đo mới nhất ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.2. Khi phím gửi cách nhau 1–2 ms, Chrome và VS Code chậm hơn 256 thao tác; trong loạt phím dồn, Dấu nay coi câu trả lời từ trước mọi thao tác còn nhớ là chữ cũ dù không chứng minh được (mục 3.3). Safari là kịch bản D.
 - **Kịch bản D: Safari (WebKit) để phím đi thẳng chờ trong hàng** (đo 18/11/2026, mục 5): khi trang chưa nhận kịp phím (phím dồn, trang bận), lần thay của bộ gõ tới trang trước các ký tự đi thẳng còn chờ, nên chữ của các phím đó dời chỗ. Đã sửa ngày 22/11/2026 bằng cách bộ gõ tự chèn mọi ký tự engine để nguyên, ở mọi app (mục 5.3, N3): Safari đúng khi gửi cả chuỗi một lần (3/3) và ở ô mũi tên (3/3). ⌫ giữ đi thẳng; ca ⌫ rồi phím dấu ngay sau khi trang bận đã sửa bằng ngoại lệ chờ ⌫ chưa áp của N3, hạn 20 ms, cho mọi app (mục 5.4): Safari trang bận đúng 3/3 ở hai ô.
+- **Safari vừa mở đảo thứ tự hai phím đầu** (đo 06/12/2026, mục 5.5): khi hai phím đầu tới bộ gõ cách nhau dưới 1 ms, trang có thể nhận chữ của phím sau trước, "Chieeuf" ra "hCieeuf". Telex của Apple cũng hỏng như vậy. Mã WebKit không đảo thứ tự ở đường mặc định, nên chỗ đảo nằm trước WebKit (IMK, AppKit). Dấu không sửa ca này.
 - Cursor không có nhãn "Đề xuất" (D13 (Gạch chân là đường lui cuối cùng)); số đo ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.4.
 
 Không có quyết định nào chờ người dùng ở file này.
@@ -155,6 +156,18 @@ Các cách khác không chọn:
 - Dấu tự xoá ⌫ chỉ ở Safari (bản thử 18/11): cần nhận ra app, trái N3 (không có ngoại lệ theo app).
 - Coi lần đọc của D20 thấy ⌫ chưa áp là app chậm và thay ở vị trí Dấu theo dõi: ở Chromium, ⌫ áp trước lần thay nên đúng; ở WebKit, ⌫ đang chờ được áp sau lần thay, xoá ký tự cuối của vùng vừa thay ("Họ "). Hai app cần hai vùng thay khác nhau cho cùng một câu trả lời.
 - Chờ ⌫ với hạn 0,3 s: làm Chrome đứng khoảng 410 ms, nên hạn là 20 ms (D42).
+
+### 5.5 Safari vừa mở đảo thứ tự hai phím đầu
+
+**Kết luận:** khi Safari vừa mở, hai phím đầu có thể bị giữ lại rồi tới bộ gõ gần như cùng lúc. Khi đó trang có thể nhận chữ của phím sau trước chữ của phím trước, nên "Chieeuf" ra "hCieeuf". Telex của Apple cũng hỏng như vậy trong cùng điều kiện, nên lỗi không nằm ở Dấu. Dấu không sửa ca này. Số đo ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.1.
+
+**Điều kiện đo được.** Ở mọi lượt hỏng, hai phím đầu tới bộ gõ cách nhau dưới 1 ms theo mốc giờ của `NSEvent` (0,12–0,95 ms), dù bên gửi cách nhau 50 ms. Ở mọi lượt đạt, khoảng cách đó từ 5 ms trở lên. Khi Safari đã chạy sẵn, phím dồn dưới 1 ms không đảo thứ tự, kể cả khi phím trước có hỏi `selectedRange`. Một lần kích hoạt lại sát phím đầu không phải điều kiện cần, vì có lượt hỏng mà lần kích hoạt cuối cách phím đầu 1,26 s.
+
+**Chữ tới trang ngược thứ tự, không phải trang dời con trỏ.** Trang của `scripts/research/safari-first-keys/run.sh` ghi `beforeinput`, `input`, `keydown` và `selectionchange` của ô. Ở các lượt hỏng, trang nhận `beforeinput` của "h" trước, con trỏ tới 1, rồi mới nhận "C", con trỏ tới 2. Dấu đã gọi `insertText("C")` rồi mới gọi `insertText("h")`. Mọi `keydown` có `keyCode` 229 và không có `keypress`, tức Safari chạy đường mặc định của WebKit.
+
+**Mã WebKit không đảo thứ tự ở đường mặc định.** Mã đọc là nhánh main ngày 06/12/2026 (commit `0e5ccd1`). Chưa biết bản trong Safari 27.2 khác main tới đâu. `WebViewImpl::interpretKeyEvent` gửi phím cho bộ gõ bằng `handleEventByInputMethod:completionHandler:` (bất đồng bộ). `WebViewImpl::insertText` gửi chữ của bộ gõ tới trang ngay bằng `insertTextAsync` khi hàng `m_collectedKeypressCommands` rỗng, và hàng này chỉ có phần tử khi cờ `InputMethodUsesCorrectKeyEventOrder` bật. Cờ này có `defaultValue: false`. `WebPage::insertTextAsync` chèn ngay tại vùng chọn hiện có. Vì vậy trang áp các lời gọi theo đúng thứ tự chúng tới luồng chính của Safari. Chỗ đảo thứ tự nằm trước WebKit, ở cách IMK và AppKit đưa lời gọi của bộ gõ tới Safari. Phần đó không có mã nguồn để đọc.
+
+**Hệ quả cho bộ gõ.** Một `selectedRange` gọi ở phím sau có thể thấy chữ của phím trước chưa tới trang, nhưng hỏi thêm ở mỗi phím chỉ chèn chữ trái N3 (Ít lời gọi vào ứng dụng đích). Ca này chỉ có ở hai phím đầu của một Safari vừa mở, và Telex của Apple cũng gặp, nên Dấu không thêm lời gọi đó.
 
 ## 6. Cách dựng lại thí nghiệm
 

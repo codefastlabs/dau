@@ -1,0 +1,17 @@
+<!doctype html><meta charset="utf-8"><title>[none]</title>
+<textarea id="t" autofocus spellcheck="false" autocomplete="off" style="width:90vw;height:60vh"></textarea>
+<script>
+// The title carries everything the script reads back: "[t]" while the text area has the focus,
+// its text, then the first events of the text area, each with ms since the page loaded.
+const t = document.getElementById('t'), events = [], start = performance.now();
+const add = s => { if (events.length < 60) events.push(s + '~' + Math.round(performance.now() - start)); show(); };
+function show() { document.title = (document.activeElement === t ? '[t] ' : '[other] ') + t.value + ' | ' + events.join(' '); }
+t.addEventListener('focus', () => add('F'));
+t.addEventListener('keydown', e => add('kd:' + e.key + '/' + e.keyCode));
+t.addEventListener('keypress', e => add('kp:' + e.key));
+t.addEventListener('beforeinput', e => add('bi:' + (e.data ?? e.inputType)));
+t.addEventListener('input', () => add('in@' + t.selectionStart));
+document.addEventListener('selectionchange', () => { if (document.activeElement === t) add('sc:' + t.selectionStart); });
+window.addEventListener('focus', show); window.addEventListener('blur', show);
+show();
+</script>

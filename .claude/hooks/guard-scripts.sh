@@ -38,6 +38,7 @@ typeset -A guarded=(
   [scripts/selftest/app-group.sh]="always"
   [scripts/selftest/typing/typed-word-docs.sh]="always"
   [scripts/research/compare-ims/run.sh]="always"
+  [scripts/research/safari-first-keys/run.sh]="always"
   [scripts/research/terminal-underline/run.sh]="always"
   [scripts/research/terminal-underline/real-shell.sh]="always"
   [scripts/dev/install-app.sh]="unless --build-only"
