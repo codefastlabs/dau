@@ -12,7 +12,7 @@ export const en = {
     ogImage: "/og-image-en.png",
     ogImageAlt: "Dấu – Vietnamese input method for macOS",
     ogImageHeadline: "Vietnamese input method for macOS",
-    ogImageTagline: "Open source · Free · In-app updates",
+    ogImageTagline: "Open source · Free · No Accessibility permission",
   },
   nav: {
     label: "Main",

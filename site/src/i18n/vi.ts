@@ -12,7 +12,7 @@ export const vi = {
     ogImage: "/og-image.png",
     ogImageAlt: "Dấu – Bộ gõ tiếng Việt cho macOS",
     ogImageHeadline: "Bộ gõ tiếng Việt cho macOS",
-    ogImageTagline: "Mã nguồn mở · Miễn phí · Cập nhật trong ứng dụng",
+    ogImageTagline: "Mã nguồn mở · Miễn phí · Không cần quyền Trợ năng",
   },
   nav: {
     label: "Chính",
