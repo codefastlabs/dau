@@ -15,8 +15,9 @@
 # carries <sparkle:channel>beta</sparkle:channel>: an item without it is a stable release every
 # channel sees (D7). Its <enclosure> also carries sparkle:edSignature: generate_appcast leaves the
 # new item unsigned, without an error, when the build's public key is not a valid one. It also carries a <description>, the notes the update dialog shows. With --base FILE (the appcast it was made from) also: exactly one item was
-# added, every earlier item keeps its version, channel tag and URL, and the build number of the
-# new item is not one of the earlier ones.
+# added and its build number is not one of the earlier ones; every earlier item that stays keeps
+# its version, channel tag, URL and order; an earlier item is gone only when a newer item of its
+# branch stays, which is how generate_appcast's --maximum-versions prunes (appcast_branches).
 #
 # 3. --promoted TAG --before FILE: the appcast promote-release.sh made from FILE. The item of TAG
 # has no channel tag (stable) and the file equals FILE with only that tag removed, byte for byte:
@@ -75,14 +76,37 @@ if [[ -n $beta ]]; then
   if [[ -n $base ]]; then
     [[ -f $base ]] || log_die 2 "Không thấy $base."
     old=(${(f)"$(appcast_summary "$base")"})
-    (( ${#summary} == ${#old} + 1 )) || log_die 1 "Appcast mới có ${#summary} mục, appcast nền có ${#old}: phải thêm đúng một mục."
-    [[ ${(F)summary[2,-1]} == ${(F)old} ]] \
-      || log_die 1 "Các mục cũ đã đổi (phiên bản, thẻ kênh hay địa chỉ) so với appcast nền: bản mới chỉ được thêm một mục."
     new_version=${summary[1]%%|*}
     for line in $old; do
       [[ ${line%%|*} != $new_version ]] || log_die 1 "Số build $new_version đã có trong appcast nền: Sparkle coi hai bản cùng số là một (docs/internal/Releasing.md, \"Số build\")."
     done
-    log_ok "Chỉ thêm một mục; ${#old} mục cũ giữ nguyên phiên bản, thẻ kênh và địa chỉ"
+    # Every earlier item that stays is unchanged and in the same order.
+    kept=(${summary[2,-1]}) removed=() i=1
+    for line in $old; do
+      if (( i <= ${#kept} )) && [[ $kept[i] == $line ]]; then (( i++ )); else removed+=($line); fi
+    done
+    (( i > ${#kept} )) \
+      || log_die 1 "Mục ${kept[i]%%|*} không khớp mục nào của appcast nền (phiên bản, thẻ kênh hay địa chỉ đã đổi, hoặc thứ tự khác): bản mới chỉ được thêm một mục và gỡ mục cũ."
+    # generate_appcast keeps the newest --maximum-versions items of each branch, so an item may go
+    # only when a newer item of its branch stays.
+    typeset -A branch_of
+    for line in ${(f)"$(appcast_branches "$base")"} ${(f)"$(appcast_branches "$file")"}; do
+      branch_of[${line%%|*}]=${line#*|}
+    done
+    for line in $removed; do
+      gone=${line%%|*} newer=0
+      for stay in $summary; do
+        [[ ${branch_of[${stay%%|*}]} == ${branch_of[$gone]} ]] || continue
+        (( ${stay%%|*} > gone )) || log_die 1 "Appcast mới gỡ mục $gone mà giữ mục cũ hơn ${stay%%|*} cùng nhánh: generate_appcast chỉ gỡ các mục cũ nhất của mỗi nhánh."
+        newer=1
+      done
+      (( newer )) || log_die 1 "Appcast mới gỡ mục $gone, mục cuối cùng của nhánh của nó (kênh, macOS tối thiểu…): người dùng ở nhánh đó sẽ không còn bản nào."
+    done
+    if (( ${#removed} )); then
+      log_ok "Thêm một mục; ${#kept} mục cũ giữ nguyên; generate_appcast gỡ ${#removed} mục cũ nhất của nhánh: ${(j:, :)${removed%%|*}}"
+    else
+      log_ok "Chỉ thêm một mục; ${#old} mục cũ giữ nguyên phiên bản, thẻ kênh và địa chỉ"
+    fi
   fi
   exit 0
 fi

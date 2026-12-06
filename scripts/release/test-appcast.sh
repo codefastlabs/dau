@@ -4,7 +4,8 @@
 # Uses a hand-made appcast in the shape generate_appcast writes (one element per line, no final
 # newline), never a real key or archive. What it covers: the beta item is found by tag (beta.1 is
 # not beta.10), promotion removes only that item's channel tag and changes no other byte (with and
-# without a final newline), the EdDSA signature line is untouched, and the checks accept the right
+# without a final newline), the EdDSA signature line is untouched, a new beta may drop only the
+# oldest items of a branch (generate_appcast --maximum-versions), and the checks accept the right
 # files and refuse the wrong ones. Ed25519 key validation and signature verification run on a key pair
 # made in the test (scripts/lib/EdSignature.swift).
 # Usage: scripts/release/test-appcast.sh
@@ -33,7 +34,7 @@ same() { # description, file a, file b
   if cmp -s "$2" "$3"; then log_ok "$1"; else log_error "$1: hai file khác nhau"; fails=$(( fails + 1 )); fi
 }
 
-item() { # version tag [channel] [description: any value adds one]
+item() { # version tag [channel] [description: any value adds one]; MINOS sets the minimum macOS
   print -r -- "        <item>
             <title>0.1.0</title>
             <pubDate>Tue, 17 Nov 2026 10:00:00 +0700</pubDate>"
@@ -41,7 +42,7 @@ item() { # version tag [channel] [description: any value adds one]
   [[ -n ${4-} ]] && print -r -- "            <description><![CDATA[<h3>Co gi moi</h3>]]></description>"
   print -r -- "            <sparkle:version>$1</sparkle:version>
             <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
+            <sparkle:minimumSystemVersion>${MINOS:-12.0}</sparkle:minimumSystemVersion>
             <enclosure url=\"https://github.com/codefastlabs/dau/releases/download/$2/dau-${2#v}.dmg\" length=\"100\" type=\"application/octet-stream\" sparkle:edSignature=\"SIG$1==\"/>
         </item>"
 }
@@ -105,9 +106,30 @@ expect "mục mới thiếu thẻ beta thì lỗi" 1 $check --beta v0.1.0-beta.1
 { item 110 v0.1.0-beta.11 beta; item 100 v0.1.0-beta.10 beta; item 10 v0.1.0-beta.1; } | wrap > $dir/old-changed.xml
 expect "mục cũ mất thẻ thì lỗi" 1 $check --beta v0.1.0-beta.11 --appcast $dir/old-changed.xml --base $before
 { item 110 v0.1.0-beta.11 beta; item 10 v0.1.0-beta.1 beta; } | wrap > $dir/old-lost.xml
-expect "mất một mục cũ thì lỗi" 1 $check --beta v0.1.0-beta.11 --appcast $dir/old-lost.xml --base $before
+expect "gỡ mục mới hơn mà giữ mục cũ hơn cùng nhánh thì lỗi" 1 $check --beta v0.1.0-beta.11 --appcast $dir/old-lost.xml --base $before
 { item 100 v0.1.0-beta.11 beta; item 100 v0.1.0-beta.10 beta; item 10 v0.1.0-beta.1 beta; } | wrap > $dir/dup-build.xml
 expect "số build trùng mục cũ thì lỗi" 1 $check --beta v0.1.0-beta.11 --appcast $dir/dup-build.xml --base $before
+
+# generate_appcast --maximum-versions 3 prunes the oldest items of each branch.
+# full: three betas, a stable 0.0.9 and a beta for an older macOS, each its own branch.
+{ item 30 v0.1.0-beta.3 beta; item 20 v0.1.0-beta.2 beta; item 10 v0.1.0-beta.1 beta; item 5 v0.0.9
+  MINOS=11.0 item 4 v0.0.9-beta.9 beta; } | wrap > $dir/full.xml
+{ item 40 v0.1.0-beta.4 beta desc; item 30 v0.1.0-beta.3 beta; item 20 v0.1.0-beta.2 beta; item 5 v0.0.9
+  MINOS=11.0 item 4 v0.0.9-beta.9 beta; } | wrap > $dir/pruned.xml
+expect "gỡ mục cũ nhất của nhánh beta thì đạt" 0 $check --beta v0.1.0-beta.4 --appcast $dir/pruned.xml --base $dir/full.xml
+{ item 40 v0.1.0-beta.4 beta desc; item 30 v0.1.0-beta.3 beta; item 10 v0.1.0-beta.1 beta; item 5 v0.0.9
+  MINOS=11.0 item 4 v0.0.9-beta.9 beta; } | wrap > $dir/pruned-middle.xml
+expect "gỡ mục giữa nhánh thì lỗi" 1 $check --beta v0.1.0-beta.4 --appcast $dir/pruned-middle.xml --base $dir/full.xml
+{ item 40 v0.1.0-beta.4 beta desc; item 30 v0.1.0-beta.3 beta; item 20 v0.1.0-beta.2 beta; item 10 v0.1.0-beta.1 beta
+  MINOS=11.0 item 4 v0.0.9-beta.9 beta; } | wrap > $dir/pruned-stable.xml
+expect "gỡ bản chính thức duy nhất thì lỗi" 1 $check --beta v0.1.0-beta.4 --appcast $dir/pruned-stable.xml --base $dir/full.xml
+{ item 40 v0.1.0-beta.4 beta desc; item 30 v0.1.0-beta.3 beta; item 20 v0.1.0-beta.2 beta; item 10 v0.1.0-beta.1 beta
+  item 5 v0.0.9; } | wrap > $dir/pruned-oldos.xml
+expect "gỡ mục cuối cho macOS cũ thì lỗi" 1 $check --beta v0.1.0-beta.4 --appcast $dir/pruned-oldos.xml --base $dir/full.xml
+{ item 40 v0.1.0-beta.4 beta desc; item 20 v0.1.0-beta.2 beta; item 30 v0.1.0-beta.3 beta; item 5 v0.0.9
+  MINOS=11.0 item 4 v0.0.9-beta.9 beta; } | wrap > $dir/pruned-reordered.xml
+expect "đổi thứ tự mục cũ thì lỗi" 1 $check --beta v0.1.0-beta.4 --appcast $dir/pruned-reordered.xml --base $dir/full.xml
+expect "appcast_branches tách nhánh theo kênh và macOS tối thiểu" 0 test "$(appcast_branches $dir/full.xml | cut -d'|' -f2 | sort -u | wc -l | tr -d ' ')" = 3
 expect "mục đầu không phải của tag thì lỗi" 1 $check --beta v0.1.0-beta.1 --appcast $dir/new-ok.xml
 sed 's/ sparkle:edSignature="SIG110=="//' $dir/new-ok.xml > $dir/new-unsigned.xml
 expect "mục mới không có chữ ký EdDSA thì lỗi" 1 $check --beta v0.1.0-beta.11 --appcast $dir/new-unsigned.xml --base $before

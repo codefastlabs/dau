@@ -6,6 +6,11 @@
 # generate_appcast writes one element per line, which these functions rely on.
 #
 #   appcast_summary FILE         one line per item, newest first: "<sparkle:version>|<channel or ->|<enclosure URL>"
+#   appcast_branches FILE        one line per item, newest first: "<sparkle:version>|<branch>", the
+#                                branch being the fields generate_appcast groups items by when it
+#                                keeps the newest --maximum-versions of each (channel, minimum and
+#                                maximum macOS, minimumAutoupdateVersion, minimumUpdateVersion,
+#                                hardwareRequirements; UpdateBranch in Sparkle's generate_appcast)
 #   appcast_item_channel FILE TAG   "beta" (or another channel name), "-" (no channel tag: stable) or
 #                                "missing" (no item for TAG)
 #   appcast_has_version FILE N   status 0 when some item has sparkle:version N
@@ -28,6 +33,24 @@ appcast_summary() { # file
     inItem && /<sparkle:channel>/ { s = $0; sub(/.*<sparkle:channel>/, "", s); sub(/<\/sparkle:channel>.*/, "", s); ch = s }
     inItem && /<enclosure / { s = $0; sub(/.*url="/, "", s); sub(/".*/, "", s); url = s }
     /<\/item>/ { if (inItem) print ver "|" ch "|" url; inItem = 0 }
+  ' "$1"
+}
+
+appcast_branches() { # file
+  awk '
+    function value(tag,   s) { s = $0; sub(".*<sparkle:" tag ">", "", s); sub("</sparkle:" tag ">.*", "", s); return s }
+    /<item>/ { inItem = 1; ver = ""; delete f }
+    inItem && /<sparkle:version>/ { ver = value("version") }
+    inItem && /<sparkle:channel>/ { f["channel"] = value("channel") }
+    inItem && /<sparkle:minimumSystemVersion>/ { f["minOS"] = value("minimumSystemVersion") }
+    inItem && /<sparkle:maximumSystemVersion>/ { f["maxOS"] = value("maximumSystemVersion") }
+    inItem && /<sparkle:minimumAutoupdateVersion>/ { f["major"] = value("minimumAutoupdateVersion") }
+    inItem && /<sparkle:minimumUpdateVersion>/ { f["minUpdate"] = value("minimumUpdateVersion") }
+    inItem && /<sparkle:hardwareRequirements>/ { f["hw"] = value("hardwareRequirements") }
+    /<\/item>/ {
+      if (inItem) print ver "|" f["channel"] ";" f["minOS"] ";" f["maxOS"] ";" f["major"] ";" f["minUpdate"] ";" f["hw"]
+      inItem = 0
+    }
   ' "$1"
 }
 

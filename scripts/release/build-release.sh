@@ -14,10 +14,12 @@
 # is on origin/main and passed the Test workflow (check-release-gate.sh); the tag has no release
 # yet, draft or published (a published tag is never built again; after a failed run, delete the
 # draft and the tag and tag a new commit); and the appcast on origin/main holds the newest
-# published beta (check-appcast.sh) and does not already hold the build number (Sparkle treats
-# two builds with one number as one: a hotfix from an older branch needs --build-number in the
-# gap, docs/internal/Releasing.md "Số build"). The base appcast is origin/main's file, not the one
-# at the tagged commit: an item reaches site/appcast.xml only after the tag, at the publish step.
+# published beta (check-appcast.sh), and neither that appcast nor origin/main's checksums.json
+# (which keeps every published build, while generate_appcast prunes old items) already holds the
+# build number (Sparkle treats two builds with one number as one: a hotfix from an older branch
+# needs --build-number in the gap, docs/internal/Releasing.md "Số build"). The base appcast is
+# origin/main's file, not the one at the tagged commit: an item reaches site/appcast.xml only
+# after the tag, at the publish step.
 #
 # Usage:
 #   scripts/release/build-release.sh [--tag vX.Y.Z-beta.N] [--build-number N] [--unsigned] [--layout] [--out DIR]
@@ -197,10 +199,14 @@ else
   live_quiet "$DAU_ROOT/scripts/release/check-appcast.sh" || exit 1
   base_appcast=$(mktemp "${${TMPDIR:-/tmp}%/}/dau-appcast.XXXXXX")
   git -C "$DAU_ROOT" show origin/main:site/appcast.xml > "$base_appcast"
-  # A build number already in the appcast would make Sparkle treat two builds as one (a hotfix
-  # from an older branch has a default number equal to a beta already out; docs/internal/Releasing.md, "Số build").
-  if appcast_has_version "$base_appcast" "$build_number"; then
-    log_die "Số build $build_number đã có trong appcast nền (origin/main): Sparkle coi hai bản cùng số là một." \
+  # A build number already published would make Sparkle treat two builds as one (a hotfix from an
+  # older branch has a default number equal to a beta already out; docs/internal/Releasing.md,
+  # "Số build"). The appcast keeps only the newest items, checksums.json every published build.
+  published_checksums=$(checksums_from_ref origin/main) \
+    || log_die "origin/main không có site/src/data/checksums.json hợp lệ: không biết số build nào đã công bố."
+  if appcast_has_version "$base_appcast" "$build_number" \
+     || [[ -n $(checksums_get =(print -r -- "$published_checksums") "$build_number") ]]; then
+    log_die "Số build $build_number đã công bố (appcast hay checksums.json của origin/main): Sparkle coi hai bản cùng số là một." \
       "Dùng --build-number với số nằm trong khoảng trống chưa dùng giữa hai mốc (docs/internal/Releasing.md, \"Số build\")."
   fi
   log_phase_ok "tag là HEAD · trên origin/main · Test đạt · chưa phát hành · appcast mới nhất"
@@ -480,12 +486,14 @@ if (( signed )); then
   notes_html=$work/${dmg_name%.dmg}.html
   "$DAU_ROOT/scripts/release/compose-notes.sh" "$tag" --html > "$notes_html"
   # -o: generate_appcast otherwise names the file after SUFeedURL. It keeps the items already in
-  # the file and puts the new one first. The private key goes in on stdin: no file, no argument
-  # (which `ps` would show), no log. --channel beta tags only the new item (every release this
-  # script builds is a beta, D7); promote-release.sh makes the stable release by removing the tag
-  # from the item of the last beta.
+  # the file and puts the new one first; --maximum-versions keeps the newest 3 of each branch
+  # (channel, minimum macOS…) and drops older ones, so the feed every update check downloads stays
+  # small while each branch keeps its latest build. The private key goes in on stdin: no file, no
+  # argument (which `ps` would show), no log. --channel beta tags only the new item (every release
+  # this script builds is a beta, D7); promote-release.sh makes the stable release by removing the
+  # tag from the item of the last beta.
   gen_appcast() {
-    print -rn -- "$DAU_SPARKLE_PRIVATE_KEY" | "$gen" --ed-key-file - -o "$work/appcast.xml" --channel beta \
+    print -rn -- "$DAU_SPARKLE_PRIVATE_KEY" | "$gen" --ed-key-file - -o "$work/appcast.xml" --channel beta --maximum-versions 3 \
       --download-url-prefix "$download_base/$tag/" "$work"
   }
   live_quiet gen_appcast
