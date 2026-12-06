@@ -302,7 +302,7 @@
       "measured": true,
       "inPlaceCorrect": true,
       "measuredMacOS": "27",
-      "note": "messenger.com in Chrome. Measured (docs/internal/Compatibility.md 5.12): message box in-place right at 80 ± 30, 30 and 10 ms, 8 of 8 on 06/12/2026 (Chrome 158)."
+      "note": "messenger.com in Chrome and Safari. Measured (docs/internal/Compatibility.md 5.12): message box in-place right at 80 ± 30, 30 and 10 ms, 8 of 8 in each browser on 06/12/2026 (Chrome 158, Safari 27.2)."
     }
   ]
 }
