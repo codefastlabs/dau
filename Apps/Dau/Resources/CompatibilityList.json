@@ -290,7 +290,17 @@
       "measured": true,
       "inPlaceCorrect": true,
       "measuredMacOS": "27",
-      "note": "In Chrome. Measured (docs/internal/Compatibility.md 5.12): post composer in-place right at 80 ± 30, 30 and 10 ms, 8 of 8 on 06/12/2026 (Chrome 158). The Messenger chat box is not measured."
+      "note": "In Chrome. Measured (docs/internal/Compatibility.md 5.12): post composer in-place right at 80 ± 30, 30 and 10 ms, 8 of 8 on 06/12/2026 (Chrome 158)."
+    },
+    {
+      "name": {
+        "vi": "Messenger",
+        "en": "Messenger"
+      },
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "messenger.com in Chrome. Measured (docs/internal/Compatibility.md 5.12): message box in-place right at 80 ± 30, 30 and 10 ms, 8 of 8 on 06/12/2026 (Chrome 158)."
     }
   ]
 }
