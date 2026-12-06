@@ -82,8 +82,10 @@
         "com.vng.zalo"
       ],
       "suggestUnderline": false,
-      "measured": false,
-      "note": "Electron. Not measured."
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "Electron. Measured 06/12/2026 (26.11.20, docs/internal/Compatibility.md 5.12): message box of My Documents in-place right at 80 ± 30, 30 and 10 ms."
     },
     {
       "name": "Discord",
@@ -279,6 +281,16 @@
       "inPlaceCorrect": false,
       "measuredMacOS": "27",
       "note": "In Chrome. Measured (docs/internal/Compatibility.md 5.10): in-place wrong, the page reports the cursor at (1, 0)."
+    },
+    {
+      "name": {
+        "vi": "Facebook",
+        "en": "Facebook"
+      },
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "In Chrome. Measured (docs/internal/Compatibility.md 5.12): post composer in-place right at 80 ± 30, 30 and 10 ms, 8 of 8 on 06/12/2026 (Chrome 158). The Messenger chat box is not measured."
     }
   ]
 }

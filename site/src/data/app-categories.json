@@ -14,6 +14,8 @@
   "Notion": "documents",
   "Obsidian": "documents",
   "Word on the web": "documents",
+  "Facebook": "messaging",
   "Mail": "messaging",
-  "Telegram": "messaging"
+  "Telegram": "messaging",
+  "Zalo": "messaging"
 }
