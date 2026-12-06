@@ -7,6 +7,42 @@
         <language>vi</language>
         <item>
             <title>0.1.0</title>
+            <description><![CDATA[
+<h3>Có gì mới</h3>
+<ul>
+<li>Gõ nhanh trong Chrome và VS Code: khi phím tới dồn dập, Dấu không còn đặt dấu ở gần đầu văn bản.</li>
+<li>Trình soạn thảo của Cursor: phím dấu gõ ngay sau một từ không còn bị mất khi trình soạn thảo trả lời giữa lúc đang thay từ đó.</li>
+<li>Safari khi trang đang bận: phím gõ ngay sau Shift-Option-mũi tên trái (chọn từ vừa gõ) không còn bị mất.</li>
+<li>Sau khi cài lại hay cập nhật Dấu, ô nhập đang có focus nhận Dấu ngay từ phím đầu, kèm cài đặt của bạn và quy tắc gạch chân theo ứng dụng.</li>
+<li>Dấu khởi động bộ gõ mới ngay sau khi cập nhật, nên các phím gõ trong lúc đó không còn ra chữ không dấu. Dấu cũng không còn nằm lại trên Dock hay hiện trong mục chạy nền của Cài đặt hệ thống.</li>
+<li>Cài đặt › Gõ phím hiện phím tắt của macOS để chuyển giữa tiếng Việt và tiếng Anh, hoặc báo phím tắt chưa đặt hay không đọc được.</li>
+<li>Sửa một lỗi có thể làm Dấu thoát khi bạn đổi quy tắc gạch chân của một ứng dụng trong Cài đặt › Ứng dụng.</li>
+<li>Danh sách tương thích nay ghi WebStorm, Cursor và Xcode là thay chữ tại chỗ đúng. TextEdit không còn trong danh sách.</li>
+</ul>
+<h3>Giới hạn đã biết</h3>
+<ul>
+<li>Trong Terminal, phím cách nhau từ 20 ms trở xuống có thể ra sai khi Dấu thay chữ tại chỗ (Telex của Apple cũng vậy), còn gạch chân khi gõ, cách Dấu đề xuất cho Terminal trong Cài đặt › Ứng dụng, thì gõ đúng.</li>
+<li>Ghostty không nhận chữ thay tại chỗ, nên Dấu đề xuất bật Gạch chân khi gõ trong Ghostty ở Cài đặt › Ứng dụng.</li>
+<li>Trong Ghostty, phím Return gõ ngay sau một từ đang gạch chân bị mất do lỗi của chính Ghostty, Telex của Apple cũng gặp lỗi này.</li>
+</ul>
+<h3>What's new</h3>
+<ul>
+<li>Fast typing in Chrome and VS Code: when keys arrive in a quick burst, Dấu no longer puts the marks near the start of the document.</li>
+<li>Cursor's editor: a tone or vowel key typed right after a word is no longer lost when the editor answers in the middle of replacing that word.</li>
+<li>Safari, on a busy page: the key typed right after Shift-Option-Left Arrow (which selects the word just typed) is no longer lost.</li>
+<li>After Dấu is reinstalled or updated, a text field that already has the focus gets Dấu from its first key, with your settings and the per-app underline rule.</li>
+<li>Dấu starts its new input method right after updating, so the keys typed in that moment no longer come out without marks, and Dấu no longer stays in the Dock or appears under background items in System Settings.</li>
+<li>Settings › Typing shows the macOS shortcut that switches between Vietnamese and English, or says it is not set or could not be read.</li>
+<li>Fixed a fault that could make Dấu quit when you change the underline rule of an app in Settings › Apps.</li>
+<li>The compatibility list now shows WebStorm, Cursor and Xcode as typing right in place. TextEdit is no longer on the list.</li>
+</ul>
+<h3>Known limits</h3>
+<ul>
+<li>In Terminal, keys 20 ms apart or less can come out wrong when Dấu replaces text in place (Apple's Telex too), while underlining while typing, which Dấu suggests for Terminal in Settings › Apps, types them right.</li>
+<li>Ghostty does not take text replaced in place, so Dấu suggests turning on Underline while typing in Ghostty in Settings › Apps.</li>
+<li>In Ghostty, Return typed right after an underlined word is lost because of a bug in Ghostty that Apple's Telex also hits.</li>
+</ul>
+            ]]></description>
             <pubDate>Sun, 06 Dec 2026 05:00:25 +0000</pubDate>
             <sparkle:channel>beta</sparkle:channel>
             <sparkle:version>9340</sparkle:version>
