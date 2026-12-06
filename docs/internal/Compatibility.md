@@ -29,7 +29,7 @@ Dưới tải nặng (`scripts/selftest/load/heavy.sh`), chữ đúng ở mọi 
 | Mail | Đúng ở 30 ms, đo lại sau khi Dấu tự chèn ký tự (28/11/2026, máy M3 Max, bản phát hành 0.0.1 (7510)). Số đo ngày 11/11 (120 ms) và 12/11/2026 (30 ms) chỉ nói về tự sửa chính tả của macOS (mục 6.1). Mục 5.8. | chưa đo | không |
 | Telegram | Đúng ở 5 và 30 ms với chuỗi chuẩn, đo lại sau khi Dấu tự chèn ký tự (28/11/2026, máy M3 Max, bản phát hành 0.0.1 (7510)), và ở 100 ± 30 ms với chuỗi `edit` (17/11/2026). Mục 5.8. | chưa đo | không |
 | Zalo | Ô soạn tin của My Documents (tên cũ "Cloud của tôi") đúng ở 80 ± 30 ms, 30 ms và 10 ms với câu `edit`: 8/8 (06/12/2026, máy M3 Max, Zalo 26.11.20). Mục 5.12. | chưa đo | không |
-| Facebook (Chrome) | Ô soạn bài viết đúng ở 80 ± 30 ms, 30 ms và 10 ms với câu `edit`: 8/8 (06/12/2026, máy M3 Max, Chrome 158). Mục 5.12. | chưa đo | không |
+| Facebook (Chrome, Safari) | Ô soạn bài viết đúng ở 80 ± 30 ms, 30 ms và 10 ms với câu `edit`: 8/8 ở mỗi trình duyệt (06/12/2026, máy M3 Max, Chrome 158, Safari 27.2). Mục 5.12. | chưa đo | không |
 | Messenger (`messenger.com`, Chrome, Safari) | Ô soạn tin đúng ở 80 ± 30 ms, 30 ms và 10 ms với câu `edit`: 8/8 ở mỗi trình duyệt (06/12/2026, máy M3 Max, Chrome 158, Safari 27.2). Mục 5.12. | chưa đo | không |
 | Discord | Ô soạn tin của một kênh đúng ở 80 ± 30 ms, 30 ms và 10 ms với câu `edit`: 8/8 (06/12/2026, máy M3 Max, Discord 0.0.425). Mục 5.12. | chưa đo | không |
 | Antigravity | Ô nhắn tin đúng ở 30 ms, kể cả ⌫ và thêm dấu cho từ đã gõ (23/11/2026, mục 5.11). | chưa đo | không |
@@ -65,7 +65,7 @@ Dấu thay chữ tại chỗ: ở phím có thay chữ, Dấu hỏi `selectedRan
 Cột "Máy này" tra trong `/Applications`, `~/Applications`, `/System/Applications`, `/System/Library/CoreServices` và bằng `mdfind kMDItemCFBundleIdentifier == '…'`. Phiên bản là `CFBundleShortVersionString` vào lúc tra (với Cursor, Ghostty, Sublime Text là lúc đo). Chrome, Edge, Firefox, VS Code, Cursor, Safari, Terminal, Ghostty, Sublime Text, Notes, Mail, Telegram và WebStorm tra lại ngày 17/11/2026; Zed, Xcode, Antigravity, Notion và Obsidian tra ngày 23/11/2026; các dòng khác tra ngày 30/10/2026. Cột cuối ghi phiên bản lúc đo nếu nhật ký có và ghi "không rõ" nếu không có. Công nghệ đọc từ bundle (`Contents/Frameworks`, `otool -L`, không mở app); với app không có trên máy, cột này ghi "suy luận". "web" nghĩa là thử trong trình duyệt. Cột cuối là kết quả đo (mục 5) hoặc dự đoán (suy luận).
 
 | Nhóm | Ứng dụng | Bundle ID | Máy này | Công nghệ giao diện | Kết quả hoặc dự đoán |
-|---|---|---|---|---|---|
+|---|---|---|---|---|---|---|
 | Trình duyệt | Safari | `com.apple.Safari` | có (27.2) | WebKit | đã đo, mục 5.1 (lúc đo: 27.2 ngày 17/11/2026; các lượt trước: không rõ) |
 | Trình duyệt | Chrome | `com.google.Chrome` | có (157.0.8103.79) | Chromium | đã đo, mục 5.2 (lúc đo: 157 ngày 17/11/2026; các lượt trước: không rõ) |
 | Trình duyệt | Firefox | `org.mozilla.firefox` (Nightly: `org.mozilla.nightly`) | có (160.0; Nightly 162.0a1) | Gecko | đã đo, mục 5.2 (lúc đo: 160.0 ngày 17/11/2026; các lượt trước: không rõ) |
@@ -84,7 +84,7 @@ Cột "Máy này" tra trong `/Applications`, `~/Applications`, `/System/Applicat
 | Terminal | Warp | `dev.warp.Warp-Stable` | không | tự vẽ bằng Metal, Rust (suy luận) | chưa biết |
 | Terminal | Ghostty | `com.mitchellh.ghostty` | có (1.4.0) | AppKit + SwiftUI, vẽ bằng Metal | đã đo, mục 5.6 (lúc đo: 1.4.0) |
 | Chat | Zalo | `com.vng.zalo` | có (26.11.20) | Electron | đã đo, mục 5.12 |
-| Chat | Messenger | web (`messenger.com`, `facebook.com`) | web | trình duyệt | đã đo ô soạn tin của `messenger.com` trong Chrome và Safari, ô soạn bài viết của `facebook.com` trong Chrome, mục 5.12. Meta ngừng app Messenger cho Mac từ 15/12/2025 ([TechCrunch](https://techcrunch.com/2025/10/16/meta-to-shut-down-messenger-desktop-apps-for-mac-and-windows/), [AppleInsider](https://appleinsider.com/articles/25/12/15/facebook-messenger-for-macos-departs-the-desktop)) |
+| Chat | Messenger | web (`messenger.com`, `facebook.com`) | web | trình duyệt | đã đo ô soạn tin của `messenger.com` và ô soạn bài viết của `facebook.com` trong Chrome và Safari, mục 5.12. Meta ngừng app Messenger cho Mac từ 15/12/2025 ([TechCrunch](https://techcrunch.com/2025/10/16/meta-to-shut-down-messenger-desktop-apps-for-mac-and-windows/), [AppleInsider](https://appleinsider.com/articles/25/12/15/facebook-messenger-for-macos-departs-the-desktop)) |
 | Chat | Telegram | `ru.keepcoder.Telegram` | có (13.1.0) | AppKit, Swift ("Telegram for macOS") | đã đo, mục 5.8 (lúc đo: 13.1.0) |
 | Chat | Telegram Desktop | `org.telegram.desktop` | không | Qt (suy luận) | chưa biết; đại diện nhóm Qt |
 | Chat | Discord | `com.hnc.Discord` | có (0.0.425) | Electron | đã đo, mục 5.12 (lúc đo: 0.0.425) |
@@ -430,15 +430,15 @@ Các app này được đo để biết ngoài Terminal (mục 6.5) còn app nà
 
 Ở ô soạn tin của Zalo và Discord, ô soạn bài viết của Facebook và ô soạn tin của Messenger trong Chrome và Safari, Dấu thay tại chỗ đúng ở mọi ô đã đo, kể cả ⌫ giữa từ, thêm dấu cho từ đã gõ và từ tiếng Anh xen giữa câu. Các ô này cần đăng nhập, nên script gõ bằng ô `focused` của `scripts/selftest/typing/run.sh`: ô gõ đã mở và có focus từ trước, script không mở, không gửi và không đóng gì, rồi xoá trống ô sau khi đọc chữ.
 
-Đo ngày 06/12/2026, 15:47–16:00, máy M3 Max, macOS 27.2.1, bộ gõ bản Release `6e7d616`, gửi phím bằng CGEvent. Zalo 26.11.20 gõ vào ô soạn tin của My Documents (tên cũ "Cloud của tôi"), không gửi. Chrome 158.0.8127.108 gõ vào ô soạn bài viết của `facebook.com/post/create`, không đăng. Messenger đo cùng ngày, 16:11–16:17, cùng máy và cùng bản bộ gõ: Chrome gõ vào ô soạn tin của cuộc chat với chính tài khoản đang đăng nhập trên `messenger.com`, không gửi. Discord 0.0.425 đo cùng ngày, 16:22–16:28, cùng máy và cùng bản bộ gõ: script gõ vào ô soạn tin của một kênh thuộc chính tài khoản đang đăng nhập, không gửi. Messenger trong Safari 27.2 đo cùng ngày, 16:38–16:43, cùng máy, cùng bản bộ gõ và cùng cuộc chat như trên Chrome, không gửi.
+Đo ngày 06/12/2026, 15:47–16:00, máy M3 Max, macOS 27.2.1, bộ gõ bản Release `6e7d616`, gửi phím bằng CGEvent. Zalo 26.11.20 gõ vào ô soạn tin của My Documents (tên cũ "Cloud của tôi"), không gửi. Chrome 158.0.8127.108 gõ vào ô soạn bài viết của `facebook.com/post/create`, không đăng. Messenger đo cùng ngày, 16:11–16:17, cùng máy và cùng bản bộ gõ: Chrome gõ vào ô soạn tin của cuộc chat với chính tài khoản đang đăng nhập trên `messenger.com`, không gửi. Discord 0.0.425 đo cùng ngày, 16:22–16:28, cùng máy và cùng bản bộ gõ: script gõ vào ô soạn tin của một kênh thuộc chính tài khoản đang đăng nhập, không gửi. Messenger trong Safari 27.2 đo cùng ngày, 16:38–16:43, cùng máy, cùng bản bộ gõ và cùng cuộc chat như trên Chrome, không gửi. Facebook trong Safari đo sau đó, 16:45–16:50, cùng máy, cùng bản bộ gõ và cùng ô soạn bài viết như trên Chrome, không đăng.
 
-| Ô | Facebook (Chrome) | Messenger (Chrome) | Messenger (Safari) | Zalo | Discord |
-|---|---|---|---|---|---|
-| Câu `edit`, 80 ± 30 ms, nghỉ thêm 250 ms sau dấu cách | đúng 3/3 | đúng 3/3 | đúng 3/3 | đúng 3/3 | đúng 3/3 |
-| Câu `edit`, 30 ms | đúng 3/3 | đúng 3/3 | đúng 3/3 | đúng 3/3 | đúng 3/3 |
-| Câu `edit`, 10 ms | đúng 2/2 | đúng 2/2 | đúng 2/2 | đúng 2/2 | đúng 2/2 |
-| Chuỗi chuẩn "Hoom nay tooi vieets baif…", 80 ± 30 ms | đúng 1/1 | đúng 1/1 | đúng 1/1 | đúng 1/1 | đúng 1/1 |
-| Chuỗi chuẩn, Telex của Apple | đúng 1/1 | đúng 1/1 | đúng 1/1 | sai 1/1: từ đầu ra "Hom" thay cho "Hôm" | đúng 1/1 |
+| Ô | Facebook (Chrome) | Facebook (Safari) | Messenger (Chrome) | Messenger (Safari) | Zalo | Discord |
+|---|---|---|---|---|---|---|
+| Câu `edit`, 80 ± 30 ms, nghỉ thêm 250 ms sau dấu cách | đúng 3/3 | đúng 3/3 | đúng 3/3 | đúng 3/3 | đúng 3/3 | đúng 3/3 |
+| Câu `edit`, 30 ms | đúng 3/3 | đúng 3/3 | đúng 3/3 | đúng 3/3 | đúng 3/3 | đúng 3/3 |
+| Câu `edit`, 10 ms | đúng 2/2 | đúng 2/2 | đúng 2/2 | đúng 2/2 | đúng 2/2 | đúng 2/2 |
+| Chuỗi chuẩn "Hoom nay tooi vieets baif…", 80 ± 30 ms | đúng 1/1 | đúng 1/1 | đúng 1/1 | đúng 1/1 | đúng 1/1 | đúng 1/1 |
+| Chuỗi chuẩn, Telex của Apple | đúng 1/1 | đúng 1/1 | đúng 1/1 | đúng 1/1 | sai 1/1: từ đầu ra "Hom" thay cho "Hôm" | đúng 1/1 |
 
 - Câu `edit` là `EDIT_KEYS` của `scripts/selftest/load/run.sh`.
 - Ở ô Telex của Apple trong Zalo, các từ sau từ đầu đều đúng, nên Telex có tác dụng và ô đo hợp lệ. Lỗi ở từ đầu của ô trống chỉ có 1 lượt, chưa đo thêm.
