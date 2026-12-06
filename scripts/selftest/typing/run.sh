@@ -2009,8 +2009,9 @@ focused_bundle() {
 # Fields (separated by U+001F, ended by ".") of the front process and its focused element:
 # name, bundle ID, focused window's title, role, subrole, AXEditable, "role|position|size".
 # Chromium and Electron build the accessibility tree of web content only when asked
-# (AXManualAccessibility for Electron, AXEnhancedUserInterface for Chrome), and the tree takes
-# about a second to come; without it the focused element of a page is missing.
+# (AXManualAccessibility for Electron, AXEnhancedUserInterface for Chrome). The first time an app
+# is asked, its tree takes a few seconds to come, so the focused element is read again until it
+# has a role, for up to 6 seconds; without the tree the focused element of a page is missing.
 focused_probe() {
   osascript <<'OSA' 2>/dev/null
 tell application "System Events"
@@ -2023,7 +2024,13 @@ tell application "System Events"
   try
     set value of attribute "AXEnhancedUserInterface" of fp to true
   end try
-  delay 1
+  repeat 12 times
+    delay 0.5
+    try
+      set probeRole to role of (value of attribute "AXFocusedUIElement" of fp) as text
+      if probeRole is not "missing value" and probeRole is not "" then exit repeat
+    end try
+  end repeat
   set bid to ""
   set ft to ""
   set fr to ""
