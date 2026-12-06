@@ -30,6 +30,10 @@
 #             terminal, a cell like vscodeterm's)
 #           | telegram (message box of "Saved Messages" in the native app; nothing is sent, the
 #             box is emptied at the end)
+#           | focused (the text box the caller focused in any app, for apps behind a login, such
+#             as Facebook's post box in Chrome or Zalo's chat: the caller opens it and focuses
+#             an empty box first; nothing is opened, navigated, sent or closed, the box is
+#             emptied at the end; alone in a run, ↩ refused; see "Per app")
 #           | gdocs, gdocssafari, wordweb (a new Google Docs document in Chrome or Safari, or a
 #             new Word for the web document in Chrome; one per run, see below)
 #           | all (= safari, chrome, vscode, terminal)
@@ -143,6 +147,14 @@
 #   then emptied (⌘A, Delete). A read-back longer than the keys, or not starting with their first
 #   letter, means the document held other text: the run stops and deletes nothing. The tab stays
 #   open (closing it right after an edit makes the page ask "Leave site?" while it saves).
+# focused: the process in front and its focused window's title are recorded at the start and every
+#   key is guarded on both. Refused (nothing typed, no result) when that process is Terminal or an
+#   ancestor app of this script, or the focused element is not a text box: role AXTextArea (what
+#   Chrome gives a contenteditable), AXTextField or AXComboBox unless AXEditable says false, or any
+#   other role with AXEditable true; never a secure text field. The box must be empty (⌘A ⌘C finds
+#   no text). Keys, read back with ⌘A ⌘C, then ⌘A and Delete; Return is never sent and nothing is
+#   clicked. The recorded process's bundle ID filters the perf report. A window title that
+#   changes during the run (a tab's notification count) stops it.
 # Notes: a new note (⌘N) in the folder shown; emptied and deleted through Notes' AppleScript (to
 #   Recently Deleted); it syncs while it exists.
 # Mail: a new message (⌘N), keys go to the body focused through Accessibility, the To field stays
@@ -288,7 +300,7 @@ while [[ $# -gt 0 ]]; do
     --terminal-command) TERMINAL_COMMAND="${2:?--terminal-command cần một lệnh}"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
     all) APPS+=(safari chrome vscode terminal); shift ;;
-    safari|chrome|vscode|terminal|edge|firefox|notes|mail|cursor|cursoragents|cursorchat|vscodefile|sublime|zed|xcode|xcodeswift|antigravity|obsidian|notion|ghostty|ghosttyvim|xterm|tiptap|vscodeterm|vscodeswitch|webstorm|webstormterm|telegram|gdocs|gdocssafari|wordweb) APPS+=("$1"); shift ;;
+    safari|chrome|vscode|terminal|edge|firefox|notes|mail|cursor|cursoragents|cursorchat|vscodefile|sublime|zed|xcode|xcodeswift|antigravity|obsidian|notion|ghostty|ghosttyvim|xterm|tiptap|vscodeterm|vscodeswitch|webstorm|webstormterm|telegram|focused|gdocs|gdocssafari|wordweb) APPS+=("$1"); shift ;;
     *) log_die 2 "Tham số không hợp lệ: $1" ;;
   esac
 done
@@ -341,6 +353,9 @@ if (( ${#WEBDOC_APPS} )); then
   (( ${#WEBDOC_APPS} == 1 )) || log_die 2 "Mỗi lần chạy chỉ một ô gdocs, gdocssafari hoặc wordweb (mỗi ô một tài liệu)."
 elif [[ -n "$DOC_FILE" ]]; then
   log_die 2 "--doc-file chỉ dùng với gdocs, gdocssafari hoặc wordweb"
+fi
+if (( ${APPS[(Ie)focused]} )) && (( ${#APPS} > 1 )); then
+  log_die 2 "focused chạy một mình: các ô khác mở cửa sổ và lấy focus khỏi ô đã chọn."
 fi
 if [[ "$KEYS2" == *$'\n'*|| "$KEYS2" == *$'\r'* || "$KEYS2" == *↩* ]]; then
   log_die 2 "--keys2 không được có xuống dòng hay ↩ (không nhấn Return trong trình soạn thảo)."
@@ -1983,6 +1998,142 @@ run_telegram() {
   tg_quit $launched
 }
 
+# focused: the text box the caller focused. The cell runs in a subshell, so the bundle ID of the
+# process it recorded reaches bundle_id through a file.
+FOCUSED_BUNDLE_FILE="$WORK/focused.bundle"
+focused_bundle() {
+  if [[ -s "$FOCUSED_BUNDLE_FILE" ]]; then cat "$FOCUSED_BUNDLE_FILE"
+  else osascript -e 'tell application "System Events" to get bundle identifier of first process whose frontmost is true' 2>/dev/null
+  fi
+}
+# Fields (separated by U+001F, ended by ".") of the front process and its focused element:
+# name, bundle ID, focused window's title, role, subrole, AXEditable, "role|position|size".
+# Chromium and Electron build the accessibility tree of web content only when asked
+# (AXManualAccessibility for Electron, AXEnhancedUserInterface for Chrome), and the tree takes
+# about a second to come; without it the focused element of a page is missing.
+focused_probe() {
+  osascript <<'OSA' 2>/dev/null
+tell application "System Events"
+  set d to character id 31
+  set fp to first process whose frontmost is true
+  set pn to name of fp as text
+  try
+    set value of attribute "AXManualAccessibility" of fp to true
+  end try
+  try
+    set value of attribute "AXEnhancedUserInterface" of fp to true
+  end try
+  delay 1
+  set bid to ""
+  set ft to ""
+  set fr to ""
+  set fs to ""
+  set fe to ""
+  set fid to ""
+  try
+    set bid to bundle identifier of fp as text
+  end try
+  try
+    set ft to name of (value of attribute "AXFocusedWindow" of fp) as text
+    if ft is "missing value" then set ft to ""
+  end try
+  try
+    set f to value of attribute "AXFocusedUIElement" of fp
+    set fr to role of f as text
+    set fid to fr & "|" & (position of f as text) & "|" & (size of f as text)
+    try
+      set fs to subrole of f as text
+      if fs is "missing value" then set fs to ""
+    end try
+    try
+      set fe to value of attribute "AXEditable" of f as text
+    end try
+  end try
+  return pn & d & bid & d & ft & d & fr & d & fs & d & fe & d & fid & d & "."
+end tell
+OSA
+}
+# Bundle IDs of the apps this script runs under (its ancestor processes inside an .app).
+runner_bundle_ids() {
+  local pid=$$ cmd app id
+  while (( pid > 1 )); do
+    cmd="$(ps -o comm= -p $pid 2>/dev/null)"
+    if [[ "$cmd" == *.app/Contents/* ]]; then
+      app="${cmd%%.app/Contents/*}.app"
+      id="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Contents/Info.plist" 2>/dev/null)"
+      [[ -z "$id" ]] || print -r -- "$id"
+    fi
+    pid="$(ps -o ppid= -p $pid 2>/dev/null | tr -d '[:space:]')"
+  done
+}
+# The reason the focused element is not a text box to type into, or nothing when it is: a text
+# role unless AXEditable says false, or another role (a web area, a group) with AXEditable true.
+# A settable AXValue alone proves nothing (sliders have one). Secure text fields never.
+focused_box_refusal() { # role subrole editable
+  [[ "$2" != AXSecureTextField ]] || { print -r -- "ô đang focus là ô mật khẩu"; return; }
+  case "$1" in
+    AXTextArea|AXTextField|AXComboBox)
+      [[ "$3" != false ]] || print -r -- "ô đang focus ($1) chỉ đọc (AXEditable false)" ;;
+    "") print -r -- "không đọc được phần tử đang focus" ;;
+    *) [[ "$3" == true ]] || print -r -- "phần tử đang focus ($1) không phải ô gõ (không phải AXTextArea, AXTextField, AXComboBox, và AXEditable không là true)" ;;
+  esac
+}
+# The window title the keys are guarded on, without a leading unread counter such as "(3) " that
+# a web page puts in its tab title and changes whenever a notification arrives. The guard matches
+# a substring, so the rest of the title still pins the window.
+focused_title() {
+  if [[ "$1" =~ '^\([0-9]+\) (.*)$' ]]; then print -r -- "$match[1]"; else print -r -- "$1"; fi
+}
+
+run_focused() {
+  local d=$'\x1f' out proc bid title role sub ed fid reason q_title text rest now
+  local -a p
+  out="$(focused_probe)"
+  p=("${(@ps:\x1f:)out}")
+  proc=$p[1]; bid=$p[2]; title="$(focused_title "$p[3]")"; role=$p[4]; sub=$p[5]; ed=$p[6]; fid=$p[7]
+  [[ -z "$proc" ]] && { no_result "không đọc được app đang ở trước; không gõ gì"; return 0; }
+  [[ -z "$bid" ]] || print -r -- "$bid" > "$FOCUSED_BUNDLE_FILE"
+  log_detail "focused: app \"$proc\" ($bid), cửa sổ \"$title\", phần tử focus $role${sub:+/$sub} (AXEditable: ${ed:-không có})" >&2
+  if [[ "$proc" == Terminal || "$bid" == com.apple.Terminal ]]; then
+    no_result "app đang ở trước là Terminal: mở và focus ô cần đo trước khi chạy; không gõ gì"; return 0
+  fi
+  if [[ -n "$bid" ]] && (( ${${(f)"$(runner_bundle_ids)"}[(Ie)$bid]} )); then
+    no_result "app đang ở trước ($proc) là app chạy script này: focus ô cần đo trước khi chạy; không gõ gì"; return 0
+  fi
+  if [[ "$proc" == *[\"\\]* || "$title" == *[$'\n\r']* ]]; then
+    no_result "tên app hoặc tiêu đề cửa sổ có ký tự không đưa vào kiểm tra phím được; không gõ gì"; return 0
+  fi
+  reason="$(focused_box_refusal "$role" "$sub" "$ed")"
+  [[ -z "$reason" ]] || { no_result "$reason; không gõ gì"; return 0; }
+  [[ -n "$title" ]] || log_warn "Cửa sổ đang focus không có tiêu đề: mỗi phím chỉ được kiểm theo app $proc"
+  q_title="${title//\\/\\\\}"; q_title="${q_title//\"/\\\"}"
+  text="$(COPY_ALLOW_EMPTY=1 copy_all "$proc" "$q_title")"
+  stopped && return 0
+  [[ -z "$text" ]] || { no_result "ô đã có chữ (bản nháp, không đụng tới); không gõ gì"; return 0; }
+  select_dau || return 0
+  now="$(focused_probe)"
+  p=("${(@ps:\x1f:)now}")
+  if [[ "$p[1]" != "$proc" || "$(focused_title "$p[3]")" != "$title" || "$p[7]" != "$fid" ]]; then
+    log_error "Dừng: sau khi chọn Dấu, app, cửa sổ hoặc phần tử focus đã đổi — không gõ gì"
+    stop_run front "sau khi chọn Dấu, app, cửa sổ hoặc phần tử focus đã đổi"
+    return 0
+  fi
+  type_keys "$proc" "$q_title"
+  text="$(copy_all "$proc" "$q_title")"
+  guarded "$proc" "$q_title" 'tell application "System Events"
+    keystroke "a" using {command down}
+    delay 0.1
+    key code 51
+  end tell' >/dev/null
+  rest=""
+  stopped || rest="$(COPY_ALLOW_EMPTY=1 copy_all "$proc" "$q_title")"
+  # An empty copy proves the box is empty only when the copy of the typed text worked.
+  if stopped || [[ -z "$text" || -n "$rest" ]]; then
+    log_warn "Không xác nhận được ô của $proc đã trống: kiểm tra và xoá tay (không gửi)"
+  fi
+  print -r -- "$text"
+}
+
 terminal_front_window() {
   win="$(osascript -e 'tell application "Terminal" to if (count of windows) > 0 then return id of front window' 2>/dev/null)"
   [[ -n "$win" ]]
@@ -2626,8 +2777,13 @@ if ! osascript -e 'tell application "System Events" to count windows of (first p
   log_error "Dừng: tiến trình chạy script chưa có quyền Trợ năng (System Events không trả lời câu hỏi về cửa sổ); chưa mở app nào, không gửi phím."
   exit 3
 fi
-log_step "Script sẽ mở: ${APPS[*]}"
-log_detail "mỗi app một cửa sổ/tab mới, đóng lại sau khi đọc chữ; app nào chưa chạy thì vẫn để chạy"
+if [[ "${APPS[*]}" == focused ]]; then
+  log_step "Script gõ vào ô đang có focus (focused)"
+  log_detail "không mở, không đóng, không gửi gì; ô được xoá trống sau khi đọc chữ"
+else
+  log_step "Script sẽ mở: ${APPS[*]}"
+  log_detail "mỗi app một cửa sổ/tab mới, đóng lại sau khi đọc chữ; app nào chưa chạy thì vẫn để chạy"
+fi
 if (( NO_ANSWER )); then
   log_detail "phím: \"$KEYS\"   mong đợi: không có đáp án (--keys không kèm --expect): chỉ in chữ đọc lại, không so   nghỉ giữa phím: ${DELAY_MS} ms"
 else
@@ -2652,6 +2808,7 @@ bundle_id() {
     vscodeterm|vscodeswitch) echo com.microsoft.VSCode ;;
     webstorm|webstormterm) echo com.jetbrains.WebStorm ;;
     telegram) echo ru.keepcoder.Telegram ;;
+    focused) focused_bundle ;;
   esac
 }
 [[ $UNDERLINE == 1 ]] && log_detail "chế độ gạch chân (D13) ép bằng $FORCE_KEY cho từng app"
