@@ -219,9 +219,11 @@ struct Rendering {
 /// Renders one board to `png`. A page board is captured at the height of its content.
 func render(_ chrome: Chrome, url: String, width: Int, height frameHeight: Int, isPage: Bool, png: String) throws -> Rendering {
     var height = frameHeight
-    // Chrome takes a size only for a new window; in headless mode that window is never shown.
-    let target = try chrome.send("Target.createTarget",
-                                 ["url": "about:blank", "width": width, "height": height, "newWindow": true])
+    // The window keeps Chrome's default size; the board size is the emulated viewport below.
+    // Target.createTarget's width and height size the whole window, tab strip and toolbar
+    // included, so a window as short as a nav bar board leaves the page zero pixels tall
+    // and hidden.
+    let target = try chrome.send("Target.createTarget", ["url": "about:blank", "newWindow": true])
     guard let targetID = target["targetId"] as? String else { throw ProtocolError(description: "Không mở được trang") }
     defer {
         _ = try? chrome.send("Target.closeTarget", ["targetId": targetID])
@@ -292,6 +294,13 @@ func render(_ chrome: Chrome, url: String, width: Int, height frameHeight: Int, 
     }
 
     try runClock(virtualTimeBudget)
+    // Page.captureScreenshot on a hidden page can wait for a frame Chrome never presents.
+    let visibility = try chrome.send("Runtime.evaluate",
+                                     ["expression": "document.visibilityState", "returnByValue": true], session: session)
+    let visibilityState = (visibility["result"] as? [String: Any])?["value"] as? String ?? "?"
+    guard visibilityState == "visible" else {
+        throw ProtocolError(description: "Trang đang ẩn (visibilityState \(visibilityState)), không chụp")
+    }
     // Chrome asks for a web font when it lays out text that uses it, and text added during
     // the budget may get its first layout only at the capture: the picture would show the
     // fallback font, or not, by a race. Lay out now; while a font is on its way, give the
