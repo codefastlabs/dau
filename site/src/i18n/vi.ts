@@ -101,25 +101,25 @@ export const vi = {
     titleTail: " Bạn\u00a0cứ\u00a0viết.",
     foreignTitle: "Từ ngoại, giữ nguyên dáng",
     foreignText:
-      "Gõ “windows” hay “Sunrise” rồi gõ dấu cách, chữ vẫn y nguyên. Khi một từ trùng với tiếng Việt, tiếng Việt được ưu tiên. Muốn giữ chữ gốc, bạn gõ phím dấu hai lần.",
+      "Gõ “windows” hay “Sunrise” rồi gõ dấu cách hay dấu câu, chữ vẫn y nguyên. Từ nào đọc được thành tiếng Việt thì Dấu gõ ra tiếng Việt, nên “car” thành “cả”. Muốn giữ “car”, bạn gõ phím dấu hai lần: “carr”.",
     addMarksContext: "Hẹn gặp ở ",
     addMarksTitle: "Quên dấu, thêm sau cũng kịp",
     addMarksText:
-      "Đặt con trỏ ngay sau từ rồi gõ phím dấu, chẳng cần xoá đi gõ lại. Tính năng này chỉ có khi Dấu thay chữ tại chỗ, nên tạm nghỉ ở ứng dụng đang bật gạch chân.",
+      "Bạn đặt con trỏ ngay sau từ rồi gõ phím dấu, không cần xoá đi gõ lại: “viet” gõ thêm “ej” thành “việt”. Ở ứng dụng đang bật gạch chân, Dấu không thêm dấu được cho từ đã gõ.",
     perAppInPlace: "Thay tại chỗ",
     perAppUnderline: "Gạch chân",
     perAppSuggested: "Đề xuất",
     perAppSwitch: "Gạch chân khi gõ trong {app}",
     perAppTitle: "Gạch chân, chỉ khi cần đến",
     perAppText:
-      "Mặc định Dấu thay chữ ngay tại chỗ. Vài ứng dụng, như Terminal hay Ghostty, không nhận cách thay ấy, nên bạn bật gạch chân riêng cho ứng dụng đó. Ứng dụng nào gõ thử thấy cần bật thì Dấu gắn nhãn “Đề xuất”. Khi gạch chân, Dấu vẫn theo đúng luật gõ của mình, chỉ không thêm dấu được cho từ đã gõ xong.",
+      "Dấu thay chữ ngay tại chỗ ở mọi ứng dụng. Ở vài ứng dụng như Terminal hay Ghostty, cách đó chưa gõ đúng, nên bạn có thể bật gạch chân riêng cho ứng dụng ấy. Ứng dụng nào đã gõ thử và thấy nên bật thì mang nhãn “Đề xuất”. Khi gạch chân, luật gõ vẫn như cũ, chỉ không thêm dấu được cho từ đã gõ xong.",
     menuClock: "Th 5 9:41",
     menuDau: "Dấu – Tiếng Việt",
     menuUS: "U.S.",
     menuSettings: "Cài đặt Dấu…",
     macOSTitle: "Như vốn sinh ra cùng macOS",
     macOSText:
-      "Bạn chuyển Việt – Anh bằng chính phím tắt của hệ thống. Chỉ báo nguồn đầu vào hiện ngay dưới con trỏ. Cửa sổ cài đặt mang dáng Cài đặt hệ thống (System Settings). Dấu không thêm biểu tượng lên thanh menu mà dùng chung menu nguồn đầu vào của macOS.",
+      "Bạn chuyển Việt – Anh bằng phím tắt sẵn có của macOS, và macOS hiện chỉ báo ngay cạnh con trỏ như với mọi nguồn đầu vào. Dấu không thêm biểu tượng riêng lên thanh menu mà nằm trong menu nguồn đầu vào của macOS. Cửa sổ cài đặt của Dấu cũng theo dáng Cài đặt hệ thống (System Settings).",
   },
   typingTable: {
     eyebrow: "Bảng gõ",

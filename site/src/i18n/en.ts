@@ -101,25 +101,25 @@ export const en = {
     titleTail: " You\u00a0just\u00a0write.",
     foreignTitle: "Foreign words keep their shape",
     foreignText:
-      "Type “windows” or “Sunrise”, press Space, and it stays exactly as typed. When a word is also Vietnamese, Vietnamese comes first. To keep your letters, press the mark key twice.",
+      "Type “windows” or “Sunrise”, then a space or punctuation, and it stays exactly as typed. A word that reads as Vietnamese comes out as Vietnamese, so “car” becomes “cả”. To keep “car”, press the mark key twice: “carr”.",
     addMarksContext: "Hẹn gặp ở ",
     addMarksTitle: "Forgot a mark? It’s not too late",
     addMarksText:
-      "Put the cursor right after the word and type a mark key, no deleting and retyping. This works only when Dấu replaces letters in place, so it pauses in apps with underline turned on.",
+      "Put the cursor right after the word and type a mark key, no deleting and retyping: “viet” plus “ej” becomes “việt”. In apps with underline turned on, Dấu can’t add marks to a word you’ve already typed.",
     perAppInPlace: "In place",
     perAppUnderline: "Underline",
     perAppSuggested: "Suggested",
     perAppSwitch: "Underline while typing in {app}",
     perAppTitle: "Underline, only when it’s needed",
     perAppText:
-      "By default, Dấu replaces letters in place. A few apps, such as Terminal and Ghostty, don’t accept that kind of replacement, so you turn on underline just for that app. Apps measured to need it get a “Suggested” label. With underline on, Dấu still follows its own typing rules; it just can’t add marks to a word you’ve already finished.",
+      "Dấu replaces letters in place in every app. In a few apps, such as Terminal and Ghostty, that doesn’t type correctly yet, so you can turn on underline just for that app. Apps where test typing showed it’s worth turning on carry a “Suggested” label. With underline on, the typing rules stay the same; Dấu just can’t add marks to a word you’ve already finished.",
     menuClock: "Thu 9:41",
     menuDau: "Dấu – Vietnamese",
     menuUS: "U.S.",
     menuSettings: "Dấu Settings…",
     macOSTitle: "As if born with macOS",
     macOSText:
-      "You switch between Vietnamese and English with the system’s own shortcut. The input source indicator appears right under the cursor. The settings window takes the shape of System Settings. Dấu adds no icon to the menu bar and shares the macOS input menu instead.",
+      "You switch between Vietnamese and English with the shortcut macOS already has, and macOS shows its indicator right by the cursor, as with any input source. Dấu adds no icon of its own to the menu bar; it lives in the macOS input menu. Dấu’s settings window also follows the look of System Settings.",
   },
   typingTable: {
     eyebrow: "Key Chart",

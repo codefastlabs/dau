@@ -76,7 +76,7 @@
       "title": "Tết Nguyên đán · Góp sức · điện thoại",
       "w": 390,
       "x": 17270,
-      "y": 19505
+      "y": 19555
     },
     "DmgWindow.dc.html": {
       "h": 620,
@@ -395,7 +395,7 @@
       "title": "Góp sức · điện thoại",
       "w": 390,
       "x": 16800,
-      "y": 19505
+      "y": 19555
     },
     "WebsiteDownload.dc.html": {
       "expand": "fill",
@@ -413,7 +413,7 @@
       "title": "Tải về · điện thoại",
       "w": 390,
       "x": 16800,
-      "y": 15736
+      "y": 15786
     },
     "WebsiteFaq.dc.html": {
       "expand": "fill",
@@ -431,7 +431,7 @@
       "title": "Hỏi đáp · điện thoại",
       "w": 390,
       "x": 16800,
-      "y": 13933
+      "y": 13983
     },
     "WebsiteFaqStates.dc.html": {
       "expand": "fill",
@@ -453,7 +453,7 @@
     },
     "WebsiteFeaturesMobile.dc.html": {
       "expand": "fill",
-      "h": 2670,
+      "h": 2720,
       "page": "website",
       "title": "Tính năng · điện thoại",
       "w": 390,
@@ -476,7 +476,7 @@
       "title": "Chân trang · điện thoại",
       "w": 390,
       "x": 16800,
-      "y": 23877
+      "y": 23927
     },
     "WebsiteHero.dc.html": {
       "expand": "fill",
@@ -512,7 +512,7 @@
       "title": "Đo được · điện thoại",
       "w": 390,
       "x": 16800,
-      "y": 12295
+      "y": 12345
     },
     "WebsiteNav.dc.html": {
       "expand": "fill",
@@ -548,7 +548,7 @@
       "title": "Quyền riêng tư · điện thoại",
       "w": 390,
       "x": 16800,
-      "y": 10105
+      "y": 10155
     },
     "WebsiteTypingTable.dc.html": {
       "expand": "fill",
@@ -566,7 +566,7 @@
       "title": "Bảng gõ · điện thoại",
       "w": 390,
       "x": 16800,
-      "y": 7550
+      "y": 7600
     },
     "WebsiteTypingTableVni.dc.html": {
       "expand": "fill",
@@ -602,7 +602,7 @@
       "w": 390,
       "h": 1723,
       "x": 17270,
-      "y": 13933
+      "y": 13983
     },
     "WebsiteNavScrolled.dc.html": {
       "expand": "fill",
