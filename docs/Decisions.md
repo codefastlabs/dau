@@ -283,9 +283,9 @@ Engine do Dấu tự viết bằng Swift thuần (struct, hàm thuần, không F
 
 ### D12. Ưu tiên tiến trình
 
-Dấu không bật `.latencyCritical` hay `beginActivity` theo mặc định. Dấu chỉ thêm chúng khi bài test tải nặng chứng minh có App Nap hoặc bộ gõ bị xếp vào nhân tiết kiệm điện.
+Dấu không bật `.latencyCritical` hay `beginActivity` theo mặc định. Dấu chỉ thêm chúng khi bài tải nặng chứng minh có App Nap hoặc bộ gõ bị xếp vào nhân tiết kiệm điện.
 
-**Vì sao:** dưới tải nặng, Dấu đúng chữ ở Safari, Chrome, VS Code và thời gian mỗi phím gần như không đổi so với lúc rảnh. App Nap và nhân tiết kiệm điện chưa đo trực tiếp.
+**Vì sao:** dưới tải, Dấu đúng chữ ở Safari, Chrome, VS Code và thời gian mỗi phím gần như không đổi so với lúc rảnh. App Nap và nhân tiết kiệm điện chưa đo trực tiếp.
 
 **Xem thêm:** số đo ở [nhật ký D12](internal/history/DecisionsLog.md#d12-ưu-tiên-tiến-trình).
 

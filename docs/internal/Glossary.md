@@ -21,6 +21,8 @@ Bảng này cho người viết chuỗi giao diện và tài liệu tiếng Vi�
 | Debug / Release | bản Debug / bản Release | Đây là cấu hình build của Xcode. Tên giữ nguyên (D7). |
 | Beta channel / Stable channel | kênh Beta / kênh Chính thức | Người dùng chọn kênh ở trang Cập nhật & hỗ trợ (D7). |
 | beta / stable release | bản beta / bản chính thức | Bản chính thức là tệp của beta cuối (D7). |
+| busy Mac | máy đang bận | Đây là cách trang web và giao diện gọi lúc máy chạy nhiều việc. Câu tiếng Anh viết "on a busy Mac" hay "while the Mac is busy". Chữ người dùng đọc không dùng "chạy nặng" hay "tải nặng". |
+| heavy-load run | bài tải nặng | Đây là tên bài đo của D42 (Ngưỡng hiệu năng), chỉ dùng trong tài liệu. Hai điều kiện của bài đo là "dưới tải" và "lúc rảnh". |
 | Dấu – Vietnamese | Dấu – Tiếng Việt | Đây là tên nguồn đầu vào. macOS chọn tên theo ngôn ngữ hệ thống (D41), nên trong câu tên này luôn là `%@` (`SystemUINames.dauInputSource`), không viết cứng. |
 | typing method | kiểu gõ | Các kiểu gõ là Telex, VNI và Simple Telex. |
 | Simple Telex | Telex đơn giản | Xem D29 (Telex đơn giản). |

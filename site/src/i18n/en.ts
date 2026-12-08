@@ -77,9 +77,9 @@ export const en = {
     dauInPlace: "in place",
     busyEyebrow: "Dấu on a busy Mac",
     busyValue: "under {ms} ms",
-    busyPlaceholder: "[Heavy-load test result]",
+    busyPlaceholder: "[Busy-Mac measurement]",
     busyText:
-      "is how long Dấu takes to handle 99% of the keys that change text, measured while the Mac is under heavy load. For comparison, a 60 Hz screen redraws once every {frame} ms. In every run in {apps}, the text came out right.",
+      "is how long Dấu takes to handle 99% of the keys that change text, measured while the Mac is busy. For comparison, a 60 Hz screen redraws once every {frame} ms. In every run in {apps}, the text came out right.",
     busyConditions:
       "Measured {date} on an {machine}, {build} build. The measurement uses this build because the release build records nothing per key.",
     scaleDau: "Dấu handles 99% of the keys that change text",
@@ -203,7 +203,7 @@ export const en = {
     eyebrow: "Measured",
     title: "Every claim",
     titleTail: " comes with a measurement",
-    lead: "Every change to the code has to pass the typing-rules test suite. Before each release, Dấu is also typed on in Safari, Chrome, and VS Code while the Mac is under heavy load. Every number comes with how it was measured.",
+    lead: "Every change to the code has to pass the typing-rules test suite. Before each release, Dấu is also typed on in Safari, Chrome, and VS Code while the Mac is busy. Every number comes with how it was measured.",
     appCountText:
       "apps tested: {verified} type right, {suggested} are better with underline, {unverified} not enough to tell.",
     appCountLink: "See the compatibility list",
@@ -222,7 +222,7 @@ export const en = {
     casesPlaceholder: "[case count]",
     casesText:
       "typing-rule test cases for Telex, VNI, and Simple Telex, rerun after every change to the code.",
-    rssText: "is the memory the input method uses when the Mac is under heavy load.",
+    rssText: "is the memory the input method uses while the Mac is busy.",
     rssNote: "Measured in the same typing run, on an {machine}, {build} build, {date}.",
     machine: "{chip} Mac, macOS {macOS}",
   },

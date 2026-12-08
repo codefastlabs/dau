@@ -52,7 +52,7 @@ Luật viết đầy đủ ở [`docs/CLAUDE.md`](docs/CLAUDE.md). Hai luật d�
 - **Đối chiếu sổ quyết định trước mọi câu trả lời, đề xuất hay thay đổi.** Câu hỏi về dự án trả lời từ tài liệu và mã của repo, kèm file đã dẫn, không trả lời theo trí nhớ. Nếu một thay đổi mâu thuẫn với một nguyên tắc (N1–N5) hoặc quyết định (D1–D…) thì dừng lại và nêu mâu thuẫn, không tự ý làm. Quyết định cần đổi thì hỏi người bảo trì (điểm dừng ở mục "Điều phối"), rồi sửa theo mục "Nguồn chuẩn".
 - **Sau mỗi mốc, tự rà soát:** grep code, chuỗi giao diện và tài liệu tìm chỗ trái với sổ quyết định (ví dụ: lời hứa về mạng, tính năng đã bỏ, phím tắt riêng).
 - **Kiểm tra chéo các tính năng cùng tác động lên một đầu vào.** Với mỗi cặp tính năng như vậy, liệt kê các đầu vào mà chúng cho kết quả trái nhau và quyết định bên nào thắng, ghi vào `Decisions.md` (bài học từ D4 (Từ nước ngoài)).
-- **Không ghi lời hứa chưa kiểm chứng vào giao diện** (N5 (Chỉ hứa điều đã kiểm chứng)). Dùng ô trống dạng `[Kết quả bài test tải nặng]`.
+- **Không ghi lời hứa chưa kiểm chứng vào giao diện** (N5 (Chỉ hứa điều đã kiểm chứng)). Dùng ô trống dạng `[Kết quả đo khi máy đang bận]`.
 
 ## Quy ước mã nguồn
 

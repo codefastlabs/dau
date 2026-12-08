@@ -77,9 +77,9 @@ export const vi = {
     dauInPlace: "tại chỗ",
     busyEyebrow: "Dấu khi máy đang bận",
     busyValue: "dưới {ms} ms",
-    busyPlaceholder: "[Kết quả bài test tải nặng]",
+    busyPlaceholder: "[Kết quả đo khi máy đang bận]",
     busyText:
-      "là thời gian Dấu xử lý 99% số phím có đổi chữ, đo khi máy đang chạy nặng. Để so sánh, màn hình 60 Hz vẽ lại một lần mất {frame} ms. Ở mọi lần thử trong {apps}, chữ gõ ra đều đúng.",
+      "là thời gian Dấu xử lý 99% số phím có đổi chữ, đo khi máy đang bận. Để so sánh, màn hình 60 Hz vẽ lại một lần mất {frame} ms. Ở mọi lần thử trong {apps}, chữ gõ ra đều đúng.",
     busyConditions:
       "Đo ngày {date} trên {machine}, bản {build}. Phép đo dùng bản này vì bản phát hành không ghi gì theo từng phím.",
     scaleDau: "Dấu xử lý 99% số phím có đổi chữ",
@@ -203,7 +203,7 @@ export const vi = {
     eyebrow: "Đo được",
     title: "Nói có sách,",
     titleTail: " mách có chứng",
-    lead: "Mỗi thay đổi trong mã đều phải qua bộ kiểm thử quy tắc gõ. Trước mỗi bản phát hành, Dấu còn được gõ thử khi máy chạy nặng trong Safari, Chrome và VS Code. Con số nào cũng ghi kèm điều kiện đo.",
+    lead: "Mỗi thay đổi trong mã đều phải qua bộ kiểm thử quy tắc gõ. Trước mỗi bản phát hành, Dấu còn được gõ thử khi máy đang bận trong Safari, Chrome và VS Code. Con số nào cũng ghi kèm điều kiện đo.",
     appCountText:
       "ứng dụng đã thử: {verified} gõ đúng, {suggested} nên bật gạch chân, {unverified} chưa đủ để kết luận.",
     appCountLink: "Xem danh sách tương thích",
@@ -222,7 +222,7 @@ export const vi = {
     casesPlaceholder: "[số bài kiểm thử]",
     casesText:
       "bài kiểm thử quy tắc gõ Telex, VNI và Telex đơn giản, chạy lại sau mỗi thay đổi trong mã.",
-    rssText: "là bộ nhớ bộ gõ dùng khi máy chạy nặng.",
+    rssText: "là bộ nhớ bộ gõ dùng khi máy đang bận.",
     rssNote: "Đo trong cùng lượt gõ thử ấy, trên {machine}, bản {build}, ngày {date}.",
     machine: "máy {chip}, macOS {macOS}",
   },

@@ -101,7 +101,7 @@ CELL_COUNT=0
 for g in $PLAN; do (( CELL_COUNT += ${#${=g}} - 2 )); done
 # As load/run.sh: the pause plus ~15 ms per key, ~12 s more per app.
 TOTAL_S=$(( CELL_COUNT * (${#KEYS} * (DELAY_MS + 15) / 1000 + 12) + 2 * RAMP_S ))
-log_step "Đo dưới tải nặng: ${#PLAN} nhóm, $CELL_COUNT ô, ${#KEYS} phím mỗi ô, nghỉ $DELAY_MS ms giữa hai phím"
+log_step "Đo dưới tải: ${#PLAN} nhóm, $CELL_COUNT ô, ${#KEYS} phím mỗi ô, nghỉ $DELAY_MS ms giữa hai phím"
 log_detail "tải: $CORES tiến trình yes và memory_pressure -l warn, bật ở giữa lượt"
 log_detail "ước tính: khoảng $(log_duration $TOTAL_S)"
 if (( DRY_RUN )); then
