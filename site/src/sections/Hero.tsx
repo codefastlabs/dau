@@ -78,8 +78,8 @@ export function Hero({ locale, messages, pageUrl }: SectionProps) {
           <div className="flex flex-col gap-1.5">
             <span className="text-sm text-muted">{requirements}</span>
             {homebrewCask ? (
-              <div className="mt-1 box-border inline-flex max-w-full items-center gap-2 self-start rounded-full bg-ink/6 py-[3px] pr-[3px] pl-3 non-mac:hidden">
-                <code className="min-w-0 font-mono text-[13px] leading-normal wrap-anywhere text-ink">
+              <div className="mt-1 box-border inline-flex max-w-full items-center self-start rounded-full bg-ink/6 py-[3px] pr-[3px] pl-3 non-mac:hidden">
+                <code className="command-line font-mono text-[13px] leading-normal text-ink">
                   {homebrewCommand}
                 </code>
                 <CopyButton

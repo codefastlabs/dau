@@ -49,7 +49,7 @@
       "title": "Giáng sinh · Góp sức",
       "w": 1280,
       "x": 1360,
-      "y": 12419
+      "y": 12321
     },
     "ContributeNewYear.dc.html": {
       "expand": "fill",
@@ -58,7 +58,7 @@
       "title": "Tết Dương lịch · Góp sức",
       "w": 1280,
       "x": 2720,
-      "y": 12419
+      "y": 12321
     },
     "ContributeTet.dc.html": {
       "expand": "fill",
@@ -67,16 +67,16 @@
       "title": "Tết Nguyên đán · Góp sức",
       "w": 1280,
       "x": 4080,
-      "y": 12419
+      "y": 12321
     },
     "ContributeTetMobile.dc.html": {
       "expand": "fill",
-      "h": 2345,
+      "h": 2370,
       "page": "website",
       "title": "Tết Nguyên đán · Góp sức · điện thoại",
       "w": 390,
       "x": 17270,
-      "y": 19422
+      "y": 19324
     },
     "DmgWindow.dc.html": {
       "h": 620,
@@ -386,20 +386,20 @@
       "title": "Góp sức",
       "w": 1280,
       "x": 0,
-      "y": 12419
+      "y": 12321
     },
     "WebsiteContributeMobile.dc.html": {
       "expand": "fill",
-      "h": 4273,
+      "h": 4292,
       "page": "website",
       "title": "Góp sức · điện thoại",
       "w": 390,
       "x": 16800,
-      "y": 19422
+      "y": 19324
     },
     "WebsiteDownload.dc.html": {
       "expand": "fill",
-      "h": 2155,
+      "h": 2134,
       "page": "website",
       "title": "Tải về",
       "w": 1280,
@@ -408,7 +408,7 @@
     },
     "WebsiteDownloadMobile.dc.html": {
       "expand": "fill",
-      "h": 3787,
+      "h": 3689,
       "page": "website",
       "title": "Tải về · điện thoại",
       "w": 390,
@@ -467,7 +467,7 @@
       "title": "Chân trang",
       "w": 1280,
       "x": 0,
-      "y": 15016
+      "y": 14918
     },
     "WebsiteFooterMobile.dc.html": {
       "expand": "fill",
@@ -476,7 +476,7 @@
       "title": "Chân trang · điện thoại",
       "w": 390,
       "x": 16800,
-      "y": 23775
+      "y": 23696
     },
     "WebsiteHero.dc.html": {
       "expand": "fill",
@@ -642,7 +642,7 @@
     },
     "WebsiteDownloadTablet.dc.html": {
       "expand": "fill",
-      "h": 2235,
+      "h": 2137,
       "page": "website",
       "title": "Cửa sổ 820 px · Tải về",
       "w": 820,

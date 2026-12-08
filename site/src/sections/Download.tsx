@@ -88,8 +88,8 @@ export function Download({ locale, messages, pageUrl }: SectionProps) {
             {homebrewCask ? (
               <div id="homebrew" className="flex flex-col gap-3.5">
                 <span className="text-sm font-bold text-charcoal">{t.homebrewTitle}</span>
-                <div className="flex flex-wrap items-start gap-x-3 gap-y-2.5 rounded-2xl bg-than py-3.5 pr-3.5 pl-5">
-                  <code className="min-w-0 flex-[1_1_220px] py-[5px] font-mono text-[15px] leading-normal wrap-anywhere whitespace-pre-wrap text-cream">
+                <div className="flex items-center rounded-2xl bg-than py-3.5 pr-3.5 pl-5">
+                  <code className="command-line flex-auto py-[5px] font-mono text-[13px] leading-normal text-cream [--fade:16px]">
                     {homebrewCommand}
                   </code>
                   <CopyButton
@@ -115,8 +115,8 @@ export function Download({ locale, messages, pageUrl }: SectionProps) {
             <div className="flex flex-col gap-1 border-t border-ink/10 pt-3.5">
               <span className="text-sm font-bold text-charcoal">{t.verifiableTitle}</span>
               <span className="text-sm leading-normal text-slate">{t.verifiableText}</span>
-              <div className="mt-1.5 box-border inline-flex max-w-full items-center gap-2 self-start rounded-full bg-ink/6 py-[3px] pr-[3px] pl-3">
-                <code className="min-w-0 font-mono text-[13px] leading-normal wrap-anywhere text-ink">
+              <div className="mt-1.5 box-border inline-flex max-w-full items-center self-start rounded-full bg-ink/6 py-[3px] pr-[3px] pl-3">
+                <code className="command-line font-mono text-[13px] leading-normal text-ink">
                   {checksumCommand}
                 </code>
                 <CopyButton

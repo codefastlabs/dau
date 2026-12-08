@@ -149,6 +149,20 @@
 }
 
 @layer components {
+  /* A command beside its copy button stays on one line. A long command scrolls sideways and
+     fades out into the padding before the button; a short one leaves the padding empty. */
+  .command-line {
+    --fade: 12px;
+    min-width: 0;
+    white-space: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-right: var(--fade);
+    mask-image: linear-gradient(to right, #000 calc(100% - var(--fade)), transparent);
+  }
+  .command-line::-webkit-scrollbar {
+    display: none;
+  }
   /* Key caps and typing fields of the illustration models (docs/canvas/src/Model*.dc.html). */
   .key-cap {
     display: inline-flex;
