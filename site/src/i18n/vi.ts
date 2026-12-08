@@ -203,27 +203,27 @@ export const vi = {
     eyebrow: "Đo được",
     title: "Nói có sách,",
     titleTail: " mách có chứng",
-    lead: "Mỗi thay đổi trong mã đều phải qua bộ kiểm thử quy tắc gõ. Trước mỗi bản phát hành, Dấu còn được gõ thử khi máy đang bận trong Safari, Chrome và VS Code. Con số nào cũng ghi kèm điều kiện đo.",
+    lead: "Mỗi thay đổi trong mã phải qua bộ kiểm thử quy tắc gõ. Trước mỗi bản phát hành, Dấu còn gõ thử trong Safari, Chrome và VS Code lúc máy đang bận. Con số nào dưới đây cũng ghi kèm điều kiện đo.",
     appCountText:
-      "ứng dụng đã thử: {verified} gõ đúng, {suggested} nên bật gạch chân, {unverified} chưa đủ để kết luận.",
+      "ứng dụng đã thử: {verified} gõ đúng, {suggested} nên bật gạch chân, {unverified} chưa đạt.",
     appCountLink: "Xem danh sách tương thích",
     barLabel:
-      "{total} ứng dụng đã đo: {verified} gõ đúng khi thay tại chỗ, {suggested} đề xuất gạch chân, {unverified} chưa đủ để ghi là gõ đúng.",
+      "{total} ứng dụng đã đo: {verified} gõ đúng khi thay tại chỗ, {suggested} đề xuất gạch chân, {unverified} chưa đạt.",
     verifiedLegendTitle: "Gõ đúng khi thay tại chỗ",
     verifiedLegendText:
-      "Thay tại chỗ gõ đúng, không cần gạch chân. Tên ứng dụng ở mục “Vì sao có Dấu”.",
+      "Thay tại chỗ gõ đúng nên không cần gạch chân. Tên các ứng dụng nằm ở mục “Vì sao có Dấu”.",
     suggestedLegendTitle: "Đề xuất gạch chân",
     suggestedLegendText:
-      "Thay tại chỗ gõ sai, gạch chân gõ đúng, nên Dấu gắn nhãn “Đề xuất”: {apps}.",
-    unverifiedLegendTitle: "Chưa đủ để kết luận",
+      "Ở {apps}, thay tại chỗ còn gõ sai nhưng gạch chân gõ đúng, nên Dấu gắn nhãn “Đề xuất”.",
+    unverifiedLegendTitle: "Chưa đạt",
     unverifiedReasons: {
-      "Google Docs": "thay tại chỗ sai.",
+      "Google Docs": "thay tại chỗ còn gõ sai.",
     },
     casesPlaceholder: "[số bài kiểm thử]",
     casesText:
       "bài kiểm thử quy tắc gõ Telex, VNI và Telex đơn giản, chạy lại sau mỗi thay đổi trong mã.",
-    rssText: "là bộ nhớ bộ gõ dùng khi máy đang bận.",
-    rssNote: "Đo trong cùng lượt gõ thử ấy, trên {machine}, bản {build}, ngày {date}.",
+    rssText: "là bộ nhớ bộ gõ dùng khi máy đang bận, đo trong lượt gõ thử trước bản phát hành.",
+    rssNote: "Đo ngày {date} trên {machine}, bản {build}.",
     machine: "máy {chip}, macOS {macOS}",
   },
   faq: {

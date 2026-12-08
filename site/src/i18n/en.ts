@@ -203,27 +203,28 @@ export const en = {
     eyebrow: "Measured",
     title: "Every claim",
     titleTail: " comes with a measurement",
-    lead: "Every change to the code has to pass the typing-rules test suite. Before each release, Dấu is also typed on in Safari, Chrome, and VS Code while the Mac is busy. Every number comes with how it was measured.",
+    lead: "Every change to the code has to pass the typing-rules test suite. Before each release, Dấu is also typed on in Safari, Chrome, and VS Code while the Mac is busy. Every number below comes with how it was measured.",
     appCountText:
-      "apps tested: {verified} type right, {suggested} are better with underline, {unverified} not enough to tell.",
+      "apps tested: {verified} type right, {suggested} are better with underline, {unverified} not passing yet.",
     appCountLink: "See the compatibility list",
     barLabel:
-      "{total} apps measured: {verified} typing right when replacing in place, {suggested} with underline suggested, {unverified} not yet enough to call correct.",
+      "{total} apps measured: {verified} typing right when replacing in place, {suggested} with underline suggested, {unverified} not passing yet.",
     verifiedLegendTitle: "Right when replacing in place",
     verifiedLegendText:
-      "Replacing in place measured right, no underline needed. App names are in the “Why Dấu” section.",
+      "Replacing in place types right, so no underline is needed. The app names are in the “Why Dấu” section.",
     suggestedLegendTitle: "Underline suggested",
     suggestedLegendText:
-      "Replacing in place measured wrong and underlining measured right, so Dấu labels them “Suggested”: {apps}.",
-    unverifiedLegendTitle: "Not enough to tell",
+      "In {apps}, replacing in place still types wrong but underlining types right, so Dấu labels them “Suggested”.",
+    unverifiedLegendTitle: "Not passing yet",
     unverifiedReasons: {
-      "Google Docs": "replacing in place is wrong.",
+      "Google Docs": "replacing in place still types wrong.",
     },
     casesPlaceholder: "[case count]",
     casesText:
       "typing-rule test cases for Telex, VNI, and Simple Telex, rerun after every change to the code.",
-    rssText: "is the memory the input method uses while the Mac is busy.",
-    rssNote: "Measured in the same typing run, on an {machine}, {build} build, {date}.",
+    rssText:
+      "is the memory the input method uses while the Mac is busy, measured in the pre-release typing run.",
+    rssNote: "Measured {date} on an {machine}, {build} build.",
     machine: "{chip} Mac, macOS {macOS}",
   },
   faq: {
