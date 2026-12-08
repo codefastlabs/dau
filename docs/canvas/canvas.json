@@ -76,7 +76,7 @@
       "title": "Tết Nguyên đán · Góp sức · điện thoại",
       "w": 390,
       "x": 17270,
-      "y": 19209
+      "y": 19260
     },
     "DmgWindow.dc.html": {
       "h": 620,
@@ -395,7 +395,7 @@
       "title": "Góp sức · điện thoại",
       "w": 390,
       "x": 16800,
-      "y": 19209
+      "y": 19260
     },
     "WebsiteDownload.dc.html": {
       "expand": "fill",
@@ -413,7 +413,7 @@
       "title": "Tải về · điện thoại",
       "w": 390,
       "x": 16800,
-      "y": 15504
+      "y": 15555
     },
     "WebsiteFaq.dc.html": {
       "expand": "fill",
@@ -426,7 +426,7 @@
     },
     "WebsiteFaqMobile.dc.html": {
       "expand": "fill",
-      "h": 1198,
+      "h": 1224,
       "page": "website",
       "title": "Hỏi đáp · điện thoại",
       "w": 390,
@@ -476,7 +476,7 @@
       "title": "Chân trang · điện thoại",
       "w": 390,
       "x": 16800,
-      "y": 23562
+      "y": 23613
     },
     "WebsiteHero.dc.html": {
       "expand": "fill",
@@ -600,7 +600,7 @@
       "page": "website",
       "title": "Câu về quyền mở · Hỏi đáp · điện thoại",
       "w": 390,
-      "h": 1672,
+      "h": 1723,
       "x": 17270,
       "y": 13752
     },

@@ -218,34 +218,35 @@ export const vi = {
     title: "Câu hỏi thường gặp",
     free: {
       q: "Dấu có miễn phí không?",
-      a: "Có, hoàn toàn miễn phí và mã nguồn mở theo giấy phép GPLv3. Không có bản trả phí, không quảng cáo.",
+      a: "Có. Dấu hoàn toàn miễn phí và là mã nguồn mở theo giấy phép GPLv3. Dấu không có bản trả phí, cũng không có quảng cáo.",
     },
     data: {
       q: "Dấu có thu thập những gì tôi gõ không?",
-      a: "Không. Bộ gõ không được phép truy cập mạng nên không thể gửi gì ra ngoài. Dấu không gửi dữ liệu sử dụng nào; báo lỗi do chính bạn mở và gửi.",
+      a: "Không. macOS không cho bộ gõ Dấu truy cập mạng, nên chữ bạn gõ không thể ra khỏi máy. Ứng dụng Dấu chỉ kết nối mạng để kiểm tra bản cập nhật và không gửi số liệu sử dụng nào. Báo lỗi chỉ rời máy khi chính bạn mở và gửi nó.",
     },
     permissions: {
       q: "Có cần cấp quyền gì không?",
-      a: "Không cần quyền Trợ năng (Accessibility). Lần đầu bật Dấu, macOS có thể hỏi “Cho phép “Dấu” bật “Dấu”?” (Allow “Dấu” to enable “Dấu”?), vì bộ gõ nhận mọi phím bạn gõ. Bạn bấm **Cho phép** (Allow).",
+      a: "Không, Dấu không cần quyền Trợ năng (Accessibility). Lần đầu bật Dấu, macOS có thể hỏi “Cho phép “Dấu” bật “Dấu”?” (Allow “Dấu” to enable “Dấu”?), vì bộ gõ nào cũng nhận mọi phím bạn gõ. Khi đó bạn bấm **Cho phép** (Allow).",
       dialogLabel: "Minh hoạ: hộp thoại Cho phép “Dấu” bật “Dấu”? với nút Cho phép được tô sáng",
       dialogTitle: "Cho phép “Dấu” bật “Dấu”?",
       dialogAllow: "Cho phép",
     },
     builtIn: {
       q: "Khác gì bộ gõ tiếng Việt có sẵn của macOS?",
-      aBefore: "Bộ gõ có sẵn gạch chân từ đang gõ, còn Dấu thay chữ ngay tại chỗ như mục ",
+      aBefore:
+        "Bộ gõ có sẵn gạch chân từ đang gõ và chỉ đưa chữ vào ứng dụng khi bạn gõ dấu cách. Dấu thay chữ ngay tại chỗ, nên chữ vào ứng dụng ngay khi bạn gõ. Mục ",
       aLink: "Một chữ “Việt”, ba lối vào",
-      aAfter: " cho thấy.",
+      aAfter: " so ba cách này trên cùng một chữ.",
       verified: "Đã thử và gõ đúng trong {count} ứng dụng (macOS {macOS}): {apps}.",
     },
     switching: {
       q: "Tôi đang dùng bộ gõ khác, chuyển sang thế nào?",
-      a: "Lần đầu mở, nếu có bộ gõ khác đang chạy và chặn phím bạn gõ, Dấu phát hiện và hướng dẫn bạn tắt nó, vì bộ gõ đó xử lý phím trước Dấu nên chữ ra sai. Bộ gõ đã cài nhưng không chạy thì không ảnh hưởng gì.",
+      a: "Bạn cứ cài Dấu như bình thường. Một bộ gõ khác đang chạy có thể nhận phím trước Dấu, làm chữ ra sai. Lần đầu mở, Dấu phát hiện bộ gõ như vậy và hướng dẫn bạn tắt nó. Bộ gõ đã cài mà không chạy thì không ảnh hưởng gì.",
     },
     skipped: {
       q: "Vì sao Dấu không có gõ tắt, viết hoa đầu câu hay chuyển mã?",
       intro:
-        "Những tính năng này hoặc macOS đã có sẵn, hoặc sẽ làm bộ gõ nặng nề thêm, nên Dấu không làm. Nếu bạn đã quen dùng ở bộ gõ khác:",
+        "Một số việc macOS đã làm sẵn, số khác sẽ làm bộ gõ nặng thêm, nên Dấu không làm. Nếu bạn đã quen dùng chúng ở bộ gõ khác, đây là cách thay:",
       items: [
         {
           term: "Gõ tắt (macro):",
@@ -272,15 +273,15 @@ export const vi = {
     },
     vni: {
       q: "Gõ VNI, sao chữ số lại thành dấu?",
-      a: "Với VNI, chữ số gõ ngay sau một âm tiết tiếng Việt là phím dấu: {markKeys} ra {mark}. Muốn giữ chữ số thì gõ nó hai lần: {digitKeys} ra {digit}. Chữ số đứng riêng, như {standalone}, giữ nguyên.",
+      a: "Ở kiểu gõ VNI, các chữ số là phím dấu. Chữ số gõ ngay sau một âm tiết tiếng Việt sẽ thành dấu: {markKeys} ra {mark}. Muốn giữ chữ số, bạn gõ nó hai lần: {digitKeys} ra {digit}. Chữ số đứng riêng, như {standalone}, giữ nguyên.",
     },
     cannotChoose: {
-      q: "Một ứng dụng không chọn được Dấu?",
-      a: "Ứng dụng đó có thể còn giữ danh sách nguồn đầu vào cũ, từ trước khi có Dấu. Chọn menu Apple › Đăng xuất (Apple menu › Log Out), rồi đăng nhập lại một lần. Khi mở lại, mỗi ứng dụng đọc lại danh sách này. Chỉ thoát rồi mở lại ứng dụng thì chưa đủ.",
+      q: "Vì sao một ứng dụng không chọn được Dấu?",
+      a: "Ứng dụng đó có thể còn giữ danh sách nguồn đầu vào cũ, từ trước khi cài Dấu. Bạn đăng xuất một lần bằng menu Apple › Đăng xuất (Apple menu › Log Out), rồi đăng nhập lại. Sau khi đăng nhập, các ứng dụng đọc lại danh sách này. Chỉ thoát rồi mở lại ứng dụng thì chưa đủ.",
     },
     uninstall: {
       q: "Gỡ Dấu thế nào?",
-      a: "Mở Dấu, vào Cập nhật & hỗ trợ rồi bấm Gỡ cài đặt… Dấu mở sẵn danh sách Nguồn đầu vào (Input Sources) trong Cài đặt hệ thống (System Settings): chọn “Dấu – Tiếng Việt” (Dấu – Vietnamese) rồi bấm “–”. Khi Dấu không còn trong danh sách, Dấu chuyển bộ gõ vào Thùng rác (Trash), rồi chuyển chính ứng dụng vào Thùng rác và thoát. Nếu bạn không bấm “–” thì không có gì bị gỡ.",
+      a: "Mở Dấu, rồi bấm Gỡ cài đặt… ở mục Cập nhật & hỗ trợ. Dấu mở sẵn danh sách Nguồn đầu vào (Input Sources) trong Cài đặt hệ thống (System Settings). Bạn chọn “Dấu – Tiếng Việt” (Dấu – Vietnamese) rồi bấm “–”. Khi Dấu đã ra khỏi danh sách, Dấu tự chuyển bộ gõ và chính ứng dụng vào Thùng rác (Trash) rồi thoát. Nếu bạn không bấm “–”, Dấu không gỡ gì cả. Cài bằng Homebrew thì cũng gỡ theo cách này, vì lệnh brew uninstall chỉ xoá Dau.app.",
     },
   },
   download: {

@@ -223,15 +223,15 @@ export const en = {
     title: "Common questions",
     free: {
       q: "Is Dấu free?",
-      a: "Yes. It’s completely free and open source under the GPLv3 license. There’s no paid version and no ads.",
+      a: "Yes. Dấu is completely free and open source under the GPLv3 license. There’s no paid version and there are no ads.",
     },
     data: {
       q: "Does Dấu collect what I type?",
-      a: "No. The input method can’t access the network, so it can’t send anything out. Dấu sends no usage data; you send problem reports yourself.",
+      a: "No. macOS keeps the Dấu input method off the network, so what you type can’t leave your Mac. The Dấu app connects only to check for updates and sends no usage data. A problem report leaves your Mac only when you open and send it yourself.",
     },
     permissions: {
       q: "Does it need permissions?",
-      a: "No Accessibility access needed. The first time you turn Dấu on, macOS may ask “Allow “Dấu” to enable “Dấu”?”, since an input method receives every key you type. Click **Allow**.",
+      a: "No, Dấu doesn’t need Accessibility access. The first time you turn Dấu on, macOS may ask “Allow “Dấu” to enable “Dấu”?”, since every input method receives every key you type. When it does, click **Allow**.",
       dialogLabel:
         "Illustration: the Allow “Dấu” to enable “Dấu”? dialog with the Allow button highlighted",
       dialogTitle: "Allow “Dấu” to enable “Dấu”?",
@@ -240,19 +240,19 @@ export const en = {
     builtIn: {
       q: "How does it differ from the built-in Vietnamese input?",
       aBefore:
-        "The built-in one underlines the word you’re typing; Dấu changes letters in place, as shown in ",
+        "The built-in one underlines the word you’re typing and puts it into the app only when you press Space. Dấu changes letters in place, so the text goes into the app as you type. The section ",
       aLink: "One word, “Việt”, three ways in",
-      aAfter: ".",
+      aAfter: " compares all three on the same word.",
       verified: "Tested and typing correctly in {count} apps (macOS {macOS}): {apps}.",
     },
     switching: {
       q: "I use another input method. How do I switch?",
-      a: "When you first open Dấu, if another input method is running and intercepting your keys, Dấu detects it and shows how to turn it off, because that input method handles keys before Dấu and the text comes out wrong. One that is installed but not running has no effect.",
+      a: "Install Dấu as usual. Another input method that is running can take your keys before Dấu does, and the text comes out wrong. When you first open Dấu, it detects such an input method and shows how to turn it off. One that is installed but not running has no effect.",
     },
     skipped: {
       q: "Why no macros, auto-capitalization, or encoding conversion?",
       intro:
-        "These features either already come with macOS or would weigh the input method down, so Dấu leaves them out. If you’re used to them elsewhere:",
+        "Some of these already come with macOS and the rest would weigh the input method down, so Dấu leaves them out. If you’re used to them elsewhere, here’s what to use instead:",
       items: [
         { term: "Macros:", text: "use Text Replacements… in System Settings › Keyboard." },
         {
@@ -273,15 +273,15 @@ export const en = {
     },
     vni: {
       q: "In VNI, why do digits turn into marks?",
-      a: "In VNI, a digit typed right after a Vietnamese syllable is a mark key: {markKeys} gives {mark}. To keep the digit, type it twice: {digitKeys} gives {digit}. Standalone numbers, like {standalone}, stay as they are.",
+      a: "In VNI, digits are mark keys. A digit typed right after a Vietnamese syllable becomes a mark: {markKeys} gives {mark}. To keep the digit, type it twice: {digitKeys} gives {digit}. Standalone numbers, like {standalone}, stay as they are.",
     },
     cannotChoose: {
-      q: "An app won’t let you choose Dấu?",
-      a: "That app may still have an old list of input sources from before Dấu was installed. Choose Apple menu › Log Out, then log back in once. When apps open again, each one reads the list again. Just quitting and reopening the app isn’t enough.",
+      q: "Why can’t I choose Dấu in an app?",
+      a: "That app may still have an old list of input sources from before Dấu was installed. Log out once with Apple menu › Log Out, then log back in. After you log in, apps read the list again. Just quitting and reopening the app isn’t enough.",
     },
     uninstall: {
       q: "How do I uninstall Dấu?",
-      a: "Open Dấu, go to Updates & Support, then click Uninstall… Dấu opens the Input Sources list in System Settings for you: select “Dấu – Vietnamese” and click “–”. Once Dấu is off the list, Dấu moves the input method to the Trash, then moves the app itself to the Trash and quits. If you don’t click “–”, nothing is removed.",
+      a: "Open Dấu, then click Uninstall… in Updates & Support. Dấu opens the Input Sources list in System Settings for you. Select “Dấu – Vietnamese” and click “–”. Once Dấu is off the list, Dấu moves the input method and the app itself to the Trash, then quits. If you don’t click “–”, nothing is removed. This is also how to uninstall after a Homebrew install, since brew uninstall removes only Dau.app.",
     },
   },
   download: {
