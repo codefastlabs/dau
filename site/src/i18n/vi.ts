@@ -47,11 +47,11 @@ export const vi = {
   why: {
     eyebrow: "Vì sao có Dấu",
     title: "Một chữ “Việt”,",
-    titleTail: " ba cách gõ",
+    titleTail: " ba lối vào",
     lead: "Cùng sáu phím V, i, e, e, t, j, mỗi loại bộ gõ đưa chữ vào ứng dụng theo một lối riêng.",
     builtInTitle: "Bộ gõ có sẵn của macOS: gạch chân",
     builtInCaption:
-      "Từ đang gõ nằm dưới một nét gạch chân, chờ bạn gõ dấu cách mới chốt vào ứng dụng.",
+      "Từ đang gõ có nét gạch chân bên dưới, chờ bạn gõ dấu cách mới chốt vào ứng dụng.",
     simulatedTitle: "Bộ gõ giả lập phím: xoá rồi gõ lại",
     simulatedFakeDelete: "⌫ giả",
     simulatedRetype: "gõ lại",
@@ -63,7 +63,7 @@ export const vi = {
     receivesTitle: "Ứng dụng nhận được",
     receivesAxis: "thời gian",
     builtInReceives:
-      "Ứng dụng nhận được ở bộ gõ có sẵn của macOS: một đoạn chữ “Việt” nằm dưới nét gạch chân từ phím V tới phím j, rồi được chốt khi gõ dấu cách.",
+      "Ứng dụng nhận được ở bộ gõ có sẵn của macOS: một đoạn chữ “Việt” có nét gạch chân bên dưới từ phím V tới phím j, rồi được chốt khi gõ dấu cách.",
     builtInMarked: "đoạn chữ đang gạch chân",
     builtInCommitted: "chốt",
     simulatedReceives:
@@ -97,7 +97,7 @@ export const vi = {
     titleTail: " Bạn\u00a0cứ\u00a0viết.",
     foreignTitle: "Từ ngoại, giữ nguyên dáng",
     foreignText:
-      "Gõ “windows” hay “Sunrise” rồi gõ dấu cách, chữ vẫn y nguyên. Khi một từ trùng với tiếng Việt, tiếng Việt được ưu tiên. Muốn giữ chữ gốc, bạn gõ đúp phím dấu.",
+      "Gõ “windows” hay “Sunrise” rồi gõ dấu cách, chữ vẫn y nguyên. Khi một từ trùng với tiếng Việt, tiếng Việt được ưu tiên. Muốn giữ chữ gốc, bạn gõ phím dấu hai lần.",
     addMarksContext: "Hẹn gặp ở ",
     addMarksTitle: "Quên dấu, thêm sau cũng kịp",
     addMarksText:
@@ -108,20 +108,20 @@ export const vi = {
     perAppSwitch: "Gạch chân khi gõ trong {app}",
     perAppTitle: "Gạch chân, chỉ khi cần đến",
     perAppText:
-      "Mặc định Dấu thay chữ ngay tại chỗ. Vài ứng dụng, như cửa sổ dòng lệnh, không nhận cách thay ấy, nên bạn bật gạch chân riêng cho ứng dụng đó. Ứng dụng nào đã đo ra cần bật thì Dấu gắn nhãn “Đề xuất”. Khi gạch chân, Dấu vẫn theo đúng luật gõ của mình, chỉ không thêm dấu được cho từ đã gõ xong.",
+      "Mặc định Dấu thay chữ ngay tại chỗ. Vài ứng dụng, như Terminal hay Ghostty, không nhận cách thay ấy, nên bạn bật gạch chân riêng cho ứng dụng đó. Ứng dụng nào gõ thử thấy cần bật thì Dấu gắn nhãn “Đề xuất”. Khi gạch chân, Dấu vẫn theo đúng luật gõ của mình, chỉ không thêm dấu được cho từ đã gõ xong.",
     menuClock: "Th 5 9:41",
     menuDau: "Dấu – Tiếng Việt",
     menuUS: "U.S.",
     menuSettings: "Cài đặt Dấu…",
     macOSTitle: "Như vốn sinh ra cùng macOS",
     macOSText:
-      "Bạn chuyển Việt – Anh bằng chính phím tắt của hệ thống. Chỉ báo nguồn đầu vào hiện ngay dưới con trỏ. Cửa sổ cài đặt mang dáng Cài đặt hệ thống (System Settings). Thanh menu không thêm biểu tượng nào ngoài biểu tượng nguồn đầu vào của macOS.",
+      "Bạn chuyển Việt – Anh bằng chính phím tắt của hệ thống. Chỉ báo nguồn đầu vào hiện ngay dưới con trỏ. Cửa sổ cài đặt mang dáng Cài đặt hệ thống (System Settings). Dấu không thêm biểu tượng lên thanh menu mà dùng chung menu nguồn đầu vào của macOS.",
   },
   typingTable: {
     eyebrow: "Bảng gõ",
     title: "Telex và VNI,",
     titleTail: " gói trọn một bảng",
-    lead: "Phím dấu gõ ở đâu trong từ cũng được. Gõ đúp phím dấu thì dấu rời đi, chữ gốc ở lại.",
+    lead: "Phím dấu gõ ở đâu trong từ cũng được. Gõ phím dấu hai lần thì dấu rời đi, chữ gốc ở lại.",
     caption: "Bảng phím gõ Telex và VNI",
     result: "Kết quả",
     name: "Tên",
@@ -142,8 +142,8 @@ export const vi = {
     },
     vniTitle: "VNI: chữ số là dấu",
     vniCaption: "6 thêm mũ, 5 là dấu nặng.",
-    doubleTitle: "Gõ đúp để giữ chữ số",
-    doubleCaption: "Gõ đúp chữ số thì Dấu xoá dấu và giữ lại chữ số.",
+    doubleTitle: "Gõ hai lần để giữ chữ số",
+    doubleCaption: "Gõ chữ số hai lần thì Dấu xoá dấu và giữ lại chữ số.",
     standaloneTitle: "Số đứng riêng",
     standaloneCaption: "Chữ số gõ khi chưa có chữ nào thì giữ nguyên.",
     keyboard: {
@@ -158,7 +158,7 @@ export const vi = {
   },
   privacy: {
     eyebrow: "Quyền riêng tư",
-    title: "Chữ của bạn,",
+    title: "Chữ của bạn",
     titleTail: " ở lại với bạn",
     lead: "Dấu không gửi chữ bạn gõ đi đâu cả. Ngay từ đầu, macOS đã khoá đường ra Internet của bộ gõ.",
     inputMethodTitle: "Bộ gõ Dấu",
@@ -202,14 +202,14 @@ export const vi = {
       "Thay tại chỗ gõ đúng, không cần gạch chân. Tên ứng dụng ở mục “Vì sao có Dấu”.",
     suggestedLegendTitle: "Đề xuất gạch chân",
     suggestedLegendText:
-      "Thay tại chỗ đo ra sai, gạch chân đo ra đúng, nên Dấu gắn nhãn “Đề xuất”: {apps}.",
+      "Thay tại chỗ gõ sai, gạch chân gõ đúng, nên Dấu gắn nhãn “Đề xuất”: {apps}.",
     unverifiedLegendTitle: "Chưa đủ để kết luận",
     unverifiedReasons: {
       "Google Docs": "thay tại chỗ sai.",
     },
-    casesPlaceholder: "[số ca]",
+    casesPlaceholder: "[số bài kiểm thử]",
     casesText:
-      "ca kiểm thử quy tắc gõ Telex, VNI và Telex đơn giản, chạy lại sau mỗi thay đổi trong mã.",
+      "bài kiểm thử quy tắc gõ Telex, VNI và Telex đơn giản, chạy lại sau mỗi thay đổi trong mã.",
     rssText: "là bộ nhớ bộ gõ dùng khi máy chạy nặng.",
     rssNote: "Đo trong cùng lượt gõ thử ấy, trên {machine}, bản {build}, ngày {date}.",
     machine: "máy {chip}, macOS {macOS}",
@@ -235,7 +235,7 @@ export const vi = {
     builtIn: {
       q: "Khác gì bộ gõ tiếng Việt có sẵn của macOS?",
       aBefore: "Bộ gõ có sẵn gạch chân từ đang gõ, còn Dấu thay chữ ngay tại chỗ như mục ",
-      aLink: "Một chữ “Việt”, ba cách gõ",
+      aLink: "Một chữ “Việt”, ba lối vào",
       aAfter: " cho thấy.",
       verified: "Đã thử và gõ đúng trong {count} ứng dụng (macOS {macOS}): {apps}.",
     },
@@ -310,7 +310,7 @@ export const vi = {
     firstOpenIntro:
       "Dấu còn dùng tài khoản Apple Developer miễn phí nên chưa được Apple xác nhận (notarize). Vì thế, sau khi bạn kéo Dấu vào thư mục Ứng dụng, lần mở đầu tiên macOS sẽ giữ Dấu lại ngoài cửa. Bạn chỉ cần mở cửa một lần, qua ba bước:",
     firstOpenPrepareLabel: "Chuẩn bị",
-    firstOpenPrepare: "Mở ảnh đĩa rồi kéo **Dấu** vào thư mục Ứng dụng (Applications).",
+    firstOpenPrepare: "Mở tệp .dmg vừa tải rồi kéo **Dấu** vào thư mục Ứng dụng (Applications).",
     firstOpenSteps: [
       "Mở Dấu trong thư mục Ứng dụng (Applications). macOS báo “Dấu” chưa được mở (“Dấu” Not Opened): bấm **Xong** (Done).",
       "Mở **Cài đặt hệ thống › Quyền riêng tư & Bảo mật** (System Settings › Privacy & Security). Ở mục **Bảo mật** (Security), cạnh dòng “Dấu” đã bị chặn để bảo vệ máy Mac của bạn (“Dấu” was blocked to protect your Mac), bấm **Vẫn mở** (Open Anyway).",
@@ -321,7 +321,7 @@ export const vi = {
       done: "Xong",
       openAnyway: "Vẫn mở",
       prepare: {
-        label: "Minh hoạ: cửa sổ ảnh đĩa Dấu với biểu tượng Dấu, mũi tên và thư mục Applications",
+        label: "Minh hoạ: cửa sổ của tệp .dmg với biểu tượng Dấu, mũi tên và thư mục Applications",
         folder: "Applications",
       },
       notOpened: {
@@ -353,7 +353,7 @@ export const vi = {
     eyebrow: "Góp sức",
     title: "Cho Dấu thêm",
     titleTail: " tròn\u00a0vành\u00a0rõ\u00a0chữ",
-    lead: "Dấu là dự án mã nguồn mở, do một người làm và miễn phí trọn vẹn. Nếu Dấu có ích cho bạn, xin góp một tay theo cách bạn thấy hợp.",
+    lead: "Dấu là dự án mã nguồn mở, do một người làm và hoàn toàn miễn phí. Nếu Dấu có ích cho bạn, xin góp một tay theo cách bạn thấy hợp.",
     handTitle: "Góp công",
     reportTitle: "Báo lỗi",
     reportText:
@@ -369,7 +369,7 @@ export const vi = {
     donateEyebrow: "Ủng hộ",
     donateTitle: "Của ít, lòng nhiều",
     donateText:
-      "Dấu miễn phí trọn vẹn: không bản trả phí, không khoá tính năng, không quảng cáo. Nếu Dấu đã giúp bạn gõ tiếng Việt nhẹ nhàng hơn và bạn muốn gửi lời cảm ơn, khoản ủng hộ sẽ đến thẳng người làm Dấu, một phần trang trải chi phí của dự án.",
+      "Dấu hoàn toàn miễn phí: không bản trả phí, không khoá tính năng, không quảng cáo. Nếu Dấu đã giúp bạn gõ tiếng Việt nhẹ nhàng hơn và bạn muốn gửi lời cảm ơn, khoản ủng hộ sẽ đến thẳng người làm Dấu, một phần trang trải chi phí của dự án.",
     goalLabel: "Mục tiêu đầu tiên",
     goalRaising: "Đang gây quỹ",
     goalFunded: "Đã đủ, đăng ký ngày ",

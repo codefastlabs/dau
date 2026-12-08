@@ -149,7 +149,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Từ trùng với tiếng Việt thì tiếng Việt được ưu tiên: “%@” ra “%@”. Muốn giữ chữ gốc, gõ đúp phím dấu: “%@” ra “%@”."
+            "value" : "Từ trùng với tiếng Việt thì tiếng Việt được ưu tiên: “%@” ra “%@”. Muốn giữ chữ gốc, gõ phím dấu hai lần: “%@” ra “%@”."
           }
         }
       }

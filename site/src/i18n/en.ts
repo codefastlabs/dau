@@ -47,11 +47,11 @@ export const en = {
   why: {
     eyebrow: "Why Dấu",
     title: "One word, “Việt”,",
-    titleTail: " three ways to type it",
+    titleTail: " three ways in",
     lead: "Given the same six keys, V, i, e, e, t, j, each kind of input method puts text into an app its own way.",
     builtInTitle: "Built-in macOS input: underline",
     builtInCaption:
-      "The word you’re typing sits under an underline until you press Space, and only then goes into the app.",
+      "The word you’re typing is underlined until you press Space, and only then goes into the app.",
     simulatedTitle: "Simulated keys: delete and retype",
     simulatedFakeDelete: "fake ⌫",
     simulatedRetype: "retype",
@@ -63,7 +63,7 @@ export const en = {
     receivesTitle: "What the app receives",
     receivesAxis: "time",
     builtInReceives:
-      "What the app receives from the built-in macOS input method: the word “Việt” sits under an underline from the V key to the j key, then is committed when you press Space.",
+      "What the app receives from the built-in macOS input method: the word “Việt” is underlined from the V key to the j key, then is committed when you press Space.",
     builtInMarked: "the underlined word",
     builtInCommitted: "final",
     simulatedReceives:
@@ -108,14 +108,14 @@ export const en = {
     perAppSwitch: "Underline while typing in {app}",
     perAppTitle: "Underline, only when it’s needed",
     perAppText:
-      "By default, Dấu replaces letters in place. A few apps, such as terminal windows, don’t accept that kind of replacement, so you turn on underline just for that app. Apps measured to need it get a “Suggested” label. With underline on, Dấu still follows its own typing rules; it just can’t add marks to a word you’ve already finished.",
+      "By default, Dấu replaces letters in place. A few apps, such as Terminal and Ghostty, don’t accept that kind of replacement, so you turn on underline just for that app. Apps measured to need it get a “Suggested” label. With underline on, Dấu still follows its own typing rules; it just can’t add marks to a word you’ve already finished.",
     menuClock: "Thu 9:41",
     menuDau: "Dấu – Vietnamese",
     menuUS: "U.S.",
     menuSettings: "Dấu Settings…",
     macOSTitle: "As if born with macOS",
     macOSText:
-      "You switch between Vietnamese and English with the system’s own shortcut. The input source indicator appears right under the cursor. The settings window takes the shape of System Settings. The menu bar adds no icon beyond the macOS input source icon.",
+      "You switch between Vietnamese and English with the system’s own shortcut. The input source indicator appears right under the cursor. The settings window takes the shape of System Settings. Dấu adds no icon to the menu bar and shares the macOS input menu instead.",
   },
   typingTable: {
     eyebrow: "Key Chart",
@@ -242,7 +242,7 @@ export const en = {
       q: "How does it differ from the built-in Vietnamese input?",
       aBefore:
         "The built-in one underlines the word you’re typing; Dấu changes letters in place, as shown in ",
-      aLink: "One word, “Việt”, three ways to type it",
+      aLink: "One word, “Việt”, three ways in",
       aAfter: ".",
       verified: "Tested and typing correctly in {count} apps (macOS {macOS}): {apps}.",
     },

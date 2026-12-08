@@ -49,7 +49,7 @@
       "title": "Giáng sinh · Góp sức",
       "w": 1280,
       "x": 1360,
-      "y": 12298
+      "y": 12302
     },
     "ContributeNewYear.dc.html": {
       "expand": "fill",
@@ -58,7 +58,7 @@
       "title": "Tết Dương lịch · Góp sức",
       "w": 1280,
       "x": 2720,
-      "y": 12298
+      "y": 12302
     },
     "ContributeTet.dc.html": {
       "expand": "fill",
@@ -67,7 +67,7 @@
       "title": "Tết Nguyên đán · Góp sức",
       "w": 1280,
       "x": 4080,
-      "y": 12298
+      "y": 12302
     },
     "ContributeTetMobile.dc.html": {
       "expand": "fill",
@@ -386,7 +386,7 @@
       "title": "Góp sức",
       "w": 1280,
       "x": 0,
-      "y": 12298
+      "y": 12302
     },
     "WebsiteContributeMobile.dc.html": {
       "expand": "fill",
@@ -404,7 +404,7 @@
       "title": "Tải về",
       "w": 1280,
       "x": 0,
-      "y": 10100
+      "y": 10104
     },
     "WebsiteDownloadMobile.dc.html": {
       "expand": "fill",
@@ -422,7 +422,7 @@
       "title": "Hỏi đáp",
       "w": 1280,
       "x": 0,
-      "y": 8543
+      "y": 8547
     },
     "WebsiteFaqMobile.dc.html": {
       "expand": "fill",
@@ -440,11 +440,11 @@
       "w": 1280,
       "h": 1477,
       "x": 1360,
-      "y": 8543
+      "y": 8547
     },
     "WebsiteFeatures.dc.html": {
       "expand": "fill",
-      "h": 1443,
+      "h": 1468,
       "page": "website",
       "title": "Tính năng",
       "w": 1280,
@@ -467,7 +467,7 @@
       "title": "Chân trang",
       "w": 1280,
       "x": 0,
-      "y": 14895
+      "y": 14899
     },
     "WebsiteFooterMobile.dc.html": {
       "expand": "fill",
@@ -498,12 +498,12 @@
     },
     "WebsiteMeasured.dc.html": {
       "expand": "fill",
-      "h": 1085,
+      "h": 1064,
       "page": "website",
       "title": "Đo được",
       "w": 1280,
       "x": 0,
-      "y": 7378
+      "y": 7403
     },
     "WebsiteMeasuredMobile.dc.html": {
       "expand": "fill",
@@ -539,7 +539,7 @@
       "title": "Quyền riêng tư",
       "w": 1280,
       "x": 0,
-      "y": 6146
+      "y": 6171
     },
     "WebsitePrivacyMobile.dc.html": {
       "expand": "fill",
@@ -557,7 +557,7 @@
       "title": "Bảng gõ",
       "w": 1280,
       "x": 0,
-      "y": 4182
+      "y": 4207
     },
     "WebsiteTypingTableMobile.dc.html": {
       "expand": "fill",
@@ -575,7 +575,7 @@
       "w": 1280,
       "h": 1884,
       "x": 1360,
-      "y": 4182
+      "y": 4207
     },
     "WebsiteWhy.dc.html": {
       "expand": "fill",
@@ -647,7 +647,7 @@
       "title": "Cửa sổ 820 px · Tải về",
       "w": 820,
       "x": 1360,
-      "y": 10100
+      "y": 10104
     },
     "WebsiteHeroPaused.dc.html": {
       "expand": "fill",
