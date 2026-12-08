@@ -125,7 +125,7 @@ export const en = {
     eyebrow: "Key Chart",
     title: "Telex and VNI,",
     titleTail: " all in one table",
-    lead: "Type a mark key anywhere in the word. Press it twice and the mark leaves, while your letter stays.",
+    lead: "Type a tone key right after the vowel or at the end of the word; Dấu puts the mark in the right place. Press a mark key twice and the mark goes away, leaving the plain letter: “carr” gives “car”.",
     caption: "Telex and VNI keys",
     result: "Result",
     name: "Name",
@@ -144,12 +144,14 @@ export const en = {
       dStroke: "Letter đ",
       removeMark: "Remove tone mark",
     },
-    vniTitle: "VNI: digits are marks",
-    vniCaption: "6 adds the circumflex, 5 the dot below.",
+    vniTitle: "VNI: a digit after a syllable becomes a mark",
+    vniCaption: "In “vie6t5”, 6 adds the circumflex to e and 5 adds the dot below, giving “việt”.",
     doubleTitle: "Type twice to keep the digit",
-    doubleCaption: "Type a digit twice to remove the mark and keep the digit.",
+    doubleCaption:
+      "Type a digit twice and Dấu removes the mark it just added and keeps one digit: “U223” gives “U23”.",
     standaloneTitle: "Standalone numbers",
-    standaloneCaption: "Digits typed before any letter stay as they are.",
+    standaloneCaption:
+      "A digit that doesn’t follow a syllable stays as it is, so “2024” stays “2024”.",
     keyboard: {
       layoutLabel: "Typing method",
       tonesLegend: "Tone marks",

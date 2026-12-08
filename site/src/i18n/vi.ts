@@ -125,7 +125,7 @@ export const vi = {
     eyebrow: "Bảng gõ",
     title: "Telex và VNI,",
     titleTail: " gói trọn một bảng",
-    lead: "Phím dấu gõ ở đâu trong từ cũng được. Gõ phím dấu hai lần thì dấu rời đi, chữ gốc ở lại.",
+    lead: "Phím dấu thanh gõ ngay sau nguyên âm hay ở cuối từ đều được, vì Dấu tự đặt dấu vào đúng chỗ. Gõ phím dấu hai lần thì dấu mất và phím đó thành chữ thường: “carr” ra “car”.",
     caption: "Bảng phím gõ Telex và VNI",
     result: "Kết quả",
     name: "Tên",
@@ -144,12 +144,14 @@ export const vi = {
       dStroke: "Chữ đ",
       removeMark: "Xoá dấu thanh",
     },
-    vniTitle: "VNI: chữ số là dấu",
-    vniCaption: "6 thêm mũ, 5 là dấu nặng.",
+    vniTitle: "VNI: chữ số sau âm tiết thành dấu",
+    vniCaption: "Trong “vie6t5”, 6 thêm mũ cho chữ e, còn 5 thêm dấu nặng, nên ra “việt”.",
     doubleTitle: "Gõ hai lần để giữ chữ số",
-    doubleCaption: "Gõ chữ số hai lần thì Dấu xoá dấu và giữ lại chữ số.",
+    doubleCaption:
+      "Gõ một chữ số hai lần thì Dấu bỏ dấu vừa thêm và giữ lại một chữ số: “U223” ra “U23”.",
     standaloneTitle: "Số đứng riêng",
-    standaloneCaption: "Chữ số gõ khi chưa có chữ nào thì giữ nguyên.",
+    standaloneCaption:
+      "Chữ số không đứng sau âm tiết nào thì giữ nguyên, nên “2024” vẫn là “2024”.",
     keyboard: {
       layoutLabel: "Kiểu gõ",
       tonesLegend: "Dấu thanh",
