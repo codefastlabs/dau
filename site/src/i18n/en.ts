@@ -292,8 +292,8 @@ export const en = {
     sizeValue: "{size} MB",
     requirements: "For macOS 14 or later. Tested on macOS 27 (Apple silicon) and macOS 15 (Intel).",
     betaFirst:
-      "First beta ({version} beta {beta}). Dấu checks for a new build when you open it, at most once a day, then asks you before installing it. The stable release comes later.",
-    beta: "Beta ({version} beta {beta}). Dấu checks for a new build when you open it, at most once a day, then asks you before installing it. The stable release comes later.",
+      "This is the first beta of Dấu {version}. Each time you open Dấu, it checks for a new build, at most once a day, and asks you before installing it. The stable release comes later.",
+    beta: "This is beta {beta} of Dấu {version}. Each time you open Dấu, it checks for a new build, at most once a day, and asks you before installing it. The stable release comes later.",
     dmg: "Download (.dmg)",
     history: "Version History",
     homebrewTitle: "Or install with Homebrew",
@@ -302,12 +302,15 @@ export const en = {
     homebrewCopied: "Homebrew command copied",
     checksumLabel: "SHA-256",
     checksumPlaceholder: "[checksum]",
+    fileNamePlaceholder: "[file name]",
+    checksumCopyLabel: "Copy SHA-256 check command",
+    checksumCopied: "Copied SHA-256 check command",
     verifiableTitle: "Transparent from source to installer",
     verifiableText:
-      "GitHub Actions builds the installer automatically from the public source code. Every update carries a digital signature that Dấu checks before installing. To be sure your download is intact, compare it with the SHA-256 above.",
+      "GitHub Actions builds the installer automatically from the public source code. Every update carries a digital signature that Dấu checks before installing. To be sure your download is intact, paste the command below into Terminal and compare what it prints with the SHA-256 above. The command looks for the file in your Downloads folder.",
     firstOpenTitle: "Opening Dấu the first time",
     firstOpenIntro:
-      "Dấu still uses a free Apple Developer account, so it isn’t notarized by Apple. That’s why, after you drag Dấu into the Applications folder, macOS keeps Dấu at the door the first time you open it. You only need to let it in once, in three steps:",
+      "Dấu uses a free Apple Developer account, so it isn’t notarized by Apple yet. That’s why macOS blocks Dấu the first time you open it after dragging it into the Applications folder. You only need to allow it once, in three steps:",
     firstOpenPrepareLabel: "Get ready",
     firstOpenPrepare: "Open the disk image, then drag **Dấu** into the Applications folder.",
     firstOpenSteps: [
@@ -345,7 +348,7 @@ export const en = {
       },
     },
     firstOpenHomebrew:
-      "Installing with Homebrew gives you this same build, so the first open takes the same three steps.",
+      "A Homebrew install is this same build, so the first open needs the same three steps too.",
     otherDeviceBefore: "On a phone or a Windows PC? Dấu runs only on Mac. ",
     otherDeviceLink: "Copy the link",
     otherDeviceAfter: " to open it on your Mac.",

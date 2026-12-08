@@ -20,6 +20,10 @@ export function Download({ locale, messages, pageUrl }: SectionProps) {
   const size = offeredBuild?.lengthBytes
     ? format(t.sizeValue, { size: formatMegabytes(offeredBuild.lengthBytes, locale) })
     : t.sizePlaceholder;
+  // The .dmg keeps its release asset name, so the command names the file the browser saved.
+  const checksumCommand = `shasum -a 256 ~/Downloads/${
+    offeredBuild ? downloadUrl.slice(downloadUrl.lastIndexOf("/") + 1) : t.fileNamePlaceholder
+  }`;
   const betaNumber = offeredBuild?.betaNumber;
   const betaLine =
     betaNumber === undefined
@@ -111,6 +115,19 @@ export function Download({ locale, messages, pageUrl }: SectionProps) {
             <div className="flex flex-col gap-1 border-t border-ink/10 pt-3.5">
               <span className="text-sm font-bold text-charcoal">{t.verifiableTitle}</span>
               <span className="text-sm leading-normal text-slate">{t.verifiableText}</span>
+              <div className="mt-1.5 box-border inline-flex max-w-full items-center gap-2 self-start rounded-full bg-ink/6 py-[3px] pr-[3px] pl-3">
+                <code className="min-w-0 font-mono text-[13px] leading-normal wrap-anywhere text-ink">
+                  {checksumCommand}
+                </code>
+                <CopyButton
+                  text={checksumCommand}
+                  copiedMessage={t.checksumCopied}
+                  ariaLabel={t.checksumCopyLabel}
+                  className="box-border inline-flex h-[26px] flex-none cursor-pointer items-center rounded-full border-0 bg-ink/10 px-[11px] text-[13px] font-semibold text-ink"
+                >
+                  {t.homebrewCopy}
+                </CopyButton>
+              </div>
             </div>
             <div className="rounded-2xl bg-mist px-4 py-3.5 text-sm leading-normal text-slate non-mac:hidden">
               {t.otherDeviceBefore}

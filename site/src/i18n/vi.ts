@@ -293,8 +293,8 @@ export const vi = {
     requirements:
       "Dành cho macOS 14 trở lên. Đã gõ thử trên macOS 27 (Apple silicon) và macOS 15 (Intel).",
     betaFirst:
-      "Bản beta đầu tiên ({version} beta {beta}). Dấu kiểm tra bản mới khi bạn mở Dấu, nhiều nhất mỗi ngày một lần, rồi hỏi ý bạn trước khi cài. Bản chính thức sẽ đến sau.",
-    beta: "Bản beta ({version} beta {beta}). Dấu kiểm tra bản mới khi bạn mở Dấu, nhiều nhất mỗi ngày một lần, rồi hỏi ý bạn trước khi cài. Bản chính thức sẽ đến sau.",
+      "Đây là bản beta đầu tiên của Dấu {version}. Mỗi khi bạn mở Dấu, Dấu kiểm tra bản mới, nhiều nhất mỗi ngày một lần, và hỏi ý bạn trước khi cài. Bản chính thức sẽ đến sau.",
+    beta: "Đây là bản beta thứ {beta} của Dấu {version}. Mỗi khi bạn mở Dấu, Dấu kiểm tra bản mới, nhiều nhất mỗi ngày một lần, và hỏi ý bạn trước khi cài. Bản chính thức sẽ đến sau.",
     dmg: "Tải về (.dmg)",
     history: "Lịch sử phiên bản",
     homebrewTitle: "Hoặc cài bằng Homebrew",
@@ -303,12 +303,15 @@ export const vi = {
     homebrewCopied: "Đã sao chép lệnh Homebrew",
     checksumLabel: "SHA-256",
     checksumPlaceholder: "[mã kiểm tra]",
+    fileNamePlaceholder: "[tên tệp]",
+    checksumCopyLabel: "Sao chép lệnh kiểm tra SHA-256",
+    checksumCopied: "Đã sao chép lệnh kiểm tra SHA-256",
     verifiableTitle: "Minh bạch từ mã nguồn tới bản cài",
     verifiableText:
-      "Bản cài do GitHub Actions dựng tự động từ chính mã nguồn công khai. Mỗi bản cập nhật đều mang chữ ký số để Dấu kiểm trước khi cài. Muốn chắc tệp tải về còn nguyên vẹn, bạn đối chiếu mã SHA-256 ở trên.",
+      "Bản cài do GitHub Actions dựng tự động từ chính mã nguồn công khai. Mỗi bản cập nhật đều mang chữ ký số để Dấu kiểm trước khi cài. Muốn chắc tệp tải về còn nguyên vẹn, bạn dán lệnh dưới đây vào Terminal rồi so dãy ký tự nó in ra với mã SHA-256 ở trên. Lệnh tìm tệp trong thư mục Tải về (Downloads).",
     firstOpenTitle: "Mở Dấu lần đầu",
     firstOpenIntro:
-      "Dấu còn dùng tài khoản Apple Developer miễn phí nên chưa được Apple xác nhận (notarize). Vì thế, sau khi bạn kéo Dấu vào thư mục Ứng dụng, lần mở đầu tiên macOS sẽ giữ Dấu lại ngoài cửa. Bạn chỉ cần mở cửa một lần, qua ba bước:",
+      "Dấu đang dùng tài khoản Apple Developer miễn phí nên chưa được Apple xác nhận (notarize). Vì vậy, khi bạn mở Dấu lần đầu sau khi kéo vào thư mục Ứng dụng, macOS sẽ chặn lại. Bạn chỉ cần cho phép một lần, qua ba bước:",
     firstOpenPrepareLabel: "Chuẩn bị",
     firstOpenPrepare: "Mở tệp .dmg vừa tải rồi kéo **Dấu** vào thư mục Ứng dụng (Applications).",
     firstOpenSteps: [
@@ -344,7 +347,8 @@ export const vi = {
         or: "hoặc",
       },
     },
-    firstOpenHomebrew: "Cài qua Homebrew cũng là bản này, nên lần đầu mở cũng qua ba bước trên.",
+    firstOpenHomebrew:
+      "Bản cài bằng Homebrew cũng là bản này, nên lần mở đầu cũng cần ba bước trên.",
     otherDeviceBefore: "Đang xem trên điện thoại hay máy Windows? Dấu chỉ chạy trên Mac. Hãy ",
     otherDeviceLink: "sao chép liên kết",
     otherDeviceAfter: " để mở lại trên Mac.",
