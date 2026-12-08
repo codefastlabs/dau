@@ -2,6 +2,7 @@ import { track } from "#analytics/tracking";
 import { CopyButton } from "#components/CopyButton";
 import { DownloadButton } from "#components/DownloadButton";
 import { DownloadIcon } from "#components/Icons";
+import { useRef } from "react";
 import { downloadUrl, homebrewCask, offeredBuild } from "#data/site-data";
 import { format } from "#i18n/locale";
 import { homebrewCommand, releasesUrl, repositoryUrl } from "#links";
@@ -25,6 +26,7 @@ function showFirstOpen() {
 export function Hero({ locale, messages, pageUrl }: SectionProps) {
   const t = messages.hero;
   const d = messages.download;
+  const homebrewCode = useRef<HTMLElement>(null);
   const requirements = format(t.requirements, {
     version: offeredBuild?.shortVersion ?? d.versionPlaceholder,
     size: offeredBuild?.lengthBytes
@@ -79,18 +81,28 @@ export function Hero({ locale, messages, pageUrl }: SectionProps) {
             <span className="text-sm text-muted">{requirements}</span>
             {homebrewCask ? (
               <div className="mt-1 box-border inline-flex max-w-full items-center self-start rounded-full bg-ink/6 py-[3px] pr-[3px] pl-3 non-mac:hidden">
-                <code className="command-line font-mono text-[13px] leading-normal text-ink">
+                <code
+                  ref={homebrewCode}
+                  className="command-line font-mono text-[13px] leading-normal text-ink"
+                >
                   {homebrewCommand}
                 </code>
                 <CopyButton
                   text={homebrewCommand}
+                  copiedLabel={messages.copyButton.copied}
                   copiedMessage={d.homebrewCopied}
+                  manual={{
+                    target: homebrewCode,
+                    label: messages.copyButton.manual,
+                    message: messages.copyButton.manualMessage,
+                  }}
                   ariaLabel={d.homebrewCopyLabel}
                   onCopied={() => {
                     track("homebrew_copy", { locale });
-                    showFirstOpen();
+                    // The check mark shows before the page moves to the first-open steps.
+                    setTimeout(showFirstOpen, 600);
                   }}
-                  className="box-border inline-flex h-[26px] flex-none cursor-pointer items-center rounded-full border-0 bg-ink/10 px-[11px] text-[13px] font-semibold text-ink"
+                  className="box-border inline-flex h-[26px] flex-none cursor-pointer items-center gap-[5px] rounded-full border-0 bg-ink/10 px-[11px] text-[13px] font-semibold text-ink hover:bg-ink/16"
                 >
                   {d.homebrewCopy}
                 </CopyButton>

@@ -25,6 +25,11 @@ export const vi = {
     otherLanguage: "English",
     download: "Tải về",
   },
+  copyButton: {
+    copied: "Đã chép",
+    manual: "Bấm ⌘C",
+    manualMessage: "Đã chọn sẵn lệnh. Bấm ⌘C để sao chép.",
+  },
   copyLink: {
     label: "Sao chép liên kết",
     copied: "Đã sao chép liên kết",
@@ -159,20 +164,24 @@ export const vi = {
     eyebrow: "Quyền riêng tư",
     title: "Chữ của bạn",
     titleTail: " ở lại với bạn",
-    lead: "Dấu không gửi chữ bạn gõ đi đâu cả. Ngay từ đầu, macOS đã khoá đường ra Internet của bộ gõ.",
+    lead: "Dấu không gửi chữ bạn gõ đi đâu cả. Phần nhận phím của Dấu không vào được Internet. Phần vào Internet thì không bao giờ thấy chữ bạn gõ.",
     inputMethodTitle: "Bộ gõ Dấu",
     inputMethodSubtitle: "chạy mỗi khi bạn gõ",
-    inputMethodNetwork: "macOS chặn bộ gõ khỏi Internet, nên chữ bạn gõ không ra ngoài được.",
-    inputMethodSandbox: "Bộ gõ chạy trong vùng cách ly (sandbox) của macOS.",
+    inputMethodNetwork:
+      "Bộ gõ không có quyền vào Internet. macOS chặn mọi kết nối của nó, nên chữ bạn gõ không ra khỏi máy.",
+    inputMethodSandbox:
+      "Bộ gõ chạy trong vùng cách ly (sandbox) của macOS, nên chỉ làm được những việc macOS cho phép.",
     inputMethodLog: "Dấu không ghi lại bạn gõ gì, gõ ở ứng dụng nào hay vào lúc nào.",
     appTitle: "Ứng dụng Dấu",
     appSubtitle: "cửa sổ cài đặt",
-    appNetwork: "Chỉ kết nối Internet để kiểm tra và tải bản cập nhật.",
-    appList: "Danh sách ứng dụng tương thích có sẵn trong bản cài, không tải về riêng.",
-    appReports: "Nút báo lỗi mở một trang GitHub điền sẵn. Bạn xem lại rồi tự bấm gửi.",
-    appTelemetry: "Dấu không thu thập số liệu sử dụng.",
+    appNetwork: "Ứng dụng chỉ vào Internet để kiểm tra và tải bản cập nhật.",
+    appList:
+      "Danh sách ứng dụng tương thích đi kèm bản cài, nên ứng dụng không phải tải nó qua mạng.",
+    appReports:
+      "Nút Báo lỗi mở một trang GitHub đã điền sẵn. Dấu không tự gửi gì: bạn đọc lại rồi tự bấm gửi.",
+    appTelemetry: "Dấu không đếm bạn dùng tính năng nào hay dùng bao lâu.",
     settingsLead: "chỉ trao đổi cài đặt",
-    settingsText: "như kiểu gõ Telex hay VNI, không bao giờ trao đổi chữ bạn gõ",
+    settingsText: "như kiểu gõ Telex hay VNI. Chữ bạn gõ không đi qua đây.",
     settingsForward: "Từ Bộ gõ Dấu tới Ứng dụng Dấu: chỉ cài đặt",
     settingsBack: "Từ Ứng dụng Dấu về Bộ gõ Dấu: chỉ cài đặt",
     internet: "Internet",
@@ -182,9 +191,11 @@ export const vi = {
     updatesLabel: "chỉ để kiểm tra và tải bản cập nhật",
     updatesArrow: "Từ Ứng dụng Dấu tới Bản cập nhật: chỉ để kiểm tra và tải",
     sourceLead: "Mã nguồn công khai.",
-    sourceText: " Ai cũng đọc được toàn bộ mã trên GitHub (giấy phép GPLv3) và tự dựng được.",
+    sourceText:
+      " Mọi điều trên đều kiểm được: toàn bộ mã nằm trên GitHub (giấy phép GPLv3), ai cũng đọc và tự dựng được.",
     countsLead: "Trang web này chỉ đếm lượt xem.",
-    countsText: " Không cookie, không nhận diện bạn. Số đếm lưu ở Vercel, nơi đặt trang.",
+    countsText:
+      " Trang không dùng cookie và không nhận diện bạn. Số đếm nằm ở Vercel, nơi đặt trang.",
   },
   measured: {
     eyebrow: "Đo được",

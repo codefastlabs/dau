@@ -25,6 +25,11 @@ export const en = {
     otherLanguage: "Tiếng Việt",
     download: "Download",
   },
+  copyButton: {
+    copied: "Copied",
+    manual: "Press ⌘C",
+    manualMessage: "The command is selected. Press ⌘C to copy it.",
+  },
   copyLink: {
     label: "Copy Link",
     copied: "Link copied",
@@ -159,23 +164,24 @@ export const en = {
     eyebrow: "Privacy",
     title: "Your words",
     titleTail: " stay with you",
-    lead: "Dấu never sends what you type anywhere. From the start, macOS closes off the input method’s way out to the internet.",
+    lead: "Dấu never sends what you type anywhere. The part of Dấu that reads your keys can’t reach the internet. The part that goes online never sees what you type.",
     inputMethodTitle: "The Dấu input method",
     inputMethodSubtitle: "runs whenever you type",
     inputMethodNetwork:
-      "macOS blocks the input method from the internet, so what you type cannot leave your Mac.",
-    inputMethodSandbox: "The input method runs in a macOS sandbox.",
+      "The input method has no permission to go online. macOS blocks every connection it tries, so what you type never leaves your Mac.",
+    inputMethodSandbox:
+      "The input method runs in a macOS sandbox, so it can only do what macOS allows.",
     inputMethodLog: "Dấu keeps no record of what you type, in which app, or when.",
     appTitle: "The Dấu app",
     appSubtitle: "the settings window",
-    appNetwork: "Goes online only to check for and download updates.",
+    appNetwork: "The app goes online only to check for and download updates.",
     appList:
-      "The list of compatible apps comes with the install and is never downloaded separately.",
+      "The list of compatible apps comes with the install, so the app never has to download it.",
     appReports:
-      "Report a Problem opens a prefilled GitHub page. You review it and send it yourself.",
-    appTelemetry: "Dấu collects no usage data.",
+      "Report a Problem opens a prefilled GitHub page. Dấu sends nothing on its own: you read it over and send it yourself.",
+    appTelemetry: "Dấu doesn’t count which features you use or for how long.",
     settingsLead: "settings only",
-    settingsText: "such as Telex or VNI, never what you type",
+    settingsText: "such as Telex or VNI. What you type never passes through here.",
     settingsForward: "From the Dấu input method to the Dấu app: settings only",
     settingsBack: "From the Dấu app to the Dấu input method: settings only",
     internet: "Internet",
@@ -186,10 +192,10 @@ export const en = {
     updatesArrow: "From the Dấu app to Updates: only to check for and download",
     sourceLead: "Open source.",
     sourceText:
-      " Anyone can read all of the code on GitHub (GPLv3 license) and build it themselves.",
+      " Everything above can be checked: all of the code is on GitHub (GPLv3 license), for anyone to read and build.",
     countsLead: "This site only counts page views.",
     countsText:
-      " No cookies, nothing that identifies you. The counts are kept at Vercel, which hosts the site.",
+      " The site uses no cookies and doesn’t identify you. The counts are kept at Vercel, which hosts the site.",
   },
   measured: {
     eyebrow: "Measured",

@@ -37,7 +37,9 @@ export function DownloadButton({
       <span className="hidden non-mac:contents">
         <CopyButton
           text={pageUrl}
+          copiedLabel={copiedMessage}
           copiedMessage={copiedMessage}
+          checkSize={withIcon ? 18 : 14}
           className={`${className} cursor-pointer`}
         >
           {withIcon ? <LinkIcon /> : null}

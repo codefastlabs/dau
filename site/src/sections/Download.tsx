@@ -2,6 +2,7 @@ import { track } from "#analytics/tracking";
 import { AppIcon } from "#components/AppIcon";
 import { CopyButton } from "#components/CopyButton";
 import { DownloadIcon, LinkIcon } from "#components/Icons";
+import { useRef } from "react";
 import { FirstOpenSteps } from "#components/FirstOpenSteps";
 import { checksum, downloadUrl, homebrewCask, offeredBuild } from "#data/site-data";
 import { format } from "#i18n/locale";
@@ -15,6 +16,12 @@ import { formatDate, formatMegabytes } from "#sections/formatting";
  */
 export function Download({ locale, messages, pageUrl }: SectionProps) {
   const t = messages.download;
+  const homebrewCode = useRef<HTMLElement>(null);
+  const checksumCode = useRef<HTMLElement>(null);
+  const manualLabels = {
+    label: messages.copyButton.manual,
+    message: messages.copyButton.manualMessage,
+  };
   const version = offeredBuild?.shortVersion ?? t.versionPlaceholder;
   const date = offeredBuild?.pubDate ? formatDate(offeredBuild.pubDate, locale) : t.datePlaceholder;
   const size = offeredBuild?.lengthBytes
@@ -42,7 +49,9 @@ export function Download({ locale, messages, pageUrl }: SectionProps) {
             </span>
             <CopyButton
               text={pageUrl}
+              copiedLabel={messages.copyLink.copied}
               copiedMessage={messages.copyLink.copied}
+              checkSize={18}
               className="box-border inline-flex cursor-pointer items-center gap-2.5 rounded-full border-0 bg-action px-6 py-[13px] text-base font-bold text-on-action"
             >
               <LinkIcon />
@@ -89,15 +98,20 @@ export function Download({ locale, messages, pageUrl }: SectionProps) {
               <div id="homebrew" className="flex flex-col gap-3.5">
                 <span className="text-sm font-bold text-charcoal">{t.homebrewTitle}</span>
                 <div className="flex items-center rounded-2xl bg-than py-3.5 pr-3.5 pl-5">
-                  <code className="command-line flex-auto py-[5px] font-mono text-[13px] leading-normal text-cream [--fade:16px]">
+                  <code
+                    ref={homebrewCode}
+                    className="command-line flex-auto py-[5px] font-mono text-[13px] leading-normal text-cream [--fade:16px]"
+                  >
                     {homebrewCommand}
                   </code>
                   <CopyButton
                     text={homebrewCommand}
+                    copiedLabel={messages.copyButton.copied}
                     copiedMessage={t.homebrewCopied}
+                    manual={{ target: homebrewCode, ...manualLabels }}
                     ariaLabel={t.homebrewCopyLabel}
                     onCopied={() => track("homebrew_copy", { locale })}
-                    className="box-border inline-flex h-[34px] flex-none cursor-pointer items-center rounded-full border-0 bg-cream/14 px-3.5 text-sm font-semibold text-cream"
+                    className="box-border inline-flex h-[34px] flex-none cursor-pointer items-center gap-[5px] rounded-full border-0 bg-cream/14 px-3.5 text-sm font-semibold text-cream hover:bg-cream/22"
                   >
                     {t.homebrewCopy}
                   </CopyButton>
@@ -116,14 +130,19 @@ export function Download({ locale, messages, pageUrl }: SectionProps) {
               <span className="text-sm font-bold text-charcoal">{t.verifiableTitle}</span>
               <span className="text-sm leading-normal text-slate">{t.verifiableText}</span>
               <div className="mt-1.5 box-border inline-flex max-w-full items-center self-start rounded-full bg-ink/6 py-[3px] pr-[3px] pl-3">
-                <code className="command-line font-mono text-[13px] leading-normal text-ink">
+                <code
+                  ref={checksumCode}
+                  className="command-line font-mono text-[13px] leading-normal text-ink"
+                >
                   {checksumCommand}
                 </code>
                 <CopyButton
                   text={checksumCommand}
+                  copiedLabel={messages.copyButton.copied}
                   copiedMessage={t.checksumCopied}
+                  manual={{ target: checksumCode, ...manualLabels }}
                   ariaLabel={t.checksumCopyLabel}
-                  className="box-border inline-flex h-[26px] flex-none cursor-pointer items-center rounded-full border-0 bg-ink/10 px-[11px] text-[13px] font-semibold text-ink"
+                  className="box-border inline-flex h-[26px] flex-none cursor-pointer items-center gap-[5px] rounded-full border-0 bg-ink/10 px-[11px] text-[13px] font-semibold text-ink hover:bg-ink/16"
                 >
                   {t.homebrewCopy}
                 </CopyButton>
@@ -134,6 +153,7 @@ export function Download({ locale, messages, pageUrl }: SectionProps) {
               <CopyButton
                 text={pageUrl}
                 copiedMessage={messages.copyLink.copied}
+                checkSize={14}
                 className="cursor-pointer border-0 bg-transparent p-0 font-bold text-ink underline"
               >
                 {t.otherDeviceLink}
