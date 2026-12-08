@@ -52,22 +52,22 @@ export const en = {
     eyebrow: "Why Dấu",
     title: "One word, “Việt”,",
     titleTail: " three ways in",
-    lead: "Given the same six keys, V, i, e, e, t, j, each kind of input method puts text into an app its own way.",
+    lead: "You type the same six keys: V, i, e, e, t, j. Each kind of input method puts “Việt” into the app its own way.",
     builtInTitle: "Built-in macOS input: underline",
     builtInCaption:
-      "The word you’re typing is underlined until you press Space, and only then goes into the app.",
+      "Text goes into the app as you type, but underlined because it isn’t final yet. When you press Space, the word becomes final and the underline goes away.",
     simulatedTitle: "Simulated keys: delete and retype",
     simulatedFakeDelete: "fake ⌫",
     simulatedRetype: "retype",
     simulatedCaption:
-      "The input method blocks the second e and j, each time sending a fake ⌫ key to erase the old letter, then retypes the new one. The app has to receive both the deletes and the retyped keys.",
+      "At the second e and at j, the input method blocks the real key, sends a fake ⌫ to erase the old letter, then types the new one. The app has to receive both the deletes and the retyped keys, in the right order.",
     dauTitle: "Dấu: replaces in place",
     dauCaption:
-      "Dấu replaces just the letters that change, in one clean step. No fake keys, no underline by default.",
+      "At the second e and at j, Dấu replaces just the letters that change, one replacement per key. Dấu sends no fake keys and doesn’t underline by default.",
     receivesTitle: "What the app receives",
     receivesAxis: "time",
     builtInReceives:
-      "What the app receives from the built-in macOS input method: the word “Việt” is underlined from the V key to the j key, then is committed when you press Space.",
+      "What the app receives from the built-in macOS input method: the word “Việt” is underlined from the V key to the j key, then becomes final when you press Space.",
     builtInMarked: "the underlined word",
     builtInCommitted: "final",
     simulatedReceives:
@@ -79,15 +79,15 @@ export const en = {
     busyValue: "under {ms} ms",
     busyPlaceholder: "[Heavy-load test result]",
     busyText:
-      "is how long Dấu takes to handle 99% of the keys that change text while the Mac is under heavy load. A 60 Hz screen redraws every {frame} ms. Text came out right in every run in {apps}.",
+      "is how long Dấu takes to handle 99% of the keys that change text, measured while the Mac is under heavy load. For comparison, a 60 Hz screen redraws once every {frame} ms. In every run in {apps}, the text came out right.",
     busyConditions:
-      "Measured {date} on an {machine}, {build} build, because the release build records nothing per key.",
+      "Measured {date} on an {machine}, {build} build. The measurement uses this build because the release build records nothing per key.",
     scaleDau: "Dấu handles 99% of the keys that change text",
     scaleFrame: "One redraw of a 60 Hz screen",
     scaleAxis: "same scale",
     scaleLabel:
       "Drawn to scale: Dấu handles 99% of the keys that change text in under {ms} milliseconds, and one redraw of a 60 Hz screen takes {frame} milliseconds.",
-    verifiedTitle: "Tested and typing correctly in {count} apps (macOS {macOS})",
+    verifiedTitle: "Test-typed and typing correctly in {count} apps on macOS {macOS}",
     categories: {
       browsers: "Browsers",
       codeEditors: "Code editors",
@@ -246,7 +246,7 @@ export const en = {
     builtIn: {
       q: "How does it differ from the built-in Vietnamese input?",
       aBefore:
-        "The built-in one underlines the word you’re typing and puts it into the app only when you press Space. Dấu changes letters in place, so the text goes into the app as you type. The section ",
+        "The built-in one puts the word you’re typing into the app underlined, and makes it final only when you press Space. Dấu changes letters in place, so the text is final as you type, with no underline. The section ",
       aLink: "One word, “Việt”, three ways in",
       aAfter: " compares all three on the same word.",
       verified: "Tested and typing correctly in {count} apps (macOS {macOS}): {apps}.",

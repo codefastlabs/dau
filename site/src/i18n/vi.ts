@@ -52,22 +52,22 @@ export const vi = {
     eyebrow: "Vì sao có Dấu",
     title: "Một chữ “Việt”,",
     titleTail: " ba lối vào",
-    lead: "Cùng sáu phím V, i, e, e, t, j, mỗi loại bộ gõ đưa chữ vào ứng dụng theo một lối riêng.",
+    lead: "Bạn gõ cùng sáu phím V, i, e, e, t, j. Mỗi loại bộ gõ đưa chữ “Việt” vào ứng dụng theo một cách riêng.",
     builtInTitle: "Bộ gõ có sẵn của macOS: gạch chân",
     builtInCaption:
-      "Từ đang gõ có nét gạch chân bên dưới, chờ bạn gõ dấu cách mới chốt vào ứng dụng.",
+      "Chữ vào ứng dụng ngay khi bạn gõ, nhưng mang nét gạch chân vì chưa chốt. Bạn gõ dấu cách thì từ mới chốt và nét gạch chân mất đi.",
     simulatedTitle: "Bộ gõ giả lập phím: xoá rồi gõ lại",
     simulatedFakeDelete: "⌫ giả",
     simulatedRetype: "gõ lại",
     simulatedCaption:
-      "Bộ gõ chặn phím e thứ hai và phím j, mỗi lần gửi phím ⌫ giả xoá chữ cũ rồi gõ lại chữ mới. Ứng dụng phải nhận cả phím xoá lẫn phím gõ lại.",
+      "Ở phím e thứ hai và phím j, bộ gõ chặn phím thật, gửi phím ⌫ giả để xoá chữ cũ rồi gõ lại chữ mới. Ứng dụng phải nhận đúng thứ tự cả phím xoá lẫn phím gõ lại.",
     dauTitle: "Dấu: thay chữ tại chỗ",
     dauCaption:
-      "Dấu chỉ thay đúng phần chữ cần đổi, gọn trong một lần. Không phím giả, mặc định không gạch chân.",
+      "Ở phím e thứ hai và phím j, Dấu thay đúng phần chữ cần đổi, mỗi phím một lần thay. Dấu không gửi phím giả và mặc định không gạch chân.",
     receivesTitle: "Ứng dụng nhận được",
     receivesAxis: "thời gian",
     builtInReceives:
-      "Ứng dụng nhận được ở bộ gõ có sẵn của macOS: một đoạn chữ “Việt” có nét gạch chân bên dưới từ phím V tới phím j, rồi được chốt khi gõ dấu cách.",
+      "Ứng dụng nhận được ở bộ gõ có sẵn của macOS: một đoạn chữ “Việt” có nét gạch chân bên dưới từ phím V tới phím j, rồi chốt khi bạn gõ dấu cách.",
     builtInMarked: "đoạn chữ đang gạch chân",
     builtInCommitted: "chốt",
     simulatedReceives:
@@ -79,15 +79,15 @@ export const vi = {
     busyValue: "dưới {ms} ms",
     busyPlaceholder: "[Kết quả bài test tải nặng]",
     busyText:
-      "là thời gian Dấu xử lý 99% số phím có đổi chữ, trong lúc máy chạy nặng. Một lần màn hình 60 Hz vẽ lại mất {frame} ms. Chữ gõ ra đúng ở mọi lần thử trong {apps}.",
+      "là thời gian Dấu xử lý 99% số phím có đổi chữ, đo khi máy đang chạy nặng. Để so sánh, màn hình 60 Hz vẽ lại một lần mất {frame} ms. Ở mọi lần thử trong {apps}, chữ gõ ra đều đúng.",
     busyConditions:
-      "Đo ngày {date} trên {machine}, bản {build}, vì bản phát hành không ghi gì theo từng phím.",
+      "Đo ngày {date} trên {machine}, bản {build}. Phép đo dùng bản này vì bản phát hành không ghi gì theo từng phím.",
     scaleDau: "Dấu xử lý 99% số phím có đổi chữ",
     scaleFrame: "Một lần màn hình 60 Hz vẽ lại",
     scaleAxis: "cùng một thang đo",
     scaleLabel:
       "So sánh theo tỉ lệ: Dấu xử lý 99% số phím có đổi chữ trong dưới {ms} mili giây, một lần màn hình 60 Hz vẽ lại mất {frame} mili giây.",
-    verifiedTitle: "Đã thử và gõ đúng trong {count} ứng dụng (macOS {macOS})",
+    verifiedTitle: "Đã gõ thử và gõ đúng trong {count} ứng dụng trên macOS {macOS}",
     categories: {
       browsers: "Trình duyệt",
       codeEditors: "Soạn thảo mã",
@@ -245,7 +245,7 @@ export const vi = {
     builtIn: {
       q: "Khác gì bộ gõ tiếng Việt có sẵn của macOS?",
       aBefore:
-        "Bộ gõ có sẵn gạch chân từ đang gõ và chỉ đưa chữ vào ứng dụng khi bạn gõ dấu cách. Dấu thay chữ ngay tại chỗ, nên chữ vào ứng dụng ngay khi bạn gõ. Mục ",
+        "Bộ gõ có sẵn đưa từ đang gõ vào ứng dụng kèm nét gạch chân, tới khi bạn gõ dấu cách mới chốt. Dấu thay chữ ngay tại chỗ, nên chữ chốt ngay khi bạn gõ, không có nét gạch chân. Mục ",
       aLink: "Một chữ “Việt”, ba lối vào",
       aAfter: " so ba cách này trên cùng một chữ.",
       verified: "Đã thử và gõ đúng trong {count} ứng dụng (macOS {macOS}): {apps}.",
