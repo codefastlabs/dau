@@ -52,7 +52,7 @@ Sổ này là nguồn chuẩn duy nhất cho mọi nguyên tắc (N) và quyết
 | [D36](#d36-vni-chữ-số-thành-dấu) | VNI: chữ số thành dấu | Với VNI, chữ số sau âm tiết hợp lệ thành dấu. |
 | [D37](#d37-cài-bộ-gõ) | Cài bộ gõ | App chủ không chạy sandbox, bản chủ giữ bộ gõ đã cài trùng với bản nhúng và app kiểm chữ ký bộ gõ. |
 | [D38](#d38-chữ-trên-giao-diện) | Chữ trên giao diện | Tên giao diện của macOS hiện đúng như macOS của người dùng đang hiện. |
-| [D39](#d39-ủng-hộ-dự-án) | Ủng hộ dự án | Dấu nhận ủng hộ tự nguyện cho người làm Dấu, vẫn miễn phí trọn vẹn và ghi công người ủng hộ khi họ đồng ý. |
+| [D39](#d39-ủng-hộ-dự-án) | Ủng hộ dự án | Dấu nhận ủng hộ tự nguyện cho người làm Dấu, vẫn hoàn toàn miễn phí và ghi công người ủng hộ khi họ đồng ý. |
 | [D40](#d40-chữ-dựng-sẵn-và-phím-z) | Chữ dựng sẵn và phím z | Chữ dựng sẵn là chữ cái của từ. Phím z không bỏ mũ hay móc. |
 | [D41](#d41-ngôn-ngữ-giao-diện) | Ngôn ngữ giao diện | Giao diện có tiếng Việt và tiếng Anh, chọn theo ngôn ngữ ưu tiên của macOS. Nội dung song ngữ đặt tiếng Việt trước. |
 | [D42](#d42-ngưỡng-hiệu-năng) | Ngưỡng hiệu năng | Trước mỗi bản phát hành phải chạy bài tải nặng. Vượt ngưỡng thì không phát hành. |
@@ -624,7 +624,7 @@ Với VNI, chữ số sau âm tiết hợp lệ thành dấu ("lan2" → "làn")
 
 ### D39. Ủng hộ dự án
 
-- Dấu nhận ủng hộ tự nguyện qua GitHub Sponsors và qua chuyển khoản trong nước bằng mã VietQR cho người không có thẻ thanh toán quốc tế. Dấu vẫn miễn phí trọn vẹn (D6): không có bản trả phí, không khoá tính năng, không quảng cáo.
+- Dấu nhận ủng hộ tự nguyện qua GitHub Sponsors và qua chuyển khoản trong nước bằng mã VietQR cho người không có thẻ thanh toán quốc tế. Dấu vẫn hoàn toàn miễn phí (D6): không có bản trả phí, không khoá tính năng, không quảng cáo.
 - **Tiền ủng hộ đến tay người làm Dấu,** với tư cách cá nhân, như lời cảm ơn cho công sức. Một phần dùng cho chi phí của Dấu, trước hết là tài khoản Apple Developer Program (99 USD/năm) để ký Developer ID và notarize (D6). Trang web và app nói đúng điều này, không nói như thể tiền đến một nhóm hay tổ chức. Tài khoản Sponsors của `codefastlabs` và tài khoản ngân hàng nhận chuyển khoản là của người làm Dấu, người cũng lo phần thuế và pháp lý.
 - **Mục tiêu tài khoản Apple:** mục Góp sức ghi mục tiêu này cùng trạng thái "đang gây quỹ" hay "đã đủ, đăng ký ngày …", không ghi số tiền. Khoản đã chi ghi ở phần "đã chi" như mọi khoản khác.
 - **Người ủng hộ tự chọn số tiền.** Mã VietQR mang sẵn số tiền và nội dung người ủng hộ chọn, sinh ngay trên trình duyệt, không gọi dịch vụ ngoài (D45 (Trang web)). Không có số tiền nào được chọn sẵn.

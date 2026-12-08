@@ -37,7 +37,7 @@ Dấu là bộ gõ tiếng Việt miễn phí, mã nguồn mở (GPLv3), chỉ d
 - [D13](Decisions.md#d13-gạch-chân-là-đường-lui-cuối-cùng): Dấu thay chữ tại chỗ. Gạch chân chỉ có ở app mà người dùng tự bật.
 - [D15](Decisions.md#d15-cài-đặt-mặc-định): mặc định là Telex và đặt dấu kiểu mới.
 - [D30](Decisions.md#d30-kiểm-tra-chính-tả): từ đã sai chính tả thì Dấu ngừng biến đổi.
-- [D39](Decisions.md#d39-ủng-hộ-dự-án): Dấu nhận ủng hộ tự nguyện và vẫn miễn phí trọn vẹn.
+- [D39](Decisions.md#d39-ủng-hộ-dự-án): Dấu nhận ủng hộ tự nguyện và vẫn hoàn toàn miễn phí.
 
 Danh sách đầy đủ nằm ở [mục lục của `Decisions.md`](Decisions.md#mục-lục).
 

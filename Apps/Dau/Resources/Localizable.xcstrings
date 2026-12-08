@@ -1225,19 +1225,19 @@
         }
       }
     },
-    "Dấu never sends what you type off your Mac. The input method has no network access; only the updater connects, to download new versions. Open source under the GPLv3 license." : {
+    "Dấu never sends what you type off your Mac. The input method can’t go online; only the updater goes online, to download updates. Open source under the GPLv3 license." : {
       "comment" : "Privacy note at the bottom of the page. Wording fixed by docs/internal/UI.md (D8, N2): translate without adding or removing promises.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dấu never sends what you type off your Mac. The input method has no network access; only the updater connects, to download new versions. Open source under the GPLv3 license."
+            "value" : "Dấu never sends what you type off your Mac. The input method can’t go online; only the updater goes online, to download updates. Open source under the GPLv3 license."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dấu không gửi chữ bạn gõ ra khỏi máy. Bộ gõ không có quyền truy cập mạng; chỉ phần cập nhật kết nối để tải bản mới. Mã nguồn mở theo giấy phép GPLv3."
+            "value" : "Dấu không gửi chữ bạn gõ ra khỏi máy. Bộ gõ không có quyền vào Internet; chỉ phần cập nhật vào Internet để tải bản cập nhật. Mã nguồn mở theo giấy phép GPLv3."
           }
         }
       }
@@ -1305,7 +1305,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bộ gõ Dấu trên máy chưa dùng được: chưa chép được vào máy hoặc đã bị thay sau khi cài."
+            "value" : "Bộ gõ Dấu trên máy chưa dùng được: chưa sao chép được vào máy hoặc đã bị thay sau khi cài."
           }
         }
       }
@@ -2716,7 +2716,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Có lỗi khi chép hoặc đăng ký bộ gõ."
+            "value" : "Có lỗi khi sao chép hoặc đăng ký bộ gõ."
           }
         }
       }
@@ -2988,7 +2988,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bộ gõ chưa được chép vào máy."
+            "value" : "Bộ gõ chưa được sao chép vào máy."
           }
         }
       }
@@ -3809,19 +3809,19 @@
         }
       }
     },
-    "macOS asks because an input method receives every key you type. Dấu’s input method has no network access." : {
+    "macOS asks because an input method receives every key you type. Dấu’s input method can’t go online." : {
       "comment" : "Onboarding step 2 note.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS asks because an input method receives every key you type. Dấu’s input method has no network access."
+            "value" : "macOS asks because an input method receives every key you type. Dấu’s input method can’t go online."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS hỏi vì bộ gõ nhận mọi phím bạn gõ. Bộ gõ Dấu không có quyền dùng mạng."
+            "value" : "macOS hỏi vì bộ gõ nhận mọi phím bạn gõ. Bộ gõ Dấu không có quyền vào Internet."
           }
         }
       }
@@ -3855,7 +3855,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "macOS báo lỗi khi chép hoặc đăng ký bộ gõ."
+            "value" : "macOS báo lỗi khi sao chép hoặc đăng ký bộ gõ."
           }
         }
       }

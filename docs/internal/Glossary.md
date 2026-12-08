@@ -32,9 +32,9 @@ Bảng này cho người viết chuỗi giao diện và tài liệu tiếng Vi�
 | test suite, test case | bộ kiểm thử, bài kiểm thử | Đây là test của engine. Chữ người dùng đọc không viết "test". |
 | type twice | gõ hai lần | Chữ người dùng đọc không viết "gõ đúp"; tài liệu giữ tên của D26 (Gõ đúp phím dấu). |
 | go online | vào Internet | Không viết "truy cập mạng", "kết nối mạng" hay "dùng mạng". |
-| update | bản cập nhật | Đây là bản Dấu mới tải về để cài. "Bản mới" chỉ còn trong tên nút "Kiểm tra bản mới…" và trong cụm "bản mới nhất". |
+| update | bản cập nhật | Đây là bản Dấu mới tải về để cài. "Bản mới" chỉ còn trong nút "Kiểm tra bản mới…", công tắc "Tự động kiểm tra bản mới" và cụm "bản mới nhất". |
 | completely free | hoàn toàn miễn phí | Không viết "miễn phí trọn vẹn". |
-| copy | sao chép | Đây là chữ trong menu Sửa của macOS. Không viết "chép". |
+| copy | sao chép | Đây là chữ trong menu Sửa của macOS, dùng cho cả chép chữ lẫn chép tệp. Không viết "chép". |
 | Mac | máy Mac | Câu tiếng Việt không viết "Mac" trần. |
 | Dấu – Vietnamese | Dấu – Tiếng Việt | Đây là tên nguồn đầu vào. macOS chọn tên theo ngôn ngữ hệ thống (D41), nên trong câu tên này luôn là `%@` (`SystemUINames.dauInputSource`), không viết cứng. |
 | typing method | kiểu gõ | Các kiểu gõ là Telex, VNI và Simple Telex. |

@@ -184,7 +184,7 @@ struct OnboardingFlowTests {
         #expect(OnboardingFlow.describe(InputMethodInstallerError.invalidSignature).isEmpty == false)
         let other = OnboardingFlow.describe(CocoaError(.fileWriteNoPermission))
         #expect(other == "Something went wrong while copying or registering the input method.")
-        #expect(Catalog.text(other, "vi") == "Có lỗi khi chép hoặc đăng ký bộ gõ.")
+        #expect(Catalog.text(other, "vi") == "Có lỗi khi sao chép hoặc đăng ký bộ gõ.")
         #expect(InputMethodInstallerError.failed("swap errno 13").detail.contains("errno") == false)
     }
 

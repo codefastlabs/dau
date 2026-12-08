@@ -92,7 +92,7 @@ struct UpdatesSupportView: View {
                 Text("Support")
             } footer: {
                 // Wording fixed by docs/internal/UI.md (D8, N2).
-                Subtitle(Text("Dấu never sends what you type off your Mac. The input method has no network access; only the updater connects, to download new versions. Open source under the GPLv3 license."))
+                Subtitle(Text("Dấu never sends what you type off your Mac. The input method can’t go online; only the updater goes online, to download updates. Open source under the GPLv3 license."))
             }
         }
         .sheet(isPresented: $isReporting) {

@@ -474,7 +474,7 @@ struct EnableStep: View {
                     .font(.system(size: 13))
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(alignment: .center, spacing: 16) {
-                    Hint(Text("macOS asks because an input method receives every key you type. Dấu’s input method has no network access."))
+                    Hint(Text("macOS asks because an input method receives every key you type. Dấu’s input method can’t go online."))
                         .frame(maxWidth: .infinity, alignment: .leading)
                     AllowDialogIllustration()
                 }
