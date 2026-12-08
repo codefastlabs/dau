@@ -261,7 +261,7 @@ export const en = {
     skipped: {
       q: "Why no macros, auto-capitalization, or encoding conversion?",
       intro:
-        "Some of these already come with macOS and the rest would weigh the input method down, so Dấu leaves them out. If you’re used to them elsewhere, here’s what to use instead:",
+        "Some of these already come with macOS and the rest fall outside typing, so Dấu leaves them out. If you’re used to them elsewhere, here’s what to use instead:",
       items: [
         { term: "Macros:", text: "use Text Replacements… in System Settings › Keyboard." },
         {

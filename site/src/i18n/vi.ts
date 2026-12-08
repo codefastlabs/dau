@@ -259,7 +259,7 @@ export const vi = {
     skipped: {
       q: "Vì sao Dấu không có gõ tắt, viết hoa đầu câu hay chuyển mã?",
       intro:
-        "Một số việc macOS đã làm sẵn, số khác sẽ làm bộ gõ nặng thêm, nên Dấu không làm. Nếu bạn đã quen dùng chúng ở bộ gõ khác, đây là cách thay:",
+        "Một số việc macOS đã làm sẵn, số khác nằm ngoài việc gõ chữ, nên Dấu không làm. Nếu bạn đã quen dùng chúng ở bộ gõ khác, đây là cách thay:",
       items: [
         {
           term: "Gõ tắt (macro):",
