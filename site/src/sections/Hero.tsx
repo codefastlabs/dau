@@ -1,16 +1,18 @@
 import { track } from "#analytics/tracking";
+import { CopyButton } from "#components/CopyButton";
 import { DownloadButton } from "#components/DownloadButton";
 import { DownloadIcon } from "#components/Icons";
 import { downloadUrl, homebrewCask, offeredBuild } from "#data/site-data";
 import { format } from "#i18n/locale";
-import { releasesUrl, repositoryUrl } from "#links";
+import { homebrewCommand, releasesUrl, repositoryUrl } from "#links";
 import { TonePlacement } from "#models/TonePlacement";
 import type { SectionProps } from "#sections/context";
 import { formatMegabytes } from "#sections/formatting";
 
 /**
- * Brings the first-open steps into view while the browser downloads the file. The page moves with
- * scrollIntoView and replaceState, not a hash navigation, which would cancel the download.
+ * Brings the first-open steps into view, which a Homebrew install needs as much as a download.
+ * The page moves with scrollIntoView and replaceState, not a hash navigation, which would cancel
+ * a download in progress.
  */
 function showFirstOpen() {
   const steps = document.getElementById("first-open");
@@ -76,12 +78,23 @@ export function Hero({ locale, messages, pageUrl }: SectionProps) {
           <div className="flex flex-col gap-1.5">
             <span className="text-sm text-muted">{requirements}</span>
             {homebrewCask ? (
-              <a
-                href="#homebrew"
-                className="self-start text-sm font-semibold text-ink underline non-mac:hidden"
-              >
-                {d.homebrewTitle}
-              </a>
+              <div className="mt-1 box-border inline-flex max-w-full items-center gap-2 self-start rounded-full bg-ink/6 py-[3px] pr-[3px] pl-3 non-mac:hidden">
+                <code className="min-w-0 font-mono text-[13px] leading-normal wrap-anywhere text-ink">
+                  {homebrewCommand}
+                </code>
+                <CopyButton
+                  text={homebrewCommand}
+                  copiedMessage={d.homebrewCopied}
+                  ariaLabel={d.homebrewCopyLabel}
+                  onCopied={() => {
+                    track("homebrew_copy", { locale });
+                    showFirstOpen();
+                  }}
+                  className="box-border inline-flex h-[26px] flex-none cursor-pointer items-center rounded-full border-0 bg-ink/10 px-[11px] text-[13px] font-semibold text-ink"
+                >
+                  {d.homebrewCopy}
+                </CopyButton>
+              </div>
             ) : null}
           </div>
         </div>
