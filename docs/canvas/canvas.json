@@ -49,7 +49,7 @@
       "title": "Giáng sinh · Góp sức",
       "w": 1280,
       "x": 1360,
-      "y": 12487
+      "y": 12508
     },
     "ContributeNewYear.dc.html": {
       "expand": "fill",
@@ -58,7 +58,7 @@
       "title": "Tết Dương lịch · Góp sức",
       "w": 1280,
       "x": 2720,
-      "y": 12487
+      "y": 12508
     },
     "ContributeTet.dc.html": {
       "expand": "fill",
@@ -67,7 +67,7 @@
       "title": "Tết Nguyên đán · Góp sức",
       "w": 1280,
       "x": 4080,
-      "y": 12487
+      "y": 12508
     },
     "ContributeTetMobile.dc.html": {
       "expand": "fill",
@@ -386,7 +386,7 @@
       "title": "Góp sức",
       "w": 1280,
       "x": 0,
-      "y": 12487
+      "y": 12508
     },
     "WebsiteContributeMobile.dc.html": {
       "expand": "fill",
@@ -467,7 +467,7 @@
       "title": "Chân trang",
       "w": 1280,
       "x": 0,
-      "y": 15084
+      "y": 15105
     },
     "WebsiteFooterMobile.dc.html": {
       "expand": "fill",
@@ -642,7 +642,7 @@
     },
     "WebsiteDownloadTablet.dc.html": {
       "expand": "fill",
-      "h": 2137,
+      "h": 2158,
       "page": "website",
       "title": "Cửa sổ 820 px · Tải về",
       "w": 820,
@@ -750,7 +750,7 @@
       "expand": "fill",
       "h": 2134,
       "page": "website",
-      "title": "Lệnh đã chép · Tải về",
+      "title": "Lệnh đã sao chép · Tải về",
       "w": 1280,
       "x": 2260,
       "y": 10270
@@ -759,7 +759,7 @@
       "expand": "fill",
       "h": 2134,
       "page": "website",
-      "title": "Trình duyệt không cho chép · Tải về",
+      "title": "Trình duyệt không cho sao chép · Tải về",
       "w": 1280,
       "x": 3620,
       "y": 10270

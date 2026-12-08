@@ -23,6 +23,19 @@ Bảng này cho người viết chuỗi giao diện và tài liệu tiếng Vi�
 | beta / stable release | bản beta / bản chính thức | Bản chính thức là tệp của beta cuối (D7). |
 | busy Mac | máy đang bận | Đây là cách trang web và giao diện gọi lúc máy chạy nhiều việc. Câu tiếng Anh viết "on a busy Mac" hay "while the Mac is busy". Chữ người dùng đọc không dùng "chạy nặng" hay "tải nặng". |
 | heavy-load run | bài tải nặng | Đây là tên bài đo của D42 (Ngưỡng hiệu năng), chỉ dùng trong tài liệu. Hai điều kiện của bài đo là "dưới tải" và "lúc rảnh". |
+| replace in place | thay chữ tại chỗ | Đây là cách Dấu đưa chữ vào ứng dụng (D13). Nhãn ngắn và chú giải viết "thay tại chỗ". Không viết "sửa tại chỗ" hay "thay trực tiếp". |
+| commit | chốt | Đây là lúc từ đang gõ vào hẳn ứng dụng, chỉ có ở bộ gõ có sẵn của macOS và ở chế độ gạch chân. Không viết "xác nhận" hay "hoàn tất". |
+| key-simulating input method | bộ gõ giả lập phím | Đây là bộ gõ xoá chữ bằng phím ⌫ giả rồi gõ lại. Trang web và giao diện dùng tên này; tài liệu gọi theo cách nó làm là "bộ gõ chặn phím" (D14 (Onboarding)). Khi ý là loại bộ gõ này, câu không viết chung chung "bộ gõ khác". |
+| the built-in macOS input method | bộ gõ có sẵn của macOS | Không viết "bộ gõ mặc định" hay "bộ gõ hệ thống". |
+| types correctly / types wrong | gõ đúng / gõ sai | Đây là kết quả gõ trong một ứng dụng. Không viết "đo ra đúng" hay "chạy đúng". Câu tiếng Anh dùng "correctly", không dùng "right". |
+| test-typed | gõ thử | Đây là việc gõ trên ứng dụng thật. Khi nói về ứng dụng, câu không viết "đã đo" hay "đã thử". |
+| test suite, test case | bộ kiểm thử, bài kiểm thử | Đây là test của engine. Chữ người dùng đọc không viết "test". |
+| type twice | gõ hai lần | Chữ người dùng đọc không viết "gõ đúp"; tài liệu giữ tên của D26 (Gõ đúp phím dấu). |
+| go online | vào Internet | Không viết "truy cập mạng", "kết nối mạng" hay "dùng mạng". |
+| update | bản cập nhật | Đây là bản Dấu mới tải về để cài. "Bản mới" chỉ còn trong tên nút "Kiểm tra bản mới…" và trong cụm "bản mới nhất". |
+| completely free | hoàn toàn miễn phí | Không viết "miễn phí trọn vẹn". |
+| copy | sao chép | Đây là chữ trong menu Sửa của macOS. Không viết "chép". |
+| Mac | máy Mac | Câu tiếng Việt không viết "Mac" trần. |
 | Dấu – Vietnamese | Dấu – Tiếng Việt | Đây là tên nguồn đầu vào. macOS chọn tên theo ngôn ngữ hệ thống (D41), nên trong câu tên này luôn là `%@` (`SystemUINames.dauInputSource`), không viết cứng. |
 | typing method | kiểu gõ | Các kiểu gõ là Telex, VNI và Simple Telex. |
 | Simple Telex | Telex đơn giản | Xem D29 (Telex đơn giản). |

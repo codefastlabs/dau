@@ -40,7 +40,7 @@ export const en = {
     eyebrowSuffix: " · Open source",
     title: "Type, and every mark falls into place",
     subtitle:
-      "Dấu places each mark right in the word you just typed, with no underline and no deleting and retyping. Type fast or on a busy Mac, and the text still comes out right in Safari, Chrome and VS Code. Telex or VNI, type the way your hands already know.",
+      "Dấu places each mark right in the word you just typed, with no underline and no deleting and retyping. Type fast or on a busy Mac, and the text still comes out correct in Safari, Chrome and VS Code. Telex or VNI, type the way your hands already know.",
     download: "Download",
     source: "View Source Code",
     requirements: "Free · Dấu {version} · {size}",
@@ -79,7 +79,7 @@ export const en = {
     busyValue: "under {ms} ms",
     busyPlaceholder: "[Busy-Mac measurement]",
     busyText:
-      "is how long Dấu takes to handle 99% of the keys that change text, measured while the Mac is busy. For comparison, a 60 Hz screen redraws once every {frame} ms. In every run in {apps}, the text came out right.",
+      "is how long Dấu takes to handle 99% of the keys that change text, measured while the Mac is busy. For comparison, a 60 Hz screen redraws once every {frame} ms. In every run in {apps}, the text came out correct.",
     busyConditions:
       "Measured {date} on an {machine}, {build} build. The measurement uses this build because the release build records nothing per key.",
     scaleDau: "Dấu handles 99% of the keys that change text",
@@ -205,16 +205,16 @@ export const en = {
     titleTail: " comes with a measurement",
     lead: "Every change to the code has to pass the typing-rules test suite. Before each release, Dấu is also typed on in Safari, Chrome, and VS Code while the Mac is busy. Every number below comes with how it was measured.",
     appCountText:
-      "apps tested: {verified} type right, {suggested} are better with underline, {unverified} not passing yet.",
+      "apps test-typed: {verified} type correctly, {suggested} are better with underline, {unverified} not passing yet.",
     appCountLink: "See the compatibility list",
     barLabel:
-      "{total} apps measured: {verified} typing right when replacing in place, {suggested} with underline suggested, {unverified} not passing yet.",
-    verifiedLegendTitle: "Right when replacing in place",
+      "{total} apps test-typed: {verified} typing correctly when replacing in place, {suggested} with underline suggested, {unverified} not passing yet.",
+    verifiedLegendTitle: "Correct when replacing in place",
     verifiedLegendText:
-      "Replacing in place types right, so no underline is needed. The app names are in the “Why Dấu” section.",
+      "Replacing in place types correctly, so no underline is needed. The app names are in the “Why Dấu” section.",
     suggestedLegendTitle: "Underline suggested",
     suggestedLegendText:
-      "In {apps}, replacing in place still types wrong but underlining types right, so Dấu labels them “Suggested”.",
+      "In {apps}, replacing in place still types wrong but underlining types correctly, so Dấu labels them “Suggested”.",
     unverifiedLegendTitle: "Not passing yet",
     unverifiedReasons: {
       "Google Docs": "replacing in place still types wrong.",
@@ -236,7 +236,7 @@ export const en = {
     },
     data: {
       q: "Does Dấu collect what I type?",
-      a: "No. macOS keeps the Dấu input method off the network, so what you type can’t leave your Mac. The Dấu app connects only to check for updates and sends no usage data. A problem report leaves your Mac only when you open and send it yourself.",
+      a: "No. The Dấu input method has no permission to go online: macOS blocks every connection it tries, so what you type can’t leave your Mac. The Dấu app goes online only to check for and download updates. Dấu sends no usage data. A problem report leaves your Mac only when you open and send it yourself.",
     },
     permissions: {
       q: "Does it need permissions?",
@@ -252,11 +252,11 @@ export const en = {
         "The built-in one puts the word you’re typing into the app underlined, and makes it final only when you press Space. Dấu changes letters in place, so the text is final as you type, with no underline. The section ",
       aLink: "One word, “Việt”, three ways in",
       aAfter: " compares all three on the same word.",
-      verified: "Tested and typing correctly in {count} apps (macOS {macOS}): {apps}.",
+      verified: "Test-typed and typing correctly in {count} apps on macOS {macOS}: {apps}.",
     },
     switching: {
       q: "I use another input method. How do I switch?",
-      a: "Install Dấu as usual. Another input method that is running can take your keys before Dấu does, and the text comes out wrong. When you first open Dấu, it detects such an input method and shows how to turn it off. One that is installed but not running has no effect.",
+      a: "Install Dấu as usual. A key-simulating input method that is running can take your keys before Dấu does, and the text comes out wrong. When you first open Dấu, it detects such an input method and shows how to turn it off. One that is installed but not running, or the built-in macOS input method, has no effect.",
     },
     skipped: {
       q: "Why no macros, auto-capitalization, or encoding conversion?",
@@ -301,8 +301,8 @@ export const en = {
     sizeValue: "{size} MB",
     requirements: "For macOS 14 or later. Tested on macOS 27 (Apple silicon) and macOS 15 (Intel).",
     betaFirst:
-      "This is the first beta of Dấu {version}. Each time you open Dấu, it checks for a new build, at most once a day, and asks you before installing it. The stable release comes later.",
-    beta: "This is beta {beta} of Dấu {version}. Each time you open Dấu, it checks for a new build, at most once a day, and asks you before installing it. The stable release comes later.",
+      "This is the first beta of Dấu {version}. Each time you open Dấu, it checks for updates, at most once a day, and asks you before installing it. The stable release comes later.",
+    beta: "This is beta {beta} of Dấu {version}. Each time you open Dấu, it checks for updates, at most once a day, and asks you before installing it. The stable release comes later.",
     dmg: "Download (.dmg)",
     history: "Version History",
     homebrewTitle: "Or install with Homebrew",

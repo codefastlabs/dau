@@ -26,14 +26,14 @@ export const vi = {
     download: "Tải về",
   },
   copyButton: {
-    copied: "Đã chép",
+    copied: "Đã sao chép",
     manual: "Bấm ⌘C",
     manualMessage: "Đã chọn sẵn lệnh. Bấm ⌘C để sao chép.",
   },
   copyLink: {
     label: "Sao chép liên kết",
     copied: "Đã sao chép liên kết",
-    macOnly: "Dấu chỉ chạy trên Mac. Mở lại trang này trên máy Mac để tải về.",
+    macOnly: "Dấu chỉ chạy trên máy Mac. Mở lại trang này trên máy Mac để tải về.",
   },
   hero: {
     eyebrow: "Bộ gõ tiếng Việt cho macOS",
@@ -205,10 +205,10 @@ export const vi = {
     titleTail: " mách có chứng",
     lead: "Mỗi thay đổi trong mã phải qua bộ kiểm thử quy tắc gõ. Trước mỗi bản phát hành, Dấu còn gõ thử trong Safari, Chrome và VS Code lúc máy đang bận. Con số nào dưới đây cũng ghi kèm điều kiện đo.",
     appCountText:
-      "ứng dụng đã thử: {verified} gõ đúng, {suggested} nên bật gạch chân, {unverified} chưa đạt.",
+      "ứng dụng đã gõ thử: {verified} gõ đúng, {suggested} nên bật gạch chân, {unverified} chưa đạt.",
     appCountLink: "Xem danh sách tương thích",
     barLabel:
-      "{total} ứng dụng đã đo: {verified} gõ đúng khi thay tại chỗ, {suggested} đề xuất gạch chân, {unverified} chưa đạt.",
+      "{total} ứng dụng đã gõ thử: {verified} gõ đúng khi thay tại chỗ, {suggested} đề xuất gạch chân, {unverified} chưa đạt.",
     verifiedLegendTitle: "Gõ đúng khi thay tại chỗ",
     verifiedLegendText:
       "Thay tại chỗ gõ đúng nên không cần gạch chân. Tên các ứng dụng nằm ở mục “Vì sao có Dấu”.",
@@ -235,7 +235,7 @@ export const vi = {
     },
     data: {
       q: "Dấu có thu thập những gì tôi gõ không?",
-      a: "Không. macOS không cho bộ gõ Dấu truy cập mạng, nên chữ bạn gõ không thể ra khỏi máy. Ứng dụng Dấu chỉ kết nối mạng để kiểm tra bản cập nhật và không gửi số liệu sử dụng nào. Báo lỗi chỉ rời máy khi chính bạn mở và gửi nó.",
+      a: "Không. Bộ gõ Dấu không có quyền vào Internet: macOS chặn mọi kết nối của nó, nên chữ bạn gõ không ra khỏi máy. Ứng dụng Dấu chỉ vào Internet để kiểm tra và tải bản cập nhật. Dấu không gửi số liệu sử dụng nào. Báo lỗi chỉ rời máy khi chính bạn mở và gửi nó.",
     },
     permissions: {
       q: "Có cần cấp quyền gì không?",
@@ -250,11 +250,11 @@ export const vi = {
         "Bộ gõ có sẵn đưa từ đang gõ vào ứng dụng kèm nét gạch chân, tới khi bạn gõ dấu cách mới chốt. Dấu thay chữ ngay tại chỗ, nên chữ chốt ngay khi bạn gõ, không có nét gạch chân. Mục ",
       aLink: "Một chữ “Việt”, ba lối vào",
       aAfter: " so ba cách này trên cùng một chữ.",
-      verified: "Đã thử và gõ đúng trong {count} ứng dụng (macOS {macOS}): {apps}.",
+      verified: "Đã gõ thử và gõ đúng trong {count} ứng dụng trên macOS {macOS}: {apps}.",
     },
     switching: {
       q: "Tôi đang dùng bộ gõ khác, chuyển sang thế nào?",
-      a: "Bạn cứ cài Dấu như bình thường. Một bộ gõ khác đang chạy có thể nhận phím trước Dấu, làm chữ ra sai. Lần đầu mở, Dấu phát hiện bộ gõ như vậy và hướng dẫn bạn tắt nó. Bộ gõ đã cài mà không chạy thì không ảnh hưởng gì.",
+      a: "Bạn cứ cài Dấu như bình thường. Một bộ gõ giả lập phím đang chạy có thể nhận phím trước Dấu, làm chữ ra sai. Lần đầu mở, Dấu phát hiện bộ gõ như vậy và hướng dẫn bạn tắt nó. Bộ gõ đã cài mà không chạy, hay bộ gõ có sẵn của macOS, thì không ảnh hưởng gì.",
     },
     skipped: {
       q: "Vì sao Dấu không có gõ tắt, viết hoa đầu câu hay chuyển mã?",
@@ -306,8 +306,8 @@ export const vi = {
     requirements:
       "Dành cho macOS 14 trở lên. Đã gõ thử trên macOS 27 (Apple silicon) và macOS 15 (Intel).",
     betaFirst:
-      "Đây là bản beta đầu tiên của Dấu {version}. Mỗi khi bạn mở Dấu, Dấu kiểm tra bản mới, nhiều nhất mỗi ngày một lần, và hỏi ý bạn trước khi cài. Bản chính thức sẽ đến sau.",
-    beta: "Đây là bản beta thứ {beta} của Dấu {version}. Mỗi khi bạn mở Dấu, Dấu kiểm tra bản mới, nhiều nhất mỗi ngày một lần, và hỏi ý bạn trước khi cài. Bản chính thức sẽ đến sau.",
+      "Đây là bản beta đầu tiên của Dấu {version}. Mỗi khi bạn mở Dấu, Dấu kiểm tra bản cập nhật, nhiều nhất mỗi ngày một lần, và hỏi ý bạn trước khi cài. Bản chính thức sẽ đến sau.",
+    beta: "Đây là bản beta thứ {beta} của Dấu {version}. Mỗi khi bạn mở Dấu, Dấu kiểm tra bản cập nhật, nhiều nhất mỗi ngày một lần, và hỏi ý bạn trước khi cài. Bản chính thức sẽ đến sau.",
     dmg: "Tải về (.dmg)",
     history: "Lịch sử phiên bản",
     homebrewTitle: "Hoặc cài bằng Homebrew",
@@ -362,9 +362,9 @@ export const vi = {
     },
     firstOpenHomebrew:
       "Bản cài bằng Homebrew cũng là bản này, nên lần mở đầu cũng cần ba bước trên.",
-    otherDeviceBefore: "Đang xem trên điện thoại hay máy Windows? Dấu chỉ chạy trên Mac. Hãy ",
+    otherDeviceBefore: "Đang xem trên điện thoại hay máy Windows? Dấu chỉ chạy trên máy Mac. Hãy ",
     otherDeviceLink: "sao chép liên kết",
-    otherDeviceAfter: " để mở lại trên Mac.",
+    otherDeviceAfter: " để mở lại trên máy Mac.",
   },
   contribute: {
     eyebrow: "Góp sức",
