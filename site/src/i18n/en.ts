@@ -7,7 +7,7 @@ export const en = {
   head: {
     title: "Dấu – Vietnamese input method for macOS",
     description:
-      "Type, and every mark falls into place. Dấu places each mark right in the word you just typed: no underline waiting to commit, no deleting and retyping. Free and open source.",
+      "Type, and every mark falls into place. Dấu places each mark right in the word you just typed, with no underline and no deleting and retyping. Free and open source.",
     ogLocale: "en_US",
     ogImage: "/og-image-en.png",
     ogImageAlt: "Dấu – Vietnamese input method for macOS",
@@ -35,11 +35,10 @@ export const en = {
     eyebrowSuffix: " · Open source",
     title: "Type, and every mark falls into place",
     subtitle:
-      "No underline waiting to commit by default, no deleting and retyping. Dấu places each mark right in the word you just typed; type in bursts or on a busy Mac, and the text still comes out right in Safari, Chrome and VS Code. Telex or VNI, type the way your hands already know.",
+      "Dấu places each mark right in the word you just typed, with no underline and no deleting and retyping. Type fast or on a busy Mac, and the text still comes out right in Safari, Chrome and VS Code. Telex or VNI, type the way your hands already know.",
     download: "Download",
     source: "View Source Code",
-    requirements:
-      "Free · Dấu {version} · {size} · macOS 14 or later, tested on macOS 27 (Apple silicon) and macOS 15 (Intel)",
+    requirements: "Free · Dấu {version} · {size}",
     windowTitle: "Notes",
     lastKey: "Last key",
     illustration: "Illustration: typing {keys1} gives {text1}, then typing {keys2} gives {text2}",

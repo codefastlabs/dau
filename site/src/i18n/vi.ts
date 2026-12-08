@@ -7,7 +7,7 @@ export const vi = {
   head: {
     title: "Dấu – Bộ gõ tiếng Việt cho macOS",
     description:
-      "Gõ đến đâu, dấu về đến đó. Dấu đặt dấu ngay vào chữ bạn vừa gõ, không gạch chân chờ chốt, không xoá đi gõ lại. Miễn phí, mã nguồn mở.",
+      "Gõ đến đâu, dấu về đến đó. Dấu đặt dấu ngay vào chữ bạn vừa gõ, không gạch chân, không xoá đi gõ lại. Miễn phí, mã nguồn mở.",
     ogLocale: "vi_VN",
     ogImage: "/og-image.png",
     ogImageAlt: "Dấu – Bộ gõ tiếng Việt cho macOS",
@@ -35,11 +35,10 @@ export const vi = {
     eyebrowSuffix: " · Mã nguồn mở",
     title: "Gõ đến đâu, dấu về đến đó",
     subtitle:
-      "Mặc định không gạch chân chờ chốt, không xoá đi gõ lại. Dấu đặt dấu ngay vào chữ bạn vừa gõ; gõ dồn hay máy bận, chữ vẫn đâu ra đấy trong Safari, Chrome và VS Code. Telex hay VNI, tay quen thế nào cứ gõ thế ấy.",
+      "Dấu đặt dấu ngay vào chữ bạn vừa gõ, không gạch chân, không xoá đi gõ lại. Gõ nhanh hay máy đang bận, chữ vẫn đâu ra đấy trong Safari, Chrome và VS Code. Telex hay VNI, tay quen thế nào cứ gõ thế ấy.",
     download: "Tải về",
     source: "Xem mã nguồn",
-    requirements:
-      "Miễn phí · Dấu {version} · {size} · macOS 14 trở lên, đã gõ thử trên macOS 27 (Apple silicon) và macOS 15 (Intel)",
+    requirements: "Miễn phí · Dấu {version} · {size}",
     windowTitle: "Ghi chú",
     lastKey: "Phím vừa gõ",
     illustration: "Minh hoạ: gõ {keys1} ra {text1}, rồi gõ {keys2} ra {text2}",
