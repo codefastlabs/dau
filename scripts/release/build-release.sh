@@ -1,10 +1,9 @@
 #!/bin/zsh
-# Builds a beta of the official Dấu release: archive, signature, DMG, appcast (D6, D7); with Developer ID also export, notarize, staple.
+# Builds a beta of the official Dấu release: archive, Developer ID export, notarize, staple, DMG, appcast (D6, D7).
 # Side effects: builds; with --layout: takes the screen
 # One path from source to DMG, the same on CI and on a development Mac. Without the signing
 # secrets it still runs to the DMG ("unsigned" build) and says which steps it skipped.
-# The release signs with one identity at a time (D6): the Personal Team's Apple Development
-# certificate (not notarized) until the notary variables below are set, then Developer ID.
+# The release is always signed with Developer ID and notarized (D6).
 #
 # A stable tag (vX.Y.Z) is NOT built: the stable release is the binary of the last beta, unchanged
 # (D7). The script refuses it and points to promote-release.sh, which copies the beta's assets;
@@ -37,10 +36,8 @@
 #     --out           output directory (default build/release; wiped first, must be inside build/).
 #
 # Mode, from the variables below (an empty variable counts as unset):
-#   unsigned          none is set (or --unsigned).
-#   signed, Personal  the first three are set, no notary variable: Apple Development certificate of the
-#                     team, taken from the archive; the DMG is left unsigned and not notarized (D6).
-#   signed, Developer ID  all six are set: exported with Developer ID, notarized and stapled.
+#   unsigned    none is set (or --unsigned).
+#   signed      all six are set: exported with Developer ID, notarized and stapled.
 # Any other set is an error, so a mistyped secret never ships a build signed differently from the plan.
 #   DAU_TEAM_ID                 Team ID of the signing certificate
 #   DAU_SPARKLE_PUBLIC_KEY      public EdDSA key (from Sparkle's generate_keys), goes into Info.plist
@@ -49,9 +46,8 @@
 #   DAU_NOTARY_KEY              App Store Connect API key (the .p8 text)
 #   DAU_NOTARY_KEY_ID           its key ID
 #   DAU_NOTARY_ISSUER_ID        its issuer ID
-# The certificate with its private key (Apple Development, or Developer ID Application for the
-# Developer ID mode) must be in a keychain on the search list (the CI workflow imports it from
-# DAU_SIGNING_P12). The Apple Development one is matched on the Organizational Unit of its subject.
+# The Developer ID Application certificate with its private key must be in a keychain on the
+# search list (the CI workflow imports it from DAU_SIGNING_P12); it is matched on the Team ID.
 # The notary key is written to a 0600 file in $TMPDIR for notarytool, which only takes a path,
 # and deleted when the script ends.
 #
@@ -60,8 +56,7 @@
 # It is for checking the pipeline, not for giving to users: with no Team ID the App Group is
 # refused, so the input method and the app cannot share settings. The DMG is named
 # *-dev-unsigned.dmg and no appcast is made. Skipped there: signature, notarize, staple, DMG
-# signature, appcast. Signed Personal mode skips only the export, the DMG signature, notarize and
-# staple.
+# signature, appcast.
 #
 # Output in --out: dau-<version>.dmg (signed) or dau-<version>-dev-unsigned.dmg,
 # dau-<version>.dSYMs.zip, checksums.json (origin/main's site/src/data/checksums.json, "{}" without
@@ -69,8 +64,8 @@
 # appcast), appcast/appcast.xml (signed only: origin/main's site/appcast.xml with this release
 # added as a NEW item tagged <sparkle:channel>beta</sparkle:channel>, D7: an item without the tag
 # is a stable release every channel sees; publishing it is a separate act,
-# docs/internal/Releasing.md), release-notes.md (signed only: compose-notes.sh --markdown, from
-# notes/<version>.md and release-notes-template.md, without the Gatekeeper part when notarized; the
+# docs/internal/Releasing.md), release-notes.md (signed only: compose-notes.sh --markdown --notarized,
+# from notes/<version>.md and release-notes-template.md, without the Gatekeeper part; the
 # same notes go into the new appcast item as its <description>), summary.txt; with $GITHUB_OUTPUT set also dmg, dsyms,
 # checksums, appcast, notes, display (X.Y.Z), label ("X.Y.Z beta N") and signed.
 # Terminal output: one phase per step (scripts/README.md, "Bảng các bước"); a step this mode skips
@@ -144,13 +139,12 @@ notary_vars=(DAU_NOTARY_KEY DAU_NOTARY_KEY_ID DAU_NOTARY_ISSUER_ID)
 set_core=() missing_core=() set_notary=() missing_notary=()
 for v in $core_vars; do if [[ -n ${(P)v-} ]]; then set_core+=$v; else missing_core+=$v; fi; done
 for v in $notary_vars; do if [[ -n ${(P)v-} ]]; then set_notary+=$v; else missing_notary+=$v; fi; done
-signed=0 developer_id=0
+signed=0
 if (( ! force_unsigned && ${#set_core} + ${#set_notary} > 0 )); then
-  (( ${#missing_core} == 0 )) || log_die "Có ${(j:, :)set_core} ${(j:, :)set_notary} nhưng thiếu ${(j:, :)missing_core}: cấu hình dở dang. Đặt đủ hoặc dùng --unsigned."
-  (( ${#set_notary} == 0 || ${#missing_notary} == 0 )) \
-    || log_die "Có ${(j:, :)set_notary} nhưng thiếu ${(j:, :)missing_notary}: notarize cần đủ ba biến. Đặt đủ, bỏ cả ba (ký Personal Team, không notarize) hoặc dùng --unsigned."
+  have=($set_core $set_notary) missing=($missing_core $missing_notary)
+  (( ${#missing} == 0 )) \
+    || log_die "Có ${(j:, :)have} nhưng thiếu ${(j:, :)missing}: bản phát hành ký Developer ID cần đủ cả sáu biến. Đặt đủ, bỏ cả sáu hoặc dùng --unsigned."
   signed=1
-  (( ${#set_notary} )) && developer_id=1
 fi
 if (( signed )) && [[ -z $display ]]; then
   log_die 2 "Bản ký cần --tag vX.Y.Z-beta.N: tag đặt số phiên bản và địa chỉ tải trong appcast."
@@ -160,10 +154,9 @@ fi
 if (( signed )) && ! appcast_is_ed25519_public_key "$DAU_SPARKLE_PUBLIC_KEY"; then
   log_die "DAU_SPARKLE_PUBLIC_KEY không phải khoá công khai Ed25519 (base64 của 32 byte). Nạp lại bằng \$B/generate_keys -p (docs/internal/Releasing.md, \"Việc của người phát hành\")."
 fi
-if (( developer_id )); then mode="ký Developer ID (Team $DAU_TEAM_ID), notarize, appcast"
-elif (( signed )); then mode="ký Apple Development của Personal Team $DAU_TEAM_ID, không notarize, appcast"
+if (( signed )); then mode="ký Developer ID (Team $DAU_TEAM_ID), notarize, appcast"
 else mode="KHÔNG KÝ: bản phát triển (D7), chỉ để kiểm quy trình"; fi
-log_plan Cổng Archive Xuất "Ký lại" Notarize "Kiểm app" DMG "Ký DMG" "Kiểm DMG" dSYM Appcast "Ghi chú" Checksum
+log_plan Cổng Archive Xuất Notarize "Kiểm app" DMG "Ký DMG" "Kiểm DMG" dSYM Appcast "Ghi chú" Checksum
 log_title "phát hành ${label:-${display:-dev}}" "build $build_number · $(git -C "$DAU_ROOT" rev-parse --short=7 HEAD) · $mode"
 skipped=()
 # The live view has the mode in its title.
@@ -212,15 +205,11 @@ else
   log_phase_ok "tag là HEAD · trên origin/main · Test đạt · chưa phát hành · appcast mới nhất"
 fi
 signing_id=""
-if (( developer_id )); then
+if (( signed )); then
   # find-identity lists a revoked certificate too (CSSMERR_*): drop those, match the Team ID.
   signing_id=$(security find-identity -v -p codesigning | grep "Developer ID Application" | grep "($DAU_TEAM_ID)" | grep -v CSSMERR | head -1 | awk '{print $2}') || true
   [[ -n $signing_id ]] || log_die "Không thấy chứng chỉ \"Developer ID Application\" của Team $DAU_TEAM_ID (còn hạn) trong keychain."
-elif (( signed )); then
-  signing_id=$(dau_team_signing_identity "$DAU_TEAM_ID") \
-    || log_die "Không thấy chứng chỉ \"Apple Development\" của Team $DAU_TEAM_ID (còn hạn, chưa bị thu hồi) trong keychain."
 fi
-
 
 # --- archive -----------------------------------------------------------------
 rm -rf "$out"; mkdir -p "$out"
@@ -264,10 +253,8 @@ app=$archive/Products/Applications/Dau.app
 log_phase_ok "Release universal · DAU_OFFICIAL=$official"
 
 # --- export (Developer ID) ---------------------------------------------------
-# The Personal Team build is taken from the archive: Xcode already signed it with the Apple
-# Development identity, and -exportArchive has no method for that certificate that keeps it.
 log_phase Xuất "Developer ID"
-if (( developer_id )); then
+if (( signed )); then
   cat > "$out/ExportOptions.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -284,31 +271,8 @@ PLIST
   [[ -d $app ]] || log_die "Xuất archive không ra Dau.app."
   log_phase_ok "Dau.app ký Developer ID"
 else
-  (( signed )) && skipped+=("xuất Developer ID (app lấy từ archive, ký Apple Development)") \
-    || skipped+=("xuất và ký Developer ID (app ký tạm ad hoc)")
-  (( signed )) && log_phase_skip "Personal Team: app lấy từ archive" || log_phase_skip "bản không ký: app ký tạm ad hoc"
-fi
-
-# --- re-sign Sparkle (Personal Team) -------------------------------------------
-# Xcode signs Sparkle.framework but leaves the code nested in it with the signature Sparkle ships
-# (ad hoc); -exportArchive would re-sign it. Under the hardened runtime the app only loads
-# Sparkle when both carry one Team ID, so the nested code is signed inside-out here, then the
-# app again, because its seal covers the framework. The entitlements of each item are kept.
-resign_sparkle() { # app identity
-  local app=$1 identity=$2 framework item
-  framework=$app/Contents/Frameworks/Sparkle.framework
-  for item in $framework/Versions/B/XPCServices/*.xpc(N) $framework/Versions/B/Autoupdate $framework/Versions/B/Updater.app $framework "$app"; do
-    codesign --force --sign "$identity" --timestamp --options runtime --preserve-metadata=entitlements "$item"
-  done
-}
-log_phase "Ký lại" "Sparkle và Dau.app"
-if (( signed && ! developer_id )); then
-  live_quiet resign_sparkle "$app" "$signing_id"
-  log_phase_ok "Sparkle và Dau.app · Apple Development"
-elif (( developer_id )); then
-  log_phase_skip "bản Developer ID: -exportArchive đã ký lại Sparkle"
-else
-  log_phase_skip "bản không ký"
+  skipped+=("xuất và ký Developer ID (app ký tạm ad hoc)")
+  log_phase_skip "bản không ký: app ký tạm ad hoc"
 fi
 
 # --- notarize ----------------------------------------------------------------
@@ -330,7 +294,7 @@ notarize() { # file: submit, wait, fail unless Accepted (the log of a rejection 
     log_die "Apple không chấp nhận ${file:t} (notarize, trạng thái '${nstatus}')."
   fi
 }
-if (( developer_id )); then
+if (( signed )); then
   notary_key_file=$(mktemp "${${TMPDIR:-/tmp}%/}/dau-notary.XXXXXX")
   chmod 600 "$notary_key_file"
   print -r -- "$DAU_NOTARY_KEY" > "$notary_key_file"
@@ -343,13 +307,12 @@ if (( developer_id )); then
 else
   skipped+=("notarize và staple Dau.app")
   log_phase Notarize
-  (( signed )) && log_phase_skip "Personal Team không notarize (D6)" || log_phase_skip "bản không ký"
+  log_phase_skip "bản không ký"
 fi
 
 # --- check the app -----------------------------------------------------------
 check=("$DAU_ROOT/scripts/release/check-build.sh" "$app" --archive "$archive")
 (( signed )) && check+=(--feed "$official_feed" --signed --team "$DAU_TEAM_ID")
-(( developer_id )) && check+=(--developer-id)
 log_phase "Kiểm app" "check-build.sh"
 # check-build.sh reads the public key from the environment (empty for an unsigned build).
 export DAU_SPARKLE_PUBLIC_KEY=${DAU_SPARKLE_PUBLIC_KEY-}
@@ -401,16 +364,11 @@ dmg_parts=("Dau.app + Applications" "$(du -h "$dmg" | cut -f1 | tr -d ' ')")
 log_phase_ok "$dmg_name · ${(j: · :)dmg_parts}"
 
 log_phase "Ký DMG" "ký, notarize, staple"
-if (( developer_id )); then
+if (( signed )); then
   live_quiet codesign --force --sign "$signing_id" --timestamp "$dmg"
   notarize "$dmg"
   live_quiet xcrun stapler staple "$dmg" >/dev/null
   log_phase_ok "DMG đã ký, notarize và staple"
-elif (( signed )); then
-  # A DMG signed but not notarized gets its own Gatekeeper block before it mounts; the same
-  # image unsigned mounts at once (docs/internal/Releasing.md, "Chế độ ký"). The app inside is signed.
-  skipped+=("ký, notarize và staple DMG (DMG ký mà không notarize bị Gatekeeper chặn thêm một lần; app bên trong vẫn ký)")
-  log_phase_skip "DMG ký mà không notarize bị Gatekeeper chặn thêm một lần"
 else
   skipped+=("ký, notarize và staple DMG")
   log_phase_skip "bản không ký"
@@ -434,14 +392,9 @@ if [[ $laid_out == yes ]]; then
 fi
 dmg_check=("$DAU_ROOT/scripts/release/check-build.sh" "$mnt/Dau.app")
 (( signed )) && dmg_check+=(--feed "$official_feed" --signed --team "$DAU_TEAM_ID")
-(( developer_id )) && dmg_check+=(--developer-id)
 live_quiet "${dmg_check[@]}" || log_die "App trong DMG không đạt kiểm tra."
 dmg_checks+=("app đạt check-build.sh")
-if (( signed && ! developer_id )); then
-  [[ $(codesign -dvv "$dmg" 2>&1) == *"not signed at all"* ]] || log_die "DMG của bản Personal Team phải không ký (Gatekeeper chặn DMG ký mà không notarize)."
-  dmg_checks+=("DMG không ký, đúng với bản không notarize")
-fi
-if (( developer_id )); then
+if (( signed )); then
   codesign --verify --strict "$dmg" || log_die "Chữ ký DMG không hợp lệ."
   [[ $(codesign -dvv "$dmg" 2>&1) == *"TeamIdentifier=$DAU_TEAM_ID"$'\n'* ]] || log_die "DMG không ký bằng Team $DAU_TEAM_ID."
   dmg_checks+=("chữ ký hợp lệ, Team $DAU_TEAM_ID")
@@ -515,7 +468,7 @@ notes=""
 log_phase "Ghi chú" "release-notes.md"
 if (( signed )); then
   notes=$out/release-notes.md
-  "$DAU_ROOT/scripts/release/compose-notes.sh" "$tag" --markdown $( (( developer_id )) && print -- --notarized ) > "$notes"
+  "$DAU_ROOT/scripts/release/compose-notes.sh" "$tag" --markdown --notarized > "$notes"
   log_phase_ok "${notes#$DAU_ROOT/}"
 else
   log_phase_skip "bản không ký không có ghi chú phát hành"
@@ -538,7 +491,7 @@ log_phase_ok "checksums.json: build $build_number = ${dmg_sha256[1,16]}…"
 
 # --- summary -----------------------------------------------------------------
 {
-  print -r -- "Dấu ${label:-${display:-dev}} (hiển thị ${display:-dev}, build $build_number), chế độ: $( (( developer_id )) && print "ký Developer ID, notarize" || { (( signed )) && print "ký Apple Development (Personal Team), không notarize" || print "không ký" } )"
+  print -r -- "Dấu ${label:-${display:-dev}} (hiển thị ${display:-dev}, build $build_number), chế độ: $( (( signed )) && print "ký Developer ID, notarize" || print "không ký" )"
   print -r -- "DMG: $dmg_name"
   print -r -- "SHA-256 của DMG: $dmg_sha256"
   print -r -- "Bố cục cửa sổ DMG: $laid_out"

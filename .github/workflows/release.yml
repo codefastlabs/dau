@@ -9,12 +9,10 @@
 #   the last beta on the same commit and makes a DRAFT release from them, same binary, same
 #   notarization ticket; the appcast.xml asset is the published appcast with the channel tag
 #   removed from that beta's item, no new item (D7).
-# With the signing secrets the build is signed (D6): with the Personal Team's Apple Development
-# certificate and not notarized while the notary secrets are absent, with Developer ID and
-# notarized once they are set; the appcast is signed either way. Without the secrets it builds a
-# development build (D7), unsigned and not for users, and makes NO release: the
-# *-dev-unsigned.dmg is only an artifact of the run (7 days),
-# so nothing unsigned ever sits in the Releases list, one click from public.
+# With the signing secrets the build is signed with Developer ID and notarized (D6), and the appcast
+# is signed. Without them it builds a development build (D7), unsigned and not for users, and makes
+# NO release: the *-dev-unsigned.dmg is only an artifact of the run (7 days), so nothing unsigned ever sits in
+# the Releases list, one click from public.
 name: Release
 
 on:
@@ -100,7 +98,6 @@ jobs:
           DAU_TEAM_ID: ${{ secrets.DAU_TEAM_ID }}
           DAU_SPARKLE_PUBLIC_KEY: ${{ secrets.DAU_SPARKLE_PUBLIC_KEY }}
           DAU_SPARKLE_PRIVATE_KEY: ${{ secrets.DAU_SPARKLE_PRIVATE_KEY }}
-          # The notary secrets are empty until the switch to Developer ID; the script treats empty as unset.
           DAU_NOTARY_KEY: ${{ secrets.DAU_NOTARY_KEY }}
           DAU_NOTARY_KEY_ID: ${{ secrets.DAU_NOTARY_KEY_ID }}
           DAU_NOTARY_ISSUER_ID: ${{ secrets.DAU_NOTARY_ISSUER_ID }}

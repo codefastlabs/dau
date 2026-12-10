@@ -194,6 +194,18 @@ Nhật ký thay đổi của `docs/Decisions.md`, đọc khi cần biết một 
 
 - 10/12/2026: tài khoản Apple Developer Program đăng ký dưới dạng cá nhân (người bảo trì chốt khi chuẩn bị đăng ký). codefastlabs là tên mà người bảo trì dùng cho các dự án của mình, không phải một tổ chức riêng. Lý do: đăng ký cá nhân không cần pháp nhân hay mã D-U-N-S, và tiền ủng hộ trả phí tài khoản cũng đến tay cá nhân (D39 (Ủng hộ dự án)). Bản trước, nguyên văn: "Tới khi codefastlabs có tài khoản Apple Developer Program"; hệ quả: "Chữ ký mang tên tài khoản Apple cá nhân của người bảo trì chứ không mang tên codefastlabs."
 
+- 10/12/2026 (người bảo trì chốt, sau khi `v0.1.0-beta.4` ký Developer ID và notarize ra): quy trình chỉ còn dựng bản ký Developer ID, chế độ "Ký Personal Team" của `build-release.sh` bỏ. Ý "Ký", hệ quả và "Vì sao" viết lại; dòng mục lục đổi theo. Bản trước, nguyên văn:
+  > - **Ký:** bản phát hành có một danh tính ký tại mỗi thời điểm, cùng một quy trình trên CI.
+  >   - Tới khi người bảo trì có tài khoản Apple Developer Program, bản phát hành ký bằng chứng chỉ Apple Development của Personal Team `M58DANM3ZP` và không notarize. Người cài tự cho phép mở một lần trong System Settings khi Gatekeeper chặn; trang tải về và trang bản phát hành ghi cách làm bằng đúng nhãn đã đo.
+  >   - Từ khi có tài khoản, bản phát hành ký Developer ID và notarize. Tài khoản đăng ký dưới dạng cá nhân. codefastlabs là tên mà người bảo trì dùng cho các dự án của mình, không phải một tổ chức riêng.
+  >   - **Điều kiện chuyển sang Developer ID:** chứng chỉ Developer ID Application và khoá notarize đã nằm trong secret của GitHub. Đường chuyển (D7, ý "Chuyển danh tính ký") cũng đã có test. Việc chuyển diễn ra ở một beta, không ở bước quảng bá. Bản chính thức đầu tiên chỉ quảng bá từ một beta ký Developer ID và đã notarize.
+  >
+  > **Hệ quả đã chấp nhận:** trong giai đoạn Personal Team, người cài qua một bước Gatekeeper lần đầu. Chữ ký, cả trước và sau khi chuyển sang Developer ID, mang họ tên của người bảo trì chứ không mang tên codefastlabs, vì Apple chỉ cho chữ ký mang tên tổ chức khi tài khoản đăng ký dạng tổ chức (cần pháp nhân và mã D-U-N-S).
+  >
+  > **Vì sao:** beta đầu tiên của Dấu ra trước khi có tài khoản Apple Developer, để người dùng thử sớm. Bản này chưa được Apple notarize, nên lần mở đầu cần cho phép trong Cài đặt hệ thống. Khi đủ tiền đăng ký tài khoản (99 USD/năm), các bản sau sẽ được notarize và mở được ngay. Personal Team miễn phí đã đủ cho App Group (D24 (Tên và định danh)) và kiểm chữ ký bộ gõ (D37), còn Sparkle tin bản cập nhật nhờ chữ ký EdDSA. Apple không phân phối input method qua Mac App Store. `homebrew/cask` chỉ nhận repo đạt [ngưỡng nổi bật](https://docs.brew.sh/Package-Acceptance-Policy#notability).
+
+  Dòng mục lục cũ: "Dấu phát hành theo GPLv3 dưới dạng DMG, ký Personal Team và không notarize cho tới khi có Developer ID."
+
 ### D7. Cập nhật và loại bản dựng
 
 - Tên cũ: "Cập nhật".

@@ -2,12 +2,12 @@
 
 Tài liệu này cho người phát hành. Nó tả cách một bản Dấu ra đời, từ tag git tới DMG, bản cập nhật Sparkle và Homebrew. Các quyết định liên quan là D6 (Phát hành), D7 (Cập nhật và loại bản dựng) và D25 (Nhận diện). Kế hoạch của M7 nằm ở [`docs/internal/history/LogM7.md`](history/LogM7.md), mục "Kế hoạch M7".
 
-Bản phát hành có một danh tính ký tại mỗi thời điểm (D6). Hiện nay đó là chứng chỉ Apple Development của Personal Team `M58DANM3ZP`. Bản phát hành không notarize. Khi người bảo trì có tài khoản Apple Developer Program, bản phát hành chuyển sang ký Developer ID và notarize (mục "Chuyển sang Developer ID"). Cả hai đường dùng chung script và workflow; script chọn đường theo secret có mặt (mục "Chế độ ký").
+Bản phát hành ký Developer ID và notarize (D6). Script `build-release.sh` có đúng hai chế độ, chọn theo secret có mặt: ký Developer ID và notarize khi đủ sáu biến, không ký khi không có biến nào (mục "Chế độ ký"). Hai chế độ dùng chung script và workflow.
 
 ```mermaid
 flowchart TD
   tag["Tag v* đẩy lên"] --> wf["Workflow Release"]
-  wf -- "vX.Y.Z-beta.N" --> build["build-release.sh:<br>archive, ký,<br>notarize nếu ký Developer ID,<br>DMG, SHA-256, appcast"]
+  wf -- "vX.Y.Z-beta.N" --> build["build-release.sh:<br>archive, ký Developer ID,<br>notarize, DMG,<br>SHA-256, appcast"]
   wf -- "vX.Y.Z" --> promote["promote-release.sh:<br>sao DMG của beta cuối,<br>bỏ thẻ beta ở appcast,<br>kiểm checksums.json,<br>không dựng"]
   build --> draft["Bản nháp trên<br>GitHub Releases"]
   promote --> draft
@@ -65,7 +65,7 @@ Hạn không lùi khi một điều kiện của đường beta chưa đạt, nh
 
 | Thành phần | Ở đâu |
 |---|---|
-| Script dựng một bản beta (archive, ký, DMG, appcast, ghi chú bản phát hành; với Developer ID thêm xuất, notarize, staple) | `scripts/release/build-release.sh` |
+| Script dựng một bản beta (archive, xuất Developer ID, notarize, staple, DMG, appcast, ghi chú bản phát hành) | `scripts/release/build-release.sh` |
 | Mẫu ghi chú của bản nháp, song ngữ Anh và Việt: phần giới thiệu, phần "Dấu làm được gì", chỗ cho ghi chú của bản; phần Gatekeeper chỉ có khi bản không notarize | `scripts/release/release-notes-template.md` |
 | Ghi chú của từng bản, người phát hành viết tay, một file cho mỗi phiên bản (tên tag bỏ chữ `v`), mỗi thứ tiếng một mục toàn dòng `- ` | `scripts/release/notes/<phiên bản>.md` |
 | Ghép ghi chú: kiểm file ghi chú có đủ hai thứ tiếng, cả ở phần giới hạn đã biết; in nội dung bản nháp GitHub (Markdown) và văn bản của hộp thoại cập nhật Sparkle (HTML) | `scripts/release/compose-notes.sh` |
@@ -87,15 +87,9 @@ Cách gọi và tuỳ chọn của từng script nằm ở đầu script đó.
 
 ## Việc của người phát hành (làm một lần)
 
-Các bước dưới đây dành cho đường ký Personal Team. Việc thêm khi chuyển sang Developer ID nằm ở mục "Chuyển sang Developer ID".
+Các bước dưới đây làm một lần cho đường ký Developer ID. Cách có chứng chỉ, khoá notarize và nạp secret notarize nằm ở mục "Chuyển sang Developer ID".
 
-1. **Chứng chỉ Apple Development của Personal Team.** Xcode đã tạo chứng chỉ này trên máy người bảo trì khi ký bản phát triển (D24 (Tên và định danh)). Lệnh `security find-identity -v -p codesigning` in dòng "Apple Development: …"; trường Organizational Unit của chứng chỉ là Team ID `M58DANM3ZP`. Xuất chứng chỉ cùng khoá riêng ra `.p12` ngoài repo:
-
-   ```sh
-   security export -k ~/Library/Keychains/login.keychain-db -t identities -f pkcs12 -o ~/dau-signing.p12
-   ```
-
-   Lệnh này xuất mọi danh tính trong keychain đăng nhập, nên trước đó `security find-identity -v` phải chỉ in đúng một danh tính. macOS hỏi mật khẩu đặt cho file `.p12` và hỏi quyền dùng khoá riêng.
+1. **Chứng chỉ Developer ID Application.** Chứng chỉ và khoá riêng nằm trong keychain đăng nhập của người bảo trì (mục "Chuyển sang Developer ID", bước 2). Lệnh `security find-identity -v -p codesigning` in dòng "Developer ID Application: …"; trường Organizational Unit của chứng chỉ là Team ID `M58DANM3ZP`. Xuất riêng danh tính Developer ID ra `.p12` ngoài repo bằng Keychain Access (login › My Certificates › Export). Không dùng `security export -t identities`, vì lệnh đó gom mọi danh tính trong keychain, kể cả chứng chỉ Apple Development của bản phát triển. macOS hỏi mật khẩu đặt cho file `.p12` và hỏi quyền dùng khoá riêng.
 2. **Khoá EdDSA của Sparkle.** Công cụ tạo khoá nằm trong gói Sparkle mà Xcode đã tải. Chạy các lệnh sau từ gốc repo:
 
    ```sh
@@ -116,8 +110,11 @@ Các bước dưới đây dành cho đường ký Personal Team. Việc thêm k
    | `DAU_SIGNING_P12_PASSWORD` | mật khẩu của `.p12` | `gh secret set DAU_SIGNING_P12_PASSWORD --env release` |
    | `DAU_SPARKLE_PUBLIC_KEY` | khoá công khai (bước 2) | `$B/generate_keys -p \| gh secret set DAU_SPARKLE_PUBLIC_KEY --env release` |
    | `DAU_SPARKLE_PRIVATE_KEY` | khoá riêng (bước 2) | `gh secret set DAU_SPARKLE_PRIVATE_KEY --env release < ~/dau-sparkle.key` |
+   | `DAU_NOTARY_KEY` | nội dung file `.p8` (mục "Chuyển sang Developer ID", bước 3) | `gh secret set DAU_NOTARY_KEY --env release < AuthKey_XXXX.p8` |
+   | `DAU_NOTARY_KEY_ID` | Key ID của khoá đó | `gh secret set DAU_NOTARY_KEY_ID --env release` |
+   | `DAU_NOTARY_ISSUER_ID` | Issuer ID | `gh secret set DAU_NOTARY_ISSUER_ID --env release` |
 
-   Nạp xong thì xoá `~/dau-signing.p12` và `~/dau-sparkle.key` sau khi đã cất bản sao. Nếu cấu hình còn dở dang (chỉ có một phần), script dừng và báo tên các secret còn thiếu, thay vì âm thầm ra một bản không ký. Nếu chưa có secret nào, script chạy ở chế độ không ký (xem bên dưới).
+   Nạp xong thì xoá `~/dau-signing.p12` và `~/dau-sparkle.key` sau khi đã cất bản sao. Nếu cấu hình còn dở dang (chỉ có một phần trong sáu biến), script dừng trước khi dựng và báo tên các secret còn thiếu, thay vì âm thầm ra một bản ký khác kế hoạch. Nếu chưa có secret nào, script chạy ở chế độ không ký (xem bên dưới).
 4. **Vercel.** Nối repo `codefastlabs/dau` với project của `dau.codefastlabs.com`. Thư mục `site/` là trang web TanStack Start dựng thành HTML tĩnh ([`docs/internal/research/WebsiteStack.md`](research/WebsiteStack.md), mục 3), nên project cần build. Cấu hình build (`framework`, lệnh build, thư mục đầu ra, header) nằm trong `site/vercel.json`; trong bảng điều khiển cần sáu việc sau:
    1. Đặt Root Directory là `site` và giữ bật "Include files outside the root directory in the Build Step" (mặc định bật).
    2. Không cần biến môi trường để chọn pnpm: `installCommand` trong `site/vercel.json` chạy đúng bản pnpm ghi trong `packageManager` của `site/package.json` bằng `npx`, không qua Corepack (lý do ở [`docs/internal/research/WebsiteStack.md`](research/WebsiteStack.md), mục "Ghim Node và pnpm"). Project không đặt `ENABLE_EXPERIMENTAL_COREPACK`; nếu biến này còn trong Settings › Environment Variables thì xoá đi.
@@ -200,7 +197,7 @@ flowchart TD
   exist -- "bản nháp" --> stopd["Dừng: xoá bản nháp và tag,<br>tag lên commit mới"]
   exist -- chưa --> ac{"check-appcast.sh:<br>appcast có beta<br>mới nhất đã công bố?"}
   ac -- không --> stopa["Dừng: công bố xong bản trước"]
-  ac -- có --> b["Archive, ký, DMG;<br>Developer ID: xuất,<br>notarize, staple"]
+  ac -- có --> b["Archive, xuất Developer ID,<br>notarize, staple, DMG"]
   b --> cb["check-build.sh trên archive và DMG"]
   cb --> appc["Appcast của origin/main<br>thêm mục bản mới kèm ghi chú, ký EdDSA;<br>chữ ký phải khớp DMG<br>theo khoá công khai"]
   appc --> sums["checksums.json: của origin/main<br>cộng SHA-256 của DMG"]
@@ -229,7 +226,7 @@ flowchart TD
 
 ### Đường chính thức (quảng bá beta cuối)
 
-Bản chính thức là tệp nhị phân của bản beta cuối, giữ nguyên và không dựng lại (như bản ứng viên của Apple): cùng DMG, cùng chữ ký, cùng vé notarize và cùng `CFBundleVersion`. Nếu muốn sửa gì sau beta cuối, hãy phát thêm một beta, chứ không sửa rồi tag bản chính thức. Chỉ beta ký Developer ID và đã notarize mới quảng bá được (D6): `promote-release.sh` từ chối beta ký Apple Development, kể cả khi chạy `--dry-run`.
+Bản chính thức là tệp nhị phân của bản beta cuối, giữ nguyên và không dựng lại (như bản ứng viên của Apple): cùng DMG, cùng chữ ký, cùng vé notarize và cùng `CFBundleVersion`. Nếu muốn sửa gì sau beta cuối, hãy phát thêm một beta, chứ không sửa rồi tag bản chính thức. Chỉ beta ký Developer ID và đã notarize mới quảng bá được (D6): `promote-release.sh` từ chối beta mà Dau.app không ký bằng Developer ID, kể cả khi chạy `--dry-run`.
 
 1. Beta cuối đã được công bố (bước 7 ở trên), nên item của nó đã nằm trong `site/appcast.xml` cho mọi người. Vì vậy bản chính thức **không thêm item** vào appcast (cùng `sparkle:version`), mà chỉ bỏ thẻ kênh `beta` khỏi item đó (D7). Mọi item beta mang `<sparkle:channel>beta</sparkle:channel>`; `build-release.sh` gắn thẻ này bằng tuỳ chọn `--channel beta` của `generate_appcast`. Item không có thẻ là bản chính thức. Kênh nào cũng thấy nó. Chữ ký EdDSA (`sparkle:edSignature` trên `<enclosure>`) phủ DMG chứ không phủ thẻ kênh, nên bỏ thẻ thì không cần ký lại.
 2. Tag **đúng commit của tag beta cuối** rồi đẩy tag:
@@ -298,12 +295,12 @@ Có hai kênh (D7): beta chỉ tới kênh Beta, còn bản chính thức tới 
 Việc này làm sau beta đầu tiên và xong trước bản chính thức đầu tiên (D6 (Phát hành), [`docs/internal/Roadmap.md`](Roadmap.md) mục "Chuyển sang Developer ID"). Khoá EdDSA của Sparkle giữ nguyên.
 
 1. **Apple Developer Program** (99 USD/năm). Người bảo trì đăng ký dưới dạng cá nhân (D6), nên chữ ký mang họ tên người bảo trì, không mang tên codefastlabs, và không cần mã D-U-N-S. Tài khoản mang Team ID `M58DANM3ZP` (developer.apple.com › Account › Membership details), trùng Personal Team, nên App Group, `DEVELOPMENT_TEAM` của bản phát triển và secret `DAU_TEAM_ID` giữ nguyên (D24).
-2. **Chứng chỉ Developer ID Application.** Chứng chỉ tạo ở trang Certificates của developer.apple.com: chọn Developer ID Application, gửi một CSR tạo bằng `openssl req` từ một khoá RSA 2048 bit, tải file `.cer` về rồi nạp cả khoá riêng lẫn chứng chỉ vào keychain đăng nhập bằng `security import`. Xcode (Settings › Accounts › Manage Certificates) cũng tạo được chứng chỉ này. Không thu hồi chứng chỉ Apple Development của Personal Team (mục "Hết hạn và gia hạn"). Xuất riêng danh tính Developer ID ra `.p12` bằng Keychain Access, không dùng lệnh `security export` ở bước 1 của mục "Việc của người phát hành", vì lệnh đó gom mọi danh tính trong keychain, kể cả chứng chỉ Apple Development.
+2. **Chứng chỉ Developer ID Application.** Chứng chỉ tạo ở trang Certificates của developer.apple.com: chọn Developer ID Application, gửi một CSR tạo bằng `openssl req` từ một khoá RSA 2048 bit, tải file `.cer` về rồi nạp cả khoá riêng lẫn chứng chỉ vào keychain đăng nhập bằng `security import`. Xcode (Settings › Accounts › Manage Certificates) cũng tạo được chứng chỉ này. Chứng chỉ Apple Development của bản phát triển nằm cùng keychain: không thu hồi nó (`docs/internal/Troubleshooting.md`, mục "Chữ ký bị thu hồi khi dùng một Apple ID trên hai máy Mac").
 3. **Khoá App Store Connect API cho notarize.** Trong App Store Connect, vào Users and Access › Integrations › App Store Connect API › Team Keys và tạo một khoá (vai trò Developer là đủ). Tải file `.p8` về. File này chỉ tải được một lần. Sau đó ghi lại **Key ID** và **Issuer ID** (hiện ở đầu trang).
-4. **Secret của môi trường `release`:** thay `DAU_SIGNING_P12` và `DAU_SIGNING_P12_PASSWORD` bằng giá trị của Developer ID, rồi thêm `DAU_NOTARY_KEY` (nội dung file `.p8`, cả dòng BEGIN/END), `DAU_NOTARY_KEY_ID` và `DAU_NOTARY_ISSUER_ID`. Có đủ ba secret notarize thì script đi đường Developer ID; thiếu một phần thì script dừng. `gh secret list --env release` in tên các secret đã có để kiểm.
+4. **Secret của môi trường `release`:** thay `DAU_SIGNING_P12` và `DAU_SIGNING_P12_PASSWORD` bằng giá trị của Developer ID, rồi thêm `DAU_NOTARY_KEY` (nội dung file `.p8`, cả dòng BEGIN/END), `DAU_NOTARY_KEY_ID` và `DAU_NOTARY_ISSUER_ID`. Có đủ sáu biến thì script đi đường Developer ID; thiếu một biến thì script dừng. `gh secret list --env release` in tên các secret đã có để kiểm.
 5. **Beta chuyển đổi:** `v0.1.0-beta.4` (build 9800) là beta đầu tiên ký Developer ID. Đo ngày 10/12/2026 trên máy M3 Max, macOS 27.2.1: Sparkle cập nhật bản này từ `v0.1.0-beta.3` ký Personal Team, cài đặt giữ nguyên, bộ gõ vẫn bật và vẫn được chọn, không có banner "Cài lại" hay hộp thoại App Group (D7, ý "Chuyển danh tính ký"). Mục "Kiểm bản build" thêm `spctl` và `stapler validate` cho đường này.
    - Archive của đường này đã ký bằng chứng chỉ Developer ID, rồi `-exportArchive` ký lại mọi mã lồng mà không đòi provisioning profile, kể cả `Autoupdate` mang entitlement `com.apple.application-identifier` ([`ReleaseSigning.md`](research/ReleaseSigning.md) mục 5). Đo ngày 10/12/2026 với Xcode 27B52: bản xuất giữ entitlement của app và bộ gõ. `-exportArchive` chỉ nhận archive có đúng một app trong `Products`, nên bộ gõ mang `SKIP_INSTALL: YES` trong `project.yml`.
-6. **Sau khi bản notarize đầu tiên công bố:** bỏ hướng dẫn Gatekeeper ở trang tải về (`FirstOpenSteps`), README, `docs/Overview.md` và `caveats` của cask `dau` trong `codefastlabs/homebrew-tap`; viết lại thẻ mục tiêu ủng hộ (D39), vì tài khoản đã có. Ghi chú phát hành tự bỏ khối Gatekeeper khi bản đã notarize. Chế độ "Ký Personal Team" của `build-release.sh` thôi dùng và bỏ được khi không cần phát lại bản Personal Team nào nữa.
+6. **Sau khi bản notarize đầu tiên công bố:** bỏ hướng dẫn Gatekeeper ở trang tải về (`FirstOpenSteps`), README, `docs/Overview.md` và `caveats` của cask `dau` trong `codefastlabs/homebrew-tap`; viết lại thẻ mục tiêu ủng hộ (D39), vì tài khoản đã có. Ghi chú phát hành bỏ khối Gatekeeper, vì mọi bản `build-release.sh` ký đều đã notarize. `build-release.sh` không còn đường ký Personal Team.
 
 ## Hết hạn và gia hạn
 
@@ -313,8 +310,6 @@ Dấu đã cài chạy không cần mạng (N2, D8) và không có bản quyền
 |---|---|---|---|
 | Tên miền `codefastlabs.com` | Sparkle không đọc được appcast (`SUFeedURL` cố định trong app). | Bản đã cài vẫn chạy nhưng không nhận cập nhật. | Bật tự gia hạn ở nhà đăng ký. Nếu đã mất tên miền thì không có đường nào báo bản mới cho máy đã cài: phải phát bản mới với địa chỉ appcast mới qua GitHub Releases và Homebrew. Người dùng cài tay một lần. |
 | Chứng chỉ HTTPS của `dau.codefastlabs.com` | Hậu quả như dòng trên. | Bản đã cài vẫn chạy nhưng không nhận cập nhật. | Vercel tự cấp và gia hạn chứng chỉ khi tên miền còn trỏ đúng. Kiểm bằng `curl -sI https://dau.codefastlabs.com/appcast.xml`. |
-| Chứng chỉ Apple Development của Personal Team (hạn ghi trên chứng chỉ; chứng chỉ đang dùng hết hạn ngày 05/11/2027) | Không ký được bản mới. | Bản đã cài vẫn chạy nếu macOS xét chữ ký theo dấu thời gian lúc ký (`--timestamp` trong `build-release.sh`), như với Developer ID; với chứng chỉ Apple Development thì chưa đo. | Tạo chứng chỉ mới trong Xcode (Settings › Accounts › Manage Certificates), rồi thay `DAU_SIGNING_P12` và `DAU_SIGNING_P12_PASSWORD`. Team ID không đổi nên App Group không đổi. |
-| Chứng chỉ Apple Development **bị thu hồi** (bấm Revoke trong Xcode, hay đồng ý khi Xcode đề nghị thu hồi chứng chỉ cũ để tạo chứng chỉ mới) | Không ký được bản mới bằng chứng chỉ đó. | Bản đã cài có thể không mở được nữa; chưa đo. | Không thu hồi chứng chỉ đang ký bản phát hành. Nếu đã bị thu hồi thì tạo chứng chỉ mới và phát ngay một bản mới. |
 | Apple Developer Program (gia hạn hằng năm, sau khi chuyển sang Developer ID) | Không lấy được chứng chỉ Developer ID mới, nên không ký hay notarize được bản mới. | Theo Apple, bản đã cài vẫn chạy[^devid]. | Gia hạn trước hạn. Nếu đã quá hạn thì gia hạn lại, rồi ký bản sau như thường. |
 | Chứng chỉ Developer ID Application (hạn ghi trên chứng chỉ; chứng chỉ đang dùng hết hạn ngày 09/01/2028) | Không ký được bản mới. | Bản đã cài vẫn chạy, vì Gatekeeper xét chứng chỉ còn hạn vào lúc ký[^devid]. Bản ký có dấu thời gian (`--timestamp` trong `build-release.sh`) và không dùng provisioning profile (`project.yml`), nên không có profile nào hết hạn mỗi lần mở. | Tạo chứng chỉ mới, rồi thay secret `DAU_SIGNING_P12` và `DAU_SIGNING_P12_PASSWORD`. |
 | Chứng chỉ Developer ID **bị thu hồi** (khoá lộ, Apple thu hồi) | Mọi bản ký bằng chứng chỉ đó không cài được và không mở được nữa[^devid]. | Bản đã cài **không mở được**. | Giữ `.p12` ngoài repo, chỉ trong secret của GitHub và trình quản lý mật khẩu. Nếu đã bị thu hồi thì tạo chứng chỉ mới và phát ngay một bản mới; người dùng tải lại DMG hay chạy `brew reinstall`, vì bản cũ không tự cập nhật được nữa. |
@@ -330,10 +325,9 @@ Dấu đã cài chạy không cần mạng (N2, D8) và không có bản quyền
 | Chế độ | Biến cần có | Việc làm khác nhau |
 |---|---|---|
 | Không ký | không biến nào, hoặc `--unsigned` | Bản phát triển (mục dưới). |
-| Ký Personal Team | `DAU_TEAM_ID`, `DAU_SPARKLE_PUBLIC_KEY`, `DAU_SPARKLE_PRIVATE_KEY` | Archive ký thủ công bằng chứng chỉ Apple Development của Team (tìm theo Organizational Unit của chứng chỉ, bỏ chứng chỉ đã thu hồi), hardened runtime, `--timestamp`. Dau.app lấy thẳng từ archive, không xuất. Xcode để mã lồng trong Sparkle với chữ ký ad hoc của Sparkle, nên script ký lại từ trong ra ngoài (mã lồng, framework, app) để mọi thành phần cùng Team ID; hardened runtime chỉ nạp Sparkle khi hai bên cùng Team. DMG không ký: một DMG ký mà không notarize bị Gatekeeper chặn thêm một lần trước khi mở được (đo ngày 28/11/2026, macOS 27.2.1; mục "Còn phải thấy chạy thật"), còn app bên trong vẫn ký. Không notarize, không staple. |
-| Ký Developer ID | ba biến trên cùng `DAU_NOTARY_KEY`, `DAU_NOTARY_KEY_ID`, `DAU_NOTARY_ISSUER_ID` | Xuất archive bằng `-exportArchive` phương thức `developer-id`, notarize và staple app, ký, notarize và staple DMG, kiểm thêm `spctl` và `stapler validate`. |
+| Ký Developer ID | `DAU_TEAM_ID`, `DAU_SPARKLE_PUBLIC_KEY`, `DAU_SPARKLE_PRIVATE_KEY`, `DAU_NOTARY_KEY`, `DAU_NOTARY_KEY_ID`, `DAU_NOTARY_ISSUER_ID` | Archive ký thủ công bằng chứng chỉ Developer ID Application của Team (script tìm danh tính theo SHA-1, khớp Team ID, bỏ chứng chỉ đã thu hồi). Xuất archive bằng `-exportArchive` phương thức `developer-id`, notarize và staple app, ký, notarize và staple DMG, kiểm thêm `spctl` và `stapler validate`. |
 
-Cả hai chế độ ký đặt `DAU_OFFICIAL=YES`, `SUFeedURL` và `SUPublicEDKey`, chạy các điều kiện trước khi dựng, ký appcast bằng EdDSA và ghi `checksums.json`. Có một phần của bộ biến (ví dụ một biến notarize) thì script dừng. Bản nháp trên GitHub có ghi chú song ngữ làm từ `notes/<phiên bản>.md` và `release-notes-template.md`; ghi chú của bản không notarize có thêm đoạn hướng dẫn mở qua Gatekeeper lần đầu, bằng nhãn đã đo ([`docs/internal/research/ReleaseSigning.md`](research/ReleaseSigning.md) mục 3.2 và 3.3, N5).
+Chế độ ký đặt `DAU_OFFICIAL=YES`, `SUFeedURL` và `SUPublicEDKey`, chạy các điều kiện trước khi dựng, ký appcast bằng EdDSA và ghi `checksums.json`. Chỉ có hai chế độ: có một phần của sáu biến (ví dụ chỉ `DAU_TEAM_ID`) thì script dừng trước khi dựng và nêu biến còn thiếu. Bản nháp trên GitHub có ghi chú song ngữ làm từ `notes/<phiên bản>.md` và `release-notes-template.md`, không có đoạn hướng dẫn mở qua Gatekeeper vì bản đã notarize.
 
 ## Chế độ không ký
 
@@ -358,20 +352,19 @@ Bố cục (kích thước cửa sổ, vị trí biểu tượng, nền) nằm t
 ## Kiểm bản build
 
 `scripts/release/check-build.sh` chạy trong script phát hành, trên cả bản trong archive lẫn bản trong DMG đã mở.
-- Với bản chính thức (`--signed`), `CFBundleIconName` của Dấu.app và của bộ gõ phải là `AppIcon` (D25). App chủ phải có `SUFeedURL` cùng `SUPublicEDKey`, và `SUPublicEDKey` phải là base64 của đúng 32 byte (khoá công khai Ed25519): `generate_appcast` không ký mục mới, cũng không báo lỗi, khi khoá sai dạng.
+- Với bản chính thức (`--signed`, tức Developer ID và notarize), `CFBundleIconName` của Dấu.app và của bộ gõ phải là `AppIcon` (D25). App chủ phải có `SUFeedURL` cùng `SUPublicEDKey`, và `SUPublicEDKey` phải là base64 của đúng 32 byte (khoá công khai Ed25519): `generate_appcast` không ký mục mới, cũng không báo lỗi, khi khoá sai dạng.
 - Với bản không ký, biểu tượng phải là `AppIconDev`. App không có hai khoá đó.
 - Ở cả hai loại, hai binary phải là universal và đã lược ký hiệu cục bộ (`nm`), dSYM của cả hai phải có trong archive, bộ gõ không có khoá `SU…`, `SUEnableSystemProfiling` là false (D8) và bộ gõ không link Sparkle và không có quyền mạng (N2).
-- Bản ký (`--signed --team <Team ID>`) còn kiểm bằng `codesign` trên Dau.app, bộ gõ và mọi mã lồng trong Sparkle.framework (Updater.app, Downloader.xpc, Installer.xpc, Autoupdate): chữ ký hợp lệ ở từng kiến trúc (`--deep --strict`), chứng chỉ lá thuộc Team ID đã cho, hardened runtime bật, có dấu thời gian bảo mật và không có `get-task-allow` (D8). Chữ ký của app phải là Apple Development, hoặc Developer ID nếu có `--developer-id`.
-- Chỉ bản Developer ID kiểm thêm bằng `spctl` và `stapler validate`; bản ký Personal Team không notarize nên không qua hai bước đó. DMG của bản Personal Team không ký, nên `build-release.sh` kiểm DMG đó đúng là không ký, còn chữ ký của app trong DMG vẫn qua `check-build.sh --signed`. Script quảng bá đọc chữ ký từ Dau.app trong DMG và từ chối beta ký Apple Development (mục "Đường chính thức").
-- Xcode không đưa `get-task-allow` vào archive Release của Dấu khi ký bằng chứng chỉ Apple Development, nhờ `CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO` trong `project.yml` (đã đo trên archive của Dau.app và bộ gõ). Nếu có lần nào nó quay lại, `check-build.sh` báo lỗi.
+- Bản ký (`--signed --team <Team ID>`) còn kiểm bằng `codesign` trên Dau.app, bộ gõ và mọi mã lồng trong Sparkle.framework (Updater.app, Downloader.xpc, Installer.xpc, Autoupdate): chữ ký hợp lệ ở từng kiến trúc (`--deep --strict`), chứng chỉ lá thuộc Team ID đã cho, hardened runtime bật, có dấu thời gian bảo mật và không có `get-task-allow` (D8). Chữ ký của app phải là Developer ID Application.
+- Bản ký kiểm thêm bằng `spctl` và `stapler validate` trên app. `build-release.sh` kiểm riêng chữ ký, `spctl` và vé notarize của DMG. Script quảng bá đọc chữ ký từ Dau.app trong DMG và từ chối beta không ký Developer ID (mục "Đường chính thức").
+- Xcode không đưa `get-task-allow` vào archive Release của Dấu khi ký bằng chứng chỉ, nhờ `CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO` trong `project.yml` (đã đo trên archive của Dau.app và bộ gõ). Nếu có lần nào nó quay lại, `check-build.sh` báo lỗi.
 
 ## Còn phải thấy chạy thật
 
 Đã chạy thật (28/11/2026, hai bản thử `v0.0.1-beta.1` và `v0.0.1-beta.2` trên CI, cài và cập nhật trên máy M3 Max, macOS 27.2.1):
-- Nhập `.p12` Apple Development vào keychain tạm của runner, toàn bộ `build-release.sh` ở chế độ ký Personal Team cùng các điều kiện (`check-release-gate.sh`, `check-appcast.sh`, kiểm tag đã có bản phát hành), `layout-dmg.sh`, `generate_appcast` ký bằng khoá thật, `checksums.json` của đường ký, bản nháp kèm ghi chú song ngữ.
+- Nhập `.p12` vào keychain tạm của runner, toàn bộ `build-release.sh` ở chế độ ký cùng các điều kiện (`check-release-gate.sh`, `check-appcast.sh`, kiểm tag đã có bản phát hành), `layout-dmg.sh`, `generate_appcast` ký bằng khoá thật, `checksums.json` của đường ký, bản nháp kèm ghi chú song ngữ.
 - Sparkle trong bản phát hành đọc appcast, ghi kênh Beta, cập nhật 7490 → 7510; mã Sparkle đã ký lại chạy được; bản chủ thay bộ gõ sau khi Sparkle mở lại Dấu.
 - `check-site-appcast.sh` với trang thật trên `dau.codefastlabs.com`.
-- DMG ký Apple Development mà không notarize bị Gatekeeper chặn trước khi mở; ảnh đĩa không ký mang cùng quarantine thì mở ngay. Vì vậy bản Personal Team không ký DMG (`docs/internal/research/ReleaseSigning.md` mục 3.3).
 - Đường DMG không ký trên CI, chạy ở `v0.1.0-beta.1` (build 7610).
 - Đường Developer ID trên CI, chạy ở `v0.1.0-beta.4` (build 9800): xuất bằng `-exportArchive`, notarize và staple app rồi DMG, `spctl` báo `Notarized Developer ID`. Sparkle cập nhật bản này từ `v0.1.0-beta.3` ký Personal Team (10/12/2026, máy M3 Max, macOS 27.2.1).
 
