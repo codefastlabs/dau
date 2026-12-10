@@ -16,7 +16,8 @@ interface ManualCopy {
 interface CopyButtonProps {
   text: string;
   /**
-   * Shown beside a check mark once the text is on the clipboard. Without it the label stays and
+   * Shown beside a check mark once the text is on the clipboard. An empty label leaves the check
+   * mark alone, so the button keeps the width of its own label. Without it the label stays and
    * the check mark follows it, which suits a link inside a sentence.
    */
   copiedLabel?: ReactNode;

@@ -137,7 +137,7 @@ export function Download({ locale, messages, pageUrl }: SectionProps) {
                 </code>
                 <CopyButton
                   text={checksumCommand}
-                  copiedLabel={messages.copyButton.copied}
+                  copiedLabel=""
                   copiedMessage={t.checksumCopied}
                   manual={{ target: checksumCode, ...manualLabels }}
                   ariaLabel={t.checksumCopyLabel}

@@ -95,6 +95,7 @@
 - [Cửa sổ 820 px · Tải về](WebsiteDownloadTablet.png) · [nguồn](src/WebsiteDownloadTablet.dc.html)
 - [Lệnh đã sao chép · Tải về](WebsiteDownloadCopied.png) · [nguồn](src/WebsiteDownloadCopied.dc.html)
 - [Trình duyệt không cho sao chép · Tải về](WebsiteDownloadCopyManual.png) · [nguồn](src/WebsiteDownloadCopyManual.dc.html)
+- [Lệnh SHA-256 đã sao chép · Tải về](WebsiteDownloadChecksumCopied.png) · [nguồn](src/WebsiteDownloadChecksumCopied.dc.html)
 - [Tải về · điện thoại](WebsiteDownloadMobile.png) · [nguồn](src/WebsiteDownloadMobile.dc.html)
 - [Góp sức](WebsiteContribute.png) · [nguồn](src/WebsiteContribute.dc.html)
 - [Góp sức · điện thoại](WebsiteContributeMobile.png) · [nguồn](src/WebsiteContributeMobile.dc.html)

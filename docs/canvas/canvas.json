@@ -763,6 +763,15 @@
       "w": 1280,
       "x": 3620,
       "y": 10270
+    },
+    "WebsiteDownloadChecksumCopied.dc.html": {
+      "expand": "fill",
+      "h": 847,
+      "page": "website",
+      "title": "Lệnh SHA-256 đã sao chép · Tải về",
+      "w": 1280,
+      "x": 4980,
+      "y": 10270
     }
   },
   "createdOnFiles": {
@@ -937,6 +946,7 @@
     "WebsiteDownloadTablet.dc.html",
     "WebsiteDownloadCopied.dc.html",
     "WebsiteDownloadCopyManual.dc.html",
+    "WebsiteDownloadChecksumCopied.dc.html",
     "WebsiteDownloadMobile.dc.html",
     "WebsiteContribute.dc.html",
     "WebsiteContributeMobile.dc.html",
