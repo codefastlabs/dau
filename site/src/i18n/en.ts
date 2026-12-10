@@ -317,47 +317,6 @@ export const en = {
     verifiableTitle: "Transparent from source to installer",
     verifiableText:
       "GitHub Actions builds the installer automatically from the public source code. Every update carries a digital signature that Dấu checks before installing. To be sure your download is intact, paste the command below into Terminal and compare what it prints with the SHA-256 above. The command looks for the file in your Downloads folder.",
-    firstOpenTitle: "Opening Dấu the first time",
-    firstOpenIntro:
-      "Dấu uses a free Apple Developer account, so it isn’t notarized by Apple yet. That’s why macOS blocks Dấu the first time you open it after dragging it into the Applications folder. You only need to allow it once, in three steps:",
-    firstOpenPrepareLabel: "Get ready",
-    firstOpenPrepare: "Open the disk image, then drag **Dấu** into the Applications folder.",
-    firstOpenSteps: [
-      "Open Dấu from Applications. macOS shows “Dấu” Not Opened: click **Done**.",
-      "Open **System Settings › Privacy & Security**. Under **Security**, next to the line “Dấu” was blocked to protect your Mac, click **Open Anyway**.",
-      "In **Open “Dấu”?**, click **Open Anyway**, then confirm with Touch ID or an administrator’s name and password.",
-    ],
-    firstOpenArt: {
-      trash: "Move to Trash",
-      done: "Done",
-      openAnyway: "Open Anyway",
-      prepare: {
-        label:
-          "Illustration: the Dấu disk image window with the Dấu icon, an arrow and the Applications folder",
-        folder: "Applications",
-      },
-      notOpened: {
-        label: "Illustration: the “Dấu” Not Opened dialog with the Done button highlighted",
-        title: "“Dấu” Not Opened",
-      },
-      settings: {
-        label:
-          "Illustration: the Privacy & Security pane of System Settings, Security section, the “Dấu” was blocked line with the Open Anyway button highlighted",
-        windowTitle: "Privacy & Security",
-        security: "Security",
-        blocked: "“Dấu” was blocked to protect your Mac.",
-        allowFrom: "Allow applications from",
-      },
-      confirm: {
-        label:
-          "Illustration: the Open “Dấu”? dialog with the Open Anyway button highlighted, and the prompt to confirm with Touch ID or a password",
-        title: "Open “Dấu”?",
-        touchId: "Touch ID",
-        or: "or",
-      },
-    },
-    firstOpenHomebrew:
-      "A Homebrew install is this same build, so the first open needs the same three steps too.",
     otherDeviceBefore: "On a phone or a Windows PC? Dấu runs only on Mac. ",
     otherDeviceLink: "Copy the link",
     otherDeviceAfter: " to open it on your Mac.",
@@ -385,10 +344,10 @@ export const en = {
       "Dấu is completely free: no paid version, no locked features, no ads. If Dấu has made typing Vietnamese easier for you, you can say thanks with a donation. It goes straight to the person who makes Dấu, and part of it covers the project’s costs.",
     goalLabel: "First goal",
     goalRaising: "Raising funds",
-    goalFunded: "Fully funded, registered on ",
+    goalFunded: "Registered on ",
     goalTitle: "Apple Developer account (99 USD a year)",
     goalText:
-      "With this account, Dấu will be notarized by Apple. Anyone who downloads Dấu can open it right away, without the three steps under Download.",
+      "With this account, Apple notarizes Dấu, so anyone who downloads it can open it right away.",
     abroadLabel: "From outside Vietnam",
     sponsorsButton: "Support the maker of Dấu on GitHub Sponsors",
     sponsorsNote: "GitHub Sponsors accepts international cards and PayPal.",

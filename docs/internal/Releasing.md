@@ -66,7 +66,7 @@ Hạn không lùi khi một điều kiện của đường beta chưa đạt, nh
 | Thành phần | Ở đâu |
 |---|---|
 | Script dựng một bản beta (archive, xuất Developer ID, notarize, staple, DMG, appcast, ghi chú bản phát hành) | `scripts/release/build-release.sh` |
-| Mẫu ghi chú của bản nháp, song ngữ Anh và Việt: phần giới thiệu, phần "Dấu làm được gì", chỗ cho ghi chú của bản; phần Gatekeeper chỉ có khi bản không notarize | `scripts/release/release-notes-template.md` |
+| Mẫu ghi chú của bản nháp, song ngữ Anh và Việt: phần giới thiệu, phần "Dấu làm được gì", chỗ cho ghi chú của bản | `scripts/release/release-notes-template.md` |
 | Ghi chú của từng bản, người phát hành viết tay, một file cho mỗi phiên bản (tên tag bỏ chữ `v`), mỗi thứ tiếng một mục toàn dòng `- ` | `scripts/release/notes/<phiên bản>.md` |
 | Ghép ghi chú: kiểm file ghi chú có đủ hai thứ tiếng, cả ở phần giới hạn đã biết; in nội dung bản nháp GitHub (Markdown) và văn bản của hộp thoại cập nhật Sparkle (HTML) | `scripts/release/compose-notes.sh` |
 | Script công bố: bản nháp thành công khai, chép appcast và `checksums.json` vào `site/`, commit, đẩy, chờ Vercel, kiểm trang, cập nhật cask | `scripts/release/publish.sh` |
@@ -301,7 +301,7 @@ Việc này làm sau beta đầu tiên và xong trước bản chính thức đ�
 4. **Secret của môi trường `release`:** thay `DAU_SIGNING_P12` và `DAU_SIGNING_P12_PASSWORD` bằng giá trị của Developer ID, rồi thêm `DAU_NOTARY_KEY` (nội dung file `.p8`, cả dòng BEGIN/END), `DAU_NOTARY_KEY_ID` và `DAU_NOTARY_ISSUER_ID`. Có đủ sáu biến thì script đi đường Developer ID; thiếu một biến thì script dừng. `gh secret list --env release` in tên các secret đã có để kiểm.
 5. **Beta chuyển đổi:** `v0.1.0-beta.4` (build 9800) là beta đầu tiên ký Developer ID. Đo ngày 10/12/2026 trên máy M3 Max, macOS 27.2.1: Sparkle cập nhật bản này từ `v0.1.0-beta.3` ký Personal Team, cài đặt giữ nguyên, bộ gõ vẫn bật và vẫn được chọn, không có banner "Cài lại" hay hộp thoại App Group (D7, ý "Chuyển danh tính ký"). Mục "Kiểm bản build" thêm `spctl` và `stapler validate` cho đường này.
    - Archive của đường này đã ký bằng chứng chỉ Developer ID, rồi `-exportArchive` ký lại mọi mã lồng mà không đòi provisioning profile, kể cả `Autoupdate` mang entitlement `com.apple.application-identifier` ([`ReleaseSigning.md`](research/ReleaseSigning.md) mục 5). Đo ngày 10/12/2026 với Xcode 27B52: bản xuất giữ entitlement của app và bộ gõ. `-exportArchive` chỉ nhận archive có đúng một app trong `Products`, nên bộ gõ mang `SKIP_INSTALL: YES` trong `project.yml`.
-6. **Sau khi bản notarize đầu tiên công bố:** bỏ hướng dẫn Gatekeeper ở trang tải về (`FirstOpenSteps`), README, `docs/Overview.md` và `caveats` của cask `dau` trong `codefastlabs/homebrew-tap`; viết lại thẻ mục tiêu ủng hộ (D39), vì tài khoản đã có. Ghi chú phát hành bỏ khối Gatekeeper, vì mọi bản `build-release.sh` ký đều đã notarize. `build-release.sh` không còn đường ký Personal Team.
+6. **Sau bản notarize đầu tiên:** trang tải về, README, `docs/Overview.md`, `caveats` của cask `dau` và ghi chú phát hành không còn hướng dẫn Gatekeeper. Thẻ mục tiêu ủng hộ ghi tài khoản Apple Developer đã đăng ký ngày 10/12/2026 (D39). `build-release.sh` không còn đường ký Personal Team.
 
 ## Hết hạn và gia hạn
 

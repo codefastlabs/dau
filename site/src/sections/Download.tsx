@@ -3,7 +3,6 @@ import { AppIcon } from "#components/AppIcon";
 import { CopyButton } from "#components/CopyButton";
 import { DownloadIcon, LinkIcon } from "#components/Icons";
 import { useRef } from "react";
-import { FirstOpenSteps } from "#components/FirstOpenSteps";
 import { checksum, downloadUrl, homebrewCask, offeredBuild } from "#data/site-data";
 import { format } from "#i18n/locale";
 import { homebrewCommand, releasesUrl } from "#links";
@@ -160,23 +159,6 @@ export function Download({ locale, messages, pageUrl }: SectionProps) {
               </CopyButton>
               {t.otherDeviceAfter}
             </div>
-          </div>
-          <div
-            id="first-open"
-            className="col-[1/-1] flex min-w-0 flex-col gap-3.5 border-t border-ink/8 pt-8"
-          >
-            <span className="text-xl font-extrabold text-charcoal sm:text-[22px]">
-              {t.firstOpenTitle}
-            </span>
-            <span className="max-w-[760px] text-sm leading-relaxed text-slate sm:text-[15px]">
-              {t.firstOpenIntro}
-            </span>
-            <FirstOpenSteps messages={t} />
-            {homebrewCask ? (
-              <span className="text-sm leading-relaxed text-slate sm:text-[15px]">
-                {t.firstOpenHomebrew}
-              </span>
-            ) : null}
           </div>
         </div>
       </div>

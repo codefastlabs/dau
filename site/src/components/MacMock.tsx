@@ -1,8 +1,8 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { AppIcon } from "#components/AppIcon";
 
 /**
- * Pieces of the drawn macOS dialogs and windows in the FAQ and the first-open steps. Text that
+ * Pieces of the drawn macOS dialog in the FAQ. Text that
  * macOS has not been seen to show is a grey bar, never invented wording (N5).
  *
  * A drawing is sized in design units. The element that holds the drawing defines `--u` (one design
@@ -85,24 +85,17 @@ export function MacButton({
   highlighted = false,
   height = 21,
   fontSize = 10.5,
-  paddingX,
-  style,
 }: {
   children?: ReactNode;
   primary?: boolean;
   highlighted?: boolean;
   height?: number;
   fontSize?: number;
-  /** Sizes the button to its label plus this padding instead of the full row. */
-  paddingX?: number;
-  style?: CSSProperties;
 }) {
-  const sizing: CSSProperties =
-    paddingX === undefined ? {} : { width: "auto", flex: "none", padding: `0 ${u(paddingX)}` };
   return (
     <span
       className={`box-border flex w-full items-center justify-center rounded-full font-medium whitespace-nowrap ${primary ? "bg-system-blue text-snow" : "bg-hairline/7 text-charcoal"} ${highlighted ? "mac-highlight" : ""}`}
-      style={{ height: u(height), fontSize: u(fontSize), ...sizing, ...style }}
+      style={{ height: u(height), fontSize: u(fontSize) }}
     >
       {children}
     </span>
@@ -146,51 +139,6 @@ export function MacAlert({
       >
         {title}
       </span>
-      {children}
-    </div>
-  );
-}
-
-const TRAFFIC_LIGHTS = [
-  { left: 8, colour: "bg-window-close" },
-  { left: 21, colour: "bg-window-minimize" },
-  { left: 34, colour: "bg-window-zoom" },
-];
-
-/** A macOS window with its three title-bar lights and a title starting `titleInset` units from the left. */
-export function MacWindow({
-  title,
-  width,
-  titleInset = 54,
-  className = "",
-  children,
-}: {
-  title: string;
-  width: number;
-  titleInset?: number;
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div
-      className={`mac-window flex-none overflow-hidden bg-window ${className}`}
-      style={{ width: u(width), borderRadius: u(9) }}
-    >
-      <div
-        className="relative flex items-center bg-titlebar font-semibold whitespace-nowrap text-charcoal/85 shadow-[inset_0_-1px_0_rgb(0_0_0/0.1)]"
-        style={{ height: u(22), fontSize: u(10.5) }}
-      >
-        {TRAFFIC_LIGHTS.map((light) => (
-          <span
-            key={light.left}
-            className={`absolute rounded-full ${light.colour}`}
-            style={{ top: u(7), left: u(light.left), width: u(8), height: u(8) }}
-          />
-        ))}
-        <span className="truncate" style={{ marginLeft: u(titleInset) }}>
-          {title}
-        </span>
-      </div>
       {children}
     </div>
   );

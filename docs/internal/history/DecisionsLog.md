@@ -973,6 +973,8 @@ Nhật ký thay đổi của `docs/Decisions.md`, đọc khi cần biết một 
 > **Vì sao ghi công như vậy:** người ủng hộ cần thấy tên mình ở chỗ họ dùng hằng ngày và thấy tiền của họ đã làm ra việc gì. Dấu không biết ai đã ủng hộ, vì Dấu không có tài khoản người dùng và không gửi dữ liệu đi (D8 (Không telemetry), N2 (Bộ gõ không có quyền mạng)), nên cách ghi nhận là ghi công công khai có sự đồng ý, không phải đặc quyền cần xác minh qua mạng. Số tiền và bảng xếp hạng bị loại vì chúng lộ thông tin riêng và tạo áp lực. Tiền đến người làm Dấu theo tư cách cá nhân, nên trang phải nói thẳng như vậy để người ủng hộ biết tiền của mình đi đâu. Mục tiêu tài khoản Apple cho người ủng hộ thấy một việc cụ thể tiền của họ làm được. QR mang sẵn số tiền để người ủng hộ không phải gõ lại, còn việc không chọn sẵn số nào giữ cho ủng hộ là tự nguyện. Người dùng chốt ngày 22/11/2026; chủ dự án chốt phần tiền đến cá nhân, mục tiêu tài khoản Apple và QR tự chọn số tiền ngày 28/11/2026.
 
 
+- 11/12/2026 (người bảo trì chốt): tài khoản Apple Developer Program đăng ký ngày 10/12/2026 bằng tiền riêng, không bằng tiền ủng hộ, nên trạng thái "đã đủ" đổi thành "đã đăng ký" và phần "đã chi" không ghi khoản này. Bản trước, nguyên văn: "**Mục tiêu tài khoản Apple:** mục Góp sức ghi mục tiêu này cùng trạng thái "đang gây quỹ" hay "đã đủ, đăng ký ngày …", không ghi số tiền. Khoản đã chi ghi ở phần "đã chi" như mọi khoản khác."
+
 ### D40. Chữ dựng sẵn và phím z
 
 - Tên cũ: "Phím ra chữ có dấu dựng sẵn và phím z".

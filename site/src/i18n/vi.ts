@@ -322,46 +322,6 @@ export const vi = {
     verifiableTitle: "Minh bạch từ mã nguồn tới bản cài",
     verifiableText:
       "Bản cài do GitHub Actions dựng tự động từ chính mã nguồn công khai. Mỗi bản cập nhật đều mang chữ ký số để Dấu kiểm trước khi cài. Muốn chắc tệp tải về còn nguyên vẹn, bạn dán lệnh dưới đây vào Terminal rồi so dãy ký tự nó in ra với mã SHA-256 ở trên. Lệnh tìm tệp trong thư mục Tải về (Downloads).",
-    firstOpenTitle: "Mở Dấu lần đầu",
-    firstOpenIntro:
-      "Dấu đang dùng tài khoản Apple Developer miễn phí nên chưa được Apple xác nhận (notarize). Vì vậy, khi bạn mở Dấu lần đầu sau khi kéo vào thư mục Ứng dụng, macOS sẽ chặn lại. Bạn chỉ cần cho phép một lần, qua ba bước:",
-    firstOpenPrepareLabel: "Chuẩn bị",
-    firstOpenPrepare: "Mở tệp .dmg vừa tải rồi kéo **Dấu** vào thư mục Ứng dụng (Applications).",
-    firstOpenSteps: [
-      "Mở Dấu trong thư mục Ứng dụng (Applications). macOS báo “Dấu” chưa được mở (“Dấu” Not Opened): bấm **Xong** (Done).",
-      "Mở **Cài đặt hệ thống › Quyền riêng tư & Bảo mật** (System Settings › Privacy & Security). Ở mục **Bảo mật** (Security), cạnh dòng “Dấu” đã bị chặn để bảo vệ máy Mac của bạn (“Dấu” was blocked to protect your Mac), bấm **Vẫn mở** (Open Anyway).",
-      "Ở hộp thoại **Mở “Dấu”?** (Open “Dấu”?), bấm **Vẫn mở** (Open Anyway), rồi xác nhận bằng Touch ID hoặc tên và mật khẩu của quản trị viên.",
-    ],
-    firstOpenArt: {
-      trash: "Chuyển vào Thùng rác",
-      done: "Xong",
-      openAnyway: "Vẫn mở",
-      prepare: {
-        label: "Minh hoạ: cửa sổ của tệp .dmg với biểu tượng Dấu, mũi tên và thư mục Applications",
-        folder: "Applications",
-      },
-      notOpened: {
-        label: "Minh hoạ: hộp thoại “Dấu” chưa được mở, nút Xong được tô sáng",
-        title: "“Dấu” chưa được mở",
-      },
-      settings: {
-        label:
-          "Minh hoạ: trang Quyền riêng tư & Bảo mật trong Cài đặt hệ thống, mục Bảo mật, dòng “Dấu” đã bị chặn với nút Vẫn mở được tô sáng",
-        windowTitle: "Quyền riêng tư & Bảo mật",
-        security: "Bảo mật",
-        blocked: "“Dấu” đã bị chặn để bảo vệ máy Mac của bạn.",
-        allowFrom: "Cho phép các ứng dụng từ",
-      },
-      confirm: {
-        label:
-          "Minh hoạ: hộp thoại Mở “Dấu”? với nút Vẫn mở được tô sáng, và lời nhắc xác nhận bằng Touch ID hoặc mật khẩu",
-        title: "Mở “Dấu”?",
-        touchId: "Touch ID",
-        or: "hoặc",
-      },
-    },
-    firstOpenHomebrew:
-      "Bản cài bằng Homebrew cũng là bản này, nên lần mở đầu cũng cần ba bước trên.",
     otherDeviceBefore: "Đang xem trên điện thoại hay máy Windows? Dấu chỉ chạy trên máy Mac. Hãy ",
     otherDeviceLink: "sao chép liên kết",
     otherDeviceAfter: " để mở lại trên máy Mac.",
@@ -389,10 +349,10 @@ export const vi = {
       "Dấu hoàn toàn miễn phí: không bản trả phí, không khoá tính năng, không quảng cáo. Nếu Dấu đã giúp bạn gõ tiếng Việt nhẹ nhàng hơn, bạn có thể gửi lời cảm ơn bằng một khoản ủng hộ. Khoản đó đến thẳng người làm Dấu, và một phần dùng cho chi phí của dự án.",
     goalLabel: "Mục tiêu đầu tiên",
     goalRaising: "Đang gây quỹ",
-    goalFunded: "Đã đủ, đăng ký ngày ",
+    goalFunded: "Đã đăng ký ngày ",
     goalTitle: "Tài khoản Apple Developer (99 USD/năm)",
     goalText:
-      "Có tài khoản này, Dấu sẽ được Apple xác nhận (notarize). Ai tải Dấu về cũng mở được ngay, không phải qua ba bước ở mục Tải về.",
+      "Nhờ tài khoản này, Dấu được Apple xác nhận (notarize), nên ai tải Dấu về cũng mở được ngay.",
     abroadLabel: "Từ nước ngoài",
     sponsorsButton: "Ủng hộ người làm Dấu qua GitHub Sponsors",
     sponsorsNote: "GitHub Sponsors nhận thẻ quốc tế và PayPal.",

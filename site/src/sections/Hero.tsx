@@ -5,22 +5,10 @@ import { DownloadIcon } from "#components/Icons";
 import { useRef } from "react";
 import { downloadUrl, homebrewCask, offeredBuild } from "#data/site-data";
 import { format } from "#i18n/locale";
-import { homebrewCommand, releasesUrl, repositoryUrl } from "#links";
+import { homebrewCommand, repositoryUrl } from "#links";
 import { TonePlacement } from "#models/TonePlacement";
 import type { SectionProps } from "#sections/context";
 import { formatMegabytes } from "#sections/formatting";
-
-/**
- * Brings the first-open steps into view, which a Homebrew install needs as much as a download.
- * The page moves with scrollIntoView and replaceState, not a hash navigation, which would cancel
- * a download in progress.
- */
-function showFirstOpen() {
-  const steps = document.getElementById("first-open");
-  if (!steps) return;
-  history.replaceState(null, "", "#first-open");
-  steps.scrollIntoView();
-}
 
 /** 2. Hero: the one idea of the page, the main buttons and the typing animation. */
 export function Hero({ locale, messages, pageUrl }: SectionProps) {
@@ -33,8 +21,6 @@ export function Hero({ locale, messages, pageUrl }: SectionProps) {
       ? format(d.sizeValue, { size: formatMegabytes(offeredBuild.lengthBytes, locale) })
       : d.sizePlaceholder,
   });
-  // Without a build in the feed the button leads to the releases page, which has no steps to show.
-  const downloadsFile = downloadUrl !== releasesUrl;
   return (
     <section id="top">
       <div className="mx-auto box-border grid max-w-[1168px] grid-cols-1 items-center gap-14 px-6 pt-12 pb-24 min-[901px]:min-h-[calc(80svh-73px)] min-[901px]:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] min-[901px]:content-center min-[901px]:gap-16 min-[901px]:py-16">
@@ -53,10 +39,7 @@ export function Hero({ locale, messages, pageUrl }: SectionProps) {
             <div className="flex flex-wrap gap-3">
               <DownloadButton
                 href={downloadUrl}
-                onClick={() => {
-                  track("download_click", { locale });
-                  if (downloadsFile) showFirstOpen();
-                }}
+                onClick={() => track("download_click", { locale })}
                 withIcon
                 className="box-border inline-flex items-center gap-2.5 rounded-full border-0 bg-action px-7 py-[15px] text-base font-bold text-on-action no-underline"
                 copyLabel={messages.copyLink.label}
@@ -97,11 +80,7 @@ export function Hero({ locale, messages, pageUrl }: SectionProps) {
                     message: messages.copyButton.manualMessage,
                   }}
                   ariaLabel={d.homebrewCopyLabel}
-                  onCopied={() => {
-                    track("homebrew_copy", { locale });
-                    // The check mark shows before the page moves to the first-open steps.
-                    setTimeout(showFirstOpen, 600);
-                  }}
+                  onCopied={() => track("homebrew_copy", { locale })}
                   className="box-border inline-flex h-[26px] flex-none cursor-pointer items-center gap-[5px] rounded-full border-0 bg-ink/10 px-[11px] text-[13px] font-semibold text-ink hover:bg-ink/16"
                 >
                   {d.homebrewCopy}

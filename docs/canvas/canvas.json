@@ -49,7 +49,7 @@
       "title": "Giáng sinh · Góp sức",
       "w": 1280,
       "x": 1360,
-      "y": 12508
+      "y": 11197
     },
     "ContributeNewYear.dc.html": {
       "expand": "fill",
@@ -58,7 +58,7 @@
       "title": "Tết Dương lịch · Góp sức",
       "w": 1280,
       "x": 2720,
-      "y": 12508
+      "y": 11197
     },
     "ContributeTet.dc.html": {
       "expand": "fill",
@@ -67,16 +67,16 @@
       "title": "Tết Nguyên đán · Góp sức",
       "w": 1280,
       "x": 4080,
-      "y": 12508
+      "y": 11197
     },
     "ContributeTetMobile.dc.html": {
       "expand": "fill",
-      "h": 2370,
+      "h": 2371,
       "page": "website",
       "title": "Tết Nguyên đán · Góp sức · điện thoại",
       "w": 390,
       "x": 17270,
-      "y": 19752
+      "y": 17398
     },
     "DmgWindow.dc.html": {
       "h": 620,
@@ -386,20 +386,20 @@
       "title": "Góp sức",
       "w": 1280,
       "x": 0,
-      "y": 12508
+      "y": 11197
     },
     "WebsiteContributeMobile.dc.html": {
       "expand": "fill",
-      "h": 4292,
+      "h": 4293,
       "page": "website",
       "title": "Góp sức · điện thoại",
       "w": 390,
       "x": 16800,
-      "y": 19752
+      "y": 17398
     },
     "WebsiteDownload.dc.html": {
       "expand": "fill",
-      "h": 2134,
+      "h": 847,
       "page": "website",
       "title": "Tải về",
       "w": 1280,
@@ -408,7 +408,7 @@
     },
     "WebsiteDownloadMobile.dc.html": {
       "expand": "fill",
-      "h": 3689,
+      "h": 1335,
       "page": "website",
       "title": "Tải về · điện thoại",
       "w": 390,
@@ -467,7 +467,7 @@
       "title": "Chân trang",
       "w": 1280,
       "x": 0,
-      "y": 15105
+      "y": 13794
     },
     "WebsiteFooterMobile.dc.html": {
       "expand": "fill",
@@ -476,7 +476,7 @@
       "title": "Chân trang · điện thoại",
       "w": 390,
       "x": 16800,
-      "y": 24124
+      "y": 21771
     },
     "WebsiteHero.dc.html": {
       "expand": "fill",
@@ -642,7 +642,7 @@
     },
     "WebsiteDownloadTablet.dc.html": {
       "expand": "fill",
-      "h": 2158,
+      "h": 837,
       "page": "website",
       "title": "Cửa sổ 820 px · Tải về",
       "w": 820,
@@ -748,7 +748,7 @@
     },
     "WebsiteDownloadCopied.dc.html": {
       "expand": "fill",
-      "h": 2134,
+      "h": 847,
       "page": "website",
       "title": "Lệnh đã sao chép · Tải về",
       "w": 1280,
@@ -757,7 +757,7 @@
     },
     "WebsiteDownloadCopyManual.dc.html": {
       "expand": "fill",
-      "h": 2134,
+      "h": 847,
       "page": "website",
       "title": "Trình duyệt không cho sao chép · Tải về",
       "w": 1280,
