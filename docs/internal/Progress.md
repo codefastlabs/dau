@@ -8,7 +8,7 @@ M7 (Phát hành) và M8 (Website) đóng ngày 01/12/2026; tóm tắt ở đầu
 
 ## Việc tiếp theo
 
-- Chuyển sang Developer ID: làm từ bước 2 (chứng chỉ Developer ID Application) của mục "Chuyển sang Developer ID" trong [`Releasing.md`](Releasing.md).
+- Chuyển sang Developer ID: chứng chỉ Developer ID Application, khoá App Store Connect API và secret của môi trường `release` đã có (bước 2 tới 4). Việc tiếp theo là beta chuyển đổi, bước 5 của mục "Chuyển sang Developer ID" trong [`Releasing.md`](Releasing.md).
 - Chờ người bảo trì: có báo lỗi hay góp bản sửa cho xterm.js không, để thay tại chỗ đúng trong terminal của VS Code, Cursor và app Claude ([`TerminalAndUnderline.md`](research/TerminalAndUnderline.md) mục 2.1, hướng 5 và 6). Các hướng sửa trong Dấu đều chạm một quyết định đã chốt.
 - Tài liệu trong `docs/internal/research/` và `docs/internal/history/` chưa viết lại theo D44.
 
