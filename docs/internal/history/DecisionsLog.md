@@ -625,7 +625,7 @@ Nhật ký thay đổi của `docs/Decisions.md`, đọc khi cần biết một 
 
 - 01/12/2026 (người bảo trì chốt theo đề xuất của agent điều phối): tên file người dùng tải về hay lưu là định danh kỹ thuật, chữ thường kebab-case, bắt đầu bằng `dau-`. Lý do: `Dau-` là tên thương hiệu bỏ dấu, điều D24 không cho, trong khi dạng không dấu D24 cho là `dau` chữ thường; file do script ghi ra theo luật đặt tên kebab-case của repo; đường dẫn tải trên GitHub phân biệt hoa thường; tên có dấu phải mã hoá trong đường dẫn tải. Bản trước: D24 không nói về tên file; DMG tên `Dau-<phiên bản>.dmg`, ảnh mã QR tên `Dau-VietQR.png`.
 - 06/12/2026 (người bảo trì duyệt): ví dụ tên file đổi từ `dau-0.1.0-beta.2.dmg` sang `dau-0.1.0-beta.3.dmg`, vì `v0.1.0-beta.2` vẫn mang tên `Dau-…` cũ (hệ quả đã chấp nhận của mục này) và `v0.1.0-beta.3` là bản đầu tiên mang tên `dau-…`.
-
+- 10/12/2026 (người bảo trì chốt): bản phát triển của người bảo trì luôn dùng cùng Team ID với bản phát hành, nên đổi sang Team ID của tài khoản Developer ID khi chuyển. Lý do: khác Team thì bản phát triển dùng App Group khác và hiện banner "Cài lại" khi bộ gõ đang cài là bản phát hành. Bản trước, nguyên văn: "Bản phát triển của người bảo trì và bản phát hành (tới khi chuyển sang Developer ID, D6) dùng Personal Team `M58DANM3ZP`."
 
 ### D25. Nhận diện
 

@@ -427,12 +427,12 @@ Gõ tắt w → qu chỉ có ở VNI. Với Telex, w ở đầu từ luôn là �
 - Bản không dấu "dau" chỉ dùng cho định danh kỹ thuật (bundle ID, tên target, repo, cask) và không bao giờ đứng một mình trước người dùng.
 - Tên file người dùng tải về hay lưu (DMG, dSYM, ảnh) cũng là định danh kỹ thuật. Tên đó viết chữ thường kebab-case và bắt đầu bằng `dau-` (`dau-0.1.0-beta.3.dmg`, `dau-vietqr.png`). Tên thương hiệu hiện ở tên ổ đĩa và tên app.
 - Tên miền là `dau.codefastlabs.com`. Định danh kỹ thuật theo tên miền đảo: app `com.codefastlabs.dau`, bộ gõ `com.codefastlabs.dau.inputmethod.Dau`, input mode `com.codefastlabs.dau.inputmethod.Dau.vi`, App Group `<Team ID>.com.codefastlabs.dau.shared`. Tên cask Homebrew là `dau`, trong tap `codefastlabs/homebrew-tap` (D6).
-- Mọi bản phải ký bằng một Team ID, vì App Group cần Team ID. Bản phát triển của người bảo trì và bản phát hành (tới khi chuyển sang Developer ID, D6) dùng Personal Team `M58DANM3ZP`.
+- Mọi bản phải ký bằng một Team ID, vì App Group cần Team ID. Bản phát triển của người bảo trì (Team mặc định trong `Config/Signing.xcconfig`) luôn dùng cùng Team ID với bản phát hành. Tới khi chuyển sang Developer ID (D6), Team ID đó là Personal Team `M58DANM3ZP`; từ khi chuyển, là Team ID của tài khoản Developer ID. Người góp mã ký bằng team của mình.
 - Nếu Team ID của tài khoản Developer ID khác `M58DANM3ZP`, App Group đổi theo. App chủ mang cài đặt sang group mới một lần qua bản sao trong cài đặt riêng của nó, không đọc group cũ, vì từ macOS 15 đọc group của team khác làm macOS hỏi quyền (D7, ý "Chuyển danh tính ký"; [`ReleaseSigning.md`](internal/research/ReleaseSigning.md)).
 
 **Hệ quả đã chấp nhận:** `v0.1.0-beta.1` và `v0.1.0-beta.2` giữ tên file `Dau-…` cũ, vì appcast và cask đã trỏ vào chúng.
 
-**Vì sao:** "dau" đứng một mình dễ bị đọc thành "đau" hay "dầu". Bản ký ad-hoc bị macOS 27 từ chối App Group mà không báo gì, còn bản có Team ID, kể cả Personal Team miễn phí, dùng được App Group không cần hồ sơ cấp phép và không có hộp thoại.
+**Vì sao:** "dau" đứng một mình dễ bị đọc thành "đau" hay "dầu". Bản ký ad-hoc bị macOS 27 từ chối App Group mà không báo gì, còn bản có Team ID, kể cả Personal Team miễn phí, dùng được App Group không cần hồ sơ cấp phép và không có hộp thoại. Bản phát triển khác Team với bản phát hành thì dùng App Group khác và hiện banner "Cài lại" khi bộ gõ đang cài là bản phát hành.
 
 **Xem thêm:** [nhật ký D24](internal/history/DecisionsLog.md#d24-tên-và-định-danh).
 
