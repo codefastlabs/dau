@@ -173,14 +173,14 @@ Dấu dùng một quy tắc duy nhất cho từ nước ngoài.
 Dấu phát hành theo GPLv3, dạng DMG trên GitHub Releases. Dấu không có trên Mac App Store.
 
 - **Ký:** bản phát hành có một danh tính ký tại mỗi thời điểm, cùng một quy trình trên CI.
-  - Tới khi codefastlabs có tài khoản Apple Developer Program, bản phát hành ký bằng chứng chỉ Apple Development của Personal Team `M58DANM3ZP` và không notarize. Người cài tự cho phép mở một lần trong System Settings khi Gatekeeper chặn; trang tải về và trang bản phát hành ghi cách làm bằng đúng nhãn đã đo.
-  - Từ khi có tài khoản, bản phát hành ký Developer ID và notarize.
+  - Tới khi người bảo trì có tài khoản Apple Developer Program, bản phát hành ký bằng chứng chỉ Apple Development của Personal Team `M58DANM3ZP` và không notarize. Người cài tự cho phép mở một lần trong System Settings khi Gatekeeper chặn; trang tải về và trang bản phát hành ghi cách làm bằng đúng nhãn đã đo.
+  - Từ khi có tài khoản, bản phát hành ký Developer ID và notarize. Tài khoản đăng ký dưới dạng cá nhân. codefastlabs là tên mà người bảo trì dùng cho các dự án của mình, không phải một tổ chức riêng.
   - **Điều kiện chuyển sang Developer ID:** chứng chỉ Developer ID Application và khoá notarize đã nằm trong secret của GitHub. Đường chuyển (D7, ý "Chuyển danh tính ký") cũng đã có test. Việc chuyển diễn ra ở một beta, không ở bước quảng bá. Bản chính thức đầu tiên chỉ quảng bá từ một beta ký Developer ID và đã notarize.
 - **Homebrew:** từ beta đầu tiên, cask `dau` (`auto_updates true`) nằm trong tap riêng `codefastlabs/homebrew-tap`. Lệnh cài là `brew install --cask codefastlabs/tap/dau`.
 - **Cask và nút "Tải về" theo bản nào:** cả hai theo giai đoạn, như kênh mặc định (D7 (Cập nhật và loại bản dựng)). Chưa có bản chính thức thì chúng trỏ vào beta mới nhất đã công bố; đã có thì chỉ trỏ vào bản chính thức. Cask chỉ quyết định bản cài lần đầu, vì Sparkle nâng bản chứ không phải `brew upgrade`.
 - Khi repo đạt ngưỡng nổi bật của Homebrew, cask được gửi vào `homebrew/cask` với tên `dau`, còn tap riêng xoá cask và khai nó trong `tap_migrations.json` ([cách Homebrew chuyển gói](https://docs.brew.sh/Migrating-A-Formula-To-A-Tap)).
 
-**Hệ quả đã chấp nhận:** trong giai đoạn Personal Team, người cài qua một bước Gatekeeper lần đầu. Chữ ký mang tên tài khoản Apple cá nhân của người bảo trì chứ không mang tên codefastlabs.
+**Hệ quả đã chấp nhận:** trong giai đoạn Personal Team, người cài qua một bước Gatekeeper lần đầu. Chữ ký, cả trước và sau khi chuyển sang Developer ID, mang họ tên của người bảo trì chứ không mang tên codefastlabs, vì Apple chỉ cho chữ ký mang tên tổ chức khi tài khoản đăng ký dạng tổ chức (cần pháp nhân và mã D-U-N-S).
 
 **Vì sao:** beta đầu tiên của Dấu ra trước khi có tài khoản Apple Developer, để người dùng thử sớm. Bản này chưa được Apple notarize, nên lần mở đầu cần cho phép trong Cài đặt hệ thống. Khi đủ tiền đăng ký tài khoản (99 USD/năm), các bản sau sẽ được notarize và mở được ngay. Personal Team miễn phí đã đủ cho App Group (D24 (Tên và định danh)) và kiểm chữ ký bộ gõ (D37), còn Sparkle tin bản cập nhật nhờ chữ ký EdDSA. Apple không phân phối input method qua Mac App Store. `homebrew/cask` chỉ nhận repo đạt [ngưỡng nổi bật](https://docs.brew.sh/Package-Acceptance-Policy#notability).
 

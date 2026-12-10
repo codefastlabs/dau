@@ -2,7 +2,7 @@
 
 Tài liệu này cho người phát hành. Nó tả cách một bản Dấu ra đời, từ tag git tới DMG, bản cập nhật Sparkle và Homebrew. Các quyết định liên quan là D6 (Phát hành), D7 (Cập nhật và loại bản dựng) và D25 (Nhận diện). Kế hoạch của M7 nằm ở [`docs/internal/history/LogM7.md`](history/LogM7.md), mục "Kế hoạch M7".
 
-Bản phát hành có một danh tính ký tại mỗi thời điểm (D6). Hiện nay đó là chứng chỉ Apple Development của Personal Team `M58DANM3ZP`. Bản phát hành không notarize. Khi codefastlabs có tài khoản Apple Developer Program, bản phát hành chuyển sang ký Developer ID và notarize (mục "Chuyển sang Developer ID"). Cả hai đường dùng chung script và workflow; script chọn đường theo secret có mặt (mục "Chế độ ký").
+Bản phát hành có một danh tính ký tại mỗi thời điểm (D6). Hiện nay đó là chứng chỉ Apple Development của Personal Team `M58DANM3ZP`. Bản phát hành không notarize. Khi người bảo trì có tài khoản Apple Developer Program, bản phát hành chuyển sang ký Developer ID và notarize (mục "Chuyển sang Developer ID"). Cả hai đường dùng chung script và workflow; script chọn đường theo secret có mặt (mục "Chế độ ký").
 
 ```mermaid
 flowchart TD
@@ -297,7 +297,7 @@ Có hai kênh (D7): beta chỉ tới kênh Beta, còn bản chính thức tới 
 
 Việc này làm sau beta đầu tiên và xong trước bản chính thức đầu tiên (D6 (Phát hành), [`docs/internal/Roadmap.md`](Roadmap.md) mục "Chuyển sang Developer ID"). Khoá EdDSA của Sparkle giữ nguyên.
 
-1. **Apple Developer Program** (99 USD/năm). codefastlabs đăng ký dưới dạng tổ chức nếu là pháp nhân (cần mã D-U-N-S), để chữ ký mang tên tổ chức. Sau đó ghi lại **Team ID** (developer.apple.com › Account › Membership details).
+1. **Apple Developer Program** (99 USD/năm). Người bảo trì đăng ký dưới dạng cá nhân (D6), nên chữ ký mang họ tên người bảo trì, không mang tên codefastlabs, và không cần mã D-U-N-S. Sau đó ghi lại **Team ID** (developer.apple.com › Account › Membership details).
 2. **Chứng chỉ Developer ID Application.** Trong Xcode, vào Settings › Accounts, chọn Team, chọn Manage Certificates, bấm "+" rồi chọn Developer ID Application. Xuất ra `.p12` như bước 1 của mục "Việc của người phát hành".
 3. **Khoá App Store Connect API cho notarize.** Trong App Store Connect, vào Users and Access › Integrations › App Store Connect API › Team Keys và tạo một khoá (vai trò Developer là đủ). Tải file `.p8` về. File này chỉ tải được một lần. Sau đó ghi lại **Key ID** và **Issuer ID** (hiện ở đầu trang).
 4. **Secret của môi trường `release`:** thay `DAU_TEAM_ID`, `DAU_SIGNING_P12` và `DAU_SIGNING_P12_PASSWORD` bằng giá trị của Developer ID, rồi thêm `DAU_NOTARY_KEY` (nội dung file `.p8`, cả dòng BEGIN/END), `DAU_NOTARY_KEY_ID` và `DAU_NOTARY_ISSUER_ID`. Có đủ ba secret notarize thì script đi đường Developer ID; thiếu một phần thì script dừng.

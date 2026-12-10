@@ -65,7 +65,7 @@ Mục đích của M11 là đóng các lỗi gõ sai đã đo và các việc m�
 ## Chuyển sang Developer ID
 
 Việc này làm sau beta đầu tiên và phải xong trước bản chính thức đầu tiên (D6):
-- codefastlabs đăng ký Apple Developer Program, tạo chứng chỉ Developer ID Application và khoá App Store Connect API cho notarize, rồi nạp vào secret của GitHub ([`docs/internal/Releasing.md`](Releasing.md), mục "Việc của người phát hành").
+- Người bảo trì đăng ký Apple Developer Program dưới dạng cá nhân (D6), tạo chứng chỉ Developer ID Application và khoá App Store Connect API cho notarize, rồi nạp vào secret của GitHub ([`docs/internal/Releasing.md`](Releasing.md), mục "Việc của người phát hành").
 - Trước khi notarize, entitlement của bộ gõ cần rà lại, trong đó giữ `temporary-exception.mach-register.global-name`. Lần rà gần nhất là ngày 17/11/2026, ghi ở [`docs/internal/research/IMKAPINotes.md`](research/IMKAPINotes.md), mục "Kết nối của IMKServer và sandbox".
 - Beta đầu tiên ký Developer ID phải cập nhật được qua Sparkle từ một bản ký Personal Team trên máy thật, giữ cài đặt và không hiện banner "Cài lại". Lượt đó cũng đo việc app chủ của team mới thay bộ gõ của team cũ có bị bảo vệ App Management chặn không; nếu bị chặn thì bản Personal Team cuối cần khai `NSUpdateSecurityPolicy` cho Team ID mới ([`docs/internal/research/ReleaseSigning.md`](research/ReleaseSigning.md)).
 - Lượt chuyển trả lời ba câu hỏi mở của [`docs/Decisions.md`](../Decisions.md): hộp thoại App Group với bản ký Developer ID, hộp thoại và việc đăng xuất khi bật bộ gõ với bản ký Developer ID mang quarantine và trạng thái bật của bộ gõ khi chữ ký đổi Team ID.
