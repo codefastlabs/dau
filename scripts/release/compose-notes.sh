@@ -9,13 +9,12 @@
 #
 # Usage:
 #   scripts/release/compose-notes.sh <tag> --check
-#   scripts/release/compose-notes.sh <tag> --markdown [--notarized]
+#   scripts/release/compose-notes.sh <tag> --markdown
 #   scripts/release/compose-notes.sh <tag> --html
 #     --check      fails (exit 1) when the notes file is missing, a language has no bullet, or the
 #                  known limits are in one language only.
 #     --markdown   the release body: release-notes-template.md with the bullets of the notes file
-#                  (the known limits left out when the file has none), the Gatekeeper part kept only
-#                  without --notarized (D6), and the link "Full Changelog" from the previous v* tag
+#                  (the known limits left out when the file has none) and the link "Full Changelog" from the previous v* tag
 #                  (left out when there is none). build-release.sh and promote-release.sh use it.
 #     --html       an HTML fragment (no DOCTYPE, no body) for the item of the appcast: Vietnamese
 #                  first under "Có gì mới" and "Giới hạn đã biết", then English under "What's new"
@@ -27,13 +26,12 @@ set -euo pipefail
 source "${${(%):-%x}:A:h:h}/lib/log.sh"
 DAU_ROOT=${${(%):-%x}:A:h:h:h}
 
-tag="" mode="" notarized=0
+tag="" mode=""
 while (( $# )); do
   case $1 in
     --check)     mode=check; shift ;;
     --markdown)  mode=markdown; shift ;;
     --html)      mode=html; shift ;;
-    --notarized) notarized=1; shift ;;
     -h|--help)   log_usage "${(%):-%x}"; exit 0 ;;
     -*)          log_die 2 "Tuỳ chọn lạ: $1" ;;
     *)           [[ -z $tag ]] || log_die 2 "Chỉ nhận một tag."; tag=$1; shift ;;
@@ -41,7 +39,6 @@ while (( $# )); do
 done
 [[ $tag == v<->.<->.<->(|-beta.<->) ]] || log_die 2 "Cần một tag dạng vX.Y.Z hoặc vX.Y.Z-beta.N; nhận '${tag}'."
 [[ -n $mode ]] || log_die 2 "Cần một trong --check, --markdown, --html."
-(( ! notarized )) || [[ $mode == markdown ]] || log_die 2 "--notarized chỉ đi với --markdown."
 
 file=$DAU_ROOT/scripts/release/notes/${tag#v}.md
 rel=${file#$DAU_ROOT/}
@@ -86,24 +83,21 @@ case $mode in
     if [[ -n $prev ]]; then
       changelog="---"$'\n\n'"**Full Changelog**: https://github.com/codefastlabs/dau/compare/$prev...$tag"
     fi
-    # Drops the template comment and the marker lines; the part between the gatekeeper markers only
-    # without notarization; the notes markers become the bullets; the limits markers become a heading
+    # Drops the template comment; the notes markers become the bullets; the limits markers become a heading
     # and the bullets, or nothing.
     # The texts go through the environment: awk -v would turn backslashes and refuse newlines.
     limits_en="" limits_vi=""
     (( ! ${#en_limits} )) || limits_en=$'\n'"**Known limits of this build**"$'\n\n'${(F)${en_limits[@]/#/- }}
     (( ! ${#vi_limits} )) || limits_vi=$'\n'"**Giới hạn đã biết của bản này**"$'\n\n'${(F)${vi_limits[@]/#/- }}
-    NOTES_EN=${(F)${en[@]/#/- }} NOTES_VI=${(F)${vi[@]/#/- }} LIMITS_EN=$limits_en LIMITS_VI=$limits_vi CHANGELOG=$changelog awk -v notarized=$notarized '
+    NOTES_EN=${(F)${en[@]/#/- }} NOTES_VI=${(F)${vi[@]/#/- }} LIMITS_EN=$limits_en LIMITS_VI=$limits_vi CHANGELOG=$changelog awk '
       /^<!-- Template/ {comment=1}
       comment {if (/-->/) comment=0; next}
-      /^<!-- gatekeeper:begin -->$/ {part=1; next}
-      /^<!-- gatekeeper:end -->$/ {part=0; next}
       /^<!-- notes:en -->$/ {print ENVIRON["NOTES_EN"]; next}
       /^<!-- notes:vi -->$/ {print ENVIRON["NOTES_VI"]; next}
       /^<!-- limits:en -->$/ {if (ENVIRON["LIMITS_EN"] != "") print ENVIRON["LIMITS_EN"]; next}
       /^<!-- limits:vi -->$/ {if (ENVIRON["LIMITS_VI"] != "") print ENVIRON["LIMITS_VI"]; next}
       /^<!-- changelog -->$/ {if (ENVIRON["CHANGELOG"] != "") print ENVIRON["CHANGELOG"]; next}
-      !(part && notarized) {print}
+      {print}
     ' "$DAU_ROOT/scripts/release/release-notes-template.md"
     ;;
 esac

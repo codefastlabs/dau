@@ -64,8 +64,8 @@
 # appcast), appcast/appcast.xml (signed only: origin/main's site/appcast.xml with this release
 # added as a NEW item tagged <sparkle:channel>beta</sparkle:channel>, D7: an item without the tag
 # is a stable release every channel sees; publishing it is a separate act,
-# docs/internal/Releasing.md), release-notes.md (signed only: compose-notes.sh --markdown --notarized,
-# from notes/<version>.md and release-notes-template.md, without the Gatekeeper part; the
+# docs/internal/Releasing.md), release-notes.md (signed only: compose-notes.sh --markdown,
+# from notes/<version>.md and release-notes-template.md; the
 # same notes go into the new appcast item as its <description>), summary.txt; with $GITHUB_OUTPUT set also dmg, dsyms,
 # checksums, appcast, notes, display (X.Y.Z), label ("X.Y.Z beta N") and signed.
 # Terminal output: one phase per step (scripts/README.md, "Bảng các bước"); a step this mode skips
@@ -468,7 +468,7 @@ notes=""
 log_phase "Ghi chú" "release-notes.md"
 if (( signed )); then
   notes=$out/release-notes.md
-  "$DAU_ROOT/scripts/release/compose-notes.sh" "$tag" --markdown --notarized > "$notes"
+  "$DAU_ROOT/scripts/release/compose-notes.sh" "$tag" --markdown > "$notes"
   log_phase_ok "${notes#$DAU_ROOT/}"
 else
   log_phase_skip "bản không ký không có ghi chú phát hành"

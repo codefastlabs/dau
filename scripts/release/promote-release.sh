@@ -83,7 +83,7 @@ dmg=$out/dau-$version.dmg dsyms=$out/dau-$version.dSYMs.zip
 mv "$src_dmg[1]" "$dmg"; mv "$src_dsyms[1]" "$dsyms"
 log_ok "Đã tải ${beta} và đổi tên: ${dmg:t}, ${dsyms:t}"
 notes=$out/release-notes.md
-"$DAU_ROOT/scripts/release/compose-notes.sh" "$tag" --markdown --notarized > "$notes"
+"$DAU_ROOT/scripts/release/compose-notes.sh" "$tag" --markdown > "$notes"
 
 # --- check: the renamed file is still the signed beta ---------------------
 mnt=$(mktemp -d "${TMPDIR:-/tmp}/dau-mnt.XXXXXX")
