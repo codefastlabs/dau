@@ -29,6 +29,10 @@ done
 [[ -n $tag ]] || log_die 2 "Cần --tag."
 if [[ -z $commit ]]; then
   commit=$(git -C "$DAU_ROOT" rev-list -n1 "$tag" 2>/dev/null) || log_die 1 "Không thấy tag $tag trong repo (đã fetch tag chưa?)."
+else
+  # gh run list --commit matches the full SHA only.
+  full=$(git -C "$DAU_ROOT" rev-parse --verify --quiet "$commit^{commit}") || log_die 1 "Không thấy commit $commit trong repo."
+  commit=$full
 fi
 short=${commit[1,9]}
 
