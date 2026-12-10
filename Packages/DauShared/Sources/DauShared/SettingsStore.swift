@@ -13,8 +13,6 @@ public struct SettingsStore: @unchecked Sendable {
     /// `APP_GROUP_ID`).
     public static let appGroupInfoKey = "DauAppGroupIdentifier"
     public static let settingsKey = "settings"
-    /// Every key Dấu writes in the suite, for `SettingsBackup`.
-    public static let storedKeys = [settingsKey]
 
     public let defaults: UserDefaults
     /// Posted after every `save`; it carries no payload, so observers call `load()`.
@@ -52,15 +50,6 @@ public struct SettingsStore: @unchecked Sendable {
             return .defaults
         }
         return settings
-    }
-
-    /// The values of `storedKeys` present in the suite, as stored.
-    public var storedValues: [String: Any] {
-        var values: [String: Any] = [:]
-        for key in SettingsStore.storedKeys {
-            if let value = defaults.object(forKey: key) { values[key] = value }
-        }
-        return values
     }
 
     public func save(_ settings: DauSettings) {

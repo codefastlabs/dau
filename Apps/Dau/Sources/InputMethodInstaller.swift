@@ -38,8 +38,8 @@ protocol InputMethodFiles {
     var isInstalled: Bool { get }
     /// The installed copy's Info.plist, read fresh from disk (no Bundle cache).
     var installed: InputMethodBundleInfo? { get }
-    /// False when the installed copy's signature is invalid or by a team outside
-    /// `InputMethodSigningTeams.installed`; true when nothing is installed.
+    /// False when the installed copy fails `CodeSignature.isDauInputMethod`; true when
+    /// nothing is installed.
     var installedIsGenuine: Bool { get }
     /// The installed copy's code directory hash equals the embedded one's at every
     /// architecture (D37). False when either cannot be read.
@@ -480,8 +480,7 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
 struct InputMethodBundleFiles: InputMethodFiles {
     let embeddedURL: URL
     let directory: URL
-    var verifyStaged: (URL) -> Bool = CodeSignature.isValidAndSameTeam
-    var verifyInstalled: (URL) -> Bool = CodeSignature.isDauInputMethod
+    var verifySignature: (URL) -> Bool = CodeSignature.isDauInputMethod
     var codeHashes: (URL) -> CodeHashes? = CodeSignature.codeHashes
     var trash: (URL) throws -> Void = { try FileManager.default.trashItem(at: $0, resultingItemURL: nil) }
 
@@ -500,7 +499,7 @@ struct InputMethodBundleFiles: InputMethodFiles {
     var isInstalled: Bool {
         (try? installedURL.checkResourceIsReachable()) == true
     }
-    var installedIsGenuine: Bool { !isInstalled || verifyInstalled(installedURL) }
+    var installedIsGenuine: Bool { !isInstalled || verifySignature(installedURL) }
     var installedMatchesEmbedded: Bool {
         guard let installed = codeHashes(installedURL), let embedded = codeHashes(embeddedURL) else { return false }
         return CodeSignature.sameCode(installed, embedded)
@@ -545,7 +544,7 @@ struct InputMethodBundleFiles: InputMethodFiles {
         defer { try? fm.removeItem(at: staging) }
         try fm.copyItem(at: embeddedURL, to: staging)
         Quarantine.clear(staging)
-        guard verifyStaged(staging) else { throw InputMethodInstallerError.invalidSignature }
+        guard verifySignature(staging) else { throw InputMethodInstallerError.invalidSignature }
         // One atomic swap, so the running process never sees half a bundle; the old bundle
         // lands at `staging`. The rename itself tells whether the destination exists
         // (ENOENT), so nothing slips in between a check and the rename.
@@ -584,56 +583,26 @@ enum Quarantine {
     }
 }
 
-/// The signing teams whose input method is Dấu's own, for a host app of `hostTeamID` (D37).
-struct InputMethodSigningTeams: Equatable, Sendable {
-    /// The Personal Team of earlier releases (D6), still taken as Dấu's own (D37, "Danh tính
-    /// phát hành trước").
-    static let previousReleaseTeamID = "M58DANM3ZP"
-
-    let hostTeamID: String
-
-    var staged: [String] { [hostTeamID] }
-
-    /// An installed input method may also be the previous release identity's.
-    var installed: [String] {
-        hostTeamID == Self.previousReleaseTeamID ? [hostTeamID] : [hostTeamID, Self.previousReleaseTeamID]
-    }
-}
-
-/// Code signature checks of the input method before it is installed.
+/// Code signature checks of the input method, staged or installed.
 enum CodeSignature {
     /// Valid signature chaining to Apple, by this app's team, with the input method's
     /// identifier (D37). A requirement rather than a Team ID comparison: two ad-hoc signatures
     /// both lack a Team ID.
-    static func isValidAndSameTeam(_ url: URL) -> Bool {
-        isValid(url, signedByOneOf: \.staged)
-    }
-
-    /// The same requirement for the installed input method, with the teams of
-    /// `InputMethodSigningTeams.installed`.
     static func isDauInputMethod(_ url: URL) -> Bool {
-        isValid(url, signedByOneOf: \.installed)
-    }
-
-    private static func isValid(_ url: URL, signedByOneOf teams: (InputMethodSigningTeams) -> [String]) -> Bool {
         guard let host = hostTeamID(),
               let identifier = InputMethodBundleFiles.info(at: InputMethodBundleFiles.standardEmbeddedURL)?.bundleID else {
             installLogger.error("event=signature-no-host-identity")
             return false
         }
-        return isValid(url, requirement: requirementText(identifier: identifier,
-                                                         teamIDs: teams(InputMethodSigningTeams(hostTeamID: host))))
+        return isValid(url, requirement: requirementText(identifier: identifier, teamID: host))
     }
 
-    /// The code requirement text; nil when there is no team or a value cannot be quoted
-    /// safely.
-    static func requirementText(identifier: String, teamIDs: [String]) -> String? {
+    /// The code requirement text; nil when a value is empty or cannot be quoted safely.
+    static func requirementText(identifier: String, teamID: String) -> String? {
         let allowed = Set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-_")
         func quotable(_ value: String) -> Bool { !value.isEmpty && value.allSatisfy(allowed.contains) }
-        guard quotable(identifier), !teamIDs.isEmpty, teamIDs.allSatisfy(quotable) else { return nil }
-        let leaves = teamIDs.map { "certificate leaf[subject.OU] = \"\($0)\"" }
-        let team = leaves.count == 1 ? leaves[0] : "(" + leaves.joined(separator: " or ") + ")"
-        return "anchor apple generic and identifier \"\(identifier)\" and \(team)"
+        guard quotable(identifier), quotable(teamID) else { return nil }
+        return "anchor apple generic and identifier \"\(identifier)\" and certificate leaf[subject.OU] = \"\(teamID)\""
     }
 
     /// Whether the bundle at `url` is signed with get-task-allow, i.e. a Debug build (D8);
@@ -815,13 +784,11 @@ struct ApplicationsOwnerCopy: OwnerCopyCheck {
 
 /// The App Group data (settings and app rules, `SettingsStore`).
 enum SharedData {
-    /// Deletes the App Group suite and the app's copy of it (`SettingsBackup`), then
-    /// tells listeners. True on success.
+    /// Deletes the App Group suite, then tells listeners. True on success.
     @MainActor
     static func delete() -> Bool {
         guard let suite = SettingsStore.appGroupIdentifier(),
               let store = SettingsStore.appGroup() else { return false }
-        SettingsBackup(defaults: .standard, groupIdentifier: suite).remove()
         store.defaults.removePersistentDomain(forName: suite)
         store.postChange()
         return store.defaults.data(forKey: SettingsStore.settingsKey) == nil

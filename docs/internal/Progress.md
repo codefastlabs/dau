@@ -4,11 +4,11 @@ Người phát triển Dấu đọc file này đầu tiên để biết dự án
 
 ## Trạng thái hiện tại
 
-M7 (Phát hành) và M8 (Website) đóng ngày 01/12/2026; tóm tắt ở đầu [`LogM7.md`](history/LogM7.md) và [`LogM8.md`](history/LogM8.md). Bản đã phát hành mới nhất ghi ở [`Overview.md`](../Overview.md) mục "Đang ở đâu". M11 (Gõ đúng sau beta) đang làm từ 01/12/2026, theo [`Roadmap.md`](Roadmap.md) mục M11. Nhật ký của mốc nằm ở [`LogM11.md`](history/LogM11.md). Chuyển sang Developer ID đang làm theo [`Releasing.md`](Releasing.md) mục "Chuyển sang Developer ID": tài khoản cá nhân đã đăng ký ngày 10/12/2026 và đang chờ Apple duyệt; entitlement đã rà, không cần đổi.
+M7 (Phát hành) và M8 (Website) đóng ngày 01/12/2026; tóm tắt ở đầu [`LogM7.md`](history/LogM7.md) và [`LogM8.md`](history/LogM8.md). Bản đã phát hành mới nhất ghi ở [`Overview.md`](../Overview.md) mục "Đang ở đâu". M11 (Gõ đúng sau beta) đang làm từ 01/12/2026, theo [`Roadmap.md`](Roadmap.md) mục M11. Nhật ký của mốc nằm ở [`LogM11.md`](history/LogM11.md). Chuyển sang Developer ID đang làm theo [`Releasing.md`](Releasing.md) mục "Chuyển sang Developer ID": tài khoản cá nhân đã đăng ký và có hiệu lực từ 10/12/2026. Team ID của tài khoản là `M58DANM3ZP`, trùng Personal Team (D24). Entitlement đã rà, không cần đổi.
 
 ## Việc tiếp theo
 
-- Khi Apple duyệt tài khoản: ghi Team ID, rồi làm từ bước 2 của mục "Chuyển sang Developer ID" trong [`Releasing.md`](Releasing.md).
+- Chuyển sang Developer ID: làm từ bước 2 (chứng chỉ Developer ID Application) của mục "Chuyển sang Developer ID" trong [`Releasing.md`](Releasing.md).
 - Chờ người bảo trì: có báo lỗi hay góp bản sửa cho xterm.js không, để thay tại chỗ đúng trong terminal của VS Code, Cursor và app Claude ([`TerminalAndUnderline.md`](research/TerminalAndUnderline.md) mục 2.1, hướng 5 và 6). Các hướng sửa trong Dấu đều chạm một quyết định đã chốt.
 - Tài liệu trong `docs/internal/research/` và `docs/internal/history/` chưa viết lại theo D44.
 

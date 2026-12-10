@@ -882,7 +882,7 @@ struct InputMethodInstallerTests {
         var verified: [URL] = []
         var trashed: [URL] = []
         var files = InputMethodBundleFiles(embeddedURL: embedded, directory: dir)
-        files.verifyStaged = { verified.append($0); return true }
+        files.verifySignature = { verified.append($0); return true }
         files.trash = { trashed.append($0); try fm.removeItem(at: $0) }
 
         #expect(!files.isInstalled)
@@ -903,7 +903,7 @@ struct InputMethodInstallerTests {
         #expect(verified.count == 2 && verified.allSatisfy { $0.lastPathComponent.hasPrefix(".DauInputMethod-staging-") })
 
         // A bad signature leaves the installed bundle as it was.
-        files.verifyStaged = { _ in false }
+        files.verifySignature = { _ in false }
         #expect(throws: InputMethodInstallerError.invalidSignature) { try files.installEmbedded() }
         #expect(files.installed?.version == "2")
         #expect(try fm.contentsOfDirectory(atPath: dir.path) == ["DauInputMethod.app"])
@@ -937,7 +937,7 @@ struct InputMethodInstallerTests {
         let dir = root.appendingPathComponent("Input Methods")
         var files = InputMethodBundleFiles(embeddedURL: embedded, directory: dir)
         var staged = 0
-        files.verifyStaged = { _ in staged += 1; return true }
+        files.verifySignature = { _ in staged += 1; return true }
 
         // Nothing installed: nothing staged, the folder is not even made.
         #expect(try files.replaceInstalledWithEmbedded() == false)
@@ -955,7 +955,7 @@ struct InputMethodInstallerTests {
         try makeBundle(files.installedURL, version: "1")
         let installedURL = files.installedURL
         var stagedNames: [String] = []
-        files.verifyStaged = { url in
+        files.verifySignature = { url in
             stagedNames.append(url.lastPathComponent)
             try? fm.removeItem(at: installedURL)
             return true
@@ -972,8 +972,8 @@ struct InputMethodInstallerTests {
         #expect(try fm.contentsOfDirectory(atPath: dir.path) == ["DauInputMethod.app"])
     }
 
-    @Test("files: the installed copy is checked with the installed teams' check, the staged copy with the host team's (D37, previous release identity)")
-    func filesCheckInstalledAndStagedApart() throws {
+    @Test("files: the staged copy and the installed copy go through the same signature check (D37)")
+    func filesCheckStagedAndInstalledAlike() throws {
         let fm = FileManager.default
         let root = fm.temporaryDirectory.appendingPathComponent("dau-installer-\(UUID().uuidString)")
         defer { try? fm.removeItem(at: root) }
@@ -983,16 +983,13 @@ struct InputMethodInstallerTests {
         try PropertyListSerialization.data(fromPropertyList: ["CFBundleIdentifier": imID], format: .xml, options: 0)
             .write(to: contents.appendingPathComponent("Info.plist"))
         var files = InputMethodBundleFiles(embeddedURL: embedded, directory: root.appendingPathComponent("Input Methods"))
-        var installedChecks: [URL] = [], stagedChecks: [URL] = []
-        files.verifyInstalled = { installedChecks.append($0); return true }
-        files.verifyStaged = { stagedChecks.append($0); return true }
+        var checked: [URL] = []
+        files.verifySignature = { checked.append($0); return true }
 
         try files.installEmbedded()
-        #expect(installedChecks.isEmpty)
-        #expect(stagedChecks.count == 1)
+        #expect(checked.count == 1 && checked[0].lastPathComponent.hasPrefix(".DauInputMethod-staging-"))
         #expect(files.installedIsGenuine)
-        #expect(installedChecks.map(\.path) == [files.installedURL.path])
-        #expect(stagedChecks.count == 1)
+        #expect(checked.count == 2 && checked[1].path == files.installedURL.path)
     }
 }
 

@@ -242,6 +242,8 @@ Nhật ký thay đổi của `docs/Decisions.md`, đọc khi cần biết một 
 >
 > **Vì sao:** phát hành dần theo số liệu và cờ tính năng điều khiển từ xa đều cần số liệu từ máy người dùng (D8), nên Dấu dựa vào người dùng Beta và báo lỗi. Có hai kênh từ beta đầu tiên để người dùng tự chọn giữa bản mới nhất và bản đã chín. Kênh mặc định theo giai đoạn lúc cài, nên người cài để dùng thử vẫn ở Beta khi bản chính thức ra đời, còn người cài sau đó nhận bản chính thức. Danh sách tương thích đi kèm app vì beta đầu tiên cần tới tay người dùng sớm, còn phát theo đợt và file danh sách ký riêng là hạ tầng cho lúc đã có nhiều người dùng. Cửa sổ của Sparkle thay cho thẻ trạng thái và thông báo tự vẽ, vì Sparkle đã có bản tiếng Việt và tự kiểm chữ ký trước khi cài. Bản tự vẽ cần một user driver riêng và từng hứa điều chưa có, như quay về bản trước hay chữ ký "đã xác minh" trước khi tải (N5). Dấu không cài ngầm vì Sparkle cài ngầm lúc app thoát mà không mở lại app, nên bộ gõ cũ chạy tiếp tới lần mở Dấu sau. TestFlight chỉ dành cho app phân phối qua App Store (D6 (Phát hành)). Số phiên bản theo Apple: tài liệu `CFBundleShortVersionString` quy định ba số nguyên ngăn bằng dấu chấm. Apple đánh dấu bản beta bằng số build và kênh, không bằng số hiển thị. Phát nguyên bản beta cuối làm bản chính thức (như bản RC của Apple) thì bản tới tay mọi người là tệp người dùng Beta đã chạy, còn dựng lại từ cùng commit chưa chắc ra cùng tệp (máy CI, Xcode, gói phụ thuộc có thể đã khác) và người dùng Beta không phải tải lại một bản không đổi gì. Bản sửa gấp dựng từ nhánh cũ hơn `main` có số build nhỏ hơn beta đang chạy, nên không kéo người dùng Beta về bản cũ.
 
+- 10/12/2026 (người bảo trì chốt): tài khoản Apple Developer Program mang Team ID `M58DANM3ZP`, trùng Personal Team, nên ý "Chuyển danh tính ký" bỏ phần về App Group và bộ gõ của danh tính phát hành trước. Bản trước, nguyên văn: "App Group đổi theo Team ID (D24 (Tên và định danh)), nên app chủ mang cài đặt sang group mới. Bản chủ thay bộ gõ mang chữ ký của danh tính phát hành trước mà không hiện banner "Cài lại" (D37 (Cài bộ gõ)). Kênh và giờ kiểm tra lần cuối nằm trong cài đặt riêng của app chủ, theo bundle ID, nên không đổi."
+
 
 ### D8. Không telemetry
 
@@ -627,6 +629,8 @@ Nhật ký thay đổi của `docs/Decisions.md`, đọc khi cần biết một 
 - 06/12/2026 (người bảo trì duyệt): ví dụ tên file đổi từ `dau-0.1.0-beta.2.dmg` sang `dau-0.1.0-beta.3.dmg`, vì `v0.1.0-beta.2` vẫn mang tên `Dau-…` cũ (hệ quả đã chấp nhận của mục này) và `v0.1.0-beta.3` là bản đầu tiên mang tên `dau-…`.
 - 10/12/2026 (người bảo trì chốt): bản phát triển của người bảo trì luôn dùng cùng Team ID với bản phát hành, nên đổi sang Team ID của tài khoản Developer ID khi chuyển. Lý do: khác Team thì bản phát triển dùng App Group khác và hiện banner "Cài lại" khi bộ gõ đang cài là bản phát hành. Bản trước, nguyên văn: "Bản phát triển của người bảo trì và bản phát hành (tới khi chuyển sang Developer ID, D6) dùng Personal Team `M58DANM3ZP`."
 
+- 10/12/2026 (người bảo trì chốt): tài khoản Apple Developer Program mang Team ID `M58DANM3ZP`, trùng Personal Team, nên Team ID của bản phát hành không đổi khi chuyển sang Developer ID và ý mang cài đặt sang App Group mới bị bỏ (mã `SettingsBackup` gỡ theo). Bản trước, nguyên văn: "Tới khi chuyển sang Developer ID (D6), Team ID đó là Personal Team `M58DANM3ZP`; từ khi chuyển, là Team ID của tài khoản Developer ID." và "Nếu Team ID của tài khoản Developer ID khác `M58DANM3ZP`, App Group đổi theo. App chủ mang cài đặt sang group mới một lần qua bản sao trong cài đặt riêng của nó, không đọc group cũ, vì từ macOS 15 đọc group của team khác làm macOS hỏi quyền."
+
 ### D25. Nhận diện
 
 - 05/11/2026: "Biểu tượng theo loại bản (người dùng chốt 05/11/2026, các loại bản ở D7)".
@@ -907,6 +911,8 @@ Nhật ký thay đổi của `docs/Decisions.md`, đọc khi cần biết một 
 
 - 01/12/2026 (người bảo trì chốt): ý "Thay bộ gõ đã cài" nay quy định app chủ chạy bản mới ngay sau khi bản cũ thoát, khi bộ gõ cũ đang chạy lúc thay. Bản trước, nguyên văn: "macOS chạy bản mới ở phím kế tiếp." Lý do: tiến trình mới chỉ chạy khi có phím tới và cần khoảng một giây để sẵn sàng, nên các phím gõ trong khoảng đó đi thẳng vào app ở dạng thô mà Dấu không thấy. Khi chữ đứng trước là tiếng Việt, tính năng tự sửa chính tả của macOS còn đổi chữ thô thành từ khác ("vieetj" thành "viết"). Số đo (Safari 27.2) ở [`docs/internal/research/IMKCapabilities.md`](../research/IMKCapabilities.md) mục 4.5. App chủ gửi Apple event đầu tiên của riêng Dấu thay cho `aevt/oapp`, vì bộ gõ coi một `aevt/oapp` từ tiến trình khác là người dùng mở nó và sẽ mở app chủ rồi thoát.
 
+- 10/12/2026 (người bảo trì chốt): tài khoản Apple Developer Program mang Team ID `M58DANM3ZP`, trùng Personal Team, nên bỏ ý "Danh tính phát hành trước" (mã `InputMethodSigningTeams` gỡ theo). Bản trước, nguyên văn: "khi app chủ mang Team ID khác `M58DANM3ZP` (sau khi chuyển sang Developer ID, D6), bản chủ coi bộ gõ có chữ ký hợp lệ của Personal Team `M58DANM3ZP` là bản cũ của chính nó và thay bằng bản nhúng mà không hiện banner. Ngoài ngoại lệ này, mọi Team ID khác theo ý dưới."
+
 
 ### D38. Chữ trên giao diện
 
@@ -1155,6 +1161,8 @@ Nhật ký thay đổi của `docs/Decisions.md`, đọc khi cần biết một 
 >
 > - **Từ tiếng Anh gõ nhầm rồi ⌫ trong từ** (D32 (Backspace), D4): sau ⌫, mốc khôi phục là chữ đang hiện, mà chữ đang hiện của từ tiếng Anh là chữ Telex dở, nên từ đó có thể không được khôi phục ("with" gõ thừa một chữ rồi ⌫ ra "ưith"; 93/380 từ trong danh sách đo). Câu hỏi là giữ D32 như hiện nay hay đổi mốc khôi phục sau ⌫ cho phần chữ đã chèn nguyên (phương án c); xem [`docs/internal/research/EditingTypedText.md`](../research/EditingTypedText.md), K3 và mục 4.2.
 > - **Tên "Dấu"** (D24): việc tra nhãn hiệu (Cục Sở hữu trí tuệ VN) chưa làm. Một bộ gõ macOS khác có tên gần giống là DauKey (`emizuki/daukey`, GPLv3, repo tạo 23/10/2026, chưa có cask). Định danh không trùng, chỉ tên đọc lên gần nhau.
+
+- 10/12/2026 (người bảo trì chốt): tài khoản Apple Developer Program mang Team ID `M58DANM3ZP`, trùng Personal Team, nên câu hỏi "Bộ gõ đã bật khi chữ ký đổi Team ID" đổi thành "Bộ gõ đã bật khi chứng chỉ ký đổi", và vế về app chủ của team mới thay bộ gõ của team cũ không còn áp. Bản trước, nguyên văn: "chưa biết macOS có giữ trạng thái bật và chọn hay không. Cũng chưa biết macOS có chặn hay hỏi quyền khi app chủ của team mới thay bộ gõ của team cũ hay không. Hai câu này chỉ đo được ở beta đầu tiên ký Developer ID."
 
 ### Bộ gõ trong mục ngôn ngữ riêng từng ứng dụng
 
