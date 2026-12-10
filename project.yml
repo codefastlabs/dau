@@ -208,6 +208,9 @@ targets:
         # N2: the input method has no network entitlement. Never add network.client here.
         CODE_SIGN_ENTITLEMENTS: Apps/DauInputMethod/DauInputMethod.entitlements
         ENABLE_USER_SCRIPT_SANDBOXING: NO
+        # Ships only inside Dau.app. A second app in the archive's Products makes Xcode treat
+        # the archive as generic, and -exportArchive then offers no distribution method.
+        SKIP_INSTALL: YES
     preBuildScripts:
       # build/generated/BuildCommit.txt (scripts/build/stamp-build-commit.sh), copied into
       # Resources below (here and in Dau, which builds after this target): every build,
