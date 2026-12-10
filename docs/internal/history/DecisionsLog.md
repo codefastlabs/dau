@@ -243,6 +243,7 @@ Nhật ký thay đổi của `docs/Decisions.md`, đọc khi cần biết một 
 > **Vì sao:** phát hành dần theo số liệu và cờ tính năng điều khiển từ xa đều cần số liệu từ máy người dùng (D8), nên Dấu dựa vào người dùng Beta và báo lỗi. Có hai kênh từ beta đầu tiên để người dùng tự chọn giữa bản mới nhất và bản đã chín. Kênh mặc định theo giai đoạn lúc cài, nên người cài để dùng thử vẫn ở Beta khi bản chính thức ra đời, còn người cài sau đó nhận bản chính thức. Danh sách tương thích đi kèm app vì beta đầu tiên cần tới tay người dùng sớm, còn phát theo đợt và file danh sách ký riêng là hạ tầng cho lúc đã có nhiều người dùng. Cửa sổ của Sparkle thay cho thẻ trạng thái và thông báo tự vẽ, vì Sparkle đã có bản tiếng Việt và tự kiểm chữ ký trước khi cài. Bản tự vẽ cần một user driver riêng và từng hứa điều chưa có, như quay về bản trước hay chữ ký "đã xác minh" trước khi tải (N5). Dấu không cài ngầm vì Sparkle cài ngầm lúc app thoát mà không mở lại app, nên bộ gõ cũ chạy tiếp tới lần mở Dấu sau. TestFlight chỉ dành cho app phân phối qua App Store (D6 (Phát hành)). Số phiên bản theo Apple: tài liệu `CFBundleShortVersionString` quy định ba số nguyên ngăn bằng dấu chấm. Apple đánh dấu bản beta bằng số build và kênh, không bằng số hiển thị. Phát nguyên bản beta cuối làm bản chính thức (như bản RC của Apple) thì bản tới tay mọi người là tệp người dùng Beta đã chạy, còn dựng lại từ cùng commit chưa chắc ra cùng tệp (máy CI, Xcode, gói phụ thuộc có thể đã khác) và người dùng Beta không phải tải lại một bản không đổi gì. Bản sửa gấp dựng từ nhánh cũ hơn `main` có số build nhỏ hơn beta đang chạy, nên không kéo người dùng Beta về bản cũ.
 
 - 10/12/2026 (người bảo trì chốt): tài khoản Apple Developer Program mang Team ID `M58DANM3ZP`, trùng Personal Team, nên ý "Chuyển danh tính ký" bỏ phần về App Group và bộ gõ của danh tính phát hành trước. Bản trước, nguyên văn: "App Group đổi theo Team ID (D24 (Tên và định danh)), nên app chủ mang cài đặt sang group mới. Bản chủ thay bộ gõ mang chữ ký của danh tính phát hành trước mà không hiện banner "Cài lại" (D37 (Cài bộ gõ)). Kênh và giờ kiểm tra lần cuối nằm trong cài đặt riêng của app chủ, theo bundle ID, nên không đổi."
+- 10/12/2026 (đo ở beta chuyển đổi): ý "Chuyển danh tính ký" thêm câu "macOS giữ trạng thái bật và chọn của bộ gõ khi chứng chỉ đổi từ Apple Development sang Developer ID, và bản ký Developer ID dùng App Group không có hộp thoại." Bằng chứng: Sparkle cập nhật `v0.1.0-beta.3` (9340, Apple Development) lên `v0.1.0-beta.4` (9800, Developer ID, notarize) trên máy M3 Max, macOS 27.2.1; [`LogM11.md`](LogM11.md) mục 10/12.
 
 
 ### D8. Không telemetry
@@ -1197,6 +1198,14 @@ Nhật ký thay đổi của `docs/Decisions.md`, đọc khi cần biết một 
 - 12/11/2026 (người bảo trì giao agent điều phối): bỏ "Ngưỡng bộ nhớ" (nay là luật ở D42); thêm "Từ tiếng Anh gõ nhầm rồi ⌫ trong từ" (D32, D4), từ K3 của `docs/internal/research/EditingTypedText.md`.
 
 ## Câu hỏi đã trả lời
+
+### Hộp thoại App Group với bản ký Developer ID
+
+- 10/12/2026: bản ký Developer ID mở sau khi Sparkle cập nhật không hiện hộp thoại App Group, và cài đặt giữ nguyên; luật chuyển vào D7, ý "Chuyển danh tính ký". Câu hỏi mở cũ, nguyên văn: "**Hộp thoại App Group với bản ký Developer ID** (D24): bản Personal Team không có hộp thoại, còn bản Developer ID chưa kiểm."
+
+### Bộ gõ đã bật khi chứng chỉ ký đổi
+
+- 10/12/2026: macOS giữ bộ gõ trong danh sách đã bật và giữ nó là nguồn đang chọn qua lần đổi chứng chỉ; câu thử gõ đúng ở Safari ngay sau đó. Luật chuyển vào D7, ý "Chuyển danh tính ký". Câu hỏi mở cũ, nguyên văn: "**Bộ gõ đã bật khi chứng chỉ ký đổi** (D6, D37): bản ký Developer ID giữ Team ID nhưng đổi chứng chỉ từ Apple Development sang Developer ID. Chưa biết macOS có giữ trạng thái bật và chọn của bộ gõ qua lần đổi đó hay không. Câu này chỉ đo được ở beta đầu tiên ký Developer ID."
 
 ### Cài cho riêng mình hay cho cả máy
 

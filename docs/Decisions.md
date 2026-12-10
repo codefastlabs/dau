@@ -203,7 +203,7 @@ Dấu phát hành theo GPLv3, dạng DMG trên GitHub Releases. Dấu không có
   - Theo cấu hình build, bản dựng là **bản Debug** hoặc **bản Release** (khác nhau ở D8 (Không telemetry)). Bản Debug chỉ có trên máy người dựng từ mã nguồn.
   - Theo người dựng, **bản phát hành** là bản quy trình phát hành trên CI dựng với cờ build chính thức, ký bằng danh tính phát hành (D6) và công bố trên GitHub Releases. Mọi bản khác, kể cả bản fork, là **bản phát triển**. Khi bản phát hành còn ký Personal Team, cờ build (biểu tượng, URL appcast, D25) và SHA-256 trên trang tải về phân biệt hai loại.
   - Theo giai đoạn, **bản beta** chỉ tới kênh Beta, còn **bản chính thức** tới cả hai kênh. Chỉ bản phát hành có kênh.
-- **Chuyển danh tính ký** (D6): bản ký Developer ID đầu tiên tới máy đã cài bản Personal Team qua Sparkle như mọi bản cập nhật, vì chữ ký EdDSA không đổi. Tài khoản Developer ID mang cùng Team ID với Personal Team (D24 (Tên và định danh)), nên App Group, cài đặt và phép kiểm chữ ký bộ gõ (D37 (Cài bộ gõ)) không đổi qua lần chuyển.
+- **Chuyển danh tính ký** (D6): bản ký Developer ID đầu tiên tới máy đã cài bản Personal Team qua Sparkle như mọi bản cập nhật, vì chữ ký EdDSA không đổi. Tài khoản Developer ID mang cùng Team ID với Personal Team (D24 (Tên và định danh)), nên App Group, cài đặt và phép kiểm chữ ký bộ gõ (D37 (Cài bộ gõ)) không đổi qua lần chuyển. macOS giữ trạng thái bật và chọn của bộ gõ khi chứng chỉ đổi từ Apple Development sang Developer ID, và bản ký Developer ID dùng App Group không có hộp thoại.
 - Quay về bản trước (D19 (Quay về bản trước)) để sau beta đầu tiên.
 - **Số phiên bản** theo cách Apple đánh số:
   - Số hiển thị (`CFBundleShortVersionString`) gồm ba số nguyên như "1.3.0", không có chữ beta. Mọi beta của một phiên bản và bản chính thức của nó cùng một số hiển thị.
@@ -773,8 +773,6 @@ Mục này chỉ giữ câu chưa có trả lời. Khi một câu đã được 
 
 - **Hộp thoại và đăng xuất khi bật bộ gõ** (D37): trên macOS 27.2 và 15.8.1, bật có hộp thoại xin phép và không cần đăng xuất. Chưa biết điều đó có đúng trên macOS 14, macOS 26, với bản ký Developer ID (kể cả bản mang quarantine) và trên tài khoản macOS mới hay không.
 - **Bản chủ trong `~/Applications`** (D37): sandbox của bộ gõ không đọc được bản trong thư mục nhà, nên mục "Cài đặt Dấu…" không kiểm được chữ ký của bản đó và chỉ mở nó khi `/Applications` không có bản nào đạt. Việc mở nó từ sandbox có chạy thật không thì chưa đo.
-- **Hộp thoại App Group với bản ký Developer ID** (D24): bản Personal Team không có hộp thoại, còn bản Developer ID chưa kiểm.
-- **Bộ gõ đã bật khi chứng chỉ ký đổi** (D6, D37): bản ký Developer ID giữ Team ID nhưng đổi chứng chỉ từ Apple Development sang Developer ID. Chưa biết macOS có giữ trạng thái bật và chọn của bộ gõ qua lần đổi đó hay không. Câu này chỉ đo được ở beta đầu tiên ký Developer ID.
 - **Bộ gõ trong mục ngôn ngữ riêng từng ứng dụng** (D41): chưa biết mục đó có chọn được bộ gõ Dấu không. Nếu chọn được, cũng chưa biết menu bộ gõ có đổi theo không.
 - **VoiceOver đọc tên nguồn tiếng Việt** (D17): chưa biết VoiceOver có đọc đúng "Dấu – Tiếng Việt" khi macOS để tiếng Việt không.
 - **Độ ổn định của "Thêm dấu cho từ đã gõ"** (D20) trên các web editor (Google Docs, Notion…) chưa được biết.

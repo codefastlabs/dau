@@ -4,11 +4,11 @@ Người phát triển Dấu đọc file này đầu tiên để biết dự án
 
 ## Trạng thái hiện tại
 
-M7 (Phát hành) và M8 (Website) đóng ngày 01/12/2026; tóm tắt ở đầu [`LogM7.md`](history/LogM7.md) và [`LogM8.md`](history/LogM8.md). Bản đã phát hành mới nhất ghi ở [`Overview.md`](../Overview.md) mục "Đang ở đâu". M11 (Gõ đúng sau beta) đang làm từ 01/12/2026, theo [`Roadmap.md`](Roadmap.md) mục M11. Nhật ký của mốc nằm ở [`LogM11.md`](history/LogM11.md). Chuyển sang Developer ID đang làm theo [`Releasing.md`](Releasing.md) mục "Chuyển sang Developer ID": tài khoản cá nhân đã đăng ký và có hiệu lực từ 10/12/2026. Team ID của tài khoản là `M58DANM3ZP`, trùng Personal Team (D24). Entitlement đã rà, không cần đổi.
+M7 (Phát hành) và M8 (Website) đóng ngày 01/12/2026; tóm tắt ở đầu [`LogM7.md`](history/LogM7.md) và [`LogM8.md`](history/LogM8.md). Bản đã phát hành mới nhất ghi ở [`Overview.md`](../Overview.md) mục "Đang ở đâu". M11 (Gõ đúng sau beta) đang làm từ 01/12/2026, theo [`Roadmap.md`](Roadmap.md) mục M11. Nhật ký của mốc nằm ở [`LogM11.md`](history/LogM11.md). Chuyển sang Developer ID đang làm theo [`Releasing.md`](Releasing.md) mục "Chuyển sang Developer ID": `v0.1.0-beta.4` là beta đầu tiên ký Developer ID và notarize, và Sparkle cập nhật được nó từ bản ký Personal Team (bước 5 xong).
 
 ## Việc tiếp theo
 
-- Chuyển sang Developer ID: chứng chỉ Developer ID Application, khoá App Store Connect API và secret của môi trường `release` đã có (bước 2 tới 4). Việc tiếp theo là beta chuyển đổi, bước 5 của mục "Chuyển sang Developer ID" trong [`Releasing.md`](Releasing.md).
+- Chuyển sang Developer ID, bước 6 trong [`Releasing.md`](Releasing.md): bỏ hướng dẫn Gatekeeper ở trang tải về và viết lại thẻ D39, bỏ chế độ "Ký Personal Team" của `build-release.sh` (sửa D6), rồi gộp các bước công bố vào một script.
 - Chờ người bảo trì: có báo lỗi hay góp bản sửa cho xterm.js không, để thay tại chỗ đúng trong terminal của VS Code, Cursor và app Claude ([`TerminalAndUnderline.md`](research/TerminalAndUnderline.md) mục 2.1, hướng 5 và 6). Các hướng sửa trong Dấu đều chạm một quyết định đã chốt.
 - Tài liệu trong `docs/internal/research/` và `docs/internal/history/` chưa viết lại theo D44.
 

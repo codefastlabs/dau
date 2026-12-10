@@ -68,8 +68,7 @@ Việc này làm sau beta đầu tiên và phải xong trước bản chính th�
 - Người bảo trì đăng ký Apple Developer Program dưới dạng cá nhân (D6), tạo chứng chỉ Developer ID Application và khoá App Store Connect API cho notarize, rồi nạp vào secret của GitHub ([`docs/internal/Releasing.md`](Releasing.md), mục "Việc của người phát hành").
 - Trước khi notarize, entitlement của bộ gõ cần rà lại, trong đó giữ `temporary-exception.mach-register.global-name`. Lần rà gần nhất là ngày 10/12/2026 và không cần đổi entitlement nào ([`docs/internal/research/ReleaseSigning.md`](research/ReleaseSigning.md) mục 5). Lý do giữ ngoại lệ ở [`docs/internal/research/IMKAPINotes.md`](research/IMKAPINotes.md), mục "Kết nối của IMKServer và sandbox".
 - Tài khoản Developer ID mang Team ID `M58DANM3ZP`, trùng Personal Team. Vì vậy App Group giữ nguyên, app chủ và bộ gõ cũ cùng team, và không cần beta khai `NSUpdateSecurityPolicy` (D24).
-- Beta đầu tiên ký Developer ID phải cập nhật được qua Sparkle từ một bản ký Personal Team trên máy thật, giữ cài đặt và không hiện banner "Cài lại" ([`docs/internal/research/ReleaseSigning.md`](research/ReleaseSigning.md)).
-- Lượt chuyển trả lời ba câu hỏi mở của [`docs/Decisions.md`](../Decisions.md): hộp thoại App Group với bản ký Developer ID, hộp thoại và việc đăng xuất khi bật bộ gõ với bản ký Developer ID mang quarantine và trạng thái bật của bộ gõ khi chứng chỉ ký đổi.
+- `v0.1.0-beta.4` là beta đầu tiên ký Developer ID và notarize. Bản này cập nhật được qua Sparkle từ `v0.1.0-beta.3` ký Personal Team, giữ cài đặt, giữ bộ gõ đã bật và không hiện banner "Cài lại" hay hộp thoại App Group (D7, ý "Chuyển danh tính ký"). Câu hỏi mở về hộp thoại và việc đăng xuất khi bật bộ gõ với bản ký Developer ID mang quarantine còn chờ một lần cài mới từ DMG.
 - Trang tải về và trang bản phát hành bỏ hướng dẫn Gatekeeper cho bản mới khi bản đó đã notarize.
 
 ## Sau beta đầu tiên

@@ -59,7 +59,7 @@ Dấu đang ở giai đoạn beta. Bạn tải file DMG của bản mới nhất
 brew install --cask codefastlabs/tap/dau
 ```
 
-Các bản beta của Dấu ra trước khi có tài khoản Apple Developer, để người dùng thử sớm. Các bản này chưa được Apple notarize, nên lần mở đầu cần cho phép trong Cài đặt hệ thống. Trang tải về ghi từng bước cho phép. Khi đủ tiền đăng ký tài khoản (99 USD/năm), các bản sau sẽ được notarize và mở được ngay.
+Từ `v0.1.0-beta.4`, Dấu ký bằng Developer ID và đã qua kiểm tra của Apple (notarize), nên macOS mở Dấu ngay sau khi tải về. Các bản beta trước đó chưa notarize, nên lần mở đầu cần cho phép trong Cài đặt hệ thống.
 
 Dấu nhắm tới macOS 14 trở lên, nhưng tới nay mới chạy thử trên macOS 27.2 với máy Apple silicon và macOS 15.8.1 với máy Intel. Bản beta chỉ hứa những điều đã kiểm chứng.[^8] Các mốc phát triển ghi ở [`docs/internal/Roadmap.md`](docs/internal/Roadmap.md). Các ứng dụng đã thử và các giới hạn còn lại ghi ở [`docs/internal/Compatibility.md`](docs/internal/Compatibility.md).
 
