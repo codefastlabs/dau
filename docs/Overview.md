@@ -8,14 +8,13 @@ Dấu là bộ gõ tiếng Việt miễn phí, mã nguồn mở (GPLv3), chỉ d
 
 ## Đang ở đâu
 
-- Bản beta mới nhất là `v0.1.0-beta.3`, ra ngày 06/12/2026 trên GitHub Releases; bản đầu tiên `v0.1.0-beta.1` ra ngày 28/11/2026. Các bản beta ký bằng Personal Team và chưa notarize.
+- Bản beta mới nhất là `v0.1.0-beta.4`, ra ngày 10/12/2026 trên GitHub Releases; bản đầu tiên `v0.1.0-beta.1` ra ngày 28/11/2026. Từ `v0.1.0-beta.4`, bản beta ký bằng Developer ID và đã notarize; các bản trước ký bằng Personal Team và chưa notarize.
 - Trang [dau.codefastlabs.com](https://dau.codefastlabs.com) cho tải DMG và phát bản cập nhật cho Sparkle. Lệnh cài bằng Homebrew là `brew install --cask codefastlabs/tap/dau`.
 - Các mốc M0 tới M8 đã xong, gồm engine, bộ gõ, app Cài đặt, onboarding, cài và gỡ, hiệu năng dưới tải, phát hành bản beta và trang web. Giao diện có tiếng Việt và tiếng Anh.
 - Dấu đã kiểm trên macOS 27 với máy Apple silicon và macOS 15 với máy Intel.
 
 ## Tiếp theo
 
-- Trước bản chính thức đầu tiên, bản phát hành chuyển sang ký Developer ID và notarize.
 - M11 (Gõ đúng sau beta) bắt đầu ngày 01/12/2026. Mốc này sửa các lỗi gõ sai đã đo và đóng các việc mở còn lại về độ đúng khi gõ.
 - M9 (Đa ngôn ngữ) làm nốt phần tiếng Anh. M10 (Học cách gõ) thêm phần học gõ trong app và trang so sánh các bộ gõ.
 - Sau beta, Dấu cần thử trên macOS 14 và macOS 26 và đo nốt các ứng dụng còn lại.

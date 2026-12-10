@@ -7,6 +7,46 @@
         <language>vi</language>
         <item>
             <title>0.1.0</title>
+            <pubDate>Thu, 10 Dec 2026 16:31:09 +0000</pubDate>
+            <sparkle:channel>beta</sparkle:channel>
+            <sparkle:version>9800</sparkle:version>
+            <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<h3>Có gì mới</h3>
+<ul>
+<li>Dấu nay ký bằng Developer ID và đã qua kiểm tra của Apple (notarize), nên macOS mở Dấu ngay sau khi tải về, không cần cho phép trong Cài đặt hệ thống.</li>
+<li>Danh sách tương thích nay ghi Zalo, Discord, Facebook và Messenger (trong Chrome và Safari) là thay chữ tại chỗ đúng.</li>
+<li>Một số câu trong cửa sổ Dấu dùng từ ngữ rõ hơn, như "sao chép" thay cho "chép" và "vào Internet" thay cho "dùng mạng".</li>
+</ul>
+<h3>Giới hạn đã biết</h3>
+<ul>
+<li>Trong Terminal, phím cách nhau dưới 30 ms có thể ra sai khi Dấu thay chữ tại chỗ (Telex của Apple cũng vậy), còn gạch chân khi gõ, cách Dấu đề xuất cho Terminal trong Cài đặt › Ứng dụng, thì gõ đúng.</li>
+<li>Terminal không chuyển ⌫, ⌃W và ⌃U cho bộ gõ, nên sau các phím này phím gõ tiếp có thể tính trên chữ đã xoá ("tooi", ⌫, "s" ra "tôs" thay cho "tố") và Dấu không thêm dấu được cho từ đã gõ.</li>
+<li>Trong terminal tích hợp của VS Code và WebStorm, chữ thay tại chỗ ra sai vì terminal đó bỏ qua chữ Dấu thay; trình soạn thảo của hai ứng dụng này thì gõ đúng.</li>
+<li>Trong Google Docs (Chrome và Safari), chữ gõ liền có thể ra sai dấu ("minhf" thay cho "mình") và Dấu không thêm dấu được cho từ đã gõ, vì Google Docs chỉ cho bộ gõ thấy một ký tự trước con trỏ. Trong Chrome, bật Gạch chân khi gõ ở Cài đặt › Ứng dụng thì chữ gõ liền đúng, nhưng quy tắc này áp cho mọi trang trong Chrome.</li>
+<li>Ghostty không nhận chữ thay tại chỗ, nên Dấu đề xuất bật Gạch chân khi gõ trong Ghostty ở Cài đặt › Ứng dụng.</li>
+<li>Trong Ghostty, phím Return gõ ngay sau một từ đang gạch chân bị mất do lỗi của chính Ghostty, Telex của Apple cũng gặp lỗi này.</li>
+</ul>
+<h3>What's new</h3>
+<ul>
+<li>Dấu is now signed with Developer ID and notarized by Apple, so macOS opens Dấu right after download, without allowing it in System Settings.</li>
+<li>The compatibility list now shows Zalo, Discord, Facebook and Messenger (in Chrome and Safari) as typing right in place.</li>
+<li>Some text in the Dấu windows uses clearer words, such as "can't go online" instead of "has no network access".</li>
+</ul>
+<h3>Known limits</h3>
+<ul>
+<li>In Terminal, keys less than 30 ms apart can come out wrong when Dấu replaces text in place (Apple's Telex too), while underlining while typing, which Dấu suggests for Terminal in Settings › Apps, types them right.</li>
+<li>Terminal does not pass Delete (⌫), Control-W or Control-U to the input method, so after these keys the next key can apply to the deleted letters ("tooi", Delete, "s" gives "tôs" instead of "tố") and Dấu cannot add marks to a word already typed.</li>
+<li>In the built-in terminal of VS Code and WebStorm, text replaced in place comes out wrong because that terminal ignores what Dấu replaces; the editors of both apps type right.</li>
+<li>In Google Docs (Chrome and Safari), words typed in one go can get wrong marks ("minhf" instead of "mình") and Dấu cannot add marks to a word already typed, because Google Docs shows the input method only one character before the cursor. In Chrome, turning on Underline while typing in Settings › Apps types those words right, but the rule applies to every page in Chrome.</li>
+<li>Ghostty does not take text replaced in place, so Dấu suggests turning on Underline while typing in Ghostty in Settings › Apps.</li>
+<li>In Ghostty, Return typed right after an underlined word is lost because of a bug in Ghostty that Apple's Telex also hits.</li>
+</ul>
+]]></description>
+            <enclosure url="https://github.com/codefastlabs/dau/releases/download/v0.1.0-beta.4/dau-0.1.0-beta.4.dmg" length="5951828" type="application/octet-stream" sparkle:edSignature="SewOiePaX4m7gnRQLVWgwHfDyuoxw0270WBHLUarA35v1RBtP3Ug4Hv7uqbT4eOqkVJ4EiV/mMCgjhDYeSvBDA=="/>
+        </item>
+        <item>
+            <title>0.1.0</title>
             <description><![CDATA[
 <h3>Có gì mới</h3>
 <ul>
@@ -66,15 +106,6 @@
             <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
             <enclosure url="https://github.com/codefastlabs/dau/releases/download/v0.1.0-beta.2/Dau-0.1.0-beta.2.dmg" length="5930197" type="application/octet-stream" sparkle:edSignature="oepEOGaDFPagD6XRhiFwO50dgo2ce1ygnaysJVwxm5k4DooXdVyRHZcndumLVJs9BSkJ/hoLw5E0ty1IDp0bAQ=="/>
-        </item>
-        <item>
-            <title>0.1.0</title>
-            <pubDate>Sat, 28 Nov 2026 15:56:22 +0000</pubDate>
-            <sparkle:channel>beta</sparkle:channel>
-            <sparkle:version>7610</sparkle:version>
-            <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <enclosure url="https://github.com/codefastlabs/dau/releases/download/v0.1.0-beta.1/Dau-0.1.0-beta.1.dmg" length="5929095" type="application/octet-stream" sparkle:edSignature="wyIh3bPe2zuEfpwAU5M1fpsntoVWupG/IY1zpkraMCWg6wpG3oxS19HYwbY1S7W8Mq4D0wcOlS8zoBg98VfSDA=="/>
         </item>
     </channel>
 </rss>
