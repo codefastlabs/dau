@@ -46,8 +46,17 @@ final class ReportWindowController: NSWindowController, NSWindowDelegate {
     private init(model: SettingsModel) {
         self.model = model
         host = NSHostingController(rootView: AnyView(EmptyView()))
-        // The window's size is set below, not from the form's ideal size.
-        host.sizingOptions = []
+        let window = Self.makeWindow(host: host)
+        super.init(window: window)
+        window.delegate = self
+    }
+
+    /// The window around `host`. Its size limits come from the root view's frame: the hosting
+    /// controller sets the window's `contentMinSize` and `contentMaxSize` from its
+    /// `sizingOptions` and overwrites any value set on the window. Its size at opening comes
+    /// from `defaultContentSize`, not from the form's ideal size.
+    static func makeWindow(host: NSHostingController<AnyView>) -> NSWindow {
+        host.sizingOptions = [.minSize, .maxSize]
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: ReportWindow.width, height: ReportWindow.defaultContentHeight),
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
@@ -58,10 +67,7 @@ final class ReportWindowController: NSWindowController, NSWindowDelegate {
         // A resizable window goes full screen by default; this one has a fixed width.
         window.collectionBehavior.insert(.fullScreenNone)
         window.contentViewController = host
-        window.contentMinSize = NSSize(width: ReportWindow.width, height: ReportWindow.minContentHeight)
-        window.contentMaxSize = NSSize(width: ReportWindow.width, height: .greatestFiniteMagnitude)
-        super.init(window: window)
-        window.delegate = self
+        return window
     }
 
     @available(*, unavailable)
@@ -169,7 +175,9 @@ struct ReportView: View {
             Divider()
             buttonBar(report, plan: plan)
         }
-        .frame(minWidth: ReportWindow.width, maxWidth: ReportWindow.width, maxHeight: .infinity)
+        // The window's size limits (`ReportWindowController.makeWindow`).
+        .frame(minWidth: ReportWindow.width, maxWidth: ReportWindow.width,
+               minHeight: ReportWindow.minContentHeight, maxHeight: .infinity)
     }
 
     // MARK: Form
