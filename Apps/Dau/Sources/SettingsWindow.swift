@@ -152,6 +152,22 @@ final class SettingsSplitViewController: NSSplitViewController {
     @available(*, unavailable)
     required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
 
+    override func viewDidAppear() {
+        super.viewDidAppear()
+        guard let window = view.window else { return }
+        NotificationCenter.default.removeObserver(self, name: NSWindow.willCloseNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(windowWillClose(_:)),
+                                               name: NSWindow.willCloseNotification, object: window)
+    }
+
+    /// Ends editing before SwiftUI takes the toolbar down. Closing with the focus in the Apps
+    /// page's toolbar search field crashes otherwise (macOS 27.2): removing the toolbar ends
+    /// the field's editing, the input method's deactivation waits for its reply in a nested
+    /// run loop, and SwiftUI updates the toolbar again inside its first update.
+    @objc private func windowWillClose(_ notification: Notification) {
+        (notification.object as? NSWindow)?.makeFirstResponder(nil)
+    }
+
     func update(sidebar: SettingsSidebarRoot, detail: SettingsDetailRoot) {
         sidebarHost.rootView = sidebar
         detailHost.rootView = detail
