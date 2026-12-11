@@ -1,0 +1,157 @@
+# Nhật ký chẩn đoán trên máy: os_log, OSLogStore, MetricKit và báo cáo crash
+
+Trang này ghi những gì macOS cho một app đọc và ghi khi chẩn đoán lỗi ngay trên máy người dùng, không gửi gì đi (D8 (Không telemetry), N2 (Bộ gõ không có quyền mạng)). Trang trả lời bốn câu hỏi: dữ liệu riêng tư trong unified log lộ ra với ai, log giữ bao lâu, app chủ đọc được log của bộ gõ không và MetricKit cùng báo cáo crash có dùng được cho bộ gõ không. Người góp mã đọc trang này trước khi thêm dòng log, đổi mức riêng tư hay xây tính năng đọc log trong app chủ.
+
+Cách ghi: "Đo" là điều đã chạy trên máy ghi ở mục Hiện trạng. "Tài liệu" là điều Apple ghi, kèm liên kết ở mục Nguồn. "Bên thứ ba" là điều nguồn ngoài Apple ghi, chưa kiểm lại. "Suy luận, cần kiểm chứng" là ý của trang này. Mọi phép đo dùng chương trình thử viết riêng, không phải Dấu; phép đo không đổi cấu hình log của hệ thống và không dùng `sudo`.
+
+## Hiện trạng (11/12/2026)
+
+Đo trên máy M1 Pro, macOS 27.2.1 (26B131), SDK macOS 27.2, tài khoản thuộc nhóm admin, lệnh chạy không có `sudo`, máy chưa cài hồ sơ cấu hình log nào.
+
+| Câu hỏi | Trả lời ngắn | Loại | Mục |
+|---|---|---|---|
+| Giá trị `.private` hiện ra thế nào khi đọc bằng `log show` và `log stream`? | Hiện `<private>` ở mọi mức. Chuỗi động không ghi mức riêng tư cũng hiện `<private>`. Chuỗi hằng trong mã hiện nguyên. | Đo | 1.1 |
+| `log stream --level debug` có hiện dòng debug và info ngay lúc ghi không? | Có, không cần đổi cấu hình. | Đo | 1.1 |
+| Lộ được giá trị riêng tư mà không cần quyền admin không? | Không có đường nào Apple ghi là không cần admin. `log config` cần root. Hồ sơ `SystemLogging` phải cài qua System Settings; có cần mật khẩu admin không thì chưa rõ. | Tài liệu; chưa rõ một phần | 1.2 |
+| Dòng notice, error, fault giữ bao lâu? | Apple không ghi số ngày, chỉ ghi giữ tới khi kho vượt dung lượng. Trên máy đo, dòng mức default còn khoảng 21 giờ, dòng error và fault còn khoảng 11 ngày. | Tài liệu và đo | 2 |
+| Dòng info có được ghi xuống đĩa khi có fault không? | Apple ghi là có. Trên máy đo, dòng info ghi ngay trước một error và một fault trong cùng tiến trình đã mất sau 13 phút. | Tài liệu nói khác quan sát | 2 |
+| App chủ đọc được log của bộ gõ qua `OSLogStore` không? | Được, qua `OSLogStore.local()` hay `OSLogStore(scope: .system)`, nếu app không có sandbox và chạy dưới tài khoản admin. `.currentProcessIdentifier` chỉ trả dòng của chính tiến trình đọc. App chủ của Dấu không có sandbox (D37 (Cài bộ gõ)). | Đo với chương trình không sandbox; tài liệu | 3 |
+| MetricKit có giao chẩn đoán hang, crash, CPU trên macOS không? | Có, từ macOS 12. Chạy được trong tiến trình bộ gõ (IMK, `LSBackgroundOnly`) không thì Apple không ghi. | Tài liệu; chưa rõ | 4.1 |
+| Báo cáo crash của bộ gõ nằm ở đâu, app chủ đọc được không? | Báo cáo của tiến trình người dùng là file `.ips` trong `~/Library/Logs/DiagnosticReports`. Tiến trình không sandbox chạy dưới tài khoản đó đọc được. Máy đo chưa có báo cáo nào của Dấu. | Đo; tài liệu | 4.2 |
+
+## 1. Mức riêng tư của unified log
+
+### 1.1 Đo: đọc lại một dòng có giá trị công khai và riêng tư
+
+Chương trình thử ghi cùng một câu ở năm mức debug, info, notice, error và fault qua `Logger` với một subsystem riêng. Mỗi câu có ba giá trị: một chuỗi ghi `privacy: .public`, một chuỗi ghi `privacy: .private` và một chuỗi không ghi mức riêng tư. Lệnh đọc lại là `log show --last 5m --predicate 'subsystem == "…"'` (thêm `--info --debug` ở lần thứ hai) và hai `log stream` chạy nền, một lần có `--level debug` và một lần không.
+
+Trong zsh, `log` là lệnh có sẵn của shell, nên lệnh đọc log phải gọi bằng đường dẫn đầy đủ `/usr/bin/log`.
+
+- Giá trị `.private` hiện `<private>` ở cả năm mức, ở cả `log show` lẫn `log stream`.
+- Giá trị `.public` hiện nguyên.
+- Giá trị không ghi mức riêng tư có hai kết quả. Chuỗi dựng lúc chạy (ghép từ tham số dòng lệnh) hiện `<private>`. Chuỗi hằng viết sẵn trong mã hiện nguyên, kể cả khi chương trình ký với hardened runtime. Điều này khớp với os_log(3): hệ thống coi chuỗi động là riêng tư và tự thu chuỗi tĩnh.
+- `log stream` không có `--level` chỉ hiện notice, error và fault. `log stream --level debug` hiện thêm debug và info ngay lúc ghi, không cần `log config` hay hồ sơ cấu hình.
+- `log show` không có cờ chỉ hiện notice, error và fault. `log show --info --debug` hiện thêm info; dòng debug không có trong kho nên không hiện.
+- Với `privacy: .private(mask: .hash)`, cùng một giá trị cho cùng một chuỗi băm trong một tiến trình. Hai tiến trình ghi cùng giá trị cho hai chuỗi băm khác nhau. Vì vậy chuỗi băm chỉ dùng để nối các dòng trong một tiến trình, không dò ngược được bằng cách băm một danh sách bundle ID ở tiến trình khác.
+
+Tài khoản đo thuộc nhóm admin. Với tài khoản thường, phép đo chưa chạy. Thư mục kho log `/private/var/db/diagnostics` thuộc `root:admin`, quyền `drwxr-x---`, nên tiến trình của tài khoản không thuộc nhóm admin không đọc thẳng được kho (đo quyền thư mục). Bên thứ ba ghi rằng từ macOS 10.12.4, `log` và Console chạy dưới tài khoản thường trả về rỗng mà không báo lỗi[^ecl-normal].
+
+### 1.2 Tài liệu: muốn thấy giá trị riêng tư thì cần gì
+
+- Apple ghi rằng mặc định hệ thống không che số nguyên, số thực và giá trị Boolean, nhưng che nội dung chuỗi động và đối tượng động phức tạp[^gen-log]. os_log(3) trên máy đo ghi thêm rằng hệ thống không thu các giá trị đó (dynamic strings "are private, and does not collect them automatically")[^man].
+- **`log config` cần root.** Trang log(1) ghi lệnh `config` "Requires root access", và tài liệu Apple ghi lệnh chạy "while logged in as root"[^custom]. Danh sách chế độ của `log config --mode` trong log(1) trên macOS 27.2.1 không còn `private_data`. Bên thứ ba ghi chế độ này bị bỏ từ macOS 10.15[^forum-private-data].
+- **Hồ sơ cấu hình `SystemLogging`** (payload `com.apple.system.logging`) có khoá `Enable-Private-Data`. Đặt khoá này là true thì bật ghi dữ liệu riêng tư cho toàn hệ thống. Apple ghi payload cài được qua kênh thiết bị lẫn kênh người dùng trên macOS và cho phép cài tay[^systemlogging]. Từ macOS 11, công cụ `profiles` không cài được hồ sơ cấu hình nữa; hồ sơ phải thêm trong System Settings (trang profiles(1) trên máy đo)[^man]. Kỹ sư hỗ trợ của Apple khuyên chỉ bật trên máy thử có thể xoá trắng, vì dữ liệu gắn nhãn riêng tư là có lý do[^dts-private].
+- **Thư mục cấu hình** `/Library/Preferences/Logging/Subsystems/` nhận hồ sơ cho từng subsystem[^custom]. Đây là thư mục hệ thống, nên ghi vào cần quyền admin (suy luận, cần kiểm chứng).
+- **`OSLogPreferences` trong `Info.plist`** của chính app có thể chỉnh mức của subsystem của app đó (os_log(5))[^man]. Người ngoài sửa `Info.plist` của Dấu thì chữ ký của Dấu hỏng (suy luận, cần kiểm chứng: app có còn chạy và khoá `Enable-Private-Data` có được nhận ở đây không).
+- os_log(5) gọi `Enable-Private-Data` là bật "capturing of private arguments", tức thu lúc ghi. Vì vậy bật về sau không làm lộ các dòng đã ghi trước đó (suy luận từ cách Apple dùng chữ, cần kiểm chứng bằng một lần bật hồ sơ trên máy thử).
+
+**Chưa rõ:** tài khoản thường có tự cài được hồ sơ `SystemLogging` qua System Settings không, và hồ sơ cài ở kênh người dùng có bật dữ liệu riêng tư cho toàn hệ thống không. Cách rẻ nhất để biết là thử trên một máy ảo có một tài khoản thường, vì lời khuyên của Apple là không bật trên máy đang dùng.
+
+### 1.3 Hệ quả cho D8
+
+Phần này chỉ nêu sự kiện để đối chiếu với lý do của D8; đổi D8 hay không là quyết định của người bảo trì.
+
+- Dòng ghi `.public` thì mọi tiến trình chạy dưới một tài khoản admin đọc được, không cần `sudo`, không cần entitlement, không cần bật gì (đo ở mục 1.1 và 3). Lý do của D8 đúng với bundle ID ghi công khai.
+- Dòng ghi `.private` thì giá trị không được thu. Muốn thấy phải cài hồ sơ `SystemLogging` qua System Settings hoặc có quyền root, và chỉ thấy ở các dòng ghi sau lúc bật (mục 1.2; phần sau là suy luận).
+- Thời điểm của mỗi dòng luôn hiện, bất kể mức riêng tư của giá trị trong dòng. Một dòng log mỗi lần kích hoạt vẫn cho biết người dùng gõ lúc nào, kể cả khi bundle ID là `<private>`. Mức riêng tư chỉ giải quyết phần "app nào" của D8, không giải quyết phần "lúc nào".
+- Chuỗi băm của `.private(mask: .hash)` đổi theo tiến trình (đo ở mục 1.1), nên nó chỉ nối các dòng trong một lần chạy của bộ gõ.
+
+## 2. Log giữ bao lâu
+
+**Tài liệu.** Bảng mức log của Apple ghi debug không ghi xuống đĩa; info chỉ ghi xuống đĩa khi thu bằng công cụ `log`; notice, error và fault ghi xuống đĩa "up to a storage limit". Khi kho vượt dung lượng định sẵn, hệ thống xoá dòng cũ nhất[^gen-log]. Trang của `OSLogType.info` ghi thêm rằng dòng info nằm trong bộ đệm bộ nhớ và bị xoá dần khi bộ đệm đầy, nhưng hệ thống ghi chúng xuống kho khi có fault và, tuỳ cấu hình, khi có error[^info]. Apple không ghi số ngày giữ cho mức nào.
+
+**Đo trên máy đo** (đếm số dòng, không đọc nội dung):
+
+- Dòng mức default của mọi subsystem `com.apple.TextInput…` cũ nhất lúc 14:36 ngày 10/12/2026, tức khoảng 21 giờ trước lúc đo. Số dòng: 5515 dòng default và 22 dòng error ngày 10/12 (từ 14:36), 6792 dòng default và 26 dòng error ngày 11/12 (tới khoảng 11:50). Không có dòng info nào của các subsystem này trong 7 ngày.
+- Dòng fault của toàn hệ thống cũ nhất lúc 14:40 ngày 30/11/2026, khoảng 11 ngày trước lúc đo. Dòng error cũng còn từ ngày 30/11, nhưng các ngày trước 10/12 chỉ còn khoảng 30 nghìn tới 270 nghìn dòng mỗi ngày, so với khoảng 2 triệu dòng mỗi ngày ở 10/12 và 11/12. Vậy phần lớn dòng error của các ngày cũ đã bị xoá, chỉ một phần còn lại.
+- Cột TTL của `log show` ghi 14 ở dòng fault và 0 ở dòng default, error. Con số 14 có thể là số ngày giữ dòng fault (suy luận, cần kiểm chứng). Dòng error cũ còn lại nằm ở kho nào thì chưa rõ.
+- Thư mục `Persist` của kho log chiếm 499 MB, thư mục `Special` chiếm 1,7 GB.
+- Chương trình thử ghi một dòng info rồi ngay sau đó một dòng error và một dòng fault. `log show --info` thấy dòng info lúc vừa ghi, nhưng 13 phút sau dòng info không còn, còn dòng error và fault vẫn còn. Một chương trình thử khác chỉ ghi info và notice cũng mất dòng info sau 13 phút. Quan sát này trái với câu "ghi xuống kho khi có fault" của Apple; nguyên nhân chưa rõ.
+
+**`log show --last 7d` có phải cách kiểm công bằng không?** Lệnh cho biết kho còn giữ gì, nhưng khoảng thời gian thật của mỗi mức ngắn hơn 7 ngày rất nhiều trên một máy bận: trên máy đo, dòng mức default chỉ còn khoảng một ngày. Muốn biết kho giữ tới đâu thì xem dấu thời gian của dòng cũ nhất theo từng mức, như lệnh dưới đây. Lệnh này chỉ in thời điểm của dòng cũ nhất, không in nội dung.
+
+```sh
+/usr/bin/log show --last 14d --style compact --predicate 'messageType == default' | sed -n 2p | cut -c1-23
+```
+
+Hệ quả cho báo lỗi (suy luận, cần kiểm chứng): khi người dùng gặp lỗi rồi một hai ngày sau mới báo, dòng notice của Dấu có thể đã bị xoá; dòng error và fault còn lâu hơn.
+
+## 3. App chủ đọc log của bộ gõ qua OSLogStore
+
+**Bối cảnh của Dấu.** App chủ Dấu.app không có sandbox (D37); bộ gõ DauInputMethod có sandbox. Hai tiến trình có bundle ID khác nhau.
+
+**Tài liệu.**
+
+- `OSLogStore.local()` có từ macOS 10.15. Apple ghi tiến trình gọi phải chạy dưới tài khoản admin và có entitlement `com.apple.logging.local-store`[^local]. Header `Store.h` trong SDK macOS 27.2 chỉ ghi điều kiện tài khoản admin, không nhắc entitlement.
+- `OSLogStore(scope:)` có từ macOS 12[^scope-init]. Header ghi `.system` là toàn bộ log (chỉ có trên macOS), còn `.currentProcessIdentifier` chỉ gồm dòng có cùng pid với tiến trình gọi[^scope].
+
+**Đo** với chương trình không có sandbox, ký ad hoc, có và không có hardened runtime, chạy từ shell dưới tài khoản admin, không có entitlement nào:
+
+- `OSLogStore.local()` và `OSLogStore(scope: .system)` mở được và trả đủ các dòng notice, error, fault mà một tiến trình khác vừa ghi. Giá trị `.private` vẫn là `<private>` khi đọc qua API này.
+- `OSLogStore(scope: .currentProcessIdentifier)` chỉ trả dòng chính chương trình đọc đã ghi, không trả dòng của tiến trình khác.
+- Entitlement `com.apple.logging.local-store` không cần cho chương trình này, khác với điều tài liệu ghi. Tài liệu và quan sát được ghi cả hai, vì chưa đo một app mở từ Finder hay một tài khoản thường.
+
+**Trả lời.** App chủ của Dấu có thể đọc log của bộ gõ bằng `.local()` hay `.system` khi người dùng là admin. Với tài khoản thường, theo tài liệu, lời gọi thất bại. `.currentProcessIdentifier` không dùng được cho việc này, vì app chủ và bộ gõ là hai tiến trình.
+
+**Chưa rõ:** Dấu.app ký Developer ID, mở từ Finder, có cần entitlement `com.apple.logging.local-store` không, và entitlement đó có phải loại cần hồ sơ cấp phép không. Cách rẻ nhất để biết là thêm một lời gọi `OSLogStore.local()` vào bản Debug của app chủ và chạy một lần.
+
+## 4. MetricKit và báo cáo crash
+
+### 4.1 MetricKit
+
+**Tài liệu.**
+
+- `MXMetricManager` có trên macOS 12 trở lên. Báo cáo chẩn đoán (`MXDiagnosticPayload`) tới ngay khi có trên macOS 12 trở lên. Báo cáo chỉ số hằng ngày chỉ có trên macOS 26 trở lên[^mxmanager].
+- `MXHangDiagnostic` (app quá bận, không đáp lại người dùng kịp), `MXCrashDiagnostic` và `MXCPUExceptionDiagnostic` (dùng quá nhiều thời gian CPU trong thời gian ngắn) đều có từ macOS 12[^mxhang][^mxcrash][^mxcpu].
+- Từ macOS 27 có API mới `MetricManager`, giao báo cáo qua chuỗi bất đồng bộ; `HangDiagnostic` và `CrashDiagnostic` của API này chỉ có từ macOS 27[^metricmanager][^monitoring].
+- Báo cáo chỉ giao cho chính app trên máy. App tự quyết lưu hay gửi đi[^monitoring]. Dấu đọc báo cáo trên máy thì không trái D8, miễn không gửi đi (suy luận theo chữ của D8).
+- Dấu hỗ trợ từ macOS 14 (D1 (Nền tảng)), nên `MXMetricManager` phủ hết các bản Dấu chạy, còn `MetricManager` thì chỉ phủ macOS 27.
+
+**Chưa rõ:** MetricKit có giao chẩn đoán cho tiến trình bộ gõ không. Bộ gõ là app IMK do hệ thống mở, có `LSBackgroundOnly`, không có cửa sổ. Tài liệu Apple viết cho "app" và không nhắc tiến trình nền hay bộ gõ. "Hang" của MetricKit đo luồng chính không đáp lại người dùng; luồng chính của bộ gõ xử lý phím, nhưng hệ thống có tính bộ gõ là app có tương tác hay không thì chưa rõ. Cách rẻ nhất để biết là cho bản Debug của bộ gõ đăng ký `MXMetricManager`, cố ý gây một lần crash bằng một khoá Debug, rồi xem `pastDiagnosticPayloads` ở lần chạy sau.
+
+### 4.2 Báo cáo crash và hang
+
+**Tài liệu.** Hướng dẫn Console của Apple ghi báo cáo crash có đuôi `.ips`, báo cáo spin có đuôi `.spin`. Báo cáo người dùng đến từ app mà người dùng hiện tại dùng; báo cáo hệ thống đến từ thành phần của hệ điều hành. Tài khoản admin xem được mọi báo cáo, còn tài khoản thường chỉ xem được báo cáo người dùng[^console]. Báo cáo crash trên macOS thay các phần của đường dẫn có thể nhận ra người dùng bằng chỗ giữ chỗ[^crash-fields]. Hướng dẫn Console không ghi đường dẫn thư mục.
+
+**Đo trên máy đo.**
+
+- Hai thư mục báo cáo là `~/Library/Logs/DiagnosticReports` (chủ là người dùng, nhóm `_analyticsusers`, quyền `drwxrwx---`) và `/Library/Logs/DiagnosticReports` (chủ `root`, nhóm `_analyticsusers`, quyền `drwxrwx---`). Tài khoản đo thuộc cả nhóm `admin` lẫn `_analyticsusers`.
+- Một chương trình thử chạy dưới tài khoản người dùng bị crash, và báo cáo `.ips` của nó nằm trong `~/Library/Logs/DiagnosticReports`, tên bắt đầu bằng tên tiến trình.
+- Báo cáo cũ nhất trong cả hai thư mục là của ngày 04/12/2026, tức khoảng 7 ngày, trừ một file ngày 18/11 ở thư mục hệ thống. Apple không ghi thời hạn giữ báo cáo trong các nguồn đã đọc.
+- Không có báo cáo nào có tên bắt đầu bằng `Dau`, `DauInputMethod` hay `Dấu` trong hai thư mục đó. Báo cáo của bộ gõ, nếu có, sẽ mang tên tiến trình `DauInputMethod` (suy luận, cần kiểm chứng).
+- Một chương trình không sandbox chạy dưới tài khoản người dùng liệt kê được cả hai thư mục.
+
+**Trả lời.** App chủ của Dấu không có sandbox (D37), nên đọc được báo cáo `.ips` của bộ gõ trong `~/Library/Logs/DiagnosticReports`. Với thư mục hệ thống, việc đọc phụ thuộc tài khoản có thuộc nhóm `_analyticsusers` không. Tài khoản thường có thuộc nhóm này không thì chưa rõ.
+
+**Chưa rõ:** bộ gõ treo thì macOS ghi báo cáo gì (`.spin`, `.hang` hay không ghi gì) và ghi vào thư mục nào. Bộ gõ crash thì báo cáo vào thư mục người dùng hay thư mục hệ thống cũng chưa đo được, vì máy đo chưa có báo cáo nào của Dấu. Cách rẻ nhất để biết là gây một lần crash và một lần treo có chủ đích ở bản Debug của bộ gõ, rồi liệt kê hai thư mục.
+
+## 5. Quan sát trên chương trình thử có sandbox
+
+Mục này ghi quan sát trên chương trình dòng lệnh thử, ký ad hoc với entitlement `com.apple.security.app-sandbox` và một bundle ID nhúng. Chương trình đó không phải Dấu, nên mục này không rút kết luận cho Dấu.
+
+- `OSLogStore.local()` và `OSLogStore(scope: .system)` báo lỗi "Connection to logd failed".
+- `OSLogStore(scope: .currentProcessIdentifier)` vẫn trả dòng do chính chương trình ghi.
+- Đọc `~/Library/Logs/DiagnosticReports` và `/Library/Logs/DiagnosticReports` đều báo lỗi không có quyền đọc (mã 257).
+- Bộ gõ của Dấu có sandbox, nên nếu quan sát này đúng với Dấu thì bộ gõ chỉ đọc được log của chính nó và không đọc được báo cáo crash (suy luận, cần kiểm chứng trên bản Debug của bộ gõ).
+
+## Nguồn
+
+[^gen-log]: Apple, "Generating Log Messages from Your Code": bảng mức log, giới hạn dung lượng, mức riêng tư mặc định. https://developer.apple.com/documentation/os/generating-log-messages-from-your-code
+[^info]: Apple, `OSLogType.info`. https://developer.apple.com/documentation/os/oslogtype/info
+[^custom]: Apple, "Customizing Logging Behavior While Debugging": `log config` chạy dưới root, thư mục `/Library/Preferences/Logging/Subsystems/`. https://developer.apple.com/documentation/os/customizing-logging-behavior-while-debugging
+[^systemlogging]: Apple Device Management, payload `SystemLogging`. https://developer.apple.com/documentation/devicemanagement/systemlogging
+[^dts-private]: Apple Developer Forums, kỹ sư hỗ trợ của Apple, "Recording Private Data in the System Log". https://developer.apple.com/forums/thread/705810
+[^forum-private-data]: Bên thứ ba, Apple Developer Forums, "'log config --mode "private_data:on"': Was removed on Beta2". https://developer.apple.com/forums/thread/118530
+[^ecl-normal]: Bên thứ ba, The Eclectic Light Company, "How to read Sierra's unified log as a normal user". https://eclecticlight.co/2017/07/11/how-to-read-sierras-unified-log-as-a-normal-user/
+[^man]: Trang man trên macOS 27.2.1: log(1), os_log(3), os_log(5), profiles(1). Đọc bằng `man 1 log`, `man 3 os_log`, `man 5 os_log`, `man profiles`.
+[^local]: Apple, `OSLogStore.local()`. https://developer.apple.com/documentation/oslog/oslogstore/local()
+[^scope-init]: Apple, `OSLogStore.init(scope:)`. https://developer.apple.com/documentation/oslog/oslogstore/init(scope:)
+[^scope]: Apple, `OSLogStore.Scope`, và header `OSLog.framework/Headers/Store.h` trong SDK macOS 27.2. https://developer.apple.com/documentation/oslog/oslogstore/scope
+[^mxmanager]: Apple, `MXMetricManager`. https://developer.apple.com/documentation/metrickit/mxmetricmanager
+[^mxhang]: Apple, `MXHangDiagnostic`. https://developer.apple.com/documentation/metrickit/mxhangdiagnostic
+[^mxcrash]: Apple, `MXCrashDiagnostic`. https://developer.apple.com/documentation/metrickit/mxcrashdiagnostic
+[^mxcpu]: Apple, `MXCPUExceptionDiagnostic`. https://developer.apple.com/documentation/metrickit/mxcpuexceptiondiagnostic
+[^metricmanager]: Apple, `MetricManager`. https://developer.apple.com/documentation/metrickit/metricmanager
+[^monitoring]: Apple, "Monitoring app performance with MetricKit". https://developer.apple.com/documentation/metrickit/monitoring-app-performance-with-metrickit
+[^console]: Apple, Console User Guide, các loại báo cáo. https://support.apple.com/guide/console/cnsl664be99a/mac
+[^crash-fields]: Apple, "Examining the fields in a crash report". https://developer.apple.com/documentation/xcode/examining-the-fields-in-a-crash-report
