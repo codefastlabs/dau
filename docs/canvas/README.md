@@ -59,7 +59,6 @@
 ## Khác
 
 - [Xác nhận quay về / gỡ cài đặt](ConfirmDialogs.png) · [nguồn](src/ConfirmDialogs.dc.html)
-- [Báo ứng dụng gõ lỗi](Report.png) · [nguồn](src/Report.dc.html)
 - [Menu nguồn đầu vào (hệ thống vẽ)](Main.png) · [nguồn](src/Main.dc.html)
 - [Khi gõ trong ứng dụng](TypingStates.png) · [nguồn](src/TypingStates.dc.html)
 - [Ảnh chia sẻ Open Graph 1200×630](OgImage.png) · [nguồn](src/OgImage.dc.html)
@@ -118,10 +117,6 @@
 - [Gỡ cài đặt – bỏ Dấu khỏi nguồn đầu vào](UninstallRemoveSource.png) · [nguồn](src/UninstallRemoveSource.dc.html)
 - [Gỡ cài đặt – xong (trái: gỡ trọn; phải: không chuyển được ứng dụng)](UninstallDone.png) · [nguồn](src/UninstallDone.dc.html)
 
-## Báo ứng dụng gõ lỗi
-
-- [Báo ứng dụng gõ lỗi – có lỗi của Dấu trên máy](ReportFaultLog.png) · [nguồn](src/ReportFaultLog.dc.html)
-
 ## Nhận diện
 
 - [Nhận diện – hướng dẫn thương hiệu](BrandGuide.png) · [nguồn](src/BrandGuide.dc.html)
@@ -133,4 +128,16 @@
 ## Trang 404
 
 - [Trang 404 – hai ngôn ngữ cùng lúc (Website, quy tắc chung)](NotFound.png) · [nguồn](src/NotFound.dc.html)
+
+## Báo ứng dụng gõ lỗi
+
+- [Báo ứng dụng gõ lỗi – cửa sổ](ReportWindow.png) · [nguồn](src/ReportWindow.dc.html)
+- [Báo ứng dụng gõ lỗi – cửa sổ, đang đọc lỗi](ReportWindowLoading.png) · [nguồn](src/ReportWindowLoading.dc.html)
+- [Báo ứng dụng gõ lỗi – cửa sổ, đọc nhật ký quá lâu](ReportWindowTimeout.png) · [nguồn](src/ReportWindowTimeout.dc.html)
+- [Báo ứng dụng gõ lỗi – cửa sổ, không có lỗi](ReportWindowEmpty.png) · [nguồn](src/ReportWindowEmpty.dc.html)
+- [Báo ứng dụng gõ lỗi – cửa sổ, không đọc được nhật ký](ReportWindowUnreadable.png) · [nguồn](src/ReportWindowUnreadable.dc.html)
+- [Báo ứng dụng gõ lỗi – cửa sổ, báo lỗi dài](ReportWindowLong.png) · [nguồn](src/ReportWindowLong.dc.html)
+- [Báo ứng dụng gõ lỗi – cửa sổ, đã mở GitHub](ReportWindowOpened.png) · [nguồn](src/ReportWindowOpened.dc.html)
+- [Báo ứng dụng gõ lỗi – cửa sổ, đóng khi chưa mở GitHub](ReportWindowDiscard.png) · [nguồn](src/ReportWindowDiscard.dc.html)
+- [Báo ứng dụng gõ lỗi – cửa sổ, quá dài kể cả khi bỏ nhật ký](ReportWindowTooLong.png) · [nguồn](src/ReportWindowTooLong.dc.html)
 

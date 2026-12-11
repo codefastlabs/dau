@@ -223,22 +223,6 @@
       "x": 1800,
       "y": 700
     },
-    "Report.dc.html": {
-      "h": 660,
-      "page": "settings",
-      "title": "Báo ứng dụng gõ lỗi",
-      "w": 760,
-      "x": 2940,
-      "y": 5640
-    },
-    "ReportFaultLog.dc.html": {
-      "h": 960,
-      "page": "settings",
-      "title": "Báo ứng dụng gõ lỗi – có lỗi của Dấu trên máy",
-      "w": 760,
-      "x": 3780,
-      "y": 5640
-    },
     "SettingsAbout.dc.html": {
       "h": 760,
       "is_interactive": true,
@@ -788,6 +772,78 @@
       "w": 900,
       "x": 1960,
       "y": 880
+    },
+    "ReportWindow.dc.html": {
+      "x": 2940,
+      "y": 6980,
+      "w": 800,
+      "h": 1020,
+      "page": "settings",
+      "title": "Báo ứng dụng gõ lỗi – cửa sổ"
+    },
+    "ReportWindowLoading.dc.html": {
+      "x": 3820,
+      "y": 6980,
+      "w": 800,
+      "h": 880,
+      "page": "settings",
+      "title": "Báo ứng dụng gõ lỗi – cửa sổ, đang đọc lỗi"
+    },
+    "ReportWindowLong.dc.html": {
+      "x": 7340,
+      "y": 6980,
+      "w": 800,
+      "h": 1070,
+      "page": "settings",
+      "title": "Báo ứng dụng gõ lỗi – cửa sổ, báo lỗi dài"
+    },
+    "ReportWindowOpened.dc.html": {
+      "x": 8220,
+      "y": 6980,
+      "w": 800,
+      "h": 1050,
+      "page": "settings",
+      "title": "Báo ứng dụng gõ lỗi – cửa sổ, đã mở GitHub"
+    },
+    "ReportWindowDiscard.dc.html": {
+      "x": 9100,
+      "y": 6980,
+      "w": 800,
+      "h": 1020,
+      "page": "settings",
+      "title": "Báo ứng dụng gõ lỗi – cửa sổ, đóng khi chưa mở GitHub"
+    },
+    "ReportWindowTimeout.dc.html": {
+      "y": 6980,
+      "w": 800,
+      "h": 940,
+      "page": "settings",
+      "x": 4700,
+      "title": "Báo ứng dụng gõ lỗi – cửa sổ, đọc nhật ký quá lâu"
+    },
+    "ReportWindowEmpty.dc.html": {
+      "y": 6980,
+      "w": 800,
+      "h": 940,
+      "page": "settings",
+      "x": 5580,
+      "title": "Báo ứng dụng gõ lỗi – cửa sổ, không có lỗi"
+    },
+    "ReportWindowUnreadable.dc.html": {
+      "y": 6980,
+      "w": 800,
+      "h": 940,
+      "page": "settings",
+      "x": 6460,
+      "title": "Báo ứng dụng gõ lỗi – cửa sổ, không đọc được nhật ký"
+    },
+    "ReportWindowTooLong.dc.html": {
+      "x": 9980,
+      "y": 6980,
+      "w": 800,
+      "h": 1070,
+      "page": "settings",
+      "title": "Báo ứng dụng gõ lỗi – cửa sổ, quá dài kể cả khi bỏ nhật ký"
     }
   },
   "createdOnFiles": {
@@ -866,7 +922,7 @@
       "kind": "title1",
       "maxW": 4540,
       "page": "settings",
-      "text": "Gỡ cài đặt và báo lỗi",
+      "text": "Gỡ cài đặt",
       "w": 240,
       "x": 0,
       "y": 5380
@@ -888,6 +944,14 @@
       "w": 240,
       "x": 16800,
       "y": -260
+    },
+    "settingsReportWindow": {
+      "x": 2940,
+      "y": 6720,
+      "text": "Báo lỗi trong cửa sổ riêng",
+      "kind": "title1",
+      "maxW": 7000,
+      "page": "settings"
     }
   },
   "order": [
@@ -921,8 +985,6 @@
     "ConfirmDialogs.dc.html",
     "UninstallRemoveSource.dc.html",
     "UninstallDone.dc.html",
-    "Report.dc.html",
-    "ReportFaultLog.dc.html",
     "Main.dc.html",
     "TypingStates.dc.html",
     "BrandGuide.dc.html",
@@ -982,7 +1044,16 @@
     "WebsiteNavScrolledMobile.dc.html",
     "WebsiteNavMenuMobile.dc.html",
     "SettingsTypingNoShortcut.dc.html",
-    "SettingsTypingShortcutUnknown.dc.html"
+    "SettingsTypingShortcutUnknown.dc.html",
+    "ReportWindow.dc.html",
+    "ReportWindowLoading.dc.html",
+    "ReportWindowTimeout.dc.html",
+    "ReportWindowEmpty.dc.html",
+    "ReportWindowUnreadable.dc.html",
+    "ReportWindowLong.dc.html",
+    "ReportWindowOpened.dc.html",
+    "ReportWindowDiscard.dc.html",
+    "ReportWindowTooLong.dc.html"
   ],
   "pages": [
     {

@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Báo ứng dụng gõ lỗi – cửa sổ</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+.root{--pane:#ffffff;--card:#f7f7f7;--bar:#f4f4f3;--t1:rgba(0,0,0,.85);--t2:rgba(0,0,0,.5);--sep:rgba(0,0,0,.07);--sep2:rgba(0,0,0,.14);--fill:rgba(0,0,0,.06);--fieldb:rgba(0,0,0,.12);--box:rgba(0,0,0,.035);--red:#ff383c}
+.win{position:absolute;left:80px;top:60px;width:640px;border-radius:16px;overflow:hidden;background:var(--pane);box-shadow:0 0 0 1px rgba(255,255,255,.18),0 28px 70px rgba(0,0,0,.45);display:flex;flex-direction:column}
+.tbar{position:relative;height:52px;flex:none;display:flex;align-items:center;padding-left:92px;box-shadow:inset 0 -1px 0 var(--sep)}
+.tbar h1{margin:0;font-size:15px;font-weight:700;line-height:19px;color:var(--t1)}
+.tl{position:absolute;top:19px;width:14px;height:14px;border-radius:7px;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.15)}
+.body{padding:16px 20px 20px;display:flex;flex-direction:column;gap:16px}
+.intro{margin:0 10px;font-size:13px;line-height:18px;color:var(--t1)}
+.intro a{color:var(--acc);text-decoration:none}
+.note{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:11px;background:var(--card)}
+.note span{display:flex;flex-direction:column;gap:2px;font-size:11px;line-height:16px;color:var(--t2)}
+.note b{font-size:13px;line-height:17.5px;font-weight:600;color:var(--t1)}
+.card{background:var(--card);border-radius:11px}
+.row{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 10px;box-sizing:border-box;font-size:13px;line-height:17.5px;color:var(--t1)}
+.row.top{align-items:flex-start}
+.lab{width:104px;flex:none}
+.sep{height:1px;margin:0 10px;background:var(--sep)}
+.in{all:unset;box-sizing:border-box;flex:1;min-width:0;height:26px;padding:0 8px;border-radius:6px;background:var(--pane);box-shadow:inset 0 0 0 1px var(--fieldb);font-size:13px;color:var(--t1)}
+.in::placeholder{color:var(--t2)}
+.in.mono{font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:12px}
+.pop{all:unset;box-sizing:border-box;height:26px;display:inline-flex;align-items:center;gap:7px;padding:0 6px 0 8px;border-radius:6px;background:var(--pane);box-shadow:inset 0 0 0 1px var(--fieldb),0 1px 1px rgba(0,0,0,.04);font-size:13px;color:var(--t1);cursor:default;white-space:nowrap}
+.seg{display:flex;flex:1;height:24px;border-radius:7px;background:var(--fill)}
+.sg{all:unset;box-sizing:border-box;position:relative;flex:1;height:24px;border-radius:7px;font-size:13px;display:flex;align-items:center;justify-content:center;color:var(--t1);cursor:default;white-space:nowrap}
+.sg.on{background:var(--acc);color:#fff}
+.sg:not(.on)+.sg:not(.on)::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:1px;background:var(--sep2)}
+.hd{margin:0 10px 8px;display:flex;flex-direction:column;gap:2px}
+.sec{margin:0;font-size:13px;font-weight:600;line-height:17.5px;color:var(--t1)}
+.sub{font-size:11px;line-height:16px;color:var(--t2)}
+.foot{margin:8px 10px 0;font-size:11px;line-height:16px;color:var(--t2)}
+.lbl{flex:1;min-width:0;padding:10px 0;display:flex;flex-direction:column;gap:2px}
+.cb{margin:12px 0 0;accent-color:var(--acc)}
+.btn{all:unset;box-sizing:border-box;height:24px;padding:0 12px;border-radius:7px;font-size:13px;line-height:17.5px;display:inline-flex;align-items:center;justify-content:center;background:var(--fill);color:var(--t1);cursor:default;white-space:nowrap;flex:none}
+.btn.pri{background:var(--acc);color:#fff}
+.btn:disabled{opacity:.45}
+.btn.c{margin-top:10px}
+.log{margin:0 10px 10px 34px;padding:8px 10px;border-radius:8px;background:var(--box);font-family:ui-monospace,'SF Mono',Menlo,monospace;font-size:11px;line-height:18px;color:var(--t1);display:grid;grid-template-columns:auto auto 1fr auto;column-gap:12px}
+.log .n{color:var(--t2);text-align:right}
+.gap{width:13px;flex:none}
+.spin{width:14px;height:14px;flex:none;border-radius:7px;border:2px solid var(--sep2);border-top-color:var(--t2);box-sizing:border-box}
+.fbar{flex:none;display:flex;flex-direction:column;gap:10px;padding:12px 20px;background:var(--bar);box-shadow:inset 0 1px 0 var(--sep)}
+.btns{display:flex;align-items:center;gap:8px}
+.status{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:17px;color:var(--t1)}
+.alert{position:absolute;left:50%;top:52px;transform:translateX(-50%);width:260px;box-sizing:border-box;padding:20px 16px 16px;border-radius:14px;background:#ececec;box-shadow:0 0 0 1px rgba(0,0,0,.1),0 18px 40px rgba(0,0,0,.3);display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.alert h2{margin:6px 0 0;font-size:13px;font-weight:700;line-height:17.5px;color:var(--t1)}
+.alert p{margin:0;font-size:11px;line-height:15px;color:var(--t1)}
+.alert .btn{width:100%;height:28px}
+.alert .btn.danger{color:var(--red)}
+.dim{position:absolute;inset:52px 0 0 0;background:rgba(0,0,0,.08)}
+</style>
+</helmet>
+<div class="root" style="width: 800px; height: {{height}}; position: relative; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif; --acc: {{accent}}">
+<div aria-hidden="true" style="position: absolute; inset: 0; background: #1c2f4a; overflow: hidden">
+<div style="position: absolute; width: 620px; height: 620px; border-radius: 50%; background: #2d6cb5; left: -160px; top: -220px"></div>
+<div style="position: absolute; width: 520px; height: 520px; border-radius: 50%; background: #e08a3c; right: -140px; bottom: -200px"></div>
+<div style="position: absolute; width: 380px; height: 380px; border-radius: 50%; background: #6a4fa3; right: 120px; top: -120px"></div>
+<div style="position: absolute; width: 300px; height: 300px; border-radius: 50%; background: #2f8f7a; left: 180px; bottom: -150px"></div>
+</div>
+<div class="win" role="dialog" aria-labelledby="wt">
+<header class="tbar">
+<div aria-hidden="true"><span class="tl" style="left: 19px; background: #ff5f57"></span><span class="tl" style="left: 42px; background: #febc2e"></span><span class="tl" style="left: 65px; background: #28c840"></span></div>
+<h1 id="wt">Báo ứng dụng gõ lỗi</h1>
+</header>
+<div class="body">
+<p class="intro">Khi bạn mở GitHub, Dấu gửi những gì trong cửa sổ này tới GitHub để điền sẵn trang báo lỗi. Báo lỗi chỉ công khai sau khi bạn đọc lại và tự gửi ở trang đó. <a href="#">Xem các lỗi đã có người báo</a></p>
+<div class="note" role="note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 7.5h.01"></path></svg><span><b>Ứng dụng không chọn được Dấu?</b>Ứng dụng đó có thể còn giữ danh sách nguồn đầu vào cũ. Đăng xuất ( › Log Out) rồi đăng nhập lại một lần, sau đó thử lại; thoát rồi mở lại ứng dụng thì chưa đủ. Vẫn lỗi thì gửi báo lỗi bên dưới.</span></div>
+<div class="card">
+<div class="row"><label class="lab" for="ap">Ứng dụng</label><button class="pop" id="ap"><span aria-hidden="true" style="width: 16px; height: 16px; border-radius: 8px; background: conic-gradient(#ea4335 0 120deg, #fbbc05 0 240deg, #34a853 0); box-shadow: inset 0 0 0 4px transparent; position: relative; display: inline-block"><span style="position: absolute; inset: 4px; border-radius: 4px; background: #4285f4; box-shadow: 0 0 0 1.5px #fff"></span></span>Google Chrome<svg width="10" height="12" viewBox="0 0 10 12" fill="none" stroke="var(--t2)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4.5L5 1.5L8 4.5M2 7.5L5 10.5L8 7.5"></path></svg></button></div>
+<div class="sep"></div>
+<div class="row"><label class="lab" for="ws">Trang web</label><input class="in" id="ws" value="messenger.com" placeholder="Không bắt buộc"></div>
+<div class="sep"></div>
+<div class="row"><span class="lab" id="kd">Lỗi gặp phải</span><div class="seg" role="radiogroup" aria-labelledby="kd"><button class="sg on" role="radio" aria-checked="true">Mất chữ</button><button class="sg" role="radio" aria-checked="false">Lặp chữ</button><button class="sg" role="radio" aria-checked="false">Sai dấu</button><button class="sg" role="radio" aria-checked="false">Khác</button></div></div>
+</div>
+<section>
+<div class="hd"><h2 class="sec">Ví dụ</h2><span class="sub">Một đoạn ngắn bạn gặp lỗi: phím đã bấm, chữ hiện ra và chữ đúng ra phải có.</span></div>
+<div class="card">
+<div class="row"><label class="lab" for="ek">Phím đã gõ</label><input class="in mono" id="ek" value="Xin chaof, tieengs Vieetj" placeholder="tieengs Vieetj"></div>
+<div class="sep"></div>
+<div class="row"><label class="lab" for="eo">Chữ hiện ra</label><input class="in" id="eo" value="Xin chào, tiếng Vit"></div>
+<div class="sep"></div>
+<div class="row"><label class="lab" for="ew">Chữ đúng</label><input class="in" id="ew" value="Xin chào, tiếng Việt"></div>
+</div>
+<p class="foot"><b style="font-weight: 600; color: var(--t1)">Gửi kèm:</b> macOS 27.2 · Dấu 0.1.0 (9800, b3bbffa) · Telex · Không gạch chân · Google Chrome 143.0. Chỉ gửi những gì có trong cửa sổ này.</p>
+</section>
+<section>
+<div class="hd"><h2 class="sec">Lỗi của Dấu trên máy này</h2></div>
+<div class="card">
+<sc-if value="{{loading}}" hint-placeholder-val="{{ false }}">
+<div class="row" role="status"><span class="spin" aria-hidden="true"></span><span class="sub" style="font-size: 13px; line-height: 17.5px">Đang đọc nhật ký lỗi và báo cáo crash của Dấu…</span></div>
+</sc-if>
+<sc-if value="{{hasLog}}" hint-placeholder-val="{{ true }}">
+<div class="row top"><input type="checkbox" class="cb" checked aria-label="Gửi kèm nhật ký lỗi của Dấu"><div class="lbl"><span>Nhật ký lỗi của Dấu</span><span class="sub">33 dòng trong 7 ngày qua, gộp còn 3 dòng</span></div></div>
+<div class="log" aria-label="Các dòng sẽ gửi"><span>11/12 14:40</span><span>Dấu</span><span>event=enable-failed kind=invalidSignature</span><span class="n">×28</span><span>10/12 14:02</span><span>bộ gõ</span><span>event=off-main site=menu</span><span class="n">×3</span><span>09/12 09:15</span><span>Dấu</span><span>event=install-copy-failed code=513</span><span class="n">×2</span></div>
+</sc-if>
+<sc-if value="{{noLog}}" hint-placeholder-val="{{ false }}">
+<div class="row top"><span class="gap" aria-hidden="true"></span><div class="lbl"><span>Nhật ký lỗi của Dấu</span><span class="sub">{{noLogText}}</span></div><sc-if value="{{retry}}" hint-placeholder-val="{{ false }}"><button class="btn c">Đọc lại</button></sc-if></div>
+</sc-if>
+<sc-if value="{{ready}}" hint-placeholder-val="{{ true }}">
+<sc-if value="{{hasCrash}}" hint-placeholder-val="{{ true }}">
+<div class="sep"></div>
+<div class="row top"><input type="checkbox" class="cb" checked aria-label="Gửi kèm lần bộ gõ thoát đột ngột"><div class="lbl"><span>Bộ gõ thoát đột ngột</span><span class="sub">1 lần, 10/12 lúc 14:02 · EXC_CRASH (SIGSEGV)</span></div></div>
+</sc-if>
+<sc-if value="{{noCrash}}" hint-placeholder-val="{{ false }}">
+<div class="sep"></div>
+<div class="row top"><span class="gap" aria-hidden="true"></span><div class="lbl"><span>Bộ gõ thoát đột ngột</span><span class="sub">Không có lần nào trong 7 ngày qua.</span></div></div>
+</sc-if>
+</sc-if>
+</div>
+<p class="foot">Nhật ký chỉ có tên sự kiện và mã lỗi của Dấu, không có chữ bạn gõ hay ứng dụng bạn dùng.</p>
+</section>
+</div>
+<footer class="fbar">
+<sc-if value="{{long}}" hint-placeholder-val="{{ false }}">
+<div class="status"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 7.5h.01"></path></svg><span>Báo lỗi này dài quá để GitHub điền sẵn. Khi mở GitHub, Dấu sao chép nhật ký lỗi vào bảng nhớ tạm, thay cho thứ đang có trong đó, để bạn dán vào ô “Nhật ký lỗi của Dấu”.</span></div>
+</sc-if>
+<sc-if value="{{tooLong}}" hint-placeholder-val="{{ false }}">
+<div class="status"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--acc)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 7.5h.01"></path></svg><span>Báo lỗi này dài quá để GitHub điền sẵn, kể cả khi bỏ nhật ký. Khi mở GitHub, Dấu sao chép cả báo lỗi vào bảng nhớ tạm, thay cho thứ đang có trong đó, để bạn dán vào trang báo lỗi.</span></div>
+</sc-if>
+<sc-if value="{{loading}}" hint-placeholder-val="{{ false }}">
+<div class="status" role="status"><span class="spin" aria-hidden="true" style="margin-top: 1px"></span><span>Đọc xong nhật ký thì Dấu mới mở được GitHub hay sao chép báo lỗi.</span></div>
+</sc-if>
+<sc-if value="{{opened}}" hint-placeholder-val="{{ false }}">
+<div class="status" role="status"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1f8a3b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 1px"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.6 2.6L16 9.5"></path></svg><span>Đã mở trang báo lỗi trên GitHub. Cửa sổ này giữ nguyên những gì bạn ghi tới khi bạn đóng nó.</span></div>
+</sc-if>
+<div class="btns">
+<sc-if value="{{ready}}" hint-placeholder-val="{{ true }}"><button class="btn">Sao chép báo lỗi</button></sc-if><sc-if value="{{loading}}" hint-placeholder-val="{{ false }}"><button class="btn" disabled>Sao chép báo lỗi</button></sc-if>
+<span style="flex: 1"></span>
+<sc-if value="{{opened}}" hint-placeholder-val="{{ false }}"><button class="btn">Mở lại trên GitHub</button><button class="btn pri">Đóng</button></sc-if>
+<sc-if value="{{canOpen}}" hint-placeholder-val="{{ true }}"><button class="btn pri">{{openLabel}}</button></sc-if><sc-if value="{{loading}}" hint-placeholder-val="{{ false }}"><button class="btn pri" disabled>Mở trên GitHub</button></sc-if>
+</div>
+</footer>
+<sc-if value="{{discard}}" hint-placeholder-val="{{ false }}">
+<div class="dim" aria-hidden="true"></div>
+<div class="alert" role="alertdialog" aria-labelledby="at"><svg width="44" height="44" viewBox="0 0 100 100" aria-hidden="true"><rect x="0" y="0" width="100" height="100" rx="22.4" fill="#10285A"></rect><text x="48" y="80" text-anchor="middle" font-family="-apple-system, 'Helvetica Neue', sans-serif" font-weight="700" font-size="64" fill="#F6F1E7">a</text><path d="M34 35 L47 25 L60 35" fill="none" stroke="#F6F1E7" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path><path d="M63 24 L73 13" fill="none" stroke="#E0533D" stroke-width="7" stroke-linecap="round"></path></svg><h2 id="at">Bỏ báo lỗi này?</h2><p>Bạn chưa mở báo lỗi này trên GitHub. Đóng cửa sổ thì những gì bạn đã ghi sẽ mất.</p><button class="btn pri" style="margin-top: 6px">Tiếp tục viết</button><button class="btn danger">Bỏ</button></div>
+</sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","options":["default","loading","timeout","empty","unreadable","long","toolong","opened","discard"],"default":"default"},"height":{"editor":"number","default":1020},"accent":{"editor":"color","default":"#0A64D8","options":["#0A64D8","#7A3FD1","#C2410C","#1F7A4D"]},"$preview":{"width":800,"height":1020}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.props.state ?? 'default';
+const loading = s === 'loading';
+const opened = s === 'opened';
+const noLogText = {
+empty: 'Không thấy lỗi nào của Dấu trong 7 ngày qua.',
+unreadable: 'Tài khoản này không đọc được nhật ký của macOS, nên báo lỗi gửi đi không kèm nhật ký.',
+timeout: 'Đọc nhật ký lâu quá nên Dấu đã dừng. Báo lỗi gửi đi không kèm nhật ký, trừ khi bạn đọc lại.'
+}[s];
+return {
+accent: this.props.accent ?? '#0A64D8',
+height: `${this.props.height ?? 1020}px`,
+loading,
+ready: !loading,
+hasLog: !loading && !noLogText,
+noLog: !!noLogText,
+noLogText: noLogText ?? '',
+retry: s === 'timeout',
+hasCrash: s !== 'empty',
+noCrash: s === 'empty',
+long: s === 'long',
+tooLong: s === 'toolong',
+opened,
+canOpen: !opened && !loading,
+discard: s === 'discard',
+openLabel: s === 'long' ? 'Sao chép nhật ký và mở GitHub' : s === 'toolong' ? 'Sao chép báo lỗi và mở GitHub' : 'Mở trên GitHub'
+};
+}
+}
+</script>
+</body>
+</html>
