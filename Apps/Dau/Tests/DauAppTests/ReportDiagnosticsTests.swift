@@ -86,8 +86,6 @@ struct ReportDiagnosticsTests {
                                  crashes: [InputMethodCrash(date: now.addingTimeInterval(-Double(week + 1) * 60), exceptionType: "EXC_CRASH", signal: nil)])
         #expect(result.faults.map(\.message) == ["event=b", "event=a"])
         #expect(result.crashes.isEmpty)
-        #expect(!result.isEmpty)
-        #expect(diagnostics().isEmpty)
     }
 
     @Test func logLinesNameTheSourceAndKeepOneLineEach() throws {
@@ -141,7 +139,14 @@ struct ReportDiagnosticsTests {
         #expect(Catalog.text("%lld times, last on %@", "vi") == "%lld lần, %@")
         #expect(Catalog.text("+%lld older lines", "vi") == "+%lld dòng cũ hơn")
         #expect(Catalog.text("input method", "vi") == "bộ gõ")
-        #expect(Catalog.text("Show", "vi") == "Xem")
-        #expect(Catalog.text("Hide", "vi") == "Ẩn")
+        #expect(Catalog.text("%lld lines in the last 7 days, merged into %lld", "vi") == "%1$lld dòng trong 7 ngày qua, gộp còn %2$lld dòng")
+        #expect(Catalog.text("Reading Dấu’s error log and crash reports…", "vi") == "Đang đọc nhật ký lỗi và báo cáo crash của Dấu…")
+        #expect(Catalog.text("Dấu found no errors in the last 7 days.", "vi") == "Không thấy lỗi nào của Dấu trong 7 ngày qua.")
+        #expect(Catalog.text("None in the last 7 days.", "vi") == "Không có lần nào trong 7 ngày qua.")
+        #expect(Catalog.text("This account can’t read the macOS log, so the report goes without the log.", "vi")
+                == "Tài khoản này không đọc được nhật ký của macOS, nên báo lỗi gửi đi không kèm nhật ký.")
+        #expect(Catalog.text("Reading the log took too long, so Dấu stopped. The report goes without the log unless you read it again.", "vi")
+                == "Đọc nhật ký lâu quá nên Dấu đã dừng. Báo lỗi gửi đi không kèm nhật ký, trừ khi bạn đọc lại.")
+        #expect(Catalog.text("Read Again", "vi") == "Đọc lại")
     }
 }

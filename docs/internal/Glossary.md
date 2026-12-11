@@ -34,6 +34,7 @@ Bảng này cho người viết chuỗi giao diện và tài liệu tiếng Vi�
 | go online | vào Internet | Không viết "truy cập mạng", "kết nối mạng" hay "dùng mạng". |
 | update | bản cập nhật | Đây là bản Dấu mới tải về để cài. "Bản mới" chỉ còn trong nút "Kiểm tra bản mới…", công tắc "Tự động kiểm tra bản mới" và cụm "bản mới nhất". |
 | completely free | hoàn toàn miễn phí | Không viết "miễn phí trọn vẹn". |
+| clipboard | bảng nhớ tạm | Đây là chữ của macOS tiếng Việt (D38). Không viết "clipboard" trong câu tiếng Việt. |
 | copy | sao chép | Đây là chữ trong menu Sửa của macOS, dùng cho cả chép chữ lẫn chép tệp. Không viết "chép". |
 | Mac | máy Mac | Câu tiếng Việt không viết "Mac" trần. |
 | Dấu – Vietnamese | Dấu – Tiếng Việt | Đây là tên nguồn đầu vào. macOS chọn tên theo ngôn ngữ hệ thống (D41), nên trong câu tên này luôn là `%@` (`SystemUINames.dauInputSource`), không viết cứng. |
@@ -56,8 +57,8 @@ Bảng này cho người viết chuỗi giao diện và tài liệu tiếng Vi�
 | Reinstall | Cài lại | |
 | Uninstall… | Gỡ cài đặt… | Cụm "remove from input sources" dịch là "bỏ khỏi nguồn đầu vào". |
 | Check for Updates… | Kiểm tra bản mới… | Nút này nằm ở trang Cập nhật & hỗ trợ (D7 (Cập nhật và loại bản dựng)). |
-| Report a Problem… | Báo lỗi… | Nút này mở sheet báo lỗi (D8 (Không telemetry)). |
-| Included | Gửi kèm | Đây là phần thông tin máy và thông tin Dấu trong sheet báo lỗi. |
+| Report a Problem… | Báo lỗi… | Nút này mở cửa sổ báo lỗi (D8 (Không telemetry)). |
+| Included | Gửi kèm | Đây là phần thông tin máy và thông tin Dấu trong cửa sổ báo lỗi. |
 | held text (`HeldText`, `CursorTracker.Coordinates.heldText`) | ô chỉ giữ từ trước con trỏ | Đây là ô chỉ đưa bộ gõ từ ngay trước con trỏ, hoặc một ký tự khi không có từ, như trình soạn thảo Cursor khi chế độ hỗ trợ trình đọc màn hình của Monaco tắt. Từ này chỉ dùng trong tài liệu và mã, không có trên giao diện (D11 (Kiểm tra ngữ cảnh)). |
 
 ## Từ dễ hiểu hai nghĩa

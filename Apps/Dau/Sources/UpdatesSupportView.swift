@@ -18,16 +18,7 @@ struct UpdatesSupportView: View {
     /// `InputMethodActions.installedChecks`; nothing shows before the first read (N5).
     @State private var installed: InstalledRead = .unread
     enum InstalledRead: Equatable { case unread, notInstalled, build(String) }
-    /// `--capture-report` opens the sheet at once.
-    @State private var isReporting = Self.reportAtStart
-
-    private static var reportAtStart: Bool {
-        #if DEBUG
-        DebugCapture.reportDirectory != nil
-        #else
-        false
-        #endif
-    }
+    @Environment(SettingsModel.self) private var model
 
     var body: some View {
         SettingsPage {
@@ -76,7 +67,7 @@ struct UpdatesSupportView: View {
 
             Section {
                 LabeledContent {
-                    Button("Report a Problem…") { isReporting = true }
+                    Button("Report a Problem…") { ReportWindowController.show(model: model) }
                 } label: {
                     Text("Wrong text in an app")
                     Text("Or a word Dấu typed came out wrong. You review the report before it’s sent.")
@@ -95,9 +86,12 @@ struct UpdatesSupportView: View {
                 Subtitle(Text("Dấu never sends what you type off your Mac. The input method can’t go online; only the updater goes online, to download updates. Open source under the GPLv3 license."))
             }
         }
-        .sheet(isPresented: $isReporting) {
-            ReportSheet()
+        #if DEBUG
+        .onAppear {
+            // `--capture-report` opens the window as the button does.
+            if DebugCapture.reportDirectory != nil { ReportWindowController.show(model: model) }
         }
+        #endif
         .task(id: actions?.installedChecks) {
             guard Self.showsInstalledInputMethod else { return }
             let url = InputMethodBundleFiles.standard().installedURL

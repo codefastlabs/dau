@@ -1,9 +1,13 @@
-# The issue Dấu's "Báo ứng dụng gõ lỗi" sheet opens, prefilled (D8: reports only go through
+# The issue Dấu's "Báo ứng dụng gõ lỗi" window opens, prefilled (D8: reports only go through
 # a GitHub issue the user reviews and sends). The app fills each field through a URL query
 # parameter named after the field's `id` (ProblemReport.issueURL in Apps/Dau/Sources), so an
 # `id` changes only together with ProblemReport.fields; the unit test IssueFormTests checks
-# both lists match. Fields mirror the sheet: Ứng dụng, Trang web, Lỗi gặp phải, Ví dụ đã gõ,
-# then the "Gửi kèm" items, then "Lỗi của Dấu trên máy này" when the user leaves it ticked.
+# both lists match. Fields mirror the window: Ứng dụng, Trang web, Lỗi gặp phải, the three
+# examples (Phím đã gõ, Chữ hiện ra, Chữ đúng), then the "Gửi kèm" items, then "Lỗi của Dấu
+# trên máy này". The examples are optional: a report that an app cannot select Dấu has none.
+# `example` is for released builds before the three examples, which still send it. The log
+# field is left out of the URL when the URL would be too long; the window then puts the log on
+# the clipboard to paste there (ProblemReport.openPlan).
 name: Ứng dụng gõ lỗi / Typing problem in an app
 description: Dấu gõ sai chữ trong một ứng dụng / Dấu types the wrong text in an app
 labels: ["bug"]
@@ -34,13 +38,23 @@ body:
       description: Mất chữ, Lặp chữ, Sai dấu, Khác / Missing Text, Repeated Text, Wrong Marks, Other
     validations:
       required: true
+  - type: input
+    id: keys
+    attributes:
+      label: Phím đã gõ / Keys typed
+      description: Các phím đã bấm, ví dụ "tieengs Vieetj". / The keys you pressed, e.g. "tieengs Vieetj".
+  - type: input
+    id: got
+    attributes:
+      label: Chữ hiện ra / Text that came out
+  - type: input
+    id: expected
+    attributes:
+      label: Chữ đúng / Correct text
   - type: textarea
     id: example
     attributes:
-      label: Ví dụ đã gõ / What you typed
-      description: Các phím đã gõ, chữ hiện ra và chữ bạn muốn có. / The keys you typed, the text that came out, and the text you wanted.
-    validations:
-      required: true
+      label: Ví dụ (bản Dấu cũ) / Example (older Dấu versions)
   - type: input
     id: macos
     attributes:

@@ -69,25 +69,25 @@
         }
       }
     },
-    "%@. Only what’s shown here is sent." : {
-      "comment" : "Problem report sheet. %@ = what goes along, e.g. “macOS 27.2 · Dấu 0.1.0 (6520, a1b2c3d) · Telex · No Underline · Google Chrome 131.0”.",
+    "%@: %@. Only what’s shown in this window is sent." : {
+      "comment" : "Problem report window, under the examples. First %@ = “Included”, second %@ = the items, e.g. macOS 27.2 · Dấu 0.1.0 · Telex.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@. Only what’s shown here is sent."
+            "value" : "%1$@: %2$@. Only what’s shown in this window is sent."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@. Chỉ gửi những gì có trong bảng này."
+            "value" : "%1$@: %2$@. Chỉ gửi những gì có trong cửa sổ này."
           }
         }
       }
     },
     "%lld lines in the last 7 days" : {
-      "comment" : "Problem report sheet, under “Dấu’s Error Log”. %lld = error lines in Dấu’s log.",
+      "comment" : "Problem report window, under “Dấu’s Error Log”. %lld = error lines in Dấu’s log.",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -115,8 +115,25 @@
         }
       }
     },
+    "%lld lines in the last 7 days, merged into %lld" : {
+      "comment" : "Problem report window, under “Dấu’s Error Log”. First %lld = error lines in Dấu’s log, second %lld = lines left once repeated lines are merged.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld lines in the last 7 days, merged into %2$lld"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld dòng trong 7 ngày qua, gộp còn %2$lld dòng"
+          }
+        }
+      }
+    },
     "%lld times, last on %@" : {
-      "comment" : "Problem report sheet, under “Input Method Quit Unexpectedly”. %lld = crashes in the last 7 days, %@ = date and time of the newest.",
+      "comment" : "Problem report window, under “Input Method Quit Unexpectedly”. %lld = crashes in the last 7 days, %@ = date and time of the newest.",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -145,7 +162,7 @@
       }
     },
     "+%lld older lines" : {
-      "comment" : "Problem report sheet, end of Dấu’s error log. %lld = lines left out.",
+      "comment" : "Problem report window, end of Dấu’s error log. %lld = merged lines left out.",
       "localizations" : {
         "en" : {
           "variations" : {
@@ -203,6 +220,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "2 tuỳ chọn, đang tắt"
+          }
+        }
+      }
+    },
+    "A short stretch where it happened: the keys you pressed, the text that came out and the text that should have come out." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A short stretch where it happened: the keys you pressed, the text that came out and the text that should have come out."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Một đoạn ngắn bạn gặp lỗi: phím đã bấm, chữ hiện ra và chữ đúng ra phải có."
           }
         }
       }
@@ -378,7 +411,7 @@
       }
     },
     "App" : {
-      "comment" : "Problem report sheet: the app that typed wrong (popup).",
+      "comment" : "Problem report window: the app that typed wrong (popup).",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -531,7 +564,7 @@
       }
     },
     "Can’t select Dấu in an app?" : {
-      "comment" : "Hint at the top of the problem report sheet.",
+      "comment" : "Hint at the top of the problem report window.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -904,6 +937,22 @@
         }
       }
     },
+    "Close" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Close"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đóng"
+          }
+        }
+      }
+    },
     "Collapse" : {
       "comment" : "VoiceOver hint of the Advanced button while expanded.",
       "localizations" : {
@@ -985,6 +1034,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tiếp tục khi bộ gõ cũ vẫn đang chạy"
+          }
+        }
+      }
+    },
+    "Copy Log and Open GitHub" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy Log and Open GitHub"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sao chép nhật ký và mở GitHub"
+          }
+        }
+      }
+    },
+    "Copy Report" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy Report"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sao chép báo lỗi"
+          }
+        }
+      }
+    },
+    "Copy Report and Open GitHub" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy Report and Open GitHub"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sao chép báo lỗi và mở GitHub"
+          }
+        }
+      }
+    },
+    "Correct text" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Correct text"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chữ đúng"
           }
         }
       }
@@ -1125,6 +1238,39 @@
         }
       }
     },
+    "Discard" : {
+      "comment" : "Alert before closing an unsent problem report: close and lose it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ"
+          }
+        }
+      }
+    },
+    "Discard this report?" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discard this report?"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bỏ báo lỗi này?"
+          }
+        }
+      }
+    },
     "Don’t see the dialog, or chose %@? Click Try Again." : {
       "comment" : "%@ = macOS's Don’t Allow button (D38). “Try Again” = the button.",
       "localizations" : {
@@ -1155,6 +1301,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kéo Dấu vào thư mục **%@**."
+          }
+        }
+      }
+    },
+    "Dấu can open GitHub or copy the report once it has read the log." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dấu can open GitHub or copy the report once it has read the log."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đọc xong nhật ký thì Dấu mới mở được GitHub hay sao chép báo lỗi."
+          }
+        }
+      }
+    },
+    "Dấu copied this report to the clipboard because it is too long to prefill. Paste it here." : {
+      "comment" : "Body of the GitHub issue the problem report window opens when the report is too long to prefill; the user pastes the report under it.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dấu copied this report to the clipboard because it is too long to prefill. Paste it here."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dấu đã sao chép báo lỗi này vào bảng nhớ tạm vì nó dài quá để điền sẵn. Hãy dán vào đây."
+          }
+        }
+      }
+    },
+    "Dấu found no errors in the last 7 days." : {
+      "comment" : "Problem report window, under “Dấu’s Error Log”: the log has no line.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dấu found no errors in the last 7 days."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không thấy lỗi nào của Dấu trong 7 ngày qua."
           }
         }
       }
@@ -1480,6 +1676,22 @@
         }
       }
     },
+    "Example" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Example"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ví dụ"
+          }
+        }
+      }
+    },
     "Expand" : {
       "comment" : "VoiceOver hint of the Advanced button while collapsed.",
       "localizations" : {
@@ -1736,7 +1948,7 @@
       }
     },
     "Included" : {
-      "comment" : "Problem report sheet: heading of what goes along with the report.",
+      "comment" : "Problem report window: heading of what goes along with the report.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1753,7 +1965,7 @@
       }
     },
     "input method" : {
-      "comment" : "Problem report sheet, Dấu’s error log: the line came from the input method.",
+      "comment" : "Problem report window, Dấu’s error log: the line came from the input method.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1836,6 +2048,39 @@
         }
       }
     },
+    "Keep Writing" : {
+      "comment" : "Alert before closing an unsent problem report: keep the window open.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keep Writing"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tiếp tục viết"
+          }
+        }
+      }
+    },
+    "Keys typed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keys typed"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phím đã gõ"
+          }
+        }
+      }
+    },
     "Last checked: %@" : {
       "comment" : "Updates & Support, under the version (official build). %@ = when, e.g. “today at 9:41”.",
       "localizations" : {
@@ -1854,7 +2099,7 @@
       }
     },
     "Missing Text" : {
-      "comment" : "Problem report sheet: kind of problem, letters were lost.",
+      "comment" : "Problem report window: kind of problem, letters were lost.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -1985,6 +2230,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Không có ứng dụng nào khớp."
+          }
+        }
+      }
+    },
+    "None in the last 7 days." : {
+      "comment" : "Problem report window, under “Input Method Quit Unexpectedly”: no crash report.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None in the last 7 days."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Không có lần nào trong 7 ngày qua."
           }
         }
       }
@@ -2160,7 +2422,7 @@
       }
     },
     "Open on GitHub" : {
-      "comment" : "Problem report sheet button: opens the prefilled GitHub issue in the browser.",
+      "comment" : "Problem report window button: opens the prefilled GitHub issue in the browser.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2176,8 +2438,24 @@
         }
       }
     },
+    "Opened the report page on GitHub. This window keeps what you wrote until you close it." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opened the report page on GitHub. This window keeps what you wrote until you close it."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đã mở trang báo lỗi trên GitHub. Cửa sổ này giữ nguyên những gì bạn ghi tới khi bạn đóng nó."
+          }
+        }
+      }
+    },
     "Optional" : {
-      "comment" : "Placeholder of the “Website” field of the problem report sheet.",
+      "comment" : "Placeholder of the “Website” field of the problem report window.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2296,7 +2574,7 @@
       }
     },
     "Problem" : {
-      "comment" : "Problem report sheet: kind of problem (segmented control).",
+      "comment" : "Problem report window: kind of problem (segmented control).",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2397,6 +2675,55 @@
         }
       }
     },
+    "Read Again" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Read Again"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đọc lại"
+          }
+        }
+      }
+    },
+    "Reading Dấu’s error log and crash reports…" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading Dấu’s error log and crash reports…"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đang đọc nhật ký lỗi và báo cáo crash của Dấu…"
+          }
+        }
+      }
+    },
+    "Reading the log took too long, so Dấu stopped. The report goes without the log unless you read it again." : {
+      "comment" : "Problem report window, under “Dấu’s Error Log”: the read stopped after its time limit.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reading the log took too long, so Dấu stopped. The report goes without the log unless you read it again."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Đọc nhật ký lâu quá nên Dấu đã dừng. Báo lỗi gửi đi không kèm nhật ký, trừ khi bạn đọc lại."
+          }
+        }
+      }
+    },
     "Reinstall" : {
       "comment" : "Button on the banner and on the onboarding install error: installs the app's own copy of the input method.",
       "localizations" : {
@@ -2482,8 +2809,24 @@
         }
       }
     },
+    "Reopen on GitHub" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reopen on GitHub"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mở lại trên GitHub"
+          }
+        }
+      }
+    },
     "Repeated Text" : {
-      "comment" : "Problem report sheet: kind of problem, letters were repeated.",
+      "comment" : "Problem report window: kind of problem, letters were repeated.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2500,7 +2843,7 @@
       }
     },
     "Report a Problem…" : {
-      "comment" : "Updates & Support button: opens the “Report a Typing Problem” sheet.",
+      "comment" : "Updates & Support button: opens the “Report a Typing Problem” window.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2517,7 +2860,7 @@
       }
     },
     "Report a Typing Problem" : {
-      "comment" : "Title of the problem report sheet.",
+      "comment" : "Title of the problem report window.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2631,6 +2974,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tìm ứng dụng"
+          }
+        }
+      }
+    },
+    "See reports others have filed" : {
+      "comment" : "Problem report window: link to the search of existing issues, after the opening text.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "See reports others have filed"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xem các lỗi đã có người báo"
           }
         }
       }
@@ -2767,23 +3127,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Các bước thiết lập"
-          }
-        }
-      }
-    },
-    "Show" : {
-      "comment" : "Problem report sheet: reveals the lines of Dấu’s error log.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Show"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Xem"
           }
         }
       }
@@ -3060,8 +3403,24 @@
         }
       }
     },
+    "Text that came out" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text that came out"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chữ hiện ra"
+          }
+        }
+      }
+    },
     "That app may still keep an old list of input sources. Log out (%@ › %@) and log back in once, then try again; quitting and reopening the app isn’t enough. If it still happens, send a report below." : {
-      "comment" : "Problem report sheet hint. First %@ = Apple menu symbol, second %@ = Log Out, macOS's own name (D38).",
+      "comment" : "Problem report window hint. First %@ = Apple menu symbol, second %@ = Log Out, macOS's own name (D38).",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3293,6 +3652,55 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chưa có phím tắt để chuyển nhanh sang bàn phím tiếng Anh."
+          }
+        }
+      }
+    },
+    "This account can’t read the macOS log, so the report goes without the log." : {
+      "comment" : "Problem report window, under “Dấu’s Error Log”: the log store cannot be opened.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This account can’t read the macOS log, so the report goes without the log."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tài khoản này không đọc được nhật ký của macOS, nên báo lỗi gửi đi không kèm nhật ký."
+          }
+        }
+      }
+    },
+    "This report is too long for GitHub to fill in, even without the log. When opening GitHub, Dấu copies the whole report to the clipboard, replacing what’s there, so you can paste it into the report page." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This report is too long for GitHub to fill in, even without the log. When opening GitHub, Dấu copies the whole report to the clipboard, replacing what’s there, so you can paste it into the report page."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Báo lỗi này dài quá để GitHub điền sẵn, kể cả khi bỏ nhật ký. Khi mở GitHub, Dấu sao chép cả báo lỗi vào bảng nhớ tạm, thay cho thứ đang có trong đó, để bạn dán vào trang báo lỗi."
+          }
+        }
+      }
+    },
+    "This report is too long for GitHub to fill in. When opening GitHub, Dấu copies the error log to the clipboard, replacing what’s there, so you can paste it into the “Dấu’s error log” field." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This report is too long for GitHub to fill in. When opening GitHub, Dấu copies the error log to the clipboard, replacing what’s there, so you can paste it into the “Dấu’s error log” field."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Báo lỗi này dài quá để GitHub điền sẵn. Khi mở GitHub, Dấu sao chép nhật ký lỗi vào bảng nhớ tạm, thay cho thứ đang có trong đó, để bạn dán vào ô “Nhật ký lỗi của Dấu”."
           }
         }
       }
@@ -3706,7 +4114,7 @@
       }
     },
     "Website" : {
-      "comment" : "Problem report sheet: the website where it happened.",
+      "comment" : "Problem report window: the website where it happened.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3718,23 +4126,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Trang web"
-          }
-        }
-      }
-    },
-    "What you typed" : {
-      "comment" : "Problem report sheet: an example of what the user typed.",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What you typed"
-          }
-        },
-        "vi" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ví dụ đã gõ"
           }
         }
       }
@@ -3790,6 +4181,23 @@
         }
       }
     },
+    "When you open GitHub, Dấu sends what’s in this window to GitHub to fill in the report page. The report becomes public only after you read it over and send it yourself on that page." : {
+      "comment" : "Opening text of the problem report window.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "When you open GitHub, Dấu sends what’s in this window to GitHub to fill in the report page. The report becomes public only after you read it over and send it yourself on that page."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Khi bạn mở GitHub, Dấu gửi những gì trong cửa sổ này tới GitHub để điền sẵn trang báo lỗi. Báo lỗi chỉ công khai sau khi bạn đọc lại và tự gửi ở trang đó."
+          }
+        }
+      }
+    },
     "While typing" : {
       "comment" : "Add-rule sheet: label of the underline choice.",
       "localizations" : {
@@ -3825,7 +4233,7 @@
       }
     },
     "Wrong Marks" : {
-      "comment" : "Problem report sheet: kind of problem, wrong tone or other marks.",
+      "comment" : "Problem report window: kind of problem, wrong tone or other marks.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3943,19 +4351,18 @@
         }
       }
     },
-    "You review the report before it’s sent. Reports on GitHub are public." : {
-      "comment" : "Under the problem report sheet’s title.",
+    "You haven’t opened this report on GitHub. If you close the window, what you wrote will be lost." : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You review the report before it’s sent. Reports on GitHub are public."
+            "value" : "You haven’t opened this report on GitHub. If you close the window, what you wrote will be lost."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bạn xem lại trước khi gửi. Báo lỗi trên GitHub là công khai."
+            "value" : "Bạn chưa mở báo lỗi này trên GitHub. Đóng cửa sổ thì những gì bạn đã ghi sẽ mất."
           }
         }
       }
