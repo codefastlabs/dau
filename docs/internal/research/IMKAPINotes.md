@@ -11,7 +11,7 @@ Những gì tài liệu và header chính thức của Apple nói về các API 
   - Phạm vi tính theo UTF-16; chữ đọc từ ứng dụng ở dạng NFD được tính đúng khi thay.
   - Bộ gõ có sandbox mà không có ngoại lệ `temporary-exception.mach-register.global-name` thì không đăng ký được tên kết nối (`InputMethodConnectionName`), nhưng vẫn đưa endpoint XPC cho `imklaunchagent`; trên macOS 27.2 app nối vào Dấu qua endpoint đó. Dấu giữ ngoại lệ: bỏ nó không giúp notarize. Gõ được hay không khi bỏ thì chưa kiểm, nhất là trên macOS 14–26 (mục "Kết nối của IMKServer và sandbox").
 - Chưa đo: `overrideKeyboard(withKeyboardNamed:)` và bố cục không phải QWERTY.
-- Một ô nhập của app có thể không cho Dấu gõ vào bằng `NSTextInputContext.allowedInputSourceLocales` (mục "Ô nhập không qua Dấu"). Ô "Phím đã gõ" của cửa sổ báo lỗi dùng cách này.
+- Một ô nhập của app có thể không cho Dấu gõ vào bằng `NSTextInputContext.allowedInputSourceLocales` (mục "Ô nhập không qua Dấu"). Cái giá là nguồn trên thanh menu đổi khi con trỏ vào ô, và app phải tự chọn lại nguồn khi cửa sổ đóng hay app thoát; vì vậy ô "Phím đã gõ" của cửa sổ báo lỗi không dùng cách này.
 
 ## API
 
@@ -95,5 +95,3 @@ Câu hỏi: một ô nhập trong app chủ có giữ được phím thô khi D�
   - Trên input context của field editor (đo bằng lldb): đặt `allowedInputSourceLocales` về nil, gọi `deactivate`, gọi `deactivate` rồi `activate` hay `makeFirstResponder(nil)` đều để nguồn ở U.S.
   - Đặt [`selectedKeyboardInputSource`](https://developer.apple.com/documentation/appkit/nstextinputcontext/selectedkeyboardinputsource) của chính input context đó về ID nguồn của Dấu thì nguồn trở lại Dấu ngay, 2/2 lượt, dù đã bỏ `allowedInputSourceLocales` trước hay chưa.
   - Kết luận: macOS chỉ tự trả lại nguồn của người dùng khi một input context khác nhận phím (ô khác, app khác). Khi cửa sổ đóng hay app thoát, app phải tự chọn lại nguồn.
-- Cách mã làm (`EnglishOnlyTextField` trong `KeysTextField.swift`): khi ô bắt đầu sửa, ô đọc `selectedKeyboardInputSource` của input context rồi mới đặt `["en"]`. `releaseInputSource` bỏ giới hạn và chọn lại nguồn đã đọc trên cùng input context đó. Ô gọi nó khi hết sửa, vì field editor dùng chung cho mọi ô của cửa sổ; `ReportWindowController` gọi nó trước khi cửa sổ đóng và khi app thoát. Đo lại trên mã này ngày 11/12/2026: ⌘W, ⌘Q, Tab sang ô khác và chuyển sang Finder đều trả nguồn về Dấu, 3/3 lượt mỗi cách.
-- Chưa đo: máy không bật nguồn tiếng Anh nào. Khi đó `["en"]` không có nguồn nào để chọn, và chưa rõ macOS để nguồn đang chọn nguyên hay báo lỗi.

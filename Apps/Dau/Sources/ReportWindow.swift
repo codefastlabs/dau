@@ -60,8 +60,6 @@ final class ReportWindowController: NSWindowController, NSWindowDelegate {
         window.contentMaxSize = NSSize(width: ReportWindow.width, height: .greatestFiniteMagnitude)
         super.init(window: window)
         window.delegate = self
-        NotificationCenter.default.addObserver(self, selector: #selector(applicationWillTerminate(_:)),
-                                               name: NSApplication.willTerminateNotification, object: nil)
     }
 
     @available(*, unavailable)
@@ -119,24 +117,8 @@ final class ReportWindowController: NSWindowController, NSWindowDelegate {
     }
 
     func windowWillClose(_ notification: Notification) {
-        endEditing()
         isOpen = false
         draft.stopReading()
-    }
-
-    @objc private func applicationWillTerminate(_ notification: Notification) {
-        if isOpen { endEditing() }
-    }
-
-    /// Gives back the user's input source if "Keys typed" is editing
-    /// (`EnglishOnlyTextField.releaseInputSource`), while its input context is still the
-    /// window's, then ends editing.
-    private func endEditing() {
-        guard let window else { return }
-        if let field = (window.firstResponder as? NSTextView)?.delegate as? EnglishOnlyTextField {
-            field.releaseInputSource()
-        }
-        window.makeFirstResponder(nil)
     }
 
     /// "Discard this report?" (artboard ReportWindowDiscard): "Keep Writing" first, as the
@@ -261,8 +243,9 @@ struct ReportView: View {
         Section {
             ReportRow("Keys typed") {
                 // The artboard's sample, typed in Telex: the same in every language.
-                KeysTextField(text: $draft.state.fields.keys, prompt: "tieengs Vieetj",
-                              accessibilityLabel: String(localized: "Keys typed"))
+                ReportTextField("Keys typed", text: $draft.state.fields.keys,
+                                prompt: Text(verbatim: "tieengs Vieetj"))
+                    .font(.body.monospaced())
             }
             ReportRow("Text that came out") {
                 ReportTextField("Text that came out", text: $draft.state.fields.got)

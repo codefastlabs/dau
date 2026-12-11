@@ -182,7 +182,7 @@ Mục này chỉ ghép mẫu với chỗ vấp ở mục 1. Chọn mẫu nào th
    - Quá ngưỡng thì chép toàn bộ thân vào clipboard, mở URL ngắn kèm câu nhắc dán và báo người dùng trước bằng hộp thoại (VS Code), hoặc luôn chép clipboard mỗi lần mở (iTerm2).
    - Để phần dài (log) ngoài URL: hướng dẫn dán tay (Zed), hay chép riêng bằng một nút (lệnh chép của Zed). Cách tải file lên của VS Code cần token GitHub trong app, nên không hợp với D8 và N2 (Bộ gõ không có quyền mạng; N2 ghi kết nối mạng của app chủ là phần cập nhật).
 3. **Ô "Ví dụ đã gõ" không ghi được phím thô.**
-   - Tách ô theo kiểu mozc: phím đã gõ, chữ mong đợi, chữ thật đã ra (mục 8). Ô "phím đã gõ" vẫn đi qua Dấu khi người dùng gõ vào. Ô đó chỉ giữ phím thô khi Dấu không biến đổi trong ô. App chủ làm được điều này bằng `allowedInputSourceLocales`; số đo ở [`IMKAPINotes.md`](IMKAPINotes.md) mục "Ô nhập không qua Dấu".
+   - Tách ô theo kiểu mozc: phím đã gõ, chữ mong đợi, chữ thật đã ra (mục 8). Ô "phím đã gõ" vẫn đi qua Dấu khi người dùng gõ vào. Ô đó chỉ giữ phím thô khi Dấu không biến đổi trong ô. `allowedInputSourceLocales` làm được việc đó nhưng đổi nguồn trên thanh menu mỗi lần con trỏ vào ô ([`IMKAPINotes.md`](IMKAPINotes.md) mục "Ô nhập không qua Dấu"), nên ô là ô thường.
    - Gợi ý cách viết như fcitx5 và ibus-bamboo: "gõ abc, thấy xyz".
    - Không dùng log từng phím ở bản Release như Gõ Nhanh (trái D8). Log phím tạm thời kiểu VS Code cũng trái D8 nếu chạy ở bản Release.
 4. **Mục log hiện muộn và sheet đổi chiều cao.**
