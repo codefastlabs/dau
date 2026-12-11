@@ -48,6 +48,8 @@ struct SettingsStoreTests {
         let suite = TemporarySuite()
         suite.defaults.set(Data("not json".utf8), forKey: SettingsStore.settingsKey)
         #expect(SettingsStore(defaults: suite.defaults, suiteName: suite.name).load() == .defaults)
+        // The load took the once-per-process log turn of this fault.
+        #expect(!SettingsStore.faults.firstTime(.decodeFailed))
     }
 
     @Test("notification name is derived from the suite")

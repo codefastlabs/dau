@@ -1,5 +1,6 @@
 import Foundation
 import notify
+import os
 
 /// Reads and writes `DauSettings` in the App Group suite that the host app and the input
 /// method share, and announces changes with a Darwin notification.
@@ -44,20 +45,48 @@ public struct SettingsStore: @unchecked Sendable {
     }
 
     /// Current settings; D15 defaults when nothing was saved or the data is unreadable.
+    /// Unreadable data is a fault: the user's settings are ignored until the next save.
     public func load() -> DauSettings {
-        guard let data = defaults.data(forKey: SettingsStore.settingsKey),
-              let settings = try? JSONDecoder().decode(DauSettings.self, from: data) else {
+        guard let data = defaults.data(forKey: SettingsStore.settingsKey) else { return .defaults }
+        do {
+            return try JSONDecoder().decode(DauSettings.self, from: data)
+        } catch {
+            Self.logOnce(.decodeFailed, error)
             return .defaults
         }
-        return settings
     }
 
+    /// Writes `settings` and posts the change; an encoding failure keeps the saved settings.
     public func save(_ settings: DauSettings) {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
-        guard let data = try? encoder.encode(settings) else { return }
+        let data: Data
+        do {
+            data = try encoder.encode(settings)
+        } catch {
+            Self.logOnce(.encodeFailed, error)
+            return
+        }
         defaults.set(data, forKey: SettingsStore.settingsKey)
         postChange()
+    }
+
+    enum Fault: String, Sendable {
+        case decodeFailed = "settings-decode-failed"
+        case encodeFailed = "settings-encode-failed"
+    }
+
+    /// Both processes load at every activation or change notification, so each fault is
+    /// logged once per process (D8).
+    static let faults = OnceGate<Fault>()
+    private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "DauShared",
+                                       category: "settings")
+
+    /// Logs the error's domain and code only: a decoding error's description quotes the data.
+    private static func logOnce(_ fault: Fault, _ error: Error) {
+        guard faults.firstTime(fault) else { return }
+        let ns = error as NSError
+        logger.error("event=\(fault.rawValue, privacy: .public) domain=\(ns.domain, privacy: .public) code=\(ns.code, privacy: .public)")
     }
 
     /// A Darwin notification reaches every process, the sandboxed input method included.
