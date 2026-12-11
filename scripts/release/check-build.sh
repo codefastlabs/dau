@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Checks a release build of Dấu.app: icon, symbols, Sparkle keys, input method, signature (D7, D25, N2).
+# Checks an official build of Dấu.app: icon, symbols, Sparkle keys, input method, signature (D7, D25, N2).
 # Side effects: none
 #
 # Usage:

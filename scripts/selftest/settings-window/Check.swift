@@ -25,7 +25,7 @@
 //       đầu vào" in both appearances, not cut.
 //   (h) report/ (Dau --capture-report): the "Báo ứng dụng gõ lỗi" sheet in both appearances,
 //       Reference.reportSheetWidth wide, its "Gửi kèm" footer inside the sheet.
-//   (i) updates-release/ (Dau --capture-updates): Cập nhật & hỗ trợ as a release build shows it, on
+//   (i) updates-release/ (Dau --capture-updates): Cập nhật & hỗ trợ as an official build shows it, on
 //       a fake updater, for both stages of the SettingsAbout artboard in both appearances (the
 //       window is not active, so selected segments are grey): the version line on its sample
 //       values, no installed input method line, the first card as wide as the real window's (a),
@@ -311,10 +311,10 @@ for key in ["light", "dark"].map({ "report-\($0)" }) {
            got: "bottom \(fmt(footer.maxY))", ok: footer.height > 0 && footer.maxY <= sheet.height)
 }
 
-// MARK: - Updates page of a release build (i)
+// MARK: - Updates page of an official build (i)
 
 // Artboard SettingsAbout, both values of its `stage` tweak; a fake updater, so Sparkle itself is
-// tested only with real release builds. Frames are the page's layout probes, window points. The
+// tested only with real official builds. Frames are the page's layout probes, window points. The
 // probes measure rows, not the card: a row spans the card less Reference.cardInset on each
 // side (as AXCheck's "Kiểu gõ spans its row"), so the card is the first row widened by it.
 let updatesDir = root.appendingPathComponent("updates-release")
@@ -339,7 +339,7 @@ for (stage, enabled) in [("nostable", [1.0, 0.0]), ("stable", [1.0, 1.0])] {
             harness(at, "(i) probes", "no layout probe frames (an older capture, or the probes did not report)")
             continue
         }
-        record(at, "(i) no installed input method line (release build)", expected: "absent",
+        record(at, "(i) no installed input method line (official build)", expected: "absent",
                got: f["installedBuild"].map { "shown at \(fmt($0))" } ?? "absent", ok: f["installedBuild"] == nil)
         let card = first.insetBy(dx: -Reference.cardInset, dy: 0)
         // Same card as the real window's (a): the detail column less the Form's margins, or

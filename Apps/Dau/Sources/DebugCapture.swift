@@ -305,9 +305,9 @@ enum DebugCapture {
         }
     }
 
-    // MARK: Updates page of a release build
+    // MARK: Updates page of an official build
 
-    /// `--capture-updates <dir>`: "Updates & Support" as a release build shows it, at each of
+    /// `--capture-updates <dir>`: "Updates & Support" as an official build shows it, at each of
     /// `updatesStages`, on fake updater and channel store, so Sparkle never runs and no
     /// setting is written (`updates-release-<stage>-<mode>.png`). The app is not activated,
     /// so as not to take focus from the user, and selected segments are grey. Frames come
@@ -333,7 +333,7 @@ enum DebugCapture {
     /// build.
     static let updatesProbes = ["firstRow", "autoCheck", "releaseChannel", "channelControl", "installedBuild"]
 
-    /// The release build's update model for `--capture-updates`; nil otherwise.
+    /// The official build's update model for `--capture-updates`; nil otherwise.
     static let updatesModel: UpdatesModel? = {
         guard updatesDirectory != nil else { return nil }
         return UpdatesModel(backend: CaptureUpdater(), channels: ReleaseChannels(store: CaptureChannelStore()))

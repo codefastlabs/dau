@@ -67,7 +67,7 @@ settings:
     ARCHS: arm64 x86_64
     SWIFT_VERSION: "6.0"
     SWIFT_STRICT_CONCURRENCY: complete
-    # D25: the standard icon only on the official build. Only the CI release build passes
+    # D25: the standard icon only on the official build. Only the CI official build passes
     # DAU_OFFICIAL=YES (xcodebuild DAU_OFFICIAL=YES); everything else (Debug, a local Release,
     # someone else's build) gets the development icon and no DAU_OFFICIAL condition. Both
     # targets share the Icon Composer documents, so both read DAU_APPICON.

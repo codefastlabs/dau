@@ -16,11 +16,11 @@ Bảng này cho người viết chuỗi giao diện và tài liệu tiếng Vi�
 | input source | nguồn đầu vào | Đây là khái niệm của macOS; cách gọi theo D38. |
 | Input menu | menu nguồn đầu vào | Đây là menu nguồn đầu vào trên thanh menu. |
 | input method | bộ gõ | Đây là phần mềm gõ (Dấu, OpenKey…). Cụm "bộ gõ Dấu" chỉ tiến trình bộ gõ, khác với app Dấu. |
-| official build | bản phát hành | Đây là bản do CI dựng, ký bằng danh tính phát hành của D6 (Phát hành) và công bố. Từ này thuộc trục "ai dựng và ký" của D7 (Cập nhật và loại bản dựng) và D25 (Nhận diện). |
-| development build | bản phát triển | Đây là mọi bản không do CI ký: Debug, Release tự dựng và bản fork (D7). |
-| Debug / Release | bản Debug / bản Release | Đây là cấu hình build của Xcode. Tên giữ nguyên (D7). |
+| official build | bản phát hành | Đây là bản quy trình phát hành trên CI dựng, ký Developer ID và công bố, gồm bản beta và bản chính thức (D7 (Cập nhật và loại bản dựng), D25 (Nhận diện)). "Official build" không dịch thành "bản chính thức", vì "bản chính thức" là "stable release". |
+| development build | bản phát triển | Đây là mọi bản không phải bản phát hành: bản Debug, bản Release tự dựng, bản fork và bản Nightly (D7). |
+| Debug / Release | bản Debug / bản Release | Đây là cấu hình build của Xcode. Tên giữ nguyên (D7). Câu tiếng Anh viết "Release build" hay "Release configuration" với chữ R hoa và chỉ theo nghĩa này, không dùng "release build" thay cho "official build". |
 | Beta channel / Stable channel | kênh Beta / kênh Chính thức | Người dùng chọn kênh ở trang Cập nhật & hỗ trợ (D7). |
-| beta / stable release | bản beta / bản chính thức | Bản chính thức là tệp của beta cuối (D7). |
+| beta / stable release | bản beta / bản chính thức | Hai loại bản phát hành. Bản chính thức là tệp của beta cuối (D7). |
 | busy Mac | máy đang bận | Đây là cách trang web và giao diện gọi lúc máy chạy nhiều việc. Câu tiếng Anh viết "on a busy Mac" hay "while the Mac is busy". Chữ người dùng đọc không dùng "chạy nặng" hay "tải nặng". |
 | heavy-load run | bài tải nặng | Đây là tên bài đo của D42 (Ngưỡng hiệu năng), chỉ dùng trong tài liệu. Hai điều kiện của bài đo là "dưới tải" và "lúc rảnh". |
 | replace in place | thay chữ tại chỗ | Đây là cách Dấu đưa chữ vào ứng dụng (D13). Nhãn ngắn và chú giải viết "thay tại chỗ". Không viết "sửa tại chỗ" hay "thay trực tiếp". |
