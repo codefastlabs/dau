@@ -255,7 +255,7 @@ Phần này theo D18. Dưới đây là mọi điểm vào và cách bộ gõ x�
 - Khi `activateServer`, `deactivateServer` hay `commitComposition` được gọi với client nil, bộ gõ reset. Ở chế độ gạch chân, nó chốt chữ vào client đã nhận marked text nếu client đó còn, nếu không thì bỏ. `activateServer(nil)` không giữ bundle ID của app trước.
 - Với `setValue(_:forTag:client:)`, giá trị nil không chuyển cho `super`. Giá trị lạ chỉ gây reset.
 - `inputControllerWillClose` reset và bỏ ba bộ nghe (cài đặt, nguồn đầu vào, yêu cầu thoát của app chủ).
-- `menu()` và các hành động menu không chạy ngoài main thread (`onMain` trả nil thay vì dừng chương trình). Tham số của hành động menu không dùng tới.
+- `menu()` và các hành động menu không chạy ngoài main thread (`onMain` trả nil thay vì dừng chương trình). Khi `menu()` trả nil, macOS chỉ hiện một dòng chờ mờ dưới tên "Dấu"; bộ gõ ghi `event=menu-nil` kèm `main=0|1` ở cả bản Release (không ghi app, D8), còn bản Debug ghi mọi lần hỏi menu (`event=menu`, kèm app). Xem bằng `log show --predicate 'category == "settings"'`. Tham số của hành động menu không dùng tới.
 - Thông báo cài đặt và thông báo nguồn đầu vào chỉ xử lý trên main thread và giữ tham chiếu yếu tới controller.
 - **Gọi ngược trong lúc xử lý:** client có thể gọi `commitComposition`, `deactivateServer`… ngay trong `insertText`, `selectedRange` hay `setMarkedText`. Phím, reset và việc nạp lại cài đặt chạy lần lượt, không lồng nhau (`KeyReentry`: `handle` đi qua `KeyReentry.key`, các điểm vào khác đi qua `outsideKey`). Lời gọi đến lúc bộ gõ đang bận giữ lại và chạy ngay sau đó, vì engine và composer đang bị mượn (`inout`). Phím đến lúc bộ gõ đang bận thì đi thẳng tới app. Từ đang gõ reset sau đó. IMK có gọi ngược như vậy hay không thì chưa đo.
 

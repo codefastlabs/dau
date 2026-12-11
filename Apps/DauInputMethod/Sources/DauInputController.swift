@@ -477,6 +477,24 @@ final class DauInputController: IMKInputController {
     // MARK: - Input menu
 
     override func menu() -> NSMenu! {
+        let menu = buildMenu()
+        logMenuRequest(built: menu != nil)
+        return menu
+    }
+
+    /// Without a menu, macOS shows only a dimmed placeholder row under the "Dấu" heading.
+    /// Release logs only that failure, a fault of Dấu with no app or time of typing (D8).
+    private func logMenuRequest(built: Bool) {
+        let onMainThread = Thread.isMainThread
+        if !built {
+            settingsLogger.error("event=menu-nil main=\(onMainThread ? 1 : 0, privacy: .public)")
+        }
+        #if DEBUG
+        settingsLogger.notice("event=menu built=\(built ? 1 : 0, privacy: .public) main=\(onMainThread ? 1 : 0, privacy: .public) app=\(self.clientApp, privacy: .public)")
+        #endif
+    }
+
+    private func buildMenu() -> NSMenu? {
         let current = settings.typingMethod
         return onMain { () -> NSMenu in
             // The system puts these under its own "Dấu" heading and ends the input menu
