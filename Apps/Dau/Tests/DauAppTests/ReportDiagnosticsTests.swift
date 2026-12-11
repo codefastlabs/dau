@@ -114,6 +114,8 @@ struct ReportDiagnosticsTests {
                        InputMethodCrash(date: now.addingTimeInterval(-60), exceptionType: "EXC_CRASH", signal: "SIGSEGV")]
         let text = try #require(diagnostics(crashes: crashes).crashText(timeZone: utc))
         #expect(text == "2 times, last on 09/12 at 23:59 · EXC_CRASH (SIGSEGV)")
+        let one = try #require(diagnostics(crashes: [crashes[1]]).crashText(timeZone: utc))
+        #expect(one == "Once, on 09/12 at 23:59 · EXC_CRASH (SIGSEGV)")
         #expect(diagnostics().crashText() == nil)
         #expect(diagnostics().logText() == nil)
     }
@@ -136,7 +138,8 @@ struct ReportDiagnosticsTests {
         #expect(Catalog.text("Dấu’s Error Log", "vi") == "Nhật ký lỗi của Dấu")
         #expect(Catalog.text("Input Method Quit Unexpectedly", "vi") == "Bộ gõ thoát đột ngột")
         #expect(Catalog.text("%lld lines in the last 7 days", "vi") == "%lld dòng trong 7 ngày qua")
-        #expect(Catalog.text("%lld times, last on %@", "vi") == "%lld lần, %@")
+        #expect(Catalog.text("%lld times, last on %@", "vi") == "%lld lần, gần nhất %@")
+        #expect(Catalog.text("Once, on %@", "vi") == "1 lần, %@")
         #expect(Catalog.text("+%lld older lines", "vi") == "+%lld dòng cũ hơn")
         #expect(Catalog.text("input method", "vi") == "bộ gõ")
         #expect(Catalog.text("%lld lines in the last 7 days, merged into %lld", "vi") == "%1$lld dòng trong 7 ngày qua, gộp còn %2$lld dòng")

@@ -167,8 +167,11 @@ struct ReportDiagnostics: Equatable, Sendable {
         let day = Self.formatter("dd/MM", timeZone).string(from: newest.date)
         let time = Self.formatter("HH:mm", timeZone).string(from: newest.date)
         let when = String(localized: "\(day) at \(time)")
-        let count = String(localized: "\(crashes.count) times, last on \(when)",
-                           comment: "Problem report window, under “Input Method Quit Unexpectedly”. %lld = crashes in the last 7 days, %@ = date and time of the newest.")
+        let count = crashes.count == 1
+            ? String(localized: "Once, on \(when)",
+                     comment: "Problem report window, under “Input Method Quit Unexpectedly”. %@ = date and time of the only crash in the last 7 days.")
+            : String(localized: "\(crashes.count) times, last on \(when)",
+                     comment: "Problem report window, under “Input Method Quit Unexpectedly”. %lld = crashes in the last 7 days (2 or more), %@ = date and time of the newest.")
         return [count, newest.exceptionName].compactMap { $0 }.joined(separator: " · ")
     }
 

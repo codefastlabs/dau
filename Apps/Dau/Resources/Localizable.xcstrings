@@ -133,30 +133,18 @@
       }
     },
     "%lld times, last on %@" : {
-      "comment" : "Problem report window, under “Input Method Quit Unexpectedly”. %lld = crashes in the last 7 days, %@ = date and time of the newest.",
+      "comment" : "Problem report window, under “Input Method Quit Unexpectedly”. %lld = crashes in the last 7 days (2 or more), %@ = date and time of the newest.",
       "localizations" : {
         "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "Once, on %2$@"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld times, last on %@"
-                }
-              }
-            }
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld times, last on %@"
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld lần, %@"
+            "value" : "%lld lần, gần nhất %@"
           }
         }
       }
@@ -2349,6 +2337,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sau khi bật, bạn sẽ thấy"
+          }
+        }
+      }
+    },
+    "Once, on %@" : {
+      "comment" : "Problem report window, under “Input Method Quit Unexpectedly”. %@ = date and time of the only crash in the last 7 days.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Once, on %@"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 lần, %@"
           }
         }
       }
