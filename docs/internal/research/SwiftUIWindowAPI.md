@@ -4,8 +4,7 @@ Cửa sổ Cài đặt của app chủ dựng theo System Settings (D9 (Giao di�
 
 ## Hiện trạng (11/12/2026)
 
-- **Cửa sổ có `NSHostingController` lấy giới hạn cỡ từ nội dung SwiftUI** (mục 6). Khi `NSHostingController` là `contentViewController` của cửa sổ, nó tự cập nhật `contentMinSize` và `contentMaxSize` của cửa sổ, nên giá trị đặt thẳng trên cửa sổ không giữ được. Cửa sổ Báo lỗi đặt giới hạn trong `.frame` của view gốc và dùng `sizingOptions = [.minSize, .maxSize]`.
-
+- **Cửa sổ có `NSHostingController` lấy giới hạn cỡ từ nội dung SwiftUI** (mục 6). Khi `NSHostingController` là `contentViewController` của cửa sổ, nó tự cập nhật `contentMinSize` và `contentMaxSize` của cửa sổ, nên giá trị đặt thẳng trên cửa sổ không giữ được. Cửa sổ Báo lỗi đặt giới hạn trong `.frame` của view gốc và dùng `sizingOptions = [.minSize, .maxSize]`. Trên bản Release `66a34e2`, một máy M3 Max, cửa sổ giữ rộng 640 pt khi kéo cạnh phải, cạnh dưới, góc, khi phóng to và với ba lệnh tiling đã thử; kéo cạnh trái chưa kết luận, màn hình 13 inch và các chế độ tiling khác chưa kiểm.
 - **Sidebar cố định bằng split view của chính app** (mục 1): scene SwiftUI chứa `NSSplitViewController` do app tạo (`SettingsSplitViewController`), mục sidebar không thu được, độ dày tối thiểu bằng tối đa. Sidebar và trang vẫn là view SwiftUI trong `NSHostingController`. Không với vào view nào SwiftUI dựng.
 - **SwiftUI không có API khoá sidebar của `NavigationSplitView`** (mục 2). Độ rộng chỉ là "ưu tiên", `columnVisibility` chỉ là "điều khiển bằng mã"; tra chỉ mục tài liệu SwiftUI và `SwiftUI.swiftinterface` không thấy API nào khác.
 - **Lùi/Tiến là `ControlGroup` kiểu `.navigation` ở `ToolbarItemPlacement.navigation`**, lịch sử do app tự giữ (SwiftUI không có), kèm lệnh trong menu View (mục 3, 5). Dấu đã bỏ cụm này ngày 13/11/2026 (D9: bốn trang không cần); kết quả nghiên cứu giữ để tham khảo.
@@ -14,7 +13,7 @@ Cửa sổ Cài đặt của app chủ dựng theo System Settings (D9 (Giao di�
 - **Ô tìm sidebar là `NSSearchField` cỡ lớn**, vì `searchable(placement: .sidebar)` cần sidebar của `NavigationSplitView` (mục 4).
 - Phiên bản macOS ghi trong file là phiên bản Apple ghi trên trang tài liệu. D1 (Nền tảng) đặt tối thiểu macOS 14, nên API cần macOS 15 trở lên phải có `if #available`.
 
-Nhãn nguồn: **[Tài liệu]** trang tài liệu API của Apple; **[HIG]** Human Interface Guidelines; **[WWDC]** bản ghi lời phiên WWDC; **[SDK]** đọc từ `SwiftUI.swiftinterface` và header AppKit (macOS SDK 27.2), chỉ chứng minh API có hay không và comment trong header; **[Đo trên app thử]** app thử ném đi với ID riêng (mục 1: `build/probe-fixed-sidebar/`; mục 6: ngoài repo), không phải Dấu; **[Đo của Dấu]** đo trên Dấu; **[Suy luận, cần kiểm chứng]** Apple không viết thẳng.
+Nhãn nguồn: **[Tài liệu]** trang tài liệu API của Apple; **[HIG]** Human Interface Guidelines; **[WWDC]** bản ghi lời phiên WWDC; **[SDK]** đọc từ `SwiftUI.swiftinterface` và header AppKit (macOS SDK 27.2), chỉ chứng minh API có hay không và comment trong header; **[Đo trên app thử]** app thử ném đi với ID riêng (mục 1: `build/probe-fixed-sidebar/`; mục 6: ngoài repo), không phải Dấu; **[Đo của Dấu]** đo trên Dấu, kèm bản, máy và số lượt; **[Suy luận, cần kiểm chứng]** Apple không viết thẳng và chưa đo; **[Chưa kiểm]** chưa đo, chưa tra, không rút kết luận.
 
 ## 1. Sidebar cố định: `NSSplitViewController` của app
 
@@ -138,15 +137,55 @@ Kiểu cửa sổ (tham khảo):
 
 ## 6. Giới hạn cỡ khi nội dung là `NSHostingController`
 
-Cửa sổ Báo lỗi là `NSWindow` do app tạo, với nội dung là `NSHostingController`. Chiều rộng cố định là `ReportWindow.width` như artboard, chiều cao tối thiểu là `ReportWindow.minContentHeight` ([`docs/internal/UI.md`](../UI.md), mục cửa sổ Báo lỗi).
+Cửa sổ Báo lỗi là `NSWindow` do app tạo, với nội dung là `NSHostingController`. Chiều rộng cố định là `ReportWindow.width` (640 pt) như artboard, chiều cao tối thiểu là `ReportWindow.minContentHeight` ([`docs/internal/UI.md`](../UI.md), mục cửa sổ Báo lỗi).
+
+### Tài liệu Apple nói gì
 
 - [Tài liệu] `NSHostingController.sizingOptions` (macOS 13+): khi `NSHostingController` là `contentViewController` của một `NSWindow`, nó cập nhật cả `contentMinSize` lẫn `contentMaxSize` của cửa sổ theo cỡ nhỏ nhất và lớn nhất của nội dung SwiftUI. Giá trị mặc định là `.standardBounds`, gồm `minSize`, `intrinsicContentSize` và `maxSize`. Giá trị `[]` không tạo ràng buộc nào. https://developer.apple.com/documentation/swiftui/nshostingcontroller/sizingoptions
 - [Tài liệu] `NSHostingSizingOptions.minSize` và `.maxSize`: ràng buộc theo cỡ vừa với đề xuất `0 × 0` và `∞ × ∞`, tức cỡ nhỏ nhất và lớn nhất của nội dung. `.preferredContentSize` theo cỡ lý tưởng của nội dung và ảnh hưởng tới `preferredContentSize` của controller. https://developer.apple.com/documentation/swiftui/nshostingsizingoptions
-- [Tài liệu] `NSWindow.contentMinSize`: giới hạn áp cho cả lúc người dùng đổi cỡ lẫn `setContentSize(_:)`. https://developer.apple.com/documentation/appkit/nswindow/contentminsize
-- Tài liệu không nói `contentMinSize` và `contentMaxSize` của cửa sổ ra sao khi `sizingOptions = []`.
-  - [Đo của Dấu] Trên mã đặt hai giá trị này thẳng trên cửa sổ cùng `sizingOptions = []`, `ReportWindowSizeTests` thấy chúng khác 640 pt sau khi view bố cục xong. Kéo cạnh cửa sổ bằng chuột làm cửa sổ hẹp còn 486 pt, nội dung bị cắt, và nút phóng to cho cửa sổ rộng bằng màn hình (macOS 27.2.1; số đo ở [`LogM11.md`](../history/LogM11.md), ngày 11/12).
-  - [Đo trên app thử] App thử ném đi ngoài repo đọc được 0 × 0 và ∞ × ∞ sau một vòng run loop, kể cả khi đặt lại sau khi cửa sổ hiện. Cửa sổ có `NSView` thường giữ giá trị đã đặt.
-- **Cách Dấu làm:** view gốc mang giới hạn trong `.frame(minWidth:maxWidth:minHeight:maxHeight:)`, và `sizingOptions = [.minSize, .maxSize]`. Dấu không dùng `.preferredContentSize`, nên cỡ lúc mở cửa sổ do `ReportWindowController.defaultContentSize` đặt chứ không theo cỡ lý tưởng của form. Bỏ `.intrinsicContentSize` có ảnh hưởng gì khác hay không thì chưa tra.
+- [Tài liệu] `NSWindow.contentMinSize` và `contentMaxSize`: giới hạn áp cho lúc người dùng đổi cỡ, cho `setContentSize(_:)` và các hàm `setFrame…` trừ `setFrame(_:display:)` và `setFrame(_:display:animate:)`; `contentMaxSize` thắng `maxSize`. Danh sách đó không nêu nút phóng to. https://developer.apple.com/documentation/appkit/nswindow/contentminsize, https://developer.apple.com/documentation/appkit/nswindow/contentmaxsize
+- [Tài liệu] `NSWindow.zoom(_:)`: đảo cửa sổ giữa trạng thái chuẩn và trạng thái người dùng. Trạng thái chuẩn lấy từ `windowWillUseStandardFrame(_:defaultFrame:)` của delegate; không có hàm đó thì là khung gần đầy màn hình chứa phần lớn cửa sổ. Trạng thái người dùng là cỡ và vị trí lưu ở lần phóng to trước; chưa có thì cửa sổ không đổi. Khung kết quả được chỉnh cho vừa màn hình. Tài liệu không nói khung phóng to có bị `contentMaxSize` giới hạn không. https://developer.apple.com/documentation/appkit/nswindow/zoom(_:), https://developer.apple.com/documentation/appkit/nswindowdelegate/windowwillusestandardframe(_:defaultframe:)
+- Tiling của macOS (menu Cửa sổ › Lấp đầy, Di chuyển & định cỡ lại): các trang đã tra không nói tiling có theo `contentMinSize` và `contentMaxSize` không. `NSWindow.CollectionBehavior` chỉ có `fullScreenAllowsTiling` và `fullScreenDisallowsTiling`, cho ô xếp cạnh nhau ở chế độ toàn màn hình. https://developer.apple.com/documentation/appkit/nswindow/collectionbehavior-swift.struct/fullscreenallowstiling. [Chưa kiểm] Phiên WWDC24 và trang riêng về Move & Resize, nếu có.
+
+### Nguyên nhân nội dung bị cắt
+
+Tài liệu không nói `contentMinSize` và `contentMaxSize` của cửa sổ ra sao khi `sizingOptions = []`. Số đo cho thấy hosting controller ghi đè giá trị đặt trên cửa sổ:
+- [Đo của Dấu] Trên mã đặt hai giá trị này thẳng trên cửa sổ cùng `sizingOptions = []`, `ReportWindowSizeTests` thấy chúng khác 640 pt sau khi view bố cục xong. Kéo cạnh phải bằng chuột làm cửa sổ hẹp còn 486 pt, nội dung bị cắt, và nút phóng to cho cửa sổ rộng bằng màn hình (bản Release `6a8f80d`, macOS 27.2.1; số đo ở [`LogM11.md`](../history/LogM11.md), ngày 11/12).
+- [Đo trên app thử] App thử ném đi ngoài repo đọc được 0 × 0 và ∞ × ∞ sau một vòng run loop, kể cả khi đặt lại sau khi cửa sổ hiện. Cửa sổ có `NSView` thường giữ giá trị đã đặt.
+
+### Cách Dấu làm
+
+View gốc mang giới hạn trong `.frame(minWidth:maxWidth:minHeight:maxHeight:)`, và `sizingOptions = [.minSize, .maxSize]` (`ReportWindowController.makeWindow`). Dấu không dùng `.preferredContentSize`, nên cỡ lúc mở cửa sổ do `ReportWindowController.defaultContentSize` đặt chứ không theo cỡ lý tưởng của form. `ReportWindowSizeTests` kiểm min và max của cửa sổ sau khi bố cục.
+
+### Kết quả trên Dấu
+
+[Đo của Dấu] Bản Release `66a34e2`, máy M3 Max, macOS 27.2.1, 11/12/2026. Kéo bằng sự kiện chuột thật, lệnh menu Cửa sổ bấm qua Accessibility, khung cửa sổ đọc qua Accessibility. Trừ khi ghi khác, cửa sổ ở màn hình 2560 × 1440 và bắt đầu mỗi lượt ở 640 × 600 pt. Số đo trên bản Debug cùng mã ở [`LogM11.md`](../history/LogM11.md), ngày 11/12.
+
+| Ô | Khung sau thao tác (pt) | Lượt | Kết luận |
+|---|---|---|---|
+| Kéo cạnh phải vào trong 200 pt | 640 × 600 | 3/3 | Giữ rộng. Cùng cách nắm cạnh phải trên mã cũ làm cửa sổ hẹp còn 486, nên cách nắm có đối chứng |
+| Kéo cạnh dưới lên 400 pt | 640 × 452 (nội dung 420) | 3/3 | Giữ rộng, dừng ở chiều cao tối thiểu |
+| Kéo góc dưới phải chéo vào (−200, −100) | 640 × 503, nội dung cuộn | 3/3 | Giữ rộng, chiều cao giảm |
+| Kéo cạnh trái vào trong 200 pt, rồi ra ngoài 200 pt | 640 × 600 cả hai hướng | 3 lượt mỗi hướng | Chưa kết luận: khung không đổi theo cả hai hướng, chưa có đối chứng cho thấy chuột nắm trúng cạnh trái |
+| Phóng to | 640 × 1410 | 2/3; lượt 3 khung không đổi (mục "Chưa biết") | Giữ rộng ở các lượt có đổi cỡ |
+| Phóng to rồi kéo cạnh phải vào trong 300 pt | 640 × 1410; lượt 3: 640 × 600 | 2 lượt từ 640 × 1410; lượt 3 bắt đầu từ 640 × 600 | Giữ rộng |
+| Phóng to hai lần liền nhau | 640 × 1410, rồi về 640 × 600 | 3 cặp | Đảo giữa trạng thái phóng to và trạng thái người dùng, như `zoom(_:)` |
+| Cửa sổ › Lấp đầy | 640 × 1410 | 3/3 | Giữ rộng |
+| Di chuyển & định cỡ lại › Bên trái | 640 × 1410, sát mép trái màn hình | 3/3 | Giữ rộng |
+| Di chuyển & định cỡ lại › Trên cùng bên trái | 640 × 705 | 3/3 | Giữ rộng |
+| Màn hình Retina tích hợp 1512 × 982: kéo cạnh phải vào trong 200 pt | 640 × 600 | 3/3 | Giữ rộng; trên màn hình này chưa có đối chứng riêng cho cách nắm cạnh |
+| Màn hình Retina tích hợp: phóng to, rồi phóng to lần nữa | 640 × 949, rồi về 640 × 600 | 3 cặp | Giữ rộng, cao hết màn hình |
+
+Ảnh chụp đã xem (một ảnh cho mỗi ô kéo góc, phóng to rồi kéo, Trên cùng bên trái, phóng to trên màn hình Retina): nội dung không bị cắt.
+
+Các số trên đúng cho một máy, hai màn hình và ba lệnh tiling đã thử; chúng không bảo đảm cho mọi cỡ màn hình hay mọi chế độ tiling.
+
+### Chưa biết
+
+- **Lần phóng to không đổi cỡ.** Lượt 3 của ô "Phóng to" giữ khung 640 × 600. Sáu lần phóng to sau đó (ba cặp trên màn hình 2560 × 1440, ba cặp trên màn hình Retina) đều đổi cỡ. Chưa tái hiện sau 6 lượt; với tần suất 1/3 đã thấy, cần khoảng 9 lượt sạch mới nói được là đã hết, nên chưa kết luận. [Suy luận, cần kiểm chứng] Hai giả thuyết chưa loại: cú bấm không trúng nút; hoặc `zoom(_:)` không có trạng thái người dùng để đảo về, nên giữ nguyên khung như tài liệu tả.
+- **Kéo cạnh trái:** chưa kết luận (bảng trên). Đối chứng cần có: cùng thao tác trên mã cũ, khi cửa sổ không còn giới hạn.
+- [Chưa kiểm] Màn hình 13 inch và các màn hình khác hai màn hình trên; macOS khác 27.2.1; các lệnh tiling khác (Bên phải, Trên cùng, Dưới cùng, các góc còn lại, các mục Sắp xếp, Xếp cạnh nhau toàn màn hình) và kéo cửa sổ vào mép màn hình.
+- [Chưa kiểm] Bỏ `.intrinsicContentSize` khỏi `sizingOptions` có ảnh hưởng gì khác ngoài cỡ lúc mở cửa sổ.
 - [Đo của Dấu] Trên mã cũ, đổi cỡ bằng Accessibility vẫn bị giữ ở 640 pt, dù kéo bằng chuột thì không. Chưa rõ vì sao.
 
 ## Nguồn Apple đã tra
