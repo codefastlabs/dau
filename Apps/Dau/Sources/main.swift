@@ -1,5 +1,10 @@
 import Foundation
 
+#if DEBUG
+// Before the reconcile: the read must see the log as it was, with nothing started.
+FaultLogCommand.runIfRequested()
+#endif
+
 ReconcileCommand.runIfRequested()
 
 #if DEBUG

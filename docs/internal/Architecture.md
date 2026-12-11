@@ -477,7 +477,7 @@ Phần này là `SystemUINames` (D38 (Chữ trên giao diện)).
   - Mỗi dòng phím có `t_ns` (lúc `handle` bắt đầu, theo `CLOCK_UPTIME_RAW`) và `ev_ns` (thời điểm của chính sự kiện phím). Từ hai giá trị này, `perf-report.sh` dựng khoảng cách giữa các phím và độ trễ từ lúc tạo phím tới bộ gõ, cho bài tải nặng (`scripts/selftest/load/heavy.sh`, D42 (Ngưỡng hiệu năng)) và bài một app bận (`scripts/selftest/load/run.sh`).
 - Bộ gõ bản Debug đọc thêm khoá `DauDebugForceUnderline` (mảng bundle ID, miền global) để ép gạch chân khi thử mà không đụng tới cài đặt của người dùng; bản Release không đọc khoá này.
 - **Cờ chạy của app chủ bản Debug** nằm trong `#if DEBUG`; danh sách đủ nằm ở nơi định nghĩa từng cờ.
-  - Các cờ chạy không mở cửa sổ, in một giá trị rồi thoát là các cờ `--print-…` ở đầu `main.swift` và `--set-typing-method` ở `DebugSettingsCommand`. (`--reconcile-input-method` có ở cả bản Release, xem mục "Cài, bật, thay, gỡ bộ gõ".)
+  - Các cờ chạy không mở cửa sổ, in một giá trị rồi thoát là các cờ `--print-…` ở đầu `main.swift`, `--set-typing-method` ở `DebugSettingsCommand` và `--write-fault-log` ở `FaultLogCommand` (ghi các dòng lỗi của Dấu trong 7 ngày, đọc qua `FaultLogReader`, ra một file). (`--reconcile-input-method` có ở cả bản Release, xem mục "Cài, bật, thay, gỡ bộ gõ".)
   - Các cờ chụp màn hình với dịch vụ giả và chọn màn hình hay trạng thái (`--capture-…`, `--onboarding`, `--shortcut`, `--active`, `--tampered`) nằm ở `DebugCapture.swift` và `DauApp.swift`.
   - Các cờ mở app thật để đo từ bên ngoài (`--settings-window`, `--appearance`) nằm ở `DebugCapture.swift`.
   - `scripts/selftest/settings-window` dùng các cờ này để kiểm giao diện (`docs/internal/UIChecks.md`).

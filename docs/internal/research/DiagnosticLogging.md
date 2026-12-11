@@ -15,9 +15,9 @@ Cách ghi: "Đo" là điều đã chạy trên máy ghi ở mục Hiện trạng
 | Lộ được giá trị riêng tư mà không cần quyền admin không? | Không có đường nào Apple ghi là không cần admin. `log config` cần root. Hồ sơ `SystemLogging` phải cài qua System Settings; có cần mật khẩu admin không thì chưa rõ. | Tài liệu; chưa rõ một phần | 1.2 |
 | Dòng notice, error, fault giữ bao lâu? | Apple không ghi số ngày, chỉ ghi giữ tới khi kho vượt dung lượng. Trên máy đo, dòng mức default còn khoảng 21 giờ, dòng error và fault còn khoảng 11 ngày. | Tài liệu và đo | 2 |
 | Dòng info có được ghi xuống đĩa khi có fault không? | Apple ghi là có. Trên máy đo, dòng info ghi ngay trước một error và một fault trong cùng tiến trình đã mất sau 13 phút. | Tài liệu nói khác quan sát | 2 |
-| App chủ đọc được log của bộ gõ qua `OSLogStore` không? | Được, qua `OSLogStore.local()` hay `OSLogStore(scope: .system)`, nếu app không có sandbox và chạy dưới tài khoản admin. `.currentProcessIdentifier` chỉ trả dòng của chính tiến trình đọc. App chủ của Dấu không có sandbox (D37 (Cài bộ gõ)). | Đo với chương trình không sandbox; tài liệu | 3 |
+| App chủ đọc được log của bộ gõ qua `OSLogStore` không? | Được, qua `OSLogStore.local()`, khi chạy dưới tài khoản admin. Bản Debug của Dấu.app mở bằng LaunchServices, không có entitlement về log, đọc được dòng của bộ gõ. `.currentProcessIdentifier` chỉ trả dòng của chính tiến trình đọc. | Đo trên Dấu.app; tài liệu | 3 |
 | MetricKit có giao chẩn đoán hang, crash, CPU trên macOS không? | Có, từ macOS 12. Chạy được trong tiến trình bộ gõ (IMK, `LSBackgroundOnly`) không thì Apple không ghi. | Tài liệu; chưa rõ | 4.1 |
-| Báo cáo crash của bộ gõ nằm ở đâu, app chủ đọc được không? | Báo cáo của tiến trình người dùng là file `.ips` trong `~/Library/Logs/DiagnosticReports`. Tiến trình không sandbox chạy dưới tài khoản đó đọc được. Máy đo chưa có báo cáo nào của Dấu. | Đo; tài liệu | 4.2 |
+| Báo cáo crash của bộ gõ nằm ở đâu, app chủ đọc được không? | Crash của bộ gõ ghi thành `~/Library/Logs/DiagnosticReports/DauInputMethod-<ngày giờ>.ips`, quyền `600`, chủ là tài khoản người dùng, có bundle ID, số build và loại lỗi. Đường dẫn trong file thay tên tài khoản bằng `USER`. Tiến trình không sandbox chạy dưới tài khoản đó đọc được. | Đo | 4.2 |
 
 ## 1. Mức riêng tư của unified log
 
@@ -91,9 +91,11 @@ Hệ quả cho báo lỗi (suy luận, cần kiểm chứng): khi người dùng
 - `OSLogStore(scope: .currentProcessIdentifier)` chỉ trả dòng chính chương trình đọc đã ghi, không trả dòng của tiến trình khác.
 - Entitlement `com.apple.logging.local-store` không cần cho chương trình này, khác với điều tài liệu ghi. Tài liệu và quan sát được ghi cả hai, vì chưa đo một app mở từ Finder hay một tài khoản thường.
 
+**Đo trên Dấu.app** (11/12/2026, máy M1 Pro, macOS 27.2.1, tài khoản admin). Bản Debug của Dấu.app ký Apple Development của team `M58DANM3ZP`, không có entitlement nào về log, mở bằng `open -n` (LaunchServices, không qua shell) với cờ `--write-fault-log` (`FaultLogReader`). `OSLogStore.local()` mở được và trả về 12 dòng notice của bộ gõ `com.codefastlabs.dau.inputmethod.Dau`, cùng 18 dòng notice và 5 dòng error của app chủ trong 7 ngày. Vì vậy app chủ mở từ LaunchServices đọc được log của tiến trình bộ gõ mà không cần entitlement.
+
 **Trả lời.** App chủ của Dấu có thể đọc log của bộ gõ bằng `.local()` hay `.system` khi người dùng là admin. Với tài khoản thường, theo tài liệu, lời gọi thất bại. `.currentProcessIdentifier` không dùng được cho việc này, vì app chủ và bộ gõ là hai tiến trình.
 
-**Chưa rõ:** Dấu.app ký Developer ID, mở từ Finder, có cần entitlement `com.apple.logging.local-store` không, và entitlement đó có phải loại cần hồ sơ cấp phép không. Cách rẻ nhất để biết là thêm một lời gọi `OSLogStore.local()` vào bản Debug của app chủ và chạy một lần.
+**Chưa rõ:** bản ký Developer ID và tài khoản không phải admin. Bản phát hành chạy cùng mã đọc (`FaultLogReader`), nên lần đo đầu trên một beta sẽ trả lời câu thứ nhất. Với tài khoản thường, theo tài liệu, lời gọi thất bại, nên tính năng đọc log phải có đường lui khi không mở được kho log.
 
 ## 4. MetricKit và báo cáo crash
 
@@ -118,7 +120,7 @@ Hệ quả cho báo lỗi (suy luận, cần kiểm chứng): khi người dùng
 - Hai thư mục báo cáo là `~/Library/Logs/DiagnosticReports` (chủ là người dùng, nhóm `_analyticsusers`, quyền `drwxrwx---`) và `/Library/Logs/DiagnosticReports` (chủ `root`, nhóm `_analyticsusers`, quyền `drwxrwx---`). Tài khoản đo thuộc cả nhóm `admin` lẫn `_analyticsusers`.
 - Một chương trình thử chạy dưới tài khoản người dùng bị crash, và báo cáo `.ips` của nó nằm trong `~/Library/Logs/DiagnosticReports`, tên bắt đầu bằng tên tiến trình.
 - Báo cáo cũ nhất trong cả hai thư mục là của ngày 04/12/2026, tức khoảng 7 ngày, trừ một file ngày 18/11 ở thư mục hệ thống. Apple không ghi thời hạn giữ báo cáo trong các nguồn đã đọc.
-- Không có báo cáo nào có tên bắt đầu bằng `Dau`, `DauInputMethod` hay `Dấu` trong hai thư mục đó. Báo cáo của bộ gõ, nếu có, sẽ mang tên tiến trình `DauInputMethod` (suy luận, cần kiểm chứng).
+- Gửi `SIGSEGV` cho tiến trình bộ gõ đang chạy (11/12/2026, bản `0.1.0 (9800)`) tạo ngay file `~/Library/Logs/DiagnosticReports/DauInputMethod-<ngày giờ>.ips`, quyền `600`, chủ là tài khoản người dùng. Dòng đầu của file có `bundleID`, `app_version`, `build_version`, `os_version`; khối `exception` ghi `EXC_CRASH` và `SIGSEGV`. Đường dẫn tới bộ gõ trong file là `/Users/USER/Library/Input Methods/…`, và tên tài khoản không xuất hiện lần nào trong file.
 - Một chương trình không sandbox chạy dưới tài khoản người dùng liệt kê được cả hai thư mục.
 
 **Trả lời.** App chủ của Dấu không có sandbox (D37), nên đọc được báo cáo `.ips` của bộ gõ trong `~/Library/Logs/DiagnosticReports`. Với thư mục hệ thống, việc đọc phụ thuộc tài khoản có thuộc nhóm `_analyticsusers` không. Tài khoản thường có thuộc nhóm này không thì chưa rõ.
