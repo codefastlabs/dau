@@ -55,6 +55,8 @@ final class ReportWindowController: NSWindowController, NSWindowDelegate {
         window.title = String(localized: "Report a Typing Problem")
         window.isRestorable = false
         window.isReleasedWhenClosed = false
+        // A resizable window goes full screen by default; this one has a fixed width.
+        window.collectionBehavior.insert(.fullScreenNone)
         window.contentViewController = host
         window.contentMinSize = NSSize(width: ReportWindow.width, height: ReportWindow.minContentHeight)
         window.contentMaxSize = NSSize(width: ReportWindow.width, height: .greatestFiniteMagnitude)
