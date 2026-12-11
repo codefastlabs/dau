@@ -113,10 +113,10 @@ public enum HostApp {
     @MainActor
     public static func open(logger: Logger, completion: (@MainActor @Sendable (Bool) -> Void)? = nil) {
         guard let (url, reason) = url() else {
-            let known = (Bundle.main.object(forInfoDictionaryKey: bundleIDInfoKey) as? String)
-                .map { NSWorkspace.shared.urlsForApplications(withBundleIdentifier: $0) } ?? []
+            let hostID = Bundle.main.object(forInfoDictionaryKey: bundleIDInfoKey) as? String
+            let known = hostID.map { NSWorkspace.shared.urlsForApplications(withBundleIdentifier: $0) } ?? []
             let readable = known.filter { Version(bundle: Bundle(url: $0)).short != nil }.count
-            logger.error("event=host-app-not-found known=\(known.count, privacy: .public) readable=\(readable, privacy: .public)")
+            logger.error("event=host-app-not-found host_id=\(hostID == nil ? 0 : 1, privacy: .public) known=\(known.count, privacy: .public) readable=\(readable, privacy: .public)")
             completion?(false)
             return
         }
@@ -145,9 +145,11 @@ public enum HostApp {
     /// sandbox, `FileManager`'s user domain and `homeDirectoryForCurrentUser` resolve inside
     /// the container.
     static func userApplicationsFolder() -> URL? {
-        guard let entry = getpwuid(getuid()), let dir = entry.pointee.pw_dir else { return nil }
-        let home = String(cString: dir)
-        guard !home.isEmpty else { return nil }
+        guard let entry = getpwuid(getuid()), let dir = entry.pointee.pw_dir,
+              case let home = String(cString: dir), !home.isEmpty else {
+            HostAppSignature.logger.error("event=home-folder-unread")
+            return nil
+        }
         return URL(fileURLWithPath: home, isDirectory: true).appendingPathComponent("Applications", isDirectory: true)
     }
 
@@ -223,7 +225,7 @@ public enum HostApp {
 enum HostAppSignature {
     /// Same subsystem and category as `settingsLogger`; a separate one because the test
     /// target compiles this file without SharedSettings.swift (project.yml).
-    private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "DauInputMethod",
+    static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "DauInputMethod",
                                        category: "settings")
 
     /// Trust of the bundle at `url` for host bundle ID `hostID`, against this process's
@@ -272,7 +274,9 @@ enum HostAppSignature {
         return status == errSecSuccess
     }
 
-    /// This process's Team ID, read once from its own signature; nil when ad-hoc signed.
+    /// This process's Team ID, read once from its own signature; nil when ad-hoc signed or
+    /// when the signature cannot be read, which is logged: no host app copy outside the
+    /// three of `HostApp.accepts` opens then.
     static let ownTeamID: String? = {
         var me: SecCode?
         var staticMe: SecStaticCode?
@@ -280,8 +284,11 @@ enum HostAppSignature {
         guard SecCodeCopySelf([], &me) == errSecSuccess, let me,
               SecCodeCopyStaticCode(me, [], &staticMe) == errSecSuccess, let staticMe,
               SecCodeCopySigningInformation(staticMe, SecCSFlags(rawValue: SecCSFlags.RawValue(kSecCSSigningInformation)),
-                                            &info) == errSecSuccess,
-              let team = (info as? [String: Any])?[kSecCodeInfoTeamIdentifier as String] as? String,
+                                            &info) == errSecSuccess else {
+            logger.error("event=own-signature-unreadable")
+            return nil
+        }
+        guard let team = (info as? [String: Any])?[kSecCodeInfoTeamIdentifier as String] as? String,
               !team.isEmpty else { return nil }
         return team
     }()

@@ -16,6 +16,15 @@ guard let connectionName = Bundle.main.object(forInfoDictionaryKey: "InputMethod
 }
 
 let server = IMKServer(name: connectionName, bundleIdentifier: Bundle.main.bundleIdentifier)
+if server == nil {
+    // No client can reach this process, so Dấu types nothing.
+    logger.fault("event=server-nil")
+}
+if Bundle.main.bundleIdentifier == nil {
+    // The fallback ID makes every input source notification end the word, and quit
+    // requests and the log go under a name the host app does not use.
+    logger.fault("event=bundle-id-missing")
+}
 
 #if DEBUG
 // Debug only: log the settings at launch and on every change (SettingsReloadLog).
@@ -28,6 +37,10 @@ let settingsReloadLog: SettingsChangeObserver? = nil
 // it to the Trash (Architecture.md, "Thoát theo yêu cầu của app chủ").
 let executablePath = Bundle.main.executablePath ?? ""
 let launchedFrom = InputMethodLifecycle.BundleFile.at(executablePath)
+if launchedFrom == nil {
+    // `shouldQuit` then accepts every quit request, from any process.
+    logger.error("event=launch-file-unread exec_path=\(executablePath.isEmpty ? 0 : 1, privacy: .public)")
+}
 let quitObserver = InputMethodLifecycle.observeQuitRequests(
     inputMethodBundleID: Bundle.main.bundleIdentifier ?? "DauInputMethod", on: .main) {
     MainActor.assumeIsolated {

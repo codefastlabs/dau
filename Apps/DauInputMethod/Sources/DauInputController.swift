@@ -17,7 +17,7 @@ import DauInputMethodCore
 ///
 /// IMK calls every method here on the main thread, where the main run loop services the
 /// IMKServer connection. Calls into main-actor AppKit types go through `onMain`, which
-/// refuses to run rather than trap if that ever stops being true (D18).
+/// logs and refuses to run rather than trap if that ever stops being true (D18).
 @objc(DauInputController)
 final class DauInputController: IMKInputController {
     /// Re-read at activation and on every change notification.
@@ -27,8 +27,8 @@ final class DauInputController: IMKInputController {
     private var inPlace = InPlaceComposer()
     /// Keeps the Darwin notification registration alive; dropped when the client closes.
     private var settingsObserver: SettingsChangeObserver?
-    /// `event=observe-failed` is logged once per process (D8).
-    private static let observeFailureLogged = OSAllocatedUnfairLock(initialState: false)
+    /// See `Fault`.
+    private static let faults = OnceGate<Fault>()
     /// See `startObservingInputSource`.
     private var sourceObserver: InputSourceObserver?
     /// See `startObservingQuit`.
@@ -266,7 +266,7 @@ final class DauInputController: IMKInputController {
         resetComposition(client: sender)
         activatedAt = ProcessInfo.processInfo.systemUptime
         // The source this activation is for: a change notification compares with it.
-        lastSourceID = InputSourceChange.currentSourceID()
+        lastSourceID = readSourceID()
         inPlace.activate()
         startObservingSettings()
         startObservingInputSource()
@@ -294,7 +294,7 @@ final class DauInputController: IMKInputController {
     private func readClientApp(_ sender: Any?) {
         activation.activate(
             clientBundleID: { (sender as? IMKTextInput)?.bundleIdentifier() },
-            frontmost: { onMain { NSWorkspace.shared.frontmostApplication?.bundleIdentifier } ?? nil })
+            frontmost: { onMain(.frontmostApp) { NSWorkspace.shared.frontmostApplication?.bundleIdentifier } ?? nil })
         if activation.appSource == .frontmost {
             perf.note("client-bundle-id-frontmost", app: clientApp)
         }
@@ -335,7 +335,7 @@ final class DauInputController: IMKInputController {
         let target = WeakController(self)
         quitObserver = NotificationCenter.default.addObserver(
             forName: .dauQuitRequested, object: nil, queue: nil) { _ in
-            guard Thread.isMainThread else { return }
+            guard DauInputController.isOnMain(.quitRequest) else { return }
             target.controller?.quitRequested()
         }
     }
@@ -358,7 +358,7 @@ final class DauInputController: IMKInputController {
         guard sourceObserver == nil else { return }
         let target = WeakController(self)
         sourceObserver = InputSourceObserver {
-            guard Thread.isMainThread else { return }
+            guard DauInputController.isOnMain(.inputSourceChange) else { return }
             target.controller?.inputSourceDidChange()
         }
     }
@@ -367,9 +367,19 @@ final class DauInputController: IMKInputController {
     /// that caused it.
     static let activationEcho: TimeInterval = 0.5
 
+    /// One TIS read (`InputSourceChange.currentSourceID`). Without an ID every source
+    /// notification ends the word, so a nil read is a fault of Dấu.
+    private func readSourceID() -> String? {
+        let id = InputSourceChange.currentSourceID()
+        if id == nil, Self.faults.firstTime(.sourceUnread) {
+            settingsLogger.error("event=source-unread")
+        }
+        return id
+    }
+
     private func inputSourceDidChange() {
         outsideKey { [self] in
-            let current = InputSourceChange.currentSourceID()
+            let current = readSourceID()
             let ends = InputSourceChange.endsWord(previous: lastSourceID, current: current,
                                                   ownBundleID: Bundle.main.bundleIdentifier)
             lastSourceID = current
@@ -396,15 +406,10 @@ final class DauInputController: IMKInputController {
         // Delivered on the main queue, where IMK also calls this controller, so the
         // engine is never touched from two threads.
         settingsObserver = SettingsStore.inputMethod.observeChanges(on: .main) {
-            guard Thread.isMainThread else { return }
+            guard DauInputController.isOnMain(.settingsChange) else { return }
             target.controller?.settingsDidChange()
         }
-        if settingsObserver == nil, Self.observeFailureLogged.withLock({ logged in
-            defer { logged = true }
-            return !logged
-        }) {
-            // Once per process, not per activation: a line per activation would record
-            // when the user typed (D8).
+        if settingsObserver == nil, Self.faults.firstTime(.observeFailed) {
             settingsLogger.error("event=observe-failed (changes apply at next activation)")
         }
     }
@@ -414,7 +419,7 @@ final class DauInputController: IMKInputController {
         guard settingsReload.noteChange() else { return }
         let target = WeakController(self)
         DispatchQueue.main.asyncAfter(deadline: .now() + ChangeCoalescer.delay) {
-            guard Thread.isMainThread else { return }
+            guard DauInputController.isOnMain(.settingsReload) else { return }
             target.controller?.reloadSettings()
         }
     }
@@ -483,10 +488,10 @@ final class DauInputController: IMKInputController {
     }
 
     /// Without a menu, macOS shows only a dimmed placeholder row under the "Dấu" heading.
-    /// Release logs only that failure, a fault of Dấu with no app or time of typing (D8).
+    /// Release logs only that failure, with no app (D8).
     private func logMenuRequest(built: Bool) {
         let onMainThread = Thread.isMainThread
-        if !built {
+        if !built, Self.faults.firstTime(.menuNil) {
             settingsLogger.error("event=menu-nil main=\(onMainThread ? 1 : 0, privacy: .public)")
         }
         #if DEBUG
@@ -496,7 +501,7 @@ final class DauInputController: IMKInputController {
 
     private func buildMenu() -> NSMenu? {
         let current = settings.typingMethod
-        return onMain { () -> NSMenu in
+        return onMain(.menu) { () -> NSMenu in
             // The system puts these under its own "Dấu" heading and ends the input menu
             // with its "Open Keyboard Settings…": no heading of ours, no item of ours for
             // Keyboard settings (N1; artboard Main).
@@ -530,7 +535,7 @@ final class DauInputController: IMKInputController {
         // The non-Sendable controller enters the @MainActor closure; `onMain` runs the
         // closure only when already on the main thread.
         nonisolated(unsafe) let controller = self
-        _ = onMain { controller.setTypingMethod(method) }
+        _ = onMain(.selectMethod) { controller.setTypingMethod(method) }
     }
 
     /// Writes through the shared store, so the Settings app (and every other controller)
@@ -548,16 +553,50 @@ final class DauInputController: IMKInputController {
 
     /// "Dấu Settings…": opens the host app, whose main window is Settings (UI.md).
     @objc func openHostApp(_ sender: Any?) {
-        _ = onMain { HostApp.open(logger: settingsLogger) }
+        _ = onMain(.openHostApp) { HostApp.open(logger: settingsLogger) }
     }
 
     /// Runs `body` on the main actor if already on the main thread; returns nil otherwise
     /// instead of trapping (D18).
-    private func onMain<T>(_ body: @MainActor () -> T) -> T? {
-        guard Thread.isMainThread else { return nil }
+    private func onMain<T>(_ site: OffMainSite, _ body: @MainActor () -> T) -> T? {
+        guard Self.isOnMain(site) else { return nil }
         nonisolated(unsafe) var result: T?
         MainActor.assumeIsolated { result = body() }
         return result
+    }
+
+    // MARK: - Faults of Dấu
+
+    /// Faults that can recur on every key or activation, logged once per process (`OnceGate`,
+    /// D8). What a client app answers per key is app behaviour and goes to `PerfLog` instead.
+    private enum Fault: Hashable, Sendable {
+        case offMain(OffMainSite)
+        case sourceUnread
+        case observeFailed
+        case menuNil
+    }
+
+    /// Where the controller ran off the main thread. IMK calls it on the main thread and its
+    /// observers are delivered on the main queue, so any of these is a broken invariant.
+    private enum OffMainSite: String, Sendable {
+        case menu
+        case selectMethod = "select-method"
+        case openHostApp = "open-host-app"
+        case frontmostApp = "frontmost-app"
+        case settingsChange = "settings-change"
+        case settingsReload = "settings-reload"
+        case inputSourceChange = "input-source-change"
+        case quitRequest = "quit-request"
+    }
+
+    /// True on the main thread. Otherwise the caller skips its work (D18), and the first
+    /// time per site the fault is logged.
+    private static func isOnMain(_ site: OffMainSite) -> Bool {
+        if Thread.isMainThread { return true }
+        if faults.firstTime(.offMain(site)) {
+            settingsLogger.fault("event=off-main site=\(site.rawValue, privacy: .public)")
+        }
+        return false
     }
 }
 
