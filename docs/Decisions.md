@@ -228,11 +228,12 @@ Dấu phát hành theo GPLv3, dạng DMG trên GitHub Releases. Dấu không có
 - Dấu không bao giờ gửi nội dung người dùng đã gõ.
 - Log chẩn đoán dùng `os.Logger` và nằm trên máy.
 - Bản Release không ghi gì theo từng phím, kể cả bản ghi không có chữ. Nhật ký từng phím chỉ có ở bản Debug và chỉ bật bằng khoá `DauPerfLog`.
-- Log của bộ gõ ở bản Release không ghi app nào đang gõ hay gõ lúc nào, kể cả bundle ID theo từng lần kích hoạt. Đường dẫn ghi ở mức riêng tư. Log chỉ ghi sự kiện của chính Dấu (khởi chạy, thoát, nạp cài đặt, mở app chủ).
+- Log của bộ gõ ở bản Release không ghi app nào đang gõ hay gõ lúc nào, kể cả bundle ID theo từng lần kích hoạt và kể cả ở mức riêng tư (`.private`). Đường dẫn ghi ở mức riêng tư. Log chỉ ghi sự kiện của chính Dấu (khởi chạy, thoát, nạp cài đặt, mở app chủ) và lỗi của chính Dấu.
+- Lỗi của chính Dấu ghi ở cả bản Release. Lỗi có thể lặp ở mỗi phím hay mỗi lần kích hoạt chỉ ghi một lần mỗi tiến trình, để giờ của dòng log không thành giờ gõ.
 
-**Vì sao:** giờ và app của từng phím hay từng lần kích hoạt là siêu dữ liệu về cách gõ, mà ai chạy được lệnh dưới tài khoản người dùng cũng bật rồi đọc được, không cần quyền Theo dõi đầu vào.
+**Vì sao:** giờ và app của từng phím hay từng lần kích hoạt là siêu dữ liệu về cách gõ. Giá trị công khai trong log thì tiến trình nào chạy dưới tài khoản admin cũng đọc được, không cần quyền Theo dõi đầu vào. Mức riêng tư che được tên app nhưng không che được giờ của dòng log.
 
-**Xem thêm:** [nhật ký D8](internal/history/DecisionsLog.md#d8-không-telemetry).
+**Xem thêm:** [`DiagnosticLogging.md`](internal/research/DiagnosticLogging.md) mục 1.3; [nhật ký D8](internal/history/DecisionsLog.md#d8-không-telemetry).
 
 ### D9. Giao diện
 
@@ -752,6 +753,7 @@ Các cách làm dưới đây đã bị loại; lý do đầy đủ ở [nhật 
 - Event tap kèm Backspace giả (cách của OpenKey).
 - Gửi ký tự xoá DEL qua InputMethodKit cho terminal (D43), vì không đạt và tốn mã.
 - Gạch chân mặc định cho Ghostty (D13). Ghostty chỉ mang nhãn "Đề xuất" và người dùng tự bật gạch chân, vì mặc định theo bundle ID là mã Dấu phải giữ cho một app mà nhiều người dùng không cài.
+- Ghi bundle ID của app đang gõ ở mức riêng tư (`.private`) trong log bản Release (D8), vì giờ của dòng log vẫn lộ lúc gõ.
 - Dùng `NSSpellChecker` trong đường nóng.
 - Nhúng engine UniKey qua C++ interop.
 - Chạy engine OpenKey làm đáp án cho test (oracle).

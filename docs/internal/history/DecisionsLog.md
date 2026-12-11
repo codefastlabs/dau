@@ -280,6 +280,8 @@ Nhật ký thay đổi của `docs/Decisions.md`, đọc khi cần biết một 
 > **Vì sao:** giờ và app của từng phím là siêu dữ liệu về cách gõ. Ai chạy được lệnh dưới tài khoản người dùng có thể bật rồi đọc mà không cần quyền Theo dõi đầu vào. Lý do đó áp cho cả app và giờ của từng lần kích hoạt (lúc người dùng đưa focus vào app nào), không chỉ từng phím.
 
 
+- 11/12/2026 (người bảo trì giao cho agent điều phối quyết): xét lại việc ghi bundle ID của app đang gõ ở mức `.private` trong bản Release, và giữ luật không ghi. Đo trên macOS 27.2.1 ([`DiagnosticLogging.md`](../research/DiagnosticLogging.md) mục 1): mức riêng tư che được tên app, nhưng giờ của mỗi dòng log vẫn đọc được, và giá trị công khai thì tiến trình nào chạy dưới tài khoản admin cũng đọc được. Câu "ai chạy được lệnh … cũng bật rồi đọc được" trong "Vì sao" đổi theo số đo đó. Cùng lúc thêm ý lỗi của chính Dấu ghi ở bản Release, mỗi lỗi lặp lại ghi một lần mỗi tiến trình, khớp mã đã có. Bản trước, nguyên văn: "Log chỉ ghi sự kiện của chính Dấu (khởi chạy, thoát, nạp cài đặt, mở app chủ)."; "**Vì sao:** giờ và app của từng phím hay từng lần kích hoạt là siêu dữ liệu về cách gõ, mà ai chạy được lệnh dưới tài khoản người dùng cũng bật rồi đọc được, không cần quyền Theo dõi đầu vào."
+
 ### D9. Giao diện
 
 - 29/10/2026: bản trước của chuẩn đối chiếu: "Bố cục, chữ, khoảng cách theo mockup; riêng hình dáng control do macOS vẽ", chốt 29/10/2026.
