@@ -1,5 +1,6 @@
 import AppKit
 import Carbon
+import DauShared
 import Observation
 
 /// Whether Dấu is among the user's enabled input sources, for the "Dấu isn’t turned on in
@@ -36,7 +37,10 @@ final class InputSourceStatus {
     /// Whether Dấu's Vietnamese mode is among the sources macOS stored as enabled, the same
     /// test as `SystemInputMethodInstaller.status()`; nil without an input method bundle.
     nonisolated static func query() -> Bool? {
-        guard let modeID = inputModeID, let bundleID = inputMethodBundleID else { return nil }
+        guard let modeID = inputModeID, let bundleID = inputMethodBundleID else {
+            if logOnce.firstTime("status-no-embedded-mode") { installLogger.fault("event=status-no-embedded-mode") }
+            return nil
+        }
         return SystemTextInputSources.readStoredEnabledIDs(bundleID: bundleID).contains(modeID)
     }
 

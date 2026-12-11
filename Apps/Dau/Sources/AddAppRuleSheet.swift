@@ -1,4 +1,5 @@
 import AppKit
+import os
 import SwiftUI
 import UniformTypeIdentifiers
 import DauShared
@@ -202,7 +203,15 @@ struct AppListing: Sendable {
         let fm = FileManager.default
         var result: [AppListing] = []
         for folder in folders {
-            guard let names = try? fm.contentsOfDirectory(atPath: folder) else { continue }
+            let names: [String]
+            do {
+                names = try fm.contentsOfDirectory(atPath: folder)
+            } catch {
+                if logOnce.firstTime("app-folder-unlisted-\(folder)") {
+                    Logger.app.error("event=app-folder-unlisted folder=\(folder, privacy: .private) \(LoggedError.words(error), privacy: .public)")
+                }
+                continue
+            }
             for name in names where name.hasSuffix(".app") {
                 let url = URL(fileURLWithPath: folder).appendingPathComponent(name)
                 guard let id = Bundle(url: url)?.bundleIdentifier else { continue }

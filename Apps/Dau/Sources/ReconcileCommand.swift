@@ -72,6 +72,7 @@ enum ReconcileCommand {
         do {
             return report(.success(try await installer.reconcile()))
         } catch {
+            installLogger.error("event=reconcile-command-failed \(LoggedError.words(error), privacy: .public)")
             return report(.failure(error))
         }
     }

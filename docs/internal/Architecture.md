@@ -255,7 +255,7 @@ Phần này theo D18. Dưới đây là mọi điểm vào và cách bộ gõ x�
 - Khi `activateServer`, `deactivateServer` hay `commitComposition` được gọi với client nil, bộ gõ reset. Ở chế độ gạch chân, nó chốt chữ vào client đã nhận marked text nếu client đó còn, nếu không thì bỏ. `activateServer(nil)` không giữ bundle ID của app trước.
 - Với `setValue(_:forTag:client:)`, giá trị nil không chuyển cho `super`. Giá trị lạ chỉ gây reset.
 - `inputControllerWillClose` reset và bỏ ba bộ nghe (cài đặt, nguồn đầu vào, yêu cầu thoát của app chủ).
-- `menu()` và các hành động menu không chạy ngoài main thread (`onMain` trả nil thay vì dừng chương trình). Khi `menu()` trả nil, macOS chỉ hiện một dòng chờ mờ dưới tên "Dấu"; bộ gõ ghi `event=menu-nil` kèm `main=0|1` ở cả bản Release (không ghi app, D8), còn bản Debug ghi mọi lần hỏi menu (`event=menu`, kèm app). Xem bằng `log show --predicate 'category == "settings"'`. Tham số của hành động menu không dùng tới.
+- `menu()` và các hành động menu không chạy ngoài main thread (`onMain` trả nil thay vì dừng chương trình). Khi `menu()` trả nil, macOS chỉ hiện một dòng chờ mờ dưới tên "Dấu". Bộ gõ ghi `event=menu-nil` kèm `main=0|1` một lần mỗi tiến trình, còn bản Debug ghi mọi lần hỏi menu (`event=menu`, kèm app). Tham số của hành động menu không dùng tới.
 - Thông báo cài đặt và thông báo nguồn đầu vào chỉ xử lý trên main thread và giữ tham chiếu yếu tới controller.
 - **Gọi ngược trong lúc xử lý:** client có thể gọi `commitComposition`, `deactivateServer`… ngay trong `insertText`, `selectedRange` hay `setMarkedText`. Phím, reset và việc nạp lại cài đặt chạy lần lượt, không lồng nhau (`KeyReentry`: `handle` đi qua `KeyReentry.key`, các điểm vào khác đi qua `outsideKey`). Lời gọi đến lúc bộ gõ đang bận giữ lại và chạy ngay sau đó, vì engine và composer đang bị mượn (`inout`). Phím đến lúc bộ gõ đang bận thì đi thẳng tới app. Từ đang gõ reset sau đó. IMK có gọi ngược như vậy hay không thì chưa đo.
 
@@ -290,7 +290,7 @@ Phần này nằm ở `LaunchOrigin.swift` và `InputMethodAppDelegate.swift`. B
 
 - Mỗi bản phải qua bước kiểm chữ ký (`HostApp.accepts`, `HostAppSignature`; luật ở D37): chữ ký hợp lệ, gốc Apple, đúng bundle ID của app chủ và đúng Team ID của chính bộ gõ. Lời gọi Security này chạy được trong sandbox của bộ gõ.
 - Sandbox của bộ gõ không đọc được Info.plist của bản nằm trong thư mục nhà (bị từ chối `file-read-data`). Bản như vậy, hoặc mọi bản khi bộ gõ không có Team ID, chỉ được mở khi nó là bản đang chạy, bản chứa bộ gõ hoặc bản nằm trực tiếp trong `~/Applications` của thư mục nhà thật trong lúc `/Applications` không có bản nào đạt (`HostApp.userApplicationsFolder`). Bản đọc được mà kiểm không đạt thì không bao giờ được mở.
-- Vì vậy một bản build chưa chạy và không nằm ở /Applications sẽ không được chọn (log `host-app-not-found known=… readable=…`).
+- Vì vậy một bản build chưa chạy và không nằm ở /Applications sẽ không được chọn (log `host-app-not-found host_id=… known=… readable=…`).
 
 ### Thoát theo yêu cầu của app chủ
 
@@ -467,6 +467,10 @@ Phần này là `SystemUINames` (D38 (Chữ trên giao diện)).
 
 ## Log, signpost, cờ Debug
 
+- **Lỗi của Dấu ghi ở cả bản Release.** Mọi lỗi của chính Dấu ở bộ gõ, app chủ và `SettingsStore` đều ghi một dòng `os.Logger` mức `error` hay `fault`. Lỗi của Dấu là lúc một API hệ thống mà Dấu dựa vào trả lỗi hay trả rỗng, một lời gọi chạy ngoài main thread, hay một đường lui làm một tính năng ngừng chạy. Câu trả lời của app theo từng phím không phải lỗi của Dấu và chỉ nằm trong nhật ký từng phím của bản Debug.
+  - Dòng lỗi có dạng `event=<tên cố định>` kèm chữ cố định hay số. Dòng lỗi không ghi app đang gõ, chữ hay thời điểm gõ (D8). Lỗi của Foundation chỉ ghi domain và code (`LoggedError`), vì mô tả lỗi có thể chứa đường dẫn. Đường dẫn và tên thư mục mang bundle ID ghi ở mức riêng tư.
+  - Lỗi có thể lặp ở mỗi phím, mỗi lần kích hoạt hay mỗi lần mở một sheet chỉ ghi một lần mỗi tiến trình (`OnceGate` trong DauShared).
+  - Xem mọi dòng lỗi bằng `/usr/bin/log show --last 1d --predicate 'subsystem BEGINSWITH "com.codefastlabs.dau" AND (messageType == error OR messageType == fault)'`. Lệnh gọi đủ đường dẫn vì zsh có lệnh `log` riêng.
 - `os_signpost` có một interval `handle` bao quanh `DauInputController.handle(_:client:)` và một interval quanh mỗi lời gọi client (`selectedRange`, `attributedSubstring`, `setMarkedText`, `insertText`); các interval này xem bằng Instruments. Ở bản Debug, signpost luôn bật, không phụ thuộc khoá `DauPerfLog`.
 - Nhật ký từng phím (category `perf`, `diag`) và signpost chỉ có ở bản Debug; chúng bị loại khỏi bản Release lúc build (D8). Nhật ký từng phím chỉ ghi khi khoá `DauPerfLog` đã đặt trong global domain.
   - `scripts/selftest/typing/run.sh` tự bật khoá này lúc chạy và trả khoá về như cũ khi xong. Khi đo tay thì bật khoá, đo, rồi xoá khoá (`scripts/perf/perf-report.sh`).

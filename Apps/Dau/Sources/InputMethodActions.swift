@@ -108,7 +108,8 @@ final class InputMethodActions {
             // D37: the "Reinstall" banner shows above this one.
             installedTampered = true
             banner = .idle
-        case .failure:
+        case .failure(let error):
+            installLogger.error("event=banner-enable-failed \(LoggedError.words(error), privacy: .public)")
             banner = .failed
         }
         return false
@@ -129,7 +130,7 @@ final class InputMethodActions {
                 let outcome = try await installer.reconcile()
                 installLogger.notice("event=launch-reconcile outcome=\(String(describing: outcome), privacy: .public)")
             } catch {
-                installLogger.error("event=launch-reconcile-failed error=\(String(describing: error), privacy: .public)")
+                installLogger.error("event=launch-reconcile-failed \(LoggedError.words(error), privacy: .public)")
             }
             self?.checkInstalled()
         }
@@ -169,6 +170,7 @@ final class InputMethodActions {
             try await installer.install()
             reinstall = .idle
         } catch {
+            installLogger.error("event=reinstall-failed \(LoggedError.words(error), privacy: .public)")
             reinstall = .failed
         }
         installedTampered = !installer.installedIsGenuine()
@@ -229,7 +231,7 @@ final class InputMethodActions {
             installLogger.notice("event=uninstall-app-trashed")
             return true
         } catch {
-            installLogger.error("event=uninstall-app-not-trashed error=\(String(describing: error), privacy: .public)")
+            installLogger.error("event=uninstall-app-not-trashed \(LoggedError.words(error), privacy: .public)")
             return false
         }
     }
@@ -287,7 +289,7 @@ final class InputMethodActions {
             } catch is CancellationError {
                 return .cancelled
             } catch {
-                installLogger.error("event=uninstall-failed error=\(String(describing: error), privacy: .public)")
+                installLogger.error("event=uninstall-failed \(LoggedError.words(error), privacy: .public)")
                 return .failed
             }
         }

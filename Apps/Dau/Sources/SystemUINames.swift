@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// A name of macOS's own interface that Dấu's text mentions (D38).
 enum SystemUIName: String, CaseIterable, Sendable {
@@ -185,6 +186,10 @@ struct SystemUINames: Sendable {
         let installed = InputMethodBundleFiles.standardDirectory.appendingPathComponent(embedded.lastPathComponent)
         let inputMethod = (try? installed.checkResourceIsReachable()) == true ? installed : embedded
         result[.dauInputMethod] = stringsTables(in: inputMethod.appendingPathComponent("Contents/Resources"), file: "InfoPlist.strings")
+        // Names then come out in English.
+        for id in SystemUITable.allCases where result[id]?.isEmpty ?? true {
+            Logger.app.error("event=system-names-unreadable table=\(id.rawValue, privacy: .public)")
+        }
         return result
     }
 

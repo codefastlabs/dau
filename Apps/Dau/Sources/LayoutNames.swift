@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 /// Names of keyboard layouts as the macOS menu bar shows them (D38).
 /// `kTISPropertyLocalizedName` follows this process's language, which can differ from the
@@ -64,7 +65,11 @@ struct LayoutNames: Sendable {
     }
 
     /// Read once: the table does not change while the app runs.
-    private static let loadedTable = loadTable()
+    private static let loadedTable: [String: [String: String]] = {
+        let table = loadTable()
+        if table.isEmpty { Logger.app.error("event=system-names-unreadable table=keyboardLayouts") }
+        return table
+    }()
 
     /// On the real system; the language list is read at each call, since the user may change
     /// it.

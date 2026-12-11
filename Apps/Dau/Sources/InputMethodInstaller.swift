@@ -494,7 +494,13 @@ struct InputMethodBundleFiles: InputMethodFiles {
     /// Same file name as inside the app (D37: never changes).
     var installedURL: URL { directory.appendingPathComponent(embeddedURL.lastPathComponent) }
 
-    var embedded: InputMethodBundleInfo? { Self.info(at: embeddedURL) }
+    var embedded: InputMethodBundleInfo? {
+        let info = Self.info(at: embeddedURL)
+        if info == nil, logOnce.firstTime("embedded-unreadable") {
+            installLogger.fault("event=embedded-unreadable")
+        }
+        return info
+    }
     var installed: InputMethodBundleInfo? { Self.info(at: installedURL) }
     var isInstalled: Bool {
         (try? installedURL.checkResourceIsReachable()) == true
@@ -531,33 +537,62 @@ struct InputMethodBundleFiles: InputMethodFiles {
     private func stageAndRename(swapOnly: Bool) throws -> Bool {
         let fm = FileManager.default
         guard (try? embeddedURL.checkResourceIsReachable()) == true else {
+            installLogger.fault("event=install-embedded-missing")
             throw InputMethodInstallerError.unavailable
         }
         if swapOnly {
             // Nothing to swap with: no folder made, nothing staged.
             guard isInstalled else { return false }
         } else {
-            try fm.createDirectory(at: directory, withIntermediateDirectories: true)
+            try logged("install-folder-failed") { try fm.createDirectory(at: directory, withIntermediateDirectories: true) }
         }
         // Hidden, no ".app": Text Input Sources does not pick up the staging copy.
         let staging = directory.appendingPathComponent(".DauInputMethod-staging-\(UUID().uuidString)")
-        defer { try? fm.removeItem(at: staging) }
-        try fm.copyItem(at: embeddedURL, to: staging)
+        defer { removeStaging(staging) }
+        try logged("install-copy-failed") { try fm.copyItem(at: embeddedURL, to: staging) }
         Quarantine.clear(staging)
-        guard verifySignature(staging) else { throw InputMethodInstallerError.invalidSignature }
+        guard verifySignature(staging) else {
+            installLogger.error("event=install-staged-bad-signature")
+            throw InputMethodInstallerError.invalidSignature
+        }
         // One atomic swap, so the running process never sees half a bundle; the old bundle
         // lands at `staging`. The rename itself tells whether the destination exists
         // (ENOENT), so nothing slips in between a check and the rename.
         if renamex_np(staging.path, installedURL.path, UInt32(RENAME_SWAP)) == 0 { return true }
         let swapError = errno
         guard swapError == ENOENT else {
+            installLogger.error("event=install-swap-failed errno=\(swapError)")
             throw InputMethodInstallerError.failed("swap errno \(swapError)")
         }
         guard !swapOnly else { return false }
         guard renamex_np(staging.path, installedURL.path, UInt32(RENAME_EXCL)) == 0 else {
-            throw InputMethodInstallerError.failed("rename errno \(errno)")
+            let renameError = errno
+            installLogger.error("event=install-rename-failed errno=\(renameError)")
+            throw InputMethodInstallerError.failed("rename errno \(renameError)")
         }
         return true
+    }
+
+    /// Runs `step`, logging its error as `event` before rethrowing it.
+    private func logged(_ event: String, _ step: () throws -> Void) throws {
+        do {
+            try step()
+        } catch {
+            installLogger.error("event=\(event, privacy: .public) \(LoggedError.words(error), privacy: .public)")
+            throw error
+        }
+    }
+
+    /// Deletes the staging folder, which holds the replaced bundle after a swap and is gone
+    /// after a first install.
+    private func removeStaging(_ staging: URL) {
+        let fm = FileManager.default
+        guard fm.fileExists(atPath: staging.path) else { return }
+        do {
+            try fm.removeItem(at: staging)
+        } catch {
+            installLogger.error("event=install-staging-left \(LoggedError.words(error), privacy: .public)")
+        }
     }
 
     func moveInstalledToTrash() throws {
@@ -571,10 +606,21 @@ enum Quarantine {
 
     /// Removes the attribute from `url` and everything inside it.
     static func clear(_ url: URL) {
-        removexattr(url.path, attribute, XATTR_NOFOLLOW)
-        guard let items = FileManager.default.enumerator(at: url, includingPropertiesForKeys: nil) else { return }
-        for case let item as URL in items {
-            removexattr(item.path, attribute, XATTR_NOFOLLOW)
+        var failed = 0, lastErrno: Int32 = 0
+        func remove(_ item: URL) {
+            // ENOATTR: the item had no quarantine to clear.
+            guard removexattr(item.path, attribute, XATTR_NOFOLLOW) != 0, errno != ENOATTR else { return }
+            failed += 1
+            lastErrno = errno
+        }
+        remove(url)
+        if let items = FileManager.default.enumerator(at: url, includingPropertiesForKeys: nil) {
+            for case let item as URL in items { remove(item) }
+        } else {
+            installLogger.error("event=quarantine-unlisted")
+        }
+        if failed > 0 {
+            installLogger.error("event=quarantine-clear-failed failed=\(failed) errno=\(lastErrno)")
         }
     }
 
@@ -591,7 +637,9 @@ enum CodeSignature {
     static func isDauInputMethod(_ url: URL) -> Bool {
         guard let host = hostTeamID(),
               let identifier = InputMethodBundleFiles.info(at: InputMethodBundleFiles.standardEmbeddedURL)?.bundleID else {
-            installLogger.error("event=signature-no-host-identity")
+            if logOnce.firstTime("signature-no-host-identity") {
+                installLogger.fault("event=signature-no-host-identity")
+            }
             return false
         }
         return isValid(url, requirement: requirementText(identifier: identifier, teamID: host))
@@ -622,9 +670,24 @@ enum CodeSignature {
     static func isValid(_ url: URL, requirement text: String?) -> Bool {
         var code: SecStaticCode?
         var requirement: SecRequirement?
-        guard let text,
-              SecRequirementCreateWithString(text as CFString, [], &requirement) == errSecSuccess, let requirement,
-              SecStaticCodeCreateWithPath(url as CFURL, [], &code) == errSecSuccess, let code else { return false }
+        guard let text else {
+            if logOnce.firstTime("signature-no-requirement") { installLogger.fault("event=signature-no-requirement") }
+            return false
+        }
+        let requirementStatus = SecRequirementCreateWithString(text as CFString, [], &requirement)
+        guard requirementStatus == errSecSuccess, let requirement else {
+            if logOnce.firstTime("signature-requirement-failed") {
+                installLogger.fault("event=signature-requirement-failed status=\(requirementStatus)")
+            }
+            return false
+        }
+        let codeStatus = SecStaticCodeCreateWithPath(url as CFURL, [], &code)
+        guard codeStatus == errSecSuccess, let code else {
+            if logOnce.firstTime("signature-unreadable") {
+                installLogger.error("event=signature-unreadable status=\(codeStatus)")
+            }
+            return false
+        }
         let flags = SecCSFlags(rawValue: SecCSFlags.RawValue(kSecCSCheckAllArchitectures | kSecCSCheckNestedCode | kSecCSStrictValidate))
         let status = SecStaticCodeCheckValidity(code, flags, requirement)
         if status != errSecSuccess {
@@ -637,7 +700,10 @@ enum CodeSignature {
     /// The cdhash of every architecture slice of the bundle at `url` (D37); nil when any of
     /// them cannot be read. Not validated.
     static func codeHashes(of url: URL) -> CodeHashes? {
-        guard let slices = MachOSlices.read(bundle: url), !slices.isEmpty else { return nil }
+        guard let slices = MachOSlices.read(bundle: url), !slices.isEmpty else {
+            logUnreadableHashes(step: "slices")
+            return nil
+        }
         var hashes: CodeHashes = [:]
         for slice in slices {
             // Both the type and the subtype: a file may hold two slices of one type
@@ -648,10 +714,20 @@ enum CodeSignature {
             var info: CFDictionary?
             guard SecStaticCodeCreateWithPathAndAttributes(url as CFURL, [], attributes, &code) == errSecSuccess, let code,
                   SecCodeCopySigningInformation(code, [], &info) == errSecSuccess,
-                  let hash = (info as? [String: Any])?[kSecCodeInfoUnique as String] as? Data, !hash.isEmpty else { return nil }
+                  let hash = (info as? [String: Any])?[kSecCodeInfoUnique as String] as? Data, !hash.isEmpty else {
+                logUnreadableHashes(step: "signing")
+                return nil
+            }
             hashes["\(slice.cpuType)/\(slice.cpuSubtype)"] = hash
         }
         return hashes
+    }
+
+    /// Without hashes the owner copy is never recognised and the installed input method is
+    /// never seen as current (D37). The check runs at every activation of the app.
+    private static func logUnreadableHashes(step: String) {
+        guard logOnce.firstTime("code-hashes-unreadable") else { return }
+        installLogger.error("event=code-hashes-unreadable step=\(step, privacy: .public)")
     }
 
     /// The same slices, each with the same hash; empty is never the same.
@@ -760,8 +836,16 @@ struct ApplicationsOwnerCopy: OwnerCopyCheck {
     func candidates() -> [URL] {
         guard !bundleID.isEmpty else { return [] }
         let fm = FileManager.default
-        for directory in directories {
-            let items = (try? fm.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.isSymbolicLinkKey])) ?? []
+        for (index, directory) in directories.enumerated() {
+            let items: [URL]
+            do {
+                items = try fm.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.isSymbolicLinkKey])
+            } catch {
+                if !LoggedError.isMissingFile(error), logOnce.firstTime("applications-unlisted-\(index)") {
+                    installLogger.error("event=applications-unlisted index=\(index) \(LoggedError.words(error), privacy: .public)")
+                }
+                continue
+            }
             let found = items.filter { item in
                 // The bundle itself, not a link to one elsewhere.
                 item.pathExtension == "app"
@@ -788,10 +872,15 @@ enum SharedData {
     @MainActor
     static func delete() -> Bool {
         guard let suite = SettingsStore.appGroupIdentifier(),
-              let store = SettingsStore.appGroup() else { return false }
+              let store = SettingsStore.appGroup() else {
+            installLogger.fault("event=shared-data-no-app-group")
+            return false
+        }
         store.defaults.removePersistentDomain(forName: suite)
         store.postChange()
-        return store.defaults.data(forKey: SettingsStore.settingsKey) == nil
+        let deleted = store.defaults.data(forKey: SettingsStore.settingsKey) == nil
+        if !deleted { installLogger.error("event=shared-data-not-deleted") }
+        return deleted
     }
 }
 
@@ -959,7 +1048,15 @@ final class SystemSettingsProcess: SystemSettingsControl {
             return (0, 0)
         }
         let fm = FileManager.default
-        let names = (try? fm.contentsOfDirectory(atPath: folder.path)) ?? []
+        let names: [String]
+        do {
+            names = try fm.contentsOfDirectory(atPath: folder.path)
+        } catch {
+            // No folder: System Settings has not cached its Keyboard pane.
+            guard !LoggedError.isMissingFile(error) else { return (0, 0) }
+            installLogger.error("event=settings-cache-unlisted \(LoggedError.words(error), privacy: .public)")
+            return (0, 1)
+        }
         var removed = 0, failed = 0
         for name in names where name.hasPrefix("com.apple.IntlDataCache.le") {
             do {
@@ -967,7 +1064,7 @@ final class SystemSettingsProcess: SystemSettingsControl {
                 removed += 1
             } catch {
                 failed += 1
-                installLogger.error("event=cache-remove-failed name=\(name, privacy: .public) error=\(error.localizedDescription, privacy: .public)")
+                installLogger.error("event=cache-remove-failed name=\(name, privacy: .public) \(LoggedError.words(error), privacy: .public)")
             }
         }
         return (removed, failed)
@@ -1022,7 +1119,7 @@ struct UserInputSourceCaches: InputSourceCaches {
                 data = try Data(contentsOf: index, options: .mappedIfSafe)
             } catch {
                 counts.failed += 1
-                installLogger.error("event=cache-read-failed folder=\(folder.lastPathComponent, privacy: .public) code=\((error as NSError).code)")
+                installLogger.error("event=cache-read-failed folder=\(folder.lastPathComponent, privacy: .private) code=\((error as NSError).code)")
                 continue
             }
             counts.checked += 1
@@ -1053,7 +1150,8 @@ struct UserInputSourceCaches: InputSourceCaches {
         }
     }
 
-    /// Deletes the caches in `folder`, counting what fails. Logs folder and file names only.
+    /// Deletes the caches in `folder`, counting what fails. The folder name is an app's
+    /// bundle ID, so it is logged as private (D8).
     private func removeCacheFiles(in folder: URL, into counts: inout InputSourceCacheCounts) {
         let fm = FileManager.default
         let names: [String]
@@ -1061,7 +1159,7 @@ struct UserInputSourceCaches: InputSourceCaches {
             names = try fm.contentsOfDirectory(atPath: folder.path)
         } catch {
             counts.failed += 1
-            installLogger.error("event=cache-folder-unlisted folder=\(folder.lastPathComponent, privacy: .public) code=\((error as NSError).code)")
+            installLogger.error("event=cache-folder-unlisted folder=\(folder.lastPathComponent, privacy: .private) code=\((error as NSError).code)")
             return
         }
         for name in names where name.hasPrefix(Self.prefix) {
@@ -1070,7 +1168,7 @@ struct UserInputSourceCaches: InputSourceCaches {
                 counts.removed += 1
             } catch {
                 counts.failed += 1
-                installLogger.error("event=cache-remove-failed folder=\(folder.lastPathComponent, privacy: .public) name=\(name, privacy: .public) code=\((error as NSError).code)")
+                installLogger.error("event=cache-remove-failed folder=\(folder.lastPathComponent, privacy: .private) name=\(name, privacy: .public) code=\((error as NSError).code)")
             }
         }
     }

@@ -1,5 +1,6 @@
 import Foundation
 import Sparkle
+import os
 
 /// Starts Sparkle's standard updater at launch, on the official build only (D7).
 ///
@@ -10,7 +11,10 @@ import Sparkle
 enum SparkleUpdater {
     /// The started updater; nil when this build has no feed and key (`UpdaterConfiguration`).
     static func startIfConfigured() -> UpdatesModel? {
-        guard UpdaterConfiguration.isConfiguredForThisApp else { return nil }
+        guard UpdaterConfiguration.isConfiguredForThisApp else {
+            Logger.update.notice("event=updater-off reason=not-configured")
+            return nil
+        }
         // The channel exists before Sparkle starts, so its delegate can always answer.
         let channels = ReleaseChannels(store: DefaultsReleaseChannelStore())
         return UpdatesModel(backend: SparkleUpdaterBackend(channels: channels), channels: channels)
@@ -80,8 +84,20 @@ final class SparkleChannelDelegate: NSObject, SPUUpdaterDelegate {
     /// for the allowed channels in the same pass (SUAppcastDriver.m, 2.10.1).
     func updater(_ updater: SPUUpdater, didFinishLoading appcast: SUAppcast) {
         // Sparkle may go on with a failed signature to report the error later.
-        guard appcast.signingValidationStatus != .failed else { return }
+        guard appcast.signingValidationStatus != .failed else {
+            Logger.update.error("event=appcast-signature-failed")
+            return
+        }
         let items = appcast.items.filter { $0.isMacOsUpdate && !$0.isDeltaUpdate }
         channels.appcastLoaded(itemChannels: items.map(\.channel))
+    }
+
+    /// Every cycle that ends without an update, minus the normal ends: no update found, or
+    /// the user cancelled or postponed the authorisation (SUErrors.h).
+    func updater(_ updater: SPUUpdater, didAbortWithError error: Error) {
+        let ns = error as NSError
+        let normalEnds: [SUError] = [.noUpdateError, .installationCanceledError, .installationAuthorizeLaterError]
+        guard !(ns.domain == SUSparkleErrorDomain && normalEnds.contains { Int($0.rawValue) == ns.code }) else { return }
+        Logger.update.error("event=update-aborted \(LoggedError.words(error), privacy: .public)")
     }
 }

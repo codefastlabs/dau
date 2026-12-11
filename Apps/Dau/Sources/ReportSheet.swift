@@ -1,4 +1,5 @@
 import AppKit
+import os
 import SwiftUI
 import DauShared
 
@@ -134,7 +135,10 @@ struct ReportSheet: View {
     }
 
     private func open() {
-        NSWorkspace.shared.open(report.issueURL())
+        // The URL carries the report text: never logged.
+        if !NSWorkspace.shared.open(report.issueURL()) {
+            Logger.app.error("event=report-open-failed")
+        }
         dismiss()
     }
 }

@@ -30,6 +30,9 @@ final class SettingsModel {
             // Delivered on the main queue (observeChanges default).
             MainActor.assumeIsolated { self?.reload() }
         }
+        if observer == nil {
+            Logger.settings.error("event=settings-observe-refused")
+        }
     }
 
     /// The App Group store; else the app's own defaults, which keep Settings usable though
@@ -38,7 +41,7 @@ final class SettingsModel {
         if let store = SettingsStore.appGroup() {
             return SettingsModel(store: store)
         }
-        Logger.settings.error("No App Group suite; settings stay local to the app")
+        Logger.settings.fault("event=settings-no-app-group")
         return SettingsModel(store: SettingsStore(
             defaults: .standard, suiteName: Bundle.main.bundleIdentifier ?? "Dau"))
     }

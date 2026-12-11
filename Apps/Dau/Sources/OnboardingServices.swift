@@ -1,5 +1,7 @@
 import AppKit
+import os
 import Carbon
+import DauShared
 
 // Services the onboarding (D14) and Settings windows call through protocols, so previews,
 // captures and tests run on fakes.
@@ -343,7 +345,9 @@ final class FakeInputMethodInstaller: InputMethodInstaller {
 @MainActor
 enum OwnerCopyGuide {
     static func openApplicationsFolder() {
-        NSWorkspace.shared.open(ApplicationsOwnerCopy.standardDirectories[0])
+        if !NSWorkspace.shared.open(ApplicationsOwnerCopy.standardDirectories[0]) {
+            Logger.app.error("event=applications-open-failed")
+        }
     }
 
     static func quit() {
@@ -360,6 +364,7 @@ extension InputSourceStatus {
         let filter = [kTISPropertyInputSourceType as String: kTISTypeKeyboardLayout as String,
                       kTISPropertyInputSourceIsSelectCapable as String: true] as CFDictionary
         guard let list = TISCreateInputSourceList(filter, false)?.takeRetainedValue() as? [TISInputSource] else {
+            logEmptySourceList(query: "keyboard-layouts")
             return nil
         }
         func string(_ source: TISInputSource, _ key: CFString) -> String? {
@@ -378,10 +383,17 @@ extension InputSourceStatus {
         }.first
     }
 
+    /// Every user has at least one enabled keyboard layout, so no list at all is a fault.
+    private nonisolated static func logEmptySourceList(query: String) {
+        guard logOnce.firstTime("tis-list-empty-\(query)") else { return }
+        Logger.app.error("event=tis-list-empty query=\(query, privacy: .public)")
+    }
+
     /// Names of enabled Vietnamese input sources that are not Dấu's, for step 2's note.
     nonisolated static func otherVietnameseSourceNames() -> [String] {
         let filter = [kTISPropertyInputSourceIsSelectCapable as String: true] as CFDictionary
         guard let list = TISCreateInputSourceList(filter, false)?.takeRetainedValue() as? [TISInputSource] else {
+            logEmptySourceList(query: "selectable-sources")
             return []
         }
         func string(_ source: TISInputSource, _ key: CFString) -> String? {

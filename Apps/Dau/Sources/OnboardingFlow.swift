@@ -184,7 +184,7 @@ final class OnboardingFlow {
         case .failure(let error):
             problem = .failed
             failureDetail = Self.describe(error)
-            installLogger.error("event=enable-failed error=\(String(describing: error), privacy: .public)")
+            installLogger.error("event=enable-failed \(LoggedError.words(error), privacy: .public)")
         }
         status = installer.status()
         if status.isEnabled { problem = nil }
@@ -210,7 +210,7 @@ final class OnboardingFlow {
         } catch {
             problem = .failed
             failureDetail = Self.describe(error)
-            installLogger.error("event=onboarding-reinstall-failed error=\(String(describing: error), privacy: .public)")
+            installLogger.error("event=onboarding-reinstall-failed \(LoggedError.words(error), privacy: .public)")
         }
         isReinstalling = false
         status = installer.status()
