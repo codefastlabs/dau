@@ -217,7 +217,7 @@ Bước 1 và bước 3 cần chọn Xcode, vì Command Line Tools không có pl
   - (e) Trong `check.txt`, nút "+" của trang Ứng dụng vẽ tròn. Khung trợ năng của nút là khung của mục thanh công cụ, nên hình vẽ đo bằng điểm ảnh.
   - (f) Trong `check.txt`, ở onboarding, cửa sổ không hiện chữ tiêu đề. Tên app, tiêu đề, thẻ và cụm nút nằm ở chỗ của mockup ở mọi bước, trong cả hai giao diện. Thẻ rộng đủ cột hoặc chỉ hụt đúng một thanh cuộn Always khi nội dung cuộn. Một view vắng mặt trong một ảnh là `FAIL`.
   - (g) Trong `check.txt`, mọi ảnh gỡ cài đặt (mỗi alert và mỗi sheet "Bỏ Dấu khỏi nguồn đầu vào", ở cả hai giao diện) không bị cắt.
-  - (h) Trong `check.txt`, sheet "Báo ứng dụng gõ lỗi" (`report/`, với nội dung mẫu của artboard, ở cả hai giao diện) rộng như sheet của System Settings. Mục "Gửi kèm" nằm trọn trong sheet.
+  - (h) Trong `check.txt`, sheet "Báo ứng dụng gõ lỗi" (`report/` theo artboard Report, `report-faults/` theo artboard ReportFaultLog; nội dung mẫu, ở cả hai giao diện) rộng như sheet của System Settings. Mục "Gửi kèm" nằm trọn trong sheet.
   - (i) Trong `check.txt`, trang Cập nhật & hỗ trợ chụp như bản phát hành hiện nó (`updates-release/`, `--capture-updates`), ở hai giai đoạn của artboard "SettingsAbout" (chưa có bản chính thức; đã có và người dùng ở Beta), trong cả hai giao diện. Các điều kiện như sau:
     - Dòng phiên bản là số mẫu "Dấu 0.1.0 (6520)". Không có dòng bộ gõ đã cài (dòng đó thuộc bản phát triển).
     - Thẻ đầu rộng như ở (a).

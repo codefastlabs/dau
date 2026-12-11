@@ -117,6 +117,10 @@
 - [Gỡ cài đặt – bỏ Dấu khỏi nguồn đầu vào](UninstallRemoveSource.png) · [nguồn](src/UninstallRemoveSource.dc.html)
 - [Gỡ cài đặt – xong (trái: gỡ trọn; phải: không chuyển được ứng dụng)](UninstallDone.png) · [nguồn](src/UninstallDone.dc.html)
 
+## Báo ứng dụng gõ lỗi
+
+- [Báo ứng dụng gõ lỗi – có lỗi của Dấu trên máy](ReportFaultLog.png) · [nguồn](src/ReportFaultLog.dc.html)
+
 ## Nhận diện
 
 - [Nhận diện – hướng dẫn thương hiệu](BrandGuide.png) · [nguồn](src/BrandGuide.dc.html)

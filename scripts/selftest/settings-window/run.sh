@@ -192,6 +192,8 @@ capture "uninstall alerts" --capture-uninstall "$out/uninstall"
 # The "Báo ứng dụng gõ lỗi" sheet (D8, mockup "Report") over Cập nhật & hỗ trợ, on the
 # artboard's sample content instead of the running apps; "Mở trên GitHub" is never pressed.
 capture "problem report sheet" --capture-report "$out/report"
+# The same sheet with "Lỗi của Dấu trên máy này" on sample lines (mockup "ReportFaultLog").
+capture "problem report sheet, Dấu errors" --capture-report "$out/report-faults" --report-faults
 # Cập nhật & hỗ trợ as an official build shows it (D7, D25; mockup "SettingsAbout", both
 # stages of "Kênh phát hành"), on a fake updater and sample version 0.1.0 (6520): Sparkle
 # itself is tested only with real official builds.

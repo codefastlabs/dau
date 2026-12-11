@@ -231,6 +231,14 @@
       "x": 2940,
       "y": 4780
     },
+    "ReportFaultLog.dc.html": {
+      "h": 960,
+      "page": "settings",
+      "title": "Báo ứng dụng gõ lỗi – có lỗi của Dấu trên máy",
+      "w": 760,
+      "x": 3780,
+      "y": 4780
+    },
     "SettingsAbout.dc.html": {
       "h": 760,
       "is_interactive": true,
@@ -848,7 +856,7 @@
     },
     "settingsUninstall": {
       "kind": "title1",
-      "maxW": 3700,
+      "maxW": 4540,
       "page": "settings",
       "text": "Gỡ cài đặt và báo lỗi",
       "w": 240,
@@ -905,6 +913,7 @@
     "UninstallRemoveSource.dc.html",
     "UninstallDone.dc.html",
     "Report.dc.html",
+    "ReportFaultLog.dc.html",
     "Main.dc.html",
     "TypingStates.dc.html",
     "BrandGuide.dc.html",

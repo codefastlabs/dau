@@ -264,7 +264,9 @@ enum DebugCapture {
     // MARK: Problem report sheet
 
     /// `--capture-report <dir>`: the "Report a Typing Problem" sheet filled with
-    /// `reportSample`, never the user's apps (`report-<mode>.png`). Nothing is sent.
+    /// `reportSample`, never the user's apps (`report-<mode>.png`). Nothing is sent. With
+    /// `--report-faults` too, "Dấu’s Errors on This Mac" shows `reportDiagnosticsSample`
+    /// (`report-faults-<mode>.png`); without it the section stays hidden.
     static let reportDirectory: URL? = {
         let args = CommandLine.arguments
         guard let i = args.firstIndex(of: "--capture-report"), i + 1 < args.count else { return nil }
@@ -275,6 +277,31 @@ enum DebugCapture {
     static let reportSample = (app: ReportedApp(bundleID: "com.google.Chrome", name: "Google Chrome", version: "131.0"),
                                website: "docs.google.com", example: "tieengs Vieetj")
 
+    /// The artboard ReportFaultLog's three log lines and one crash, on 10/12 and 09/12 of
+    /// this year; nil without `--report-faults`.
+    static let reportDiagnosticsSample: ReportDiagnostics? = {
+        guard CommandLine.arguments.contains("--report-faults") else { return nil }
+        let calendar = Calendar.current
+        let year = calendar.component(.year, from: Date())
+        func date(_ day: Int, _ month: Int, _ hour: Int, _ minute: Int) -> Date {
+            calendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour, minute: minute)) ?? Date()
+        }
+        let prefix = "com.codefastlabs.dau"
+        let inputMethod = prefix + ".inputmethod.Dau"
+        var sample = ReportDiagnostics()
+        sample.subsystemPrefix = prefix
+        sample.faults = [
+            FaultLogEntry(date: date(10, 12, 14, 2), level: .fault, subsystem: inputMethod, category: "menu",
+                          message: "event=off-main site=menu"),
+            FaultLogEntry(date: date(10, 12, 14, 2), level: .error, subsystem: inputMethod, category: "menu",
+                          message: "event=menu-nil main=0"),
+            FaultLogEntry(date: date(9, 12, 9, 15), level: .error, subsystem: prefix, category: "install",
+                          message: "event=install-copy-failed code=513"),
+        ]
+        sample.crashes = [InputMethodCrash(date: date(10, 12, 14, 2), exceptionType: "EXC_CRASH", signal: "SIGSEGV")]
+        return sample
+    }()
+
     static func startReport() {
         guard let directory = reportDirectory else { return }
         NSApp.setActivationPolicy(.accessory)
@@ -283,19 +310,20 @@ enum DebugCapture {
             let window = await window("Settings window") { $0.sheetParent == nil }
             placeForCapture(window, size: SettingsScene.defaultSize)
             var report: [String: [String: [Double]]] = [:]
-            for (mode, name) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
-                await applyAppearance(name, to: window)
+            let name = reportDiagnosticsSample == nil ? "report" : "report-faults"
+            for (mode, appearance) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
+                await applyAppearance(appearance, to: window)
                 window.makeKeyAndOrderFront(nil)
                 // The sheet opens with the page (`UpdatesSupportView`).
                 require(await poll { window.attachedSheet != nil }, "report sheet")
                 guard let sheet = window.attachedSheet else { print("no report sheet"); exit(1) }
-                await captureSettled(sheet, to: directory.appendingPathComponent("report-\(mode).png"),
+                await captureSettled(sheet, to: directory.appendingPathComponent("\(name)-\(mode).png"),
                                      background: .windowBackgroundColor, "report sheet \(mode)")
                 var shot = ["sheet": [0, 0, Double(sheet.frame.width), Double(sheet.frame.height)]]
                 if let footer = frames["reportIncluded"] {
                     shot["reportIncluded"] = [footer.minX, footer.minY, footer.width, footer.height].map(Double.init)
                 }
-                report["report-\(mode)"] = shot
+                report["\(name)-\(mode)"] = shot
             }
             if let data = try? JSONSerialization.data(withJSONObject: report, options: [.sortedKeys, .prettyPrinted]) {
                 try? data.write(to: directory.appendingPathComponent("frames.json"))

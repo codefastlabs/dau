@@ -184,13 +184,16 @@ Artboard: [Cập nhật & hỗ trợ](../canvas/SettingsAbout.png).
 
 #### Báo ứng dụng gõ lỗi
 
-Artboard: [Báo ứng dụng gõ lỗi](../canvas/Report.png).
+Artboard: [Báo ứng dụng gõ lỗi](../canvas/Report.png), [có lỗi của Dấu trên máy](../canvas/ReportFaultLog.png).
 
 - Người dùng chỉ báo lỗi qua GitHub issue điền sẵn (D8). Nút "Mở trên GitHub" mở trang issue mới của repo trong trình duyệt; người dùng đọc lại rồi tự gửi ở đó. Dấu không tự gửi gì (N2) và không có đường báo lỗi qua email.
-- URL chỉ mang những gì sheet hiện: bốn trường và các mục "Gửi kèm". Mẫu issue nằm ở `.github/ISSUE_TEMPLATE/typing-problem.yml`. Mỗi trường điền theo `id` của nó.
+- URL chỉ mang những gì sheet hiện: bốn trường, các mục "Gửi kèm" và các hàng đang bật của mục "Lỗi của Dấu trên máy này". Mẫu issue nằm ở `.github/ISSUE_TEMPLATE/typing-problem.yml`. Mỗi trường điền theo `id` của nó.
 - Trường "Ứng dụng" tự chọn ứng dụng người dùng vừa dùng ngay trước Dấu. Danh sách gồm các ứng dụng đang chạy, cộng với ứng dụng vừa dùng nếu nó đã thoát. Dấu chỉ giữ ứng dụng đó trong bộ nhớ cho sheet, không lưu và không ghi nhật ký (D8).
 - Trường "Trang web" không bắt buộc, vì Dấu không đọc được trang đang mở trong trình duyệt nếu không xin quyền (N4).
 - Mục "Gửi kèm" gồm phiên bản macOS, dòng phiên bản kèm commit (D25: "Dấu 0.1.0 (6520, a1b2c3d)"), kiểu gõ, quy tắc gạch chân của ứng dụng đã chọn (D5, D13) và phiên bản của ứng dụng đó; nếu không đọc được phiên bản thì bỏ mục này (N5). Ô "Ví dụ đã gõ" có được gửi, nên sheet không hứa "không gửi chữ đã gõ".
+- Mục "Lỗi của Dấu trên máy này" chỉ hiện khi Dấu tìm thấy lỗi của chính nó trong 7 ngày qua. Dấu đọc khi sheet mở, ngoài luồng chính (`ReportDiagnostics`). Mỗi hàng có một checkbox bật sẵn; hàng đang bật thành trường `dau-faults` hay `dau-crashes` của issue.
+  - Hàng "Nhật ký lỗi của Dấu" gồm các dòng lỗi và dòng fault của app chủ và bộ gõ (`FaultLogReader`, D8). Danh sách mở sẵn và là đúng chữ sẽ gửi: 20 dòng mới nhất, thêm dòng "+N dòng cũ hơn" khi bớt. Tài khoản không phải admin không mở được kho nhật ký, nên hàng này không hiện và sheet không báo lỗi.
+  - Hàng "Bộ gõ thoát đột ngột" đọc các file `DauInputMethod-*.ips` trong `~/Library/Logs/DiagnosticReports` có giờ sửa trong 7 ngày qua (`InputMethodCrash`). Dấu chỉ đọc giờ ở dòng đầu, loại lỗi và tín hiệu. Issue nhận đúng dòng phụ đang hiện, không nhận file.
 - Ô gợi ý ở đầu sheet là đường lui của D37 cho ứng dụng không chọn được Dấu: người dùng đăng xuất một lần. Tên mục menu trong ô là tên của macOS (D38).
 
 #### Bản phát triển

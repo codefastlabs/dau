@@ -229,7 +229,8 @@ struct IssueFormTests {
             return line.dropFirst(3).trimmingCharacters(in: .whitespaces)
         })
         let report = ProblemReport(app: "A", website: "w", kind: .other, example: "e", macOS: "m",
-                                   dauVersion: "d", typingMethod: "t", underline: "u", appVersion: "1")
+                                   dauVersion: "d", typingMethod: "t", underline: "u", appVersion: "1",
+                                   dauFaults: "f", inputMethodCrashes: "c")
         for field in report.fields {
             #expect(ids.contains(field.id), "\(field.id)")
         }

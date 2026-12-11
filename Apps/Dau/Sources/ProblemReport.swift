@@ -38,6 +38,11 @@ struct ProblemReport: Equatable {
     var underline: String
     /// The chosen app's version, when its bundle has one (N5).
     var appVersion: String?
+    // "Dấu’s Errors on This Mac", each when its checkbox is on (`ReportDiagnostics`):
+    /// `ReportDiagnostics.logText`.
+    var dauFaults: String?
+    /// `ReportDiagnostics.crashText`.
+    var inputMethodCrashes: String?
 
     /// Where the issue is filed, and the issue form it opens
     /// (.github/ISSUE_TEMPLATE/typing-problem.yml).
@@ -68,6 +73,8 @@ struct ProblemReport: Equatable {
             ("macos", macOS),
             ("dau-version", dauVersion),
             ("settings", "\(typingMethod) · \(underline)"),
+            ("dau-faults", dauFaults),
+            ("dau-crashes", inputMethodCrashes),
         ]
         return all.compactMap { id, value in
             guard let value, !value.isEmpty else { return nil }

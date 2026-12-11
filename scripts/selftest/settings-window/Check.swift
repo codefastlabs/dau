@@ -23,7 +23,8 @@
 //       disappears).
 //   (g) uninstall/ (Dau --capture-uninstall): both alerts and both sheets of "Bỏ Dấu khỏi nguồn
 //       đầu vào" in both appearances, not cut.
-//   (h) report/ (Dau --capture-report): the "Báo ứng dụng gõ lỗi" sheet in both appearances,
+//   (h) report/ and report-faults/ (Dau --capture-report, the second with --report-faults): the
+//       "Báo ứng dụng gõ lỗi" sheet in both appearances,
 //       Reference.reportSheetWidth wide, its "Gửi kèm" footer inside the sheet.
 //   (i) updates-release/ (Dau --capture-updates): Cập nhật & hỗ trợ as an official build shows it, on
 //       a fake updater, for both stages of the SettingsAbout artboard in both appearances (the
@@ -293,10 +294,11 @@ for key in ["confirm", "done", "done-left-behind", "remove", "remove-hint"].flat
 
 // MARK: - Problem report sheet (h)
 
-let reportDir = root.appendingPathComponent("report")
+for name in ["report", "report-faults"] {
+let reportDir = root.appendingPathComponent(name)
 let reportShots = loadFrames(reportDir)?.shots
-for key in ["light", "dark"].map({ "report-\($0)" }) {
-    let at = "report/\(key)"
+for key in ["light", "dark"].map({ "\(name)-\($0)" }) {
+    let at = "\(name)/\(key)"
     guard let sheet = reportShots?[key]?["sheet"], image(reportDir.appendingPathComponent("\(key).png")) != nil else {
         harness(at, "(h)", "no capture (see the capture step in run.sh's output)")
         continue
@@ -309,6 +311,7 @@ for key in ["light", "dark"].map({ "report-\($0)" }) {
     }
     record(at, "(h) \"Gửi kèm\" inside the sheet", expected: "bottom ≤ \(fmt(sheet.height))",
            got: "bottom \(fmt(footer.maxY))", ok: footer.height > 0 && footer.maxY <= sheet.height)
+}
 }
 
 // MARK: - Updates page of an official build (i)

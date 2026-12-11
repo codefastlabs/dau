@@ -86,6 +86,93 @@
         }
       }
     },
+    "%lld lines in the last 7 days" : {
+      "comment" : "Problem report sheet, under “Dấu’s Error Log”. %lld = error lines in Dấu’s log.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld line in the last 7 days"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld lines in the last 7 days"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld dòng trong 7 ngày qua"
+          }
+        }
+      }
+    },
+    "%lld times, last on %@" : {
+      "comment" : "Problem report sheet, under “Input Method Quit Unexpectedly”. %lld = crashes in the last 7 days, %@ = date and time of the newest.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Once, on %2$@"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld times, last on %@"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld lần, %@"
+          }
+        }
+      }
+    },
+    "+%lld older lines" : {
+      "comment" : "Problem report sheet, end of Dấu’s error log. %lld = lines left out.",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "+%lld older line"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "+%lld older lines"
+                }
+              }
+            }
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "+%lld dòng cũ hơn"
+          }
+        }
+      }
+    },
     "2 options, 1 on" : {
       "comment" : "Summary of the collapsed Advanced group: one of the two options is on.",
       "localizations" : {
@@ -1276,6 +1363,38 @@
         }
       }
     },
+    "Dấu’s Error Log" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dấu’s Error Log"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhật ký lỗi của Dấu"
+          }
+        }
+      }
+    },
+    "Dấu’s Errors on This Mac" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dấu’s Errors on This Mac"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lỗi của Dấu trên máy này"
+          }
+        }
+      }
+    },
     "Dấu’s input method and app were moved to %@." : {
       "comment" : "Uninstall result. %@ = Trash, macOS's own name (D38).",
       "localizations" : {
@@ -1633,6 +1752,23 @@
         }
       }
     },
+    "input method" : {
+      "comment" : "Problem report sheet, Dấu’s error log: the line came from the input method.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "input method"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bộ gõ"
+          }
+        }
+      }
+    },
     "Input method not installed" : {
       "comment" : "Updates & Support header card on a development build (D25): no input method in ~/Library/Input Methods.",
       "localizations" : {
@@ -1646,6 +1782,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chưa cài bộ gõ"
+          }
+        }
+      }
+    },
+    "Input Method Quit Unexpectedly" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Input Method Quit Unexpectedly"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bộ gõ thoát đột ngột"
           }
         }
       }
@@ -2619,6 +2771,23 @@
         }
       }
     },
+    "Show" : {
+      "comment" : "Problem report sheet: reveals the lines of Dấu’s error log.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Xem"
+          }
+        }
+      }
+    },
     "Show in Finder" : {
       "comment" : "Button of the uninstall result alert when the app could not move itself to the Trash: reveals Dấu.app in Finder, then quits.",
       "localizations" : {
@@ -3057,6 +3226,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Chữ ký của bộ gõ không hợp lệ hoặc không cùng nhà phát triển với ứng dụng."
+          }
+        }
+      }
+    },
+    "The log has only Dấu’s event names and error codes, not what you type or the apps you use." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The log has only Dấu’s event names and error codes, not what you type or the apps you use."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nhật ký chỉ có tên sự kiện và mã lỗi của Dấu, không có chữ bạn gõ hay ứng dụng bạn dùng."
           }
         }
       }
