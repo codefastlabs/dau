@@ -37,6 +37,7 @@
 
 ## Ứng dụng
 
+- [Ứng dụng – đang chọn một quy tắc](SettingsAppsSelected.png) · [nguồn](src/SettingsAppsSelected.dc.html)
 - [Ứng dụng – chưa có quy tắc riêng](SettingsAppsEmpty.png) · [nguồn](src/SettingsAppsEmpty.dc.html)
 - [Ứng dụng – thêm quy tắc](SettingsAppsAdd.png) · [nguồn](src/SettingsAppsAdd.dc.html)
 - [Ứng dụng – thêm quy tắc, chưa chọn](SettingsAppsAddEmpty.png) · [nguồn](src/SettingsAppsAddEmpty.dc.html)

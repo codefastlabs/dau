@@ -114,6 +114,10 @@ Sheet mở bằng AXPress trên nút của pane, đóng bằng "Xong"/"Huỷ".
 
 Không gặp hàng nào hiện icon ứng dụng 28 hay 48.
 
+### Thanh + / − của danh sách trong thẻ
+
+Đo ngày 11/12/2026 ở Quyền riêng tư & Bảo mật › Trợ năng, bằng Accessibility API và ảnh chụp thẻ. Thanh nằm trong thẻ, dưới hàng cuối, cách hàng đó một vạch kẻ chạy ngang cả thẻ, và cao 24. Glyph + và − cỡ 10 × 10, tâm ở mép thẻ + 12 và + 37. Giữa hai nút có một vạch dọc cao khoảng 14, ở mép thẻ + 24,5. Nút − mờ khi chưa chọn hàng nào. Ở pane Ghi màn hình và âm thanh hệ thống (cùng mục), hàng đang chọn tô màu chọn phủ kín bề ngang thẻ, góc vuông, sát thanh + / −.
+
 ### Không có hàng mở/thu
 
 Rà bằng Accessibility API ở các pane Wi-Fi, Mạng, Bàn phím, Bàn di chuột, Chia sẻ, Desktop & Dock, Thanh menu, Màn hình khoá, Màn hình, Spotlight, Trợ năng, Âm thanh, Pin: không pane nào có hàng mở/thu (`AXDisclosureTriangle` hay nút chevron xoay). Tuỳ chọn nâng cao nằm ở một trong ba chỗ:
@@ -163,6 +167,7 @@ Cửa sổ Cài đặt của Dấu dùng số của System Settings ở mọi ch
 | Khoảng icon ứng dụng → chữ | 9–10 | 8 (`HStack` mặc định) | thông số mặc định |
 | Sheet thêm quy tắc (`AddAppRuleSheet`) | không có tiêu đề | hàng đầu: tiêu đề trái, `NSSearchField` phải (183 × 24, cách mép trên và phải 20, cỡ của `searchable` trong sheet); danh sách trong `GroupBox`; `Form(.grouped)` chỉ có thẻ "Khi đang gõ"; thanh nút | mockup có tiêu đề; `searchable` không cho tiêu đề cùng hàng; `List` trong Form không cuộn |
 | Chiều cao thẻ danh sách trong sheet | không có số tương ứng | 188, theo mockup | không có số chuẩn để thay |
+| Hàng đang chọn trong "Quy tắc riêng" | phần tô phủ kín bề ngang thẻ, góc vuông | phần tô cách mép hàng 4 ở cả bốn phía, bo góc 7 (`AppRuleRow`) | phần tô không dính vào mép thẻ và thanh + / − (artboard "Ứng dụng – đang chọn một quy tắc") |
 
 Chỗ Dấu khớp mà dễ hỏi:
 - Cửa sổ mặc định 740 × 560, rộng cố định 740, cao đổi được (`SettingsScene`). Sidebar 232 cố định (`SettingsSplitViewController`).

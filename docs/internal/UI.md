@@ -146,9 +146,12 @@ Artboard: [Thông minh](../canvas/SettingsSmart.png), [mở "Nâng cao"](../canv
 
 ### Ứng dụng
 
-Artboard: [Ứng dụng](../canvas/SettingsApps.png), [chưa có quy tắc riêng](../canvas/SettingsAppsEmpty.png).
+Artboard: [Ứng dụng](../canvas/SettingsApps.png), [đang chọn một quy tắc](../canvas/SettingsAppsSelected.png), [chưa có quy tắc riêng](../canvas/SettingsAppsEmpty.png).
 
-- Mục "Quy tắc riêng" chỉ chứa các quy tắc đã lưu. Đặt một quy tắc về "Không gạch chân" vẫn giữ quy tắc đó. Khi người dùng xoá quy tắc (bằng menu chuột phải hoặc phím Delete), ứng dụng đó trở lại mục "Đề xuất".
+- Mục "Quy tắc riêng" chỉ chứa các quy tắc đã lưu. Đặt một quy tắc về "Không gạch chân" vẫn giữ quy tắc đó. Khi người dùng xoá quy tắc, ứng dụng đó trở lại mục "Đề xuất".
+- Thẻ "Quy tắc riêng" kết thúc bằng thanh nút + và −, ngăn nhau bằng một vạch dọc, như danh sách ứng dụng trong Quyền riêng tư & Bảo mật › Trợ năng của System Settings. Thanh luôn hiện, kể cả khi chưa có quy tắc. Nút + mở sheet thêm quy tắc. Nút − xoá quy tắc đang chọn và chỉ bật khi có một quy tắc được chọn.
+  - Bấm vào một hàng thì hàng đó được chọn và tô bằng màu chọn của hệ thống, không vẽ vòng tiêu điểm. Mỗi lần chỉ chọn một hàng. Quy tắc đang chọn bị xoá hoặc bị ô tìm ẩn đi thì không còn hàng nào được chọn.
+  - Ngoài nút −, người dùng còn xoá được quy tắc bằng menu chuột phải hoặc phím Delete khi hàng đang được chọn.
 - Mục "Đề xuất" chỉ hiện khi có ứng dụng trong danh sách tương thích (cờ `suggestUnderline`) đã được cài mà chưa có quy tắc.
   - Quy tắc chỉ lưu khi người dùng bấm "Bật gạch chân"; quy tắc đó có nguồn là đề xuất và giữ nhãn "Đề xuất". Trước khi bấm, Dấu không lưu gì (D13 (Gạch chân là đường lui cuối cùng)).
   - Dòng phụ giống nhau ở mọi hàng. Ghi chú trong danh sách tương thích dành cho người bảo trì và không hiện lên giao diện (N5).

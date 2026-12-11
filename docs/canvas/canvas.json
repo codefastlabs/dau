@@ -40,7 +40,7 @@
       "title": "Xác nhận quay về / gỡ cài đặt",
       "w": 900,
       "x": 0,
-      "y": 4780
+      "y": 5640
     },
     "ContributeChristmas.dc.html": {
       "expand": "fill",
@@ -229,7 +229,7 @@
       "title": "Báo ứng dụng gõ lỗi",
       "w": 760,
       "x": 2940,
-      "y": 4780
+      "y": 5640
     },
     "ReportFaultLog.dc.html": {
       "h": 960,
@@ -237,7 +237,7 @@
       "title": "Báo ứng dụng gõ lỗi – có lỗi của Dấu trên máy",
       "w": 760,
       "x": 3780,
-      "y": 4780
+      "y": 5640
     },
     "SettingsAbout.dc.html": {
       "h": 760,
@@ -279,7 +279,7 @@
       "title": "Ứng dụng – thêm quy tắc",
       "w": 900,
       "x": 1960,
-      "y": 1740
+      "y": 2600
     },
     "SettingsAppsAddEmpty.dc.html": {
       "h": 740,
@@ -287,7 +287,7 @@
       "title": "Ứng dụng – thêm quy tắc, chưa chọn",
       "w": 900,
       "x": 1960,
-      "y": 2600
+      "y": 3460
     },
     "SettingsAppsEmpty.dc.html": {
       "h": 740,
@@ -295,7 +295,7 @@
       "title": "Ứng dụng – chưa có quy tắc riêng",
       "w": 900,
       "x": 1960,
-      "y": 880
+      "y": 1740
     },
     "SettingsBannerStates.dc.html": {
       "h": 560,
@@ -303,7 +303,7 @@
       "title": "Banner “Dấu chưa được bật” – sau khi bấm Bật lại",
       "w": 760,
       "x": 980,
-      "y": 3720
+      "y": 4580
     },
     "SettingsDark.dc.html": {
       "h": 680,
@@ -311,7 +311,7 @@
       "title": "Trạng thái – chế độ tối",
       "w": 900,
       "x": 2940,
-      "y": 3720
+      "y": 4580
     },
     "SettingsNotEnabled.dc.html": {
       "h": 680,
@@ -319,7 +319,7 @@
       "title": "Trạng thái – Dấu chưa được bật",
       "w": 900,
       "x": 0,
-      "y": 3720
+      "y": 4580
     },
     "SettingsSearchEmpty.dc.html": {
       "h": 680,
@@ -327,7 +327,7 @@
       "title": "Cài đặt – tìm không có kết quả",
       "w": 900,
       "x": 3920,
-      "y": 3720
+      "y": 4580
     },
     "SettingsSmart.dc.html": {
       "h": 680,
@@ -352,7 +352,7 @@
       "title": "Trạng thái – bộ gõ trên máy đã bị thay",
       "w": 900,
       "x": 1960,
-      "y": 3720
+      "y": 4580
     },
     "SettingsTyping.dc.html": {
       "h": 680,
@@ -377,7 +377,7 @@
       "title": "Gỡ cài đặt – xong (trái: gỡ trọn; phải: không chuyển được ứng dụng)",
       "w": 900,
       "x": 1960,
-      "y": 4780
+      "y": 5640
     },
     "UninstallRemoveSource.dc.html": {
       "h": 560,
@@ -385,7 +385,7 @@
       "title": "Gỡ cài đặt – bỏ Dấu khỏi nguồn đầu vào",
       "w": 900,
       "x": 980,
-      "y": 4780
+      "y": 5640
     },
     "WebsiteContribute.dc.html": {
       "expand": "fill",
@@ -780,6 +780,14 @@
       "w": 1280,
       "x": 4980,
       "y": 10270
+    },
+    "SettingsAppsSelected.dc.html": {
+      "h": 740,
+      "page": "settings",
+      "title": "Ứng dụng – đang chọn một quy tắc",
+      "w": 900,
+      "x": 1960,
+      "y": 880
     }
   },
   "createdOnFiles": {
@@ -852,7 +860,7 @@
       "text": "Trạng thái chung của cửa sổ",
       "w": 240,
       "x": 0,
-      "y": 3460
+      "y": 4320
     },
     "settingsUninstall": {
       "kind": "title1",
@@ -861,7 +869,7 @@
       "text": "Gỡ cài đặt và báo lỗi",
       "w": 240,
       "x": 0,
-      "y": 4520
+      "y": 5380
     },
     "row404": {
       "kind": "title1",
@@ -898,6 +906,7 @@
     "SettingsSmart.dc.html",
     "SettingsSmartAdvanced.dc.html",
     "SettingsApps.dc.html",
+    "SettingsAppsSelected.dc.html",
     "SettingsAppsEmpty.dc.html",
     "SettingsAppsAdd.dc.html",
     "SettingsAppsAddEmpty.dc.html",

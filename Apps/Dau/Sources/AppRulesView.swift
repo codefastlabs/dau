@@ -9,6 +9,7 @@ struct AppRulesView: View {
     @State private var query = ""
     @State private var isAdding = false
     @State private var installedSuggestions = AppDirectory.installedSuggestions(in: .empty)
+    @State private var selectedRule: String?
     @FocusState private var focusedRule: String?
 
     /// Installed suggested apps without a stored rule.
@@ -29,29 +30,35 @@ struct AppRulesView: View {
         let rules = model.settings.appRules
         let visibleRules = matching(rules)
         let visibleSuggestions = matching(suggestions)
-        SettingsPage(search: $query, searchPrompt: Text("Search apps"),
-                     add: HeaderAdd(label: String(localized: "Add App"), action: { isAdding = true })) {
+        let selected = AppRuleSelection.kept(selectedRule, among: visibleRules)
+        let bar = ListEditBar(add: { isAdding = true }, remove: selected.map { id in { remove(id) } })
+        SettingsPage(search: $query, searchPrompt: Text("Search apps")) {
             Section(header: Text("App rules")) {
                 if rules.isEmpty {
                     Text("No app rules yet. Click + to add one.")
                         .layoutProbe("firstRow")
+                        .listEditBar(bar)
                 } else if visibleRules.isEmpty {
                     Text("No matching apps.")
                         .layoutProbe("firstRow")
+                        .listEditBar(bar)
                 } else {
                     ForEach(visibleRules) { rule in
-                        AppRuleRow(rule: rule)
+                        AppRuleRow(rule: rule, isSelected: rule.bundleID == selected,
+                                   hasFocus: rule.bundleID == focusedRule)
                             .layoutProbe(rule.id == visibleRules.first?.id ? "firstRow" : "ruleRow-\(rule.bundleID)")
                             .focusable()
+                            .focusEffectDisabled()
                             .focused($focusedRule, equals: rule.bundleID)
                             .onTapGesture { focusedRule = rule.bundleID }
-                            .onDeleteCommand { remove(rule) }
+                            .onDeleteCommand { remove(rule.bundleID) }
                             .contextMenu {
-                                Button("Remove Rule", role: .destructive) { remove(rule) }
+                                Button("Remove Rule", role: .destructive) { remove(rule.bundleID) }
                             }
                             .accessibilityActions {
-                                Button("Remove Rule") { remove(rule) }
+                                Button("Remove Rule") { remove(rule.bundleID) }
                             }
+                            .listEditBar(rule.id == visibleRules.last?.id ? bar : nil)
                     }
                 }
             }
@@ -77,22 +84,47 @@ struct AppRulesView: View {
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             installedSuggestions = AppDirectory.installedSuggestions(in: model.compatibility)
         }
+        .onChange(of: focusedRule) { _, focused in
+            if let focused { selectedRule = focused }
+        }
+        .onChange(of: visibleRules.map(\.bundleID)) {
+            selectedRule = AppRuleSelection.kept(selectedRule, among: visibleRules)
+        }
         .sheet(isPresented: $isAdding) {
             AddAppRuleSheet()
         }
     }
 
-    private func remove(_ rule: AppRule) {
-        model.settings.removeRule(for: rule.bundleID)
-        if focusedRule == rule.bundleID { focusedRule = nil }
+    private func remove(_ bundleID: String) {
+        model.settings.removeRule(for: bundleID)
+        if selectedRule == bundleID { selectedRule = nil }
+        if focusedRule == bundleID { focusedRule = nil }
     }
 }
 
-/// One stored rule with its underline popup (D5); removed with the context menu or the
-/// Delete key while focused.
+/// The selected rule of the "App rules" list: one at a time, and none once the rule is
+/// removed or the search hides it, so "−" never removes a rule the list does not show.
+enum AppRuleSelection {
+    static func kept(_ selected: String?, among visible: [AppRule]) -> String? {
+        guard let selected, visible.contains(where: { $0.bundleID == selected }) else { return nil }
+        return selected
+    }
+}
+
+/// One stored rule with its underline popup (D5); selected by a click, removed with "−",
+/// the context menu or the Delete key.
+///
+/// The row draws its own selection fill in the system's selection colors (accent while it
+/// has the focus in the active window): a grouped `Form` draws no `listRowBackground`
+/// (macOS 27.2), and a `List(selection:)` would put a second scroll view in the page.
 struct AppRuleRow: View {
     @Environment(SettingsModel.self) private var model
+    @Environment(\.controlActiveState) private var activeState
     let rule: AppRule
+    var isSelected = false
+    var hasFocus = false
+
+    private var emphasized: Bool { isSelected && hasFocus && activeState != .inactive }
 
     var body: some View {
         let name = AppDirectory.name(for: rule)
@@ -116,11 +148,96 @@ struct AppRuleRow: View {
                 }
             }
         }
+        .foregroundStyle(emphasized ? Color(nsColor: .alternateSelectedControlTextColor) : .primary)
+        .environment(\.backgroundProminence, emphasized ? .increased : .standard)
+        .background {
+            if isSelected {
+                RoundedRectangle(cornerRadius: Self.selectionCornerRadius, style: .continuous)
+                    .fill(Color(nsColor: emphasized ? .selectedContentBackgroundColor
+                                                    : .unemphasizedSelectedContentBackgroundColor))
+                    .padding(Self.selectionOutset)
+            }
+        }
         .contentShape(Rectangle())
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: name))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
+    /// The fill covers the row's inset but stops 4 pt short of the row's edges on every
+    /// side, as the "SettingsAppsSelected" artboard draws it.
+    static let selectionOutset: CGFloat = 4 - FormRowInset.value
+    static let selectionCornerRadius: CGFloat = 7
+}
+
+/// "+" and "−" at the bottom of the "App rules" card, as System Settings' lists in a card
+/// (Privacy & Security › Accessibility). "−" is off while no rule is selected.
+struct ListEditBar: View {
+    let add: () -> Void
+    let remove: (() -> Void)?
+
+    var body: some View {
+        HStack(spacing: 0) {
+            glyphButton("plus", label: Text("Add App"), action: add)
+                .overlay(alignment: .trailing) {
+                    // Drawn over the "+" edge so the "−" keeps its place.
+                    Rectangle()
+                        .fill(Color(nsColor: .separatorColor))
+                        .frame(width: 1, height: Self.dividerHeight)
+                        .accessibilityHidden(true)
+                }
+            glyphButton("minus", label: Text("Remove Rule"), action: remove ?? {})
+                .disabled(remove == nil)
+            Spacer(minLength: 0)
+        }
+        .frame(height: Self.height)
+    }
+
+    /// System Settings' bar metrics (docs/internal/research/SystemSettingsReference.md).
+    static let height: CGFloat = 24
+    static let buttonWidth: CGFloat = 25
+    static let dividerHeight: CGFloat = 14
+
+    private func glyphButton(_ symbol: String, label: Text, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 12))
+                .frame(width: Self.buttonWidth, height: Self.height)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel(label)
+        .help(label)
+    }
+}
+
+/// The grouped `Form`'s row inset on every side (macOS 27.2).
+enum FormRowInset {
+    static let value: CGFloat = 10
+}
+
+extension View {
+    /// Puts `bar` under this row, across the card, ending at the card's bottom edge.
+    ///
+    /// The bar rides inside the last row: a grouped `Form` ignores `listRowInsets` and keeps
+    /// rows taller than the bar, so the bar reaches out by the row's inset instead.
+    @ViewBuilder
+    func listEditBar(_ bar: ListEditBar?) -> some View {
+        if let bar {
+            VStack(alignment: .leading, spacing: 0) {
+                padding(.bottom, FormRowInset.value)
+                VStack(spacing: 0) {
+                    Divider()
+                    bar
+                }
+                .padding(.horizontal, -FormRowInset.value)
+                .layoutProbe("ruleBar")
+            }
+            .padding(.bottom, -FormRowInset.value)
+        } else {
+            self
+        }
+    }
 }
 
 extension AppRuleRow {

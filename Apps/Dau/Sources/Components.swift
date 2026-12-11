@@ -24,25 +24,16 @@ extension NSAppearance {
     var isDark: Bool { bestMatch(from: [.aqua, .darkAqua]) == .darkAqua }
 }
 
-/// The "+" of the Apps page: a toolbar button beside the page's search field.
-struct HeaderAdd {
-    var label: String
-    var action: () -> Void
-}
-
 /// A Settings page: a grouped `Form` with System Settings' metrics (D9), after the banners.
-/// `search` and `add` are the Apps page's toolbar search field and "+".
+/// `search` is the Apps page's toolbar search field.
 struct SettingsPage<Content: View>: View {
     var search: Binding<String>?
     var searchPrompt: Text?
-    var add: HeaderAdd?
     @ViewBuilder var content: Content
 
-    init(search: Binding<String>? = nil, searchPrompt: Text? = nil,
-         add: HeaderAdd? = nil, @ViewBuilder content: () -> Content) {
+    init(search: Binding<String>? = nil, searchPrompt: Text? = nil, @ViewBuilder content: () -> Content) {
         self.search = search
         self.searchPrompt = searchPrompt
-        self.add = add
         self.content = content()
     }
 
@@ -54,7 +45,7 @@ struct SettingsPage<Content: View>: View {
         }
         .formStyle(.grouped)
         .modifier(HardTopScrollEdge())
-        .modifier(PageSearch(text: search, prompt: searchPrompt, add: add))
+        .modifier(PageSearch(text: search, prompt: searchPrompt))
     }
 }
 
@@ -70,34 +61,20 @@ struct HardTopScrollEdge: ViewModifier {
     }
 }
 
-/// The page's toolbar search field and "+" at the trailing side. The system puts the
-/// `searchable` field after the "+" whatever the order of items (macOS 27.2), as the
-/// "SettingsApps" artboard has it.
+/// The page's toolbar search field at the trailing side, as the "SettingsApps" artboard has it.
 private struct PageSearch: ViewModifier {
     let text: Binding<String>?
     let prompt: Text?
-    let add: HeaderAdd?
 
     func body(content: Content) -> some View {
         if let text {
             if #available(macOS 26, *) {
                 content
-                    .toolbar {
-                        // Pushes the "+" and the search field to the trailing edge.
-                        ToolbarSpacer(.flexible)
-                        if let add {
-                            ToolbarItem(placement: .primaryAction) { HeaderAddButton(add: add) }
-                        }
-                    }
+                    // Pushes the search field to the trailing edge.
+                    .toolbar { ToolbarSpacer(.flexible) }
                     .searchable(text: text, placement: .toolbar, prompt: prompt)
             } else {
-                content
-                    .toolbar {
-                        if let add {
-                            ToolbarItem(placement: .primaryAction) { HeaderAddButton(add: add) }
-                        }
-                    }
-                    .searchable(text: text, placement: .toolbar, prompt: prompt)
+                content.searchable(text: text, placement: .toolbar, prompt: prompt)
             }
         } else if #available(macOS 26, *) {
             // Keeps the toolbar's height on a page with no item of its own (D9): without an
@@ -107,18 +84,6 @@ private struct PageSearch: ViewModifier {
         } else {
             content
         }
-    }
-}
-
-/// The toolbar "+": a system toolbar button with the "plus" symbol.
-struct HeaderAddButton: View {
-    let add: HeaderAdd
-
-    var body: some View {
-        Button(action: add.action) {
-            Label { Text(verbatim: add.label) } icon: { Image(systemName: "plus") }
-        }
-        .help(Text(verbatim: add.label))
     }
 }
 
@@ -193,7 +158,10 @@ extension View {
 }
 
 /// Capsule label: configuration chips, "Suggested", example keys. A label, not a control.
+/// On a selected row (`backgroundProminence` increased) it turns white on a translucent white
+/// capsule, as the "SettingsAppsSelected" artboard draws it.
 struct Chip: View {
+    @Environment(\.backgroundProminence) private var prominence
     let text: Text
     var height: CGFloat = 22
     var fontSize: CGFloat = 12
@@ -214,12 +182,23 @@ struct Chip: View {
         text
             .font(.system(size: fontSize, weight: emphasized ? .semibold : .regular,
                           design: monospaced ? .monospaced : .default))
-            .foregroundStyle(emphasized ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary))
+            .foregroundStyle(foreground)
             .lineLimit(1)
             .fixedSize()
             .padding(.horizontal, 9)
             .frame(height: height)
-            .background(.fill.tertiary, in: Capsule())
+            .background(background, in: Capsule())
+    }
+
+    private var onSelection: Bool { prominence == .increased }
+
+    private var foreground: AnyShapeStyle {
+        if onSelection { return AnyShapeStyle(Color(nsColor: .alternateSelectedControlTextColor)) }
+        return emphasized ? AnyShapeStyle(.primary) : AnyShapeStyle(.secondary)
+    }
+
+    private var background: AnyShapeStyle {
+        onSelection ? AnyShapeStyle(Color.white.opacity(0.22)) : AnyShapeStyle(.fill.tertiary)
     }
 }
 
