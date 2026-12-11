@@ -198,10 +198,13 @@ Dấu phát hành theo GPLv3, dạng DMG trên GitHub Releases. Dấu không có
 - **Cửa sổ của Sparkle:** thông báo, tải và cài bản mới dùng cửa sổ chuẩn của Sparkle, có tiếng Việt và tiếng Anh (D41 (Ngôn ngữ giao diện)). Trang Cập nhật & hỗ trợ chỉ có nút "Kiểm tra bản mới…", giờ kiểm tra lần cuối và công tắc "Tự động kiểm tra bản mới".
 - **Khi nào kiểm tra:** Dấu.app thoát khi đóng cửa sổ cuối, nên app chỉ kiểm tra khi mở Dấu, tối đa mỗi ngày một lần. Kiểm tra cả khi Dấu không mở để sau beta đầu tiên.
 - **Không cài ngầm:** app luôn hỏi trước khi cài. Cài xong, Sparkle mở lại Dấu và bản chủ vừa mở thay bộ gõ đã cài, lúc người dùng đang ở Dấu chứ không gõ ở app khác (D37, ý "Thay bộ gõ đã cài").
-- **Loại bản dựng:** bản dựng phân loại theo ba trục độc lập, không có loại thứ tư.
-  - Theo cấu hình build, bản dựng là **bản Debug** hoặc **bản Release** (khác nhau ở D8 (Không telemetry)). Bản Debug chỉ có trên máy người dựng từ mã nguồn.
-  - Theo người dựng, **bản phát hành** là bản quy trình phát hành trên CI dựng với cờ build chính thức, ký bằng danh tính phát hành (D6) và công bố trên GitHub Releases. Mọi bản khác, kể cả bản fork, là **bản phát triển**. Khi bản phát hành còn ký Personal Team, cờ build (biểu tượng, URL appcast, D25) và SHA-256 trên trang tải về phân biệt hai loại.
-  - Theo giai đoạn, **bản beta** chỉ tới kênh Beta, còn **bản chính thức** tới cả hai kênh. Chỉ bản phát hành có kênh.
+- **Loại bản dựng:** Dấu có đúng bốn loại bản dựng.
+  - **Bản phát triển Debug** dùng để chẩn đoán và chỉ có trên máy người dựng từ mã nguồn. Bản này có log chẩn đoán mà bản Release không có (D8 (Không telemetry)).
+  - **Bản phát triển Release** dùng để thử mã mới như bản thật. Loại này gồm bản Release tự dựng từ mã nguồn, bản fork và bản Nightly nếu có. Bản Nightly do CI dựng và chỉ phát qua GitHub, không qua Sparkle.
+  - **Bản beta** là bản phát hành chỉ tới kênh Beta.
+  - **Bản chính thức** là bản phát hành tới cả hai kênh.
+  - **Bản phát hành** là bản quy trình phát hành trên CI dựng ở cấu hình Release với cờ build chính thức, ký Developer ID, notarize (D6) và công bố trên GitHub Releases. Mọi bản khác là **bản phát triển** và không có kênh. Chữ ký phân biệt hai nhóm: bản phát hành ký Developer ID, còn bản phát triển ký Apple Development của team người dựng (D24 (Tên và định danh)). Các beta tới `v0.1.0-beta.3` ký Apple Development (D6), nên với chúng thì cờ build phân biệt hai nhóm (biểu tượng và URL appcast, D25).
+  - **Bản Debug** và **bản Release** là cấu hình build của Xcode. "Release" không có nghĩa là bản phát hành.
 - **Chuyển danh tính ký** (D6): bản ký Developer ID đầu tiên tới máy đã cài bản Personal Team qua Sparkle như mọi bản cập nhật, vì chữ ký EdDSA không đổi. Tài khoản Developer ID mang cùng Team ID với Personal Team (D24 (Tên và định danh)), nên App Group, cài đặt và phép kiểm chữ ký bộ gõ (D37 (Cài bộ gõ)) không đổi qua lần chuyển. macOS giữ trạng thái bật và chọn của bộ gõ khi chứng chỉ đổi từ Apple Development sang Developer ID, và bản ký Developer ID dùng App Group không có hộp thoại.
 - Quay về bản trước (D19 (Quay về bản trước)) để sau beta đầu tiên.
 - **Số phiên bản** theo cách Apple đánh số:
@@ -210,7 +213,6 @@ Dấu phát hành theo GPLv3, dạng DMG trên GitHub Releases. Dấu không có
   - Chữ "beta" chỉ nằm ngoài tệp nhị phân, ở tag git (`v1.3.0-beta.2`), bản pre-release trên GitHub và appcast. Trong app và cửa sổ của Sparkle, các beta phân biệt bằng số build trong ngoặc (D25 (Nhận diện)).
   - **Bản chính thức là tệp nhị phân của bản beta cuối, giữ nguyên, không dựng lại.** Tag `v1.3.0` đặt vào đúng commit của beta cuối. Muốn sửa gì sau beta cuối thì phát thêm một beta.
   - Beta đầu tiên là tag `v0.1.0-beta.1`, số hiển thị "0.1.0".
-- Bản Nightly, nếu làm, là bản phát triển do CI dựng và chỉ phát qua GitHub, không qua Sparkle.
 - Tính năng mới có thể nằm sau công tắc "Thử nghiệm" trong bản chính thức như một cài đặt cục bộ. Tính năng đó được kiểm chéo với các tính năng cùng tác động lên một đầu vào như mọi tính năng khác.
 - Dấu không phát hành dần theo số liệu, không có cờ tính năng điều khiển từ xa và không dùng TestFlight.
 
