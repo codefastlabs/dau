@@ -47,7 +47,7 @@ Mỗi file có mục "Hiện trạng" ghi kết luận và ngày ở đầu.
 | [`ReleaseSigning.md`](internal/research/ReleaseSigning.md) | Bản ký chưa notarize với Sparkle, Homebrew và Gatekeeper. |
 | [`DiagnosticLogging.md`](internal/research/DiagnosticLogging.md) | Log riêng tư, thời gian giữ log, `OSLogStore`, MetricKit và báo cáo crash trên máy người dùng. |
 | [`SystemSettingsReference.md`](internal/research/SystemSettingsReference.md) | Số đo bố cục của System Settings. |
-| [`SwiftUIWindowAPI.md`](internal/research/SwiftUIWindowAPI.md) | API của Apple cho sidebar, thanh công cụ và ô tìm kiếm. |
+| [`SwiftUIWindowAPI.md`](internal/research/SwiftUIWindowAPI.md) | API của Apple cho sidebar, thanh công cụ, ô tìm kiếm và giới hạn cỡ của cửa sổ có nội dung SwiftUI. |
 | [`external-test-inputs/`](internal/research/external-test-inputs/README.md) | Chuỗi phím thử lấy từ test của các bộ gõ khác ([ghi công](internal/research/external-test-inputs/NOTICE.md)). |
 | [`CompetitorComparison.md`](internal/research/CompetitorComparison.md) | Dấu so với Telex của macOS, Telex của iOS và các bộ gõ khác. |
 | [`TypingCorrectionHabits.md`](internal/research/TypingCorrectionHabits.md) | Bộ gõ khác xử lý ⌫ và gõ đúp thế nào, người dùng muốn gì khi sửa chữ. |

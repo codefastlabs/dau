@@ -1,8 +1,10 @@
-# Cửa sổ Cài đặt: API Apple cho sidebar, thanh công cụ, tiêu đề
+# Cửa sổ của app chủ: API Apple cho sidebar, thanh công cụ, tiêu đề và giới hạn cỡ
 
-Cửa sổ Cài đặt của app chủ dựng theo System Settings (D9 (Giao diện)). File này ghi API Apple nào làm việc gì cho sidebar, thanh công cụ, tiêu đề và Lùi/Tiến (cụm này đã bỏ 13/11/2026), có nguồn và vì sao Dấu dựng cửa sổ như hiện nay. Mã: `SettingsWindow` (`Apps/Dau/Sources/SettingsWindow.swift`). Số đo giao diện ở [`docs/internal/research/SystemSettingsReference.md`](SystemSettingsReference.md). Người góp mã đọc khi đổi bố cục cửa sổ Cài đặt.
+Cửa sổ Cài đặt của app chủ dựng theo System Settings (D9 (Giao diện)). File này ghi API Apple nào làm việc gì cho sidebar, thanh công cụ, tiêu đề và Lùi/Tiến (cụm này đã bỏ 13/11/2026), có nguồn và vì sao Dấu dựng cửa sổ như hiện nay. Mã: `SettingsWindow` (`Apps/Dau/Sources/SettingsWindow.swift`). Mục 6 ghi cách giữ giới hạn cỡ của một cửa sổ AppKit có nội dung SwiftUI, như cửa sổ Báo lỗi (`ReportWindowController.makeWindow`, `Apps/Dau/Sources/ReportWindow.swift`). Số đo giao diện ở [`docs/internal/research/SystemSettingsReference.md`](SystemSettingsReference.md). Người góp mã đọc khi đổi bố cục cửa sổ Cài đặt hay cỡ của một cửa sổ có `NSHostingController`.
 
-## Hiện trạng (13/11/2026)
+## Hiện trạng (11/12/2026)
+
+- **Cửa sổ có `NSHostingController` lấy giới hạn cỡ từ nội dung SwiftUI** (mục 6). Khi `NSHostingController` là `contentViewController` của cửa sổ, nó tự cập nhật `contentMinSize` và `contentMaxSize` của cửa sổ, nên giá trị đặt thẳng trên cửa sổ không giữ được. Cửa sổ Báo lỗi đặt giới hạn trong `.frame` của view gốc và dùng `sizingOptions = [.minSize, .maxSize]`.
 
 - **Sidebar cố định bằng split view của chính app** (mục 1): scene SwiftUI chứa `NSSplitViewController` do app tạo (`SettingsSplitViewController`), mục sidebar không thu được, độ dày tối thiểu bằng tối đa. Sidebar và trang vẫn là view SwiftUI trong `NSHostingController`. Không với vào view nào SwiftUI dựng.
 - **SwiftUI không có API khoá sidebar của `NavigationSplitView`** (mục 2). Độ rộng chỉ là "ưu tiên", `columnVisibility` chỉ là "điều khiển bằng mã"; tra chỉ mục tài liệu SwiftUI và `SwiftUI.swiftinterface` không thấy API nào khác.
@@ -12,7 +14,7 @@ Cửa sổ Cài đặt của app chủ dựng theo System Settings (D9 (Giao di�
 - **Ô tìm sidebar là `NSSearchField` cỡ lớn**, vì `searchable(placement: .sidebar)` cần sidebar của `NavigationSplitView` (mục 4).
 - Phiên bản macOS ghi trong file là phiên bản Apple ghi trên trang tài liệu. D1 (Nền tảng) đặt tối thiểu macOS 14, nên API cần macOS 15 trở lên phải có `if #available`.
 
-Nhãn nguồn: **[Tài liệu]** trang tài liệu API của Apple; **[HIG]** Human Interface Guidelines; **[WWDC]** bản ghi lời phiên WWDC; **[SDK]** đọc từ `SwiftUI.swiftinterface` và header AppKit (macOS SDK 27.2), chỉ chứng minh API có hay không và comment trong header; **[Đo trên app thử]** app thử ném đi (`build/probe-fixed-sidebar/`, ID riêng), không phải Dấu; **[Đo của Dấu]** đo trên Dấu; **[Suy luận, cần kiểm chứng]** Apple không viết thẳng.
+Nhãn nguồn: **[Tài liệu]** trang tài liệu API của Apple; **[HIG]** Human Interface Guidelines; **[WWDC]** bản ghi lời phiên WWDC; **[SDK]** đọc từ `SwiftUI.swiftinterface` và header AppKit (macOS SDK 27.2), chỉ chứng minh API có hay không và comment trong header; **[Đo trên app thử]** app thử ném đi với ID riêng (mục 1: `build/probe-fixed-sidebar/`; mục 6: ngoài repo), không phải Dấu; **[Đo của Dấu]** đo trên Dấu; **[Suy luận, cần kiểm chứng]** Apple không viết thẳng.
 
 ## 1. Sidebar cố định: `NSSplitViewController` của app
 
@@ -133,6 +135,19 @@ Kiểu cửa sổ (tham khảo):
 - [Tài liệu] `CommandGroup(replacing:)` thay toàn bộ nhóm, nên thay nhóm `.sidebar` sẽ bỏ cả mục toàn màn hình. https://developer.apple.com/documentation/swiftui/commandgroup/init(replacing:addition:)
 - [HIG] Menu View: "Show/Hide Sidebar — In a window that includes a sidebar, toggles the sidebar's visibility." https://developer.apple.com/design/human-interface-guidelines/the-menu-bar
 - Dấu (tới 13/11/2026, khi cụm Lùi/Tiến còn): `SettingsHistoryCommands` thêm Lùi ⌘[ và Tiến ⌘] **trước** nhóm `.sidebar` (`CommandGroup(before:)`), không dùng `SidebarCommands`. Menu View còn mục toàn màn hình, không có Show/Hide Sidebar; `SettingsSplitViewController` giữ `toggleSidebar(_:)` luôn tắt. Kiểm bằng `swift test` ("Settings window shell", [`docs/internal/UIChecks.md`](../UIChecks.md)); chưa đọc riêng menu View trên cửa sổ thật.
+
+## 6. Giới hạn cỡ khi nội dung là `NSHostingController`
+
+Cửa sổ Báo lỗi là `NSWindow` do app tạo, với nội dung là `NSHostingController`. Chiều rộng cố định là `ReportWindow.width` như artboard, chiều cao tối thiểu là `ReportWindow.minContentHeight` ([`docs/internal/UI.md`](../UI.md), mục cửa sổ Báo lỗi).
+
+- [Tài liệu] `NSHostingController.sizingOptions` (macOS 13+): khi `NSHostingController` là `contentViewController` của một `NSWindow`, nó cập nhật cả `contentMinSize` lẫn `contentMaxSize` của cửa sổ theo cỡ nhỏ nhất và lớn nhất của nội dung SwiftUI. Giá trị mặc định là `.standardBounds`, gồm `minSize`, `intrinsicContentSize` và `maxSize`. Giá trị `[]` không tạo ràng buộc nào. https://developer.apple.com/documentation/swiftui/nshostingcontroller/sizingoptions
+- [Tài liệu] `NSHostingSizingOptions.minSize` và `.maxSize`: ràng buộc theo cỡ vừa với đề xuất `0 × 0` và `∞ × ∞`, tức cỡ nhỏ nhất và lớn nhất của nội dung. `.preferredContentSize` theo cỡ lý tưởng của nội dung và ảnh hưởng tới `preferredContentSize` của controller. https://developer.apple.com/documentation/swiftui/nshostingsizingoptions
+- [Tài liệu] `NSWindow.contentMinSize`: giới hạn áp cho cả lúc người dùng đổi cỡ lẫn `setContentSize(_:)`. https://developer.apple.com/documentation/appkit/nswindow/contentminsize
+- Tài liệu không nói `contentMinSize` và `contentMaxSize` của cửa sổ ra sao khi `sizingOptions = []`.
+  - [Đo của Dấu] Trên mã đặt hai giá trị này thẳng trên cửa sổ cùng `sizingOptions = []`, `ReportWindowSizeTests` thấy chúng khác 640 pt sau khi view bố cục xong. Kéo cạnh cửa sổ bằng chuột làm cửa sổ hẹp còn 486 pt, nội dung bị cắt, và nút phóng to cho cửa sổ rộng bằng màn hình (macOS 27.2.1; số đo ở [`LogM11.md`](../history/LogM11.md), ngày 11/12).
+  - [Đo trên app thử] App thử ném đi ngoài repo đọc được 0 × 0 và ∞ × ∞ sau một vòng run loop, kể cả khi đặt lại sau khi cửa sổ hiện. Cửa sổ có `NSView` thường giữ giá trị đã đặt.
+- **Cách Dấu làm:** view gốc mang giới hạn trong `.frame(minWidth:maxWidth:minHeight:maxHeight:)`, và `sizingOptions = [.minSize, .maxSize]`. Dấu không dùng `.preferredContentSize`, nên cỡ lúc mở cửa sổ do `ReportWindowController.defaultContentSize` đặt chứ không theo cỡ lý tưởng của form. Bỏ `.intrinsicContentSize` có ảnh hưởng gì khác hay không thì chưa tra.
+- [Đo của Dấu] Trên mã cũ, đổi cỡ bằng Accessibility vẫn bị giữ ở 640 pt, dù kéo bằng chuột thì không. Chưa rõ vì sao.
 
 ## Nguồn Apple đã tra
 
