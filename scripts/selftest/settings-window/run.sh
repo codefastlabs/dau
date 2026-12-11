@@ -1,6 +1,6 @@
 #!/bin/zsh
 # UI checks of the Settings window, onboarding, uninstall alerts, the problem report
-# sheet and the release-build Updates page (docs/internal/UIChecks.md).
+# window and the release-build Updates page (docs/internal/UIChecks.md).
 # Side effects: builds, takes the screen, kills processes, changes user settings
 #
 # Usage: scripts/selftest/settings-window/run.sh [--focus] <output-dir> [Dau.app]
@@ -30,7 +30,8 @@
 #   1. --capture-onboarding                    onboarding/
 #   2. --capture-onboarding --shortcut none    onboarding-no-shortcut/
 #   3. --capture-uninstall                     uninstall/ (alerts laid out, nothing removed)
-#   4. --capture-report                        report/ (sample content, nothing opened or sent)
+#   4. --capture-report                        report/ (every state of the window on sample
+#      content, the discard alert answered "Tiếp tục viết"; nothing opened or sent)
 #   5. --capture-updates                       updates-release/ (Cập nhật & hỗ trợ of a release
 #      build on a fake updater, both stages of "Kênh phát hành"; Sparkle is not tested)
 # The real Debug app, opened as the user opens it (`open -n`), measured from outside by
@@ -194,11 +195,10 @@ capture "onboarding without shortcut" --capture-onboarding "$out/onboarding-no-s
 # "ConfirmDialogs", "UninstallRemoveSource"): laid out, captured, dismissed;
 # nothing is uninstalled.
 capture "uninstall alerts" --capture-uninstall "$out/uninstall"
-# The "Báo ứng dụng gõ lỗi" sheet (D8, mockup "Report") over Cập nhật & hỗ trợ, on the
-# artboard's sample content instead of the running apps; "Mở trên GitHub" is never pressed.
-capture "problem report sheet" --capture-report "$out/report"
-# The same sheet with "Lỗi của Dấu trên máy này" on sample lines (mockup "ReportFaultLog").
-capture "problem report sheet, Dấu errors" --capture-report "$out/report-faults" --report-faults
+# The "Báo ứng dụng gõ lỗi" window (D8, mockups "ReportWindow…"), opened from Cập nhật & hỗ
+# trợ, in each state on the artboard's sample content instead of the running apps, the log
+# and crash reports; "Mở trên GitHub" is never pressed.
+capture "problem report window" --capture-report "$out/report"
 # Cập nhật & hỗ trợ as an official build shows it (D7, D25; mockup "SettingsAbout", both
 # stages of "Kênh phát hành"), on a fake updater and sample version 0.1.0 (6520): Sparkle
 # itself is tested only with real official builds.

@@ -24,9 +24,10 @@
 //       disappears).
 //   (g) uninstall/ (Dau --capture-uninstall): both alerts and both sheets of "Bỏ Dấu khỏi nguồn
 //       đầu vào" in both appearances, not cut.
-//   (h) report/ and report-faults/ (Dau --capture-report, the second with --report-faults): the
-//       "Báo ứng dụng gõ lỗi" sheet in both appearances,
-//       Reference.reportSheetWidth wide, its "Gửi kèm" footer inside the sheet.
+//   (h) report/ (Dau --capture-report): the "Báo ứng dụng gõ lỗi" window in each state of
+//       Reference.reportStates, both appearances: Reference.reportWindowWidth wide, its bottom
+//       button bar inside the window's content, as wide as it, with the line of its state
+//       (Reference.reportStatus) and no other; the "discard" alert not cut.
 //   (i) updates-release/ (Dau --capture-updates): Cập nhật & hỗ trợ as an official build shows it, on
 //       a fake updater, for both stages of the SettingsAbout artboard in both appearances (the
 //       window is not active, so selected segments are grey): the version line on its sample
@@ -357,26 +358,53 @@ for key in ["confirm", "done", "done-left-behind", "remove", "remove-hint"].flat
            ok: sheet.width >= min.width && sheet.height >= min.height)
 }
 
-// MARK: - Problem report sheet (h)
+// MARK: - Problem report window (h)
 
-for name in ["report", "report-faults"] {
-let reportDir = root.appendingPathComponent(name)
+// Artboard ReportWindow, each `state` the capture shows (DebugCapture.reportStates). Frames in
+// window points from the window's top-left, title bar included (the layout probes' space);
+// "content" is the size of the area under the title bar, so it spans
+// window.height - content.height … window.height.
+let reportDir = root.appendingPathComponent("report")
 let reportShots = loadFrames(reportDir)?.shots
-for key in ["light", "dark"].map({ "\(name)-\($0)" }) {
-    let at = "\(name)/\(key)"
-    guard let sheet = reportShots?[key]?["sheet"], image(reportDir.appendingPathComponent("\(key).png")) != nil else {
-        harness(at, "(h)", "no capture (see the capture step in run.sh's output)")
-        continue
+for mode in ["light", "dark"] {
+    for state in Reference.reportStates {
+        let key = "report-\(state)-\(mode)"
+        let at = "report/\(key)"
+        guard image(reportDir.appendingPathComponent("\(key).png")) != nil, let shot = reportShots?[key] else {
+            harness(at, "(h)", "no capture (see the capture step in run.sh's output)")
+            continue
+        }
+        if state == "discard" {
+            guard let alert = shot["sheet"] else { harness(at, "(h)", "no alert frame"); continue }
+            let min = Reference.alertMinSize
+            record(at, "(h) alert not cut", expected: "≥ \(fmt(min.width))×\(fmt(min.height))",
+                   got: "\(fmt(alert.width))×\(fmt(alert.height))",
+                   ok: alert.width >= min.width && alert.height >= min.height)
+            continue
+        }
+        guard let window = shot["window"], let content = shot["content"] else {
+            harness(at, "(h)", "no window frame")
+            continue
+        }
+        record(at, "(h) window width", expected: fmt(Reference.reportWindowWidth), got: fmt(window.width),
+               ok: abs(window.width - Reference.reportWindowWidth) < 1)
+        guard let bar = shot["reportButtonBar"] else {
+            record(at, "(h) button bar shown", expected: "a frame", got: "none", ok: false)
+            continue
+        }
+        // The bottom bar's line of each state (`ReportView.statusLine`), none in the others.
+        let expectedStatus = Reference.reportStatus[state]
+        let shownStatus = shot.keys.filter { $0.hasPrefix("reportStatus-") }
+            .map { String($0.dropFirst("reportStatus-".count)) }.sorted()
+        record(at, "(h) bottom bar line", expected: expectedStatus ?? "none",
+               got: shownStatus.isEmpty ? "none" : shownStatus.joined(separator: ","),
+               ok: shownStatus == [expectedStatus].compactMap { $0 })
+        let contentTop = window.height - content.height
+        record(at, "(h) button bar inside the window", expected: "\(fmt(contentTop))…\(fmt(window.height)), \(fmt(content.width)) wide",
+               got: fmt(bar),
+               ok: bar.height > 0 && bar.minY >= contentTop - 0.5 && bar.maxY <= window.height + 0.5
+                   && abs(bar.width - content.width) < 1)
     }
-    record(at, "(h) sheet width", expected: fmt(Reference.reportSheetWidth), got: fmt(sheet.width),
-           ok: abs(sheet.width - Reference.reportSheetWidth) < 1)
-    guard let footer = reportShots?[key]?["reportIncluded"] else {
-        record(at, "(h) \"Gửi kèm\" shown", expected: "a frame", got: "none", ok: false)
-        continue
-    }
-    record(at, "(h) \"Gửi kèm\" inside the sheet", expected: "bottom ≤ \(fmt(sheet.height))",
-           got: "bottom \(fmt(footer.maxY))", ok: footer.height > 0 && footer.maxY <= sheet.height)
-}
 }
 
 // MARK: - Updates page of an official build (i)

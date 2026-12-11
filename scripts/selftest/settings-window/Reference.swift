@@ -184,10 +184,13 @@ enum Reference {
     /// Capture check (g): the uninstall alerts' sheets are at least this big (deliberate
     /// floor, not a System Settings number).
     static let alertMinSize = CGSize(width: 200, height: 120)
-    /// Capture check (h): the problem report sheet is as wide as System Settings'
-    /// grouped-Form sheet (Displays › Advanced…, docs/internal/research/SystemSettingsReference.md
-    /// "Sheet"), as the add-rule sheet.
-    static let reportSheetWidth: CGFloat = 470
+    /// Capture check (h) (Mockup: "ReportWindow"): the problem report window's fixed width.
+    static let reportWindowWidth: CGFloat = 640
+    /// Capture check (h): the states `--capture-report` writes (`DebugCapture.reportStates`).
+    static let reportStates = ["default", "loading", "timeout", "empty", "unreadable", "long", "toolong", "discard",
+                               "opened"]
+    /// Capture check (h): the bottom bar's line in each state that has one (`ReportView.BarStatus`).
+    static let reportStatus = ["loading": "reading", "long": "long", "toolong": "toolong", "opened": "opened"]
     /// Capture check (i) (Mockup: "SettingsAbout"): the version line of the release-build
     /// capture, on its sample values (`DebugCapture.releaseVersionSample`, D25).
     static let releaseVersionSample = "Dấu 0.1.0 (6520)"
