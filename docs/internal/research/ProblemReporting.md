@@ -1,10 +1,10 @@
 # Báo lỗi từ trong app: các app khác làm thế nào
 
-Tài liệu này ghi cách các app đã có tiếng làm luồng "báo lỗi" ngay trong app: khung chứa luồng đó, các trường hỏi người dùng, chẩn đoán gửi kèm, cách xử lý nội dung dài và cách tìm issue trùng. Người phát triển Dấu đọc nó trước khi sửa sheet "Báo ứng dụng gõ lỗi" (mô tả ở [`docs/internal/UI.md`](../UI.md) mục "Báo ứng dụng gõ lỗi"). Mục 10 ghép từng mẫu với năm chỗ vấp của sheet hiện nay. Tài liệu không chốt gì: chọn mẫu nào là việc của người bảo trì. Mọi mẫu đều phải theo D8 (Không telemetry).
+Tài liệu này ghi cách các app đã có tiếng làm luồng "báo lỗi" ngay trong app: khung chứa luồng đó, các trường hỏi người dùng, chẩn đoán gửi kèm, cách xử lý nội dung dài và cách tìm issue trùng. Người phát triển Dấu đọc nó trước khi sửa cửa sổ "Báo ứng dụng gõ lỗi" (mô tả ở [`docs/internal/UI.md`](../UI.md) mục "Báo ứng dụng gõ lỗi"). Mục 10 ghép từng mẫu với năm chỗ vấp của sheet cũ, và mục 11 ghi mẫu Dấu đã chọn. Mọi mẫu đều phải theo D8 (Không telemetry).
 
 ## Hiện trạng (11/12/2026)
 
-- **Dấu chọn cửa sổ riêng theo mẫu VS Code**, cộng ba ô ví dụ của Mozc và nút chép của iTerm2. Hành vi ghi ở mục 11.
+- **Dấu chọn cửa sổ riêng theo mẫu VS Code**, cộng ba ô ví dụ của Mozc và nút chép của iTerm2 (mục 11). Hành vi ghi ở `UI.md` mục "Báo ứng dụng gõ lỗi".
 - **VS Code cắt URL ở 7.500 ký tự.** Hằng số `MAX_URL_LENGTH = 7500` nằm ở `issueFormService.ts` và `baseIssueReporterService.ts`. Comment cạnh hằng số ghi GitHub cho phép tới khoảng 8.000 nên VS Code chọn 7.500 cho an toàn ([microsoft/vscode#159191](https://github.com/microsoft/vscode/issues/159191), năm 2022). Khi URL dài hơn ngưỡng, VS Code hỏi người dùng bằng một hộp thoại cảnh báo, chép toàn bộ nội dung issue vào clipboard, rồi mở URL mà phần thân chỉ còn một câu nhắc dán. Nếu người dùng đã đăng nhập GitHub trong VS Code, app thử tải phần chẩn đoán lên thành file đính kèm trước và chỉ dùng clipboard khi URL vẫn còn dài (mục 2.4).
 - **GitHub trả `414 URI Too Long` khi URL vượt giới hạn của máy chủ, nhưng không công bố con số.** Tài liệu GitHub về tạo issue bằng tham số URL nói thẳng như vậy (mục 2.4).
 - **Luồng báo lỗi mới của VS Code là một cửa sổ riêng và giữ bản nháp sau khi mở GitHub.** Bấm "Preview on GitHub" không đóng cửa sổ; app chỉ thêm nút "Close". Đóng cửa sổ khi còn chữ thì app hỏi "Discard issue report?". Luồng cũ thì đóng cửa sổ sau khi mở trình duyệt (mục 2.1, 2.2).
@@ -19,9 +19,9 @@ Nhãn nguồn:
 - **[HIG]** là Human Interface Guidelines của Apple.
 - **[Suy luận, cần kiểm chứng]** là điều mã hay tài liệu không viết thẳng.
 
-## 1. Sheet của Dấu hiện nay và năm chỗ vấp
+## 1. Sheet cũ của Dấu và năm chỗ vấp
 
-Sheet "Báo ứng dụng gõ lỗi" nằm trên cửa sổ Cài đặt (`ReportSheet`, `ProblemReport`, `ReportDiagnostics` trong `Apps/Dau/Sources/`). Nút "Mở trên GitHub" mở trang issue mới điền sẵn theo mẫu `.github/ISSUE_TEMPLATE/typing-problem.yml` rồi đóng sheet (`ReportSheet`, sau lời gọi `NSWorkspace.shared.open`). Mục "Lỗi của Dấu trên máy này" gửi tối đa 20 dòng log mới nhất (`ReportDiagnostics.sentLineLimit`).
+Trước cửa sổ báo lỗi, "Báo ứng dụng gõ lỗi" là một sheet trên cửa sổ Cài đặt. Nút "Mở trên GitHub" mở trang issue mới điền sẵn theo mẫu `.github/ISSUE_TEMPLATE/typing-problem.yml` rồi đóng sheet. Mục "Lỗi của Dấu trên máy này" gửi tối đa 20 dòng log mới nhất, chưa gộp.
 
 Năm chỗ vấp dưới đây đến từ lần dùng sheet trên máy thật ngày 11/12/2026; điều kiện và số đo ở [`LogM11.md`](../history/LogM11.md) mục 11/12 "dùng thử sheet Báo lỗi".
 1. Sheet đóng ngay khi mở GitHub, nên bản nháp mất nếu GitHub lỗi hay đòi đăng nhập.
@@ -182,7 +182,7 @@ Mục này chỉ ghép mẫu với chỗ vấp ở mục 1. Chọn mẫu nào th
    - Quá ngưỡng thì chép toàn bộ thân vào clipboard, mở URL ngắn kèm câu nhắc dán và báo người dùng trước bằng hộp thoại (VS Code), hoặc luôn chép clipboard mỗi lần mở (iTerm2).
    - Để phần dài (log) ngoài URL: hướng dẫn dán tay (Zed), hay chép riêng bằng một nút (lệnh chép của Zed). Cách tải file lên của VS Code cần token GitHub trong app, nên không hợp với D8 và N2 (Bộ gõ không có quyền mạng; N2 ghi kết nối mạng của app chủ là phần cập nhật).
 3. **Ô "Ví dụ đã gõ" không ghi được phím thô.**
-   - Tách ô theo kiểu mozc: phím đã gõ, chữ mong đợi, chữ thật đã ra (mục 8). Ô "phím đã gõ" vẫn đi qua Dấu khi người dùng gõ vào. [Suy luận, cần kiểm chứng] Ô đó chỉ giữ phím thô khi Dấu không biến đổi trong ô đó. Ví dụ: người dùng chuyển sang nguồn tiếng Anh, hoặc app đánh dấu ô là không qua bộ gõ. Chưa có tài liệu Apple nào được tra cho cách thứ hai.
+   - Tách ô theo kiểu mozc: phím đã gõ, chữ mong đợi, chữ thật đã ra (mục 8). Ô "phím đã gõ" vẫn đi qua Dấu khi người dùng gõ vào. Ô đó chỉ giữ phím thô khi Dấu không biến đổi trong ô. App chủ làm được điều này bằng `allowedInputSourceLocales`; số đo ở [`IMKAPINotes.md`](IMKAPINotes.md) mục "Ô nhập không qua Dấu".
    - Gợi ý cách viết như fcitx5 và ibus-bamboo: "gõ abc, thấy xyz".
    - Không dùng log từng phím ở bản Release như Gõ Nhanh (trái D8). Log phím tạm thời kiểu VS Code cũng trái D8 nếu chạy ở bản Release.
 4. **Mục log hiện muộn và sheet đổi chiều cao.**
@@ -198,23 +198,15 @@ Mục này chỉ ghép mẫu với chỗ vấp ở mục 1. Chọn mẫu nào th
 
 ## 11. Mẫu Dấu đã chọn
 
-Dấu chuyển báo lỗi từ sheet sang một cửa sổ riêng. Giao diện nằm ở các artboard `ReportWindow`, `ReportWindowLoading`, `ReportWindowTimeout`, `ReportWindowEmpty`, `ReportWindowUnreadable`, `ReportWindowLong`, `ReportWindowOpened` và `ReportWindowDiscard` trên canvas, trang Cài đặt, hàng "Báo lỗi trong cửa sổ riêng". Khi mã làm xong, mô tả dưới đây chuyển sang [`UI.md`](../UI.md) mục "Báo ứng dụng gõ lỗi" và mục này chỉ còn dẫn tới đó.
+Dấu chuyển báo lỗi từ sheet sang một cửa sổ riêng theo mẫu VS Code, cộng ba ô ví dụ của Mozc, nút chép của iTerm2 và liên kết tìm issue của Zed. Hành vi và các artboard ghi ở [`UI.md`](../UI.md) mục "Báo ứng dụng gõ lỗi". Bảng dưới ghép từng chỗ vấp ở mục 1 với cách Dấu gỡ nó.
 
-1. **Cửa sổ riêng, chỉ một bản.** Nút "Báo lỗi…" ở trang Cập nhật & hỗ trợ mở cửa sổ này hoặc đưa nó lên trước, và cửa sổ Cài đặt vẫn dùng được (VS Code, HIG mục 7.2). Chiều rộng cố định như artboard. Phần giữa cuộn, còn tiêu đề và thanh nút ở đáy đứng yên. Cỡ mặc định và cỡ nhỏ nhất chọn theo API cửa sổ của Apple và kiểm trên màn hình 13 inch.
-2. **Bản nháp thuộc về app, không thuộc view.** Đóng cửa sổ Cài đặt không làm mất bản nháp. Bản nháp chỉ ở trong bộ nhớ (D8) và mất khi thoát app.
-3. **Ba ô ví dụ thay cho một ô** (Mozc, mục 8): Phím đã gõ, Chữ hiện ra, Chữ đúng. Mẫu issue `typing-problem.yml` thay trường `example` bằng ba trường tương ứng. Với lỗi gõ, ba ô này là bằng chứng chính. Nhật ký của bản Release chỉ có lỗi cài và bật bộ gõ, lỗi chữ ký, cài đặt, cập nhật và lỗi khởi động của bộ gõ; vị trí thay chữ (`ReplaceDiag`) chỉ ghi ở bản Debug.
-4. **Ô "Phím đã gõ" không qua Dấu.** Cách định thử là `NSTextInputContext.allowedInputSourceLocales`. Chưa kiểm API này có chặn được Dấu hay không. Nếu không API nào chặn được thì ô giữ như artboard và giao diện không hứa gì thêm (N5).
-5. **Nhật ký mở sẵn và gộp dòng lặp.** Các dòng sẽ gửi luôn hiện trong cửa sổ, không có nút Xem/Ẩn. Lý do là URL điền sẵn tới máy chủ GitHub ngay khi trang mở, trước khi người dùng bấm gửi ở đó, nên bước xem lại phải diễn ra trong cửa sổ của Dấu (D8). Các dòng cùng nguồn và cùng nội dung gộp thành một dòng gồm giờ mới nhất và "×N". Giới hạn 20 dòng tính sau khi gộp, và issue nhận đúng các dòng đã gộp đang hiện.
-6. **Giữ chỗ khi đang đọc lỗi.** Mục lỗi hiện hàng "Đang đọc…". Cả hai nút "Sao chép báo lỗi" và "Mở trên GitHub" khoá tới khi đọc xong, và thanh nút ghi lý do (VS Code). Đóng cửa sổ khi đang đọc thì huỷ lần đọc. Đọc quá một hạn chờ thì Dấu dừng, mở khoá hai nút, báo rằng báo lỗi gửi đi không kèm nhật ký và hiện nút "Đọc lại". Hạn chờ chọn theo số đo của lần chạy thật; lần dùng thử ngày 11/12 thấy mục nhật ký hiện ra trong khoảng 2,5–7,5 giây trên máy M1 Pro.
-7. **Không có nhật ký thì nói rõ vì sao.** Mục lỗi không biến mất. Không có dòng nào trong 7 ngày thì hàng nhật ký ghi "Không thấy lỗi nào của Dấu trong 7 ngày qua." và hàng crash ghi "Không có lần nào trong 7 ngày qua.". Tài khoản không đọc được kho log của macOS (mục 1 của [`DiagnosticLogging.md`](DiagnosticLogging.md)) thì hàng nhật ký ghi rằng báo lỗi gửi đi không kèm nhật ký; hiện nay hai trường hợp này giống hệt nhau. Issue nhận đúng câu đang hiện. Đọc báo cáo crash với tài khoản thường chưa kiểm.
-8. **Nhật ký không mang tên app của người dùng.** Các bản trước commit `7d72023`, kể cả bản phát hành `v0.1.0-beta.4`, ghi công khai `event=cache-folder-unlisted folder=<tên thư mục>`, mà tên thư mục bộ đệm là bundle ID của từng app. Các dòng đó còn trong kho log tới khi macOS xoá, nên trình đọc bỏ giá trị `folder=` trước khi hiện và gửi, kèm test.
-9. **Nói rõ lúc nào dữ liệu rời máy.** Câu mở đầu ghi rằng bấm "Mở trên GitHub" thì nội dung trong cửa sổ tới GitHub để điền sẵn, và báo lỗi chỉ công khai sau khi người dùng tự gửi ở trang đó.
-10. **URL dài thì dùng clipboard** (VS Code). Ngưỡng tính trên toàn bộ URL và thấp hơn 6.575 ký tự (mục 1). Khi vượt ngưỡng, cửa sổ báo trước, và nút "Chép nhật ký và mở GitHub" chép nhật ký vào clipboard rồi mở URL không có trường nhật ký. Câu báo trước nói rằng nhật ký thay cho thứ đang có trong clipboard.
-11. **Cửa sổ ở lại sau khi mở GitHub** (VS Code). Cửa sổ hiện dòng xác nhận cùng hai nút "Mở lại trên GitHub" và "Đóng". Sửa một ô thì cửa sổ về trạng thái thường.
-12. **Hỏi trước khi bỏ bản nháp** (HIG Modality). Đóng cửa sổ khi có chữ người dùng đã nhập mà chưa mở GitHub kể từ lần sửa cuối thì hiện hộp thoại "Bỏ báo lỗi này?". Ngoài trường hợp đó, cửa sổ đóng ngay.
-13. **"Sao chép báo lỗi" dùng được khi đã đọc xong nhật ký.** Nút chép đúng nội dung issue dạng chữ thường (iTerm2). Đây cũng là đường báo lỗi cho người không có tài khoản GitHub.
-14. **Tìm lỗi đã có trong trình duyệt.** "Xem các lỗi đã có người báo" chỉ mở trang tìm issue của repo, app không tự kết nối mạng (Zed; N2, D8).
-15. **Phần còn lại giữ như sheet:** trường "Ứng dụng" tự chọn app vừa dùng, mục "Gửi kèm", hai checkbox lỗi và ô gợi ý đăng xuất (D37).
+| Chỗ vấp (mục 1) | Cách Dấu gỡ | Mẫu |
+|---|---|---|
+| 1. Bản nháp mất khi mở GitHub | Cửa sổ riêng ở lại sau khi mở GitHub, bản nháp thuộc về app, hỏi trước khi bỏ | VS Code, HIG Modality |
+| 2. URL dài làm GitHub trả 500 hay 414 | Ngưỡng dưới 6.575 ký tự; quá ngưỡng thì sao chép nhật ký vào clipboard và mở URL không có nhật ký; vẫn quá ngưỡng thì sao chép cả báo lỗi và mở issue trống | VS Code |
+| 3. Ô ví dụ không ghi được phím thô | Ba ô Phím đã gõ, Chữ hiện ra, Chữ đúng | Mozc |
+| 4. Mục log hiện muộn, sheet đổi chiều cao | Mục lỗi luôn hiện, giữ chỗ "Đang đọc…", hạn chờ và "Đọc lại" | VS Code |
+| 5. Dòng lặp chiếm hết 20 dòng | Gộp dòng cùng nguồn và nội dung thành một dòng "×N", giới hạn tính sau khi gộp | Dấu tự nghĩ ra |
 
 ## 12. Chưa đọc
 

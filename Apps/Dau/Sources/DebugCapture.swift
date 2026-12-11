@@ -261,69 +261,127 @@ enum DebugCapture {
         }
     }
 
-    // MARK: Problem report sheet
+    // MARK: Problem report window
 
-    /// `--capture-report <dir>`: the "Report a Typing Problem" sheet filled with
-    /// `reportSample`, never the user's apps (`report-<mode>.png`). Nothing is sent. With
-    /// `--report-faults` too, "Dấu’s Errors on This Mac" shows `reportDiagnosticsSample`
-    /// (`report-faults-<mode>.png`); without it the section stays hidden.
+    /// `--capture-report <dir>`: the "Report a Typing Problem" window filled with the
+    /// artboard's sample (`fillReportSample`), never the user's apps, log or crash reports,
+    /// in each of `reportStates` (`report-<state>-<mode>.png`). Nothing is opened or sent.
     static let reportDirectory: URL? = {
         let args = CommandLine.arguments
         guard let i = args.firstIndex(of: "--capture-report"), i + 1 < args.count else { return nil }
         return URL(fileURLWithPath: args[i + 1], isDirectory: true)
     }()
 
-    /// The artboard's sample: Google Chrome 131.0 on docs.google.com, "tieengs Vieetj".
-    static let reportSample = (app: ReportedApp(bundleID: "com.google.Chrome", name: "Google Chrome", version: "131.0"),
-                               website: "docs.google.com", example: "tieengs Vieetj")
+    /// The `state` values of the artboard ReportWindow that the capture shows; "discard" is
+    /// the alert alone.
+    static let reportStates = ["default", "loading", "timeout", "empty", "unreadable", "long", "toolong", "discard",
+                               "opened"]
 
-    /// The artboard ReportFaultLog's three log lines and one crash, on 10/12 and 09/12 of
-    /// this year; nil without `--report-faults`.
-    static let reportDiagnosticsSample: ReportDiagnostics? = {
-        guard CommandLine.arguments.contains("--report-faults") else { return nil }
+    /// The artboard's sample: Google Chrome 143.0 on messenger.com, three examples, three
+    /// merged log lines and one crash.
+    static func fillReportSample(_ draft: ReportDraft) {
+        let app = ReportedApp(bundleID: "com.google.Chrome", name: "Google Chrome", version: "143.0")
+        draft.setChoices([app])
+        draft.state.fields = ReportFields(appID: app.bundleID, website: "messenger.com",
+                                          keys: "Xin chaof, tieengs Vieetj", got: "Xin chào, tiếng Vit",
+                                          expected: "Xin chào, tiếng Việt")
+        draft.diagnostics = reportDiagnosticsSample
+    }
+
+    /// The artboard's log: 28, 3 and 2 repeats on 11/12, 10/12 and 09/12 of this year, and a
+    /// crash on 10/12.
+    static let reportDiagnosticsSample: ReportDiagnostics = {
         let calendar = Calendar.current
         let year = calendar.component(.year, from: Date())
-        func date(_ day: Int, _ month: Int, _ hour: Int, _ minute: Int) -> Date {
-            calendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour, minute: minute)) ?? Date()
+        func date(_ day: Int, _ hour: Int, _ minute: Int) -> Date {
+            calendar.date(from: DateComponents(year: year, month: 12, day: day, hour: hour, minute: minute)) ?? Date()
         }
         let prefix = "com.codefastlabs.dau"
         let inputMethod = prefix + ".inputmethod.Dau"
+        func repeated(_ count: Int, _ newest: Date, _ subsystem: String, _ message: String) -> [FaultLogEntry] {
+            (0..<count).map { i in
+                FaultLogEntry(date: newest.addingTimeInterval(-Double(i) * 60), level: .error, subsystem: subsystem,
+                              category: "app", message: message)
+            }
+        }
         var sample = ReportDiagnostics()
         sample.subsystemPrefix = prefix
-        sample.faults = [
-            FaultLogEntry(date: date(10, 12, 14, 2), level: .fault, subsystem: inputMethod, category: "menu",
-                          message: "event=off-main site=menu"),
-            FaultLogEntry(date: date(10, 12, 14, 2), level: .error, subsystem: inputMethod, category: "menu",
-                          message: "event=menu-nil main=0"),
-            FaultLogEntry(date: date(9, 12, 9, 15), level: .error, subsystem: prefix, category: "install",
-                          message: "event=install-copy-failed code=513"),
-        ]
-        sample.crashes = [InputMethodCrash(date: date(10, 12, 14, 2), exceptionType: "EXC_CRASH", signal: "SIGSEGV")]
+        sample.faults = repeated(28, date(11, 14, 40), prefix, "event=enable-failed kind=invalidSignature")
+            + repeated(3, date(10, 14, 2), inputMethod, "event=off-main site=menu")
+            + repeated(2, date(9, 9, 15), prefix, "event=install-copy-failed code=513")
+        sample.crashes = [InputMethodCrash(date: date(10, 14, 2), exceptionType: "EXC_CRASH", signal: "SIGSEGV")]
         return sample
     }()
+
+    /// Puts the open draft in `state` (`reportStates`).
+    private static func showReportState(_ state: String, _ controller: ReportWindowController) {
+        let draft = controller.draft
+        draft.state = ReportDraftState()
+        fillReportSample(draft)
+        draft.maxURLLength = ProblemReport.maxURLLength
+        var diagnostics = reportDiagnosticsSample
+        switch state {
+        case "loading":
+            draft.diagnostics = nil
+        case "timeout", "unreadable":
+            diagnostics.faults = []
+            diagnostics.logState = state == "timeout" ? .timedOut : .unreadable
+            draft.diagnostics = diagnostics
+        case "empty":
+            diagnostics.faults = []
+            diagnostics.crashes = []
+            draft.diagnostics = diagnostics
+        // The sample is short: limits set from its own URLs give the states a long report gets.
+        case "long":
+            draft.maxURLLength = controller.report.issueURL(includingLog: false).absoluteString.count
+        case "toolong":
+            draft.maxURLLength = 0
+        case "opened":
+            draft.state.markOpenedOnGitHub()
+        default:
+            break
+        }
+    }
 
     static func startReport() {
         guard let directory = reportDirectory else { return }
         NSApp.setActivationPolicy(.accessory)
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         Task { @MainActor in
-            let window = await window("Settings window") { $0.sheetParent == nil }
-            placeForCapture(window, size: SettingsScene.defaultSize)
+            // The window opens with the Updates & Support page (`UpdatesSupportView`).
+            require(await poll(timeout: .seconds(10)) { ReportWindowController.current != nil }, "report window")
+            guard let controller = ReportWindowController.current, let window = controller.window else { exit(1) }
+            placeForCapture(window, size: window.frame.size)
             var report: [String: [String: [Double]]] = [:]
-            let name = reportDiagnosticsSample == nil ? "report" : "report-faults"
             for (mode, appearance) in [("light", NSAppearance.Name.aqua), ("dark", .darkAqua)] {
                 await applyAppearance(appearance, to: window)
                 window.makeKeyAndOrderFront(nil)
-                // The sheet opens with the page (`UpdatesSupportView`).
-                require(await poll { window.attachedSheet != nil }, "report sheet")
-                guard let sheet = window.attachedSheet else { print("no report sheet"); exit(1) }
-                await captureSettled(sheet, to: directory.appendingPathComponent("\(name)-\(mode).png"),
-                                     background: .windowBackgroundColor, "report sheet \(mode)")
-                var shot = ["sheet": [0, 0, Double(sheet.frame.width), Double(sheet.frame.height)]]
-                if let footer = frames["reportIncluded"] {
-                    shot["reportIncluded"] = [footer.minX, footer.minY, footer.width, footer.height].map(Double.init)
+                for state in reportStates {
+                    showReportState(state, controller)
+                    let key = "report-\(state)-\(mode)"
+                    let file = directory.appendingPathComponent("\(key).png")
+                    if state == "discard" {
+                        require(!controller.windowShouldClose(window), "the discard question")
+                        require(await poll { window.attachedSheet != nil }, "the discard alert")
+                        guard let sheet = window.attachedSheet else { exit(1) }
+                        await captureSettled(sheet, to: file, background: .windowBackgroundColor, "\(key)")
+                        report[key] = ["sheet": [0, 0, Double(sheet.frame.width), Double(sheet.frame.height)]]
+                        window.endSheet(sheet, returnCode: .alertFirstButtonReturn)
+                        require(await poll { window.attachedSheet == nil }, "the discard alert to close")
+                        continue
+                    }
+                    await captureSettled(window, to: file, key)
+                    // Window points from the top-left, title bar included, as the probes
+                    // report; "content" is the size of the area under the title bar.
+                    var shot: [String: [Double]] = [
+                        "window": [0, 0, Double(window.frame.width), Double(window.frame.height)],
+                        "content": [0, 0, Double(window.contentLayoutRect.width), Double(window.contentLayoutRect.height)],
+                    ]
+                    for (name, frame) in frames where name == "reportButtonBar" || name.hasPrefix("reportStatus-") {
+                        shot[name] = [frame.minX, frame.minY, frame.width, frame.height].map(Double.init)
+                    }
+                    report[key] = shot
                 }
-                report["\(name)-\(mode)"] = shot
             }
             if let data = try? JSONSerialization.data(withJSONObject: report, options: [.sortedKeys, .prettyPrinted]) {
                 try? data.write(to: directory.appendingPathComponent("frames.json"))

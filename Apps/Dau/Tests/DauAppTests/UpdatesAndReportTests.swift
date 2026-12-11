@@ -111,9 +111,10 @@ struct UpdatesModelTests {
 
 @Suite("Problem report (D8)")
 struct ProblemReportTests {
-    private func sample(website: String = "docs.google.com", example: String = "tieengs Vieetj",
+    private func sample(website: String = "docs.google.com", keys: String = "tieengs Vieetj",
                         appVersion: String? = "131.0") -> ProblemReport {
-        ProblemReport(app: "Google Chrome", website: website, kind: .missingText, example: example,
+        ProblemReport(app: "Google Chrome", website: website, kind: .missingText, keys: keys,
+                      got: "tiếng Vit", expected: "tiếng Việt",
                       macOS: "macOS 27.2", dauVersion: "Dấu 0.1.0 (6520, a1b2c3d)", typingMethod: "Telex",
                       underline: "No Underline", appVersion: appVersion)
     }
@@ -143,7 +144,7 @@ struct ProblemReportTests {
         #expect(url.scheme == "https" && url.host == "github.com" && url.path == "/codefastlabs/dau/issues/new")
         let items = query(url)
         #expect(items.map(\.0) == ["template", "title", "app", "app-version", "website", "problem",
-                                   "example", "macos", "dau-version", "settings"])
+                                   "keys", "got", "expected", "macos", "dau-version", "settings"])
         let values = Dictionary(uniqueKeysWithValues: items)
         #expect(values["template"] == "typing-problem.yml")
         #expect(values["title"] == "Google Chrome: Missing Text")
@@ -151,12 +152,15 @@ struct ProblemReportTests {
         #expect(values["app-version"] == "131.0")
         #expect(values["website"] == "docs.google.com")
         #expect(values["problem"] == "Missing Text")
-        #expect(values["example"] == "tieengs Vieetj")
+        #expect(values["keys"] == "tieengs Vieetj")
+        #expect(values["got"] == "tiếng Vit")
+        #expect(values["expected"] == "tiếng Việt")
         #expect(values["macos"] == "macOS 27.2")
         #expect(values["dau-version"] == "Dấu 0.1.0 (6520, a1b2c3d)")
         #expect(values["settings"] == "Telex · No Underline")
-        // Every value is made of what the sheet shows: its fields and the "Included" line.
-        let shown = [report.app, report.website, report.kind.title, report.example, report.includedLine]
+        // Every value is made of what the window shows: its fields and the "Included" line.
+        let shown = [report.app, report.website, report.kind.title, report.keys, report.got, report.expected,
+                     report.includedLine]
         for (name, value) in items where name != "template" {
             for part in value.components(separatedBy: CharacterSet(charactersIn: ":·")) {
                 let part = part.trimmingCharacters(in: .whitespaces)
@@ -167,18 +171,18 @@ struct ProblemReportTests {
 
     @Test("empty fields are left out")
     func emptyFields() {
-        let names = query(sample(website: "  ", example: "", appVersion: nil).issueURL()).map(\.0)
-        #expect(!names.contains("website") && !names.contains("example") && !names.contains("app-version"))
+        let names = query(sample(website: "  ", keys: "", appVersion: nil).issueURL()).map(\.0)
+        #expect(!names.contains("website") && !names.contains("keys") && !names.contains("app-version"))
     }
 
     @Test("values are percent-encoded: +, &, =, #, spaces, line breaks and Vietnamese survive")
     func encoding() {
         let example = "C++ & a=b #1 100%\nđã gõ: “tiếng Việt”"
-        let url = sample(example: example).issueURL()
+        let url = sample(keys: example).issueURL()
         let raw = URLComponents(url: url, resolvingAgainstBaseURL: false)!.percentEncodedQuery!
         #expect(!raw.contains("+") && !raw.contains(" ") && !raw.contains("#"))
-        #expect(raw.components(separatedBy: "&").count == 10)
-        #expect(Dictionary(uniqueKeysWithValues: query(url))["example"] == example)
+        #expect(raw.components(separatedBy: "&").count == 12)
+        #expect(Dictionary(uniqueKeysWithValues: query(url))["keys"] == example)
     }
 
     @Test("macOS name, and the underline rule of the chosen app (D5, D13)")
@@ -202,13 +206,27 @@ struct ProblemReportTests {
         #expect(ReportedApp.choices(running: [chrome, chrome], previous: chrome, own: nil).count == 1)
     }
 
-    @Test("the sheet's Vietnamese wording follows the artboard")
+    @Test("the window's Vietnamese wording follows the artboard")
     func vietnamese() {
         #expect(Catalog.text("Report a Typing Problem", "vi") == "Báo ứng dụng gõ lỗi")
         #expect(Catalog.text("Open on GitHub", "vi") == "Mở trên GitHub")
-        #expect(Catalog.text("%@. Only what’s shown here is sent.", "vi") == "%@. Chỉ gửi những gì có trong bảng này.")
+        #expect(Catalog.text("%@: %@. Only what’s shown in this window is sent.", "vi") == "%1$@: %2$@. Chỉ gửi những gì có trong cửa sổ này.")
         #expect(Catalog.text("Missing Text", "vi") == "Mất chữ")
         #expect(Catalog.text("Report a Problem…", "vi") == "Báo lỗi…")
+        #expect(Catalog.text("When you open GitHub, Dấu sends what’s in this window to GitHub to fill in the report page. The report becomes public only after you read it over and send it yourself on that page.", "vi")
+                == "Khi bạn mở GitHub, Dấu gửi những gì trong cửa sổ này tới GitHub để điền sẵn trang báo lỗi. Báo lỗi chỉ công khai sau khi bạn đọc lại và tự gửi ở trang đó.")
+        #expect(Catalog.text("See reports others have filed", "vi") == "Xem các lỗi đã có người báo")
+        #expect(Catalog.text("Example", "vi") == "Ví dụ")
+        #expect(Catalog.text("Keys typed", "vi") == "Phím đã gõ")
+        #expect(Catalog.text("Text that came out", "vi") == "Chữ hiện ra")
+        #expect(Catalog.text("Correct text", "vi") == "Chữ đúng")
+        #expect(Catalog.text("Copy Report", "vi") == "Sao chép báo lỗi")
+        #expect(Catalog.text("Copy Log and Open GitHub", "vi") == "Sao chép nhật ký và mở GitHub")
+        #expect(Catalog.text("Reopen on GitHub", "vi") == "Mở lại trên GitHub")
+        #expect(Catalog.text("Close", "vi") == "Đóng")
+        #expect(Catalog.text("Discard this report?", "vi") == "Bỏ báo lỗi này?")
+        #expect(Catalog.text("Keep Writing", "vi") == "Tiếp tục viết")
+        #expect(Catalog.text("Discard", "vi") == "Bỏ")
     }
 }
 
@@ -220,7 +238,11 @@ struct IssueFormTests {
         .deletingLastPathComponent().deletingLastPathComponent()
         .appendingPathComponent(".github/ISSUE_TEMPLATE").appendingPathComponent(ProblemReport.template)
 
-    @Test("every field the URL fills is an id of the issue form")
+    /// Ids the window no longer fills: released builds before the three examples still send
+    /// `example`.
+    private static let legacyIDs: Set<String> = ["example"]
+
+    @Test("every field the URL fills is an id of the issue form; the form's other ids are the legacy ones")
     func ids() throws {
         let text = try String(contentsOf: Self.form, encoding: .utf8)
         let ids = Set(text.split(separator: "\n").compactMap { line -> String? in
@@ -228,12 +250,12 @@ struct IssueFormTests {
             guard line.hasPrefix("id:") else { return nil }
             return line.dropFirst(3).trimmingCharacters(in: .whitespaces)
         })
-        let report = ProblemReport(app: "A", website: "w", kind: .other, example: "e", macOS: "m",
+        let report = ProblemReport(app: "A", website: "w", kind: .other, keys: "k", got: "g", expected: "e", macOS: "m",
                                    dauVersion: "d", typingMethod: "t", underline: "u", appVersion: "1",
                                    dauFaults: "f", inputMethodCrashes: "c")
-        for field in report.fields {
-            #expect(ids.contains(field.id), "\(field.id)")
-        }
-        #expect(ids.count == report.fields.count)
+        let filled = Set(report.fields.map(\.id))
+        #expect(filled.count == report.fields.count)
+        #expect(filled.isSubset(of: ids), "\(filled.subtracting(ids))")
+        #expect(ids.subtracting(filled) == Self.legacyIDs)
     }
 }

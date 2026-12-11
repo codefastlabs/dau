@@ -18,7 +18,7 @@ struct DauApp: App {
     private let opensOnboarding: Bool
 
     init() {
-        // "Report a Problem…" fills in the app used right before Dấu (ReportSheet).
+        // "Report a Problem…" fills in the app used right before Dấu (`ReportDraft`).
         PreviousAppTracker.shared.start()
         #if DEBUG
         _updates = State(initialValue: DebugCapture.updatesModel ?? SparkleUpdater.startIfConfigured())
@@ -189,7 +189,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         #endif
     }
 
-    /// Closing the last window (Settings or onboarding) quits, like System Settings.
+    /// Closing the last window (Settings, onboarding or the problem report) quits, like
+    /// System Settings.
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         true
     }

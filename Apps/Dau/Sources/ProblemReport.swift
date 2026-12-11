@@ -2,8 +2,8 @@ import AppKit
 import DauShared
 import Foundation
 
-/// The content of "Report a Typing Problem" (`ReportSheet`) and the prefilled GitHub issue it
-/// opens (D8). The issue URL carries only what the sheet shows, as the sheet promises.
+/// The content of "Report a Typing Problem" (`ReportView`) and the prefilled GitHub issue it
+/// opens (D8). The issue URL carries only what the window shows, as the window promises.
 struct ProblemReport: Equatable {
     /// "Problem".
     enum Kind: String, CaseIterable, Identifiable {
@@ -25,8 +25,13 @@ struct ProblemReport: Equatable {
     /// "Website" (optional).
     var website: String = ""
     var kind: Kind = .missingText
-    /// "What you typed".
-    var example: String = ""
+    // "Example":
+    /// "Keys typed".
+    var keys: String = ""
+    /// "Text that came out".
+    var got: String = ""
+    /// "Correct text".
+    var expected: String = ""
     // "Included":
     /// "macOS 27.2".
     var macOS: String
@@ -38,16 +43,21 @@ struct ProblemReport: Equatable {
     var underline: String
     /// The chosen app's version, when its bundle has one (N5).
     var appVersion: String?
-    // "Dấu’s Errors on This Mac", each when its checkbox is on (`ReportDiagnostics`):
-    /// `ReportDiagnostics.logText`.
+    // "Dấu’s Errors on This Mac" (`ReportDiagnostics.logField`, `crashField`):
     var dauFaults: String?
-    /// `ReportDiagnostics.crashText`.
     var inputMethodCrashes: String?
 
     /// Where the issue is filed, and the issue form it opens
     /// (.github/ISSUE_TEMPLATE/typing-problem.yml).
     static let newIssueURL = URL(string: "https://github.com/codefastlabs/dau/issues/new")!
     static let template = "typing-problem.yml"
+    /// "See reports others have filed": the repository's issue search, in the browser (N2).
+    static let issueSearchURL = URL(string: "https://github.com/codefastlabs/dau/issues?q=is%3Aissue")!
+
+    /// The longest prefilled URL Dấu opens with the log in it. Below the 6,575 characters
+    /// GitHub still opened when not signed in (docs/internal/research/ProblemReporting.md
+    /// section 1); GitHub publishes no limit.
+    static let maxURLLength = 6_000
 
     /// The "Included" items, in the artboard's order: macOS, Dấu, typing method, underline,
     /// the app and its version.
@@ -58,7 +68,7 @@ struct ProblemReport: Equatable {
     /// "macOS 27 · Dấu 0.1.0 (6520, a1b2c3d) · Telex · No Underline · Chrome 131.0".
     var includedLine: String { included.joined(separator: " · ") }
 
-    /// The issue title: the app and the kind, both shown on the sheet.
+    /// The issue title: the app and the kind, both shown in the window.
     var title: String { "\(app): \(kind.title)" }
 
     /// The non-empty issue form fields, by their `id` in typing-problem.yml, which GitHub
@@ -69,7 +79,9 @@ struct ProblemReport: Equatable {
             ("app-version", appVersion),
             ("website", website.trimmingCharacters(in: .whitespacesAndNewlines)),
             ("problem", kind.title),
-            ("example", example),
+            ("keys", keys),
+            ("got", got),
+            ("expected", expected),
             ("macos", macOS),
             ("dau-version", dauVersion),
             ("settings", "\(typingMethod) · \(underline)"),
@@ -82,15 +94,88 @@ struct ProblemReport: Equatable {
         }
     }
 
-    /// The prefilled "new issue" URL, encoded down to RFC 3986's unreserved characters:
-    /// `URLQueryItem` leaves "+", which GitHub reads as a space.
-    func issueURL() -> URL {
-        let items = [("template", Self.template), ("title", title)] + fields.map { ($0.id, $0.value) }
-        var components = URLComponents(url: Self.newIssueURL, resolvingAgainstBaseURL: false)!
+    /// The prefilled "new issue" URL, without the log field when `includingLog` is false,
+    /// encoded down to RFC 3986's unreserved characters: `URLQueryItem` leaves "+", which
+    /// GitHub reads as a space.
+    func issueURL(includingLog: Bool = true) -> URL {
+        let sent = fields.filter { includingLog || $0.id != "dau-faults" }
+        return Self.newIssueURL(query: [("template", Self.template), ("title", title)] + sent.map { ($0.id, $0.value) })
+    }
+
+    /// A blank issue (no template) with the title and a body that asks to paste the report
+    /// from the clipboard. The repository allows blank issues (no
+    /// .github/ISSUE_TEMPLATE/config.yml turns them off).
+    func blankIssueURL() -> URL {
+        Self.newIssueURL(query: [("title", title), ("body", Self.pastePrompt)])
+    }
+
+    /// The body of `blankIssueURL`.
+    static var pastePrompt: String {
+        String(localized: "Dấu copied this report to the clipboard because it is too long to prefill. Paste it here.",
+               comment: "Body of the GitHub issue the problem report window opens when the report is too long to prefill; the user pastes the report under it.")
+    }
+
+    private static func newIssueURL(query items: [(String, String)]) -> URL {
+        var components = URLComponents(url: newIssueURL, resolvingAgainstBaseURL: false)!
         components.percentEncodedQuery = items
-            .map { "\($0.0)=\(Self.encode($0.1))" }
+            .map { "\($0.0)=\(encode($0.1))" }
             .joined(separator: "&")
         return components.url!
+    }
+
+    /// How "Open on GitHub" sends the report.
+    enum OpenPlan: Equatable {
+        /// Open `url`, which carries everything.
+        case open(URL)
+        /// Put `log` on the clipboard, then open `url`, which has no log field.
+        case copyLogThenOpen(log: String, url: URL)
+        /// Put the whole report (`plainText`) on the clipboard, then open `url`, a blank issue
+        /// that asks to paste it (`blankIssueURL`).
+        case copyReportThenOpen(text: String, url: URL)
+    }
+
+    /// The whole URL when it fits `maxLength`; else the URL without the log, the log going
+    /// through the clipboard, when that fits; else the whole report goes through the
+    /// clipboard.
+    func openPlan(maxLength: Int = Self.maxURLLength) -> OpenPlan {
+        let url = issueURL()
+        guard url.absoluteString.count > maxLength else { return .open(url) }
+        if let dauFaults {
+            let withoutLog = issueURL(includingLog: false)
+            if withoutLog.absoluteString.count <= maxLength {
+                return .copyLogThenOpen(log: dauFaults, url: withoutLog)
+            }
+        }
+        return .copyReportThenOpen(text: plainText, url: blankIssueURL())
+    }
+
+    /// The report as plain text, for "Copy Report": the title, then each field the issue
+    /// gets under the window's label.
+    var plainText: String {
+        func line(_ label: String, _ value: String?) -> String? {
+            guard let value, !value.isEmpty else { return nil }
+            return "\(label): \(value)"
+        }
+        let appLine = appVersion.map { "\(app) \($0)" } ?? app
+        let head = [
+            title,
+            "",
+            line(String(localized: "App"), appLine),
+            line(String(localized: "Website"), website.trimmingCharacters(in: .whitespacesAndNewlines)),
+            line(String(localized: "Problem"), kind.title),
+            line(String(localized: "Keys typed"), keys),
+            line(String(localized: "Text that came out"), got),
+            line(String(localized: "Correct text"), expected),
+            line(String(localized: "Included"), [macOS, dauVersion, typingMethod, underline].joined(separator: " · ")),
+        ].compactMap { $0 }
+        var blocks = [head.joined(separator: "\n")]
+        if let dauFaults, !dauFaults.isEmpty {
+            blocks.append("\(String(localized: "Dấu’s Error Log")):\n\(dauFaults)")
+        }
+        if let line = line(String(localized: "Input Method Quit Unexpectedly"), inputMethodCrashes) {
+            blocks.append(line)
+        }
+        return blocks.joined(separator: "\n\n")
     }
 
     static func encode(_ value: String) -> String {
@@ -120,12 +205,15 @@ struct ReportedApp: Identifiable, Equatable, Sendable {
     let name: String
     /// `CFBundleShortVersionString`, else nil.
     let version: String?
+    /// The app's bundle, for its icon in the popup.
+    var url: URL?
     var id: String { bundleID }
 
-    init(bundleID: String, name: String, version: String?) {
+    init(bundleID: String, name: String, version: String?, url: URL? = nil) {
         self.bundleID = bundleID
         self.name = name
         self.version = version
+        self.url = url
     }
 
     /// From the app's bundle on disk.
@@ -134,7 +222,7 @@ struct ReportedApp: Identifiable, Equatable, Sendable {
         let name = url.map(AppDirectory.name(at:)) ?? fallbackName ?? bundleID
         let info = url.flatMap { Bundle(url: $0)?.infoDictionary }
         let version = (info?["CFBundleShortVersionString"] as? String).flatMap { $0.isEmpty ? nil : $0 }
-        self.init(bundleID: bundleID, name: name, version: version)
+        self.init(bundleID: bundleID, name: name, version: version, url: url)
     }
 
     init?(_ app: NSRunningApplication) {

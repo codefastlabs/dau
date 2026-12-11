@@ -53,21 +53,23 @@ struct FaultLogReader {
         Bundle.main.bundleIdentifier.map(FaultLogReader.init(subsystemPrefix:))
     }
 
-    /// Every Dấu line since `date`; throws when the store cannot be opened or read.
-    func scan(since date: Date) throws -> FaultLogScan {
+    /// Every Dấu line since `date`; throws when the store cannot be opened or read, and
+    /// `CancellationError` once `shouldStop` turns true.
+    func scan(since date: Date, shouldStop: () -> Bool = { false }) throws -> FaultLogScan {
         let store = try OSLogStore.local()
         // A coarse filter in the store; `FaultLogScan.isDau` decides.
         let predicate = NSPredicate(format: "subsystem BEGINSWITH %@", subsystemPrefix)
         var scan = FaultLogScan(subsystemPrefix: subsystemPrefix)
         for case let log as OSLogEntryLog in try store.getEntries(at: store.position(date: date), matching: predicate) {
+            if shouldStop() { throw CancellationError() }
             scan.add(FaultLogEntry(log))
         }
         return scan
     }
 
     /// The error and fault lines since `date`.
-    func faults(since date: Date) throws -> [FaultLogEntry] {
-        try scan(since: date).faults
+    func faults(since date: Date, shouldStop: () -> Bool = { false }) throws -> [FaultLogEntry] {
+        try scan(since: date, shouldStop: shouldStop).faults
     }
 }
 
