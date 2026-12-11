@@ -1157,6 +1157,8 @@ struct UserInputSourceCaches: InputSourceCaches {
         let names: [String]
         do {
             names = try fm.contentsOfDirectory(atPath: folder.path)
+        } catch where Self.isClosedToDau(error) {
+            return
         } catch {
             counts.failed += 1
             installLogger.error("event=cache-folder-unlisted folder=\(folder.lastPathComponent, privacy: .private) code=\((error as NSError).code)")
@@ -1171,5 +1173,14 @@ struct UserInputSourceCaches: InputSourceCaches {
                 installLogger.error("event=cache-remove-failed folder=\(folder.lastPathComponent, privacy: .private) name=\(name, privacy: .public) code=\((error as NSError).code)")
             }
         }
+    }
+
+    /// A folder macOS keeps from other processes, such as the cache of an Apple sandboxed
+    /// helper, reads as missing, like a folder that vanished: neither holds anything Dấu can
+    /// clear. A folder that only refuses permission stays a failure.
+    nonisolated static func isClosedToDau(_ error: Error) -> Bool {
+        let error = error as NSError
+        return error.domain == NSCocoaErrorDomain
+            && error.code == NSFileReadNoSuchFileError
     }
 }
