@@ -16,7 +16,8 @@
 //   (c) No strip of another color in the Form's right margin: every When scrolling screenshot, and
 //       an Always one only on a page without a scroll bar (an Always bar fills the strip).
 //   (d) Scrolled (Reference.scrollingSection, Always): the header looks as when not scrolled.
-//   (e) The Ứng dụng toolbar "+" is drawn round.
+//   (e) Ứng dụng with a rule selected (apps-selected-<scale>x): the row's fill is the system's
+//       selection color and no focus ring is drawn outside it.
 //   (f) onboarding/, onboarding-no-shortcut/ (Dau --capture-onboarding): every shot has the app
 //       name, title, card and buttons where the mockup puts them, and the window shows no title
 //       text; a view missing from a shot is FAIL (the app drops a view's frame when it
@@ -35,8 +36,9 @@
 //       or off by stage, Beta selected. Frames are the app's layout probes (rows, not cards), as
 //       for (f) and (h).
 // Results as ax-check: FAIL for a UI result off Reference; HARNESS when an input the check needs is
-// missing (the step that writes it says why in its own table); no skip.
-// Exit status 0 only when every row is ok.
+// missing (the step that writes it says why in its own table); "skip" only for (e) when ax-check
+// skipped the rule selection.
+// Exit status 0 only when every row is ok or that skip.
 import AppKit
 
 let args = Array(CommandLine.arguments.dropFirst())
@@ -60,6 +62,10 @@ func record(_ where_: String, _ metric: String, expected: String, got: String, o
 func harness(_ where_: String, _ metric: String, _ missing: String) {
     rows.append("\(where_) | \(metric) | input | \(missing) | HARNESS")
     harnessProblems.append("\(where_) \(metric): \(missing)")
+}
+/// Check (e) when ax-check skipped the rule selection (no stored rule): neither ok nor a failure.
+func skip(_ where_: String, _ metric: String, _ why: String) {
+    rows.append("\(where_) | \(metric) | a stored rule | \(why) | skip")
 }
 func fmt(_ v: CGFloat) -> String { v == v.rounded() ? String(Int(v)) : String(format: "%.1f", v) }
 func fmt(_ r: CGRect) -> String { "\(fmt(r.minX)),\(fmt(r.minY)) \(fmt(r.width))×\(fmt(r.height))" }
@@ -100,6 +106,82 @@ struct Shot {
 }
 
 let colorTol = Reference.colorTolerance
+
+// MARK: - Selected rule row (e)
+
+/// An sRGB color (0…1) at a point of `shot`, averaged over a square of `side` points.
+func srgb(_ shot: Shot, _ x: CGFloat, _ y: CGFloat, side: CGFloat = 0) -> [Double] {
+    var sum: [Double] = [0, 0, 0], n = 0.0
+    let step = 1 / shot.scale
+    var py = y - side / 2
+    repeat {
+        var px = x - side / 2
+        repeat {
+            let ix = min(max(Int(px * shot.scale), 0), shot.rep.pixelsWide - 1)
+            let iy = min(max(Int(py * shot.scale), 0), shot.rep.pixelsHigh - 1)
+            if let c = shot.rep.colorAt(x: ix, y: iy)?.usingColorSpace(.sRGB) {
+                sum[0] += c.redComponent; sum[1] += c.greenComponent; sum[2] += c.blueComponent; n += 1
+            }
+            px += step
+        } while px < x + side / 2
+        py += step
+    } while py < y + side / 2
+    return n > 0 ? sum.map { $0 / n } : [0, 0, 0]
+}
+func systemColor(_ color: NSColor, dark: Bool) -> [Double] {
+    var out: [Double] = [0, 0, 0]
+    NSAppearance(named: dark ? .darkAqua : .aqua)?.performAsCurrentDrawingAppearance {
+        if let c = color.usingColorSpace(.sRGB) { out = [c.redComponent, c.greenComponent, c.blueComponent] }
+    }
+    return out
+}
+func colorDistance(_ a: [Double], _ b: [Double]) -> Double { sqrt(zip(a, b).map { ($0 - $1) * ($0 - $1) }.reduce(0, +)) }
+func rgb(_ c: [Double]) -> String { c.map { String(Int(($0 * 255).rounded())) }.joined(separator: ",") }
+
+/// (e) The selected rule row's fill, sampled in the fill left of the row's content, is the
+/// system's selection color (nearer it than the inactive grey and the card), and nothing
+/// of that color is drawn outside the fill: in the strips between the fill and the card's
+/// sides, and for Reference.focusRingProbeReach above and below the fill (a focus ring).
+func checkRuleSelection(_ at: String, _ shot: Shot, row: CGRect, card: CGRect, dark: Bool) {
+    let selection = systemColor(.selectedContentBackgroundColor, dark: dark)
+    let grey = systemColor(.unemphasizedSelectedContentBackgroundColor, dark: dark)
+    let fill = srgb(shot, card.minX + Reference.selectionFillProbeX, row.midY, side: Reference.selectionFillProbeSide)
+    let cardColor = srgb(shot, card.maxX - Reference.cardColorProbeInset, card.maxY - Reference.ruleBarButtonSize.height / 2,
+                         side: Reference.selectionFillProbeSide)
+    let toSelection = colorDistance(fill, selection)
+    record(at, "(e) selected row fill is the selection color",
+           expected: "nearer \(rgb(selection)) than grey \(rgb(grey)) and the card \(rgb(cardColor))",
+           got: "\(rgb(fill)) (to selection \(String(format: "%.2f", toSelection)), grey \(String(format: "%.2f", colorDistance(fill, grey))), card \(String(format: "%.2f", colorDistance(fill, cardColor))))",
+           ok: toSelection < colorDistance(fill, grey) && toSelection < colorDistance(fill, cardColor))
+
+    // A pixel of the selection color: nearer it than half its distance to the card.
+    let limit = colorDistance(selection, cardColor) / 2
+    func isSelectionColor(_ x: CGFloat, _ y: CGFloat) -> Bool { colorDistance(srgb(shot, x, y), selection) < limit }
+    let step = 1 / shot.scale, reach = Reference.focusRingProbeReach
+    var stray = 0, samples = 0
+    let top = max(card.minY, row.minY - reach), bottom = min(card.maxY, row.maxY + reach)
+    for x in [card.minX + 1, card.maxX - 1] + [card.minX + 2, card.maxX - 2] {
+        var y = top
+        while y < bottom {
+            samples += 1
+            if isSelectionColor(x, y) { stray += 1 }
+            y += step
+        }
+    }
+    // Up and down the row's middle: past the fill's edge, `reach` more points.
+    for direction in [-1.0, 1.0] {
+        var y = row.midY
+        while isSelectionColor(card.midX, y) && abs(y - row.midY) < row.height + 2 * reach { y += direction * step }
+        let edge = y
+        while abs(y - edge) < reach {
+            samples += 1
+            if isSelectionColor(card.midX, y) { stray += 1 }
+            y += direction * step
+        }
+    }
+    record(at, "(e) no focus ring around the selected row", expected: "0 of \(samples) samples outside the fill in the selection color",
+           got: "\(stray)", ok: stray == 0 && samples > 0)
+}
 
 // MARK: - Settings window: (b)–(e)
 
@@ -148,7 +230,7 @@ for (style, dirName) in windowDirs {
         if atEdge, let s = scroller {
             record(at, "(b) scroll bar ends at the window edge", expected: fmt(W), got: fmt(s.maxX), ok: near(s.maxX, W))
         }
-        if section != "apps" {   // the Ứng dụng toolbar holds "+" and the search field there
+        if section != "apps" {   // the Ứng dụng toolbar holds the search field there
             let y = Reference.toolbarSampleY
             let mid = shot.pixel((Reference.sidebarWidth + W) / 2 + Reference.toolbarSampleMidOffset, y)
             let edge = shot.pixel(W - Reference.toolbarSampleEdgeInset, y)
@@ -170,35 +252,18 @@ for (style, dirName) in windowDirs {
             }
             record(at, "(c) right margin is page color", expected: "0 of \(samples) samples differ", got: "\(stray)", ok: stray == 0 && samples > 0)
         }
+    }
 
-        // (e) Item 8: the toolbar "+" is drawn round. Its accessibility frame is the toolbar
-        // item's (taller than wide), so the drawn button is found in pixels: the box of the pixels
-        // that differ from the toolbar at the top of the frame, scanning a little to its left (the
-        // drawn button starts at or before the frame) and not past it to the right (the search
-        // field follows). The toolbar does not depend on the scroll-bar style: (e) runs on the
-        // geometry launch's captures (When scrolling), the only ones that record the "+" frame.
-        if section == "apps" && style == "whenScrolling" {
-            guard let add = f["headerAdd"] else {
-                harness(at, "(e) + drawn round", "no \"+\" frame (see \(dirName).txt)")
-                continue
-            }
-            let background = shot.pixel(add.minX + 1, add.minY + 1)
-            var box = CGRect.null
-            var x = add.minX - 4
-            while x < add.maxX {
-                var y = add.minY
-                while y < add.maxY {
-                    let p = shot.pixel(x, y)
-                    if max(abs(p.r - background.r), abs(p.g - background.g), abs(p.b - background.b)) > Double(Reference.addButtonInkThreshold) {
-                        box = box.union(CGRect(x: x, y: y, width: 1 / shot.scale, height: 1 / shot.scale))
-                    }
-                    y += 1 / shot.scale
-                }
-                x += 1 / shot.scale
-            }
-            record(at, "(e) + drawn round", expected: "width = height ± \(fmt(Reference.addButtonRoundTolerance))",
-                   got: box.isNull ? "nothing drawn in \(fmt(add))" : "\(fmt(box.width))×\(fmt(box.height))",
-                   ok: !box.isNull && abs(box.width - box.height) <= Reference.addButtonRoundTolerance)
+    // (e) Item 8: Ứng dụng with a rule selected.
+    let selectedKey = "apps-selected-\(tag)"
+    if shots["skippedShots"]?[selectedKey] != nil {
+        skip("\(dirName)/\(selectedKey) \(mode)", "(e) selected rule row", "no stored rule, ax-check skipped the selection")
+    } else if let (shot, f) = load(selectedKey, "(e) selected rule row") {
+        let at = "\(dirName)/\(selectedKey) \(mode)"
+        if let row = f["selectedRow"], let card = f["firstCard"] {
+            checkRuleSelection(at, shot, row: row, card: card, dark: dark == 1)
+        } else {
+            harness(at, "(e) selected rule row", "no row or card frame (see \(dirName).txt)")
         }
     }
 

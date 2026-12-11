@@ -10,7 +10,7 @@ Danh sách này dành cho người sửa giao diện app Dấu: chạy hết tr�
   - `ok` nghĩa là đạt.
   - `FAIL` nghĩa là giao diện không hiện thứ phải hiện, hiện sai trạng thái hoặc lệch `Reference.swift`.
   - `HARNESS` nghĩa là bộ kiểm không chạy được: thiếu quyền, app không mở, lời gọi Accessibility lỗi hoặc một trạng thái cần chờ không đến (hàng `wait: …`). Đây không phải kết quả về giao diện; hãy sửa bộ kiểm hay máy rồi chạy lại.
-- Không có kết quả bỏ qua. Lượt kiểm đạt khi mọi hàng là `ok` và mọi mục dưới đây đều đạt.
+- Không có kết quả bỏ qua, trừ một chỗ: bước chọn hàng quy tắc ở mục 8 ghi `skip` khi người dùng chưa lưu quy tắc nào, vì bộ kiểm không ghi vào quy tắc của người dùng. Lượt kiểm đạt khi mọi hàng là `ok` (hoặc `skip` đó) và mọi mục dưới đây đều đạt.
 - Lịch sử (ngày phát hiện lỗi, bài học) nằm ở [`docs/internal/history/DocsLog.md`](history/DocsLog.md).
 
 ## Danh sách
@@ -64,17 +64,24 @@ Mỗi mục có ba dòng: lỗi đã gặp, cách kiểm và điều kiện đ�
   - Segmented không có nhãn trải hết hàng như System Settings (macOS 26+, `buttonSizing(.flexible)`).
   - Segmented, nút, pop-up và công tắc đúng cỡ hệ thống.
 
-### 7. Ô tìm và "+" dính nhau thành một khối glass
+### 7. Ô tìm trên thanh công cụ tràn mép phải
 
-- **Lỗi:** nút "+" và ô tìm của trang Ứng dụng gộp thành một khối, nằm sát tiêu đề hoặc tràn mép phải.
-- **Cách kiểm:** xem các hàng "+ right of the title", "+ before the search field", "search field right inset" và "search field height" (trang Ứng dụng).
-- **Đạt khi:** đây là control hệ thống, gồm nút "+" rồi tới ô tìm của `searchable` ở mép phải thanh công cụ (thứ tự do hệ thống đặt), tách khỏi tiêu đề và không tràn mép phải.
+- **Lỗi:** ô tìm của trang Ứng dụng tràn mép phải thanh công cụ hoặc thấp hơn control hệ thống.
+- **Cách kiểm:** xem các hàng "search field right inset" và "search field height" (trang Ứng dụng).
+- **Đạt khi:** ô tìm là ô `searchable` của hệ thống, nằm ở mép phải thanh công cụ, không tràn mép phải và cao bằng control hệ thống.
 
-### 8. Nút "+" méo (bầu dục)
+### 8. Hàng quy tắc hiện vòng focus, không có nút xoá
 
-- **Lỗi:** nút "+" vẽ thành hình bầu dục.
-- **Cách kiểm:** xem (e) "+ drawn round" trong `check.txt`.
-- **Đạt khi:** nút "+" vẽ ra rộng bằng cao, như nút thanh công cụ của hệ thống.
+- **Lỗi:** nhấp một hàng trong "Quy tắc riêng" thì hàng hiện vòng focus xanh, và trang không có nút nào để xoá quy tắc (chỉ có menu chuột phải và phím Delete).
+- **Cách kiểm:**
+  - Xem các hàng "+ size", "− size", "− right after +", "− in line with +", "+ at the card's left edge", "bar at the card's bottom" và "− off with no rule selected" (trang Ứng dụng).
+  - Trên trang `apps-selection` (trong `real.txt` cho mỗi màn hình, `always*.txt` cho màn hình chính), xem các hàng "rule row selected" (ghi cách đã chọn được hàng: AXFocused, AXPress hay nhấp chuột), "− on with a rule selected" và "selected row is AXSelected". Bộ kiểm chọn quy tắc đầu tiên người dùng đã lưu và để nguyên lựa chọn đó; lượt chạy không thêm hay xoá quy tắc nào. Máy chưa lưu quy tắc nào thì hàng "rule row selected" mang kết quả `skip` và (e) cũng vậy. Việc bỏ chọn khi quy tắc bị xoá hay bị ô tìm ẩn đi do `AppRuleSelectionTests` kiểm.
+  - Xem (e) trong `check.txt`.
+  - Chạy `AppRuleSelectionTests` ("App rule selection").
+- **Đạt khi:**
+  - Thẻ "Quy tắc riêng" kết thúc bằng thanh "+" và "−" như danh sách trong thẻ của System Settings (Quyền riêng tư & Bảo mật › Trợ năng): hai nút sát mép trái thẻ, thanh nằm ở đáy thẻ. Thanh có cả khi chưa có quy tắc nào và khi ô tìm không khớp ứng dụng nào.
+  - "−" tắt khi chưa chọn hàng nào.
+  - Nhấp một hàng thì hàng đó tô màu chọn của hệ thống, theo artboard "SettingsAppsSelected", và không có vòng focus.
 
 ### 9. Header không che nội dung khi cuộn
 
@@ -211,10 +218,10 @@ Bước 1 và bước 3 cần chọn Xcode, vì Command Line Tools không có pl
 - "Mỗi mục" nghĩa là có một hàng cho từng mục và từng màn hình.
 - Các kiểm đánh dấu bằng chữ cái như sau:
   - (a) Trong `always*.txt`, thẻ đầu phải đúng x và mục đầu phải đúng y. Ở trang không có thanh cuộn, thẻ rộng đủ cột trừ lề Form. Ở trang có thanh cuộn, thanh rộng đúng bằng thanh cuộn Always của hệ thống. Thẻ rộng đủ cột hoặc hụt đúng một thanh.
-  - (b) Trong `check.txt`, màu nền trang kéo tới mép phải (hoặc tới thanh cuộn nằm ở đó), thanh cuộn chạm mép cửa sổ và dải thanh công cụ có một màu từ giữa tới mép phải (trừ trang Ứng dụng, nơi có "+" và ô tìm).
+  - (b) Trong `check.txt`, màu nền trang kéo tới mép phải (hoặc tới thanh cuộn nằm ở đó), thanh cuộn chạm mép cửa sổ và dải thanh công cụ có một màu từ giữa tới mép phải (trừ trang Ứng dụng, nơi có ô tìm).
   - (c) Trong `check.txt`, lề phải của Form không có điểm nào khác màu nền. Kiểm này áp cho mọi ảnh When scrolling và cho ảnh Always chỉ ở trang không có thanh cuộn.
   - (d) Trong `always*.txt`, mục bị tràn có thanh cuộn, cuộn được bằng thanh cuộn và thanh nằm trong làn lề phải, dưới thanh công cụ. Trong `check.txt`, vùng thanh công cụ bên phải tiêu đề gần như không đổi so với lúc chưa cuộn.
-  - (e) Trong `check.txt`, nút "+" của trang Ứng dụng vẽ tròn. Khung trợ năng của nút là khung của mục thanh công cụ, nên hình vẽ đo bằng điểm ảnh.
+  - (e) Trong `check.txt`, ảnh `apps-selected-<tỉ lệ>x` (trang Ứng dụng với một quy tắc đang chọn) có hai hàng; khi máy chưa lưu quy tắc nào thì chỉ có một hàng `skip`. Hàng "(e) selected row fill is the selection color" đạt khi màu tô của hàng, lấy mẫu ở phần tô bên trái nội dung hàng, gần màu chọn của hệ thống hơn màu xám khi cửa sổ không active và hơn màu thẻ. Hàng "(e) no focus ring around the selected row" đạt khi không có điểm nào mang màu chọn ở ngoài phần tô: ở dải giữa phần tô và hai cạnh thẻ, và trong `Reference.focusRingProbeReach` trên và dưới phần tô.
   - (f) Trong `check.txt`, ở onboarding, cửa sổ không hiện chữ tiêu đề. Tên app, tiêu đề, thẻ và cụm nút nằm ở chỗ của mockup ở mọi bước, trong cả hai giao diện. Thẻ rộng đủ cột hoặc chỉ hụt đúng một thanh cuộn Always khi nội dung cuộn. Một view vắng mặt trong một ảnh là `FAIL`.
   - (g) Trong `check.txt`, mọi ảnh gỡ cài đặt (mỗi alert và mỗi sheet "Bỏ Dấu khỏi nguồn đầu vào", ở cả hai giao diện) không bị cắt.
   - (h) Trong `check.txt`, sheet "Báo ứng dụng gõ lỗi" (`report/` theo artboard Report, `report-faults/` theo artboard ReportFaultLog; nội dung mẫu, ở cả hai giao diện) rộng như sheet của System Settings. Mục "Gửi kèm" nằm trọn trong sheet.

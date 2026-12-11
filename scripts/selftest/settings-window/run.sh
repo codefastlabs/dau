@@ -36,7 +36,7 @@
 # The real Debug app, opened as the user opens it (`open -n`), measured from outside by
 # AXCheck.swift through the Accessibility API; screenshots are `screencapture -l` of the
 # Settings window only. Launch 6 also sends Tab and ⌘F key events and a mouse wheel over the
-# add-rule sheet's list (the pointer moves):
+# add-rule sheet's list; selecting a rule row may click it (the pointer moves):
 #   6. When scrolling scroll bars              real/                  ax-check --geometry
 #   7. Always scroll bars                      always/                ax-check --pixels
 #   8. the other appearance, Always bars       always-<light|dark>/   ax-check --focus --pixels --sheet-shots
@@ -48,17 +48,22 @@
 #      the primary display only: a sidebar search with no match, the add-rule sheet
 #      (AXPress "+", list, search field, selection, then "Huỷ"; no rule is added), the
 #      window's size limits (resized through Accessibility), and the window shell (the
-#      sidebar width at the widest and narrowest window).
+#      sidebar width at the widest and narrowest window). Before the limits, on every
+#      display: Ứng dụng with its first stored rule selected (apps-selected-<scale>x: (e)).
 #   7. primary display: (a) and a screenshot of every section; the section that overflows
-#      (Reference.scrollingSection) scrolled through its scroll bar's value: (d).
+#      (Reference.scrollingSection) scrolled through its scroll bar's value: (d); last,
+#      Ứng dụng with a rule selected: (e).
+# The rule selection selects the user's first stored rule and leaves it selected; no run
+# adds or removes a rule. With no stored rule the step is a "skip" row.
 #   8. the focus at launch, Tab and ⌘F into the search field, the sidebar search, then as
 #      launch 7 plus the add-rule sheet shots (the sheet is not checked again).
 # The screens of the onboarding captures and their fake services: DebugCapture.swift
 # (Apps/Dau/Sources). No launch uses `Automatic` scroll bars: the system turns it into
 # When scrolling or Always, both run. Waits, retries, FAIL and HARNESS rows and the letter
 # checks (a)–(i): the headers of AXCheck.swift and Check.swift.
-# Tables: <dir>.txt per launch, check.txt (rows ok / FAIL / HARNESS: data, docs/internal/UIChecks.md).
-# Exit status 0 only if every row is ok. The script's own messages are Vietnamese, through
+# Tables: <dir>.txt per launch, check.txt (rows ok / FAIL / HARNESS, and skip for the rule
+# selection with no stored rule: data, docs/internal/UIChecks.md).
+# Exit status 0 only if every row is ok or that skip. The script's own messages are Vietnamese, through
 # scripts/lib/log.sh; the rows shown under each step are the tail of those tables.
 #
 # ax-check moves and resizes the window, and the app saves its frame: both saved window

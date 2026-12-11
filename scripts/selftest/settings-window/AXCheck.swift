@@ -9,12 +9,13 @@
 //                  Then on every display, one pass per backing scale (rows labelled "2x" / "1x"):
 //                  each section, selected through the sidebar's accessibility, against System
 //                  Settings (toolbar, system title, sidebar, Form). Primary display only: the
-//                  sidebar search with a query nothing matches; the add-rule sheet ("+" on Ứng
-//                  dụng): the app list (settles, overflows, scroll bar, wheel, always-installed
+//                  sidebar search with a query nothing matches; the add-rule sheet ("+" under
+//                  Ứng dụng's rule list): the app list (settles, overflows, scroll bar, wheel, always-installed
 //                  apps, end of list), search focus at open, search, its ✕ button and selection
-//                  wiring, Huỷ. Then the window's size limits (by resizing it; the width is
-//                  fixed). Last, the shell: the sidebar's width at the widest and narrowest
-//                  window. What a test can hold without a real window is `swift test` "Settings
+//                  wiring, Huỷ. Then on every display: Ứng dụng with its first stored rule
+//                  selected (`measureRuleSelection`; skipped with no stored rule). Then the
+//                  window's size limits (by resizing it; the width is fixed). Last, the shell:
+//                  the sidebar's width at the widest and narrowest window. What a test can hold without a real window is `swift test` "Settings
 //                  window shell" (View menu's sidebar item, the divider's mouse area) and
 //                  "Not-enabled banner".
 //   --focus        At launch, before anything else: the sidebar list has the focus (not the
@@ -25,7 +26,8 @@
 //   --pixels       (Always scroll bars) Primary display: per section the scroll room rule (a) and
 //                  a screenshot; on the section that overflows (Reference.scrollingSection) a
 //                  scroll through its scroll bar, the scroll bar's lane (d) and a second
-//                  screenshot. Check.swift reads the screenshots for (b)–(d).
+//                  screenshot. Last (after --sheet-shots), Ứng dụng with a rule selected.
+//                  Check.swift reads the screenshots for (b)–(e).
 //   --sheet-shots  Primary display: screenshots of the add-rule sheet, empty and with a row
 //                  selected (no rows: --geometry checks the sheet).
 // Screenshots are `screencapture -l` of the Settings window only (an attached sheet is in it),
@@ -42,9 +44,11 @@
 // - FAIL for everything the window should show but does not, or shows in a wrong state: a missing
 //   element (card, header, button, "+", search field, scroll bar), a list that never settles or
 //   stays empty, a sheet that does not open, a value off Reference.
-// - There is no skip. Every lookup goes through `require`, which records FAIL or HARNESS when it
-//   finds nothing; every return while the add-rule sheet is open goes back through `closeSheet`.
-// Exit status 0 only when every row is ok.
+// - One skip only: the rule selection when the user has stored no rule (`skip`, result
+//   "skip"; frames.json lists the shot under "skippedShots"). Every lookup goes through
+//   `require`, which records FAIL or HARNESS when it finds nothing; every return while the
+//   add-rule sheet is open goes back through `closeSheet`.
+// Exit status 0 only when every row is ok or that skip.
 import AppKit
 
 // MARK: - Arguments
@@ -79,6 +83,11 @@ func record(_ d: String, _ p: String, _ metric: String, expected: String, got: S
 func harness(_ d: String, _ p: String, _ metric: String, expected: String, got: String) {
     rows.append("\(d) | \(p) | \(metric) | \(expected) | \(got) | HARNESS")
     harnessProblems.append("\(d) \(p) \(metric): \(expected) / \(got)")
+}
+/// A step with nothing to measure on this Mac (only the rule selection, when the user has
+/// stored no rule): neither ok nor a failure.
+func skip(_ d: String, _ p: String, _ metric: String, expected: String, got: String) {
+    rows.append("\(d) | \(p) | \(metric) | \(expected) | \(got) | skip")
 }
 /// A harness problem before any row can be measured: print it and stop.
 func harnessAbort(_ metric: String, expected: String, got: String) -> Never {
@@ -333,8 +342,29 @@ func toolbar() -> AXUIElement? {
 }
 /// The close button: one per window, the subrole is the identity.
 func closeButton() -> AXUIElement? { windowElements { subrole($0) == "AXCloseButton" }.first }
-/// The toolbar's height. A page with toolbar items of its own (Ứng dụng: "+" and the
-/// search field) shows the toolbar to Accessibility. A page whose toolbar holds only the
+/// Ứng dụng's "+"/"−" bar: both buttons Reference.ruleBarButtonSize, side by side from the
+/// left edge of the card that holds them and ending at its bottom; "−" off while no rule is
+/// selected (the window opens with none).
+func checkRuleBar(_ d: String, _ page: String) {
+    let add = require(d, page, "+ (\"\(addRuleLabel)\")", find: { ruleBarButton(addRuleLabel) })
+    let remove = require(d, page, "− (\"\(removeRuleLabel)\")", find: { ruleBarButton(removeRuleLabel) })
+    if let remove {
+        record(d, page, "− off with no rule selected", expected: "disabled", got: enabled(remove) ? "enabled" : "disabled",
+               ok: !enabled(remove))
+    }
+    guard let add = add.map(rel), let remove = remove.map(rel) else { return }
+    check(d, page, "+ size", add, CGRect(origin: add.origin, size: Reference.ruleBarButtonSize))
+    check(d, page, "− size", remove, CGRect(origin: remove.origin, size: Reference.ruleBarButtonSize))
+    check(d, page, "− right after +", remove.minX, add.maxX)
+    check(d, page, "− in line with +", remove.minY, add.minY)
+    let cards = pageScrollArea().map { pageItems($0).filter { $0.role == "AXGroup" }.map(\.frame) } ?? []
+    if let card = require(d, page, "card holding +", find: { cards.first { $0.insetBy(dx: -1, dy: -1).contains(add) } }) {
+        check(d, page, "+ at the card's left edge", add.minX, card.minX)
+        check(d, page, "bar at the card's bottom", add.maxY, card.maxY)
+    }
+}
+/// The toolbar's height. A page with toolbar items of its own (Ứng dụng: the search
+/// field) shows the toolbar to Accessibility. A page whose toolbar holds only the
 /// `ToolbarSpacer` that keeps it (`PageSearch`) does not (macOS 27.2), so
 /// there the close button stands in: it sits at y 18 in the 52 pt toolbar and moves to
 /// y 8 when the toolbar collapses.
@@ -361,11 +391,13 @@ func toolbarTexts() -> String {
     windowElements { role($0) == "AXStaticText" && rel($0).midY < Reference.toolbarHeight }
         .map { "\"\(label($0))\" \(fmt(rel($0)))" }.joined(separator: "; ").nonEmpty ?? "none"
 }
-/// The toolbar "+" of Ứng dụng, by its label.
-func toolbarAddButton() -> AXUIElement? {
-    windowElements { role($0) == "AXToolbar" }.flatMap { children($0) }
-        .first { role($0) == "AXButton" && label($0) == "Thêm ứng dụng" }
+/// A button of the "+"/"−" bar under Ứng dụng's rule list, by its label, in the page
+/// below the toolbar.
+func ruleBarButton(_ title: String) -> AXUIElement? {
+    windowElements { role($0) == "AXButton" && label($0) == title }
+        .first { rel($0).minX >= sidebarWidth && rel($0).minY >= Reference.toolbarHeight }
 }
+let addRuleLabel = "Thêm ứng dụng", removeRuleLabel = "Xoá quy tắc"
 /// The toolbar's search field (Ứng dụng): right of the sidebar, in the toolbar band (no
 /// stable label known).
 func toolbarSearchField() -> AXUIElement? {
@@ -602,20 +634,12 @@ func measureSection(_ d: String, _ tag: String, _ index: Int) {
         }
     }
 
-    // Ứng dụng: the toolbar's "+" (items 7, 8) and search field, right of the title.
+    // Ứng dụng: the "+"/"−" bar at the bottom of the "Quy tắc riêng" card (items 7, 8), and
+    // the toolbar's search field.
     if page == "apps" {
-        let add = require(d, page, "toolbar + (\"Thêm ứng dụng\")", find: toolbarAddButton).map(rel)
+        checkRuleBar(d, page)
         let field = require(d, page, "toolbar search field", find: toolbarSearchField).map(rel)
-        if let add { shot["headerAdd"] = add }
         if let field { shot["headerSearch"] = field }
-        if let add, let title {
-            record(d, page, "+ right of the title", expected: "≥ \(fmt(Reference.appsAddGapToTitle)) after the title",
-                   got: "\(fmt(add.minX - title.maxX))", ok: add.minX - title.maxX >= Reference.appsAddGapToTitle)
-        }
-        if let add, let field {
-            record(d, page, "+ before the search field", expected: "+ ends before the field", got: "\(fmt(add.maxX)) / \(fmt(field.minX))",
-                   ok: add.maxX <= field.minX + Reference.tolerance)
-        }
         if let field {
             let inset = w.width - field.maxX
             record(d, page, "search field right inset", expected: "\(fmt(Reference.appsSearchRightInset.lowerBound))…\(fmt(Reference.appsSearchRightInset.upperBound))",
@@ -699,7 +723,7 @@ func intended(_ candidates: [AXUIElement], text wanted: String, _ text: (AXUIEle
 /// no "+" or no sheet; a sheet that opens late is closed again.
 func openSheet(_ d: String) -> AXUIElement? {
     guard showSection(d, appsIndex),
-          let add = require(d, sheetPage, "toolbar + (\"Thêm ứng dụng\")", find: toolbarAddButton),
+          let add = require(d, sheetPage, "+ (\"\(addRuleLabel)\")", find: { ruleBarButton(addRuleLabel) }),
           drive(d, sheetPage, "press +", press(add))
     else { return nil }
     guard let sheet = requireShown(d, sheetPage, "sheet opened by +", within: 5, find: attachedSheet) else {
@@ -1006,6 +1030,113 @@ func sheetShots(_ d: String, _ tag: String) {
         }
     }
     closeSheet(d)
+}
+
+// MARK: - Rule selection (--geometry, --pixels)
+
+let ruleSelectionPage = "apps-selection"
+let noRulesText = "Chưa có quy tắc riêng. Bấm + để thêm."
+
+let ruleRowPopupPrefix = "Gạch chân khi gõ trong "
+/// The rule popups of "Quy tắc riêng", by accessibility description (`label` prefers a
+/// non-empty title).
+func rulePopups() -> [AXUIElement] {
+    windowElements {
+        role($0) == "AXPopUpButton" && (string($0, kAXDescriptionAttribute) ?? "").hasPrefix(ruleRowPopupPrefix)
+            && rel($0).minX >= sidebarWidth
+    }
+}
+/// Rows of "Quy tắc riêng", top to bottom: the element labelled with the app's name that
+/// holds the popup "Gạch chân khi gõ trong <name>", found up the popup's AXParent chain,
+/// which does not depend on how frames round at each backing scale.
+func ruleRows() -> [(name: String, row: AXUIElement)] {
+    rulePopups().compactMap { popup -> (name: String, row: AXUIElement)? in
+        let name = String((string(popup, kAXDescriptionAttribute) ?? "").dropFirst(ruleRowPopupPrefix.count))
+        var current = attr(popup, kAXParentAttribute).map { $0 as! AXUIElement }
+        for _ in 0..<8 {
+            guard let c = current else { break }
+            if label(c) == name { return (name, c) }
+            current = attr(c, kAXParentAttribute).map { $0 as! AXUIElement }
+        }
+        return nil
+    }.sorted { rel($0.row).minY < rel($1.row).minY }
+}
+/// What the page shows, for a rule-row lookup that finds nothing: the window title, each
+/// rule popup with its frame and AXParent chain (role "label" frame), the no-rules text.
+func ruleRowsDiagnosis() -> String {
+    let popups = rulePopups().map { popup -> String in
+        var chain: [String] = [], current = attr(popup, kAXParentAttribute).map { $0 as! AXUIElement }
+        for _ in 0..<4 {
+            guard let c = current else { break }
+            chain.append("\(role(c)) \"\(label(c).prefix(20))\" \(fmt(rel(c)))")
+            current = attr(c, kAXParentAttribute).map { $0 as! AXUIElement }
+        }
+        return "popup \"\(string(popup, kAXDescriptionAttribute) ?? "")\" \(fmt(rel(popup))) < " + chain.joined(separator: " < ")
+    }
+    let allPopups = windowElements { role($0) == "AXPopUpButton" && rel($0).minX >= sidebarWidth }.count
+    return "title \"\(windowTitle())\"; \(allPopups) popups in the page, rule popups: "
+        + (popups.isEmpty ? "none" : popups.joined(separator: "; "))
+        + "; no-rules text \(showsNoRules() ? "shown" : "absent"); sheet \(attachedSheet() == nil ? "closed" : "open")"
+}
+func isSelected(_ e: AXUIElement) -> Bool { (attr(e, kAXSelectedAttribute) as? Bool) == true }
+/// The card says no rule is stored.
+func showsNoRules() -> Bool { !windowElements { role($0) == "AXStaticText" && label($0) == noRulesText }.isEmpty }
+
+/// Selects `row` as a user does (the focus, else AXPress, else a click on its icon) and
+/// returns the way that worked; nil when none made "−" turn on.
+func selectRuleRow(_ row: AXUIElement, remove: AXUIElement) -> String? {
+    let ways: [(String, () -> Void)] = [
+        ("AXFocused", { _ = set(row, kAXFocusedAttribute, kCFBooleanTrue) }),
+        ("AXPress", { _ = press(row) }),
+        ("click", {
+            let r = frame(row)
+            let point = CGPoint(x: r.minX + Reference.ruleRowClickInset, y: r.midY)
+            for type in [CGEventType.leftMouseDown, .leftMouseUp] {
+                CGEvent(mouseEventSource: nil, mouseType: type, mouseCursorPosition: point, mouseButton: .left)?.post(tap: .cghidEventTap)
+            }
+        }),
+    ]
+    for (way, act) in ways {
+        act()
+        if waitUntil(timeout: 2, interval: 0.05, { enabled(remove) }) { return way }
+    }
+    return nil
+}
+
+/// Ứng dụng with its first stored rule selected: "−" turns on, the row reads as selected,
+/// and the screenshot apps-selected-<tag> (Check.swift (e)). The selection is left as it
+/// is; the checker never adds or removes a rule. With no stored rule the step is skipped,
+/// and frames.json says so for Check.swift.
+func measureRuleSelection(_ d: String, _ tag: String) {
+    let p = ruleSelectionPage
+    guard showSection(d, appsIndex), bringToFront(d, p),
+          let remove = require(d, p, "− (\"\(removeRuleLabel)\")", find: { ruleBarButton(removeRuleLabel) })
+    else { return }
+    // A rule row or the card's "no rules" text; with neither, the row says what the page shows.
+    guard waitUntil(timeout: 5, interval: 0.1, { !ruleRows().isEmpty || showsNoRules() }) else {
+        harness(d, p, "wait: rule rows or the no-rules text", expected: "within 5 s", got: "not reached: \(ruleRowsDiagnosis())")
+        return
+    }
+    guard let first = ruleRows().first else {
+        skip(d, p, "rule row selected", expected: "a stored rule", got: "none stored, step skipped")
+        shots["skippedShots", default: [:]]["apps-selected-\(tag)"] = [0, 0, 0, 0]
+        return
+    }
+    let way = selectRuleRow(first.row, remove: remove)
+    record(d, p, "rule row selected", expected: "selected by AXFocused, AXPress or a click", got: way ?? "none of them turned \"−\" on",
+           ok: way != nil)
+    guard way != nil else { return }
+    record(d, p, "− on with a rule selected", expected: "enabled", got: enabled(remove) ? "enabled" : "disabled", ok: enabled(remove))
+    guard let row = require(d, p, "selected rule row", find: { ruleRows().first { $0.name == first.name }?.row }) else { return }
+    record(d, p, "selected row is AXSelected", expected: "true", got: isSelected(row) ? "true" : "false", ok: isSelected(row))
+    let r = rel(row)
+    let card = pageScrollArea().flatMap { area in
+        pageItems(area).first { $0.role == "AXGroup" && $0.frame.insetBy(dx: -1, dy: -1).contains(r) }?.frame }
+    guard let card = require(d, p, "card holding the selected row", find: { card }) else { return }
+    // The selection is redrawn in the active style once the window is key, and no
+    // accessibility state says when that drawing is done.
+    wait(0.3)
+    _ = screenshot(d, p, "apps-selected-\(tag)", frames: ["selectedRow": r, "firstCard": card])
 }
 
 // MARK: - Window limits (--geometry)
@@ -1402,6 +1533,11 @@ if modes.contains("--geometry") {
             measureSheet(tag(screen), tag(screen))
         }
     }
+    // After every pass that checks "−" off with no selection, and after the sheet: the
+    // selection stays.
+    for screen in displays where moveWindow(to: screen, tag(screen)) {
+        measureRuleSelection(tag(screen), tag(screen))
+    }
     measureLimits()
     measureKeyboardToSearch()
     // Last: it resizes the window.
@@ -1410,6 +1546,8 @@ if modes.contains("--geometry") {
 if modes.contains("--pixels") || modes.contains("--sheet-shots"), moveWindow(to: primary, tag(primary)) {
     if modes.contains("--pixels") { measurePixels(tag(primary), tag(primary)) }
     if modes.contains("--sheet-shots") { sheetShots(tag(primary), tag(primary)) }
+    // Last: the selection stays.
+    if modes.contains("--pixels") { measureRuleSelection(tag(primary), tag(primary)) }
 }
 
 shots["meta"] = ["primaryScale": [Double(primary.backingScaleFactor)], "dark": [appearance == "dark" ? 1 : 0]]

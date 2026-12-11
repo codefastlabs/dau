@@ -56,19 +56,9 @@ enum Reference {
 
     /// Title bar + toolbar height.
     static let toolbarHeight: CGFloat = 52
-    /// Apps toolbar: the "+" is at least this far right of the title.
-    static let appsAddGapToTitle: CGFloat = 8
     /// Apps toolbar: the search field's right edge is this far from the window's edge
     /// (lower to upper bound).
     static let appsSearchRightInset: ClosedRange<CGFloat> = 4...24
-    /// Apps toolbar "+": the drawn button is as wide as tall within this (its
-    /// accessibility frame is the toolbar item's, taller than wide, so the round shape
-    /// is read from pixels; Check.swift (e)).
-    static let addButtonRoundTolerance: CGFloat = 2
-    /// Probe: a pixel belongs to the "+" button when a channel is this far (of 255) from
-    /// the toolbar color at the top of the button's frame.
-    static let addButtonInkThreshold = 8
-
     // MARK: Title (Measured on Dấu)
 
     /// The system's page title (an AXStaticText in the toolbar) starts here, with no
@@ -156,6 +146,23 @@ enum Reference {
     /// Inside a card: a row's left and right inset, which is also a section header's
     /// offset from the card's edge.
     static let cardInset: CGFloat = 10
+    /// Apps "+"/"−" bar under the rule list: each button's frame, the bar as tall as System
+    /// Settings' (Privacy & Security › Accessibility), the width the "SettingsApps" artboard
+    /// gives it (glyph centers 12.5 and 37.5 from the card's edge).
+    static let ruleBarButtonSize = CGSize(width: 25, height: 24)
+    /// Apps rule selection (check (e), deliberate): the selection fill starts 4 pt inside the
+    /// card ("SettingsAppsSelected" artboard) and the row's content 10 pt inside (cardInset),
+    /// so the fill is sampled between the two, in a square of this side.
+    static let selectionFillProbeX: CGFloat = 6.5
+    static let selectionFillProbeSide: CGFloat = 2
+    /// Probe: the card's own color, in the "+"/"−" bar this far from the card's right edge
+    /// (nothing is drawn there).
+    static let cardColorProbeInset: CGFloat = 20
+    /// Probe: how far past the fill a focus ring would show (the system draws it about 3 pt wide).
+    static let focusRingProbeReach: CGFloat = 6
+    /// A click on a rule row lands this far right of the row's left edge: on its 24 pt icon,
+    /// away from the popup.
+    static let ruleRowClickInset: CGFloat = 12
     /// Section header to its card.
     static let headerToCard: CGFloat = 10
     /// A card to the next section header.
