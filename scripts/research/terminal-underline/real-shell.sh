@@ -9,7 +9,8 @@
 #              in front, as the user does (typing/run.sh, cycle_to_source)
 #   label      prefix of each recorded line (dau, apple)
 #   keys-line  keys of one line, typed 120 ms apart as CGEvents (KeySender.swift syntax: ⌫
-#              sends Delete)
+#              sends Delete). With Apple's Telex, end each line with a space: Telex keeps
+#              the last word as marked text, and the paste that closes the line is lost.
 #
 # Needs a Ghostty window at an idle zsh prompt. Each line: pastes ` print -r -- "<label>|`
 # (pasted text does not go through the input method), types the keys, pastes
