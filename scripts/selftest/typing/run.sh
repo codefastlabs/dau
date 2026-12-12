@@ -7,12 +7,13 @@
 # Needs the Accessibility permission for the process running the script and the Dấu input method
 # installed (Debug for per-key timings: a Release build logs none per key, D8) and its source
 # enabled (scripts/dev/install-app.sh; the first time, "Bật Dấu" in Dấu.app), and the apps. Terminal,
-# Ghostty and Notes are driven through AppleScript too: the Automation permission for each.
+# Ghostty, Notes and TextEdit are driven through AppleScript too: the Automation permission for each.
 #
 # Usage:
 #   scripts/selftest/typing/run.sh [options] <app>...
 #     app:  safari (the AppKit/WebKit reference) | chrome | edge | firefox | vscode | terminal |
-#           notes | mail | cursor | sublime | zed | xcode (source editor, file opened with xed)
+#           notes | textedit (a new document of this run) | mail | cursor | sublime | zed
+#           | xcode (source editor, file opened with xed)
 #           | xcodeswift (the same on a .swift file, where Xcode offers code completion)
 #           | cursoragents (prompt box of Cursor's agents window) | cursorchat (agent prompt box
 #           in a Cursor IDE window, ⌘L) | vscodefile (VS Code on a file, as cursor is)
@@ -46,13 +47,20 @@
 #                     vscodeswitch and webstormterm (ghostty's line ends, the others record ↩ in
 #                     the line and typing goes on) and the editor cells (a new line of the
 #                     page, note, message body or file: safari, chrome, edge, firefox, vscode,
-#                     vscodefile, cursor, notes, mail, sublime, zed, xcode, obsidian, tiptap,
-#                     webstorm); an error elsewhere; ⇄ switches the input source to
+#                     vscodefile, cursor, notes, textedit, mail, sublime, zed, xcode, obsidian,
+#                     tiptap, webstorm); an error elsewhere; ⇄ switches the input source to
 #                     U.S. (com.apple.keylayout.US, must be enabled) and back to Dấu with
 #                     TISSelectInputSource from this process. The field keeps its input method, so
 #                     this checks only that the observer reacts to the notification
 #                     (docs/internal/Architecture.md, "Đổi nguồn đầu vào không qua
 #                     `activateServer`"). Example (D20): --keys "hoc ⌫j " --expect "học "
+#                     {source:us} and {source:dau} (only in --keys) switch the way a user does:
+#                     macOS's "Select next source in Input menu" shortcut pressed while the field
+#                     has focus, so the field's own input method changes, unlike ⇄. The keys are
+#                     split at the token; the front guard runs again before each part; {source:dau}
+#                     means the source under test (--source replaces Dấu). The source right after
+#                     the last key must still be the source under test. {source:us} needs U.S.
+#                     enabled. Example: --keys "thichs {source:us}coffee {source:dau}vaf "
 #                     ⇥ Tab (terminal, and the code editor cells webstorm, vscode, vscodefile,
 #                     cursor, sublime and xcode, where it indents), and terminal only: ↑, →, ␗ ⌃W,
 #                     ␕ ⌃U (keys a shell's line editor acts on; docs/internal/research/UnseenEdits.md).
@@ -148,6 +156,13 @@
 #   changes during the run (a tab's notification count) stops it.
 # Notes: a new note (⌘N) in the folder shown; emptied and deleted through Notes' AppleScript (to
 #   Recently Deleted); it syncs while it exists.
+# TextEdit: a new document made through TextEdit's AppleScript (`make new document`, Automation
+#   permission once, like Notes); its name is recorded and its window is brought to the front, and
+#   the guard is process TextEdit with that name in the window title. The format is the user's
+#   default (rich or plain text: the text read back is the same). Read back with `text of document`
+#   (no clipboard), then `close document … saving no`. A TextEdit the script launched has its Open
+#   panel closed with Cancel (only then) and is quit normally at the end when no other document is
+#   open; one that was running stays running.
 # Mail: a new message (⌘N), keys go to the body focused through Accessibility, the To field stays
 #   empty, Send is never pressed; the body is emptied and the window closed with "Don't Save".
 #   Apps launched by the script stay running.
@@ -295,7 +310,7 @@ while [[ $# -gt 0 ]]; do
     --terminal-command) TERMINAL_COMMAND="${2:?--terminal-command cần một lệnh}"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
     all) APPS+=(safari chrome vscode terminal); shift ;;
-    safari|chrome|vscode|terminal|edge|firefox|notes|mail|cursor|cursoragents|cursorchat|vscodefile|sublime|zed|xcode|xcodeswift|antigravity|obsidian|notion|ghostty|ghosttyvim|xterm|tiptap|vscodeterm|vscodeswitch|webstorm|webstormterm|telegram|focused|gdocs|gdocssafari|wordweb) APPS+=("$1"); shift ;;
+    safari|chrome|vscode|terminal|edge|firefox|notes|mail|cursor|cursoragents|cursorchat|vscodefile|sublime|zed|xcode|xcodeswift|antigravity|obsidian|notion|ghostty|ghosttyvim|xterm|tiptap|vscodeterm|vscodeswitch|webstorm|webstormterm|telegram|focused|gdocs|gdocssafari|wordweb|textedit) APPS+=("$1"); shift ;;
     *) log_die 2 "Tham số không hợp lệ: $1" ;;
   esac
 done
@@ -326,12 +341,30 @@ if ioreg -n Root -d1 -a | grep -A1 CGSSessionScreenIsLocked | grep -q '<true/>';
   log_die 2 "Màn hình Mac đang khoá: không mở app, không gõ. Mở khoá rồi chạy lại."
 fi
 US_SOURCE=com.apple.keylayout.US
+# Splits keys at their {source:us} and {source:dau} tokens: SEG_KEYS holds the parts, SEG_SOURCE[i]
+# the token that precedes part i (empty before the first). Status 1 on an unknown or unclosed token.
+split_source_tokens() { # keys
+  local rest="$1" tok
+  SEG_KEYS=(); SEG_SOURCE=("")
+  while [[ "$rest" == *'{source:'* ]]; do
+    SEG_KEYS+=("${rest%%'{source:'*}")
+    rest="${rest#*'{source:'}"
+    [[ "$rest" == *'}'* ]] || return 1
+    tok="${rest%%\}*}"
+    [[ "$tok" == (us|dau) ]] || return 1
+    SEG_SOURCE+=("$tok")
+    rest="${rest#*\}}"
+  done
+  SEG_KEYS+=("$rest")
+}
+split_source_tokens "$KEYS" || log_die 2 "--keys có {source:…} không hợp lệ: chỉ có {source:us} và {source:dau}, mỗi token đóng bằng }"
+[[ "$KEYS2" != *'{source:'* ]] || log_die 2 "{source:…} chỉ dùng trong --keys, không dùng trong --keys2"
 if [[ "$KEYS" == *$'\n'*|| "$KEYS" == *$'\r'* ]]; then
   log_die 2 "Phím gõ không được có xuống dòng (không bao giờ nhấn Return trong Terminal)."
 fi
 if [[ "$KEYS" == *(↩|\{return\}|kc:36\}|kc:76\})* ]]; then
   for app in "${APPS[@]}"; do
-    [[ $app == (ghostty|xterm|vscodeterm|vscodeswitch|webstormterm|safari|chrome|edge|firefox|vscode|vscodefile|cursor|notes|mail|sublime|zed|xcode|obsidian|tiptap|webstorm) ]] || log_die 2 "↩ (Return) không dùng với $app: ở ô này Return có thể gửi tin hay chạy lệnh"
+    [[ $app == (ghostty|xterm|vscodeterm|vscodeswitch|webstormterm|safari|chrome|edge|firefox|vscode|vscodefile|cursor|notes|textedit|mail|sublime|zed|xcode|obsidian|tiptap|webstorm) ]] || log_die 2 "↩ (Return) không dùng với $app: ở ô này Return có thể gửi tin hay chạy lệnh"
   done
 fi
 if [[ "$KEYS" == *[↑→␗␕]* || -n "$TERMINAL_COMMAND" ]]; then
@@ -384,8 +417,8 @@ if [[ -n "$SOURCE_ID" ]]; then
     || log_die 2 "Nguồn $SOURCE_ID chưa được bật (script không tự bật, N4)."
   DAU_SOURCE="$SOURCE_ID"
 fi
-if [[ "$KEYS" == *"⇄"* ]] && (( ! ${${(f)"$("$INPUT_SOURCE" enabled "$US_SOURCE")"}[(Ie)$US_SOURCE]} )); then
-  log_die 2 "⇄ cần nguồn $US_SOURCE đã bật (script không tự bật, N4)."
+if [[ "$KEYS" == *("⇄"|'{source:us}')* ]] && (( ! ${${(f)"$("$INPUT_SOURCE" enabled "$US_SOURCE")"}[(Ie)$US_SOURCE]} )); then
+  log_die 2 "⇄ và {source:us} cần nguồn $US_SOURCE đã bật (script không tự bật, N4)."
 fi
 
 WORK="$(mktemp -d)"
@@ -673,14 +706,47 @@ send_keys() { # process title keys [delay-ms]
 }
 
 
+# Switches to the {source:…} token's source ("us" or "dau") with the system shortcut while the
+# field has focus; waits (3 s at most) for macOS to report it as current, and stops the run (4)
+# when it never does. "dau" is the source under test.
+switch_source_like_user() { # us|dau
+  local target="$DAU_SOURCE"
+  [[ "$1" == us ]] && target="$US_SOURCE"
+  is_current_source "$target" || cycle_to_source "$target"
+  if wait_until 3 is_current_source "$target"; then
+    # Fixed: the input method learns of the switch through a notification nothing here can observe.
+    sleep 0.3
+    return 0
+  fi
+  log_error "Dừng: sau {source:$1}, nguồn đầu vào hiện tại không phải $target; không gõ tiếp."
+  stop_run source "sau {source:$1}, nguồn đầu vào hiện tại không phải $target (đợi 3 giây)"
+  return 1
+}
+
 type_keys() { # process [window-title-substring]
   stopped && return 1
   # Safari can take the focus back to its address field after the page reported it: put it back
   # once more right before typing.
   [[ "${2:-}" == "$FOCUS_TITLE" ]] && focus_test_field "$1"
-  guarded "$1" "${2:-}" 'return' >/dev/null || return 1
-  post_keys "$KEYS" --delay "$DELAY_MS" --jitter "$JITTER_MS" --word-pause "$WORD_PAUSE_MS" \
-    ${SAVE_DIR:+--trace} ${SAVE_DIR:+$SAVE_DIR/$app.sent${SENT_SUFFIX:-}} || return 1
+  split_source_tokens "$KEYS" || return 1
+  local trace_file="${SAVE_DIR:+$SAVE_DIR/$app.sent${SENT_SUFFIX:-}}" part i posted=0
+  local -a trace=()
+  for (( i = 1; i <= ${#SEG_KEYS}; i++ )); do
+    if [[ -n "${SEG_SOURCE[i]}" ]]; then
+      guarded "$1" "${2:-}" 'return' >/dev/null || return 1
+      switch_source_like_user "${SEG_SOURCE[i]}" || return 1
+    fi
+    [[ -n "${SEG_KEYS[i]}" ]] || continue
+    guarded "$1" "${2:-}" 'return' >/dev/null || return 1
+    # The key sender overwrites its trace file: later parts go to a scratch file appended to the first's.
+    part="$trace_file"
+    (( posted )) && part="$WORK/sent.part"
+    [[ -n "$trace_file" ]] && trace=(--trace "$part")
+    post_keys "${SEG_KEYS[i]}" --delay "$DELAY_MS" --jitter "$JITTER_MS" --word-pause "$WORD_PAUSE_MS" \
+      "${trace[@]}" || return 1
+    (( posted )) && [[ -n "$trace_file" && -e "$part" ]] && cat "$part" >> "$trace_file"
+    posted=1
+  done
   # The source in effect right after the last key; select_dau checked it before the keys, and with
   # macOS's "Automatically switch to a document's input source" on the focused document may have
   # its own. Another source means the keys may have been typed by it and the text read back is
@@ -984,6 +1050,71 @@ on run argv
   end tell
 end run
 OSA
+}
+
+textedit_running() { [[ "$(osascript -e 'application "TextEdit" is running' 2>/dev/null)" == true ]]; }
+textedit_gone() { ! textedit_running; }
+textedit_document_count() { osascript -e 'tell application "TextEdit" to count documents' 2>/dev/null; }
+# The Open panel TextEdit shows at launch, and on every reopen event (`open -a`) while it has no
+# document: a window with a Cancel button. It can come up after the keys started and take them.
+textedit_open_panel() {
+  [[ "$(osascript -e 'tell application "System Events" to tell process "TextEdit" to exists button "Cancel" of window 1' 2>/dev/null)" == true ]]
+}
+textedit_front_is() { # document name
+  [[ "$(osascript -e 'tell application "System Events" to tell process "TextEdit" to get name of window 1' 2>/dev/null)" == "$1"* ]] \
+    && ! textedit_open_panel
+}
+run_textedit() {
+  local launched=0 name=""
+  if ! textedit_running; then
+    launched=1
+    # Argument domain of this launch only: no Open panel, nothing written to TextEdit's settings.
+    open -a TextEdit --args -NSShowAppCentricOpenPanelInsteadOfUntitledFile NO
+    wait_until -i 0.3 15 textedit_running
+  fi
+  # Never `open -a` a running TextEdit: the reopen event shows the Open panel.
+  name="$(osascript -e 'tell application "TextEdit"' -e 'set d to make new document' -e 'return name of d' -e 'end tell' 2>/dev/null)"
+  if [[ -z "$name" ]]; then
+    no_result "không tạo được tài liệu mới trong TextEdit (quyền Automation cho TextEdit?)"
+    return 0
+  fi
+  osascript - "$name" <<'OSA' >/dev/null 2>&1
+on run argv
+  tell application "TextEdit"
+    activate
+    set index of window (item 1 of argv) to 1
+  end tell
+end run
+OSA
+  wait_until -i 0.3 10 front_ok TextEdit "$name"
+  if ! wait_until -i 0.3 5 textedit_front_is "$name"; then
+    log_error "Dừng: cửa sổ trước của TextEdit không phải tài liệu \"$name\" (bảng Open?); không gõ."
+    stop_run front "cửa sổ trước của TextEdit không phải tài liệu thử"
+  fi
+  select_dau && type_keys TextEdit "$name"
+  local text=""
+  if ! stopped; then
+    text="$(osascript - "$name" <<'OSA' 2>/dev/null
+on run argv
+  tell application "TextEdit" to return text of document (item 1 of argv)
+end run
+OSA
+)"
+    text="${text//$'\r'/$'\n'}"
+  fi
+  osascript - "$name" <<'OSA' >/dev/null 2>&1 || log_warn "Không đóng được tài liệu \"$name\" của TextEdit: đóng tay (không lưu)"
+on run argv
+  tell application "TextEdit" to close document (item 1 of argv) saving no
+end run
+OSA
+  # A TextEdit this run launched opened an empty Untitled document of its own: closed unsaved
+  # only while it is still empty.
+  (( launched )) && osascript -e 'tell application "TextEdit" to close (every document whose text is "" and path is missing value) saving no' >/dev/null 2>&1
+  if (( launched )) && [[ "$(textedit_document_count)" == 0 ]]; then
+    osascript -e 'tell application "TextEdit" to quit' >/dev/null 2>&1
+    wait_until -i 0.3 10 textedit_gone || log_warn "TextEdit chưa thoát: thoát tay"
+  fi
+  print -r -- "$text"
 }
 
 MAIL_COMPOSE="New Message"
@@ -2619,13 +2750,15 @@ run_xterm() {
 
 # tiptap: the message box of the Claude desktop app and claude.ai (a TipTap/ProseMirror
 # contenteditable, which handles beforeinput and composition itself), rebuilt as a local page in
-# Chrome: TipTap 2.26.1 (core + starter-kit, pinned) from jsDelivr as ES modules (needs the
-# network), in a div.tiptap.ProseMirror like the real one. ⌘C is answered with the editor's text
-# (editor.getText(), not the HTML; a no-break space, which a browser may put for a typed space,
-# counts as a space) and, on a second line, the inputType of every beforeinput the editor
-# received ("insertText", "insertReplacementText", "deleteContentBackward"…, with the data for
-# the replacing ones). The focus title is set only while the editor itself has the focus. Return
-# is never typed (↩ is an error here).
+# Chrome: TipTap 2.26.1 (core + starter-kit, pinned) from esm.sh as ES modules (needs the
+# network), in a div.tiptap.ProseMirror like the real one. esm.sh serves one copy of each shared
+# prosemirror package; jsDelivr's +esm builds load prosemirror-model twice, and Enter then throws
+# and makes no paragraph. ⌘C is answered with the editor's text
+# (editor.getText() with "\n" between paragraphs, not the HTML; a no-break space, which a browser
+# may put for a typed space, counts as a space) and, after a U+001E that cannot be in the text,
+# the inputType of every beforeinput the editor received ("insertText", "insertReplacementText",
+# "deleteContentBackward"…, with the data for the replacing ones). The focus title is set only
+# while the editor itself has the focus. ↩ starts a new paragraph.
 TIPTAP_PAGE="$WORK/dau-tiptap.html"
 cat > "$TIPTAP_PAGE" <<HTML
 <!doctype html><meta charset="utf-8"><meta name="color-scheme" content="light dark"><title>$PAGE_TITLE</title>
@@ -2636,8 +2769,8 @@ cat > "$TIPTAP_PAGE" <<HTML
 </style>
 <div id="e"></div>
 <script type="module">
-import { Editor } from "https://cdn.jsdelivr.net/npm/@tiptap/core@2.26.1/+esm";
-import StarterKit from "https://cdn.jsdelivr.net/npm/@tiptap/starter-kit@2.26.1/+esm";
+import { Editor } from "https://esm.sh/@tiptap/core@2.26.1";
+import StarterKit from "https://esm.sh/@tiptap/starter-kit@2.26.1";
 var editor = new Editor({
   element: document.getElementById("e"),
   extensions: [StarterKit],
@@ -2650,8 +2783,8 @@ dom.addEventListener("beforeinput", function (e) {
   events.push(e.inputType + (e.data && e.inputType !== "insertText" ? "(" + e.data + ")" : ""));
 }, true);
 window.addEventListener("copy", function (e) {
-  var text = editor.getText().replace(/\u00a0/g, " ");
-  e.clipboardData.setData("text/plain", text + "\n" + events.join(" | "));
+  var text = editor.getText({ blockSeparator: "\n" }).replace(/\u00a0/g, " ");
+  e.clipboardData.setData("text/plain", text + "\u001e" + events.join(" | "));
   e.preventDefault(); e.stopImmediatePropagation();
 }, true);
 function mark() {
@@ -2669,9 +2802,10 @@ run_tiptap() {
   focus_test_field "Google Chrome"; select_dau; type_keys "Google Chrome" "$FOCUS_TITLE"
   got="$(copy_all "Google Chrome" "$FOCUS_TITLE")"
   close_test_tab "Google Chrome"
-  log_detail "beforeinput của editor: \"${got#*$'\n'}\"" >&2
-  [[ -n "$SAVE_DIR" ]] && print -r -- "${got#*$'\n'}" > "$SAVE_DIR/tiptap.events"
-  print -r -- "${got%%$'\n'*}"
+  local sep=$'\x1e'
+  log_detail "beforeinput của editor: \"${got#*$sep}\"" >&2
+  [[ -n "$SAVE_DIR" ]] && print -r -- "${got#*$sep}" > "$SAVE_DIR/tiptap.events"
+  print -r -- "${got%%$sep*}"
 }
 
 # --- run -------------------------------------------------------------------------------
@@ -2705,7 +2839,7 @@ bundle_id() {
     chrome) echo com.google.Chrome ;; vscode) echo com.microsoft.VSCode ;;
     terminal) echo com.apple.Terminal ;;
     edge) echo com.microsoft.edgemac ;; firefox) echo org.mozilla.firefox ;;
-    notes) echo com.apple.Notes ;; mail) echo com.apple.mail ;;
+    notes) echo com.apple.Notes ;; textedit) echo com.apple.TextEdit ;; mail) echo com.apple.mail ;;
     cursor|cursoragents|cursorchat) echo com.todesktop.230313mzl4w4u92 ;;
     vscodefile) echo com.microsoft.VSCode ;;
     sublime) echo com.sublimetext.4 ;; ghostty|ghosttyvim) echo com.mitchellh.ghostty ;;
