@@ -76,6 +76,8 @@ Nhật ký thay đổi của `docs/Decisions.md`, đọc khi cần biết một 
 
 - 01/12/2026: thêm ý "Ngoại lệ sau phím di chuyển chưa áp" và ý "Chỉ chờ khi có ích", mỗi ý một đoạn "Vì sao"; người bảo trì chọn mở rộng ngoại lệ chờ sang phím di chuyển và chọn chữ, với điều kiện không chờ ở app có câu trả lời không đổi trong lúc bộ gõ chặn. Lý do: ở Safari trang bận, nhịp 10 ms, câu "Xem⇱Xin chaof banj, hoom nay raats vui " ra "XemXin…" 2/3 lượt với bản `99a52a3` (26/11: 3/6 ở nhịp 10 ms và 1/3 ở nhịp người gõ). Bản có ngoại lệ đúng 6/6, rồi 3/3 với luật "chỉ chờ khi có ích"; mỗi lần chờ một lần hỏi, 2,7–6,0 ms. Chrome trang bận đúng 4/4 và không phải chờ. Ở Chrome, mọi lần chờ ⌫ đo ngày 22/11 đều hết hạn, nên luật "chỉ chờ khi có ích" áp cho cả ba ngoại lệ chờ. Số đo ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.10.
 
+- 12/12/2026 (người bảo trì chọn phương án trong chat, cùng thay đổi của D4 ý "Ô chọn rồi gõ"): ý hỏi vị trí thêm một lần hỏi ngay sau `insertText` có vùng thay để nhận ra ô chọn rồi gõ, tối đa ba lần mỗi lần kích hoạt. Bản trước, nguyên văn: "Dấu hỏi vị trí con trỏ (`selectedRange`) ở mỗi phím có thay chữ, không tự cộng dồn từ một vị trí gốc. Chế độ gạch chân là ngoại lệ (D13 (Gạch chân là đường lui cuối cùng)). Ở ô chỉ giữ từ trước con trỏ (D11, ý "Ô chỉ giữ từ trước con trỏ"), Dấu tự tính vị trí từ chữ nó đã gửi và chỉ dùng câu trả lời để kiểm. Phím Dấu tự chèn và phím đi thẳng không hỏi, trừ lần đọc của D20 (Thêm dấu cho từ đã gõ) và của D11 (Kiểm tra ngữ cảnh) ở từ đã hết hợp lệ." Lý do và số đo: `docs/internal/Compatibility.md` mục 5.13.
+
 ### N4. Không tự đổi cài đặt hệ thống
 
 - Tên cũ: "Không tự ý đổi cài đặt hệ thống của người dùng."
@@ -150,6 +152,7 @@ Nhật ký thay đổi của `docs/Decisions.md`, đọc khi cần biết một 
 >
 > **Xem thêm:** các ca tự sửa đã thấy ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 6.1.
 
+- 12/12/2026 (người bảo trì chọn phương án 1 trong ba phương án nêu trong chat): thêm ý "Ô chọn rồi gõ" và một câu vào "Vì sao"; ý "Ranh giới từ" thêm vế "trừ Enter và Tab ở ô chọn rồi gõ". Bản trước của vế đó, nguyên văn: "kể cả `! ? ( ) "`) kích hoạt kiểm tra và khôi phục như nhau." Lý do: trong trình soạn thảo WebStorm 2026.3.1, Return ngay sau một từ khôi phục xoá từ đó ("Sunrise↩" ra "S↩", 3/3), vì JetBrains Runtime chọn vùng thay rồi chạy lệnh Enter trên vùng chọn trước khi gõ chữ thay. Hai phương án bị loại: khôi phục rồi nuốt Return (người gõ phải nhấn lại) và giữ nguyên, báo lỗi cho JetBrains. Bằng chứng: `docs/internal/Compatibility.md` mục 5.9 và 5.13, `docs/internal/research/JetBrainsInput.md` mục 3.3.
 
 ### D5. Quy tắc theo ứng dụng
 

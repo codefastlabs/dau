@@ -124,6 +124,7 @@ final class DauInputController: IMKInputController {
             result.backspaceWait = outcome.backspaceWait
             result.held = outcome.held
             result.answeredMidReplacement = outcome.answeredMidReplacement
+            result.fieldLogFields = outcome.fieldLogFields
             #endif
         }
         result.selectedRangeNs = timed.selectedRangeNs
@@ -131,6 +132,7 @@ final class DauInputController: IMKInputController {
         result.readNs = timed.readNs
         #if DEBUG
         result.waitNs = timed.waitNs
+        result.probeNs = timed.probeNs
         #endif
         record(result, start: start, eventTime: event.timestamp)
         #if DEBUG
@@ -161,6 +163,10 @@ final class DauInputController: IMKInputController {
         var held: InPlaceComposer.HeldCheck?
         /// The answer was a replacement the app was still applying (`CursorTracker.caretBeforeReplacing`).
         var answeredMidReplacement = false
+        /// The probe after a replacement and the field's classification (`InPlaceComposer.Outcome.fieldLogFields`).
+        var fieldLogFields = ""
+        /// Duration of that probe's `selectedRange`, -1 if none; not counted in `selectedRangeNs`.
+        var probeNs: Int64 = -1
         #endif
     }
 
@@ -199,6 +205,7 @@ final class DauInputController: IMKInputController {
             }
             extra += result.held?.logFields ?? ""
             extra += " mid_replace=\(result.answeredMidReplacement ? 1 : 0)"
+            extra += result.fieldLogFields + " probe_ns=\(result.probeNs)"
         }
         #endif
         perf.record(result.kind,
@@ -625,6 +632,18 @@ private final class TimedClient: MarkedTextClient, InPlaceClient {
         PerfLog.signposter.endInterval("selectedRange", signpost)
         selectedRangeNs = Int64(PerfLog.now() &- start)
         if let waitStart { waitNs = Int64(PerfLog.now() &- waitStart) }
+        return range
+    }
+
+    /// Duration of the `selectedRange` asked after a replacement, -1 if none.
+    private(set) var probeNs: Int64 = -1
+
+    func selectedRangeAfterReplacement() -> NSRange {
+        let start = PerfLog.now()
+        let signpost = PerfLog.signposter.beginInterval("selectedRange")
+        let range = client.selectedRange()
+        PerfLog.signposter.endInterval("selectedRange", signpost)
+        probeNs = Int64(PerfLog.now() &- start)
         return range
     }
 

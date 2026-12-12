@@ -141,7 +141,7 @@ private struct Session {
     var consumed: [Bool] = []
     /// What waiting for the ⌫ before each key did (N3 "Ngoại lệ sau ⌫ chưa áp"), nil: no wait.
     var waits: [InPlaceComposer.BackspaceWait?] = []
-    /// `selectedRange` calls of each key.
+    /// `selectedRange` calls of each key, the probe after a replacement (`FieldReplacement`) left out.
     var selectionCounts: [Int] = []
     #if DEBUG
     var traces: [InPlaceComposer.TypedWordRead?] = []
@@ -167,11 +167,11 @@ private struct Session {
         let inserts = made.filter { if case .insert = $0 { true } else { false } }.count
         let selections = made.filter { $0 == .selectedRange }.count
         let reads = made.filter { if case .read = $0 { true } else { false } }.count
-        if inserts > 1 || selections > 1 + (outcome.backspaceWait?.asks ?? 0) || reads > 1 { overCalls += 1 }
+        if inserts > 1 || selections > 1 + outcome.allowedExtraAsks || reads > 1 { overCalls += 1 }
         kinds.append(outcome.kind)
         consumed.append(outcome.consumed)
         waits.append(outcome.backspaceWait)
-        selectionCounts.append(selections)
+        selectionCounts.append(selections - (outcome.fieldProbe == nil ? 0 : 1))
         #if DEBUG
         traces.append(outcome.typedWordRead)
         diffs.append(outcome.seedDiffers)

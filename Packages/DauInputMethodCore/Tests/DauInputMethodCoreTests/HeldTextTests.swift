@@ -245,7 +245,7 @@ struct HeldTextComposerTests {
                 if let a = answers[i] { client.answer = (a.0, a.1) }
                 let (s, r, n) = (client.selections, client.reads, client.inserts.count)
                 last = composer.handle(route, time: now, engine: &engine, client: client)
-                if client.selections - s > 1 + (last.backspaceWait?.asks ?? 0) || client.reads - r > 1 || client.inserts.count - n > 1 { overCalls += 1 }
+                if client.selections - s > 1 + last.allowedExtraAsks || client.reads - r > 1 || client.inserts.count - n > 1 { overCalls += 1 }
                 if answers[i] == nil, client.selections != s { Issue.record("key \(i) asked with no answer set") }
             }
         }

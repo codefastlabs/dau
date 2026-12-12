@@ -25,7 +25,7 @@ Số đo ngày 17/11/2026 là của bản Dấu trước khi Dấu tự chèn k�
 - **JBR làm vùng thay bằng hai bước: chọn vùng rồi gõ chữ mới** (mục 1.2). Lượt đo 17/11 thấy đúng hai bước này trong trình soạn thảo. Log chẩn đoán hỏi `selectedRange` ngay sau `insertText`, trước khi JBR gửi chữ và nhận về đúng vùng thay dưới dạng vùng chọn (`after` = `rep`). Chữ cuối cùng đúng chỗ (mục 4.1).
 - **Return gõ khi Dấu đang bật tới được terminal (17/11):** sau ⌘V, phím Return của script (Dấu để đi, dòng `pass` trong log terminal) chạy được ô ghi byte. Vậy nhánh "giữ phím" của JBR không nuốt Return với Dấu (mục 1.5, 1.6).
 - **Terminal đang dùng là Reworked, chạy trình giả lập Ghostty VT** (mục 2.1). Script đo đọc cùng kết luận từ cài đặt; trên màn hình chưa xem.
-- **Return ngay sau một từ Dấu khôi phục làm mất từ đó trong trình soạn thảo (12/12/2026):** "Sunrise↩carr " ra "S↩car " ở 3/3 lượt (WebStorm 2026.3.1, bản WS-263.8311.213, máy M3 Max). Log ghi phím Return là `replace`: Dấu thay chữ bằng từ khôi phục rồi để Return đi tiếp (nhánh `endWord` của `InPlaceComposer`). Kết quả khớp dự đoán của mục 3.3: action Enter chạy trên vùng vừa chọn và chữ thay bị bỏ. Từ không cần khôi phục thì Return đi thẳng và đúng ("windows↩", 6/6). Tab sau từ khôi phục chưa đo. Số đo nằm ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.9.
+- **Return hay Tab ngay sau một từ Dấu khôi phục làm mất từ đó trong trình soạn thảo, nên ở ô này Dấu không khôi phục khi gặp Return hay Tab (12/12/2026).** Trước bản sửa, "Sunrise↩carr " ra "S↩car " (3/3, Telex đơn giản) và "Sunrise⇥carr " ra "    Scarr " (3/3, Telex; Tab thụt lề dòng, giữ vùng chọn và chữ gõ tiếp đè lên vùng đó). Kết quả khớp mục 3.3. Bản sửa nhận ra ô này bằng lần hỏi `selectedRange` ngay sau lần thay đầu tiên (D4 (Từ nước ngoài), ý "Ô chọn rồi gõ"): câu trả lời là vùng vừa thay ở mọi lượt, và hai câu trên ra "Sủnise↩car ", "Sủnise", Tab, "car " ở cả Telex và Telex đơn giản (3/3 mỗi câu, mỗi chế độ). Khi lần thay đầu tiên từ lúc kích hoạt chính là lần khôi phục thì từ vẫn mất. Ca này gặp ở Telex, vì Telex đổi "w" đầu từ thành "ư": "windows↩carr " ra "↩car " (3/3). Số đo nằm ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.9.
 
 Chỉ từ mã nguồn, chưa đo:
 
@@ -205,6 +205,8 @@ Dự đoán:
 - Một từ Dấu khôi phục ở cuối từ, gõ Return ngay sau: từ đang hiện bị xoá, xuống dòng, chữ khôi phục bị bỏ. Từ biến mất.
 - Cùng từ đó với dấu cách thì đúng: Dấu nuốt dấu cách và đưa từ khôi phục kèm dấu cách trong một `insertText`.
 
+Lượt đo ngày 12/12/2026 khớp cả hai dự đoán, và Tab làm mất từ như Return (mục "Hiện trạng"). Ở ô như vậy, Return và Tab không khôi phục từ (D4, ý "Ô chọn rồi gõ"; `FieldReplacement`).
+
 Terminal Reworked có hiện tượng gần giống: chữ gắn vào ⌫/Return bị bỏ (mục 2.2). Ở đó chữ đã sai từ trước.
 
 ## 4. Kết quả đo
@@ -248,9 +250,7 @@ Lượt đo ngày 01/12/2026 (máy M1 Pro, macOS 27.2.1, WebStorm 2026.3 bản W
 
 ## 5. Ca còn đáng đo
 
-Đáp án theo luật, không theo dự đoán. Mỗi ca kèm điều nó quyết định:
-
-- **Trình soạn thảo: một từ Dấu khôi phục theo D4, rồi Tab ngay sau.** Dự đoán Tab thụt lề vùng vừa chọn và chữ khôi phục bị bỏ (mục 3.3). `typing/run.sh` chưa gửi Tab ở ô `webstorm`. Ca Return cùng loại đã đo là sai (mục "Hiện trạng").
+Mọi ca đã nêu ở đây đều đã đo (mục "Hiện trạng"). Ca mới thêm vào mục này kèm điều nó quyết định; đáp án theo luật, không theo dự đoán.
 
 ## 6. Đo tự động: những điều phải xử lý
 

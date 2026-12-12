@@ -134,7 +134,10 @@ Mọi lần đọc chữ là một lần gọi `attributedSubstring` cho phần 
 | Chữ cái hoặc dấu thanh/biến đổi đầu tiên như hàng trên, khi câu trả lời có vùng chọn và engine để nguyên phím: phím đi thẳng, app tự thay vùng chọn (kind `overtype`) | một lần (lần của D20) | không | N3 (ý "Ngoại lệ gõ đè vùng chọn"), D20 |
 | Phím đến chưa tới `InPlaceComposer.backspaceWaitWindow` sau phím gõ đè vùng chọn | một lần, rồi chờ như sau ⌫ nếu câu trả lời vẫn là vùng chọn đó | như đường của phím đó sau khi chờ | N3 (ý "Ngoại lệ gõ đè vùng chọn") |
 | Phím đến chưa tới `InPlaceComposer.backspaceWaitWindow` sau phím di chuyển (mũi tên, Home, End, Page Up, Page Down, kèm mọi phím bổ trợ; `KeyRoute.move`), khi Dấu biết vị trí con trỏ trước phím đó | một lần, rồi chờ như sau ⌫ nếu câu trả lời vẫn là vị trí đó | như đường của phím đó sau khi chờ | N3 (ý "Ngoại lệ sau phím di chuyển chưa áp") |
+| Phím vừa gửi `insertText` có vùng thay, khi ô chưa được xếp loại (`FieldReplacement`) | thêm một lần ngay sau `insertText`, tối đa `FieldReplacement.probeLimit` lần mỗi lần kích hoạt; thôi hỏi khi ô đã xếp loại | không | D4, N3 |
 | Mọi phím ở chế độ gạch chân | không | không | D13 |
+
+Lần hỏi thêm ngay sau `insertText` chỉ dùng để xếp loại ô và không đi vào `CursorTracker`. Lần hỏi đầu tiên cho một câu trả lời rõ ràng xếp loại ô luôn, vì từ cần khôi phục có thể là từ đầu tiên của lần kích hoạt. Câu trả lời là chính vùng thay đang được chọn, khác câu trả lời mà phím đó nhận trước lần thay, thì ô là loại "chọn vùng rồi gõ chữ mới" (JetBrains Runtime). Ở ô đó, Return và Tab không khôi phục từ mà để nguyên chữ đang hiện rồi đi tiếp tới app, vì app chạy phím trên vùng chọn và bỏ chữ thay. Câu trả lời là con trỏ ngay sau chữ mới thì ô áp chữ ngay. Ở ô áp chữ ngay và ở ô hết lượt hỏi mà chưa rõ loại, Return và Tab khôi phục từ như D4. Lần kích hoạt mới hay client mới xếp loại lại từ đầu.
 
 Ô bỏ qua vùng thay (Ghostty, terminal dựng bằng xterm.js, terminal của WebStorm) không có cách xử lý riêng; Dấu thay tại chỗ ở đó như ở mọi ô khác (D43 (Ô bỏ qua vùng thay chữ)).
 

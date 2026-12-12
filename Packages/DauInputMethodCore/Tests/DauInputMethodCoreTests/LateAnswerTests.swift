@@ -58,7 +58,7 @@ private struct LateSession {
         client.answer = (before.count, String(decoding: before, as: UTF16.self))
         let (selections, reads, inserts) = (client.selections, client.reads, client.inserts.count)
         last = composer.handle(route, time: now, engine: &engine, client: client)
-        if client.selections - selections > 1 + (last.backspaceWait?.asks ?? 0) || client.reads - reads > 1
+        if client.selections - selections > 1 + last.allowedExtraAsks || client.reads - reads > 1
             || client.inserts.count - inserts > 1 { overCalls += 1 }
         kinds.append(last.kind)
         for insert in client.inserts[inserts...] { apply(insert.text, at: insert.range) }

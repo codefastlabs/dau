@@ -13,6 +13,13 @@ public protocol InPlaceClient {
     /// Seconds on a clock that runs while the input method waits (`backspaceWaitLimit`).
     /// No default: a fake that kept the real clock would really sleep in a test.
     var waitClock: TimeInterval { get }
+    /// `selectedRange` asked right after a replacement to classify the field
+    /// (`FieldReplacement`), so a client can time it apart from the key's own ask.
+    func selectedRangeAfterReplacement() -> NSRange
+}
+
+public extension InPlaceClient {
+    func selectedRangeAfterReplacement() -> NSRange { selectedRange() }
 }
 
 /// In-place mode (D11): the word being typed is replaced in the document with one
@@ -139,6 +146,13 @@ public struct InPlaceComposer {
     }
     private var keyHeld = HeldCheck()
 
+    /// How this client applies a replacement range; learnt until the next activation.
+    private(set) var field = FieldReplacement()
+    /// The last raw `selectedRange` answer of this key, before any replacement.
+    private var keyAnswer: NSRange?
+    /// What the probe after this key's replacement showed; nil: no probe.
+    private var keyProbe: FieldReplacement.Evidence?
+
     /// The last word this composer produced, as it was when a word-ending character typed
     /// here ended it (D20 "Từ hệ thống vừa sửa"). Lives for the next key, plus one ⌫ in
     /// between; not set for a word that D4 restored or that ends still showing the letter of
@@ -201,6 +215,19 @@ public struct InPlaceComposer {
         /// The app answered with the range of a replacement it was still applying
         /// (`CursorTracker.caretBeforeReplacing`; Debug perf log, tests).
         public internal(set) var answeredMidReplacement = false
+        /// The probe after this key's replacement (`FieldReplacement`); nil: no probe.
+        var fieldProbe: FieldReplacement.Evidence?
+        /// The field's classification after this key.
+        var fieldClassification = FieldReplacement.Classification.unclassified
+        /// Return or Tab left a word unrestored in a field that selects then types (D4).
+        public internal(set) var restoreSkipped = false
+
+        /// Perf log fields, each with a leading space (fixed words only, D8).
+        public var fieldLogFields: String {
+            let field = fieldClassification == .unclassified ? FieldReplacement.Classification.unknown : fieldClassification
+            return " probe=\(fieldProbe?.rawValue ?? "-") field=\(field.rawValue)"
+                + (restoreSkipped ? " restore_skipped=1" : "")
+        }
         #if DEBUG
         /// Set when this key made a D20 read (Debug perf log).
         public internal(set) var typedWordRead: TypedWordRead?
@@ -299,6 +326,7 @@ public struct InPlaceComposer {
         overtypeNotApplied = nil
         moveNotApplied = nil
         answersStillWhileWaiting = false
+        field = FieldReplacement()
     }
 
     // MARK: - Keys
@@ -325,12 +353,16 @@ public struct InPlaceComposer {
         outcome.backspaceWait = keyWait
         outcome.held = heldAfterKey
         outcome.answeredMidReplacement = answeredMidReplacement
+        outcome.fieldProbe = keyProbe
+        outcome.fieldClassification = field.classification
         return outcome
         #else
         var outcome = handleTracked(route, time: time, engine: &engine, client: client)
         outcome.backspaceWait = keyWait
         outcome.held = heldAfterKey
         outcome.answeredMidReplacement = answeredMidReplacement
+        outcome.fieldProbe = keyProbe
+        outcome.fieldClassification = field.classification
         return outcome
         #endif
     }
@@ -370,6 +402,8 @@ public struct InPlaceComposer {
         readProvedLate = false
         keyHeld = HeldCheck()
         answeredMidReplacement = false
+        keyAnswer = nil
+        keyProbe = nil
         tracker.lateness.keyInBurst = !settled
         armBackspaceWait(sinceLast: sinceLast)
         let lastProduced = takeProducedWord(for: route)
@@ -459,13 +493,19 @@ public struct InPlaceComposer {
     }
 
     /// Return, Tab, keypad Enter: restore the word if needed (D4), then let the app handle
-    /// the key, whose effect is unknown (Tab may focus another field).
+    /// the key, whose effect is unknown (Tab may focus another field). A field that selects
+    /// then types would run the key on the selection and drop the restored word, so there
+    /// the word stays as shown (`FieldReplacement`).
     private mutating func handleEndWord(engine: inout VietEngine, client: some InPlaceClient) -> Outcome {
         var result = Outcome()
         let wordBefore = engine.isComposing ? engine.shown : nil
         if case .replace(let deleteCount, let insert) = engine.endWord() {
-            result = replace(deleteCount: deleteCount, insert: insert, selection: nil, client: client,
-                             word: wordBefore)
+            if field.classification == .selectsThenTypes {
+                result.restoreSkipped = true
+            } else {
+                result = replace(deleteCount: deleteCount, insert: insert, selection: nil, client: client,
+                                 word: wordBefore)
+            }
         }
         reset(engine: &engine)
         result.consumed = false
@@ -1095,6 +1135,7 @@ public struct InPlaceComposer {
     /// caret before that replacement (`CursorTracker.caretBeforeReplacing`).
     private mutating func currentAnswer(of client: some InPlaceClient) -> NSRange {
         let answer = Self.selectedRange(of: client)
+        keyAnswer = answer
         guard let caret = tracker.caretBeforeReplacing(answer) else { return answer }
         answeredMidReplacement = true
         return NSRange(location: caret, length: 0)
@@ -1302,6 +1343,7 @@ public struct InPlaceComposer {
             attempt.replacement = range
             client.insertText(text, replacementRange: range)
             tracker.didReplace(range, text: text)
+            probeField(after: range, text: text, client: client)
             result.kind = .replace
         case .unsupported:
             result.kind = .unsupported
@@ -1324,10 +1366,21 @@ public struct InPlaceComposer {
         let range = NSRange(location: followed - deleteCount, length: deleteCount)
         client.insertText(text, replacementRange: range)
         tracker.didReplace(range, text: text)
+        probeField(after: range, text: text, client: client)
         var result = Outcome(consumed: true, kind: kind)
         result.attempt = attempt
         result.attempt?.replacement = range
         return result
+    }
+
+    /// While the field is unclassified, asks `selectedRange` once more right after `text`
+    /// replaced `range` (`FieldReplacement`). The answer only classifies the field: the
+    /// tracker never sees it.
+    private mutating func probeField(after range: NSRange, text: String, client: some InPlaceClient) {
+        guard field.isProbing else { return }
+        let answer = ClientRange.sanitized(client.selectedRangeAfterReplacement())
+        keyProbe = field.note(answer: answer, answerBefore: keyAnswer, replaced: range,
+                              insertedLength: text.utf16.count)
     }
 
     /// One read of up to `readLength` UTF-16 units before `location` (D11, D20). nil: the
