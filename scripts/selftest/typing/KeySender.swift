@@ -1,28 +1,150 @@
-// Posts the keys of a string as CGEvents with a timed pause between them, so the gap between keys
-// is the one asked for. System Events sends keys no closer than about 10 ms apart
-// (docs/internal/Compatibility.md 5.5).
+// Posts the keys of a string as synthetic CGEvents at kCGHIDEventTap, in the order Apple documents
+// for CGEventCreateKeyboardEvent (not checked against a recording of a real keyboard): every
+// modifier (Shift for a capital letter, ⌘ ⌥ ⌃ for a shortcut) is its own flagsChanged press and
+// release around the main key, each key goes down and comes up, every event carries the time it
+// was posted, and the pause between keys is the one asked for. All keys and shortcuts of the
+// typing self test go through this tool (docs/internal/Compatibility.md 4.2).
 //
-// Usage: key-sender --keys STRING --delay MS --jitter MS --word-pause MS [--trace FILE] [--dry-run]
-//   Characters: a-z A-Z 0-9 space , . ? ! ' - ; : / ( ) "  and the marks ⌫ ← ⇱ (⇧⌥←) ↩ ⇥ (Tab; run.sh
-//   limits it to the terminal and code editor cells), and for the terminal only: ↑ up arrow,
-//   → right arrow, ␗ ⌃W, ␕ ⌃U.
-//   ⇄ and any other character: exit 64, nothing posted.
-//   --trace writes the measured gap between two posted keys to FILE, in ms, one per line.
-//   --dry-run prints key code, flags and planned offset per key and posts nothing.
-// Exit: 2 no Accessibility permission, 3 the frontmost app changed, 64 bad input.
+// Usage: key-sender --keys STRING --delay MS [--jitter MS] [--word-pause MS] [--hold MS]
+//                   [--switch-cmd CMD] [--trace FILE] [--dry-run]
+//   --keys: characters a-z A-Z 0-9 space and , . ? ! ' - ; : / ( ) " = @ # $ % & * _ + [ ] < > ` ~ \ |
+//     (US layout; a character that needs Shift is sent with a Shift press), the marks ⌫ (Delete)
+//     ← ⇱ (⇧⌥←) ↩ ⇥ ↑ → ␗ (⌃W) ␕ (⌃U) ⇄, and tokens in braces:
+//       {mods+key}  mods any of cmd opt shift ctrl joined by +; key one character above, a name
+//                   (return tab space esc delete fwddelete left right up down home end pgup pgdn)
+//                   or kc:N (a virtual key code): {cmd+a} {opt+delete} {esc} {ctrl+shift+kc:50}
+//       {wait:MS}   MS ms more before the next key
+//       {appswitch} ⌘⇥ to the previous app, then ⌘⇥ back to this one
+//     ⇄ runs --switch-cmd with /bin/zsh -c and waits for it.
+//   --delay: pause between two keys in ms, at least 1 (keys posted with no pause are lost,
+//     docs/internal/Compatibility.md 4.2). --jitter: ± a random whole number of ms per key.
+//     --word-pause: extra pause after a space. The pause runs from when the key before went down.
+//   --hold: how long a key stays down (default 80); it comes up before the next key goes down,
+//     so a short pause shortens it (keys never overlap).
+//   --trace: the measured gap in ms between two keys that went down, one per line.
+//   --dry-run: prints every planned event and posts nothing.
+// Exit: 2 no Accessibility permission, 3 the frontmost app changed (checked before the first key,
+// before every shortcut with ⌘ ⌥ or ⌃, and every 8 keys), 5 --switch-cmd failed or ⇄ without it,
+// 6 {appswitch} did not leave the app, 64 bad input. Keys and modifiers still down when it stops
+// (an error, SIGINT, SIGTERM) are released first.
+import AppKit
 import ApplicationServices
 import Carbon.HIToolbox
-import AppKit
 
-struct Key {
-    let code: Int
-    let flags: CGEventFlags
-    let character: String?
+// MARK: Keys held down
+
+let source = CGEventSource(stateID: .hidSystemState)
+/// Modifiers and keys posted down and not yet up, released when the tool stops early.
+nonisolated(unsafe) var heldModifiers: [Modifier] = []
+nonisolated(unsafe) var heldKey: Stroke?
+let postLock = NSLock()
+
+func flags(for modifiers: [Modifier]) -> CGEventFlags {
+    // Non-coalesced, as on every event of a keyboard (IOLLEvent.h, NX_NONCOALSESCEDMASK).
+    modifiers.reduce(CGEventFlags(rawValue: 0x100)) { $0.union($1.flags) }
+}
+
+/// Posts one key event at `deadline` (mach time; 0: now) and returns when it went out. The event is
+/// made before the wait: making the first one takes milliseconds, which would delay the post.
+@discardableResult
+func post(code: Int, down: Bool, flags: CGEventFlags, at deadline: UInt64 = 0) -> UInt64 {
+    guard let event = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(code), keyDown: down) else { return mach_absolute_time() }
+    // A modifier's key code makes a flagsChanged event; set the flags in full so the state does
+    // not depend on what the HID system believes is down.
+    event.flags = flags
+    wait(until: deadline)
+    let posted = mach_absolute_time()
+    // The time of posting, as a keyboard stamps the time of the key: left unset, the event gets a
+    // later time on the way to the app, and keys sent evenly reach the input method
+    // (`NSEvent.timestamp`) with gaps the sender never made.
+    event.timestamp = clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
+    // No keyboardSetUnicodeString: an event carrying its own string reaches the app without going
+    // through the input method. The characters come from the key code and the keyboard layout.
+    event.post(tap: .cghidEventTap)
+    return posted
+}
+
+func pressModifier(_ modifier: Modifier) {
+    postLock.lock(); defer { postLock.unlock() }
+    heldModifiers.append(modifier)
+    post(code: modifier.code, down: true, flags: flags(for: heldModifiers))
+}
+
+func releaseModifier(_ modifier: Modifier) {
+    postLock.lock(); defer { postLock.unlock() }
+    heldModifiers.removeAll { $0 == modifier }
+    post(code: modifier.code, down: false, flags: flags(for: heldModifiers))
+}
+
+func pressKey(_ stroke: Stroke, at deadline: UInt64) -> UInt64 {
+    postLock.lock(); defer { postLock.unlock() }
+    heldKey = stroke
+    return post(code: stroke.code, down: true, flags: flags(for: heldModifiers).union(stroke.keyFlags), at: deadline)
+}
+
+func releaseKey(_ stroke: Stroke) {
+    postLock.lock(); defer { postLock.unlock() }
+    heldKey = nil
+    post(code: stroke.code, down: false, flags: flags(for: heldModifiers).union(stroke.keyFlags))
+}
+
+func releaseHeld() {
+    postLock.lock(); defer { postLock.unlock() }
+    if let key = heldKey {
+        post(code: key.code, down: false, flags: flags(for: heldModifiers).union(key.keyFlags))
+        heldKey = nil
+    }
+    while let modifier = heldModifiers.popLast() {
+        post(code: modifier.code, down: false, flags: flags(for: heldModifiers))
+    }
 }
 
 func fail(_ message: String, status: Int32) -> Never {
+    releaseHeld()
     FileHandle.standardError.write(Data((message + "\n").utf8))
     exit(status)
+}
+
+// MARK: Keys
+
+enum Modifier: String, CaseIterable {
+    case ctrl, opt, shift, cmd
+
+    var code: Int {
+        switch self {
+        case .ctrl: kVK_Control
+        case .opt: kVK_Option
+        case .shift: kVK_Shift
+        case .cmd: kVK_Command
+        }
+    }
+
+    /// The device-independent flag and the left-hand key's device flag (IOLLEvent.h,
+    /// NX_DEVICEL*KEYMASK): a keyboard's left modifier sets both.
+    var flags: CGEventFlags {
+        switch self {
+        case .ctrl: [.maskControl, CGEventFlags(rawValue: 0x01)]
+        case .opt: [.maskAlternate, CGEventFlags(rawValue: 0x20)]
+        case .shift: [.maskShift, CGEventFlags(rawValue: 0x02)]
+        case .cmd: [.maskCommand, CGEventFlags(rawValue: 0x08)]
+        }
+    }
+}
+
+struct Stroke {
+    let code: Int
+    var modifiers: [Modifier]
+    /// Flags a keyboard sets on this key itself: arrows are on the numeric pad and need Fn on a
+    /// laptop keyboard, Home, End, Page Up, Page Down and Forward Delete need Fn.
+    var keyFlags: CGEventFlags = []
+    let label: String
+}
+
+enum Step {
+    case stroke(Stroke)
+    case wait(Double)
+    case switchSource
+    case appSwitch
 }
 
 let letterCodes: [Character: Int] = [
@@ -33,50 +155,119 @@ let letterCodes: [Character: Int] = [
     "u": kVK_ANSI_U, "v": kVK_ANSI_V, "w": kVK_ANSI_W, "x": kVK_ANSI_X, "y": kVK_ANSI_Y,
     "z": kVK_ANSI_Z,
 ]
-let digitCodes: [Character: Int] = [
-    "0": kVK_ANSI_0, "1": kVK_ANSI_1, "2": kVK_ANSI_2, "3": kVK_ANSI_3, "4": kVK_ANSI_4,
-    "5": kVK_ANSI_5, "6": kVK_ANSI_6, "7": kVK_ANSI_7, "8": kVK_ANSI_8, "9": kVK_ANSI_9,
-]
-/// Punctuation: key code and whether Shift is held on the US layout.
-let punctuationCodes: [Character: (code: Int, shifted: Bool)] = [
+/// Digits and punctuation: key code and whether Shift is held on the US layout.
+let symbolCodes: [Character: (code: Int, shifted: Bool)] = [
+    "0": (kVK_ANSI_0, false), "1": (kVK_ANSI_1, false), "2": (kVK_ANSI_2, false),
+    "3": (kVK_ANSI_3, false), "4": (kVK_ANSI_4, false), "5": (kVK_ANSI_5, false),
+    "6": (kVK_ANSI_6, false), "7": (kVK_ANSI_7, false), "8": (kVK_ANSI_8, false),
+    "9": (kVK_ANSI_9, false),
     " ": (kVK_Space, false), ",": (kVK_ANSI_Comma, false), ".": (kVK_ANSI_Period, false),
     "?": (kVK_ANSI_Slash, true), "!": (kVK_ANSI_1, true), "'": (kVK_ANSI_Quote, false),
     "-": (kVK_ANSI_Minus, false), ";": (kVK_ANSI_Semicolon, false),
     ":": (kVK_ANSI_Semicolon, true), "/": (kVK_ANSI_Slash, false),
-    "(": (kVK_ANSI_9, true), ")": (kVK_ANSI_0, true), "\"": (kVK_ANSI_Quote, true), "=": (kVK_ANSI_Equal, false),
+    "(": (kVK_ANSI_9, true), ")": (kVK_ANSI_0, true), "\"": (kVK_ANSI_Quote, true),
+    "=": (kVK_ANSI_Equal, false), "+": (kVK_ANSI_Equal, true), "@": (kVK_ANSI_2, true),
+    "#": (kVK_ANSI_3, true), "$": (kVK_ANSI_4, true), "%": (kVK_ANSI_5, true),
+    "&": (kVK_ANSI_7, true), "*": (kVK_ANSI_8, true), "_": (kVK_ANSI_Minus, true),
+    "[": (kVK_ANSI_LeftBracket, false), "]": (kVK_ANSI_RightBracket, false),
+    "<": (kVK_ANSI_Comma, true), ">": (kVK_ANSI_Period, true), "`": (kVK_ANSI_Grave, false),
+    "~": (kVK_ANSI_Grave, true), "\\": (kVK_ANSI_Backslash, false), "|": (kVK_ANSI_Backslash, true),
+]
+let fn = CGEventFlags.maskSecondaryFn
+let arrow: CGEventFlags = [.maskNumericPad, .maskSecondaryFn]
+let namedKeys: [String: (code: Int, flags: CGEventFlags)] = [
+    "return": (kVK_Return, []), "tab": (kVK_Tab, []), "space": (kVK_Space, []),
+    "esc": (kVK_Escape, []), "delete": (kVK_Delete, []), "fwddelete": (kVK_ForwardDelete, fn),
+    "left": (kVK_LeftArrow, arrow), "right": (kVK_RightArrow, arrow),
+    "up": (kVK_UpArrow, arrow), "down": (kVK_DownArrow, arrow),
+    "home": (kVK_Home, fn), "end": (kVK_End, fn), "pgup": (kVK_PageUp, fn), "pgdn": (kVK_PageDown, fn),
+]
+let marks: [Character: (name: String, modifiers: [Modifier])] = [
+    "⌫": ("delete", []), "←": ("left", []), "⇱": ("left", [.shift, .opt]), "↩": ("return", []),
+    "⇥": ("tab", []), "↑": ("up", []), "→": ("right", []),
 ]
 
-func key(for character: Character) -> Key? {
-    switch character {
-    case "⌫": return Key(code: kVK_Delete, flags: [], character: nil)
-    case "←": return Key(code: kVK_LeftArrow, flags: [], character: nil)
-    case "⇱": return Key(code: kVK_LeftArrow, flags: [.maskShift, .maskAlternate], character: nil)
-    case "↩": return Key(code: kVK_Return, flags: [], character: nil)
-    case "⇥": return Key(code: kVK_Tab, flags: [], character: nil)
-    case "↑": return Key(code: kVK_UpArrow, flags: [], character: nil)
-    case "→": return Key(code: kVK_RightArrow, flags: [], character: nil)
-    case "␗": return Key(code: kVK_ANSI_W, flags: .maskControl, character: nil)
-    case "␕": return Key(code: kVK_ANSI_U, flags: .maskControl, character: nil)
-    default: break
+func stroke(for character: Character) -> Stroke? {
+    let label = String(character)
+    if let mark = marks[character], let key = namedKeys[mark.name] {
+        return Stroke(code: key.code, modifiers: mark.modifiers, keyFlags: key.flags, label: label)
     }
-    let text = String(character)
-    if let code = letterCodes[Character(text.lowercased())], text.count == 1 {
-        return Key(code: code, flags: text == text.lowercased() ? [] : .maskShift, character: text)
+    if character == "␗" { return Stroke(code: kVK_ANSI_W, modifiers: [.ctrl], label: label) }
+    if character == "␕" { return Stroke(code: kVK_ANSI_U, modifiers: [.ctrl], label: label) }
+    if let code = letterCodes[Character(label.lowercased())], label.count == 1 {
+        return Stroke(code: code, modifiers: label == label.lowercased() ? [] : [.shift], label: label)
     }
-    if let code = digitCodes[character] { return Key(code: code, flags: [], character: text) }
-    if let entry = punctuationCodes[character] {
-        return Key(code: entry.code, flags: entry.shifted ? .maskShift : [], character: text)
+    if let entry = symbolCodes[character] {
+        return Stroke(code: entry.code, modifiers: entry.shifted ? [.shift] : [], label: label)
     }
     return nil
 }
+
+/// `{cmd+a}`, `{opt+delete}`, `{ctrl+shift+kc:50}`, `{wait:200}`, `{appswitch}`.
+func step(forToken token: String) -> Step? {
+    if token == "appswitch" { return .appSwitch }
+    if token.hasPrefix("wait:") {
+        guard let ms = Double(token.dropFirst(5)), ms >= 0 else { return nil }
+        return .wait(ms)
+    }
+    var parts = token.split(separator: "+", omittingEmptySubsequences: false).map(String.init)
+    // "+" itself as the key: "{shift++}" splits into an empty last part.
+    if token.hasSuffix("++") { parts.removeLast(2); parts.append("+") }
+    guard let keyName = parts.popLast(), !keyName.isEmpty else { return nil }
+    var modifiers: [Modifier] = []
+    for part in parts {
+        guard let modifier = Modifier(rawValue: part), !modifiers.contains(modifier) else { return nil }
+        modifiers.append(modifier)
+    }
+    var result: Stroke
+    if keyName.hasPrefix("kc:"), let code = Int(keyName.dropFirst(3)), (0...127).contains(code) {
+        result = Stroke(code: code, modifiers: [], label: "{\(token)}")
+    } else if let key = namedKeys[keyName] {
+        result = Stroke(code: key.code, modifiers: [], keyFlags: key.flags, label: "{\(token)}")
+    } else if keyName.count == 1, let single = stroke(for: Character(keyName)) {
+        // The character's own Shift ("{cmd+?}") joins the modifiers written in the token.
+        result = Stroke(code: single.code, modifiers: [], label: "{\(token)}")
+        for modifier in single.modifiers where !modifiers.contains(modifier) { modifiers.append(modifier) }
+    } else {
+        return nil
+    }
+    result.modifiers = modifiers
+    return .stroke(result)
+}
+
+func parseSteps(_ keys: String) -> [Step] {
+    var steps: [Step] = []
+    var rest = Substring(keys)
+    while let character = rest.first {
+        rest = rest.dropFirst()
+        if character == "{" {
+            guard let close = rest.firstIndex(of: "}") else { fail("unclosed { in --keys", status: 64) }
+            let token = String(rest[..<close])
+            guard let parsed = step(forToken: token) else { fail("unknown token {\(token)}", status: 64) }
+            steps.append(parsed)
+            rest = rest[rest.index(after: close)...]
+        } else if character == "⇄" {
+            steps.append(.switchSource)
+        } else if let single = stroke(for: character) {
+            steps.append(.stroke(single))
+        } else {
+            fail("no key code for the character \"\(character)\"", status: 64)
+        }
+    }
+    return steps
+}
+
+// MARK: Options
 
 struct Options {
     var keys = ""
     var delayMs = 0
     var jitterMs = 0
     var wordPauseMs = 0
+    var holdMs = 80
     var dryRun = false
     var tracePath: String?
+    var switchCommand: String?
 }
 
 func parseOptions() -> Options {
@@ -88,67 +279,130 @@ func parseOptions() -> Options {
         }
         return n
     }
+    func text(_ name: String) -> String {
+        guard let value = arguments.popFirst() else { fail("\(name) needs a value", status: 64) }
+        return value
+    }
+    var delayGiven = false
     while let argument = arguments.popFirst() {
         switch argument {
-        case "--keys":
-            guard let value = arguments.popFirst() else { fail("--keys needs a string", status: 64) }
-            options.keys = value
-        case "--delay": options.delayMs = number(argument)
+        case "--keys": options.keys = text(argument)
+        case "--delay": options.delayMs = number(argument); delayGiven = true
         case "--jitter": options.jitterMs = number(argument)
         case "--word-pause": options.wordPauseMs = number(argument)
+        case "--hold": options.holdMs = number(argument)
         case "--dry-run": options.dryRun = true
-        case "--trace":
-            guard let value = arguments.popFirst() else { fail("--trace needs a file", status: 64) }
-            options.tracePath = value
+        case "--trace": options.tracePath = text(argument)
+        case "--switch-cmd": options.switchCommand = text(argument)
         case "-h", "--help":
-            print("usage: key-sender --keys STRING --delay MS --jitter MS --word-pause MS [--trace FILE] [--dry-run]")
+            print("usage: key-sender --keys STRING --delay MS [--jitter MS] [--word-pause MS] [--hold MS] [--switch-cmd CMD] [--trace FILE] [--dry-run]")
             exit(0)
         default: fail("unknown argument \(argument)", status: 64)
         }
+    }
+    guard delayGiven, options.delayMs >= 1 else {
+        fail("--delay needs at least 1 ms: keys posted with no pause are lost", status: 64)
     }
     return options
 }
 
 let options = parseOptions()
-
-var keys: [Key] = []
-for character in options.keys {
-    if character == "⇄" { fail("⇄ is not supported by key-sender", status: 64) }
-    guard let mapped = key(for: character) else {
-        fail("no key code for the character \"\(character)\"", status: 64)
-    }
-    keys.append(mapped)
+let steps = parseSteps(options.keys)
+if steps.contains(where: { if case .switchSource = $0 { true } else { false } }), options.switchCommand == nil {
+    fail("⇄ needs --switch-cmd", status: 5)
 }
 
-/// Milliseconds from the start at which each key is posted: the pause before key i is the
-/// delay (plus or minus jitter, never below 0), plus the word pause after a space.
-func plannedOffsetsMs() -> [Double] {
-    var offsets: [Double] = []
-    var elapsed = 0.0
-    let characters = Array(options.keys)
-    for index in characters.indices {
-        if index > 0 {
+/// The pause before each step that sends keys, in ms from when the key before went down:
+/// --delay ± --jitter (never below 1), plus --word-pause after a space, plus {wait:…} before it.
+func plannedPauses() -> [Double] {
+    var pauses: [Double] = []
+    var extra = 0.0
+    var previousWasSpace = false
+    for step in steps {
+        switch step {
+        case .wait(let ms):
+            extra += ms
+            pauses.append(0)
+        case .stroke(let stroke):
             var pause = options.delayMs
             if options.jitterMs > 0 { pause += Int.random(in: -options.jitterMs...options.jitterMs) }
-            elapsed += Double(max(pause, 0))
-            if characters[index - 1] == " " { elapsed += Double(options.wordPauseMs) }
+            var total = Double(max(pause, 1)) + extra
+            if previousWasSpace { total += Double(options.wordPauseMs) }
+            pauses.append(total)
+            extra = 0
+            previousWasSpace = stroke.code == kVK_Space && stroke.modifiers.isEmpty
+        case .switchSource, .appSwitch:
+            pauses.append(Double(options.delayMs) + extra)
+            extra = 0
+            previousWasSpace = false
         }
-        offsets.append(elapsed)
     }
-    return offsets
+    return pauses
 }
 
-let offsetsMs = plannedOffsetsMs()
+let pauses = plannedPauses()
+/// The pause after step `index` until the next key goes down: the next stroke's pause, or the
+/// delay after the last one.
+func pauseAfter(_ index: Int) -> Double {
+    // A stroke's planned pause already holds the {wait:…} before it.
+    for next in (index + 1)..<steps.count {
+        if case .wait = steps[next] { continue }
+        return pauses[next]
+    }
+    return Double(max(options.delayMs, options.holdMs + 40))
+}
+
+/// When each part of a stroke happens, in ms from its main key going down: modifiers go down
+/// before it, the key comes up after --hold, the modifiers last. A short pause before or after
+/// squeezes these so the previous key is fully up before the next one's modifiers go down.
+struct Timing { let modifierLead: Double; let keyUp: Double; let modifierUp: Double }
+func timing(of stroke: Stroke, pauseBefore: Double, pauseAfter: Double, first: Bool) -> Timing {
+    let lead = stroke.modifiers.isEmpty ? 0 : min(30, first ? 30 : 0.45 * pauseBefore)
+    if stroke.modifiers.isEmpty {
+        return Timing(modifierLead: 0, keyUp: min(Double(options.holdMs), 0.5 * pauseAfter), modifierUp: 0)
+    }
+    let keyUp = min(Double(options.holdMs), 0.3 * pauseAfter)
+    return Timing(modifierLead: lead, keyUp: keyUp, modifierUp: min(keyUp + 15, 0.45 * pauseAfter))
+}
 
 if options.dryRun {
-    for (key, offset) in zip(keys, offsetsMs) {
-        print("code=\(key.code) flags=0x\(String(key.flags.rawValue, radix: 16)) char=\(key.character ?? "-") at=\(offset) ms")
+    var at = 0.0
+    var first = true
+    for (index, step) in steps.enumerated() {
+        switch step {
+        case .wait: continue
+        case .switchSource: at += pauses[index]; print("at=\(at) ms ⇄ run --switch-cmd")
+        case .appSwitch: at += pauses[index]; print("at=\(at) ms {appswitch}")
+        case .stroke(let stroke):
+            if !first { at += pauses[index] }
+            let t = timing(of: stroke, pauseBefore: pauses[index], pauseAfter: pauseAfter(index), first: first)
+            first = false
+            let mods = stroke.modifiers.map(\.rawValue).joined(separator: "+")
+            print("at=\(at) ms key=\(stroke.label) code=\(stroke.code) mods=\(mods.isEmpty ? "-" : mods) "
+                + "keyFlags=0x\(String(stroke.keyFlags.rawValue, radix: 16)) modsDown=-\(t.modifierLead) "
+                + "up=+\(t.keyUp) modsUp=+\(t.modifierUp)")
+        }
     }
     exit(0)
 }
 
 guard AXIsProcessTrusted() else {
     fail("no Accessibility permission for this process: CGEventPost would drop every key", status: 2)
+}
+
+// MARK: Posting
+
+// SIGINT, SIGTERM: release what is down, then stop, so no ⌘ stays pressed for the user.
+let signalQueue = DispatchQueue(label: "key-sender.signals")
+let signalSources = [SIGINT, SIGTERM].map { number in
+    signal(number, SIG_IGN)
+    let source = DispatchSource.makeSignalSource(signal: number, queue: signalQueue)
+    source.setEventHandler {
+        releaseHeld()
+        exit(128 + number)
+    }
+    source.resume()
+    return source
 }
 
 /// The frontmost application's pid. NSWorkspace updates frontmostApplication from
@@ -163,26 +417,10 @@ func frontmostApplicationPid() -> pid_t? {
 var timebase = mach_timebase_info_data_t()
 mach_timebase_info(&timebase)
 func machTicks(milliseconds: Double) -> UInt64 {
-    UInt64(milliseconds * 1_000_000 * Double(timebase.denom) / Double(timebase.numer))
+    UInt64(max(milliseconds, 0) * 1_000_000 * Double(timebase.denom) / Double(timebase.numer))
 }
-
-let source = CGEventSource(stateID: .hidSystemState)
-func post(_ key: Key) {
-    for keyDown in [true, false] {
-        guard let event = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(key.code), keyDown: keyDown) else {
-            continue
-        }
-        // Set on both events, also when empty, so no modifier of the real keyboard leaks in.
-        event.flags = key.flags
-        // The time of posting, as a keyboard stamps the time of the key: left unset, the
-        // event gets a later time on the way to the app, and keys sent evenly reach the input
-        // method (`NSEvent.timestamp`) with gaps the sender never made.
-        event.timestamp = clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
-        // No keyboardSetUnicodeString: an event carrying its own string reaches the app
-        // without going through the input method. The characters come from the key code
-        // and the keyboard layout, as for a real key.
-        event.post(tap: .cghidEventTap)
-    }
+func milliseconds(from start: UInt64, to end: UInt64) -> Double {
+    Double(end - start) * Double(timebase.numer) / Double(timebase.denom) / 1_000_000
 }
 
 /// Returns at `deadline`. A sleep alone was measured to wake late by a share of its
@@ -195,27 +433,88 @@ func wait(until deadline: UInt64) {
     while mach_absolute_time() < deadline {}
 }
 
+/// Presses the stroke whose main key goes down at `down`, then lets it up. Returns when the
+/// key went down.
+@discardableResult
+func send(_ stroke: Stroke, down: UInt64, timing: Timing) -> UInt64 {
+    if !stroke.modifiers.isEmpty {
+        wait(until: down - min(down, machTicks(milliseconds: timing.modifierLead)))
+        for modifier in stroke.modifiers { pressModifier(modifier) }
+    }
+    let posted = pressKey(stroke, at: down)
+    wait(until: posted + machTicks(milliseconds: timing.keyUp))
+    releaseKey(stroke)
+    if !stroke.modifiers.isEmpty {
+        wait(until: posted + machTicks(milliseconds: timing.modifierUp))
+        for modifier in stroke.modifiers.reversed() { releaseModifier(modifier) }
+    }
+    return posted
+}
+
+func runSwitchCommand() {
+    guard let command = options.switchCommand else { fail("⇄ needs --switch-cmd", status: 5) }
+    let process = Process()
+    process.executableURL = URL(fileURLWithPath: "/bin/zsh")
+    process.arguments = ["-c", command]
+    do { try process.run() } catch { fail("--switch-cmd did not start: \(error)", status: 5) }
+    process.waitUntilExit()
+    if process.terminationStatus != 0 { fail("--switch-cmd exited with \(process.terminationStatus)", status: 5) }
+}
+
+/// ⌘⇥ away and back, at a person's pace, checking each move took.
+func appSwitch(from startPid: pid_t?) {
+    let tab = Stroke(code: kVK_Tab, modifiers: [.cmd], label: "{appswitch}")
+    let move = Timing(modifierLead: 40, keyUp: 60, modifierUp: 90)
+    send(tab, down: mach_absolute_time() + machTicks(milliseconds: 40), timing: move)
+    wait(until: mach_absolute_time() + machTicks(milliseconds: 700))
+    if frontmostApplicationPid() == startPid { fail("{appswitch}: ⌘⇥ did not leave the app", status: 6) }
+    send(tab, down: mach_absolute_time() + machTicks(milliseconds: 40), timing: move)
+    wait(until: mach_absolute_time() + machTicks(milliseconds: 700))
+    if frontmostApplicationPid() != startPid { fail("frontmost changed: {appswitch} did not come back", status: 3) }
+}
+
 let startPid = frontmostApplicationPid()
-// Each key waits its pause from when the key before it was posted, not from a fixed start:
-// a key posted late (the first post is slow) must not make the next ones go in a burst to
-// catch up, so a gap is never shorter than the one asked for.
-var postTimes: [UInt64] = []
-for (index, key) in keys.enumerated() {
-    if index % 8 == 0, index > 0, frontmostApplicationPid() != startPid {
-        fail("frontmost changed", status: 3)
+// Each key waits its pause from when the key before it went down, not from a fixed start: a key
+// posted late (the first post is slow) must not make the next ones go in a burst to catch up, so
+// a gap is never shorter than the one asked for.
+var downTimes: [UInt64] = []
+var lastDown: UInt64?
+var strokesSinceCheck = 0
+for (index, step) in steps.enumerated() {
+    switch step {
+    case .wait:
+        continue
+    case .switchSource:
+        if let lastDown { wait(until: lastDown + machTicks(milliseconds: pauses[index])) }
+        runSwitchCommand()
+        if frontmostApplicationPid() != startPid { fail("frontmost changed", status: 3) }
+        lastDown = mach_absolute_time()
+    case .appSwitch:
+        if let lastDown { wait(until: lastDown + machTicks(milliseconds: pauses[index])) }
+        appSwitch(from: startPid)
+        lastDown = mach_absolute_time()
+    case .stroke(let stroke):
+        let shortcut = stroke.modifiers.contains { $0 != .shift }
+        if downTimes.isEmpty || shortcut || strokesSinceCheck >= 8 {
+            if frontmostApplicationPid() != startPid { fail("frontmost changed", status: 3) }
+            strokesSinceCheck = 0
+        }
+        strokesSinceCheck += 1
+        let first = lastDown == nil
+        let pause = pauses[index]
+        let t = timing(of: stroke, pauseBefore: pause, pauseAfter: pauseAfter(index), first: first)
+        let down = (lastDown.map { $0 + machTicks(milliseconds: pause) } ?? mach_absolute_time())
+            + (first ? machTicks(milliseconds: t.modifierLead) : 0)
+        let posted = send(stroke, down: max(down, mach_absolute_time()), timing: t)
+        downTimes.append(posted)
+        lastDown = posted
     }
-    if let previousPost = postTimes.last {
-        wait(until: previousPost + machTicks(milliseconds: offsetsMs[index] - offsetsMs[index - 1]))
-    }
-    postTimes.append(mach_absolute_time())
-    post(key)
 }
 
 if let tracePath = options.tracePath {
-    let gapsMs = zip(postTimes.dropFirst(), postTimes).map {
-        Double($0 - $1) * Double(timebase.numer) / Double(timebase.denom) / 1_000_000
-    }
-    let lines = gapsMs.map { String(format: "%.3f\n", $0) }.joined()
+    let lines = zip(downTimes.dropFirst(), downTimes)
+        .map { String(format: "%.3f\n", milliseconds(from: $1, to: $0)) }.joined()
     do { try lines.write(toFile: tracePath, atomically: true, encoding: .utf8) }
     catch { fail("cannot write \(tracePath): \(error)", status: 1) }
 }
+_ = signalSources

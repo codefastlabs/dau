@@ -32,6 +32,7 @@ done
 US=com.apple.keylayout.US
 DAU=com.codefastlabs.dau.inputmethod.Dau.vi
 INPUT_SOURCE="$(dau_swift_tool input-source "$ROOT/scripts/lib/InputSource.swift")" || exit 1
+KEY_SENDER="$(dau_swift_tool key-sender "$ROOT/scripts/selftest/typing/KeySender.swift")" || exit 1
 OUT="$ROOT/build/input-source-memory/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$OUT"
 
@@ -63,9 +64,12 @@ chrome() { osascript -e "tell application \"Google Chrome\" to $1" 2>/dev/null; 
 front_is_chrome() {
   [[ "$(osascript -e 'tell application "System Events" to name of first process whose frontmost is true')" == "Google Chrome" ]]
 }
-key() { # osascript System Events body
+# Keys (KeySender.swift syntax) as CGEvents, $2 ms apart (default 150); the key sender checks
+# again that the front app does not change while it types.
+key() { # keys [delay-ms]
   front_is_chrome || { log_error "Chrome không ở trước: không gửi phím"; return 1; }
-  osascript -e "tell application \"System Events\" to $1" >/dev/null
+  "$KEY_SENDER" --keys "$1" --delay "${2:-150}" --jitter 0 --word-pause 0 >/dev/null \
+    || { log_error "key-sender lỗi (mã $?) khi gửi \"$1\""; return 1; }
 }
 current() { "$INPUT_SOURCE" current; }
 
@@ -73,19 +77,18 @@ current() { "$INPUT_SOURCE" current; }
 # until macOS reports the wanted source; same reasoning as cycle_to_source in
 # scripts/selftest/typing/run.sh.
 cycle_to() { # source-id
-  local json k mods using="" n
+  local json k mods chord="" n
   json="$(plutil -extract AppleSymbolicHotKeys.61 json -o - "$HOME/Library/Preferences/com.apple.symbolichotkeys.plist" 2>/dev/null)"
   [[ "$json" == *'"enabled":true'* && "$json" =~ '"parameters":\[[0-9]+,([0-9]+),([0-9]+)\]' ]] \
     || { log_error "Phím tắt \"Select next source in Input menu\" đang tắt"; return 1; }
   k=$match[1]; mods=$match[2]
-  (( mods & 131072 )) && using+="shift down, "
-  (( mods & 262144 )) && using+="control down, "
-  (( mods & 524288 )) && using+="option down, "
-  (( mods & 1048576 )) && using+="command down, "
-  using="${using%, }"
+  (( mods & 131072 )) && chord+="shift+"
+  (( mods & 262144 )) && chord+="ctrl+"
+  (( mods & 524288 )) && chord+="opt+"
+  (( mods & 1048576 )) && chord+="cmd+"
   [[ "$(current)" == "$1" ]] && return 0
   for n in {1..10}; do
-    key "key code $k using {$using}" || return 1
+    key "{${chord}kc:$k}" || return 1
     sleep 0.6
     [[ "$(current)" == "$1" ]] && return 0
   done
@@ -97,17 +100,13 @@ cycle_to() { # source-id
 # were not sent or the title is not the page's "<name>:<text>|" form (an error, no page).
 probe() {
   local title text unreadable="không đọc được"
-  # One key every 120 ms, close to normal typing; a whole-string keystroke sends the keys
-  # at once, which is not a real typing speed (D13).
-  key 'repeat with c in characters of "vieetj "
-    keystroke c
-    delay 0.12
-  end repeat' || { print "$unreadable"; return 1; }
+  # One key every 120 ms, close to normal typing (D13).
+  key 'vieetj ' 120 || { print "$unreadable"; return 1; }
   sleep 0.6
   title="$(chrome 'title of active tab of front window')" && [[ "$title" == *:*'|' ]] \
-    || { key 'key code 53' >/dev/null; print "$unreadable"; return 1; }
+    || { key '{esc}' >/dev/null; print "$unreadable"; return 1; }
   text="${${title#*:}%|}"
-  key 'key code 53' >/dev/null  # Esc empties the field
+  key '{esc}' >/dev/null  # Esc empties the field
   sleep 0.3
   case "$text" in
     "việt ") print dau ;;

@@ -74,10 +74,11 @@ for (( i = 1; i <= RUNS; i++ )); do
   open -a Safari "$PAGE"
   wait_until 10 page_shown
   if ! title_is "[t]"; then
-    osascript -e 'tell application "System Events" to tell process "Safari"
+    [[ "$(osascript -e 'tell application "System Events" to tell process "Safari"
       if frontmost is false then error "Safari is not frontmost"
-      if description of (value of attribute "AXFocusedUIElement") is "smart search field" then key code 48
-    end tell' >/dev/null 2>&1
+      return description of (value of attribute "AXFocusedUIElement")
+    end tell' 2>/dev/null)" == "smart search field" ]] \
+      && "$KEY_SENDER" --keys '{tab}' --delay 150 --jitter 0 --word-pause 0 >/dev/null
     wait_until 5 title_is "[t]"
   fi
   if ! title_is "[t]"; then

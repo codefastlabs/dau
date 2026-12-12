@@ -16,5 +16,6 @@ API IMK giúp được từng việc: [`IMKCapabilities.md`](research/IMKCapabil
 
 1. M11: Return ngay sau một từ khôi phục sai ở Zed (Return không tới bộ gõ) và Tab sau từ khôi phục sai ở Sublime; WebStorm đã sửa theo D4 ý "Ô chọn rồi gõ" ([`Compatibility.md`](Compatibility.md) mục 5.9, 5.13). Cursor còn ca "đeeuf" chưa rõ cơ chế (không gặp lại trong 10 lượt trên 3.32.10) và thế hoà ở đầu văn bản; ca vùng thay còn chọn đã sửa ([`MonacoInput.md`](research/MonacoInput.md) mục 6.7).
 2. M11: số ca khác theo lớp của bộ test ngoài cần dựng lại được từ repo ([`Roadmap.md`](Roadmap.md) mục M11).
+3. M11: TipTap sai chữ đầu sau Return và Chrome bận mất chữ đầu khi gõ đè sau ⌘A, cả hai chưa rõ nguyên nhân ([`Compatibility.md`](Compatibility.md) mục 5.2).
 
 Việc mở của các mốc sau và việc chưa gắn mốc nằm ở [`Roadmap.md`](Roadmap.md). Google Docs thay tại chỗ sai là giới hạn đã biết ([`Compatibility.md`](Compatibility.md) mục 5.10).

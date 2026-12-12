@@ -37,6 +37,7 @@ typeset -A guarded=(
   [scripts/selftest/settings-window/run.sh]="always"
   [scripts/selftest/app-group.sh]="always"
   [scripts/selftest/typing/typed-word-docs.sh]="always"
+  [scripts/selftest/typing/check-key-sender.sh]="always"
   [scripts/research/compare-ims/run.sh]="always"
   [scripts/research/input-source-memory/run.sh]="always"
   [scripts/research/safari-first-keys/run.sh]="always"

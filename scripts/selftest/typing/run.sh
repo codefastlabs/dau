@@ -37,11 +37,8 @@
 #           | gdocs, gdocssafari, wordweb (a new Google Docs document in Chrome or Safari, or a
 #             new Word for the web document in Chrome; one per run, see below)
 #           | all (= safari, chrome, vscode, terminal)
-#   --delay MS        pause between keys in ms (default 30; 120 is close to normal typing).
-#                     0 through System Events sends the whole string in one keystroke, only when
-#                     --keys holds none of ⌫ ← ⇱ ↩ ⇄ and there is no --jitter (a stress test);
-#                     otherwise it sends the keys one by one as fast as System Events can
-#                     (docs/internal/Compatibility.md 5.1).
+#   --delay MS        pause between keys in ms (default 30, at least 1; 120 is close to normal
+#                     typing). Keys posted with no pause are lost (docs/internal/Compatibility.md 4.2).
 #   --keys "…"        keys to type (default: the sample sentence below). Marks that are not
 #                     typed as characters: ⌫ Delete; ← left arrow; ⇱ ⇧⌥←, which selects the word
 #                     before the caret (the next key overtypes it, N3 "Ngoại lệ gõ đè vùng
@@ -56,10 +53,11 @@
 #                     this checks only that the observer reacts to the notification
 #                     (docs/internal/Architecture.md, "Đổi nguồn đầu vào không qua
 #                     `activateServer`"). Example (D20): --keys "hoc ⌫j " --expect "học "
-#                     CGEvents only: ⇥ Tab (terminal, and the code editor cells webstorm, vscode,
-#                     vscodefile, cursor, sublime and xcode, where it indents), and terminal only:
-#                     ↑, →, ␗ ⌃W, ␕ ⌃U (keys a shell's line
-#                     editor acts on; docs/internal/research/UnseenEdits.md).
+#                     ⇥ Tab (terminal, and the code editor cells webstorm, vscode, vscodefile,
+#                     cursor, sublime and xcode, where it indents), and terminal only: ↑, →, ␗ ⌃W,
+#                     ␕ ⌃U (keys a shell's line editor acts on; docs/internal/research/UnseenEdits.md).
+#                     The {…} tokens of KeySender.swift ({cmd+a}, {esc}, {wait:MS}, {appswitch}) are
+#                     accepted too; {return} counts as ↩.
 #   --terminal-command CMD
 #                     terminal only: the window runs CMD (Terminal's `do script`) instead of the
 #                     default shell's prompt (scripts/research/terminal-unseen-keys/run.sh).
@@ -85,20 +83,8 @@
 #   --settle MS       wait MS ms after the last key before reading back (default 800), for apps
 #                     that apply text asynchronously.
 #   --jitter MS       each pause is --delay plus a random whole number between -MS and +MS (never
-#                     below 0), drawn per key. With --delay 0 the keys still go one by one.
-#   --sender S        how the keys of --keys and --keys2 are sent (the shortcuts that open or empty a
-#                     field always go through System Events):
-#                     auto (default): cgevent, except system-events when the keys hold ⇄ or
-#                       --delay is 0, so those cells keep the stimulus of the numbers in
-#                       docs/internal/Compatibility.md.
-#                     cgevent: CGEvents with a timed pause (KeySender.swift); ⇄ and --delay 0 are
-#                       errors (keys posted with no pause are lost: docs/internal/Compatibility.md
-#                       4.2). With --save, <app>.sent holds the measured gap between sent keys.
-#                     system-events: one System Events command per key, so keys arrive at least
-#                       about 10 ms apart whatever --delay (docs/internal/Compatibility.md 4.2).
-#                     The app may still hand the keys to the input method in bunches: the perf log
-#                     gives how they arrived.
-#   --cgevent         same as --sender cgevent.
+#                     below 0), drawn per key.
+#   --cgevent         accepted and ignored: every key and click is a CGEvent (see "Safety").
 #   --busy MS:PERIOD  browsers only (safari chrome edge firefox): the test page blocks its main
 #                     thread for MS ms every PERIOD ms (MS < PERIOD) from load until its tab
 #                     closes; the app stays responsive to the window server, only the renderer that
@@ -111,9 +97,9 @@
 #                     input method's perf and diag log from the start of that app's run, `log show
 #                     --style compact`, numbers and bundle IDs only, D8; lines of other apps too if
 #                     any typed meanwhile; in a Debug build also its activate, deactivate and
-#                     commit-composition lines), for `scripts/perf/perf-report.sh --input`; with
-#                     CGEvents <app>.sent (gap between two sent keys in ms, one per line;
-#                     <app>.sent2 for --keys2); with --shot <app>.png. More per app:
+#                     commit-composition lines), for `scripts/perf/perf-report.sh --input`;
+#                     <app>.sent (gap between two sent keys in ms, one per line; <app>.sent2 for
+#                     --keys2); with --shot <app>.png. More per app:
 #                     ghostty, ghosttyvim <app>.raw (raw bytes Ghostty sent to the terminal);
 #                     xterm xterm.data (onData chunks); tiptap tiptap.events (beforeinput
 #                     events); vscodeterm, vscodeswitch, webstormterm <app>.raw and <app>.phases
@@ -216,7 +202,10 @@
 # window titled with this run's file). If a check fails (another app in front, focus outside the
 # test field, another window, a Cursor Agents box that is not empty, the typing command failing)
 # the script stops sending keys and exits with status 3, also during the last app; the last message
-# names the check.
+# names the check. Every key and shortcut is a CGEvent posted by KeySender.swift, which checks the
+# frontmost app again while it types; every click at a point is a CGEvent of Pointer.swift. System
+# Events answers the checks and queries and performs Accessibility actions (set the focus, press a
+# window's close button, move a window); it sends no key and no mouse event.
 #
 # After selecting the Dấu input source the script checks that Dấu is the current source (TIS is
 # trusted for the current source only); if not, it stops with status 4. "Dấu is enabled" is
@@ -276,7 +265,6 @@ KEEP_SOURCE=0
 JITTER_MS=0
 WORD_PAUSE_MS=0
 SETTLE_MS=800
-SENDER=auto
 BUSY=""
 DOC_FILE=""
 TERMINAL_COMMAND=""
@@ -298,8 +286,8 @@ while [[ $# -gt 0 ]]; do
     --jitter) JITTER_MS="${2:?--jitter cần số ms}"; shift 2 ;;
     --word-pause) WORD_PAUSE_MS="${2:?--word-pause cần số ms}"; shift 2 ;;
     --settle) SETTLE_MS="${2:?--settle cần số ms}"; shift 2 ;;
-    --sender) SENDER="${2:?--sender cần auto, cgevent hoặc system-events}"; shift 2 ;;
-    --cgevent) SENDER=cgevent; shift ;;
+    --sender) log_die 2 "--sender không còn dùng: mọi phím đều gửi bằng CGEvent (KeySender.swift)" ;;
+    --cgevent) shift ;;
     --busy) BUSY="${2:?--busy cần MS:PERIOD, ví dụ 300:1000}"; shift 2 ;;
     --doc-file) DOC_FILE="${2:?--doc-file cần đường dẫn file}"; shift 2 ;;
     --terminal-command) TERMINAL_COMMAND="${2:?--terminal-command cần một lệnh}"; shift 2 ;;
@@ -317,13 +305,8 @@ NO_ANSWER=0
 [[ "$JITTER_MS" =~ ^[0-9]+$ ]] || log_die 2 "--jitter phải là số nguyên ms"
 [[ "$WORD_PAUSE_MS" =~ ^[0-9]+$ ]] || log_die 2 "--word-pause phải là số nguyên ms"
 [[ "$SETTLE_MS" =~ ^[0-9]+$ ]] || log_die 2 "--settle phải là số nguyên ms"
-case "$SENDER" in
-  auto) if [[ "$KEYS$KEYS2" == *"⇄"* ]] || [[ "$DELAY_MS" == 0 ]]; then SENDER=system-events; else SENDER=cgevent; fi ;;
-  cgevent) [[ "$KEYS$KEYS2" != *"⇄"* ]] || log_die 2 "CGEvent không gửi được ⇄ (dùng --sender system-events)"
-    [[ "$DELAY_MS" != 0 ]] || log_die 2 "CGEvent ở --delay 0 làm mất phím trước khi tới app (dùng --delay 1 trở lên)" ;;
-  system-events) ;;
-  *) log_die 2 "--sender cần auto, cgevent hoặc system-events (nhận: $SENDER)" ;;
-esac
+[[ "$DELAY_MS" =~ ^[0-9]+$ ]] || log_die 2 "--delay phải là số nguyên ms"
+(( DELAY_MS >= 1 )) || log_die 2 "--delay ít nhất là 1 ms: phím gửi không cách nhau bị mất trước khi tới app (docs/internal/Compatibility.md 4.2)"
 [[ -z "$SAVE_DIR" ]] || mkdir -p "$SAVE_DIR" || log_die 2 "Không tạo được thư mục $SAVE_DIR"
 BUSY_MS=0; BUSY_PERIOD=0
 if [[ -n "$BUSY" ]]; then
@@ -344,7 +327,7 @@ US_SOURCE=com.apple.keylayout.US
 if [[ "$KEYS" == *$'\n'*|| "$KEYS" == *$'\r'* ]]; then
   log_die 2 "Phím gõ không được có xuống dòng (không bao giờ nhấn Return trong Terminal)."
 fi
-if [[ "$KEYS" == *↩* ]]; then
+if [[ "$KEYS" == *(↩|\{return\}|kc:36\}|kc:76\})* ]]; then
   for app in "${APPS[@]}"; do
     [[ $app == (ghostty|xterm|vscodeterm|vscodeswitch|webstormterm|safari|chrome|edge|firefox|vscode|vscodefile|cursor|notes|mail|sublime|zed|xcode|obsidian|tiptap|webstorm) ]] || log_die 2 "↩ (Return) không dùng với $app: ở ô này Return có thể gửi tin hay chạy lệnh"
   done
@@ -357,9 +340,6 @@ if [[ "$KEYS" == *⇥* ]]; then
     [[ $app == (terminal|webstorm|vscode|vscodefile|cursor|sublime|xcode) ]] || log_die 2 "⇥ (Tab) chỉ dùng với terminal và các ô soạn mã webstorm, vscode, vscodefile, cursor, sublime, xcode, không với $app"
   done
 fi
-if [[ "$KEYS" == *[⇥↑→␗␕]* ]]; then
-  [[ "$SENDER" == cgevent || "$KEYS" != *[⇥↑→␗␕]* ]] || log_die 2 "⇥ ↑ → ␗ ␕ chỉ gửi được bằng CGEvent (--delay 1 trở lên, không ⇄)"
-fi
 WEBDOC_APPS=(${(M)APPS:#(gdocs|gdocssafari|wordweb)})
 if (( ${#WEBDOC_APPS} )); then
   (( ${#WEBDOC_APPS} == 1 )) || log_die 2 "Mỗi lần chạy chỉ một ô gdocs, gdocssafari hoặc wordweb (mỗi ô một tài liệu)."
@@ -369,7 +349,7 @@ fi
 if (( ${APPS[(Ie)focused]} )) && (( ${#APPS} > 1 )); then
   log_die 2 "focused chạy một mình: các ô khác mở cửa sổ và lấy focus khỏi ô đã chọn."
 fi
-if [[ "$KEYS2" == *$'\n'*|| "$KEYS2" == *$'\r'* || "$KEYS2" == *↩* ]]; then
+if [[ "$KEYS2" == *$'\n'*|| "$KEYS2" == *$'\r'* || "$KEYS2" == *(↩|\{return\}|kc:36\}|kc:76\})* ]]; then
   log_die 2 "--keys2 không được có xuống dòng hay ↩ (không nhấn Return trong trình soạn thảo)."
 fi
 if (( ${APPS[(Ie)vscodeswitch]} )); then
@@ -382,7 +362,7 @@ fi
 INPUT_SOURCE="$(dau_swift_tool input-source "$ROOT/scripts/lib/InputSource.swift")" || exit 2
 CLIPBOARD="$(dau_swift_tool clipboard "$HERE/Clipboard.swift")" || exit 2
 POINTER="$(dau_swift_tool pointer "$HERE/Pointer.swift")" || exit 2
-[[ "$SENDER" != cgevent ]] || KEY_SENDER="$(dau_swift_tool key-sender "$HERE/KeySender.swift")" || exit 2
+KEY_SENDER="$(dau_swift_tool key-sender "$HERE/KeySender.swift")" || exit 2
 
 IM_PLIST="$HOME/Library/Input Methods/DauInputMethod.app/Contents/Info.plist"
 [[ -f "$IM_PLIST" ]] || log_die 2 "Chưa cài bộ gõ: chạy scripts/dev/install-app.sh, rồi mở Dấu trong /Applications và bấm \"Bật Dấu\"."
@@ -429,8 +409,8 @@ no_result() { # reason
 # work-directory folder that the end of the run copies to build/typing/ unless every cell passed.
 EVID="${SAVE_DIR:-$WORK/evidence}"
 mkdir -p "$EVID" || log_die 2 "Không tạo được thư mục $EVID"
-# ⇄: U.S., then back to Dấu, from this (unsandboxed) process. AppleScript's `do shell
-# script` runs it with /bin/sh. Each select waits (3 s at most) until TIS reports the new
+# ⇄: U.S., then back to Dấu, from this (unsandboxed) process; the key sender runs it
+# (--switch-cmd) between two keys. Each select waits (3 s at most) until TIS reports the new
 # source as current; if it never does, "source" goes into the stop file and the keys stop.
 # The 0.3 s after that stays fixed: the input method learns of the switch through a
 # notification this script cannot observe.
@@ -510,8 +490,6 @@ setInterval(function () {
 HTML
 fi
 
-[[ "$DELAY_MS" =~ ^[0-9]+$ ]] || log_die 2 "--delay phải là số nguyên ms"
-
 # TIS is trusted for the current source only.
 is_current_source() { [[ "$("$INPUT_SOURCE" current 2>/dev/null)" == "$1" ]]; }
 source_changed_from() { [[ "$("$INPUT_SOURCE" current 2>/dev/null)" != "$1" ]]; }
@@ -545,10 +523,10 @@ select_dau() {
   return 1
 }
 
-# Every keystroke goes through a check that the app under test is frontmost (for browsers: the
-# test page is the front tab of its focused window), in the same osascript as the keys: if the
-# user switches app while the script runs, nothing is typed into their window. A failed check
-# stops the whole run (exit 3).
+# Every key goes through a check that the app under test is frontmost (for browsers: the test page
+# is the front tab of its focused window) right before the key sender starts, and the key sender
+# checks the frontmost app again while it posts the keys: if the user switches app while the
+# script runs, nothing is typed into their window. A failed check stops the whole run (exit 3).
 front_guard() { # process [window-title-substring] → AppleScript that errors if not front
   cat <<OSA
   tell application "System Events"
@@ -629,28 +607,67 @@ stopped() { [[ -e "$STOP_FILE" ]]; }
 # when the wanted source is not the current one. Shortcut off or unreadable: falls back to the
 # API, and says so.
 cycle_to_source() { # source-id
-  local json key mods using="" n
+  local json key mods chord="" n
   json="$(plutil -extract AppleSymbolicHotKeys.61 json -o - "$HOME/Library/Preferences/com.apple.symbolichotkeys.plist" 2>/dev/null)"
   if [[ "$json" == *'"enabled":true'* && "$json" =~ '"parameters":\[[0-9]+,([0-9]+),([0-9]+)\]' ]]; then
     key=$match[1]; mods=$match[2]
-    (( mods & 131072 )) && using+="shift down, "
-    (( mods & 262144 )) && using+="control down, "
-    (( mods & 524288 )) && using+="option down, "
-    (( mods & 1048576 )) && using+="command down, "
-    using="${using%, }"
+    (( mods & 131072 )) && chord+="shift+"
+    (( mods & 262144 )) && chord+="ctrl+"
+    (( mods & 524288 )) && chord+="opt+"
+    (( mods & 1048576 )) && chord+="cmd+"
     local before
     for n in 1 2 3 4 5 6 7 8 9 10; do
       before="$("$INPUT_SOURCE" current 2>/dev/null)"
-      osascript -e "tell application \"System Events\" to key code $key using {$using}" >/dev/null 2>&1
+      if ! "$KEY_SENDER" --keys "{${chord}kc:$key}" --delay 150 --jitter 0 --word-pause 0 >/dev/null 2>&1; then
+        log_warn "Không gửi được phím tắt chuyển nguồn của macOS (key-sender lỗi): chọn bằng API"
+        break
+      fi
       # Each press moves to the next source: wait for that move, not a fixed time.
       wait_until -i 0.05 1 source_changed_from "$before"
       is_current_source "$1" && return 0
     done
-    log_warn "Phím tắt chuyển nguồn của macOS không đưa tới $1 sau 10 lần nhấn: chọn bằng API"
+    (( n == 10 )) && log_warn "Phím tắt chuyển nguồn của macOS không đưa tới $1 sau 10 lần nhấn: chọn bằng API"
   else
     log_warn "Không đọc được phím tắt \"Select next source in Input menu\" (hoặc đang tắt): chọn nguồn bằng API"
   fi
   "$INPUT_SOURCE" select "$1" >&2 || true
+}
+
+# Posts KEYS (the syntax of KeySender.swift) as CGEvents with the key-sender options that follow.
+# The key sender checks the frontmost app itself before the first key and while it types; any
+# failure stops the run with its reason. ⇄ runs SWITCH_CMD, which writes "source" into the stop
+# file when the source does not take.
+post_keys() { # keys key-sender-option...
+  local keys="$1" st
+  shift
+  local -a switch=()
+  [[ "$keys" == *⇄* ]] && switch=(--switch-cmd "$SWITCH_CMD")
+  "$KEY_SENDER" --keys "$keys" "${switch[@]}" "$@" >/dev/null 2>"$WORK/keys.err" && return 0
+  st=$?
+  local err="$(<"$WORK/keys.err")"
+  if [[ "$keys" == *⇄* && "$(cat "$STOP_FILE" 2>/dev/null)" == source ]]; then
+    log_error "Dừng: sau ⇄, nguồn đầu vào không thành nguồn vừa chọn trong 3 giây; không gõ tiếp."
+    stop_run source "sau ⇄, nguồn đầu vào không thành nguồn vừa chọn trong 3 giây"
+  elif (( st == 2 )); then
+    log_error "Dừng: tiến trình chạy script chưa có quyền Trợ năng để gửi phím bằng CGEvent (key-sender); không gửi phím nào."
+    stop_run front "key-sender không có quyền Trợ năng"
+  elif (( st == 3 )); then
+    log_error "Dừng: app đang thử không còn ở trước giữa lúc gõ."
+    stop_run front "app đang thử không còn ở trước giữa lúc gõ"
+  elif (( st == 5 )); then
+    log_error "Dừng: lệnh chuyển nguồn của ⇄ lỗi: ${err:-không có thông báo}"
+    stop_run source "lệnh chuyển nguồn của ⇄ lỗi: ${err%%$'\n'*}"
+  else
+    log_error "Dừng: key-sender lỗi (mã $st) với phím \"$keys\": ${err:-không có thông báo}"
+    stop_run front "key-sender lỗi (mã $st): ${err%%$'\n'*}"
+  fi
+  return 1
+}
+# Sends KEYS to process $1 only if the guard for it (window title $2) passes, at a human pace
+# for shortcuts: --delay $4 ms (default 150), no jitter.
+send_keys() { # process title keys [delay-ms]
+  guarded "$1" "$2" 'return' >/dev/null || return 1
+  post_keys "$3" --delay "${4:-150}" --jitter 0 --word-pause 0
 }
 
 
@@ -659,84 +676,9 @@ type_keys() { # process [window-title-substring]
   # Safari can take the focus back to its address field after the page reported it: put it back
   # once more right before typing.
   [[ "${2:-}" == "$FOCUS_TITLE" ]] && focus_test_field "$1"
-  # The delay goes in as whole milliseconds: coercing "0.030" to a real follows the
-  # user's locale (Vietnamese uses a decimal comma, so it became 30 seconds).
   guarded "$1" "${2:-}" 'return' >/dev/null || return 1
-  if ! if [[ "$SENDER" == cgevent ]]; then
-    "$KEY_SENDER" --keys "$KEYS" --delay "$DELAY_MS" --jitter "$JITTER_MS" --word-pause "$WORD_PAUSE_MS" \
-      ${SAVE_DIR:+--trace} ${SAVE_DIR:+$SAVE_DIR/$app.sent${SENT_SUFFIX:-}} 2>"$WORK/osa.err"
-  else
-  osascript - "$KEYS" "$DELAY_MS" "$1" "$SWITCH_CMD" "$JITTER_MS" "$WORD_PAUSE_MS" 2>"$WORK/osa.err" <<'OSA'
-on run argv
-  set s to item 1 of argv
-  set dms to (item 2 of argv) as integer
-  set d to dms / 1000
-  set p to item 3 of argv
-  set sw to item 4 of argv
-  set j to (item 5 of argv) as integer
-  set wp to (item 6 of argv) as integer
-  tell application "System Events"
-    if (name of first process whose frontmost is true) is not p then error "frontmost changed"
-    if d = 0 and j = 0 and s does not contain "⌫" and s does not contain "←" and s does not contain "⇱" and s does not contain "↩" and s does not contain "⇄" then
-      keystroke s
-    else
-      set i to 0
-      repeat with c in characters of s
-        -- Re-check now and then; not every key, so the delay stays close to d.
-        set i to i + 1
-        if i mod 8 = 0 then
-          if (name of first process whose frontmost is true) is not p then error "frontmost changed"
-        end if
-        if (c as text) is "⌫" then
-          key code 51
-        else if (c as text) is "←" then
-          key code 123
-        else if (c as text) is "⇱" then
-          key code 123 using {shift down, option down}
-        else if (c as text) is "↩" then
-          key code 36
-        else if (c as text) is "⇄" then
-          tell current application to do shell script sw
-          if (name of first process whose frontmost is true) is not p then error "frontmost changed"
-        else
-          keystroke (c as text)
-        end if
-        -- Fixed on purpose: the pace the user asked for (--delay, --jitter), between keys.
-        if j > 0 then
-          -- random number is a scripting addition: run it here, not in System Events.
-          tell current application to set r to random number from (0 - j) to j
-          set pms to dms + r
-          if pms > 0 then delay pms / 1000
-        else if d > 0 then
-          delay d
-        end if
-        -- --word-pause: a person stops after a word, not inside it.
-        if wp > 0 and (c as text) is " " then delay wp / 1000
-      end repeat
-    end if
-  end tell
-end run
-OSA
-  fi
-  then
-    if [[ "$(cat "$STOP_FILE" 2>/dev/null)" == source ]]; then
-      log_error "Dừng: sau ⇄, nguồn đầu vào không thành nguồn vừa chọn trong 3 giây; không gõ tiếp."
-      stop_run source "sau ⇄, nguồn đầu vào không thành nguồn vừa chọn trong 3 giây"
-    else
-      local oerr; oerr="$(<"$WORK/osa.err")"
-      if [[ "$oerr" == *"no Accessibility permission"* ]]; then
-        log_error "Dừng: tiến trình chạy script chưa có quyền Trợ năng để gửi phím bằng CGEvent (key-sender); không gửi phím nào."
-        stop_run front "key-sender không có quyền Trợ năng"
-      elif [[ "$oerr" == *"frontmost changed"* ]]; then
-        log_error "Dừng: app đang thử không còn ở trước giữa lúc gõ."
-        stop_run front "app đang thử không còn ở trước giữa lúc gõ"
-      else
-        log_error "Dừng: lệnh gõ phím lỗi giữa chừng: ${oerr:-không có thông báo}"
-        stop_run front "lệnh gõ phím (osascript) lỗi giữa chừng: ${oerr%%$'\n'*}"
-      fi
-    fi
-    return 1
-  fi
+  post_keys "$KEYS" --delay "$DELAY_MS" --jitter "$JITTER_MS" --word-pause "$WORD_PAUSE_MS" \
+    ${SAVE_DIR:+--trace} ${SAVE_DIR:+$SAVE_DIR/$app.sent${SENT_SUFFIX:-}} || return 1
   # The source in effect right after the last key; select_dau checked it before the keys, and with
   # macOS's "Automatically switch to a document's input source" on the focused document may have
   # its own. Another source means the keys may have been typed by it and the text read back is
@@ -759,11 +701,7 @@ copy_all() {
   stopped && return 1
   printf '' | pbcopy
   # Fixed: the selection is not readable anywhere to wait on.
-  guarded "$1" "${2:-}" 'tell application "System Events"
-    keystroke "a" using {command down}
-    delay 0.2
-    keystroke "c" using {command down}
-  end tell' >/dev/null || return 1
+  send_keys "$1" "${2:-}" '{cmd+a}{wait:200}{cmd+c}' || return 1
   # No text after 3 s: the copy failed or the field is empty, and the comparison reports it.
   wait_until 3 clipboard_has_text
   if ! clipboard_has_text && [[ -z "${COPY_ALLOW_EMPTY:-}" ]]; then
@@ -775,15 +713,15 @@ copy_all() {
 clipboard_has_text() { [[ -n "$("$CLIPBOARD" text 2>/dev/null)" ]]; }
 
 # --- one function per app; each prints the text typed ---------------------------------
-# Safari and Chrome are driven with `open` and System Events keystrokes only: scripting
-# them directly needs a separate Automation permission per browser.
+# Safari and Chrome are driven with `open`, CGEvent keys and System Events queries only:
+# scripting them directly needs a separate Automation permission per browser.
 window_names() {
   osascript -e 'on run argv' -e 'tell application "System Events" to get name of every window of process (item 1 of argv)' \
     -e 'end run' "$1" 2>/dev/null
 }
 close_test_tab() {
   for _ in 1 2 3; do
-    guarded "$1" "$PAGE_TITLE" 'tell application "System Events" to keystroke "w" using {command down}' \
+    send_keys "$1" "$PAGE_TITLE" '{cmd+w}' \
       >/dev/null || break
     wait_until 3 test_page_closed "$1" && return 0
   done
@@ -823,24 +761,29 @@ focus_test_field() { # process
   log_warn "$1: ô nhập của trang thử chưa có focus, bấm vào ô"
   # Under a busy Mac one click can fail to move the focus out of Safari's address field: click
   # again, up to three times.
-  local err try
+  local out try
   for try in 1 2 3; do
     # Focus in Safari's address field ("smart search field"): clicks can fail to take it out
     # under load; Tab moves it to the page's first field. Sent only when that field is confirmed
     # to hold the focus, never into a page's text field.
-    err="$(osascript -e "$(front_guard "$1" "$PAGE_TITLE")" -e "
+    if ! out="$(osascript -e "$(front_guard "$1" "$PAGE_TITLE")" -e "
     tell application \"System Events\" to tell process \"$1\"
       try
-        if description of (value of attribute \"AXFocusedUIElement\") is \"smart search field\" then
-          key code 48
-          return
-        end if
+        if description of (value of attribute \"AXFocusedUIElement\") is \"smart search field\" then return \"tab\"
       end try
       set w to value of attribute \"AXFocusedWindow\"
       set {x, y} to position of w
       set {sw, sh} to size of w
-      click at {x + sw / 2, y + sh / 2}
-    end tell" 2>&1 >/dev/null)" || log_warn "$1: không bấm được vào ô nhập của trang thử: $err"
+      return ((x + sw / 2) as integer as text) & \" \" & ((y + sh / 2) as integer as text)
+    end tell" 2>&1)"; then
+      log_warn "$1: không bấm được vào ô nhập của trang thử: $out"
+    elif [[ "$out" == tab ]]; then
+      post_keys '{tab}' --delay 150 --jitter 0 --word-pause 0 || return 1
+    elif [[ "$out" =~ '^-?[0-9]+ -?[0-9]+$' ]]; then
+      $POINTER click ${=out}
+    else
+      log_warn "$1: không đọc được vị trí cửa sổ để bấm: $out"
+    fi
     wait_until -i 0.3 5 front_ok "$1" "$FOCUS_TITLE" && return 0
     (( try < 3 )) && log_warn "$1: vẫn chưa có focus, bấm lại (lần $((try + 1)))"
   done
@@ -954,12 +897,14 @@ webdoc_open() { # gdocs | gdocssafari | wordweb
 # page: the document's body takes the keyboard focus, as when the user clicks into it.
 webdoc_click_body() { # title
   stopped && return 1
-  guarded "$WD_PROC" "$1" 'tell application "System Events" to tell process "'"$WD_PROC"'"
+  local xy
+  xy="$(guarded "$WD_PROC" "$1" 'tell application "System Events" to tell process "'"$WD_PROC"'"
     set w to value of attribute "AXFocusedWindow"
     set {x, y} to position of w
     set {sw, sh} to size of w
-    click at {x + sw / 2, y + sh * 0.55}
-  end tell' >/dev/null
+    return ((x + sw / 2) as integer as text) & " " & ((y + sh * 0.55) as integer as text)
+  end tell')" || return 1
+  $POINTER click ${=xy}
 }
 run_webdoc() { # gdocs | gdocssafari | wordweb
   local title
@@ -987,11 +932,7 @@ run_webdoc() { # gdocs | gdocssafari | wordweb
     return 0
   fi
   print -r -- "$text"
-  guarded "$WD_PROC" "$title" 'tell application "System Events"
-    keystroke "a" using {command down}
-    delay 0.2
-    key code 51
-  end tell' >/dev/null
+  send_keys "$WD_PROC" "$title" '{cmd+a}{wait:200}{delete}' >/dev/null
 }
 run_gdocs() { run_webdoc gdocs; }
 run_gdocssafari() { WD_APP=Safari; WD_PROC=Safari; run_webdoc gdocssafari; }
@@ -1023,19 +964,15 @@ notes_empty_selected() { [[ -n "$(notes_selected_empty_id)" ]]; }
 run_notes() {
   open -a Notes
   wait_until -i 0.3 15 front_ok Notes
-  guarded Notes "" 'tell application "System Events" to keystroke "n" using {command down}' \
+  send_keys Notes "" '{cmd+n}' \
     >/dev/null || return 0
   local note=""
   wait_until -i 0.2 5 notes_empty_selected && note="$(notes_selected_empty_id)"
   [[ -n "$note" ]] || log_warn "Không đọc được ghi chú mới (quyền Automation cho Notes?): sẽ không xoá được nó"
   select_dau; type_keys Notes
   copy_all Notes
-  # The AppleScript blocks below pace their keys with fixed delays: nothing is read in between.
-  guarded Notes "" 'tell application "System Events"
-    keystroke "a" using {command down}
-    delay 0.1
-    key code 51
-  end tell' >/dev/null
+  # The {wait:MS} between shortcuts are fixed: nothing is read in between.
+  send_keys Notes "" '{cmd+a}{wait:100}{delete}' >/dev/null
   [[ -n "$note" ]] || return 0
   osascript - "$note" <<'OSA' >/dev/null 2>&1 || log_warn "Không xoá được ghi chú thử trong Notes: xoá tay"
 on run argv
@@ -1055,7 +992,7 @@ mail_body_focused() {
 run_mail() {
   open -a Mail
   wait_until -i 0.3 15 front_ok Mail
-  guarded Mail "" 'tell application "System Events" to keystroke "n" using {command down}' \
+  send_keys Mail "" '{cmd+n}' \
     >/dev/null || return 0
   wait_until -i 0.3 10 front_ok Mail "$MAIL_COMPOSE"
   guarded Mail "$MAIL_COMPOSE" "tell application \"System Events\" to tell process \"Mail\"
@@ -1086,13 +1023,7 @@ OSA
 # Empties the focused text (⌘A ⌫), closes the front window (⌘W) of process $1 whose
 # title contains $2, and answers a save prompt with the button that discards.
 discard_front_document() {
-  guarded "$1" "$2" 'tell application "System Events"
-    keystroke "a" using {command down}
-    delay 0.1
-    key code 51
-    delay 0.3
-    keystroke "w" using {command down}
-  end tell' >/dev/null || return 0
+  send_keys "$1" "$2" '{cmd+a}{wait:100}{delete}{wait:300}{cmd+w}' >/dev/null || return 0
   wait_until 5 document_closed_or_asking "$1" "$2"
   discard_save_sheet "$1" "$2"
 }
@@ -1108,15 +1039,14 @@ on run argv
     repeat with w in windows
       if name of w contains t then
         if (count of sheets of w) = 0 then error "window still open"
-        set done to false
         repeat with b in buttons of sheet 1 of w
           if name of b is in {"Don't Save", "Don’t Save", "Delete", "Delete Draft", "Revert Changes", "Terminate"} then
             click b
-            set done to true
-            exit repeat
+            -- The window closes: going on through `windows` would read past the shorter list.
+            return
           end if
         end repeat
-        if not done then error "no discard button"
+        error "no discard button"
       end if
     end repeat
   end tell
@@ -1128,19 +1058,13 @@ run_vscode() {
   open -a "Visual Studio Code"
   osascript -e 'tell application "Visual Studio Code" to activate' >/dev/null
   wait_until -i 0.3 15 front_ok Code
-  guarded Code "" 'tell application "System Events" to keystroke "n" using {command down}' \
+  send_keys Code "" '{cmd+n}' \
     >/dev/null || return 0
   wait_until -i 0.3 10 front_ok Code Untitled
   select_dau; type_keys Code Untitled
   copy_all Code Untitled
   # Empty the untitled editor so ⌘W closes it without asking to save.
-  guarded Code Untitled 'tell application "System Events"
-    keystroke "a" using {command down}
-    delay 0.1
-    key code 51
-    delay 0.2
-    keystroke "w" using {command down}
-  end tell' >/dev/null
+  send_keys Code Untitled '{cmd+a}{wait:100}{delete}{wait:200}{cmd+w}' >/dev/null
 }
 
 # An editor built on VS Code, opened on an empty file of this run: $1 the process name,
@@ -1152,14 +1076,7 @@ file_editor() {
   open_editor_window "$proc" "$cli" "$file"
   select_dau; type_keys "$proc" dau-selftest
   copy_all "$proc" dau-selftest
-  guarded "$proc" dau-selftest 'tell application "System Events"
-    keystroke "a" using {command down}
-    delay 0.1
-    key code 51
-    delay 0.2
-    keystroke "s" using {command down}
-    delay 0.5
-  end tell' >/dev/null
+  send_keys "$proc" dau-selftest '{cmd+a}{wait:100}{delete}{wait:200}{cmd+s}' && sleep 0.5
   osascript -e "tell application \"System Events\" to tell process \"$proc\" to click (first button of (first window whose name contains \"dau-selftest\") whose subrole is \"AXCloseButton\")" >/dev/null 2>&1
   # After a stop the text was not emptied and saved, so closing asks whether to save; a
   # window left open is restored the next time the editor launches. The file is this run's
@@ -1198,7 +1115,7 @@ run_cursor() {
   "$(cursor_cli)" --classic --new-window >/dev/null 2>&1
   osascript -e "tell application id \"$CURSOR_ID\" to activate" >/dev/null
   wait_until -i 0.3 20 front_ok Cursor
-  guarded Cursor "" 'tell application "System Events" to keystroke "n" using {command down}' \
+  send_keys Cursor "" '{cmd+n}' \
     >/dev/null || return 0
   wait_until -i 0.3 10 front_ok Cursor Untitled
   # This run's window, by its frame: an untitled window has no name of its own, and closing
@@ -1228,15 +1145,7 @@ run_cursor() {
   fi
   # Empty the untitled editor so ⌘W closes it without asking to save, then close the window it
   # leaves.
-  guarded Cursor Untitled 'tell application "System Events"
-    keystroke "a" using {command down}
-    delay 0.1
-    key code 51
-    delay 0.2
-    keystroke "w" using {command down}
-    delay 0.3
-    keystroke "w" using {shift down, command down}
-  end tell' >/dev/null
+  send_keys Cursor Untitled '{cmd+a}{wait:100}{delete}{wait:200}{cmd+w}{wait:300}{cmd+shift+w}' >/dev/null
 }
 # VS Code opened on a file, as file_editor does: the control for that way of opening an editor.
 run_vscodefile() { file_editor Code "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"; }
@@ -1435,11 +1344,11 @@ vscode_start_cell() {
   rm -f "$VSCODE_RAW" "$VSCODE_LINE" "$VSCODE_STARTED" "$VSCODE_READY" "$VSCODE_PHASES"
   vscode_cell > "$VSCODE_CELL"
   vscode_open_window || return 1
-  guarded Code "" 'tell application "System Events" to keystroke "n" using {command down}' \
+  send_keys Code "" '{cmd+n}' \
     >/dev/null || return 1
   wait_until -i 0.3 10 front_ok Code "$VSCODE_TITLE"
   # ⌃⇧` opens a new terminal and gives it the focus (⌃` alone toggles the panel).
-  guarded Code "$VSCODE_TITLE" 'tell application "System Events" to key code 50 using {control down, shift down}' \
+  send_keys Code "$VSCODE_TITLE" '{ctrl+shift+kc:50}' \
     >/dev/null || return 1
   # Fixed: the terminal's shell starts after the panel shows and nothing says when it is ready
   # to take the paste (its own start-up files may take seconds). The paste is held by the
@@ -1450,9 +1359,9 @@ vscode_start_cell() {
   # The command goes by the clipboard, not by keys: no input method between the script and
   # the shell, whatever the current source is. A leading space keeps it out of some histories.
   print -rn -- " /bin/zsh -f ${(qq)VSCODE_CELL} ${(qq)VSCODE_RAW} ${(qq)VSCODE_LINE} ${(qq)VSCODE_STARTED} ${(qq)VSCODE_READY}" | pbcopy
-  guarded Code "$VSCODE_TITLE" 'tell application "System Events" to keystroke "v" using {command down}' >/dev/null || return 1
+  send_keys Code "$VSCODE_TITLE" '{cmd+v}' >/dev/null || return 1
   sleep 0.3
-  guarded Code "$VSCODE_TITLE" 'tell application "System Events" to key code 36' >/dev/null || return 1
+  send_keys Code "$VSCODE_TITLE" '{return}' >/dev/null || return 1
   # Fixed: lets the terminal draw the line for the picture
   sleep 1; shot_window Code vscode-2-after-paste
   if ! wait_until -i 0.3 20 test -e "$VSCODE_STARTED"; then
@@ -1473,10 +1382,10 @@ vscode_start_cell() {
 vscode_end_line() { # [process [window title]]: VS Code unless given (WebStorm passes its own)
   stopped && return 1
   local proc="${1:-Code}" title="${2:-$VSCODE_TITLE}"
-  guarded "$proc" "$title" 'tell application "System Events" to keystroke "d" using {control down}' >/dev/null || return 1
+  send_keys "$proc" "$title" '{ctrl+d}' >/dev/null || return 1
   if ! wait_until 2 test -e "$VSCODE_LINE"; then
     log_warn "$proc: dòng chưa kết thúc 2 giây sau ⌃D (⌃D chỉ chốt chữ gạch chân?), gửi lại ⌃D"
-    guarded "$proc" "$title" 'tell application "System Events" to keystroke "d" using {control down}' >/dev/null || return 1
+    send_keys "$proc" "$title" '{ctrl+d}' >/dev/null || return 1
     wait_until 3 test -e "$VSCODE_LINE"
   fi
 }
@@ -1505,15 +1414,17 @@ type_keys2() { local KEYS="$KEYS2" SENT_SUFFIX=2; type_keys "$@"; }
 # panel, then ⌘1 "focus first editor group" for a click that landed elsewhere.
 vscode_focus_editor() {
   stopped && return 1
-  guarded Code "$VSCODE_TITLE" 'tell application "System Events" to tell process "Code"
+  local xy
+  xy="$(guarded Code "$VSCODE_TITLE" 'tell application "System Events" to tell process "Code"
     set w to value of attribute "AXFocusedWindow"
     set {x, y} to position of w
     set {sw, sh} to size of w
-    click at {x + sw * 0.6, y + sh * 0.25}
-  end tell' >/dev/null || return 1
+    return ((x + sw * 0.6) as integer as text) & " " & ((y + sh * 0.25) as integer as text)
+  end tell')" || return 1
+  $POINTER click ${=xy}
   # Fixed: the focus change shows nowhere readable (VS Code is an Electron page).
   sleep 0.5
-  guarded Code "$VSCODE_TITLE" 'tell application "System Events" to keystroke "1" using {command down}' >/dev/null || return 1
+  send_keys Code "$VSCODE_TITLE" '{cmd+1}' >/dev/null || return 1
   sleep 0.5  # Fixed: time for VS Code to move the focus
   return 0
 }
@@ -1528,11 +1439,7 @@ run_vscodeswitch() {
       copy_all Code "$VSCODE_TITLE" > "$VSCODE_EDITOR_TEXT"
       # Empty, so closing asks nothing (if it still does, the window is closed with
       # "Don't Save").
-      stopped || guarded Code "$VSCODE_TITLE" 'tell application "System Events"
-        keystroke "a" using {command down}
-        delay 0.1
-        key code 51
-      end tell' >/dev/null
+      stopped || send_keys Code "$VSCODE_TITLE" '{cmd+a}{wait:100}{delete}' >/dev/null
     fi
   fi
   vscode_close_window
@@ -1688,17 +1595,12 @@ run_webstorm() {
   # The window can open with a tool window focused (WebStorm keeps the layout of the last window),
   # where the keys would go to its speed search; Esc gives the focus back to the editor.
   if ws_open_file "$title" && sleep 2 \
-    && guarded "$WS_PROC" "$title" 'tell application "System Events" to key code 53' >/dev/null \
+    && send_keys "$WS_PROC" "$title" '{esc}' >/dev/null \
     && sleep 0.3 && select_dau; then
     if type_keys "$WS_PROC" "$title"; then
       shot_window "$WS_PROC" webstorm
       copy_all "$WS_PROC" "$title"
-      stopped || guarded "$WS_PROC" "$title" 'tell application "System Events"
-        keystroke "a" using {command down}
-        delay 0.1
-        key code 51
-        delay 0.2
-      end tell' >/dev/null
+      stopped || { send_keys "$WS_PROC" "$title" '{cmd+a}{wait:100}{delete}' && sleep 0.2; }
     fi
   fi
   ws_close_window "$title"
@@ -1714,14 +1616,14 @@ ws_terminal_part() {
   log_detail "$engine" >&2
   [[ -n "$SAVE_DIR" ]] && print -r -- "$engine" > "$SAVE_DIR/webstormterm.engine"
   # ⌥F12 is "Terminal" in the macOS keymaps (the user's keymap inherits it and does not change it).
-  guarded "$WS_PROC" "$title" 'tell application "System Events" to key code 111 using {option down}' >/dev/null || return 1
+  send_keys "$WS_PROC" "$title" '{opt+kc:111}' >/dev/null || return 1
   # Fixed: the terminal's shell starts after the tool window shows (as in vscode_start_cell).
   sleep 3
   shot_window "$WS_PROC" webstormterm-1-before-paste
   print -rn -- " /bin/zsh -f ${(qq)VSCODE_CELL} ${(qq)VSCODE_RAW} ${(qq)VSCODE_LINE} ${(qq)VSCODE_STARTED} ${(qq)VSCODE_READY}" | pbcopy
-  guarded "$WS_PROC" "$title" 'tell application "System Events" to keystroke "v" using {command down}' >/dev/null || return 1
+  send_keys "$WS_PROC" "$title" '{cmd+v}' >/dev/null || return 1
   sleep 0.3
-  guarded "$WS_PROC" "$title" 'tell application "System Events" to key code 36' >/dev/null || return 1
+  send_keys "$WS_PROC" "$title" '{return}' >/dev/null || return 1
   sleep 1; shot_window "$WS_PROC" webstormterm-2-after-paste
   if ! wait_until -i 0.3 20 test -e "$VSCODE_STARTED"; then
     log_error "Dừng: cell không chạy trong terminal của WebStorm sau 20 giây (⌥F12 không mở terminal? lệnh dán không tới terminal?); không gõ gì thêm."
@@ -1752,31 +1654,32 @@ run_webstormterm() {
 # The prompt box of the "Cursor Agents" window of Cursor (one app and process, two kinds of
 # window: this one and the IDE windows, see run_cursorchat). ⌘N starts a new agent with an empty
 # prompt; a prompt that is not empty (the user's draft) stops the run before anything is typed.
-# Return is never sent: nothing goes to an agent. The prompt is emptied at the end.
+# Return is never sent: nothing goes to an agent. The prompt is emptied at the end. From 3.34 the
+# app is called Grok Build and titles that window "Grok Build <version>".
 run_cursoragents() {
   open -b "$CURSOR_ID"
-  osascript -e 'tell application "System Events" to tell process "Cursor"
+  local agents
+  agents="$(osascript -e 'tell application "System Events" to tell process "Cursor"
     set frontmost to true
-    perform action "AXRaise" of (first window whose name is "Cursor Agents")
-  end tell' >/dev/null 2>&1
-  wait_until -i 0.3 15 front_ok Cursor "Cursor Agents"
-  guarded Cursor "Cursor Agents" 'tell application "System Events" to keystroke "n" using {command down}' \
+    set w to first window whose name is "Cursor Agents" or name starts with "Grok Build "
+    perform action "AXRaise" of w
+    return name of w
+  end tell' 2>/dev/null)"
+  agents="${agents:-Cursor Agents}"
+  wait_until -i 0.3 15 front_ok Cursor "$agents"
+  send_keys Cursor "$agents" '{cmd+n}' \
     >/dev/null || return 0
   sleep 0.5  # Fixed: time for Cursor to open the new draft; read back next
   local draft
-  draft="$(COPY_ALLOW_EMPTY=1 copy_all Cursor "Cursor Agents")"
+  draft="$(COPY_ALLOW_EMPTY=1 copy_all Cursor "$agents")"
   if [[ -n "$draft" ]]; then
     log_error "Dừng: ô nhập của Cursor Agents không trống — không gõ gì"
     stop_run front "ô nhập của Cursor Agents không trống"
     return 0
   fi
-  select_dau; type_keys Cursor "Cursor Agents"
-  copy_all Cursor "Cursor Agents"
-  guarded Cursor "Cursor Agents" 'tell application "System Events"
-    keystroke "a" using {command down}
-    delay 0.1
-    key code 51
-  end tell' >/dev/null
+  select_dau; type_keys Cursor "$agents"
+  copy_all Cursor "$agents"
+  send_keys Cursor "$agents" '{cmd+a}{wait:100}{delete}' >/dev/null
 }
 
 # The message box of Antigravity 2.x (an Electron agent app: one window, no editor of its own).
@@ -1794,7 +1697,7 @@ run_antigravity() {
     perform action "AXRaise" of (first window whose name is "Antigravity")
   end tell' >/dev/null 2>&1
   wait_until -i 0.3 15 front_ok Antigravity Antigravity
-  guarded Antigravity Antigravity 'tell application "System Events" to keystroke "n" using {command down}' \
+  send_keys Antigravity Antigravity '{cmd+n}' \
     >/dev/null || return 0
   if ! wait_until 5 ag_focus; then
     log_error "Dừng: focus của Antigravity không ở ô Message input sau ⌘N — không gõ gì"
@@ -1810,11 +1713,7 @@ run_antigravity() {
   fi
   select_dau; type_keys Antigravity Antigravity
   copy_all Antigravity Antigravity
-  guarded Antigravity Antigravity 'tell application "System Events"
-    keystroke "a" using {command down}
-    delay 0.1
-    key code 51
-  end tell' >/dev/null
+  send_keys Antigravity Antigravity '{cmd+a}{wait:100}{delete}' >/dev/null
 }
 
 # The same prompt box in an IDE window of Cursor: ⌘L opens a "New Agent" tab on the left of the
@@ -1842,7 +1741,7 @@ run_cursorchat() {
   # The window takes a moment to load after it is in front: a ⌘L sent at once was lost.
   osascript -e 'tell application "System Events" to tell process "Cursor" to set value of attribute "AXManualAccessibility" to true' >/dev/null 2>&1
   sleep 3
-  guarded Cursor dau-selftest 'tell application "System Events" to keystroke "l" using {command down}' \
+  send_keys Cursor dau-selftest '{cmd+l}' \
     >/dev/null || { cursorchat_close; return 0; }
   if ! wait_until -i 0.3 10 cursor_chat_focus; then
     log_error "Dừng: focus của Cursor không nằm trong ô nhập của agent (phần tử focus không phải ô \"Prompt\") — không gõ gì"
@@ -1865,14 +1764,7 @@ run_cursorchat() {
 # through the guard; if the guard refuses (the window is not the front one), nothing is
 # sent and the window is left for the user to close.
 cursorchat_close() {
-  guarded Cursor dau-selftest 'tell application "System Events"
-    keystroke "a" using {command down}
-    delay 0.1
-    key code 51
-    delay 0.2
-    keystroke "w" using {command down}
-    delay 0.5
-  end tell' >/dev/null
+  send_keys Cursor dau-selftest '{cmd+a}{wait:100}{delete}{wait:200}{cmd+w}' && sleep 0.5
   osascript -e 'tell application "System Events" to tell process "Cursor" to click (first button of (first window whose name contains "dau-selftest") whose subrole is "AXCloseButton")' >/dev/null 2>&1
 }
 
@@ -1957,8 +1849,8 @@ tg_stop() { # reason launched
   stop_run front "$1"
   tg_quit "$2"
 }
-tg_key() { # AppleScript statement for System Events; sent only if the guard passes
-  guarded Telegram "" "tell application \"System Events\" to $1" >/dev/null
+tg_key() { # keys (KeySender.swift syntax); sent only if the guard passes
+  send_keys Telegram "" "$1"
 }
 run_telegram() {
   local launched=1 before draft
@@ -1969,7 +1861,7 @@ run_telegram() {
     return 0
   fi
   before="$(tg_focus_id)"
-  tg_key 'keystroke "k" using {command down}' || { tg_quit $launched; return 0; }
+  tg_key '{cmd+k}' || { tg_quit $launched; return 0; }
   # Nothing is pasted until the focus has left the element it was in: if ⌘K did nothing the
   # focus may be in a message box, where the paste and the Return would go to a chat.
   if ! wait_until -i 0.2 5 tg_focus_changed "$before"; then
@@ -1977,14 +1869,14 @@ run_telegram() {
     return 0
   fi
   printf '%s' "$TG_QUERY" | pbcopy
-  tg_key 'keystroke "v" using {command down}' || { tg_quit $launched; return 0; }
+  tg_key '{cmd+v}' || { tg_quit $launched; return 0; }
   if ! wait_until -i 0.2 3 tg_pasted; then
     tg_stop "ô tìm kiếm không có chữ \"$TG_QUERY\" sau khi dán (xem phần tử focus ở dưới)" $launched
     return 0
   fi
   # The results arrive asynchronously and nothing here tells when the list is complete.
   sleep 1
-  tg_key 'key code 36' || { tg_quit $launched; return 0; }
+  tg_key '{return}' || { tg_quit $launched; return 0; }
   if ! wait_until -i 0.3 10 tg_focus_in_box; then
     tg_stop "sau Return, focus không nằm trong ô soạn tin (vai trò AXTextArea)" $launched
     return 0
@@ -2005,11 +1897,7 @@ run_telegram() {
   fi
   type_keys Telegram
   copy_all Telegram
-  guarded Telegram "" 'tell application "System Events"
-    keystroke "a" using {command down}
-    delay 0.1
-    key code 51
-  end tell' >/dev/null
+  send_keys Telegram "" '{cmd+a}{wait:100}{delete}' >/dev/null
   [[ -z "$(tg_focus_value)" ]] || log_warn "Ô soạn tin của $TG_QUERY có thể chưa trống: kiểm tra và xoá tay (không gửi)"
   tg_quit $launched
 }
@@ -2143,11 +2031,7 @@ run_focused() {
   fi
   type_keys "$proc" "$q_title"
   text="$(copy_all "$proc" "$q_title")"
-  guarded "$proc" "$q_title" 'tell application "System Events"
-    keystroke "a" using {command down}
-    delay 0.1
-    key code 51
-  end tell' >/dev/null
+  send_keys "$proc" "$q_title" '{cmd+a}{wait:100}{delete}' >/dev/null
   rest=""
   stopped || rest="$(COPY_ALLOW_EMPTY=1 copy_all "$proc" "$q_title")"
   # An empty copy proves the box is empty only when the copy of the typed text worked.
@@ -2211,7 +2095,7 @@ OSA
   (( ${#EXPECT} < 60 )) || rows=$(( 2 + ${#EXPECT} / 80 ))
   osascript -e "tell application \"Terminal\" to get contents of selected tab of window id $win" \
     | grep -v '^[[:space:]]*$' | tail -$rows | tr -d '\n'
-  guarded Terminal "" 'tell application "System Events" to keystroke "u" using {control down}' >/dev/null
+  send_keys Terminal "" '{ctrl+u}' >/dev/null
   sleep 0.2
   osascript -e "tell application \"Terminal\" to close window id $win" >/dev/null 2>&1
 }
@@ -2246,8 +2130,8 @@ run_sublime() {
   # while this run's window is the focused one (front_ok checks its title).
   front_ok "$SUBLIME_PROC" "$SELFTEST_TITLE" && "$SUBLIME_CLI" --background --command revert >/dev/null 2>&1
   sleep 0.5
-  guarded "$SUBLIME_PROC" "$SELFTEST_TITLE" \
-    'tell application "System Events" to keystroke "w" using {command down}' >/dev/null || return 0
+  send_keys "$SUBLIME_PROC" "$SELFTEST_TITLE" \
+    '{cmd+w}' >/dev/null || return 0
   wait_until 5 sublime_closed
   sublime_closed || log_warn "Còn tab \"$SELFTEST_TITLE\" của Sublime Text (có thể còn hộp thoại lưu), đóng tay giúp (Don't Save)"
 }
@@ -2280,15 +2164,7 @@ cli_editor() { # process command...
   done
   select_dau; type_keys "$proc" "$SELFTEST_TITLE"
   copy_all "$proc" "$SELFTEST_TITLE"
-  guarded "$proc" "$SELFTEST_TITLE" 'tell application "System Events"
-    keystroke "a" using {command down}
-    delay 0.1
-    key code 51
-    delay 0.2
-    keystroke "s" using {command down}
-    delay 0.5
-    keystroke "w" using {command down}
-  end tell' >/dev/null || return 0
+  send_keys "$proc" "$SELFTEST_TITLE" '{cmd+a}{wait:100}{delete}{wait:200}{cmd+s}{wait:500}{cmd+w}' >/dev/null || return 0
   # Zed closes the tab but keeps the window, named after the file it was opened on.
   # Closed one at a time: the list of windows shrinks with each click.
   wait_until 3 editor_closed "$proc" || osascript -e "tell application \"System Events\" to tell process \"$proc\"
@@ -2363,7 +2239,7 @@ run_obsidian() {
 #   that tab, the one ⌘N opened.
 notion_paste() { # text: pasted into Notion's focus through the clipboard (restored by cleanup)
   printf '%s' "$1" | LC_ALL=en_US.UTF-8 pbcopy  # pbcopy reads bytes in the locale's encoding
-  guarded Notion "" 'tell application "System Events" to keystroke "v" using {command down}' >/dev/null
+  send_keys Notion "" '{cmd+v}' >/dev/null
 }
 notion_title_is() { front_ok Notion "$1"; }
 notion_front_title() { osascript -e 'tell application "System Events" to tell process "Notion" to get name of window 1' 2>/dev/null; }
@@ -2409,11 +2285,10 @@ notion_trash() { # title the page has now
   if ! xy="$(osascript -e "tell application \"System Events\" to tell process \"Notion\"
     if not frontmost then error \"not front\"
     if name of window 1 is not \"$title\" then error \"not the page\"
-    key code 53
     set {x, y} to position of window 1
     set {w, h} to size of window 1
     return ((x + w - 24) as text) & \" \" & ((y + 61) as text)
-  end tell" 2>/dev/null)"; then
+  end tell" 2>/dev/null)" || ! post_keys '{esc}' --delay 150 --jitter 0 --word-pause 0; then
     log_warn "Không bấm được menu của trang Notion: trang \"$title\" còn trong mục riêng tư, xoá tay giúp"
     return 0
   fi
@@ -2422,11 +2297,11 @@ notion_trash() { # title the page has now
   sleep 0.8  # Fixed: the menu fades in before its search field takes keys; nothing to read
   notion_paste "$(notion_trash_label)"
   sleep 0.8  # Fixed: the list filters as the text arrives; nothing to read
-  guarded Notion "" 'tell application "System Events" to key code 36' >/dev/null
+  send_keys Notion "" '{return}' >/dev/null
   # Trashed: the tab shows the page open before. Not: the paste and Return went into this
   # run's own page (the menu did not open), and the page is left for the user.
   if wait_until 5 eval '! notion_title_is "$title"'; then
-    guarded Notion "" 'tell application "System Events" to keystroke "w" using {command down}' >/dev/null
+    send_keys Notion "" '{cmd+w}' >/dev/null
   else
     log_warn "Trang Notion \"$title\" chưa vào Thùng rác, xoá tay giúp"
   fi
@@ -2438,25 +2313,22 @@ run_notion() {
   notion_fit_window
   before="$(notion_front_title)"
   untitled="$(notion_ui_text untitled)"
-  guarded Notion "" 'tell application "System Events"
-    keystroke "n" using {command down}
-    delay 1
-    keystroke "1"
-  end tell' >/dev/null || {
+  send_keys Notion "" '{cmd+n}{wait:1000}1' >/dev/null || {
     # Notion lost the front after ⌘N may have run: a page that is new is in front.
     [[ "$(notion_front_title)" == "$untitled" && "$before" != "$untitled" ]] && notion_trash "$untitled"
     notion_restore_window
     return 0
   }
-  # A new page is titled "Untitled" in Notion's language ("New page", "Trang mới"). From a
-  # page with another title the change shows it. From an untitled page the title does not
-  # change (the window title is the one thing the tree always reports, and the tab count is
-  # not in it), so ⌘N is taken as done and the next step decides: the title pasted into the
+  # A new page is titled "Untitled" in Notion's language ("New page", "Trang mới"), and only a
+  # window with that title is taken as this run's page: another view (Notion's Library, "Thư
+  # viện") also changes the title, and pasting or opening the page menu there would act on the
+  # user's workspace. From an untitled page the title does not change (the window title is the
+  # one thing the tree always reports), so the next step decides: the title pasted into the
   # focused field must become the window's, or the page is moved to Trash.
   local page=""
   notion_new_page() {
     page="$(notion_front_title)"
-    [[ -n "$page" && ( "$page" != "$before" || "$page" == "$untitled" ) ]]
+    [[ "$page" == "$untitled" ]]
   }
   if ! wait_until 5 notion_new_page; then
     log_error "Dừng: Notion chưa mở trang mới (cửa sổ vẫn là \"$before\"); có thể Notion còn đang tải — không gõ gì"
@@ -2469,7 +2341,7 @@ run_notion() {
   notion_paste "$SELFTEST_TITLE"
   sleep 0.5
   # No title in the guard: the window title follows the title field as the paste lands.
-  guarded Notion "" 'tell application "System Events" to key code 36' >/dev/null
+  send_keys Notion "" '{return}' >/dev/null
   if ! wait_until 5 notion_title_is "$SELFTEST_TITLE"; then
     log_error "Dừng: trang mới của Notion không nhận tiêu đề \"$SELFTEST_TITLE\" — không gõ gì"
     stop_run front "trang mới của Notion không nhận tiêu đề"
@@ -2559,8 +2431,8 @@ ghostty_front() { # window id
   return 1
 }
 ghostty_end_line() {
-  guarded "$GHOSTTY_PROC" "$SELFTEST_TITLE" \
-    'tell application "System Events" to keystroke "d" using {control down}' >/dev/null
+  send_keys "$GHOSTTY_PROC" "$SELFTEST_TITLE" \
+    '{ctrl+d}' >/dev/null
 }
 # Closes Ghostty window $1 when the cell did not end. Ghostty asks before closing a window
 # whose program still runs: "Close" is clicked in that sheet of this window only.
@@ -2835,7 +2707,7 @@ bundle_id() {
   esac
 }
 [[ $UNDERLINE == 1 ]] && log_detail "chế độ gạch chân (D13) ép bằng $FORCE_KEY cho từng app"
-if [[ "$SENDER" == cgevent ]]; then log_detail "phím thử gửi bằng CGEvent"; else log_detail "phím thử gửi bằng System Events"; fi
+log_detail "phím và cú bấm chuột gửi bằng CGEvent (KeySender.swift, Pointer.swift)"
 (( JITTER_MS > 0 )) && log_detail "nghỉ giữa phím dao động ±${JITTER_MS} ms"
 (( BUSY_MS > 0 )) && log_detail "trang thử chặn luồng chính ${BUSY_MS} ms mỗi ${BUSY_PERIOD} ms (--busy)"
 PASS=0; WRONG=0; NO_RESULT=0; READ_ONLY=0
