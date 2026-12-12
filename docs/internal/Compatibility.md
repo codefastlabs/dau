@@ -536,7 +536,7 @@ Lỗi này còn làm chữ đã xoá hiện lại. Sau một ⌫ mà Dấu khôn
 
 ## 7. Còn mở
 
-Các mục dưới đây làm sau beta đầu tiên: người thử báo lỗi thay vì đo trước (`docs/internal/Roadmap.md` mục "Tồn đọng chưa gắn mốc").
+Các mục dưới đây chưa gắn mốc: người thử báo lỗi thay vì đo trước (`docs/internal/Roadmap.md` mục "Tồn đọng chưa gắn mốc").
 
 - Các ứng dụng chưa đo (mục 3) là Arc, Brave, JetBrains IDE trừ WebStorm, iTerm2, Warp, Telegram Desktop, Slack, Microsoft Teams, Word, Excel, PowerPoint, Pages, Numbers, Keynote, Google Sheets, Messages, Spotlight, Finder, Figma, Raycast, Alfred và phần còn lại của Mail. Các ứng dụng Electron đáng thử thêm là Claude (`com.anthropic.claudefordesktop`), GitHub Desktop (`com.github.GitHubClient`) và Postman (`com.postmanlabs.mac`); ngoài ra còn Zoom (`us.zoom.xos`).
 - VS Code khi app bận chưa được đo.

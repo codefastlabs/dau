@@ -28,6 +28,31 @@ Nhật ký của mốc ghi thẳng vào `docs/internal/history/LogM#.md` trong s
 
 Kế hoạch của các mốc này nằm ở [`docs/internal/history/Plans.md`](history/Plans.md). Phần nền của M9 (Đa ngôn ngữ) đã làm xong giữa M5 và M6; nhật ký của phần đó nằm ở [`docs/internal/history/LogBetweenM5AndM6.md`](history/LogBetweenM5AndM6.md).
 
+## Thứ tự các mốc còn lại
+
+Các mốc còn lại làm theo thứ tự M11, M12, M9 rồi M10; số mốc giữ nguyên để các chỗ dẫn tới nhật ký không sai. Bản chính thức chỉ cần xong M11 và M12, vì giao diện tiếng Anh đã có và M9 chỉ làm nốt phần còn lại. M10 thêm tính năng mới nên làm sau bản chính thức.
+
+## M11 — Gõ đúng sau beta
+
+Mục đích của M11 là đóng các lỗi gõ sai đã đo và các việc mở về độ đúng khi gõ còn lại sau M7 và M8. Mốc mở ngày 01/12/2026. Nhật ký của mốc nằm ở [`docs/internal/history/LogM11.md`](history/LogM11.md).
+
+- Trình soạn thảo Cursor còn ca "đeeuf" chưa rõ cơ chế và ca thế hoà ở đầu văn bản ([`docs/internal/research/MonacoInput.md`](research/MonacoInput.md) mục 6.7).
+- Trong Sublime Text 4215, Tab gõ ngay sau một từ cần khôi phục để lại chữ chưa khôi phục ("Sủnise"), dù Dấu đã gửi lần khôi phục (đo 12/12/2026, 3/3; [`docs/internal/Compatibility.md`](Compatibility.md) mục 5.13). Cơ chế chưa đọc.
+- Trong Zed, Return không tới bộ gõ, nên từ đứng trước không được khôi phục và từ sau dòng mới bị coi là phần tiếp của nó (đo 12/12/2026, 3/3; [`docs/internal/Compatibility.md`](Compatibility.md) mục 5.13). Cơ chế trong mã nguồn của Zed chưa đọc.
+- Số ca khác theo lớp của bộ test ngoài ([`docs/internal/research/external-test-inputs/README.md`](research/external-test-inputs/README.md) mục 1) chỉ có bằng chứng trên máy đã xếp lớp, và máy M1 Pro không còn bằng chứng đó. Dấu cần lấy lại file lớp hoặc xếp lớp lại, rồi đưa vào repo một file lớp không chứa đáp án của nguồn ngoài, để `compare.sh --set` dựng lại được số.
+- M11 xong khi đủ tiêu chí đóng mốc chung ở đầu file này cùng ba điều sau. Mỗi việc trên hoặc đã sửa và đo lại trên app thật, hoặc ghi "chưa rõ" kèm các giả thuyết đã loại. `heavy.sh` đạt D42 trên bản cuối của mốc. Danh sách tương thích, trang web và canvas khớp `docs/internal/Compatibility.md`.
+
+## M12 — Chuẩn bị bản chính thức
+
+Mục đích của M12 là đủ điều kiện để phát bản chính thức đầu tiên. Ký Developer ID và notarize đã xong (mục "Mốc đã đóng"). Phát bản chính thức là quyết định riêng của người bảo trì, không thuộc mốc này.
+
+- Dấu cần một quy trình sửa gấp bản chính thức từ một nhánh khi `main` đã có việc dở. Trong quy trình đó, `check-release-gate.sh` và workflow Test nhận nhánh phát hành, còn script phát hành từ chối số build đã phát ([`docs/internal/Releasing.md`](Releasing.md), mục "Kịch bản phát hành").
+- Dấu cần một lượt cài, bật và gõ thử trên macOS 14 và macOS 26, cài mới từ DMG ký Developer ID mang quarantine. Theo D1 (Nền tảng), tới lúc đó Dấu chỉ nói đã kiểm trên macOS 27 với máy Apple silicon và macOS 15 với máy Intel. Lượt này trả lời câu hỏi mở "Hộp thoại và đăng xuất khi bật bộ gõ" (`docs/Decisions.md`) trên cả macOS 14, 26 và 27.
+- Gỡ cài đặt chưa xoá bộ đệm nguồn đầu vào của các app, và hậu quả của phần bộ đệm còn lại chưa đo. Lượt cài thử trên macOS 14 và 26 đo luôn phần này ([`docs/internal/research/InputMethodInstall.md`](research/InputMethodInstall.md) mục 10.7).
+- Các nhánh lỗi của việc thay bộ gõ cần một lượt chạy thử bằng script, vì chưa lượt nào chạy qua chúng ([`docs/internal/history/LogM7.md`](history/LogM7.md) mục "Trạng thái, việc mở và bảng mốc ngày 29/11/2026").
+- Cần kiểm `generate_appcast` có ghi `sparkle:minimumSystemVersion` không và thêm nếu thiếu. Việc này phải xong trước lần nâng bản macOS tối thiểu.
+- M12 xong khi đủ tiêu chí đóng mốc chung ở đầu file này cùng ba điều sau. Mỗi việc trên đã làm xong hoặc đã đo. Quy trình sửa gấp đã chạy thử một lần từ một nhánh tới bước dựng bản nháp, không công bố. Phần macOS 14, 26 và 27 của câu hỏi mở trên đã có câu trả lời bằng số đo, ghi vào `docs/Decisions.md` và `docs/internal/research/InputMethodInstall.md`.
+
 ## M9 — Đa ngôn ngữ (phần còn lại)
 
 Mục đích của M9 là để người Việt có thể dùng Dấu rộng rãi và để người nước ngoài học tiếng Việt cũng muốn dùng nó. Quy tắc ngôn ngữ, khoá chuỗi, tên nguồn và cách đặt ngôn ngữ riêng cho Dấu theo D41 (Ngôn ngữ giao diện). Một ngôn ngữ khác chỉ được thêm khi có người nói thạo ngôn ngữ đó duyệt.
@@ -35,6 +60,7 @@ Mục đích của M9 là để người Việt có thể dùng Dấu rộng rã
 - Câu hỏi mở "Bộ gõ trong mục ngôn ngữ riêng từng ứng dụng" (`docs/Decisions.md`) cần trả lời bằng phép đo: bộ gõ có đặt được ngôn ngữ riêng hay không.
 - Mục "Open Dấu Settings…" của hệ thống, mục cuối của menu nhập liệu, chỉ có khi bộ gõ khai báo được trang cài đặt riêng. Phần này cần một lượt nghiên cứu riêng trước khi làm.
 - Canvas cần bản tiếng Anh cho các màn chính.
+- Tên các nguồn tiếng Việt khác trong ghi chú của D14 cần artboard ([`docs/internal/history/LogM7.md`](history/LogM7.md) mục "Trạng thái, việc mở và bảng mốc ngày 29/11/2026"). Artboard này vẽ cùng lượt với canvas tiếng Anh.
 - Bộ kiểm cửa sổ thật (`scripts/selftest/settings-window/run.sh`) cần chạy theo từng ngôn ngữ, vì độ dài chữ làm đổi bố cục. Hiện nay mọi lần mở đều ép tiếng Việt (`-AppleLanguages (vi)`).
 - M9 xong khi một máy để tiếng Anh hẳn thấy toàn bộ app, bộ gõ, onboarding và hộp thoại bằng tiếng Anh, `run.sh` đạt ở cả hai ngôn ngữ và kiểm toán ĐẠT.
 
@@ -54,27 +80,9 @@ Mục đích của M10 là để người dùng biết và học được cách 
 - Nội dung có bản tiếng Việt và tiếng Anh nếu M9 đã xong.
 - M10 xong khi nội dung trên canvas đã duyệt, mọi ví dụ trong phần học có test engine tương ứng và kiểm toán ĐẠT.
 
-## M11 — Gõ đúng sau beta
+## Sau bản chính thức
 
-Mục đích của M11 là đóng các lỗi gõ sai đã đo và các việc mở về độ đúng khi gõ còn lại sau M7 và M8. Mốc mở ngày 01/12/2026. Nhật ký của mốc nằm ở [`docs/internal/history/LogM11.md`](history/LogM11.md).
-
-- Trình soạn thảo Cursor còn ca "đeeuf" chưa rõ cơ chế và ca thế hoà ở đầu văn bản ([`docs/internal/research/MonacoInput.md`](research/MonacoInput.md) mục 6.7).
-- Trong Sublime Text 4215, Tab gõ ngay sau một từ cần khôi phục để lại chữ chưa khôi phục ("Sủnise"), dù Dấu đã gửi lần khôi phục (đo 12/12/2026, 3/3; [`docs/internal/Compatibility.md`](Compatibility.md) mục 5.13). Cơ chế chưa đọc.
-- Trong Zed, Return không tới bộ gõ, nên từ đứng trước không được khôi phục và từ sau dòng mới bị coi là phần tiếp của nó (đo 12/12/2026, 3/3; [`docs/internal/Compatibility.md`](Compatibility.md) mục 5.13). Cơ chế trong mã nguồn của Zed chưa đọc.
-- M11 xong khi đủ tiêu chí đóng mốc chung ở đầu file này cùng ba điều sau. Mỗi việc trên hoặc đã sửa và đo lại trên app thật, hoặc ghi "chưa rõ" kèm các giả thuyết đã loại. `heavy.sh` đạt D42 trên bản cuối của mốc. Danh sách tương thích, trang web và canvas khớp `docs/internal/Compatibility.md`.
-
-## M12 — Chuẩn bị bản chính thức
-
-Mục đích của M12 là đủ điều kiện để phát bản chính thức đầu tiên. Ký Developer ID và notarize đã xong (mục "Mốc đã đóng"). Phát bản chính thức là quyết định riêng của người bảo trì, không thuộc mốc này.
-
-- Dấu cần một quy trình sửa gấp bản chính thức từ một nhánh khi `main` đã có việc dở. Trong quy trình đó, `check-release-gate.sh` và workflow Test nhận nhánh phát hành, còn script phát hành từ chối số build đã phát ([`docs/internal/Releasing.md`](Releasing.md), mục "Kịch bản phát hành").
-- Dấu cần một lượt cài, bật và gõ thử trên macOS 14 và macOS 26, cài mới từ DMG ký Developer ID mang quarantine. Theo D1 (Nền tảng), tới lúc đó Dấu chỉ nói đã kiểm trên macOS 27 với máy Apple silicon và macOS 15 với máy Intel. Lượt này trả lời câu hỏi mở "Hộp thoại và đăng xuất khi bật bộ gõ" (`docs/Decisions.md`) trên cả macOS 14, 26 và 27.
-- M12 xong khi đủ tiêu chí đóng mốc chung ở đầu file này cùng hai điều sau. Quy trình sửa gấp đã chạy thử một lần từ một nhánh tới bước dựng bản nháp, không công bố. Phần macOS 14, 26 và 27 của câu hỏi mở trên đã có câu trả lời bằng số đo, ghi vào `docs/Decisions.md` và `docs/internal/research/InputMethodInstall.md`.
-
-## Sau beta đầu tiên
-
-Các việc dưới đây chưa gắn mốc và làm khi đã có người dùng:
-- Cần kiểm `generate_appcast` có ghi `sparkle:minimumSystemVersion` không và thêm nếu thiếu. Việc này cần xong trước lần nâng bản macOS tối thiểu.
+Các việc dưới đây làm sau khi đã phát bản chính thức đầu tiên:
 - Dấu sẽ có phát hành theo đợt (D7) và quay về bản trước (D19 (Quay về bản trước)).
 - CI sẽ có artifact attestation và phép đếm cấp phát (`malloc_logger`).
 - Cask sẽ được gửi vào `homebrew/cask` khi repo đạt ngưỡng (D6).
@@ -83,4 +91,5 @@ Các việc dưới đây chưa gắn mốc và làm khi đã có người dùng
 
 - Cần nghiên cứu cách để Dấu thay tại chỗ đúng trong terminal dựng bằng xterm.js (VS Code, Cursor, app Claude). Cơ chế của lỗi đã rõ, nhưng chưa có hướng nào vừa sửa được vừa không chạm một quyết định đã chốt ([`TerminalAndUnderline.md`](research/TerminalAndUnderline.md) mục 2.1). Trong lúc chờ, Dấu giữ D43 (Ô bỏ qua vùng thay chữ).
 - Làm phần ghi nhận người ủng hộ theo D39 (Ủng hộ dự án): file danh sách tên trong repo, mục "Người ủng hộ" ở trang Cập nhật & hỗ trợ (`docs/internal/UI.md`) và dòng cảm ơn trong ghi chú phát hành (thêm vào `docs/internal/Releasing.md` khi làm). Phần trên trang web thuộc M8 (`docs/internal/Website.md`, mục Góp sức).
-- Phần ma trận tương thích còn lại ([`docs/internal/Compatibility.md`](Compatibility.md), mục 7: các app chưa đo, bài click hay bấm mũi tên rồi gõ tiếp và tự sửa chính tả của macOS) làm sau beta đầu tiên. Người thử báo lỗi thay vì đo trước.
+- Phần ma trận tương thích còn lại ([`docs/internal/Compatibility.md`](Compatibility.md), mục 7: các app chưa đo, bài click hay bấm mũi tên rồi gõ tiếp và tự sửa chính tả của macOS). Người thử báo lỗi thay vì đo trước.
+- Tài liệu trong `docs/internal/research/` và `docs/internal/history/` cần viết lại theo D44 (Văn xuôi tiếng Việt).
