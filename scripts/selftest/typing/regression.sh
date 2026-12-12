@@ -35,12 +35,13 @@
 # again after the last cell; a change is warned) and the version of each app.
 #
 # Per cell run.sh's exit status is read as: 0 pass; 1 wrong; 4 or 5 no result; 3 stopped on a guard
-# (no result, the next cell goes on); 2 not run (the whole suite stops).
+# (no result, the next cell goes on); 6 something the cell made is still there after its cleanup,
+# and 2 not run or interrupted: the whole suite stops.
 #
 # Exit status: 0 every cell passed; 1 a cell was wrong; 5 none wrong but some without a result;
-# 2 not run (a bad call, or run.sh could not run). The summary block (--- tóm tắt) has evidence,
-# pass, wrong, no_result, level, the installed build and, per wrong cell, the run.sh line that
-# runs it alone.
+# 6 a cell left something it made (each named, left: in the summary); 2 not run (a bad call, or
+# run.sh could not run). The summary block (--- tóm tắt) has evidence, pass, wrong, no_result,
+# level, the installed build and, per wrong cell, the run.sh line that runs it alone.
 set -uo pipefail
 
 SELF="${0:A}"
@@ -210,7 +211,7 @@ trap 'exit 143' TERM
 # --- the cells ----------------------------------------------------------------------
 typeset -A CELL_N CELL_PASS CELL_WRONG CELL_NONE CELL_SKIP
 PASS=0; WRONG=0; NO_RESULT=0; SKIPPED=0
-WRONG_LINES=(); STOPPED_NOT_RUN=0; NOT_RUN_WHY=""
+WRONG_LINES=(); STOPPED_NOT_RUN=0; NOT_RUN_WHY=""; STOPPED_LEFT=0; LEFT_LINES=()
 CELLS_TSV="$OUT/cells.tsv"
 print -r -- "app	case	run	start	exit	result" > "$CELLS_TSV"
 
@@ -244,6 +245,7 @@ run_cell() { # index app run → sets CELL_RESULT: pass|wrong|none|stopped|notru
     1) CELL_RESULT=wrong ;;
     4|5) CELL_RESULT=none ;;
     3) CELL_RESULT=stopped ;;
+    6) CELL_RESULT=left ;;
     *) CELL_RESULT=notrun ;;
   esac
   CELL_TEXT=""
@@ -259,7 +261,7 @@ log_detail "bằng chứng: $OUT"
 APP_INDEX=0
 for app in $APPS; do
   (( APP_INDEX++ ))
-  (( STOPPED_NOT_RUN )) && break
+  (( STOPPED_NOT_RUN || STOPPED_LEFT )) && break
   if [[ -n "$BUSY" ]] && (( ! ${BUSY_APPS[(Ie)$app]} )); then
     log_detail "$app: bỏ qua, --busy chỉ dùng với ${BUSY_APPS[*]}"
     for i in $SELECTED; do CELL_SKIP["$app|${CASE_ID[i]}"]=1; (( SKIPPED++ )); done
@@ -293,15 +295,22 @@ for app in $APPS; do
         none|stopped)
           CELL_NONE[$key]=$(( ${CELL_NONE[$key]:-0} + 1 )); (( NO_RESULT++ ))
           print -r -- "– $app  $id  #$n  $CELL_START  không có kết quả (run.sh thoát $CELL_EXIT; xem $OUT/$app/$id-$n/run.log)" ;;
+        left)
+          CELL_NONE[$key]=$(( ${CELL_NONE[$key]:-0} + 1 )); (( NO_RESULT++ ))
+          STOPPED_LEFT=1
+          LEFT_LINES=("${(@f)$(<"$OUT/$app/$id-$n/left.txt")}")
+          print -r -- "– $app  $id  #$n  $CELL_START  chưa dọn xong: ${(j:; :)LEFT_LINES}"
+          break ;;
         notrun)
           CELL_NONE[$key]=$(( ${CELL_NONE[$key]:-0} + 1 )); (( NO_RESULT++ ))
           STOPPED_NOT_RUN=1
+          [[ -s "$OUT/$app/$id-$n/left.txt" ]] && LEFT_LINES=("${(@f)$(<"$OUT/$app/$id-$n/left.txt")}")
           if (( CELL_EXIT >= 128 )); then NOT_RUN_WHY="bị ngắt giữa $app/$id (run.sh thoát $CELL_EXIT)"; else NOT_RUN_WHY="run.sh không chạy được $app/$id (thoát $CELL_EXIT, xem $OUT/$app/$id-$n/run.log)"; fi
           print -r -- "– $app  $id  #$n  $CELL_START  chưa chạy: $NOT_RUN_WHY"
           break ;;
       esac
     done
-    (( STOPPED_NOT_RUN )) && break
+    (( STOPPED_NOT_RUN || STOPPED_LEFT )) && break
   done
   (( APP_INDEX == WS_LAST )) && ws_finish
 done
@@ -340,12 +349,18 @@ print -r -- ""
 LEVEL="tích hợp trên app thật"
 [[ -z "$BUSY" ]] || LEVEL+=" · trang bận $BUSY"
 log_facts "evidence: $OUT" "pass: $PASS" "wrong: $WRONG" "no_result: $NO_RESULT" "skipped: $SKIPPED" \
-  "level: $LEVEL" "${BUILD_LINE:-installed: không đọc được}" "environment: $OUT/environment.txt" "$WRONG_LINES[@]"
+  ${LEFT_LINES[@]/#/left: } "level: $LEVEL" "${BUILD_LINE:-installed: không đọc được}" "environment: $OUT/environment.txt" "$WRONG_LINES[@]"
 if (( ! ${DAU_LOG_AGENT:-0} )); then
   for l in $WRONG_LINES; do log_detail "chạy lại ô sai: $l"; done
 fi
 
-if (( STOPPED_NOT_RUN )); then
+if (( STOPPED_LEFT )); then
+  for l in $LEFT_LINES; do log_error "Chưa dọn được: $l"; done
+  log_error "Dừng: một ô chưa dọn xong thứ nó đã tạo (mã thoát 6); các ô sau không chạy"
+  log_done "$PASS đạt, $WRONG sai, $NO_RESULT không có kết quả; chưa dọn xong"
+  exit 6
+elif (( STOPPED_NOT_RUN )); then
+  for l in $LEFT_LINES; do log_error "Chưa dọn được: $l"; done
   log_error "Không chạy được: $NOT_RUN_WHY (mã thoát 2)"
   log_done "$PASS đạt, $WRONG sai, $NO_RESULT không có kết quả; dừng giữa chừng"
   exit 2

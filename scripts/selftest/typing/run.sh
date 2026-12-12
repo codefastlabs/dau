@@ -157,12 +157,13 @@
 # Notes: a new note (⌘N) in the folder shown; emptied and deleted through Notes' AppleScript (to
 #   Recently Deleted); it syncs while it exists.
 # TextEdit: a new document made through TextEdit's AppleScript (`make new document`, Automation
-#   permission once, like Notes); its name is recorded and its window is brought to the front, and
-#   the guard is process TextEdit with that name in the window title. The format is the user's
-#   default (rich or plain text: the text read back is the same). Read back with `text of document`
-#   (no clipboard), then `close document … saving no`. A TextEdit the script launched has its Open
-#   panel closed with Cancel (only then) and is quit normally at the end when no other document is
-#   open; one that was running stays running.
+#   permission once, like Notes), known by its window id from then on; the guard also needs that
+#   window in front with no sheet. Read back with `text of document` (no clipboard), then emptied
+#   and discarded with TextEdit's "Delete", which also removes the copy TextEdit autosaves in
+#   iCloud Drive (release_textedit_doc), also after a stop or Ctrl-C. Documents that were open
+#   before, or that macOS restores at launch, are never touched. A TextEdit the script launched
+#   (`launch`: no Untitled, no Open panel) quits at the end only when no document is left; one
+#   that was running stays running.
 # Mail: a new message (⌘N), keys go to the body focused through Accessibility, the To field stays
 #   empty, Send is never pressed; the body is emptied and the window closed with "Don't Save".
 #   Apps launched by the script stay running.
@@ -240,6 +241,9 @@
 #      without effect in the field);
 #   5  no result: the text could not be read back (empty read-back, no window, a missing line
 #      file). Not a wrong text. With apps of several kinds the order is 3 or 4, then 5, then 1.
+#   6  something a cell made (a TextEdit document, a note, an app it launched) is still there after
+#      cleanup: each is named ("Chưa dọn được", left: in the summary, left.txt with --save). It
+#      outranks every other status, because the Mac is not back to how the run found it.
 # Per app, <app>.status in the evidence folder holds ok, wrong, none (no result), stopped or read
 # (no answer given), a line "timing: ok" or the reason the per-key timings are missing (Release
 # build, log show failed, empty log, no line of the app, no t_ns), and "underline: missing" when
@@ -478,7 +482,41 @@ restore_perf_key() {
   esac
 }
 defaults write -g "$PERF_KEY" -bool true
+# What a cell made on the Mac and must undo (a document, an app it launched): one line each,
+# "kind<TAB>id<TAB>what", added as soon as it exists. A file, because cells run in a subshell.
+# `release kind id` undoes one with release_<kind> and strikes it off only when that succeeded;
+# release_left does the same for whatever is still listed, newest first, also after a stop, an
+# error or Ctrl-C. What stays listed is reported by name and makes the exit status 6.
+LEDGER="$WORK/resources"; LEFT_REPORTED=0
+ledger_add() { print -r -- "$1"$'\t'"$2"$'\t'"$3" >> "$LEDGER"; }
+ledger_drop() { # kind id
+  [[ -f "$LEDGER" ]] || return 0
+  awk -F'\t' -v k="$1" -v i="$2" '!($1 == k && $2 == i)' "$LEDGER" > "$LEDGER.new" && mv "$LEDGER.new" "$LEDGER"
+}
+ledger_has() { [[ -f "$LEDGER" ]] && awk -F'\t' -v k="$1" -v i="$2" '$1 == k && $2 == i { f = 1 } END { exit !f }' "$LEDGER"; }
+release() { ledger_has "$1" "$2" || return 0; "release_$1" "$2" >&2 && ledger_drop "$1" "$2"; }
+release_left() {
+  [[ -s "$LEDGER" ]] || return 0
+  local kind id what
+  tail -r "$LEDGER" | while IFS=$'\t' read -r kind id what; do release "$kind" "$id" || true; done
+}
+ledger_left() { [[ -s "$LEDGER" ]] && cut -f3 "$LEDGER"; }
+report_left() {
+  local what
+  ledger_left | while IFS= read -r what; do log_error "Chưa dọn được: $what"; done
+}
+# A process this run started (key-sender): SIGTERM, which it answers by releasing every key it holds
+# down. Never SIGKILL, which would leave keys down; one still running after 2 s stays listed.
+process_gone() { ! kill -0 "$1" 2>/dev/null; }
+release_process() { # pid
+  process_gone "$1" && return 0
+  kill -TERM "$1" 2>/dev/null
+  wait_until -i 0.05 2 process_gone "$1"
+}
 cleanup() {
+  release_left
+  (( LEFT_REPORTED )) || report_left
+  [[ -n "$SAVE_DIR" ]] && { ledger_left > "$SAVE_DIR/left.txt" || rm -f "$SAVE_DIR/left.txt"; }
   (( $+functions[vscode_cleanup] )) && vscode_cleanup
   (( $+functions[ws_cleanup] )) && ws_cleanup
   (( $+functions[obs_cleanup] )) && obs_cleanup
@@ -578,6 +616,7 @@ front_guard() { # process [window-title-substring] → AppleScript that errors i
       if fw does not contain "${2:-}" then error "front window of $1 is " & fw & ", not the test page"
     end if
 $(vscode_guard_extra "$1")
+$(textedit_guard_extra "$1")
   end tell
 OSA
 }
@@ -668,8 +707,11 @@ cycle_to_source() { # source-id
   "$INPUT_SOURCE" select "$1" >&2 || true
 }
 
+# A window number for key-sender --window: the keys stop when that window is not in front.
+KEY_WINDOW=""
 # Posts KEYS (the syntax of KeySender.swift) as CGEvents with the key-sender options that follow.
-# The key sender checks the frontmost app itself before the first key and while it types; any
+# The key sender checks the frontmost app itself before the first key and while it types (with
+# KEY_WINDOW set, a window number, also that this window is the app's front window); any
 # failure stops the run with its reason. ⇄ runs SWITCH_CMD, which writes "source" into the stop
 # file when the source does not take.
 post_keys() { # keys key-sender-option...
@@ -677,8 +719,16 @@ post_keys() { # keys key-sender-option...
   shift
   local -a switch=()
   [[ "$keys" == *⇄* ]] && switch=(--switch-cmd "$SWITCH_CMD")
-  "$KEY_SENDER" --keys "$keys" "${switch[@]}" "$@" >/dev/null 2>"$WORK/keys.err" && return 0
+  [[ -n "$KEY_WINDOW" ]] && switch+=(--window "$KEY_WINDOW")
+  # In the background, so that it is in the ledger: cleanup stops it before closing the window it
+  # types into, also after Ctrl-C, when it may not have got the signal itself.
+  "$KEY_SENDER" --keys "$keys" "${switch[@]}" "$@" >/dev/null 2>"$WORK/keys.err" &
+  local sender=$!
+  ledger_add process "$sender" "key-sender (pid $sender)"
+  wait $sender
   st=$?
+  ledger_drop process "$sender"
+  (( st == 0 )) && return 0
   local err="$(<"$WORK/keys.err")"
   if [[ "$keys" == *⇄* && "$(cat "$STOP_FILE" 2>/dev/null)" == source ]]; then
     log_error "Dừng: sau ⇄, nguồn đầu vào không thành nguồn vừa chọn trong 3 giây; không gõ tiếp."
@@ -686,6 +736,9 @@ post_keys() { # keys key-sender-option...
   elif (( st == 2 )); then
     log_error "Dừng: tiến trình chạy script chưa có quyền Trợ năng để gửi phím bằng CGEvent (key-sender); không gửi phím nào."
     stop_run front "key-sender không có quyền Trợ năng"
+  elif (( st == 3 )) && [[ "$err" == *"front window"* ]]; then
+    log_error "Dừng: cửa sổ thử (cửa sổ $KEY_WINDOW) không còn ở trước giữa lúc gõ; không gửi thêm phím nào."
+    stop_run front "cửa sổ thử không còn ở trước giữa lúc gõ"
   elif (( st == 3 )); then
     log_error "Dừng: app đang thử không còn ở trước giữa lúc gõ."
     stop_run front "app đang thử không còn ở trước giữa lúc gõ"
@@ -1036,84 +1089,135 @@ run_notes() {
     >/dev/null || return 0
   local note=""
   wait_until -i 0.2 5 notes_empty_selected && note="$(notes_selected_empty_id)"
-  [[ -n "$note" ]] || log_warn "Không đọc được ghi chú mới (quyền Automation cho Notes?): sẽ không xoá được nó"
+  if [[ -n "$note" ]]; then
+    ledger_add notes_note "$note" "ghi chú thử trong Notes"
+  else
+    log_warn "Không đọc được ghi chú mới (quyền Automation cho Notes?): sẽ không xoá được nó"
+  fi
   select_dau; type_keys Notes
   copy_all Notes
   # The {wait:MS} between shortcuts are fixed: nothing is read in between.
   send_keys Notes "" '{cmd+a}{wait:100}{delete}' >/dev/null
-  [[ -n "$note" ]] || return 0
-  osascript - "$note" <<'OSA' >/dev/null 2>&1 || log_warn "Không xoá được ghi chú thử trong Notes: xoá tay"
+  [[ -n "$note" ]] && release notes_note "$note"
+}
+# Empties this run's note, checks that it is empty, then deletes it (to Recently Deleted). A note
+# that is gone counts as released.
+release_notes_note() { # note id
+  # Output to a file, as in release_textedit_doc.
+  osascript - "$1" <<'OSA' > "$WORK/release.out" 2>&1 && return 0
 on run argv
-  tell application "Notes"
-    set n to note id (item 1 of argv)
-    if plaintext of n is "" then delete n
-  end tell
+  with timeout of 10 seconds
+    tell application "Notes"
+      if not (exists note id (item 1 of argv)) then return "gone"
+      set n to note id (item 1 of argv)
+      set body of n to ""
+      if plaintext of n is not "" then error "the note is not empty"
+      delete n
+    end tell
+  end timeout
+  return "deleted"
 end run
 OSA
+  log_warn "Không dọn được ghi chú thử trong Notes: ${$(<"$WORK/release.out")##*: }"
+  return 1
 }
 
-textedit_running() { [[ "$(osascript -e 'application "TextEdit" is running' 2>/dev/null)" == true ]]; }
+# From the process list, not an Apple event: TextEdit busy with a sheet must not read as not running.
+textedit_running() { pgrep -xq TextEdit; }
 textedit_gone() { ! textedit_running; }
 textedit_document_count() { osascript -e 'tell application "TextEdit" to count documents' 2>/dev/null; }
-# The Open panel TextEdit shows at launch, and on every reopen event (`open -a`) while it has no
-# document: a window with a Cancel button. It can come up after the keys started and take them.
-textedit_open_panel() {
-  [[ "$(osascript -e 'tell application "System Events" to tell process "TextEdit" to exists button "Cancel" of window 1' 2>/dev/null)" == true ]]
+# This run's document is known by its TextEdit window id, never by being in front or by its name
+# alone ("Untitled" is part of "Untitled 2"). The guard adds: TextEdit's front window is that one,
+# with no sheet.
+TEXTEDIT_WIN_ID=""
+textedit_guard_extra() { # process
+  [[ "$1" == TextEdit && -n "$TEXTEDIT_WIN_ID" ]] || return 0
+  cat <<OSA
+    tell application "TextEdit" to set fid to id of window 1
+    if fid is not $TEXTEDIT_WIN_ID then error "front window of TextEdit is not this run's document"
+    if (count of sheets of (value of attribute "AXFocusedWindow" of process "TextEdit")) > 0 then error "front window of TextEdit has a sheet (a dialog): not sending keys"
+OSA
 }
-textedit_front_is() { # document name
-  [[ "$(osascript -e 'tell application "System Events" to tell process "TextEdit" to get name of window 1' 2>/dev/null)" == "$1"* ]] \
-    && ! textedit_open_panel
+# This run's document, emptied and discarded with TextEdit's own "Delete" (why only that removes
+# it: discard-textedit-document.applescript). A window that is gone counts as released.
+release_textedit_doc() { # window id
+  textedit_running || return 0
+  # The status of a command, not of `out="$(…)"`: inside zsh's EXIT trap (cleanup) the latter is 0
+  # even when the command failed.
+  osascript "$HERE/discard-textedit-document.applescript" "$1" > "$WORK/release.out" 2>&1 && return 0
+  log_warn "Không dọn được tài liệu thử của TextEdit (cửa sổ $1): ${$(<"$WORK/release.out")##*: }"
+  return 1
+}
+# A TextEdit this run launched is quit only when it has no document left: the windows macOS
+# restores at launch are the user's, and quitting with one of them open asks whether to keep it.
+release_textedit_app() { # TextEdit
+  textedit_running || return 0
+  local n; n="$(textedit_document_count)"
+  if [[ "$n" != 0 ]]; then
+    log_detail "TextEdit để chạy: còn ${n:-?} tài liệu không phải của lượt này"
+    return 0
+  fi
+  osascript -e 'tell application "TextEdit" to quit' >/dev/null 2>&1
+  wait_until -i 0.3 10 textedit_gone && return 0
+  log_warn "TextEdit chưa thoát"
+  return 1
 }
 run_textedit() {
-  local launched=0 name=""
   if ! textedit_running; then
-    launched=1
-    # Argument domain of this launch only: no Open panel, nothing written to TextEdit's settings.
-    open -a TextEdit --args -NSShowAppCentricOpenPanelInsteadOfUntitledFile NO
-    wait_until -i 0.3 15 textedit_running
+    # `launch` sends no open-application event: TextEdit opens no Untitled document and no Open
+    # panel of its own; the documents macOS restores still open.
+    osascript -e 'tell application "TextEdit" to launch' >/dev/null 2>&1
+    if ! wait_until -i 0.3 15 textedit_running; then
+      no_result "TextEdit không khởi động"
+      return 0
+    fi
+    ledger_add textedit_app TextEdit "TextEdit, do lượt này khởi động"
   fi
-  # Never `open -a` a running TextEdit: the reopen event shows the Open panel.
-  name="$(osascript -e 'tell application "TextEdit"' -e 'set d to make new document' -e 'return name of d' -e 'end tell' 2>/dev/null)"
-  if [[ -z "$name" ]]; then
+  local made name
+  made="$(osascript <<'OSA' 2>/dev/null
+tell application "TextEdit"
+  set d to make new document
+  set n to name of d
+  return ((id of first window whose name is n) as text) & tab & n
+end tell
+OSA
+)"
+  TEXTEDIT_WIN_ID="${made%%$'\t'*}"
+  name="${made#*$'\t'}"
+  if [[ "$TEXTEDIT_WIN_ID" != <-> ]]; then
+    TEXTEDIT_WIN_ID=""
     no_result "không tạo được tài liệu mới trong TextEdit (quyền Automation cho TextEdit?)"
     return 0
   fi
-  osascript - "$name" <<'OSA' >/dev/null 2>&1
+  ledger_add textedit_doc "$TEXTEDIT_WIN_ID" "tài liệu thử \"$name\" của TextEdit (cửa sổ $TEXTEDIT_WIN_ID)"
+  KEY_WINDOW="$TEXTEDIT_WIN_ID"
+  osascript - "$TEXTEDIT_WIN_ID" <<'OSA' >/dev/null 2>&1
 on run argv
   tell application "TextEdit"
     activate
-    set index of window (item 1 of argv) to 1
+    set index of window id ((item 1 of argv) as integer) to 1
   end tell
 end run
 OSA
-  wait_until -i 0.3 10 front_ok TextEdit "$name"
-  if ! wait_until -i 0.3 5 textedit_front_is "$name"; then
-    log_error "Dừng: cửa sổ trước của TextEdit không phải tài liệu \"$name\" (bảng Open?); không gõ."
+  if ! wait_until -i 0.3 10 front_ok TextEdit "$name"; then
+    log_error "Dừng: cửa sổ trước của TextEdit không phải tài liệu thử \"$name\"; không gõ."
     stop_run front "cửa sổ trước của TextEdit không phải tài liệu thử"
   fi
-  select_dau && type_keys TextEdit "$name"
   local text=""
   if ! stopped; then
-    text="$(osascript - "$name" <<'OSA' 2>/dev/null
+    select_dau && type_keys TextEdit "$name"
+  fi
+  if ! stopped; then
+    text="$(osascript - "$TEXTEDIT_WIN_ID" <<'OSA' 2>/dev/null
 on run argv
-  tell application "TextEdit" to return text of document (item 1 of argv)
+  tell application "TextEdit" to return text of document of window id ((item 1 of argv) as integer)
 end run
 OSA
 )"
     text="${text//$'\r'/$'\n'}"
   fi
-  osascript - "$name" <<'OSA' >/dev/null 2>&1 || log_warn "Không đóng được tài liệu \"$name\" của TextEdit: đóng tay (không lưu)"
-on run argv
-  tell application "TextEdit" to close document (item 1 of argv) saving no
-end run
-OSA
-  # A TextEdit this run launched opened an empty Untitled document of its own: closed unsaved
-  # only while it is still empty.
-  (( launched )) && osascript -e 'tell application "TextEdit" to close (every document whose text is "" and path is missing value) saving no' >/dev/null 2>&1
-  if (( launched )) && [[ "$(textedit_document_count)" == 0 ]]; then
-    osascript -e 'tell application "TextEdit" to quit' >/dev/null 2>&1
-    wait_until -i 0.3 10 textedit_gone || log_warn "TextEdit chưa thoát: thoát tay"
-  fi
+  release textedit_doc "$TEXTEDIT_WIN_ID"
+  release textedit_app TextEdit
   print -r -- "$text"
 }
 
@@ -3060,6 +3164,10 @@ if stopped; then
 elif (( NO_RESULT )); then FAILED=5
 elif (( WRONG )); then FAILED=1
 fi
+release_left
+LEFT_REPORTED=1
+if [[ -s "$LEDGER" ]]; then report_left; FAILED=6; fi
+LEFT_FACTS=(); [[ -s "$LEDGER" ]] && LEFT_FACTS=("${(@f)$(ledger_left)}")
 if [[ -n "$SAVE_DIR" ]]; then
   evidence_path="$SAVE_DIR"
 elif (( FAILED != 0 )); then
@@ -3076,8 +3184,12 @@ else
 fi
 log_facts "evidence: $evidence_path" "pass: $PASS" "wrong: $WRONG" "no_result: $NO_RESULT" \
   ${${(M)READ_ONLY:#[1-9]*}:+"no_answer: $READ_ONLY"} \
-  ${INVALID_UNDERLINE:+"underline_missing: ${(j: :)INVALID_UNDERLINE}"} "exit: $FAILED"
-if (( FAILED == 0 )) && (( NO_ANSWER )); then
+  ${INVALID_UNDERLINE:+"underline_missing: ${(j: :)INVALID_UNDERLINE}"} \
+  "${LEFT_FACTS[@]/#/left: }" "exit: $FAILED"
+if (( FAILED == 6 )); then
+  log_error "Lượt chạy chưa dọn xong thứ nó đã tạo (mã thoát 6): xem các dòng \"Chưa dọn được\" ở trên"
+  log_done "$PASS đạt, $WRONG sai, $NO_RESULT không có kết quả; chưa dọn xong"
+elif (( FAILED == 0 )) && (( NO_ANSWER )); then
   log_detail "Đã gõ xong; không có đáp án (--keys không kèm --expect), nên không có kết quả đạt hay sai."
   log_done "đã gõ, không có đáp án: $READ_ONLY ô"
 elif (( FAILED == 0 )); then
