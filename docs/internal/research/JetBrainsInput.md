@@ -11,7 +11,7 @@ Phiên bản đã đọc:
 
 Đường dẫn trong bài là tên lớp và hàm; liên kết cố định theo commit ở mục 7.
 
-## Hiện trạng (đo 17/11/2026 và 01/12/2026)
+## Hiện trạng (đo 17/11, 01/12 và 12/12/2026)
 
 Số đo ngày 17/11/2026 là của bản Dấu trước khi Dấu tự chèn ký tự (N3), khi ký tự engine để nguyên đi thẳng tới app và AppKit tự chèn. Nay chỉ các phím mà N3 liệt kê còn đi thẳng, như ⌫, Return, Tab, Esc, mũi tên và phím có ⌘, ⌃, ⌥. Chữ "phím đi thẳng" trong file này, trừ chỗ nói khác, có nghĩa phím đó khi ấy do app xử lý.
 
@@ -25,10 +25,10 @@ Số đo ngày 17/11/2026 là của bản Dấu trước khi Dấu tự chèn k�
 - **JBR làm vùng thay bằng hai bước: chọn vùng rồi gõ chữ mới** (mục 1.2). Lượt đo 17/11 thấy đúng hai bước này trong trình soạn thảo. Log chẩn đoán hỏi `selectedRange` ngay sau `insertText`, trước khi JBR gửi chữ và nhận về đúng vùng thay dưới dạng vùng chọn (`after` = `rep`). Chữ cuối cùng đúng chỗ (mục 4.1).
 - **Return gõ khi Dấu đang bật tới được terminal (17/11):** sau ⌘V, phím Return của script (Dấu để đi, dòng `pass` trong log terminal) chạy được ô ghi byte. Vậy nhánh "giữ phím" của JBR không nuốt Return với Dấu (mục 1.5, 1.6).
 - **Terminal đang dùng là Reworked, chạy trình giả lập Ghostty VT** (mục 2.1). Script đo đọc cùng kết luận từ cài đặt; trên màn hình chưa xem.
+- **Return ngay sau một từ Dấu khôi phục làm mất từ đó trong trình soạn thảo (12/12/2026):** "Sunrise↩carr " ra "S↩car " ở 3/3 lượt (WebStorm 2026.3.1, bản WS-263.8311.213, máy M3 Max). Log ghi phím Return là `replace`: Dấu thay chữ bằng từ khôi phục rồi để Return đi tiếp (nhánh `endWord` của `InPlaceComposer`). Kết quả khớp dự đoán của mục 3.3: action Enter chạy trên vùng vừa chọn và chữ thay bị bỏ. Từ không cần khôi phục thì Return đi thẳng và đúng ("windows↩", 6/6). Tab sau từ khôi phục chưa đo. Số đo nằm ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.9.
 
 Chỉ từ mã nguồn, chưa đo:
 
-- **Phím vừa thay chữ vừa để đi** (Return/Tab sau từ cần khôi phục): dự đoán sai trong trình soạn thảo. IDE chạy action Enter trên vùng vừa chọn rồi bỏ chữ thay, nên từ cần khôi phục rồi Return thì từ biến mất. ⌫ không thuộc đường này, vì Dấu không thay chữ khi ⌫ (D32 (Backspace)). Chưa đo; mục 3.3, 5.
 - **Terminal Classic (JediTerm)**, nếu người dùng chọn lại: `selectedRange` luôn là {0, 0}, không đọc được chữ, vùng thay bị bỏ qua. Cùng kiểu với Ghostty đã đo (D43). Mục 2.3.
 - **Return ngay sau từ đang gạch chân không bị nuốt** (khác Ghostty), vì JBR xếp sự kiện Return sau sự kiện chốt chữ. Chuỗi đã đo không có Return; mục 2.2.
 
@@ -250,7 +250,7 @@ Lượt đo ngày 01/12/2026 (máy M1 Pro, macOS 27.2.1, WebStorm 2026.3 bản W
 
 Đáp án theo luật, không theo dự đoán. Mỗi ca kèm điều nó quyết định:
 
-- **Trình soạn thảo: một từ Dấu khôi phục theo D4, rồi Return ngay sau.** Dự đoán từ biến mất (mục 3.3). Nay khôi phục D4 đã đúng, nên ca này đo được, nhưng `typing/run.sh` chỉ gửi Return ở các ô terminal. Ca này quyết định Return và Tab có cần đường riêng trong JBR không.
+- **Trình soạn thảo: một từ Dấu khôi phục theo D4, rồi Tab ngay sau.** Dự đoán Tab thụt lề vùng vừa chọn và chữ khôi phục bị bỏ (mục 3.3). `typing/run.sh` chưa gửi Tab ở ô `webstorm`. Ca Return cùng loại đã đo là sai (mục "Hiện trạng").
 
 ## 6. Đo tự động: những điều phải xử lý
 

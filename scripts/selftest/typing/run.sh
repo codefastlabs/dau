@@ -45,8 +45,9 @@
 #   --keys "…"        keys to type (default: the sample sentence below). Marks that are not
 #                     typed as characters: ⌫ Delete; ← left arrow; ⇱ ⇧⌥←, which selects the word
 #                     before the caret (the next key overtypes it, N3 "Ngoại lệ gõ đè vùng
-#                     chọn"); ↩ Return (ghostty, xterm, vscodeterm, vscodeswitch, webstormterm
-#                     only, nothing runs: ghostty's line ends, the others record ↩ in the line
+#                     chọn"); ↩ Return (ghostty, xterm, vscodeterm, vscodeswitch, webstormterm and
+#                     the webstorm editor only, nothing runs: ghostty's line ends, the editor
+#                     starts a new line of its temporary file, the others record ↩ in the line
 #                     and typing goes on; an error elsewhere); ⇄ switches the input source to
 #                     U.S. (com.apple.keylayout.US, must be enabled) and back to Dấu with
 #                     TISSelectInputSource from this process. The field keeps its input method, so
@@ -341,7 +342,7 @@ if [[ "$KEYS" == *$'\n'*|| "$KEYS" == *$'\r'* ]]; then
 fi
 if [[ "$KEYS" == *↩* ]]; then
   for app in "${APPS[@]}"; do
-    [[ $app == (ghostty|xterm|vscodeterm|vscodeswitch|webstormterm) ]] || log_die 2 "↩ (Return) chỉ dùng với ghostty, xterm, vscodeterm, vscodeswitch và webstormterm, không với $app"
+    [[ $app == (ghostty|xterm|vscodeterm|vscodeswitch|webstormterm|webstorm) ]] || log_die 2 "↩ (Return) chỉ dùng với ghostty, xterm, vscodeterm, vscodeswitch, webstormterm và webstorm, không với $app"
   done
 fi
 if [[ "$KEYS" == *[⇥↑→␗␕]* || -n "$TERMINAL_COMMAND" ]]; then
