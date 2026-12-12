@@ -45,10 +45,12 @@
 #   --keys "…"        keys to type (default: the sample sentence below). Marks that are not
 #                     typed as characters: ⌫ Delete; ← left arrow; ⇱ ⇧⌥←, which selects the word
 #                     before the caret (the next key overtypes it, N3 "Ngoại lệ gõ đè vùng
-#                     chọn"); ↩ Return (ghostty, xterm, vscodeterm, vscodeswitch, webstormterm and
-#                     the webstorm editor only, nothing runs: ghostty's line ends, the editor
-#                     starts a new line of its temporary file, the others record ↩ in the line
-#                     and typing goes on; an error elsewhere); ⇄ switches the input source to
+#                     chọn"); ↩ Return, only where it runs nothing: ghostty, xterm, vscodeterm,
+#                     vscodeswitch and webstormterm (ghostty's line ends, the others record ↩ in
+#                     the line and typing goes on) and the editor cells (a new line of the
+#                     page, note, message body or file: safari, chrome, edge, firefox, vscode,
+#                     vscodefile, cursor, notes, mail, sublime, zed, xcode, obsidian, tiptap,
+#                     webstorm); an error elsewhere; ⇄ switches the input source to
 #                     U.S. (com.apple.keylayout.US, must be enabled) and back to Dấu with
 #                     TISSelectInputSource from this process. The field keeps its input method, so
 #                     this checks only that the observer reacts to the notification
@@ -342,7 +344,7 @@ if [[ "$KEYS" == *$'\n'*|| "$KEYS" == *$'\r'* ]]; then
 fi
 if [[ "$KEYS" == *↩* ]]; then
   for app in "${APPS[@]}"; do
-    [[ $app == (ghostty|xterm|vscodeterm|vscodeswitch|webstormterm|webstorm) ]] || log_die 2 "↩ (Return) chỉ dùng với ghostty, xterm, vscodeterm, vscodeswitch, webstormterm và webstorm, không với $app"
+    [[ $app == (ghostty|xterm|vscodeterm|vscodeswitch|webstormterm|safari|chrome|edge|firefox|vscode|vscodefile|cursor|notes|mail|sublime|zed|xcode|obsidian|tiptap|webstorm) ]] || log_die 2 "↩ (Return) không dùng với $app: ở ô này Return có thể gửi tin hay chạy lệnh"
   done
 fi
 if [[ "$KEYS" == *[⇥↑→␗␕]* || -n "$TERMINAL_COMMAND" ]]; then

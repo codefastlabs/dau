@@ -21,9 +21,9 @@ Dưới tải (`scripts/selftest/load/heavy.sh`), chữ đúng ở mọi ô củ
 | xterm.js (trang thử trong Chrome) | Sai (D43; mục 6.8), cả khi đo lại sau khi Dấu tự chèn ký tự (03/12/2026, máy M1 Pro, Chrome 158, xterm.js 5.5.0). | Đúng. | không |
 | Terminal tích hợp của VS Code (xterm.js) | Sai (D43), cả khi đo lại sau khi Dấu tự chèn ký tự (03/12/2026, máy M1 Pro, VS Code 1.149.0, xterm.js 6.1 beta). Trình soạn thảo cùng cửa sổ vẫn đúng sau khi chuyển từ terminal sang (mục 6.8). | Đúng, cả khi chuyển sang trình soạn thảo. | không: bật cho cả app thì mọi ô mất D20 |
 | Sublime Text | Đúng, kể cả thêm dấu cho từ đã gõ sau ⌫ và sau ←, ở 120 ms và ở 30 ms sau khi Dấu tự chèn ký tự (23/11/2026). Mục 5.7. | Không thêm dấu được cho từ đã chốt. | không |
-| Zed | Đúng ở 30 ms, kể cả ⌫ và thêm dấu cho từ đã gõ (23/11/2026, mục 5.11). | chưa đo | không |
+| Zed | Đúng ở 30 ms, kể cả ⌫ và thêm dấu cho từ đã gõ (23/11/2026, mục 5.11). Sai khi gõ Return ngay sau một từ cần khôi phục, vì Return không tới bộ gõ (12/12/2026, mục 5.13). | chưa đo | không |
 | Xcode | Đúng ở 30 ms trên tệp Swift, nơi Xcode gợi ý hoàn thành mã: dòng mã có chuỗi tiếng Việt 3/3, câu `edit` trong comment 3/3 (05/12/2026, máy M3 Max). Đúng ở 30 ms trên tệp văn bản, kể cả ⌫ và thêm dấu cho từ đã gõ (23/11/2026). Mục 5.11. | chưa đo | không |
-| WebStorm, trình soạn thảo | Đúng ở 80 ms và 30 ms, kể cả khôi phục từ tiếng Anh (D4), đo lại sau khi Dấu tự chèn ký tự (01/12/2026, mục 5.9). Sai khi gõ Return ngay sau một từ Dấu khôi phục: từ gần như mất hết (12/12/2026, mục 5.9). | Đúng ở 80 ms. | không |
+| WebStorm, trình soạn thảo | Đúng ở 80 ms và 30 ms, kể cả khôi phục từ tiếng Anh (D4), đo lại sau khi Dấu tự chèn ký tự (01/12/2026, mục 5.9). Sai khi gõ Return ngay sau một từ Dấu khôi phục: từ gần như mất hết (12/12/2026, mục 5.9 và 5.13). | Đúng ở 80 ms. | không |
 | WebStorm, terminal | Sai (D43; mục 6.8). | Đúng ở 80 ms. | không: bật cho cả app thì mọi ô mất D20 |
 | Notes | Đúng ở 30 ms, đo lại sau khi Dấu tự chèn ký tự (28/11/2026, máy M3 Max, bản phát hành 0.0.1 (7510)). Mục 5.8. | chưa đo | không |
 | Mail | Đúng ở 30 ms, đo lại sau khi Dấu tự chèn ký tự (28/11/2026, máy M3 Max, bản phát hành 0.0.1 (7510)). Số đo ngày 11/11 (120 ms) và 12/11/2026 (30 ms) chỉ nói về tự sửa chính tả của macOS (mục 6.1). Mục 5.8. | chưa đo | không |
@@ -444,6 +444,21 @@ Các app này được đo để biết ngoài Terminal (mục 6.5) còn app nà
 - Câu `edit` là `EDIT_KEYS` của `scripts/selftest/load/run.sh`.
 - Ở ô Telex của Apple trong Zalo, các từ sau từ đầu đều đúng, nên Telex có tác dụng và ô đo hợp lệ. Lỗi ở từ đầu của ô trống chỉ có 1 lượt, chưa đo thêm.
 - Bộ gõ bản Release không ghi nhật ký từng phím (D8), nên phép đo này không có số đo thời gian.
+
+### 5.13 Return ngay sau một từ khôi phục
+
+Khi gõ Return ngay sau một từ cần khôi phục (D4), Dấu thay từ đó rồi để Return đi tiếp tới app (`InPlaceComposer`, nhánh `endWord`). Đo ngày 12/12/2026 trên máy M3 Max, macOS 27.2.1, bản Debug của cây làm việc trên `feedaf5`, Telex đơn giản, 80 ± 30 ms. Câu thử là "Sunrise↩carr ", đáp án là "Sunrise", xuống dòng, rồi "car ". Lệnh: `scripts/selftest/typing/run.sh --delay 80 --jitter 30 --keys 'Sunrise↩carr ' --expect $'Sunrise\ncar ' <app>`.
+
+| Ứng dụng | Kết quả | Ghi chú |
+|---|---|---|
+| Safari 27.2, Chrome 158.0.8127.109, Edge 158.0.4370.61, Firefox 162.0 (trang thử) | đúng 1/1 mỗi app | |
+| VS Code 1.149.0 (`vscode`, `vscodefile`), Cursor, Sublime Text 4215, Xcode 27.2, Obsidian 1.15.1 | đúng 1/1 mỗi ô | |
+| Notes 4.13, Mail 16.0 | đúng 1/1 mỗi app | macOS tự viết hoa chữ đầu dòng mới ("Car"); Dấu không viết chữ đó. |
+| TipTap (trang thử trong Chrome) | đúng 3/3 | Chữ đọc lại nối hai đoạn ("Sunrisecar"), nhưng sự kiện `beforeinput` của trang cho thấy chữ khôi phục tới trước `insertParagraph`. Câu "windows↩carr " cũng đọc lại liền (3/3). |
+| WebStorm 2026.3.1 | sai 3/3: "S↩car " | Dấu ghi Return là `replace`. JBR chọn vùng thay, rồi action Enter chạy trên vùng đó và bỏ chữ thay (mục 5.9). |
+| Zed 1.32.0 | sai 3/3: "Sủnise↩car " | Return không tới bộ gõ: log có đủ mọi phím trừ Return, nên Dấu không biết từ đã hết. Với "windows↩carr ", Dấu gõ tiếp "carr" như phần sau của "windows" và ra "carr" (3/3). |
+
+Ở mọi app đúng, chữ thay của Dấu áp trước khi app xử lý Return. Hai app sai có hai cơ chế riêng, không phải lỗi chung của đường thay rồi để phím đi.
 
 ## 6. Giới hạn đã biết
 

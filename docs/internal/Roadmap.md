@@ -60,6 +60,7 @@ Mục đích của M11 là đóng các lỗi gõ sai đã đo và các việc m�
 
 - Trình soạn thảo Cursor còn ca "đeeuf" chưa rõ cơ chế và ca thế hoà ở đầu văn bản ([`docs/internal/research/MonacoInput.md`](research/MonacoInput.md) mục 6.7).
 - Trong trình soạn thảo WebStorm, Return gõ ngay sau một từ Dấu khôi phục làm mất gần hết từ đó (đo 12/12/2026, 3/3). Cơ chế đã đọc từ mã nguồn của JetBrains Runtime ([`docs/internal/research/JetBrainsInput.md`](research/JetBrainsInput.md) mục 3.3); bản sửa chưa có.
+- Trong Zed, Return không tới bộ gõ, nên từ đứng trước không được khôi phục và từ sau dòng mới bị coi là phần tiếp của nó (đo 12/12/2026, 3/3; [`docs/internal/Compatibility.md`](Compatibility.md) mục 5.13). Cơ chế trong mã nguồn của Zed chưa đọc.
 - M11 xong khi đủ tiêu chí đóng mốc chung ở đầu file này cùng ba điều sau. Mỗi việc trên hoặc đã sửa và đo lại trên app thật, hoặc ghi "chưa rõ" kèm các giả thuyết đã loại. `heavy.sh` đạt D42 trên bản cuối của mốc. Danh sách tương thích, trang web và canvas khớp `docs/internal/Compatibility.md`.
 
 ## M12 — Chuẩn bị bản chính thức
