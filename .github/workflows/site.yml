@@ -5,12 +5,19 @@
 # a signing key.
 name: Site
 
+# The paths are site/ and the shared data the page reads at build time (sharedData in
+# site/tools/text-sources.ts, the imports in site/src/data/); ignoreCommand in site/vercel.json lists the same.
 on:
   push:
     branches: [main]
-    paths: ["site/**", ".github/workflows/site.yml"]
+    paths: &site-inputs
+      - "site/**"
+      - "Apps/Dau/Resources/CompatibilityList.json"
+      - "Apps/Dau/Resources/Supporters.json"
+      - "Resources/Brand/AppIcon.svg"
+      - ".github/workflows/site.yml"
   pull_request:
-    paths: ["site/**", ".github/workflows/site.yml"]
+    paths: *site-inputs
   # Vercel reports each deployment to GitHub; the appcast check runs on production ones only.
   deployment_status:
 

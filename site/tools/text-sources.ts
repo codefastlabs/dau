@@ -12,7 +12,8 @@ const repoDir = join(siteDir, "..");
 
 /**
  * Data files outside site/ that the page reads (D45). The page shows only the names in them;
- * the maintainers' notes never reach it.
+ * the maintainers' notes never reach it. The paths of site.yml and ignoreCommand in vercel.json
+ * list the same files, so a change to one of them builds the page.
  */
 const sharedData = [
   "Apps/Dau/Resources/CompatibilityList.json",
