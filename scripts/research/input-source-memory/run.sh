@@ -133,7 +133,8 @@ read_step() { # step-name
 }
 
 cleanup() {
-  trap - EXIT
+  # A trap reset inside a zsh function is local to it, so the EXIT trap would run this again.
+  (( ${CLEANED:-0} )) && return; CLEANED=1
   log_step "Dọn dẹp"
   [[ -n "${WIN_ID:-}" ]] && chrome "close (first window whose id is $WIN_ID)"
   if [[ "$(current)" != "$START_SOURCE" ]]; then
@@ -150,7 +151,7 @@ chrome 'activate'
 chrome 'make new window'
 WIN_ID="$(chrome 'id of front window')"
 chrome "set URL of active tab of front window to \"file://$OUT/tabA.html\""
-chrome "make new tab at end of tabs of front window with properties {URL:\"file://$OUT/tabB.html\"}"
+chrome "make new tab at end of tabs of front window with properties {URL:\"file://$OUT/tabB.html\"}" >/dev/null
 sleep 2
 
 log_step "Đặt U.S. ở tab A, Dấu ở tab B"
@@ -177,7 +178,7 @@ sleep 2
 read_step "A, sau khi mở trang khác"
 
 log_step "Mở tab mới khi đang ở U.S. (tab A)"
-chrome "make new tab at end of tabs of front window with properties {URL:\"file://$OUT/tabC.html\"}"
+chrome "make new tab at end of tabs of front window with properties {URL:\"file://$OUT/tabC.html\"}" >/dev/null
 sleep 2
 read_step "C, tab mới mở từ tab A"
 
