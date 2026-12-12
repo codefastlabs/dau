@@ -71,7 +71,7 @@ Mục tiêu của M7 là đưa beta đầu tiên (tag `v0.1.0-beta.1`, D7 (Cập
 - `.gitignore` và `project.yml` sửa như sau. `project.yml` ghim phiên bản Sparkle chính xác, vì `Package.resolved` bị git bỏ qua. `.gitignore` thêm `*.p8`, `*.pem`, `*.key`, `*.p12`, `*.xcarchive`.
 - Biểu tượng thật dựng bằng Icon Composer để thay biểu tượng tạm ([`docs/internal/Brand.md`](../Brand.md), mục "Hiện trạng").
 - Các file nhận diện mà beta đầu tiên cần xuất theo [`docs/internal/Brand.md`](../Brand.md) gồm biểu tượng app, biểu tượng bản phát triển, ảnh template thanh menu, ảnh xem trước GitHub và nền DMG. Favicon, ảnh Open Graph và thẻ meta đi cùng website (M8).
-- M7 đo Gatekeeper, App Group và hộp thoại bật bộ gõ với bản phát hành ký Personal Team cài từ DMG mang quarantine. Hai câu hỏi mở về bản ký Developer ID chuyển sang [`docs/internal/Roadmap.md`](../Roadmap.md) mục "Chuyển sang Developer ID".
+- M7 đo Gatekeeper, App Group và hộp thoại bật bộ gõ với bản phát hành ký Personal Team cài từ DMG mang quarantine. Hai câu hỏi mở về bản ký Developer ID nằm ở [`docs/Decisions.md`](../../Decisions.md) mục "Câu hỏi mở" và [`docs/internal/Roadmap.md`](../Roadmap.md) mục M12.
 - Trước khi phát hành, một người phải kiểm các điều sau:
   - VoiceOver và Tab ("Điều hướng bàn phím") đi được qua cửa sổ Cài đặt.
   - Biểu tượng "V" trên thanh menu đơn sắc và đổi màu theo nền sáng hay tối.

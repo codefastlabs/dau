@@ -23,7 +23,7 @@ Nhãn nguồn:
 
 Trước cửa sổ báo lỗi, "Báo ứng dụng gõ lỗi" là một sheet trên cửa sổ Cài đặt. Nút "Mở trên GitHub" mở trang issue mới điền sẵn theo mẫu `.github/ISSUE_TEMPLATE/typing-problem.yml` rồi đóng sheet. Mục "Lỗi của Dấu trên máy này" gửi tối đa 20 dòng log mới nhất, chưa gộp.
 
-Năm chỗ vấp dưới đây đến từ lần dùng sheet trên máy thật ngày 11/12/2026; điều kiện và số đo ở [`LogM11.md`](../history/LogM11.md) mục 11/12 "dùng thử sheet Báo lỗi".
+Năm chỗ vấp dưới đây đến từ lần dùng sheet trên máy thật ngày 11/12/2026; điều kiện và số đo ở [`LogOutsideMilestones.md`](../history/LogOutsideMilestones.md) mục 11/12 "dùng thử sheet Báo lỗi".
 1. Sheet đóng ngay khi mở GitHub, nên bản nháp mất nếu GitHub lỗi hay đòi đăng nhập.
 2. GitHub không mở được URL dài: khi chưa đăng nhập, 6.575 ký tự còn mở được, 7.075 ký tự nhận 500; khi đã đăng nhập, 7.884 ký tự còn mở được, 9.084 ký tự nhận 414.
 3. Ô "Ví dụ đã gõ" không ghi được phím thô, vì Dấu đổi phím thành chữ ngay khi gõ vào ô.

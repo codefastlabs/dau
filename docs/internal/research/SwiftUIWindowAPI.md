@@ -150,7 +150,7 @@ Cửa sổ Báo lỗi là `NSWindow` do app tạo, với nội dung là `NSHosti
 ### Nguyên nhân nội dung bị cắt
 
 Tài liệu không nói `contentMinSize` và `contentMaxSize` của cửa sổ ra sao khi `sizingOptions = []`. Số đo cho thấy hosting controller ghi đè giá trị đặt trên cửa sổ:
-- [Đo của Dấu] Trên mã đặt hai giá trị này thẳng trên cửa sổ cùng `sizingOptions = []`, `ReportWindowSizeTests` thấy chúng khác 640 pt sau khi view bố cục xong. Kéo cạnh phải bằng chuột làm cửa sổ hẹp còn 486 pt, nội dung bị cắt, và nút phóng to cho cửa sổ rộng bằng màn hình (bản Release `6a8f80d`, macOS 27.2.1; số đo ở [`LogM11.md`](../history/LogM11.md), ngày 11/12).
+- [Đo của Dấu] Trên mã đặt hai giá trị này thẳng trên cửa sổ cùng `sizingOptions = []`, `ReportWindowSizeTests` thấy chúng khác 640 pt sau khi view bố cục xong. Kéo cạnh phải bằng chuột làm cửa sổ hẹp còn 486 pt, nội dung bị cắt, và nút phóng to cho cửa sổ rộng bằng màn hình (bản Release `6a8f80d`, macOS 27.2.1; số đo ở [`LogOutsideMilestones.md`](../history/LogOutsideMilestones.md), ngày 11/12).
 - [Đo trên app thử] App thử ném đi ngoài repo đọc được 0 × 0 và ∞ × ∞ sau một vòng run loop, kể cả khi đặt lại sau khi cửa sổ hiện. Cửa sổ có `NSView` thường giữ giá trị đã đặt.
 
 ### Cách Dấu làm
@@ -159,7 +159,7 @@ View gốc mang giới hạn trong `.frame(minWidth:maxWidth:minHeight:maxHeight
 
 ### Kết quả trên Dấu
 
-[Đo của Dấu] Bản Release `66a34e2`, máy M3 Max, macOS 27.2.1, 11/12/2026. Kéo bằng sự kiện chuột thật, lệnh menu Cửa sổ bấm qua Accessibility, khung cửa sổ đọc qua Accessibility. Trừ khi ghi khác, cửa sổ ở màn hình 2560 × 1440 và bắt đầu mỗi lượt ở 640 × 600 pt. Số đo trên bản Debug cùng mã ở [`LogM11.md`](../history/LogM11.md), ngày 11/12.
+[Đo của Dấu] Bản Release `66a34e2`, máy M3 Max, macOS 27.2.1, 11/12/2026. Kéo bằng sự kiện chuột thật, lệnh menu Cửa sổ bấm qua Accessibility, khung cửa sổ đọc qua Accessibility. Trừ khi ghi khác, cửa sổ ở màn hình 2560 × 1440 và bắt đầu mỗi lượt ở 640 × 600 pt. Số đo trên bản Debug cùng mã ở [`LogOutsideMilestones.md`](../history/LogOutsideMilestones.md), ngày 11/12.
 
 | Ô | Khung sau thao tác (pt) | Lượt | Kết luận |
 |---|---|---|---|

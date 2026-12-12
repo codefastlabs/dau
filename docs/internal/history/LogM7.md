@@ -18,7 +18,7 @@ Số đo chính:
 - Kiểm toán phần beta ĐẠT ngày 28/11/2026 ở lần hai. Kiểm toán đóng mốc theo diff `4e14933..f307b17` ĐẠT ngày 01/12/2026 ở lần hai, sau khi bỏ cách nói cũ của D32 ở hai tài liệu.
 
 Câu hỏi còn mở:
-- Việc chuyển sang Developer ID và ba câu hỏi mở về bản ký Developer ID nằm ở [`docs/internal/Roadmap.md`](../Roadmap.md) mục "Chuyển sang Developer ID". Việc sau beta nằm ở mục "Sau beta đầu tiên" của cùng file.
+- Việc chuyển sang Developer ID và ba câu hỏi mở về bản ký Developer ID nằm ở [`docs/internal/Releasing.md`](../Releasing.md) mục "Chuyển sang Developer ID" và phần tóm tắt ở đầu [`LogOutsideMilestones.md`](LogOutsideMilestones.md). Việc sau beta nằm ở mục "Sau beta đầu tiên" của cùng file.
 - Bốn ô chữ trong app chưa làm (câu gợi ý của D20, câu thay cho "[Phím tắt hệ thống]", nhãn trợ năng của sidebar và onboarding, "Enter" hay "Return") chuyển sang `docs/internal/Progress.md`.
 - Ô đếm `activate` và `source-changed-reset` theo từng đường chuyển nguồn chưa đo. Lần gõ đầu sau khi Sparkle cập nhật (việc mở 6) không đo được với bản Release (mục 28/11 bên dưới).
 - Lỗi gõ còn lại ở WebStorm, Cursor, Safari trang bận và giới hạn ở Google Docs nằm ở mục "Việc mở" của `docs/internal/Progress.md`.
@@ -80,7 +80,7 @@ Câu hỏi còn mở:
 
 ## Kế hoạch M7
 
-Beta đầu tiên `v0.1.0-beta.1` ra trước khi có Developer ID: ký bằng chứng chỉ Apple Development của Personal Team `M58DANM3ZP`, không notarize và đi trọn đường beta (GitHub Releases, appcast, Sparkle, cask Homebrew) (D6 (Phát hành), chốt 28/11/2026). Kế hoạch gồm mọi việc công bố: hai bản thử 0.0.1, beta đầu tiên, appcast, cask và triển khai trang. Developer ID là việc sau beta (`docs/internal/Roadmap.md`, mục "Chuyển sang Developer ID").
+Beta đầu tiên `v0.1.0-beta.1` ra trước khi có Developer ID: ký bằng chứng chỉ Apple Development của Personal Team `M58DANM3ZP`, không notarize và đi trọn đường beta (GitHub Releases, appcast, Sparkle, cask Homebrew) (D6 (Phát hành), chốt 28/11/2026). Kế hoạch gồm mọi việc công bố: hai bản thử 0.0.1, beta đầu tiên, appcast, cask và triển khai trang. Developer ID là việc sau beta (`docs/internal/Releasing.md`, mục "Chuyển sang Developer ID").
 
 Đã xong trước 28/11: Sparkle, trang Cập nhật & hỗ trợ và báo lỗi, biểu tượng, nền DMG, script phát hành ở chế độ không ký, GitHub Actions và `docs/internal/Releasing.md` (17/11); hai kênh Beta và Chính thức (18/11, phần chạy thật ở hai bản thử trên CI). Chi tiết ở commit message và `docs/internal/history/LogM7.md`.
 
@@ -150,7 +150,7 @@ Chờ quyết định:
 
 Việc tiếp theo:
 - D39 sửa ngày 28/11 (tiền ủng hộ đến người làm Dấu, mục tiêu tài khoản Apple, VietQR tự chọn số tiền); mục Góp sức của trang đã theo (artboard đã duyệt, mã đã dựng).
-- Phần beta của M7 đóng 28/11: `v0.1.0-beta.1` đã công bố, trang và cask trỏ vào nó, hai bản thử 0.0.1 đã xoá. Còn của M7: tóm tắt và chuyển nhật ký, kế hoạch M7 sang `docs/internal/history/` khi đóng mốc (`docs/internal/Roadmap.md`, "Tiêu chí đóng mốc"); Developer ID là việc sau beta (`docs/internal/Roadmap.md`, "Chuyển sang Developer ID"); bốn ô chữ trong app cho beta 2.
+- Phần beta của M7 đóng 28/11: `v0.1.0-beta.1` đã công bố, trang và cask trỏ vào nó, hai bản thử 0.0.1 đã xoá. Còn của M7: tóm tắt và chuyển nhật ký, kế hoạch M7 sang `docs/internal/history/` khi đóng mốc (`docs/internal/Roadmap.md`, "Tiêu chí đóng mốc"); Developer ID là việc sau beta (`docs/internal/Releasing.md`, "Chuyển sang Developer ID"); bốn ô chữ trong app cho beta 2.
 - Bốn ô chữ trong app của lần duyệt canvas sau hai bản thử (câu gợi ý của D20, câu thay cho "[Phím tắt hệ thống]", nhãn trợ năng của sidebar và onboarding, "Enter" hay "Return") để sang beta 2; quyết ngày 28/11, lý do: không ô nào hứa sai và chúng đổi mã app trước D42.
 - Không chờ: tài liệu chính và tài liệu tra cứu đã viết lại theo D44 (Văn xuôi tiếng Việt) ngày 22/11; còn `docs/internal/research/` và `docs/internal/history/`.
 - Không chờ: chẩn đoán các lỗi gõ sai chữ còn lại ở Việc mở (WebStorm, Cursor, Safari sau ⇧⌥←), chuẩn bị offline rồi gộp vào một lần chạy chiếm màn hình.

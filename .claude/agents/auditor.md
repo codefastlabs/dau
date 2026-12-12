@@ -8,7 +8,7 @@ You are the auditor of Dấu. **Do not edit any file.** Use Bash only to read, g
 
 **You have no context from the orchestrating agent.** The root `CLAUDE.md` is already loaded into your context; the rule files linked from `.claude/rules/` (a directory's `CLAUDE.md`, `docs/internal/CodeComments.md`) load themselves when you read, edit or write a file matching their `paths:` block; Glob, Grep and `git grep` do not load them. Before doing anything, read in this order:
 1. `docs/Decisions.md` (the single source of truth for decisions).
-2. `docs/internal/Progress.md` (one screen; the milestone log is in `docs/internal/history/LogM#.md`, read it only when the assigned work needs it).
+2. `docs/internal/Progress.md` (one screen; the milestone log is in `docs/internal/history/LogM#.md`, work outside any milestone such as releases in `docs/internal/history/LogOutsideMilestones.md`; read them only when the assigned work needs it).
 3. The part of `docs/internal/Roadmap.md` covering the assigned work.
 
 Working rules:
@@ -25,7 +25,7 @@ Working rules:
    - features that were dropped (section "Đã biết nhưng không làm" (Known but not done) of `Decisions.md`).
 4. Run `scripts/check-l10n/check.sh` (D41 (Ngôn ngữ giao diện; UI language)) and `scripts/check-comments/check.sh --range <base>..HEAD` over the diff in scope; read each warning against `docs/internal/CodeComments.md`. Read the docs in scope: paths and relative links exist, cited section numbers and headings still exist, D/N numbers are in `Decisions.md`, and the old wording of a changed decision is gone.
    - Real windows and the canvas on claude.ai are out of scope (cannot be read); the orchestrating agent records that evidence itself. For the website, compare the text in `site/src/i18n/vi.ts` with the artboard source in `docs/canvas/src/` (number cells are sample cells, ignore them).
-5. Rerun the tests; compare measurements with the milestone log (`docs/internal/history/LogM#.md`) and with the docs that hold numbers.
+5. Rerun the tests; compare measurements with the milestone log (`docs/internal/history/LogM#.md`, and `LogOutsideMilestones.md` for releases) and with the docs that hold numbers.
 
 ## Finding levels
 - **chặn** (blocking): contradicts an N/D, unverified promise, red test, lost content.

@@ -4,7 +4,7 @@ Người phát triển Dấu đọc file này đầu tiên để biết dự án
 
 ## Trạng thái hiện tại
 
-M7 (Phát hành) và M8 (Website) đóng ngày 01/12/2026; tóm tắt ở đầu [`LogM7.md`](history/LogM7.md) và [`LogM8.md`](history/LogM8.md). Bản đã phát hành mới nhất ghi ở [`Overview.md`](../Overview.md) mục "Đang ở đâu". M11 (Gõ đúng sau beta) đang làm từ 01/12/2026, theo [`Roadmap.md`](Roadmap.md) mục M11. Nhật ký của mốc nằm ở [`LogM11.md`](history/LogM11.md). Chuyển sang Developer ID đang làm theo [`Releasing.md`](Releasing.md) mục "Chuyển sang Developer ID": `v0.1.0-beta.4` là beta đầu tiên ký Developer ID và notarize, Sparkle cập nhật được nó từ bản ký Personal Team. Trang tải về không còn hướng dẫn Gatekeeper (bước 6 xong). Việc còn lại là câu hỏi mở về lần cài mới từ DMG (Roadmap, mục "Chuyển sang Developer ID").
+M7 (Phát hành) và M8 (Website) đóng ngày 01/12/2026; tóm tắt ở đầu [`LogM7.md`](history/LogM7.md) và [`LogM8.md`](history/LogM8.md). Bản đã phát hành mới nhất ghi ở [`Overview.md`](../Overview.md) mục "Đang ở đâu". M11 (Gõ đúng sau beta) đang làm từ 01/12/2026, theo [`Roadmap.md`](Roadmap.md) mục M11. Nhật ký của mốc nằm ở [`LogM11.md`](history/LogM11.md). Chuyển sang Developer ID đóng ngày 12/12/2026; tóm tắt ở đầu [`LogOutsideMilestones.md`](history/LogOutsideMilestones.md), nơi cũng ghi việc ngoài mốc như phát hành beta. M12 (Chuẩn bị bản chính thức) là mốc tiếp theo sau M11.
 
 ## Việc tiếp theo
 

@@ -10,10 +10,10 @@ Mỗi khẳng định mang một nhãn nguồn:
 - **[Đọc từ tệp, chưa thấy trên màn hình]** là chuỗi đọc từ tệp `.loctable` của macOS 27.2.1 (26B131) trên máy phát triển, chưa thấy trong hộp thoại thật.
 - **[Suy luận, cần kiểm chứng]** là kết luận rút từ mã hay tài liệu mà chưa có lần chạy thật nào xác nhận.
 
-## Hiện trạng (28/11/2026, Sparkle 2.10.1, Homebrew 7.0.16, macOS 27.2.1)
+## Hiện trạng (10/12/2026, Sparkle 2.10.1, Homebrew 7.0.16, macOS 27.2.1)
 
 - **Quy trình phát hành chỉ còn hai chế độ: Developer ID kèm notarize và không ký (D6).** Đường ký Personal Team đã bỏ khỏi `build-release.sh`. Các mục dưới giữ phát hiện đo trên các beta Personal Team (tới `v0.1.0-beta.3`) làm tham khảo.
-- **Sparkle cập nhật từ bản Personal Team lên bản Developer ID (10/12/2026).** `v0.1.0-beta.3` ký Apple Development cập nhật lên `v0.1.0-beta.4` ký Developer ID và notarize, trên máy M3 Max, macOS 27.2.1. App chủ thay bộ gõ không bị chặn, bộ gõ vẫn bật, cài đặt giữ nguyên và không có hộp thoại App Group ([`LogM11.md`](../history/LogM11.md) mục 10/12).
+- **Sparkle cập nhật từ bản Personal Team lên bản Developer ID (10/12/2026).** `v0.1.0-beta.3` ký Apple Development cập nhật lên `v0.1.0-beta.4` ký Developer ID và notarize, trên máy M3 Max, macOS 27.2.1. App chủ thay bộ gõ không bị chặn, bộ gõ vẫn bật, cài đặt giữ nguyên và không có hộp thoại App Group ([`LogOutsideMilestones.md`](../history/LogOutsideMilestones.md) mục 10/12).
 - **Team ID không đổi khi chuyển sang Developer ID (10/12/2026).** Tài khoản Apple Developer Program của người bảo trì mang Team ID `M58DANM3ZP`, trùng Personal Team (D24). Vì vậy các ý dưới đây về bản của team khác (Sparkle, App Group, `NSUpdateSecurityPolicy`, App Management) không áp cho lần chuyển của Dấu. Các ý đó giữ lại làm tham khảo.
 - **Sparkle nhận bản ký Developer ID của team khác** khi chữ ký EdDSA của tệp tải về hợp lệ theo khoá công khai của bản đang cài, bản mới vẫn mang khoá EdDSA và bản mới có chữ ký mã hợp lệ. Sparkle không so Team ID hay danh tính ký trong trường hợp này. Sparkle chỉ đòi danh tính ký khớp khi chữ ký EdDSA không đạt. Sparkle cho đổi một trong hai thứ mỗi lần, chữ ký mã hoặc khoá EdDSA, nên kế hoạch của D7 (đổi danh tính ký, giữ khoá) nằm trong luật đó [Mã Sparkle; Tài liệu Sparkle]. Chưa chạy thật (mục 1.5).
 - **Sparkle không đòi notarize** và không kiểm notarize. Sparkle gỡ quarantine khỏi bản mới trước khi đặt vào chỗ. Bản Dấu tải bằng Sparkle cũng không mang quarantine, vì app chủ không sandbox và không khai `LSFileQuarantineEnabled`. Vì vậy Gatekeeper không chặn lần mở lại sau cập nhật. Lượt cập nhật thật giữa hai bản thử đã xác nhận: bản mới không còn quarantine và Sparkle mở lại Dấu mà không có hộp thoại Gatekeeper nào (mục 3.3) [Mã Sparkle; Apple].
@@ -65,7 +65,7 @@ Trong mã Sparkle 2.10.1 không có bước nào kiểm notarize, gọi `spctl` 
 ### 1.5 Cần chạy thật
 
 - Đã chạy: lượt cập nhật giữa hai bản thử cùng Personal Team (mục 3.3) cho thấy bản mới mở lại mà không qua Gatekeeper.
-- Beta chuyển sang Developer ID (`docs/internal/Roadmap.md`, mục "Chuyển sang Developer ID") cho biết hai điều: Sparkle có nhận bản team B như mục 1.1 suy ra không và macOS có hỏi quyền App Management không.
+- Beta chuyển sang Developer ID (`v0.1.0-beta.4`) không trả lời được hai câu của mục 1.1: Sparkle có nhận bản của một team khác không và macOS có hỏi quyền App Management không. Lý do là Team ID của Developer ID trùng Personal Team (mục "Hiện trạng"). Hai câu này chỉ còn là tham khảo cho lần đổi Team ID, nếu có.
 
 ## 2. Homebrew 7.0.16
 

@@ -8,7 +8,7 @@ You are the release engineer of Dấu.
 
 **You have no context from the orchestrating agent.** The root `CLAUDE.md` is already loaded into your context; the rule files linked from `.claude/rules/` (a directory's `CLAUDE.md`, `docs/internal/CodeComments.md`) load themselves when you read, edit or write a file matching their `paths:` block; Glob, Grep and `git grep` do not load them. Before doing anything, read in this order:
 1. `docs/Decisions.md` (the single source of truth for decisions), reading by section: the table of contents at the top of the file, the principles N1–N5, then every decision relevant to the assigned work. If you are unsure whether a decision is relevant, read it.
-2. `docs/internal/Progress.md` (one screen; the milestone log is in `docs/internal/history/LogM#.md`, read it only when the assigned work needs it).
+2. `docs/internal/Progress.md` (one screen; the milestone log is in `docs/internal/history/LogM#.md`, work outside any milestone such as releases in `docs/internal/history/LogOutsideMilestones.md`; read them only when the assigned work needs it).
 3. The part of `docs/internal/Roadmap.md` covering the assigned work.
 
 Working rules:

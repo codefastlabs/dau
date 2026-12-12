@@ -1,10 +1,10 @@
 # Lộ trình
 
-Tài liệu này cho người phát triển Dấu khi cần biết mốc nào đã xong, mốc nào tới và điều kiện xong của từng mốc. Nó liệt kê các mốc từ khung dự án tới bản phát hành, tiêu chí xong của từng mốc và những việc tồn đọng chưa gắn mốc. Trạng thái của mốc đang làm và các bước còn lại nằm ở [`docs/internal/Progress.md`](Progress.md). Nhật ký, kế hoạch đã xong và số đo của từng mốc nằm ở `docs/internal/history/LogM#.md`.
+Tài liệu này cho người phát triển Dấu khi cần biết mốc nào đã xong, mốc nào tới và điều kiện xong của từng mốc. Nó liệt kê các mốc từ khung dự án tới bản phát hành, tiêu chí xong của từng mốc và những việc tồn đọng chưa gắn mốc. Trạng thái của mốc đang làm và các bước còn lại nằm ở [`docs/internal/Progress.md`](Progress.md). Nhật ký, kế hoạch đã xong và số đo của từng mốc nằm ở `docs/internal/history/LogM#.md`. Việc không thuộc mốc nào đang mở, như phát hành bản beta hay sửa app chủ và trang web ngoài phạm vi mốc, ghi vào [`docs/internal/history/LogOutsideMilestones.md`](history/LogOutsideMilestones.md).
 
 ## Tiêu chí đóng mốc
 
-Nhật ký của mốc ghi thẳng vào `docs/internal/history/LogM#.md` trong suốt mốc, nên đóng mốc không chuyển nhật ký. Một mốc đóng khi đủ các điều kiện sau:
+Nhật ký của mốc ghi thẳng vào `docs/internal/history/LogM#.md` trong suốt mốc, nên đóng mốc không chuyển nhật ký. Mỗi việc chỉ thuộc một mốc. Việc nằm ngoài mục tiêu của mốc đang mở thì không ghi vào nhật ký của mốc đó. Một mốc đóng khi đủ các điều kiện sau:
 - Mọi test đều xanh.
 - Mốc đã qua lượt tự rà soát với [`docs/Decisions.md`](../Decisions.md).
 - Kiểm toán của mốc ĐẠT.
@@ -24,6 +24,7 @@ Nhật ký của mốc ghi thẳng vào `docs/internal/history/LogM#.md` trong s
 | M6 Hiệu năng dưới tải | Bảo đảm Dấu gõ đúng khi app bận và khi cả máy dưới tải (`scripts/selftest/load/heavy.sh`, ngưỡng D42), có đối chứng với Telex của Apple. | [`docs/internal/history/LogM6.md`](history/LogM6.md) |
 | M7 Phát hành | Đưa beta đầu tiên tới người dùng qua DMG, Sparkle và Homebrew, ký Personal Team và không notarize (D6). | [`docs/internal/history/LogM7.md`](history/LogM7.md) |
 | M8 Website | Dựng trang tải về song ngữ `dau.codefastlabs.com`: trang tĩnh, chỉ giao diện sáng, Lighthouse từ 95 trở lên (D45). | [`docs/internal/history/LogM8.md`](history/LogM8.md) |
+| Chuyển sang Developer ID | Ký Developer ID và notarize bản phát hành, để Gatekeeper không chặn lần mở đầu (D6). | [`docs/internal/history/LogOutsideMilestones.md`](history/LogOutsideMilestones.md), [`docs/internal/Releasing.md`](Releasing.md) mục "Chuyển sang Developer ID" |
 
 Kế hoạch của các mốc này nằm ở [`docs/internal/history/Plans.md`](history/Plans.md). Phần nền của M9 (Đa ngôn ngữ) đã làm xong giữa M5 và M6; nhật ký của phần đó nằm ở [`docs/internal/history/LogBetweenM5AndM6.md`](history/LogBetweenM5AndM6.md).
 
@@ -62,23 +63,20 @@ Mục đích của M11 là đóng các lỗi gõ sai đã đo và các việc m�
 - Bản chụp canvas trong `docs/canvas/` phải khớp số đo mới của WebStorm ([`docs/internal/Compatibility.md`](Compatibility.md) mục 5.9). Danh sách tương thích, trang web và file nguồn artboard đã khớp.
 - M11 xong khi đủ tiêu chí đóng mốc chung ở đầu file này cùng ba điều sau. Mỗi việc trên hoặc đã sửa và đo lại trên app thật, hoặc ghi "chưa rõ" kèm các giả thuyết đã loại. `heavy.sh` đạt D42 trên bản cuối của mốc. Danh sách tương thích, trang web và canvas khớp `docs/internal/Compatibility.md`.
 
-## Chuyển sang Developer ID
+## M12 — Chuẩn bị bản chính thức
 
-Việc này làm sau beta đầu tiên và phải xong trước bản chính thức đầu tiên (D6):
-- Người bảo trì đăng ký Apple Developer Program dưới dạng cá nhân (D6), tạo chứng chỉ Developer ID Application và khoá App Store Connect API cho notarize, rồi nạp vào secret của GitHub ([`docs/internal/Releasing.md`](Releasing.md), mục "Việc của người phát hành").
-- Trước khi notarize, entitlement của bộ gõ cần rà lại, trong đó giữ `temporary-exception.mach-register.global-name`. Lần rà gần nhất là ngày 10/12/2026 và không cần đổi entitlement nào ([`docs/internal/research/ReleaseSigning.md`](research/ReleaseSigning.md) mục 5). Lý do giữ ngoại lệ ở [`docs/internal/research/IMKAPINotes.md`](research/IMKAPINotes.md), mục "Kết nối của IMKServer và sandbox".
-- Tài khoản Developer ID mang Team ID `M58DANM3ZP`, trùng Personal Team. Vì vậy App Group giữ nguyên, app chủ và bộ gõ cũ cùng team, và không cần beta khai `NSUpdateSecurityPolicy` (D24).
-- `v0.1.0-beta.4` là beta đầu tiên ký Developer ID và notarize. Bản này cập nhật được qua Sparkle từ `v0.1.0-beta.3` ký Personal Team, giữ cài đặt, giữ bộ gõ đã bật và không hiện banner "Cài lại" hay hộp thoại App Group (D7, ý "Chuyển danh tính ký"). Câu hỏi mở về hộp thoại và việc đăng xuất khi bật bộ gõ với bản ký Developer ID mang quarantine còn chờ một lần cài mới từ DMG.
-- Trang tải về và ghi chú phát hành không còn hướng dẫn Gatekeeper. Thẻ mục tiêu ủng hộ ghi tài khoản đã đăng ký (D39).
+Mục đích của M12 là đủ điều kiện để phát bản chính thức đầu tiên. Ký Developer ID và notarize đã xong (mục "Mốc đã đóng"). Phát bản chính thức là quyết định riêng của người bảo trì, không thuộc mốc này.
+
+- Dấu cần một quy trình sửa gấp bản chính thức từ một nhánh khi `main` đã có việc dở. Trong quy trình đó, `check-release-gate.sh` và workflow Test nhận nhánh phát hành, còn script phát hành từ chối số build đã phát ([`docs/internal/Releasing.md`](Releasing.md), mục "Kịch bản phát hành").
+- Dấu cần một lượt cài, bật và gõ thử trên macOS 14 và macOS 26, cài mới từ DMG ký Developer ID mang quarantine. Theo D1 (Nền tảng), tới lúc đó Dấu chỉ nói đã kiểm trên macOS 27 với máy Apple silicon và macOS 15 với máy Intel. Lượt này trả lời câu hỏi mở "Hộp thoại và đăng xuất khi bật bộ gõ" (`docs/Decisions.md`) trên cả macOS 14, 26 và 27.
+- M12 xong khi đủ tiêu chí đóng mốc chung ở đầu file này cùng hai điều sau. Quy trình sửa gấp đã chạy thử một lần từ một nhánh tới bước dựng bản nháp, không công bố. Phần macOS 14, 26 và 27 của câu hỏi mở trên đã có câu trả lời bằng số đo, ghi vào `docs/Decisions.md` và `docs/internal/research/InputMethodInstall.md`.
 
 ## Sau beta đầu tiên
 
 Các việc dưới đây chưa gắn mốc và làm khi đã có người dùng:
-- Dấu cần một quy trình sửa gấp bản chính thức từ một nhánh khi `main` đã có việc dở. Trong quy trình đó, `check-release-gate.sh` và workflow Test nhận nhánh phát hành, còn script phát hành từ chối số build đã phát ([`docs/internal/Releasing.md`](Releasing.md), mục "Kịch bản phát hành"). Việc này cần xong trước bản chính thức đầu tiên.
 - Cần kiểm `generate_appcast` có ghi `sparkle:minimumSystemVersion` không và thêm nếu thiếu. Việc này cần xong trước lần nâng bản macOS tối thiểu.
 - Dấu sẽ có phát hành theo đợt (D7) và quay về bản trước (D19 (Quay về bản trước)).
 - CI sẽ có artifact attestation và phép đếm cấp phát (`malloc_logger`).
-- Dấu cần một lượt cài, bật và gõ thử trên macOS 14 và macOS 26. Theo D1 (Nền tảng), tới lúc đó Dấu chỉ nói đã kiểm trên macOS 27 với máy Apple silicon và macOS 15 với máy Intel. Câu hỏi mở "Hộp thoại và đăng xuất khi bật bộ gõ" trên hai bản macOS đó cũng cần lượt thử này.
 - Cask sẽ được gửi vào `homebrew/cask` khi repo đạt ngưỡng (D6).
 
 ## Tồn đọng chưa gắn mốc
