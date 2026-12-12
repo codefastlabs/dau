@@ -42,7 +42,7 @@ File `.swift` trong `scripts/` là công cụ do một script `.sh` biên dịch
 | `kills processes` | dừng tiến trình đang chạy (bộ gõ, Dấu.app, app do script tự mở) |
 | `takes the screen` | mở app, gõ phím hoặc bấm chuột tự động: người đang dùng máy không dùng được máy trong lúc chạy |
 | `changes input source` | chọn lại nguồn đầu vào hoặc bỏ Dấu khỏi nguồn đầu vào |
-| `changes user settings` | ghi `defaults`, cài đặt App Group của người dùng hoặc tệp cài đặt của app khác (script tự trả lại khi xong, trừ khi ghi khác; ví dụ `typing/run.sh` với `webstorm`: `trusted-paths.xml` và `recentProjects.xml` của WebStorm, chỉ trả lại khi script tự mở WebStorm) |
+| `changes user settings` | ghi `defaults`, cài đặt App Group của người dùng hoặc tệp cài đặt của app khác (script tự trả lại khi xong, trừ khi ghi khác; ví dụ `typing/run.sh` với `webstorm`: WebStorm ghi dự án tạm của lượt chạy vào cài đặt của nó, và `typing/webstorm-cleanup.sh` chỉ gỡ được các mục đó khi WebStorm không chạy) |
 | `deletes data` | xoá hoặc chuyển vào Thùng rác dữ liệu, bộ cài của Dấu |
 | `network` | gọi tới máy chủ ngoài (tải một trang, một file) và không đổi gì ở đó; chỉ ghi file tạm |
 | `changes GitHub` | tạo hoặc đổi thứ trên GitHub (bản nháp phát hành) bằng tài khoản đang đăng nhập `gh` |

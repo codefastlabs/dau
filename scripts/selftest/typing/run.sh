@@ -1,9 +1,9 @@
 #!/bin/zsh
 # Types a sentence into real apps with the Dấu input method and checks the text.
 # Side effects: builds, takes the screen, changes input source, changes user settings, kills processes
-# (webstorm, webstormterm: WebStorm adds the run's temporary project to its trusted-paths.xml and
-# recentProjects.xml; the script puts both files back only when it launched WebStorm itself and
-# quit it normally, and says what else changed. A WebStorm it launched is quit at the end.)
+# (webstorm, webstormterm: WebStorm records the run's temporary project and file in its settings;
+# webstorm-cleanup.sh removes those entries, and only those, once WebStorm is not running. A
+# WebStorm the script launched is quit at the end.)
 # Needs the Accessibility permission for the process running the script and the Dấu input method
 # installed (Debug for per-key timings: a Release build logs none per key, D8) and its source
 # enabled (scripts/dev/install-app.sh; the first time, "Bật Dấu" in Dấu.app), and the apps. Terminal,
@@ -189,12 +189,14 @@
 #   --save also DIR/webstormterm.engine); nothing there means the default, REWORKED per the IDE's
 #   source (branch 263). Both close this run's window by its close button (the cell stopped first).
 #   A WebStorm that was not running is launched and quit normally at the end (never Force Quit); one
-#   that was running is left running and its settings files are not rewritten. The IDE writes the
-#   temporary project into options/trusted-paths.xml and options/recentProjects.xml of its settings
-#   folder (~/Library/Application Support/JetBrains/<dataDirectoryName>, from product-info.json);
-#   the script copies both before opening anything and, only when it launched WebStorm and the IDE
-#   is gone after the quit, puts them back, deletes this run's temporary folders and lists any other
-#   changed file of options/.
+#   that was running is left running. The IDE writes the temporary project and the file it opened
+#   into its settings folder (~/Library/Application Support/JetBrains/<dataDirectoryName>, from
+#   product-info.json): Trusted Locations, Recent Projects, externally opened files, a workspace
+#   file. Before opening anything the script lists both paths in build/webstorm-selftest/ledger.tsv;
+#   when WebStorm is not running (at the start of a run, and at the end when the script launched
+#   and quit it) scripts/selftest/typing/webstorm-cleanup.sh removes the entries of every listed
+#   path that is gone, and nothing else. When WebStorm stays running the script says so: quit it,
+#   then run webstorm-cleanup.sh. The changed files of options/ are listed either way.
 #
 # Safety: keys and shortcuts (⌘A ⌘C ⌘W ⌃U ⌃D) are only sent while the app under test is frontmost
 # (browsers: the test page in front and the focus in its text field; VS Code: an Untitled editor;
@@ -1465,7 +1467,11 @@ WS_LAUNCHED_FILE="$WORK/ws.launched"   # exists when this run launched the IDE
 WS_PROC_FILE="$WORK/ws.proc"           # the process name, for cleanup (a subshell ran the cell)
 WS_TITLES_FILE="$WORK/ws.titles"       # the window titles (file names) this run opened
 WS_START_MARK="$WORK/ws.start"         # temporary folders newer than this are this run's
-WS_BACKUP="$WORK/ws-backup"            # options/ of the IDE's settings folder, before the run
+WS_BACKUP="$WORK/ws-backup"            # options/ of the IDE's settings folder, before the run (read only)
+# Paths this run hands to WebStorm, written before it opens them so that a stopped run leaves them
+# listed for webstorm-cleanup.sh (its header says what is removed and when).
+WS_LEDGER="$ROOT/build/webstorm-selftest/ledger.tsv"
+WS_CLEANUP="$HERE/webstorm-cleanup.sh"
 
 ws_settings_dir() {
   local name
@@ -1522,9 +1528,16 @@ ws_open_file() {
     stop_run front "không có WebStorm.app trong ~/Applications hay /Applications"
     return 1
   fi
+  if [[ ! -e "$WS_START_MARK" ]] && ! ws_running; then
+    # What a stopped run left behind, while nothing holds the settings.
+    "$WS_CLEANUP" | sed -n 's/^    /    WebStorm, lượt trước: /p'
+  fi
   : > "$file"
   [[ -e "$WS_START_MARK" ]] || : > "$WS_START_MARK"
   ws_snapshot
+  mkdir -p "${WS_LEDGER:h}"
+  print -r -- "file	$file" >> "$WS_LEDGER"
+  print -r -- "project	${${TMPDIR:-/tmp}:A}/$title" >> "$WS_LEDGER"
   print -r -- "$title" >> "$WS_TITLES_FILE"
   if [[ ! -e "$WS_LAUNCHED_FILE" && ! -e "$WORK/ws.seen-running" ]]; then
     if ws_running; then : > "$WORK/ws.seen-running"; else : > "$WS_LAUNCHED_FILE"; fi
@@ -1566,26 +1579,26 @@ ws_cleanup() {
   for t in ${(f)"$(<"$WS_TITLES_FILE")"}; do ws_close_window "$t"; done
   if [[ -e "$WS_LAUNCHED_FILE" ]]; then
     osascript -e "tell application \"$WS_APP\" to quit" >/dev/null 2>&1
-    wait_until 40 ws_gone || { gone=0; log_warn "WebStorm chưa thoát sau 40 giây (có thể đang hỏi xác nhận): thoát tay giúp (không Force Quit); script không khôi phục tệp cài đặt khi IDE còn chạy."; }
+    wait_until 40 ws_gone || { gone=0; log_warn "WebStorm chưa thoát sau 40 giây (có thể đang hỏi xác nhận): thoát tay giúp (không Force Quit); script không gỡ các mục của lượt này khỏi cài đặt khi IDE còn chạy."; }
   else
     gone=0
   fi
   # Temporary folders of this run's projects: only once their windows are gone.
   local still=0
   for t in ${(f)"$(<"$WS_TITLES_FILE")"}; do ws_title_present "$t" && still=1; done
-  (( still )) || find "${TMPDIR:-/tmp}" -maxdepth 1 -type d -name 'dau-selftest-webstorm*' -newer "$WS_START_MARK" -exec rm -rf {} + 2>/dev/null
+  if (( ! still )); then
+    find "${TMPDIR:-/tmp}" -maxdepth 1 -type d -name 'dau-selftest-webstorm*' -newer "$WS_START_MARK" -exec rm -rf {} + 2>/dev/null
+    rm -f "$WORK"/dau-selftest-webstorm*.txt
+  fi
   [[ -s "$WS_BACKUP/dir" ]] || return 0
   dir="$(<"$WS_BACKUP/dir")"
-  if (( gone )); then
-    for f in trusted-paths.xml recentProjects.xml; do
-      if [[ -e "$WS_BACKUP/options/$f" ]]; then cp -p "$WS_BACKUP/options/$f" "$dir/options/$f"; else rm -f "$dir/options/$f"; fi
-    done
-    log_detail "WebStorm: trusted-paths.xml và recentProjects.xml đã trả về như trước lượt chạy"
-    changed="$(diff -rq "$WS_BACKUP/options" "$dir/options" 2>/dev/null | sed -e 's|.*/options/||' -e 's| differ$||' -e 's|^Only in .*: ||' | tr '\n' ' ')"
-    [[ -z "$changed" ]] || log_warn "WebStorm đã đổi thêm trong options/ (không khôi phục): $changed"
+  changed="$(diff -rq "$WS_BACKUP/options" "$dir/options" 2>/dev/null | sed -e 's|.*/options/||' -e 's| differ$||' -e 's|^Only in .*: ||' | tr '\n' ' ')"
+  if (( gone )) && ! ws_running; then
+    "$WS_CLEANUP" | sed -n 's/^    /    WebStorm: /p; /^[✓!✗]/p'
+    [[ -z "$changed" ]] || log_detail "WebStorm: tệp trong options/ đã đổi trong lượt này: $changed (chỉ các mục của self-test được gỡ)"
   else
-    changed="$(diff -rq "$WS_BACKUP/options" "$dir/options" 2>/dev/null | sed -e 's|.*/options/||' -e 's| differ$||' -e 's|^Only in .*: ||' | tr '\n' ' ')"
-    [[ -z "$changed" ]] || log_warn "WebStorm đang chạy nên script không sửa tệp cài đặt của nó; trong options/ đã khác lúc đầu (có thể do lượt này): $changed"
+    log_warn "WebStorm đang chạy nên các mục của lượt này còn trong cài đặt của nó (Trusted Locations, Recent Projects): thoát WebStorm rồi chạy scripts/selftest/typing/webstorm-cleanup.sh"
+    [[ -z "$changed" ]] || log_detail "WebStorm: tệp trong options/ đã đổi trong lượt này: $changed"
   fi
 }
 
