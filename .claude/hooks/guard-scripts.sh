@@ -32,6 +32,7 @@ root=${CLAUDE_PROJECT_DIR:-${0:A:h:h:h}}
 # "unless --flag" (unless the flag is given); several flags: "unless --a|--b" (any of them).
 typeset -A guarded=(
   [scripts/selftest/typing/run.sh]="always"
+  [scripts/selftest/typing/regression.sh]="unless --list"
   [scripts/selftest/load/run.sh]="unless --dry-run|--print"
   [scripts/selftest/load/heavy.sh]="unless --dry-run"
   [scripts/selftest/settings-window/run.sh]="always"

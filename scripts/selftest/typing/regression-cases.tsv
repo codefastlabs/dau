@@ -1,0 +1,13 @@
+# Regression cases for regression.sh: Telex, one case per line, columns separated by one TAB.
+# id	apps (all or a comma list of run.sh app names)	keys (KeySender.swift syntax)	expect (\n is a new line)	what
+continuous	all	Hoom nay trowif ddepj quas, chungs tooi daoj chowi coong vieen 	Hôm nay trời đẹp quá, chúng tôi dạo chơi công viên 	continuous Telex
+change-mark	all	Mej naaus chaofs ngon, cacs banj khen maxi 	Mẹ nấu cháo ngon, các bạn khen mãi 	replace a tone mark, free mark placement
+delete	all	Chucs mungf⌫⌫⌫uwngf sinh nhaatj{opt+delete}nhaajt vui ver 	Chúc mừng sinh nhật vui vẻ 	Delete inside a word, Option+Delete a whole word, retype
+return	all	Hoom nay vui lawms↩Chucs muwngf 	Hôm nay vui lắm\nChúc mừng 	Return between two lines
+undo-redo	all	Hoom nay trowif ddepj{cmd+z}{cmd+shift+z} quas 	Hôm nay trời đẹp quá 	undo then redo, then keep typing
+add-mark-later	all	Chungs tooi hoc ⌫j tieeng ⌫s Anh 	Chúng tôi học tiếng Anh 	add a mark to a typed word after Delete (D20)
+arrow-edit	all	Tooi yeeu Ha Nooij←←←←f	Tôi yêu Hà Nội	move the caret back into a typed word and add a mark (D20)
+select-word	all	Banj thaatj gioir⇱tuyeetj 	Bạn thật tuyệt 	select the word before the caret and overtype
+select-all	all	Hoom nay trowif ddepj{cmd+a}Chucs muwngf 	Chúc mừng 	select all, then overtype
+app-switch	all	Hoom nay{appswitch} trowif ddepj{appswitch} quas 	Hôm nay trời đẹp quá 	switch away and back between words
+source-switch	all	Tooi thichs {source:us}coffee {source:dau}vaf banhs mif 	Tôi thích coffee và bánh mì 	switch to U.S. and back with the system shortcut

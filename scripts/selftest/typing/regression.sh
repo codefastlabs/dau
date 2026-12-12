@@ -1,0 +1,363 @@
+#!/bin/zsh
+# Types the Vietnamese scenarios of regression-cases.tsv into real apps with the installed Dấu build
+# and checks the text each app holds at the end (one run.sh call per app, case and run).
+# Side effects: builds, takes the screen, changes input source, changes user settings, kills processes
+# (what run.sh does: a call to it per cell; webstorm and webstormterm: a WebStorm that was not
+# running is launched once before its first cell and quit normally after its last, then
+# webstorm-cleanup.sh removes the entries the self test left in its settings)
+#
+# Usage:
+#   scripts/selftest/typing/regression.sh [options]
+#   --apps "a b"      apps to type into, any app of run.sh (default: textedit safari chrome tiptap
+#                     vscodefile webstorm zed notes obsidian). A case whose apps column leaves an
+#                     app out, or whose keys use ↩ where run.sh refuses it, is skipped for it and
+#                     shown as such.
+#   --cases "id,id"   only these cases of regression-cases.tsv (default: all of them)
+#   --runs N          runs of every case in every app (default 1)
+#   --delay MS --jitter MS --word-pause MS
+#                     pauses of the key sender (default 80, 30, 250: close to everyday typing)
+#   --busy MS:PERIOD  safari chrome edge firefox only (run.sh --busy: the page blocks its main
+#                     thread MS ms every PERIOD ms); other apps are skipped with a note
+#   --source ID       control: type with this input source instead of Dấu (run.sh --source)
+#   --out DIR         evidence folder (default build/regression/<YYYYmmdd-HHMMSS>): environment.txt,
+#                     cells.tsv (start time and exit status of every cell) and, per cell,
+#                     <app>/<case>-<run>/ with run.sh's evidence (--save) and run.log
+#   --list            print the cases and the apps and send nothing
+#
+# regression-cases.tsv: one case per line, columns separated by one TAB: id, apps (all or a comma
+# list of run.sh app names), keys (run.sh --keys), expect (run.sh --expect, \n for a new line),
+# what. Lines that start with # are comments.
+#
+# Needs what run.sh needs (Accessibility, Dấu installed and enabled, Automation for Notes and
+# TextEdit, the apps). All cases of one app (every run) are typed before the next app, so an app
+# that fails is seen at that cell (scripts/CLAUDE.md). environment.txt is written before the first
+# cell: date, macOS, repo commit and state, the installed Dấu build, Dấu's typing settings (read
+# again after the last cell; a change is warned) and the version of each app.
+#
+# Per cell run.sh's exit status is read as: 0 pass; 1 wrong; 4 or 5 no result; 3 stopped on a guard
+# (no result, the next cell goes on); 2 not run (the whole suite stops).
+#
+# Exit status: 0 every cell passed; 1 a cell was wrong; 5 none wrong but some without a result;
+# 2 not run (a bad call, or run.sh could not run). The summary block (--- tóm tắt) has evidence,
+# pass, wrong, no_result, level, the installed build and, per wrong cell, the run.sh line that
+# runs it alone.
+set -uo pipefail
+
+SELF="${0:A}"
+ROOT="${SELF:h:h:h:h}"
+HERE="$ROOT/scripts/selftest/typing"
+source "$ROOT/scripts/lib/log.sh"
+source "$ROOT/scripts/lib/wait.sh"
+RUN="$HERE/run.sh"
+CASES_FILE="$HERE/regression-cases.tsv"
+DEFAULT_APPS=(textedit safari chrome tiptap vscodefile webstorm zed notes obsidian)
+# The apps run.sh accepts Return (↩) in, and its apps that take --busy.
+RETURN_APPS=(ghostty xterm vscodeterm vscodeswitch webstormterm safari chrome edge firefox vscode vscodefile cursor notes textedit mail sublime zed xcode obsidian tiptap webstorm)
+BUSY_APPS=(safari chrome edge firefox)
+SETTINGS_PLIST="$HOME/Library/Group Containers/M58DANM3ZP.com.codefastlabs.dau.shared/Library/Preferences/M58DANM3ZP.com.codefastlabs.dau.shared.plist"
+WS_BUNDLE_ID=com.jetbrains.WebStorm
+
+APPS=(); CASES=(); RUNS=1; DELAY=80; JITTER=30; WORD_PAUSE=250; BUSY=""; SOURCE_ID=""; OUT=""; LIST=0
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --apps) APPS=(${=${2:?--apps cần danh sách app}//,/ }); shift 2 ;;
+    --cases) CASES=(${(s:,:)${2:?--cases cần danh sách id}}); shift 2 ;;
+    --runs) RUNS="${2:?--runs cần số lượt}"; shift 2 ;;
+    --delay) DELAY="${2:?--delay cần số ms}"; shift 2 ;;
+    --jitter) JITTER="${2:?--jitter cần số ms}"; shift 2 ;;
+    --word-pause) WORD_PAUSE="${2:?--word-pause cần số ms}"; shift 2 ;;
+    --busy) BUSY="${2:?--busy cần MS:PERIOD}"; shift 2 ;;
+    --source) SOURCE_ID="${2:?--source cần ID nguồn}"; shift 2 ;;
+    --out) OUT="${2:?--out cần thư mục}"; shift 2 ;;
+    --list) LIST=1; shift ;;
+    -h|--help) log_usage "$SELF"; exit 0 ;;
+    *) log_die 2 "Tham số không hợp lệ: $1" ;;
+  esac
+done
+(( ${#APPS} )) || APPS=($DEFAULT_APPS)
+[[ "$RUNS" =~ ^[1-9][0-9]*$ ]] || log_die 2 "--runs phải là số nguyên dương"
+for v in DELAY JITTER WORD_PAUSE; do [[ "${(P)v}" =~ ^[0-9]+$ ]] || log_die 2 "--${(L)v//_/-} phải là số nguyên ms"; done
+[[ -z "$BUSY" || "$BUSY" =~ ^[0-9]+:[0-9]+$ ]] || log_die 2 "--busy phải có dạng MS:PERIOD, ví dụ 300:1000"
+[[ -f "$CASES_FILE" ]] || log_die 2 "Không thấy $CASES_FILE"
+[[ -x "$RUN" ]] || log_die 2 "Không thấy $RUN"
+
+# The apps run.sh accepts, read from its argument parser, so a typo stops here and not mid-suite.
+KNOWN_APPS=(${(s:|:)"$(sed -n 's/^ *\([a-z|]*\)) APPS+=("\$1"); shift ;;$/\1/p' "$RUN")"})
+(( ${#KNOWN_APPS} )) || log_die 2 "Không đọc được danh sách app từ $RUN"
+for app in $APPS; do
+  (( ${KNOWN_APPS[(Ie)$app]} )) || log_die 2 "App không có trong run.sh: $app"
+done
+
+# Cases: parallel arrays, in file order.
+CASE_ID=(); CASE_APPS=(); CASE_KEYS=(); CASE_EXPECT=(); CASE_WHAT=()
+NL=$'\n'
+while IFS=$'\t' read -r id apps keys expect what; do
+  [[ -z "$id" || "$id" == '#'* ]] && continue
+  [[ -n "$apps" && -n "$keys" && -n "$expect" ]] || log_die 2 "Dòng sai trong ${CASES_FILE:t}: $id (cần id, apps, keys, expect, what)"
+  CASE_ID+=("$id"); CASE_APPS+=("$apps"); CASE_KEYS+=("$keys")
+  CASE_EXPECT+=("${expect//\\n/$NL}"); CASE_WHAT+=("$what")
+done < "$CASES_FILE"
+(( ${#CASE_ID} )) || log_die 2 "${CASES_FILE:t} không có ca nào"
+for c in $CASES; do
+  (( ${CASE_ID[(Ie)$c]} )) || log_die 2 "Không có ca \"$c\" trong ${CASES_FILE:t}"
+done
+SELECTED=()   # indexes into CASE_*
+for (( i = 1; i <= ${#CASE_ID}; i++ )); do
+  (( ${#CASES} == 0 || ${CASES[(Ie)${CASE_ID[i]}]} )) && SELECTED+=($i)
+done
+
+if (( LIST )); then
+  print -r -- "Ca (${CASES_FILE:t}):"
+  for i in $SELECTED; do printf '  %-16s %-8s %s\n' "${CASE_ID[i]}" "${CASE_APPS[i]}" "${CASE_WHAT[i]}"; done
+  print -r -- "App: ${APPS[*]}"
+  exit 0
+fi
+
+[[ -n "$OUT" ]] || OUT="$ROOT/build/regression/$(date +%Y%m%d-%H%M%S)"
+mkdir -p "$OUT" || log_die 2 "Không tạo được thư mục $OUT"
+OUT="${OUT:A}"
+
+# --- environment --------------------------------------------------------------------
+settings_text() { # the typing settings JSON of Dấu, decoded
+  local raw
+  raw="$(plutil -extract settings raw -o - "$SETTINGS_PLIST" 2>/dev/null)" || { print -r -- "không đọc được khoá settings"; return; }
+  print -r -- "$raw" | base64 -D 2>/dev/null || print -r -- "$raw"
+}
+settings_mtime() { stat -f '%Sm' -t '%Y-%m-%d %H:%M:%S' "$SETTINGS_PLIST" 2>/dev/null || print -r -- "không có file"; }
+app_bundle_id() {
+  case "$1" in
+    safari) print com.apple.Safari ;; chrome|tiptap|xterm|gdocs|wordweb) print com.google.Chrome ;;
+    textedit) print com.apple.TextEdit ;; notes) print com.apple.Notes ;; mail) print com.apple.mail ;;
+    edge) print com.microsoft.edgemac ;; firefox) print org.mozilla.firefox ;;
+    vscode|vscodefile|vscodeterm|vscodeswitch) print com.microsoft.VSCode ;;
+    webstorm|webstormterm) print com.jetbrains.WebStorm ;; zed) print dev.zed.Zed ;;
+    obsidian) print md.obsidian ;; terminal) print com.apple.Terminal ;; sublime) print com.sublimetext.4 ;;
+    ghostty|ghosttyvim) print com.mitchellh.ghostty ;; xcode|xcodeswift) print com.apple.dt.Xcode ;;
+    notion) print notion.id ;; telegram) print ru.keepcoder.Telegram ;;
+  esac
+}
+app_version() { # app name of run.sh
+  local id app_path v
+  id="$(app_bundle_id "$1")"
+  [[ -n "$id" ]] || { print -r -- "không rõ"; return; }
+  app_path="$(mdfind "kMDItemCFBundleIdentifier == '$id'" 2>/dev/null | head -1)"
+  [[ -n "$app_path" ]] || { print -r -- "không thấy app"; return; }
+  v="$(defaults read "$app_path/Contents/Info" CFBundleShortVersionString 2>/dev/null)"
+  print -r -- "${v:-không đọc được} ($app_path)"
+}
+write_environment() {
+  local dirty versions app
+  dirty="$(git -C "$ROOT" status --porcelain 2>/dev/null | wc -l | tr -d ' ')"
+  versions="$(DAU_OUTPUT=agent "$ROOT/scripts/dev/dau-version.sh" 2>/dev/null | grep -E '^(installed|process):')"
+  {
+    print -r -- "date: $(date '+%Y-%m-%d %H:%M:%S %z')"
+    print -r -- "macos: $(sw_vers -productName) $(sw_vers -productVersion) ($(sw_vers -buildVersion))"
+    print -r -- "repo: $(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null) · $([[ "$dirty" == 0 ]] && print sạch || print "có $dirty file đổi")"
+    print -r -- "$versions"
+    print -r -- "settings file mtime: $(settings_mtime)"
+    print -r -- "settings: $(settings_text)"
+    print -r -- "options: apps=${APPS[*]} runs=$RUNS delay=$DELAY jitter=$JITTER word-pause=$WORD_PAUSE busy=${BUSY:-không} source=${SOURCE_ID:-Dấu}"
+    for app in $APPS; do
+      print -r -- "app $app: $(app_version "$app")"
+    done
+    (( ${APPS[(Ie)tiptap]} )) && print -r -- "app tiptap: TipTap 2.26.1"
+  } > "$OUT/environment.txt"
+  BUILD_LINE="$(print -r -- "$versions" | grep '^installed:' | head -1)"
+}
+
+# --- WebStorm -----------------------------------------------------------------------
+# A WebStorm that is not running is launched once for all its cells (run.sh would launch and quit it
+# per cell) and quit normally after the last one, then its settings are cleaned.
+ws_running() {
+  [[ "$(osascript -e "tell application \"System Events\" to count (processes whose bundle identifier is \"$WS_BUNDLE_ID\")" 2>/dev/null)" == [1-9]* ]]
+}
+ws_gone() { ! ws_running; }
+WS_USED=0; WS_LAUNCHED=0; WS_FINISHED=0; WS_LAST=0; WS_STARTED=0
+for app in $APPS; do [[ $app == (webstorm|webstormterm) ]] && WS_USED=1; done
+for (( i = 1; i <= ${#APPS}; i++ )); do [[ ${APPS[i]} == (webstorm|webstormterm) ]] && WS_LAST=$i; done
+ws_start() {
+  (( WS_USED && ! WS_STARTED )) || return 0
+  WS_STARTED=1
+  if ws_running; then
+    log_detail "WebStorm đang chạy: giữ nguyên; thoát nó rồi chạy webstorm-cleanup.sh sau lượt này"
+    return 0
+  fi
+  log_detail "mở WebStorm một lần cho mọi ô của nó"
+  open -b "$WS_BUNDLE_ID"
+  WS_LAUNCHED=1
+  if ! wait_until -i 1 60 ws_running; then log_warn "WebStorm chưa chạy sau 60 giây: run.sh sẽ tự mở nó"; return 0; fi
+  # Fixed: the IDE shows its first window after the process is up; nothing common to poll.
+  sleep 8
+}
+ws_finish() {
+  (( WS_STARTED && ! WS_FINISHED )) || return 0
+  WS_FINISHED=1
+  if (( WS_LAUNCHED )); then
+    osascript -e "tell application id \"$WS_BUNDLE_ID\" to quit" >/dev/null 2>&1
+    if wait_until -i 0.5 40 ws_gone; then
+      "$HERE/webstorm-cleanup.sh" || log_warn "webstorm-cleanup.sh báo lỗi: chạy lại tay sau khi xem thông báo"
+    else
+      log_warn "WebStorm chưa thoát sau 40 giây (có thể đang hỏi xác nhận): thoát tay (không Force Quit), rồi chạy scripts/selftest/typing/webstorm-cleanup.sh"
+    fi
+  elif ws_running; then
+    log_warn "WebStorm vẫn chạy: thoát nó rồi chạy scripts/selftest/typing/webstorm-cleanup.sh"
+  fi
+}
+trap 'ws_finish' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+
+# --- the cells ----------------------------------------------------------------------
+typeset -A CELL_N CELL_PASS CELL_WRONG CELL_NONE CELL_SKIP
+PASS=0; WRONG=0; NO_RESULT=0; SKIPPED=0
+WRONG_LINES=(); STOPPED_NOT_RUN=0; NOT_RUN_WHY=""
+CELLS_TSV="$OUT/cells.tsv"
+print -r -- "app	case	run	start	exit	result" > "$CELLS_TSV"
+
+case_applies() { # index app → status 0 when the case is typed into the app
+  local list="${CASE_APPS[$1]}"
+  [[ "$list" == all ]] || (( ${${(s:,:)list}[(Ie)$2]} ))
+}
+shown() { local t="${1%%[[:space:]]#}"; print -r -- "${t//$'\n'/\\n}"; }
+rerun_command() { # index app
+  local i=$1 cmd="scripts/selftest/typing/run.sh --delay $DELAY --jitter $JITTER --word-pause $WORD_PAUSE"
+  [[ -n "$BUSY" ]] && cmd+=" --busy $BUSY"
+  [[ -n "$SOURCE_ID" ]] && cmd+=" --source $SOURCE_ID"
+  cmd+=" --keys ${(qq)CASE_KEYS[i]} --expect ${(q+)CASE_EXPECT[i]} $2"
+  print -r -- "$cmd"
+}
+
+run_cell() { # index app run → sets CELL_RESULT: pass|wrong|none|stopped|notrun
+  local i=$1 app=$2 n=$3 dir st got
+  local -a args
+  dir="$OUT/$app/${CASE_ID[i]}-$n"
+  mkdir -p "$dir"
+  args=(--delay "$DELAY" --jitter "$JITTER" --word-pause "$WORD_PAUSE" --save "$dir" --keys "${CASE_KEYS[i]}" --expect "${CASE_EXPECT[i]}")
+  [[ -n "$BUSY" ]] && args+=(--busy "$BUSY")
+  [[ -n "$SOURCE_ID" ]] && args+=(--source "$SOURCE_ID")
+  CELL_START="$(date '+%H:%M:%S')"
+  "$RUN" "${args[@]}" "$app" > "$dir/run.log" 2>&1
+  st=$?
+  CELL_EXIT=$st
+  case $st in
+    0) CELL_RESULT=pass ;;
+    1) CELL_RESULT=wrong ;;
+    4|5) CELL_RESULT=none ;;
+    3) CELL_RESULT=stopped ;;
+    *) CELL_RESULT=notrun ;;
+  esac
+  CELL_TEXT=""
+  [[ -r "$dir/$app.txt" ]] && CELL_TEXT="$(<"$dir/$app.txt")"
+}
+
+write_environment
+SETTINGS_BEFORE="$(settings_text)|$(settings_mtime)"
+log_step "Hồi quy gõ: ${#SELECTED} ca × ${#APPS} app × $RUNS lượt (${APPS[*]})"
+log_detail "nhịp gõ: nghỉ $DELAY ms ±$JITTER, sau mỗi dấu cách thêm $WORD_PAUSE ms${BUSY:+; trang bận $BUSY}${SOURCE_ID:+; nguồn đối chứng $SOURCE_ID}"
+log_detail "bằng chứng: $OUT"
+
+APP_INDEX=0
+for app in $APPS; do
+  (( APP_INDEX++ ))
+  (( STOPPED_NOT_RUN )) && break
+  if [[ -n "$BUSY" ]] && (( ! ${BUSY_APPS[(Ie)$app]} )); then
+    log_detail "$app: bỏ qua, --busy chỉ dùng với ${BUSY_APPS[*]}"
+    for i in $SELECTED; do CELL_SKIP["$app|${CASE_ID[i]}"]=1; (( SKIPPED++ )); done
+    continue
+  fi
+  [[ $app == (webstorm|webstormterm) ]] && ws_start
+  for i in $SELECTED; do
+    id="${CASE_ID[i]}"; key="$app|$id"
+    if ! case_applies $i $app; then
+      CELL_SKIP[$key]=1; (( SKIPPED++ ))
+      print -r -- "– $app  $id  (không áp dụng cho app này)"
+      continue
+    fi
+    if [[ "${CASE_KEYS[i]}" == *(↩|'{return}')* ]] && ! (( ${RETURN_APPS[(Ie)$app]} )); then
+      CELL_SKIP[$key]=1; (( SKIPPED++ ))
+      print -r -- "– $app  $id  (run.sh không nhận ↩ ở app này)"
+      continue
+    fi
+    for (( n = 1; n <= RUNS; n++ )); do
+      run_cell $i $app $n
+      CELL_N[$key]=$(( ${CELL_N[$key]:-0} + 1 ))
+      print -r -- "$app	$id	$n	$CELL_START	$CELL_EXIT	$CELL_RESULT" >> "$CELLS_TSV"
+      case $CELL_RESULT in
+        pass)
+          CELL_PASS[$key]=$(( ${CELL_PASS[$key]:-0} + 1 )); (( PASS++ ))
+          print -r -- "✓ $app  $id  #$n  $CELL_START" ;;
+        wrong)
+          CELL_WRONG[$key]=$(( ${CELL_WRONG[$key]:-0} + 1 )); (( WRONG++ ))
+          print -r -- "✗ $app  $id  #$n  $CELL_START  đọc lại: \"$(shown "$CELL_TEXT")\"  mong đợi: \"$(shown "${CASE_EXPECT[i]}")\""
+          WRONG_LINES+=("$app $id #$n: $(rerun_command $i $app)") ;;
+        none|stopped)
+          CELL_NONE[$key]=$(( ${CELL_NONE[$key]:-0} + 1 )); (( NO_RESULT++ ))
+          print -r -- "– $app  $id  #$n  $CELL_START  không có kết quả (run.sh thoát $CELL_EXIT; xem $OUT/$app/$id-$n/run.log)" ;;
+        notrun)
+          CELL_NONE[$key]=$(( ${CELL_NONE[$key]:-0} + 1 )); (( NO_RESULT++ ))
+          STOPPED_NOT_RUN=1
+          if (( CELL_EXIT >= 128 )); then NOT_RUN_WHY="bị ngắt giữa $app/$id (run.sh thoát $CELL_EXIT)"; else NOT_RUN_WHY="run.sh không chạy được $app/$id (thoát $CELL_EXIT, xem $OUT/$app/$id-$n/run.log)"; fi
+          print -r -- "– $app  $id  #$n  $CELL_START  chưa chạy: $NOT_RUN_WHY"
+          break ;;
+      esac
+    done
+    (( STOPPED_NOT_RUN )) && break
+  done
+  (( APP_INDEX == WS_LAST )) && ws_finish
+done
+ws_finish
+
+# --- report -------------------------------------------------------------------------
+SETTINGS_AFTER="$(settings_text)|$(settings_mtime)"
+if [[ "$SETTINGS_AFTER" != "$SETTINGS_BEFORE" ]]; then
+  log_warn "Cài đặt gõ của Dấu đã đổi trong lượt chạy (settings hoặc giờ ghi file): kết quả có thể lẫn hai chế độ gõ"
+  print -r -- "settings after: ĐÃ ĐỔI: $(settings_text) · mtime $(settings_mtime)" >> "$OUT/environment.txt"
+else
+  print -r -- "settings after: không đổi" >> "$OUT/environment.txt"
+fi
+
+cell_text() { # app case
+  local key="$1|$2" n=${CELL_N[$1|$2]:-0} s
+  if (( ${CELL_SKIP[$key]:-0} )); then print -r -- "skip"; return; fi
+  (( n )) || { print -r -- "·"; return; }
+  s="${CELL_PASS[$key]:-0}/$n"
+  (( ${CELL_WRONG[$key]:-0} )) && s+="✗"
+  (( ${CELL_NONE[$key]:-0} )) && s+="–"
+  print -r -- "$s"
+}
+print -r -- ""
+print -r -- "Ma trận (đạt/số lượt; ✗ có ô sai, – có ô không có kết quả, skip không áp dụng, · chưa chạy):"
+printf "%16s" ""
+for app in $APPS; do print -rn -- "${(r:12:)app}"; done
+printf '\n'
+for i in $SELECTED; do
+  print -rn -- "${(r:16:)${CASE_ID[i]}}"
+  for app in $APPS; do print -rn -- "${(r:12:)$(cell_text $app ${CASE_ID[i]})}"; done
+  printf '\n'
+done
+print -r -- ""
+
+LEVEL="tích hợp trên app thật"
+[[ -z "$BUSY" ]] || LEVEL+=" · trang bận $BUSY"
+log_facts "evidence: $OUT" "pass: $PASS" "wrong: $WRONG" "no_result: $NO_RESULT" "skipped: $SKIPPED" \
+  "level: $LEVEL" "${BUILD_LINE:-installed: không đọc được}" "environment: $OUT/environment.txt" "$WRONG_LINES[@]"
+if (( ! ${DAU_LOG_AGENT:-0} )); then
+  for l in $WRONG_LINES; do log_detail "chạy lại ô sai: $l"; done
+fi
+
+if (( STOPPED_NOT_RUN )); then
+  log_error "Không chạy được: $NOT_RUN_WHY (mã thoát 2)"
+  log_done "$PASS đạt, $WRONG sai, $NO_RESULT không có kết quả; dừng giữa chừng"
+  exit 2
+elif (( WRONG )); then
+  log_error "Có ô sai (mã thoát 1)"
+  log_done "$PASS đạt, $WRONG sai, $NO_RESULT không có kết quả"
+  exit 1
+elif (( NO_RESULT )); then
+  log_warn "Không ô nào sai nhưng $NO_RESULT ô không có kết quả (mã thoát 5)"
+  log_done "$PASS đạt, $WRONG sai, $NO_RESULT không có kết quả"
+  exit 5
+fi
+log_ok "Mọi ô đạt"
+log_done "$PASS ô đạt"
+exit 0
