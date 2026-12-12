@@ -1,23 +1,23 @@
 {
   "engineTests": {
     "cases": 1069,
-    "commit": "9aaab51",
-    "date": "2026-12-10"
+    "commit": "172ff4c",
+    "date": "2026-12-12"
   },
   "heavyLoad": {
-    "sparkleVersion": "9800",
+    "sparkleVersion": "10160",
     "apps": [
       "Safari",
       "Chrome",
       "VS Code"
     ],
-    "p99Ms": 3.15,
+    "p99Ms": 7.03,
     "p99Build": "Debug",
     "rssMB": 67,
     "rssBuild": "Debug",
     "machine": "M3 Max",
     "macOS": "27.2.1",
-    "date": "2026-12-10",
-    "commit": "9aaab51"
+    "date": "2026-12-12",
+    "commit": "172ff4c"
   }
 }
