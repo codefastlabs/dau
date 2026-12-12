@@ -333,6 +333,37 @@ struct LateBackspaceMarkTests {
         #expect(s.last.typedWordReadProof?.proof?.text == nil)
     }
 
+    /// Chrome, busy page, 80 ± 30 ms (`docs/internal/Compatibility.md` 5.2): after ⌘Z ⌘⇧Z no
+    /// caret is followed, and at "s" the page answers two keys behind, after " q". Without an
+    /// anchor the answer stands and "q" becomes "á" ("áua").
+    @Test("busy page, ⌘Z ⌘⇧Z, then a word answered two keys behind: anchored at the space, proved late — quá")
+    func lateAfterUndoRedo() {
+        var s = LateSession()
+        s.type("Hoom nay trowif ddepj")
+        s.key(.ignore)
+        s.key(.ignore)
+        s.type(" qua")
+        s.type("s", answeredFrom: "Hôm nay trời đẹp q")
+        #expect(s.last.kind == .late)
+        s.type(" ")
+        #expect(s.appText == "Hôm nay trời đẹp quá ")
+        #expect(s.overCalls == 0)
+    }
+
+    /// ⌘Z that shortens the text, the space after it answered from before ⌘Z: the anchor is
+    /// off by the units ⌘Z removed, and the word after it is read again as on a mismatch.
+    @Test("undo that shortens the text, the space answered from before it: the word after it comes out right")
+    func spaceAnsweredBeforeUndo() {
+        var s = LateSession()
+        s.type("Hoom nay ddepj")
+        s.key(.ignore)
+        s.appEdit("Hôm nay đ")  // the app's undo of the last replacement
+        s.type(" ", answeredFrom: "Hôm nay đẹp")
+        s.type("quas ")
+        #expect(s.appText == "Hôm nay đ quá ")
+        #expect(s.overCalls == 0)
+    }
+
     /// ⌘A the input method never sees (Chrome's address bar), then the same word typed again:
     /// the app's text is the retyped word alone, which the edits since the last answer on
     /// time would also explain. Re-read, not taken for late (D11).

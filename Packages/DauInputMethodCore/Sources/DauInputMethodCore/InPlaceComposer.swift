@@ -86,6 +86,8 @@ public struct InPlaceComposer {
     private var overtypeNotApplied: KeyNotApplied?
     /// The previous key moved the caret or the selection and went to the app (`KeyRoute.move`).
     private var moveNotApplied: KeyNotApplied?
+    /// A shortcut went to the app and no answer anchored the caret since (`prepareToTypeAtCaret`).
+    private var shortcutSinceAnswer = false
     /// Set for the current key's first `selectedRange` (`askSelection`): a key the app may
     /// not have applied yet.
     private var armedBackspaceWait: KeyNotApplied?
@@ -315,6 +317,7 @@ public struct InPlaceComposer {
         caretBeforeLastDeletion = nil  // the click came between the ⌫ and the next key
         overtypeNotApplied = nil
         moveNotApplied = nil
+        shortcutSinceAnswer = false
     }
 
     /// New activation (or another client): the client may give text again.
@@ -325,6 +328,7 @@ public struct InPlaceComposer {
         caretBeforeLastDeletion = nil
         overtypeNotApplied = nil
         moveNotApplied = nil
+        shortcutSinceAnswer = false
         answersStillWhileWaiting = false
         field = FieldReplacement()
     }
@@ -412,6 +416,7 @@ public struct InPlaceComposer {
         case .ignore:
             // D4: shortcuts, Esc only reset; nothing is restored.
             reset(engine: &engine)
+            shortcutSinceAnswer = true
             return Outcome(kind: .reset)
         case .move:
             // D4, as `ignore`. The app may apply the key after this composer's next call.
@@ -822,6 +827,7 @@ public struct InPlaceComposer {
         let afterBackspace = armedBackspaceWait != nil
         #endif
         let answer = answerForRead(askSelection(client: client), client: client)
+        shortcutSinceAnswer = false
         let selection = answer.selection
         if !answer.staleInBurst, selection.length == 0, selection.location != NSNotFound, selection.location >= 0 {
             tracker.anchor(at: selection.location)
@@ -1406,22 +1412,28 @@ public struct InPlaceComposer {
     /// Inserts a character the engine leaves as typed at the caret (N3, "Vì sao Dấu tự chèn
     /// ký tự"); whether the key is consumed. The caller records the edit in `tracker`.
     private mutating func typeCharacter(_ scalar: Unicode.Scalar, client: some InPlaceClient) -> Bool {
-        waitForBackspace(client: client)
+        prepareToTypeAtCaret(client: client)
         client.insertText(String(Character(scalar)), replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
         return true
     }
 
-    /// Text typed at the caret asks nothing, but when armed it asks one `selectedRange` and
-    /// waits as `askSelection` does: a ⌫ still queued in WebKit behind it would delete the
-    /// text instead. Not armed: no call (N3).
-    private mutating func waitForBackspace(client: some InPlaceClient) {
-        guard armedBackspaceWait != nil else { return }
-        _ = askSelection(client: client)
+    /// Text typed at the caret asks nothing (N3) but in two cases, with one `selectedRange`.
+    /// When armed it waits as `askSelection` does: a ⌫ still queued in WebKit behind it would
+    /// delete the text instead. After a shortcut with no caret followed, in a client that gives
+    /// positions (D18), the answer anchors the caret (D11 "Sau phím tắt").
+    private mutating func prepareToTypeAtCaret(client: some InPlaceClient) {
+        let anchors = shortcutSinceAnswer && tracker.followed.caret == nil && !readUnavailable
+        guard armedBackspaceWait != nil || anchors else { return }
+        let answer = askSelection(client: client)
+        guard anchors else { return }
+        shortcutSinceAnswer = false
+        guard answer.length == 0, answer.location != NSNotFound, answer.location >= 0 else { return }
+        tracker.anchor(at: answer.location)
     }
 
     /// Inserts at the current selection without asking where it is (deleteCount 0).
     private mutating func insertAtCursor(_ insert: TextBuffer, client: some InPlaceClient) {
-        waitForBackspace(client: client)
+        prepareToTypeAtCaret(client: client)
         let text = insert.description
         client.insertText(text, replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
         tracker.didInsertAtCursor(text)

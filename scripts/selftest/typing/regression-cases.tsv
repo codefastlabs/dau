@@ -5,6 +5,8 @@ change-mark	all	Mej naaus chaofs ngon, cacs banj khen maxi 	Mẹ nấu cháo ngo
 delete	all	Chucs mungf⌫⌫⌫uwngf sinh nhaatj{opt+delete}nhaajt vui ver 	Chúc mừng sinh nhật vui vẻ 	Delete inside a word, Option+Delete a whole word, retype
 return	all	Hoom nay vui lawms↩Chucs muwngf 	Hôm nay vui lắm\nChúc mừng 	Return between two lines
 undo-redo	all	Hoom nay trowif ddepj{cmd+z}{cmd+shift+z} quas 	Hôm nay trời đẹp quá 	undo then redo, then keep typing
+undo-type	safari,chrome	Hoom nay ddepj{cmd+z} quas 	Hôm nay đ quá 	undo, then keep typing (the expect is what the app's undo leaves when idle: the last replacement)
+undo-type-run	textedit,tiptap	Hoom nay ddepj{cmd+z} quas 	 quá 	undo, then keep typing (the expect is what the app's undo leaves when idle: the whole typing run)
 add-mark-later	all	Chungs tooi hoc ⌫j tieeng ⌫s Anh 	Chúng tôi học tiếng Anh 	add a mark to a typed word after Delete (D20)
 arrow-edit	all	Tooi yeeu Ha Nooij←←←←f	Tôi yêu Hà Nội	move the caret back into a typed word and add a mark (D20)
 select-word	all	Banj thaatj gioir⇱tuyeetj 	Bạn thật tuyệt 	select the word before the caret and overtype
