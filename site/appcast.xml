@@ -7,6 +7,48 @@
         <language>vi</language>
         <item>
             <title>0.1.0</title>
+            <pubDate>Sat, 12 Dec 2026 01:06:08 +0000</pubDate>
+            <sparkle:channel>beta</sparkle:channel>
+            <sparkle:version>10150</sparkle:version>
+            <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<h3>Có gì mới</h3>
+<ul>
+<li>Dấu không còn thoát đột ngột khi đóng cửa sổ Cài đặt lúc con trỏ đang ở ô tìm của trang Ứng dụng.</li>
+<li>Nút "Báo lỗi…" ở trang Cập nhật &amp; hỗ trợ nay mở cửa sổ "Báo ứng dụng gõ lỗi" riêng. Cửa sổ giữ bản nháp khi bạn mở GitHub hay đóng cửa sổ Cài đặt, và báo lỗi quá dài cho GitHub thì Dấu sao chép vào clipboard để bạn dán.</li>
+<li>Báo lỗi có thể kèm nhật ký lỗi của Dấu và các lần bộ gõ thoát đột ngột trong 7 ngày qua. Mỗi phần có ô chọn riêng, và báo lỗi chỉ có những gì hiện trong cửa sổ.</li>
+<li>Thẻ quy tắc riêng ở trang Ứng dụng nay có nút + và − ở đáy như Cài đặt hệ thống, và bấm vào một quy tắc thì chọn quy tắc đó.</li>
+</ul>
+<h3>Giới hạn đã biết</h3>
+<ul>
+<li>Trong Terminal, phím cách nhau dưới 30 ms có thể ra sai khi Dấu thay chữ tại chỗ (Telex của Apple cũng vậy), còn gạch chân khi gõ, cách Dấu đề xuất cho Terminal trong Cài đặt › Ứng dụng, thì gõ đúng.</li>
+<li>Terminal không chuyển ⌫, ⌃W và ⌃U cho bộ gõ, nên sau các phím này phím gõ tiếp có thể tính trên chữ đã xoá ("tooi", ⌫, "s" ra "tôs" thay cho "tố") và Dấu không thêm dấu được cho từ đã gõ.</li>
+<li>Trong terminal tích hợp của VS Code và WebStorm, chữ thay tại chỗ ra sai vì terminal đó bỏ qua chữ Dấu thay; trình soạn thảo của hai ứng dụng này thì gõ đúng.</li>
+<li>Trong Google Docs (Chrome và Safari), chữ gõ liền có thể ra sai dấu ("minhf" thay cho "mình") và Dấu không thêm dấu được cho từ đã gõ, vì Google Docs chỉ cho bộ gõ thấy một ký tự trước con trỏ. Trong Chrome, bật Gạch chân khi gõ ở Cài đặt › Ứng dụng thì chữ gõ liền đúng, nhưng quy tắc này áp cho mọi trang trong Chrome.</li>
+<li>Ghostty không nhận chữ thay tại chỗ, nên Dấu đề xuất bật Gạch chân khi gõ trong Ghostty ở Cài đặt › Ứng dụng.</li>
+<li>Trong Ghostty, phím Return gõ ngay sau một từ đang gạch chân bị mất do lỗi của chính Ghostty, Telex của Apple cũng gặp lỗi này.</li>
+</ul>
+<h3>What's new</h3>
+<ul>
+<li>Dấu no longer quits unexpectedly when you close the Settings window while the cursor is in the search field of the Apps page.</li>
+<li>The "Report a Problem…" button on the Updates &amp; Support page now opens its own "Report a Typing Problem" window. The window keeps your draft when you open GitHub or close Settings, and when a report is too long for GitHub, Dấu copies it to the clipboard for you to paste.</li>
+<li>A report can include Dấu's error log and the times the input method quit unexpectedly in the last 7 days. Each part has its own checkbox, and the report holds only what the window shows.</li>
+<li>The custom rules card on the Apps page now ends in + and − buttons like System Settings, and clicking a rule selects it.</li>
+</ul>
+<h3>Known limits</h3>
+<ul>
+<li>In Terminal, keys less than 30 ms apart can come out wrong when Dấu replaces text in place (Apple's Telex too), while underlining while typing, which Dấu suggests for Terminal in Settings › Apps, types them right.</li>
+<li>Terminal does not pass Delete (⌫), Control-W or Control-U to the input method, so after these keys the next key can apply to the deleted letters ("tooi", Delete, "s" gives "tôs" instead of "tố") and Dấu cannot add marks to a word already typed.</li>
+<li>In the built-in terminal of VS Code and WebStorm, text replaced in place comes out wrong because that terminal ignores what Dấu replaces; the editors of both apps type right.</li>
+<li>In Google Docs (Chrome and Safari), words typed in one go can get wrong marks ("minhf" instead of "mình") and Dấu cannot add marks to a word already typed, because Google Docs shows the input method only one character before the cursor. In Chrome, turning on Underline while typing in Settings › Apps types those words right, but the rule applies to every page in Chrome.</li>
+<li>Ghostty does not take text replaced in place, so Dấu suggests turning on Underline while typing in Ghostty in Settings › Apps.</li>
+<li>In Ghostty, Return typed right after an underlined word is lost because of a bug in Ghostty that Apple's Telex also hits.</li>
+</ul>
+]]></description>
+            <enclosure url="https://github.com/codefastlabs/dau/releases/download/v0.1.0-beta.5/dau-0.1.0-beta.5.dmg" length="6157563" type="application/octet-stream" sparkle:edSignature="SCfrR2JtZ6NhnHIQzl1ZV0YvZyrRf0pi2kxB//HxQa8QKL5ik0CA4I0doJ65vBPjkSErjemmhAHZp5hsvx42Dw=="/>
+        </item>
+        <item>
+            <title>0.1.0</title>
             <pubDate>Thu, 10 Dec 2026 16:31:09 +0000</pubDate>
             <sparkle:channel>beta</sparkle:channel>
             <sparkle:version>9800</sparkle:version>
@@ -97,15 +139,6 @@
             <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
             <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
             <enclosure url="https://github.com/codefastlabs/dau/releases/download/v0.1.0-beta.3/dau-0.1.0-beta.3.dmg" length="5956243" type="application/octet-stream" sparkle:edSignature="HmsSqgLcRJKlcNTe38O5rMnC/AL7PE0r45l8veD0FKZHSLAtMzWn2oQ9yklWKpC2OtJnmih1mfwQ/Xk/890pCg=="/>
-        </item>
-        <item>
-            <title>0.1.0</title>
-            <pubDate>Mon, 30 Nov 2026 23:56:44 +0000</pubDate>
-            <sparkle:channel>beta</sparkle:channel>
-            <sparkle:version>8290</sparkle:version>
-            <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <enclosure url="https://github.com/codefastlabs/dau/releases/download/v0.1.0-beta.2/Dau-0.1.0-beta.2.dmg" length="5930197" type="application/octet-stream" sparkle:edSignature="oepEOGaDFPagD6XRhiFwO50dgo2ce1ygnaysJVwxm5k4DooXdVyRHZcndumLVJs9BSkJ/hoLw5E0ty1IDp0bAQ=="/>
         </item>
     </channel>
 </rss>
