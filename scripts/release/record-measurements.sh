@@ -1,0 +1,135 @@
+#!/bin/zsh
+# Writes the heavy load numbers of a selftest/load/heavy.sh run into site/src/data/measurements.json.
+# Side effects: writes repo files (the heavyLoad object of site/src/data/measurements.json, or --output)
+# Called by `heavy.sh --record TAG`; run it by hand on an evidence directory the same way.
+#
+# Usage:
+#   scripts/release/record-measurements.sh --evidence DIR --tag vX.Y.Z-beta.N [--output PATH]
+#     --evidence  a heavy.sh evidence directory (build/load/heavy-YYYYMMDD-HHMMSS): summary.tsv,
+#                 stats.tsv and input-method-commit.txt.
+#     --tag       the release tag the numbers are for (heavyLoad.tag, which check-measurements.sh compares).
+#     --output    the JSON file to update (default site/src/data/measurements.json). Only its
+#                 heavyLoad object is replaced; engineTests stays as it is.
+# It refuses to write (exit 1) unless the run satisfies D42: no cell with a wrong text or without
+# a result, every Dấu replace_p50_us at most 3000 and replace_p99_us at most 20000 (a missing
+# value counts as a failure), the input method's highest RSS at most 96000 KB, and the commit
+# of the measured input method known (7 hex characters; a trailing "+" means the build had
+# uncommitted changes, so the numbers belong to no commit).
+# Exit status: 0 written; 1 refused or unreadable evidence; 2 bad usage.
+
+set -uo pipefail
+source "${${(%):-%x}:A:h:h}/lib/log.sh"
+DAU_ROOT=${${(%):-%x}:A:h:h:h}
+
+P50_LIMIT_US=3000   # D42
+P99_LIMIT_US=20000  # D42
+RSS_LIMIT_KB=96000  # D42
+
+evidence="" tag="" output=$DAU_ROOT/site/src/data/measurements.json
+while (( $# )); do
+  case $1 in
+    --evidence) evidence=${2-}; shift 2 || log_die 2 "--evidence cần một giá trị" ;;
+    --tag)      tag=${2-}; shift 2 || log_die 2 "--tag cần một giá trị" ;;
+    --output)   output=${2-}; shift 2 || log_die 2 "--output cần một giá trị" ;;
+    -h|--help)  log_usage "${(%):-%x}"; exit 0 ;;
+    *)          log_die 2 "Tuỳ chọn lạ: $1" ;;
+  esac
+done
+[[ -n $evidence ]] || log_die 2 "Cần --evidence."
+[[ $tag == v<->.<->.<-> || $tag == v<->.<->.<->-beta.<-> ]] || log_die 2 "Cần --tag vX.Y.Z[-beta.N]; nhận '${tag}'."
+command -v jq >/dev/null || log_die 1 "Cần jq."
+
+evidence=${evidence:A}
+summary=$evidence/summary.tsv stats=$evidence/stats.tsv commit_file=$evidence/input-method-commit.txt
+for f in $summary $stats; do [[ -f $f ]] || log_die 1 "Thư mục bằng chứng thiếu ${f:t}: $evidence"; done
+[[ -f $output ]] || log_die 1 "Không thấy $output."
+jq -e 'type == "object"' "$output" >/dev/null 2>&1 || log_die 1 "$output không phải JSON object hợp lệ."
+
+log_step "Ghi số đo của $tag từ ${evidence:t}"
+refusals=()
+
+# Commit of the measured input method.
+commit=""
+if [[ ! -f $commit_file ]]; then
+  refusals+=("thiếu input-method-commit.txt: không biết số đo thuộc commit nào")
+else
+  commit=${$(<"$commit_file")//[[:space:]]/}
+  [[ $commit =~ ^[0-9a-f]{7}$ ]] \
+    || { refusals+=("input-method-commit.txt ghi '${commit}': cần đúng 7 ký tự hex, không có '+' (bộ gõ đã build từ mã chưa commit thì số đo không thuộc commit nào)"); commit=""; }
+fi
+
+# D42: texts. A Dấu cell is 0 or 1; Apple Telex is ref or 1; 0 and none are never accepted.
+bad_cells=("${(@f)$(awk -F'\t' 'NR > 1 && ($5 == "0" || $5 == "none") { print "nhóm " $1 ", " $2 ", " $3 ", " $4 ": text_ok " $5 }' "$summary")}")
+bad_cells=(${bad_cells:#})
+for c in $bad_cells; do refusals+=("chữ gõ ra không đạt ($c)"); done
+
+# D42: per-key times of the Dấu cells.
+dau_rows=$(awk -F'\t' 'NR > 1 && $2 == "dau"' "$summary")
+[[ -n $dau_rows ]] || refusals+=("summary.tsv không có dòng nào của Dấu")
+over=("${(@f)$(awk -F'\t' -v p50="$P50_LIMIT_US" -v p99="$P99_LIMIT_US" '
+  NR > 1 && $2 == "dau" {
+    cell = "nhóm " $1 ", " $3 ", " $4
+    if ($12 !~ /^[0-9.]+$/) print cell ": replace_p50_us không đọc được (" $12 ")"
+    else if ($12 + 0 > p50) print cell ": replace_p50_us " $12 " > " p50
+    if ($13 !~ /^[0-9.]+$/) print cell ": replace_p99_us không đọc được (" $13 ")"
+    else if ($13 + 0 > p99) print cell ": replace_p99_us " $13 " > " p99
+  }' "$summary")}")
+over=(${over:#})
+for c in $over; do refusals+=("vượt ngưỡng D42 ($c)"); done
+
+# D42: memory of the input method process.
+max_rss_kb=$(awk -F'\t' 'NR > 1 && $5 ~ /^[0-9]+$/ && $5 + 0 > m { m = $5 + 0 } END { if (m) print m }' "$stats")
+if [[ -z $max_rss_kb ]]; then
+  refusals+=("stats.tsv không có số RSS nào của bộ gõ")
+elif (( max_rss_kb > RSS_LIMIT_KB )); then
+  refusals+=("RSS cao nhất $max_rss_kb KB vượt ngưỡng D42 $RSS_LIMIT_KB KB")
+fi
+
+# Apps of the Dấu cells, in first-seen order.
+apps=()
+for key in ${(f)"$(awk -F'\t' 'NR > 1 && $2 == "dau" && !($4 in seen) { seen[$4] = 1; print $4 }' "$summary")"}; do
+  case $key in
+    safari)     apps+=(Safari) ;;
+    chrome)     apps+=(Chrome) ;;
+    vscodefile) apps+=("VS Code") ;;
+    *)          refusals+=("app '$key' trong summary.tsv chưa có tên hiển thị (thêm vào record-measurements.sh)") ;;
+  esac
+done
+
+# Date from the directory name heavy-YYYYMMDD-HHMMSS.
+date_iso=""
+if [[ ${evidence:t} =~ ^heavy-([0-9]{4})([0-9]{2})([0-9]{2})-[0-9]{6}$ ]]; then
+  date_iso="${match[1]}-${match[2]}-${match[3]}"
+else
+  refusals+=("tên thư mục ${evidence:t} không có dạng heavy-YYYYMMDD-HHMMSS: không biết ngày đo")
+fi
+
+if (( ${#refusals} )); then
+  log_error "Không ghi số đo: lần chạy không đạt D42 hay thiếu bằng chứng (${#refusals} lý do)" "${(@)refusals}"
+  log_facts "written: no" "refusals: ${#refusals}" "evidence: $evidence"
+  log_done "Từ chối ghi số đo"
+  exit 1
+fi
+
+p99_ms=$(awk -F'\t' 'NR > 1 && $2 == "dau" && $13 + 0 > m { m = $13 + 0 } END { printf "%.2f", m / 1000 }' "$summary")
+rss_mb=$(( max_rss_kb / 1000 ))
+machine=$(sysctl -n machdep.cpu.brand_string) || log_die 1 "Không đọc được tên chip."
+machine=${machine#Apple }
+macos=$(sw_vers -productVersion) || log_die 1 "Không đọc được phiên bản macOS."
+
+tmp=$(mktemp "${${TMPDIR:-/tmp}%/}/dau-measurements.XXXXXX")
+trap 'command rm -f "$tmp"' EXIT
+jq --arg tag "$tag" --argjson apps "$(printf '%s\n' "${apps[@]}" | jq -R . | jq -s .)" \
+  --argjson p99 "$p99_ms" --argjson rss "$rss_mb" --arg machine "$machine" --arg macos "$macos" \
+  --arg date "$date_iso" --arg commit "$commit" '
+  .heavyLoad = {
+    tag: $tag, apps: $apps, p99Ms: $p99, p99Build: "Debug", rssMB: $rss, rssBuild: "Debug",
+    machine: $machine, macOS: $macos, date: $date, commit: $commit
+  }' "$output" > "$tmp" || log_die 1 "jq không ghi được heavyLoad."
+cat "$tmp" > "$output"
+log_ok "Đã ghi heavyLoad vào $output"
+
+log_facts "written: $output" "tag: $tag" "apps: ${(j:, :)apps}" "p99Ms: $p99_ms" "rssMB: $rss_mb" \
+  "machine: $machine" "macOS: $macos" "date: $date_iso" "commit: $commit" \
+  "next: kiểm chứng bằng scripts/release/check-measurements.sh --tag $tag, rồi commit file này cùng mã đã đo"
+log_done "Đã ghi số đo của $tag"

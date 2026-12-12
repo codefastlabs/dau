@@ -38,6 +38,17 @@ test("the version may sit on the enclosure", () => {
   );
 });
 
+test("the tag comes from the download URL, undefined when the URL has none", () => {
+  const xml = feed(
+    '<item><sparkle:version>7</sparkle:version><enclosure url="https://github.com/o/r/releases/download/v0.1.0-beta.2/dau-0.1.0-beta.2.dmg" length="1"/></item>',
+    '<item><sparkle:version>8</sparkle:version><enclosure url="https://example.com/8.dmg" length="1"/></item>',
+  );
+  assert.deepEqual(
+    parseAppcast(xml).map((entry) => entry.tag),
+    ["v0.1.0-beta.2", undefined],
+  );
+});
+
 test("the beta number comes from the tag in the download URL", () => {
   const xml = feed(
     '<item><sparkle:version>7</sparkle:version><enclosure url="https://github.com/o/r/releases/download/v0.1.0-beta.2/dau-0.1.0-beta.2.dmg" length="1"/></item>',

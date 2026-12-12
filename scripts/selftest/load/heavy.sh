@@ -1,10 +1,13 @@
 #!/bin/zsh
 # Types one text into real apps while the whole Mac is under CPU and memory load, and when it is not.
-# Side effects: unless --dry-run: builds, takes the screen, changes input source, changes user settings
+# Side effects: unless --dry-run: builds, takes the screen, changes input source, changes user settings; with --record: also writes repo files
 #
-# Usage: scripts/selftest/load/heavy.sh [--delay MS] [--dry-run]
-#   --delay MS   pause between keys (default 50, 20 keys a second)
-#   --dry-run    print the plan and the estimated duration, run nothing
+# Usage: scripts/selftest/load/heavy.sh [--delay MS] [--record TAG] [--dry-run]
+#   --delay MS    pause between keys (default 50, 20 keys a second)
+#   --record TAG  after a run that ended with status 0, write the numbers into
+#                 site/src/data/measurements.json for the release tag TAG
+#                 (scripts/release/record-measurements.sh, which refuses a run that breaks D42)
+#   --dry-run     print the plan and the estimated duration, run nothing
 #
 # The question: when the Mac itself is busy (every core taken, memory under pressure),
 # does Dấu still type the right text, and do its per-key times grow. load/run.sh asks
@@ -34,7 +37,8 @@
 # apps installed, Accessibility), and Apple's Telex enabled
 # (com.apple.inputmethod.VietnameseIM.VietnameseTelex; nothing is enabled here, N4).
 #
-# Output in build/load/heavy-<time>/: per group <n>-<source>-<load>/ with typing/run.sh's
+# Output in build/load/heavy-<time>/: input-method-commit.txt (the build commit of the installed
+# input method that was measured), per group <n>-<source>-<load>/ with typing/run.sh's
 # files (<app>.txt, <app>.perf.log), its output (typing.log) and, for Dấu,
 # perf-report output (<app>.perf.txt); stats.tsv (load average, free memory, memory of
 # the input method process before and after each group; the highest is printed next to
@@ -59,6 +63,8 @@
 # the run; 3/4 as the typing run (a failed front/focus/window check; the input source), which
 # stops the run; 5 when the run went through but some cell has no result (the typing run's
 # code 5: the text could not be read back; a group that gave no text at all counts here too);
+# 6 when the run is complete (status 0) but --record refused to write the numbers (they break D42,
+# or the evidence lacks the commit of the measured build; the reasons are printed);
 # 130 on ⌃C.
 set -uo pipefail
 
@@ -69,18 +75,24 @@ source "$ROOT/scripts/lib/swift-tool.sh"
 TYPING="$ROOT/scripts/selftest/typing/run.sh"
 TEXTS="$ROOT/scripts/selftest/load/run.sh"
 REPORT="$ROOT/scripts/perf/perf-report.sh"
+RECORD="$ROOT/scripts/release/record-measurements.sh"
+INSTALLED_IM="$HOME/Library/Input Methods/DauInputMethod.app"
 
 DELAY_MS=50
 DRY_RUN=0
+RECORD_TAG=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --delay) DELAY_MS="${2:?--delay cần số ms}"; shift 2 ;;
+    --record) RECORD_TAG="${2:?--record cần một tag}"; shift 2 ;;
     --dry-run) DRY_RUN=1; shift ;;
     -h|--help) log_usage "$SELF"; exit 0 ;;
     *) log_die 2 "Tham số không hợp lệ: $1" ;;
   esac
 done
 [[ "$DELAY_MS" =~ ^[0-9]+$ ]] || log_die 2 "--delay phải là số nguyên ms"
+[[ -z "$RECORD_TAG" || "$RECORD_TAG" == v<->.<->.<-> || "$RECORD_TAG" == v<->.<->.<->-beta.<-> ]] \
+  || log_die 2 "--record cần tag dạng vX.Y.Z[-beta.N]; nhận '$RECORD_TAG'."
 
 TELEX=com.apple.inputmethod.VietnameseIM.VietnameseTelex
 RAMP_S=15
@@ -106,7 +118,8 @@ log_detail "tải: $CORES tiến trình yes và memory_pressure -l warn, bật �
 log_detail "ước tính: khoảng $(log_duration $TOTAL_S)"
 if (( DRY_RUN )); then
   for g in $PLAN; do log_detail "$g"; done
-    log_done "kế hoạch, không chạy gì"
+  [[ -n "$RECORD_TAG" ]] && log_detail "sau lần chạy trọn (mã thoát 0): sẽ ghi số đo vào site/src/data/measurements.json cho $RECORD_TAG (record-measurements.sh)"
+  log_done "kế hoạch, không chạy gì"
   exit 0
 fi
 
@@ -125,6 +138,12 @@ ORIGINAL_SOURCE="$("$INPUT_SOURCE" current)"
 
 OUT="$ROOT/build/load/heavy-$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$OUT"
+# The measured build: the typing runs read the installed input method, so its commit is the one recorded.
+if [[ -f "$INSTALLED_IM/Contents/Resources/BuildCommit.txt" ]]; then
+  cat "$INSTALLED_IM/Contents/Resources/BuildCommit.txt" > "$OUT/input-method-commit.txt"
+else
+  print -r -- "không có mã commit" > "$OUT/input-method-commit.txt"
+fi
 SUMMARY="$OUT/summary.tsv"
 STATS="$OUT/stats.tsv"
 print -r -- $'group\tsource\tload\tapp\ttext_ok\tlate\tmismatch\tresync\tgap_lt10\tlag_p50_us\tlag_p99_us\treplace_p50_us\treplace_p99_us' > "$SUMMARY"
@@ -311,8 +330,27 @@ fi
 stop_load
 restore_source
 print_summary
-log_facts "evidence: $OUT (mỗi nhóm một thư mục: chữ đọc lại, log perf, <app>.status, typing.log; summary.tsv, stats.tsv)" \
+
+RECORDED=""
+if [[ -n "$RECORD_TAG" ]]; then
+  if (( STATUS == 0 )); then
+    log_step "Ghi số đo cho $RECORD_TAG"
+    if "$RECORD" --evidence "$OUT" --tag "$RECORD_TAG" > "$OUT/record.log" 2>&1; then
+      RECORDED="site/src/data/measurements.json cho $RECORD_TAG"
+      log_ok "Đã ghi số đo vào site/src/data/measurements.json cho $RECORD_TAG"
+    else
+      grep -E '^(✗|    )' "$OUT/record.log" >&2
+      log_error "Lần chạy trọn nhưng số đo chưa được ghi (xem lý do ở trên; nhật ký $OUT/record.log)."
+      STATUS=6
+    fi
+  else
+    log_warn "Lần chạy chưa trọn (mã thoát $STATUS): không ghi số đo cho $RECORD_TAG."
+  fi
+fi
+log_facts "recorded: ${RECORDED:-no}" "input_method_commit: $(cat "$OUT/input-method-commit.txt")" \
+  "evidence: $OUT (mỗi nhóm một thư mục: chữ đọc lại, log perf, <app>.status, typing.log; summary.tsv, stats.tsv, input-method-commit.txt)" \
   "pass: $PASS" "wrong: $WRONG" "no_result: $NO_RESULT" "control_reference: $REF"
 if (( STATUS == 0 )); then log_done "$PASS đạt, $WRONG sai, $NO_RESULT không có kết quả"
+elif (( STATUS == 6 )); then log_done "$PASS đạt, $WRONG sai, $NO_RESULT không có kết quả; số đo chưa ghi (mã thoát 6)"
 else log_error "Chưa đủ kết quả (mã thoát $STATUS): $PASS đạt, $WRONG sai, $NO_RESULT không có kết quả"; log_done "mã thoát $STATUS"; fi
 exit $STATUS

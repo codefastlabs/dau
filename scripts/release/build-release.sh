@@ -10,7 +10,8 @@
 # anything to fix after the last beta is a new beta, on a new commit.
 #
 # Signed mode refuses to start (before the long build) unless, in order: the tagged commit is HEAD,
-# is on origin/main and passed the Test workflow (check-release-gate.sh); the tag has no release
+# is on origin/main and passed the Test workflow (check-release-gate.sh); the measurements in
+# site/src/data/measurements.json are those of this tag and of this code (check-measurements.sh); the tag has no release
 # yet, draft or published (a published tag is never built again; after a failed run, delete the
 # draft and the tag and tag a new commit); and the appcast on origin/main holds the newest
 # published beta (check-appcast.sh), and neither that appcast nor origin/main's checksums.json
@@ -168,9 +169,10 @@ fi
 
 # --- gates (signed mode only: an unsigned build only checks the pipeline) ----------------------
 # B0 the notes file of the release exists and has both languages (compose-notes.sh); B1 the tagged
-# commit is on origin/main and the Test workflow passed on it; B2 a published tag is never built
-# again; A1 the appcast on origin/main holds the newest published beta, so the new
-# item does not replace it. All before the long build, so a refusal costs nothing.
+# commit is on origin/main and the Test workflow passed on it; B3 measurements.json carries this tag
+# and was measured on the code the tag ships (check-measurements.sh); B2 a published tag is never
+# built again; A1 the appcast on origin/main holds the newest published beta, so the new item does
+# not replace it. All before the long build, so a refusal costs nothing.
 base_appcast=""
 trap '[[ -z $base_appcast ]] || command rm -f "$base_appcast"' EXIT
 log_phase Cổng "điều kiện phát hành"
@@ -181,6 +183,7 @@ else
     || log_die "Tag $tag không trỏ vào HEAD (${tag_commit[1,9]}): bản ký chỉ dựng đúng commit được tag."
   live_quiet "$DAU_ROOT/scripts/release/compose-notes.sh" "$tag" --check || exit 1
   live_quiet "$DAU_ROOT/scripts/release/check-release-gate.sh" --tag "$tag" --commit "$tag_commit" || exit 1
+  live_quiet "$DAU_ROOT/scripts/release/check-measurements.sh" --tag "$tag" --commit "$tag_commit" || exit 1
   command -v gh >/dev/null || log_die "Cần GitHub CLI để kiểm bản phát hành đã có: brew install gh"
   existing=$(gh release view "$tag" --json isDraft --jq .isDraft 2>&1) || existing=${existing:-error}
   case $existing in

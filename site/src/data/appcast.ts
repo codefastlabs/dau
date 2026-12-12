@@ -9,6 +9,8 @@ export interface AppcastItem {
   pubDate: Date | undefined;
   url: string | undefined;
   lengthBytes: number | undefined;
+  /** The release tag in the download URL ("v0.1.0-beta.2"); undefined when the URL has none. */
+  tag: string | undefined;
   /** The beta number in the download tag ("v0.1.0-beta.2" is 2); undefined for a stable build. */
   betaNumber: number | undefined;
 }
@@ -31,6 +33,8 @@ export function parseAppcast(xml: string): AppcastItem[] {
     if (!version) continue;
     const date = element(block, "pubDate");
     const length = attribute(enclosure, "length");
+    const url = attribute(enclosure, "url");
+    const tag = tagIn(url);
     items.push({
       version,
       shortVersion:
@@ -40,9 +44,10 @@ export function parseAppcast(xml: string): AppcastItem[] {
         version,
       channel: element(block, "sparkle:channel"),
       pubDate: date ? new Date(date) : undefined,
-      url: attribute(enclosure, "url"),
+      url,
       lengthBytes: length ? Number(length) : undefined,
-      betaNumber: betaNumberIn(attribute(enclosure, "url")),
+      tag,
+      betaNumber: betaNumberIn(tag),
     });
   }
   return items;
@@ -64,8 +69,13 @@ export function selectItem(items: readonly AppcastItem[]): AppcastItem | undefin
     : newest(items.filter((item) => item.channel === "beta"));
 }
 
-/** The beta number the release tag carries, read from the download URL (D7: the tag has the word "beta"). */
-function betaNumberIn(url: string | undefined): number | undefined {
-  const number = url ? /-beta\.(\d+)\//.exec(url)?.[1] : undefined;
+/** The release tag a GitHub Releases download URL names (`…/releases/download/<tag>/<file>`). */
+function tagIn(url: string | undefined): string | undefined {
+  return url ? /\/releases\/download\/([^/]+)\//.exec(url)?.[1] : undefined;
+}
+
+/** The beta number the release tag carries (D7: the tag has the word "beta"). */
+function betaNumberIn(tag: string | undefined): number | undefined {
+  const number = tag ? /-beta\.(\d+)$/.exec(tag)?.[1] : undefined;
   return number ? Number(number) : undefined;
 }

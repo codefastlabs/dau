@@ -30,11 +30,7 @@ while (( $# )); do
 done
 [[ $days == <-> ]] || log_die 2 "--days cần một số nguyên không âm"
 
-product_paths=(
-  'Apps' ':(exclude,glob)Apps/*/Tests/**' ':(exclude,glob)Apps/**/CLAUDE.md'
-  ':(glob)Packages/*/Sources/**' ':(glob)Packages/*/Package.swift'
-  'project.yml' 'scripts/build'
-)
+source "${${(%):-%x}:A:h:h}/lib/product-paths.sh"
 
 git -C "$DAU_ROOT" rev-parse --verify --quiet "$ref^{commit}" >/dev/null \
   || log_die 1 "Không thấy $ref" "    chạy 'git fetch origin main --tags' rồi thử lại"

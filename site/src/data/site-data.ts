@@ -24,8 +24,8 @@ import {
 } from "#data/compatibility";
 
 export interface HeavyLoad {
-  /** The build number of a released build; null for a run on a commit that was not released. */
-  sparkleVersion: string | null;
+  /** The release tag the run measured ("v0.1.0-beta.5"); null for a run not meant for a release. */
+  tag: string | null;
   /** Display names of the apps the run typed in. */
   apps: string[];
   p99Ms: number;
@@ -93,7 +93,7 @@ export const latestHeavyLoad: HeavyLoad | undefined = measurements.heavyLoad ?? 
 
 /** Heavy-load numbers, only when they were measured on the offered build (docs/internal/Website.md, section 7). */
 export const heavyLoad: HeavyLoad | undefined =
-  latestHeavyLoad && offeredBuild && latestHeavyLoad.sparkleVersion === offeredBuild.version
+  latestHeavyLoad && offeredBuild && latestHeavyLoad.tag === offeredBuild.tag
     ? latestHeavyLoad
     : undefined;
 
