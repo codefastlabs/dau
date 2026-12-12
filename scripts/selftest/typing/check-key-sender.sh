@@ -10,9 +10,11 @@
 # flagsChanged press before its key and release after it, in reverse order; the key carries the
 # flags of the modifiers held, plus Fn (and the numeric pad for an arrow) where a keyboard sets
 # them; time stamps only go forward; the keys go down in the order of the burst, 80 ms apart
-# (±3 ms). The recorder takes the events before any app: if it cannot (no Accessibility
-# permission) nothing is posted. It still counts as taking the screen: the keys are posted to the
-# whole session. Events: build/key-sender-check/events.tsv (git-ignored).
+# (±3 ms); every line has the recorder's 11 fields, one non-zero source PID (key-sender's), source
+# state ID 1 and flag halves that add up to the flags. The recorder takes the events before any
+# app: if it cannot (no Accessibility permission) nothing is posted. It still counts as taking the
+# screen: the keys are posted to the whole session. Events: build/key-sender-check/events.tsv
+# (git-ignored).
 #
 # Exit status: 0 every check passed; 1 a check failed; 2 a tool did not build or the recorder
 # could not start.
@@ -58,6 +60,11 @@ problems=$(awk -F'\t' -v expected="$EXPECTED_CODES" -v delay=$DELAY_MS '
   function has(f, m) { return int(f / m) % 2 }
   {
     type = $1; code = $2; flags = hex($3); ts = $4
+    if (NF != 11) print "line " NR " has " NF " fields, the recorder writes 11"
+    if ($7 == 0 || (sender != "" && $7 != sender)) print "line " NR " source PID " $7 ", the other events " sender
+    if (sender == "") sender = $7
+    if ($8 != 1) print "line " NR " source state ID " $8 ", key-sender posts from the HID system state (1)"
+    if (flags != hex($10) + hex($11)) print "line " NR " flag halves do not add up to the flags"
     if (lastTs && ts < lastTs) print "time stamp goes back at line " NR
     lastTs = ts
     if (type == "flags") {

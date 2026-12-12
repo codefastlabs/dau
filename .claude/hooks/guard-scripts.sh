@@ -39,6 +39,7 @@ typeset -A guarded=(
   [scripts/selftest/typing/typed-word-docs.sh]="always"
   [scripts/selftest/typing/check-key-sender.sh]="always"
   [scripts/selftest/typing/webstorm-cleanup.sh]="unless --dry-run"
+  [scripts/selftest/typing/record-keyboard.sh]="always"
   [scripts/research/compare-ims/run.sh]="always"
   [scripts/research/input-source-memory/run.sh]="always"
   [scripts/research/safari-first-keys/run.sh]="always"
