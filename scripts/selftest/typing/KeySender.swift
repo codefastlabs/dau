@@ -3,8 +3,9 @@
 // (docs/internal/Compatibility.md 5.5).
 //
 // Usage: key-sender --keys STRING --delay MS --jitter MS --word-pause MS [--trace FILE] [--dry-run]
-//   Characters: a-z A-Z 0-9 space , . ? ! ' - ; : / ( ) "  and the marks ⌫ ← ⇱ (⇧⌥←) ↩, and for
-//   the terminal only (run.sh checks): ⇥ Tab, ↑ up arrow, → right arrow, ␗ ⌃W, ␕ ⌃U.
+//   Characters: a-z A-Z 0-9 space , . ? ! ' - ; : / ( ) "  and the marks ⌫ ← ⇱ (⇧⌥←) ↩ ⇥ (Tab; run.sh
+//   limits it to the terminal and code editor cells), and for the terminal only: ↑ up arrow,
+//   → right arrow, ␗ ⌃W, ␕ ⌃U.
 //   ⇄ and any other character: exit 64, nothing posted.
 //   --trace writes the measured gap between two posted keys to FILE, in ms, one per line.
 //   --dry-run prints key code, flags and planned offset per key and posts nothing.

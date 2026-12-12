@@ -56,7 +56,9 @@
 #                     this checks only that the observer reacts to the notification
 #                     (docs/internal/Architecture.md, "Đổi nguồn đầu vào không qua
 #                     `activateServer`"). Example (D20): --keys "hoc ⌫j " --expect "học "
-#                     Terminal only, CGEvents only: ⇥ Tab, ↑, →, ␗ ⌃W, ␕ ⌃U (keys a shell's line
+#                     CGEvents only: ⇥ Tab (terminal, and the code editor cells webstorm, vscode,
+#                     vscodefile, cursor, sublime and xcode, where it indents), and terminal only:
+#                     ↑, →, ␗ ⌃W, ␕ ⌃U (keys a shell's line
 #                     editor acts on; docs/internal/research/UnseenEdits.md).
 #   --terminal-command CMD
 #                     terminal only: the window runs CMD (Terminal's `do script`) instead of the
@@ -347,8 +349,15 @@ if [[ "$KEYS" == *↩* ]]; then
     [[ $app == (ghostty|xterm|vscodeterm|vscodeswitch|webstormterm|safari|chrome|edge|firefox|vscode|vscodefile|cursor|notes|mail|sublime|zed|xcode|obsidian|tiptap|webstorm) ]] || log_die 2 "↩ (Return) không dùng với $app: ở ô này Return có thể gửi tin hay chạy lệnh"
   done
 fi
-if [[ "$KEYS" == *[⇥↑→␗␕]* || -n "$TERMINAL_COMMAND" ]]; then
-  [[ "${APPS[*]}" == terminal ]] || log_die 2 "⇥ ↑ → ␗ ␕ và --terminal-command chỉ dùng với terminal (một mình), không với ${APPS[*]}"
+if [[ "$KEYS" == *[↑→␗␕]* || -n "$TERMINAL_COMMAND" ]]; then
+  [[ "${APPS[*]}" == terminal ]] || log_die 2 "↑ → ␗ ␕ và --terminal-command chỉ dùng với terminal (một mình), không với ${APPS[*]}"
+fi
+if [[ "$KEYS" == *⇥* ]]; then
+  for app in "${APPS[@]}"; do
+    [[ $app == (terminal|webstorm|vscode|vscodefile|cursor|sublime|xcode) ]] || log_die 2 "⇥ (Tab) chỉ dùng với terminal và các ô soạn mã webstorm, vscode, vscodefile, cursor, sublime, xcode, không với $app"
+  done
+fi
+if [[ "$KEYS" == *[⇥↑→␗␕]* ]]; then
   [[ "$SENDER" == cgevent || "$KEYS" != *[⇥↑→␗␕]* ]] || log_die 2 "⇥ ↑ → ␗ ␕ chỉ gửi được bằng CGEvent (--delay 1 trở lên, không ⇄)"
 fi
 WEBDOC_APPS=(${(M)APPS:#(gdocs|gdocssafari|wordweb)})
@@ -1676,7 +1685,11 @@ ws_cleanup() {
 run_webstorm() {
   local title="$WS_EDITOR_FILE"
   # Fixed: the editor takes the keyboard focus a moment after the window shows; nothing common to poll.
-  if ws_open_file "$title" && sleep 2 && select_dau; then
+  # The window can open with a tool window focused (WebStorm keeps the layout of the last window),
+  # where the keys would go to its speed search; Esc gives the focus back to the editor.
+  if ws_open_file "$title" && sleep 2 \
+    && guarded "$WS_PROC" "$title" 'tell application "System Events" to key code 53' >/dev/null \
+    && sleep 0.3 && select_dau; then
     if type_keys "$WS_PROC" "$title"; then
       shot_window "$WS_PROC" webstorm
       copy_all "$WS_PROC" "$title"
