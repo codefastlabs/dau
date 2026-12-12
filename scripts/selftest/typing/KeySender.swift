@@ -6,7 +6,7 @@
 // typing self test go through this tool (docs/internal/Compatibility.md 4.2).
 //
 // Usage: key-sender --keys STRING --delay MS [--jitter MS] [--word-pause MS] [--hold MS]
-//                   [--switch-cmd CMD] [--trace FILE] [--dry-run]
+//                   [--switch-cmd CMD] [--window N] [--trace FILE] [--dry-run]
 //   --keys: characters a-z A-Z 0-9 space and , . ? ! ' - ; : / ( ) " = @ # $ % & * _ + [ ] < > ` ~ \ |
 //     (US layout; a character that needs Shift is sent with a Shift press), the marks ⌫ (Delete)
 //     ← ⇱ (⇧⌥←) ↩ ⇥ ↑ → ␗ (⌃W) ␕ (⌃U) ⇄, and tokens in braces:
@@ -23,10 +23,12 @@
 //     so a short pause shortens it (keys never overlap).
 //   --trace: the measured gap in ms between two keys that went down, one per line.
 //   --dry-run: prints every planned event and posts nothing.
+//   --window: window number N (a window's AppleScript `id` in AppKit apps) must be the front window
+//     of the app in front right before every key.
 // Exit: 2 no Accessibility permission, 3 the frontmost app changed (checked before the first key,
-// before every shortcut with ⌘ ⌥ or ⌃, and every 8 keys), 5 --switch-cmd failed or ⇄ without it,
-// 6 {appswitch} did not leave the app, 64 bad input. Keys and modifiers still down when it stops
-// (an error, SIGINT, SIGTERM) are released first.
+// before every shortcut with ⌘ ⌥ or ⌃, and every 8 keys) or, with --window, its front window did,
+// 5 --switch-cmd failed or ⇄ without it, 6 {appswitch} did not leave the app, 64 bad input. Keys
+// and modifiers still down when it stops (an error, SIGINT, SIGTERM) are released first.
 import AppKit
 import ApplicationServices
 import Carbon.HIToolbox
@@ -268,6 +270,7 @@ struct Options {
     var dryRun = false
     var tracePath: String?
     var switchCommand: String?
+    var windowNumber: Int?
 }
 
 func parseOptions() -> Options {
@@ -294,8 +297,9 @@ func parseOptions() -> Options {
         case "--dry-run": options.dryRun = true
         case "--trace": options.tracePath = text(argument)
         case "--switch-cmd": options.switchCommand = text(argument)
+        case "--window": options.windowNumber = number(argument)
         case "-h", "--help":
-            print("usage: key-sender --keys STRING --delay MS [--jitter MS] [--word-pause MS] [--hold MS] [--switch-cmd CMD] [--trace FILE] [--dry-run]")
+            print("usage: key-sender --keys STRING --delay MS [--jitter MS] [--word-pause MS] [--hold MS] [--switch-cmd CMD] [--window N] [--trace FILE] [--dry-run]")
             exit(0)
         default: fail("unknown argument \(argument)", status: 64)
         }
@@ -414,6 +418,18 @@ func frontmostApplicationPid() -> pid_t? {
     return NSWorkspace.shared.frontmostApplication?.processIdentifier
 }
 
+/// The window number of the frontmost ordinary (layer 0) on-screen window of `pid`. A sheet or a
+/// dialog of the app is such a window too, so one in front is not the test window. The number is the
+/// one AppKit scripting gives as a window's `id`.
+func frontWindowNumber(of pid: pid_t) -> Int? {
+    let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
+        as? [[String: Any]] ?? []
+    let front = windows.first {
+        ($0[kCGWindowOwnerPID as String] as? Int).map(pid_t.init) == pid && ($0[kCGWindowLayer as String] as? Int) == 0
+    }
+    return front?[kCGWindowNumber as String] as? Int
+}
+
 var timebase = mach_timebase_info_data_t()
 mach_timebase_info(&timebase)
 func machTicks(milliseconds: Double) -> UInt64 {
@@ -474,6 +490,13 @@ func appSwitch(from startPid: pid_t?) {
 }
 
 let startPid = frontmostApplicationPid()
+/// Why the keys must stop, or nil while they may go on: the app in front is still the one that was
+/// there at the start and, with --window, its front window is still that window.
+func frontChange() -> String? {
+    guard frontmostApplicationPid() == startPid else { return "frontmost changed" }
+    guard let number = options.windowNumber, let startPid else { return nil }
+    return frontWindowNumber(of: startPid) == number ? nil : "front window is not window \(number)"
+}
 // Each key waits its pause from when the key before it went down, not from a fixed start: a key
 // posted late (the first post is slow) must not make the next ones go in a burst to catch up, so
 // a gap is never shorter than the one asked for.
@@ -487,16 +510,17 @@ for (index, step) in steps.enumerated() {
     case .switchSource:
         if let lastDown { wait(until: lastDown + machTicks(milliseconds: pauses[index])) }
         runSwitchCommand()
-        if frontmostApplicationPid() != startPid { fail("frontmost changed", status: 3) }
+        if let change = frontChange() { fail(change, status: 3) }
         lastDown = mach_absolute_time()
     case .appSwitch:
         if let lastDown { wait(until: lastDown + machTicks(milliseconds: pauses[index])) }
         appSwitch(from: startPid)
+        if let change = frontChange() { fail(change, status: 3) }
         lastDown = mach_absolute_time()
     case .stroke(let stroke):
         let shortcut = stroke.modifiers.contains { $0 != .shift }
         if downTimes.isEmpty || shortcut || strokesSinceCheck >= 8 {
-            if frontmostApplicationPid() != startPid { fail("frontmost changed", status: 3) }
+            if let change = frontChange() { fail(change, status: 3) }
             strokesSinceCheck = 0
         }
         strokesSinceCheck += 1
@@ -505,6 +529,13 @@ for (index, step) in steps.enumerated() {
         let t = timing(of: stroke, pauseBefore: pause, pauseAfter: pauseAfter(index), first: first)
         let down = (lastDown.map { $0 + machTicks(milliseconds: pause) } ?? mach_absolute_time())
             + (first ? machTicks(milliseconds: t.modifierLead) : 0)
+        if options.windowNumber != nil {
+            // Checked 1 ms before the stroke's first event, not before the pause: a window that came to the
+            // front during the pause gets no key. A check takes about 0.3 ms.
+            let firstEvent = stroke.modifiers.isEmpty ? down : down - min(down, machTicks(milliseconds: t.modifierLead))
+            wait(until: firstEvent - min(firstEvent, machTicks(milliseconds: 1)))
+            if let change = frontChange() { fail(change, status: 3) }
+        }
         let posted = send(stroke, down: max(down, mach_absolute_time()), timing: t)
         downTimes.append(posted)
         lastDown = posted
