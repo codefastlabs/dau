@@ -1,6 +1,6 @@
-# Tests on every push and pull request: engine (with PerformanceTests), shared package, input
-# method helpers, host app. All run with `swift test`, none needs the screen or an Xcode project
-# (CONTRIBUTING.md, "Chạy test").
+# Tests on every push and pull request: the offline tests of scripts/, then engine (with
+# PerformanceTests), shared package, input method helpers, host app. None needs the screen or an
+# Xcode project (CONTRIBUTING.md, "Chạy test").
 name: Test
 
 on:
@@ -23,6 +23,9 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history: scripts/tests/checksums-tests.sh reads a commit from before checksums.json existed.
+          fetch-depth: 0
 
       # The Xcode named in .xcode-version, not the image default: the one the project is developed with.
       - name: Select Xcode
@@ -35,6 +38,13 @@ jobs:
           fi
           sudo xcode-select -s "$dir"
           xcodebuild -version
+
+      # scripts/README.md, "Test offline của script".
+      - name: Script tests
+        run: |
+          failed=0
+          for t in scripts/tests/*-tests.sh; do "$t" || failed=1; done
+          exit $failed
 
       - name: Engine tests (with PerformanceTests)
         run: swift test --package-path Packages/DauEngine

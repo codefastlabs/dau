@@ -69,6 +69,7 @@ Luật viết đầy đủ ở [`docs/CLAUDE.md`](docs/CLAUDE.md). Hai luật d�
      - Dữ liệu và ảnh do script đọc hay ghi viết kebab-case, kể cả file Markdown làm dữ liệu cho script (`allowed-vietnamese.txt`, `dmg-background.png`, `release-notes-template.md`).
 
   Tên tài liệu theo `docs/CLAUDE.md`.
+- **Tổ chức mã và test theo khuyến cáo của Apple.** Cấu trúc thư mục, tên file và tên kiểu theo tài liệu của Apple và theo cấu trúc mà công cụ của Apple tự sinh (`swift package init`, mẫu file của Xcode). Test mang tên thứ được kiểm cộng đuôi "Tests" và nằm trong thư mục test riêng: test Swift ở `Tests/<Target>Tests/<Kiểu>Tests.swift`, test script ở `scripts/tests/<thứ được kiểm>-tests.sh` (`scripts/README.md`, mục "Test offline của script").
 - Test bằng Swift Testing. Tên định danh, comment và commit message bằng tiếng Anh; chuỗi giao diện trong String Catalog, khoá là câu tiếng Anh, có bản tiếng Việt (D41 (Ngôn ngữ giao diện); thuật ngữ ở `docs/internal/Glossary.md`).
 - **API của Apple trước, vá vòng sau.** Đọc tài liệu Apple và HIG trước, ghi API mà Apple thiết kế cho việc đó. Cách vá vòng (duyệt cây view, thử lại có hẹn giờ, số cố định bù bố cục) chỉ dùng khi tài liệu cho thấy không có API và ghi lý do.
 - Script trong `scripts/` viết bằng zsh, dòng đầu `#!/bin/zsh` (bash có sẵn trên macOS là bản 3.2); phần cần API Apple hay logic đáng kể viết bằng Swift biên dịch một lần, không dùng Python hay Perl (lý do và ngoại lệ duy nhất: `scripts/README.md` mục "Ngôn ngữ"); in ra terminal bằng tiếng Việt qua `scripts/lib/log.sh` (`scripts/README.md` mục "Đầu ra").

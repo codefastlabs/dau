@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Reading and merging site/src/data/checksums.json, the SHA-256 of each published DMG (sourced, not run).
 # Side effects: none
-# Callers: scripts/release/build-release.sh, promote-release.sh, test-appcast.sh.
+# Callers: scripts/release/build-release.sh, promote-release.sh, scripts/tests/checksums-tests.sh.
 # The file maps sparkle:version (the build number of an appcast item) to the lowercase hex SHA-256
 # of that item's DMG. It travels like appcast.xml: the release scripts start from origin/main's
 # copy and attach the result to the draft release as the asset checksums.json; the publish step

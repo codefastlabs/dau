@@ -1,9 +1,10 @@
 #!/bin/zsh
-# Checks webstorm-cleanup.sh on a made-up WebStorm settings folder: it removes the self test's
-# expired entries and workspace files and keeps everything else, byte for byte.
+# Offline test of scripts/selftest/typing/webstorm-cleanup.sh on a made-up WebStorm settings
+# folder: it removes the self test's expired entries and workspace files and keeps everything
+# else, byte for byte.
 # Side effects: builds
 #
-# Usage: scripts/selftest/typing/check-webstorm-cleanup.sh
+# Usage: scripts/tests/webstorm-cleanup-tests.sh
 #
 # Cases: an expired temporary project in Trusted Locations, Recent Projects and lastOpenedProject;
 # expired opened files with the self test's name and one listed only in the ledger; a run in
@@ -14,9 +15,9 @@
 #
 # Exit status: 0 every case passed; 1 a case failed; 2 the tool did not build.
 set -uo pipefail
-ROOT="${0:A:h:h:h:h}"
-HERE="${0:A:h}"
+ROOT="${0:A:h:h:h}"
 source "$ROOT/scripts/lib/log.sh"
+source "$ROOT/scripts/lib/test.sh"
 
 T="$(mktemp -d)"
 trap 'rm -rf "$T"' EXIT
@@ -95,57 +96,49 @@ print -r -- "file	$LEDGER_FILE" > "$T/state/ledger.tsv"
 print -r -- "file	$LIVE_FILE" >> "$T/state/ledger.tsv"
 cp -Rp "$S" "$T/original"
 
-# webstorm-cleanup.sh keeps its ledger under build/; this check gives the tool a ledger of its own.
+# webstorm-cleanup.sh keeps its ledger under build/; this test gives the tool a ledger of its own.
 source "$ROOT/scripts/lib/swift-tool.sh"
-TOOL="$(dau_swift_tool webstorm-settings "$HERE/WebStormSettings.swift")" || exit 2
+TOOL="$(dau_swift_tool webstorm-settings "$ROOT/scripts/selftest/typing/WebStormSettings.swift")" || exit 2
 prune() { "$TOOL" prune --settings "$S" --tmp "$TMP" --ledger "$T/state/ledger.tsv" --backup "$T/backup" "$@"; }
 
-failures=0
-check() { # description, command...
-  local what="$1"; shift
-  if "$@"; then log_ok "$what"; else log_error "$what"; (( failures++ )); fi
-}
 has() { grep -qF -- "$2" "$S/$1"; }
 lacks() { ! grep -qF -- "$2" "$S/$1"; }
 
 log_step "--dry-run"
 prune --dry-run > "$T/dry.out"
-check "--dry-run liệt kê 6 mục" grep -q $'^summary\tremoved 6\tskipped 0$' "$T/dry.out"
-check "--dry-run không đổi file nào" diff -rq "$T/original" "$S"
+expect_status "--dry-run liệt kê 6 mục" 0 grep -q $'^summary\tremoved 6\tskipped 0$' "$T/dry.out"
+expect_status "--dry-run không đổi file nào" 0 diff -rq "$T/original" "$S"
 
 log_step "Gỡ"
 prune > "$T/run.out"; rc=$?
-check "mã thoát 0, 6 mục" [ $rc -eq 0 -a "$(tail -1 "$T/run.out")" = $'summary\tremoved 6\tskipped 0' ]
-check "Trusted Locations: còn dự án của người dùng" has options/trusted-paths.xml 'Projects/mine'
-check "Trusted Locations: hết dự án tạm" lacks options/trusted-paths.xml "$GONE_PROJECT"
-check "Recent Projects: còn dự án của người dùng" has options/recentProjects.xml 'projectWorkspaceId="MINE"'
-check "Recent Projects: hết dự án tạm và lastOpenedProject trỏ tới nó" lacks options/recentProjects.xml "$GONE_PROJECT"
-check "file đã mở: còn file của người dùng và của lượt đang chạy" \
+expect_status "mã thoát 0, 6 mục" 0 [ $rc -eq 0 -a "$(tail -1 "$T/run.out")" = $'summary\tremoved 6\tskipped 0' ]
+expect_status "Trusted Locations: còn dự án của người dùng" 0 has options/trusted-paths.xml 'Projects/mine'
+expect_status "Trusted Locations: hết dự án tạm" 0 lacks options/trusted-paths.xml "$GONE_PROJECT"
+expect_status "Recent Projects: còn dự án của người dùng" 0 has options/recentProjects.xml 'projectWorkspaceId="MINE"'
+expect_status "Recent Projects: hết dự án tạm và lastOpenedProject trỏ tới nó" 0 lacks options/recentProjects.xml "$GONE_PROJECT"
+expect_status "file đã mở: còn file của người dùng và của lượt đang chạy" 0 \
   zsh -c "grep -qF -- '$USER_FILE' '$S/options/externally-opened-files.xml' && grep -qF -- '$LIVE_FILE' '$S/options/externally-opened-files.xml'"
-check "file đã mở: hết file của self-test (theo tên và theo sổ)" \
+expect_status "file đã mở: hết file của self-test (theo tên và theo sổ)" 0 \
   zsh -c "! grep -qF -- '$GONE_FILE' '$S/options/externally-opened-files.xml' && ! grep -qF -- '$LEDGER_FILE' '$S/options/externally-opened-files.xml'"
-check "workspace: chỉ GONE đi, MINE, MIXED, LIVE còn" \
+expect_status "workspace: chỉ GONE đi, MINE, MIXED, LIVE còn" 0 \
   [ "$(ls "$S/workspace" | tr '\n' ' ')" = "LIVE.xml MINE.xml MIXED.xml " ]
-check "mọi file còn đọc được" xmllint --noout "$S"/options/*.xml
-check "chỉ xoá dòng, không thêm hay sửa dòng nào" \
+expect_status "mọi file còn đọc được" 0 xmllint --noout "$S"/options/*.xml
+expect_status "chỉ xoá dòng, không thêm hay sửa dòng nào" 0 \
   zsh -c "! diff -r '$T/original/options' '$S/options' | grep -q '^>'"
-check "sổ chỉ còn đường dẫn đang tồn tại" [ "$(<"$T/state/ledger.tsv")" = "file	$LIVE_FILE" ]
-check "bản sao trước khi sửa giống bản gốc" \
+expect_eq "sổ chỉ còn đường dẫn đang tồn tại" "$(<"$T/state/ledger.tsv")" "file	$LIVE_FILE"
+expect_status "bản sao trước khi sửa giống bản gốc" 0 \
   zsh -c "diff -q '$T/original/options/recentProjects.xml' '$T/backup/options/recentProjects.xml' && diff -q '$T/original/workspace/GONE.xml' '$T/backup/workspace/GONE.xml'"
 
 log_step "Chạy lại"
 prune > "$T/again.out"
-check "lần hai không còn gì để gỡ" grep -q $'^summary\tremoved 0\tskipped 0$' "$T/again.out"
+expect_status "lần hai không còn gì để gỡ" 0 grep -q $'^summary\tremoved 0\tskipped 0$' "$T/again.out"
 
 log_step "Phần tử chung dòng"
 cp -p "$T/original/options/trusted-paths.xml" "$S/options/trusted-paths.xml"
 sed -i '' "s|<entry key=\"$GONE_PROJECT\" value=\"true\" />|<entry key=\"$GONE_PROJECT\" value=\"true\" /><entry key=\"x\" value=\"true\" />|" "$S/options/trusted-paths.xml"
 cp -p "$S/options/trusted-paths.xml" "$T/shared-line.xml"
 prune > "$T/shared.out"; rc=$?
-check "mã thoát 1, file được báo là không sửa" [ $rc -eq 1 ]
-check "file giữ nguyên từng byte" cmp -s "$T/shared-line.xml" "$S/options/trusted-paths.xml"
+expect_eq "mã thoát 1, file được báo là không sửa" "$rc" 1
+expect_same_file "file giữ nguyên từng byte" "$T/shared-line.xml" "$S/options/trusted-paths.xml"
 
-log_facts "failures: $failures" "exit: $(( failures ? 1 : 0 ))"
-(( failures )) && { log_done "Không đạt"; exit 1; }
-log_done "Đạt"
-exit 0
+test_done

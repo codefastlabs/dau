@@ -1,4 +1,4 @@
-// Ed25519 helper for scripts/release/build-release.sh and scripts/release/test-appcast.sh.
+// Ed25519 helper for scripts/release/build-release.sh and scripts/tests/appcast-tests.sh.
 //
 //   ed-signature verify <public key> <signature> <file>   exit 0 when the base64 signature is
 //                                                         valid for the file's bytes under the

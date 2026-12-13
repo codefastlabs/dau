@@ -1,7 +1,7 @@
 // Cuts one cell's lines out of a Debug Dấu's diagnostics log (DiagnosticLog), by record
 // sequence number rather than by time: `log show --start` takes whole seconds, so a window can
 // hold the lines of the cell before. Called by typing/run.sh (save_cell_evidence) and checked by
-// typing/check-cell-log.sh.
+// scripts/tests/cell-log-tests.sh.
 //
 // Usage: cell-log drained SINCE < LOG
 //        cell-log cut START_POST TYPED_FROM END_POST STATUS_FILE < LOG > CELL_LOG

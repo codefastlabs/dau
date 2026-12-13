@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Reading and editing the Sparkle appcast with awk (sourced, not run).
 # Side effects: none
-# Callers: scripts/release/build-release.sh, promote-release.sh, check-appcast.sh, test-appcast.sh.
+# Callers: scripts/release/build-release.sh, promote-release.sh, check-appcast.sh, scripts/tests/appcast-tests.sh.
 # An item is found by its enclosure URL, which holds the tag (…/releases/download/<tag>/…).
 # generate_appcast writes one element per line, which these functions rely on.
 #
