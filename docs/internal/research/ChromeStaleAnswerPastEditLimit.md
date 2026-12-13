@@ -9,6 +9,7 @@ Trang này chẩn đoán lượt gõ sai duy nhất của Chrome trong thang nh�
 - Lưới `isStaleInBurst` (kind `late_burst`) không bắt được ca này vì một ranh giới. Thao tác cũ nhất Dấu còn nhớ là chữ "t" chèn tại đúng vị trí 11, trùng câu trả lời. Trong khi đó `isBeforeHistory` đòi câu trả lời phải nằm *trước* vị trí đó. Test đã kiểm điều này trên trạng thái dựng lại.
 - Lưới `prove` không qua vì các thao tác của phím 12–14, mà mọi chứng minh trước đó cần tới, đã rời bộ nhớ 256 thao tác. Lưới `isStillProvedLate` không qua vì chữ đọc được đổi theo ký tự vừa gõ. Cả hai điều này đã kiểm trên mô hình, chưa kiểm trên Chrome thật.
 - Mã Chromium 158 có cơ chế sinh đúng dạng chữ đó (mục 11). Khi bộ gõ chèn ký tự không kèm vùng thay, Chrome sửa bản sao vị trí và chữ của chính nó tại *M*, với *M* là con trỏ trong bản chụp renderer gần nhất đã áp. Lần đọc ở phím 146 trên Chrome thật cũng khớp dạng này. Theo log, trình duyệt chỉ áp ba bản chụp suốt lượt (*M* = 0, 2, 10), và bản cuối đã cũ khoảng 55 phím. Vì sao bản chụp áp hiếm và muộn như vậy thì chưa rõ (mục 14). Mục 16.1 tả log chẩn đoán của Dấu; mục 16.2 và 17 là cách dùng trace Perfetto và kế hoạch thử theo giai đoạn.
+- **Giai đoạn 1 đã chạy** trên máy M3 Max ngày 13/12/2026 ([`LogM11.md`](../history/LogM11.md), mục 13/12). Chrome 1 ms: bản Release sai 2/10, bản Debug tắt log 0/10, bản Debug bật log 0/10. Phép kiểm Fisher không đạt mức ý nghĩa, nên chưa đủ dữ liệu để nói log hay kiểu build làm đổi tỉ lệ lỗi. Các lượt sai cùng dạng chữ với lượt đã chẩn đoán, nhưng không lượt nào có log: không ô bật log nào có câu trả lời cũ kéo dài, nên theo 17.4 giai đoạn 2 chưa có ý nghĩa. Chi phí log đạt ba trong bốn điều của 17.4; p99 thời gian chép bản ghi là 26,7 µs, vượt ngưỡng 10 µs.
 - Đây là lỗi do thời điểm, không phải giới hạn tốc độ xử lý của Dấu. Dấu xử lý mỗi phím trong 0,01–1,34 ms, và mỗi phím tới bộ gõ chậm hơn lúc gửi khoảng 0,1 ms.
 
 ## 1. Điều kiện và bằng chứng
@@ -358,6 +359,7 @@ Dấu gọi `selectedRange` ngoài lần hỏi chính ở hai chỗ:
 | Bản ghi `handle_tail` (một lần đọc đồng hồ, khoá, chép) | Chưa đo riêng | Ước lượng: nhỏ hơn bản ghi phím vì không phải dựng `KeyTrace`, nhưng vẫn gồm một lần khoá |
 
 - Max 43,7 µs và lần chờ khoá 11,2 µs đều vượt ngưỡng 10 µs ở mục 17.4. Ngưỡng đó áp cho số đo trên máy thật trong lượt gõ, không áp cho microbenchmark.
+- Chi phí trên máy thật, đọc từ `capture_*`, `stored_ns − handle_last_stmt_ns` và dòng `drain` của 82 ô gõ (13/12/2026, máy M3 Max): chép bản ghi phím p99 26,7 µs, max 603 µs; bản ghi `handle_tail` p99 21,9 µs, max 389 µs; lần xả lâu nhất 18,0 ms, một lần xả `idle` với 454 bản ghi, sau khi loạt phím đã kết thúc. Số theo nhịp và app nằm ở [`LogM11.md`](../history/LogM11.md), mục 13/12.
 
 ### 16.2 Trace Perfetto ở giai đoạn 2 (chuẩn bị, chưa ghi)
 
@@ -479,13 +481,13 @@ Số đúng/sai gộp chỉ đứng sau bảng từng lượt.
 | Renderer gửi lúc nào | Chưa có dữ liệu | 2 |
 | Trình duyệt nhận và áp lúc nào | Chưa có dữ liệu; lượt sai cho thấy không áp bản nào từ phím 79 tới 278 | 2 cho giờ nhận. Giờ áp chỉ suy ra được, vì `SetTextSelection` không có sự kiện trace. |
 | Chữ và vùng chọn trong bản sao có lệch nhau không | Có, theo mã: chèn `NSNotFound` sửa vị trí và chữ nhưng không sửa *L* và offset | Đã trả lời bằng mã; giai đoạn 1 kiểm trên Chrome thật |
-| Log làm đổi nhịp đáng kể không | Chưa đo trên máy thật | 1 |
+| Log làm đổi nhịp đáng kể không | Ba trong bốn điều của 17.4 đạt; p99 thời gian chép bản ghi 26,7 µs vượt ngưỡng 10 µs. Tỉ lệ lỗi khi tắt và bật log là 0/10 với 0/10, chưa đủ để kết luận. | 1 (đã chạy) |
 | Đủ bằng chứng kết luận nguyên nhân chưa | Chưa | Sau giai đoạn 2 |
 
 ## 18. Rủi ro về hiệu năng và riêng tư
 
 - **Đổi chính hiện tượng đang đo.** Mỗi lời gọi thêm tới Chrome chiếm luồng chính của Chrome lúc đang xử lý phím (mục 15), nên lượt chẩn đoán tắt `after`. Trace D cũng tốn thời gian trên luồng UI, nên lượt có trace ghi riêng điều kiện.
-- **Chi phí trong Dấu.** Chi phí trên máy thật chưa đo. Mục 16.1 tách phần nào sẽ đo và phần nào mới là ước lượng, còn mục 17.4 đặt ngưỡng để coi chi phí là không đáng kể. Khoá `os_unfair_lock` không lock-free, nên bên ghi vẫn có thể phải chờ nếu worker đang giữ khoá.
+- **Chi phí trong Dấu.** Mục 16.1 ghi chi phí đo offline và trên máy thật. Trên máy thật p99 vượt ngưỡng 10 µs của mục 17.4, nên chi phí chưa được coi là không đáng kể. Khoá `os_unfair_lock` không lock-free, nên bên ghi vẫn có thể phải chờ nếu worker đang giữ khoá.
 - **Riêng tư.** Log không ghi chữ hay mã băm của chữ. Trace Perfetto có thể chứa URL và tên trang, nên trace thô ở `build/` và không đưa lên repo. Bundle ID và giờ của từng phím vẫn có ở log Debug như hiện nay; D8 chỉ cho phép điều đó ở bản Debug khi bật `DauPerfLog`.
 - **Không làm lệch số đo đã công bố.** Số của lượt chẩn đoán không gộp vào bảng của [`Compatibility.md`](../Compatibility.md).
 

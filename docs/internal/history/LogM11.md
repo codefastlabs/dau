@@ -158,3 +158,56 @@ Nhật ký của M11 (Gõ đúng sau beta), ghi theo ngày từ 01/12/2026. Ngư
 
     Phím chậm nhất ở 1 ms là của Safari, nơi phím tới bộ gõ chậm hơn lúc gửi tới 28 ms dưới tải. Các số này gồm cả phím đi đường `late`, không chỉ các kind mà D42 tính.
   - Lệnh máy rảnh: `scripts/selftest/typing/run.sh --delay N --keys "$(scripts/selftest/load/run.sh --text edit --print keys)" --expect "$(scripts/selftest/load/run.sh --text edit --print expect)" <app>`, thêm `--source com.apple.inputmethod.VietnameseIM.VietnameseTelex` cho đối chứng; Terminal dùng `--text std`.
+- 13/12 — Giai đoạn 1 của [`ChromeStaleAnswerPastEditLimit.md`](../research/ChromeStaleAnswerPastEditLimit.md) (mục 17) và thang nhịp 30–1 ms theo ba chế độ R, D-off và D-on, khi máy rảnh và khi cả máy chịu tải. Máy M3 Max, macOS 27.2.1, kiểu gõ Telex, cách gửi phím hiện nay. Các app là Safari 27.2, Chrome 158.0.8127.109, VS Code 1.150.0 và Terminal 2.15.
+  - Bản được đo.
+    - R là bản Release của `5e4b222`, dựng trên một cây sạch, vì `scripts/dev/install-app.sh` không cài bản Release dựng từ thay đổi chưa commit.
+    - D-off và D-on là bản Debug của `5e4b222` cộng phần log chẩn đoán của mục 16.1 lúc phần đó chưa commit (`DiagnosticLog`, `TraceRing`, `KeyTrace`, `ClientCallTimeline`). D-off chạy `run.sh --no-perf-log`, còn D-on chạy `run.sh` mặc định, tức là có `DauPerfLog`.
+    - Theo diff, phần Release của thay đổi đó chỉ khác `5e4b222` ở cách ghi thời gian lời gọi tới app (`ClientCallTimeline`), không khác logic xử lý phím. R vì vậy không dựng cùng cây với D-off và D-on như mục 17.1 yêu cầu.
+  - Máy vừa khởi động, và Spotlight đẩy tải trung bình 1 phút lên 32. Các lượt khi máy rảnh chỉ bắt đầu khi tải xuống dưới 4; trong các lượt đó tải là 1,4–6,2.
+  - Phép thử khói hai ô Chrome liền nhau: mỗi ô đúng 100 bản ghi (seq 1–100 và 101–200), không trùng và không lẫn sang ô kia, `dropped=0`, `pending=0`, lần xả `request` cuối có mặt. Hai ô cùng app trong một lần gọi `run.sh --save` ghi chung tên file, nên ô 1 kiểm qua `log show` của cả hai ô.
+  - C1 (thiết kế của mục 17): Chrome 1 ms, câu `edit`, 10 lượt mỗi nhóm, thứ tự R ×5, D-off ×5, D-on ×5, D-on ×5, D-off ×5, R ×5 (17:22–17:26). D-off và D-on chạy thành khối năm lượt thay vì xen kẽ từng lượt, vì mỗi lần đổi từ D-on sang D-off phải dừng tiến trình bộ gõ, và việc dừng đó có lần làm Chrome không nối lại (ý "Hành vi của app").
+    - Kết quả: R sai 2/10, D-off sai 0/10, D-on sai 0/10. Phép kiểm Fisher hai phía không đạt mức ý nghĩa (R với D-off p ≈ 0,47; D-off với D-on p = 1), nên chưa đủ dữ liệu để kết luận các nhóm khác nhau hay giống nhau. Khoảng tin cậy 95 % (Clopper–Pearson) của tỉ lệ sai là 2,5–55,6 % cho 2/10 và 0–30,8 % cho 0/10.
+    - Hai lượt R sai là lượt 8 và 9 của khối R cuối (lượt thứ 28 và 29 trong 30 lượt), cùng chữ "ngưéi" và "nhe.". Chữ sai cùng dạng với lượt sai mà trang nghiên cứu chẩn đoán, tức thay nhầm chữ ở đầu câu. Không lượt sai nào là D-on, nên cơ chế chưa kiểm được trên chính các lượt này.
+    - Không ô D-on nào có câu trả lời cũ kéo dài. Phép đo là chuỗi dài nhất các dòng `replace` liên tiếp có cùng vị trí `sel`: 8–10 dòng ở mỗi ô, so với khoảng 190 phím ở lượt sai đã chẩn đoán. Theo mục 17.4, giai đoạn 2 vì vậy chưa có ý nghĩa.
+    - Lượt chạy trước C1 (17:13–17:19) dừng tiến trình bộ gõ trước mọi ô, nên khác điều kiện và không gộp với C1. Trong 30 ô của nó, 18 ô ra nguyên chuỗi phím chưa qua bộ gõ và không có kết quả. 12 ô còn lại cho R sai 1/5 ("mét", "danx", "nhe."), D-off sai 1/4 ("mộé", "danx", "nhe.") và D-on sai 0/3.
+  - Thang nhịp, máy rảnh (17:26–18:11; 18 ô D-on chạy lại của VS Code lúc 18:35–18:38): câu `edit`, riêng Terminal câu `std`. Mỗi app chạy ba lượt mỗi nhịp ở mỗi chế độ, theo thứ tự khối R, Debug, Debug, R, R, Debug; khối Debug chạy mọi nhịp ở D-off rồi mọi nhịp ở D-on, khối sau đổi chiều. Telex của Apple chạy một lượt mỗi nhịp, không có đáp án.
+    - Safari, Chrome và VS Code đúng 9/9 ở mỗi nhịp từ 30 đến 1 ms (mỗi chế độ 3/3). Ở Chrome 1 ms, 9/9 của thang nhịp không mâu thuẫn với 2/10 của C1: hai tập khác thiết kế, và 9 lượt chỉ cho khoảng tin cậy 0–33,6 % của tỉ lệ sai.
+    - 18 ô D-on đầu của VS Code không ghi dòng log nào. Chữ của chúng đúng 18/18, nhưng chúng không cho số thời gian và không tính là D-on. 18 ô D-on chạy lại sau khi dừng tiến trình bộ gõ đều đúng và có log đủ; số 9/9 và số thời gian của VS Code dùng các ô này.
+    - Telex của Apple ra cùng một chữ ở cả sáu nhịp của Safari và Chrome. Ở VS Code, ô 30 ms ra chữ khác ("Ssng", "Hoc oj", "khôngg"), còn năm nhịp kia ra cùng chữ với Safari và Chrome; nguyên nhân chưa rõ. Các ô của Dấu ở VS Code 30 ms đều đúng.
+    - Terminal đúng 9/9 ở 30 ms và 8/9 ở 20 ms; lượt sai là D-on, sai một từ ("Nèetflix"). Từ 10 ms trở xuống Terminal sai 9/9 ở mỗi nhịp, như nhau ở ba chế độ, mỗi lượt khoảng 8–19 trên 39 từ. Telex của Apple sai khoảng 21–25 trên 39 từ ở cùng các nhịp đó, còn ở 30 và 20 ms nó chỉ khác đáp án ở "mêting" vì không khôi phục từ (D4). Số từ sai đếm bằng `diff` theo từng từ sau khi bỏ dấu nhắc của shell, nên là ước lượng.
+    - Ở Terminal, cả hai bộ gõ IMK đều sai ở cùng các nhịp, nên giới hạn này không riêng Dấu. Phép đo không tách được phần do Terminal và phần do macOS.
+  - Cả máy chịu tải (18:11–18:33): `heavy.sh --delay N` ở 30, 20, 10, 5, 2 và 1 ms, chạy liền nhau, chỉ bản D-on. Bài dùng câu `std` và các app Safari, Chrome và VS Code (`vscodefile`); Terminal không có trong bài.
+    - Mỗi nhịp, Dấu đúng 6/6 ô ở hai nhóm tải (nhóm 4 và 5) và 6/6 ô ở hai nhóm rảnh (nhóm 1 và 6). Như vậy có 36/36 ô dưới tải và 36/36 ô ở nhóm rảnh.
+    - Tải trung bình 1 phút cao nhất của mỗi lượt là 22–36. Nhóm rảnh không phải máy rảnh: tải ở đầu và cuối các nhóm rảnh là 1,9–28,2, vì mỗi lượt bắt đầu ngay sau pha tải của lượt trước.
+    - Telex của Apple khi tải ra chữ giống lúc rảnh ở 11/12 ô; ô lệch là Safari 1 ms.
+    - R và D-off không chạy được dưới tải, vì `heavy.sh` dừng khi log không có thời điểm phím và không có tuỳ chọn tắt log. Kết quả dưới tải vì vậy chỉ nói bản D-on đúng mọi ô. Nó không cho biết độ đúng của R và D-off khi máy chịu tải, và không so được giữa ba chế độ.
+  - Thời gian xử lý phím (`handle_ns`, mọi phím, gồm cả thời gian chờ app), tính bằng ms. Mọi số là của D-on. R và D-off không ghi thời gian theo phím, nên phép đo không cho thời gian của bản không có log. Hai dòng `heavy.sh` dùng câu `std`, còn các dòng khác dùng câu `edit` (Terminal câu `std`).
+
+    | Điều kiện | p50 | p95 | p99 | max |
+    |---|---|---|---|---|
+    | Thang nhịp, rảnh, 30 ms, từng app | 0,58–0,74 | 1,10–1,47 | 1,26–1,90 | 9,25 |
+    | Thang nhịp, rảnh, 1 ms, Chrome, VS Code, Terminal | 0,16–0,17 | 0,62–0,89 | 0,93–1,10 | 2,11 |
+    | Thang nhịp, rảnh, 1 ms, Safari | 0,41 | 2,14 | 7,18 | 8,80 |
+    | `heavy.sh`, nhóm tải, 2–30 ms, gộp ba app, từng nhịp | 0,24–0,35 | 0,66–0,88 | 0,89–1,87 | 3,75–8,06 |
+    | `heavy.sh`, 1 ms, nhóm rảnh (còn tải sót) / nhóm tải, gộp ba app | 0,20 / 0,25 | 0,89 / 1,11 | 4,82 / 5,36 | 8,49 / 11,75 |
+
+    - Mẫu lúc rảnh gồm 82 ô D-on với 22 188 phím: C1 10 ô, thang nhịp của Chrome, Safari và Terminal mỗi app 18 ô, cùng 18 ô VS Code chạy lại. Trong mẫu này, thời gian chờ các lời gọi tới app có p99 1,32 ms.
+    - Ở Safari 1 ms, p99 của `handle_ns` đến từ thời gian chờ các lời gọi tới Safari, có p99 7,07 ms.
+    - 14 phím vượt 10 ms (Chrome 8, VS Code 5, Terminal 1), đều là kind `seed` hoặc `pass` ở nhịp từ 10 ms trở xuống. 6 phím trong đó có hơn 80 % thời gian là ngủ chờ ⌫ (N3). Phép đo chưa kiểm các phím còn lại có đứng cạnh ⌫ hay không.
+    - `t_ns − ev_ns` ở Safari 1 ms có p50 9,7 ms và p99 21,0 ms khi rảnh. Ở ô Safari của nhóm tải thứ hai của `heavy.sh` 1 ms, con số này có p50 11,8 ms và p99 31,4 ms. Ở các app khác, p99 dưới 0,6 ms. Miền đồng hồ của `ev_ns` chưa kiểm (trang nghiên cứu, mục 16.1), nên số này chỉ để so giữa các ô.
+  - Chi phí log trên 82 ô D-on lúc rảnh, theo tiêu chí của mục 17.4.
+    - Ba điều đạt. Trong 536 lần xả, không lần nào chồng lên khoảng xử lý một phím hay rơi giữa hai phím của cùng một loạt. Tổng `contended_delta` bằng 0, và `dropped` cùng `pending` cuối ô bằng 0 ở mọi ô.
+    - Điều thứ tư không đạt. Thời gian chép bản ghi phím (`capture_end_ns − capture_start_ns`) có p50 4,9 µs, p99 26,7 µs và max 603 µs. Bản ghi `handle_tail` (`stored_ns − handle_last_stmt_ns`) có p50 0,9 µs, p99 21,9 µs và max 389 µs. Ngưỡng là p99 10 µs.
+    - p99 của thời gian chép bản ghi phím lớn hơn ở nhịp chậm: 21–51 µs ở 30 ms (Safari 21, Terminal 27, Chrome 51) và 9,8–15,7 µs ở 1 ms.
+    - Lần xả lâu nhất là 18,0 ms, một lần xả `idle` với 454 bản ghi, sau khi loạt phím đã kết thúc.
+    - Vì điều thứ tư không đạt, chi phí log không được coi là không đáng kể. `handle_ns` không gồm chi phí ghi log của chính phím đó, nhưng các số thời gian ở trên vẫn là của bản có log.
+  - Hành vi của app gặp trong lượt đo. Cả hai là quan sát; cơ chế chưa kiểm.
+    - Trong lượt chạy trước C1, tiến trình bộ gõ bị dừng bằng SIGTERM trước mỗi ô. Sau 12 lần dừng mà Chrome đều nối lại, ở lần thứ 13 Chrome không nối lại nữa: phím tới trang nguyên dạng. Phím vẫn không qua bộ gõ khi bộ gõ đã chạy lại (một ô Safari khởi động được nó), và cả sau khi đổi nguồn sang Telex của Apple rồi về. Thoát Chrome rồi mở lại thì hết. Hành vi này mới gặp 1 lần, trong điều kiện dừng bộ gõ liên tiếp mà người dùng không gặp.
+    - `PerfLog` đọc `DauPerfLog` khi tạo controller. Nếu VS Code dùng một controller cho mọi cửa sổ mới, log sẽ bật hay tắt theo phiên VS Code đầu tiên sau khi tiến trình bộ gõ khởi động. Hai dữ kiện khớp suy luận này: 18 ô D-on đầu của VS Code không có dòng log nào, và 18/18 ô có log sau khi dừng tiến trình bộ gõ. Phép đo chưa kiểm trực tiếp VS Code có dùng lại controller hay không.
+  - Giới hạn chung. 10 lượt mỗi nhóm (C1) và 3 lượt mỗi ô (thang nhịp) chỉ phát hiện được chênh lệch lớn. Các lượt dùng chung một tiến trình Chrome và VS Code, nên lỗi có thể dồn cụm (mục 17.5).
+  - Lệnh.
+    - Cài R: `scripts/dev/install-app.sh` trên một cây sạch ở `5e4b222`, rồi `--no-build` cho các lần đổi sau. Cài Debug: `scripts/dev/install-app.sh --debug --no-build` sau một lần `--debug`.
+    - Mỗi ô: `scripts/selftest/typing/run.sh --delay N --keys "$(scripts/selftest/load/run.sh --text edit --print keys)" --expect "$(scripts/selftest/load/run.sh --text edit --print expect)" --save <thư mục của ô> <app>`. Thêm `--no-perf-log` cho D-off. Terminal dùng `--text std`. Telex của Apple dùng `--source com.apple.inputmethod.VietnameseIM.VietnameseTelex` và không có `--expect`.
+    - Dừng tiến trình bộ gõ (`pkill -TERM -f 'DauInputMethod\.app/Contents/MacOS/DauInputMethod$'`) trước ô D-off đầu tiên sau một ô D-on, và trước 18 ô D-on chạy lại của VS Code.
+    - Tải: `scripts/selftest/load/heavy.sh --delay N`, ghi kết quả vào `build/load/heavy-<giờ>/`.
+    - Thư mục `--save` của mỗi ô có `<app>.txt` (chữ đọc lại), `<app>.status` (kết quả và dòng `diagnostics:`) và `<app>.perf.log`. Số thời gian tính từ các trường `handle_ns`, `calls`, `capture_start_ns`, `capture_end_ns`, `handle_last_stmt_ns`, `stored_ns` và các dòng `drain` của file này. Ô ra nguyên chuỗi phím được nhận ra bằng chữ đọc lại, vì `<app>.status` ghi chúng là `wrong` như một lượt sai.
