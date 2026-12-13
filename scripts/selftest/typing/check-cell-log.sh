@@ -1,7 +1,7 @@
 #!/bin/zsh
-# Offline check of cell-log.awk, the cut of a Debug Dấu's diagnostics log into typing/run.sh's
+# Offline check of CellLog.swift, the cut of a Debug Dấu's diagnostics log into typing/run.sh's
 # cells, on hand-made `log show --style compact` lines.
-# Side effects: none
+# Side effects: builds
 #
 # Usage: scripts/selftest/typing/check-cell-log.sh
 #
@@ -9,15 +9,16 @@
 # twice, missing, or dropped by the ring; a timer drain before the end drain; the end drain not
 # there yet, or with records still pending; a log started during the cell; no start drain, or one
 # done after the first key; the input method restarted; another process's lines; `log show` stamps
-# earlier than the request.
+# earlier than the request; a drain line that does not parse.
 #
 # Exit status: 0 every case passed; 1 at least one failed.
 set -uo pipefail
 ROOT=${0:A:h:h:h:h}
 source $ROOT/scripts/lib/log.sh
+source $ROOT/scripts/lib/swift-tool.sh
 [[ ${1:-} == (-h|--help) ]] && { log_usage $0; exit 0; }
 
-AWK_FILE=$ROOT/scripts/selftest/typing/cell-log.awk
+CELL_LOG=$(dau_swift_tool cell-log $ROOT/scripts/selftest/typing/CellLog.swift) || exit 1
 WORK=$(mktemp -d)
 trap 'rm -rf $WORK' EXIT
 FAILED=0
@@ -43,8 +44,7 @@ drain() {
 # at 05.000.
 cut() { # case-name; reads the log from stdin; sets VERDICT and SEQS (seq of each record line kept)
   cat > $WORK/log
-  awk -v mode=cut -v start_post=300000000 -v typed_from=1000000000 -v end_post=5000000000 \
-    -v status_file=$WORK/status -f $AWK_FILE $WORK/log > $WORK/out
+  $CELL_LOG cut 300000000 1000000000 5000000000 $WORK/status < $WORK/log > $WORK/out
   VERDICT=$(<$WORK/status)
   SEQS=$(grep -v ' drain trigger=' $WORK/out | sed -E 's/.* seq=([0-9]+).*/\1/' | tr '\n' ' ')
 }
@@ -90,9 +90,9 @@ expect "vòng đệm bỏ một bản ghi: phân loại riêng" "$VERDICT" "drop
 expect "lần xả theo giờ trước lần xả cuối ô (batch=0)" "$VERDICT|$SEQS" "ok records=4 drains=2 duplicates=0|5 6 7 8 "
 
 { previous_cell; this_cell } | grep -v '05.010' > $WORK/early
-awk -v mode=end -v end_post=5000000000 -f $AWK_FILE $WORK/early; rc_early=$?
+$CELL_LOG drained 5000000000 < $WORK/early; rc_early=$?
 { previous_cell; this_cell } > $WORK/late
-awk -v mode=end -v end_post=5000000000 -f $AWK_FILE $WORK/late; rc_late=$?
+$CELL_LOG drained 5000000000 < $WORK/late; rc_late=$?
 cut < $WORK/early
 expect "lần xả cuối ô chưa tới: chờ tiếp, chưa cắt được" "$rc_early|$rc_late|$VERDICT" "1|0|none không thấy dòng drain trigger=request sau yêu cầu xả cuối ô"
 
@@ -118,6 +118,9 @@ expect "giờ ghi trên dòng drain sớm hơn giờ gửi yêu cầu: vẫn nh�
 
 { previous_cell; this_cell; rec 300 01.150 6; rec 300 01.150 7; drain 300 01.500 idle 9 7 0 0 } | cut
 expect "dòng của tiến trình khác trong cùng cửa sổ: bỏ qua" "$VERDICT|$SEQS" "ok records=4 drains=1 duplicates=0|5 5 6 7 8 "
+
+{ previous_cell; this_cell; drain 100 01.500 idle 3 8 0 0 | sed 's/ created=8 / created=x /' } | cut
+expect "dòng drain sai dạng của tiến trình trong ô: không có kết quả" "${VERDICT%%,*}|$SEQS" "none nhật ký có 1 dòng sai dạng|"
 
 (( FAILED )) && { log_error "Có ca trượt."; exit 1; }
 log_ok "Mọi ca đạt."

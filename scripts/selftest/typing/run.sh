@@ -110,7 +110,7 @@
 #                     compact`, numbers and bundle IDs only, D8; in a Debug build also its
 #                     activate, deactivate and commit-composition lines), for
 #                     `scripts/perf/perf-report.sh --input`. A Debug build with DiagnosticLog: only
-#                     the cell's records (cell-log.awk), empty unless the status says
+#                     the cell's records (CellLog.swift), empty unless the status says
 #                     "diagnostics: ok", and <app>.perf-window.log holds everything `log show`
 #                     gave from the second the cell started. Other builds: from the second the
 #                     app's run started, lines of other apps too if any typed meanwhile;
@@ -255,7 +255,7 @@
 # Per app, <app>.status in the evidence folder holds ok, wrong, none (no result), stopped or read
 # (no answer given), a line "timing: ok" or the reason the per-key timings are missing (Release
 # build, log show failed, diagnostics not usable, empty log, no line of the app, no t_ns), with a
-# Debug build a line "diagnostics:" with cell-log.awk's verdict (ok, dropped: the ring dropped
+# Debug build a line "diagnostics:" with CellLog.swift's verdict (ok, dropped: the ring dropped
 # records, none: no complete record of the cell; neither says anything about the text typed), and
 # "underline: missing" when --underline was asked and the input method did not report
 # underline-on: that cell was typed in place, so it is invalid for the mode (a warning says so; the
@@ -416,6 +416,7 @@ CLIPBOARD="$(dau_swift_tool clipboard "$HERE/Clipboard.swift")" || exit 2
 POINTER="$(dau_swift_tool pointer "$HERE/Pointer.swift")" || exit 2
 KEY_SENDER="$(dau_swift_tool key-sender "$HERE/KeySender.swift")" || exit 2
 UPTIME_NS="$(dau_swift_tool uptime-ns "$HERE/UptimeNs.swift")" || exit 2
+CELL_LOG="$(dau_swift_tool cell-log "$HERE/CellLog.swift")" || exit 2
 
 IM_PLIST="$HOME/Library/Input Methods/DauInputMethod.app/Contents/Info.plist"
 [[ -f "$IM_PLIST" ]] || log_die 2 "Chưa cài bộ gõ: chạy scripts/dev/install-app.sh, rồi mở Dấu trong /Applications và bấm \"Bật Dấu\"."
@@ -3014,33 +3015,32 @@ timing_state() { # app
   print -r -- ok
 }
 # A Debug Dấu's diagnostics log (DiagnosticLog) is cut per cell by record number between two
-# drains the script asks for (cell-log.awk): one before the cell's first key, one after its last.
+# drains the script asks for (CellLog.swift): one before the cell's first key, one after its last.
 # `notifyutil -p` returns before the input method has drained, so each drain is waited for in
 # `log show`. A Debug build without DiagnosticLog writes no `drain` line: the first cell that shows
 # it sets DIAG_CUT to 0 and the run reads the log by time, as for such builds before.
 DIAG_CUT=$PERF_LOG_ON
 CELL_DIAG=""
-CELL_LOG_AWK="$HERE/cell-log.awk"
 cell_window() { # start
   "$LOG" show --start "$1" --style compact \
     --predicate "subsystem == \"$IM_ID\" AND (category == \"perf\" OR category == \"diag\")" > "$WORK/perf.window.log" 2>/dev/null
 }
-drain_seen() { # start|end since cell-start
-  cell_window "$3" || return 1
-  awk -v mode="$1" -v start_post="$2" -v end_post="$2" -f "$CELL_LOG_AWK" "$WORK/perf.window.log"
+drain_seen() { # since cell-start
+  cell_window "$2" || return 1
+  "$CELL_LOG" drained "$1" < "$WORK/perf.window.log"
 }
 diag_cell() { (( DAU_RUN && DIAG_CUT )) && [[ "$IM_CONFIG" != Release ]]; }
 # Asks for a drain and waits for its `drain` line, at most $2 s (one `log show` takes about 0.7 s).
-# Sets CELL_<START|END>_POST. Not seen in time: cell-log.awk says what is missing.
+# Sets CELL_<START|END>_POST. Not seen in time: CellLog.swift says what is missing.
 request_drain() { # start|end timeout
   local since="$("$UPTIME_NS")"
   [[ $1 == start ]] && CELL_START_POST="$since" || CELL_END_POST="$since"
   /usr/bin/notifyutil -p "$IM_ID.diagnosticDrain"
-  wait_until -i 0.1 "$2" drain_seen "$1" "$since" "$start"
+  wait_until -i 0.1 "$2" drain_seen "$since" "$start"
 }
 # Everything of the cell that is read after it, to EVID, before any verdict or stop check: a
 # cell that stopped leaves its evidence too. Sets PERF_LOG_OK to 0 when `log show` failed, and
-# CELL_DIAG to cell-log.awk's verdict when the log is cut per cell.
+# CELL_DIAG to CellLog.swift's verdict when the log is cut per cell.
 save_cell_evidence() { # app start text
   local app="$1" start="$2" raw_file=""
   print -r -- "$3" > "$EVID/$app.txt"
@@ -3062,9 +3062,9 @@ save_cell_evidence() { # app start text
       CELL_DIAG="none bản Debug này không có DiagnosticLog (không có dòng drain): nhật ký cắt theo giờ"
       cp "$WORK/perf.window.log" "$WORK/perf.log"
     else
-      awk -v mode=cut -v start_post="$CELL_START_POST" -v typed_from="$CELL_TYPED_FROM" \
-        -v end_post="$CELL_END_POST" -v status_file="$WORK/cell-diag" -f "$CELL_LOG_AWK" \
-        "$WORK/perf.window.log" > "$WORK/perf.log"
+      "$CELL_LOG" cut "$CELL_START_POST" "$CELL_TYPED_FROM" "$CELL_END_POST" "$WORK/cell-diag" \
+        < "$WORK/perf.window.log" > "$WORK/perf.log" \
+        || print -r -- "none cell-log thoát $?, không cắt được nhật ký của ô" > "$WORK/cell-diag"
       CELL_DIAG="$(<"$WORK/cell-diag")"
       # Only a complete cell gives per-key numbers: a partial one would skew them.
       [[ "$CELL_DIAG" == ok* ]] || : > "$WORK/perf.log"
@@ -3091,7 +3091,7 @@ for app in "${APPS[@]}"; do
   start="$(date '+%Y-%m-%d %H:%M:%S')"
   if diag_cell; then
     # No start drain when the input method's log is not started yet (DauPerfLog takes effect in
-    # text fields opened after it is set): cell-log.awk then bounds the cell by the log's start.
+    # text fields opened after it is set): CellLog.swift then bounds the cell by the log's start.
     request_drain start 4
     CELL_TYPED_FROM="$("$UPTIME_NS")"
   fi
