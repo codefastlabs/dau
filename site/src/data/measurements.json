@@ -11,7 +11,8 @@
       "Chrome",
       "VS Code"
     ],
-    "p99Ms": 7.03,
+    "p99Ms": 1.11,
+    "p99Samples": 246,
     "p99Build": "Debug",
     "rssMB": 67,
     "rssBuild": "Debug",

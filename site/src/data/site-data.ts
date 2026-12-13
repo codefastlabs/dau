@@ -28,7 +28,10 @@ export interface HeavyLoad {
   tag: string | null;
   /** Display names of the apps the run typed in. */
   apps: string[];
+  /** p99 of every replacing key of the Dấu cells under load, as one sample (scripts/release/record-measurements.sh). */
   p99Ms: number;
+  /** How many replacing keys that p99 is taken over. */
+  p99Samples: number;
   p99Build: string;
   rssMB: number;
   rssBuild: string;

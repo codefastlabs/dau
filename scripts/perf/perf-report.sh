@@ -37,6 +37,10 @@
 #   scripts/perf/perf-report.sh --app safari         bundle ID or part of it, any case
 #                                               (safari, com.apple.Safari, chrome, com.google.Chrome)
 #   scripts/perf/perf-report.sh --input FILE         parse saved `log show --style compact` output
+#   scripts/perf/perf-report.sh --pool               one group named "all" for every app (after --app):
+#                                               times of several apps or cells taken as one sample;
+#                                               gaps stay per app. The caller removes duplicate lines
+#                                               of concatenated logs (scripts/release/record-measurements.sh)
 #
 # Subsystem = the input method's bundle ID, read from the installed bundle; override with
 # DAU_IM_BUNDLE_ID.
@@ -47,11 +51,13 @@ source "${0:A:h:h}/lib/log.sh"
 LAST="1h"
 APP_FILTER=""
 INPUT=""
+POOL=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --last) LAST="${2:?--last cần giá trị, ví dụ 10m}"; shift 2 ;;
     --app) APP_FILTER="${2:?--app cần tên app hoặc bundle ID}"; shift 2 ;;
     --input) INPUT="${2:?--input cần đường dẫn file}"; shift 2 ;;
+    --pool) POOL=1; shift ;;
     -h|--help) log_usage "$0"; exit 0 ;;
     *) log_die 2 "Tham số không hợp lệ: $1" ;;
   esac
@@ -79,7 +85,7 @@ TMP="$(mktemp)"
 trap 'rm -f "$TMP"' EXIT
 
 # Step 1: one row per measurement: "<app> <metric> <value>".
-read_log | awk -v want="$(printf '%s' "$APP_FILTER" | tr '[:upper:]' '[:lower:]')" '
+read_log | awk -v pool="$POOL" -v want="$(printf '%s' "$APP_FILTER" | tr '[:upper:]' '[:lower:]')" '
   function field(name,   i, n, parts) {
     for (i = 1; i <= NF; i++) {
       if (index($i, name "=") == 1) { return substr($i, length(name) + 2) }
@@ -87,9 +93,11 @@ read_log | awk -v want="$(printf '%s' "$APP_FILTER" | tr '[:upper:]' '[:lower:]'
     return ""
   }
   / key kind=/ {
-    app = field("app"); kind = field("kind")
-    if (app == "" || kind == "") next
-    if (want != "" && index(tolower(app), want) == 0) next
+    src = field("app"); kind = field("kind")
+    if (src == "" || kind == "") next
+    if (want != "" && index(tolower(src), want) == 0) next
+    # The row name; gaps are always taken between keys of the same app (src).
+    app = pool ? "all" : src
     typedRead = field("typed_read"); seeded = field("seeded"); diff = field("diff")
     if (typedRead != "" && typedRead != "none") print app, "typed_read_" typedRead "_seeded" seeded, 1
     if (diff == "0" || diff == "1") print app, "diff_" diff, 1
@@ -113,23 +121,23 @@ read_log | awk -v want="$(printf '%s' "$APP_FILTER" | tr '[:upper:]' '[:lower:]'
     t = field("t_ns"); e = field("ev_ns")
     if (t != "") {
       timed[app] = 1
-      if (app in last_t) {
-        gap = (t - last_t[app]) / 1e6
+      if (src in last_t) {
+        gap = (t - last_t[src]) / 1e6
         if (gap >= 0 && gap <= 1000) {
           print app, "gap_" bucket(gap), 1
           bad = (kind == "mismatch") ? "mismatch" : (kind ~ /^resync/ ? "resync" : "")
           if (bad != "") print app, (gap < 10 ? "gap_lt10_" : "gap_ge10_") bad, 1
         }
       }
-      last_t[app] = t
+      last_t[src] = t
       if (e != "" && e + 0 > 0) {
         lag = (t - e) / 1000
         if (lag >= 0) print app, "lag_us", lag
-        if (app in last_e) {
-          gap = (e - last_e[app]) / 1e6
+        if (src in last_e) {
+          gap = (e - last_e[src]) / 1e6
           if (gap >= 0 && gap <= 1000) print app, "evgap_" bucket(gap), 1
         }
-        last_e[app] = e
+        last_e[src] = e
       }
     }
   }
@@ -152,6 +160,7 @@ read_log | awk -v want="$(printf '%s' "$APP_FILTER" | tr '[:upper:]' '[:lower:]'
   / event name=/ {
     app = field("app"); name = field("name")
     if (want != "" && index(tolower(app), want) == 0) next
+    if (pool && app != "") app = "all"
     if (app != "" && name != "") print app, "event_" name, 1
   }
 ' | sort -k1,1 -k2,2 -k3,3g > "$TMP"

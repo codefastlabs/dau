@@ -671,7 +671,7 @@ App chủ và bộ gõ có tiếng Việt và tiếng Anh.
 Trước mỗi bản phát hành, chạy `scripts/selftest/load/heavy.sh` với bộ gõ bản Debug, 20 phím mỗi giây, ở Safari, Chrome, VS Code, lúc rảnh và dưới tải.
 
 - Chữ gõ ra phải khớp đáp án ở mọi ô.
-- Với phím có thay chữ, thời gian xử lý phía bộ gõ có p50 không quá 3 ms và p99 không quá 20 ms.
+- Với phím có thay chữ, thời gian xử lý phía bộ gõ có p50 không quá 3 ms và p99 không quá 20 ms ở từng ô. Mỗi ô có khoảng 40 phím thay chữ, nên p99 của một ô là phím chậm nhất của ô đó.
 - Đối chứng là Telex của Apple: chữ nó gõ ra dưới tải phải giống chữ của chính nó lúc rảnh, khác thì lần chạy đó không hợp lệ.
 - Bộ nhớ của tiến trình bộ gõ (RSS, đo trước và sau mỗi nhóm) không quá 96 MB.
 - Vượt ngưỡng thì không phát hành cho tới khi rõ nguyên nhân.

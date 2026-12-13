@@ -1038,6 +1038,8 @@ Nhật ký thay đổi của `docs/Decisions.md`, đọc khi cần biết một 
 >
 > **Xem thêm:** số đo M6 ở [`docs/internal/history/DecisionsLog.md`](#nhật-ký-sổ-quyết-định) mục D42.
 
+- 13/12/2026 (người bảo trì chốt): ý thời gian ghi rõ ngưỡng xét ở từng ô và p99 của một ô là phím chậm nhất của ô đó, vì mỗi ô chỉ có khoảng 40 phím thay chữ. Cổng không đổi. Số trang web công bố cho lúc máy bận đổi từ p99 cao nhất của mọi ô, kể cả ô lúc rảnh, sang p99 gộp mọi phím thay chữ của các ô dưới tải (`docs/internal/Website.md` mục 3). Bản trước: "Với phím có thay chữ, thời gian xử lý phía bộ gõ có p50 không quá 3 ms và p99 không quá 20 ms."
+
 
 ### D43. Ô bỏ qua vùng thay chữ
 
