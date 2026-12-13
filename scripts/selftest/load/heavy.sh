@@ -46,11 +46,12 @@
 # of a group:
 #   group source load app text_ok late mismatch resync gap_lt10 lag_p50_us lag_p99_us
 #   replace_p50_us replace_p99_us
-# ("-" = not in the log). text_ok for Dấu: 1 when the text is the expected one, 0 when the
-# text was read back and differs. For Apple Telex: "ref" in the idle group (its text is the
-# reference), then 1 when the loaded text is the same as its idle text, 0 when it differs;
-# when there is no reference (the idle cell gave no text) there is nothing to compare with and
-# the cell is none. none = no result (the text could not be read back, or the cell stopped):
+# (late, mismatch and resync are 0 when the log has no such key; "-" = a time not in the log).
+# text_ok for Dấu: 1 when the text is the expected one, 0 when the text was read back and differs.
+# For Apple Telex: "ref" in the idle group (its text is the reference), then 1 when the loaded
+# text is the same as its idle text, 0 when it differs; when there is no reference (the idle cell
+# gave no text) there is nothing to compare with and the cell is none. none = no result (the text
+# could not be read back, or the cell stopped):
 # never counted as right or wrong. The summary block counts pass, wrong, no_result apart.
 #
 # Cleanup: the load is stopped; each typing/run.sh call closes what it opened and puts
@@ -212,6 +213,12 @@ metric() {
     print -r -- "${${(z)line}[2]}"
   fi
 }
+# Value of count $2 in perf-report output $1: perf-report prints a count only when it is above 0.
+count() {
+  local v
+  v="$(metric "$1" "$2")"
+  [[ $v == - ]] && print -r -- 0 || print -r -- "$v"
+}
 sum() {
   local total=0 any=0 v
   for v in "$@"; do [[ $v == - ]] || { (( total += v )); any=1; }; done
@@ -296,9 +303,9 @@ for g in $PLAN; do
     fi
     row=(
       $index $src $load $app $ok
-      "$(sum "$(metric "$p" count_late)" "$(metric "$p" count_late_guess)" "$(metric "$p" count_late_burst)" "$(metric "$p" count_late_same)")"
-      "$(metric "$p" count_mismatch)"
-      "$(sum "$(metric "$p" count_resync)" "$(metric "$p" count_resync_pass)")"
+      "$(sum "$(count "$p" count_late)" "$(count "$p" count_late_guess)" "$(count "$p" count_late_burst)" "$(count "$p" count_late_same)")"
+      "$(count "$p" count_mismatch)"
+      "$(sum "$(count "$p" count_resync)" "$(count "$p" count_resync_pass)")"
       "$(sum "$(metric "$p" gap_a_lt2ms)" "$(metric "$p" gap_b_2to10ms)")"
       "$(metric "$p" lag_us p50)" "$(metric "$p" lag_us p99)"
       "$(metric "$p" handle_replace_us p50)" "$(metric "$p" handle_replace_us p99)"
