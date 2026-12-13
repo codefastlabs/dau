@@ -139,3 +139,22 @@ Nhật ký của M11 (Gõ đúng sau beta), ghi theo ngày từ 01/12/2026. Ngư
     - Safari `undo-type` sai 2/3 lượt ở bản có neo và 0/3 ở bản Release. Lượt xen kẽ 15 cặp giữa bản Debug `cb9ad63` và bản có neo cho cùng chữ sai "Hôm nay  quá " với tần suất 3/15 và 4/15, nên đây là cách ⌘Z của Safari hoàn tác khi trang bận, không phải hồi quy (mục 5.1).
   - Ở Safari, phím cách sau ⌘Z có hỏi `selectedRange` nhưng không neo được vị trí theo dõi (`known=-1` ở phím thay chữ kế tiếp). Log không ghi câu trả lời ở phím đó, nên chưa rõ vì sao; Dấu khi đó làm như bản Release.
   - Lệnh: `scripts/selftest/typing/regression.sh --apps "chrome safari textedit webstorm tiptap" --runs 2` và `scripts/selftest/typing/regression.sh --apps "chrome safari" --busy 300:1000 --runs 3`.
+- 13/12 — Thang nhịp khi máy rảnh và khi cả máy chịu tải. Máy M3 Max, macOS 27.2.1, bản Debug của `9c3553a`, cách gửi phím hiện nay (mọi phím là CGEvent có mốc giờ), kiểu gõ Telex. Các app là Safari 27.2, Chrome 158.0.8127.109, VS Code 1.150.0 và Terminal 2.15. Đối chứng là Telex của Apple, một lượt mỗi nhịp. Kết quả đúng sai theo app nằm ở [`Compatibility.md`](../Compatibility.md), mục "Hiện trạng".
+  - Máy rảnh (10:33–10:49, tải trung bình 1 phút 1,6–2,4), câu `edit`, ba lượt mỗi nhịp xen kẽ ở 30, 20, 10, 5, 2 và 1 ms. Safari đúng 18/18, VS Code 18/18 và Chrome 17/18. Telex của Apple ra cùng một chữ ở mọi nhịp của cả ba app, nên mọi ô đối chứng hợp lệ.
+    - Thời gian xử lý phím thay chữ (`handle_ns`) có p99 không quá 2,2 ms ở mọi ô, trừ Safari 1 ms (p99 7,99 ms, max 8,54 ms). Ở Safari 1 ms, phím tới bộ gõ chậm hơn lúc gửi với p50 15,2 ms và max 38 ms; ở 2 ms con số này còn 2,0 ms.
+    - Chrome và VS Code trả vị trí chậm hơn chữ đã gõ khi phím dồn: phím thay chữ đi đường `late` tăng từ 0–3 ở 10 ms lên 69–74 ở 5 ms và 134–180 trên 180 ở 2 và 1 ms. Chữ vẫn đúng ở các ô đó, trừ một lượt Chrome 1 ms.
+    - Lượt Chrome 1 ms sai ba từ ("mét", "danx", "nhe."). Lượt này có một phím `mismatch` (`sel=11,0`, `expected=12`, không tìm thấy chữ sau khi thay) và các câu trả lời `late` ở vị trí 3 thay vì vị trí 1 như hai lượt đúng. Cơ chế chưa rõ sau 1 lượt sai trong 3; ngày 02/12 trên máy M1 Pro nhịp này đúng 3/3.
+  - Terminal, câu `std`, ba lượt mỗi nhịp: đúng 3/3 ở 30 và 20 ms, sai 3/3 ở 10 ms (mỗi lượt 8–13 từ, như "Chieêuf"). Telex của Apple ra chữ khác nhau giữa 20 và 10 ms ("ranhr", "Chiêù"), nên ở 10 ms cả hai bộ gõ đều sai.
+  - Cả máy chịu tải: `scripts/selftest/load/heavy.sh --delay N`, không `--record`, ở 20, 10, 5, 2 và 1 ms (10:49–11:05). Tải trung bình 1 phút trong các pha tải là 13,8–23,5. Mỗi nhịp đúng 14/14 ô của Dấu, bộ nhớ tiến trình bộ gõ cao nhất 62–68 MB.
+  - Thời gian xử lý phím thay chữ, p99 gộp 246 phím của ba app ở mỗi điều kiện (`perf-report.sh --pool`), tính bằng ms:
+
+    | Nhịp | Rảnh, p50 | Rảnh, p99 | Tải, p50 | Tải, p99 | Tải, max |
+    |---|---|---|---|---|---|
+    | 20 ms | 0,95 | 1,75 | 0,60 | 1,71 | 5,60 |
+    | 10 ms | 0,77 | 2,45 | 0,46 | 1,41 | 1,95 |
+    | 5 ms | 0,66 | 1,42 | 0,50 | 1,04 | 1,10 |
+    | 2 ms | 0,65 | 1,25 | 0,64 | 1,29 | 1,92 |
+    | 1 ms | 0,64 | 1,92 | 0,67 | 6,71 | 9,28 |
+
+    Phím chậm nhất ở 1 ms là của Safari, nơi phím tới bộ gõ chậm hơn lúc gửi tới 28 ms dưới tải. Các số này gồm cả phím đi đường `late`, không chỉ các kind mà D42 tính.
+  - Lệnh máy rảnh: `scripts/selftest/typing/run.sh --delay N --keys "$(scripts/selftest/load/run.sh --text edit --print keys)" --expect "$(scripts/selftest/load/run.sh --text edit --print expect)" <app>`, thêm `--source com.apple.inputmethod.VietnameseIM.VietnameseTelex` cho đối chứng; Terminal dùng `--text std`.
