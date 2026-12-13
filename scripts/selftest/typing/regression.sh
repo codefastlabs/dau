@@ -4,7 +4,9 @@
 # Side effects: builds, takes the screen, changes input source, changes user settings, kills processes
 # (what run.sh does: a call to it per cell; webstorm and webstormterm: a WebStorm that was not
 # running is launched once before its first cell and quit normally after its last, then
-# webstorm-cleanup.sh removes the entries the self test left in its settings)
+# webstorm-cleanup.sh removes the entries the self test left in its settings; textedit: a TextEdit
+# that was not running is launched once before its first cell and quit after its last when no
+# document is left)
 #
 # Usage:
 #   scripts/selftest/typing/regression.sh [options]
@@ -204,7 +206,40 @@ ws_finish() {
     log_warn "WebStorm vẫn chạy: thoát nó rồi chạy scripts/selftest/typing/webstorm-cleanup.sh"
   fi
 }
-trap 'ws_finish' EXIT
+
+# --- TextEdit ------------------------------------------------------------------------
+# A TextEdit that is not running is launched once for all its cells (run.sh would launch and quit
+# it per cell) and quit after the last one, only when no document is left: the windows macOS
+# restores at launch are the user's (run.sh release_textedit_app). Each cell still types into a new
+# document of its own.
+te_running() { pgrep -xq TextEdit; }
+te_gone() { ! te_running; }
+TE_USED=0; TE_LAUNCHED=0; TE_FINISHED=0; TE_LAST=0; TE_STARTED=0
+for (( i = 1; i <= ${#APPS}; i++ )); do [[ ${APPS[i]} == textedit ]] && { TE_USED=1; TE_LAST=$i; }; done
+te_start() {
+  (( TE_USED && ! TE_STARTED )) || return 0
+  TE_STARTED=1
+  te_running && return 0
+  log_detail "mở TextEdit một lần cho mọi ô của nó"
+  # `launch`, as run.sh does: no Untitled document and no Open panel.
+  osascript -e 'tell application "TextEdit" to launch' >/dev/null 2>&1
+  TE_LAUNCHED=1
+  wait_until -i 0.3 15 te_running || log_warn "TextEdit chưa chạy sau 15 giây: run.sh sẽ tự mở nó"
+}
+te_finish() {
+  (( TE_STARTED && ! TE_FINISHED )) || return 0
+  TE_FINISHED=1
+  (( TE_LAUNCHED )) && te_running || return 0
+  local n; n="$(osascript -e 'tell application "TextEdit" to count documents' 2>/dev/null)"
+  if [[ "$n" != 0 ]]; then
+    log_detail "TextEdit để chạy: còn ${n:-?} tài liệu không phải của lượt này"
+    return 0
+  fi
+  osascript -e 'tell application "TextEdit" to quit' >/dev/null 2>&1
+  wait_until -i 0.3 10 te_gone || log_warn "TextEdit chưa thoát sau 10 giây: thoát tay (không Force Quit)"
+}
+
+trap 'te_finish; ws_finish' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
@@ -268,6 +303,7 @@ for app in $APPS; do
     continue
   fi
   [[ $app == (webstorm|webstormterm) ]] && ws_start
+  [[ $app == textedit ]] && te_start
   for i in $SELECTED; do
     id="${CASE_ID[i]}"; key="$app|$id"
     if ! case_applies $i $app; then
@@ -313,7 +349,9 @@ for app in $APPS; do
     (( STOPPED_NOT_RUN || STOPPED_LEFT )) && break
   done
   (( APP_INDEX == WS_LAST )) && ws_finish
+  (( APP_INDEX == TE_LAST )) && te_finish
 done
+te_finish
 ws_finish
 
 # --- report -------------------------------------------------------------------------
