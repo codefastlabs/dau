@@ -159,7 +159,7 @@ Bundle ID mà bộ gõ thật sự nhận có thể khác cột trên, ví dụ 
 - Chạy `scripts/perf/perf-report.sh --last 5m --app <tên app hoặc một phần bundle ID>` ngay sau khi gõ; `typing/run.sh` tự in báo cáo này. Các cột, cách bật nhật ký từng phím (`DauPerfLog`) và cách tắt sau khi đo được ghi ở đầu script.
 - Ghi lại `selectedRange` p50 / p99 µs, `count_mismatch` (vị trí khác dự đoán) và `count_unsupported` (ứng dụng trả `NSNotFound`).
 - Nếu `event_client-changed` tăng theo từng phím hay `event_client-not-text-input` khác 0, hãy báo lại ngay.
-- Bản Debug có thêm một lần hỏi chẩn đoán sau mỗi lần thay (`ReplaceDiag.swift`). Lần hỏi này chạy sau khi thời gian đã được ghi, nên không nằm trong số đo. Bản Release không ghi gì theo từng phím (D8), nên số đo lấy từ bản Debug. Nếu cần p99 đáng tin thì gõ thêm vài trăm phím có dấu.
+- Nhật ký của bản Debug không gọi thêm vào app, nên số đo chỉ gồm các lời gọi phím vốn có. Bản Release không ghi gì theo từng phím (D8), nên số đo lấy từ bản Debug. Nếu cần p99 đáng tin thì gõ thêm vài trăm phím có dấu.
 
 ## 5. Số đo theo ứng dụng
 

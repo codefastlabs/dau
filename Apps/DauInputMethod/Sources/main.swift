@@ -2,6 +2,7 @@ import AppKit
 import InputMethodKit
 import os
 import DauShared
+import DauInputMethodCore
 
 // Entry point of the input method process.
 // IMKServer registers the Mach connection named in Info.plist (InputMethodConnectionName);
@@ -53,7 +54,12 @@ let quitObserver = InputMethodLifecycle.observeQuitRequests(
         logger.notice("event=quit-requested")
         NotificationCenter.default.post(name: .dauQuitRequested, object: nil)
         // Next turn of the run loop, so the controllers' commits reach the clients first.
-        DispatchQueue.main.async { exit(0) }
+        DispatchQueue.main.async {
+            #if DEBUG
+            PerfLog.drainIfStarted(.quit)
+            #endif
+            exit(0)
+        }
     }
 }
 if quitObserver == nil {

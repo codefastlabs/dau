@@ -204,6 +204,38 @@ public struct InPlaceComposer {
         public internal(set) var proofBurst = -1
         public internal(set) var proofRebuilt = -1
         public internal(set) var proofWordAtAnswer = -1
+        /// The tracker's edit history when the answer was judged: edits kept, whether older
+        /// ones were dropped (`FollowedText.editLimit`), lowest location they touch. -1 or nil:
+        /// not recorded.
+        public internal(set) var keptEdits = -1
+        public internal(set) var droppedEdits: Bool?
+        public internal(set) var oldestEditLocation: Int?
+        /// What `prove` found (`CursorTracker.LateProof`); nil when it did not run.
+        var proofRejected: CursorTracker.LateProof.Rejection?
+        var proofReplayed: Int?
+        var proofForm: CursorTracker.LateProof.Form?
+        /// The last unit read is the last unit this composer typed before the followed caret
+        /// (1/0); -1: no read, or nothing typed to compare with.
+        public internal(set) var readTailIsLast = -1
+
+        #if DEBUG
+        mutating func noteHistory(_ followed: CursorTracker.FollowedText) {
+            keptEdits = followed.edits.count
+            droppedEdits = followed.droppedEdits
+            oldestEditLocation = followed.edits.lazy.map(\.location).min()
+        }
+
+        mutating func noteProof(_ proof: CursorTracker.LateProof) {
+            proofRejected = proof.rejected
+            proofReplayed = proof.edits
+            proofForm = proof.form
+        }
+
+        mutating func noteReadTail(_ read: [UInt16], typed: [UInt16]) {
+            guard let last = read.last, let typedLast = typed.last else { return }
+            readTailIsLast = last == typedLast ? 1 : 0
+        }
+        #endif
     }
 
     public struct Outcome: Equatable {
@@ -226,8 +258,13 @@ public struct InPlaceComposer {
 
         /// Perf log fields, each with a leading space (fixed words only, D8).
         public var fieldLogFields: String {
-            let field = fieldClassification == .unclassified ? FieldReplacement.Classification.unknown : fieldClassification
-            return " probe=\(fieldProbe?.rawValue ?? "-") field=\(field.rawValue)"
+            Self.fieldLogFields(probe: fieldProbe, classification: fieldClassification, restoreSkipped: restoreSkipped)
+        }
+
+        static func fieldLogFields(probe: FieldReplacement.Evidence?, classification: FieldReplacement.Classification,
+                                   restoreSkipped: Bool) -> String {
+            let field = classification == .unclassified ? FieldReplacement.Classification.unknown : classification
+            return " probe=\(probe?.rawValue ?? "-") field=\(field.rawValue)"
                 + (restoreSkipped ? " restore_skipped=1" : "")
         }
         #if DEBUG
@@ -271,21 +308,6 @@ public struct InPlaceComposer {
         /// How many of the last units read are the last units this composer typed before the
         /// followed caret; -1: no read.
         var unitsAsTyped = -1
-
-        /// Perf log fields, each with a leading space; -1 or `-` when unknown or not reached.
-        public var logFields: String {
-            let sel = selection.location == NSNotFound ? "notfound" : "\(selection.location),\(selection.length)"
-            var fields = " typed_read_sel=\(sel) typed_read_known=\(followedCaret ?? -1) typed_read_since=\(editsSinceOnTimeAnswer ?? -1)"
-                + " typed_read_burst=\(editsInBurst) typed_read_inburst=\(keyInBurst ? 1 : 0) typed_read_after_bksp=\(afterBackspace ? 1 : 0)"
-            if let proof {
-                fields += " typed_read_limit=\(proof.limit) typed_read_limit_b=\(proof.cacheLimit) typed_read_lag=\(proof.edits ?? -1) typed_read_form=\(proof.form?.rawValue ?? "-")"
-                    + " typed_read_proved=\(proof.text == nil ? 0 : 1) typed_read_reject=\(proof.rejected?.rawValue ?? "-")"
-            } else {
-                fields += " typed_read_limit=-1 typed_read_limit_b=-1 typed_read_lag=-1 typed_read_form=- typed_read_proved=- typed_read_reject=-"
-            }
-            return fields + " typed_read_stale=\(staleInBurst ? 1 : 0) typed_read_len=\(readUnits)"
-                + " typed_read_as_typed=\(unitsAsTyped)"
-        }
     }
     /// The word the last `seedWord` seeded.
     private var lastSeededWord: [Unicode.Scalar] = []
@@ -1197,6 +1219,9 @@ public struct InPlaceComposer {
         var attempt = Attempt(deleteCount: deleteCount, selection: selection, predictedCaret: tracker.predictedCaret,
                               followedCaret: tracker.followed.caret, inHeldText: tracker.coordinates == .heldText,
                               insertedLength: text.utf16.count)
+        #if DEBUG
+        attempt.noteHistory(tracker.followed)
+        #endif
         if let word, let late = replaceIfLate(deleteCount: deleteCount, text: text, selection: selection,
                                               word: word, attempt: &attempt, client: client) {
             return late
@@ -1226,6 +1251,7 @@ public struct InPlaceComposer {
         #if DEBUG
         attempt.proofRead = units.count
         attempt.proofWordAtAnswer = Self.word(in: units) == word ? 1 : 0
+        attempt.noteReadTail(units, typed: tracker.followed.typedBeforeCaret)
         #endif
         if tracker.isStillProvedLate(selection, read: units) {
             return replaceAtFollowed(followed, deleteCount: deleteCount, text: text, kind: .lateSame,
@@ -1234,6 +1260,7 @@ public struct InPlaceComposer {
         let proof = tracker.prove(units, at: selection, inWord: true, accept: { Self.word(in: $0) == word })
         #if DEBUG
         attempt.proofRebuilt = proof.text?.count ?? -1
+        attempt.noteProof(proof)
         #endif
         if tracker.coordinates == .heldText {
             return replaceInHeldText(deleteCount: deleteCount, text: text, selection: selection, read: units,

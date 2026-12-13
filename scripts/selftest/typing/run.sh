@@ -88,6 +88,10 @@
 #   --word-pause MS   extra pause of MS ms after each space (people stop between words), on top of
 #                     --delay and --jitter. Close to everyday typing: --delay 80 --jitter 30
 #                     --word-pause 250
+#   --no-perf-log     a Debug build with its per-key log off (DauPerfLog absent for the run, put back
+#                     at exit): the D-off group of docs/internal/research/ChromeStaleAnswerPastEditLimit.md
+#                     17.1. The key is read when a client session starts, so the input method process
+#                     must start after it is off. No per-key timings and no diagnostics cut.
 #   --settle MS       wait MS ms after the last key before reading back (default 800), for apps
 #                     that apply text asynchronously.
 #   --jitter MS       each pause is --delay plus a random whole number between -MS and +MS (never
@@ -102,10 +106,14 @@
 #                     writes its link there. Without it every run creates one. The link is
 #                     private: FILE belongs under build/ (git-ignored).
 #   --save DIR        also write, per app, to DIR: <app>.txt (text read back); <app>.perf.log (the
-#                     input method's perf and diag log from the start of that app's run, `log show
-#                     --style compact`, numbers and bundle IDs only, D8; lines of other apps too if
-#                     any typed meanwhile; in a Debug build also its activate, deactivate and
-#                     commit-composition lines), for `scripts/perf/perf-report.sh --input`;
+#                     input method's perf and diag log of that app's run, `log show --style
+#                     compact`, numbers and bundle IDs only, D8; in a Debug build also its
+#                     activate, deactivate and commit-composition lines), for
+#                     `scripts/perf/perf-report.sh --input`. A Debug build with DiagnosticLog: only
+#                     the cell's records (cell-log.awk), empty unless the status says
+#                     "diagnostics: ok", and <app>.perf-window.log holds everything `log show`
+#                     gave from the second the cell started. Other builds: from the second the
+#                     app's run started, lines of other apps too if any typed meanwhile;
 #                     <app>.sent (gap between two sent keys in ms, one per line; <app>.sent2 for
 #                     --keys2); with --shot <app>.png. More per app:
 #                     ghostty, ghosttyvim <app>.raw (raw bytes Ghostty sent to the terminal);
@@ -246,9 +254,12 @@
 #      outranks every other status, because the Mac is not back to how the run found it.
 # Per app, <app>.status in the evidence folder holds ok, wrong, none (no result), stopped or read
 # (no answer given), a line "timing: ok" or the reason the per-key timings are missing (Release
-# build, log show failed, empty log, no line of the app, no t_ns), and "underline: missing" when
-# --underline was asked and the input method did not report underline-on: that cell was typed in
-# place, so it is invalid for the mode (a warning says so; the exit status is the text's). The
+# build, log show failed, diagnostics not usable, empty log, no line of the app, no t_ns), with a
+# Debug build a line "diagnostics:" with cell-log.awk's verdict (ok, dropped: the ring dropped
+# records, none: no complete record of the cell; neither says anything about the text typed), and
+# "underline: missing" when --underline was asked and the input method did not report
+# underline-on: that cell was typed in place, so it is invalid for the mode (a warning says so; the
+# exit status is the text's). The
 # summary block (--- tóm tắt) has the counts pass, wrong, no_result, and evidence: the folder with
 # the text read back, the perf log and the perf-report output of every app. It is DIR with --save;
 # without --save a run that did not pass every cell copies it to build/typing/<time>-<reason>/ (a
@@ -289,6 +300,7 @@ SETTLE_MS=800
 BUSY=""
 DOC_FILE=""
 TERMINAL_COMMAND=""
+PERF_LOG_ON=1
 FORCE_KEY=DauDebugForceUnderline
 APPS=()
 usage() { log_usage "$SELF"; }
@@ -304,6 +316,7 @@ while [[ $# -gt 0 ]]; do
     --source) SOURCE_ID="${2:?--source cần ID nguồn}"; shift 2 ;;
     --save) SAVE_DIR="${2:?--save cần thư mục}"; shift 2 ;;
     --keep-source) KEEP_SOURCE=1; shift ;;
+    --no-perf-log) PERF_LOG_ON=0; shift ;;
     --jitter) JITTER_MS="${2:?--jitter cần số ms}"; shift 2 ;;
     --word-pause) WORD_PAUSE_MS="${2:?--word-pause cần số ms}"; shift 2 ;;
     --settle) SETTLE_MS="${2:?--settle cần số ms}"; shift 2 ;;
@@ -402,6 +415,7 @@ INPUT_SOURCE="$(dau_swift_tool input-source "$ROOT/scripts/lib/InputSource.swift
 CLIPBOARD="$(dau_swift_tool clipboard "$HERE/Clipboard.swift")" || exit 2
 POINTER="$(dau_swift_tool pointer "$HERE/Pointer.swift")" || exit 2
 KEY_SENDER="$(dau_swift_tool key-sender "$HERE/KeySender.swift")" || exit 2
+UPTIME_NS="$(dau_swift_tool uptime-ns "$HERE/UptimeNs.swift")" || exit 2
 
 IM_PLIST="$HOME/Library/Input Methods/DauInputMethod.app/Contents/Info.plist"
 [[ -f "$IM_PLIST" ]] || log_die 2 "Chưa cài bộ gõ: chạy scripts/dev/install-app.sh, rồi mở Dấu trong /Applications và bấm \"Bật Dấu\"."
@@ -481,7 +495,11 @@ restore_perf_key() {
     string) defaults write -g "$PERF_KEY" -string "$PERF_VALUE" ;;
   esac
 }
-defaults write -g "$PERF_KEY" -bool true
+if (( PERF_LOG_ON )); then
+  defaults write -g "$PERF_KEY" -bool true
+else
+  defaults delete -g "$PERF_KEY" >/dev/null 2>&1
+fi
 # What a cell made on the Mac and must undo (a document, an app it launched): one line each,
 # "kind<TAB>id<TAB>what", added as soon as it exists. A file, because cells run in a subshell.
 # `release kind id` undoes one with release_<kind> and strikes it off only when that succeeded;
@@ -2978,6 +2996,9 @@ timing_state() { # app
   if (( ! DAU_RUN )); then print -r -- "không áp dụng (nguồn khác Dấu)"; return; fi
   if [[ "$IM_CONFIG" == Release ]]; then print -r -- "bộ gõ đã cài là bản Release: không ghi nhật ký từng phím (D8)"; return; fi
   if (( ! PERF_LOG_OK )); then print -r -- "bộ gõ đã cài là bản $IM_CONFIG, nhưng log show lỗi: không đọc được nhật ký"; return; fi
+  if [[ -n "$CELL_DIAG" && "$CELL_DIAG" != ok* && "$CELL_DIAG" != "none bản Debug"* ]]; then
+    print -r -- "nhật ký chẩn đoán của ô không dùng được ($CELL_DIAG)"; return
+  fi
   lines_all="$(grep -c ' kind=' "$WORK/perf.log" || true)"
   if (( lines_all == 0 )); then
     print -r -- "bộ gõ đã cài là bản $IM_CONFIG, nhật ký không có dòng phím nào (log tới muộn, hoặc DauPerfLog chưa có hiệu lực)"; return
@@ -2992,8 +3013,34 @@ timing_state() { # app
   fi
   print -r -- ok
 }
+# A Debug Dấu's diagnostics log (DiagnosticLog) is cut per cell by record number between two
+# drains the script asks for (cell-log.awk): one before the cell's first key, one after its last.
+# `notifyutil -p` returns before the input method has drained, so each drain is waited for in
+# `log show`. A Debug build without DiagnosticLog writes no `drain` line: the first cell that shows
+# it sets DIAG_CUT to 0 and the run reads the log by time, as for such builds before.
+DIAG_CUT=$PERF_LOG_ON
+CELL_DIAG=""
+CELL_LOG_AWK="$HERE/cell-log.awk"
+cell_window() { # start
+  "$LOG" show --start "$1" --style compact \
+    --predicate "subsystem == \"$IM_ID\" AND (category == \"perf\" OR category == \"diag\")" > "$WORK/perf.window.log" 2>/dev/null
+}
+drain_seen() { # start|end since cell-start
+  cell_window "$3" || return 1
+  awk -v mode="$1" -v start_post="$2" -v end_post="$2" -f "$CELL_LOG_AWK" "$WORK/perf.window.log"
+}
+diag_cell() { (( DAU_RUN && DIAG_CUT )) && [[ "$IM_CONFIG" != Release ]]; }
+# Asks for a drain and waits for its `drain` line, at most $2 s (one `log show` takes about 0.7 s).
+# Sets CELL_<START|END>_POST. Not seen in time: cell-log.awk says what is missing.
+request_drain() { # start|end timeout
+  local since="$("$UPTIME_NS")"
+  [[ $1 == start ]] && CELL_START_POST="$since" || CELL_END_POST="$since"
+  /usr/bin/notifyutil -p "$IM_ID.diagnosticDrain"
+  wait_until -i 0.1 "$2" drain_seen "$1" "$since" "$start"
+}
 # Everything of the cell that is read after it, to EVID, before any verdict or stop check: a
-# cell that stopped leaves its evidence too. Sets PERF_LOG_OK to 0 when `log show` failed.
+# cell that stopped leaves its evidence too. Sets PERF_LOG_OK to 0 when `log show` failed, and
+# CELL_DIAG to cell-log.awk's verdict when the log is cut per cell.
 save_cell_evidence() { # app start text
   local app="$1" start="$2" raw_file=""
   print -r -- "$3" > "$EVID/$app.txt"
@@ -3006,9 +3053,25 @@ save_cell_evidence() { # app start text
   [[ ( "$app" == vscodeterm || "$app" == vscodeswitch || "$app" == webstormterm ) && -s "$VSCODE_PHASES" ]] \
     && cp "$VSCODE_PHASES" "$EVID/$app.phases"
   PERF_LOG_OK=1
-  "$LOG" show --start "$start" --style compact \
-    --predicate "subsystem == \"$IM_ID\" AND (category == \"perf\" OR category == \"diag\")" > "$WORK/perf.log" 2>/dev/null \
-    || PERF_LOG_OK=0
+  CELL_DIAG=""
+  cell_window "$start" || PERF_LOG_OK=0
+  if diag_cell && (( PERF_LOG_OK )); then
+    cp "$WORK/perf.window.log" "$EVID/$app.perf-window.log"
+    if [[ "$(grep -c ' kind=' "$WORK/perf.window.log")" != 0 && "$(grep -c ' drain trigger=' "$WORK/perf.window.log")" == 0 ]]; then
+      DIAG_CUT=0
+      CELL_DIAG="none bản Debug này không có DiagnosticLog (không có dòng drain): nhật ký cắt theo giờ"
+      cp "$WORK/perf.window.log" "$WORK/perf.log"
+    else
+      awk -v mode=cut -v start_post="$CELL_START_POST" -v typed_from="$CELL_TYPED_FROM" \
+        -v end_post="$CELL_END_POST" -v status_file="$WORK/cell-diag" -f "$CELL_LOG_AWK" \
+        "$WORK/perf.window.log" > "$WORK/perf.log"
+      CELL_DIAG="$(<"$WORK/cell-diag")"
+      # Only a complete cell gives per-key numbers: a partial one would skew them.
+      [[ "$CELL_DIAG" == ok* ]] || : > "$WORK/perf.log"
+    fi
+  else
+    cp "$WORK/perf.window.log" "$WORK/perf.log" 2>/dev/null || : > "$WORK/perf.log"
+  fi
   cp "$WORK/perf.log" "$EVID/$app.perf.log"
   CELL_TIMING="$(timing_state "$app")"
   if (( DAU_RUN )) && [[ "$IM_CONFIG" != Release ]]; then
@@ -3016,7 +3079,8 @@ save_cell_evidence() { # app start text
   fi
 }
 cell_status() { # app word [underline line]
-  { print -r -- "$2"; [[ -z "${3:-}" ]] || print -r -- "$3"; print -r -- "timing: ${CELL_TIMING:-ok}"; } > "$EVID/$1.status"
+  { print -r -- "$2"; [[ -z "${3:-}" ]] || print -r -- "$3"; print -r -- "timing: ${CELL_TIMING:-ok}"
+    [[ -z "$CELL_DIAG" ]] || print -r -- "diagnostics: $CELL_DIAG"; } > "$EVID/$1.status"
 }
 for app in "${APPS[@]}"; do
   if stopped; then break; fi
@@ -3025,10 +3089,20 @@ for app in "${APPS[@]}"; do
     defaults write -g "$FORCE_KEY" -array "$(bundle_id "$app")"
   fi
   start="$(date '+%Y-%m-%d %H:%M:%S')"
+  if diag_cell; then
+    # No start drain when the input method's log is not started yet (DauPerfLog takes effect in
+    # text fields opened after it is set): cell-log.awk then bounds the cell by the log's start.
+    request_drain start 4
+    CELL_TYPED_FROM="$("$UPTIME_NS")"
+  fi
   got="$("run_$app")"
-  # Fixed: the input method's perf lines reach the log store asynchronously, and how many
-  # to expect is not known, so there is nothing to wait for.
-  sleep 0.3
+  if diag_cell; then
+    # After the typing and readback, whose keys pass `handle` too.
+    request_drain end 8
+  else
+    # Fixed: a Release build or another input method writes no drain line to wait for.
+    sleep 0.3
+  fi
   save_cell_evidence "$app" "$start" "$got"
   if stopped; then
     log_error "Dừng $app: không có kết quả (xem thông báo dừng ở trên)."

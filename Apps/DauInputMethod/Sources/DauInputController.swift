@@ -68,16 +68,21 @@ final class DauInputController: IMKInputController {
     }
 
     override func handle(_ event: NSEvent!, client sender: Any!) -> Bool {
-        guard let consumed = reentry.key({ handleOutsideReentry(event, client: sender) }) else {
+        var keySeq: UInt64?
+        guard let consumed = reentry.key({ handleOutsideReentry(event, client: sender, keySeq: &keySeq) }) else {
             // D18: a key sent from inside a client call while the engine is borrowed goes to
             // the app untouched, and the word ends once the running body is done.
             reentry.run { [weak self] in _ = self?.resetComposition(client: sender) }
             return false
         }
+        #if DEBUG
+        if let keySeq { perf.captureHandleTail(keySeq: keySeq) }
+        #endif
         return consumed
     }
 
-    private func handleOutsideReentry(_ event: NSEvent?, client sender: Any?) -> Bool {
+    /// `keySeq`: set to the perf log's `seq` when this call stored a key record (Debug).
+    private func handleOutsideReentry(_ event: NSEvent?, client sender: Any?, keySeq: inout UInt64?) -> Bool {
         let start = PerfLog.now()
         let signpost = PerfLog.signposter.beginInterval("handle")
         defer { PerfLog.signposter.endInterval("handle", signpost) }
@@ -92,7 +97,7 @@ final class DauInputController: IMKInputController {
             // the cursor (D4: reset, no restore).
             let committed = resetComposition(client: sender)
             inPlace.noteEvent(at: event.timestamp)
-            record(KeyResult(kind: committed ? .commit : .reset), start: start, eventTime: event.timestamp)
+            keySeq = record(KeyResult(kind: committed ? .commit : .reset), start: start, eventTime: event.timestamp)
             return false
         default:
             return false
@@ -117,28 +122,11 @@ final class DauInputController: IMKInputController {
             let outcome = inPlace.handle(route, time: event.timestamp, engine: &engine, client: timed)
             result = KeyResult(consumed: outcome.consumed, kind: outcome.kind)
             #if DEBUG
-            result.diag = outcome.attempt.map(ReplaceDiag.init)
-            result.typedWordRead = outcome.typedWordRead
-            result.typedWordReadProof = outcome.typedWordReadProof
-            result.seedDiffers = outcome.seedDiffers
-            result.backspaceWait = outcome.backspaceWait
-            result.held = outcome.held
-            result.answeredMidReplacement = outcome.answeredMidReplacement
-            result.fieldLogFields = outcome.fieldLogFields
+            result.inPlace = outcome
             #endif
         }
-        result.selectedRangeNs = timed.selectedRangeNs
-        result.insertTextNs = timed.callNs
-        result.readNs = timed.readNs
-        #if DEBUG
-        result.waitNs = timed.waitNs
-        result.probeNs = timed.probeNs
-        #endif
-        record(result, start: start, eventTime: event.timestamp)
-        #if DEBUG
-        // After the timing is recorded, so the extra selectedRange is not measured.
-        if perf.enabled, let diag = result.diag { ReplaceDiag.log(diag, kind: result.kind, client: client, app: clientApp) }
-        #endif
+        result.calls = timed.calls
+        keySeq = record(result, start: start, eventTime: event.timestamp)
         return result.consumed
     }
 
@@ -146,27 +134,10 @@ final class DauInputController: IMKInputController {
     private struct KeyResult {
         var consumed = false
         var kind: PerfLog.Kind = .pass
-        var selectedRangeNs: Int64 = -1
-        var insertTextNs: Int64 = -1
-        var readNs: Int64 = -1
+        var calls = ClientCallTimeline()
         #if DEBUG
-        /// Positions of the last replacement attempt of this key (Debug diagnostics).
-        var diag: ReplaceDiag?
-        /// D20 read of this key (Debug perf log).
-        var typedWordRead: InPlaceComposer.TypedWordRead?
-        var typedWordReadProof: InPlaceComposer.TypedWordReadProof?
-        var seedDiffers: Bool?
-        /// N3 "Ngoại lệ sau ⌫ chưa áp": what the wait did, and its time (Debug perf log).
-        var backspaceWait: InPlaceComposer.BackspaceWait?
-        var waitNs: Int64 = -1
-        /// Held text: where positions count from, what the answer showed (in-place mode).
-        var held: InPlaceComposer.HeldCheck?
-        /// The answer was a replacement the app was still applying (`CursorTracker.caretBeforeReplacing`).
-        var answeredMidReplacement = false
-        /// The probe after a replacement and the field's classification (`InPlaceComposer.Outcome.fieldLogFields`).
-        var fieldLogFields = ""
-        /// Duration of that probe's `selectedRange`, -1 if none; not counted in `selectedRangeNs`.
-        var probeNs: Int64 = -1
+        /// In-place mode: what the composer did (Debug perf log, `KeyTrace.InPlace`).
+        var inPlace: InPlaceComposer.Outcome?
         #endif
     }
 
@@ -186,37 +157,19 @@ final class DauInputController: IMKInputController {
         return result
     }
 
-    /// `start`: `PerfLog.now()` when `handle` began; `eventTime`: the event's `timestamp`.
-    private func record(_ result: KeyResult, start: UInt64, eventTime: TimeInterval) {
-        var extra = ""
+    /// Debug perf log (D8): the `seq` of the key record stored, nil if none. `start`:
+    /// `PerfLog.now()` when `handle` began; `eventTime`: the event's `timestamp`. Called once
+    /// every decision and client call of the key is done.
+    private func record(_ result: KeyResult, start: UInt64, eventTime: TimeInterval) -> UInt64? {
         #if DEBUG
-        if perf.enabled {
-            // What a D20 read did on this key. Words and numbers only, never text (D8).
-            if let t = result.typedWordRead {
-                extra = " typed_read=\(t.trigger.rawValue) seeded=\(t.seeded ? 1 : 0)" + (result.typedWordReadProof?.logFields ?? "")
-            } else {
-                extra = " typed_read=none"
-            }
-            extra += " diff=\(result.seedDiffers.map { $0 ? "1" : "0" } ?? "-")"
-            // A key that waited for the ⌫ before it: handle_ns includes wait_ns, so the
-            // time without the wait is their difference (scripts/perf/perf-report.sh).
-            if let wait = result.backspaceWait {
-                extra += " bksp=\(wait.applied ? "applied" : "timeout") bksp_asks=\(wait.asks) bksp_wait_ns=\(result.waitNs)"
-            }
-            extra += result.held?.logFields ?? ""
-            extra += " mid_replace=\(result.answeredMidReplacement ? 1 : 0)"
-            extra += result.fieldLogFields + " probe_ns=\(result.probeNs)"
+        let handleEnd = PerfLog.now()
+        return perf.capture {
+            KeyTrace(kind: result.kind, app: clientApp, startNs: start, eventNs: PerfLog.eventNs(eventTime),
+                     handleEndNs: handleEnd, calls: result.calls, inPlace: result.inPlace.map(KeyTrace.InPlace.init))
         }
+        #else
+        return nil
         #endif
-        perf.record(result.kind,
-                    startNs: start,
-                    eventNs: PerfLog.eventNs(eventTime),
-                    handleNs: PerfLog.now() &- start,
-                    selectedRangeNs: result.selectedRangeNs,
-                    insertTextNs: result.insertTextNs,
-                    readNs: result.readNs,
-                    extra: extra,
-                    app: clientApp)
     }
 
     // MARK: - Session state (D11 resets)
@@ -311,6 +264,9 @@ final class DauInputController: IMKInputController {
         outsideKey { [self] in
             _ = resetComposition(client: sender)
             perf.note("deactivate", app: clientApp)
+            #if DEBUG
+            perf.drain(.deactivate)
+            #endif
         }
         super.deactivateServer(sender)
     }
@@ -608,18 +564,10 @@ final class DauInputController: IMKInputController {
 }
 
 /// `IMKTextInput` as the client of either mode, timing each call of the key for the
-/// perf log (D8: durations only, never the text).
+/// perf log (D8: call kinds and times only, never the text).
 private final class TimedClient: MarkedTextClient, InPlaceClient {
     let client: IMKTextInput
-    /// Duration of the `insertText` or `setMarkedText` call of the key, -1 if none.
-    private(set) var callNs: Int64 = -1
-    private(set) var selectedRangeNs: Int64 = -1
-    /// Duration of the `attributedSubstring` call (D20), -1 if none.
-    private(set) var readNs: Int64 = -1
-    /// N3 "Ngoại lệ sau ⌫ chưa áp": from the first pause to the end of the last
-    /// `selectedRange` asked after it, -1 if the key did not wait.
-    private(set) var waitNs: Int64 = -1
-    private var waitStart: UInt64?
+    private(set) var calls = ClientCallTimeline()
 
     init(_ client: IMKTextInput) {
         self.client = client
@@ -630,20 +578,16 @@ private final class TimedClient: MarkedTextClient, InPlaceClient {
         let signpost = PerfLog.signposter.beginInterval("selectedRange")
         let range = client.selectedRange()
         PerfLog.signposter.endInterval("selectedRange", signpost)
-        selectedRangeNs = Int64(PerfLog.now() &- start)
-        if let waitStart { waitNs = Int64(PerfLog.now() &- waitStart) }
+        calls.record(.selectedRange, startNs: start, endNs: PerfLog.now())
         return range
     }
-
-    /// Duration of the `selectedRange` asked after a replacement, -1 if none.
-    private(set) var probeNs: Int64 = -1
 
     func selectedRangeAfterReplacement() -> NSRange {
         let start = PerfLog.now()
         let signpost = PerfLog.signposter.beginInterval("selectedRange")
         let range = client.selectedRange()
         PerfLog.signposter.endInterval("selectedRange", signpost)
-        probeNs = Int64(PerfLog.now() &- start)
+        calls.record(.probe, startNs: start, endNs: PerfLog.now())
         return range
     }
 
@@ -653,7 +597,7 @@ private final class TimedClient: MarkedTextClient, InPlaceClient {
         // D18: the header allows nil (no document access); never force-unwrap.
         let attributed: NSAttributedString? = client.attributedSubstring(from: range)
         PerfLog.signposter.endInterval("attributedSubstring", signpost)
-        readNs = Int64(PerfLog.now() &- start)
+        calls.record(.read, startNs: start, endNs: PerfLog.now())
         return attributed?.string
     }
 
@@ -662,7 +606,7 @@ private final class TimedClient: MarkedTextClient, InPlaceClient {
         let signpost = PerfLog.signposter.beginInterval("setMarkedText")
         client.setMarkedText(text, selectionRange: selectionRange, replacementRange: replacementRange)
         PerfLog.signposter.endInterval("setMarkedText", signpost)
-        callNs = Int64(PerfLog.now() &- start)
+        calls.record(.setMarkedText, startNs: start, endNs: PerfLog.now())
     }
 
     func insertText(_ text: String, replacementRange: NSRange) {
@@ -670,12 +614,13 @@ private final class TimedClient: MarkedTextClient, InPlaceClient {
         let signpost = PerfLog.signposter.beginInterval("insertText")
         client.insertText(text, replacementRange: replacementRange)
         PerfLog.signposter.endInterval("insertText", signpost)
-        callNs = Int64(PerfLog.now() &- start)
+        calls.record(.insertText, startNs: start, endNs: PerfLog.now())
     }
 
     func pause(_ seconds: TimeInterval) {
-        if waitStart == nil { waitStart = PerfLog.now() }
+        let start = PerfLog.now()
         Thread.sleep(forTimeInterval: seconds)
+        calls.notePause(startNs: start, endNs: PerfLog.now())
     }
 
     var waitClock: TimeInterval { ProcessInfo.processInfo.systemUptime }

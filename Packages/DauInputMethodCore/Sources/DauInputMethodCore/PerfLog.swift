@@ -1,13 +1,11 @@
 import Foundation
 import os
 
-/// Per-key timing for D11 and D42, logged in Debug builds only (D8).
+/// Per-key timing for D11 and D42, logged through `DiagnosticLog` in Debug builds only (D8).
 ///
-/// A line holds only numbers, fixed words and the client's bundle ID, never typed or read
-/// text. Release builds log nothing per key and emit no signposts: per-key times and apps
-/// are typing metadata that anyone running code as the user could switch on with
-/// `defaults write` and read with `log show`, without the Input Monitoring permission a
-/// keylogger needs.
+/// Release builds log nothing per key and emit no signposts: per-key times and apps are
+/// typing metadata that anyone running code as the user could switch on with `defaults
+/// write` and read with `log show`, without the Input Monitoring permission a keylogger needs.
 public struct PerfLog {
     public static let subsystem = Bundle.main.bundleIdentifier ?? "DauInputMethod"
     static let logger = Logger(subsystem: subsystem, category: "perf")
@@ -73,10 +71,15 @@ public struct PerfLog {
     /// and the sandboxed input method reads; read when a client session starts.
     static let defaultsKey = "DauPerfLog"
     public let enabled: Bool
+    #if DEBUG
+    /// The process's log when `enabled` (`DiagnosticLog`).
+    let diagnostics: DiagnosticLog?
+    #endif
 
     public init() {
         #if DEBUG
         enabled = UserDefaults.standard.bool(forKey: Self.defaultsKey)
+        diagnostics = enabled ? DiagnosticLog.shared() : nil
         #else
         enabled = false
         #endif
@@ -86,38 +89,52 @@ public struct PerfLog {
         clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
     }
 
-    /// `NSEvent.timestamp` (seconds since boot, the clock of `now()`) in ns, or 0 when IMK
-    /// passed a negative, NaN or huge value (D18).
+    /// `NSEvent.timestamp` (seconds since boot) in ns, or 0 when IMK passed a negative, NaN or
+    /// huge value (D18).
     public static func eventNs(_ timestamp: TimeInterval) -> UInt64 {
         guard timestamp.isFinite, timestamp > 0, timestamp < 1e9 else { return 0 }
         return UInt64(timestamp * 1e9)
     }
 
-    /// Logs one key; each duration is -1 when that call was not made.
-    ///
-    /// - Parameters:
-    ///   - startNs: `now()` when `handle` started (`t_ns`).
-    ///   - eventNs: the event's own time (`ev_ns`, `eventNs(_:)`), 0 if unknown.
-    ///   - insertTextNs: the `insertText` call, or `setMarkedText` for `mark`.
-    ///   - readNs: the `attributedSubstring` call.
-    ///   - extra: more fields, each ` name=value` with a leading space; numbers and fixed
-    ///     words only (D8).
-    public func record(_ kind: Kind, startNs: UInt64, eventNs: UInt64, handleNs: UInt64,
-                selectedRangeNs: Int64, insertTextNs: Int64,
-                readNs: Int64 = -1, extra: String = "", app: String) {
-        #if DEBUG
-        guard enabled else { return }
-        PerfLog.logger.notice(
-            "key kind=\(kind.rawValue, privacy: .public) t_ns=\(startNs, privacy: .public) ev_ns=\(eventNs, privacy: .public) handle_ns=\(handleNs, privacy: .public) sel_ns=\(selectedRangeNs, privacy: .public) ins_ns=\(insertTextNs, privacy: .public) read_ns=\(readNs, privacy: .public) app=\(app, privacy: .public)\(extra, privacy: .public)"
-        )
-        #endif
+    #if DEBUG
+    /// Captures one key for the log, when on. `make` runs only then, after the capture's
+    /// start time is taken; call it after every client call of the key. Returns the `seq` of
+    /// the stored record, nil when the log is off or the ring dropped it.
+    @discardableResult
+    public func capture(_ make: () -> KeyTrace) -> UInt64? {
+        guard let diagnostics else { return nil }
+        let start = PerfLog.now()
+        var trace = make()
+        trace.captureStartNs = start
+        guard case .stored(let seq) = diagnostics.append(.key(trace), atNs: start) else { return nil }
+        return seq
     }
+
+    /// The last statement of the `handle(_:client:)` call that stored key `keySeq`
+    /// (`HandleTailTrace`).
+    public func captureHandleTail(keySeq: UInt64) {
+        guard let diagnostics else { return }
+        let now = PerfLog.now()
+        diagnostics.append(.handleTail(HandleTailTrace(keySeq: keySeq, atNs: now)), atNs: now)
+    }
+
+    /// Writes every record captured so far and a `drain` line; waits for it. Main thread.
+    public func drain(_ trigger: DiagnosticLog.Trigger) {
+        diagnostics?.drainNow(trigger)
+    }
+
+    /// `drain` on the process's log, if a client session started it.
+    public static func drainIfStarted(_ trigger: DiagnosticLog.Trigger) {
+        DiagnosticLog.existing?.drainNow(trigger)
+    }
+    #endif
 
     /// Non-key events worth counting while testing (client changed, mode changed…).
     public func note(_ event: StaticString, app: String) {
         #if DEBUG
-        guard enabled else { return }
-        PerfLog.logger.notice("event name=\(String(describing: event), privacy: .public) app=\(app, privacy: .public)")
+        guard let diagnostics else { return }
+        let now = PerfLog.now()
+        diagnostics.append(.note(NoteTrace(name: event, app: app, atNs: now)), atNs: now)
         #endif
     }
 }

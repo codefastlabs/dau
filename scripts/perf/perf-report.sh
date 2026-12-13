@@ -9,6 +9,14 @@
 # is set (`defaults write -g DauPerfLog -bool true`, then `defaults delete -g DauPerfLog`
 # when done; it applies to text fields opened after it is set), category "perf": event
 # kind, durations in ns and the client app's bundle ID. Never the text typed (D8).
+# A worker writes the lines once keys pause for 200 ms or its ring is half full, on
+# deactivation, or at once on `notifyutil -p <input method bundle ID>.diagnosticDrain`.
+# Each batch ends with a `drain` line, and each key handled also gives a `handle_tail` line.
+# Group "diagnostics" (whole process, whatever --app says; only when such lines are there):
+# drain_count, drain_trigger_<idle|half_full|deactivate|quit|request> (counts),
+# drain_batch (records per drain), drain_us (time of a drain's take, format and os_log),
+# drain_contended_delta_sum (waits of the key path for the ring's lock) and
+# handle_tail_count.
 # D20 reads are also counted as typed_read_<mark|letter>_seeded<0|1>, and diff_<0|1> counts the
 # keys of a seeded word whose result differs from an engine that never read the text.
 # N3 "Ngoại lệ sau ⌫ chưa áp": a key that waited for the ⌫ before it carries bksp=applied|timeout,
@@ -157,6 +165,15 @@ read_log | awk -v pool="$POOL" -v want="$(printf '%s' "$APP_FILTER" | tr '[:uppe
       print app, "gap_ge10_mismatch", 0; print app, "gap_ge10_resync", 0
     }
   }
+  # The diagnostics log itself (DiagnosticLog), for the whole process whatever --app says.
+  / drain trigger=/ {
+    print "diagnostics", "drain_count", 1
+    print "diagnostics", "drain_trigger_" field("trigger"), 1
+    print "diagnostics", "drain_batch", field("batch") + 0
+    print "diagnostics", "drain_us", field("drain_ns") / 1000
+    print "diagnostics", "drain_contended_delta_sum", field("contended_delta") + 0
+  }
+  / handle_tail key_seq=/ { print "diagnostics", "handle_tail_count", 1 }
   / event name=/ {
     app = field("app"); name = field("name")
     if (want != "" && index(tolower(app), want) == 0) next
@@ -196,7 +213,7 @@ echo "Đơn vị: µs. p50/p99 theo hạng gần nhất (nearest rank). n = số
 awk '
   function flush(   i50, i99) {
     if (n == 0) return
-    if (metric ~ /^(count_|event_|typed_read_|diff_|gap_|evgap_)/ || metric == "bksp_applied" || metric == "bksp_timeout") {
+    if (metric ~ /^(count_|event_|typed_read_|diff_|gap_|evgap_|drain_count|drain_trigger_|drain_contended_delta_sum|handle_tail_count)/ || metric == "bksp_applied" || metric == "bksp_timeout") {
       printf "  %-22s %8d\n", metric, sum
     } else {
       i50 = int((50 * n + 99) / 100); if (i50 < 1) i50 = 1
