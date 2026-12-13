@@ -352,7 +352,7 @@ Onboarding có ba bước (`OnboardingFlow`, `OnboardingWindow`; D14 (Onboarding
 
 Phần này nằm ở `InputMethodInstaller.swift` và làm theo `docs/internal/research/InputMethodInstall.md` mục 1–6; luật nằm ở D37 và D16.
 
-`SystemInputMethodInstaller` đi qua sáu giao diện hẹp để có thể test bằng đồ giả (`Apps/Dau/Tests/DauAppTests/InputMethodInstallerTests.swift`):
+`SystemInputMethodInstaller` đi qua sáu giao diện hẹp để có thể test bằng đồ giả (`Apps/Dau/Tests/DauAppTests/`, các file `Fake*.swift`):
 - `InputMethodFiles` lo bundle trong app và bản ở `~/Library/Input Methods`.
 - `TextInputSources` lo TIS.
 - `InputMethodProcesses` lo tiến trình bộ gõ.
