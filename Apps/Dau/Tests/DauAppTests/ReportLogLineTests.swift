@@ -89,15 +89,16 @@ struct ReportLogLineTests {
 
     @Test("a log read past its time limit stops as timed out, without waiting for the read")
     func readTimesOut() async {
-        let clock = ContinuousClock()
-        let start = clock.now
+        let read = HeldRead()
         let (faults, state) = await ReportDiagnostics.readLog(timeout: .milliseconds(50)) { _ in
-            Thread.sleep(forTimeInterval: 2)
+            read.waitForRelease()
             return [FaultLogEntry(date: Date(), level: .error, subsystem: "s", category: "c", message: "m")]
         }
+        let readFinishedFirst = read.isFinished
+        read.release()
         #expect(state == .timedOut)
         #expect(faults.isEmpty)
-        #expect(clock.now - start < .seconds(1))
+        #expect(!readFinishedFirst)
     }
 
     @Test("a read that throws is unreadable; one that returns is read")
@@ -123,5 +124,31 @@ struct ReportLogLineTests {
         task.cancel()
         let (_, state) = await task.value
         #expect(state == .timedOut)
+    }
+}
+
+/// A log read that returns only once the test releases it, so a test can tell whether
+/// `readLog` returned before the read without timing either. Gives up after 30 s so a
+/// `readLog` that waits for it fails instead of hanging.
+private final class HeldRead: @unchecked Sendable {
+    private let condition = NSCondition()
+    private var released = false
+    private var finished = false
+
+    var isFinished: Bool { condition.withLock { finished } }
+
+    func waitForRelease() {
+        condition.withLock {
+            let deadline = Date().addingTimeInterval(30)
+            while !released, condition.wait(until: deadline) {}
+            finished = true
+        }
+    }
+
+    func release() {
+        condition.withLock {
+            released = true
+            condition.broadcast()
+        }
     }
 }
