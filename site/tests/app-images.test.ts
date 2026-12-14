@@ -29,3 +29,7 @@ test("English pictures are only listed for pictures the galleries show", () => {
   const names = new Set(images.map((image) => image.name));
   for (const name of englishImages) assert.ok(names.has(name), name);
 });
+
+test("every picture has an English version", () => {
+  for (const image of images) assert.ok(englishImages.has(image.name), image.name);
+});

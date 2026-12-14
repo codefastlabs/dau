@@ -48,10 +48,13 @@ export const startSteps: readonly AppImage[] = [
 ];
 
 /**
- * Pictures that exist in English, saved as public/app/en/<name>.png and @2x. Every other
- * picture shows the Vietnamese app on /en until its English screenshot is added.
+ * Pictures that exist in English, saved as public/app/en/<name>.png and @2x by
+ * tools/export-app-images.ts: the same artboards with their text from the String Catalogs.
  */
-export const englishImages: ReadonlySet<string> = new Set();
+export const englishImages: ReadonlySet<string> = new Set([
+  ...appPages.map((page) => page.name),
+  ...startSteps.map((step) => step.name),
+]);
 
 /** Where the 1x and 2x files of `image` are in `locale`. */
 export function appImageSources(image: AppImage, locale: Locale) {

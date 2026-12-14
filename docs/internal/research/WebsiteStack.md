@@ -433,7 +433,7 @@ site/
 ├─ tools/                   # bước build viết bằng TypeScript, chạy bằng Node
 │  ├─ subset-fonts.ts        # cắt phông theo mọi nguồn chữ, chạy trước vite build (mục 4)
 │  ├─ verify-output.ts       # kiểm đầu ra, chèn CSP, xoá lastmod và pages.json (mục 3)
-│  ├─ export-app-images.ts   # pnpm export-app-images: ảnh cửa sổ app 1x và 2x vào public/app/ từ artboard của app
+│  ├─ export-app-images.ts   # pnpm export-app-images: ảnh cửa sổ app 1x và 2x từ artboard của app, tiếng Việt vào public/app/, tiếng Anh (chữ lấy từ String Catalog) vào public/app/en/
 │  └─ screenshots.ts         # pnpm screenshots; screenshot-plan.ts tính danh sách ảnh (mục 5)
 └─ src/
    ├─ router.tsx            # createRouter, trailingSlash: 'never'
