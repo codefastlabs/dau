@@ -30,30 +30,31 @@ agent=$(jq -r '.agent_id // empty' <<< "$input")
 root=${CLAUDE_PROJECT_DIR:-${0:A:h:h:h}}
 # script -> when blocked: "always", "with --flag" (only when the flag is given),
 # "unless --flag" (unless the flag is given); several flags: "unless --a|--b" (any of them).
+# A word like --dry-run anywhere in the arguments is safe to trust: scripts/lib/args.sh refuses
+# a flag as the value of another flag, so the call is either that mode or a bad call (exit 2).
 typeset -A guarded=(
-  [scripts/selftest/typing/run.sh]="always"
-  [scripts/selftest/typing/regression.sh]="unless --list"
-  [scripts/selftest/load/run.sh]="unless --dry-run|--print"
-  [scripts/selftest/load/heavy.sh]="unless --dry-run"
-  [scripts/selftest/settings-window/run.sh]="always"
-  [scripts/selftest/app-group.sh]="always"
-  [scripts/selftest/typing/typed-word-docs.sh]="always"
-  [scripts/selftest/typing/check-key-sender.sh]="always"
-  [scripts/selftest/typing/webstorm-cleanup.sh]="unless --dry-run"
-  [scripts/selftest/typing/record-keyboard.sh]="always"
-  [scripts/research/compare-ims/run.sh]="always"
-  [scripts/research/input-source-memory/run.sh]="always"
-  [scripts/research/safari-first-keys/run.sh]="always"
-  [scripts/research/terminal-underline/run.sh]="always"
-  [scripts/research/terminal-underline/real-shell.sh]="always"
-  [scripts/research/terminal-unseen-keys/run.sh]="always"
+  [scripts/selftest/typing/run.sh]="unless --dry-run|--help|-h"
+  [scripts/selftest/typing/regression.sh]="unless --dry-run|--help|-h"
+  [scripts/selftest/load/run.sh]="unless --dry-run|--print|--help|-h"
+  [scripts/selftest/load/heavy.sh]="unless --dry-run|--help|-h"
+  [scripts/selftest/settings-window/run.sh]="with --yes"
+  [scripts/selftest/app-group.sh]="with --yes"
+  [scripts/selftest/typing/typed-word-docs.sh]="unless --dry-run|--help|-h"
+  [scripts/selftest/typing/check-key-sender.sh]="with --yes"
+  [scripts/selftest/typing/webstorm-cleanup.sh]="with --yes"
+  [scripts/selftest/typing/record-keyboard.sh]="with --yes"
+  [scripts/research/compare-ims/run.sh]="unless --dry-run|--help|-h"
+  [scripts/research/input-source-memory/run.sh]="with --yes"
+  [scripts/research/safari-first-keys/run.sh]="with --yes"
+  [scripts/research/terminal-underline/run.sh]="unless --dry-run|--help|-h"
+  [scripts/research/terminal-underline/real-shell.sh]="unless --dry-run|--help|-h"
+  [scripts/research/terminal-unseen-keys/run.sh]="unless --dry-run|--help|-h"
   [scripts/dev/install-app.sh]="unless --build-only"
   [scripts/dev/clean-dau.sh]="with --yes"
-  [scripts/release/layout-dmg.sh]="always"
+  [scripts/release/layout-dmg.sh]="unless --help|-h"
   [scripts/release/build-release.sh]="with --layout"
   [scripts/release/promote-release.sh]="unless --dry-run"
   [scripts/release/publish.sh]="unless --dry-run"
-  [scripts/release/check-site-appcast.sh]="always"
 )
 runners=(zsh bash sh source . env time nohup exec command)
 
