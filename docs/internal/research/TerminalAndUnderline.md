@@ -36,7 +36,7 @@ Cơ chế (mã Chromium nhánh main ngày 12/11/2026 và xterm.js 5.5.0, bản t
 
 Thay tại chỗ sai ở trang thử (xterm.js 5.5.0 trong Chrome) và ở terminal tích hợp của VS Code, trước và sau khi Dấu tự chèn ký tự (N3). Lượt đo ngày 12/11/2026 (120 ms, một lượt mỗi ô, Telex của Apple ra đúng) cho thấy phím gốc và chữ thay đều tới shell ("toôoiís vieêetj dđd "). Các cách gửi ký tự xoá đã thử, bảng giả thuyết và các lượt đo của chúng ở [`docs/internal/history/ResearchLog.md`](../history/ResearchLog.md) mục 4.
 
-Đo lại sau N3 ngày 03/12/2026 (máy M1 Pro, macOS 27.2.1, Dấu bản Release `495145b`, 120 ms, một lượt mỗi ô; `scripts/research/terminal-underline/run.sh t4-xt t5-vsterm t5-vsterm-apple`):
+Đo lại sau N3 ngày 03/12/2026 (máy M1 Pro, macOS 27.2.1, Dấu bản Release `495145b`, 120 ms, một lượt mỗi ô; `scripts/research/terminal-underline/run.sh --cases t4-xt,t5-vsterm,t5-vsterm-apple`):
 
 | Ô và phím | Chữ trên dòng lệnh |
 |---|---|
@@ -92,7 +92,7 @@ Bản xterm.js trong các app, theo nguồn công khai hoặc bản đã cài (0
 | Hyper 3.4.1 | 4.19.0 |
 | App Claude 18.19841.1 | chưa xác định: mã trong `app.asar` là bản 6.0.0 hoặc cũ hơn, còn terminal có thể nạp mã từ chỗ khác |
 
-Gạch chân trong VS Code (12/11/2026, bộ gõ Debug 2122e53, 120 ms, một lượt mỗi ô; `scripts/research/terminal-underline/run.sh 't6-*'`; cùng chuỗi phím với lượt xác nhận `WebHost`; gạch chân ép cho cả app, như khi người dùng bật theo D13):
+Gạch chân trong VS Code (12/11/2026, bộ gõ Debug 2122e53, 120 ms, một lượt mỗi ô; `scripts/research/terminal-underline/run.sh --cases 't6-*'`; cùng chuỗi phím với lượt xác nhận `WebHost`; gạch chân ép cho cả app, như khi người dùng bật theo D13):
 
 - Terminal tích hợp: đúng cả hai dòng, "tôi dùng windows để hò hát với bạn ↩đường đẹp vui vẻ ". Byte gửi cho shell chỉ có chữ đã chốt và Return, không có phím gốc hay chữ lặp. Từ tiếng Anh (D4) và ⌫ giữa từ (D32) cũng đúng; Telex của Apple cùng ô khác ở hai chỗ này ("ưindows", "ho").
 - Chuyển ô: terminal đúng, rồi trình soạn thảo cùng cửa sổ đúng "hôm nay đường đẹp vui vẻ ". Trong trình soạn thảo, gạch chân mất D20 (mục 3); chuỗi phím này không có ca D20 nên không đo cái giá đó.
@@ -140,7 +140,7 @@ Sublime Text tự vẽ chữ nhưng trả đúng vị trí con trỏ và chữ t
 
 ## Phương pháp và bản mã đã đọc
 
-- Chuỗi phím và đáp án: [`scripts/research/terminal-underline/run.sh`](../../../scripts/research/terminal-underline/run.sh) (gọi `scripts/selftest/typing/run.sh` cho từng ô; đáp án là chữ đúng theo luật Telex, không phải chữ dự đoán). Số đo từng lượt: nhật ký [`docs/internal/history/LogM6.md`](../history/LogM6.md) ngày 11/11 và 12/11/2026 (lượt 12/11 dùng `scripts/selftest/typing/run.sh xterm` với phím Return trong chuỗi).
+- Chuỗi phím và đáp án: [`scripts/research/terminal-underline/run.sh`](../../../scripts/research/terminal-underline/run.sh) (gọi `scripts/selftest/typing/run.sh` cho từng ô; đáp án là chữ đúng theo luật Telex, không phải chữ dự đoán). Số đo từng lượt: nhật ký [`docs/internal/history/LogM6.md`](../history/LogM6.md) ngày 11/11 và 12/11/2026 (lượt 12/11 dùng `scripts/selftest/typing/run.sh --apps xterm` với phím Return trong chuỗi).
 - Đối chứng: Telex của Apple trong cùng ô. Byte gửi cho shell đọc ở Ghostty, dữ liệu xterm.js gửi đọc ở trang thử.
 - Bản đã đọc (bản sao tạm ngoài repo, không chép mã nào vào Dấu, D10 (Engine tự viết)):
   - Ghostty: [`GhosttyInput.md`](GhosttyInput.md) mục "Phương pháp và bản mã đã đọc".

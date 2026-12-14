@@ -34,7 +34,7 @@ Một phím tới bộ gõ thì bản Debug ghi một dòng `perf` cho phím đ�
 - Telex của Apple không có D20 (Thêm dấu cho từ đã gõ), nên "chafo" ở ô `left` là chữ của chính nó.
 - Chưa đo: ⌘V (dán; script không đặt clipboard cho Terminal), Return (script không bao giờ nhấn Return trong Terminal) và zsh-autosuggestions (máy đo không cài). Nhận một gợi ý của zsh-autosuggestions là phím →, mà → không tới bộ gõ. Chữ thêm vào khi đó không trùng trạng thái cũ, như ô `tab`.
 
-Lệnh: `scripts/research/terminal-unseen-keys/run.sh [--runs N] [CELL]...` (cần bản Debug, `scripts/dev/install-app.sh --debug`).
+Lệnh: `scripts/research/terminal-unseen-keys/run.sh (--all | --cases ID,ID) [--runs N]` (cần bản Debug, `scripts/dev/install-app.sh --debug`).
 
 ## 2. Tín hiệu đã thử
 
@@ -116,7 +116,7 @@ Telex của Apple ở bốn ô Terminal ra như mục 1. Ở Firefox (a), số t
 
 Luật sửa được Terminal khi phím bị từ chối được dựng lại từ chữ thật. Ở Firefox, luật đổi một ca đang đúng thành sai ở mọi lần kích hoạt chưa có ⌫ hay phím di chuyển, và ca đó gặp cả khi trang rảnh. Như đang viết, luật đổi lỗi của Terminal lấy lỗi của Firefox.
 
-Lệnh: `scripts/research/terminal-unseen-keys/run.sh --runs 3 bksp ctrlw ctrlu left`; Firefox: `scripts/selftest/typing/run.sh --cgevent --keys "$(scripts/selftest/load/run.sh --text std --print keys)" --expect "$(scripts/selftest/load/run.sh --text std --print expect)" firefox` với `--delay 120 --busy 300:1000` cho (a) và (b), `--delay 80 --jitter 30 --word-pause 250` cho (c).
+Lệnh: `scripts/research/terminal-unseen-keys/run.sh --runs 3 --cases bksp,ctrlw,ctrlu,left`; Firefox: `scripts/selftest/typing/run.sh --keys "$(scripts/selftest/load/run.sh --text std --print keys)" --expect "$(scripts/selftest/load/run.sh --text std --print expect)" --apps firefox` với `--delay 120 --busy 300:1000` cho (a) và (b), `--delay 80 --jitter 30 --word-pause 250` cho (c).
 
 #### Bốn trình duyệt
 

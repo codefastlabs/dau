@@ -2,15 +2,20 @@
 # Types lines into the user's own Ghostty window (their real shell and configuration) and records what the shell's line editor ended with.
 # Side effects: builds, takes the screen, changes input source
 #
-# Usage: scripts/research/terminal-underline/real-shell.sh <source-id> <label> <keys-line>...
-#   source-id  input source to type with (Dấu: com.codefastlabs.dau.inputmethod.Dau.vi;
-#              Apple's Telex: com.apple.inputmethod.VietnameseIM.VietnameseTelex), switched
-#              to with macOS's "Select next source in Input menu" shortcut once Ghostty is
-#              in front, as the user does (typing/run.sh, cycle_to_source)
-#   label      prefix of each recorded line (dau, apple)
-#   keys-line  keys of one line, typed 120 ms apart as CGEvents (KeySender.swift syntax: ⌫
-#              sends Delete). With Apple's Telex, end each line with a space: Telex keeps
-#              the last word as marked text, and the paste that closes the line is lost.
+# Usage: scripts/research/terminal-underline/real-shell.sh --source ID --label TEXT --keys LINE [--keys LINE]... [--dry-run]
+#   --source ID    input source to type with (Dấu: com.codefastlabs.dau.inputmethod.Dau.vi;
+#                  Apple's Telex: com.apple.inputmethod.VietnameseIM.VietnameseTelex), switched
+#                  to with macOS's "Select next source in Input menu" shortcut once Ghostty is
+#                  in front, as the user does (typing/run.sh, cycle_to_source); the source that
+#                  was selected before is selected again at the end
+#   --label TEXT   prefix of each recorded line (dau, apple)
+#   --keys LINE    keys of one line, typed 120 ms apart as CGEvents (KeySender.swift syntax: ⌫
+#                  sends Delete); repeat the flag for more lines. With Apple's Telex, end each
+#                  line with a space: Telex keeps the last word as marked text, and the paste that
+#                  closes the line is lost.
+#   --dry-run      print what the run would type, type nothing (exit 0)
+# A call with no argument prints this plan and exits 2; --source, --label and at least one --keys
+# are all required (exit 2 otherwise): the run takes the screen and switches the input source.
 #
 # Needs a Ghostty window at an idle zsh prompt. Each line: pastes ` print -r -- "<label>|`
 # (pasted text does not go through the input method), types the keys, pastes
@@ -19,25 +24,68 @@
 # hist_ignore_space is set (oh-my-zsh sets it). Bringing Ghostty to the front is an
 # activation of the input method, as when the user switches to it.
 # Output: build/terminal-underline/real-shell-<time>.txt, one file per run, with one line per
-# keys-line. The run counts the lines that reached the file: none is an error, fewer than
-# the keys-lines is a warning. The clipboard is put back at the end. Exit status: 0 done;
-# 3 Ghostty left the front (stopped); 4 the source did not switch; 5 no line reached the
-# file; 6 fewer lines than keys-lines.
+# --keys. The run counts the lines that reached the file. The clipboard and the input source are
+# put back at the end. Exit status: 0 every line reached the file; 2 a bad call or a tool that did
+# not build; 3 Ghostty left the front (stopped); 4 the source did not switch; 5 no line, or fewer
+# lines than --keys, reached the file (no result for the others); 6 the clipboard or the input
+# source could not be put back (named; wins over every other code).
 # Measured with it: docs/internal/history/ResearchLog.md section 4 (the removed D43 approach) and
 # docs/internal/research/GhosttyInput.md section 2 (underline).
 set -uo pipefail
 ROOT="${0:A:h:h:h:h}"
 source $ROOT/scripts/lib/log.sh
 source $ROOT/scripts/lib/swift-tool.sh
-CLIP="$(dau_swift_tool clipboard $ROOT/scripts/selftest/typing/Clipboard.swift)" || exit 1
-SRC="$(dau_swift_tool input-source $ROOT/scripts/lib/InputSource.swift)" || exit 1
-KS="$(dau_swift_tool key-sender $ROOT/scripts/selftest/typing/KeySender.swift)" || exit 1
+source $ROOT/scripts/lib/args.sh
+
+WANT="" LABEL="" KEYS_LINES=() DRY_RUN=0
+plan() {
+  log_step "Gõ vào cửa sổ Ghostty của người dùng: ${#KEYS_LINES} dòng, nguồn ${WANT:-(chưa có --source)}, nhãn ${LABEL:-(chưa có --label)}"
+  local k
+  for k in $KEYS_LINES; do log_detail "phím: $k"; done
+  log_detail "chiếm màn hình, chuyển nguồn đầu vào (trả lại ở cuối), dán vào dấu nhắc zsh đang rảnh"
+}
+if (( $# == 0 )); then
+  plan
+  arg_missing "Chưa có gì để chạy: thêm --source ID --label TEXT --keys LINE (hoặc --dry-run để chỉ xem kế hoạch)"
+fi
+while (( $# )); do
+  case "$1" in
+    --source) arg_value "$@"; WANT=$2; shift 2 ;;
+    --label) arg_value "$@"; LABEL=$2; shift 2 ;;
+    --keys) arg_value "$@"; KEYS_LINES+=("$2"); shift 2 ;;
+    --dry-run) DRY_RUN=1; shift ;;
+    -h|--help) arg_help ;;
+    *) arg_unknown "$1" ;;
+  esac
+done
+[[ -n $WANT ]] || arg_missing "Thiếu --source ID"
+[[ -n $LABEL ]] || arg_missing "Thiếu --label TEXT"
+(( ${#KEYS_LINES} )) || arg_missing "Thiếu --keys LINE (ít nhất một dòng)"
+if (( DRY_RUN )); then plan; log_done "kế hoạch, không chạy gì"; exit 0; fi
+
+CLIP="$(dau_swift_tool clipboard $ROOT/scripts/selftest/typing/Clipboard.swift)" || exit 2
+SRC="$(dau_swift_tool input-source $ROOT/scripts/lib/InputSource.swift)" || exit 2
+KS="$(dau_swift_tool key-sender $ROOT/scripts/selftest/typing/KeySender.swift)" || exit 2
 
 OUT=$ROOT/build/terminal-underline/real-shell-$(date +%Y%m%d-%H%M%S).txt; mkdir -p ${OUT:h}
-WANT=$1 LABEL=$2; shift 2
+ORIGINAL_SOURCE="$($SRC current)" || exit 2
 SAVED=$(mktemp -t dau-clip)
-$CLIP save $SAVED
-trap '$CLIP restore $SAVED 2>/dev/null' EXIT
+$CLIP save $SAVED || exit 2
+LEFT=()   # what the cleanup could not put back, named in the exit 6 message
+cleanup() {
+  if $CLIP restore $SAVED 2>/dev/null; then rm -f $SAVED
+  else LEFT+=("clipboard của người dùng (bản lưu: $SAVED)"); fi
+  if [[ "$($SRC current 2>/dev/null)" != "$ORIGINAL_SOURCE" ]]; then
+    $SRC select "$ORIGINAL_SOURCE" >/dev/null 2>&1 || LEFT+=("nguồn đầu vào (đang chọn khác $ORIGINAL_SOURCE)")
+  fi
+  if (( ${#LEFT} )); then
+    log_error "Chưa dọn xong, còn sót: ${(j:; :)LEFT}"
+    exit 6
+  fi
+}
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 front() { osascript -e 'tell application "System Events" to get name of first process whose frontmost is true'; }
 # Keys as CGEvents, $2 ms apart (default 150); the key sender stops (status 3) when the front
@@ -74,7 +122,7 @@ sleep 1 # Fixed: Ghostty takes the front; checked on the next line
 [[ "$(front)" == ghostty ]] || { log_error "Ghostty không ở trước, dừng"; exit 3; }
 cycle_to $WANT
 log_detail "nguồn: $($SRC current)"
-for keys in "$@"; do
+for keys in $KEYS_LINES; do
   paste_text " print -r -- \"$LABEL|"
   [[ "$(front)" == ghostty ]] || { log_error "Ghostty không ở trước, dừng"; exit 3; }
   send "$keys" 120
@@ -87,10 +135,10 @@ done
 LINES_WRITTEN=0
 [[ -f $OUT ]] && LINES_WRITTEN=$(wc -l < $OUT | tr -d ' ')
 (( LINES_WRITTEN > 0 )) || log_die 5 "Không có dòng nào vào $OUT: lệnh print của zsh không chạy (Ghostty không ở dấu nhắc rỗi?)"
-if (( LINES_WRITTEN < $# )); then
-  log_warn "Chỉ $LINES_WRITTEN trên $# dòng vào $OUT"
+if (( LINES_WRITTEN < ${#KEYS_LINES} )); then
+  log_error "Chỉ $LINES_WRITTEN trên ${#KEYS_LINES} dòng vào $OUT"
   log_done "$LABEL: thiếu dòng"
-  exit 6
+  exit 5
 fi
 log_ok "$LABEL: $LINES_WRITTEN dòng trong $OUT"
 log_done

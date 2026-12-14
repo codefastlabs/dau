@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Self test, without typing, of the settings path from the host app to the input method.
-# Side effects: builds, changes input source, changes user settings; with --install also: installs app, installs input method, kills processes, deletes data
+# Side effects: unless --dry-run or a bare call: builds, changes input source, changes user settings; with --install also: installs app, installs input method, kills processes, deletes data
 # Does a setting saved by the host app reach the input method through the App Group
 # suite and the Darwin notification?
 #
@@ -36,14 +36,20 @@
 # app process both read it back; docs/internal/Architecture.md, DauShared;
 # docs/internal/history/DecisionsLog.md, "Câu hỏi đã trả lời", "App Group với bản ký ad-hoc").
 #
-# Ends with a "✓" verdict or a "✗" verdict plus hints (scripts/lib/log.sh); exit status 0 only on success.
+# Ends with a "✓" verdict or a "✗" verdict plus hints (scripts/lib/log.sh). Exit status: 0 success;
+# 1 the check failed or a step before it failed; 2 a bad call (no --yes); 130 on ⌃C.
 #
-# Usage: scripts/selftest/app-group.sh [--install] [--no-build]
+# Usage: scripts/selftest/app-group.sh --yes [--install] [--no-build]
+#        scripts/selftest/app-group.sh --dry-run [--install] [--no-build]
+#   --yes        run it: the run builds, selects another input source and rewrites the user's
+#                typing setting (both put back at the end)
+#   --dry-run    print what the run would do, change nothing (exit 0)
 #   --install    install the Debug Dấu.app and its input method before the test (default: use
 #                what is installed); the script only prints a hint to put
 #                the day-to-day build back (scripts/dev/install-app.sh --no-build)
 #   --no-build   do not build; use build/DerivedData.noindex as it is (with --install, install
 #                that build)
+# A call without --yes prints the plan like --dry-run and exits 2.
 #
 # Note: if macOS shows a dialog asking whether "Dấu" may access data from other apps, the
 # script cannot answer it. Click "Allow" (Cho phép), then run the script again.
@@ -64,16 +70,32 @@ HELPER="$ROOT/build/tools/input-source"   # built by dau_swift_tool below
 RELOAD_TIMEOUT=10
 LOG=/usr/bin/log            # zsh has a `log` builtin; always use the binary
 
+source "$ROOT/scripts/lib/args.sh"
 BUILD=1
 INSTALL=0
-for arg in "$@"; do
-  case "$arg" in
-    --no-build) BUILD=0 ;;
-    --install) INSTALL=1 ;;
-    -h|--help) log_usage "$0"; exit 0 ;;
-    *) log_die 2 "Tham số không hợp lệ: $arg (dùng --install, --no-build)" ;;
+YES=0
+DRY_RUN=0
+while (( $# )); do
+  case "$1" in
+    --no-build) BUILD=0; shift ;;
+    --install) INSTALL=1; shift ;;
+    --yes) YES=1; shift ;;
+    --dry-run) DRY_RUN=1; shift ;;
+    -h|--help) arg_help ;;
+    *) arg_unknown "$1" ;;
   esac
 done
+(( DRY_RUN && YES )) && arg_conflict --dry-run --yes
+if (( DRY_RUN || ! YES )); then
+  log_step "Thử đường cài đặt từ app chủ tới bộ gõ (App Group)"
+  (( BUILD )) && log_detail "build Dau Debug" || log_detail "không build, dùng build/DerivedData.noindex như đang có"
+  (( INSTALL )) && log_detail "cài Dấu.app và bộ gõ bản Debug trước khi thử (bản đang cài bị thay)" \
+    || log_detail "dùng bộ gõ đã cài sẵn"
+  log_detail "chọn nguồn đầu vào Dấu nếu bộ gõ chưa chạy; ghi kiểu gõ vni rồi telex qua Dau --set-typing-method"
+  log_detail "cuối lượt trả lại nguồn đầu vào và kiểu gõ đã có"
+  (( DRY_RUN )) && { log_done "kế hoạch, không chạy gì"; exit 0; }
+  arg_missing "Chưa xác nhận: thêm --yes (hoặc --dry-run để chỉ xem kế hoạch)"
+fi
 
 fail() { log_error "$*"; exit 1; }   # the EXIT trap restores the source and the setting
 

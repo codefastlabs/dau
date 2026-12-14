@@ -2,9 +2,12 @@
 # Compare Dấu's output on the external test inputs with the other projects' expected output.
 # Side effects: builds
 #
-# Usage: scripts/research/external-tests/compare.sh [--set FILE]... [source...]
-#   --set FILE   hand classifications to apply (TSV: source, id, class, rule_notes)
-#   source       e.g. gonhanh uvie-rs (default: every TSV in docs/internal/research/external-test-inputs)
+# Usage: scripts/research/external-tests/compare.sh [--sources A,B] [--set FILE]...
+#   --sources A,B  e.g. gonhanh,uvie-rs (default: every TSV in docs/internal/research/external-test-inputs)
+#   --set FILE     hand classifications to apply (TSV: source, id, class, rule_notes); repeatable
+#   -h, --help     argparse's own help (this script is the one Python tool, scripts/README.md "Ngôn ngữ");
+#                  a bad call exits 2
+# Takes no positional argument. A bare run is allowed: it only reads and writes under build/.
 #
 # Reads docs/internal/research/external-test-inputs/<source>.tsv (keys), build/external-dau-output/<source>.tsv
 # (Dấu's output, written by the engine's ExternalCasesTests) and build/external-answers/<source>.tsv

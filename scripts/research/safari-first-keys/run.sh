@@ -3,10 +3,14 @@
 # page received the text (docs/internal/research/LateAnswerFixes.md section 5.5).
 # Side effects: builds, takes the screen, kills processes
 #
-# Usage: scripts/research/safari-first-keys/run.sh [--runs N] [--keys "…"] [--expect "…"]
-#   --runs N       runs (default 12)
-#   --keys "…"     keys, sent as CGEvents 50 ms apart (default "Chieeuf nay anh ")
-#   --expect "…"   the text they must give (default "Chiều nay anh ")
+# Usage: scripts/research/safari-first-keys/run.sh --yes [--runs N] [--keys KEYS --expect TEXT]
+#        scripts/research/safari-first-keys/run.sh --dry-run [--runs N] [--keys KEYS --expect TEXT]
+#   --yes          run it: every run quits and relaunches Safari and takes the screen
+#   --runs N       runs (default 12, at least 1)
+#   --keys KEYS    keys, sent as CGEvents 50 ms apart (default "Chieeuf nay anh "); needs --expect
+#   --expect TEXT  the text they must give (default "Chiều nay anh "); needs --keys
+#   --dry-run      print what the run would do, type nothing (exit 0)
+# A call without --yes prints the plan like --dry-run and exits 2.
 #
 # Each run quits Safari the normal way (its windows close, Safari's own setting decides whether
 # they come back), opens event-log-page.html in a fresh Safari and types with the input source
@@ -25,26 +29,39 @@
 # `defaults write -g DauPerfLog -bool true` and read `log show` (ev_ns of the first two keys);
 # delete the key afterwards.
 #
-# Exit status: 0 every run gave a text (wrong texts are results); 5 some run gave none (no focus,
-# Safari did not quit); 2 a bad call or a tool that did not build.
+# Exit status: 0 every run gave the expected text; 1 some run gave another text (summary.tsv names
+# it); 5 no run gave another text but some run gave none (no focus, Safari did not quit); 2 a bad
+# call or a tool that did not build. A run with no result is never counted as right or wrong.
 set -uo pipefail
 ROOT="${0:A:h:h:h:h}"
 HERE="${0:A:h}"
 source "$ROOT/scripts/lib/log.sh"
 source "$ROOT/scripts/lib/swift-tool.sh"
 source "$ROOT/scripts/lib/wait.sh"
+source "$ROOT/scripts/lib/args.sh"
 
 RUNS=12 KEYS="Chieeuf nay anh " EXPECT="Chiều nay anh "
-while [[ $# -gt 0 ]]; do
+YES=0 DRY_RUN=0 keys_given=0 expect_given=0
+while (( $# )); do
   case "$1" in
-    --runs) RUNS="${2:?--runs cần số lượt}"; shift 2 ;;
-    --keys) KEYS="${2:?--keys cần chuỗi phím}"; shift 2 ;;
-    --expect) EXPECT="${2:?--expect cần chữ}"; shift 2 ;;
-    -h|--help) log_usage "${0:A}"; exit 0 ;;
-    *) log_die 2 "Tham số không hợp lệ: $1" ;;
+    --runs) arg_int "$@"; RUNS=$2; shift 2 ;;
+    --keys) arg_value "$@"; KEYS=$2; keys_given=1; shift 2 ;;
+    --expect) arg_value "$@"; EXPECT=$2; expect_given=1; shift 2 ;;
+    --yes) YES=1; shift ;;
+    --dry-run) DRY_RUN=1; shift ;;
+    -h|--help) arg_help ;;
+    *) arg_unknown "$1" ;;
   esac
 done
-[[ "$RUNS" =~ ^[0-9]+$ ]] && (( RUNS > 0 )) || log_die 2 "--runs phải là số nguyên dương"
+(( RUNS >= 1 )) || arg_missing "--runs cần số nguyên dương"
+(( keys_given == expect_given )) || arg_missing "--keys và --expect đi cùng nhau: chữ đáp án phải khớp chuỗi phím"
+(( DRY_RUN && YES )) && arg_conflict --dry-run --yes
+if (( DRY_RUN || ! YES )); then
+  log_step "Gõ vào Safari vừa mở: $RUNS lượt, phím \"$KEYS\", mong đợi \"$EXPECT\""
+  log_detail "mỗi lượt thoát Safari rồi mở lại trang ghi sự kiện, chiếm màn hình; nguồn đầu vào giữ như đang chọn"
+  (( DRY_RUN )) && { log_done "kế hoạch, không chạy gì"; exit 0; }
+  arg_missing "Chưa xác nhận: thêm --yes (hoặc --dry-run để chỉ xem kế hoạch)"
+fi
 
 KEY_SENDER="$(dau_swift_tool key-sender "$ROOT/scripts/selftest/typing/KeySender.swift")" || exit 2
 INPUT_SOURCE="$(dau_swift_tool input-source "$ROOT/scripts/lib/InputSource.swift")" || exit 2
@@ -102,5 +119,6 @@ done
 log_detail "kết quả: $OUT"
 log_facts "evidence: $OUT (<n>.txt: chữ và sự kiện của trang; summary.tsv)" \
   "pass: $pass" "wrong: $wrong" "no_result: $none"
-if (( none )); then log_done "$pass đạt, $wrong sai, $none không có kết quả"; exit 5; fi
-log_done "$pass đạt, $wrong sai"
+log_done "$pass đạt, $wrong sai, $none không có kết quả"
+if (( wrong )); then exit 1; fi
+if (( none )); then exit 5; fi

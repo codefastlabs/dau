@@ -3,11 +3,18 @@
 # window and the release-build Updates page (docs/internal/UIChecks.md).
 # Side effects: builds, takes the screen, kills processes, changes user settings
 #
-# Usage: scripts/selftest/settings-window/run.sh [--focus] <output-dir> [Dau.app]
+# Usage: scripts/selftest/settings-window/run.sh --out DIR --yes [--app PATH] [--focus]
+#        scripts/selftest/settings-window/run.sh --out DIR --dry-run [--app PATH] [--focus]
+#   --out DIR    where the results go (required; not inside an .app bundle)
+#   --app PATH   check this Dau.app as it is (default: build the Debug Dau.app of this checkout)
+#   --focus      the two focus launches only (below)
+#   --yes        run it: the run takes the screen and opens the app eight times
+#   --dry-run    print what the run would do, change nothing (exit 0)
+# A call without --yes prints the plan like --dry-run and exits 2.
 #
-# Without Dau.app: builds the Debug Dau.app of this checkout first (scripts/lib/build.sh,
+# Without --app: builds the Debug Dau.app of this checkout first (scripts/lib/build.sh,
 # a few seconds when nothing changed), before any window shows, and stops if the build fails.
-# With Dau.app: checks that bundle as it is. Either way the commit the bundle was built from
+# With --app: checks that bundle as it is. Either way the commit the bundle was built from
 # (BuildCommit.txt) is printed at the start and in the summary.
 #
 # --focus: only two real-window launches (no in-app captures, no pixel check), one per
@@ -64,7 +71,8 @@
 # checks (a)–(i): the headers of AXCheck.swift and Check.swift.
 # Tables: <dir>.txt per launch, check.txt (rows ok / FAIL / HARNESS, and skip for the rule
 # selection with no stored rule: data, docs/internal/UIChecks.md).
-# Exit status 0 only if every row is ok or that skip. The script's own messages are Vietnamese, through
+# Exit status: 0 only if every row is ok or that skip; 1 a row failed or the build failed;
+# 2 a bad call (a missing --out, a path that is not usable, no --yes). The script's own messages are Vietnamese, through
 # scripts/lib/log.sh; the rows shown under each step are the tail of those tables.
 #
 # ax-check moves and resizes the window, and the app saves its frame: both saved window
@@ -74,17 +82,53 @@ set -euo pipefail
 here=${0:A:h}
 source "${here:h:h}/lib/log.sh"
 source "${here:h:h}/lib/wait.sh"
-focus_only=0
-if [[ ${1:-} == --focus ]]; then focus_only=1; shift; fi
-[[ -n ${1:-} ]] || log_die 2 "Thiếu thư mục kết quả. Dùng: scripts/selftest/settings-window/run.sh [--focus] <output-dir> [Dau.app]"
-out=$1
+source "${here:h:h}/lib/args.sh"
+focus_only=0 out="" app_arg="" yes=0 dry=0
+plan() {
+  if (( focus_only )); then log_step "Kiểm cửa sổ thật của Dấu (chỉ hai lần mở kiểm focus)"
+  else log_step "Kiểm cửa sổ thật của Dấu"; fi
+  log_detail "app: ${app_arg:-build bản Debug của cây làm việc này trước khi hiện cửa sổ nào}"
+  if (( focus_only )); then
+    log_detail "mở app 2 lần, mỗi lần một giao diện sáng hoặc tối, và hiện cửa sổ Cài đặt trên màn hình"
+  else
+    log_detail "mở app 8 lần (5 lần chụp trong app, 3 lần cửa sổ thật) và hiện cửa sổ trên màn hình; không bấm chuột trong lúc chạy"
+  fi
+  log_detail "kết quả ghi vào: ${out:-(chưa có --out)}"
+}
+if (( $# == 0 )); then
+  plan
+  arg_missing "Chưa có gì để chạy: thêm --out DIR --yes (hoặc --dry-run để chỉ xem kế hoạch)"
+fi
+while (( $# )); do
+  case $1 in
+    --out) arg_value "$@"; out=$2; shift 2 ;;
+    --app) arg_value "$@"; app_arg=$2; shift 2 ;;
+    --focus) focus_only=1; shift ;;
+    --yes) yes=1; shift ;;
+    --dry-run) dry=1; shift ;;
+    -h|--help) arg_help ;;
+    *) arg_unknown "$1" ;;
+  esac
+done
+if (( dry && yes )); then arg_conflict --dry-run --yes; fi
+[[ -n $out ]] || arg_missing "Thiếu --out DIR (thư mục ghi kết quả)"
+[[ ${out:A} != *.app && ${out:A} != *.app/* ]] || arg_missing "--out không được nằm trong một .app: $out"
+if [[ -n $app_arg ]]; then
+  [[ ${app_arg:A} == *.app && -d ${app_arg:A} ]] || arg_missing "--app cần một thư mục .app có thật: $app_arg"
+fi
+if (( dry )); then plan; log_done "kế hoạch, không chạy gì"; exit 0; fi
+if (( ! yes )); then
+  plan
+  arg_missing "Chưa xác nhận: thêm --yes (hoặc --dry-run để chỉ xem kế hoạch)"
+fi
+# The directory the results go to, absolute for the same reason as the app's path below.
+out=${out:A}
 # Absolute: the copy is made from it and pgrep matches its full path.
-# Without a Dau.app argument, the Debug app of this checkout is built first: a build left from
+# Without --app, the Debug app of this checkout is built first: a build left from
 # an older commit would pass these checks for code it does not contain. A given Dau.app is
 # checked as it is.
-if [[ -n ${2:-} ]]; then
-  app=${2:A}
-  [[ -d $app ]] || log_die 2 "Không thấy $app"
+if [[ -n $app_arg ]]; then
+  app=${app_arg:A}
 else
   source "${here:h:h}/lib/build.sh"
   app=$DAU_DERIVED/Build/Products/Debug/Dau.app

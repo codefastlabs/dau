@@ -1,13 +1,17 @@
 #!/bin/zsh
 # Types one text into real apps while the whole Mac is under CPU and memory load, and when it is not.
-# Side effects: unless --dry-run: builds, takes the screen, changes input source, changes user settings; with --record: also writes repo files
+# Side effects: unless --dry-run or a bare call: builds, takes the screen, changes input source, changes user settings; with --record: also writes repo files
 #
-# Usage: scripts/selftest/load/heavy.sh [--delay MS] [--record TAG] [--dry-run]
-#   --delay MS    pause between keys (default 50, 20 keys a second)
-#   --record TAG  after a run that ended with status 0, write the numbers into
-#                 site/src/data/measurements.json for the release tag TAG
+# Usage: scripts/selftest/load/heavy.sh (--yes | --record --tag TAG) [--delay MS]
+#        scripts/selftest/load/heavy.sh --dry-run [--record --tag TAG] [--delay MS]
+#   --yes         run it: the run takes the screen, changes the input source and loads the whole Mac
+#   --delay MS    pause between keys (default 50, 20 keys a second; at least 1)
+#   --record      after a run that ended with status 0, write the numbers into
+#                 site/src/data/measurements.json for the release tag of --tag
 #                 (scripts/release/record-measurements.sh, which refuses a run that breaks D42)
-#   --dry-run     print the plan and the estimated duration, run nothing
+#   --tag TAG     the release tag vX.Y.Z[-beta.N] of --record; it needs --record, which needs it
+#   --dry-run     print the plan and the estimated duration, run nothing (exit 0)
+# A call with neither --yes nor --record --tag prints the plan like --dry-run and exits 2.
 #
 # The question: when the Mac itself is busy (every core taken, memory under pressure),
 # does Dấu still type the right text, and do its per-key times grow. load/run.sh asks
@@ -58,42 +62,55 @@
 # back the clipboard and DauPerfLog. The last group leaves Dấu selected; if the source
 # at the start was another one, it is selected again and the script says so.
 #
-# Exit status: 0 when every cell has a text (wrong texts are results, in the summary); 1 on an
-# error (no key times in the log of a Debug input method); 2 on a bad call, or when the typing
-# run could not prepare (code 2: input method not installed, screen locked, …), which stops
-# the run; 3/4 as the typing run (a failed front/focus/window check; the input source), which
-# stops the run; 5 when the run went through but some cell has no result (the typing run's
-# code 5: the text could not be read back; a group that gave no text at all counts here too);
-# 6 when the run is complete (status 0) but --record refused to write the numbers (they break D42,
-# or the evidence lacks the commit of the measured build; the reasons are printed);
-# 130 on ⌃C.
+# Exit status, one meaning per code as in typing/run.sh: 0 every cell has the expected text (and
+# --record, if given, wrote the numbers); 1 some cell has another text (the summary names it), or
+# the run is complete but --record refused to write the numbers (they break D42, or the evidence
+# lacks the commit of the measured build; the reasons are printed); 2 a bad call, a preparation
+# that failed (a tool that did not build, Apple's Telex not enabled, no key times in the log of a
+# Debug input method) or the typing run's own 2 (input method not installed, screen locked, …),
+# which stops the run; 3/4 as the typing run (a failed front/focus/window check; the input
+# source), which stops the run; 5 the run went through, no cell has another text, but some cell
+# has no result (the typing run's code 5: the text could not be read back; a group that gave no
+# text at all counts here too); 6 something the run made is still there after the cleanup (the
+# load processes, the input source; each named; wins over every other code); 130 on ⌃C.
+# Several at once: 6, then a code that stopped the run, then 1, then 5.
 set -uo pipefail
 
 SELF="${0:A}"
 ROOT="${SELF:h:h:h:h}"
 source "$ROOT/scripts/lib/log.sh"
 source "$ROOT/scripts/lib/swift-tool.sh"
+source "$ROOT/scripts/lib/wait.sh"
 TYPING="$ROOT/scripts/selftest/typing/run.sh"
 TEXTS="$ROOT/scripts/selftest/load/run.sh"
 REPORT="$ROOT/scripts/perf/perf-report.sh"
 RECORD="$ROOT/scripts/release/record-measurements.sh"
 INSTALLED_IM="$HOME/Library/Input Methods/DauInputMethod.app"
 
+source "$ROOT/scripts/lib/args.sh"
+
 DELAY_MS=50
 DRY_RUN=0
+YES=0
+RECORD=0
 RECORD_TAG=""
-while [[ $# -gt 0 ]]; do
+while (( $# )); do
   case "$1" in
-    --delay) DELAY_MS="${2:?--delay cần số ms}"; shift 2 ;;
-    --record) RECORD_TAG="${2:?--record cần một tag}"; shift 2 ;;
+    --delay) arg_int "$@"; DELAY_MS=$2; shift 2 ;;
+    --record) RECORD=1; shift ;;
+    --tag) arg_value "$@"; RECORD_TAG=$2; shift 2 ;;
+    --yes) YES=1; shift ;;
     --dry-run) DRY_RUN=1; shift ;;
-    -h|--help) log_usage "$SELF"; exit 0 ;;
-    *) log_die 2 "Tham số không hợp lệ: $1" ;;
+    -h|--help) arg_help ;;
+    *) arg_unknown "$1" ;;
   esac
 done
-[[ "$DELAY_MS" =~ ^[0-9]+$ ]] || log_die 2 "--delay phải là số nguyên ms"
+(( DRY_RUN && YES )) && arg_conflict --dry-run --yes
+(( DELAY_MS >= 1 )) || arg_missing "--delay phải từ 1 ms trở lên (typing/run.sh không nhận 0)"
+(( RECORD && ! ${#RECORD_TAG} )) && arg_missing "--record cần --tag vX.Y.Z[-beta.N]"
+[[ -z "$RECORD_TAG" ]] || (( RECORD )) || arg_missing "--tag chỉ đi với --record"
 [[ -z "$RECORD_TAG" || "$RECORD_TAG" == v<->.<->.<-> || "$RECORD_TAG" == v<->.<->.<->-beta.<-> ]] \
-  || log_die 2 "--record cần tag dạng vX.Y.Z[-beta.N]; nhận '$RECORD_TAG'."
+  || arg_missing "--tag cần dạng vX.Y.Z[-beta.N]; nhận '$RECORD_TAG'"
 
 TELEX=com.apple.inputmethod.VietnameseIM.VietnameseTelex
 RAMP_S=15
@@ -117,11 +134,12 @@ TOTAL_S=$(( CELL_COUNT * (${#KEYS} * (DELAY_MS + 15) / 1000 + 12) + 2 * RAMP_S )
 log_step "Đo dưới tải: ${#PLAN} nhóm, $CELL_COUNT ô, ${#KEYS} phím mỗi ô, nghỉ $DELAY_MS ms giữa hai phím"
 log_detail "tải: $CORES tiến trình yes và memory_pressure -l warn, bật ở giữa lượt"
 log_detail "ước tính: khoảng $(log_duration $TOTAL_S)"
-if (( DRY_RUN )); then
+if (( DRY_RUN || ! (YES || RECORD) )); then
   for g in $PLAN; do log_detail "$g"; done
   [[ -n "$RECORD_TAG" ]] && log_detail "sau lần chạy trọn (mã thoát 0): sẽ ghi số đo vào site/src/data/measurements.json cho $RECORD_TAG (record-measurements.sh)"
-  log_done "kế hoạch, không chạy gì"
-  exit 0
+  (( DRY_RUN )) && { log_done "kế hoạch, không chạy gì"; exit 0; }
+  log_hint "Chạy này chiếm màn hình, đổi nguồn đầu vào và làm cả máy bận, nên chưa chạy gì."
+  arg_missing "Chưa xác nhận: thêm --yes (hoặc --record --tag TAG, hoặc --dry-run để chỉ xem kế hoạch)"
 fi
 
 load_1m() { sysctl -n vm.loadavg | awk '{print $2}'; }
@@ -132,9 +150,9 @@ else
   log_detail "tải trung bình 1 phút lúc bắt đầu: $LOAD_NOW trên $CORES nhân"
 fi
 
-INPUT_SOURCE="$(dau_swift_tool input-source "$ROOT/scripts/lib/InputSource.swift")" || exit 1
+INPUT_SOURCE="$(dau_swift_tool input-source "$ROOT/scripts/lib/InputSource.swift")" || exit 2
 (( ${${(f)"$("$INPUT_SOURCE" enabled "$TELEX")"}[(Ie)$TELEX]} )) \
-  || log_die "Nguồn $TELEX chưa được bật (script không tự bật, N4)."
+  || log_die 2 "Nguồn $TELEX chưa được bật (script không tự bật, N4)."
 ORIGINAL_SOURCE="$("$INPUT_SOURCE" current)"
 
 OUT="$ROOT/build/load/heavy-$(date +%Y%m%d-%H%M%S)"
@@ -151,6 +169,7 @@ print -r -- $'group\tsource\tload\tapp\ttext_ok\tlate\tmismatch\tresync\tgap_lt1
 print -r -- $'stage\ttime\tload_1m\tmem_free\tdau_rss_kb' > "$STATS"
 
 LOAD_PIDS=()
+LEFT=()   # what the cleanup could not put back, named in the exit 6 message
 start_load() {
   local i
   for i in {1..$CORES}; do yes > /dev/null & LOAD_PIDS+=($!); done
@@ -161,7 +180,11 @@ start_load() {
 }
 stop_load() {
   (( ${#LOAD_PIDS} )) || return 0
+  local pid
   kill $LOAD_PIDS 2>/dev/null
+  for pid in $LOAD_PIDS; do
+    wait_until 3 process_gone $pid || LEFT+=("tiến trình tải $pid")
+  done
   LOAD_PIDS=()
   log_step "Đã tắt tải"
 }
@@ -175,8 +198,16 @@ restore_source() {
   if [[ "$("$INPUT_SOURCE" current 2>/dev/null)" != "$ORIGINAL_SOURCE" ]]; then
     "$INPUT_SOURCE" select "$ORIGINAL_SOURCE" >/dev/null 2>&1 \
       && log_warn "Đã chọn lại nguồn lúc đầu ($ORIGINAL_SOURCE) bằng API" \
-      || log_warn "Không chọn lại được nguồn $ORIGINAL_SOURCE"
+      || LEFT+=("nguồn đầu vào (đang chọn khác $ORIGINAL_SOURCE)")
   fi
+}
+process_gone() { ! kill -0 "$1" 2>/dev/null; }
+# After the summary, on every way out: 6 wins over every other code.
+exit_if_left() {
+  (( ${#LEFT} )) || return 0
+  (( ${LEFT_REPORTED:-0} )) || log_error "Chưa dọn xong, còn sót: ${(j:; :)LEFT}"
+  LEFT_REPORTED=1
+  exit 6
 }
 SUMMARY_PRINTED=0
 # Once: at the end of the run, or in cleanup after ⌃C or a stop.
@@ -197,6 +228,7 @@ cleanup() {
   stop_load
   restore_source
   print_summary
+  exit_if_left
 }
 trap cleanup EXIT
 trap 'exit 130' INT
@@ -246,12 +278,12 @@ for g in $PLAN; do
   fi
   dir="$OUT/$index-$src-$load"
   mkdir -p "$dir"
-  args=(--delay $DELAY_MS --keys "$KEYS" --expect "$EXPECT" --save "$dir" --keep-source)
+  args=(--delay $DELAY_MS --keys "$KEYS" --expect "$EXPECT" --out "$dir" --keep-source)
   [[ $src == telex ]] && args+=(--source $TELEX)
   log_step "Nhóm $index/${#PLAN}: $src, $load, ${(j: :)apps}"
   stats "$index-before"
   rc=0
-  "$TYPING" $args $apps > "$dir/typing.log" 2>&1 || rc=$?
+  "$TYPING" $args --apps ${(j:,:)apps} > "$dir/typing.log" 2>&1 || rc=$?
   stats "$index-after"
   for app in $apps; do
     cell_state="$(head -1 "$dir/$app.status" 2>/dev/null)"
@@ -298,7 +330,7 @@ for g in $PLAN; do
     if [[ "$(metric "$p" gap_d_ge20ms)" == - ]]; then
       log_error "Nhóm $index, $app: nhật ký không có thời điểm phím (t_ns): $(grep '^timing: ' "$dir/$app.status" | sed 's/^timing: //')."
       log_hint "Nhật ký: $dir/$app.perf.log; số đo: $p. Bản Debug mới: scripts/dev/install-app.sh --debug, rồi chạy lại."
-      STATUS=1
+      STATUS=2
       break 2
     fi
     row=(
@@ -333,13 +365,15 @@ if (( STATUS == 0 )); then
   fi
   (( NO_RESULT || ${#empty} )) && STATUS=5
 fi
+# Wrong texts are the verdict: 1 unless the run stopped (a stop code stays) or only lacks results.
+(( WRONG && (STATUS == 0 || STATUS == 5) )) && STATUS=1
 
 stop_load
 restore_source
 print_summary
 
 RECORDED=""
-if [[ -n "$RECORD_TAG" ]]; then
+if (( RECORD )); then
   if (( STATUS == 0 )); then
     log_step "Ghi số đo cho $RECORD_TAG"
     if "$RECORD" --evidence "$OUT" --tag "$RECORD_TAG" > "$OUT/record.log" 2>&1; then
@@ -348,7 +382,7 @@ if [[ -n "$RECORD_TAG" ]]; then
     else
       grep -E '^(✗|    )' "$OUT/record.log" >&2
       log_error "Lần chạy trọn nhưng số đo chưa được ghi (xem lý do ở trên; nhật ký $OUT/record.log)."
-      STATUS=6
+      STATUS=1
     fi
   else
     log_warn "Lần chạy chưa trọn (mã thoát $STATUS): không ghi số đo cho $RECORD_TAG."
@@ -358,6 +392,7 @@ log_facts "recorded: ${RECORDED:-no}" "input_method_commit: $(cat "$OUT/input-me
   "evidence: $OUT (mỗi nhóm một thư mục: chữ đọc lại, log perf, <app>.status, typing.log; summary.tsv, stats.tsv, input-method-commit.txt)" \
   "pass: $PASS" "wrong: $WRONG" "no_result: $NO_RESULT" "control_reference: $REF"
 if (( STATUS == 0 )); then log_done "$PASS đạt, $WRONG sai, $NO_RESULT không có kết quả"
-elif (( STATUS == 6 )); then log_done "$PASS đạt, $WRONG sai, $NO_RESULT không có kết quả; số đo chưa ghi (mã thoát 6)"
+elif (( STATUS == 1 )); then log_error "Có ô sai chữ hoặc số đo chưa được ghi: $PASS đạt, $WRONG sai, $NO_RESULT không có kết quả"; log_done "mã thoát 1"
 else log_error "Chưa đủ kết quả (mã thoát $STATUS): $PASS đạt, $WRONG sai, $NO_RESULT không có kết quả"; log_done "mã thoát $STATUS"; fi
+exit_if_left
 exit $STATUS

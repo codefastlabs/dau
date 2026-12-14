@@ -68,12 +68,12 @@ def normalise(dau, their, note, keys=""):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--set", action="append", default=[], help="hand classifications: TSV source, id, class, rule_notes")
-    ap.add_argument("sources", nargs="*")
+    ap.add_argument("--sources", default="", help="comma-separated sources, e.g. gonhanh,uvie-rs (default: every TSV)")
     a = ap.parse_args()
     pub = os.path.join(REPO, "docs/internal/research/external-test-inputs")
     out_dir = os.path.join(REPO, "build/external-review")
     os.makedirs(out_dir, exist_ok=True)
-    sources = a.sources or sorted(f[:-4] for f in os.listdir(pub) if f.endswith(".tsv"))
+    sources = [x for x in a.sources.split(",") if x] or sorted(f[:-4] for f in os.listdir(pub) if f.endswith(".tsv"))
     manual = collections.defaultdict(dict)
     for p in a.set:
         with open(p, encoding="utf-8") as f:

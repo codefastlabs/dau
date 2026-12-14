@@ -3,9 +3,13 @@
 # Safari and Chrome, then scores both (docs/internal/research/CompetitorComparison.md, section 1).
 # Side effects: builds, takes the screen, changes input source, changes user settings
 #
-# Usage: scripts/research/compare-ims/run.sh [--delay MS] [dau|apple]...
-#   --delay MS   pause between keys (default 30)
-#   dau, apple   which input sources to run (default: both, Dấu first)
+# Usage: scripts/research/compare-ims/run.sh (--all | --source dau|apple) [--delay MS] [--dry-run]
+#   --all          both input sources, Dấu first
+#   --source S     one input source: dau or apple (Telex of Apple); given once
+#   --delay MS     pause between keys (default 30, at least 1)
+#   --dry-run      print what the run would do, type nothing (exit 0)
+# A call with neither --all nor --source prints the plan like --dry-run and exits 2: the run takes
+# the screen and switches the input source.
 #
 # Each run goes through scripts/selftest/typing/run.sh (its safety rules apply: keys only
 # while the test page is in front, the input source and clipboard put back at the end).
@@ -14,26 +18,46 @@
 #
 # Only the cells whose text was read back (the typing run wrote <app>.status as ok or wrong) are
 # scored; any other cell (no result, stopped) is listed as having no result, never counted as
-# right or wrong. Exit status: 0 every cell scored; 5 some cell has no result (the score covers
-# the others); 3, 4 as the typing run, which stops it; 2 a bad call or a failed preparation.
+# right or wrong. A text that differs from the expected one is a result, not a failure of this
+# script: the score is its output, and Apple's Telex differs by design (scripts/CLAUDE.md).
+# Exit status: 0 every cell scored; 5 some cell has no result (the score covers the others);
+# 3, 4 as the typing run, which stops it; 6 a typing run left something it made (wins over every
+# other code, the score covers the cells before it); 2 a bad call or a failed preparation (also the
+# typing run's own 2).
 set -euo pipefail
 ROOT="${0:A:h:h:h:h}"
 HERE="${0:A:h}"
 source "$ROOT/scripts/lib/log.sh"
 source "$ROOT/scripts/lib/swift-tool.sh"
+source "$ROOT/scripts/lib/args.sh"
 
 APPLE_TELEX=com.apple.inputmethod.VietnameseIM.VietnameseTelex
 DELAY=30
-SOURCES=()
-while [[ $# -gt 0 ]]; do
+SOURCES=() ALL=0 DRY_RUN=0 source_given=0
+while (( $# )); do
   case "$1" in
-    --delay) DELAY="${2:?--delay cần số ms}"; shift 2 ;;
-    dau|apple) SOURCES+=("$1"); shift ;;
-    -h|--help) log_usage "${0:A}"; exit 0 ;;
-    *) log_die 2 "Tham số không hợp lệ: $1" ;;
+    --delay) arg_int "$@"; DELAY=$2; shift 2 ;;
+    --all) ALL=1; shift ;;
+    --source)
+      arg_value "$@"
+      (( source_given )) && arg_missing "--source chỉ dùng một lần; muốn cả hai nguồn thì dùng --all"
+      [[ $2 == (dau|apple) ]] || arg_missing "--source cần dau hoặc apple, nhận '$2'"
+      SOURCES=($2); source_given=1; shift 2 ;;
+    --dry-run) DRY_RUN=1; shift ;;
+    -h|--help) arg_help ;;
+    *) arg_unknown "$1" ;;
   esac
 done
-(( $#SOURCES )) || SOURCES=(dau apple)
+(( ALL && source_given )) && arg_conflict --all --source
+(( DELAY >= 1 )) || arg_missing "--delay phải từ 1 ms trở lên"
+(( ALL )) && SOURCES=(dau apple)
+if (( DRY_RUN || ! ${#SOURCES} )); then
+  (( ${#SOURCES} )) || SOURCES=(dau apple)
+  log_step "So Dấu với Telex của Apple: nguồn ${(j:, :)SOURCES}, Safari và Chrome, ${DELAY} ms giữa hai phím"
+  log_detail "mỗi nguồn một lần gọi scripts/selftest/typing/run.sh; chiếm màn hình và đổi nguồn đầu vào"
+  (( DRY_RUN )) && { log_done "kế hoạch, không chạy gì"; exit 0; }
+  arg_missing "Chưa chọn nguồn: thêm --all hoặc --source dau|apple (hoặc --dry-run để chỉ xem kế hoạch)"
+fi
 
 OUT="$ROOT/build/compare-ims/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$OUT"
@@ -44,11 +68,16 @@ EXPECT="$("$CASES" expect)"
 SCORED=(); MISSING=(); STOP=0
 for src in $SOURCES; do
   mkdir -p "$OUT/$src"
-  args=(--delay "$DELAY" --keys "$KEYS" --expect "$EXPECT" --save "$OUT/$src")
+  args=(--delay "$DELAY" --keys "$KEYS" --expect "$EXPECT" --out "$OUT/$src")
   [[ $src == apple ]] && args+=(--source "$APPLE_TELEX")
   log_step "Gõ bằng nguồn \"$src\" trong Safari và Chrome (${#KEYS} phím mỗi app, ${DELAY} ms giữa hai phím)"
   rc=0
-  "$ROOT/scripts/selftest/typing/run.sh" $args safari chrome >"$OUT/$src/typing.log" 2>&1 || rc=$?
+  "$ROOT/scripts/selftest/typing/run.sh" $args --apps safari,chrome >"$OUT/$src/typing.log" 2>&1 || rc=$?
+  if (( rc == 6 )); then
+    # Left something it made: the cells it did type still count, the run stops and 6 wins.
+    tail -5 "$OUT/$src/typing.log" >&2
+    log_error "Lượt \"$src\" để sót thứ nó tạo ra (mã thoát 6); nhật ký: $OUT/$src/typing.log"
+  fi
   if (( rc == 2 )); then
     tail -5 "$OUT/$src/typing.log" >&2
     log_die 2 "Lượt \"$src\" không chạy được (mã thoát 2, lỗi chuẩn bị); nhật ký: $OUT/$src/typing.log"
@@ -61,9 +90,8 @@ for src in $SOURCES; do
       MISSING+=("$src/$app: ${st:-chưa chạy tới} (mã thoát $rc)")
     fi
   done
-  if (( rc == 3 || rc == 4 )); then
-    tail -5 "$OUT/$src/typing.log" >&2
-    log_error "Lượt \"$src\" dừng (mã thoát $rc); nhật ký: $OUT/$src/typing.log"
+  if (( rc == 3 || rc == 4 || rc == 6 )); then
+    (( rc == 6 )) || { tail -5 "$OUT/$src/typing.log" >&2; log_error "Lượt \"$src\" dừng (mã thoát $rc); nhật ký: $OUT/$src/typing.log"; }
     STOP=$rc
     break
   fi

@@ -1,12 +1,13 @@
 #!/bin/zsh
 # Extract test inputs (key sequences) from other Vietnamese input methods' test suites.
-# Side effects: writes repo files
+# Side effects: network, writes repo files
 #
 # Usage: scripts/research/external-tests/extract.sh
-#   EXT_IME_DIR=/some/dir overrides the clone directory (default /tmp/ext-ime).
+#   Takes no argument but -h: a bare run does the whole job (network and repo files only).
+#   Exit status: 0 done; 1 a fetch or an extractor failed; 2 a bad call.
 #
-# Fetches each source below at its pinned commit from GitHub into $EXT_IME_DIR/<name>
-# (network; a clone already at the pinned commit is reused, any other is replaced), then
+# Fetches each source below at its pinned commit from GitHub into /tmp/ext-ime/<name>
+# (network; a clone already at the pinned commit is reused, any other is deleted and replaced), then
 # reads their test files as plain text with the Python helpers in this directory
 # (python3 -I). Nothing from the clones is built, run or imported; git hooks are disabled.
 # Writes:
@@ -20,7 +21,14 @@
 set -euo pipefail
 here=${0:A:h}
 source "${0:A:h:h:h}/lib/log.sh"
-base=${EXT_IME_DIR:-/tmp/ext-ime}
+source "${0:A:h:h:h}/lib/args.sh"
+while (( $# )); do
+  case $1 in
+    -h|--help) arg_help ;;
+    *)         arg_unknown "$1" ;;
+  esac
+done
+base=/tmp/ext-ime
 mkdir -p $base
 
 # name url commit

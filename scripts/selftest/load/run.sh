@@ -1,20 +1,24 @@
 #!/bin/zsh
 # Types one text into real apps, idle and under load, to see whether in-place replacement goes wrong when the app is busy.
-# Side effects: unless --dry-run or --print: builds, takes the screen, changes input source, changes user settings
+# Side effects: unless --dry-run, --print or a bare call: builds, takes the screen, changes input source, changes user settings
 #
-# Usage: scripts/selftest/load/run.sh [--reps N] [--apps "A…"] [--loads "L…"] [--text std|edit]
-#        [--dry-run | --print keys|expect]
-#   --reps N     repetitions of every condition (default 3)
-#   --apps "A…"  only these apps of the matrix (safari chrome vscode terminal)
-#   --loads "L…" only these loads (idle busy); busy still only in browsers
+# Usage: scripts/selftest/load/run.sh (--all | --apps A,B) [--loads L,M] [--runs N] [--text std|edit] [--dry-run]
+#        scripts/selftest/load/run.sh --print keys|expect [--text std|edit]
+#   --all        the whole matrix: every app below
+#   --apps A,B   only these apps of the matrix (safari chrome vscode terminal)
+#   --loads L,M  only these loads (idle busy); busy still only in browsers
+#   --runs N     repetitions of every condition (default 3)
 #   --text T     std (default): TEXT_KEYS below, Telex in standard order; edit:
 #                EDIT_KEYS, the same kind of sentences typed with free tone placement
 #                (D28), a tone changed (vieetjs), a tone removed and put back (Chaofzf), ⌫ inside a
 #                word (D32) and a tone added to a typed word (Hoc ⌫j, D20)
-#   --dry-run    print the matrix and the estimated duration, run nothing
-#   --print P    print the keys or the expected text of --text and exit: for runs this
+#   --dry-run    print the matrix and the estimated duration, run nothing (exit 0)
+#   --print P    print the keys or the expected text of --text and exit 0: for runs this
 #                script cannot do (Release build: no t_ns; another input source), e.g.
 #                typing/run.sh --keys "$(load/run.sh --text edit --print keys)" …
+#                It takes no other flag than --text
+# A call with neither --all nor --apps prints the matrix like --dry-run and exits 2: the run takes
+# the screen and changes the input source, so it only starts when told which apps.
 #
 # The question: at a human pace (--delay 100 --jitter 30), does a busy app make Dấu's
 # in-place replacement (D11, D13) go wrong, and why. Three hypotheses, told apart by the
@@ -73,12 +77,16 @@
 # It refuses to start while DauDebugForceUnderline is set (typing/run.sh --underline deletes it at
 # exit).
 #
-# Exit status: 0 when the matrix ran and every cell has a text (wrong texts are results, in the
-# summary); 1 on an error; 2 on a bad call or when the typing run could not prepare (its code 2:
-# input method not installed, screen locked, …), which stops the matrix; 3/4 as the typing run
-# (3: failed front/focus/window check; 4: input source), which stops the matrix; 5 when the matrix
-# ran but some cell has no result (its row says none); 130 on ⌃C. A matrix whose input method logs
-# no key times stops at the first cell (1) with the reason the typing run found.
+# Exit status, one meaning per code as in typing/run.sh: 0 every cell has the expected text; 1 some
+# cell has another text (read back; the summary names it); 2 a bad call, a preparation that failed
+# (an input source or tool that did not build, DauDebugForceUnderline set) or the typing run's own 2
+# (input method not installed, screen locked, …), which stops the matrix; 3/4 as the typing run
+# (3: failed front/focus/window check; 4: input source), which stops the matrix; 5 the matrix ran,
+# no cell has another text, but some cell has no result (its row says none); 6 something the run
+# or a typing call made is still there after the cleanup (each named; wins over every other code);
+# 130 on ⌃C. Several at once: 6, then a code that stopped the matrix, then 1, then 5. A matrix
+# whose input method logs no key times stops at the first cell (2) with the reason the typing run
+# found.
 set -uo pipefail
 
 SELF="${0:A}"
@@ -88,25 +96,36 @@ source "$ROOT/scripts/lib/swift-tool.sh"
 TYPING="$ROOT/scripts/selftest/typing/run.sh"
 REPORT="$ROOT/scripts/perf/perf-report.sh"
 
+source "$ROOT/scripts/lib/args.sh"
+
 REPS=3
 DRY_RUN=0
-ONLY_APPS=""
-ONLY_LOADS=""
+ALL=0
+ONLY_APPS=()
+ONLY_LOADS=()
 TEXT=std
 PRINT=""
-while [[ $# -gt 0 ]]; do
+while (( $# )); do
   case "$1" in
-    --reps) REPS="${2:?--reps cần số lần}"; shift 2 ;;
+    --runs) arg_int "$@"; REPS=$2; shift 2 ;;
+    --all) ALL=1; shift ;;
+    --apps) arg_list ONLY_APPS "$@"; shift 2 ;;
+    --loads) arg_list ONLY_LOADS "$@"; shift 2 ;;
+    --text) arg_value "$@"; TEXT=$2; shift 2 ;;
+    --print) arg_value "$@"; PRINT=$2; shift 2 ;;
     --dry-run) DRY_RUN=1; shift ;;
-    --apps) ONLY_APPS="${2:?--apps cần danh sách app}"; shift 2 ;;
-    --loads) ONLY_LOADS="${2:?--loads cần danh sách tải}"; shift 2 ;;
-    --text) TEXT="${2:?--text cần std hoặc edit}"; shift 2 ;;
-    --print) PRINT="${2:?--print cần keys hoặc expect}"; shift 2 ;;
-    -h|--help) log_usage "$SELF"; exit 0 ;;
-    *) log_die 2 "Tham số không hợp lệ: $1" ;;
+    -h|--help) arg_help ;;
+    *) arg_unknown "$1" ;;
   esac
 done
-[[ "$REPS" =~ ^[1-9][0-9]*$ ]] || log_die 2 "--reps phải là số nguyên dương"
+(( REPS >= 1 )) || arg_missing "--runs cần số nguyên dương"
+(( ALL && ${#ONLY_APPS} )) && arg_conflict --all --apps
+if [[ -n $PRINT ]]; then
+  (( DRY_RUN )) && arg_conflict --print --dry-run
+  (( ALL )) && arg_conflict --print --all
+  (( ${#ONLY_APPS} )) && arg_conflict --print --apps
+  (( ${#ONLY_LOADS} )) && arg_conflict --print --loads
+fi
 
 DELAY_MS=100
 JITTER_MS=30
@@ -122,19 +141,26 @@ EDIT_EXPECT='Sáng nay một người bạn gửi email hỏi về deadline củ
 case $TEXT in
   std) ;;
   edit) TEXT_KEYS=$EDIT_KEYS; TEXT_EXPECT=$EDIT_EXPECT ;;
-  *) log_die 2 "--text phải là std hoặc edit" ;;
+  *) arg_missing "--text phải là std hoặc edit" ;;
 esac
 case $PRINT in
   "") ;;
   keys) print -rn -- "$TEXT_KEYS"; exit 0 ;;
   expect) print -rn -- "$TEXT_EXPECT"; exit 0 ;;
-  *) log_die 2 "--print phải là keys hoặc expect" ;;
+  *) arg_missing "--print phải là keys hoặc expect" ;;
 esac
 
 APPS=(safari chrome vscode terminal)
-if [[ -n "$ONLY_APPS" ]]; then
-  for a in ${=ONLY_APPS}; do (( ${APPS[(Ie)$a]} )) || log_die 2 "--apps: app không có trong ma trận: $a"; done
-  APPS=(${=ONLY_APPS})
+if (( ${#ONLY_APPS} )); then
+  uniq=(${(u)ONLY_APPS})
+  (( ${#ONLY_APPS} == ${#uniq} )) || arg_missing "--apps có app lặp lại: ${(j:,:)ONLY_APPS}"
+  for a in $ONLY_APPS; do (( ${APPS[(Ie)$a]} )) || arg_missing "--apps: app không có trong ma trận: $a (có: ${(j:, :)APPS})"; done
+  APPS=($ONLY_APPS)
+fi
+if (( ${#ONLY_LOADS} )); then
+  uniq=(${(u)ONLY_LOADS})
+  (( ${#ONLY_LOADS} == ${#uniq} )) || arg_missing "--loads có tải lặp lại: ${(j:,:)ONLY_LOADS}"
+  for l in $ONLY_LOADS; do [[ $l == (idle|busy) ]] || arg_missing "--loads: tải không có trong ma trận: $l (có: idle, busy)"; done
 fi
 MODES=(inplace underline)
 loads_for() { # app → its load conditions
@@ -147,7 +173,7 @@ CELLS=()
 for app in $APPS; do
   for rep in {1..$REPS}; do
     for load in ${=$(loads_for $app)}; do
-      [[ -n "$ONLY_LOADS" && " $ONLY_LOADS " != *" $load "* ]] && continue
+      (( ${#ONLY_LOADS} )) && (( ! ${ONLY_LOADS[(Ie)$load]} )) && continue
       for mode in $MODES; do CELLS+=("$app $load $mode $rep"); done
     done
   done
@@ -159,13 +185,15 @@ done
 KEY_COUNT=${#TEXT_KEYS}   # ASCII keys: characters = bytes, whatever the locale
 CELL_S=$(( KEY_COUNT * (DELAY_MS + 15) / 1000 + 12 ))
 TOTAL_S=$(( ${#CELLS} * CELL_S ))
-log_step "Ma trận tải: ${#CELLS} ô (${(j: :)APPS} × ${ONLY_LOADS:-idle/busy} × ${(j:/:)MODES} × $REPS lần; busy chỉ ở trình duyệt)"
+log_step "Ma trận tải: ${#CELLS} ô (${(j: :)APPS} × ${${(j:/:)ONLY_LOADS}:-idle/busy} × ${(j:/:)MODES} × $REPS lần; busy chỉ ở trình duyệt)"
 log_detail "mỗi ô $KEY_COUNT phím, nghỉ ${DELAY_MS} ± ${JITTER_MS} ms giữa hai phím"
 log_detail "ước tính: khoảng $(log_duration $CELL_S) mỗi ô, tổng khoảng $(log_duration $TOTAL_S)"
-if (( DRY_RUN )); then
+(( ${#CELLS} )) || arg_missing "Không có ô nào: ${(j:, :)APPS} không có tải ${(j:, :)ONLY_LOADS}"
+if (( DRY_RUN || ! (ALL || ${#ONLY_APPS}) )); then
   for c in $CELLS; do log_detail "$c"; done
-    log_done "kế hoạch, không chạy gì"
-  exit 0
+  (( DRY_RUN )) && { log_done "kế hoạch, không chạy gì"; exit 0; }
+  log_hint "Chạy này chiếm màn hình và đổi nguồn đầu vào, nên chưa chạy gì."
+  arg_missing "Chưa chọn app: thêm --all hoặc --apps A,B (hoặc --dry-run để chỉ xem kế hoạch)"
 fi
 
 PERF_KEY=DauPerfLog
@@ -173,11 +201,11 @@ FORCE_KEY=DauDebugForceUnderline
 if defaults read -g "$FORCE_KEY" >/dev/null 2>&1; then
   log_error "$FORCE_KEY đang được đặt; typing/run.sh --underline sẽ xoá nó khi xong."
   log_hint "Xoá trước nếu không cần (defaults delete -g $FORCE_KEY) rồi chạy lại."
-  exit 1
+  exit 2
 fi
 
-INPUT_SOURCE="$(dau_swift_tool input-source "$ROOT/scripts/lib/InputSource.swift")" || exit 1
-CLIPBOARD="$(dau_swift_tool clipboard "$ROOT/scripts/selftest/typing/Clipboard.swift")" || exit 1
+INPUT_SOURCE="$(dau_swift_tool input-source "$ROOT/scripts/lib/InputSource.swift")" || exit 2
+CLIPBOARD="$(dau_swift_tool clipboard "$ROOT/scripts/selftest/typing/Clipboard.swift")" || exit 2
 
 OUT="$ROOT/build/load/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$OUT"
@@ -187,7 +215,7 @@ print -r -- $'app\tload\tmode\trep\ttext_ok\tmismatch\tresync\tgap_lt2\tgap_2_10
 # Second line of cleanup (see the header): what was there before the first call.
 ORIGINAL_SOURCE="$("$INPUT_SOURCE" current)"
 WORK="$(mktemp -d)"
-"$CLIPBOARD" save "$WORK/clipboard.plist" || exit 1
+"$CLIPBOARD" save "$WORK/clipboard.plist" || exit 2
 PERF_TYPE=""; PERF_VALUE=""
 if PERF_TYPE="$(defaults read-type -g "$PERF_KEY" 2>/dev/null)"; then
   PERF_TYPE="${PERF_TYPE#Type is }"
@@ -195,13 +223,15 @@ if PERF_TYPE="$(defaults read-type -g "$PERF_KEY" 2>/dev/null)"; then
 else
   PERF_TYPE=""
 fi
+LEFT=()   # what the cleanup could not put back, named in the exit 6 message
 restore_perf_key() {
   case "$PERF_TYPE" in
-    "") defaults delete -g "$PERF_KEY" >/dev/null 2>&1 ;;
-    boolean) defaults write -g "$PERF_KEY" -bool "$([[ "$PERF_VALUE" == 1 ]] && echo true || echo false)" ;;
-    integer) defaults write -g "$PERF_KEY" -int "$PERF_VALUE" ;;
-    float) defaults write -g "$PERF_KEY" -float "$PERF_VALUE" ;;
-    string) defaults write -g "$PERF_KEY" -string "$PERF_VALUE" ;;
+    "") defaults delete -g "$PERF_KEY" >/dev/null 2>&1
+        defaults read -g "$PERF_KEY" >/dev/null 2>&1 && LEFT+=("khoá defaults $PERF_KEY") ;;
+    boolean) defaults write -g "$PERF_KEY" -bool "$([[ "$PERF_VALUE" == 1 ]] && echo true || echo false)" || LEFT+=("khoá defaults $PERF_KEY") ;;
+    integer) defaults write -g "$PERF_KEY" -int "$PERF_VALUE" || LEFT+=("khoá defaults $PERF_KEY") ;;
+    float) defaults write -g "$PERF_KEY" -float "$PERF_VALUE" || LEFT+=("khoá defaults $PERF_KEY") ;;
+    string) defaults write -g "$PERF_KEY" -string "$PERF_VALUE" || LEFT+=("khoá defaults $PERF_KEY") ;;
     # Other types: typing/run.sh refuses to start, so nothing was changed.
   esac
 }
@@ -217,12 +247,17 @@ print_summary() { # once: at the end of the run, or in cleanup after ⌃C or a s
 cleanup() {
   restore_perf_key
   defaults delete -g "$FORCE_KEY" >/dev/null 2>&1
-  "$CLIPBOARD" restore "$WORK/clipboard.plist" 2>/dev/null || log_warn "Không khôi phục được clipboard"
+  defaults read -g "$FORCE_KEY" >/dev/null 2>&1 && LEFT+=("khoá defaults $FORCE_KEY")
+  "$CLIPBOARD" restore "$WORK/clipboard.plist" 2>/dev/null || LEFT+=("clipboard của người dùng")
   rm -rf "$WORK"
   if [[ "$("$INPUT_SOURCE" current 2>/dev/null)" != "$ORIGINAL_SOURCE" ]]; then
-    "$INPUT_SOURCE" select "$ORIGINAL_SOURCE" >/dev/null 2>&1 || log_warn "Không chọn lại được nguồn $ORIGINAL_SOURCE"
+    "$INPUT_SOURCE" select "$ORIGINAL_SOURCE" >/dev/null 2>&1 || LEFT+=("nguồn đầu vào (đang chọn khác $ORIGINAL_SOURCE)")
   fi
   print_summary
+  if (( ${#LEFT} )); then
+    log_error "Chưa dọn xong, còn sót: ${(j:; :)LEFT}"
+    exit 6
+  fi
 }
 trap cleanup EXIT
 trap 'exit 130' INT
@@ -254,18 +289,26 @@ for cell in $CELLS; do
   parts=(${=cell}); app=$parts[1]; load=$parts[2]; mode=$parts[3]; rep=$parts[4]
   dir="$OUT/$app-$load-$mode-$rep"
   mkdir -p "$dir"
-  args=(--delay $DELAY_MS --jitter $JITTER_MS --keys "$TEXT_KEYS" --expect "$TEXT_EXPECT" --save "$dir")
+  args=(--delay $DELAY_MS --jitter $JITTER_MS --keys "$TEXT_KEYS" --expect "$TEXT_EXPECT" --out "$dir")
   case $load in
     busy) args+=(--busy $BUSY) ;;
   esac
   [[ $mode == underline ]] && args+=(--underline)
   log_step "Ô $index/${#CELLS}: $app, tải $load, $mode, lần $rep"
   rc=0
-  "$TYPING" $args $app > "$dir/typing.log" 2>&1 || rc=$?
+  "$TYPING" $args --apps $app > "$dir/typing.log" 2>&1 || rc=$?
   status_file="$dir/$app.status"
   cell_state="$(head -1 "$status_file" 2>/dev/null)"
   # 0 and 1 are results (the text differs from the expected one); 5 is a cell with no result
-  # and the matrix goes on; anything else stops it (2: not prepared, 3, 4: stopped).
+  # and the matrix goes on; anything else stops it (2: not prepared, 3, 4: stopped, 6: the call
+  # left something it made).
+  if (( rc == 6 )); then
+    tail -5 "$dir/typing.log" >&2
+    log_error "Ô $index để sót thứ nó tạo ra (mã thoát 6); nhật ký: $dir/typing.log"
+    NO_RESULT=$(( NO_RESULT + 1 ))
+    STATUS=6
+    break
+  fi
   if (( rc == 5 )) || [[ $cell_state == none ]]; then
     NO_RESULT=$(( NO_RESULT + 1 ))
     log_error "Ô $index không có kết quả: không đọc được chữ (mã thoát $rc); nhật ký: $dir/typing.log"
@@ -279,7 +322,7 @@ for cell in $CELLS; do
     tail -5 "$dir/typing.log" >&2
     log_error "Ô $index dừng (mã thoát $rc); nhật ký: $dir/typing.log"
     NO_RESULT=$(( NO_RESULT + 1 ))
-    (( rc > 1 )) && STATUS=$rc || STATUS=1
+    (( rc > 1 )) && STATUS=$rc || STATUS=2
     break
   fi
   # --app matches part of the bundle ID, any case: safari, chrome, vscode, terminal.
@@ -288,7 +331,7 @@ for cell in $CELLS; do
   if [[ "$(metric "$p" gap_d_ge20ms)" == - ]]; then
     log_error "Ô $index không có thời điểm phím (t_ns) trong nhật ký: $(grep '^timing: ' "$status_file" | sed 's/^timing: //')."
     log_hint "Nhật ký của ô: $dir/$app.perf.log; số đo: $p. Bản Debug mới: scripts/dev/install-app.sh --debug, rồi chạy lại; đo xong trả bộ gõ về bản đã cài trước lần đo (nếu là bản Release thì dùng scripts/dev/install-app.sh --no-build)."
-    STATUS=1
+    STATUS=2
     break
   fi
   ok=$(( rc == 0 ))
@@ -316,8 +359,11 @@ for cell in $CELLS; do
 done
 
 print_summary
+# Wrong texts are the verdict: 1 unless the run stopped (a stop code stays) or only lacks results.
+(( WRONG && (STATUS == 0 || STATUS == 5) )) && STATUS=1
 log_facts "evidence: $OUT (mỗi ô một thư mục: chữ đọc lại, log perf, perf.txt, <app>.status, typing.log; summary.tsv)" \
   "pass: $PASS" "wrong: $WRONG" "no_result: $NO_RESULT" "invalid_underline: $INVALID"
 if (( STATUS == 0 )); then log_done "$PASS đạt, $WRONG sai, $NO_RESULT không có kết quả"
+elif (( STATUS == 1 )); then log_error "Có ô sai chữ: $PASS đạt, $WRONG sai, $NO_RESULT không có kết quả"; log_done "mã thoát 1"
 else log_error "Ma trận chưa đủ kết quả (mã thoát $STATUS): $PASS đạt, $WRONG sai, $NO_RESULT không có kết quả"; log_done "mã thoát $STATUS"; fi
 exit $STATUS

@@ -97,12 +97,12 @@ Mỗi hướng thử trên mô hình Chrome, VS Code và Firefox trong test (nay
 ### 3.4 Cách dựng lại
 
 - Test: `LateAnswerTests` và `LateBackspaceMarkTests` chạy lại các câu trả lời đã ghi trong log của Chrome trang bận ("được", "mọot", "Hếcj tieng", lần đọc của D20 chậm 6 và 7 thao tác). `LateBurstTests` chạy câu `edit` với câu trả lời cũ gần đầu văn bản suốt loạt phím, như Chrome và VS Code ở 1 ms.
-- Chạy thật: `scripts/selftest/typing/run.sh --busy 300:1000 --delay 10 --keys "$(scripts/selftest/load/run.sh --text edit --print keys)" --expect "$(scripts/selftest/load/run.sh --text edit --print expect)" --save <dir> chrome`, bản Debug; dòng `replace` trong `<dir>/chrome.perf.log` có các con số của phép chứng minh, còn dòng `key` của phím có lần đọc D20 có các trường `typed_read_*`. Nhịp người: `--delay 40 --jitter 20 --word-pause 150`.
+- Chạy thật: `scripts/selftest/typing/run.sh --busy 300:1000 --delay 10 --keys "$(scripts/selftest/load/run.sh --text edit --print keys)" --expect "$(scripts/selftest/load/run.sh --text edit --print expect)" --out <dir> --apps chrome`, bản Debug; dòng `replace` trong `<dir>/chrome.perf.log` có các con số của phép chứng minh, còn dòng `key` của phím có lần đọc D20 có các trường `typed_read_*`. Nhịp người: `--delay 40 --jitter 20 --word-pause 150`.
 
 ## 4. Số đo ngoài đời
 
-- Chrome, trang bận (`scripts/selftest/load/run.sh --apps chrome --loads busy --text edit --reps 3`), 100 ± 30 ms một phím, bản Debug của mã hiện tại (17/11/2026, máy M1): thay tại chỗ đúng 3/3. Ở "Hoc ⌫j", lần đọc của D20 có vị trí app trả bằng vị trí Dấu theo dõi ở cả 3 lượt (không chậm thao tác nào) và D20 ra "Học". Gạch chân ra "Hocj" 3/3: gạch chân không thêm dấu được cho từ đã chốt ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 6.8).
-- Kiểm hồi quy cho mục 1.2: chạy lại lệnh trên với `--reps 1`, lệnh chạy thật ở mục 3.4 (10 ms, trang bận) và `scripts/selftest/typing/run.sh --delay 5 vscodefile`.
+- Chrome, trang bận (`scripts/selftest/load/run.sh --apps chrome --loads busy --text edit --runs 3`), 100 ± 30 ms một phím, bản Debug của mã hiện tại (17/11/2026, máy M1): thay tại chỗ đúng 3/3. Ở "Hoc ⌫j", lần đọc của D20 có vị trí app trả bằng vị trí Dấu theo dõi ở cả 3 lượt (không chậm thao tác nào) và D20 ra "Học". Gạch chân ra "Hocj" 3/3: gạch chân không thêm dấu được cho từ đã chốt ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 6.8).
+- Kiểm hồi quy cho mục 1.2: chạy lại lệnh trên với `--runs 1`, lệnh chạy thật ở mục 3.4 (10 ms, trang bận) và `scripts/selftest/typing/run.sh --delay 5 --apps vscodefile`.
 
 ## 5. Kịch bản D: Safari (WebKit) để phím đi thẳng chờ trong hàng
 

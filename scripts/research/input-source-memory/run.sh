@@ -2,8 +2,12 @@
 # Measures how macOS's per-document input source memory splits Chrome's web content: per tab, per window or one shared memory for all pages.
 # Side effects: builds, takes the screen, changes input source
 #
-# Usage: scripts/research/input-source-memory/run.sh [--rounds N]
-#   --rounds N   tab A / tab B round trips (default 3)
+# Usage: scripts/research/input-source-memory/run.sh --yes [--runs N]
+#        scripts/research/input-source-memory/run.sh --dry-run [--runs N]
+#   --yes        run it: the run opens a Chrome window, switches the input source and types
+#   --runs N     tab A / tab B round trips (default 3, at least 1)
+#   --dry-run    print what the run would do, type nothing (exit 0)
+# A call without --yes prints the plan like --dry-run and exits 2.
 #
 # Needs macOS's "Automatically switch to a document's input source" on
 # (com.apple.HIToolbox AppleGlobalTextInputProperties TextInputGlobalPropertyPerContextInput),
@@ -15,32 +19,50 @@
 # loads another page in the same tab, and a new tab is opened from tab A; both are read too.
 # Keys are only sent while Chrome is the front app. At the end the window is closed and the
 # input source put back. The pages and the table go to build/input-source-memory/<time>/.
-# Exit status: 0 when every step was read; 1 when a step could not be read.
+# Exit status: 0 every step was read; 2 a bad call or a precondition that is not met (the system
+# option, a source not enabled, a tool that did not build); 3 Chrome was not in front, so no key
+# was sent (stops the run); 4 the input source did not switch (stops the run); 5 a step could not
+# be read (its row says "không đọc được"; the run goes on); 6 the Chrome window or the input
+# source could not be put back (named; wins over every other code). Several at once: 6, then 3
+# or 4, then 5.
 set -uo pipefail
 ROOT="${0:A:h:h:h:h}"
 source "$ROOT/scripts/lib/log.sh"
 source "$ROOT/scripts/lib/swift-tool.sh"
+source "$ROOT/scripts/lib/args.sh"
 
-ROUNDS=3
+ROUNDS=3 YES=0 DRY_RUN=0
 while (( $# )); do
   case "$1" in
-    --rounds) ROUNDS="$2"; shift 2 ;;
-    *) log_die "Tuỳ chọn không rõ: $1" ;;
+    --runs) arg_int "$@"; ROUNDS=$2; shift 2 ;;
+    --yes) YES=1; shift ;;
+    --dry-run) DRY_RUN=1; shift ;;
+    -h|--help) arg_help ;;
+    *) arg_unknown "$1" ;;
   esac
 done
+(( ROUNDS >= 1 )) || arg_missing "--runs cần số nguyên dương"
+(( DRY_RUN && YES )) && arg_conflict --dry-run --yes
+if (( DRY_RUN || ! YES )); then
+  log_step "Đo bộ nhớ nguồn đầu vào theo ô nhập của Chrome: $ROUNDS vòng qua lại giữa hai tab"
+  log_detail "mở một cửa sổ Chrome mới với hai tab trang cục bộ, đặt U.S. ở tab A và Dấu ở tab B bằng phím tắt chuyển nguồn, gõ \"vieetj \" để đọc bộ gõ nào xử lý"
+  log_detail "chiếm màn hình; cuối lượt đóng cửa sổ và trả lại nguồn đầu vào"
+  (( DRY_RUN )) && { log_done "kế hoạch, không chạy gì"; exit 0; }
+  arg_missing "Chưa xác nhận: thêm --yes (hoặc --dry-run để chỉ xem kế hoạch)"
+fi
 
 US=com.apple.keylayout.US
 DAU=com.codefastlabs.dau.inputmethod.Dau.vi
-INPUT_SOURCE="$(dau_swift_tool input-source "$ROOT/scripts/lib/InputSource.swift")" || exit 1
-KEY_SENDER="$(dau_swift_tool key-sender "$ROOT/scripts/selftest/typing/KeySender.swift")" || exit 1
+INPUT_SOURCE="$(dau_swift_tool input-source "$ROOT/scripts/lib/InputSource.swift")" || exit 2
+KEY_SENDER="$(dau_swift_tool key-sender "$ROOT/scripts/selftest/typing/KeySender.swift")" || exit 2
 OUT="$ROOT/build/input-source-memory/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$OUT"
 
 per_context="$(defaults read com.apple.HIToolbox AppleGlobalTextInputProperties 2>/dev/null)"
 [[ "$per_context" == *"TextInputGlobalPropertyPerContextInput = 1"* ]] \
-  || log_die "Tuỳ chọn tự chuyển nguồn theo tài liệu của macOS đang tắt: phép đo này không có nghĩa"
-"$INPUT_SOURCE" enabled "" | grep -qx "$DAU" || log_die "Dấu chưa có trong nguồn đầu vào"
-"$INPUT_SOURCE" enabled "" | grep -qx "$US" || log_die "U.S. chưa có trong nguồn đầu vào"
+  || log_die 2 "Tuỳ chọn tự chuyển nguồn theo tài liệu của macOS đang tắt: phép đo này không có nghĩa"
+"$INPUT_SOURCE" enabled "" | grep -qx "$DAU" || log_die 2 "Dấu chưa có trong nguồn đầu vào"
+"$INPUT_SOURCE" enabled "" | grep -qx "$US" || log_die 2 "U.S. chưa có trong nguồn đầu vào"
 START_SOURCE="$("$INPUT_SOURCE" current)"
 
 # The page: one text field with focus on load; its text goes to the title, which Chrome's
@@ -76,11 +98,11 @@ current() { "$INPUT_SOURCE" current; }
 # The system's "Select next source in Input menu" shortcut (symbolic hot key 61), pressed
 # until macOS reports the wanted source; same reasoning as cycle_to_source in
 # scripts/selftest/typing/run.sh.
-cycle_to() { # source-id
+cycle_to() { # source-id; status 3: a key was not sent (Chrome not in front), 4: the source did not switch
   local json k mods chord="" n
   json="$(plutil -extract AppleSymbolicHotKeys.61 json -o - "$HOME/Library/Preferences/com.apple.symbolichotkeys.plist" 2>/dev/null)"
   [[ "$json" == *'"enabled":true'* && "$json" =~ '"parameters":\[[0-9]+,([0-9]+),([0-9]+)\]' ]] \
-    || { log_error "Phím tắt \"Select next source in Input menu\" đang tắt"; return 1; }
+    || { log_error "Phím tắt \"Select next source in Input menu\" đang tắt"; return 4; }
   k=$match[1]; mods=$match[2]
   (( mods & 131072 )) && chord+="shift+"
   (( mods & 262144 )) && chord+="ctrl+"
@@ -88,11 +110,11 @@ cycle_to() { # source-id
   (( mods & 1048576 )) && chord+="cmd+"
   [[ "$(current)" == "$1" ]] && return 0
   for n in {1..10}; do
-    key "{${chord}kc:$k}" || return 1
+    key "{${chord}kc:$k}" || return 3
     sleep 0.6
     [[ "$(current)" == "$1" ]] && return 0
   done
-  log_error "Không chuyển được tới $1"; return 1
+  log_error "Không chuyển được tới $1"; return 4
 }
 
 # Which input method handles keys in the focused field: types "vieetj " and reads the title.
@@ -135,10 +157,18 @@ read_step() { # step-name
 cleanup() {
   # A trap reset inside a zsh function is local to it, so the EXIT trap would run this again.
   (( ${CLEANED:-0} )) && return; CLEANED=1
+  local left=()
   log_step "Dọn dẹp"
-  [[ -n "${WIN_ID:-}" ]] && chrome "close (first window whose id is $WIN_ID)"
+  if [[ -n "${WIN_ID:-}" ]]; then
+    chrome "close (first window whose id is $WIN_ID)" >/dev/null || left+=("cửa sổ Chrome của phép đo (id $WIN_ID)")
+  fi
   if [[ "$(current)" != "$START_SOURCE" ]]; then
     "$INPUT_SOURCE" select "$START_SOURCE" >/dev/null 2>&1 || true
+  fi
+  [[ "$(current)" == "$START_SOURCE" ]] || left+=("nguồn đầu vào (đang chọn $(short "$(current)"), lúc đầu $(short "$START_SOURCE"))")
+  if (( ${#left} )); then
+    log_error "Chưa dọn xong, còn sót: ${(j:; :)left}"
+    exit 6
   fi
   log_ok "Đã đóng cửa sổ Chrome của phép đo, nguồn đầu vào: $(short "$(current)")"
 }
@@ -156,11 +186,11 @@ sleep 2
 
 log_step "Đặt U.S. ở tab A, Dấu ở tab B"
 chrome 'set active tab index of front window to 1'; sleep 1
-cycle_to "$US" || exit 1
+cycle_to "$US" || exit $?
 read_step "A, vừa đặt U.S."
 chrome 'set active tab index of front window to 2'; sleep 1
 read_step "B, lần đầu vào (chưa đặt)"
-cycle_to "$DAU" || exit 1
+cycle_to "$DAU" || exit $?
 read_step "B, vừa đặt Dấu"
 
 log_step "Chuyển qua lại $ROUNDS vòng"
@@ -187,4 +217,5 @@ cat "$TABLE"
 cleanup
 (( ERR )) && log_warn "Có bước không đọc được (hàng \"không đọc được\" trong bảng): kết quả chưa đủ"
 log_done
-exit $ERR
+(( ERR )) && exit 5
+exit 0

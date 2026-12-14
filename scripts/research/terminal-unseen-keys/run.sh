@@ -2,9 +2,14 @@
 # Types the cells of docs/internal/research/UnseenEdits.md (section 1) in Terminal.app at a human pace, with Dấu and Apple's Vietnamese Telex as the control: keys a shell's line editor acts on, to learn which ones reach the input method.
 # Side effects: builds, takes the screen, changes input source, changes user settings, kills processes
 #
-# Usage: scripts/research/terminal-unseen-keys/run.sh [--runs N] [CELL]...
-#   --runs N   runs of each Dấu cell (default 1); the Apple cells run once
-#   CELL       ids or patterns from the table below (default: all, in table order)
+# Usage: scripts/research/terminal-unseen-keys/run.sh (--all | --cases ID,ID) [--runs N] [--dry-run]
+#   --all        every cell, in table order
+#   --cases A,B  ids or glob patterns from the table below, comma-separated; quote a pattern so the
+#                shell does not expand it
+#   --runs N     runs of each Dấu cell (default 1, at least 1); the Apple cells run once
+#   --dry-run    print the cells that would run, type nothing (exit 0)
+# A call with neither --all nor --cases prints the plan like --dry-run and exits 2: the run takes
+# the screen and switches the input source.
 #
 # Each cell is one call of scripts/selftest/typing/run.sh (its safety rules apply). The
 # Terminal window runs zsh with the settings in zshrc next to this script (no plugins, one
@@ -15,12 +20,16 @@
 # (N4). The text, the perf/diag log and the full output of each cell go to
 # build/terminal-unseen-keys/<time>/<cell>-<run>/, a table of all cells to summary.md there.
 # Exit status: 0 when every cell gave the expected text; 1 when a cell gave other text; 5
-# when a cell had no result; 2 or 3 the run stopped at a cell (the typing run's codes).
+# when a cell had no result; 2 a bad call, or the run stopped at a cell (the typing run's code 2:
+# preparation failed); 3 the run stopped at a cell (a failed check before typing); 6 a cell left
+# something it made (the typing run's code 6; the run stops; see that cell's typing.log). When
+# there are several the order is 6, then 2 or 3, then 1, then 5.
 # "expect" is correct Vietnamese typing (Telex, D20, D32) after what the shell did with the
 # key, not the predicted result.
 set -uo pipefail
 ROOT="${0:A:h:h:h:h}"
 source "$ROOT/scripts/lib/log.sh"
+source "$ROOT/scripts/lib/args.sh"
 
 APPLE_TELEX=com.apple.inputmethod.VietnameseIM.VietnameseTelex
 TYPING="$ROOT/scripts/selftest/typing/run.sh"
@@ -53,16 +62,19 @@ CELLS=(
   "tab|cat ha⇥|cat hanoi.txt "
 )
 
-WANT=()
-while [[ $# -gt 0 ]]; do
+WANT=() ALL=0 DRY_RUN=0
+while (( $# )); do
   case "$1" in
-    --runs) RUNS="${2:?--runs cần số lượt}"; shift 2 ;;
-    -h|--help) log_usage "${0:A}"; exit 0 ;;
-    -*) log_die 2 "Tham số không hợp lệ: $1" ;;
-    *) WANT+=("$1"); shift ;;
+    --runs) arg_int "$@"; RUNS=$2; shift 2 ;;
+    --cases) arg_list WANT "$@"; shift 2 ;;
+    --all) ALL=1; shift ;;
+    --dry-run) DRY_RUN=1; shift ;;
+    -h|--help) arg_help ;;
+    *) arg_unknown "$1" ;;
   esac
 done
-[[ "$RUNS" =~ ^[1-9][0-9]*$ ]] || log_die 2 "--runs phải là số nguyên dương"
+(( ALL && ${#WANT} )) && arg_conflict --all --cases
+(( RUNS >= 1 )) || arg_missing "--runs cần số nguyên dương"
 ids=(${CELLS%%|*})
 wanted() { # id
   (( $#WANT == 0 )) && return 0
@@ -73,8 +85,14 @@ wanted() { # id
 for w in $WANT; do
   n=0
   for i in $ids; do [[ $i == ${~w} ]] && n=$(( n + 1 )); done
-  (( n > 0 )) || log_die 2 "Không có ô \"$w\""
+  (( n > 0 )) || arg_missing "Không có ô \"$w\" (--cases nhận id hoặc mẫu glob của bảng trên)"
 done
+if (( DRY_RUN || ! (ALL || ${#WANT}) )); then
+  log_step "Ô sẽ gõ (${DELAY} ms giữa hai phím; ô của Dấu $RUNS lượt, ô của Apple 1 lượt):"
+  for i in $ids; do wanted $i && log_detail $i; done
+  (( DRY_RUN )) && { log_done "kế hoạch, không chạy gì"; exit 0; }
+  arg_missing "Chưa chọn ô: thêm --all hoặc --cases ID,ID (hoặc --dry-run để chỉ xem kế hoạch)"
+fi
 
 OUT="$ROOT/build/terminal-unseen-keys/$(date +%Y%m%d-%H%M%S)"
 ZDOT="$OUT/zdot"
@@ -97,11 +115,11 @@ for cell in $CELLS; do
     runs=$RUNS; [[ $src == apple ]] && runs=1
     for (( r = 1; r <= runs; r++ )); do
       dir="$OUT/$id-$src-$r"; mkdir -p "$dir"
-      args=(--delay "$DELAY" --keys "$keys" --expect "$expect" --save "$dir" --terminal-command "$SHELL_CMD")
+      args=(--delay "$DELAY" --keys "$keys" --expect "$expect" --out "$dir" --terminal-command "$SHELL_CMD")
       [[ $src == apple ]] && args+=(--source "$APPLE_TELEX")
       log_step "Ô $id, $src, lượt $r: phím \"$keys\""
       rc=0
-      "$TYPING" $args terminal > "$dir/typing.log" 2>&1 || rc=$?
+      "$TYPING" $args --apps terminal > "$dir/typing.log" 2>&1 || rc=$?
       got="$(cat "$dir/terminal.txt" 2>/dev/null)"
       print -r -- "| $id | $src | $r | \`$keys\` | $expect | ${got:-—} | $rc |" >> "$OUT/summary.md"
       case $rc in
@@ -110,6 +128,9 @@ for cell in $CELLS; do
         2|3) tail -5 "$dir/typing.log" >&2
           NO_RESULT=$(( NO_RESULT + 1 )); NO_RESULT_IDS+=($id-$src-$r); STOP=$rc
           log_error "Dừng ở ô $id: không chạy được hoặc kiểm tra trước khi gõ không đạt (mã $rc)"; break 3 ;;
+        6) tail -5 "$dir/typing.log" >&2
+          NO_RESULT=$(( NO_RESULT + 1 )); NO_RESULT_IDS+=($id-$src-$r); STOP=6
+          log_error "Dừng ở ô $id $src $r: lượt gõ để sót thứ nó tạo ra (mã 6; xem $dir/typing.log)"; break 3 ;;
         *) tail -5 "$dir/typing.log" >&2
           NO_RESULT=$(( NO_RESULT + 1 )); NO_RESULT_IDS+=($id-$src-$r)
           log_error "Ô $id $src $r không có kết quả (mã $rc), sang ô sau" ;;
@@ -123,8 +144,8 @@ log_detail "kết quả: $OUT"
 log_facts "evidence: $OUT (mỗi ô một thư mục: chữ đọc lại, log perf, typing.log)" \
   "pass: $PASS" "wrong: $WRONG" "no_result: $NO_RESULT${NO_RESULT_IDS:+ (${(j: :)NO_RESULT_IDS})}"
 if (( STOP )); then FAILED=$STOP
-elif (( NO_RESULT )); then FAILED=5
 elif (( WRONG )); then FAILED=1
+elif (( NO_RESULT )); then FAILED=5
 else FAILED=0; fi
 log_done "$PASS đạt, $WRONG sai, $NO_RESULT không có kết quả"
 exit $FAILED
