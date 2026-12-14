@@ -22,7 +22,10 @@ function Chevron({ direction }: { direction: "left" | "right" }) {
   );
 }
 
-/** One card of a gallery: a caption on white above a stage on Ink. */
+/**
+ * One card of a gallery: a caption on white above a stage on Ink. On a low window the stage is
+ * shorter, so the whole card and the controls below it fit under the navigation bar.
+ */
 export function GalleryCard({
   label,
   title,
@@ -49,7 +52,7 @@ export function GalleryCard({
         </p>
       </div>
       <div
-        className={`relative flex flex-none items-center justify-center overflow-hidden bg-ink max-[720px]:h-[280px] max-[720px]:px-5 ${tall ? "h-[620px]" : "h-[540px]"}`}
+        className={`[container-type:size] relative flex flex-none items-center justify-center overflow-hidden bg-ink [--stage-pad:64px] max-[720px]:h-[280px] max-[720px]:px-5 max-[720px]:[--stage-pad:0px] ${tall ? "h-[min(620px,max(360px,calc(100svh-384px)))]" : "h-[min(540px,max(360px,calc(100svh-384px)))]"}`}
       >
         {children}
       </div>
