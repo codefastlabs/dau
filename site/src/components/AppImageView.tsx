@@ -2,9 +2,10 @@ import { appImageSources, type AppImage } from "#data/app-images";
 import type { Locale } from "#i18n/locale";
 
 /**
- * The picture of one app window on a stage; only the first one loads at once. The stage is a size
- * container with `--stage-pad`: the window keeps its size until the stage is too narrow or too
- * low for it, then shrinks to fit with that margin above and below.
+ * The picture of one app artboard on a stage; only the first one loads at once. The stage is a
+ * size container with `--stage-pad`: the window keeps its size until the stage is too narrow or
+ * too low for it, then shrinks to fit with that margin above and below. The transparent margin
+ * of the artboard around the window may spill past the stage, which clips it.
  */
 export function AppImageView({
   image,
@@ -19,6 +20,8 @@ export function AppImageView({
 }) {
   const width = Math.round(image.width * image.scale);
   const height = Math.round(image.height * image.scale);
+  const [windowWidth, windowHeight] = image.window ?? [image.width, image.height];
+  const windowShare = windowWidth / image.width;
   return (
     <img
       {...appImageSources(image, locale)}
@@ -30,13 +33,13 @@ export function AppImageView({
       className={
         image.fullStage
           ? "absolute inset-0 size-full object-contain min-[721px]:object-cover min-[721px]:object-top"
-          : "block h-auto drop-shadow-[0_24px_36px_rgb(0_0_0/0.45)]"
+          : "block h-auto max-w-none flex-none"
       }
       style={
         image.fullStage
           ? undefined
           : {
-              width: `min(${width}px, 100cqw, calc((100cqh - var(--stage-pad)) * ${width / height}))`,
+              width: `min(${width}px, calc(100cqw / ${windowShare}), calc((100cqh - var(--stage-pad)) * ${windowWidth / windowHeight / windowShare}))`,
             }
       }
     />

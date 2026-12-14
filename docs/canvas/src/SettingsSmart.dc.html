@@ -12,7 +12,7 @@
 body{margin:0}
 .root{--pane:#ffffff;--card:#f7f7f7;--side:#f4f4f3;--tb:#ffffff;--t1:rgba(0,0,0,.85);--t2:rgba(0,0,0,.5);--sep:rgba(0,0,0,.07);--sep2:rgba(0,0,0,.14);--fill:rgba(0,0,0,.06);--chip:rgba(0,0,0,.05);--box:rgba(0,0,0,.03);--track:rgba(0,0,0,.1);--field:rgba(0,0,0,.035);--fieldb:rgba(0,0,0,.09);--glass:#fbfbfb;--glassb:rgba(0,0,0,.08);--divide:rgba(0,0,0,.07);--red:#ff383c;--orange:#ff8d28;--blue:#0088ff;--purple:#cb30e0;--green:#34c759;--icon:rgba(0,0,0,.6)}
 .root.dark{--pane:#29292a;--card:#323233;--side:#313233;--tb:#323233;--t1:rgba(255,255,255,.88);--t2:rgba(255,255,255,.55);--sep:rgba(255,255,255,.08);--sep2:rgba(255,255,255,.16);--fill:rgba(255,255,255,.1);--chip:rgba(255,255,255,.08);--box:rgba(255,255,255,.05);--track:rgba(255,255,255,.14);--field:rgba(255,255,255,.16);--fieldb:rgba(255,255,255,.1);--glass:#3a3a3c;--glassb:rgba(255,255,255,.1);--divide:rgba(0,0,0,.45);--red:#ff4245;--orange:#ff9230;--blue:#0091ff;--purple:#db34f2;--green:#30d158;--icon:rgba(255,255,255,.7)}
-.win{position:absolute;left:80px;width:740px;height:560px;border-radius:16px;overflow:hidden;box-shadow:0 0 0 1px rgba(255,255,255,.18),0 28px 70px rgba(0,0,0,.45)}
+.win{position:absolute;left:80px;width:740px;height:560px;border-radius:16px;overflow:hidden;box-shadow: var(--app-win-shadow, 0 0 0 1px rgba(255,255,255,.18),0 28px 70px rgba(0,0,0,.45))}
 .sidecol{position:absolute;left:0;top:0;width:232px;height:560px;background:var(--side);box-shadow:inset -1px 0 0 var(--divide)}
 .tl{position:absolute;top:19px;width:14px;height:14px;border-radius:7px;box-shadow:inset 0 0 0 .5px rgba(0,0,0,.15)}
 .sfield{position:absolute;left:10px;top:62px;width:212px;height:28px;box-sizing:border-box;border-radius:14px;background:var(--field);box-shadow:inset 0 0 0 1px var(--fieldb);display:flex;align-items:center;gap:5px;padding:0 10px 0 8px}
@@ -78,10 +78,11 @@ details summary::-webkit-details-marker{display:none}
 details summary{list-style:none}
 .disc{display:inline-flex}
 details[open] .disc svg{transform:rotate(90deg)}
+.nowall{display:none !important}
 </style>
 </helmet>
 <div class="root" style="width: 900px; height: 680px; position: relative; overflow: hidden; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', sans-serif; --acc: {{accent}}">
-<div aria-hidden="true" style="position: absolute; inset: 0; background: #1c2f4a; overflow: hidden">
+<div aria-hidden="true" class="{{ wallClass }}" style="position: absolute; inset: 0; background: #1c2f4a; overflow: hidden">
 <div style="position: absolute; width: 620px; height: 620px; border-radius: 50%; background: #2d6cb5; left: -160px; top: -220px"></div>
 <div style="position: absolute; width: 520px; height: 520px; border-radius: 50%; background: #e08a3c; right: -140px; bottom: -200px"></div>
 <div style="position: absolute; width: 380px; height: 380px; border-radius: 50%; background: #6a4fa3; right: 120px; top: -120px"></div>
@@ -111,10 +112,10 @@ details[open] .disc svg{transform:rotate(90deg)}
 </div>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#0A64D8","options":["#0A64D8","#7A3FD1","#C2410C","#1F7A4D"]},"$preview":{"width":900,"height":680}}'>
+<script type="text/x-dc" data-dc-script data-props='{"wallpaper":{"editor":"boolean","default":true},"accent":{"editor":"color","default":"#0A64D8","options":["#0A64D8","#7A3FD1","#C2410C","#1F7A4D"]},"$preview":{"width":900,"height":680}}'>
 class Component extends DCLogic {
 renderVals() {
-return { accent: this.props.accent ?? '#0A64D8' };
+return { accent: this.props.accent ?? '#0A64D8', wallClass: (this.props.wallpaper ?? true) ? "" : "nowall" };
 }
 }
 </script>

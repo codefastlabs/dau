@@ -1,8 +1,8 @@
 // Exports the pictures of the Ứng dụng Dấu and Bắt đầu galleries into public/app/ from the app
 // artboards in docs/canvas/src/ (docs/internal/Website.md, mục Ứng dụng Dấu và Bắt đầu). Each
-// picture is the app window cropped the way the WebsiteApp and WebsiteStart artboards crop it,
-// with rounded corners and no outer margin, in two sizes: <name>.png and <name>@2x.png. Run by
-// hand when one of those artboards changes:
+// picture is a whole app artboard with its wallpaper off and the window shadow the WebsiteApp and
+// WebsiteStart artboards give it, on a transparent background, in two sizes: <name>.png and
+// <name>@2x.png. Run by hand when one of those artboards changes:
 //
 //   node tools/export-app-images.ts
 //
@@ -35,49 +35,22 @@ const fontsource = dirname(
   createRequire(import.meta.url).resolve("@fontsource/be-vietnam-pro/package.json"),
 );
 
-/** An app window: the clip, in CSS px, and where the window sits inside its artboard. */
-interface Window {
+/** An app artboard and its frame size in CSS px. */
+interface Frame {
   name: string;
   artboard: string;
-  inner: [number, number];
-  offset: [number, number];
-  clip: [number, number];
-  radius: number;
+  size: [number, number];
 }
 
-const settings = (name: string, artboard: string, innerHeight = 680, top = 61): Window => ({
-  name,
-  artboard,
-  inner: [900, innerHeight],
-  offset: [81, top],
-  clip: [738, 558],
-  radius: 15,
-});
-const onboarding = (name: string, artboard: string): Window => ({
-  name,
-  artboard,
-  inner: [820, 580],
-  offset: [51, 41],
-  clip: [718, 498],
-  radius: 15,
-});
-
-const windows: Window[] = [
-  settings("settings-typing", "SettingsTyping"),
-  settings("settings-smart", "SettingsSmart"),
-  settings("settings-apps", "SettingsApps", 740, 91),
-  {
-    name: "dmg-window",
-    artboard: "DmgWindow",
-    inner: [900, 620],
-    offset: [131, 97],
-    clip: [638, 426],
-    radius: 11,
-  },
-  onboarding("onboarding-conflict", "OnboardingConflict"),
-  onboarding("onboarding-enable", "OnboardingEnable"),
-  onboarding("onboarding-enable-done", "OnboardingEnableDone"),
-  onboarding("onboarding", "Onboarding"),
+const frames: Frame[] = [
+  { name: "settings-typing", artboard: "SettingsTyping", size: [900, 680] },
+  { name: "settings-smart", artboard: "SettingsSmart", size: [900, 680] },
+  { name: "settings-apps", artboard: "SettingsApps", size: [900, 740] },
+  { name: "dmg-window", artboard: "DmgWindow", size: [900, 620] },
+  { name: "onboarding-conflict", artboard: "OnboardingConflict", size: [820, 580] },
+  { name: "onboarding-enable", artboard: "OnboardingEnable", size: [820, 580] },
+  { name: "onboarding-enable-done", artboard: "OnboardingEnableDone", size: [820, 580] },
+  { name: "onboarding", artboard: "Onboarding", size: [820, 580] },
 ];
 
 const faces = [400, 500, 600, 700, 800]
@@ -90,9 +63,10 @@ const faces = [400, 500, 600, 700, 800]
   )
   .join("");
 
-/** The values the SettingsTyping artboard shows before anything is clicked, and its accent colour. */
+/** The values the app artboards show before anything is clicked, with the wallpaper off. */
 const defaults: Record<string, string> = {
   accent: "#0A64D8",
+  wallClass: "nowall",
   methodName: "Telex",
   markName: "Kiểu mới",
   typed: "hoaf binhf, tieengs Vieetj",
@@ -113,7 +87,7 @@ function artboard(name: string) {
   const markup = (/<x-dc>([\s\S]*?)<\/x-dc>/.exec(source)?.[1] ?? "")
     .replace(/<helmet>[\s\S]*?<\/helmet>/, "")
     .replace(/ onClick="\{\{\w+\}\}"/g, "")
-    .replace(/\{\{(\w+)\}\}/g, (slot, name: string) => defaults[name] ?? slot);
+    .replace(/\{\{\s*(\w+)\s*\}\}/g, (slot, name: string) => defaults[name] ?? slot);
   return { styles, markup };
 }
 
@@ -284,23 +258,26 @@ async function shoot(page: Page, name: string, html: string, language: Language)
 
 const entries = catalogEntries();
 
+/** The window shadow the gallery artboards set for the app artboards they embed. */
+const windowShadow = /--app-win-shadow:([^;}]+)/.exec(
+  readFileSync(join(artboards, "WebsiteApp.dc.html"), "utf8"),
+)?.[1];
+if (!windowShadow) throw new Error("WebsiteApp.dc.html: no --app-win-shadow");
+
 for (const dir of Object.values(outDirs)) mkdirSync(dir, { recursive: true });
 const browser = await puppeteer.launch({ executablePath: chromePath, headless: true });
 try {
   const page = await browser.newPage();
   for (const language of ["vi", "en"] as const) {
-    for (const window of windows) {
-      const { styles, markup } = artboard(window.artboard);
-      const [innerWidth, innerHeight] = window.inner;
-      const [offsetX, offsetY] = window.offset;
-      const [width, height] = window.clip;
+    for (const frame of frames) {
+      const { styles, markup } = artboard(frame.artboard);
+      const [width, height] = frame.size;
       await shoot(
         page,
-        window.name,
+        frame.name,
         pageHtml(
           styles,
-          `<div id="clip" style="position:relative;overflow:hidden;width:${width}px;height:${height}px;border-radius:${window.radius}px">` +
-            `<div style="position:relative;margin:-${offsetY}px 0 0 -${offsetX}px;width:${innerWidth}px;height:${innerHeight}px">${markup}</div></div>`,
+          `<div id="clip" style="position:relative;overflow:hidden;width:${width}px;height:${height}px;--app-win-shadow:${windowShadow}">${markup}</div>`,
         ),
         language,
       );
@@ -329,12 +306,12 @@ try {
       "menu-bar",
       pageHtml(
         "",
-        `<div id="clip" style="position:relative;overflow:hidden;width:880px;height:540px;background:#10285A;font-family:'Be Vietnam Pro',sans-serif">${menuBar}</div>`,
+        `<div id="clip" style="position:relative;overflow:hidden;width:880px;height:540px;font-family:'Be Vietnam Pro',sans-serif">${menuBar}</div>`,
       ),
       language,
     );
   }
-  const names = [...windows.map((window) => window.name), "system-dialog", "menu-bar"];
+  const names = [...frames.map((frame) => frame.name), "system-dialog", "menu-bar"];
   console.log(
     `Đã xuất ${names.length} ảnh (1x và 2x) vào public/app/ và public/app/en/: ${names.join(", ")}.`,
   );

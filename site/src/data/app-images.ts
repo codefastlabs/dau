@@ -6,9 +6,11 @@ import type { Locale } from "#i18n/locale";
 export interface AppImage {
   /** File name without extension. */
   name: string;
-  /** Size of the 1x file in pixels. */
+  /** Size of the 1x file in pixels: the whole artboard, margin around the window included. */
   width: number;
   height: number;
+  /** Size of the window inside it; the stage fits the window, and the margin may spill over. */
+  window?: [number, number];
   /** How large the picture shows on the stage next to its natural size (the artboard's zoom). */
   scale: number;
   /** The stage is taller for the settings window. */
@@ -17,28 +19,30 @@ export interface AppImage {
   fullStage?: boolean;
 }
 
-const settings = (name: string): AppImage => ({
+const settings = (name: string, height = 680): AppImage => ({
   name,
-  width: 738,
-  height: 558,
+  width: 900,
+  height,
+  window: [740, 560],
   scale: 0.98,
   tall: true,
 });
 const onboarding = (name: string): AppImage => ({
   name,
-  width: 718,
-  height: 498,
+  width: 820,
+  height: 580,
+  window: [720, 500],
   scale: 0.92,
 });
 
 export const appPages: readonly AppImage[] = [
   settings("settings-typing"),
   settings("settings-smart"),
-  settings("settings-apps"),
+  settings("settings-apps", 740),
 ];
 
 export const startSteps: readonly AppImage[] = [
-  { name: "dmg-window", width: 638, height: 426, scale: 1 },
+  { name: "dmg-window", width: 900, height: 620, window: [640, 428], scale: 1 },
   onboarding("onboarding-conflict"),
   onboarding("onboarding-enable"),
   { name: "system-dialog", width: 534, height: 438, scale: 1 },
