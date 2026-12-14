@@ -123,6 +123,8 @@ Dấu chỉ chạy trên macOS, tối thiểu macOS 14, là binary universal (Ap
 
 - Dấu mới được kiểm trên macOS 27 với máy Apple silicon và trên macOS 15 với máy Intel (cài từ DMG, bật, gõ thử). Beta đầu tiên nói rõ điều đó và không hứa macOS 14 hay macOS 26 tới khi kiểm (N5).
 
+**Vì sao:** Windows có UniKey, Android có Gboard của Google và iOS có bàn phím tiếng Việt của Apple, nên trên các nền tảng đó người dùng ít phải tìm bộ gõ khác. Trên macOS, khoảng hai chục bộ gõ tiếng Việt bên thứ ba ([`CompetitorPrivacy.md`](internal/research/CompetitorPrivacy.md)) cho thấy bộ gõ có sẵn chưa đủ dùng, nên Dấu chỉ làm cho macOS.
+
 **Xem thêm:** [nhật ký D1](internal/history/DecisionsLog.md#d1-nền-tảng).
 
 ### D2. Chuyển Việt/Anh
