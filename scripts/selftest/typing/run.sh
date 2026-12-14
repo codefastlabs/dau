@@ -605,7 +605,22 @@ PAGE_TITLE="Dấu self test"
 FOCUS_TITLE="$PAGE_TITLE [focus]"
 cat > "$PAGE" <<HTML
 <!doctype html><meta charset="utf-8"><meta name="color-scheme" content="light dark"><title>$PAGE_TITLE</title>
-<textarea autofocus spellcheck="false" autocomplete="off" style="width:96vw;height:90vh"></textarea>
+<style>
+html, body { height: 100%; margin: 0; }
+body { display: flex; flex-direction: column; gap: 16px; box-sizing: border-box; padding: 24px 32px 32px;
+  font: 15px/1.5 -apple-system, system-ui, sans-serif; background: Canvas; color: CanvasText; }
+header h1 { margin: 0; font-size: 22px; font-weight: 600; }
+header p { margin: 4px 0 0; opacity: .65; }
+textarea { flex: 1; resize: none; box-sizing: border-box; padding: 16px 20px; font: 20px/1.6 -apple-system, system-ui, sans-serif;
+  color: inherit; background: color-mix(in srgb, CanvasText 4%, Canvas);
+  border: 1px solid color-mix(in srgb, CanvasText 18%, Canvas); border-radius: 12px; outline: none; }
+textarea:focus { border-color: AccentColor; box-shadow: 0 0 0 3px color-mix(in srgb, AccentColor 25%, transparent); }
+</style>
+<header>
+  <h1>Dấu đang gõ thử</h1>
+  <p>Đừng chạm bàn phím hay chuột. Script gõ vào ô dưới, đọc lại chữ rồi tự đóng trang này.</p>
+</header>
+<textarea autofocus spellcheck="false" autocomplete="off"></textarea>
 <script>
 var t = document.querySelector("textarea");
 function mark() {
