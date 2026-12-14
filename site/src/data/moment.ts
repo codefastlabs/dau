@@ -13,7 +13,7 @@ import {
   type SeasonWindow,
 } from "#data/season";
 
-/** Ids of the hero sentences; each has typing examples `hero-<id>-1` and `hero-<id>-2`. */
+/** Ids of the hero sentences; each has the typing example `hero-<id>` for the whole sentence. */
 export const moments = [
   "morning",
   "noon",

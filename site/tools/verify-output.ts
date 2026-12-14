@@ -200,12 +200,14 @@ function checkSections(file: string, html: string) {
   if (file === "404.html") return;
   for (const id of [
     "top",
-    "why",
-    "features",
-    "typing-table",
+    "day",
+    "app",
     "privacy",
-    "faq",
+    "start",
     "download",
+    "typing-table",
+    "why",
+    "faq",
     "contribute",
   ]) {
     if (!html.includes(`id="${id}"`)) fail(`${file}: thiếu mục #${id}.`);

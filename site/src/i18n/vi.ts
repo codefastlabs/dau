@@ -38,20 +38,21 @@ export const vi = {
   hero: {
     eyebrow: "Bộ gõ tiếng Việt cho macOS",
     eyebrowSuffix: " · Mã nguồn mở",
-    title: "Gõ đến đâu, dấu về đến đó",
+    title: "Gõ tiếng Việt trên máy Mac,",
+    titleSecond: "chữ hiện đúng ngay khi bạn gõ.",
     subtitle:
-      "Dấu đặt dấu ngay vào chữ bạn vừa gõ, không gạch chân, không xoá đi gõ lại. Gõ nhanh hay máy đang bận, chữ vẫn đâu ra đấy trong Safari, Chrome và VS Code. Telex hay VNI, tay quen thế nào cứ gõ thế ấy.",
+      "Không gạch chân, không phải xoá đi gõ lại. Dấu đã gõ thử và gõ đúng trong {count} ứng dụng, từ Chrome, Safari đến VS Code và Notion. Telex hay VNI, bạn cứ gõ theo cách quen thuộc.",
     download: "Tải về",
     source: "Xem mã nguồn",
     requirements: "Miễn phí · Dấu {version} · {size}",
     windowTitle: "Ghi chú",
     lastKey: "Phím vừa gõ",
-    illustration: "Minh hoạ: gõ {keys1} ra {text1}, rồi gõ {keys2} ra {text2}",
+    illustration: "Minh hoạ: gõ {keys} ra {text}",
   },
   why: {
     eyebrow: "Vì sao có Dấu",
-    title: "Một chữ “Việt”,",
-    titleTail: " ba lối vào",
+    title: "Dấu đưa chữ vào ứng dụng",
+    titleTail: " như thế nào?",
     lead: "Bạn gõ cùng sáu phím V, i, e, e, t, j. Mỗi loại bộ gõ đưa chữ “Việt” vào ứng dụng theo một cách riêng.",
     builtInTitle: "Bộ gõ có sẵn của macOS: gạch chân",
     builtInCaption:
@@ -95,37 +96,115 @@ export const vi = {
       messaging: "Thư và tin nhắn",
     },
   },
-  features: {
-    eyebrow: "Tính năng",
-    title: "Việc nhỏ, Dấu lo.",
-    titleTail: " Bạn\u00a0cứ\u00a0viết.",
-    foreignTitle: "Từ ngoại, giữ nguyên dáng",
-    foreignText:
-      "Gõ “windows” hay “Sunrise” rồi gõ dấu cách hay dấu câu, chữ vẫn y nguyên. Từ nào đọc được thành tiếng Việt thì Dấu gõ ra tiếng Việt, nên “car” thành “cả”. Muốn giữ “car”, bạn gõ phím dấu hai lần: “carr”.",
-    addMarksContext: "Hẹn gặp ở ",
-    addMarksTitle: "Quên dấu, thêm sau cũng kịp",
+  day: {
+    eyebrow: "Một ngày cùng Dấu",
+    title: "Gõ cả ngày,",
+    titleTail: " không phải sửa\u00a0dấu.",
+    morning: "7:30 · Buổi sáng",
+    addMarksKey: "Bấm sau “ca”",
+    addMarksContext: "Chào ",
+    addMarksAfter: " nhà!",
+    addMarksTitle: "Thêm dấu ngay tại chữ bị thiếu",
     addMarksText:
-      "Bạn đặt con trỏ ngay sau từ rồi gõ phím dấu, không cần xoá đi gõ lại: “viet” gõ thêm “ej” thành “việt”. Ở ứng dụng đang bật gạch chân, Dấu không thêm dấu được cho từ đã gõ.",
-    perAppInPlace: "Thay tại chỗ",
-    perAppUnderline: "Gạch chân",
-    perAppSuggested: "Đề xuất",
-    perAppSwitch: "Gạch chân khi gõ trong {app}",
-    perAppTitle: "Gạch chân, chỉ khi cần đến",
-    perAppText:
-      "Dấu thay chữ ngay tại chỗ ở mọi ứng dụng. Ở vài ứng dụng như Terminal hay Ghostty, cách đó chưa gõ đúng, nên bạn có thể bật gạch chân riêng cho ứng dụng ấy. Ứng dụng nào đã gõ thử và thấy nên bật thì mang nhãn “Đề xuất”. Khi gạch chân, luật gõ vẫn như cũ, chỉ không thêm dấu được cho từ đã gõ xong.",
-    menuClock: "Th 5 9:41",
-    menuDau: "Dấu – Tiếng Việt",
-    menuUS: "U.S.",
-    menuSettings: "Cài đặt Dấu…",
-    macOSTitle: "Như vốn sinh ra cùng macOS",
-    macOSText:
-      "Bạn chuyển Việt – Anh bằng phím tắt sẵn có của macOS, và macOS hiện chỉ báo ngay cạnh con trỏ như với mọi nguồn đầu vào. Dấu không thêm biểu tượng riêng lên thanh menu mà nằm trong menu nguồn đầu vào của macOS. Cửa sổ cài đặt của Dấu cũng theo dáng Cài đặt hệ thống (System Settings).",
+      "Quên dấu giữa câu? Đặt con trỏ ngay sau chữ bị thiếu rồi gõ phím dấu. Không cần xoá cả câu để gõ lại. Ứng dụng đang bật gạch chân chưa dùng được tính năng này.",
+    noon: "12:15 · Buổi trưa",
+    noonContext: "Trưa nay ăn ",
+    placementTitle: "Gõ dấu theo cách bạn quen thuộc",
+    placementText:
+      "Gõ dấu ngay sau nguyên âm hoặc để đến cuối từ, Dấu vẫn đặt đúng vị trí. Bạn cứ gõ theo thói quen, không cần thay đổi cách gõ.",
+    afternoon: "15:00 · Buổi chiều",
+    afternoonContext: "# Sửa bug trong file ",
+    foreignTitle: "Gõ tiếng Anh vẫn nguyên vẹn",
+    foreignText:
+      "Những từ như “bug”, “config” hay “push” vẫn ra đúng như bạn gõ. Với từ có thể bị hiểu nhầm là tiếng Việt như “car”, gõ “r” hai lần để giữ nguyên chữ.",
+    evening: "21:00 · Buổi tối",
+    easyPoints: [
+      "Không yêu cầu quyền Trợ năng (Accessibility)",
+      "Chữ bạn gõ được xử lý ngay trên máy",
+      "Đang dùng OpenKey hay EVKey? Dấu hướng dẫn cách tắt bộ gõ cũ.",
+    ],
+    easyTitle: "Cài cho bố mẹ cũng dễ",
+    easyText:
+      "Dấu là một nguồn đầu vào của macOS như bàn phím tiếng Việt có sẵn, nên không đòi quyền điều khiển máy. Máy đang chạy bộ gõ cũ thì ngay lần đầu mở, Dấu chỉ từng bước để tắt nó.",
+  },
+  app: {
+    eyebrow: "Ứng dụng Dấu",
+    title: "Mọi tuỳ chỉnh",
+    titleTail: " gọn trong một cửa\u00a0sổ.",
+    previous: "Trang trước",
+    next: "Trang sau",
+    pages: [
+      {
+        label: "Gõ phím",
+        title: "Chọn kiểu gõ, xem kết quả ngay",
+        text: "Chọn Telex hoặc VNI, xem trước cách đặt dấu và kiểu gõ ngay khi thay đổi.",
+        alt: "Cửa sổ Dấu, mục Gõ phím: ô xem trước, ba kiểu gõ Telex, VNI và Telex đơn giản, vị trí dấu thanh và phím tắt chuyển nguồn đầu vào.",
+      },
+      {
+        label: "Thông minh",
+        title: "Tuỳ chỉnh theo cách bạn muốn",
+        text: "Bật tắt tự khôi phục từ không phải tiếng Việt và thêm dấu cho từ đã gõ, với ví dụ ngay bên dưới.",
+        alt: "Cửa sổ Dấu, mục Thông minh: các công tắc tự khôi phục từ không phải tiếng Việt và thêm dấu cho từ đã gõ, kèm ví dụ.",
+      },
+      {
+        label: "Ứng dụng",
+        title: "Thiết lập riêng cho từng ứng dụng",
+        text: "Ứng dụng nào cần cách gõ khác, Dấu gợi ý sẵn cho bạn, kể cả những ứng dụng nên bật gạch chân.",
+        alt: "Cửa sổ Dấu, mục Ứng dụng: quy tắc riêng cho Slack và Microsoft Word, và Terminal trong danh sách đề xuất bật gạch chân.",
+      },
+    ],
+  },
+  start: {
+    eyebrow: "Bắt đầu",
+    title: "Bảy bước,",
+    titleTail: " từ lúc tải về tới khi gõ\u00a0được.",
+    previous: "Bước trước",
+    next: "Bước sau",
+    download: "Tải Dấu",
+    step: "Bước {number}",
+    steps: [
+      {
+        title: "Tải về, kéo vào Ứng dụng",
+        text: "Mở tệp .dmg vừa tải về rồi kéo Dấu vào thư mục Ứng dụng (Applications).",
+        alt: "Cửa sổ Finder của ảnh đĩa Dấu: biểu tượng Dấu bên trái, mũi tên, thư mục Applications bên phải.",
+      },
+      {
+        title: "Mở Dấu, tắt bộ gõ cũ",
+        text: "Nếu máy đang chạy OpenKey, EVKey hay bộ gõ tương tự, Dấu chỉ cách tắt để dấu không bị thêm hai lần. Không có thì Dấu bỏ qua bước này.",
+        alt: "Cửa sổ chào của Dấu, bước Kiểm tra bộ gõ cũ: báo OpenKey đang chạy và hướng dẫn tắt.",
+      },
+      {
+        title: "Bấm “Bật Dấu”",
+        text: "Cài đặt hệ thống sẽ đóng rồi mở lại và hỏi bạn một câu. Dấu báo trước để bạn không bất ngờ.",
+        alt: "Cửa sổ chào của Dấu, bước Bật Dấu: nút Bật Dấu và lời báo trước về hộp thoại của macOS.",
+      },
+      {
+        title: "Bấm Cho phép",
+        text: "Lời cảnh báo là câu chung macOS hiện cho mọi bộ gõ. Riêng bộ gõ Dấu không có quyền vào Internet, nên chữ bạn gõ không ra khỏi máy.",
+        alt: "Hộp thoại “Cho phép “Dấu” bật “Dấu”?” của macOS, nút Cho phép màu xanh ở bên phải.",
+      },
+      {
+        title: "Dấu báo đã bật",
+        text: "Dấu xác nhận đã được bật trong nguồn đầu vào của macOS và chỉ phím tắt chuyển đổi giữa các nguồn trên máy bạn.",
+        alt: "Cửa sổ chào của Dấu báo Dấu đã có trong nguồn đầu vào của macOS, kèm phím tắt chuyển nguồn.",
+      },
+      {
+        title: "Chọn kiểu gõ, gõ thử",
+        text: "Chọn Telex, VNI hay Telex đơn giản rồi gõ thử ngay trong cửa sổ.",
+        alt: "Cửa sổ chào của Dấu, bước Chọn kiểu gõ: ba kiểu gõ và ô gõ thử.",
+      },
+      {
+        title: "Gõ ở mọi nơi",
+        text: "Chọn Dấu trên thanh menu, hoặc nhấn phím tắt chuyển nguồn đầu vào để đổi qua lại giữa tiếng Việt và tiếng Anh.",
+        alt: "Menu nguồn đầu vào trên thanh menu của macOS với Dấu – Tiếng Việt đang chọn, và dòng “Tôi yêu tiếng Việt” vừa gõ.",
+      },
+    ],
   },
   typingTable: {
     eyebrow: "Bảng gõ",
-    title: "Telex và VNI,",
-    titleTail: " gói trọn một bảng",
-    lead: "Phím dấu thanh gõ ngay sau nguyên âm hay ở cuối từ đều được, vì Dấu tự đặt dấu vào đúng chỗ. Gõ phím dấu hai lần thì dấu mất và phím đó thành chữ thường: “carr” ra “car”.",
+    title: "Cách gõ dấu",
+    titleTail: " Telex và VNI",
+    lead: "Bạn có thể gõ phím dấu ngay sau nguyên âm hoặc ở cuối từ. Gõ phím dấu hai lần để bỏ dấu: “carr” thành “car”.",
     caption: "Bảng phím gõ Telex và VNI",
     result: "Kết quả",
     name: "Tên",
@@ -164,9 +243,9 @@ export const vi = {
   },
   privacy: {
     eyebrow: "Quyền riêng tư",
-    title: "Chữ của bạn",
-    titleTail: " ở lại với bạn",
-    lead: "Dấu không gửi chữ bạn gõ đi đâu cả. Phần nhận phím của Dấu không vào được Internet. Phần vào Internet thì không bao giờ thấy chữ bạn gõ.",
+    title: "Chữ bạn gõ",
+    titleTail: " không rời khỏi máy",
+    lead: "Phần xử lý phím của Dấu không vào được Internet. Phần vào Internet để tải bản cập nhật không bao giờ thấy chữ bạn gõ.",
     inputMethodTitle: "Bộ gõ Dấu",
     inputMethodSubtitle: "chạy mỗi khi bạn gõ",
     inputMethodNetwork:
@@ -201,8 +280,8 @@ export const vi = {
   },
   measured: {
     eyebrow: "Đo được",
-    title: "Nói có sách,",
-    titleTail: " mách có chứng",
+    title: "Kết quả kiểm thử",
+    titleTail: " và điều kiện đo",
     lead: "Mỗi thay đổi trong mã phải qua bộ kiểm thử quy tắc gõ. Trước mỗi bản phát hành, Dấu còn gõ thử trong Safari, Chrome và VS Code lúc máy đang bận. Con số nào dưới đây cũng ghi kèm điều kiện đo.",
     appCountText:
       "ứng dụng đã gõ thử: {verified} gõ đúng, {suggested} nên bật gạch chân, {unverified} chưa đạt.",
@@ -248,7 +327,7 @@ export const vi = {
       q: "Khác gì bộ gõ tiếng Việt có sẵn của macOS?",
       aBefore:
         "Bộ gõ có sẵn đưa từ đang gõ vào ứng dụng kèm nét gạch chân, tới khi bạn gõ dấu cách mới chốt. Dấu thay chữ ngay tại chỗ, nên chữ chốt ngay khi bạn gõ, không có nét gạch chân. Mục ",
-      aLink: "Một chữ “Việt”, ba lối vào",
+      aLink: "Dấu đưa chữ vào ứng dụng như thế nào?",
       aAfter: " so ba cách này trên cùng một chữ.",
       verified: "Đã gõ thử và gõ đúng trong {count} ứng dụng trên macOS {macOS}: {apps}.",
     },
@@ -328,13 +407,13 @@ export const vi = {
   },
   contribute: {
     eyebrow: "Góp sức",
-    title: "Cho Dấu thêm",
-    titleTail: " tròn\u00a0vành\u00a0rõ\u00a0chữ",
+    title: "Cùng làm",
+    titleTail: " Dấu tốt\u00a0hơn",
     lead: "Dấu là dự án mã nguồn mở do một người làm. Nếu Dấu có ích cho bạn, xin góp một tay theo cách bạn thấy hợp.",
     handTitle: "Góp công",
     reportTitle: "Báo lỗi",
     reportText:
-      "Gặp ứng dụng gõ sai chữ hay Dấu gõ sai một từ, bạn mở Dấu › Cập nhật & hỗ trợ › Báo lỗi… Mỗi lần báo lỗi là thêm một chữ đúng cho mọi người.",
+      "Gặp ứng dụng gõ sai chữ hay Dấu gõ sai một từ, bạn mở Dấu › Cập nhật & hỗ trợ › Báo lỗi… Mỗi lỗi bạn báo giúp mọi người gõ đúng hơn.",
     betaTitle: "Dùng thử bản beta",
     betaText:
       "Ở kênh Beta, bạn nhận bản mới sớm nhất. Gặp chỗ nào chưa ổn, bạn báo lại để bản chính thức tốt hơn.",
@@ -344,7 +423,7 @@ export const vi = {
     shareTitle: "Giới thiệu cho người quen",
     shareText: "Gửi trang này cho bạn bè và đồng nghiệp hoặc tặng Dấu một ngôi sao trên GitHub.",
     donateEyebrow: "Ủng hộ",
-    donateTitle: "Của ít, lòng nhiều",
+    donateTitle: "Ủng hộ người phát triển Dấu",
     donateText:
       "Dấu hoàn toàn miễn phí: không bản trả phí, không khoá tính năng, không quảng cáo. Nếu Dấu đã giúp bạn gõ tiếng Việt nhẹ nhàng hơn, bạn có thể gửi lời cảm ơn bằng một khoản ủng hộ. Khoản đó đến thẳng người làm Dấu, và một phần dùng cho chi phí của dự án.",
     goalLabel: "Mục tiêu đầu tiên",
@@ -382,7 +461,7 @@ export const vi = {
     vietQRMemoNone: "Để trống",
     vietQRFoot:
       "Trình duyệt của bạn tạo mã ngay trên máy. Số tiền và tên bạn nhập không gửi đi đâu.",
-    thanksTitle: "Ăn quả nhớ kẻ trồng cây",
+    thanksTitle: "Cảm ơn những người đã ủng hộ Dấu",
     thanksText: "Xin cảm ơn những người đã ủng hộ Dấu.",
     supportersLabel: "Người ủng hộ",
     consent: "Dấu không ghi số tiền và không xếp hạng người ủng hộ.",

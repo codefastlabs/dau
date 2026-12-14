@@ -122,7 +122,7 @@ function LegendItem({
         </span>
       </div>
       <span className="text-[15px] leading-[1.35] font-bold text-charcoal">{title}</span>
-      <p className="m-0 text-sm leading-normal text-slate">{children}</p>
+      <p className="m-0 text-[clamp(16px,1.33vw,17px)] leading-normal text-slate">{children}</p>
     </div>
   );
 }

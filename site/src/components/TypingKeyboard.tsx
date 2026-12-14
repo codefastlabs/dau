@@ -24,9 +24,9 @@ const lit: Record<KeyRole, string> = {
 };
 const unlit =
   "border-ink/16 bg-keycap shadow-[0_2px_0_color-mix(in_srgb,var(--color-ink)_16%,transparent)]";
-// A word key (tab, caps, return) is set smaller and, when unlit, muted, like a real keycap legend.
+// A word key (tab, caps, return, space) is set smaller and, when unlit, muted, like a real keycap legend. The compact keyboard leaves them out, so its 13 px floor needs no tiny labels.
 const letterKey = "text-[20px] font-semibold max-[640px]:text-[13px]";
-const wordKey = "text-[13px] font-medium max-[640px]:text-[8px]";
+const wordKey = "text-[13px] font-medium max-[640px]:hidden";
 
 const swatch: Record<KeyRole, string> = {
   tone: "bg-ink",

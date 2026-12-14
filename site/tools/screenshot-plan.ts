@@ -2,14 +2,17 @@
 
 /** Ids of the page's sections, in page order (src/routes/{-$locale}/index.tsx). */
 export const pageSections = [
+  "nav",
   "top",
-  "why",
-  "features",
-  "typing-table",
+  "day",
+  "app",
   "privacy",
+  "start",
+  "download",
+  "typing-table",
+  "why",
   "measured",
   "faq",
-  "download",
   "contribute",
 ] as const;
 

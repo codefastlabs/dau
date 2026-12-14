@@ -42,13 +42,13 @@ function BusyText({
       </span>
       {load ? (
         <>
-          <p className="m-0 text-sm leading-[1.55] text-iron">
+          <p className="m-0 text-[clamp(16px,1.33vw,17px)] leading-[1.55] text-iron">
             {format(t.busyText, {
               apps: joinList(load.apps, locale),
               frame: frameLabel(locale),
             })}
           </p>
-          <p className="m-0 mt-1 text-xs leading-normal text-muted">
+          <p className="m-0 mt-1 text-[13px] leading-normal text-muted">
             {format(t.busyConditions, {
               date: formatDate(load.date, locale),
               machine: machineLabel(load, messages),

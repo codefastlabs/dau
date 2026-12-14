@@ -2,15 +2,17 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { localizedHead } from "#i18n/head";
 import { localeFromParam, localizedPath, messagesFor } from "#i18n/locale";
 import { siteOrigin } from "#links";
+import { App } from "#sections/App";
 import { Contribute } from "#sections/Contribute";
+import { Day } from "#sections/Day";
 import { Download } from "#sections/Download";
 import { Faq } from "#sections/Faq";
-import { Features } from "#sections/Features";
 import { Footer } from "#sections/Footer";
 import { Hero } from "#sections/Hero";
 import { Measured } from "#sections/Measured";
 import { Nav } from "#sections/Nav";
 import { Privacy } from "#sections/Privacy";
+import { Start } from "#sections/Start";
 import { TypingTable } from "#sections/TypingTable";
 import { Why } from "#sections/Why";
 
@@ -39,13 +41,15 @@ function DownloadPage() {
       <Nav {...props} />
       <main>
         <Hero {...props} />
-        <Why {...props} />
-        <Features {...props} />
-        <TypingTable {...props} />
+        <Day {...props} />
+        <App {...props} />
         <Privacy {...props} />
+        <Start {...props} />
+        <Download {...props} />
+        <TypingTable {...props} />
+        <Why {...props} />
         <Measured {...props} />
         <Faq {...props} />
-        <Download {...props} />
         <Contribute {...props} />
       </main>
       <Footer {...props} />

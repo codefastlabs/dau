@@ -93,13 +93,19 @@ export function TypingField({
   frames,
   timing = modelTiming,
   small = false,
+  code = false,
 }: {
   frames: readonly FieldFrame[];
   timing?: FrameTiming;
   small?: boolean;
+  /** A code editor line: Ink field, Giấy monospace text. */
+  code?: boolean;
 }) {
   return (
-    <div className={`typing-field ${small ? "small" : ""}`} aria-hidden="true">
+    <div
+      className={`typing-field ${small ? "small" : ""} ${code ? "code" : ""}`}
+      aria-hidden="true"
+    >
       <Frames
         timing={timing}
         frames={frames.map((frame) => (
@@ -126,12 +132,14 @@ export function TypingDemo({
   frames,
   keyForFrame = frames.map((_, index) => index - 1),
   small = false,
+  code = false,
   timing = modelTiming,
 }: {
-  keys: readonly string[];
+  keys: readonly ReactNode[];
   frames: readonly FieldFrame[];
   keyForFrame?: readonly number[];
   small?: boolean;
+  code?: boolean;
   timing?: FrameTiming;
 }) {
   if (keyForFrame.length !== frames.length) throw new Error("TypingDemo: one key index per frame");
@@ -159,7 +167,7 @@ export function TypingDemo({
           </span>
         ))}
       </div>
-      <TypingField frames={frames} timing={timing} small={small} />
+      <TypingField frames={frames} timing={timing} small={small} code={code} />
     </>
   );
 }

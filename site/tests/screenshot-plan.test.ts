@@ -36,10 +36,10 @@ test("--section leaves out the whole page and keeps page order", () => {
 });
 
 test("an unknown section is an error naming the valid ones", () => {
-  assert.throws(() => planShots(["nope"]), /nope.*top, why/);
+  assert.throws(() => planShots(["nope"]), /nope.*nav, top, day/);
 });
 
-test("the section list matches the ids in src/sections", () => {
+test("the section list matches the ids in src/sections, plus the nav bar", () => {
   const dir = new URL("../src/sections/", import.meta.url);
   const found = readdirSync(dir)
     .filter((name) => name.endsWith(".tsx"))
@@ -48,5 +48,6 @@ test("the section list matches the ids in src/sections", () => {
         (match) => match[1],
       ),
     );
-  assert.deepEqual([...found].sort(), [...pageSections].sort());
+  // The sticky bar is a <header id="nav">, not a section.
+  assert.deepEqual([...found].sort(), pageSections.filter((id) => id !== "nav").sort());
 });

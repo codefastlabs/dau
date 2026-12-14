@@ -89,7 +89,7 @@ export function Faq({ locale, messages }: SectionProps) {
         </Question>
         <Question question={t.permissions.q}>
           <div className="flex flex-col items-start gap-[18px] pb-[22px] min-[900px]:flex-row min-[900px]:gap-10 min-[900px]:pb-6">
-            <p className="m-0 max-w-[520px] min-w-0 flex-1 text-base leading-relaxed text-slate">
+            <p className="m-0 max-w-[520px] min-w-0 flex-1 text-[clamp(16px,1.33vw,17px)] leading-relaxed text-slate">
               {emphasize(t.permissions.a)}
             </p>
             <div className="@container w-full flex-none [--u:min(1px,100cqi_/_282)] min-[900px]:w-[420px]">

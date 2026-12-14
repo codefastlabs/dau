@@ -31,8 +31,10 @@ function Way({ icon, title, text }: { icon: ReactNode; title: string; text: stri
       >
         {icon}
       </span>
-      <h3 className="m-0 text-xl leading-tight font-bold text-charcoal">{title}</h3>
-      <p className="col-start-2 m-0 text-[15px] leading-[1.6] text-slate min-[641px]:col-auto">
+      <h3 className="m-0 text-[clamp(20px,1.9vw,24px)] leading-tight font-bold text-charcoal">
+        {title}
+      </h3>
+      <p className="col-start-2 m-0 text-[clamp(16px,1.33vw,17px)] leading-[1.6] text-slate min-[641px]:col-auto">
         {text}
       </p>
     </li>
@@ -68,10 +70,12 @@ export function Contribute({ locale, messages }: SectionProps) {
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,400px),1fr))] items-start gap-9 p-[clamp(24px,4vw,44px)]">
           <div className="on-ink flex min-w-0 flex-col gap-5">
             <span className="text-[13px] font-bold text-ink-pale">{t.donateEyebrow}</span>
-            <h3 className="m-0 text-[clamp(26px,3vw,34px)] leading-[1.15] font-extrabold text-cream">
+            <h3 className="m-0 text-[clamp(20px,1.9vw,24px)] leading-[1.15] font-extrabold text-cream">
               {t.donateTitle}
             </h3>
-            <p className="m-0 text-base leading-[1.6] text-cream/88">{t.donateText}</p>
+            <p className="m-0 text-[clamp(16px,1.33vw,17px)] leading-[1.6] text-cream/88">
+              {t.donateText}
+            </p>
             <div className="flex flex-col gap-2.5 rounded-[18px] border border-cream/18 bg-cream/8 p-5">
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                 <span className="text-[13px] font-bold text-ink-pale">{t.goalLabel}</span>
@@ -82,7 +86,9 @@ export function Contribute({ locale, messages }: SectionProps) {
                 </span>
               </div>
               <h4 className="m-0 text-lg leading-[1.3] font-bold text-cream">{t.goalTitle}</h4>
-              <p className="m-0 text-[15px] leading-[1.55] text-cream/88">{t.goalText}</p>
+              <p className="m-0 text-[clamp(16px,1.33vw,17px)] leading-[1.55] text-cream/88">
+                {t.goalText}
+              </p>
             </div>
             {githubSponsors ? (
               <div className="flex flex-col gap-2.5 border-t border-cream/18 pt-5">
@@ -102,10 +108,12 @@ export function Contribute({ locale, messages }: SectionProps) {
       </div>
       {supporters.length > 0 ? (
         <div className="flex flex-col gap-5 rounded-[28px] border border-ink/8 bg-card p-[clamp(28px,4vw,48px)]">
-          <h3 className="m-0 text-[clamp(28px,3.4vw,36px)] font-extrabold tracking-[-0.5px] text-ink">
+          <h3 className="m-0 text-[clamp(20px,1.9vw,24px)] font-extrabold tracking-[-0.5px] text-ink">
             {t.thanksTitle}
           </h3>
-          <p className="m-0 max-w-[760px] text-[17px] leading-[1.6] text-slate">{t.thanksText}</p>
+          <p className="m-0 max-w-[760px] text-[clamp(16px,1.33vw,17px)] leading-[1.6] text-slate">
+            {t.thanksText}
+          </p>
           <ul aria-label={t.supportersLabel} className="m-0 flex list-none flex-wrap gap-2.5 p-0">
             {supporters.map((supporter) => (
               <li
@@ -121,7 +129,9 @@ export function Contribute({ locale, messages }: SectionProps) {
       ) : null}
       {expenses.length > 0 ? (
         <div className="flex flex-col gap-3.5 border-t border-ink/12 pt-[18px]">
-          <h3 className="m-0 text-xl font-bold text-charcoal">{t.expensesTitle}</h3>
+          <h3 className="m-0 text-[clamp(20px,1.9vw,24px)] font-bold text-charcoal">
+            {t.expensesTitle}
+          </h3>
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-[15px] text-charcoal">
               <thead>

@@ -38,20 +38,21 @@ export const en = {
   hero: {
     eyebrow: "Vietnamese input method for macOS",
     eyebrowSuffix: " · Open source",
-    title: "Type, and every mark falls into place",
+    title: "Type Vietnamese on your Mac,",
+    titleSecond: "and get it right as you type.",
     subtitle:
-      "Dấu places each mark right in the word you just typed, with no underline and no deleting and retyping. Type fast or on a busy Mac, and the text still comes out correct in Safari, Chrome and VS Code. Telex or VNI, type the way your hands already know.",
+      "No underline, no deleting and retyping. Dấu has been test-typed and types correctly in {count} apps, from Chrome and Safari to VS Code and Notion. Telex or VNI, type the way you already know.",
     download: "Download",
     source: "View Source Code",
     requirements: "Free · Dấu {version} · {size}",
     windowTitle: "Notes",
     lastKey: "Last key",
-    illustration: "Illustration: typing {keys1} gives {text1}, then typing {keys2} gives {text2}",
+    illustration: "Illustration: typing {keys} gives {text}",
   },
   why: {
     eyebrow: "Why Dấu",
-    title: "One word, “Việt”,",
-    titleTail: " three ways in",
+    title: "How does Dấu get text",
+    titleTail: " into apps?",
     lead: "You type the same six keys: V, i, e, e, t, j. Each kind of input method puts “Việt” into the app its own way.",
     builtInTitle: "Built-in macOS input: underline",
     builtInCaption:
@@ -95,37 +96,115 @@ export const en = {
       messaging: "Mail and messaging",
     },
   },
-  features: {
-    eyebrow: "Features",
-    title: "The small stuff, handled.",
-    titleTail: " You\u00a0just\u00a0write.",
-    foreignTitle: "Foreign words keep their shape",
-    foreignText:
-      "Type “windows” or “Sunrise”, then a space or punctuation, and it stays exactly as typed. A word that reads as Vietnamese comes out as Vietnamese, so “car” becomes “cả”. To keep “car”, press the mark key twice: “carr”.",
-    addMarksContext: "Hẹn gặp ở ",
-    addMarksTitle: "Forgot a mark? It’s not too late",
+  day: {
+    eyebrow: "A day with Dấu",
+    title: "Type all day,",
+    titleTail: " no\u00a0mark\u00a0fixing.",
+    morning: "7:30 · Morning",
+    addMarksKey: "Click after “ca”",
+    addMarksContext: "Chào ",
+    addMarksAfter: " nhà!",
+    addMarksTitle: "Add the mark right where it’s missing",
     addMarksText:
-      "Put the cursor right after the word and type a mark key, no deleting and retyping: “viet” plus “ej” becomes “việt”. In apps with underline turned on, Dấu can’t add marks to a word you’ve already typed.",
-    perAppInPlace: "In place",
-    perAppUnderline: "Underline",
-    perAppSuggested: "Suggested",
-    perAppSwitch: "Underline while typing in {app}",
-    perAppTitle: "Underline, only when it’s needed",
-    perAppText:
-      "Dấu replaces letters in place in every app. In a few apps, such as Terminal and Ghostty, that doesn’t type correctly yet, so you can turn on underline just for that app. Apps where test typing showed it’s worth turning on carry a “Suggested” label. With underline on, the typing rules stay the same; Dấu just can’t add marks to a word you’ve already finished.",
-    menuClock: "Thu 9:41",
-    menuDau: "Dấu – Vietnamese",
-    menuUS: "U.S.",
-    menuSettings: "Dấu Settings…",
-    macOSTitle: "As if born with macOS",
-    macOSText:
-      "You switch between Vietnamese and English with the shortcut macOS already has, and macOS shows its indicator right by the cursor, as with any input source. Dấu adds no icon of its own to the menu bar; it lives in the macOS input menu. Dấu’s settings window also follows the look of System Settings.",
+      "Forgot a mark mid-sentence? Put the cursor right after the word and type the mark key. No need to delete the whole sentence and retype it. Apps with underline turned on can’t use this yet.",
+    noon: "12:15 · Noon",
+    noonContext: "Trưa nay ăn ",
+    placementTitle: "Type marks the way you’re used to",
+    placementText:
+      "Type a mark right after the vowel or leave it to the end of the word, and Dấu still puts it in the right place. Type the way you always have; there’s nothing new to learn.",
+    afternoon: "15:00 · Afternoon",
+    afternoonContext: "# Sửa bug trong file ",
+    foreignTitle: "English stays intact",
+    foreignText:
+      "Words like “bug”, “config” and “push” come out exactly as you type them. For a word that could pass for Vietnamese, like “car”, press “r” twice to keep the letters.",
+    evening: "21:00 · Evening",
+    easyPoints: [
+      "No Accessibility permission needed",
+      "What you type is handled right on your Mac",
+      "Using OpenKey or EVKey? Dấu shows you how to turn the old input method off.",
+    ],
+    easyTitle: "Easy to set up for your parents, too",
+    easyText:
+      "Dấu is an input source of macOS, like the built-in Vietnamese keyboard, so it never asks for permission to control your Mac. If an old input method is running, Dấu walks you through turning it off the first time you open it.",
+  },
+  app: {
+    eyebrow: "The Dấu app",
+    title: "Every setting,",
+    titleTail: " in one\u00a0window.",
+    previous: "Previous page",
+    next: "Next page",
+    pages: [
+      {
+        label: "Typing",
+        title: "Pick a typing method and see the result",
+        text: "Choose Telex or VNI and preview how marks are placed and how typing works as you change it.",
+        alt: "The Dấu window, Typing pane: a preview box, the Telex, VNI and Simple Telex typing methods, tone mark placement and the input source shortcut.",
+      },
+      {
+        label: "Smart",
+        title: "Tune it the way you like",
+        text: "Turn restoring non-Vietnamese words and adding marks to typed words on or off, with examples right below.",
+        alt: "The Dấu window, Smart pane: switches for restoring non-Vietnamese words and adding marks to typed words, with examples.",
+      },
+      {
+        label: "Apps",
+        title: "Settings for each app",
+        text: "When an app needs a different way of typing, Dấu suggests it for you, including the apps that are better with underline on.",
+        alt: "The Dấu window, Apps pane: rules for Slack and Microsoft Word, and Terminal in the suggested list for underline.",
+      },
+    ],
+  },
+  start: {
+    eyebrow: "Get started",
+    title: "Seven steps,",
+    titleTail: " from download to\u00a0typing.",
+    previous: "Previous step",
+    next: "Next step",
+    download: "Download Dấu",
+    step: "Step {number}",
+    steps: [
+      {
+        title: "Download and drag it to Applications",
+        text: "Open the .dmg you just downloaded and drag Dấu into the Applications folder.",
+        alt: "The Finder window of the Dấu disk image: the Dấu icon on the left, an arrow, the Applications folder on the right.",
+      },
+      {
+        title: "Open Dấu and turn off the old input method",
+        text: "If OpenKey, EVKey or a similar input method is running, Dấu shows you how to turn it off so marks aren’t added twice. If there isn’t one, Dấu skips this step.",
+        alt: "The Dấu welcome window, Check for an old input method step: it reports OpenKey is running and shows how to quit it.",
+      },
+      {
+        title: "Click “Enable Dấu”",
+        text: "System Settings will close, reopen and ask you one question. Dấu tells you beforehand so it’s no surprise.",
+        alt: "The Dấu welcome window, Enable Dấu step: the Enable Dấu button and a heads-up about the macOS dialog.",
+      },
+      {
+        title: "Click Allow",
+        text: "The warning is the same sentence macOS shows for every input method. Dấu’s input method has no permission to go online, so what you type never leaves your Mac.",
+        alt: "The macOS dialog “Allow “Dấu” to enable “Dấu”?” with the blue Allow button on the right.",
+      },
+      {
+        title: "Dấu says it’s on",
+        text: "Dấu confirms it’s enabled in the macOS input sources and shows the shortcut that switches between sources on your Mac.",
+        alt: "The Dấu welcome window saying Dấu is now among the macOS input sources, with the shortcut to switch sources.",
+      },
+      {
+        title: "Pick a typing method and try it",
+        text: "Choose Telex, VNI or Simple Telex, then try typing right in the window.",
+        alt: "The Dấu welcome window, Choose a typing method step: the three methods and a box to try typing in.",
+      },
+      {
+        title: "Type anywhere",
+        text: "Choose Dấu in the menu bar, or press the shortcut that switches input source to go back and forth between Vietnamese and English.",
+        alt: "The input menu in the macOS menu bar with Dấu – Vietnamese checked, and the line “Tôi yêu tiếng Việt” just typed.",
+      },
+    ],
   },
   typingTable: {
     eyebrow: "Key Chart",
-    title: "Telex and VNI,",
-    titleTail: " all in one table",
-    lead: "Type a tone key right after the vowel or at the end of the word; Dấu puts the mark in the right place. Press a mark key twice and the mark goes away, leaving the plain letter: “carr” gives “car”.",
+    title: "How to type marks",
+    titleTail: " Telex and VNI",
+    lead: "Type a mark key right after the vowel or at the end of the word. Press the mark key twice to remove the mark: “carr” becomes “car”.",
     caption: "Telex and VNI keys",
     result: "Result",
     name: "Name",
@@ -164,9 +243,9 @@ export const en = {
   },
   privacy: {
     eyebrow: "Privacy",
-    title: "Your words",
-    titleTail: " stay with you",
-    lead: "Dấu never sends what you type anywhere. The part of Dấu that reads your keys can’t reach the internet. The part that goes online never sees what you type.",
+    title: "What you type",
+    titleTail: " never leaves your Mac",
+    lead: "The part of Dấu that handles your keys can’t reach the internet. The part that goes online to download updates never sees what you type.",
     inputMethodTitle: "The Dấu input method",
     inputMethodSubtitle: "runs whenever you type",
     inputMethodNetwork:
@@ -201,8 +280,8 @@ export const en = {
   },
   measured: {
     eyebrow: "Measured",
-    title: "Every claim",
-    titleTail: " comes with a measurement",
+    title: "Test results",
+    titleTail: " and how they were measured",
     lead: "Every change to the code has to pass the typing-rules test suite. Before each release, Dấu is also typed on in Safari, Chrome, and VS Code while the Mac is busy. Every number below comes with how it was measured.",
     appCountText:
       "apps test-typed: {verified} type correctly, {suggested} are better with underline, {unverified} not passing yet.",
@@ -250,7 +329,7 @@ export const en = {
       q: "How does it differ from the built-in Vietnamese input?",
       aBefore:
         "The built-in one puts the word you’re typing into the app underlined, and makes it final only when you press Space. Dấu changes letters in place, so the text is final as you type, with no underline. The section ",
-      aLink: "One word, “Việt”, three ways in",
+      aLink: "How does Dấu get text into apps?",
       aAfter: " compares all three on the same word.",
       verified: "Test-typed and typing correctly in {count} apps on macOS {macOS}: {apps}.",
     },
@@ -323,13 +402,13 @@ export const en = {
   },
   contribute: {
     eyebrow: "Contribute",
-    title: "Help Dấu",
-    titleTail: " get every word just right",
+    title: "Build Dấu",
+    titleTail: " better, together",
     lead: "Dấu is an open-source project made by one person. If Dấu is useful to you, please pitch in however suits you.",
     handTitle: "Lend a hand",
     reportTitle: "Report a problem",
     reportText:
-      "Wrong letters in an app, or a word Dấu got wrong? Open Dấu › Updates & Support › Report a Problem… Every report adds one more correct word for everyone.",
+      "Wrong letters in an app, or a word Dấu got wrong? Open Dấu › Updates & Support › Report a Problem… Every problem you report helps everyone type more accurately.",
     betaTitle: "Try the beta",
     betaText:
       "On the Beta channel, you get new builds first. If something isn’t right, report it so the stable release gets better.",
@@ -339,7 +418,7 @@ export const en = {
     shareTitle: "Tell people you know",
     shareText: "Share this page with friends and colleagues, or give Dấu a star on GitHub.",
     donateEyebrow: "Donate",
-    donateTitle: "It’s the thought that counts",
+    donateTitle: "Support the person behind Dấu",
     donateText:
       "Dấu is completely free: no paid version, no locked features, no ads. If Dấu has made typing Vietnamese easier for you, you can say thanks with a donation. It goes straight to the person who makes Dấu, and part of it covers the project’s costs.",
     goalLabel: "First goal",
@@ -379,7 +458,7 @@ export const en = {
     vietQRMemoNone: "Empty",
     vietQRFoot:
       "Your browser makes the code on your device. The amount and name you type are sent nowhere.",
-    thanksTitle: "Remembering those who planted the tree",
+    thanksTitle: "Thank you to everyone who supports Dấu",
     thanksText: "Thank you to everyone who has supported Dấu.",
     supportersLabel: "Supporters",
     consent: "Dấu records no amounts and ranks no supporters.",

@@ -21,7 +21,8 @@
     "format:check": "oxfmt --check",
     "test": "vitest run",
     "lighthouse": "rm -rf lighthouse-reports && lhci autorun",
-    "screenshots": "node tools/screenshots.ts"
+    "screenshots": "node tools/screenshots.ts",
+    "export-app-images": "node tools/export-app-images.ts"
   },
   "dependencies": {
     "@codefast/tracking": "0.10.0",

@@ -209,7 +209,17 @@
   }
   .typing-field.small {
     height: 56px;
-    font-size: 24px;
+    font-size: 22px;
+  }
+  .typing-field.code {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-cream);
+    font-family: var(--font-mono);
+    font-size: 17px;
+  }
+  .typing-field.code .caret {
+    background: var(--color-cream);
   }
   .typing-field.small .frame {
     height: 56px;

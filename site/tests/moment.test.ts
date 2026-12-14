@@ -80,13 +80,11 @@ test("the festival follows the date in Vietnam, the part of the day the reader's
   assert.equal(momentAt(new Date("2026-12-14T17:00:00Z"), 0), "christmas");
 });
 
-test("every moment has both lines of its sentence in the typing examples", () => {
+test("every moment has its sentence in the typing examples", () => {
   assert.equal(new Set(moments).size, 9);
   for (const moment of moments) {
-    for (const line of [1, 2]) {
-      const example = typingExample(`hero-${moment}-${line}`);
-      assert.ok(example.frames?.length, `hero-${moment}-${line} has frames`);
-    }
+    const example = typingExample(`hero-${moment}`);
+    assert.ok(example.frames?.length, `hero-${moment} has frames`);
   }
 });
 

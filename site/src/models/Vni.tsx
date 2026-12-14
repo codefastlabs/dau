@@ -18,9 +18,9 @@ function Card({
 }) {
   return (
     <div className="flex min-w-0 flex-col gap-3 rounded-[20px] border border-ink/8 bg-card p-5">
-      <h3 className="m-0 text-sm font-bold text-ink">{title}</h3>
+      <h3 className="m-0 text-[clamp(20px,1.9vw,24px)] font-bold text-ink">{title}</h3>
       {children}
-      <p className="m-0 text-[15px] leading-[1.55] text-iron">{caption}</p>
+      <p className="m-0 text-[clamp(16px,1.33vw,17px)] leading-[1.55] text-iron">{caption}</p>
     </div>
   );
 }

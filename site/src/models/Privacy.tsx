@@ -107,7 +107,7 @@ export const icons = {
 /** One fact: an icon and a short line, on a band a shade lighter than the page. */
 export function FactRow({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
-    <div className="flex items-center gap-3.5 rounded-xl border border-cream/22 bg-cream/8 px-4 py-3 text-[15px] leading-[1.45] text-cream">
+    <div className="flex items-center gap-3.5 rounded-xl border border-cream/22 bg-cream/8 px-4 py-3 text-[clamp(16px,1.33vw,17px)] leading-[1.45] text-cream">
       {icon}
       <span className="min-w-0">{children}</span>
     </div>
@@ -133,7 +133,7 @@ function Part({
     >
       <div className="mb-1 flex items-center gap-3.5">
         {icon}
-        <h3 className="m-0 text-xl leading-[1.3] font-extrabold text-cream min-[900px]:text-[22px]">
+        <h3 className="m-0 text-[clamp(20px,1.9vw,24px)] leading-[1.3] font-extrabold text-cream">
           {title}
           <span className="block text-sm leading-5 font-normal text-cream/75">{subtitle}</span>
         </h3>

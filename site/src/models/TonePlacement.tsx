@@ -1,4 +1,4 @@
-import { typingExample, typingFrames } from "#data/examples";
+import { keyCaps, typingExample, typingFrames } from "#data/examples";
 import { format } from "#i18n/locale";
 import type { Messages } from "#i18n/vi";
 import { PauseButton } from "#components/PauseButton";
@@ -8,30 +8,18 @@ import { Frames, type FrameTiming } from "#models/Frames";
 const timing: FrameTiming = { stepSeconds: 0.24, holdSeconds: 2.64 };
 
 /**
- * One moment's animation: the first line typed from an empty field, Return, then the second line
- * typed from an empty field. A mark is typed before the last letter of its word where the line
- * says so (D28). The second line's own empty start is the Return frame, so it is skipped.
+ * One moment's animation: the whole sentence typed on one line from an empty field, the Space
+ * between its two halves shown as a "Space" key. A mark is typed before the last letter of its
+ * word where the sentence says so (D28).
  */
 function sentence(moment: (typeof moments)[number]) {
-  const first = typingExample(`hero-${moment}-1`);
-  const second = typingExample(`hero-${moment}-2`);
-  const textFrames = [
-    ...typingFrames(first),
-    `${first.expected}\n`,
-    ...typingFrames(second)
-      .slice(1)
-      .map((text) => `${first.expected}\n${text}`),
-  ];
-  const keyFrames = [
-    "",
-    ...first.keys.replaceAll(" ", "␣"),
-    "↩",
-    ...second.keys.replaceAll(" ", "␣"),
-  ];
+  const example = typingExample(`hero-${moment}`);
+  const textFrames = typingFrames(example);
+  const keyFrames = ["", ...keyCaps(example)];
   if (textFrames.length !== keyFrames.length) {
     throw new Error(`Hero animation "${moment}": one text frame per key is required`);
   }
-  return { first, second, textFrames, keyFrames };
+  return { example, textFrames, keyFrames };
 }
 
 const sentences = moments.map((moment) => ({ moment, ...sentence(moment) }));
@@ -66,29 +54,27 @@ export function TonePlacement({ messages }: { messages: Messages }) {
         </svg>
       </div>
       <div className="grid grid-cols-[1fr_auto] items-start">
-        {sentences.map(({ moment, first, second, textFrames, keyFrames }) => (
+        {sentences.map(({ moment, example, textFrames, keyFrames }) => (
           <div key={moment} data-hero-moment={moment}>
             {/* The animation is markup, not a picture file, so it takes the image role with a
-                label. Each line stays on one line: 10cqi keeps the longest line and the
-                caret inside the narrowest card. */}
+                label. The sentence wraps inside the field; 7.5cqi sizes it to the card, and a
+                wide card has room for one line. */}
             <div
               // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
               role="img"
               aria-label={format(messages.hero.illustration, {
-                keys1: first.keys,
-                text1: first.expected,
-                keys2: second.keys,
-                text2: second.expected,
+                keys: example.keys,
+                text: example.expected,
               })}
               className="[container-type:inline-size] col-span-2 px-7 pt-9 min-[641px]:px-12 min-[641px]:pt-16"
             >
               <div
                 aria-hidden="true"
-                className="relative h-[2.6em] text-[min(56px,10cqi)] leading-[1.25] font-semibold text-charcoal"
+                className="relative h-[2.6em] text-[min(44px,7.5cqi)] leading-[1.25] font-semibold text-charcoal @min-[720px]:h-[1.3em]"
               >
                 <Frames
                   timing={timing}
-                  className="absolute inset-0 whitespace-pre"
+                  className="absolute inset-0 whitespace-pre-wrap"
                   frames={textFrames.map((text) => (
                     <>
                       {text}
@@ -107,7 +93,17 @@ export function TonePlacement({ messages }: { messages: Messages }) {
                 <Frames
                   timing={timing}
                   className="absolute inset-0 flex items-center justify-center"
-                  frames={keyFrames}
+                  frames={keyFrames.map((key, index) =>
+                    key === "Space" ? (
+                      // The frames never reorder; the index is the frame's identity.
+                      // oxlint-disable-next-line react/no-array-index-key
+                      <span key={index} className="text-[15px] font-semibold">
+                        {key}
+                      </span>
+                    ) : (
+                      key
+                    ),
+                  )}
                 />
               </span>
             </div>

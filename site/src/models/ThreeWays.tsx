@@ -25,9 +25,9 @@ function Card({
       data-reveal
       className={`flex min-w-0 flex-col gap-4 rounded-3xl p-6 ${emphasized ? "border-2 border-ink bg-emphasis" : "border border-ink/8 bg-card"}`}
     >
-      <h3 className="m-0 text-[15px] font-bold text-ink">{title}</h3>
+      <h3 className="m-0 text-[clamp(20px,1.9vw,24px)] font-bold text-ink">{title}</h3>
       {children}
-      <p className="m-0 text-[15px] leading-[1.55] text-iron">{caption}</p>
+      <p className="m-0 text-[clamp(16px,1.33vw,17px)] leading-[1.55] text-iron">{caption}</p>
     </div>
   );
 }

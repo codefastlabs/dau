@@ -35,7 +35,9 @@ test("en has the same keys as vi, in the same order", () => {
 
 const twoToneSections = [
   "why",
-  "features",
+  "day",
+  "app",
+  "start",
   "typingTable",
   "privacy",
   "measured",

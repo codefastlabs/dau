@@ -7,7 +7,7 @@ import type { SectionProps } from "#sections/context";
 const link = "text-slate no-underline";
 
 /** The sections the bar links to, in page order; the one on screen is highlighted. */
-const sectionIds = ["features", "typing-table", "privacy", "faq"] as const;
+const sectionIds = ["day", "privacy", "typing-table", "faq"] as const;
 type SectionId = (typeof sectionIds)[number];
 
 /** Distance scrolled before the bar gets its background. */
@@ -75,15 +75,16 @@ export function Nav({ locale, messages }: SectionProps) {
   }, [menuOpen]);
 
   const sections: { id: SectionId; label: string }[] = [
-    { id: "features", label: t.features },
-    { id: "typing-table", label: t.typingTable },
+    { id: "day", label: t.features },
     { id: "privacy", label: t.privacy },
+    { id: "typing-table", label: t.typingTable },
     { id: "faq", label: t.faq },
   ];
   const ariaCurrent = (id: SectionId) => (current === id ? "location" : undefined);
 
   return (
     <header
+      id="nav"
       ref={header}
       className={`sticky top-0 z-20 transition-[background-color,box-shadow] duration-200 motion-reduce:transition-none ${
         scrolled
