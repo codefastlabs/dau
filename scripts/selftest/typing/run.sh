@@ -2870,11 +2870,19 @@ stty raw -echo </dev/tty
 CELL
 }
 
-# --shot: a picture of the focused window of process $1 to SAVE_DIR/$2.png, taken right
-# after the keys (before a word end commits marked text), to see how marked text is drawn.
+# --shot: a picture of the window of process $1 to SAVE_DIR/$2.png, taken right after the keys
+# (before a word end commits marked text), to see how marked text is drawn. The window alone with
+# its shadow, without whatever lies over it; when its number cannot be read, the screen area
+# of its focused window.
 shot_window() { # process name
   (( SHOT )) || return 0
-  local b
+  local b id front_window
+  if front_window="$(dau_swift_tool front-window "$HERE/FrontWindow.swift")" \
+      && [[ "$(osascript -e 'tell application "System Events" to get name of first process whose frontmost is true' 2>/dev/null)" == "$1" ]] \
+      && id="$("$front_window")" && [[ $id == <-> ]]; then
+    /usr/sbin/screencapture -x -l"$id" "$SAVE_DIR/$2.png" && return 0
+    log_warn "$1: chụp riêng cửa sổ $id không được, chụp vùng màn hình của nó"
+  fi
   b="$(osascript -e "tell application \"System Events\" to tell process \"$1\" to get {position, size} of (value of attribute \"AXFocusedWindow\")" 2>/dev/null)"
   b="${b//[[:space:]]/}"
   [[ "$b" =~ '^-?[0-9]+,-?[0-9]+,[0-9]+,[0-9]+$' ]] || { log_warn "$1: không đọc được khung cửa sổ, không chụp"; return 0; }
