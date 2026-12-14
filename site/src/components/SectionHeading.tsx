@@ -25,7 +25,7 @@ export function SectionHeading({
         {eyebrow}
       </span>
       <h2
-        className={`m-0 max-w-[940px] text-[clamp(32px,4.2vw,48px)] leading-[1.08] font-extrabold tracking-[-1px] ${onInk ? "text-cream" : "text-charcoal"}`}
+        className={`m-0 max-w-[940px] text-[clamp(32px,4.2vw,48px)] leading-[1.16] font-extrabold tracking-[-1px] ${onInk ? "text-cream" : "text-charcoal"}`}
       >
         {title}
         {titleTail ? (

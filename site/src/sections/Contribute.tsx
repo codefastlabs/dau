@@ -70,7 +70,7 @@ export function Contribute({ locale, messages }: SectionProps) {
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,400px),1fr))] items-start gap-9 p-[clamp(24px,4vw,44px)]">
           <div className="on-ink flex min-w-0 flex-col gap-5">
             <span className="text-[13px] font-bold text-ink-pale">{t.donateEyebrow}</span>
-            <h3 className="m-0 text-[clamp(20px,1.9vw,24px)] leading-[1.15] font-extrabold text-cream">
+            <h3 className="m-0 text-[clamp(20px,1.9vw,24px)] leading-[1.25] font-extrabold text-cream">
               {t.donateTitle}
             </h3>
             <p className="m-0 text-[clamp(16px,1.33vw,17px)] leading-[1.6] text-cream/88">

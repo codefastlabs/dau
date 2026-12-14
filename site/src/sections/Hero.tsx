@@ -29,7 +29,7 @@ export function Hero({ locale, messages, pageUrl }: SectionProps) {
             {t.eyebrow}
             <span className="max-[640px]:hidden">{t.eyebrowSuffix}</span>
           </span>
-          <h1 className="m-0 max-w-[1120px] text-[clamp(36px,5.6vw,72px)] leading-[1.04] font-extrabold tracking-[-2px] text-balance text-charcoal">
+          <h1 className="m-0 max-w-[1120px] text-[clamp(36px,5.6vw,72px)] leading-[1.16] font-extrabold tracking-[-2px] text-balance text-charcoal">
             {t.title} <br className="max-[900px]:hidden" />
             {t.titleSecond}
           </h1>

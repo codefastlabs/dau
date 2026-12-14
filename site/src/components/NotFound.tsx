@@ -18,7 +18,7 @@ export function NotFound() {
       <AppIcon size={72} />
       {blocks.map(({ locale, messages }) => (
         <section key={locale} lang={locale} className="flex flex-col gap-3.5">
-          <h1 className="m-0 text-[clamp(30px,4.2vw,48px)] leading-[1.08] font-extrabold tracking-[-1px] text-charcoal">
+          <h1 className="m-0 text-[clamp(30px,4.2vw,48px)] leading-[1.16] font-extrabold tracking-[-1px] text-charcoal">
             {messages.notFound.title}
           </h1>
           <p className="m-0 text-lg leading-relaxed text-slate">
