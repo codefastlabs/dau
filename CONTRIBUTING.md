@@ -63,7 +63,7 @@ Lỗi ký, lỗi App Group hay chứng chỉ bị thu hồi có cách xử lý �
 - Trên một máy chỉ có một bản Dấu, vì bản phát triển và bản phát hành có cùng Bundle ID (D37). Bản bạn dựng thay bản Dấu đang cài.
 - Muốn quay về bản phát hành, bạn cài lại từ DMG trên [dau.codefastlabs.com](https://dau.codefastlabs.com) hoặc bằng `brew install --cask codefastlabs/tap/dau`. Nếu Dấu hiện banner "Cài lại", bạn bấm nút đó, vì bộ gõ đã cài mang Team ID của bạn.
 - Muốn gỡ, bạn dùng "Gỡ cài đặt" trong Dấu (D16 (Bảo trì và gỡ cài đặt)).
-- `scripts/dev/clean-dau.sh` không tham số chỉ liệt kê mọi dấu vết của Dấu trên máy.
+- `scripts/dev/clean-dau.sh --dry-run` chỉ liệt kê mọi dấu vết của Dấu trên máy (chạy không tham số cũng liệt kê rồi thoát 2).
 
 ## Quy ước
 

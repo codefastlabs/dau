@@ -1,6 +1,8 @@
 #!/bin/zsh
 # Builds the site before a push that carries a commit touching site/, and stops the push when the build fails.
 # Side effects: builds (pnpm install into site/node_modules when missing; site/dist)
+# Usage: run by git, not by hand: `git push` passes <remote> <url> and the refs on stdin. No flags of
+# its own, so it parses no arguments. Exit status: 0 push may go on, 1 the site build failed.
 # Why: main has no branch protection and the release "Công bố" step pushes straight to it, so this
 # is the check that runs before a broken site commit reaches main (docs/internal/research/WebsiteStack.md,
 # "Cách bảo vệ", layer 3). `pnpm --dir site build` already ends with the output check.

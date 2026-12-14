@@ -2,10 +2,11 @@
 # PreToolUse hook (Bash): runs scripts/check-comments/check.sh before a `git commit`.
 # Side effects: none
 #
-# A failure blocks the call (exit 2, the findings on stderr). Warnings let the commit through
-# and reach the agent as context (additionalContext, and stderr). The commit's own diff is
-# checked: the index, or with `git commit [--only] <paths>` and `git commit -a` the working
-# tree against HEAD for those paths.
+# Any non-zero exit of check.sh blocks the call (exit 2, its output on stderr): a failure (1) and a
+# bad call or a git error (2) alike, so a broken check never passes silently. Warnings let the commit
+# through and reach the agent as context (additionalContext, and stderr). The commit's own diff is
+# checked: the index, or with `git commit [--only] <paths>` (--paths) and `git commit -a` (--worktree)
+# the working tree against HEAD. A path with a comma cannot go in a --paths list: --worktree then.
 set -uo pipefail
 setopt extendedglob
 
@@ -45,13 +46,13 @@ done
 (( found )) || exit 0
 
 args=()
-if (( $#paths )); then args=(--paths $paths); elif (( all )); then args=(--paths); fi
+if (( $#paths )) && [[ $paths != *,* ]]; then args=(--paths ${(j:,:)paths})
+elif (( $#paths || all )); then args=(--worktree); fi
 out=$(cd "$root" && DAU_OUTPUT=agent $check $args 2>&1)
 rc=$?
 case $rc in
   0) ;;
-  1) print -r -- "$out" >&2; exit 2 ;;
-  *) exit 0 ;;
+  *) print -r -- "$out" >&2; exit 2 ;;
 esac
 if [[ $out == *'==> warn'* ]]; then
   print -r -- "$out" >&2

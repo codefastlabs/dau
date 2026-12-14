@@ -2,15 +2,17 @@
 # Which build of Dấu is installed and running, against the repo.
 # Side effects: none
 #
-# Usage:
-#   scripts/dev/dau-version.sh             in a terminal: one row per bundle, the process and the
-#                                          signing certificate, the verdict in a box and what to do
-#                                          under it (scripts/README.md, "Bảng các bước"); piped or
-#                                          for an assistant: the table below
-#   scripts/dev/dau-version.sh --summary   for install-app.sh and doctor.sh: one "KIND|TEXT" line per
-#                                          finding (KIND: ok, warn, info; a Debug or branch build
-#                                          installed on purpose is info), then "todo|WHY|COMMAND"
-#                                          when there is a command to run
+# Usage: scripts/dev/dau-version.sh [--summary]
+#   (no arguments)  in a terminal: one row per bundle, the process and the
+#                   signing certificate, the verdict in a box and what to do
+#                   under it (scripts/README.md, "Bảng các bước"); piped or
+#                   for an assistant: the table below
+#   --summary       for install-app.sh and doctor.sh: one "KIND|TEXT" line per
+#                   finding (KIND: ok, warn, info; a Debug or branch build
+#                   installed on purpose is info), then "todo|WHY|COMMAND"
+#                   when there is a command to run
+#   -h, --help      print this text
+# Exit status: 0 done (findings are in the output, not in the status); 2 a bad call.
 #
 # Prints the commit (Resources/BuildCommit.txt, scripts/build/stamp-build-commit.sh) of the
 # installed input method, of the Dấu.app in /Applications (with its signature) and of the Debug
@@ -27,13 +29,15 @@ set -uo pipefail
 root=${0:A:h:h:h}
 source "${0:A:h:h}/lib/log.sh"
 source "${0:A:h:h}/lib/bundle-config.sh"
+source "${0:A:h:h}/lib/args.sh"
 summary=0
-case ${1-} in
-  '') ;;
-  --summary) summary=1 ;;
-  -h|--help) log_usage "$0"; exit 0 ;;
-  *) log_die 2 "Tham số không hợp lệ: $1 (dùng: dau-version.sh [--summary])" ;;
-esac
+while (( $# )); do
+  case $1 in
+    --summary) summary=1; shift ;;
+    -h|--help) arg_help ;;
+    *)         arg_unknown "$1" ;;
+  esac
+done
 im="$HOME/Library/Input Methods/DauInputMethod.app"
 app="$root/build/DerivedData.noindex/Build/Products/Debug/Dau.app"
 host="/Applications/Dau.app"

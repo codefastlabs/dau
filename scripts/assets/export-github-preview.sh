@@ -1,22 +1,32 @@
 #!/bin/zsh
 # Exports the GitHub social preview (1280×640) from the canvas artboard "Ảnh xem trước GitHub".
-# Side effects: writes repo files
+# Side effects: network, writes repo files
 #
-#   scripts/assets/export-github-preview.sh
-#       Takes the artboard markup from docs/canvas/src/GithubPreview.dc.html, loads Be Vietnam
-#       Pro (SIL OFL 1.1) from github.com/google/fonts into build/ (never committed), and
-#       screenshots the page with headless Chrome into Resources/Brand/github-preview.png.
-#       Why not the picture in docs/canvas/: the canvas puts its @import for the web font
-#       after other CSS rules, where browsers ignore it, so that picture is set in a fallback
-#       font; the logo must be Be Vietnam Pro (docs/internal/Brand.md "Logo chữ").
-#       Headless Chrome shows no window and keeps the keyboard focus where it is; the Dock
-#       icon may flash once while it starts (see scripts/design/render-canvas.sh). It runs on
-#       a profile of its own under build/. Needs network for the font download.
-#       The picture is the file to upload at Settings > Social preview of the repository.
+# Usage: scripts/assets/export-github-preview.sh
+# No other arguments; -h or --help prints this text. Exit status: 0 done, 1 failed (font
+# download, Chrome, wrong picture size), 2 a bad call.
+#
+# Takes the artboard markup from docs/canvas/src/GithubPreview.dc.html, loads Be Vietnam
+# Pro (SIL OFL 1.1) from github.com/google/fonts into build/ (never committed), and
+# screenshots the page with headless Chrome into Resources/Brand/github-preview.png.
+# Why not the picture in docs/canvas/: the canvas puts its @import for the web font
+# after other CSS rules, where browsers ignore it, so that picture is set in a fallback
+# font; the logo must be Be Vietnam Pro (docs/internal/Brand.md "Logo chữ").
+# Headless Chrome shows no window and keeps the keyboard focus where it is; the Dock
+# icon may flash once while it starts (see scripts/design/render-canvas.sh). It runs on
+# a profile of its own under build/. Needs network for the font download.
+# The picture is the file to upload at Settings > Social preview of the repository.
 set -euo pipefail
 
 ROOT="${0:A:h:h:h}"
 source "$ROOT/scripts/lib/log.sh"
+source "$ROOT/scripts/lib/args.sh"
+while (( $# )); do
+  case $1 in
+    -h|--help) arg_help ;;
+    *)         arg_unknown "$1" ;;
+  esac
+done
 SRC="$ROOT/docs/canvas/src/GithubPreview.dc.html"
 OUT="$ROOT/Resources/Brand/github-preview.png"
 CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"

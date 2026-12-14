@@ -51,10 +51,14 @@
 #                                            run `--no-build` puts the last Release back without a
 #                                            build, even while the working tree has changes (also
 #                                            used by scripts/selftest/app-group.sh after its build)
+#   scripts/dev/install-app.sh --help        print this text
+# --no-build and --build-only exclude one another. Exit status: 0 done (or --build-only done);
+# 1 the build, a check or the install failed; 2 a bad call.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 source "$ROOT/scripts/lib/log.sh"
+source "$ROOT/scripts/lib/args.sh"
 source "$ROOT/scripts/lib/wait.sh"
 source "$ROOT/scripts/lib/build.sh"
 source "$ROOT/scripts/lib/bundle-config.sh"
@@ -65,18 +69,16 @@ LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchSe
 CONFIG=Release
 BUILD_ONLY=0
 SKIP_BUILD=0
-for arg in "$@"; do
-  case "$arg" in
-    --debug) CONFIG=Debug ;;
-    --build-only) BUILD_ONLY=1 ;;
-    --no-build) SKIP_BUILD=1 ;;
-    -h|--help) log_usage "$0"; exit 0 ;;
-    *) log_die 2 "Tham số không hợp lệ: $arg (dùng --debug, --build-only, --no-build hoặc không có tham số)" ;;
+while (( $# )); do
+  case $1 in
+    --debug)      CONFIG=Debug; shift ;;
+    --build-only) BUILD_ONLY=1; shift ;;
+    --no-build)   SKIP_BUILD=1; shift ;;
+    -h|--help)    arg_help ;;
+    *)            arg_unknown "$1" ;;
   esac
 done
-if [[ "$SKIP_BUILD" == 1 && "$BUILD_ONLY" == 1 ]]; then
-  log_die 2 "--no-build và --build-only không đi cùng nhau."
-fi
+(( SKIP_BUILD && BUILD_ONLY )) && arg_conflict --no-build --build-only
 
 # An installed Release is always one commit: built from a clean HEAD, never from
 # uncommitted changes (the stamp would carry "+"). Debug and --build-only take any tree.

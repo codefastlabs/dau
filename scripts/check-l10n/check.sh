@@ -2,7 +2,9 @@
 # Checks the String Catalogs of the app and the input method (D41).
 # Side effects: none
 #
-# Usage: scripts/check-l10n/check.sh [<build-dir>]
+# Usage: scripts/check-l10n/check.sh [--build-dir DIR]
+#   --build-dir DIR  also run check 7 on a finished build (see below)
+#   -h, --help       print this text
 #
 # For every Apps/**/*.xcstrings:
 #   1. sourceLanguage is "en" (English keys, Vietnamese translation);
@@ -19,17 +21,28 @@
 #   6. the name is "Dấu" in every language (D24, a brand like Phở): no text, and no key
 #      of a Localizable catalog, has "Dau" without diacritics as a word (technical ids
 #      like com.codefastlabs.dau are fine; "dầu", "đau" are real Vietnamese words).
-# With <build-dir> (a DerivedData or build/…noindex directory of a finished build), also:
+# With --build-dir DIR (a DerivedData or build/…noindex directory of a finished build), also:
 #   7. every key the compiler extracted from the code (*.stringsdata) is in the catalog
 #      of its target, and the reverse, so no text shows its English key untranslated
 #      and no entry is left over.
-# Exit status 0 only if every check passes; the failures are listed one per line.
+# Exit status: 0 every check passes (the failures are listed one per line otherwise: 1); 2 a bad
+# call (unknown argument, DIR is not a directory).
 # Output (Vietnamese, via scripts/lib/log.sh): "✗" heading, "    " detail lines, verdict line.
 set -uo pipefail
 here=${0:A:h}
 root=${here:h:h}
-cd "$root"
 source "$root/scripts/lib/log.sh"
+source "$root/scripts/lib/args.sh"
+build=""
+while (( $# )); do
+  case $1 in
+    --build-dir) arg_value "$@"; build=${2:A}; shift 2 ;;
+    -h|--help)   arg_help ;;
+    *)           arg_unknown "$1" ;;
+  esac
+done
+[[ -z $build || -d $build ]] || arg_missing "--build-dir cần một thư mục, không thấy: $build"
+cd "$root"
 fail=0
 
 catalogs=(Apps/**/*.xcstrings(N))
@@ -97,8 +110,7 @@ for file in $catalogs; do
 done
 
 # 4. Keys the compiler extracted (Swift's -emit-localized-strings), per target.
-if (( $# > 0 )); then
-  build=${1:A}
+if [[ -n $build ]]; then
   for target in Dau DauInputMethod; do
     catalog=Apps/$target/Resources/Localizable.xcstrings
     files=($build/**/$target.build/Objects-normal/**/*.stringsdata(N))

@@ -3,13 +3,16 @@
 # Side effects: builds
 #
 # Usage: scripts/dev/doctor.sh [--tests]
-#   --tests   also run the DauEngine test suite (otherwise only checks the package resolves)
+#   --tests     also run the DauEngine test suite (otherwise only checks the package resolves)
+#   -h, --help  print this text
 #
 # Read-only on the system: installs nothing, writes no defaults, enables no input source,
 # uses no network, opens no window. The only writes are build artifacts under build/ (the
 # input-source helper, in build/tools/ through scripts/lib/swift-tool.sh) and .build/
 # of the Swift package. Marks: ✓ fine, ! worth a look (does not block), ✗ blocks building
-# or testing. Exit 0 when nothing blocks building and testing, 1 otherwise.
+# or testing. Exit status: 0 nothing blocks building and testing; 1 something does; 2 a bad call.
+# The "Nghiên cứu" area counts the input-method clones in /tmp/ext-ime, the folder
+# scripts/research/external-tests/extract.sh fills.
 #
 # Output: one phase per area (scripts/README.md, "Đầu ra", "Bảng các bước"). Plain output keeps
 # one line per check with its fix under it; the live view gives each area one row, a box saying
@@ -18,13 +21,16 @@ set -uo pipefail
 root=${0:A:h:h:h}
 source "${0:A:h:h}/lib/log.sh"
 source "${0:A:h:h}/lib/bundle-config.sh"
+source "${0:A:h:h}/lib/args.sh"
 
 run_tests=0
-case ${1-} in
-  "") ;;
-  --tests) run_tests=1 ;;
-  *) log_die 2 "Tham số không hợp lệ: $1 (dùng: doctor.sh [--tests])" ;;
-esac
+while (( $# )); do
+  case $1 in
+    --tests)   run_tests=1; shift ;;
+    -h|--help) arg_help ;;
+    *)         arg_unknown "$1" ;;
+  esac
+done
 
 # --- Areas and checks --------------------------------------------------------------------------
 # Each check reports twice over: a long line for plain output (with its fix under it) and a
@@ -337,7 +343,7 @@ fi
 
 # --- Research data ---------------------------------------------------------------------
 area "Nghiên cứu" "tuỳ chọn"
-ext=${EXT_IME_DIR:-/tmp/ext-ime}
+ext=/tmp/ext-ime
 ext_clones=("$ext"/*(N/))
 answers=("$root"/build/external-answers/*.tsv(N))
 research_fix="scripts/research/external-tests/extract.sh"

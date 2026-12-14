@@ -39,40 +39,45 @@
 # Mouse clicks and shortcuts (⌘A ⌘C…) are key lines too (kind reset/commit) and count in
 # the gaps. Lines without these fields give no gap rows.
 #
-# Usage:
-#   scripts/perf/perf-report.sh                      last 1 hour, all apps
-#   scripts/perf/perf-report.sh --last 10m           any `log show --last` value
-#   scripts/perf/perf-report.sh --app safari         bundle ID or part of it, any case
-#                                               (safari, com.apple.Safari, chrome, com.google.Chrome)
-#   scripts/perf/perf-report.sh --input FILE         parse saved `log show --style compact` output
-#   scripts/perf/perf-report.sh --pool               one group named "all" for every app (after --app):
-#                                               times of several apps or cells taken as one sample;
-#                                               gaps stay per app. The caller removes duplicate lines
-#                                               of concatenated logs (scripts/release/record-measurements.sh)
+# Usage: scripts/perf/perf-report.sh [--last SPAN] [--app FILTER] [--input FILE] [--pool]
+#   (no arguments)         last 1 hour, all apps
+#   --last SPAN            any `log show --last` value
+#   --app FILTER           bundle ID or part of it, any case
+#                          (safari, com.apple.Safari, chrome, com.google.Chrome)
+#   --input FILE           parse saved `log show --style compact` output
+#   --pool                 one group named "all" for every app:
+#                          times of several apps or cells taken as one sample;
+#                          gaps stay per app. The caller removes duplicate lines
+#                          of concatenated logs (scripts/release/record-measurements.sh)
+#   -h, --help             print this text
+# Flags come in any order.
+# Exit status: 0 a report or "no data"; 1 the log or the tool failed; 2 a bad call (unknown
+# argument, a flag without its value, an --input file that cannot be read).
 #
 # Subsystem = the input method's bundle ID, read from the installed bundle; override with
 # DAU_IM_BUNDLE_ID.
 set -euo pipefail
 
 source "${0:A:h:h}/lib/log.sh"
+source "${0:A:h:h}/lib/args.sh"
 source "${0:A:h:h}/lib/swift-tool.sh"
 
 LAST="1h"
 APP_FILTER=""
 INPUT=""
 POOL=0
-while [[ $# -gt 0 ]]; do
-  case "$1" in
-    --last) LAST="${2:?--last cần giá trị, ví dụ 10m}"; shift 2 ;;
-    --app) APP_FILTER="${2:?--app cần tên app hoặc bundle ID}"; shift 2 ;;
-    --input) INPUT="${2:?--input cần đường dẫn file}"; shift 2 ;;
-    --pool) POOL=1; shift ;;
-    -h|--help) log_usage "$0"; exit 0 ;;
-    *) log_die 2 "Tham số không hợp lệ: $1" ;;
+while (( $# )); do
+  case $1 in
+    --last)    arg_value "$@"; LAST=$2; shift 2 ;;
+    --app)     arg_value "$@"; APP_FILTER=$2; shift 2 ;;
+    --input)   arg_value "$@"; INPUT=$2; shift 2 ;;
+    --pool)    POOL=1; shift ;;
+    -h|--help) arg_help ;;
+    *)         arg_unknown "$1" ;;
   esac
 done
 
-[[ -z "$INPUT" || -r "$INPUT" ]] || log_die "Không đọc được file --input: $INPUT"
+[[ -z $INPUT || -r $INPUT ]] || arg_missing "Không đọc được file --input: $INPUT"
 
 INSTALLED_PLIST="$HOME/Library/Input Methods/DauInputMethod.app/Contents/Info.plist"
 SUBSYSTEM="${DAU_IM_BUNDLE_ID:-}"
@@ -90,10 +95,10 @@ read_log() {
   fi
 }
 
-REPORT_TOOL="$(dau_swift_tool perf-report "${0:A:h}/PerfReport.swift")" || exit 2
+REPORT_TOOL="$(dau_swift_tool perf-report "${0:A:h}/PerfReport.swift")" || exit 1
 report_args=(${APP_FILTER:+--app} ${APP_FILTER:+"$APP_FILTER"})
 (( POOL )) && report_args+=(--pool)
-BODY="$(read_log | "$REPORT_TOOL" "${report_args[@]}")" || log_die 2 "perf-report không đọc được nhật ký."
+BODY="$(read_log | "$REPORT_TOOL" "${report_args[@]}")" || log_die 1 "perf-report không đọc được nhật ký."
 
 if [[ -z "$BODY" ]]; then
   if [[ -n "$INPUT" ]]; then

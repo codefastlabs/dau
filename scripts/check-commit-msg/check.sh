@@ -2,9 +2,11 @@
 # Checks a commit message: a short Conventional Commits subject and a short body.
 # Side effects: none
 #
-# Usage: scripts/check-commit-msg/check.sh <message-file> | --range A..B
-#   <message-file>  the message as git hands it to the commit-msg hook (.githooks/commit-msg)
-#   --range A..B    every commit of the range, for an audit: findings per commit, then counts
+# Usage: scripts/check-commit-msg/check.sh --file FILE | --range A..B
+#   --file FILE   the message as git hands it to the commit-msg hook (.githooks/commit-msg)
+#   --range A..B  every commit of the range, for an audit: findings per commit, then counts
+#   -h, --help    print this text
+# Exactly one of --file and --range.
 # The message is read as git does: lines starting with "#" are dropped, everything from the
 # scissors line on is dropped, trailing blank lines are trimmed. Trailers (the last paragraph
 # when every line is "Key: value", e.g. Co-Authored-By) are not part of the body. Subjects
@@ -14,12 +16,14 @@
 # type feat|fix|docs|refactor|test|chore|build|ci|perf|style|revert; line 2 is not blank.
 # Warns (exit 0): the body is over 6 non-blank lines; it names 4 or more distinct file paths;
 # a paragraph starts with "Also:"; it holds a URL.
-# Exit status: 0 ok or warn, 1 a failure, 2 a bad call.
+# Exit status: 0 ok or warn, 1 a failure, 2 a bad call (unknown argument, neither or both of --file
+# and --range, a file that cannot be read, a range that is not A..B or has no commit).
 # Output (Vietnamese, via scripts/lib/log.sh): one line per finding, then the verdict.
 set -uo pipefail
 here=${0:A:h}
 root=${here:h:h}
 source "$root/scripts/lib/log.sh"
+source "$root/scripts/lib/args.sh"
 export LC_CTYPE=en_US.UTF-8   # ${#subject} counts characters, not bytes
 
 types='feat|fix|docs|refactor|test|chore|build|ci|perf|style|revert'
@@ -83,7 +87,18 @@ check_msg() { # file
   (( ${#paths} >= 4 )) && msg_warns+=("files|thân commit nêu ${#paths} đường dẫn file (từ 4 trở lên): ${(kj:, :)paths}")
 }
 
-(( $# )) || log_die 2 "Thiếu tham số (xem scripts/check-commit-msg/check.sh -h)"
+file='' range=''
+while (( $# )); do
+  case $1 in
+    --file)     [[ -z $range ]] || arg_conflict --file --range; arg_value "$@"; file=$2; shift 2 ;;
+    --range)    [[ -z $file ]] || arg_conflict --file --range; arg_value "$@"; range=$2; shift 2 ;;
+    -h|--help)  arg_help ;;
+    *)          arg_unknown "$1" ;;
+  esac
+done
+[[ -n $file || -n $range ]] || arg_missing "cần --file FILE hoặc --range A..B"
+[[ -z $range || $range == *..* ]] || arg_missing "--range cần A..B, nhận $range"
+[[ -z $file || -r $file ]] || arg_missing "Không đọc được file commit message: $file"
 typeset -A nfail nwarn
 checked=0 exempt=0 bad=0 noisy=0
 
@@ -95,32 +110,25 @@ report() { # label
   (( $#msg_warns )) && (( noisy++ ))
 }
 
-case $1 in
-  -h|--help) log_usage "$0"; exit 0 ;;
-  --range)
-    [[ ${2-} == *..* ]] || log_die 2 "--range cần A..B"
-    hashes=(${(f)"$(git -C "$root" log --format=%H "$2" 2>/dev/null)"}) || log_die 2 "Không đọc được khoảng $2"
-    (( $#hashes )) || log_die 2 "Khoảng $2 không có commit nào"
-    tmp=$(mktemp "${TMPDIR:-/tmp}/dau-commit-msg.XXXXXX"); trap 'rm -f $tmp' EXIT
-    for h in $hashes; do
-      git -C "$root" log -1 --format=%B $h > $tmp
-      check_msg $tmp
-      (( msg_exempt )) && { (( exempt++ )); continue; }
-      (( checked++ ))
-      report "${h[1,7]} ${$(git -C "$root" log -1 --format=%s $h)[1,50]}"
-    done
-    scope="khoảng $2"
-    ;;
-  -*) log_die 2 "Tuỳ chọn lạ: $1 (xem scripts/check-commit-msg/check.sh -h)" ;;
-  *)
-    [[ -r $1 ]] || log_die 2 "Không đọc được file commit message: $1"
-    check_msg $1
-    (( msg_exempt )) && { log_ok "Commit message không cần kiểm (fixup, squash, amend, Merge, Revert hoặc rỗng)."; log_done "Không có gì để kiểm"; exit 0; }
-    checked=1
-    report ""
-    scope="commit message"
-    ;;
-esac
+if [[ -n $range ]]; then
+  hashes=(${(f)"$(git -C "$root" log --format=%H "$range" 2>/dev/null)"}) || log_die 2 "Không đọc được khoảng $range"
+  (( $#hashes )) || log_die 2 "Khoảng $range không có commit nào"
+  tmp=$(mktemp "${TMPDIR:-/tmp}/dau-commit-msg.XXXXXX"); trap 'rm -f $tmp' EXIT
+  for h in $hashes; do
+    git -C "$root" log -1 --format=%B $h > $tmp
+    check_msg $tmp
+    (( msg_exempt )) && { (( exempt++ )); continue; }
+    (( checked++ ))
+    report "${h[1,7]} ${$(git -C "$root" log -1 --format=%s $h)[1,50]}"
+  done
+  scope="khoảng $range"
+else
+  check_msg $file
+  (( msg_exempt )) && { log_ok "Commit message không cần kiểm (fixup, squash, amend, Merge, Revert hoặc rỗng)."; log_done "Không có gì để kiểm"; exit 0; }
+  checked=1
+  report ""
+  scope="commit message"
+fi
 
 counts() { local -A m; m=("${(@kv)${(P)1}}"); local k out=(); for k in ${(ko)m}; do out+=("$k $m[$k]"); done; print -r -- "${(j:, :)out:-không}"; }
 totfail=0 totwarn=0

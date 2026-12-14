@@ -3,11 +3,14 @@
 # Side effects: builds; with --yes also: kills processes, deletes data, changes user settings, changes input source
 # It lets an install test start from a machine that never had Dấu.
 #
-# Usage:
-#   scripts/dev/clean-dau.sh         list what would be removed; changes nothing
-#   scripts/dev/clean-dau.sh --yes   remove what it can of the list
-#   scripts/dev/clean-dau.sh --list  the same as without arguments, one line per path even in a
-#                                    terminal (the live view counts paths per group)
+# Usage: scripts/dev/clean-dau.sh --yes | --dry-run [--list]
+#   (no arguments)  the same list as --dry-run, then exit 2: a bare run never removes anything
+#   --dry-run       list what would be removed; changes nothing
+#   --list          like --dry-run, one line per path even in a terminal (the live view counts
+#                   paths per group); alone it implies --dry-run
+#   --yes           remove what it can of the list
+#   -h, --help      print this text
+# --yes excludes --dry-run and --list.
 #
 # Covers the bundle IDs of Dấu (com.codefastlabs.dau…) and of the placeholder
 # (com.example.dau…), for both prefixes alike:
@@ -37,8 +40,9 @@
 #   - LaunchServices registrations of any Dau.app / DauInputMethod.app copy;
 #   - the global debug defaults keys DauPerfLog and DauDebugForceUnderline.
 #
-# Exit status 1 if --yes could not remove something (the lines say what and how); the script reads
-# back and never claims a removal it could not see. Run it yourself: it changes input source
+# Exit status: 0 done; 1 --yes could not remove something (the lines say what and how); 2 a bad call,
+# a bare run included. The script
+# reads back and never claims a removal it could not see. Run --yes yourself: it changes input source
 # settings and deletes app data, which the assistant does not do on its own.
 #
 # Output: one phase per group of what is there (scripts/README.md, "Đầu ra", "Bảng các bước"),
@@ -49,15 +53,19 @@ setopt null_glob
 source "${0:A:h:h}/lib/log.sh"
 source "${0:A:h:h}/lib/wait.sh"
 source "${0:A:h:h}/lib/swift-tool.sh"
+source "${0:A:h:h}/lib/args.sh"
 
-DO=0
-case "${1:-}" in
-  "") ;;
-  --yes) DO=1 ;;
-  --list) DAU_LOG_LIVE=0 DAU_LOG_AGENT=0 ;;
-  -h|--help) log_usage "$0"; exit 0 ;;
-  *) log_die 2 "Tham số không hợp lệ: $1 (không tham số để xem, --list để xem từng đường dẫn, --yes để xoá)" ;;
-esac
+DO=0 DRY=0 LISTED=0
+while (( $# )); do
+  case $1 in
+    --yes)     (( LISTED )) && arg_conflict --yes --list; (( DRY )) && arg_conflict --yes --dry-run; DO=1; shift ;;
+    --dry-run) (( DO )) && arg_conflict --yes --dry-run; DRY=1; shift ;;
+    --list)    (( DO )) && arg_conflict --yes --list; LISTED=1; DAU_LOG_LIVE=0 DAU_LOG_AGENT=0; shift ;;
+    -h|--help) arg_help ;;
+    *)         arg_unknown "$1" ;;
+  esac
+done
+BARE=$(( ! DO && ! DRY && ! LISTED ))
 
 # A boundary after "dau": com.codefastlabs.dau and com.codefastlabs.dau.* but not ….daufoo.
 ID_PATTERN='^com\.(codefastlabs|example)\.dau(\.|$)'
@@ -228,6 +236,7 @@ if (( ! DO )); then
   fi
   log_facts "found: ${#procs} tiến trình, ${#bundles} bundle, ${#data} mục dữ liệu, $pref_count mục nguồn đầu vào, ${#registered} đăng ký LaunchServices, ${#keys} khoá" \
     "before_yes: ${#before_yes} việc của người bảo trì" "remove: scripts/dev/clean-dau.sh --yes (chỉ người bảo trì chạy)"
+  (( BARE )) && { log_hint "Chạy không tham số chỉ xem trước: thêm --dry-run để xem mà không báo lỗi, --yes để xoá."; log_done "Chưa xoá gì"; exit 2; }
   log_done "Chưa xoá gì"
   exit 0
 fi

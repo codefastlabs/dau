@@ -1,5 +1,6 @@
 ---
 description: The orchestrating agent types Vietnamese with Dấu like a real user in real apps, looking for what is awkward when typing
+argument-hint: [app, topic or duration]
 disable-model-invocation: true
 ---
 This command has the orchestrating agent type Vietnamese with Dấu like a real person (dogfooding) in real apps. This is a screen-taking run. Optional scope: $ARGUMENTS (app, topic, duration). If there is none, choose by the section "Choosing apps" below.
@@ -8,7 +9,7 @@ This command has the orchestrating agent type Vietnamese with Dấu like a real 
 
 The measurement runs in `scripts/selftest/` answer questions known in advance (one key sequence, one expected answer, pass/fail). This run goes looking for the questions: use Dấu to write real text in real apps, at the typist's pace and habits, then record every place that trips. The output is a list of observations, not conclusions; any observation worth following becomes a reproducible case (section "After the typing run").
 
-It does not replace tests: a bug found here must end as a unit test or a `scripts/selftest/typing/run.sh --keys … --expect …` command.
+It does not replace tests: a bug found here must end as a unit test or a `scripts/selftest/typing/run.sh --apps <app> --keys … --expect …` command.
 
 ## Two typing modes
 
@@ -81,7 +82,7 @@ Right after the typing, as in CLAUDE.md, "Dọn sau mỗi lần chạy": delete 
 
 1. An observation table, each row: app và ô (app and field); chế độ (mode: thay tại chỗ, gạch chân; in-place replacement, underline); đang làm gì (what was being done); phím đã gõ (keys typed); muốn ra (intended output); ra gì (actual output); lặp lại được không (reproducible or not); Telex của Apple ra gì (what Apple's Telex gives); mức độ (severity: sai chữ, phải sửa tay, chỉ khó chịu; wrong text, needed manual fix, merely annoying). The labels stay Vietnamese because the table goes into the milestone log, which follows D44.
 2. Write the table into the milestone log (`docs/internal/history/LogM#.md`) under a labeled section "Quan sát khi gõ tự nhiên" (Observations from natural typing), drawing no conclusions (CLAUDE.md, "Bản thử không phải kết luận" (A trial build is not a conclusion)). The key sequences of rows worth following are copied into the repo alongside that row.
-3. A row that is reproducible and where Apple's Telex gives the right result: reproduce offline first (an engine test with that key sequence), and if that is not possible, one `typing/run.sh --keys … --expect …` command; then propose a fix (CLAUDE.md, "Sửa lỗi trước, đường lui sau" (Fix first, fallback after)), checking against `docs/Decisions.md`.
+3. A row that is reproducible and where Apple's Telex gives the right result: reproduce offline first (an engine test with that key sequence), and if that is not possible, one `typing/run.sh --apps <app> --keys … --expect …` command; then propose a fix (CLAUDE.md, "Sửa lỗi trước, đường lui sau" (Fix first, fallback after)), checking against `docs/Decisions.md`.
 4. A row that is correct behavior according to a decision but still annoying: state that decision and propose to the maintainer; do not edit `Decisions.md` yourself.
 5. Any typing action that appears many times and that `typing/run.sh --keys` cannot yet express (double-click, ⌥⌫, ⌘Z, paste, switching app) goes into the proposal; do not build tooling before there is a bug that needs it.
 

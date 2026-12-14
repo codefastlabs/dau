@@ -1,6 +1,6 @@
 ---
 description: Orchestrate a whole milestone in docs/internal/Roadmap.md with subagents, with an audit before closing the milestone
-argument-hint: <M0..M10>
+argument-hint: <milestone id from docs/internal/Roadmap.md, e.g. M11>
 disable-model-invocation: true
 ---
 This command has the orchestrating agent run the whole milestone **$ARGUMENTS**, following section "Điều phối" (Orchestration) in `CLAUDE.md`:

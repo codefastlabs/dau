@@ -1,6 +1,11 @@
 #!/bin/zsh
 # Regenerates the temporary input mode icon "V" of the input method.
 # Side effects: builds, writes repo files
+#
+# Usage: scripts/assets/make-mode-icons.sh
+# No other arguments; -h or --help prints this text. Exit status: 0 done, 1 a render failed,
+# 2 a bad call.
+#
 # Template TIFF, 22 × 16 pt @1x + @2x, written into Apps/DauInputMethod/Resources.
 # Apple's headers document .tif/.icns for input method
 # icons (TextServices.h, tsInputMethodIconFileKey); built-in input methods use multi-
@@ -10,7 +15,14 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 OUT="$ROOT/Apps/DauInputMethod/Resources"
 source "${0:A:h:h}/lib/log.sh"
+source "${0:A:h:h}/lib/args.sh"
 source "${0:A:h:h}/lib/swift-tool.sh"
+while (( $# )); do
+  case $1 in
+    -h|--help) arg_help ;;
+    *)         arg_unknown "$1" ;;
+  esac
+done
 TOOL=$(dau_swift_tool make-mode-icons "$ROOT/scripts/assets/MakeModeIcons.swift") || exit 1
 
 TMP="$(mktemp -d)"

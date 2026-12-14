@@ -2,14 +2,16 @@
 # Checks the comments of Swift, TypeScript and zsh code against docs/internal/CodeComments.md.
 # Side effects: none
 #
-# Usage: scripts/check-comments/check.sh [--all | --range A..B | --paths [PATH...]]
+# Usage: scripts/check-comments/check.sh [--all | --range A..B | --paths A,B | --worktree]
 #
-# Default: the staged diff (git diff --cached).
+# Default: the staged diff (git diff --cached). The mode flags exclude one another.
 #   --all            every tracked file, for an audit or to measure a cleanup; also prints the
 #                    share of comment lines per area (Packages/<name>, Apps/<name>, scripts, site)
 #   --range A..B     the diff of a commit range
-#   --paths [PATH..] the working tree against HEAD, for those paths (none: every tracked file);
-#                    for `git commit --only <paths>` and `git commit -a`
+#   --paths A,B      the working tree against HEAD, for those paths (relative to the current
+#                    directory); for `git commit --only <paths>`
+#   --worktree       the working tree against HEAD, every tracked file; for `git commit -a`
+#   -h, --help       print this text
 # Files: *.swift, *.sh, *.ts, *.tsx; not under docs/, node_modules, generated files. Comments:
 # // /// /* */ in Swift and TypeScript, # in zsh. The header comment block of a zsh script
 # (scripts/README.md, "Đầu mỗi script") is exempt from the length and ratio warnings only.
@@ -19,25 +21,34 @@
 # history-phrases.txt. Warns (exit 0) on a comment block of more than 6 lines the diff adds or
 # changes, a sentence of 8+ words that is also in another comment, and a diff of 10+ added
 # lines whose comment lines are over 30% of them.
-# Exit status: 0 ok or warn, 1 a failure, 2 a bad call.
+# Exit status: 0 ok or warn, 1 a failure (or git failed on a mode other than --range), 2 a bad call
+# (unknown argument, two modes, a range that is not A..B or that git does not know).
 # Output (Vietnamese, via scripts/lib/log.sh): one line per finding as file:line, then the verdict.
 set -uo pipefail
 here=${0:A:h}
 root=${here:h:h}
-cd "$root"
 source "$root/scripts/lib/log.sh"
+source "$root/scripts/lib/args.sh"
 
-mode=staged range='' paths=()
+mode=staged flag='' range='' paths=()
+pick() { # flag: one mode only
+  [[ -z $flag ]] || arg_conflict $flag $1
+  flag=$1
+}
 while (( $# )); do
   case $1 in
-    --all) mode=all ;;
-    --range) mode=range; range=${2-}; [[ -n $range && $range == *..* ]] || log_die 2 "--range cần A..B"; shift ;;
-    --paths) mode=paths; shift; paths=("$@"); break ;;
-    -h|--help) log_usage "$0"; exit 0 ;;
-    *) log_die 2 "Tuỳ chọn lạ: $1 (xem scripts/check-comments/check.sh --help)" ;;
+    --all)      pick --all; mode=all; shift ;;
+    --worktree) pick --worktree; mode=worktree; shift ;;
+    --range)    pick --range; arg_value "$@"; mode=range; range=$2
+                [[ $range == *..* ]] || arg_missing "--range cần A..B, nhận $range"; shift 2 ;;
+    --paths)    pick --paths; arg_list paths "$@"; mode=paths; shift 2
+                (( $#paths )) || arg_missing "--paths cần ít nhất một đường dẫn"
+                paths=(${${paths:A}#$root/}) ;;
+    -h|--help)  arg_help ;;
+    *)          arg_unknown "$1" ;;
   esac
-  shift
 done
+cd "$root"
 
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/dau-check-comments.XXXXXX")
 trap 'rm -rf $tmp' EXIT
@@ -60,10 +71,10 @@ case $mode in
     case $mode in
       staged) diff=(git -c core.quotepath=off diff --cached -U0 --no-ext-diff --no-renames --diff-filter=ACM); scope="diff đã stage" ;;
       range) diff=(git -c core.quotepath=off diff -U0 --no-ext-diff --no-renames --diff-filter=ACM $range); scope="diff $range" ;;
-      paths) diff=(git -c core.quotepath=off diff HEAD -U0 --no-ext-diff --no-renames --diff-filter=ACM); scope="cây làm việc so với HEAD" ;;
+      paths|worktree) diff=(git -c core.quotepath=off diff HEAD -U0 --no-ext-diff --no-renames --diff-filter=ACM); scope="cây làm việc so với HEAD" ;;
     esac
-    if [[ $mode == paths && $#paths -gt 0 ]]; then diff+=(-- $paths); fi
-    $diff > $tmp/diff 2>/dev/null || log_die 2 "git diff lỗi ($scope)"
+    if [[ $mode == paths ]]; then diff+=(-- $paths); fi
+    $diff > $tmp/diff 2>/dev/null || log_die $([[ $mode == range ]] && print 2 || print 1) "git diff lỗi ($scope)"
     awk '/^\+\+\+ b\//{p=substr($0,7); sub(/\t.*/,"",p)} /^@@/{split($3,a,","); s=substr(a[1],2); n=(a[2]==""?1:a[2]); if(n>0) printf "%s\t%d\t%d\n", p, s, n}' $tmp/diff > $tmp/map
     for f in ${(u)${(f)"$(cut -f1 $tmp/map)"}}; do
       wanted $f || continue
@@ -71,7 +82,7 @@ case $mode in
       case $mode in
         staged) git show ":$f" > $tmp/c/$f ;;
         range) git show "${range##*..}:$f" > $tmp/c/$f ;;
-        paths) cp $f $tmp/c/$f ;;
+        paths|worktree) cp $f $tmp/c/$f ;;
       esac 2>/dev/null || continue
       changed+=($f)
     done
@@ -99,7 +110,7 @@ else
   awk_vars=(-v allmode=0 -v "pre=$tmp/c/" -v "mapfile=$tmp/map")
 fi
 out=$(awk $awk_vars -v "phrasefile=$here/history-phrases.txt" -f $here/comments.awk $here/history-phrases.txt $awk_args) \
-  || log_die 2 "Không phân tích được comment"
+  || log_die 1 "Không phân tích được comment"
 
 fails=(${(f)"$(print -r -- "$out" | awk -F'\t' '$1=="F"{printf "%s: %s: %s\n", $2, $3, $4}' | sort -t: -k1,1 -k2,2n)"})
 blocks=(${(f)"$(print -r -- "$out" | awk -F'\t' '$1=="B"{printf "%s: khối comment %s dòng (quá 6): đọc lại, có thể đặt tên hay tách hàm\n", $2, $3}' | sort -t: -k1,1 -k2,2n)"})

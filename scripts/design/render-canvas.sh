@@ -1,18 +1,19 @@
 #!/bin/zsh
 # Renders the design canvas artboards to PNG and copies their sources into docs/canvas/,
 # so the approved design can be read without access to the canvas on claude.ai.
-# Side effects: builds, writes repo files (also rewrites <dir>/project/canvas.json when a page board is not its frame height)
+# Side effects: builds, network, writes repo files (also rewrites <dir>/project/canvas.json when a page board is not its frame height)
 #
-# Usage: scripts/design/render-canvas.sh <dir> [--out <folder>]
-#   dir     a local copy of the canvas files: <dir>/project/*.dc.html, <dir>/project/canvas.json
-#           and <dir>/artifact-type/dc-runtime.js. Claude saves them with the Artifact tool
-#           (action "read" with `paths`); there is no other way to download them. Images an
-#           artboard shows from the canvas uploads (src="/_blob/<id>") go in <dir>/_blob/, saved
-#           with the Artifact tool (action "read", path <id>, which names the file <id>.<ext>).
-#   --out   write the snapshot to <folder> instead of docs/canvas/ (to try a render without
-#           touching the repo). The folder must be missing, empty or an earlier snapshot.
-#   DAU_CANVAS_TRACE=1  print every DevTools step with its board and time to stderr, to see
-#           where a run hangs.
+# Usage: scripts/design/render-canvas.sh --input DIR [--out DIR]
+#   --input DIR  a local copy of the canvas files: <dir>/project/*.dc.html, <dir>/project/canvas.json
+#                and <dir>/artifact-type/dc-runtime.js. Claude saves them with the Artifact tool
+#                (action "read" with `paths`); there is no other way to download them. Images an
+#                artboard shows from the canvas uploads (src="/_blob/<id>") go in <dir>/_blob/, saved
+#                with the Artifact tool (action "read", path <id>, which names the file <id>.<ext>).
+#   --out DIR    write the snapshot to <folder> instead of docs/canvas/ (to try a render without
+#                touching the repo). The folder must be missing, empty or an earlier snapshot.
+#   -h, --help   print this text
+#   Environment: DAU_CANVAS_TRACE=1 prints every DevTools step with its board and time to stderr,
+#                to see where a run hangs.
 #
 # Renders every artboard on every canvas page except "archive" with one
 # headless Chrome for the whole run (CanvasRender.swift drives it over the DevTools pipe):
@@ -33,9 +34,13 @@
 # this script started are removed on every exit.
 # Needs network for the web fonts: a resource that does not load is reported per board and
 # the run goes on, so read the warnings before committing the pictures.
+# Exit status: 0 done; 1 a board failed to render or Chrome is missing (the output folder stays as it
+# was); 2 a bad call (unknown argument, no --input, DIR is not a canvas copy, the output folder
+# holds something that is not a snapshot).
 set -euo pipefail
 ROOT="${0:A:h:h:h}"
 source "$ROOT/scripts/lib/log.sh"
+source "$ROOT/scripts/lib/args.sh"
 source "$ROOT/scripts/lib/swift-tool.sh"
 source "$ROOT/scripts/lib/wait.sh"
 
@@ -43,17 +48,18 @@ SRC=""
 OUT="$ROOT/docs/canvas"
 while (( $# )); do
   case $1 in
-    -h|--help) log_usage "$0"; exit 0 ;;
-    --out) (( $# >= 2 )) || log_die 2 "--out cần một thư mục."; OUT=${2:a}; shift 2 ;;
-    -*) log_die 2 "Tuỳ chọn lạ: $1" ;;
-    *) [[ -z $SRC ]] || log_die 2 "Chỉ nhận một thư mục canvas."; SRC=$1; shift ;;
+    --input)   arg_value "$@"; SRC=${2:A}; shift 2 ;;
+    --out)     arg_value "$@"; OUT=${2:a}; shift 2 ;;
+    -h|--help) arg_help ;;
+    *)         arg_unknown "$1" ;;
   esac
 done
-[[ -n "$SRC" && -f "$SRC/project/canvas.json" && -f "$SRC/artifact-type/dc-runtime.js" ]] \
-  || log_die 2 "Cần thư mục có project/canvas.json và artifact-type/dc-runtime.js (xem đầu script)."
+[[ -n $SRC ]] || arg_missing "cần --input DIR (thư mục chứa bản sao của canvas)"
+[[ -f "$SRC/project/canvas.json" && -f "$SRC/artifact-type/dc-runtime.js" ]] \
+  || arg_missing "$SRC cần có project/canvas.json và artifact-type/dc-runtime.js (xem đầu script)"
 # The output folder is deleted before the new snapshot moves in: only ever a snapshot.
 [[ ! -e $OUT || -f $OUT/canvas.json || ( -d $OUT && -z "$(ls -A "$OUT")" ) ]] \
-  || log_die 2 "$OUT đã có nội dung không phải bản chụp canvas; chọn thư mục khác."
+  || arg_missing "$OUT đã có nội dung không phải bản chụp canvas; chọn thư mục khác."
 CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 [[ -x "$CHROME" ]] || log_die "Không thấy Google Chrome ở /Applications."
 

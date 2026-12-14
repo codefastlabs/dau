@@ -2,11 +2,14 @@
 # Regenerates the background of the Dấu disk image window (docs/internal/Brand.md "File cần xuất").
 # Side effects: builds, writes repo files
 #
-#   scripts/assets/make-dmg-background.sh
-#       Write Resources/Brand/dmg-background.png (640 × 400 px, 72 dpi) and dmg-background@2x.png
-#       (1280 × 800 px, 144 dpi), drawn from the canvas artboard "Cửa sổ ảnh đĩa DMG"
-#       (docs/canvas/src/DmgWindow.dc.html). Giấy and the faint Mực arrow only: no icon, no
-#       text, Finder draws those.
+# Usage: scripts/assets/make-dmg-background.sh
+# No other arguments; -h or --help prints this text. Exit status: 0 done, 1 the render failed,
+# 2 a bad call.
+#
+# Writes Resources/Brand/dmg-background.png (640 × 400 px, 72 dpi) and dmg-background@2x.png
+# (1280 × 800 px, 144 dpi), drawn from the canvas artboard "Cửa sổ ảnh đĩa DMG"
+# (docs/canvas/src/DmgWindow.dc.html). Giấy and the faint Mực arrow only: no icon, no
+# text, Finder draws those.
 #
 # Geometry the release scripts rely on (scripts/release/layout-dmg.sh):
 #   window content area  640 × 400 pt (below the title bar; the window bounds are 640 × 428)
@@ -22,7 +25,14 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 OUT="$ROOT/Resources/Brand"
 source "${0:A:h:h}/lib/log.sh"
+source "${0:A:h:h}/lib/args.sh"
 source "${0:A:h:h}/lib/swift-tool.sh"
+while (( $# )); do
+  case $1 in
+    -h|--help) arg_help ;;
+    *)         arg_unknown "$1" ;;
+  esac
+done
 TOOL=$(dau_swift_tool make-dmg-background "$ROOT/scripts/assets/MakeDmgBackground.swift") || exit 1
 
 log_step "Dựng nền cửa sổ DMG"
