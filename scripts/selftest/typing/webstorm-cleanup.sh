@@ -3,8 +3,10 @@
 # and only that, once the paths it used are gone.
 # Side effects: builds, changes user settings
 #
-# Usage: scripts/selftest/typing/webstorm-cleanup.sh [--dry-run] [--settings DIR] [--tmp DIR]
-#   --dry-run       list what would go, change nothing
+# Usage: scripts/selftest/typing/webstorm-cleanup.sh (--yes | --dry-run) [--settings DIR] [--tmp DIR]
+#   --yes           remove what is listed below from the IDE's settings. Without --yes or --dry-run
+#                   the script lists what would go, changes nothing and exits 2
+#   --dry-run       list what would go, change nothing, exit 0. Not together with --yes
 #   --settings DIR  the IDE's settings folder (default: ~/Library/Application Support/JetBrains/
 #                   <dataDirectoryName of the installed WebStorm.app>); a copy, to try it out
 #   --tmp DIR       the temporary folder the runs used (default $TMPDIR)
@@ -19,25 +21,33 @@
 # the settings folder) before it is changed or removed: copy it back to undo. WebStorm writes these
 # files from memory when it quits, so nothing is changed while it runs (status 3).
 #
-# Exit status: 0 done (or nothing to remove); 1 a file was left unchanged because it could not be
-# changed safely (named in the output); 2 a bad call, no WebStorm.app or a tool that did not
-# build; 3 WebStorm is running.
+# Exit status: 0 done (or nothing to remove; with --dry-run, listed); 1 a file was left unchanged
+# because it could not be changed safely (named in the output); 2 a bad call (no --yes or
+# --dry-run, an unknown flag), no WebStorm.app or a tool that did not build; 3 stopped on the check
+# before acting, WebStorm is running: nothing changed (the same meaning as 3 in run.sh, a check
+# before the work failed). The typing scripts call it with --yes.
 set -uo pipefail
 ROOT="${0:A:h:h:h:h}"
 HERE="${0:A:h}"
 source "$ROOT/scripts/lib/log.sh"
+source "$ROOT/scripts/lib/args.sh"
 source "$ROOT/scripts/lib/swift-tool.sh"
 
-DRY_RUN=0 SETTINGS="" TMP="${TMPDIR:-/tmp}"
-while [[ $# -gt 0 ]]; do
-  case "$1" in
-    --dry-run) DRY_RUN=1; shift ;;
-    --settings) SETTINGS="${2:?--settings cần thư mục}"; shift 2 ;;
-    --tmp) TMP="${2:?--tmp cần thư mục}"; shift 2 ;;
-    -h|--help) log_usage "$0"; exit 0 ;;
-    *) log_die 2 "Tham số không hợp lệ: $1" ;;
+YES=0 DRY_RUN=0 SETTINGS="" TMP="${TMPDIR:-/tmp}"
+while (( $# )); do
+  case $1 in
+    --yes)      YES=1; shift ;;
+    --dry-run)  DRY_RUN=1; shift ;;
+    --settings) arg_value "$@"; SETTINGS=$2; shift 2 ;;
+    --tmp)      arg_value "$@"; TMP=$2; shift 2 ;;
+    -h|--help)  arg_help ;;
+    *)          arg_unknown "$1" ;;
   esac
 done
+(( YES && DRY_RUN )) && arg_conflict --yes --dry-run
+# Neither: the same listing as --dry-run, then exit 2.
+PLAN_ONLY=0
+(( YES || DRY_RUN )) || { DRY_RUN=1; PLAN_ONLY=1; }
 
 STATE="$ROOT/build/webstorm-selftest"
 LEDGER="$STATE/ledger.tsv"
@@ -55,7 +65,7 @@ if [[ -z "$SETTINGS" ]]; then
   # Only the real settings folder is written by a running IDE; a copy given with --settings is not.
   if [[ "$(osascript -e 'tell application "System Events" to count (processes whose bundle identifier is "com.jetbrains.WebStorm")' 2>/dev/null)" == [1-9]* ]]; then
     log_error "WebStorm đang chạy: nó ghi lại cài đặt từ bộ nhớ khi thoát, nên script không sửa gì."
-    log_hint "Thoát WebStorm (không Force Quit) rồi chạy lại: scripts/selftest/typing/webstorm-cleanup.sh"
+    log_hint "Thoát WebStorm (không Force Quit) rồi chạy lại: scripts/selftest/typing/webstorm-cleanup.sh --yes"
     log_facts "settings: $SETTINGS" "exit: 3"
     exit 3
   fi
@@ -84,6 +94,7 @@ elif (( removed )); then
   log_ok "Đã gỡ $removed mục; bản sao trước khi sửa: $BACKUP"
 fi
 log_facts "settings: $SETTINGS" "removed: $removed" "skipped: $skipped" \
-  "backup: $( (( DRY_RUN || removed == 0 )) && print không có || print -r -- "$BACKUP")" "exit: $(( skipped ? 1 : 0 ))"
+  "backup: $( (( DRY_RUN || removed == 0 )) && print không có || print -r -- "$BACKUP")" "exit: $(( PLAN_ONLY ? 2 : skipped ? 1 : 0 ))"
 log_done
+(( PLAN_ONLY )) && arg_missing "Chưa sửa gì: thêm --yes để gỡ các mục trên (hoặc --dry-run để chỉ liệt kê)"
 exit $(( skipped ? 1 : 0 ))

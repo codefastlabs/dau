@@ -88,7 +88,7 @@ Hướng 3 khác D43 cũ ở chỗ bỏ khâu nhận ra ô, nên nó chỉ sửa
 
 ## Phương pháp và bản mã đã đọc
 
-- **Lượt gõ thử:** [`scripts/research/terminal-underline/run.sh`](../../../scripts/research/terminal-underline/run.sh) (các ô Ghostty), [`scripts/research/terminal-underline/real-shell.sh`](../../../scripts/research/terminal-underline/real-shell.sh) (shell thật) và `scripts/selftest/typing/run.sh ghostty ghosttyvim`. Đáp án là chữ đúng theo luật Telex. Đối chứng là Telex của Apple trong cùng ô, và byte gửi cho shell đọc ở Ghostty.
+- **Lượt gõ thử:** [`scripts/research/terminal-underline/run.sh`](../../../scripts/research/terminal-underline/run.sh) (các ô Ghostty), [`scripts/research/terminal-underline/real-shell.sh`](../../../scripts/research/terminal-underline/real-shell.sh) (shell thật) và `scripts/selftest/typing/run.sh --apps ghostty,ghosttyvim`. Đáp án là chữ đúng theo luật Telex. Đối chứng là Telex của Apple trong cùng ô, và byte gửi cho shell đọc ở Ghostty.
 - **Mã Ghostty** (bản sao tạm ngoài repo, không chép mã nào vào Dấu, D10 (Engine tự viết)), https://github.com/ghostty-org/ghostty:
   - Nhánh `main`, commit de70b9f476c39ce3f5b293ecba813b674f037a80 (10/11/2026), đã so với tag v1.4.0: `SurfaceView_AppKit.swift` (vùng IME) và `src/input/key_encode.zig` giống hệt.
   - Nhánh `main`, commit 69722b9e8db99056eb19cbd707b8b0ca73ce834d (01/12/2026), so với de70b9f. Các file có `insertText`, `setMarkedText`, `selectedRange`, `attributedSubstring`, `keyEventText` và `committedTextAction` vẫn là cùng một tập. `key_encode.zig`, `String+Extension.swift`, `Ghostty.Input.swift` và `embedded.zig` không đổi. `SurfaceView_AppKit.swift` chỉ có commit 4edde79, về chuột khi chuyển ô chia.

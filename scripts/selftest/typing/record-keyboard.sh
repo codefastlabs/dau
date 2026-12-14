@@ -3,8 +3,10 @@
 # the two can be compared field by field (KeyEventRecorder.swift).
 # Side effects: builds, takes the screen
 #
-# Usage: scripts/selftest/typing/record-keyboard.sh [--seconds N]
-#   --seconds N   how long the keyboard is recorded (default 20)
+# Usage: scripts/selftest/typing/record-keyboard.sh --yes [--seconds N]
+#   --yes         run it. Without it the script prints what it would do and exits 2: it records every
+#                 key pressed on this Mac and posts keys to the whole session.
+#   --seconds N   how long the keyboard is recorded (default 20, at least 1)
 #
 # Before running: open an empty TextEdit document and click into it. The script counts down, then
 # records every key event for N seconds while the person types, in this order:
@@ -15,23 +17,30 @@
 # and are printed side by side. The recording holds key codes only, of every key pressed in those
 # N seconds: type nothing else meanwhile. Nothing is concluded here: the tables are the evidence.
 #
-# Exit status: 0 both recorded; 1 no keyboard event was recorded; 2 a tool did not build or the
-# recorder could not start.
+# Exit status: 0 both recorded; 1 no keyboard event was recorded; 2 a bad call (no --yes, an unknown
+# flag, a value that does not fit), a tool that did not build or a recorder that could not start.
 set -uo pipefail
 ROOT="${0:A:h:h:h:h}"
 HERE="${0:A:h}"
 source "$ROOT/scripts/lib/log.sh"
+source "$ROOT/scripts/lib/args.sh"
 source "$ROOT/scripts/lib/swift-tool.sh"
 
-SECONDS_TO_RECORD=20
-while [[ $# -gt 0 ]]; do
-  case "$1" in
-    --seconds) SECONDS_TO_RECORD="${2:?--seconds cần số giây}"; shift 2 ;;
-    -h|--help) log_usage "$0"; exit 0 ;;
-    *) log_die 2 "Tham số không hợp lệ: $1" ;;
+SECONDS_TO_RECORD=20 YES=0
+while (( $# )); do
+  case $1 in
+    --yes)     YES=1; shift ;;
+    --seconds) arg_int "$@"; SECONDS_TO_RECORD=$2; shift 2 ;;
+    -h|--help) arg_help ;;
+    *)         arg_unknown "$1" ;;
   esac
 done
-[[ "$SECONDS_TO_RECORD" == <1-> ]] || log_die 2 "--seconds cần một số giây lớn hơn 0"
+(( SECONDS_TO_RECORD >= 1 )) || arg_missing "--seconds cần một số giây lớn hơn 0"
+if (( ! YES )); then
+  log_step "Sẽ ghi mọi phím bấm trên máy trong $SECONDS_TO_RECORD giây, rồi gửi cùng chuỗi phím bằng key-sender"
+  log_detail "chưa ghi gì"
+  arg_missing "Cần --yes để chạy"
+fi
 
 RECORDER="$(dau_swift_tool key-event-recorder "$HERE/KeyEventRecorder.swift")" || exit 2
 SENDER="$(dau_swift_tool key-sender "$HERE/KeySender.swift")" || exit 2

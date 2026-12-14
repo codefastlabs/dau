@@ -10,8 +10,11 @@
 # Ghostty, Notes and TextEdit are driven through AppleScript too: the Automation permission for each.
 #
 # Usage:
-#   scripts/selftest/typing/run.sh [options] <app>...
-#     app:  safari (the AppKit/WebKit reference) | chrome | edge | firefox | vscode | terminal |
+#   scripts/selftest/typing/run.sh (--apps A,B | --all) [options]
+#   Without --apps or --all the script opens nothing and exits 2; --dry-run checks the call and
+#   prints what would run, also opening nothing.
+#   --apps A,B        the apps to type into, comma-separated (once each), from:
+#           safari (the AppKit/WebKit reference) | chrome | edge | firefox | vscode | terminal |
 #           notes | textedit (a new document of this run) | mail | cursor | sublime | zed
 #           | xcode (source editor, file opened with xed)
 #           | xcodeswift (the same on a .swift file, where Xcode offers code completion)
@@ -37,7 +40,10 @@
 #             emptied at the end; alone in a run, ↩ refused; see "Per app")
 #           | gdocs, gdocssafari, wordweb (a new Google Docs document in Chrome or Safari, or a
 #             new Word for the web document in Chrome; one per run, see below)
-#           | all (= safari, chrome, vscode, terminal)
+#   --all             the apps safari, chrome, vscode and terminal (not every app: some need a login or
+#                     run alone). Not together with --apps.
+#   --dry-run         check the call, print the apps, keys, expected text and the typing method, and
+#                     exit 0 before anything is built, opened or typed.
 #   --delay MS        pause between keys in ms (default 30, at least 1; 120 is close to normal
 #                     typing). Keys posted with no pause are lost (docs/internal/Compatibility.md 4.2).
 #   --keys "…"        keys to type (default: the sample sentence below). Marks that are not
@@ -96,7 +102,6 @@
 #                     that apply text asynchronously.
 #   --jitter MS       each pause is --delay plus a random whole number between -MS and +MS (never
 #                     below 0), drawn per key.
-#   --cgevent         accepted and ignored: every key and click is a CGEvent (see "Safety").
 #   --busy MS:PERIOD  browsers only (safari chrome edge firefox): the test page blocks its main
 #                     thread for MS ms every PERIOD ms (MS < PERIOD) from load until its tab
 #                     closes; the app stays responsive to the window server, only the renderer that
@@ -105,7 +110,7 @@
 #                     created, typed into again. Missing or empty: the run creates a document and
 #                     writes its link there. Without it every run creates one. The link is
 #                     private: FILE belongs under build/ (git-ignored).
-#   --save DIR        also write, per app, to DIR: <app>.txt (text read back); <app>.perf.log (the
+#   --out DIR         also write, per app, to DIR: <app>.txt (text read back); <app>.perf.log (the
 #                     input method's perf and diag log of that app's run, `log show --style
 #                     compact`, numbers and bundle IDs only, D8; in a Debug build also its
 #                     activate, deactivate and commit-composition lines), for
@@ -129,7 +134,7 @@
 #                     shows `underline-on` when it took effect. By hand:
 #                       defaults write -g DauDebugForceUnderline -array com.google.Chrome
 #                       defaults delete -g DauDebugForceUnderline
-#   --shot            with --save: a picture of the app's window right after the keys, before the
+#   --shot            with --out: a picture of the app's window right after the keys, before the
 #                     last word is committed (ghostty, ghosttyvim, xterm, safari, chrome, gdocs,
 #                     gdocssafari, wordweb), to DIR/<app>.png.
 #
@@ -184,7 +189,7 @@
 # Ghostty: a new window (Ghostty's AppleScript `new window`, Automation permission once) runs a line
 #   editor of its own instead of a shell; ⌃D ends the line and the window closes by itself. Two
 #   results: the line as zsh's line editor ends up with it (the verdict), and the raw bytes Ghostty
-#   wrote to the terminal (printed with ⌫ for DEL, also in DIR/ghostty.raw with --save). Details at
+#   wrote to the terminal (printed with ⌫ for DEL, also in DIR/ghostty.raw with --out). Details at
 #   run_ghostty. A Ghostty launched by the script opens no window of its own.
 # VS Code terminal (vscodeterm, vscodeswitch): a new, empty VS Code window (`code --new-window` with
 #   no file: empty windows are trusted by default), found as the one window whose frame was not there
@@ -210,7 +215,7 @@
 #   ⌘V and Return; line, raw bytes, phases and, with --shot, pictures (webstormterm-1-before-paste,
 #   webstormterm-2-after-paste, webstormterm) are recorded as for vscodeterm. The terminal engine in
 #   use is read, read only, from the IDE's terminal.xml and printed with the IDE's version (with
-#   --save also DIR/webstormterm.engine); nothing there means the default, REWORKED per the IDE's
+#   --out also DIR/webstormterm.engine); nothing there means the default, REWORKED per the IDE's
 #   source (branch 263). Both close this run's window by its close button (the cell stopped first).
 #   A WebStorm that was not running is launched and quit normally at the end (never Force Quit); one
 #   that was running is left running. The IDE writes the temporary project and the file it opened
@@ -220,7 +225,7 @@
 #   when WebStorm is not running (at the start of a run, and at the end when the script launched
 #   and quit it) scripts/selftest/typing/webstorm-cleanup.sh removes the entries of every listed
 #   path that is gone, and nothing else. When WebStorm stays running the script says so: quit it,
-#   then run webstorm-cleanup.sh. The changed files of options/ are listed either way.
+#   then run webstorm-cleanup.sh --yes. The changed files of options/ are listed either way.
 #
 # Safety: keys and shortcuts (⌘A ⌘C ⌘W ⌃U ⌃D) are only sent while the app under test is frontmost
 # (browsers: the test page in front and the focus in its text field; VS Code: an Untitled editor;
@@ -241,16 +246,18 @@
 # Exit status, one meaning each:
 #   0  every app gave the expected text (with --keys and no --expect: the run finished, no verdict);
 #   1  the text was read back and an app gave other text (and no app is a 3, 4 or 5);
-#   2  not run: a bad call, or a failed preparation (input method not installed, screen locked,
+#   2  not run: a bad call (an unknown flag, a flag with no value or a value that does not fit, two
+#      flags that do not go together, no --apps or --all), or a failed preparation (input method not installed, screen locked,
 #      --source not enabled, a Swift tool that did not build, DauPerfLog of an unsupported type);
 #   3  stopped on a failed front/focus/window check, or before the first app without the
-#      Accessibility permission;
+#      Accessibility permission, or because the built-in sentence (no --keys, no --source) is
+#      Telex and Dấu is set to another typing method;
 #   4  stopped on the input source (not selected, not the current one right after the keys, or
 #      without effect in the field);
 #   5  no result: the text could not be read back (empty read-back, no window, a missing line
 #      file). Not a wrong text. With apps of several kinds the order is 3 or 4, then 5, then 1.
 #   6  something a cell made (a TextEdit document, a note, an app it launched) is still there after
-#      cleanup: each is named ("Chưa dọn được", left: in the summary, left.txt with --save). It
+#      cleanup: each is named ("Chưa dọn được", left: in the summary, left.txt with --out). It
 #      outranks every other status, because the Mac is not back to how the run found it.
 # Per app, <app>.status in the evidence folder holds ok, wrong, none (no result), stopped or read
 # (no answer given), a line "timing: ok" or the reason the per-key timings are missing (Release
@@ -261,10 +268,13 @@
 # underline-on: that cell was typed in place, so it is invalid for the mode (a warning says so; the
 # exit status is the text's). The
 # summary block (--- tóm tắt) has the counts pass, wrong, no_result, and evidence: the folder with
-# the text read back, the perf log and the perf-report output of every app. It is DIR with --save;
-# without --save a run that did not pass every cell copies it to build/typing/<time>-<reason>/ (a
+# the text read back, the perf log and the perf-report output of every app. It is DIR with --out;
+# without --out a run that did not pass every cell copies it to build/typing/<time>-<reason>/ (a
 # run that passed everything keeps nothing). Per-key timings are reported only for Dấu, and only
 # when the installed input method is a Debug build.
+# The typing method Dấu is set to is read before any app opens, from the App Group settings the
+# input method reads (typing-common.sh), and printed with the summary as typing_method:. The built-in
+# sentence is Telex: with --keys the caller chose the keys for the method they set, so no check.
 # Messages: Vietnamese, through scripts/lib/log.sh (the per-app text and verdict to stdout, stops
 # and warnings to stderr).
 set -uo pipefail
@@ -274,8 +284,10 @@ ROOT="${SELF:h:h:h:h}"
 source "$ROOT/scripts/lib/log.sh"
 source "$ROOT/scripts/lib/wait.sh"
 source "$ROOT/scripts/lib/bundle-config.sh"
+source "$ROOT/scripts/lib/args.sh"
 HERE="$ROOT/scripts/selftest/typing"
 source "$ROOT/scripts/lib/swift-tool.sh"
+source "$HERE/typing-common.sh"
 LOG=/usr/bin/log
 
 # "carr" comes first: after Vietnamese text, macOS 27.2 autocorrect turns a typed "car"
@@ -303,45 +315,53 @@ TERMINAL_COMMAND=""
 PERF_LOG_ON=1
 FORCE_KEY=DauDebugForceUnderline
 APPS=()
-usage() { log_usage "$SELF"; }
-while [[ $# -gt 0 ]]; do
-  case "$1" in
-    --delay) DELAY_MS="${2:?--delay cần số ms}"; shift 2 ;;
-    --keys) KEYS="${2?}"; KEYS_GIVEN=1; shift 2 ;;
-    --expect) EXPECT="${2?}"; EXPECT_GIVEN=1; shift 2 ;;
-    --keys2) KEYS2="${2?}"; KEYS2_GIVEN=1; shift 2 ;;
-    --expect2) EXPECT2="${2?}"; EXPECT2_GIVEN=1; shift 2 ;;
-    --underline) UNDERLINE=1; shift ;;
-    --shot) SHOT=1; shift ;;
-    --source) SOURCE_ID="${2:?--source cần ID nguồn}"; shift 2 ;;
-    --save) SAVE_DIR="${2:?--save cần thư mục}"; shift 2 ;;
+ALL=0
+DRY_RUN=0
+while (( $# )); do
+  case $1 in
+    --apps)       arg_list APPS "$@"; shift 2 ;;
+    --all)        ALL=1; shift ;;
+    --dry-run)    DRY_RUN=1; shift ;;
+    --delay)      arg_int "$@"; DELAY_MS=$2; shift 2 ;;
+    --keys)       arg_value "$@"; KEYS=$2; KEYS_GIVEN=1; shift 2 ;;
+    --expect)     arg_value "$@"; EXPECT=$2; EXPECT_GIVEN=1; shift 2 ;;
+    --keys2)      arg_value "$@"; KEYS2=$2; KEYS2_GIVEN=1; shift 2 ;;
+    --expect2)    arg_value "$@"; EXPECT2=$2; EXPECT2_GIVEN=1; shift 2 ;;
+    --underline)  UNDERLINE=1; shift ;;
+    --shot)       SHOT=1; shift ;;
+    --source)     arg_value "$@"; SOURCE_ID=$2; shift 2 ;;
+    --out)        arg_value "$@"; SAVE_DIR=$2; shift 2 ;;
     --keep-source) KEEP_SOURCE=1; shift ;;
     --no-perf-log) PERF_LOG_ON=0; shift ;;
-    --jitter) JITTER_MS="${2:?--jitter cần số ms}"; shift 2 ;;
-    --word-pause) WORD_PAUSE_MS="${2:?--word-pause cần số ms}"; shift 2 ;;
-    --settle) SETTLE_MS="${2:?--settle cần số ms}"; shift 2 ;;
-    --sender) log_die 2 "--sender không còn dùng: mọi phím đều gửi bằng CGEvent (KeySender.swift)" ;;
-    --cgevent) shift ;;
-    --busy) BUSY="${2:?--busy cần MS:PERIOD, ví dụ 300:1000}"; shift 2 ;;
-    --doc-file) DOC_FILE="${2:?--doc-file cần đường dẫn file}"; shift 2 ;;
-    --terminal-command) TERMINAL_COMMAND="${2:?--terminal-command cần một lệnh}"; shift 2 ;;
-    -h|--help) usage; exit 0 ;;
-    all) APPS+=(safari chrome vscode terminal); shift ;;
-    safari|chrome|vscode|terminal|edge|firefox|notes|mail|cursor|cursoragents|cursorchat|vscodefile|sublime|zed|xcode|xcodeswift|antigravity|obsidian|notion|ghostty|ghosttyvim|xterm|tiptap|vscodeterm|vscodeswitch|webstorm|webstormterm|telegram|focused|gdocs|gdocssafari|wordweb|textedit) APPS+=("$1"); shift ;;
-    *) log_die 2 "Tham số không hợp lệ: $1" ;;
+    --jitter)     arg_int "$@"; JITTER_MS=$2; shift 2 ;;
+    --word-pause) arg_int "$@"; WORD_PAUSE_MS=$2; shift 2 ;;
+    --settle)     arg_int "$@"; SETTLE_MS=$2; shift 2 ;;
+    --busy)       arg_value "$@"; BUSY=$2; shift 2 ;;
+    --doc-file)   arg_value "$@"; DOC_FILE=$2; shift 2 ;;
+    --terminal-command) arg_value "$@"; TERMINAL_COMMAND=$2; shift 2 ;;
+    --sender)     log_die 2 "--sender không còn dùng: mọi phím đều gửi bằng CGEvent (KeySender.swift)" ;;
+    --save)       log_die 2 "--save đã đổi thành --out (xem $SELF --help)" ;;
+    -h|--help)    arg_help ;;
+    all)          log_die 2 "'all' không còn là tham số vị trí: dùng --all (xem $SELF --help)" ;;
+    *)
+      if (( ${TYPING_APPS[(Ie)$1]} )); then
+        log_die 2 "Tên app không còn là tham số vị trí: dùng --apps $1 (xem $SELF --help)"
+      fi
+      arg_unknown "$1" ;;
   esac
 done
-[[ ${#APPS[@]} -gt 0 ]] || { usage; exit 2; }
-(( SHOT == 0 )) || [[ -n "$SAVE_DIR" ]] || log_die 2 "--shot cần --save DIR"
+(( ALL && ${#APPS} )) && arg_conflict --all --apps
+(( ALL )) && APPS=("${TYPING_APPS_ALL[@]}")
+(( ${#APPS} )) || arg_missing "Chưa chọn app: dùng --apps A,B hoặc --all"
+for app in "${APPS[@]}"; do
+  (( ${TYPING_APPS[(Ie)$app]} )) || arg_missing "App không có trong run.sh: $app"
+  same=(${(M)APPS:#$app}); (( ${#same} == 1 )) || arg_missing "App $app có hai lần trong --apps"
+done
+(( SHOT == 0 )) || [[ -n "$SAVE_DIR" ]] || arg_missing "--shot cần --out DIR"
 # Custom keys without --expect have no answer to compare with: the text is printed, no verdict.
 NO_ANSWER=0
 (( KEYS_GIVEN && ! EXPECT_GIVEN )) && NO_ANSWER=1
-[[ "$JITTER_MS" =~ ^[0-9]+$ ]] || log_die 2 "--jitter phải là số nguyên ms"
-[[ "$WORD_PAUSE_MS" =~ ^[0-9]+$ ]] || log_die 2 "--word-pause phải là số nguyên ms"
-[[ "$SETTLE_MS" =~ ^[0-9]+$ ]] || log_die 2 "--settle phải là số nguyên ms"
-[[ "$DELAY_MS" =~ ^[0-9]+$ ]] || log_die 2 "--delay phải là số nguyên ms"
-(( DELAY_MS >= 1 )) || log_die 2 "--delay ít nhất là 1 ms: phím gửi không cách nhau bị mất trước khi tới app (docs/internal/Compatibility.md 4.2)"
-[[ -z "$SAVE_DIR" ]] || mkdir -p "$SAVE_DIR" || log_die 2 "Không tạo được thư mục $SAVE_DIR"
+(( DELAY_MS >= 1 )) || arg_missing "--delay ít nhất là 1 ms: phím gửi không cách nhau bị mất trước khi tới app (docs/internal/Compatibility.md 4.2)"
 BUSY_MS=0; BUSY_PERIOD=0
 if [[ -n "$BUSY" ]]; then
   [[ "$BUSY" =~ ^[0-9]+:[0-9]+$ ]] || log_die 2 "--busy phải có dạng MS:PERIOD (số nguyên ms), ví dụ 300:1000"
@@ -410,6 +430,31 @@ elif (( KEYS2_GIVEN || EXPECT2_GIVEN )); then
   log_die 2 "--keys2 và --expect2 chỉ dùng với vscodeswitch"
 fi
 
+# The typing method Dấu is set to, from the settings the input method reads. The built-in sentence
+# is Telex: under another method every cell would read as wrong text, so the run stops before
+# anything opens. With --keys the caller typed keys for the method they set; another input source
+# (--source) is not Dấu's method at all.
+TYPING_METHOD=""
+if [[ -z "$SOURCE_ID" ]]; then
+  TYPING_METHOD="$(typing_method)"
+  log_detail "cách gõ của Dấu: $TYPING_METHOD (cài đặt ghi lúc $(typing_method_mtime))"
+  if (( ! KEYS_GIVEN )) && [[ "$TYPING_METHOD" != telex ]]; then
+    log_error "Dừng: câu thử có sẵn gõ theo Telex, mà Dấu đang đặt cách gõ $TYPING_METHOD; chưa mở app nào, không gõ."
+    log_hint "Đổi về Telex trong cài đặt của Dấu, hoặc đưa phím của cách gõ đó bằng --keys và --expect."
+    log_facts "typing_method: $TYPING_METHOD" "exit: 3"
+    exit 3
+  fi
+fi
+if (( DRY_RUN )); then
+  log_step "Chỉ kiểm lời gọi (--dry-run), không mở app, không gõ"
+  log_detail "app: ${APPS[*]}"
+  log_detail "phím: \"$KEYS\"   mong đợi: \"$EXPECT\"   nghỉ giữa phím: ${DELAY_MS} ms"
+  log_facts "typing_method: ${TYPING_METHOD:-không áp dụng (--source)}" "exit: 0"
+  log_done "lời gọi hợp lệ"
+  exit 0
+fi
+[[ -z "$SAVE_DIR" ]] || mkdir -p "$SAVE_DIR" || log_die 2 "Không tạo được thư mục $SAVE_DIR"
+
 # --- helpers -------------------------------------------------------------------------
 INPUT_SOURCE="$(dau_swift_tool input-source "$ROOT/scripts/lib/InputSource.swift")" || exit 2
 CLIPBOARD="$(dau_swift_tool clipboard "$HERE/Clipboard.swift")" || exit 2
@@ -459,7 +504,7 @@ no_result() { # reason
   [[ -e "$NO_RESULT_FILE" ]] || print -r -- "$1" > "$NO_RESULT_FILE"
   log_error "Không đọc được chữ: $1"
 }
-# What every cell leaves behind (text read back, perf log, perf-report output): --save DIR, else a
+# What every cell leaves behind (text read back, perf log, perf-report output): --out DIR, else a
 # work-directory folder that the end of the run copies to build/typing/ unless every cell passed.
 EVID="${SAVE_DIR:-$WORK/evidence}"
 mkdir -p "$EVID" || log_die 2 "Không tạo được thư mục $EVID"
@@ -1784,7 +1829,7 @@ ws_open_file() {
   fi
   if [[ ! -e "$WS_START_MARK" ]] && ! ws_running; then
     # What a stopped run left behind, while nothing holds the settings.
-    "$WS_CLEANUP" | sed -n 's/^    /    WebStorm, lượt trước: /p'
+    "$WS_CLEANUP" --yes | sed -n 's/^    /    WebStorm, lượt trước: /p'
   fi
   : > "$file"
   [[ -e "$WS_START_MARK" ]] || : > "$WS_START_MARK"
@@ -1848,10 +1893,10 @@ ws_cleanup() {
   dir="$(<"$WS_BACKUP/dir")"
   changed="$(diff -rq "$WS_BACKUP/options" "$dir/options" 2>/dev/null | sed -e 's|.*/options/||' -e 's| differ$||' -e 's|^Only in .*: ||' | tr '\n' ' ')"
   if (( gone )) && ! ws_running; then
-    "$WS_CLEANUP" | sed -n 's/^    /    WebStorm: /p; /^[✓!✗]/p'
+    "$WS_CLEANUP" --yes | sed -n 's/^    /    WebStorm: /p; /^[✓!✗]/p'
     [[ -z "$changed" ]] || log_detail "WebStorm: tệp trong options/ đã đổi trong lượt này: $changed (chỉ các mục của self-test được gỡ)"
   else
-    log_warn "WebStorm đang chạy nên các mục của lượt này còn trong cài đặt của nó (Trusted Locations, Recent Projects): thoát WebStorm rồi chạy scripts/selftest/typing/webstorm-cleanup.sh"
+    log_warn "WebStorm đang chạy nên các mục của lượt này còn trong cài đặt của nó (Trusted Locations, Recent Projects): thoát WebStorm rồi chạy scripts/selftest/typing/webstorm-cleanup.sh --yes"
     [[ -z "$changed" ]] || log_detail "WebStorm: tệp trong options/ đã đổi trong lượt này: $changed"
   fi
 }
@@ -3254,9 +3299,9 @@ elif (( FAILED != 0 )); then
     evidence_path="không chép được ra build/typing/"
   fi
 else
-  evidence_path="không giữ (mọi ô đạt, không có --save)"
+  evidence_path="không giữ (mọi ô đạt, không có --out)"
 fi
-log_facts "evidence: $evidence_path" "pass: $PASS" "wrong: $WRONG" "no_result: $NO_RESULT" \
+log_facts "typing_method: ${TYPING_METHOD:-không áp dụng (--source)}" "evidence: $evidence_path" "pass: $PASS" "wrong: $WRONG" "no_result: $NO_RESULT" \
   ${${(M)READ_ONLY:#[1-9]*}:+"no_answer: $READ_ONLY"} \
   ${INVALID_UNDERLINE:+"underline_missing: ${(j: :)INVALID_UNDERLINE}"} \
   "${LEFT_FACTS[@]/#/left: }" "exit: $FAILED"

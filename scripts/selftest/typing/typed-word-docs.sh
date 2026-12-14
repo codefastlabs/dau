@@ -3,30 +3,42 @@
 # sentence that goes back over the space (⌫) to add a tone or a vowel mark to the word just
 # typed, with a ⌫ inside an English word, typed at a human pace. Dấu three times per
 # document, then the macOS Vietnamese Telex once as the control (same keys, same document).
-# Side effects: builds, takes the screen, changes input source, changes user settings
+# Side effects: builds, takes the screen, changes input source, changes user settings, changes online accounts
 #
-# Usage: scripts/selftest/typing/typed-word-docs.sh [--runs N] [gdocs] [gdocssafari] [wordweb]
-#   gdocs           Google Docs in Chrome
-#   gdocssafari     Google Docs in Safari
-#   wordweb         Word for the web in Chrome
-#   --runs N        Dấu runs per document (default 3)
-# No cell named: all three. Each cell creates one new document in the account signed in in its
-# browser (docs.new, word.new) and every run of the cell types into it; the document stays in
-# that account (its link is printed at the end, to delete by hand). Each run goes through
+# Usage: scripts/selftest/typing/typed-word-docs.sh (--apps A,B | --all) [--runs N] [--dry-run]
+#   --apps A,B      the documents to type into, comma-separated (once each), from:
+#                     gdocs         Google Docs in Chrome
+#                     gdocssafari   Google Docs in Safari
+#                     wordweb       Word for the web in Chrome
+#   --all           the three documents above. Not together with --apps.
+#   --runs N        Dấu runs per document (default 3, at least 1)
+#   --dry-run       check the call and print the plan; nothing is built, opened or typed
+# Without --apps or --all the script prints the plan and exits 2, opening nothing.
+#
+# Each cell creates one new document in the account signed in in its browser (docs.new,
+# word.new) and every run of the cell types into it;
+# the document stays in that account (its link is printed at the end, to delete by hand). Each run goes through
 # scripts/selftest/typing/run.sh (its safety rules apply, the document is left empty). Both
 # input sources must be enabled already (N4). Text read back and the documents' links:
 # build/typed-word-docs/<time>/ (git-ignored).
 #
-# Exit status: 0 every Dấu cell gave the expected text; 1 a Dấu cell gave other text; 2, 3, 4
-# a cell did not run or stopped (run.sh codes: preparation failed, front/focus check, input
-# source), which ends the whole run; 5 a cell had no result (the text could not be read back),
-# the run went on. When there are several the order is 2, 3, 4, then 5, then 1. The control
-# (Apple Telex) is reported, and its wrong text does not change the status: Apple's Telex has
-# no D20. The summary block counts the Dấu cells apart: pass, wrong, no_result.
+# Dấu must be set to Telex (the keys are Telex): another typing method stops the run before
+# anything opens, exit 3.
+#
+# Exit status, run.sh's codes with the same meaning: 0 every Dấu cell gave the expected text; 1 a
+# Dấu cell gave other text; 2 a bad call, or a cell did not run (preparation failed); 3, 4 a cell
+# stopped (front/focus check or the typing method, input source); 6 a cell left something it
+# made (a document's text is not emptied, a window is open); each of 2, 3, 4 and 6 ends the whole
+# run; 5 a cell had no result (the text could not be read back), the run went on. When there are
+# several the order is 6, then 2, 3, 4, then 5, then 1. The control (Apple Telex) is reported,
+# and its wrong text does not change the status: Apple's Telex has no D20.
+# The summary block counts the Dấu cells apart: pass, wrong, no_result.
 set -uo pipefail
 ROOT="${0:A:h:h:h:h}"
 HERE="${0:A:h}"
 source "$ROOT/scripts/lib/log.sh"
+source "$ROOT/scripts/lib/args.sh"
+source "$HERE/typing-common.sh"
 
 APPLE_TELEX=com.apple.inputmethod.VietnameseIM.VietnameseTelex
 # ⌫ over the space then o / j / es / ej: D20 on the word before; onlinr⌫e: ⌫ inside a word.
@@ -35,17 +47,44 @@ EXPECT='Hôm nay mình học tiếng Việt với bạn, buổi học online r�
 # A human pace: words in one burst, a stop between words (run.sh, --word-pause).
 PACE=(--delay 80 --jitter 30 --word-pause 250)
 RUNS=3
+ALL=0 DRY_RUN=0
 typeset -a APPS
-while [[ $# -gt 0 ]]; do
-  case "$1" in
-    gdocs|gdocssafari|wordweb) APPS+=("$1"); shift ;;
-    --runs) RUNS="${2:?--runs cần số lượt}"; shift 2 ;;
-    -h|--help) log_usage "${0:A}"; exit 0 ;;
-    *) log_die 2 "Tham số không hợp lệ: $1" ;;
+while (( $# )); do
+  case $1 in
+    --apps)    arg_list APPS "$@"; shift 2 ;;
+    --all)     ALL=1; shift ;;
+    --runs)    arg_int "$@"; RUNS=$2; shift 2 ;;
+    --dry-run) DRY_RUN=1; shift ;;
+    -h|--help) arg_help ;;
+    gdocs|gdocssafari|wordweb) log_die 2 "Tên ô không còn là tham số vị trí: dùng --apps $1 (xem ${0:A} --help)" ;;
+    *)         arg_unknown "$1" ;;
   esac
 done
-(( ${#APPS} )) || APPS=(gdocs gdocssafari wordweb)
-[[ "$RUNS" =~ ^[1-9][0-9]*$ ]] || log_die 2 "--runs phải là số nguyên dương"
+(( ALL && ${#APPS} )) && arg_conflict --all --apps
+(( ALL )) && APPS=(gdocs gdocssafari wordweb)
+for app in "${APPS[@]}"; do
+  [[ $app == (gdocs|gdocssafari|wordweb) ]] || arg_missing "Ô không có trong $(basename $0): $app (chỉ gdocs, gdocssafari, wordweb)"
+  same=(${(M)APPS:#$app}); (( ${#same} == 1 )) || arg_missing "Ô $app có hai lần trong --apps"
+done
+(( RUNS >= 1 )) || arg_missing "--runs phải là số nguyên dương"
+if (( ! ${#APPS} )); then
+  log_step "Chưa chọn ô: dùng --apps A,B hoặc --all"
+  log_detail "mỗi ô tạo một tài liệu mới trong tài khoản đã đăng nhập trong trình duyệt (gdocs, gdocssafari, wordweb), gõ $RUNS lượt bằng Dấu rồi một lượt bằng Telex của Apple"
+  log_die 2 "Không mở app, không gõ (xem ${0:A} --help)"
+fi
+if (( DRY_RUN )); then
+  log_step "Chỉ kiểm lời gọi (--dry-run), không mở app, không gõ"
+  log_detail "ô: ${APPS[*]}; mỗi ô $RUNS lượt Dấu và một lượt Telex của Apple"
+  log_done "lời gọi hợp lệ"
+  exit 0
+fi
+# The keys are Telex: under another typing method every Dấu cell would read as wrong text.
+TYPING_METHOD="$(typing_method)"
+if [[ "$TYPING_METHOD" != telex ]]; then
+  log_error "Dừng: phím thử gõ theo Telex, mà Dấu đang đặt cách gõ $TYPING_METHOD; chưa mở app nào, không gõ."
+  log_hint "Đổi về Telex trong cài đặt của Dấu rồi chạy lại."
+  exit 3
+fi
 
 OUT="$ROOT/build/typed-word-docs/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$OUT"
@@ -55,8 +94,8 @@ cell() { # app run-label [run.sh options]
   local app="$1" label="$2"; shift 2
   local dir="$OUT/$app-$label" st
   log_step "$app · $label"
-  "$HERE/run.sh" "${PACE[@]}" --keys "$KEYS" --expect "$EXPECT" --save "$dir" \
-    --doc-file "$OUT/$app.url" "$@" "$app"
+  "$HERE/run.sh" "${PACE[@]}" --keys "$KEYS" --expect "$EXPECT" --out "$dir" \
+    --doc-file "$OUT/$app.url" "$@" --apps "$app"
   st=$?
   local verdict
   case $st in
@@ -65,6 +104,7 @@ cell() { # app run-label [run.sh options]
     5) verdict=none; SUMMARY+=("$app $label: không có kết quả (mã 5)") ;;
     2) verdict=none; STOP=2; SUMMARY+=("$app $label: không chạy được (mã 2, lỗi chuẩn bị)") ;;
     3|4) verdict=none; STOP=$st; SUMMARY+=("$app $label: dừng (mã $st)") ;;
+    6) verdict=none; STOP=6; SUMMARY+=("$app $label: chưa dọn xong thứ ô đã tạo (mã 6)") ;;
     *) verdict=none; STOP=$st; SUMMARY+=("$app $label: lỗi lạ (mã $st)") ;;
   esac
   # Apple's Telex has no "Thêm dấu cho từ đã gõ" (D20): its text is the control, not an

@@ -304,7 +304,7 @@ Câu hỏi: bộ gõ gửi chữ đánh dấu bằng `setMarkedText` với thu�
 
 Kết luận: không làm được ở Google Docs. Bản thử dưới đây cho thấy Google Docs gạch chân chữ đang soạn với mọi bộ thuộc tính đã thử, trên cả Chrome và Safari. Ở trang thường, cả hai trình duyệt cũng vẫn gạch chân với mọi bộ, trái với vài dự đoán từ đọc mã.
 
-**Bản thử (26/11/2026, máy M1 Pro, macOS 27.2.1, Chrome 157.0.8103.79, Safari 27.2).** Bản Debug có thêm mã thử trong `TimedClient.setMarkedText`, không giữ lại. Mã thử chọn bộ thuộc tính theo một khoá `defaults` toàn cục. Lệnh mỗi ô: `scripts/selftest/typing/run.sh --underline --shot --save <dir> --delay 80 --jitter 30 --word-pause 250 --keys 'Hoom nay minhf hojc tieengs Vieetj voiws banj'`, câu không có dấu cách cuối để từ cuối còn đang soạn lúc chụp. Mỗi ô một lượt cho mỗi bộ thuộc tính; kết quả đọc bằng mắt trên ảnh chụp.
+**Bản thử (26/11/2026, máy M1 Pro, macOS 27.2.1, Chrome 157.0.8103.79, Safari 27.2).** Bản Debug có thêm mã thử trong `TimedClient.setMarkedText`, không giữ lại. Mã thử chọn bộ thuộc tính theo một khoá `defaults` toàn cục. Lệnh mỗi ô: `scripts/selftest/typing/run.sh --underline --shot --out <dir> --delay 80 --jitter 30 --word-pause 250 --apps <app> --keys 'Hoom nay minhf hojc tieengs Vieetj voiws banj'`, câu không có dấu cách cuối để từ cuối còn đang soạn lúc chụp. Mỗi ô một lượt cho mỗi bộ thuộc tính; kết quả đọc bằng mắt trên ảnh chụp.
 
 | Bộ thuộc tính | Google Docs, Chrome | Google Docs, Safari | Trang thử, Chrome | Trang thử, Safari |
 |---|---|---|---|---|

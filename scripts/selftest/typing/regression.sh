@@ -9,12 +9,15 @@
 # document is left)
 #
 # Usage:
-#   scripts/selftest/typing/regression.sh [options]
-#   --apps "a b"      apps to type into, any app of run.sh (default: textedit safari chrome tiptap
-#                     vscodefile webstorm zed notes obsidian). A case whose apps column leaves an
-#                     app out, or whose keys use ↩ where run.sh refuses it, is skipped for it and
-#                     shown as such.
-#   --cases "id,id"   only these cases of regression-cases.tsv (default: all of them)
+#   scripts/selftest/typing/regression.sh (--apps A,B | --cases ID,ID | --all) [options]
+#   Without --apps, --cases or --all the script prints the plan (the cases and the apps --all would
+#   type into) and exits 2, opening nothing.
+#   --all             every case in the default apps (textedit safari chrome tiptap vscodefile
+#                     webstorm zed notes obsidian). Not together with --apps or --cases.
+#   --apps A,B        apps to type into, comma-separated, any app of run.sh (with --cases alone:
+#                     those of --all). A case whose apps column leaves an app out, or whose keys
+#                     use ↩ where run.sh refuses it, is skipped for it and shown as such.
+#   --cases ID,ID     only these cases of regression-cases.tsv (default: all of them)
 #   --runs N          runs of every case in every app (default 1)
 #   --delay MS --jitter MS --word-pause MS
 #                     pauses of the key sender (default 80, 30, 250: close to everyday typing)
@@ -23,12 +26,15 @@
 #   --source ID       control: type with this input source instead of Dấu (run.sh --source)
 #   --out DIR         evidence folder (default build/regression/<YYYYmmdd-HHMMSS>): environment.txt,
 #                     cells.tsv (start time and exit status of every cell) and, per cell,
-#                     <app>/<case>-<run>/ with run.sh's evidence (--save) and run.log
-#   --list            print the cases and the apps and send nothing
+#                     <app>/<case>-<run>/ with run.sh's evidence (--out) and run.log
+#   --dry-run         print the cases, the apps and the typing method and send nothing
 #
 # regression-cases.tsv: one case per line, columns separated by one TAB: id, apps (all or a comma
 # list of run.sh app names), keys (run.sh --keys), expect (run.sh --expect, \n for a new line),
 # what. Lines that start with # are comments.
+#
+# Every case is Telex: when Dấu is set to another typing method (and no --source) the suite stops
+# before anything opens, exit 3.
 #
 # Needs what run.sh needs (Accessibility, Dấu installed and enabled, Automation for Notes and
 # TextEdit, the apps). All cases of one app (every run) are typed before the next app, so an app
@@ -41,8 +47,8 @@
 # and 2 not run or interrupted: the whole suite stops.
 #
 # Exit status: 0 every cell passed; 1 a cell was wrong; 5 none wrong but some without a result;
-# 6 a cell left something it made (each named, left: in the summary); 2 not run (a bad call, or
-# run.sh could not run). The summary block (--- tóm tắt) has evidence, pass, wrong, no_result,
+# 6 a cell left something it made (each named, left: in the summary); 3 Dấu is not set to Telex,
+# nothing typed; 2 not run (a bad call, no target, or run.sh could not run). The summary block (--- tóm tắt) has evidence, pass, wrong, no_result,
 # level, the installed build and, per wrong cell, the run.sh line that runs it alone.
 set -uo pipefail
 
@@ -51,44 +57,49 @@ ROOT="${SELF:h:h:h:h}"
 HERE="$ROOT/scripts/selftest/typing"
 source "$ROOT/scripts/lib/log.sh"
 source "$ROOT/scripts/lib/wait.sh"
+source "$ROOT/scripts/lib/args.sh"
+source "$HERE/typing-common.sh"
 RUN="$HERE/run.sh"
 CASES_FILE="$HERE/regression-cases.tsv"
 DEFAULT_APPS=(textedit safari chrome tiptap vscodefile webstorm zed notes obsidian)
 # The apps run.sh accepts Return (↩) in, and its apps that take --busy.
 RETURN_APPS=(ghostty xterm vscodeterm vscodeswitch webstormterm safari chrome edge firefox vscode vscodefile cursor notes textedit mail sublime zed xcode obsidian tiptap webstorm)
 BUSY_APPS=(safari chrome edge firefox)
-SETTINGS_PLIST="$HOME/Library/Group Containers/M58DANM3ZP.com.codefastlabs.dau.shared/Library/Preferences/M58DANM3ZP.com.codefastlabs.dau.shared.plist"
+SETTINGS_PLIST=$TYPING_SETTINGS_PLIST
 WS_BUNDLE_ID=com.jetbrains.WebStorm
 
-APPS=(); CASES=(); RUNS=1; DELAY=80; JITTER=30; WORD_PAUSE=250; BUSY=""; SOURCE_ID=""; OUT=""; LIST=0
-while [[ $# -gt 0 ]]; do
-  case "$1" in
-    --apps) APPS=(${=${2:?--apps cần danh sách app}//,/ }); shift 2 ;;
-    --cases) CASES=(${(s:,:)${2:?--cases cần danh sách id}}); shift 2 ;;
-    --runs) RUNS="${2:?--runs cần số lượt}"; shift 2 ;;
-    --delay) DELAY="${2:?--delay cần số ms}"; shift 2 ;;
-    --jitter) JITTER="${2:?--jitter cần số ms}"; shift 2 ;;
-    --word-pause) WORD_PAUSE="${2:?--word-pause cần số ms}"; shift 2 ;;
-    --busy) BUSY="${2:?--busy cần MS:PERIOD}"; shift 2 ;;
-    --source) SOURCE_ID="${2:?--source cần ID nguồn}"; shift 2 ;;
-    --out) OUT="${2:?--out cần thư mục}"; shift 2 ;;
-    --list) LIST=1; shift ;;
-    -h|--help) log_usage "$SELF"; exit 0 ;;
-    *) log_die 2 "Tham số không hợp lệ: $1" ;;
+APPS=(); CASES=(); RUNS=1; DELAY=80; JITTER=30; WORD_PAUSE=250; BUSY=""; SOURCE_ID=""; OUT=""; DRY_RUN=0; ALL=0
+while (( $# )); do
+  case $1 in
+    --apps)       arg_list APPS "$@"; shift 2 ;;
+    --cases)      arg_list CASES "$@"; shift 2 ;;
+    --all)        ALL=1; shift ;;
+    --runs)       arg_int "$@"; RUNS=$2; shift 2 ;;
+    --delay)      arg_int "$@"; DELAY=$2; shift 2 ;;
+    --jitter)     arg_int "$@"; JITTER=$2; shift 2 ;;
+    --word-pause) arg_int "$@"; WORD_PAUSE=$2; shift 2 ;;
+    --busy)       arg_value "$@"; BUSY=$2; shift 2 ;;
+    --source)     arg_value "$@"; SOURCE_ID=$2; shift 2 ;;
+    --out)        arg_value "$@"; OUT=$2; shift 2 ;;
+    --dry-run)    DRY_RUN=1; shift ;;
+    --list)       log_die 2 "--list đã đổi thành --dry-run (xem $SELF --help)" ;;
+    -h|--help)    arg_help ;;
+    *)            arg_unknown "$1" ;;
   esac
 done
+(( ALL && ( ${#APPS} || ${#CASES} ) )) && arg_conflict --all "--apps hay --cases"
+TARGETED=$(( ALL || ${#APPS} || ${#CASES} ))
 (( ${#APPS} )) || APPS=($DEFAULT_APPS)
-[[ "$RUNS" =~ ^[1-9][0-9]*$ ]] || log_die 2 "--runs phải là số nguyên dương"
-for v in DELAY JITTER WORD_PAUSE; do [[ "${(P)v}" =~ ^[0-9]+$ ]] || log_die 2 "--${(L)v//_/-} phải là số nguyên ms"; done
-[[ -z "$BUSY" || "$BUSY" =~ ^[0-9]+:[0-9]+$ ]] || log_die 2 "--busy phải có dạng MS:PERIOD, ví dụ 300:1000"
+(( RUNS >= 1 )) || arg_missing "--runs phải là số nguyên dương"
+(( DELAY >= 1 )) || arg_missing "--delay ít nhất là 1 ms: phím gửi không cách nhau bị mất trước khi tới app (docs/internal/Compatibility.md 4.2)"
+[[ -z "$BUSY" || "$BUSY" =~ ^[0-9]+:[0-9]+$ ]] || arg_missing "--busy phải có dạng MS:PERIOD, ví dụ 300:1000"
 [[ -f "$CASES_FILE" ]] || log_die 2 "Không thấy $CASES_FILE"
 [[ -x "$RUN" ]] || log_die 2 "Không thấy $RUN"
 
-# The apps run.sh accepts, read from its argument parser, so a typo stops here and not mid-suite.
-KNOWN_APPS=(${(s:|:)"$(sed -n 's/^ *\([a-z|]*\)) APPS+=("\$1"); shift ;;$/\1/p' "$RUN")"})
-(( ${#KNOWN_APPS} )) || log_die 2 "Không đọc được danh sách app từ $RUN"
+# The apps run.sh accepts, from the list both scripts share, so a typo stops here and not mid-suite.
 for app in $APPS; do
-  (( ${KNOWN_APPS[(Ie)$app]} )) || log_die 2 "App không có trong run.sh: $app"
+  (( ${TYPING_APPS[(Ie)$app]} )) || arg_missing "App không có trong run.sh: $app"
+  same=(${(M)APPS:#$app}); (( ${#same} == 1 )) || arg_missing "App $app có hai lần trong --apps"
 done
 
 # Cases: parallel arrays, in file order.
@@ -102,6 +113,7 @@ while IFS=$'\t' read -r id apps keys expect what; do
 done < "$CASES_FILE"
 (( ${#CASE_ID} )) || log_die 2 "${CASES_FILE:t} không có ca nào"
 for c in $CASES; do
+  same=(${(M)CASES:#$c}); (( ${#same} == 1 )) || arg_missing "Ca \"$c\" có hai lần trong --cases"
   (( ${CASE_ID[(Ie)$c]} )) || log_die 2 "Không có ca \"$c\" trong ${CASES_FILE:t}"
 done
 SELECTED=()   # indexes into CASE_*
@@ -109,10 +121,28 @@ for (( i = 1; i <= ${#CASE_ID}; i++ )); do
   (( ${#CASES} == 0 || ${CASES[(Ie)${CASE_ID[i]}]} )) && SELECTED+=($i)
 done
 
-if (( LIST )); then
-  print -r -- "Ca (${CASES_FILE:t}):"
-  for i in $SELECTED; do printf '  %-16s %-8s %s\n' "${CASE_ID[i]}" "${CASE_APPS[i]}" "${CASE_WHAT[i]}"; done
-  print -r -- "App: ${APPS[*]}"
+print -r -- "Ca (${CASES_FILE:t}):"
+for i in $SELECTED; do printf '  %-16s %-8s %s\n' "${CASE_ID[i]}" "${CASE_APPS[i]}" "${CASE_WHAT[i]}"; done
+print -r -- "App: ${APPS[*]}"
+if (( ! DRY_RUN && ! TARGETED )); then
+  arg_missing "Chưa chọn đích: dùng --apps, --cases hoặc --all (trên đây là việc --all sẽ làm); không mở app, không gõ"
+fi
+
+# Every case is typed in Telex: under another typing method every cell would read as wrong text, so
+# the suite stops before anything opens. Another input source (--source) is not Dấu's method.
+TYPING_METHOD=""
+if [[ -z "$SOURCE_ID" ]]; then
+  TYPING_METHOD="$(typing_method)"
+  if [[ "$TYPING_METHOD" != telex ]]; then
+    log_error "Dừng: mọi ca gõ theo Telex, mà Dấu đang đặt cách gõ $TYPING_METHOD; chưa mở app nào, không gõ."
+    log_hint "Đổi về Telex trong cài đặt của Dấu rồi chạy lại."
+    log_facts "typing_method: $TYPING_METHOD" "exit: 3"
+    exit 3
+  fi
+fi
+if (( DRY_RUN )); then
+  log_detail "cách gõ của Dấu: ${TYPING_METHOD:-không áp dụng (--source)}"
+  log_done "chỉ liệt kê (--dry-run), không mở app, không gõ"
   exit 0
 fi
 
@@ -126,7 +156,7 @@ settings_text() { # the typing settings JSON of Dấu, decoded
   raw="$(plutil -extract settings raw -o - "$SETTINGS_PLIST" 2>/dev/null)" || { print -r -- "không đọc được khoá settings"; return; }
   print -r -- "$raw" | base64 -D 2>/dev/null || print -r -- "$raw"
 }
-settings_mtime() { stat -f '%Sm' -t '%Y-%m-%d %H:%M:%S' "$SETTINGS_PLIST" 2>/dev/null || print -r -- "không có file"; }
+settings_mtime() { typing_method_mtime; }
 app_bundle_id() {
   case "$1" in
     safari) print com.apple.Safari ;; chrome|tiptap|xterm|gdocs|wordweb) print com.google.Chrome ;;
@@ -158,6 +188,7 @@ write_environment() {
     print -r -- "repo: $(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null) · $([[ "$dirty" == 0 ]] && print sạch || print "có $dirty file đổi")"
     print -r -- "$versions"
     print -r -- "settings file mtime: $(settings_mtime)"
+    print -r -- "typing_method: ${TYPING_METHOD:-không áp dụng (--source)}"
     print -r -- "settings: $(settings_text)"
     print -r -- "options: apps=${APPS[*]} runs=$RUNS delay=$DELAY jitter=$JITTER word-pause=$WORD_PAUSE busy=${BUSY:-không} source=${SOURCE_ID:-Dấu}"
     for app in $APPS; do
@@ -182,7 +213,7 @@ ws_start() {
   (( WS_USED && ! WS_STARTED )) || return 0
   WS_STARTED=1
   if ws_running; then
-    log_detail "WebStorm đang chạy: giữ nguyên; thoát nó rồi chạy webstorm-cleanup.sh sau lượt này"
+    log_detail "WebStorm đang chạy: giữ nguyên; thoát nó rồi chạy webstorm-cleanup.sh --yes sau lượt này"
     return 0
   fi
   log_detail "mở WebStorm một lần cho mọi ô của nó"
@@ -198,12 +229,12 @@ ws_finish() {
   if (( WS_LAUNCHED )); then
     osascript -e "tell application id \"$WS_BUNDLE_ID\" to quit" >/dev/null 2>&1
     if wait_until -i 0.5 40 ws_gone; then
-      "$HERE/webstorm-cleanup.sh" || log_warn "webstorm-cleanup.sh báo lỗi: chạy lại tay sau khi xem thông báo"
+      "$HERE/webstorm-cleanup.sh" --yes || log_warn "webstorm-cleanup.sh báo lỗi: chạy lại tay sau khi xem thông báo"
     else
-      log_warn "WebStorm chưa thoát sau 40 giây (có thể đang hỏi xác nhận): thoát tay (không Force Quit), rồi chạy scripts/selftest/typing/webstorm-cleanup.sh"
+      log_warn "WebStorm chưa thoát sau 40 giây (có thể đang hỏi xác nhận): thoát tay (không Force Quit), rồi chạy scripts/selftest/typing/webstorm-cleanup.sh --yes"
     fi
   elif ws_running; then
-    log_warn "WebStorm vẫn chạy: thoát nó rồi chạy scripts/selftest/typing/webstorm-cleanup.sh"
+    log_warn "WebStorm vẫn chạy: thoát nó rồi chạy scripts/selftest/typing/webstorm-cleanup.sh --yes"
   fi
 }
 
@@ -259,7 +290,7 @@ rerun_command() { # index app
   local i=$1 cmd="scripts/selftest/typing/run.sh --delay $DELAY --jitter $JITTER --word-pause $WORD_PAUSE"
   [[ -n "$BUSY" ]] && cmd+=" --busy $BUSY"
   [[ -n "$SOURCE_ID" ]] && cmd+=" --source $SOURCE_ID"
-  cmd+=" --keys ${(qq)CASE_KEYS[i]} --expect ${(q+)CASE_EXPECT[i]} $2"
+  cmd+=" --keys ${(qq)CASE_KEYS[i]} --expect ${(q+)CASE_EXPECT[i]} --apps $2"
   print -r -- "$cmd"
 }
 
@@ -268,11 +299,11 @@ run_cell() { # index app run → sets CELL_RESULT: pass|wrong|none|stopped|notru
   local -a args
   dir="$OUT/$app/${CASE_ID[i]}-$n"
   mkdir -p "$dir"
-  args=(--delay "$DELAY" --jitter "$JITTER" --word-pause "$WORD_PAUSE" --save "$dir" --keys "${CASE_KEYS[i]}" --expect "${CASE_EXPECT[i]}")
+  args=(--delay "$DELAY" --jitter "$JITTER" --word-pause "$WORD_PAUSE" --out "$dir" --keys "${CASE_KEYS[i]}" --expect "${CASE_EXPECT[i]}")
   [[ -n "$BUSY" ]] && args+=(--busy "$BUSY")
   [[ -n "$SOURCE_ID" ]] && args+=(--source "$SOURCE_ID")
   CELL_START="$(date '+%H:%M:%S')"
-  "$RUN" "${args[@]}" "$app" > "$dir/run.log" 2>&1
+  "$RUN" "${args[@]}" --apps "$app" > "$dir/run.log" 2>&1
   st=$?
   CELL_EXIT=$st
   case $st in
@@ -386,7 +417,7 @@ print -r -- ""
 
 LEVEL="tích hợp trên app thật"
 [[ -z "$BUSY" ]] || LEVEL+=" · trang bận $BUSY"
-log_facts "evidence: $OUT" "pass: $PASS" "wrong: $WRONG" "no_result: $NO_RESULT" "skipped: $SKIPPED" \
+log_facts "typing_method: ${TYPING_METHOD:-không áp dụng (--source)}" "evidence: $OUT" "pass: $PASS" "wrong: $WRONG" "no_result: $NO_RESULT" "skipped: $SKIPPED" \
   ${LEFT_LINES[@]/#/left: } "level: $LEVEL" "${BUILD_LINE:-installed: không đọc được}" "environment: $OUT/environment.txt" "$WRONG_LINES[@]"
 if (( ! ${DAU_LOG_AGENT:-0} )); then
   for l in $WRONG_LINES; do log_detail "chạy lại ô sai: $l"; done

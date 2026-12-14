@@ -4,7 +4,9 @@
 # every app (KeyEventRecorder.swift), then checked event by event.
 # Side effects: builds, takes the screen
 #
-# Usage: scripts/selftest/typing/check-key-sender.sh
+# Usage: scripts/selftest/typing/check-key-sender.sh --yes
+#   --yes   run the check. Without it the script prints what it would do and exits 2: its keys go to
+#           the whole session, so the Mac must not be in use meanwhile.
 #
 # Checked: each key goes down and comes up before the next one goes down; every modifier is its own
 # flagsChanged press before its key and release after it, in reverse order; the key carries the
@@ -16,14 +18,27 @@
 # screen: the keys are posted to the whole session. Events: build/key-sender-check/events.tsv
 # (git-ignored).
 #
-# Exit status: 0 every check passed; 1 a check failed; 2 a tool did not build or the recorder
-# could not start.
+# Exit status: 0 every check passed; 1 a check failed; 2 a bad call (no --yes, an unknown flag),
+# a tool that did not build or a recorder that could not start.
 emulate -L zsh
 setopt err_return pipe_fail
 ROOT=${0:A:h:h:h:h}
 source $ROOT/scripts/lib/log.sh
+source $ROOT/scripts/lib/args.sh
 source $ROOT/scripts/lib/swift-tool.sh
-[[ ${1:-} == (-h|--help) ]] && { log_usage $0; exit 0; }
+YES=0
+while (( $# )); do
+  case $1 in
+    --yes)     YES=1; shift ;;
+    -h|--help) arg_help ;;
+    *)         arg_unknown $1 ;;
+  esac
+done
+if (( ! YES )); then
+  log_step "Sẽ gửi một chuỗi phím cố định tới cả phiên và ghi lại (người dùng máy không dùng được máy trong lúc chạy)"
+  log_detail "chưa gửi gì"
+  arg_missing "Cần --yes để chạy"
+fi
 
 HERE=$ROOT/scripts/selftest/typing
 SENDER=$(dau_swift_tool key-sender $HERE/KeySender.swift) || exit 2

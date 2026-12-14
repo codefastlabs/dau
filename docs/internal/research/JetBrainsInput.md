@@ -221,7 +221,7 @@ Terminal Reworked có hiện tượng gần giống: chữ gắn vào ⌫/Return
 - Dấu bản Debug của commit 2990a91, cộng ô `webstorm`, `webstormterm` mới của script.
 - Nhịp 80 ± 30 ms mỗi phím, nghỉ 250 ms sau mỗi từ. Một lượt mỗi ô.
 
-Lệnh: `scripts/selftest/typing/run.sh --delay 80 --jitter 30 --word-pause 250 --save DIR --shot webstorm webstormterm`. Thêm `--underline` cho gạch chân, `--source com.apple.inputmethod.VietnameseIM.VietnameseTelex` cho Telex của Apple. Chạy lại lệnh trên với `--save` để có log theo phím.
+Lệnh: `scripts/selftest/typing/run.sh --delay 80 --jitter 30 --word-pause 250 --out DIR --shot --apps webstorm,webstormterm`. Thêm `--underline` cho gạch chân, `--source com.apple.inputmethod.VietnameseIM.VietnameseTelex` cho Telex của Apple. Chạy lại lệnh trên với `--out` để có log theo phím.
 
 Chuỗi phím `windows carr tooi yeeu tieengs Vieetj, Sunrise `, đáp án "windows car tôi yêu tiếng Việt, Sunrise ".
 
