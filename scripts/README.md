@@ -12,14 +12,14 @@ Công cụ dòng lệnh để build, cài, kiểm và đo Dấu. Trang này dàn
 | `scripts/assets/` | sinh nguồn biểu tượng app (file Icon Composer chuẩn và bản phát triển) và xem thử bằng `ictool`, xuất ảnh xem trước GitHub, vẽ nền cửa sổ DMG, sinh ảnh template thanh menu |
 | `scripts/selftest/` | thử trên app thật (chiếm màn hình hoặc đổi nguồn đầu vào): gõ thử một câu (`typing/run.sh`) và chạy lại bộ ca hồi quy `typing/regression-cases.tsv` trên nhiều app bằng `typing/regression.sh` (mỗi ô một lần gọi `run.sh`); ma trận gõ khi app bận và lượt đo khi cả máy bận (`load/`), cửa sổ Cài đặt, App Group |
 | `scripts/check-l10n/` | kiểm String Catalog |
-| `scripts/check-comments/` | kiểm comment trong mã theo `docs/internal/CodeComments.md` (diff đã stage, `--all`, `--range A..B`, `--paths`); `comments.awk` là bộ phân tích, `history-phrases.txt` là danh sách cụm từ kể lịch sử; hook `.claude/hooks/check-comments.sh` chạy nó trước mỗi `git commit` |
-| `scripts/check-commit-msg/` | kiểm commit message: tiêu đề Conventional Commits tối đa 72 ký tự, dòng 2 trống, thân ngắn (`<file commit message>` cho hook `.githooks/commit-msg`, `--range A..B` để kiểm một khoảng commit) |
+| `scripts/check-comments/` | kiểm comment trong mã theo `docs/internal/CodeComments.md` (diff đã stage, `--all`, `--range A..B`, `--paths A,B`, `--worktree`); `comments.awk` là bộ phân tích, `history-phrases.txt` là danh sách cụm từ kể lịch sử; hook `.claude/hooks/check-comments.sh` chạy nó trước mỗi `git commit` |
+| `scripts/check-commit-msg/` | kiểm commit message: tiêu đề Conventional Commits tối đa 72 ký tự, dòng 2 trống, thân ngắn (`--file FILE` cho hook `.githooks/commit-msg`, `--range A..B` để kiểm một khoảng commit) |
 | `scripts/tests/` | test offline của script, thư viện và công cụ Swift trong `scripts/` (mục "Test offline của script"; tác dụng phụ `none` hoặc `builds`) |
 | `scripts/lib/` | công cụ dùng chung giữa các script (đọc và sửa appcast `appcast.sh`, hợp nhất SHA-256 của DMG vào `checksums.json` bằng `checksums.sh`, kiểm chữ ký Ed25519 của bản cập nhật bằng công cụ `EdSignature.swift`, danh sách đường dẫn sản phẩm `product-paths.sh` cho `pending.sh` và `check-measurements.sh`, các hàm kiểm ca dùng chung cho test offline `test.sh`; tác dụng phụ `none`) |
 | `.githooks/` | hook git của repo, ngoài `scripts/`: `commit-msg` chạy `scripts/check-commit-msg/check.sh` trên commit message (chặn khi lỗi, in cảnh báo); `pre-push` build `site/` trước khi đẩy commit có chạm thư mục đó; bật bằng `git config core.hooksPath .githooks`, `scripts/dev/doctor.sh` kiểm việc bật này |
 | `scripts/research/` | công cụ cho tài liệu nghiên cứu: trích dữ liệu từ dự án khác (chỉ đọc file, không chạy mã của họ), so Dấu với bộ gõ có sẵn của macOS bằng cách gõ thật (`compare-ims/`, `terminal-underline/`, `terminal-unseen-keys/`), ghi thứ tự trang nhận chữ ở các phím đầu của Safari vừa mở (`safari-first-keys/`), đo cách macOS nhớ nguồn đầu vào theo ô nhập (`input-source-memory/`) |
 | `scripts/design/` | chụp canvas thiết kế thành bản trong repo (`docs/canvas/`) |
-| `scripts/release/` | dựng bản phát hành: archive, ký Developer ID và notarize, DMG, appcast, ghi chú bản phát hành (`notes/<phiên bản>.md` do người phát hành viết, `compose-notes.sh` ghép chúng với `release-notes-template.md` thành ghi chú GitHub và văn bản hộp thoại cập nhật Sparkle); kiểm bản build (`docs/internal/Releasing.md`). `build-release.sh` dựng một bản beta, chạy được không cần chứng chỉ (chế độ không ký); `promote-release.sh` biến beta cuối thành bản chính thức bằng cách sao tài sản của nó, không dựng lại; `publish.sh` công bố một bản đã dựng (công bố bản nháp, chép appcast và `checksums.json` vào `site/`, commit, đẩy, chờ Vercel, kiểm trang (appcast và mục "Đo được"), cập nhật cask; `--dry-run` chỉ nói sẽ làm gì); `check-release-gate.sh` (commit trong `origin/main`, workflow Test đã đạt) và `check-appcast.sh` (appcast nền có beta mới nhất; thẻ kênh beta; appcast quảng bá) chặn bản ký sai điều kiện; `check-site-appcast.sh` so appcast mà `dau.codefastlabs.com` đang phục vụ với `site/appcast.xml` của một commit (từng byte) và kiểm header `Cache-Control` cùng việc `docs/Overview.md` nêu bản mới nhất của appcast, chạy sau mỗi lần Vercel triển khai; `layout-dmg.sh` mở Finder nên chỉ chạy trên CI; `check-measurements.sh` (tác dụng phụ `none`: chỉ đọc git) kiểm số đo trong `site/src/data/measurements.json` mang tag của bản phát hành và đo trên đúng mã được tag (không có thay đổi sản phẩm từ commit đã đo tới commit được tag), chạy trong cổng của `build-release.sh` và trước khi commit số đo; `record-measurements.sh` (tác dụng phụ `writes repo files`) ghi số đo của một lần chạy `selftest/load/heavy.sh` vào `heavyLoad` của file đó và từ chối khi lần chạy phá D42, `heavy.sh --record TAG` gọi nó; `pending.sh` báo `main` lệch tag gần nhất bao nhiêu thay đổi sản phẩm và beta đã tới hạn chưa |
+| `scripts/release/` | dựng bản phát hành: archive, ký Developer ID và notarize, DMG, appcast, ghi chú bản phát hành (`notes/<phiên bản>.md` do người phát hành viết, `compose-notes.sh` ghép chúng với `release-notes-template.md` thành ghi chú GitHub và văn bản hộp thoại cập nhật Sparkle); kiểm bản build (`docs/internal/Releasing.md`). `build-release.sh` dựng một bản beta, chạy được không cần chứng chỉ (chế độ không ký); `promote-release.sh` biến beta cuối thành bản chính thức bằng cách sao tài sản của nó, không dựng lại; `publish.sh` công bố một bản đã dựng (công bố bản nháp, chép appcast và `checksums.json` vào `site/`, commit, đẩy, chờ Vercel, kiểm trang (appcast và mục "Đo được"), cập nhật cask; `--dry-run` chỉ nói sẽ làm gì); `check-release-gate.sh` (commit trong `origin/main`, workflow Test đã đạt) và `check-appcast.sh` (appcast nền có beta mới nhất; thẻ kênh beta; appcast quảng bá) chặn bản ký sai điều kiện; `check-site-appcast.sh` so appcast mà `dau.codefastlabs.com` đang phục vụ với `site/appcast.xml` của một commit (từng byte) và kiểm header `Cache-Control` cùng việc `docs/Overview.md` nêu bản mới nhất của appcast, chạy sau mỗi lần Vercel triển khai; `layout-dmg.sh` mở Finder nên chỉ chạy trên CI; `check-measurements.sh` (tác dụng phụ `none`: chỉ đọc git) kiểm số đo trong `site/src/data/measurements.json` mang tag của bản phát hành và đo trên đúng mã được tag (không có thay đổi sản phẩm từ commit đã đo tới commit được tag), chạy trong cổng của `build-release.sh` và trước khi commit số đo; `record-measurements.sh` (tác dụng phụ `writes repo files`) ghi số đo của một lần chạy `selftest/load/heavy.sh` vào `heavyLoad` của file đó và từ chối khi lần chạy phá D42, `heavy.sh --record --tag TAG` gọi nó; `pending.sh` báo `main` lệch tag gần nhất bao nhiêu thay đổi sản phẩm và beta đã tới hạn chưa |
 
 ## Đầu mỗi script
 
@@ -30,6 +30,40 @@ Mỗi script tự mô tả ở phần đầu file; không có bảng liệt kê 
 - `# Side effects:`: ngay sau dòng chú thích đầu, dùng đúng các từ trong bảng "Tác dụng phụ" dưới đây.
 
 File `.swift` trong `scripts/` là công cụ do một script `.sh` biên dịch và chạy; nó hưởng tác dụng phụ của script gọi nó. File `.py` trong `scripts/research/external-tests/` (mục "Ngôn ngữ") cũng vậy: `compare.sh` và `extract.sh` gọi chúng. Script gọi một script khác hưởng mọi tác dụng phụ của script đó với đối số nó truyền. Tìm script gọi một công cụ: `grep -rn <tên file> scripts`. Tên file `.swift` viết PascalCase như mọi mã Swift của repo (`InputSource.swift`); tên công cụ biên dịch ra là một lệnh nên viết chữ thường nối gạch như script (`dau_swift_tool input-source …` ra `build/tools/input-source`).
+
+## Tham số
+
+Mọi script nhận tham số theo cùng một cách, để người và agent đoán được cách gọi mà không phải đọc mã, và để một lần gọi sai không bao giờ thành một lần chạy thật.
+
+- **Đọc tham số bằng `scripts/lib/args.sh`.** Script đọc hết mọi tham số trong một vòng `while (( $# ))`, không chỉ `$1`. `-h` và `--help` in phần đầu file rồi thoát 0. Tham số lạ, cờ thiếu giá trị, giá trị là một cờ khác (bắt đầu bằng `--`) và hai cờ không đi cùng nhau đều dừng với mã 2 và một câu báo chỉ tới `--help`. Không dùng `${2:?}`: zsh thoát 1, mà ở script đo mã 1 nghĩa là chữ sai.
+- **Chỉ có cờ dài, không có tham số vị trí.** Giá trị đặt sau dấu cách (`--runs 3`, không viết `--runs=3`). Danh sách ngăn bằng dấu phẩy (`--apps safari,notes`). Một cờ lặp lại được khi mỗi giá trị là một mục riêng có thể chứa dấu phẩy, như chuỗi phím.
+- **Một khái niệm một tên.** Cờ ở bảng dưới mang đúng một nghĩa ở mọi script. Khái niệm mới mà nhiều script cần thì thêm một hàng vào bảng trước khi dùng.
+- **Script nhiều chế độ chọn chế độ bằng cờ loại trừ nhau** (`compose-notes.sh --check`, `--markdown`, `--html`). Script kiểm việc loại trừ bằng `arg_conflict`; cờ chỉ thuộc một chế độ mà đi với chế độ khác cũng là gọi sai.
+- **Chạy không tham số thì không làm phiền ai.** Script có tác dụng phụ ngoài `none`, `builds`, `writes repo files` và `network` thì khi chạy không chỉ rõ đích chỉ in việc sẽ làm, như `--dry-run`, rồi thoát 2. Đích là cờ chọn đích (`--apps`, `--cases`, `--tag`) hoặc `--all`; script chỉ có một việc để làm nhận `--yes`. Ngoại lệ: `dev/install-app.sh` chạy không tham số là lần cài bản Release hằng ngày (`CONTRIBUTING.md`).
+- **Không có đầu vào ẩn đổi đích của lần chạy.** Biến môi trường làm đổi hành vi ghi ở đầu file. Đích (tag, app, thư mục) chỉ đến từ tham số, không lấy mặc định từ biến của CI như `GITHUB_REF_NAME`.
+- **Đường dẫn tương đối tính từ thư mục đang đứng**, như mọi lệnh khác.
+
+| Cờ | Nghĩa |
+|---|---|
+| `--all` | đích là mọi app, mọi ca hay mọi ô của script; đầu file ghi rõ khi `--all` chỉ là một bộ mặc định (`selftest/typing/run.sh --all` là bốn app không cần đăng nhập và không phải chạy một mình) |
+| `--app PATH` | bản `.app` mà script kiểm, thay cho bản build của cây làm việc |
+| `--apps A,B` | app để gõ thử, theo tên mà `selftest/typing/run.sh --help` liệt kê |
+| `--build-dir DIR` | thư mục của một bản build đã xong |
+| `--cases A,B` | ca hay ô theo mã của script (mẫu glob được ở script ghi rõ) |
+| `--commit SHA` | commit mà script kiểm hay ghi |
+| `--delay MS` | nhịp giữa hai phím, mili giây |
+| `--dry-run` | in việc sẽ làm, không làm gì ngoài đọc |
+| `--file FILE` | file văn bản mà script kiểm, như một commit message |
+| `--input PATH` | file hay thư mục dữ liệu mà script đọc thay cho nguồn mặc định |
+| `--keys KEYS`, `--expect TEXT` | chuỗi phím gõ thử và chữ đáp án |
+| `--out PATH` | thư mục hay file mà script ghi kết quả vào |
+| `--ref REF` | commit, nhánh hay tag git để đọc |
+| `--runs N` | số lượt lặp |
+| `--source ID` | nguồn đầu vào: `dau`, `apple` (Telex của Apple) hoặc một ID nguồn đầu vào; đầu file ghi các giá trị script nhận |
+| `--tag vX.Y.Z[-beta.N]` | tag phát hành |
+| `--yes` | xác nhận việc làm phiền người dùng hay xoá dữ liệu của script chỉ có một việc |
+
+Cờ riêng của một script (như `install-app.sh --debug`) ghi ở đầu file của nó.
 
 ## Tác dụng phụ
 
@@ -47,8 +81,9 @@ File `.swift` trong `scripts/` là công cụ do một script `.sh` biên dịch
 | `deletes data` | xoá hoặc chuyển vào Thùng rác dữ liệu, bộ cài của Dấu |
 | `network` | gọi tới máy chủ ngoài (tải một trang, một file) và không đổi gì ở đó; chỉ ghi file tạm |
 | `changes GitHub` | tạo hoặc đổi thứ trên GitHub (bản nháp phát hành) bằng tài khoản đang đăng nhập `gh` |
+| `changes online accounts` | tạo hoặc đổi tài liệu trong tài khoản trực tuyến đang đăng nhập ngoài GitHub (Google Docs, Word trên web, Notion, ghi chú đồng bộ iCloud) |
 
-Hook `.claude/hooks/guard-scripts.sh` canh các script có tác dụng phụ làm phiền người đang dùng máy (mọi từ ngoài `none`, `builds`, `writes repo files`), theo bảng ghi rõ trong hook (script nào, với đối số nào): subagent gọi thì bị chặn; agent điều phối chạy được. Claude Code có hỏi người bảo trì trước hay không là do chế độ quyền của nó (`CLAUDE.md`, mục "Điều phối"). Hook không đọc dòng `# Side effects:`: đổi tác dụng phụ của một script thì sửa cả bảng ấy.
+Hook `.claude/hooks/guard-scripts.sh` canh các script có tác dụng phụ làm phiền người đang dùng máy hay đổi thứ ở ngoài máy (mọi từ ngoài `none`, `builds`, `writes repo files`, `network`), theo bảng ghi rõ trong hook (script nào, với đối số nào): subagent gọi thì bị chặn; agent điều phối chạy được. Claude Code có hỏi người bảo trì trước hay không là do chế độ quyền của nó (`CLAUDE.md`, mục "Điều phối"). Hook không đọc dòng `# Side effects:`: đổi tác dụng phụ của một script thì sửa cả bảng ấy.
 
 ## Ngôn ngữ
 
@@ -103,7 +138,7 @@ Mọi script in ra terminal bằng tiếng Việt, qua các hàm của `scripts/
 | `log_die` | `✗` | stderr | lỗi rồi thoát (mã mặc định 1) |
 | `log_done` | `==>` | stdout | dòng cuối của script chạy xong, kèm thời gian từ lúc bắt đầu |
 
-- Mã thoát: 0 đạt; 1 lỗi hoặc kiểm không đạt; 2 gọi sai (tham số lạ, hai cờ không đi cùng nhau). Script có mã riêng thì ghi ở đầu file. Script đo độ đúng khi gõ (`selftest/typing/run.sh` và các script gọi nó) giữ mỗi mã một nghĩa: 1 là đọc lại được chữ mà chữ khác đáp án, 2 là không chạy được (lỗi chuẩn bị hay gọi sai), 3 và 4 là lượt chạy dừng (kiểm tra trước khi gõ, nguồn đầu vào), 5 là không có kết quả (không đọc lại được chữ), 6 là lượt chạy chưa dọn xong thứ nó đã tạo (tài liệu, ghi chú, app nó mở, tiến trình gửi phím). Mã 6 thắng mọi mã khác và đi kèm tên từng thứ còn sót. Riêng hook `.claude/hooks/guard-scripts.sh` thoát 2 để chặn lệnh, theo quy ước hook của Claude Code.
+- Mã thoát: 0 đạt; 1 lỗi hoặc kiểm không đạt; 2 gọi sai (tham số lạ, hai cờ không đi cùng nhau). Script có mã riêng thì ghi ở đầu file. Script đo độ đúng khi gõ (`selftest/typing/run.sh` và các script gọi nó) giữ mỗi mã một nghĩa: 1 là đọc lại được chữ mà chữ khác đáp án, 2 là không chạy được (lỗi chuẩn bị hay gọi sai), 3 và 4 là lượt chạy dừng (kiểm tra trước khi gõ, nguồn đầu vào), 5 là không có kết quả (không đọc lại được chữ), 6 là lượt chạy chưa dọn xong thứ nó đã tạo (tài liệu, ghi chú, app nó mở, tiến trình gửi phím). Mã 6 thắng mọi mã khác và đi kèm tên từng thứ còn sót. Khi các ô của một lần chạy cho nhiều mã, script trả mã theo thứ tự 6, rồi 2, 3 hay 4, rồi 1, rồi 5. Riêng hook `.claude/hooks/guard-scripts.sh` thoát 2 để chặn lệnh, theo quy ước hook của Claude Code.
 - Màu chỉ có khi luồng đó là terminal; `NO_COLOR=1` tắt màu. Ghi ra file thì còn dấu, không có mã màu, nên vẫn grep được.
 - Tên kỹ thuật (đường dẫn, lệnh, cờ, khoá, bundle ID, số D/N) giữ nguyên trong câu tiếng Việt.
 - Không đi qua `log.sh`: dữ liệu cho máy đọc hay để so (TSV, JSON, bảng số, các dòng in theo cột); đầu ra của công cụ Swift mà script đọc lại; đầu ra của lệnh khác (`xcodebuild`, `git`, `codesign`).

@@ -13,7 +13,7 @@ You are the auditor of Dấu. **Do not edit any file.** Use Bash only to read, g
 
 Working rules:
 - If you find anything that contradicts `Decisions.md`, including in the assigned request: stop and report back, do not decide on your own.
-- Run only scripts whose side effects are `none`, `builds` or `writes repo files`. The `# Side effects:` line at the top of a script states its side effects, and the general rule is in `CLAUDE.md`, section "Điều phối" (Orchestration). The hook `.claude/hooks/guard-scripts.sh` blocks the rest when a subagent calls them. If another script needs to run, record it in section 4 so the orchestrating agent runs it.
+- Run only scripts whose side effects are `none`, `builds`, `writes repo files` or `network`. The `# Side effects:` line at the top of a script states its side effects, and the general rule is in `CLAUDE.md`, section "Điều phối" (Orchestration). The hook `.claude/hooks/guard-scripts.sh` blocks the rest when a subagent calls them. If another script needs to run, record it in section 4 so the orchestrating agent runs it.
 - Commit (if assigned) with `git commit --only <paths>`, so you do not pick up files others have staged.
 
 ## Checklist
