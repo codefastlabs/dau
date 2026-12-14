@@ -83,7 +83,7 @@ Số đo lấy bằng `getComputedStyle` trong trình duyệt của app Claude, 
 
 - **Mục nền đen xen kẽ:** nền của Dấu là Giấy và màu nhấn là Mực (D25 (Nhận diện)). Trang Dấu chỉ có giao diện sáng như trang của Apple (D45), nhưng mục nền đen không thuộc bảng màu của Dấu.
 - **Ảnh thiết bị cỡ lớn, video, ảnh chụp ứng dụng:** trang Dấu không dùng ảnh chụp app mà vẽ hình minh hoạ bằng HTML, CSS và SVG (`Website.md`).
-- **Dải thẻ cuộn ngang:** dải giấu phần lớn thẻ ngoài màn hình và cần JS cho nút trước, sau. Mục Tính năng của Dấu chỉ có bốn thẻ, vừa một lưới hai cột.
+- **Dải thẻ cuộn ngang:** dải giấu phần lớn thẻ ngoài màn hình và cần JS cho nút trước, sau. Mục Một ngày cùng Dấu có bốn thẻ nên dùng lưới hai cột; mục Ứng dụng Dấu và Bắt đầu, mỗi trang là một cửa sổ app lớn, dùng dải vuốt ngang ([`docs/internal/Website.md`](../Website.md)).
 - **Phông SF Pro:** giấy phép của Apple chỉ cho dùng SF Pro để làm mockup giao diện (`Brand.md`, mục "Chữ"). Trang Dấu dùng Be Vietnam Pro.
 - **Logo và nhận diện của Apple:** nút tải không dùng logo Apple (`Website.md`). Trang Dấu học cách dựng, không chép hình hay chữ.
 

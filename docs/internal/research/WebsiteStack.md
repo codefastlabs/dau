@@ -108,7 +108,7 @@ Trang hydrate cả trang (chưa có nút tải thật) đạt hiệu năng 100 v
 
 ### Mã mục
 
-Mã mục viết bằng tiếng Anh và giống nhau ở hai bản, để liên kết từ app và từ tài liệu dùng chung một mã: `#why`, `#features`, `#typing-table`, `#privacy`, `#measured`, `#faq`, `#download`, `#contribute`. Theo issue #8516 (mở), liên kết dạng `/#section` bị prerender dò như một trang riêng. Liên kết trong trang vì vậy viết `#section`, còn liên kết từ app viết đường dẫn đầy đủ và không đi qua prerender.
+Mã mục viết bằng tiếng Anh và giống nhau ở hai bản, để liên kết từ app và từ tài liệu dùng chung một mã: `#day`, `#app`, `#privacy`, `#start`, `#download`, `#typing-table`, `#why`, `#measured`, `#faq`, `#contribute`. Theo issue #8516 (mở), liên kết dạng `/#section` bị prerender dò như một trang riêng. Liên kết trong trang vì vậy viết `#section`, còn liên kết từ app viết đường dẫn đầy đủ và không đi qua prerender.
 
 ### Thẻ trong `<head>`
 
