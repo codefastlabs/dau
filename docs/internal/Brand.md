@@ -1,6 +1,6 @@
 # Nhận diện thương hiệu
 
-Tài liệu này ghi biểu tượng, logo chữ, màu, phông và các file nhận diện cần xuất cho app, bộ gõ, website và ảnh chia sẻ. Quyết định gốc về tên là D24 (Tên và định danh), về nhận diện là D25 (Nhận diện); tài liệu này chỉ ghi chi tiết.
+Tài liệu này ghi biểu tượng, logo chữ, màu, phông và các file nhận diện cần xuất cho app, bộ gõ, website và ảnh chia sẻ, cùng cách chụp ảnh cửa sổ app. Quyết định gốc về tên là D24 (Tên và định danh), về nhận diện là D25 (Nhận diện); tài liệu này chỉ ghi chi tiết.
 
 ## Hiện trạng
 
@@ -89,3 +89,11 @@ App dùng màu và phông của hệ thống (D9). Bảng màu này dành cho bi
 
 ## Thẻ cho website
 Website dùng các thẻ `<title>Dấu – Bộ gõ tiếng Việt cho macOS</title>`, `meta description`, `og:title`, `og:description`, `og:image`, `og:locale=vi_VN` và `twitter:card=summary_large_image`. Mô tả và tiêu đề không chứa lời hứa chưa kiểm chứng (N5 (Chỉ hứa điều đã kiểm chứng)).
+
+## Ảnh chụp cửa sổ app
+Ảnh chụp một cửa sổ có hay không có bóng đổ của macOS tuỳ nơi dùng ảnh. Bóng đổ là viền trong suốt mờ dần quanh cửa sổ. Ảnh có bóng khi chụp bằng ⌘⇧4 rồi Space hay bằng `screencapture -l`, và mất bóng khi thêm cờ `-o`.
+
+- Ảnh đứng một mình cho người xem giữ bóng đổ. Đó là ảnh trong bài viết, bài trên mạng xã hội, README, ghi chú phát hành hay tin nhắn. Có bóng thì cửa sổ trông như trên màn hình thật và có mép rõ trên cả nền sáng lẫn nền tối.
+- Ảnh đưa lên trang web không có bóng đổ. Trang tự vẽ bóng cho mọi ảnh cửa sổ app (`AppImageView`), và kích thước từng ảnh ghi sẵn trong `site/src/data/app-images.ts`. Ảnh có sẵn bóng sẽ thành hai lớp bóng chồng nhau và hiện sai cỡ.
+- Ảnh làm dữ liệu cho script không có bóng đổ. Script dùng ảnh để đổi toạ độ, đọc màu điểm ảnh hay so giữa các lần chạy, mà bóng làm lệch toạ độ và đổi theo trạng thái của cửa sổ. `scripts/selftest/settings-window/run.sh` chụp theo cách này.
+- `scripts/selftest/typing/run.sh --shot` giữ bóng đổ, vì ảnh của nó để người xem app vẽ chữ đang soạn ra sao.
