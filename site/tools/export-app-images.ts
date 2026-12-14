@@ -167,12 +167,15 @@ function catalogEntries(): Entry[] {
 
 /**
  * Text no catalog entry matches exactly: macOS system text (docs/internal/research/InputMethodInstall.md,
- * section 2), the pieces of sentences the artboards split around a styled key (the English is the
+ * section 2.1), the pieces of sentences the artboards split around a styled key (the English is the
  * matching catalog key cut at the same place), and artboard wording that differs from the app's.
  */
 const overrides: Record<string, string> = {
   "Cho phép “Dấu” bật “Dấu”?": "Allow “Dấu” to enable “Dấu”?",
   "Cho phép": "Allow",
+  "Không cho phép": "Don’t Allow",
+  "Nhà phát triển của nguồn đầu vào sẽ có thể truy cập mọi thứ bạn nhập với nguồn đầu vào này. Dữ liệu này có thể bao gồm thông tin nhạy cảm như số thẻ tín dụng hoặc địa chỉ nhà của bạn.":
+    "The developer of the input source will be able to access anything you type with this input source. This could include sensitive information such as your credit card number or home address.",
   "Tìm trong cài đặt": "Search",
   "Th 2 8:00": "Mon 8:00",
   "System Settings sẽ đóng rồi mở lại và hỏi bạn có cho Dấu bật không. Bấm":

@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import { AppIcon } from "#components/AppIcon";
 
 /**
- * Pieces of the drawn macOS dialog in the FAQ. Text that
- * macOS has not been seen to show is a grey bar, never invented wording (N5).
+ * Pieces of the drawn macOS dialog in the FAQ. Its text is macOS's own, from
+ * docs/internal/research/InputMethodInstall.md section 2.1.
  *
  * A drawing is sized in design units. The element that holds the drawing defines `--u` (one design
  * unit as a length), so every drawing scales as one piece; hairlines and the highlight ring stay
@@ -85,17 +85,19 @@ export function MacButton({
   highlighted = false,
   height = 21,
   fontSize = 10.5,
+  paddingX = 0,
 }: {
   children?: ReactNode;
   primary?: boolean;
   highlighted?: boolean;
   height?: number;
   fontSize?: number;
+  paddingX?: number;
 }) {
   return (
     <span
       className={`box-border flex w-full items-center justify-center rounded-full font-medium whitespace-nowrap ${primary ? "bg-system-blue text-snow" : "bg-hairline/7 text-charcoal"} ${highlighted ? "mac-highlight" : ""}`}
-      style={{ height: u(height), fontSize: u(fontSize) }}
+      style={{ height: u(height), fontSize: u(fontSize), paddingInline: u(paddingX) }}
     >
       {children}
     </span>

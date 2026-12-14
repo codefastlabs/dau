@@ -181,7 +181,7 @@ export const en = {
       {
         title: "Click Allow",
         text: "The warning is the same sentence macOS shows for every input method. Dấu’s input method has no permission to go online, so what you type never leaves your Mac.",
-        alt: "The macOS dialog “Allow “Dấu” to enable “Dấu”?” with the blue Allow button on the right.",
+        alt: "The macOS dialog “Allow “Dấu” to enable “Dấu”?” with the buttons Don’t Allow and Allow.",
       },
       {
         title: "Dấu says it’s on",
@@ -323,6 +323,9 @@ export const en = {
       dialogLabel:
         "Illustration: the Allow “Dấu” to enable “Dấu”? dialog with the Allow button highlighted",
       dialogTitle: "Allow “Dấu” to enable “Dấu”?",
+      dialogBody:
+        "The developer of the input source will be able to access anything you type with this input source. This could include sensitive information such as your credit card number or home address.",
+      dialogDeny: "Don’t Allow",
       dialogAllow: "Allow",
     },
     builtIn: {

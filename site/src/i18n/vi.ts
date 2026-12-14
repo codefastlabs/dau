@@ -181,7 +181,7 @@ export const vi = {
       {
         title: "Bấm Cho phép",
         text: "Lời cảnh báo là câu chung macOS hiện cho mọi bộ gõ. Riêng bộ gõ Dấu không có quyền vào Internet, nên chữ bạn gõ không ra khỏi máy.",
-        alt: "Hộp thoại “Cho phép “Dấu” bật “Dấu”?” của macOS, nút Cho phép màu xanh ở bên phải.",
+        alt: "Hộp thoại “Cho phép “Dấu” bật “Dấu”?” của macOS với hai nút Không cho phép và Cho phép.",
       },
       {
         title: "Dấu báo đã bật",
@@ -321,6 +321,9 @@ export const vi = {
       a: "Không, Dấu không cần quyền Trợ năng (Accessibility). Lần đầu bật Dấu, macOS có thể hỏi “Cho phép “Dấu” bật “Dấu”?” (Allow “Dấu” to enable “Dấu”?), vì bộ gõ nào cũng nhận mọi phím bạn gõ. Khi đó bạn bấm **Cho phép** (Allow).",
       dialogLabel: "Minh hoạ: hộp thoại Cho phép “Dấu” bật “Dấu”? với nút Cho phép được tô sáng",
       dialogTitle: "Cho phép “Dấu” bật “Dấu”?",
+      dialogBody:
+        "Nhà phát triển của nguồn đầu vào sẽ có thể truy cập mọi thứ bạn nhập với nguồn đầu vào này. Dữ liệu này có thể bao gồm thông tin nhạy cảm như số thẻ tín dụng hoặc địa chỉ nhà của bạn.",
+      dialogDeny: "Không cho phép",
       dialogAllow: "Cho phép",
     },
     builtIn: {

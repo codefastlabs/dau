@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { MacAlert, MacBar, MacButton, MacIcon, MacStage, u } from "#components/MacMock";
+import { MacAlert, MacButton, MacIcon, MacStage, u } from "#components/MacMock";
 import { Section, SectionHeading } from "#components/SectionHeading";
 import { typingExample } from "#data/examples";
 import { verifiedApps, verifiedMacOS } from "#data/site-data";
@@ -40,7 +40,7 @@ function Question({
   );
 }
 
-/** The drawn "Allow “Dấu” to enable “Dấu”?" dialog; its body lines and the other button are bars. */
+/** The drawn "Allow “Dấu” to enable “Dấu”?" dialog with macOS's own body text and buttons. */
 function PermissionDialog({ messages }: { messages: SectionProps["messages"]["faq"] }) {
   const t = messages.permissions;
   return (
@@ -50,17 +50,21 @@ function PermissionDialog({ messages }: { messages: SectionProps["messages"]["fa
         title={t.dialogTitle}
         titleFontSize={13}
         titleLineHeight={17}
-        width={250}
+        width={260}
         gap={7}
-        padding={{ top: 16, x: 16, bottom: 14 }}
+        padding={{ top: 16, x: 14, bottom: 14 }}
       >
-        <MacBar width={196} />
-        <MacBar width={150} marginBottom={8} />
+        <span
+          className="mb-2 text-center text-[#1d1d1f]"
+          style={{ fontSize: u(11), lineHeight: u(14) }}
+        >
+          {t.dialogBody}
+        </span>
         <div className="flex w-full" style={{ gap: u(8) }}>
-          <MacButton height={26}>
-            <MacBar width={54} dark />
+          <MacButton height={26} fontSize={11} paddingX={10}>
+            {t.dialogDeny}
           </MacButton>
-          <MacButton primary highlighted height={26} fontSize={12}>
+          <MacButton primary highlighted height={26} fontSize={11} paddingX={10}>
             {t.dialogAllow}
           </MacButton>
         </div>
