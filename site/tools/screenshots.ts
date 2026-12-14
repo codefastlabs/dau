@@ -84,9 +84,17 @@ try {
             await page.screenshot({ path: file, fullPage: true });
             continue;
           }
-          const box = await page.evaluate((id) => {
+          const box = await page.evaluate(async (id) => {
             const element = document.getElementById(id);
             if (element === null) return null;
+            // Headless Chrome leaves pictures far below the viewport undecoded in the shot.
+            element.scrollIntoView();
+            await Promise.all(
+              [...element.querySelectorAll("img")]
+                .filter((image) => image.loading !== "lazy")
+                .map((image) => image.decode().catch(() => {})),
+            );
+            scrollTo(0, 0);
             const { x, y, width, height } = element.getBoundingClientRect();
             return { x, y: y + scrollY, width, height };
           }, shot.target);
