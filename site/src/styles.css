@@ -81,9 +81,6 @@
   --color-folder-front: #7cc4fa;
   --color-folder-mark: #3b8fd6;
 
-  /* Smallest width at which every nav link fits one row (docs/internal/Website.md, section 1). */
-  --breakpoint-nav: 860px;
-
   --font-sans:
     "Be Vietnam Pro", "Be Vietnam Pro Fallback", -apple-system, "Helvetica Neue", sans-serif;
   --font-mono: ui-monospace, Menlo, monospace;

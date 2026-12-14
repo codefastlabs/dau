@@ -66,6 +66,7 @@
 - [Cửa sổ ảnh đĩa DMG (bản phát hành)](DmgWindow.png) · [nguồn](src/DmgWindow.dc.html)
 - [Thanh điều hướng](WebsiteNav.png) · [nguồn](src/WebsiteNav.dc.html)
 - [Đã cuộn · Thanh điều hướng](WebsiteNavScrolled.png) · [nguồn](src/WebsiteNavScrolled.dc.html)
+- [Rê chuột khi đang xem Hỏi đáp · Thanh điều hướng](WebsiteNavHover.png) · [nguồn](src/WebsiteNavHover.dc.html)
 - [Cửa sổ 768 px · Thanh điều hướng](WebsiteNavTablet.png) · [nguồn](src/WebsiteNavTablet.dc.html)
 - [Thanh điều hướng · điện thoại](WebsiteNavMobile.png) · [nguồn](src/WebsiteNavMobile.dc.html)
 - [Đã cuộn · Thanh điều hướng · điện thoại](WebsiteNavScrolledMobile.png) · [nguồn](src/WebsiteNavScrolledMobile.dc.html)

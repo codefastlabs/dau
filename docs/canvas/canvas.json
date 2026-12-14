@@ -757,7 +757,7 @@
     },
     "WebsiteNavMenuMobile.dc.html": {
       "expand": "fill",
-      "h": 400,
+      "h": 580,
       "page": "website",
       "title": "Menu mở · Thanh điều hướng · điện thoại",
       "w": 390,
@@ -793,7 +793,7 @@
     },
     "WebsiteNavTablet.dc.html": {
       "expand": "fill",
-      "h": 80,
+      "h": 73,
       "page": "website",
       "title": "Cửa sổ 768 px · Thanh điều hướng",
       "w": 768,
@@ -880,6 +880,15 @@
       "w": 390,
       "x": 16800,
       "y": 12474
+    },
+    "WebsiteNavHover.dc.html": {
+      "expand": "fill",
+      "h": 260,
+      "page": "website",
+      "title": "Rê chuột khi đang xem Hỏi đáp · Thanh điều hướng",
+      "w": 1280,
+      "x": 3568,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -1033,6 +1042,7 @@
     "DmgWindow.dc.html",
     "WebsiteNav.dc.html",
     "WebsiteNavScrolled.dc.html",
+    "WebsiteNavHover.dc.html",
     "WebsiteNavTablet.dc.html",
     "WebsiteNavMobile.dc.html",
     "WebsiteNavScrolledMobile.dc.html",
