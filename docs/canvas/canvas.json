@@ -49,7 +49,7 @@
       "title": "Giáng sinh · Góp sức",
       "w": 1280,
       "x": 1360,
-      "y": 14388
+      "y": 14222
     },
     "ContributeNewYear.dc.html": {
       "expand": "fill",
@@ -58,7 +58,7 @@
       "title": "Tết Dương lịch · Góp sức",
       "w": 1280,
       "x": 2720,
-      "y": 14388
+      "y": 14222
     },
     "ContributeTet.dc.html": {
       "expand": "fill",
@@ -67,7 +67,7 @@
       "title": "Tết Nguyên đán · Góp sức",
       "w": 1280,
       "x": 4080,
-      "y": 14388
+      "y": 14222
     },
     "ContributeTetMobile.dc.html": {
       "expand": "fill",
@@ -492,7 +492,7 @@
       "title": "Góp sức",
       "w": 1280,
       "x": 0,
-      "y": 14388
+      "y": 14222
     },
     "WebsiteContributeMobile.dc.html": {
       "expand": "fill",
@@ -528,7 +528,7 @@
       "title": "Tải về",
       "w": 1280,
       "x": 0,
-      "y": 6952
+      "y": 6838
     },
     "WebsiteDownloadChecksumCopied.dc.html": {
       "expand": "fill",
@@ -537,7 +537,7 @@
       "title": "Lệnh SHA-256 đã sao chép · Tải về",
       "w": 1280,
       "x": 4980,
-      "y": 6952
+      "y": 6838
     },
     "WebsiteDownloadCopied.dc.html": {
       "expand": "fill",
@@ -546,7 +546,7 @@
       "title": "Lệnh đã sao chép · Tải về",
       "w": 1280,
       "x": 2260,
-      "y": 6952
+      "y": 6838
     },
     "WebsiteDownloadCopyManual.dc.html": {
       "expand": "fill",
@@ -555,7 +555,7 @@
       "title": "Trình duyệt không cho sao chép · Tải về",
       "w": 1280,
       "x": 3620,
-      "y": 6952
+      "y": 6838
     },
     "WebsiteDownloadMobile.dc.html": {
       "expand": "fill",
@@ -573,7 +573,7 @@
       "title": "Cửa sổ 820 px · Tải về",
       "w": 820,
       "x": 1360,
-      "y": 6952
+      "y": 6838
     },
     "WebsiteFaq.dc.html": {
       "expand": "fill",
@@ -582,7 +582,7 @@
       "title": "Hỏi đáp",
       "w": 1280,
       "x": 0,
-      "y": 12831
+      "y": 12665
     },
     "WebsiteFaqMobile.dc.html": {
       "expand": "fill",
@@ -600,7 +600,7 @@
       "title": "Câu về quyền mở · Hỏi đáp",
       "w": 1280,
       "x": 1360,
-      "y": 12831
+      "y": 12665
     },
     "WebsiteFaqStatesMobile.dc.html": {
       "expand": "fill",
@@ -618,7 +618,7 @@
       "title": "Chân trang",
       "w": 1280,
       "x": 0,
-      "y": 17003
+      "y": 16837
     },
     "WebsiteFooterMobile.dc.html": {
       "expand": "fill",
@@ -735,7 +735,7 @@
       "title": "Đo được",
       "w": 1280,
       "x": 0,
-      "y": 11646
+      "y": 11480
     },
     "WebsiteMeasuredMobile.dc.html": {
       "expand": "fill",
@@ -820,7 +820,7 @@
     },
     "WebsiteStart.dc.html": {
       "expand": "fill",
-      "h": 1280,
+      "h": 1228,
       "page": "website",
       "title": "Bắt đầu",
       "w": 1280,
@@ -843,7 +843,7 @@
       "title": "Bảng gõ",
       "w": 1280,
       "x": 0,
-      "y": 7879
+      "y": 7765
     },
     "WebsiteTypingTableMobile.dc.html": {
       "expand": "fill",
@@ -861,16 +861,16 @@
       "title": "VNI · Bảng gõ",
       "w": 1280,
       "x": 1360,
-      "y": 7879
+      "y": 7765
     },
     "WebsiteWhy.dc.html": {
       "expand": "fill",
-      "h": 1719,
+      "h": 1667,
       "page": "website",
       "title": "Vì sao có Dấu",
       "w": 1280,
       "x": 0,
-      "y": 9847
+      "y": 9733
     },
     "WebsiteWhyMobile.dc.html": {
       "expand": "fill",
