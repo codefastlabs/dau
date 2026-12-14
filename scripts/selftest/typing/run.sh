@@ -135,8 +135,8 @@
 #                       defaults write -g DauDebugForceUnderline -array com.google.Chrome
 #                       defaults delete -g DauDebugForceUnderline
 #   --shot            with --out: a picture of the app's window right after the keys, before the
-#                     last word is committed (ghostty, ghosttyvim, xterm, safari, chrome, gdocs,
-#                     gdocssafari, wordweb), to DIR/<app>.png.
+#                     last word is committed (ghostty, ghosttyvim, xterm, safari, chrome, edge,
+#                     firefox, gdocs, gdocssafari, wordweb), to DIR/<app>.png.
 #
 # For each app: opens a new, empty window, selects the Dấu input source (must be enabled already;
 # nothing is enabled or disabled, N4), types, reads the text back, closes the window without
@@ -1141,6 +1141,7 @@ run_wordweb() { run_webdoc wordweb; }
 run_edge() {
   open_test_page "Microsoft Edge" "Microsoft Edge"
   focus_test_field "Microsoft Edge"; select_dau; type_keys "Microsoft Edge" "$FOCUS_TITLE"
+  shot_window "Microsoft Edge" edge
   copy_all "Microsoft Edge" "$FOCUS_TITLE"
   close_test_tab "Microsoft Edge"
 }
@@ -1148,6 +1149,7 @@ run_edge() {
 run_firefox() {
   open_test_page Firefox firefox
   focus_test_field firefox; select_dau; type_keys firefox "$FOCUS_TITLE"
+  shot_window firefox firefox
   copy_all firefox "$FOCUS_TITLE"
   close_test_tab firefox
 }
