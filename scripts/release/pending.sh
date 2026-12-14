@@ -17,18 +17,18 @@
 
 set -uo pipefail
 source "${${(%):-%x}:A:h:h}/lib/log.sh"
+source "${${(%):-%x}:A:h:h}/lib/args.sh"
 DAU_ROOT=${${(%):-%x}:A:h:h:h}
 
 ref=origin/main days=7
 while (( $# )); do
   case $1 in
-    --ref)     ref=${2-}; shift 2 || log_die 2 "--ref cần một giá trị" ;;
-    --days)    days=${2-}; shift 2 || log_die 2 "--days cần một giá trị" ;;
-    -h|--help) log_usage "${(%):-%x}"; exit 0 ;;
-    *)         log_die 2 "Tuỳ chọn lạ: $1" ;;
+    --ref)     arg_value "$@"; ref=$2; shift 2 ;;
+    --days)    arg_int "$@"; days=$2; shift 2 ;;
+    -h|--help) arg_help ;;
+    *)         arg_unknown "$1" ;;
   esac
 done
-[[ $days == <-> ]] || log_die 2 "--days cần một số nguyên không âm"
 
 source "${${(%):-%x}:A:h:h}/lib/product-paths.sh"
 

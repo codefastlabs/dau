@@ -3,20 +3,22 @@
 # Side effects: none
 #
 # Usage:
-#   scripts/release/check-build.sh APP [--feed URL] [--archive XCARCHIVE] [--signed --team TEAM]
-#     APP        the Dau.app to check (from an archive, an export or a mounted DMG).
-#     --feed     the SUFeedURL the official build must carry (D7); required with --signed,
-#                not allowed without it (an unsigned build is a development build: no feed).
+#   scripts/release/check-build.sh --app PATH [--archive XCARCHIVE]
+#   scripts/release/check-build.sh --app PATH --signed --feed URL --team TEAM [--archive XCARCHIVE]
+#     --app      the Dau.app to check (from an archive, an export or a mounted DMG); required.
 #     --archive  also check that the archive holds the dSYMs of the app and the input method.
 #     --signed   the build is the official one (Developer ID, notarized; D6): check its icon and Sparkle
 #                keys, the signature of the app, the input method and every nested bundle of Sparkle
 #                (valid at every architecture, certificate of TEAM, hardened runtime, secure timestamp,
 #                no get-task-allow), then Gatekeeper (spctl) and the stapled notarization ticket
 #                (stapler validate). Without it the build is a development build (build-release.sh --unsigned).
-#     --team     the Team ID the leaf certificate must carry; required with --signed.
+#     --feed     with --signed only, and required with it: the SUFeedURL the official build must carry
+#                (D7). An unsigned build is a development build: no feed.
+#     --team     with --signed only, and required with it: the Team ID the leaf certificate must carry.
+# A relative path is read from the current directory.
 # Env: DAU_SPARKLE_PUBLIC_KEY, when set, must equal the SUPublicEDKey in the build (--signed).
 #      SUPublicEDKey must be a valid Ed25519 public key, base64 of 32 bytes (--signed).
-# Exit status: 0 every check passed; 1 at least one failed; 2 bad usage.
+# Exit status: 0 every check passed; 1 at least one failed; 2 bad usage (an --app that is not a directory included).
 #
 # What is checked (Roadmap), both modes: both binaries are universal (D1) and stripped
 # (nm: no local symbols; an archive strips, a plain build does not); SUEnableSystemProfiling
@@ -30,26 +32,28 @@
 set -uo pipefail
 source "${${(%):-%x}:A:h:h}/lib/build.sh"
 source "${${(%):-%x}:A:h:h}/lib/appcast.sh"
+source "${${(%):-%x}:A:h:h}/lib/args.sh"
 
 app="" feed="" archive="" signed=0 team=""
 while (( $# )); do
   case $1 in
-    --feed)    feed=${2-}; shift 2 || log_die 2 "--feed cần một URL" ;;
-    --archive) archive=${2-}; shift 2 || log_die 2 "--archive cần một đường dẫn" ;;
+    --app)     arg_value "$@"; app=$2; shift 2 ;;
+    --feed)    arg_value "$@"; feed=$2; shift 2 ;;
+    --archive) arg_value "$@"; archive=$2; shift 2 ;;
     --signed)  signed=1; shift ;;
-    --team)    team=${2-}; shift 2 || log_die 2 "--team cần một Team ID" ;;
-    -h|--help) log_usage "${(%):-%x}"; exit 0 ;;
-    -*)        log_die 2 "Tuỳ chọn lạ: $1" ;;
-    *)         [[ -z $app ]] || log_die 2 "Chỉ một APP"; app=$1; shift ;;
+    --team)    arg_value "$@"; team=$2; shift 2 ;;
+    -h|--help) arg_help ;;
+    *)         arg_unknown "$1" ;;
   esac
 done
-[[ -d $app ]] || log_die 2 "Cần APP (xem --help)."
+[[ -n $app ]] || arg_missing "Cần --app PATH"
+[[ -d $app ]] || log_die 2 "Không thấy thư mục $app (--app)."
 if (( signed )); then
-  [[ -n $feed ]] || log_die 2 "--signed cần --feed (xem --help)."
-  [[ -n $team ]] || log_die 2 "--signed cần --team (xem --help)."
+  [[ -n $feed ]] || arg_missing "--signed cần --feed URL"
+  [[ -n $team ]] || arg_missing "--signed cần --team TEAM"
 else
-  [[ -z $feed ]] || log_die 2 "--feed chỉ dùng với --signed: bản không ký là bản phát triển, không có feed."
-  [[ -z $team ]] || log_die 2 "--team chỉ dùng với --signed."
+  [[ -z $feed ]] || arg_missing "--feed chỉ dùng với --signed: bản không ký là bản phát triển, không có feed"
+  [[ -z $team ]] || arg_missing "--team chỉ dùng với --signed"
 fi
 
 fails=0

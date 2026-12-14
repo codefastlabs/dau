@@ -5,11 +5,11 @@
 # mode), so the "Đo được" section of the download page never shows numbers for other code.
 #
 # Usage:
-#   scripts/release/check-measurements.sh --tag vX.Y.Z-beta.N [--commit SHA] [--file PATH]
+#   scripts/release/check-measurements.sh --tag vX.Y.Z[-beta.N] [--commit SHA | --input FILE]
 #     --tag     the release tag the numbers must carry (heavyLoad.tag).
 #     --commit  the commit being tagged: the file is read as stored at that commit.
-#     --file    preflight only (no --commit): the file to read instead of the working-tree
-#               site/src/data/measurements.json.
+#     --input   preflight only, so not with --commit: the file to read instead of the working-tree
+#               site/src/data/measurements.json. A relative path is read from the current directory.
 # Without --commit it is the preflight before committing: the target is HEAD, the file is the
 # working-tree one, and any change under the product paths (staged, unstaged or untracked) fails,
 # since it would land in the commit that is tagged.
@@ -17,10 +17,12 @@
 # engineTests.commit (the engine test count) are ancestors of the target; no product change
 # (scripts/lib/product-paths.sh) lies between each of them and the target. Otherwise the run or the
 # count was made on other code and must be redone on the new code.
-# Exit status: 0 every check passes; 1 a check fails; 2 bad usage.
+# Exit status: 0 every check passes; 1 a check fails; 2 bad usage (a tag of the wrong shape or an --input
+# that does not exist included).
 
 set -uo pipefail
 source "${${(%):-%x}:A:h:h}/lib/log.sh"
+source "${${(%):-%x}:A:h:h}/lib/args.sh"
 source "${${(%):-%x}:A:h:h}/lib/product-paths.sh"
 DAU_ROOT=${${(%):-%x}:A:h:h:h}
 measurements_path=site/src/data/measurements.json
@@ -28,15 +30,17 @@ measurements_path=site/src/data/measurements.json
 tag="" commit="" file=""
 while (( $# )); do
   case $1 in
-    --tag)     tag=${2-}; shift 2 || log_die 2 "--tag cần một giá trị" ;;
-    --commit)  commit=${2-}; shift 2 || log_die 2 "--commit cần một giá trị" ;;
-    --file)    file=${2-}; shift 2 || log_die 2 "--file cần một giá trị" ;;
-    -h|--help) log_usage "${(%):-%x}"; exit 0 ;;
-    *)         log_die 2 "Tuỳ chọn lạ: $1" ;;
+    --tag)     arg_value "$@"; tag=$2; shift 2 ;;
+    --commit)  arg_value "$@"; commit=$2; shift 2 ;;
+    --input)   arg_value "$@"; file=$2; shift 2 ;;
+    -h|--help) arg_help ;;
+    *)         arg_unknown "$1" ;;
   esac
 done
-[[ $tag == v<->.<->.<-> || $tag == v<->.<->.<->-beta.<-> ]] || log_die 2 "Cần --tag vX.Y.Z[-beta.N]; nhận '${tag}'."
-[[ -z $commit || -z $file ]] || log_die 2 "--file chỉ dùng khi không có --commit (kiểm trước khi commit)."
+[[ -n $tag ]] || arg_missing "Cần --tag vX.Y.Z[-beta.N]"
+[[ $tag == v<->.<->.<-> || $tag == v<->.<->.<->-beta.<-> ]] || log_die 2 "--tag cần dạng vX.Y.Z[-beta.N]; nhận '${tag}'."
+[[ -z $commit || -z $file ]] || arg_conflict --commit --input
+[[ -z $file || -f $file ]] || log_die 2 "Không thấy $file (--input)."
 
 preflight=0; [[ -z $commit ]] && preflight=1
 if (( preflight )); then
@@ -72,10 +76,10 @@ fi
 recorded_tag=$(jq -r '.heavyLoad.tag // empty' <<< "$json")
 if [[ -z $recorded_tag ]]; then
   fail "heavyLoad.tag trống hoặc không có trong $source_label: số đo không gắn với bản phát hành nào." \
-    "chạy scripts/selftest/load/heavy.sh --record $tag"
+    "chạy scripts/selftest/load/heavy.sh --record --tag $tag"
 elif [[ $recorded_tag != "$tag" ]]; then
   fail "heavyLoad.tag là $recorded_tag, không phải $tag: số đo thuộc bản phát hành khác." \
-    "chạy lại bài tải nặng trên commit sẽ tag: scripts/selftest/load/heavy.sh --record $tag"
+    "chạy lại bài tải nặng trên commit sẽ tag: scripts/selftest/load/heavy.sh --record --tag $tag"
 else
   log_ok "heavyLoad.tag là $tag"
 fi
@@ -104,7 +108,7 @@ check_measured_commit() {
     log_ok "$label (${full[1,7]}): không có thay đổi sản phẩm tới ${target_short}"
   fi
 }
-check_measured_commit "heavyLoad.commit" '.heavyLoad.commit' "chạy lại bài tải nặng trên mã mới (scripts/selftest/load/heavy.sh --record $tag)."
+check_measured_commit "heavyLoad.commit" '.heavyLoad.commit' "chạy lại bài tải nặng trên mã mới (scripts/selftest/load/heavy.sh --record --tag $tag)."
 check_measured_commit "engineTests.commit" '.engineTests.commit' "đếm lại ca test engine trên mã mới (swift test --package-path Packages/DauEngine) và ghi engineTests."
 
 log_facts "tag: $tag" "target: $target_short" "mode: $( (( preflight )) && print preflight || print commit )" \

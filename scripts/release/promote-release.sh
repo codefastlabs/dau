@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Promotes the last beta of a version to its stable release: a draft GitHub release for vX.Y.Z with the beta's DMG and dSYMs and the promoted appcast (D7).
-# Side effects: builds (downloads the beta's assets into build/); unless --dry-run also: changes GitHub (creates a draft release)
+# Side effects: builds (downloads the beta's assets into build/), network (reads GitHub through gh); unless --dry-run also: changes GitHub (creates a draft release)
 # The stable release is the binary of the last beta, unchanged and not rebuilt (like an Apple
 # release candidate): same DMG, same signature, same stapled notarization ticket, same CFBundleVersion. Only the file name changes (dau-X.Y.Z-beta.N.dmg -> dau-X.Y.Z.dmg),
 # which the DMG signature and the ticket do not cover (they are over the contents, checked below
@@ -25,7 +25,9 @@
 #                used. Anything else is refused: to change something after the last beta, make
 #                another beta (build-release.sh).
 #     --dry-run  download, check and make the promoted appcast, create nothing on GitHub.
-#     --out      download directory (default build/promote; wiped first, must be inside build/).
+#     --out      download directory (default build/promote; wiped first, must be inside build/;
+#                a relative path is read from the current directory).
+#   Without --tag it does nothing and exits 2.
 # Before anything it runs check-release-gate.sh: the commit must be on origin/main and have passed the
 # Test workflow. Needs the GitHub CLI (gh), logged in (GH_TOKEN on CI), and the tags and origin/main fetched.
 # Output in --out: dau-X.Y.Z.dmg, dau-X.Y.Z.dSYMs.zip, appcast-before.xml (copy of origin/main's), appcast.xml,
@@ -33,31 +35,33 @@
 # entry must equal the SHA-256 of the renamed DMG, else the script stops). checksums.json is attached to the draft like appcast.xml.
 # The notes of the draft are scripts/release/notes/<X.Y.Z>.md through compose-notes.sh (release-notes.md in --out); the file must exist, checked before anything else.
 # The draft is not a pre-release; publishing it and the Homebrew cask: docs/internal/Releasing.md.
-# Exit status: 0 done; 1 a check failed; 2 bad usage.
+# Exit status: 0 done; 1 a check failed; 2 bad usage (a tag that is not vX.Y.Z or an --out outside build/ included).
 
 set -euo pipefail
 source "${${(%):-%x}:A:h:h}/lib/build.sh"
+source "${${(%):-%x}:A:h:h}/lib/args.sh"
 source "${${(%):-%x}:A:h:h}/lib/appcast.sh"
 source "${${(%):-%x}:A:h:h}/lib/checksums.sh"
 
-tag=${GITHUB_REF_NAME-} dry=0 out=$DAU_ROOT/build/promote
+tag="" dry=0 out=$DAU_ROOT/build/promote
 while (( $# )); do
   case $1 in
-    --tag)     tag=${2-}; shift 2 || log_die 2 "--tag cần một giá trị" ;;
+    --tag)     arg_value "$@"; tag=$2; shift 2 ;;
     --dry-run) dry=1; shift ;;
-    --out)     out=${2-}; shift 2 || log_die 2 "--out cần một đường dẫn" ;;
-    -h|--help) log_usage "${(%):-%x}"; exit 0 ;;
-    *)         log_die 2 "Tuỳ chọn lạ: $1" ;;
+    --out)     arg_value "$@"; out=$2; shift 2 ;;
+    -h|--help) arg_help ;;
+    *)         arg_unknown "$1" ;;
   esac
 done
-[[ $tag == v<->.<->.<-> ]] || log_die 2 "Cần --tag vX.Y.Z (bản chính thức); nhận '${tag}'. Bản beta dựng bằng build-release.sh."
+[[ -n $tag ]] || arg_missing "Cần --tag vX.Y.Z (bản chính thức)"
+[[ $tag == v<->.<->.<-> ]] || log_die 2 "--tag cần dạng vX.Y.Z (bản chính thức); nhận '${tag}'. Bản beta dựng bằng build-release.sh."
 out=${out:A}
 [[ $out == $DAU_ROOT/build/?* ]] || log_die 2 "--out phải nằm trong build/ của repo (thư mục này bị xoá trước khi tải)."
 command -v gh >/dev/null || log_die "Cần GitHub CLI: brew install gh"
 
 version=${tag#v}
 commit=$(git -C "$DAU_ROOT" rev-list -n1 "$tag" 2>/dev/null) || log_die "Không thấy tag $tag trong repo (đã fetch tag chưa?)."
-"$DAU_ROOT/scripts/release/compose-notes.sh" "$tag" --check >/dev/null || exit 1   # before anything is downloaded or created
+"$DAU_ROOT/scripts/release/compose-notes.sh" --tag "$tag" --check >/dev/null || exit 1   # before anything is downloaded or created
 
 # --- find the beta ---------------------------------------------------------------
 betas=(${(f)"$(git -C "$DAU_ROOT" tag --points-at "$commit" -l "v$version-beta.*")"})
@@ -83,7 +87,7 @@ dmg=$out/dau-$version.dmg dsyms=$out/dau-$version.dSYMs.zip
 mv "$src_dmg[1]" "$dmg"; mv "$src_dsyms[1]" "$dsyms"
 log_ok "Đã tải ${beta} và đổi tên: ${dmg:t}, ${dsyms:t}"
 notes=$out/release-notes.md
-"$DAU_ROOT/scripts/release/compose-notes.sh" "$tag" --markdown > "$notes"
+"$DAU_ROOT/scripts/release/compose-notes.sh" --tag "$tag" --markdown > "$notes"
 
 # --- check: the renamed file is still the signed beta ---------------------
 mnt=$(mktemp -d "${TMPDIR:-/tmp}/dau-mnt.XXXXXX")
@@ -120,7 +124,7 @@ case $channel in
   *)       log_die "Mục của $beta ghi kênh '$channel', không phải beta." ;;
 esac
 appcast_untag "$before" "$beta" > "$appcast"
-"$DAU_ROOT/scripts/release/check-appcast.sh" --promoted "$beta" --appcast "$appcast" --before "$before" || exit 1
+"$DAU_ROOT/scripts/release/check-appcast.sh" --promoted --tag "$beta" --appcast "$appcast" --before "$before" || exit 1
 
 # --- the checksums ---------------------------------------------------------------------------
 # The stable DMG is the beta's, byte for byte, so it has the beta's sparkle:version and, once the

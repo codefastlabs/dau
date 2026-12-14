@@ -8,9 +8,10 @@
 # docs/internal/Releasing.md, "Đường beta".
 #
 # Usage:
-#   scripts/release/compose-notes.sh <tag> --check
-#   scripts/release/compose-notes.sh <tag> --markdown
-#   scripts/release/compose-notes.sh <tag> --html
+#   scripts/release/compose-notes.sh --tag vX.Y.Z[-beta.N] --check
+#   scripts/release/compose-notes.sh --tag vX.Y.Z[-beta.N] --markdown
+#   scripts/release/compose-notes.sh --tag vX.Y.Z[-beta.N] --html
+#     --tag        the release tag whose notes file is read (scripts/release/notes/<version>.md).
 #     --check      fails (exit 1) when the notes file is missing, a language has no bullet, or the
 #                  known limits are in one language only.
 #     --markdown   the release body: release-notes-template.md with the bullets of the notes file
@@ -20,25 +21,32 @@
 #                  first under "Có gì mới" and "Giới hạn đã biết", then English under "What's new"
 #                  and "Known limits". generate_appcast embeds a .html file named like the DMG as the
 #                  <description> of the new item.
-# Exit status: 0 done; 1 the notes are missing or incomplete; 2 bad usage.
+# Exactly one of --check, --markdown, --html.
+# Exit status: 0 done; 1 the notes are missing or incomplete; 2 bad usage (a tag of the wrong shape included).
 
 set -euo pipefail
 source "${${(%):-%x}:A:h:h}/lib/log.sh"
+source "${${(%):-%x}:A:h:h}/lib/args.sh"
 DAU_ROOT=${${(%):-%x}:A:h:h:h}
 
 tag="" mode=""
+set_mode() { # mode
+  [[ -z $mode || $mode == $1 ]] || arg_conflict "--$mode" "--$1"
+  mode=$1
+}
 while (( $# )); do
   case $1 in
-    --check)     mode=check; shift ;;
-    --markdown)  mode=markdown; shift ;;
-    --html)      mode=html; shift ;;
-    -h|--help)   log_usage "${(%):-%x}"; exit 0 ;;
-    -*)          log_die 2 "Tuỳ chọn lạ: $1" ;;
-    *)           [[ -z $tag ]] || log_die 2 "Chỉ nhận một tag."; tag=$1; shift ;;
+    --tag)       arg_value "$@"; tag=$2; shift 2 ;;
+    --check)     set_mode check; shift ;;
+    --markdown)  set_mode markdown; shift ;;
+    --html)      set_mode html; shift ;;
+    -h|--help)   arg_help ;;
+    *)           arg_unknown "$1" ;;
   esac
 done
-[[ $tag == v<->.<->.<->(|-beta.<->) ]] || log_die 2 "Cần một tag dạng vX.Y.Z hoặc vX.Y.Z-beta.N; nhận '${tag}'."
-[[ -n $mode ]] || log_die 2 "Cần một trong --check, --markdown, --html."
+[[ -n $tag ]] || arg_missing "Cần --tag vX.Y.Z[-beta.N]"
+[[ $tag == v<->.<->.<->(|-beta.<->) ]] || log_die 2 "--tag cần dạng vX.Y.Z hoặc vX.Y.Z-beta.N; nhận '${tag}'."
+[[ -n $mode ]] || arg_missing "Cần một trong --check, --markdown, --html"
 
 file=$DAU_ROOT/scripts/release/notes/${tag#v}.md
 rel=${file#$DAU_ROOT/}

@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Checks that a release tag may be built or promoted: its commit is on origin/main and the Test workflow passed on it.
-# Side effects: none (reads git and, through gh, GitHub; creates nothing)
+# Side effects: network (reads git and, through gh, GitHub; creates nothing)
 # Shared by build-release.sh (signed mode) and promote-release.sh, so the same rule runs on CI and
 # on a development Mac. Without it a tag on a commit nobody tested, or one that never reached
 # main, would ship to everyone through the appcast.
@@ -11,22 +11,25 @@
 #     --commit  check this commit instead of the tag's: for a build before the tag exists.
 # Needs origin/main fetched (git fetch origin main; the release workflow checks out the whole
 # history) and, for the Test result, gh logged in (GH_TOKEN on CI, with actions: read).
-# Exit status: 0 both checks pass; 1 a check fails; 2 bad usage.
+# Exit status: 0 both checks pass; 1 a check fails (a tag or commit the repo does not have included); 2 bad usage
+# (a tag of the wrong shape included).
 
 set -euo pipefail
 source "${${(%):-%x}:A:h:h}/lib/log.sh"
+source "${${(%):-%x}:A:h:h}/lib/args.sh"
 DAU_ROOT=${${(%):-%x}:A:h:h:h}
 
 tag="" commit=""
 while (( $# )); do
   case $1 in
-    --tag)     tag=${2-}; shift 2 || log_die 2 "--tag cần một giá trị" ;;
-    --commit)  commit=${2-}; shift 2 || log_die 2 "--commit cần một giá trị" ;;
-    -h|--help) log_usage "${(%):-%x}"; exit 0 ;;
-    *)         log_die 2 "Tuỳ chọn lạ: $1" ;;
+    --tag)     arg_value "$@"; tag=$2; shift 2 ;;
+    --commit)  arg_value "$@"; commit=$2; shift 2 ;;
+    -h|--help) arg_help ;;
+    *)         arg_unknown "$1" ;;
   esac
 done
-[[ -n $tag ]] || log_die 2 "Cần --tag."
+[[ -n $tag ]] || arg_missing "Cần --tag vX.Y.Z[-beta.N]"
+[[ $tag == v<->.<->.<->(|-beta.<->) ]] || log_die 2 "--tag cần dạng vX.Y.Z hoặc vX.Y.Z-beta.N; nhận '$tag'."
 if [[ -z $commit ]]; then
   commit=$(git -C "$DAU_ROOT" rev-list -n1 "$tag" 2>/dev/null) || log_die 1 "Không thấy tag $tag trong repo (đã fetch tag chưa?)."
 else

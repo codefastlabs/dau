@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Builds a beta of the official Dấu release: archive, Developer ID export, notarize, staple, DMG, appcast (D6, D7).
-# Side effects: builds; with --layout: takes the screen
+# Side effects: builds; with --layout: takes the screen; in signed mode also: network (notarytool sends the app and the DMG to Apple, gh reads GitHub releases and the Test result)
 # One path from source to DMG, the same on CI and on a development Mac. Without the signing
 # secrets it still runs to the DMG ("unsigned" build) and says which steps it skipped.
 # The release is always signed with Developer ID and notarized (D6).
@@ -26,15 +26,17 @@
 #     --tag           the beta tag; sets the displayed version, the same for every beta of a version
 #                     and for its stable release: v0.1.0-beta.1 is "0.1.0" (MARKETING_VERSION, always
 #                     three integers). The "beta N" lives only outside the binary (tag, GitHub
-#                     release title) (D7). Default: $GITHUB_REF_NAME when it looks like a tag, else
-#                     the version in project.yml.
+#                     release title) (D7). Must be vX.Y.Z-beta.N; the stable shape vX.Y.Z is refused
+#                     (promote-release.sh). Without it: the version in project.yml, a development
+#                     build (signed mode needs it). CI passes it explicitly; no variable sets it.
 #     --build-number  CFBundleVersion, the number Sparkle compares. Default: ten times the number
 #                     of commits in HEAD (git rev-list --count). It grows with history and is the
 #                     same on every machine. One number per build, so a new beta needs a new commit:
 #                     the script refuses a beta tag on a commit that already has another beta tag.
 #     --unsigned      do not sign as an official build even when the secrets are there.
 #     --layout        lay the DMG window out with Finder (layout-dmg.sh, takes the screen): CI only.
-#     --out           output directory (default build/release; wiped first, must be inside build/).
+#     --out           output directory (default build/release; wiped first, must be inside build/;
+#                     a relative path is read from the current directory).
 #
 # Mode, from the variables below (an empty variable counts as unset):
 #   unsigned    none is set (or --unsigned).
@@ -72,10 +74,12 @@
 # Terminal output: one phase per step (scripts/README.md, "Bảng các bước"); a step this mode skips
 # is a dim row. On GitHub Actions each step is a ::group:: and the products go to
 # $GITHUB_STEP_SUMMARY too.
-# Exit status: 0 done; 1 a step or a check failed; 2 bad usage.
+# Exit status: 0 done; 1 a step or a check failed (a beta tag already on the commit included); 2 bad usage
+# (a tag of the wrong shape or an --out outside build/ included).
 
 set -euo pipefail
 source "${${(%):-%x}:A:h:h}/lib/build.sh"
+source "${${(%):-%x}:A:h:h}/lib/args.sh"
 source "${${(%):-%x}:A:h:h}/lib/appcast.sh"
 source "${${(%):-%x}:A:h:h}/lib/checksums.sh"
 source "${${(%):-%x}:A:h:h}/lib/swift-tool.sh"
@@ -98,16 +102,16 @@ live_quiet() { # command...
 official_feed="https://dau.codefastlabs.com/appcast.xml"
 download_base="https://github.com/codefastlabs/dau/releases/download"
 
-tag=${GITHUB_REF_NAME-} build_number="" force_unsigned=0 layout=0 out=$DAU_ROOT/build/release
+tag="" build_number="" force_unsigned=0 layout=0 out=$DAU_ROOT/build/release
 while (( $# )); do
   case $1 in
-    --tag)          tag=${2-}; shift 2 || log_die 2 "--tag cần một giá trị" ;;
-    --build-number) build_number=${2-}; shift 2 || log_die 2 "--build-number cần một số" ;;
+    --tag)          arg_value "$@"; tag=$2; shift 2 ;;
+    --build-number) arg_int "$@"; build_number=$2; shift 2 ;;
     --unsigned)     force_unsigned=1; shift ;;
     --layout)       layout=1; shift ;;
-    --out)          out=${2-}; shift 2 || log_die 2 "--out cần một đường dẫn" ;;
-    -h|--help)      log_usage "${(%):-%x}"; exit 0 ;;
-    *)              log_die 2 "Tuỳ chọn lạ: $1" ;;
+    --out)          arg_value "$@"; out=$2; shift 2 ;;
+    -h|--help)      arg_help ;;
+    *)              arg_unknown "$1" ;;
   esac
 done
 # The output directory is wiped: only a folder under build/ of this repo is allowed.
@@ -123,14 +127,13 @@ if [[ $tag == v<->.<->.<->-beta.<-> ]]; then
   # One number per build: a second beta on the same commit would get the same CFBundleVersion.
   tag_commit=$(git -C "$DAU_ROOT" rev-list -n1 "$tag" 2>/dev/null || git -C "$DAU_ROOT" rev-parse HEAD)
   others=(${(f)"$(git -C "$DAU_ROOT" tag --points-at "$tag_commit" -l 'v*-beta.*' | grep -vx -- "$tag" || true)"})
-  (( ${#others} == 0 )) || log_die 2 "Commit ${tag_commit[1,9]} đã có tag beta khác (${(j:, :)others}): mỗi beta cần một commit mới để có số build riêng (D7)."
+  (( ${#others} == 0 )) || log_die "Commit ${tag_commit[1,9]} đã có tag beta khác (${(j:, :)others}): mỗi beta cần một commit mới để có số build riêng (D7)."
 elif [[ $tag == v<->.<->.<-> ]]; then
   log_die 2 "Tag $tag là bản chính thức: bản chính thức là tệp nhị phân của beta cuối, giữ nguyên, không dựng lại (D7). Dùng scripts/release/promote-release.sh --tag $tag. Cần sửa gì thì phát thêm một beta."
-elif [[ -n $tag && $tag == v* ]]; then
-  log_die 2 "Tag '$tag' không đúng dạng vX.Y.Z-beta.N (D7)."
+elif [[ -n $tag ]]; then
+  log_die 2 "--tag '$tag' không đúng dạng vX.Y.Z-beta.N (D7)."
 fi
 [[ -n $build_number ]] || build_number=$(( $(git -C "$DAU_ROOT" rev-list --count HEAD) * 10 ))
-[[ $build_number == <-> ]] || log_die 2 "--build-number phải là số nguyên."
 version_args=(CURRENT_PROJECT_VERSION=$build_number)
 [[ -n $display ]] && version_args+=("MARKETING_VERSION=$display")
 
@@ -181,7 +184,7 @@ if (( ! signed )); then
 else
   [[ $tag_commit == $(git -C "$DAU_ROOT" rev-parse HEAD) ]] \
     || log_die "Tag $tag không trỏ vào HEAD (${tag_commit[1,9]}): bản ký chỉ dựng đúng commit được tag."
-  live_quiet "$DAU_ROOT/scripts/release/compose-notes.sh" "$tag" --check || exit 1
+  live_quiet "$DAU_ROOT/scripts/release/compose-notes.sh" --tag "$tag" --check || exit 1
   live_quiet "$DAU_ROOT/scripts/release/check-release-gate.sh" --tag "$tag" --commit "$tag_commit" || exit 1
   live_quiet "$DAU_ROOT/scripts/release/check-measurements.sh" --tag "$tag" --commit "$tag_commit" || exit 1
   command -v gh >/dev/null || log_die "Cần GitHub CLI để kiểm bản phát hành đã có: brew install gh"
@@ -314,7 +317,7 @@ else
 fi
 
 # --- check the app -----------------------------------------------------------
-check=("$DAU_ROOT/scripts/release/check-build.sh" "$app" --archive "$archive")
+check=("$DAU_ROOT/scripts/release/check-build.sh" --app "$app" --archive "$archive")
 (( signed )) && check+=(--feed "$official_feed" --signed --team "$DAU_TEAM_ID")
 log_phase "Kiểm app" "check-build.sh"
 # check-build.sh reads the public key from the environment (empty for an unsigned build).
@@ -354,7 +357,7 @@ live_quiet hdiutil create -srcfolder "$staging" -volname "Dấu" -fs APFS -forma
 laid_out=no
 if (( layout )); then
   log_phase_status "bố cục cửa sổ (layout-dmg.sh)"
-  if live_quiet "$DAU_ROOT/scripts/release/layout-dmg.sh" "$rw"; then laid_out=yes
+  if live_quiet "$DAU_ROOT/scripts/release/layout-dmg.sh" --input "$rw"; then laid_out=yes
   else log_warn "Bố cục cửa sổ DMG không đạt: DMG vẫn dùng được nhưng mở ra không có bố cục thiết kế."; fi
 else
   skipped+=("bố cục cửa sổ DMG (không có --layout: Finder mặc định, không nền)")
@@ -393,7 +396,7 @@ dmg_checks+=("Dau.app, Applications, ổ tên Dấu")
 if [[ $laid_out == yes ]]; then
   [[ -f $mnt/.DS_Store ]] && dmg_checks+=("bố cục (.DS_Store)") || log_die "DMG thiếu .DS_Store dù đã sắp xếp."
 fi
-dmg_check=("$DAU_ROOT/scripts/release/check-build.sh" "$mnt/Dau.app")
+dmg_check=("$DAU_ROOT/scripts/release/check-build.sh" --app "$mnt/Dau.app")
 (( signed )) && dmg_check+=(--feed "$official_feed" --signed --team "$DAU_TEAM_ID")
 live_quiet "${dmg_check[@]}" || log_die "App trong DMG không đạt kiểm tra."
 dmg_checks+=("app đạt check-build.sh")
@@ -440,7 +443,7 @@ if (( signed )); then
   # generate_appcast embeds a .html file named like the archive as the <description> of the new item
   # (the text of the update dialog); it is deleted with the DMG copy below.
   notes_html=$work/${dmg_name%.dmg}.html
-  "$DAU_ROOT/scripts/release/compose-notes.sh" "$tag" --html > "$notes_html"
+  "$DAU_ROOT/scripts/release/compose-notes.sh" --tag "$tag" --html > "$notes_html"
   # -o: generate_appcast otherwise names the file after SUFeedURL. It keeps the items already in
   # the file and puts the new one first; --maximum-versions keeps the newest 3 of each branch
   # (channel, minimum macOS…) and drops older ones, so the feed every update check downloads stays
@@ -459,7 +462,7 @@ if (( signed )); then
   if appcast_is_feed_signed "$appcast"; then
     log_die "Appcast mang chữ ký của chính nó (SURequireSignedFeed): promote-release.sh sửa appcast sẽ làm chữ ký đó hỏng. Cần cập nhật cách quảng bá trước (docs/internal/Releasing.md)."
   fi
-  live_quiet "$DAU_ROOT/scripts/release/check-appcast.sh" --beta "$tag" --appcast "$appcast" --base "$base_appcast" || exit 1
+  live_quiet "$DAU_ROOT/scripts/release/check-appcast.sh" --beta --tag "$tag" --appcast "$appcast" --base "$base_appcast" || exit 1
   log_phase_ok "chữ ký EdDSA khớp DMG: ${appcast#$DAU_ROOT/}"
 else
   skipped+=("ký bản cập nhật và sinh appcast")
@@ -471,7 +474,7 @@ notes=""
 log_phase "Ghi chú" "release-notes.md"
 if (( signed )); then
   notes=$out/release-notes.md
-  "$DAU_ROOT/scripts/release/compose-notes.sh" "$tag" --markdown > "$notes"
+  "$DAU_ROOT/scripts/release/compose-notes.sh" --tag "$tag" --markdown > "$notes"
   log_phase_ok "${notes#$DAU_ROOT/}"
 else
   log_phase_skip "bản không ký không có ghi chú phát hành"

@@ -92,4 +92,4 @@ jobs:
         run: sudo apt-get update -q && sudo apt-get install -y -q zsh
 
       - name: Compare the served appcast with the deployed commit
-        run: scripts/release/check-site-appcast.sh "${{ github.event.deployment.sha }}"
+        run: scripts/release/check-site-appcast.sh --ref "${{ github.event.deployment.sha }}"

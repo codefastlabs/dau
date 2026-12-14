@@ -21,6 +21,7 @@
 #
 # Usage:
 #   scripts/release/publish.sh --tag vX.Y.Z[-beta.N] [--dry-run]
+#     Without --tag it does nothing and exits 2.
 #     --tag      the tag of a release made by the Release workflow (a draft, or already public).
 #     --dry-run  checks everything and says what each step would do; changes nothing (temp files only).
 # Before any change: on main, tracked files clean, HEAD equal to origin/main after a fetch (one or
@@ -34,10 +35,12 @@
 # equal shasum -a 256 of the DMG downloaded from the release.
 # brew audit runs on a temporary tap of the cask clone; when codefastlabs/tap is already tapped
 # the audit is skipped with a warning (brew style still runs), since tapping again would replace it.
-# Exit status: 0 done (steps may be skipped); 1 a condition or a step failed; 2 bad usage.
+# Exit status: 0 done (steps may be skipped); 1 a condition or a step failed; 2 bad usage (a tag of the wrong
+# shape included).
 
 set -uo pipefail
 source "${${(%):-%x}:A:h:h}/lib/log.sh"
+source "${${(%):-%x}:A:h:h}/lib/args.sh"
 source "${${(%):-%x}:A:h:h}/lib/appcast.sh"
 source "${${(%):-%x}:A:h:h}/lib/checksums.sh"
 source "${${(%):-%x}:A:h:h}/lib/wait.sh"
@@ -51,14 +54,15 @@ deploy_timeout=900   # seconds to wait for the Vercel deployment
 tag="" dry=0
 while (( $# )); do
   case $1 in
-    --tag)     tag=${2-}; shift 2 || log_die 2 "--tag cần một giá trị" ;;
+    --tag)     arg_value "$@"; tag=$2; shift 2 ;;
     --dry-run) dry=1; shift ;;
-    -h|--help) log_usage "${(%):-%x}"; exit 0 ;;
-    *)         log_die 2 "Tuỳ chọn lạ: $1" ;;
+    -h|--help) arg_help ;;
+    *)         arg_unknown "$1" ;;
   esac
 done
+[[ -n $tag ]] || arg_missing "Cần --tag vX.Y.Z[-beta.N]"
 [[ $tag == v<->.<->.<-> || $tag == v<->.<->.<->-beta.<-> ]] \
-  || log_die 2 "Cần --tag vX.Y.Z hoặc vX.Y.Z-beta.N; nhận '${tag}'."
+  || log_die 2 "--tag cần dạng vX.Y.Z hoặc vX.Y.Z-beta.N; nhận '${tag}'."
 version=${tag#v}
 is_beta=0; [[ $tag == *-beta.* ]] && is_beta=1
 if (( is_beta )); then words="${version%%-*} beta ${version##*.}"; else words=$version; fi
@@ -249,7 +253,7 @@ log_phase Trang "Vercel Production, check-site-appcast.sh, mục Đo được"
 site_url=https://dau.codefastlabs.com/
 measured_timeout=120   # seconds to wait for the page to show the measured section
 check_out=""
-site_ok() { check_out=$("$DAU_ROOT/scripts/release/check-site-appcast.sh" "$pushed_sha" 2>&1) }
+site_ok() { check_out=$("$DAU_ROOT/scripts/release/check-site-appcast.sh" --ref "$pushed_sha" 2>&1) }
 # The home page renders <section id="measured"> only when heavyLoad.tag in measurements.json is the
 # tag of the build the page offers; on a mismatch the section is hidden without any error.
 page_error=""
@@ -263,7 +267,7 @@ measured_failed() {
   [[ -z $page_error ]] || log_die "Không tải được $site_url để kiểm mục \"Đo được\": ${page_error}" \
     "Kiểm mạng rồi chạy lại publish.sh: script tiếp tục từ bước này."
   log_die "Trang $site_url không có mục \"Đo được\" (id=\"measured\"): heavyLoad.tag trong site/src/data/measurements.json trên main không khớp $tag, nên trang không hiện số đo của bản này." \
-    "Kiểm bằng scripts/release/check-measurements.sh --tag $tag --commit <commit của tag>; số đo ghi bằng scripts/selftest/load/heavy.sh --record $tag."
+    "Kiểm bằng scripts/release/check-measurements.sh --tag $tag --commit <commit của tag>; số đo ghi bằng scripts/selftest/load/heavy.sh --record --tag $tag."
 }
 # A failing gh call is an error, not a state to wait through: deployment_done then returns 0 so
 # that wait_until ends, and the caller reads deploy_error.

@@ -1,14 +1,14 @@
 #!/bin/zsh
 # Writes the heavy load numbers of a selftest/load/heavy.sh run into site/src/data/measurements.json.
-# Side effects: writes repo files (the heavyLoad object of site/src/data/measurements.json, or --output)
-# Called by `heavy.sh --record TAG`; run it by hand on an evidence directory the same way.
+# Side effects: writes repo files (the heavyLoad object of site/src/data/measurements.json, or --out)
+# Called by `heavy.sh --record --tag TAG`; run it by hand on an evidence directory the same way.
 #
 # Usage:
-#   scripts/release/record-measurements.sh --evidence DIR --tag vX.Y.Z-beta.N [--output PATH]
+#   scripts/release/record-measurements.sh --evidence DIR --tag vX.Y.Z[-beta.N] [--out FILE]
 #     --evidence  a heavy.sh evidence directory (build/load/heavy-YYYYMMDD-HHMMSS): summary.tsv,
 #                 stats.tsv, input-method-commit.txt and the perf log of every Dấu cell under load.
 #     --tag       the release tag the numbers are for (heavyLoad.tag, which check-measurements.sh compares).
-#     --output    the JSON file to update (default site/src/data/measurements.json). Only its
+#     --out       the JSON file to update (default site/src/data/measurements.json). Only its
 #                 heavyLoad object is replaced; engineTests stays as it is.
 # It refuses to write (exit 1) unless the run satisfies D42: no cell with a wrong text or without
 # a result, every Dấu replace_p50_us at most 3000 and replace_p99_us at most 20000 (a missing
@@ -20,10 +20,13 @@
 # Dấu cells under load taken as one sample (perf-report.sh --pool), with its sample count in
 # p99Samples. Machine and macOS are read from the Mac running this script, which is the measured one
 # when heavy.sh calls it.
-# Exit status: 0 written; 1 refused or unreadable evidence; 2 bad usage.
+# A relative path is read from the current directory.
+# Exit status: 0 written; 1 refused or unreadable evidence; 2 bad usage (an --evidence directory that does
+# not exist included).
 
 set -uo pipefail
 source "${${(%):-%x}:A:h:h}/lib/log.sh"
+source "${${(%):-%x}:A:h:h}/lib/args.sh"
 DAU_ROOT=${${(%):-%x}:A:h:h:h}
 REPORT=$DAU_ROOT/scripts/perf/perf-report.sh
 
@@ -31,24 +34,26 @@ P50_LIMIT_US=3000   # D42
 P99_LIMIT_US=20000  # D42
 RSS_LIMIT_KB=96000  # D42
 
-evidence="" tag="" output=$DAU_ROOT/site/src/data/measurements.json
+out_given=0 evidence="" tag="" output=$DAU_ROOT/site/src/data/measurements.json
 while (( $# )); do
   case $1 in
-    --evidence) evidence=${2-}; shift 2 || log_die 2 "--evidence cần một giá trị" ;;
-    --tag)      tag=${2-}; shift 2 || log_die 2 "--tag cần một giá trị" ;;
-    --output)   output=${2-}; shift 2 || log_die 2 "--output cần một giá trị" ;;
-    -h|--help)  log_usage "${(%):-%x}"; exit 0 ;;
-    *)          log_die 2 "Tuỳ chọn lạ: $1" ;;
+    --evidence) arg_value "$@"; evidence=$2; shift 2 ;;
+    --tag)      arg_value "$@"; tag=$2; shift 2 ;;
+    --out)      arg_value "$@"; output=$2; out_given=1; shift 2 ;;
+    -h|--help)  arg_help ;;
+    *)          arg_unknown "$1" ;;
   esac
 done
-[[ -n $evidence ]] || log_die 2 "Cần --evidence."
-[[ $tag == v<->.<->.<-> || $tag == v<->.<->.<->-beta.<-> ]] || log_die 2 "Cần --tag vX.Y.Z[-beta.N]; nhận '${tag}'."
+[[ -n $evidence ]] || arg_missing "Cần --evidence DIR"
+[[ -d $evidence ]] || log_die 2 "Không thấy thư mục $evidence (--evidence)."
+[[ -n $tag ]] || arg_missing "Cần --tag vX.Y.Z[-beta.N]"
+[[ $tag == v<->.<->.<-> || $tag == v<->.<->.<->-beta.<-> ]] || log_die 2 "--tag cần dạng vX.Y.Z[-beta.N]; nhận '${tag}'."
 command -v jq >/dev/null || log_die 1 "Cần jq."
 
 evidence=${evidence:A}
 summary=$evidence/summary.tsv stats=$evidence/stats.tsv commit_file=$evidence/input-method-commit.txt
 for f in $summary $stats; do [[ -f $f ]] || log_die 1 "Thư mục bằng chứng thiếu ${f:t}: $evidence"; done
-[[ -f $output ]] || log_die 1 "Không thấy $output."
+[[ -f $output ]] || log_die $(( out_given ? 2 : 1 )) "Không thấy $output."
 jq -e 'type == "object"' "$output" >/dev/null 2>&1 || log_die 1 "$output không phải JSON object hợp lệ."
 
 log_step "Ghi số đo của $tag từ ${evidence:t}"

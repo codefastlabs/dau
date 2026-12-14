@@ -73,28 +73,28 @@ appcast_untag $dir/nl.xml v0.1.0-beta.1 > $dir/nl-promoted.xml
 expect_same_file "file có dòng cuối: kết quả khớp" $dir/nl-promoted.xml $dir/nl-expected.xml
 
 log_step "check-appcast.sh --promoted"
-expect_status "appcast quảng bá đúng thì đạt" 0 $check --promoted v0.1.0-beta.1 --appcast $dir/promoted.xml --before $before
-expect_status "appcast chưa quảng bá (còn thẻ) thì lỗi" 1 $check --promoted v0.1.0-beta.1 --appcast $before --before $before
+expect_status "appcast quảng bá đúng thì đạt" 0 $check --promoted --tag v0.1.0-beta.1 --appcast $dir/promoted.xml --before $before
+expect_status "appcast chưa quảng bá (còn thẻ) thì lỗi" 1 $check --promoted --tag v0.1.0-beta.1 --appcast $before --before $before
 sed 's/SIG10==/SIGX==/' $dir/promoted.xml > $dir/tampered.xml
-expect_status "đổi chữ ký hay chỗ khác ngoài thẻ thì lỗi" 1 $check --promoted v0.1.0-beta.1 --appcast $dir/tampered.xml --before $before
+expect_status "đổi chữ ký hay chỗ khác ngoài thẻ thì lỗi" 1 $check --promoted --tag v0.1.0-beta.1 --appcast $dir/tampered.xml --before $before
 { item 20 v0.1.0-beta.2; item 100 v0.1.0-beta.10 beta; item 10 v0.1.0-beta.1; } | wrap > $dir/added.xml
-expect_status "thêm một mục khi quảng bá thì lỗi" 1 $check --promoted v0.1.0-beta.1 --appcast $dir/added.xml --before $before
+expect_status "thêm một mục khi quảng bá thì lỗi" 1 $check --promoted --tag v0.1.0-beta.1 --appcast $dir/added.xml --before $before
 
 log_step "check-appcast.sh --beta"
 { item 110 v0.1.0-beta.11 beta desc; item 100 v0.1.0-beta.10 beta; item 10 v0.1.0-beta.1 beta; } | wrap > $dir/new-ok.xml
-expect_status "mục mới gắn beta, mục cũ giữ nguyên thì đạt" 0 $check --beta v0.1.0-beta.11 --appcast $dir/new-ok.xml --base $before
+expect_status "mục mới gắn beta, mục cũ giữ nguyên thì đạt" 0 $check --beta --tag v0.1.0-beta.11 --appcast $dir/new-ok.xml --base $before
 { item 110 v0.1.0-beta.11 beta; item 100 v0.1.0-beta.10 beta; item 10 v0.1.0-beta.1 beta; } | wrap > $dir/new-nodesc.xml
-expect_status "mục mới không có <description> thì lỗi" 1 $check --beta v0.1.0-beta.11 --appcast $dir/new-nodesc.xml --base $before
+expect_status "mục mới không có <description> thì lỗi" 1 $check --beta --tag v0.1.0-beta.11 --appcast $dir/new-nodesc.xml --base $before
 expect_status "appcast_item_has_description thấy mục có ghi chú" 0 appcast_item_has_description $dir/new-ok.xml v0.1.0-beta.11
 expect_status "ghi chú của mục khác không tính cho beta.10" 1 appcast_item_has_description $dir/new-ok.xml v0.1.0-beta.10
 { item 110 v0.1.0-beta.11; item 100 v0.1.0-beta.10 beta; item 10 v0.1.0-beta.1 beta; } | wrap > $dir/new-untagged.xml
-expect_status "mục mới thiếu thẻ beta thì lỗi" 1 $check --beta v0.1.0-beta.11 --appcast $dir/new-untagged.xml --base $before
+expect_status "mục mới thiếu thẻ beta thì lỗi" 1 $check --beta --tag v0.1.0-beta.11 --appcast $dir/new-untagged.xml --base $before
 { item 110 v0.1.0-beta.11 beta; item 100 v0.1.0-beta.10 beta; item 10 v0.1.0-beta.1; } | wrap > $dir/old-changed.xml
-expect_status "mục cũ mất thẻ thì lỗi" 1 $check --beta v0.1.0-beta.11 --appcast $dir/old-changed.xml --base $before
+expect_status "mục cũ mất thẻ thì lỗi" 1 $check --beta --tag v0.1.0-beta.11 --appcast $dir/old-changed.xml --base $before
 { item 110 v0.1.0-beta.11 beta; item 10 v0.1.0-beta.1 beta; } | wrap > $dir/old-lost.xml
-expect_status "gỡ mục mới hơn mà giữ mục cũ hơn cùng nhánh thì lỗi" 1 $check --beta v0.1.0-beta.11 --appcast $dir/old-lost.xml --base $before
+expect_status "gỡ mục mới hơn mà giữ mục cũ hơn cùng nhánh thì lỗi" 1 $check --beta --tag v0.1.0-beta.11 --appcast $dir/old-lost.xml --base $before
 { item 100 v0.1.0-beta.11 beta; item 100 v0.1.0-beta.10 beta; item 10 v0.1.0-beta.1 beta; } | wrap > $dir/dup-build.xml
-expect_status "số build trùng mục cũ thì lỗi" 1 $check --beta v0.1.0-beta.11 --appcast $dir/dup-build.xml --base $before
+expect_status "số build trùng mục cũ thì lỗi" 1 $check --beta --tag v0.1.0-beta.11 --appcast $dir/dup-build.xml --base $before
 
 # generate_appcast --maximum-versions 3 prunes the oldest items of each branch.
 # full: three betas, a stable 0.0.9 and a beta for an older macOS, each its own branch.
@@ -102,23 +102,23 @@ expect_status "số build trùng mục cũ thì lỗi" 1 $check --beta v0.1.0-be
   MINOS=11.0 item 4 v0.0.9-beta.9 beta; } | wrap > $dir/full.xml
 { item 40 v0.1.0-beta.4 beta desc; item 30 v0.1.0-beta.3 beta; item 20 v0.1.0-beta.2 beta; item 5 v0.0.9
   MINOS=11.0 item 4 v0.0.9-beta.9 beta; } | wrap > $dir/pruned.xml
-expect_status "gỡ mục cũ nhất của nhánh beta thì đạt" 0 $check --beta v0.1.0-beta.4 --appcast $dir/pruned.xml --base $dir/full.xml
+expect_status "gỡ mục cũ nhất của nhánh beta thì đạt" 0 $check --beta --tag v0.1.0-beta.4 --appcast $dir/pruned.xml --base $dir/full.xml
 { item 40 v0.1.0-beta.4 beta desc; item 30 v0.1.0-beta.3 beta; item 10 v0.1.0-beta.1 beta; item 5 v0.0.9
   MINOS=11.0 item 4 v0.0.9-beta.9 beta; } | wrap > $dir/pruned-middle.xml
-expect_status "gỡ mục giữa nhánh thì lỗi" 1 $check --beta v0.1.0-beta.4 --appcast $dir/pruned-middle.xml --base $dir/full.xml
+expect_status "gỡ mục giữa nhánh thì lỗi" 1 $check --beta --tag v0.1.0-beta.4 --appcast $dir/pruned-middle.xml --base $dir/full.xml
 { item 40 v0.1.0-beta.4 beta desc; item 30 v0.1.0-beta.3 beta; item 20 v0.1.0-beta.2 beta; item 10 v0.1.0-beta.1 beta
   MINOS=11.0 item 4 v0.0.9-beta.9 beta; } | wrap > $dir/pruned-stable.xml
-expect_status "gỡ bản chính thức duy nhất thì lỗi" 1 $check --beta v0.1.0-beta.4 --appcast $dir/pruned-stable.xml --base $dir/full.xml
+expect_status "gỡ bản chính thức duy nhất thì lỗi" 1 $check --beta --tag v0.1.0-beta.4 --appcast $dir/pruned-stable.xml --base $dir/full.xml
 { item 40 v0.1.0-beta.4 beta desc; item 30 v0.1.0-beta.3 beta; item 20 v0.1.0-beta.2 beta; item 10 v0.1.0-beta.1 beta
   item 5 v0.0.9; } | wrap > $dir/pruned-oldos.xml
-expect_status "gỡ mục cuối cho macOS cũ thì lỗi" 1 $check --beta v0.1.0-beta.4 --appcast $dir/pruned-oldos.xml --base $dir/full.xml
+expect_status "gỡ mục cuối cho macOS cũ thì lỗi" 1 $check --beta --tag v0.1.0-beta.4 --appcast $dir/pruned-oldos.xml --base $dir/full.xml
 { item 40 v0.1.0-beta.4 beta desc; item 20 v0.1.0-beta.2 beta; item 30 v0.1.0-beta.3 beta; item 5 v0.0.9
   MINOS=11.0 item 4 v0.0.9-beta.9 beta; } | wrap > $dir/pruned-reordered.xml
-expect_status "đổi thứ tự mục cũ thì lỗi" 1 $check --beta v0.1.0-beta.4 --appcast $dir/pruned-reordered.xml --base $dir/full.xml
+expect_status "đổi thứ tự mục cũ thì lỗi" 1 $check --beta --tag v0.1.0-beta.4 --appcast $dir/pruned-reordered.xml --base $dir/full.xml
 expect_status "appcast_branches tách nhánh theo kênh và macOS tối thiểu" 0 test "$(appcast_branches $dir/full.xml | cut -d'|' -f2 | sort -u | wc -l | tr -d ' ')" = 3
-expect_status "mục đầu không phải của tag thì lỗi" 1 $check --beta v0.1.0-beta.1 --appcast $dir/new-ok.xml
+expect_status "mục đầu không phải của tag thì lỗi" 1 $check --beta --tag v0.1.0-beta.1 --appcast $dir/new-ok.xml
 sed 's/ sparkle:edSignature="SIG110=="//' $dir/new-ok.xml > $dir/new-unsigned.xml
-expect_status "mục mới không có chữ ký EdDSA thì lỗi" 1 $check --beta v0.1.0-beta.11 --appcast $dir/new-unsigned.xml --base $before
+expect_status "mục mới không có chữ ký EdDSA thì lỗi" 1 $check --beta --tag v0.1.0-beta.11 --appcast $dir/new-unsigned.xml --base $before
 expect_eq "appcast_item_signature đọc chữ ký của beta.11" "$(appcast_item_signature $dir/new-ok.xml v0.1.0-beta.11)" SIG110==
 expect_eq "beta.1 không lẫn với beta.11" "$(appcast_item_signature $dir/new-ok.xml v0.1.0-beta.1)" SIG10==
 expect_eq "mục không ký thì không in gì" "$(appcast_item_signature $dir/new-unsigned.xml v0.1.0-beta.11)" ""

@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Checks the appcast: it holds the newest published beta; a beta's item is tagged beta; a promoted appcast is the same with that tag removed.
-# Side effects: none (reads git and, through gh, GitHub; creates nothing)
+# Side effects: network (check 1 asks GitHub through gh, read-only; --beta and --promoted read only the given files)
 # Three checks, by option:
 #
 # 1. Base (no --beta, no --promoted). The item of a release reaches site/appcast.xml only at the
@@ -11,7 +11,7 @@
 # item that must be there. The item is found by its enclosure URL, which holds the tag
 # (…/releases/download/<tag>/…).
 #
-# 2. --beta TAG: the appcast build-release.sh made. The item of TAG is the newest (first) and
+# 2. --beta --tag TAG: the appcast build-release.sh made. The item of TAG is the newest (first) and
 # carries <sparkle:channel>beta</sparkle:channel>: an item without it is a stable release every
 # channel sees (D7). Its <enclosure> also carries sparkle:edSignature: generate_appcast leaves the
 # new item unsigned, without an error, when the build's public key is not a valid one. It also carries a <description>, the notes the update dialog shows. With --base FILE (the appcast it was made from) also: exactly one item was
@@ -19,62 +19,83 @@
 # its version, channel tag, URL and order; an earlier item is gone only when a newer item of its
 # branch stays, which is how generate_appcast's --maximum-versions prunes (appcast_branches).
 #
-# 3. --promoted TAG --before FILE: the appcast promote-release.sh made from FILE. The item of TAG
+# 3. --promoted --tag TAG --before FILE: the appcast promote-release.sh made from FILE. The item of TAG
 # has no channel tag (stable) and the file equals FILE with only that tag removed, byte for byte:
 # no item added or changed, EdDSA signatures included (they sign the archive, not the item).
 #
 # Usage:
 #   scripts/release/check-appcast.sh [--appcast FILE] [--latest TAG]
-#   scripts/release/check-appcast.sh --beta TAG --appcast FILE [--base FILE]
-#   scripts/release/check-appcast.sh --promoted TAG --appcast FILE --before FILE
+#   scripts/release/check-appcast.sh --beta --tag TAG --appcast FILE [--base FILE]
+#   scripts/release/check-appcast.sh --promoted --tag TAG --appcast FILE --before FILE
+#     --beta      check 2: the item of --tag must be tagged beta.
+#     --promoted  check 3: --tag is the beta tag that was promoted to stable.
+#     --tag       the beta tag (vX.Y.Z-beta.N); required by 2 and 3, not allowed by 1.
 #     --appcast   check this file instead of site/appcast.xml on origin/main (required by 2 and 3).
-#     --latest    the newest published beta tag, instead of asking GitHub (gh release list).
-#     --beta      the beta tag whose item must be tagged beta (check 2).
-#     --base      the appcast the new one was made from (check 2).
-#     --promoted  the beta tag that was promoted to stable (check 3).
-#     --before    the appcast before promotion (check 3).
-# With no published beta there is nothing to lose: check 1 passes.
-# Exit status: 0 passes; 1 fails; 2 bad usage.
+#     --latest    check 1 only: the newest published beta tag, instead of asking GitHub (gh release list).
+#     --base      check 2 only: the appcast the new one was made from.
+#     --before    check 3 only: the appcast before promotion.
+# --beta and --promoted do not go together; a flag of another check is a bad call. A relative
+# path is read from the current directory. With no published beta there is nothing to lose: check 1 passes.
+# Exit status: 0 passes; 1 fails; 2 bad usage (a missing file or a tag of the wrong shape included).
 
 set -euo pipefail
 source "${${(%):-%x}:A:h:h}/lib/log.sh"
+source "${${(%):-%x}:A:h:h}/lib/args.sh"
 source "${${(%):-%x}:A:h:h}/lib/appcast.sh"
 DAU_ROOT=${${(%):-%x}:A:h:h:h}
 
-file="" latest="" beta="" base="" promoted="" before=""
+mode=base file="" latest="" tag="" base="" before="" given=()
+set_mode() { # mode
+  [[ $mode == base || $mode == $1 ]] || arg_conflict "--$mode" "--$1"
+  mode=$1
+}
 while (( $# )); do
   case $1 in
-    --appcast)  file=${2-}; shift 2 || log_die 2 "--appcast cần một đường dẫn" ;;
-    --latest)   latest=${2-}; shift 2 || log_die 2 "--latest cần một tag" ;;
-    --beta)     beta=${2-}; shift 2 || log_die 2 "--beta cần một tag" ;;
-    --base)     base=${2-}; shift 2 || log_die 2 "--base cần một đường dẫn" ;;
-    --promoted) promoted=${2-}; shift 2 || log_die 2 "--promoted cần một tag" ;;
-    --before)   before=${2-}; shift 2 || log_die 2 "--before cần một đường dẫn" ;;
-    -h|--help)  log_usage "${(%):-%x}"; exit 0 ;;
-    *)          log_die 2 "Tuỳ chọn lạ: $1" ;;
+    --beta)     set_mode beta; shift ;;
+    --promoted) set_mode promoted; shift ;;
+    --tag)      arg_value "$@"; tag=$2; given+=($1); shift 2 ;;
+    --appcast)  arg_value "$@"; file=$2; given+=($1); shift 2 ;;
+    --latest)   arg_value "$@"; latest=$2; given+=($1); shift 2 ;;
+    --base)     arg_value "$@"; base=$2; given+=($1); shift 2 ;;
+    --before)   arg_value "$@"; before=$2; given+=($1); shift 2 ;;
+    -h|--help)  arg_help ;;
+    *)          arg_unknown "$1" ;;
   esac
 done
+typeset -A allowed=(base "--appcast --latest" beta "--tag --appcast --base" promoted "--tag --appcast --before")
+for f in $given; do
+  [[ " ${allowed[$mode]} " == *" $f "* ]] && continue
+  [[ $mode == base ]] && arg_missing "$f chỉ dùng với --beta hoặc --promoted"
+  arg_conflict "$f" "--$mode"
+done
+beta_tag='v<->.<->.<->-beta.<->'
+if [[ $mode != base ]]; then
+  [[ -n $tag ]] || arg_missing "--$mode cần --tag vX.Y.Z-beta.N"
+  [[ -n $file ]] || arg_missing "--$mode cần --appcast FILE"
+  [[ $tag == ${~beta_tag} ]] || log_die 2 "--tag cần dạng vX.Y.Z-beta.N; nhận '$tag'."
+fi
+[[ -z $latest || $latest == ${~beta_tag} ]] || log_die 2 "--latest cần dạng vX.Y.Z-beta.N; nhận '$latest'."
+[[ $mode == promoted && -z $before ]] && arg_missing "--promoted cần --before FILE"
 
 # --- check 2: a beta's item is tagged beta -----------------------------------------------------
-if [[ -n $beta ]]; then
-  [[ -z $promoted ]] || log_die 2 "--beta và --promoted không đi cùng nhau."
-  [[ -f $file ]] || log_die 2 "--beta cần --appcast FILE có thật."
+if [[ $mode == beta ]]; then
+  [[ -f $file ]] || log_die 2 "Không thấy $file (--appcast)."
   summary=(${(f)"$(appcast_summary "$file")"})
   (( ${#summary} )) || log_die 1 "Appcast không có mục nào."
-  [[ ${summary[1]#*|*|} == *"/releases/download/$beta/"* ]] \
-    || log_die 1 "Mục đầu của appcast không phải của $beta: mục mới phải đứng đầu."
-  channel=$(appcast_item_channel "$file" "$beta")
+  [[ ${summary[1]#*|*|} == *"/releases/download/$tag/"* ]] \
+    || log_die 1 "Mục đầu của appcast không phải của $tag: mục mới phải đứng đầu."
+  channel=$(appcast_item_channel "$file" "$tag")
   [[ $channel == beta ]] \
-    || log_die 1 "Mục của $beta ghi kênh '$channel', cần <sparkle:channel>beta</sparkle:channel>: thiếu thẻ thì mọi người dùng, kể cả kênh Chính thức, nhận bản beta (D7)."
-  log_ok "Mục của $beta mang thẻ kênh beta"
-  [[ -n $(appcast_item_signature "$file" "$beta") ]] \
-    || log_die 1 "Mục của $beta không có sparkle:edSignature trên <enclosure>: Sparkle của người dùng không cài bản không ký. Thường do DAU_SPARKLE_PUBLIC_KEY không phải khoá công khai Ed25519 (docs/internal/Releasing.md, \"Việc của người phát hành\")."
-  log_ok "Mục của $beta có chữ ký EdDSA"
-  appcast_item_has_description "$file" "$beta" \
-    || log_die 1 "Mục của $beta không có <description>: hộp thoại cập nhật của Sparkle sẽ không nói gì về bản mới. build-release.sh đặt file <tên DMG>.html (compose-notes.sh --html) cạnh DMG trước generate_appcast."
-  log_ok "Mục của $beta có ghi chú cập nhật"
+    || log_die 1 "Mục của $tag ghi kênh '$channel', cần <sparkle:channel>beta</sparkle:channel>: thiếu thẻ thì mọi người dùng, kể cả kênh Chính thức, nhận bản beta (D7)."
+  log_ok "Mục của $tag mang thẻ kênh beta"
+  [[ -n $(appcast_item_signature "$file" "$tag") ]] \
+    || log_die 1 "Mục của $tag không có sparkle:edSignature trên <enclosure>: Sparkle của người dùng không cài bản không ký. Thường do DAU_SPARKLE_PUBLIC_KEY không phải khoá công khai Ed25519 (docs/internal/Releasing.md, \"Việc của người phát hành\")."
+  log_ok "Mục của $tag có chữ ký EdDSA"
+  appcast_item_has_description "$file" "$tag" \
+    || log_die 1 "Mục của $tag không có <description>: hộp thoại cập nhật của Sparkle sẽ không nói gì về bản mới. build-release.sh đặt file <tên DMG>.html (compose-notes.sh --html) cạnh DMG trước generate_appcast."
+  log_ok "Mục của $tag có ghi chú cập nhật"
   if [[ -n $base ]]; then
-    [[ -f $base ]] || log_die 2 "Không thấy $base."
+    [[ -f $base ]] || log_die 2 "Không thấy $base (--base)."
     old=(${(f)"$(appcast_summary "$base")"})
     new_version=${summary[1]%%|*}
     for line in $old; do
@@ -112,24 +133,25 @@ if [[ -n $beta ]]; then
 fi
 
 # --- check 3: a promoted appcast ---------------------------------------------------------------
-if [[ -n $promoted ]]; then
-  [[ -f $file && -f $before ]] || log_die 2 "--promoted cần --appcast FILE và --before FILE có thật."
-  channel=$(appcast_item_channel "$file" "$promoted")
+if [[ $mode == promoted ]]; then
+  [[ -f $file ]] || log_die 2 "Không thấy $file (--appcast)."
+  [[ -f $before ]] || log_die 2 "Không thấy $before (--before)."
+  channel=$(appcast_item_channel "$file" "$tag")
   [[ $channel == "-" ]] \
-    || log_die 1 "Mục của $promoted ghi kênh '$channel': bản chính thức không được mang thẻ kênh (D7)."
-  expected=$(appcast_untag "$before" "$promoted") \
-    || log_die 1 "Appcast trước quảng bá không có mục beta của $promoted mang thẻ kênh beta."
+    || log_die 1 "Mục của $tag ghi kênh '$channel': bản chính thức không được mang thẻ kênh (D7)."
+  expected=$(appcast_untag "$before" "$tag") \
+    || log_die 1 "Appcast trước quảng bá không có mục beta của $tag mang thẻ kênh beta."
   if [[ -z $(tail -c1 "$before") ]]; then expected+=$'\n'; fi
   cmp -s "$file" <(print -rn -- "$expected") \
-    || log_die 1 "Appcast sau quảng bá khác appcast trước ở chỗ ngoài thẻ kênh của $promoted: không được thêm hay đổi gì khác (D7)."
-  log_ok "Appcast quảng bá chỉ khác bản trước ở thẻ kênh của $promoted"
+    || log_die 1 "Appcast sau quảng bá khác appcast trước ở chỗ ngoài thẻ kênh của $tag: không được thêm hay đổi gì khác (D7)."
+  log_ok "Appcast quảng bá chỉ khác bản trước ở thẻ kênh của $tag"
   exit 0
 fi
 
 # --- check 1: the base appcast holds the newest published beta ---------------------------------
 content=""
 if [[ -n $file ]]; then
-  [[ -f $file ]] || log_die 2 "Không thấy $file."
+  [[ -f $file ]] || log_die 2 "Không thấy $file (--appcast)."
   content=$(<"$file")
 else
   git -C "$DAU_ROOT" rev-parse --verify --quiet origin/main >/dev/null \

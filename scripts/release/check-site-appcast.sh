@@ -9,23 +9,26 @@
 # of that appcast: the publish commit updates both (the "Đang ở đâu" section).
 # docs/internal/Releasing.md ("Vercel", "Công bố") and site.yml (job on deployment_status) call it.
 #
-# Usage: scripts/release/check-site-appcast.sh [<git-ref>]
-#   <git-ref>   the commit whose site/appcast.xml is the expected file (default origin/main). site.yml
-#               passes the SHA of the deployment.
+# Usage: scripts/release/check-site-appcast.sh [--ref REF]
+#   --ref REF   the commit whose site/appcast.xml is the expected file (default origin/main: reading
+#               it changes nothing). site.yml passes the SHA of the deployment.
 #   DAU_SITE_URL overrides the site address (default https://dau.codefastlabs.com), for a preview deployment.
 # Exit status: 0 the bytes are equal and the header is right; 1 they are not or the download failed;
 # 2 bad usage.
 
 set -uo pipefail
 source "${${(%):-%x}:A:h:h}/lib/log.sh"
+source "${${(%):-%x}:A:h:h}/lib/args.sh"
 DAU_ROOT=${${(%):-%x}:A:h:h:h}
 
-case ${1-} in
-  -h|--help) log_usage "${(%):-%x}"; exit 0 ;;
-  -*)        log_die 2 "Tuỳ chọn lạ: $1" ;;
-esac
-(( $# <= 1 )) || log_die 2 "Chỉ nhận một đối số: <git-ref>."
-ref=${1:-origin/main}
+ref=origin/main
+while (( $# )); do
+  case $1 in
+    --ref)     arg_value "$@"; ref=$2; shift 2 ;;
+    -h|--help) arg_help ;;
+    *)         arg_unknown "$1" ;;
+  esac
+done
 url=${DAU_SITE_URL:-https://dau.codefastlabs.com}/appcast.xml
 
 work=$(mktemp -d "${TMPDIR:-/tmp}/dau-site-appcast.XXXXXX")

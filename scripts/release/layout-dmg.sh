@@ -7,18 +7,29 @@
 # (scripts/release/build-release.sh --layout), not on the development Mac unless the user
 # agreed on the time. It needs the Automation permission of the caller to control Finder.
 #
-# Usage: scripts/release/layout-dmg.sh RW_DMG
-#   RW_DMG  a UDRW image made by build-release.sh: volume "Dấu" holding Dau.app, the
-#           Applications link and .background/ with the background image.
+# Usage: scripts/release/layout-dmg.sh --input FILE
+#   --input FILE  a UDRW image made by build-release.sh: volume "Dấu" holding Dau.app, the
+#                 Applications link and .background/ with the background image.
 # Geometry (docs/canvas/src/DmgWindow.dc.html): content 640×400 pt, so the window bounds are
 # 640×428 with the title bar; Dấu icon at (160, 180), Applications at (480, 180), icons 128 pt.
-# Exit status: 0 laid out and detached; 1 failed (the image is detached anyway).
+# Without --input it does nothing and exits 2. A relative path is read from the current directory.
+# Exit status: 0 laid out and detached; 1 failed (the image is detached anyway); 2 bad usage (a file that
+# does not exist included).
 
 set -uo pipefail
 source "${${(%):-%x}:A:h:h}/lib/log.sh"
+source "${${(%):-%x}:A:h:h}/lib/args.sh"
 
-[[ $# == 1 && -f $1 ]] || log_die 2 "Cách dùng: layout-dmg.sh RW_DMG"
-dmg=$1
+dmg=""
+while (( $# )); do
+  case $1 in
+    --input)   arg_value "$@"; dmg=$2; shift 2 ;;
+    -h|--help) arg_help ;;
+    *)         arg_unknown "$1" ;;
+  esac
+done
+[[ -n $dmg ]] || arg_missing "Cần --input FILE (ảnh đĩa UDRW do build-release.sh dựng)"
+[[ -f $dmg ]] || log_die 2 "Không thấy $dmg (--input)."
 volume="Dấu"
 
 log_step "Gắn ảnh đĩa để Finder sắp xếp cửa sổ"
