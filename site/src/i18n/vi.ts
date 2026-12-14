@@ -126,7 +126,7 @@ export const vi = {
     easyPoints: [
       "Không yêu cầu quyền Trợ năng (Accessibility)",
       "Chữ bạn gõ được xử lý ngay trên máy",
-      "Đang dùng OpenKey hay EVKey? Dấu hướng dẫn cách tắt bộ gõ cũ.",
+      "Đang dùng bộ gõ khác? Dấu hướng dẫn cách tắt bộ gõ cũ.",
     ],
     easyTitle: "Cài cho bố mẹ cũng dễ",
     easyText:
@@ -175,7 +175,7 @@ export const vi = {
       },
       {
         title: "Mở Dấu, tắt bộ gõ cũ",
-        text: "Nếu máy đang chạy OpenKey, EVKey hay bộ gõ tương tự, Dấu chỉ cách tắt để dấu không bị thêm hai lần. Không có thì Dấu bỏ qua bước này.",
+        text: "Nếu máy đang chạy một bộ gõ tiếng Việt khác, Dấu chỉ cách tắt nó để dấu không bị thêm hai lần. Không có thì Dấu bỏ qua bước này.",
         alt: "Cửa sổ chào của Dấu, bước Kiểm tra bộ gõ cũ: báo OpenKey đang chạy và hướng dẫn tắt.",
       },
       {

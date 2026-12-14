@@ -126,7 +126,7 @@ export const en = {
     easyPoints: [
       "No Accessibility permission needed",
       "What you type is handled right on your Mac",
-      "Using OpenKey or EVKey? Dấu shows you how to turn the old input method off.",
+      "Using another input method? Dấu shows you how to turn the old input method off.",
     ],
     easyTitle: "Easy to set up for your parents, too",
     easyText:
@@ -175,7 +175,7 @@ export const en = {
       },
       {
         title: "Open Dấu and turn off the old input method",
-        text: "If OpenKey, EVKey or a similar input method is running, Dấu shows you how to turn it off so marks aren’t added twice. If there isn’t one, Dấu skips this step.",
+        text: "If another Vietnamese input method is running, Dấu shows you how to turn it off so marks aren’t added twice. If there isn’t one, Dấu skips this step.",
         alt: "The Dấu welcome window, Check for an old input method step: it reports OpenKey is running and shows how to quit it.",
       },
       {
