@@ -149,6 +149,13 @@ const categoryIcons: Record<AppCategory, ReactNode> = {
       <path d="M14 4l-4 16" />
     </>
   ),
+  aiAssistants: (
+    <>
+      <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" />
+      <path d="M19 15v4" />
+      <path d="M17 17h4" />
+    </>
+  ),
   documents: (
     <>
       <path d="M6 3h8l4 4v14H6z" />
@@ -171,7 +178,7 @@ function VerifiedApps({ locale, messages }: { locale: Locale; messages: Messages
           macOS: verifiedMacOS,
         })}
       </span>
-      <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 min-[560px]:grid-cols-2 min-[1024px]:grid-cols-4">
+      <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 min-[560px]:grid-cols-2 min-[1024px]:grid-cols-5">
         {verifiedAppGroups(locale).map(({ category, apps }) => (
           <li
             key={category}

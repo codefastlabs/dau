@@ -97,6 +97,7 @@ export const vi = {
     categories: {
       browsers: "Trình duyệt",
       codeEditors: "Soạn thảo mã",
+      aiAssistants: "Trợ lý AI",
       documents: "Ghi chú và văn bản",
       messaging: "Thư và tin nhắn",
     },

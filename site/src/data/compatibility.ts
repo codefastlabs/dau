@@ -16,7 +16,13 @@ export interface CompatibilityEntry {
 }
 
 /** The kinds of app the verified list is grouped by, in the order the page shows them. */
-export const appCategories = ["browsers", "codeEditors", "documents", "messaging"] as const;
+export const appCategories = [
+  "browsers",
+  "codeEditors",
+  "aiAssistants",
+  "documents",
+  "messaging",
+] as const;
 
 export type AppCategory = (typeof appCategories)[number];
 

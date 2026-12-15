@@ -97,6 +97,7 @@ export const en = {
     categories: {
       browsers: "Browsers",
       codeEditors: "Code editors",
+      aiAssistants: "AI assistants",
       documents: "Notes and documents",
       messaging: "Mail and messaging",
     },
