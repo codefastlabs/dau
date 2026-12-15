@@ -1,8 +1,8 @@
 # Tương thích ứng dụng
 
-Tài liệu này ghi Dấu gõ đúng hay sai trong từng ứng dụng, ở nhịp nào và vì sao, cùng các giới hạn còn lại và cách thử. Người bảo trì đọc khi đổi nhãn "Đề xuất" hay đo lại một ứng dụng; agent đọc khi sửa lỗi gõ ở một app. Mọi số đo được lấy trên máy M1 (M1 Pro), macOS 27.2, trừ các lượt trên máy M3 Max (Chrome khi trang bận, phím dồn ở Chrome và Firefox, 10/11/2026). Ô nào chưa thử thì để trống, không điền bằng phỏng đoán. Đây không phải lời hứa (N5 (Chỉ hứa điều đã kiểm chứng)); trang web chỉ dùng kết quả theo [`docs/internal/Website.md`](Website.md).
+Tài liệu này ghi Dấu gõ đúng hay sai trong từng ứng dụng, ở nhịp nào và vì sao, cùng các giới hạn còn lại và cách thử. Người bảo trì đọc khi đổi nhãn "Đề xuất" hay đo lại một ứng dụng; agent đọc khi sửa lỗi gõ ở một app. Mỗi số đo ghi máy, ngày và phiên bản app ngay cạnh nó. Ô nào chưa thử thì để trống, không điền bằng phỏng đoán. Đây không phải lời hứa (N5 (Chỉ hứa điều đã kiểm chứng)); trang web chỉ dùng kết quả theo [`docs/internal/Website.md`](Website.md).
 
-## Hiện trạng (06/12/2026)
+## Hiện trạng (15/12/2026)
 
 Tiêu chí của nhãn "Đề xuất" nằm ở D13 (Gạch chân là đường lui cuối cùng). Nhịp là khoảng nghỉ giữa hai phím khi tự gõ (`--delay` của `scripts/selftest/typing/run.sh`), không phải khoảng cách thật giữa hai phím lúc tới bộ gõ (mục 4.2). Gửi cả chuỗi một lần (0 ms) không phải tốc độ gõ thật, nên không là tiêu chí. Chi tiết và điều kiện đo nằm ở mục 5.
 
@@ -46,7 +46,7 @@ Bộ hồi quy trên app thật (`scripts/selftest/typing/regression.sh`, mục 
 
 - Arc và các app Electron khác không có nhãn. Chúng chưa được đo, nên chưa có số đo nào cho thấy sai (D13). Kết quả của Chrome, Edge, VS Code hay Cursor không được suy ra cho các app này, vì kết quả đo ở app này không suy ra cho app kia. Nếu đo mà thấy sai thì gắn lại nhãn theo D13.
 - Với trình duyệt, script chỉ gõ khi ô của trang có focus, nên mọi số đo trình duyệt là gõ vào ô của trang.
-- 25 trong 45 ứng dụng ở mục 3 có số đo (với JetBrains IDE thì chỉ có WebStorm). Danh sách chưa đo nằm ở mục 7.
+- 27 trong 46 ứng dụng ở mục 3 có số đo (với JetBrains IDE thì chỉ có WebStorm). Danh sách chưa đo nằm ở mục 7.
 
 ## 1. Danh sách tương thích
 
@@ -68,46 +68,46 @@ Dấu thay chữ tại chỗ: ở phím có thay chữ, Dấu hỏi `selectedRan
 
 ## 3. Ứng dụng và công nghệ giao diện
 
-Cột "Máy này" tra trong `/Applications`, `~/Applications`, `/System/Applications`, `/System/Library/CoreServices` và bằng `mdfind kMDItemCFBundleIdentifier == '…'`. Phiên bản là `CFBundleShortVersionString` vào lúc tra (với Cursor, Ghostty, Sublime Text là lúc đo). Chrome, Edge, Firefox, VS Code, Cursor, Safari, Terminal, Ghostty, Sublime Text, Notes, Mail, Telegram và WebStorm tra lại ngày 17/11/2026; Zed, Xcode, Antigravity, Notion và Obsidian tra ngày 23/11/2026; các dòng khác tra ngày 30/10/2026. Cột cuối ghi phiên bản lúc đo nếu nhật ký có và ghi "không rõ" nếu không có. Công nghệ đọc từ bundle (`Contents/Frameworks`, `otool -L`, không mở app); với app không có trên máy, cột này ghi "suy luận". "web" nghĩa là thử trong trình duyệt. Cột cuối là kết quả đo (mục 5) hoặc dự đoán (suy luận).
+Cột "Máy này" tra trong `/Applications`, `~/Applications`, `/System/Applications`, `/System/Library/CoreServices` và bằng `mdfind kMDItemCFBundleIdentifier == '…'`. Phiên bản là `CFBundleShortVersionString` vào lúc tra; mọi dòng tra lại ngày 15/12/2026 trên máy M3 Max. Cột cuối ghi phiên bản lúc đo nếu nhật ký có và ghi "không rõ" nếu không có. Công nghệ đọc từ bundle (`Contents/Frameworks`, `otool -L`, không mở app); với app không có trên máy, cột này ghi "suy luận". "web" nghĩa là thử trong trình duyệt. Cột cuối là kết quả đo (mục 5) hoặc dự đoán (suy luận).
 
 | Nhóm | Ứng dụng | Bundle ID | Máy này | Công nghệ giao diện | Kết quả hoặc dự đoán |
-|---|---|---|---|---|---|---|
-| Trình duyệt | Safari | `com.apple.Safari` | có (27.2) | WebKit | đã đo, mục 5.1 (lúc đo: 27.2 ngày 17/11/2026; các lượt trước: không rõ) |
-| Trình duyệt | Chrome | `com.google.Chrome` | có (157.0.8103.79) | Chromium | đã đo, mục 5.2 (lúc đo: 157 ngày 17/11/2026; các lượt trước: không rõ) |
-| Trình duyệt | Firefox | `org.mozilla.firefox` (Nightly: `org.mozilla.nightly`) | có (160.0; Nightly 162.0a1) | Gecko | đã đo, mục 5.2 (lúc đo: 160.0 ngày 17/11/2026; các lượt trước: không rõ) |
-| Trình duyệt | Edge | `com.microsoft.edgemac` | có (158.0.4370.45) | Chromium (`Microsoft Edge Framework`) | đã đo, mục 5.2 (lúc đo: 158.0.4370.45 ngày 28/11/2026; trước đó 157.0.4341.60 ngày 17/11/2026) |
+|---|---|---|---|---|---|
+| Trình duyệt | Safari | `com.apple.Safari` | có (27.2) | WebKit | đã đo, mục 5.1 (lúc đo gần nhất: 27.2 ngày 13/12/2026) |
+| Trình duyệt | Chrome | `com.google.Chrome` | có (159.0.8154.59) | Chromium | đã đo, mục 5.2 (lúc đo gần nhất: 158.0.8127.109 ngày 13/12/2026) |
+| Trình duyệt | Firefox | `org.mozilla.firefox` (Nightly: `org.mozilla.nightly`) | có (162.0); Nightly không | Gecko | đã đo, mục 5.2 (lúc đo gần nhất: 162.0 ngày 12/12/2026) |
+| Trình duyệt | Edge | `com.microsoft.edgemac` | có (159.0.4402.55) | Chromium (`Microsoft Edge Framework`) | đã đo, mục 5.2 (lúc đo gần nhất: 158.0.4370.61 ngày 12/12/2026) |
 | Trình duyệt | Arc | `company.thebrowser.Browser` | không | Chromium (suy luận) | như Chrome |
 | Trình duyệt | Brave | `com.brave.Browser` | có (159.1.101.63) | Chromium (`Brave Browser Framework`) | đã đo, mục 5.2 (lúc đo: 159.1.101.63 ngày 15/12/2026) |
 | Trình duyệt | Vivaldi | `com.vivaldi.Vivaldi` | có (8.3.4191.57) | Chromium (`Vivaldi Framework`) | đã đo, mục 5.2 (lúc đo: 8.3.4191.57 ngày 15/12/2026) |
 | Trình duyệt | Zen | `app.zen-browser.zen` | có (1.26b) | Gecko (`XUL`, dựng từ Firefox) | đã đo, mục 5.2 (lúc đo: 1.26b ngày 15/12/2026) |
-| Soạn mã | VS Code | `com.microsoft.VSCode` | có (1.146.0) | Electron | đã đo, mục 5.3 (lúc đo: 1.146.0 ngày 17/11/2026; 1.145.2 ngày 10/11/2026) |
-| Soạn mã | Cursor (từ 3.33 tên app là Grok Build) | `com.todesktop.230313mzl4w4u92` | có (3.33.23) | Electron (dựng từ VS Code) | đã đo, mục 5.4 (lúc đo gần nhất: 3.33.23) |
-| Soạn mã | Zed | `dev.zed.Zed` | có (1.29.2) | tự vẽ bằng Metal (GPUI, Rust), vỏ AppKit | đã đo, mục 5.11 (lúc đo: 1.29.2) |
+| Soạn mã | VS Code | `com.microsoft.VSCode` | có (1.150.0) | Electron | đã đo, mục 5.3 (lúc đo gần nhất: 1.150.0 ngày 13/12/2026) |
+| Soạn mã | Cursor (từ 3.33 tên app là Grok Build) | `com.todesktop.230313mzl4w4u92` | có (3.34.23) | Electron (dựng từ VS Code) | đã đo, mục 5.4 (lúc đo gần nhất: 3.33.23) |
+| Soạn mã | Zed | `dev.zed.Zed` | có (1.32.0) | tự vẽ bằng Metal (GPUI, Rust), vỏ AppKit | đã đo, mục 5.11 và 5.13 (lúc đo gần nhất: 1.32.0 ngày 12/12/2026) |
 | Soạn mã | Sublime Text | `com.sublimetext.4` | có (Build 4215) | tự vẽ, vỏ AppKit | đã đo, mục 5.7 (lúc đo: Build 4215) |
-| Soạn mã | JetBrains IDE | `com.jetbrains.WebStorm`; khác: `com.jetbrains.intellij`, `com.jetbrains.intellij.ce`, `com.jetbrains.pycharm`, `com.jetbrains.goland`, `com.google.android.studio` | WebStorm có (2026.3, `~/Applications`); các ID khác không | Java (JetBrains Runtime); terminal Reworked dựng trên trình giả lập Ghostty VT | WebStorm đã đo, mục 5.9 (lúc đo: 2026.3) |
+| Soạn mã | JetBrains IDE | `com.jetbrains.WebStorm`; khác: `com.jetbrains.intellij`, `com.jetbrains.intellij.ce`, `com.jetbrains.pycharm`, `com.jetbrains.goland`, `com.google.android.studio` | WebStorm có (2026.3.1, `~/Applications`); các ID khác không | Java (JetBrains Runtime); terminal Reworked dựng trên trình giả lập Ghostty VT | WebStorm đã đo, mục 5.9 (lúc đo: 2026.3) |
 | Soạn mã | Xcode | `com.apple.dt.Xcode` | có (27.2) | AppKit, trình soạn mã riêng | đã đo trên tệp văn bản và tệp Swift có gợi ý hoàn thành mã, mục 5.11 (lúc đo: 27.2) |
-| Soạn mã | Antigravity | `com.google.antigravity` | có (2.33.0) | Electron; bản 2.x là app agent, chỉ có ô nhắn tin | đã đo, mục 5.11 (lúc đo: 2.33.0) |
-| Terminal | Terminal | `com.apple.Terminal` | có (2.15) | AppKit, chờ shell in lại chữ | đã đo, mục 5.5 (lúc đo: 2.15 ngày 17/11/2026; các lượt trước: không rõ) |
+| Soạn mã | Antigravity | `com.google.antigravity` | có (2.40.0) | Electron; bản 2.x là app agent, chỉ có ô nhắn tin | đã đo, mục 5.11 (lúc đo: 2.33.0) |
+| Terminal | Terminal | `com.apple.Terminal` | có (2.15) | AppKit, chờ shell in lại chữ | đã đo, mục 5.5 (lúc đo gần nhất: 2.15 ngày 13/12/2026) |
 | Terminal | iTerm2 | `com.googlecode.iterm2` | không | AppKit (suy luận) | như Terminal (suy luận) |
 | Terminal | Warp | `dev.warp.Warp-Stable` | không | tự vẽ bằng Metal, Rust (suy luận) | chưa biết |
 | Terminal | Ghostty | `com.mitchellh.ghostty` | có (1.4.0) | AppKit + SwiftUI, vẽ bằng Metal | đã đo, mục 5.6 (lúc đo: 1.4.0) |
-| Chat | Zalo | `com.vng.zalo` | có (26.11.20) | Electron | đã đo, mục 5.12 |
+| Chat | Zalo | `com.vng.zalo` | có (26.12.10) | Electron | đã đo, mục 5.12 |
 | Chat | Messenger | web (`messenger.com`, `facebook.com`) | web | trình duyệt | đã đo ô soạn tin của `messenger.com` và ô soạn bài viết của `facebook.com` trong Chrome và Safari, mục 5.12. Meta ngừng app Messenger cho Mac từ 15/12/2025 ([TechCrunch](https://techcrunch.com/2025/10/16/meta-to-shut-down-messenger-desktop-apps-for-mac-and-windows/), [AppleInsider](https://appleinsider.com/articles/25/12/15/facebook-messenger-for-macos-departs-the-desktop)) |
-| Chat | Telegram | `ru.keepcoder.Telegram` | có (13.1.0) | AppKit, Swift ("Telegram for macOS") | đã đo, mục 5.8 (lúc đo: 13.1.0) |
+| Chat | Telegram | `ru.keepcoder.Telegram` | có (13.3.0) | AppKit, Swift ("Telegram for macOS") | đã đo, mục 5.8 (lúc đo: 13.1.0) |
 | Chat | Telegram Desktop | `org.telegram.desktop` | không | Qt (suy luận) | chưa biết; đại diện nhóm Qt |
-| Chat | Discord | `com.hnc.Discord` | có (0.0.425) | Electron | đã đo, mục 5.12 (lúc đo: 0.0.425) |
+| Chat | Discord | `com.hnc.Discord` | có (0.0.427) | Electron | đã đo, mục 5.12 (lúc đo: 0.0.425) |
 | Chat | Slack | `com.tinyspeck.slackmacgap` | không | Electron (suy luận) | như VS Code (suy luận) |
 | Chat | Microsoft Teams | `com.microsoft.teams2` (bản cũ `com.microsoft.teams`) | không | web view (suy luận) | chưa biết |
 | Văn phòng | Word | `com.microsoft.Word` | không | vỏ AppKit, bộ soạn chữ riêng (suy luận) | chưa biết |
 | Văn phòng | Excel | `com.microsoft.Excel` | không | như Word (suy luận) | chưa biết; ô bảng tính có chế độ sửa riêng |
 | Văn phòng | PowerPoint | `com.microsoft.Powerpoint` | không | như Word (suy luận) | chưa biết |
-| Văn phòng | Pages | `com.apple.Pages` (bản "Creator Studio" 15.4) và `com.apple.iWork.Pages` (14.5) | có, cả hai bản | AppKit, bộ soạn chữ riêng của iWork | chưa biết; quy tắc phải ghi cả hai ID |
-| Văn phòng | Numbers | `com.apple.Numbers` (Creator Studio 15.4); ID cũ `com.apple.iWork.Numbers` không có trên máy | có | như Pages | chưa biết; ô bảng tính |
-| Văn phòng | Keynote | `com.apple.Keynote` (Creator Studio 15.4); ID cũ `com.apple.iWork.Keynote` không có trên máy | có | như Pages | chưa biết |
+| Văn phòng | Pages | `com.apple.Pages` (bản Creator Studio); bản iWork cũ: `com.apple.iWork.Pages` | có (16.0); bản iWork không | AppKit, bộ soạn chữ riêng của iWork | chưa biết; quy tắc phải ghi cả hai ID |
+| Văn phòng | Numbers | `com.apple.Numbers` (bản Creator Studio); bản iWork cũ: `com.apple.iWork.Numbers` | có (16.0); bản iWork không | như Pages | chưa biết; ô bảng tính |
+| Văn phòng | Keynote | `com.apple.Keynote` (bản Creator Studio); bản iWork cũ: `com.apple.iWork.Keynote` | có (16.0); bản iWork không | như Pages | chưa biết |
 | Văn phòng | Google Docs | web | web | trình duyệt; vẽ bằng canvas từ 2021 ([Google Workspace Updates](https://workspaceupdates.googleblog.com/2021/05/Google-Docs-Canvas-Based-Rendering-Update.html)), chữ nhập qua một ô ẩn (suy luận) | đã đo, mục 5.10: sai (lúc đo: Chrome 157.0.8103.79) |
 | Văn phòng | Word trên web | web | web | trình duyệt | đã đo, mục 5.10: đúng (lúc đo: Chrome 158.0.8127.37) |
 | Văn phòng | Google Sheets | web | web | trình duyệt | chưa biết |
-| Văn phòng | Notion | `notion.id` | có (7.44.1) | Electron, trình soạn khối riêng | đã đo, mục 5.11 (lúc đo: 7.44.1) |
+| Văn phòng | Notion | `notion.id` | có (7.46.1) | Electron, trình soạn khối riêng | đã đo, mục 5.11 (lúc đo: 7.44.1) |
 | Văn phòng | Obsidian | `md.obsidian` | có (1.15.1) | Electron, trình soạn thảo CodeMirror | đã đo, mục 5.11 (lúc đo: 1.15.1) |
 | Apple | Ghi chú (Notes) | `com.apple.Notes` | có (4.13) | AppKit | đã đo, mục 5.8 (lúc đo: 4.13) |
 | Apple | TextEdit | `com.apple.TextEdit` | có (1.21) | AppKit (`NSTextView`) | đã đo, mục 4.2 (bộ hồi quy; lúc đo: 1.21 ngày 13/12/2026) |
@@ -115,7 +115,7 @@ Cột "Máy này" tra trong `/Applications`, `~/Applications`, `/System/Applicat
 | Apple | Tin nhắn (Messages) | `com.apple.MobileSMS` | có (26.0) | Mac Catalyst | chưa biết |
 | Apple | Spotlight | `com.apple.Spotlight` | có | giao diện hệ thống | chưa biết; ô tìm có gợi ý tự hoàn thành |
 | Apple | Finder (đổi tên tệp) | `com.apple.finder` | có (27.2) | AppKit | thấp (suy luận) |
-| Khác | Figma | `com.figma.Desktop` | có (126.11.7) | Electron, nội dung vẽ bằng canvas | rủi ro cao (suy luận) |
+| Khác | Figma | `com.figma.Desktop` | có (126.12.8) | Electron, nội dung vẽ bằng canvas | rủi ro cao (suy luận) |
 | Khác | Raycast | `com.raycast.macos` | không | AppKit (suy luận) | chưa biết; ô tìm có gợi ý |
 | Khác | Alfred | `com.runningwithcrayons.Alfred` | không | AppKit (suy luận) | chưa biết; ô tìm có gợi ý |
 
@@ -246,7 +246,7 @@ Cơ chế Chrome trả lời chậm, phép chứng minh app chậm và các bả
 
 - Gửi đều bằng `--cgevent` như ở mục 5.1 (01/12/2026, 22:17–22:18, Chrome 158.0.8127.89), Chrome đúng 6/6 và không có `mismatch` hay `resync`. Ở 5 ms, 128–136 khoảng cách lúc tới bộ gõ ngắn hơn 2 ms. Ở 10 ms còn 1–25 khoảng như vậy.
 - Sau bản sửa của D11 (ý "App trả lời chậm": trong loạt phím dồn, câu trả lời từ trước mọi thao tác Dấu còn nhớ là chữ cũ), đo ngày 02/12/2026, 12:17–12:18, máy M1 Pro, bản Debug của cây làm việc trên `ef870fc`, cùng lệnh như mục 5.1: Chrome đúng 9/9 ở 5, 2 và 1 ms và không có `mismatch`. Các phím thay chữ sau khi app tụt quá lịch sử ghi kind `late_burst`, các phím có câu trả lời lặp lại ghi kind `late_same`. Số đo và chẩn đoán của cùng ô trước bản sửa nằm ở [`docs/internal/history/CompatibilityFixed.md`](history/CompatibilityFixed.md) mục "Chrome, Edge, Firefox (mục cũ 5.2, chuyển 02/12/2026)".
-- Brave, Vivaldi và Zen lần đầu (15/12/2026, 06:54–07:16, máy M3 Max, macOS 27.2.1, bản Release của `3e12d4f`, Telex, 80 ± 30 ms, một lượt mỗi ô; `regression.sh --apps brave,vivaldi,zen`): mỗi trình duyệt đúng 11/11 ca áp dụng (ca hoàn tác rồi gõ tiếp chỉ chạy ở app đã biết chữ hoàn tác để lại). Zen mở trang do app khác đưa vào (`open -a`) trong cửa sổ nhỏ "Little Zen" khi luật chuyển link của nó nói vậy; ⌘⇥ quay lại Zen thì cửa sổ chính lên trước, nên ca chuyển app không quay về trang thử. Ô `zen` vì vậy nạp trang trong cửa sổ chính bằng ⌘L (⌘T không mở tab ở đó). Lượt đầu trong Little Zen đúng 9/9 ca còn lại nhưng trùng lúc Zen mới cài hiện hộp thoại, nên không tính.
+- Brave, Vivaldi và Zen lần đầu (15/12/2026, 06:54–07:16, máy M3 Max, macOS 27.2.1, bản Release của `3e12d4f`, Telex, 80 ± 30 ms, một lượt mỗi ô; `regression.sh --apps brave,vivaldi,zen`): mỗi trình duyệt đúng 11/11 ca áp dụng (ca hoàn tác rồi gõ tiếp chỉ chạy ở app đã biết chữ hoàn tác để lại). Zen mở trang do app khác đưa vào (`open -a`) trong cửa sổ nhỏ "Little Zen" khi luật chuyển link của nó nói vậy; ⌘⇥ quay lại Zen thì cửa sổ chính lên trước, nên ca chuyển app không quay về trang thử. Ô `zen` vì vậy nạp trang trong cửa sổ chính bằng ⌘L (⌘T không mở tab ở đó).
 - Click reset và mũi tên reset chưa được đo.
 
 ### 5.3 VS Code
@@ -562,7 +562,6 @@ Các mục dưới đây chưa gắn mốc: người thử báo lỗi thay vì �
 - Với Google Docs (Chrome và Safari), cần tìm cách sửa khi trước con trỏ bộ gõ chỉ thấy một ký tự (mục 5.10; các đường đã xét nằm ở [`docs/internal/research/WebEditorInput.md`](research/WebEditorInput.md) mục 10). Sửa nhiều bước và gửi thẳng vùng thay rộng hơn đều đã đo và không được (mục 10.6 của file đó).
 - Click reset và mũi tên reset chưa được đo cho phần lớn ứng dụng (mũi tên reset theo D4 × D20).
 - Ở Chrome, "vieetj" giữ nguyên trong thanh địa chỉ tab mới và chưa tái hiện được.
-- Edge chưa được đo trong điều kiện trang bận từ khi Dấu tự chèn ký tự. Word trên web đo lại ngày 22/11 và vẫn đúng (mục 5.10); Google Docs đã đo lại ngày 22/11 và ra chữ như cũ (mục 5.10).
 - Với tự sửa chính tả của macOS (mục 6.1), còn phải biết những ứng dụng nào bật nó và từ nào bị sửa.
 - Terminal trong app Claude (xterm.js trong Electron) chưa được đo; VS Code dùng cùng cơ chế và đã được đo (mục 6.8).
-- Pages có hai bundle ID trên cùng máy. Numbers và Keynote bản mới đã đổi ID. Nếu các ứng dụng này cần quy tắc, danh sách tương thích phải ghi đủ các ID.
+- Pages, Numbers và Keynote bản Creator Studio mang bundle ID khác bản iWork cũ (mục 3). Nếu các ứng dụng này cần quy tắc, danh sách tương thích phải ghi đủ cả hai ID.
