@@ -124,8 +124,9 @@ function Strip({
         <b className="text-[13px] text-ink">{t.receivesTitle}</b>
         <span>{t.receivesAxis}</span>
       </div>
-      <div aria-hidden="true" className="flex flex-col gap-2">
-        {children}
+      {/* The row of what the app receives grows, so strips side by side end on the same axis. */}
+      <div aria-hidden="true" className="flex flex-1 flex-col gap-2">
+        <div className="grid flex-1">{children}</div>
         <Axis />
         <KeyRow keys={keys} columns={keyColumns} />
       </div>

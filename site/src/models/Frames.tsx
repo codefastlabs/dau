@@ -19,45 +19,61 @@ const ms = (seconds: number) => Math.round(seconds * 1000);
 const cssName = (css: string) =>
   [...css].reduce((hash, char) => (hash * 33 + char.charCodeAt(0)) >>> 0, 5381).toString(36);
 
+/** When each frame of an animation comes on screen, and how long the whole cycle lasts, in seconds. */
+export interface FrameSchedule {
+  starts: readonly number[];
+  cycle: number;
+}
+
+/** One frame per step, the last held for `holdSeconds`. */
+export const evenSchedule = (count: number, timing: FrameTiming): FrameSchedule => ({
+  starts: Array.from({ length: count }, (_, index) => index * timing.stepSeconds),
+  cycle: timing.stepSeconds * (count - 1) + timing.holdSeconds,
+});
+
 /**
- * Keyframes for `count` frames: each frame is a copy of the same element, shown during its
- * own slice of the cycle by `animation-delay`, so the whole animation is CSS (docs/internal/Website.md).
- * A key cap lights up the same way, for the frames its key produces.
+ * Keyframes for a schedule: each frame is a copy of the same element, shown during its own
+ * slice of the cycle by `animation-delay`, so the whole animation is CSS (docs/internal/Website.md).
+ * A key cap lights up the same way, for the time its key lasts.
  */
-function frameAnimation(count: number, timing: FrameTiming) {
-  const cycle = timing.stepSeconds * (count - 1) + timing.holdSeconds;
-  const name = `frames-${ms(timing.stepSeconds)}-${ms(timing.holdSeconds)}-${count}`;
+function frameAnimation({ starts, cycle }: FrameSchedule) {
   const percent = (seconds: number) => ((seconds / cycle) * 100).toFixed(3);
-  const showFor = (keyframesName: string, seconds: number) =>
-    `@keyframes ${keyframesName}{0%{opacity:1}${percent(seconds)}%{opacity:0}100%{opacity:0}}`;
-  const delay = (index: number) => `${(index * timing.stepSeconds).toFixed(2)}s`;
   const duration = `${cycle.toFixed(2)}s step-end infinite`;
-  return {
-    name,
-    css: showFor(name, timing.stepSeconds) + showFor(`${name}-last`, timing.holdSeconds),
-    frameStyle: (index: number): CSSProperties => ({
-      animation: `${index === count - 1 ? `${name}-last` : name} ${duration}`,
-      animationDelay: delay(index),
-    }),
-    /** A key lit from frame `first` for `steps` steps; its keyframes come with it. */
-    litKey: (first: number, steps: number) => ({
-      css: showFor(`${name}-key${steps}`, steps * timing.stepSeconds),
-      style: { animation: `${name}-key${steps} ${duration}`, animationDelay: delay(first) },
-    }),
+  /** An element shown from `start` for `seconds` in every cycle; its keyframes come with it. */
+  const shown = (start: number, seconds: number) => {
+    const name = `show-${ms(seconds)}-of-${ms(cycle)}`;
+    return {
+      name,
+      css: `@keyframes ${name}{0%{opacity:1}${percent(seconds)}%{opacity:0}100%{opacity:0}}`,
+      style: { animation: `${name} ${duration}`, animationDelay: `${start.toFixed(2)}s` },
+    };
   };
+  return {
+    shown,
+    frames: starts.map((start, index) => shown(start, (starts[index + 1] ?? cycle) - start)),
+  };
+}
+
+/** The CSS of several shown elements, each distinct block once, and a stable name for it. */
+function joinedCss(entries: readonly ({ css: string } | undefined)[]) {
+  const css = [...new Set(entries.map((entry) => entry?.css).filter(Boolean))].join("");
+  return { name: `frames-${cssName(css)}`, css };
 }
 
 interface FramesProps {
   frames: readonly ReactNode[];
   timing: FrameTiming;
+  /** When each frame shows, in place of one frame per step of `timing`. */
+  schedule?: FrameSchedule;
   /** Class of each frame element, next to `frame`. */
   className?: string;
   style?: CSSProperties;
 }
 
 /** Frames of one animation, stacked in place; reduced motion shows only the last. */
-export function Frames({ frames, timing, className = "", style }: FramesProps) {
-  const { name, css, frameStyle } = frameAnimation(frames.length, timing);
+export function Frames({ frames, timing, schedule, className = "", style }: FramesProps) {
+  const shown = frameAnimation(schedule ?? evenSchedule(frames.length, timing)).frames;
+  const { name, css } = joinedCss(shown);
   return (
     <>
       <style href={name} precedence="default">
@@ -71,7 +87,7 @@ export function Frames({ frames, timing, className = "", style }: FramesProps) {
             // oxlint-disable-next-line react/no-array-index-key
             key={index}
             className={`frame ${last ? "last" : ""} ${className}`}
-            style={{ ...style, ...frameStyle(index) }}
+            style={{ ...style, ...shown[index]?.style }}
           >
             {content}
           </span>
@@ -92,11 +108,13 @@ function isNoted(frame: FieldFrame): frame is { text: ReactNode; afterCaret: Rea
 export function TypingField({
   frames,
   timing = modelTiming,
+  schedule,
   small = false,
   code = false,
 }: {
   frames: readonly FieldFrame[];
   timing?: FrameTiming;
+  schedule?: FrameSchedule;
   small?: boolean;
   /** A code editor line: Ink field, Giấy monospace text. */
   code?: boolean;
@@ -108,6 +126,7 @@ export function TypingField({
     >
       <Frames
         timing={timing}
+        schedule={schedule}
         frames={frames.map((frame) => (
           <>
             {isNoted(frame) ? frame.text : frame}
@@ -122,15 +141,16 @@ export function TypingField({
 
 /**
  * A row of key caps above a typing field. The field starts on `frames[0]` (empty, or the word
- * already in the document), then shows the text after each key while that key lights up, then
- * holds the result with no key lit. `keyForFrame[i]` is the key whose press shows frame `i`
- * (-1 for the starting frame); by default frame `i` comes from key `i - 1`. A key that produces
- * several frames stays lit for all of them. Reduced motion shows the result, no key lit.
+ * already in the document) for one step, shows the text after each key while that key lights
+ * up, then holds the result, which is all reduced motion shows. `keyForFrame[i]` is the key whose
+ * press shows frame `i` (-1 for the starting frame); by default frame `i` comes from key `i - 1`.
  */
 export function TypingDemo({
   keys,
   frames,
   keyForFrame = frames.map((_, index) => index - 1),
+  keySteps,
+  cycleSeconds,
   small = false,
   code = false,
   timing = modelTiming,
@@ -138,21 +158,37 @@ export function TypingDemo({
   keys: readonly ReactNode[];
   frames: readonly FieldFrame[];
   keyForFrame?: readonly number[];
+  /** Steps each key lasts, its frames sharing them evenly; by default one step a frame. */
+  keySteps?: readonly number[];
+  /** The whole cycle, so demos side by side light the same key at once; by default the result holds `holdSeconds`. */
+  cycleSeconds?: number;
   small?: boolean;
   code?: boolean;
   timing?: FrameTiming;
 }) {
   if (keyForFrame.length !== frames.length) throw new Error("TypingDemo: one key index per frame");
-  const animation = frameAnimation(frames.length, timing);
-  const lit = keys.map((_, key) => {
-    const first = keyForFrame.indexOf(key);
-    const steps = keyForFrame.filter((index) => index === key).length;
-    return first < 0 ? undefined : animation.litKey(first, steps);
+  const step = timing.stepSeconds;
+  const framesOf = (key: number) => keyForFrame.filter((index) => index === key).length;
+  const slots = keys.map((_, key) => keySteps?.[key] ?? framesOf(key));
+  const slotStart = slots.map(
+    (_, key) => step * (1 + slots.slice(0, key).reduce((sum, steps) => sum + steps, 0)),
+  );
+  const starts = keyForFrame.map((key, index) => {
+    if (key < 0) return 0;
+    const nth = keyForFrame.slice(0, index).filter((other) => other === key).length;
+    return (slotStart[key] ?? 0) + (nth * (slots[key] ?? 0) * step) / framesOf(key);
   });
-  const css = [...new Set(lit.map((entry) => entry?.css).filter(Boolean))].join("");
+  const cycle = cycleSeconds ?? (starts.at(-1) ?? 0) + timing.holdSeconds;
+  const animation = frameAnimation({ starts, cycle });
+  const lit = keys.map((_, key) =>
+    framesOf(key) === 0
+      ? undefined
+      : animation.shown(slotStart[key] ?? 0, (slots[key] ?? 0) * step),
+  );
+  const { name, css } = joinedCss(lit);
   return (
     <>
-      <style href={`keys-${cssName(css)}`} precedence="default">
+      <style href={name} precedence="default">
         {css}
       </style>
       <div className="flex flex-wrap items-center gap-1.5" aria-hidden="true">
@@ -167,7 +203,13 @@ export function TypingDemo({
           </span>
         ))}
       </div>
-      <TypingField frames={frames} timing={timing} small={small} code={code} />
+      <TypingField
+        frames={frames}
+        timing={timing}
+        schedule={{ starts, cycle }}
+        small={small}
+        code={code}
+      />
     </>
   );
 }
