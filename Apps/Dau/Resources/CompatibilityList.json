@@ -295,7 +295,7 @@
       "measured": true,
       "inPlaceCorrect": true,
       "measuredMacOS": "27",
-      "note": "AppKit (NSTextView). Measured 13/12/2026 (1.21, M3 Max machine): regression cases right at 80 ± 30 ms; macOS autocorrect turns \"đi\" into \"dì\", with Apple Telex too. docs/internal/Compatibility.md 4.2, 6.1."
+      "note": "AppKit (NSTextView). Measured 13/12/2026 (1.21, M3 Max machine): regression cases right at 80 ± 30 ms; macOS autocorrect turns \"đi\" into \"dì\", with Apple Telex too. docs/internal/Compatibility.md 5, 6.1."
     }
   ],
   "webApps": [
