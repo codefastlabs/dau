@@ -1,6 +1,6 @@
 {
-  "version": 10,
-  "updated": "2026-11-24",
+  "version": 11,
+  "updated": "2026-12-15",
   "about": "Dấu labels “Đề xuất” for underlining (D13) only on an app where in-place replacement measured wrong and underline right: Ghostty, Terminal. Every app types without underline until the user turns it on. Apps where a terminal is one field among many (VS Code, Cursor, Claude, WebStorm) are not labeled for their terminal (D43). Bundle IDs from docs/internal/Compatibility.md section 3. The website (site/) reads measured, inPlaceCorrect and measuredMacOS for its app count and its list of apps verified to type correctly; webApps are measured web pages, which have no bundle ID. The app ignores these keys.",
   "apps": [
     {
@@ -42,8 +42,32 @@
         "com.brave.Browser"
       ],
       "suggestUnderline": false,
-      "measured": false,
-      "note": "Chromium (inferred). Not measured."
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "Chromium (Brave Browser Framework). Measured 15/12/2026 (Brave 159.1.101.63, M3 Max machine, docs/internal/Compatibility.md 5.2): in-place right in 11 of 11 regression cases at 80 ± 30 ms."
+    },
+    {
+      "name": "Vivaldi",
+      "bundleIDs": [
+        "com.vivaldi.Vivaldi"
+      ],
+      "suggestUnderline": false,
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "Chromium (Vivaldi Framework). Measured 15/12/2026 (Vivaldi 8.3.4191.57, M3 Max machine, docs/internal/Compatibility.md 5.2): in-place right in 11 of 11 regression cases at 80 ± 30 ms."
+    },
+    {
+      "name": "Zen",
+      "bundleIDs": [
+        "app.zen-browser.zen"
+      ],
+      "suggestUnderline": false,
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "Gecko (built from Firefox). Measured 15/12/2026 (Zen 1.26b, M3 Max machine, docs/internal/Compatibility.md 5.2): in-place right in 11 of 11 regression cases at 80 ± 30 ms in the main window."
     },
     {
       "name": "Arc",

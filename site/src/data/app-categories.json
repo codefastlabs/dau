@@ -1,8 +1,11 @@
 {
+  "Brave": "browsers",
   "Firefox": "browsers",
   "Google Chrome": "browsers",
   "Microsoft Edge": "browsers",
   "Safari": "browsers",
+  "Vivaldi": "browsers",
+  "Zen": "browsers",
   "Antigravity": "codeEditors",
   "Cursor": "codeEditors",
   "Sublime Text": "codeEditors",
