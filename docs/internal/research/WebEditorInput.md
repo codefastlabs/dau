@@ -258,7 +258,7 @@ Mã: `render_widget_host_view_cocoa.mm`, `render_widget_host_view_mac.mm`, `rend
 - WebKit chưa có EditContext: caniuse ghi Safari tới 27.2 không hỗ trợ; WebKit bug 269922 chưa kết luận. Nên Google Docs trong Safari phải nhận chữ bằng cách khác, có lẽ phần tử contenteditable ẩn như W3C tả trước đây (suy luận). Phần tử đó giữ bao nhiêu chữ: không có nguồn.
 - Báo lỗi có Safari đều từ bộ gõ event tap (Backspace giả), không nói gì về vùng thay của IMK: OpenKey #89, EVKey #47, Gõ Nhanh #235.
 - VietTelex: nội dung trang Safari đi thay tại chỗ, nhưng Google Docs trên Safari vẫn bị ép chữ đánh dấu (chú thích trong `App/Sources/AppState.swift`). Issue #37 là Safari ở chế độ chữ đánh dấu.
-- Dấu đã đo (17/11/2026, ô `gdocssafari`): Google Docs trên Safari 27.2 cũng trả vị trí `(1, 0)` ở mọi phím; thay một ký tự được, hai ba ký tự không ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.10). Vậy cửa sổ một ký tự là cách Google Docs tự làm, không do EditContext.
+- Dấu đã đo (17/11/2026, ô `gdocssafari`): Google Docs trên Safari 27.2 cũng trả vị trí `(1, 0)` ở mọi phím; thay một ký tự được, hai ba ký tự không (mục 10.8). Vậy cửa sổ một ký tự là cách Google Docs tự làm, không do EditContext.
 
 ### 10.4 Chuyển lại chữ đã chốt của bộ gõ tiếng Nhật
 
@@ -286,7 +286,7 @@ Các thí nghiệm làm trên bản Debug và ghi riêng nhãn "bản thử" (ý
 
 - **A. Sửa nhiều bước theo cửa sổ: đã đo 17/11/2026, không được.**
   - Bản thử tách một lần thay hai ký tự trở lên thành nhiều bước chạy sau khi `handle` trả về. Mỗi bước xoá ký tự trong cửa sổ bằng `insertText("", (0, 1))` và chờ cửa sổ trượt về ký tự kế trước; bước cuối ghi phần đuôi mới.
-  - Đo trên máy M3 Max, Chrome 157.0.8103.79, Safari 27.2, với câu không có ⌫ của [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.10, 80 ± 30 ms một phím.
+  - Đo trên máy M3 Max, Chrome 157.0.8103.79, Safari 27.2, với câu không có ⌫ của mục 10.8, 80 ± 30 ms một phím.
   - Ở Chrome, xoá xong thì cửa sổ không trượt về chữ kế trước mà chuyển thành một dấu cách. Từ đó tab ấy không áp lần thay chữ nào nữa cho tới khi tải lại trang.
   - Ở Safari, cửa sổ không hiện chữ cuối của từ mà chỉ có một ký tự vô hình (zero-width) Google Docs đặt sẵn, nên thí nghiệm dừng trước khi xoá gì (3 lượt, 19 lần thử). Chữ trong tài liệu không đổi.
   - Kết luận: không dùng được ở cả hai trình duyệt và ở Chrome còn làm hỏng ô nhập của Google Docs tới khi tải lại trang. Cách làm chi tiết và số của từng lượt nằm ở [`docs/internal/history/ResearchLog.md`](../history/ResearchLog.md) mục 7.
@@ -295,7 +295,7 @@ Các thí nghiệm làm trên bản Debug và ghi riêng nhãn "bản thử" (ý
   - Các tuỳ chọn hỗ trợ trình đọc màn hình (⌘⌥Z), chữ nổi (⌘⌥H) và kính lúp là cài đặt trong tài khoản Google của người dùng. Kể cả khi một tuỳ chọn cho bộ gõ thấy cả từ, đó chỉ là cách vòng mà người dùng phải tự bật, không phải cách sửa trong Dấu. Google cũng khuyên tắt chữ nổi nếu không dùng màn hình chữ nổi (mục 9). Vì vậy không đo.
 - **C. Đọc rộng và gửi thẳng vùng thay rộng: đã đo 22/11/2026, không được.**
   - Cách làm: bản Debug ghi trước mỗi phím vị trí con trỏ, `length()` và kết quả đọc nhiều vùng (độ dài và số ký tự theo lớp, không ghi chữ). Ở lượt gửi thẳng, phím cần xoá N ký tự khi vị trí là 1 gửi `insertText(…, (0, N))` thay vì cho phím đi thẳng.
-  - Đo: máy M3 Max, Chrome 157.0.8103.79, Safari 27.2, câu không có ⌫, 80 ± 30 ms một phím; mỗi trình duyệt một lượt chỉ đọc và một lượt gửi thẳng. Số và chữ ra ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.10.
+  - Đo: máy M3 Max, Chrome 157.0.8103.79, Safari 27.2, câu không có ⌫, 80 ± 30 ms một phím; mỗi trình duyệt một lượt chỉ đọc và một lượt gửi thẳng. Số và chữ ra ở mục 10.8.
   - Kết luận: trước con trỏ chỉ có một ký tự ở cả hai trình duyệt, nên đọc rộng không cho thấy thêm chữ của từ. Gửi thẳng vùng rộng làm hỏng tab ở Chrome và chỉ thay một ký tự ở Safari. Đường này đã đóng.
 
 ### 10.7 Chữ đánh dấu không gạch chân
@@ -346,6 +346,24 @@ Chưa đối chiếu với đúng Chrome 157 và Safari 27.2 Dấu đã đo. M�
 - Theo tài liệu Apple, `mark(forStyle:at:)` của `IMKInputController` trả từ điển thuộc tính để đánh dấu một đoạn. Hàm mặc định lấy `compositionAttributes(at:)` rồi thêm gạch chân và màu gạch chân theo kiểu (`kTSMHiliteSelectedRawText`, `kTSMHiliteConvertedText`, `kTSMHiliteSelectedConvertedText`) và thêm khoá `markedClauseSegment`. Vậy muốn không có gạch chân thì bộ gõ tự dựng từ điển, không gọi hàm này.
 - Tài liệu `NSTextInputClient.setMarkedText` ghi chuỗi có thể là `NSString` hay `NSAttributedString`. Với `NSString`, ô nhận phải tự vẽ chữ đang soạn cho khác biệt.
 - IMK có đổi chuỗi trơn thành chuỗi có thuộc tính hay lọc thuộc tính theo `validAttributesForMarkedText` của ô nhận khi chuyển sang tiến trình của app không: Apple không ghi. Mục Chrome ở trên cho một dấu hiệu gián tiếp (suy luận, cần kiểm chứng). `NSColor.clear` sau khi qua ranh giới tiến trình có còn `isEqual:` với `NSColor.clear` của WebKit không cũng chưa kiểm.
+
+### 10.8 Số đo của chẩn đoán ngày 17/11 và lượt dò ngày 22/11/2026
+
+Các ý dưới đây chuyển nguyên văn từ [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.10 ngày 15/12/2026. Câu thử, nhịp và lệnh của lượt ngày 17/11 nằm ở mục đó.
+
+- Chẩn đoán ở Google Docs (17/11/2026, cùng máy và Chrome, bộ gõ Debug `34644a3`, ô `gdocs` với `--out`, một lượt với câu trên và một lượt với câu không có ⌫ "Hoom nay minhf hojc tieengs Vieetj voiws banj, buooir hojc online raats vui. "):
+  - Câu không có ⌫ cũng sai ("Hôm nay minhf học tiêngs Viêtj voiws banj, buôỉ học online râts vui."), nên lỗi không do D20.
+  - Ở cả 24 lần hỏi, Google Docs trả vị trí con trỏ `(1, 0)` dù con trỏ ở đâu trong tài liệu. Chữ bộ gõ đọc được quanh con trỏ đo ở lượt dò ngày 22/11 (dưới).
+  - Google Docs áp đúng chỗ mọi lần thay một ký tự (12/12, như "oo" → "ô", "hojc" → "học"). Mọi lần thay hai, ba ký tự (dấu thanh trên vần "inh", "ăn", "ơi"…) đều không được gửi đi: vị trí 1 nhỏ hơn số ký tự cần xoá, nên Dấu coi là không khớp (`resync`) và cho phím đi thẳng (12/12). Google Docs làm gì với một lần thay như vậy đo ở lượt dò ngày 22/11 (dưới). Sau đó Dấu đọc lại được đúng một ký tự làm từ, nên "buooir" ra "buôỉ" (r đặt lên "i"). Lần đọc của D20 không có chữ (`seed_none`).
+  - Telex của Apple đúng, có lẽ vì nó soạn chữ bằng chữ đánh dấu (marked text) thay vì thay chữ đã có (suy luận, chưa đo).
+  - Hai giả thuyết đã bị loại. Giả thuyết thứ nhất là Google Docs bỏ qua vùng thay; nếu vậy thì cả lần thay một ký tự cũng sai ("Hoôm"). Giả thuyết thứ hai là Google Docs trả vị trí chậm; nhưng khoảng cách giữa hai phím luôn ≥ 20 ms, không có `mismatch`, vị trí không đổi theo nhịp và ba lượt Release ra cùng một chữ.
+- Google Docs trên Safari 27.2 (17/11/2026, cùng máy, bộ gõ Debug `34644a3`, ô `gdocssafari`, cùng hai câu, một lượt mỗi câu) cũng sai, gần giống Chrome ("Homo nay minhf hocj tiengé Vietẹ voiws banj, buôir học online râts vui."; câu không có ⌫ ra "Hôm nay minhf học tiêngs Viêtj voiws banj, buôir học online râts vui."). Safari cũng trả vị trí `(1, 0)` ở cả 24 lần hỏi; thay một ký tự thì được, lần thay hai, ba ký tự thì Dấu không gửi đi, như ở Chrome. Safari chưa có EditContext, nên việc chỉ đưa bộ gõ một ký tự trước con trỏ là cách Google Docs tự làm ở cả hai trình duyệt, không do EditContext của Chrome.
+- Dò ngày 22/11/2026 (máy M3 Max, Chrome 157.0.8103.79, Safari 27.2). Bộ gõ là bản Debug của `5637bdf` có thêm mã dò, không giữ lại trong repo. Câu thử là câu không có ⌫ ở trên, 80 ± 30 ms một phím. Mã dò ghi trước mỗi phím vị trí con trỏ, `length()` và kết quả đọc các vùng `(0, 1)`, `(0, 8)`, `(0, 64)`, `(0, 4096)`, 64 ký tự trước và 16 ký tự sau con trỏ. Với mỗi vùng, mã dò chỉ ghi độ dài và số ký tự theo lớp (chữ cái, ký tự vô hình, dấu cách, khác), không ghi chữ (D8). Ở lượt gửi thẳng, lần thay cần xoá N ký tự khi vị trí là 1 được gửi thành `insertText(…, (0, N))`, thay vì cho phím đi thẳng.
+  - **Trước con trỏ chỉ có đúng một ký tự, ở cả hai trình duyệt.** Vị trí là `(1, 0)` ở mọi phím đang gõ (Chrome 82/92 lần đọc, Safari 79/80; các lần còn lại rơi vào lúc gõ chuỗi đánh dấu hay lúc script chọn chữ). `length()` luôn trả 0. Đọc vùng vượt quá chữ có sẵn thì trả nil, không cắt bớt.
+  - **Chrome:** ký tự ở vị trí 0 đổi lớp theo phím vừa gõ, nên đó là ký tự ngay trước con trỏ. Từ vị trí 1 trở đi còn một đoạn chữ dài gần bằng câu đã gõ: đọc `(0, 64)` có chữ khi câu đã quá 64 ký tự, đọc 16 ký tự từ vị trí 1 có chữ cái dù sau con trỏ trong tài liệu không có gì. Đoạn đó không phải chữ nằm sau con trỏ. Nó là chữ gì thì chưa rõ, vì mã dò không ghi chữ.
+  - **Safari:** cả ô chỉ có một ký tự vô hình (79/79). Mọi vùng dài hơn một ký tự đều trả nil.
+  - **Thay `(0, N)` với N từ 2 trở lên không chạy ở trình duyệt nào.** Chrome (1 lượt): Google Docs không áp lần thay đầu tiên ("minhf" ra "minh", mất cả dấu lẫn phím f). Sau đó vị trí báo về tăng dần theo phím, nhưng mọi lần thay sau đều mất dấu ("Hôm nay minh hoc tiengs Viet voi ban, buoi hoc online rat vui."). Tải lại trang thì tab về như cũ (một lượt chỉ đọc sau đó ra đúng chữ của ngày 17/11). Safari (1 lượt): Google Docs chỉ thay một ký tự rồi chèn cả phần mới ("Hôm nay minình học tiênếng Viêệt voơới baạn, buôổi học online râất vui."), tab vẫn chạy bình thường.
+  - Lượt chỉ đọc ra cùng chữ với ngày 17/11 ở cả hai trình duyệt, nên mã hiện tại (Dấu tự chèn ký tự, N3) không đổi kết quả ở Google Docs.
 
 ## 11. Bộ gõ IMK cho tiếng khác
 

@@ -27,7 +27,7 @@ Những gì tài liệu và header chính thức của Apple nói về các API 
 - `NSEvent.keyCode` là mã phím ảo, không phụ thuộc phần cứng. Còn `characters` suy ra từ bảng ánh xạ bàn phím. Dấu dùng ký tự thay cho mã phím để tránh lỗi B17 của OpenKey ([`docs/internal/research/OpenKeyNotes.md`](OpenKeyNotes.md) mục 3). https://developer.apple.com/documentation/appkit/nsevent/keycode
 - `IMKTextInput` (header `HIToolbox.framework/Headers/IMKInputSession.h`). Trang tài liệu web của protocol này trả 404 khi tra. Các điểm đã đọc:
   - `insertText(_:replacementRange:)`: `replacementRange` tính từ đầu tài liệu của client. Truyền `NSNotFound` thì chèn tại vùng chọn hiện tại.
-    - **Nếu client không hỗ trợ TSMDocumentAccess thì `replacementRange` bị bỏ qua.**
+    - **Nếu client không hỗ trợ TSMDocumentAccess thì `replacementRange` bị bỏ qua.** Header của SDK macOS 27.0 ghi trường hợp này là "cực kỳ hiếm".
     - Đây là dữ kiện trực tiếp cho câu hỏi vị trí thay chữ và cho D13. Câu hỏi vị trí là hỏi con trỏ ở mỗi phím hay tự cộng dồn vị trí và đã chốt hỏi ở mỗi phím (D11). Ở các ứng dụng như vậy, thay chữ tại chỗ không thể đúng, cần marked text.
   - `selectedRange()` trả `{NSNotFound, NSNotFound}` nếu client không hỗ trợ TSMDocumentAccess.
   - `attributedSubstring(from:)` có thể trả chuỗi dài hơn hoặc ngắn hơn phạm vi yêu cầu khi phạm vi cắt ngang một cặp surrogate. "Thêm dấu cho từ đã gõ" (D20 (Thêm dấu cho từ đã gõ)) phải kiểm tra độ dài.

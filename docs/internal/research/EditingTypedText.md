@@ -344,7 +344,7 @@ Tự phản biện:
   - H7: thay một vùng có cả phần sau con trỏ thì con trỏ về đâu, ở Notes, Chrome, VS Code. Chỉ cần nếu chọn H7.
   - Telex của Apple ở các ca chữ thừa (B29–B31, `ddungsg␣⌫⌫`), để có đối chứng cho nhóm K1. Telex của Apple không khôi phục từ, nên dự đoán nó giữ "đúngg"; chưa đo.
 - **Không đo được bằng lượt chạy ngắn:** tỉ lệ lỡ gõ đúp phím dấu và người gõ sửa theo phím hay theo màn hình (mục 4.4). Cần nhật ký phím của người gõ thật; D8 (Không telemetry) chỉ cho ở bản Debug với khoá `DauPerfLog`, trên máy người dùng tự bật.
-- **Ngoài phạm vi:** phím dấu không ăn khi gõ nhanh trong trình soạn thảo web. Đo riêng trên TipTap/ProseMirror trong Chrome (12/11/2026, Dấu Release, câu mẫu 41 phím, 5/10/20 ms, 3 lượt mỗi mức, đối chứng Telex của Apple): không tái hiện, Dấu đúng 9/9 ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.2). Mọi ca nhóm A ở đây đúng cả khi phím cách nhau 8 ms trong ô giả.
+- **Ngoài phạm vi:** phím dấu không ăn khi gõ nhanh trong trình soạn thảo web. Đo riêng trên TipTap/ProseMirror trong Chrome (12/11/2026, Dấu Release, câu mẫu 41 phím, 5/10/20 ms, 3 lượt mỗi mức, đối chứng Telex của Apple): không tái hiện, Dấu đúng 9/9 ([`docs/internal/history/CompatibilityFixed.md`](../history/CompatibilityFixed.md) mục "Cách gửi phím cũ và các lượt đã có lượt mới hơn"). Mọi ca nhóm A ở đây đúng cả khi phím cách nhau 8 ms trong ô giả.
 
 ## 6. Phương pháp
 

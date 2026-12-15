@@ -5,6 +5,11 @@
 // was posted, and the pause between keys is the one asked for. All keys and shortcuts of the
 // typing self test go through this tool (docs/internal/Compatibility.md 4.2).
 //
+// A posted key is not a keyboard key: no HID device stands behind it, a held key does not
+// repeat, two keys never overlap, and kCGEventSourceUnixProcessID carries this tool's PID, so an
+// app or an event tap can tell it apart. Apple's documentation does not call the two equivalent;
+// record-keyboard.sh records the same keys from both for a field-by-field comparison.
+//
 // Usage: key-sender --keys STRING --delay MS [--jitter MS] [--word-pause MS] [--hold MS]
 //                   [--switch-cmd CMD] [--window N] [--trace FILE] [--dry-run]
 //   --keys: characters a-z A-Z 0-9 space and , . ? ! ' - ; : / ( ) " = @ # $ % & * _ + [ ] < > ` ~ \ |

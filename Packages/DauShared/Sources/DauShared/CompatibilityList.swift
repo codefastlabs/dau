@@ -5,6 +5,9 @@ import Foundation
 /// stored rules (D13).
 ///
 /// Decoding is lenient (D18): a malformed entry is dropped and blank bundle IDs are skipped.
+///
+/// Keys only the website reads are ignored here: `measured`, `inPlaceCorrect`, `measuredMacOS`,
+/// `localizedNames` and the `webApps` list (docs/internal/Website.md, sections 3 and 7).
 public struct CompatibilityList: Sendable, Codable, Equatable {
     /// One app, possibly under several bundle IDs; rules are per bundle ID.
     public struct Entry: Sendable, Codable, Equatable {
