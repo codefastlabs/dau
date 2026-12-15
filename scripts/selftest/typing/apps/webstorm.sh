@@ -2,7 +2,7 @@
 # Side effects: as typing/run.sh, which sources it
 
 # --- WebStorm (webstorm, webstormterm) ---------------------------------------------------
-# What runs and which settings files are touched: the leading comment ("WebStorm").
+# What runs and which settings files are touched: the header of run.sh ("WebStorm").
 # `webstorm --temp-project <file>` opens the file in a new window of a temporary project whether
 # or not the IDE is running (CommandLineProcessor and PlatformProjectOpenProcessor,
 # intellij-community branch 263: a temporary project is always a new frame, and its folder is
@@ -123,7 +123,7 @@ ws_close_window() { # window title
   log_warn "Còn cửa sổ WebStorm \"$1\" của lượt này (có thể đang hỏi gì đó), đóng tay giúp"
 }
 # At exit, also after Ctrl-C or a stop: the cell, the windows, the IDE if this run launched it,
-# the settings files (what the header says).
+# the settings files (what the header of run.sh says).
 ws_cleanup() {
   local t dir f gone=1 changed
   [[ -s "$WS_TITLES_FILE" ]] || return 0

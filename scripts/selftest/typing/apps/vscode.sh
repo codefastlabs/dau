@@ -98,7 +98,7 @@ run_cursor() {
 run_vscodefile() { file_editor Code "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"; }
 
 # --- VS Code terminal (vscodeterm, vscodeswitch) ---------------------------------------
-# What runs: the leading comment ("VS Code terminal"). The cell is Ghostty's (ghostty_cell) except
+# What runs: the header of run.sh ("VS Code terminal"). The cell is Ghostty's (ghostty_cell) except
 # that Return does not end the line: it is recorded as ↩ (as the xterm page does), so keys after a
 # Return are typed at the start of a new line of the terminal, as in a real shell.
 VSCODE_CLI="/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code"
@@ -356,7 +356,7 @@ run_vscodeterm() {
 
 # --keys2 in the editor: type_keys reads $KEYS, so it gets --keys2 under that name.
 type_keys2() { local KEYS="$KEYS2" SENT_SUFFIX=2; type_keys "$@"; }
-# The focus from the terminal to the empty editor, as a user moves it (vscodeswitch in the header):
+# The focus from the terminal to the empty editor, as a user moves it (vscodeswitch in the header of run.sh):
 # a click at 60 % of the width and 25 % of the height, right of the side bar and above the terminal
 # panel, then ⌘1 "focus first editor group" for a click that landed elsewhere.
 vscode_focus_editor() {

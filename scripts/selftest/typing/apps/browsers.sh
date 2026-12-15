@@ -95,7 +95,7 @@ run_chrome() {
   close_test_tab "Google Chrome"
 }
 
-# gdocs, gdocssafari, wordweb: a document this run created (header). Its tab title (the
+# gdocs, gdocssafari, wordweb: a document this run created (the header of run.sh). Its tab title (the
 # document's name, then " - Google Docs" or, with a Vietnamese Google interface, " - Google Tài
 # liệu"; Word: the name ending in ".docx") is the window title every key checks. WD_APP /
 # WD_PROC: the browser of the cell (Chrome; Safari for gdocssafari).
