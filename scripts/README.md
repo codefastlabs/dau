@@ -10,7 +10,7 @@ Công cụ dòng lệnh để build, cài, kiểm và đo Dấu. Trang này dàn
 | `scripts/dev/` | cài, dọn, xem bản bộ gõ trên máy |
 | `scripts/perf/` | đọc số đo từ nhật ký: `perf-report.sh` in thời gian theo app, `PerfReport.swift` tính số đo cho nó (tác dụng phụ `builds`) |
 | `scripts/assets/` | sinh nguồn biểu tượng app (file Icon Composer chuẩn và bản phát triển) và xem thử bằng `ictool`, xuất ảnh xem trước GitHub, vẽ nền cửa sổ DMG, sinh ảnh template thanh menu |
-| `scripts/selftest/` | thử trên app thật (chiếm màn hình hoặc đổi nguồn đầu vào): gõ thử một câu (`typing/run.sh`) và chạy lại bộ ca hồi quy `typing/regression-cases.tsv` trên nhiều app bằng `typing/regression.sh` (mỗi ô một lần gọi `run.sh`); ma trận gõ khi app bận và lượt đo khi cả máy bận (`load/`), cửa sổ Cài đặt, App Group |
+| `scripts/selftest/` | thử trên app thật (chiếm màn hình hoặc đổi nguồn đầu vào): gõ thử một câu (`typing/run.sh`, cùng các phần nó nạp: `typing/keys.sh` chọn nguồn đầu vào, kiểm app ở trước, gửi phím và đọc lại chữ; mỗi file `typing/apps/*.sh` chứa các ô của một nhóm app) và chạy lại bộ ca hồi quy `typing/regression-cases.tsv` trên nhiều app bằng `typing/regression.sh` (mỗi ô một lần gọi `run.sh`); ma trận gõ khi app bận và lượt đo khi cả máy bận (`load/`), cửa sổ Cài đặt, App Group |
 | `scripts/check-l10n/` | kiểm String Catalog |
 | `scripts/check-comments/` | kiểm comment trong mã theo `docs/internal/CodeComments.md` (diff đã stage, `--all`, `--range A..B`, `--paths A,B`, `--worktree`); `comments.awk` là bộ phân tích, `history-phrases.txt` là danh sách cụm từ kể lịch sử; hook `.claude/hooks/check-comments.sh` chạy nó trước mỗi `git commit` |
 | `scripts/check-commit-msg/` | kiểm commit message: tiêu đề Conventional Commits tối đa 72 ký tự, dòng 2 trống, thân ngắn (`--file FILE` cho hook `.githooks/commit-msg`, `--range A..B` để kiểm một khoảng commit) |
@@ -29,7 +29,7 @@ Mỗi script tự mô tả ở phần đầu file; không có bảng liệt kê 
 - `# Usage:`: cách gọi và mọi tuỳ chọn.
 - `# Side effects:`: ngay sau dòng chú thích đầu, dùng đúng các từ trong bảng "Tác dụng phụ" dưới đây.
 
-File `.swift` trong `scripts/` là công cụ do một script `.sh` biên dịch và chạy; nó hưởng tác dụng phụ của script gọi nó. File `.py` trong `scripts/research/external-tests/` (mục "Ngôn ngữ") cũng vậy: `compare.sh` và `extract.sh` gọi chúng. Script gọi một script khác hưởng mọi tác dụng phụ của script đó với đối số nó truyền. Tìm script gọi một công cụ: `grep -rn <tên file> scripts`. Tên file `.swift` viết PascalCase như mọi mã Swift của repo (`InputSource.swift`); tên công cụ biên dịch ra là một lệnh nên viết chữ thường nối gạch như script (`dau_swift_tool input-source …` ra `build/tools/input-source`).
+File `.swift` trong `scripts/` là công cụ do một script `.sh` biên dịch và chạy; nó hưởng tác dụng phụ của script gọi nó. File `.py` trong `scripts/research/external-tests/` (mục "Ngôn ngữ") cũng vậy: `compare.sh` và `extract.sh` gọi chúng. Script gọi một script khác hưởng mọi tác dụng phụ của script đó với đối số nó truyền. File `.sh` chỉ là một phần của script khác (nạp bằng `source`, không chạy riêng, không có bit thực thi) ghi `# Side effects: as <script>, which sources it`, vì các hàm của nó làm đúng những gì script nạp nó làm. Tìm script gọi một công cụ: `grep -rn <tên file> scripts`. Tên file `.swift` viết PascalCase như mọi mã Swift của repo (`InputSource.swift`); tên công cụ biên dịch ra là một lệnh nên viết chữ thường nối gạch như script (`dau_swift_tool input-source …` ra `build/tools/input-source`).
 
 ## Tham số
 

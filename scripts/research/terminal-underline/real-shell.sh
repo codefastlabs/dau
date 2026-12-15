@@ -6,7 +6,7 @@
 #   --source ID    input source to type with (Dấu: com.codefastlabs.dau.inputmethod.Dau.vi;
 #                  Apple's Telex: com.apple.inputmethod.VietnameseIM.VietnameseTelex), switched
 #                  to with macOS's "Select next source in Input menu" shortcut once Ghostty is
-#                  in front, as the user does (typing/run.sh, cycle_to_source); the source that
+#                  in front, as the user does (typing/keys.sh, cycle_to_source); the source that
 #                  was selected before is selected again at the end
 #   --label TEXT   prefix of each recorded line (dau, apple)
 #   --keys LINE    keys of one line, typed 120 ms apart as CGEvents (KeySender.swift syntax: ⌫
