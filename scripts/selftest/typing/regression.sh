@@ -180,6 +180,14 @@ app_version() { # app name of run.sh
   v="$(defaults read "$app_path/Contents/Info" CFBundleShortVersionString 2>/dev/null)"
   print -r -- "${v:-không đọc được} ($app_path)"
 }
+# The Zed settings that decide what Return does in the cell's file: a custom keymap, vim or helix
+# mode and the base keymap (restore-return, Compatibility.md 5.13). Only these keys are copied.
+zed_setup() {
+  local dir="$HOME/.config/zed" keys
+  keys="$(grep -o -E '"(base_keymap|vim_mode|helix_mode)"[[:space:]]*:[[:space:]]*[^,}[:space:]]+' \
+    "$dir/settings.json" 2>/dev/null | tr -d ' \t' | tr '\n' ' ')"
+  print -r -- "file .${CLI_EDITOR_EXT:-txt}; settings: ${keys:-mặc định}; keymap.json: $([[ -s "$dir/keymap.json" ]] && print có || print không)"
+}
 write_environment() {
   local dirty versions app
   dirty="$(git -C "$ROOT" status --porcelain 2>/dev/null | wc -l | tr -d ' ')"
@@ -197,6 +205,7 @@ write_environment() {
       print -r -- "app $app: $(app_version "$app")"
     done
     (( ${APPS[(Ie)tiptap]} )) && print -r -- "app tiptap: TipTap 2.26.1"
+    (( ${APPS[(Ie)zed]} )) && print -r -- "app zed setup: $(zed_setup)"
   } > "$OUT/environment.txt"
   BUILD_LINE="$(print -r -- "$versions" | grep '^installed:' | head -1)"
 }

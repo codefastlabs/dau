@@ -499,6 +499,8 @@ Phép đo chạy ngày 12/12/2026 trên máy M3 Max, macOS 27.2.1, với bản D
 | WebStorm 2026.3.1 | trước bản sửa: sai 3/3, "S↩car "; sau bản sửa: "Sủnise↩car " 3/3 | Trước bản sửa, Dấu ghi Return là `replace`. JBR chọn vùng thay, rồi action Enter chạy trên vùng đó và bỏ chữ thay. Sau bản sửa, Return không khôi phục ở ô này (D4, ý "Ô chọn rồi gõ"; mục 5.9). |
 | Zed 1.32.0 | sai 3/3: "Sủnise↩car " | Return không tới bộ gõ. Log có đủ mọi phím trừ Return, nên Dấu không biết từ đã hết. Với "windows↩carr ", Dấu gõ tiếp "carr" như phần sau của "windows" và ra "carr" (3/3). |
 
+Ngày 15/12/2026, lỗi của Zed vẫn còn trên cùng máy, macOS 27.2.1, Zed 1.32.0, bản Release của `3e12d4f`, Telex và 80 ± 30 ms. "Quans Sunrise↩Raats ngon " ra "Quán Sủnise", xuống dòng, rồi "Rất ngon " (sai 1/1). Ô đối chứng "Quans Sunrise Raats ngon " ra đúng "Quán Sunrise Rất ngon " (1/1). Vì vậy ca hồi quy `restore-return` (`scripts/selftest/typing/regression-cases.tsv`) không chạy trên Zed, còn ca đối chứng `restore-space` thì có. Trên Zed, ô `restore-return` chạy riêng bằng `scripts/selftest/typing/run.sh --apps zed --delay 80 --jitter 30 --word-pause 250`, với chuỗi phím và đáp án của ca đó.
+
 Cách nhận ra ô chọn rồi gõ (D4, ý "Ô chọn rồi gõ") đo cùng ngày, cùng máy, với bản Debug của bản sửa, ở Telex. Bảng trên đo ở Telex đơn giản. Các câu thử không có "w", nên ra cùng chữ ở hai chế độ.
 
 - Ở mọi ô trong bảng trừ WebStorm, lần hỏi `selectedRange` ngay sau lần thay đầu tiên trả vị trí con trỏ ngay sau chữ mới. Dấu nhận ô là ô áp chữ ngay, nên Return vẫn khôi phục như trên. "Chaof Sunrise↩carr " cho kết quả như bảng ở 3/3 lượt mỗi ô. "Sunrise↩carr " cho kết quả như bảng ở 1/1 lượt mỗi ô (không chạy lại TipTap và Zed).
