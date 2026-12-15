@@ -10,7 +10,7 @@
 #                          (D15: telex when nothing is saved or the value is not one of the three)
 #   typing_method_mtime    prints when that plist was last written, or "không có file"
 
-TYPING_APPS=(safari chrome vscode terminal edge firefox notes mail cursor cursoragents cursorchat vscodefile sublime zed xcode xcodeswift antigravity obsidian notion ghostty ghosttyvim xterm tiptap vscodeterm vscodeswitch webstorm webstormterm telegram focused gdocs gdocssafari wordweb textedit)
+TYPING_APPS=(safari chrome vscode terminal edge firefox brave vivaldi zen notes mail cursor cursoragents cursorchat vscodefile sublime zed xcode xcodeswift antigravity obsidian notion ghostty ghosttyvim xterm tiptap vscodeterm vscodeswitch webstorm webstormterm telegram focused gdocs gdocssafari wordweb textedit)
 TYPING_APPS_ALL=(safari chrome vscode terminal)
 TYPING_SETTINGS_PLIST="$HOME/Library/Group Containers/M58DANM3ZP.com.codefastlabs.dau.shared/Library/Preferences/M58DANM3ZP.com.codefastlabs.dau.shared.plist"
 

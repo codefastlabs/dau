@@ -15,6 +15,7 @@
 #   prints what would run, also opening nothing.
 #   --apps A,B        the apps to type into, comma-separated (once each), from:
 #           safari (the AppKit/WebKit reference) | chrome | edge | firefox | vscode | terminal |
+#           brave | vivaldi (Chromium) | zen (Gecko, like firefox) |
 #           notes | textedit (a new document of this run) | mail | cursor | sublime | zed
 #           | xcode (source editor, file opened with xed)
 #           | xcodeswift (the same on a .swift file, where Xcode offers code completion)
@@ -52,9 +53,9 @@
 #                     chọn"); ↩ Return, only where it runs nothing: ghostty, xterm, vscodeterm,
 #                     vscodeswitch and webstormterm (ghostty's line ends, the others record ↩ in
 #                     the line and typing goes on) and the editor cells (a new line of the
-#                     page, note, message body or file: safari, chrome, edge, firefox, vscode,
-#                     vscodefile, cursor, notes, textedit, mail, sublime, zed, xcode, obsidian,
-#                     tiptap, webstorm); an error elsewhere; ⇄ switches the input source to
+#                     page, note, message body or file: safari, chrome, edge, firefox, brave,
+#                     vivaldi, zen, vscode, vscodefile, cursor, notes, textedit, mail, sublime,
+#                     zed, xcode, obsidian, tiptap, webstorm); an error elsewhere; ⇄ switches the input source to
 #                     U.S. (com.apple.keylayout.US, must be enabled) and back to Dấu with
 #                     TISSelectInputSource from this process. The field keeps its input method, so
 #                     this checks only that the observer reacts to the notification
@@ -102,10 +103,10 @@
 #                     that apply text asynchronously.
 #   --jitter MS       each pause is --delay plus a random whole number between -MS and +MS (never
 #                     below 0), drawn per key.
-#   --busy MS:PERIOD  browsers only (safari chrome edge firefox): the test page blocks its main
-#                     thread for MS ms every PERIOD ms (MS < PERIOD) from load until its tab
-#                     closes; the app stays responsive to the window server, only the renderer that
-#                     applies the text is late.
+#   --busy MS:PERIOD  browsers only (safari chrome edge firefox brave vivaldi zen): the test
+#                     page blocks its main thread for MS ms every PERIOD ms (MS < PERIOD) from
+#                     load until its tab closes; the app stays responsive to the window server,
+#                     only the renderer that applies the text is late.
 #   --doc-file FILE   gdocs, gdocssafari, wordweb: FILE holds the link of a document an earlier run
 #                     created, typed into again. Missing or empty: the run creates a document and
 #                     writes its link there. Without it every run creates one. The link is
@@ -136,7 +137,7 @@
 #                       defaults delete -g DauDebugForceUnderline
 #   --shot            with --out: a picture of the app's window right after the keys, before the
 #                     last word is committed (ghostty, ghosttyvim, xterm, safari, chrome, edge,
-#                     firefox, gdocs, gdocssafari, wordweb), to DIR/<app>.png.
+#                     firefox, brave, vivaldi, zen, gdocs, gdocssafari, wordweb), to DIR/<app>.png.
 #
 # For each app: opens a new, empty window, selects the Dấu input source (must be enabled already;
 # nothing is enabled or disabled, N4), types, reads the text back, closes the window without
@@ -148,7 +149,8 @@
 # pass (noted).
 #
 # Per app:
-# Edge, Firefox: the same local test page as Safari/Chrome, closed with ⌘W.
+# Edge, Firefox, Brave, Vivaldi, Zen: the same local test page as Safari/Chrome, closed with ⌘W
+#   (Zen: in a tab of its main window, see open_zen_tab).
 # gdocs, gdocssafari, wordweb: the run types only into a document it created itself, in the account
 #   signed in in that browser (a link of someone else's would ask for edit access): https://docs.new
 #   or https://word.new in a new tab. It stays in that account's Drive or OneDrive and its link is
@@ -368,8 +370,8 @@ if [[ -n "$BUSY" ]]; then
   BUSY_MS=${BUSY%%:*}; BUSY_PERIOD=${BUSY##*:}
   (( BUSY_MS > 0 && BUSY_MS < BUSY_PERIOD )) || log_die 2 "--busy cần 0 < MS < PERIOD"
   for app in "${APPS[@]}"; do
-    [[ $app == (safari|chrome|edge|firefox) ]] \
-      || log_die 2 "--busy chỉ dùng với trình duyệt (safari chrome edge firefox), không với $app"
+    [[ $app == (safari|chrome|edge|firefox|brave|vivaldi|zen) ]] \
+      || log_die 2 "--busy chỉ dùng với trình duyệt (safari chrome edge firefox brave vivaldi zen), không với $app"
   done
 fi
 # A locked screen (or one asleep behind the lock) keeps every app from coming to the front:
@@ -401,7 +403,7 @@ if [[ "$KEYS" == *$'\n'*|| "$KEYS" == *$'\r'* ]]; then
 fi
 if [[ "$KEYS" == *(↩|\{return\}|kc:36\}|kc:76\})* ]]; then
   for app in "${APPS[@]}"; do
-    [[ $app == (ghostty|xterm|vscodeterm|vscodeswitch|webstormterm|safari|chrome|edge|firefox|vscode|vscodefile|cursor|notes|textedit|mail|sublime|zed|xcode|obsidian|tiptap|webstorm) ]] || log_die 2 "↩ (Return) không dùng với $app: ở ô này Return có thể gửi tin hay chạy lệnh"
+    [[ $app == (ghostty|xterm|vscodeterm|vscodeswitch|webstormterm|safari|chrome|edge|firefox|brave|vivaldi|zen|vscode|vscodefile|cursor|notes|textedit|mail|sublime|zed|xcode|obsidian|tiptap|webstorm) ]] || log_die 2 "↩ (Return) không dùng với $app: ở ô này Return có thể gửi tin hay chạy lệnh"
   done
 fi
 if [[ "$KEYS" == *[↑→␗␕]* || -n "$TERMINAL_COMMAND" ]]; then
@@ -1152,6 +1154,34 @@ run_firefox() {
   shot_window firefox firefox
   copy_all firefox "$FOCUS_TITLE"
   close_test_tab firefox
+}
+
+run_browser() { # app name, process, cell
+  open_test_page "$1" "$2"
+  focus_test_field "$2"; select_dau; type_keys "$2" "$FOCUS_TITLE"
+  shot_window "$2" "$3"
+  copy_all "$2" "$FOCUS_TITLE"
+  close_test_tab "$2"
+}
+run_brave() { run_browser "Brave Browser" "Brave Browser" brave; }
+run_vivaldi() { run_browser Vivaldi Vivaldi vivaldi; }
+# Zen opens a page handed from another app (`open -a`, its own -new-tab) in a "Little Zen" window
+# when its link routing says so, and ⌘⇥ back to Zen brings the main window forward, so
+# {appswitch} never returns to the test page. The page is loaded in the main window instead: ⌘L,
+# its file URL pasted with ⌘V (the clipboard is restored at exit), Return. ⌘T opens no tab there.
+open_zen_tab() {
+  osascript -e 'tell application "Zen" to activate' >/dev/null 2>&1
+  wait_until -i 0.3 10 front_ok zen || return 0
+  print -rn -- "file://$PAGE" | pbcopy
+  send_keys zen "" '{cmd+l}{wait:800}{cmd+v}{wait:500}{return}' >/dev/null || return 0
+  wait_until -i 0.3 10 front_ok zen "$PAGE_TITLE"
+}
+run_zen() {
+  open_zen_tab
+  focus_test_field zen; select_dau; type_keys zen "$FOCUS_TITLE"
+  shot_window zen zen
+  copy_all zen "$FOCUS_TITLE"
+  close_test_tab zen
 }
 
 # Notes keeps an empty note while it is selected, so emptying alone leaves one behind after each
@@ -3032,6 +3062,7 @@ bundle_id() {
     chrome) echo com.google.Chrome ;; vscode) echo com.microsoft.VSCode ;;
     terminal) echo com.apple.Terminal ;;
     edge) echo com.microsoft.edgemac ;; firefox) echo org.mozilla.firefox ;;
+    brave) echo com.brave.Browser ;; vivaldi) echo com.vivaldi.Vivaldi ;; zen) echo app.zen-browser.zen ;;
     notes) echo com.apple.Notes ;; textedit) echo com.apple.TextEdit ;; mail) echo com.apple.mail ;;
     cursor|cursoragents|cursorchat) echo com.todesktop.230313mzl4w4u92 ;;
     vscodefile) echo com.microsoft.VSCode ;;

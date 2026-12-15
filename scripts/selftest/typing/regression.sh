@@ -21,8 +21,9 @@
 #   --runs N          runs of every case in every app (default 1)
 #   --delay MS --jitter MS --word-pause MS
 #                     pauses of the key sender (default 80, 30, 250: close to everyday typing)
-#   --busy MS:PERIOD  safari chrome edge firefox only (run.sh --busy: the page blocks its main
-#                     thread MS ms every PERIOD ms); other apps are skipped with a note
+#   --busy MS:PERIOD  safari chrome edge firefox brave vivaldi zen only (run.sh --busy: the
+#                     page blocks its main thread MS ms every PERIOD ms); other apps are skipped
+#                     with a note
 #   --source ID       control: type with this input source instead of Dấu (run.sh --source)
 #   --out DIR         evidence folder (default build/regression/<YYYYmmdd-HHMMSS>): environment.txt,
 #                     cells.tsv (start time and exit status of every cell) and, per cell,
@@ -63,8 +64,8 @@ RUN="$HERE/run.sh"
 CASES_FILE="$HERE/regression-cases.tsv"
 DEFAULT_APPS=(textedit safari chrome tiptap vscodefile webstorm zed notes obsidian)
 # The apps run.sh accepts Return (↩) in, and its apps that take --busy.
-RETURN_APPS=(ghostty xterm vscodeterm vscodeswitch webstormterm safari chrome edge firefox vscode vscodefile cursor notes textedit mail sublime zed xcode obsidian tiptap webstorm)
-BUSY_APPS=(safari chrome edge firefox)
+RETURN_APPS=(ghostty xterm vscodeterm vscodeswitch webstormterm safari chrome edge firefox brave vivaldi zen vscode vscodefile cursor notes textedit mail sublime zed xcode obsidian tiptap webstorm)
+BUSY_APPS=(safari chrome edge firefox brave vivaldi zen)
 SETTINGS_PLIST=$TYPING_SETTINGS_PLIST
 WS_BUNDLE_ID=com.jetbrains.WebStorm
 
@@ -162,6 +163,7 @@ app_bundle_id() {
     safari) print com.apple.Safari ;; chrome|tiptap|xterm|gdocs|wordweb) print com.google.Chrome ;;
     textedit) print com.apple.TextEdit ;; notes) print com.apple.Notes ;; mail) print com.apple.mail ;;
     edge) print com.microsoft.edgemac ;; firefox) print org.mozilla.firefox ;;
+    brave) print com.brave.Browser ;; vivaldi) print com.vivaldi.Vivaldi ;; zen) print app.zen-browser.zen ;;
     vscode|vscodefile|vscodeterm|vscodeswitch) print com.microsoft.VSCode ;;
     webstorm|webstormterm) print com.jetbrains.WebStorm ;; zed) print dev.zed.Zed ;;
     obsidian) print md.obsidian ;; terminal) print com.apple.Terminal ;; sublime) print com.sublimetext.4 ;;
