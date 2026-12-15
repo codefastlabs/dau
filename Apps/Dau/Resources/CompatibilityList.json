@@ -1,5 +1,5 @@
 {
-  "version": 11,
+  "version": 12,
   "updated": "2026-12-15",
   "about": "Dấu labels “Đề xuất” for underlining (D13) only on an app where in-place replacement measured wrong and underline right: Ghostty, Terminal. Every app types without underline until the user turns it on. Apps where a terminal is one field among many (VS Code, Cursor, Claude, WebStorm) are not labeled for their terminal (D43). Bundle IDs from docs/internal/Compatibility.md section 3. The website (site/) reads measured, inPlaceCorrect and measuredMacOS for its app count and its list of apps verified to type correctly; webApps are measured web pages, which have no bundle ID. The app ignores these keys.",
   "apps": [
@@ -12,7 +12,7 @@
       "measured": true,
       "inPlaceCorrect": true,
       "measuredMacOS": "27",
-      "note": "Electron. Measured 10/11/2026 (VS Code 1.145.2, M1 machine): in-place right in 14 of 15 runs at 5, 10 and 20 ms nominal; the other run lost its first few keys right after an Apple Telex field chosen through the API. 17/11/2026 (VS Code 1.146.0, M1 machine): right in 2 of 2 runs at 5 ms, each right after an Apple Telex field chosen by the system shortcut; no key lost."
+      "note": "Electron. Latest 13/12/2026 (1.150.0, M3 Max machine): in-place right at every pace from 30 to 1 ms, Release and Debug builds, and under whole-machine load. docs/internal/Compatibility.md 5.3."
     },
     {
       "name": "Google Chrome",
@@ -23,7 +23,7 @@
       "measured": true,
       "inPlaceCorrect": true,
       "measuredMacOS": "27",
-      "note": "Chromium. Measured 10/11/2026 (M3 Max machine): in-place right in 7 of 7 runs at 5, 10 and 20 ms nominal and 3 of 3 with a busy page; 3 of 3 with a busy page again on 17/11/2026 (Chrome 157, M1 machine, edited string at 100 ± 30 ms); TipTap editor 9 of 9 (12/11/2026); label removed."
+      "note": "Chromium. Latest 13/12/2026 (158.0.8127.109, M3 Max machine): in-place right from 30 to 2 ms; at 1 ms the Release build wrong 2 of 10 (open); with a busy page, select-all then typing over sometimes loses the first letters. docs/internal/Compatibility.md 5.2."
     },
     {
       "name": "Microsoft Edge",
@@ -34,7 +34,7 @@
       "measured": true,
       "inPlaceCorrect": true,
       "measuredMacOS": "27",
-      "note": "Chromium (Microsoft Edge Framework). Measured 10/11/2026 (M1 machine): in-place right in 9 of 9 runs at 5, 10 and 20 ms nominal and 3 of 3 with a busy page; 17/11/2026 (Edge 157.0.4341.60, M1 machine): 2 of 2 at 5 ms and 1 of 1 with a busy page (edited string at 100 ± 30 ms); label removed."
+      "note": "Chromium (Microsoft Edge Framework). Latest 12/12/2026 (158.0.4370.61, M3 Max machine): in-place right; right at 5 and 20 ms and with a busy page on 28/11/2026. docs/internal/Compatibility.md 5.2."
     },
     {
       "name": "Brave",
@@ -87,7 +87,7 @@
       "measured": true,
       "inPlaceCorrect": true,
       "measuredMacOS": "27",
-      "note": "Electron. One app with two kinds of window: Agents (a prompt box) and IDE (the editor and an agent panel, ⌘L); from 3.33 the bundle is named Grok Build. Measured 05/12/2026 (Grok Build 3.33.23, M3 Max machine, docs/internal/Compatibility.md 5.4): the editor in-place right 10 of 10 at 30 and 20 ms, with editor.accessibilitySupport on and with the default auto. 02/12/2026 (3.32.24, M1 Pro machine): right at 30 and 20 ms, one word wrong at 10 ms. Agent panel and Agents box right in every run. Underline not measured."
+      "note": "Electron; from 3.33 the bundle is named Grok Build. Latest 05/12/2026 (Grok Build 3.33.23, M3 Max machine): the editor in-place right at 30 and 20 ms; agent panel and Agents box right in every run. Underline not measured. docs/internal/Compatibility.md 5.4."
     },
     {
       "name": "Ghostty",
@@ -140,7 +140,7 @@
       "measured": true,
       "inPlaceCorrect": true,
       "measuredMacOS": "27",
-      "note": "Electron. Measured 23/11/2026 (docs/internal/Compatibility.md 5.11): in-place right at 30 ms, with ⌫ and adding marks to a typed word."
+      "note": "Electron. Latest 26/11/2026 (7.43.2, M1 Pro machine): adding marks to typed words right 3 of 3 at 80 ± 30 ms; in-place right at 30 ms on 23/11/2026. docs/internal/Compatibility.md 5.11."
     },
     {
       "name": "Obsidian",
@@ -151,7 +151,7 @@
       "measured": true,
       "inPlaceCorrect": true,
       "measuredMacOS": "27",
-      "note": "Electron. Measured 23/11/2026 (docs/internal/Compatibility.md 5.11): in-place right at 30 ms, with ⌫ and adding marks to a typed word."
+      "note": "Electron. Latest 13/12/2026 (M3 Max machine): every regression case right at 80 ± 30 ms. docs/internal/Compatibility.md 5.11."
     },
     {
       "name": "Figma",
@@ -171,7 +171,7 @@
       "measured": true,
       "inPlaceCorrect": true,
       "measuredMacOS": "27",
-      "note": "Gecko. Measured 10/11/2026: in-place right in 7 of 7 runs at 5, 10 and 20 ms nominal (M3 Max machine) and 3 of 3 with a busy page (M1 machine); 17/11/2026 (Firefox 160.0, M1 machine): 2 of 2 at 5 ms and 1 of 1 with a busy page (edited string at 100 ± 30 ms); label removed."
+      "note": "Gecko. Latest 12/12/2026 (162.0, M3 Max machine): in-place right; 03/12/2026 (161.0): right 3 of 3 with a busy page. docs/internal/Compatibility.md 5.2."
     },
     {
       "name": "Terminal",
@@ -182,7 +182,7 @@
       "measured": true,
       "inPlaceCorrect": false,
       "measuredMacOS": "27",
-      "note": "Apple Terminal 2.15 (docs/internal/Compatibility.md 5.5): in-place right at 30 ms (2/2, 02/12/2026). Keys sent at an even pace as CGEvents: wrong 0/3 at 10 ms and right 2/3 at 20 ms (01/12/2026, M3 Max machine), wrong 9/9 at 5, 2 and 1 ms (02/12/2026, M1 Pro machine); Apple Telex also wrong at 10 and 20 ms. Underline right 3/3 at 5, 10 and 20 ms (17/11/2026). Terminal does not pass ⌫ to the input method (6.5)."
+      "note": "Apple Terminal 2.15. Latest 13/12/2026 (M3 Max machine): in-place right 9 of 9 at 30 ms and 8 of 9 at 20 ms, wrong at 10 ms and faster, like Apple Telex. Underline right at 5, 10 and 20 ms (17/11/2026). Terminal does not pass ⌫, ⌃W or ⌃U to the input method. docs/internal/Compatibility.md 5.5, 6.5."
     },
     {
       "name": "Safari",
@@ -193,7 +193,7 @@
       "measured": true,
       "inPlaceCorrect": true,
       "measuredMacOS": "27",
-      "note": "WebKit. Measured (docs/internal/Compatibility.md 5.1): in-place right, also with a busy page (Safari 27.2, 22/11/2026)."
+      "note": "WebKit. Latest 13/12/2026 (27.2, M3 Max machine): in-place right from 30 to 1 ms; with a busy page, arrow keys then adding a mark is wrong (open bug in Dấu). docs/internal/Compatibility.md 5.1."
     },
     {
       "name": "Sublime Text",
@@ -204,7 +204,7 @@
       "measured": true,
       "inPlaceCorrect": true,
       "measuredMacOS": "27",
-      "note": "Drawn by the app, AppKit shell. Measured (docs/internal/Compatibility.md 5.7): in-place right, also after ⌫ and ←; again 23/11/2026 at 30 ms."
+      "note": "Drawn by the app, AppKit shell. Latest 23/11/2026 (Build 4215, M3 Max machine): in-place right at 30 ms, also after ⌫ and ←. Tab right after a word to restore keeps the shown letters (12/12/2026, open). docs/internal/Compatibility.md 5.7, 5.13."
     },
     {
       "name": "Zed",
@@ -215,7 +215,7 @@
       "measured": true,
       "inPlaceCorrect": true,
       "measuredMacOS": "27",
-      "note": "GPUI (Metal), AppKit shell. Measured 23/11/2026 (1.29.2, docs/internal/Compatibility.md 5.11): in-place right at 30 ms."
+      "note": "GPUI (Metal), AppKit shell. Latest 13/12/2026 (M3 Max machine): every regression case right at 80 ± 30 ms. Return right after a word to restore does not reach the input method, so the word is not restored (1.32.0, 12/12/2026, open). docs/internal/Compatibility.md 5.11, 5.13."
     },
     {
       "name": "Xcode",
@@ -226,7 +226,7 @@
       "measured": true,
       "inPlaceCorrect": true,
       "measuredMacOS": "27",
-      "note": "AppKit. Measured 05/12/2026 (27.2, M3 Max machine, docs/internal/Compatibility.md 5.11): in-place right in a Swift file, where Xcode offers code completion, 3 of 3 for a line of code with a Vietnamese string and 3 of 3 for the edit sentence in a comment; 23/11/2026 in a plain text file, right at 30 ms. Underline not measured."
+      "note": "AppKit. Latest 05/12/2026 (27.2, M3 Max machine): in-place right in a Swift file, where Xcode offers code completion, and in a plain text file. Underline not measured. docs/internal/Compatibility.md 5.11."
     },
     {
       "name": "Antigravity",
@@ -248,7 +248,7 @@
       "measured": true,
       "inPlaceCorrect": true,
       "measuredMacOS": "27",
-      "note": "AppKit (Telegram for macOS). Measured 17/11/2026 (13.1.0, docs/internal/Compatibility.md 5.8): in-place right at 5 and 30 ms."
+      "note": "AppKit (Telegram for macOS). Latest 28/11/2026 (M3 Max machine): in-place right at 5 and 30 ms. docs/internal/Compatibility.md 5.8."
     },
     {
       "name": "Notes",
@@ -262,7 +262,7 @@
       "measured": true,
       "inPlaceCorrect": true,
       "measuredMacOS": "27",
-      "note": "AppKit. Measured 30/10/2026 (docs/internal/Compatibility.md 5.8): in-place right at 30 ms."
+      "note": "AppKit. Latest 13/12/2026 (4.13, M3 Max machine): regression cases right at 80 ± 30 ms, except ⌘⇧Z after ⌘Z, which Apple Telex also gets wrong. docs/internal/Compatibility.md 5.8."
     },
     {
       "name": "Mail",
@@ -273,7 +273,7 @@
       "measured": true,
       "inPlaceCorrect": true,
       "measuredMacOS": "27",
-      "note": "AppKit. Measured 30/10/2026 (docs/internal/Compatibility.md 5.8): in-place right at 30 ms."
+      "note": "AppKit. Latest 28/11/2026 (M3 Max machine): in-place right at 30 ms. docs/internal/Compatibility.md 5.8."
     },
     {
       "name": "WebStorm",
@@ -284,7 +284,18 @@
       "measured": true,
       "inPlaceCorrect": true,
       "measuredMacOS": "27",
-      "note": "JetBrains Runtime. Measured (2026.3, docs/internal/Compatibility.md 5.9): the editor in-place right with English words restored (D4), 2 of 2 at 80 ms and 1 of 1 at 30 ms on 01/12/2026 (WS-263.7307.348). The Reworked terminal ignores the replacement range (D43) and is not labeled for it."
+      "note": "JetBrains Runtime. Latest 13/12/2026 (2026.3.1, M3 Max machine): the editor right in every regression case at 80 ± 30 ms; Return and Tab after a word to restore keep the word (D4), except as the first replacement since activation. The Reworked terminal ignores the replacement range (D43) and is not labeled for it. docs/internal/Compatibility.md 5.9."
+    },
+    {
+      "name": "TextEdit",
+      "bundleIDs": [
+        "com.apple.TextEdit"
+      ],
+      "suggestUnderline": false,
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "AppKit (NSTextView). Measured 13/12/2026 (1.21, M3 Max machine): regression cases right at 80 ± 30 ms; macOS autocorrect turns \"đi\" into \"dì\", with Apple Telex too. docs/internal/Compatibility.md 4.2, 6.1."
     }
   ],
   "webApps": [
@@ -306,7 +317,7 @@
       "measured": true,
       "inPlaceCorrect": false,
       "measuredMacOS": "27",
-      "note": "In Chrome. Measured (docs/internal/Compatibility.md 5.10): in-place wrong, the page reports the cursor at (1, 0)."
+      "note": "In Chrome and Safari. Measured (docs/internal/Compatibility.md 5.10): in-place wrong, the page reports the cursor at (1, 0)."
     },
     {
       "name": {
