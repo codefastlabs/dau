@@ -126,6 +126,41 @@ struct SettledRulesTests {
     ])
     func crossChecksShortcuts(_ c: Case) { expectTyped(c.keys, c.expected, shortcuts) }
 
+    /// D40: a precomposed Vietnamese letter arriving as one key is a letter of the word,
+    /// so later tone keys and the word end treat it like a typed letter (D34 for case).
+    @Test("D40: a precomposed letter key is a letter of the word", arguments: [
+        Case("chuýên", "chuyến"), Case("chuýên ", "chuyến "), Case("chuýênr ", "chuyển "),
+        Case("Viêtj ", "Việt "), Case("ngươif ", "người "), Case("NGƯƠIF ", "NGƯỜI "),
+    ])
+    func precomposedLetterKey(_ c: Case) { expectTyped(c.keys, c.expected) }
+
+    @Test("D40: a precomposed letter key with classic placement and VNI")
+    func precomposedLetterKeyOtherOptions() {
+        expectTyped("chuýên ", "chuyến ", classic)
+        expectTyped("chuýên ", "chuyến ", vni)
+        expectTyped("Viêt5 ", "Việt ", vni)
+    }
+
+    /// D40, D4: a character outside the alphabet ends the word like any printed boundary;
+    /// D30: with auto restore off the misspelled word stays.
+    @Test("D40: ß ends the word")
+    func nonAlphabetCharacterEndsWord() {
+        expectTyped("ddiß", "điß")
+        expectTyped("hocfß", "hocfß")
+        expectTyped("hocfß", "hòcß", noRestore)
+        expectTyped("ßaas", "ßấ")
+    }
+
+    /// D40: in Telex, z on a word without a tone is the letter z and keeps the circumflex;
+    /// D4 restores the keys at the word end, and D30 keeps the shown word when restore is off.
+    @Test("D40: z with no tone is a letter, not a diacritic remover")
+    func zWithoutToneIsLetter() {
+        expectTyped("kongoz", "kôngz")
+        expectTyped("kongoz ", "kongoz ")
+        expectTyped("kongoz ", "kôngz ", noRestore)
+        expectTyped("tooz ", "tôz ", noRestore)
+    }
+
     /// D20: the rules above apply to the first key after a seed.
     @Test(arguments: [
         SeedTests.SeedCase("gi", "w", "giư"),

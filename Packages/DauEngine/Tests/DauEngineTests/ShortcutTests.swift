@@ -19,6 +19,27 @@ struct ShortcutTests {
     ])
     func consonantShortcuts(_ c: Case) { expectTyped(c.keys, c.expected, shortcuts) }
 
+    /// D21 × D4 × D30: an expansion that is not a syllable falls back to D4, so with auto
+    /// restore off the shown word stays unexpanded; a valid expansion applies either way.
+    @Test("D21, D30: invalid expansion keeps the shown word when auto restore is off", arguments: [
+        Case("fork ", "fỏk "), Case("bakf ", "bàk "), Case("fork,", "fỏk,"),
+        Case("fanf ", "phàn "), Case("fix ", "phĩ "),
+    ])
+    func consonantShortcutsNoRestore(_ c: Case) {
+        expectTyped(c.keys, c.expected, EngineOptions(autoRestore: false, advanced: .consonantShortcuts))
+    }
+
+    @Test("D21, D4: invalid expansion restores the keys when auto restore is on")
+    func invalidExpansionRestores() {
+        expectTyped("fork ", "fork ", shortcuts)
+    }
+
+    @Test("D21, D30: VNI invalid expansion keeps the shown word when auto restore is off")
+    func consonantShortcutsNoRestoreVNI() {
+        let options = EngineOptions(inputMethod: .vni, autoRestore: false, advanced: .consonantShortcuts)
+        expectTyped("bak3 ", "bảk ", options)
+    }
+
     @Test func shortcutsOffByDefault() {
         expectTyped("fan ", "fan ")
         expectTyped("bag ", "bag ")

@@ -95,6 +95,17 @@ struct VNITests {
     ])
     func restore(_ c: Case) { expectTyped(c.keys, c.expected, vni) }
 
+    /// D30, D36: with auto restore off, the word end keeps the shown word, so digits stay
+    /// marks on misspelled words; lone letters (D31) and doubled digits (D26) are unchanged.
+    @Test("D30, D36: VNI word end with auto restore off keeps the shown word", arguments: [
+        Case("hoc2 ", "hòc "), Case("tra8 ", "tră "), Case("hoa8 ", "hoă "),
+        Case("a8 a6 d9 tra8 ", "ă â đ tră "), Case("Su1nrise ", "Súnrise "),
+        Case("ca3 ", "cả "), Case("U223 ", "U23 "),
+    ])
+    func wordEndWithoutRestore(_ c: Case) {
+        expectTyped(c.keys, c.expected, EngineOptions(inputMethod: .vni, autoRestore: false))
+    }
+
     /// D31 "Chữ cái đứng một mình" in VNI; a double key gives the keys back (D26).
     @Test(arguments: [
         Case("a6 ", "â "), Case("a8 ", "ă "), Case("d9 ", "đ "),
