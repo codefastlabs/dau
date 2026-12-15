@@ -8,7 +8,7 @@ M7 (Phát hành) và M8 (Website) đóng ngày 01/12/2026; tóm tắt ở đầu
 
 ## Việc tiếp theo
 
-- M11: đọc cơ chế Return ở Zed và Tab ở Sublime trong mã nguồn của hai app, rồi sửa và đo lại ([`Compatibility.md`](Compatibility.md) mục 5.13). Thứ tự các mốc sau M11 nằm ở [`Roadmap.md`](Roadmap.md) mục "Thứ tự các mốc còn lại".
+- M11: cơ chế Return ở Zed đã đọc từ mã nguồn (Zed xử lý Return bằng phím tắt trước khi tới bộ gõ); tiếp theo là đọc cơ chế Tab ở Sublime, rồi sửa và đo lại ([`Compatibility.md`](Compatibility.md) mục 5.13). Thứ tự các mốc sau M11 nằm ở [`Roadmap.md`](Roadmap.md) mục "Thứ tự các mốc còn lại".
 - Trang web (ngoài mốc): trang theo canvas mới đã triển khai, cả `/` và `/en` ([`Website.md`](Website.md)).
 
 ## Việc mở
