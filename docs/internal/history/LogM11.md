@@ -179,7 +179,7 @@ Nhật ký của M11 (Gõ đúng sau beta), ghi theo ngày từ 01/12/2026. Ngư
   - Cả máy chịu tải (18:11–18:33): `heavy.sh --delay N` ở 30, 20, 10, 5, 2 và 1 ms, chạy liền nhau, chỉ bản D-on. Bài dùng câu `std` và các app Safari, Chrome và VS Code (`vscodefile`); Terminal không có trong bài.
     - Mỗi nhịp, Dấu đúng 6/6 ô ở hai nhóm tải (nhóm 4 và 5) và 6/6 ô ở hai nhóm rảnh (nhóm 1 và 6). Như vậy có 36/36 ô dưới tải và 36/36 ô ở nhóm rảnh.
     - Tải trung bình 1 phút cao nhất của mỗi lượt là 22–36. Nhóm rảnh không phải máy rảnh: tải ở đầu và cuối các nhóm rảnh là 1,9–28,2, vì mỗi lượt bắt đầu ngay sau pha tải của lượt trước.
-    - Telex của Apple khi tải ra chữ giống lúc rảnh ở 11/12 ô; ô lệch là Safari 1 ms.
+    - Telex của Apple khi tải ra chữ giống lúc rảnh ở 11/12 ô; ô lệch là Safari 1 ms: dấu phẩy sau "không" dời xuống cuối câu. Theo D42, lượt 1 ms vì vậy không hợp lệ.
     - R và D-off không chạy được dưới tải, vì `heavy.sh` dừng khi log không có thời điểm phím và không có tuỳ chọn tắt log. Kết quả dưới tải vì vậy chỉ nói bản D-on đúng mọi ô. Nó không cho biết độ đúng của R và D-off khi máy chịu tải, và không so được giữa ba chế độ.
   - Thời gian xử lý phím (`handle_ns`, mọi phím, gồm cả thời gian chờ app), tính bằng ms. Mọi số là của D-on. R và D-off không ghi thời gian theo phím, nên phép đo không cho thời gian của bản không có log. Hai dòng `heavy.sh` dùng câu `std`, còn các dòng khác dùng câu `edit` (Terminal câu `std`).
 

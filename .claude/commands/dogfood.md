@@ -84,7 +84,7 @@ Right after the typing, as in CLAUDE.md, "Dọn sau mỗi lần chạy": delete 
 2. Write the table into the milestone log (`docs/internal/history/LogM#.md`) under a labeled section "Quan sát khi gõ tự nhiên" (Observations from natural typing), drawing no conclusions (CLAUDE.md, "Bản thử không phải kết luận" (A trial build is not a conclusion)). The key sequences of rows worth following are copied into the repo alongside that row.
 3. A row that is reproducible and where Apple's Telex gives the right result: reproduce offline first (an engine test with that key sequence), and if that is not possible, one `typing/run.sh --apps <app> --keys … --expect …` command; then propose a fix (CLAUDE.md, "Sửa lỗi trước, đường lui sau" (Fix first, fallback after)), checking against `docs/Decisions.md`.
 4. A row that is correct behavior according to a decision but still annoying: state that decision and propose to the maintainer; do not edit `Decisions.md` yourself.
-5. Any typing action that appears many times and that `typing/run.sh --keys` cannot yet express (double-click, ⌥⌫, ⌘Z, paste, switching app) goes into the proposal; do not build tooling before there is a bug that needs it.
+5. Any typing action that appears many times and that `typing/run.sh --keys` cannot yet express (a double-click, or pasting a chosen text; ⌥⌫, ⌘Z and switching app are already the tokens `{opt+delete}`, `{cmd+z}` and `{appswitch}`) goes into the proposal; do not build tooling before there is a bug that needs it.
 
 ## Deleting the evidence
 

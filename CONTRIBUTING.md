@@ -30,6 +30,56 @@ Không bộ test nào cần Apple ID.
 
 Test hiệu năng chạy trong mọi lần `swift test` với ngưỡng lỏng. Mọi khẳng định về hiệu năng cần số đo của bản Release, lấy bằng `swift test -c release --package-path Packages/DauEngine --filter Performance`.
 
+### Chọn test theo thay đổi
+
+Mỗi lần chạy test trả lời một câu hỏi: thay đổi vừa làm có làm hỏng hành vi nào không. Vì vậy test được chọn theo đường thực thi mà thay đổi chạm tới, không theo tên file hay theo thói quen chạy hết. Test chia bốn tầng, mỗi tầng chạy thêm khi tầng dưới không trả lời đủ câu hỏi:
+
+| Tầng | Gồm | Thời gian |
+|---|---|---|
+| L0, kiểm tĩnh | hook của commit (`check-comments`, `check-commit-msg`), `zsh -n` cho script đã sửa, `scripts/check-l10n/check.sh` khi đổi chuỗi giao diện | vài giây |
+| L1, offline | bộ `swift test` của gói đã sửa và của mọi gói phụ thuộc vào nó, test của script đã sửa trong `scripts/tests/` | khoảng 70 giây cho cả bốn gói Swift (đo trên máy M3 Max, build đã có cache) |
+| L2, app thật có chủ đích | các ô của `scripts/selftest/typing/run.sh` mà thay đổi chạm tới, mỗi ô một lượt | vài phút |
+| L3, lượt đầy đủ | `scripts/selftest/typing/regression.sh --all`, các app còn lại và bài tải nặng `scripts/selftest/load/heavy.sh` (D42) | ước lượng 30–60 phút; riêng `regression.sh --all` với 11 ca đo được khoảng 20 phút |
+
+**Tìm tầng cần chạy:**
+
+- Thay đổi chỉ ở tài liệu hay comment cần L0.
+- Thay đổi mã cần L1. Các gói phụ thuộc nhau theo `Package.swift` và `project.yml`: `DauShared` dùng `DauEngine`; `DauInputMethodCore` dùng cả hai; app chủ dùng `DauShared`; bộ gõ dùng cả ba. Sửa `DauEngine` vì thế cần cả bốn bộ test.
+- Thay đổi cần thêm L2 khi kết quả của nó phụ thuộc vào cách app đích trả lời bộ gõ. Đó là các trường hợp sau:
+  - Lớp nối InputMethodKit (`Apps/DauInputMethod`): lớp này chưa có test offline.
+  - Đường thay chữ và theo dõi vị trí trong `DauInputMethodCore` (`InPlaceComposer`, `CursorTracker`, `ClientRange`, `FieldReplacement`, `HeldText`, `MarkedComposer`, `KeyRouter`).
+  - Thay đổi engine làm đổi số ký tự bộ gõ xoá hay chèn: ⌫, khôi phục từ (D4), thêm dấu cho từ đã gõ (D20).
+  - Script gõ thử.
+- Thay đổi cần L3 trong các trường hợp sau:
+  - Trước mỗi bản phát hành, cùng bài tải nặng.
+  - Khi đổi `InPlaceComposer`, `CursorTracker`, ngưỡng thời gian `settleInterval` hay đường xử lý câu trả lời muộn.
+  - Khi đổi `DauInputController`.
+  - Khi macOS hay một app trong danh sách tương thích lên phiên bản chính mới: app đổi hành vi mà mã của Dấu không đổi.
+
+**Chọn ô ở L2.** Lần ngược từ hàm hay kiểu vừa sửa tới chỗ gọi nó (`git grep <tên>`), rồi chạy các ô có đường đi qua chỗ đó.
+- Với mã sản phẩm, chọn một app cho mỗi công nghệ giao diện mà hành vi bị chạm có nghĩa ở đó. Các công nghệ giao diện nằm ở [`docs/internal/Compatibility.md`](docs/internal/Compatibility.md) mục 3. Một app đại diện chỉ bắt được lỗi chung của công nghệ đó; lỗi riêng của từng app chỉ L3 bắt được.
+- Với script gõ thử, chạy các app có ô chạy qua hàm đã sửa. Hàm dùng chung (chọn nguồn đầu vào, gửi phím, đọc lại chữ) chạy trong mọi ô. Sửa hàm đó cần một ô cho mỗi cách mở và đọc ô khác nhau, như trang thử trên trình duyệt, tài liệu mới của trình soạn thảo, cửa sổ terminal.
+
+**Nâng thêm một tầng khi không lần được phụ thuộc.** Có ba loại phụ thuộc mà `git grep` không chỉ ra:
+- Biến dùng chung giữa các file script.
+- Logic mà test chép lại thay vì gọi mã thật: `ExternalCasesTests.seedTypedWord`, `ImkField`, các bước của controller chép trong test. Sửa `InPlaceComposer` thì đọc lại cả các bản chép này.
+- Cài đặt của macOS: tự sửa chính tả, tự viết hoa, tự chuyển nguồn theo tài liệu.
+
+**Đáp án và bản gốc.** Mỗi ô so chữ đọc lại với chữ mong đợi, viết theo chính tả và [`docs/Decisions.md`](docs/Decisions.md). Bản gốc, tức mã trước thay đổi, chỉ chạy khi một ô trượt mà chưa rõ lỗi do thay đổi hay do app. Khi đó hai bản chạy xen kẽ nhau trong cùng một phiên, mỗi bản ít nhất ba lượt.
+
+Kết quả của một lần chạy cũ chỉ thay được lần chạy bản gốc khi hai lần chạy trùng mọi điều kiện sau:
+- máy và bản macOS;
+- phiên bản app;
+- commit và cấu hình (Debug hay Release) của Dấu;
+- cách gõ;
+- các cài đặt nguồn đầu vào;
+- mức tải của máy;
+- nhịp gõ.
+
+`regression.sh` ghi vào `environment.txt` bản macOS, commit, bản Dấu đã cài, cài đặt của Dấu, nhịp gõ và phiên bản từng app. Máy, mức tải và cài đặt nguồn đầu vào của macOS không có trong file đó, nên người chạy ghi kèm khi định dùng lại kết quả. Thiếu một điều kiện thì không so hai lần chạy với nhau.
+
+**Chứng minh tương đương thay cho bản gốc.** Thay đổi chỉ di chuyển mã mà không sửa nội dung thì chứng minh bằng văn bản. Ví dụ là tách một script thành các file nạp bằng `source`. Ghép các phần trở lại vào chỗ dòng nạp phải cho ra đúng từng byte của bản cũ. Công cụ ghép phải báo trượt khi cố ý đổi chỗ, xoá, nhân đôi hay sửa một dòng. Khi phép ghép đạt, L2 chỉ còn mỗi file mới một ô để chứng minh file nạp và chạy được, không cần bản gốc. Thay đổi có sửa nội dung, kể cả đổi tên, không dùng cách này.
+
 ## Build và cài bằng Team của bạn
 
 Bộ gõ và app chủ dùng chung cài đặt qua một App Group. macOS chỉ chấp nhận App Group khi bản dựng ký bằng một Team ID thật, nên bản ký ad-hoc không chạy được. Personal Team miễn phí là đủ.
