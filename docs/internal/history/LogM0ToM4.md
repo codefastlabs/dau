@@ -32,10 +32,12 @@ Mỗi dòng ghi: ngày — việc — kết quả — commit.
 - 29/10/2026 — sửa nhảy bố cục (toolbar đổi theo mục → header cố định trong nội dung) + màu theo HIG (Form grouped, màu ngữ nghĩa, accent hệ thống) (693271d, 72ead82); đo khung 4 mục lệch 0 pt. Chọn giữ `.secondary` cho chữ gợi ý như Cài đặt hệ thống/HIG (3.9:1 ở chế độ sáng; người cần hơn dùng Tăng độ tương phản của hệ thống)
 - 29/10/2026 — Cài đặt bỏ Form, tự dựng card bằng màu ngữ nghĩa (underPage/controlBackground/separator), toolbar trở lại có đèn giao thông, tiêu đề mục là ToolbarItem, SegmentedPicker bọc NSSegmentedControl trải ngang, nút capsule large, cửa sổ 820×600 (d6aa417, ddb38c8); bộ chụp dựng artboard bằng WKWebView + ghép mockup|app. Chưa xong: màu segmented khi cửa sổ active, sidebar vibrancy thật
 - 29/10/2026 — icon sidebar vẽ lại đúng path + mã màu mockup, hàng sidebar tự dựng (ô 22, khe 9), segmented phần chọn trung tính (`controlColor`) (a5045dc, fab8b95). Chưa xem trạng thái active
+- 29/10/2026 — control segmented của macOS 27 có hình khác hình viên thuốc của mockup; Cài đặt vẫn dùng control hệ thống (D9).
 - 29/10/2026 — tách ô tìm và nút + ở header Ứng dụng (ToolbarSpacer), bỏ mọi phần tự vẽ theo D9 (0cdcffa, 439e0b1)
 - 29/10/2026 — nút + ở header Ứng dụng méo (bezel 36 cao, label hẹp) → nới label, đo lại bezel tròn
 - 29/10/2026 — header che nội dung cuộn (scrollEdgeEffectStyle .hard) + thanh cuộn nằm trong cửa sổ (trước nằm ngoài vì ScrollView macOS 26 trải dưới sidebar), chừa cột scroller khi luôn hiện để không nhảy (da3ae8d)
 - 29/10/2026 — bỏ khoảng chừa 17 pt (gây dải hở phải); scroll view tới mép cửa sổ; ma trận cửa sổ thật `scripts/check-settings-window/run.sh` + `docs/internal/UIChecks.md` (62a07f5, 9e0dbf3). Chốt: thanh cuộn legacy làm mục có cuộn hẹp 17 pt như macOS chuẩn (x/y không đổi)
+- 29/10/2026 — quét lịch sử git trước khi đưa repo lên công khai: không có khoá hay token.
 - 29/10/2026 — gõ thử bằng System Events (đã cấp quyền Trợ năng): VS Code và Terminal SAI (lệch dự đoán con trỏ → reset). Slack không cài. Chưa chẩn đoán
 - 29/10/2026 — kiểm toán M4 lần 1 — CHƯA ĐẠT; ma trận UI mã 0, test 25/76/30/9 xanh. Việc sau kiểm toán: sửa N5, mã chết và Architecture; thêm "Cài đặt Dấu…" ở bộ gõ sau chẩn đoán VS Code/Terminal; cần quyết D9/D25 (ngoại lệ màu, banner cam, nút Nâng cao)
 - 29/10/2026 — sửa kiểm toán M4: N5 (gạch chân, D20 tạm tắt kèm ô trống), màu hệ thống cho icon sidebar, banner cam hệ thống, gỡ SettingsExamples, Architecture (d922a70, 373db68, 073bc75); ma trận UI mã 0
