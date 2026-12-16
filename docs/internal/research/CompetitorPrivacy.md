@@ -37,7 +37,7 @@ Cách ghi: mỗi khẳng định ghi nguồn. "Đọc mã" là điều đọc th
 - **Định danh theo bản cài:** chỉ PHTV, gửi cho dịch vụ GIF có quảng cáo (mục 5).
 - **Lời hứa trái với mã:** Gõ Nhanh ("Offline 100%"), XKey ("chạy hoàn toàn cục bộ"), Vikey (không nhắc báo cáo crash), GoTV (README gọi từ điển là offline) và VieLotus (ghi vết "do người dùng bắt đầu").
 - **Gọi mạng ngay trong tiến trình bộ gõ:** VieLotus, VietTelex, fcitx5-macos và GoTV. Dấu không làm vậy (N2).
-- **Không gọi mạng và không ghi việc gõ:** Phím Việt, goxkey, DauKey, VnKey, KeyIn, InputKey, rustype, và VietIME từ sau bản V1.0.
+- **Không gọi mạng và không ghi việc gõ:** Phím Việt, goxkey, DauKey, VnKey, KeyIn, InputKey, rustype và VietIME từ sau bản V1.0.
 - **Bản phát hành không gắn được với mã nguồn** (tải lên tay hay build trên máy riêng): OpenKey, EVKey, goxkey, VietTelex, XKey, Phím Việt, Vikey, VietIME và KeyIn.
 
 ## 1. VieLotus (Sen Việt)

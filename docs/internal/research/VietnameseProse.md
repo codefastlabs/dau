@@ -2,14 +2,12 @@
 
 Tài liệu này tìm nguồn cho các thói quen câu tiếng Anh ("văn dịch") đang có trong văn tiếng Việt của repo, đo mức phổ biến của từng thói quen và xếp chúng theo mức chắc chắn. Kết quả này là cơ sở của luật viết theo D44 (Văn xuôi tiếng Việt). Người viết tài liệu đọc khi cần biết vì sao luật D44 có từng ý.
 
-## Hiện trạng
-
-Cập nhật ngày 22/11/2026.
+## Hiện trạng (02/12/2026)
 
 - **Repo đã quét toàn bộ theo D44 ngày 22/11/2026.** Lượt quét sửa tài liệu chính, `docs/internal/research/`, `docs/internal/history/`, `.claude/`, các `CLAUDE.md`, chuỗi giao diện tiếng Việt và chữ trên canvas. Dấu phẩy trước "và/hoặc/hay" giảm từ 738 xuống 79 chỗ khớp. Phần còn lại là câu ví dụ cố ý trong tài liệu này và trong `docs/CLAUDE.md`, đoạn trích nguyên văn trong `docs/internal/history/` và dấu phẩy giữ để câu khỏi đọc nhầm. Số trước và sau theo từng nhóm nằm ở mục 4.
-- **`.claude/` ra khỏi phạm vi D44 từ ngày 02/12/2026.** Các file agent và lệnh viết bằng tiếng Anh, nên cột `.claude/` ở các bảng chỉ còn là số của lượt quét cũ, và lần đo lại bỏ qua nhóm này.
+- **`.claude/` nằm ngoài phạm vi D44.** Các file agent và lệnh viết bằng tiếng Anh từ ngày 02/12/2026. Cột `.claude/` ở các bảng vì vậy là số của lượt quét ngày 22/11/2026, và lần đo lại bỏ qua nhóm này.
 - **Lỗi rõ nhất là dấu phẩy trước "và", "hoặc", "hay".** Hướng dẫn bản địa hoá tiếng Việt của Microsoft cấm dấu phẩy trước "và" và "hoặc". Hướng dẫn của Proton cũng cấm, còn *Ngữ pháp tiếng Việt* (2002) nói khi đã có kết từ thì thường bỏ dấu phẩy giữa các thành phần ngang hàng. Trước lượt quét, tài liệu chính của repo có 426 chỗ dấu phẩy đứng trước ba từ này. Riêng `docs/Decisions.md` có 126 chỗ.
-- **Không phải chỗ nào cũng sai như nhau.** Dấu phẩy trong chuỗi liệt kê từ ba mục trở lên ("A, B, và C") là lỗi chắc chắn. Dấu phẩy trước "và" nối hai vị ngữ chung một chủ ngữ cũng là lỗi; ví dụ người dùng đã chỉ ra ("Dấu tự đặt dấu vào đúng chỗ theo chính tả, và dời dấu khi từ dài thêm") thuộc loại này. Dấu phẩy trước "và" nối hai vế có chủ ngữ riêng thì *Ngữ pháp tiếng Việt* cho phép. D44 vẫn chọn tách hai vế đó thành hai câu (luật 3 ở `docs/CLAUDE.md`).
+- **Không phải chỗ nào cũng sai như nhau.** Dấu phẩy trong chuỗi liệt kê từ ba mục trở lên ("A, B, và C") là lỗi chắc chắn. Dấu phẩy trước "và" nối hai vị ngữ chung một chủ ngữ cũng là lỗi, như câu "Dấu tự đặt dấu vào đúng chỗ theo chính tả, và dời dấu khi từ dài thêm". Dấu phẩy trước "và" nối hai vế có chủ ngữ riêng thì *Ngữ pháp tiếng Việt* cho phép. D44 vẫn chọn tách hai vế đó thành hai câu (luật 3 ở `docs/CLAUDE.md`).
 - **Thói quen phổ biến thứ hai là bị động thừa.** Trước lượt quét, kiểu câu "X được đặt là…", "Nhật ký đã được chuyển…" có khoảng 335 chỗ trong tài liệu chính. Khoảng 7 trên 10 mẫu bỏ được "được" mà câu vẫn đủ nghĩa. Cơ sở là tiếng Việt thiên về cấu trúc đề–thuyết (Cao Xuân Hạo), nên tân ngữ có thể đứng đầu câu làm đề mà không cần dấu hiệu bị động. Mozilla và Gengo cũng khuyên đổi câu bị động tiếng Anh thành câu chủ động.
 - **Nhiều thói quen trong danh sách ứng viên gần như không có trong repo.** Repo không có "được/bị … bởi" (chỗ duy nhất trong `docs/internal/history/` đã sửa), "một cách" + tính từ, "tiến hành", "bởi vì… nên", thì chồng ("đã đang"), cũng không có tiêu đề viết hoa kiểu Title Case. Luật vẫn nên ghi các mục này để chúng không xuất hiện về sau.
 - **Ba chỗ chưa có nguồn chính thức.** Đó là "một cách", "của" chồng nhiều tầng và "là một" thừa. Các mục này chỉ dựa trên đối chiếu ngữ pháp, nên được xếp vào mức (c).
@@ -260,7 +258,7 @@ C11	\btrong khi\b
 C12	\bmột cách (?!khác|để|gõ|làm|sửa|duy nhất|nào|vá)\p{Ll}+|\bbởi vì\b
 ```
 
-Tỉ lệ "Đúng" ở phần 2 đến từ việc xem tay mười mẫu hoặc toàn bộ số mẫu khi có ít hơn mười, lấy rải đều trong tài liệu chính và `docs/internal/research/`. Mục A1 xem 30 mẫu, đúng 19. Mục A2 xem 16 mẫu, đúng 6. Mục B1 xem 13 mẫu, đúng 9.
+Tỉ lệ "Đúng" ở phần 2 lấy từ mười mẫu xem tay, hoặc từ toàn bộ số mẫu khi có ít hơn mười, lấy rải đều trong tài liệu chính và `docs/internal/research/`. Mục A1 xem 30 mẫu, đúng 19. Mục A2 xem 16 mẫu, đúng 6. Mục B1 xem 13 mẫu, đúng 9.
 
 ## 5. Giới hạn
 

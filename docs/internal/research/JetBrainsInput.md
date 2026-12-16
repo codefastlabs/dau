@@ -18,15 +18,14 @@ Số đo ngày 17/11/2026 là của bản Dấu trước khi Dấu tự chèn k�
 Đã đo (mục 4):
 
 - **Trình soạn thảo, Dấu thay tại chỗ: đúng, kể cả khôi phục từ nước ngoài (D4 (Từ nước ngoài)).** Ngày 01/12/2026, sau N3, trình soạn thảo của WebStorm 2026.3 (WS-263.7307.348) ra đúng "windows car tôi yêu tiếng Việt, Sunrise" ở 80 ms (2/2) và 30 ms (1/1). Trong lúc gõ không có reset nào và không có lời gọi `commitComposition` nào ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.9). Mục 4.4.
-- **Lỗi mất khôi phục D4 của bản trước N3 đã hết.** Ngày 17/11, trình soạn thảo ra "ưindows car tôi yêu tiếng Việt, Sủnise": chữ tiếng Việt đúng, hai từ tiếng Anh không được khôi phục. Log cho thấy Dấu bị reset sau mỗi phím đi thẳng, không sau phím Dấu tự gửi chữ. Phím kế tiếp vì vậy đi đường đọc chữ của D20 (Thêm dấu cho từ đã gõ), và mỗi lần dựng lại dời mốc khôi phục của D4 tới chữ đang hiện. Mục 4.2.
-- **Ai gây reset thì chưa rõ, nhưng không còn cần biết để sửa lỗi.** Giả thuyết duy nhất giải thích mọi quan sát ngày 17/11 là H1': lời gọi `markedTextAbandoned:` mà JBR làm ở cuối mỗi `insertText` tới được Dấu thành `commitComposition`, chỉ với chữ AppKit tự chèn cho phím đi thẳng. Lượt đo 01/12 khớp dự đoán của H1' (không còn reset khi mọi ký tự do Dấu gửi), nhưng không cho thấy lời gọi đó trực tiếp, vì đường chữ do AppKit chèn không còn. Mục 4.2, 4.4.
-- **Terminal (Reworked), Dấu thay tại chỗ (17/11, một lượt):** ra "ưindows caảr toôi yeêu tieêngs Vieêtj, Sunủnise". Byte xuống pty là đúng chuỗi đó, không có DEL. Đây là ô bỏ qua vùng thay chữ như D43 (Ô bỏ qua vùng thay chữ), khớp cơ chế ở mục 2.2.
-- **Gạch chân của Dấu đúng ở cả hai ô** (17/11, một lượt mỗi ô). Telex của Apple ra chữ tiếng Việt đúng ở cả hai ô; Telex của Apple không khôi phục từ nước ngoài, nên cũng ra "ưindows", "Sủnise".
+- **Ở trình soạn thảo, Dấu không khôi phục từ nước ngoài khi gặp Return hay Tab, vì Return hay Tab ngay sau một từ khôi phục làm mất từ đó (12/12/2026).** Khôi phục như ở ô khác thì "Sunrise↩carr " ra "S↩car " (3/3, Telex đơn giản) và "Sunrise⇥carr " ra "    Scarr " (3/3, Telex; Tab thụt lề dòng, giữ vùng chọn và chữ gõ tiếp đè lên vùng đó). Kết quả khớp mục 3.3. Dấu nhận ra ô này bằng lần hỏi `selectedRange` ngay sau lần thay đầu tiên (D4 (Từ nước ngoài), ý "Ô chọn rồi gõ"): câu trả lời là vùng vừa thay ở mọi lượt. Với cách này, hai câu trên ra "Sủnise↩car ", "Sủnise", Tab, "car " ở cả Telex và Telex đơn giản (3/3 mỗi câu, mỗi chế độ). Khi lần thay đầu tiên từ lúc kích hoạt chính là lần khôi phục thì từ vẫn mất. Ca này gặp ở Telex, vì Telex đổi "w" đầu từ thành "ư": "windows↩carr " ra "↩car " (3/3). Số đo nằm ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.9.
 - **JBR làm vùng thay bằng hai bước: chọn vùng rồi gõ chữ mới** (mục 1.2). Lượt đo 17/11 thấy đúng hai bước này trong trình soạn thảo. Log chẩn đoán hỏi `selectedRange` ngay sau `insertText`, trước khi JBR gửi chữ và nhận về đúng vùng thay dưới dạng vùng chọn (`after` = `rep`). Chữ cuối cùng đúng chỗ (mục 4.1).
 - **Trạng thái giữa hai bước đôi khi lên màn hình (12/12/2026).** Khi gõ nhanh, WebStorm đôi khi vẽ vùng thay đang chọn trong một khung hình hiển thị, trước khi chữ mới tới. Người gõ thấy một vệt xanh của vùng chọn trên đúng các ký tự sắp thay, còn chữ cuối cùng vẫn đúng. Số đo nằm ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 6.10. Lời gọi chọn vùng và các sự kiện gõ chữ là các việc riêng trên EDT (mục 1.2); việc vẽ lại chen vào giữa chúng là suy luận, chưa đo thứ tự trên EDT. Dấu không xử lý riêng; muốn hết vệt thì JBR phải chọn và gõ trong cùng một việc.
+- **Terminal (Reworked), Dấu thay tại chỗ (17/11, một lượt):** ra "ưindows caảr toôi yeêu tieêngs Vieêtj, Sunủnise". Byte xuống pty là đúng chuỗi đó, không có DEL. Đây là ô bỏ qua vùng thay chữ như D43 (Ô bỏ qua vùng thay chữ), khớp cơ chế ở mục 2.2.
+- **Gạch chân của Dấu đúng ở cả hai ô** (17/11, một lượt mỗi ô). Telex của Apple ra chữ tiếng Việt đúng ở cả hai ô; Telex của Apple không khôi phục từ nước ngoài, nên cũng ra "ưindows", "Sủnise".
 - **Return gõ khi Dấu đang bật tới được terminal (17/11):** sau ⌘V, phím Return của script (Dấu để đi, dòng `pass` trong log terminal) chạy được ô ghi byte. Vậy nhánh "giữ phím" của JBR không nuốt Return với Dấu (mục 1.5, 1.6).
 - **Terminal đang dùng là Reworked, chạy trình giả lập Ghostty VT** (mục 2.1). Script đo đọc cùng kết luận từ cài đặt; trên màn hình chưa xem.
-- **Return hay Tab ngay sau một từ Dấu khôi phục làm mất từ đó trong trình soạn thảo, nên ở ô này Dấu không khôi phục khi gặp Return hay Tab (12/12/2026).** Trước bản sửa, "Sunrise↩carr " ra "S↩car " (3/3, Telex đơn giản) và "Sunrise⇥carr " ra "    Scarr " (3/3, Telex; Tab thụt lề dòng, giữ vùng chọn và chữ gõ tiếp đè lên vùng đó). Kết quả khớp mục 3.3. Bản sửa nhận ra ô này bằng lần hỏi `selectedRange` ngay sau lần thay đầu tiên (D4 (Từ nước ngoài), ý "Ô chọn rồi gõ"): câu trả lời là vùng vừa thay ở mọi lượt, và hai câu trên ra "Sủnise↩car ", "Sủnise", Tab, "car " ở cả Telex và Telex đơn giản (3/3 mỗi câu, mỗi chế độ). Khi lần thay đầu tiên từ lúc kích hoạt chính là lần khôi phục thì từ vẫn mất. Ca này gặp ở Telex, vì Telex đổi "w" đầu từ thành "ư": "windows↩carr " ra "↩car " (3/3). Số đo nằm ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.9.
+- **Bản Dấu trước N3 mất khôi phục D4 ở trình soạn thảo; nguyên nhân chưa rõ nhưng không còn cần biết.** Ngày 17/11, trình soạn thảo ra "ưindows car tôi yêu tiếng Việt, Sủnise": chữ tiếng Việt đúng, hai từ tiếng Anh không được khôi phục. Log cho thấy Dấu bị reset sau mỗi phím đi thẳng, không sau phím Dấu tự gửi chữ. Phím kế tiếp vì vậy đi đường đọc chữ của D20 (Thêm dấu cho từ đã gõ), và mỗi lần dựng lại dời mốc khôi phục của D4 tới chữ đang hiện. Giả thuyết duy nhất giải thích mọi quan sát ngày 17/11 là H1': lời gọi `markedTextAbandoned:` mà JBR làm ở cuối mỗi `insertText` tới được Dấu thành `commitComposition`, chỉ với chữ AppKit tự chèn cho phím đi thẳng. Lượt đo 01/12 khớp dự đoán của H1' (không còn reset khi mọi ký tự do Dấu gửi), nhưng không cho thấy lời gọi đó trực tiếp, vì đường chữ do AppKit chèn không còn. Mục 4.2, 4.4.
 
 Chỉ từ mã nguồn, chưa đo:
 
@@ -201,12 +200,12 @@ Dấu có một đường gọi `insertText` rồi trả phím cho ứng dụng:
    - Tab có vùng chọn thì thụt lề các dòng được chọn (suy luận, chưa đọc `TabAction`).
 3. Các KEY_TYPED mang chữ thay bị bỏ, vì action đã chạy (mục 3.1).
 
-Dự đoán:
+Hệ quả, đã đo ngày 12/12/2026 (số ở mục "Hiện trạng"):
 
-- Một từ Dấu khôi phục ở cuối từ, gõ Return ngay sau: từ đang hiện bị xoá, xuống dòng, chữ khôi phục bị bỏ. Từ biến mất.
+- Một từ Dấu khôi phục ở cuối từ, gõ Return ngay sau: từ đang hiện bị xoá, xuống dòng, chữ khôi phục bị bỏ. Từ biến mất. Tab cũng làm mất từ như vậy.
 - Cùng từ đó với dấu cách thì đúng: Dấu nuốt dấu cách và đưa từ khôi phục kèm dấu cách trong một `insertText`.
 
-Lượt đo ngày 12/12/2026 khớp cả hai dự đoán, và Tab làm mất từ như Return (mục "Hiện trạng"). Ở ô như vậy, Return và Tab không khôi phục từ (D4, ý "Ô chọn rồi gõ"; `FieldReplacement`).
+Vì vậy, ở ô kiểu này, Return và Tab không khôi phục từ (D4, ý "Ô chọn rồi gõ"; `FieldReplacement`).
 
 Terminal Reworked có hiện tượng gần giống: chữ gắn vào ⌫/Return bị bỏ (mục 2.2). Ở đó chữ đã sai từ trước.
 
@@ -251,7 +250,7 @@ Lượt đo ngày 01/12/2026 (máy M1 Pro, macOS 27.2.1, WebStorm 2026.3 bản W
 
 ## 5. Ca còn đáng đo
 
-Mọi ca đã nêu ở đây đều đã đo (mục "Hiện trạng"). Ca mới thêm vào mục này kèm điều nó quyết định; đáp án theo luật, không theo dự đoán.
+Hiện không có ca nào chờ đo; hai điều chỉ suy từ mã nguồn ở mục "Hiện trạng" chưa có ca đo. Ca mới thêm vào mục này kèm điều nó quyết định; đáp án theo luật, không theo dự đoán.
 
 ## 6. Đo tự động: những điều phải xử lý
 

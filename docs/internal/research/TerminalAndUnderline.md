@@ -2,7 +2,7 @@
 
 Vì sao thay tại chỗ hỏng trong terminal dựng bằng xterm.js, các hướng để nó gõ đúng, và vì sao chế độ gạch chân không sửa được dấu cho từ đã gõ. Mọi điều về Ghostty nằm ở [`GhosttyInput.md`](GhosttyInput.md); mục 1 ở đây chỉ tóm tắt. Cơ chế đọc từ mã nguồn, kết quả đo bằng lượt gõ thử có đối chứng Telex của Apple. Quyết định rút ra là D43 (Ô bỏ qua vùng thay chữ); file này không chép lại nó. Người góp mã đọc khi sửa việc gõ trong terminal hoặc chế độ gạch chân.
 
-## Hiện trạng (12/11/2026, soát lại 22/11/2026 và 03/12/2026)
+## Hiện trạng (03/12/2026)
 
 - **Sau khi Dấu tự chèn ký tự (N3), thay tại chỗ vẫn sai trong xterm.js** (đo 03/12/2026 ở trang thử và ở terminal của VS Code 1.149.0, mục 2). Gốc nằm ở xterm.js: textarea không giữ chữ đã gửi xuống shell, và không có đường nào biến một lần thay thành ký tự xoá. xterm.js nhánh master và bản 6.1 beta trong VS Code vẫn như vậy.
 - **Các hướng để thay tại chỗ đúng** nằm ở mục 2.1. Hướng nào tự nhận ra ô xterm.js trong Dấu cũng chạm một quyết định đã chốt, vì IMK không báo loại phần tử đang focus. Báo lỗi hay góp bản sửa cho xterm.js sửa ở gốc và không chạm quyết định nào. Chưa hướng nào làm đổi D43.
@@ -10,7 +10,7 @@ Vì sao thay tại chỗ hỏng trong terminal dựng bằng xterm.js, các hư�
 - **Gạch chân đúng ở cả hai loại terminal:** Ghostty ([`GhosttyInput.md`](GhosttyInput.md) mục 2) và terminal tích hợp của VS Code, kể cả trình soạn thảo cùng cửa sổ khi chuyển ô (mục 2, cuối phần đo trên VS Code). Telex của Apple, cũng là gạch chân, đúng ở cả hai.
 - **Vì sao bỏ cách gửi ký tự xoá:** ở Ghostty nó chỉ đúng từ từ thứ hai, thứ ba sau mỗi lần chuyển vào app; lệnh thật thường ngắn, nên trong shell thật dùng hằng ngày gần như luôn sai ([`docs/internal/history/ResearchLog.md`](../history/ResearchLog.md) mục 4). Ở xterm.js nó không bật được vì ký tự xoá lọt vào trình soạn thảo cùng view (cùng mục đó). Tất cả tốn khoảng 2 600 dòng mã và test.
 - **Gạch chân không sửa được dấu cho từ đã chốt** (⌫ về từ cũ, ← vào giữa từ), giống Telex của Apple. Bật gạch chân cho app mà terminal chỉ là một ô (VS Code, Cursor, app Claude) thì mọi ô của app đó mất D20 (mục 3); vì vậy các app này không mang nhãn vì terminal.
-- **Terminal trong app Claude chưa đo.** Theo bundle Claude.app 5.1231.2 (đọc 12/11/2026; bản hiện có 5.11492.5, cùng Electron và Chromium), terminal dùng xterm.js 5.x trong Electron 45.2.1 (Chromium 156) với cùng logic nhập liệu như mục 2. Không đo tự động được vì app Claude là nơi chạy công cụ điều khiển phiên đo. Bản 18.19841.1 đọc ngày 03/12/2026 không cho biết bản xterm.js của terminal (mục 2.1).
+- **Terminal trong app Claude chưa đo.** Không đo tự động được vì app Claude là nơi chạy công cụ điều khiển phiên đo. Bản xterm.js của terminal trong bản 18.19841.1 (đọc 03/12/2026) chưa xác định (mục 2.1). Bundle Claude.app 5.1231.2 (đọc 12/11/2026) cho thấy terminal dùng xterm.js 5.x trong Electron 45.2.1 (Chromium 156) với cùng logic nhập liệu như mục 2; bản 5.11492.5 dùng cùng Electron và Chromium.
 
 ## 1. Ghostty
 
@@ -34,9 +34,9 @@ Cơ chế (mã Chromium nhánh main ngày 12/11/2026 và xterm.js 5.5.0, bản t
   - Keydown 229 khi không soạn chữ đi `CompositionHelper._handleAnyTextareaChanges`: nhớ giá trị textarea, sau `setTimeout(0)` so với giá trị mới. Giá trị dài ra thì xterm.js gửi `newValue.replace(oldValue, '')`. Phép trừ này chỉ đúng khi chữ mới chèn ở cuối (hoặc đầu) giá trị cũ. Chèn ở giữa thì giá trị cũ không còn là một đoạn liền của giá trị mới, và xterm.js gửi **cả textarea**. Giá trị ngắn đi thì xterm.js gửi đúng một DEL, dù bao nhiêu ký tự bị bỏ. Giá trị giữ độ dài mà khác chữ thì xterm.js gửi cả giá trị mới.
   - Textarea chỉ được làm rỗng khi Return, ⌃C hay mất focus.
 
-Thay tại chỗ sai ở trang thử (xterm.js 5.5.0 trong Chrome) và ở terminal tích hợp của VS Code, trước và sau khi Dấu tự chèn ký tự (N3). Lượt đo ngày 12/11/2026 (120 ms, một lượt mỗi ô, Telex của Apple ra đúng) cho thấy phím gốc và chữ thay đều tới shell ("toôoiís vieêetj dđd "). Các cách gửi ký tự xoá đã thử, bảng giả thuyết và các lượt đo của chúng ở [`docs/internal/history/ResearchLog.md`](../history/ResearchLog.md) mục 4.
+Thay tại chỗ sai ở trang thử (xterm.js 5.5.0 trong Chrome) và ở terminal tích hợp của VS Code, cả trước lẫn sau khi Dấu tự chèn ký tự (N3): phím gốc và chữ thay đều tới shell. Trước N3, lượt đo ngày 12/11/2026 (120 ms, một lượt mỗi ô, Telex của Apple ra đúng) ra "toôoiís vieêetj dđd " ở trang thử. Các cách gửi ký tự xoá đã thử, bảng giả thuyết và các lượt đo của chúng ở [`docs/internal/history/ResearchLog.md`](../history/ResearchLog.md) mục 4.
 
-Đo lại sau N3 ngày 03/12/2026 (máy M1 Pro, macOS 27.2.1, Dấu bản Release `495145b`, 120 ms, một lượt mỗi ô; `scripts/research/terminal-underline/run.sh --cases t4-xt,t5-vsterm,t5-vsterm-apple`):
+Số đo sau N3, ngày 03/12/2026 (máy M1 Pro, macOS 27.2.1, Dấu bản Release `495145b`, 120 ms, một lượt mỗi ô; `scripts/research/terminal-underline/run.sh --cases t4-xt,t5-vsterm,t5-vsterm-apple`):
 
 | Ô và phím | Chữ trên dòng lệnh |
 |---|---|
@@ -92,7 +92,7 @@ Bản xterm.js trong các app, theo nguồn công khai hoặc bản đã cài (0
 | Hyper 3.4.1 | 4.19.0 |
 | App Claude 18.19841.1 | chưa xác định: mã trong `app.asar` là bản 6.0.0 hoặc cũ hơn, còn terminal có thể nạp mã từ chỗ khác |
 
-Gạch chân trong VS Code (12/11/2026, bộ gõ Debug 2122e53, 120 ms, một lượt mỗi ô; `scripts/research/terminal-underline/run.sh --cases 't6-*'`; cùng chuỗi phím với lượt xác nhận `WebHost`; gạch chân ép cho cả app, như khi người dùng bật theo D13):
+Gạch chân trong VS Code (12/11/2026, bộ gõ Debug 2122e53, 120 ms, một lượt mỗi ô; `scripts/research/terminal-underline/run.sh --cases 't6-*'`; gạch chân ép cho cả app, như khi người dùng bật theo D13):
 
 - Terminal tích hợp: đúng cả hai dòng, "tôi dùng windows để hò hát với bạn ↩đường đẹp vui vẻ ". Byte gửi cho shell chỉ có chữ đã chốt và Return, không có phím gốc hay chữ lặp. Từ tiếng Anh (D4) và ⌫ giữa từ (D32) cũng đúng; Telex của Apple cùng ô khác ở hai chỗ này ("ưindows", "ho").
 - Chuyển ô: terminal đúng, rồi trình soạn thảo cùng cửa sổ đúng "hôm nay đường đẹp vui vẻ ". Trong trình soạn thảo, gạch chân mất D20 (mục 3); chuỗi phím này không có ca D20 nên không đo cái giá đó.

@@ -1,11 +1,10 @@
 # Sửa chữ mà bộ gõ không thấy và phép chứng minh app chậm
 
-Trang này phân tích vì sao Dấu đưa chữ đã xoá trở lại trong Terminal của macOS, đo xem phím nào sửa dòng lệnh mà không đi qua bộ gõ, thử các tín hiệu có thể tách "app chậm" với "chữ đã bị sửa", rồi đo một thay đổi cho D11 (Kiểm tra ngữ cảnh). Thay đổi đó đã bị loại, và D11 giữ nguyên. Người góp mã đọc trang này trước khi sửa phép chứng minh app chậm (`CursorTracker.prove`) hay đo một app có phím tự xử lý. Cơ chế của phép chứng minh nằm ở [`docs/internal/Architecture.md`](../Architecture.md) mục "App trả lời chậm"; số đo theo app nằm ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.5, 6.2 và 6.5.
+Trang này phân tích vì sao Dấu đưa chữ đã xoá trở lại trong Terminal của macOS, đo xem phím nào sửa dòng lệnh mà không đi qua bộ gõ, thử các tín hiệu có thể tách "app chậm" với "chữ đã bị sửa", rồi ghi số đo của một luật thêm cho D11 (Kiểm tra ngữ cảnh). Luật đó đã bị loại, và D11 giữ nguyên. Người góp mã đọc trang này trước khi sửa phép chứng minh app chậm (`CursorTracker.prove`) hay đo một app có phím tự xử lý. Cơ chế của phép chứng minh nằm ở [`docs/internal/Architecture.md`](../Architecture.md) mục "App trả lời chậm"; số đo theo app nằm ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.5, 6.2 và 6.5.
 
 ## Hiện trạng (03/12/2026)
 
 - **D11 giữ nguyên.** Chữ đã xoá hiện lại trong Terminal là hệ quả đã chấp nhận của D11, ý "App trả lời chậm". Luật ở mục 3 nằm trong mục "Đã cân nhắc và loại bỏ" của [`docs/Decisions.md`](../../Decisions.md), vì luật đó làm Firefox gõ sai khi trang bận.
-
 - **Gốc của lỗi.** Phép chứng minh app chậm của D11 coi chữ app trả, nếu trùng một trạng thái cũ trong các thao tác Dấu vừa gửi, là bằng chứng app chưa áp các thao tác đó. Tiền đề của nó có hai vế. Vế thứ nhất là app áp các thao tác theo đúng thứ tự Dấu gửi (D11, đoạn "Vì sao"). Vế thứ hai là app không tự đổi chữ theo phím mà bộ gõ không thấy. Terminal 2.15 không giữ vế thứ hai: nó tự xử lý mọi phím không phải ký tự mà không đưa cho bộ gõ (mục 1). Một ⌫, ⌃W, ⌃U hay ← mà Dấu không thấy để lại chữ trước con trỏ đúng bằng một trạng thái cũ, nên phép chứng minh qua và Dấu thay ở vị trí nó tự theo dõi. Đó là cách chữ đã xoá hiện lại.
 - **Phím không tới bộ gõ trong Terminal.** Đã đo ⌫, ⌃W, ⌃U, ←, →, ↑ và ⇥ ở 120 ms: không phím nào tới bộ gõ. Bốn phím đầu làm Dấu ra sai ("hâ" thay cho "h", "chào ânh" thay cho "chào anh", "nh" thay cho "anh"); ← cho chữ đúng nhờ cách Terminal áp vùng thay. Ba phím sau không làm sai, vì chữ chúng để lại không trùng trạng thái cũ nào (mục 1).
 - **Không tín hiệu nào trong một phím tách được hai trường hợp.** Hỏi lại `selectedRange` trong lúc `handle` chạy không thấy câu trả lời đổi ở Terminal (cả khi Terminal chậm thật), Chrome lẫn Firefox. Hình dạng chữ cũng không tách được: Firefox khi trang bận trả đúng dạng chữ mà ⌫ không thấy để lại ở 17/19 phím chậm thật, và ở 26/27 khi đo lại (mục 3.3). Bộ đếm phím của hệ thống đọc được nhưng cập nhật trễ, còn sự kiện nhả phím không tới bộ gõ (mục 2).
@@ -44,9 +43,9 @@ Một bản Debug tạm thêm ba đầu dò, đã gỡ sau lượt đo. Đầu d
 |---|---|---|---|---|
 | Câu trả lời đổi khi hỏi lại trong 20 ms | 0/12 | 0/53 (33 lần app thật sự chậm 1–10 thao tác) | 0/3 | 0/19 |
 | Dạng chứng minh | (a), phần đầu: 5/5 | không ghi | (b): 3/3 | (a), phần đầu: 17/19; (a) thiếu một phép thay: 2/19 |
-| Kết quả hôm nay | sai | sai 2/2 lượt, giới hạn đã biết (mục 5.5 của `Compatibility.md`) | đúng 3/3 | đúng 3/3 |
+| D11 hiện tại | sai | sai 2/2 lượt, giới hạn đã biết (mục 5.5 của `Compatibility.md`) | đúng 3/3 | đúng 3/3 |
 
-- **Hỏi lại.** Ở cả bốn trường hợp, câu trả lời đứng yên trong lúc bộ gõ còn chặn phím. Đoạn "Đã thử và bỏ: hỏi lại chờ app" ngày 29/10/2026 (`LogM0ToM4.md`) nay đã đo được cho Terminal và Firefox, không chỉ Chrome. Terminal chậm thật cũng không cập nhật trong lúc `handle` chạy, nên chờ không phân biệt được hai trường hợp.
+- **Hỏi lại.** Ở cả bốn trường hợp, câu trả lời đứng yên trong lúc bộ gõ còn chặn phím. Kết luận "Đã thử và bỏ: hỏi lại chờ app" (`LogM0ToM4.md`, 29/10/2026, đo ở Chrome) vì vậy cũng đúng ở Terminal và Firefox. Terminal chậm thật cũng không cập nhật trong lúc `handle` chạy, nên chờ không phân biệt được hai trường hợp.
 - **Hình dạng chữ.** Firefox khi trang bận thiếu những ký tự Dấu vừa chèn tại con trỏ, và chữ nó trả là phần đầu của chữ Dấu đã gõ, y như sau một ⌫ không thấy. Chrome thì ghi ngay ký tự chèn tại con trỏ vào bộ đệm (dạng b), nên chữ nó trả không phải phần đầu. Một luật chỉ dựa vào hình dạng sẽ làm sai 17/19 phím chậm thật ở Firefox.
 - **Bộ đếm phím** (`CGEventSource.counterForEventType(.hidSystemState, .keyDown)`): bộ gõ chạy sandbox đọc được mà không cần quyền nào. Tổng số phím từ h tới s cuối của ô `bksp` khớp (10). Tuy vậy, giá trị đọc ở từng phím cập nhật theo cụm 2–4 phím. Ở phím a có phép chứng minh sai lần thứ hai, bộ đếm chưa có ⌫ vừa nhấn (bằng giá trị ở phím trước). Bộ đếm còn đếm phím của mọi app, nên không dùng được.
 - **Sự kiện nhả phím.** Khi `recognizedEvents` có thêm keyUp, không keyUp nào tới bộ gõ, ở Terminal (ba ô) lẫn ở Firefox (`hoaf⌫f `). Bộ gõ vì thế không biết có phím nào nhấn mà nó không nhận.
@@ -71,7 +70,7 @@ Kết luận: trong một phím, câu trả lời của app chậm và câu tr�
 
 "Phần đầu" là chữ trước câu trả lời trùng phần đầu của chữ Dấu đã gõ tới vị trí nó theo dõi.
 
-| Trường hợp | Số đo hay ví dụ | Dạng câu trả lời | Hôm nay | Theo luật ở mục 3 |
+| Trường hợp | Số đo hay ví dụ | Dạng câu trả lời | D11 hiện tại | Theo luật ở mục 3 |
 |---|---|---|---|---|
 | Chrome, Edge, app Electron khi trang bận, nhịp người | `std`, 120 ms, 3/3; Chrome và Edge 6 lượt mỗi trình duyệt (mục 3.3) | (b), không phải phần đầu | `late`, đúng | không đổi; đo: không phép chứng minh nào bị từ chối |
 | Safari khi trang bận, nhịp người | 7 lượt `std` (mục 3.3) | không trả lời chậm | đúng | không đổi |
@@ -81,7 +80,7 @@ Kết luận: trong một phím, câu trả lời của app chậm và câu tr�
 | Firefox khi trang rảnh, nhịp người (80 ± 30 ms) | 3 phím trong 1/9 lượt `std` (mục 3.3) | (a), phần đầu | `late`, đúng | trước ⌫: dựng lại từ chữ cũ như khi trang bận; không gặp trong 3 lượt có luật |
 | Loạt phím dồn (Chrome, VS Code, Firefox, Terminal; `late_same`, `late_burst`) | `Compatibility.md` mục 5.2, 5.3, 5.5 | mọi dạng | như D11 | không đổi |
 | Đầu văn bản trong loạt phím dồn | D11, ý "Ở đầu văn bản" | không cần chữ của app | như D11 | không đổi |
-| Ô chỉ giữ từ trước con trỏ (Cursor) | `MonacoInput.md` mục 6 | (b) ở bộ đệm Chromium | như D11 | không đổi với dạng (b); dạng (a) phần đầu trước ⌫ đầu tiên: câu trả lời đứng; cần đo Cursor ở nhịp người sau khi làm |
+| Ô chỉ giữ từ trước con trỏ (Cursor) | `MonacoInput.md` mục 6 | (b) ở bộ đệm Chromium | như D11 | không đổi với dạng (b); dạng (a) phần đầu trước ⌫ đầu tiên: câu trả lời đứng; Cursor ở nhịp người chưa đo |
 | Lần thay đầu của từ, app chậm 1–2 và trước câu trả lời không đủ cả từ (`late_guess`) | D11 | không có phép chứng minh | thay ở vị trí theo dõi | nếu chữ là phần đầu và chưa thấy ⌫: dựng lại từ chữ thật; không gặp ở các lượt của mục 3.3 |
 | Lần đọc của D20 sau ⌫ | `LateAnswerFixes.md` mục 1 | (b) | `late` | không đổi (⌫ vừa tới bộ gõ) |
 | Terminal: ⌫, ⌃W, ⌃U, ← không thấy, nhịp người | mục 1, 5/5 lần chứng minh | (a), phần đầu | sai ("hâ", "chào ânh", "nh") | dựng lại từ chữ thật: đúng 12/12 (mục 3.3) |
@@ -101,9 +100,9 @@ Kết luận: trong một phím, câu trả lời của app chậm và câu tr�
 
 ### 3.3 Đo luật bằng bản Debug tạm
 
-Đo ngày 03/12/2026, 14:37–14:58, máy M1 Pro, macOS 27.2.1, Terminal 2.15, Firefox 161.0. Bản Debug của cây làm việc trên `b845cb8` có luật làm tạm theo mục 3.4, không commit. Luật bật cho từng app bằng một khoá `defaults` tạm đọc lúc kích hoạt. Khi tắt, bản đo chạy như mã hiện có. Ở Firefox, các ô và hai trạng thái của luật xen kẽ qua ba vòng.
+Đo ngày 03/12/2026, 14:37–14:58, máy M1 Pro, macOS 27.2.1, Terminal 2.15, Firefox 161.0. Bản Debug của cây làm việc trên `b845cb8` có luật làm tạm theo mục 3, không commit. Luật bật cho từng app bằng một khoá `defaults` tạm đọc lúc kích hoạt. Khi tắt, bản đo chạy như mã hiện có. Ở Firefox, các ô và hai trạng thái của luật xen kẽ qua ba vòng.
 
-Bản tạm đầu tiên để phím bị từ chối thay chữ tại câu trả lời. Ở lần thay đầu của từ, Dấu chưa có vị trí dự đoán, nên phím thay các chữ trước câu trả lời theo từ engine đang giữ. Bốn ô Terminal sai 12/12: dòng trống thay cho "h", "chàoânh", "ânh" và "càoo". Bản tạm thứ hai đưa phím bị từ chối vào đường "Dựng lại khi lệch" (`resync`), dùng lần đọc đã có của phép chứng minh. Bảng dưới là số của bản thứ hai.
+Trong bản đo, phím bị từ chối đi đường "Dựng lại khi lệch" (`resync`) và dùng lần đọc đã có của phép chứng minh. Bảng dưới là số của cách này. Nếu phím bị từ chối thay chữ tại câu trả lời thì bốn ô Terminal sai 12/12: dòng trống thay cho "h", "chàoânh", "ânh" và "càoo". Lý do là ở lần thay đầu của từ, Dấu chưa có vị trí dự đoán, nên phím thay các chữ trước câu trả lời theo từ engine đang giữ.
 
 | Ô | Không có luật | Có luật |
 |---|---|---|
@@ -131,6 +130,6 @@ Lệnh: `scripts/research/terminal-unseen-keys/run.sh --runs 3 --cases bksp,ctrl
 
 Ở phím dồn, luật không áp ở phím nào, vì mọi phím đều thuộc loạt phím dồn. Ở Chrome, Edge và Safari, lượt có luật và lượt không có luật đi cùng một đường ở mọi phím, nên các ô khác của ba trình duyệt này không cần lượt có luật.
 
-Kết luận: trong bốn trình duyệt, chỉ Firefox trả lời chậm theo dạng phần đầu, và luật chỉ làm Firefox sai. Ca sai là trang bận, nhịp người, trước ⌫ hay phím di chuyển đầu tiên của lần kích hoạt; gộp với lượt đầu, Firefox sai 5/5 lượt có luật và đúng 6/6 lượt không có luật ở ô đó. Khi trang rảnh, Firefox trả lời chậm theo dạng phần đầu ở 1/9 lượt.
+Kết luận: trong bốn trình duyệt, chỉ Firefox trả lời chậm theo dạng phần đầu, và luật chỉ làm Firefox sai. Ca sai là trang bận, nhịp người, trước ⌫ hay phím di chuyển đầu tiên của lần kích hoạt; gộp với bảng ở trên, Firefox sai 5/5 lượt có luật và đúng 6/6 lượt không có luật ở ô đó. Khi trang rảnh, Firefox trả lời chậm theo dạng phần đầu ở 1/9 lượt.
 
 Lệnh của mỗi ô: như Firefox ở trên, đổi tên app (`chrome`, `edge`, `safari`), với `--delay 10 --busy 300:1000` cho phím dồn.

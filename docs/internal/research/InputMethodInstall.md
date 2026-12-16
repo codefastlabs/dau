@@ -2,7 +2,7 @@
 
 Nghiên cứu cho M5 (Onboarding, cài, gỡ) và D37 (Cài bộ gõ): macOS làm gì khi một app cài, bật, thay và gỡ một bộ gõ InputMethodKit bên thứ ba. Mã làm theo kết luận ở đây: `SystemInputMethodInstaller` (`Apps/Dau/Sources/InputMethodInstaller.swift`), `InputMethodLifecycle` (`Packages/DauShared`). Các vòng thử theo giờ, kế hoạch đã bỏ và bản trước của file này: `docs/internal/history/ResearchLog.md` mục 1. Người góp mã đọc trước khi đổi luồng cài, bật hoặc gỡ.
 
-## Hiện trạng (23/11/2026, macOS 27.2 và macOS 15.8.1)
+## Hiện trạng (16/12/2026, macOS 27.2 và macOS 15.8.1)
 
 Apple không có tài liệu công khai cho các hành vi dưới đây, nên mọi kết luận có thể đổi theo bản macOS. Các phép đo chạy trên máy phát triển, macOS 27.2 (26B123), tài khoản đã từng cài Dấu. Riêng việc bật lần đầu còn được thử trên một máy Intel chạy macOS 15.8.1 (24H32), máy chưa từng cài Dấu (mục 1.2). Chưa đo macOS 14, macOS 26, bản ký Developer ID và tài khoản macOS mới.
 
@@ -336,7 +336,7 @@ Khi một app giữ Secure Input, macOS chỉ cho chọn nguồn của Apple, b�
 | `/Library/Input Methods`, chủ sở hữu root | có | có | đạt 4/4; chọn trong menu 3/3 |
 | Telex của Apple (đối chứng) | có | có | đạt 2/2 |
 
-- Số đo của bản ở `/Library` do root sở hữu lấy sau một lần đăng nhập mới. Bộ gõ chuyển chỗ giữa phiên mà chưa xoá bộ đệm nguồn của từng app thì app không chọn được bản ở chỗ mới (mục 3), nên lần đo lại đăng ký bằng `probe.sh --register`: công cụ xoá bộ đệm như D37 trước khi đăng ký.
+- Số đo của bản ở `/Library` do root sở hữu lấy sau một lần đăng nhập mới. Bộ gõ chuyển chỗ giữa phiên mà chưa xoá bộ đệm nguồn của từng app thì app không chọn được bản ở chỗ mới (mục 3), nên các lệnh đo lại dưới đây đăng ký bằng `probe.sh --register`: công cụ xoá bộ đệm như D37 trước khi đăng ký.
 - Theo dự án Yahoo KeyKey 2, hàm quyết định là `_islGetInputSourceIsSecureCandidate` (macOS 27.0); chữ ký, entitlement, khoá Info.plist và mode ASCII không đổi kết quả. Dự án đó chỉ nói tới đường dẫn, còn phép đo ở trên cho thấy chủ sở hữu root cũng cần. [Ngoài] Info.plist và entitlement của Telex Apple (`VIM_Extension.appex`) không có khoá nào về Secure Input. [Máy/hệ thống]
 
 Lệnh để đo lại:

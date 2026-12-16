@@ -23,7 +23,7 @@ Nhãn nguồn:
 
 Trước cửa sổ báo lỗi, "Báo ứng dụng gõ lỗi" là một sheet trên cửa sổ Cài đặt. Nút "Mở trên GitHub" mở trang issue mới điền sẵn theo mẫu `.github/ISSUE_TEMPLATE/typing-problem.yml` rồi đóng sheet. Mục "Lỗi của Dấu trên máy này" gửi tối đa 20 dòng log mới nhất, chưa gộp.
 
-Năm chỗ vấp dưới đây đến từ lần dùng sheet trên máy thật ngày 11/12/2026; điều kiện và số đo ở [`LogOutsideMilestones.md`](../history/LogOutsideMilestones.md) mục 11/12 "dùng thử sheet Báo lỗi".
+Năm chỗ vấp dưới đây lấy từ lần dùng sheet trên máy thật ngày 11/12/2026; điều kiện và số đo ở [`LogOutsideMilestones.md`](../history/LogOutsideMilestones.md) mục 11/12 "dùng thử sheet Báo lỗi".
 1. Sheet đóng ngay khi mở GitHub, nên bản nháp mất nếu GitHub lỗi hay đòi đăng nhập.
 2. GitHub không mở được URL dài: khi chưa đăng nhập, 6.575 ký tự còn mở được, 7.075 ký tự nhận 500; khi đã đăng nhập, 7.884 ký tự còn mở được, 9.084 ký tự nhận 414.
 3. Ô "Ví dụ đã gõ" không ghi được phím thô, vì Dấu đổi phím thành chữ ngay khi gõ vào ô.
@@ -171,12 +171,12 @@ EVKey và GoTiengViet không có repo mã mở để đọc, nên tài liệu n�
 
 ## 10. Mẫu nào gỡ chỗ vấp nào của Dấu
 
-Mục này chỉ ghép mẫu với chỗ vấp ở mục 1. Chọn mẫu nào thì người bảo trì quyết. Mẫu nào chạm quyết định đã chốt thì có ghi chú.
+Mục này ghép mọi mẫu đã xét với chỗ vấp ở mục 1; mẫu Dấu đã chọn nằm ở mục 11. Mẫu nào chạm quyết định đã chốt thì có ghi chú.
 
 1. **Bản nháp mất khi sheet đóng lúc mở GitHub.**
    - Giữ form mở sau khi mở trình duyệt và thêm nút đóng riêng (VS Code luồng mới, mục 2.2).
    - Giữ bản nháp trong bộ nhớ của app tới khi người dùng tự bỏ (AltTab, mục 5). Dấu không biết khi nào issue đã gửi xong, vì việc gửi diễn ra trên GitHub. [Suy luận, cần kiểm chứng] Vì vậy thời điểm xoá bản nháp phải là lúc người dùng đóng form hay bấm bỏ, không phải lúc gửi thành công.
-   - Chuyển form sang một cửa sổ riêng (VS Code, AltTab, Feedback Assistant; HIG mục 7.2 khuyên cửa sổ cho việc kéo dài). Hỏi xác nhận trước khi bỏ bản nháp (HIG Modality, VS Code). D9 (Giao diện) quy định control hệ thống và đổi giao diện phải qua canvas trước, nên đổi khung chứa cần artboard mới.
+   - Chuyển form sang một cửa sổ riêng (VS Code, AltTab, Feedback Assistant; HIG mục 7.2 khuyên cửa sổ cho việc kéo dài). Hỏi xác nhận trước khi bỏ bản nháp (HIG Modality, VS Code).
 2. **URL dài làm GitHub trả 500 hoặc 414.**
    - Đặt ngưỡng độ dài trước khi mở URL (VS Code dùng 7.500). Khi chưa đăng nhập, GitHub đã trả 500 ở 7.075 ký tự (mục 1), thấp hơn ngưỡng đó. GitHub cũng không công bố con số. Vì vậy ngưỡng của Dấu phải dưới số đo của mục 1, không lấy theo VS Code.
    - Quá ngưỡng thì chép toàn bộ thân vào clipboard, mở URL ngắn kèm câu nhắc dán và báo người dùng trước bằng hộp thoại (VS Code), hoặc luôn chép clipboard mỗi lần mở (iTerm2).
@@ -187,10 +187,10 @@ Mục này chỉ ghép mẫu với chỗ vấp ở mục 1. Chọn mẫu nào th
    - Không dùng log từng phím ở bản Release như Gõ Nhanh (trái D8). Log phím tạm thời kiểu VS Code cũng trái D8 nếu chạy ở bản Release.
 4. **Mục log hiện muộn và sheet đổi chiều cao.**
    - Hiện ngay một hàng giữ chỗ "Đang đọc…" và khoá nút gửi tới khi đọc xong (VS Code luồng mới, mục 2.3). Hàng giữ chỗ đặt sẵn chỗ cho mục log nên sheet không nhảy. [Suy luận, cần kiểm chứng] Khi không có lỗi nào, sheet vẫn đổi cỡ một lần lúc hàng giữ chỗ biến mất, trừ khi hàng đó đổi thành câu "Không có lỗi".
-   - Chẩn đoán thu gọn mặc định, người dùng mở ra khi muốn xem (khối "show" của VS Code, thẻ `<details>`). UI.md hiện quy định danh sách log mở sẵn, nên đổi điều này cần sửa UI.md và artboard.
+   - Chẩn đoán thu gọn mặc định, người dùng mở ra khi muốn xem (khối "show" của VS Code, thẻ `<details>`). Dấu không theo mẫu này: danh sách log mở sẵn (`UI.md` mục "Báo ứng dụng gõ lỗi").
 5. **Dòng log lặp chiếm hết 20 dòng.**
    - Không app nào đã đọc gộp dòng lặp. Mẫu gần nhất là cách iTerm2 giới hạn theo cả ký tự và hàng (mục 6).
-   - [Suy luận, cần kiểm chứng] Gộp dòng giống nhau thành một dòng kèm số lần và giờ đầu, giờ cuối là cách Dấu tự nghĩ ra, không có app nào ở trên làm mẫu. D8 đã quy định lỗi lặp ở mỗi phím chỉ ghi một lần mỗi tiến trình. Vì vậy, trước khi chọn cách gộp, cần xem dòng lặp đến từ đâu: có thể nhiều tiến trình ghi cùng một lỗi, hoặc một lỗi D8 chưa phủ tới.
+   - [Suy luận, cần kiểm chứng] Gộp dòng giống nhau thành một dòng kèm số lần và giờ đầu, giờ cuối là cách Dấu tự nghĩ ra, không có app nào ở trên làm mẫu. D8 đã quy định lỗi lặp ở mỗi phím chỉ ghi một lần mỗi tiến trình, nên nguồn của dòng lặp chưa rõ. Có thể nhiều tiến trình ghi cùng một lỗi, hoặc đó là một lỗi D8 chưa phủ tới.
 
 **Chạm quyết định đã chốt:**
 - D8: tìm issue trùng ngay trong app (VS Code) là một kết nối mạng mới của app chủ. N2 hiện chỉ cho app chủ kết nối mạng để cập nhật. Một liên kết mở trang tìm issue trên trình duyệt (Zed) thì không cần kết nối từ app.

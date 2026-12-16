@@ -171,7 +171,7 @@ Cửa sổ Cài đặt của Dấu dùng số của System Settings ở mọi ch
 
 Chỗ Dấu khớp mà dễ hỏi:
 - Cửa sổ mặc định 740 × 560, rộng cố định 740, cao đổi được (`SettingsScene`). Sidebar 232 cố định (`SettingsSplitViewController`).
-- Cụm Lùi/Tiến đo trên Dấu (05/11/2026; cụm đã bỏ 13/11/2026, D9): Lùi x 239,5, Tiến x 275,5, y 8, 36 × 36 và 37 × 36; khung tiêu đề từ x 316,5 (nét chữ của app thử từ x ≈ 326, `Reference.swift`).
+- Tiêu đề trang do hệ thống vẽ, bắt đầu ở x 235,5 (màn 2x; 236 ở màn 1x), vì cửa sổ không có cụm Lùi/Tiến (D9). System Settings không có pane nào thiếu cụm này để so, nên số này đo trên trang Ứng dụng của Dấu, macOS 27.2 (`Reference.swift`). Số đo khi cửa sổ còn cụm Lùi/Tiến nằm ở [`LogBetweenM5AndM6.md`](../history/LogBetweenM5AndM6.md) ngày 05/11/2026.
 - Hàng chỉ có nút căn nút phải như hệ thống.
 - Icon sidebar: ô 20 bo góc 5, glyph trắng đặc vẽ viewBox 24 thành 18 ở giữa ô (`SectionIcon`). Vùng nét 12–14,5, mảng trắng 12–16% diện tích ô, trong khoảng của System Settings.
 - Icon ứng dụng: khung 24 cho hàng một dòng kèm control ("Quy tắc riêng", danh sách của sheet thêm quy tắc), như Trợ năng; 32 cho hàng có dòng phụ ("Đề xuất") và thẻ đầu "Cập nhật & hỗ trợ", như Hoạt động nền. Trên cửa sổ thật (màn Retina), nét vẽ icon ở hai chỗ 32 là 26 × 26 từ x 265, trùng System Settings.

@@ -89,7 +89,7 @@ Hệ quả cho báo lỗi (suy luận, cần kiểm chứng): khi người dùng
 
 - `OSLogStore.local()` và `OSLogStore(scope: .system)` mở được và trả đủ các dòng notice, error, fault mà một tiến trình khác vừa ghi. Giá trị `.private` vẫn là `<private>` khi đọc qua API này.
 - `OSLogStore(scope: .currentProcessIdentifier)` chỉ trả dòng chính chương trình đọc đã ghi, không trả dòng của tiến trình khác.
-- Entitlement `com.apple.logging.local-store` không cần cho chương trình này, khác với điều tài liệu ghi. Tài liệu và quan sát được ghi cả hai, vì chưa đo một app mở từ Finder hay một tài khoản thường.
+- Entitlement `com.apple.logging.local-store` không cần cho chương trình này, khác với điều tài liệu ghi. Trang ghi cả tài liệu lẫn quan sát, vì chưa đo với tài khoản thường. App mở qua LaunchServices đo ở ý dưới.
 
 **Đo trên Dấu.app** (11/12/2026, máy M1 Pro, macOS 27.2.1, tài khoản admin). Bản Debug của Dấu.app ký Apple Development của team `M58DANM3ZP`, không có entitlement nào về log, mở bằng `open -n` (LaunchServices, không qua shell) với cờ `--write-fault-log` (`FaultLogReader`). `OSLogStore.local()` mở được và trả về 12 dòng notice của bộ gõ `com.codefastlabs.dau.inputmethod.Dau`, cùng 18 dòng notice và 5 dòng error của app chủ trong 7 ngày. Vì vậy app chủ mở từ LaunchServices đọc được log của tiến trình bộ gõ mà không cần entitlement.
 
@@ -113,7 +113,7 @@ Hệ quả cho báo lỗi (suy luận, cần kiểm chứng): khi người dùng
 
 ### 4.2 Báo cáo crash và hang
 
-**Tài liệu.** Hướng dẫn Console của Apple ghi báo cáo crash có đuôi `.ips`, báo cáo spin có đuôi `.spin`. Báo cáo người dùng đến từ app mà người dùng hiện tại dùng; báo cáo hệ thống đến từ thành phần của hệ điều hành. Tài khoản admin xem được mọi báo cáo, còn tài khoản thường chỉ xem được báo cáo người dùng[^console]. Báo cáo crash trên macOS thay các phần của đường dẫn có thể nhận ra người dùng bằng chỗ giữ chỗ[^crash-fields]. Hướng dẫn Console không ghi đường dẫn thư mục.
+**Tài liệu.** Hướng dẫn Console của Apple ghi báo cáo crash có đuôi `.ips`, báo cáo spin có đuôi `.spin`. Báo cáo người dùng là của app mà người dùng hiện tại dùng; báo cáo hệ thống là của thành phần của hệ điều hành. Tài khoản admin xem được mọi báo cáo, còn tài khoản thường chỉ xem được báo cáo người dùng[^console]. Báo cáo crash trên macOS thay các phần của đường dẫn có thể nhận ra người dùng bằng chỗ giữ chỗ[^crash-fields]. Hướng dẫn Console không ghi đường dẫn thư mục.
 
 **Đo trên máy đo.**
 
@@ -125,7 +125,7 @@ Hệ quả cho báo lỗi (suy luận, cần kiểm chứng): khi người dùng
 
 **Trả lời.** App chủ của Dấu không có sandbox (D37), nên đọc được báo cáo `.ips` của bộ gõ trong `~/Library/Logs/DiagnosticReports`. Với thư mục hệ thống, việc đọc phụ thuộc tài khoản có thuộc nhóm `_analyticsusers` không. Tài khoản thường có thuộc nhóm này không thì chưa rõ.
 
-**Chưa rõ:** bộ gõ treo thì macOS ghi báo cáo gì (`.spin`, `.hang` hay không ghi gì) và ghi vào thư mục nào. Bộ gõ crash thì báo cáo vào thư mục người dùng hay thư mục hệ thống cũng chưa đo được, vì máy đo chưa có báo cáo nào của Dấu. Cách rẻ nhất để biết là gây một lần crash và một lần treo có chủ đích ở bản Debug của bộ gõ, rồi liệt kê hai thư mục.
+**Chưa rõ:** bộ gõ treo thì macOS ghi báo cáo gì (`.spin`, `.hang` hay không ghi gì) và ghi vào thư mục nào. Cách rẻ nhất để biết là gây một lần treo có chủ đích ở bản Debug của bộ gõ, rồi liệt kê hai thư mục. Báo cáo crash của bộ gõ nằm ở thư mục người dùng (đo ở trên).
 
 ## 5. Quan sát trên chương trình thử có sandbox
 

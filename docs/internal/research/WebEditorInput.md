@@ -57,7 +57,7 @@ Các phương án đã xét cho Google Docs, đối chiếu với điều bộ g
   - Tín hiệu Dấu đã có: ở phím có thay chữ, `selectedRange` vẫn là `(1, 0)` sau khi Dấu đã gõ vài chữ vào đó. Đây là tín hiệu "vị trí sai cố định" của Phím Việt và cùng loại với "app báo con trỏ sai" mà VietTelex dùng.
   - Giới hạn chung của hai bộ gõ đó: từ đang gõ khi phát hiện thì không cứu được, vì các chữ trước đã nằm trong tài liệu và Google Docs không cho thay chúng. Phím Việt tránh từ hỏng đó bằng cách gõ chữ đánh dấu cho hai từ đầu của mọi app.
   - Đơn vị nhớ: tác giả VietTelex ghi Chrome báo cả cửa sổ là một client. Dấu đo thấy khác (25/11/2026, máy M1 Pro, Chrome 157.0.8103.79, bản Debug có log định danh client): mỗi tab là một client IMK riêng với một controller riêng của Dấu, và quay về tab nào thì nhận lại đúng client và controller của tab đó. Vậy trạng thái giữ trong controller là trạng thái của tab và còn nguyên khi chuyển tab. VietTelex quên khi có click, phím tắt hay kích hoạt lại.
-  - Dấu đã làm hướng này rồi gỡ ngày 26/11/2026, vì Dấu tự đổi cách gõ mà người dùng không chọn (`docs/Decisions.md` mục "Đã cân nhắc và loại bỏ"). Số đo của bản đã gỡ ở [`docs/internal/history/CompatibilityFixed.md`](../history/CompatibilityFixed.md) mục "Google Docs, Word trên web (mục cũ 5.10)".
+  - Dấu không làm hướng này, vì khi đó Dấu tự đổi cách gõ mà người dùng không chọn (`docs/Decisions.md` mục "Đã cân nhắc và loại bỏ"). Một bản có hướng này đã nằm trong Dấu tới ngày 26/11/2026; số đo của bản đó ở [`docs/internal/history/CompatibilityFixed.md`](../history/CompatibilityFixed.md) mục "Google Docs, Word trên web (mục cũ 5.10)".
 - **Cài đặt phía người dùng trong Google Docs** (chế độ chữ nổi, hỗ trợ trình đọc màn hình, hỗ trợ kính lúp): không có nguồn nói nó sửa được. Dấu không đo, vì kể cả khi chạy được thì đó cũng chỉ là cách vòng người dùng phải tự bật (mục 10.6 B).
 - **Nhận ra Google Docs theo URL hay tiêu đề cửa sổ** (VietTelex, XKey): cần quyền Trợ năng, trái N4. Tiêu đề cửa sổ còn đổi theo ngôn ngữ giao diện ("Google Tài liệu").
 - **Bật gạch chân theo app như hiện nay** (D13, D5): người dùng bật cho Chrome thì mọi ô của Chrome mất D20 (Thêm dấu cho từ đã gõ), để chữa một trang. Cùng lý do D43 (Ô bỏ qua vùng thay chữ) không gắn nhãn cho app mà terminal chỉ là một ô.
@@ -349,7 +349,7 @@ Chưa đối chiếu với đúng Chrome 157 và Safari 27.2 Dấu đã đo. M�
 
 ### 10.8 Số đo của chẩn đoán ngày 17/11 và lượt dò ngày 22/11/2026
 
-Các ý dưới đây chuyển nguyên văn từ [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.10 ngày 15/12/2026. Câu thử, nhịp và lệnh của lượt ngày 17/11 nằm ở mục đó.
+Câu thử, nhịp và lệnh của lượt ngày 17/11 nằm ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.10.
 
 - Chẩn đoán ở Google Docs (17/11/2026, cùng máy và Chrome, bộ gõ Debug `34644a3`, ô `gdocs` với `--out`, một lượt với câu trên và một lượt với câu không có ⌫ "Hoom nay minhf hojc tieengs Vieetj voiws banj, buooir hojc online raats vui. "):
   - Câu không có ⌫ cũng sai ("Hôm nay minhf học tiêngs Viêtj voiws banj, buôỉ học online râts vui."), nên lỗi không do D20.
@@ -363,7 +363,7 @@ Các ý dưới đây chuyển nguyên văn từ [`docs/internal/Compatibility.m
   - **Chrome:** ký tự ở vị trí 0 đổi lớp theo phím vừa gõ, nên đó là ký tự ngay trước con trỏ. Từ vị trí 1 trở đi còn một đoạn chữ dài gần bằng câu đã gõ: đọc `(0, 64)` có chữ khi câu đã quá 64 ký tự, đọc 16 ký tự từ vị trí 1 có chữ cái dù sau con trỏ trong tài liệu không có gì. Đoạn đó không phải chữ nằm sau con trỏ. Nó là chữ gì thì chưa rõ, vì mã dò không ghi chữ.
   - **Safari:** cả ô chỉ có một ký tự vô hình (79/79). Mọi vùng dài hơn một ký tự đều trả nil.
   - **Thay `(0, N)` với N từ 2 trở lên không chạy ở trình duyệt nào.** Chrome (1 lượt): Google Docs không áp lần thay đầu tiên ("minhf" ra "minh", mất cả dấu lẫn phím f). Sau đó vị trí báo về tăng dần theo phím, nhưng mọi lần thay sau đều mất dấu ("Hôm nay minh hoc tiengs Viet voi ban, buoi hoc online rat vui."). Tải lại trang thì tab về như cũ (một lượt chỉ đọc sau đó ra đúng chữ của ngày 17/11). Safari (1 lượt): Google Docs chỉ thay một ký tự rồi chèn cả phần mới ("Hôm nay minình học tiênếng Viêệt voơới baạn, buôổi học online râất vui."), tab vẫn chạy bình thường.
-  - Lượt chỉ đọc ra cùng chữ với ngày 17/11 ở cả hai trình duyệt, nên mã hiện tại (Dấu tự chèn ký tự, N3) không đổi kết quả ở Google Docs.
+  - Lượt chỉ đọc ra cùng chữ với ngày 17/11 ở cả hai trình duyệt, nên việc Dấu tự chèn ký tự (N3, có trong bản `5637bdf`) không đổi kết quả ở Google Docs.
 
 ## 11. Bộ gõ IMK cho tiếng khác
 
