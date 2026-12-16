@@ -15,18 +15,18 @@ Nhật ký của mốc ghi thẳng vào `docs/internal/history/LogM#.md` trong s
 
 | Mốc | Mục tiêu | Nhật ký |
 |---|---|---|
-| M0 Khung dự án | Dựng repo và `project.yml` với hai target app, hai package, build universal. | [`docs/internal/history/LogM0ToM4.md`](history/LogM0ToM4.md) |
-| M1 Engine | Viết `VietEngine` cho Telex, VNI và Telex đơn giản, kèm bộ test và số đo cho mỗi phím. | [`docs/internal/history/LogM0ToM4.md`](history/LogM0ToM4.md) |
-| M2 Bộ gõ tối thiểu | Làm bộ gõ IMK thay chữ tại chỗ và chốt cách lấy vị trí thay chữ. | [`docs/internal/history/LogM0ToM4.md`](history/LogM0ToM4.md), [`docs/internal/history/M2Testing.md`](history/M2Testing.md) |
-| M3 Độ tin cậy | Làm phần reset khi lệch ngữ cảnh, phòng thủ IMK, gạch chân theo danh sách tương thích, quy tắc theo ứng dụng và ma trận tương thích. | [`docs/internal/history/LogM0ToM4.md`](history/LogM0ToM4.md) |
-| M4 App Cài đặt | Làm cửa sổ Cài đặt theo `docs/internal/UI.md` và phần cài đặt dùng chung qua App Group. | [`docs/internal/history/LogM0ToM4.md`](history/LogM0ToM4.md) |
+| M0 Khung dự án | Dựng repo và `project.yml` với hai target app, hai package, build universal. | [`docs/internal/history/LogM0.md`](history/LogM0.md) |
+| M1 Engine | Viết `VietEngine` cho Telex, VNI và Telex đơn giản, kèm bộ test và số đo cho mỗi phím. | [`docs/internal/history/LogM1.md`](history/LogM1.md) |
+| M2 Bộ gõ tối thiểu | Làm bộ gõ IMK thay chữ tại chỗ và chốt cách lấy vị trí thay chữ. | [`docs/internal/history/LogM2.md`](history/LogM2.md), [`docs/internal/history/M2Testing.md`](history/M2Testing.md) |
+| M3 Độ tin cậy | Làm phần reset khi lệch ngữ cảnh, phòng thủ IMK, gạch chân theo danh sách tương thích, quy tắc theo ứng dụng và ma trận tương thích. | [`docs/internal/history/LogM3.md`](history/LogM3.md) |
+| M4 App Cài đặt | Làm cửa sổ Cài đặt theo `docs/internal/UI.md` và phần cài đặt dùng chung qua App Group. | [`docs/internal/history/LogM4.md`](history/LogM4.md) |
 | M5 Onboarding, cài, gỡ | Làm onboarding, phần phát hiện bộ gõ cũ, cùng việc cài và gỡ bộ gõ. | [`docs/internal/history/LogM5.md`](history/LogM5.md) |
 | M6 Hiệu năng dưới tải | Bảo đảm Dấu gõ đúng khi app bận và khi cả máy dưới tải (`scripts/selftest/load/heavy.sh`, ngưỡng D42), có đối chứng với Telex của Apple. | [`docs/internal/history/LogM6.md`](history/LogM6.md) |
 | M7 Phát hành | Đưa beta đầu tiên tới người dùng qua DMG, Sparkle và Homebrew, ký Personal Team và không notarize (D6). | [`docs/internal/history/LogM7.md`](history/LogM7.md) |
 | M8 Website | Dựng trang tải về song ngữ `dau.codefastlabs.com`: trang tĩnh, chỉ giao diện sáng, Lighthouse từ 95 trở lên (D45). | [`docs/internal/history/LogM8.md`](history/LogM8.md) |
 | Chuyển sang Developer ID | Ký Developer ID và notarize bản phát hành, để Gatekeeper không chặn lần mở đầu (D6). | [`docs/internal/history/LogOutsideMilestones.md`](history/LogOutsideMilestones.md), [`docs/internal/Releasing.md`](Releasing.md) mục "Chuyển sang Developer ID" |
 
-Kế hoạch của các mốc này nằm ở [`docs/internal/history/Plans.md`](history/Plans.md). Phần nền của M9 (Đa ngôn ngữ) đã làm xong giữa M5 và M6; nhật ký của phần đó nằm ở [`docs/internal/history/LogBetweenM5AndM6.md`](history/LogBetweenM5AndM6.md).
+Kế hoạch của các mốc này nằm ở [`docs/internal/history/Plans.md`](history/Plans.md). Phần nền của M9 (Đa ngôn ngữ) đã làm xong giữa M5 và M6; nhật ký của phần đó nằm ở [`docs/internal/history/LogM9.md`](history/LogM9.md).
 
 ## Thứ tự các mốc còn lại
 

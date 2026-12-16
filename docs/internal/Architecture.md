@@ -2,7 +2,7 @@
 
 ## Phạm vi
 
-Tài liệu này cho người góp mã khi cần hiểu cấu trúc của Dấu trước khi sửa. Nó tả thành phần nào làm gì, chúng gọi nhau ra sao và một phím đi qua những đâu. Luật và lý do nằm ở [`docs/Decisions.md`](../Decisions.md); tài liệu này chỉ dẫn số D/N. Tài liệu này cũng không chứa số đo; hằng số có tên trong mã là giá trị cấu hình, không phải số đo. Số đo theo ngày nằm ở `docs/internal/Progress.md` cho mốc đang làm và ở `docs/internal/history/` cho mốc đã đóng; bảng "Số đo (M1–M3)" nằm ở `docs/internal/history/LogM0ToM4.md`. Số đo giao diện nằm ở `docs/internal/research/SystemSettingsReference.md`. Lịch sử các thay đổi của tài liệu nằm trong lịch sử git.
+Tài liệu này cho người góp mã khi cần hiểu cấu trúc của Dấu trước khi sửa. Nó tả thành phần nào làm gì, chúng gọi nhau ra sao và một phím đi qua những đâu. Luật và lý do nằm ở [`docs/Decisions.md`](../Decisions.md); tài liệu này chỉ dẫn số D/N. Tài liệu này cũng không chứa số đo; hằng số có tên trong mã là giá trị cấu hình, không phải số đo. Số đo theo ngày nằm ở `docs/internal/Progress.md` cho mốc đang làm và ở `docs/internal/history/` cho mốc đã đóng; các bảng "Số đo" của M1, M2 và M3 nằm ở `docs/internal/history/LogM1.md`, `LogM2.md` và `LogM3.md`. Số đo giao diện nằm ở `docs/internal/research/SystemSettingsReference.md`. Lịch sử các thay đổi của tài liệu nằm trong lịch sử git.
 
 ```
 dau/
@@ -69,7 +69,7 @@ Các phím còn đi thẳng tới app (trả `false`) chỉ gồm ⌫ (bước 3
 
 - `struct VietEngine: Sendable` giữ từ đang gõ trong một bộ đệm có dung lượng cố định.
   - Bộ đệm là `TextBuffer`; dung lượng và cách lưu ghi trong comment của kiểu này.
-  - Engine không cấp phát bộ nhớ ở mỗi phím (số đo nằm ở bảng "Số đo (M1–M3)" trong `docs/internal/history/LogM0ToM4.md`, dòng cấp phát).
+  - Engine không cấp phát bộ nhớ ở mỗi phím (số đo nằm ở bảng "Số đo" trong `docs/internal/history/LogM1.md`, dòng cấp phát).
 - Mọi hàm của API đều là `mutating`. `handle` và `endWord()` trả `Action`.
   - `handle(_ key: Unicode.Scalar)` nối chữ cái và chữ số vào từ. Ký tự in ra khác (Space, Enter, Tab, dấu câu) kết thúc từ (D4) và nằm luôn trong `insert`. Ký tự điều khiển, 0x7F và phím chức năng 0xF700–0xF8FF chỉ gây `reset()`.
   - `backspace()` (D32) là hàm IMK gọi cho phím xoá; bộ gõ **không** đưa 0x7F vào `handle`. Hàm này không trả gì. Khi thay tại chỗ, ⌫ đi thẳng tới app. Ở chế độ gạch chân, `MarkedComposer` tự cập nhật marked text.

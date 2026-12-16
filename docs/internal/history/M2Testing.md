@@ -38,7 +38,7 @@ Mỗi ứng dụng: mở một ô soạn thảo trống, gõ câu mẫu, ghi l�
 - **Gạch chân:** chữ đang gõ có bị gạch chân không. Dấu không dùng marked text ở M2, nên gạch chân (nếu có) là điều bất thường cần ghi lại.
 - **Nhảy chữ:** có ký tự bị lặp, mất, đảo thứ tự, con trỏ nhảy hoặc chữ bị thay sai chỗ không.
 
-Kết quả (30/10/2026): tự gõ câu mẫu qua System Events, 30 ms/phím, bản Debug. Số đo là phím có thay (n=12 mỗi app ở 5 app đầu); bảng gốc ở `docs/internal/history/LogM0ToM4.md` mục "Số đo". "—" ở cột `count_unsupported`: phép đo 29/10 không ghi riêng số này.
+Kết quả (30/10/2026): tự gõ câu mẫu qua System Events, 30 ms/phím, bản Debug. Số đo là phím có thay (n=12 mỗi app ở 5 app đầu); bảng gốc ở `docs/internal/history/LogM2.md` mục "Số đo". "—" ở cột `count_unsupported`: phép đo 29/10 không ghi riêng số này.
 
 | Ứng dụng | Bundle ID (cho `--app`) | Kết quả thực tế | Gạch chân? | Nhảy chữ? | `selectedRange` p50 / p99 (µs) | `count_unsupported` / `count_mismatch` | Ghi chú |
 |---|---|---|---|---|---|---|---|
