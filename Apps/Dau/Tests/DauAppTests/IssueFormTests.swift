@@ -11,8 +11,8 @@ struct IssueFormTests {
         .deletingLastPathComponent().deletingLastPathComponent()
         .appendingPathComponent(".github/ISSUE_TEMPLATE").appendingPathComponent(ProblemReport.template)
 
-    /// Ids the window no longer fills: released builds before the three examples still send
-    /// `example`.
+    /// Ids the form keeps but the window does not fill: builds released before the three
+    /// examples send `example`.
     private static let legacyIDs: Set<String> = ["example"]
 
     @Test("every field the URL fills is an id of the issue form; the form's other ids are the legacy ones")

@@ -1,11 +1,12 @@
 # Part of typing/run.sh, sourced by it, never run alone: the prompt boxes of Cursor Agents, Antigravity and Cursor's agent panel.
 # Side effects: as typing/run.sh, which sources it
+# Return is never sent to any of these boxes: nothing goes to an agent.
 
 # The prompt box of the "Cursor Agents" window of Cursor (one app and process, two kinds of
 # window: this one and the IDE windows, see run_cursorchat). ⌘N starts a new agent with an empty
 # prompt; a prompt that is not empty (the user's draft) stops the run before anything is typed.
-# Return is never sent: nothing goes to an agent. The prompt is emptied at the end. From 3.34 the
-# app is called Grok Build and titles that window "Grok Build <version>".
+# The prompt is emptied at the end. From 3.34 the app is called Grok Build and titles that
+# window "Grok Build <version>".
 run_cursoragents() {
   open -b "$CURSOR_ID"
   local agents
@@ -35,7 +36,7 @@ run_cursoragents() {
 # The message box of Antigravity 2.x (an Electron agent app: one window, no editor of its own).
 # Seen in 2.33.0: ⌘N starts a new conversation and moves the focus into the box, AXTextArea
 # "Message input". A box that is not empty (a draft) stops the run before anything is typed.
-# Return is never sent: nothing goes to an agent. The box is emptied at the end.
+# The box is emptied at the end.
 ag_focus() {
   osascript -e 'tell application "System Events" to tell process "Antigravity" to set value of attribute "AXManualAccessibility" to true' >/dev/null 2>&1
   [[ "$(osascript -e 'tell application "System Events" to tell process "Antigravity" to get {role, description} of (value of attribute "AXFocusedUIElement")' 2>/dev/null)" == "AXTextArea, Message input" ]]
@@ -71,11 +72,11 @@ run_antigravity() {
 # write to the agent. Steps: the IDE window on an empty file of this run (raised, as Cursor may
 # keep the agents window focused); ⌘L through the guard, so the key only goes to that window; the
 # focus must be in the prompt box before anything is typed (Accessibility: AXTextArea
-# "Prompt"); a box that is not empty stops the run. Return is never sent: nothing goes to an
-# agent. At the end the box is emptied, the agent tab closed with ⌘W and the window closed without
-# saving (the file is this run's own and empty). Seen in Cursor 3.30.14: ⌘L moves the focus into
-# the box by itself; the placeholder is not exposed through any accessibility attribute. Status 0
-# when the focused element of Cursor is the agent prompt box.
+# "Prompt"); a box that is not empty stops the run. At the end the box is emptied, the agent
+# tab closed with ⌘W and the window closed without saving (the file is this run's own and
+# empty). Seen in Cursor 3.30.14: ⌘L moves the focus into the box by itself; the placeholder is
+# not exposed through any accessibility attribute. Status 0 when the focused element of Cursor
+# is the agent prompt box.
 cursor_chat_focus() {
   local out
   # Electron builds its accessibility tree only when asked: without AXManualAccessibility

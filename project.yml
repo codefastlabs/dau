@@ -171,7 +171,7 @@ targets:
       - package: Sparkle
         product: Sparkle
       # The input method bundle ships inside the host app and is copied to
-      # ~/Library/Input Methods by the host app at install time (M5).
+      # ~/Library/Input Methods by the host app at install time (D37).
       # Contents/Library/<subdir> is a standard location for nested code, so it is
       # signed and sealed as code (Contents/Resources is for non-code resources only).
       - target: DauInputMethod
