@@ -14,6 +14,7 @@ Apple không có tài liệu công khai cho các hành vi dưới đây, nên m�
 - **Nâng cấp:** app chủ thay bộ gõ cùng ID bằng một lần đổi chỗ, nhờ bộ gõ cũ tự thoát; không đụng tiến trình hay bộ đệm hệ thống. App chủ chạy bộ gõ mới bằng `/usr/bin/open`, vì trên macOS 27 bộ gõ do app chủ mở qua `NSWorkspace` thành việc chạy nền của app chủ (01/12/2026, mục 6).
 - **App chủ không sandbox** (D37): app có sandbox không gỡ được quarantine khỏi file nó chép và không dừng được app khác (mục 7).
 - Bộ gõ tiếng Việt cũ cần phát hiện ở bước 1 của onboarding: mục 8. Bộ gõ khác cài và bật thế nào: mục 9.
+- **Secure Input:** khi một app giữ Secure Input, macOS chỉ cho chọn lại bộ gõ bên thứ ba nằm ở `/Library/Input Methods` do root sở hữu; Dấu cài ở `~/Library` nên không chọn lại được cho tới khi app đó nhả (16/12/2026, mục 10.9).
 - **Còn mở** (mục 10): các bản macOS khác và bản Developer ID; vì sao System Settings có lúc không dựng lại được nguồn; luật `.inputmethod.` trong bundle ID; bộ gõ notarize mang quarantine; mục ẩn sau đăng xuất; vì sao một dự án khác ghi được `com.apple.inputsources`; bộ đệm riêng của app sau khởi động lại máy, trong thư mục được bảo vệ và sau khi gỡ.
 
 ### Nhãn nguồn
@@ -142,6 +143,7 @@ Lệnh đọc nhật ký: `/usr/bin/log show --predicate 'process == "KeyboardSe
 - Bộ đệm bị xoá thì app dựng lại: app đã thoát thì ở lần mở sau; app đang chạy thì ở lần `TISRegisterInputSource` kế tiếp. Vì vậy thứ tự "xoá bộ đệm của mọi app → đăng ký → bật" làm app đang chạy dùng được nguồn mới không cần mở lại. [Máy/bản thử; Máy/Dấu]
 - Sau một lần đăng nhập mới, mỗi app có sandbox dựng lại bộ đệm ở lần đầu đọc nguồn đầu vào, kể cả khi bộ đệm cũ không có Dấu. Đăng xuất không xoá các file đó. [Máy/Dấu, 05/11/2026]
 - D37 dựa vào hai điều này: xoá trước khi đăng ký là đường chính, đăng xuất là đường lui cho app còn lại.
+- Đổi chỗ bộ gõ (giữa `~/Library/Input Methods` và `/Library/Input Methods`) cũng làm bộ đệm của app đang chạy lỗi thời như khi cài mới: chưa xoá bộ đệm thì app đang chạy không dùng được Dấu tới khi đăng xuất. [Máy/Dấu, 16/12/2026] Đăng ký bằng tay thì dùng `scripts/research/secure-input/probe.sh --register`, công cụ xoá bộ đệm như D37 trước khi đăng ký.
 
 ### 3.2 Bằng chứng bằng Dấu thật [Máy/Dấu]
 
@@ -321,6 +323,27 @@ ml-ime (macOS 26.5.2, 26.6.2) ghi miền này bằng `defaults write` trong khi 
 ### 10.8 Ghi chú phát hành và tracker chưa đọc được
 Ghi chú phát hành macOS 27.1 và ghi chú bản beta; tracker của fcitx5-macos và AquaSKK.
 
+### 10.9 Secure Input và chỗ cài bộ gõ
+
+Khi một app giữ Secure Input, macOS chỉ cho chọn nguồn của Apple, bàn phím (keyboard layout) và bộ gõ nằm ở `/Library/Input Methods` do root sở hữu. Dấu cài ở `~/Library/Input Methods` theo D37 (Cài bộ gõ) nên xám trong menu nguồn ở mọi app. Dấu đang được chọn sẵn vẫn gõ được; thứ bị chặn là chọn lại Dấu. Ca hay gặp là ô mật khẩu chuyển nguồn về U.S., rồi người dùng không chọn lại được Dấu cho tới khi app nhả Secure Input ([`Troubleshooting.md`](../Troubleshooting.md) mục "Dấu – Tiếng Việt" bị xám).
+
+**Đo trên Dấu thật** (16/12/2026, máy M3 Max, macOS 27.2, bản Release `a8f9234`, TextEdit). [Máy/Dấu] Câu thử là "Daaus gox tieengs Vieetj raats toots " → "Dấu gõ tiếng Việt rất tốt ", gõ sau khi chuyển sang U.S. rồi chọn lại nguồn bằng phím tắt "Select next source in Input menu", trong lúc `scripts/research/secure-input/probe.sh --hold` giữ Secure Input. Cột thứ hai là danh sách nguồn mà HIToolbox cho chọn khi Secure Input bật (`probe.sh --list`).
+
+| Chỗ cài | Có trong `--list` | Menu cho chọn khi Secure Input bật | Chọn lại rồi gõ khi Secure Input bật |
+|---|---|---|---|
+| `~/Library/Input Methods` (D37) | không | không | trượt 1/1, chữ ra thô |
+| `/Library/Input Methods`, chủ sở hữu là người dùng | có | không | chưa có số dùng được: lượt đo bản này chuyển chỗ giữa phiên khi chưa xoá bộ đệm |
+| `/Library/Input Methods`, chủ sở hữu root | có | có | đạt 4/4; chọn trong menu 3/3 |
+| Telex của Apple (đối chứng) | có | có | đạt 2/2 |
+
+- Số đo của bản ở `/Library` do root sở hữu lấy sau một lần đăng nhập mới. Bộ gõ chuyển chỗ giữa phiên mà chưa xoá bộ đệm nguồn của từng app thì app không chọn được bản ở chỗ mới (mục 3), nên lần đo lại đăng ký bằng `probe.sh --register`: công cụ xoá bộ đệm như D37 trước khi đăng ký.
+- Theo dự án Yahoo KeyKey 2, hàm quyết định là `_islGetInputSourceIsSecureCandidate` (macOS 27.0); chữ ký, entitlement, khoá Info.plist và mode ASCII không đổi kết quả. Dự án đó chỉ nói tới đường dẫn, còn phép đo ở trên cho thấy chủ sở hữu root cũng cần. [Ngoài] Info.plist và entitlement của Telex Apple (`VIM_Extension.appex`) không có khoá nào về Secure Input. [Máy/hệ thống]
+
+Lệnh để đo lại:
+- Chuyển sang (AppleScript, quyền quản trị): `do shell script "/bin/mv '<~/Library/Input Methods/DauInputMethod.app>' '/Library/Input Methods/' && /usr/sbin/chown -R root:wheel '/Library/Input Methods/DauInputMethod.app'" with administrator privileges`. Sau đó chạy `notifyutil -p com.codefastlabs.dau.inputmethod.Dau.quitRequested`, `probe.sh --register '/Library/Input Methods/DauInputMethod.app'` và `open '/Library/Input Methods/DauInputMethod.app'`, vì macOS không tự chạy bản ở chỗ mới. Không mở Dấu.app trong lúc đo, vì bản chủ chép lại bộ gõ vào `~/Library`.
+- Ô gõ: chạy `probe.sh --hold 150 &` và chờ dòng "Đang giữ Secure Input", rồi chạy `scripts/selftest/typing/run.sh --apps textedit --input-method '/Library/Input Methods/DauInputMethod.app' --keys "{source:us}Good {source:dau}Daaus gox tieengs Vieetj raats toots " --expect "Good Dấu gõ tiếng Việt rất tốt " --delay 80`. Xong thì dừng `--hold` bằng `kill` lên pid của script.
+- Trả lại: `chown -R <uid>:<gid>` và `mv` về `~/Library/Input Methods` (quyền quản trị), gửi lại thông báo thoát, rồi chạy `probe.sh --register` và `open` với đường dẫn cũ. Kiểm bằng một app đang chạy từ trước, không chỉ app vừa mở.
+
 ## Nguồn
 
 Mã nguồn tham khảo đọc ngoài repo (không chép mã nào vào Dấu); commit của hai đợt đọc 30/10 và 02/11/2026: `docs/internal/history/ResearchLog.md` mục 1.1.
@@ -374,3 +397,4 @@ Mã nguồn tham khảo đọc ngoài repo (không chép mã nào vào Dấu); c
 - tisutil (Divvun): https://github.com/divvun/tisutil
 - Shanjie: https://github.com/Nanako0129/shanjie
 - Late Night Software, AppleScript và System Settings trên Ventura: https://forum.latenightsw.com/t/applescripts-not-working-on-new-system-settings-on-macos-ventura/3986
+- Yahoo KeyKey 2, PR #144 "install for all users, so secure input can't grey KeyKey out" (27/09/2026) và issue #134: https://github.com/teddychan/yahoo-keykey-2/pull/144, https://github.com/teddychan/yahoo-keykey-2/issues/134

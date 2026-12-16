@@ -6,9 +6,10 @@ Tài liệu này cho người dùng Dấu và người phát triển khi gặp s
 
 ### "Dấu – Tiếng Việt" bị xám trong menu nguồn đầu vào, máy tự về U.S.
 
-- **Nguyên nhân:** một app đang bật Secure Keyboard Entry, thường là vì một ô mật khẩu đang được chọn (đã gặp với Google Chrome). Khi đó macOS tắt mọi bộ gõ, không riêng Dấu.
+- **Nguyên nhân:** một app đang bật Secure Keyboard Entry, thường là vì một ô mật khẩu đang được chọn (đã gặp với Google Chrome). Trong lúc đó Dấu xám ở mọi app, kể cả app khác app đang bật. Dấu đang được chọn sẵn vẫn gõ được, nhưng khi ô mật khẩu đã chuyển nguồn về U.S. thì người dùng không chọn lại được Dấu. Telex của Apple vẫn chọn được, vì macOS chỉ cho chọn nguồn của Apple, bàn phím và bộ gõ ở `/Library/Input Methods` do root sở hữu, còn Dấu cài cho từng tài khoản theo D37 (Cài bộ gõ) ([`InputMethodInstall.md`](research/InputMethodInstall.md) mục 10.9).
+- **Chrome giữ lâu sau khi ô mật khẩu biến mất:** trang gỡ ô mật khẩu đang được chọn, như khi đăng nhập xong rồi chuyển trang, thì Chrome vẫn giữ chế độ này thêm một lúc. Đo ngày 16/12/2026 (máy M3 Max, `ioreg` mỗi 0,5 giây): Chrome giữ thêm 17 giây ở một trang thử và 25 giây ở một trang đăng nhập; có lần Dấu xám hơn 1 phút. Đóng tab thì Chrome nhả ngay.
 - **Kiểm:** chạy `ioreg -l -w 0 | grep kCGSSessionSecureInputPID`, rồi `ps -p <pid>` để biết đó là app nào. `doctor.sh` cũng in ra app đó.
-- **Xử lý:** rời khỏi ô mật khẩu hoặc thoát app đó. Đây không phải lỗi của Dấu.
+- **Xử lý:** rời khỏi ô mật khẩu, đóng tab đó hoặc thoát app đó. Đây không phải lỗi của Dấu.
 
 ### "Cài đặt Dấu…" trong menu bộ gõ không mở gì
 
