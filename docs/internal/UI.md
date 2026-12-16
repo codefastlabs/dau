@@ -10,7 +10,7 @@ Tài liệu này ghi hành vi, trạng thái và quy tắc của giao diện app
 - **Chữ:** chữ nằm trong String Catalog của mã (`Localizable.xcstrings`) và theo D41 (Ngôn ngữ giao diện). Canvas viết bằng tiếng Việt; câu mới giao cho mã kèm câu tiếng Anh làm khoá.
   - Tên giao diện của macOS (System Settings, Keyboard, Input Sources, Allow, Log Out, Applications, Thùng rác, tên bàn phím…) theo D38 (Chữ trên giao diện). Dấu ghi đúng như macOS của người dùng đang hiện, qua `SystemUINames` và `LayoutNames` (xem [`docs/internal/Architecture.md`](Architecture.md)).
   - Câu tiếng Việt không dùng chữ "app" mà nói "ứng dụng".
-- **File này:** file không liệt kê chữ hay bố cục của phần đã có mã. Tên nút và nhãn nêu ra chỉ để tả hành vi. Phần chưa có mã, nếu có, nằm ở cuối file và tạm mô tả nội dung cho tới khi dựng xong. Lịch sử duyệt nằm ở [`docs/internal/history/DocsLog.md`](history/DocsLog.md).
+- **File này:** file không liệt kê chữ hay bố cục của phần đã có mã. Tên nút và nhãn nêu ra chỉ để tả hành vi. Phần chưa có mã, nếu có, nằm ở cuối file và tạm mô tả nội dung cho tới khi dựng xong. Lịch sử duyệt nằm trong lịch sử git của file này.
 
 Khi các nguồn lệch nhau, `Decisions.md` quyết định. Người viết sửa bên sai cho khớp.
 

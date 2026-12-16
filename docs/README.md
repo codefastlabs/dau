@@ -88,5 +88,4 @@ Mỗi mốc ghi nhật ký thẳng vào `LogM#.md` của nó; việc ngoài mố
 | [`DecisionsLog.md`](internal/history/DecisionsLog.md) | Ngày chốt, bản cũ và lý do đổi của từng quyết định. |
 | [`ResearchLog.md`](internal/history/ResearchLog.md) | Nhật ký tách khỏi các tài liệu nghiên cứu. |
 | [`CompatibilityFixed.md`](internal/history/CompatibilityFixed.md) | Lỗi tương thích đã sửa và chẩn đoán. |
-| [`DocsLog.md`](internal/history/DocsLog.md) | Nhật ký tách khỏi các tài liệu tra cứu. |
 | [`CommitMap.md`](internal/history/CommitMap.md) | Mã commit cũ và mới sau lần viết lại lịch sử. |

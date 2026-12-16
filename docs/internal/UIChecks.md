@@ -11,7 +11,7 @@ Danh sách này dành cho người sửa giao diện app Dấu: chạy hết tr�
   - `FAIL` nghĩa là giao diện không hiện thứ phải hiện, hiện sai trạng thái hoặc lệch `Reference.swift`.
   - `HARNESS` nghĩa là bộ kiểm không chạy được: thiếu quyền, app không mở, lời gọi Accessibility lỗi hoặc một trạng thái cần chờ không đến (hàng `wait: …`). Đây không phải kết quả về giao diện; hãy sửa bộ kiểm hay máy rồi chạy lại.
 - Không có kết quả bỏ qua, trừ một chỗ: bước chọn hàng quy tắc ở mục 8 ghi `skip` khi người dùng chưa lưu quy tắc nào, vì bộ kiểm không ghi vào quy tắc của người dùng. Lượt kiểm đạt khi mọi hàng là `ok` (hoặc `skip` đó) và mọi mục dưới đây đều đạt.
-- Lịch sử (ngày phát hiện lỗi, bài học) nằm ở [`docs/internal/history/DocsLog.md`](history/DocsLog.md).
+- Lịch sử (ngày phát hiện lỗi, bài học) nằm trong lịch sử git của file này.
 
 ## Danh sách
 
