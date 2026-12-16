@@ -90,6 +90,10 @@
 #                     (status 4). The wanted source is switched to, and back at the end, with
 #                     macOS's own "Select next source in Input menu" shortcut, only when it is not
 #                     the current one.
+#   --input-method PATH
+#                     the installed Dấu input method bundle to check and type with, instead of
+#                     ~/Library/Input Methods/DauInputMethod.app: a copy moved elsewhere for a
+#                     measurement (docs/internal/research/InputMethodInstall.md section 10.9).
 #   --keep-source     leave the input source as it is at the end: for a caller that runs several
 #                     calls with the same source and puts the first back itself (load/heavy.sh).
 #   --word-pause MS   extra pause of MS ms after each space (people stop between words), on top of
@@ -306,6 +310,7 @@ DELAY_MS=30
 UNDERLINE=0
 SHOT=0
 SOURCE_ID=""
+IM_BUNDLE="$HOME/Library/Input Methods/DauInputMethod.app"
 SAVE_DIR=""
 KEEP_SOURCE=0
 JITTER_MS=0
@@ -332,6 +337,7 @@ while (( $# )); do
     --underline)  UNDERLINE=1; shift ;;
     --shot)       SHOT=1; shift ;;
     --source)     arg_value "$@"; SOURCE_ID=$2; shift 2 ;;
+    --input-method) arg_value "$@"; IM_BUNDLE=${2:A}; shift 2 ;;
     --out)        arg_value "$@"; SAVE_DIR=$2; shift 2 ;;
     --keep-source) KEEP_SOURCE=1; shift ;;
     --no-perf-log) PERF_LOG_ON=0; shift ;;
@@ -465,8 +471,8 @@ KEY_SENDER="$(dau_swift_tool key-sender "$HERE/KeySender.swift")" || exit 2
 UPTIME_NS="$(dau_swift_tool uptime-ns "$HERE/UptimeNs.swift")" || exit 2
 CELL_LOG="$(dau_swift_tool cell-log "$HERE/CellLog.swift")" || exit 2
 
-IM_PLIST="$HOME/Library/Input Methods/DauInputMethod.app/Contents/Info.plist"
-[[ -f "$IM_PLIST" ]] || log_die 2 "Chưa cài bộ gõ: chạy scripts/dev/install-app.sh, rồi mở Dấu trong /Applications và bấm \"Bật Dấu\"."
+IM_PLIST="$IM_BUNDLE/Contents/Info.plist"
+[[ -f "$IM_PLIST" ]] || log_die 2 "Không thấy bộ gõ ở $IM_BUNDLE. Chưa cài bộ gõ: chạy scripts/dev/install-app.sh, rồi mở Dấu trong /Applications và bấm \"Bật Dấu\"."
 IM_ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$IM_PLIST")"
 # Debug or Release (scripts/lib/bundle-config.sh): only Debug logs per key (D8).
 IM_CONFIG="$(bundle_config "${IM_PLIST:h:h}")"

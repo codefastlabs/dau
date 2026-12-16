@@ -46,6 +46,7 @@ typeset -A guarded=(
   [scripts/research/compare-ims/run.sh]="unless --dry-run|--help|-h"
   [scripts/research/input-source-memory/run.sh]="with --yes"
   [scripts/research/safari-first-keys/run.sh]="with --yes"
+  [scripts/research/secure-input/probe.sh]="with --hold|--register"
   [scripts/research/terminal-underline/run.sh]="unless --dry-run|--help|-h"
   [scripts/research/terminal-underline/real-shell.sh]="unless --dry-run|--help|-h"
   [scripts/research/terminal-unseen-keys/run.sh]="unless --dry-run|--help|-h"
