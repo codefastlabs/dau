@@ -1,6 +1,6 @@
 # Lịch sử các tài liệu nghiên cứu
 
-Nhật ký này giữ phần lịch sử của các tài liệu nghiên cứu, cho người truy một số đo hay một bước chốt quyết định về nguồn của nó. Phần lịch sử là kế hoạch đã bỏ hay đã xong, các vòng thử theo giờ, danh sách đã duyệt và các bước chốt quyết định, chuyển ra khi tài liệu viết lại để chỉ còn hiện trạng. Mục 1–3 chuyển ngày 11/11/2026 từ bản ở commit `01bce82`; mỗi mục sau ghi ngày và commit của bản cũ ở đoạn mở của nó. Phần chép nguyên văn, chỉ hạ một bậc tiêu đề. Số mục dẫn trong từng phần là số mục **cũ** của file gốc, đọc bản cũ bằng `git show <commit>:<đường dẫn>`. Kết luận còn đúng nằm ở tài liệu hiện hành, không ở đây.
+Nhật ký này giữ phần lịch sử của các tài liệu nghiên cứu, cho người truy một số đo hay một bước chốt quyết định về nguồn của nó. Phần lịch sử là kế hoạch đã bỏ hay đã xong, các vòng thử theo giờ, danh sách đã duyệt và các bước chốt quyết định, chuyển ra khi tài liệu viết lại để chỉ còn hiện trạng. Mục 1–3 chuyển ngày 11/11/2026 từ bản ở commit `01bce82`; mỗi mục sau ghi ngày và commit của bản cũ ở đoạn mở của nó. Phần chép từ bản cũ, chỉ hạ một bậc tiêu đề; ở mục 1–3, phần kể quy trình (ai chạy lệnh, ai bấm) đã bỏ. Số mục dẫn trong từng phần là số mục **cũ** của file gốc, đọc bản cũ bằng `git show <commit>:<đường dẫn>`. Kết luận còn đúng nằm ở tài liệu hiện hành, không ở đây.
 
 ## 1. `docs/internal/research/InputMethodInstall.md`
 
@@ -14,7 +14,7 @@ Bản sao mã nguồn tham khảo (ngoài repo, không chép mã nào vào Dấu
 
 ### 1.2 Mục 4.1 cũ: xếp hạng các hướng, kế hoạch đo và kết quả (04/11/2026)
 
-**Đề xuất xếp hạng** (của người nghiên cứu, 03/11/2026; không còn cần sau khi D37 (Cài đặt bộ gõ) chốt cách bật không đăng xuất):
+**Đề xuất xếp hạng** (03/11/2026; không còn cần sau khi D37 (Cài đặt bộ gõ) chốt cách bật không đăng xuất):
 1. Hướng dẫn người dùng bấm "–" làm đường chính của "Gỡ cài đặt".
 2. Cài lại rồi bấm "–" làm đường cứu khi bundle đã bị xoá trước ("cài lại Dấu rồi gỡ bằng nút trong app"); phép hồi sinh mục ẩn đã đạt (kết quả cuối mục).
 3. Không làm tám hướng còn lại (từ tắt bằng `TISDisableInputSource` tới Full Disk Access: mọi hướng trong bảng trừ hai hướng trên). Full Disk Access chỉ đo khi cần trả lời trọn câu hỏi đọc được thì có xoá được không, không đưa vào sản phẩm.
@@ -29,7 +29,7 @@ Tên file và khoá giả trong lệnh giữ nguyên chữ K1, K2 của kế ho�
   2. Chép lại: `ditto DauProbeC1.app ~/Library/Input\ Methods/DauProbeC1.app` (`step.sh` từ chối ID đã dùng nên chép tay).
   3. `tis-act register ~/Library/Input\ Methods/DauProbeC1.app`; xoá `$(getconf DARWIN_USER_CACHE_DIR)/com.apple.Keyboard-Settings.extension/com.apple.IntlDataCache.le*`; `open "x-apple.systempreferences:com.apple.Keyboard-Settings.extension"` (như lần thử chỉ xoá bộ đệm, mục 8.1b).
   4. Ghi lại: "Dấu thử C1" có ở danh sách bên trái của Edit… và menu nhập liệu không (quan sát trên màn hình); `pgrep -fl DauProbeC1` (tiến trình có chạy không); `tis-probe`.
-  5. Người dùng chọn "Dấu thử C1", bấm "–". Đọc `defaults export com.apple.inputsources -`: cả mục cha và mục mode `….DauProbeC1.vi` còn không (để ý mục mode mồ côi như msime).
+  5. Chọn "Dấu thử C1", bấm "–". Đọc `defaults export com.apple.inputsources -`: cả mục cha và mục mode `….DauProbeC1.vi` còn không (để ý mục mode mồ côi như msime).
   6. `scripts/probe/cleanup.sh --yes` (script tự dừng nếu mục còn trong khi bundle còn cài). Có thể dọn luôn `DauProbeC2` cùng lượt: bấm "–" cho "Dấu thử C2" trước bước này.
   - Đọc kết quả: `DauProbeC1` hiện lại và "–" bỏ được cả hai mục khi tiến trình không chạy → hướng cài lại rồi "–" dùng được, và "–" không cần tiến trình bộ gõ đang chạy. `DauProbeC1` không hiện → mục ẩn chỉ hết khi có cách khác (chưa biết); ghi lại, không thử thêm.
   - Trả lại: nếu không bỏ được thì `cleanup.sh --yes` đưa máy về đúng trạng thái trước phép này (mục ẩn, không bundle). Không `defaults import` bản sao lưu (miền này từ chối ghi; bản sao lưu chỉ để so).
@@ -38,7 +38,7 @@ Tên file và khoá giả trong lệnh giữ nguyên chữ K1, K2 của kế ho�
   2. Đối chứng, Terminal chưa có Full Disk Access: `defaults write com.apple.inputsources DauK2Probe -bool YES; echo $?`, rồi `defaults read com.apple.inputsources DauK2Probe` (tiến trình mới) và `/usr/bin/log show --last 2m --predicate 'eventMessage CONTAINS "inputsources"'`. Mong đợi: từ chối như 02/11.
   3. Bật Full Disk Access cho Terminal, mở lại Terminal, lặp bước 2.
   4. Nếu ghi được: `defaults delete com.apple.inputsources DauK2Probe`; so `defaults export com.apple.inputsources -` với bản sao lưu (chỉ khác khoá giả, đã xoá).
-  5. Người dùng tắt lại Full Disk Access cho Terminal.
+  5. Tắt lại Full Disk Access cho Terminal.
   - Biến thể (tuỳ chọn, hỏi mật khẩu quản trị): đường của qingjian, `osascript -e 'do shell script "launchctl asuser <uid> sudo -u <user> defaults write com.apple.inputsources DauK2Probe -bool YES" with administrator privileges'`, rồi đọc và xoá như trên.
   - Đọc kết quả: chỉ có Full Disk Access mới ghi được → giải thích ml-ime, hướng Full Disk Access vẫn không đưa vào Dấu. Ghi được cả khi không có Full Disk Access → máy đã khác 02/11, phải đo lại hướng ghi bằng `defaults` trước khi kết luận gì.
 - **Ghi thẳng file**: không khuyến nghị trên tài khoản này (file chứa mục thật của Dấu; cfprefsd có thể ghi đè). Nếu cần, chỉ trên tài khoản thử của kế hoạch thử trên máy sạch (mục 7.2), cũng với khoá giả, sao lưu như phép chẩn đoán Full Disk Access.
@@ -48,7 +48,7 @@ Tên file và khoá giả trong lệnh giữ nguyên chữ K1, K2 của kế ho�
 - **Phép hồi sinh mục ẩn** (bỏ bước sao lưu 1 và phần nhìn menu của bước 4):
   - 13:58:12 chép lại `DauProbeC1`, `register` (0), xoá bộ đệm, mở Keyboard.
   - TIS tiến trình mới báo ngay cha và mode `enabled`, mode chọn được (mục ẩn làm `DauProbeC1` "đang bật" lại, không có hộp thoại xin phép); không có tiến trình `DauProbeC1`.
-  - Người dùng bấm "–" ở "Dấu thử C1": `com.apple.inputsources` ghi lúc 14:02, không còn mục nào của `DauProbeC1` (cả cha và mode). → **hướng cài lại rồi "–" dùng được**, và "–" không cần tiến trình bộ gõ đang chạy.
+  - Bấm "–" ở "Dấu thử C1" thì `com.apple.inputsources` ghi lúc 14:02 và không còn mục nào của `DauProbeC1` (cả cha và mode). → **hướng cài lại rồi "–" dùng được**, và "–" không cần tiến trình bộ gõ đang chạy.
   - Sau đó bỏ `DauProbeC2` bằng "–", `scripts/probe/cleanup.sh --yes` dọn mọi bản thử (A2–A4, B1, B2, C1, C2) khỏi `~/Library/Input Methods`, bộ đệm xoá; `cleanup.sh` báo "Không còn biến thể nào", miền chỉ còn mục của Dấu.
 - Hệ quả: mục ẩn để lại vẫn dọn được về sau bằng cài lại cùng ID rồi "–"; cài lại cùng ID khi còn mục ẩn thì nguồn bật ngay, không hỏi.
 - **Đọc lại sau lần đăng xuất kế tiếp** (không tốn gì): nếu phép hồi sinh chưa chạy trước lần đăng xuất tự nhiên kế tiếp, sau khi đăng nhập lại đọc `defaults export com.apple.inputsources -` xem mục `DauProbeC1` còn không (msime và Shanjie cho thấy mục không tự mất, chưa đo trên máy này). Phép hồi sinh đã chạy và dọn `DauProbeC1`, nên phép này chỉ làm được nếu tạo lại một mục ẩn (mục 10.8).
@@ -76,21 +76,21 @@ Mục đích: trả lời câu hỏi mở về lần cài đầu có phải đă
 
 #### 7.1 Các hướng có thể làm hiện nguồn không cần đăng xuất (ước lượng, chưa đo)
 
-Xếp hạng là ước lượng của người nghiên cứu từ bằng chứng ở mục 2, **chưa đo**. "Khả năng" là khả năng làm Dấu hiện ra không cần đăng xuất.
+Xếp hạng là ước lượng từ bằng chứng ở mục 2, **chưa đo**. "Khả năng" là khả năng làm Dấu hiện ra không cần đăng xuất.
 - Ba hướng đầu (cài vào `/Library/Input Methods`, làm mới tiến trình và bộ đệm giao diện, dựng lại ảnh chụp trong tiến trình) nằm trong vòng thử bằng bản thử (mục 8.2).
 - Hướng chọn nguồn bằng TIS để chẩn đoán.
 - Hướng dừng tiến trình hệ thống hoặc sửa tay không bao giờ vào Dấu.
 
 | Hướng | Khả năng | Bằng chứng | Va chạm sổ quyết định |
 |---|---|---|---|
-| **Cài vào `/Library/Input Methods`** (cần quyền quản trị: `.pkg` hoặc `osascript … with administrator privileges`) rồi đăng ký | Trung bình (đáng thử nhất vì có một bằng chứng dương duy nhất) | marinaMoji (mục 2.3); nhưng Squirrel, macSKK, fcitx5, Gureum cũng cài ở đó mà vẫn bảo đăng xuất. Rủi ro: hộp thoại mật khẩu quản trị, gỡ cũng cần quản trị, Homebrew/Sparkle phải xử lý quyền | **D16** (`~/Library/Input Methods`), **D6** (DMG, không `.pkg`), **D37**; cần người dùng chốt nếu thành công |
+| **Cài vào `/Library/Input Methods`** (cần quyền quản trị: `.pkg` hoặc `osascript … with administrator privileges`) rồi đăng ký | Trung bình (đáng thử nhất vì có một bằng chứng dương duy nhất) | marinaMoji (mục 2.3); nhưng Squirrel, macSKK, fcitx5, Gureum cũng cài ở đó mà vẫn bảo đăng xuất. Rủi ro: hộp thoại mật khẩu quản trị, gỡ cũng cần quản trị, Homebrew/Sparkle phải xử lý quyền | **D16** (`~/Library/Input Methods`), **D6** (DMG, không `.pkg`), **D37**; cần người bảo trì chốt nếu thành công |
 | **Làm mới tiến trình/bộ đệm giao diện** sau khi đăng ký và bật: dừng `TextInputMenuAgent` (chờ 0,5 s), `TextInputSwitcher`, `CursorUIViewService`, thoát Cài đặt, dừng extension Bàn phím, xoá `com.apple.IntlDataCache.le*` | Thấp tới trung bình cho **menu**; thấp cho "+" với ID mới | vChewing (mã, không số đo); msime đo trên 27.0/27.0.1: không giúp ID mới, giúp mode mới của ID đã biết. LaunchAgent tự dựng lại tiến trình bị dừng. Đụng tiến trình và bộ đệm hệ thống, thoát Cài đặt có thể làm mất trạng thái đang mở, không có API chính thức, có thể vỡ ở bản macOS sau | **N4** (chỉ chạy khi người dùng bấm một nút rõ ràng, "Làm mới danh sách", có xác nhận); mục 3 ("Không làm") và D37 tránh cách này (đọc 03/11/2026; từ 04/11/2026 D37 xoá bộ đệm của System Settings khi "Bật Dấu", mục 9.9) |
 | **Dựng lại ảnh chụp trong tiến trình**: sau `Register`, tra bằng tiến trình con mới (kiểu Squirrel: mỗi lệnh một tiến trình) và thăm dò đến 20 giây (kiểu tabulador); bật cha, đợi mode xuất hiện, bật mode, đọc lại bằng tiến trình mới | Thấp để làm hiện giao diện, nhưng nên làm để đọc đúng trạng thái | tabulador sửa lỗi tương tự bằng thử lại; Squirrel mỗi lệnh một tiến trình. Không đụng hệ thống | Không |
 | **"Đã bật, chờ đăng xuất" làm đường chính** (đề xuất 03/11/2026, không chọn; D37 chốt cách bật không đăng xuất): ghi nhớ trạng thái; mở lại Dấu sau đăng nhập; nút hoặc hướng dẫn đăng xuất | Đúng nếu Apple DTS đúng; không tránh được đăng xuất (câu hỏi mở về đăng xuất còn mở lúc đó, D37 ghi "có thể") | Mục 2.3 | **N4**; artboard `OnboardingLogout` (trên canvas, không có trong `docs/internal/UI.md`) chờ duyệt, vẽ theo kết luận "bắt buộc đăng xuất" đã bỏ |
 | **Chọn nguồn bằng TIS** (`TISSelectInputSource`) sau khi bật, để `imklaunchagent` dựng tiến trình bộ gõ | Rất thấp | marinaMoji: `-50` (paramErr) dù mode đã bật | **N4** không có câu cấm riêng việc chọn nguồn (mục 6.1 điểm 3); chọn Dấu sau khi bật không gắn với nút nào hiện có, nên chỉ đo như chẩn đoán |
 | **Dừng tiến trình hệ thống, sửa tay**: dừng `imklaunchagent` hoặc `keyboardservicesd`, `killall cfprefsd`, sửa tay `AppleEnabledThirdPartyInputSources` hay `com.apple.HIToolbox` | Rất thấp | msime: không giúp. vChewing: dừng `imklaunchagent` làm app đang gõ mất kết nối. logcg (blog, Mojave): sửa plist rồi dừng `cfprefsd` "thường không được". Nguy hiểm | **N4** vi phạm rõ; **không làm** |
 
-Thứ tự **đề xuất** (của người nghiên cứu, 03/11/2026; đã thay bằng D37):
+Thứ tự **đề xuất** (03/11/2026; đã thay bằng D37):
 - Làm hướng dựng lại ảnh chụp và hướng "đã bật, chờ đăng xuất" vì rẻ và không va chạm quyết định nào; đề xuất đưa vào M5.
   - Hướng chờ đăng xuất chỉ nên thành đường chính nếu lần thử trên máy sạch cho thấy phải đăng xuất (D37 ghi "có thể", mục 6.1 điểm 4).
 - Chạy vòng thử bằng bản thử ở mục 8.2 trước (04/11/2026: mục tiêu là tránh đăng xuất) để xem hướng nào trong ba hướng đầu có tác dụng, rồi thử lại bằng Dấu thật trên máy sạch (mục này).
@@ -227,17 +227,17 @@ Thêm:
 - **E2:** lượt đầu không hiện hộp thoại vì System Settings còn mở từ E1 (cách bật của vòng bật ngay không thoát nó). Thoát rồi gửi lại thì hiện.
 - **Sai sót thiết kế ở lượt E3:** app thử tự đọc TIS mỗi 2 s nên dựng lại bộ đệm (vẫn cũ) ngay sau khi bị xoá, trước khi cài E3. Một app thật gọi TIS vào lúc bất kỳ, nên khoảng giữa lúc xoá bộ đệm và lúc đăng ký cần ngắn nhất có thể.
 - **Thông báo đổi nguồn lạ:** lúc 17:03:21 và 17:03:26 có hai thông báo đổi nguồn đang chọn không do lệnh nào của vòng thử.
-- **Bấm "–" qua trợ năng:** trong một lần mở trang Input Sources, chỉ lần "–" đầu tiên ghi vào `com.apple.inputsources`. Các lần sau làm dòng biến mất nhưng không ghi. Mở lại System Settings cho từng mục thì ghi đủ. Chưa biết có xảy ra khi người dùng tự bấm hay không.
+- **Bấm "–" qua trợ năng:** trong một lần mở trang Input Sources, chỉ lần "–" đầu tiên ghi vào `com.apple.inputsources`. Các lần sau làm dòng biến mất nhưng không ghi. Mở lại System Settings cho từng mục thì ghi đủ. Chưa biết có xảy ra khi bấm tay hay không.
 - **Gõ nhanh khi chưa ổn định:** lần gõ nhanh đầu tiên ở app có ô nhập (chuỗi System Events) ra ô trống; gõ từng phím thì đúng.
 
 Chưa chạy: lần thử chỉ dừng extension của System Settings (lần chỉ xoá bộ đệm đã đủ và nhẹ hơn).
 Chưa ghi:
-- Người dùng có thoát hẳn System Settings khi xem "+" ở ba lần thử đầu (09:41, 09:46 hai lần) hay không;
+- System Settings có thoát hẳn khi xem "+" ở ba lần thử đầu (09:41, 09:46 hai lần) hay không;
 - câu chữ đúng của hộp thoại ở vòng đầu;
 - menu nhập liệu có A4 không;
 - gõ được không.
 
-Lỗi bộ thử đã sửa sau lần làm mới bộ đệm 10:14: `pkill -f KeyboardSettings` dừng nhầm cả `log stream` (bộ lọc chứa chữ đó), nên nhật ký liên tục của lần đó dừng ở 10:14:37.
+Nhật ký liên tục của lần làm mới bộ đệm 10:14 dừng ở 10:14:37, vì `pkill -f KeyboardSettings` dừng nhầm cả `log stream` (bộ lọc chứa chữ đó).
 
 Các quan sát này không trả lời câu hỏi lần cài đầu có phải đăng xuất không; việc đó trả lời bằng Dấu thật (mục 9.9), xem cả danh sách "+". Kế hoạch thử trên máy sạch ở mục 7 đã bỏ.
 
@@ -245,7 +245,7 @@ Các quan sát này không trả lời câu hỏi lần cài đầu có phải �
 
 Công cụ `scripts/probe/` nhắc trong mục này đã xoá ngày 09/11/2026 khi vòng thử xong; lấy lại bằng `git show` như mục 0, điểm 17.
 
-Không thuộc lần thử trên máy sạch (mục 7) và chạy **trước** nó. Người dùng chốt 04/11/2026 mục tiêu là tìm cách để lần cài đầu không phải đăng xuất. Các hướng gồm ba hướng đầu và hướng chọn nguồn bằng TIS ở mục 7.1.
+Không thuộc lần thử trên máy sạch (mục 7) và chạy **trước** nó. Mục tiêu, chốt ngày 04/11/2026, là tìm cách để lần cài đầu không phải đăng xuất. Các hướng gồm ba hướng đầu và hướng chọn nguồn bằng TIS ở mục 7.1.
 Chạy trên tài khoản đang dùng, vì mỗi bước dùng một ID mới (nguyên lý dưới).
 Kết quả là quan sát về bản thử, không phải về Dấu; hướng nào có vẻ được thì phải thử lại bằng Dấu thật trên tài khoản mới (mục 7) trước khi đưa vào sản phẩm.
 Các bước chỉ đăng ký, thăm dò, kiểu Squirrel, làm mới bộ đệm và bật từ app có tên có kết quả ở vòng đầu (mục 8.1b); các bước còn lại không có kết quả trong file này.
@@ -386,7 +386,7 @@ Dấu thật đã bật; app thử có sandbox `local.probe.cacheL1`, ký ad-hoc
 - **Trước khi đăng xuất:**
   - Thay bộ đệm của app thử bằng một bộ đệm cũ (04/11 08:47, không có `DauInputMethod.app`). Chạy app thử: nó dùng bộ đệm đó, giờ ghi giữ nguyên, **không thấy Dấu** (09:45:08).
   - Chụp 26 bộ đệm (bộ đệm chung và từng app; giờ ghi, inode, có Dấu không): 25 có Dấu, chỉ bộ đệm của app thử không có. Bộ đệm của Telegram ghi lúc 04/11 17:56:37. Telegram đang chạy.
-- **Người dùng đăng xuất và đăng nhập lại (09:46).** Chụp lại lúc 09:47:26, trước khi mở app nào:
+- **Đăng xuất và đăng nhập lại (09:46).** Chụp lại lúc 09:47:26, trước khi mở app nào:
   - Bộ đệm chung và bộ đệm của 12 tiến trình chạy lúc đăng nhập (MenuBarAgent, notificationcenterui, PressAndHold…) ghi mới (09:46:41–09:46:52, inode mới), đều có Dấu.
   - Bộ đệm của app thử và của Telegram (chưa chạy) **còn nguyên**: cùng inode, cùng giờ ghi. Đăng xuất không xoá bộ đệm.
 - **Mở app sau khi đăng nhập:**
@@ -608,7 +608,7 @@ Cột "Ghi chú" dẫn số quyết định khi kết quả do quyết định �
 
 #### 6.9 Ca thêm theo quyết định mới (đã duyệt 29/10/2026)
 
-Người dùng đã duyệt câu chữ Decisions cho các ca này (D4 mốc khôi phục, D26, D28, D29, D30, D33). Dùng làm tiêu chí đóng mốc.
+Người bảo trì đã duyệt câu chữ Decisions cho các ca này (D4 mốc khôi phục, D26, D28, D29, D30, D33). Dùng làm tiêu chí đóng mốc.
 
 | Chuỗi phím | Mong đợi | Căn cứ | Ghi chú |
 |---|---|---|---|
@@ -632,7 +632,7 @@ Người dùng đã duyệt câu chữ Decisions cho các ca này (D4 mốc khô
 
 ### 7. Mâu thuẫn và điểm mơ hồ với Decisions.md
 
-Ban đầu mục này chỉ liệt kê. Đến 29/10/2026 (commit `22f3e4d`) mọi điểm đều đã được chốt, trừ điểm "Ví dụ trong D20 dễ đọc nhầm" và điểm cuối (không có vi phạm) là ghi chú.
+Mọi điểm dưới đây đã chốt ngày 29/10/2026 (commit `22f3e4d`), trừ hai điểm chỉ là ghi chú: "Ví dụ trong D20 dễ đọc nhầm" và điểm cuối (không có vi phạm).
 Mỗi mục giữ nội dung gốc để truy vết, kèm dòng "Đã chốt".
 
 - **Ranh giới từ kích hoạt khôi phục và gõ tắt phụ âm.**
@@ -735,7 +735,7 @@ Quy trình dự kiến, các lần sửa `extract.sh`, đếm sơ bộ, diễn b
 
 ### 1. Quy trình mù
 
-1. Engine-dev chỉ đọc `docs/internal/research/external-test-inputs/*.tsv` và file này, viết kết quả mong đợi theo chính tả tiếng Việt và `docs/Decisions.md` (D10 (Engine tự viết): không lấy kết quả của bộ gõ khác làm đáp án).
+1. Người viết đáp án của Dấu chỉ đọc `docs/internal/research/external-test-inputs/*.tsv` và file này, viết kết quả mong đợi theo chính tả tiếng Việt và `docs/Decisions.md` (D10 (Engine tự viết): không lấy kết quả của bộ gõ khác làm đáp án).
 2. Chạy engine của Dấu trên các ca đó; ca nào Dấu khác đáp án của chính Dấu là lỗi của Dấu. (Đã làm bằng bất biến thay cho đáp án từng ca, xem Hiện trạng.)
 3. Chỉ sau bước 2, người so sánh mới mở thư mục câu trả lời của Dấu và đánh dấu các ca Dấu khác họ.
    - Xét mỗi ca khác nhau theo Decisions.md. Kết quả là một trong ba:
@@ -748,7 +748,7 @@ Lưu ý: engine của XKey ghi trong mã là bản chuyển trực tiếp từ e
 
 ### 6. Đếm sơ bộ trên đáp án của họ (không trích đáp án)
 
-Người trích chạy một bộ kiểm âm tiết tạm (luật D31 rút gọn, viết riêng cho phép đếm này, không dùng trong engine): `scripts/research/external-tests/answer_stats.py`, chỉ in số đếm.
+Phép đếm dùng một bộ kiểm âm tiết tạm, `scripts/research/external-tests/answer_stats.py`, chỉ in số đếm. Bộ kiểm này theo luật D31 rút gọn, viết riêng cho phép đếm, không dùng trong engine.
 Chỉ xét ca kết thúc bằng ranh giới từ (hoặc ca ibus-teni, vốn là từ trọn vẹn).
 Đây là số đếm heuristic trước khi xem từng ca; kết quả xem từng ca ở mục 9.
 
@@ -809,7 +809,7 @@ Sau đó, cùng ngày:
 
 #### 9.8 Lớp E — cần người bảo trì quyết định (0; chín câu hỏi của lần xét đầu đã chốt)
 
-Người dùng đã chốt chín câu hỏi ngày 05/11/2026; các ca còn khác nay thuộc lớp A (mục 9.3).
+Người bảo trì đã chốt chín câu hỏi ngày 05/11/2026; các ca còn khác nay thuộc lớp A (mục 9.3).
 Vòng xét đầu đặt mã E1–E9 cho chín câu hỏi này.
 Mã chỉ còn trong cột đầu của bảng dưới, để tra ngược: `docs/internal/history/DecisionsLog.md` (lưu trữ, không sửa) còn dẫn theo "E8" và "E9".
 
@@ -841,13 +841,13 @@ Hai câu hỏi của lần xét thứ hai (đáp án của họ trích nguyên v
 - So với cách cũ:
   - luôn nối ra khác ở 38 ca và làm hỏng 34 ca trong đó, vì dính từ mới vào từ trước con trỏ (sau ⌫ qua dấu cách hay sau reset, "ddi␣⌫hocj" ra "đihocj" thay vì "đihọc");
   - nối có điều kiện ra khác ở 4 ca: ca "q" + "uer" và 3 ca "duow␣⌫c" của gonhanh (`bug_reports_test.rs:bug_duow_restore_horn#1`, `bug_duow_double_break_backspace_horn#1`, `bug_dduow_break_backspace_final#1`), giữa từ ra "dươc", "đươc".
-- Người dùng chọn nối có điều kiện (D20).
+- Người bảo trì chọn nối có điều kiện (D20).
 - Sau khi khung test trong repo mô phỏng cách này, `compare.sh` cho đúng 4 ca đó đổi đầu ra, cả 4 khớp với họ.
 - Lớp IMK làm ở `InPlaceComposer` (test `InPlaceComposerLetterTests`).
 
 **Ba ngoại lệ của D20 (mô phỏng rồi đo trong repo, 05/11/2026).**
 
-- Người dùng chốt ba ngoại lệ sau mô phỏng cùng cách trên, cho các giới hạn còn lại của cách nối có điều kiện ("#Hà" + "Nooij" ra "#HàNooij", "foo" + "bar" ra "foobả", "anh" + "emx" ra "anhemx"):
+- Cách nối có điều kiện còn ba giới hạn: "#Hà" + "Nooij" ra "#HàNooij", "foo" + "bar" ra "foobả", "anh" + "emx" ra "anhemx". Sau mô phỏng cùng cách trên, người bảo trì chốt ba ngoại lệ cho chúng:
   - (a) chữ hoa sau chữ thường bắt đầu từ mới;
   - (b) từ có sẵn không phải tiếng Việt nhận chữ gõ tiếp nguyên văn tới hết từ;
   - (c) phím dấu/biến đổi đầu tiên không áp dụng được lên từ tiếng Việt có sẵn thì bắt đầu từ mới (D20).
@@ -881,7 +881,10 @@ Kết quả (zsh, 120 ms giữa hai phím, một lượt mỗi ô; Telex của A
 - D43 cũ ở 30 ms giữa hai phím: không nhận ra (phím dồn không được xét), dòng ra như trước D43 cũ.
 - Thời gian xử lý mỗi phím của D43 cũ ngang thay tại chỗ thường; số ở nhật ký [`docs/internal/history/LogM6.md`](LogM6.md) ngày 11/11.
 
-Trong shell thật (12/11/2026, `scripts/research/terminal-underline/real-shell.sh`; cửa sổ Ghostty có sẵn, zsh với oh-my-zsh, powerlevel10k, zsh-autosuggestions; Dấu Release 89543e5, bản dùng hằng ngày; 120 ms; một lượt; đưa Ghostty ra trước là một lần kích hoạt, như khi người dùng chuyển sang nó; ba dòng liền nhau trong cùng lần kích hoạt):
+Trong shell thật, đo ngày 12/11/2026 bằng `scripts/research/terminal-underline/real-shell.sh`. Điều kiện:
+- cửa sổ Ghostty có sẵn, zsh với oh-my-zsh, powerlevel10k, zsh-autosuggestions;
+- Dấu Release 89543e5, bản dùng hằng ngày; 120 ms; một lượt;
+- đưa Ghostty ra trước là một lần kích hoạt, như khi người dùng chuyển sang nó; ba dòng gõ liền nhau trong cùng lần kích hoạt.
 
 | Dòng | Dấu | Telex của Apple |
 |---|---|---|

@@ -78,7 +78,12 @@ Các dòng cần chép vào bảng: `selectedRange_us` (chi phí của cách A),
 
 Làm tay, và lặp lại ở ứng dụng nào có kết quả lạ ở mục 2.
 
-Kết quả (30/10/2026): tự gõ qua System Events. 9, 10 ĐẠT sau khi bỏ chế độ Anh. 16 (VoiceOver): hệ thống có đọc mỗi lần chuyển nguồn (30/10/2026); kiểm tên đọc đúng hoãn sang M7. Phần còn lại của 14 (xem biểu tượng V) hoãn sang M7. 3 bỏ qua (không gửi tin nhắn thật). Mong đợi của 6 và 10 đã sửa theo D4 × D20 (Decisions D20, 30/10/2026); kết quả ĐẠT ở M2 của hai dòng này là theo mong đợi cũ, trước khi có D20.
+Kết quả (30/10/2026), gõ tự động qua System Events:
+- Dòng 9 và 10 ĐẠT sau khi bỏ chế độ Anh.
+- Dòng 16 (VoiceOver): hệ thống có đọc mỗi lần chuyển nguồn (30/10/2026). Việc kiểm hệ thống đọc đúng tên hoãn sang M7.
+- Phần còn lại của dòng 14 (xem biểu tượng V) hoãn sang M7.
+- Dòng 3 bỏ qua vì không gửi tin nhắn thật.
+- Mong đợi của dòng 6 và 10 đã sửa theo D4 × D20 (Decisions D20, 30/10/2026). Kết quả ĐẠT ở M2 của hai dòng này là theo mong đợi cũ, trước khi có D20.
 
 | # | Thao tác | Mong đợi | Kết quả |
 |---|---|---|---|
