@@ -608,7 +608,10 @@ Với VNI, chữ số sau âm tiết hợp lệ thành dấu ("lan2" → "làn")
   - **Giới hạn:** kiểm chữ ký chỉ phát hiện, không chặn. Mọi tiến trình của người dùng ghi được `~/Library/Input Methods`. Bản thay thế giữ trạng thái đã bật nên macOS không hỏi lại. Bản đó nhận phím tới lúc người dùng mở app chủ. macOS có chặn bundle bị thay hay vẫn đưa phím cho nó thì chưa đo. Cách chặn là cài vào thư mục chỉ quản trị viên ghi được. Dấu chỉ cài cho từng tài khoản (`~/Library/Input Methods`) nên chấp nhận giới hạn này; cài cho cả máy để sau, khi có người dùng cần.
 - **Chữ ký sai thì không tự thay:** khi bộ gõ đã cài có chữ ký sai hoặc khác Team ID, app không tự thay, kể cả khi nó khác bản nhúng; banner "Cài lại" hiện ra và người dùng bấm. Trong onboarding (D14 (Onboarding)), bước 2 hiện màn lỗi cài với nút "Cài lại" thay cho "Bật Dấu", cài lại xong mới bật. Bản chủ không bật một bộ gõ có chữ ký sai.
 
-**Hệ quả đã chấp nhận:** bản đổi biểu tượng thì macOS còn hiện biểu tượng cũ tới khi đăng xuất, vì Dấu không dừng tiến trình hệ thống giữ ảnh đó. Tên nguồn chưa đo, nên mọi bản giữ cùng tên (D25).
+**Hệ quả đã chấp nhận:**
+
+- Bản đổi biểu tượng thì macOS còn hiện biểu tượng cũ tới khi đăng xuất, vì Dấu không dừng tiến trình hệ thống giữ ảnh đó. Tên nguồn chưa đo, nên mọi bản giữ cùng tên (D25).
+- Trong lúc một app giữ Secure Input (ô mật khẩu đang được chọn), người dùng không chọn lại được Dấu, vì macOS chỉ cho chọn bộ gõ bên thứ ba nằm ở `/Library/Input Methods` do root sở hữu. Dấu đang được chọn sẵn vẫn gõ được. Cài cho cả máy thì tránh được, nhưng cần quyền quản trị mỗi lần cài, cập nhật và gỡ, mà tài khoản thường (như máy công ty) không có.
 
 **Vì sao:** app chủ phải chép bộ gõ, nâng cấp tại chỗ và dừng bộ gõ cũ, mà app có sandbox thì không gỡ được cờ quarantine và không dừng được app khác. Bộ đệm danh sách nguồn không tự làm mới khi có nguồn mới, nên app xoá nó để bật không cần đăng xuất; bản chủ giữ bộ gõ khớp bản app đã cài, kể cả khi lùi bản.
 

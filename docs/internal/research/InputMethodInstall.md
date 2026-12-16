@@ -325,7 +325,7 @@ Ghi chú phát hành macOS 27.1 và ghi chú bản beta; tracker của fcitx5-ma
 
 ### 10.9 Secure Input và chỗ cài bộ gõ
 
-Khi một app giữ Secure Input, macOS chỉ cho chọn nguồn của Apple, bàn phím (keyboard layout) và bộ gõ nằm ở `/Library/Input Methods` do root sở hữu. Dấu cài ở `~/Library/Input Methods` theo D37 (Cài bộ gõ) nên xám trong menu nguồn ở mọi app. Dấu đang được chọn sẵn vẫn gõ được; thứ bị chặn là chọn lại Dấu. Ca hay gặp là ô mật khẩu chuyển nguồn về U.S., rồi người dùng không chọn lại được Dấu cho tới khi app nhả Secure Input ([`Troubleshooting.md`](../Troubleshooting.md) mục "Dấu – Tiếng Việt" bị xám).
+Khi một app giữ Secure Input, macOS chỉ cho chọn nguồn của Apple, bàn phím (keyboard layout) và bộ gõ nằm ở `/Library/Input Methods` do root sở hữu. Dấu cài ở `~/Library/Input Methods` theo D37 (Cài bộ gõ) nên xám trong menu nguồn ở mọi app. Dấu đang được chọn sẵn vẫn gõ được; thứ bị chặn là chọn lại Dấu. Ca hay gặp là ô mật khẩu chuyển nguồn về U.S., rồi người dùng không chọn lại được Dấu cho tới khi app nhả Secure Input ([`Troubleshooting.md`](../Troubleshooting.md) mục "Dấu – Tiếng Việt" bị xám). D37 chấp nhận hệ quả này, vì cài cho cả máy cần quyền quản trị mỗi lần cài, cập nhật và gỡ.
 
 **Đo trên Dấu thật** (16/12/2026, máy M3 Max, macOS 27.2, bản Release `a8f9234`, TextEdit). [Máy/Dấu] Câu thử là "Daaus gox tieengs Vieetj raats toots " → "Dấu gõ tiếng Việt rất tốt ", gõ sau khi chuyển sang U.S. rồi chọn lại nguồn bằng phím tắt "Select next source in Input menu", trong lúc `scripts/research/secure-input/probe.sh --hold` giữ Secure Input. Cột thứ hai là danh sách nguồn mà HIToolbox cho chọn khi Secure Input bật (`probe.sh --list`).
 

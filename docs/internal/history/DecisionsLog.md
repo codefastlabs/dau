@@ -937,6 +937,7 @@ Nhật ký thay đổi của `docs/Decisions.md`, đọc khi cần biết một 
 
 - 10/12/2026 (người bảo trì chốt): tài khoản Apple Developer Program mang Team ID `M58DANM3ZP`, trùng Personal Team, nên bỏ ý "Danh tính phát hành trước" (mã `InputMethodSigningTeams` gỡ theo). Bản trước, nguyên văn: "khi app chủ mang Team ID khác `M58DANM3ZP` (sau khi chuyển sang Developer ID, D6), bản chủ coi bộ gõ có chữ ký hợp lệ của Personal Team `M58DANM3ZP` là bản cũ của chính nó và thay bằng bản nhúng mà không hiện banner. Ngoài ngoại lệ này, mọi Team ID khác theo ý dưới."
 
+- 16/12/2026 (người bảo trì chốt): giữ cài cho từng tài khoản; thêm hệ quả đã chấp nhận về Secure Input. Lý do: đo trên Dấu thật 16/12/2026 (macOS 27.2), bản ở `/Library/Input Methods` do root sở hữu chọn lại được khi Secure Input bật, bản ở `~/Library` thì không (`docs/internal/research/InputMethodInstall.md` mục 10.9); cài cho cả máy cần quyền quản trị mỗi lần cài, cập nhật và gỡ, mà tài khoản thường (máy công ty) không có.
 
 ### D38. Chữ trên giao diện
 
