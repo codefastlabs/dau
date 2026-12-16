@@ -263,7 +263,7 @@ Luồng gỡ theo D16 (Bảo trì và gỡ cài đặt). macOS chỉ cho ngườ
   - Khi không chuyển được app, alert có tiêu đề "Đã gỡ bộ gõ Dấu" và một nút "Hiển thị trong Finder". Nút này mở Finder, chọn sẵn app để người dùng kéo vào Thùng rác, rồi app thoát.
 - Bộ gõ không bao giờ bị xoá khi mục lưu còn, vì nếu bundle mất trước thì mục còn lại không gỡ được.
 
-Quay về bản trước theo D19 (Quay về bản trước) và chưa có ở beta đầu tiên.
+Quay về bản trước theo D19 (Quay về bản trước) và làm sau bản chính thức đầu tiên.
 
 ## Khi gõ trong ứng dụng
 

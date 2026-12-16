@@ -44,7 +44,7 @@ Các kịch bản sau có thể chen vào vòng đó:
 | Bản macOS mới | Thử Dấu trên bản beta của macOS, phát beta sửa và chốt bản chính thức trước ngày macOS ra bản chính thức. Chỉ ghi đã kiểm trên bản macOS nào sau khi đã đo (D1 (Nền tảng)). |
 | Nâng bản macOS tối thiểu | Mục appcast phải mang `sparkle:minimumSystemVersion`, để máy chạy macOS cũ dừng ở bản cuối còn chạy được. Chưa kiểm xem `generate_appcast` có tự ghi khoá này không ([`docs/internal/Roadmap.md`](Roadmap.md)). |
 | Thêm app vào danh sách tương thích | Danh sách đi kèm app (D7), nên thay đổi này đi qua beta rồi bản chính thức như mọi thay đổi khác. |
-| Quay về bản trước | Việc này theo D19 (Quay về bản trước) và để sau beta đầu tiên. |
+| Quay về bản trước | Việc này theo D19 (Quay về bản trước) và làm sau bản chính thức đầu tiên. |
 | Tên miền, chứng chỉ, khoá hết hạn | Xem mục "Hết hạn và gia hạn". |
 
 ## Khi nào phát beta
@@ -300,7 +300,7 @@ Có hai kênh (D7): beta chỉ tới kênh Beta, còn bản chính thức tới 
 1. **Phát ngay một beta sửa** (theo đường beta, trên commit mới). Beta sửa có số build cao hơn, nên Sparkle đẩy nó tới kênh Beta, kể cả tới người đã cài bản hỏng. Nếu bản hỏng là bản chính thức thì quảng bá beta sửa đó thành bản chính thức mới. Nếu `main` đã có việc dở thì làm theo kịch bản "Bản chính thức bị lỗi" ở mục "Kịch bản phát hành".
 2. **Không xoá bản hỏng khỏi GitHub**, vì mục appcast của nó trỏ vào DMG ở đó và máy đã tải appcast cũ vẫn cần địa chỉ ấy.
 3. **Chỉ gỡ mục của bản hỏng khỏi appcast khi bản đó không cài được** (người dùng không cập nhật qua nó được). Hãy gỡ khỏi `site/appcast.xml` trước, đợi Vercel xuất bản (`scripts/release/check-site-appcast.sh` báo trang đã phục vụ file mới), rồi mới xoá hay đổi gì trên GitHub. Nếu làm ngược lại, appcast sẽ trỏ vào một địa chỉ không còn.
-4. Quay về bản trước (D19) để sau beta đầu tiên.
+4. Quay về bản trước (D19) làm sau bản chính thức đầu tiên.
 
 ## Chuyển sang Developer ID
 
@@ -313,7 +313,7 @@ Dấu ký Developer ID và notarize từ `v0.1.0-beta.4` (D6 (Phát hành)). M�
 
 Archive của đường này ký bằng chứng chỉ Developer ID, rồi `-exportArchive` ký lại mọi mã lồng mà không đòi provisioning profile, kể cả `Autoupdate` mang entitlement `com.apple.application-identifier` ([`ReleaseSigning.md`](research/ReleaseSigning.md) mục 5). Đo ngày 10/12/2026 với Xcode 27B52: bản xuất giữ entitlement của app và bộ gõ. `-exportArchive` chỉ nhận archive có đúng một app trong `Products`, nên bộ gõ mang `SKIP_INSTALL: YES` trong `project.yml`. Mục "Kiểm bản build" ghi phần kiểm `spctl` và `stapler validate` của đường này.
 
-Máy đã cài bản ký Personal Team nhận bản ký Developer ID qua Sparkle mà giữ cài đặt, giữ bộ gõ đã bật và đã chọn, không hiện banner "Cài lại" hay hộp thoại App Group (D7, ý "Chuyển danh tính ký"). Đo ngày 10/12/2026 trên máy M3 Max, macOS 27.2.1, từ `v0.1.0-beta.3` lên `v0.1.0-beta.4` (build 9800).
+Máy đã cài bản ký Personal Team nhận bản ký Developer ID qua Sparkle mà giữ cài đặt, giữ bộ gõ đã bật và đã chọn, không hiện banner "Cài lại" hay hộp thoại App Group (D7, ý "Đổi chứng chỉ ký"). Đo ngày 10/12/2026 trên máy M3 Max, macOS 27.2.1, từ `v0.1.0-beta.3` lên `v0.1.0-beta.4` (build 9800).
 
 ## Hết hạn và gia hạn
 

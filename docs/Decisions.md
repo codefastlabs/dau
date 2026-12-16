@@ -190,16 +190,16 @@ Dấu phát hành theo GPLv3, dạng DMG trên GitHub Releases. Dấu không có
 
 ### D7. Cập nhật và loại bản dựng
 
-- Sparkle 2 nằm trong app chủ, appcast ký EdDSA ở `https://dau.codefastlabs.com/appcast.xml`, với hai kênh Beta và Chính thức. Phát hành theo đợt để sau beta đầu tiên.
+- Sparkle 2 nằm trong app chủ, appcast ký EdDSA ở `https://dau.codefastlabs.com/appcast.xml`, với hai kênh Beta và Chính thức. Phát hành theo đợt làm sau bản chính thức đầu tiên.
 - Chỉ bản phát hành có URL appcast và khoá công khai EdDSA, nên chỉ bản phát hành kiểm tra và cài bản mới. Sparkle không chạy trong bản phát triển, nên không bao giờ thay bản phát triển bằng bản phát hành.
-- **Kênh:** người dùng chọn kênh ở trang Cập nhật & hỗ trợ, có từ beta đầu tiên. Không có cask Homebrew riêng cho Beta (D6 (Phát hành)).
+- **Kênh:** người dùng chọn kênh ở trang Cập nhật & hỗ trợ. Không có cask Homebrew riêng cho Beta (D6 (Phát hành)).
   - Kênh mặc định theo giai đoạn lúc cài, là Beta khi appcast chưa có bản chính thức và Chính thức khi đã có. App ghi kênh ở lần tải appcast thành công đầu tiên, sau đó chỉ người dùng đổi được. Bản chính thức ra đời không chuyển kênh của ai.
   - Khi appcast chưa có bản chính thức, lựa chọn Chính thức hiện nhưng bị tắt, kèm dòng giải thích. App biết điều đó bằng cách đọc appcast lúc chạy, không bằng cờ build.
   - Trong appcast, mục beta gắn kênh `beta` của Sparkle; mục không gắn kênh là bản chính thức, kênh nào cũng thấy. Quảng bá beta cuối là bỏ thẻ kênh khỏi mục của nó.
   - Người rời kênh Beta giữ bản đang chạy tới khi có bản chính thức với số build cao hơn, vì Sparkle không hạ bản.
 - Danh sách ứng dụng tương thích đi kèm app, đổi theo bản cập nhật app và không tải riêng.
 - **Cửa sổ của Sparkle:** thông báo, tải và cài bản mới dùng cửa sổ chuẩn của Sparkle, có tiếng Việt và tiếng Anh (D41 (Ngôn ngữ giao diện)). Trang Cập nhật & hỗ trợ chỉ có nút "Kiểm tra bản mới…", giờ kiểm tra lần cuối và công tắc "Tự động kiểm tra bản mới".
-- **Khi nào kiểm tra:** Dấu.app thoát khi đóng cửa sổ cuối, nên app chỉ kiểm tra khi mở Dấu, tối đa mỗi ngày một lần. Kiểm tra cả khi Dấu không mở để sau beta đầu tiên.
+- **Khi nào kiểm tra:** Dấu.app thoát khi đóng cửa sổ cuối, nên app chỉ kiểm tra khi mở Dấu, tối đa mỗi ngày một lần. Kiểm tra cả khi Dấu không mở là việc chưa gắn mốc.
 - **Không cài ngầm:** app luôn hỏi trước khi cài. Cài xong, Sparkle mở lại Dấu và bản chủ vừa mở thay bộ gõ đã cài, lúc người dùng đang ở Dấu chứ không gõ ở app khác (D37, ý "Thay bộ gõ đã cài").
 - **Loại bản dựng:** Dấu có đúng bốn loại bản dựng.
   - **Bản phát triển Debug** dùng để chẩn đoán và chỉ có trên máy người dựng từ mã nguồn. Bản này có log chẩn đoán mà bản Release không có (D8 (Không telemetry)).
@@ -208,8 +208,8 @@ Dấu phát hành theo GPLv3, dạng DMG trên GitHub Releases. Dấu không có
   - **Bản chính thức** là bản phát hành tới cả hai kênh.
   - **Bản phát hành** là bản quy trình phát hành trên CI dựng ở cấu hình Release với cờ build chính thức, ký Developer ID, notarize (D6) và công bố trên GitHub Releases. Mọi bản khác là **bản phát triển** và không có kênh. Chữ ký phân biệt hai nhóm: bản phát hành ký Developer ID, còn bản phát triển ký Apple Development của team người dựng (D24 (Tên và định danh)). Các beta tới `v0.1.0-beta.3` ký Apple Development (D6), nên với chúng thì cờ build phân biệt hai nhóm (biểu tượng và URL appcast, D25).
   - **Bản Debug** và **bản Release** là cấu hình build của Xcode. "Release" không có nghĩa là bản phát hành.
-- **Chuyển danh tính ký** (D6): bản ký Developer ID đầu tiên tới máy đã cài bản Personal Team qua Sparkle như mọi bản cập nhật, vì chữ ký EdDSA không đổi. Tài khoản Developer ID mang cùng Team ID với Personal Team (D24 (Tên và định danh)), nên App Group, cài đặt và phép kiểm chữ ký bộ gõ (D37 (Cài bộ gõ)) không đổi qua lần chuyển. macOS giữ trạng thái bật và chọn của bộ gõ khi chứng chỉ đổi từ Apple Development sang Developer ID, và bản ký Developer ID dùng App Group không có hộp thoại.
-- Quay về bản trước (D19 (Quay về bản trước)) để sau beta đầu tiên.
+- **Đổi chứng chỉ ký** (D6): Sparkle nhận bản mới theo chữ ký EdDSA, nên bản ký Developer ID cập nhật được máy đang chạy beta ký Apple Development (tới `v0.1.0-beta.3`). Tài khoản Developer ID mang cùng Team ID với Personal Team (D24 (Tên và định danh)), nên App Group, cài đặt và phép kiểm chữ ký bộ gõ (D37 (Cài bộ gõ)) như nhau với cả hai chứng chỉ. macOS giữ trạng thái bật và chọn của bộ gõ khi bản cài đổi chứng chỉ. Bản ký Developer ID dùng App Group không hiện hộp thoại.
+- Quay về bản trước (D19 (Quay về bản trước)) làm sau bản chính thức đầu tiên.
 - **Số phiên bản** theo cách Apple đánh số:
   - Số hiển thị (`CFBundleShortVersionString`) gồm ba số nguyên như "1.3.0", không có chữ beta. Mọi beta của một phiên bản và bản chính thức của nó cùng một số hiển thị.
   - `CFBundleVersion` là số build tăng dần, mỗi bản dựng một số. Sparkle so sánh bản bằng số này.
@@ -325,7 +325,7 @@ Kiểu gõ mặc định là Telex. Vị trí dấu thanh mặc định là ki�
 
 ### D16. Bảo trì và gỡ cài đặt
 
-- App có nút "Gỡ cài đặt", vì bộ gõ nằm trong `~/Library/Input Methods` và không gỡ được bằng cách kéo vào Thùng rác. "Quay về bản trước" (D19) để sau beta đầu tiên.
+- App có nút "Gỡ cài đặt", vì bộ gõ nằm trong `~/Library/Input Methods` và không gỡ được bằng cách kéo vào Thùng rác. "Quay về bản trước" (D19) làm sau bản chính thức đầu tiên.
 - **Gỡ cài đặt cần người dùng bấm "–":**
   - Sau khi người dùng xác nhận, app mở thẳng danh sách Input Sources của System Settings và hướng dẫn bỏ "Dấu – Tiếng Việt" bằng "–".
   - App không tự chuyển bàn phím. Nếu Dấu đang được chọn, sheet nhắc chọn bàn phím khác khi nút "–" bị mờ.
@@ -366,7 +366,7 @@ Dấu coi mọi tham số từ IMK là có thể nil hoặc bất thường và 
 
 Quay về bản trước tạm tắt tự động cập nhật cho tới khi có bản mới hơn bản lỗi. Cài đặt và quy tắc ứng dụng giữ nguyên.
 
-- Tính năng này chưa làm ở beta đầu tiên (D7).
+- Tính năng này làm sau bản chính thức đầu tiên (D7).
 - Bản cũ đặt vào chỗ bản chủ, nên bộ gõ lùi theo ở lần mở kế tiếp (D37).
 
 **Vì sao:** để Sparkle không cài lại bản vừa gặp lỗi.

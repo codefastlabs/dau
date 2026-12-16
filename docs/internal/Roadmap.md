@@ -92,4 +92,5 @@ Các việc dưới đây làm sau khi đã phát bản chính thức đầu ti�
 - Cần nghiên cứu cách để Dấu thay tại chỗ đúng trong terminal dựng bằng xterm.js (VS Code, Cursor, app Claude). Cơ chế của lỗi đã rõ, nhưng chưa có hướng nào vừa sửa được vừa không chạm một quyết định đã chốt ([`TerminalAndUnderline.md`](research/TerminalAndUnderline.md) mục 2.1). Trong lúc chờ, Dấu giữ D43 (Ô bỏ qua vùng thay chữ).
 - Làm phần ghi nhận người ủng hộ theo D39 (Ủng hộ dự án): file danh sách tên trong repo, mục "Người ủng hộ" ở trang Cập nhật & hỗ trợ (`docs/internal/UI.md`) và dòng cảm ơn trong ghi chú phát hành (thêm vào `docs/internal/Releasing.md` khi làm). Phần trên trang web thuộc M8 (`docs/internal/Website.md`, mục Góp sức).
 - Phần ma trận tương thích còn lại ([`docs/internal/Compatibility.md`](Compatibility.md), mục 7: các app chưa đo, bài click hay bấm mũi tên rồi gõ tiếp và tự sửa chính tả của macOS). Người thử báo lỗi thay vì đo trước.
+- Dấu cần kiểm tra bản mới cả khi Dấu.app không mở (D7, ý "Khi nào kiểm tra"). Hiện app chỉ kiểm tra lúc mở Dấu.
 - Tài liệu trong `docs/internal/research/` và `docs/internal/history/` cần viết lại theo D44 (Văn xuôi tiếng Việt).

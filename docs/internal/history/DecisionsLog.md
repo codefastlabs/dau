@@ -264,6 +264,14 @@ Nhật ký thay đổi của `docs/Decisions.md`, đọc khi cần biết một 
 - 10/12/2026 (đo ở beta chuyển đổi): ý "Chuyển danh tính ký" thêm câu "macOS giữ trạng thái bật và chọn của bộ gõ khi chứng chỉ đổi từ Apple Development sang Developer ID, và bản ký Developer ID dùng App Group không có hộp thoại." Bằng chứng: Sparkle cập nhật `v0.1.0-beta.3` (9340, Apple Development) lên `v0.1.0-beta.4` (9800, Developer ID, notarize) trên máy M3 Max, macOS 27.2.1; [`LogOutsideMilestones.md`](LogOutsideMilestones.md) mục 10/12.
 - 11/12/2026 (người bảo trì chốt): ý "Loại bản dựng" viết lại thành bốn loại có thật, vì ba trục không độc lập: CI không dựng bản Debug và chỉ bản phát hành có kênh. Câu phân biệt bản phát hành với bản phát triển nay dựa vào chữ ký Developer ID, vì từ `v0.1.0-beta.4` bản phát hành ký Developer ID. Ý riêng về bản Nightly gộp vào loại bản phát triển Release. Luật không đổi. Bản trước, nguyên văn: "**Loại bản dựng:** bản dựng phân loại theo ba trục độc lập, không có loại thứ tư."; "Theo người dựng, … Khi bản phát hành còn ký Personal Team, cờ build (biểu tượng, URL appcast, D25) và SHA-256 trên trang tải về phân biệt hai loại."; "Bản Nightly, nếu làm, là bản phát triển do CI dựng và chỉ phát qua GitHub, không qua Sparkle."
 
+- 16/12/2026 (người bảo trì đồng ý đề xuất): các mốc "sau beta đầu tiên" đã qua viết lại theo Roadmap: phát hành theo đợt và quay về bản trước làm sau bản chính thức đầu tiên; kiểm tra khi Dấu không mở là việc chưa gắn mốc. Ý "Chuyển danh tính ký" tả lần chuyển đã xong ở `v0.1.0-beta.4` nên đổi thành luật "Đổi chứng chỉ ký"; luật không đổi. Bản trước, nguyên văn:
+
+> - Sparkle 2 nằm trong app chủ, appcast ký EdDSA ở `https://dau.codefastlabs.com/appcast.xml`, với hai kênh Beta và Chính thức. Phát hành theo đợt để sau beta đầu tiên.
+> - **Kênh:** người dùng chọn kênh ở trang Cập nhật & hỗ trợ, có từ beta đầu tiên. Không có cask Homebrew riêng cho Beta (D6 (Phát hành)).
+> - … Kiểm tra cả khi Dấu không mở để sau beta đầu tiên.
+> - **Chuyển danh tính ký** (D6): bản ký Developer ID đầu tiên tới máy đã cài bản Personal Team qua Sparkle như mọi bản cập nhật, vì chữ ký EdDSA không đổi. Tài khoản Developer ID mang cùng Team ID với Personal Team (D24 (Tên và định danh)), nên App Group, cài đặt và phép kiểm chữ ký bộ gõ (D37 (Cài bộ gõ)) không đổi qua lần chuyển. macOS giữ trạng thái bật và chọn của bộ gõ khi chứng chỉ đổi từ Apple Development sang Developer ID, và bản ký Developer ID dùng App Group không có hộp thoại.
+> - Quay về bản trước (D19 (Quay về bản trước)) để sau beta đầu tiên.
+
 
 ### D8. Không telemetry
 
@@ -492,6 +500,10 @@ Nhật ký thay đổi của `docs/Decisions.md`, đọc khi cần biết một 
 >
 > **Xem thêm:** [`docs/internal/research/InputMethodInstall.md`](../research/InputMethodInstall.md) mục 5.
 
+- 16/12/2026 (người bảo trì đồng ý đề xuất): thời điểm của "Quay về bản trước" theo Roadmap. Bản trước, nguyên văn:
+
+> "Quay về bản trước" (D19) để sau beta đầu tiên.
+
 
 ### D17. Trợ năng
 
@@ -533,6 +545,8 @@ Nhật ký thay đổi của `docs/Decisions.md`, đọc khi cần biết một 
 
 > - Tính năng này chưa làm ở beta đầu tiên (D7 (Cập nhật và loại bản dựng)).
 > - Bản cũ đặt vào chỗ bản chủ, nên bộ gõ lùi theo ở lần mở kế tiếp (D37 (Cài bộ gõ)).
+
+- 16/12/2026 (người bảo trì đồng ý đề xuất): thời điểm theo Roadmap. Bản trước, nguyên văn: "Tính năng này chưa làm ở beta đầu tiên (D7)."
 
 ### D20. Thêm dấu cho từ đã gõ
 
