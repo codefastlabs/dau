@@ -103,7 +103,7 @@ Không dùng Python, Perl hay Ruby: bản `python3` trên máy là của Command
 - `-e` chỉ bật ở script dừng ngay khi có lỗi. Script gom lỗi rồi báo một lượt (ví dụ `clean-dau.sh`, `typing/run.sh`) để `-e` tắt và tự kiểm mã thoát.
 - Dưới `pipefail`, `grep -q` ở cuối pipeline có thể làm lệnh trước nó hỏng vì SIGPIPE: so trong shell (`[[ $(lệnh) == *mẫu* ]]`) hoặc dùng `grep -c`.
 - Script dùng bản Xcode mà `xcode-select` chọn, không đặt `DEVELOPER_DIR` và không viết cứng đường dẫn Xcode. Công cụ nằm trong Xcode thì tìm bằng `xcrun --find`, hoặc từ `xcode-select -p` khi `xcrun` không thấy nó (như `ictool` của Icon Composer). `dev/doctor.sh` báo khi `xcode-select` chưa trỏ tới Xcode.
-- Chờ một trạng thái bằng `scripts/lib/wait.sh`, không bằng `sleep` cố định. `sleep` chỉ còn ở chỗ không có gì để đọc, kèm chú thích lý do.
+- Chờ một trạng thái bằng `scripts/lib/wait.sh`, không bằng `sleep` cố định. `sleep` chỉ dùng ở chỗ không có gì để đọc, kèm chú thích lý do.
 - ShellCheck không đọc zsh nên không có chú thích `# shellcheck`.
 
 ## Test offline của script
@@ -148,7 +148,7 @@ Mọi script in ra terminal bằng tiếng Việt, qua các hàm của `scripts/
 
 ### Bảng các bước
 
-Script người bảo trì tự chạy trong Terminal, chạy lâu và qua vài bước dài, chia lần chạy thành các bước bằng `log_plan` và `log_phase`. Hiện có `dev/install-app.sh`, `dev/doctor.sh`, `dev/clean-dau.sh` và `release/build-release.sh`; `dev/dau-version.sh` chạy dưới một giây nhưng cũng in theo các hàng, khung và danh sách việc này ở terminal, còn bảng cũ giữ cho chế độ dòng thường. Ở `doctor.sh`, mỗi khu vực kiểm là một bước. Ở `clean-dau.sh`, mỗi nhóm dấu vết là một bước (`log_phase_info`) với số mục tìm thấy và việc `--yes` sẽ làm; `--list` in từng đường dẫn cả khi chạy trong terminal. Mỗi bước kết thúc bằng một dòng kết quả kèm thời gian, và lần chạy kết thúc bằng `log_receipt`:
+Script người bảo trì tự chạy trong Terminal, chạy lâu và qua vài bước dài, chia lần chạy thành các bước bằng `log_plan` và `log_phase`. Hiện có `dev/install-app.sh`, `dev/doctor.sh`, `dev/clean-dau.sh` và `release/build-release.sh`; `dev/dau-version.sh` chạy dưới một giây nhưng ở terminal cũng in theo các hàng, khung và danh sách việc này; ở chế độ dòng thường nó in bảng. Ở `doctor.sh`, mỗi khu vực kiểm là một bước. Ở `clean-dau.sh`, mỗi nhóm dấu vết là một bước (`log_phase_info`) với số mục tìm thấy và việc `--yes` sẽ làm; `--list` in từng đường dẫn cả khi chạy trong terminal. Mỗi bước kết thúc bằng một dòng kết quả kèm thời gian, và lần chạy kết thúc bằng `log_receipt`:
 
 ```
  Dấu  0.1.0  e84e60a · Release · universal → /Applications

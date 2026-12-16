@@ -89,7 +89,7 @@ Mỗi mục có ba dòng: lỗi đã gặp, cách kiểm và điều kiện đ�
 - **Cách kiểm:** xem (d) "page scrolls with its bar" trong `always*.txt` và (d) "header when scrolled" trong `check.txt`.
 - **Đạt khi:**
   - Trang cuộn được thật.
-  - Vùng thanh công cụ bên phải tiêu đề gần như không đổi so với ảnh chưa cuộn Đó là mép cuộn kiểu cứng của hệ thống, `scrollEdgeEffectStyle(.hard)`.
+  - Vùng thanh công cụ bên phải tiêu đề gần như không đổi so với ảnh chưa cuộn. Đó là mép cuộn kiểu cứng của hệ thống, `scrollEdgeEffectStyle(.hard)`.
 
 ### 10. Thiếu thanh cuộn (nằm ngoài cửa sổ)
 
@@ -122,13 +122,13 @@ Mỗi mục có ba dòng: lỗi đã gặp, cách kiểm và điều kiện đ�
   - Hàng "Nâng cao" là nút trơn kèm chevron (D9) và không so chiều cao của hàng này.
   - Banner "Dấu chưa được bật" là thẻ đầu của mọi trang khi Dấu chưa bật, ở từng trạng thái sau khi bấm "Bật lại" (chờ Allow, chưa bật được, đã bật).
   - Banner không hiện khi Dấu đã bật hay khi không đọc được trạng thái (N5 (Chỉ hứa điều đã kiểm chứng)). `swift test` kiểm điều này, trong đó split view thật dựng trong một cửa sổ không hiện.
-- `layoutProbe` (vật dò bố cục) chỉ còn dùng cho ảnh chụp onboarding và test banner. Cấu trúc view phải luôn giống nhau dù có probe hay không; probe chỉ được đặt trên nội dung hàng hoặc trên cả control, không bọc ngoài `listRowInsets`. Probe đặt ngoài `listRowInsets` từng làm ảnh chụp lệch cửa sổ thật mà các kiểm vẫn đạt.
+- `layoutProbe` (vật dò bố cục) chỉ dùng cho ảnh chụp onboarding và test banner. Cấu trúc view phải luôn giống nhau dù có probe hay không; probe chỉ được đặt trên nội dung hàng hoặc trên cả control, không bọc ngoài `listRowInsets`, vì probe đặt ngoài `listRowInsets` làm ảnh chụp lệch cửa sổ thật mà các kiểm vẫn đạt.
 
 ### 14. Sheet thêm quy tắc
 
 - **Lỗi:**
   - Danh sách không cuộn được.
-  - Danh sách thiếu ứng dụng; có một lần nó chỉ có vài dòng và không có thanh cuộn.
+  - Danh sách thiếu ứng dụng, chỉ có vài dòng và không có thanh cuộn.
   - Ô tìm hay việc chọn hàng không nối với các nút.
 - **Cách kiểm:**
   - Trên trang `add-sheet` (màn hình chính), xem các hàng "sheet opened by +", "app list settles", "search prompt", "header", "segmented label", "Thêm without selection", "list overflows its card", "list vertical scroll bar", "list scrolls with the wheel", "lists "`<app>`"", "last app visible at the end", "Khi đang gõ in view while scrolled", "search with no match", "search cleared", "Thêm with selection", "Thêm after search hides selection", "Thêm after search cleared" và "Huỷ closes the sheet".
