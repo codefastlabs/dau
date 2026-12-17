@@ -45,6 +45,7 @@ Mỗi file có mục "Hiện trạng" ghi kết luận và ngày ở đầu.
 | [`IMKCapabilities.md`](internal/research/IMKCapabilities.md) | API InputMethodKit cho từng việc mở và phép đo rẻ nhất. |
 | [`InputMethodInstall.md`](internal/research/InputMethodInstall.md) | macOS cài, bật, nâng cấp và gỡ bộ gõ thế nào. |
 | [`ReleaseSigning.md`](internal/research/ReleaseSigning.md) | Bản ký chưa notarize với Sparkle, Homebrew và Gatekeeper. |
+| [`StablePromotion.md`](internal/research/StablePromotion.md) | Quảng bá beta cuối thành bản chính thức: tên DMG, mục appcast và kế hoạch sửa. |
 | [`DiagnosticLogging.md`](internal/research/DiagnosticLogging.md) | Log riêng tư, thời gian giữ log, `OSLogStore`, MetricKit và báo cáo crash trên máy người dùng. |
 | [`SystemSettingsReference.md`](internal/research/SystemSettingsReference.md) | Số đo bố cục của System Settings. |
 | [`SwiftUIWindowAPI.md`](internal/research/SwiftUIWindowAPI.md) | API của Apple cho sidebar, thanh công cụ, ô tìm kiếm và giới hạn cỡ của cửa sổ có nội dung SwiftUI. |

@@ -240,6 +240,8 @@ flowchart TD
 
 Bản chính thức là tệp nhị phân của bản beta cuối, giữ nguyên và không dựng lại (như bản ứng viên của Apple): cùng DMG, cùng chữ ký, cùng vé notarize và cùng `CFBundleVersion`. Nếu muốn sửa gì sau beta cuối, hãy phát thêm một beta, chứ không sửa rồi tag bản chính thức. Chỉ beta ký Developer ID và đã notarize mới quảng bá được (D6): `promote-release.sh` từ chối beta mà Dau.app không ký bằng Developer ID, kể cả khi chạy `--dry-run`.
 
+Đường này hiện giữ nguyên URL, ghi chú và ngày của beta trong mục appcast. Vì vậy Sparkle và nút "Tải về" đưa file tên beta, trang hiện nhãn beta cho bản chính thức và hộp thoại cập nhật hiện ghi chú của beta cuối. Phân tích và kế hoạch sửa trước bản chính thức đầu tiên nằm ở [`research/StablePromotion.md`](research/StablePromotion.md).
+
 1. Beta cuối đã được công bố (bước 7 ở trên), nên item của nó đã nằm trong `site/appcast.xml` cho mọi người. Vì vậy bản chính thức **không thêm item** vào appcast (cùng `sparkle:version`), mà chỉ bỏ thẻ kênh `beta` khỏi item đó (D7). Mọi item beta mang `<sparkle:channel>beta</sparkle:channel>`; `build-release.sh` gắn thẻ này bằng tuỳ chọn `--channel beta` của `generate_appcast`. Item không có thẻ là bản chính thức. Kênh nào cũng thấy nó. Chữ ký EdDSA (`sparkle:edSignature` trên `<enclosure>`) phủ DMG chứ không phủ thẻ kênh, nên bỏ thẻ thì không cần ký lại.
 2. Tag **đúng commit của tag beta cuối** rồi đẩy tag:
 
