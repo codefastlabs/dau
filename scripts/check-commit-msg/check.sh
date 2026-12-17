@@ -138,7 +138,7 @@ for k in ${(k)nwarn}; do (( totwarn += nwarn[$k] )); done
 log_facts "checked: $checked (bỏ qua $exempt)" "fail: $totfail ($bad commit; $(counts nfail))" \
   "warn: $totwarn ($noisy commit; $(counts nwarn))"
 if (( totfail )); then
-  log_facts "fix: tiêu đề type(scope): mô tả tới 72 ký tự, dòng 2 trống, thân ngắn nói vì sao (CLAUDE.md, mục "Cách làm việc", ý "Một việc một commit")"
+  log_facts "fix: tiêu đề type(scope): mô tả tới 72 ký tự, dòng 2 trống, thân ngắn nói vì sao (CLAUDE.md, mục "Commit")"
   log_done "$totfail lỗi · $totwarn cảnh báo"
   exit 1
 fi

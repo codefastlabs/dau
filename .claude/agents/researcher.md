@@ -22,7 +22,7 @@ Working rules:
   - Do not copy code. Do not use OpenKey's output as the expected answer of a test (D10 (Engine tự viết; Self-written engine)).
 - Apple documentation: look up the official version for every claim about an API and record the source link. Where something is only inference, write clearly "suy luận, cần kiểm chứng" (inference, needs verification).
 - Code of other input methods (`scripts/research/external-tests/extract.sh`): only read files, do not run their code.
-- Documents in `docs/internal/research/` follow `docs/CLAUDE.md`: if the section "Hiện trạng" (Current state) carries a date and the conclusion changes, edit it directly. Observations on a trial build follow the clause "Bản thử không phải kết luận" (A trial build is not a conclusion) of `CLAUDE.md`: record them in a separate labeled section.
+- Documents in `docs/internal/research/` follow `docs/CLAUDE.md`: if the section "Hiện trạng" (Current state) carries a date and the conclusion changes, edit it directly. Observations on a trial build follow the clause "Bản thử không phải kết luận" (A trial build is not a conclusion) of `docs/internal/RealRuns.md`: record them in a separate labeled section.
 - You may write only into `docs/internal/research/`.
 
 ## When done, return exactly 5 sections

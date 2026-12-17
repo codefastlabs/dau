@@ -282,7 +282,7 @@ Mã: `render_widget_host_view_cocoa.mm`, `render_widget_host_view_mac.mm`, `rend
 
 ### 10.6 Thí nghiệm trên bản thử
 
-Các thí nghiệm làm trên bản Debug và ghi riêng nhãn "bản thử" (ý "Bản thử không phải kết luận" của `CLAUDE.md`). Log không ghi chữ (D8 (Không telemetry)), chỉ ghi vị trí, độ dài, số bước, thời gian. Mã thí nghiệm không giữ lại trong repo, vì các hướng này đã đóng.
+Các thí nghiệm làm trên bản Debug và ghi riêng nhãn "bản thử" (ý "Bản thử không phải kết luận" của `docs/internal/RealRuns.md`). Log không ghi chữ (D8 (Không telemetry)), chỉ ghi vị trí, độ dài, số bước, thời gian. Mã thí nghiệm không giữ lại trong repo, vì các hướng này đã đóng.
 
 - **A. Sửa nhiều bước theo cửa sổ: đã đo 17/11/2026, không được.**
   - Bản thử tách một lần thay hai ký tự trở lên thành nhiều bước chạy sau khi `handle` trả về. Mỗi bước xoá ký tự trong cửa sổ bằng `insertText("", (0, 1))` và chờ cửa sổ trượt về ký tự kế trước; bước cuối ghi phần đuôi mới.

@@ -276,7 +276,7 @@ if (( summary )); then
 fi
 
 # --- Agent output: facts, one "key: value" per line --------------------------------------------------
-# What an assistant records before it changes the install and checks after (CLAUDE.md, "Dọn sau
+# What an assistant records before it changes the install and checks after (RealRuns.md, "Dọn sau
 # mỗi lần chạy"): the installed build, what --no-build would put back, the debug keys.
 if (( DAU_LOG_AGENT )); then
   built_in() { # configuration -> "<commit> · Xcode <build>" of the Dau.app built for it, or "không có"

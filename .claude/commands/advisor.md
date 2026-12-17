@@ -15,7 +15,7 @@ The maintainer writes the request from what they are thinking about. An agent th
 - the rules in the `CLAUDE.md` files that this work is most likely to trip on;
 - scope, the agent that takes the work, verification commands, docs to fix in the same commit, stopping points and done criteria.
 
-The prompt does not copy the root `CLAUDE.md`, because every session loads it. The prompt only names the section of the rule that applies especially to this work (for example "Gốc trước, sửa sau" (Root first, fix after)) and why.
+The prompt does not copy the root `CLAUDE.md`, because every session loads it. The prompt names the rule file the work needs (for a real run, a measurement or a diagnosis: `docs/internal/RealRuns.md`), the item that applies especially to this work (for example "Gốc trước, sửa sau" (Root first, fix after)) and why.
 
 ## 1. Identify the type of work
 
@@ -40,7 +40,7 @@ Read lean, following the "Ngữ cảnh gọn" (Lean context) rule of the root `C
 2. The table of contents of `docs/Decisions.md`, then the body of the related N/D entries. Read the last three sections of the record in full ("Đã biết nhưng không làm", "Đã cân nhắc và loại bỏ", "Câu hỏi mở"), not by grep, because rejected options often share no keywords with the request.
 3. Grep the request's keywords (app name, feature, type name, script name) in `docs/`, `scripts/`, `Packages/`, `Apps/` and in `git log --oneline -n 40`. Do not grep the whole repo, because `.claude/worktrees/` holds old copies of every file. The goal is to know what has been measured, narrowed down, fixed and rejected.
 4. The files in the "Read in addition" column for the type of work, by the relevant section.
-5. For work that needs a real app run, note the installed Dấu build (`scripts/dev/dau-version.sh`) and the target app's version, because the "Tái hiện trên mã mới nhất" (Reproduce on the latest code) rule compares against them.
+5. For work that needs a real app run, note the installed Dấu build (`scripts/dev/dau-version.sh`) and the target app's version, because the "Tái hiện trên mã mới nhất" (Reproduce on the latest code) rule of `docs/internal/RealRuns.md` compares against them.
 6. Read code only to learn the names of the types, functions, files and scripts this work touches. Do not design the fix at this step.
 
 When the request touches many areas and the reading is too broad, hand steps 3 and 5 to the `Explore` subagent (haiku model), telling it to return only paths, section names and one sentence per finding. Explore starts without `CLAUDE.md`, so the brief itself says to search with `git grep` and never inside `.claude/worktrees/`.
@@ -74,7 +74,7 @@ The prompt is written in Vietnamese per D44 (Văn xuôi tiếng Việt; Vietname
 <Mỗi dòng: số và tên mục N/D, một câu vì sao mục đó áp vào việc này. Không chép luật.>
 
 ## Phạm vi
-<Làm gì và không làm gì. File, thư mục dự kiến chạm tới. Agent nhận từng phần và model theo loại việc ("Giao việc gọn" của `CLAUDE.md` gốc).>
+<Làm gì và không làm gì. File, thư mục dự kiến chạm tới. Agent nhận từng phần và model theo loại việc ("Bản giao việc" trong mục "Điều phối" của `CLAUDE.md` gốc).>
 
 ## Cách làm
 <Các bước theo thứ tự từ rẻ tới đắt. Với chẩn đoán: các giả thuyết và mỗi giả thuyết dự đoán gì. Lần chạy chiếm màn hình nào, và trạng thái nào phải ghi lại trước khi đổi bản cài.>

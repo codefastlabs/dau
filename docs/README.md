@@ -25,6 +25,7 @@ Thư mục `docs/internal/` là tài liệu cho người phát triển Dấu (ng
 | [`UI.md`](internal/UI.md) | Nội dung và bố cục từng màn hình. |
 | [`UIChecks.md`](internal/UIChecks.md) | Tiêu chí kiểm giao diện và lệnh kiểm. |
 | [`CodeComments.md`](internal/CodeComments.md) | Luật viết mã tự nói và comment. |
+| [`RealRuns.md`](internal/RealRuns.md) | Luật chạy thật, đo và chẩn đoán lỗi. |
 | [`Brand.md`](internal/Brand.md) | Biểu tượng, màu, chữ và file nhận diện. |
 | [`Website.md`](internal/Website.md) | Nội dung và quy tắc của trang web. |
 | [`Compatibility.md`](internal/Compatibility.md) | Dấu gõ đúng hay sai ở từng ứng dụng, cách thử và giới hạn đã biết. |

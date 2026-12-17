@@ -167,7 +167,7 @@ Script người bảo trì tự chạy trong Terminal, chạy lâu và qua vài 
 
 ### Đầu ra cho agent
 
-`log.sh` chọn chế độ một lần: `DAU_OUTPUT=live|agent|plain` nếu có đặt; nếu không, shell có `CLAUDECODE` hoặc `AI_AGENT` (shell mà Claude Code hay agent khác chạy lệnh) nhận đầu ra cho agent, terminal có màu nhận bảng, còn lại (CI, pipe, file) nhận dòng thường. Đầu ra cho agent nhằm một điều: agent đọc ít mà đủ để làm tiếp và dọn dẹp theo [`CLAUDE.md`](../CLAUDE.md), mục "Dọn sau mỗi lần chạy".
+`log.sh` chọn chế độ một lần: `DAU_OUTPUT=live|agent|plain` nếu có đặt; nếu không, shell có `CLAUDECODE` hoặc `AI_AGENT` (shell mà Claude Code hay agent khác chạy lệnh) nhận đầu ra cho agent, terminal có màu nhận bảng, còn lại (CI, pipe, file) nhận dòng thường. Đầu ra cho agent nhằm một điều: agent đọc ít mà đủ để làm tiếp và dọn dẹp theo [`docs/internal/RealRuns.md`](../docs/internal/RealRuns.md), ý "Dọn sau mỗi lần chạy".
 
 ```
 ✓ Build: Dau.app Release, commit 6be15e1 · 31 giây
