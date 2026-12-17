@@ -19,13 +19,15 @@ Working rules:
 ## Rules
 - Write the tests first (Swift Testing), then the code.
 - Expected results follow Vietnamese spelling rules and `Decisions.md`, not OpenKey (D10 (Engine tự viết; Self-written engine); `docs/internal/research/OpenKeyNotes.md`).
+- For every new test case, also test its neighbours: one ⌫ more and one fewer, the keys in another D28 order, the same edit on an English word. The bugs that reached the maintainer sat one step away from a tested case.
+- When the brief is a candidate rule that is not decided yet, build it as a prototype in the working tree, run it through both packages' tests, the TypistSim matrix (`DAU_SIM=1`) and `DAU_DICT=1 … --filter DictionarySweep` (both sides, edit paths included), and return the table of every output that changes, Vietnamese and English. Do not edit `Decisions.md`.
 - Every pair of features acting on the same input must have a test (such as `EnglishVietnameseTests`, `ShortcutTests`; also D20 (Thêm dấu cho từ đã gõ; Adding marks to an already-typed word)).
 - Hot path and engine API: `docs/internal/Architecture.md`, section DauEngine. Keep a performance test; record the time measurement of `handle` per key.
 - Run `swift test --package-path Packages/DauEngine` before reporting done.
 
 ## When done, return exactly 5 sections
 1. **Done:** the work completed, files changed.
-2. **Verification:** commands run and their results (tests, build, measurements). If no command could be run, state clearly "not verified".
+2. **Verification:** the exact commands run, ready to paste, and their results (tests, build, measurements). If no command could be run, state clearly "not verified".
 3. **Contradictions found:** with `Decisions.md`, between features, or unverified promises (N5 (Chỉ hứa điều đã kiểm chứng; Promise only what is verified)). If none, write "none".
 4. **Open questions / needs the maintainer:** work that needs an account, permissions or a decision from the maintainer, or a screen-taking run that the orchestrating agent must perform.
 5. **Suggested next step.**

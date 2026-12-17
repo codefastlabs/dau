@@ -18,7 +18,7 @@ Working rules:
 
 ## Checklist
 1. Does each change contradict any principle (N) or decision (D)? Cite the number.
-2. For each pair of features acting on the same input: list the inputs that give conflicting results and which side wins. Report it if no rule exists.
+2. For each pair of features acting on the same input: list the inputs that give conflicting results and which side wins. Report it if no rule exists. For a typing-behaviour change, probe the neighbours of each new test case yourself (one ⌫ more or fewer, another key order, the English-word version) in a scratch copy of the package.
 3. Grep UI strings, docs and the website for:
    - promises with no measurement (N5);
    - the word "dau" standing alone in front of users (D24 (Tên và định danh; Name and identifiers));
