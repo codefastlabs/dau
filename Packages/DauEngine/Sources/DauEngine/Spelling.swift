@@ -167,9 +167,9 @@ enum Spelling {
                 // c, g, ng never before i, e, ê, y (g + i is the "gi" case above).
                 if frontVowel { return false }
             case pack(Ch.g, Ch.h), pack(Ch.n, Ch.g, Ch.h):
-                // gh, ngh only before i, e, ê, y. k may stand before any vowel for
-                // place names (D31: Kon Tum, Bắc Kạn, Kơ Tu).
-                if !frontVowel { return false }
+                // gh, ngh only before i, e, ê. k may stand before any vowel for place
+                // names (D31: Kon Tum, Bắc Kạn, Kơ Tu).
+                if first != Ch.e && first != Ch.i { return false }
             default:
                 break
             }

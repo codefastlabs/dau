@@ -16,6 +16,13 @@ struct SpellingTests {
     ])
     func initialDistribution(_ c: Case) { expectTyped(c.keys, c.expected) }
 
+    /// D31: gh and ngh stand only before i, e, ê; before y the word is restored as typed.
+    @Test(arguments: [
+        Case("ghys ", "ghys "), Case("nghyf ", "nghyf "), Case("ghy ", "ghy "),
+        Case("ghis ", "ghí "), Case("nghee ", "nghê "), Case("nghieeng ", "nghiêng "),
+    ])
+    func ghAndNghOnlyBeforeIEE(_ c: Case) { expectTyped(c.keys, c.expected) }
+
     /// D31: "p" is an initial (pin, pa-tê).
     @Test(arguments: [Case("pin ", "pin "), Case("pins ", "pín "), Case("pa ", "pa ")])
     func initialP(_ c: Case) { expectTyped(c.keys, c.expected) }
