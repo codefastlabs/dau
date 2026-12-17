@@ -66,6 +66,12 @@ struct ImkField: SimField {
         case inside([Unicode.Scalar])
     }
     var memory: Memory?
+    /// D20 "Từ D4 vừa khôi phục sau gõ đúp": the engine from just before a word end that
+    /// dropped a double key's baseline, the restored word left on screen, word-ending
+    /// characters still after the caret, and the letters through the double key's letter.
+    var restoredDouble: (engine: VietEngine, word: [Unicode.Scalar], after: Int, letters: Int)?
+    /// Keys that `restoredDouble` took.
+    var restoredDoubleKeys = 0
     /// (c): the engine before each character typed straight on a word locked by spelling.
     var tail: [VietEngine] = []
 
@@ -91,11 +97,18 @@ struct ImkField: SimField {
             field.engine.reset()
             field.knownNoWord = false
             memory = nil
+            restoredDouble = nil
             tail.removeAll()
             return
         }
         if key == "⏎" {
+            let ending = field.engine
             field.apply(field.engine.endWord(), passing: nil)
+            restoredDouble = nil
+            if reads, let letters = ending.lettersThroughDroppedDouble {
+                let word = Array(ExternalCasesTests.trailingWord(field.text))
+                if !word.isEmpty { restoredDouble = (ending, word, 1, letters) }
+            }
             field.text.append("\n")
             field.knownNoWord = false
             memory = nil
@@ -106,8 +119,25 @@ struct ImkField: SimField {
         let textBefore = field.text
         let remembered = memory
         memory = nil
+        let rememberedDouble = restoredDouble
+        restoredDouble = nil
         let mark = ExternalCasesTests.isMarkKey(key, method: method)
         var done = false
+
+        if reads, let r = rememberedDouble, r.after == 0, r.engine.shown.count == r.letters - 1,
+           mark || ExternalCasesTests.isLetter(key), !field.engine.isComposing,
+           ExternalCasesTests.trailingWord(Array(field.text.suffix(16))) == r.word {
+            var e = r.engine
+            e.restoreFromAppText(r.word)
+            _ = e.handle(key)
+            if e.isComposing, !e.isSpellingLocked, e.lastShown != nil {
+                field.text.removeLast(r.word.count)
+                field.text.append(contentsOf: e.shown)
+                field.engine = e
+                restoredDoubleKeys += 1
+                done = true
+            }
+        }
 
         if case .ended(let word, let after) = remembered, Self.isBoundary(key), after < 2 {
             memory = .ended(word: word, after: after + 1)
@@ -127,6 +157,11 @@ struct ImkField: SimField {
         }
         if !field.engine.isComposing { field.knownNoWord = true }
 
+        if reads, VietEngine.endsWord(key), let letters = before.lettersThroughDroppedDouble,
+           field.text.last == key {
+            let word = Array(ExternalCasesTests.trailingWord(Array(field.text.dropLast())))
+            if !word.isEmpty { restoredDouble = (before, word, 1, letters) }
+        }
         // (b): a word-ending character that made D4 restore the word.
         if variant.contains(.restoredKeys), before.isComposing, before.lastShown != nil,
            !field.engine.isComposing, Self.isBoundary(key), field.text.last == key {
@@ -162,6 +197,19 @@ struct ImkField: SimField {
     mutating func backspace() {
         let remembered = memory
         memory = nil
+        if var r = restoredDouble, !field.engine.isComposing {
+            restoredDouble = nil
+            if r.after > 0 {
+                r.after -= 1
+                restoredDouble = r
+            } else if !r.word.isEmpty {
+                r.word.removeLast()
+                r.engine.backspace()
+                if !r.word.isEmpty && r.engine.isComposing { restoredDouble = r }
+            }
+        } else {
+            restoredDouble = nil
+        }
         if variant.contains(.tailStraight), field.engine.isSpellingLocked, let snapshot = tail.popLast() {
             field.engine = snapshot
             if !field.text.isEmpty { field.text.removeLast() }

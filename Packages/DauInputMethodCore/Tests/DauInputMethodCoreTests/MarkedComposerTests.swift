@@ -107,6 +107,18 @@ struct MarkedComposerTests {
         #expect(s.passedWithMarked == 0)
     }
 
+    @Test("D20 does not apply (D13), so a word D4 restored after a double key is not remembered")
+    func restoredDoubleNotRemembered() {
+        var s = Session()
+        s.type("nhaamff ")
+        #expect(s.app.document == "nhaamff ")
+        s.key(.backspace)
+        s.key(.backspace)
+        s.type("f ")
+        #expect(s.app.document == "nhaamff ")
+        #expect(s.overCalls == 0)
+    }
+
     @Test("every printable word end restores the same way (D4)")
     func punctuation() {
         var s = Session()

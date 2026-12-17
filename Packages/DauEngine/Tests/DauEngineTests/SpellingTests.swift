@@ -86,7 +86,7 @@ struct SpellingTests {
         Case("aaa ", "aa "), Case("ddd ", "dd "), Case("AAA ", "AA "), Case("DDD ", "DD "),
         Case("aww ", "aw "), Case("AWW ", "AW "),
         Case("aaas ", "aas "), Case("ddda ", "dda "), Case("awws ", "aws "), Case("dddd ", "ddd "),
-        Case("aass ", "âs "),                 // D26 baseline: the text shown after the double
+        Case("aass ", "aass "),               // D4: "âs" still has the circumflex, so the keys come back
         Case("aaa⌫ ", "a "), Case("aaa⌫a ", "â "), Case("ddd⌫d ", "đ "),   // ⌫ of the letter releases it
         Case("aaas⌫ ", "aa "), Case("aaas⌫s ", "aas "),                    // the letter is still shown
         Case("aaa⌫⌫aa ", "â "),              // word deleted: the lock is gone
@@ -163,7 +163,7 @@ struct SpellingTests {
     /// Accepted consequences of the D31 place-name rules: these English words spell or
     /// start a valid syllable, so Vietnamese wins (D4) or a later key is a double (D26).
     @Test(arguments: [
-        Case("karma ", "kẩm "), Case("Kansas ", "Kâns "), Case("Kris ", "Krí "),
+        Case("karma ", "kẩm "), Case("Kris ", "Krí "),
         Case("hawks ", "hắk "), Case("gawks ", "gắk "), Case("awkward ", "akward "),
     ])
     func placeNameSideEffects(_ c: Case) { expectTyped(c.keys, c.expected) }

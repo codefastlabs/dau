@@ -154,6 +154,7 @@ Dấu dùng một quy tắc duy nhất cho từ nước ngoài.
 - **Ô chọn rồi gõ:** ở ô áp chữ thay bằng cách chọn vùng thay rồi mới gõ chữ mới, Enter (cả Return lẫn Enter của bàn phím số) và Tab không khôi phục. Từ giữ nguyên chữ đang hiện và phím tới ứng dụng như thường. Dấu cách và dấu câu vẫn khôi phục. Dấu nhận ra ô này khi `selectedRange` ngay sau lần thay trả đúng vùng vừa thay (N3), không theo tên ứng dụng (D5 (Quy tắc theo ứng dụng)). Ô chưa nhận ra thì khôi phục như mọi ô. Hệ quả đã chấp nhận: lần hỏi thêm chỉ có sau một lần thay, nên khi lần thay đầu tiên từ lúc kích hoạt chính là lần khôi phục ở Enter hay Tab thì ô chọn rồi gõ vẫn xoá từ đó.
 - Mũi tên, Esc, click chuột, tổ hợp có ⌘, ⌃ hoặc ⌥, cùng việc đổi cài đặt, nguồn đầu vào, ô nhập hay ứng dụng giữa chừng một từ chỉ reset bộ đệm, **không** khôi phục.
 - **Mốc khôi phục:** "đúng như phím đã gõ" tính từ mốc gần nhất. Mặc định mốc là đầu từ. Sau gõ đúp (D26 (Gõ đúp phím dấu)), sau Backspace (D32) hoặc khi từ được đọc từ ứng dụng (D20), mốc là chữ đang hiển thị lúc đó, cộng các phím gõ sau ("tesst␣" → "test␣").
+  - Khi chữ khôi phục từ mốc do gõ đúp vẫn còn dấu tiếng Việt (dấu thanh, mũ, móc, trăng hay đ), lần gõ đúp đó không đưa được chữ gốc ra. Dấu bỏ mốc đó và khôi phục từ mốc trước nó ("monsoon␣" → "monsoon␣", "worry␣" → "worry␣"; "tesst␣" vẫn ra "test␣"). Mốc do Backspace hay do đọc từ ứng dụng không bị bỏ.
 
 **Giới hạn đã biết — tự sửa chính tả của macOS:** trên macOS 27.2 (bản đã đo), ở app bật tự sửa chính tả, hệ thống có thể sửa chữ vừa gõ sau dấu cách, với mọi bộ gõ, kể cả chữ Dấu đã trả đúng và chữ cái đứng một mình ("carr" → "car" rồi thành "cả"). Dấu không tắt tự sửa (N4 (Không tự đổi cài đặt hệ thống)), không chặn hệ thống thêm dấu cho từ gõ không dấu và không đoán từ người gõ định viết. Người gõ quay lại thêm dấu thì tính trên chữ đang hiện (D20, ý "Từ hệ thống vừa sửa"). Người dùng hoàn tác bằng ⌘Z hoặc bấm vào chữ bị sửa.
 
@@ -379,7 +380,7 @@ Tính năng "Thêm dấu cho từ đã gõ" đọc chữ đang hiển thị như
 - Dấu không tự thêm biến đổi khác để từ thành hợp lệ ("viet" + j → "vietj").
 - "Hợp lệ" ở đây xét theo mức tiền tố của D30 (Kiểm tra chính tả), như lúc đang gõ, với một khác biệt. Nguyên âm phải giữ đúng dấu phụ đang hiển thị, vì Dấu không tự thêm biến đổi khác. Vì vậy "viet" + j → "vietj", không chờ mũ như lúc gõ "viẹt". Hệ quả là "hoc" + f hiện "hòc". Khi kết thúc từ thì D31 khôi phục thành "hocf".
 - Gõ đúp trên từ đọc lại vẫn là xoá dấu theo D26 ("cả" + r → "car").
-- Dấu không giữ "lịch sử từ" để Backspace quay lại sửa như OpenKey.
+- Dấu không giữ "lịch sử từ" để Backspace quay lại sửa như OpenKey, trừ từ D4 vừa khôi phục sau gõ đúp (ý dưới).
 - **Khi nào đọc:** Dấu đọc ở phím chữ cái, phím dấu thanh hoặc phím biến đổi đầu tiên khi bộ đệm trống mà chưa biết chữ trước con trỏ (sau reset, click, ⌫, Return hoặc Tab), kể cả khi trước con trỏ không có chữ hay phím cuối cùng được chèn nguyên. Mỗi lần gồm một `selectedRange` và một lần đọc chữ trước con trỏ (N3). Gõ liền qua dấu cách thì không đọc.
 - **Phạm vi:**
   - Tính năng không áp dụng ở app đang bật gạch chân (D13), vì chế độ đó không thay chữ đã chốt.
@@ -394,9 +395,10 @@ Tính năng "Thêm dấu cho từ đã gõ" đọc chữ đang hiển thị như
 - **Từ hệ thống vừa sửa:** tự sửa chính tả của macOS (D4) có thể đổi từ Dấu vừa trả ngay sau dấu cách. Giả sử người gõ ⌫ qua dấu cách hoặc dấu câu vừa kết thúc từ (không tính Return, Tab) rồi gõ phím dấu và kết quả D20 trên từ Dấu đã trả trùng chữ đang hiện (không phân biệt hoa thường). Khi đó Dấu giữ nguyên chữ ("Tôi hoc␣⌫j bài" → "Tôi học bài"). Hệ thống sửa thành chữ khác kết quả đó thì D20 tính trên chữ đang hiện.
   - Luật này không áp dụng khi từ Dấu đã trả kết thúc lúc còn hiện chữ của phím gõ đúp (D26) hoặc là từ D4 đã khôi phục, vì người gõ đã chọn chữ không dấu. Từ mà Backspace đã xoá chữ của phím gõ đúp thì tính như mọi từ.
   - Dấu chỉ nhớ đúng từ vừa trả và quên nó khi có click, mũi tên, phím tắt, đổi nguồn hay ⌫ thứ hai.
+- **Từ D4 vừa khôi phục sau gõ đúp:** khi D4 bỏ mốc gõ đúp ở cuối từ (D4, ý "Mốc khôi phục"), Dấu nhớ chữ đang ghép ngay trước lúc khôi phục. Mỗi ⌫ lùi vào từ bỏ chữ cuối ở cả chữ trên màn hình lẫn chữ đã nhớ (D32). Khi chuỗi ⌫ dừng ngay sau khi xoá chữ do phím gõ đúp thêm vào, phím tiếp theo áp lên chữ đã nhớ thay cho chữ trên màn hình nếu kết quả còn là tiền tố hợp lệ theo D30 ("nhaamff␣⌫⌫f␣" → "nhầm␣"); mốc khôi phục của từ khi đó là chữ đang hiện trên màn hình, như mọi từ đọc lại ("worry␣⌫⌫⌫ry␣" → "worry␣"). Chưa xoá tới chữ đó hay đã xoá quá chữ đó thì từ theo luật thường ("monsoom␣⌫⌫n␣" → "monsoon␣"). Dấu chỉ dùng chữ đã nhớ cho phím đầu tiên sau chuỗi ⌫, và quên nó khi có phím khác ⌫, click, mũi tên, phím tắt, đổi nguồn, khi ⌫ xoá hết từ hay khi chữ đọc được khác chữ đã nhớ. Lần khôi phục giữa từ của D33 không nhớ chữ.
 - **Sau sự kiện reset của D4:** sự kiện reset của D4 (mũi tên, click, đổi nguồn, ⌘, ⌃, ⌥) chỉ xoá bộ đệm, không chặn D20, nên phím dấu kế tiếp có thể đặt dấu vào chữ ngay trước con trỏ ("tô|i" + s → "tối"). Muốn không có hành vi này thì tắt công tắc D20.
 
-**Hệ quả đã chấp nhận:** từ mới viết thường hoặc viết hoa như từ có sẵn, gõ dính sau từ tiếng Việt mà vài chữ đầu ghép lại vẫn hợp lệ, thì vẫn nối ("ba" + "nawm" → "banawm"). Theo ngoại lệ (b), từ tiếng Việt gõ dính sau từ nước ngoài cũng được chèn nguyên ("iPhone" + "mowis" → "iPhonemowis"). Với từ hệ thống vừa sửa, gõ lại phím dấu để xoá dấu hệ thống vừa thêm không đổi gì ở lần đầu; z hay ⌘Z vẫn xoá được.
+**Hệ quả đã chấp nhận:** từ tiếng Anh mà ⌫⌫ rồi gõ lại chính chữ cuối, khi chữ đó là phím dấu, thì ra chữ Việt ("express␣⌫⌫s␣" → "ếp␣"), vì chuỗi phím trùng với cách sửa một lần lỡ gõ đúp. Từ mới viết thường hoặc viết hoa như từ có sẵn, gõ dính sau từ tiếng Việt mà vài chữ đầu ghép lại vẫn hợp lệ, thì vẫn nối ("ba" + "nawm" → "banawm"). Theo ngoại lệ (b), từ tiếng Việt gõ dính sau từ nước ngoài cũng được chèn nguyên ("iPhone" + "mowis" → "iPhonemowis"). Với từ hệ thống vừa sửa, gõ lại phím dấu để xoá dấu hệ thống vừa thêm không đổi gì ở lần đầu; z hay ⌘Z vẫn xoá được.
 
 **Vì sao:** đọc chữ đang hiện cho người gõ quay lại thêm dấu vào từ đã gõ mà không xung đột với D4. Cách nối và ba ngoại lệ chọn bằng mô phỏng engine trên 10.303 ca ngoài, trong đó luôn nối làm hỏng 34 ca.
 
@@ -471,7 +473,7 @@ Sau khi gõ đúp phím dấu để giữ chữ gốc (chuẩn Telex, D4), các 
 **Hệ quả đã chấp nhận:**
 
 - Từ tiếng Anh có chữ cái lặp trùng phím dấu thanh mất một chữ nếu gõ bình thường ("password" → "pasword", "coffee" → "cofee"). Muốn giữ thì gõ chữ đó 3 lần ("passsword", "cofffee").
-- Từ tiếng Anh có chữ cái lặp trùng phím dấu thanh hoặc phím biến đổi mất cả dấu lẫn một chữ ("worry" → "ưory", "express" → "êps", "versus" → "veus"). Dấu giữ nguyên hành vi này; người dùng gõ tiếng Anh bằng U.S. (D2).
+- Từ tiếng Anh có chữ cái lặp trùng phím dấu thanh hoặc phím biến đổi mà chữ sau lần gõ đúp không còn dấu thì vẫn mất một chữ ("versus" → "veus"). Chữ còn dấu thì D4 khôi phục từ mốc trước lần gõ đúp ("worry" và "express" giữ nguyên).
 - Backspace lùi qua chữ của phím gõ đúp rồi gõ lại thì từ thành chữ Việt ("tesst" ⌫⌫ "st" → "tét"); muốn giữ chữ gốc thì gõ đúp lại.
 - "carr" ⌫ r ⌫ r ra "cr", vì Backspace trên "cả" bỏ cả chữ "ả" (D32).
 
@@ -535,7 +537,7 @@ Kiểm tra chính tả luôn chạy trong engine và không có công tắc riê
 - **Nới cho địa danh:** k được đứng trước mọi nguyên âm (Kon Tum), "kr" được làm phụ âm đầu (Krông Pắc) và k được làm âm cuối **chỉ sau ă**, với cùng ràng buộc dấu như c (Đắk Lắk). Dấu không dùng danh sách ngoại lệ, cùng tinh thần với D4.
   - Vần "ăk" chỉ được nhận khi ă đã có trước k ("Lawks" → "Lắk"). Phím biến đổi gõ sau k ("lakws") không biến đổi.
 
-**Hệ quả đã chấp nhận:** "AA", "DD", "aw", "dd" gõ hai phím ra "Â", "Đ", "ă", "đ"; muốn chữ gốc thì gõ đúp. Với luật nới cho địa danh, 6 trên 428 từ tiếng Anh đổi (karma → kẩm).
+**Hệ quả đã chấp nhận:** "AA", "DD", "aw", "dd" gõ hai phím ra "Â", "Đ", "ă", "đ"; muốn chữ gốc thì gõ đúp. Với luật nới cho địa danh, 5 trên 428 từ tiếng Anh đổi (karma → kẩm).
 
 **Vì sao:** người dạy tiếng Việt gõ từng mặt chữ ("a, ă, â… d, đ") và chữ viết tắt "Đ/c" bắt đầu bằng một chữ đ đứng riêng. k làm âm cuối chỉ sau ă vì cho k cuối ở mọi vần làm hỏng 19 từ tiếng Anh (ask → ák).
 
@@ -545,7 +547,7 @@ Kiểm tra chính tả luôn chạy trong engine và không có công tắc riê
 
 Backspace bỏ chữ cuối đang hiển thị cùng mọi dấu trên chữ đó. Dấu thanh nằm ở chữ khác thì giữ nguyên chỗ ("hoà" ⌫ → "ho", "toán" ⌫ → "toá").
 
-- Từ lúc đó, mốc khôi phục của từ là chữ đang hiển thị; Dấu không giữ chuỗi phím gốc cũ.
+- Từ lúc đó, mốc khôi phục của từ là chữ đang hiển thị; Dấu không giữ chuỗi phím gốc cũ. Ngoại lệ là chữ đã nhớ của từ D4 vừa khôi phục sau gõ đúp (D20).
 - Ở chế độ thay tại chỗ, ⌫ luôn đi thẳng tới app và Dấu không thay chữ khi ⌫.
 
 **Hệ quả đã chấp nhận:** ở kiểu đặt dấu cũ, dấu thanh của phần còn lại có thể đứng ở chỗ của kiểu mới cho tới khi từ đổi tiếp ("hoàn" ⌫ → "hoà", không phải "hòa").

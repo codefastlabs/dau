@@ -22,10 +22,11 @@ struct SettledRulesTests {
     func wAfterGiSimpleTelex(_ c: Case) { expectTyped(c.keys, c.expected, simpleTelex) }
 
     /// D26: a second w on "ưa" removes the horn and locks the word, so a later z is a
-    /// letter and the tone stays.
+    /// letter and the tone stays; at the word end the tone is still there, so D4 restores
+    /// the keys ("Mốc khôi phục").
     @Test(arguments: [
         Case("huaww", "huaw"), Case("chuaww ", "chuaw "), Case("muaww", "muaw"),
-        Case("muaww ", "muaw "), Case("chuawrwz", "chủawz"), Case("chuawrwz ", "chủawz "),
+        Case("muaww ", "muaw "), Case("chuawrwz", "chủawz"), Case("chuawrwz ", "chuawrwz "),
         // D26 "Ngoại lệ": a lone-w ư followed by a vowel keeps the second w as a letter.
         Case("waw", "ưaw"), Case("waw ", "waw "), Case("Warwick ", "Warwick "),
         Case("waxwing ", "waxwing "), Case("wraw ", "wraw "),
@@ -34,7 +35,7 @@ struct SettledRulesTests {
     func secondWOnHornedUA(_ c: Case) { expectTyped(c.keys, c.expected) }
 
     @Test(arguments: [
-        Case("huaww", "huaw"), Case("chuawrwz", "chủawz"), Case("chuawrwz ", "chủawz "),
+        Case("huaww", "huaw"), Case("chuawrwz", "chủawz"), Case("chuawrwz ", "chuawrwz "),
     ])
     func secondWOnHornedUASimpleTelex(_ c: Case) { expectTyped(c.keys, c.expected, simpleTelex) }
 

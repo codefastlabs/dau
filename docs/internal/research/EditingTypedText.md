@@ -95,7 +95,7 @@ Ký hiệu:
 | B12 | `vieejt␣⌫s␣` | viết | viết | việts | T | ✓ / K7 |
 | B13 | `khoongf␣⌫z␣` | không | không | khồngz | T | ✓ / K7 |
 | B14 | `chaos␣⌫f␣` | chào | chào | cháof | T | ✓ / K7 |
-| B15 | `nhaamff␣⌫⌫f␣` | nhầm | nhầm | nhâmf | N | ✓ / K7 |
+| B15 | `nhaamff␣⌫⌫f␣` | nhầm | nhầm | nhaamff | N | ✓ D4 khôi phục "nhaamff", phím f áp lên chữ đã nhớ (D20, ý "Từ D4 vừa khôi phục sau gõ đúp") / K7 |
 | B16 | `duow␣⌫cj␣` | dược | dược | duơcj | M | ✓ / K7 |
 | B17 | `hoc␣⌫j␣` | học | học | hocj | M T | ✓ / K7 |
 | B18 | `hocf␣⌫⌫j␣` | học | học | hocj | M | ✓ / K7 |

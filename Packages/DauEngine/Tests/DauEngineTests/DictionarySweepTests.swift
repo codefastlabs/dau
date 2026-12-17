@@ -346,6 +346,7 @@ struct DictionarySweepTests {
 
         let english = try Self.englishSweep()
         report += english.report
+        report += try Self.englishEditSweep()
         report += "\nelapsed \(Int(Date().timeIntervalSince(started))) s; TSV in build/dict-sweep/\n"
         print(report)
         #expect(standardWrong == 0, "\(standardWrong) standard Vietnamese typings came out wrong")
@@ -414,8 +415,8 @@ struct DictionarySweepTests {
         case verbatim
         /// Not the keys, and a syllable the engine judges valid (D4: Vietnamese wins).
         case vietnamese
-        /// A key typed twice undid a transform, so the restore baseline is the text shown
-        /// then (D4 "Mốc khôi phục", D26; "coffee" → "cofee", "monsoon" → "mónon").
+        /// A key typed twice undid a transform and left no mark, so the restore baseline
+        /// is the text shown then (D4 "Mốc khôi phục", D26; "coffee" → "cofee").
         case doubleKey
         /// Auto restore off: the word stays as shown (D30, D33).
         case leftAsShown
@@ -442,7 +443,7 @@ struct DictionarySweepTests {
             return (.vietnamese, outString)
         }
         let unchangedAtBoundary = pre.overflow || out == pre.shown
-        if baselineMoved && (unchangedAtBoundary || out == Array(pre.raw)) { return (.doubleKey, outString) }
+        if baselineMoved && (unchangedAtBoundary || out == Array(pre.restoreText)) { return (.doubleKey, outString) }
         if !options.autoRestore && unchangedAtBoundary { return (.leftAsShown, outString) }
         return (.invariantBroken, outString)
     }
@@ -472,5 +473,69 @@ struct DictionarySweepTests {
         }
         try tsv.write(to: outDir.appendingPathComponent("english-changed.tsv"), atomically: true, encoding: .utf8)
         return (report, broken)
+    }
+
+    /// Telex, through the input method's D20 model (`ImkField`): every word that Space leaves
+    /// as typed, then ⌫ k times (k = 2…length: the Space and k − 1 letters) and the deleted
+    /// letters again, then Space. Counts outputs that are not the word: a key taken by the
+    /// remembered composition (D20 "Từ D4 vừa khôi phục sau gõ đúp"), the kept letters
+    /// followed by the retyped ones as their own word (D20 "Chữ cái gõ sát chữ có sẵn"),
+    /// another standard syllable, and the rest; and, among them, outputs that carry marks.
+    static func englishEditSweep() throws -> String {
+        guard FileManager.default.fileExists(atPath: englishList.path) else { return "" }
+        let words = try lines(englishList).filter { $0.unicodeScalars.allSatisfy { $0.value >= 0x61 && $0.value <= 0x7A } }
+        let options = EngineOptions()
+        func field(_ keys: String) -> ImkField {
+            var f = ImkField(options)
+            for k in keys.unicodeScalars { f.press(k) }
+            return f
+        }
+        func typed(_ keys: String) -> [Unicode.Scalar] { field(keys).text }
+        struct Count { var paths = 0, wrong = 0, copy = 0, newWord = 0, syllable = 0, other = 0, marked = 0 }
+        var byK: [Int: Count] = [:]
+        var verbatimWords = 0
+        var tsv = "word\tk\tkeys\toutput\tclass\tmarked\n"
+        for w in words {
+            let scalars = Array(w.unicodeScalars)
+            guard typed(w + " ") == scalars + [" "] else { continue }
+            verbatimWords += 1
+            guard scalars.count >= 1 else { continue }
+            for k in 2...max(2, scalars.count) where k <= scalars.count {
+                let again = String(String.UnicodeScalarView(scalars.suffix(k - 1)))
+                let keys = w + " " + String(repeating: "⌫", count: k) + again + " "
+                let edited = field(keys)
+                let out = edited.text
+                var c = byK[min(k, 4)] ?? Count()
+                c.paths += 1
+                if out != scalars + [" "] {
+                    c.wrong += 1
+                    let word = out.dropLast()
+                    let syllable = ExternalCasesTests.validSyllable(word, allowZFWJ: false)
+                    let marked = word.contains { $0.value >= 0x80 }
+                    let kept = scalars.prefix(scalars.count - (k - 1))
+                    let newWord = Array(word) == Array(kept) + typed(again + " ").dropLast()
+                    let copy = edited.restoredDoubleKeys > 0
+                    let kind = copy ? "copy" : newWord ? "newWord" : syllable ? "syllable" : "other"
+                    switch kind {
+                    case "copy": c.copy += 1
+                    case "newWord": c.newWord += 1
+                    case "syllable": c.syllable += 1
+                    default: c.other += 1
+                    }
+                    if marked { c.marked += 1 }
+                    tsv += "\(w)\t\(k)\t\(keys)\t\(String(String.UnicodeScalarView(word)))\t\(kind)\t\(marked)\n"
+                }
+                byK[min(k, 4)] = c
+            }
+        }
+        try tsv.write(to: outDir.appendingPathComponent("english-edit-paths.tsv"), atomically: true, encoding: .utf8)
+        var report = "\nENGLISH EDIT PATHS (Telex, IMK model): \(verbatimWords) words that Space leaves as typed; "
+            + "word␣, ⌫×k, the k − 1 deleted letters again, ␣\n"
+        report += row(["k", "paths", "not the word", "remembered copy", "new word", "other syllable", "other", "carry marks"])
+        for k in byK.keys.sorted() {
+            let c = byK[k]!
+            report += row([k == 4 ? "≥4" : "\(k)", "\(c.paths)", "\(c.wrong)", "\(c.copy)", "\(c.newWord)", "\(c.syllable)", "\(c.other)", "\(c.marked)"])
+        }
+        return report
     }
 }

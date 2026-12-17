@@ -137,6 +137,7 @@ Nhật ký thay đổi của `docs/Decisions.md`, đọc khi cần biết một 
 - 11/11/2026 (sổ viết lại): đoạn "Giới hạn đã biết — tự sửa chính tả của macOS" rút còn luật. Phần chuyển khỏi sổ, nguyên văn: "Nó có thể sửa chữ tiếng Anh thành chữ tiếng Việt khi phía trước là câu tiếng Việt ('…Sunrise car␣' → 'cả'), kể cả khi gõ bằng bàn phím U.S. Việc này xảy ra sau khi Dấu đã trả đúng 'car' nên đè lên kết quả gõ đúp ('carr' → 'car'). Chữ cái đứng một mình cũng bị đổi ('Mình chọn phương án d.' → 'Mình chọn phương án Đ.'). … Từ quên dấu có thể bị sửa thành từ khác ý người gõ ('Bé xây lâu đài cat␣' → 'cắt'); quay lại thêm dấu lúc đó tính trên chữ đang hiện ('cắt' + ⌫s → 'căts'), Dấu không đoán từ người gõ định viết. Các ca đã thấy đều là chữ còn thiếu dấu lúc bấm dấu cách; từ đã gõ dấu ngay trong từ không bị sửa ở lần đo nào ('Bé xây lâu đài cats␣' → 'cát', gõ tay). Hệ thống hiện chữ định sửa trong một bong bóng dưới từ khi người gõ dừng sau từ; dấu cách chấp nhận."
 
 - 17/11/2026 (sau kiểm toán số đo; luật không đổi): "từ macOS 27.2" thành "trên macOS 27.2 (bản đã đo)", vì chưa đo bản trước.
+- 17/12/2026 (người bảo trì chốt): "Mốc khôi phục" thêm ý bỏ mốc gõ đúp khi chữ khôi phục từ mốc đó còn dấu tiếng Việt. Lượt quét 100.000 từ tiếng Anh cho thấy 476 từ ra chữ vừa không phải tiếng Việt vừa không phải chữ gốc ("monsoon" → "mónon", "necessary" → "nêcsary"; [`external-test-inputs/README.md`](../research/external-test-inputs/README.md) mục 7). Khôi phục thẳng về phím gốc đã bị loại vì "tesst" sẽ không còn ra "test" (D26).
 
 - 29/11/2026: sổ rút gọn, mỗi mục còn luật, hệ quả đã chấp nhận và một hai câu lý do; luật không đổi. Bản trước của các đoạn đã rút gọn hay chuyển khỏi sổ, nguyên văn:
 
@@ -606,6 +607,7 @@ Nhật ký thay đổi của `docs/Decisions.md`, đọc khi cần biết một 
 >
 > **Xem thêm:** mô phỏng ở [`docs/internal/research/external-test-inputs/README.md`](../research/external-test-inputs/README.md) mục 3.4; chi phí mỗi lần đọc và số đo "Từ hệ thống vừa sửa" ở [`docs/internal/history/DecisionsLog.md`](#nhật-ký-sổ-quyết-định) mục D20; cơ chế ở [`docs/internal/Architecture.md`](../Architecture.md) mục "Thêm dấu cho từ đã gõ".
 
+- 17/12/2026 (người bảo trì chốt, cùng thay đổi ở D4 và D32): thêm ý "Từ D4 vừa khôi phục sau gõ đúp" và hệ quả "express␣⌫⌫s␣" → "ếp␣". Lý do: luật mới của D4 khôi phục về phím gốc làm hỏng cách sửa một lần lỡ gõ đúp sau dấu cách ("nhaamff␣⌫⌫f␣" ra "nhaamff" thay vì "nhầm"). Trong 15 luật đã đo, chỉ cách nhớ chữ đang ghép giữ đúng mọi ca sửa tiếng Việt (61.901 ca sinh từ hai danh sách âm tiết, ma trận `EditingTypedText.md`, TypistSim) mà không để lại từ tiếng Anh mang dấu. Hệ quả "express␣⌫⌫s␣" → "ếp␣" gặp ở 95 trên 97.592 từ tiếng Anh của lượt quét (chuỗi phím trùng hệt cách sửa B15). Cách nói cũ: "Dấu không giữ "lịch sử từ" để Backspace quay lại sửa như OpenKey."
 
 ### D21. Gõ tắt phụ âm
 
@@ -742,6 +744,7 @@ Nhật ký thay đổi của `docs/Decisions.md`, đọc khi cần biết một 
 >
 > **Xem thêm:** ca thử của bộ gõ khác ở [`docs/internal/research/external-test-inputs/README.md`](../research/external-test-inputs/README.md) mục 1; mô phỏng người gõ sửa chữ ở [`docs/internal/research/EditingTypedText.md`](../research/EditingTypedText.md) mục 4.
 
+- 17/12/2026 (người bảo trì chốt, cùng thay đổi ở D4): bỏ "worry" → "ưory" và "express" → "êps" khỏi hệ quả đã chấp nhận. Cách nói cũ: "Từ tiếng Anh có chữ cái lặp trùng phím dấu thanh hoặc phím biến đổi mất cả dấu lẫn một chữ ("worry" → "ưory", "express" → "êps", "versus" → "veus"). Dấu giữ nguyên hành vi này; người dùng gõ tiếng Anh bằng U.S. (D2)."
 
 ### D27. Không có phím gõ nhanh ơ, ư
 
@@ -828,12 +831,15 @@ Nhật ký thay đổi của `docs/Decisions.md`, đọc khi cần biết một 
 >
 > **Xem thêm:** ba điểm "qu", âm đệm sau b, m, p, v và hai vần "oao", "uêu" lấy từ ca thử của bộ gõ khác ([`docs/internal/research/external-test-inputs/README.md`](../research/external-test-inputs/README.md) mục 2.2).
 
+- 17/12/2026 (theo thay đổi D4 cùng ngày): "6 trên 428" thành "5 trên 428", vì "Kansas" nay khôi phục nguyên chữ thay vì ra "Kâns".
 
 ### D32. Backspace
 
 - 29/10/2026: luật gốc ("(29/10/2026)").
 - 05/11/2026: "quá" ⌫ → "qu" ("(05/11/2026)").
 - 30/11/2026 (người bảo trì chốt): ⌫ bỏ chữ cuối cùng mọi dấu trên chữ đó, dấu thanh ở chữ khác giữ nguyên chỗ, và ở chế độ thay tại chỗ ⌫ luôn đi thẳng tới app. Cách nói cũ: "Backspace bỏ chữ cuối đang hiển thị khỏi bộ đệm và đặt lại dấu theo vần còn lại ("hoà" ⌫ → "hò")."; ý "Khi chỉ còn lại "qu" thì không còn vần để đặt dấu ("quá" ⌫ → "qu")."; mục lục: "Backspace bỏ chữ cuối đang hiện và đặt lại dấu."; Vì sao: "để tránh hai bộ đệm lệch nhau như ở OpenKey." Lý do: phép so bốn cách xử lý ⌫ trên mọi âm tiết ([`BackspacePolicy.md`](../research/BackspacePolicy.md)). Với luật cũ, ⌫ trong từ đang gõ khác ⌫ của app trên cùng chữ ở 675 âm tiết, thói quen xoá tới chữ sai rồi gõ lại hỏng ở thêm 5.200 trên 12.975 ca lỡ phím dấu, và xoá hết 12.975 từ có dấu cần 5.635 lần thay chữ. Luật cũ chỉ hơn ở lỗi nhầm nguyên âm cuối (trung bình 2,39 so với 2,52 phím). Ở kiểu đặt dấu cũ, phần còn lại không được đặt lại dấu, để ⌫ luôn đi thẳng.
+
+- 17/12/2026 (người bảo trì chốt, cùng thay đổi ở D20): thêm ngoại lệ chữ đã nhớ của từ D4 vừa khôi phục sau gõ đúp.
 
 ### D33. Độ dài từ
 

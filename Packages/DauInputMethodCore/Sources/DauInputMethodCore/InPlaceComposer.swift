@@ -175,6 +175,36 @@ public struct InPlaceComposer {
     /// The word `seedWord` read for the current key (to tell a double key on it, D26).
     private var keySeededWord: [Unicode.Scalar]?
 
+    /// D20 "Từ D4 vừa khôi phục sau gõ đúp": the engine just before a word end that dropped
+    /// a double key's baseline (D4 "Mốc khôi phục"), followed through each ⌫ into the word
+    /// the restore left. Lives until any other key or a reset.
+    struct RestoredDouble {
+        var composition: VietEngine
+        /// The restored word as the app shows it, less what ⌫ deleted.
+        var shown: [Unicode.Scalar]
+        /// Word-ending characters still before the caret.
+        var endings: Int
+        /// `VietEngine.lettersThroughDroppedDouble` of `composition` at the word end.
+        var letters: Int
+        /// ⌫ deleted the double key's letter and nothing before it: the next key applies to
+        /// `composition`. Deeper, the screen and `composition` no longer hold the same letters.
+        var released: Bool { endings == 0 && composition.shown.count == letters - 1 }
+
+        /// ⌫ deletes the last word-ending character, else the last character of both the
+        /// screen and the composition (D32).
+        mutating func backspace() {
+            if endings > 0 {
+                endings -= 1
+            } else if !shown.isEmpty {
+                shown.removeLast()
+                composition.backspace()
+            }
+        }
+    }
+    private(set) var restoredDouble: RestoredDouble?
+    /// The released `restoredDouble` the current key may apply to.
+    private var keyRestoredDouble: RestoredDouble?
+
     /// UTF-16 units read before the caret: the longest word the engine tracks (D33) is at
     /// most 13 scalars decomposed, and one more shows whether the word goes on past the read.
     static let readLength = 16
@@ -327,6 +357,7 @@ public struct InPlaceComposer {
         before = .unknown
         checkedLockedWord = false
         produced = nil
+        restoredDouble = nil
         undidMarkLetters = nil
         caretBeforeLastDeletion = nil
         overtypeNotApplied = nil
@@ -337,6 +368,7 @@ public struct InPlaceComposer {
     public mutating func noteEvent(at time: TimeInterval?) {
         if let time { lastEventTime = time }
         caretBeforeLastDeletion = nil  // the click came between the ⌫ and the next key
+        restoredDouble = nil
         overtypeNotApplied = nil
         moveNotApplied = nil
         shortcutSinceAnswer = false
@@ -347,6 +379,7 @@ public struct InPlaceComposer {
         failedReads = 0
         lastEventTime = nil
         produced = nil
+        restoredDouble = nil
         caretBeforeLastDeletion = nil
         overtypeNotApplied = nil
         moveNotApplied = nil
@@ -433,6 +466,12 @@ public struct InPlaceComposer {
         tracker.lateness.keyInBurst = !settled
         armBackspaceWait(sinceLast: sinceLast)
         let lastProduced = takeProducedWord(for: route)
+        let lastRestoredDouble = restoredDouble
+        restoredDouble = nil
+        keyRestoredDouble = nil
+        if case .character = route, let lastRestoredDouble, lastRestoredDouble.released {
+            keyRestoredDouble = lastRestoredDouble
+        }
 
         switch route {
         case .ignore:
@@ -447,6 +486,10 @@ public struct InPlaceComposer {
             moveNotApplied = caret.map { KeyNotApplied(pending: NSRange(location: $0, length: 0), applied: nil) }
             return Outcome(kind: .reset)
         case .backspace:
+            if !engine.isComposing, var remembered = lastRestoredDouble {
+                remembered.backspace()
+                if !remembered.shown.isEmpty, remembered.composition.isComposing { restoredDouble = remembered }
+            }
             return handleBackspace(lastProduced: lastProduced, engine: &engine)
         case .endWord:
             return handleEndWord(engine: &engine, client: client)
@@ -526,15 +569,22 @@ public struct InPlaceComposer {
     private mutating func handleEndWord(engine: inout VietEngine, client: some InPlaceClient) -> Outcome {
         var result = Outcome()
         let wordBefore = engine.isComposing ? engine.shown : nil
+        let ending = engine
+        var remembered: RestoredDouble?
         if case .replace(let deleteCount, let insert) = engine.endWord() {
             if field.classification == .selectsThenTypes {
                 result.restoreSkipped = true
             } else {
                 result = replace(deleteCount: deleteCount, insert: insert, selection: nil, client: client,
                                  word: wordBefore)
+                if result.kind != .mismatch, result.kind != .unsupported, let wordBefore {
+                    remembered = Self.restoredDouble(ending, word: wordBefore, deleteCount: deleteCount,
+                                                     insert: Array(insert))
+                }
             }
         }
         reset(engine: &engine)
+        restoredDouble = remembered
         result.consumed = false
         return result
     }
@@ -600,6 +650,7 @@ public struct InPlaceComposer {
         let engineBefore: VietEngine? = engine.options.advanced == .consonantShortcuts && wordBefore != nil
             ? engine : nil
         let tracked = engine.lastShown != nil  // not D33's pass-through state
+        let ending: VietEngine? = tracked && VietEngine.endsWord(scalar) ? engine : nil
         let action = engine.handle(scalar)
         switch action {
         case .passThrough:
@@ -623,6 +674,11 @@ public struct InPlaceComposer {
         if !engine.isComposing {
             noteWordEnded(by: scalar, action: action, result: result, word: wordBefore, tracked: tracked,
                           engineBefore: engineBefore)
+            if result.kind != .mismatch, result.kind != .unsupported, let ending, let wordBefore,
+               case .replace(let deleteCount, let insert) = action {
+                restoredDouble = Self.restoredDouble(ending, word: wordBefore, deleteCount: deleteCount,
+                                                     insert: Array(insert.dropLast()))
+            }
         }
         return result
     }
@@ -1003,6 +1059,11 @@ public struct InPlaceComposer {
         if word.count == text.unicodeScalars.count && location > text.utf16.count {
             return addsMarksToTypedWord ? continueForeignWord(word, scalar, location: location, engine: &engine, client: client) : nil
         }
+        if rule != .resync, let remembered = keyRestoredDouble, remembered.shown == word,
+           let outcome = applyToRestoredDouble(remembered, scalar, selection: selection, engine: &engine,
+                                               client: client) {
+            return outcome
+        }
         // Every scalar the engine accepts is in the BMP, so scalar counts are UTF-16 counts.
         guard word.allSatisfy({ $0.utf16.count == 1 }), engine.seed(displayed: word) else {
             return addsMarksToTypedWord ? continueForeignWord(word, scalar, location: location, engine: &engine, client: client) : nil
@@ -1024,6 +1085,35 @@ public struct InPlaceComposer {
         noteSeeded(word, engine: engine)
         return applySeededKey(scalar, action: action, word: word, selection: selection, engine: &engine,
                               client: client)
+    }
+
+    /// D20 "Từ D4 vừa khôi phục sau gõ đúp": the key applies to the remembered composition
+    /// instead of the restored word on screen when the result is a valid prefix (D30), in
+    /// one replacement of that word; the word restores from the text read (D4 "Mốc khôi
+    /// phục"). nil: the key goes on as after any ⌫.
+    private mutating func applyToRestoredDouble(_ remembered: RestoredDouble, _ scalar: Unicode.Scalar,
+                                                selection: NSRange, engine: inout VietEngine,
+                                                client: some InPlaceClient) -> Outcome? {
+        var composition = remembered.composition
+        composition.restoreFromAppText(remembered.shown)
+        _ = composition.handle(scalar)
+        guard composition.isComposing, Self.isValidPrefix(composition) else { return nil }
+        engine = composition
+        keySeededWord = remembered.shown
+        noteSeeded(remembered.shown, engine: engine)
+        return applySeededKey(scalar, action: engine.replacement(of: remembered.shown, typed: scalar),
+                              word: remembered.shown, selection: selection, engine: &engine, client: client)
+    }
+
+    /// What to remember when a word end with `deleteCount` and `insert` (the word's part,
+    /// without the ending character) restored `ending`'s word past a double key; nil
+    /// otherwise.
+    static func restoredDouble(_ ending: VietEngine, word: [Unicode.Scalar], deleteCount: Int,
+                               insert: [Unicode.Scalar]) -> RestoredDouble? {
+        guard let letters = ending.lettersThroughDroppedDouble, deleteCount <= word.count else { return nil }
+        let shown = Array(word.dropLast(deleteCount)) + insert
+        guard !shown.isEmpty else { return nil }
+        return RestoredDouble(composition: ending, shown: shown, endings: 1, letters: letters)
     }
 
     /// The text `seedWord` reads before `location`: `alreadyRead` when the caller has it,

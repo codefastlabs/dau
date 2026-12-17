@@ -21,7 +21,7 @@ Tài liệu tham khảo cho engine (M1 (Engine) trở đi): OpenKey làm gì, �
 | "Đặt dấu tự do" | biến `vFreeMark` nghĩa là "không dời dấu" và bị ghi đè 0 khi khởi động (B18) | gõ phím dấu thanh ở đâu cũng được, dấu tự dời (D28 (Đặt dấu tự do)) |
 | Kiểm tra chính tả | có công tắc | luôn chạy (D30 (Kiểm tra chính tả)) |
 | Từ dài | bộ đệm 32 phần tử, dịch trái (B15) | quá 7 chữ cái thì khôi phục ngay, phím sau engine để nguyên (bộ gõ tự chèn ký tự, N3; D33 (Độ dài từ)) |
-| Backspace | bỏ một chữ hiển thị và một phím gốc, hai bộ đệm có thể lệch; có lịch sử từ qua dấu cách (B12) | bỏ chữ cuối cùng dấu trên chữ đó, mốc khôi phục là chữ đang hiển thị (D32 (Backspace)); không có lịch sử từ |
+| Backspace | bỏ một chữ hiển thị và một phím gốc, hai bộ đệm có thể lệch; có lịch sử từ qua dấu cách (B12) | bỏ chữ cuối cùng dấu trên chữ đó, mốc khôi phục là chữ đang hiển thị (D32 (Backspace)); không có lịch sử từ, trừ từ D4 vừa khôi phục sau gõ đúp (D20) |
 | Thêm dấu cho từ đã gõ | không có | có, cho cả phím dấu thanh và phím biến đổi (D20 (Thêm dấu cho từ đã gõ)) |
 | VNI | 7 sau "a", 8 sau "o"/"u" làm bộ đệm lệch màn hình (B13) | chữ số không áp được thì engine để nguyên chữ số (bộ gõ tự chèn, N3); chữ số sau âm tiết hợp lệ thành dấu (D36 (VNI: chữ số thành dấu)) |
 | Chữ hoa | một số luật so cả cờ hoa nên chữ hoa ra khác chữ thường (B4, B14) | phím biến đổi không đổi kiểu hoa (D34 (Chữ hoa với phím biến đổi)) |
@@ -214,7 +214,7 @@ Dấu theo D4 (ý "Ranh giới từ") và D21. Mọi ký tự kết thúc từ c
 - Bộ đệm rỗng hoặc Backspace xoá dấu cách vừa gõ, thì engine lấy từ trước ra khỏi lịch sử để sửa tiếp ("viet␣" ⌫ `j` → "việt"). Lịch sử bị xoá ở Enter, Tab, mũi tên, Esc, chuột, tổ hợp phím. Lấy ra thì chỉ có bộ đệm chữ, không có phím gốc (B12).
 - Không có "Thêm dấu cho từ đã gõ": bộ đệm rỗng (sau khi click vào chữ có sẵn) thì phím dấu là chữ ("hoc" + `j` → "hocj").
 
-Dấu: D32 (mốc khôi phục là chữ đang hiển thị), D20 (không lịch sử từ; phím đầu tiên khi bộ đệm trống đọc lại chữ trước con trỏ).
+Dấu: D32 (mốc khôi phục là chữ đang hiển thị), D20 (không lịch sử từ, trừ từ D4 vừa khôi phục sau gõ đúp; phím đầu tiên khi bộ đệm trống đọc lại chữ trước con trỏ).
 
 ### 2.18 Mũi tên, chuột, tổ hợp phím
 
@@ -264,7 +264,7 @@ XKey (macOS, MIT, commit ở `docs/internal/research/external-test-inputs/README
 | "ooo" rồi phím dấu | không khoá sau "ooo", phím dấu vẫn đặt dấu (suy luận: "pooor" giữa từ hiện "poỏ") | khoá cả sau "ooo", "pooor" → "poor" (test của họ gọi hành vi cũ là lỗi) | D26, ngoại lệ "ooo" như OpenKey: "pooor" giữa từ hiện "poỏ"; kết thúc từ D4 khôi phục "poor␣"; "xooongf" → "xoòng" |
 | Móc trên "uo" cuối từ (VNI "nuo7", Telex "nuow") | luôn "ươ", trừ sau "th", "q" (B4) | "nuo7" → "nươ" | D35: "nuo7" → "nuơ", gõ thêm chữ thì "nuo7c" → "nươc" |
 | Âm cuối k | không hợp lệ, trừ khi bật gõ tắt phụ âm cuối | hợp lệ sau mọi nguyên âm ("desk" → "dék", "oaks" → "oák") | D31: chỉ sau ă (Đắk Lắk); "oaks" giữ nguyên, "desk" giữa từ hiện "dék", kết thúc từ khôi phục "desk" |
-| Backspace qua dấu cách rồi gõ tiếp | lấy từ trước khỏi lịch sử, nối phím vào (B12) | cũng có lịch sử từ | D20: không lịch sử từ; phím đầu tiên đọc lại chữ trước con trỏ ("du␣⌫j" → "dụ"); chữ cái chỉ nối khi từ ghép còn hợp lệ ("ba␣⌫nj" → "bạn"), không thì bắt đầu từ mới ("ddi␣⌫hocj" → "đihọc") |
+| Backspace qua dấu cách rồi gõ tiếp | lấy từ trước khỏi lịch sử, nối phím vào (B12) | cũng có lịch sử từ | D20: không lịch sử từ, trừ từ D4 vừa khôi phục sau gõ đúp ("nhaamff␣⌫⌫f" → "nhầm"); phím đầu tiên đọc lại chữ trước con trỏ ("du␣⌫j" → "dụ"); chữ cái chỉ nối khi từ ghép còn hợp lệ ("ba␣⌫nj" → "bạn"), không thì bắt đầu từ mới ("ddi␣⌫hocj" → "đihọc") |
 
 ## 5. Ca Dấu cố ý khác OpenKey
 

@@ -1,8 +1,9 @@
 // Dấu's Vietnamese input engine. Hot path rules: docs/internal/Architecture.md, section
 // "DauEngine". For the word being typed it keeps `word` (letters, modifiers, one tone),
-// `screen` (what the app shows) and `raw` (the restore baseline of D4: keys typed since
-// the word started, or since the text shown after a double key, a Backspace or a seed).
-// Each key updates `word`, renders it and diffs against `screen`.
+// `screen` (what the app shows) and the restore texts of D4 "Mốc khôi phục": `raw` from
+// the newest baseline (the word's start, or the text shown after a double key, a Backspace
+// or a seed) plus the keys typed since, and `replaced` from the baselines a double key
+// replaced. Each key updates `word`, renders it and diffs against `screen`.
 
 public struct VietEngine: Sendable {
     /// Restore-baseline capacity: room for a 7-letter word (D33) at about 3 keys per
@@ -15,6 +16,10 @@ public struct VietEngine: Sendable {
     var word = Word()
     var screen = TextBuffer()
     var raw = TextBuffer()
+    var replaced = ReplacedBaselines()
+    /// When a double key (D26) set the baseline `raw` starts from: the letters up to and
+    /// including the one that key left. 0 for the word's start, a Backspace or a seed.
+    var rawDoubleLetters = 0
     /// D26: transforms stay off until the word ends or ⌫ leaves fewer than
     /// `doubleLetters` letters.
     var lockedByDouble = false
@@ -59,6 +64,8 @@ public struct VietEngine: Sendable {
         word = Word()
         screen.removeAll()
         raw.removeAll()
+        replaced.removeAll()
+        rawDoubleLetters = 0
         lockedByDouble = false
         doubleLetters = 0
         lockedBySpelling = false
@@ -118,6 +125,8 @@ public struct VietEngine: Sendable {
         lockedBySpelling = !isValid(word, .prefix)
         screen = render(word)
         raw = screen
+        replaced.removeAll()
+        rawDoubleLetters = 0
         if word.count < doubleLetters { lockedByDouble = false }
         if word.count == 0 { reset() }
     }
@@ -219,36 +228,42 @@ public struct VietEngine: Sendable {
             switch transform(&w, key: info.base, upper: info.upper, mode: mode) {
             case .applied:
                 if isValid(w, mode) {
-                    if raw.length >= VietEngine.rawCapacity { return startOverflow(v) }
+                    if restoreLength >= VietEngine.rawCapacity { return startOverflow(v) }
                     w.placeTone(modern: modern)
                     word = w
-                    raw.append(v)
+                    appendRestoreKey(v)
                     return commit(typed: v)
                 }
             case .doubled(let appendKey, let lock):
+                if restoreLength >= VietEngine.rawCapacity { return startOverflow(v) }
                 if appendKey {
                     if w.count >= Word.maxLetters { return startOverflow(v) }
                     w.append(base: info.base, mod: Mod.none, upper: info.upper)
                 }
+                let letters = appendKey ? w.count : VietEngine.firstChange(word, w) + 1
                 // Also on a seeded word (D20: "cả" + r → "car").
                 if lock {
                     lockedByDouble = true
-                    doubleLetters = appendKey ? w.count : VietEngine.firstChange(word, w) + 1
+                    doubleLetters = letters
                 }
                 word = w
                 lockedBySpelling = !isValid(word, .prefix)
                 if !isLocked { word.placeTone(modern: modern) }
-                let rendered = render(word)
-                raw = rendered
+                var replacedRaw = raw
+                replacedRaw.append(v)
+                replaced.append(v)
+                replaced.push(replacedRaw)
+                raw = render(word)
+                rawDoubleLetters = letters
                 return commit(typed: v)
             case .appendHornedU:
                 if w.count >= Word.maxLetters { return startOverflow(v) }
                 w.append(base: Ch.u, mod: Mod.hook, upper: info.upper, origin: Origin.loneW)
                 if isValid(w, mode) {
-                    if raw.length >= VietEngine.rawCapacity { return startOverflow(v) }
+                    if restoreLength >= VietEngine.rawCapacity { return startOverflow(v) }
                     w.placeTone(modern: modern) // "gìw" → "giừ"
                     word = w
-                    raw.append(v)
+                    appendRestoreKey(v)
                     return commit(typed: v)
                 }
             case .none:
@@ -267,7 +282,7 @@ public struct VietEngine: Sendable {
 
     /// Adds the key as an ordinary letter.
     mutating func appendLiteral(_ v: UInt32, _ info: LetterInfo) -> Action {
-        if word.count >= Word.maxLetters || raw.length >= VietEngine.rawCapacity {
+        if word.count >= Word.maxLetters || restoreLength >= VietEngine.rawCapacity {
             return startOverflow(v)
         }
         word.append(base: info.base, mod: info.mod, upper: info.upper)
@@ -280,7 +295,7 @@ public struct VietEngine: Sendable {
                 lockedBySpelling = true
             }
         }
-        raw.append(v)
+        appendRestoreKey(v)
         if !isLocked {
             word.normalizeHornedUO()
             if !isValid(word, .prefix) { lockedBySpelling = true }
@@ -512,25 +527,7 @@ public struct VietEngine: Sendable {
             reset()
             return .passThrough
         }
-        var output = screen
-        let allowZFWJ = options.advanced == .allowZFWJ
-        var expandedWord = false
-        if options.advanced == .consonantShortcuts {
-            let (expanded, changed) = word.expandedShortcuts(vni: options.inputMethod == .vni)
-            if changed {
-                expandedWord = true
-                var e = expanded
-                e.placeTone(modern: modern)
-                if Spelling.check(e, .full, allowZFWJ: false) {
-                    output = render(e)
-                } else if options.autoRestore {
-                    output = raw
-                }
-            }
-        }
-        if !expandedWord && !Spelling.check(word, .full, allowZFWJ: allowZFWJ) && options.autoRestore {
-            output = raw
-        }
+        let output = wordEndText
         var action = Action.passThrough
         if output != screen {
             var insert = TextBuffer()
@@ -547,21 +544,124 @@ public struct VietEngine: Sendable {
         return action
     }
 
-    /// D33: restores the keys typed when auto restore is on and lets the rest of the
-    /// word go in unchanged.
+    /// The text the word leaves when it ends now: as shown, expanded (D21) or restored (D4).
+    var wordEndText: TextBuffer {
+        var output = screen
+        let allowZFWJ = options.advanced == .allowZFWJ
+        var expandedWord = false
+        if options.advanced == .consonantShortcuts {
+            let (expanded, changed) = word.expandedShortcuts(vni: options.inputMethod == .vni)
+            if changed {
+                expandedWord = true
+                var e = expanded
+                e.placeTone(modern: modern)
+                if Spelling.check(e, .full, allowZFWJ: false) {
+                    output = render(e)
+                } else if options.autoRestore {
+                    output = restoreText
+                }
+            }
+        }
+        if !expandedWord && !Spelling.check(word, .full, allowZFWJ: allowZFWJ) && options.autoRestore {
+            output = restoreText
+        }
+        return output
+    }
+
+    /// D20 "Từ D4 vừa khôi phục sau gõ đúp": when ending the word now restores it from a
+    /// baseline before the newest double key (D4 "Mốc khôi phục"), the letters up to and
+    /// including the one that key left; the input method remembers this engine and, once ⌫
+    /// leaves fewer letters, applies keys to it. nil when the word end drops no baseline.
+    public var lettersThroughDroppedDouble: Int? {
+        guard !overflow, word.count > 0, rawDoubleLetters > 0 else { return nil }
+        let restored = restoreText
+        guard restored != raw, restored != screen, wordEndText == restored else { return nil }
+        return rawDoubleLetters
+    }
+
+    /// Makes `appText`, the word as the app shows it, the only restore baseline (D4 "Mốc
+    /// khôi phục": a word read from the app restores from the text shown then), for a word
+    /// the input method takes over from a remembered composition (D20 "Từ D4 vừa khôi phục
+    /// sau gõ đúp").
+    public mutating func restoreFromAppText(_ appText: [Unicode.Scalar]) {
+        raw.removeAll()
+        replaced.removeAll()
+        rawDoubleLetters = 0
+        for scalar in appText.prefix(VietEngine.rawCapacity) { raw.append(scalar.value) }
+    }
+
+    /// The replacement that turns `appText`, the word as the app shows it, into the word as
+    /// this engine shows it; `.passThrough` when that is `typed` appended. For a word the
+    /// app shows differently from the engine (D20 "Từ D4 vừa khôi phục sau gõ đúp").
+    public func replacement(of appText: [Unicode.Scalar], typed: Unicode.Scalar) -> Action {
+        var old = TextBuffer()
+        for scalar in appText.prefix(TextBuffer.capacity) { old.append(scalar.value) }
+        return VietEngine.diff(from: old, to: screen, typed: typed.value)
+    }
+
+    /// Whether `key` ends the word in `handle` (D4 word boundary), rather than extending it
+    /// or resetting.
+    public static func endsWord(_ key: Unicode.Scalar) -> Bool {
+        let v = key.value
+        if (v < 0x20 && v != 0x09 && v != 0x0A && v != 0x0D) || v == 0x7F || (v >= 0xF700 && v <= 0xF8FF) {
+            return false
+        }
+        return Letters.decompose(v) == nil
+    }
+
+    /// D33: restores `restoreText` when auto restore is on and lets the rest of the word
+    /// go in unchanged.
     mutating func startOverflow(_ v: UInt32) -> Action {
         overflow = true
-        overflowShown = (options.autoRestore && raw != screen ? raw.length : screen.length) + 1
+        let restored = restoreText
+        let restores = options.autoRestore && restored != screen
+        overflowShown = (restores ? restored.length : screen.length) + 1
         var action = Action.passThrough
-        if options.autoRestore && raw != screen {
-            var output = raw
+        if restores {
+            var output = restored
             output.append(v)
             action = VietEngine.diff(from: screen, to: output, typed: nil)
         }
         word = Word()
         screen.removeAll()
         raw.removeAll()
+        replaced.removeAll()
+        rawDoubleLetters = 0
         return action
+    }
+
+    // MARK: - Restore baselines
+
+    /// The text D4 restores (D4 "Mốc khôi phục"). A double key's text that still carries
+    /// a mark did not give the letters back, so the baseline before it takes over; the
+    /// oldest one in `replaced` is never dropped.
+    var restoreText: TextBuffer {
+        var text = raw
+        var i = replaced.count
+        while i > 0 && VietEngine.carriesMark(text) {
+            i -= 1
+            text = replaced[i]
+        }
+        return text
+    }
+
+    /// Length of the longest restore text, which bounds every key appended to them.
+    var restoreLength: Int { replaced.count > 0 ? replaced.oldest.length : raw.length }
+
+    mutating func appendRestoreKey(_ v: UInt32) {
+        raw.append(v)
+        replaced.append(v)
+    }
+
+    /// Restore texts hold ASCII keys, Vietnamese letters and, from a seed, combining
+    /// marks, so any non-ASCII scalar is a tone, circumflex, horn, breve or đ.
+    static func carriesMark(_ text: TextBuffer) -> Bool {
+        var i = 0
+        while i < text.length {
+            if text.value(at: i) >= 0x80 { return true }
+            i += 1
+        }
+        return false
     }
 
     // MARK: - Helpers

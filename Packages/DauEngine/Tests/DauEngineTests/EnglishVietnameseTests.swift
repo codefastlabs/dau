@@ -42,6 +42,98 @@ struct EnglishVietnameseTests {
     ])
     func doubledToneLettersInEnglishWords(_ c: Case) { expectTyped(c.keys, c.expected) }
 
+    /// D4 "Mốc khôi phục": a double key whose text still carries a Vietnamese mark at
+    /// restore time did not give the letters back, so the restore starts from the
+    /// baseline before it.
+    @Test(arguments: [
+        Case("monsoon ", "monsoon "),
+        Case("worry ", "worry "),
+        Case("express ", "express "),
+        Case("necessary ", "necessary "),
+        Case("ta611 ", "ta611 "),
+        Case("ddooofngf ", "ddooofngf "),   // two double baselines ("ooo", then "ff"); no key lost
+        Case("ddooocsd ", "ddooocsd "),
+        Case("Kansas ", "Kansas "),   // D31 place-name rule: "Kâns" keeps its circumflex
+    ])
+    func doubleKeyLeavingMarksRestoresEarlierBaseline(_ c: Case) {
+        let options = c.keys.contains("6") ? EngineOptions(inputMethod: .vni) : EngineOptions()
+        expectTyped(c.keys, c.expected, options)
+    }
+
+    /// D4 "Mốc khôi phục": a double key whose text has no mark left keeps its baseline.
+    @Test(arguments: [
+        Case("tesst ", "test "),
+        Case("carrs ", "cars "),
+        Case("coffee ", "cofee "),
+        Case("password ", "pasword "),
+        Case("versus ", "veus "),
+        Case("xooongf ", "xoòng "),
+        Case("aaa ", "aa "),
+        Case("ddd ", "dd "),
+    ])
+    func doubleKeyWithoutMarksKeepsItsBaseline(_ c: Case) { expectTyped(c.keys, c.expected) }
+
+    /// D20 "Từ D4 vừa khôi phục sau gõ đúp": what the input method needs to remember at a
+    /// word end that drops a double key's baseline.
+    @Test func lettersThroughDroppedDouble() {
+        func letters(_ keys: String) -> Int? {
+            var e = VietEngine()
+            for k in keys.unicodeScalars { _ = e.handle(k) }
+            return e.lettersThroughDroppedDouble
+        }
+        #expect(letters("nhaamff") == 5)    // "nhâmf": the f is the fifth letter
+        #expect(letters("tieessn") == 4)    // "tiêsn"
+        #expect(letters("tesst") == nil)    // "test" has no mark: the double's baseline stays
+        #expect(letters("nhaam") == nil)    // no double key
+        #expect(letters("vieetj") == nil)   // valid: nothing restored
+        var off = VietEngine(options: noRestore)
+        for k in "nhaamff".unicodeScalars { _ = off.handle(k) }
+        #expect(off.lettersThroughDroppedDouble == nil)   // D30: auto restore off
+        #expect(VietEngine.endsWord(" ") && VietEngine.endsWord(",") && VietEngine.endsWord("\n"))
+        #expect(!VietEngine.endsWord("a") && !VietEngine.endsWord("1") && !VietEngine.endsWord("\u{1B}"))
+    }
+
+    /// VNI doubles follow the same rule ("a11" has no mark left).
+    @Test func vniDoubleWithoutMarksKeepsItsBaseline() {
+        expectTyped("a11 ", "a1 ", EngineOptions(inputMethod: .vni))
+    }
+
+    /// D4 "Mốc khôi phục", D32: a Backspace baseline is never dropped, even when a later
+    /// double key leaves marks.
+    @Test func backspaceBaselineIsNeverDropped() {
+        expectTyped("tesst⌫⌫st ", "tét ")
+        expectTyped("carr⌫r ", "cả ")
+        expectTyped("vieet⌫tss ", "viêtss ")
+    }
+
+    /// D4 "Mốc khôi phục", D20: a seeded word is a baseline that is never dropped.
+    @Test func seedBaselineIsNeverDropped() {
+        do {
+            var t = Typist()
+            let seeded = t.seed("cả"); #expect(seeded)
+            t.type("r ")
+            #expect(t.string == "car ")
+        }
+        do {
+            // "tâs" still has the circumflex, so the restore starts from the seed.
+            var t = Typist()
+            let seeded = t.seed("tấ"); #expect(seeded)
+            t.type("s ")
+            #expect(t.text.map(\.value) == scalars("tấs "))
+        }
+    }
+
+    /// D33 restores from the same baseline as the word end.
+    @Test func overflowRestoreDropsDoubleBaselineWithMarks() {
+        expectTyped("necessarily ", "necessarily ")
+        expectTyped("necessarily", "necessarily")
+    }
+
+    /// D30: with auto restore off nothing is restored, whatever the baseline.
+    @Test func autoRestoreOffIgnoresBaselines() {
+        expectTyped("monsoon ", "mónon ", noRestore)
+    }
+
     /// D4: words that are not valid syllables are restored at the boundary as typed.
     @Test(arguments: [
         Case("windows ", "windows "),
