@@ -1,14 +1,22 @@
 #!/bin/zsh
 # Builds Dấu.app and installs it into /Applications; the app then replaces the installed input method.
-# Side effects: builds; unless --build-only: installs app, installs input method, kills processes, deletes data
+# Side effects: builds (Release in the git worktree .claude/worktrees/release, created and moved between commits), network (--main: git fetch origin); unless --build-only: installs app, installs input method, kills processes, deletes data
 # The only install script. Release unless --debug: Release is the build for day-to-day
 # typing (no get-task-allow, no per-key log, D8); Debug only while measuring.
 #
 # 1. Builds scheme Dau (the app with the input method inside it, universal), shown as the X.Y.Z
-#    of the nearest vX.Y.Z[-beta.N] tag on HEAD (no tag: the number in project.yml), and checks the
-#    build before anything outside the repo is touched: each bundle holds only the icon set its
-#    Info.plist names (D25), the app's signature (--deep --strict) and the input method inside it
-#    (dau_check_input_method, scripts/lib/build.sh). --build-only stops here.
+#    of the nearest vX.Y.Z[-beta.N] tag on the built commit (no tag: the number in project.yml),
+#    and checks the build before anything outside the repo is touched: each bundle holds only the
+#    icon set its Info.plist names (D25), the app's signature (--deep --strict) and the input
+#    method inside it (dau_check_input_method, scripts/lib/build.sh). --build-only stops here.
+#    Release is built in a persistent git worktree, .claude/worktrees/release, on one commit
+#    (detached HEAD: `main` is checked out in the working tree), with that commit's own
+#    project.yml and build scripts, into the worktree's own build/DerivedData.noindex. So an
+#    installed Release is always exactly one commit, whatever the working tree holds. Debug and
+#    --build-only build the working tree. dau_worktree_prepare (scripts/lib/release-worktree.sh)
+#    creates the worktree, adds it to the repo's info/exclude, copies Config/Local.xcconfig in
+#    and moves it to the commit; it stops when tracked files in the worktree have uncommitted
+#    changes, and nothing deletes the worktree.
 # 2. Quits a running Dấu.app normally. The new copy is written next to the installed one first (a
 #    hidden sibling in /Applications), so a failed copy leaves the installed app as it was; then the
 #    installed copy goes to the Trash with /usr/bin/trash (it can be put back; no Finder, so no
@@ -19,7 +27,8 @@
 # 3. Runs `Dau --reconcile-input-method` from the copy now in /Applications, the owner
 #    copy (D37): the app itself replaces the installed input method with the one inside
 #    it, as it does at every launch, and stops the old input method process. The script
-#    copies no input method. The command's line is printed; its exit status decides:
+#    copies no input method and registers none from a build directory. The command's line is
+#    printed; its exit status decides:
 #      0, 3  the installed input method is the one inside the app: done
 #      4     no input method installed: not an error. The first install is the user's
 #            click on "Bật Dấu" in the app; the script installs and enables nothing (N4)
@@ -32,27 +41,33 @@
 #    when something is off.
 #
 # Output: four phases (Build, Kiểm, Cài, Bộ gõ) with one result line each, then the summary
-# (scripts/README.md, "Đầu ra"). xcodebuild's own output goes to build/logs/; its error lines
-# are printed when it fails.
+# (scripts/README.md, "Đầu ra"). xcodebuild's own output goes to build/logs/ (of the worktree
+# for Release); its error lines are printed when it fails.
 #
 # Nothing is enabled or selected (N4).
 #
 # Usage:
-#   scripts/dev/install-app.sh               build Release of HEAD, install: the build for day-to-day
-#                                            use (on main, after git pull). Stops when tracked files
-#                                            have uncommitted changes, so an installed Release is
-#                                            always one commit; warns when HEAD lacks origin/main
+#   scripts/dev/install-app.sh               build Release of HEAD in the worktree, install: the build
+#                                            for day-to-day use. Uncommitted changes in the working
+#                                            tree do not matter; warns when HEAD lacks origin/main
+#   scripts/dev/install-app.sh --ref COMMIT  Release of COMMIT (any commit, branch or tag name) in the
+#                                            worktree; an old commit builds as it did then
+#   scripts/dev/install-app.sh --main        git fetch origin (offline or failing: warns and uses the
+#                                            last fetched one), then Release of origin/main. In a fork
+#                                            origin/main is the fork's main
 #   scripts/dev/install-app.sh --debug       Debug of the working tree, uncommitted changes included
 #   scripts/dev/install-app.sh --build-only  build and check only, touch nothing outside the repo
-#                                            (any working tree, Release or Debug)
-#   scripts/dev/install-app.sh --no-build    skip xcodegen and xcodebuild: check and install the
-#                                            build already in build/DerivedData.noindex. Debug and
-#                                            Release builds sit side by side there, so after a Debug
-#                                            run `--no-build` puts the last Release back without a
-#                                            build, even while the working tree has changes (also
-#                                            used by scripts/selftest/app-group.sh after its build)
+#                                            (working tree, Release or Debug)
+#   scripts/dev/install-app.sh --no-build    skip xcodegen and xcodebuild: check and install the build
+#                                            already there. Release: the worktree's build/DerivedData.noindex
+#                                            (whatever commit it holds, whatever the working tree has);
+#                                            with --debug: the working tree's. Debug and Release builds
+#                                            sit apart, so after a Debug run `--no-build` puts the last
+#                                            Release back without a build (also used by
+#                                            scripts/selftest/app-group.sh after its build)
 #   scripts/dev/install-app.sh --help        print this text
-# --no-build and --build-only exclude one another. Exit status: 0 done (or --build-only done);
+# --no-build and --build-only exclude one another; --ref and --main exclude one another and each
+# excludes --debug, --no-build and --build-only. Exit status: 0 done (or --build-only done);
 # 1 the build, a check or the install failed; 2 a bad call.
 set -euo pipefail
 
@@ -62,43 +77,79 @@ source "$ROOT/scripts/lib/args.sh"
 source "$ROOT/scripts/lib/wait.sh"
 source "$ROOT/scripts/lib/build.sh"
 source "$ROOT/scripts/lib/bundle-config.sh"
-DERIVED="$DAU_DERIVED"
+source "$ROOT/scripts/lib/release-worktree.sh"
+RELEASE_WORKTREE="$ROOT/.claude/worktrees/release"
 DEST="/Applications/Dau.app"
 LSREGISTER=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
 
 CONFIG=Release
 BUILD_ONLY=0
 SKIP_BUILD=0
+REF=HEAD
+REF_GIVEN=0
+FETCH_MAIN=0
 while (( $# )); do
   case $1 in
     --debug)      CONFIG=Debug; shift ;;
     --build-only) BUILD_ONLY=1; shift ;;
     --no-build)   SKIP_BUILD=1; shift ;;
+    --ref)        arg_value "$@"; REF=$2; REF_GIVEN=1; shift 2 ;;
+    --main)       FETCH_MAIN=1; shift ;;
     -h|--help)    arg_help ;;
     *)            arg_unknown "$1" ;;
   esac
 done
 (( SKIP_BUILD && BUILD_ONLY )) && arg_conflict --no-build --build-only
+(( REF_GIVEN && FETCH_MAIN )) && arg_conflict --ref --main
+if (( REF_GIVEN || FETCH_MAIN )); then
+  flag=--ref; (( FETCH_MAIN )) && flag=--main
+  [[ $CONFIG == Debug ]] && arg_conflict $flag --debug
+  (( SKIP_BUILD )) && arg_conflict $flag --no-build
+  (( BUILD_ONLY )) && arg_conflict $flag --build-only
+fi
 
-# An installed Release is always one commit: built from a clean HEAD, never from
-# uncommitted changes (the stamp would carry "+"). Debug and --build-only take any tree.
-if [[ "$CONFIG" == Release && "$BUILD_ONLY" == 0 && "$SKIP_BUILD" == 0 ]]; then
-  if [[ -n "$(git -C "$ROOT" status --porcelain --untracked-files=no 2>/dev/null)" ]]; then
-    log_error "Cây làm việc có thay đổi chưa commit: bản Release chỉ build từ một commit."
-    log_hint "Commit trước rồi chạy lại." \
-      "Cần cài lại bản Release đã build (ví dụ sau một lượt đo Debug): scripts/dev/install-app.sh --no-build" \
-      "Cần thử thay đổi chưa commit: scripts/dev/install-app.sh --debug"
-    exit 1
+# Release that gets installed is built in the worktree, from one commit; Debug and --build-only
+# build the working tree.
+IN_WORKTREE=0
+[[ $CONFIG == Release && $BUILD_ONLY == 0 ]] && IN_WORKTREE=1
+BUILD_ROOT=$ROOT
+(( IN_WORKTREE )) && BUILD_ROOT=$RELEASE_WORKTREE
+DERIVED="$BUILD_ROOT/build/DerivedData.noindex"
+derived_of() { # configuration -> the DerivedData holding that configuration's last build
+  if [[ $1 == Release ]]; then print -r -- "$RELEASE_WORKTREE/build/DerivedData.noindex"
+  else print -r -- "$ROOT/build/DerivedData.noindex"; fi
+}
+
+# The build helpers of the commit being built, so an old --ref builds as that commit did.
+# A subshell: sourcing them sets DAU_ROOT and DAU_DERIVED to the worktree's.
+build_app() {
+  ( source "$BUILD_ROOT/scripts/lib/build.sh"; dau_build Dau "$CONFIG" )
+}
+marketing_version() {
+  [[ -f $BUILD_ROOT/scripts/lib/build.sh ]] || return 0
+  ( source "$BUILD_ROOT/scripts/lib/build.sh"; dau_marketing_version ) || true
+}
+
+if (( IN_WORKTREE && ! SKIP_BUILD )); then
+  if (( FETCH_MAIN )); then
+    git -C "$ROOT" fetch --quiet origin 2>/dev/null \
+      || log_warn "Không fetch được origin: dùng origin/main của lần fetch gần nhất."
+    REF=origin/main
   fi
+  target_sha="$(git -C "$ROOT" rev-parse --verify --quiet "$REF^{commit}")" \
+    || arg_missing "Không thấy commit '$REF' trong repo"
+  dau_worktree_prepare "$ROOT" "$RELEASE_WORKTREE" "$target_sha" || exit 1
   # Offline: compares with origin/main as of the last fetch.
-  if git -C "$ROOT" rev-parse --verify --quiet origin/main >/dev/null \
+  if (( ! REF_GIVEN && ! FETCH_MAIN )) && git -C "$ROOT" rev-parse --verify --quiet origin/main >/dev/null \
      && ! git -C "$ROOT" merge-base --is-ancestor origin/main HEAD; then
     log_warn "HEAD chưa có commit mới nhất của origin/main (theo lần fetch gần nhất): bản cài sẽ không phải bản mới nhất."
-    log_hint "Trên main: git pull --ff-only rồi chạy lại."
+    log_hint "Cài origin/main: scripts/dev/install-app.sh --main"
   fi
 fi
 
-head_commit="$(git -C "$ROOT" rev-parse --short=7 HEAD 2>/dev/null || true)"
+# The commit the build is expected to hold: the worktree's HEAD for Release, the working tree's
+# for Debug and --build-only.
+target_commit="$(git -C "$BUILD_ROOT" rev-parse --short=7 HEAD 2>/dev/null || true)"
 # The install before this run, for the agent output's "how to put it back".
 IM_INSTALLED="$HOME/Library/Input Methods/DauInputMethod.app"
 installed_as() { # bundle -> "<commit> · <configuration>", or empty when not there
@@ -106,24 +157,24 @@ installed_as() { # bundle -> "<commit> · <configuration>", or empty when not th
   print -r -- "$(<"$1/Contents/Resources/BuildCommit.txt") · $(bundle_config "$1")"
 }
 before_im=$(installed_as "$IM_INSTALLED")
-head_label=$head_commit
-[[ -n "$(git -C "$ROOT" status --porcelain --untracked-files=no 2>/dev/null)" ]] && head_label+="+"
-version="$(dau_marketing_version)"
-[[ -n "$version" ]] || version="$(sed -n 's/^ *MARKETING_VERSION: *//p' "$ROOT/project.yml" | head -1)"
+target_label=$target_commit
+[[ -n "$(git -C "$BUILD_ROOT" status --porcelain --untracked-files=no 2>/dev/null)" ]] && target_label+="+"
+version="$(marketing_version)"
+[[ -n "$version" ]] || version="$(sed -n 's/^ *MARKETING_VERSION: *//p' "$BUILD_ROOT/project.yml" 2>/dev/null | head -1)"
 if [[ "$BUILD_ONLY" == 1 ]]; then
   log_plan Build Kiểm
-  log_title "$version" "$head_label · $CONFIG · universal · chỉ build"
+  log_title "$version" "$target_label · $CONFIG · universal · chỉ build"
 else
   log_plan Build Kiểm Cài "Bộ gõ"
-  log_title "$version" "$head_label · $CONFIG · universal → /Applications"
+  log_title "$version" "$target_label · $CONFIG · universal → /Applications"
 fi
 
 if [[ "$SKIP_BUILD" == 0 ]]; then
   log_phase Build "$CONFIG universal"
   # dau_build stops before building when the keychain has no usable certificate.
-  dau_build Dau "$CONFIG" || log_die "Không build được Dau.app."
+  build_app || log_die "Không build được Dau.app."
 else
-  log_phase Build "--no-build: bản $CONFIG có sẵn trong build/DerivedData.noindex"
+  log_phase Build "--no-build: bản $CONFIG có sẵn trong ${DERIVED#$ROOT/}"
 fi
 
 APP="$DERIVED/Build/Products/$CONFIG/Dau.app"
@@ -131,11 +182,11 @@ EMBEDDED_IM="$APP/Contents/Library/Input Methods/DauInputMethod.app"
 [[ -d "$APP" ]] || log_die "Không thấy $APP (bản $CONFIG chưa build)."
 built_commit="$(cat "$APP/Contents/Resources/BuildCommit.txt" 2>/dev/null || true)"
 
-# --no-build installs whatever is in build/ (stamp rule of scripts/build/stamp-build-commit.sh:
-# "+" = built with uncommitted changes). A Release with "+" (only --build-only makes one) is
-# not installed: an installed Release is one commit.
+# --no-build installs whatever is in the build directory (stamp rule of
+# scripts/build/stamp-build-commit.sh: "+" = built with uncommitted changes). A Release with
+# "+" (only --build-only makes one) is not installed: an installed Release is one commit.
 if [[ "$SKIP_BUILD" == 1 && "$CONFIG" == Release && ( -z "$built_commit" || "$built_commit" == *+ ) ]]; then
-  log_die "Bản Release trong build/ không phải của một commit (${built_commit:-không có mã}): không cài. Commit rồi chạy scripts/dev/install-app.sh."
+  log_die "Bản Release trong worktree không phải của một commit (${built_commit:-không có mã}): không cài. Chạy scripts/dev/install-app.sh để dựng lại trong worktree."
 fi
 
 # D25: a bundle must hold only the icon set its Info.plist names. Xcode's incremental build keeps
@@ -156,7 +207,7 @@ if (( ${#stray} )) && [[ "$SKIP_BUILD" == 0 ]]; then
   log_warn "Bản build còn biểu tượng của lần build trước: ${stray[*]}. Xoá đầu ra asset catalog cũ rồi build lại."
   rm -rf "$DERIVED"/Build/Intermediates.noindex/Dau.build/"$CONFIG"/*.build/assetcatalog_output \
          "$DERIVED/Build/Products/$CONFIG/Dau.app" "$DERIVED/Build/Products/$CONFIG/DauInputMethod.app"
-  dau_build Dau "$CONFIG" || log_die "Không build được Dau.app."
+  build_app || log_die "Không build được Dau.app."
   stray=("${(@f)$(stray_icons "$APP"; stray_icons "$EMBEDDED_IM")}")
   stray=(${stray:#})
 fi
@@ -164,8 +215,8 @@ fi
 
 if [[ "$SKIP_BUILD" == 0 ]]; then
   log_phase_ok "Dau.app $CONFIG, commit ${built_commit:-không rõ}"
-elif [[ "${built_commit%+}" != "$head_commit" ]]; then
-  log_phase_warn "dùng bản $CONFIG đã build của ${built_commit:-?}, không phải HEAD ($head_commit)"
+elif [[ "${built_commit%+}" != "$target_commit" ]]; then
+  log_phase_warn "dùng bản $CONFIG đã build của ${built_commit:-?}, không phải commit đang đặt ($target_commit)"
 else
   log_phase_ok "dùng bản $CONFIG đã build: ${built_commit}"
 fi
@@ -184,8 +235,9 @@ log_phase_ok "$checks"
 
 if [[ "$BUILD_ONLY" == 1 ]]; then
   log_receipt "Đã build, chưa cài" "ok|Dau.app $CONFIG, commit ${built_commit:-không rõ}" "info|${APP#$ROOT/}"
-  log_facts "built: ${APP#$ROOT/} · ${built_commit:-không rõ} · $CONFIG" \
-    "install_with: scripts/dev/install-app.sh${${CONFIG:#Release}:+ --debug} --no-build"
+  if [[ $CONFIG == Debug ]]; then install_with="scripts/dev/install-app.sh --debug --no-build"
+  else install_with="scripts/dev/install-app.sh (Release luôn dựng lại trong worktree từ một commit)"; fi
+  log_facts "built: ${APP#$ROOT/} · ${built_commit:-không rõ} · $CONFIG" "install_with: $install_with"
   log_done "Đã build Dấu.app"
   exit 0
 fi
@@ -319,7 +371,7 @@ if [[ -z $before_im ]]; then
   restore="trước lần chạy chưa cài bộ gõ: gỡ bằng nút \"Gỡ cài đặt\" trong Dấu nếu cần"
 elif [[ $before_im != $after_im ]]; then
   before_cfg=${before_im##* · }
-  in_build=$(installed_as "$DERIVED/Build/Products/$before_cfg/Dau.app")
+  in_build=$(installed_as "$(derived_of "$before_cfg")/Build/Products/$before_cfg/Dau.app")
   if [[ $in_build == $before_im ]]; then
     restore="scripts/dev/install-app.sh${${before_cfg:#Release}:+ --debug} --no-build   (bản $before_cfg trong build/ là bản trước)"
   else

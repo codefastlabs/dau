@@ -79,7 +79,7 @@ differ=0
 
 # --- Is the day-to-day build the latest? -------------------------------------------------------
 # The answer to "bản dùng hằng ngày đã mới nhất chưa": the installed input method against ref
-# main (the commit `install-app.sh` builds when run on main, not HEAD). "Latest" needs all three:
+# main (what `install-app.sh --ref main` builds, not HEAD). "Latest" needs all three:
 #   1. no build input changed between the installed commit and main;
 #   2. the same toolchain built it (DTXcodeBuild, DTSDKBuild in its Info.plist);
 #   3. it is a Release with no "+" (no uncommitted changes) on a commit of main.
@@ -114,28 +114,27 @@ area_of() { # changed path -> the part of Dấu it belongs to
 #   v_kind   ok, reinstall, toolchain (code unchanged, Xcode or SDK not), debug, branch, unknown
 #   v_text   one line; v_detail more lines (areas, commits, toolchain); v_note origin/main ahead
 #   v_fix    "WHY|COMMAND" for log_todo, empty when there is nothing to run
-v_kind='' v_text='' v_detail=() v_note='' v_fix=''
+v_kind='' v_text='' v_detail=() v_note='' v_fix='' v_ahead=0
+release_derived=$root/.claude/worktrees/release/build/DerivedData.noindex   # install-app.sh builds Release there
 
 install_fix() { # why: the install command that fits this checkout
-  local cmd=scripts/dev/install-app.sh built_rel rel=$root/build/DerivedData.noindex/Build/Products/Release/Dau.app
-  if [[ -n $(git -C "$root" status --porcelain --untracked-files=no 2>/dev/null) ]]; then
-    v_fix="Cây có thay đổi chưa commit, mà install-app.sh chỉ cài bản Release của một commit: commit hoặc cất chúng trước|git status"
+  local cmd=scripts/dev/install-app.sh built_rel rel=$release_derived/Build/Products/Release/Dau.app
+  # Release is built in the worktree from one commit: this checkout's branch and uncommitted
+  # changes do not matter.
+  if (( v_ahead )) || [[ -n $v_note ]]; then
+    v_fix="$1|$cmd --main"
     return
   fi
-  if [[ $(git -C "$root" branch --show-current 2>/dev/null) != main ]]; then
-    v_fix="$1 (bản dùng hằng ngày dựng từ main)|git switch main && $cmd"
-    return
-  fi
-  # The Release already in build/ is main's, with this Xcode: install it without building.
+  # The Release already in the worktree is main's, with this Xcode: install it without building.
   built_rel=$(cat "$rel/Contents/Resources/BuildCommit.txt" 2>/dev/null)
-  if [[ -n $built_rel && $built_rel != *+ && -z $v_note ]] \
+  if [[ -n $built_rel && $built_rel != *+ ]] \
      && git -C "$root" cat-file -e "$built_rel^{commit}" 2>/dev/null \
      && [[ -z $(git -C "$root" diff --name-only "$built_rel" main -- $inputs 2>/dev/null) ]] \
      && [[ $(/usr/libexec/PlistBuddy -c "Print :DTXcodeBuild" "$rel/Contents/Info.plist" 2>/dev/null) == $n_xc ]]; then
-    v_fix="$1: bản Release trong build/ đã là main, không cần build lại|$cmd --no-build"
+    v_fix="$1: bản Release trong worktree đã là main, không cần build lại|$cmd --no-build"
     return
   fi
-  [[ -n $v_note ]] && cmd="git pull --ff-only && $cmd"
+  [[ $(git -C "$root" rev-parse HEAD 2>/dev/null) == $(git -C "$root" rev-parse main 2>/dev/null) ]] || cmd+=" --ref main"
   v_fix="$1|$cmd"
 }
 
@@ -176,9 +175,17 @@ latest_verdict() {
     *) v_kind=unknown v_text="không đọc được cấu hình của bộ gõ đã cài"; return ;;
   esac
   if ! git -C "$root" merge-base --is-ancestor "$built" "$main_ref" 2>/dev/null; then
-    v_kind=branch v_text="bộ gõ đã cài dựng từ ${built[1,7]}, commit không nằm trên $main_ref"
-    install_fix "Khi xong việc với nhánh đó, trả về bản dùng hằng ngày"
-    return
+    # `install-app.sh --main` installs origin/main, which is ahead of a main that was not pulled:
+    # compare with origin/main then. v_note is about the opposite case (origin/main ahead of the
+    # install), so it goes.
+    if [[ $main_ref == main ]] && git -C "$root" merge-base --is-ancestor "$built" origin/main 2>/dev/null; then
+      main_ref=origin/main v_ahead=1 v_note=''
+      main_sha=$(git -C "$root" rev-parse --short=7 "origin/main^{commit}")
+    else
+      v_kind=branch v_text="bộ gõ đã cài dựng từ ${built[1,7]}, commit không nằm trên $main_ref"
+      install_fix "Khi xong việc với nhánh đó, trả về bản dùng hằng ngày"
+      return
+    fi
   fi
   # Toolchain: installed DTXcodeBuild / DTSDKBuild against the Xcode and SDK of this Mac.
   local i_xc i_sdk n_sdk
@@ -222,6 +229,7 @@ latest_verdict() {
     v_text="bộ gõ đã cài là ${built[1,7]}, app giống $main_ref ($main_sha)"
     v_detail=("$skipped_note")
   fi
+  (( v_ahead )) && v_detail+=("origin/main mới hơn main cục bộ (chưa pull), theo lần fetch gần nhất: git pull --ff-only để main khớp")
   v_detail+=("Release, cùng Xcode $n_xc, SDK $n_sdk")
   [[ -n $v_note ]] && install_fix "Lấy các commit đổi app trên origin/main rồi cài"
 }
@@ -271,8 +279,9 @@ fi
 # What an assistant records before it changes the install and checks after (CLAUDE.md, "Dọn sau
 # mỗi lần chạy"): the installed build, what --no-build would put back, the debug keys.
 if (( DAU_LOG_AGENT )); then
-  built_in() { # configuration -> "<commit> · Xcode <build>" of the Dau.app in build/, or "không có"
+  built_in() { # configuration -> "<commit> · Xcode <build>" of the Dau.app built for it, or "không có"
     local b=$root/build/DerivedData.noindex/Build/Products/$1/Dau.app
+    [[ $1 == Release ]] && b=$release_derived/Build/Products/Release/Dau.app
     [[ -d $b ]] || { print -r -- "không có"; return; }
     print -r -- "$(commit_of "$b") · Xcode $(/usr/libexec/PlistBuddy -c 'Print :DTXcodeBuild' "$b/Contents/Info.plist" 2>/dev/null)"
   }
@@ -290,7 +299,7 @@ if (( DAU_LOG_AGENT )); then
   else
     facts+=("app: không có trong /Applications")
   fi
-  facts+=("build_release: $(built_in Release) (scripts/dev/install-app.sh --no-build cài bản này)"
+  facts+=("build_release: $(built_in Release) (worktree .claude/worktrees/release; scripts/dev/install-app.sh --no-build cài bản này)"
           "build_debug: $(built_in Debug) (--debug --no-build cài bản này)")
   case $proc in
     ok) facts+=("process: pid $pid, chạy bản đã cài") ;;
