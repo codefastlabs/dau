@@ -21,6 +21,17 @@
           }
         ]
       }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "prompt",
+            "timeout": 30,
+            "prompt": "You check the final message of the agent working on the Dấu repository before its turn ends (CLAUDE.md, \"Tự phản biện trước khi giao\", step 1). Hook input: $ARGUMENTS\n\nIf stop_hook_active is true, answer {\"ok\": true}.\n\nOtherwise read last_assistant_message. Find claims about the project stated as fact: what a decision (D#/N#) says, how code or a script behaves, a measurement or count, the state of the repo, a milestone or a release. Each such claim needs a source next to it or in its paragraph: a repo file path, a D#/N# number, a type or function name, a command and its result, or a link. A claim marked as inference (\"suy luận\", \"chưa kiểm\", \"inference\", \"not verified\") passes. These need no source: what the agent did or ran in this turn, questions, proposals, plans, opinions, and general facts not about the project.\n\nBe lenient: flag only claims that are clearly about the project, clearly stated as certain, and have no source. A message with no such claim passes.\n\nAnswer only JSON. Pass: {\"ok\": true}. Fail: {\"ok\": false, \"reason\": \"<the unsourced claims, quoted briefly, and: cite the file you read for each or mark it as inference (suy luận, chưa kiểm), then resend the answer>\"}."
+          }
+        ]
+      }
     ]
   }
 }
