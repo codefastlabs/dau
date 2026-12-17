@@ -1,6 +1,6 @@
 # Tests on every push and pull request: the offline tests of scripts/, then engine (with
-# PerformanceTests), shared package, input method helpers, host app. None needs the screen or an
-# Xcode project (CONTRIBUTING.md, "Chạy test").
+# PerformanceTests), shared package, input method helpers, host app; in parallel, a build of the
+# Xcode project. None needs the screen or signing (CONTRIBUTING.md, "Chạy test").
 name: Test
 
 on:
@@ -57,3 +57,45 @@ jobs:
 
       - name: Host app tests
         run: swift test --package-path Apps/Dau/Tests
+
+  # The Xcode project, unsigned: the only build before a release tag of the input method's
+  # InputMethodKit layer (Apps/DauInputMethod), of the app's entry point and Sparkle code, and of
+  # the DAU_OFFICIAL code paths (D7, D25). The release tag's gate requires this workflow to pass
+  # (scripts/release/check-release-gate.sh).
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Select Xcode
+        run: |
+          v=$(<.xcode-version)
+          dir=/Applications/Xcode_$v.app/Contents/Developer
+          if [[ ! -d $dir ]]; then
+            echo "::error::Xcode $v (.xcode-version) is not on this runner. Installed: $(ls -d /Applications/Xcode_*.app | xargs -n1 basename | tr '\n' ' ')"
+            exit 1
+          fi
+          sudo xcode-select -s "$dir"
+          xcodebuild -version
+
+      - name: Install XcodeGen and generate the project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build Debug
+        run: |
+          xcodebuild build -project Dau.xcodeproj -scheme Dau -configuration Debug \
+            -destination 'platform=macOS' -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO -quiet
+
+      # The official build's settings without its signing. With DAU_OFFICIAL=YES the "Sparkle keys"
+      # phase of project.yml requires a public key: any non-empty value serves a build that is
+      # thrown away.
+      - name: Build Release as the official build, universal
+        run: |
+          xcodebuild build -project Dau.xcodeproj -scheme Dau -configuration Release \
+            -destination 'generic/platform=macOS' -derivedDataPath build/DerivedData \
+            DAU_OFFICIAL=YES DAU_SPARKLE_PUBLIC_KEY=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= \
+            CODE_SIGNING_ALLOWED=NO -quiet

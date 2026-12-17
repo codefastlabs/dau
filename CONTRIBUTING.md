@@ -25,6 +25,7 @@ Không bộ test nào cần Apple ID.
 | Phần dùng chung (`Packages/DauShared`) | `swift test --package-path Packages/DauShared` |
 | Logic của bộ gõ không cần InputMethodKit: định tuyến phím, theo dõi con trỏ, hai chế độ thay chữ (`Packages/DauInputMethodCore`) | `swift test --package-path Packages/DauInputMethodCore` |
 | App chủ (`Apps/Dau`): cài bộ gõ, onboarding, cửa sổ Cài đặt dựng trong test và không hiện lên màn hình | `swift test --package-path Apps/Dau/Tests` |
+| Biên dịch project Xcode không ký: bộ gõ (`Apps/DauInputMethod`, lớp InputMethodKit chưa có test offline) và app chủ, ở bản Debug và ở bản Release với cờ của bản phát hành (`DAU_OFFICIAL=YES`, D7). Workflow Test chạy bước này song song với các bộ test | `xcodegen generate`, rồi lệnh `xcodebuild build … CODE_SIGNING_ALLOWED=NO` ở job `build` của `.github/workflows/test.yml` |
 | Script (`scripts/`): đọc và sửa appcast, khoá và chữ ký Ed25519, hợp nhất `checksums.json`, cắt log chẩn đoán theo ô, báo cáo thời gian xử lý phím (`perf-report.sh`), dọn cài đặt WebStorm sau lượt gõ thử | mọi file `scripts/tests/*-tests.sh`, mỗi file chạy riêng (ví dụ `scripts/tests/appcast-tests.sh`) |
 | Trang web (`site/`): kiểu, lint, định dạng, test chuỗi, build và kiểm đầu ra | `pnpm --dir site install --frozen-lockfile`, rồi `pnpm --dir site typecheck`, `lint`, `format:check`, `test`, `build`. Bản Node và pnpm theo `site/package.json`. |
 
