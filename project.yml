@@ -4,14 +4,14 @@
 # BUNDLE_ID_PREFIX is settled in D24 (com.codefastlabs.dau, from the domain dau.codefastlabs.com);
 # ask the user before changing it. The input mode ID is hard-coded in
 # Apps/DauInputMethod/Info.plist and Resources/InfoPlist.xcstrings: update both with it.
-# DEVELOPMENT_TEAM lives in Config/Signing.xcconfig: the maintainer's free Personal Team
-# (M58DANM3ZP) unless Config/Local.xcconfig (git-ignored) sets another one (CONTRIBUTING.md).
-# Builds are signed "Apple Development" with automatic signing: the App Group needs a real
-# Team ID, macOS rejects it for ad-hoc signed builds (D24, Tên và định danh). No provisioning
-# profile is needed: a Team-ID-prefixed App Group is allowed on macOS without one.
-# Release signing: CI overrides these via xcodebuild settings (scripts/release/build-release.sh):
-# manual signing with the Apple Development identity of the Personal Team (D6), or Developer ID
-# once there is one. Release has no com.apple.security.get-task-allow (see CODE_SIGN_INJECT_BASE_ENTITLEMENTS).
+# DEVELOPMENT_TEAM lives in Config/Signing.xcconfig: the maintainer's team (M58DANM3ZP)
+# unless Config/Local.xcconfig (git-ignored) sets another one (CONTRIBUTING.md).
+# Development builds are signed "Apple Development" with automatic signing: the App Group needs
+# a real Team ID, macOS rejects it for ad-hoc signed builds (D24, Tên và định danh). No
+# provisioning profile is needed: a Team-ID-prefixed App Group is allowed on macOS without one.
+# The official build overrides these via xcodebuild settings (scripts/release/build-release.sh):
+# manual signing with the Developer ID Application identity of the same team (D6).
+# Release has no com.apple.security.get-task-allow (see CODE_SIGN_INJECT_BASE_ENTITLEMENTS).
 
 name: Dau
 
@@ -56,10 +56,10 @@ settings:
     ENABLE_HARDENED_RUNTIME: YES
     # Shared by every target (host app and input method report the same version).
     # Info.plist files read them via $(MARKETING_VERSION) / $(CURRENT_PROJECT_VERSION).
-    # Release builds (scripts/release/build-release.sh) set MARKETING_VERSION from the tag and
-    # CURRENT_PROJECT_VERSION from the commit count; development builds from
-    # scripts/dev/install-app.sh set MARKETING_VERSION from the nearest vX.Y.Z tag on HEAD
-    # (scripts/lib/build.sh). A build from Xcode itself keeps the values here.
+    # The official build (scripts/release/build-release.sh) sets MARKETING_VERSION from the tag
+    # and CURRENT_PROJECT_VERSION from the commit count; development builds from
+    # scripts/dev/install-app.sh set MARKETING_VERSION to the X.Y.Z of the nearest v* tag on HEAD,
+    # beta tags included (scripts/lib/build.sh). A build from Xcode itself keeps the values here.
     MARKETING_VERSION: 0.1.0
     CURRENT_PROJECT_VERSION: 1
     MACOSX_DEPLOYMENT_TARGET: "14.0"
