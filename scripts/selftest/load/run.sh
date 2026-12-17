@@ -330,7 +330,7 @@ for cell in $CELLS; do
   p="$dir/perf.txt"
   if [[ "$(metric "$p" gap_d_ge20ms)" == - ]]; then
     log_error "Ô $index không có thời điểm phím (t_ns) trong nhật ký: $(grep '^timing: ' "$status_file" | sed 's/^timing: //')."
-    log_hint "Nhật ký của ô: $dir/$app.perf.log; số đo: $p. Bản Debug mới: scripts/dev/install-app.sh --debug, rồi chạy lại; đo xong trả bộ gõ về bản đã cài trước lần đo (nếu là bản Release thì dùng scripts/dev/install-app.sh --no-build)."
+    log_hint "Nhật ký của ô: $dir/$app.perf.log; số đo: $p. Bản Debug mới: scripts/dev/install-app.sh --debug, rồi chạy lại."
     STATUS=2
     break
   fi

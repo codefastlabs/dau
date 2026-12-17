@@ -10,8 +10,8 @@
 #      (scripts/dev/install-app.sh with --debug and --no-build, so the build is not made twice): the
 #      Debug Dấu.app goes into /Applications (the old copy to the Trash) and replaces the installed
 #      input method with the Debug one inside it, stopping the old input method process. The Debug
-#      build then stays installed: the script ends by saying to put the day-to-day build back
-#      (scripts/dev/install-app.sh --no-build).
+#      build then stays installed; the script ends by saying so and how to install the latest
+#      Release of main (scripts/dev/install-app.sh --main).
 #   2. Makes sure the input method runs. macOS launches it on demand, when a client activates it; if
 #      it is not running, the helper reselects the Dấu input source, which must already be enabled
 #      (the helper never enables or disables a source, N4), and if that is not enough, `open -g -j`
@@ -45,8 +45,8 @@
 #                typing setting (both put back at the end)
 #   --dry-run    print what the run would do, change nothing (exit 0)
 #   --install    install the Debug Dấu.app and its input method before the test (default: use
-#                what is installed); the script only prints a hint to put
-#                the day-to-day build back (scripts/dev/install-app.sh --no-build)
+#                what is installed); the Debug build stays installed and the script
+#                prints how to install the latest Release of main (install-app.sh --main)
 #   --no-build   do not build; use build/DerivedData.noindex as it is (with --install, install
 #                that build)
 # A call without --yes prints the plan like --dry-run and exits 2.
@@ -127,8 +127,8 @@ INSTALLED_DEBUG=0
 remind_release() {
   [[ "$INSTALLED_DEBUG" == 1 ]] || return 0
   INSTALLED_DEBUG=0
-  log_warn "Dấu.app và bộ gõ đang cài là bản Debug (do --install)."
-  log_hint "Trả bộ gõ về bản đã cài trước lần chạy (nếu là bản Release thì dùng scripts/dev/install-app.sh --no-build)."
+  log_step "Dấu.app và bộ gõ đang cài là bản Debug (do --install), và bản này ở lại."
+  log_detail "Cài bản Release mới nhất của main: scripts/dev/install-app.sh --main"
 }
 cleanup() { restore_typing_method; restore_source; remind_release; }
 trap cleanup EXIT

@@ -124,7 +124,7 @@ Bundle ID mà bộ gõ thật sự nhận có thể khác cột trên, ví dụ 
 ### 4.1 Chuẩn bị
 
 1. Thoát các bộ gõ tiếng Việt khác đang chạy (OpenKey, EVKey, GoTiengViet…), kể cả các bộ gõ trong Mục đăng nhập.
-2. Đo độ đúng bằng bản Release (`scripts/dev/install-app.sh`), vì người dùng gõ bằng bản đó (mục 4.2). Khi cần nhật ký từng phím để chẩn đoán hay đo thời gian (mục 4.4), cài bản Debug bằng `scripts/dev/install-app.sh --debug`, vì chỉ bản Debug có nhật ký đó (D8 (Không telemetry)). Thử xong thì trả bộ gõ về bản đã cài trước lần thử; nếu đó là bản Release thì dùng `scripts/dev/install-app.sh --no-build`.
+2. Đo độ đúng bằng bản Release (`scripts/dev/install-app.sh`), vì người dùng gõ bằng bản đó (mục 4.2). Khi cần nhật ký từng phím để chẩn đoán hay đo thời gian (mục 4.4), cài bản Debug bằng `scripts/dev/install-app.sh --debug`, vì chỉ bản Debug có nhật ký đó (D8 (Không telemetry)). Thử xong, bộ gõ giữ bản mà lượt thử đã cài. Muốn về bản Release mới nhất của `main` thì chạy `scripts/dev/install-app.sh --main`.
 3. Lần đầu trên một máy, mở Dấu trong `/Applications`, bấm "Bật Dấu" rồi bấm Allow (D37 (Cài bộ gõ)). Nếu không bật được thì theo đường lui của D37 là tự thêm Dấu bằng "+" trong danh sách nguồn đầu vào của System Settings. Nếu "+" không có Dấu thì đăng xuất một lần ([`InputMethodInstall.md`](research/InputMethodInstall.md) mục 1.3, 3.2).
 4. Giữ U.S. (hoặc một nguồn tiếng Anh khác) trong danh sách nguồn, vì Dấu chỉ có nguồn tiếng Việt (D2 (Chuyển Việt/Anh)).
 5. Nếu máy bật "Automatically switch to a document’s input source", mỗi ứng dụng nhớ nguồn riêng. Khi đó phải chọn lại Dấu sau khi chuyển sang ứng dụng cần thử.

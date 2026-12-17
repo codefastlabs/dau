@@ -30,7 +30,7 @@ In in-place replacement mode, these actions must also be typed, because that is 
 
 ## Before running (not a screen-taking run)
 
-1. Record the installed input method and the values of the `defaults` keys containing `Dau`, to restore them when cleaning up (CLAUDE.md, "Dọn sau mỗi lần chạy" (Clean up after every run)). `scripts/dev/dau-version.sh` says whether the installed input method is a Release or Debug build, and of which commit. The default typing run uses the everyday build, that is, the Release build of the latest commit on `main`. If the installed build differs from that, install that one first (on `main`, clean tree: `git pull --ff-only` then `scripts/dev/install-app.sh`). If this run needs another build (a Debug build, a trial build), fold that into the same run.
+1. Record the installed input method and the values of the `defaults` keys containing `Dau`: the keys are restored when cleaning up, the installed build is reported (CLAUDE.md, "Dọn sau mỗi lần chạy" (Clean up after every run)). `scripts/dev/dau-version.sh` says whether the installed input method is a Release or Debug build, and of which commit. The default typing run uses the everyday build, that is, the Release build of the latest commit on `main`. If the installed build differs from that, install that one first (`scripts/dev/install-app.sh --main`). If this run needs another build (a Debug build, a trial build), fold that into the same run.
 2. Prepare the text to be typed (section "Text") and the app plan, and write them to `build/dogfood/<date>/plan.md`. Each passage has: the text to come out, the Telex key sequence to type (including deliberate mistakes and corrections), and the app and field.
 3. Tell the maintainer in one line: "bắt đầu, khoảng N phút, dùng các app …" (starting, about N minutes, using apps …), then run right away; whether to ask first is decided by Claude Code's permission mode (CLAUDE.md, section "Điều phối" (Orchestration)).
 
@@ -76,7 +76,7 @@ Know the limits of the method: posted keys are not keys from a keyboard (no HID 
 
 ## Putting the machine back
 
-Right after the typing, as in CLAUDE.md, "Dọn sau mỗi lần chạy": delete the typed text, close windows without saving (in Notes delete the note, in Mail choose "Don't Save"), restore the clipboard and the input source, return Dấu's per-app rule list to how it was before the run, then return the input method and the `defaults` keys containing `Dau` to exactly what was recorded in step 1 if this run changed them. Keep `build/dogfood/` for now: "After the typing run" still needs its screenshots, `plan.md` and `keys.log`. Tell the maintainer at the start, at the end, and what was cleaned up.
+Right after the typing, as in CLAUDE.md, "Dọn sau mỗi lần chạy": delete the typed text, close windows without saving (in Notes delete the note, in Mail choose "Don't Save"), restore the clipboard and the input source, return Dấu's per-app rule list to how it was before the run, then return the `defaults` keys containing `Dau` to exactly what was recorded in step 1 if this run changed them; the installed build stays as the run left it. Keep `build/dogfood/` for now: "After the typing run" still needs its screenshots, `plan.md` and `keys.log`. Tell the maintainer at the start, at the end, and what was cleaned up.
 
 ## After the typing run
 
