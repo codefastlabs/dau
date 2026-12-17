@@ -2,6 +2,8 @@
 
 Các file `*.tsv` trong thư mục này chứa **chuỗi phím** lấy từ bộ test của các dự án dưới đây, **không có kết quả mong đợi** của họ (đáp án của họ chỉ nằm trong `build/external-answers/`, không commit). Cách lấy, ký hiệu và lý do giữ/bỏ: `docs/internal/research/external-test-inputs/README.md`. Script tạo lại các file: `scripts/research/external-tests/extract.sh`.
 
+Các file `word-lists/*.txt` chứa **danh sách âm tiết và từ** tiếng Việt chép từ hai dự án dưới đây (vi-rs, Gõ Nhanh), đã chuẩn hoá NFC và bỏ dòng trùng, không sửa nội dung. Script tạo lại các file: `scripts/research/external-tests/fetch-word-lists.sh`. Danh sách từ tiếng Anh của Gõ Nhanh (`english_100k.txt`) không nằm trong repo vì repo của họ không nêu nguồn của nó; script tải về `build/word-lists/` lúc chạy.
+
 Với nguồn MIT và BSD-3-Clause, thông báo bản quyền và toàn văn giấy phép được chép nguyên từ file giấy phép của họ ở đúng commit ghi dưới đây. Với nguồn GPL chỉ ghi tên giấy phép và đường dẫn, vì Dấu phát hành theo GPLv3 (văn bản ở file `LICENSE` của repo Dấu).
 
 ## bamboo-core
@@ -121,6 +123,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 - Commit: `192e246d37e83094a1228e798b160f3cee14c879`
 - Giấy phép (SPDX): MIT (`Cargo.toml`: `license-file = "LICENSE"`; README ghi MIT)
 - File TSV: `docs/internal/research/external-test-inputs/vi-rs.tsv`
+- File danh sách âm tiết: `docs/internal/research/external-test-inputs/word-lists/vi-rs-all-syllables.txt` (từ `testdata/all_syllables.txt` cùng commit)
 - Dòng bản quyền, chép nguyên văn từ `LICENSE`:
 
 ```
@@ -215,6 +218,7 @@ Repo **không có file LICENSE hay COPYING** ở commit này; giấy phép chỉ
 - Commit: `1fdac7aec67663f2c23df6addfb13c59bbc5f374`
 - Giấy phép (SPDX): BSD-3-Clause
 - File TSV: `docs/internal/research/external-test-inputs/gonhanh.tsv`
+- File danh sách từ: `docs/internal/research/external-test-inputs/word-lists/gonhanh-vietnamese-22k.txt`, từ `core/tests/data/vietnamese_22k.txt` ở commit `1edca56dd5acac3bfc76c8a2d8092221e650c37c` (khác commit của TSV; `LICENSE` ở commit này giống từng byte với văn bản dưới đây)
 - Dòng bản quyền, chép nguyên văn từ `LICENSE`:
 
 ```

@@ -2,8 +2,9 @@
 
 Chạy engine của Dấu trên **chuỗi phím** lấy từ bộ test của 10 bộ gõ tiếng Việt khác, rồi so với đáp án của họ để tìm ca đáng xem lại. Đáp án của họ không bao giờ là kết quả mong đợi của Dấu (D10 (Engine tự viết)): engine được kiểm bằng bất biến rút từ chính tả và `docs/Decisions.md`, đáp án của họ chỉ dùng để so. Ghi công nguồn và giấy phép: [`docs/internal/research/external-test-inputs/NOTICE.md`](NOTICE.md). Diễn biến các lần đếm, quy trình dự kiến ban đầu và các bước chốt quyết định: `docs/internal/history/ResearchLog.md` mục 3. Người góp mã đọc khi chạy lại phép so sánh hoặc xem lớp của một ca khác.
 
-## Hiện trạng (30/11/2026)
+## Hiện trạng (17/12/2026)
 
+- **Quét từ điển (mục 7, 17/12/2026):** gõ mọi âm tiết chuẩn của hai danh sách tiếng Việt theo 4 thứ tự phím, 3 kiểu chữ hoa và 4 cấu hình đều ra đúng chữ. Lượt quét tìm một lỗi của Dấu, đã sửa: engine nhận gh, ngh đứng trước y, trái D31.
 - **10.303 ca** từ 10 nguồn (Telex 8.222, VNI 2.028, Telex đơn giản 53). Họ không kiểm chữ ở 235 ca; còn lại **8.082 khớp, 1.986 khác**.
 - Ca khác theo lớp (mục 1; định nghĩa lớp ở mục 3.3): **A 422** (Dấu cố ý khác theo một quyết định), **B 1.493** (do tuỳ chọn của nguồn mà Dấu không có), **C 67** (đáp án của họ sai chính tả), **X 4** (không so được). **D 0** (lỗi của Dấu), **E 0** (cần quyết định mới), không còn ca chưa xếp lớp.
 - **Lỗi của Dấu tìm được: bốn kiểu, đã sửa** (mục 2.1). Mười một câu hỏi về luật đã thành quyết định (mục 2.2).
@@ -325,10 +326,51 @@ Số "ca" là số hàng trong TSV. "Bỏ" ghi đơn vị: ca (một chuỗi ph�
 ## 6. Không trích; nguồn chưa xem
 
 **Không trích:**
-- Kho lớn sinh máy móc (vi-rs `all_*.txt`, ibus-teni `vietnamese.cm.dict.*`, `tests/data/` của uvie-rs và `core/tests/data/` của gonhanh): bảng phủ toàn bộ âm tiết hoặc danh sách từ, không phải ca người viết chọn; Dấu đã thử trên kho âm tiết của riêng mình (mốc M1 (Engine)). Để sau; khi cần thì thêm vào `extract.sh` (vài chục nghìn ca mỗi nguồn).
+- Kho lớn sinh máy móc (vi-rs `all_*.txt`, ibus-teni `vietnamese.cm.dict.*`, `tests/data/` của uvie-rs và `core/tests/data/` của gonhanh): bảng phủ toàn bộ âm tiết hoặc danh sách từ, không phải ca người viết chọn; Dấu đã thử trên kho âm tiết của riêng mình (mốc M1 (Engine)).
+  - Hai danh sách đã nhập, không phải chuỗi phím nên nằm riêng ở `word-lists/` (UTF-8, NFC, mỗi dòng một mục, bỏ dòng trùng, không có dòng tiêu đề): `vi-rs-all-syllables.txt` (`testdata/all_syllables.txt` của vi-rs) và `gonhanh-vietnamese-22k.txt` (`core/tests/data/vietnamese_22k.txt` của Gõ Nhanh, từ gồm một hay nhiều âm tiết). Danh sách từ tiếng Anh `english_100k.txt` của Gõ Nhanh không commit vì repo của họ không nêu nguồn; `scripts/research/external-tests/fetch-word-lists.sh` tải nó về `build/word-lists/english-100k.txt` lúc chạy, kiểm SHA-256, và cũng tạo lại hai file kia từ các commit đã ghim ở `NOTICE.md`. Các danh sách là đầu vào để quét engine, không kèm đáp án; đáp án theo chính tả tiếng Việt và `Decisions.md`.
+  - Chưa nhập: `tests/data/` của uvie-rs và các file `dict/` của ibus-teni. `dict/LICENSE` của ibus-teni ghi bộ từ trích một phần từ Wiktionary tiếng Việt theo CC-BY-SA mà không nêu phiên bản, nên không rõ có ghép được với GPLv3 không.
 - Test sinh lúc chạy (`rstest`, hoán vị, bất biến ngẫu nhiên): đầu vào không nằm trong mã.
 - Test API (số Backspace, cờ hợp lệ, cấu trúc bộ đệm, hoàn tác): không phải chuỗi phím với chữ mong đợi.
 - Tính năng Dấu không có: macro, viết hoa đầu câu, bảng mã cũ (D3); chế độ Anh riêng (D2); `[ ]` thành ơ ư (D27); Quick Telex; Telex+VNI gộp; danh sách từ được phép (D4); Esc khôi phục chuỗi phím (D4).
 - ibus-unikey, OpenKey, fcitx5-bamboo: không có bộ test chuỗi phím.
 
 **Nguồn đã thấy nhưng chưa xem** (GitHub, 05/11/2026; chưa clone, chưa kiểm giấy phép): bogo-python (BoGoEngine, GPL-3.0); avim (1ec5, MIT); vietc (vndangkhoa, MIT); Funput (MIT); ibus-mangrs (fundokukiri, GPL-3.0, README nói có bảng 480 ca); bamboo-core bản Rust (bamboo-vi, MIT); TypeVN, gotivi, InputKey, unikey-rust; 1xkey-src (GPL-3.0); daukey (emizuki, GPL-3.0); PHTV. Nhiều repo mới năm 2026 có bộ test lớn sinh tự động; nên ưu tiên repo có lịch sử và người dùng thật. Nguồn tra: `gh search repos "vietnamese input method"`, https://github.com/topics/telex, https://github.com/topics/vni, https://github.com/topics/vietnamese-ime, https://formulae.brew.sh/cask/gonhanh.
+
+## 7. Quét engine trên từ điển
+
+Lượt quét trả lời hai câu hỏi: gõ một từ tiếng Việt có thật theo các thứ tự phím người ta hay dùng thì có ra đúng từ đó không, và một danh sách từ tiếng Anh lớn gõ ở chế độ Tiếng Việt thì bao nhiêu từ giữ nguyên. Đáp án phía tiếng Việt là chính từ đó theo chính tả, không phải kết quả của bộ gõ khác (D10).
+
+- **Đầu vào:** hai danh sách ở `word-lists/` (mục 6) và 100.000 từ tiếng Anh tải về `build/word-lists/` bằng `scripts/research/external-tests/fetch-word-lists.sh`.
+- **Cách làm:** `DictionarySweepTests` đổi từ thành phím bằng bộ chuyển riêng, không gọi engine, theo 4 thứ tự của D28 (dấu thanh cuối âm tiết, dấu thanh ngay sau nguyên âm mang dấu, phím biến đổi sau cụm nguyên âm, mọi phím biến đổi ở cuối). Mỗi âm tiết gõ ở chữ thường, viết hoa đầu và viết hoa hết, kết thúc bằng Space; một mẫu 1/20 âm tiết thử thêm 15 dấu câu kết thúc từ của D4. Bộ chuyển phải dựng lại đúng 30 chuỗi phím (29 chuỗi lấy từ test engine, cộng "giuwxa" cho thứ tự dấu thanh sau nguyên âm) thì lượt quét mới chạy. Lượt quét trượt khi có âm tiết chuẩn ra sai hay có ca phá bất biến. Một bộ kiểm D31 riêng trong test tách mục không theo chính tả chuẩn (lớp C) khỏi lỗi của engine. Bộ kiểm này dùng chung bảng vần chuẩn với engine, nên không bắt được vần mà bảng của engine thiếu hay thừa.
+- **Lệnh:** `DAU_DICT=1 swift test -c release --package-path Packages/DauEngine --filter DictionarySweep` (khoảng 30 giây), bảng in ra stdout, danh sách ca ghi vào `build/dict-sweep/`. Một lát cố định (150 mục mỗi danh sách, seed 20261217) chạy trong mọi `swift test`.
+
+### 7.1 Phía tiếng Việt (17/12/2026)
+
+Số giống nhau ở cả 4 cấu hình (Telex, Telex kiểu đặt dấu cũ, Telex đơn giản, VNI) và cả 4 thứ tự phím.
+
+| Danh sách | Mục | Âm tiết chuẩn | Sai (thường/hoa đầu/hoa hết) | Mục không chuẩn (C) | C phá bất biến |
+|---|---|---|---|---|---|
+| vi-rs (`all_syllables.txt`) | 24.226 | 16.900 | 0/0/0 | 7.326 | 0 |
+| Gõ Nhanh (`vietnamese_22k.txt`) | 22.140 | 22.111 | 0/0/0 | 29 | 0 |
+
+- Danh sách vi-rs sinh máy móc từ phụ âm đầu ghép vần, nên khoảng 30 % không phải tiếng Việt (vần ngoài bảng như bơng, buơu; yê sau phụ âm như byết; c trước oa, uy). Mục không chuẩn phải ra đúng chuỗi phím (D4) hoặc một âm tiết chuẩn; bất biến này giữ ở mọi ca.
+- Ở danh sách Gõ Nhanh, "quí, quì, quít, phú quí, qua quít…" là lớp A: D31 không nhận "qui", nên chúng ra đúng chuỗi phím. "hũu, kỉch, nhiêt, lưc" là lỗi chính tả của danh sách; 7 mục không đọc được (như "kho?", "Blowing dust and wind.").
+- **Lỗi của Dấu tìm được:** engine nhận gh, ngh đứng trước y ("ghys" ra "ghý"), trái D31 (gh, ngh chỉ đứng trước i, e, ê). Đã sửa trong `Spelling.check`, kèm test `ghAndNghOnlyBeforeIEE`. Trước khi sửa, lượt quét báo 30 ca phá bất biến ở danh sách vi-rs cho mỗi cấu hình và thứ tự phím; sau khi sửa, 0.
+
+### 7.2 Phía tiếng Anh (17/12/2026)
+
+97.592 từ chỉ gồm chữ a–z, gõ rồi Space. "Thành tiếng Việt" xét bằng hàm kiểm âm tiết của chính engine, nên không bắt được âm tiết engine nhận nhầm.
+
+| Cấu hình | Giữ nguyên | Thành tiếng Việt (D4) | Mất chữ vì gõ đúp (D26) | Để nguyên chữ đang hiện (D30) | Phá bất biến |
+|---|---|---|---|---|---|
+| Telex, mặc định (D15) | 92.576 | 2.106 | 2.910 | 0 | 0 |
+| Telex, kiểu đặt dấu cũ | 92.576 | 2.106 | 2.910 | 0 | 0 |
+| Telex đơn giản | 92.709 | 2.031 | 2.852 | 0 | 0 |
+| VNI | 97.592 | 0 | 0 | 0 | 0 |
+| Telex, bật gõ tắt phụ âm (D21) | 91.875 | 2.581 | 3.136 | 0 | 0 |
+| VNI, bật gõ tắt phụ âm (D21) | 97.434 | 158 | 0 | 0 | 0 |
+| Telex, tắt tự khôi phục | 69.285 | 2.106 | 2.910 | 23.291 | 0 |
+
+- Ví dụ thành tiếng Việt: of → ò, is → í, this → thí, been → bên, did → đi. Ví dụ gõ đúp: different → diferent, possible → posible.
+- Từ có "oo" mất một chữ ở cuối từ (monsoon → mónon, cocoon → cocon): "ooo" không khoá phím dấu (D26) nhưng vẫn dời mốc khôi phục như mọi lần gõ đúp (D4, ý "Mốc khôi phục").
+
