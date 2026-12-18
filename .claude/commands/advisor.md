@@ -51,7 +51,7 @@ The advisor does not relay messages. Before writing the prompt, answer each ques
 - Is the request already an open item or a step of the milestone? If so, what closes it according to `Progress.md` and `Roadmap.md`? The honest result may not be a code fix, for example recording "chưa tái hiện sau N lượt" (not reproduced after N runs).
 - Does the request contradict any N/D entry? If so, the prompt records that contradiction as a stopping point, and the maintainer needs to know right when the prompt is handed over (section "Quyết định và lời hứa" (Decisions and promises) of the root `CLAUDE.md`).
 - Does the request rest on a premise that has been refuted, work that is already done, or an option that has been rejected? If so, say so and cite where it is recorded.
-- Is the request a question or a decision? For a question, the prompt requires answering with a proposal, not editing `Decisions.md` or the canvas.
+- Is the request a question or a decision? For a question, the prompt requires answering with a proposal, not editing `Decisions.md` or the canvas. A question about typing behavior is settled by the agent itself (root `CLAUDE.md`, "Hành vi gõ chọn theo ý người gõ").
 - Is there a cheaper way to answer the same question? For example a unit test instead of a real app run, or an existing measurement.
 - Does the diagnosis need data that the log does not record, for example read-back text that D8 (Không telemetry; No telemetry) keeps out of the Release build? If so, the prompt states how to get that data in the Debug build and remove it before committing.
 - Does another feature act on the same input? If so, the prompt requires listing the inputs that give conflicting results.

@@ -47,7 +47,7 @@ Mỗi lần chạy test trả lời một câu hỏi: thay đổi vừa làm có
 
 - Thay đổi chỉ ở tài liệu hay comment cần L0.
 - Thay đổi mã cần L1. Các gói phụ thuộc nhau theo `Package.swift` và `project.yml`: `DauShared` dùng `DauEngine`; `DauInputMethodCore` dùng cả hai; app chủ dùng `DauShared`; bộ gõ dùng cả ba. Sửa `DauEngine` vì thế cần cả bốn bộ test.
-- Thay đổi trong `Packages/DauEngine/Sources` hay `Packages/DauInputMethodCore/Sources` cần thêm bước đột biến của gói đó. Mỗi bản sửa lỗi ở hai gói này thêm vào danh mục (`scripts/check-mutants/*.tsv`) một bản đột biến đưa lỗi đó quay lại, ngay ở commit sau commit sửa vì cột `fix` ghi mã của commit sửa, và bản đó phải bị test bắt. Một bản sống sót nghĩa là test chưa phủ lỗi đó: thêm test trước khi commit.
+- Thay đổi trong `Packages/DauEngine/Sources` hay `Packages/DauInputMethodCore/Sources` cần thêm bước đột biến của gói đó. Mỗi bản sửa lỗi ở hai gói này thêm vào danh mục (`scripts/check-mutants/*.tsv`) một bản đột biến đưa lỗi đó quay lại, ngay ở commit sau commit sửa vì cột `fix` ghi mã của commit sửa, và bản đó phải bị test bắt. Một bản sống sót nghĩa là test chưa phủ lỗi đó: thêm test trong commit của bản đột biến, không gộp vào commit sửa, vì gộp làm đổi mã mà cột `fix` đã ghi.
 - Thay đổi cần thêm L2 khi kết quả của nó phụ thuộc vào cách app đích trả lời bộ gõ. Đó là các trường hợp sau:
   - Lớp nối InputMethodKit (`Apps/DauInputMethod`): lớp này chưa có test offline.
   - Đường thay chữ và theo dõi vị trí trong `DauInputMethodCore` (`InPlaceComposer`, `CursorTracker`, `ClientRange`, `FieldReplacement`, `HeldText`, `MarkedComposer`, `KeyRouter`).
