@@ -83,6 +83,9 @@ struct ImkField: SimField {
         }
     }
     var restoredWord: RestoredWord?
+    /// `InPlaceComposer.RetypeAfterDouble`.
+    var retypeAfterDouble: (word: [Unicode.Scalar], deleted: [Unicode.Scalar], typed: Int,
+                            composed: [Unicode.Scalar])?
     /// (c): the engine before each character typed straight on a word locked by spelling.
     var tail: [VietEngine] = []
 
@@ -102,7 +105,16 @@ struct ImkField: SimField {
     }
 
     mutating func press(_ key: Unicode.Scalar) {
-        if key == "⌫" { backspace(); return }
+        let lastRetype = retypeAfterDouble
+        retypeAfterDouble = nil
+        if key == "⌫" {
+            let composedBefore = field.engine.isComposing ? field.engine.shown : nil
+            backspace()
+            if let r = lastRetype, r.typed == 1, composedBefore == r.composed, field.engine.isComposing {
+                retypeAfterDouble = (r.word, r.deleted, 0, field.engine.shown)
+            }
+            return
+        }
         if key == "←" {
             // D4 reset; the caret stays at the end in this model.
             field.engine.reset()
@@ -159,6 +171,34 @@ struct ImkField: SimField {
                 field.text.append(contentsOf: e.shown)
                 field.engine = e
                 restoredDoubleKeys += 1
+                done = true
+                if let w = rememberedWord, w.isRetyped(by: key), w.shown == r.word {
+                    retypeAfterDouble = (w.shown, w.deleted, 1, e.shown)
+                }
+            }
+        }
+
+        // D20 "Gõ lại chữ vừa xoá" after the remembered composition (`InPlaceComposer.retypeAfterDouble`).
+        if !done, let r = lastRetype, r.typed < r.deleted.count, r.deleted[r.typed] == key,
+           field.engine.isComposing, field.engine.shown == r.composed,
+           r.word.allSatisfy({ $0.isASCII }) {
+            var again = VietEngine(options: field.engine.options)
+            var target: [Unicode.Scalar] = []
+            var fits = true
+            for k in r.word + r.deleted.prefix(r.typed) + [key] {
+                switch again.handle(k) {
+                case .passThrough:
+                    target.append(k)
+                case .replace(let deleteCount, let insert):
+                    if deleteCount > target.count { fits = false; break }
+                    target.removeLast(deleteCount)
+                    target.append(contentsOf: insert)
+                }
+            }
+            if fits, again.isComposing, target.count <= TextBuffer.capacity {
+                field.text.removeLast(r.composed.count)
+                field.text.append(contentsOf: target)
+                field.engine = again
                 done = true
             }
         }

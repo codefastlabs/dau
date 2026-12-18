@@ -19,6 +19,15 @@ struct InPlaceComposerRetypedWordTests {
         ("pressure ⌫⌫⌫⌫⌫⌫⌫⌫ressure ", "pressure "),
         ("ddungsg ⌫⌫⌫s ", "đúng "),                  // a stray letter fixed after Space
         ("ddungsg ⌫⌫⌫⌫⌫⌫ungs ", "đúng "),
+        // The remembered composition (D20 "Từ D4 vừa khôi phục sau gõ đúp") takes the first
+        // key only; the next deleted letter typed again goes back to the word's keys.
+        ("defender ⌫⌫⌫er ", "defender "),
+        ("defenders ⌫⌫⌫⌫ers ", "defenders "),
+        ("beseech ⌫⌫⌫⌫ech ", "beseech "),
+        ("caracas ⌫⌫⌫as ", "caracas "),
+        ("karajan ⌫⌫⌫an ", "karajan "),
+        ("defender ⌫⌫⌫e⌫er ", "defender "),   // ⌫ over what the composition showed
+        ("express ⌫⌫s⌫s ", "express "),
     ])
     func retyped(_ keys: String, _ expected: String) {
         var s = InPlaceSession()
@@ -35,6 +44,7 @@ struct InPlaceComposerRetypedWordTests {
         ("carr ⌫⌫r ", "cả "),
         ("nhaamff ⌫⌫f ", "nhầm "),
         ("their ⌫⌫⌫e ", "thê "),
+        ("defender ⌫⌫⌫en ", "defenden "),    // the second key is not the next deleted letter
     ])
     func notRetyped(_ keys: String, _ expected: String) {
         var s = InPlaceSession()
@@ -54,6 +64,31 @@ struct InPlaceComposerRetypedWordTests {
         let made = s.calls(since: before)
         #expect(made.filter { if case .insert = $0 { true } else { false } }.count == 1)
         #expect(made.filter { if case .read = $0 { true } else { false } }.count == 1)
+    }
+
+    @Test("the next deleted letter after the remembered composition replaces its word in one insertText, no read (N3)")
+    func afterCompositionOneReplacement() {
+        var s = InPlaceSession()
+        s.type("defender ⌫⌫⌫e")
+        #expect(s.doc.text == "đền")
+        let before = s.doc.calls.count
+        s.type("r")
+        var fresh = InPlaceSession()
+        fresh.type("defender")
+        #expect(s.doc.text == fresh.doc.text)
+        let made = s.calls(since: before)
+        #expect(made.filter { if case .insert = $0 { true } else { false } }.count == 1)
+        #expect(made.filter { if case .read = $0 { true } else { false } }.isEmpty)
+    }
+
+    @Test("a mark key after the word went back to its keys does not read again: Dấu wrote that word (N3)")
+    func afterCompositionNoExtraRead() {
+        var s = InPlaceSession()
+        s.type("defenders ⌫⌫⌫⌫er")
+        let before = s.doc.calls.count
+        s.type("s ")
+        #expect(s.doc.text == "defenders ")
+        #expect(s.calls(since: before).filter { if case .read = $0 { true } else { false } }.isEmpty)
     }
 
     @Test("a click or an arrow between ⌫ and the key forgets the word")

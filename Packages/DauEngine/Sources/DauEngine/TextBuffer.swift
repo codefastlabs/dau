@@ -11,6 +11,11 @@ public struct TextBuffer: Sendable, RandomAccessCollection, Equatable, CustomStr
 
     public init() {}
 
+    /// The first `capacity` of `scalars`.
+    public init(_ scalars: some Sequence<Unicode.Scalar>) {
+        for scalar in scalars.prefix(TextBuffer.capacity) { append(scalar.value) }
+    }
+
     public var startIndex: Int { 0 }
     public var endIndex: Int { length }
 
