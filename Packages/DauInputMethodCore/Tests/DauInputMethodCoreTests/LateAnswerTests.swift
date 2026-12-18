@@ -58,6 +58,49 @@ struct LateAnswerTests {
         #expect(s.overCalls == 0)
     }
 
+    /// "ww" turns "ư" into "w" (D23, D26), which leaves the caret where it was, and locks the
+    /// word, so "o" reads it (D11 "Từ đã hết hợp lệ"). An app one edit late answers at the
+    /// followed caret with "ư". VS Code typed "ưork " here, with a resync at "o"; the text it
+    /// read there is not logged, this answer is the one that gives that output.
+    @Test("wwork: the check of a locked word answered at the followed caret from before ư → w is late, not a resync",
+          arguments: ["", "Hello "])
+    func lockedWordAnsweredBeforeSameLengthReplacement(_ before: String) {
+        var s = LateSession(before)
+        s.type("ww")
+        s.type("o", answeredFrom: before + "ư")
+        #expect(s.last.kind != .resync && s.last.kind != .resyncPass)
+        s.type("rk ")
+        #expect(s.appText == before + "work ")
+        #expect(s.overCalls == 0)
+    }
+
+    /// The app really changed the locked word, to a text no edit of this composer left at
+    /// the caret: the check re-reads it (D11 "Từ đã hết hợp lệ").
+    @Test("wwork: a locked word the app changed to other letters at the followed caret is re-read")
+    func lockedWordChangedByAppAtCaret() {
+        var s = LateSession("Hello ")
+        s.type("ww")
+        s.appEdit("Hello a")
+        s.type("s")
+        #expect(s.last.kind == .resync)
+        #expect(s.appText == "Hello á")
+        #expect(s.overCalls == 0)
+    }
+
+    /// The app changed the locked word back to exactly the text before the same-length
+    /// replacement, without the input method seeing it: that text is taken for a late answer,
+    /// so the key goes in as a letter after it and nothing is overwritten.
+    @Test("D11 accepted consequence: ww, the app's text turned back to ư unseen, then s gives ưs")
+    func lockedWordTurnedBackByApp() {
+        var s = LateSession("Hello ")
+        s.type("ww")
+        s.appEdit("Hello ư")
+        s.type("s")
+        #expect(s.last.kind != .resync && s.last.kind != .resyncPass)
+        #expect(s.appText == "Hello ưs")
+        #expect(s.overCalls == 0)
+    }
+
     /// Chrome, busy page, a person's fast pace (`docs/internal/research/LateAnswerFixes.md`
     /// 3.3, "mọot"): the page stops after "Sáng nay " and Chromium's cache writes "m" and "o"
     /// at the caret the page reported. No answer was on time since the start of the document;

@@ -74,8 +74,9 @@ extension CursorTracker {
         var proof = LateProof()
         let selection = ClientRange.sanitized(selection)  // D18: an unusable answer proves nothing
         let end = selection.location
+        let keptCaret = followed.editsKeepingCaret
         guard let caret = followed.caret, selection.length == 0, end != NSNotFound,
-              end != caret || cacheForm else {
+              end != caret || cacheForm || keptCaret > 0 else {
             proof.rejected = .answer
             return proof
         }
@@ -85,6 +86,9 @@ extension CursorTracker {
         let limitCache = cacheForm ? min(lateness.cacheReplayLimit, edits.count) : limitBefore
         (proof.limit, proof.cacheLimit) = (limitBefore, limitCache)
         let limit = max(limitBefore, limitCache)
+        // Outside a D20 read, an answer at the followed caret may lack only edits that left
+        // the caret there (`editsKeepingCaret`): any other answer there is the app's own text.
+        let onlyEditsKeepingCaret = end == caret && !cacheForm
         func turnDown(_ m: Int, _ form: LateProof.Form, _ why: LateProof.Rejection) {
             guard proof.rejected == nil else { return }
             (proof.edits, proof.form, proof.rejected) = (m, form, why)
@@ -109,12 +113,13 @@ extension CursorTracker {
         var provedPastLimit: (m: Int, form: LateProof.Form)?
         for m in stride(from: 1, through: scanned, by: 1) {
             if provedPastLimit != nil, m > limit { break }
+            if onlyEditsKeepingCaret, m > keptCaret { break }
             let first = edits[edits.count - m]
             if latestAtCaret == nil, first.atCaret, !first.inserted.isEmpty { latestAtCaret = first.inserted }
             var forms: [(LateProof.Form, [UInt16])] = []
             // Form (a): the text as it was before the last `m` edits. Never at the followed
-            // caret: an answer there is the app's own text, which D20 reads as it is.
-            if first.cursor == end, end != caret { forms.append((.before, snapshot)) }
+            // caret at a D20 read, which reads the app's text there as it is.
+            if first.cursor == end, end != caret || !cacheForm { forms.append((.before, snapshot)) }
             // Form (b): that text plus the latest of them inserted at the caret, which
             // Chromium writes into its cache at once.
             if let units = latestAtCaret, first.cursor + units.count == end, snapshot.count >= units.count,
@@ -235,7 +240,7 @@ extension CursorTracker {
         let limitBefore = min(lateness.replayLimit(inWord: inWord), edits)
         let limitCache = cacheForm ? min(lateness.cacheReplayLimit, edits) : limitBefore
         (proof.limit, proof.cacheLimit) = (limitBefore, limitCache)
-        // Form (a) is never at the followed caret, as in `prove`.
+        // Form (a) is never at the followed caret, as at a D20 read in `prove`.
         guard let match = heldTextMatch(snapshot, at: end, limit: end == caret ? 0 : limitBefore,
                                         cacheLimit: limitCache, fromNow: false, whole: false) else {
             proof.rejected = .limit

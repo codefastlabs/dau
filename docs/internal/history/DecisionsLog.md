@@ -394,6 +394,7 @@ Nhật ký thay đổi của `docs/Decisions.md`, đọc khi cần biết một 
   - Bản trước: "Trong loạt phím dồn, người dùng không kịp làm thao tác nào mà bộ gõ không thấy…". Câu đó sai ở app tự xử lý phím mà không đưa cho bộ gõ, như Terminal, nên tiền đề thu về app đưa cho bộ gõ mọi phím sửa chữ hay dời con trỏ.
 
 - 13/12/2026 (người bảo trì giao việc sửa lỗi gõ sau phím tắt ở Chrome khi bận): thêm ý "Sau phím tắt". Bản trước không có ý này: sau ⌘Z ⌘⇧Z rồi dấu cách, Dấu không theo dõi vị trí con trỏ, nên ở phím có thay chữ kế tiếp câu trả lời cũ của Chrome đứng và Dấu thay nhầm chữ ("áua" thay cho "quá"). Lỗi ⌘A rồi gõ đè ở Chrome khi bận không thuộc ý này: Chrome áp ⌘A sau vài chữ đã gõ và tự xoá chúng, điều bộ gõ không sửa được. Số đo ở [nhật ký M11](LogM11.md) mục 13/12/2026.
+- 18/12/2026: ý "Từ đã hết hợp lệ" thêm câu coi chữ đọc được ở đúng vị trí theo dõi mà chỉ thiếu các phép thay cùng độ dài vừa gửi là app trả lời chậm, kèm hệ quả đã chấp nhận. Lý do: ở VS Code 1.149, "wwork " ra "ưork " 2/2 lượt (80 ± 30 ms), vì câu trả lời mang chữ "ư" trước phép thay "ư" → "w" làm Dấu dựng lại từ. Bản trước không có câu này.
 
 ### D12. Ưu tiên tiến trình
 

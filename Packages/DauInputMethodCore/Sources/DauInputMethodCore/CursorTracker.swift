@@ -353,6 +353,14 @@ extension CursorTracker {
             return missing
         }
 
+        /// How many of the latest edits replaced text before `caret` with as many units ("ư"
+        /// → "w", a mark on a letter): an answer at `caret` that lacks them shows their
+        /// position, only its text tells.
+        var editsKeepingCaret: Int {
+            guard let caret else { return 0 }
+            return edits.reversed().prefix { $0.cursor == caret && $0.caretAfter == caret && $0.deleted > 0 }.count
+        }
+
         /// An answer at `position` is before every place the edits kept touched, and older
         /// edits were dropped: no edit kept can show what the app holds there, so a failed
         /// proof is no evidence against an app late by more than `editLimit` edits.

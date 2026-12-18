@@ -165,6 +165,42 @@ struct CursorTrackerTests {
         #expect(t.rebuild(Array("xy ".utf16), at: at(3), accept: { _ in true }) == Array("xy ab".utf16))
     }
 
+    @Test("editsKeepingCaret counts the latest same-length replacements before the caret")
+    func editsKeepingCaret() {
+        var t = CursorTracker()
+        #expect(t.followed.editsKeepingCaret == 0)
+        t.anchor(at: 5)
+        t.typedAtCaret("u")
+        #expect(t.followed.editsKeepingCaret == 0)
+        t.didReplace(at(5, 1), text: "ư")
+        t.didReplace(at(5, 1), text: "w")
+        #expect(t.followed.editsKeepingCaret == 2)
+        t.didReplace(at(5, 1), text: "ươ")
+        #expect(t.followed.editsKeepingCaret == 0)
+        t.didReplace(at(6, 1), text: "ở")
+        t.typedAtCaret("k")
+        #expect(t.followed.editsKeepingCaret == 0)
+    }
+
+    @Test("at the followed caret, outside a D20 read, an answer may lack only the edits that kept the caret there")
+    func proveAtFollowedCaret() {
+        var t = CursorTracker()
+        t.anchor(at: 0)
+        t.typedAtCaret("a")
+        t.didReplace(at(0, 1), text: "á")
+        t.typedAtCaret("b")
+        t.backspaceOutsideWord()
+        t.didReplace(at(0, 1), text: "â")
+        #expect(t.followed.caret == 1)
+        #expect(t.followed.editsKeepingCaret == 1)
+        // The text before the last replacement: one edit late.
+        #expect(t.rebuild(Array("á".utf16), at: at(1), inWord: true, accept: { _ in true }) == Array("â".utf16))
+        // "a" is the text before all four edits, within the limit, but more than kept the caret.
+        #expect(t.rebuild(Array("a".utf16), at: at(1), inWord: true, accept: { _ in true }) == nil)
+        // Text no edit left there.
+        #expect(t.rebuild(Array("x".utf16), at: at(1), inWord: true, accept: { _ in true }) == nil)
+    }
+
     @Test("past the paced limit, a replacement of text this composer never knew proves nothing")
     func rebuildPastPaceNeedsKnownDeletions() {
         var t = CursorTracker()
