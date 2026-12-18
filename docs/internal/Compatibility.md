@@ -194,7 +194,7 @@ Số của từng lượt nằm ở nhật ký D42 ([`LogM6.md`](history/LogM6.m
 
 - Ở Notes, ⌘⇧Z không trả lại từ vừa hoàn tác, với cả Telex của Apple (mục 5.8).
 - Ở TextEdit, tự sửa chính tả của macOS đổi "đi" thành "dì", với cả Telex của Apple (mục 6.1).
-- Ở TextEdit và Notes, có lượt ra "Coffee" khi chữ đó gõ bằng U.S. Dấu gặp 3 trong 13 lượt, còn Telex của Apple gặp 0 trong 8 lượt. Nguyên nhân chưa rõ.
+- Ở TextEdit và Notes, "coffee" gõ bằng U.S. giữa câu tiếng Việt có lượt thành "Coffee". Đây là sửa chính tả tự động của macOS: bộ kiểm chính tả coi câu là tiếng Việt, đánh dấu "coffee" là sai và gợi ý "Coffee", rồi dấu cách nhận gợi ý đó. Lúc đó nguồn là U.S., nên Dấu không xử lý phím nào; cùng loại với "đi" thành "dì" ở mục 6.1. Người dùng tránh bằng cách nhấn Esc hay bấm × trên gợi ý trước dấu cách ([`LogOutsideMilestones.md`](history/LogOutsideMilestones.md) mục 18/12).
 
 Khi trang bận (`--busy 300:1000`), các lỗi của Safari và Chrome ghi ở mục 5.1 và 5.2.
 
@@ -597,7 +597,6 @@ Lỗi của Dấu trong M11:
 Chưa gắn mốc:
 
 - Ở Chrome khi trang bận, ca ⌘A rồi gõ đè có lượt mất chữ đầu. Log và chữ đọc lại cho thấy Chrome áp ⌘A sau vài chữ gõ sau nó, nhưng điều này chưa đối chiếu mã nguồn Chrome (mục 5.2).
-- Ở TextEdit và Notes, có lượt ra "Coffee" khi chữ đó gõ bằng U.S. Nguyên nhân chưa rõ (đầu mục 5).
 - Với Google Docs (Chrome và Safari), cần tìm cách sửa khi bộ gõ chỉ thấy một ký tự trước con trỏ (mục 5.10). Các đường đã xét nằm ở [`WebEditorInput.md`](research/WebEditorInput.md) mục 10. Sửa nhiều bước và gửi thẳng vùng thay rộng hơn đều đã đo và không được (mục 10.6 của file đó).
 - Các ứng dụng chưa đo (mục 3) là Arc, JetBrains IDE trừ WebStorm, iTerm2, Warp, Telegram Desktop, Slack, Microsoft Teams, Word, Excel, PowerPoint, Pages, Numbers, Keynote, Google Sheets, Messages, Spotlight, Finder, Figma, Raycast, Alfred và phần còn lại của Mail. Các ứng dụng Electron đáng thử thêm là Claude (`com.anthropic.claudefordesktop`), GitHub Desktop (`com.github.GitHubClient`) và Postman (`com.postmanlabs.mac`). Ngoài ra còn Zoom (`us.zoom.xos`).
 - VS Code khi app bận chưa đo.
