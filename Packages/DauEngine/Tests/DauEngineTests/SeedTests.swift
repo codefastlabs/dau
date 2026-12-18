@@ -66,6 +66,13 @@ struct SeedTests {
         SeedCase("hoc", "f", "hòc"),        // D30 prefix: the tone can still change…
         SeedCase("hoc", "f ", "hocf "),     // …but "hòc" is not a syllable at the boundary (D31)
         SeedCase("tra", "w ", "traw "),     // …but not a syllable at the boundary
+        SeedCase("quo", "f", "quò"),        // D30 prefix after qu: "quò" can still become "quờ"
+        SeedCase("quo", "fw", "quờ"),       // D28: tone first, then the horn
+        SeedCase("quo", "wf", "quờ"),
+        SeedCase("quo", "rw ", "quở "),
+        SeedCase("quo", "f ", "quof "),     // "quò" is not a syllable at the boundary (D31)
+        SeedCase("quo", "f⌫", "qu"),
+        SeedCase("quot", "e ", "quote "),   // English: no transform applies, restored at the boundary
     ])
     func seeded(_ c: SeedCase) {
         var t = Typist()

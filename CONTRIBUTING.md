@@ -39,6 +39,7 @@ Mỗi lần chạy test trả lời một câu hỏi: thay đổi vừa làm có
 |---|---|---|
 | L0, kiểm tĩnh | hook của commit (`check-comments`, `check-commit-msg`), `zsh -n` cho script đã sửa, `scripts/check-l10n/check.sh` khi đổi chuỗi giao diện | vài giây |
 | L1, offline | bộ `swift test` của gói đã sửa và của mọi gói phụ thuộc vào nó, test của script đã sửa trong `scripts/tests/` | khoảng 70 giây cho cả bốn gói Swift (đo trên máy M3 Max, build đã có cache) |
+| L1, đột biến | `scripts/check-mutants/check.sh`: mỗi bản đột biến trong danh mục đưa lại một lỗi đã sửa, và test của gói phải bắt được nó | khoảng 11 phút cho 60 bản của cả hai gói (đo trên máy M1 Pro, build đã có cache); `--only` chạy riêng các bản của một gói |
 | L2, app thật có chủ đích | các ô của `scripts/selftest/typing/run.sh` mà thay đổi chạm tới, mỗi ô một lượt | vài phút |
 | L3, lượt đầy đủ | `scripts/selftest/typing/regression.sh --all`, các app còn lại và bài tải nặng `scripts/selftest/load/heavy.sh` (D42) | ước lượng 30–60 phút; riêng `regression.sh --all` với 11 ca đo được khoảng 20 phút |
 
@@ -46,6 +47,7 @@ Mỗi lần chạy test trả lời một câu hỏi: thay đổi vừa làm có
 
 - Thay đổi chỉ ở tài liệu hay comment cần L0.
 - Thay đổi mã cần L1. Các gói phụ thuộc nhau theo `Package.swift` và `project.yml`: `DauShared` dùng `DauEngine`; `DauInputMethodCore` dùng cả hai; app chủ dùng `DauShared`; bộ gõ dùng cả ba. Sửa `DauEngine` vì thế cần cả bốn bộ test.
+- Thay đổi trong `Packages/DauEngine/Sources` hay `Packages/DauInputMethodCore/Sources` cần thêm bước đột biến của gói đó. Mỗi bản sửa lỗi ở hai gói này thêm vào danh mục (`scripts/check-mutants/*.tsv`) một bản đột biến đưa lỗi đó quay lại, ngay ở commit sau commit sửa vì cột `fix` ghi mã của commit sửa, và bản đó phải bị test bắt. Một bản sống sót nghĩa là test chưa phủ lỗi đó: thêm test trước khi commit.
 - Thay đổi cần thêm L2 khi kết quả của nó phụ thuộc vào cách app đích trả lời bộ gõ. Đó là các trường hợp sau:
   - Lớp nối InputMethodKit (`Apps/DauInputMethod`): lớp này chưa có test offline.
   - Đường thay chữ và theo dõi vị trí trong `DauInputMethodCore` (`InPlaceComposer`, `CursorTracker`, `ClientRange`, `FieldReplacement`, `HeldText`, `MarkedComposer`, `KeyRouter`).
@@ -53,9 +55,9 @@ Mỗi lần chạy test trả lời một câu hỏi: thay đổi vừa làm có
   - Script gõ thử.
 - Thay đổi cần L3 trong các trường hợp sau:
   - Trước mỗi bản phát hành, cùng bài tải nặng.
-  - Khi đổi `InPlaceComposer`, `CursorTracker`, ngưỡng thời gian `settleInterval` hay đường xử lý câu trả lời muộn.
-  - Khi đổi `DauInputController`.
   - Khi macOS hay một app trong danh sách tương thích lên phiên bản chính mới: app đổi hành vi mà mã của Dấu không đổi.
+
+Đổi `InPlaceComposer`, `CursorTracker`, ngưỡng `settleInterval` hay đường xử lý câu trả lời muộn cần L1, bước đột biến và các ô L2 có chủ đích, không cần L3. Đổi `DauInputController` cần L1 và các ô L2 có chủ đích. Phép thử bằng bản đột biến ([`docs/internal/research/TypingTestAppReuse.md`](docs/internal/research/TypingTestAppReuse.md) mục 4) cho thấy test offline bắt cả ba bản đột biến, còn các ô trên app thật chỉ bắt hai bản, và chỉ ở nhịp phím dồn.
 
 **Chọn ô ở L2.** Lần ngược từ hàm hay kiểu vừa sửa tới chỗ gọi nó (`git grep <tên>`), rồi chạy các ô có đường đi qua chỗ đó.
 - Với mã sản phẩm, chọn một app cho mỗi công nghệ giao diện mà hành vi bị chạm có nghĩa ở đó. Các công nghệ giao diện nằm ở [`docs/internal/Compatibility.md`](docs/internal/Compatibility.md) mục 3. Một app đại diện chỉ bắt được lỗi chung của công nghệ đó; lỗi riêng của từng app chỉ L3 bắt được.

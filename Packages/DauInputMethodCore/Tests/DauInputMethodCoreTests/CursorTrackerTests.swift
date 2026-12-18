@@ -155,6 +155,38 @@ struct CursorTrackerTests {
         #expect(t.rebuild(Array("Hocx".utf16), at: at(4), requireDeletedText: true, accept: { _ in true }) == nil)
     }
 
+    @Test("within the paced limit, text read that disagrees with the typed text proves nothing")
+    func rebuildAgreesWithTyped() {
+        var t = CursorTracker()
+        t.anchor(at: 0)
+        for c in ["x", "y", " ", "a", "b"] { t.typedAtCaret(c) }
+        // "zz " at 3 plus the two edits since lands on the followed caret, but "xy " was typed there.
+        #expect(t.rebuild(Array("zz ".utf16), at: at(3), accept: { _ in true }) == nil)
+        #expect(t.rebuild(Array("xy ".utf16), at: at(3), accept: { _ in true }) == Array("xy ab".utf16))
+    }
+
+    @Test("past the paced limit, a replacement of text this composer never knew proves nothing")
+    func rebuildPastPaceNeedsKnownDeletions() {
+        var t = CursorTracker()
+        t.anchor(at: 10)
+        // Replaced at an answer, over two units this composer did not type.
+        t.didReplace(at(8, 2), text: "xy")
+        for c in ["a", "b"] { t.typedAtCaret(c) }
+        #expect(t.followed.caret == 12)
+        // Three edits back the replacement would write "xy" over any text there.
+        #expect(t.rebuild(Array("abcdefghij".utf16), at: at(10), inWord: true, accept: { _ in true }) == nil)
+    }
+
+    @Test("Chromium's cache: text read with a typed unit missing in the middle proves a late answer")
+    func rebuildWithMissingUnit() {
+        var t = CursorTracker()
+        t.anchor(at: 0)
+        for c in ["b", "a", "n", " ", "h", "o", "i"] { t.typedAtCaret(c) }
+        // The cache holds the "i" written at the page's caret but not the "h" before it.
+        #expect(t.rebuild(Array("ban oi".utf16), at: at(6), accept: { _ in true }) == Array("ban hoi".utf16))
+        #expect(t.rebuild(Array("ban xi".utf16), at: at(6), accept: { _ in true }) == nil)
+    }
+
     @Test("⌫ with no word: known only after a character this composer typed")
     func backspaceOutsideWord() {
         var t = CursorTracker()

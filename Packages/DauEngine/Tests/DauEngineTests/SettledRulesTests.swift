@@ -11,6 +11,8 @@ struct SettledRulesTests {
         Case("giwax", "giữa"), Case("giwx ", "giữ "), Case("giwa ", "giưa "),
         Case("giww", "giw"), Case("giww ", "giw "),   // D26: ww → w, the word stays locked
         Case("giuwx", "giữ"), Case("giuwax", "giữa"),
+        Case("gixw", "giữ"), Case("gixw ", "giữ "), Case("Gixw", "Giữ"),   // D28: the tone moves to ư
+        Case("gixwa", "giữa"), Case("gixw⌫", "gi"),
     ])
     func wAfterGi(_ c: Case) { expectTyped(c.keys, c.expected) }
 
