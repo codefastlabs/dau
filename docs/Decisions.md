@@ -42,7 +42,7 @@ Sổ này là nguồn chuẩn duy nhất cho mọi nguyên tắc (N) và quyết
 | [D26](#d26-gõ-đúp-phím-dấu) | Gõ đúp phím dấu | Gõ đúp phím dấu xoá dấu và khoá phím dấu tới hết từ hoặc tới khi ⌫ xoá chữ của phím gõ đúp. |
 | [D27](#d27-không-có-phím-gõ-nhanh-ơ-ư) | Không có phím gõ nhanh ơ, ư | `[` và `]` luôn là dấu câu. |
 | [D28](#d28-đặt-dấu-tự-do) | Đặt dấu tự do | Phím dấu gõ ở đâu trong từ cũng được. Dấu tự vào đúng chỗ. |
-| [D29](#d29-telex-đơn-giản) | Telex đơn giản | Telex đơn giản là Telex, trừ w thành ư, `[ ]` và w → qu. |
+| [D29](#d29-telex-đơn-giản) | Telex đơn giản | Telex đơn giản là Telex, trừ w chỉ biến đổi khi trong từ có a, o, u. |
 | [D30](#d30-kiểm-tra-chính-tả) | Kiểm tra chính tả | Khi từ không còn là tiền tố hợp lệ thì engine ngừng biến đổi. |
 | [D31](#d31-âm-tiết-tiếng-việt-hợp-lệ) | Âm tiết tiếng Việt hợp lệ | Âm tiết hợp lệ định nghĩa theo chính tả chuẩn, có nới cho địa danh. |
 | [D32](#d32-backspace) | Backspace | Backspace bỏ chữ cuối đang hiện cùng mọi dấu trên chữ đó. |
@@ -501,10 +501,7 @@ Telex của Dấu không có phím gõ nhanh `[` → ơ, `]` → ư. `[` và `]`
 
 ### D29. Telex đơn giản
 
-Telex đơn giản là Telex, trừ các điểm sau.
-
-- w chỉ biến đổi khi trong từ có a, o, u để nhận dấu trăng hoặc móc, không cần đứng sát (D28 (Đặt dấu tự do)). Không có các nguyên âm đó thì w là chữ w, nên "web", "www" gõ thoải mái.
-- Telex đơn giản không có `[ ]` (D27 (Không có phím gõ nhanh ơ, ư)) và không có gõ tắt w → qu (D23).
+Telex đơn giản là Telex, trừ một điểm: w chỉ biến đổi khi trong từ có a, o, u để nhận dấu trăng hoặc móc, không cần đứng sát (D28 (Đặt dấu tự do)). Không có các nguyên âm đó thì w là chữ w, nên "web", "www" gõ thoải mái. Như Telex, Telex đơn giản không có `[ ]` (D27 (Không có phím gõ nhanh ơ, ư)) và không có gõ tắt w → qu (D23).
 
 **Xem thêm:** Simple Telex 1 của OpenKey ở [`OpenKeyNotes.md`](internal/research/OpenKeyNotes.md) mục 2.5.
 
@@ -585,7 +582,7 @@ Móc trên cặp u-o (Telex "uow"/"uwo", VNI "uo7") cho "uơ" khi cặp đứng 
 Với VNI, chữ số sau âm tiết hợp lệ thành dấu ("lan2" → "làn"), cùng luật tiếng Việt thắng (D4).
 
 - Muốn giữ chữ số thì gõ đúp ("U223" → "U23", D26).
-- Dấu chèn nguyên chữ số gõ khi bộ đệm rỗng ("2024").
+- Dấu chèn nguyên chữ số gõ khi bộ đệm rỗng ("2024"), trừ khi trước con trỏ là âm tiết hợp lệ mà D20 đọc lại: khi đó chữ số thành dấu như khi vừa gõ từ đó.
 - Bảng gõ VNI và phần hỏi đáp của website ghi rõ luật này.
 
 ### D37. Cài bộ gõ
