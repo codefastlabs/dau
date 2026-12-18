@@ -27,7 +27,6 @@ struct InPlaceComposerRetypedWordTests {
         ("caracas ⌫⌫⌫as ", "caracas "),
         ("karajan ⌫⌫⌫an ", "karajan "),
         ("defender ⌫⌫⌫e⌫er ", "defender "),   // ⌫ over what the composition showed
-        ("express ⌫⌫s⌫s ", "express "),
     ])
     func retyped(_ keys: String, _ expected: String) {
         var s = InPlaceSession()
@@ -45,11 +44,68 @@ struct InPlaceComposerRetypedWordTests {
         ("nhaamff ⌫⌫f ", "nhầm "),
         ("their ⌫⌫⌫e ", "thê "),
         ("defender ⌫⌫⌫en ", "defenden "),    // the second key is not the next deleted letter
+        // A key the remembered composition took, taken back at once with ⌫, leaves the word as
+        // if neither was typed.
+        ("nhaamff ⌫⌫f⌫f ", "nhầm "),
+        ("express ⌫⌫s⌫s ", "ếp "),
+        ("worry ⌫⌫⌫r⌫ry ", "worry "),
+        ("defender ⌫⌫⌫e⌫e⌫er ", "defender "),
+        ("their ⌫⌫⌫i⌫ir ", "their "),
+        ("goossens ⌫⌫⌫⌫⌫⌫s⌫ssens ", "goossens "),
+        ("oroonoko ⌫⌫⌫⌫⌫⌫o⌫onoko ", "oroonoko "),
+        ("ddungsg ⌫⌫⌫s⌫s ", "đúng "),
+        ("are ⌫⌫⌫r⌫re ", "are "),          // ⌫ deletes "ả", the word's one character (D32)
+        ("africa ⌫⌫⌫⌫⌫r⌫rica ", "africa "),
+        ("aff ⌫⌫f⌫f ", "à "),
+        // Past D33 too, the key taken back leaves the keys as typed.
+        ("interest ⌫⌫⌫⌫⌫⌫⌫t⌫eerest ", "ineerest "),
+        ("stress ⌫⌫⌫⌫⌫⌫t⌫Aress ", "sAress "),
     ])
     func notRetyped(_ keys: String, _ expected: String) {
         var s = InPlaceSession()
         s.type(keys)
         #expect(s.doc.text == expected)
+        #expect(s.overCalls == 0)
+    }
+
+    @Test("a key taken back at once with ⌫ after the first key leaves the word as if neither was typed",
+          arguments: [
+        ("defender ⌫⌫⌫e⌫a ", "defender ⌫⌫⌫a "),
+        ("are ⌫⌫⌫r⌫s ", "are ⌫⌫⌫s "),
+        ("carr ⌫⌫r⌫a ", "carr ⌫⌫a "),
+        ("ARE ⌫⌫E⌫r ", "ARE ⌫⌫r "),
+        ("aff ⌫⌫f⌫e ", "aff ⌫⌫e "),
+        ("defender ⌫⌫⌫e⌫ ", "defender ⌫⌫⌫ "),
+        ("nhaamff ⌫⌫f⌫j ", "nhaamff ⌫⌫j "),
+        ("defender ⌫⌫r⌫a ", "defender ⌫⌫a "),
+        ("DEFENDER ⌫⌫R⌫a ", "DEFENDER ⌫⌫a "),
+        ("goossens ⌫⌫s⌫1 ", "goossens ⌫⌫1 "),
+        ("defender ⌫⌫r⌫a⌫r ", "defender ⌫⌫a⌫r "),
+        ("defender ⌫⌫r⌫ab⌫⏎", "defender ⌫⌫ab⌫⏎"),
+        ("defender ⌫⌫r⌫r ", "defender "),
+        ("defender ⌫⌫r⌫e⌫⏎", "defender ⌫⌫⏎"),
+        ("goossens ⌫⌫s⌫sx⌫ ", "goossens ⌫⌫sx⌫ "),
+        // Words past D33.
+        ("strengths ⌫⌫⌫h⌫hs ", "strengths "),
+        ("strengths ⌫⌫⌫h⌫a ", "strengths ⌫⌫⌫a "),
+        ("interesting ⌫⌫⌫n⌫⏎", "interesting ⌫⌫⌫⏎"),
+        ("interesting ⌫⌫⌫n⌫s⌫ng ", "interesting ⌫⌫⌫s⌫ng "),
+        ("international ⌫⌫⌫a⌫al ", "international "),
+        ("abcdefghij ⌫⌫⌫⌫h⌫hij ", "abcdefghij "),
+        ("abcdefghij ⌫⌫⌫⌫h⌫x⌫hij ", "abcdefghij ⌫⌫⌫⌫x⌫hij "),
+        ("abcdefghij ⌫⌫⌫⌫h⌫x⏎", "abcdefghij ⌫⌫⌫⌫x⏎"),
+        ("defender ⌫⌫⌫e⌫⏎", "defender ⌫⌫⌫⏎"),
+        ("ARE ⌫⌫E⌫⏎", "ARE ⌫⌫⏎"),
+        ("are ⌫⌫⌫r⌫⏎", "are ⌫⌫⌫⏎"),
+        ("nhaamff ⌫⌫f⌫⏎", "nhaamff ⌫⌫⏎"),
+        ("interest ⌫⌫⌫⌫⌫⌫⌫t⌫terest ", "interest "),
+    ])
+    func takenBack(_ keys: String, _ without: String) {
+        var s = InPlaceSession()
+        s.type(keys)
+        var plain = InPlaceSession()
+        plain.type(without)
+        #expect(s.doc.text == plain.doc.text)
         #expect(s.overCalls == 0)
     }
 

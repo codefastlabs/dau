@@ -348,6 +348,8 @@ struct DictionarySweepTests {
         report += english.report
         let edits = try Self.englishEditSweep()
         report += edits.report
+        let takenBack = try Self.vietnameseTakenBackSweep()
+        report += takenBack.report
         report += "\nelapsed \(Int(Date().timeIntervalSince(started))) s; TSV in build/dict-sweep/\n"
         print(report)
         #expect(standardWrong == 0, "\(standardWrong) standard Vietnamese typings came out wrong")
@@ -355,6 +357,9 @@ struct DictionarySweepTests {
         #expect(english.invariantBroken == 0, "\(english.invariantBroken) English words broke the invariant")
         // D20 "Gõ lại chữ vừa xoá"; the remembered copy is D20's accepted consequence.
         #expect(edits.notCopy == 0, "\(edits.notCopy) English edit paths came out wrong, besides the remembered copy")
+        // A key taken back at once with ⌫ leaves the word as if neither was typed.
+        #expect(edits.takenBack == 0, "\(edits.takenBack) English edit paths changed when the first key was taken back")
+        #expect(takenBack.broken == 0, "\(takenBack.broken) Vietnamese double-key fixes changed when the key was taken back")
     }
 
     static func row(_ cells: [String]) -> String {
@@ -484,8 +489,8 @@ struct DictionarySweepTests {
     /// remembered composition (D20 "Từ D4 vừa khôi phục sau gõ đúp"), the kept letters
     /// followed by the retyped ones as their own word (D20 "Chữ cái gõ sát chữ có sẵn"),
     /// another standard syllable, and the rest; and, among them, outputs that carry marks.
-    static func englishEditSweep() throws -> (report: String, notCopy: Int) {
-        guard FileManager.default.fileExists(atPath: englishList.path) else { return ("", 0) }
+    static func englishEditSweep() throws -> (report: String, notCopy: Int, takenBack: Int) {
+        guard FileManager.default.fileExists(atPath: englishList.path) else { return ("", 0, 0) }
         let words = try lines(englishList).filter { $0.unicodeScalars.allSatisfy { $0.value >= 0x61 && $0.value <= 0x7A } }
         let options = EngineOptions()
         func field(_ keys: String) -> ImkField {
@@ -498,16 +503,37 @@ struct DictionarySweepTests {
         var byK: [Int: Count] = [:]
         var verbatimWords = 0
         var tsv = "word\tk\tkeys\toutput\tclass\tmarked\n"
+        var takenBack = 0
+        var takenBackTSV = "word\tk\tkeys\toutput\twithout the taken-back key\n"
         for w in words {
             let scalars = Array(w.unicodeScalars)
             guard typed(w + " ") == scalars + [" "] else { continue }
             verbatimWords += 1
+            var ending = VietEngine(options: options)
+            for key in scalars { _ = ending.handle(key) }
+            let restoresAtEnd = ending.wordEndRestores || ending.lastShown == nil
             guard scalars.count >= 1 else { continue }
             for k in 2...max(2, scalars.count) where k <= scalars.count {
                 let again = String(String.UnicodeScalarView(scalars.suffix(k - 1)))
                 let keys = w + " " + String(repeating: "⌫", count: k) + again + " "
                 let edited = field(keys)
                 let out = edited.text
+                // The first retyped letter taken back at once, then the deleted letters again or
+                // another key; each against the same keys without the letter and ⌫.
+                let first = String(again.unicodeScalars.first!)
+                let deletes = w + " " + String(repeating: "⌫", count: k)
+                // D20 "Gõ lại chữ vừa xoá" remembers only a word the word end left as typed.
+                for rest in restoresAtEnd ?  [again, "a" + again.dropFirst(), "s" + again.dropFirst(), "e" + again.dropFirst(),
+                                                   "A" + again.dropFirst(), "", "⏎"] : [] {
+                    let backKeys = deletes + first + "⌫" + rest + " "
+                    let back = typed(backKeys)
+                    let plain = rest == again ? out : typed(deletes + rest + " ")
+                    if back != plain {
+                        takenBack += 1
+                        takenBackTSV += "\(w)\t\(k)\t\(backKeys)\t\(String(String.UnicodeScalarView(back)))\t"
+                            + "\(String(String.UnicodeScalarView(plain)))\n"
+                    }
+                }
                 var c = byK[min(k, 4)] ?? Count()
                 c.paths += 1
                 if out != scalars + [" "] {
@@ -532,6 +558,8 @@ struct DictionarySweepTests {
             }
         }
         try tsv.write(to: outDir.appendingPathComponent("english-edit-paths.tsv"), atomically: true, encoding: .utf8)
+        try takenBackTSV.write(to: outDir.appendingPathComponent("english-taken-back.tsv"), atomically: true,
+                               encoding: .utf8)
         var report = "\nENGLISH EDIT PATHS (Telex, IMK model): \(verbatimWords) words that Space leaves as typed; "
             + "word␣, ⌫×k, the k − 1 deleted letters again, ␣\n"
         report += row(["k", "paths", "not the word", "remembered copy", "new word", "other syllable", "other", "carry marks"])
@@ -539,6 +567,55 @@ struct DictionarySweepTests {
             let c = byK[k]!
             report += row([k == 4 ? "≥4" : "\(k)", "\(c.paths)", "\(c.wrong)", "\(c.copy)", "\(c.newWord)", "\(c.syllable)", "\(c.other)", "\(c.marked)"])
         }
-        return (report, byK.values.reduce(0) { $0 + $1.wrong - $1.copy })
+        report += "Same paths, for words the word end left as typed (D4), with the first retyped letter taken "
+            + "back at once (letter, ⌫), then the deleted letters, a, s, e, A, Return or nothing more: "
+            + "\(takenBack) changed (english-taken-back.tsv)\n"
+        return (report, byK.values.reduce(0) { $0 + $1.wrong - $1.copy }, takenBack)
+    }
+
+    /// D20 "Từ D4 vừa khôi phục sau gõ đúp" fixes of a mistaken double key ("nhaamff␣⌫⌫f␣"),
+    /// against the same keys with that key taken back at once ("nhaamff␣⌫⌫f⌫f␣"): standard
+    /// one-syllable entries, lower case, modifiers inline, tone key at the end, Telex and VNI.
+    static func vietnameseTakenBackSweep() throws -> (report: String, broken: Int) {
+        var report = "\nVIETNAMESE DOUBLE-KEY FIX, KEY TAKEN BACK (IMK model): syllable keys, last key again, "
+            + "␣⌫⌫, [last key, ⌫,] then the last key, a, Return or nothing, ␣\n"
+        report += row(["config", "syllables", "changed"])
+        var broken = 0
+        var tsv = "config\tkeys\toutput\twithout the taken-back key\n"
+        for config in vietnameseConfigs where config.name == "Telex" || config.name == "VNI" {
+            var seen = Set<String>()
+            var changed = 0
+            for list in vietnameseLists {
+                for e in try entries(list) {
+                    guard let syllables = e.syllables, syllables.count == 1,
+                          SweepSpelling.violation(syllables[0]) == nil else { continue }
+                    let keys = String(String.UnicodeScalarView(
+                        SweepKeys.keys(syllables[0], .inlineToneEnd, config.options.inputMethod,
+                                       config.options.tonePlacement, .lower)))
+                    guard let last = keys.last, seen.insert(keys).inserted else { continue }
+                    func typed(_ keys: String) -> [Unicode.Scalar] {
+                        var f = ImkField(config.options)
+                        for k in keys.unicodeScalars { f.press(k) }
+                        return f.text
+                    }
+                    let deletes = keys + String(last) + " ⌫⌫"
+                    for next in [String(last), "a", "", "⏎"] {
+                        let backKeys = deletes + String(last) + "⌫" + next + " "
+                        let back = typed(backKeys)
+                        let plain = typed(deletes + next + " ")
+                        if back != plain {
+                            changed += 1
+                            tsv += "\(config.name)\t\(backKeys)\t\(String(String.UnicodeScalarView(back)))\t"
+                                + "\(String(String.UnicodeScalarView(plain)))\n"
+                        }
+                    }
+                }
+            }
+            report += row([config.name, "\(seen.count)", "\(changed)"])
+            broken += changed
+        }
+        try tsv.write(to: outDir.appendingPathComponent("vietnamese-taken-back.tsv"), atomically: true,
+                      encoding: .utf8)
+        return (report, broken)
     }
 }

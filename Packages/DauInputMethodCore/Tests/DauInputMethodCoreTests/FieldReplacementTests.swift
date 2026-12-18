@@ -73,6 +73,16 @@ private final class ProbedClient: InPlaceClient {
     }
 
     func pause(_ seconds: TimeInterval) { waitClock += seconds }
+
+    /// The app's Delete for a ⌫ the input method left to it.
+    func deleteBackward() {
+        guard caret > 0 else { return }
+        var units = Array(text.utf16)
+        let start = caret - 1
+        units.removeSubrange(start..<caret)
+        text = String(decoding: units, as: UTF16.self)
+        caret = start
+    }
     private(set) var waitClock: TimeInterval = 0
 }
 
@@ -98,6 +108,7 @@ struct FieldReplacementTests {
             }
             outcomes.append(outcome)
             // The app types what the input method left to it.
+            if !outcome.consumed, route == .backspace { client.deleteBackward() }
             if !outcome.consumed, case .character(let c) = route {
                 client.insertText(String(Character(c)), replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
             }
@@ -129,6 +140,27 @@ struct FieldReplacementTests {
         #expect(s.last.fieldLogFields == " probe=- field=sel restore_skipped=1")
         #expect(!s.engine.isComposing)
         #expect(s.client.text == "Sủnise")
+        #expect(s.overCalls == 0)
+    }
+
+    @Test("a field that answers the replaced range: Return or Tab after a retyped key taken back with ⌫ leaves the word as shown (D20, D4)",
+          arguments: endWordKeys)
+    func selectsThenTypesTakenBack(_ key: (keyCode: UInt16, characters: String)) {
+        var s = Session()
+        s.client.afterReplacement = [.range]
+        s.type("Sunrise defender ")
+        #expect(s.composer.field.classification == .selectsThenTypes)
+        for _ in 0..<3 { s.key(.backspace) }
+        s.type("e")
+        s.key(.backspace)
+        let shown = s.client.text
+        let inserts = s.client.inserts.count
+        s.key(KeyRouter.route(keyCode: key.keyCode, modifiers: [], characters: key.characters))
+        #expect(s.client.inserts.count == inserts)
+        #expect(s.last.consumed == false)
+        #expect(s.last.restoreSkipped)
+        #expect(!s.engine.isComposing)
+        #expect(s.client.text == shown)
         #expect(s.overCalls == 0)
     }
 

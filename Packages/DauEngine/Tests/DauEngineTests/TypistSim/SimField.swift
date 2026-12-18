@@ -83,9 +83,9 @@ struct ImkField: SimField {
         }
     }
     var restoredWord: RestoredWord?
-    /// `InPlaceComposer.RetypeAfterDouble`.
-    var retypeAfterDouble: (word: [Unicode.Scalar], deleted: [Unicode.Scalar], typed: Int,
-                            composed: [Unicode.Scalar])?
+    /// `InPlaceComposer.FirstRetypedKey`.
+    var firstRetypedKey: (word: [Unicode.Scalar], deleted: [Unicode.Scalar], typed: Int,
+                          composed: [Unicode.Scalar], double: VietEngine?, doubleWord: [Unicode.Scalar])?
     /// (c): the engine before each character typed straight on a word locked by spelling.
     var tail: [VietEngine] = []
 
@@ -104,14 +104,21 @@ struct ImkField: SimField {
         Letters.decompose(key.value) == nil && key.value >= 0x20 && key.value != 0x7F
     }
 
+    /// `InPlaceComposer.showsRetyped`.
+    func showsRetyped(_ composed: [Unicode.Scalar]) -> Bool {
+        field.engine.isComposing ? field.engine.shown == composed : composed.isEmpty
+    }
+
     mutating func press(_ key: Unicode.Scalar) {
-        let lastRetype = retypeAfterDouble
-        retypeAfterDouble = nil
+        let lastRetype = firstRetypedKey
+        firstRetypedKey = nil
         if key == "⌫" {
             let composedBefore = field.engine.isComposing ? field.engine.shown : nil
             backspace()
-            if let r = lastRetype, r.typed == 1, composedBefore == r.composed, field.engine.isComposing {
-                retypeAfterDouble = (r.word, r.deleted, 0, field.engine.shown)
+            if let r = lastRetype, r.typed == 1, composedBefore == r.composed,
+               field.engine.isComposing || r.composed.count == 1 {
+                firstRetypedKey = (r.word, r.deleted, 0, field.engine.isComposing ? field.engine.shown : [],
+                                   r.double, r.doubleWord)
             }
             return
         }
@@ -126,6 +133,12 @@ struct ImkField: SimField {
             return
         }
         if key == "⏎" {
+            // `InPlaceComposer.endTakenBack`.
+            if let r = lastRetype, r.typed == 0, showsRetyped(r.composed) {
+                field.text.removeLast(r.composed.count)
+                field.text.append(contentsOf: r.word)
+                field.engine.reset()
+            }
             let ending = field.engine
             field.apply(field.engine.endWord(), passing: nil)
             restoredDouble = nil
@@ -173,14 +186,32 @@ struct ImkField: SimField {
                 restoredDoubleKeys += 1
                 done = true
                 if let w = rememberedWord, w.isRetyped(by: key), w.shown == r.word {
-                    retypeAfterDouble = (w.shown, w.deleted, 1, e.shown)
+                    firstRetypedKey = (w.shown, w.deleted, 1, e.shown, r.engine, r.word)
                 }
             }
         }
 
-        // D20 "Gõ lại chữ vừa xoá" after the remembered composition (`InPlaceComposer.retypeAfterDouble`).
+        // A key the remembered composition took, then ⌫, then a key (`InPlaceComposer.reapplyToRestoredDouble`).
+        if !done, let r = lastRetype, r.typed == 0, let double = r.double,
+           showsRetyped(r.composed) {
+            var e = double
+            e.restoreFromAppText(r.doubleWord)
+            _ = e.handle(key)
+            if e.isComposing, !e.isSpellingLocked, e.lastShown != nil {
+                field.text.removeLast(r.composed.count)
+                field.text.append(contentsOf: e.shown)
+                field.engine = e
+                done = true
+                if r.deleted.first == key {
+                    firstRetypedKey = (r.word, r.deleted, 1, e.shown, r.double, r.doubleWord)
+                }
+            }
+        }
+
+        // D20 "Gõ lại chữ vừa xoá" past the first key (`InPlaceComposer.retypeDeletedLetters`).
         if !done, let r = lastRetype, r.typed < r.deleted.count, r.deleted[r.typed] == key,
-           field.engine.isComposing, field.engine.shown == r.composed,
+           r.typed > 0 || !(Character(key).isUppercase && String(String.UnicodeScalarView(r.word)).last?.isLowercase == true),
+           showsRetyped(r.composed),
            r.word.allSatisfy({ $0.isASCII }) {
             var again = VietEngine(options: field.engine.options)
             var target: [Unicode.Scalar] = []
@@ -200,7 +231,20 @@ struct ImkField: SimField {
                 field.text.append(contentsOf: target)
                 field.engine = again
                 done = true
+                if r.typed == 0, again.lastShown != nil {
+                    firstRetypedKey = (r.word, r.deleted, 1, again.shown, r.double, r.doubleWord)
+                }
             }
+        }
+
+        // Any other key after the ⌫ that took the first key back goes as the first key would on
+        // the restored word (`InPlaceComposer.firstKeyAgain`).
+        if !done, let r = lastRetype, r.typed == 0,
+           showsRetyped(r.composed) {
+            field.text.removeLast(r.composed.count)
+            field.text.append(contentsOf: r.word)
+            field.engine.reset()
+            field.knownNoWord = false
         }
 
         // D20 "Gõ lại chữ vừa xoá" (`InPlaceComposer.retypeRestoredWord`).
@@ -221,6 +265,7 @@ struct ImkField: SimField {
                 field.text.append(contentsOf: again.shown)
                 field.engine = again
                 done = true
+                firstRetypedKey = (r.shown, r.deleted, 1, again.shown, nil, [])
             }
         }
 
