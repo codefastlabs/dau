@@ -70,6 +70,7 @@ Mỗi file có mục "Hiện trạng" ghi kết luận và ngày ở đầu.
 | [`VietnameseProse.md`](internal/research/VietnameseProse.md) | Thói quen câu tiếng Anh trong văn tiếng Việt và cách sửa. |
 | [`ProblemReporting.md`](internal/research/ProblemReporting.md) | Các app khác làm luồng báo lỗi trong app thế nào, mẫu nào gỡ chỗ vấp nào của sheet Báo lỗi cũ và mẫu Dấu đã chọn. |
 | [`AppleVietnameseWebsite.md`](internal/research/AppleVietnameseWebsite.md) | Cách Apple dựng trang giới thiệu phần mềm (bố cục, chữ, hiệu ứng) và cách nào hợp với trang Dấu. |
+| [`TypingTestAppReuse.md`](internal/research/TypingTestAppReuse.md) | Bộ hồi quy gõ mở lại cửa sổ cho từng ô hay gõ nhiều ca trong một cửa sổ: thời gian của mỗi ô, lỗi nào cần cách nào và phép thử bằng bản đột biến. |
 
 ### Lịch sử
 
