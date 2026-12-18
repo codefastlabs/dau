@@ -71,7 +71,7 @@ test("a festival wins over every part of the day", () => {
 });
 
 test("the festival follows the date in Vietnam, the part of the day the reader's own hour", () => {
-  // 23:30 on 22/1/2027 in UTC-5 is 11:30 on 23/1 in Vietnam, the first day of Tết's window.
+  // 23:30 on 22/1 in UTC-5 is 11:30 on 23/1 in Vietnam, the first day of Tết's window.
   assert.equal(momentAt(new Date("2027-01-23T04:30:00Z"), 23), "tet");
   // The same reader a day earlier, 23:30 on 21/1, is still on 22/1 in Vietnam: no festival, local night.
   assert.equal(momentAt(new Date("2027-01-22T04:30:00Z"), 23), "late");
