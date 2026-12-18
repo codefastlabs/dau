@@ -346,12 +346,15 @@ struct DictionarySweepTests {
 
         let english = try Self.englishSweep()
         report += english.report
-        report += try Self.englishEditSweep()
+        let edits = try Self.englishEditSweep()
+        report += edits.report
         report += "\nelapsed \(Int(Date().timeIntervalSince(started))) s; TSV in build/dict-sweep/\n"
         print(report)
         #expect(standardWrong == 0, "\(standardWrong) standard Vietnamese typings came out wrong")
         #expect(invariantBroken == 0, "\(invariantBroken) non-standard entries came out as neither keys nor a standard syllable")
         #expect(english.invariantBroken == 0, "\(english.invariantBroken) English words broke the invariant")
+        // D20 "Gõ lại chữ vừa xoá"; the remembered copy is D20's accepted consequence.
+        #expect(edits.notCopy == 0, "\(edits.notCopy) English edit paths came out wrong, besides the remembered copy")
     }
 
     static func row(_ cells: [String]) -> String {
@@ -481,8 +484,8 @@ struct DictionarySweepTests {
     /// remembered composition (D20 "Từ D4 vừa khôi phục sau gõ đúp"), the kept letters
     /// followed by the retyped ones as their own word (D20 "Chữ cái gõ sát chữ có sẵn"),
     /// another standard syllable, and the rest; and, among them, outputs that carry marks.
-    static func englishEditSweep() throws -> String {
-        guard FileManager.default.fileExists(atPath: englishList.path) else { return "" }
+    static func englishEditSweep() throws -> (report: String, notCopy: Int) {
+        guard FileManager.default.fileExists(atPath: englishList.path) else { return ("", 0) }
         let words = try lines(englishList).filter { $0.unicodeScalars.allSatisfy { $0.value >= 0x61 && $0.value <= 0x7A } }
         let options = EngineOptions()
         func field(_ keys: String) -> ImkField {
@@ -536,6 +539,6 @@ struct DictionarySweepTests {
             let c = byK[k]!
             report += row([k == 4 ? "≥4" : "\(k)", "\(c.paths)", "\(c.wrong)", "\(c.copy)", "\(c.newWord)", "\(c.syllable)", "\(c.other)", "\(c.marked)"])
         }
-        return report
+        return (report, byK.values.reduce(0) { $0 + $1.wrong - $1.copy })
     }
 }

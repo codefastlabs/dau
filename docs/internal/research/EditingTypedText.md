@@ -8,7 +8,7 @@ Trong file này, "engine để nguyên" một phím nghĩa là engine trả `.pa
 
 - **Trong từ đang gõ, Dấu sửa tốt.** Đổi dấu, xoá dấu, đặt dấu ở cuối hay giữa từ (D28 (Đặt dấu tự do)), gõ nhầm chữ rồi ⌫, chữ thừa làm sai chính tả rồi ⌫ trước dấu cách: đúng ở 17/21 ca. Bốn ca hỏng do hai luật: từ quá 7 chữ không quay lại (D33 (Độ dài từ)) và ⌫ xoá chữ, mốc khôi phục sau ⌫ là chữ đang hiện (D32 (Backspace)).
 - **Khoá gõ đúp sau ⌫ (K4) không còn: phương án d là luật D26 (Gõ đúp phím dấu).** ⌫ xoá chữ của phím gõ đúp thì mở khoá: người lỡ gõ đúp phím dấu ("carr" ra "car"), ⌫ chữ thừa rồi gõ lại dấu, ra "cả". Trên engine trước luật này (trước 12/11/2026), K4 là nguyên nhân ngõ cụt lớn nhất trong mô phỏng: 60% số ngõ cụt ở cấu hình gốc, đứng đầu ở 42/45 cấu hình (mục 4.3). Độ lớn phụ thuộc tỉ lệ lỡ gõ đúp phím dấu, số giả định không có nguồn (mục 4.4).
-- **Từ đã bị khôi phục thì không sửa lại được (K1).** Khi kết thúc từ, D4 (Từ nước ngoài) trả từ không hợp lệ về đúng phím đã gõ ("ddungsg"); mọi cách sửa sau đó đọc chữ đó như chữ cái (D20 (Thêm dấu cho từ đã gõ)), nên engine để nguyên phím dấu ("ddungss"). Hay gặp nhất là **từ vần tắc quên dấu thanh** ("đep", "viêt", "tôt", "đươc"): D31 (Âm tiết tiếng Việt hợp lệ) cho là không hợp lệ, D4 khôi phục thành "ddep", rồi ⌫ thêm `j` ra "ddepj". Chiếm 21% số ngõ cụt (engine trước D26); đứng đầu khi mọi lỗi sửa sau dấu cách. Ở ứng dụng bật tự sửa chính tả của macOS, K1 phần lớn không tới tay người gõ: hệ thống sửa từ đã khôi phục thành từ đúng, nhưng có ca sửa sai (Notes đổi "ddep" thành "đé"); ở ứng dụng không có tự sửa thì vẫn còn ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 6.1).
+- **Từ đã bị khôi phục thì không sửa lại được (K1).** Khi kết thúc từ, D4 (Từ nước ngoài) trả từ không hợp lệ về đúng phím đã gõ ("ddungsg"); mọi cách sửa sau đó đọc chữ đó như chữ cái (D20 (Thêm dấu cho từ đã gõ)), nên engine để nguyên phím dấu ("ddungss"). Hay gặp nhất là **từ vần tắc quên dấu thanh** ("đep", "viêt", "tôt", "đươc"): D31 (Âm tiết tiếng Việt hợp lệ) cho là không hợp lệ, D4 khôi phục thành "ddep", rồi ⌫ thêm `j` ra "ddepj". Chiếm 21% số ngõ cụt (engine trước D26); đứng đầu khi mọi lỗi sửa sau dấu cách. Ở ứng dụng bật tự sửa chính tả của macOS, K1 phần lớn không tới tay người gõ: hệ thống sửa từ đã khôi phục thành từ đúng, nhưng có ca sửa sai (Notes đổi "ddep" thành "đé"); ở ứng dụng không có tự sửa thì vẫn còn ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 6.1). Từ 18/12/2026, ⌫ lùi vào từ đó rồi gõ lại đúng chữ vừa xoá thì Dấu tính như gõ lại từ đầu các phím (D20, ý "Gõ lại chữ vừa xoá"), nên B31 và X4 ra "đúng"; các ca K1 khác không đổi.
   - Ma trận và mô phỏng không mâu thuẫn: sửa sau dấu cách **theo chữ trên màn hình** (xoá tới chỗ còn đúng rồi gõ tiếp) đúng ngay lần đầu 1116/1117 lần; sửa **theo phím đã nhớ** (⌫ qua dấu cách rồi gõ phím dấu còn thiếu, như ma trận) đúng 929/1086 (Telex). Mô phỏng chỉ có cách thứ nhất thì ra 99,4–100%, vì cách đó không chạm K1.
 - **Từ tiếng Anh gõ nhầm một chữ rồi ⌫ trong từ bị hỏng (K3).** D32 đặt mốc khôi phục là chữ đang hiện, mà chữ đang hiện của từ tiếng Anh là chữ Telex dở ("ưindows"). Đo trên 380 từ tiếng Anh mà Dấu giữ nguyên khi gõ thẳng: thêm một chữ thừa cuối từ rồi ⌫ thì 93 từ hỏng ("with" → "ưith", "deep" → "dêp", "server" → "sẻver"). Hệ quả này là câu hỏi mở trong sổ quyết định, chưa ghi ở D32. D4 không hứa giữ từ tiếng Anh (tiếng Việt thắng; D26 đã chấp nhận làm hỏng một số từ), nên đây là chỗ cần chọn, không phải lỗi so với sổ. Trong mô phỏng, K3 không quá 3% số ngõ cụt (engine trước D26).
 - **Chế độ gạch chân không có cách sửa nào sau khi từ đã chốt (K7).** Trong từ, gạch chân sửa như thay tại chỗ (đặt dấu tự do vẫn chạy). Mọi cách sửa sau dấu cách hay sau mũi tên mà thay tại chỗ làm được (31 ca) đều hỏng ở gạch chân, vì D20 không chạy ở chế độ đó (D13 (Gạch chân là đường lui cuối cùng)). Telex của Apple cũng vậy (đã đo ở Sublime Text và Notes). Đây là điều người dùng gạch chân gặp khi nói "không đặt dấu tự do được".
@@ -111,7 +111,7 @@ Ký hiệu:
 | B28 | `hocf␣⌫j␣` | học | hocfj | hocfj | M | K1 (đổi dấu trên từ đã khôi phục) |
 | B29 | `ddungsg␣⌫⌫␣` | đúng | ddungs | ddungs | T N | K1 (chữ thừa) |
 | B30 | `ddungsg␣⌫⌫s␣` | đúng | ddungss | ddungss | T N | K1 (ca người dùng báo) |
-| B31 | `ddungsg␣⌫⌫⌫s␣` | đúng | ddungs | ddungs | T N | K1 |
+| B31 | `ddungsg␣⌫⌫⌫s␣` | đúng | đúng | ddungs | T N | ✓ D20 "Gõ lại chữ vừa xoá"; gạch chân: K1 |
 | B32 | `nghieengg␣⌫⌫␣` | nghiêng | nghieeng | nghieeng | T N | K5, K1 |
 | B33 | `ban␣⌫f␣`, phím cách nhau 30 ms | bàn | bàn | banf | N | ✓ / K7 |
 | B34 | `ban␣⌫` nghỉ 1,2 s rồi `f␣`, phím 30 ms | bàn | bàn | banf | N | ✓ / K7 |
@@ -144,7 +144,7 @@ Click và mũi tên đi cùng một đường trong bộ gõ (reset, D4), nên m
 | X1 | `ddungsg␣⌥⌫ddungs␣` | đúng | đúng | đúng (theo mã) | mọi hồ sơ | ✓ |
 | X2 | `toi␣ddungsg⌥⌫ddungs␣` | toi đúng | toi đúng | toi đúng (theo mã) | mọi hồ sơ | ✓ |
 | X3 | `ddungsg␣` rồi 8 lần ⌫, `ddungs␣` | đúng | đúng | đúng | M T | ✓ |
-| X4 | `ddungsg␣` rồi 6 lần ⌫ (còn "dd"), `ungs␣` | đúng | ddungs | ddúng | M T | K1 ("dd" đọc như chữ cái) |
+| X4 | `ddungsg␣` rồi 6 lần ⌫ (còn "dd"), `ungs␣` | đúng | đúng | ddúng | M T | ✓ D20 "Gõ lại chữ vừa xoá"; gạch chân: K1 ("dd" đọc như chữ cái) |
 | X5 | Bấm đúp chọn từ, gõ lại | từ mới | cần đo thật | cần đo thật | mọi hồ sơ | — |
 
 X5: theo mã, D20 không gieo khi có vùng chọn và phím đầu bắt đầu từ mới, nên dự đoán là đúng. Đồ giả hiện có không mô phỏng được app thay vùng chọn bằng phím mà engine để nguyên.
@@ -270,7 +270,7 @@ Kiểm chéo: các đầu vào mà phương án và luật đang có cho kết q
 | Đầu vào | Hôm nay | Phương án | Bên nên thắng |
 |---|---|---|---|
 | `ddep␣⌫j␣` | ddepj | b: đẹp | b (tiếng Việt thắng, D4) |
-| `ddungsg␣⌫⌫⌫⌫⌫⌫ungs␣` (X4 ở mục 2) | ddungs | b: đúng; b′: úng | b |
+| `ddungsg␣⌫⌫⌫⌫⌫⌫ungs␣` (X4 ở mục 2) | đúng (D20 "Gõ lại chữ vừa xoá") | b: đúng; b′: úng | b |
 | `ddungsg␣⌫⌫␣` (B29) | ddungs | b: ddungs; b′: đúng | b′ thắng ca này nhưng làm hỏng B31 và X4 |
 | `ddungsg␣⌫⌫s␣` (B30) | ddungss | b: ddungss; b′: đungs | chưa phương án nào ra "đúng" |
 | `boot␣⌫s␣` | boots | b: bốt | theo D4 là b; chưa quyết |

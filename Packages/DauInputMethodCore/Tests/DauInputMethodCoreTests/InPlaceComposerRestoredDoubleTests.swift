@@ -122,6 +122,15 @@ struct InPlaceComposerRestoredDoubleTests {
         #expect(s.doc.text == "nhaamff ")
     }
 
+    /// "oroo" left "oỏ": ⌫ over "ỏ" also took the tone of r, so "o" + o would give "ô" and
+    /// lose "r". The key goes on as typing the word's keys again (D20 "Gõ lại chữ vừa xoá").
+    @Test("a composition that lost an earlier key's mark with the double key's letter is not applied")
+    func lostMarkNotApplied() {
+        var s = InPlaceSession()
+        s.type("oroonoko ⌫⌫⌫⌫⌫⌫o")
+        #expect(s.doc.text == "oỏ")
+    }
+
     @Test("a word D4 restores without dropping a double key's baseline is not remembered")
     func onlyDroppedDoubles() {
         var s = InPlaceSession()

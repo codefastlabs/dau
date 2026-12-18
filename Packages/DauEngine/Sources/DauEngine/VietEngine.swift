@@ -20,6 +20,9 @@ public struct VietEngine: Sendable {
     /// When a double key (D26) set the baseline `raw` starts from: the letters up to and
     /// including the one that key left. 0 for the word's start, a Backspace or a seed.
     var rawDoubleLetters = 0
+    /// The double key that set `rawDoubleLetters`, and the length of `raw` it left.
+    var rawDoubleKey: UInt32 = 0
+    var rawDoubleLength = 0
     /// D26: transforms stay off until the word ends or ⌫ leaves fewer than
     /// `doubleLetters` letters.
     var lockedByDouble = false
@@ -255,6 +258,8 @@ public struct VietEngine: Sendable {
                 replaced.push(replacedRaw)
                 raw = render(word)
                 rawDoubleLetters = letters
+                rawDoubleKey = v
+                rawDoubleLength = raw.length
                 return commit(typed: v)
             case .appendHornedU:
                 if w.count >= Word.maxLetters { return startOverflow(v) }
@@ -577,6 +582,21 @@ public struct VietEngine: Sendable {
         let restored = restoreText
         guard restored != raw, restored != screen, wordEndText == restored else { return nil }
         return rawDoubleLetters
+    }
+
+    /// Ending the word now leaves it as typed because it is not a valid syllable (D4), whether
+    /// or not that changes the text shown.
+    public var wordEndRestores: Bool {
+        guard options.autoRestore, !overflow, word.count > 0,
+              !Spelling.check(word, .full, allowZFWJ: options.advanced == .allowZFWJ) else { return false }
+        return wordEndText == restoreText
+    }
+
+    /// The double key whose baseline the word end drops (`lettersThroughDroppedDouble`)
+    /// and the word as that key left it.
+    public var droppedDouble: (key: Unicode.Scalar, shown: [Unicode.Scalar])? {
+        guard lettersThroughDroppedDouble != nil, let key = Unicode.Scalar(rawDoubleKey) else { return nil }
+        return (key, (0..<min(rawDoubleLength, raw.length)).map { raw[$0] })
     }
 
     /// Makes `appText`, the word as the app shows it, the only restore baseline (D4 "Mốc
