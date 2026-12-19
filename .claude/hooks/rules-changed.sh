@@ -20,7 +20,7 @@ root=${CLAUDE_PROJECT_DIR:-${0:A:h:h:h}}
 cd "$root" 2>/dev/null || exit 0
 
 # The always-loaded rules, the path-scoped rule files and the subagent definitions.
-files=(CLAUDE.md docs/CLAUDE.md scripts/CLAUDE.md Apps/Dau/CLAUDE.md
+files=(CLAUDE.md docs/CLAUDE.md scripts/CLAUDE.md Apps/Dau/CLAUDE.md Packages/DauEngine/CLAUDE.md Apps/DauInputMethod/CLAUDE.md
        docs/internal/RealRuns.md docs/internal/CodeComments.md .claude/agents/*.md(N))
 
 state=${TMPDIR:-/tmp}/dau-rules-hook/$session
@@ -41,7 +41,8 @@ snapshot() {
   done
 }
 
-digest() { (cd "$1" && cat $files 2>/dev/null) | shasum | cut -d' ' -f1 }
+# Names and text of every rule file in a folder, so a removed or added file changes the digest.
+digest() { (cd "$1" && local l=(**/*(.DNon)) && print -l $l && cat $l 2>/dev/null) | shasum | cut -d' ' -f1 }
 
 if [[ ! -d $start ]]; then
   began=""
@@ -52,16 +53,35 @@ if [[ ! -d $start ]]; then
 fi
 [[ -d $seen ]] || cp -R "$start" "$seen"
 
-now=$(cat $files 2>/dev/null | shasum | cut -d' ' -f1)
+# A context that just wrote a rule file already knows its new text: take that file into the
+# copy without reporting it, so only edits made elsewhere come back as a diff.
+tool=$(jq -r '.tool_name // empty' <<< "$input")
+if [[ $tool == (Write|Edit|MultiEdit) ]]; then
+  written=$(jq -r '.tool_input.file_path // empty' <<< "$input")
+  written=${written#$root/}
+  if (( ${files[(Ie)$written]} )); then
+    mkdir -p "$seen/${written:h}"
+    cat "$written" > "$seen/$written" 2>/dev/null
+  fi
+fi
+
+live=(${^files}(N.))
+now=$( (print -l ${(on)live}; cat ${(on)live} 2>/dev/null) | shasum | cut -d' ' -f1)
 [[ $now == $(digest "$seen") ]] && exit 0
 
 current=$state/current.$$
 snapshot "" "$current"
-changed=$(cd "$state" && git diff --no-index --name-only "${seen:t}" "${current:t}" 2>/dev/null \
+changed=$(cd "$state" && git diff --no-index --name-only --diff-filter=AM "${seen:t}" "${current:t}" 2>/dev/null \
   | sed -e "s#^${current:t}/##" -e "s#^${seen:t}/##" | sort -u)
-changes=$(cd "$state" && git diff --no-index --no-color -U0 "${seen:t}" "${current:t}" 2>/dev/null \
-  | grep -v '^diff --git\|^index \|^--- ' \
-  | sed -e "s#^+++ b/${current:t}/#== #" -e "s#^+++ /dev/null#== (removed file)#")
+# A removed file is named, not printed: its old text no longer applies anyway.
+removed=$(cd "$state" && git diff --no-index --name-status --diff-filter=D "${seen:t}" "${current:t}" 2>/dev/null \
+  | cut -f2 | sed -e "s#^${seen:t}/##" | sort -u)
+changes=$(cd "$state" && git diff --no-index --no-color -U0 --diff-filter=AM "${seen:t}" "${current:t}" 2>/dev/null \
+  | grep -v '^diff --git\|^index \|^--- \|^new file mode' \
+  | sed -e "s#^+++ b/${current:t}/#== #")
+[[ -n $removed ]] && changes="== removed, no longer apply: ${(j:, :)${(f)removed}}
+$changes"
+changed=$(print -l ${(f)changed} ${(f)removed})
 rm -rf "$seen"
 mv "$current" "$seen"
 [[ -z $changed ]] && exit 0
