@@ -41,7 +41,7 @@ Mỗi lần chạy test trả lời một câu hỏi: thay đổi vừa làm có
 | L1, offline | bộ `swift test` của gói đã sửa và của mọi gói phụ thuộc vào nó, test của script đã sửa trong `scripts/tests/` | khoảng 70 giây cho cả bốn gói Swift (đo trên máy M3 Max, build đã có cache) |
 | L1, đột biến | `scripts/check-mutants/check.sh`: mỗi bản đột biến trong danh mục đưa lại một lỗi đã sửa, và test của gói phải bắt được nó | khoảng 11 phút cho 60 bản của cả hai gói (đo trên máy M1 Pro, build đã có cache); `--only` chạy riêng các bản của một gói |
 | L2, app thật có chủ đích | các ô của `scripts/selftest/typing/run.sh` mà thay đổi chạm tới, mỗi ô một lượt | vài phút |
-| L3, lượt đầy đủ | `scripts/selftest/typing/regression.sh --all`, các app còn lại và bài tải nặng `scripts/selftest/load/heavy.sh` (D42) | khoảng 29 phút cho hai script (đo trên máy M3 Max): `regression.sh --all` với 14 ca trên 9 app mất 23 phút với bộ gõ bản Release và 26 phút với bản Debug, vốn chờ xả log ở mỗi ô; `heavy.sh` mất 6 phút với bản Debug; các app còn lại chưa đo |
+| L3, lượt đầy đủ | `scripts/selftest/typing/regression.sh --all`, các app còn lại và bài tải nặng `scripts/selftest/load/heavy.sh` (D42) | khoảng 29 phút cho hai script (đo trên máy M3 Max): `regression.sh --all` với 15 ca trên 9 app mất 23 phút với bộ gõ bản Release và 26 phút với bản Debug, vốn chờ xả log ở mỗi ô; `heavy.sh` mất 6 phút với bản Debug; các app còn lại chưa đo |
 
 **Tìm tầng cần chạy:**
 
