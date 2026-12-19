@@ -5,8 +5,8 @@
 #
 # Only what Claude Code cannot do itself: its permission rules apply to the orchestrating
 # agent and to subagents alike, and a subagent's `disallowedTools` removes all of Bash, not
-# one command. Whether Claude Code asks the maintainer before the orchestrating agent's calls
-# is its permission mode, so those calls pass here untouched.
+# one command. The orchestrating agent's calls pass here untouched: it asks the maintainer
+# in chat before a screen-taking run (CLAUDE.md, section "Điều phối").
 #
 # For a subagent's call (the hook input has agent_id), splits the command into simple
 # commands (on ; && || | & and parentheses). When one of them runs a script listed in the
@@ -23,8 +23,8 @@ input=$(cat)
 cmd=$(jq -r '.tool_input.command // empty' <<< "$input")
 agent=$(jq -r '.agent_id // empty' <<< "$input")
 [[ -z $cmd ]] && exit 0
-# The orchestrating agent runs every script; whether the maintainer is asked first is
-# Claude Code's permission mode (Manual asks, Bypass permissions does not), not this hook.
+# The orchestrating agent runs every script, after the maintainer's go-ahead in chat for a
+# screen-taking run; this hook does not ask.
 [[ -z $agent ]] && exit 0
 
 root=${CLAUDE_PROJECT_DIR:-${0:A:h:h:h}}

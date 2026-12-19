@@ -32,7 +32,7 @@ In in-place replacement mode, these actions must also be typed, because that is 
 
 1. Record the installed input method and the values of the `defaults` keys containing `Dau`: the keys are restored when cleaning up, the installed build is reported (`docs/internal/RealRuns.md`, "Dọn sau mỗi lần chạy" (Clean up after every run)). `scripts/dev/dau-version.sh` says whether the installed input method is a Release or Debug build, and of which commit. The default typing run uses the Release build of `HEAD` in this checkout, so fixes not yet pushed are typed too and fixed bugs are not found again. If the installed build differs from that, install that one first (`scripts/dev/install-app.sh`). If this run needs another build (a Debug build, a trial build), fold that into the same run.
 2. Prepare the text to be typed (section "Text") and the app plan, and write them to `build/dogfood/<date>/plan.md`. Each passage has: the text to come out, the Telex key sequence to type (including deliberate mistakes and corrections), and the app and field.
-3. Tell the maintainer in one line: "bắt đầu, khoảng N phút, dùng các app …" (starting, about N minutes, using apps …), then run right away; whether to ask first is decided by Claude Code's permission mode (CLAUDE.md, section "Điều phối" (Orchestration)).
+3. Invoking `/dogfood` is the maintainer's go-ahead for this run (CLAUDE.md, section "Điều phối" (Orchestration)): tell them in one line "bắt đầu, khoảng N phút, dùng các app …" (starting, about N minutes, using apps …), then run. A run outside the scope they gave needs a new go-ahead.
 
 ## Choosing apps
 
@@ -76,7 +76,7 @@ Know the limits of the method: posted keys are not keys from a keyboard (no HID 
 
 ## Putting the machine back
 
-Right after the typing, as in `docs/internal/RealRuns.md`, "Dọn sau mỗi lần chạy": delete the typed text, close windows without saving (in Notes delete the note, in Mail choose "Don't Save"), restore the clipboard and the input source, return Dấu's per-app rule list to how it was before the run, then return the `defaults` keys containing `Dau` to exactly what was recorded in step 1 if this run changed them; the installed build stays as the run left it. Keep `build/dogfood/` for now: "After the typing run" still needs its screenshots, `plan.md` and `keys.log`. Tell the maintainer at the start, at the end, and what was cleaned up.
+Right after the typing, as in `docs/internal/RealRuns.md`, "Dọn sau mỗi lần chạy": delete the typed text, close windows without saving (in Notes delete the note, in Mail choose "Don't Save"), restore the clipboard and the input source, return Dấu's per-app rule list to how it was before the run, then return the `defaults` keys containing `Dau` to exactly what was recorded in step 1 if this run changed them; the installed build stays as the run left it. Keep `build/dogfood/`: "After the typing run" still needs its screenshots, `plan.md` and `keys.log`, and evidence is deleted only when the maintainer asks for a cleanup (`docs/internal/RealRuns.md`). Tell the maintainer at the start, at the end, and what was cleaned up.
 
 ## After the typing run
 
@@ -86,6 +86,6 @@ Right after the typing, as in `docs/internal/RealRuns.md`, "Dọn sau mỗi lầ
 4. A row that is correct behavior according to a decision but still annoying to the typist: decide by what the typist wants (CLAUDE.md, "Hành vi gõ chọn theo ý người gõ"), measure, change the decision and the code, and report the choice; do not hand the maintainer a list of options.
 5. Any typing action that appears many times and that `typing/run.sh --keys` cannot yet express (a double-click, or pasting a chosen text; ⌥⌫, ⌘Z and switching app are already the tokens `{opt+delete}`, `{cmd+z}` and `{appswitch}`) goes into the proposal; do not build tooling before there is a bug that needs it.
 
-## Deleting the evidence
+## Checking the evidence
 
-Delete `build/dogfood/` last, only once every observation in the table has been checked against its screenshot or read-back text, and the table and the key sequences of the rows worth following are in the milestone log. An observation whose screenshot or text could not be read is recorded as "not measured", not filled in from memory (`docs/internal/RealRuns.md`, "Thiếu bằng chứng thì nói là thiếu").
+Check every observation in the table against its screenshot or read-back text before the table and the key sequences of the rows worth following go into the milestone log. `build/dogfood/` is deleted only when the maintainer asks for a cleanup (`docs/internal/RealRuns.md`, "Dọn sau mỗi lần chạy"). An observation whose screenshot or text could not be read is recorded as "not measured", not filled in from memory (`docs/internal/RealRuns.md`, "Thiếu bằng chứng thì nói là thiếu").

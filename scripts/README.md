@@ -85,7 +85,7 @@ Cờ riêng của một script (như `install-app.sh --debug`) ghi ở đầu fi
 | `changes GitHub` | tạo hoặc đổi thứ trên GitHub (bản nháp phát hành) bằng tài khoản đang đăng nhập `gh` |
 | `changes online accounts` | tạo hoặc đổi tài liệu trong tài khoản trực tuyến đang đăng nhập ngoài GitHub (Google Docs, Word trên web, Notion, ghi chú đồng bộ iCloud) |
 
-Hook `.claude/hooks/guard-scripts.sh` canh các script có tác dụng phụ làm phiền người đang dùng máy hay đổi thứ ở ngoài máy (mọi từ ngoài `none`, `builds`, `writes repo files`, `network`), theo bảng ghi rõ trong hook (script nào, với đối số nào): subagent gọi thì bị chặn; agent điều phối chạy được. Claude Code có hỏi người bảo trì trước hay không là do chế độ quyền của nó (`CLAUDE.md`, mục "Điều phối"). Hook không đọc dòng `# Side effects:`: đổi tác dụng phụ của một script thì sửa cả bảng ấy.
+Hook `.claude/hooks/guard-scripts.sh` canh các script có tác dụng phụ làm phiền người đang dùng máy hay đổi thứ ở ngoài máy (mọi từ ngoài `none`, `builds`, `writes repo files`, `network`), theo bảng ghi rõ trong hook (script nào, với đối số nào): subagent gọi thì bị chặn; agent điều phối chạy được. Lần chạy chiếm màn hình chỉ chạy khi người bảo trì đã đồng ý trong chat, ở mọi chế độ quyền (`CLAUDE.md`, mục "Điều phối"). Hook không đọc dòng `# Side effects:`: đổi tác dụng phụ của một script thì sửa cả bảng ấy.
 
 ## Ngôn ngữ
 

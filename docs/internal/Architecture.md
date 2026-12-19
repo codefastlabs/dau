@@ -6,7 +6,7 @@ Tài liệu này cho người góp mã khi cần hiểu cấu trúc của Dấu 
 
 ```
 dau/
-├─ .claude/agents/             # subagent: researcher, engine-dev, imk-dev, app-ui-dev, release-eng, web-dev, auditor
+├─ .claude/agents/             # subagent: developer, researcher, auditor
 ├─ .claude/commands/           # /milestone, /audit, /dogfood, /advisor
 ├─ project.yml                 # XcodeGen → Dau.xcodeproj
 ├─ Packages/

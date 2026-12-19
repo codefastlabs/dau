@@ -193,7 +193,7 @@ Mỗi mục có ba dòng: lỗi đã gặp, cách kiểm và điều kiện đ�
 
 1. Kiểm trên cửa sổ thật bằng `scripts/selftest/settings-window/run.sh --out <thư-mục-ra> --yes`.
    - Script tự build bản Debug của cây làm việc trước khi mở cửa sổ nào, nên luôn kiểm đúng mã hiện tại. Build lỗi thì script dừng. Mã commit của bản được kiểm in ở đầu lần chạy và ở khối tóm tắt. Truyền thêm đường dẫn một `Dau.app` thì script kiểm nguyên bản đó, không build.
-   - **Chiếm màn hình:** chạy lệnh này theo chế độ quyền của Claude Code (CLAUDE.md, mục "Điều phối").
+   - **Chiếm màn hình:** chỉ chạy lệnh này khi người bảo trì đã đồng ý trong chat (CLAUDE.md, mục "Điều phối").
    - Terminal cần quyền Trợ năng và Ghi màn hình. Lệnh không đổi cài đặt hệ thống nào.
    - Các lần mở app, mỗi lần kiểm gì, cách chờ và cách thử lại ghi trong chú thích đầu [`run.sh`](../../scripts/selftest/settings-window/run.sh), [`AXCheck.swift`](../../scripts/selftest/settings-window/AXCheck.swift) và [`Check.swift`](../../scripts/selftest/settings-window/Check.swift).
    - Lượt nhanh chỉ kiểm tiêu điểm và ô tìm sidebar (mục 15, 18) bằng `run.sh --focus <thư-mục-ra>`; lượt này vẫn chiếm màn hình.

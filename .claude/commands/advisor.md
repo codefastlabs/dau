@@ -23,13 +23,13 @@ The type of work decides what to read and whom to hand it to. One request can be
 
 | Type of work | Read in addition | Agent that takes the work |
 |---|---|---|
-| Typing rules in the engine | `Packages/DauEngine/`, `docs/internal/research/OpenKeyNotes.md`, `docs/internal/Glossary.md` | `engine-dev` |
-| Typing bug in one app, IMK, in-place replacement | `scripts/CLAUDE.md`, `docs/internal/Compatibility.md`, the research doc for that app (by the link of the open item in `Progress.md`; if there is none, grep the app name in `docs/internal/research/`) | `imk-dev` |
-| Host app UI | `Apps/Dau/CLAUDE.md`, `docs/internal/UI.md`, `docs/internal/UIChecks.md` | `app-ui-dev` |
-| Website | `Apps/Dau/CLAUDE.md`, `docs/internal/Website.md`, `docs/internal/Brand.md` | `web-dev` |
-| Release, CI, signing, updates | `docs/internal/Releasing.md`, `docs/internal/research/ReleaseSigning.md` | `release-eng` |
+| Typing rules in the engine | `Packages/DauEngine/CLAUDE.md`, `docs/internal/research/OpenKeyNotes.md`, `docs/internal/Glossary.md` | main session, or `developer` for a parallel piece |
+| Typing bug in one app, IMK, in-place replacement | `Apps/DauInputMethod/CLAUDE.md`, `scripts/CLAUDE.md`, `docs/internal/Compatibility.md`, the research doc for that app (by the link of the open item in `Progress.md`; if there is none, grep the app name in `docs/internal/research/`) | main session, or `developer` for a parallel piece |
+| Host app UI | `Apps/Dau/CLAUDE.md`, `docs/internal/UI.md`, `docs/internal/UIChecks.md` | main session, or `developer` for a parallel piece |
+| Website | `Apps/Dau/CLAUDE.md`, `docs/internal/Website.md`, `docs/internal/Brand.md` | main session, or `developer` for a parallel piece |
+| Release, CI, signing, updates | `docs/internal/Releasing.md`, `docs/internal/research/ReleaseSigning.md` | main session, or `developer` for a parallel piece |
 | Research on Apple, OpenKey, other apps | `docs/internal/research/` (the "Hiện trạng" (Current state) section of each file) | `researcher` |
-| Measuring, typing trial runs, diagnosis | `scripts/CLAUDE.md`, `scripts/README.md`, the milestone log | the orchestrating agent runs it; the agent for the code part being changed |
+| Measuring, typing trial runs, diagnosis | `scripts/CLAUDE.md`, `scripts/README.md`, the milestone log | the main session |
 | Docs | `docs/CLAUDE.md`, `docs/internal/research/VietnameseProse.md` | the orchestrating agent does it itself |
 
 ## 2. Read the current state
@@ -49,7 +49,7 @@ When the request touches many areas and the reading is too broad, hand steps 3 a
 
 The advisor does not relay messages. Before writing the prompt, answer each question below; any question that has an answer goes into the prompt.
 - Is the request already an open item or a step of the milestone? If so, what closes it according to `Progress.md` and `Roadmap.md`? The honest result may not be a code fix, for example recording "chưa tái hiện sau N lượt" (not reproduced after N runs).
-- Does the request contradict any N/D entry? If so, the prompt records that contradiction as a stopping point, and the maintainer needs to know right when the prompt is handed over (section "Quyết định và lời hứa" (Decisions and promises) of the root `CLAUDE.md`).
+- Does the request contradict any N/D entry? If so, a contradiction with a typing-behaviour decision is settled by the agent (root `CLAUDE.md`, "Hành vi gõ chọn theo ý người gõ"); any other is a stopping point the maintainer needs to know right when the prompt is handed over (section "Quyết định và lời hứa" (Decisions and promises) of the root `CLAUDE.md`).
 - Does the request rest on a premise that has been refuted, work that is already done, or an option that has been rejected? If so, say so and cite where it is recorded.
 - Is the request a question or a decision? For a question, the prompt requires answering with a proposal, not editing `Decisions.md` or the canvas. A question about typing behavior is settled by the agent itself (root `CLAUDE.md`, "Hành vi gõ chọn theo ý người gõ").
 - Is there a cheaper way to answer the same question? For example a unit test instead of a real app run, or an existing measurement.
@@ -103,6 +103,6 @@ Before handing over, check the prompt:
 
 1. Write the prompt to `build/prompts/<YYYY-MM-DD>-<short-name>.md`. The `build/` directory is not in git.
 2. In chat, show the prompt in full, then summarize in at most five points what the prompt adds compared with the original request. A contradiction with the decision record comes first.
-3. Ask the maintainer once: run the prompt right now in this session, open a new session with this prompt, or edit the prompt. Questions in the prompt (if any) are asked at the same time, each with a proposal. Work belonging to a completely different line than this session gets a proposal for a new session ("Mỗi mạch việc một phiên" (One session per line of work) of the root `CLAUDE.md`).
+3. Questions in the prompt (if any) are only items from the list in root `CLAUDE.md`, section "Việc của agent và việc của người bảo trì", each with a proposal; ask them now. Work belonging to a completely different line than this session gets a proposal for a new session ("Mỗi mạch việc một phiên" (One session per line of work) of the root `CLAUDE.md`).
 
-Do not run the prompt yourself before the maintainer has chosen.
+This command only writes the prompt: the maintainer runs it by asking for it, so do not end with a menu of how to run it.
