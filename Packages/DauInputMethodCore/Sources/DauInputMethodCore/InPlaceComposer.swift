@@ -88,6 +88,12 @@ public struct InPlaceComposer {
     private var moveNotApplied: KeyNotApplied?
     /// A shortcut went to the app and no answer anchored the caret since (`prepareToTypeAtCaret`).
     private var shortcutSinceAnswer = false
+    /// The units Dấu typed at the caret since the app's last `selectedRange` answer, with no
+    /// other edit since (`keysTypedSinceAnswer`); `keyTypedSinceAnswer`: the same when this key began.
+    private var typedSinceAnswer: [UInt16] = []
+    private var keyTypedSinceAnswer: [UInt16] = []
+    /// The answer of this key's D11 locked-word check, reused by its replacement (N3).
+    private var lockedCheckSelection: NSRange?
     /// Set for the current key's first `selectedRange` (`askSelection`): a key the app may
     /// not have applied yet.
     private var armedBackspaceWait: KeyNotApplied?
@@ -271,9 +277,9 @@ public struct InPlaceComposer {
     /// most 13 scalars decomposed, and one more shows whether the word goes on past the read.
     static let readLength = 16
 
-    /// A key less than this after the previous key or click came in a burst. The D11 re-sync
-    /// waits for a pause (D11 "Dựng lại khi lệch"); the D20 read and the late-answer proof
-    /// do not.
+    /// A key less than this after the previous key or click came in a burst. In a burst the
+    /// D11 re-sync needs an answer that shows every key typed since the previous one
+    /// (`showsKeysTypedSinceAnswer`); the D20 read and the late-answer proof need no pause.
     static let settleInterval: TimeInterval = 0.05
 
     /// Positions of the last replacement attempt of a key (Debug diagnostics).
@@ -416,6 +422,7 @@ public struct InPlaceComposer {
     public mutating func reset(engine: inout VietEngine) {
         engine.reset()
         tracker.invalidate()
+        typedSinceAnswer = []
         before = .unknown
         checkedLockedWord = false
         produced = nil
@@ -439,6 +446,7 @@ public struct InPlaceComposer {
         overtypeNotApplied = nil
         moveNotApplied = nil
         shortcutSinceAnswer = false
+        typedSinceAnswer = []
     }
 
     /// New activation (or another client): the client may give text again.
@@ -453,6 +461,7 @@ public struct InPlaceComposer {
         overtypeNotApplied = nil
         moveNotApplied = nil
         shortcutSinceAnswer = false
+        typedSinceAnswer = []
         answersStillWhileWaiting = false
         field = FieldReplacement()
     }
@@ -532,6 +541,8 @@ public struct InPlaceComposer {
         answeredMidReplacement = false
         keyAnswer = nil
         keyProbe = nil
+        keyTypedSinceAnswer = typedSinceAnswer
+        lockedCheckSelection = nil
         tracker.lateness.keyInBurst = !settled
         armBackspaceWait(sinceLast: sinceLast)
         let lastProduced = takeProducedWord(for: route)
@@ -647,6 +658,7 @@ public struct InPlaceComposer {
     private mutating func handleBackspace(lastProduced: ProducedWord?, engine: inout VietEngine) -> Outcome {
         let wasComposing = engine.isComposing
         let recordedBefore = tracker.followed.editsRecorded
+        typedSinceAnswer = []
         engine.backspace()
         if wasComposing {
             tracker.backspacePassedThrough()
@@ -731,9 +743,10 @@ public struct InPlaceComposer {
                 return addMarks(scalar, letter: true, engine: &engine, client: client)
             }
         }
-        if engine.isSpellingLocked, !checkedLockedWord, !readUnavailable, settled,
+        if engine.isSpellingLocked, !checkedLockedWord, !readUnavailable,
+           settled || wordGoesOnPastKeysTypedSinceAnswer(engine),
            Self.isMarkKey(scalar, method: engine.options.inputMethod),
-           let outcome = checkLockedWord(scalar, engine: &engine, client: client) {
+           let outcome = checkLockedWord(scalar, settled: settled, engine: &engine, client: client) {
             return outcome
         }
         return character(scalar, selection: nil, settled: settled, engine: &engine, client: client)
@@ -771,7 +784,7 @@ public struct InPlaceComposer {
     }
 
     /// A character with the engine's word (if any). `settled`: the previous key or click is
-    /// old enough for a mismatch to re-sync from the app's text (D11).
+    /// old enough for a mismatch to re-sync from any text the app gives (D11).
     private mutating func character(_ scalar: Unicode.Scalar, selection: NSRange?, settled: Bool = false,
                                     engine: inout VietEngine, client: some InPlaceClient) -> Outcome {
         var result: Outcome
@@ -796,7 +809,8 @@ public struct InPlaceComposer {
         case .replace(let deleteCount, let insert):
             result = replace(deleteCount: deleteCount, insert: insert, selection: selection, client: client,
                              word: wordBefore)
-            if result.kind == .mismatch, settled, !readUnavailable, let seen = result.attempt?.selection,
+            if result.kind == .mismatch, !readUnavailable, let seen = result.attempt?.selection,
+               settled || answerShowsKeysTypedSinceAnswer(seen, client: client),
                let resynced = resync(scalar, at: seen, attempt: result.attempt, engine: &engine, client: client) {
                 return resynced
             }
@@ -849,6 +863,45 @@ public struct InPlaceComposer {
         return nil
     }
 
+    /// `showsKeysTypedSinceAnswer` on the text before `seen`, read once per key (N3): `replace`
+    /// may have read it, and `resync` reuses it.
+    private mutating func answerShowsKeysTypedSinceAnswer(_ seen: NSRange, client: some InPlaceClient) -> Bool {
+        guard keysTypedSinceAnswer != nil, seen.length == 0, seen.location != NSNotFound, seen.location > 0 else {
+            return false
+        }
+        if lateRead?.location != seen.location {
+            lateRead = (seen.location, readBefore(seen.location, client: client))
+        }
+        return lateRead?.text.map(showsKeysTypedSinceAnswer) ?? false
+    }
+
+    /// `read`, the text before an answer of the app, ends with a word that ends with every
+    /// unit Dấu typed at the caret since the app's previous answer. The app applies edits in
+    /// the order sent (D11 "Vì sao"), so an answer that shows the latest of them is not from
+    /// an older text, and an edit Dấu never saw (⌘A) came before them.
+    private func showsKeysTypedSinceAnswer(_ read: String) -> Bool {
+        guard let typed = keysTypedSinceAnswer else { return false }
+        let word = Self.word(in: Array(read.utf16))
+        return word.count >= typed.count && word.suffix(typed.count).elementsEqual(typed)
+    }
+
+    /// The engine's word holds letters from before the app's last answer and ends with every
+    /// unit typed at the caret since: an edit Dấu never saw may have dropped those letters,
+    /// which only a read can show in a burst (D11 "Từ đã hết hợp lệ").
+    private func wordGoesOnPastKeysTypedSinceAnswer(_ engine: VietEngine) -> Bool {
+        guard let typed = keysTypedSinceAnswer else { return false }
+        let word = engine.shown
+        return word.count > typed.count && word.suffix(typed.count).elementsEqual(typed)
+    }
+
+    /// `keyTypedSinceAnswer` as precomposed scalars; nil under two units, since Chromium's cache
+    /// answers an older text followed by the unit inserted at the caret last (`CursorTracker.prove`,
+    /// form (b)).
+    private var keysTypedSinceAnswer: [Unicode.Scalar]? {
+        let typed = String(decoding: keyTypedSinceAnswer, as: UTF16.self).precomposedStringWithCanonicalMapping
+        return keyTypedSinceAnswer.count >= 2 ? Array(typed.unicodeScalars) : nil
+    }
+
     /// A seeded outcome relabelled as a D11 re-sync; nil when nothing was seeded.
     private static func asResync(_ seeded: Outcome?) -> Outcome? {
         guard var outcome = seeded, outcome.kind == .seed || outcome.kind == .seedPass else { return nil }
@@ -866,6 +919,7 @@ public struct InPlaceComposer {
     /// itself, and the next key waits for it as after a ⌫ (`askSelection`). The caret is
     /// followed from the selection's start for the late-answer proof (D11).
     private mutating func passOverSelection(_ scalar: Unicode.Scalar, selection: NSRange) -> Outcome {
+        typedSinceAnswer = []
         let typed = String(Character(scalar))
         tracker.anchor(at: selection.location)
         tracker.typedAtCaret(typed)
@@ -979,10 +1033,11 @@ public struct InPlaceComposer {
     /// Such a word's keys ask nothing, so a text the app replaced without telling the input
     /// method (⌘A in Chrome's address bar) would otherwise go unnoticed. nil: handle the key
     /// as usual.
-    private mutating func checkLockedWord(_ scalar: Unicode.Scalar, engine: inout VietEngine,
+    private mutating func checkLockedWord(_ scalar: Unicode.Scalar, settled: Bool, engine: inout VietEngine,
                                           client: some InPlaceClient) -> Outcome? {
         checkedLockedWord = true
         let selection = askSelection(client: client)
+        lockedCheckSelection = selection
         // A selection here is the app's (an autocomplete, text selected with a shortcut the
         // input method never saw): the word before it counts, the key replaces it either way.
         guard selection.location != NSNotFound, selection.length != NSNotFound,
@@ -991,11 +1046,12 @@ public struct InPlaceComposer {
         if selection.location == 0 {
             read = nil
         } else {
-            guard let text = readBefore(selection.location, client: client) else { return nil }
+            let text = readBefore(selection.location, client: client)
+            lateRead = (selection.location, text)
+            guard let text else { return nil }
             read = text
         }
-        let real = read.map { Self.trailingWord($0.precomposedStringWithCanonicalMapping) } ?? []
-        if real == engine.shown {
+        if Self.endsWithWord(read.map { Array($0.utf16) } ?? [], engine.shown) {
             if tracker.followed.caret == nil, selection.length == 0 {
                 tracker.anchor(at: selection.location)
                 tracker.learnHeldText(read.map { Array($0.utf16) } ?? [], at: selection.location)
@@ -1007,6 +1063,8 @@ public struct InPlaceComposer {
         if let read, tracker.rebuild(Array(read.utf16), at: selection, accept: { Self.word(in: $0) == shown }) != nil {
             return nil
         }
+        // In a burst the app may answer from an older text (D11 "Dựng lại khi lệch").
+        guard settled || read.map(showsKeysTypedSinceAnswer) == true else { return nil }
         reset(engine: &engine)
         if let resynced = Self.asResync(seedWord(scalar, selection: selection, engine: &engine, client: client,
                                                  alreadyRead: read, allowSelection: true)) {
@@ -1624,6 +1682,7 @@ public struct InPlaceComposer {
     private mutating func currentAnswer(of client: some InPlaceClient) -> NSRange {
         let answer = Self.selectedRange(of: client)
         keyAnswer = answer
+        typedSinceAnswer = []
         guard let caret = tracker.caretBeforeReplacing(answer) else { return answer }
         answeredMidReplacement = true
         return NSRange(location: caret, length: 0)
@@ -1670,7 +1729,7 @@ public struct InPlaceComposer {
         }
         // Engine letters are BMP scalars, so deleteCount scalars are deleteCount UTF-16
         // units, also for a word seeded from decomposed text.
-        let selection = known ?? askSelection(client: client)
+        let selection = known ?? lockedCheckSelection ?? askSelection(client: client)
         if !readProvedLate, let followed = tracker.followed.caret, selection == NSRange(location: followed, length: 0) {
             tracker.answeredOnTime()
             if tracker.coordinates == .heldText { keyHeld.answer = .now }
@@ -1699,7 +1758,7 @@ public struct InPlaceComposer {
         guard !readUnavailable, let followed = tracker.followed.caret, followed >= deleteCount,
               selection.length == 0, selection.location != NSNotFound, selection.location >= 0,
               selection.location != followed else { return nil }
-        let read = readBefore(selection.location, client: client)
+        let read = lateRead?.location == selection.location ? lateRead?.text : readBefore(selection.location, client: client)
         lateRead = (selection.location, read)
         #if DEBUG
         attempt.proofTail = tracker.followed.typedBeforeCaret.count
@@ -1757,6 +1816,13 @@ public struct InPlaceComposer {
                                      attempt: attempt, client: client)
         }
         return nil
+    }
+
+    /// The word at the end of `units` is `word`, or ends with it when D20 started `word` right
+    /// after other letters ("a" + "erica").
+    static func endsWithWord(_ units: [UInt16], _ word: [Unicode.Scalar]) -> Bool {
+        let read = Self.word(in: units)
+        return read.count >= word.count && read.suffix(word.count).elementsEqual(word)
     }
 
     /// An answer `prove` could not show late is still stale in a burst
@@ -1835,6 +1901,7 @@ public struct InPlaceComposer {
         case .replace(let range):
             attempt.replacement = range
             client.insertText(text, replacementRange: range)
+            typedSinceAnswer = []
             tracker.didReplace(range, text: text)
             probeField(after: range, text: text, client: client)
             result.kind = .replace
@@ -1858,6 +1925,7 @@ public struct InPlaceComposer {
                                             client: some InPlaceClient) -> Outcome {
         let range = NSRange(location: followed - deleteCount, length: deleteCount)
         client.insertText(text, replacementRange: range)
+        typedSinceAnswer = []
         tracker.didReplace(range, text: text)
         probeField(after: range, text: text, client: client)
         var result = Outcome(consumed: true, kind: kind)
@@ -1900,6 +1968,7 @@ public struct InPlaceComposer {
     /// ký tự"); whether the key is consumed. The caller records the edit in `tracker`.
     private mutating func typeCharacter(_ scalar: Unicode.Scalar, client: some InPlaceClient) -> Bool {
         prepareToTypeAtCaret(client: client)
+        typedSinceAnswer += String(Character(scalar)).utf16
         client.insertText(String(Character(scalar)), replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
         return true
     }
@@ -1923,6 +1992,7 @@ public struct InPlaceComposer {
         prepareToTypeAtCaret(client: client)
         let text = insert.description
         client.insertText(text, replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
+        typedSinceAnswer += text.utf16
         tracker.didInsertAtCursor(text)
     }
 }
