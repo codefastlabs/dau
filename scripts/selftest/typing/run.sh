@@ -149,8 +149,9 @@
 # (scripts/perf/perf-report.sh; the script sets the global defaults key DauPerfLog for the run and
 # puts back what was there at exit, D8). The input source selected before and the clipboard (read
 # through ⌘C in browsers, editors, Notes, Mail; emptied before each ⌘C so a failed copy cannot
-# pass) are restored. A new document whose first letter the app capitalized by itself counts as a
-# pass (noted).
+# pass) are restored. A text that differs from the expected one only where macOS changed words by
+# itself (automatic spelling correction, capitalization at a sentence start; SystemCorrection.swift)
+# counts as a pass, noted in the output and as `system_correction:` in <app>.status.
 #
 # Per app:
 # Edge, Firefox, Brave, Vivaldi, Zen: the same local test page as Safari/Chrome, closed with ⌘W
@@ -470,6 +471,7 @@ POINTER="$(dau_swift_tool pointer "$HERE/Pointer.swift")" || exit 2
 KEY_SENDER="$(dau_swift_tool key-sender "$HERE/KeySender.swift")" || exit 2
 UPTIME_NS="$(dau_swift_tool uptime-ns "$HERE/UptimeNs.swift")" || exit 2
 CELL_LOG="$(dau_swift_tool cell-log "$HERE/CellLog.swift")" || exit 2
+SYSTEM_CORRECTION="$(dau_swift_tool system-correction "$HERE/SystemCorrection.swift")" || exit 2
 
 IM_PLIST="$IM_BUNDLE/Contents/Info.plist"
 [[ -f "$IM_PLIST" ]] || log_die 2 "Không thấy bộ gõ ở $IM_BUNDLE. Chưa cài bộ gõ: chạy scripts/dev/install-app.sh, rồi mở Dấu trong /Applications và bấm \"Bật Dấu\"."
@@ -812,11 +814,13 @@ save_cell_evidence() { # app start text
 }
 cell_status() { # app word [underline line]
   { print -r -- "$2"; [[ -z "${3:-}" ]] || print -r -- "$3"; print -r -- "timing: ${CELL_TIMING:-ok}"
-    [[ -z "$CELL_DIAG" ]] || print -r -- "diagnostics: $CELL_DIAG"; } > "$EVID/$1.status"
+    [[ -z "$CELL_DIAG" ]] || print -r -- "diagnostics: $CELL_DIAG"
+    [[ -z "${CELL_SYSTEM_CORRECTION:-}" ]] || print -r -- "system_correction: $CELL_SYSTEM_CORRECTION"; } > "$EVID/$1.status"
 }
 for app in "${APPS[@]}"; do
   if stopped; then break; fi
   rm -f "$NO_RESULT_FILE"
+  CELL_SYSTEM_CORRECTION=""
   if [[ $UNDERLINE == 1 ]]; then
     defaults write -g "$FORCE_KEY" -array "$(bundle_id "$app")"
   fi
@@ -864,13 +868,12 @@ for app in "${APPS[@]}"; do
     fi
   else
     ok=0; [[ "$got_trimmed" == "$EXPECT_TRIMMED" ]] && ok=1
-    # Notes, Pages… capitalize the first word of a new document by themselves
-    # (macOS "Capitalize words automatically") when keys come slowly enough: not the
-    # input method's doing.
-    if [[ $ok == 0 ]]; then
-      # (U) on the first character needs a UTF-8 locale, whatever the caller's is.
-      () { local LC_ALL=en_US.UTF-8; capitalized="${(U)EXPECT_TRIMMED[1]}${EXPECT_TRIMMED[2,-1]}" }
-      [[ "$got_trimmed" == "$capitalized" ]] && { ok=1; log_detail "(chữ đầu viết hoa do app tự viết hoa, không tính lỗi)"; }
+    # macOS changes words after the input method typed them (automatic spelling correction,
+    # capitalization at a sentence start) at its own timing: such a cell passes, said in the
+    # output and in the status file.
+    if [[ $ok == 0 ]] && changes="$("$SYSTEM_CORRECTION" "$EXPECT_TRIMMED" "$got_trimmed")"; then
+      ok=1; CELL_SYSTEM_CORRECTION="${changes//$'\n'/; }"
+      log_detail "(macOS tự sửa chữ sau khi bộ gõ gõ xong, không tính lỗi: $CELL_SYSTEM_CORRECTION)"
     fi
   fi
   if (( ! NO_ANSWER )) && [[ -n "$SOURCE_ID" && "$got_trimmed" == "$(printf '%s' "$KEYS" | trim_right)" && "$KEYS" != "$EXPECT" ]]; then

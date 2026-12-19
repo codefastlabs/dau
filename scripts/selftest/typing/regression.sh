@@ -49,7 +49,7 @@
 #
 # Exit status: 0 every cell passed; 1 a cell was wrong; 5 none wrong but some without a result;
 # 6 a cell left something it made (each named, left: in the summary); 3 Dấu is not set to Telex,
-# nothing typed; 2 not run (a bad call, no target, or run.sh could not run). The summary block (--- tóm tắt) has evidence, pass, wrong, no_result,
+# nothing typed; 2 not run (a bad call, no target, or run.sh could not run). The summary block (--- tóm tắt) has evidence, pass, pass_system_correction (passes where macOS changed words by itself, run.sh), wrong, no_result,
 # level, the installed build and, per wrong cell, the run.sh line that runs it alone.
 set -uo pipefail
 
@@ -287,7 +287,7 @@ trap 'exit 143' TERM
 
 # --- the cells ----------------------------------------------------------------------
 typeset -A CELL_N CELL_PASS CELL_WRONG CELL_NONE CELL_SKIP
-PASS=0; WRONG=0; NO_RESULT=0; SKIPPED=0
+PASS=0; WRONG=0; NO_RESULT=0; SKIPPED=0; SYSTEM_CORRECTED=0
 WRONG_LINES=(); STOPPED_NOT_RUN=0; NOT_RUN_WHY=""; STOPPED_LEFT=0; LEFT_LINES=()
 CELLS_TSV="$OUT/cells.tsv"
 print -r -- "app	case	run	start	exit	result" > "$CELLS_TSV"
@@ -327,6 +327,7 @@ run_cell() { # index app run → sets CELL_RESULT: pass|wrong|none|stopped|notru
   esac
   CELL_TEXT=""
   [[ -r "$dir/$app.txt" ]] && CELL_TEXT="$(<"$dir/$app.txt")"
+  CELL_SYSTEM_CORRECTION="$(sed -n 's/^system_correction: //p' "$dir/$app.status" 2>/dev/null)"
 }
 
 write_environment
@@ -365,7 +366,12 @@ for app in $APPS; do
       case $CELL_RESULT in
         pass)
           CELL_PASS[$key]=$(( ${CELL_PASS[$key]:-0} + 1 )); (( PASS++ ))
-          print -r -- "✓ $app  $id  #$n  $CELL_START" ;;
+          if [[ -n "$CELL_SYSTEM_CORRECTION" ]]; then
+            (( SYSTEM_CORRECTED++ ))
+            print -r -- "✓ $app  $id  #$n  $CELL_START  macOS tự sửa: $CELL_SYSTEM_CORRECTION"
+          else
+            print -r -- "✓ $app  $id  #$n  $CELL_START"
+          fi ;;
         wrong)
           CELL_WRONG[$key]=$(( ${CELL_WRONG[$key]:-0} + 1 )); (( WRONG++ ))
           print -r -- "✗ $app  $id  #$n  $CELL_START  đọc lại: \"$(shown "$CELL_TEXT")\"  mong đợi: \"$(shown "${CASE_EXPECT[i]}")\""
@@ -428,7 +434,7 @@ print -r -- ""
 
 LEVEL="tích hợp trên app thật"
 [[ -z "$BUSY" ]] || LEVEL+=" · trang bận $BUSY"
-log_facts "typing_method: ${TYPING_METHOD:-không áp dụng (--source)}" "evidence: $OUT" "pass: $PASS" "wrong: $WRONG" "no_result: $NO_RESULT" "skipped: $SKIPPED" \
+log_facts "typing_method: ${TYPING_METHOD:-không áp dụng (--source)}" "evidence: $OUT" "pass: $PASS" "pass_system_correction: $SYSTEM_CORRECTED" "wrong: $WRONG" "no_result: $NO_RESULT" "skipped: $SKIPPED" \
   ${LEFT_LINES[@]/#/left: } "level: $LEVEL" "${BUILD_LINE:-installed: không đọc được}" "environment: $OUT/environment.txt" "$WRONG_LINES[@]"
 if (( ! ${DAU_LOG_AGENT:-0} )); then
   for l in $WRONG_LINES; do log_detail "chạy lại ô sai: $l"; done
