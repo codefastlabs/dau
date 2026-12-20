@@ -94,4 +94,3 @@ Các việc dưới đây làm sau khi đã phát bản chính thức đầu ti�
 - Làm phần ghi nhận người ủng hộ theo D39 (Ủng hộ dự án): file danh sách tên trong repo, mục "Người ủng hộ" ở trang Cập nhật & hỗ trợ (`docs/internal/UI.md`) và dòng cảm ơn trong ghi chú phát hành (thêm vào `docs/internal/Releasing.md` khi làm). Phần trên trang web thuộc M8 (`docs/internal/Website.md`, mục Góp sức).
 - Phần ma trận tương thích còn lại ([`docs/internal/Compatibility.md`](Compatibility.md), mục 7: các app chưa đo, bài click hay bấm mũi tên rồi gõ tiếp và tự sửa chính tả của macOS). Người thử báo lỗi thay vì đo trước.
 - Dấu cần kiểm tra bản mới cả khi Dấu.app không mở (D7, ý "Khi nào kiểm tra"). Hiện app chỉ kiểm tra lúc mở Dấu.
-- Tài liệu trong `docs/internal/research/` cần viết lại theo D44 (Văn xuôi tiếng Việt).

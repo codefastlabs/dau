@@ -8,23 +8,23 @@ Trang này so bốn cách xử lý ⌫ trong từ đang gõ trên mọi âm ti�
 - **Cách đặt lại dấu làm hỏng thói quen xoá tới chữ sai rồi gõ lại.** Đây là cách sửa của người quen app thường và các bộ gõ xoá chữ kèm dấu (UniKey, OpenKey, EVKey). Với lỗi lỡ phím dấu, thói quen này ra đúng ở 12.845 trên 12.975 ca với cách xoá chữ kèm dấu, nhưng chỉ ở 7.645 ca với cách đặt lại dấu. Ví dụ, với cách đặt lại dấu, "hoá" ⌫ rồi `a` lại ra "hoá", vì dấu dời sang "o" rồi lại về "a".
 - **Cách đặt lại dấu chỉ hơn ở lỗi nhầm nguyên âm cuối.** Ví dụ, "hoà" ⌫ `e` ra "hoè" vì dấu còn lại. Ở loại lỗi này, cách đặt lại dấu cần trung bình 2,39 phím, còn cách xoá chữ kèm dấu cần 2,52.
 - **Cách hoàn tác phím của iOS và cách bỏ dấu trước bị loại.** Cả hai cho kết quả ⌫ phụ thuộc lịch sử phím hoặc khác ⌫ của app ở hầu hết dạng chữ có dấu (mục 3).
-- **Với mọi luật ⌫, cách sửa ngắn nhất cho lỡ phím dấu và nhầm dấu chỉ có một phím:** z để bỏ dấu, phím dấu đúng để đổi dấu.
+- **Với mọi luật ⌫, cách sửa ngắn nhất cho lỡ phím dấu và nhầm dấu chỉ cần một phím.** Gõ z để bỏ dấu, gõ phím dấu đúng để đổi dấu.
 
 ## 1. Bốn phương án
 
-- **Xoá chữ kèm dấu (D32 hiện nay).** ⌫ xoá chữ cuối đang hiện. Dấu thanh nằm trên chữ đó thì mất theo, nằm trên chữ khác thì giữ nguyên chỗ ("hoà" ⌫ → "ho", "toán" ⌫ → "toá"). Đây là cách của UniKey, bamboo, Gõ Nhanh, XKey và OpenKey ([`TypingCorrectionHabits.md`](TypingCorrectionHabits.md) mục 1.1), và là điều app tự làm khi ⌫ trên chữ đã có.
+- **Xoá chữ kèm dấu (D32 hiện nay).** ⌫ xoá chữ cuối đang hiện. Dấu thanh nằm trên chữ đó thì mất theo, nằm trên chữ khác thì giữ nguyên chỗ ("hoà" ⌫ → "ho", "toán" ⌫ → "toá"). Đây là cách của UniKey, bamboo, Gõ Nhanh, XKey và OpenKey ([`TypingCorrectionHabits.md`](TypingCorrectionHabits.md) mục 1.1). App cũng tự làm như vậy khi ⌫ trên chữ đã có.
 - **Đặt lại dấu.** ⌫ xoá chữ cuối đang hiện. Dấu thanh thuộc về âm tiết nên còn lại khi từ còn nguyên âm và chuyển sang chỗ đúng theo luật đặt dấu ("hoà" ⌫ → "hò", "toán" ⌫ → "toá").
 - **Hoàn tác phím.** ⌫ bỏ tác dụng của phím vừa gõ, trừ khi phím đó đặt dấu lên chính chữ cuối thì xoá chữ đó ("toans" ⌫ → "toan", "tosan" ⌫ → "toá", "hoaf" ⌫ → "ho", "cass" ⌫ → "cá"). Đây là luật suy ra từ Telex của iOS 26.5. Luật này cho đúng 14 ca ⌫ đã đo trên iOS ([`CompetitorComparison.md`](CompetitorComparison.md) mục 4.1 và 4.2). Với ba ⌫ liên tiếp trở lên, luật chỉ là ngoại suy, chưa đo.
-- **Bỏ dấu trước.** ⌫ bỏ dấu thanh khi từ có dấu, từ không có dấu thì xoá chữ cuối ("toán" ⌫ → "toan", "toan" ⌫ → "toa"). Chưa bộ gõ nào đã kiểm làm vậy. Phương án này có trong phép so vì nó sửa được lỗi lỡ phím dấu bằng một ⌫.
+- **Bỏ dấu trước.** ⌫ bỏ dấu thanh khi từ có dấu, từ không có dấu thì xoá chữ cuối ("toán" ⌫ → "toan", "toan" ⌫ → "toa"). Chưa bộ gõ nào trong số đã kiểm làm vậy. Phương án này có trong phép so vì nó sửa được lỗi lỡ phím dấu bằng một ⌫.
 
 ## 2. Tiêu chí
 
 1. **Kết quả ⌫ chỉ phụ thuộc chữ đang hiện.** Người gõ không thấy từ nào đang gõ và từ nào đã nằm trong app, vì chế độ thay tại chỗ không gạch chân (D13). D20 (Thêm dấu cho từ đã gõ) chỉ đọc lại từ ở phím chữ cái hay phím dấu, nên ⌫ trên từ đã nằm trong app đi thẳng tới app. Một luật ⌫ đạt tiêu chí này khi cho cùng kết quả với mọi lịch sử phím ra cùng dạng chữ và với ⌫ của app trên cùng chữ đó.
 2. **Thói quen sửa của người gõ ra đúng.** Phép đo xét hai thói quen. Thói quen iOS tin rằng ⌫ bỏ đúng phím vừa gõ. Thói quen xoá tới chữ sai bấm ⌫ tới chữ sai đầu tiên, gõ lại phần còn lại, rồi gõ phím dấu nếu dấu vẫn sai.
-3. **Số phím để sửa xong.** Phép đo tính số phím ít nhất từ chữ sai tới chữ người gõ muốn, theo hai cách bắt đầu: bắt đầu bằng phím tốt nhất, và bắt đầu bằng ⌫.
+3. **Số phím để sửa xong.** Phép đo tính số phím ít nhất từ chữ sai tới chữ người gõ muốn theo hai cách. Cách thứ nhất bắt đầu bằng phím tốt nhất, cách thứ hai bắt đầu bằng ⌫.
 4. **Số lần Dấu phải thay chữ khi ⌫** (N3 (Ít lời gọi vào ứng dụng đích)). ⌫ luôn đi thẳng tới app, vì app Chromium tự xoá cả khi bộ gõ đã nhận phím. Muốn kết quả khác chữ cuối bị xoá thì Dấu phải thay thêm chữ trước đó.
 
-Hai tính chất sau được đo nhưng không dùng để chọn phương án. "⌫ xoá chữ cuối đang hiện" đúng với cả hai cách xoá chữ, nên không phân biệt được chúng. "Kết quả ⌫ không phụ thuộc kiểu đặt dấu" diễn lại mô hình "dấu thuộc âm tiết" của cách đặt lại dấu. Với cách xoá chữ kèm dấu, kiểu đặt dấu đổi chữ trên màn hình ("hoà" hay "hòa"), nên kết quả ⌫ khác nhau vẫn suy được từ chữ đang hiện.
+Phép đo có tính hai tính chất sau nhưng không dùng chúng để chọn phương án. "⌫ xoá chữ cuối đang hiện" đúng với cả hai cách xoá chữ, nên không phân biệt được chúng. "Kết quả ⌫ không phụ thuộc kiểu đặt dấu" diễn lại mô hình "dấu thuộc âm tiết" của cách đặt lại dấu. Với cách xoá chữ kèm dấu, kiểu đặt dấu đổi chữ trên màn hình ("hoà" hay "hòa"), nên kết quả ⌫ khác nhau vẫn suy được từ chữ đang hiện.
 
 ## 3. Kết quả theo tiêu chí
 
@@ -47,7 +47,7 @@ Một số ví dụ:
 
 ## 4. Số phím để sửa xong, theo từng loại lỗi
 
-Bốn loại lỗi lấy từ ma trận ở [`EditingTypedText.md`](EditingTypedText.md) và từ các ca ở [`CompetitorComparison.md`](CompetitorComparison.md) mục 4.2. Mỗi loại lỗi được dựng trên mọi âm tiết phù hợp:
+Bốn loại lỗi lấy từ ma trận ở [`EditingTypedText.md`](EditingTypedText.md) và từ các ca ở [`CompetitorComparison.md`](CompetitorComparison.md) mục 4.2. Phép đo dựng mỗi loại lỗi trên mọi âm tiết phù hợp.
 
 - **Lỡ phím dấu:** người gõ muốn một từ không dấu nhưng lỡ gõ thêm một phím dấu ("ngoan" thành "ngoán").
 - **Nhầm dấu:** người gõ gõ một phím dấu khác với dấu muốn ("toàn" thành "toán").
@@ -80,15 +80,15 @@ Cách đọc bảng:
   - tốn thêm trung bình 0,13 phím ở lỗi nhầm nguyên âm cuối khi sửa bằng ít phím nhất, vì phải gõ lại phím dấu ("hoà" ⌫ `e` ra "hoe", cần thêm `f`).
 - **Loại cách hoàn tác phím** vì trái tiêu chí 1 ở 11.200 trên 12.600 dạng chữ. Cách này cũng không làm được với từ đã nằm trong app, vì từ đó không có phím nào để hoàn tác. Thế mạnh của nó ở lỗi lỡ phím dấu và lỗi gõ đúp nằm ở chính lịch sử phím mà Dấu không giữ.
 - **Loại cách bỏ dấu trước** vì trái tiêu chí 1 ở mọi dạng chữ có dấu. Cách này cũng làm hỏng thói quen xoá tới chữ sai (chỉ đúng 1.730 trên 12.975 ca lỡ phím dấu) và kém nhất ở lỗi nhầm nguyên âm cuối (4,05 phím).
-- **Z và phím dấu đúng là cách sửa ngắn nhất ở mọi luật ⌫.** Hai cách này cần một phím, còn thói quen xoá tới chữ sai cần 4,64 và 5,63 phím. Giúp người gõ biết hai cách này có lợi dù luật ⌫ là gì.
+- **Z và phím dấu đúng là cách sửa ngắn nhất ở mọi luật ⌫.** Hai cách này cần một phím, còn thói quen xoá tới chữ sai cần 4,64 và 5,63 phím. Dù luật ⌫ là gì, người gõ biết hai cách này thì có lợi.
 
-Quan sát ngoài phạm vi ⌫: ở 400 dạng chữ có chữ ư gõ bằng một phím w (D23 (w → qu chỉ ở VNI)), phím gõ sau ⌫ cho kết quả khác nhau theo cách chữ ư được gõ ("ứa" ⌫ rồi `o` ra "uớ" hay "ứo"). Trạng thái này có cả khi không bấm ⌫ ("uwo" → uơ, "wo" → ưo), nên không do luật ⌫.
+Quan sát ngoài phạm vi ⌫: ở 400 dạng chữ có chữ ư gõ bằng một phím w (D23 (w → qu chỉ ở VNI)), phím gõ sau ⌫ cho kết quả khác nhau theo cách gõ chữ ư ("ứa" ⌫ rồi `o` ra "uớ" hay "ứo"). Trạng thái này có cả khi không bấm ⌫ ("uwo" → uơ, "wo" → ưo), nên không do luật ⌫.
 
 ## 6. Phương pháp
 
 - **Lệnh:** `DAU_PROOF=1 swift test -c release --package-path Packages/DauEngine --filter BackspacePolicyProofTests`. Bốn phương án nằm trong `BackspacePolicyProofTests.swift`: `dau` là `VietEngine.backspace` thật, `keepTone` dựng lại cách đặt lại dấu trên engine thật, `undo` và `toneFirst` sửa trạng thái của engine sau lời gọi đó. Đo ngày 30/11/2026 trên máy M3 Max, macOS 27.2.1, Swift 6.4.2, cấu hình D15 (Cài đặt mặc định), kiểu Telex, kiểu đặt dấu mới trừ các dòng ghi kiểu cũ. Lần chạy mất khoảng 3 phút.
 - **Kiểm mô hình:** test `modelsReproduceMeasuredResults` chạy 14 ca ⌫ đã đo trên iOS và trên Dấu ([`CompetitorComparison.md`](CompetitorComparison.md) mục 4.1 và 4.2), các ca đọc từ mã của nhóm xoá chữ kèm dấu ([`TypingCorrectionHabits.md`](TypingCorrectionHabits.md) mục 1.1) và các ví dụ trích trong trang này. Mọi mô hình đều ra đúng mọi ca.
-- **Âm tiết:** tìm theo chiều rộng trên các phím chữ, nên mỗi dạng chữ ứng với chuỗi phím ngắn nhất. Phép tìm chỉ giữ các tiền tố không dấu mà luật chính tả của Dấu (D31) còn nhận, giữ dạng hoàn chỉnh, rồi thêm từng phím dấu.
-- **Lịch sử phím (tiêu chí 1):** với mỗi âm tiết có dấu, phép đo đặt phím dấu vào mọi vị trí sau nguyên âm đầu (D28 (Đặt dấu tự do)), cộng thêm cùng chữ đó đã nằm trong app. Với chữ đã nằm trong app, ⌫ xoá ký tự cuối như app, và phím chữ hay phím dấu sau đó đọc lại từ theo D20.
+- **Âm tiết:** phép đo tìm âm tiết theo chiều rộng trên các phím chữ, nên mỗi dạng chữ ứng với chuỗi phím ngắn nhất. Phép tìm chỉ giữ các tiền tố không dấu mà luật chính tả của Dấu (D31) còn nhận, giữ dạng hoàn chỉnh, rồi thêm từng phím dấu.
+- **Lịch sử phím (tiêu chí 1):** với mỗi âm tiết có dấu, phép đo đặt phím dấu vào mọi vị trí sau nguyên âm đầu (D28 (Đặt dấu tự do)), cộng thêm cùng chữ đó đã nằm trong app. Với chữ đã nằm trong app, ⌫ xoá ký tự cuối như app. Phím chữ hay phím dấu gõ sau đó đọc lại từ theo D20.
 - **Thói quen (tiêu chí 2):** thói quen iOS là ⌫ cho lỡ phím dấu và gõ đúp, ⌫ rồi phím dấu đúng cho nhầm dấu, hai ⌫ rồi nguyên âm và phím dấu cho nhầm nguyên âm cuối. Thói quen xoá tới chữ sai dựng trên cách xoá chữ kèm dấu rồi chạy lại trên từng phương án.
-- **Số phím ít nhất (tiêu chí 3):** tìm theo chiều rộng tối đa sáu phím. Bảng phím gồm ⌫, năm phím dấu, z và các phím chữ của từ người gõ muốn. Mọi số trung bình tính đều trên các dạng chữ, không theo tần suất từ trong văn bản. Các tiêu chí chọn phương án đếm số dạng chữ trái tiêu chí, nên không phụ thuộc cách tính trung bình này.
+- **Số phím ít nhất (tiêu chí 3):** phép đo tìm theo chiều rộng, tối đa sáu phím. Bảng phím gồm ⌫, năm phím dấu, z và các phím chữ của từ người gõ muốn. Mọi số trung bình tính đều trên các dạng chữ, không theo tần suất từ trong văn bản. Các tiêu chí chọn phương án đếm số dạng chữ trái tiêu chí, nên không phụ thuộc cách tính trung bình này.

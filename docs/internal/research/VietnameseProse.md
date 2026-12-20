@@ -10,7 +10,7 @@ Tài liệu này tìm nguồn cho các thói quen câu tiếng Anh ("văn dịch
 - **Không phải chỗ nào cũng sai như nhau.** Dấu phẩy trong chuỗi liệt kê từ ba mục trở lên ("A, B, và C") là lỗi chắc chắn. Dấu phẩy trước "và" nối hai vị ngữ chung một chủ ngữ cũng là lỗi, như câu "Dấu tự đặt dấu vào đúng chỗ theo chính tả, và dời dấu khi từ dài thêm". Dấu phẩy trước "và" nối hai vế có chủ ngữ riêng thì *Ngữ pháp tiếng Việt* cho phép. D44 vẫn chọn tách hai vế đó thành hai câu (luật 3 ở `docs/CLAUDE.md`).
 - **Thói quen phổ biến thứ hai là bị động thừa.** Ở cùng commit, kiểu câu "X được đặt là…", "Nhật ký đã được chuyển…" có khoảng 335 chỗ trong tài liệu chính. Khoảng 7 trên 10 mẫu bỏ được "được" mà câu vẫn đủ nghĩa. Cơ sở là tiếng Việt thiên về cấu trúc đề–thuyết (Cao Xuân Hạo), nên tân ngữ có thể đứng đầu câu làm đề mà không cần dấu hiệu bị động. Mozilla và Gengo cũng khuyên đổi câu bị động tiếng Anh thành câu chủ động.
 - **Nhiều thói quen trong danh sách ứng viên gần như không có trong repo.** Ngoài câu ví dụ trong tài liệu này và trong `docs/CLAUDE.md`, lần đo ngày 20/12/2026 không thấy "được/bị … bởi", thì chồng ("đã đang"), "tiến hành" hay "bởi vì". Luật vẫn nên ghi các mục này để chúng không xuất hiện về sau.
-- **Ba chỗ chưa có nguồn chính thức.** Đó là "một cách", "của" chồng nhiều tầng và "là một" thừa. Các mục này chỉ dựa trên đối chiếu ngữ pháp, nên được xếp vào mức (c).
+- **Ba chỗ chưa có nguồn chính thức.** Đó là "một cách", "của" chồng nhiều tầng và "là một" thừa. Các mục này chỉ dựa trên đối chiếu ngữ pháp, nên tài liệu xếp chúng vào mức (c).
 
 ## 1. Nguồn đã dùng
 
@@ -23,7 +23,7 @@ Bảng dưới ghi điều mỗi nguồn nói. Các mục ở phần 3 dẫn ngu
 | MOZ | Mozilla, hướng dẫn văn phong tiếng Việt, [mozilla-l10n.github.io](https://mozilla-l10n.github.io/styleguides/vi/) | Cố đổi câu bị động tiếng Anh thành câu chủ động. Tránh viết hoa kiểu Title Case ("Thiết lập hệ thống", không phải "Thiết Lập Hệ Thống"). Cẩn thận với số nhiều: "Settings" là "Thiết lập", không phải "Các thiết lập". |
 | PRO | Proton, "Guidance for Vietnamese", 28/10/2025, [localize.proton.me](https://localize.proton.me/t/guidance-for-vietnamese/3345) | Không đặt dấu phẩy trước "và", "hoặc" khi nối các thành phần liên quan ("người dùng hoặc nhóm", không phải "người dùng, hoặc nhóm"). Tiếng Việt cần ít lặp hơn tiếng Anh, nên bớt đại từ và sở hữu ("danh sách liên hệ" thay cho "danh sách liên hệ của bạn"). Tránh lạm dụng từ tiếng Anh. |
 | GEN | Gengo, hướng dẫn văn phong tiếng Việt, [gengo.com](https://gengo.com/vi/?p=85205), không ghi ngày | Tránh câu bị động: "Không tìm thấy tập tin %s" thay cho "Tập tin %s không được tìm thấy". Tránh dịch từng chữ. Ví dụ liệt kê không có dấu phẩy trước "và" ("văn bản, hình ảnh và chuông đa âm điệu"). |
-| CXH | Nguyễn Văn Hiệp, "Vài nét về lịch sử nghiên cứu cú pháp tiếng Việt: Từ 1990 đến nay", 24/11/2006, [ngonngu.net](https://ngonngu.net/cuphap_lichsu05/156), giới thiệu Cao Xuân Hạo, *Tiếng Việt – Sơ thảo ngữ pháp chức năng*, Quyển 1, 1991 | Cao Xuân Hạo phản đối việc áp khuôn ngữ pháp châu Âu ("Dĩ Âu vi trung") lên câu tiếng Việt. Câu tiếng Việt có cấu trúc đề–thuyết. Ranh giới đề–thuyết được đánh dấu bằng khả năng thêm "thì", "là", "mà". |
+| CXH | Nguyễn Văn Hiệp, "Vài nét về lịch sử nghiên cứu cú pháp tiếng Việt: Từ 1990 đến nay", 24/11/2006, [ngonngu.net](https://ngonngu.net/cuphap_lichsu05/156), giới thiệu Cao Xuân Hạo, *Tiếng Việt – Sơ thảo ngữ pháp chức năng*, Quyển 1, 1991 | Cao Xuân Hạo phản đối việc áp khuôn ngữ pháp châu Âu ("Dĩ Âu vi trung") lên câu tiếng Việt. Câu tiếng Việt có cấu trúc đề–thuyết. Khả năng thêm "thì", "là", "mà" đánh dấu ranh giới đề–thuyết. |
 | CXH2 | Nguyễn Tiến Hải, bài về câu bị động tiếng Việt, 29/05/2011, [blog](https://nguyentienhai.blogspot.com/2011/05/vietnamese-passive-sentences-from.html), nguồn thứ cấp | Bài dẫn Cao Xuân Hạo (2001, "Hai phép cộng và trừ trong ngôn ngữ", *Ngôn ngữ* số 10): tiếng Việt không có dạng bị động. Ông coi "được", "bị" là động từ mang nghĩa riêng chứ không phải dấu hiệu bị động. Tác giả bài viết không đồng ý với quan điểm này. |
 | VNE | Tường Minh, "Lạm dụng tiếng Anh", VnExpress, 18/10/2021, [vnexpress.net](https://vnexpress.net/lam-dung-tieng-anh-4373194.html) | Chêm từ tiếng Anh khi đã có từ Việt thông dụng là lạm dụng. Cụm "đến từ" (ví dụ "Ông A… đến từ trường ĐH Bách khoa") là cấu trúc tiếng Anh, bỏ đi thì câu tự nhiên hơn. Thuật ngữ công nghệ khó dịch thì chêm được. |
 | APL | Apple Style Guide, trang giới thiệu, [support.apple.com](https://support.apple.com/guide/applestyleguide/apsg1eef9171/web) | Văn phong của hướng dẫn này theo quy ước tiếng Anh Mỹ. Với nội dung đã bản địa hoá, người viết tra nguồn riêng của ngôn ngữ đó. Apple không công bố hướng dẫn văn phong tiếng Việt. |
@@ -68,7 +68,7 @@ Mỗi mục ghi lý do, ngoại lệ, cách sửa và một cặp trước/sau l
 
 **A1. Dấu phẩy trong chuỗi liệt kê.** Tiếng Anh Mỹ đặt dấu phẩy trước "and" ở cuối chuỗi (Oxford comma). MS nói rõ tiếng Việt không áp quy tắc này. PRO và GEN cũng không đặt dấu phẩy ở đó. NPTV mục 5.2 nói khi đã có kết từ thì thường lược dấu phẩy. Luật áp cho mọi chuỗi từ ba mục trở lên, kể cả khi mỗi mục là một vế câu ngắn.
 
-- Ngoại lệ: khi một mục trong chuỗi đã chứa "và", bỏ dấu phẩy có thể làm người đọc nhầm ranh giới. Khi đó nên đổi cấu trúc (đặt mục có "và" cuối chuỗi, dùng gạch đầu dòng hoặc tách câu) thay vì giữ dấu phẩy. Cách này dựa trên đối chiếu ngữ pháp, chưa có nguồn riêng.
+- Ngoại lệ: khi một mục trong chuỗi đã chứa "và", bỏ dấu phẩy có thể làm người đọc nhầm ranh giới. Khi đó nên đổi cấu trúc thay vì giữ dấu phẩy, chẳng hạn đặt mục có "và" cuối chuỗi, dùng gạch đầu dòng hoặc tách câu. Cách này dựa trên đối chiếu ngữ pháp, chưa có nguồn riêng.
 - Cách sửa: bỏ dấu phẩy ngay trước "và", "hoặc", "hay" cuối chuỗi.
 - Trước (`docs/Decisions.md`, mục lục, D11): "Khi vị trí lệch, Dấu dựng lại bộ đệm, chứng minh app chậm, hoặc reset."
 - Sau: "Khi vị trí lệch, Dấu dựng lại bộ đệm, chứng minh app chậm hoặc reset."
@@ -90,11 +90,11 @@ Mỗi mục ghi lý do, ngoại lệ, cách sửa và một cặp trước/sau l
 
 **A4. Tiêu đề viết hoa kiểu Title Case.** MS và MOZ cùng nói tiếng Việt chỉ viết hoa chữ đầu và tên riêng. Repo hiện không có tiêu đề nào vi phạm, kể cả chuỗi giao diện tiếng Việt ("Gõ Nhanh" là tên app). Luật này giữ cho tiêu đề mới không chép cách viết hoa của bản tiếng Anh, vì [`docs/internal/Glossary.md`](../Glossary.md) đòi Title Case cho nút và tiêu đề tiếng Anh.
 
-**A5. Thì chồng.** Tiếng Việt chỉ dùng một trong "đã", "đang", "sẽ" và thường bỏ cả ba khi ngữ cảnh đã rõ thời gian (MS mục 4.1.17). Ghép hai từ chỉ thời ("đã đang", "sẽ đã") là dịch máy móc từ thì hoàn thành hay tiếp diễn của tiếng Anh. Repo không có chỗ nào như vậy. Điểm "không ghép" dựa trên đối chiếu ngữ pháp, MS không nói riêng.
+**A5. Thì chồng.** Tiếng Việt chỉ dùng một trong "đã", "đang", "sẽ" và thường bỏ cả ba khi ngữ cảnh đã rõ thời gian (MS mục 4.1.17). Ghép hai từ chỉ thời ("đã đang", "sẽ đã") là dịch máy móc từ thì hoàn thành hay tiếp diễn của tiếng Anh. Repo không có chỗ nào như vậy. Điểm "không ghép" dựa trên đối chiếu ngữ pháp. MS không nói riêng điểm này.
 
 ### Mức (b): sai trong đa số trường hợp, cần đọc cả câu
 
-**B1. Bị động thừa.** Câu tiếng Anh hay dùng bị động khi không cần nêu ai làm. Tiếng Việt thiên về đề–thuyết (CXH), nên đối tượng đứng đầu câu làm đề là đủ: "Nhà này xây năm 1990" là câu tự nhiên, không cần "được". MOZ và GEN khuyên đổi bị động thành chủ động. Ngoài ra, CXH2 dẫn Cao Xuân Hạo coi "được" và "bị" là động từ có nghĩa riêng (được là có lợi, bị là chịu thiệt). Vì vậy dùng "được" cho việc trung tính, nhất là việc bất lợi, nghe như văn dịch. Phần nghĩa lợi, hại này là suy luận từ CXH2, cần kiểm chứng với bản gốc.
+**B1. Bị động thừa.** Câu tiếng Anh hay dùng bị động khi không cần nêu ai làm. Tiếng Việt thiên về đề–thuyết (CXH), nên đối tượng đứng đầu câu làm đề là đủ: "Nhà này xây năm 1990" là câu tự nhiên, không cần "được". MOZ và GEN khuyên đổi bị động thành chủ động. Ngoài ra, CXH2 dẫn Cao Xuân Hạo coi "được" và "bị" là động từ có nghĩa riêng (được là có lợi, bị là chịu thiệt). Vì vậy dùng "được" cho việc trung tính, nhất là việc bất lợi, nghe như văn dịch. Phần nghĩa lợi, hại này là suy luận từ CXH2 và cần kiểm chứng với bản gốc.
 
 - Khi vẫn đúng: "được" mang nghĩa "có thể" ("gõ được", "không đọc được"), "được" chỉ việc có lợi cho chủ ngữ hoặc câu cần nhấn mạnh rằng một việc do người khác làm.
 - Cách sửa: bỏ "được" và để đối tượng làm đề. Khi biết ai làm và việc ai làm là thông tin quan trọng thì viết câu chủ động.
@@ -112,7 +112,7 @@ Mỗi mục ghi lý do, ngoại lệ, cách sửa và một cặp trước/sau l
 - Trước (`docs/internal/Glossary.md`): "Việc bỏ app khỏi danh sách nguồn luôn được viết đủ là "bỏ Dấu khỏi nguồn đầu vào"."
 - Sau: "Khi nói tới bỏ app khỏi danh sách nguồn, luôn viết đủ là "bỏ Dấu khỏi nguồn đầu vào"."
 
-**B3. "Nó", "Điều này", "Điều đó" mở câu.** MS mục 4.1.13 nói chủ ngữ giả "It" của tiếng Anh không dịch thành "Nó". Trong văn viết, câu tiếng Việt thường nhắc lại danh từ kèm "này" thay cho "nó" chỉ vật. "Điều này" mở câu là bản dịch của "This". Nhiều khi chủ ngữ thật của câu là một sự việc cụ thể hơn. Phần về văn viết là đối chiếu ngữ pháp, MS chỉ nói về chủ ngữ giả.
+**B3. "Nó", "Điều này", "Điều đó" mở câu.** MS mục 4.1.13 nói chủ ngữ giả "It" của tiếng Anh không dịch thành "Nó". Trong văn viết, câu tiếng Việt thường nhắc lại danh từ kèm "này" thay cho "nó" chỉ vật. "Điều này" mở câu là bản dịch của "This". Nhiều khi chủ ngữ thật của câu là một sự việc cụ thể hơn. Phần về văn viết là đối chiếu ngữ pháp. MS chỉ nói về chủ ngữ giả.
 
 - Khi vẫn đúng: câu ngắn ngay sau câu có danh từ đó, khi nhắc lại danh từ làm câu nặng hơn.
 - Trước (`docs/internal/Releasing.md`): "Đường quảng bá (`promote-release.sh`) cũng chưa chạy thật. Nó cần một bản beta đã công bố trên GitHub…"
@@ -158,7 +158,7 @@ Mỗi mục ghi lý do, ngoại lệ, cách sửa và một cặp trước/sau l
 
 **C8. "các/những" thừa.** MOZ nói "Settings" là "Thiết lập", không phải "Các thiết lập". Tiêu đề như "Các hướng không chọn" (`docs/internal/research/`) vẫn đọc được, nên chỉ bỏ "các" khi danh từ đã đủ nghĩa số nhiều.
 
-**C9. "của bạn" và đại từ thừa.** PRO nói tiếng Việt cần ít đại từ, sở hữu hơn tiếng Anh. Repo chỉ có vài chỗ, phần lớn trong lời giao việc ("ngữ cảnh của bạn"), nơi đại từ có lý do.
+**C9. "của bạn" và đại từ thừa.** PRO nói tiếng Việt cần ít đại từ và sở hữu hơn tiếng Anh. Repo chỉ có vài chỗ, phần lớn nằm trong lời giao việc ("ngữ cảnh của bạn"), nơi đại từ có lý do.
 
 **C10. "thất bại" trong câu báo lỗi.** MS mục 2.1.3 nói câu báo lỗi viết "Không lưu được hình ảnh" thay cho "Lưu hình ảnh thất bại". Trong văn kỹ thuật, "làm `enable()` thất bại" vẫn đúng nghĩa. Luật này nên áp chủ yếu cho chuỗi giao diện.
 
@@ -168,36 +168,37 @@ Mỗi mục ghi lý do, ngoại lệ, cách sửa và một cặp trước/sau l
 
 ## 4. Số đo theo nhóm tài liệu
 
-Đo ngày 20/12/2026 trên commit `90e7868`, bằng lệnh ở mục "Cách đo lại". Bảng đếm số chỗ khớp, không phải số lỗi. Muốn ước số lỗi thì nhân với tỉ lệ "Đúng" ở phần 2. Nhóm "Các `CLAUDE.md`" gồm mọi file `CLAUDE.md` của repo và `docs/internal/CodeComments.md`. `.claude/` viết bằng tiếng Anh nên không đếm.
+Đo ngày 20/12/2026 bằng lệnh ở mục "Cách đo lại", trên nội dung repo ở commit gần nhất sửa bảng này. Cột `docs/internal/research/` đo sau khi các tài liệu nghiên cứu đã viết lại theo D44. Bảng đếm số chỗ khớp, không phải số lỗi. Muốn ước số lỗi thì nhân với tỉ lệ "Đúng" ở phần 2. Nhóm "Các `CLAUDE.md`" gồm mọi file `CLAUDE.md` của repo và `docs/internal/CodeComments.md`. `.claude/` viết bằng tiếng Anh nên không đếm.
 
 | Mục | Tài liệu chính | `docs/internal/research/` | Canvas | Chuỗi giao diện tiếng Việt | Các `CLAUDE.md` |
 |---|---|---|---|---|---|
-| Mọi dấu phẩy trước "và/hoặc/hay" | 19 | 213 | 6 | 2 | 3 |
-| A1. Chuỗi liệt kê | 0 | 15 | 1 | 0 | 1 |
-| A2. Hai vị ngữ hoặc bổ ngữ | 6 | 33 | 2 | 2 | 2 |
-| A3. "được/bị … bởi" | 0 | 6 | 0 | 0 | 1 |
+| Mọi dấu phẩy trước "và/hoặc/hay" | 19 | 12 | 6 | 2 | 3 |
+| A1. Chuỗi liệt kê | 0 | 2 | 1 | 0 | 1 |
+| A2. Hai vị ngữ hoặc bổ ngữ | 6 | 4 | 2 | 2 | 2 |
+| A3. "được/bị … bởi" | 0 | 5 | 0 | 0 | 1 |
 | A5. Thì chồng | 0 | 9 | 0 | 0 | 0 |
-| B1. "được + V" | 66 | 315 | 13 | 6 | 14 |
-| B2. "việc", "sự" danh hoá | 9 | 42 | 0 | 0 | 7 |
-| B3. "Nó", "Điều này" mở câu | 0 | 18 | 0 | 0 | 0 |
-| B4. Ngoặc dài | 26 | 371 | 0 | 0 | 8 |
-| B5. Nhiều dấu hai chấm | 2 | 63 | 27 | 4 | 0 |
-| B6. "đến từ" | 1 | 11 | 0 | 0 | 0 |
-| C2. "là một" | 10 | 49 | 2 | 0 | 3 |
-| C3. "của" chồng | 10 | 44 | 0 | 0 | 1 |
-| C4. "Với X," mở câu | 14 | 68 | 2 | 1 | 2 |
+| B1. "được + V" | 66 | 245 | 13 | 6 | 14 |
+| B2. "việc", "sự" danh hoá | 9 | 23 | 0 | 0 | 7 |
+| B3. "Nó", "Điều này" mở câu | 0 | 1 | 0 | 0 | 0 |
+| B4. Ngoặc dài | 26 | 229 | 0 | 0 | 8 |
+| B5. Nhiều dấu hai chấm | 2 | 15 | 27 | 4 | 0 |
+| B6. "đến từ" | 1 | 9 | 0 | 0 | 0 |
+| C2. "là một" | 10 | 56 | 2 | 0 | 3 |
+| C3. "của" chồng | 10 | 49 | 0 | 0 | 1 |
+| C4. "Với X," mở câu | 14 | 81 | 2 | 1 | 2 |
 | C5. "sẽ được" | 0 | 5 | 5 | 2 | 0 |
-| C6. "Nếu…," không "thì" | 18 | 82 | 9 | 3 | 2 |
-| C7. Từ tiếng Anh chêm | 20 | 218 | 15 | 0 | 3 |
+| C6. "Nếu…," không "thì" | 18 | 70 | 9 | 3 | 2 |
+| C7. Từ tiếng Anh chêm | 20 | 222 | 15 | 0 | 3 |
 | C11. "trong khi" | 0 | 21 | 0 | 0 | 1 |
-| C12. "một cách", "bởi vì" | 0 | 10 | 1 | 0 | 0 |
+| C12. "một cách", "bởi vì" | 0 | 9 | 1 | 0 | 0 |
 
-Ở `docs/internal/research/`, dấu phẩy trước "và/hoặc/hay" nhiều nhất ở `ChromeStaleAnswerPastEditLimit.md` (33 chỗ khớp) và `MonacoInput.md` (24). Mọi chỗ khớp của A3, A5 và "bởi vì" là câu ví dụ trong tài liệu này và trong `docs/CLAUDE.md`.
+Ở `docs/internal/research/`, 11 trong 12 dấu phẩy trước "và/hoặc/hay" nằm trong câu ví dụ và bảng nguồn của tài liệu này. Chỗ còn lại ở `ChromeStaleAnswerPastEditLimit.md` là dấu phẩy đúng, đặt giữa hai vế của cặp "hoặc … hoặc …". Mọi chỗ khớp của A3, A5 và "bởi vì" là câu ví dụ trong tài liệu này và trong `docs/CLAUDE.md`.
 
 Chỗ khớp không phải lỗi thường thuộc các loại sau:
+
 - Câu ví dụ cố ý minh hoạ lỗi nằm trong tài liệu này và trong `docs/CLAUDE.md`.
-- "Được" mang nghĩa "có thể", "được phép" hay làm tính từ; "việc" mang nghĩa công việc.
-- Ngoặc ghi điều kiện đo (máy, ngày, commit, số lượt) và dấu hai chấm trong nhãn, giờ hay chữ giao diện mà biểu thức không tách được. Canvas có nhiều chỗ khớp B5 vì biểu thức nối các nhãn ngắn sau khi bỏ thẻ HTML.
+- "Được" mang nghĩa "có thể", "được phép" hay làm tính từ, còn "việc" mang nghĩa công việc.
+- Biểu thức không tách được ngoặc ghi điều kiện đo (máy, ngày, commit, số lượt) và dấu hai chấm trong nhãn, giờ hay chữ giao diện. Canvas có nhiều chỗ khớp B5 vì biểu thức nối các nhãn ngắn sau khi bỏ thẻ HTML.
 
 ### Cách đo lại
 
@@ -244,5 +245,5 @@ Tỉ lệ "Đúng" ở phần 2 lấy từ mười mẫu xem tay, hoặc từ to
 
 - Biểu thức tìm chỉ là bộ lọc thô. Mẫu A2 không phân biệt được chủ ngữ mới bắt đầu bằng động từ tồn tại ("và không có lệnh…") với vị ngữ chung chủ ngữ, nên mỗi chỗ cần người đọc. Số "khoảng 290" của C1 là phép trừ, không phải số đếm trực tiếp.
 - Canvas đếm theo dòng sau khi bỏ thẻ, nên một câu trải trên nhiều thẻ có thể bị tách hoặc bị bỏ sót.
-- Mục B1 dựa trên lập luận đề–thuyết của Cao Xuân Hạo qua hai nguồn thứ cấp. Ý "được là có lợi, bị là chịu thiệt" là suy luận, cần kiểm chứng với bản gốc. Chính MS vẫn dùng bị động trong ví dụ tiếng Việt ("Địa chỉ website sẽ được gửi cho Microsoft"), nên B1 không phải luật cấm tuyệt đối.
+- Mục B1 dựa trên lập luận đề–thuyết của Cao Xuân Hạo qua hai nguồn thứ cấp. Ý "được là có lợi, bị là chịu thiệt" là suy luận và cần kiểm chứng với bản gốc. Chính MS vẫn dùng bị động trong ví dụ tiếng Việt ("Địa chỉ website sẽ được gửi cho Microsoft"), nên B1 không phải luật cấm tuyệt đối.
 - Các mục C3, C4, C12 ("một cách") và quy tắc đổi cấu trúc ở ngoại lệ của A1 chưa có nguồn chính thức. Chúng chỉ dựa trên đối chiếu ngữ pháp.
