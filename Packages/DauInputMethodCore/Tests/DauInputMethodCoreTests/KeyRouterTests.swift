@@ -43,10 +43,17 @@ struct KeyRouterTests {
         #expect(route(0x4C, "\u{03}") == .endWord)
     }
 
-    @Test("arrows, Esc, navigation and function keys only reset (D4); those that move the caret say so")
+    @Test("arrows, Esc, navigation and function keys only reset (D4); those that move the caret say so, and a plain ← or → says by how much")
     func navigation() {
-        #expect(route(0x7B, "\u{F702}", [.function, .numericPad]) == .move)
+        #expect(route(0x7B, "\u{F702}", [.function, .numericPad]) == .step(-1))
+        #expect(route(0x7C, "\u{F703}", [.function, .numericPad]) == .step(1))
+        #expect(route(0x7B, "\u{F702}", [.function, .numericPad, .capsLock]) == .step(-1))
+        #expect(route(0x7B, "\u{F702}", [.shift, .function, .numericPad]) == .move)
+        #expect(route(0x7C, "\u{F703}", [.option, .function, .numericPad]) == .move)
         #expect(route(0x7E, "\u{F700}", [.function, .numericPad]) == .move)
+        #expect(route(0x7B, "\u{F702}", [.function, .numericPad]).movesCaret)
+        #expect(route(0x7E, "\u{F700}", [.function, .numericPad]).movesCaret)
+        #expect(!route(0x35, "\u{1B}").movesCaret)
         #expect(route(0x35, "\u{1B}") == .ignore)
         #expect(route(0x75, "\u{F728}", .function) == .ignore)
         #expect(route(0x73, "\u{F729}", .function) == .move)

@@ -123,7 +123,7 @@ final class FakeDocument: InPlaceClient {
         case .endWord:
             insertText(endWordText, replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
             calls.removeLast()
-        case .ignore, .move:
+        case .ignore, .move, .step:
             break
         }
     }
