@@ -7,7 +7,7 @@ Trang này ghi cơ chế chung của nhóm lỗi phím tắt có ⌘ ở Chrome 
 - Ba lỗi có chung một gốc. Chrome chỉ gửi lệnh SelectAll, Undo hay Redo cho trang khi trang đã xử lý xong phím tắt và trả phím về, còn chữ bộ gõ chèn sau phím tắt đi tới trang ngay. Khi trang bận hay phím dồn, các chữ đó tới trang trước lệnh (mục 1).
 - Ba lỗi đó là: ⌘A rồi gõ đè mất phần đầu từ khi trang bận (Compatibility mục 5.2), ⌘Z, ⌘⇧Z rồi gõ sai ở 10 ms, và lần hỏi `selectedRange` thừa khi ⌘ nhả ra ([`Progress.md`](../Progress.md), việc mở 8 và 9).
 - Bộ gõ thấy mỗi sự kiện phím bổ trợ hai lần ở Chrome: lần gốc khi bàn phím gửi và bản sao khi trang trả sự kiện về. Bản sao của lần nhả ⌘ sau phím tắt tới sau lúc Chrome đã gửi lệnh cho trang, nên nó là mốc cho biết chữ chèn từ lúc đó trở đi tới trang sau lệnh (mục 1.3, đã đo).
-- Bản thử chèn cả từ thay vùng chọn bằng một vùng thay cụ thể không đạt (mục 3). Dấu giữ chữ tới bản sao rồi chèn tại con trỏ (mục 4, D11 ý "Bản sao phím bổ trợ"), ở nhánh thử chờ gõ thật.
+- Bản thử chèn cả từ thay vùng chọn bằng một vùng thay cụ thể không đạt (mục 3). Dấu giữ chữ tới bản sao rồi chèn tại con trỏ (mục 4, D11 ý "Bản sao phím bổ trợ"). Đo ngày 20/12/2026, phần đầu từ sau ⌘A không còn mất khi trang bận; từ sai còn lại do giới hạn chậm sau vị trí neo, không do thứ tự ([`Compatibility.md`](../Compatibility.md) mục 5.2).
 - Mã đọc là Chromium nhánh main ngày 20/12/2026 (commit `aa748682`, bản 162.0.8229.0). Bản đo là Chrome 159; chỗ khác nhau giữa hai bản chưa kiểm.
 
 ## 1. Cơ chế
@@ -57,8 +57,7 @@ Bản sao cũng không tới `UnseenShortcut`, nên lần hỏi thừa khi nhả
 
 ## 5. Cần đo
 
-- Gõ thật ở Chrome khi trang bận và lúc rảnh, ở `select-all`, `select-all-mid-word` và `undo-redo`, trên bản có cách giữ chữ: có ô nào chờ hết hạn không, còn lần hỏi thừa khi nhả ⌘ không.
-- TextEdit ở 10 ms (`undo-redo`, `select-all`) và một ca phím tắt ở Safari, WebStorm, Terminal: không bản sao nào được tính, không lần giữ nào.
-- Một ca phím tắt ở VS Code và Cursor: hai app này dựng trên Electron nên có thể gửi bản sao như Chrome (chưa kiểm); khi đó cách giữ chữ chạy ở đó, kể cả ô chỉ giữ từ trước con trỏ của Cursor.
-- Câu trả lời của Chrome ngay lúc bản sao ⌘ nhả sau ⌘A tới đã có vùng chọn mới chưa (để biết lần đọc của D20 có dùng được cho chữ đang giữ không), và bản sao có giữ bit trái phải của cờ không (trường `flags`).
+- Bản sao của sự kiện từ bàn phím thật có giữ bit trái phải của cờ không (trường `flags`). Phím gửi giả của lượt gõ thử không có bit đó, nên lượt đo không trả lời được.
+- Câu trả lời của Chrome ngay lúc bản sao ⌘ nhả sau ⌘A tới đã có vùng chọn mới chưa, để biết lần đọc của D20 có dùng được cho chữ đang giữ không.
+- Cách giữ chữ ở ô chỉ giữ từ trước con trỏ của Cursor: Cursor gửi bản sao như Chrome (đo 20/12/2026), nhưng ô đó chưa có ca phím tắt nào.
 - Bàn phím U.S. ở ca ⌘A khi trang bận, để biết chữ gõ thẳng có mất phần đầu như mục 1.2 suy ra không.
