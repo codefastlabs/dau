@@ -3,11 +3,15 @@ import AppKit
 import Testing
 
 /// The sequences are those of the Debug logs of `regression.sh` in Chrome 159 and TextEdit
-/// (`docs/internal/research/ChromeShortcutOrder.md` section 1.3): each step is the event's
-/// modifiers and what the keyboard held as the input method handled it.
+/// (`docs/internal/research/ChromeShortcutOrder.md` section 1.3): each step is the key, the
+/// event's modifiers, what the keyboard held as the input method handled it, and the time in ms.
 @Suite("ModifierCopies: modifier changes a client sends again, and the copy after a ⌘ shortcut (D11)")
 struct ModifierCopiesTests {
-    private typealias Step = (flags: NSEvent.ModifierFlags, held: NSEvent.ModifierFlags)
+    private static let command: UInt16 = 0x37
+    private static let shift: UInt16 = 0x38
+    private static let rightShift: UInt16 = 0x3C
+
+    private typealias Step = (key: UInt16, flags: NSEvent.ModifierFlags, held: NSEvent.ModifierFlags, ms: Double)
 
     /// Lets `#expect` call the mutating methods.
     private final class Client {
@@ -15,80 +19,155 @@ struct ModifierCopiesTests {
         init() {}
         func changes(_ steps: [Step]) -> [ModifierCopies.Change] {
             var result: [ModifierCopies.Change] = []
-            for step in steps { result.append(copies.changed(to: step.flags, keyboardHolds: step.held)) }
+            for step in steps {
+                result.append(copies.changed(to: step.flags, keyCode: step.key, keyboardHolds: step.held,
+                                             at: step.ms / 1000))
+            }
             return result
         }
         func shortcutKey() -> Bool { copies.shortcutKey() }
         var waits: Bool { copies.waitsForShortcut }
     }
 
-    /// ⇧ for a capital letter, sent again by the page.
-    private static func learned() -> Client {
-        let client = Client()
-        _ = client.changes([(.shift, .shift), ([], []), (.shift, []), ([], [])])
-        return client
-    }
-
     @Test("idle page: each change comes again at once, and the ⌘ release copy ends the wait")
     func idlePage() {
-        let copies = Client()
-        #expect(copies.changes([(.command, .command), (.command, .command)]) == [.keyboard, .copy])
-        #expect(copies.shortcutKey())
-        #expect(copies.changes([([], []), ([], [])]) == [.keyboard, .copyAfterShortcut])
-        #expect(!copies.waits)
+        let c = Client()
+        #expect(c.changes([(Self.command, .command, .command, 2465.5), (Self.command, .command, .command, 2466.2)])
+            == [.keyboard, .copy])
+        #expect(c.shortcutKey())
+        #expect(c.changes([(Self.command, [], [], 2543.0), (Self.command, [], [], 2543.7)])
+            == [.keyboard, .copyAfterShortcut])
+        #expect(!c.waits)
     }
 
-    /// `select-all` with `--busy 900:1000`: "C" and "h" were typed before the page returned ⌘A.
-    @Test("busy page: the copies come after the next keys, and only the ⌘ release after the key ends the wait")
+    /// `select-all` with `--busy 900:1000`: the copies of the capital's ⇧ came 520 ms late, and
+    /// "C" and "h" were typed before the page returned ⌘A.
+    @Test("busy page: late copies teach that the client sends copies, and only the ⌘ release after the key ends the wait")
     func busyPage() {
-        let copies = Self.learned()
-        #expect(copies.changes([(.command, .command)]) == [.keyboard])
-        #expect(copies.shortcutKey())
-        #expect(copies.changes([([], []), (.shift, .shift), ([], [])]) == [.keyboard, .keyboard, .keyboard])
-        #expect(copies.changes([(.command, [])]) == [.copy])
-        #expect(copies.waits)
-        #expect(copies.changes([([], [])]) == [.copyAfterShortcut])
-        #expect(copies.changes([(.shift, []), ([], [])]) == [.copy, .copy])
+        let c = Client()
+        #expect(c.changes([(Self.shift, .shift, .shift, 0), (Self.shift, [], [], 28.6),
+                           (Self.shift, .shift, [], 550.7), (Self.shift, [], [], 551.5)])
+            == [.keyboard, .keyboard, .copy, .copy])
+        #expect(c.changes([(Self.command, .command, .command, 2312.0)]) == [.keyboard])
+        #expect(c.shortcutKey())
+        #expect(c.changes([(Self.command, [], [], 2367.1), (Self.shift, .shift, .shift, 2373.2),
+                           (Self.shift, [], [], 2445.4)]) == [.keyboard, .keyboard, .keyboard])
+        #expect(c.changes([(Self.command, .command, [], 2551.7)]) == [.copy])
+        #expect(c.waits)
+        #expect(c.changes([(Self.command, [], [], 2554.0)]) == [.copyAfterShortcut])
+        #expect(c.changes([(Self.shift, .shift, [], 2554.8), (Self.shift, [], [], 2555.5)]) == [.copy, .copy])
     }
 
     @Test("a ⇧ release copied after the shortcut key but typed before it does not end the wait")
     func copyOfEarlierRelease() {
-        let copies = Self.learned()
-        _ = copies.changes([(.shift, .shift), ([], []), (.command, .command)])
-        #expect(copies.shortcutKey())
-        _ = copies.changes([([], [])])
-        #expect(copies.changes([(.shift, []), ([], []), (.command, [])]) == [.copy, .copy, .copy])
-        #expect(copies.waits)
-        #expect(copies.changes([([], [])]) == [.copyAfterShortcut])
+        let c = Client()
+        _ = c.changes([(Self.shift, .shift, .shift, 0), (Self.shift, .shift, .shift, 1), (Self.shift, [], [], 50),
+                       (Self.shift, [], [], 51), (Self.shift, .shift, .shift, 300), (Self.shift, [], [], 360),
+                       (Self.command, .command, .command, 400)])
+        #expect(c.shortcutKey())
+        _ = c.changes([(Self.command, [], [], 480)])
+        #expect(c.changes([(Self.shift, .shift, [], 700), (Self.shift, [], [], 701), (Self.command, .command, [], 702)])
+            == [.copy, .copy, .copy])
+        #expect(c.waits)
+        #expect(c.changes([(Self.command, [], [], 703)]) == [.copyAfterShortcut])
     }
 
     /// `undo-redo` at 10 ms: the keyboard state lags the events, and ⌘⇧Z follows ⌘Z.
     @Test("⌘Z then ⌘⇧Z at 10 ms: each wait ends at the copy of the ⌘ release after its own key")
     func undoThenRedo() {
-        let copies = Client()
-        #expect(copies.changes([(.command, .command), (.command, .command)]) == [.keyboard, .copy])
-        #expect(copies.shortcutKey())
-        #expect(copies.changes([([], .command), ([], [])]) == [.keyboard, .copyAfterShortcut])
-        #expect(copies.changes([(.command, []), ([.command, .shift], [])]) == [.keyboard, .keyboard])
-        #expect(copies.shortcutKey())
-        #expect(copies.changes([(.command, []), ([.command, .shift], []), (.command, []), ([], [])])
+        let c = Client()
+        #expect(c.changes([(Self.command, .command, .command, 957.0), (Self.command, .command, .command, 958.6)])
+            == [.keyboard, .copy])
+        #expect(c.shortcutKey())
+        #expect(c.changes([(Self.command, [], .command, 965.6), (Self.command, [], [], 970.0)])
+            == [.keyboard, .copyAfterShortcut])
+        #expect(c.changes([(Self.command, .command, [], 972.7), (Self.shift, [.command, .shift], [], 973.3)])
+            == [.keyboard, .keyboard])
+        #expect(c.shortcutKey())
+        #expect(c.changes([(Self.command, .command, [], 975.7), (Self.shift, [.command, .shift], [], 976.3),
+                           (Self.shift, .command, [], 1023.8), (Self.command, [], [], 1024.6)])
             == [.copy, .copy, .keyboard, .keyboard])
-        #expect(copies.changes([(.command, []), ([], [])]) == [.copy, .copyAfterShortcut])
+        #expect(c.changes([(Self.shift, .command, [], 1028.7), (Self.command, [], [], 1029.2)])
+            == [.copy, .copyAfterShortcut])
     }
 
     @Test("TextEdit sends nothing again: no wait")
     func noCopies() {
-        let copies = Client()
-        #expect(copies.changes([(.command, .command), ([], []), (.shift, .shift), ([], [])])
+        let c = Client()
+        #expect(c.changes([(Self.command, .command, .command, 0), (Self.command, [], [], 80),
+                           (Self.shift, .shift, .shift, 200), (Self.shift, [], [], 260)])
             == [.keyboard, .keyboard, .keyboard, .keyboard])
-        #expect(!copies.copies.sendsCopies)
-        #expect(!copies.shortcutKey())
+        #expect(!c.copies.sendsCopies)
+        #expect(!c.shortcutKey())
+    }
+
+    /// The 10 ms `undo-redo` sequence with Chrome's copies taken out, as TextEdit sends it, with
+    /// the keyboard state a change late: every change is the keyboard's.
+    @Test("TextEdit at 10 ms with the keyboard state lagging: nothing is a copy")
+    func laggingKeyboardState() {
+        let c = Client()
+        #expect(c.changes([(Self.command, .command, .command, 957.0), (Self.command, [], .command, 965.6),
+                           (Self.command, .command, [], 972.7), (Self.shift, [.command, .shift], [], 973.3),
+                           (Self.shift, .command, [], 1023.8), (Self.command, [], [], 1024.6),
+                           (Self.command, .command, [], 1031.0), (Self.command, [], .command, 1038.0)])
+            == Array(repeating: .keyboard, count: 8))
+        #expect(!c.copies.sendsCopies)
+    }
+
+    @Test("the other ⇧ pressed while one is held is the keyboard's, even after an earlier press of it")
+    func bothShiftKeys() {
+        let c = Client()
+        #expect(c.changes([(Self.rightShift, .shift, .shift, 0), (Self.rightShift, [], [], 80),
+                           (Self.shift, .shift, .shift, 500), (Self.rightShift, .shift, .shift, 520)])
+            == Array(repeating: .keyboard, count: 4))
+        #expect(!c.copies.sendsCopies)
     }
 
     @Test("a client that sends copies, seen first at the shortcut key: no wait for that shortcut")
     func notLearnedYet() {
-        let copies = Client()
-        _ = copies.changes([(.command, .command)])
-        #expect(!copies.shortcutKey())
+        let c = Client()
+        _ = c.changes([(Self.command, .command, .command, 0)])
+        #expect(!c.shortcutKey())
+    }
+
+    @Test("a lost copy: the next copies still match, and the wait still ends")
+    func lostCopy() {
+        let c = Client()
+        _ = c.changes([(Self.shift, .shift, .shift, 0), (Self.shift, .shift, .shift, 1), (Self.shift, [], [], 60),
+                       (Self.command, .command, .command, 500)])
+        #expect(c.shortcutKey())
+        _ = c.changes([(Self.command, [], [], 580)])
+        #expect(c.changes([(Self.command, .command, [], 800), (Self.command, [], [], 801)]) == [.copy, .copyAfterShortcut])
+    }
+
+    @Test("after a wait runs out, keys are held again only once a ⌘ change came again")
+    func waitRanOut() {
+        let c = Client()
+        _ = c.changes([(Self.shift, .shift, .shift, 0), (Self.shift, .shift, .shift, 1)])
+        #expect(c.shortcutKey())
+        c.copies.waitRanOut()
+        _ = c.changes([(Self.shift, [], [], 100), (Self.shift, [], [], 101)])
+        #expect(!c.shortcutKey())
+        _ = c.changes([(Self.command, .command, .command, 200), (Self.command, .command, .command, 201)])
+        #expect(c.shortcutKey())
+    }
+
+    @Test("copies still to come after a deactivation are the keyboard's")
+    func deactivation() {
+        let c = Client()
+        _ = c.changes([(Self.shift, .shift, .shift, 0), (Self.shift, .shift, .shift, 1), (Self.command, .command, .command, 10)])
+        c.copies.deactivate()
+        #expect(c.changes([(Self.command, .command, [], 20)]) == [.keyboard])
+    }
+
+    @Test("a lost copy of a ⌘ release: the ⌘ release copy after the shortcut key still ends the wait")
+    func lostCommandCopy() {
+        let c = Client()
+        _ = c.changes([(Self.shift, .shift, .shift, 0), (Self.shift, .shift, .shift, 1),
+                       (Self.command, .command, .command, 100), (Self.command, .command, .command, 101),
+                       (Self.command, [], [], 200), (Self.command, .command, .command, 400)])
+        #expect(c.shortcutKey())
+        _ = c.changes([(Self.command, [], [], 480)])
+        #expect(c.changes([(Self.command, .command, [], 700), (Self.command, [], [], 701)]) == [.copy, .copyAfterShortcut])
     }
 }

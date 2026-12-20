@@ -72,17 +72,33 @@ final class DauInputController: IMKInputController {
     override func recognizedEvents(_ sender: Any!) -> Int {
         // Mouse downs reach `handle` so a click resets the word (D4, D11). The click itself
         // always goes to the app (handle returns false). Modifier changes show a ⌘ shortcut
-        // the app ran without sending the key here (`UnseenShortcut`).
+        // the app ran without sending the key here (`UnseenShortcut`), and the copies a client
+        // sends again tell when it ran one it did send (`ModifierCopies`).
         let mask: NSEvent.EventTypeMask = [.keyDown, .flagsChanged, .leftMouseDown, .rightMouseDown, .otherMouseDown]
         return Int(truncatingIfNeeded: mask.rawValue)
     }
 
     override func handle(_ event: NSEvent!, client sender: Any!) -> Bool {
         var keySeq: UInt64?
-        guard let consumed = reentry.key({ handleOutsideReentry(event, client: sender, keySeq: &keySeq) }) else {
+        // `ModifierCopies` sees every modifier change, during a client call too, or the copies
+        // after it would be taken for the keyboard's.
+        let change = event?.type == .flagsChanged ? modifierChange(event) : nil
+        guard let consumed = reentry.key({
+            handleOutsideReentry(event, change: change, client: sender, keySeq: &keySeq)
+        }) else {
             // A modifier change is not a key: the word goes on (`UnseenShortcut` misses at
             // most one ⌘ going up).
-            if event?.type == .flagsChanged { return false }
+            if event?.type == .flagsChanged {
+                if change == .copyAfterShortcut { reentry.run { [weak self] in self?.typeHeldKeys(client: sender) } }
+                return false
+            }
+            // A character held after a shortcut stays behind the held ones.
+            if heldKeys != nil, let event, event.type == .keyDown,
+               case .character(let key) = KeyRouter.route(keyCode: event.keyCode, modifiers: event.modifierFlags,
+                                                          characters: event.characters) {
+                heldKeys?.append(key)
+                return true
+            }
             // D18: a key sent from inside a client call while the engine is borrowed goes to
             // the app untouched, and the word ends once the running body is done.
             reentry.run { [weak self] in _ = self?.resetComposition(client: sender) }
@@ -95,7 +111,8 @@ final class DauInputController: IMKInputController {
     }
 
     /// `keySeq`: set to the perf log's `seq` when this call stored a key record (Debug).
-    private func handleOutsideReentry(_ event: NSEvent?, client sender: Any?, keySeq: inout UInt64?) -> Bool {
+    private func handleOutsideReentry(_ event: NSEvent?, change: ModifierCopies.Change?, client sender: Any?,
+                                      keySeq: inout UInt64?) -> Bool {
         let start = PerfLog.now()
         let signpost = PerfLog.signposter.beginInterval("handle")
         defer { PerfLog.signposter.endInterval("handle", signpost) }
@@ -109,7 +126,7 @@ final class DauInputController: IMKInputController {
             // D11 "Sau phím tắt", in-place mode only: in underline mode the word is marked
             // text the app holds (D13), with no caret to check. The modifier change always
             // goes to the app. A copy the client sends again is not a key of the typist.
-            let change = modifierCopies.changed(to: event.modifierFlags, keyboardHolds: Self.keyboardModifiers())
+            let change = change ?? .keyboard
             let unseen = change == .keyboard && unseenShortcut.modifiersChanged(event.modifierFlags)
             #if DEBUG
             captureModifiers(event, change: change, unseen: unseen)
@@ -174,9 +191,13 @@ final class DauInputController: IMKInputController {
         return result.consumed
     }
 
-    /// The modifiers the keyboard holds (HID system state).
-    private static func keyboardModifiers() -> NSEvent.ModifierFlags {
-        NSEvent.ModifierFlags(rawValue: UInt(CGEventSource.flagsState(.hidSystemState).rawValue))
+    /// What a modifier change is (`ModifierCopies`), told from what the keyboard holds (HID
+    /// system state).
+    private func modifierChange(_ event: NSEvent?) -> ModifierCopies.Change? {
+        guard let event else { return nil }
+        let held = NSEvent.ModifierFlags(rawValue: UInt(CGEventSource.flagsState(.hidSystemState).rawValue))
+        return modifierCopies.changed(to: event.modifierFlags, keyCode: event.keyCode, keyboardHolds: held,
+                                      at: ProcessInfo.processInfo.systemUptime)
     }
 
     /// Holds the characters typed next until the app runs the shortcut, or for
@@ -192,24 +213,25 @@ final class DauInputController: IMKInputController {
         }
     }
 
-    /// The copy did not come: the client is taken as one that sends none until it sends one again.
+    /// The copy did not come (`ModifierCopies.waitRanOut`).
     private func holdRanOut(_ hold: UInt64) {
         outsideKey { [self] in
             guard hold == holdNumber, heldKeys != nil else { return }
             perf.note("shortcut-wait-ran-out", app: clientApp)
-            modifierCopies = ModifierCopies()
             typeHeldKeys(client: client())
+            modifierCopies.waitRanOut()
         }
     }
 
-    /// Ends the hold and types the held characters (`InPlaceComposer.typeHeld`).
+    /// Ends the hold and types the held characters (`InPlaceComposer.typeHeld`), into `sender`
+    /// or else the session's client (D18).
     private func typeHeldKeys(client sender: Any?) {
         guard let keys = heldKeys else { return }
         heldKeys = nil
         modifierCopies.stopWaiting()
-        guard !keys.isEmpty, let client = sender as? IMKTextInput else { return }
+        guard !keys.isEmpty, let target = (sender as? IMKTextInput) ?? client() else { return }
         let start = PerfLog.now()
-        let timed = TimedClient(client)
+        let timed = TimedClient(target)
         let outcome = inPlace.typeHeld(keys, engine: &engine, client: timed)
         var result = KeyResult(consumed: outcome.consumed, kind: outcome.kind)
         result.calls = timed.calls
@@ -282,6 +304,7 @@ final class DauInputController: IMKInputController {
     /// else to `client`.
     @discardableResult
     private func resetComposition(client: Any? = nil) -> Bool {
+        typeHeldKeys(client: client)
         inPlace.reset(engine: &engine)
         guard composer.isComposing else {
             composer.abandon(engine: &engine) // resets the engine; no text to keep
@@ -303,7 +326,10 @@ final class DauInputController: IMKInputController {
         let id = ObjectIdentifier(sender as AnyObject)
         if clientID != id {
             if clientID != nil {
-                // The marked word (if any) is committed to the old client.
+                // The marked word (if any) is committed to the old client; characters held for
+                // it have no client to go to.
+                heldKeys = nil
+                modifierCopies.stopWaiting()
                 resetComposition()
                 perf.note("client-changed", app: clientApp)
             }
@@ -366,9 +392,9 @@ final class DauInputController: IMKInputController {
 
     override func deactivateServer(_ sender: Any!) {
         outsideKey { [self] in
-            typeHeldKeys(client: sender)
             _ = resetComposition(client: sender)
             unseenShortcut.reset()
+            modifierCopies.deactivate()
             perf.note("deactivate", app: clientApp)
             #if DEBUG
             perf.drain(.deactivate)
