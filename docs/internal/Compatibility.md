@@ -211,6 +211,13 @@ Số của từng lượt nằm ở nhật ký D42 ([`LogM6.md`](history/LogM6.m
 - Ở Chrome và VS Code, Telex của Apple ra "Hôm nay trời đẹpChúc mừng" ở 30 và 10 ms: ⌘A không có tác dụng với nó.
 - Một lượt chỉ có ở `ba63c5e` gõ câu "Ddiaj chir address ⌫⌫⌫⌫⌫⌫⌫e⌫ddress nayf " vào TextEdit bằng `run.sh`: đúng ở 80 ms và ở 10 ms.
 
+**⌘A giữa từ và ⌘ không tới bộ gõ, ngày 20/12/2026.** `regression.sh --cases select-all,select-all-mid-word,undo-redo,undo-type,undo-type-run` trên máy M3 Max, macOS 27.2.1, Chrome 159.0.8154.112, chế độ Telex, bản Release `7429492`, một lượt ở mỗi nhịp 80 ± 30, 30 và 10 ms (hai nhịp sau `--jitter 0 --word-pause 0`), ở TextEdit, Notes, Safari, Chrome và VS Code (tệp): 49 ô đạt, 5 ô sai trong 54 ô.
+
+- `select-all-mid-word` ("Banj thaatj gioi{⌘A}Chucs muwngf ") đúng 15/15 ô. Bản Debug cùng mã ghi ở TextEdit, lúc ⌘ nhả ra, đúng một lần hỏi `selectedRange` rồi reset (D11, ý "Sau phím tắt"), nên `flagsChanged` tới bộ gõ ở TextEdit.
+- Notes sai `undo-redo` 3/3 ("Hôm nay trời đ quá"), là cách Notes làm lại chữ đã ghi ở mục 6.
+- Chrome ở 10 ms sai `select-all` ("húc mừng") và `undo-redo` ("Hôm nay trời đẹpáqua"). Bản Debug `e27efff` (cùng mã ứng dụng) chạy lại mỗi ca ba lượt ở 10 ms: `select-all` sai 1/3, `undo-redo` sai 3/3 ("Hôm nay trời đ áua"). Cả hai đi theo đường đã có trước lần hỏi khi nhả ⌘: ở `select-all`, lần đọc của D20 ở chữ "C" nhận câu trả lời trước khi Chrome áp ⌘A; ở `undo-redo`, ⌘⇧Z không trả lại "đẹp" và phép chứng minh app chậm ở phím "s" thay sai chỗ. Nguyên nhân gốc của hai ca chưa rõ.
+- Ở Chrome, phím ⌘Z tới bộ gõ trước sự kiện nhấn ⌘, và sự kiện nhả ⌘ tới sau cả dấu cách gõ tiếp. `UnseenShortcut` vì vậy chỉ tính phím hay cú bấm kèm ⌘ (`9f17e01`).
+
 Khi trang bận (`--busy 300:1000`), các lỗi của Safari và Chrome ghi ở mục 5.1 và 5.2.
 
 ### 5.1 Safari
