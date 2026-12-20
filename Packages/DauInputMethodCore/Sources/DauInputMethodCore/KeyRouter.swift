@@ -10,6 +10,10 @@ public enum KeyRoute: Equatable {
     /// Page Up, Page Down, with any modifier. The next key may wait for the app to apply
     /// it (N3 "Ngoại lệ sau phím di chuyển chưa áp").
     case move
+    /// As `move`, for ← (-1) or → (+1) with no ⇧, ⌘, ⌃ or ⌥: with nothing selected the caret
+    /// moves one character, so a run of these keys has a known end (N3 "Ngoại lệ sau phím di
+    /// chuyển chưa áp").
+    case step(Int)
     /// Delete key: `VietEngine.backspace()` (D32). 0x7F is never fed to `handle`.
     case backspace
     /// Return, Tab, keypad Enter: `VietEngine.endWord()`, then the app handles the key
@@ -17,6 +21,14 @@ public enum KeyRoute: Equatable {
     case endWord
     /// A character produced by the keyboard layout: `VietEngine.handle(_:)`.
     case character(Unicode.Scalar)
+
+    /// The key moves the caret or the selection (`move`, `step`).
+    public var movesCaret: Bool {
+        switch self {
+        case .move, .step: true
+        default: false
+        }
+    }
 }
 
 public enum KeyRouter {
@@ -43,8 +55,12 @@ public enum KeyRouter {
     ///   - characters: `NSEvent.characters`, read only for key-down events (it throws for
     ///     other event types). nil or empty for dead keys.
     public static func route(keyCode: UInt16, modifiers: NSEvent.ModifierFlags, characters: String?) -> KeyRoute {
+        let selectsOrJumps: NSEvent.ModifierFlags = shortcutModifiers.union(.shift)
         switch keyCode {
-        case keyHome, keyEnd, keyPageUp, keyPageDown, keyLeft, keyRight, keyDown, keyUp:
+        case keyLeft, keyRight:
+            guard modifiers.intersection(selectsOrJumps).isEmpty else { return .move }
+            return .step(keyCode == keyLeft ? -1 : 1)
+        case keyHome, keyEnd, keyPageUp, keyPageDown, keyDown, keyUp:
             return .move
         default:
             break

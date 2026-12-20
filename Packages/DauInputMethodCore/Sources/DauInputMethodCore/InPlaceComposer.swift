@@ -84,8 +84,11 @@ public struct InPlaceComposer {
     private var caretBeforeLastDeletion: Int?
     /// The previous key overtyped a selection and went to the app (`passOverSelection`).
     private var overtypeNotApplied: KeyNotApplied?
-    /// The previous key moved the caret or the selection and went to the app (`KeyRoute.move`).
+    /// The previous key moved the caret or the selection and went to the app
+    /// (`KeyRoute.movesCaret`): the run of such keys it ends.
     private var moveNotApplied: KeyNotApplied?
+    /// `moveNotApplied` when this key began: a move key adds itself to that run.
+    private var keyMoveRun: KeyNotApplied?
     /// A shortcut went to the app and no answer anchored the caret since (`prepareToTypeAtCaret`).
     private var shortcutSinceAnswer = false
     /// The units Dấu typed at the caret since the app's last `selectedRange` answer, with no
@@ -104,9 +107,39 @@ public struct InPlaceComposer {
 
     /// A key that went to the app: the app's answer while it still holds the key, and once
     /// it has applied it (nil: any other answer, where the key's effect is the app's).
+    ///
+    /// For a run of move keys, `pending` is the caret before the first one. WebKit sends the
+    /// page one key at a time, so an answer may show only the first keys of the run
+    /// (`docs/internal/research/LateAnswerFixes.md` 5.1).
     struct KeyNotApplied {
         var pending: NSRange
         var applied: NSRange?
+        /// Move keys in the run; 0 for a ⌫ or a key over a selection.
+        var moves = 0
+        /// The sum of the run's steps when every key is a `KeyRoute.step`, else nil.
+        var steps: Int?
+
+        /// The run of move keys `self` ends, followed by `route`; a key with no run starts one
+        /// at `caret`, or none when the caret is not followed.
+        static func run(_ run: KeyNotApplied?, then route: KeyRoute, caret: Int?) -> KeyNotApplied? {
+            var step: Int?
+            if case .step(let s) = route { step = s }
+            guard var next = run ?? caret.map({ KeyNotApplied(pending: NSRange(location: $0, length: 0), steps: 0) })
+            else { return nil }
+            next.moves += 1
+            next.steps = next.steps.flatMap { sum in step.map { sum + $0 } }
+            next.applied = next.steps.map { NSRange(location: next.pending.location + $0, length: 0) }
+            return next
+        }
+
+        /// The app has applied the keys: for a ⌫, a key over a selection or one move key, any
+        /// answer other than `pending`; for a run of steps, the caret at the run's end; for
+        /// another run, an answer that changed once per key (`changes`, counted by the caller).
+        func isApplied(_ answer: NSRange, changes: Int) -> Bool {
+            guard moves > 1 else { return answer != pending }
+            if let applied { return answer == applied }
+            return changes >= moves
+        }
     }
 
     /// What waiting for a ⌫ did on this key (Debug perf log, tests).
@@ -587,11 +620,12 @@ public struct InPlaceComposer {
             reset(engine: &engine)
             shortcutSinceAnswer = true
             return Outcome(kind: .reset)
-        case .move:
-            // D4, as `ignore`. The app may apply the key after this composer's next call.
+        case .move, .step:
+            // D4, as `ignore`. The app may apply the key, and those before it in the run,
+            // after this composer's next call.
             let caret = tracker.followed.caret
             reset(engine: &engine)
-            moveNotApplied = caret.map { KeyNotApplied(pending: NSRange(location: $0, length: 0), applied: nil) }
+            moveNotApplied = KeyNotApplied.run(keyMoveRun, then: route, caret: caret)
             return Outcome(kind: .reset)
         case .backspace:
             if !engine.isComposing, var remembered = lastRestoredDouble {
@@ -652,6 +686,7 @@ public struct InPlaceComposer {
         if answersStillWhileWaiting { armedBackspaceWait = nil }
         caretBeforeLastDeletion = nil
         overtypeNotApplied = nil
+        keyMoveRun = moveNotApplied
         moveNotApplied = nil
     }
 
@@ -1717,20 +1752,25 @@ public struct InPlaceComposer {
         guard let wait = armedBackspaceWait else { return answer }
         armedBackspaceWait = nil
         let pending = wait.pending
-        guard answer == pending else { return answer }
+        var changes = answer == pending ? 0 : 1
+        // A run may answer with only its first keys applied; any other key, with the key applied.
+        guard !wait.isApplied(answer, changes: changes), wait.moves > 1 || answer == pending else { return answer }
         // The limit counts the time of the asks too, from the client's clock.
         let start = client.waitClock
         var asks = 0
         while client.waitClock - start < Self.backspaceWaitLimit {
             client.pause(Self.backspaceWaitStep)
             asks += 1
+            let previous = answer
             answer = currentAnswer(of: client)
-            if answer != pending { break }
+            if answer != previous { changes += 1 }
+            if wait.isApplied(answer, changes: changes) { break }
         }
-        keyWait = BackspaceWait(asks: asks, waited: client.waitClock - start,
-                                applied: wait.applied.map { answer == $0 } ?? (answer != pending))
+        let applied = wait.moves > 0 ? wait.isApplied(answer, changes: changes)
+            : wait.applied.map { answer == $0 } ?? (answer != pending)
+        keyWait = BackspaceWait(asks: asks, waited: client.waitClock - start, applied: applied)
         // Only a key known to change the answer tells: a move key may leave the caret where it was.
-        if answer == pending, wait.applied != nil { answersStillWhileWaiting = true }
+        if answer == pending, wait.applied != nil, wait.moves == 0 { answersStillWhileWaiting = true }
         return answer
     }
 

@@ -212,7 +212,7 @@ Khi trang bận (`--busy 300:1000`), các lỗi của Safari và Chrome ghi ở 
 
 ### 5.1 Safari
 
-Safari gõ đúng khi trang rảnh, ở mọi nhịp từ 30 ms xuống 1 ms (Safari 27.2) và ở mọi ca của bộ hồi quy (Safari 27.3; đầu mục 5). Khi trang bận, Safari gõ đúng ở nhịp người gõ nhanh, ở 10 ms và ở ca ⌫ rồi phím dấu. Còn một lỗi của Dấu chưa sửa: khi trang bận, ca mũi tên rồi thêm dấu sai ở phần lớn lượt (đoạn "Bộ hồi quy khi trang bận"). Ngay sau khi Safari mở, hai phím đầu có thể tới trang ngược thứ tự, nhưng Telex của Apple cũng gặp ca này. Gạch chân đúng. Safari không có nhãn "Đề xuất".
+Safari gõ đúng khi trang rảnh, ở mọi nhịp từ 30 ms xuống 1 ms (Safari 27.2) và ở mọi ca của bộ hồi quy (Safari 27.3; đầu mục 5). Khi trang bận, Safari gõ đúng ở nhịp người gõ nhanh, ở 10 ms và ở ca ⌫ rồi phím dấu. Khi trang bận, ca mũi tên rồi thêm dấu sai ở phần lớn lượt với bản chưa chờ cả loạt phím di chuyển; bản chờ cả loạt chưa đo trên app thật (đoạn "Bộ hồi quy khi trang bận"). Ngay sau khi Safari mở, hai phím đầu có thể tới trang ngược thứ tự, nhưng Telex của Apple cũng gặp ca này. Gạch chân đúng. Safari không có nhãn "Đề xuất".
 
 WebKit giữ các phím đi thẳng trong hàng, còn lần thay của bộ gõ tới trang trước các phím đó; vì vậy Dấu tự chèn ký tự (N3). Cơ chế và các hướng đã xét nằm ở [`LateAnswerFixes.md`](research/LateAnswerFixes.md) mục 5. Lý do Dấu tự chèn cho mọi app, để ⌫ đi thẳng và chờ ⌫ chưa áp nằm ở N3 (ý 2 và đoạn "Vì sao Dấu tự chèn ký tự").
 
@@ -247,7 +247,7 @@ Khi trang bận, ⌫ rồi phím dấu gõ đúng ở Safari. Theo D32 (Backspac
 #### Bộ hồi quy khi trang bận
 
 - Ngày 13/12/2026, bộ hồi quy chạy khi trang bận trên máy M3 Max, macOS 27.2.1, Safari 27.2 (`regression.sh --all --busy 300:1000`, 80 ± 30 ms). Với một lượt mỗi ô, bản Release `5c52b8b` đúng 11/11 ca. Với ba lượt mỗi ô cùng ngày, hai ca có lượt sai, ghi ở hai ý dưới.
-- Ca `arrow-edit` (`Tooi yeeu Ha Nooij←←←←f`) sai 3/3 lượt ở bản Release `5c52b8b` và 2/3 lượt ở bản Debug có neo sau phím tắt. Chữ ra là "Tôi yêu Haf Nội" hay "Tôi yêu Ha Nồi". Khi trang rảnh, ca này đúng. Đo lại ngày 20/12/2026 trên máy M3 Max, macOS 27.3, Safari 27.3, với bản Debug của `ac5f876` (`regression.sh --cases arrow-edit --apps safari --busy 300:1000 --runs 3`): lỗi vẫn còn, sai 2/3 lượt ("Tôi yêu Haf Nội", "Tôi yêu Ha Nồi"), còn ô trang rảnh cùng lúc đúng 1/1. Log của bản Debug cho thấy sau bốn phím ← liền nhau, Dấu không còn vị trí để chờ (N3, ý "Ngoại lệ sau phím di chuyển chưa áp"). Câu trả lời ở `f` khi đó có lúc là vị trí trước các phím ←, nên dấu rơi vào "Nội". Có lúc lần đọc của D20 không cho từ để thêm dấu. Lỗi này là của Dấu và chưa sửa.
+- Ca `arrow-edit` (`Tooi yeeu Ha Nooij←←←←f`) sai 3/3 lượt ở bản Release `5c52b8b` và 2/3 lượt ở bản Debug có neo sau phím tắt. Chữ ra là "Tôi yêu Haf Nội" hay "Tôi yêu Ha Nồi". Khi trang rảnh, ca này đúng. Đo lại ngày 20/12/2026 trên máy M3 Max, macOS 27.3, Safari 27.3, với bản Debug của `ac5f876` (`regression.sh --cases arrow-edit --apps safari --busy 300:1000 --runs 3`): lỗi vẫn còn, sai 2/3 lượt ("Tôi yêu Haf Nội", "Tôi yêu Ha Nồi"), còn ô trang rảnh cùng lúc đúng 1/1. Log của bản Debug cho thấy phím `f` không chờ và câu trả lời đầu của nó chỉ có các phím ← đã tới trang trước lúc trang bị chặn: 13 ở lượt ra "Ha Nồi" (dấu rơi vào "Nội"), 12 ở lượt ra "Haf Nội" (lần đọc của D20 cho "N", nên "f" bị chèn nguyên), 10 ở lượt đúng. Hàng phím của WebKit gửi trang mỗi lần một phím, còn bản đó chỉ chờ sau đúng một phím di chuyển. Lỗi này là của Dấu. Bản sửa chờ tới khi app áp cả loạt (N3, ý "Ngoại lệ sau phím di chuyển chưa áp") chưa đo trên app thật.
 - Ca `undo-type` (`Hoom nay ddepj{cmd+z} quas `) có lượt ra "Hôm nay  quá ", vì ⌘Z của Safari khi trang bận xoá cả "đẹp" thay vì chỉ phần vừa thay. Ở mọi lượt, Dấu thay đúng vị trí Safari trả. Neo sau phím tắt không đổi tần suất: trong 15 cặp lượt xen kẽ, bản Debug `cb9ad63` ra như vậy 3 lần, còn bản Debug có neo ra 4 lần.
 
 ### 5.2 Chrome, Edge, Firefox, Brave, Vivaldi, Zen
@@ -581,7 +581,7 @@ Mục này là danh sách duy nhất các việc còn mở của trang. Lỗi c�
 
 Lỗi của Dấu trong M11:
 
-- Ở Safari khi trang bận, ca mũi tên rồi thêm dấu (`arrow-edit`) sai (mục 5.1).
+- Ở Safari khi trang bận, ca mũi tên rồi thêm dấu (`arrow-edit`) sai với bản chưa chờ cả loạt phím di chuyển; bản sửa chưa đo (mục 5.1).
 - Ở Chrome 10 ms, ⌘Z, ⌘⇧Z rồi gõ (`undo-redo`) sai ở mọi lượt đã đo từ `9faad69` (mục 5, đoạn "⌘A giữa từ và ⌘ không tới bộ gõ").
 - Ở Chrome, lần hỏi khi ⌘ nhả ra (D11, ý "Sau phím tắt") còn chạy sau phím tắt mà bộ gõ đã thấy, vì Chrome đưa lại chuỗi sự kiện bổ trợ của phím tắt sau các phím gõ tiếp (cùng đoạn).
 - Ở Chrome 1 ms khi trang rảnh, bản Release có lượt thay nhầm chữ ở đầu câu (mục 5.2; [`ChromeStaleAnswerPastEditLimit.md`](research/ChromeStaleAnswerPastEditLimit.md) mục 17).
