@@ -2,9 +2,10 @@
 
 Trang này xét một câu hỏi về bộ hồi quy gõ trên app thật (`scripts/selftest/typing/regression.sh`). Mỗi ô hiện mở một cửa sổ, tab hay tài liệu mới rồi đóng nó. Câu hỏi là cách đó bắt được lỗi nào mà gõ nhiều ca vào một cửa sổ sống lâu không bắt được và ngược lại, cùng với giá bao nhiêu thời gian chiếm màn hình. Người phát triển Dấu đọc trang này trước khi đổi cách `regression.sh` và `run.sh` mở, gõ và đóng ô, hay trước khi chạy lại phép thử ở mục 4.
 
-## Hiện trạng (18/12/2026)
+## Hiện trạng (20/12/2026)
 
 - **Giữ cách A (mỗi ô một cửa sổ) cho `regression.sh`.** Phép thử ở mục 4 chạy ngày 18/12/2026 trên máy M1 Pro, macOS 27.2.1, Chrome 159, VS Code 1.149 và TextEdit. Cách B (một cửa sổ cho mọi ca) tiết kiệm 52–61% thời gian nhưng không bắt được M1, lỗi loại a mà A bắt được ở 3/3 lượt. Cách D (⌘A ⌫ và đọc lại sau mỗi ca) giữ chỗ đầu tài liệu, nhưng theo ước tính từ số đo của B nó chỉ tiết kiệm khoảng 37–49%, dưới ngưỡng một nửa. Cách D chưa dựng nên con số này là suy luận (mục 4.1).
+- **Từ 20/12/2026, phần không phải gõ của mỗi ô nhỏ hơn mục 1.1.** `run.sh` đọc log của bộ gõ từ một `log stream` mở cho cả lượt chạy, không gọi `log show` ở pha 9 nữa. Bốn ca gõ trong từ (`continuous`, `change-mark`, `delete`, `add-mark-later`) gộp thành ca `word-edits`. Ca này mở đầu bằng các từ của `delete`, nên từ "Chucs" bắt được M1 vẫn nằm ở đầu tài liệu mới. Số đo sau thay đổi nằm ở [`LogM11.md`](../history/LogM11.md) ngày 20/12.
 - **Thời gian đo được.** Với 13 ca ở nhịp 80 ± 30 ms, cách A mất 139 giây ở Chrome, 181 giây ở VS Code và 145 giây ở TextEdit. Phần gõ trong đó chỉ 52–53 giây, nên phần không phải gõ của A là 6,7–9,9 giây mỗi ô. Cách B mất 67–71 giây, cách C 88–90 giây (mục 4.4).
 - **Bản đột biến nào bị bắt ở đâu.** M3 (loại c, đối chứng dương) bị bắt ở cả A và B, ở cả ba app, với cùng chữ sai. M1 (loại a, phím dồn 10 ms ở VS Code) chỉ lộ ra ở A, luôn ở từ đầu của ca `delete`. M2 (loại b) không bị bắt ở cách nào: các ca hiện có không tạo ra lần đọc hỏng nào, nên muốn kiểm loại b thì cần ca riêng (mục 4.1).
 - **Cách B và C có ô sai trên bản `main` mà A không có** (mục 4.1). Ở VS Code 10 ms, cách B sai ca `select-word` ở 2/6 lượt (cả bản M1 lẫn `main`), còn A đúng 6/6 và Telex của Apple ở cách B đúng 3/3. Ở VS Code 80 ms, cách C mất một lần xuống dòng ở ca `return` (1/1). Nguyên nhân của hai ô này chưa rõ.

@@ -28,7 +28,17 @@
 #   --out DIR         evidence folder (default build/regression/<YYYYmmdd-HHMMSS>): environment.txt,
 #                     cells.tsv (start time and exit status of every cell) and, per cell,
 #                     <app>/<case>-<run>/ with run.sh's evidence (--out) and run.log
+#   --changed         type only the cells whose key changed: a cell is skipped (shown as =) when
+#                     the newest ledger row with its key, among builds with the same product as
+#                     the installed one, passed (regression-ledger.sh). A build from a tree with
+#                     uncommitted changes (commit ending in +) has no product to compare: every
+#                     cell is typed. Not with --source.
 #   --dry-run         print the cases, the apps and the typing method and send nothing
+#
+# Every cell typed with Dấu from a committed build is added to the ledger
+# build/regression/ledger.tsv (date, result, commit, configuration, key, app, case, evidence), and
+# the input method's log of the whole suite is one `log stream` that every run.sh call reads
+# (--log-stream), kept as input-method.log in the evidence folder.
 #
 # regression-cases.tsv: one case per line, columns separated by one TAB: id, apps (all or a comma
 # list of run.sh app names), keys (run.sh --keys), expect (run.sh --expect, \n for a new line),
@@ -60,6 +70,8 @@ source "$ROOT/scripts/lib/log.sh"
 source "$ROOT/scripts/lib/wait.sh"
 source "$ROOT/scripts/lib/args.sh"
 source "$HERE/typing-common.sh"
+source "$HERE/regression-ledger.sh"
+source "$ROOT/scripts/lib/bundle-config.sh"
 RUN="$HERE/run.sh"
 CASES_FILE="$HERE/regression-cases.tsv"
 DEFAULT_APPS=(textedit safari chrome tiptap vscodefile webstorm zed notes obsidian)
@@ -69,7 +81,7 @@ BUSY_APPS=(safari chrome edge firefox brave vivaldi zen)
 SETTINGS_PLIST=$TYPING_SETTINGS_PLIST
 WS_BUNDLE_ID=com.jetbrains.WebStorm
 
-APPS=(); CASES=(); RUNS=1; DELAY=80; JITTER=30; WORD_PAUSE=250; BUSY=""; SOURCE_ID=""; OUT=""; DRY_RUN=0; ALL=0
+APPS=(); CASES=(); RUNS=1; DELAY=80; JITTER=30; WORD_PAUSE=250; BUSY=""; SOURCE_ID=""; OUT=""; DRY_RUN=0; ALL=0; CHANGED_ONLY=0
 while (( $# )); do
   case $1 in
     --apps)       arg_list APPS "$@"; shift 2 ;;
@@ -83,12 +95,14 @@ while (( $# )); do
     --source)     arg_value "$@"; SOURCE_ID=$2; shift 2 ;;
     --out)        arg_value "$@"; OUT=$2; shift 2 ;;
     --dry-run)    DRY_RUN=1; shift ;;
+    --changed)    CHANGED_ONLY=1; shift ;;
     --list)       log_die 2 "--list đã đổi thành --dry-run (xem $SELF --help)" ;;
     -h|--help)    arg_help ;;
     *)            arg_unknown "$1" ;;
   esac
 done
 (( ALL && ( ${#APPS} || ${#CASES} ) )) && arg_conflict --all "--apps hay --cases"
+(( CHANGED_ONLY )) && [[ -n "$SOURCE_ID" ]] && arg_conflict --changed --source
 TARGETED=$(( ALL || ${#APPS} || ${#CASES} ))
 (( ${#APPS} )) || APPS=($DEFAULT_APPS)
 (( RUNS >= 1 )) || arg_missing "--runs phải là số nguyên dương"
@@ -188,6 +202,7 @@ zed_setup() {
     "$dir/settings.json" 2>/dev/null | tr -d ' \t' | tr '\n' ' ')"
   print -r -- "file .${CLI_EDITOR_EXT:-txt}; settings: ${keys:-mặc định}; keymap.json: $([[ -s "$dir/keymap.json" ]] && print có || print không)"
 }
+typeset -A APP_VERSION
 write_environment() {
   local dirty versions app
   dirty="$(git -C "$ROOT" status --porcelain 2>/dev/null | wc -l | tr -d ' ')"
@@ -202,7 +217,8 @@ write_environment() {
     print -r -- "settings: $(settings_text)"
     print -r -- "options: apps=${APPS[*]} runs=$RUNS delay=$DELAY jitter=$JITTER word-pause=$WORD_PAUSE busy=${BUSY:-không} source=${SOURCE_ID:-Dấu}"
     for app in $APPS; do
-      print -r -- "app $app: $(app_version "$app")"
+      APP_VERSION[$app]="$(app_version "$app")"
+      print -r -- "app $app: ${APP_VERSION[$app]}"
     done
     (( ${APPS[(Ie)tiptap]} )) && print -r -- "app tiptap: TipTap 2.26.1"
     (( ${APPS[(Ie)zed]} )) && print -r -- "app zed setup: $(zed_setup)"
@@ -281,7 +297,14 @@ te_finish() {
   wait_until -i 0.3 10 te_gone || log_warn "TextEdit chưa thoát sau 10 giây: thoát tay (không Force Quit)"
 }
 
-trap 'te_finish; ws_finish' EXIT
+# The input method's log for every cell: one stream for the suite, read by each run.sh call.
+LOG_STREAM_FILE=""; LOG_STREAM_PID=""
+stop_log_stream() {
+  [[ -n "$LOG_STREAM_PID" ]] && kill -TERM "$LOG_STREAM_PID" 2>/dev/null
+  [[ -n "$LOG_STREAM_FILE" ]] && rm -f "$LOG_STREAM_FILE.pid"
+  LOG_STREAM_PID=""
+}
+trap 'te_finish; ws_finish; stop_log_stream' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
@@ -312,6 +335,7 @@ run_cell() { # index app run → sets CELL_RESULT: pass|wrong|none|stopped|notru
   mkdir -p "$dir"
   args=(--delay "$DELAY" --jitter "$JITTER" --word-pause "$WORD_PAUSE" --out "$dir" --keys "${CASE_KEYS[i]}" --expect "${CASE_EXPECT[i]}")
   [[ -n "$BUSY" ]] && args+=(--busy "$BUSY")
+  [[ -n "$LOG_STREAM_PID" ]] && args+=(--log-stream "$LOG_STREAM_FILE")
   [[ -n "$SOURCE_ID" ]] && args+=(--source "$SOURCE_ID")
   CELL_START="$(date '+%H:%M:%S')"
   "$RUN" "${args[@]}" --apps "$app" > "$dir/run.log" 2>&1
@@ -336,6 +360,75 @@ log_step "Hồi quy gõ: ${#SELECTED} ca × ${#APPS} app × $RUNS lượt (${APP
 log_detail "nhịp gõ: nghỉ $DELAY ms ±$JITTER, sau mỗi dấu cách thêm $WORD_PAUSE ms${BUSY:+; trang bận $BUSY}${SOURCE_ID:+; nguồn đối chứng $SOURCE_ID}"
 log_detail "bằng chứng: $OUT"
 
+IM_BUNDLE="$HOME/Library/Input Methods/DauInputMethod.app"
+IM_ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$IM_BUNDLE/Contents/Info.plist" 2>/dev/null)"
+if [[ -n "$IM_ID" ]]; then
+  LOG_STREAM_FILE="$OUT/input-method.log"
+  if typing_log_stream_start "$LOG_STREAM_FILE" "$IM_ID"; then
+    LOG_STREAM_PID=$TYPING_LOG_STREAM_PID
+    print -r -- "$LOG_STREAM_PID" > "$LOG_STREAM_FILE.pid"
+  else
+    log_warn "Không mở được log stream của bộ gõ: mỗi ô của run.sh tự mở một stream"
+  fi
+fi
+
+# --- ledger (regression-ledger.sh) -----------------------------------------------------
+LEDGER_FILE="$ROOT/build/regression/ledger.tsv"
+BUILD_COMMIT="$(cat "$IM_BUNDLE/Contents/Resources/BuildCommit.txt" 2>/dev/null)"
+BUILD_CONFIG="$(bundle_config "$IM_BUNDLE")"
+LEDGER_ON=0
+if [[ -z "$SOURCE_ID" && "$BUILD_COMMIT" =~ ^[0-9a-f]{7,40}$ ]]; then
+  LEDGER_ON=1
+  mkdir -p "${LEDGER_FILE:h}"
+elif [[ -z "$SOURCE_ID" ]]; then
+  log_warn "Bộ gõ đã cài là bản ${BUILD_COMMIT:-không rõ commit}: không so được mã sản phẩm, không ghi sổ$( (( CHANGED_ONLY )) && print -r -- ", --changed gõ mọi ô")"
+fi
+# The text settings of macOS that change typed text, and the input sources it offers.
+system_text_settings() {
+  local k
+  for k in NSAutomaticSpellingCorrectionEnabled NSAutomaticCapitalizationEnabled NSAutomaticPeriodSubstitutionEnabled \
+    NSAutomaticQuoteSubstitutionEnabled NSAutomaticDashSubstitutionEnabled NSAutomaticTextCompletionEnabled; do
+    print -r -- "$k=$(defaults read -g "$k" 2>/dev/null)"
+  done
+  defaults read com.apple.HIToolbox AppleEnabledInputSources 2>/dev/null
+}
+KEY_BASE=("$(sw_vers -buildVersion)" "$(sysctl -n machdep.cpu.brand_string)" "$(settings_text)" "$(system_text_settings)"
+  "delay=$DELAY jitter=$JITTER word-pause=$WORD_PAUSE busy=$BUSY")
+typeset -A CELL_KEY CELL_SAME
+UNCHANGED=0
+cell_is_typed() { # index app → status 0 when the case applies to the app and run.sh takes its keys there
+  case_applies $1 $2 || return 1
+  [[ "${CASE_KEYS[$1]}" != *(↩|'{return}')* ]] || (( ${RETURN_APPS[(Ie)$2]} ))
+}
+if (( LEDGER_ON )); then
+  for app in $APPS; do
+    app_env="${APP_VERSION[$app]%% \(*}"
+    [[ $app == zed ]] && app_env+=" · $(zed_setup)"
+    for i in $SELECTED; do
+      cell_is_typed $i $app || continue
+      cell="$app|${CASE_ID[i]}"
+      CELL_KEY[$cell]="$(regression_ledger_key "${KEY_BASE[@]}" "$app" "$app_env" "${CASE_ID[i]}" "${CASE_KEYS[i]}" "${CASE_EXPECT[i]}")"
+      if (( CHANGED_ONLY )) && same="$(regression_ledger_unchanged "$LEDGER_FILE" "$BUILD_COMMIT" "${CELL_KEY[$cell]}")"; then
+        CELL_SAME[$cell]="$same"
+      fi
+    done
+  done
+fi
+app_has_cells() { # app → status 0 when one of its cells is typed in this run
+  local i
+  for i in $SELECTED; do
+    cell_is_typed $i $1 && [[ -z "${CELL_SAME[$1|${CASE_ID[i]}]:-}" ]] && return 0
+  done
+  return 1
+}
+ledger_record() { # index app run
+  (( LEDGER_ON )) || return 0
+  local result=$CELL_RESULT
+  [[ $result == (pass|wrong) ]] || result=none
+  regression_ledger_append "$LEDGER_FILE" "$(date '+%Y-%m-%d %H:%M:%S')" "$result" "$BUILD_COMMIT" "$BUILD_CONFIG" \
+    "${CELL_KEY[$2|${CASE_ID[$1]}]:-}" "$2" "${CASE_ID[$1]}" "${${OUT}#$ROOT/}/$2/${CASE_ID[$1]}-$3"
+}
+
 APP_INDEX=0
 for app in $APPS; do
   (( APP_INDEX++ ))
@@ -345,8 +438,10 @@ for app in $APPS; do
     for i in $SELECTED; do CELL_SKIP["$app|${CASE_ID[i]}"]=1; (( SKIPPED++ )); done
     continue
   fi
-  [[ $app == (webstorm|webstormterm) ]] && ws_start
-  [[ $app == textedit ]] && te_start
+  if app_has_cells $app; then
+    [[ $app == (webstorm|webstormterm) ]] && ws_start
+    [[ $app == textedit ]] && te_start
+  fi
   for i in $SELECTED; do
     id="${CASE_ID[i]}"; key="$app|$id"
     if ! case_applies $i $app; then
@@ -359,10 +454,16 @@ for app in $APPS; do
       print -r -- "– $app  $id  (run.sh không nhận ↩ ở app này)"
       continue
     fi
+    if [[ -n "${CELL_SAME[$key]:-}" ]]; then
+      (( UNCHANGED++ ))
+      print -r -- "= $app  $id  (đạt ở ${CELL_SAME[$key]%% *} lúc ${CELL_SAME[$key]#* }; mã sản phẩm và điều kiện không đổi)"
+      continue
+    fi
     for (( n = 1; n <= RUNS; n++ )); do
       run_cell $i $app $n
       CELL_N[$key]=$(( ${CELL_N[$key]:-0} + 1 ))
       print -r -- "$app	$id	$n	$CELL_START	$CELL_EXIT	$CELL_RESULT" >> "$CELLS_TSV"
+      ledger_record $i $app $n
       case $CELL_RESULT in
         pass)
           CELL_PASS[$key]=$(( ${CELL_PASS[$key]:-0} + 1 )); (( PASS++ ))
@@ -401,6 +502,7 @@ for app in $APPS; do
 done
 te_finish
 ws_finish
+stop_log_stream
 
 # --- report -------------------------------------------------------------------------
 SETTINGS_AFTER="$(settings_text)|$(settings_mtime)"
@@ -414,6 +516,7 @@ fi
 cell_text() { # app case
   local key="$1|$2" n=${CELL_N[$1|$2]:-0} s
   if (( ${CELL_SKIP[$key]:-0} )); then print -r -- "skip"; return; fi
+  if [[ -n "${CELL_SAME[$key]:-}" ]]; then print -r -- "="; return; fi
   (( n )) || { print -r -- "·"; return; }
   s="${CELL_PASS[$key]:-0}/$n"
   (( ${CELL_WRONG[$key]:-0} )) && s+="✗"
@@ -421,7 +524,7 @@ cell_text() { # app case
   print -r -- "$s"
 }
 print -r -- ""
-print -r -- "Ma trận (đạt/số lượt; ✗ có ô sai, – có ô không có kết quả, skip không áp dụng, · chưa chạy):"
+print -r -- "Ma trận (đạt/số lượt; ✗ có ô sai, – có ô không có kết quả, skip không áp dụng, = đã đạt trên cùng mã sản phẩm và điều kiện, · chưa chạy):"
 printf "%16s" ""
 for app in $APPS; do print -rn -- "${(r:12:)app}"; done
 printf '\n'
@@ -434,7 +537,7 @@ print -r -- ""
 
 LEVEL="tích hợp trên app thật"
 [[ -z "$BUSY" ]] || LEVEL+=" · trang bận $BUSY"
-log_facts "typing_method: ${TYPING_METHOD:-không áp dụng (--source)}" "evidence: $OUT" "pass: $PASS" "pass_system_correction: $SYSTEM_CORRECTED" "wrong: $WRONG" "no_result: $NO_RESULT" "skipped: $SKIPPED" \
+log_facts "typing_method: ${TYPING_METHOD:-không áp dụng (--source)}" "evidence: $OUT" "pass: $PASS" "pass_system_correction: $SYSTEM_CORRECTED" "wrong: $WRONG" "no_result: $NO_RESULT" "skipped: $SKIPPED" "unchanged: $UNCHANGED" "ledger: $( (( LEDGER_ON )) && print -r -- "$LEDGER_FILE" || print -r -- "không ghi")" \
   ${LEFT_LINES[@]/#/left: } "level: $LEVEL" "${BUILD_LINE:-installed: không đọc được}" "environment: $OUT/environment.txt" "$WRONG_LINES[@]"
 if (( ! ${DAU_LOG_AGENT:-0} )); then
   for l in $WRONG_LINES; do log_detail "chạy lại ô sai: $l"; done
@@ -459,6 +562,10 @@ elif (( NO_RESULT )); then
   log_done "$PASS đạt, $WRONG sai, $NO_RESULT không có kết quả"
   exit 5
 fi
-log_ok "Mọi ô đạt"
-log_done "$PASS ô đạt"
+if (( PASS == 0 && UNCHANGED )); then
+  log_ok "Không ô nào cần gõ lại: $UNCHANGED ô đã đạt trên cùng mã sản phẩm và điều kiện"
+else
+  log_ok "Mọi ô đạt"
+fi
+log_done "$PASS ô đạt$( (( UNCHANGED )) && print -r -- ", $UNCHANGED ô không đổi")"
 exit 0

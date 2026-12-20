@@ -1,6 +1,6 @@
 #!/bin/zsh
-# What run.sh and regression.sh both need to know (sourced, not run): the apps run.sh types into
-# and the typing method Dấu is set to.
+# What run.sh and regression.sh both need to know (sourced, not run): the apps run.sh types into,
+# the typing method Dấu is set to and how to read the input method's log.
 # Side effects: none
 #
 #   TYPING_APPS            every app name run.sh takes after --apps
@@ -9,6 +9,7 @@
 #                          simpleTelex), read from the App Group plist the input method reads
 #                          (D15: telex when nothing is saved or the value is not one of the three)
 #   typing_method_mtime    prints when that plist was last written, or "không có file"
+#   typing_log_stream_start, typing_log_window: the input method's log, comment at each
 
 TYPING_APPS=(safari chrome vscode terminal edge firefox brave vivaldi zen notes mail cursor cursoragents cursorchat vscodefile sublime zed xcode xcodeswift antigravity obsidian notion ghostty ghosttyvim xterm tiptap vscodeterm vscodeswitch webstorm webstormterm telegram focused gdocs gdocssafari wordweb textedit)
 TYPING_APPS_ALL=(safari chrome vscode terminal)
@@ -23,4 +24,34 @@ typing_method() {
 
 typing_method_mtime() {
   stat -f '%Sm' -t '%Y-%m-%d %H:%M:%S' "$TYPING_SETTINGS_PLIST" 2>/dev/null || print -r -- "không có file"
+}
+
+# Starts `log stream --style compact` of subsystem ID into FILE and sets TYPING_LOG_STREAM_PID once
+# a `logger` line of its own is in FILE (at most 5 s); status 1 when it did not attach. A run keeps
+# one stream, because each `log show` scans the whole log store (about 0.7 s a call).
+typing_log_stream_start() { # file id
+  local file=$1 id=$2 token="dau-typing-log-ready-$$-$RANDOM" i
+  TYPING_LOG_STREAM_PID=""
+  /usr/bin/log stream --style compact \
+    --predicate "subsystem == \"$id\" OR (process == \"logger\" AND eventMessage CONTAINS \"$token\")" \
+    > "$file" 2>/dev/null &!
+  local pid=$!
+  for (( i = 0; i < 25; i++ )); do
+    /usr/bin/logger "$token"
+    if grep -q -F "$token" "$file" 2>/dev/null; then TYPING_LOG_STREAM_PID=$pid; return 0; fi
+    kill -0 $pid 2>/dev/null || return 1
+    sleep 0.2
+  done
+  kill -TERM $pid 2>/dev/null
+  return 1
+}
+
+# Prints what `log show --style compact --start START` prints for those categories: its header
+# line, then each line of FILE after byte FROM stamped at START (YYYY-mm-dd HH:MM:SS) or later.
+typing_log_window() { # file from start category...
+  local file=$1 from=$2 start=$3; shift 3
+  print -r -- "Timestamp               Ty Process[PID:TID]"
+  tail -c +$(( from + 1 )) "$file" | awk -v s="$start" -v cats="$*" '
+    BEGIN { n = split(cats, c, " ") }
+    substr($0, 1, 19) >= s { for (i = 1; i <= n; i++) if (index($0, ":" c[i] "] ")) { print; next } }'
 }

@@ -115,14 +115,17 @@
 #                     created, typed into again. Missing or empty: the run creates a document and
 #                     writes its link there. Without it every run creates one. The link is
 #                     private: FILE belongs under build/ (git-ignored).
+#   --log-stream FILE read the input method's log from FILE, which a `log stream` of the caller
+#                     writes for the whole suite (regression.sh, typing_log_stream_start in
+#                     typing-common.sh). Without it the run starts its own stream and stops it at exit.
 #   --out DIR         also write, per app, to DIR: <app>.txt (text read back); <app>.perf.log (the
-#                     input method's perf and diag log of that app's run, `log show --style
-#                     compact`, numbers and bundle IDs only, D8; in a Debug build also its
+#                     input method's perf and diag log of that app's run, in the lines of `log show
+#                     --style compact`, numbers and bundle IDs only, D8; in a Debug build also its
 #                     activate, deactivate and commit-composition lines), for
 #                     `scripts/perf/perf-report.sh --input`. A Debug build with DiagnosticLog: only
 #                     the cell's records (CellLog.swift), empty unless the status says
-#                     "diagnostics: ok", and <app>.perf-window.log holds everything `log show`
-#                     gave from the second the cell started. Other builds: from the second the
+#                     "diagnostics: ok", and <app>.perf-window.log holds every perf and diag line
+#                     from the second the cell started. Other builds: from the second the
 #                     app's run started, lines of other apps too if any typed meanwhile;
 #                     <app>.sent (gap between two sent keys in ms, one per line; <app>.sent2 for
 #                     --keys2); with --shot <app>.png. More per app:
@@ -268,7 +271,7 @@
 #      outranks every other status, because the Mac is not back to how the run found it.
 # Per app, <app>.status in the evidence folder holds ok, wrong, none (no result), stopped or read
 # (no answer given), a line "timing: ok" or the reason the per-key timings are missing (Release
-# build, log show failed, diagnostics not usable, empty log, no line of the app, no t_ns), with a
+# build, the log stream stopped, diagnostics not usable, empty log, no line of the app, no t_ns), with a
 # Debug build a line "diagnostics:" with CellLog.swift's verdict (ok, dropped: the ring dropped
 # records, none: no complete record of the cell; neither says anything about the text typed), and
 # "underline: missing" when --underline was asked and the input method did not report
@@ -295,7 +298,6 @@ source "$ROOT/scripts/lib/args.sh"
 HERE="$ROOT/scripts/selftest/typing"
 source "$ROOT/scripts/lib/swift-tool.sh"
 source "$HERE/typing-common.sh"
-LOG=/usr/bin/log
 
 # "carr" comes first: after Vietnamese text, macOS 27.2 autocorrect turns a typed "car"
 # into "cả" (D4, known limit), which would hide what Dấu did.
@@ -321,6 +323,7 @@ BUSY=""
 DOC_FILE=""
 TERMINAL_COMMAND=""
 PERF_LOG_ON=1
+LOG_STREAM=""
 FORCE_KEY=DauDebugForceUnderline
 APPS=()
 ALL=0
@@ -347,6 +350,7 @@ while (( $# )); do
     --settle)     arg_int "$@"; SETTLE_MS=$2; shift 2 ;;
     --busy)       arg_value "$@"; BUSY=$2; shift 2 ;;
     --doc-file)   arg_value "$@"; DOC_FILE=$2; shift 2 ;;
+    --log-stream) arg_value "$@"; LOG_STREAM=${2:A}; shift 2 ;;
     --terminal-command) arg_value "$@"; TERMINAL_COMMAND=$2; shift 2 ;;
     --sender)     log_die 2 "--sender không còn dùng: mọi phím đều gửi bằng CGEvent (KeySender.swift)" ;;
     --save)       log_die 2 "--save đã đổi thành --out (xem $SELF --help)" ;;
@@ -606,6 +610,22 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
+# The input method's log for the whole run: the caller's stream (--log-stream), else one started
+# here. A stream that stopped is a failed log read (PERF_LOG_OK 0).
+LOG_STREAM_PID_FILE=""
+if [[ -n "$LOG_STREAM" ]]; then
+  [[ -r "$LOG_STREAM" ]] || log_die 2 "Không đọc được $LOG_STREAM (--log-stream)"
+  [[ -r "$LOG_STREAM.pid" ]] && LOG_STREAM_PID_FILE="$LOG_STREAM.pid"
+else
+  LOG_STREAM="$WORK/im.log"
+  typing_log_stream_start "$LOG_STREAM" "$IM_ID" || log_die 2 "Không mở được log stream của bộ gõ ($IM_ID)"
+  print -r -- "$TYPING_LOG_STREAM_PID" > "$WORK/im.log.pid"
+  LOG_STREAM_PID_FILE="$WORK/im.log.pid"
+  ledger_add process "$TYPING_LOG_STREAM_PID" "log stream của bộ gõ (pid $TYPING_LOG_STREAM_PID)"
+fi
+log_stream_alive() { [[ -z "$LOG_STREAM_PID_FILE" ]] || kill -0 "$(<"$LOG_STREAM_PID_FILE")" 2>/dev/null; }
+log_stream_size() { stat -f %z "$LOG_STREAM" 2>/dev/null || print 0; }
+
 PAGE="$WORK/dau-selftest.html"
 # The window title the guards look for; also the page's <title>.
 PAGE_TITLE="Dấu self test"
@@ -730,7 +750,7 @@ timing_state() { # app
   f="$(perf_filter "$1")"
   if (( ! DAU_RUN )); then print -r -- "không áp dụng (nguồn khác Dấu)"; return; fi
   if [[ "$IM_CONFIG" == Release ]]; then print -r -- "bộ gõ đã cài là bản Release: không ghi nhật ký từng phím (D8)"; return; fi
-  if (( ! PERF_LOG_OK )); then print -r -- "bộ gõ đã cài là bản $IM_CONFIG, nhưng log show lỗi: không đọc được nhật ký"; return; fi
+  if (( ! PERF_LOG_OK )); then print -r -- "bộ gõ đã cài là bản $IM_CONFIG, nhưng log stream của bộ gõ đã dừng: không đọc được nhật ký"; return; fi
   if [[ -n "$CELL_DIAG" && "$CELL_DIAG" != ok* && "$CELL_DIAG" != "none bản Debug"* ]]; then
     print -r -- "nhật ký chẩn đoán của ô không dùng được ($CELL_DIAG)"; return
   fi
@@ -751,20 +771,25 @@ timing_state() { # app
 # A Debug Dấu's diagnostics log (DiagnosticLog) is cut per cell by record number between two
 # drains the script asks for (CellLog.swift): one before the cell's first key, one after its last.
 # `notifyutil -p` returns before the input method has drained, so each drain is waited for in
-# `log show`. A Debug build without DiagnosticLog writes no `drain` line: the first cell that shows
-# it sets DIAG_CUT to 0 and the run reads the log by time, as for such builds before.
+# the log stream. A Debug build without DiagnosticLog writes no `drain` line: the first cell that
+# shows it sets DIAG_CUT to 0 and the run reads the log by time.
 DIAG_CUT=$PERF_LOG_ON
 CELL_DIAG=""
+# The cell's lines of the given categories: those the stream wrote since the cell began
+# (CELL_LOG_FROM, a byte offset) and stamped at its start second or later.
+cell_log() { # start category...
+  log_stream_alive || return 1
+  typing_log_window "$LOG_STREAM" "${CELL_LOG_FROM:-0}" "$@"
+}
 cell_window() { # start
-  "$LOG" show --start "$1" --style compact \
-    --predicate "subsystem == \"$IM_ID\" AND (category == \"perf\" OR category == \"diag\")" > "$WORK/perf.window.log" 2>/dev/null
+  cell_log "$1" perf diag > "$WORK/perf.window.log"
 }
 drain_seen() { # since cell-start
   cell_window "$2" || return 1
   "$CELL_LOG" drained "$1" < "$WORK/perf.window.log"
 }
 diag_cell() { (( DAU_RUN && DIAG_CUT )) && [[ "$IM_CONFIG" != Release ]]; }
-# Asks for a drain and waits for its `drain` line, at most $2 s (one `log show` takes about 0.7 s).
+# Asks for a drain and waits for its `drain` line, at most $2 s.
 # Sets CELL_<START|END>_POST. Not seen in time: CellLog.swift says what is missing.
 request_drain() { # start|end timeout
   local since="$("$UPTIME_NS")"
@@ -773,7 +798,7 @@ request_drain() { # start|end timeout
   wait_until -i 0.1 "$2" drain_seen "$since" "$start"
 }
 # Everything of the cell that is read after it, to EVID, before any verdict or stop check: a
-# cell that stopped leaves its evidence too. Sets PERF_LOG_OK to 0 when `log show` failed, and
+# cell that stopped leaves its evidence too. Sets PERF_LOG_OK to 0 when the log stream stopped, and
 # CELL_DIAG to CellLog.swift's verdict when the log is cut per cell.
 save_cell_evidence() { # app start text
   local app="$1" start="$2" raw_file=""
@@ -824,6 +849,7 @@ for app in "${APPS[@]}"; do
   if [[ $UNDERLINE == 1 ]]; then
     defaults write -g "$FORCE_KEY" -array "$(bundle_id "$app")"
   fi
+  CELL_LOG_FROM="$(log_stream_size)"
   start="$(date '+%Y-%m-%d %H:%M:%S')"
   if diag_cell; then
     # No start drain when the input method's log is not started yet (DauPerfLog takes effect in
@@ -923,7 +949,7 @@ for app in "${APPS[@]}"; do
     log_detail "$([[ $app == webstormterm ]] && echo WebStorm || echo VS Code), các pha: $(tr '\n' ';' < "$VSCODE_PHASES")"
     if (( DAU_RUN )) && [[ "$IM_CONFIG" != Release ]]; then
       if (( ! PERF_LOG_OK )); then
-        log_detail "không có log perf: \`log show\` lỗi, không đếm được lần kích hoạt bộ gõ"
+        log_detail "không có log perf: log stream của bộ gõ đã dừng, không đếm được lần kích hoạt bộ gõ"
       elif [[ ! -s "$WORK/perf.log" ]]; then
         log_detail "không có log perf: nhật ký của bộ gõ rỗng, không đếm được lần kích hoạt bộ gõ (name=activate)"
       else
@@ -941,10 +967,9 @@ for app in "${APPS[@]}"; do
   else
     grep -E 'count_|gap_|lag_us|handle_replace_us|selectedRange_us|insertText_us|attributedSubstring_us|event_' "$EVID/$app.perf-report.txt" || true
   fi
-  settings_log="$("$LOG" show --start "$start" --style compact \
-      --predicate "subsystem == \"$IM_ID\" AND category == \"settings\"" 2>/dev/null)"
   underline_line=""
   if [[ $UNDERLINE == 1 ]] && (( DAU_RUN )); then
+    settings_log="$(cell_log "$start" settings)"
     if [[ "$settings_log" == *"event=underline-on app=$(bundle_id "$app")"* ]]; then
       log_detail "underline-on"
     else
