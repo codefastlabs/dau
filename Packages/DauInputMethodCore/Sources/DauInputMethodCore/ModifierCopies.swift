@@ -47,6 +47,9 @@ public struct ModifierCopies: Equatable {
     private var notCopied: [KeyboardChange] = []
     private var nextNumber: UInt64 = 0
     private var lastKeyboardTime: TimeInterval = -.infinity
+    /// The keyboard's latest modifier states, without sides, newest last.
+    private var recentStates: [UInt] = [0]
+    static let rememberedStates = 4
     /// Changes numbered from here came after the shortcut key waited for.
     private var waitFrom: UInt64?
     /// The client has sent a copy.
@@ -65,8 +68,12 @@ public struct ModifierCopies: Equatable {
         guard let modifier = Self.keys[keyCode] else { return .keyboard }
         let state = Self.state(flags)
         notCopied.removeAll { time - $0.time > Self.copyAge }
-        let disagrees = flags.intersection(Self.tracked) != held.intersection(Self.tracked)
-        let ownDisagrees = flags.contains(modifier) != held.contains(modifier)
+        // A keyboard state this input method has not seen yet means the change is the keyboard's,
+        // handled late; a copy disagrees with a keyboard state already seen.
+        let heldTracked = held.intersection(Self.tracked).rawValue
+        let heldSeen = recentStates.contains(heldTracked)
+        let disagrees = heldSeen && flags.intersection(Self.tracked) != held.intersection(Self.tracked)
+        let ownDisagrees = heldSeen && flags.contains(modifier) != held.contains(modifier)
         guard let index = copiedIndex(state: state, keyCode: keyCode, disagrees: disagrees, ownDisagrees: ownDisagrees,
                                       at: time) else {
             noteKeyboardChange(state, keyCode: keyCode, at: time)
@@ -105,6 +112,7 @@ public struct ModifierCopies: Equatable {
         notCopied = []
         waitFrom = nil
         keyboard = 0
+        recentStates = [0]
     }
 
     private static func state(_ flags: NSEvent.ModifierFlags) -> UInt {
@@ -130,6 +138,8 @@ public struct ModifierCopies: Equatable {
     private mutating func noteKeyboardChange(_ flags: UInt, keyCode: UInt16, at time: TimeInterval) {
         keyboard = flags
         lastKeyboardTime = time
+        recentStates.append(flags & Self.tracked.rawValue)
+        if recentStates.count > Self.rememberedStates { recentStates.removeFirst() }
         notCopied.append(KeyboardChange(number: nextNumber, keyCode: keyCode, flags: flags, time: time))
         nextNumber &+= 1
     }

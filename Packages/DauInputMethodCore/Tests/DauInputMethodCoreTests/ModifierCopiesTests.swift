@@ -92,6 +92,26 @@ struct ModifierCopiesTests {
             == [.copy, .copyAfterShortcut])
     }
 
+    /// `undo-redo` with `--busy 900:1000`: the ⌘ press of ⌘⇧Z is handled when the keyboard
+    /// already holds ⇧ too, and every copy comes after the space.
+    @Test("busy page, ⌘Z then ⌘⇧Z: a ⌘ press handled behind the keyboard is the keyboard's, and the wait ends")
+    func undoThenRedoBusy() {
+        let c = Client()
+        _ = c.changes([(Self.shift, .shift, .shift, 0), (Self.shift, [], [], 32.7), (Self.shift, .shift, [], 760.3),
+                       (Self.shift, [], [], 761.1)])
+        #expect(c.changes([(Self.command, .command, .command, 2372.8)]) == [.keyboard])
+        #expect(c.shortcutKey())
+        #expect(c.changes([(Self.command, [], [], 2433.7), (Self.command, .command, [.command, .shift], 2448.2),
+                           (Self.shift, [.command, .shift], [.command, .shift], 2456.2)])
+            == [.keyboard, .keyboard, .keyboard])
+        #expect(c.shortcutKey())
+        #expect(c.changes([(Self.shift, .command, [], 2518.0), (Self.command, [], [], 2522.9)]) == [.keyboard, .keyboard])
+        #expect(c.changes([(Self.command, .command, [], 2762.0), (Self.command, [], [], 2764.6),
+                           (Self.command, .command, [], 2765.4), (Self.shift, [.command, .shift], [], 2765.8),
+                           (Self.shift, .command, [], 2817.7), (Self.command, [], [], 2818.1)])
+            == [.copy, .copy, .copy, .copy, .copy, .copyAfterShortcut])
+    }
+
     @Test("TextEdit sends nothing again: no wait")
     func noCopies() {
         let c = Client()
