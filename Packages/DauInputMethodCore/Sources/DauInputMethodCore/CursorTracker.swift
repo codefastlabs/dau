@@ -34,6 +34,9 @@ struct CursorTracker: Equatable {
     /// The latest answer proved late in document coordinates, with the text read before it
     /// (`noteLateProof`), until an answer on time, an anchor or a forgotten caret.
     private(set) var provedLateAnswer: LateAnswer?
+    /// The followed caret was anchored at an answer right after a shortcut, and no text read
+    /// since has shown where it is (D11 "Sau phím tắt"; `resolveAfterShortcut`).
+    private(set) var anchoredAfterShortcut = false
 
     enum Plan: Equatable {
         /// Replace this range (deleteCount UTF-16 units before the cursor).
@@ -133,17 +136,54 @@ struct CursorTracker: Equatable {
     }
 
     /// The app told where the caret is (a D20 read): follow from there. A location outside
-    /// `ClientRange.limit` is forgotten (D18).
-    mutating func anchor(at location: Int) {
+    /// `ClientRange.limit` is forgotten (D18). `afterShortcut`: the first answer after a
+    /// shortcut, which may be from before the app applied it (`anchoredAfterShortcut`).
+    mutating func anchor(at location: Int, afterShortcut: Bool = false) {
         provedLateAnswer = nil
-        guard followed.caret != location else { return }
+        if followed.caret != location {
+            forgetFollowedCaret()
+            guard ClientRange.isUsable(position: location) else { return }
+            followed.caret = location
+            if coordinates == .heldText, location == 0 { followed.head = .lineStart }
+            // An answer on time; otherwise an app late from the start of a document stays
+            // capped at `LatenessBudget.humanPaceEdits` (LateAnswerFixes.md 3.3).
+            lateness.startOnTime(missing: 0)
+        }
+        anchoredAfterShortcut = afterShortcut && coordinates == .document
+    }
+
+    /// This tracker with its positions moved by `offset` and only its last `count` edits:
+    /// the edits an answer after a shortcut may lack, where the app has them
+    /// (`resolveAfterShortcut`). nil when a position falls outside the client's range.
+    func moved(by offset: Int, keepingLast count: Int) -> CursorTracker? {
+        var copy = self
+        copy.followed.edits = Array(followed.edits.suffix(count))
+        guard let caret = followed.caret, ClientRange.isUsable(position: caret.addingSaturated(offset)),
+              copy.followed.edits.allSatisfy({ $0.location.addingSaturated(offset) >= 0 }) else { return nil }
+        copy.followed.move(by: offset)
+        return copy
+    }
+
+    /// The app holds less of what this composer typed than followed: follow from `location`
+    /// with no edit before it (`ShortcutResolution.kept`).
+    mutating func restart(at location: Int) {
         forgetFollowedCaret()
-        guard ClientRange.isUsable(position: location) else { return }
-        followed.caret = location
-        if coordinates == .heldText, location == 0 { followed.head = .lineStart }
-        // An answer on time; otherwise an app late from the start of a document stays capped
-        // at `LatenessBudget.humanPaceEdits` (LateAnswerFixes.md 3.3).
-        lateness.startOnTime(missing: 0)
+        anchor(at: location)
+    }
+
+    /// The text read showed the caret anchored after a shortcut `offset` units from where the
+    /// app has it (`resolveAfterShortcut`): every position followed moves by that much.
+    mutating func moveFollowed(by offset: Int) {
+        anchoredAfterShortcut = false
+        provedLateAnswer = nil
+        guard offset != 0 else { return }
+        guard let caret = followed.caret, ClientRange.isUsable(position: caret.addingSaturated(offset)),
+              followed.edits.allSatisfy({ $0.location.addingSaturated(offset) >= 0 }) else {
+            invalidate()
+            return
+        }
+        followed.move(by: offset)
+        if let predicted = predictedCaret { predictedCaret = predicted + offset }
     }
 
     /// `read`, the text the client gave before `location`, right after the caret was
@@ -167,6 +207,7 @@ struct CursorTracker: Equatable {
     /// the app late in document coordinates, forgotten otherwise.
     mutating func noteLateProof(of answer: NSRange, read: [UInt16], proved: Bool) {
         provedLateAnswer = proved && coordinates == .document ? LateAnswer(selection: answer, read: read) : nil
+        if proved { anchoredAfterShortcut = false }
     }
 
     /// In a burst, `answer` and `read`, the text before it, are those last proved late, so
@@ -183,6 +224,7 @@ struct CursorTracker: Equatable {
     mutating func useHeldText() {
         coordinates = .heldText
         provedLateAnswer = nil
+        anchoredAfterShortcut = false
         guard let held = followed.held else {
             invalidate()
             return
@@ -237,6 +279,7 @@ struct CursorTracker: Equatable {
 
     private mutating func forgetFollowedCaret() {
         provedLateAnswer = nil
+        anchoredAfterShortcut = false
         followed.forget()
         lateness.forget()
     }
@@ -367,6 +410,14 @@ extension CursorTracker {
         func isBeforeHistory(_ position: Int) -> Bool {
             guard droppedEdits, let lowest = edits.lazy.map(\.location).min() else { return false }
             return position < lowest
+        }
+
+        fileprivate mutating func move(by offset: Int) {
+            caret = caret.map { $0 + offset }
+            for i in edits.indices {
+                edits[i].cursor += offset
+                edits[i].location += offset
+            }
         }
 
         fileprivate mutating func forget() {

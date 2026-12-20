@@ -158,6 +158,56 @@ extension CursorTracker {
         return proof
     }
 
+    // MARK: After a shortcut (D11 "Sau phím tắt")
+
+    /// Where the text read puts the caret anchored after a shortcut (`resolveAfterShortcut`).
+    struct ShortcutResolution: Equatable {
+        /// The followed positions are this many units from the app's.
+        var offset: Int
+        /// The latest edits the answer lacks.
+        var lacking: Int
+        /// nil: the app holds everything typed since the anchor. Otherwise it typed over the
+        /// start of the word being typed, which was all typed since the anchor, and holds
+        /// only its last `kept` units before the caret.
+        var kept: Int?
+    }
+
+    /// Where `snapshot`, the app's text before `selection`, puts a caret anchored right after
+    /// a shortcut that Chrome may apply only after the keys typed next (D11 "Sau phím tắt").
+    /// The text, lacking at most `humanPaceEdits` edits, ends with all typed since the anchor
+    /// (`accept` takes it), or with the end of `word`, all typed since, after a word boundary.
+    func resolveAfterShortcut(_ snapshot: [UInt16], at selection: NSRange, word: [UInt16],
+                              accept: ([UInt16]) -> Bool) -> ShortcutResolution? {
+        let selection = ClientRange.sanitized(selection)
+        let end = selection.location
+        guard anchoredAfterShortcut, coordinates == .document, let caret = followed.caret, selection.length == 0,
+              end != NSNotFound, end != caret else { return nil }
+        let typed = followed.typedBeforeCaret
+        let edits = followed.edits
+        guard !typed.isEmpty, !edits.isEmpty else { return nil }
+        var pending = 0
+        for lacking in 0...min(LatenessBudget.humanPaceEdits, edits.count) {
+            if lacking > 0 { pending += edits[edits.count - lacking].inserted.count }
+            let before = lacking == 0 ? caret : edits[edits.count - lacking].cursor
+            guard let moved = moved(by: end - before, keepingLast: lacking), let movedCaret = moved.followed.caret,
+                  case .text(let text) = moved.replay(snapshot, endingAt: end, last: lacking, requireDeletedText: false),
+                  end - snapshot.count + text.count == movedCaret else { continue }
+            let shown = zip(text.reversed(), typed.reversed()).prefix { $0 == $1 }.count
+            guard shown - pending >= 2 else { continue }
+            if shown == typed.count {
+                if accept(text) { return ShortcutResolution(offset: end - before, lacking: lacking) }
+                continue
+            }
+            // The unit before what the app kept, or the start of the document.
+            let afterBoundary = text.count > shown ? !HeldText.isWordUnit(text[text.count - shown - 1])
+                                                   : end == snapshot.count
+            if typed == word, afterBoundary {
+                return ShortcutResolution(offset: end - before, lacking: lacking, kept: shown)
+            }
+        }
+        return nil
+    }
+
     // MARK: Held text (D11 "Ô chỉ giữ từ trước con trỏ")
 
     /// Which state of the held text an answer shows.

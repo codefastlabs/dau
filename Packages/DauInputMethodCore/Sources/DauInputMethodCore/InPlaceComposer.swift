@@ -1125,10 +1125,11 @@ public struct InPlaceComposer {
         let afterBackspace = armedBackspaceWait != nil
         #endif
         let answer = answerForRead(askSelection(client: client), client: client)
+        let afterShortcut = shortcutSinceAnswer
         shortcutSinceAnswer = false
         let selection = answer.selection
         if !answer.staleInBurst, selection.length == 0, selection.location != NSNotFound, selection.location >= 0 {
-            tracker.anchor(at: selection.location)
+            tracker.anchor(at: selection.location, afterShortcut: afterShortcut)
             if let read = answer.read { tracker.learnHeldText(Array(read.utf16), at: selection.location) }
         }
         var outcome = answer.allowsSeed
@@ -1800,7 +1801,17 @@ public struct InPlaceComposer {
             return replaceInHeldText(deleteCount: deleteCount, text: text, selection: selection, read: units,
                                      proof: proof, word: word, attempt: attempt, client: client)
         }
+        // A proof lacking every edit since an anchor taken after a shortcut compares nothing
+        // the app holds against what was typed: the text read places the caret first.
         let provedLate = proof.text.map { $0.count >= deleteCount } ?? false
+        let provedFromAnchorOnly = tracker.anchoredAfterShortcut && proof.edits == tracker.followed.edits.count
+        if !provedLate || provedFromAnchorOnly,
+           let resolved = tracker.resolveAfterShortcut(units, at: selection,
+                                                       word: Array(String(String.UnicodeScalarView(word)).utf16),
+                                                       accept: { Self.endsWithWord($0, word) }) {
+            return replaceAfterShortcut(resolved, deleteCount: deleteCount, text: text, word: word,
+                                        attempt: attempt, client: client)
+        }
         tracker.noteLateProof(of: selection, read: units, proved: provedLate)
         if provedLate {
             return replaceAtFollowed(followed, deleteCount: deleteCount, text: text, kind: .late,
@@ -1831,6 +1842,29 @@ public struct InPlaceComposer {
                                      attempt: attempt, client: client)
         }
         return nil
+    }
+
+    /// D11 "Sau phím tắt": the text read put the caret anchored after a shortcut elsewhere
+    /// (`CursorTracker.resolveAfterShortcut`). The key replaces at the app's caret; where a
+    /// late ⌘A typed over the start of the word, the whole word replaces what is left of it.
+    private mutating func replaceAfterShortcut(_ resolved: CursorTracker.ShortcutResolution, deleteCount: Int,
+                                               text: String, word: [Unicode.Scalar], attempt: Attempt,
+                                               client: some InPlaceClient) -> Outcome? {
+        guard let followed = tracker.followed.caret else { return nil }
+        let caret = followed + resolved.offset
+        var attempt = attempt
+        attempt.followedCaret = caret
+        guard let kept = resolved.kept else {
+            tracker.moveFollowed(by: resolved.offset)
+            guard tracker.followed.caret == caret, caret >= deleteCount else { return nil }
+            return replaceAtFollowed(caret, deleteCount: deleteCount, text: text, kind: .afterShortcut,
+                                     attempt: attempt, client: client)
+        }
+        guard deleteCount <= word.count, caret >= kept else { return nil }
+        tracker.restart(at: caret)
+        let whole = String(String.UnicodeScalarView(word.dropLast(deleteCount))) + text
+        return replaceAtFollowed(caret, deleteCount: kept, text: whole, kind: .restoreStart,
+                                 attempt: attempt, client: client)
     }
 
     /// The word at the end of `units` is `word`, or ends with it when D20 started `word` right
@@ -1999,7 +2033,7 @@ public struct InPlaceComposer {
         guard anchors else { return }
         shortcutSinceAnswer = false
         guard answer.length == 0, answer.location != NSNotFound, answer.location >= 0 else { return }
-        tracker.anchor(at: answer.location)
+        tracker.anchor(at: answer.location, afterShortcut: true)
     }
 
     /// Inserts at the current selection without asking where it is (deleteCount 0).

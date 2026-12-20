@@ -69,6 +69,12 @@ public struct PerfLog {
         /// with no selection that the word may still end at: the word is kept
         /// (`InPlaceComposer.unseenShortcut`).
         case shortcutKept = "shortcut_kept"
+        /// D11 "Sau phím tắt": the text read placed the caret anchored after a shortcut
+        /// elsewhere; replaced at that caret (`CursorTracker.resolveAfterShortcut`).
+        case afterShortcut = "after_shortcut"
+        /// As `afterShortcut`, where a late ⌘A typed over the start of the word: the whole word
+        /// replaced what the app kept of it.
+        case restoreStart = "restore_start"
     }
 
     /// Off unless set, in Debug builds too. Set in the global domain, which a shell can write
