@@ -4,9 +4,8 @@ import Foundation
 /// `selectedRange` right after a replacement, at most `probeLimit` times per activation (N3).
 ///
 /// A field that selects the range and types the new text later, as JetBrains Runtime does,
-/// runs a Return or Tab sent on with the replacement on the selection instead and drops the
-/// new text. In such a field Return and Tab do not restore the word (D4). The first probe
-/// that tells classifies the field: a restore can come at the first word of an activation.
+/// runs a Return or Tab sent on with the replacement on the selection and drops the new text,
+/// so there they do not restore (D4); hence `InPlaceComposer.probeFieldEarly`.
 struct FieldReplacement {
     enum Classification: String {
         /// Still probing.

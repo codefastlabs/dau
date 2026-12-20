@@ -160,6 +160,9 @@ public struct InPlaceComposer {
     private var keyAnswer: NSRange?
     /// What the probe after this key's replacement showed; nil: no probe.
     private var keyProbe: FieldReplacement.Evidence?
+    /// A key that only added text at the caret was sent as a replacement to probe the field
+    /// (`probeFieldEarly`); once per activation.
+    private var probedEarly = false
 
     /// The last word this composer produced, as it was when a word-ending character typed
     /// here ended it (D20 "Từ hệ thống vừa sửa"). Lives for the next key, plus one ⌫ in
@@ -464,6 +467,7 @@ public struct InPlaceComposer {
         typedSinceAnswer = []
         answersStillWhileWaiting = false
         field = FieldReplacement()
+        probedEarly = false
     }
 
     // MARK: - Keys
@@ -817,10 +821,16 @@ public struct InPlaceComposer {
         case .passThrough:
             if let selection, Self.isOvertyped(selection) {
                 result = passOverSelection(scalar, selection: selection)
+            } else if let probed = probeFieldEarly(adding: TextBuffer([scalar]), word: wordBefore, engine: engine,
+                                                   client: client) {
+                result = probed
             } else {
                 result = Outcome(consumed: typeCharacter(scalar, client: client))
                 tracker.typedAtCaret(String(Character(scalar)))
             }
+        case .replace(0, let insert) where selection == nil:
+            result = probeFieldEarly(adding: insert, word: wordBefore, engine: engine, client: client)
+                ?? replace(deleteCount: 0, insert: insert, selection: nil, client: client)
         case .replace(let deleteCount, let insert):
             result = replace(deleteCount: deleteCount, insert: insert, selection: selection, client: client,
                              word: wordBefore)
@@ -1991,6 +2001,24 @@ public struct InPlaceComposer {
         let answer = ClientRange.sanitized(client.selectedRangeAfterReplacement())
         keyProbe = field.note(answer: answer, answerBefore: keyAnswer, replaced: range,
                               insertedLength: text.utf16.count)
+    }
+
+    /// N3 "Ngoại lệ dò loại ô": while the field is unclassified, a key that only adds `added`
+    /// at the caret, after which the word would change if it ended now, replaces the last unit
+    /// of `word` with that unit plus `added`, so the probe (`FieldReplacement`) runs before a
+    /// Return or Tab restore. Once per activation. nil: the key goes in at the caret, also when
+    /// the answer leaves no place to replace.
+    private mutating func probeFieldEarly(adding added: TextBuffer, word: [Unicode.Scalar]?, engine: VietEngine,
+                                          client: some InPlaceClient) -> Outcome? {
+        guard field.isProbing, !probedEarly, let word, let last = word.last, engine.lastShown != nil else {
+            return nil
+        }
+        var ending = engine
+        guard case .replace = ending.endWord() else { return nil }
+        probedEarly = true
+        let result = replace(deleteCount: 1, insert: TextBuffer([last] + Array(added)), selection: nil,
+                             client: client, word: word)
+        return result.kind == .mismatch || result.kind == .unsupported ? nil : result
     }
 
     /// One read of up to `readLength` UTF-16 units before `location` (D11, D20). nil: the

@@ -55,10 +55,22 @@ struct BurstResyncTests {
     @Test("an English word typed fast is not read again for the locked-word check")
     func englishWordInBurstAsksNothingMore() {
         var s = InPlaceSession()
+        s.type("Chaof ")  // classifies the field: no early probe (`probeFieldEarly`) answers mid-word
+        let reads = s.reads
+        s.interval = 0.01
+        s.type("windows ")
+        #expect(s.doc.text == "Chào windows ")
+        #expect(s.reads == reads)
+    }
+
+    @Test("an English word typed fast first after activation: the early field probe answers before its last letters, so the locked-word check reads once")
+    func englishWordInBurstAfterEarlyProbe() {
+        var s = InPlaceSession()
         s.interval = 0.01
         s.type("windows ")
         #expect(s.doc.text == "windows ")
-        #expect(s.reads == 0)
+        #expect(s.reads == 1)
+        #expect(s.overCalls == 0)
     }
 
     @Test("in a burst, an answer from before the app's last answer does not re-sync")
