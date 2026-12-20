@@ -309,17 +309,27 @@ struct MoveKeyTests {
         #expect(s.last.backspaceWait != nil)
     }
 
-    @Test("⇧← ⇧← X: the X waits until the answer has changed once per key, then overtypes both letters")
-    func shiftArrowRun() {
+    @Test("⇧← ⇧← X in an app that applies keys at once: no wait, the X overtypes both letters")
+    func shiftArrowRunApplied() {
         var s = Session.typedXem()
         s.key(.move)
         s.key(.move)
-        s.client.answers = [NSRange(location: 3, length: 0), NSRange(location: 2, length: 1),
-                            NSRange(location: 1, length: 2)]
+        s.client.answers = [NSRange(location: 1, length: 2)]
+        s.type("X")
+        #expect(s.last.kind == .overtype)
+        #expect(s.last.backspaceWait == nil)
+    }
+
+    @Test("⇧← ⇧← X while the app holds the run: the X waits as for one key, until the answer moves")
+    func shiftArrowRunHeld() {
+        var s = Session.typedXem()
+        s.key(.move)
+        s.key(.move)
+        s.client.answers = [NSRange(location: 3, length: 0), NSRange(location: 1, length: 2)]
         s.type("X")
         #expect(s.last.kind == .overtype)
         #expect(s.last.backspaceWait?.applied == true)
-        #expect(s.last.backspaceWait?.asks == 2)
+        #expect(s.last.backspaceWait?.asks == 1)
     }
 
     @Test("one plain ←: any other answer is the key applied, as for every single move key")

@@ -140,13 +140,14 @@ public struct InPlaceComposer {
             return next
         }
 
-        /// The app has applied the keys: for a ⌫, a key over a selection or one move key, any
-        /// answer other than `pending`; for a run of steps, the caret at the run's end; for
-        /// another run, an answer that changed once per key (`changes`, counted by the caller).
-        func isApplied(_ answer: NSRange, changes: Int) -> Bool {
-            guard moves > 1 else { return answer != pending }
-            if let applied { return answer == applied }
-            return changes >= moves
+        /// The app has applied the keys: for a run of steps, the caret at the run's end; for a
+        /// ⌫, a key over a selection, one move key or another run, any answer other than
+        /// `pending`. Only a run of steps says where the caret ends, so only it can tell the
+        /// first keys applied from all of them; another run waits as one key, or it would wait
+        /// the whole limit in every app that applies keys at once.
+        func isApplied(_ answer: NSRange) -> Bool {
+            guard moves > 1, let applied else { return answer != pending }
+            return answer == applied
         }
     }
 
@@ -1939,21 +1940,18 @@ public struct InPlaceComposer {
         guard let wait = armedBackspaceWait else { return answer }
         armedBackspaceWait = nil
         let pending = wait.pending
-        var changes = answer == pending ? 0 : 1
-        // A run may answer with only its first keys applied; any other key, with the key applied.
-        guard !wait.isApplied(answer, changes: changes), wait.moves > 1 || answer == pending else { return answer }
+        // A run of steps may answer with only its first keys applied.
+        guard !wait.isApplied(answer) else { return answer }
         // The limit counts the time of the asks too, from the client's clock.
         let start = client.waitClock
         var asks = 0
         while client.waitClock - start < Self.backspaceWaitLimit {
             client.pause(Self.backspaceWaitStep)
             asks += 1
-            let previous = answer
             answer = currentAnswer(of: client)
-            if answer != previous { changes += 1 }
-            if wait.isApplied(answer, changes: changes) { break }
+            if wait.isApplied(answer) { break }
         }
-        let applied = wait.moves > 0 ? wait.isApplied(answer, changes: changes)
+        let applied = wait.moves > 0 ? wait.isApplied(answer)
             : wait.applied.map { answer == $0 } ?? (answer != pending)
         keyWait = BackspaceWait(asks: asks, waited: client.waitClock - start, applied: applied)
         // Only a key known to change the answer tells: a move key may leave the caret where it was.
