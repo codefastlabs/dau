@@ -123,7 +123,7 @@ Luật viết đầy đủ ở [`docs/CLAUDE.md`](docs/CLAUDE.md). Các luật d
 
 - **Một việc đã kiểm chứng là một commit**; diff lớn thì một commit cho mỗi vùng mã. `Progress.md` và nhật ký mốc sửa trong cùng commit với việc chúng ghi lại.
 - **Commit message** bằng tiếng Anh theo Conventional Commits. Tiêu đề không quá 72 ký tự, nói thay đổi là gì. Thân không quá 6 dòng: vì sao đổi, rồi một dòng bằng chứng gồm lệnh kiểm và kết quả (số test đạt, số đo). Thân không liệt kê file, không kể diễn biến hay ai kiểm, không chép điều tài liệu đã ghi và không có đoạn "Also:"; thay đổi phụ đáng nói là commit riêng. Hook `.githooks/commit-msg` chặn tiêu đề sai dạng và cảnh báo phần thân.
-- Hook chạy `scripts/check-comments/check.sh` trước mỗi `git commit`, chặn khi có lỗi và in cảnh báo cần đọc lại.
+- Hook git `.githooks/pre-commit` chạy `scripts/check-comments/check.sh` trước mỗi `git commit`, chặn khi có lỗi và in cảnh báo cần đọc lại.
 - **Sửa commit chưa push thì gộp vào nó** (`git commit --fixup` rồi `git rebase --autosquash`, hoặc `git reset --soft` với các commit cuối), không thêm commit "sửa lại". Commit mà mã của nó đã ghi ở chỗ khác (cột `fix` của `scripts/check-mutants/*.tsv`) thì không gộp, vì gộp đổi mã đó; bản sửa thêm là commit mới. Trước mỗi lần push, xem `git log origin/main..` và chỉ gộp commit sửa commit khác. Không bao giờ viết lại `main` đã push (lý do: `docs/internal/Releasing.md`, đoạn "Số build").
 - **Commit khi subagent đang chạy** dùng `git commit --only <paths>` để không cuốn theo file subagent đã stage; dặn subagent làm như vậy.
 

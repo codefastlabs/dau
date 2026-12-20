@@ -1,0 +1,13 @@
+#!/bin/zsh
+# Checks the comments the commit adds before it is made (scripts/check-comments/check.sh).
+# Side effects: none
+# Usage: run by git, not by hand. Exit status: as check.sh; a failure (1) or a bad call (2) stops
+# the commit, warnings are printed and the commit goes through.
+# Git points the index at what the commit will hold (`git commit -a` and `git commit --only <paths>`
+# included), so the default staged mode of check.sh checks exactly the commit's diff.
+# Enable once per clone: git config core.hooksPath .githooks (scripts/dev/doctor.sh checks it).
+# Skip once: git commit --no-verify.
+
+set -uo pipefail
+root=$(git rev-parse --show-toplevel) || exit 1
+exec "$root/scripts/check-comments/check.sh"

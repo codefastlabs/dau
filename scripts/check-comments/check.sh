@@ -2,15 +2,12 @@
 # Checks the comments of Swift, TypeScript and zsh code against docs/internal/CodeComments.md.
 # Side effects: none
 #
-# Usage: scripts/check-comments/check.sh [--all | --range A..B | --paths A,B | --worktree]
+# Usage: scripts/check-comments/check.sh [--all | --range A..B]
 #
 # Default: the staged diff (git diff --cached). The mode flags exclude one another.
 #   --all            every tracked file, for an audit or to measure a cleanup; also prints the
 #                    share of comment lines per area (Packages/<name>, Apps/<name>, scripts, site)
 #   --range A..B     the diff of a commit range
-#   --paths A,B      the working tree against HEAD, for those paths (relative to the current
-#                    directory); for `git commit --only <paths>`
-#   --worktree       the working tree against HEAD, every tracked file; for `git commit -a`
 #   -h, --help       print this text
 # Files: *.swift, *.sh, *.ts, *.tsx; not under docs/, node_modules, generated files. Comments:
 # // /// /* */ in Swift and TypeScript, # in zsh. The header comment block of a zsh script
@@ -30,7 +27,7 @@ root=${here:h:h}
 source "$root/scripts/lib/log.sh"
 source "$root/scripts/lib/args.sh"
 
-mode=staged flag='' range='' paths=()
+mode=staged flag='' range=''
 pick() { # flag: one mode only
   [[ -z $flag ]] || arg_conflict $flag $1
   flag=$1
@@ -38,12 +35,8 @@ pick() { # flag: one mode only
 while (( $# )); do
   case $1 in
     --all)      pick --all; mode=all; shift ;;
-    --worktree) pick --worktree; mode=worktree; shift ;;
     --range)    pick --range; arg_value "$@"; mode=range; range=$2
                 [[ $range == *..* ]] || arg_missing "--range cần A..B, nhận $range"; shift 2 ;;
-    --paths)    pick --paths; arg_list paths "$@"; mode=paths; shift 2
-                (( $#paths )) || arg_missing "--paths cần ít nhất một đường dẫn"
-                paths=(${${paths:A}#$root/}) ;;
     -h|--help)  arg_help ;;
     *)          arg_unknown "$1" ;;
   esac
@@ -71,9 +64,7 @@ case $mode in
     case $mode in
       staged) diff=(git -c core.quotepath=off diff --cached -U0 --no-ext-diff --no-renames --diff-filter=ACM); scope="diff đã stage" ;;
       range) diff=(git -c core.quotepath=off diff -U0 --no-ext-diff --no-renames --diff-filter=ACM $range); scope="diff $range" ;;
-      paths|worktree) diff=(git -c core.quotepath=off diff HEAD -U0 --no-ext-diff --no-renames --diff-filter=ACM); scope="cây làm việc so với HEAD" ;;
     esac
-    if [[ $mode == paths ]]; then diff+=(-- $paths); fi
     $diff > $tmp/diff 2>/dev/null || log_die $([[ $mode == range ]] && print 2 || print 1) "git diff lỗi ($scope)"
     awk '/^\+\+\+ b\//{p=substr($0,7); sub(/\t.*/,"",p)} /^@@/{split($3,a,","); s=substr(a[1],2); n=(a[2]==""?1:a[2]); if(n>0) printf "%s\t%d\t%d\n", p, s, n}' $tmp/diff > $tmp/map
     for f in ${(u)${(f)"$(cut -f1 $tmp/map)"}}; do
@@ -82,7 +73,6 @@ case $mode in
       case $mode in
         staged) git show ":$f" > $tmp/c/$f ;;
         range) git show "${range##*..}:$f" > $tmp/c/$f ;;
-        paths|worktree) cp $f $tmp/c/$f ;;
       esac 2>/dev/null || continue
       changed+=($f)
     done
