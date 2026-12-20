@@ -15,7 +15,9 @@ struct ReportFields: Equatable {
 
     /// Whether a text field holds something the user typed, which closing would lose.
     var hasUserText: Bool {
-        [website, keys, got, expected].contains { !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        [website, keys, got, expected].contains {
+            !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
     }
 }
 
@@ -87,11 +89,11 @@ final class ReportDraft {
     /// Lists the apps and reads Dấu's errors.
     func start() {
         #if DEBUG
-        if DebugCapture.reportDirectory != nil {
-            // Never the user's apps, log or crash reports.
-            DebugCapture.fillReportSample(self)
-            return
-        }
+            if DebugCapture.reportDirectory != nil {
+                // Never the user's apps, log or crash reports.
+                DebugCapture.fillReportSample(self)
+                return
+            }
         #endif
         loadApps()
         readDiagnostics()

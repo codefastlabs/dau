@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import Dau
 
 @MainActor
@@ -14,7 +15,8 @@ final class FakeProcesses: InputMethodProcesses {
 
     func isRunning(bundleID: String) -> Bool { running }
     func requestQuit(bundleID: String) {
-        log.append("requestQuit"); order?.log.append("requestQuit")
+        log.append("requestQuit")
+        order?.log.append("requestQuit")
         if honoursQuit { running = false }
     }
     func forceQuit(bundleID: String) {
@@ -25,7 +27,8 @@ final class FakeProcesses: InputMethodProcesses {
     var launched: [URL] = []
     var launchAnswer: InputMethodLaunch = .started
     func launch(bundleURL: URL, bundleID: String) async -> InputMethodLaunch {
-        log.append("launch"); order?.log.append("launch")
+        log.append("launch")
+        order?.log.append("launch")
         launched.append(bundleURL)
         return launchAnswer
     }

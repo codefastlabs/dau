@@ -1,6 +1,7 @@
+import DauShared
 import Foundation
 import Testing
-import DauShared
+
 @testable import Dau
 
 @Suite("Sidebar search")
@@ -38,7 +39,9 @@ struct SidebarSearchTests {
         for query in ["Uninstall", "Remove Dấu from this Mac"] {
             #expect(SettingsSection.updates.matches(query), "\(query)")
         }
-        for query in ["Đề xuất", "Bật gạch chân", "Thêm ứng dụng", "gạch chân", "de xuat", "co gach chan"] {
+        for query in [
+            "Đề xuất", "Bật gạch chân", "Thêm ứng dụng", "gạch chân", "de xuat", "co gach chan",
+        ] {
             #expect(SettingsSection.apps.matches(query, localize: vi), "\(query)")
         }
         for query in ["Gỡ cài đặt", "Gỡ Dấu khỏi máy"] {

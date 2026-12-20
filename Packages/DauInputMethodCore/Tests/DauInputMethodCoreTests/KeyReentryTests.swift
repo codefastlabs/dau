@@ -1,7 +1,8 @@
-import Foundation
 import DauEngine
-@testable import DauInputMethodCore
+import Foundation
 import Testing
+
+@testable import DauInputMethodCore
 
 @Suite("Calls back into the controller during a key or a reset (D18, KeyReentry)")
 struct KeyReentryTests {
@@ -38,10 +39,14 @@ struct KeyReentryTests {
         var resets = 0
 
         func handle(_ route: KeyRoute, client: OddClient, time: TimeInterval) -> Bool {
-            guard let consumed = reentry.key({
-                underline ? composer.handle(route, engine: &engine, client: client).consumed
-                          : inPlace.handle(route, time: time, engine: &engine, client: client).consumed
-            }) else {
+            guard
+                let consumed = reentry.key({
+                    underline
+                        ? composer.handle(route, engine: &engine, client: client).consumed
+                        : inPlace.handle(route, time: time, engine: &engine, client: client)
+                            .consumed
+                })
+            else {
                 reentry.run { [self] in resetComposition(client: client) }
                 return false
             }
@@ -91,7 +96,9 @@ struct KeyReentryTests {
         #expect(controller.resets == 2)
     }
 
-    @Test("underline: a reset commits the word, and the client commits and deactivates from inside that insertText")
+    @Test(
+        "underline: a reset commits the word, and the client commits and deactivates from inside that insertText"
+    )
     func commitDuringResetCommit() {
         let controller = Controller()
         controller.underline = true

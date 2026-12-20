@@ -1,12 +1,15 @@
+import DauEngine
 // A dictionary syllable read as letters, and the keys people type for it (D28), written
 // from Vietnamese spelling without calling the engine (D10).
 import Foundation
-import DauEngine
 
 enum SweepMod: Equatable, Sendable { case none, hat, breve, horn, stroke }
 
 /// Tones in VNI digit order (1 sắc … 5 nặng).
-enum SweepTone: Int, Equatable, Sendable { case none = 0, acute, grave, hook, tilde, dot }
+enum SweepTone: Int, Equatable, Sendable {
+    case none = 0
+    case acute, grave, hook, tilde, dot
+}
 
 enum SweepCase: String, CaseIterable, Sendable {
     case lower, capitalized, allCaps
@@ -44,7 +47,9 @@ struct SweepSyllable: Equatable, Sendable {
         for ch in String(text).lowercased().decomposedStringWithCanonicalMapping.unicodeScalars {
             switch ch.value {
             case 0x302, 0x306, 0x31B:
-                guard let last = s.letters.indices.last, s.letters[last].mod == .none else { return nil }
+                guard let last = s.letters.indices.last, s.letters[last].mod == .none else {
+                    return nil
+                }
                 let mod: SweepMod = ch.value == 0x302 ? .hat : ch.value == 0x306 ? .breve : .horn
                 let fits: Bool
                 switch mod {
@@ -55,8 +60,10 @@ struct SweepSyllable: Equatable, Sendable {
                 guard fits else { return nil }
                 s.letters[last].mod = mod
             case 0x300, 0x301, 0x303, 0x309, 0x323:
-                guard let last = s.letters.indices.last, s.tone == .none, s.letters[last].isVowel else { return nil }
-                s.tone = [0x301: .acute, 0x300: .grave, 0x309: .hook, 0x303: .tilde, 0x323: .dot][ch.value]!
+                guard let last = s.letters.indices.last, s.tone == .none, s.letters[last].isVowel
+                else { return nil }
+                s.tone = [0x301: .acute, 0x300: .grave, 0x309: .hook, 0x303: .tilde, 0x323: .dot][
+                    ch.value]!
                 s.sourceToneIndex = last
             case 0x111: s.letters.append(SweepLetter(base: "d", mod: .stroke))
             case 0x61...0x7A: s.letters.append(SweepLetter(base: ch, mod: .none))
@@ -71,11 +78,14 @@ struct SweepSyllable: Equatable, Sendable {
     var initialCount: Int {
         var v = 0
         while v < letters.count && !letters[v].isVowel { v += 1 }
-        if v == 1 && letters[0].base == "q" && letters.count > 2 && letters[1].base == "u" && letters[1].mod == .none {
+        if v == 1 && letters[0].base == "q" && letters.count > 2 && letters[1].base == "u"
+            && letters[1].mod == .none
+        {
             return 2
         }
         if v == 1 && letters[0].base == "g" && letters.count > 2 && letters[1].base == "i"
-            && letters[1].mod == .none && letters[2].isVowel {
+            && letters[1].mod == .none && letters[2].isVowel
+        {
             return 2
         }
         return v
@@ -99,7 +109,8 @@ struct SweepSyllable: Equatable, Sendable {
         if n.count == 1 { return n.lowerBound }
         if n.count >= 3 { return n.lowerBound + 1 }
         if n.upperBound < letters.count { return n.lowerBound + 1 }
-        let pair = String(String.UnicodeScalarView([letters[n.lowerBound].base, letters[n.lowerBound + 1].base]))
+        let pair = String(
+            String.UnicodeScalarView([letters[n.lowerBound].base, letters[n.lowerBound + 1].base]))
         if pair == "oa" || pair == "oe" || pair == "uy" {
             return placement == .modern ? n.lowerBound + 1 : n.lowerBound
         }
@@ -128,7 +139,9 @@ struct SweepSyllable: Equatable, Sendable {
                 }
             }
             if i == toneAt {
-                view.append(["", "\u{301}", "\u{300}", "\u{309}", "\u{303}", "\u{323}"][tone.rawValue].unicodeScalars.first!)
+                view.append(
+                    ["", "\u{301}", "\u{300}", "\u{309}", "\u{303}", "\u{323}"][tone.rawValue]
+                        .unicodeScalars.first!)
             }
         }
         let lower = String(view).precomposedStringWithCanonicalMapping
@@ -136,7 +149,8 @@ struct SweepSyllable: Equatable, Sendable {
         case .lower: return lower
         case .allCaps: return lower.uppercased().precomposedStringWithCanonicalMapping
         case .capitalized:
-            return (lower.prefix(1).uppercased() + lower.dropFirst()).precomposedStringWithCanonicalMapping
+            return (lower.prefix(1).uppercased() + lower.dropFirst())
+                .precomposedStringWithCanonicalMapping
         }
     }
 
@@ -184,21 +198,27 @@ enum SweepKeys {
 
     /// Keys for `s` typed in `order`, with the case of `letterCase` (D34: the first key
     /// sets the case of a letter, so "Capitalized" upper-cases the first key only).
-    static func keys(_ s: SweepSyllable, _ order: KeyOrder, _ method: Method,
-                     _ placement: EngineOptions.TonePlacement, _ letterCase: SweepCase = .lower) -> [Unicode.Scalar] {
+    static func keys(
+        _ s: SweepSyllable, _ order: KeyOrder, _ method: Method,
+        _ placement: EngineOptions.TonePlacement, _ letterCase: SweepCase = .lower
+    ) -> [Unicode.Scalar] {
         let telex = method != .vni
         let nucleus = s.nucleus
         let toneAt = s.toneIndex(placement)
         var keys: [Unicode.Scalar] = []
         var deferred: [Unicode.Scalar] = []
-        func flushDeferred() { keys += deferred; deferred = [] }
+        func flushDeferred() {
+            keys += deferred
+            deferred = []
+        }
 
         for (i, l) in s.letters.enumerated() {
             keys.append(l.base)
             // Telex "oo" with no circumflex: a third o undoes the circumflex without the
             // D26 lock ("xooong" → "xoong").
             if telex && l.base == "o" && l.mod == .none && i > 0 && s.letters[i - 1] == l
-                && nucleus.contains(i - 1) {
+                && nucleus.contains(i - 1)
+            {
                 keys.append("o")
             }
             if l.mod != .none {
@@ -209,7 +229,11 @@ enum SweepKeys {
                 case .inlineToneEnd, .inlineToneAfterVowel:
                     keys.append(key)
                 case .groupToneEnd:
-                    if l.mod == .stroke { keys.append(key) } else if !pairedHorn { deferred.append(key) }
+                    if l.mod == .stroke {
+                        keys.append(key)
+                    } else if !pairedHorn {
+                        deferred.append(key)
+                    }
                 case .wordEndToneEnd:
                     if !pairedHorn { deferred.append(key) }
                 }

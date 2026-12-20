@@ -1,5 +1,6 @@
-import Testing
 import DauShared
+import Testing
+
 @testable import Dau
 
 /// The selected rule of "App rules", which "−" removes.

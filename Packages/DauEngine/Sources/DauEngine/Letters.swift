@@ -27,24 +27,24 @@ enum Mod {
 /// Tones, stored once per word.
 enum Tone {
     static let none: UInt8 = 0
-    static let acute: UInt8 = 1   // sắc
-    static let grave: UInt8 = 2   // huyền
-    static let hook: UInt8 = 3    // hỏi
-    static let tilde: UInt8 = 4   // ngã
-    static let dot: UInt8 = 5     // nặng
+    static let acute: UInt8 = 1  // sắc
+    static let grave: UInt8 = 2  // huyền
+    static let hook: UInt8 = 3  // hỏi
+    static let tilde: UInt8 = 4  // ngã
+    static let dot: UInt8 = 5  // nặng
 }
 
 /// Single-byte codes that identify a letter with its modifier, used by the spelling
 /// tables. Plain letters use their lowercase ASCII byte; modified letters use an
 /// uppercase ASCII byte that cannot otherwise occur (codes are always case-folded).
 enum Code {
-    static let aHat = UInt8(ascii: "A")    // â
+    static let aHat = UInt8(ascii: "A")  // â
     static let aBreve = UInt8(ascii: "B")  // ă
-    static let eHat = UInt8(ascii: "E")    // ê
-    static let oHat = UInt8(ascii: "O")    // ô
-    static let oHorn = UInt8(ascii: "P")   // ơ
-    static let uHorn = UInt8(ascii: "U")   // ư
-    static let dStroke = UInt8(ascii: "D") // đ
+    static let eHat = UInt8(ascii: "E")  // ê
+    static let oHat = UInt8(ascii: "O")  // ô
+    static let oHorn = UInt8(ascii: "P")  // ơ
+    static let uHorn = UInt8(ascii: "U")  // ư
+    static let dStroke = UInt8(ascii: "D")  // đ
 
     @inline(__always)
     static func of(base: UInt8, mod: UInt8) -> UInt8 {
@@ -90,7 +90,7 @@ enum Code {
 
 /// A decomposed letter: what one precomposed scalar means to the engine.
 struct LetterInfo: Sendable, Equatable {
-    var base: UInt8   // lowercase ASCII letter or ASCII digit
+    var base: UInt8  // lowercase ASCII letter or ASCII digit
     var mod: UInt8
     var tone: UInt8
     var upper: Bool
@@ -114,21 +114,23 @@ enum Letters {
     /// Lowercase precomposed vowels. Rows: a ă â e ê i o ô ơ u ư y.
     /// Columns: no tone, sắc, huyền, hỏi, ngã, nặng (the `Tone` order).
     static let composed: [UInt32] = [
-        0x0061, 0x00E1, 0x00E0, 0x1EA3, 0x00E3, 0x1EA1, // a
-        0x0103, 0x1EAF, 0x1EB1, 0x1EB3, 0x1EB5, 0x1EB7, // ă
-        0x00E2, 0x1EA5, 0x1EA7, 0x1EA9, 0x1EAB, 0x1EAD, // â
-        0x0065, 0x00E9, 0x00E8, 0x1EBB, 0x1EBD, 0x1EB9, // e
-        0x00EA, 0x1EBF, 0x1EC1, 0x1EC3, 0x1EC5, 0x1EC7, // ê
-        0x0069, 0x00ED, 0x00EC, 0x1EC9, 0x0129, 0x1ECB, // i
-        0x006F, 0x00F3, 0x00F2, 0x1ECF, 0x00F5, 0x1ECD, // o
-        0x00F4, 0x1ED1, 0x1ED3, 0x1ED5, 0x1ED7, 0x1ED9, // ô
-        0x01A1, 0x1EDB, 0x1EDD, 0x1EDF, 0x1EE1, 0x1EE3, // ơ
-        0x0075, 0x00FA, 0x00F9, 0x1EE7, 0x0169, 0x1EE5, // u
-        0x01B0, 0x1EE9, 0x1EEB, 0x1EED, 0x1EEF, 0x1EF1, // ư
-        0x0079, 0x00FD, 0x1EF3, 0x1EF7, 0x1EF9, 0x1EF5, // y
+        0x0061, 0x00E1, 0x00E0, 0x1EA3, 0x00E3, 0x1EA1,  // a
+        0x0103, 0x1EAF, 0x1EB1, 0x1EB3, 0x1EB5, 0x1EB7,  // ă
+        0x00E2, 0x1EA5, 0x1EA7, 0x1EA9, 0x1EAB, 0x1EAD,  // â
+        0x0065, 0x00E9, 0x00E8, 0x1EBB, 0x1EBD, 0x1EB9,  // e
+        0x00EA, 0x1EBF, 0x1EC1, 0x1EC3, 0x1EC5, 0x1EC7,  // ê
+        0x0069, 0x00ED, 0x00EC, 0x1EC9, 0x0129, 0x1ECB,  // i
+        0x006F, 0x00F3, 0x00F2, 0x1ECF, 0x00F5, 0x1ECD,  // o
+        0x00F4, 0x1ED1, 0x1ED3, 0x1ED5, 0x1ED7, 0x1ED9,  // ô
+        0x01A1, 0x1EDB, 0x1EDD, 0x1EDF, 0x1EE1, 0x1EE3,  // ơ
+        0x0075, 0x00FA, 0x00F9, 0x1EE7, 0x0169, 0x1EE5,  // u
+        0x01B0, 0x1EE9, 0x1EEB, 0x1EED, 0x1EEF, 0x1EF1,  // ư
+        0x0079, 0x00FD, 0x1EF3, 0x1EF7, 0x1EF9, 0x1EF5,  // y
     ]
 
-    static let rowBase: [UInt8] = [Ch.a, Ch.a, Ch.a, Ch.e, Ch.e, Ch.i, Ch.o, Ch.o, Ch.o, Ch.u, Ch.u, Ch.y]
+    static let rowBase: [UInt8] = [
+        Ch.a, Ch.a, Ch.a, Ch.e, Ch.e, Ch.i, Ch.o, Ch.o, Ch.o, Ch.u, Ch.u, Ch.y,
+    ]
     static let rowMod: [UInt8] = [
         Mod.none, Mod.hook, Mod.hat, Mod.none, Mod.hat, Mod.none,
         Mod.none, Mod.hat, Mod.hook, Mod.none, Mod.hook, Mod.none,
@@ -162,18 +164,32 @@ enum Letters {
     /// Decomposes a scalar that can be part of a word (ASCII letters and digits, đ,
     /// precomposed Vietnamese vowels); nil ends the word (D4).
     static func decompose(_ v: UInt32) -> LetterInfo? {
-        if v >= 0x61 && v <= 0x7A { return LetterInfo(base: UInt8(v), mod: Mod.none, tone: Tone.none, upper: false) }
-        if v >= 0x41 && v <= 0x5A { return LetterInfo(base: UInt8(v + 0x20), mod: Mod.none, tone: Tone.none, upper: true) }
-        if v >= 0x30 && v <= 0x39 { return LetterInfo(base: UInt8(v), mod: Mod.none, tone: Tone.none, upper: false) }
+        if v >= 0x61 && v <= 0x7A {
+            return LetterInfo(base: UInt8(v), mod: Mod.none, tone: Tone.none, upper: false)
+        }
+        if v >= 0x41 && v <= 0x5A {
+            return LetterInfo(base: UInt8(v + 0x20), mod: Mod.none, tone: Tone.none, upper: true)
+        }
+        if v >= 0x30 && v <= 0x39 {
+            return LetterInfo(base: UInt8(v), mod: Mod.none, tone: Tone.none, upper: false)
+        }
         if v < 0xC0 { return nil }
-        if v == 0x0111 { return LetterInfo(base: Ch.d, mod: Mod.stroke, tone: Tone.none, upper: false) }
-        if v == 0x0110 { return LetterInfo(base: Ch.d, mod: Mod.stroke, tone: Tone.none, upper: true) }
+        if v == 0x0111 {
+            return LetterInfo(base: Ch.d, mod: Mod.stroke, tone: Tone.none, upper: false)
+        }
+        if v == 0x0110 {
+            return LetterInfo(base: Ch.d, mod: Mod.stroke, tone: Tone.none, upper: true)
+        }
         if let found = lookup(v) {
-            return LetterInfo(base: rowBase[found / 6], mod: rowMod[found / 6], tone: UInt8(found % 6), upper: false)
+            return LetterInfo(
+                base: rowBase[found / 6], mod: rowMod[found / 6], tone: UInt8(found % 6),
+                upper: false)
         }
         let lowerCandidate = v < 0x100 ? v + 0x20 : v + 1
         if let found = lookup(lowerCandidate) {
-            return LetterInfo(base: rowBase[found / 6], mod: rowMod[found / 6], tone: UInt8(found % 6), upper: true)
+            return LetterInfo(
+                base: rowBase[found / 6], mod: rowMod[found / 6], tone: UInt8(found % 6),
+                upper: true)
         }
         return nil
     }

@@ -1,4 +1,5 @@
 import Foundation
+
 @testable import DauInputMethodCore
 
 /// A text document seen through `IMKTextInput` with document access (TSMDocumentAccess),
@@ -55,7 +56,9 @@ final class FakeDocument: InPlaceClient {
     func selectedRange() -> NSRange {
         calls.append(.selectedRange)
         if noAccess { return NSRange(location: NSNotFound, length: NSNotFound) }
-        let (end, length) = stale && !staleText ? (previous.cursor, previous.selectionLength) : (cursor, selectionLength)
+        let (end, length) =
+            stale && !staleText
+            ? (previous.cursor, previous.selectionLength) : (cursor, selectionLength)
         return NSRange(location: end - length, length: length)
     }
 
@@ -66,7 +69,8 @@ final class FakeDocument: InPlaceClient {
         let source = stale ? previous.text : text
         let utf16 = Array(source.utf16)
         guard range.location >= 0, range.location + range.length <= utf16.count else { return nil }
-        return String(decoding: utf16[range.location..<(range.location + range.length)], as: UTF16.self)
+        return String(
+            decoding: utf16[range.location..<(range.location + range.length)], as: UTF16.self)
     }
 
     func insertText(_ string: String, replacementRange: NSRange) {
@@ -110,7 +114,9 @@ final class FakeDocument: InPlaceClient {
     func defaultAction(_ route: KeyRoute) {
         switch route {
         case .character(let c):
-            insertText(String(Character(c)), replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
+            insertText(
+                String(Character(c)),
+                replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
             calls.removeLast()
         case .backspace:
             guard cursor > 0 else { return }
@@ -121,7 +127,8 @@ final class FakeDocument: InPlaceClient {
                 cursor -= 1
             }
         case .endWord:
-            insertText(endWordText, replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
+            insertText(
+                endWordText, replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
             calls.removeLast()
         case .ignore, .move, .step:
             break

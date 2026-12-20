@@ -31,7 +31,8 @@ struct LayoutNames: Sendable {
     /// Table languages to try for a preferred language, most specific first:
     /// "zh-Hans-CN" → zh_Hans_CN, zh_Hans, zh; "en-VN" → en_VN, en.
     static func candidates(for language: String) -> [String] {
-        var parts = language.replacingOccurrences(of: "-", with: "_").split(separator: "_").map(String.init)
+        var parts = language.replacingOccurrences(of: "-", with: "_").split(separator: "_").map(
+            String.init)
         var result: [String] = []
         while !parts.isEmpty {
             result.append(parts.joined(separator: "_"))
@@ -42,24 +43,30 @@ struct LayoutNames: Sendable {
 
     // MARK: The real system
 
-    static let layoutBundleTable = URL(fileURLWithPath:
-        "/System/Library/Keyboard Layouts/AppleKeyboardLayouts.bundle/Contents/Resources/InfoPlist.loctable")
+    static let layoutBundleTable = URL(
+        fileURLWithPath:
+            "/System/Library/Keyboard Layouts/AppleKeyboardLayouts.bundle/Contents/Resources/InfoPlist.loctable"
+    )
 
     /// The global domain's language list, not this process's (D41).
     static func systemLanguages() -> [String] {
-        CFPreferencesCopyValue("AppleLanguages" as CFString, kCFPreferencesAnyApplication,
-                               kCFPreferencesCurrentUser, kCFPreferencesAnyHost) as? [String] ?? []
+        CFPreferencesCopyValue(
+            "AppleLanguages" as CFString, kCFPreferencesAnyApplication,
+            kCFPreferencesCurrentUser, kCFPreferencesAnyHost) as? [String] ?? []
     }
 
     /// Reads the layout bundle's table; empty when it cannot be read (then every name is TIS's).
     static func loadTable(from url: URL = layoutBundleTable) -> [String: [String: String]] {
         guard let data = try? Data(contentsOf: url),
-              let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any]
+            let plist = try? PropertyListSerialization.propertyList(from: data, format: nil)
+                as? [String: Any]
         else { return [:] }
         var table: [String: [String: String]] = [:]
         for (language, value) in plist {
             // Some tables also hold plural variants.
-            if let entries = value as? [String: Any] { table[language] = entries.compactMapValues { $0 as? String } }
+            if let entries = value as? [String: Any] {
+                table[language] = entries.compactMapValues { $0 as? String }
+            }
         }
         return table
     }

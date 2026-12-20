@@ -17,15 +17,20 @@ struct UninstallRemoveSheet: View {
                 Text("Remove Dấu from Your Input Sources")
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)
-                Text("Only you can remove an input source from macOS. \(ui.systemSettings) has the \(ui.inputSources) list open for you.")
-                    .font(.system(size: 13))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                Text(
+                    "Only you can remove an input source from macOS. \(ui.systemSettings) has the \(ui.inputSources) list open for you."
+                )
+                .font(.system(size: 13))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
             }
             OnboardingCard(spacing: 10) {
-                NumberedLine(number: 1,
-                             text: Text("Select **\(ui.dauInputSource)** in the list on the left, click **–**, then **\(ui.done)**."),
-                             isCurrent: true)
+                NumberedLine(
+                    number: 1,
+                    text: Text(
+                        "Select **\(ui.dauInputSource)** in the list on the left, click **–**, then **\(ui.done)**."
+                    ),
+                    isCurrent: true)
             }
             HStack(alignment: .firstTextBaseline, spacing: 8) {
                 ProgressView()
@@ -44,7 +49,10 @@ struct UninstallRemoveSheet: View {
                     Image(systemName: "info.circle")
                         .foregroundStyle(.secondary)
                         .accessibilityHidden(true)
-                    Hint(Text("You’re using Dấu. If the – button is dimmed, first choose another keyboard from the Input menu."))
+                    Hint(
+                        Text(
+                            "You’re using Dấu. If the – button is dimmed, first choose another keyboard from the Input menu."
+                        ))
                 }
                 .accessibilityElement(children: .combine)
             }
@@ -65,8 +73,10 @@ struct UninstallRemoveSheet: View {
         .onChange(of: activeState) { _, state in
             if state == .key { actions.refreshDauIsSelected() }
         }
-        .onReceive(DistributedNotificationCenter.default().publisher(
-            for: Notification.Name(kTISNotifySelectedKeyboardInputSourceChanged as String))) { _ in
+        .onReceive(
+            DistributedNotificationCenter.default().publisher(
+                for: Notification.Name(kTISNotifySelectedKeyboardInputSourceChanged as String))
+        ) { _ in
             // The notification can come before this process's state changes
             // (`InputMethodActions.selectionPollInterval`).
             actions.refreshDauIsSelected()

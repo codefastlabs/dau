@@ -66,8 +66,12 @@ struct SimStats: Sendable {
                 if e.correct { inScopeCorrect += 1 }
                 if e.ideal { inScopeIdeal += 1 }
                 if e.alteredAnyway && !e.correct && e.ideal { inScopeAlteredAnyway += 1 }
-                if e.error != nil && !e.absorbed && e.ideal && !e.correct && !e.alteredAnyway { inScopeFixFailed += 1 }
-                if (e.error == nil || e.absorbed) && !e.correct && !e.alteredAnyway { inScopeCleanWrong += 1 }
+                if e.error != nil && !e.absorbed && e.ideal && !e.correct && !e.alteredAnyway {
+                    inScopeFixFailed += 1
+                }
+                if (e.error == nil || e.absorbed) && !e.correct && !e.alteredAnyway {
+                    inScopeCleanWrong += 1
+                }
             }
             keys += e.keysTyped
             minKeys += e.minKeys
@@ -128,18 +132,39 @@ struct SimStats: Sendable {
     }
 
     mutating func merge(_ o: SimStats) {
-        sentences += o.sentences; words += o.words; correct += o.correct; ideal += o.ideal
-        inScope += o.inScope; inScopeAlteredAnyway += o.inScopeAlteredAnyway; inScopeFixFailed += o.inScopeFixFailed; inScopeCleanWrong += o.inScopeCleanWrong; inScopeCorrect += o.inScopeCorrect; inScopeIdeal += o.inScopeIdeal
-        keys += o.keys; minKeys += o.minKeys; english += o.english; englishAltered += o.englishAltered
-        mistakes += o.mistakes; absorbed += o.absorbed; left += o.left; deadEnds += o.deadEnds
-        retyped += o.retyped; retypeFailed += o.retypeFailed; outOfScope += o.outOfScope
-        outOfScopeCorrect += o.outOfScopeCorrect; orderFallbacks += o.orderFallbacks
+        sentences += o.sentences
+        words += o.words
+        correct += o.correct
+        ideal += o.ideal
+        inScope += o.inScope
+        inScopeAlteredAnyway += o.inScopeAlteredAnyway
+        inScopeFixFailed += o.inScopeFixFailed
+        inScopeCleanWrong += o.inScopeCleanWrong
+        inScopeCorrect += o.inScopeCorrect
+        inScopeIdeal += o.inScopeIdeal
+        keys += o.keys
+        minKeys += o.minKeys
+        english += o.english
+        englishAltered += o.englishAltered
+        mistakes += o.mistakes
+        absorbed += o.absorbed
+        left += o.left
+        deadEnds += o.deadEnds
+        retyped += o.retyped
+        retypeFailed += o.retypeFailed
+        outOfScope += o.outOfScope
+        outOfScopeCorrect += o.outOfScopeCorrect
+        orderFallbacks += o.orderFallbacks
         misaligned += o.misaligned
         for (k, v) in o.englishAlteredWords { englishAlteredWords[k, default: 0] += v }
         for (k, v) in o.perError {
             var s = perError[k, default: SimErrorStats()]
-            s.episodes += v.episodes; s.correct += v.correct; s.extraKeys += v.extraKeys
-            s.deadEnds += v.deadEnds; s.left += v.left; s.absorbed += v.absorbed
+            s.episodes += v.episodes
+            s.correct += v.correct
+            s.extraKeys += v.extraKeys
+            s.deadEnds += v.deadEnds
+            s.left += v.left
+            s.absorbed += v.absorbed
             perError[k] = s
         }
         for (k, v) in o.afterSpace {
@@ -150,7 +175,9 @@ struct SimStats: Sendable {
             var p = patterns[k, default: SimPattern()]
             p.count += v.count
             if p.script.isEmpty || (!v.script.isEmpty && v.script.count < p.script.count) {
-                p.script = v.script; p.screen = v.screen; p.intended = v.intended
+                p.script = v.script
+                p.screen = v.screen
+                p.intended = v.intended
             }
             patterns[k] = p
         }
@@ -180,15 +207,19 @@ enum SimReport {
             let actual = Double(s.inScopeCorrect) / Double(max(s.inScope, 1)) * 100
             let ideal = Double(s.inScopeIdeal) / Double(max(s.inScope, 1)) * 100
             let extra = m.keys - m.minKeys
-            out += "| \(name) | \(s.words) | \(String(format: "%.2f", actual)) | \(String(format: "%.2f", ideal)) "
+            out +=
+                "| \(name) | \(s.words) | \(String(format: "%.2f", actual)) | \(String(format: "%.2f", ideal)) "
             let anyway = Double(s.inScopeAlteredAnyway) / Double(max(s.inScope, 1)) * 100
-            out += "| \(String(format: "%.2f", ideal - actual)) | \(String(format: "%.2f", anyway)) "
+            out +=
+                "| \(String(format: "%.2f", ideal - actual)) | \(String(format: "%.2f", anyway)) "
             let fix = Double(s.inScopeFixFailed) / Double(max(s.inScope, 1)) * 100
             let cleanWrong = Double(s.inScopeCleanWrong) / Double(max(s.inScope, 1)) * 100
-            out += "| \(String(format: "%.2f", fix)) | \(String(format: "%.2f", cleanWrong)) | \(String(format: "%.2f", 100 - ideal)) "
+            out +=
+                "| \(String(format: "%.2f", fix)) | \(String(format: "%.2f", cleanWrong)) | \(String(format: "%.2f", 100 - ideal)) "
             out += "| \(String(format: "%.1f", 100 * Double(extra) / Double(max(s.words, 1)))) "
             out += "| \(pct(extra, m.minKeys))% "
-            out += "| \(String(format: "%.2f", 1000 * Double(s.deadEnds) / Double(max(s.words, 1)))) "
+            out +=
+                "| \(String(format: "%.2f", 1000 * Double(s.deadEnds) / Double(max(s.words, 1)))) "
             out += "| \(s.englishAltered)/\(s.english) "
             out += "| \(s.left) "
             out += "| \(m.outOfScope) (\(pct(m.outOfScopeCorrect, m.outOfScope))%) |\n"
@@ -206,18 +237,20 @@ enum SimReport {
             let e = s.perError[kind] ?? SimErrorStats()
             let after = mirror.afterSpace[kind] ?? (0, 0)
             out += "| \(kind.label) | \(e.episodes) | \(pct(e.correct, e.episodes)) "
-            out += "| \(e.episodes == 0 ? "–" : String(format: "%.2f", Double(e.extraKeys) / Double(e.episodes))) "
-            out += "| \(e.deadEnds) | \(e.left) | \(e.absorbed) | \(after.0) (\(pct(after.1, after.0))%) |\n"
+            out +=
+                "| \(e.episodes == 0 ? "–" : String(format: "%.2f", Double(e.extraKeys) / Double(e.episodes))) "
+            out +=
+                "| \(e.deadEnds) | \(e.left) | \(e.absorbed) | \(after.0) (\(pct(after.1, after.0))%) |\n"
         }
         return out
     }
 
     static func patternTable(_ s: SimStats, top: Int) -> String {
-        var out = "| Mẫu ngõ cụt | Lần | Chuỗi phím ngắn nhất | Ra | Muốn |\n|---|---|---|---|---|\n"
+        var out =
+            "| Mẫu ngõ cụt | Lần | Chuỗi phím ngắn nhất | Ra | Muốn |\n|---|---|---|---|---|\n"
         for (name, p) in s.patterns.sorted(by: { $0.value.count > $1.value.count }).prefix(top) {
             out += "| \(name) | \(p.count) | `\(show(p.script))` | \(p.screen) | \(p.intended) |\n"
         }
         return out
     }
 }
-

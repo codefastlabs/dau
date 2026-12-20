@@ -1,14 +1,17 @@
 import Foundation
-import os
-@testable import DauInputMethodCore
 import Testing
+import os
+
+@testable import DauInputMethodCore
 
 /// Lines a `DiagnosticLog` wrote, in order.
 private final class LineSink: Sendable {
     private let lock = OSAllocatedUnfairLock<[DiagnosticLog.Line]>(initialState: [])
     var lines: [DiagnosticLog.Line] { lock.withLock { $0 } }
     var texts: [String] { lines.map(\.text) }
-    var write: @Sendable (DiagnosticLog.Line) -> Void { { line in self.lock.withLock { $0.append(line) } } }
+    var write: @Sendable (DiagnosticLog.Line) -> Void {
+        { line in self.lock.withLock { $0.append(line) } }
+    }
 }
 
 private func number(_ name: String, in line: String) -> UInt64? {
@@ -17,20 +20,24 @@ private func number(_ name: String, in line: String) -> UInt64? {
 
 @Suite("DiagnosticLog")
 struct DiagnosticLogTests {
-    @Test("drainNow writes keys, notes and handle tails in order, then a summary with nothing pending")
+    @Test(
+        "drainNow writes keys, notes and handle tails in order, then a summary with nothing pending"
+    )
     func drainInOrder() {
         let sink = LineSink()
         let log = DiagnosticLog(capacity: 16, batchCapacity: 3, sink: sink.write)
         log.append(.key(trace(.pass, startNs: 1_000)), atNs: 1_000)
         log.append(.handleTail(HandleTailTrace(keySeq: 1, atNs: 1_600)), atNs: 1_600)
-        log.append(.note(NoteTrace(name: "activate", app: "com.example.app", atNs: 1_700)), atNs: 1_700)
+        log.append(
+            .note(NoteTrace(name: "activate", app: "com.example.app", atNs: 1_700)), atNs: 1_700)
         log.append(.key(trace(.insert, startNs: 2_000)), atNs: 2_000)
         log.drainNow(.request)
 
         let texts = sink.texts
         #expect(texts.count == 5)
         #expect(texts[0].hasPrefix("key kind=pass "))
-        #expect(texts[1].hasPrefix("handle_tail key_seq=1 seq=2 handle_last_stmt_ns=1600 stored_ns="))
+        #expect(
+            texts[1].hasPrefix("handle_tail key_seq=1 seq=2 handle_last_stmt_ns=1600 stored_ns="))
         #expect(texts[2].hasPrefix("event name=activate "))
         #expect(texts[3].hasPrefix("key kind=insert "))
         #expect(texts.prefix(4).map { field("seq", in: $0) } == ["1", "2", "3", "4"])
@@ -49,7 +56,9 @@ struct DiagnosticLogTests {
         #expect(field("contended_delta", in: summary) == "0")
         #expect(field("thread", in: summary) == (Thread.isMainThread ? "main" : "worker"))
         #expect(number("at_ns", in: summary) != nil)
-        #expect(field("prev_return_ns", in: summary) == nil && field("last_return_ns", in: summary) == nil)
+        #expect(
+            field("prev_return_ns", in: summary) == nil
+                && field("last_return_ns", in: summary) == nil)
     }
 
     @Test("records dropped by a full ring are counted in the summary")
@@ -111,7 +120,10 @@ struct DiagnosticLogTests {
                     switch log.append(.key(trace(.pass, startNs: UInt64(i))), atNs: UInt64(i)) {
                     case .dropped(let seq): dropped.insert(seq)
                     case .stored(let keySeq):
-                        switch log.append(.handleTail(HandleTailTrace(keySeq: keySeq, atNs: UInt64(i))), atNs: UInt64(i)) {
+                        switch log.append(
+                            .handleTail(HandleTailTrace(keySeq: keySeq, atNs: UInt64(i))),
+                            atNs: UInt64(i))
+                        {
                         case .stored(let seq): tails[seq] = keySeq
                         case .dropped(let seq): dropped.insert(seq)
                         }
@@ -133,12 +145,17 @@ struct DiagnosticLogTests {
         #expect(seqs.count == records.count)
         #expect(zip(seqs, seqs.dropFirst()).allSatisfy { $0 < $1 })
         let summaries = texts.filter { $0.hasPrefix("drain ") }
-        #expect(summaries.allSatisfy { line in
-            let (c, w, d, p) = (number("created", in: line), number("written", in: line),
-                                number("dropped", in: line), number("pending", in: line))
-            return c != nil && c == (w ?? 0) + (d ?? 0) + (p ?? 0)
-        })
-        #expect(summaries.map { number("drain_index", in: $0) } == (1...summaries.count).map { UInt64($0) })
+        #expect(
+            summaries.allSatisfy { line in
+                let (c, w, d, p) = (
+                    number("created", in: line), number("written", in: line),
+                    number("dropped", in: line), number("pending", in: line)
+                )
+                return c != nil && c == (w ?? 0) + (d ?? 0) + (p ?? 0)
+            })
+        #expect(
+            summaries.map { number("drain_index", in: $0) }
+                == (1...summaries.count).map { UInt64($0) })
         let last = summaries.last ?? ""
         #expect(field("pending", in: last) == "0")
         let created = number("created", in: last) ?? 0
@@ -149,10 +166,13 @@ struct DiagnosticLogTests {
         #expect(Set(seqs).union(dropped) == Set(1...created))
         // Each handle tail names a key that was stored, and is written after it.
         let tails = tailsOfStoredKeys.value
-        let keySeqs = Set(records.filter { $0.hasPrefix("key kind=") }.compactMap { number("seq", in: $0) })
-        #expect(records.filter { $0.hasPrefix("handle_tail ") }.allSatisfy { line in
-            guard let seq = number("seq", in: line), let keySeq = number("key_seq", in: line) else { return false }
-            return tails[seq] == keySeq && keySeqs.contains(keySeq) && keySeq < seq
-        })
+        let keySeqs = Set(
+            records.filter { $0.hasPrefix("key kind=") }.compactMap { number("seq", in: $0) })
+        #expect(
+            records.filter { $0.hasPrefix("handle_tail ") }.allSatisfy { line in
+                guard let seq = number("seq", in: line), let keySeq = number("key_seq", in: line)
+                else { return false }
+                return tails[seq] == keySeq && keySeqs.contains(keySeq) && keySeq < seq
+            })
     }
 }

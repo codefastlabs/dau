@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import DauEngine
 
 /// Replays the key sequences of `docs/internal/research/external-test-inputs/*.tsv`
@@ -45,15 +46,19 @@ struct ExternalCasesTests {
         var cases: [ExternalCase] = []
         var first = true
         for line in text.split(separator: "\n", omittingEmptySubsequences: true) {
-            if first { first = false; continue }
+            if first {
+                first = false
+                continue
+            }
             let cols = line.split(separator: "\t", omittingEmptySubsequences: false)
             guard cols.count >= 4 else { continue }
-            cases.append(ExternalCase(
-                id: String(cols[0]),
-                method: String(cols[1]),
-                options: cols[2].split(separator: ";").map(String.init),
-                keys: String(cols[3])
-            ))
+            cases.append(
+                ExternalCase(
+                    id: String(cols[0]),
+                    method: String(cols[1]),
+                    options: cols[2].split(separator: ";").map(String.init),
+                    keys: String(cols[3])
+                ))
         }
         return cases
     }
@@ -100,7 +105,9 @@ struct ExternalCasesTests {
             }
         }
 
-        static func isCombining(_ s: Unicode.Scalar) -> Bool { s.value >= 0x300 && s.value <= 0x36F }
+        static func isCombining(_ s: Unicode.Scalar) -> Bool {
+            s.value >= 0x300 && s.value <= 0x36F
+        }
 
         mutating func apply(_ action: Action, passing key: Unicode.Scalar?) {
             switch action {
@@ -155,7 +162,10 @@ struct ExternalCasesTests {
         let count = min(f.text.count, 16)
         let text = Array(f.text.suffix(count))
         let word = trailingWord(text)
-        if word.isEmpty { f.knownNoWord = true; return nil }
+        if word.isEmpty {
+            f.knownNoWord = true
+            return nil
+        }
         // (b) `InPlaceComposer.continueForeignWord`.
         func foreign() -> Action? {
             f.engine.reset()
@@ -172,10 +182,16 @@ struct ExternalCasesTests {
         let action = f.engine.handle(key)
         // (a) `InPlaceComposer.startsNewWord`; (b) wins on a locked word.
         if !lockedBefore, Character(key).isUppercase,
-           String(String.UnicodeScalarView(word)).last?.isLowercase == true {
+            String(String.UnicodeScalarView(word)).last?.isLowercase == true
+        {
             var addsLetter = true
-            if !letter, case .replace(let deleteCount, _) = action, deleteCount > 0 { addsLetter = false }
-            if addsLetter { f.engine.reset(); return nil }
+            if !letter, case .replace(let deleteCount, _) = action, deleteCount > 0 {
+                addsLetter = false
+            }
+            if addsLetter {
+                f.engine.reset()
+                return nil
+            }
         }
         let validPrefix = !f.engine.isSpellingLocked && !f.engine.overflow
         if !lockedBefore, !validPrefix {
@@ -249,7 +265,9 @@ struct ExternalCasesTests {
             case "←", "⎋":
                 f.engine.reset()
                 f.knownNoWord = false
-                if f.engine.isComposing { f.fail("reset-composing", "reset left the engine composing (D4)") }
+                if f.engine.isComposing {
+                    f.fail("reset-composing", "reset left the engine composing (D4)")
+                }
             case "⏎":
                 boundary = true
                 f.apply(f.engine.endWord(), passing: nil)
@@ -288,7 +306,9 @@ struct ExternalCasesTests {
             if boundary && pre.word.count > 0 && !pre.overflow {
                 let start = preText.count - pre.screen.count
                 let end = f.text.count - 1
-                if start >= 0 && end >= start && f.text.count >= preText.count - pre.screen.count + 1 {
+                if start >= 0 && end >= start
+                    && f.text.count >= preText.count - pre.screen.count + 1
+                {
                     let word = f.text[start..<end]
                     f.boundaryChecks += 1
                     let raw = Array(pre.raw)
@@ -296,18 +316,24 @@ struct ExternalCasesTests {
                     if !shortcuts {
                         let preValid = Spelling.check(pre.word, .full, allowZFWJ: allowZFWJ)
                         if preValid && Array(word) != shown {
-                            f.fail("boundary-valid-changed",
-                                   "valid \(pre.screen) became \(String(String.UnicodeScalarView(word))) (D4/D31)")
+                            f.fail(
+                                "boundary-valid-changed",
+                                "valid \(pre.screen) became \(String(String.UnicodeScalarView(word))) (D4/D31)"
+                            )
                         } else if !preValid && !options.autoRestore && Array(word) != shown {
-                            f.fail("boundary-off-changed",
-                                   "autoRestore off but \(pre.screen) became \(String(String.UnicodeScalarView(word))) (D4/D30)")
+                            f.fail(
+                                "boundary-off-changed",
+                                "autoRestore off but \(pre.screen) became \(String(String.UnicodeScalarView(word))) (D4/D30)"
+                            )
                         }
                     }
                     if options.autoRestore {
                         let valid = validSyllable(word, allowZFWJ: allowZFWJ)
                         if !valid && Array(word) != raw {
-                            f.fail("boundary-restore",
-                                   "word \(String(String.UnicodeScalarView(word))) neither valid (D31) nor the keys since the restore point \(String(String.UnicodeScalarView(raw))) (D4)")
+                            f.fail(
+                                "boundary-restore",
+                                "word \(String(String.UnicodeScalarView(word))) neither valid (D31) nor the keys since the restore point \(String(String.UnicodeScalarView(raw))) (D4)"
+                            )
                         }
                     }
                 } else {
@@ -317,7 +343,8 @@ struct ExternalCasesTests {
                 // D26/D30: a locked word takes letters verbatim.
                 if pre.word.count > 0 && !pre.overflow && pre.isLocked && !f.engine.overflow
                     && Letters.decompose(plainKey.value) != nil
-                    && f.text != preText + [plainKey] {
+                    && f.text != preText + [plainKey]
+                {
                     f.fail("locked-literal", "locked word (D26/D30) changed on key \(plainKey)")
                 }
             }
@@ -327,7 +354,9 @@ struct ExternalCasesTests {
                 let shown = Array(f.engine.screen)
                 if shown.count > f.text.count || Array(f.text.suffix(shown.count)) != shown {
                     let tail = String(String.UnicodeScalarView(f.text.suffix(8)))
-                    f.fail("field-mismatch", "engine shows \(shown.count) scalars but the field ends with \(tail)")
+                    f.fail(
+                        "field-mismatch",
+                        "engine shows \(shown.count) scalars but the field ends with \(tail)")
                 }
             }
         }
@@ -349,8 +378,9 @@ struct ExternalCasesTests {
             .replacingOccurrences(of: " ", with: "␣")
             .replacingOccurrences(of: "\n", with: "⏎")
             .replacingOccurrences(of: "\t", with: "⇥")
-        return Result(output: shown, failures: f.failures, boundaryChecks: f.boundaryChecks,
-                      typedWordReads: f.typedWordReads, typedWordSeeds: f.typedWordSeeds)
+        return Result(
+            output: shown, failures: f.failures, boundaryChecks: f.boundaryChecks,
+            typedWordReads: f.typedWordReads, typedWordSeeds: f.typedWordSeeds)
     }
 
     // MARK: - Checker self-test
@@ -364,7 +394,9 @@ struct ExternalCasesTests {
         #expect(!Self.validSyllable(word("windows"), allowZFWJ: false))
         #expect(Self.isBoundaryKey(0x2C) && Self.isBoundaryKey(0x20) && !Self.isBoundaryKey(0x61))
         // The replay itself: "car " restores nothing (cả), "carr " gives "car ", "tesst " gives "test ".
-        func run(_ keys: String) -> Result { Self.replay(ExternalCase(id: "t", method: "telex", options: [], keys: keys)) }
+        func run(_ keys: String) -> Result {
+            Self.replay(ExternalCase(id: "t", method: "telex", options: [], keys: keys))
+        }
         #expect(run("car␣").output == "cả␣" && run("car␣").boundaryChecks == 1)
         #expect(run("carr␣").output == "car␣" && run("carr␣").failures.isEmpty)
         #expect(run("tesst␣").output == "test␣" && run("tesst␣").failures.isEmpty)
@@ -388,10 +420,13 @@ struct ExternalCasesTests {
         #expect(run("⟦VI⟧EEJT␣").output == "VIỆT␣" && run("⟦V⟧ieejt␣").output == "Việt␣")
         // …unless a mark key changes the word, and not after a foreign word (b wins).
         #expect(run("⟦hoc⟧J␣").output == "học␣" && run("⟦hoc⟧J␣").typedWordSeeds == 1)
-        #expect(run("⟦foo⟧Bar␣").output == "fooBar␣" && run("⟦keyboard⟧Bar␣").output == "keyboardBar␣")
+        #expect(
+            run("⟦foo⟧Bar␣").output == "fooBar␣" && run("⟦keyboard⟧Bar␣").output == "keyboardBar␣")
         // …(b) a foreign word takes the letters unchanged until it ends…
         #expect(run("⟦foo⟧bar␣").output == "foobar␣" && run("⟦foo⟧bar␣").failures.isEmpty)
-        #expect(run("⟦keyboard⟧bar␣").output == "keyboardbar␣" && run("⟦keyboard⟧bar␣").failures.isEmpty)
+        #expect(
+            run("⟦keyboard⟧bar␣").output == "keyboardbar␣" && run("⟦keyboard⟧bar␣").failures.isEmpty
+        )
         #expect(run("⟦iPhone⟧mowis␣").output == "iPhonemowis␣")
         #expect(run("⟦car⟧s␣").output == "cars␣")
         // …(c) a mark key that does not apply starts a new word; a double key applies.
@@ -406,7 +441,8 @@ struct ExternalCasesTests {
 
     @Test func externalCases() throws {
         let started = Date()
-        let dir = Self.repoRoot.appendingPathComponent("docs/internal/research/external-test-inputs")
+        let dir = Self.repoRoot.appendingPathComponent(
+            "docs/internal/research/external-test-inputs")
         let outDir = Self.repoRoot.appendingPathComponent("build/external-dau-output")
         try FileManager.default.createDirectory(at: outDir, withIntermediateDirectories: true)
         let files = try FileManager.default.contentsOfDirectory(atPath: dir.path)
@@ -449,7 +485,8 @@ struct ExternalCasesTests {
                         failuresByKind[f.kind, default: 0] += 1
                         failuresBySource[source, default: [:]][f.kind, default: 0] += 1
                         if examples[f.kind, default: []].filter({ $0.0 == source }).count < 3 {
-                            examples[f.kind, default: []].append((source, c.id, c.keys, result.output + "  // " + f.detail))
+                            examples[f.kind, default: []].append(
+                                (source, c.id, c.keys, result.output + "  // " + f.detail))
                         }
                         if !externalKnownFailures.contains(key) { newFailures.append(key) }
                     }
@@ -460,25 +497,35 @@ struct ExternalCasesTests {
                 }
                 rows += "\(c.id)\t\(result.output)\t\(status)\n"
             }
-            try rows.write(to: outDir.appendingPathComponent(file), atomically: true, encoding: .utf8)
+            try rows.write(
+                to: outDir.appendingPathComponent(file), atomically: true, encoding: .utf8)
         }
 
-        var report = "EXTERNAL CASES: \(total) read, \(asserted) asserted, \(skippedCases) skipped (src: option; run, not asserted)\n"
-        for (o, n) in skippedBySrc.sorted(by: { $0.key < $1.key }) { report += "  skipped by \(o): \(n)\n" }
+        var report =
+            "EXTERNAL CASES: \(total) read, \(asserted) asserted, \(skippedCases) skipped (src: option; run, not asserted)\n"
+        for (o, n) in skippedBySrc.sorted(by: { $0.key < $1.key }) {
+            report += "  skipped by \(o): \(n)\n"
+        }
         report += "  word-boundary checks executed (all cases): \(boundaryChecks)\n"
-        report += "  D20 reads simulated: \(typedWordReads), seeded: \(typedWordSeeds), cases with a seed: \(casesWithSeed)\n"
-        report += "  failures by kind (asserted cases): \(failuresByKind.sorted { $0.key < $1.key })\n"
-        for (s, m) in failuresBySource.sorted(by: { $0.key < $1.key }) { report += "  \(s): \(m.sorted { $0.key < $1.key })\n" }
+        report +=
+            "  D20 reads simulated: \(typedWordReads), seeded: \(typedWordSeeds), cases with a seed: \(casesWithSeed)\n"
+        report +=
+            "  failures by kind (asserted cases): \(failuresByKind.sorted { $0.key < $1.key })\n"
+        for (s, m) in failuresBySource.sorted(by: { $0.key < $1.key }) {
+            report += "  \(s): \(m.sorted { $0.key < $1.key })\n"
+        }
         for (k, list) in examples.sorted(by: { $0.key < $1.key }) {
             report += "  [\(k)]\n"
             for e in list { report += "    \(e.1)  keys=\(e.2)  dau=\(e.3)\n" }
         }
         let stale = externalKnownFailures.subtracting(found)
-        report += "  new failures: \(newFailures.count); recorded but now passing: \(stale.count); elapsed \(Date().timeIntervalSince(started)) s\n"
+        report +=
+            "  new failures: \(newFailures.count); recorded but now passing: \(stale.count); elapsed \(Date().timeIntervalSince(started)) s\n"
         print(report)
         if ProcessInfo.processInfo.environment["DAU_EXTERNAL_DUMP"] != nil {
             try found.sorted().joined(separator: "\n").write(
-                to: outDir.appendingPathComponent("known-failures.txt"), atomically: true, encoding: .utf8)
+                to: outDir.appendingPathComponent("known-failures.txt"), atomically: true,
+                encoding: .utf8)
         }
 
         #expect(newFailures.isEmpty, "new invariant failures: \(newFailures.prefix(20))")

@@ -1,7 +1,7 @@
+import DauEngine
 // The simulated typist: types sentences word by word with the keys of its profile, makes
 // mistakes and corrects them the way people do, looking at the screen (TypistSimTests).
 import Foundation
-import DauEngine
 
 /// A word of a corpus sentence.
 struct SimToken: Sendable {
@@ -23,9 +23,14 @@ struct SimToken: Sendable {
         sentence.split(separator: " ").map { piece in
             var core = Array(String(piece).precomposedStringWithCanonicalMapping.unicodeScalars)
             var trail: [Unicode.Scalar] = []
-            while let last = core.last, punctuation.contains(last) { trail.insert(core.removeLast(), at: 0) }
-            guard let word = SimWord.parse(core) else { fatalError("corpus word not parsable: \(piece)") }
-            let english = core.allSatisfy(\.isASCII)
+            while let last = core.last, punctuation.contains(last) {
+                trail.insert(core.removeLast(), at: 0)
+            }
+            guard let word = SimWord.parse(core) else {
+                fatalError("corpus word not parsable: \(piece)")
+            }
+            let english =
+                core.allSatisfy(\.isASCII)
                 && !ExternalCasesTests.validSyllable(core[...], allowZFWJ: false)
             return SimToken(core: core, trail: trail, word: word, english: english)
         }
@@ -78,7 +83,9 @@ struct SimOrderCache {
     mutating func works(_ token: SimToken, _ order: SimOrder, _ options: EngineOptions) -> Bool {
         let id = "\(options.inputMethod)|\(order.rawValue)|\(token.word.plain)|\(token.text)"
         if let known = works[id] { return known }
-        let keys = token.english ? SimKeys.literal(token.word) : SimKeys.keys(token.word, order, options.inputMethod)
+        let keys =
+            token.english
+            ? SimKeys.literal(token.word) : SimKeys.keys(token.word, order, options.inputMethod)
         var f = EngineField(options)
         for k in keys { f.press(k.key) }
         f.press(" ")
@@ -133,9 +140,11 @@ struct SimTypist<F: SimField> {
 
     /// Types one sentence into a fresh field. `sentence` seeds every random choice, so the
     /// engine-only and the mirror field get the same mistakes and reactions.
-    static func run(_ tokens: [SimToken], profile: SimProfile, options: EngineOptions,
-                    seed: UInt64, sentence: Int, cache: inout SimOrderCache,
-                    variant: SimVariant = []) -> [SimEpisode] {
+    static func run(
+        _ tokens: [SimToken], profile: SimProfile, options: EngineOptions,
+        seed: UInt64, sentence: Int, cache: inout SimOrderCache,
+        variant: SimVariant = []
+    ) -> [SimEpisode] {
         var t = SimTypist<F>(profile, options, variant: variant)
         var r = SplitMix(seed: seed, index: UInt64(sentence) &* 1024)
         let order = r.weighted(profile.orders)
@@ -147,13 +156,19 @@ struct SimTypist<F: SimField> {
         // Final check, word by word.
         let out = t.field.text.split(separator: " ", omittingEmptySubsequences: true)
         for i in episodes.indices {
-            guard out.count == episodes.count else { episodes[i].misaligned = true; continue }
+            guard out.count == episodes.count else {
+                episodes[i].misaligned = true
+                continue
+            }
             let token = episodes[i].token
             let piece = Array(out[i])
             if piece == token.core + token.trail {
                 episodes[i].correct = true
-            } else if piece.count >= token.trail.count, Array(piece.suffix(token.trail.count)) == token.trail {
-                episodes[i].correct = SimWord.parse(piece.dropLast(token.trail.count)) == token.word
+            } else if piece.count >= token.trail.count,
+                Array(piece.suffix(token.trail.count)) == token.trail
+            {
+                episodes[i].correct =
+                    SimWord.parse(piece.dropLast(token.trail.count)) == token.word
                     && !token.english
             }
         }
@@ -162,8 +177,10 @@ struct SimTypist<F: SimField> {
 
     // MARK: Word
 
-    mutating func typeWord(_ token: SimToken, order chosen: SimOrder, _ r: inout SplitMix,
-                           cache: inout SimOrderCache) -> SimEpisode {
+    mutating func typeWord(
+        _ token: SimToken, order chosen: SimOrder, _ r: inout SplitMix,
+        cache: inout SimOrderCache
+    ) -> SimEpisode {
         script = []
         var e = SimEpisode(token: token)
         var order = chosen
@@ -173,7 +190,8 @@ struct SimTypist<F: SimField> {
             e.orderFellBack = true
             order = .standard
         }
-        let clean = token.english ? SimKeys.literal(token.word) : SimKeys.keys(token.word, order, method)
+        let clean =
+            token.english ? SimKeys.literal(token.word) : SimKeys.keys(token.word, order, method)
         let trail = token.trail.map { SimKey(key: $0, role: .letter(-1)) }
         e.minKeys = clean.count + trail.count + 1
         let modsAtEnd = order == .modifierAtEnd
@@ -235,7 +253,9 @@ struct SimTypist<F: SimField> {
                     // One ⌫ per key since the first wrong one, then the right keys.
                     e.byKeys = true
                     var from = 0
-                    while from < min(noticed.count, clean.count), noticed[from].key == clean[from].key { from += 1 }
+                    while from < min(noticed.count, clean.count),
+                        noticed[from].key == clean[from].key
+                    { from += 1 }
                     for _ in from..<noticed.count { press("⌫") }
                     press(Array(clean[from...]))
                 } else {
@@ -262,7 +282,9 @@ struct SimTypist<F: SimField> {
             if !endsRight(token) && !e.alteredAnyway {
                 e.deadEnd = true
                 var label = Self.pattern(kind, correction, style, wordAtEnd, token)
-                if e.byKeys { label = label.replacingOccurrences(of: " · sửa", with: " · theo phím, sửa") }
+                if e.byKeys {
+                    label = label.replacingOccurrences(of: " · sửa", with: " · theo phím, sửa")
+                }
                 noteDeadEnd(&e, label)
                 if retype {
                     e.retyped = true
@@ -317,7 +339,8 @@ struct SimTypist<F: SimField> {
                 if a.mod != b.mod { return false }
             case .markKeys:
                 let vowelMods: [SimMod] = [.hat, .breve, .horn]
-                let ok = a.mod == b.mod || a.mod == .none
+                let ok =
+                    a.mod == b.mod || a.mod == .none
                     || (vowelMods.contains(a.mod) && vowelMods.contains(b.mod))
                 if !ok { return false }
             }
@@ -332,8 +355,13 @@ struct SimTypist<F: SimField> {
         let want = token.word
         var guardCount = 0
         while !screen.isEmpty && guardCount < 40 {
-            if let s = screenWord, token.english ? Array(screen) == Array(token.core.prefix(screen.count))
-                : Self.acceptable(s, want, style) { break }
+            if let s = screenWord,
+                token.english
+                    ? Array(screen) == Array(token.core.prefix(screen.count))
+                    : Self.acceptable(s, want, style)
+            {
+                break
+            }
             press("⌫")
             guardCount += 1
         }
@@ -346,12 +374,16 @@ struct SimTypist<F: SimField> {
         if let s = screenWord, s.letters.count == want.letters.count {
             var j = 0
             while j < want.letters.count {
-                let a = s.letters[j], b = want.letters[j]
+                let a = s.letters[j]
+                let b = want.letters[j]
                 if a.mod != b.mod && b.mod != .none {
                     press(SimKeys.modKey(b, b.mod, method))
                     // One horn key covers "ươ" and "ưu".
                     if b.mod == .horn, j + 1 < want.letters.count, want.letters[j + 1].mod == .horn,
-                       s.letters[j + 1].mod != .horn { j += 1 }
+                        s.letters[j + 1].mod != .horn
+                    {
+                        j += 1
+                    }
                 }
                 j += 1
             }
@@ -361,17 +393,22 @@ struct SimTypist<F: SimField> {
         }
     }
 
-    static func pattern(_ kind: SimError, _ c: SimCorrection, _ style: SimFixStyle?,
-                        _ s: SimWord?, _ token: SimToken) -> String {
+    static func pattern(
+        _ kind: SimError, _ c: SimCorrection, _ style: SimFixStyle?,
+        _ s: SimWord?, _ token: SimToken
+    ) -> String {
         let want = token.word
         var outcome = "sai chữ"
         if let s {
-            let bases = s.letters.map(\.base), wantBases = want.letters.map(\.base)
+            let bases = s.letters.map(\.base)
+            let wantBases = want.letters.map(\.base)
             if s.letters == want.letters {
                 outcome = s.tone == .none ? "mất dấu thanh" : "sai dấu thanh"
             } else if bases == wantBases {
                 outcome = "sai dấu phụ"
-            } else if bases.count == wantBases.count + 1 && Array(bases.prefix(wantBases.count)) == wantBases {
+            } else if bases.count == wantBases.count + 1
+                && Array(bases.prefix(wantBases.count)) == wantBases
+            {
                 outcome = "thừa chữ cuối"
             }
         } else {
@@ -385,8 +422,10 @@ struct SimTypist<F: SimField> {
 
     /// The keys with one mistake, and how many keys it takes to have made it; nil when the
     /// mistake does not apply to the word.
-    static func inject(_ kind: SimError, _ clean: [SimKey], _ token: SimToken,
-                       _ method: EngineOptions.InputMethod, _ r: inout SplitMix) -> ([SimKey], Int)? {
+    static func inject(
+        _ kind: SimError, _ clean: [SimKey], _ token: SimToken,
+        _ method: EngineOptions.InputMethod, _ r: inout SplitMix
+    ) -> ([SimKey], Int)? {
         if token.english && !kind.appliesToEnglish { return nil }
         var keys = clean
         let letterIdx = keys.indices.filter {
@@ -443,7 +482,9 @@ struct SimTypist<F: SimField> {
             keys.remove(at: i)
             return (keys, min(i + 1, keys.count))
         case .transposed:
-            let pairs = letterIdx.filter { letterIdx.contains($0 + 1) && keys[$0].key != keys[$0 + 1].key }
+            let pairs = letterIdx.filter {
+                letterIdx.contains($0 + 1) && keys[$0].key != keys[$0 + 1].key
+            }
             guard !pairs.isEmpty else { return nil }
             let i = pairs[r.below(pairs.count)]
             keys.swapAt(i, i + 1)

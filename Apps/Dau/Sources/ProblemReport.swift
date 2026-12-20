@@ -15,7 +15,8 @@ struct ProblemReport: Equatable {
             case .missingText: String(localized: "Missing Text")
             case .repeatedText: String(localized: "Repeated Text")
             case .wrongMarks: String(localized: "Wrong Marks")
-            case .other: String(localized: "Other", comment: "Kind of typing problem: none of the others.")
+            case .other:
+                String(localized: "Other", comment: "Kind of typing problem: none of the others.")
             }
         }
     }
@@ -52,7 +53,8 @@ struct ProblemReport: Equatable {
     static let newIssueURL = URL(string: "https://github.com/codefastlabs/dau/issues/new")!
     static let template = "typing-problem.yml"
     /// "See reports others have filed": the repository's issue search, in the browser (N2).
-    static let issueSearchURL = URL(string: "https://github.com/codefastlabs/dau/issues?q=is%3Aissue")!
+    static let issueSearchURL = URL(
+        string: "https://github.com/codefastlabs/dau/issues?q=is%3Aissue")!
 
     /// The longest prefilled URL Dấu opens with the log in it. Below the 6,575 characters
     /// GitHub still opened when not signed in (docs/internal/research/ProblemReporting.md
@@ -62,7 +64,9 @@ struct ProblemReport: Equatable {
     /// The "Included" items, in the artboard's order: macOS, Dấu, typing method, underline,
     /// the app and its version.
     var included: [String] {
-        [macOS, dauVersion, typingMethod, underline, appVersion.map { "\(app) \($0)" }].compactMap { $0 }
+        [macOS, dauVersion, typingMethod, underline, appVersion.map { "\(app) \($0)" }].compactMap {
+            $0
+        }
     }
 
     /// "macOS 27 · Dấu 0.1.0 (6520, a1b2c3d) · Telex · No Underline · Chrome 131.0".
@@ -99,7 +103,8 @@ struct ProblemReport: Equatable {
     /// GitHub reads as a space.
     func issueURL(includingLog: Bool = true) -> URL {
         let sent = fields.filter { includingLog || $0.id != "dau-faults" }
-        return Self.newIssueURL(query: [("template", Self.template), ("title", title)] + sent.map { ($0.id, $0.value) })
+        return Self.newIssueURL(
+            query: [("template", Self.template), ("title", title)] + sent.map { ($0.id, $0.value) })
     }
 
     /// A blank issue (no template) with the title and a body that asks to paste the report
@@ -111,13 +116,18 @@ struct ProblemReport: Equatable {
 
     /// The body of `blankIssueURL`.
     static var pastePrompt: String {
-        String(localized: "Dấu copied this report to the clipboard because it is too long to prefill. Paste it here.",
-               comment: "Body of the GitHub issue the problem report window opens when the report is too long to prefill; the user pastes the report under it.")
+        String(
+            localized:
+                "Dấu copied this report to the clipboard because it is too long to prefill. Paste it here.",
+            comment:
+                "Body of the GitHub issue the problem report window opens when the report is too long to prefill; the user pastes the report under it."
+        )
     }
 
     private static func newIssueURL(query items: [(String, String)]) -> URL {
         var components = URLComponents(url: newIssueURL, resolvingAgainstBaseURL: false)!
-        components.percentEncodedQuery = items
+        components.percentEncodedQuery =
+            items
             .map { "\($0.0)=\(encode($0.1))" }
             .joined(separator: "&")
         return components.url!
@@ -161,18 +171,23 @@ struct ProblemReport: Equatable {
             title,
             "",
             line(String(localized: "App"), appLine),
-            line(String(localized: "Website"), website.trimmingCharacters(in: .whitespacesAndNewlines)),
+            line(
+                String(localized: "Website"),
+                website.trimmingCharacters(in: .whitespacesAndNewlines)),
             line(String(localized: "Problem"), kind.title),
             line(String(localized: "Keys typed"), keys),
             line(String(localized: "Text that came out"), got),
             line(String(localized: "Correct text"), expected),
-            line(String(localized: "Included"), [macOS, dauVersion, typingMethod, underline].joined(separator: " · ")),
+            line(
+                String(localized: "Included"),
+                [macOS, dauVersion, typingMethod, underline].joined(separator: " · ")),
         ].compactMap { $0 }
         var blocks = [head.joined(separator: "\n")]
         if let dauFaults, !dauFaults.isEmpty {
             blocks.append("\(String(localized: "Dấu’s Error Log")):\n\(dauFaults)")
         }
-        if let line = line(String(localized: "Input Method Quit Unexpectedly"), inputMethodCrashes) {
+        if let line = line(String(localized: "Input Method Quit Unexpectedly"), inputMethodCrashes)
+        {
             blocks.append(line)
         }
         return blocks.joined(separator: "\n\n")
@@ -182,11 +197,14 @@ struct ProblemReport: Equatable {
         value.addingPercentEncoding(withAllowedCharacters: unreserved) ?? ""
     }
 
-    private static let unreserved = CharacterSet(charactersIn:
-        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
+    private static let unreserved = CharacterSet(
+        charactersIn:
+            "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
 
     /// "macOS 27.2" (the patch number only when there is one).
-    static func macOSName(_ version: OperatingSystemVersion = ProcessInfo.processInfo.operatingSystemVersion) -> String {
+    static func macOSName(
+        _ version: OperatingSystemVersion = ProcessInfo.processInfo.operatingSystemVersion
+    ) -> String {
         var name = "macOS \(version.majorVersion).\(version.minorVersion)"
         if version.patchVersion > 0 { name += ".\(version.patchVersion)" }
         return name
@@ -221,17 +239,22 @@ struct ReportedApp: Identifiable, Equatable, Sendable {
         guard let bundleID, !bundleID.isEmpty else { return nil }
         let name = url.map(AppDirectory.name(at:)) ?? fallbackName ?? bundleID
         let info = url.flatMap { Bundle(url: $0)?.infoDictionary }
-        let version = (info?["CFBundleShortVersionString"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+        let version = (info?["CFBundleShortVersionString"] as? String).flatMap {
+            $0.isEmpty ? nil : $0
+        }
         self.init(bundleID: bundleID, name: name, version: version, url: url)
     }
 
     init?(_ app: NSRunningApplication) {
-        self.init(bundleID: app.bundleIdentifier, url: app.bundleURL, fallbackName: app.localizedName)
+        self.init(
+            bundleID: app.bundleIdentifier, url: app.bundleURL, fallbackName: app.localizedName)
     }
 
     /// The popup's list: the regular running apps, without Dấu, by name, plus `previous`
     /// when it has quit since (it is still the likely subject).
-    static func choices(running: [ReportedApp], previous: ReportedApp?, own: String?) -> [ReportedApp] {
+    static func choices(running: [ReportedApp], previous: ReportedApp?, own: String?)
+        -> [ReportedApp]
+    {
         var seen = Set<String>()
         var list = (running + [previous].compactMap { $0 })
             .filter { $0.bundleID != own && seen.insert($0.bundleID).inserted }

@@ -1,23 +1,23 @@
 import Foundation
 
 #if DEBUG
-// Before the reconcile: the read must see the log as it was, with nothing started.
-FaultLogCommand.runIfRequested()
+    // Before the reconcile: the read must see the log as it was, with nothing started.
+    FaultLogCommand.runIfRequested()
 #endif
 
 ReconcileCommand.runIfRequested()
 
 #if DEBUG
-// Debug checks without a window: each prints one value and exits.
-DebugSettingsCommand.runIfRequested()
-if CommandLine.arguments.contains("--print-localizations") {
-    print(Bundle.main.preferredLocalizations)
-    exit(0)
-}
-if CommandLine.arguments.contains("--print-input-source-name") {
-    print(SystemUINames.system().dauInputSource)
-    exit(0)
-}
+    // Debug checks without a window: each prints one value and exits.
+    DebugSettingsCommand.runIfRequested()
+    if CommandLine.arguments.contains("--print-localizations") {
+        print(Bundle.main.preferredLocalizations)
+        exit(0)
+    }
+    if CommandLine.arguments.contains("--print-input-source-name") {
+        print(SystemUINames.system().dauInputSource)
+        exit(0)
+    }
 #endif
 
 DauApp.main()

@@ -61,9 +61,12 @@ let gapBuckets = ["a_lt2ms", "b_2to10ms", "c_10to20ms", "d_ge20ms"]
 
 /// Metrics printed as a sum rather than as percentiles.
 func isCount(_ metric: String) -> Bool {
-    let prefixes = ["count_", "event_", "typed_read_", "diff_", "gap_", "evgap_", "drain_count",
-                    "drain_trigger_", "drain_contended_delta_sum", "handle_tail_count"]
-    return prefixes.contains(where: metric.hasPrefix) || metric == "bksp_applied" || metric == "bksp_timeout"
+    let prefixes = [
+        "count_", "event_", "typed_read_", "diff_", "gap_", "evgap_", "drain_count",
+        "drain_trigger_", "drain_contended_delta_sum", "handle_tail_count",
+    ]
+    return prefixes.contains(where: metric.hasPrefix) || metric == "bksp_applied"
+        || metric == "bksp_timeout"
 }
 
 struct PerfReport {
@@ -111,18 +114,23 @@ struct PerfReport {
 
     /// Reads a key line; false when the line is not one of the apps asked for, and so is read no further.
     private mutating func readKey(_ line: LogLine) -> Bool {
-        let source = line["app"], kind = line["kind"]
+        let source = line["app"]
+        let kind = line["kind"]
         guard !source.isEmpty, !kind.isEmpty, matches(source) else { return false }
         let group = pool ? "all" : source
 
-        let typedRead = line["typed_read"], diff = line["diff"]
-        if !typedRead.isEmpty, typedRead != "none" { add(group, "typed_read_\(typedRead)_seeded\(line["seeded"])", 1) }
+        let typedRead = line["typed_read"]
+        let diff = line["diff"]
+        if !typedRead.isEmpty, typedRead != "none" {
+            add(group, "typed_read_\(typedRead)_seeded\(line["seeded"])", 1)
+        }
         if diff == "0" || diff == "1" { add(group, "diff_" + diff, 1) }
         add(group, "count_" + kind, 1)
 
         let handle = line["handle_ns"]
         // N3 "Ngoại lệ sau ⌫ chưa áp": the wait, and the time of the key without it (D42).
-        let bksp = line["bksp"], waitNs = measured(line["bksp_wait_ns"])
+        let bksp = line["bksp"]
+        let waitNs = measured(line["bksp_wait_ns"])
         if !bksp.isEmpty {
             add(group, "bksp_" + bksp, 1)
             add(group, "bksp_asks", number(line["bksp_asks"]))
@@ -132,7 +140,9 @@ struct PerfReport {
             let handleNs = number(handle)
             add(group, "handle_us", handleNs / 1000)
             add(group, "handle_nowait_us", (handleNs - (waitNs ?? 0)) / 1000)
-            if ["replace", "mismatch", "unsupported"].contains(kind) { add(group, "handle_replace_us", handleNs / 1000) }
+            if ["replace", "mismatch", "unsupported"].contains(kind) {
+                add(group, "handle_replace_us", handleNs / 1000)
+            }
             if kind.hasPrefix("seed") { add(group, "handle_seed_us", handleNs / 1000) }
         }
         if let ns = measured(line["sel_ns"]) { add(group, "selectedRange_us", ns / 1000) }
@@ -145,7 +155,8 @@ struct PerfReport {
 
     /// Gaps between keys of the same app, and the lag of each key behind its event; a gap over
     /// 1 s is another run or a pause in typing and is skipped.
-    private mutating func readArrival(_ line: LogLine, source: String, group: String, kind: String) {
+    private mutating func readArrival(_ line: LogLine, source: String, group: String, kind: String)
+    {
         let keyText = line["t_ns"]
         guard !keyText.isEmpty else { return }
         timedGroups.insert(group)
@@ -160,7 +171,8 @@ struct PerfReport {
         }
         lastKeyNs[source] = keyNs
 
-        let eventText = line["ev_ns"], eventNs = number(eventText)
+        let eventText = line["ev_ns"]
+        let eventNs = number(eventText)
         guard !eventText.isEmpty, eventNs > 0 else { return }
         let lagUs = (keyNs - eventNs) / 1000
         if lagUs >= 0 { add(group, "lag_us", lagUs) }
@@ -201,14 +213,18 @@ struct PerfReport {
     }
 
     private func row(_ metric: String, _ values: [Double]) -> String {
-        let name = "  " + metric.padding(toLength: max(22, metric.count), withPad: " ", startingAt: 0)
+        let name =
+            "  " + metric.padding(toLength: max(22, metric.count), withPad: " ", startingAt: 0)
         if isCount(metric) {
             let sum = values.reduce(0, +)
             return name + String(format: " %8lld", sum.isFinite ? Int64(sum) : 0)
         }
         let n = values.count
-        let p50 = values[max((50 * n + 99) / 100, 1) - 1], p99 = values[max((99 * n + 99) / 100, 1) - 1]
-        return name + String(format: " n=%-7ld p50=%-10.1f p99=%-10.1f max=%.1f", n, p50, p99, values[n - 1])
+        let p50 = values[max((50 * n + 99) / 100, 1) - 1]
+        let p99 = values[max((99 * n + 99) / 100, 1) - 1]
+        return name
+            + String(
+                format: " n=%-7ld p50=%-10.1f p99=%-10.1f max=%.1f", n, p50, p99, values[n - 1])
     }
 }
 
@@ -226,10 +242,15 @@ var arguments = CommandLine.arguments.dropFirst()
 while let argument = arguments.popFirst() {
     switch argument {
     case "--app":
-        guard let value = arguments.popFirst() else { fputs("perf-report: --app needs a value\n", stderr); exit(2) }
+        guard let value = arguments.popFirst() else {
+            fputs("perf-report: --app needs a value\n", stderr)
+            exit(2)
+        }
         filter = value
     case "--pool": pool = true
-    default: fputs("perf-report: unknown argument \(argument)\n", stderr); exit(2)
+    default:
+        fputs("perf-report: unknown argument \(argument)\n", stderr)
+        exit(2)
     }
 }
 

@@ -33,7 +33,9 @@ let usage = """
 /// The folder of this source file, recorded at compile time: the case files sit next to it.
 let here = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
 let groups = [("vi", "vi-sentences.txt"), ("mixed", "mixed-sentences.txt"), ("en", "en-words.txt")]
-let tones: [Unicode.Scalar: String] = ["\u{301}": "s", "\u{300}": "f", "\u{309}": "r", "\u{303}": "x", "\u{323}": "j"]
+let tones: [Unicode.Scalar: String] = [
+    "\u{301}": "s", "\u{300}": "f", "\u{309}": "r", "\u{303}": "x", "\u{323}": "j",
+]
 let punctuation: Set<Unicode.Scalar> = [".", ",", "?", "!", ":", ";"]
 
 func nfc(_ s: String) -> String { s.precomposedStringWithCanonicalMapping }
@@ -42,7 +44,9 @@ func nfd(_ s: String) -> String { s.decomposedStringWithCanonicalMapping }
 // MARK: Text as Python's str sees it (code points)
 
 /// Python's str.isspace().
-func isSpace(_ c: Unicode.Scalar) -> Bool { c.properties.isWhitespace || (0x1C...0x1F).contains(c.value) }
+func isSpace(_ c: Unicode.Scalar) -> Bool {
+    c.properties.isWhitespace || (0x1C...0x1F).contains(c.value)
+}
 
 /// Python's str.split() with no argument.
 func words(_ s: Substring) -> [String] {
@@ -54,14 +58,21 @@ func lines(_ s: String) -> [Substring] {
     let breaks: Set<UInt32> = [0x0A, 0x0B, 0x0C, 0x0D, 0x1C, 0x1D, 0x1E, 0x85, 0x2028, 0x2029]
     var out: [Substring] = []
     let scalars = s.unicodeScalars
-    var start = scalars.startIndex, i = start
+    var start = scalars.startIndex
+    var i = start
     while i < scalars.endIndex {
         let c = scalars[i]
-        guard breaks.contains(c.value) else { i = scalars.index(after: i); continue }
+        guard breaks.contains(c.value) else {
+            i = scalars.index(after: i)
+            continue
+        }
         out.append(Substring(scalars[start..<i]))
         var next = scalars.index(after: i)
-        if c == "\r", next < scalars.endIndex, scalars[next] == "\n" { next = scalars.index(after: next) }
-        start = next; i = next
+        if c == "\r", next < scalars.endIndex, scalars[next] == "\n" {
+            next = scalars.index(after: next)
+        }
+        start = next
+        i = next
     }
     if start < scalars.endIndex { out.append(Substring(scalars[start...])) }
     return out
@@ -71,13 +82,15 @@ func lines(_ s: String) -> [Substring] {
 func strip(_ s: Substring) -> Substring {
     let scalars = s.unicodeScalars
     guard let first = scalars.firstIndex(where: { !isSpace($0) }),
-          let last = scalars.lastIndex(where: { !isSpace($0) }) else { return "" }
+        let last = scalars.lastIndex(where: { !isSpace($0) })
+    else { return "" }
     return Substring(scalars[first...last])
 }
 
 func read(_ url: URL) -> String {
     guard let data = FileManager.default.contents(atPath: url.path),
-          let text = String(data: data, encoding: .utf8) else { fail("Không đọc được \(url.path)") }
+        let text = String(data: data, encoding: .utf8)
+    else { fail("Không đọc được \(url.path)") }
     return text
 }
 
@@ -127,7 +140,9 @@ func telexWord(_ word: String) -> String {
             } else if mark == "\u{306}" || mark == "\u{31B}" {
                 keys += "w"
             } else {
-                fail("Không chuyển được dấu U+\(String(format: "%04X", mark.value)) trong \"\(word)\"")
+                fail(
+                    "Không chuyển được dấu U+\(String(format: "%04X", mark.value)) trong \"\(word)\""
+                )
             }
         }
     }
@@ -153,7 +168,8 @@ struct Matcher {
     var b2j: [Int: [Int]] = [:]
 
     init(a: [Int], b: [Int]) {
-        self.a = a; self.b = b
+        self.a = a
+        self.b = b
         for (j, element) in b.enumerated() { b2j[element, default: []].append(j) }
     }
 
@@ -174,7 +190,9 @@ struct Matcher {
         while besti > alo, bestj > blo, a[besti - 1] == b[bestj - 1] {
             (besti, bestj, bestsize) = (besti - 1, bestj - 1, bestsize + 1)
         }
-        while besti + bestsize < ahi, bestj + bestsize < bhi, a[besti + bestsize] == b[bestj + bestsize] {
+        while besti + bestsize < ahi, bestj + bestsize < bhi,
+            a[besti + bestsize] == b[bestj + bestsize]
+        {
             bestsize += 1
         }
         return (besti, bestj, bestsize)
@@ -233,7 +251,8 @@ func score(_ paths: [String]) {
     for path in paths {
         let gotRaw = words(Substring(read(URL(fileURLWithPath: path))))
         let got = gotRaw.map { id(canon($0)) }
-        var right: [String: Int] = [:], total: [String: Int] = [:]
+        var right: [String: Int] = [:]
+        var total: [String: Int] = [:]
         var wrong: [(String, String, String)] = []
         let matcher = Matcher(a: expected, b: got)
         let blocks = matcher.matchingBlocks()
@@ -250,11 +269,14 @@ func score(_ paths: [String]) {
             right[c.group, default: 0] += ok.contains(k) ? 1 : 0
         }
         let file = path as NSString
-        print("## \((file.deletingLastPathComponent as NSString).lastPathComponent)/\(file.lastPathComponent)")
+        print(
+            "## \((file.deletingLastPathComponent as NSString).lastPathComponent)/\(file.lastPathComponent)"
+        )
         print("| Nhóm | Đúng | Tổng | Tỉ lệ |")
         print("|---|---|---|---|")
         for (g, _) in groups {
-            let r = right[g] ?? 0, t = total[g] ?? 0
+            let r = right[g] ?? 0
+            let t = total[g] ?? 0
             let pct = t > 0 ? 100 * Double(r) / Double(t) : 0
             print("| \(g) | \(r) | \(t) | \(String(format: "%.1f", pct))% |")
         }

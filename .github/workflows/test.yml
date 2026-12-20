@@ -1,6 +1,6 @@
-# Tests on every push and pull request: the offline tests of scripts/, then engine (with
-# PerformanceTests), shared package, input method helpers, host app; in parallel, a build of the
-# Xcode project. None needs the screen or signing (CONTRIBUTING.md, "Chạy test").
+# Tests on every push and pull request: the Swift format check, the offline tests of scripts/, then
+# engine (with PerformanceTests), shared package, input method helpers, host app; in parallel, a
+# build of the Xcode project. None needs the screen or signing (CONTRIBUTING.md, "Chạy test").
 name: Test
 
 on:
@@ -38,6 +38,10 @@ jobs:
           fi
           sudo xcode-select -s "$dir"
           xcodebuild -version
+
+      # swift-format with .swift-format, every tracked Swift file (docs/internal/CodeConventions.md).
+      - name: Swift format
+        run: scripts/check-format/check.sh --all
 
       # scripts/README.md, "Test offline của script".
       - name: Script tests

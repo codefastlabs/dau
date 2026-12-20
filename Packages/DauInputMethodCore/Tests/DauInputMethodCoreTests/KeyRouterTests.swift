@@ -1,10 +1,13 @@
 import AppKit
-@testable import DauInputMethodCore
 import Testing
+
+@testable import DauInputMethodCore
 
 @Suite("KeyRouter")
 struct KeyRouterTests {
-    private func route(_ keyCode: UInt16, _ characters: String?, _ modifiers: NSEvent.ModifierFlags = []) -> KeyRoute {
+    private func route(
+        _ keyCode: UInt16, _ characters: String?, _ modifiers: NSEvent.ModifierFlags = []
+    ) -> KeyRoute {
         KeyRouter.route(keyCode: keyCode, modifiers: modifiers, characters: characters)
     }
 
@@ -43,7 +46,9 @@ struct KeyRouterTests {
         #expect(route(0x4C, "\u{03}") == .endWord)
     }
 
-    @Test("arrows, Esc, navigation and function keys only reset (D4); those that move the caret say so, and a plain ← or → says by how much")
+    @Test(
+        "arrows, Esc, navigation and function keys only reset (D4); those that move the caret say so, and a plain ← or → says by how much"
+    )
     func navigation() {
         #expect(route(0x7B, "\u{F702}", [.function, .numericPad]) == .step(-1))
         #expect(route(0x7C, "\u{F703}", [.function, .numericPad]) == .step(1))

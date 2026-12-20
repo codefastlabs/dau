@@ -1,5 +1,5 @@
-import Testing
 import DauEngine
+import Testing
 
 let vni = EngineOptions(inputMethod: .vni)
 let vniClassic = EngineOptions(inputMethod: .vni, tonePlacement: .classic)
@@ -22,13 +22,15 @@ struct VNITests {
         Case("u7", "ư"), Case("d9", "đ"), Case("a68", "ă"), Case("a86", "â"), Case("o76", "ô"),
         Case("toi6", "tôi"), Case("tua6n2", "tuần"), Case("hoa8c5", "hoặc"), Case("mua7", "mưa"),
         Case("viet65", "việt"), Case("vie6t5", "việt"), Case("quye6t1", "quyết"),
-        Case("gia1", "giá"), Case("gi2", "gì"), Case("khuyu3", "khuỷu"), Case("nghie6ng2", "nghiềng"),
+        Case("gia1", "giá"), Case("gi2", "gì"), Case("khuyu3", "khuỷu"),
+        Case("nghie6ng2", "nghiềng"),
     ])
     func marks(_ c: Case) { expectTyped(c.keys, c.expected, vni) }
 
     /// D35: 7 on "uo" gives "uơ" at the end of the word (thuở), "ươ" once a letter follows.
     @Test(arguments: [
-        Case("uo7", "uơ"), Case("uo7n", "ươn"), Case("u7o", "uơ"), Case("u7on", "ươn"),   // D35: u7o like Telex uwo
+        // D35: u7o like Telex uwo
+        Case("uo7", "uơ"), Case("uo7n", "ươn"), Case("u7o", "uơ"), Case("u7on", "ươn"),
         Case("nguoi72", "người"), Case("thuo73", "thuở"), Case("huo7", "huơ"),
         Case("huo7u", "hươu"), Case("ruou75", "rượu"), Case("truong72", "trường"),
         Case("tuong7", "tương"), Case("u7o7ng", "ương"),
@@ -90,18 +92,21 @@ struct VNITests {
     @Test(arguments: [
         Case("windows ", "windows "), Case("Sunrise ", "Sunrise "), Case("test ", "test "),
         Case("Su1nrise", "Súnrise"), Case("Su1nrise ", "Su1nrise "), Case("Su1nrise!", "Su1nrise!"),
-        Case("ca3 ", "cả "), Case("car3 ", "car3 "), Case("aw ", "aw "), Case("tra8 ", "tra8 "), Case("ca8n ", "căn "),
+        Case("ca3 ", "cả "), Case("car3 ", "car3 "), Case("aw ", "aw "), Case("tra8 ", "tra8 "),
+        Case("ca8n ", "căn "),
         Case("Su1nrise←", "Súnrise"),
     ])
     func restore(_ c: Case) { expectTyped(c.keys, c.expected, vni) }
 
     /// D30, D36: with auto restore off, the word end keeps the shown word, so digits stay
     /// marks on misspelled words; lone letters (D31) and doubled digits (D26) are unchanged.
-    @Test("D30, D36: VNI word end with auto restore off keeps the shown word", arguments: [
-        Case("hoc2 ", "hòc "), Case("tra8 ", "tră "), Case("hoa8 ", "hoă "),
-        Case("a8 a6 d9 tra8 ", "ă â đ tră "), Case("Su1nrise ", "Súnrise "),
-        Case("ca3 ", "cả "), Case("U223 ", "U23 "),
-    ])
+    @Test(
+        "D30, D36: VNI word end with auto restore off keeps the shown word",
+        arguments: [
+            Case("hoc2 ", "hòc "), Case("tra8 ", "tră "), Case("hoa8 ", "hoă "),
+            Case("a8 a6 d9 tra8 ", "ă â đ tră "), Case("Su1nrise ", "Súnrise "),
+            Case("ca3 ", "cả "), Case("U223 ", "U23 "),
+        ])
     func wordEndWithoutRestore(_ c: Case) {
         expectTyped(c.keys, c.expected, EngineOptions(inputMethod: .vni, autoRestore: false))
     }
@@ -109,7 +114,8 @@ struct VNITests {
     /// D31 "Chữ cái đứng một mình" in VNI; a double key gives the keys back (D26).
     @Test(arguments: [
         Case("a6 ", "â "), Case("a8 ", "ă "), Case("d9 ", "đ "),
-        Case("a61 ", "ấ "), Case("a82 ", "ằ "), Case("a63 ", "ẩ "), Case("a84 ", "ẵ "), Case("a65 ", "ậ "),
+        Case("a61 ", "ấ "), Case("a82 ", "ằ "), Case("a63 ", "ẩ "), Case("a84 ", "ẵ "),
+        Case("a65 ", "ậ "),
         Case("a16 ", "ấ "), Case("a610 ", "â "),
         Case("A6, A8, D9. ", "Â, Ă, Đ. "), Case("D9/c ", "Đ/c "), Case("d9.", "đ."),
         Case("a66 ", "a6 "), Case("a88 ", "a8 "), Case("d99 ", "d9 "), Case("A66 ", "A6 "),
@@ -124,8 +130,8 @@ struct VNITests {
     @Test(arguments: [
         Case("VIE6T5", "VIỆT"), Case("Vie6t5", "Việt"), Case("D9", "Đ"), Case("A6", "Â"),
         Case("NGUOI72", "NGƯỜI"), Case("DUO7C59", "ĐƯỢC"),
-        Case("U23", "Ủ"), Case("A4", "Ã"),   // D36: a digit after a valid syllable is a mark
-        Case("U223", "U23"),   // D36, D26: double the digit to keep it
+        Case("U23", "Ủ"), Case("A4", "Ã"),  // D36: a digit after a valid syllable is a mark
+        Case("U223", "U23"),  // D36, D26: double the digit to keep it
     ])
     func letterCase(_ c: Case) { expectTyped(c.keys, c.expected, vni) }
 
@@ -160,7 +166,8 @@ struct VNITests {
     /// D20 in VNI.
     @Test(arguments: [
         ("hoc", "5", "học"), ("dep", "5", "dẹp"), ("car", "1", "car1"), ("viet", "5", "viet5"),
-        ("viet", "65", "việt"), ("di", "9", "đi"), ("tuong", "7", "tương"), ("nha", "2k ", "nha2k "),
+        ("viet", "65", "việt"), ("di", "9", "đi"), ("tuong", "7", "tương"),
+        ("nha", "2k ", "nha2k "),
         ("học", "0", "hoc"),
     ])
     func seeded(_ displayed: String, _ keys: String, _ expected: String) {
@@ -168,7 +175,8 @@ struct VNITests {
         let ok = t.seed(displayed)
         #expect(ok)
         t.type(keys)
-        #expect(t.text.map(\.value) == scalars(expected), "\(displayed) + \(keys) gave \"\(t.string)\"")
+        #expect(
+            t.text.map(\.value) == scalars(expected), "\(displayed) + \(keys) gave \"\(t.string)\"")
     }
 
     @Test func everyVowelIsPrecomposedNFC() {
@@ -178,7 +186,8 @@ struct VNITests {
             ("u7", "u\u{031B}"), ("y", "y"),
         ]
         let tones: [(key: String, mark: String)] = [
-            ("", ""), ("1", "\u{0301}"), ("2", "\u{0300}"), ("3", "\u{0309}"), ("4", "\u{0303}"), ("5", "\u{0323}"),
+            ("", ""), ("1", "\u{0301}"), ("2", "\u{0300}"), ("3", "\u{0309}"), ("4", "\u{0303}"),
+            ("5", "\u{0323}"),
         ]
         for v in vowels {
             for t in tones {

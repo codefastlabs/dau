@@ -1,5 +1,5 @@
-import SwiftUI
 import DauShared
+import SwiftUI
 
 /// "Typing" (mockup "SettingsTyping"), with the system shortcut that switches input
 /// sources (D2).
@@ -7,7 +7,7 @@ struct TypingSettingsView: View {
     @Environment(SettingsModel.self) private var model
     var shortcut: InputSourceShortcut.Reading = {
         #if DEBUG
-        if let reading = DebugCapture.shortcutArgument { return reading }
+            if let reading = DebugCapture.shortcutArgument { return reading }
         #endif
         return InputSourceShortcut.read()
     }()
@@ -52,11 +52,14 @@ struct TypingSettingsView: View {
                         ShortcutValue(reading: shortcut)
                         Button("Change…") { SystemSettings.openKeyboard() }
                             .layoutProbe("button")
-                            .accessibilityHint(Text("Open \(SystemUINames.system().systemSettings)"))
+                            .accessibilityHint(
+                                Text("Open \(SystemUINames.system().systemSettings)"))
                     }
                 } label: {
                     Text("Input source shortcut")
-                    Text("Uses the macOS shortcut; change it in \(SystemUINames.system().keyboardPath)")
+                    Text(
+                        "Uses the macOS shortcut; change it in \(SystemUINames.system().keyboardPath)"
+                    )
                 }
             }
         }
@@ -126,7 +129,9 @@ struct PreviewBox<Content: View>: View {
             .lineLimit(1)
             .truncationMode(.tail)
             .padding(.horizontal, 12)
-            .frame(maxWidth: fills ? .infinity : nil, minHeight: 40, maxHeight: 40, alignment: .leading)
+            .frame(
+                maxWidth: fills ? .infinity : nil, minHeight: 40, maxHeight: 40, alignment: .leading
+            )
             .fixedSize(horizontal: !fills, vertical: false)
             .background(.fill.quaternary, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
     }

@@ -1,6 +1,7 @@
+import DauShared
 import Foundation
 import Testing
-import DauShared
+
 @testable import Dau
 
 @Suite("Updates on the page (D7)")
@@ -9,7 +10,8 @@ struct UpdatesModelTests {
     @Test("the page follows the updater and writes the switch back")
     func follows() {
         let fake = FakeUpdater()
-        let model = UpdatesModel(backend: fake, channels: ReleaseChannels(store: FakeChannelStore()))
+        let model = UpdatesModel(
+            backend: fake, channels: ReleaseChannels(store: FakeChannelStore()))
         #expect(model.canCheck && model.automaticChecks && model.lastCheck == nil)
 
         let date = Date(timeIntervalSince1970: 1_800_000_000)
@@ -28,7 +30,8 @@ struct UpdatesModelTests {
     @Test("\"Check for Updates…\" only reaches the updater when a check is allowed")
     func check() {
         let fake = FakeUpdater()
-        let model = UpdatesModel(backend: fake, channels: ReleaseChannels(store: FakeChannelStore()))
+        let model = UpdatesModel(
+            backend: fake, channels: ReleaseChannels(store: FakeChannelStore()))
         model.checkForUpdates()
         fake.canCheckForUpdates = false
         model.checkForUpdates()
@@ -46,10 +49,12 @@ struct UpdatesModelTests {
         }
         // N5: no date is never shown as a time.
         #expect(line(nil) == "Not checked yet")
-        let today = calendar.date(from: DateComponents(year: 2026, month: 11, day: 17, hour: 9, minute: 41))!
+        let today = calendar.date(
+            from: DateComponents(year: 2026, month: 11, day: 17, hour: 9, minute: 41))!
         #expect(line(today).hasPrefix("Last checked: today at "))
         #expect(line(today).contains("9:41"))
-        let yesterday = calendar.date(from: DateComponents(year: 2026, month: 11, day: 16, hour: 23, minute: 5))!
+        let yesterday = calendar.date(
+            from: DateComponents(year: 2026, month: 11, day: 16, hour: 23, minute: 5))!
         #expect(line(yesterday).hasPrefix("Last checked: yesterday at "))
         let earlier = calendar.date(from: DateComponents(year: 2026, month: 11, day: 3, hour: 8))!
         let text = line(earlier)

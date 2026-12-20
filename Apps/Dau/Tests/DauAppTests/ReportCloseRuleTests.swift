@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import Dau
 
 @Suite("Report window close rule (HIG Modality)")

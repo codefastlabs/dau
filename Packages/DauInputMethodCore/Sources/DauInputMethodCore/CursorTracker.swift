@@ -57,8 +57,10 @@ struct CursorTracker: Equatable {
         if selection.location < deleteCount { return .mismatch }
         // A selection starting at the caret inside a word is an app's inline autocomplete,
         // since every way the user selects text resets the engine first (D11).
-        return .replace(NSRange(location: selection.location - deleteCount,
-                                length: deleteCount + selection.length))
+        return .replace(
+            NSRange(
+                location: selection.location - deleteCount,
+                length: deleteCount + selection.length))
     }
 
     // MARK: - Edits
@@ -67,14 +69,17 @@ struct CursorTracker: Equatable {
     /// ends before it (keys the app applies after). `atCaret`: the text was in fact inserted
     /// at the app's caret without a range. A range or cursor outside `ClientRange.limit`
     /// forgets the caret (D18).
-    mutating func didReplace(_ range: NSRange, text: String, cursor: Int? = nil, atCaret: Bool = false) {
+    mutating func didReplace(
+        _ range: NSRange, text: String, cursor: Int? = nil, atCaret: Bool = false
+    ) {
         let end = cursor ?? range.location.addingSaturated(range.length)
         guard ClientRange.isUsable(range), ClientRange.isUsable(position: end) else {
             invalidate()
             return
         }
-        record(cursor: end, location: range.location,
-               deleted: range.length, inserted: Array(text.utf16), atCaret: atCaret)
+        record(
+            cursor: end, location: range.location,
+            deleted: range.length, inserted: Array(text.utf16), atCaret: atCaret)
         predictedCaret = followed.caret
     }
 
@@ -83,7 +88,9 @@ struct CursorTracker: Equatable {
         if coordinates == .heldText {
             let inWord = predictedCaret != nil
             if let caret = followed.caret {
-                record(cursor: caret, location: caret, deleted: 0, inserted: Array(text.utf16), atCaret: true)
+                record(
+                    cursor: caret, location: caret, deleted: 0, inserted: Array(text.utf16),
+                    atCaret: true)
             }
             predictedCaret = inWord ? followed.caret : nil
             return
@@ -94,7 +101,9 @@ struct CursorTracker: Equatable {
             predictedCaret = ClientRange.isUsable(position: moved) ? moved : nil
         }
         if let caret = followed.caret {
-            record(cursor: caret, location: caret, deleted: 0, inserted: Array(text.utf16), atCaret: true)
+            record(
+                cursor: caret, location: caret, deleted: 0, inserted: Array(text.utf16),
+                atCaret: true)
         }
     }
 
@@ -123,7 +132,8 @@ struct CursorTracker: Equatable {
     mutating func backspaceOutsideWord() {
         predictedCaret = nil
         guard let caret = followed.caret, caret > 0, let last = followed.typedBeforeCaret.last,
-              Self.isWholeCharacter(last) else {
+            Self.isWholeCharacter(last)
+        else {
             forgetFollowedCaret()
             return
         }
@@ -158,8 +168,10 @@ struct CursorTracker: Equatable {
     func moved(by offset: Int, keepingLast count: Int) -> CursorTracker? {
         var copy = self
         copy.followed.edits = Array(followed.edits.suffix(count))
-        guard let caret = followed.caret, ClientRange.isUsable(position: caret.addingSaturated(offset)),
-              copy.followed.edits.allSatisfy({ $0.location.addingSaturated(offset) >= 0 }) else { return nil }
+        guard let caret = followed.caret,
+            ClientRange.isUsable(position: caret.addingSaturated(offset)),
+            copy.followed.edits.allSatisfy({ $0.location.addingSaturated(offset) >= 0 })
+        else { return nil }
         copy.followed.move(by: offset)
         return copy
     }
@@ -177,8 +189,10 @@ struct CursorTracker: Equatable {
         anchoredAfterShortcut = false
         provedLateAnswer = nil
         guard offset != 0 else { return }
-        guard let caret = followed.caret, ClientRange.isUsable(position: caret.addingSaturated(offset)),
-              followed.edits.allSatisfy({ $0.location.addingSaturated(offset) >= 0 }) else {
+        guard let caret = followed.caret,
+            ClientRange.isUsable(position: caret.addingSaturated(offset)),
+            followed.edits.allSatisfy({ $0.location.addingSaturated(offset) >= 0 })
+        else {
             invalidate()
             return
         }
@@ -190,7 +204,9 @@ struct CursorTracker: Equatable {
     /// anchored there: with `HeldText` it tells what the client holds (`HeldText.anchored`).
     mutating func learnHeldText(_ read: [UInt16], at location: Int) {
         guard coordinates == .heldText, followed.caret == location, followed.edits.isEmpty,
-              followed.typedBeforeCaret.isEmpty, let anchored = HeldText.anchored(read: read, at: location) else { return }
+            followed.typedBeforeCaret.isEmpty,
+            let anchored = HeldText.anchored(read: read, at: location)
+        else { return }
         followed.typedBeforeCaret = anchored.known
         followed.head = anchored.head
     }
@@ -200,13 +216,15 @@ struct CursorTracker: Equatable {
     /// rewritten at every word, so no such count applies there.
     mutating func answeredOnTime() {
         provedLateAnswer = nil
-        lateness.startOnTime(missing: coordinates == .heldText ? 0 : followed.editsAnAnswerAtCaretMayLack)
+        lateness.startOnTime(
+            missing: coordinates == .heldText ? 0 : followed.editsAnAnswerAtCaretMayLack)
     }
 
     /// `read`, the text before `answer`, was checked by `prove`: remembered when it proved
     /// the app late in document coordinates, forgotten otherwise.
     mutating func noteLateProof(of answer: NSRange, read: [UInt16], proved: Bool) {
-        provedLateAnswer = proved && coordinates == .document ? LateAnswer(selection: answer, read: read) : nil
+        provedLateAnswer =
+            proved && coordinates == .document ? LateAnswer(selection: answer, read: read) : nil
         if proved { anchoredAfterShortcut = false }
     }
 
@@ -250,11 +268,15 @@ struct CursorTracker: Equatable {
     /// composer knows and nothing after it: the answer of an app that has not applied a
     /// ⌫ yet (N3 "Ngoại lệ sau ⌫ chưa áp"). In either coordinates.
     var caretBeforeDeletion: Int? {
-        guard let caret = followed.caret, let last = followed.edits.last, last.inserted.isEmpty, last.deleted > 0,
-              last.deletedText?.count == last.deleted else { return nil }
+        guard let caret = followed.caret, let last = followed.edits.last, last.inserted.isEmpty,
+            last.deleted > 0,
+            last.deletedText?.count == last.deleted
+        else { return nil }
         switch coordinates {
         case .document:
-            guard last.location == caret, last.cursor == caret.addingSaturated(last.deleted) else { return nil }
+            guard last.location == caret, last.cursor == caret.addingSaturated(last.deleted) else {
+                return nil
+            }
         case .heldText:
             guard last.heldAfter?.length == caret else { return nil }
         }
@@ -270,7 +292,9 @@ struct CursorTracker: Equatable {
     /// is that range over the text from before the edit: the app has not applied that edit
     /// and those after it (D11 "App trả lời chậm").
     func caretBeforeReplacing(_ answer: NSRange) -> Int? {
-        guard answer.length > 0, answer.location != NSNotFound, followed.caret != nil else { return nil }
+        guard answer.length > 0, answer.location != NSNotFound, followed.caret != nil else {
+            return nil
+        }
         let scanned = min(lateness.replayLimit(inWord: true), followed.edits.count)
         return followed.edits.suffix(scanned).last {
             !$0.atCaret && $0.location == answer.location && $0.deleted == answer.length
@@ -284,22 +308,32 @@ struct CursorTracker: Equatable {
         lateness.forget()
     }
 
-    private mutating func record(cursor: Int, location: Int, deleted: Int, inserted: [UInt16],
-                                 atCaret: Bool = false) {
+    private mutating func record(
+        cursor: Int, location: Int, deleted: Int, inserted: [UInt16],
+        atCaret: Bool = false
+    ) {
         // Not where this composer thought: follow from the app's answer.
         if followed.caret != cursor { forgetFollowedCaret() }
         lateness.countEdit()
         // Following from a held-text answer: what the range starts after is that many
         // units of the word (the range replaces letters of it).
-        let head: HeldText.Head = coordinates == .heldText && cursor - location == deleted ? .wordUnits(location) : .unknown
-        followed.append(cursor: cursor, location: location, deleted: deleted, inserted: inserted, atCaret: atCaret,
-                        headIfRestarted: head)
+        let head: HeldText.Head =
+            coordinates == .heldText && cursor - location == deleted
+            ? .wordUnits(location) : .unknown
+        followed.append(
+            cursor: cursor, location: location, deleted: deleted, inserted: inserted,
+            atCaret: atCaret,
+            headIfRestarted: head)
         let next: Int?
         switch coordinates {
         case .document: next = cursor.addingSaturated(inserted.count).subtractingSaturated(deleted)
         case .heldText: next = followed.edits.last?.heldAfter?.length
         }
-        if let next, ClientRange.isUsable(position: next) { followed.caret = next } else { forgetFollowedCaret() }
+        if let next, ClientRange.isUsable(position: next) {
+            followed.caret = next
+        } else {
+            forgetFollowedCaret()
+        }
     }
 
     /// One UTF-16 unit that the app's Delete removes alone: not half of a surrogate pair,
@@ -307,7 +341,8 @@ struct CursorTracker: Equatable {
     static func isWholeCharacter(_ unit: UInt16) -> Bool {
         guard let scalar = Unicode.Scalar(unit) else { return false }
         switch scalar.properties.generalCategory {
-        case .nonspacingMark, .spacingMark, .enclosingMark, .format, .control, .surrogate: return false
+        case .nonspacingMark, .spacingMark, .enclosingMark, .format, .control, .surrogate:
+            return false
         default: return true
         }
     }
@@ -380,12 +415,15 @@ extension CursorTracker {
         /// (`docs/internal/research/LateAnswerFixes.md` 3.3).
         var editsAnAnswerAtCaretMayLack: Int {
             guard var answer = caret else { return 0 }
-            var missing = 0, sawCacheInsertion = false
+            var missing = 0
+            var sawCacheInsertion = false
             for edit in edits.reversed() {
                 guard edit.caretAfter == answer else { break }
                 if edit.cursor == answer {
                     missing += 1
-                } else if !sawCacheInsertion, edit.atCaret, !edit.inserted.isEmpty, edit.deleted == 0 {
+                } else if !sawCacheInsertion, edit.atCaret, !edit.inserted.isEmpty,
+                    edit.deleted == 0
+                {
                     sawCacheInsertion = true
                     answer = edit.cursor
                     missing += 1
@@ -401,7 +439,9 @@ extension CursorTracker {
         /// position, only its text tells.
         var editsKeepingCaret: Int {
             guard let caret else { return 0 }
-            return edits.reversed().prefix { $0.cursor == caret && $0.caretAfter == caret && $0.deleted > 0 }.count
+            return edits.reversed().prefix {
+                $0.cursor == caret && $0.caretAfter == caret && $0.deleted > 0
+            }.count
         }
 
         /// An answer at `position` is before every place the edits kept touched, and older
@@ -428,9 +468,11 @@ extension CursorTracker {
             droppedEdits = false
         }
 
-        fileprivate mutating func append(cursor: Int, location: Int, deleted: Int, inserted: [UInt16],
-                                         atCaret: Bool, headIfRestarted: HeldText.Head) {
-            let back = cursor - location      // units from the start of the range to the cursor
+        fileprivate mutating func append(
+            cursor: Int, location: Int, deleted: Int, inserted: [UInt16],
+            atCaret: Bool, headIfRestarted: HeldText.Head
+        ) {
+            let back = cursor - location  // units from the start of the range to the cursor
             var deletedText: [UInt16]?
             if back >= 0, deleted >= 0, deleted <= back, back <= typedBeforeCaret.count {
                 let start = typedBeforeCaret.count - back
@@ -445,8 +487,11 @@ extension CursorTracker {
                 head = .unknown
             }
             editsRecorded &+= 1
-            edits.append(Edit(cursor: cursor, location: location, deleted: deleted,
-                              deletedText: deletedText, inserted: inserted, atCaret: atCaret, heldAfter: held))
+            edits.append(
+                Edit(
+                    cursor: cursor, location: location, deleted: deleted,
+                    deletedText: deletedText, inserted: inserted, atCaret: atCaret, heldAfter: held)
+            )
             if edits.count > Self.editLimit {
                 edits.removeFirst(edits.count - Self.editLimit)
                 droppedEdits = true

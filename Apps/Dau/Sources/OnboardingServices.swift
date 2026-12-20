@@ -1,7 +1,7 @@
 import AppKit
-import os
 import Carbon
 import DauShared
+import os
 
 // Services the onboarding (D14) and Settings windows call through protocols, so previews,
 // captures and tests run on fakes.
@@ -42,28 +42,37 @@ enum KnownInputMethods {
     }
 
     static let all: [Entry] = [
-        Entry(name: "OpenKey", bundleIDs: ["com.tuyenmai.openkey"], steps: [
-            String(localized: "In OpenKey’s “Bảng điều khiển…”, turn off “Khởi động cùng macOS”"),
-            String(localized: "Click the OpenKey icon in the menu bar, then choose “Thoát”"),
-            loginItemsStep("OpenKey"),
-        ]),
+        Entry(
+            name: "OpenKey", bundleIDs: ["com.tuyenmai.openkey"],
+            steps: [
+                String(
+                    localized: "In OpenKey’s “Bảng điều khiển…”, turn off “Khởi động cùng macOS”"),
+                String(localized: "Click the OpenKey icon in the menu bar, then choose “Thoát”"),
+                loginItemsStep("OpenKey"),
+            ]),
         Entry(name: "EVKey", bundleIDs: ["com.lamquangminh.evkey"], steps: nil),
         Entry(name: "GoTiengViet", bundleIDs: ["com.trankynam.GoTiengViet"], steps: nil),
-        Entry(name: "XKey", bundleIDs: ["com.codetay.XKey"], steps: [
-            String(localized: "In XKey’s settings, turn off “Khởi động cùng hệ thống”"),
-            String(localized: "Choose “Thoát XKey” from XKey’s menu"),
-            loginItemsStep("XKey"),
-        ]),
-        Entry(name: "PHTV", bundleIDs: ["com.phamhungtien.phtv"], steps: [
-            String(localized: "In PHTV’s settings, turn off “Khởi động cùng macOS”"),
-            String(localized: "Quit PHTV"),
-            loginItemsStep("PHTV"),
-        ]),
-        Entry(name: "Gõ Nhanh", bundleIDs: ["org.gonhanh.GoNhanh"], steps: [
-            String(localized: "In Gõ Nhanh’s settings, turn off “Launch at login”"),
-            String(localized: "Quit Gõ Nhanh"),
-            loginItemsStep("Gõ Nhanh"),
-        ]),
+        Entry(
+            name: "XKey", bundleIDs: ["com.codetay.XKey"],
+            steps: [
+                String(localized: "In XKey’s settings, turn off “Khởi động cùng hệ thống”"),
+                String(localized: "Choose “Thoát XKey” from XKey’s menu"),
+                loginItemsStep("XKey"),
+            ]),
+        Entry(
+            name: "PHTV", bundleIDs: ["com.phamhungtien.phtv"],
+            steps: [
+                String(localized: "In PHTV’s settings, turn off “Khởi động cùng macOS”"),
+                String(localized: "Quit PHTV"),
+                loginItemsStep("PHTV"),
+            ]),
+        Entry(
+            name: "Gõ Nhanh", bundleIDs: ["org.gonhanh.GoNhanh"],
+            steps: [
+                String(localized: "In Gõ Nhanh’s settings, turn off “Launch at login”"),
+                String(localized: "Quit Gõ Nhanh"),
+                loginItemsStep("Gõ Nhanh"),
+            ]),
         Entry(name: "GoKey", bundleIDs: ["com.goxkey.app"], steps: nil),
     ]
 
@@ -93,9 +102,11 @@ struct WorkspaceInputMethodDetector: OldInputMethodDetector {
             let installedID = entry.bundleIDs.first {
                 NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) != nil
             }
-            guard let bundleID = entry.bundleIDs.first(where: running.contains) ?? installedID else { return nil }
-            return DetectedInputMethod(name: entry.name, bundleID: bundleID, isRunning: isRunning,
-                                       quitSteps: KnownInputMethods.quitSteps(for: entry.name))
+            guard let bundleID = entry.bundleIDs.first(where: running.contains) ?? installedID
+            else { return nil }
+            return DetectedInputMethod(
+                name: entry.name, bundleID: bundleID, isRunning: isRunning,
+                quitSteps: KnownInputMethods.quitSteps(for: entry.name))
         }
     }
 
@@ -116,9 +127,11 @@ final class FakeInputMethodDetector: OldInputMethodDetector {
     func detect() -> [DetectedInputMethod] { found }
     func otherVietnameseSources() -> [String] { otherSources }
 
-    static func running(_ name: String, bundleID: String = "com.example.ime") -> DetectedInputMethod {
-        DetectedInputMethod(name: name, bundleID: bundleID, isRunning: true,
-                            quitSteps: KnownInputMethods.quitSteps(for: name))
+    static func running(_ name: String, bundleID: String = "com.example.ime") -> DetectedInputMethod
+    {
+        DetectedInputMethod(
+            name: name, bundleID: bundleID, isRunning: true,
+            quitSteps: KnownInputMethods.quitSteps(for: name))
     }
 }
 
@@ -186,11 +199,15 @@ extension InputMethodInstallerError {
         case .unavailable:
             String(localized: "The input method wasn’t found inside the Dấu app.")
         case .invalidSignature:
-            String(localized: "The input method’s signature isn’t valid, or it isn’t from the same developer as the app.")
+            String(
+                localized:
+                    "The input method’s signature isn’t valid, or it isn’t from the same developer as the app."
+            )
         case .failed(let message) where message == "not installed":
             String(localized: "The input method hasn’t been copied to this Mac.")
         case .failed:
-            String(localized: "macOS reported an error while copying or registering the input method.")
+            String(
+                localized: "macOS reported an error while copying or registering the input method.")
         case .stillListed:
             String(localized: "Dấu is still in the input sources.")
         case .notOwnerCopy:
@@ -287,7 +304,9 @@ final class FakeInputMethodInstaller: InputMethodInstaller {
     func enable() async throws -> EnableOutcome {
         calls.append("enable")
         if let failure { throw failure }
-        guard current != .notInstalled else { throw InputMethodInstallerError.failed("not installed") }
+        guard current != .notInstalled else {
+            throw InputMethodInstallerError.failed("not installed")
+        }
         if ownerCopy, !genuine { return .needsReinstall }
         var outcome = enableOutcome
         if enableWaits {
@@ -361,25 +380,38 @@ extension InputSourceStatus {
     /// The name of the enabled keyboard layout the user switches to for English (D2), e.g.
     /// "U.S.", as the menu bar shows it; nil when there is none.
     nonisolated static func englishLayoutName() -> String? {
-        let filter = [kTISPropertyInputSourceType as String: kTISTypeKeyboardLayout as String,
-                      kTISPropertyInputSourceIsSelectCapable as String: true] as CFDictionary
-        guard let list = TISCreateInputSourceList(filter, false)?.takeRetainedValue() as? [TISInputSource] else {
+        let filter =
+            [
+                kTISPropertyInputSourceType as String: kTISTypeKeyboardLayout as String,
+                kTISPropertyInputSourceIsSelectCapable as String: true,
+            ] as CFDictionary
+        guard
+            let list = TISCreateInputSourceList(filter, false)?.takeRetainedValue()
+                as? [TISInputSource]
+        else {
             logEmptySourceList(query: "keyboard-layouts")
             return nil
         }
         func string(_ source: TISInputSource, _ key: CFString) -> String? {
-            TISGetInputSourceProperty(source, key).map { Unmanaged<CFString>.fromOpaque($0).takeUnretainedValue() as String }
+            TISGetInputSourceProperty(source, key).map {
+                Unmanaged<CFString>.fromOpaque($0).takeUnretainedValue() as String
+            }
         }
         func isEnglish(_ source: TISInputSource) -> Bool {
-            guard let raw = TISGetInputSourceProperty(source, kTISPropertyInputSourceLanguages) else { return false }
-            let languages = Unmanaged<CFArray>.fromOpaque(raw).takeUnretainedValue() as? [String] ?? []
+            guard let raw = TISGetInputSourceProperty(source, kTISPropertyInputSourceLanguages)
+            else { return false }
+            let languages =
+                Unmanaged<CFArray>.fromOpaque(raw).takeUnretainedValue() as? [String] ?? []
             return languages.first == "en"
         }
         let ordered = list.filter(isEnglish) + list.filter { !isEnglish($0) }
         let names = LayoutNames.system()
         return ordered.lazy.compactMap { source -> String? in
-            guard let tisName = string(source, kTISPropertyLocalizedName), !tisName.isEmpty else { return nil }
-            return names.displayName(sourceID: string(source, kTISPropertyInputSourceID) ?? "", fallback: tisName)
+            guard let tisName = string(source, kTISPropertyLocalizedName), !tisName.isEmpty else {
+                return nil
+            }
+            return names.displayName(
+                sourceID: string(source, kTISPropertyInputSourceID) ?? "", fallback: tisName)
         }.first
     }
 
@@ -392,19 +424,26 @@ extension InputSourceStatus {
     /// Names of enabled Vietnamese input sources that are not Dấu's, for step 2's note.
     nonisolated static func otherVietnameseSourceNames() -> [String] {
         let filter = [kTISPropertyInputSourceIsSelectCapable as String: true] as CFDictionary
-        guard let list = TISCreateInputSourceList(filter, false)?.takeRetainedValue() as? [TISInputSource] else {
+        guard
+            let list = TISCreateInputSourceList(filter, false)?.takeRetainedValue()
+                as? [TISInputSource]
+        else {
             logEmptySourceList(query: "selectable-sources")
             return []
         }
         func string(_ source: TISInputSource, _ key: CFString) -> String? {
-            TISGetInputSourceProperty(source, key).map { Unmanaged<CFString>.fromOpaque($0).takeUnretainedValue() as String }
+            TISGetInputSourceProperty(source, key).map {
+                Unmanaged<CFString>.fromOpaque($0).takeUnretainedValue() as String
+            }
         }
         return list.compactMap { source in
             guard let raw = TISGetInputSourceProperty(source, kTISPropertyInputSourceLanguages),
-                  (Unmanaged<CFArray>.fromOpaque(raw).takeUnretainedValue() as? [String])?.first == "vi",
-                  string(source, kTISPropertyBundleID) != inputMethodBundleID,
-                  let type = string(source, kTISPropertyInputSourceType),
-                  type == (kTISTypeKeyboardInputMode as String) || type == (kTISTypeKeyboardInputMethodWithoutModes as String)
+                (Unmanaged<CFArray>.fromOpaque(raw).takeUnretainedValue() as? [String])?.first
+                    == "vi",
+                string(source, kTISPropertyBundleID) != inputMethodBundleID,
+                let type = string(source, kTISPropertyInputSourceType),
+                type == (kTISTypeKeyboardInputMode as String)
+                    || type == (kTISTypeKeyboardInputMethodWithoutModes as String)
             else { return nil }
             return string(source, kTISPropertyLocalizedName)
         }

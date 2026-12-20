@@ -45,7 +45,9 @@ func boolProperty(_ source: TISInputSource, _ key: CFString) -> Bool {
 /// false lists enabled sources only).
 func enabledSources() -> [TISInputSource] {
     let filter = [kTISPropertyInputSourceIsSelectCapable as String: true] as CFDictionary
-    guard let list = TISCreateInputSourceList(filter, false)?.takeRetainedValue() as? [TISInputSource] else {
+    guard
+        let list = TISCreateInputSourceList(filter, false)?.takeRetainedValue() as? [TISInputSource]
+    else {
         return []
     }
     return list.filter { boolProperty($0, kTISPropertyInputSourceIsEnabled) }
@@ -57,10 +59,12 @@ func enabledSources() -> [TISInputSource] {
 /// not select-capable) and each mode; only the modes are selectable, so the method entry
 /// is left out then (Dấu added with "+" records both; docs/internal/research/InputMethodInstall.md section 4).
 func recordedSourceIDs() -> Set<String> {
-    let value = CFPreferencesCopyAppValue("AppleEnabledThirdPartyInputSources" as CFString,
-                                          "com.apple.inputsources" as CFString)
+    let value = CFPreferencesCopyAppValue(
+        "AppleEnabledThirdPartyInputSources" as CFString,
+        "com.apple.inputsources" as CFString)
     let entries = (value as? [[String: Any]]) ?? []
-    let bundlesWithModes = Set(entries.compactMap { $0["Input Mode"] != nil ? $0["Bundle ID"] as? String : nil })
+    let bundlesWithModes = Set(
+        entries.compactMap { $0["Input Mode"] != nil ? $0["Bundle ID"] as? String : nil })
     var ids = Set<String>()
     for entry in entries {
         if let mode = entry["Input Mode"] as? String {
@@ -88,7 +92,10 @@ func readPlistFromStdin(emptyIsEmptyDict: Bool) -> [String: Any] {
         fail("empty plist on stdin")
     }
     do {
-        guard let dict = try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any] else {
+        guard
+            let dict = try PropertyListSerialization.propertyList(from: data, format: nil)
+                as? [String: Any]
+        else {
             fail("the plist on stdin is not a dictionary")
         }
         return dict
@@ -100,11 +107,14 @@ func readPlistFromStdin(emptyIsEmptyDict: Bool) -> [String: Any] {
 /// Whether an array entry is a dictionary whose "Bundle ID" the regex matches from its start.
 func bundleIDMatcher(_ pattern: String) -> (Any) -> Bool {
     let regex: NSRegularExpression
-    do { regex = try NSRegularExpression(pattern: pattern) } catch { fail("invalid regex: \(pattern)", code: 2) }
+    do { regex = try NSRegularExpression(pattern: pattern) } catch {
+        fail("invalid regex: \(pattern)", code: 2)
+    }
     return { entry in
         guard let dict = entry as? [String: Any] else { return false }
         let id = dict["Bundle ID"] as? String ?? ""
-        return regex.firstMatch(in: id, options: .anchored, range: NSRange(id.startIndex..., in: id)) != nil
+        return regex.firstMatch(
+            in: id, options: .anchored, range: NSRange(id.startIndex..., in: id)) != nil
     }
 }
 
@@ -112,7 +122,8 @@ let arguments = Array(CommandLine.arguments.dropFirst())
 switch arguments.first {
 case "current":
     guard let source = TISCopyCurrentKeyboardInputSource()?.takeRetainedValue(),
-          let id = stringProperty(source, kTISPropertyInputSourceID) else {
+        let id = stringProperty(source, kTISPropertyInputSourceID)
+    else {
         fail("no current input source")
     }
     print(id)
@@ -129,16 +140,23 @@ case "enabled":
     // Disagreements: TIS says enabled but the record has no entry, or the record has an
     // entry that TIS does not list as enabled and selectable.
     let onlyTIS = tisIDs.filter { !isAppleSource($0) && !recorded.contains($0) }
-    let onlyRecord = recorded.filter { $0.hasPrefix(prefix) && !isAppleSource($0) && !tisIDs.contains($0) }
+    let onlyRecord = recorded.filter {
+        $0.hasPrefix(prefix) && !isAppleSource($0) && !tisIDs.contains($0)
+    }
     if !onlyTIS.isEmpty || !onlyRecord.isEmpty {
         for id in onlyTIS.sorted() {
-            FileHandle.standardError.write(Data(("TIS báo \(id) đã bật nhưng com.apple.inputsources › "
-                + "AppleEnabledThirdPartyInputSources không có: TIS đọc từ tiến trình mới không đáng tin "
-                + "(đo trên macOS 27.2), coi như CHƯA bật.\n").utf8))
+            FileHandle.standardError.write(
+                Data(
+                    ("TIS báo \(id) đã bật nhưng com.apple.inputsources › "
+                        + "AppleEnabledThirdPartyInputSources không có: TIS đọc từ tiến trình mới không đáng tin "
+                        + "(đo trên macOS 27.2), coi như CHƯA bật.\n").utf8))
         }
         for id in onlyRecord.sorted() {
-            FileHandle.standardError.write(Data(("com.apple.inputsources › AppleEnabledThirdPartyInputSources "
-                + "ghi \(id) đã bật nhưng TIS không liệt kê là nguồn bật được chọn: không chọn được.\n").utf8))
+            FileHandle.standardError.write(
+                Data(
+                    ("com.apple.inputsources › AppleEnabledThirdPartyInputSources "
+                        + "ghi \(id) đã bật nhưng TIS không liệt kê là nguồn bật được chọn: không chọn được.\n")
+                        .utf8))
         }
         exit(4)
     }
@@ -147,14 +165,17 @@ case "enabled":
 case "select":
     guard arguments.count > 1 else { fail("usage: input-source select <ID>", code: 2) }
     let wanted = arguments[1]
-    guard let source = enabledSources().first(where: {
-        stringProperty($0, kTISPropertyInputSourceID) == wanted
-    }) else {
+    guard
+        let source = enabledSources().first(where: {
+            stringProperty($0, kTISPropertyInputSourceID) == wanted
+        })
+    else {
         fail("\(wanted) is not an enabled, selectable input source; not touching it (N4)")
     }
     if !isAppleSource(wanted) && !recordedSourceIDs().contains(wanted) {
-        fail("TIS lists \(wanted) as enabled but com.apple.inputsources › AppleEnabledThirdPartyInputSources "
-            + "does not: TIS is not trusted for it; not selecting it", code: 4)
+        fail(
+            "TIS lists \(wanted) as enabled but com.apple.inputsources › AppleEnabledThirdPartyInputSources "
+                + "does not: TIS is not trusted for it; not selecting it", code: 4)
     }
     let status = TISSelectInputSource(source)
     guard status == noErr else { fail("TISSelectInputSource(\(wanted)) failed: \(status)") }
@@ -171,12 +192,15 @@ case "drop":
     var plist = readPlistFromStdin(emptyIsEmptyDict: false)
     plist[arguments[1]] = (plist[arguments[1]] as? [Any] ?? []).filter { !matches($0) }
     do {
-        let out = try PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0)
+        let out = try PropertyListSerialization.data(
+            fromPropertyList: plist, format: .xml, options: 0)
         FileHandle.standardOutput.write(out)
     } catch {
         fail("cannot write the plist: \(error.localizedDescription)")
     }
 
 default:
-    fail("usage: input-source current | enabled <prefix> | recorded | select <ID> | count <key> <regex> | drop <key> <regex>", code: 2)
+    fail(
+        "usage: input-source current | enabled <prefix> | recorded | select <ID> | count <key> <regex> | drop <key> <regex>",
+        code: 2)
 }

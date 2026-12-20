@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import Dau
 
 @MainActor
@@ -9,11 +10,14 @@ struct UninstallFlowTests {
         for _ in 0..<400 where !condition() { try? await Task.sleep(for: .milliseconds(5)) }
     }
 
-    @Test("prepare, the sheet while the user removes Dấu, then finish: nothing removed before the entry is gone; nothing is switched or restored")
+    @Test(
+        "prepare, the sheet while the user removes Dấu, then finish: nothing removed before the entry is gone; nothing is switched or restored"
+    )
     func waitsThenFinishes() async {
         let installer = FakeInputMethodInstaller(.selected)
         installer.stillListed = true
-        installer.uninstallReport = UninstallReport(movedToTrash: true, stillEnabled: false, dataDeleted: true)
+        installer.uninstallReport = UninstallReport(
+            movedToTrash: true, stillEnabled: false, dataDeleted: true)
         let actions = InputMethodActions(installer: installer, openKeyboardSettings: {})
         let run = Task { await actions.performUninstall(deleteSettings: true) }
         await settle { actions.isShowingUninstallSheet }
@@ -22,9 +26,12 @@ struct UninstallFlowTests {
         #expect(installer.calls == ["prepareUninstall", "wait"])
         #expect(installer.status() == .selected)
 
-        installer.stillListed = false   // the user clicked "–"
+        installer.stillListed = false  // the user clicked "–"
         let outcome = await run.value
-        #expect(outcome == .done(UninstallReport(movedToTrash: true, stillEnabled: false, dataDeleted: true)))
+        #expect(
+            outcome
+                == .done(
+                    UninstallReport(movedToTrash: true, stillEnabled: false, dataDeleted: true)))
         #expect(installer.calls == ["prepareUninstall", "wait", "finish+data"])
         #expect(!actions.isShowingUninstallSheet)
         #expect(!actions.isUninstalling)
@@ -55,7 +62,7 @@ struct UninstallFlowTests {
         #expect(!actions.dauIsSelected)
         actions.refreshDauIsSelected()
         #expect(actions.dauIsSelected)
-        installer.current = .enabled   // the user chose another keyboard
+        installer.current = .enabled  // the user chose another keyboard
         actions.refreshDauIsSelected()
         #expect(!actions.dauIsSelected)
         // The sheet reads it when it shows, and it is cleared when the sheet closes.
@@ -78,10 +85,10 @@ struct UninstallFlowTests {
         let run = Task { await actions.performUninstall(deleteSettings: false) }
         await settle { actions.dauIsSelected }
         #expect(actions.dauIsSelected)
-        installer.current = .enabled   // the user switched away; no refresh call, no notification
+        installer.current = .enabled  // the user switched away; no refresh call, no notification
         await settle { !actions.dauIsSelected }
         #expect(!actions.dauIsSelected)
-        installer.current = .selected   // and back
+        installer.current = .selected  // and back
         await settle { actions.dauIsSelected }
         #expect(actions.dauIsSelected)
         actions.cancelUninstall()
@@ -89,15 +96,23 @@ struct UninstallFlowTests {
         #expect(!actions.dauIsSelected)
     }
 
-    @Test("Dấu installed but not among the input sources: no System Settings, no sheet, straight to the removal (D16)")
+    @Test(
+        "Dấu installed but not among the input sources: no System Settings, no sheet, straight to the removal (D16)"
+    )
     func notListedSkipsTheSheet() async {
         let installer = FakeInputMethodInstaller(.installed(version: nil))
         installer.stillListed = false
-        installer.uninstallReport = UninstallReport(movedToTrash: true, stillEnabled: false, dataDeleted: true)
+        installer.uninstallReport = UninstallReport(
+            movedToTrash: true, stillEnabled: false, dataDeleted: true)
         var opened = 0
-        let actions = InputMethodActions(installer: installer, openKeyboardSettings: { opened += 1 }, openInputSources: { opened += 1 })
+        let actions = InputMethodActions(
+            installer: installer, openKeyboardSettings: { opened += 1 },
+            openInputSources: { opened += 1 })
         let outcome = await actions.performUninstall(deleteSettings: true)
-        #expect(outcome == .done(UninstallReport(movedToTrash: true, stillEnabled: false, dataDeleted: true)))
+        #expect(
+            outcome
+                == .done(
+                    UninstallReport(movedToTrash: true, stillEnabled: false, dataDeleted: true)))
         #expect(installer.calls == ["finish+data"])
         #expect(opened == 0)
         #expect(!actions.isShowingUninstallSheet)
@@ -125,13 +140,16 @@ struct UninstallFlowTests {
         #expect(!actions.isUninstalling)
     }
 
-    @Test("\"Mở System Settings\" on the sheet opens the Input Sources list, not the plain Keyboard pane")
+    @Test(
+        "\"Mở System Settings\" on the sheet opens the Input Sources list, not the plain Keyboard pane"
+    )
     func openInputSources() {
         final class Opened { var keyboard = 0, sources = 0 }
         let opened = Opened()
-        let actions = InputMethodActions(installer: FakeInputMethodInstaller(.enabled),
-                                         openKeyboardSettings: { opened.keyboard += 1 },
-                                         openInputSources: { opened.sources += 1 })
+        let actions = InputMethodActions(
+            installer: FakeInputMethodInstaller(.enabled),
+            openKeyboardSettings: { opened.keyboard += 1 },
+            openInputSources: { opened.sources += 1 })
         actions.showInputSources()
         #expect(opened.sources == 1)
         #expect(opened.keyboard == 0)

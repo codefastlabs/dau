@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import Dau
 
 @MainActor
@@ -14,11 +15,13 @@ final class FakeSettings: SystemSettingsControl {
 
     var isRunning: Bool { running }
     func terminate() {
-        log.append("terminate"); order?.log.append("terminate")
+        log.append("terminate")
+        order?.log.append("terminate")
         if honoursTerminate { running = false }
     }
     func clearKeyboardCache() -> (removed: Int, failed: Int) {
-        log.append("clearCache"); order?.log.append("clearCache")
+        log.append("clearCache")
+        order?.log.append("clearCache")
         return (removedFiles, 0)
     }
 }

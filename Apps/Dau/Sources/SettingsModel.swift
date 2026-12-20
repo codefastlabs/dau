@@ -1,6 +1,6 @@
+import DauShared
 import Foundation
 import Observation
-import DauShared
 import os
 
 /// The host app's view of the shared settings: every change is saved at once to the App
@@ -42,8 +42,9 @@ final class SettingsModel {
             return SettingsModel(store: store)
         }
         Logger.settings.fault("event=settings-no-app-group")
-        return SettingsModel(store: SettingsStore(
-            defaults: .standard, suiteName: Bundle.main.bundleIdentifier ?? "Dau"))
+        return SettingsModel(
+            store: SettingsStore(
+                defaults: .standard, suiteName: Bundle.main.bundleIdentifier ?? "Dau"))
     }
 
     private func reload() {
@@ -56,5 +57,6 @@ final class SettingsModel {
 }
 
 extension Logger {
-    static let settings = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Dau", category: "settings")
+    static let settings = Logger(
+        subsystem: Bundle.main.bundleIdentifier ?? "Dau", category: "settings")
 }

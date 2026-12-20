@@ -1,6 +1,7 @@
 import Foundation
-@testable import DauInputMethodCore
 import Testing
+
+@testable import DauInputMethodCore
 
 /// N3 "Ngoại lệ sau ⌫ chưa áp" in Safari with a busy page: the ⌫ waits in WebKit's key
 /// queue while the input method's calls reach the page at once. The first ask is answered
@@ -18,8 +19,10 @@ struct BackspaceNotAppliedTests {
         s.type("ong", after: 0.04)
         s.key(.backspace, after: 0.04)
         s.client.text = "khôn"
-        s.client.answers = [NSRange(location: 5, length: 0), NSRange(location: 5, length: 0),
-                            NSRange(location: 4, length: 0)]
+        s.client.answers = [
+            NSRange(location: 5, length: 0), NSRange(location: 5, length: 0),
+            NSRange(location: 4, length: 0),
+        ]
         s.type("g", after: 0.04)
         #expect(s.last.backspaceWait?.applied == true)
         #expect(s.last.backspaceWait?.asks == 2)

@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import Dau
 
 @MainActor
@@ -29,13 +30,15 @@ struct TamperedInputMethodTests {
         #expect(actions.reinstall == .failed)
     }
 
-    @Test("launch: a copy with a wrong signature is not replaced by the launch reconcile; the banner shows (D37)")
+    @Test(
+        "launch: a copy with a wrong signature is not replaced by the launch reconcile; the banner shows (D37)"
+    )
     func launchKeepsBadCopy() async {
         let installer = FakeInputMethodInstaller(.installed(version: nil))
         installer.genuine = false
         let actions = InputMethodActions(installer: installer, openKeyboardSettings: {})
         actions.startLaunchReconcile()
-        actions.startLaunchReconcile()   // once per launch
+        actions.startLaunchReconcile()  // once per launch
         await actions.launchReconcileFinished()
         #expect(installer.calls == ["reconcile"])
         #expect(actions.installedTampered)
@@ -63,13 +66,16 @@ struct TamperedInputMethodTests {
         #expect(failingActions.installedTampered)
     }
 
-    @Test("a copy that is not the owner copy does not check the installed input method: no banner, and Reinstall installs nothing (D37)")
+    @Test(
+        "a copy that is not the owner copy does not check the installed input method: no banner, and Reinstall installs nothing (D37)"
+    )
     func notOwnerChecksNothing() async {
         let installer = FakeInputMethodInstaller(.enabled)
         installer.genuine = false
         installer.ownerCopy = false
-        let actions = InputMethodActions(installer: installer, openKeyboardSettings: {},
-                                         shortcut: { .unknown }, englishLayout: { nil })
+        let actions = InputMethodActions(
+            installer: installer, openKeyboardSettings: {},
+            shortcut: { .unknown }, englishLayout: { nil })
         actions.startLaunchReconcile()
         await actions.launchReconcileFinished()
         actions.checkInstalled()
@@ -84,7 +90,9 @@ struct TamperedInputMethodTests {
         #expect(actions.banner == .enabled)
     }
 
-    @Test("--tampered (captures): the forced banner survives the launch reconcile's check and later activations")
+    @Test(
+        "--tampered (captures): the forced banner survives the launch reconcile's check and later activations"
+    )
     func forcedBannerStays() async {
         let installer = FakeInputMethodInstaller(.enabled)
         let actions = InputMethodActions(installer: installer, openKeyboardSettings: {})
@@ -96,11 +104,14 @@ struct TamperedInputMethodTests {
         #expect(actions.installedTampered)
     }
 
-    @Test("Turn On Again on an installed copy with a wrong signature enables nothing: the Reinstall banner shows; after Reinstall, Turn On Again enables (D37)")
+    @Test(
+        "Turn On Again on an installed copy with a wrong signature enables nothing: the Reinstall banner shows; after Reinstall, Turn On Again enables (D37)"
+    )
     func bannerEnableRefused() async {
         let installer = FakeInputMethodInstaller(.installed(version: nil))
-        let actions = InputMethodActions(installer: installer, openKeyboardSettings: {},
-                                         shortcut: { .unknown }, englishLayout: { nil })
+        let actions = InputMethodActions(
+            installer: installer, openKeyboardSettings: {},
+            shortcut: { .unknown }, englishLayout: { nil })
         actions.checkInstalled()
         #expect(!actions.installedTampered)
         // Replaced after the last check.

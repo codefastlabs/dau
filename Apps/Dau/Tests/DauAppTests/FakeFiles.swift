@@ -1,10 +1,12 @@
 import Foundation
 import Testing
+
 @testable import Dau
 
 @MainActor
 final class FakeFiles: InputMethodFiles {
-    var embedded: InputMethodBundleInfo? = InputMethodBundleInfo(bundleID: imID, version: "2", shortVersion: "0.2.0", modeIDs: [modeID])
+    var embedded: InputMethodBundleInfo? = InputMethodBundleInfo(
+        bundleID: imID, version: "2", shortVersion: "0.2.0", modeIDs: [modeID])
     var installed: InputMethodBundleInfo?
     var installedURL = URL(fileURLWithPath: "/tmp/does-not-matter/Input Methods/DauInputMethod.app")
     var isInstalled: Bool { installed != nil }

@@ -1,6 +1,7 @@
 import Foundation
-@testable import DauInputMethodCore
 import Testing
+
+@testable import DauInputMethodCore
 
 @Suite("Host app candidates and their signature (HostApp.accepts, HostAppSignature)")
 struct HostAppTrustTests {
@@ -10,24 +11,31 @@ struct HostAppTrustTests {
 
     @Test("unchecked copies open only when running or enclosing; untrusted never")
     func policy() {
-        for reason in [HostApp.Reason.running, .enclosing, .sameVersion, .applicationsFolder, .userApplications, .onlyKnown] {
+        for reason in [
+            HostApp.Reason.running, .enclosing, .sameVersion, .applicationsFolder,
+            .userApplications, .onlyKnown,
+        ] {
             #expect(HostApp.accepts(.trusted, reason: reason))
             #expect(!HostApp.accepts(.untrusted, reason: reason))
         }
         #expect(HostApp.accepts(.unknown, reason: .running))
         #expect(HostApp.accepts(.unknown, reason: .enclosing))
-        #expect(HostApp.accepts(.unknown, reason: .userApplications))  // choose checks /Applications first
+        // choose checks /Applications first
+        #expect(HostApp.accepts(.unknown, reason: .userApplications))
         #expect(!HostApp.accepts(.unknown, reason: .sameVersion))
         #expect(!HostApp.accepts(.unknown, reason: .applicationsFolder))
         #expect(!HostApp.accepts(.unknown, reason: .onlyKnown))
     }
 
-    func candidates(running: [URL] = [], enclosing: URL? = nil, sameVersion: [URL] = [],
-                    scanned: [URL] = [], known: [URL] = []) -> HostApp.Candidates {
-        HostApp.Candidates(running: running, enclosing: enclosing, sameVersion: sameVersion,
-                           scanned: { accept in scanned.first(where: accept) }, known: known,
-                           systemFolder: URL(fileURLWithPath: "/Applications"),
-                           userFolder: URL(fileURLWithPath: "/Users/someone/Applications"))
+    func candidates(
+        running: [URL] = [], enclosing: URL? = nil, sameVersion: [URL] = [],
+        scanned: [URL] = [], known: [URL] = []
+    ) -> HostApp.Candidates {
+        HostApp.Candidates(
+            running: running, enclosing: enclosing, sameVersion: sameVersion,
+            scanned: { accept in scanned.first(where: accept) }, known: known,
+            systemFolder: URL(fileURLWithPath: "/Applications"),
+            userFolder: URL(fileURLWithPath: "/Users/someone/Applications"))
     }
 
     @Test("an untrusted running copy is skipped for the next trusted candidate")
@@ -44,7 +52,9 @@ struct HostAppTrustTests {
         let verify: (URL) -> HostApp.Trust = { _ in .unknown }
         #expect(HostApp.choose(candidates(running: [home]), verify: verify)?.reason == .running)
         #expect(HostApp.choose(candidates(enclosing: home), verify: verify)?.reason == .enclosing)
-        #expect(HostApp.choose(candidates(sameVersion: [a], scanned: [a], known: [home]), verify: verify) == nil)
+        #expect(
+            HostApp.choose(
+                candidates(sameVersion: [a], scanned: [a], known: [home]), verify: verify) == nil)
     }
 
     @Test("the scan and the only known copy also need a trusted signature")
@@ -55,22 +65,32 @@ struct HostAppTrustTests {
         #expect(HostApp.choose(candidates(known: [b]), verify: trusted)?.reason == .onlyKnown)
     }
 
-    @Test("signature check: unreadable is unknown, an unsigned bundle is untrusted, no team is unknown")
+    @Test(
+        "signature check: unreadable is unknown, an unsigned bundle is untrusted, no team is unknown"
+    )
     func signature() throws {
         let missing = URL(fileURLWithPath: "/nonexistent-\(UUID().uuidString)/Dau.app")
-        #expect(HostAppSignature.trust(missing, hostID: "com.example.dau", teamID: "ABCDE12345") == .unknown)
+        #expect(
+            HostAppSignature.trust(missing, hostID: "com.example.dau", teamID: "ABCDE12345")
+                == .unknown)
         let dir = try HostAppScanTests.folder([("Dau.app", "com.example.dau", "0.1.0", "1")])
         defer { try? FileManager.default.removeItem(at: dir) }
         let fake = dir.appendingPathComponent("Dau.app")
-        #expect(HostAppSignature.trust(fake, hostID: "com.example.dau", teamID: "ABCDE12345") == .untrusted)
+        #expect(
+            HostAppSignature.trust(fake, hostID: "com.example.dau", teamID: "ABCDE12345")
+                == .untrusted)
         #expect(HostAppSignature.trust(fake, hostID: "com.example.dau", teamID: nil) == .unknown)
     }
 
     @Test("requirement text refuses values that cannot be quoted")
     func requirementText() {
-        #expect(HostAppSignature.requirementText(identifier: "com.example.dau", teamID: "ABCDE12345")
-                == "anchor apple generic and identifier \"com.example.dau\" and certificate leaf[subject.OU] = \"ABCDE12345\"")
-        #expect(HostAppSignature.requirementText(identifier: "a\" or anchor trusted", teamID: "X") == nil)
+        #expect(
+            HostAppSignature.requirementText(identifier: "com.example.dau", teamID: "ABCDE12345")
+                == "anchor apple generic and identifier \"com.example.dau\" and certificate leaf[subject.OU] = \"ABCDE12345\""
+        )
+        #expect(
+            HostAppSignature.requirementText(identifier: "a\" or anchor trusted", teamID: "X")
+                == nil)
         #expect(HostAppSignature.requirementText(identifier: "com.example.dau", teamID: "") == nil)
     }
 
@@ -78,9 +98,16 @@ struct HostAppTrustTests {
     func systemApp() throws {
         let calculator = URL(fileURLWithPath: "/System/Applications/Calculator.app")
         try #require(FileManager.default.fileExists(atPath: calculator.path))
-        #expect(HostAppSignature.isValid(calculator, requirement: "anchor apple and identifier \"com.apple.calculator\""))
-        #expect(!HostAppSignature.isValid(calculator, requirement: HostAppSignature.requirementText(
-            identifier: "com.apple.calculator", teamID: "ABCDE12345")!))
-        #expect(HostAppSignature.trust(calculator, hostID: "com.apple.calculator", teamID: "ABCDE12345") == .untrusted)
+        #expect(
+            HostAppSignature.isValid(
+                calculator, requirement: "anchor apple and identifier \"com.apple.calculator\""))
+        #expect(
+            !HostAppSignature.isValid(
+                calculator,
+                requirement: HostAppSignature.requirementText(
+                    identifier: "com.apple.calculator", teamID: "ABCDE12345")!))
+        #expect(
+            HostAppSignature.trust(calculator, hostID: "com.apple.calculator", teamID: "ABCDE12345")
+                == .untrusted)
     }
 }

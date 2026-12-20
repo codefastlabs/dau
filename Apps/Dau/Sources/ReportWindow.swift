@@ -1,8 +1,8 @@
 import AppKit
-import os
+import DauShared
 import SwiftUI
 import UniformTypeIdentifiers
-import DauShared
+import os
 
 /// The problem report window's size (artboard ReportWindow).
 enum ReportWindow {
@@ -58,7 +58,8 @@ final class ReportWindowController: NSWindowController, NSWindowDelegate {
     static func makeWindow(host: NSHostingController<AnyView>) -> NSWindow {
         host.sizingOptions = [.minSize, .maxSize]
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: ReportWindow.width, height: ReportWindow.defaultContentHeight),
+            contentRect: NSRect(
+                x: 0, y: 0, width: ReportWindow.width, height: ReportWindow.defaultContentHeight),
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
             backing: .buffered, defer: true)
         window.title = String(localized: "Report a Typing Problem")
@@ -88,10 +89,11 @@ final class ReportWindowController: NSWindowController, NSWindowDelegate {
     }
 
     private func rootView(_ draft: ReportDraft) -> AnyView {
-        var view = AnyView(ReportView(draft: draft) { [weak self] in self?.window?.performClose(nil) }
-            .environment(model))
+        var view = AnyView(
+            ReportView(draft: draft) { [weak self] in self?.window?.performClose(nil) }
+                .environment(model))
         #if DEBUG
-        view = AnyView(view.environment(\.layoutProbe, DebugCapture.probe))
+            view = AnyView(view.environment(\.layoutProbe, DebugCapture.probe))
         #endif
         return view
     }
@@ -134,11 +136,18 @@ final class ReportWindowController: NSWindowController, NSWindowDelegate {
     static func discardAlert() -> NSAlert {
         let alert = NSAlert()
         alert.messageText = String(localized: "Discard this report?")
-        alert.informativeText = String(localized: "You haven’t opened this report on GitHub. If you close the window, what you wrote will be lost.")
-        alert.addButton(withTitle: String(localized: "Keep Writing",
-                                          comment: "Alert before closing an unsent problem report: keep the window open."))
-        let discard = alert.addButton(withTitle: String(localized: "Discard",
-                                                        comment: "Alert before closing an unsent problem report: close and lose it."))
+        alert.informativeText = String(
+            localized:
+                "You haven’t opened this report on GitHub. If you close the window, what you wrote will be lost."
+        )
+        alert.addButton(
+            withTitle: String(
+                localized: "Keep Writing",
+                comment: "Alert before closing an unsent problem report: keep the window open."))
+        let discard = alert.addButton(
+            withTitle: String(
+                localized: "Discard",
+                comment: "Alert before closing an unsent problem report: close and lose it."))
         discard.hasDestructiveAction = true
         return alert
     }
@@ -176,18 +185,24 @@ struct ReportView: View {
             buttonBar(report, plan: plan)
         }
         // The window's size limits (`ReportWindowController.makeWindow`).
-        .frame(minWidth: ReportWindow.width, maxWidth: ReportWindow.width,
-               minHeight: ReportWindow.minContentHeight, maxHeight: .infinity)
+        .frame(
+            minWidth: ReportWindow.width, maxWidth: ReportWindow.width,
+            minHeight: ReportWindow.minContentHeight, maxHeight: .infinity)
     }
 
     // MARK: Form
 
     /// When data leaves the Mac (D8), and the issue search in the browser (N2).
     private var intro: some View {
-        var text = AttributedString(localized: "When you open GitHub, Dấu sends what’s in this window to GitHub to fill in the report page. The report becomes public only after you read it over and send it yourself on that page.",
-                                    comment: "Opening text of the problem report window.")
-        var link = AttributedString(localized: "See reports others have filed",
-                                    comment: "Problem report window: link to the search of existing issues, after the opening text.")
+        var text = AttributedString(
+            localized:
+                "When you open GitHub, Dấu sends what’s in this window to GitHub to fill in the report page. The report becomes public only after you read it over and send it yourself on that page.",
+            comment: "Opening text of the problem report window.")
+        var link = AttributedString(
+            localized: "See reports others have filed",
+            comment:
+                "Problem report window: link to the search of existing issues, after the opening text."
+        )
         link.link = ProblemReport.issueSearchURL
         text += AttributedString(" ")
         text += link
@@ -233,7 +248,8 @@ struct ReportView: View {
                 .fixedSize()
             }
             ReportRow("Website") {
-                ReportTextField("Website", text: $draft.state.fields.website, prompt: Text("Optional"))
+                ReportTextField(
+                    "Website", text: $draft.state.fields.website, prompt: Text("Optional"))
             }
             ReportRow("Problem") {
                 Picker("Problem", selection: $draft.state.fields.kind) {
@@ -253,9 +269,11 @@ struct ReportView: View {
         Section {
             ReportRow("Keys typed") {
                 // The artboard's sample, typed in Telex: the same in every language.
-                ReportTextField("Keys typed", text: $draft.state.fields.keys,
-                                prompt: Text(verbatim: "tieengs Vieetj"))
-                    .font(.body.monospaced())
+                ReportTextField(
+                    "Keys typed", text: $draft.state.fields.keys,
+                    prompt: Text(verbatim: "tieengs Vieetj")
+                )
+                .font(.body.monospaced())
             }
             ReportRow("Text that came out") {
                 ReportTextField("Text that came out", text: $draft.state.fields.got)
@@ -266,22 +284,34 @@ struct ReportView: View {
         } header: {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Example")
-                Subtitle(Text("A short stretch where it happened: the keys you pressed, the text that came out and the text that should have come out."))
-                    .fontWeight(.regular)
+                Subtitle(
+                    Text(
+                        "A short stretch where it happened: the keys you pressed, the text that came out and the text that should have come out."
+                    )
+                )
+                .fontWeight(.regular)
             }
         } footer: {
-            Subtitle(Text("\(Text("Included").fontWeight(.semibold)): \(report.includedLine). Only what’s shown in this window is sent.",
-                          comment: "Problem report window, under the examples. First %@ = “Included”, second %@ = the items, e.g. macOS 27.2 · Dấu 0.1.0 · Telex."))
-                .frame(maxWidth: .infinity, alignment: .leading)
-                // Capture check (h).
-                .layoutProbe("reportIncluded")
+            Subtitle(
+                Text(
+                    "\(Text("Included").fontWeight(.semibold)): \(report.includedLine). Only what’s shown in this window is sent.",
+                    comment:
+                        "Problem report window, under the examples. First %@ = “Included”, second %@ = the items, e.g. macOS 27.2 · Dấu 0.1.0 · Telex."
+                )
+            )
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // Capture check (h).
+            .layoutProbe("reportIncluded")
         }
     }
 
     /// The app's icon at menu size; the generic app icon when its bundle is not found.
     static func icon(of app: ReportedApp) -> NSImage {
-        let url = app.url ?? NSWorkspace.shared.urlForApplication(withBundleIdentifier: app.bundleID)
-        let icon = url.map { NSWorkspace.shared.icon(forFile: $0.path) } ?? NSWorkspace.shared.icon(for: .application)
+        let url =
+            app.url ?? NSWorkspace.shared.urlForApplication(withBundleIdentifier: app.bundleID)
+        let icon =
+            url.map { NSWorkspace.shared.icon(forFile: $0.path) }
+            ?? NSWorkspace.shared.icon(for: .application)
         icon.size = NSSize(width: 16, height: 16)
         return icon
     }
@@ -304,8 +334,12 @@ struct ReportView: View {
         } header: {
             Text("Dấu’s Errors on This Mac")
         } footer: {
-            Subtitle(Text("The log has only Dấu’s event names and error codes, not what you type or the apps you use."))
-                .frame(maxWidth: .infinity, alignment: .leading)
+            Subtitle(
+                Text(
+                    "The log has only Dấu’s event names and error codes, not what you type or the apps you use."
+                )
+            )
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -360,7 +394,11 @@ struct ReportView: View {
     // MARK: Bottom bar
 
     /// The bottom bar's line; the raw value names its capture probe.
-    private enum BarStatus: String { case reading, long, tooLong = "toolong", opened }
+    private enum BarStatus: String {
+        case reading, long
+        case tooLong = "toolong"
+        case opened
+    }
 
     private func barStatus(_ plan: ProblemReport.OpenPlan) -> BarStatus? {
         if isReading { return .reading }
@@ -398,7 +436,7 @@ struct ReportView: View {
                         }
                     }
                     .keyboardShortcut(.defaultAction)
-                        .disabled(isReading || draft.chosen == nil)
+                    .disabled(isReading || draft.chosen == nil)
                 }
             }
         }
@@ -421,17 +459,23 @@ struct ReportView: View {
                 Image(systemName: "info.circle")
                     .foregroundStyle(.tint)
                     .accessibilityHidden(true)
-                Text("This report is too long for GitHub to fill in. When opening GitHub, Dấu copies the error log to the clipboard, replacing what’s there, so you can paste it into the “Dấu’s error log” field.")
+                Text(
+                    "This report is too long for GitHub to fill in. When opening GitHub, Dấu copies the error log to the clipboard, replacing what’s there, so you can paste it into the “Dấu’s error log” field."
+                )
             case .tooLong:
                 Image(systemName: "info.circle")
                     .foregroundStyle(.tint)
                     .accessibilityHidden(true)
-                Text("This report is too long for GitHub to fill in, even without the log. When opening GitHub, Dấu copies the whole report to the clipboard, replacing what’s there, so you can paste it into the report page.")
+                Text(
+                    "This report is too long for GitHub to fill in, even without the log. When opening GitHub, Dấu copies the whole report to the clipboard, replacing what’s there, so you can paste it into the report page."
+                )
             case .opened:
                 Image(systemName: "checkmark.circle")
                     .foregroundStyle(.green)
                     .accessibilityHidden(true)
-                Text("Opened the report page on GitHub. This window keeps what you wrote until you close it.")
+                Text(
+                    "Opened the report page on GitHub. This window keeps what you wrote until you close it."
+                )
             }
         }
         .font(.callout)
@@ -471,7 +515,9 @@ struct ReportView: View {
 
     /// The hint's second line, drawn as `EnableStep.logOutHint`.
     static func logOutHint(logOut: String) -> Text {
-        Text("That app may still keep an old list of input sources. Log out (\(Image(systemName: "applelogo")) › \(logOut)) and log back in once, then try again; quitting and reopening the app isn’t enough. If it still happens, send a report below.")
+        Text(
+            "That app may still keep an old list of input sources. Log out (\(Image(systemName: "applelogo")) › \(logOut)) and log back in once, then try again; quitting and reopening the app isn’t enough. If it still happens, send a report below."
+        )
     }
 }
 
@@ -497,10 +543,13 @@ struct ReportLogList: View {
                 }
             }
             if let older = diagnostics.olderLineCount {
-                Text("+\(older) older lines",
-                     comment: "Problem report window, end of Dấu’s error log. %lld = merged lines left out.")
-                    .foregroundStyle(.secondary)
-                    .padding(.top, 2)
+                Text(
+                    "+\(older) older lines",
+                    comment:
+                        "Problem report window, end of Dấu’s error log. %lld = merged lines left out."
+                )
+                .foregroundStyle(.secondary)
+                .padding(.top, 2)
             }
         }
         .font(.system(.caption, design: .monospaced))

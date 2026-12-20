@@ -1,6 +1,7 @@
+import DauEngine
 import Foundation
 import Testing
-import DauEngine
+
 @testable import DauShared
 
 @Suite("DauSettings")
@@ -29,11 +30,15 @@ struct DauSettingsTests {
         let s = DauSettings(
             typingMethod: .vni, tonePlacement: .classic, freeMarking: false,
             autoRestore: false, advanced: .allowZFWJ)
-        #expect(s.engineOptions == EngineOptions(
-            inputMethod: .vni, tonePlacement: .classic, freeMarking: false,
-            autoRestore: false, advanced: .allowZFWJ))
+        #expect(
+            s.engineOptions
+                == EngineOptions(
+                    inputMethod: .vni, tonePlacement: .classic, freeMarking: false,
+                    autoRestore: false, advanced: .allowZFWJ))
         #expect(DauSettings(typingMethod: .simpleTelex).engineOptions.inputMethod == .simpleTelex)
-        #expect(DauSettings(advanced: .consonantShortcuts).engineOptions.advanced == .consonantShortcuts)
+        #expect(
+            DauSettings(advanced: .consonantShortcuts).engineOptions.advanced == .consonantShortcuts
+        )
     }
 
     @Test("turning one advanced option on turns the other off (D22)")
@@ -67,7 +72,9 @@ struct DauSettingsTests {
         #expect(s.rule(for: "a")?.underline == true)
         s.removeRule(for: "a")
         #expect(s.appRules.map(\.bundleID) == ["b"])
-        let duplicated = DauSettings(appRules: [AppRule(bundleID: "x"), AppRule(bundleID: "x", underline: true)])
+        let duplicated = DauSettings(appRules: [
+            AppRule(bundleID: "x"), AppRule(bundleID: "x", underline: true),
+        ])
         #expect(duplicated.appRules == [AppRule(bundleID: "x", underline: true)])
     }
 }

@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import Dau
 
 /// macOS's interface names as the user's macOS shows them (D38, `SystemUINames`), on fake
@@ -19,15 +20,21 @@ struct SystemUINamesTests {
     // InfoPlist.loctable of System Settings: no English column, a fixed key.
     let info: SystemUINames.Table = ["vi": ["CFBundleDisplayName": "Cài đặt hệ thống"]]
     // SystemFolderLocalizations: per language, keyed by the English name.
-    let folders: SystemUINames.Table = ["vi": ["Applications": "Ứng dụng"], "en": ["Applications": "Applications"]]
+    let folders: SystemUINames.Table = [
+        "vi": ["Applications": "Ứng dụng"], "en": ["Applications": "Applications"],
+    ]
 
     // Finder's Localizable.strings per language: "Trash" keyed by its English name.
     let finder: SystemUINames.Table = ["vi": ["Trash": "Thùng rác"], "en": ["Trash": "Trash"]]
 
     func names(_ languages: [String]) -> SystemUINames {
-        SystemUINames(languages: languages,
-                      tables: [.keyboardSettings: keyboard, .systemSettings: settings,
-                               .systemSettingsInfo: info, .folderNames: folders, .finderNames: finder]) { code, language in
+        SystemUINames(
+            languages: languages,
+            tables: [
+                .keyboardSettings: keyboard, .systemSettings: settings,
+                .systemSettingsInfo: info, .folderNames: folders, .finderNames: finder,
+            ]
+        ) { code, language in
             language == "vi" ? "Tiếng Việt" : (language == "en" ? "Vietnamese" : nil)
         }
     }
@@ -38,13 +45,20 @@ struct SystemUINamesTests {
         var testDescription: String { languages.joined(separator: ",") }
     }
 
-    @Test("system language decides the names, whatever the app speaks: English → English names; Vietnamese → the system's own Vietnamese words, found by the English value (D38)",
-          arguments: [
-              LanguageCase(languages: ["en-VN", "vi-VN"], inputSourcesPath: "System Settings › Keyboard › Input Sources",
-                           edit: "Edit…", allow: "Allow", applications: "Applications", vietnamese: "Vietnamese", trash: "Trash"),
-              LanguageCase(languages: ["vi-VN", "en-VN"], inputSourcesPath: "Cài đặt hệ thống › Bàn phím › Nguồn đầu vào",
-                           edit: "Sửa…", allow: "Cho phép", applications: "Ứng dụng", vietnamese: "Tiếng Việt", trash: "Thùng rác"),
-          ])
+    @Test(
+        "system language decides the names, whatever the app speaks: English → English names; Vietnamese → the system's own Vietnamese words, found by the English value (D38)",
+        arguments: [
+            LanguageCase(
+                languages: ["en-VN", "vi-VN"],
+                inputSourcesPath: "System Settings › Keyboard › Input Sources",
+                edit: "Edit…", allow: "Allow", applications: "Applications",
+                vietnamese: "Vietnamese", trash: "Trash"),
+            LanguageCase(
+                languages: ["vi-VN", "en-VN"],
+                inputSourcesPath: "Cài đặt hệ thống › Bàn phím › Nguồn đầu vào",
+                edit: "Sửa…", allow: "Cho phép", applications: "Ứng dụng", vietnamese: "Tiếng Việt",
+                trash: "Thùng rác"),
+        ])
     func languageDecidesNames(_ c: LanguageCase) {
         let n = names(c.languages)
         #expect(n.inputSourcesPath == c.inputSourcesPath)
@@ -79,7 +93,9 @@ struct SystemUINamesTests {
         // pt has Input Sources only; the next language (vi) supplies Edit….
         var table = keyboard
         table["pt"] = ["Input Sources": "Fontes de Entrada"]
-        let n = SystemUINames(languages: ["pt-BR", "vi"], tables: [.keyboardSettings: table]) { _, _ in nil }
+        let n = SystemUINames(languages: ["pt-BR", "vi"], tables: [.keyboardSettings: table]) {
+            _, _ in nil
+        }
         #expect(n.inputSources == "Fontes de Entrada")
         #expect(n.edit == "Sửa…")
     }
@@ -100,18 +116,25 @@ struct SystemUINamesTests {
 
     @Test("Finder's Applications folder comes from its own table")
     func applicationsFolder() {
-        let n = SystemUINames(languages: ["vi"], tables: [.folderNames: ["vi": ["Applications": "Thư mục Ứng dụng"]]]) { _, _ in nil }
+        let n = SystemUINames(
+            languages: ["vi"], tables: [.folderNames: ["vi": ["Applications": "Thư mục Ứng dụng"]]]
+        ) { _, _ in nil }
         #expect(n.applications == "Thư mục Ứng dụng")
     }
 
     // The input method's InfoPlist.strings per language (compiled from its catalog).
     let inputMethod: SystemUINames.Table = [
-        "en": ["CFBundleName": "Dấu", "com.codefastlabs.dau.inputmethod.Dau.vi": "Dấu – Vietnamese"],
-        "vi": ["CFBundleName": "Dấu", "com.codefastlabs.dau.inputmethod.Dau.vi": "Dấu – Tiếng Việt"],
+        "en": [
+            "CFBundleName": "Dấu", "com.codefastlabs.dau.inputmethod.Dau.vi": "Dấu – Vietnamese",
+        ],
+        "vi": [
+            "CFBundleName": "Dấu", "com.codefastlabs.dau.inputmethod.Dau.vi": "Dấu – Tiếng Việt",
+        ],
     ]
 
     func inputSourceName(_ languages: [String]) -> String {
-        SystemUINames(languages: languages, tables: [.dauInputMethod: inputMethod]) { _, _ in nil }.dauInputSource
+        SystemUINames(languages: languages, tables: [.dauInputMethod: inputMethod]) { _, _ in nil }
+            .dauInputSource
     }
 
     @Test("Dấu's input source name follows the system's languages, as macOS picks it (D41)")
@@ -133,10 +156,13 @@ struct SystemUINamesTests {
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
             .appendingPathComponent("Apps/DauInputMethod/Resources/InfoPlist.xcstrings")
-        let json = try JSONSerialization.jsonObject(with: Data(contentsOf: catalog)) as? [String: Any]
+        let json =
+            try JSONSerialization.jsonObject(with: Data(contentsOf: catalog)) as? [String: Any]
         let strings = json?["strings"] as? [String: Any]
         let mode = strings?["com.codefastlabs.dau.inputmethod.Dau.vi"] as? [String: Any]
-        let en = ((mode?["localizations"] as? [String: Any])?["en"] as? [String: Any])?["stringUnit"] as? [String: Any]
+        let en =
+            ((mode?["localizations"] as? [String: Any])?["en"] as? [String: Any])?["stringUnit"]
+            as? [String: Any]
         #expect(en?["value"] as? String == SystemUIName.dauInputSource.english)
     }
 }

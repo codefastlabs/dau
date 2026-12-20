@@ -44,8 +44,9 @@ public enum LaunchPolicy {
     /// one up with the process itself as sender when the system launches it.
     public static func origin(of event: LaunchEvent, ownPID: Int32) -> LaunchOrigin {
         guard event.eventClass == LaunchEvent.coreEventClass,
-              event.eventID == LaunchEvent.openApplication,
-              let sender = event.senderPID, sender > 0, sender != ownPID else { return .system }
+            event.eventID == LaunchEvent.openApplication,
+            let sender = event.senderPID, sender > 0, sender != ownPID
+        else { return .system }
         return .user
     }
 
@@ -58,7 +59,8 @@ public enum LaunchPolicy {
 
     /// Quit after a user launch only if no client has activated the input method
     /// meanwhile (D18: never exit while typing could need it).
-    public static func quitsAfterOpeningHostApp(origin: LaunchOrigin, clientActivated: Bool) -> Bool {
+    public static func quitsAfterOpeningHostApp(origin: LaunchOrigin, clientActivated: Bool) -> Bool
+    {
         origin == .user && !clientActivated
     }
 }

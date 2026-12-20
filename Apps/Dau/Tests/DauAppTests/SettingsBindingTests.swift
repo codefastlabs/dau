@@ -1,6 +1,7 @@
+import DauShared
 import SwiftUI
 import Testing
-import DauShared
+
 @testable import Dau
 
 // The Settings window's key-path bindings read off the main thread, as SwiftUI's
@@ -31,9 +32,10 @@ struct SettingsBindingTests {
 
     @Test("the uninstall sheet's isPresented: read off the main thread, follows the sheet state")
     func uninstallSheet() async {
-        let actions = InputMethodActions(installer: FakeInputMethodInstaller(.installed(version: nil)),
-                                         openKeyboardSettings: {}, openInputSources: {},
-                                         shortcut: { .unknown }, englishLayout: { nil })
+        let actions = InputMethodActions(
+            installer: FakeInputMethodInstaller(.installed(version: nil)),
+            openKeyboardSettings: {}, openInputSources: {},
+            shortcut: { .unknown }, englishLayout: { nil })
         let binding = SettingsWindow.uninstallSheetPresented(actions)
         #expect(await readOffMain(binding) == false)
         actions.showUninstallSheetForCapture(true, dauIsSelected: false)
@@ -47,15 +49,18 @@ struct SettingsBindingTests {
         let defaults = UserDefaults(suiteName: suite) ?? .standard
         defaults.removePersistentDomain(forName: suite)
         defer { defaults.removePersistentDomain(forName: suite) }
-        let model = SettingsModel(store: SettingsStore(defaults: defaults, suiteName: suite),
-                                  compatibility: .empty)
+        let model = SettingsModel(
+            store: SettingsStore(defaults: defaults, suiteName: suite),
+            compatibility: .empty)
         let rule = AppRule(bundleID: "com.example.editor", underline: true, source: .suggested)
         model.settings.acceptSuggestion(rule)
         let binding = AppRuleRow.underline(of: rule, in: model)
         #expect(await readOffMain(binding) == true)
         binding.wrappedValue = false
-        #expect(model.settings.rule(for: rule.bundleID) == AppRule(
-            bundleID: "com.example.editor", underline: false, source: .suggested))
+        #expect(
+            model.settings.rule(for: rule.bundleID)
+                == AppRule(
+                    bundleID: "com.example.editor", underline: false, source: .suggested))
         #expect(await readOffMain(binding) == false)
     }
 }

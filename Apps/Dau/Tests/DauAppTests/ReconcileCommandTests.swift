@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import Dau
 
 @MainActor
@@ -7,8 +8,14 @@ import Testing
 struct ReconcileCommandTests {
     @Test("the flag is read from the arguments, not from the program's own path")
     func arguments() {
-        #expect(ReconcileCommand.isRequested(["/Applications/Dau.app/Contents/MacOS/Dau", "--reconcile-input-method"]))
-        #expect(ReconcileCommand.isRequested(["Dau", "-AppleLanguages", "(en)", "--reconcile-input-method"]))
+        #expect(
+            ReconcileCommand.isRequested([
+                "/Applications/Dau.app/Contents/MacOS/Dau", "--reconcile-input-method",
+            ]))
+        #expect(
+            ReconcileCommand.isRequested([
+                "Dau", "-AppleLanguages", "(en)", "--reconcile-input-method",
+            ]))
         #expect(!ReconcileCommand.isRequested(["Dau"]))
         #expect(!ReconcileCommand.isRequested(["--reconcile-input-method"]))
         #expect(!ReconcileCommand.isRequested(["Dau", "--reconcile"]))
@@ -52,18 +59,26 @@ struct ReconcileCommandTests {
         let replaced = FakeInputMethodInstaller(.enabled)
         replaced.reconcileOutcome = .replaced
         #expect(await ReconcileCommand.run(replaced).status == .replaced)
-        #expect(await ReconcileCommand.run(FakeInputMethodInstaller(.selected)).status == .alreadyCurrent)
-        #expect(await ReconcileCommand.run(FakeInputMethodInstaller(.notInstalled)).status == .notInstalled)
+        #expect(
+            await ReconcileCommand.run(FakeInputMethodInstaller(.selected)).status
+                == .alreadyCurrent)
+        #expect(
+            await ReconcileCommand.run(FakeInputMethodInstaller(.notInstalled)).status
+                == .notInstalled)
         let bad = FakeInputMethodInstaller(.enabled)
         bad.genuine = false
         #expect(await ReconcileCommand.run(bad).status == .badSignature)
-        #expect(await ReconcileCommand.run(FakeInputMethodInstaller(.enabled, failure: .unavailable)).status == .failed)
+        #expect(
+            await ReconcileCommand.run(FakeInputMethodInstaller(.enabled, failure: .unavailable))
+                .status == .failed)
     }
 
     @Test("on the real installer's rule: the same outcomes through SystemInputMethodInstaller")
     func runOnRig() async {
-        let rig = Rig(installed: InputMethodBundleInfo(bundleID: "com.codefastlabs.dau.inputmethod.Dau", version: "1",
-                                                       shortVersion: nil, modeIDs: []))
+        let rig = Rig(
+            installed: InputMethodBundleInfo(
+                bundleID: "com.codefastlabs.dau.inputmethod.Dau", version: "1",
+                shortVersion: nil, modeIDs: []))
         #expect(await ReconcileCommand.run(rig.installer).status == .replaced)
         #expect(await ReconcileCommand.run(rig.installer).status == .alreadyCurrent)
         rig.files.genuine = false

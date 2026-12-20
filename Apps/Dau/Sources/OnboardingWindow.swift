@@ -1,7 +1,7 @@
 import AppKit
 import Carbon
-import SwiftUI
 import DauShared
+import SwiftUI
 
 // The onboarding window (D14; docs/internal/UI.md "Onboarding" and its artboards): a sidebar
 // with the app icon, the name and the three steps, and the current step on the right.
@@ -15,7 +15,8 @@ enum OnboardingScene {
     /// window's size; its height differs between macOS versions.
     static let titleBarHeight: CGFloat = {
         let content = NSRect(x: 0, y: 0, width: 100, height: 100)
-        return NSWindow.frameRect(forContentRect: content, styleMask: [.titled, .closable]).height - content.height
+        return NSWindow.frameRect(forContentRect: content, styleMask: [.titled, .closable]).height
+            - content.height
     }()
 
     /// Distance from the window's top edge, turned into one from the safe area's.
@@ -38,19 +39,25 @@ struct OnboardingWindow: View {
             Divider().ignoresSafeArea()
             OnboardingStepView()
         }
-        .frame(width: OnboardingScene.size.width,
-               height: OnboardingScene.size.height - OnboardingScene.titleBarHeight)
+        .frame(
+            width: OnboardingScene.size.width,
+            height: OnboardingScene.size.height - OnboardingScene.titleBarHeight
+        )
         .onAppear { flow.start() }
         // Step 1 rechecks whenever the user comes back to the window.
         .onChange(of: activeState) { _, state in
             if state == .key { flow.refresh() }
         }
-        .onReceive(DistributedNotificationCenter.default().publisher(
-            for: Notification.Name(kTISNotifyEnabledKeyboardInputSourcesChanged as String))) { _ in
+        .onReceive(
+            DistributedNotificationCenter.default().publisher(
+                for: Notification.Name(kTISNotifyEnabledKeyboardInputSourcesChanged as String))
+        ) { _ in
             flow.refresh()
         }
-        .onReceive(DistributedNotificationCenter.default().publisher(
-            for: Notification.Name(kTISNotifySelectedKeyboardInputSourceChanged as String))) { _ in
+        .onReceive(
+            DistributedNotificationCenter.default().publisher(
+                for: Notification.Name(kTISNotifySelectedKeyboardInputSourceChanged as String))
+        ) { _ in
             flow.refresh()
         }
     }
@@ -253,10 +260,18 @@ struct StepLayout<Content: View, Buttons: View>: View {
                 // Margin inside the scroll area, so the scroll bar sits at the window's edge (D9).
                 .padding(.horizontal, Self.sideMargin)
                 .frame(maxWidth: .infinity, alignment: .topLeading)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+                .onGeometryChange(for: CGFloat.self) {
+                    $0.size.height
+                } action: {
+                    contentHeight = $0
+                }
             }
             .scrollBounceBehavior(.basedOnSize)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { viewportHeight = $0 }
+            .onGeometryChange(for: CGFloat.self) {
+                $0.size.height
+            } action: {
+                viewportHeight = $0
+            }
             // Only when something is scrolled out of sight; edge to edge.
             if contentHeight > viewportHeight + 0.5 {
                 Divider()
@@ -300,12 +315,18 @@ struct MoveToApplicationsStep: View {
     private var ui: SystemUINames { SystemUINames.system() }
 
     var body: some View {
-        StepLayout(step: .oldInputMethods, screen: ".move", title: Text("Move Dấu to \(ui.applications)"),
-                   subtitle: Text("The \(ui.applications) folder doesn’t have this copy of Dấu yet, so Dấu hasn’t installed its input method.")) {
+        StepLayout(
+            step: .oldInputMethods, screen: ".move", title: Text("Move Dấu to \(ui.applications)"),
+            subtitle: Text(
+                "The \(ui.applications) folder doesn’t have this copy of Dấu yet, so Dấu hasn’t installed its input method."
+            )
+        ) {
             OnboardingCard(spacing: 10) {
                 NumberedLine(number: 1, text: Text("Click **Quit Dấu**."))
-                NumberedLine(number: 2, text: Text("Drag Dấu to the **\(ui.applications)** folder."))
-                NumberedLine(number: 3, text: Text("Open Dấu from the **\(ui.applications)** folder."))
+                NumberedLine(
+                    number: 2, text: Text("Drag Dấu to the **\(ui.applications)** folder."))
+                NumberedLine(
+                    number: 3, text: Text("Open Dấu from the **\(ui.applications)** folder."))
             }
             .layoutProbe("onbCard-1.move")
         } buttons: {
@@ -324,8 +345,12 @@ struct ConflictStep: View {
 
     var body: some View {
         let names = flow.conflicts.map(\.name).formatted(.list(type: .and))
-        StepLayout(step: .oldInputMethods, title: Text("Turn Off Other Input Methods"),
-                   subtitle: Text("Running now: \(names). When two input methods run at the same time, marks are added twice and the text comes out wrong.")) {
+        StepLayout(
+            step: .oldInputMethods, title: Text("Turn Off Other Input Methods"),
+            subtitle: Text(
+                "Running now: \(names). When two input methods run at the same time, marks are added twice and the text comes out wrong."
+            )
+        ) {
             VStack(alignment: .leading, spacing: 18) {
                 ForEach(flow.conflicts) { app in
                     ConflictCard(app: app)
@@ -448,7 +473,9 @@ struct EnableStep: View {
 
     // Before the click.
     private var ready: some View {
-        StepLayout(step: .enable, screen: ".ready", title: Text("Turn On Dấu"), subtitle: addedSubtitle) {
+        StepLayout(
+            step: .enable, screen: ".ready", title: Text("Turn On Dấu"), subtitle: addedSubtitle
+        ) {
             OnboardingCard {
                 Text("Once it’s on, you’ll see")
                     .font(.system(size: 13, weight: .semibold))
@@ -470,12 +497,18 @@ struct EnableStep: View {
                 Text("When you click “Turn On Dấu”")
                     .font(.system(size: 13, weight: .semibold))
                     .accessibilityAddTraits(.isHeader)
-                Text("\(ui.systemSettings) will quit, reopen, and ask whether to turn on Dấu. Click **\(ui.allow)**.")
-                    .font(.system(size: 13))
-                    .fixedSize(horizontal: false, vertical: true)
+                Text(
+                    "\(ui.systemSettings) will quit, reopen, and ask whether to turn on Dấu. Click **\(ui.allow)**."
+                )
+                .font(.system(size: 13))
+                .fixedSize(horizontal: false, vertical: true)
                 HStack(alignment: .center, spacing: 16) {
-                    Hint(Text("macOS asks because an input method receives every key you type. Dấu’s input method can’t go online."))
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Hint(
+                        Text(
+                            "macOS asks because an input method receives every key you type. Dấu’s input method can’t go online."
+                        )
+                    )
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     AllowDialogIllustration()
                 }
             }
@@ -491,7 +524,9 @@ struct EnableStep: View {
 
     // While `enable()` waits for the click.
     private var waiting: some View {
-        StepLayout(step: .enable, screen: ".waiting", title: Text("Turn On Dấu"), subtitle: addedSubtitle) {
+        StepLayout(
+            step: .enable, screen: ".waiting", title: Text("Turn On Dấu"), subtitle: addedSubtitle
+        ) {
             OnboardingCard {
                 HStack(alignment: .center, spacing: 16) {
                     VStack(alignment: .leading, spacing: 6) {
@@ -502,9 +537,11 @@ struct EnableStep: View {
                             Text("Waiting for you to click \(ui.allow)")
                                 .font(.system(size: 13, weight: .semibold))
                         }
-                        Text("The dialog is in the \(ui.systemSettings) window. Click **\(ui.allow)** and Dấu moves on to the next step.")
-                            .font(.system(size: 13))
-                            .fixedSize(horizontal: false, vertical: true)
+                        Text(
+                            "The dialog is in the \(ui.systemSettings) window. Click **\(ui.allow)** and Dấu moves on to the next step."
+                        )
+                        .font(.system(size: 13))
+                        .fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     // A status for VoiceOver: one element that says what it waits for.
@@ -519,25 +556,34 @@ struct EnableStep: View {
             Button("Try Again") { Task { await flow.enable() } }
         }
         .onAppear {
-            AccessibilityNotification.Announcement(String(localized: "Waiting for you to click \(ui.allow)")).post()
+            AccessibilityNotification.Announcement(
+                String(localized: "Waiting for you to click \(ui.allow)")
+            ).post()
         }
     }
 
     /// A fresh login fixes an app that still cannot select Dấu (D37). The Apple menu is the
     /// SF Symbol `applelogo`: the private-use glyph U+F8FF is missing from most fonts.
     static func logOutHint(logOut: String) -> Text {
-        Text("If an app can’t select Dấu yet, log out (\(Image(systemName: "applelogo")) › \(logOut)) and log back in once.")
+        Text(
+            "If an app can’t select Dấu yet, log out (\(Image(systemName: "applelogo")) › \(logOut)) and log back in once."
+        )
     }
 
     /// Plain-text form of the same catalog entry (symbol left out), for tests.
     static func logOutHintPlain(logOut: String) -> String {
-        String(format: String(localized: "If an app can’t select Dấu yet, log out (%@ › %@) and log back in once."), "", logOut)
+        String(
+            format: String(
+                localized: "If an app can’t select Dấu yet, log out (%@ › %@) and log back in once."
+            ), "", logOut)
     }
 
     // `.enabled`.
     private var done: some View {
-        StepLayout(step: .enable, screen: ".done", title: Text("Dấu Is On"),
-                   subtitle: Text("“\(ui.dauInputSource)” is now in your macOS input sources.")) {
+        StepLayout(
+            step: .enable, screen: ".done", title: Text("Dấu Is On"),
+            subtitle: Text("“\(ui.dauInputSource)” is now in your macOS input sources.")
+        ) {
             OnboardingCard {
                 HStack(alignment: .top, spacing: 12) {
                     ListBadge(kind: .done, size: 28)
@@ -561,12 +607,28 @@ struct EnableStep: View {
 
     // `.notEnabled` or `.notListed`.
     private var notEnabled: some View {
-        StepLayout(step: .enable, screen: ".failed", title: Text("Couldn’t Turn On Dấu"),
-                   subtitle: Text("macOS hasn’t added Dấu to your input sources. The dialog may not have appeared, or the request was declined.")) {
+        StepLayout(
+            step: .enable, screen: ".failed", title: Text("Couldn’t Turn On Dấu"),
+            subtitle: Text(
+                "macOS hasn’t added Dấu to your input sources. The dialog may not have appeared, or the request was declined."
+            )
+        ) {
             OnboardingCard(spacing: 10) {
-                NumberedLine(number: 1, text: Text("Click **Try Again**, then click **\(ui.allow)** when \(ui.systemSettings) asks."))
-                NumberedLine(number: 2, text: Text("Or add it yourself: \(ui.inputSourcesPath) › **\(ui.edit)** › **+** › \(ui.vietnamese) › **Dấu**, then click **\(ui.add)**."))
-                NumberedLine(number: 3, text: Text("If Dấu isn’t in that list, log out and log back in once (\(Image(systemName: "applelogo")) › **\(ui.logOut)**), then open Dấu again."))
+                NumberedLine(
+                    number: 1,
+                    text: Text(
+                        "Click **Try Again**, then click **\(ui.allow)** when \(ui.systemSettings) asks."
+                    ))
+                NumberedLine(
+                    number: 2,
+                    text: Text(
+                        "Or add it yourself: \(ui.inputSourcesPath) › **\(ui.edit)** › **+** › \(ui.vietnamese) › **Dấu**, then click **\(ui.add)**."
+                    ))
+                NumberedLine(
+                    number: 3,
+                    text: Text(
+                        "If Dấu isn’t in that list, log out and log back in once (\(Image(systemName: "applelogo")) › **\(ui.logOut)**), then open Dấu again."
+                    ))
             }
             .layoutProbe("onbCard-2.failed")
         } buttons: {
@@ -579,11 +641,19 @@ struct EnableStep: View {
 
     // `.error`: any install error, including a wrong signature of the installed copy (D37).
     private var installError: some View {
-        StepLayout(step: .enable, screen: ".error", title: Text("Couldn’t Install Dấu"),
-                   subtitle: Text("Dấu’s input method on this Mac can’t be used yet: it couldn’t be copied to this Mac, or it was replaced after it was installed.")) {
+        StepLayout(
+            step: .enable, screen: ".error", title: Text("Couldn’t Install Dấu"),
+            subtitle: Text(
+                "Dấu’s input method on this Mac can’t be used yet: it couldn’t be copied to this Mac, or it was replaced after it was installed."
+            )
+        ) {
             OnboardingCard(spacing: 10) {
                 NumberedLine(number: 1, text: Text("Click **Reinstall**."))
-                NumberedLine(number: 2, text: Text("If it still fails, download Dấu again, drag it to the **\(ui.applications)** folder, then open it again."))
+                NumberedLine(
+                    number: 2,
+                    text: Text(
+                        "If it still fails, download Dấu again, drag it to the **\(ui.applications)** folder, then open it again."
+                    ))
             }
             .layoutProbe("onbCard-2.error")
             if let detail = flow.errorDetail {
@@ -615,7 +685,11 @@ struct EnableStep: View {
 /// A round badge, 22 pt, as in the artboards' lists: a number on a gray fill (a step in
 /// a list), on the accent color (the step to do now), or a check on green (done).
 struct ListBadge: View {
-    enum Kind { case number(Int), current(Int), done }
+    enum Kind {
+        case number(Int)
+        case current(Int)
+        case done
+    }
     let kind: Kind
     var size: CGFloat = 22
 
@@ -624,10 +698,12 @@ struct ListBadge: View {
             switch kind {
             case .number(let n):
                 Circle().fill(.fill)
-                Text(verbatim: "\(n)").font(.system(size: 12, weight: .bold)).foregroundStyle(.primary)
+                Text(verbatim: "\(n)").font(.system(size: 12, weight: .bold)).foregroundStyle(
+                    .primary)
             case .current(let n):
                 Circle().fill(Color.accentColor)
-                Text(verbatim: "\(n)").font(.system(size: 12, weight: .bold)).foregroundStyle(.white)
+                Text(verbatim: "\(n)").font(.system(size: 12, weight: .bold)).foregroundStyle(
+                    .white)
             case .done:
                 Circle().fill(Color.green)
                 Image(systemName: "checkmark")
@@ -694,7 +770,10 @@ struct AllowDialogIllustration: View {
         .padding(.top, 14)
         .padding(.bottom, 13)
         .frame(width: 196, alignment: .leading)
-        .background(Color(nsColor: .windowBackgroundColor), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(
+            Color(nsColor: .windowBackgroundColor),
+            in: RoundedRectangle(cornerRadius: 16, style: .continuous)
+        )
         .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.separator))
         .shadow(radius: 12, y: 8)
         .accessibilityHidden(true)
@@ -712,9 +791,15 @@ struct ChooseDauLine: View {
     static func sentence(englishLayout: String?) -> String {
         let marker = ShortcutSentence.marker
         if let englishLayout {
-            return String(localized: "Choose Dấu from the Input menu, or press \(marker) to switch between Dấu and “\(englishLayout)”.")
+            return String(
+                localized:
+                    "Choose Dấu from the Input menu, or press \(marker) to switch between Dấu and “\(englishLayout)”."
+            )
         }
-        return String(localized: "Choose Dấu from the Input menu, or press \(marker) to switch between Dấu and an English keyboard.")
+        return String(
+            localized:
+                "Choose Dấu from the Input menu, or press \(marker) to switch between Dấu and an English keyboard."
+        )
     }
 
     var body: some View {
@@ -722,18 +807,23 @@ struct ChooseDauLine: View {
         case .shortcut(let shortcut):
             // The artboard lays the text before the keys, the keys and the text after them
             // side by side, each moving to the next line whole when it does not fit.
-            ShortcutSentence(sentence: Self.sentence(englishLayout: englishLayout), shortcut: shortcut,
-                             fontSize: 13, wrap: .pieces)
+            ShortcutSentence(
+                sentence: Self.sentence(englishLayout: englishLayout), shortcut: shortcut,
+                fontSize: 13, wrap: .pieces)
         case .none:
-            Text("Choose Dấu from the Input menu. macOS has no shortcut yet to switch quickly between Dấu and an English keyboard.")
-                .font(.system(size: 13))
-                .fixedSize(horizontal: false, vertical: true)
-            SystemSettingsLinkButton(title: String(localized: "Set a Shortcut in \(ui.systemSettings)"))
+            Text(
+                "Choose Dấu from the Input menu. macOS has no shortcut yet to switch quickly between Dấu and an English keyboard."
+            )
+            .font(.system(size: 13))
+            .fixedSize(horizontal: false, vertical: true)
+            SystemSettingsLinkButton(
+                title: String(localized: "Set a Shortcut in \(ui.systemSettings)"))
         case .unknown:
             Text("Choose Dấu from the Input menu.")
                 .font(.system(size: 13))
                 .fixedSize(horizontal: false, vertical: true)
-            SystemSettingsLinkButton(title: String(localized: "Set a Shortcut in \(ui.systemSettings)"))
+            SystemSettingsLinkButton(
+                title: String(localized: "Set a Shortcut in \(ui.systemSettings)"))
         }
     }
 }
@@ -772,11 +862,13 @@ struct ShortcutSentence: View {
     nonisolated static func parts(of sentence: String) -> Parts? {
         let halves = sentence.components(separatedBy: marker)
         guard halves.count == 2 else { return nil }
-        let before = halves[0], after = halves[1]
-        return Parts(before: before.trimmingCharacters(in: .whitespaces),
-                     after: after.trimmingCharacters(in: .whitespaces),
-                     spaceBefore: before.last?.isWhitespace ?? false,
-                     spaceAfter: after.first?.isWhitespace ?? false)
+        let before = halves[0]
+        let after = halves[1]
+        return Parts(
+            before: before.trimmingCharacters(in: .whitespaces),
+            after: after.trimmingCharacters(in: .whitespaces),
+            spaceBefore: before.last?.isWhitespace ?? false,
+            spaceAfter: after.first?.isWhitespace ?? false)
     }
 
     /// What VoiceOver reads: the sentence with the keys as text.
@@ -823,7 +915,9 @@ struct ShortcutSentence: View {
         // Punctuation against the keys stays on their line.
         let leading = parts.spaceBefore ? nil : before.popLast()
         let trailing = parts.spaceAfter ? nil : (after.isEmpty ? nil : after.removeFirst())
-        let space = (" " as NSString).size(withAttributes: [.font: NSFont.systemFont(ofSize: fontSize)]).width
+        let space = (" " as NSString).size(withAttributes: [
+            .font: NSFont.systemFont(ofSize: fontSize)
+        ]).width
         return InlineFlow(spacing: space, lineSpacing: 4, minLineHeight: keycaps.height) {
             ForEach(Array(before.enumerated()), id: \.offset) { _, word in Text(verbatim: word) }
             HStack(spacing: 0) {
@@ -861,7 +955,8 @@ struct InlineFlow: Layout {
             let gap = lines[lines.count - 1].items.isEmpty ? 0 : spacing
             lines[lines.count - 1].items.append((index, size))
             lines[lines.count - 1].width += gap + size.width
-            lines[lines.count - 1].height = max(lines[lines.count - 1].height, size.height, minLineHeight)
+            lines[lines.count - 1].height = max(
+                lines[lines.count - 1].height, size.height, minLineHeight)
         }
         for (index, subview) in subviews.enumerated() {
             let ideal = subview.sizeThatFits(.unspecified)
@@ -884,17 +979,21 @@ struct InlineFlow: Layout {
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let lines = lines(width: proposal.width ?? .infinity, subviews)
-        let height = lines.map(\.height).reduce(0, +) + lineSpacing * CGFloat(max(0, lines.count - 1))
+        let height =
+            lines.map(\.height).reduce(0, +) + lineSpacing * CGFloat(max(0, lines.count - 1))
         return CGSize(width: lines.map(\.width).max() ?? 0, height: height)
     }
 
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+    func placeSubviews(
+        in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+    ) {
         var y = bounds.minY
         for line in lines(width: bounds.width, subviews) {
             var x = bounds.minX
             for (index, size) in line.items {
-                subviews[index].place(at: CGPoint(x: x, y: y + (line.height - size.height) / 2),
-                                      anchor: .topLeading, proposal: ProposedViewSize(size))
+                subviews[index].place(
+                    at: CGPoint(x: x, y: y + (line.height - size.height) / 2),
+                    anchor: .topLeading, proposal: ProposedViewSize(size))
                 x += size.width + spacing
             }
             y += line.height + lineSpacing
@@ -971,7 +1070,10 @@ struct OtherSourcesNote: View {
             Image(systemName: "info.circle")
                 .foregroundStyle(.secondary)
                 .accessibilityHidden(true)
-            Hint(Text("Other Vietnamese input sources are on: \(list). You can remove some in \(ui.inputSourcesPath) to keep the list short."))
+            Hint(
+                Text(
+                    "Other Vietnamese input sources are on: \(list). You can remove some in \(ui.inputSourcesPath) to keep the list short."
+                ))
         }
         .accessibilityElement(children: .combine)
     }
@@ -981,16 +1083,21 @@ struct OtherSourcesNote: View {
 /// even-odd so the V is a hole, as in the menu bar's template image.
 struct InputModeBadge: Shape {
     func path(in rect: CGRect) -> Path {
-        let sx = rect.width / 22, sy = rect.height / 16
+        let sx = rect.width / 22
+        let sy = rect.height / 16
         func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
             // The script draws with the origin at the bottom left.
             CGPoint(x: rect.minX + x * sx, y: rect.minY + (16 - y) * sy)
         }
-        var path = Path(roundedRect: CGRect(x: rect.minX + 0.5 * sx, y: rect.minY + 0.5 * sy,
-                                            width: 21 * sx, height: 15 * sy),
-                        cornerRadius: 4 * min(sx, sy), style: .circular)
-        path.addLines([p(6.5, 12.25), p(8.3, 12.25), p(11.0, 5.875), p(13.7, 12.25),
-                       p(15.5, 12.25), p(11.9, 3.75), p(10.1, 3.75)])
+        var path = Path(
+            roundedRect: CGRect(
+                x: rect.minX + 0.5 * sx, y: rect.minY + 0.5 * sy,
+                width: 21 * sx, height: 15 * sy),
+            cornerRadius: 4 * min(sx, sy), style: .circular)
+        path.addLines([
+            p(6.5, 12.25), p(8.3, 12.25), p(11.0, 5.875), p(13.7, 12.25),
+            p(15.5, 12.25), p(11.9, 3.75), p(10.1, 3.75),
+        ])
         path.closeSubpath()
         return path
     }
@@ -1007,11 +1114,15 @@ struct TypingStep: View {
     var body: some View {
         @Bindable var model = model
         @Bindable var flow = flow
-        StepLayout(step: .typing, title: Text("Choose a Typing Method and Try It"),
-                   subtitle: Text("You can change this anytime in Dấu Settings.")) {
-            SegmentedPicker(String(localized: "Typing method"), selection: $model.settings.typingMethod,
-                            options: DauSettings.TypingMethod.allCases.map { ($0, $0.title) })
-                .layoutProbe("onbSegmented-3")
+        StepLayout(
+            step: .typing, title: Text("Choose a Typing Method and Try It"),
+            subtitle: Text("You can change this anytime in Dấu Settings.")
+        ) {
+            SegmentedPicker(
+                String(localized: "Typing method"), selection: $model.settings.typingMethod,
+                options: DauSettings.TypingMethod.allCases.map { ($0, $0.title) }
+            )
+            .layoutProbe("onbSegmented-3")
             OnboardingCard(spacing: 10) {
                 Text("Try typing")
                     .font(.system(size: 13, weight: .semibold))
@@ -1041,25 +1152,43 @@ struct TypingStep: View {
     /// to fix a wrong tone; VNI names a tone number rather than a tone key.
     private func toneFixHint(_ fix: ToneFix) -> some View {
         model.settings.typingMethod == .vni
-            ? Hint(Text("Wrong tone mark? Type \(fix.removeKey) to remove it, or the right tone number to change it: \(fix.typed), then \(fix.changeKey), gives \(fix.changed.result).", comment: "Onboarding step 3, VNI. Placeholders: remove key 0, word typed (toan1), right tone number (2), result (toàn)."))
-            : Hint(Text("Wrong tone mark? Type \(fix.removeKey) to remove it, or the right tone key to change it: \(fix.typed), then \(fix.changeKey), gives \(fix.changed.result).", comment: "Onboarding step 3, Telex. Placeholders: remove key z, word typed (toans), right tone key (f), result (toàn)."))
+            ? Hint(
+                Text(
+                    "Wrong tone mark? Type \(fix.removeKey) to remove it, or the right tone number to change it: \(fix.typed), then \(fix.changeKey), gives \(fix.changed.result).",
+                    comment:
+                        "Onboarding step 3, VNI. Placeholders: remove key 0, word typed (toan1), right tone number (2), result (toàn)."
+                ))
+            : Hint(
+                Text(
+                    "Wrong tone mark? Type \(fix.removeKey) to remove it, or the right tone key to change it: \(fix.typed), then \(fix.changeKey), gives \(fix.changed.result).",
+                    comment:
+                        "Onboarding step 3, Telex. Placeholders: remove key z, word typed (toans), right tone key (f), result (toàn)."
+                ))
     }
 
     /// The hint while Dấu is not the current input source (N5; artboard OnboardingNotSelected).
     @ViewBuilder private var notActive: some View {
         if let shortcut = flow.shortcut.shortcut {
-            ShortcutSentence(sentence: Self.notActiveSentence(dauInputSource: ui.dauInputSource),
-                             shortcut: shortcut, fontSize: 12, keycaps: .small, wrap: .words)
-                .foregroundStyle(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
+            ShortcutSentence(
+                sentence: Self.notActiveSentence(dauInputSource: ui.dauInputSource),
+                shortcut: shortcut, fontSize: 12, keycaps: .small, wrap: .words
+            )
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
         } else {
-            Hint(Text("Dấu isn’t the current input source: choose “\(ui.dauInputSource)” from the Input menu, then try typing."))
+            Hint(
+                Text(
+                    "Dấu isn’t the current input source: choose “\(ui.dauInputSource)” from the Input menu, then try typing."
+                ))
         }
     }
 
     /// The hint with `ShortcutSentence.marker` where the shortcut goes.
     static func notActiveSentence(dauInputSource: String) -> String {
         let marker = ShortcutSentence.marker
-        return String(localized: "Dấu isn’t the current input source: choose “\(dauInputSource)” from the Input menu or press \(marker), then try typing.")
+        return String(
+            localized:
+                "Dấu isn’t the current input source: choose “\(dauInputSource)” from the Input menu or press \(marker), then try typing."
+        )
     }
 }

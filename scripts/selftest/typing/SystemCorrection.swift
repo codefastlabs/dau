@@ -38,12 +38,15 @@ func words(_ text: String) -> [Word] {
     var space = ""
     var start: Int?
     for i in 0...ns.length {
-        let isSpace = i == ns.length
-            || CharacterSet.whitespacesAndNewlines.contains(UnicodeScalar(ns.character(at: i)) ?? " ")
+        let isSpace =
+            i == ns.length
+            || CharacterSet.whitespacesAndNewlines.contains(
+                UnicodeScalar(ns.character(at: i)) ?? " ")
         if isSpace {
             if let s = start {
                 let range = NSRange(location: s, length: i - s)
-                result.append(Word(text: ns.substring(with: range), range: range, spaceBefore: space))
+                result.append(
+                    Word(text: ns.substring(with: range), range: range, spaceBefore: space))
                 space = ""
                 start = nil
             }
@@ -62,7 +65,9 @@ func core(_ word: Word, in text: String) -> (String, NSRange) {
     var hi = word.range.location + word.range.length
     let punctuation = CharacterSet.punctuationCharacters.union(.symbols)
     while lo < hi, let u = UnicodeScalar(ns.character(at: lo)), punctuation.contains(u) { lo += 1 }
-    while hi > lo, let u = UnicodeScalar(ns.character(at: hi - 1)), punctuation.contains(u) { hi -= 1 }
+    while hi > lo, let u = UnicodeScalar(ns.character(at: hi - 1)), punctuation.contains(u) {
+        hi -= 1
+    }
     let range = NSRange(location: lo, length: hi - lo)
     return (ns.substring(with: range), range)
 }
@@ -82,8 +87,10 @@ let checker = NSSpellChecker.shared
 var languages: [String] = []
 
 func addLanguages(_ candidates: [String]) {
-    for language in candidates where !languages.contains(language)
-        && checker.availableLanguages.contains(language) {
+    for language in candidates
+    where !languages.contains(language)
+        && checker.availableLanguages.contains(language)
+    {
         languages.append(language)
     }
 }
@@ -91,7 +98,7 @@ func addLanguages(_ candidates: [String]) {
 let args = CommandLine.arguments
 if args.count == 2, args[1] == "--languages" {
     addLanguages(checker.userPreferredLanguages + ["vi", "en"])
-    languages.forEach { print($0) }
+    for language in languages { print(language) }
     exit(0)
 }
 if args.count == 3, args[1] == "--misspelled" {
@@ -103,13 +110,19 @@ if args.count == 3, args[1] == "--misspelled" {
         text, range: NSRange(location: 0, length: (text as NSString).length),
         types: NSTextCheckingResult.CheckingType.spelling.rawValue, options: nil,
         inSpellDocumentWithTag: tag, orthography: &orthography, wordCount: &count)
-    addLanguages([orthography?.dominantLanguage].compactMap { $0 } + checker.userPreferredLanguages + ["vi", "en"])
+    addLanguages(
+        [orthography?.dominantLanguage].compactMap { $0 } + checker.userPreferredLanguages + [
+            "vi", "en",
+        ])
     for result in marked {
         let guesses = languages.compactMap { language in
-            checker.guesses(forWordRange: result.range, in: text, language: language,
-                            inSpellDocumentWithTag: tag)?.first.map { "\(language):\($0)" }
+            checker.guesses(
+                forWordRange: result.range, in: text, language: language,
+                inSpellDocumentWithTag: tag)?.first.map { "\(language):\($0)" }
         }
-        print("\((text as NSString).substring(with: result.range))\t\(guesses.joined(separator: " "))")
+        print(
+            "\((text as NSString).substring(with: result.range))\t\(guesses.joined(separator: " "))"
+        )
     }
     exit(0)
 }
@@ -122,7 +135,8 @@ let got = args[2]
 let expectWords = words(expect)
 let gotWords = words(got)
 guard expect != got, expectWords.count == gotWords.count,
-      zip(expectWords, gotWords).allSatisfy({ $0.spaceBefore == $1.spaceBefore }) else { exit(1) }
+    zip(expectWords, gotWords).allSatisfy({ $0.spaceBefore == $1.spaceBefore })
+else { exit(1) }
 
 let tag = NSSpellChecker.uniqueSpellDocumentTag()
 var orthography: NSOrthography?
@@ -132,24 +146,34 @@ let misspelled = checker.check(
     types: NSTextCheckingResult.CheckingType.spelling.rawValue, options: nil,
     inSpellDocumentWithTag: tag, orthography: &orthography, wordCount: &wordCount
 ).map(\.range)
-addLanguages([orthography?.dominantLanguage].compactMap { $0 } + checker.userPreferredLanguages + ["vi", "en"])
+addLanguages(
+    [orthography?.dominantLanguage].compactMap { $0 } + checker.userPreferredLanguages + [
+        "vi", "en",
+    ])
 
 func systemChange(_ index: Int) -> String? {
     let (expected, range) = core(expectWords[index], in: expect)
     let (changed, _) = core(gotWords[index], in: got)
-    guard expectWords[index].text.replacingOccurrences(of: expected, with: changed) == gotWords[index].text
+    guard
+        expectWords[index].text.replacingOccurrences(of: expected, with: changed)
+            == gotWords[index].text
     else { return nil }
     if startsSentence(index, expectWords), changed == capitalizedFirst(expected) {
         return "viết hoa đầu câu"
     }
     let marked = misspelled.contains { NSIntersectionRange($0, range).length > 0 }
     for language in languages {
-        if checker.correction(forWordRange: range, in: expect, language: language,
-                              inSpellDocumentWithTag: tag) == changed {
+        if checker.correction(
+            forWordRange: range, in: expect, language: language,
+            inSpellDocumentWithTag: tag) == changed
+        {
             return "sửa chính tả tự động (\(language))"
         }
-        if marked, checker.guesses(forWordRange: range, in: expect, language: language,
-                                   inSpellDocumentWithTag: tag)?.first == changed {
+        if marked,
+            checker.guesses(
+                forWordRange: range, in: expect, language: language,
+                inSpellDocumentWithTag: tag)?.first == changed
+        {
             return "từ bị đánh dấu sai chính tả, gợi ý đầu (\(language))"
         }
     }

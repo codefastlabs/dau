@@ -1,5 +1,5 @@
-import Testing
 import DauEngine
+import Testing
 
 /// A key script with its modern (D15 default) and classic results.
 struct PlacementCase: Sendable, CustomTestStringConvertible {
@@ -43,7 +43,7 @@ struct TonePlacementTests {
         PlacementCase("tuaanf", "tuần", "tuần"),
         PlacementCase("hais", "hái", "hái"),
         PlacementCase("nuis", "núi", "núi"),
-        PlacementCase("hofa", "hoà", "hòa"),   // D28: the tone moves when a vowel is added
+        PlacementCase("hofa", "hoà", "hòa"),  // D28: the tone moves when a vowel is added
     ])
     func placement(_ c: PlacementCase) {
         expectTyped(c.keys, c.modern)

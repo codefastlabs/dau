@@ -5,6 +5,7 @@
 //   DAU_DICT=1 swift test -c release --package-path Packages/DauEngine --filter DictionarySweep
 import Foundation
 import Testing
+
 @testable import DauEngine
 
 @Suite("Dictionary sweep")
@@ -15,7 +16,8 @@ struct DictionarySweepTests {
     static let listDir = ExternalCasesTests.repoRoot
         .appendingPathComponent("docs/internal/research/external-test-inputs/word-lists")
     static let vietnameseLists = ["vi-rs-all-syllables", "gonhanh-vietnamese-22k"]
-    static let englishList = ExternalCasesTests.repoRoot.appendingPathComponent("build/word-lists/english-100k.txt")
+    static let englishList = ExternalCasesTests.repoRoot.appendingPathComponent(
+        "build/word-lists/english-100k.txt")
     static let outDir = ExternalCasesTests.repoRoot.appendingPathComponent("build/dict-sweep")
 
     /// Lines of a list, trimmed, without duplicates, in file order.
@@ -59,27 +61,36 @@ struct DictionarySweepTests {
         Config(name: "VNI", options: EngineOptions(inputMethod: .vni)),
     ]
 
-    static let englishConfigs = vietnameseConfigs + [
-        Config(name: "Telex shortcuts", options: EngineOptions(advanced: .consonantShortcuts)),
-        Config(name: "VNI shortcuts", options: EngineOptions(inputMethod: .vni, advanced: .consonantShortcuts)),
-        Config(name: "Telex no restore", options: EngineOptions(autoRestore: false)),
-    ]
+    static let englishConfigs =
+        vietnameseConfigs + [
+            Config(name: "Telex shortcuts", options: EngineOptions(advanced: .consonantShortcuts)),
+            Config(
+                name: "VNI shortcuts",
+                options: EngineOptions(inputMethod: .vni, advanced: .consonantShortcuts)),
+            Config(name: "Telex no restore", options: EngineOptions(autoRestore: false)),
+        ]
 
     /// Every word-ending character of D4 besides Space; "⏎" is Return through `endWord`.
-    static let punctuationBoundaries: [String] = ["⏎", "\t", ",", ".", "!", "?", ";", ":", "(", ")",
-                                                  "\"", "'", "-", "/", "…"]
+    static let punctuationBoundaries: [String] = [
+        "⏎", "\t", ",", ".", "!", "?", ";", ":", "(", ")",
+        "\"", "'", "-", "/", "…",
+    ]
 
     // MARK: - Typing
 
     /// Types the syllables separated by Space, then `boundary`; returns the field.
-    static func type(_ syllables: [SweepSyllable], _ order: KeyOrder, _ config: Config,
-                     _ letterCase: SweepCase, boundary: String) -> (keys: String, field: [Unicode.Scalar]) {
+    static func type(
+        _ syllables: [SweepSyllable], _ order: KeyOrder, _ config: Config,
+        _ letterCase: SweepCase, boundary: String
+    ) -> (keys: String, field: [Unicode.Scalar]) {
         var t = Typist(config.options)
         var keys = String.UnicodeScalarView()
         for (i, s) in syllables.enumerated() {
             if i > 0 { keys.append(" ") }
-            keys.append(contentsOf: SweepKeys.keys(s, order, config.options.inputMethod,
-                                                   config.options.tonePlacement, letterCase))
+            keys.append(
+                contentsOf: SweepKeys.keys(
+                    s, order, config.options.inputMethod,
+                    config.options.tonePlacement, letterCase))
         }
         keys.append(contentsOf: boundary.unicodeScalars)
         let keyString = String(keys)
@@ -87,8 +98,10 @@ struct DictionarySweepTests {
         return (keyString, t.text)
     }
 
-    static func expected(_ syllables: [SweepSyllable], _ config: Config, _ letterCase: SweepCase,
-                         boundary: String) -> [Unicode.Scalar] {
+    static func expected(
+        _ syllables: [SweepSyllable], _ config: Config, _ letterCase: SweepCase,
+        boundary: String
+    ) -> [Unicode.Scalar] {
         let words = syllables.map { $0.text(config.options.tonePlacement, letterCase) }
         let end = boundary == "⏎" ? "\n" : boundary
         return Array((words.joined(separator: " ") + end).unicodeScalars)
@@ -123,89 +136,117 @@ struct DictionarySweepTests {
     /// Types `entry` and returns a failure when the field is not the entry as spelled, or
     /// when the entry holds syllables that are not standard spelling and one of them comes
     /// out as neither its keys (D4 restore) nor a standard syllable (`invariantBroken`).
-    static func check(_ list: String, _ entry: Entry, _ syllables: [SweepSyllable], _ order: KeyOrder,
-                      _ config: Config, _ letterCase: SweepCase, boundary: String) -> Failure? {
+    static func check(
+        _ list: String, _ entry: Entry, _ syllables: [SweepSyllable], _ order: KeyOrder,
+        _ config: Config, _ letterCase: SweepCase, boundary: String
+    ) -> Failure? {
         let (keys, field) = type(syllables, order, config, letterCase, boundary: boundary)
         let want = expected(syllables, config, letterCase, boundary: boundary)
         let output = String(String.UnicodeScalarView(field))
         let wanted = String(String.UnicodeScalarView(want))
         let end = boundary == "⏎" ? "\n" : boundary
-        let outWords = output.hasSuffix(end) ? output.dropLast(end.count).split(separator: " ", omittingEmptySubsequences: false) : []
-        let wantWords = wanted.dropLast(end.count).split(separator: " ", omittingEmptySubsequences: false)
-        let keyWords = keys.dropLast(boundary.count).split(separator: " ", omittingEmptySubsequences: false)
+        let outWords =
+            output.hasSuffix(end)
+            ? output.dropLast(end.count).split(separator: " ", omittingEmptySubsequences: false)
+            : []
+        let wantWords = wanted.dropLast(end.count).split(
+            separator: " ", omittingEmptySubsequences: false)
+        let keyWords = keys.dropLast(boundary.count).split(
+            separator: " ", omittingEmptySubsequences: false)
         var broken = outWords.count != syllables.count
         var bad = -1
         for (i, s) in syllables.enumerated() where !broken {
             let word = outWords[i]
             if word == wantWords[i] {
-                if SweepSpelling.violation(s) == nil || String(word) == String(keyWords[i]) { continue }
+                if SweepSpelling.violation(s) == nil || String(word) == String(keyWords[i]) {
+                    continue
+                }
             } else if SweepSpelling.violation(s) != nil {
                 if bad < 0 { bad = i }
                 if String(word) == String(keyWords[i]) { continue }
             }
             if bad < 0 { bad = i }
             if SweepSpelling.violation(s) != nil, let out = SweepSyllable.parse(word),
-               SweepSpelling.violation(out) == nil, String(word) != wantWords[i] { continue }
+                SweepSpelling.violation(out) == nil, String(word) != wantWords[i]
+            {
+                continue
+            }
             broken = true
         }
         if field == want && !broken { return nil }
-        return Failure(list: list, config: config.name, order: order, letterCase: letterCase,
-                       boundary: boundary, entry: entry.source, keys: keys, output: output, expected: wanted,
-                       syllable: syllables[max(bad, 0)], invariantBroken: broken)
+        return Failure(
+            list: list, config: config.name, order: order, letterCase: letterCase,
+            boundary: boundary, entry: entry.source, keys: keys, output: output, expected: wanted,
+            syllable: syllables[max(bad, 0)], invariantBroken: broken)
     }
 
     // MARK: - Converter self-check
 
     /// Key sequences from the other engine tests, plus "giuwxa" for the tone-after-vowel
     /// order; the converter must produce them.
-    static let knownKeys: [(word: String, order: KeyOrder, method: EngineOptions.InputMethod, keys: String)] = [
-        ("việt", .inlineToneEnd, .telex, "vieetj"),
-        ("quyết", .inlineToneEnd, .telex, "quyeets"),
-        ("nghiềng", .inlineToneEnd, .telex, "nghieengf"),
-        ("chuyện", .inlineToneEnd, .telex, "chuyeenj"),
-        ("khuỷu", .inlineToneEnd, .telex, "khuyur"),
-        ("khuấy", .inlineToneEnd, .telex, "khuaays"),
-        ("xoòng", .inlineToneEnd, .telex, "xooongf"),
-        ("trường", .inlineToneEnd, .telex, "truwowngf"),
-        ("giữa", .inlineToneAfterVowel, .telex, "giuwxa"),
-        ("gì", .inlineToneAfterVowel, .telex, "gif"),
-        ("người", .groupToneEnd, .telex, "nguoiwf"),
-        ("được", .groupToneEnd, .telex, "dduowcj"),
-        ("hoặc", .groupToneEnd, .telex, "hoawcj"),
-        ("rượu", .groupToneEnd, .telex, "ruouwj"),
-        ("thuở", .groupToneEnd, .telex, "thuowr"),
-        ("tương", .wordEndToneEnd, .telex, "tuongw"),
-        ("mưa", .wordEndToneEnd, .telex, "muaw"),
-        ("tôi", .wordEndToneEnd, .telex, "toio"),
-        ("đinh", .wordEndToneEnd, .telex, "dinhd"),
-        ("việt", .inlineToneEnd, .vni, "vie6t5"),
-        ("việt", .wordEndToneEnd, .vni, "viet65"),
-        ("quyết", .inlineToneEnd, .vni, "quye6t1"),
-        ("tuần", .inlineToneEnd, .vni, "tua6n2"),
-        ("hoặc", .inlineToneEnd, .vni, "hoa8c5"),
-        ("thuở", .inlineToneEnd, .vni, "thuo73"),
-        ("người", .groupToneEnd, .vni, "nguoi72"),
-        ("rượu", .groupToneEnd, .vni, "ruou75"),
-        ("được", .groupToneEnd, .vni, "d9uo7c5"),
-        ("trường", .wordEndToneEnd, .vni, "truong72"),
-        ("đi", .wordEndToneEnd, .vni, "di9"),
-    ]
+    static let knownKeys:
+        [(word: String, order: KeyOrder, method: EngineOptions.InputMethod, keys: String)] = [
+            ("việt", .inlineToneEnd, .telex, "vieetj"),
+            ("quyết", .inlineToneEnd, .telex, "quyeets"),
+            ("nghiềng", .inlineToneEnd, .telex, "nghieengf"),
+            ("chuyện", .inlineToneEnd, .telex, "chuyeenj"),
+            ("khuỷu", .inlineToneEnd, .telex, "khuyur"),
+            ("khuấy", .inlineToneEnd, .telex, "khuaays"),
+            ("xoòng", .inlineToneEnd, .telex, "xooongf"),
+            ("trường", .inlineToneEnd, .telex, "truwowngf"),
+            ("giữa", .inlineToneAfterVowel, .telex, "giuwxa"),
+            ("gì", .inlineToneAfterVowel, .telex, "gif"),
+            ("người", .groupToneEnd, .telex, "nguoiwf"),
+            ("được", .groupToneEnd, .telex, "dduowcj"),
+            ("hoặc", .groupToneEnd, .telex, "hoawcj"),
+            ("rượu", .groupToneEnd, .telex, "ruouwj"),
+            ("thuở", .groupToneEnd, .telex, "thuowr"),
+            ("tương", .wordEndToneEnd, .telex, "tuongw"),
+            ("mưa", .wordEndToneEnd, .telex, "muaw"),
+            ("tôi", .wordEndToneEnd, .telex, "toio"),
+            ("đinh", .wordEndToneEnd, .telex, "dinhd"),
+            ("việt", .inlineToneEnd, .vni, "vie6t5"),
+            ("việt", .wordEndToneEnd, .vni, "viet65"),
+            ("quyết", .inlineToneEnd, .vni, "quye6t1"),
+            ("tuần", .inlineToneEnd, .vni, "tua6n2"),
+            ("hoặc", .inlineToneEnd, .vni, "hoa8c5"),
+            ("thuở", .inlineToneEnd, .vni, "thuo73"),
+            ("người", .groupToneEnd, .vni, "nguoi72"),
+            ("rượu", .groupToneEnd, .vni, "ruou75"),
+            ("được", .groupToneEnd, .vni, "d9uo7c5"),
+            ("trường", .wordEndToneEnd, .vni, "truong72"),
+            ("đi", .wordEndToneEnd, .vni, "di9"),
+        ]
 
     static func converterMismatches() -> [String] {
         var bad: [String] = []
         for k in knownKeys {
-            guard let s = SweepSyllable.parse(k.word) else { bad.append("\(k.word): not parsed"); continue }
-            let got = String(String.UnicodeScalarView(SweepKeys.keys(s, k.order, k.method, .modern)))
-            if got != k.keys { bad.append("\(k.word) \(k.order.rawValue): \(got), engine tests use \(k.keys)") }
+            guard let s = SweepSyllable.parse(k.word) else {
+                bad.append("\(k.word): not parsed")
+                continue
+            }
+            let got = String(
+                String.UnicodeScalarView(SweepKeys.keys(s, k.order, k.method, .modern)))
+            if got != k.keys {
+                bad.append("\(k.word) \(k.order.rawValue): \(got), engine tests use \(k.keys)")
+            }
         }
         for (word, keys) in [("thuở", "THUOWR"), ("việt", "VIEETJ")] {
-            let got = String(String.UnicodeScalarView(
-                SweepKeys.keys(SweepSyllable.parse(word)!, .inlineToneEnd, .telex, .modern, .allCaps)))
+            let got = String(
+                String.UnicodeScalarView(
+                    SweepKeys.keys(
+                        SweepSyllable.parse(word)!, .inlineToneEnd, .telex, .modern, .allCaps)))
             if got != keys { bad.append("\(word) ALL CAPS: \(got), expected \(keys)") }
         }
-        if SweepSyllable.parse("hòa")!.text(.modern, .lower) != "hoà" { bad.append("hòa modern text") }
-        if SweepSyllable.parse("hoà")!.text(.classic, .capitalized) != "Hòa" { bad.append("hoà classic text") }
-        if SweepSyllable.parse("đường")!.text(.modern, .allCaps) != "ĐƯỜNG" { bad.append("đường caps text") }
+        if SweepSyllable.parse("hòa")!.text(.modern, .lower) != "hoà" {
+            bad.append("hòa modern text")
+        }
+        if SweepSyllable.parse("hoà")!.text(.classic, .capitalized) != "Hòa" {
+            bad.append("hoà classic text")
+        }
+        if SweepSyllable.parse("đường")!.text(.modern, .allCaps) != "ĐƯỜNG" {
+            bad.append("đường caps text")
+        }
         return bad
     }
 
@@ -237,10 +278,14 @@ struct DictionarySweepTests {
                         for letterCase in SweepCase.allCases {
                             typed += 1
                             let boundary = r.chance(80) ? " " : r.pick(Self.punctuationBoundaries)
-                            if let f = Self.check(list, entry, syllables, order, config, letterCase, boundary: boundary),
-                               f.invariantBroken {
-                                unexpected.append("\(f.config) \(f.order.rawValue) \(f.letterCase.rawValue): "
-                                                  + "\(f.keys) gave \(f.output), expected \(f.expected)")
+                            if let f = Self.check(
+                                list, entry, syllables, order, config, letterCase,
+                                boundary: boundary),
+                                f.invariantBroken
+                            {
+                                unexpected.append(
+                                    "\(f.config) \(f.order.rawValue) \(f.letterCase.rawValue): "
+                                        + "\(f.keys) gave \(f.output), expected \(f.expected)")
                             }
                         }
                     }
@@ -248,7 +293,8 @@ struct DictionarySweepTests {
             }
         }
         #expect(typed > 1000)
-        #expect(unexpected.isEmpty, "\(unexpected.count) dictionary failures: \(unexpected.prefix(20))")
+        #expect(
+            unexpected.isEmpty, "\(unexpected.count) dictionary failures: \(unexpected.prefix(20))")
     }
 
     // MARK: - Full sweep
@@ -275,16 +321,22 @@ struct DictionarySweepTests {
             let standard = usable.filter { $0.1.allSatisfy { SweepSpelling.violation($0) == nil } }
             var neither = 0
             for (e, syllables) in usable
-            where syllables.contains(where: { $0.tone != .none && !$0.sourceToneMatches(.modern) && !$0.sourceToneMatches(.classic) }) {
+            where syllables.contains(where: {
+                $0.tone != .none && !$0.sourceToneMatches(.modern)
+                    && !$0.sourceToneMatches(.classic)
+            }) {
                 neither += 1
                 sourceTone += "\(list)\t\(e.source)\tno\tno\n"
             }
-            report += "\n\(list): \(all.count) entries; \(all.count - usable.count) hold other characters "
+            report +=
+                "\n\(list): \(all.count) entries; \(all.count - usable.count) hold other characters "
                 + "(class C, unparsed.tsv); \(usable.count - standard.count) not standard spelling by "
                 + "SweepSpelling (class C, typed, failures marked C in the TSV); \(standard.count) standard; "
                 + "\(neither) with the tone where neither style puts it (source-tone.tsv)\n"
-            report += Self.row(["config", "key order", "standard typed", "wrong lower", "wrong Cap", "wrong CAPS",
-                                "C typed (×3 cases)", "C not as listed", "C invariant broken"])
+            report += Self.row([
+                "config", "key order", "standard typed", "wrong lower", "wrong Cap", "wrong CAPS",
+                "C typed (×3 cases)", "C not as listed", "C invariant broken",
+            ])
             for config in Self.vietnameseConfigs {
                 for order in KeyOrder.allCases {
                     var wrong: [SweepCase: Int] = [:]
@@ -292,7 +344,8 @@ struct DictionarySweepTests {
                     var brokenC = 0
                     for letterCase in SweepCase.allCases {
                         for (e, syllables) in usable {
-                            let f = Self.check(list, e, syllables, order, config, letterCase, boundary: " ")
+                            let f = Self.check(
+                                list, e, syllables, order, config, letterCase, boundary: " ")
                             if let f {
                                 if f.violation == nil {
                                     wrong[letterCase, default: 0] += 1
@@ -306,9 +359,12 @@ struct DictionarySweepTests {
                     }
                     standardWrong += wrong.values.reduce(0, +)
                     invariantBroken += brokenC
-                    report += Self.row([config.name, order.rawValue, "\(standard.count)",
-                                        "\(wrong[.lower] ?? 0)", "\(wrong[.capitalized] ?? 0)", "\(wrong[.allCaps] ?? 0)",
-                                        "\(3 * (usable.count - standard.count))", "\(wrongC)", "\(brokenC)"])
+                    report += Self.row([
+                        config.name, order.rawValue, "\(standard.count)",
+                        "\(wrong[.lower] ?? 0)", "\(wrong[.capitalized] ?? 0)",
+                        "\(wrong[.allCaps] ?? 0)",
+                        "\(3 * (usable.count - standard.count))", "\(wrongC)", "\(brokenC)",
+                    ])
                 }
             }
         }
@@ -316,18 +372,27 @@ struct DictionarySweepTests {
         // Every 20th syllable of the first list with each punctuation boundary of D4.
         let sample = try Self.entries(Self.vietnameseLists[0]).enumerated()
             .filter { $0.offset % 20 == 0 }.compactMap { $0.element.syllables }
-        report += "\nPunctuation boundaries (\(sample.count) syllables of \(Self.vietnameseLists[0]), "
+        report +=
+            "\nPunctuation boundaries (\(sample.count) syllables of \(Self.vietnameseLists[0]), "
             + "inline/tone-end, lower case)\n"
-        report += Self.row(["config", "boundaries", "standard typed", "wrong", "C typed", "C invariant broken"])
+        report += Self.row([
+            "config", "boundaries", "standard typed", "wrong", "C typed", "C invariant broken",
+        ])
         let sampleC = sample.filter { $0.contains { SweepSpelling.violation($0) != nil } }.count
         for config in Self.vietnameseConfigs {
             var wrong = 0
             var brokenC = 0
             for boundary in Self.punctuationBoundaries {
                 for s in sample {
-                    if let f = Self.check("punctuation", Entry(source: s[0].text(.modern, .lower), syllables: s), s,
-                                          .inlineToneEnd, config, .lower, boundary: boundary) {
-                        if f.violation == nil { wrong += 1 } else if f.invariantBroken { brokenC += 1 }
+                    if let f = Self.check(
+                        "punctuation", Entry(source: s[0].text(.modern, .lower), syllables: s), s,
+                        .inlineToneEnd, config, .lower, boundary: boundary)
+                    {
+                        if f.violation == nil {
+                            wrong += 1
+                        } else if f.invariantBroken {
+                            brokenC += 1
+                        }
                         failures.append(f)
                     }
                 }
@@ -335,14 +400,20 @@ struct DictionarySweepTests {
             standardWrong += wrong
             invariantBroken += brokenC
             let n = Self.punctuationBoundaries.count
-            report += Self.row([config.name, "\(n)", "\((sample.count - sampleC) * n)", "\(wrong)",
-                                "\(sampleC * n)", "\(brokenC)"])
+            report += Self.row([
+                config.name, "\(n)", "\((sample.count - sampleC) * n)", "\(wrong)",
+                "\(sampleC * n)", "\(brokenC)",
+            ])
         }
 
         report += Self.groupReport(failures)
         try Self.writeFailures(failures)
-        try unparsed.write(to: Self.outDir.appendingPathComponent("unparsed.tsv"), atomically: true, encoding: .utf8)
-        try sourceTone.write(to: Self.outDir.appendingPathComponent("source-tone.tsv"), atomically: true, encoding: .utf8)
+        try unparsed.write(
+            to: Self.outDir.appendingPathComponent("unparsed.tsv"), atomically: true,
+            encoding: .utf8)
+        try sourceTone.write(
+            to: Self.outDir.appendingPathComponent("source-tone.tsv"), atomically: true,
+            encoding: .utf8)
 
         let english = try Self.englishSweep()
         report += english.report
@@ -350,16 +421,28 @@ struct DictionarySweepTests {
         report += edits.report
         let takenBack = try Self.vietnameseTakenBackSweep()
         report += takenBack.report
-        report += "\nelapsed \(Int(Date().timeIntervalSince(started))) s; TSV in build/dict-sweep/\n"
+        report +=
+            "\nelapsed \(Int(Date().timeIntervalSince(started))) s; TSV in build/dict-sweep/\n"
         print(report)
         #expect(standardWrong == 0, "\(standardWrong) standard Vietnamese typings came out wrong")
-        #expect(invariantBroken == 0, "\(invariantBroken) non-standard entries came out as neither keys nor a standard syllable")
-        #expect(english.invariantBroken == 0, "\(english.invariantBroken) English words broke the invariant")
+        #expect(
+            invariantBroken == 0,
+            "\(invariantBroken) non-standard entries came out as neither keys nor a standard syllable"
+        )
+        #expect(
+            english.invariantBroken == 0,
+            "\(english.invariantBroken) English words broke the invariant")
         // D20 "Gõ lại chữ vừa xoá"; the remembered copy is D20's accepted consequence.
-        #expect(edits.notCopy == 0, "\(edits.notCopy) English edit paths came out wrong, besides the remembered copy")
+        #expect(
+            edits.notCopy == 0,
+            "\(edits.notCopy) English edit paths came out wrong, besides the remembered copy")
         // A key taken back at once with ⌫ leaves the word as if neither was typed.
-        #expect(edits.takenBack == 0, "\(edits.takenBack) English edit paths changed when the first key was taken back")
-        #expect(takenBack.broken == 0, "\(takenBack.broken) Vietnamese double-key fixes changed when the key was taken back")
+        #expect(
+            edits.takenBack == 0,
+            "\(edits.takenBack) English edit paths changed when the first key was taken back")
+        #expect(
+            takenBack.broken == 0,
+            "\(takenBack.broken) Vietnamese double-key fixes changed when the key was taken back")
     }
 
     static func row(_ cells: [String]) -> String {
@@ -374,32 +457,50 @@ struct DictionarySweepTests {
         var notStandard: [String: [Failure]] = [:]
         for f in failures {
             if let v = f.violation {
-                let kind = v.hasPrefix("rhyme ") ? "rhyme not in standard spelling"
-                    : v.hasPrefix("initial ") ? "initial not in standard spelling"
-                    : v.hasPrefix("stop final") ? "stop final with a tone other than sắc, nặng"
-                    : v.hasPrefix("qu + ") ? "qu + u, ư, i or open o" : v
+                let kind =
+                    v.hasPrefix("rhyme ")
+                    ? "rhyme not in standard spelling"
+                    : v.hasPrefix("initial ")
+                        ? "initial not in standard spelling"
+                        : v.hasPrefix("stop final")
+                            ? "stop final with a tone other than sắc, nặng"
+                            : v.hasPrefix("qu + ") ? "qu + u, ư, i or open o" : v
                 notStandard[kind, default: []].append(f)
             } else {
                 standard[f.groupKey, default: []].append(f)
             }
         }
-        var out = "\nFailures on standard spelling, by rhyme of the failing syllable and key order: "
+        var out =
+            "\nFailures on standard spelling, by rhyme of the failing syllable and key order: "
             + "\(standard.count) groups, \(standard.values.reduce(0) { $0 + $1.count }) failures\n"
-        out += row(["rhyme", "key order", "failures", "syllables", "configs", "example keys → output (expected)"])
-        for (key, list) in standard.sorted(by: { ($0.value.count, $0.key) > ($1.value.count, $1.key) }) {
+        out += row([
+            "rhyme", "key order", "failures", "syllables", "configs",
+            "example keys → output (expected)",
+        ])
+        for (key, list) in standard.sorted(by: {
+            ($0.value.count, $0.key) > ($1.value.count, $1.key)
+        }) {
             let parts = key.split(separator: "\t")
             let configs = Set(list.map(\.config)).sorted().joined(separator: ", ")
             let syllables = Set(list.map { $0.syllable.text(.modern, .lower) })
             let e = list[0]
-            out += row([String(parts[0]), String(parts[1]), "\(list.count)",
-                        "\(syllables.count): " + syllables.sorted().prefix(6).joined(separator: " "), configs,
-                        "\(e.config) \(e.letterCase.rawValue): \(e.keys) → \(e.output) (\(e.expected))"])
+            out += row([
+                String(parts[0]), String(parts[1]), "\(list.count)",
+                "\(syllables.count): " + syllables.sorted().prefix(6).joined(separator: " "),
+                configs,
+                "\(e.config) \(e.letterCase.rawValue): \(e.keys) → \(e.output) (\(e.expected))",
+            ])
         }
         out += "\nFailures on entries that are not standard spelling (class C), by violation\n"
         out += row(["violation", "failures", "syllables", "examples"])
-        for (kind, list) in notStandard.sorted(by: { ($0.value.count, $0.key) > ($1.value.count, $1.key) }) {
+        for (kind, list) in notStandard.sorted(by: {
+            ($0.value.count, $0.key) > ($1.value.count, $1.key)
+        }) {
             let syllables = Set(list.map { $0.syllable.text(.modern, .lower) })
-            out += row([kind, "\(list.count)", "\(syllables.count)", syllables.sorted().prefix(8).joined(separator: " ")])
+            out += row([
+                kind, "\(list.count)", "\(syllables.count)",
+                syllables.sorted().prefix(8).joined(separator: " "),
+            ])
         }
         return out
     }
@@ -408,13 +509,22 @@ struct DictionarySweepTests {
         func clean(_ s: String) -> String {
             s.replacingOccurrences(of: "\t", with: "⇥").replacingOccurrences(of: "\n", with: "⏎")
         }
-        var tsv = "list\tconfig\torder\tcase\tboundary\tentry\tkeys\toutput\texpected\tsyllable\trhyme\tinitial\tclass\n"
+        var tsv =
+            "list\tconfig\torder\tcase\tboundary\tentry\tkeys\toutput\texpected\tsyllable\trhyme\tinitial\tclass\n"
         for f in failures {
-            tsv += [f.list, f.config, f.order.rawValue, f.letterCase.rawValue, clean(f.boundary), f.entry,
-                    clean(f.keys), clean(f.output), clean(f.expected), f.syllable.text(.modern, .lower),
-                    f.syllable.rhyme, f.syllable.initial, f.violation.map { "C: " + $0 } ?? "standard"].joined(separator: "\t") + "\n"
+            tsv +=
+                [
+                    f.list, f.config, f.order.rawValue, f.letterCase.rawValue, clean(f.boundary),
+                    f.entry,
+                    clean(f.keys), clean(f.output), clean(f.expected),
+                    f.syllable.text(.modern, .lower),
+                    f.syllable.rhyme, f.syllable.initial,
+                    f.violation.map { "C: " + $0 } ?? "standard",
+                ].joined(separator: "\t") + "\n"
         }
-        try tsv.write(to: outDir.appendingPathComponent("vietnamese-failures.tsv"), atomically: true, encoding: .utf8)
+        try tsv.write(
+            to: outDir.appendingPathComponent("vietnamese-failures.tsv"), atomically: true,
+            encoding: .utf8)
     }
 
     // MARK: - English side
@@ -433,7 +543,8 @@ struct DictionarySweepTests {
 
     /// Types `word` then Space and classifies the word left in the field. "Valid" is the
     /// engine's own spelling check, so a syllable it wrongly accepts is not caught here.
-    static func englishOutcome(_ word: String, _ options: EngineOptions) -> (EnglishOutcome, String) {
+    static func englishOutcome(_ word: String, _ options: EngineOptions) -> (EnglishOutcome, String)
+    {
         var t = Typist(options)
         var baselineMoved = false
         var typedSoFar: [Unicode.Scalar] = []
@@ -451,19 +562,26 @@ struct DictionarySweepTests {
             return (.vietnamese, outString)
         }
         let unchangedAtBoundary = pre.overflow || out == pre.shown
-        if baselineMoved && (unchangedAtBoundary || out == Array(pre.restoreText)) { return (.doubleKey, outString) }
+        if baselineMoved && (unchangedAtBoundary || out == Array(pre.restoreText)) {
+            return (.doubleKey, outString)
+        }
         if !options.autoRestore && unchangedAtBoundary { return (.leftAsShown, outString) }
         return (.invariantBroken, outString)
     }
 
     static func englishSweep() throws -> (report: String, invariantBroken: Int) {
         guard FileManager.default.fileExists(atPath: englishList.path) else {
-            return ("\nENGLISH SIDE SKIPPED: \(englishList.path) is absent; "
-                + "run scripts/research/external-tests/fetch-word-lists.sh\n", 0)
+            return (
+                "\nENGLISH SIDE SKIPPED: \(englishList.path) is absent; "
+                    + "run scripts/research/external-tests/fetch-word-lists.sh\n", 0
+            )
         }
         let all = try lines(englishList)
-        let words = all.filter { $0.unicodeScalars.allSatisfy { $0.value >= 0x61 && $0.value <= 0x7A } }
-        var report = "\nENGLISH SIDE: \(all.count) entries, \(words.count) of only a–z typed then Space, "
+        let words = all.filter {
+            $0.unicodeScalars.allSatisfy { $0.value >= 0x61 && $0.value <= 0x7A }
+        }
+        var report =
+            "\nENGLISH SIDE: \(all.count) entries, \(words.count) of only a–z typed then Space, "
             + "\(all.count - words.count) skipped (other characters)\n"
             + "\"became Vietnamese\" uses the engine's own validity check (D31), so it cannot catch a wrongly accepted syllable.\n"
         report += row(["config"] + EnglishOutcome.allCases.map(\.rawValue))
@@ -474,12 +592,16 @@ struct DictionarySweepTests {
             for w in words {
                 let (outcome, out) = englishOutcome(w, config.options)
                 counts[outcome, default: 0] += 1
-                if outcome != .verbatim { tsv += "\(config.name)\t\(w)\t\(outcome.rawValue)\t\(out)\n" }
+                if outcome != .verbatim {
+                    tsv += "\(config.name)\t\(w)\t\(outcome.rawValue)\t\(out)\n"
+                }
             }
             broken += counts[.invariantBroken] ?? 0
             report += row([config.name] + EnglishOutcome.allCases.map { "\(counts[$0] ?? 0)" })
         }
-        try tsv.write(to: outDir.appendingPathComponent("english-changed.tsv"), atomically: true, encoding: .utf8)
+        try tsv.write(
+            to: outDir.appendingPathComponent("english-changed.tsv"), atomically: true,
+            encoding: .utf8)
         return (report, broken)
     }
 
@@ -491,7 +613,9 @@ struct DictionarySweepTests {
     /// another standard syllable, and the rest; and, among them, outputs that carry marks.
     static func englishEditSweep() throws -> (report: String, notCopy: Int, takenBack: Int) {
         guard FileManager.default.fileExists(atPath: englishList.path) else { return ("", 0, 0) }
-        let words = try lines(englishList).filter { $0.unicodeScalars.allSatisfy { $0.value >= 0x61 && $0.value <= 0x7A } }
+        let words = try lines(englishList).filter {
+            $0.unicodeScalars.allSatisfy { $0.value >= 0x61 && $0.value <= 0x7A }
+        }
         let options = EngineOptions()
         func field(_ keys: String) -> ImkField {
             var f = ImkField(options)
@@ -499,7 +623,9 @@ struct DictionarySweepTests {
             return f
         }
         func typed(_ keys: String) -> [Unicode.Scalar] { field(keys).text }
-        struct Count { var paths = 0, wrong = 0, copy = 0, newWord = 0, syllable = 0, other = 0, marked = 0 }
+        struct Count {
+            var paths = 0, wrong = 0, copy = 0, newWord = 0, syllable = 0, other = 0, marked = 0
+        }
         var byK: [Int: Count] = [:]
         var verbatimWords = 0
         var tsv = "word\tk\tkeys\toutput\tclass\tmarked\n"
@@ -523,14 +649,20 @@ struct DictionarySweepTests {
                 let first = String(again.unicodeScalars.first!)
                 let deletes = w + " " + String(repeating: "⌫", count: k)
                 // D20 "Gõ lại chữ vừa xoá" remembers only a word the word end left as typed.
-                for rest in restoresAtEnd ?  [again, "a" + again.dropFirst(), "s" + again.dropFirst(), "e" + again.dropFirst(),
-                                                   "A" + again.dropFirst(), "", "⏎"] : [] {
+                for rest in restoresAtEnd
+                    ? [
+                        again, "a" + again.dropFirst(), "s" + again.dropFirst(),
+                        "e" + again.dropFirst(),
+                        "A" + again.dropFirst(), "", "⏎",
+                    ] : []
+                {
                     let backKeys = deletes + first + "⌫" + rest + " "
                     let back = typed(backKeys)
                     let plain = rest == again ? out : typed(deletes + rest + " ")
                     if back != plain {
                         takenBack += 1
-                        takenBackTSV += "\(w)\t\(k)\t\(backKeys)\t\(String(String.UnicodeScalarView(back)))\t"
+                        takenBackTSV +=
+                            "\(w)\t\(k)\t\(backKeys)\t\(String(String.UnicodeScalarView(back)))\t"
                             + "\(String(String.UnicodeScalarView(plain)))\n"
                     }
                 }
@@ -552,22 +684,34 @@ struct DictionarySweepTests {
                     default: c.other += 1
                     }
                     if marked { c.marked += 1 }
-                    tsv += "\(w)\t\(k)\t\(keys)\t\(String(String.UnicodeScalarView(word)))\t\(kind)\t\(marked)\n"
+                    tsv +=
+                        "\(w)\t\(k)\t\(keys)\t\(String(String.UnicodeScalarView(word)))\t\(kind)\t\(marked)\n"
                 }
                 byK[min(k, 4)] = c
             }
         }
-        try tsv.write(to: outDir.appendingPathComponent("english-edit-paths.tsv"), atomically: true, encoding: .utf8)
-        try takenBackTSV.write(to: outDir.appendingPathComponent("english-taken-back.tsv"), atomically: true,
-                               encoding: .utf8)
-        var report = "\nENGLISH EDIT PATHS (Telex, IMK model): \(verbatimWords) words that Space leaves as typed; "
+        try tsv.write(
+            to: outDir.appendingPathComponent("english-edit-paths.tsv"), atomically: true,
+            encoding: .utf8)
+        try takenBackTSV.write(
+            to: outDir.appendingPathComponent("english-taken-back.tsv"), atomically: true,
+            encoding: .utf8)
+        var report =
+            "\nENGLISH EDIT PATHS (Telex, IMK model): \(verbatimWords) words that Space leaves as typed; "
             + "word␣, ⌫×k, the k − 1 deleted letters again, ␣\n"
-        report += row(["k", "paths", "not the word", "remembered copy", "new word", "other syllable", "other", "carry marks"])
+        report += row([
+            "k", "paths", "not the word", "remembered copy", "new word", "other syllable", "other",
+            "carry marks",
+        ])
         for k in byK.keys.sorted() {
             let c = byK[k]!
-            report += row([k == 4 ? "≥4" : "\(k)", "\(c.paths)", "\(c.wrong)", "\(c.copy)", "\(c.newWord)", "\(c.syllable)", "\(c.other)", "\(c.marked)"])
+            report += row([
+                k == 4 ? "≥4" : "\(k)", "\(c.paths)", "\(c.wrong)", "\(c.copy)", "\(c.newWord)",
+                "\(c.syllable)", "\(c.other)", "\(c.marked)",
+            ])
         }
-        report += "Same paths, for words the word end left as typed (D4), with the first retyped letter taken "
+        report +=
+            "Same paths, for words the word end left as typed (D4), with the first retyped letter taken "
             + "back at once (letter, ⌫), then the deleted letters, a, s, e, A, Return or nothing more: "
             + "\(takenBack) changed (english-taken-back.tsv)\n"
         return (report, byK.values.reduce(0) { $0 + $1.wrong - $1.copy }, takenBack)
@@ -577,7 +721,8 @@ struct DictionarySweepTests {
     /// against the same keys with that key taken back at once ("nhaamff␣⌫⌫f⌫f␣"): standard
     /// one-syllable entries, lower case, modifiers inline, tone key at the end, Telex and VNI.
     static func vietnameseTakenBackSweep() throws -> (report: String, broken: Int) {
-        var report = "\nVIETNAMESE DOUBLE-KEY FIX, KEY TAKEN BACK (IMK model): syllable keys, last key again, "
+        var report =
+            "\nVIETNAMESE DOUBLE-KEY FIX, KEY TAKEN BACK (IMK model): syllable keys, last key again, "
             + "␣⌫⌫, [last key, ⌫,] then the last key, a, Return or nothing, ␣\n"
         report += row(["config", "syllables", "changed"])
         var broken = 0
@@ -588,10 +733,13 @@ struct DictionarySweepTests {
             for list in vietnameseLists {
                 for e in try entries(list) {
                     guard let syllables = e.syllables, syllables.count == 1,
-                          SweepSpelling.violation(syllables[0]) == nil else { continue }
-                    let keys = String(String.UnicodeScalarView(
-                        SweepKeys.keys(syllables[0], .inlineToneEnd, config.options.inputMethod,
-                                       config.options.tonePlacement, .lower)))
+                        SweepSpelling.violation(syllables[0]) == nil
+                    else { continue }
+                    let keys = String(
+                        String.UnicodeScalarView(
+                            SweepKeys.keys(
+                                syllables[0], .inlineToneEnd, config.options.inputMethod,
+                                config.options.tonePlacement, .lower)))
                     guard let last = keys.last, seen.insert(keys).inserted else { continue }
                     func typed(_ keys: String) -> [Unicode.Scalar] {
                         var f = ImkField(config.options)
@@ -605,7 +753,8 @@ struct DictionarySweepTests {
                         let plain = typed(deletes + next + " ")
                         if back != plain {
                             changed += 1
-                            tsv += "\(config.name)\t\(backKeys)\t\(String(String.UnicodeScalarView(back)))\t"
+                            tsv +=
+                                "\(config.name)\t\(backKeys)\t\(String(String.UnicodeScalarView(back)))\t"
                                 + "\(String(String.UnicodeScalarView(plain)))\n"
                         }
                     }
@@ -614,8 +763,9 @@ struct DictionarySweepTests {
             report += row([config.name, "\(seen.count)", "\(changed)"])
             broken += changed
         }
-        try tsv.write(to: outDir.appendingPathComponent("vietnamese-taken-back.tsv"), atomically: true,
-                      encoding: .utf8)
+        try tsv.write(
+            to: outDir.appendingPathComponent("vietnamese-taken-back.tsv"), atomically: true,
+            encoding: .utf8)
         return (report, broken)
     }
 }

@@ -1,22 +1,32 @@
 import Foundation
-@testable import DauInputMethodCore
 import Testing
+
+@testable import DauInputMethodCore
 
 @Suite("Client ranges past the limit (D18: no overflow trap)")
 struct ClientRangeTests {
     let notFound = NSRange(location: NSNotFound, length: NSNotFound)
 
-    @Test("negative, huge and NSNotFound answers are no document access; the limit itself is usable")
+    @Test(
+        "negative, huge and NSNotFound answers are no document access; the limit itself is usable")
     func sanitized() {
         let limit = ClientRange.limit
-        #expect(ClientRange.sanitized(NSRange(location: 5, length: 0)) == NSRange(location: 5, length: 0))
-        #expect(ClientRange.sanitized(NSRange(location: limit, length: 0)) == NSRange(location: limit, length: 0))
-        #expect(ClientRange.sanitized(NSRange(location: limit - 3, length: 3)) == NSRange(location: limit - 3, length: 3))
-        for odd in [NSRange(location: limit, length: 1), NSRange(location: limit + 1, length: 0),
-                    NSRange(location: 5, length: Int.max - 1), NSRange(location: 5, length: Int.max - 3),
-                    NSRange(location: Int.max - 1, length: 0), NSRange(location: -1, length: 0),
-                    NSRange(location: 3, length: -1), NSRange(location: Int.min, length: Int.max),
-                    NSRange(location: NSNotFound, length: 0), NSRange(location: 0, length: NSNotFound)] {
+        #expect(
+            ClientRange.sanitized(NSRange(location: 5, length: 0))
+                == NSRange(location: 5, length: 0))
+        #expect(
+            ClientRange.sanitized(NSRange(location: limit, length: 0))
+                == NSRange(location: limit, length: 0))
+        #expect(
+            ClientRange.sanitized(NSRange(location: limit - 3, length: 3))
+                == NSRange(location: limit - 3, length: 3))
+        for odd in [
+            NSRange(location: limit, length: 1), NSRange(location: limit + 1, length: 0),
+            NSRange(location: 5, length: Int.max - 1), NSRange(location: 5, length: Int.max - 3),
+            NSRange(location: Int.max - 1, length: 0), NSRange(location: -1, length: 0),
+            NSRange(location: 3, length: -1), NSRange(location: Int.min, length: Int.max),
+            NSRange(location: NSNotFound, length: 0), NSRange(location: 0, length: NSNotFound),
+        ] {
             #expect(ClientRange.sanitized(odd) == notFound)
         }
     }
@@ -34,13 +44,20 @@ struct ClientRangeTests {
     @Test("plan: {5, Int.max-1} with deleteCount 2 is unsupported, not a trap")
     func hugeLength() {
         let t = CursorTracker()
-        #expect(t.plan(selection: NSRange(location: 5, length: Int.max - 1), deleteCount: 2) == .unsupported)
-        #expect(t.plan(selection: NSRange(location: 5, length: Int.max - 3), deleteCount: 1) == .unsupported)
-        #expect(t.plan(selection: NSRange(location: Int.max - 1, length: 0), deleteCount: 1) == .unsupported)
+        #expect(
+            t.plan(selection: NSRange(location: 5, length: Int.max - 1), deleteCount: 2)
+                == .unsupported)
+        #expect(
+            t.plan(selection: NSRange(location: 5, length: Int.max - 3), deleteCount: 1)
+                == .unsupported)
+        #expect(
+            t.plan(selection: NSRange(location: Int.max - 1, length: 0), deleteCount: 1)
+                == .unsupported)
         #expect(t.plan(selection: NSRange(location: -4, length: 0), deleteCount: 1) == .unsupported)
         // At the limit the arithmetic is still exact.
         let limit = ClientRange.limit
-        #expect(t.plan(selection: NSRange(location: limit, length: 0), deleteCount: 2)
+        #expect(
+            t.plan(selection: NSRange(location: limit, length: 0), deleteCount: 2)
                 == .replace(NSRange(location: limit - 2, length: 2)))
     }
 
@@ -68,7 +85,10 @@ struct ClientRangeTests {
     func pastLimit() {
         var t = CursorTracker()
         let limit = ClientRange.limit
-        guard case .replace(let range) = t.plan(selection: NSRange(location: limit, length: 0), deleteCount: 1) else {
+        guard
+            case .replace(let range) = t.plan(
+                selection: NSRange(location: limit, length: 0), deleteCount: 1)
+        else {
             Issue.record("expected a replacement at the limit")
             return
         }
@@ -84,7 +104,13 @@ struct ClientRangeTests {
         var t = CursorTracker()
         t.anchor(at: 3)
         t.typedAtCaret("a")
-        #expect(t.rebuild(Array("to".utf16), at: NSRange(location: Int.max - 1, length: 0), accept: { _ in true }) == nil)
-        #expect(t.rebuild(Array("to".utf16), at: NSRange(location: Int.min, length: 0), accept: { _ in true }) == nil)
+        #expect(
+            t.rebuild(
+                Array("to".utf16), at: NSRange(location: Int.max - 1, length: 0),
+                accept: { _ in true }) == nil)
+        #expect(
+            t.rebuild(
+                Array("to".utf16), at: NSRange(location: Int.min, length: 0), accept: { _ in true })
+                == nil)
     }
 }

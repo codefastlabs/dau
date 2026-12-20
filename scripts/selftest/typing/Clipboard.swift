@@ -25,7 +25,8 @@ case ("save"?, 2):
         return types
     }
     do {
-        let data = try PropertyListSerialization.data(fromPropertyList: items, format: .binary, options: 0)
+        let data = try PropertyListSerialization.data(
+            fromPropertyList: items, format: .binary, options: 0)
         try data.write(to: URL(fileURLWithPath: arguments[1]), options: .atomic)
     } catch {
         fail("cannot save the clipboard: \(error)")
@@ -34,16 +35,22 @@ case ("save"?, 2):
 case ("restore"?, 2):
     let url = URL(fileURLWithPath: arguments[1])
     guard let data = try? Data(contentsOf: url),
-          let items = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [[String: Data]] else {
+        let items = try? PropertyListSerialization.propertyList(from: data, format: nil)
+            as? [[String: Data]]
+    else {
         fail("cannot read \(arguments[1])")
     }
     pasteboard.clearContents()
     let restored: [NSPasteboardItem] = items.map { types in
         let item = NSPasteboardItem()
-        for (type, value) in types { item.setData(value, forType: NSPasteboard.PasteboardType(type)) }
+        for (type, value) in types {
+            item.setData(value, forType: NSPasteboard.PasteboardType(type))
+        }
         return item
     }
-    if !restored.isEmpty, !pasteboard.writeObjects(restored) { fail("cannot restore the clipboard") }
+    if !restored.isEmpty, !pasteboard.writeObjects(restored) {
+        fail("cannot restore the clipboard")
+    }
     try? FileManager.default.removeItem(at: url)
 
 case ("text"?, 1):

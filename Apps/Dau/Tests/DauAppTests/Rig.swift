@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import Dau
 
 @MainActor
@@ -12,25 +13,33 @@ struct Rig {
     let caches = FakeCaches()
     let installer: SystemInputMethodInstaller
 
-    init(installed: InputMethodBundleInfo? = nil, sources: [FakeTextInputSources.Source] = [],
-         removedByUserAfterPauses: Int? = nil) {
+    init(
+        installed: InputMethodBundleInfo? = nil, sources: [FakeTextInputSources.Source] = [],
+        removedByUserAfterPauses: Int? = nil
+    ) {
         files.installed = installed
         tis.all = sources + [FakeTextInputSources.us]
-        let counter = Counter(), keyboardOpened = Counter(), pauses = Counter()
+        let counter = Counter()
+        let keyboardOpened = Counter()
+        let pauses = Counter()
         self.counter = counter
         self.keyboardOpened = keyboardOpened
         self.pauses = pauses
         let tis = self.tis
-        installer = SystemInputMethodInstaller(files: files, owner: owner, sources: tis, processes: processes,
-                                               settings: settings, caches: caches,
-                                               deleteSharedData: { counter.value += 1; return true },
-                                               openInputSources: { keyboardOpened.value += 1 },
-                                               // Yields, so a loop that waits can be cancelled.
-                                               pause: { _ in
-                                                   pauses.value += 1
-                                                   if pauses.value == removedByUserAfterPauses { tis.userRemovesDau() }
-                                                   await Task.yield()
-                                               })
+        installer = SystemInputMethodInstaller(
+            files: files, owner: owner, sources: tis, processes: processes,
+            settings: settings, caches: caches,
+            deleteSharedData: {
+                counter.value += 1
+                return true
+            },
+            openInputSources: { keyboardOpened.value += 1 },
+            // Yields, so a loop that waits can be cancelled.
+            pause: { _ in
+                pauses.value += 1
+                if pauses.value == removedByUserAfterPauses { tis.userRemovesDau() }
+                await Task.yield()
+            })
     }
 
     let counter: Counter

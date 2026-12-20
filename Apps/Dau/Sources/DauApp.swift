@@ -1,6 +1,6 @@
 import AppKit
-import SwiftUI
 import DauShared
+import SwiftUI
 
 /// Host app: the Settings window, the onboarding window and, on the official build only,
 /// Sparkle's updater (D7). The entry point is main.swift.
@@ -21,9 +21,10 @@ struct DauApp: App {
         // "Report a Problem…" fills in the app used right before Dấu (`ReportDraft`).
         PreviousAppTracker.shared.start()
         #if DEBUG
-        _updates = State(initialValue: DebugCapture.updatesModel ?? SparkleUpdater.startIfConfigured())
+            _updates = State(
+                initialValue: DebugCapture.updatesModel ?? SparkleUpdater.startIfConfigured())
         #else
-        _updates = State(initialValue: SparkleUpdater.startIfConfigured())
+            _updates = State(initialValue: SparkleUpdater.startIfConfigured())
         #endif
         let installer = SystemInputMethodInstaller.standard()
         let (flow, opens) = DauApp.makeOnboarding(installer)
@@ -31,7 +32,7 @@ struct DauApp: App {
         let actions = InputMethodActions(installer: installer)
         _actions = State(initialValue: actions)
         #if DEBUG
-        DebugCapture.actions = actions
+            DebugCapture.actions = actions
         #endif
         opensOnboarding = opens
         DauApp.reconcileAtLaunch(actions)
@@ -41,10 +42,16 @@ struct DauApp: App {
     @MainActor
     private static func checkInstalled(_ actions: InputMethodActions) {
         #if DEBUG
-        if DebugCapture.tampered { actions.forceTampered(); return }
-        // Captures run a re-signed copy: its team does not match the installed one.
-        if DebugCapture.onboardingDirectory != nil || DebugCapture.uninstallDirectory != nil
-            || DebugCapture.reportDirectory != nil || DebugCapture.updatesDirectory != nil { return }
+            if DebugCapture.tampered {
+                actions.forceTampered()
+                return
+            }
+            // Captures run a re-signed copy: its team does not match the installed one.
+            if DebugCapture.onboardingDirectory != nil || DebugCapture.uninstallDirectory != nil
+                || DebugCapture.reportDirectory != nil || DebugCapture.updatesDirectory != nil
+            {
+                return
+            }
         #endif
         // After the launch: the check validates the whole installed bundle.
         Task { @MainActor in actions.checkInstalled() }
@@ -55,10 +62,13 @@ struct DauApp: App {
     @MainActor
     private static func reconcileAtLaunch(_ actions: InputMethodActions) {
         #if DEBUG
-        // Window captures and debug commands never touch the installed input method.
-        if DebugCapture.onboardingDirectory != nil || DebugCapture.uninstallDirectory != nil
-            || DebugCapture.reportDirectory != nil || DebugCapture.updatesDirectory != nil
-            || DebugCapture.settingsWindowOnly || DebugCapture.tampered { return }
+            // Window captures and debug commands never touch the installed input method.
+            if DebugCapture.onboardingDirectory != nil || DebugCapture.uninstallDirectory != nil
+                || DebugCapture.reportDirectory != nil || DebugCapture.updatesDirectory != nil
+                || DebugCapture.settingsWindowOnly || DebugCapture.tampered
+            {
+                return
+            }
         #endif
         actions.startLaunchReconcile()
     }
@@ -66,38 +76,46 @@ struct DauApp: App {
     /// "Typing", or "Updates & Support" for the captures that show that page.
     private static var initialSection: SettingsSection {
         #if DEBUG
-        if DebugCapture.reportDirectory != nil || DebugCapture.updatesDirectory != nil { return .updates }
+            if DebugCapture.reportDirectory != nil || DebugCapture.updatesDirectory != nil {
+                return .updates
+            }
         #endif
         return .typing
     }
 
     /// The onboarding flow on the real services, and whether it opens at launch.
     @MainActor
-    private static func makeOnboarding(_ installer: InputMethodInstaller) -> (OnboardingFlow, Bool) {
+    private static func makeOnboarding(_ installer: InputMethodInstaller) -> (OnboardingFlow, Bool)
+    {
         var flow = OnboardingFlow(detector: WorkspaceInputMethodDetector(), installer: installer)
         var opens = LaunchRouter.opensOnboarding(installer.status())
         #if DEBUG
-        if DebugCapture.uninstallDirectory != nil || DebugCapture.reportDirectory != nil
-            || DebugCapture.updatesDirectory != nil
-            || DebugCapture.settingsWindowOnly { opens = false }
-        if let step = DebugCapture.onboardingStep {
-            flow.forcedStartStep = step
-            opens = true
-        }
-        if DebugCapture.onboardingDirectory != nil {
-            // Fixed services, so every step has content.
-            let detector = FakeInputMethodDetector([FakeInputMethodDetector.running("OpenKey", bundleID: "com.tuyenmai.openkey")])
-            let fake = FakeInputMethodInstaller(.installed(version: nil))
-            DebugCapture.onboardingDetector = detector
-            DebugCapture.onboardingInstaller = fake
-            flow = OnboardingFlow(
-                detector: detector,
-                installer: fake,
-                shortcut: { DebugCapture.shortcutNow ?? InputSourceShortcut.read() },
-                openKeyboardSettings: {})
-            opens = true
-        }
-        DebugCapture.onboardingFlow = flow
+            if DebugCapture.uninstallDirectory != nil || DebugCapture.reportDirectory != nil
+                || DebugCapture.updatesDirectory != nil
+                || DebugCapture.settingsWindowOnly
+            {
+                opens = false
+            }
+            if let step = DebugCapture.onboardingStep {
+                flow.forcedStartStep = step
+                opens = true
+            }
+            if DebugCapture.onboardingDirectory != nil {
+                // Fixed services, so every step has content.
+                let detector = FakeInputMethodDetector([
+                    FakeInputMethodDetector.running("OpenKey", bundleID: "com.tuyenmai.openkey")
+                ])
+                let fake = FakeInputMethodInstaller(.installed(version: nil))
+                DebugCapture.onboardingDetector = detector
+                DebugCapture.onboardingInstaller = fake
+                flow = OnboardingFlow(
+                    detector: detector,
+                    installer: fake,
+                    shortcut: { DebugCapture.shortcutNow ?? InputSourceShortcut.read() },
+                    openKeyboardSettings: {})
+                opens = true
+            }
+            DebugCapture.onboardingFlow = flow
         #endif
         return (flow, opens)
     }
@@ -110,11 +128,14 @@ struct DauApp: App {
                 .environment(\.inputMethodActions, actions)
                 .environment(\.updates, updates)
                 #if DEBUG
-                .environment(\.layoutProbe, DebugCapture.probe)
+                    .environment(\.layoutProbe, DebugCapture.probe)
                 #endif
                 .modifier(LaunchRouting(opens: opensOnboarding))
                 // Any process of the user can replace the installed input method.
-                .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+                .onReceive(
+                    NotificationCenter.default.publisher(
+                        for: NSApplication.didBecomeActiveNotification)
+                ) { _ in
                     DauApp.checkInstalled(actions)
                 }
         }
@@ -134,7 +155,7 @@ struct DauApp: App {
                 .environment(model)
                 .environment(\.inputMethodActions, actions)
                 #if DEBUG
-                .environment(\.layoutProbe, DebugCapture.probe)
+                    .environment(\.layoutProbe, DebugCapture.probe)
                 #endif
         }
         // The mockup has no title text; the title stays set for the Window menu.
@@ -181,11 +202,11 @@ struct SettingsCommands: Commands {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         #if DEBUG
-        DebugCapture.applyAppearanceOverride()
-        DebugCapture.startOnboarding()
-        DebugCapture.startUninstall()
-        DebugCapture.startReport()
-        DebugCapture.startUpdates()
+            DebugCapture.applyAppearanceOverride()
+            DebugCapture.startOnboarding()
+            DebugCapture.startUninstall()
+            DebugCapture.startReport()
+            DebugCapture.startUpdates()
         #endif
     }
 

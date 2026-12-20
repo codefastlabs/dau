@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import DauShared
 
 @Suite("CompatibilityList")
@@ -17,16 +18,20 @@ struct CompatibilityListTests {
 
     @Test("decodes entries and keeps list order")
     func decodes() {
-        let list = Self.list("""
-        {"version": 3, "apps": [
-          {"name": "A", "bundleIDs": ["a.one", "a.two"], "suggestUnderline": true, "note": "n"},
-          {"bundleIDs": ["b"], "suggestUnderline": false},
-          {"bundleIDs": ["c"], "suggestUnderline": true}
-        ]}
-        """)
+        let list = Self.list(
+            """
+            {"version": 3, "apps": [
+              {"name": "A", "bundleIDs": ["a.one", "a.two"], "suggestUnderline": true, "note": "n"},
+              {"bundleIDs": ["b"], "suggestUnderline": false},
+              {"bundleIDs": ["c"], "suggestUnderline": true}
+            ]}
+            """)
         #expect(list.version == 3)
         #expect(list.apps.count == 3)
-        #expect(list.apps[0] == .init(bundleIDs: ["a.one", "a.two"], name: "A", suggestUnderline: true, note: "n"))
+        #expect(
+            list.apps[0]
+                == .init(
+                    bundleIDs: ["a.one", "a.two"], name: "A", suggestUnderline: true, note: "n"))
         #expect(list.suggestedBundleIDs == ["a.one", "a.two", "c"])
         #expect(list.suggestion(for: "a.two")?.name == "A")
         #expect(list.suggestion(for: "b") == nil)
@@ -34,16 +39,17 @@ struct CompatibilityListTests {
 
     @Test("malformed entries are dropped, unknown keys ignored (D18)")
     func lenient() {
-        let list = Self.list("""
-        {"version": "x", "future": {"k": 1}, "apps": [
-          {"bundleIDs": []},
-          {"name": "no ids", "suggestUnderline": true},
-          {"bundleIDs": "not an array"},
-          42,
-          {"bundleIDs": ["", "  ", 7, "ok", "ok"], "suggestUnderline": "yes", "extra": true},
-          {"bundleIDs": ["good"], "suggestUnderline": true}
-        ]}
-        """)
+        let list = Self.list(
+            """
+            {"version": "x", "future": {"k": 1}, "apps": [
+              {"bundleIDs": []},
+              {"name": "no ids", "suggestUnderline": true},
+              {"bundleIDs": "not an array"},
+              42,
+              {"bundleIDs": ["", "  ", 7, "ok", "ok"], "suggestUnderline": "yes", "extra": true},
+              {"bundleIDs": ["good"], "suggestUnderline": true}
+            ]}
+            """)
         #expect(list.version == 0)
         #expect(list.apps.map(\.bundleIDs) == [["ok"], ["good"]])
         // A flag of the wrong type falls back to "no suggestion".
@@ -56,12 +62,14 @@ struct CompatibilityListTests {
         #expect(Self.list("[]") == .empty)
         #expect(Self.list("{}") == .empty)
         #expect(CompatibilityList.load(from: nil) == .empty)
-        #expect(CompatibilityList.load(from: URL(fileURLWithPath: "/nonexistent/list.json")) == .empty)
+        #expect(
+            CompatibilityList.load(from: URL(fileURLWithPath: "/nonexistent/list.json")) == .empty)
     }
 
     @Test("round-trips through JSON")
     func roundTrip() throws {
-        let list = CompatibilityList(version: 2, apps: [.init(bundleIDs: ["x"], name: "X", note: "n")])
+        let list = CompatibilityList(
+            version: 2, apps: [.init(bundleIDs: ["x"], name: "X", note: "n")])
         let data = try JSONEncoder().encode(list)
         #expect(CompatibilityList.decode(data) == list)
     }
@@ -79,12 +87,15 @@ struct CompatibilityListTests {
         #expect(ids == ["com.mitchellh.ghostty", "com.apple.Terminal"])
         #expect(list.suggestion(for: "com.mitchellh.ghostty")?.name == "Ghostty")
         #expect(list.suggestion(for: "com.apple.Terminal")?.name == "Terminal")
-        for id in ["com.brave.Browser", "company.thebrowser.Browser", "com.vng.zalo",
-                   "com.hnc.Discord", "com.tinyspeck.slackmacgap", "notion.id", "md.obsidian",
-                   "com.figma.Desktop", "com.google.Chrome", "com.microsoft.edgemac",
-                   "org.mozilla.firefox", "com.microsoft.VSCode", "com.todesktop.230313mzl4w4u92"] {
+        for id in [
+            "com.brave.Browser", "company.thebrowser.Browser", "com.vng.zalo",
+            "com.hnc.Discord", "com.tinyspeck.slackmacgap", "notion.id", "md.obsidian",
+            "com.figma.Desktop", "com.google.Chrome", "com.microsoft.edgemac",
+            "org.mozilla.firefox", "com.microsoft.VSCode", "com.todesktop.230313mzl4w4u92",
+        ] {
             #expect(list.suggestion(for: id) == nil, "\(id)")
-            #expect(list.apps.contains { $0.bundleIDs.contains(id) && !$0.suggestUnderline }, "\(id)")
+            #expect(
+                list.apps.contains { $0.bundleIDs.contains(id) && !$0.suggestUnderline }, "\(id)")
         }
         #expect(Set(ids).count == ids.count)
         #expect(list.apps.allSatisfy { $0.name?.isEmpty == false })

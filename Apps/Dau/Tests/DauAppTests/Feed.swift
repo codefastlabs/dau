@@ -1,7 +1,8 @@
 import AppKit
+import DauShared
 import SwiftUI
 import Testing
-import DauShared
+
 @testable import Dau
 
 /// Appcasts as `SUAppcast.items.map(\.channel)`.

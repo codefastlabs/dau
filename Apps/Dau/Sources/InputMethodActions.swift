@@ -28,8 +28,8 @@ final class InputMethodActions {
     /// Captures fix `dauIsSelected`.
     @ObservationIgnored private var selectionPinned = false
     #if DEBUG
-    /// Captures fix `installedTampered` (`forceTampered`).
-    @ObservationIgnored private var tamperedPinned = false
+        /// Captures fix `installedTampered` (`forceTampered`).
+        @ObservationIgnored private var tamperedPinned = false
     #endif
 
     /// The installed input method is not genuine (`InputMethodInstaller.installedIsGenuine`).
@@ -54,11 +54,13 @@ final class InputMethodActions {
     @ObservationIgnored private var bannerAttempt = 0
     @ObservationIgnored private var launchReconcile: Task<Void, Never>?
 
-    init(installer: InputMethodInstaller,
-         openKeyboardSettings: @escaping () -> Void = SystemSettings.openKeyboard,
-         openInputSources: @escaping () -> Void = SystemSettings.openInputSources,
-         shortcut: @escaping () -> InputSourceShortcut.Reading = InputSourceShortcut.read,
-         englishLayout: @escaping () -> String? = InputSourceStatus.englishLayoutName) {
+    init(
+        installer: InputMethodInstaller,
+        openKeyboardSettings: @escaping () -> Void = SystemSettings.openKeyboard,
+        openInputSources: @escaping () -> Void = SystemSettings.openInputSources,
+        shortcut: @escaping () -> InputSourceShortcut.Reading = InputSourceShortcut.read,
+        englishLayout: @escaping () -> String? = InputSourceStatus.englishLayoutName
+    ) {
         self.installer = installer
         self.openKeyboardSettings = openKeyboardSettings
         self.inputSourcesOpener = openInputSources
@@ -92,7 +94,7 @@ final class InputMethodActions {
         let task = Task { @MainActor in try await installer.enable() }
         bannerTask = task
         let result = await task.result
-        guard mine == bannerAttempt else { return false }   // replaced by a newer run
+        guard mine == bannerAttempt else { return false }  // replaced by a newer run
         bannerTask = nil
         switch result {
         case .success(.enabled):
@@ -109,7 +111,8 @@ final class InputMethodActions {
             installedTampered = true
             banner = .idle
         case .failure(let error):
-            installLogger.error("event=banner-enable-failed \(LoggedError.words(error), privacy: .public)")
+            installLogger.error(
+                "event=banner-enable-failed \(LoggedError.words(error), privacy: .public)")
             banner = .failed
         }
         return false
@@ -128,9 +131,12 @@ final class InputMethodActions {
         launchReconcile = Task { @MainActor [weak self] in
             do {
                 let outcome = try await installer.reconcile()
-                installLogger.notice("event=launch-reconcile outcome=\(String(describing: outcome), privacy: .public)")
+                installLogger.notice(
+                    "event=launch-reconcile outcome=\(String(describing: outcome), privacy: .public)"
+                )
             } catch {
-                installLogger.error("event=launch-reconcile-failed \(LoggedError.words(error), privacy: .public)")
+                installLogger.error(
+                    "event=launch-reconcile-failed \(LoggedError.words(error), privacy: .public)")
             }
             self?.checkInstalled()
         }
@@ -146,7 +152,7 @@ final class InputMethodActions {
     func checkInstalled() {
         installedChecks += 1
         #if DEBUG
-        if tamperedPinned { return }
+            if tamperedPinned { return }
         #endif
         guard reinstall != .working else { return }
         guard installer.isOwnerCopy else {
@@ -162,15 +168,16 @@ final class InputMethodActions {
     func reinstallInputMethod() async {
         guard reinstall != .working, installer.isOwnerCopy else { return }
         #if DEBUG
-        // Captures never touch the real copy.
-        if tamperedPinned { return }
+            // Captures never touch the real copy.
+            if tamperedPinned { return }
         #endif
         reinstall = .working
         do {
             try await installer.install()
             reinstall = .idle
         } catch {
-            installLogger.error("event=reinstall-failed \(LoggedError.words(error), privacy: .public)")
+            installLogger.error(
+                "event=reinstall-failed \(LoggedError.words(error), privacy: .public)")
             reinstall = .failed
         }
         installedTampered = !installer.installedIsGenuine()
@@ -179,17 +186,17 @@ final class InputMethodActions {
     }
 
     #if DEBUG
-    /// Captures (`--tampered`): shows the banner and keeps it, whatever is installed.
-    func forceTampered() {
-        tamperedPinned = true
-        installedTampered = true
-    }
-    /// Captures (`--capture-uninstall`): shows or hides the uninstall sheet, running nothing.
-    func showUninstallSheetForCapture(_ shown: Bool, dauIsSelected: Bool = false) {
-        selectionPinned = shown
-        isShowingUninstallSheet = shown
-        self.dauIsSelected = dauIsSelected
-    }
+        /// Captures (`--tampered`): shows the banner and keeps it, whatever is installed.
+        func forceTampered() {
+            tamperedPinned = true
+            installedTampered = true
+        }
+        /// Captures (`--capture-uninstall`): shows or hides the uninstall sheet, running nothing.
+        func showUninstallSheetForCapture(_ shown: Bool, dauIsSelected: Bool = false) {
+            selectionPinned = shown
+            isShowingUninstallSheet = shown
+            self.dauIsSelected = dauIsSelected
+        }
     #endif
 
     /// Drops the "not enabled" guidance once Dấu is on, e.g. added by hand.
@@ -231,7 +238,8 @@ final class InputMethodActions {
             installLogger.notice("event=uninstall-app-trashed")
             return true
         } catch {
-            installLogger.error("event=uninstall-app-not-trashed \(LoggedError.words(error), privacy: .public)")
+            installLogger.error(
+                "event=uninstall-app-not-trashed \(LoggedError.words(error), privacy: .public)")
             return false
         }
     }
@@ -270,7 +278,8 @@ final class InputMethodActions {
             do {
                 // D16: not among the input sources, so nothing to wait for.
                 guard installer.isListedInInputSources() else {
-                    return .done(try await installer.finishUninstall(deleteSettings: deleteSettings))
+                    return .done(
+                        try await installer.finishUninstall(deleteSettings: deleteSettings))
                 }
                 try await installer.prepareUninstall()
                 self?.isShowingUninstallSheet = true
@@ -289,7 +298,8 @@ final class InputMethodActions {
             } catch is CancellationError {
                 return .cancelled
             } catch {
-                installLogger.error("event=uninstall-failed \(LoggedError.words(error), privacy: .public)")
+                installLogger.error(
+                    "event=uninstall-failed \(LoggedError.words(error), privacy: .public)")
                 return .failed
             }
         }
@@ -338,7 +348,10 @@ enum UninstallAlert {
         // Only the user can remove an input source, so the alert says what happens in order
         // (docs/internal/research/InputMethodInstall.md section 5.1).
         let ui = SystemUINames.system()
-        alert.informativeText = String(localized: "You’ll remove Dấu from \(ui.inputSources) in \(ui.systemSettings). Then the input method and the Dấu app are moved to \(ui.trash).")
+        alert.informativeText = String(
+            localized:
+                "You’ll remove Dấu from \(ui.inputSources) in \(ui.systemSettings). Then the input method and the Dấu app are moved to \(ui.trash)."
+        )
         let remove = alert.addButton(withTitle: String(localized: "Uninstall"))
         remove.hasDestructiveAction = true
         // Return must not remove Dấu: no default button; Esc cancels.
@@ -359,9 +372,10 @@ enum UninstallAlert {
         var lines: [String] = []
         if appMovedToTrash {
             alert.messageText = String(localized: "Dấu was removed")
-            lines.append(report.movedToTrash
-                ? String(localized: "Dấu’s input method and app were moved to \(ui.trash).")
-                : String(localized: "The Dấu app was moved to \(ui.trash)."))
+            lines.append(
+                report.movedToTrash
+                    ? String(localized: "Dấu’s input method and app were moved to \(ui.trash).")
+                    : String(localized: "The Dấu app was moved to \(ui.trash)."))
         } else {
             alert.messageText = String(localized: "Dấu’s input method was removed")
             if report.movedToTrash {
@@ -369,7 +383,11 @@ enum UninstallAlert {
             }
         }
         if report.stillEnabled {
-            lines.append(String(localized: "macOS still lists Dấu among the input sources; you can remove it in \(ui.inputSourcesPath)."))
+            lines.append(
+                String(
+                    localized:
+                        "macOS still lists Dấu among the input sources; you can remove it in \(ui.inputSourcesPath)."
+                ))
         }
         if report.dataDeleted {
             lines.append(String(localized: "Settings and app rules were deleted."))
@@ -377,7 +395,11 @@ enum UninstallAlert {
         if appMovedToTrash {
             alert.addButton(withTitle: String(localized: "Quit Dấu"))
         } else {
-            lines.append(String(localized: "Dấu couldn’t move the app itself, so drag Dấu to \(ui.trash) in the Finder window that opens."))
+            lines.append(
+                String(
+                    localized:
+                        "Dấu couldn’t move the app itself, so drag Dấu to \(ui.trash) in the Finder window that opens."
+                ))
             alert.addButton(withTitle: String(localized: "Show in Finder"))
         }
         alert.informativeText = lines.joined(separator: " ")
@@ -389,13 +411,18 @@ enum UninstallAlert {
         alert.alertStyle = .warning
         alert.messageText = String(localized: "Couldn’t Remove Dấu")
         let ui = SystemUINames.system()
-        alert.informativeText = String(localized: "You can remove “\(ui.dauInputSource)” in \(ui.inputSourcesPath), then try again.")
+        alert.informativeText = String(
+            localized:
+                "You can remove “\(ui.dauInputSource)” in \(ui.inputSourcesPath), then try again.")
         alert.addButton(withTitle: String(localized: "OK"))
         return alert
     }
 
     /// App-modal, not a sheet: macOS 26+ draws the mockup's centered alert only app-modal.
-    static func present(_ alert: NSAlert, in window: NSWindow?, then handler: @escaping @MainActor (NSApplication.ModalResponse) -> Void) {
+    static func present(
+        _ alert: NSAlert, in window: NSWindow?,
+        then handler: @escaping @MainActor (NSApplication.ModalResponse) -> Void
+    ) {
         window?.makeKeyAndOrderFront(nil)
         // After the button's action returns, so SwiftUI is not inside a modal loop.
         DispatchQueue.main.async {

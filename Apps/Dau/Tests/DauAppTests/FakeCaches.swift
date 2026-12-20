@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import Dau
 
 /// The per-app input source caches (D37): what the passes return, and what they were asked.
@@ -13,11 +14,13 @@ final class FakeCaches: InputSourceCaches {
     var order: Order?
 
     func clearAll() -> InputSourceCacheCounts {
-        log.append("clearCaches"); order?.log.append("clearCaches")
+        log.append("clearCaches")
+        order?.log.append("clearCaches")
         return cleared
     }
     func removeCaches(notMentioning marker: String) -> InputSourceCacheCounts {
-        log.append("checkCaches"); order?.log.append("checkCaches")
+        log.append("checkCaches")
+        order?.log.append("checkCaches")
         markers.append(marker)
         return checked
     }

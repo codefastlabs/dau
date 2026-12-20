@@ -9,7 +9,8 @@ import Observation
 @Observable
 final class OnboardingFlow {
     enum Step: Int, CaseIterable, Sendable {
-        case oldInputMethods = 1, enable, typing
+        case oldInputMethods = 1
+        case enable, typing
     }
 
     enum StepState: Equatable, Sendable {
@@ -77,7 +78,8 @@ final class OnboardingFlow {
     /// "Details" on the error screen (N5): the last error's description, else the signature
     /// check's.
     var errorDetail: String? {
-        failureDetail ?? (installedTampered ? InputMethodInstallerError.invalidSignature.detail : nil)
+        failureDetail
+            ?? (installedTampered ? InputMethodInstallerError.invalidSignature.detail : nil)
     }
     /// Set with `problem == .failed`.
     private var failureDetail: String?
@@ -98,12 +100,15 @@ final class OnboardingFlow {
     @ObservationIgnored private var enableTask: Task<EnableOutcome, Error>?
     @ObservationIgnored private var attempt = 0
 
-    init(detector: OldInputMethodDetector, installer: InputMethodInstaller,
-         shortcut: @escaping () -> InputSourceShortcut.Reading = InputSourceShortcut.read,
-         englishLayout: @escaping () -> String? = InputSourceStatus.englishLayoutName,
-         openKeyboardSettings: @escaping () -> Void = SystemSettings.openKeyboard,
-         openApplicationsFolder: @escaping @MainActor () -> Void = OwnerCopyGuide.openApplicationsFolder,
-         quit: @escaping @MainActor () -> Void = OwnerCopyGuide.quit) {
+    init(
+        detector: OldInputMethodDetector, installer: InputMethodInstaller,
+        shortcut: @escaping () -> InputSourceShortcut.Reading = InputSourceShortcut.read,
+        englishLayout: @escaping () -> String? = InputSourceStatus.englishLayoutName,
+        openKeyboardSettings: @escaping () -> Void = SystemSettings.openKeyboard,
+        openApplicationsFolder: @escaping @MainActor () -> Void = OwnerCopyGuide
+            .openApplicationsFolder,
+        quit: @escaping @MainActor () -> Void = OwnerCopyGuide.quit
+    ) {
         self.detector = detector
         self.installer = installer
         self.readShortcut = shortcut
@@ -157,7 +162,8 @@ final class OnboardingFlow {
     /// enabled or replaced; only `reinstall()` replaces it.
     func enable() async {
         guard step == .enable, !status.isEnabled, !needsMoveToApplications, !isReinstalling,
-              !installedTampered else { return }
+            !installedTampered
+        else { return }
         enableTask?.cancel()
         attempt += 1
         let mine = attempt
@@ -196,7 +202,8 @@ final class OnboardingFlow {
     /// so it runs `enable()` again.
     func reinstall() async {
         guard step == .enable, !isReinstalling, !status.isEnabled, !needsMoveToApplications,
-              installedTampered || problem == .failed else { return }
+            installedTampered || problem == .failed
+        else { return }
         guard installer.isOwnerCopy else {
             await enable()
             return
@@ -210,7 +217,8 @@ final class OnboardingFlow {
         } catch {
             problem = .failed
             failureDetail = Self.describe(error)
-            installLogger.error("event=onboarding-reinstall-failed \(LoggedError.words(error), privacy: .public)")
+            installLogger.error(
+                "event=onboarding-reinstall-failed \(LoggedError.words(error), privacy: .public)")
         }
         isReinstalling = false
         status = installer.status()
@@ -227,7 +235,8 @@ final class OnboardingFlow {
     nonisolated static func describe(_ error: Error) -> String {
         if let error = error as? InputMethodInstallerError { return error.detail }
         // A file operation's error text is in the system's language, not Dấu's; the log has it.
-        return String(localized: "Something went wrong while copying or registering the input method.")
+        return String(
+            localized: "Something went wrong while copying or registering the input method.")
     }
 
     /// "Open %@" on the "Couldn’t Turn On Dấu" screen (N4: only opens the pane).

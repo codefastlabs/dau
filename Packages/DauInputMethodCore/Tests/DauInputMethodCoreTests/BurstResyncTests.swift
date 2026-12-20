@@ -1,13 +1,16 @@
-import Foundation
 import DauEngine
 import DauShared
-@testable import DauInputMethodCore
+import Foundation
 import Testing
+
+@testable import DauInputMethodCore
 
 /// D11 "Dựng lại khi lệch" and "Từ đã hết hợp lệ" in a burst: the key re-syncs from the app's
 /// text when the word before the app's answer ends with every key Dấu typed at the caret since
 /// the app's previous answer; an answer from an older text does not show them and stands.
-@Suite("InPlaceComposer: re-sync in a burst from an answer that shows the keys since the last one (D11)")
+@Suite(
+    "InPlaceComposer: re-sync in a burst from an answer that shows the keys since the last one (D11)"
+)
 struct BurstResyncTests {
     /// The regression case `select-all`: ⌘A is a menu shortcut in AppKit apps, so the input
     /// method never sees it, and the engine still holds "đẹp" when the next word starts.
@@ -19,8 +22,9 @@ struct BurstResyncTests {
         return s
     }
 
-    @Test("⌘A unseen mid-word, then Chucs muwngf: the first word gets its mark at any pace",
-          arguments: [0.01, 0.03, 0.08])
+    @Test(
+        "⌘A unseen mid-word, then Chucs muwngf: the first word gets its mark at any pace",
+        arguments: [0.01, 0.03, 0.08])
     func selectAllUnseenThenWord(interval: TimeInterval) {
         var s = Self.afterUnseenSelectAll(interval: interval)
         s.type("Chucs muwngf ")
@@ -29,8 +33,9 @@ struct BurstResyncTests {
         #expect(s.overCalls == 0)
     }
 
-    @Test("⌘A unseen mid-word, then Banj: the locked word is read and re-synced at any pace",
-          arguments: [0.01, 0.03, 0.08])
+    @Test(
+        "⌘A unseen mid-word, then Banj: the locked word is read and re-synced at any pace",
+        arguments: [0.01, 0.03, 0.08])
     func selectAllUnseenThenLockedWord(interval: TimeInterval) {
         var s = Self.afterUnseenSelectAll(interval: interval)
         s.type("Banj ")
@@ -38,8 +43,9 @@ struct BurstResyncTests {
         #expect(s.overCalls == 0)
     }
 
-    @Test("⌘A unseen right after dd, then ems: the replacement re-syncs at any pace",
-          arguments: [0.01, 0.03, 0.08])
+    @Test(
+        "⌘A unseen right after dd, then ems: the replacement re-syncs at any pace",
+        arguments: [0.01, 0.03, 0.08])
     func selectAllUnseenThenValidWord(interval: TimeInterval) {
         var s = InPlaceSession()
         s.interval = interval
@@ -55,7 +61,8 @@ struct BurstResyncTests {
     @Test("an English word typed fast is not read again for the locked-word check")
     func englishWordInBurstAsksNothingMore() {
         var s = InPlaceSession()
-        s.type("Chaof ")  // classifies the field: no early probe (`probeFieldEarly`) answers mid-word
+        // classifies the field: no early probe (`probeFieldEarly`) answers mid-word
+        s.type("Chaof ")
         let reads = s.reads
         s.interval = 0.01
         s.type("windows ")
@@ -63,7 +70,9 @@ struct BurstResyncTests {
         #expect(s.reads == reads)
     }
 
-    @Test("an English word typed fast first after activation: the early field probe answers before its last letters, so the locked-word check reads once")
+    @Test(
+        "an English word typed fast first after activation: the early field probe answers before its last letters, so the locked-word check reads once"
+    )
     func englishWordInBurstAfterEarlyProbe() {
         var s = InPlaceSession()
         s.interval = 0.01

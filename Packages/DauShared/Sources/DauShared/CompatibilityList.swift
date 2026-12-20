@@ -18,8 +18,10 @@ public struct CompatibilityList: Sendable, Codable, Equatable {
         /// Maintainers' note, never shown (N5).
         public var note: String?
 
-        public init(bundleIDs: [String], name: String? = nil, suggestUnderline: Bool = true,
-                    note: String? = nil) {
+        public init(
+            bundleIDs: [String], name: String? = nil, suggestUnderline: Bool = true,
+            note: String? = nil
+        ) {
             self.bundleIDs = bundleIDs
             self.name = name
             self.suggestUnderline = suggestUnderline
@@ -32,7 +34,8 @@ public struct CompatibilityList: Sendable, Codable, Equatable {
 
         public init(from decoder: any Decoder) throws {
             let c = try decoder.container(keyedBy: CodingKeys.self)
-            let ids = ((try? c.decodeIfPresent([Lenient<String>].self, forKey: .bundleIDs)) ?? nil) ?? []
+            let ids =
+                ((try? c.decodeIfPresent([Lenient<String>].self, forKey: .bundleIDs)) ?? nil) ?? []
             var seen = Set<String>()
             let bundleIDs = ids.compactMap(\.value)
                 .map { $0.trimmingCharacters(in: .whitespaces) }
@@ -112,12 +115,15 @@ extension DauSettings {
     /// The rows of "Suggested" (D13): the installed suggested apps with no stored rule of any
     /// kind, each as the rule "Turn On Underline" would store. Nothing is stored until the
     /// user accepts it.
-    public func suggestions(from list: CompatibilityList,
-                            isInstalled: (String) -> Bool) -> [AppRule] {
+    public func suggestions(
+        from list: CompatibilityList,
+        isInstalled: (String) -> Bool
+    ) -> [AppRule] {
         list.suggestedBundleIDs.compactMap { id in
             guard rule(for: id) == nil, isInstalled(id) else { return nil }
-            return AppRule(bundleID: id, displayName: list.suggestion(for: id)?.name,
-                           underline: true, source: .suggested)
+            return AppRule(
+                bundleID: id, displayName: list.suggestion(for: id)?.name,
+                underline: true, source: .suggested)
         }
     }
 

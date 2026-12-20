@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import DauEngine
 
 // Research harness: compares four Backspace policies on every syllable the engine
@@ -75,7 +76,9 @@ private struct Field {
         let tone = e.word.tone
         let tracking = e.isComposing && !e.overflow
         dauBackspace()
-        guard tracking, tone != Tone.none, e.word.count > 0, e.word.hasVowel, !Field.isBareQu(e.word) else { return }
+        guard tracking, tone != Tone.none, e.word.count > 0, e.word.hasVowel,
+            !Field.isBareQu(e.word)
+        else { return }
         let shownCount = e.screen.count
         e.word.tone = tone
         e.lockedBySpelling = !e.isValid(e.word, .prefix)
@@ -115,7 +118,8 @@ private struct Field {
                 dauBackspace()
                 return
             }
-            let lastCharacterChanged = previousText.count == text.count && previousText.last != text.last
+            let lastCharacterChanged =
+                previousText.count == text.count && previousText.last != text.last
             if lastCharacterChanged {
                 dauBackspace()
                 history = []
@@ -137,7 +141,8 @@ private struct Field {
 
     /// Everything that decides what later keys do, for BFS deduplication.
     var stateKey: String {
-        var s = string + "|\(e.lockedByDouble)\(e.doubleLetters)\(e.lockedBySpelling)\(e.seedPending)"
+        var s =
+            string + "|\(e.lockedByDouble)\(e.doubleLetters)\(e.lockedBySpelling)\(e.seedPending)"
         for (_, t) in history { s += "|" + String(String.UnicodeScalarView(t)) }
         return s
     }
@@ -149,7 +154,9 @@ private func options(_ placement: EngineOptions.TonePlacement = .modern) -> Engi
     return o
 }
 
-private func run(_ keys: String, _ policy: Policy, _ placement: EngineOptions.TonePlacement = .modern) -> String {
+private func run(
+    _ keys: String, _ policy: Policy, _ placement: EngineOptions.TonePlacement = .modern
+) -> String {
     var f = Field(options(placement))
     f.type(keys, policy)
     return f.string
@@ -158,7 +165,11 @@ private func run(_ keys: String, _ policy: Policy, _ placement: EngineOptions.To
 private let toneKeys: [Unicode.Scalar] = ["s", "f", "r", "x", "j"]
 
 /// A syllable the engine accepts, with the shortest Telex keys found for it.
-private struct Syllable { let keys: String; let shown: String; let tone: UInt8 }
+private struct Syllable {
+    let keys: String
+    let shown: String
+    let tone: UInt8
+}
 
 /// Breadth-first over letter keys, so the first keys found for a display are the
 /// shortest. Keeps toneless prefixes the spelling check accepts, then adds each tone.
@@ -173,7 +184,9 @@ private func syllables() -> [Syllable] {
             for k in letters {
                 var e2 = e
                 _ = e2.handle(k)
-                guard e2.word.tone == Tone.none, !e2.lockedBySpelling, !e2.lockedByDouble, !e2.overflow else { continue }
+                guard e2.word.tone == Tone.none, !e2.lockedBySpelling, !e2.lockedByDouble,
+                    !e2.overflow
+                else { continue }
                 let shown = String(String.UnicodeScalarView(e2.shown))
                 guard seen.insert(shown).inserted else { continue }
                 let k2 = keys + String(k)
@@ -184,8 +197,11 @@ private func syllables() -> [Syllable] {
                         var e3 = e2
                         _ = e3.handle(t)
                         let s3 = String(String.UnicodeScalarView(e3.shown))
-                        if e3.word.tone != Tone.none, e3.isValid(e3.word, .full), seen.insert(s3).inserted {
-                            out.append(Syllable(keys: k2 + String(t), shown: s3, tone: e3.word.tone))
+                        if e3.word.tone != Tone.none, e3.isValid(e3.word, .full),
+                            seen.insert(s3).inserted
+                        {
+                            out.append(
+                                Syllable(keys: k2 + String(t), shown: s3, tone: e3.word.tone))
                         }
                     }
                 }
@@ -197,7 +213,9 @@ private func syllables() -> [Syllable] {
 }
 
 /// Fewest keys from `start` to `target`, over `alphabet`, at most `limit` keys.
-private func shortest(from start: Field, to target: String, alphabet: [Unicode.Scalar], policy: Policy, limit: Int) -> Int? {
+private func shortest(
+    from start: Field, to target: String, alphabet: [Unicode.Scalar], policy: Policy, limit: Int
+) -> Int? {
     if start.string == target { return 0 }
     var seen: Set<String> = [start.stateKey]
     var frontier = [start]
@@ -219,13 +237,16 @@ private func shortest(from start: Field, to target: String, alphabet: [Unicode.S
 
 private func stripTone(_ s: String) -> String {
     let marks: Set<UInt32> = [0x0300, 0x0301, 0x0303, 0x0309, 0x0323]
-    let d = s.decomposedStringWithCanonicalMapping.unicodeScalars.filter { !marks.contains($0.value) }
+    let d = s.decomposedStringWithCanonicalMapping.unicodeScalars.filter {
+        !marks.contains($0.value)
+    }
     return String(String.UnicodeScalarView(d)).precomposedStringWithCanonicalMapping
 }
 
 private func toneOf(_ s: String) -> UInt32? {
     let marks: Set<UInt32> = [0x0300, 0x0301, 0x0303, 0x0309, 0x0323]
-    return s.decomposedStringWithCanonicalMapping.unicodeScalars.first { marks.contains($0.value) }?.value
+    return s.decomposedStringWithCanonicalMapping.unicodeScalars.first { marks.contains($0.value) }?
+        .value
 }
 
 @Suite(.serialized)
@@ -268,7 +289,9 @@ struct BackspacePolicyProofTests {
         }
         if run("hoaf⌫", .dau, .classic) != "hò" { failures.append("dau classic hoaf⌫") }
         if run("hoafn⌫", .dau, .classic) != "hoà" { failures.append("dau classic hoafn⌫") }
-        if run("hoafn⌫", .keepTone, .classic) != "hòa" { failures.append("keepTone classic hoafn⌫") }
+        if run("hoafn⌫", .keepTone, .classic) != "hòa" {
+            failures.append("keepTone classic hoafn⌫")
+        }
         print("MODEL CHECK: \(failures.isEmpty ? "all match" : failures.joined(separator: "; "))")
         #expect(failures.isEmpty)
     }
@@ -284,12 +307,18 @@ struct BackspacePolicyProofTests {
         // first vowel key (D28), and the same word already in the app, where ⌫ goes to
         // the app.
         for policy in Policy.allCases {
-            var displays = 0, ambiguous = 0, continuationDiffers = 0
-            var example = "", continuationExample = ""
+            var displays = 0
+            var ambiguous = 0
+            var continuationDiffers = 0
+            var example = ""
+            var continuationExample = ""
             for s in toned {
                 let base = Array(s.keys.unicodeScalars.dropLast())
                 let t = s.keys.unicodeScalars.last!
-                guard let firstVowel = base.firstIndex(where: { "aeiouy".unicodeScalars.contains($0) }) else { continue }
+                guard
+                    let firstVowel = base.firstIndex(where: { "aeiouy".unicodeScalars.contains($0) }
+                    )
+                else { continue }
                 var histories: [Field] = []
                 for i in (firstVowel + 1)...base.count {
                     var keys = base
@@ -312,39 +341,63 @@ struct BackspacePolicyProofTests {
                 }
                 if results.count > 1 {
                     ambiguous += 1
-                    if example.isEmpty { example = "\(s.shown) ⌫ → \(results.sorted().joined(separator: " / "))" }
+                    if example.isEmpty {
+                        example = "\(s.shown) ⌫ → \(results.sorted().joined(separator: " / "))"
+                    }
                 } else {
                     var differs = false
                     for k in "asfrxjzeowdn".unicodeScalars {
                         var outs = Set<String>()
-                        for var f in afterStates { f.pressReadingBack(k); outs.insert(f.string) }
-                        if outs.count > 1 { differs = true; if continuationExample.isEmpty { continuationExample = "\(s.shown) ⌫ then \(k) → \(outs.sorted().joined(separator: " / "))" } }
+                        for var f in afterStates {
+                            f.pressReadingBack(k)
+                            outs.insert(f.string)
+                        }
+                        if outs.count > 1 {
+                            differs = true
+                            if continuationExample.isEmpty {
+                                continuationExample =
+                                    "\(s.shown) ⌫ then \(k) → \(outs.sorted().joined(separator: " / "))"
+                            }
+                        }
                     }
                     if differs { continuationDiffers += 1 }
                 }
             }
-            print("A \(policy): \(displays) displays with ≥2 histories; ⌫ result differs by history: \(ambiguous); same result but next key differs: \(continuationDiffers). \(example) \(continuationExample)")
+            print(
+                "A \(policy): \(displays) displays with ≥2 histories; ⌫ result differs by history: \(ambiguous); same result but next key differs: \(continuationDiffers). \(example) \(continuationExample)"
+            )
         }
 
         // B. Does the result of ⌫ depend on the tone-placement style (D15)?
         // C. When does ⌫ drop the tone although a vowel is left to carry it?
         for policy in Policy.allCases {
-            var styleDiffers = 0, droppedWithVowelLeft = 0, events = 0
+            var styleDiffers = 0
+            var droppedWithVowelLeft = 0
+            var events = 0
             var example = ""
             for s in toned {
-                var modern = Field(options(.modern)); modern.type(s.keys, policy)
-                var classic = Field(options(.classic)); classic.type(s.keys, policy)
-                modern.backspace(policy); classic.backspace(policy)
-                let m = modern.string, c = classic.string
+                var modern = Field(options(.modern))
+                modern.type(s.keys, policy)
+                var classic = Field(options(.classic))
+                classic.type(s.keys, policy)
+                modern.backspace(policy)
+                classic.backspace(policy)
+                let m = modern.string
+                let c = classic.string
                 events += 1
                 if (toneOf(m) != nil) != (toneOf(c) != nil) || stripTone(m) != stripTone(c) {
                     styleDiffers += 1
                     if example.isEmpty { example = "\(s.keys)⌫: modern \(m), classic \(c)" }
                 }
-                let vowelLeft = stripTone(m).unicodeScalars.contains { "aeiouyăâêôơư".unicodeScalars.contains($0) } && !(stripTone(m) == "qu")
+                let vowelLeft =
+                    stripTone(m).unicodeScalars.contains {
+                        "aeiouyăâêôơư".unicodeScalars.contains($0)
+                    } && !(stripTone(m) == "qu")
                 if vowelLeft && toneOf(m) == nil { droppedWithVowelLeft += 1 }
             }
-            print("B/C \(policy): \(events) toned syllables ⌫ once. Kept-or-dropped tone differs between modern and classic: \(styleDiffers). Tone dropped while a vowel is left (modern): \(droppedWithVowelLeft). \(example)")
+            print(
+                "B/C \(policy): \(events) toned syllables ⌫ once. Kept-or-dropped tone differs between modern and classic: \(styleDiffers). Tone dropped while a vowel is left (modern): \(droppedWithVowelLeft). \(example)"
+            )
         }
 
         // B2. Does ⌫ in the word being typed give what the app's own ⌫ gives on the same
@@ -352,9 +405,11 @@ struct BackspacePolicyProofTests {
         for placement in [EngineOptions.TonePlacement.modern, .classic] {
             var line = "B2 \(placement):"
             for policy in Policy.allCases {
-                var differs = 0, example = ""
+                var differs = 0
+                var example = ""
                 for s in toned {
-                    var f = Field(options(placement)); f.type(s.keys, policy)
+                    var f = Field(options(placement))
+                    f.type(s.keys, policy)
                     let native = String(String.UnicodeScalarView(f.text.dropLast()))
                     f.backspace(policy)
                     if f.string != native {
@@ -369,9 +424,12 @@ struct BackspacePolicyProofTests {
 
         // D. How many ⌫ erase a whole toned word (the "delete and retype" habit)?
         for policy in Policy.allCases {
-            var presses = 0, chars = 0, replaced = 0
+            var presses = 0
+            var chars = 0
+            var replaced = 0
             for s in toned {
-                var f = Field(options()); f.type(s.keys, policy)
+                var f = Field(options())
+                f.type(s.keys, policy)
                 chars += f.text.count
                 var n = 0
                 while !f.text.isEmpty && n < 20 {
@@ -382,12 +440,15 @@ struct BackspacePolicyProofTests {
                 }
                 presses += n
             }
-            print("D \(policy): ⌫ to erase \(toned.count) toned words: \(presses) presses for \(chars) characters; \(replaced) presses change more than the last character (Dấu must replace text, N3)")
+            print(
+                "D \(policy): ⌫ to erase \(toned.count) toned words: \(presses) presses for \(chars) characters; \(replaced) presses change more than the last character (Dấu must replace text, N3)"
+            )
         }
 
         // E. Share of syllables with a tone in everyday text: the 60 all-Vietnamese
         // sentences that open SimCorpus.
-        var syllableCount = 0, tonedCount = 0
+        var syllableCount = 0
+        var tonedCount = 0
         for sentence in SimCorpus.sentences.prefix(60) {
             for word in sentence.split(whereSeparator: { !$0.isLetter }) {
                 syllableCount += 1
@@ -402,7 +463,13 @@ struct BackspacePolicyProofTests {
         let all = syllables()
         let byShown = Dictionary(all.map { ($0.shown, $0) }, uniquingKeysWith: { a, _ in a })
 
-        struct Case { let intent: String; let typed: String; let target: Syllable; let toneOnLast: Bool; let habit: String }
+        struct Case {
+            let intent: String
+            let typed: String
+            let target: Syllable
+            let toneOnLast: Bool
+            let habit: String
+        }
         var cases: [Case] = []
         for s in all {
             let base = s.keys
@@ -413,7 +480,10 @@ struct BackspacePolicyProofTests {
                     let shown = run(typed, .dau)
                     guard toneOf(shown) != nil else { continue }
                     let last = shown.unicodeScalars.last.map { String($0) } ?? ""
-                    cases.append(Case(intent: "I1 stray tone", typed: typed, target: s, toneOnLast: toneOf(last) != nil, habit: "⌫"))
+                    cases.append(
+                        Case(
+                            intent: "I1 stray tone", typed: typed, target: s,
+                            toneOnLast: toneOf(last) != nil, habit: "⌫"))
                 }
             } else {
                 let bare = String(String.UnicodeScalarView(s.keys.unicodeScalars.dropLast()))
@@ -426,20 +496,37 @@ struct BackspacePolicyProofTests {
                     let shownWrong = run(typed, .dau)
                     guard toneOf(shownWrong) != nil, shownWrong != shown else { continue }
                     let lastWrong = shownWrong.unicodeScalars.last.map { String($0) } ?? ""
-                    cases.append(Case(intent: "I2 wrong tone", typed: typed, target: s, toneOnLast: toneOf(lastWrong) != nil, habit: "⌫" + String(s.keys.unicodeScalars.last!)))
+                    cases.append(
+                        Case(
+                            intent: "I2 wrong tone", typed: typed, target: s,
+                            toneOnLast: toneOf(lastWrong) != nil,
+                            habit: "⌫" + String(s.keys.unicodeScalars.last!)))
                 }
                 // I4: the tone key doubled ("cass" meant "cas").
-                cases.append(Case(intent: "I4 doubled tone", typed: s.keys + String(s.keys.unicodeScalars.last!), target: s, toneOnLast: onLast, habit: "⌫"))
+                cases.append(
+                    Case(
+                        intent: "I4 doubled tone",
+                        typed: s.keys + String(s.keys.unicodeScalars.last!), target: s,
+                        toneOnLast: onLast, habit: "⌫"))
                 // I3: a wrong last letter, then the tone ("hoaf" meant "hoef").
                 let bareKeys = Array(bare.unicodeScalars)
                 if let lastKey = bareKeys.last, "aeiouy".unicodeScalars.contains(lastKey) {
                     for v in "aeiouy".unicodeScalars where v != lastKey {
-                        var wrong = bareKeys; wrong[wrong.count - 1] = v
-                        let typed = String(String.UnicodeScalarView(wrong)) + String(s.keys.unicodeScalars.last!)
+                        var wrong = bareKeys
+                        wrong[wrong.count - 1] = v
+                        let typed =
+                            String(String.UnicodeScalarView(wrong))
+                            + String(s.keys.unicodeScalars.last!)
                         let shownWrong = run(typed, .dau)
-                        guard let w = byShown[shownWrong], w.tone != Tone.none, shownWrong != shown else { continue }
+                        guard let w = byShown[shownWrong], w.tone != Tone.none, shownWrong != shown
+                        else { continue }
                         let lastWrong = shownWrong.unicodeScalars.last.map { String($0) } ?? ""
-                        cases.append(Case(intent: "I3 wrong last vowel", typed: typed, target: s, toneOnLast: toneOf(lastWrong) != nil, habit: "⌫⌫" + String(lastKey) + String(s.keys.unicodeScalars.last!)))
+                        cases.append(
+                            Case(
+                                intent: "I3 wrong last vowel", typed: typed, target: s,
+                                toneOnLast: toneOf(lastWrong) != nil,
+                                habit: "⌫⌫" + String(lastKey) + String(s.keys.unicodeScalars.last!))
+                        )
                     }
                 }
             }
@@ -493,7 +580,19 @@ struct BackspacePolicyProofTests {
             return Array(set).sorted { $0.value < $1.value }
         }
 
-        struct Tally { var n = 0; var fixedByBackspace = 0; var costAfterBackspace = 0; var unreachedAfterBackspace = 0; var costNoZ = 0; var unreachedNoZ = 0; var best = 0; var bestUnreached = 0; var habitWorks = 0; var retypeWorks = 0; var retypeKeys = 0 }
+        struct Tally {
+            var n = 0
+            var fixedByBackspace = 0
+            var costAfterBackspace = 0
+            var unreachedAfterBackspace = 0
+            var costNoZ = 0
+            var unreachedNoZ = 0
+            var best = 0
+            var bestUnreached = 0
+            var habitWorks = 0
+            var retypeWorks = 0
+            var retypeKeys = 0
+        }
         var unreachedExamples = Set<String>()
         var retypeFailures: [String: [String]] = [:]
         var table: [String: Tally] = [:]
@@ -504,12 +603,18 @@ struct BackspacePolicyProofTests {
             for policy in Policy.allCases {
                 var f = Field(options())
                 f.type(c.typed, policy)
-                let bestAny = shortest(from: f, to: c.target.shown, alphabet: alphabetZ, policy: policy, limit: 6) 
+                let bestAny = shortest(
+                    from: f, to: c.target.shown, alphabet: alphabetZ, policy: policy, limit: 6)
                 var g = f
                 g.backspace(policy)
-                let afterZ = shortest(from: g, to: c.target.shown, alphabet: alphabetZ, policy: policy, limit: 6)
-                let afterNoZ = shortest(from: g, to: c.target.shown, alphabet: alphabetNoZ, policy: policy, limit: 6)
-                for key in ["\(c.intent) | all | \(policy)", "\(c.intent) | tone on last char: \(c.toneOnLast) | \(policy)"] {
+                let afterZ = shortest(
+                    from: g, to: c.target.shown, alphabet: alphabetZ, policy: policy, limit: 6)
+                let afterNoZ = shortest(
+                    from: g, to: c.target.shown, alphabet: alphabetNoZ, policy: policy, limit: 6)
+                for key in [
+                    "\(c.intent) | all | \(policy)",
+                    "\(c.intent) | tone on last char: \(c.toneOnLast) | \(policy)",
+                ] {
                     var t = table[key] ?? Tally()
                     t.n += 1
                     if let b = bestAny { t.best += b } else { t.bestUnreached += 1 }
@@ -519,24 +624,40 @@ struct BackspacePolicyProofTests {
                     let retyped = run(c.typed + retype, policy)
                     if retyped == c.target.shown {
                         t.retypeWorks += 1
-                    } else if key.contains("| all |"), retypeFailures["\(c.intent) \(policy)", default: []].count < 4 {
-                        retypeFailures["\(c.intent) \(policy)", default: []].append("\(c.typed)+\(retype) → \(retyped), want \(c.target.shown)")
+                    } else if key.contains("| all |"),
+                        retypeFailures["\(c.intent) \(policy)", default: []].count < 4
+                    {
+                        retypeFailures["\(c.intent) \(policy)", default: []].append(
+                            "\(c.typed)+\(retype) → \(retyped), want \(c.target.shown)")
                     }
-                    if let a = afterZ { t.costAfterBackspace += 1 + a } else { t.unreachedAfterBackspace += 1; unreachedExamples.insert("\(c.typed) → \(g.string) (\(policy))") }
+                    if let a = afterZ {
+                        t.costAfterBackspace += 1 + a
+                    } else {
+                        t.unreachedAfterBackspace += 1
+                        unreachedExamples.insert("\(c.typed) → \(g.string) (\(policy))")
+                    }
                     if let a = afterNoZ { t.costNoZ += 1 + a } else { t.unreachedNoZ += 1 }
                     table[key] = t
                 }
             }
         }
-        print("intent | subset | policy | n | ⌫ alone fixes | mean keys if first key is ⌫ (z allowed) | unreached | mean keys, no z | unreached no z | mean best keys, any first key | unreached | undo-habit keys reach target | retype-habit keys reach target | mean retype-habit keys")
+        print(
+            "intent | subset | policy | n | ⌫ alone fixes | mean keys if first key is ⌫ (z allowed) | unreached | mean keys, no z | unreached no z | mean best keys, any first key | unreached | undo-habit keys reach target | retype-habit keys reach target | mean retype-habit keys"
+        )
         for key in table.keys.sorted() {
             let t = table[key]!
             let reached = t.n - t.unreachedAfterBackspace
             let reachedNoZ = t.n - t.unreachedNoZ
-            func f(_ x: Int, _ d: Int) -> String { d == 0 ? "–" : String(format: "%.2f", Double(x) / Double(d)) }
-            print("\(key) | \(t.n) | \(t.fixedByBackspace) | \(f(t.costAfterBackspace, reached)) | \(t.unreachedAfterBackspace) | \(f(t.costNoZ, reachedNoZ)) | \(t.unreachedNoZ) | \(f(t.best, t.n - t.bestUnreached)) | \(t.bestUnreached) | \(t.habitWorks) | \(t.retypeWorks) | \(f(t.retypeKeys, t.n))")
+            func f(_ x: Int, _ d: Int) -> String {
+                d == 0 ? "–" : String(format: "%.2f", Double(x) / Double(d))
+            }
+            print(
+                "\(key) | \(t.n) | \(t.fixedByBackspace) | \(f(t.costAfterBackspace, reached)) | \(t.unreachedAfterBackspace) | \(f(t.costNoZ, reachedNoZ)) | \(t.unreachedNoZ) | \(f(t.best, t.n - t.bestUnreached)) | \(t.bestUnreached) | \(t.habitWorks) | \(t.retypeWorks) | \(f(t.retypeKeys, t.n))"
+            )
         }
-        for key in retypeFailures.keys.sorted() { print("RETYPE FAILS \(key): \(retypeFailures[key]!.joined(separator: "; "))") }
+        for key in retypeFailures.keys.sorted() {
+            print("RETYPE FAILS \(key): \(retypeFailures[key]!.joined(separator: "; "))")
+        }
         print("UNREACHED after ⌫: \(unreachedExamples.sorted().joined(separator: "; "))")
     }
 }

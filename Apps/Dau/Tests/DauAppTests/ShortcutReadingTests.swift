@@ -1,6 +1,7 @@
+import DauShared
 import Foundation
 import Testing
-import DauShared
+
 @testable import Dau
 
 @Suite("Input source shortcut reading (N5)")
@@ -12,16 +13,24 @@ struct ShortcutReadingTests {
     @Test("shortcut, none, unknown")
     func readings() {
         let control = InputSourceShortcut(keys: ["⌃", "Space"], globeKey: false)
-        #expect(InputSourceShortcut.reading(hotKeys: ["60": entry(true)], fnUsage: nil) == .shortcut(control))
-        #expect(InputSourceShortcut.reading(hotKeys: ["60": entry(false), "61": entry(false)], fnUsage: 2) == .none)
+        #expect(
+            InputSourceShortcut.reading(hotKeys: ["60": entry(true)], fnUsage: nil)
+                == .shortcut(control))
+        #expect(
+            InputSourceShortcut.reading(
+                hotKeys: ["60": entry(false), "61": entry(false)], fnUsage: 2) == .none)
         // The 🌐 key alone is a shortcut.
-        #expect(InputSourceShortcut.reading(hotKeys: ["60": entry(false), "61": entry(false)], fnUsage: 1)
+        #expect(
+            InputSourceShortcut.reading(
+                hotKeys: ["60": entry(false), "61": entry(false)], fnUsage: 1)
                 == .shortcut(InputSourceShortcut(keys: [], globeKey: true)))
         // Entries missing: the system default applies, which is not guessed.
         #expect(InputSourceShortcut.reading(hotKeys: [:], fnUsage: 2) == .unknown)
         #expect(InputSourceShortcut.reading(hotKeys: ["60": entry(false)], fnUsage: 2) == .unknown)
         // The 🌐 setting unknown: it may switch input sources.
-        #expect(InputSourceShortcut.reading(hotKeys: ["60": entry(false), "61": entry(false)], fnUsage: nil) == .unknown)
+        #expect(
+            InputSourceShortcut.reading(
+                hotKeys: ["60": entry(false), "61": entry(false)], fnUsage: nil) == .unknown)
         #expect(InputSourceShortcut.reading(hotKeys: nil, fnUsage: nil) == .unknown)
     }
 
@@ -29,7 +38,8 @@ struct ShortcutReadingTests {
     func inline() {
         #expect(InputSourceShortcut(keys: ["⌃", "Space"], globeKey: false).inlineText == "⌃Space")
         #expect(InputSourceShortcut(keys: [], globeKey: true).inlineText == "🌐")
-        #expect(InputSourceShortcut(keys: ["⌃", "Space"], globeKey: true).inlineText == "⌃Space or 🌐")
+        #expect(
+            InputSourceShortcut(keys: ["⌃", "Space"], globeKey: true).inlineText == "⌃Space or 🌐")
         #expect(String(format: Catalog.text("%@ or 🌐", "vi"), "⌃Space") == "⌃Space hoặc 🌐")
     }
 }

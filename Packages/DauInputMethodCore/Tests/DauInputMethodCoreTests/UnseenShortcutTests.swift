@@ -1,6 +1,7 @@
 import AppKit
-@testable import DauInputMethodCore
 import Testing
+
+@testable import DauInputMethodCore
 
 @Suite("UnseenShortcut: a ⌘ shortcut the app ran without the input method seeing the key (D11)")
 struct UnseenShortcutTests {

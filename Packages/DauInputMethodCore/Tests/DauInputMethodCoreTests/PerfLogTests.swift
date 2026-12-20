@@ -1,6 +1,7 @@
 import Foundation
-@testable import DauInputMethodCore
 import Testing
+
+@testable import DauInputMethodCore
 
 @Suite("PerfLog (per-key log switch, D8)")
 struct PerfLogTests {
@@ -10,8 +11,9 @@ struct PerfLogTests {
         let defaults = UserDefaults.standard
         let saved = defaults.volatileDomain(forName: UserDefaults.argumentDomain)
         defaults.removeVolatileDomain(forName: UserDefaults.argumentDomain)
-        defaults.setVolatileDomain(saved.merging([PerfLog.defaultsKey: value]) { $1 },
-                                   forName: UserDefaults.argumentDomain)
+        defaults.setVolatileDomain(
+            saved.merging([PerfLog.defaultsKey: value]) { $1 },
+            forName: UserDefaults.argumentDomain)
         defer {
             defaults.removeVolatileDomain(forName: UserDefaults.argumentDomain)
             defaults.setVolatileDomain(saved, forName: UserDefaults.argumentDomain)

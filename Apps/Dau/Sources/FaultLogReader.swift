@@ -60,7 +60,9 @@ struct FaultLogReader {
         // A coarse filter in the store; `FaultLogScan.isDau` decides.
         let predicate = NSPredicate(format: "subsystem BEGINSWITH %@", subsystemPrefix)
         var scan = FaultLogScan(subsystemPrefix: subsystemPrefix)
-        for case let log as OSLogEntryLog in try store.getEntries(at: store.position(date: date), matching: predicate) {
+        for case let log as OSLogEntryLog in try store.getEntries(
+            at: store.position(date: date), matching: predicate)
+        {
             if shouldStop() { throw CancellationError() }
             scan.add(FaultLogEntry(log))
         }
@@ -73,15 +75,16 @@ struct FaultLogReader {
     }
 }
 
-private extension FaultLogEntry {
-    init(_ log: OSLogEntryLog) {
-        self.init(date: log.date, level: Level(log.level), subsystem: log.subsystem,
-                  category: log.category, message: log.composedMessage)
+extension FaultLogEntry {
+    fileprivate init(_ log: OSLogEntryLog) {
+        self.init(
+            date: log.date, level: Level(log.level), subsystem: log.subsystem,
+            category: log.category, message: log.composedMessage)
     }
 }
 
-private extension FaultLogEntry.Level {
-    init(_ level: OSLogEntryLog.Level) {
+extension FaultLogEntry.Level {
+    fileprivate init(_ level: OSLogEntryLog.Level) {
         switch level {
         case .debug: self = .debug
         case .info: self = .info

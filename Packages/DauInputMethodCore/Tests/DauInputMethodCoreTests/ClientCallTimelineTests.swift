@@ -1,13 +1,16 @@
 import Foundation
-@testable import DauInputMethodCore
 import Testing
+
+@testable import DauInputMethodCore
 
 @Suite("ClientCallTimeline")
 struct ClientCallTimelineTests {
     @Test("keeps the first eight calls, counts the rest, and the last duration of each kind")
     func overflow() {
         var t = ClientCallTimeline()
-        for i in 0..<10 { t.record(.selectedRange, startNs: UInt64(i * 100), endNs: UInt64(i * 100 + i)) }
+        for i in 0..<10 {
+            t.record(.selectedRange, startNs: UInt64(i * 100), endNs: UInt64(i * 100 + i))
+        }
         t.record(.insertText, startNs: 5_000, endNs: 5_040)
         #expect(t.count == ClientCallTimeline.capacity)
         #expect(t.overflow == 3)

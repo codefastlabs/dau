@@ -1,6 +1,7 @@
+import DauShared
 import Foundation
 import Testing
-import DauShared
+
 @testable import Dau
 
 @MainActor
@@ -14,5 +15,7 @@ final class FakeUpdater: UpdaterBackend {
     var channelResets = 0
     func checkForUpdates() { checks += 1 }
     func allowedChannelsChanged() { channelResets += 1 }
-    func observeChanges(_ changed: @escaping @MainActor @Sendable () -> Void) { self.changed = changed }
+    func observeChanges(_ changed: @escaping @MainActor @Sendable () -> Void) {
+        self.changed = changed
+    }
 }

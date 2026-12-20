@@ -1,6 +1,7 @@
 import DauShared
-@testable import DauInputMethodCore
 import Testing
+
+@testable import DauInputMethodCore
 
 @Suite("ClientActivation (activation work on the first key when IMK sends no activateServer)")
 struct ClientActivationTests {
@@ -32,9 +33,13 @@ struct ClientActivationTests {
 
     private static let underlinedApp = "com.example.underlined"
 
-    private static let settings = DauSettings(appRules: [AppRule(bundleID: underlinedApp, underline: true)])
+    private static let settings = DauSettings(appRules: [
+        AppRule(bundleID: underlinedApp, underline: true)
+    ])
 
-    private func activate(_ activation: inout ClientActivation, client: FakeClient, frontmost: FakeFrontmost) {
+    private func activate(
+        _ activation: inout ClientActivation, client: FakeClient, frontmost: FakeFrontmost
+    ) {
         activation.activate(clientBundleID: client.bundleIdentifier, frontmost: frontmost.lookup)
     }
 
@@ -48,21 +53,24 @@ struct ClientActivationTests {
         var activation = ClientActivation()
         let client = FakeClient(bundleID: Self.underlinedApp)
         let frontmost = FakeFrontmost(bundleID: "com.example.other")
-        #expect(!UnderlineMode.isOn(settings: Self.settings, bundleID: activation.app, debugForced: []))
+        #expect(
+            !UnderlineMode.isOn(settings: Self.settings, bundleID: activation.app, debugForced: []))
 
         activate(&activation, client: client, frontmost: frontmost)
 
         #expect(activation.app == Self.underlinedApp)
         #expect(activation.appSource == .client)
-        #expect(UnderlineMode.isOn(settings: Self.settings, bundleID: activation.app, debugForced: []))
+        #expect(
+            UnderlineMode.isOn(settings: Self.settings, bundleID: activation.app, debugForced: []))
         #expect(client.bundleIdentifierCalls == 1)
         #expect(frontmost.calls == 0)
     }
 
     @Test func keysAfterAnActivationNeedNoActivation() {
         var activation = ClientActivation()
-        activate(&activation, client: FakeClient(bundleID: Self.underlinedApp),
-                 frontmost: FakeFrontmost(bundleID: nil))
+        activate(
+            &activation, client: FakeClient(bundleID: Self.underlinedApp),
+            frontmost: FakeFrontmost(bundleID: nil))
         #expect(!activation.keyNeedsActivation)
     }
 
@@ -70,9 +78,9 @@ struct ClientActivationTests {
         var activation = ClientActivation()
         let client = FakeClient(bundleID: Self.underlinedApp)
         let frontmost = FakeFrontmost(bundleID: nil)
-        activate(&activation, client: client, frontmost: frontmost) // first key
+        activate(&activation, client: client, frontmost: frontmost)  // first key
 
-        activate(&activation, client: client, frontmost: frontmost) // late activateServer
+        activate(&activation, client: client, frontmost: frontmost)  // late activateServer
 
         #expect(client.bundleIdentifierCalls == 2)
         #expect(activation.app == Self.underlinedApp)
@@ -81,8 +89,9 @@ struct ClientActivationTests {
 
     @Test func activateServerBeforeAnyKeyLeavesNothingForTheFirstKey() {
         var activation = ClientActivation()
-        activate(&activation, client: FakeClient(bundleID: "com.example.app"),
-                 frontmost: FakeFrontmost(bundleID: nil))
+        activate(
+            &activation, client: FakeClient(bundleID: "com.example.app"),
+            frontmost: FakeFrontmost(bundleID: nil))
         #expect(!activation.keyNeedsActivation)
     }
 
@@ -112,18 +121,22 @@ struct ClientActivationTests {
 
     @Test func noBundleIDAnywhereLeavesTheAppUnknownAndUnderlineOff() {
         var activation = ClientActivation()
-        activate(&activation, client: FakeClient(bundleID: nil), frontmost: FakeFrontmost(bundleID: ""))
+        activate(
+            &activation, client: FakeClient(bundleID: nil), frontmost: FakeFrontmost(bundleID: ""))
         #expect(activation.app == "?")
         #expect(activation.appSource == .unknown)
         #expect(!activation.keyNeedsActivation)
-        #expect(!UnderlineMode.isOn(settings: Self.settings, bundleID: activation.app, debugForced: []))
+        #expect(
+            !UnderlineMode.isOn(settings: Self.settings, bundleID: activation.app, debugForced: []))
     }
 
     @Test func anActivationWithoutBundleIDDropsThePreviousApp() {
         var activation = ClientActivation()
-        activate(&activation, client: FakeClient(bundleID: Self.underlinedApp),
-                 frontmost: FakeFrontmost(bundleID: nil))
-        activate(&activation, client: FakeClient(bundleID: nil), frontmost: FakeFrontmost(bundleID: nil))
+        activate(
+            &activation, client: FakeClient(bundleID: Self.underlinedApp),
+            frontmost: FakeFrontmost(bundleID: nil))
+        activate(
+            &activation, client: FakeClient(bundleID: nil), frontmost: FakeFrontmost(bundleID: nil))
         #expect(activation.app == "?")
     }
 }

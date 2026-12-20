@@ -1,14 +1,19 @@
 import Foundation
+
 @testable import DauInputMethodCore
 
 /// The value of ` name=` in `line`, nil when absent.
 func field(_ name: String, in line: String) -> String? {
-    line.split(separator: " ").first { $0.hasPrefix(name + "=") }.map { String($0.dropFirst(name.count + 1)) }
+    line.split(separator: " ").first { $0.hasPrefix(name + "=") }.map {
+        String($0.dropFirst(name.count + 1))
+    }
 }
 
 func trace(_ kind: PerfLog.Kind, startNs: UInt64, inPlace: KeyTrace.InPlace? = nil) -> KeyTrace {
-    KeyTrace(kind: kind, app: "com.example.app", startNs: startNs, eventNs: 7, handleEndNs: startNs + 500,
-             calls: ClientCallTimeline(), inPlace: inPlace)
+    KeyTrace(
+        kind: kind, app: "com.example.app", startNs: startNs, eventNs: 7,
+        handleEndNs: startNs + 500,
+        calls: ClientCallTimeline(), inPlace: inPlace)
 }
 
 /// Runs `bodies` on threads of their own and waits for all of them.

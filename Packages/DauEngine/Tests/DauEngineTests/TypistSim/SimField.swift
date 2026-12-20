@@ -29,7 +29,11 @@ struct SimVariant: OptionSet, Hashable, Sendable {
     var label: String {
         if isEmpty { return "a" }
         var parts: [String] = []
-        if contains(.rewriteOnBackspace) { parts.append("b′") } else if contains(.restoredKeys) { parts.append("b") }
+        if contains(.rewriteOnBackspace) {
+            parts.append("b′")
+        } else if contains(.restoredKeys) {
+            parts.append("b")
+        }
         if contains(.tailStraight) { parts.append("c") }
         return parts.joined(separator: "+")
     }
@@ -69,8 +73,11 @@ struct ImkField: SimField {
     /// D20 "Từ D4 vừa khôi phục sau gõ đúp": the engine from just before a word end that
     /// dropped a double key's baseline, the restored word left on screen, word-ending
     /// characters still after the caret, and the letters through the double key's letter.
-    var restoredDouble: (engine: VietEngine, word: [Unicode.Scalar], after: Int, letters: Int,
-                         double: (key: Unicode.Scalar, shown: [Unicode.Scalar]))?
+    var restoredDouble:
+        (
+            engine: VietEngine, word: [Unicode.Scalar], after: Int, letters: Int,
+            double: (key: Unicode.Scalar, shown: [Unicode.Scalar])
+        )?
     /// Keys that `restoredDouble` took.
     var restoredDoubleKeys = 0
     /// D20 "Gõ lại chữ vừa xoá" (`InPlaceComposer.RestoredWord`).
@@ -84,8 +91,11 @@ struct ImkField: SimField {
     }
     var restoredWord: RestoredWord?
     /// `InPlaceComposer.FirstRetypedKey`.
-    var firstRetypedKey: (word: [Unicode.Scalar], deleted: [Unicode.Scalar], typed: Int,
-                          composed: [Unicode.Scalar], double: VietEngine?, doubleWord: [Unicode.Scalar])?
+    var firstRetypedKey:
+        (
+            word: [Unicode.Scalar], deleted: [Unicode.Scalar], typed: Int,
+            composed: [Unicode.Scalar], double: VietEngine?, doubleWord: [Unicode.Scalar]
+        )?
     /// (c): the engine before each character typed straight on a word locked by spelling.
     var tail: [VietEngine] = []
 
@@ -116,9 +126,12 @@ struct ImkField: SimField {
             let composedBefore = field.engine.isComposing ? field.engine.shown : nil
             backspace()
             if let r = lastRetype, r.typed == 1, composedBefore == r.composed,
-               field.engine.isComposing || r.composed.count == 1 {
-                firstRetypedKey = (r.word, r.deleted, 0, field.engine.isComposing ? field.engine.shown : [],
-                                   r.double, r.doubleWord)
+                field.engine.isComposing || r.composed.count == 1
+            {
+                firstRetypedKey = (
+                    r.word, r.deleted, 0, field.engine.isComposing ? field.engine.shown : [],
+                    r.double, r.doubleWord
+                )
             }
             return
         }
@@ -148,7 +161,9 @@ struct ImkField: SimField {
                 if ending.lastShown == nil, ending.options.autoRestore, !word.isEmpty {
                     restoredWord = RestoredWord(shown: word)
                 }
-                if let letters = ending.lettersThroughDroppedDouble, let double = ending.droppedDouble, !word.isEmpty {
+                if let letters = ending.lettersThroughDroppedDouble,
+                    let double = ending.droppedDouble, !word.isEmpty
+                {
                     restoredDouble = (ending, word, 1, letters, double)
                 }
                 if ending.wordEndRestores, !word.isEmpty {
@@ -173,9 +188,10 @@ struct ImkField: SimField {
         var done = false
 
         if reads, let r = rememberedDouble, r.after == 0, r.engine.shown.count == r.letters - 1,
-           Self.redoesDouble(r.engine, r.double),
-           mark || ExternalCasesTests.isLetter(key), !field.engine.isComposing,
-           ExternalCasesTests.trailingWord(Array(field.text.suffix(16))) == r.word {
+            Self.redoesDouble(r.engine, r.double),
+            mark || ExternalCasesTests.isLetter(key), !field.engine.isComposing,
+            ExternalCasesTests.trailingWord(Array(field.text.suffix(16))) == r.word
+        {
             var e = r.engine
             e.restoreFromAppText(r.word)
             _ = e.handle(key)
@@ -193,7 +209,8 @@ struct ImkField: SimField {
 
         // A key the remembered composition took, then ⌫, then a key (`InPlaceComposer.reapplyToRestoredDouble`).
         if !done, let r = lastRetype, r.typed == 0, let double = r.double,
-           showsRetyped(r.composed) {
+            showsRetyped(r.composed)
+        {
             var e = double
             e.restoreFromAppText(r.doubleWord)
             _ = e.handle(key)
@@ -210,9 +227,12 @@ struct ImkField: SimField {
 
         // D20 "Gõ lại chữ vừa xoá" past the first key (`InPlaceComposer.retypeDeletedLetters`).
         if !done, let r = lastRetype, r.typed < r.deleted.count, r.deleted[r.typed] == key,
-           r.typed > 0 || !(Character(key).isUppercase && String(String.UnicodeScalarView(r.word)).last?.isLowercase == true),
-           showsRetyped(r.composed),
-           r.word.allSatisfy({ $0.isASCII }) {
+            r.typed > 0
+                || !(Character(key).isUppercase
+                    && String(String.UnicodeScalarView(r.word)).last?.isLowercase == true),
+            showsRetyped(r.composed),
+            r.word.allSatisfy({ $0.isASCII })
+        {
             var again = VietEngine(options: field.engine.options)
             var target: [Unicode.Scalar] = []
             var fits = true
@@ -221,7 +241,10 @@ struct ImkField: SimField {
                 case .passThrough:
                     target.append(k)
                 case .replace(let deleteCount, let insert):
-                    if deleteCount > target.count { fits = false; break }
+                    if deleteCount > target.count {
+                        fits = false
+                        break
+                    }
                     target.removeLast(deleteCount)
                     target.append(contentsOf: insert)
                 }
@@ -240,7 +263,8 @@ struct ImkField: SimField {
         // Any other key after the ⌫ that took the first key back goes as the first key would on
         // the restored word (`InPlaceComposer.firstKeyAgain`).
         if !done, let r = lastRetype, r.typed == 0,
-           showsRetyped(r.composed) {
+            showsRetyped(r.composed)
+        {
             field.text.removeLast(r.composed.count)
             field.text.append(contentsOf: r.word)
             field.engine.reset()
@@ -249,9 +273,11 @@ struct ImkField: SimField {
 
         // D20 "Gõ lại chữ vừa xoá" (`InPlaceComposer.retypeRestoredWord`).
         if !done, reads, let r = rememberedWord, r.isRetyped(by: key), !field.engine.isComposing,
-           ExternalCasesTests.trailingWord(Array(field.text.suffix(16))) == r.shown,
-           r.shown.allSatisfy({ $0.isASCII }),
-           !(Character(key).isUppercase && String(String.UnicodeScalarView(r.shown)).last?.isLowercase == true) {
+            ExternalCasesTests.trailingWord(Array(field.text.suffix(16))) == r.shown,
+            r.shown.allSatisfy({ $0.isASCII }),
+            !(Character(key).isUppercase
+                && String(String.UnicodeScalarView(r.shown)).last?.isLowercase == true)
+        {
             var again = VietEngine(options: field.engine.options)
             for k in r.shown { _ = again.handle(k) }
             _ = again.handle(key)
@@ -272,14 +298,18 @@ struct ImkField: SimField {
         if case .ended(let word, let after) = remembered, Self.isBoundary(key), after < 2 {
             memory = .ended(word: word, after: after + 1)
         }
-        if reads, case .inside(let keys) = remembered, !field.engine.isComposing, !field.knownNoWord,
-           mark || ExternalCasesTests.isLetter(key) {
+        if reads, case .inside(let keys) = remembered, !field.engine.isComposing,
+            !field.knownNoWord,
+            mark || ExternalCasesTests.isLetter(key)
+        {
             done = replay(keys, key)
         }
 
         if !done {
             var action: Action?
-            if reads, !field.engine.isComposing, !field.knownNoWord, mark || ExternalCasesTests.isLetter(key) {
+            if reads, !field.engine.isComposing, !field.knownNoWord,
+                mark || ExternalCasesTests.isLetter(key)
+            {
                 action = ExternalCasesTests.seedTypedWord(&field, key: key, letter: !mark)
                 if action == nil { field.engine.reset() }
             }
@@ -289,23 +319,29 @@ struct ImkField: SimField {
 
         if reads, VietEngine.endsWord(key), before.isComposing, field.text.last == key {
             let word = Array(ExternalCasesTests.trailingWord(Array(field.text.dropLast())))
-            if let letters = before.lettersThroughDroppedDouble, let double = before.droppedDouble, !word.isEmpty {
+            if let letters = before.lettersThroughDroppedDouble, let double = before.droppedDouble,
+                !word.isEmpty
+            {
                 restoredDouble = (before, word, 1, letters, double)
             }
-            if before.wordEndRestores || (before.lastShown == nil && field.engine.options.autoRestore), !word.isEmpty {
+            if before.wordEndRestores
+                || (before.lastShown == nil && field.engine.options.autoRestore), !word.isEmpty
+            {
                 restoredWord = RestoredWord(shown: word)
             }
         }
         // (b): a word-ending character that made D4 restore the word.
         if variant.contains(.restoredKeys), before.isComposing, before.lastShown != nil,
-           !field.engine.isComposing, Self.isBoundary(key), field.text.last == key {
+            !field.engine.isComposing, Self.isBoundary(key), field.text.last == key
+        {
             let word = Array(ExternalCasesTests.trailingWord(Array(field.text.dropLast())))
             if word != before.shown, !word.isEmpty { memory = .ended(word: word, after: 1) }
         }
         // (c): a character typed straight on a word locked by spelling.
         if variant.contains(.tailStraight), field.engine.isSpellingLocked,
-           field.text.count == textBefore.count + 1, field.text.last == key,
-           field.text.starts(with: textBefore) {
+            field.text.count == textBefore.count + 1, field.text.last == key,
+            field.text.starts(with: textBefore)
+        {
             tail.append(before)
         } else {
             tail.removeAll()
@@ -315,7 +351,9 @@ struct ImkField: SimField {
 
     /// `InPlaceComposer.RestoredDouble.released`: the double key typed twice shows the word it
     /// left again.
-    static func redoesDouble(_ composition: VietEngine, _ double: (key: Unicode.Scalar, shown: [Unicode.Scalar])) -> Bool {
+    static func redoesDouble(
+        _ composition: VietEngine, _ double: (key: Unicode.Scalar, shown: [Unicode.Scalar])
+    ) -> Bool {
         var again = composition
         _ = again.handle(double.key)
         _ = again.handle(double.key)
@@ -326,11 +364,14 @@ struct ImkField: SimField {
     mutating func replay(_ keys: [Unicode.Scalar], _ key: Unicode.Scalar) -> Bool {
         let window = Array(field.text.suffix(16))
         guard keys.count < window.count || keys.count == field.text.count,
-              ExternalCasesTests.trailingWord(window) == keys else { return false }
+            ExternalCasesTests.trailingWord(window) == keys
+        else { return false }
         var e = VietEngine(options: field.engine.options)
         for k in keys { _ = e.handle(k) }
         _ = e.handle(key)
-        guard e.isComposing, !e.isSpellingLocked, e.lastShown != nil, e.shown != keys + [key] else { return false }
+        guard e.isComposing, !e.isSpellingLocked, e.lastShown != nil, e.shown != keys + [key] else {
+            return false
+        }
         field.text.removeLast(keys.count)
         field.text.append(contentsOf: e.shown)
         field.engine = e
@@ -364,7 +405,9 @@ struct ImkField: SimField {
         } else {
             restoredWord = nil
         }
-        if variant.contains(.tailStraight), field.engine.isSpellingLocked, let snapshot = tail.popLast() {
+        if variant.contains(.tailStraight), field.engine.isSpellingLocked,
+            let snapshot = tail.popLast()
+        {
             field.engine = snapshot
             if !field.text.isEmpty { field.text.removeLast() }
             if !field.engine.isComposing { field.knownNoWord = false }
@@ -395,7 +438,9 @@ struct ImkField: SimField {
         guard ExternalCasesTests.trailingWord(Array(field.text.suffix(16))) == keys else { return }
         var e = VietEngine(options: field.engine.options)
         for k in keys { _ = e.handle(k) }
-        guard e.isComposing, !e.isSpellingLocked, e.lastShown != nil, e.shown != keys else { return }
+        guard e.isComposing, !e.isSpellingLocked, e.lastShown != nil, e.shown != keys else {
+            return
+        }
         var end = e
         guard case .passThrough = end.endWord() else { return }
         field.text.removeLast(keys.count)

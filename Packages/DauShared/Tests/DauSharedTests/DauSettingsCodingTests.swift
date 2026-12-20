@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import DauShared
 
 @Suite("DauSettings coding")
@@ -13,8 +14,10 @@ struct DauSettingsCodingTests {
         var s = DauSettings(
             typingMethod: .simpleTelex, tonePlacement: .classic, freeMarking: false,
             autoRestore: false, addMarksToTypedWords: false, advanced: .consonantShortcuts)
-        s.upsert(AppRule(bundleID: "com.google.Chrome", displayName: "Google Chrome",
-                         underline: true, source: .suggested))
+        s.upsert(
+            AppRule(
+                bundleID: "com.google.Chrome", displayName: "Google Chrome",
+                underline: true, source: .suggested))
         s.upsert(AppRule(bundleID: "com.apple.Terminal"))
         let data = try JSONEncoder().encode(s)
         #expect(try JSONDecoder().decode(DauSettings.self, from: data) == s)
@@ -27,7 +30,8 @@ struct DauSettingsCodingTests {
 
     @Test("unknown values and wrong types fall back to defaults, known ones are kept")
     func lenientValues() throws {
-        let s = try decode("""
+        let s = try decode(
+            """
             {"typingMethod":"dvorak","tonePlacement":"classic","freeMarking":"yes",
              "advanced":"both","futureKey":42}
             """)
@@ -39,20 +43,23 @@ struct DauSettingsCodingTests {
 
     @Test("a malformed rule is dropped without losing the others")
     func lenientRules() throws {
-        let s = try decode("""
+        let s = try decode(
+            """
             {"appRules":[{"bundleID":"a","underline":"yes"},{"underline":true},
                          {"bundleID":""},{"bundleID":"b","underline":true,"source":"klingon"}]}
             """)
-        #expect(s.appRules == [
-            AppRule(bundleID: "a"),
-            AppRule(bundleID: "b", underline: true),
-        ])
+        #expect(
+            s.appRules == [
+                AppRule(bundleID: "a"),
+                AppRule(bundleID: "b", underline: true),
+            ])
     }
 
     @Test("settings with legacy keys still load (D5, D18)")
     func legacyModeKeys() throws {
         // Legacy keys: a start mode per rule ("mode") and "rememberModePerApp".
-        let s = try decode("""
+        let s = try decode(
+            """
             {"typingMethod":"vni","rememberModePerApp":true,
              "appRules":[{"bundleID":"com.apple.Terminal","mode":"english","underline":true,
                           "source":"suggested","displayName":"Terminal"},
@@ -61,12 +68,14 @@ struct DauSettingsCodingTests {
             """)
         #expect(s.typingMethod == .vni)
         // Every rule survives with its underline choice; the mode is dropped.
-        #expect(s.appRules == [
-            AppRule(bundleID: "com.apple.Terminal", displayName: "Terminal", underline: true,
+        #expect(
+            s.appRules == [
+                AppRule(
+                    bundleID: "com.apple.Terminal", displayName: "Terminal", underline: true,
                     source: .suggested),
-            AppRule(bundleID: "com.apple.Safari"),
-            AppRule(bundleID: "com.apple.Notes", underline: true),
-        ])
+                AppRule(bundleID: "com.apple.Safari"),
+                AppRule(bundleID: "com.apple.Notes", underline: true),
+            ])
         // Re-saving drops the old keys.
         let json = String(decoding: try JSONEncoder().encode(s), as: UTF8.self)
         #expect(!json.contains("rememberModePerApp"))
@@ -78,9 +87,10 @@ struct DauSettingsCodingTests {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
         let json = String(decoding: try encoder.encode(DauSettings.defaults), as: UTF8.self)
-        #expect(json == """
-            {"addMarksToTypedWords":true,"advanced":"off","appRules":[],"autoRestore":true,\
-            "freeMarking":true,"tonePlacement":"modern","typingMethod":"telex"}
-            """)
+        #expect(
+            json == """
+                {"addMarksToTypedWords":true,"advanced":"off","appRules":[],"autoRestore":true,\
+                "freeMarking":true,"tonePlacement":"modern","typingMethod":"telex"}
+                """)
     }
 }

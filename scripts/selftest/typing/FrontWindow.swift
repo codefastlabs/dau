@@ -9,10 +9,12 @@ import AppKit
 RunLoop.current.run(mode: .default, before: Date())
 guard let pid = NSWorkspace.shared.frontmostApplication?.processIdentifier else { exit(1) }
 
-let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
+let windows =
+    CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
     as? [[String: Any]] ?? []
 let front = windows.first {
-    ($0[kCGWindowOwnerPID as String] as? Int).map(pid_t.init) == pid && ($0[kCGWindowLayer as String] as? Int) == 0
+    ($0[kCGWindowOwnerPID as String] as? Int).map(pid_t.init) == pid
+        && ($0[kCGWindowLayer as String] as? Int) == 0
 }
 guard let number = front?[kCGWindowNumber as String] as? Int else { exit(1) }
 print(number)

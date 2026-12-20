@@ -47,9 +47,9 @@ struct Drain {
 
     init?(pid: String, message: String, line: String) {
         guard let trigger = field(message, "trigger"), !trigger.isEmpty,
-              let index = intField(message, "drain_index"), let beganNs = intField(message, "at_ns"),
-              let drainNs = intField(message, "drain_ns"), let created = intField(message, "created"),
-              let dropped = intField(message, "dropped"), let pending = intField(message, "pending")
+            let index = intField(message, "drain_index"), let beganNs = intField(message, "at_ns"),
+            let drainNs = intField(message, "drain_ns"), let created = intField(message, "created"),
+            let dropped = intField(message, "dropped"), let pending = intField(message, "pending")
         else { return nil }
         self.pid = pid
         self.trigger = trigger
@@ -92,7 +92,9 @@ func intField(_ message: String, _ name: String) -> Int? {
 
 /// Where the message starts in a compact line: after `] [subsystem:category] `.
 func messageStart(_ bytes: [UInt8]) -> Int? {
-    let close = UInt8(ascii: "]"), space = UInt8(ascii: " "), open = UInt8(ascii: "[")
+    let close = UInt8(ascii: "]")
+    let space = UInt8(ascii: " ")
+    let open = UInt8(ascii: "[")
     var i = 0
     while i + 2 < bytes.count {
         if bytes[i] == close, bytes[i + 1] == space, bytes[i + 2] == open {
@@ -141,9 +143,15 @@ struct DiagnosticsWindow {
             return
         }
         guard let seqText = field(message, "seq") else { return }
-        guard let seq = Int(seqText) else { malformed.append((pid, line)); return }
+        guard let seq = Int(seqText) else {
+            malformed.append((pid, line))
+            return
+        }
         let key = RecordKey(pid: pid, kind: String(message.prefix { $0 != " " }), seq: seq)
-        guard seen.insert(key).inserted else { duplicates.insert(key); return }
+        guard seen.insert(key).inserted else {
+            duplicates.insert(key)
+            return
+        }
         records.append(Record(pid: pid, seq: seq, line: line))
     }
 
@@ -175,13 +183,17 @@ struct DiagnosticsWindow {
         let low: (created: Int, dropped: Int, index: Int)
         if let start {
             low = (start.created, start.dropped, start.index)
-        } else if drains.contains(where: { $0.pid == pid && $0.index == 1 && $0.beganNs >= startPost }) {
+        } else if drains.contains(where: {
+            $0.pid == pid && $0.index == 1 && $0.beganNs >= startPost
+        }) {
             low = (0, 0, 0)
         } else {
             return none("không có mốc đầu ô (không thấy lần xả theo yêu cầu đầu ô)")
         }
 
-        let inCell = { (recordPid: String, seq: Int) in recordPid == pid && seq > low.created && seq <= end.created }
+        let inCell = { (recordPid: String, seq: Int) in
+            recordPid == pid && seq > low.created && seq <= end.created
+        }
         let cellRecords = records.filter { inCell($0.pid, $0.seq) }
         let found = Set(cellRecords.map(\.seq)).count
         let expected = end.created - low.created
@@ -192,9 +204,12 @@ struct DiagnosticsWindow {
             return none("log \(count) bản ghi (cần \(expected), bị bỏ \(dropped), thấy \(found))")
         }
         let duplicateCount = duplicates.filter { inCell($0.pid, $0.seq) }.count
-        let cellDrains = drains.filter { $0.pid == pid && $0.index > low.index && $0.index <= end.index }
+        let cellDrains = drains.filter {
+            $0.pid == pid && $0.index > low.index && $0.index <= end.index
+        }
         let counts = "drains=\(cellDrains.count) duplicates=\(duplicateCount)"
-        let verdict = dropped > 0
+        let verdict =
+            dropped > 0
             ? "dropped records=\(found) dropped=\(dropped) \(counts)"
             : "ok records=\(found) \(counts)"
         return (cellRecords.map(\.line) + cellDrains.map(\.line), verdict)
@@ -202,8 +217,9 @@ struct DiagnosticsWindow {
 }
 
 func usage() -> Never {
-    fputs("usage: cell-log drained SINCE < LOG\n"
-        + "       cell-log cut START_POST TYPED_FROM END_POST STATUS_FILE < LOG\n", stderr)
+    fputs(
+        "usage: cell-log drained SINCE < LOG\n"
+            + "       cell-log cut START_POST TYPED_FROM END_POST STATUS_FILE < LOG\n", stderr)
     exit(2)
 }
 
@@ -219,9 +235,12 @@ case "drained":
     guard arguments.count == 3, let since = Int(arguments[2]) else { usage() }
     exit(readWindow().firstRequest(since: since) == nil ? 1 : 0)
 case "cut":
-    guard arguments.count == 6, let startPost = Int(arguments[2]), let typedFrom = Int(arguments[3]),
-          let endPost = Int(arguments[4]) else { usage() }
-    let (lines, verdict) = readWindow().cut(startPost: startPost, typedFrom: typedFrom, endPost: endPost)
+    guard arguments.count == 6, let startPost = Int(arguments[2]),
+        let typedFrom = Int(arguments[3]),
+        let endPost = Int(arguments[4])
+    else { usage() }
+    let (lines, verdict) = readWindow().cut(
+        startPost: startPost, typedFrom: typedFrom, endPost: endPost)
     guard let status = fopen(arguments[5], "w") else {
         fputs("cell-log: cannot write \(arguments[5])\n", stderr)
         exit(2)

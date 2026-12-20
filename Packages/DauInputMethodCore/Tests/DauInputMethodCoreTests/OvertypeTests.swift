@@ -1,7 +1,8 @@
-import Foundation
 import DauShared
-@testable import DauInputMethodCore
+import Foundation
 import Testing
+
+@testable import DauInputMethodCore
 
 /// N3 "Ngoại lệ gõ đè vùng chọn": a key the engine leaves unchanged over a selection the D20
 /// ask found goes to the app; the next key waits for it as after a ⌫.
@@ -52,7 +53,8 @@ struct OvertypeTests {
         #expect(s.selectionCounts == [1, 0])
     }
 
-    @Test("the caret is followed from the selection's start, the overtyped key and the word after it")
+    @Test(
+        "the caret is followed from the selection's start, the overtyped key and the word after it")
     func caretFollowed() {
         var s = Self.selected("Tiêu đề")
         s.type("H")

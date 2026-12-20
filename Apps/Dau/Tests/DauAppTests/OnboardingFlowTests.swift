@@ -1,6 +1,7 @@
+import DauShared
 import Foundation
 import Testing
-import DauShared
+
 @testable import Dau
 
 /// `OnboardingFlow` (D14) and `LaunchRouter` on fake services.
@@ -12,16 +13,20 @@ struct OnboardingFlowTests {
     final class Opened { var count = 0 }
     let opened = Opened()
 
-    func flow(_ found: [DetectedInputMethod] = [], status: InputMethodStatus = .notInstalled,
-              failure: InputMethodInstallerError? = nil,
-              shortcut: InputSourceShortcut.Reading = .unknown)
-        -> (OnboardingFlow, FakeInputMethodDetector, FakeInputMethodInstaller) {
+    func flow(
+        _ found: [DetectedInputMethod] = [], status: InputMethodStatus = .notInstalled,
+        failure: InputMethodInstallerError? = nil,
+        shortcut: InputSourceShortcut.Reading = .unknown
+    )
+        -> (OnboardingFlow, FakeInputMethodDetector, FakeInputMethodInstaller)
+    {
         let detector = FakeInputMethodDetector(found)
         let installer = FakeInputMethodInstaller(status, failure: failure)
         let opened = self.opened
-        let flow = OnboardingFlow(detector: detector, installer: installer,
-                                  shortcut: { shortcut }, englishLayout: { "U.S." },
-                                  openKeyboardSettings: { opened.count += 1 })
+        let flow = OnboardingFlow(
+            detector: detector, installer: installer,
+            shortcut: { shortcut }, englishLayout: { "U.S." },
+            openKeyboardSettings: { opened.count += 1 })
         return (flow, detector, installer)
     }
 
@@ -32,7 +37,8 @@ struct OnboardingFlowTests {
         #expect(withConflict.step == .oldInputMethods)
         #expect(withConflict.conflicts.map(\.name) == ["OpenKey"])
 
-        let installedOnly = DetectedInputMethod(name: "EVKey", bundleID: "x", isRunning: false, quitSteps: [])
+        let installedOnly = DetectedInputMethod(
+            name: "EVKey", bundleID: "x", isRunning: false, quitSteps: [])
         let (clear, _, _) = flow([installedOnly])
         clear.start()
         #expect(clear.step == .enable)
@@ -47,7 +53,7 @@ struct OnboardingFlowTests {
         flow.recheck()
         #expect(flow.step == .oldInputMethods)
         detector.found = []
-        flow.refresh()   // the window became active again
+        flow.refresh()  // the window became active again
         #expect(flow.step == .enable)
         #expect(flow.state(of: .oldInputMethods) == .done)
     }
@@ -71,7 +77,7 @@ struct OnboardingFlowTests {
     func enableThenNext() async {
         let (flow, _, installer) = flow(status: .notInstalled)
         flow.start()
-        flow.next()   // not enabled yet: stays
+        flow.next()  // not enabled yet: stays
         #expect(flow.step == .enable)
         #expect(flow.enableScreen == .ready)
 
@@ -97,7 +103,7 @@ struct OnboardingFlowTests {
         await settle { installer.enableWaiting }
         #expect(flow.isWorking)
         #expect(flow.enableScreen == .waiting)
-        flow.next()   // not enabled yet
+        flow.next()  // not enabled yet
         #expect(flow.step == .enable)
 
         installer.release = .enabled
@@ -107,7 +113,9 @@ struct OnboardingFlowTests {
         #expect(flow.problem == nil)
     }
 
-    @Test("the wait ends with Dấu still off: failed screen, nothing opened by itself; macOS turning it on later is noticed")
+    @Test(
+        "the wait ends with Dấu still off: failed screen, nothing opened by itself; macOS turning it on later is noticed"
+    )
     func waitExpires() async {
         let (flow, _, installer) = flow(status: .installed(version: nil))
         installer.enableOutcome = .notEnabled
@@ -173,15 +181,21 @@ struct OnboardingFlowTests {
         #expect(flow.step == .enable)
     }
 
-    @Test("the error's detail is words only (the status code stays in the log), each kind of error described")
+    @Test(
+        "the error's detail is words only (the status code stays in the log), each kind of error described"
+    )
     func errorDetailWords() async {
-        let (flow, _, _) = flow(status: .installed(version: nil), failure: .failed("TISRegisterInputSource -50"))
+        let (flow, _, _) = flow(
+            status: .installed(version: nil), failure: .failed("TISRegisterInputSource -50"))
         flow.start()
         await flow.enable()
         #expect(flow.enableScreen == .error)
-        #expect(flow.errorDetail == InputMethodInstallerError.failed("TISRegisterInputSource -50").detail)
+        #expect(
+            flow.errorDetail
+                == InputMethodInstallerError.failed("TISRegisterInputSource -50").detail)
         #expect(flow.errorDetail?.contains("TIS") == false)
-        #expect(OnboardingFlow.describe(InputMethodInstallerError.invalidSignature).isEmpty == false)
+        #expect(
+            OnboardingFlow.describe(InputMethodInstallerError.invalidSignature).isEmpty == false)
         let other = OnboardingFlow.describe(CocoaError(.fileWriteNoPermission))
         #expect(other == "Something went wrong while copying or registering the input method.")
         #expect(Catalog.text(other, "vi") == "Có lỗi khi sao chép hoặc đăng ký bộ gõ.")
@@ -190,33 +204,38 @@ struct OnboardingFlowTests {
 
     // MARK: "Reinstall" on the install error: one rule for every cause (D37, docs/internal/UI.md "Lỗi cài")
 
-    @Test("copy failed: Reinstall copies the input method again and enables nothing; Turn On Dấu then enables")
+    @Test(
+        "copy failed: Reinstall copies the input method again and enables nothing; Turn On Dấu then enables"
+    )
     func reinstallAfterCopyFailed() async {
         let (flow, _, installer) = flow(status: .notInstalled, failure: .failed("swap errno 13"))
         flow.start()
-        await flow.enable()   // "Turn On Dấu": the copy fails
+        await flow.enable()  // "Turn On Dấu": the copy fails
         #expect(installer.calls == ["install"])
         #expect(flow.enableScreen == .error)
         installer.failure = nil
-        await flow.reinstall()   // "Reinstall"
+        await flow.reinstall()  // "Reinstall"
         #expect(installer.calls == ["install", "install"])
         #expect(flow.status == .installed(version: nil))
         #expect(flow.enableScreen == .ready)
         #expect(flow.errorDetail == nil)
-        await flow.enable()   // "Turn On Dấu"
+        await flow.enable()  // "Turn On Dấu"
         #expect(installer.calls == ["install", "install", "enable"])
         #expect(flow.enableScreen == .done)
     }
 
-    @Test("registration failed with the input method on disk: Reinstall copies it again (no plain re-register) and enables nothing")
+    @Test(
+        "registration failed with the input method on disk: Reinstall copies it again (no plain re-register) and enables nothing"
+    )
     func reinstallAfterRegistrationFailed() async {
-        let (flow, _, installer) = flow(status: .installed(version: nil), failure: .failed("TISRegisterInputSource -50"))
+        let (flow, _, installer) = flow(
+            status: .installed(version: nil), failure: .failed("TISRegisterInputSource -50"))
         flow.start()
-        await flow.enable()   // "Turn On Dấu": registering fails
+        await flow.enable()  // "Turn On Dấu": registering fails
         #expect(installer.calls == ["enable"])
         #expect(flow.enableScreen == .error)
         installer.failure = nil
-        await flow.reinstall()   // "Reinstall"
+        await flow.reinstall()  // "Reinstall"
         #expect(installer.calls == ["enable", "install"])
         #expect(flow.enableScreen == .ready)
         #expect(!flow.status.isEnabled)
@@ -236,21 +255,26 @@ struct OnboardingFlowTests {
         #expect(flow.errorDetail == InputMethodInstallerError.unavailable.detail)
     }
 
-    @Test("Reinstall does nothing outside the install error (before Turn On Dấu, waiting, not enabled, done)")
+    @Test(
+        "Reinstall does nothing outside the install error (before Turn On Dấu, waiting, not enabled, done)"
+    )
     func reinstallOnlyFromError() async {
         let (flow, _, installer) = flow(status: .installed(version: nil))
         flow.start()
-        await flow.reinstall()   // "Turn On Dấu"
+        await flow.reinstall()  // "Turn On Dấu"
         installer.enableOutcome = .notEnabled
         await flow.enable()
         #expect(flow.enableScreen == .notEnabled)
-        await flow.reinstall()   // "Couldn’t Turn On Dấu"
+        await flow.reinstall()  // "Couldn’t Turn On Dấu"
         #expect(installer.calls == ["enable"])
     }
 
-    @Test("not the owner copy: Reinstall copies nothing (D37), it registers and enables the installed input method again")
+    @Test(
+        "not the owner copy: Reinstall copies nothing (D37), it registers and enables the installed input method again"
+    )
     func reinstallNotOwnerCopy() async {
-        let (flow, _, installer) = flow(status: .installed(version: nil), failure: .failed("TISRegisterInputSource -50"))
+        let (flow, _, installer) = flow(
+            status: .installed(version: nil), failure: .failed("TISRegisterInputSource -50"))
         installer.ownerCopy = false
         flow.start()
         await flow.enable()
@@ -291,10 +315,13 @@ struct OnboardingFlowTests {
     func logOutHint() {
         let names = SystemUINames(languages: ["en"], tables: [:]) { _, _ in nil }
         let line = EnableStep.logOutHintPlain(logOut: names.logOut)
-        #expect(line == "If an app can’t select Dấu yet, log out ( › Log Out) and log back in once.")
+        #expect(
+            line == "If an app can’t select Dấu yet, log out ( › Log Out) and log back in once.")
         let key = "If an app can’t select Dấu yet, log out (%@ › %@) and log back in once."
-        #expect(String(format: Catalog.text(key, "vi"), "", "Đăng xuất")
-                == "Nếu một ứng dụng chưa chọn được Dấu, hãy đăng xuất ( › Đăng xuất) rồi đăng nhập lại một lần.")
+        #expect(
+            String(format: Catalog.text(key, "vi"), "", "Đăng xuất")
+                == "Nếu một ứng dụng chưa chọn được Dấu, hãy đăng xuất ( › Đăng xuất) rồi đăng nhập lại một lần."
+        )
     }
 
     @Test("already enabled: step 2 is done and goes straight on")
@@ -303,7 +330,7 @@ struct OnboardingFlowTests {
         flow.start()
         #expect(flow.step == .enable)
         #expect(flow.enableScreen == .done)
-        await flow.enable()   // nothing to do
+        await flow.enable()  // nothing to do
         #expect(installer.calls.isEmpty)
         flow.next()
         #expect(flow.step == .typing)
@@ -337,7 +364,9 @@ struct OnboardingFlowTests {
 
     // MARK: Before step 1: "Move Dấu to %@" (D37)
 
-    @Test("not the owner copy and nothing installed: the move screen before step 1, no step started, nothing installs")
+    @Test(
+        "not the owner copy and nothing installed: the move screen before step 1, no step started, nothing installs"
+    )
     func moveToApplications() async {
         let (flow, _, installer) = flow([openKey], status: .notInstalled)
         installer.ownerCopy = false
@@ -347,7 +376,8 @@ struct OnboardingFlowTests {
         for step in OnboardingFlow.Step.allCases { #expect(flow.state(of: step) == .pending) }
         // None of the steps' actions does anything from this screen.
         let step = flow.step
-        flow.skip(); flow.next()
+        flow.skip()
+        flow.next()
         await flow.enable()
         #expect(flow.step == step)
         #expect(installer.calls.isEmpty)
@@ -355,15 +385,18 @@ struct OnboardingFlowTests {
         #expect(LaunchRouter.opensOnboarding(installer.status()))
     }
 
-    @Test("the move screen's buttons: one opens the Applications folder, one quits; nothing else happens")
+    @Test(
+        "the move screen's buttons: one opens the Applications folder, one quits; nothing else happens"
+    )
     func moveToApplicationsButtons() {
         final class Pressed { var folder = 0, quit = 0 }
         let pressed = Pressed()
         let installer = FakeInputMethodInstaller(.notInstalled)
         installer.ownerCopy = false
-        let flow = OnboardingFlow(detector: FakeInputMethodDetector(), installer: installer,
-                                  shortcut: { .unknown }, englishLayout: { nil }, openKeyboardSettings: {},
-                                  openApplicationsFolder: { pressed.folder += 1 }, quit: { pressed.quit += 1 })
+        let flow = OnboardingFlow(
+            detector: FakeInputMethodDetector(), installer: installer,
+            shortcut: { .unknown }, englishLayout: { nil }, openKeyboardSettings: {},
+            openApplicationsFolder: { pressed.folder += 1 }, quit: { pressed.quit += 1 })
         flow.start()
         #expect(flow.needsMoveToApplications)
         flow.openApplicationsFolder()
@@ -373,7 +406,9 @@ struct OnboardingFlowTests {
         #expect(installer.calls.isEmpty)
     }
 
-    @Test("the owner copy, or a copy that finds the input method installed, never sees the move screen; a copy that is not the owner only enables")
+    @Test(
+        "the owner copy, or a copy that finds the input method installed, never sees the move screen; a copy that is not the owner only enables"
+    )
     func moveToApplicationsOnlyWhenNeeded() async {
         let (owner, _, ownerInstaller) = flow(status: .notInstalled)
         owner.start()
@@ -399,7 +434,9 @@ struct OnboardingFlowTests {
         #expect(flow.enableScreen == .done)
     }
 
-    @Test("the move screen follows the system: it goes once this copy is the owner copy or the input method got installed, and comes when the input method goes away")
+    @Test(
+        "the move screen follows the system: it goes once this copy is the owner copy or the input method got installed, and comes when the input method goes away"
+    )
     func moveToApplicationsFollowsTheSystem() async {
         let (flow, _, installer) = flow([openKey], status: .notInstalled)
         installer.ownerCopy = false
@@ -430,7 +467,9 @@ struct OnboardingFlowTests {
 
     // MARK: Installed with a wrong signature (D37 × D14; artboard OnboardingEnableError)
 
-    @Test("wrong signature, owner copy: step 2 shows the install error with the signature detail; Turn On Dấu replaces nothing; Reinstall installs and enables nothing, then Turn On Dấu shows and enables")
+    @Test(
+        "wrong signature, owner copy: step 2 shows the install error with the signature detail; Turn On Dấu replaces nothing; Reinstall installs and enables nothing, then Turn On Dấu shows and enables"
+    )
     func tamperedAsksToReinstall() async {
         let (flow, _, installer) = flow(status: .installed(version: nil))
         installer.genuine = false
@@ -440,10 +479,11 @@ struct OnboardingFlowTests {
         #expect(flow.installedTampered)
         #expect(flow.enableScreen == .error)
         #expect(flow.errorDetail == InputMethodInstallerError.invalidSignature.detail)
-        await flow.enable()   // no "Turn On Dấu" on this screen; a call replaces and enables nothing (D37)
+        // no "Turn On Dấu" on this screen; a call replaces and enables nothing (D37)
+        await flow.enable()
         #expect(installer.calls.isEmpty)
         #expect(flow.enableScreen == .error)
-        await flow.reinstall()   // "Reinstall"
+        await flow.reinstall()  // "Reinstall"
         #expect(installer.calls == ["install"])
         #expect(flow.errorDetail == nil)
         #expect(!flow.installedTampered && !flow.isReinstalling)
@@ -471,7 +511,9 @@ struct OnboardingFlowTests {
         #expect(installer.calls.isEmpty)
     }
 
-    @Test("Turn On Dấu never enables a copy with a wrong signature: one replaced after the last check, or while waiting for Allow, leads to the install error")
+    @Test(
+        "Turn On Dấu never enables a copy with a wrong signature: one replaced after the last check, or while waiting for Allow, leads to the install error"
+    )
     func tamperedNeverEnabled() async {
         // Replaced after the screen was read: the installer refuses, the screen follows.
         let (flow, _, installer) = flow(status: .installed(version: nil))
@@ -489,7 +531,9 @@ struct OnboardingFlowTests {
         waiting.start()
         waitingInstaller.enableWaits = true
         let task = Task { await waiting.enable() }
-        for _ in 0..<400 where !waitingInstaller.enableWaiting { try? await Task.sleep(for: .milliseconds(5)) }
+        for _ in 0..<400 where !waitingInstaller.enableWaiting {
+            try? await Task.sleep(for: .milliseconds(5))
+        }
         #expect(waiting.enableScreen == .waiting)
         waitingInstaller.genuine = false
         waiting.refresh()
@@ -499,9 +543,12 @@ struct OnboardingFlowTests {
         #expect(waitingInstaller.status() == .installed(version: nil))
     }
 
-    @Test("a failed Reinstall keeps the install error with the failure's detail; Reinstall again reinstalls, never enables")
+    @Test(
+        "a failed Reinstall keeps the install error with the failure's detail; Reinstall again reinstalls, never enables"
+    )
     func tamperedReinstallFails() async {
-        let (flow, _, installer) = flow(status: .installed(version: nil), failure: .invalidSignature)
+        let (flow, _, installer) = flow(
+            status: .installed(version: nil), failure: .invalidSignature)
         installer.genuine = false
         flow.start()
         await flow.reinstall()
@@ -512,13 +559,15 @@ struct OnboardingFlowTests {
         flow.refresh()
         #expect(flow.enableScreen == .error)
         installer.failure = nil
-        await flow.reinstall()   // "Reinstall"
+        await flow.reinstall()  // "Reinstall"
         #expect(installer.calls == ["install", "install"])
         #expect(flow.enableScreen == .ready)
         #expect(flow.errorDetail == nil)
     }
 
-    @Test("a copy that is not the owner copy does not check the signature: Turn On Dấu enables; an enabled Dấu never shows the signature error in onboarding (D37)")
+    @Test(
+        "a copy that is not the owner copy does not check the signature: Turn On Dấu enables; an enabled Dấu never shows the signature error in onboarding (D37)"
+    )
     func tamperedNotOwnerOrEnabled() async {
         let (flow, _, installer) = flow(status: .installed(version: nil))
         installer.genuine = false
@@ -526,7 +575,7 @@ struct OnboardingFlowTests {
         flow.start()
         #expect(!flow.installedTampered)
         #expect(flow.enableScreen == .ready)
-        await flow.reinstall()   // no screen leads here; nothing happens
+        await flow.reinstall()  // no screen leads here; nothing happens
         #expect(installer.calls.isEmpty)
         await flow.enable()
         #expect(installer.calls == ["enable"])
@@ -554,12 +603,17 @@ struct OnboardingFlowTests {
         let ids = KnownInputMethods.all.flatMap(\.bundleIDs)
         #expect(Set(ids).count == ids.count)
         // Bundle IDs from the released apps (docs/internal/research/InputMethodInstall.md section 8).
-        #expect(Set(ids) == ["com.tuyenmai.openkey", "com.lamquangminh.evkey", "com.trankynam.GoTiengViet",
-                             "com.codetay.XKey", "com.phamhungtien.phtv", "org.gonhanh.GoNhanh", "com.goxkey.app"])
+        #expect(
+            Set(ids) == [
+                "com.tuyenmai.openkey", "com.lamquangminh.evkey", "com.trankynam.GoTiengViet",
+                "com.codetay.XKey", "com.phamhungtien.phtv", "org.gonhanh.GoNhanh",
+                "com.goxkey.app",
+            ])
         // XKey's IMK input method is an input source (soft note), not a conflict.
         #expect(!ids.contains("com.codetay.inputmethod.XKey"))
         for entry in KnownInputMethods.all {
-            #expect(KnownInputMethods.quitSteps(for: entry.name).allSatisfy { $0.contains(entry.name) })
+            #expect(
+                KnownInputMethods.quitSteps(for: entry.name).allSatisfy { $0.contains(entry.name) })
         }
         // Unverified apps get the generic steps, which name no menu item (N5).
         #expect(KnownInputMethods.quitSteps(for: "EVKey").count == 2)

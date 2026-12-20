@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import Dau
 
 // The installer (D14, D16, D37) on fakes of every system interface: the order of the system
@@ -8,7 +9,8 @@ import Testing
 @MainActor
 @Suite("Input method installer")
 struct InputMethodInstallerTests {
-    let old = InputMethodBundleInfo(bundleID: imID, version: "1", shortVersion: "0.1.0", modeIDs: [modeID])
+    let old = InputMethodBundleInfo(
+        bundleID: imID, version: "1", shortVersion: "0.1.0", modeIDs: [modeID])
 
     // MARK: Status
 
@@ -68,9 +70,11 @@ struct InputMethodInstallerTests {
         #expect(rig.processes.log == ["requestQuit"])
     }
 
-    @Test("install: a failed or unanswered start does not fail the install", arguments: [
-        InputMethodLaunch.failed(code: -10810), .timedOut,
-    ])
+    @Test(
+        "install: a failed or unanswered start does not fail the install",
+        arguments: [
+            InputMethodLaunch.failed(code: -10810), .timedOut,
+        ])
     func installLaunchFails(answer: InputMethodLaunch) async throws {
         let rig = Rig()
         rig.processes.running = true
@@ -82,7 +86,10 @@ struct InputMethodInstallerTests {
     @Test("start: a bundle open cannot find is reported as failed with open's exit status")
     func launchMissingBundle() async {
         let missing = URL(fileURLWithPath: "/nonexistent/DauInputMethod.app")
-        #expect(await SystemInputMethodProcesses().launch(bundleURL: missing, bundleID: "com.codefastlabs.dau.test.missing") == .failed(code: 1))
+        #expect(
+            await SystemInputMethodProcesses().launch(
+                bundleURL: missing, bundleID: "com.codefastlabs.dau.test.missing")
+                == .failed(code: 1))
     }
 
     @Test("install: a failed copy or a bad signature stops before registering")
@@ -95,7 +102,9 @@ struct InputMethodInstallerTests {
         }
         let rig = Rig()
         rig.files.embedded = nil
-        await #expect(throws: InputMethodInstallerError.unavailable) { try await rig.installer.install() }
+        await #expect(throws: InputMethodInstallerError.unavailable) {
+            try await rig.installer.install()
+        }
         #expect(rig.files.log.isEmpty)
     }
 
@@ -110,18 +119,22 @@ struct InputMethodInstallerTests {
         var testDescription: String { name }
     }
 
-    @Test("enable: clear every app's cache, register, quit System Settings, enable the parent (read back from the stored entries), check the caches; a second register only when stale caches were found; cache failures change nothing",
-          arguments: [
-              CacheScenario(name: "caches listed Dấu", checked: InputSourceCacheCounts(checked: 3)),
-              CacheScenario(name: "no stale cache", checked: InputSourceCacheCounts(checked: 5)),
-              CacheScenario(name: "nothing readable", checked: InputSourceCacheCounts()),
-              CacheScenario(name: "stale caches", checked: InputSourceCacheCounts(checked: 5, stale: 2, removed: 4),
-                            registersAgain: true),
-              CacheScenario(name: "caches that cannot be listed, read or removed",
-                            cleared: InputSourceCacheCounts(removed: 0, failed: 7),
-                            checked: InputSourceCacheCounts(checked: 1, stale: 1, removed: 0, failed: 3),
-                            registersAgain: true),
-          ])
+    @Test(
+        "enable: clear every app's cache, register, quit System Settings, enable the parent (read back from the stored entries), check the caches; a second register only when stale caches were found; cache failures change nothing",
+        arguments: [
+            CacheScenario(name: "caches listed Dấu", checked: InputSourceCacheCounts(checked: 3)),
+            CacheScenario(name: "no stale cache", checked: InputSourceCacheCounts(checked: 5)),
+            CacheScenario(name: "nothing readable", checked: InputSourceCacheCounts()),
+            CacheScenario(
+                name: "stale caches",
+                checked: InputSourceCacheCounts(checked: 5, stale: 2, removed: 4),
+                registersAgain: true),
+            CacheScenario(
+                name: "caches that cannot be listed, read or removed",
+                cleared: InputSourceCacheCounts(removed: 0, failed: 7),
+                checked: InputSourceCacheCounts(checked: 1, stale: 1, removed: 0, failed: 3),
+                registersAgain: true),
+        ])
     func enable(_ scenario: CacheScenario) async throws {
         let rig = Rig(installed: old, sources: FakeTextInputSources.dau())
         rig.settings.running = true
@@ -133,14 +146,15 @@ struct InputMethodInstallerTests {
         rig.caches.checked = scenario.checked
         rig.tis.storedAfterReads = 3
         #expect(try await rig.installer.enable() == .enabled)
-        #expect(order.log == ["clearCaches", "register", "terminate", "enable \(imID)", "checkCaches"]
+        #expect(
+            order.log == ["clearCaches", "register", "terminate", "enable \(imID)", "checkCaches"]
                 + (scenario.registersAgain ? ["register"] : []))
         // System Settings' cache is one of the apps' caches: no separate clear.
         #expect(rig.settings.log == ["terminate"])
         #expect(!rig.settings.running)
         // The check looks for the installed bundle's folder and file name.
         #expect(rig.caches.markers == ["Input Methods/DauInputMethod.app"])
-        #expect(rig.tis.currentID == nil)   // never selected (N4)
+        #expect(rig.tis.currentID == nil)  // never selected (N4)
     }
 
     @Test("enable: TIS says enabled but nothing is stored → not enabled, status not enabled")
@@ -158,7 +172,9 @@ struct InputMethodInstallerTests {
         #expect(rig.installer.status() == .enabled)
     }
 
-    @Test("enable: noErr but nothing stored before the deadline is not enabled, never success; no check, no second register")
+    @Test(
+        "enable: noErr but nothing stored before the deadline is not enabled, never success; no check, no second register"
+    )
     func enableReturnsOkButStillOff() async throws {
         let rig = Rig(installed: old, sources: FakeTextInputSources.dau())
         rig.caches.cleared = InputSourceCacheCounts(failed: 7)
@@ -179,7 +195,9 @@ struct InputMethodInstallerTests {
         #expect(try await rig.installer.enable() == .enabled)
     }
 
-    @Test("enable: System Settings not running → nothing to quit; one that will not quit does not stop it")
+    @Test(
+        "enable: System Settings not running → nothing to quit; one that will not quit does not stop it"
+    )
     func enableSettings() async throws {
         let rig = Rig(installed: old, sources: FakeTextInputSources.dau())
         rig.tis.storedAfterReads = 1
@@ -195,7 +213,8 @@ struct InputMethodInstallerTests {
         #expect(stuck.tis.log.last == "enable \(imID)")
     }
 
-    @Test("enable: not listed in TIS after registering → report a logout (D37), nothing else touched")
+    @Test(
+        "enable: not listed in TIS after registering → report a logout (D37), nothing else touched")
     func enableNotListed() async throws {
         let rig = Rig(installed: old)
         #expect(try await rig.installer.enable() == .notListed)
@@ -211,8 +230,9 @@ struct InputMethodInstallerTests {
         #expect(again.tis.log == ["register", "enable \(imID)"])
     }
 
-    @Test("enable: already stored as enabled → caches cleared before register and checked, no System Settings, no enable call; stale caches → one more register",
-          arguments: [false, true])
+    @Test(
+        "enable: already stored as enabled → caches cleared before register and checked, no System Settings, no enable call; stale caches → one more register",
+        arguments: [false, true])
     func enableAlreadyOn(stale: Bool) async throws {
         let rig = Rig(installed: old, sources: FakeTextInputSources.dau(enabled: true))
         rig.settings.running = true
@@ -221,19 +241,24 @@ struct InputMethodInstallerTests {
         rig.caches.order = order
         if stale { rig.caches.checked = InputSourceCacheCounts(checked: 2, stale: 1, removed: 2) }
         #expect(try await rig.installer.enable() == .enabled)
-        #expect(order.log == ["clearCaches", "register", "checkCaches"] + (stale ? ["register"] : []))
+        #expect(
+            order.log == ["clearCaches", "register", "checkCaches"] + (stale ? ["register"] : []))
         #expect(rig.settings.log.isEmpty)
     }
 
     @Test("enable: not installed throws; nothing touched")
     func enableNotInstalled() async {
         let rig = Rig()
-        await #expect(throws: InputMethodInstallerError.failed("not installed")) { try await rig.installer.enable() }
+        await #expect(throws: InputMethodInstallerError.failed("not installed")) {
+            try await rig.installer.enable()
+        }
         #expect(rig.tis.log.isEmpty)
         #expect(rig.caches.log.isEmpty)
     }
 
-    @Test("enable: cancelling during the wait throws CancellationError and reports nothing (Try Again)")
+    @Test(
+        "enable: cancelling during the wait throws CancellationError and reports nothing (Try Again)"
+    )
     func enableCancelled() async throws {
         let rig = Rig(installed: old, sources: FakeTextInputSources.dau())
         rig.tis.enableTakesEffect = false
@@ -248,10 +273,12 @@ struct InputMethodInstallerTests {
 
     // MARK: Reconcile (D37): the launch rule and `Dau --reconcile-input-method`
 
-    @Test("reconcile: the owner copy replaces an installed input method whose code differs: copy, stop the old process, register, start the installed bundle; enabled state kept; build numbers are not compared",
-          arguments: ["1", "2", "10"])
+    @Test(
+        "reconcile: the owner copy replaces an installed input method whose code differs: copy, stop the old process, register, start the installed bundle; enabled state kept; build numbers are not compared",
+        arguments: ["1", "2", "10"])
     func reconcileReplaces(installedVersion: String) async throws {
-        let installed = InputMethodBundleInfo(bundleID: imID, version: installedVersion, shortVersion: nil, modeIDs: [modeID])
+        let installed = InputMethodBundleInfo(
+            bundleID: imID, version: installedVersion, shortVersion: nil, modeIDs: [modeID])
         let rig = Rig(installed: installed, sources: FakeTextInputSources.dau(enabled: true))
         let order = Order()
         rig.processes.order = order
@@ -269,7 +296,9 @@ struct InputMethodInstallerTests {
         #expect(rig.files.log == ["copy"])
     }
 
-    @Test("reconcile: an input method that ignores the request is ended after the timeout, then the installed bundle starts")
+    @Test(
+        "reconcile: an input method that ignores the request is ended after the timeout, then the installed bundle starts"
+    )
     func reconcileForceQuit() async throws {
         let rig = Rig(installed: old)
         rig.processes.running = true
@@ -279,7 +308,9 @@ struct InputMethodInstallerTests {
         #expect(!rig.processes.running)
     }
 
-    @Test("reconcile: no input method process running → replaced and registered, nothing started (macOS starts it when a client needs it)")
+    @Test(
+        "reconcile: no input method process running → replaced and registered, nothing started (macOS starts it when a client needs it)"
+    )
     func reconcileNothingRunning() async throws {
         let rig = Rig(installed: old)
         #expect(try await rig.installer.reconcile() == .replaced)
@@ -306,7 +337,9 @@ struct InputMethodInstallerTests {
         #expect(rig.processes.log == ["requestQuit", "launch"])
     }
 
-    @Test("reconcile: same code, nothing installed, another bundle ID, an unreadable bundle → untouched, nothing started even while the input method runs")
+    @Test(
+        "reconcile: same code, nothing installed, another bundle ID, an unreadable bundle → untouched, nothing started even while the input method runs"
+    )
     func reconcileLeavesAlone() async throws {
         // An older build number with the same code is not replaced: versions are not compared.
         let same = Rig(installed: old)
@@ -315,14 +348,18 @@ struct InputMethodInstallerTests {
         #expect(try await same.installer.reconcile() == .alreadyCurrent)
         let none = Rig()
         #expect(try await none.installer.reconcile() == .notInstalled)
-        let other = Rig(installed: InputMethodBundleInfo(bundleID: "com.example.other", version: "1", shortVersion: nil, modeIDs: []))
+        let other = Rig(
+            installed: InputMethodBundleInfo(
+                bundleID: "com.example.other", version: "1", shortVersion: nil, modeIDs: []))
         #expect(try await other.installer.reconcile() == .skipped("bundle ID com.example.other"))
         for rig in [same, none, other] {
             #expect(rig.files.log.isEmpty && rig.tis.log.isEmpty && rig.processes.log.isEmpty)
         }
     }
 
-    @Test("reconcile: a wrong signature or another team is never replaced, even when the code differs (the banner asks)")
+    @Test(
+        "reconcile: a wrong signature or another team is never replaced, even when the code differs (the banner asks)"
+    )
     func reconcileBadSignature() async throws {
         let rig = Rig(installed: old, sources: FakeTextInputSources.dau(enabled: true))
         rig.files.genuine = false
@@ -336,7 +373,9 @@ struct InputMethodInstallerTests {
         #expect(try await rig.installer.reconcile() == .alreadyCurrent)
     }
 
-    @Test("reconcile: the installed bundle removed by another process after the checks (uninstall, D16) is not installed again: nothing stopped, nothing registered")
+    @Test(
+        "reconcile: the installed bundle removed by another process after the checks (uninstall, D16) is not installed again: nothing stopped, nothing registered"
+    )
     func reconcileGoneMeanwhile() async throws {
         let rig = Rig(installed: old, sources: FakeTextInputSources.dau())
         rig.files.goneDuringReplace = true
@@ -349,19 +388,24 @@ struct InputMethodInstallerTests {
         #expect(rig.files.isInstalled)
     }
 
-    @Test("enable: the owner copy never turns on an installed input method with a wrong signature: needsReinstall, nothing cleared, registered or enabled; after Reinstall it enables (D37)")
+    @Test(
+        "enable: the owner copy never turns on an installed input method with a wrong signature: needsReinstall, nothing cleared, registered or enabled; after Reinstall it enables (D37)"
+    )
     func enableRefusesBadSignature() async throws {
         let rig = Rig(installed: old, sources: FakeTextInputSources.dau())
         rig.files.genuine = false
         rig.settings.running = true
         #expect(try await rig.installer.enable() == .needsReinstall)
-        #expect(rig.tis.log.isEmpty && rig.caches.log.isEmpty && rig.settings.log.isEmpty && rig.files.log.isEmpty)
+        #expect(
+            rig.tis.log.isEmpty && rig.caches.log.isEmpty && rig.settings.log.isEmpty
+                && rig.files.log.isEmpty)
         #expect(rig.installer.status() == .installed(version: "0.1.0"))
         try await rig.installer.install()
         #expect(try await rig.installer.enable() == .enabled)
     }
 
-    @Test("enable: a copy that is not the owner copy does not check the signature and enables (D37)")
+    @Test(
+        "enable: a copy that is not the owner copy does not check the signature and enables (D37)")
     func enableNotOwnerDoesNotCheck() async throws {
         let rig = Rig(installed: old, sources: FakeTextInputSources.dau())
         rig.files.genuine = false
@@ -386,23 +430,33 @@ struct InputMethodInstallerTests {
         }
     }
 
-    @Test("reconcile: the owner copy without an input method inside, or a failed copy, is an error; nothing registered")
+    @Test(
+        "reconcile: the owner copy without an input method inside, or a failed copy, is an error; nothing registered"
+    )
     func reconcileFails() async {
         let noBundle = Rig(installed: old)
         noBundle.files.embedded = nil
-        await #expect(throws: InputMethodInstallerError.unavailable) { try await noBundle.installer.reconcile() }
+        await #expect(throws: InputMethodInstallerError.unavailable) {
+            try await noBundle.installer.reconcile()
+        }
         let failing = Rig(installed: old)
         failing.files.installError = .invalidSignature
-        await #expect(throws: InputMethodInstallerError.invalidSignature) { try await failing.installer.reconcile() }
+        await #expect(throws: InputMethodInstallerError.invalidSignature) {
+            try await failing.installer.reconcile()
+        }
         #expect(failing.tis.log.isEmpty && failing.processes.log.isEmpty)
     }
 
-    @Test("a copy that is not the owner copy never copies the input method: install throws, nothing touched; enable and uninstall still work")
+    @Test(
+        "a copy that is not the owner copy never copies the input method: install throws, nothing touched; enable and uninstall still work"
+    )
     func notOwnerNeverCopies() async throws {
         let rig = Rig()
         rig.owner.runningCopyIsOwner = false
         #expect(!rig.installer.isOwnerCopy)
-        await #expect(throws: InputMethodInstallerError.notOwnerCopy) { try await rig.installer.install() }
+        await #expect(throws: InputMethodInstallerError.notOwnerCopy) {
+            try await rig.installer.install()
+        }
         #expect(rig.files.log.isEmpty && rig.tis.log.isEmpty)
 
         // Installed by the owner copy: this copy enables it ("Turn On Again") without copying.
@@ -419,7 +473,9 @@ struct InputMethodInstallerTests {
 
     // MARK: Uninstall (D16): prepare, wait for the user, finish
 
-    @Test("prepare: opens the Input Sources list and touches nothing else, whether or not Dấu is selected")
+    @Test(
+        "prepare: opens the Input Sources list and touches nothing else, whether or not Dấu is selected"
+    )
     func prepare() async throws {
         let rig = Rig(installed: old, sources: FakeTextInputSources.dau(enabled: true))
         rig.tis.currentID = modeID
@@ -447,13 +503,19 @@ struct InputMethodInstallerTests {
     func prepareUnavailable() async {
         let rig = Rig(installed: old, sources: FakeTextInputSources.dau(enabled: true))
         rig.files.embedded = nil
-        await #expect(throws: InputMethodInstallerError.unavailable) { try await rig.installer.prepareUninstall() }
+        await #expect(throws: InputMethodInstallerError.unavailable) {
+            try await rig.installer.prepareUninstall()
+        }
         #expect(rig.keyboardOpened.value == 0)
     }
 
-    @Test("wait: returns once the user removed Dấu from the input sources; it never disables anything itself")
+    @Test(
+        "wait: returns once the user removed Dấu from the input sources; it never disables anything itself"
+    )
     func waitUntilRemoved() async throws {
-        let rig = Rig(installed: old, sources: FakeTextInputSources.dau(enabled: true), removedByUserAfterPauses: 3)
+        let rig = Rig(
+            installed: old, sources: FakeTextInputSources.dau(enabled: true),
+            removedByUserAfterPauses: 3)
         try await rig.installer.waitUntilRemovedFromInputSources()
         #expect(rig.pauses.value == 3)
         #expect(rig.tis.log.isEmpty)
@@ -475,7 +537,9 @@ struct InputMethodInstallerTests {
         #expect(rig.installer.status() == .enabled)
     }
 
-    @Test("finish: refuses while Dấu is still in the stored input sources; nothing stopped, trashed or deleted")
+    @Test(
+        "finish: refuses while Dấu is still in the stored input sources; nothing stopped, trashed or deleted"
+    )
     func finishWhileStored() async {
         let rig = Rig(installed: old, sources: FakeTextInputSources.dau(enabled: true))
         rig.processes.running = true
@@ -494,7 +558,9 @@ struct InputMethodInstallerTests {
         #expect(rig.files.log.isEmpty)
     }
 
-    @Test("finish: once removed → stop the input method and never start it again, Trash; data deleted only when the box is ticked", arguments: [false, true])
+    @Test(
+        "finish: once removed → stop the input method and never start it again, Trash; data deleted only when the box is ticked",
+        arguments: [false, true])
     func finish(deleteSettings: Bool) async throws {
         let rig = Rig(installed: old, sources: FakeTextInputSources.dau(enabled: true))
         rig.processes.running = true
@@ -506,7 +572,10 @@ struct InputMethodInstallerTests {
         // Only System Settings' cache: the apps' caches are left alone on uninstall.
         #expect(rig.settings.log == ["clearCache"])
         #expect(rig.caches.log.isEmpty)
-        #expect(report == UninstallReport(movedToTrash: true, stillEnabled: false, dataDeleted: deleteSettings))
+        #expect(
+            report
+                == UninstallReport(
+                    movedToTrash: true, stillEnabled: false, dataDeleted: deleteSettings))
         #expect(rig.counter.value == (deleteSettings ? 1 : 0))
         #expect(rig.installer.status() == .notInstalled)
         // TIS is not asked to disable anything.
@@ -536,29 +605,36 @@ struct InputMethodInstallerTests {
 
     // MARK: Input source caches (temp folder)
 
-    @Test("caches: every subfolder's IntlDataCache.le* goes; the root, other files and links stay; an unlistable folder fails")
+    @Test(
+        "caches: every subfolder's IntlDataCache.le* goes; the root, other files and links stay; an unlistable folder fails"
+    )
     func cachesClearAll() throws {
         let fm = FileManager.default
         let root = fm.temporaryDirectory.appendingPathComponent("dau-caches-\(UUID().uuidString)")
         defer { try? fm.removeItem(at: root) }
-        let le = UserInputSourceCaches.prefix, kbdx = UserInputSourceCaches.index
+        let le = UserInputSourceCaches.prefix
+        let kbdx = UserInputSourceCaches.index
         func write(_ path: String, _ text: String = "x") throws {
             let url = root.appendingPathComponent(path)
-            try fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try fm.createDirectory(
+                at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
             try Data(text.utf8).write(to: url)
         }
-        try write(le); try write(kbdx)                                   // shared cache: untouched
+        try write(le)
+        try write(kbdx)  // shared cache: untouched
         try write("com.apple.Keyboard-Settings.extension/\(le)")
         try write("com.apple.Keyboard-Settings.extension/\(kbdx)")
         try write("ru.keepcoder.Telegram/\(le)")
         try write("ru.keepcoder.Telegram/\(kbdx)")
         try write("ru.keepcoder.Telegram/other.db")
         try write("com.example.empty/other.db")
-        let outside = fm.temporaryDirectory.appendingPathComponent("dau-caches-outside-\(UUID().uuidString)")
+        let outside = fm.temporaryDirectory.appendingPathComponent(
+            "dau-caches-outside-\(UUID().uuidString)")
         defer { try? fm.removeItem(at: outside) }
         try fm.createDirectory(at: outside, withIntermediateDirectories: true)
         try Data("x".utf8).write(to: outside.appendingPathComponent(le))
-        try fm.createSymbolicLink(at: root.appendingPathComponent("link"), withDestinationURL: outside)
+        try fm.createSymbolicLink(
+            at: root.appendingPathComponent("link"), withDestinationURL: outside)
         let locked = root.appendingPathComponent("com.example.locked")
         try fm.createDirectory(at: locked, withIntermediateDirectories: true)
         try Data("x".utf8).write(to: locked.appendingPathComponent(le))
@@ -569,29 +645,42 @@ struct InputMethodInstallerTests {
         #expect(counts == InputSourceCacheCounts(removed: 4, failed: 1))
         #expect(fm.fileExists(atPath: root.appendingPathComponent(le).path))
         #expect(fm.fileExists(atPath: root.appendingPathComponent(kbdx).path))
-        #expect(try fm.contentsOfDirectory(atPath: root.appendingPathComponent("com.apple.Keyboard-Settings.extension").path).isEmpty)
-        #expect(try fm.contentsOfDirectory(atPath: root.appendingPathComponent("ru.keepcoder.Telegram").path) == ["other.db"])
-        #expect(try fm.contentsOfDirectory(atPath: root.appendingPathComponent("com.example.empty").path) == ["other.db"])
-        #expect(fm.fileExists(atPath: outside.appendingPathComponent(le).path))   // not followed
+        #expect(
+            try fm.contentsOfDirectory(
+                atPath: root.appendingPathComponent("com.apple.Keyboard-Settings.extension").path
+            ).isEmpty)
+        #expect(
+            try fm.contentsOfDirectory(
+                atPath: root.appendingPathComponent("ru.keepcoder.Telegram").path) == ["other.db"])
+        #expect(
+            try fm.contentsOfDirectory(
+                atPath: root.appendingPathComponent("com.example.empty").path) == ["other.db"])
+        #expect(fm.fileExists(atPath: outside.appendingPathComponent(le).path))  // not followed
 
         // No cache folder known, or none there: nothing done, nothing thrown.
         #expect(UserInputSourceCaches(root: nil).clearAll() == InputSourceCacheCounts())
-        #expect(UserInputSourceCaches(root: root.appendingPathComponent("missing")).clearAll() == InputSourceCacheCounts())
+        #expect(
+            UserInputSourceCaches(root: root.appendingPathComponent("missing")).clearAll()
+                == InputSourceCacheCounts())
     }
 
-    @Test("caches: the check deletes only caches whose index lacks the bundle path; unreadable ones are skipped")
+    @Test(
+        "caches: the check deletes only caches whose index lacks the bundle path; unreadable ones are skipped"
+    )
     func cachesRemoveStale() throws {
         let fm = FileManager.default
         let root = fm.temporaryDirectory.appendingPathComponent("dau-caches-\(UUID().uuidString)")
         defer { try? fm.removeItem(at: root) }
-        let le = UserInputSourceCaches.prefix, kbdx = UserInputSourceCaches.index
+        let le = UserInputSourceCaches.prefix
+        let kbdx = UserInputSourceCaches.index
         let marker = "Input Methods/DauInputMethod.app"
         func write(_ path: String, _ text: String) throws {
             let url = root.appendingPathComponent(path)
-            try fm.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try fm.createDirectory(
+                at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
             try Data(text.utf8).write(to: url)
         }
-        try write(kbdx, "\u{0}old")                                      // shared cache: never read
+        try write(kbdx, "\u{0}old")  // shared cache: never read
         try write("fresh/\(le)", "x")
         try write("fresh/\(kbdx)", "\u{0}\u{1}/Users/u/Library/\(marker)/Contents\u{0}")
         try write("stale/\(le)", "x")
@@ -606,11 +695,19 @@ struct InputMethodInstallerTests {
 
         let counts = UserInputSourceCaches(root: root).removeCaches(notMentioning: marker)
         #expect(counts == InputSourceCacheCounts(checked: 3, stale: 2, removed: 3, failed: 0))
-        #expect(try fm.contentsOfDirectory(atPath: root.appendingPathComponent("fresh").path).sorted() == [le, kbdx])
-        #expect(try fm.contentsOfDirectory(atPath: root.appendingPathComponent("stale").path).isEmpty)
-        #expect(try fm.contentsOfDirectory(atPath: root.appendingPathComponent("staleIndexOnly").path).isEmpty)
-        #expect(try fm.contentsOfDirectory(atPath: root.appendingPathComponent("noIndex").path) == [le])
-        #expect(try fm.contentsOfDirectory(atPath: root.appendingPathComponent("unreadable").path).sorted() == [le, kbdx])
+        #expect(
+            try fm.contentsOfDirectory(atPath: root.appendingPathComponent("fresh").path).sorted()
+                == [le, kbdx])
+        #expect(
+            try fm.contentsOfDirectory(atPath: root.appendingPathComponent("stale").path).isEmpty)
+        #expect(
+            try fm.contentsOfDirectory(atPath: root.appendingPathComponent("staleIndexOnly").path)
+                .isEmpty)
+        #expect(
+            try fm.contentsOfDirectory(atPath: root.appendingPathComponent("noIndex").path) == [le])
+        #expect(
+            try fm.contentsOfDirectory(atPath: root.appendingPathComponent("unreadable").path)
+                .sorted() == [le, kbdx])
         #expect(fm.fileExists(atPath: root.appendingPathComponent(kbdx).path))
     }
 
@@ -619,13 +716,16 @@ struct InputMethodInstallerTests {
     @Test("files: staged copy swapped in, quarantine cleared, old bundle gone, no staging left")
     func files() throws {
         let fm = FileManager.default
-        let root = fm.temporaryDirectory.appendingPathComponent("dau-installer-\(UUID().uuidString)")
+        let root = fm.temporaryDirectory.appendingPathComponent(
+            "dau-installer-\(UUID().uuidString)")
         defer { try? fm.removeItem(at: root) }
         func makeBundle(_ url: URL, version: String, marker: String) throws {
             let contents = url.appendingPathComponent("Contents")
-            try fm.createDirectory(at: contents.appendingPathComponent("MacOS"), withIntermediateDirectories: true)
+            try fm.createDirectory(
+                at: contents.appendingPathComponent("MacOS"), withIntermediateDirectories: true)
             let info: [String: Any] = [
-                "CFBundleIdentifier": imID, "CFBundleVersion": version, "CFBundleShortVersionString": "0.\(version).0",
+                "CFBundleIdentifier": imID, "CFBundleVersion": version,
+                "CFBundleShortVersionString": "0.\(version).0",
                 "ComponentInputModeDict": ["tsInputModeListKey": [modeID: [:]]],
             ]
             try PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0)
@@ -635,31 +735,45 @@ struct InputMethodInstallerTests {
         let embedded = root.appendingPathComponent("App/DauInputMethod.app")
         try makeBundle(embedded, version: "2", marker: "new")
         let quarantine = "0081;00000000;Safari;"
-        #expect(setxattr(embedded.appendingPathComponent("Contents/MacOS/DauInputMethod").path, Quarantine.attribute,
-                         quarantine, quarantine.utf8.count, 0, 0) == 0)
+        #expect(
+            setxattr(
+                embedded.appendingPathComponent("Contents/MacOS/DauInputMethod").path,
+                Quarantine.attribute,
+                quarantine, quarantine.utf8.count, 0, 0) == 0)
         let dir = root.appendingPathComponent("Input Methods")
         var verified: [URL] = []
         var trashed: [URL] = []
         var files = InputMethodBundleFiles(embeddedURL: embedded, directory: dir)
-        files.verifySignature = { verified.append($0); return true }
-        files.trash = { trashed.append($0); try fm.removeItem(at: $0) }
+        files.verifySignature = {
+            verified.append($0)
+            return true
+        }
+        files.trash = {
+            trashed.append($0)
+            try fm.removeItem(at: $0)
+        }
 
         #expect(!files.isInstalled)
         #expect(files.embedded?.vietnameseModeID == modeID)
-        try files.installEmbedded()   // first install: creates the folder
+        try files.installEmbedded()  // first install: creates the folder
         #expect(files.installed?.version == "2")
 
-        try makeBundle(files.installedURL, version: "1", marker: "old")   // an older one is there
+        try makeBundle(files.installedURL, version: "1", marker: "old")  // an older one is there
         #expect(files.installed?.version == "1")
         try files.installEmbedded()
-        #expect(files.installed?.version == "2")   // read fresh, not from a Bundle cache
+        #expect(files.installed?.version == "2")  // read fresh, not from a Bundle cache
         let binary = files.installedURL.appendingPathComponent("Contents/MacOS/DauInputMethod")
         #expect(String(decoding: try Data(contentsOf: binary), as: UTF8.self) == "new")
         #expect(!Quarantine.isSet(binary))
-        #expect(Quarantine.isSet(embedded.appendingPathComponent("Contents/MacOS/DauInputMethod")))   // the app's copy untouched
+        // the app's copy untouched
+        #expect(Quarantine.isSet(embedded.appendingPathComponent("Contents/MacOS/DauInputMethod")))
         #expect(try fm.contentsOfDirectory(atPath: dir.path) == ["DauInputMethod.app"])
         // The staged copy was checked, not the app's.
-        #expect(verified.count == 2 && verified.allSatisfy { $0.lastPathComponent.hasPrefix(".DauInputMethod-staging-") })
+        #expect(
+            verified.count == 2
+                && verified.allSatisfy {
+                    $0.lastPathComponent.hasPrefix(".DauInputMethod-staging-")
+                })
 
         // A bad signature leaves the installed bundle as it was.
         files.verifySignature = { _ in false }
@@ -672,31 +786,42 @@ struct InputMethodInstallerTests {
         #expect(!files.isInstalled)
 
         // No bundle inside the app.
-        let missing = InputMethodBundleFiles(embeddedURL: root.appendingPathComponent("nope.app"), directory: dir)
+        let missing = InputMethodBundleFiles(
+            embeddedURL: root.appendingPathComponent("nope.app"), directory: dir)
         #expect(missing.embedded == nil)
         #expect(throws: InputMethodInstallerError.unavailable) { try missing.installEmbedded() }
-        #expect(throws: InputMethodInstallerError.unavailable) { try missing.replaceInstalledWithEmbedded() }
+        #expect(throws: InputMethodInstallerError.unavailable) {
+            try missing.replaceInstalledWithEmbedded()
+        }
     }
 
-    @Test("files: the swap-only path (reconcile) replaces a bundle that is there and never installs anew: nothing installed, or removed while the copy is staged → false, nothing installed, no staging left, no folder made")
+    @Test(
+        "files: the swap-only path (reconcile) replaces a bundle that is there and never installs anew: nothing installed, or removed while the copy is staged → false, nothing installed, no staging left, no folder made"
+    )
     func filesSwapOnly() throws {
         let fm = FileManager.default
-        let root = fm.temporaryDirectory.appendingPathComponent("dau-installer-\(UUID().uuidString)")
+        let root = fm.temporaryDirectory.appendingPathComponent(
+            "dau-installer-\(UUID().uuidString)")
         defer { try? fm.removeItem(at: root) }
         func makeBundle(_ url: URL, version: String) throws {
             let contents = url.appendingPathComponent("Contents")
-            try fm.createDirectory(at: contents.appendingPathComponent("MacOS"), withIntermediateDirectories: true)
+            try fm.createDirectory(
+                at: contents.appendingPathComponent("MacOS"), withIntermediateDirectories: true)
             let info: [String: Any] = ["CFBundleIdentifier": imID, "CFBundleVersion": version]
             try PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0)
                 .write(to: contents.appendingPathComponent("Info.plist"))
-            try Data(version.utf8).write(to: contents.appendingPathComponent("MacOS/DauInputMethod"))
+            try Data(version.utf8).write(
+                to: contents.appendingPathComponent("MacOS/DauInputMethod"))
         }
         let embedded = root.appendingPathComponent("App/DauInputMethod.app")
         try makeBundle(embedded, version: "2")
         let dir = root.appendingPathComponent("Input Methods")
         var files = InputMethodBundleFiles(embeddedURL: embedded, directory: dir)
         var staged = 0
-        files.verifySignature = { _ in staged += 1; return true }
+        files.verifySignature = { _ in
+            staged += 1
+            return true
+        }
 
         // Nothing installed: nothing staged, the folder is not even made.
         #expect(try files.replaceInstalledWithEmbedded() == false)
@@ -734,19 +859,29 @@ struct InputMethodInstallerTests {
     @Test("files: the staged copy and the installed copy go through the same signature check (D37)")
     func filesCheckStagedAndInstalledAlike() throws {
         let fm = FileManager.default
-        let root = fm.temporaryDirectory.appendingPathComponent("dau-installer-\(UUID().uuidString)")
+        let root = fm.temporaryDirectory.appendingPathComponent(
+            "dau-installer-\(UUID().uuidString)")
         defer { try? fm.removeItem(at: root) }
         let embedded = root.appendingPathComponent("App/DauInputMethod.app")
         let contents = embedded.appendingPathComponent("Contents")
-        try fm.createDirectory(at: contents.appendingPathComponent("MacOS"), withIntermediateDirectories: true)
-        try PropertyListSerialization.data(fromPropertyList: ["CFBundleIdentifier": imID], format: .xml, options: 0)
-            .write(to: contents.appendingPathComponent("Info.plist"))
-        var files = InputMethodBundleFiles(embeddedURL: embedded, directory: root.appendingPathComponent("Input Methods"))
+        try fm.createDirectory(
+            at: contents.appendingPathComponent("MacOS"), withIntermediateDirectories: true)
+        try PropertyListSerialization.data(
+            fromPropertyList: ["CFBundleIdentifier": imID], format: .xml, options: 0
+        )
+        .write(to: contents.appendingPathComponent("Info.plist"))
+        var files = InputMethodBundleFiles(
+            embeddedURL: embedded, directory: root.appendingPathComponent("Input Methods"))
         var checked: [URL] = []
-        files.verifySignature = { checked.append($0); return true }
+        files.verifySignature = {
+            checked.append($0)
+            return true
+        }
 
         try files.installEmbedded()
-        #expect(checked.count == 1 && checked[0].lastPathComponent.hasPrefix(".DauInputMethod-staging-"))
+        #expect(
+            checked.count == 1 && checked[0].lastPathComponent.hasPrefix(".DauInputMethod-staging-")
+        )
         #expect(files.installedIsGenuine)
         #expect(checked.count == 2 && checked[1].path == files.installedURL.path)
     }

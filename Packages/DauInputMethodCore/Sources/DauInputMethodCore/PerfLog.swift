@@ -10,9 +10,9 @@ public struct PerfLog {
     public static let subsystem = Bundle.main.bundleIdentifier ?? "DauInputMethod"
     static let logger = Logger(subsystem: subsystem, category: "perf")
     #if DEBUG
-    public static let signposter = OSSignposter(subsystem: subsystem, category: "perf")
+        public static let signposter = OSSignposter(subsystem: subsystem, category: "perf")
     #else
-    public static let signposter = OSSignposter.disabled
+        public static let signposter = OSSignposter.disabled
     #endif
 
     /// What the key did. Raw values are parsed by `scripts/perf/perf-report.sh`.
@@ -92,16 +92,16 @@ public struct PerfLog {
     static let defaultsKey = "DauPerfLog"
     public let enabled: Bool
     #if DEBUG
-    /// The process's log when `enabled` (`DiagnosticLog`).
-    let diagnostics: DiagnosticLog?
+        /// The process's log when `enabled` (`DiagnosticLog`).
+        let diagnostics: DiagnosticLog?
     #endif
 
     public init() {
         #if DEBUG
-        enabled = UserDefaults.standard.bool(forKey: Self.defaultsKey)
-        diagnostics = enabled ? DiagnosticLog.shared() : nil
+            enabled = UserDefaults.standard.bool(forKey: Self.defaultsKey)
+            diagnostics = enabled ? DiagnosticLog.shared() : nil
         #else
-        enabled = false
+            enabled = false
         #endif
     }
 
@@ -117,54 +117,56 @@ public struct PerfLog {
     }
 
     #if DEBUG
-    /// Captures one key for the log, when on. `make` runs only then, after the capture's
-    /// start time is taken; call it after every client call of the key. Returns the `seq` of
-    /// the stored record, nil when the log is off or the ring dropped it.
-    @discardableResult
-    public func capture(_ make: () -> KeyTrace) -> UInt64? {
-        guard let diagnostics else { return nil }
-        let start = PerfLog.now()
-        var trace = make()
-        trace.captureStartNs = start
-        guard case .stored(let seq) = diagnostics.append(.key(trace), atNs: start) else { return nil }
-        return seq
-    }
+        /// Captures one key for the log, when on. `make` runs only then, after the capture's
+        /// start time is taken; call it after every client call of the key. Returns the `seq` of
+        /// the stored record, nil when the log is off or the ring dropped it.
+        @discardableResult
+        public func capture(_ make: () -> KeyTrace) -> UInt64? {
+            guard let diagnostics else { return nil }
+            let start = PerfLog.now()
+            var trace = make()
+            trace.captureStartNs = start
+            guard case .stored(let seq) = diagnostics.append(.key(trace), atNs: start) else {
+                return nil
+            }
+            return seq
+        }
 
-    /// The last statement of the `handle(_:client:)` call that stored key `keySeq`
-    /// (`HandleTailTrace`).
-    public func captureHandleTail(keySeq: UInt64) {
-        guard let diagnostics else { return }
-        let now = PerfLog.now()
-        diagnostics.append(.handleTail(HandleTailTrace(keySeq: keySeq, atNs: now)), atNs: now)
-    }
+        /// The last statement of the `handle(_:client:)` call that stored key `keySeq`
+        /// (`HandleTailTrace`).
+        public func captureHandleTail(keySeq: UInt64) {
+            guard let diagnostics else { return }
+            let now = PerfLog.now()
+            diagnostics.append(.handleTail(HandleTailTrace(keySeq: keySeq, atNs: now)), atNs: now)
+        }
 
-    /// Writes every record captured so far and a `drain` line; waits for it. Main thread.
-    public func drain(_ trigger: DiagnosticLog.Trigger) {
-        diagnostics?.drainNow(trigger)
-    }
+        /// Writes every record captured so far and a `drain` line; waits for it. Main thread.
+        public func drain(_ trigger: DiagnosticLog.Trigger) {
+            diagnostics?.drainNow(trigger)
+        }
 
-    /// `drain` on the process's log, if a client session started it.
-    public static func drainIfStarted(_ trigger: DiagnosticLog.Trigger) {
-        DiagnosticLog.existing?.drainNow(trigger)
-    }
+        /// `drain` on the process's log, if a client session started it.
+        public static func drainIfStarted(_ trigger: DiagnosticLog.Trigger) {
+            DiagnosticLog.existing?.drainNow(trigger)
+        }
     #endif
 
     #if DEBUG
-    /// A modifier change the input method saw (`ModifierTrace`).
-    public func captureModifiers(_ make: () -> ModifierTrace) {
-        guard let diagnostics else { return }
-        var trace = make()
-        trace.atNs = PerfLog.now()
-        diagnostics.append(.modifiers(trace), atNs: trace.atNs)
-    }
+        /// A modifier change the input method saw (`ModifierTrace`).
+        public func captureModifiers(_ make: () -> ModifierTrace) {
+            guard let diagnostics else { return }
+            var trace = make()
+            trace.atNs = PerfLog.now()
+            diagnostics.append(.modifiers(trace), atNs: trace.atNs)
+        }
     #endif
 
     /// Non-key events worth counting while testing (client changed, mode changed…).
     public func note(_ event: StaticString, app: String) {
         #if DEBUG
-        guard let diagnostics else { return }
-        let now = PerfLog.now()
-        diagnostics.append(.note(NoteTrace(name: event, app: app, atNs: now)), atNs: now)
+            guard let diagnostics else { return }
+            let now = PerfLog.now()
+            diagnostics.append(.note(NoteTrace(name: event, app: app, atNs: now)), atNs: now)
         #endif
     }
 }

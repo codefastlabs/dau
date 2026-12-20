@@ -33,14 +33,16 @@ public struct SettingsStore: @unchecked Sendable {
     /// The App Group identifier in `bundle`'s Info.plist; nil when missing or unexpanded.
     public static func appGroupIdentifier(in bundle: Bundle = .main) -> String? {
         guard let value = bundle.object(forInfoDictionaryKey: appGroupInfoKey) as? String,
-              !value.isEmpty, !value.contains("$(") else { return nil }
+            !value.isEmpty, !value.contains("$(")
+        else { return nil }
         return value
     }
 
     /// The store of `bundle`'s App Group; nil when there is none or it cannot be opened.
     public static func appGroup(bundle: Bundle = .main) -> SettingsStore? {
         guard let suite = appGroupIdentifier(in: bundle),
-              let defaults = UserDefaults(suiteName: suite) else { return nil }
+            let defaults = UserDefaults(suiteName: suite)
+        else { return nil }
         return SettingsStore(defaults: defaults, suiteName: suite)
     }
 
@@ -79,14 +81,17 @@ public struct SettingsStore: @unchecked Sendable {
     /// Both processes load at every activation or change notification, so each fault is
     /// logged once per process (D8).
     static let faults = OnceGate<Fault>()
-    private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "DauShared",
-                                       category: "settings")
+    private static let logger = Logger(
+        subsystem: Bundle.main.bundleIdentifier ?? "DauShared",
+        category: "settings")
 
     /// Logs the error's domain and code only: a decoding error's description quotes the data.
     private static func logOnce(_ fault: Fault, _ error: Error) {
         guard faults.firstTime(fault) else { return }
         let ns = error as NSError
-        logger.error("event=\(fault.rawValue, privacy: .public) domain=\(ns.domain, privacy: .public) code=\(ns.code, privacy: .public)")
+        logger.error(
+            "event=\(fault.rawValue, privacy: .public) domain=\(ns.domain, privacy: .public) code=\(ns.code, privacy: .public)"
+        )
     }
 
     /// A Darwin notification reaches every process, the sandboxed input method included.

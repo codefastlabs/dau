@@ -1,7 +1,8 @@
 import DauEngine
 import DauShared
-@testable import DauInputMethodCore
 import Testing
+
+@testable import DauInputMethodCore
 
 @Suite("EngineSettings (shared settings → engine options)")
 struct EngineSettingsTests {
@@ -35,15 +36,16 @@ struct EngineSettingsTests {
         /// What the input method does on a settings notification.
         mutating func apply(_ settings: DauSettings) -> Bool {
             let changed = EngineSettings.apply(settings, to: &engine)
-            if changed { screen.removeAll() } // the word is forgotten; new text starts here
+            if changed { screen.removeAll() }  // the word is forgotten; new text starts here
             return changed
         }
     }
 
     @Test("a new controller's engine uses the stored settings")
     func initialOptions() {
-        let settings = DauSettings(typingMethod: .vni, tonePlacement: .classic, freeMarking: false,
-                                   autoRestore: false, advanced: .allowZFWJ)
+        let settings = DauSettings(
+            typingMethod: .vni, tonePlacement: .classic, freeMarking: false,
+            autoRestore: false, advanced: .allowZFWJ)
         var t = Typist(settings)
         #expect(t.engine.options == settings.engineOptions)
         #expect(t.type("Vie65t") == "Việt")
@@ -80,12 +82,24 @@ struct EngineSettingsTests {
     func eachSettingCounts() {
         let base = DauSettings.defaults
         var changes: [DauSettings] = []
-        var s = base; s.typingMethod = .simpleTelex; changes.append(s)
-        s = base; s.tonePlacement = .classic; changes.append(s)
-        s = base; s.freeMarking = false; changes.append(s)
-        s = base; s.autoRestore = false; changes.append(s)
-        s = base; s.consonantShortcuts = true; changes.append(s)
-        s = base; s.allowZFWJ = true; changes.append(s)
+        var s = base
+        s.typingMethod = .simpleTelex
+        changes.append(s)
+        s = base
+        s.tonePlacement = .classic
+        changes.append(s)
+        s = base
+        s.freeMarking = false
+        changes.append(s)
+        s = base
+        s.autoRestore = false
+        changes.append(s)
+        s = base
+        s.consonantShortcuts = true
+        changes.append(s)
+        s = base
+        s.allowZFWJ = true
+        changes.append(s)
         for changed in changes {
             var engine = VietEngine(options: base.engineOptions)
             #expect(EngineSettings.apply(changed, to: &engine) == true)

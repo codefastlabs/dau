@@ -1,13 +1,16 @@
 import Foundation
-@testable import DauInputMethodCore
 import Testing
+
+@testable import DauInputMethodCore
 
 /// A word typed without its tone, Space, ⌫ back over the Space, then the mark key: the
 /// mark reaches the word ("học", not "hocj") at any pace and after a read that got
 /// nothing. Late answers are in `LateAnswerTests` and `LateBackspaceMarkTests`.
 @Suite("InPlaceComposer: ⌫ over Space, then a mark key")
 struct BackspaceThenMarkTests {
-    @Test("1: ⌫ then the mark key under 50 ms: the mark applies (D20 does not wait)", arguments: [0.005, 0.03])
+    @Test(
+        "1: ⌫ then the mark key under 50 ms: the mark applies (D20 does not wait)",
+        arguments: [0.005, 0.03])
     func fastMarkAfterBackspace(_ interval: Double) {
         var s = InPlaceSession("Tôi ")
         s.interval = interval
@@ -19,7 +22,9 @@ struct BackspaceThenMarkTests {
     /// One odd answer to a read (no position: NSTextInputClient allows `{NSNotFound, 0}`
     /// when there is no selection; or no text) costs that key only, not every later D20
     /// read until the next activation (D20, "Phạm vi").
-    @Test("2: one read that got no position or no text costs only that key (D18, D20)", arguments: [false, true])
+    @Test(
+        "2: one read that got no position or no text costs only that key (D18, D20)",
+        arguments: [false, true])
     func oneOddAnswer(_ nilText: Bool) {
         var s = InPlaceSession("Xin chao ")
         if nilText { s.doc.noText = true } else { s.doc.noAccess = true }

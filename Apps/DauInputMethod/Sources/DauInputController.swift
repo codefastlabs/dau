@@ -1,10 +1,10 @@
 import AppKit
 import Carbon
+import DauEngine
+import DauInputMethodCore
+import DauShared
 import InputMethodKit
 import os
-import DauEngine
-import DauShared
-import DauInputMethodCore
 
 /// One instance per client session, owning its own engine and composers: the input method
 /// has no global mutable state.
@@ -74,7 +74,9 @@ final class DauInputController: IMKInputController {
         // always goes to the app (handle returns false). Modifier changes show a ⌘ shortcut
         // the app ran without sending the key here (`UnseenShortcut`), and the copies a client
         // sends again tell when it ran one it did send (`ModifierCopies`).
-        let mask: NSEvent.EventTypeMask = [.keyDown, .flagsChanged, .leftMouseDown, .rightMouseDown, .otherMouseDown]
+        let mask: NSEvent.EventTypeMask = [
+            .keyDown, .flagsChanged, .leftMouseDown, .rightMouseDown, .otherMouseDown,
+        ]
         return Int(truncatingIfNeeded: mask.rawValue)
     }
 
@@ -83,19 +85,25 @@ final class DauInputController: IMKInputController {
         // `ModifierCopies` sees every modifier change, during a client call too, or the copies
         // after it would be taken for the keyboard's.
         let change = event?.type == .flagsChanged ? modifierChange(event) : nil
-        guard let consumed = reentry.key({
-            handleOutsideReentry(event, change: change, client: sender, keySeq: &keySeq)
-        }) else {
+        guard
+            let consumed = reentry.key({
+                handleOutsideReentry(event, change: change, client: sender, keySeq: &keySeq)
+            })
+        else {
             // A modifier change is not a key: the word goes on (`UnseenShortcut` misses at
             // most one ⌘ going up).
             if event?.type == .flagsChanged {
-                if change == .copyAfterShortcut { reentry.run { [weak self] in self?.typeHeldKeys(client: sender) } }
+                if change == .copyAfterShortcut {
+                    reentry.run { [weak self] in self?.typeHeldKeys(client: sender) }
+                }
                 return false
             }
             // A character held after a shortcut stays behind the held ones.
             if heldKeys != nil, let event, event.type == .keyDown,
-               case .character(let key) = KeyRouter.route(keyCode: event.keyCode, modifiers: event.modifierFlags,
-                                                          characters: event.characters) {
+                case .character(let key) = KeyRouter.route(
+                    keyCode: event.keyCode, modifiers: event.modifierFlags,
+                    characters: event.characters)
+            {
                 heldKeys?.append(key)
                 return true
             }
@@ -105,14 +113,16 @@ final class DauInputController: IMKInputController {
             return false
         }
         #if DEBUG
-        if let keySeq { perf.captureHandleTail(keySeq: keySeq) }
+            if let keySeq { perf.captureHandleTail(keySeq: keySeq) }
         #endif
         return consumed
     }
 
     /// `keySeq`: set to the perf log's `seq` when this call stored a key record (Debug).
-    private func handleOutsideReentry(_ event: NSEvent?, change: ModifierCopies.Change?, client sender: Any?,
-                                      keySeq: inout UInt64?) -> Bool {
+    private func handleOutsideReentry(
+        _ event: NSEvent?, change: ModifierCopies.Change?, client sender: Any?,
+        keySeq: inout UInt64?
+    ) -> Bool {
         let start = PerfLog.now()
         let signpost = PerfLog.signposter.beginInterval("handle")
         defer { PerfLog.signposter.endInterval("handle", signpost) }
@@ -129,7 +139,7 @@ final class DauInputController: IMKInputController {
             let change = change ?? .keyboard
             let unseen = change == .keyboard && unseenShortcut.modifiersChanged(event.modifierFlags)
             #if DEBUG
-            captureModifiers(event, change: change, unseen: unseen)
+                captureModifiers(event, change: change, unseen: unseen)
             #endif
             if change == .copyAfterShortcut { typeHeldKeys(client: sender) }
             guard unseen, !underline else { return false }
@@ -140,7 +150,9 @@ final class DauInputController: IMKInputController {
             // the cursor (D4: reset, no restore).
             let committed = resetComposition(client: sender)
             inPlace.noteEvent(at: event.timestamp)
-            keySeq = record(KeyResult(kind: committed ? .commit : .reset), start: start, eventTime: event.timestamp)
+            keySeq = record(
+                KeyResult(kind: committed ? .commit : .reset), start: start,
+                eventTime: event.timestamp)
             return false
         default:
             return false
@@ -155,20 +167,24 @@ final class DauInputController: IMKInputController {
 
         let timed = TimedClient(client)
         if event.type == .flagsChanged {
-            let outcome = inPlace.unseenShortcut(time: event.timestamp, engine: &engine, client: timed)
+            let outcome = inPlace.unseenShortcut(
+                time: event.timestamp, engine: &engine, client: timed)
             var result = KeyResult(consumed: false, kind: outcome.kind)
             result.calls = timed.calls
             keySeq = record(result, start: start, eventTime: event.timestamp)
             return false
         }
         // `characters` throws for non-key events; the type was checked above (D18).
-        let route = KeyRouter.route(keyCode: event.keyCode,
-                                    modifiers: event.modifierFlags,
-                                    characters: event.characters)
+        let route = KeyRouter.route(
+            keyCode: event.keyCode,
+            modifiers: event.modifierFlags,
+            characters: event.characters)
         if heldKeys != nil {
             if case .character(let key) = route {
                 heldKeys?.append(key)
-                keySeq = record(KeyResult(consumed: true, kind: .held), start: start, eventTime: event.timestamp)
+                keySeq = record(
+                    KeyResult(consumed: true, kind: .held), start: start, eventTime: event.timestamp
+                )
                 return true
             }
             typeHeldKeys(client: sender)
@@ -177,15 +193,18 @@ final class DauInputController: IMKInputController {
         if underline {
             result = processMarked(route, client: timed)
         } else {
-            let outcome = inPlace.handle(route, time: event.timestamp, engine: &engine, client: timed)
+            let outcome = inPlace.handle(
+                route, time: event.timestamp, engine: &engine, client: timed)
             result = KeyResult(consumed: outcome.consumed, kind: outcome.kind)
             #if DEBUG
-            result.inPlace = outcome
+                result.inPlace = outcome
             #endif
         }
         result.calls = timed.calls
         keySeq = record(result, start: start, eventTime: event.timestamp)
-        if route == .ignore, event.modifierFlags.contains(.command), !underline, modifierCopies.shortcutKey() {
+        if route == .ignore, event.modifierFlags.contains(.command), !underline,
+            modifierCopies.shortcutKey()
+        {
             holdKeys()
         }
         return result.consumed
@@ -195,9 +214,11 @@ final class DauInputController: IMKInputController {
     /// system state).
     private func modifierChange(_ event: NSEvent?) -> ModifierCopies.Change? {
         guard let event else { return nil }
-        let held = NSEvent.ModifierFlags(rawValue: UInt(CGEventSource.flagsState(.hidSystemState).rawValue))
-        return modifierCopies.changed(to: event.modifierFlags, keyCode: event.keyCode, keyboardHolds: held,
-                                      at: ProcessInfo.processInfo.systemUptime)
+        let held = NSEvent.ModifierFlags(
+            rawValue: UInt(CGEventSource.flagsState(.hidSystemState).rawValue))
+        return modifierCopies.changed(
+            to: event.modifierFlags, keyCode: event.keyCode, keyboardHolds: held,
+            at: ProcessInfo.processInfo.systemUptime)
     }
 
     /// Holds the characters typed next until the app runs the shortcut, or for
@@ -244,8 +265,8 @@ final class DauInputController: IMKInputController {
         var kind: PerfLog.Kind = .pass
         var calls = ClientCallTimeline()
         #if DEBUG
-        /// In-place mode: what the composer did (Debug perf log, `KeyTrace.InPlace`).
-        var inPlace: InPlaceComposer.Outcome?
+            /// In-place mode: what the composer did (Debug perf log, `KeyTrace.InPlace`).
+            var inPlace: InPlaceComposer.Outcome?
         #endif
     }
 
@@ -267,32 +288,40 @@ final class DauInputController: IMKInputController {
 
     /// Debug perf log (D8): the `seq` of the key record stored, nil if none. `start`:
     #if DEBUG
-    /// Logs a modifier change with the keyboard's own state (`ModifierTrace`).
-    private func captureModifiers(_ event: NSEvent, change: ModifierCopies.Change, unseen: Bool) {
-        let sinceChange = CGEventSource.secondsSinceLastEventType(.hidSystemState, eventType: .flagsChanged)
-        let flags = event.modifierFlags
-        let held = CGEventSource.flagsState(.hidSystemState)
-        perf.captureModifiers {
-            ModifierTrace(keyCode: event.keyCode, command: flags.contains(.command), shift: flags.contains(.shift),
-                          commandHeld: held.contains(.maskCommand),
-                          sinceKeyboardChangeNs: sinceChange.isFinite ? Int64(sinceChange * 1e9) : -1,
-                          flagsRaw: UInt64(flags.rawValue), heldRaw: held.rawValue,
-                          copy: change != .keyboard, unseen: unseen, app: clientApp, eventNs: PerfLog.eventNs(event.timestamp), atNs: 0)
+        /// Logs a modifier change with the keyboard's own state (`ModifierTrace`).
+        private func captureModifiers(_ event: NSEvent, change: ModifierCopies.Change, unseen: Bool)
+        {
+            let sinceChange = CGEventSource.secondsSinceLastEventType(
+                .hidSystemState, eventType: .flagsChanged)
+            let flags = event.modifierFlags
+            let held = CGEventSource.flagsState(.hidSystemState)
+            perf.captureModifiers {
+                ModifierTrace(
+                    keyCode: event.keyCode, command: flags.contains(.command),
+                    shift: flags.contains(.shift),
+                    commandHeld: held.contains(.maskCommand),
+                    sinceKeyboardChangeNs: sinceChange.isFinite ? Int64(sinceChange * 1e9) : -1,
+                    flagsRaw: UInt64(flags.rawValue), heldRaw: held.rawValue,
+                    copy: change != .keyboard, unseen: unseen, app: clientApp,
+                    eventNs: PerfLog.eventNs(event.timestamp), atNs: 0)
+            }
         }
-    }
     #endif
 
     /// `PerfLog.now()` when `handle` began; `eventTime`: the event's `timestamp`. Called once
     /// every decision and client call of the key is done.
     private func record(_ result: KeyResult, start: UInt64, eventTime: TimeInterval) -> UInt64? {
         #if DEBUG
-        let handleEnd = PerfLog.now()
-        return perf.capture {
-            KeyTrace(kind: result.kind, app: clientApp, startNs: start, eventNs: PerfLog.eventNs(eventTime),
-                     handleEndNs: handleEnd, calls: result.calls, inPlace: result.inPlace.map(KeyTrace.InPlace.init))
-        }
+            let handleEnd = PerfLog.now()
+            return perf.capture {
+                KeyTrace(
+                    kind: result.kind, app: clientApp, startNs: start,
+                    eventNs: PerfLog.eventNs(eventTime),
+                    handleEndNs: handleEnd, calls: result.calls,
+                    inPlace: result.inPlace.map(KeyTrace.InPlace.init))
+            }
         #else
-        return nil
+            return nil
         #endif
     }
 
@@ -306,7 +335,7 @@ final class DauInputController: IMKInputController {
         typeHeldKeys(client: client)
         inPlace.reset(engine: &engine)
         guard composer.isComposing else {
-            composer.abandon(engine: &engine) // resets the engine; no text to keep
+            composer.abandon(engine: &engine)  // resets the engine; no text to keep
             return false
         }
         let target = (markedClient as? IMKTextInput) ?? (client as? IMKTextInput)
@@ -333,7 +362,7 @@ final class DauInputController: IMKInputController {
                 perf.note("client-changed", app: clientApp)
             }
             clientID = id
-            inPlace.activate() // a new client may give text (D20) even if the last did not
+            inPlace.activate()  // a new client may give text (D20) even if the last did not
         }
     }
 
@@ -371,11 +400,11 @@ final class DauInputController: IMKInputController {
         case .firstKey: perf.note("activate-first-key", app: clientApp)
         }
         #if DEBUG
-        // D8: when focus went to an app in underline mode is typing metadata, so Release
-        // logs nothing per activation.
-        if underline {
-            settingsLogger.notice("event=underline-on app=\(self.clientApp, privacy: .public)")
-        }
+            // D8: when focus went to an app in underline mode is typing metadata, so Release
+            // logs nothing per activation.
+            if underline {
+                settingsLogger.notice("event=underline-on app=\(self.clientApp, privacy: .public)")
+            }
         #endif
     }
 
@@ -383,7 +412,10 @@ final class DauInputController: IMKInputController {
     private func readClientApp(_ sender: Any?) {
         activation.activate(
             clientBundleID: { (sender as? IMKTextInput)?.bundleIdentifier() },
-            frontmost: { onMain(.frontmostApp) { NSWorkspace.shared.frontmostApplication?.bundleIdentifier } ?? nil })
+            frontmost: {
+                onMain(.frontmostApp) { NSWorkspace.shared.frontmostApplication?.bundleIdentifier }
+                    ?? nil
+            })
         if activation.appSource == .frontmost {
             perf.note("client-bundle-id-frontmost", app: clientApp)
         }
@@ -396,7 +428,7 @@ final class DauInputController: IMKInputController {
             modifierCopies.deactivate()
             perf.note("deactivate", app: clientApp)
             #if DEBUG
-            perf.drain(.deactivate)
+                perf.drain(.deactivate)
             #endif
         }
         super.deactivateServer(sender)
@@ -411,7 +443,8 @@ final class DauInputController: IMKInputController {
         outsideKey { [self] in
             perf.note("commit-composition", app: clientApp)
             typeHeldKeys(client: sender)
-            guard !underline, sender is IMKTextInput, inPlace.commitRequested(engine: &engine) else {
+            guard !underline, sender is IMKTextInput, inPlace.commitRequested(engine: &engine)
+            else {
                 _ = resetComposition(client: sender)
                 return
             }
@@ -464,7 +497,8 @@ final class DauInputController: IMKInputController {
         guard quitObserver == nil else { return }
         let target = WeakController(self)
         quitObserver = NotificationCenter.default.addObserver(
-            forName: .dauQuitRequested, object: nil, queue: nil) { _ in
+            forName: .dauQuitRequested, object: nil, queue: nil
+        ) { _ in
             guard DauInputController.isOnMain(.quitRequest) else { return }
             target.controller?.quitRequested()
         }
@@ -510,8 +544,9 @@ final class DauInputController: IMKInputController {
     private func inputSourceDidChange() {
         outsideKey { [self] in
             let current = readSourceID()
-            let ends = InputSourceChange.endsWord(previous: lastSourceID, current: current,
-                                                  ownBundleID: Bundle.main.bundleIdentifier)
+            let ends = InputSourceChange.endsWord(
+                previous: lastSourceID, current: current,
+                ownBundleID: Bundle.main.bundleIdentifier)
             lastSourceID = current
             let now = ProcessInfo.processInfo.systemUptime
             // Debug only (PerfLog): a notification that changed nothing, kept so a run can
@@ -562,8 +597,9 @@ final class DauInputController: IMKInputController {
     /// Applies new settings to this controller. A change of engine options in the middle
     /// of a word drops the word first (`EngineSettings.apply`).
     private func apply(_ new: DauSettings) {
-        let newUnderline = UnderlineMode.isOn(settings: new, bundleID: clientApp,
-                                              debugForced: Self.debugForcedUnderline())
+        let newUnderline = UnderlineMode.isOn(
+            settings: new, bundleID: clientApp,
+            debugForced: Self.debugForcedUnderline())
         if newUnderline != underline || new.engineOptions != engine.options {
             // D4: a settings change ends the word without restoring it; a marked word is
             // committed as shown before the engine is reset or the mode switches.
@@ -588,13 +624,13 @@ final class DauInputController: IMKInputController {
     /// activation and on settings changes, never per key. Release builds read nothing.
     private static func debugList(_ key: String) -> [String] {
         #if DEBUG
-        let any = kCFPreferencesAnyApplication
-        // Pick up a `defaults write -g` made since the last read.
-        CFPreferencesAppSynchronize(any)
-        let value = CFPreferencesCopyAppValue(key as CFString, any)
-        return (value as? [Any])?.compactMap { $0 as? String } ?? []
+            let any = kCFPreferencesAnyApplication
+            // Pick up a `defaults write -g` made since the last read.
+            CFPreferencesAppSynchronize(any)
+            let value = CFPreferencesCopyAppValue(key as CFString, any)
+            return (value as? [Any])?.compactMap { $0 as? String } ?? []
         #else
-        return []
+            return []
         #endif
     }
 
@@ -625,7 +661,9 @@ final class DauInputController: IMKInputController {
             settingsLogger.error("event=menu-nil main=\(onMainThread ? 1 : 0, privacy: .public)")
         }
         #if DEBUG
-        settingsLogger.notice("event=menu built=\(built ? 1 : 0, privacy: .public) main=\(onMainThread ? 1 : 0, privacy: .public) app=\(self.clientApp, privacy: .public)")
+            settingsLogger.notice(
+                "event=menu built=\(built ? 1 : 0, privacy: .public) main=\(onMainThread ? 1 : 0, privacy: .public) app=\(self.clientApp, privacy: .public)"
+            )
         #endif
     }
 
@@ -638,9 +676,19 @@ final class DauInputController: IMKInputController {
             let menu = NSMenu()
             menu.autoenablesItems = false
             let methods: [(String, DauSettings.TypingMethod, Selector)] = [
-                (String(localized: "Telex", comment: "Input menu: typing method name."), .telex, #selector(selectTelex(_:))),
-                (String(localized: "VNI", comment: "Input menu: typing method name."), .vni, #selector(selectVNI(_:))),
-                (String(localized: "Simple Telex", comment: "Input menu: typing method name (D29)."), .simpleTelex, #selector(selectSimpleTelex(_:))),
+                (
+                    String(localized: "Telex", comment: "Input menu: typing method name."), .telex,
+                    #selector(selectTelex(_:))
+                ),
+                (
+                    String(localized: "VNI", comment: "Input menu: typing method name."), .vni,
+                    #selector(selectVNI(_:))
+                ),
+                (
+                    String(
+                        localized: "Simple Telex", comment: "Input menu: typing method name (D29)."),
+                    .simpleTelex, #selector(selectSimpleTelex(_:))
+                ),
             ]
             for (title, method, action) in methods {
                 let item = NSMenuItem(title: title, action: action, keyEquivalent: "")
@@ -648,8 +696,12 @@ final class DauInputController: IMKInputController {
                 menu.addItem(item)
             }
             menu.addItem(.separator())
-            menu.addItem(NSMenuItem(title: String(localized: "Dấu Settings…", comment: "Input menu: opens the Dấu app (Settings window)."),
-                                    action: #selector(openHostApp(_:)), keyEquivalent: ""))
+            menu.addItem(
+                NSMenuItem(
+                    title: String(
+                        localized: "Dấu Settings…",
+                        comment: "Input menu: opens the Dấu app (Settings window)."),
+                    action: #selector(openHostApp(_:)), keyEquivalent: ""))
             return menu
         }
     }
@@ -773,7 +825,8 @@ private final class TimedClient: MarkedTextClient, InPlaceClient {
     func setMarkedText(_ text: String, selectionRange: NSRange, replacementRange: NSRange) {
         let start = PerfLog.now()
         let signpost = PerfLog.signposter.beginInterval("setMarkedText")
-        client.setMarkedText(text, selectionRange: selectionRange, replacementRange: replacementRange)
+        client.setMarkedText(
+            text, selectionRange: selectionRange, replacementRange: replacementRange)
         PerfLog.signposter.endInterval("setMarkedText", signpost)
         calls.record(.setMarkedText, startNs: start, endNs: PerfLog.now())
     }
@@ -803,7 +856,9 @@ private final class InputSourceObserver {
 
     init(_ handler: @escaping @Sendable () -> Void) {
         let name = Notification.Name(kTISNotifySelectedKeyboardInputSourceChanged as String)
-        token = DistributedNotificationCenter.default().addObserver(forName: name, object: nil, queue: .main) { _ in
+        token = DistributedNotificationCenter.default().addObserver(
+            forName: name, object: nil, queue: .main
+        ) { _ in
             handler()
         }
     }

@@ -1,8 +1,9 @@
-import Foundation
 import DauEngine
 import DauShared
-@testable import DauInputMethodCore
+import Foundation
 import Testing
+
+@testable import DauInputMethodCore
 
 /// Keys → composer → `ScriptedClient`. The app's text is every `insertText` and every key
 /// left to the app, applied in order (D11 "Vì sao"). A key answers from that text, on time,
@@ -38,7 +39,10 @@ struct LateSession {
         let (selections, reads, inserts) = (client.selections, client.reads, client.inserts.count)
         last = composer.handle(route, time: now, engine: &engine, client: client)
         if client.selections - selections > 1 + last.allowedExtraAsks || client.reads - reads > 1
-            || client.inserts.count - inserts > 1 { overCalls += 1 }
+            || client.inserts.count - inserts > 1
+        {
+            overCalls += 1
+        }
         kinds.append(last.kind)
         for insert in client.inserts[inserts...] { apply(insert.text, at: insert.range) }
         if leftToApp(route, last) { applyKey(route) }
@@ -66,7 +70,9 @@ struct LateSession {
     private mutating func apply(_ inserted: String, at range: NSRange) {
         let target = range.location == NSNotFound ? NSRange(location: caret, length: 0) : range
         guard target.location >= 0, target.location + target.length == caret else {
-            Issue.record("\(inserted.debugDescription) at \(range.location),\(range.length) does not end at the caret \(caret)")
+            Issue.record(
+                "\(inserted.debugDescription) at \(range.location),\(range.length) does not end at the caret \(caret)"
+            )
             return
         }
         let units = Array(inserted.utf16)

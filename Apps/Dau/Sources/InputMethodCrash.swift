@@ -26,11 +26,15 @@ struct InputMethodCrash: Equatable, Sendable {
     /// header is not a JSON object; its `timestamp` gives the date, else `modified`.
     init?(ips data: Data, modified: Date) {
         let newline = data.firstIndex(of: UInt8(ascii: "\n")) ?? data.endIndex
-        guard let header = try? JSONSerialization.jsonObject(with: data[..<newline]) as? [String: Any] else {
+        guard
+            let header = try? JSONSerialization.jsonObject(with: data[..<newline]) as? [String: Any]
+        else {
             return nil
         }
-        let body = newline < data.endIndex
-            ? (try? JSONSerialization.jsonObject(with: data[data.index(after: newline)...])) as? [String: Any]
+        let body =
+            newline < data.endIndex
+            ? (try? JSONSerialization.jsonObject(with: data[data.index(after: newline)...]))
+                as? [String: Any]
             : nil
         let exception = body?["exception"] as? [String: Any]
         self.date = (header["timestamp"] as? String).flatMap(Self.timestamp) ?? modified
@@ -47,9 +51,9 @@ struct InputMethodCrash: Equatable, Sendable {
     /// "EXC_CRASH (SIGSEGV)", either part alone, or nil.
     var exceptionName: String? {
         switch (exceptionType, signal) {
-        case let (type?, signal?): "\(type) (\(signal))"
-        case let (type?, nil): type
-        case let (nil, signal?): signal
+        case (let type?, let signal?): "\(type) (\(signal))"
+        case (let type?, nil): type
+        case (nil, let signal?): signal
         case (nil, nil): nil
         }
     }
@@ -67,15 +71,20 @@ struct InputMethodCrash: Equatable, Sendable {
 
     /// The input method's crashes whose report was written since `date`, newest first. A
     /// missing or unreadable folder or file counts as no crash.
-    static func recent(in directory: URL = reportsDirectory, since date: Date,
-                       fileManager: FileManager = .default) -> [InputMethodCrash] {
-        let files = (try? fileManager.contentsOfDirectory(
-            at: directory, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
+    static func recent(
+        in directory: URL = reportsDirectory, since date: Date,
+        fileManager: FileManager = .default
+    ) -> [InputMethodCrash] {
+        let files =
+            (try? fileManager.contentsOfDirectory(
+                at: directory, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
         return files.compactMap { file -> InputMethodCrash? in
             guard isReportName(file.lastPathComponent),
-                  let modified = try? file.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate,
-                  modified >= date,
-                  let data = try? Data(contentsOf: file) else { return nil }
+                let modified = try? file.resourceValues(forKeys: [.contentModificationDateKey])
+                    .contentModificationDate,
+                modified >= date,
+                let data = try? Data(contentsOf: file)
+            else { return nil }
             return InputMethodCrash(ips: data, modified: modified)
         }
         .sorted { $0.date > $1.date }

@@ -1,5 +1,6 @@
 import Foundation
 import os
+
 @testable import DauInputMethodCore
 
 /// A value shared between test threads.

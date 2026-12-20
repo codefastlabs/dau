@@ -1,10 +1,13 @@
-import Foundation
 import DauEngine
 import DauShared
-@testable import DauInputMethodCore
+import Foundation
 import Testing
 
-@Suite("In-place mode with a client that holds only the word before the caret (answers from Cursor logs)")
+@testable import DauInputMethodCore
+
+@Suite(
+    "In-place mode with a client that holds only the word before the caret (answers from Cursor logs)"
+)
 struct HeldTextComposerTests {
     struct Session {
         var engine = VietEngine(options: DauSettings.defaults.engineOptions)
@@ -21,8 +24,14 @@ struct HeldTextComposerTests {
                 if let a = answers[i] { client.answer = (a.0, a.1) }
                 let (s, r, n) = (client.selections, client.reads, client.inserts.count)
                 last = composer.handle(route, time: now, engine: &engine, client: client)
-                if client.selections - s > 1 + last.allowedExtraAsks || client.reads - r > 1 || client.inserts.count - n > 1 { overCalls += 1 }
-                if answers[i] == nil, client.selections != s { Issue.record("key \(i) asked with no answer set") }
+                if client.selections - s > 1 + last.allowedExtraAsks || client.reads - r > 1
+                    || client.inserts.count - n > 1
+                {
+                    overCalls += 1
+                }
+                if answers[i] == nil, client.selections != s {
+                    Issue.record("key \(i) asked with no answer set")
+                }
             }
         }
 
@@ -38,12 +47,15 @@ struct HeldTextComposerTests {
         /// first differs from the caret followed from the start of the document.
         static func detected() -> Session {
             var s = Session()
-            s.type("chieeuf nayf", answers: [0: (0, ""), 4: (4, "chie"), 6: (5, "chiêu"), 11: (3, "nay")])
+            s.type(
+                "chieeuf nayf",
+                answers: [0: (0, ""), 4: (4, "chie"), 6: (5, "chiêu"), 11: (3, "nay")])
             return s
         }
     }
 
-    @Test("the held text is detected at the first word whose answer differs from the followed caret")
+    @Test(
+        "the held text is detected at the first word whose answer differs from the followed caret")
     func detection() {
         let s = Session.detected()
         #expect(s.composer.tracker.coordinates == .heldText)
@@ -54,8 +66,9 @@ struct HeldTextComposerTests {
 
     /// A new file in Cursor's editor, keys 5 ms apart: at "s" the answer is 1 with "a", and the
     /// first answers at "j" measured there are states of one unit (`docs/internal/Compatibility.md` 5.4).
-    @Test("Sasng nay moj: a state of one unit at j switches to held text and gives mọ at 1,1",
-          arguments: [(2, " o"), (1, "m"), (2, "mo")])
+    @Test(
+        "Sasng nay moj: a state of one unit at j switches to held text and gives mọ at 1,1",
+        arguments: [(2, " o"), (1, "m"), (2, "mo")])
     func detectionAtFirstReplacementAfterSpace(_ location: Int, _ before: String) {
         var s = Session()
         s.type("Sasng nay moj", answers: [0: (0, ""), 2: (1, "a"), 12: (location, before)])
@@ -68,9 +81,15 @@ struct HeldTextComposerTests {
     /// The three answers measured at "j" in the editor of Cursor 3.31.15 (`docs/internal/Compatibility.md`
     /// 5.4): 3 with "Hoc" (on time), 4 with "Hoc " (the cache before the ⌫), 1 with " "
     /// (after the space). Each gives the range 1,2 in the held word.
-    @Test("Hoc ⌫j after detection: each measured answer gives Học at 1,2",
-          arguments: [(3, "Hoc", InPlaceComposer.HeldCheck.Answer.now), (4, "Hoc ", .cache), (1, " ", .before)])
-    func addMarksAfterBackspace(_ location: Int, _ before: String, _ expected: InPlaceComposer.HeldCheck.Answer) {
+    @Test(
+        "Hoc ⌫j after detection: each measured answer gives Học at 1,2",
+        arguments: [
+            (3, "Hoc", InPlaceComposer.HeldCheck.Answer.now), (4, "Hoc ", .cache),
+            (1, " ", .before),
+        ])
+    func addMarksAfterBackspace(
+        _ location: Int, _ before: String, _ expected: InPlaceComposer.HeldCheck.Answer
+    ) {
         var s = Session.detected()
         s.type(". Hoc ⌫j", answers: [7: (location, before)])
         #expect(s.last.kind == .seed)
@@ -80,7 +99,8 @@ struct HeldTextComposerTests {
         #expect(s.overCalls == 0)
     }
 
-    @Test("D4 restore at a word end, D26 double key and a key after ⌫ (D32): ranges in the held word")
+    @Test(
+        "D4 restore at a word end, D26 double key and a key after ⌫ (D32): ranges in the held word")
     func otherReplacements() {
         // "metr" shows "mẻt"; the space restores "etr " over "ẻt", ending at the held caret.
         var s = Session.detected()
@@ -101,7 +121,9 @@ struct HeldTextComposerTests {
         #expect(s.overCalls == 0 && d.overCalls == 0 && b.overCalls == 0)
     }
 
-    @Test("an answer that shows the document: back to its coordinates, the key handled as a mismatch there")
+    @Test(
+        "an answer that shows the document: back to its coordinates, the key handled as a mismatch there"
+    )
     func switchBack() {
         var s = Session.detected()
         s.type(" tiee", answers: [4: (219, "Sáng nay chiều này. tie")])

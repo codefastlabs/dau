@@ -1,6 +1,6 @@
 import AppKit
-import SwiftUI
 import DauShared
+import SwiftUI
 
 /// "Apps" (mockup "SettingsApps"): the stored app rules (D5), and the suggested apps of the
 /// compatibility list, turned on only by the user's click (D13).
@@ -14,8 +14,9 @@ struct AppRulesView: View {
 
     /// Installed suggested apps without a stored rule.
     private var suggestions: [AppRule] {
-        model.settings.suggestions(from: model.compatibility,
-                                   isInstalled: installedSuggestions.contains)
+        model.settings.suggestions(
+            from: model.compatibility,
+            isInstalled: installedSuggestions.contains)
     }
 
     private func matching(_ rules: [AppRule]) -> [AppRule] {
@@ -31,7 +32,8 @@ struct AppRulesView: View {
         let visibleRules = matching(rules)
         let visibleSuggestions = matching(suggestions)
         let selected = AppRuleSelection.kept(selectedRule, among: visibleRules)
-        let bar = ListEditBar(add: { isAdding = true }, remove: selected.map { id in { remove(id) } })
+        let bar = ListEditBar(
+            add: { isAdding = true }, remove: selected.map { id in { remove(id) } })
         SettingsPage(search: $query, searchPrompt: Text("Search apps")) {
             Section(header: Text("App rules")) {
                 if rules.isEmpty {
@@ -44,21 +46,26 @@ struct AppRulesView: View {
                         .listEditBar(bar)
                 } else {
                     ForEach(visibleRules) { rule in
-                        AppRuleRow(rule: rule, isSelected: rule.bundleID == selected,
-                                   hasFocus: rule.bundleID == focusedRule)
-                            .layoutProbe(rule.id == visibleRules.first?.id ? "firstRow" : "ruleRow-\(rule.bundleID)")
-                            .focusable()
-                            .focusEffectDisabled()
-                            .focused($focusedRule, equals: rule.bundleID)
-                            .onTapGesture { focusedRule = rule.bundleID }
-                            .onDeleteCommand { remove(rule.bundleID) }
-                            .contextMenu {
-                                Button("Remove Rule", role: .destructive) { remove(rule.bundleID) }
-                            }
-                            .accessibilityActions {
-                                Button("Remove Rule") { remove(rule.bundleID) }
-                            }
-                            .listEditBar(rule.id == visibleRules.last?.id ? bar : nil)
+                        AppRuleRow(
+                            rule: rule, isSelected: rule.bundleID == selected,
+                            hasFocus: rule.bundleID == focusedRule
+                        )
+                        .layoutProbe(
+                            rule.id == visibleRules.first?.id
+                                ? "firstRow" : "ruleRow-\(rule.bundleID)"
+                        )
+                        .focusable()
+                        .focusEffectDisabled()
+                        .focused($focusedRule, equals: rule.bundleID)
+                        .onTapGesture { focusedRule = rule.bundleID }
+                        .onDeleteCommand { remove(rule.bundleID) }
+                        .contextMenu {
+                            Button("Remove Rule", role: .destructive) { remove(rule.bundleID) }
+                        }
+                        .accessibilityActions {
+                            Button("Remove Rule") { remove(rule.bundleID) }
+                        }
+                        .listEditBar(rule.id == visibleRules.last?.id ? bar : nil)
                     }
                 }
             }
@@ -74,14 +81,18 @@ struct AppRulesView: View {
                     // N5, D13: says when to choose underline, not that it always helps.
                     SectionHeader(
                         title: Text("Suggested"),
-                        description: Text("Text may come out wrong in apps labeled “Suggested” unless underline is on. Choose “Underline” only if an app garbles text as you type."))
+                        description: Text(
+                            "Text may come out wrong in apps labeled “Suggested” unless underline is on. Choose “Underline” only if an app garbles text as you type."
+                        ))
                 }
             }
         }
         .onAppear {
             installedSuggestions = AppDirectory.installedSuggestions(in: model.compatibility)
         }
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+        .onReceive(
+            NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)
+        ) { _ in
             installedSuggestions = AppDirectory.installedSuggestions(in: model.compatibility)
         }
         .onChange(of: focusedRule) { _, focused in
@@ -153,8 +164,12 @@ struct AppRuleRow: View {
         .background {
             if isSelected {
                 RoundedRectangle(cornerRadius: Self.selectionCornerRadius, style: .continuous)
-                    .fill(Color(nsColor: emphasized ? .selectedContentBackgroundColor
-                                                    : .unemphasizedSelectedContentBackgroundColor))
+                    .fill(
+                        Color(
+                            nsColor: emphasized
+                                ? .selectedContentBackgroundColor
+                                : .unemphasizedSelectedContentBackgroundColor)
+                    )
                     .padding(Self.selectionOutset)
             }
         }
@@ -198,7 +213,9 @@ struct ListEditBar: View {
     static let buttonWidth: CGFloat = 25
     static let dividerHeight: CGFloat = 14
 
-    private func glyphButton(_ symbol: String, label: Text, action: @escaping () -> Void) -> some View {
+    private func glyphButton(_ symbol: String, label: Text, action: @escaping () -> Void)
+        -> some View
+    {
         Button(action: action) {
             Image(systemName: symbol)
                 .font(.system(size: 12))

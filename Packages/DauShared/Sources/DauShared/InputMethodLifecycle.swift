@@ -16,14 +16,18 @@ public enum InputMethodLifecycle {
         public static func at(_ path: String) -> BundleFile? {
             var info = stat()
             guard stat(path, &info) == 0 else { return nil }
-            return BundleFile(inode: UInt64(info.st_ino),
-                              modified: Int64(info.st_mtimespec.tv_sec) * 1_000_000_000 + Int64(info.st_mtimespec.tv_nsec))
+            return BundleFile(
+                inode: UInt64(info.st_ino),
+                modified: Int64(info.st_mtimespec.tv_sec) * 1_000_000_000
+                    + Int64(info.st_mtimespec.tv_nsec))
         }
     }
 
     /// Whether the executable at launch is no longer the one on disk; true when unknown at
     /// launch.
-    public static func shouldQuit(launchedFrom launch: BundleFile?, now current: BundleFile?) -> Bool {
+    public static func shouldQuit(launchedFrom launch: BundleFile?, now current: BundleFile?)
+        -> Bool
+    {
         guard let launch else { return true }
         return current != launch
     }
@@ -44,7 +48,8 @@ public enum InputMethodLifecycle {
         on queue: DispatchQueue,
         handler: @escaping @Sendable () -> Void
     ) -> SettingsChangeObserver? {
-        SettingsChangeObserver(name: quitNotificationName(inputMethodBundleID: inputMethodBundleID),
-                               queue: queue, handler: handler)
+        SettingsChangeObserver(
+            name: quitNotificationName(inputMethodBundleID: inputMethodBundleID),
+            queue: queue, handler: handler)
     }
 }

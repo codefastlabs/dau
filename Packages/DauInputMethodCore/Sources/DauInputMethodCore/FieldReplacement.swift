@@ -38,13 +38,17 @@ struct FieldReplacement {
     /// already the answer before shows nothing about this replacement: an app answering from
     /// a cache while still applying an earlier replacement of the same range (D11 "Vùng thay
     /// còn chọn").
-    mutating func note(answer: NSRange, answerBefore: NSRange?, replaced range: NSRange,
-                       insertedLength: Int) -> Evidence {
+    mutating func note(
+        answer: NSRange, answerBefore: NSRange?, replaced range: NSRange,
+        insertedLength: Int
+    ) -> Evidence {
         probes += 1
         let evidence: Evidence
         if range.length > 0, answer == range, answer != answerBefore {
             evidence = .selectionHeld
-        } else if answer == NSRange(location: range.location.addingSaturated(insertedLength), length: 0) {
+        } else if answer
+            == NSRange(location: range.location.addingSaturated(insertedLength), length: 0)
+        {
             evidence = .applied
         } else {
             evidence = .other

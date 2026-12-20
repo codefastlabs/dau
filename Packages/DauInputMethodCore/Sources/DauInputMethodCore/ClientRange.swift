@@ -21,7 +21,8 @@ enum ClientRange {
 
     /// Location, length and end are all in 0...`limit`.
     static func isUsable(_ range: NSRange) -> Bool {
-        let location = range.location, length = range.length
+        let location = range.location
+        let length = range.length
         guard location >= 0, length >= 0, location <= limit, length <= limit else { return false }
         return location + length <= limit  // both are at most Int32.max: no overflow
     }

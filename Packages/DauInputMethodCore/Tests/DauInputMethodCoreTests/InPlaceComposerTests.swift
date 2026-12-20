@@ -1,8 +1,9 @@
-import Foundation
 import DauEngine
 import DauShared
-@testable import DauInputMethodCore
+import Foundation
 import Testing
+
+@testable import DauInputMethodCore
 
 @Suite("InPlaceComposer (method A, D20)")
 struct InPlaceComposerTests {
@@ -137,7 +138,10 @@ struct InPlaceComposerTests {
         // D20 (c): "vietj" is not a prefix, so the j starts a new word (same text).
         #expect(s.kinds == [.seedNone])
         // The key is typed at the caret by the input method (N3).
-        #expect(s.doc.calls == [.selectedRange, .read(NSRange(location: 0, length: 4)), .insert("j", nil)])
+        #expect(
+            s.doc.calls == [
+                .selectedRange, .read(NSRange(location: 0, length: 4)), .insert("j", nil),
+            ])
     }
 
     @Test("viet + e + j → việt (D20)")
@@ -160,14 +164,18 @@ struct InPlaceComposerTests {
         #expect(s.doc.text == "cars ")
     }
 
-    @Test("the ⌫ that deletes the double key's letter goes to the app with no call (N3); the next key marks again (D26)",
-          arguments: [
-            ("carr", "car", "ca", "r", "cả"), ("aaa", "aa", "a", "a", "â"), ("ddd", "dd", "d", "d", "đ"),
+    @Test(
+        "the ⌫ that deletes the double key's letter goes to the app with no call (N3); the next key marks again (D26)",
+        arguments: [
+            ("carr", "car", "ca", "r", "cả"), ("aaa", "aa", "a", "a", "â"),
+            ("ddd", "dd", "d", "d", "đ"),
             ("nhaamff", "nhâmf", "nhâm", "f", "nhầm"), ("bass", "bas", "ba", "f", "bà"),
             ("tooiss", "tôis", "tôi", "f", "tồi"), ("tesst⌫", "tes", "te", "s", "té"),
-          ])
-    func backspaceReleasesDoubleLock(_ typed: String, _ locked: String, _ afterBackspace: String,
-                                     _ key: String, _ expected: String) {
+        ])
+    func backspaceReleasesDoubleLock(
+        _ typed: String, _ locked: String, _ afterBackspace: String,
+        _ key: String, _ expected: String
+    ) {
         var s = Self.backspaceSession()
         s.type(typed)
         #expect(s.doc.text == locked)
@@ -176,7 +184,9 @@ struct InPlaceComposerTests {
         #expect(s.doc.text == afterBackspace)
         #expect(s.consumed.last == false)
         #expect(s.kinds.last == .pass)
-        #expect(s.doc.calls.count == before, "the releasing ⌫ made a call: \(Array(s.doc.calls[before...]))")
+        #expect(
+            s.doc.calls.count == before,
+            "the releasing ⌫ made a call: \(Array(s.doc.calls[before...]))")
         let beforeKey = s.doc.calls.count
         s.type(key)
         #expect(s.doc.text == expected)
@@ -267,10 +277,10 @@ struct InPlaceComposerTests {
     @Test("a plain letter reads too and joins a valid prefix; no read inside a word (D20)")
     func letterReadsOnce() {
         var s = InPlaceSession("ho")
-        s.type("c")      // not a mark key: reads "ho", "hoc" is a valid prefix (D20, plain letter)
+        s.type("c")  // not a mark key: reads "ho", "hoc" is a valid prefix (D20, plain letter)
         #expect(s.reads == 1)
         #expect(s.kinds == [.seedPass])
-        s.type("j")      // inside the word "hoc" (engine tracks it): normal key
+        s.type("j")  // inside the word "hoc" (engine tracks it): normal key
         #expect(s.doc.text == "học")
         #expect(s.reads == 1)
         #expect(s.overCalls == 0)
@@ -280,10 +290,10 @@ struct InPlaceComposerTests {
     func knownBoundary() {
         var s = InPlaceSession()
         s.type("hoc ")
-        s.type("a")      // after Space typed here: known, no read
+        s.type("a")  // after Space typed here: known, no read
         #expect(s.reads == 0)
         s.type("←")
-        s.type("f")      // after an arrow: unknown, read the word before the cursor ("a") → seeded
+        s.type("f")  // after an arrow: unknown, read the word before the cursor ("a") → seeded
         #expect(s.reads == 1)
         #expect(s.doc.text == "hoc à")
     }
@@ -307,7 +317,9 @@ struct InPlaceComposerTests {
         #expect(s.kinds == [.seedNone])
     }
 
-    @Test("a word longer than the read is not Vietnamese: the key and the rest go in as typed (D20 b)")
+    @Test(
+        "a word longer than the read is not Vietnamese: the key and the rest go in as typed (D20 b)"
+    )
     func longWord() {
         var s = InPlaceSession("abcdefghijklmnopqrstu")
         s.type("s")
@@ -331,7 +343,9 @@ struct InPlaceComposerTests {
 
     // MARK: D18, odd clients
 
-    @Test("no document access → no read; after two such keys in a row, no read again until activation (D18, D20)")
+    @Test(
+        "no document access → no read; after two such keys in a row, no read again until activation (D18, D20)"
+    )
     func noAccess() {
         var s = InPlaceSession("hoc")
         s.doc.noAccess = true
@@ -340,7 +354,8 @@ struct InPlaceComposerTests {
         // Each key is typed at the caret (N3); only the reads stop.
         #expect(s.doc.calls == [.selectedRange, .insert("j", nil)])
         s.type("←s")
-        #expect(s.doc.calls == [.selectedRange, .insert("j", nil), .selectedRange, .insert("s", nil)])
+        #expect(
+            s.doc.calls == [.selectedRange, .insert("j", nil), .selectedRange, .insert("s", nil)])
         s.type("←s")
         #expect(s.doc.calls.filter { $0 == .selectedRange }.count == 2)
         s.composer.activate()
@@ -348,7 +363,9 @@ struct InPlaceComposerTests {
         #expect(s.doc.calls.filter { $0 == .selectedRange }.count == 3)
     }
 
-    @Test("nil text → no seed, key typed as it is; after two in a row, no read again until activation (D18, D20)")
+    @Test(
+        "nil text → no seed, key typed as it is; after two in a row, no read again until activation (D18, D20)"
+    )
     func nilText() {
         var s = InPlaceSession("hoc")
         s.doc.noText = true
@@ -383,7 +400,7 @@ struct InPlaceComposerTests {
         s.type("j")
         #expect(s.doc.text == "hocj")
         var t = InPlaceSession("hoc")
-        t.doc.oddText = "h\u{1F600}"   // a surrogate pair: 3 UTF-16 units, not letters
+        t.doc.oddText = "h\u{1F600}"  // a surrogate pair: 3 UTF-16 units, not letters
         t.type("j")
         #expect(t.doc.text == "hocj")
     }
@@ -412,12 +429,13 @@ struct InPlaceComposerTests {
         #expect(s.overCalls == 0)
     }
 
-    @Test("longer words: ⌫ deletes the last character with its marks, keys after it",
-          arguments: [
+    @Test(
+        "longer words: ⌫ deletes the last character with its marks, keys after it",
+        arguments: [
             ("hoaf⌫ ", "ho "), ("hoaf⌫a ", "hoa "), ("toans⌫ ", "toá "), ("quas⌫ ", "qu "),
             ("vieetj⌫⌫ ", "vi "), ("vieetj⌫s ", "việs "), ("tieengs⌫⌫ ", "tiế "),
             ("thuyr⌫ ", "thu "), ("hoaf⌫⌫⌫ ", " "),
-          ])
+        ])
     func backspaceWords(_ keys: String, _ expected: String) {
         var engineOnly = VietEngine()
         var shown = ""
@@ -456,7 +474,7 @@ struct InPlaceComposerTests {
     func backspaceAfterSeed() {
         var decomposed = Self.backspaceSession("xin cha\u{0300}o")
         decomposed.type("←")
-        decomposed.type("s")   // D20 reads "chào" (NFD) → "cháo", rewritten precomposed
+        decomposed.type("s")  // D20 reads "chào" (NFD) → "cháo", rewritten precomposed
         #expect(decomposed.kinds.last == .seed)
         #expect(decomposed.doc.text == "xin cháo")
         decomposed.type("⌫ ")  // "chá" is not a syllable: D4 restores what was shown after ⌫
@@ -469,7 +487,9 @@ struct InPlaceComposerTests {
         #expect(s.doc.text == "ho")
     }
 
-    @Test("stale snapshot right after a ⌫ the app deleted: the next key waits until the app has it (N3), same text as on time")
+    @Test(
+        "stale snapshot right after a ⌫ the app deleted: the next key waits until the app has it (N3), same text as on time"
+    )
     func backspaceStale() {
         var s = Self.backspaceSession()
         s.type("vieetj")
@@ -490,7 +510,9 @@ struct InPlaceComposerTests {
     /// N3 "Ngoại lệ sau ⌫ chưa áp", the limit runs out: the key goes on as it did without
     /// the wait. Here the text read with the deletion is the engine's word, so the app is
     /// only late (keys in a burst): the key replaces at the followed position.
-    @Test("stale snapshot right after a ⌫, older than the wait limit: as without the wait (late answer)")
+    @Test(
+        "stale snapshot right after a ⌫, older than the wait limit: as without the wait (late answer)"
+    )
     func backspaceStaleTimeout() {
         var s = Self.backspaceSession()
         s.type("vieetj")
@@ -500,12 +522,16 @@ struct InPlaceComposerTests {
         #expect(s.kinds.suffix(2) == [.pass, .late])
         #expect(s.waits.last??.applied == false)
         #expect((s.waits.last??.waited ?? 0) >= InPlaceComposer.backspaceWaitLimit)
-        #expect((s.waits.last??.waited ?? 1) < InPlaceComposer.backspaceWaitLimit + InPlaceComposer.backspaceWaitStep * 1.5)
+        #expect(
+            (s.waits.last??.waited ?? 1) < InPlaceComposer.backspaceWaitLimit + InPlaceComposer
+                .backspaceWaitStep * 1.5)
         #expect(s.doc.text == "viế")
         #expect(s.overCalls == 0)
     }
 
-    @Test("an app on time: no key waits, whatever the pace; a character right after ⌫ asks one selectedRange (N3)")
+    @Test(
+        "an app on time: no key waits, whatever the pace; a character right after ⌫ asks one selectedRange (N3)"
+    )
     func noWaitOnTime() {
         let keys = "Hoc ⌫j tieesng Anh khoong⌫g khos, hoaf⌫ ⌫⌫ "
         for interval in [0.005, 0.03, 0.12, 0.5] {
@@ -518,11 +544,16 @@ struct InPlaceComposerTests {
             // comes within the wait limit, the reads of its path included; later, as any
             // character typed at the caret, not at all ("g" of khoong⌫g).
             let scalars = Array(keys.unicodeScalars)
-            for index in 1..<scalars.count where scalars[index - 1] == "⌫" && scalars[index] != "⌫" {
+            for index in 1..<scalars.count where scalars[index - 1] == "⌫" && scalars[index] != "⌫"
+            {
                 #expect(s.selectionCounts[index] <= 1, "key \(index), \(interval) s")
             }
-            let afterDelete = scalars.indices.first { $0 > 0 && scalars[$0 - 1] == "⌫" && scalars[$0] == "g" }!
-            #expect(s.selectionCounts[afterDelete] == (interval < InPlaceComposer.backspaceWaitWindow ? 1 : 0))
+            let afterDelete = scalars.indices.first {
+                $0 > 0 && scalars[$0 - 1] == "⌫" && scalars[$0] == "g"
+            }!
+            #expect(
+                s.selectionCounts[afterDelete]
+                    == (interval < InPlaceComposer.backspaceWaitWindow ? 1 : 0))
         }
     }
 
@@ -567,7 +598,9 @@ struct InPlaceComposerTests {
         #expect(s.reads == 1)
     }
 
-    @Test("settle interval: above the 10–20 ms lag of asynchronous apps, below a person going back to a word")
+    @Test(
+        "settle interval: above the 10–20 ms lag of asynchronous apps, below a person going back to a word"
+    )
     func settleInterval() {
         #expect(InPlaceComposer.settleInterval >= 0.05)
         #expect(InPlaceComposer.settleInterval <= 0.15)
@@ -595,7 +628,8 @@ struct InPlaceComposerTests {
     func trailingWord() {
         #expect(InPlaceComposer.trailingWord("xin chào") == Array("chào".unicodeScalars))
         #expect(InPlaceComposer.trailingWord("a, ") == [])
-        #expect(InPlaceComposer.trailingWord("vie\u{0302}t") == Array("vie\u{0302}t".unicodeScalars))
+        #expect(
+            InPlaceComposer.trailingWord("vie\u{0302}t") == Array("vie\u{0302}t".unicodeScalars))
         #expect(InPlaceComposer.trailingWord("") == [])
     }
 }

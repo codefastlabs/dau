@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import Dau
 
 @MainActor
@@ -12,7 +13,9 @@ struct UninstallResultAlertTests {
         let alert = UninstallAlert.done(report, appMovedToTrash: true)
         #expect(alert.messageText == String(localized: "Dấu was removed"))
         #expect(alert.buttons.map(\.title) == [String(localized: "Quit Dấu")])
-        #expect(alert.informativeText.contains(String(localized: "Settings and app rules were deleted.")))
+        #expect(
+            alert.informativeText.contains(
+                String(localized: "Settings and app rules were deleted.")))
         #expect(!alert.informativeText.contains("Finder"))
     }
 

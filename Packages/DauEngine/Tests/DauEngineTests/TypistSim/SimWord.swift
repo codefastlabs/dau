@@ -1,11 +1,14 @@
+import DauEngine
 // Words as letters, and the keys a typist presses for them (TypistSimTests).
 import Foundation
-import DauEngine
 
 enum SimMod: Equatable, Sendable { case none, hat, breve, horn, bar }
 
 /// Tone marks in VNI digit order (1 sắc … 5 nặng).
-enum SimTone: Int, Equatable, Sendable { case none = 0, acute, grave, hook, tilde, dot }
+enum SimTone: Int, Equatable, Sendable {
+    case none = 0
+    case acute, grave, hook, tilde, dot
+}
 
 struct SimLetter: Equatable, Sendable {
     /// ASCII letter or digit, with its case.
@@ -31,16 +34,24 @@ struct SimWord: Equatable, Sendable {
         view.append(contentsOf: text)
         for ch in String(view).decomposedStringWithCanonicalMapping.unicodeScalars {
             switch ch.value {
-            case 0x302: guard !w.letters.isEmpty else { return nil }; w.letters[w.letters.count - 1].mod = .hat
-            case 0x306: guard !w.letters.isEmpty else { return nil }; w.letters[w.letters.count - 1].mod = .breve
-            case 0x31B: guard !w.letters.isEmpty else { return nil }; w.letters[w.letters.count - 1].mod = .horn
+            case 0x302:
+                guard !w.letters.isEmpty else { return nil }
+                w.letters[w.letters.count - 1].mod = .hat
+            case 0x306:
+                guard !w.letters.isEmpty else { return nil }
+                w.letters[w.letters.count - 1].mod = .breve
+            case 0x31B:
+                guard !w.letters.isEmpty else { return nil }
+                w.letters[w.letters.count - 1].mod = .horn
             case 0x301, 0x300, 0x309, 0x303, 0x323:
                 guard !w.letters.isEmpty, w.tone == .none else { return nil }
-                w.tone = [0x301: .acute, 0x300: .grave, 0x309: .hook, 0x303: .tilde, 0x323: .dot][ch.value]!
+                w.tone = [0x301: .acute, 0x300: .grave, 0x309: .hook, 0x303: .tilde, 0x323: .dot][
+                    ch.value]!
                 w.toneIndex = w.letters.count - 1
             case 0x111: w.letters.append(SimLetter(base: "d", mod: .bar))
             case 0x110: w.letters.append(SimLetter(base: "D", mod: .bar))
-            case 0x30...0x39, 0x41...0x5A, 0x61...0x7A: w.letters.append(SimLetter(base: ch, mod: .none))
+            case 0x30...0x39, 0x41...0x5A, 0x61...0x7A:
+                w.letters.append(SimLetter(base: ch, mod: .none))
             default: return nil
             }
         }
@@ -55,7 +66,11 @@ struct SimWord: Equatable, Sendable {
 }
 
 /// What a key is for, so mistakes can be put at the right place.
-enum SimRole: Equatable, Sendable { case letter(Int), mod(Int), tone }
+enum SimRole: Equatable, Sendable {
+    case letter(Int)
+    case mod(Int)
+    case tone
+}
 
 struct SimKey: Equatable, Sendable {
     var key: Unicode.Scalar
@@ -76,7 +91,7 @@ enum SimKeys {
             }
         }
         switch mod {
-        case .hat: return Unicode.Scalar(letter.base.value | 0x20)!   // aa ee oo, lower case
+        case .hat: return Unicode.Scalar(letter.base.value | 0x20)!  // aa ee oo, lower case
         case .breve, .horn: return "w"
         case .bar: return "d"
         case .none: return "z"
@@ -90,7 +105,9 @@ enum SimKeys {
 
     /// Keys for letters `from...`, without the tone. Modifiers go right after their letter,
     /// or at the end when `modsAtEnd` (horn on "uo" and "uu" pairs takes one key there).
-    static func letterKeys(_ w: SimWord, from start: Int, modsAtEnd: Bool, _ method: Method) -> [SimKey] {
+    static func letterKeys(_ w: SimWord, from start: Int, modsAtEnd: Bool, _ method: Method)
+        -> [SimKey]
+    {
         var keys: [SimKey] = []
         var tail: [SimKey] = []
         var i = start
@@ -121,12 +138,15 @@ enum SimKeys {
         case .toneAtEnd, .modifierAtEnd:
             keys.append(tone)
         case .standard, .toneAfterVowel:
-            let target = order == .standard
+            let target =
+                order == .standard
                 ? (w.letters.lastIndex(where: \.isVowel) ?? w.letters.count - 1)
                 : w.toneIndex
             // After the target letter and its modifier key.
             var at = keys.count
-            if let i = keys.lastIndex(where: { $0.role == .letter(target) || $0.role == .mod(target) }) {
+            if let i = keys.lastIndex(where: {
+                $0.role == .letter(target) || $0.role == .mod(target)
+            }) {
                 at = i + 1
             }
             keys.insert(tone, at: at)

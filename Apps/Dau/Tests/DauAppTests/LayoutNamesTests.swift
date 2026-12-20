@@ -1,4 +1,5 @@
 import Testing
+
 @testable import Dau
 
 /// Keyboard layout names as the menu bar shows them (`LayoutNames`): the system's language
@@ -27,20 +28,37 @@ struct LayoutNamesTests {
 
     @Test("region subtags fall back to the language, then to the next preferred language")
     func subtags() {
-        #expect(LayoutNames(table: table, languages: ["pt-BR"]).displayName(sourceID: us, fallback: "x") == "EUA")
-        #expect(LayoutNames(table: table, languages: ["pt-PT", "en"]).displayName(sourceID: us, fallback: "x") == "U.S.")
+        #expect(
+            LayoutNames(table: table, languages: ["pt-BR"]).displayName(sourceID: us, fallback: "x")
+                == "EUA")
+        #expect(
+            LayoutNames(table: table, languages: ["pt-PT", "en"]).displayName(
+                sourceID: us, fallback: "x") == "U.S.")
         // A layout the first language lacks is looked up in the next one.
-        #expect(LayoutNames(table: table, languages: ["pt-BR", "en"]).displayName(sourceID: "com.apple.keylayout.ABC", fallback: "x") == "ABC")
+        #expect(
+            LayoutNames(table: table, languages: ["pt-BR", "en"]).displayName(
+                sourceID: "com.apple.keylayout.ABC", fallback: "x") == "ABC")
         #expect(LayoutNames.candidates(for: "zh-Hans-CN") == ["zh_Hans_CN", "zh_Hans", "zh"])
     }
 
     @Test("unknown language, unknown layout or a source that is not a layout → TIS's name")
     func fallback() {
-        #expect(LayoutNames(table: table, languages: ["xx"]).displayName(sourceID: us, fallback: "TIS") == "TIS")
-        #expect(LayoutNames(table: table, languages: ["en"]).displayName(sourceID: "com.apple.keylayout.Nope", fallback: "TIS") == "TIS")
-        #expect(LayoutNames(table: table, languages: ["en"]).displayName(sourceID: "com.codefastlabs.dau.inputmethod.Dau.vi", fallback: "Dấu – Tiếng Việt") == "Dấu – Tiếng Việt")
-        #expect(LayoutNames(table: [:], languages: ["en"]).displayName(sourceID: us, fallback: "TIS") == "TIS")
-        #expect(LayoutNames(table: table, languages: []).displayName(sourceID: us, fallback: "TIS") == "TIS")
+        #expect(
+            LayoutNames(table: table, languages: ["xx"]).displayName(sourceID: us, fallback: "TIS")
+                == "TIS")
+        #expect(
+            LayoutNames(table: table, languages: ["en"]).displayName(
+                sourceID: "com.apple.keylayout.Nope", fallback: "TIS") == "TIS")
+        #expect(
+            LayoutNames(table: table, languages: ["en"]).displayName(
+                sourceID: "com.codefastlabs.dau.inputmethod.Dau.vi", fallback: "Dấu – Tiếng Việt")
+                == "Dấu – Tiếng Việt")
+        #expect(
+            LayoutNames(table: [:], languages: ["en"]).displayName(sourceID: us, fallback: "TIS")
+                == "TIS")
+        #expect(
+            LayoutNames(table: table, languages: []).displayName(sourceID: us, fallback: "TIS")
+                == "TIS")
     }
 
     @Test("the real table reads on this Mac (skipped where the layout bundle is missing)")

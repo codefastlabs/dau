@@ -48,15 +48,26 @@ enum ReconcileCommand {
         let (status, meaning): (Status, String)
         switch result {
         case .success(.alreadyCurrent):
-            (status, meaning) = (.alreadyCurrent, "the installed input method is the one inside this copy of Dấu")
+            (status, meaning) = (
+                .alreadyCurrent, "the installed input method is the one inside this copy of Dấu"
+            )
         case .success(.replaced):
-            (status, meaning) = (.replaced, "the installed input method was replaced by the one inside this copy of Dấu")
+            (status, meaning) = (
+                .replaced,
+                "the installed input method was replaced by the one inside this copy of Dấu"
+            )
         case .success(.notInstalled):
             (status, meaning) = (.notInstalled, "no input method is installed; nothing done")
         case .success(.notOwnerCopy):
-            (status, meaning) = (.notOwnerCopy, "this copy of Dấu is not the one in the Applications folder; nothing done")
+            (status, meaning) = (
+                .notOwnerCopy,
+                "this copy of Dấu is not the one in the Applications folder; nothing done"
+            )
         case .success(.badSignature):
-            (status, meaning) = (.badSignature, "the installed input method's signature is invalid or from another team; not replaced")
+            (status, meaning) = (
+                .badSignature,
+                "the installed input method's signature is invalid or from another team; not replaced"
+            )
         case .success(.skipped(let why)):
             (status, meaning) = (.skipped, "not replaced (\(why))")
         case .failure(let error):
@@ -72,7 +83,8 @@ enum ReconcileCommand {
         do {
             return report(.success(try await installer.reconcile()))
         } catch {
-            installLogger.error("event=reconcile-command-failed \(LoggedError.words(error), privacy: .public)")
+            installLogger.error(
+                "event=reconcile-command-failed \(LoggedError.words(error), privacy: .public)")
             return report(.failure(error))
         }
     }

@@ -1,5 +1,5 @@
-import Testing
 import DauEngine
+import Testing
 
 @Suite("4. Syllable spelling (D30, D31)")
 struct SpellingTests {
@@ -35,7 +35,7 @@ struct SpellingTests {
         Case("bak ", "bak "), Case("bach ", "bach "), Case("hoc ", "hoc "),
         Case("vieet ", "vieet "),  // "viêt" without a tone is not a syllable.
         Case("cats ", "cát "), Case("hocj ", "học "), Case("cachs ", "cách "),
-        Case("carcs", "các"),      // tone typed before the final, changed later
+        Case("carcs", "các"),  // tone typed before the final, changed later
     ])
     func stopFinals(_ c: Case) { expectTyped(c.keys, c.expected) }
 
@@ -55,10 +55,10 @@ struct SpellingTests {
         Case("aas ", "ấ "), Case("aws ", "ắ "),
         Case("aaf ", "ầ "), Case("aar ", "ẩ "), Case("aax ", "ẫ "), Case("aaj ", "ậ "),
         Case("awf ", "ằ "), Case("awr ", "ẳ "), Case("awx ", "ẵ "), Case("awj ", "ặ "),
-        Case("asa ", "ấ "), Case("afw ", "ằ "),      // tone first (D28)
-        Case("aasz ", "â "),                          // z removes the tone, the letter stays
+        Case("asa ", "ấ "), Case("afw ", "ằ "),  // tone first (D28)
+        Case("aasz ", "â "),  // z removes the tone, the letter stays
         Case("AW, AA, DD. ", "Ă, Â, Đ. "), Case("Aa ", "Â "), Case("AAS ", "Ấ "),
-        Case("aA ", "â "), Case("Dd ", "Đ "), Case("dD ", "đ "), Case("aW ", "ă "),   // D34
+        Case("aA ", "â "), Case("Dd ", "Đ "), Case("dD ", "đ "), Case("aW ", "ă "),  // D34
         Case("aw, aa, dd, ee, oo, ow, uw. ", "ă, â, đ, ê, ô, ơ, ư. "),
         Case("DD/c ", "Đ/c "), Case("dd.", "đ."), Case("DD.", "Đ."),
         Case("a, aw, aa, b, c, d, dd, e, ee ", "a, ă, â, b, c, d, đ, e, ê "),
@@ -66,7 +66,9 @@ struct SpellingTests {
     func loneLetters(_ c: Case) { expectTyped(c.keys, c.expected) }
 
     /// D31 lone letters: every printed boundary (D4) and `endWord()` keep them.
-    @Test(arguments: [",", ".", "!", "?", "(", ")", "\"", ";", ":", "'", "-", "/", "[", "]", "\t", "\n"])
+    @Test(arguments: [
+        ",", ".", "!", "?", "(", ")", "\"", ";", ":", "'", "-", "/", "[", "]", "\t", "\n",
+    ])
     func loneLettersAtEveryBoundary(_ boundary: String) {
         expectTyped("aw" + boundary, "ă" + boundary)
         expectTyped("aa" + boundary, "â" + boundary)
@@ -86,10 +88,11 @@ struct SpellingTests {
         Case("aaa ", "aa "), Case("ddd ", "dd "), Case("AAA ", "AA "), Case("DDD ", "DD "),
         Case("aww ", "aw "), Case("AWW ", "AW "),
         Case("aaas ", "aas "), Case("ddda ", "dda "), Case("awws ", "aws "), Case("dddd ", "ddd "),
-        Case("aass ", "aass "),               // D4: "âs" still has the circumflex, so the keys come back
-        Case("aaa⌫ ", "a "), Case("aaa⌫a ", "â "), Case("ddd⌫d ", "đ "),   // ⌫ of the letter releases it
-        Case("aaas⌫ ", "aa "), Case("aaas⌫s ", "aas "),                    // the letter is still shown
-        Case("aaa⌫⌫aa ", "â "),              // word deleted: the lock is gone
+        Case("aass ", "aass "),  // D4: "âs" still has the circumflex, so the keys come back
+        // ⌫ of the letter releases it
+        Case("aaa⌫ ", "a "), Case("aaa⌫a ", "â "), Case("ddd⌫d ", "đ "),
+        Case("aaas⌫ ", "aa "), Case("aaas⌫s ", "aas "),  // the letter is still shown
+        Case("aaa⌫⌫aa ", "â "),  // word deleted: the lock is gone
     ])
     func loneLettersAndDoubleKeys(_ c: Case) { expectTyped(c.keys, c.expected) }
 
@@ -104,7 +107,8 @@ struct SpellingTests {
     /// D31 lone letters: the plain letters and the other single vowels stay as typed.
     @Test(arguments: [
         Case("a ", "a "), Case("d ", "d "), Case("A ", "A "), Case("D ", "D "),
-        Case("ee ", "ê "), Case("oo ", "ô "), Case("ow ", "ơ "), Case("uw ", "ư "), Case("w ", "ư "),
+        Case("ee ", "ê "), Case("oo ", "ô "), Case("ow ", "ơ "), Case("uw ", "ư "),
+        Case("w ", "ư "),
         Case("banana ", "banana "), Case("windows ", "windows "), Case("dda ", "đa "),
     ])
     func loneLettersLeaveTheRestAlone(_ c: Case) { expectTyped(c.keys, c.expected) }
@@ -136,7 +140,8 @@ struct SpellingTests {
     @Test(arguments: [
         Case("ieen ", "ieen "), Case("ieeu ", "ieeu "), Case("ieens", "ieens"),
         Case("tyeen ", "tyeen "), Case("tyeens", "tyeens"),
-        Case("coa ", "coa "), Case("coas", "coas"), Case("coan ", "coan "), Case("coawn ", "coawn "),
+        Case("coa ", "coa "), Case("coas", "coas"), Case("coan ", "coan "),
+        Case("coawn ", "coawn "),
         Case("coe ", "coe "), Case("cuy ", "cuy "), Case("cuys", "cuys"), Case("cuee ", "cuee "),
         Case("cuaan ", "cuaan "),
     ])
@@ -156,7 +161,7 @@ struct SpellingTests {
         Case("DDawks Lawks", "Đắk Lắk"), Case("DDawks Lawks ", "Đắk Lắk "),
         Case("Bawsc Kajn ", "Bắc Kạn "), Case("Kroong Pawsc ", "Krông Pắc "),
         Case("Kow Tu ", "Kơ Tu "), Case("Kon Tum ", "Kon Tum "),
-        Case("lawk ", "lawk "),   // "ăk" is a stop rhyme: without sắc/nặng it is restored
+        Case("lawk ", "lawk "),  // "ăk" is a stop rhyme: without sắc/nặng it is restored
     ])
     func placeNames(_ c: Case) { expectTyped(c.keys, c.expected) }
 
@@ -170,7 +175,8 @@ struct SpellingTests {
 
     /// Final k is not accepted elsewhere, so these stay as typed.
     @Test(arguments: [
-        Case("ask ", "ask "), Case("task ", "task "), Case("desk ", "desk "), Case("hawk ", "hawk "),
+        Case("ask ", "ask "), Case("task ", "task "), Case("desk ", "desk "),
+        Case("hawk ", "hawk "),
         Case("back ", "back "), Case("tracks ", "tracks "), Case("squawk ", "squawk "),
         Case("Jack ", "Jack "), Case("risks ", "risks "),
     ])

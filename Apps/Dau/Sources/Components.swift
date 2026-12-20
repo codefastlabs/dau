@@ -1,6 +1,6 @@
 import AppKit
-import SwiftUI
 import DauShared
+import SwiftUI
 
 // Pieces shared by the Settings pages, the add-rule sheet and the onboarding window. The
 // custom pieces are mockup content with no system equivalent (D9); `SettingsCard`,
@@ -9,13 +9,15 @@ import DauShared
 /// Page and card backgrounds of the onboarding window: system colors swapped by appearance
 /// so the card is lighter than the page in both (D9), as in the mockup.
 enum SettingsColors {
-    static let page = Color(nsColor: NSColor(name: "DauSettingsPage") { appearance in
-        appearance.isDark ? .controlBackgroundColor : .underPageBackgroundColor
-    })
+    static let page = Color(
+        nsColor: NSColor(name: "DauSettingsPage") { appearance in
+            appearance.isDark ? .controlBackgroundColor : .underPageBackgroundColor
+        })
 
-    static let card = Color(nsColor: NSColor(name: "DauSettingsCard") { appearance in
-        appearance.isDark ? .underPageBackgroundColor : .controlBackgroundColor
-    })
+    static let card = Color(
+        nsColor: NSColor(name: "DauSettingsCard") { appearance in
+            appearance.isDark ? .underPageBackgroundColor : .controlBackgroundColor
+        })
 
     static let separator = Color(nsColor: .separatorColor)
 }
@@ -31,7 +33,10 @@ struct SettingsPage<Content: View>: View {
     var searchPrompt: Text?
     @ViewBuilder var content: Content
 
-    init(search: Binding<String>? = nil, searchPrompt: Text? = nil, @ViewBuilder content: () -> Content) {
+    init(
+        search: Binding<String>? = nil, searchPrompt: Text? = nil,
+        @ViewBuilder content: () -> Content
+    ) {
         self.search = search
         self.searchPrompt = searchPrompt
         self.content = content()
@@ -169,8 +174,10 @@ struct Chip: View {
     /// Emphasized: the result of an example.
     var emphasized = false
 
-    init(_ text: Text, height: CGFloat = 22, fontSize: CGFloat = 12,
-         monospaced: Bool = false, emphasized: Bool = false) {
+    init(
+        _ text: Text, height: CGFloat = 22, fontSize: CGFloat = 12,
+        monospaced: Bool = false, emphasized: Bool = false
+    ) {
         self.text = text
         self.height = height
         self.fontSize = fontSize
@@ -180,8 +187,11 @@ struct Chip: View {
 
     var body: some View {
         text
-            .font(.system(size: fontSize, weight: emphasized ? .semibold : .regular,
-                          design: monospaced ? .monospaced : .default))
+            .font(
+                .system(
+                    size: fontSize, weight: emphasized ? .semibold : .regular,
+                    design: monospaced ? .monospaced : .default)
+            )
             .foregroundStyle(foreground)
             .lineLimit(1)
             .fixedSize()
@@ -243,7 +253,10 @@ struct WrappingHStack: Layout {
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let width = proposal.width ?? .infinity
-        var x: CGFloat = 0, y: CGFloat = 0, lineHeight: CGFloat = 0, maxX: CGFloat = 0
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var lineHeight: CGFloat = 0
+        var maxX: CGFloat = 0
         for view in subviews {
             let size = view.sizeThatFits(.unspecified)
             if x > 0 && x + size.width > width {
@@ -258,8 +271,12 @@ struct WrappingHStack: Layout {
         return CGSize(width: proposal.width ?? maxX, height: y + lineHeight)
     }
 
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        var x = bounds.minX, y = bounds.minY, lineHeight: CGFloat = 0
+    func placeSubviews(
+        in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+    ) {
+        var x = bounds.minX
+        var y = bounds.minY
+        var lineHeight: CGFloat = 0
         for view in subviews {
             let size = view.sizeThatFits(.unspecified)
             if x > bounds.minX && x + size.width > bounds.maxX {
@@ -289,29 +306,47 @@ struct NotEnabledBanner: View {
         let state = actions?.banner ?? .idle
         switch state {
         case .enabled:
-            noticeBanner(probe: "banner.enabled", leading: tile(.green, symbol: "checkmark"),
-                         title: Text("Dấu Is On"), hint: enabledHint) {
+            noticeBanner(
+                probe: "banner.enabled", leading: tile(.green, symbol: "checkmark"),
+                title: Text("Dấu Is On"), hint: enabledHint
+            ) {
                 Button("Hide") { actions?.dismissBanner() }
             }
         case .working:
-            noticeBanner(probe: "banner.working", leading: ProgressView().controlSize(.small).frame(width: 28, height: 28).accessibilityHidden(true),
-                         title: Text("Waiting for you to click \(ui.allow)"),
-                         hint: Text("The dialog is in the \(ui.systemSettings) window. Click \(ui.allow) to turn on Dấu.")) {
+            noticeBanner(
+                probe: "banner.working",
+                leading: ProgressView().controlSize(.small).frame(width: 28, height: 28)
+                    .accessibilityHidden(true),
+                title: Text("Waiting for you to click \(ui.allow)"),
+                hint: Text(
+                    "The dialog is in the \(ui.systemSettings) window. Click \(ui.allow) to turn on Dấu."
+                )
+            ) {
                 Button("Try Again") { enable() }
             }
             .accessibilityAddTraits(.updatesFrequently)
         case .notEnabled, .failed:
-            noticeBanner(probe: "banner.notEnabled", leading: tile(.orange, symbol: "exclamationmark.triangle.fill"),
-                         title: Text("Couldn’t Turn On Dấu"),
-                         hint: Text("Click Try Again, then \(ui.allow), or add it yourself: \(ui.inputSourcesPath) › \(ui.edit) › + › \(ui.vietnamese) › Dấu.")) {
+            noticeBanner(
+                probe: "banner.notEnabled",
+                leading: tile(.orange, symbol: "exclamationmark.triangle.fill"),
+                title: Text("Couldn’t Turn On Dấu"),
+                hint: Text(
+                    "Click Try Again, then \(ui.allow), or add it yourself: \(ui.inputSourcesPath) › \(ui.edit) › + › \(ui.vietnamese) › Dấu."
+                )
+            ) {
                 Button("Try Again") { enable() }
             }
-            .onChange(of: status.isEnabled) { _, isEnabled in actions?.inputSourcesChanged(isEnabled: isEnabled) }
+            .onChange(of: status.isEnabled) { _, isEnabled in
+                actions?.inputSourcesChanged(isEnabled: isEnabled)
+            }
         case .idle:
             if status.isEnabled == false {
-                noticeBanner(probe: "banner.idle", leading: tile(.orange, symbol: "exclamationmark.triangle.fill"),
-                             title: Text("Dấu isn’t turned on in your input sources"),
-                             hint: Text("You can still change settings, but you can’t type Vietnamese yet.")) {
+                noticeBanner(
+                    probe: "banner.idle",
+                    leading: tile(.orange, symbol: "exclamationmark.triangle.fill"),
+                    title: Text("Dấu isn’t turned on in your input sources"),
+                    hint: Text("You can still change settings, but you can’t type Vietnamese yet.")
+                ) {
                     Button("Turn On Again") { enable() }
                         .buttonStyle(.borderedProminent)
                 }
@@ -324,9 +359,13 @@ struct NotEnabledBanner: View {
         guard let actions else { return Text("Choose Dấu from the Input menu.") }
         switch (actions.shortcut.shortcut, actions.englishLayout) {
         case (let shortcut?, let layout?):
-            return Text("Choose Dấu from the Input menu, or press \(shortcut.inlineText) to switch between Dấu and “\(layout)”.")
+            return Text(
+                "Choose Dấu from the Input menu, or press \(shortcut.inlineText) to switch between Dấu and “\(layout)”."
+            )
         case (let shortcut?, nil):
-            return Text("Choose Dấu from the Input menu, or press \(shortcut.inlineText) to switch between Dấu and an English keyboard.")
+            return Text(
+                "Choose Dấu from the Input menu, or press \(shortcut.inlineText) to switch between Dấu and an English keyboard."
+            )
         default:
             return Text("Choose Dấu from the Input menu.")
         }
@@ -363,16 +402,24 @@ struct TamperedBanner: View {
 
     var body: some View {
         if let actions, actions.installedTampered {
-            noticeBanner(leading: Image(systemName: "exclamationmark.triangle.fill")
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(.white)
-                            .frame(width: 28, height: 28)
-                            .background(Color.red, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
-                            .accessibilityHidden(true),
-                         title: Text("Dấu’s input method on this Mac has been changed"),
-                         hint: actions.reinstall == .failed
-                            ? Text("Couldn’t reinstall. Uninstall Dấu, then install it again from a fresh download.")
-                            : Text("The input method was replaced or modified after it was installed. Reinstall to type with Dấu’s own copy.")) {
+            noticeBanner(
+                leading: Image(systemName: "exclamationmark.triangle.fill")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 28, height: 28)
+                    .background(
+                        Color.red, in: RoundedRectangle(cornerRadius: 7, style: .continuous)
+                    )
+                    .accessibilityHidden(true),
+                title: Text("Dấu’s input method on this Mac has been changed"),
+                hint: actions.reinstall == .failed
+                    ? Text(
+                        "Couldn’t reinstall. Uninstall Dấu, then install it again from a fresh download."
+                    )
+                    : Text(
+                        "The input method was replaced or modified after it was installed. Reinstall to type with Dấu’s own copy."
+                    )
+            ) {
                 Button("Reinstall") { Task { await actions.reinstallInputMethod() } }
                     .buttonStyle(.borderedProminent)
                     .disabled(actions.reinstall == .working)
@@ -385,8 +432,10 @@ struct TamperedBanner: View {
 /// Settings' own notices; the tile carries the color, since a grouped Form draws no
 /// `listRowBackground` (macOS 27.2).
 @MainActor @ViewBuilder
-private func noticeBanner<Leading: View, Buttons: View>(probe: String = "banner", leading: Leading, title: Text, hint: Text,
-                                                        @ViewBuilder buttons: () -> Buttons) -> some View {
+private func noticeBanner<Leading: View, Buttons: View>(
+    probe: String = "banner", leading: Leading, title: Text, hint: Text,
+    @ViewBuilder buttons: () -> Buttons
+) -> some View {
     Section {
         HStack(alignment: .center, spacing: 10) {
             leading
@@ -407,8 +456,11 @@ private func noticeBanner<Leading: View, Buttons: View>(probe: String = "banner"
 /// Version string for display ("1.0.0"), or nil when the bundle has none: never "?".
 enum AppVersion {
     static var marketing: String? {
-        guard let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
-              !v.isEmpty, !v.contains("$(") else { return nil }
+        guard
+            let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString")
+                as? String,
+            !v.isEmpty, !v.contains("$(")
+        else { return nil }
         return v
     }
 
@@ -419,7 +471,8 @@ enum AppVersion {
     nonisolated static func stampedCommit(at url: URL) -> String? {
         let file = url.appendingPathComponent("Contents/Resources/BuildCommit.txt")
         guard let c = try? String(contentsOf: file, encoding: .utf8),
-              !c.isEmpty, c.count <= 12 else { return nil }
+            !c.isEmpty, c.count <= 12
+        else { return nil }
         return c
     }
 
@@ -428,7 +481,8 @@ enum AppVersion {
     /// It can differ from the app's own line.
     nonisolated static func installedInputMethodBuild(at url: URL) -> String? {
         guard FileManager.default.fileExists(atPath: url.path) else { return nil }
-        return buildInfo(commit: stampedCommit(at: url), debug: CodeSignature.hasGetTaskAllow(url) == true)
+        return buildInfo(
+            commit: stampedCommit(at: url), debug: CodeSignature.hasGetTaskAllow(url) == true)
             ?? InputMethodBundleFiles.info(at: url)?.shortVersion ?? "–"
     }
 
@@ -441,25 +495,26 @@ enum AppVersion {
 
     static let isDebug: Bool = {
         #if DEBUG
-        return true
+            return true
         #else
-        return false
+            return false
         #endif
     }()
 
     /// Every build but the official one (D7, D25); only the CI release sets DAU_OFFICIAL.
     static let isDevelopmentBuild: Bool = {
         #if DAU_OFFICIAL
-        return false
+            return false
         #else
-        return true
+            return true
         #endif
     }()
 
     /// The build number (`CFBundleVersion`), which Sparkle compares (D7).
     static var buildNumber: String? {
         guard let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String,
-              !v.isEmpty, !v.contains("$(") else { return nil }
+            !v.isEmpty, !v.contains("$(")
+        else { return nil }
         return v
     }
 
@@ -467,33 +522,41 @@ enum AppVersion {
     /// official build, "Dấu 1.0.0 (a1b2c3d, Debug)" on a development one.
     static var nameAndVersion: String {
         #if DEBUG
-        // `--capture-updates` only.
-        if let sample = DebugCapture.releaseVersionSample { return sample }
+            // `--capture-updates` only.
+            if let sample = DebugCapture.releaseVersionSample { return sample }
         #endif
-        return nameAndVersion(marketing: marketing, build: buildNumber, commit: commit, debug: isDebug,
-                              official: !isDevelopmentBuild)
+        return nameAndVersion(
+            marketing: marketing, build: buildNumber, commit: commit, debug: isDebug,
+            official: !isDevelopmentBuild)
     }
 
     /// The version in the prefilled problem report (D8, D25): the official build adds the
     /// commit, "Dấu 1.3.0 (6520, a1b2c3d)", which its build number does not tell.
     static var reportVersion: String {
-        reportVersion(marketing: marketing, build: buildNumber, commit: commit, debug: isDebug,
-                      official: !isDevelopmentBuild)
+        reportVersion(
+            marketing: marketing, build: buildNumber, commit: commit, debug: isDebug,
+            official: !isDevelopmentBuild)
     }
 
-    nonisolated static func nameAndVersion(marketing: String?, build: String?, commit: String?,
-                                           debug: Bool, official: Bool) -> String {
+    nonisolated static func nameAndVersion(
+        marketing: String?, build: String?, commit: String?,
+        debug: Bool, official: Bool
+    ) -> String {
         let inside = official ? build : buildInfo(commit: commit, debug: debug)
         return line(marketing: marketing, inside: inside)
     }
 
-    nonisolated static func reportVersion(marketing: String?, build: String?, commit: String?,
-                                          debug: Bool, official: Bool) -> String {
+    nonisolated static func reportVersion(
+        marketing: String?, build: String?, commit: String?,
+        debug: Bool, official: Bool
+    ) -> String {
         guard official else {
-            return nameAndVersion(marketing: marketing, build: build, commit: commit, debug: debug, official: false)
+            return nameAndVersion(
+                marketing: marketing, build: build, commit: commit, debug: debug, official: false)
         }
         let parts = [build, commit].compactMap { $0 }
-        return line(marketing: marketing, inside: parts.isEmpty ? nil : parts.joined(separator: ", "))
+        return line(
+            marketing: marketing, inside: parts.isEmpty ? nil : parts.joined(separator: ", "))
     }
 
     private nonisolated static func line(marketing: String?, inside: String?) -> String {
@@ -526,7 +589,9 @@ struct LayoutProbeModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
+            .onGeometryChange(for: CGRect.self) {
+                $0.frame(in: .global)
+            } action: { frame in
                 probe?(name, frame)
             }
             // A view that is gone must not keep its last frame (check (f)).

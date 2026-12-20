@@ -1,5 +1,5 @@
-import Testing
 import DauEngine
+import Testing
 
 /// D32 × D31: ⌫ after "qu" or "gi" deletes the toned vowel with its tone.
 @Suite("8b. Backspace after qu")

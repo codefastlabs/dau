@@ -1,8 +1,9 @@
-import Foundation
 import DauEngine
 import DauShared
-@testable import DauInputMethodCore
+import Foundation
 import Testing
+
+@testable import DauInputMethodCore
 
 /// The wrong Chrome run at 1 ms (`docs/internal/research/ChromeStaleAnswerPastEditLimit.md`),
 /// replayed key by key through the production composer.
@@ -57,7 +58,9 @@ struct ChromeReplay {
 
     private mutating func key(_ route: KeyRoute) {
         let number = kinds.count + 1
-        if number > 1 { now += ChromeStaleReplayTests.loggedLongGaps.contains(number) ? 0.0105 : 0.001 }
+        if number > 1 {
+            now += ChromeStaleReplayTests.loggedLongGaps.contains(number) ? 0.0105 : 0.001
+        }
         let answer = staleAnswer(at: number)
         client.answer = (answer.count, String(decoding: answer, as: UTF16.self))
         let (asked, inserts) = (client.selections, client.inserts.count)
@@ -86,7 +89,8 @@ struct ChromeReplay {
         case 13...78: return Array("Sán".utf16)
         default:
             switch before11 {
-            case .alternating: return Array((asksAt11.isMultiple(of: 2) ? "Sáng nay mọ" : "Sáng nay mộ").utf16)
+            case .alternating:
+                return Array((asksAt11.isMultiple(of: 2) ? "Sáng nay mọ" : "Sáng nay mộ").utf16)
             default: return Array(before11.rawValue.utf16)
             }
         }
@@ -121,20 +125,27 @@ struct ChromeReplay {
 @Suite("The wrong Chrome run at 1 ms, replayed from its Debug log")
 struct ChromeStaleReplayTests {
     /// `scripts/selftest/load/run.sh --text edit --print keys`.
-    static let keys = "Sasng nay mojot nguoiwf banj guiwr email hoir veef deadline cuar project. Minhf phari vieetjs laji kees hoajch truwocs meeting chieeuf nay. Hoc ⌫j tieesng Anh khoong⌫g khos, chir caanf dduwowjc luyeenj ddeeuf mooix ngayf. Chaofzf banj, xem video treen YouTube huowsng daanx nhes. "
+    static let keys =
+        "Sasng nay mojot nguoiwf banj guiwr email hoir veef deadline cuar project. Minhf phari vieetjs laji kees hoajch truwocs meeting chieeuf nay. Hoc ⌫j tieesng Anh khoong⌫g khos, chir caanf dduwowjc luyeenj ddeeuf mooix ngayf. Chaofzf banj, xem video treen YouTube huowsng daanx nhes. "
     /// The text read back from Chrome after the run.
-    static let loggedText = "Sáng nay mét người bạn gửi email hỏi về deadline của project. Mình phải viết lại kế hoạch trước meeting chiều nay. Học tiếng Anh không khó, chỉ cần được luyện đều mỗi ngày. Chào bạn, xem video trên YouTube hướng danx nhe. "
+    static let loggedText =
+        "Sáng nay mét người bạn gửi email hỏi về deadline của project. Mình phải viết lại kế hoạch trước meeting chiều nay. Học tiếng Anh không khó, chỉ cần được luyện đều mỗi ngày. Chào bạn, xem video trên YouTube hướng danx nhe. "
     /// Keys that came more than 10 ms after the previous one in the log (all under 11 ms).
     static let loggedLongGaps: Set<Int> = [66, 139, 275]
     /// Every key of the log that is not `pass`, by key number.
     nonisolated(unsafe) static let loggedKinds: [Int: PerfLog.Kind] = [
-        1: .seedNone, 3: .late, 13: .late, 14: .lateSame, 22: .late, 23: .lateSame, 28: .late, 33: .late,
-        34: .lateSame, 45: .lateSame, 49: .late, 50: .lateSame, 64: .late, 79: .late, 84: .late, 90: .late,
+        1: .seedNone, 3: .late, 13: .late, 14: .lateSame, 22: .late, 23: .lateSame, 28: .late,
+        33: .late,
+        34: .lateSame, 45: .lateSame, 49: .late, 50: .lateSame, 64: .late, 79: .late, 84: .late,
+        90: .late,
         92: .late, 93: .lateSame, 97: .late, 102: .late, 103: .lateSame, 108: .late, 115: .late,
-        116: .lateSame, 117: .lateSame, 118: .lateSame, 122: .late, 127: .late, 132: .late, 134: .late,
+        116: .lateSame, 117: .lateSame, 118: .lateSame, 122: .late, 127: .late, 132: .late,
+        134: .late,
         146: .seed, 151: .late, 152: .lateSame, 163: .late, 172: .lateSame, 178: .late, 182: .late,
-        184: .late, 187: .late, 189: .late, 190: .lateSame, 191: .lateSame, 192: .lateSame, 199: .late,
-        201: .late, 204: .late, 206: .late, 208: .late, 212: .late, 214: .late, 220: .late, 227: .late,
+        184: .late, 187: .late, 189: .late, 190: .lateSame, 191: .lateSame, 192: .lateSame,
+        199: .late,
+        201: .late, 204: .late, 206: .late, 208: .late, 212: .late, 214: .late, 220: .late,
+        227: .late,
         228: .lateSame, 229: .lateSame, 234: .late, 250: .late, 264: .late, 265: .lateSame,
         266: .lateSame, 271: .replace, 273: .mismatch, 278: .replace,
     ]
@@ -147,22 +158,28 @@ struct ChromeStaleReplayTests {
     /// Keys where the replay and the log disagree, as "key: replay/log".
     static func kindDifferences(_ replay: ChromeReplay, through last: Int) -> [String] {
         (1...last).compactMap { n in
-            replay.kinds[n - 1] == loggedKind(n) ? nil : "\(n): \(replay.kinds[n - 1].rawValue)/\(loggedKind(n).rawValue)"
+            replay.kinds[n - 1] == loggedKind(n)
+                ? nil : "\(n): \(replay.kinds[n - 1].rawValue)/\(loggedKind(n).rawValue)"
         }
     }
 
-    @Test("every key of the log: only the cache form gives the logged kinds and text",
-          arguments: ChromeReplay.Before11.allCases)
+    @Test(
+        "every key of the log: only the cache form gives the logged kinds and text",
+        arguments: ChromeReplay.Before11.allCases)
     func wholeRun(_ before11: ChromeReplay.Before11) {
         var replay = ChromeReplay(before11)
         replay.type(through: Self.lastKey)
         let differences = Self.kindDifferences(replay, through: Self.lastKey)
         let matchesLog = differences.isEmpty && replay.appText == Self.loggedText
-        #expect(matchesLog == (before11 == .cache),
-                "kinds differ at \(differences.count) keys: \(differences.prefix(12)); text as logged: \(replay.appText == Self.loggedText)")
+        #expect(
+            matchesLog == (before11 == .cache),
+            "kinds differ at \(differences.count) keys: \(differences.prefix(12)); text as logged: \(replay.appText == Self.loggedText)"
+        )
     }
 
-    @Test("the keys that ask Chrome are those the log timed", arguments: ChromeReplay.Before11.allCases)
+    @Test(
+        "the keys that ask Chrome are those the log timed",
+        arguments: ChromeReplay.Before11.allCases)
     func askingKeys(_ before11: ChromeReplay.Before11) {
         var replay = ChromeReplay(before11)
         replay.type(through: Self.lastKey)
@@ -173,8 +190,9 @@ struct ChromeStaleReplayTests {
 
     /// The tracker right before key 271, as the log's numbers describe it: the caret
     /// followed at 214, 256 edits kept (`edits=256`, `burst=256`).
-    @Test("before key 271: the oldest edit kept is the t at 11, so 11 is not before the history",
-          arguments: ChromeReplay.Before11.allCases)
+    @Test(
+        "before key 271: the oldest edit kept is the t at 11, so 11 is not before the history",
+        arguments: ChromeReplay.Before11.allCases)
     func historyBeforeKey271(_ before11: ChromeReplay.Before11) {
         var replay = ChromeReplay(before11)
         replay.type(through: 270)
@@ -195,25 +213,31 @@ struct ChromeStaleReplayTests {
     /// `prove` at key 271 for each text Chrome may have given before 11, from the tracker the
     /// replay left after key 270. The log has `rebuilt=-1` at key 271, so a text the proof
     /// accepts ("Sáng nay mộ", 256 edits back) is not the one Chrome gave.
-    @Test("key 271: which text before 11 the proof turns down", arguments: [
-        ("Sáng nay mo", false), ("Sáng nay mọ", false), ("Sáng nay mộ", true), ("Sáng nay ma", false),
-    ])
+    @Test(
+        "key 271: which text before 11 the proof turns down",
+        arguments: [
+            ("Sáng nay mo", false), ("Sáng nay mọ", false), ("Sáng nay mộ", true),
+            ("Sáng nay ma", false),
+        ])
     func proofAtKey271(_ read: String, provable: Bool) {
         var replay = ChromeReplay(.moNang)
         replay.type(through: 270)
         let tracker = replay.composer.tracker
         let units = Array(read.utf16)
         let word = Array("da".unicodeScalars)
-        let proof = tracker.prove(units, at: NSRange(location: 11, length: 0), inWord: true,
-                                  accept: { InPlaceComposer.word(in: $0) == word })
-        let reason = "rejected=\(proof.rejected?.rawValue ?? "-") edits=\(proof.edits.map(String.init) ?? "-") limit=\(proof.limit)"
+        let proof = tracker.prove(
+            units, at: NSRange(location: 11, length: 0), inWord: true,
+            accept: { InPlaceComposer.word(in: $0) == word })
+        let reason =
+            "rejected=\(proof.rejected?.rawValue ?? "-") edits=\(proof.edits.map(String.init) ?? "-") limit=\(proof.limit)"
         #expect((proof.text != nil) == provable, "\(read.debugDescription): \(reason)")
     }
 
     /// In the cache form, the answer read at key 271 ("Sáng nay m" and the "a" typed at key
     /// 270) is not the one last proved late, and the edit its proof needs, the "o" typed at
     /// 10 (key 12), is no longer kept; at key 264 it still was.
-    @Test("cache form: key 264 proves the answer, key 271 can neither reuse that proof nor prove it")
+    @Test(
+        "cache form: key 264 proves the answer, key 271 can neither reuse that proof nor prove it")
     func cacheFormAtKeys264And271() {
         var replay = ChromeReplay(.cache)
         replay.type(through: 263)
@@ -227,8 +251,9 @@ struct ChromeStaleReplayTests {
         #expect(!tracker.isStillProvedLate(NSRange(location: 11, length: 0), read: read271))
         #expect(!tracker.followed.edits.contains { $0.cursor == 10 })
         let word = Array("da".unicodeScalars)
-        let proof = tracker.prove(read271, at: NSRange(location: 11, length: 0), inWord: true,
-                                  accept: { InPlaceComposer.word(in: $0) == word })
+        let proof = tracker.prove(
+            read271, at: NSRange(location: 11, length: 0), inWord: true,
+            accept: { InPlaceComposer.word(in: $0) == word })
         #expect(proof.text == nil)
         // Form (a) at the t (cursor 11) is the only candidate left, and the text read does
         // not end with what was typed there; form (b) needs the edit at cursor 10.
@@ -237,30 +262,38 @@ struct ChromeStaleReplayTests {
 
     /// Edit k is the one key k recorded (the log's `edits` is the number of keys before), so
     /// after key 263 the edits kept are those of keys 8–263, and after key 270 of keys 15–270.
-    @Test("cache form: the proof at key 264 replays back to an edit of keys 12–14, dropped by key 271")
+    @Test(
+        "cache form: the proof at key 264 replays back to an edit of keys 12–14, dropped by key 271"
+    )
     func cacheFormProofAtKey264() {
         var replay = ChromeReplay(.cache)
         replay.type(through: 263)
         let read = Array("Sáng nay m".utf16) + replay.latestAtCaret.suffix(1)
-        let proof = replay.composer.tracker.prove(read, at: NSRange(location: 11, length: 0), inWord: true,
-                                                  accept: { _ in true })
+        let proof = replay.composer.tracker.prove(
+            read, at: NSRange(location: 11, length: 0), inWord: true,
+            accept: { _ in true })
         let firstKeyReplayed = proof.edits.map { 263 - $0 + 1 }
         #expect(proof.text != nil)
-        #expect(firstKeyReplayed.map { (12...14).contains($0) } == true,
-                "form=\(proof.form?.rawValue ?? "-") edits=\(proof.edits.map(String.init) ?? "-") first key=\(firstKeyReplayed.map(String.init) ?? "-")")
+        #expect(
+            firstKeyReplayed.map { (12...14).contains($0) } == true,
+            "form=\(proof.form?.rawValue ?? "-") edits=\(proof.edits.map(String.init) ?? "-") first key=\(firstKeyReplayed.map(String.init) ?? "-")"
+        )
     }
 
     /// Keys 271, 273 and 278 as logged, in whichever replay reaches key 271 as the log does.
     /// Only the cache form reaches key 271 as logged; the alternating text gets the three
     /// keys right after keys that differ.
-    @Test("keys 271, 273 and 278: what was sent and what the text became",
-          arguments: ChromeReplay.Before11.allCases)
+    @Test(
+        "keys 271, 273 and 278: what was sent and what the text became",
+        arguments: ChromeReplay.Before11.allCases)
     func threeWrongKeys(_ before11: ChromeReplay.Before11) {
         var replay = ChromeReplay(before11)
         replay.type(through: 270)
         let reachedAsLogged = Self.kindDifferences(replay, through: 270).isEmpty
         replay.type(through: Self.lastKey)
-        let k271 = replay.outcomes[270], k273 = replay.outcomes[272], k278 = replay.outcomes[277]
+        let k271 = replay.outcomes[270]
+        let k273 = replay.outcomes[272]
+        let k278 = replay.outcomes[277]
         #expect(reachedAsLogged == (before11 == .cache), "keys 1–270 as logged: \(reachedAsLogged)")
         guard before11 == .cache || before11 == .alternating else { return }
         #expect(k271.kind == .replace)

@@ -36,8 +36,11 @@ while let argument = arguments.popFirst(), argument != "--" {
     default: fail("unknown argument \(argument)", status: 64)
     }
 }
-let usage = "usage: key-event-recorder --out FILE [--source-pid PID] -- COMMAND [ARGUMENT...] | --out FILE --listen SECONDS"
-guard let outPath, (listenSeconds == nil) != (arguments.first == nil) else { fail(usage, status: 64) }
+let usage =
+    "usage: key-event-recorder --out FILE [--source-pid PID] -- COMMAND [ARGUMENT...] | --out FILE --listen SECONDS"
+guard let outPath, (listenSeconds == nil) != (arguments.first == nil) else {
+    fail(usage, status: 64)
+}
 if let listenSeconds, listenSeconds <= 0 || sourcePid != nil { fail(usage, status: 64) }
 let listening = listenSeconds != nil
 
@@ -49,7 +52,8 @@ nonisolated(unsafe) var recorded: [Recorded] = []
 nonisolated(unsafe) var watchedPid: pid_t = sourcePid ?? -1
 nonisolated(unsafe) var tapPort: CFMachPort?
 
-let mask = (1 << CGEventType.keyDown.rawValue) | (1 << CGEventType.keyUp.rawValue)
+let mask =
+    (1 << CGEventType.keyDown.rawValue) | (1 << CGEventType.keyUp.rawValue)
     | (1 << CGEventType.flagsChanged.rawValue)
 let callback: CGEventTapCallBack = { _, type, event, _ in
     // macOS turns a tap off when a callback is slow; turn it back on, or events would pass.
@@ -59,15 +63,21 @@ let callback: CGEventTapCallBack = { _, type, event, _ in
     }
     let pid = event.getIntegerValueField(.eventSourceUnixProcessID)
     guard listening || pid_t(pid) == watchedPid else { return Unmanaged.passUnretained(event) }
-    recorded.append(Recorded(
-        type: type, code: event.getIntegerValueField(.keyboardEventKeycode), flags: event.flags.rawValue,
-        timestamp: event.timestamp, autorepeat: event.getIntegerValueField(.keyboardEventAutorepeat),
-        sourcePid: pid, sourceStateID: event.getIntegerValueField(.eventSourceStateID),
-        keyboardType: event.getIntegerValueField(.keyboardEventKeyboardType)))
+    recorded.append(
+        Recorded(
+            type: type, code: event.getIntegerValueField(.keyboardEventKeycode),
+            flags: event.flags.rawValue,
+            timestamp: event.timestamp,
+            autorepeat: event.getIntegerValueField(.keyboardEventAutorepeat),
+            sourcePid: pid, sourceStateID: event.getIntegerValueField(.eventSourceStateID),
+            keyboardType: event.getIntegerValueField(.keyboardEventKeyboardType)))
     return listening ? Unmanaged.passUnretained(event) : nil
 }
-guard let tap = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap, options: .defaultTap,
-                                  eventsOfInterest: CGEventMask(mask), callback: callback, userInfo: nil) else {
+guard
+    let tap = CGEvent.tapCreate(
+        tap: .cgSessionEventTap, place: .headInsertEventTap, options: .defaultTap,
+        eventsOfInterest: CGEventMask(mask), callback: callback, userInfo: nil)
+else {
     fail("cannot create the event tap (Accessibility permission?): nothing run", status: 2)
 }
 tapPort = tap
@@ -76,8 +86,11 @@ CGEvent.tapEnable(tap: tap, enable: true)
 
 var status: Int32 = 0
 if let listenSeconds {
-    FileHandle.standardError.write(Data("recording every key event for \(Int(listenSeconds)) s\n".utf8))
-    DispatchQueue.main.asyncAfter(deadline: .now() + listenSeconds) { CFRunLoopStop(CFRunLoopGetMain()) }
+    FileHandle.standardError.write(
+        Data("recording every key event for \(Int(listenSeconds)) s\n".utf8))
+    DispatchQueue.main.asyncAfter(deadline: .now() + listenSeconds) {
+        CFRunLoopStop(CFRunLoopGetMain())
+    }
     CFRunLoopRun()
 } else {
     let process = Process()
@@ -96,18 +109,27 @@ if let listenSeconds {
 var lines = ""
 var previous: UInt64?
 for event in recorded {
-    let name = switch event.type {
-    case .keyDown: "down"
-    case .keyUp: "up"
-    default: "flags"
-    }
-    let gap = previous.map { String(format: "%.3f", Double(Int64(event.timestamp) - Int64($0)) / 1_000_000) } ?? "-"
+    let name =
+        switch event.type {
+        case .keyDown: "down"
+        case .keyUp: "up"
+        default: "flags"
+        }
+    let gap =
+        previous.map {
+            String(format: "%.3f", Double(Int64(event.timestamp) - Int64($0)) / 1_000_000)
+        } ?? "-"
     let hex = { (value: UInt64) in "0x" + String(value, radix: 16) }
-    lines += [name, "\(event.code)", hex(event.flags), "\(event.timestamp)", gap, "\(event.autorepeat)",
-              "\(event.sourcePid)", "\(event.sourceStateID)", "\(event.keyboardType)",
-              hex(event.flags & 0xffff_0000), hex(event.flags & 0xffff)].joined(separator: "\t") + "\n"
+    lines +=
+        [
+            name, "\(event.code)", hex(event.flags), "\(event.timestamp)", gap,
+            "\(event.autorepeat)",
+            "\(event.sourcePid)", "\(event.sourceStateID)", "\(event.keyboardType)",
+            hex(event.flags & 0xffff_0000), hex(event.flags & 0xffff),
+        ].joined(separator: "\t") + "\n"
     previous = event.timestamp
 }
-do { try lines.write(toFile: outPath, atomically: true, encoding: .utf8) }
-catch { fail("cannot write \(outPath): \(error)", status: 1) }
+do { try lines.write(toFile: outPath, atomically: true, encoding: .utf8) } catch {
+    fail("cannot write \(outPath): \(error)", status: 1)
+}
 exit(status)

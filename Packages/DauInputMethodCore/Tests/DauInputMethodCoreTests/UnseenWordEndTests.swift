@@ -1,8 +1,9 @@
-import Foundation
 import DauEngine
 import DauShared
-@testable import DauInputMethodCore
+import Foundation
 import Testing
+
+@testable import DauInputMethodCore
 
 /// An app that runs Return or Tab itself without giving the key to the input method, like
 /// Zed: the newline lands between two keys Dấu typed at the caret, so the engine still holds
@@ -11,8 +12,10 @@ import Testing
 @Suite("In-place mode after a word end the input method never saw (D4)")
 struct UnseenWordEndTests {
     /// Types `before`, lets the app insert `unseen` at the caret on its own, then types `after`.
-    static func session(_ before: String, unseen: String = "\n", _ after: String,
-                        interval: TimeInterval = 0.08) -> InPlaceSession {
+    static func session(
+        _ before: String, unseen: String = "\n", _ after: String,
+        interval: TimeInterval = 0.08
+    ) -> InPlaceSession {
         var s = InPlaceSession()
         s.interval = interval
         s.type(before)
@@ -22,14 +25,15 @@ struct UnseenWordEndTests {
         return s
     }
 
-    @Test("Return the app ran itself ends the word before it, which D4 restores",
-          arguments: [
-              ("Quans Sunrise", "Raats ngon ", "Quán Sunrise\nRất ngon "),
-              ("windows", "carr ", "windows\ncar "),
-              ("Sunrise", "ok ", "Sunrise\nok "),
-              // The keys after the newline went in unchanged on "Sủnise"; a new word marks them.
-              ("Sunrise", "tooi ", "Sunrise\ntôi "),
-          ])
+    @Test(
+        "Return the app ran itself ends the word before it, which D4 restores",
+        arguments: [
+            ("Quans Sunrise", "Raats ngon ", "Quán Sunrise\nRất ngon "),
+            ("windows", "carr ", "windows\ncar "),
+            ("Sunrise", "ok ", "Sunrise\nok "),
+            // The keys after the newline went in unchanged on "Sủnise"; a new word marks them.
+            ("Sunrise", "tooi ", "Sunrise\ntôi "),
+        ])
     func restoresWordBeforeUnseenReturn(_ before: String, _ after: String, _ expected: String) {
         let s = Self.session(before, after)
         #expect(s.doc.text == expected)
@@ -37,12 +41,15 @@ struct UnseenWordEndTests {
         #expect(s.overCalls == 0)
     }
 
-    @Test("a Vietnamese word before the newline stays as shown",
-          arguments: [
-              ("Xin chaof", "cacs banj ", "Xin chào\ncác bạn "),
-              ("tooi", "ddi ", "tôi\nđi "),
-          ])
-    func keepsVietnameseWordBeforeUnseenReturn(_ before: String, _ after: String, _ expected: String) {
+    @Test(
+        "a Vietnamese word before the newline stays as shown",
+        arguments: [
+            ("Xin chaof", "cacs banj ", "Xin chào\ncác bạn "),
+            ("tooi", "ddi ", "tôi\nđi "),
+        ])
+    func keepsVietnameseWordBeforeUnseenReturn(
+        _ before: String, _ after: String, _ expected: String
+    ) {
         let s = Self.session(before, after)
         #expect(s.doc.text == expected)
         #expect(s.overCalls == 0)
@@ -62,12 +69,13 @@ struct UnseenWordEndTests {
         #expect(s.overCalls == 0)
     }
 
-    @Test("keys in a burst split at the unseen newline as well",
-          arguments: [
-              ("Quans Sunrise", "Raats ngon ", "Quán Sunrise\nRất ngon "),
-              // The check of a word past valid (D11 "Từ đã hết hợp lệ") reads at the first "d".
-              ("tooi", "ddi ", "tôi\nđi "),
-          ])
+    @Test(
+        "keys in a burst split at the unseen newline as well",
+        arguments: [
+            ("Quans Sunrise", "Raats ngon ", "Quán Sunrise\nRất ngon "),
+            // The check of a word past valid (D11 "Từ đã hết hợp lệ") reads at the first "d".
+            ("tooi", "ddi ", "tôi\nđi "),
+        ])
     func burst(_ before: String, _ after: String, _ expected: String) {
         let s = Self.session(before, after, interval: 0.02)
         #expect(s.doc.text == expected)

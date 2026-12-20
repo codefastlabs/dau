@@ -9,10 +9,10 @@ let package = Package(
     name: "DauShared",
     platforms: [.macOS(.v14)],
     products: [
-        .library(name: "DauShared", targets: ["DauShared"]),
+        .library(name: "DauShared", targets: ["DauShared"])
     ],
     dependencies: [
-        .package(path: "../DauEngine"),
+        .package(path: "../DauEngine")
     ],
     targets: [
         .target(name: "DauShared", dependencies: ["DauEngine"]),

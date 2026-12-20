@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import Dau
 
 @MainActor
@@ -11,15 +12,20 @@ struct BannerEnableTests {
     }
     let control = InputSourceShortcut(keys: ["⌃", "Space"], globeKey: false)
 
-    func actions(_ installer: FakeInputMethodInstaller, opened: Opened = Opened(),
-                 shortcut: InputSourceShortcut.Reading = .unknown) -> InputMethodActions {
+    func actions(
+        _ installer: FakeInputMethodInstaller, opened: Opened = Opened(),
+        shortcut: InputSourceShortcut.Reading = .unknown
+    ) -> InputMethodActions {
         let control = self.control
-        return InputMethodActions(installer: installer, openKeyboardSettings: { opened.count += 1 },
-                                  shortcut: { shortcut == .unknown ? .shortcut(control) : shortcut },
-                                  englishLayout: { "U.S." })
+        return InputMethodActions(
+            installer: installer, openKeyboardSettings: { opened.count += 1 },
+            shortcut: { shortcut == .unknown ? .shortcut(control) : shortcut },
+            englishLayout: { "U.S." })
     }
 
-    @Test("Turn On Again enables and reads back; the confirmation names the real shortcut and has no undo")
+    @Test(
+        "Turn On Again enables and reads back; the confirmation names the real shortcut and has no undo"
+    )
     func enable() async {
         let installer = FakeInputMethodInstaller(.installed(version: nil))
         let actions = actions(installer)
@@ -33,7 +39,7 @@ struct BannerEnableTests {
     @Test("Hide closes the confirmation for this session")
     func dismiss() async {
         let actions = actions(FakeInputMethodInstaller(.installed(version: nil)))
-        actions.dismissBanner()   // nothing to hide yet
+        actions.dismissBanner()  // nothing to hide yet
         #expect(actions.banner == .idle)
         _ = await actions.enableFromBanner()
         #expect(actions.banner == .enabled)
@@ -50,7 +56,7 @@ struct BannerEnableTests {
         await settle { installer.enableWaiting }
         #expect(actions.banner == .working)
         let second = Task { await actions.enableFromBanner() }
-        #expect(await first.value == false)   // cancelled, left the state alone
+        #expect(await first.value == false)  // cancelled, left the state alone
         #expect(actions.banner == .working)
         await settle { installer.enableWaiting }
         #expect(installer.calls == ["enable", "enable"])
@@ -59,7 +65,9 @@ struct BannerEnableTests {
         #expect(actions.banner == .enabled)
     }
 
-    @Test("macOS keeps Dấu off → the not-enabled banner (no automatic opening of System Settings); Dấu appearing clears it")
+    @Test(
+        "macOS keeps Dấu off → the not-enabled banner (no automatic opening of System Settings); Dấu appearing clears it"
+    )
     func stillOff() async {
         let opened = Opened()
         let installer = FakeInputMethodInstaller(.installed(version: nil))
@@ -74,7 +82,8 @@ struct BannerEnableTests {
 
     @Test("an error shows the same banner as a wait that ended; not listed opens the onboarding")
     func errorAndNotListed() async {
-        let failing = actions(FakeInputMethodInstaller(.installed(version: nil), failure: .unavailable))
+        let failing = actions(
+            FakeInputMethodInstaller(.installed(version: nil), failure: .unavailable))
         #expect(await failing.enableFromBanner() == false)
         #expect(failing.banner == .failed)
 

@@ -1,5 +1,6 @@
-@testable import DauInputMethodCore
 import Testing
+
+@testable import DauInputMethodCore
 
 /// Signals of each launch path, measured on macOS 27.2: Architecture.md, "Khởi chạy bộ gõ".
 @Suite("LaunchPolicy (user launch opens the host app)")
@@ -10,6 +11,7 @@ struct LaunchOriginTests {
     /// 'rapp' (kAEReopenApplication), 'odoc' (kAEOpenDocuments).
     static let rapp: UInt32 = 0x7261_7070
     static let odoc: UInt32 = 0x6F64_6F63
+    static let misc: UInt32 = 0x6D69_7363
 
     @Test("system launch: the oapp AppKit makes up, sent by the process itself")
     func systemLaunch() {
@@ -34,12 +36,14 @@ struct LaunchOriginTests {
             LaunchEvent(eventClass: Self.aevt, eventID: Self.oapp, senderPID: -1),
             LaunchEvent(eventClass: Self.aevt, eventID: Self.rapp, senderPID: 47_570),
             LaunchEvent(eventClass: Self.aevt, eventID: Self.odoc, senderPID: 47_570),
-            LaunchEvent(eventClass: 0x6D69_7363 /* misc */, eventID: Self.oapp, senderPID: 47_570),
+            LaunchEvent(eventClass: Self.misc, eventID: Self.oapp, senderPID: 47_570),
         ]
         for event in cases {
             #expect(LaunchPolicy.origin(of: event, ownPID: Self.ownPID) == .system)
         }
-        #expect(LaunchEvent(eventClass: nil, eventID: nil, senderPID: nil).senderKind(ownPID: 1) == "none")
+        #expect(
+            LaunchEvent(eventClass: nil, eventID: nil, senderPID: nil).senderKind(ownPID: 1)
+                == "none")
     }
 
     @Test("quit after a user launch only while no client has activated")
@@ -53,7 +57,8 @@ struct LaunchOriginTests {
     @Test("reopen opens the host app once the launch has settled")
     func reopen() {
         #expect(LaunchPolicy.opensHostAppOnReopen(secondsSinceLaunch: 12))
-        #expect(LaunchPolicy.opensHostAppOnReopen(secondsSinceLaunch: LaunchPolicy.reopenSettleSeconds))
+        #expect(
+            LaunchPolicy.opensHostAppOnReopen(secondsSinceLaunch: LaunchPolicy.reopenSettleSeconds))
         #expect(!LaunchPolicy.opensHostAppOnReopen(secondsSinceLaunch: 0.2))
         #expect(!LaunchPolicy.opensHostAppOnReopen(secondsSinceLaunch: nil))
         #expect(!LaunchPolicy.opensHostAppOnReopen(secondsSinceLaunch: .nan))

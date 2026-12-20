@@ -6,9 +6,14 @@ extension CursorTracker {
     /// The text before `followed.caret`, if `snapshot` (the app's text ending at `selection`)
     /// is that text from before some of the latest edits and `accept` takes it; nil when the
     /// answer is not proved late. `prove` with the same arguments tells why.
-    func rebuild(_ snapshot: [UInt16], at selection: NSRange, inWord: Bool = false,
-                 requireDeletedText: Bool = false, accept: ([UInt16]) -> Bool) -> [UInt16]? {
-        prove(snapshot, at: selection, inWord: inWord, requireDeletedText: requireDeletedText, accept: accept).text
+    func rebuild(
+        _ snapshot: [UInt16], at selection: NSRange, inWord: Bool = false,
+        requireDeletedText: Bool = false, accept: ([UInt16]) -> Bool
+    ) -> [UInt16]? {
+        prove(
+            snapshot, at: selection, inWord: inWord, requireDeletedText: requireDeletedText,
+            accept: accept
+        ).text
     }
 
     /// What `rebuild` found: the text, or which check turned the answer down.
@@ -66,17 +71,21 @@ extension CursorTracker {
     /// answer in Chromium's cache form may also lack edits back to the last answer on time
     /// and may be at the followed caret (`LatenessBudget.cacheReplayLimit`).
     /// `requireDeletedText`: an edit whose removed text this composer does not know fails.
-    func prove(_ snapshot: [UInt16], at selection: NSRange, inWord: Bool = false, cacheForm: Bool = false,
-               requireDeletedText: Bool = false, accept: ([UInt16]) -> Bool) -> LateProof {
+    func prove(
+        _ snapshot: [UInt16], at selection: NSRange, inWord: Bool = false, cacheForm: Bool = false,
+        requireDeletedText: Bool = false, accept: ([UInt16]) -> Bool
+    ) -> LateProof {
         if coordinates == .heldText {
-            return proveHeld(snapshot, at: selection, inWord: inWord, cacheForm: cacheForm, accept: accept)
+            return proveHeld(
+                snapshot, at: selection, inWord: inWord, cacheForm: cacheForm, accept: accept)
         }
         var proof = LateProof()
         let selection = ClientRange.sanitized(selection)  // D18: an unusable answer proves nothing
         let end = selection.location
         let keptCaret = followed.editsKeepingCaret
         guard let caret = followed.caret, selection.length == 0, end != NSNotFound,
-              end != caret || cacheForm || keptCaret > 0 else {
+            end != caret || cacheForm || keptCaret > 0
+        else {
             proof.rejected = .answer
             return proof
         }
@@ -95,12 +104,18 @@ extension CursorTracker {
         }
         // The checks of the answer lacking the last `m` edits, read in `form`; nil: proved.
         func check(_ m: Int, _ form: LateProof.Form, _ before: [UInt16], _ first: Edit)
-            -> (text: [UInt16]?, rejected: LateProof.Rejection?) {
-            let replayed = replay(before, endingAt: first.cursor, last: m,
-                                  requireDeletedText: requireDeletedText || m > humanPace)
-            guard case .text(let text) = replayed else { return (nil, replayed == .unknownDeletion ? .deleted : .fit) }
+            -> (text: [UInt16]?, rejected: LateProof.Rejection?)
+        {
+            let replayed = replay(
+                before, endingAt: first.cursor, last: m,
+                requireDeletedText: requireDeletedText || m > humanPace)
+            guard case .text(let text) = replayed else {
+                return (nil, replayed == .unknownDeletion ? .deleted : .fit)
+            }
             guard first.cursor - before.count + text.count == caret else { return (nil, .fit) }
-            if m > humanPace, !typedHere(text, before: before.count, fromStart: first.cursor == before.count) {
+            if m > humanPace,
+                !typedHere(text, before: before.count, fromStart: first.cursor == before.count)
+            {
                 return (nil, .typed)
             }
             if m <= humanPace, !agrees(text) { return (nil, .agrees) }
@@ -115,15 +130,19 @@ extension CursorTracker {
             if provedPastLimit != nil, m > limit { break }
             if onlyEditsKeepingCaret, m > keptCaret { break }
             let first = edits[edits.count - m]
-            if latestAtCaret == nil, first.atCaret, !first.inserted.isEmpty { latestAtCaret = first.inserted }
+            if latestAtCaret == nil, first.atCaret, !first.inserted.isEmpty {
+                latestAtCaret = first.inserted
+            }
             var forms: [(LateProof.Form, [UInt16])] = []
             // Form (a): the text as it was before the last `m` edits. Never at the followed
             // caret at a D20 read, which reads the app's text there as it is.
             if first.cursor == end, end != caret || !cacheForm { forms.append((.before, snapshot)) }
             // Form (b): that text plus the latest of them inserted at the caret, which
             // Chromium writes into its cache at once.
-            if let units = latestAtCaret, first.cursor + units.count == end, snapshot.count >= units.count,
-               snapshot.suffix(units.count).elementsEqual(units) {
+            if let units = latestAtCaret, first.cursor + units.count == end,
+                snapshot.count >= units.count,
+                snapshot.suffix(units.count).elementsEqual(units)
+            {
                 forms.append((.cache, Array(snapshot.dropLast(units.count))))
             }
             for (form, before) in forms {
@@ -144,12 +163,19 @@ extension CursorTracker {
         // Chrome's cache may answer between its own updates, matching neither form: the text
         // read is then the text this composer typed with a few of its latest units missing.
         let missing = caret - end
-        if missing >= 1, missing <= humanPace, let text = withMissingUnits(snapshot, missing: missing) {
+        if missing >= 1, missing <= humanPace,
+            let text = withMissingUnits(snapshot, missing: missing)
+        {
             if accept(text) {
-                (proof.text, proof.edits, proof.form, proof.rejected) = (text, nil, .missingUnits, nil)
+                (proof.text, proof.edits, proof.form, proof.rejected) = (
+                    text, nil, .missingUnits, nil
+                )
                 return proof
             }
-            if proof.rejected == nil { proof.form = .missingUnits; proof.rejected = .accept }
+            if proof.rejected == nil {
+                proof.form = .missingUnits
+                proof.rejected = .accept
+            }
         }
         if let past = provedPastLimit {
             (proof.edits, proof.form, proof.rejected) = (past.m, past.form, .limit)
@@ -176,12 +202,16 @@ extension CursorTracker {
     /// a shortcut that Chrome may apply only after the keys typed next (D11 "Sau phím tắt").
     /// The text, lacking at most `humanPaceEdits` edits, ends with all typed since the anchor
     /// (`accept` takes it), or with the end of `word`, all typed since, after a word boundary.
-    func resolveAfterShortcut(_ snapshot: [UInt16], at selection: NSRange, word: [UInt16],
-                              accept: ([UInt16]) -> Bool) -> ShortcutResolution? {
+    func resolveAfterShortcut(
+        _ snapshot: [UInt16], at selection: NSRange, word: [UInt16],
+        accept: ([UInt16]) -> Bool
+    ) -> ShortcutResolution? {
         let selection = ClientRange.sanitized(selection)
         let end = selection.location
-        guard anchoredAfterShortcut, coordinates == .document, let caret = followed.caret, selection.length == 0,
-              end != NSNotFound, end != caret else { return nil }
+        guard anchoredAfterShortcut, coordinates == .document, let caret = followed.caret,
+            selection.length == 0,
+            end != NSNotFound, end != caret
+        else { return nil }
         let typed = followed.typedBeforeCaret
         let edits = followed.edits
         guard !typed.isEmpty, !edits.isEmpty else { return nil }
@@ -189,18 +219,25 @@ extension CursorTracker {
         for lacking in 0...min(LatenessBudget.humanPaceEdits, edits.count) {
             if lacking > 0 { pending += edits[edits.count - lacking].inserted.count }
             let before = lacking == 0 ? caret : edits[edits.count - lacking].cursor
-            guard let moved = moved(by: end - before, keepingLast: lacking), let movedCaret = moved.followed.caret,
-                  case .text(let text) = moved.replay(snapshot, endingAt: end, last: lacking, requireDeletedText: false),
-                  end - snapshot.count + text.count == movedCaret else { continue }
+            guard let moved = moved(by: end - before, keepingLast: lacking),
+                let movedCaret = moved.followed.caret,
+                case .text(let text) = moved.replay(
+                    snapshot, endingAt: end, last: lacking, requireDeletedText: false),
+                end - snapshot.count + text.count == movedCaret
+            else { continue }
             let shown = zip(text.reversed(), typed.reversed()).prefix { $0 == $1 }.count
             guard shown - pending >= 2 else { continue }
             if shown == typed.count {
-                if accept(text) { return ShortcutResolution(offset: end - before, lacking: lacking) }
+                if accept(text) {
+                    return ShortcutResolution(offset: end - before, lacking: lacking)
+                }
                 continue
             }
             // The unit before what the app kept, or the start of the document.
-            let afterBoundary = text.count > shown ? !HeldText.isWordUnit(text[text.count - shown - 1])
-                                                   : end == snapshot.count
+            let afterBoundary =
+                text.count > shown
+                ? !HeldText.isWordUnit(text[text.count - shown - 1])
+                : end == snapshot.count
             if typed == word, afterBoundary {
                 return ShortcutResolution(offset: end - before, lacking: lacking, kept: shown)
             }
@@ -227,8 +264,10 @@ extension CursorTracker {
     /// switch to held text needs (`heldTextShown`); one unit only when it is a unit of a word
     /// that a state of the word being typed, some edits back, holds and the state now does
     /// not (D11).
-    func heldTextMatch(_ snapshot: [UInt16], at end: Int, limit: Int, cacheLimit: Int,
-                       fromNow: Bool, whole: Bool) -> HeldMatch? {
+    func heldTextMatch(
+        _ snapshot: [UInt16], at end: Int, limit: Int, cacheLimit: Int,
+        fromNow: Bool, whole: Bool
+    ) -> HeldMatch? {
         let edits = followed.edits
         guard !edits.isEmpty, end >= 0, snapshot.count <= end else { return nil }
         if whole, snapshot.count != end || end == 0 { return nil }
@@ -240,9 +279,15 @@ extension CursorTracker {
             if m > 0 {
                 // The edit right after this state is now among those the answer lacks.
                 let after = edits[index + 1]
-                if latestAtCaret == nil, after.atCaret, !after.inserted.isEmpty { latestAtCaret = after.inserted }
-                if after.deleted > 0, after.deletedText?.count != after.deleted { deletionsKnown = false }
-                if after.inserted.contains(where: { !HeldText.isWordUnit($0) }) { lacksWordEnd = true }
+                if latestAtCaret == nil, after.atCaret, !after.inserted.isEmpty {
+                    latestAtCaret = after.inserted
+                }
+                if after.deleted > 0, after.deletedText?.count != after.deleted {
+                    deletionsKnown = false
+                }
+                if after.inserted.contains(where: { !HeldText.isWordUnit($0) }) {
+                    lacksWordEnd = true
+                }
             }
             guard deletionsKnown, m <= max(limit, cacheLimit) else { break }
             guard let state = edits[index].heldAfter else { continue }
@@ -253,11 +298,14 @@ extension CursorTracker {
                 if lacksWordEnd { break }
                 if m == 0 || !HeldText.isWordUnit(snapshot[0]) { continue }
             }
-            if m <= limit, m > 0 || fromNow, state.length == end, Self.shows(snapshot, state.known, whole: whole) {
+            if m <= limit, m > 0 || fromNow, state.length == end,
+                Self.shows(snapshot, state.known, whole: whole)
+            {
                 return HeldMatch(lacking: m, form: .before)
             }
             if m > 0, m <= cacheLimit, let units = latestAtCaret, state.length + units.count == end,
-               Self.shows(snapshot, state.known + units, whole: whole) {
+                Self.shows(snapshot, state.known + units, whole: whole)
+            {
                 return HeldMatch(lacking: m, form: .cache)
             }
         }
@@ -276,13 +324,17 @@ extension CursorTracker {
     /// `prove` once the client holds only the word before the caret: the answer shows a
     /// state of that text after one of the latest edits, within the limits of `prove`, so
     /// the text there now is the held text after every edit.
-    private func proveHeld(_ snapshot: [UInt16], at selection: NSRange, inWord: Bool, cacheForm: Bool,
-                           accept: ([UInt16]) -> Bool) -> LateProof {
+    private func proveHeld(
+        _ snapshot: [UInt16], at selection: NSRange, inWord: Bool, cacheForm: Bool,
+        accept: ([UInt16]) -> Bool
+    ) -> LateProof {
         var proof = LateProof()
         let selection = ClientRange.sanitized(selection)
         let end = selection.location
-        guard let caret = followed.caret, let now = followed.held, selection.length == 0, end != NSNotFound,
-              end != caret || cacheForm else {
+        guard let caret = followed.caret, let now = followed.held, selection.length == 0,
+            end != NSNotFound,
+            end != caret || cacheForm
+        else {
             proof.rejected = .answer
             return proof
         }
@@ -291,8 +343,11 @@ extension CursorTracker {
         let limitCache = cacheForm ? min(lateness.cacheReplayLimit, edits) : limitBefore
         (proof.limit, proof.cacheLimit) = (limitBefore, limitCache)
         // Form (a) is never at the followed caret, as at a D20 read in `prove`.
-        guard let match = heldTextMatch(snapshot, at: end, limit: end == caret ? 0 : limitBefore,
-                                        cacheLimit: limitCache, fromNow: false, whole: false) else {
+        guard
+            let match = heldTextMatch(
+                snapshot, at: end, limit: end == caret ? 0 : limitBefore,
+                cacheLimit: limitCache, fromNow: false, whole: false)
+        else {
             proof.rejected = .limit
             return proof
         }
@@ -309,14 +364,19 @@ extension CursorTracker {
     func heldTextShown(_ snapshot: [UInt16], at selection: NSRange, cacheForm: Bool) -> HeldMatch? {
         let selection = ClientRange.sanitized(selection)
         let end = selection.location
-        guard coordinates == .document, let caret = followed.caret, selection.length == 0, end != NSNotFound,
-              end != caret else { return nil }
+        guard coordinates == .document, let caret = followed.caret, selection.length == 0,
+            end != NSNotFound,
+            end != caret
+        else { return nil }
         let edits = followed.edits.count
         let limit = min(lateness.replayLimit(inWord: !cacheForm), edits)
         let cacheLimit = cacheForm ? min(lateness.cacheReplayLimit, edits) : limit
-        guard let match = heldTextMatch(snapshot, at: end, limit: limit, cacheLimit: cacheLimit,
-                                        fromNow: true, whole: true),
-              !fitsDocumentState(snapshot, at: end) else { return nil }
+        guard
+            let match = heldTextMatch(
+                snapshot, at: end, limit: limit, cacheLimit: cacheLimit,
+                fromNow: true, whole: true),
+            !fitsDocumentState(snapshot, at: end)
+        else { return nil }
         return match
     }
 
@@ -330,16 +390,22 @@ extension CursorTracker {
         var latestAtCaret: [UInt16]?
         for m in stride(from: 1, through: edits.count, by: 1) {
             let first = edits[edits.count - m]
-            if latestAtCaret == nil, first.atCaret, !first.inserted.isEmpty { latestAtCaret = first.inserted }
+            if latestAtCaret == nil, first.atCaret, !first.inserted.isEmpty {
+                latestAtCaret = first.inserted
+            }
             var forms: [[UInt16]] = []
             if first.cursor == end { forms.append(snapshot) }
-            if let units = latestAtCaret, first.cursor + units.count == end, snapshot.count >= units.count,
-               snapshot.suffix(units.count).elementsEqual(units) {
+            if let units = latestAtCaret, first.cursor + units.count == end,
+                snapshot.count >= units.count,
+                snapshot.suffix(units.count).elementsEqual(units)
+            {
                 forms.append(Array(snapshot.dropLast(units.count)))
             }
             for before in forms {
-                if case .text(let text) = replay(before, endingAt: first.cursor, last: m, requireDeletedText: false),
-                   first.cursor - before.count + text.count == caret, agrees(text) {
+                if case .text(let text) = replay(
+                    before, endingAt: first.cursor, last: m, requireDeletedText: false),
+                    first.cursor - before.count + text.count == caret, agrees(text)
+                {
                     return true
                 }
             }
@@ -357,8 +423,10 @@ extension CursorTracker {
         // The longest held text, plus one unit Chromium's cache adds to it.
         if end > HeldText.limit + 1 { return true }
         guard let firstWord = snapshot.firstIndex(where: { HeldText.isWordUnit($0) }),
-              let boundary = snapshot.lastIndex(where: { !HeldText.isWordUnit($0) }), boundary > firstWord,
-              boundary < snapshot.count - 1 else { return false }
+            let boundary = snapshot.lastIndex(where: { !HeldText.isWordUnit($0) }),
+            boundary > firstWord,
+            boundary < snapshot.count - 1
+        else { return false }
         let typed = followed.typedBeforeCaret
         let across = snapshot.count - boundary
         return typed.count >= across && typed.suffix(across).elementsEqual(snapshot.suffix(across))
@@ -373,12 +441,17 @@ extension CursorTracker {
     }
 
     /// `before` (the app's text, ending at `cursor`) with the last `m` edits applied.
-    private func replay(_ before: [UInt16], endingAt cursor: Int, last m: Int, requireDeletedText: Bool) -> Replay {
+    private func replay(
+        _ before: [UInt16], endingAt cursor: Int, last m: Int, requireDeletedText: Bool
+    ) -> Replay {
         let base = cursor - before.count
         var text = before
         for edit in followed.edits.suffix(m) {
-            let start = edit.location - base, stop = start + edit.deleted
-            guard edit.cursor == base + text.count, start >= 0, stop <= text.count else { return .misfit }
+            let start = edit.location - base
+            let stop = start + edit.deleted
+            guard edit.cursor == base + text.count, start >= 0, stop <= text.count else {
+                return .misfit
+            }
             if let removed = edit.deletedText {
                 guard text[start..<stop].elementsEqual(removed) else { return .misfit }
             } else if requireDeletedText && edit.deleted > 0 {
@@ -437,7 +510,8 @@ extension CursorTracker {
             }
             return false
         }
-        guard fits(typed, dropping: d, from: max(typed.count - window, typed.count - (n + d) + 1)) else { return nil }
+        guard fits(typed, dropping: d, from: max(typed.count - window, typed.count - (n + d) + 1))
+        else { return nil }
         return Array(snapshot.dropLast(n)) + Array(typed.suffix(n + d))
     }
 }

@@ -1,7 +1,8 @@
-import Foundation
 import DauShared
-@testable import DauInputMethodCore
+import Foundation
 import Testing
+
+@testable import DauInputMethodCore
 
 /// The three exceptions of D20, on the first key after a reset. Every
 /// decision uses the text the read already returned: no client call beyond the read (N3).
@@ -16,17 +17,20 @@ struct InPlaceComposerExceptionTests {
 
     /// `insertText` calls with a replacement range (text rewritten, not typed at the caret).
     private static func rewrites(_ s: InPlaceSession) -> Int {
-        s.doc.calls.filter { if case .insert(_, let range) = $0 { range != nil } else { false } }.count
+        s.doc.calls.filter { if case .insert(_, let range) = $0 { range != nil } else { false } }
+            .count
     }
 
     // MARK: (a) upper case after lower case
 
-    @Test("(a) an upper-case letter after a lower-case one starts a new word", arguments: [
-        ("#Hà", "Nooij ", "#HàNội "),
-        ("Hà", "Nooij ", "HàNội "),
-        ("#Đà", "Nawngx ", "#ĐàNẵng "),
-        ("Hà", "Oi ", "HàOi "),             // O only adds a letter: new word "Oi"
-    ])
+    @Test(
+        "(a) an upper-case letter after a lower-case one starts a new word",
+        arguments: [
+            ("#Hà", "Nooij ", "#HàNội "),
+            ("Hà", "Nooij ", "HàNội "),
+            ("#Đà", "Nawngx ", "#ĐàNẵng "),
+            ("Hà", "Oi ", "HàOi "),  // O only adds a letter: new word "Oi"
+        ])
     func upperAfterLower(_ before: String, _ keys: String, _ expected: String) {
         var s = Self.telex(before)
         s.type(keys)
@@ -55,11 +59,13 @@ struct InPlaceComposerExceptionTests {
         #expect(s.doc.text == "Ha\u{0300}Nội ")
     }
 
-    @Test("(a) upper after upper, lower after upper: still joins", arguments: [
-        ("VI", "EEJT ", "VIỆT "),
-        ("V", "ieejt ", "Việt "),
-        ("NG", "UOWIF ", "NGƯỜI "),
-    ])
+    @Test(
+        "(a) upper after upper, lower after upper: still joins",
+        arguments: [
+            ("VI", "EEJT ", "VIỆT "),
+            ("V", "ieejt ", "Việt "),
+            ("NG", "UOWIF ", "NGƯỜI "),
+        ])
     func sameCaseJoins(_ before: String, _ keys: String, _ expected: String) {
         var s = Self.telex(before)
         s.type(keys)
@@ -80,25 +86,27 @@ struct InPlaceComposerExceptionTests {
 
     // MARK: (b) a foreign word before the cursor
 
-    @Test("(b) a word that is not Vietnamese takes the letters unchanged until it ends", arguments: [
-        ("foo", "bar ", "foobar "),
-        ("keyboard", "bar ", "keyboardbar "),
-        ("iPhone", "mowis ", "iPhonemowis "),
-        ("hello", "banj ", "hellobanj "),
-        ("car", "s ", "cars "),
-        ("keyboard", "sas ", "keyboardsas "),
-        // (b) wins over (a): camelCase after a foreign word, short or long.
-        ("foo", "Bar ", "fooBar "),
-        ("keyboard", "Bar ", "keyboardBar "),
-        ("abcdefghijklmnopq", "Bar ", "abcdefghijklmnopqBar "),
-    ])
+    @Test(
+        "(b) a word that is not Vietnamese takes the letters unchanged until it ends",
+        arguments: [
+            ("foo", "bar ", "foobar "),
+            ("keyboard", "bar ", "keyboardbar "),
+            ("iPhone", "mowis ", "iPhonemowis "),
+            ("hello", "banj ", "hellobanj "),
+            ("car", "s ", "cars "),
+            ("keyboard", "sas ", "keyboardsas "),
+            // (b) wins over (a): camelCase after a foreign word, short or long.
+            ("foo", "Bar ", "fooBar "),
+            ("keyboard", "Bar ", "keyboardBar "),
+            ("abcdefghijklmnopq", "Bar ", "abcdefghijklmnopqBar "),
+        ])
     func foreignWord(_ before: String, _ keys: String, _ expected: String) {
         var s = Self.telex(before)
         s.type(keys)
         #expect(s.doc.text == expected)
         #expect(s.kinds.first == .seedPass)
-        #expect(Self.rewrites(s) == 0)      // every key typed at the caret as it is (N3)
-        #expect(s.reads == 1)               // no D11 re-read of a word just read
+        #expect(Self.rewrites(s) == 0)  // every key typed at the caret as it is (N3)
+        #expect(s.reads == 1)  // no D11 re-read of a word just read
         #expect(s.overCalls == 0)
     }
 
@@ -133,14 +141,16 @@ struct InPlaceComposerExceptionTests {
 
     // MARK: (c) a mark key that is not applied to a Vietnamese word
 
-    @Test("(c) a mark key that does not apply starts a new word", arguments: [
-        ("anh", "emx ", "anhẽm "),
-        ("anh", "ems ", "anhém "),
-        ("tôi", "ddi ", "tôiđi "),
-        ("Hà", "ddi ", "Hàđi "),
-        ("tôi", "awn ", "tôiăn "),
-        ("ba", "ef ", "baè "),
-    ])
+    @Test(
+        "(c) a mark key that does not apply starts a new word",
+        arguments: [
+            ("anh", "emx ", "anhẽm "),
+            ("anh", "ems ", "anhém "),
+            ("tôi", "ddi ", "tôiđi "),
+            ("Hà", "ddi ", "Hàđi "),
+            ("tôi", "awn ", "tôiăn "),
+            ("ba", "ef ", "baè "),
+        ])
     func markStartsWord(_ before: String, _ keys: String, _ expected: String) {
         var s = Self.telex(before)
         s.type(keys)
@@ -150,14 +160,16 @@ struct InPlaceComposerExceptionTests {
         #expect(s.overCalls == 0)
     }
 
-    @Test("(c) unchanged: a double key is applied, and keys that apply or keep a prefix", arguments: [
-        ("cả", "r", "car"),
-        ("ca", "rr ", "car "),
-        ("hoc", "f", "hòc"),
-        ("hoc", "f ", "hocf "),
-        ("viet", "j ", "vietj "),
-        ("viet", "ej ", "việt "),
-    ])
+    @Test(
+        "(c) unchanged: a double key is applied, and keys that apply or keep a prefix",
+        arguments: [
+            ("cả", "r", "car"),
+            ("ca", "rr ", "car "),
+            ("hoc", "f", "hòc"),
+            ("hoc", "f ", "hocf "),
+            ("viet", "j ", "vietj "),
+            ("viet", "ej ", "việt "),
+        ])
     func markUnchanged(_ before: String, _ keys: String, _ expected: String) {
         var s = Self.telex(before)
         s.type(keys)

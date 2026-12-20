@@ -1,5 +1,5 @@
-import Testing
 import DauEngine
+import Testing
 
 /// Rules settled by the comparison with other input methods' test inputs
 /// (docs/internal/research/external-test-inputs/README.md, section 2).
@@ -9,9 +9,10 @@ struct SettledRulesTests {
     @Test(arguments: [
         Case("giw", "giư"), Case("Giw", "Giư"), Case("GIW", "GIƯ"),
         Case("giwax", "giữa"), Case("giwx ", "giữ "), Case("giwa ", "giưa "),
-        Case("giww", "giw"), Case("giww ", "giw "),   // D26: ww → w, the word stays locked
+        Case("giww", "giw"), Case("giww ", "giw "),  // D26: ww → w, the word stays locked
         Case("giuwx", "giữ"), Case("giuwax", "giữa"),
-        Case("gixw", "giữ"), Case("gixw ", "giữ "), Case("Gixw", "Giữ"),   // D28: the tone moves to ư
+        // D28: the tone moves to ư
+        Case("gixw", "giữ"), Case("gixw ", "giữ "), Case("Gixw", "Giữ"),
         Case("gixwa", "giữa"), Case("gixw⌫", "gi"),
     ])
     func wAfterGi(_ c: Case) { expectTyped(c.keys, c.expected) }
@@ -61,7 +62,7 @@ struct SettledRulesTests {
         Case("thu7o3 ", "thuở "), Case("ngu7o2i", "người"), Case("ngu7o72i", "người"),
         Case("hu7o7ng ", "hương "), Case("mu7o7n ", "mươn "), Case("u7on ", "ươn "),
         Case("u7o7ng", "ương"), Case("thu7o73", "thưở"), Case("thu7o73 ", "thu7o73 "),
-        Case("uo77", "uo7"),   // D26: 7 again on a pair hooked by "uo7" undoes it
+        Case("uo77", "uo7"),  // D26: 7 again on a pair hooked by "uo7" undoes it
         Case("thuwowr ", "thuwowr "),
     ])
     func u7oPairVNI(_ c: Case) {
@@ -83,7 +84,7 @@ struct SettledRulesTests {
         Case("cuoiwo", "cuôi"), Case("cuoiwo ", "cuôi "), Case("nguoiwo", "nguôi"),
         Case("buwoo", "buô"), Case("thuongwo", "thuông"),
         Case("aaw", "ă"), Case("owo", "ô"), Case("awa", "â"), Case("oow", "ơ"),
-        Case("cuooiw", "cươi"),   // the other way: horn replaces the circumflex on uô
+        Case("cuooiw", "cươi"),  // the other way: horn replaces the circumflex on uô
     ])
     func otherKindModifier(_ c: Case) { expectTyped(c.keys, c.expected) }
 
@@ -96,7 +97,7 @@ struct SettledRulesTests {
     /// "qui" stays invalid.
     @Test(arguments: [
         Case("qusa", "quá"), Case("qusa ", "quá "), Case("Qusa", "Quá"), Case("qury ", "quỷ "),
-        Case("qujy", "quỵ"), Case("qus ", "qus "),   // "qú" alone is not a syllable (D4)
+        Case("qujy", "quỵ"), Case("qus ", "qus "),  // "qú" alone is not a syllable (D4)
         Case("quas", "quá"),
         Case("quis ", "quis "), Case("qui ", "qui "), Case("quits ", "quits "),
         Case("quips ", "quips "),
@@ -131,10 +132,12 @@ struct SettledRulesTests {
 
     /// D40: a precomposed Vietnamese letter arriving as one key is a letter of the word,
     /// so later tone keys and the word end treat it like a typed letter (D34 for case).
-    @Test("D40: a precomposed letter key is a letter of the word", arguments: [
-        Case("chuýên", "chuyến"), Case("chuýên ", "chuyến "), Case("chuýênr ", "chuyển "),
-        Case("Viêtj ", "Việt "), Case("ngươif ", "người "), Case("NGƯƠIF ", "NGƯỜI "),
-    ])
+    @Test(
+        "D40: a precomposed letter key is a letter of the word",
+        arguments: [
+            Case("chuýên", "chuyến"), Case("chuýên ", "chuyến "), Case("chuýênr ", "chuyển "),
+            Case("Viêtj ", "Việt "), Case("ngươif ", "người "), Case("NGƯƠIF ", "NGƯỜI "),
+        ])
     func precomposedLetterKey(_ c: Case) { expectTyped(c.keys, c.expected) }
 
     @Test("D40: a precomposed letter key with classic placement and VNI")
@@ -171,12 +174,15 @@ struct SettledRulesTests {
         SeedTests.SeedCase("cươi", "o", "cuôi"),
         SeedTests.SeedCase("ngoao", "s", "ngoáo"),
         SeedTests.SeedCase("nguêu", "f", "nguều"),
-        SeedTests.SeedCase("huơ", "w", "huow"),      // D26: a double on a read word undoes
+        SeedTests.SeedCase("huơ", "w", "huow"),  // D26: a double on a read word undoes
         SeedTests.SeedCase("cả", "r", "car"),
     ])
     func seeded(_ c: SeedTests.SeedCase) {
         var t = Typist()
-        do { let result = t.seed(c.displayed); #expect(result) }
+        do {
+            let result = t.seed(c.displayed)
+            #expect(result)
+        }
         t.type(c.keys)
         #expect(t.text.map(\.value) == scalars(c.expected), "got \"\(t.string)\"")
     }

@@ -9,7 +9,7 @@ let package = Package(
     name: "DauInputMethodCore",
     platforms: [.macOS(.v14)],
     products: [
-        .library(name: "DauInputMethodCore", targets: ["DauInputMethodCore"]),
+        .library(name: "DauInputMethodCore", targets: ["DauInputMethodCore"])
     ],
     dependencies: [
         .package(path: "../DauEngine"),

@@ -1,8 +1,9 @@
-import Foundation
 import DauEngine
 import DauShared
-@testable import DauInputMethodCore
+import Foundation
 import Testing
+
+@testable import DauInputMethodCore
 
 /// A plain text document, cursor at the end: `selectedRange`, `text(in:)` and
 /// `insertText` act on it.
@@ -19,8 +20,10 @@ final class PlainDocument: InPlaceClient {
 
     func text(in range: NSRange) -> String? {
         reads += 1
-        guard range.location >= 0, range.length >= 0, range.location + range.length <= units.count else { return nil }
-        return String(decoding: units[range.location..<(range.location + range.length)], as: UTF16.self)
+        guard range.location >= 0, range.length >= 0, range.location + range.length <= units.count
+        else { return nil }
+        return String(
+            decoding: units[range.location..<(range.location + range.length)], as: UTF16.self)
     }
 
     func insertText(_ string: String, replacementRange: NSRange) {
@@ -29,7 +32,8 @@ final class PlainDocument: InPlaceClient {
             rangedInserts += 1
             range = replacementRange
         }
-        units.replaceSubrange(range.location..<(range.location + range.length), with: Array(string.utf16))
+        units.replaceSubrange(
+            range.location..<(range.location + range.length), with: Array(string.utf16))
     }
 
     /// A wait (N3 "Ngoại lệ sau ⌫ chưa áp") moves this clock; nothing really sleeps.
@@ -61,6 +65,7 @@ struct DecomposedForeignWordTests {
         #expect(outcome.kind == .seedPass)  // read, then D20 (b): the key joins the foreign word
         #expect(doc.reads == 1)
         #expect(doc.rangedInserts == 0)
-        #expect(doc.text.unicodeScalars.elementsEqual((text + String(Character(key))).unicodeScalars))
+        #expect(
+            doc.text.unicodeScalars.elementsEqual((text + String(Character(key))).unicodeScalars))
     }
 }

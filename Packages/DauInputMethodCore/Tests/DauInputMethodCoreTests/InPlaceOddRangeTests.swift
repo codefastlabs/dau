@@ -1,15 +1,19 @@
-import Foundation
 import DauEngine
-@testable import DauInputMethodCore
+import Foundation
 import Testing
+
+@testable import DauInputMethodCore
 
 @Suite("In-place mode with a client that answers huge ranges (D18)")
 struct InPlaceOddRangeTests {
-    static let odd = [NSRange(location: 5, length: Int.max - 1), NSRange(location: 5, length: Int.max - 3),
-                      NSRange(location: Int.max - 1, length: 0), NSRange(location: -3, length: 0)]
+    static let odd = [
+        NSRange(location: 5, length: Int.max - 1), NSRange(location: 5, length: Int.max - 3),
+        NSRange(location: Int.max - 1, length: 0), NSRange(location: -3, length: 0),
+    ]
 
-    @Test("replacement path: the key that replaces asks once, replaces nothing, does not trap",
-          arguments: odd)
+    @Test(
+        "replacement path: the key that replaces asks once, replaces nothing, does not trap",
+        arguments: odd)
     func replacement(_ selection: NSRange) {
         var engine = VietEngine()
         var composer = InPlaceComposer()
@@ -26,8 +30,9 @@ struct InPlaceOddRangeTests {
         #expect(composer.tracker.followed.caret == nil)
     }
 
-    @Test("reading the word before the caret: a mark key with no word asks once, reads nothing, does not trap (D20)",
-          arguments: odd)
+    @Test(
+        "reading the word before the caret: a mark key with no word asks once, reads nothing, does not trap (D20)",
+        arguments: odd)
     func addMarks(_ selection: NSRange) {
         var engine = VietEngine()
         var composer = InPlaceComposer()
@@ -42,7 +47,8 @@ struct InPlaceOddRangeTests {
         #expect(client.inserts.map(\.0) == ["s"])
         // Later keys in the session keep working without a trap.
         for (i, c) in "aas ".unicodeScalars.enumerated() {
-            _ = composer.handle(.character(c), time: 1.2 + Double(i) * 0.2, engine: &engine, client: client)
+            _ = composer.handle(
+                .character(c), time: 1.2 + Double(i) * 0.2, engine: &engine, client: client)
         }
         #expect(client.rangedInserts.isEmpty)
     }

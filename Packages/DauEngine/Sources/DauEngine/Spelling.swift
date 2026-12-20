@@ -18,14 +18,16 @@ enum Spelling {
     /// Initial consonants (D31), including "p" (pin, pa-tê) and, for place names,
     /// "kr" (Krông Pắc). "gi" and "qu" are listed only so that prefix checks accept
     /// "g", "q"; they are parsed specially.
-    static let initials: [UInt32] = parse("b c ch d đ g gh gi h k kh kr l m n ng ngh nh p ph qu r s t th tr v x")
+    static let initials: [UInt32] = parse(
+        "b c ch d đ g gh gi h k kh kr l m n ng ngh nh p ph qu r s t th tr v x")
     /// Extra initials accepted with "Cho phép phụ âm z, f, w, j" (D22).
     static let extraInitials: [UInt32] = parse("f j w z")
 
     /// Rhymes (vowel cluster + final consonant), one line per main vowel or cluster.
     /// ă and â never end a syllable (D31) except as a one-letter word (`check`); the
     /// tone rule for finals p, t, c, ch is in `check`.
-    static let rhymes: [UInt32] = parse("""
+    static let rhymes: [UInt32] = parse(
+        """
         a ac ach ai am an ang anh ao ap at au ay
         ăc ăm ăn ăng ăp ăt
         âc âm ân âng âp ât âu ây
@@ -66,7 +68,9 @@ enum Spelling {
             if i < n {
                 let b0 = UInt32(p[i])
                 if b0 >= 0xE0 {
-                    scalar = (b0 & 0x0F) << 12 | (UInt32(p[i + 1]) & 0x3F) << 6 | (UInt32(p[i + 2]) & 0x3F)
+                    scalar =
+                        (b0 & 0x0F) << 12 | (UInt32(p[i + 1]) & 0x3F) << 6
+                        | (UInt32(p[i + 2]) & 0x3F)
                     i += 3
                 } else if b0 >= 0xC0 {
                     scalar = (b0 & 0x1F) << 6 | (UInt32(p[i + 1]) & 0x3F)
@@ -118,14 +122,14 @@ enum Spelling {
             return isInitialPrefix(w, allowZFWJ: allowZFWJ)
         }
 
-        var rs = v          // first letter of the rhyme
+        var rs = v  // first letter of the rhyme
         // Rhymes this initial cannot take (D31): iê needs an initial (else "yê"),
         // yê after a consonant needs the u of uyê/quyê, c never takes oa/oă/oe/uy/uê/uâ
         // (those are written with qu).
         var restrict: UInt8 = v == 0 ? Restrict.noInitial : Restrict.consonantInitial
-        var glide: UInt8 = 0 // 'u' after q, 'i' after g, prepended when matching rhymes
+        var glide: UInt8 = 0  // 'u' after q, 'i' after g, prepended when matching rhymes
         let c0 = w.code(0)
-        var first: UInt8 = 0 // base of the first rhyme letter, for c/k/g/gh/ng/ngh rules
+        var first: UInt8 = 0  // base of the first rhyme letter, for c/k/g/gh/ng/ngh rules
         if v == 1 && c0 == Ch.q {
             // q is always followed by u (D31).
             if w.base[1] != Ch.u || w.mod[1] != Mod.none { return false }
@@ -185,7 +189,8 @@ enum Spelling {
         if length > 4 { return false }
         // D31, place names: final k only after ă ("Đắk"), matched as "ăc". After other
         // vowels it would turn English words into syllables (ask → ák).
-        let finalK = finalStart == n - 1 && w.code(finalStart) == Ch.k
+        let finalK =
+            finalStart == n - 1 && w.code(finalStart) == Ch.k
             && finalStart >= 1 && w.code(finalStart - 1) == Code.aBreve
         var packed: UInt32 = 0
         k = 0
@@ -196,7 +201,8 @@ enum Spelling {
         }
         var ok = rhymeMatches(packed, length: length, mode: mode, restrict: restrict)
         if !ok && glide != 0 && length <= 3 {
-            ok = rhymeMatches(UInt32(glide) | packed << 8, length: length + 1, mode: mode, restrict: 0)
+            ok = rhymeMatches(
+                UInt32(glide) | packed << 8, length: length + 1, mode: mode, restrict: 0)
         }
         if !ok { return false }
 
@@ -208,7 +214,7 @@ enum Spelling {
                 case .full:
                     if w.tone != Tone.acute && w.tone != Tone.dot { return false }
                 case .prefix, .seeded:
-                    break // The tone can still change before the word ends.
+                    break  // The tone can still change before the word ends.
                 }
             }
         }
@@ -280,11 +286,15 @@ enum Spelling {
             if b0 == Ch.u && (b1 == Ch.y || b1 == Code.eHat || b1 == Code.aHat) { return true }
         }
         if restrict & Restrict.noInitial != 0 && b0 == Ch.i && b1 == Code.eHat { return true }
-        if restrict & Restrict.consonantInitial != 0 && b0 == Ch.y && b1 == Code.eHat { return true }
+        if restrict & Restrict.consonantInitial != 0 && b0 == Ch.y && b1 == Code.eHat {
+            return true
+        }
         return false
     }
 
-    static func rhymeMatches(_ packed: UInt32, length: Int, mode: SpellMode, restrict: UInt8) -> Bool {
+    static func rhymeMatches(_ packed: UInt32, length: Int, mode: SpellMode, restrict: UInt8)
+        -> Bool
+    {
         let mask: UInt32 = length >= 4 ? 0xFFFF_FFFF : (UInt32(1) << (8 * UInt32(length))) - 1
         var i = 0
         while i < rhymes.count {
@@ -297,7 +307,9 @@ enum Spelling {
             case .seeded:
                 if el >= length && (e & mask) == packed && !excluded(e, restrict) { return true }
             case .prefix:
-                if el >= length && compatiblePrefix(packed, e, length: length) && !excluded(e, restrict) {
+                if el >= length && compatiblePrefix(packed, e, length: length)
+                    && !excluded(e, restrict)
+                {
                     return true
                 }
             }

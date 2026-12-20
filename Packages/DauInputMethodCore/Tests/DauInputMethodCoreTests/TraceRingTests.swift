@@ -1,6 +1,7 @@
 import Foundation
-@testable import DauInputMethodCore
 import Testing
+
+@testable import DauInputMethodCore
 
 private func takeAll(_ ring: TraceRing<Int>, limit: Int = 64) -> [TraceRing<Int>.Slot] {
     let buffer = UnsafeMutablePointer<TraceRing<Int>.Slot>.allocate(capacity: limit)
@@ -34,8 +35,11 @@ struct TraceRingTests {
     func dropsWhenFull() {
         let ring = TraceRing<Int>(capacity: 4)
         let results = (0..<6).map { ring.append($0, atNs: 0) }
-        #expect(results == [.stored(seq: 1), .stored(seq: 2), .stored(seq: 3), .stored(seq: 4),
-                            .dropped(seq: 5), .dropped(seq: 6)])
+        #expect(
+            results == [
+                .stored(seq: 1), .stored(seq: 2), .stored(seq: 3), .stored(seq: 4),
+                .dropped(seq: 5), .dropped(seq: 6),
+            ])
         #expect(ring.counters().dropped == 2)
         #expect(takeAll(ring).map(\.element) == [0, 1, 2, 3])
         #expect(ring.append(100, atNs: 0) == .stored(seq: 7))
@@ -100,7 +104,9 @@ struct TraceRingTests {
         #expect(takeAll(ring).map(\.element) == [1])
     }
 
-    @Test("one producer, one consumer and an observer: every record written once or dropped, in order")
+    @Test(
+        "one producer, one consumer and an observer: every record written once or dropped, in order"
+    )
     func producerConsumer() {
         let total = 20_000
         let ring = TraceRing<Int>(capacity: 16)
@@ -153,7 +159,10 @@ struct TraceRingTests {
         let written = taken.value
         #expect(written.count == storedSeqOfValue.count)
         #expect(UInt64(dropped.count) == c.dropped)
-        #expect(zip(written, written.dropFirst()).allSatisfy { $0.seq < $1.seq && $0.element < $1.element })
+        #expect(
+            zip(written, written.dropFirst()).allSatisfy {
+                $0.seq < $1.seq && $0.element < $1.element
+            })
         #expect(written.allSatisfy { storedSeqOfValue[$0.element] == $0.seq })
         let writtenSeqs = Set(written.map(\.seq))
         #expect(writtenSeqs.isDisjoint(with: dropped))

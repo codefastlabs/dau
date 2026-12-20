@@ -1,6 +1,6 @@
-import Foundation
 import DauEngine
 import DauShared
+import Foundation
 
 /// The two client calls underline mode makes. `IMKTextInput` in the input method, a
 /// recording fake in the unit tests.
@@ -48,7 +48,9 @@ public struct MarkedComposer {
     public var isComposing: Bool { !text.isEmpty }
 
     /// One key in underline mode.
-    public mutating func handle(_ route: KeyRoute, engine: inout VietEngine, client: some MarkedTextClient) -> Outcome {
+    public mutating func handle(
+        _ route: KeyRoute, engine: inout VietEngine, client: some MarkedTextClient
+    ) -> Outcome {
         switch route {
         case .ignore, .move, .step:
             // D4: the word ends without a restore; what is shown is committed as is.
@@ -95,8 +97,10 @@ public struct MarkedComposer {
 
     // MARK: - Keys
 
-    private mutating func character(_ scalar: Unicode.Scalar, engine: inout VietEngine,
-                                    client: some MarkedTextClient) -> Outcome {
+    private mutating func character(
+        _ scalar: Unicode.Scalar, engine: inout VietEngine,
+        client: some MarkedTextClient
+    ) -> Outcome {
         if detached {
             // D33: the rest of an over-long word goes in as typed.
             let action = engine.handle(scalar)
@@ -152,7 +156,9 @@ public struct MarkedComposer {
         return Outcome(consumed: true, call: .setMarkedText)
     }
 
-    private mutating func backspace(engine: inout VietEngine, client: some MarkedTextClient) -> Outcome {
+    private mutating func backspace(engine: inout VietEngine, client: some MarkedTextClient)
+        -> Outcome
+    {
         if detached || text.isEmpty {
             // Nothing marked: the app deletes a character of committed text itself.
             engine.backspace()
@@ -194,9 +200,10 @@ public struct MarkedComposer {
 
     private func showMarked(_ client: some MarkedTextClient) {
         let string = Self.string(text)
-        client.setMarkedText(string,
-                             selectionRange: NSRange(location: string.utf16.count, length: 0),
-                             replacementRange: Self.notFound)
+        client.setMarkedText(
+            string,
+            selectionRange: NSRange(location: string.utf16.count, length: 0),
+            replacementRange: Self.notFound)
     }
 
     static func string(_ scalars: [Unicode.Scalar]) -> String {
@@ -216,7 +223,8 @@ public enum UnderlineMode {
     /// read the global domain.
     public static let debugForceKey = "DauDebugForceUnderline"
 
-    public static func isOn(settings: DauSettings, bundleID: String, debugForced: [String]) -> Bool {
+    public static func isOn(settings: DauSettings, bundleID: String, debugForced: [String]) -> Bool
+    {
         guard !bundleID.isEmpty, bundleID != "?" else { return false }
         if debugForced.contains(bundleID) { return true }
         return settings.rule(for: bundleID)?.underline ?? false

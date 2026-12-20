@@ -31,7 +31,8 @@ struct Word: Sendable, Equatable {
     @inline(__always) func isVowel(_ i: Int) -> Bool { isVowelBase(base[i]) }
 
     @inline(__always)
-    mutating func append(base b: UInt8, mod m: UInt8, upper u: Bool, origin o: UInt8 = Origin.typed) {
+    mutating func append(base b: UInt8, mod m: UInt8, upper u: Bool, origin o: UInt8 = Origin.typed)
+    {
         precondition(count < Word.capacity, "Word overflow")
         base[count] = b
         mod[count] = m
@@ -47,7 +48,10 @@ struct Word: Sendable, Equatable {
         mod[count] = 0
         upper[count] = 0
         origin[count] = 0
-        if tonePos == count { tone = Tone.none; tonePos = -1 }
+        if tonePos == count {
+            tone = Tone.none
+            tonePos = -1
+        }
     }
 
     var hasVowel: Bool {
@@ -88,21 +92,41 @@ struct Word: Sendable, Equatable {
     ///    ("hoà") and the first in classic style ("hòa"); "oo" the second; others the
     ///    first ("mùa").
     mutating func placeTone(modern: Bool) {
-        if tone == Tone.none { tonePos = -1; return }
+        if tone == Tone.none {
+            tonePos = -1
+            return
+        }
         let (s, e) = nucleus()
-        if s >= e { tone = Tone.none; tonePos = -1; return }
+        if s >= e {
+            tone = Tone.none
+            tonePos = -1
+            return
+        }
         var lastModified = -1
         var i = s
         while i < e {
             if mod[i] != Mod.none { lastModified = i }
             i += 1
         }
-        if lastModified >= 0 { tonePos = lastModified; return }
+        if lastModified >= 0 {
+            tonePos = lastModified
+            return
+        }
         let length = e - s
-        if length == 1 { tonePos = s; return }
-        if length >= 3 { tonePos = s + 1; return }
-        if e < count { tonePos = s + 1; return }
-        let b0 = base[s], b1 = base[s + 1]
+        if length == 1 {
+            tonePos = s
+            return
+        }
+        if length >= 3 {
+            tonePos = s + 1
+            return
+        }
+        if e < count {
+            tonePos = s + 1
+            return
+        }
+        let b0 = base[s]
+        let b1 = base[s + 1]
         if (b0 == Ch.o && (b1 == Ch.a || b1 == Ch.e)) || (b0 == Ch.u && b1 == Ch.y) {
             tonePos = modern ? s + 1 : s
         } else if b0 == Ch.o && b1 == Ch.o {
@@ -150,7 +174,9 @@ struct Word: Sendable, Equatable {
         var changed = false
         var shift = 0
         var i = 0
-        if count > 0 && mod[0] == Mod.none && (base[0] == Ch.f || base[0] == Ch.j || (vni && base[0] == Ch.w)) {
+        if count > 0 && mod[0] == Mod.none
+            && (base[0] == Ch.f || base[0] == Ch.j || (vni && base[0] == Ch.w))
+        {
             let up = upper[0] == 1
             let secondUp = up && (count > 1 ? upper[1] == 1 : true)
             if base[0] == Ch.f {
@@ -174,7 +200,8 @@ struct Word: Sendable, Equatable {
         let last = count - 1
         while i < count {
             if i == last && i >= 1 && isVowel(i - 1) && mod[i] == Mod.none
-                && (base[i] == Ch.g || base[i] == Ch.h || base[i] == Ch.k) {
+                && (base[i] == Ch.g || base[i] == Ch.h || base[i] == Ch.k)
+            {
                 let up = upper[i] == 1
                 if base[i] == Ch.k {
                     out.append(base: Ch.c, mod: Mod.none, upper: up)

@@ -1,8 +1,9 @@
-import Foundation
 import DauEngine
 import DauShared
-@testable import DauInputMethodCore
+import Foundation
 import Testing
+
+@testable import DauInputMethodCore
 
 /// A `FakeDocument` whose `selectedRange` right after a replacement answers the replaced
 /// range, as a field that selects the range then types (`FieldReplacement`, D4).
@@ -42,14 +43,17 @@ private struct Calls {
     }
 }
 
-private extension InPlaceSession {
+extension InPlaceSession {
     /// `commitComposition`, then the wait of `InPlaceComposer.commitSettle` with nothing in
     /// between; `appTypes`: what the app types for the key it kept, before the wait ends.
-    mutating func commit(appTypes typed: String? = nil) -> (end: InPlaceComposer.CommitEnd, calls: Calls) {
+    fileprivate mutating func commit(appTypes typed: String? = nil) -> (
+        end: InPlaceComposer.CommitEnd, calls: Calls
+    ) {
         let before = doc.calls.count
         let waits = composer.commitRequested(engine: &engine)
         if let typed {
-            doc.insertText(typed, replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
+            doc.insertText(
+                typed, replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
             doc.calls.removeLast()
         }
         doc.now += InPlaceComposer.commitSettle
@@ -60,7 +64,9 @@ private extension InPlaceSession {
 
 @Suite("InPlaceComposer: the app asks to end the word (commitComposition, D4)")
 struct CommitRequestTests {
-    @Test("the caret still right after the word: restored as at a word boundary, one ask and one insertText")
+    @Test(
+        "the caret still right after the word: restored as at a word boundary, one ask and one insertText"
+    )
     func caretAfterWord() {
         var s = InPlaceSession()
         s.type("Sunrise")
@@ -72,8 +78,9 @@ struct CommitRequestTests {
         #expect(!s.engine.isComposing)
     }
 
-    @Test("the app already typed the Tab or spaces it kept: the word is restored before them, one read",
-          arguments: ["\t", "  ", "\n    "])
+    @Test(
+        "the app already typed the Tab or spaces it kept: the word is restored before them, one read",
+        arguments: ["\t", "  ", "\n    "])
     func whitespaceTypedByApp(_ typed: String) {
         var s = InPlaceSession("Chào ")
         s.type("Sunrise")
@@ -124,7 +131,9 @@ struct CommitRequestTests {
         #expect(s.doc.text == "Sủnise")
     }
 
-    @Test("a key while the commit waits: the word ends without a restore, as if the commit had reset it")
+    @Test(
+        "a key while the commit waits: the word ends without a restore, as if the commit had reset it"
+    )
     func keyDuringWait() {
         var waited = InPlaceSession()
         waited.type("Sunrise")
@@ -153,8 +162,9 @@ struct CommitRequestTests {
         #expect(s.doc.text == "Sủnise")
     }
 
-    @Test("the app typed more than whitespace after the word: reset, no insertText",
-          arguments: ["\tx", "x", " .", "\u{00A0}"])
+    @Test(
+        "the app typed more than whitespace after the word: reset, no insertText",
+        arguments: ["\tx", "x", " .", "\u{00A0}"])
     func notOnlyWhitespace(_ typed: String) {
         var s = InPlaceSession()
         s.type("Sunrise")
@@ -185,7 +195,8 @@ struct CommitRequestTests {
         #expect(s.doc.text == "Sủnise\t")
     }
 
-    @Test("a field that selects the range then types: no restore and no call (D4 \"Ô chọn rồi gõ\")")
+    @Test(
+        "a field that selects the range then types: no restore and no call (D4 \"Ô chọn rồi gõ\")")
     func selectsThenTypes() {
         let doc = FakeDocument()
         let client = SelectingDocument(doc)
@@ -207,7 +218,9 @@ struct CommitRequestTests {
         #expect(!engine.isComposing)
     }
 
-    @Test("a word that does not change at its end: reset now, no call", arguments: ["Vieetj", "car", "Sun", "carr"])
+    @Test(
+        "a word that does not change at its end: reset now, no call",
+        arguments: ["Vieetj", "car", "Sun", "carr"])
     func wordUnchanged(_ keys: String) {
         var s = InPlaceSession()
         s.type(keys)

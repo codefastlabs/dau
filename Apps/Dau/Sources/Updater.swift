@@ -17,7 +17,9 @@ enum UpdaterConfiguration {
             // An unexpanded build setting is not a value.
             return trimmed.isEmpty || trimmed.contains("$(") ? nil : trimmed
         }
-        guard let feed = value("SUFeedURL"), URL(string: feed)?.scheme == "https" else { return false }
+        guard let feed = value("SUFeedURL"), URL(string: feed)?.scheme == "https" else {
+            return false
+        }
         return value("SUPublicEDKey") != nil
     }
 
@@ -158,7 +160,9 @@ final class UpdatesModel {
     /// `SUEnableAutomaticChecks` in Info.plist.
     var automaticChecks: Bool {
         didSet {
-            guard automaticChecks != oldValue, backend.automaticallyChecksForUpdates != automaticChecks else { return }
+            guard automaticChecks != oldValue,
+                backend.automaticallyChecksForUpdates != automaticChecks
+            else { return }
             backend.automaticallyChecksForUpdates = automaticChecks
         }
     }
@@ -205,24 +209,35 @@ final class UpdatesModel {
 
     /// "Last checked: today at 9:41" (artboard SettingsAbout), or "Not checked yet" before
     /// Sparkle has a date (N5).
-    static func lastCheckLine(_ date: Date?, now: Date = Date(), calendar: Calendar = .current,
-                              locale: Locale = .current) -> String {
+    static func lastCheckLine(
+        _ date: Date?, now: Date = Date(), calendar: Calendar = .current,
+        locale: Locale = .current
+    ) -> String {
         guard let date else { return String(localized: "Not checked yet") }
-        return String(localized: "Last checked: \(when(date, now: now, calendar: calendar, locale: locale))")
+        return String(
+            localized: "Last checked: \(when(date, now: now, calendar: calendar, locale: locale))")
     }
 
     /// "today at 9:41", "yesterday at 9:41", else the date "at" the time, in `locale`. Not
     /// `DateFormatter.doesRelativeDateFormatting`: its Vietnamese style puts the time first
     /// ("9:41 Hôm nay").
     static func when(_ date: Date, now: Date, calendar: Calendar, locale: Locale) -> String {
-        let time = date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: locale, calendar: calendar, timeZone: calendar.timeZone))
+        let time = date.formatted(
+            Date.FormatStyle(
+                date: .omitted, time: .shortened, locale: locale, calendar: calendar,
+                timeZone: calendar.timeZone))
         if calendar.isDate(date, inSameDayAs: now) {
             return String(localized: "today at \(time)")
         }
-        if let yesterday = calendar.date(byAdding: .day, value: -1, to: now), calendar.isDate(date, inSameDayAs: yesterday) {
+        if let yesterday = calendar.date(byAdding: .day, value: -1, to: now),
+            calendar.isDate(date, inSameDayAs: yesterday)
+        {
             return String(localized: "yesterday at \(time)")
         }
-        let day = date.formatted(Date.FormatStyle(date: .abbreviated, time: .omitted, locale: locale, calendar: calendar, timeZone: calendar.timeZone))
+        let day = date.formatted(
+            Date.FormatStyle(
+                date: .abbreviated, time: .omitted, locale: locale, calendar: calendar,
+                timeZone: calendar.timeZone))
         return String(localized: "\(day) at \(time)")
     }
 }

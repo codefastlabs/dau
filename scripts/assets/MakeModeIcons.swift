@@ -27,15 +27,18 @@ let outDir = URL(fileURLWithPath: args[1], isDirectory: true)
 
 /// Canvas in points: the system's "A" badge of U.S. is 22 × 16 pt on the menu bar
 /// (docs/internal/Brand.md, "Biểu tượng thanh menu"), so the icon uses the same canvas.
-let canvasWidth = 22, canvasHeight = 16
+let canvasWidth = 22
+let canvasHeight = 16
 
 /// Draws in a 22×16 pt space, origin bottom-left: a filled rounded badge with the letter
 /// cut out, the same shape and size the system uses for its own input sources (the "A"
 /// of U.S.), so the template image reads like them in light and dark menu bars.
 func draw(_ letter: Character, in ctx: CGContext) {
     ctx.setFillColor(CGColor(gray: 0, alpha: 1))
-    ctx.addPath(CGPath(roundedRect: CGRect(x: 0.5, y: 0.5, width: 21, height: 15),
-                       cornerWidth: 4, cornerHeight: 4, transform: nil))
+    ctx.addPath(
+        CGPath(
+            roundedRect: CGRect(x: 0.5, y: 0.5, width: 21, height: 15),
+            cornerWidth: 4, cornerHeight: 4, transform: nil))
     ctx.fillPath()
 
     // The letter is erased from the badge (transparent), not drawn on top of it. It is a
@@ -47,10 +50,10 @@ func draw(_ letter: Character, in ctx: CGContext) {
     switch letter {
     case "V":
         path.addLines(between: [
-            CGPoint(x: 6.5, y: 12.25), CGPoint(x: 8.3, y: 12.25),   // left arm, top
-            CGPoint(x: 11.0, y: 5.875),                              // inner apex
-            CGPoint(x: 13.7, y: 12.25), CGPoint(x: 15.5, y: 12.25), // right arm, top
-            CGPoint(x: 11.9, y: 3.75), CGPoint(x: 10.1, y: 3.75),   // flat base
+            CGPoint(x: 6.5, y: 12.25), CGPoint(x: 8.3, y: 12.25),  // left arm, top
+            CGPoint(x: 11.0, y: 5.875),  // inner apex
+            CGPoint(x: 13.7, y: 12.25), CGPoint(x: 15.5, y: 12.25),  // right arm, top
+            CGPoint(x: 11.9, y: 3.75), CGPoint(x: 10.1, y: 3.75),  // flat base
         ])
         path.closeSubpath()
     default:
@@ -61,21 +64,28 @@ func draw(_ letter: Character, in ctx: CGContext) {
 }
 
 func writePNG(_ letter: Character, scale: Int, name: String) throws {
-    guard let ctx = CGContext(data: nil, width: canvasWidth * scale, height: canvasHeight * scale,
-                              bitsPerComponent: 8, bytesPerRow: 0,
-                              space: CGColorSpace(name: CGColorSpace.sRGB)!,
-                              bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else {
+    guard
+        let ctx = CGContext(
+            data: nil, width: canvasWidth * scale, height: canvasHeight * scale,
+            bitsPerComponent: 8, bytesPerRow: 0,
+            space: CGColorSpace(name: CGColorSpace.sRGB)!,
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+    else {
         throw NSError(domain: "icons", code: 1)
     }
     ctx.scaleBy(x: CGFloat(scale), y: CGFloat(scale))
     draw(letter, in: ctx)
     guard let image = ctx.makeImage(),
-          let dest = CGImageDestinationCreateWithURL(outDir.appendingPathComponent(name) as CFURL,
-                                                     UTType.png.identifier as CFString, 1, nil) else {
+        let dest = CGImageDestinationCreateWithURL(
+            outDir.appendingPathComponent(name) as CFURL,
+            UTType.png.identifier as CFString, 1, nil)
+    else {
         throw NSError(domain: "icons", code: 2)
     }
     let dpi = 72 * scale
-    CGImageDestinationAddImage(dest, image, [kCGImagePropertyDPIWidth: dpi, kCGImagePropertyDPIHeight: dpi] as CFDictionary)
+    CGImageDestinationAddImage(
+        dest, image,
+        [kCGImagePropertyDPIWidth: dpi, kCGImagePropertyDPIHeight: dpi] as CFDictionary)
     guard CGImageDestinationFinalize(dest) else { throw NSError(domain: "icons", code: 3) }
 }
 

@@ -1,6 +1,7 @@
 import Foundation
-import Testing
 import Security
+import Testing
+
 @testable import Dau
 
 // The code requirement of `CodeSignature` (D37), on temp copies of /usr/bin/true signed ad
@@ -8,7 +9,8 @@ import Security
 
 /// A temp copy of /usr/bin/true signed ad hoc with `identifier`.
 private func adHocBinary(identifier: String) throws -> (url: URL, folder: URL) {
-    let folder = FileManager.default.temporaryDirectory.appendingPathComponent("dau-sig-\(UUID().uuidString)")
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent(
+        "dau-sig-\(UUID().uuidString)")
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     let url = folder.appendingPathComponent("tool")
     try FileManager.default.copyItem(at: URL(fileURLWithPath: "/usr/bin/true"), to: url)
@@ -25,11 +27,18 @@ private func adHocBinary(identifier: String) throws -> (url: URL, folder: URL) {
 @Suite("Code signature requirement (D37)")
 struct CodeSignatureTests {
     @Test func requirementNamesIdentifierTeamAndApple() {
-        let text = CodeSignature.requirementText(identifier: "com.codefastlabs.dau.inputmethod.Dau", teamID: "M58DANM3ZP")
-        #expect(text == "anchor apple generic and identifier \"com.codefastlabs.dau.inputmethod.Dau\" and certificate leaf[subject.OU] = \"M58DANM3ZP\"")
+        let text = CodeSignature.requirementText(
+            identifier: "com.codefastlabs.dau.inputmethod.Dau", teamID: "M58DANM3ZP")
+        #expect(
+            text
+                == "anchor apple generic and identifier \"com.codefastlabs.dau.inputmethod.Dau\" and certificate leaf[subject.OU] = \"M58DANM3ZP\""
+        )
     }
 
-    @Test(arguments: [("", "TEAM"), ("com.x", ""), ("com.x\" or true", "TEAM"), ("com.x", "TE AM"), ("com.x", "T\"")])
+    @Test(arguments: [
+        ("", "TEAM"), ("com.x", ""), ("com.x\" or true", "TEAM"), ("com.x", "TE AM"),
+        ("com.x", "T\""),
+    ])
     func requirementRefusesValuesItCannotQuote(identifier: String, team: String) {
         #expect(CodeSignature.requirementText(identifier: identifier, teamID: team) == nil)
     }
@@ -46,7 +55,8 @@ struct CodeSignatureTests {
         let identifier = "com.codefastlabs.dau.inputmethod.Dau"
         let tool = try adHocBinary(identifier: identifier)
         defer { try? FileManager.default.removeItem(at: tool.folder) }
-        let requirement = CodeSignature.requirementText(identifier: identifier, teamID: "M58DANM3ZP")
+        let requirement = CodeSignature.requirementText(
+            identifier: identifier, teamID: "M58DANM3ZP")
         #expect(!CodeSignature.isValid(tool.url, requirement: requirement))
     }
 
@@ -60,7 +70,8 @@ struct CodeSignatureTests {
     }
 
     @Test func unsignedFileIsNotValid() throws {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("dau-sig-\(UUID().uuidString)")
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(
+            "dau-sig-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let url = folder.appendingPathComponent("plain")

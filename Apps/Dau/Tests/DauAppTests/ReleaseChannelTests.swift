@@ -1,7 +1,8 @@
 import AppKit
+import DauShared
 import SwiftUI
 import Testing
-import DauShared
+
 @testable import Dau
 
 // The release channel (D7; `ReleaseChannels`) without Sparkle: an appcast is the list of
@@ -110,9 +111,17 @@ struct ReleaseChannelTests {
         #expect(Catalog.text("Release channel", "vi") == "Kênh phát hành")
         #expect(Catalog.text("Beta", "vi") == "Beta")
         #expect(Catalog.text("Stable", "vi") == "Chính thức")
-        #expect(Catalog.text("Beta: the latest builds, for trying out and giving feedback. There is no stable release yet; once there is, you can choose the Stable channel.", "vi")
-                == "Beta: bản mới nhất, để dùng thử và góp ý. Chưa có bản chính thức nào; khi có, bạn chọn được kênh Chính thức.")
-        #expect(Catalog.text("Beta: the latest builds, for trying out and giving feedback. Stable: finished releases only. If you switch to Stable, Dấu keeps the version you have until a newer stable release comes out.", "vi")
-                == "Beta: bản mới nhất, để dùng thử và góp ý. Chính thức: chỉ bản đã chốt. Chuyển sang Chính thức thì Dấu giữ bản đang dùng tới khi có bản chính thức mới hơn.")
+        #expect(
+            Catalog.text(
+                "Beta: the latest builds, for trying out and giving feedback. There is no stable release yet; once there is, you can choose the Stable channel.",
+                "vi")
+                == "Beta: bản mới nhất, để dùng thử và góp ý. Chưa có bản chính thức nào; khi có, bạn chọn được kênh Chính thức."
+        )
+        #expect(
+            Catalog.text(
+                "Beta: the latest builds, for trying out and giving feedback. Stable: finished releases only. If you switch to Stable, Dấu keeps the version you have until a newer stable release comes out.",
+                "vi")
+                == "Beta: bản mới nhất, để dùng thử và góp ý. Chính thức: chỉ bản đã chốt. Chuyển sang Chính thức thì Dấu giữ bản đang dùng tới khi có bản chính thức mới hơn."
+        )
     }
 }

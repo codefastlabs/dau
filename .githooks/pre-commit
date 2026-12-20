@@ -1,13 +1,17 @@
 #!/bin/zsh
-# Checks the comments the commit adds before it is made (scripts/check-comments/check.sh).
+# Checks the commit before it is made: the comments it adds (scripts/check-comments/check.sh) and
+# the format of its Swift files (scripts/check-format/check.sh).
 # Side effects: none
-# Usage: run by git, not by hand. Exit status: as check.sh; a failure (1) or a bad call (2) stops
-# the commit, warnings are printed and the commit goes through.
+# Usage: run by git, not by hand. Exit status: 1 when either check fails (1) or is called wrongly
+# (2), else 0; warnings are printed and the commit goes through.
 # Git points the index at what the commit will hold (`git commit -a` and `git commit --only <paths>`
-# included), so the default staged mode of check.sh checks exactly the commit's diff.
+# included), so the default staged mode of both checks reads exactly the commit's files.
 # Enable once per clone: git config core.hooksPath .githooks (scripts/dev/doctor.sh checks it).
 # Skip once: git commit --no-verify.
 
 set -uo pipefail
 root=$(git rev-parse --show-toplevel) || exit 1
-exec "$root/scripts/check-comments/check.sh"
+rc=0
+"$root/scripts/check-comments/check.sh" || rc=1
+"$root/scripts/check-format/check.sh" || rc=1
+exit $rc

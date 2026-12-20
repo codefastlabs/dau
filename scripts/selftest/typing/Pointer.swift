@@ -13,7 +13,8 @@ import Foundation
 
 let arguments = CommandLine.arguments
 guard arguments.count == 4, ["move", "click", "doubleclick"].contains(arguments[1]),
-      let x = Double(arguments[2]), let y = Double(arguments[3]) else {
+    let x = Double(arguments[2]), let y = Double(arguments[3])
+else {
     FileHandle.standardError.write(Data("usage: pointer move|click|doubleclick X Y\n".utf8))
     exit(2)
 }
@@ -21,8 +22,11 @@ let point = CGPoint(x: x, y: y)
 let source = CGEventSource(stateID: .hidSystemState)
 
 func post(_ type: CGEventType, at location: CGPoint = point, clickState: Int64 = 1) {
-    guard let event = CGEvent(mouseEventSource: source, mouseType: type, mouseCursorPosition: location,
-                              mouseButton: .left) else { return }
+    guard
+        let event = CGEvent(
+            mouseEventSource: source, mouseType: type, mouseCursorPosition: location,
+            mouseButton: .left)
+    else { return }
     if type != .mouseMoved { event.setIntegerValueField(.mouseEventClickState, value: clickState) }
     event.timestamp = clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
     event.post(tap: .cghidEventTap)
@@ -39,13 +43,13 @@ func click(_ clickState: Int64) {
 post(.mouseMoved, at: CGPoint(x: point.x - 40, y: point.y + 20))
 usleep(80_000)
 post(.mouseMoved)
-usleep(400_000) // the hovered bar fades in before it takes clicks
+usleep(400_000)  // the hovered bar fades in before it takes clicks
 switch arguments[1] {
 case "click":
     click(1)
 case "doubleclick":
     click(1)
-    usleep(120_000) // well inside the system's double-click interval
+    usleep(120_000)  // well inside the system's double-click interval
     click(2)
 default:
     break

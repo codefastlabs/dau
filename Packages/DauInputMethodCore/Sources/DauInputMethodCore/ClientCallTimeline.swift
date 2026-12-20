@@ -47,7 +47,9 @@ public struct ClientCallTimeline: Sendable {
 
     public subscript(index: Int) -> Entry {
         precondition(index >= 0 && index < count)
-        return withUnsafeBytes(of: storage) { $0.load(fromByteOffset: index * MemoryLayout<Entry>.stride, as: Entry.self) }
+        return withUnsafeBytes(of: storage) {
+            $0.load(fromByteOffset: index * MemoryLayout<Entry>.stride, as: Entry.self)
+        }
     }
 
     public mutating func record(_ call: Call, startNs: UInt64, endNs: UInt64) {
@@ -66,7 +68,9 @@ public struct ClientCallTimeline: Sendable {
         }
         let entry = Entry(call: call, startNs: startNs, endNs: endNs)
         let offset = count * MemoryLayout<Entry>.stride
-        withUnsafeMutableBytes(of: &storage) { $0.storeBytes(of: entry, toByteOffset: offset, as: Entry.self) }
+        withUnsafeMutableBytes(of: &storage) {
+            $0.storeBytes(of: entry, toByteOffset: offset, as: Entry.self)
+        }
         count += 1
     }
 

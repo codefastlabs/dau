@@ -1,6 +1,6 @@
+import DauEngine
 import Foundation
 import Testing
-import DauEngine
 
 /// Replays every typed example the website shows (`site/src/data/typing-examples.json`)
 /// so the site cannot show text the engine does not produce.
@@ -78,7 +78,9 @@ struct WebsiteExamplesTests {
             field.type(String(key))
             typedFrames.append(field.string)
         }
-        #expect(typedFrames.map { scalars($0) } == frames.map { scalars($0) }, "\(example.id): frames differ from the field after each key: \(typedFrames)")
+        #expect(
+            typedFrames.map { scalars($0) } == frames.map { scalars($0) },
+            "\(example.id): frames differ from the field after each key: \(typedFrames)")
         #expect(frames.last == example.expected, "\(example.id): last frame is not expected")
     }
 }

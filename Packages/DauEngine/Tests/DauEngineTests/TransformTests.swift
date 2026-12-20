@@ -1,5 +1,5 @@
-import Testing
 import DauEngine
+import Testing
 
 @Suite("2. Telex transform keys")
 struct TransformTests {
@@ -9,8 +9,8 @@ struct TransformTests {
         Case("oo", "ô"),
         Case("aw", "ă"), Case("ow", "ơ"), Case("uw", "ư"),
         Case("aww", "aw"), Case("oww", "ow"), Case("uww", "uw"),
-        Case("aaw", "ă"),   // w replaces the circumflex with a breve
-        Case("awa", "â"),   // a replaces the breve with a circumflex
+        Case("aaw", "ă"),  // w replaces the circumflex with a breve
+        Case("awa", "â"),  // a replaces the breve with a circumflex
         Case("asz", "a"), Case("az", "az"), Case("asf", "à"),
     ])
     func basicKeys(_ c: Case) { expectTyped(c.keys, c.expected) }
@@ -19,7 +19,7 @@ struct TransformTests {
     @Test(arguments: [
         Case("w", "ư"), Case("W", "Ư"), Case("ww", "w"), Case("www", "ww"),
         Case("wa", "ưa"), Case("wa ", "ưa "), Case("tw", "tư"), Case("trw", "trư"),
-        Case("ngw", "ngư"), Case("kw", "kư"),   // D31: k before any vowel
+        Case("ngw", "ngư"), Case("kw", "kư"),  // D31: k before any vowel
     ])
     func loneW(_ c: Case) { expectTyped(c.keys, c.expected) }
 

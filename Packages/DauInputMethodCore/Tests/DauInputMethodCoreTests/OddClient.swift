@@ -1,4 +1,5 @@
 import Foundation
+
 @testable import DauInputMethodCore
 
 /// A client whose `selectedRange` answers whatever the test sets; records every call.

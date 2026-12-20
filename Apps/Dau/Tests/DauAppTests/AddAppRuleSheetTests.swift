@@ -1,5 +1,6 @@
 import AppKit
 import Testing
+
 @testable import Dau
 
 /// The add-rule sheet's search and selection: "Add" (and Return) add only an app that
@@ -9,7 +10,9 @@ import Testing
 struct AddAppRuleSheetTests {
     static let candidates = [
         AppCandidate(bundleID: "com.google.Chrome", name: "Google Chrome", icon: NSImage()),
-        AppCandidate(bundleID: "com.microsoft.VSCode", name: "Visual Studio Code", icon: NSImage(), suggested: true),
+        AppCandidate(
+            bundleID: "com.microsoft.VSCode", name: "Visual Studio Code", icon: NSImage(),
+            suggested: true),
         AppCandidate(bundleID: "com.apple.calculator", name: "Calculator", icon: NSImage()),
         AppCandidate(bundleID: "vn.example.tiengviet", name: "Tiếng Việt", icon: NSImage()),
     ]
@@ -30,13 +33,18 @@ struct AddAppRuleSheetTests {
         let c = Self.candidates
         let chrome = "com.google.Chrome"
         // Selected, then a query that keeps it on screen.
-        #expect(AppCandidate.selection(chrome, among: AppCandidate.matching(c, query: "goo")) == chrome)
+        #expect(
+            AppCandidate.selection(chrome, among: AppCandidate.matching(c, query: "goo")) == chrome)
         // Selected app A, then a query that hides A: nothing selected, "Add" off.
-        #expect(AppCandidate.selection(chrome, among: AppCandidate.matching(c, query: "Calculator")) == nil)
-        #expect(AppCandidate.selection(chrome, among: AppCandidate.matching(c, query: "zzz")) == nil)
+        #expect(
+            AppCandidate.selection(chrome, among: AppCandidate.matching(c, query: "Calculator"))
+                == nil)
+        #expect(
+            AppCandidate.selection(chrome, among: AppCandidate.matching(c, query: "zzz")) == nil)
         #expect(AppCandidate.selection(nil, among: c) == nil)
         // Clearing the query brings the list back, not a hidden selection.
-        let cleared = AppCandidate.selection(chrome, among: AppCandidate.matching(c, query: "Calculator"))
+        let cleared = AppCandidate.selection(
+            chrome, among: AppCandidate.matching(c, query: "Calculator"))
         #expect(AppCandidate.selection(cleared, among: AppCandidate.matching(c, query: "")) == nil)
     }
 }

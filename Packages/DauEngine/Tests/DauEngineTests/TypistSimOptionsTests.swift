@@ -1,3 +1,4 @@
+import DauEngine
 // Candidate options for correcting typed text (`SimVariant`), measured in the typist
 // simulator (docs/internal/research/EditingTypedText.md, section 4); nothing here asserts
 // a rate. Only `matrixRows` always runs.
@@ -8,7 +9,6 @@
 // Optional: DAU_SIM_SENTENCES (per profile and method; default 3000, sensitivity 800).
 import Foundation
 import Testing
-import DauEngine
 
 @Suite("Typist simulation: correction options")
 struct TypistSimOptionsTests {
@@ -23,8 +23,10 @@ struct TypistSimOptionsTests {
     }
 
     /// Types `keys` ("␣" is a space) into a fresh field; the text without trailing spaces.
-    static func typed(_ keys: String, _ variant: SimVariant = [], _ options: EngineOptions = telex,
-                      reads: Bool = true) -> String {
+    static func typed(
+        _ keys: String, _ variant: SimVariant = [], _ options: EngineOptions = telex,
+        reads: Bool = true
+    ) -> String {
         var f = ImkField(options, variant: variant)
         f.reads = reads
         for k in keys.unicodeScalars { f.press(k == "␣" ? " " : k) }
@@ -39,24 +41,31 @@ struct TypistSimOptionsTests {
     /// (synchronous fake client, D15 defaults), except rows `ImkField` does not model.
     static let matrix: [(String, String, String)] = [
         ("A8", "nhaq⌫f␣", "nhà"), ("A9", "ddeo⌫pj␣", "đẹp"), ("A10", "vieetk⌫j␣", "việt"),
-        ("A11", "ddungsg⌫␣", "đúng"), ("A12", "nhuwngg⌫x␣", "những"), ("A14", "tieeng⌫⌫⌫eengs␣", "tiếng"),
+        ("A11", "ddungsg⌫␣", "đúng"), ("A12", "nhuwngg⌫x␣", "những"),
+        ("A14", "tieeng⌫⌫⌫eengs␣", "tiếng"),
         ("A16", "nhaamff⌫f␣", "nhầm"), ("A17", "bass⌫s␣", "bá"), ("A18", "nghieengg⌫␣", "nghieeng"),
-        ("A19", "bans⌫f␣", "bà"), ("A20", "windoes⌫⌫ws␣", "ưindows"), ("A21", "Sunrisr⌫e␣", "Sủnise"),
+        ("A19", "bans⌫f␣", "bà"), ("A20", "windoes⌫⌫ws␣", "ưindows"),
+        ("A21", "Sunrisr⌫e␣", "Sủnise"),
         ("B1", "ban␣⌫f␣", "bàn"), ("B2", "bans␣⌫f␣", "bàn"), ("B3", "bans␣⌫z␣", "ban"),
         ("B5", "ban.⌫f.", "bàn."), ("B7", "viet␣⌫ej␣", "việt"), ("B8", "cow␣⌫o␣", "cô"),
-        ("B9", "nguoi␣⌫wf␣", "người"), ("B10", "duong␣⌫w␣", "dương"), ("B11", "thuongw␣⌫f␣", "thường"),
-        ("B12", "vieejt␣⌫s␣", "viết"), ("B13", "khoongf␣⌫z␣", "không"), ("B14", "chaos␣⌫f␣", "chào"),
+        ("B9", "nguoi␣⌫wf␣", "người"), ("B10", "duong␣⌫w␣", "dương"),
+        ("B11", "thuongw␣⌫f␣", "thường"),
+        ("B12", "vieejt␣⌫s␣", "viết"), ("B13", "khoongf␣⌫z␣", "không"),
+        ("B14", "chaos␣⌫f␣", "chào"),
         ("B15", "nhaamff␣⌫⌫f␣", "nhầm"), ("B16", "duow␣⌫cj␣", "dược"), ("B17", "hoc␣⌫j␣", "học"),
         ("B18", "hocf␣⌫⌫j␣", "học"), ("B19", "muoon␣⌫s␣", "muốn"), ("B20", "cach␣⌫s␣", "cách"),
-        ("B21", "nhanf␣⌫⌫␣", "nhà"), ("B22", "toi␣di␣hoc␣⌫j␣", "toi di học"), ("B23", "viet␣⌫j␣", "vietj"),
+        ("B21", "nhanf␣⌫⌫␣", "nhà"), ("B22", "toi␣di␣hoc␣⌫j␣", "toi di học"),
+        ("B23", "viet␣⌫j␣", "vietj"),
         ("B24", "ddep␣⌫j␣", "ddepj"), ("B25", "vieet␣⌫j␣", "vieetj"), ("B26", "toot␣⌫s␣", "toots"),
-        ("B27", "dduwowc␣⌫j␣", "dduwowcj"), ("B28", "hocf␣⌫j␣", "hocfj"), ("B29", "ddungsg␣⌫⌫␣", "ddungs"),
+        ("B27", "dduwowc␣⌫j␣", "dduwowcj"), ("B28", "hocf␣⌫j␣", "hocfj"),
+        ("B29", "ddungsg␣⌫⌫␣", "ddungs"),
         ("B30", "ddungsg␣⌫⌫s␣", "ddungss"), ("B31", "ddungsg␣⌫⌫⌫s␣", "đúng"),
         ("B32", "nghieengg␣⌫⌫␣", "nghieeng"),
         ("C1", "ban␣awn␣⌫⌫⌫⌫f␣awn␣", "bàn ăn"),
         ("X3", "ddungsg␣⌫⌫⌫⌫⌫⌫⌫⌫ddungs␣", "đúng"), ("X4", "ddungsg␣⌫⌫⌫⌫⌫⌫ungs␣", "đúng"),
         ("F1", "test␣", "tét"), ("F2", "tesst␣", "test"), ("F3", "test␣⌫⌫st␣", "test"),
-        ("F4", "windoes␣⌫⌫⌫ws␣", "windows"), ("F5", "carr␣⌫s␣", "cars"), ("F6", "windows␣⌫⌫␣", "window"),
+        ("F4", "windoes␣⌫⌫⌫ws␣", "windows"), ("F5", "carr␣⌫s␣", "cars"),
+        ("F6", "windows␣⌫⌫␣", "window"),
         ("F7", "bosss␣⌫y␣", "bossy"), ("F8", "teh␣⌫⌫⌫he␣", "the"), ("F10", "taxxi␣", "taxi"),
     ]
 
@@ -72,9 +81,10 @@ struct TypistSimOptionsTests {
             #expect(Self.typed(keys) == today, "\(id) \(keys)")
         }
         guard Self.env["DAU_SIM"] != nil else { return }
-        var out = "\n## Ma trận: hôm nay và các phương án\n\n| Mã | Phím | " +
-            SimVariant.options.map(\.label).joined(separator: " | ") + " |\n|---|---|" +
-            SimVariant.options.map { _ in "---|" }.joined() + "\n"
+        var out =
+            "\n## Ma trận: hôm nay và các phương án\n\n| Mã | Phím | "
+            + SimVariant.options.map(\.label).joined(separator: " | ") + " |\n|---|---|"
+            + SimVariant.options.map { _ in "---|" }.joined() + "\n"
         for (id, keys, _) in Self.matrix + Self.reviewInputs {
             let results = SimVariant.options.map { Self.typed(keys, $0) }
             guard Set(results).count > 1 else { continue }
@@ -92,8 +102,10 @@ struct TypistSimOptionsTests {
 
     /// The ten Vietnamese words the review named: (word, Telex keys without the tone, tone key).
     static let vietnameseTen: [(String, String, String)] = [
-        ("đẹp", "ddep", "j"), ("việt", "vieet", "j"), ("tốt", "toot", "s"), ("được", "dduwowc", "j"),
-        ("nước", "nuwowc", "s"), ("việc", "vieec", "j"), ("đất", "ddaat", "s"), ("nhất", "nhaat", "s"),
+        ("đẹp", "ddep", "j"), ("việt", "vieet", "j"), ("tốt", "toot", "s"),
+        ("được", "dduwowc", "j"),
+        ("nước", "nuwowc", "s"), ("việc", "vieec", "j"), ("đất", "ddaat", "s"),
+        ("nhất", "nhaat", "s"),
         ("phát", "phat", "s"), ("tiếp", "tieep", "s"),
     ]
 
@@ -105,7 +117,9 @@ struct TypistSimOptionsTests {
         for sentence in TypistSimTests.tokens {
             for t in sentence where !t.english && t.word.tone != .none {
                 let w = string(t.core).lowercased()
-                guard seen.insert(w).inserted, let parsed = SimWord.parse(w.unicodeScalars) else { continue }
+                guard seen.insert(w).inserted, let parsed = SimWord.parse(w.unicodeScalars) else {
+                    continue
+                }
                 var plain = parsed
                 plain.tone = .none
                 let keys = SimKeys.keys(plain, .standard, .telex).map(\.key)
@@ -119,7 +133,8 @@ struct TypistSimOptionsTests {
     /// unless noted.
     static func vietnameseForms(_ keys: String, _ tone: String) -> [(String, String)] {
         let k = Array(keys)
-        let head = String(k.dropLast()), last = String(k.last!)
+        let head = String(k.dropLast())
+        let last = String(k.last!)
         return [
             ("quên dấu, sửa sau dấu cách", keys + "␣⌫" + tone + "␣"),
             ("thừa chữ rồi ⌫ trong từ", head + "q⌫" + last + tone + "␣"),
@@ -139,12 +154,17 @@ struct TypistSimOptionsTests {
             for k in w.unicodeScalars { _ = e.handle(k) }
             return Self.string(e.shown) != w
         }
-        out += "Tiếng Anh: \(Self.englishWords.count) từ, Dấu giữ nguyên \(kept.count), trong đó D4 khôi phục \(restored.count).\n\n"
-        out += "| Dạng | Số từ | " + SimVariant.options.map(\.label).joined(separator: " | ") + " |\n|---|---|"
+        out +=
+            "Tiếng Anh: \(Self.englishWords.count) từ, Dấu giữ nguyên \(kept.count), trong đó D4 khôi phục \(restored.count).\n\n"
+        out +=
+            "| Dạng | Số từ | " + SimVariant.options.map(\.label).joined(separator: " | ")
+            + " |\n|---|---|"
             + SimVariant.options.map { _ in "---|" }.joined() + "\n"
         var exampleLines: [String] = []
-        func englishRow(_ name: String, _ words: [String], _ make: (String) -> String,
-                        _ want: (String) -> String = { $0 }) {
+        func englishRow(
+            _ name: String, _ words: [String], _ make: (String) -> String,
+            _ want: (String) -> String = { $0 }
+        ) {
             var cells: [String] = []
             var examples: [String: [String]] = [:]
             let today = words.map { Self.typed(make($0)) }
@@ -161,21 +181,32 @@ struct TypistSimOptionsTests {
             }
             out += "| \(name) | \(words.count) | " + cells.joined(separator: " | ") + " |\n"
             for v in SimVariant.options where examples[v.label] != nil {
-                exampleLines.append("- \(name), \(v.label): " + examples[v.label]!.joined(separator: "; "))
+                exampleLines.append(
+                    "- \(name), \(v.label): " + examples[v.label]!.joined(separator: "; "))
             }
         }
         englishRow("thừa q cuối từ rồi ⌫", kept) { $0 + "q⌫␣" }
         englishRow("thừa q giữa từ rồi ⌫", kept) { w in
-            let c = Array(w); let m = c.count / 2
+            let c = Array(w)
+            let m = c.count / 2
             return String(c[..<m]) + "q⌫" + String(c[m...]) + "␣"
         }
-        englishRow("sai chữ cuối, ⌫, gõ lại", kept) { w in String(w.dropLast()) + "q⌫" + String(w.last!) + "␣" }
-        englishRow("từ D4 khôi phục, ⌫ qua dấu cách, thêm s", restored, { $0 + "␣⌫s␣" }, { $0 + "s" })
-        englishRow("từ D4 khôi phục, ⌫ qua dấu cách, ⌫, gõ lại chữ cuối", restored,
-                   { $0 + "␣⌫⌫" + String($0.last!) + "␣" })
+        englishRow("sai chữ cuối, ⌫, gõ lại", kept) { w in
+            String(w.dropLast()) + "q⌫" + String(w.last!) + "␣"
+        }
+        englishRow(
+            "từ D4 khôi phục, ⌫ qua dấu cách, thêm s", restored, { $0 + "␣⌫s␣" }, { $0 + "s" })
+        englishRow(
+            "từ D4 khôi phục, ⌫ qua dấu cách, ⌫, gõ lại chữ cuối", restored,
+            { $0 + "␣⌫⌫" + String($0.last!) + "␣" })
         // Vietnamese: the ten words, then every toned word of the corpus.
-        for (title, list) in [("10 từ của bản rà soát", Self.vietnameseTen), ("\(Self.corpusWords.count) từ có dấu thanh của kho câu", Self.corpusWords)] {
-            out += "\n**Tiếng Việt, \(title)**\n\n| Dạng | Số từ | " + SimVariant.options.map(\.label).joined(separator: " | ")
+        for (title, list) in [
+            ("10 từ của bản rà soát", Self.vietnameseTen),
+            ("\(Self.corpusWords.count) từ có dấu thanh của kho câu", Self.corpusWords),
+        ] {
+            out +=
+                "\n**Tiếng Việt, \(title)**\n\n| Dạng | Số từ | "
+                + SimVariant.options.map(\.label).joined(separator: " | ")
                 + " |\n|---|---|" + SimVariant.options.map { _ in "---|" }.joined() + "\n"
             for (fi, formName) in Self.vietnameseForms("ab", "s").map(\.0).enumerated() {
                 var cells: [String] = []
@@ -195,8 +226,10 @@ struct TypistSimOptionsTests {
                     for (form, input) in Self.vietnameseForms(keys, tone) {
                         let results = SimVariant.options.map { Self.typed(input, $0) }
                         if results.contains(where: { $0 != word }) {
-                            exampleLines.append("- \(word), \(form) `\(input)`: " +
-                                zip(SimVariant.options, results).map { "\($0.label) \($1)" }.joined(separator: ", "))
+                            exampleLines.append(
+                                "- \(word), \(form) `\(input)`: "
+                                    + zip(SimVariant.options, results).map { "\($0.label) \($1)" }
+                                    .joined(separator: ", "))
                         }
                     }
                 }
@@ -212,10 +245,15 @@ struct TypistSimOptionsTests {
     /// that need options other than VNI for VNITests.swift and Telex elsewhere are skipped.
     @Test(.enabled(if: ProcessInfo.processInfo.environment["DAU_SIM"] != nil))
     func existingCases() throws {
-        let dir = ExternalCasesTests.repoRoot.appendingPathComponent("Packages/DauEngine/Tests/DauEngineTests")
-        let files = try FileManager.default.contentsOfDirectory(atPath: dir.path).filter { $0.hasSuffix(".swift") }.sorted()
-        let regex = try NSRegularExpression(pattern: #"(?:Case|expectTyped)\("([^"\\]*)", "([^"\\]*)"[,)]"#)
-        var checked = 0, skipped = 0
+        let dir = ExternalCasesTests.repoRoot.appendingPathComponent(
+            "Packages/DauEngine/Tests/DauEngineTests")
+        let files = try FileManager.default.contentsOfDirectory(atPath: dir.path).filter {
+            $0.hasSuffix(".swift")
+        }.sorted()
+        let regex = try NSRegularExpression(
+            pattern: #"(?:Case|expectTyped)\("([^"\\]*)", "([^"\\]*)"[,)]"#)
+        var checked = 0
+        var skipped = 0
         var failing: [String: [String]] = [:]
         for file in files where !file.hasPrefix("TypistSim") {
             let source = try String(contentsOf: dir.appendingPathComponent(file), encoding: .utf8)
@@ -230,18 +268,26 @@ struct TypistSimOptionsTests {
                     for k in keys.unicodeScalars { f.press(k) }
                     return Self.string(f.text)
                 }
-                guard run([]) == want else { skipped += 1; continue }
+                guard run([]) == want else {
+                    skipped += 1
+                    continue
+                }
                 checked += 1
                 for v in SimVariant.options where !v.isEmpty {
                     let got = run(v)
-                    if got != want { failing[v.label, default: []].append("\(file): \(keys) → \(got) (test: \(want))") }
+                    if got != want {
+                        failing[v.label, default: []].append(
+                            "\(file): \(keys) → \(got) (test: \(want))")
+                    }
                 }
             }
         }
-        var out = "\n## Test engine có ⌫ sẽ đỏ (\(checked) ca kiểm, \(skipped) ca bỏ qua vì tuỳ chọn khác)\n\n"
+        var out =
+            "\n## Test engine có ⌫ sẽ đỏ (\(checked) ca kiểm, \(skipped) ca bỏ qua vì tuỳ chọn khác)\n\n"
         for v in SimVariant.options where !v.isEmpty {
-            out += "- \(v.label): \(failing[v.label]?.count ?? 0)" +
-                (failing[v.label].map { ": " + $0.joined(separator: "; ") } ?? "") + "\n"
+            out +=
+                "- \(v.label): \(failing[v.label]?.count ?? 0)"
+                + (failing[v.label].map { ": " + $0.joined(separator: "; ") } ?? "") + "\n"
         }
         print(out)
     }
@@ -268,21 +314,31 @@ struct TypistSimOptionsTests {
     }
 
     /// One profile and method, today and `variant` on the same mistakes and reactions.
-    static func compare(_ profile: SimProfile, index: Int, _ options: EngineOptions, sentences: Int,
-                        seed: UInt64, variant: SimVariant) -> Tally {
+    static func compare(
+        _ profile: SimProfile, index: Int, _ options: EngineOptions, sentences: Int,
+        seed: UInt64, variant: SimVariant
+    ) -> Tally {
         var t = Tally()
         var cache = SimOrderCache()
         let runSeed = seed ^ (UInt64(index) << 32) ^ (options.inputMethod == .vni ? 0x5A5A : 0)
         for n in 0..<sentences {
             let words = TypistSimTests.tokens[n % TypistSimTests.tokens.count]
-            let a = SimTypist<ImkField>.run(words, profile: profile, options: options, seed: runSeed,
-                                            sentence: n, cache: &cache)
-            let b = variant.isEmpty ? a : SimTypist<ImkField>.run(words, profile: profile, options: options,
-                                                                   seed: runSeed, sentence: n, cache: &cache,
-                                                                   variant: variant)
+            let a = SimTypist<ImkField>.run(
+                words, profile: profile, options: options, seed: runSeed,
+                sentence: n, cache: &cache)
+            let b =
+                variant.isEmpty
+                ? a
+                : SimTypist<ImkField>.run(
+                    words, profile: profile, options: options,
+                    seed: runSeed, sentence: n, cache: &cache,
+                    variant: variant)
             for (x, y) in zip(a, b) {
                 t.words += 1
-                if y.token.english { t.english += 1; if !y.correct { t.englishWrong += 1 } }
+                if y.token.english {
+                    t.english += 1
+                    if !y.correct { t.englishWrong += 1 }
+                }
                 if y.deadEnd && !y.alteredAnyway {
                     t.deadEnds += 1
                     if y.outOfScope { t.deadEndsAfterSpace += 1 } else { t.deadEndsInWord += 1 }
@@ -296,7 +352,10 @@ struct TypistSimOptionsTests {
                 if !x.correct && y.correct { t.fixed += 1 }
                 if x.correct && !y.correct {
                     if x.token.english { t.brokenEn += 1 } else { t.brokenVi += 1 }
-                    if t.brokenExamples.count < 3 { t.brokenExamples.append(SimReport.show(y.deadEndScript) + " (\(x.token.text))") }
+                    if t.brokenExamples.count < 3 {
+                        t.brokenExamples.append(
+                            SimReport.show(y.deadEndScript) + " (\(x.token.text))")
+                    }
                 }
             }
         }
@@ -307,35 +366,55 @@ struct TypistSimOptionsTests {
     func optionsRun() {
         let sentences = Self.env["DAU_SIM_SENTENCES"].flatMap { Int($0) } ?? 3000
         let seed = Self.env["DAU_SIM_SEED"].flatMap { UInt64($0) } ?? TypistSimTests.defaultSeed
-        var out = "\n## Phương án trong mô phỏng: \(sentences) câu mỗi hồ sơ và kiểu gõ, seed \(seed)\n\n"
-        out += "Ngõ cụt / 1000 từ (trong từ + sau dấu cách), theo hồ sơ " +
-            SimProfile.all.map(\.name).joined(separator: ", ") + ".\n\n"
-        out += "| Phương án | Telex | VNI | Từ sai cuối cùng / 1000 từ (Telex; VNI) | Từ được sửa so với hôm nay | Từ Việt mới hỏng | Từ Anh mới hỏng |\n|---|---|---|---|---|---|---|\n"
+        var out =
+            "\n## Phương án trong mô phỏng: \(sentences) câu mỗi hồ sơ và kiểu gõ, seed \(seed)\n\n"
+        out +=
+            "Ngõ cụt / 1000 từ (trong từ + sau dấu cách), theo hồ sơ "
+            + SimProfile.all.map(\.name).joined(separator: ", ") + ".\n\n"
+        out +=
+            "| Phương án | Telex | VNI | Từ sai cuối cùng / 1000 từ (Telex; VNI) | Từ được sửa so với hôm nay | Từ Việt mới hỏng | Từ Anh mới hỏng |\n|---|---|---|---|---|---|---|\n"
         var afterSpace: [String] = []
         var examples: [String] = []
         for v in SimVariant.options {
             var cells: [String] = []
             var wrong: [String] = []
-            var fixed = 0, brokenVi = 0, brokenEn = 0
+            var fixed = 0
+            var brokenVi = 0
+            var brokenEn = 0
             for options in [Self.telex, Self.vni] {
                 var per: [String] = []
                 var all = Tally()
                 for (i, p) in SimProfile.all.enumerated() {
-                    let t = Self.compare(p, index: i, options, sentences: sentences, seed: seed, variant: v)
+                    let t = Self.compare(
+                        p, index: i, options, sentences: sentences, seed: seed, variant: v)
                     per.append(String(format: "%.2f", 1000 * Double(t.deadEnds) / Double(t.words)))
-                    all.words += t.words; all.wrong += t.wrong
-                    for j in 0..<2 { all.afterSpaceTried[j] += t.afterSpaceTried[j]; all.afterSpaceRight[j] += t.afterSpaceRight[j] }
-                    fixed += t.fixed; brokenVi += t.brokenVi; brokenEn += t.brokenEn
-                    if !t.brokenExamples.isEmpty { examples.append("- \(v.label), \(p.name): " + t.brokenExamples.joined(separator: "; ")) }
+                    all.words += t.words
+                    all.wrong += t.wrong
+                    for j in 0..<2 {
+                        all.afterSpaceTried[j] += t.afterSpaceTried[j]
+                        all.afterSpaceRight[j] += t.afterSpaceRight[j]
+                    }
+                    fixed += t.fixed
+                    brokenVi += t.brokenVi
+                    brokenEn += t.brokenEn
+                    if !t.brokenExamples.isEmpty {
+                        examples.append(
+                            "- \(v.label), \(p.name): " + t.brokenExamples.joined(separator: "; "))
+                    }
                 }
                 cells.append(per.joined(separator: " / "))
-                afterSpace.append("- \(v.label), \(options.inputMethod): sửa sau dấu cách đúng ngay lần đầu: theo màn hình \(all.afterSpaceRight[0])/\(all.afterSpaceTried[0]), theo phím \(all.afterSpaceRight[1])/\(all.afterSpaceTried[1])")
+                afterSpace.append(
+                    "- \(v.label), \(options.inputMethod): sửa sau dấu cách đúng ngay lần đầu: theo màn hình \(all.afterSpaceRight[0])/\(all.afterSpaceTried[0]), theo phím \(all.afterSpaceRight[1])/\(all.afterSpaceTried[1])"
+                )
                 wrong.append(String(format: "%.2f", 1000 * Double(all.wrong) / Double(all.words)))
             }
-            out += "| \(v.label) | \(cells[0]) | \(cells[1]) | \(wrong.joined(separator: "; ")) | \(fixed) | \(brokenVi) | \(brokenEn) |\n"
+            out +=
+                "| \(v.label) | \(cells[0]) | \(cells[1]) | \(wrong.joined(separator: "; ")) | \(fixed) | \(brokenVi) | \(brokenEn) |\n"
         }
         out += "\n" + afterSpace.joined(separator: "\n") + "\n"
-        out += "\nTừ mới hỏng (chuỗi phím tới lúc ngõ cụt, từ muốn):\n\n" + examples.joined(separator: "\n") + "\n"
+        out +=
+            "\nTừ mới hỏng (chuỗi phím tới lúc ngõ cụt, từ muốn):\n\n"
+            + examples.joined(separator: "\n") + "\n"
         print(out)
     }
 
@@ -363,7 +442,9 @@ struct TypistSimOptionsTests {
         return .other
     }
 
-    static func scaled(_ x: Int, _ f: Double) -> Int { min(100, max(0, Int((Double(x) * f).rounded()))) }
+    static func scaled(_ x: Int, _ f: Double) -> Int {
+        min(100, max(0, Int((Double(x) * f).rounded())))
+    }
 
     static var configs: [(String, (inout SimProfile) -> Void)] {
         var c: [(String, (inout SimProfile) -> Void)] = [("gốc", { _ in })]
@@ -371,16 +452,39 @@ struct TypistSimOptionsTests {
             let tag = f < 1 ? "×0,5" : "×2"
             c.append(("tỉ lệ lỗi \(tag)", { $0.errorPercent *= f }))
             for kind in SimError.allCases {
-                c.append(("lỗi \(kind.label) \(tag)", { p in
-                    p.errors = p.errors.map { $0.0 == kind ? ($0.0, Int((Double($0.1) * f).rounded())) : $0 } }))
+                c.append(
+                    (
+                        "lỗi \(kind.label) \(tag)",
+                        { p in
+                            p.errors = p.errors.map {
+                                $0.0 == kind ? ($0.0, Int((Double($0.1) * f).rounded())) : $0
+                            }
+                        }
+                    ))
             }
             for corr in SimCorrection.allCases {
-                c.append(("\(corr.label) \(tag)", { p in
-                    p.corrections = p.corrections.map { $0.0 == corr ? ($0.0, Int((Double($0.1) * f).rounded())) : $0 } }))
+                c.append(
+                    (
+                        "\(corr.label) \(tag)",
+                        { p in
+                            p.corrections = p.corrections.map {
+                                $0.0 == corr ? ($0.0, Int((Double($0.1) * f).rounded())) : $0
+                            }
+                        }
+                    ))
             }
-            c.append(("phím dấu tại chỗ \(tag)", { $0.markKeysPercent = scaled($0.markKeysPercent, f) }))
-            c.append(("thấy lỗi ngay \(tag)", { $0.noticeAtOncePercent = scaled($0.noticeAtOncePercent, f) }))
-            c.append(("gõ lại sau ngõ cụt \(tag)", { $0.retypeAfterDeadEndPercent = scaled($0.retypeAfterDeadEndPercent, f) }))
+            c.append(
+                ("phím dấu tại chỗ \(tag)", { $0.markKeysPercent = scaled($0.markKeysPercent, f) }))
+            c.append(
+                (
+                    "thấy lỗi ngay \(tag)",
+                    { $0.noticeAtOncePercent = scaled($0.noticeAtOncePercent, f) }
+                ))
+            c.append(
+                (
+                    "gõ lại sau ngõ cụt \(tag)",
+                    { $0.retypeAfterDeadEndPercent = scaled($0.retypeAfterDeadEndPercent, f) }
+                ))
         }
         c.append(("sửa theo màn hình (không theo phím)", { $0.byKeysPercent = 0 }))
         c.append(("luôn sửa theo phím đã gõ", { $0.byKeysPercent = 100 }))
@@ -389,7 +493,8 @@ struct TypistSimOptionsTests {
         c.append(("chỉ xoá cả từ gõ lại", { $0.corrections = [(.retypeWord, 1)] }))
         c.append(("chỉ phím dấu tại chỗ", { $0.markKeysPercent = 100 }))
         c.append(("chỉ ⌫ tới chỗ sai", { $0.markKeysPercent = 0 }))
-        c.append(("không lỡ gõ đúp dấu", { p in p.errors = p.errors.filter { $0.0 != .doubleTone } }))
+        c.append(
+            ("không lỡ gõ đúp dấu", { p in p.errors = p.errors.filter { $0.0 != .doubleTone } }))
         for order in SimOrder.allCases {
             c.append(("mọi người gõ thứ tự \(order.label)", { $0.orders = [(order, 1)] }))
         }
@@ -400,26 +505,33 @@ struct TypistSimOptionsTests {
     func sensitivity() {
         let sentences = Self.env["DAU_SIM_SENTENCES"].flatMap { Int($0) } ?? 800
         let seed = Self.env["DAU_SIM_SEED"].flatMap { UInt64($0) } ?? TypistSimTests.defaultSeed
-        var out = "\n## Độ nhạy: \(sentences) câu mỗi hồ sơ và kiểu gõ, seed \(seed); mọi hồ sơ cùng đổi\n\n"
-        out += "| Cấu hình | Ngõ cụt / 1000 từ (Telex; VNI) | " + Cause.allCases.map(\.rawValue).joined(separator: " | ")
-            + " | Đứng đầu Telex; VNI |\n|---|---|" + Cause.allCases.map { _ in "---|" }.joined() + "---|\n"
+        var out =
+            "\n## Độ nhạy: \(sentences) câu mỗi hồ sơ và kiểu gõ, seed \(seed); mọi hồ sơ cùng đổi\n\n"
+        out +=
+            "| Cấu hình | Ngõ cụt / 1000 từ (Telex; VNI) | "
+            + Cause.allCases.map(\.rawValue).joined(separator: " | ")
+            + " | Đứng đầu Telex; VNI |\n|---|---|" + Cause.allCases.map { _ in "---|" }.joined()
+            + "---|\n"
         var tops: [String: Int] = [:]
         for (name, change) in Self.configs {
             var counts: [Cause: Int] = [:]
             var rates: [String] = []
             var top: [String] = []
             for options in [Self.telex, Self.vni] {
-                var words = 0, dead = 0
+                var words = 0
+                var dead = 0
                 var byMethod: [Cause: Int] = [:]
                 for (i, base) in SimProfile.all.enumerated() {
                     var p = base
                     change(&p)
                     var cache = SimOrderCache()
-                    let runSeed = seed ^ (UInt64(i) << 32) ^ (options.inputMethod == .vni ? 0x5A5A : 0)
+                    let runSeed =
+                        seed ^ (UInt64(i) << 32) ^ (options.inputMethod == .vni ? 0x5A5A : 0)
                     for n in 0..<sentences {
-                        let eps = SimTypist<ImkField>.run(TypistSimTests.tokens[n % TypistSimTests.tokens.count],
-                                                          profile: p, options: options, seed: runSeed, sentence: n,
-                                                          cache: &cache)
+                        let eps = SimTypist<ImkField>.run(
+                            TypistSimTests.tokens[n % TypistSimTests.tokens.count],
+                            profile: p, options: options, seed: runSeed, sentence: n,
+                            cache: &cache)
                         for e in eps {
                             words += 1
                             guard e.deadEnd, !e.alteredAnyway else { continue }
@@ -434,12 +546,18 @@ struct TypistSimOptionsTests {
                 for (k, v) in byMethod { counts[k, default: 0] += v }
             }
             let total = counts.values.reduce(0, +)
-            out += "| \(name) | \(rates.joined(separator: "; ")) | " + Cause.allCases.map {
-                total == 0 ? "–" : String(format: "%.0f%%", 100 * Double(counts[$0] ?? 0) / Double(total))
-            }.joined(separator: " | ") + " | \(top.joined(separator: "; ")) |\n"
+            out +=
+                "| \(name) | \(rates.joined(separator: "; ")) | "
+                + Cause.allCases.map {
+                    total == 0
+                        ? "–"
+                        : String(format: "%.0f%%", 100 * Double(counts[$0] ?? 0) / Double(total))
+                }.joined(separator: " | ") + " | \(top.joined(separator: "; ")) |\n"
             tops[top.joined(separator: "; "), default: 0] += 1
         }
-        out += "\nĐứng đầu (Telex; VNI) theo số cấu hình: " + tops.sorted { $0.value > $1.value }
+        out +=
+            "\nĐứng đầu (Telex; VNI) theo số cấu hình: "
+            + tops.sorted { $0.value > $1.value }
             .map { "\($0.key): \($0.value)" }.joined(separator: ", ") + "\n"
         print(out)
     }

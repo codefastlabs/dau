@@ -63,8 +63,10 @@ public struct ModifierCopies: Equatable {
 
     /// The modifiers changed to `flags` by key `keyCode` at `time` (seconds), while the keyboard
     /// holds `held` (HID system state).
-    public mutating func changed(to flags: NSEvent.ModifierFlags, keyCode: UInt16,
-                                 keyboardHolds held: NSEvent.ModifierFlags, at time: TimeInterval) -> Change {
+    public mutating func changed(
+        to flags: NSEvent.ModifierFlags, keyCode: UInt16,
+        keyboardHolds held: NSEvent.ModifierFlags, at time: TimeInterval
+    ) -> Change {
         guard let modifier = Self.keys[keyCode] else { return .keyboard }
         let state = Self.state(flags)
         notCopied.removeAll { time - $0.time > Self.copyAge }
@@ -72,10 +74,14 @@ public struct ModifierCopies: Equatable {
         // handled late; a copy disagrees with a keyboard state already seen.
         let heldTracked = held.intersection(Self.tracked).rawValue
         let heldSeen = recentStates.contains(heldTracked)
-        let disagrees = heldSeen && flags.intersection(Self.tracked) != held.intersection(Self.tracked)
+        let disagrees =
+            heldSeen && flags.intersection(Self.tracked) != held.intersection(Self.tracked)
         let ownDisagrees = heldSeen && flags.contains(modifier) != held.contains(modifier)
-        guard let index = copiedIndex(state: state, keyCode: keyCode, disagrees: disagrees, ownDisagrees: ownDisagrees,
-                                      at: time) else {
+        guard
+            let index = copiedIndex(
+                state: state, keyCode: keyCode, disagrees: disagrees, ownDisagrees: ownDisagrees,
+                at: time)
+        else {
             noteKeyboardChange(state, keyCode: keyCode, at: time)
             return .keyboard
         }
@@ -83,7 +89,9 @@ public struct ModifierCopies: Equatable {
         notCopied.removeFirst(index + 1)
         sendsCopies = true
         if modifier == .command { needsCommandCopy = false }
-        guard let waitFrom, original.number >= waitFrom, !flags.contains(.command) else { return .copy }
+        guard let waitFrom, original.number >= waitFrom, !flags.contains(.command) else {
+            return .copy
+        }
         self.waitFrom = nil
         return .copyAfterShortcut
     }
@@ -125,9 +133,13 @@ public struct ModifierCopies: Equatable {
     /// one that keeps the state repeats the keyboard's latest change, and one that changes it
     /// disagrees on its own modifier long enough after the keyboard's latest change that the
     /// keyboard state cannot be lagging.
-    private func copiedIndex(state: UInt, keyCode: UInt16, disagrees: Bool, ownDisagrees: Bool,
-                             at time: TimeInterval) -> Int? {
-        guard let index = notCopied.firstIndex(where: { $0.keyCode == keyCode && $0.flags == state }) else {
+    private func copiedIndex(
+        state: UInt, keyCode: UInt16, disagrees: Bool, ownDisagrees: Bool,
+        at time: TimeInterval
+    ) -> Int? {
+        guard
+            let index = notCopied.firstIndex(where: { $0.keyCode == keyCode && $0.flags == state })
+        else {
             return nil
         }
         if sendsCopies { return state == keyboard || disagrees ? index : nil }
@@ -135,12 +147,14 @@ public struct ModifierCopies: Equatable {
         return ownDisagrees && time - lastKeyboardTime >= Self.provingAge ? index : nil
     }
 
-    private mutating func noteKeyboardChange(_ flags: UInt, keyCode: UInt16, at time: TimeInterval) {
+    private mutating func noteKeyboardChange(_ flags: UInt, keyCode: UInt16, at time: TimeInterval)
+    {
         keyboard = flags
         lastKeyboardTime = time
         recentStates.append(flags & Self.tracked.rawValue)
         if recentStates.count > Self.rememberedStates { recentStates.removeFirst() }
-        notCopied.append(KeyboardChange(number: nextNumber, keyCode: keyCode, flags: flags, time: time))
+        notCopied.append(
+            KeyboardChange(number: nextNumber, keyCode: keyCode, flags: flags, time: time))
         nextNumber &+= 1
     }
 }

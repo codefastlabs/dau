@@ -1,6 +1,7 @@
 import Foundation
-@testable import DauInputMethodCore
 import Testing
+
+@testable import DauInputMethodCore
 
 /// D11 "App trả lời chậm" in a burst (`LatenessBudget.editsInBurst`): an answer from before
 /// every edit kept is stale however far behind, and the answer last proved late, with the
@@ -8,13 +9,17 @@ import Testing
 @Suite("In-place mode: an app late by a whole burst of keys")
 struct LateBurstTests {
     /// The `edit` sentence of `scripts/selftest/load/run.sh`, typed after "Sas".
-    static let keys = "ng nay mojot nguoiwf banj guiwr email hoir veef deadline cuar project. Minhf phari vieetjs laji kees hoajch truwocs meeting chieeuf nay. Hoc ⌫j tieesng Anh khoong⌫g khos, chir caanf dduwowjc luyeenj ddeeuf mooix ngayf. Chaofzf banj, xem video treen YouTube huowsng daanx nhes. "
-    static let expected = "Sáng nay một người bạn gửi email hỏi về deadline của project. Mình phải viết lại kế hoạch trước meeting chiều nay. Học tiếng Anh không khó, chỉ cần được luyện đều mỗi ngày. Chào bạn, xem video trên YouTube hướng dẫn nhé. "
+    static let keys =
+        "ng nay mojot nguoiwf banj guiwr email hoir veef deadline cuar project. Minhf phari vieetjs laji kees hoajch truwocs meeting chieeuf nay. Hoc ⌫j tieesng Anh khoong⌫g khos, chir caanf dduwowjc luyeenj ddeeuf mooix ngayf. Chaofzf banj, xem video treen YouTube huowsng daanx nhes. "
+    static let expected =
+        "Sáng nay một người bạn gửi email hỏi về deadline của project. Mình phải viết lại kế hoạch trước meeting chiều nay. Học tiếng Anh không khó, chỉ cần được luyện đều mỗi ngày. Chào bạn, xem video trên YouTube hướng dẫn nhé. "
 
     /// Chrome and VS Code with keys 1 ms apart (`docs/internal/Compatibility.md` 5.2, 5.3):
     /// every answer of the burst is the caret after "Sá", more than
     /// `CursorTracker.FollowedText.editLimit` edits behind by the end.
-    @Test("1 ms, the same stale answer near the start of the document past editLimit edits: the text is right")
+    @Test(
+        "1 ms, the same stale answer near the start of the document past editLimit edits: the text is right"
+    )
     func burstPastEditLimit() {
         var s = LateSession()
         s.type("Sas")
@@ -29,7 +34,9 @@ struct LateBurstTests {
 
     /// The answer moves between two stale states, so each key is proved anew until the
     /// edits that would prove it are past `editLimit`.
-    @Test("1 ms, stale answers that move, past editLimit edits: taken as late unproved, the text is right")
+    @Test(
+        "1 ms, stale answers that move, past editLimit edits: taken as late unproved, the text is right"
+    )
     func movingAnswersPastEditLimit() {
         var s = LateSession()
         s.type("Sas")
@@ -98,8 +105,9 @@ struct LateBurstTests {
     /// The edits kept reach the answer, yet its text does not fit them: the app's text
     /// contradicts what the input method sent (a client that ignores the replacement range,
     /// D43), not a lack of history. The answer stands, as after a pause.
-    @Test("in a burst, an answer the full history contradicts: inside a word, a mismatch as before",
-          arguments: [0.01, 0.1])
+    @Test(
+        "in a burst, an answer the full history contradicts: inside a word, a mismatch as before",
+        arguments: [0.01, 0.1])
     func contradictedInsideWord(_ interval: TimeInterval) {
         var s = LateSession()
         s.type("nguoiw")
@@ -110,7 +118,9 @@ struct LateBurstTests {
         #expect(s.overCalls == 0)
     }
 
-    @Test("in a burst, an answer the full history contradicts: at a word start, replaced at the answer as before")
+    @Test(
+        "in a burst, an answer the full history contradicts: at a word start, replaced at the answer as before"
+    )
     func contradictedAtWordStart() {
         var s = HeldTextComposerTests.Session()
         s.type("ban banj", answers: [0: (0, ""), 7: (2, "xa")])

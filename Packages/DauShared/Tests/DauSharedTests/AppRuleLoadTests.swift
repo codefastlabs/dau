@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+
 @testable import DauShared
 
 /// The input method decodes the settings at every activation and at every change
@@ -20,11 +21,17 @@ struct AppRuleLoadTests {
         #expect(settings.rule(for: "b")?.displayName == "B")
         // Same result as upserting one rule at a time.
         var upserted = DauSettings()
-        for rule in [AppRule(bundleID: "a"), AppRule(bundleID: "b"), AppRule(bundleID: "a", underline: true)] {
+        for rule in [
+            AppRule(bundleID: "a"), AppRule(bundleID: "b"), AppRule(bundleID: "a", underline: true),
+        ] {
             upserted.upsert(rule)
         }
-        #expect(upserted.appRules == DauSettings(appRules: [AppRule(bundleID: "a"), AppRule(bundleID: "b"),
-                                                            AppRule(bundleID: "a", underline: true)]).appRules)
+        #expect(
+            upserted.appRules
+                == DauSettings(appRules: [
+                    AppRule(bundleID: "a"), AppRule(bundleID: "b"),
+                    AppRule(bundleID: "a", underline: true),
+                ]).appRules)
     }
 
     @Test("50,000 rules build in well under half a second (O(n))")
@@ -42,12 +49,15 @@ struct AppRuleLoadTests {
         var big = DauSettings()
         for chunk in stride(from: 0, to: rules.count, by: 10_000) {
             // Built through the init so the test does not depend on upsert's cost.
-            big = DauSettings(appRules: big.appRules + rules[chunk..<min(chunk + 10_000, rules.count)])
+            big = DauSettings(
+                appRules: big.appRules + rules[chunk..<min(chunk + 10_000, rules.count)])
         }
         let data = try JSONEncoder().encode(big)
         let clock = ContinuousClock()
         var decoded = DauSettings()
-        let elapsed = try clock.measure { decoded = try JSONDecoder().decode(DauSettings.self, from: data) }
+        let elapsed = try clock.measure {
+            decoded = try JSONDecoder().decode(DauSettings.self, from: data)
+        }
         #expect(elapsed < .milliseconds(500))
         #expect(decoded.appRules.count == DauSettings.maxAppRules)
         #expect(decoded.appRules.first?.bundleID == "com.example.app0")
@@ -58,9 +68,11 @@ struct AppRuleLoadTests {
         let json = #"{"appRules":[{"bundleID":"a"},{"nope":1},{"bundleID":""},{"bundleID":"b"}]}"#
         let settings = try JSONDecoder().decode(DauSettings.self, from: Data(json.utf8))
         #expect(settings.appRules.map(\.bundleID) == ["a", "b"])
-        let notArray = try JSONDecoder().decode(DauSettings.self, from: Data(#"{"appRules":{"a":1}}"#.utf8))
+        let notArray = try JSONDecoder().decode(
+            DauSettings.self, from: Data(#"{"appRules":{"a":1}}"#.utf8))
         #expect(notArray.appRules.isEmpty)
-        let null = try JSONDecoder().decode(DauSettings.self, from: Data(#"{"appRules":null}"#.utf8))
+        let null = try JSONDecoder().decode(
+            DauSettings.self, from: Data(#"{"appRules":null}"#.utf8))
         #expect(null.appRules.isEmpty)
     }
 }

@@ -34,8 +34,10 @@ struct ReportDiagnostics: Equatable, Sendable {
     var subsystemPrefix = ""
 
     /// Keeps what happened since `since`, newest first.
-    init(faults: [FaultLogEntry], logState: LogState = .read, crashes: [InputMethodCrash],
-         subsystemPrefix: String, since: Date) {
+    init(
+        faults: [FaultLogEntry], logState: LogState = .read, crashes: [InputMethodCrash],
+        subsystemPrefix: String, since: Date
+    ) {
         self.faults = faults.filter { $0.date >= since }.sorted { $0.date > $1.date }
         self.logState = logState
         self.crashes = crashes.filter { $0.date >= since }.sorted { $0.date > $1.date }
@@ -48,9 +50,11 @@ struct ReportDiagnostics: Equatable, Sendable {
 
     /// Reads the crash reports, then the log, off the main actor. The log read stops after
     /// `timeout` (`logState` `.timedOut`) or when the calling task is cancelled.
-    static func read(now: Date = Date(), timeout: Duration = readTimeout,
-                     reader: FaultLogReader? = .standard(),
-                     crashDirectory: URL = InputMethodCrash.reportsDirectory) async -> ReportDiagnostics {
+    static func read(
+        now: Date = Date(), timeout: Duration = readTimeout,
+        reader: FaultLogReader? = .standard(),
+        crashDirectory: URL = InputMethodCrash.reportsDirectory
+    ) async -> ReportDiagnostics {
         let since = now.addingTimeInterval(-window)
         let crashes = await Task.detached(priority: .userInitiated) {
             InputMethodCrash.recent(in: crashDirectory, since: since)
@@ -59,16 +63,22 @@ struct ReportDiagnostics: Equatable, Sendable {
             guard let reader else { return [] }
             return try reader.faults(since: since, shouldStop: shouldStop)
         }
-        return ReportDiagnostics(faults: faults, logState: state, crashes: crashes,
-                                 subsystemPrefix: reader?.subsystemPrefix ?? "", since: since)
+        return ReportDiagnostics(
+            faults: faults, logState: state, crashes: crashes,
+            subsystemPrefix: reader?.subsystemPrefix ?? "", since: since)
     }
 
     /// Runs `faults` on its own thread: an `OSLogStore` read blocks, for seconds on a busy
     /// log. Returns `.timedOut` once `timeout` passes or the calling task is cancelled,
     /// without waiting for `faults` to notice its `shouldStop`.
-    static func readLog(timeout: Duration,
-                        _ faults: @escaping @Sendable (_ shouldStop: @escaping @Sendable () -> Bool) throws -> [FaultLogEntry])
-        async -> ([FaultLogEntry], LogState) {
+    static func readLog(
+        timeout: Duration,
+        _ faults:
+            @escaping @Sendable (_ shouldStop: @escaping @Sendable () -> Bool) throws ->
+            [FaultLogEntry]
+    )
+        async -> ([FaultLogEntry], LogState)
+    {
         let race = FirstResult<([FaultLogEntry], LogState)>()
         return await withTaskCancellationHandler {
             await withCheckedContinuation { continuation in
@@ -78,7 +88,9 @@ struct ReportDiagnostics: Equatable, Sendable {
                         race.finish((try faults { race.isFinished }, .read))
                     } catch {
                         if !race.isFinished, logOnce.firstTime("report-fault-log-unreadable") {
-                            Logger.app.error("event=report-fault-log-unreadable \(LoggedError.words(error), privacy: .public)")
+                            Logger.app.error(
+                                "event=report-fault-log-unreadable \(LoggedError.words(error), privacy: .public)"
+                            )
                         }
                         race.finish(([], .unreadable))
                     }
@@ -103,30 +115,43 @@ struct ReportDiagnostics: Equatable, Sendable {
     var logSummary: String {
         let merged = logLines.count
         if merged == faults.count {
-            return String(localized: "\(faults.count) lines in the last 7 days",
-                          comment: "Problem report window, under “Dấu’s Error Log”. %lld = error lines in Dấu’s log.")
+            return String(
+                localized: "\(faults.count) lines in the last 7 days",
+                comment:
+                    "Problem report window, under “Dấu’s Error Log”. %lld = error lines in Dấu’s log."
+            )
         }
-        return String(localized: "\(faults.count) lines in the last 7 days, merged into \(merged)",
-                      comment: "Problem report window, under “Dấu’s Error Log”. First %lld = error lines in Dấu’s log, second %lld = lines left once repeated lines are merged.")
+        return String(
+            localized: "\(faults.count) lines in the last 7 days, merged into \(merged)",
+            comment:
+                "Problem report window, under “Dấu’s Error Log”. First %lld = error lines in Dấu’s log, second %lld = lines left once repeated lines are merged."
+        )
     }
 
     /// The newest `sentLineLimit` merged lines, one per line
     /// ("10/12 14:02  input method  event=…  ×3"), then "+N older lines" when there are
     /// more; nil without lines.
-    func logText(timeZone: TimeZone = .current, inputMethodLabel: String = ReportLogLine.inputMethodLabel) -> String? {
+    func logText(
+        timeZone: TimeZone = .current, inputMethodLabel: String = ReportLogLine.inputMethodLabel
+    ) -> String? {
         let lines = logLines
         guard !lines.isEmpty else { return nil }
         let width = max(ReportLogLine.appLabel.count, inputMethodLabel.count)
         let format = Self.formatter("dd/MM HH:mm", timeZone)
         var text = lines.prefix(Self.sentLineLimit).map { line in
             let source = line.sourceLabel(inputMethodLabel: inputMethodLabel)
-            var row = "\(format.string(from: line.newest))  \(source.padding(toLength: width, withPad: " ", startingAt: 0))  \(line.message)"
+            var row =
+                "\(format.string(from: line.newest))  \(source.padding(toLength: width, withPad: " ", startingAt: 0))  \(line.message)"
             if let count = line.countLabel { row += "  \(count)" }
             return row
         }
         if let older = olderLineCount {
-            text.append(String(localized: "+\(older) older lines",
-                               comment: "Problem report window, end of Dấu’s error log. %lld = merged lines left out."))
+            text.append(
+                String(
+                    localized: "+\(older) older lines",
+                    comment:
+                        "Problem report window, end of Dấu’s error log. %lld = merged lines left out."
+                ))
         }
         return text.joined(separator: "\n")
     }
@@ -142,15 +167,24 @@ struct ReportDiagnostics: Equatable, Sendable {
     var logSentence: String? {
         switch logState {
         case .read where faults.isEmpty:
-            String(localized: "Dấu found no errors in the last 7 days.",
-                   comment: "Problem report window, under “Dấu’s Error Log”: the log has no line.")
+            String(
+                localized: "Dấu found no errors in the last 7 days.",
+                comment: "Problem report window, under “Dấu’s Error Log”: the log has no line.")
         case .read: nil
         case .unreadable:
-            String(localized: "This account can’t read the macOS log, so the report goes without the log.",
-                   comment: "Problem report window, under “Dấu’s Error Log”: the log store cannot be opened.")
+            String(
+                localized:
+                    "This account can’t read the macOS log, so the report goes without the log.",
+                comment:
+                    "Problem report window, under “Dấu’s Error Log”: the log store cannot be opened."
+            )
         case .timedOut:
-            String(localized: "Reading the log took too long, so Dấu stopped. The report goes without the log unless you read it again.",
-                   comment: "Problem report window, under “Dấu’s Error Log”: the read stopped after its time limit.")
+            String(
+                localized:
+                    "Reading the log took too long, so Dấu stopped. The report goes without the log unless you read it again.",
+                comment:
+                    "Problem report window, under “Dấu’s Error Log”: the read stopped after its time limit."
+            )
         }
     }
 
@@ -167,18 +201,27 @@ struct ReportDiagnostics: Equatable, Sendable {
         let day = Self.formatter("dd/MM", timeZone).string(from: newest.date)
         let time = Self.formatter("HH:mm", timeZone).string(from: newest.date)
         let when = String(localized: "\(day) at \(time)")
-        let count = crashes.count == 1
-            ? String(localized: "Once, on \(when)",
-                     comment: "Problem report window, under “Input Method Quit Unexpectedly”. %@ = date and time of the only crash in the last 7 days.")
-            : String(localized: "\(crashes.count) times, last on \(when)",
-                     comment: "Problem report window, under “Input Method Quit Unexpectedly”. %lld = crashes in the last 7 days (2 or more), %@ = date and time of the newest.")
+        let count =
+            crashes.count == 1
+            ? String(
+                localized: "Once, on \(when)",
+                comment:
+                    "Problem report window, under “Input Method Quit Unexpectedly”. %@ = date and time of the only crash in the last 7 days."
+            )
+            : String(
+                localized: "\(crashes.count) times, last on \(when)",
+                comment:
+                    "Problem report window, under “Input Method Quit Unexpectedly”. %lld = crashes in the last 7 days (2 or more), %@ = date and time of the newest."
+            )
         return [count, newest.exceptionName].compactMap { $0 }.joined(separator: " · ")
     }
 
     /// The crash row's sentence when there is no crash.
     static var noCrashSentence: String {
-        String(localized: "None in the last 7 days.",
-               comment: "Problem report window, under “Input Method Quit Unexpectedly”: no crash report.")
+        String(
+            localized: "None in the last 7 days.",
+            comment:
+                "Problem report window, under “Input Method Quit Unexpectedly”: no crash report.")
     }
 
     /// The issue's crash field: the newest crash when `sends`, else nil; the sentence when
@@ -211,8 +254,9 @@ struct ReportLogLine: Equatable, Sendable {
 
     static let appLabel = "Dấu"
     static var inputMethodLabel: String {
-        String(localized: "input method",
-               comment: "Problem report window, Dấu’s error log: the line came from the input method.")
+        String(
+            localized: "input method",
+            comment: "Problem report window, Dấu’s error log: the line came from the input method.")
     }
 
     func sourceLabel(inputMethodLabel: String = Self.inputMethodLabel) -> String {
@@ -228,13 +272,15 @@ struct ReportLogLine: Equatable, Sendable {
         var index: [String: Int] = [:]
         for entry in faults {
             let source: Source = entry.subsystem == subsystemPrefix ? .app : .inputMethod
-            let message = withoutPrivateValues(entry.message.split(whereSeparator: \.isNewline).joined(separator: " "))
+            let message = withoutPrivateValues(
+                entry.message.split(whereSeparator: \.isNewline).joined(separator: " "))
             let key = "\(source)\u{0}\(message)"
             if let i = index[key] {
                 lines[i].count += 1
             } else {
                 index[key] = lines.count
-                lines.append(ReportLogLine(newest: entry.date, source: source, message: message, count: 1))
+                lines.append(
+                    ReportLogLine(newest: entry.date, source: source, message: message, count: 1))
             }
         }
         return lines

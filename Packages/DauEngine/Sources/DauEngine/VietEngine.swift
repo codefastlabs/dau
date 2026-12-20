@@ -88,7 +88,9 @@ public struct VietEngine: Sendable {
     /// - Control characters and function-key characters reset without restoring.
     public mutating func handle(_ key: Unicode.Scalar) -> Action {
         let v = key.value
-        if (v < 0x20 && v != 0x09 && v != 0x0A && v != 0x0D) || v == 0x7F || (v >= 0xF700 && v <= 0xF8FF) {
+        if (v < 0x20 && v != 0x09 && v != 0x0A && v != 0x0D) || v == 0x7F
+            || (v >= 0xF700 && v <= 0xF8FF)
+        {
             reset()
             return .passThrough
         }
@@ -146,22 +148,35 @@ public struct VietEngine: Sendable {
         var shown = TextBuffer()
         for scalar in displayed {
             let v = scalar.value
-            if shown.length >= VietEngine.rawCapacity { reset(); return false }
+            if shown.length >= VietEngine.rawCapacity {
+                reset()
+                return false
+            }
             if let mark = Letters.combiningMark(v) {
-                guard w.count > 0 else { reset(); return false }
+                guard w.count > 0 else {
+                    reset()
+                    return false
+                }
                 let last = w.count - 1
                 if mark.tone != Tone.none {
-                    if w.tone != Tone.none || !w.isVowel(last) { reset(); return false }
+                    if w.tone != Tone.none || !w.isVowel(last) {
+                        reset()
+                        return false
+                    }
                     w.tone = mark.tone
                     w.tonePos = last
                 } else {
                     if w.mod[last] != Mod.none || !Letters.modifierMarkFits(v, base: w.base[last]) {
-                        reset(); return false
+                        reset()
+                        return false
                     }
                     // Circumflex and breve share combining class 230 with the tone marks
                     // above, so after one of those they stack the other way and are not
                     // "ấ". The dot below (220) and the horn (216) reorder freely.
-                    if v != 0x031B && w.tonePos == last && w.tone != Tone.dot { reset(); return false }
+                    if v != 0x031B && w.tonePos == last && w.tone != Tone.dot {
+                        reset()
+                        return false
+                    }
                     w.mod[last] = mark.mod
                 }
                 shown.append(v)
@@ -173,7 +188,10 @@ public struct VietEngine: Sendable {
             }
             w.append(base: info.base, mod: info.mod, upper: info.upper)
             if info.tone != Tone.none {
-                if w.tone != Tone.none { reset(); return false }
+                if w.tone != Tone.none {
+                    reset()
+                    return false
+                }
                 w.tone = info.tone
                 w.tonePos = w.count - 1
             }
@@ -197,7 +215,8 @@ public struct VietEngine: Sendable {
         reset()
         guard shown > 0 else { return }
         overflow = true
-        overflowShown = shown < VietEngine.overflowShownLimit ? shown : VietEngine.overflowShownLimit
+        overflowShown =
+            shown < VietEngine.overflowShownLimit ? shown : VietEngine.overflowShownLimit
     }
 
     // MARK: - Letter keys
@@ -221,7 +240,8 @@ public struct VietEngine: Sendable {
         let seeded = seedPending
         seedPending = false
         // Transforms never change a letter's case (D34).
-        let isTransformKey = options.inputMethod == .vni
+        let isTransformKey =
+            options.inputMethod == .vni
             ? (v < 0x80 && isDigit(info.base))
             : (v < 0x80 && !isDigit(info.base))
 
@@ -266,7 +286,7 @@ public struct VietEngine: Sendable {
                 w.append(base: Ch.u, mod: Mod.hook, upper: info.upper, origin: Origin.loneW)
                 if isValid(w, mode) {
                     if restoreLength >= VietEngine.rawCapacity { return startOverflow(v) }
-                    w.placeTone(modern: modern) // "gìw" → "giừ"
+                    w.placeTone(modern: modern)  // "gìw" → "giừ"
                     word = w
                     appendRestoreKey(v)
                     return commit(typed: v)
@@ -325,7 +345,8 @@ public struct VietEngine: Sendable {
             return .applied
         case Ch.a, Ch.e, Ch.o: return hatKey(&w, key)
         case Ch.w:
-            return hookKey(&w, mode: mode, onA: true, onOU: true, loneU: options.inputMethod == .telex)
+            return hookKey(
+                &w, mode: mode, onA: true, onOU: true, loneU: options.inputMethod == .telex)
         case Ch.d: return dKey(&w)
         default: return .none
         }
@@ -421,7 +442,8 @@ public struct VietEngine: Sendable {
     @inline(__always)
     static func putHat(_ w: inout Word, at i: Int) {
         if w.base[i] == Ch.o && w.mod[i] == Mod.hook && i >= 1 && w.base[i - 1] == Ch.u
-            && w.mod[i - 1] == Mod.hook {
+            && w.mod[i - 1] == Mod.hook
+        {
             // Not "ưo": a lone-w ư must not become a u the user never typed.
             w.mod[i - 1] = Mod.none
             w.origin[i - 1] = Origin.typed
@@ -567,7 +589,9 @@ public struct VietEngine: Sendable {
                 }
             }
         }
-        if !expandedWord && !Spelling.check(word, .full, allowZFWJ: allowZFWJ) && options.autoRestore {
+        if !expandedWord && !Spelling.check(word, .full, allowZFWJ: allowZFWJ)
+            && options.autoRestore
+        {
             output = restoreText
         }
         return output
@@ -588,14 +612,17 @@ public struct VietEngine: Sendable {
     /// or not that changes the text shown.
     public var wordEndRestores: Bool {
         guard options.autoRestore, !overflow, word.count > 0,
-              !Spelling.check(word, .full, allowZFWJ: options.advanced == .allowZFWJ) else { return false }
+            !Spelling.check(word, .full, allowZFWJ: options.advanced == .allowZFWJ)
+        else { return false }
         return wordEndText == restoreText
     }
 
     /// The double key whose baseline the word end drops (`lettersThroughDroppedDouble`)
     /// and the word as that key left it.
     public var droppedDouble: (key: Unicode.Scalar, shown: [Unicode.Scalar])? {
-        guard lettersThroughDroppedDouble != nil, let key = Unicode.Scalar(rawDoubleKey) else { return nil }
+        guard lettersThroughDroppedDouble != nil, let key = Unicode.Scalar(rawDoubleKey) else {
+            return nil
+        }
         return (key, (0..<min(rawDoubleLength, raw.length)).map { raw[$0] })
     }
 
@@ -623,7 +650,9 @@ public struct VietEngine: Sendable {
     /// or resetting.
     public static func endsWord(_ key: Unicode.Scalar) -> Bool {
         let v = key.value
-        if (v < 0x20 && v != 0x09 && v != 0x0A && v != 0x0D) || v == 0x7F || (v >= 0xF700 && v <= 0xF8FF) {
+        if (v < 0x20 && v != 0x09 && v != 0x0A && v != 0x0D) || v == 0x7F
+            || (v >= 0xF700 && v <= 0xF8FF)
+        {
             return false
         }
         return Letters.decompose(v) == nil
@@ -691,7 +720,8 @@ public struct VietEngine: Sendable {
         case .consonantShortcuts:
             // D21: while typing, f/j at the start and g/h/k at the end count as the
             // consonants they stand for.
-            return Spelling.check(w.expandedShortcuts(vni: options.inputMethod == .vni).word, mode, allowZFWJ: false)
+            return Spelling.check(
+                w.expandedShortcuts(vni: options.inputMethod == .vni).word, mode, allowZFWJ: false)
         case .allowZFWJ:
             return Spelling.check(w, mode, allowZFWJ: true)
         case .off:
@@ -704,7 +734,8 @@ public struct VietEngine: Sendable {
         var i = 0
         while i < w.count {
             let tone = i == w.tonePos ? w.tone : Tone.none
-            out.append(Letters.scalar(base: w.base[i], mod: w.mod[i], tone: tone, upper: w.upper[i] == 1))
+            out.append(
+                Letters.scalar(base: w.base[i], mod: w.mod[i], tone: tone, upper: w.upper[i] == 1))
             i += 1
         }
         return out

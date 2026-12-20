@@ -182,11 +182,14 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
     /// Interval of the stored-entry poll in `enable()`.
     private let enablePollInterval: Duration = .milliseconds(250)
 
-    init(files: InputMethodFiles, owner: OwnerCopyCheck, sources: TextInputSources, processes: InputMethodProcesses,
-         settings: SystemSettingsControl, caches: InputSourceCaches,
-         deleteSharedData: @escaping @MainActor () -> Bool,
-         openInputSources: @escaping @MainActor () -> Void = { SystemSettings.openInputSources() },
-         pause: @escaping @MainActor (Duration) async -> Void = { try? await Task.sleep(for: $0) }) {
+    init(
+        files: InputMethodFiles, owner: OwnerCopyCheck, sources: TextInputSources,
+        processes: InputMethodProcesses,
+        settings: SystemSettingsControl, caches: InputSourceCaches,
+        deleteSharedData: @escaping @MainActor () -> Bool,
+        openInputSources: @escaping @MainActor () -> Void = { SystemSettings.openInputSources() },
+        pause: @escaping @MainActor (Duration) async -> Void = { try? await Task.sleep(for: $0) }
+    ) {
         self.files = files
         self.owner = owner
         self.sources = sources
@@ -200,13 +203,14 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
 
     /// The installer on the real system.
     static func standard() -> SystemInputMethodInstaller {
-        SystemInputMethodInstaller(files: InputMethodBundleFiles.standard(),
-                                   owner: ApplicationsOwnerCopy.standard(),
-                                   sources: SystemTextInputSources(),
-                                   processes: SystemInputMethodProcesses(),
-                                   settings: SystemSettingsProcess(),
-                                   caches: UserInputSourceCaches.standard(),
-                                   deleteSharedData: SharedData.delete)
+        SystemInputMethodInstaller(
+            files: InputMethodBundleFiles.standard(),
+            owner: ApplicationsOwnerCopy.standard(),
+            sources: SystemTextInputSources(),
+            processes: SystemInputMethodProcesses(),
+            settings: SystemSettingsProcess(),
+            caches: UserInputSourceCaches.standard(),
+            deleteSharedData: SharedData.delete)
     }
 
     func status() -> InputMethodStatus {
@@ -234,7 +238,9 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
         let stop = await stopInputMethod(embedded.bundleID)
         let status = sources.register(files.installedURL)
         installLogger.notice("event=register status=\(status)")
-        guard status == noErr else { throw InputMethodInstallerError.failed("TISRegisterInputSource \(status)") }
+        guard status == noErr else {
+            throw InputMethodInstallerError.failed("TISRegisterInputSource \(status)")
+        }
         if let launch = await startReplacement(after: stop, bundleID: embedded.bundleID) {
             installLogger.notice("event=install-launch result=\(launch.word, privacy: .public)")
         }
@@ -249,12 +255,14 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
             installLogger.error("event=enable-refused reason=bad-signature")
             return .needsReinstall
         }
-        let bundleID = embedded.bundleID, mode = embedded.vietnameseModeID
+        let bundleID = embedded.bundleID
+        let mode = embedded.vietnameseModeID
 
         // Right before registering, which rebuilds the caches (`InputSourceCaches`): an app may
         // rebuild one in between (`refreshStaleCaches`).
         let cleared = caches.clearAll()
-        installLogger.notice("event=enable-caches-cleared removed=\(cleared.removed) failed=\(cleared.failed)")
+        installLogger.notice(
+            "event=enable-caches-cleared removed=\(cleared.removed) failed=\(cleared.failed)")
 
         // Registering makes TIS list a bundle installed in this session (D37).
         let registered = sources.register(files.installedURL)
@@ -331,7 +339,9 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
         let stop = await stopInputMethod(embedded.bundleID)
         let status = sources.register(files.installedURL)
         let launch = await startReplacement(after: stop, bundleID: embedded.bundleID)
-        installLogger.notice("event=reconcile-replaced from=\(installed.version ?? "?", privacy: .public) to=\(embedded.version ?? "?", privacy: .public) register=\(status) launch=\(launch?.word ?? "none", privacy: .public)")
+        installLogger.notice(
+            "event=reconcile-replaced from=\(installed.version ?? "?", privacy: .public) to=\(embedded.version ?? "?", privacy: .public) register=\(status) launch=\(launch?.word ?? "none", privacy: .public)"
+        )
         return .replaced
     }
 
@@ -363,7 +373,8 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
         // A bundle gone before the user removed Dấu leaves an entry nobody can remove (D16).
         let stored = sources.storedEnabledIDs(bundleID: bundleID)
         guard stored.isEmpty else {
-            installLogger.error("event=uninstall-still-stored ids=\(stored.sorted(), privacy: .public)")
+            installLogger.error(
+                "event=uninstall-still-stored ids=\(stored.sorted(), privacy: .public)")
             throw InputMethodInstallerError.stillListed
         }
         var report = UninstallReport()
@@ -379,13 +390,16 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
         // Otherwise System Settings' "+" list keeps a nameless row until a logout (D37;
         // docs/internal/research/InputMethodInstall.md section 5.1).
         let cache = settings.clearKeyboardCache()
-        installLogger.notice("event=uninstall-cache-cleared removed=\(cache.removed) failed=\(cache.failed)")
+        installLogger.notice(
+            "event=uninstall-cache-cleared removed=\(cache.removed) failed=\(cache.failed)")
 
         if deleteSettings {
             report.dataDeleted = deleteSharedData()
         }
         report.stillEnabled = !sources.storedEnabledIDs(bundleID: bundleID).isEmpty
-        installLogger.notice("event=uninstalled stillEnabled=\(report.stillEnabled) dataDeleted=\(report.dataDeleted)")
+        installLogger.notice(
+            "event=uninstalled stillEnabled=\(report.stillEnabled) dataDeleted=\(report.dataDeleted)"
+        )
         return report
     }
 
@@ -408,7 +422,9 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
         let url = files.installedURL
         let marker = url.deletingLastPathComponent().lastPathComponent + "/" + url.lastPathComponent
         let pass = caches.removeCaches(notMentioning: marker)
-        installLogger.notice("event=enable-caches-checked checked=\(pass.checked) stale=\(pass.stale) removed=\(pass.removed) failed=\(pass.failed)")
+        installLogger.notice(
+            "event=enable-caches-checked checked=\(pass.checked) stale=\(pass.stale) removed=\(pass.removed) failed=\(pass.failed)"
+        )
         guard pass.stale > 0 else { return }
         let status = sources.register(url)
         installLogger.notice("event=enable-register-again status=\(status)")
@@ -464,7 +480,9 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
     /// Starts the replaced input method when a process of the old one was stopped; nil when
     /// nothing was started. Otherwise macOS starts it at the next key, and the keys typed
     /// meanwhile reach the app raw (docs/internal/research/IMKCapabilities.md section 4.5).
-    private func startReplacement(after stop: InputMethodStop, bundleID: String) async -> InputMethodLaunch? {
+    private func startReplacement(after stop: InputMethodStop, bundleID: String) async
+        -> InputMethodLaunch?
+    {
         guard stop == .stopped else { return nil }
         let launch = await processes.launch(bundleURL: files.installedURL, bundleID: bundleID)
         if case .failed(let code) = launch {
@@ -482,10 +500,14 @@ struct InputMethodBundleFiles: InputMethodFiles {
     let directory: URL
     var verifySignature: (URL) -> Bool = CodeSignature.isDauInputMethod
     var codeHashes: (URL) -> CodeHashes? = CodeSignature.codeHashes
-    var trash: (URL) throws -> Void = { try FileManager.default.trashItem(at: $0, resultingItemURL: nil) }
+    var trash: (URL) throws -> Void = {
+        try FileManager.default.trashItem(at: $0, resultingItemURL: nil)
+    }
 
-    nonisolated static let standardEmbeddedURL = Bundle.main.bundleURL.appendingPathComponent("Contents/Library/Input Methods/DauInputMethod.app")
-    nonisolated static let standardDirectory = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Input Methods")
+    nonisolated static let standardEmbeddedURL = Bundle.main.bundleURL.appendingPathComponent(
+        "Contents/Library/Input Methods/DauInputMethod.app")
+    nonisolated static let standardDirectory = FileManager.default.homeDirectoryForCurrentUser
+        .appendingPathComponent("Library/Input Methods")
 
     static func standard() -> InputMethodBundleFiles {
         InputMethodBundleFiles(embeddedURL: standardEmbeddedURL, directory: standardDirectory)
@@ -507,20 +529,26 @@ struct InputMethodBundleFiles: InputMethodFiles {
     }
     var installedIsGenuine: Bool { !isInstalled || verifySignature(installedURL) }
     var installedMatchesEmbedded: Bool {
-        guard let installed = codeHashes(installedURL), let embedded = codeHashes(embeddedURL) else { return false }
+        guard let installed = codeHashes(installedURL), let embedded = codeHashes(embeddedURL)
+        else { return false }
         return CodeSignature.sameCode(installed, embedded)
     }
 
     nonisolated static func info(at url: URL) -> InputMethodBundleInfo? {
         let plist = url.appendingPathComponent("Contents/Info.plist")
         guard let data = try? Data(contentsOf: plist),
-              let dict = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
-              let bundleID = dict["CFBundleIdentifier"] as? String, !bundleID.isEmpty else { return nil }
-        let modes = (dict["ComponentInputModeDict"] as? [String: Any])?["tsInputModeListKey"] as? [String: Any]
-        return InputMethodBundleInfo(bundleID: bundleID,
-                                     version: dict["CFBundleVersion"] as? String,
-                                     shortVersion: dict["CFBundleShortVersionString"] as? String,
-                                     modeIDs: modes.map { $0.keys.sorted() } ?? [])
+            let dict = try? PropertyListSerialization.propertyList(from: data, format: nil)
+                as? [String: Any],
+            let bundleID = dict["CFBundleIdentifier"] as? String, !bundleID.isEmpty
+        else { return nil }
+        let modes =
+            (dict["ComponentInputModeDict"] as? [String: Any])?["tsInputModeListKey"]
+            as? [String: Any]
+        return InputMethodBundleInfo(
+            bundleID: bundleID,
+            version: dict["CFBundleVersion"] as? String,
+            shortVersion: dict["CFBundleShortVersionString"] as? String,
+            modeIDs: modes.map { $0.keys.sorted() } ?? [])
     }
 
     func installEmbedded() throws {
@@ -544,10 +572,13 @@ struct InputMethodBundleFiles: InputMethodFiles {
             // Nothing to swap with: no folder made, nothing staged.
             guard isInstalled else { return false }
         } else {
-            try logged("install-folder-failed") { try fm.createDirectory(at: directory, withIntermediateDirectories: true) }
+            try logged("install-folder-failed") {
+                try fm.createDirectory(at: directory, withIntermediateDirectories: true)
+            }
         }
         // Hidden, no ".app": Text Input Sources does not pick up the staging copy.
-        let staging = directory.appendingPathComponent(".DauInputMethod-staging-\(UUID().uuidString)")
+        let staging = directory.appendingPathComponent(
+            ".DauInputMethod-staging-\(UUID().uuidString)")
         defer { removeStaging(staging) }
         try logged("install-copy-failed") { try fm.copyItem(at: embeddedURL, to: staging) }
         Quarantine.clear(staging)
@@ -578,7 +609,8 @@ struct InputMethodBundleFiles: InputMethodFiles {
         do {
             try step()
         } catch {
-            installLogger.error("event=\(event, privacy: .public) \(LoggedError.words(error), privacy: .public)")
+            installLogger.error(
+                "event=\(event, privacy: .public) \(LoggedError.words(error), privacy: .public)")
             throw error
         }
     }
@@ -591,7 +623,8 @@ struct InputMethodBundleFiles: InputMethodFiles {
         do {
             try fm.removeItem(at: staging)
         } catch {
-            installLogger.error("event=install-staging-left \(LoggedError.words(error), privacy: .public)")
+            installLogger.error(
+                "event=install-staging-left \(LoggedError.words(error), privacy: .public)")
         }
     }
 
@@ -606,10 +639,13 @@ enum Quarantine {
 
     /// Removes the attribute from `url` and everything inside it.
     static func clear(_ url: URL) {
-        var failed = 0, lastErrno: Int32 = 0
+        var failed = 0
+        var lastErrno: Int32 = 0
         func remove(_ item: URL) {
             // ENOATTR: the item had no quarantine to clear.
-            guard removexattr(item.path, attribute, XATTR_NOFOLLOW) != 0, errno != ENOATTR else { return }
+            guard removexattr(item.path, attribute, XATTR_NOFOLLOW) != 0, errno != ENOATTR else {
+                return
+            }
             failed += 1
             lastErrno = errno
         }
@@ -636,7 +672,9 @@ enum CodeSignature {
     /// both lack a Team ID.
     static func isDauInputMethod(_ url: URL) -> Bool {
         guard let host = hostTeamID(),
-              let identifier = InputMethodBundleFiles.info(at: InputMethodBundleFiles.standardEmbeddedURL)?.bundleID else {
+            let identifier = InputMethodBundleFiles.info(
+                at: InputMethodBundleFiles.standardEmbeddedURL)?.bundleID
+        else {
             if logOnce.firstTime("signature-no-host-identity") {
                 installLogger.fault("event=signature-no-host-identity")
             }
@@ -648,9 +686,12 @@ enum CodeSignature {
     /// The code requirement text; nil when a value is empty or cannot be quoted safely.
     static func requirementText(identifier: String, teamID: String) -> String? {
         let allowed = Set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-_")
-        func quotable(_ value: String) -> Bool { !value.isEmpty && value.allSatisfy(allowed.contains) }
+        func quotable(_ value: String) -> Bool {
+            !value.isEmpty && value.allSatisfy(allowed.contains)
+        }
         guard quotable(identifier), quotable(teamID) else { return nil }
-        return "anchor apple generic and identifier \"\(identifier)\" and certificate leaf[subject.OU] = \"\(teamID)\""
+        return
+            "anchor apple generic and identifier \"\(identifier)\" and certificate leaf[subject.OU] = \"\(teamID)\""
     }
 
     /// Whether the bundle at `url` is signed with get-task-allow, i.e. a Debug build (D8);
@@ -659,8 +700,9 @@ enum CodeSignature {
         var code: SecStaticCode?
         var raw: CFDictionary?
         guard SecStaticCodeCreateWithPath(url as CFURL, [], &code) == errSecSuccess, let code,
-              SecCodeCopySigningInformation(code, SecCSFlags(rawValue: kSecCSSigningInformation), &raw) == errSecSuccess,
-              let info = raw as? [String: Any], info[kSecCodeInfoIdentifier as String] != nil
+            SecCodeCopySigningInformation(
+                code, SecCSFlags(rawValue: kSecCSSigningInformation), &raw) == errSecSuccess,
+            let info = raw as? [String: Any], info[kSecCodeInfoIdentifier as String] != nil
         else { return nil }
         let entitlements = info[kSecCodeInfoEntitlementsDict as String] as? [String: Any]
         return entitlements?["com.apple.security.get-task-allow"] as? Bool == true
@@ -671,13 +713,16 @@ enum CodeSignature {
         var code: SecStaticCode?
         var requirement: SecRequirement?
         guard let text else {
-            if logOnce.firstTime("signature-no-requirement") { installLogger.fault("event=signature-no-requirement") }
+            if logOnce.firstTime("signature-no-requirement") {
+                installLogger.fault("event=signature-no-requirement")
+            }
             return false
         }
         let requirementStatus = SecRequirementCreateWithString(text as CFString, [], &requirement)
         guard requirementStatus == errSecSuccess, let requirement else {
             if logOnce.firstTime("signature-requirement-failed") {
-                installLogger.fault("event=signature-requirement-failed status=\(requirementStatus)")
+                installLogger.fault(
+                    "event=signature-requirement-failed status=\(requirementStatus)")
             }
             return false
         }
@@ -688,11 +733,15 @@ enum CodeSignature {
             }
             return false
         }
-        let flags = SecCSFlags(rawValue: SecCSFlags.RawValue(kSecCSCheckAllArchitectures | kSecCSCheckNestedCode | kSecCSStrictValidate))
+        let flags = SecCSFlags(
+            rawValue: SecCSFlags.RawValue(
+                kSecCSCheckAllArchitectures | kSecCSCheckNestedCode | kSecCSStrictValidate))
         let status = SecStaticCodeCheckValidity(code, flags, requirement)
         if status != errSecSuccess {
             let theirs = teamID(of: code)
-            installLogger.error("event=signature-invalid status=\(status) theirs=\(theirs ?? "-", privacy: .public)")
+            installLogger.error(
+                "event=signature-invalid status=\(status) theirs=\(theirs ?? "-", privacy: .public)"
+            )
         }
         return status == errSecSuccess
     }
@@ -708,13 +757,20 @@ enum CodeSignature {
         for slice in slices {
             // Both the type and the subtype: a file may hold two slices of one type
             // (arm64 and arm64e).
-            let attributes = [kSecCodeAttributeArchitecture: NSNumber(value: slice.cpuType),
-                              kSecCodeAttributeSubarchitecture: NSNumber(value: slice.cpuSubtype)] as CFDictionary
+            let attributes =
+                [
+                    kSecCodeAttributeArchitecture: NSNumber(value: slice.cpuType),
+                    kSecCodeAttributeSubarchitecture: NSNumber(value: slice.cpuSubtype),
+                ] as CFDictionary
             var code: SecStaticCode?
             var info: CFDictionary?
-            guard SecStaticCodeCreateWithPathAndAttributes(url as CFURL, [], attributes, &code) == errSecSuccess, let code,
-                  SecCodeCopySigningInformation(code, [], &info) == errSecSuccess,
-                  let hash = (info as? [String: Any])?[kSecCodeInfoUnique as String] as? Data, !hash.isEmpty else {
+            guard
+                SecStaticCodeCreateWithPathAndAttributes(url as CFURL, [], attributes, &code)
+                    == errSecSuccess, let code,
+                SecCodeCopySigningInformation(code, [], &info) == errSecSuccess,
+                let hash = (info as? [String: Any])?[kSecCodeInfoUnique as String] as? Data,
+                !hash.isEmpty
+            else {
                 logUnreadableHashes(step: "signing")
                 return nil
             }
@@ -737,8 +793,12 @@ enum CodeSignature {
 
     private static func teamID(of code: SecStaticCode) -> String? {
         var info: CFDictionary?
-        guard SecCodeCopySigningInformation(code, SecCSFlags(rawValue: SecCSFlags.RawValue(kSecCSSigningInformation)), &info) == errSecSuccess,
-              let dict = info as? [String: Any] else { return nil }
+        guard
+            SecCodeCopySigningInformation(
+                code, SecCSFlags(rawValue: SecCSFlags.RawValue(kSecCSSigningInformation)), &info)
+                == errSecSuccess,
+            let dict = info as? [String: Any]
+        else { return nil }
         return dict[kSecCodeInfoTeamIdentifier as String] as? String
     }
 
@@ -746,7 +806,8 @@ enum CodeSignature {
         var me: SecCode?
         var staticMe: SecStaticCode?
         guard SecCodeCopySelf([], &me) == errSecSuccess, let me,
-              SecCodeCopyStaticCode(me, [], &staticMe) == errSecSuccess, let staticMe else { return nil }
+            SecCodeCopyStaticCode(me, [], &staticMe) == errSecSuccess, let staticMe
+        else { return nil }
         return teamID(of: staticMe)
     }
 }
@@ -763,9 +824,12 @@ enum MachOSlices {
     static func read(bundle url: URL) -> [Slice]? {
         let plist = url.appendingPathComponent("Contents/Info.plist")
         guard let data = try? Data(contentsOf: plist),
-              let dict = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
-              let name = dict["CFBundleExecutable"] as? String, !name.isEmpty else { return nil }
-        return read(executable: url.appendingPathComponent("Contents/MacOS").appendingPathComponent(name))
+            let dict = try? PropertyListSerialization.propertyList(from: data, format: nil)
+                as? [String: Any],
+            let name = dict["CFBundleExecutable"] as? String, !name.isEmpty
+        else { return nil }
+        return read(
+            executable: url.appendingPathComponent("Contents/MacOS").appendingPathComponent(name))
     }
 
     static func read(executable url: URL) -> [Slice]? {
@@ -793,12 +857,15 @@ enum MachOSlices {
             var slices: [Slice] = []
             for index in 0..<Int(count) {
                 guard let type = word(8 + index * entrySize, bigEndian: true),
-                      let subtype = word(12 + index * entrySize, bigEndian: true) else { return nil }
-                slices.append(Slice(cpuType: Int32(bitPattern: type), cpuSubtype: Int32(bitPattern: subtype)))
+                    let subtype = word(12 + index * entrySize, bigEndian: true)
+                else { return nil }
+                slices.append(
+                    Slice(cpuType: Int32(bitPattern: type), cpuSubtype: Int32(bitPattern: subtype)))
             }
             return slices
-        case 0xCFFA_EDFE, 0xCEFA_EDFE:   // MH_MAGIC_64, MH_MAGIC as stored little-endian
-            guard let type = word(4, bigEndian: false), let subtype = word(8, bigEndian: false) else { return nil }
+        case 0xCFFA_EDFE, 0xCEFA_EDFE:  // MH_MAGIC_64, MH_MAGIC as stored little-endian
+            guard let type = word(4, bigEndian: false), let subtype = word(8, bigEndian: false)
+            else { return nil }
             return [Slice(cpuType: Int32(bitPattern: type), cpuSubtype: Int32(bitPattern: subtype))]
         default:
             return nil
@@ -821,14 +888,16 @@ struct ApplicationsOwnerCopy: OwnerCopyCheck {
     /// /Applications, then Applications in the real home folder (the app is not sandboxed).
     nonisolated static let standardDirectories = [
         URL(fileURLWithPath: "/Applications", isDirectory: true),
-        FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Applications", isDirectory: true),
+        FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(
+            "Applications", isDirectory: true),
     ]
 
     static func standard() -> ApplicationsOwnerCopy {
-        ApplicationsOwnerCopy(bundleID: Bundle.main.bundleIdentifier ?? "",
-                              directories: standardDirectories,
-                              // Every architecture, read from the bundle on disk.
-                              runningHashes: { CodeSignature.codeHashes(of: Bundle.main.bundleURL) })
+        ApplicationsOwnerCopy(
+            bundleID: Bundle.main.bundleIdentifier ?? "",
+            directories: standardDirectories,
+            // Every architecture, read from the bundle on disk.
+            runningHashes: { CodeSignature.codeHashes(of: Bundle.main.bundleURL) })
     }
 
     /// The bundles with `bundleID` directly inside the first directory that has one, sorted
@@ -839,17 +908,23 @@ struct ApplicationsOwnerCopy: OwnerCopyCheck {
         for (index, directory) in directories.enumerated() {
             let items: [URL]
             do {
-                items = try fm.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.isSymbolicLinkKey])
+                items = try fm.contentsOfDirectory(
+                    at: directory, includingPropertiesForKeys: [.isSymbolicLinkKey])
             } catch {
-                if !LoggedError.isMissingFile(error), logOnce.firstTime("applications-unlisted-\(index)") {
-                    installLogger.error("event=applications-unlisted index=\(index) \(LoggedError.words(error), privacy: .public)")
+                if !LoggedError.isMissingFile(error),
+                    logOnce.firstTime("applications-unlisted-\(index)")
+                {
+                    installLogger.error(
+                        "event=applications-unlisted index=\(index) \(LoggedError.words(error), privacy: .public)"
+                    )
                 }
                 continue
             }
             let found = items.filter { item in
                 // The bundle itself, not a link to one elsewhere.
                 item.pathExtension == "app"
-                    && (try? item.resourceValues(forKeys: [.isSymbolicLinkKey]))?.isSymbolicLink != true
+                    && (try? item.resourceValues(forKeys: [.isSymbolicLinkKey]))?.isSymbolicLink
+                        != true
                     && InputMethodBundleFiles.info(at: item)?.bundleID == bundleID
             }.sorted { $0.lastPathComponent < $1.lastPathComponent }
             if !found.isEmpty { return found }
@@ -872,7 +947,8 @@ enum SharedData {
     @MainActor
     static func delete() -> Bool {
         guard let suite = SettingsStore.appGroupIdentifier(),
-              let store = SettingsStore.appGroup() else {
+            let store = SettingsStore.appGroup()
+        else {
             installLogger.fault("event=shared-data-no-app-group")
             return false
         }
@@ -893,7 +969,8 @@ final class SystemTextInputSources: TextInputSources {
     }
 
     func sources(bundleID: String, includeDisabled: Bool) -> [InputSourceEntry] {
-        list([kTISPropertyBundleID as String: bundleID], includeDisabled: includeDisabled).map(Self.entry)
+        list([kTISPropertyBundleID as String: bundleID], includeDisabled: includeDisabled).map(
+            Self.entry)
     }
 
     func enable(_ id: String) -> OSStatus {
@@ -913,14 +990,19 @@ final class SystemTextInputSources: TextInputSources {
     nonisolated static func readStoredEnabledIDs(bundleID: String) -> Set<String> {
         let domain = "com.apple.inputsources" as CFString
         CFPreferencesAppSynchronize(domain)
-        guard let entries = CFPreferencesCopyAppValue("AppleEnabledThirdPartyInputSources" as CFString, domain)
-                as? [[String: Any]] else { return [] }
-        return Set(entries.filter { $0["Bundle ID"] as? String == bundleID }
-                          .map { $0["Input Mode"] as? String ?? bundleID })
+        guard
+            let entries = CFPreferencesCopyAppValue(
+                "AppleEnabledThirdPartyInputSources" as CFString, domain)
+                as? [[String: Any]]
+        else { return [] }
+        return Set(
+            entries.filter { $0["Bundle ID"] as? String == bundleID }
+                .map { $0["Input Mode"] as? String ?? bundleID })
     }
 
     private func list(_ filter: [String: Any], includeDisabled: Bool) -> [TISInputSource] {
-        TISCreateInputSourceList(filter as CFDictionary, includeDisabled)?.takeRetainedValue() as? [TISInputSource] ?? []
+        TISCreateInputSourceList(filter as CFDictionary, includeDisabled)?.takeRetainedValue()
+            as? [TISInputSource] ?? []
     }
 
     private func source(_ id: String) -> TISInputSource? {
@@ -929,16 +1011,20 @@ final class SystemTextInputSources: TextInputSources {
 
     private static func entry(_ source: TISInputSource) -> InputSourceEntry {
         func string(_ key: CFString) -> String? {
-            TISGetInputSourceProperty(source, key).map { Unmanaged<CFString>.fromOpaque($0).takeUnretainedValue() as String }
+            TISGetInputSourceProperty(source, key).map {
+                Unmanaged<CFString>.fromOpaque($0).takeUnretainedValue() as String
+            }
         }
         let id = string(kTISPropertyInputSourceID) ?? ""
         // A keyboard layout is named as the menu bar names it (`LayoutNames`); TIS's name
         // follows this process's language (Vietnamese), not the system's.
-        let name = LayoutNames.system().displayName(sourceID: id, fallback: string(kTISPropertyLocalizedName) ?? "")
-        return InputSourceEntry(id: id,
-                                bundleID: string(kTISPropertyBundleID),
-                                isMode: string(kTISPropertyInputSourceType) == (kTISTypeKeyboardInputMode as String),
-                                name: name)
+        let name = LayoutNames.system().displayName(
+            sourceID: id, fallback: string(kTISPropertyLocalizedName) ?? "")
+        return InputSourceEntry(
+            id: id,
+            bundleID: string(kTISPropertyBundleID),
+            isMode: string(kTISPropertyInputSourceType) == (kTISTypeKeyboardInputMode as String),
+            name: name)
     }
 }
 
@@ -947,7 +1033,9 @@ final class SystemTextInputSources: TextInputSources {
 @MainActor
 final class SystemInputMethodProcesses: InputMethodProcesses {
     func isRunning(bundleID: String) -> Bool {
-        NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).contains { !$0.isTerminated }
+        NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).contains {
+            !$0.isTerminated
+        }
     }
 
     func requestQuit(bundleID: String) {
@@ -984,13 +1072,17 @@ final class SystemInputMethodProcesses: InputMethodProcesses {
         var observation: NSKeyValueObservation?
         let launch = await withCheckedContinuation { continuation in
             answer.wait(with: continuation)
-            observation = NSWorkspace.shared.observe(\.runningApplications, options: [.initial]) { workspace, _ in
-                if workspace.runningApplications.contains(where: { $0.bundleIdentifier == bundleID }) {
+            observation = NSWorkspace.shared.observe(\.runningApplications, options: [.initial]) {
+                workspace, _ in
+                if workspace.runningApplications.contains(where: { $0.bundleIdentifier == bundleID }
+                ) {
                     answer.give(.started)
                 }
             }
             open.terminationHandler = { finished in
-                if finished.terminationStatus != 0 { answer.give(.failed(code: Int(finished.terminationStatus))) }
+                if finished.terminationStatus != 0 {
+                    answer.give(.failed(code: Int(finished.terminationStatus)))
+                }
             }
             do {
                 try open.run()
@@ -1004,14 +1096,17 @@ final class SystemInputMethodProcesses: InputMethodProcesses {
         }
         observation?.invalidate()
         let waited = requested.duration(to: .now).components
-        installLogger.notice("event=launch-answer result=\(launch.word, privacy: .public) ms=\(waited.seconds * 1000 + waited.attoseconds / 1_000_000_000_000_000)")
+        installLogger.notice(
+            "event=launch-answer result=\(launch.word, privacy: .public) ms=\(waited.seconds * 1000 + waited.attoseconds / 1_000_000_000_000_000)"
+        )
         return launch
     }
 }
 
 /// Resumes one continuation with whichever answer comes first; later answers are dropped.
 private final class FirstAnswer<Value: Sendable>: Sendable {
-    private let continuation = OSAllocatedUnfairLock<CheckedContinuation<Value, Never>?>(initialState: nil)
+    private let continuation = OSAllocatedUnfairLock<CheckedContinuation<Value, Never>?>(
+        initialState: nil)
 
     func wait(with continuation: CheckedContinuation<Value, Never>) {
         self.continuation.withLock { $0 = continuation }
@@ -1033,7 +1128,9 @@ final class SystemSettingsProcess: SystemSettingsControl {
     static let bundleID = "com.apple.systempreferences"
 
     var isRunning: Bool {
-        NSRunningApplication.runningApplications(withBundleIdentifier: Self.bundleID).contains { !$0.isTerminated }
+        NSRunningApplication.runningApplications(withBundleIdentifier: Self.bundleID).contains {
+            !$0.isTerminated
+        }
     }
 
     func terminate() {
@@ -1054,17 +1151,21 @@ final class SystemSettingsProcess: SystemSettingsControl {
         } catch {
             // No folder: System Settings has not cached its Keyboard pane.
             guard !LoggedError.isMissingFile(error) else { return (0, 0) }
-            installLogger.error("event=settings-cache-unlisted \(LoggedError.words(error), privacy: .public)")
+            installLogger.error(
+                "event=settings-cache-unlisted \(LoggedError.words(error), privacy: .public)")
             return (0, 1)
         }
-        var removed = 0, failed = 0
+        var removed = 0
+        var failed = 0
         for name in names where name.hasPrefix("com.apple.IntlDataCache.le") {
             do {
                 try fm.removeItem(at: folder.appendingPathComponent(name))
                 removed += 1
             } catch {
                 failed += 1
-                installLogger.error("event=cache-remove-failed name=\(name, privacy: .public) \(LoggedError.words(error), privacy: .public)")
+                installLogger.error(
+                    "event=cache-remove-failed name=\(name, privacy: .public) \(LoggedError.words(error), privacy: .public)"
+                )
             }
         }
         return (removed, failed)
@@ -1094,7 +1195,8 @@ struct UserInputSourceCaches: InputSourceCaches {
     nonisolated static func userCacheFolder() -> URL? {
         var buffer = [CChar](repeating: 0, count: Int(PATH_MAX) + 1)
         guard confstr(_CS_DARWIN_USER_CACHE_DIR, &buffer, buffer.count) > 0 else { return nil }
-        let path = String(decoding: buffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
+        let path = String(
+            decoding: buffer.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
         return URL(fileURLWithPath: path, isDirectory: true)
     }
 
@@ -1119,7 +1221,9 @@ struct UserInputSourceCaches: InputSourceCaches {
                 data = try Data(contentsOf: index, options: .mappedIfSafe)
             } catch {
                 counts.failed += 1
-                installLogger.error("event=cache-read-failed folder=\(folder.lastPathComponent, privacy: .private) code=\((error as NSError).code)")
+                installLogger.error(
+                    "event=cache-read-failed folder=\(folder.lastPathComponent, privacy: .private) code=\((error as NSError).code)"
+                )
                 continue
             }
             counts.checked += 1
@@ -1138,12 +1242,14 @@ struct UserInputSourceCaches: InputSourceCaches {
             return []
         }
         do {
-            return try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey])
-                .filter {
-                    let values = try? $0.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
-                    return values?.isDirectory == true && values?.isSymbolicLink != true
-                }
-                .sorted { $0.lastPathComponent < $1.lastPathComponent }
+            return try FileManager.default.contentsOfDirectory(
+                at: root, includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey]
+            )
+            .filter {
+                let values = try? $0.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
+                return values?.isDirectory == true && values?.isSymbolicLink != true
+            }
+            .sorted { $0.lastPathComponent < $1.lastPathComponent }
         } catch {
             installLogger.error("event=cache-root-unlisted code=\((error as NSError).code)")
             return []
@@ -1157,11 +1263,13 @@ struct UserInputSourceCaches: InputSourceCaches {
         let names: [String]
         do {
             names = try fm.contentsOfDirectory(atPath: folder.path)
-        } catch where Self.isClosedToDau(error) {
+        } catch  where Self.isClosedToDau(error) {
             return
         } catch {
             counts.failed += 1
-            installLogger.error("event=cache-folder-unlisted folder=\(folder.lastPathComponent, privacy: .private) code=\((error as NSError).code)")
+            installLogger.error(
+                "event=cache-folder-unlisted folder=\(folder.lastPathComponent, privacy: .private) code=\((error as NSError).code)"
+            )
             return
         }
         for name in names where name.hasPrefix(Self.prefix) {
@@ -1170,7 +1278,9 @@ struct UserInputSourceCaches: InputSourceCaches {
                 counts.removed += 1
             } catch {
                 counts.failed += 1
-                installLogger.error("event=cache-remove-failed folder=\(folder.lastPathComponent, privacy: .private) name=\(name, privacy: .public) code=\((error as NSError).code)")
+                installLogger.error(
+                    "event=cache-remove-failed folder=\(folder.lastPathComponent, privacy: .private) name=\(name, privacy: .public) code=\((error as NSError).code)"
+                )
             }
         }
     }

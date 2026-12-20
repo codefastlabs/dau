@@ -1,6 +1,7 @@
 import Foundation
-@testable import DauInputMethodCore
 import Testing
+
+@testable import DauInputMethodCore
 
 @Suite("Input source change notifications (D4, any process can post them)")
 struct InputSourceChangeTests {

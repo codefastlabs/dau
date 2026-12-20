@@ -107,7 +107,9 @@ enum Reference {
     static let sidebarSearchY: CGFloat = 62
     static let sidebarSearchHeight: CGFloat = 28
     static var sidebarSearchFrame: CGRect {
-        CGRect(x: sidebarInset, y: sidebarSearchY, width: sidebarWidth - 2 * sidebarInset, height: sidebarSearchHeight)
+        CGRect(
+            x: sidebarInset, y: sidebarSearchY, width: sidebarWidth - 2 * sidebarInset,
+            height: sidebarSearchHeight)
     }
     static let sidebarRowHeight: CGFloat = 32
     /// First row's y (below the search field). Deliberate, as the search field: 100, System
@@ -115,8 +117,9 @@ enum Reference {
     static let sidebarFirstRowY: CGFloat = 100
     /// Selection cell of row `i`: x 10, as wide as the column minus both insets.
     static func sidebarRowFrame(_ i: Int) -> CGRect {
-        CGRect(x: sidebarInset, y: sidebarFirstRowY + sidebarRowHeight * CGFloat(i),
-               width: sidebarWidth - 2 * sidebarInset, height: sidebarRowHeight)
+        CGRect(
+            x: sidebarInset, y: sidebarFirstRowY + sidebarRowHeight * CGFloat(i),
+            width: sidebarWidth - 2 * sidebarInset, height: sidebarRowHeight)
     }
     /// Probe: the selected row's background is sampled in a square of this side, this far
     /// left of the selection cell's right edge (clear of the label), at the row's middle
@@ -187,10 +190,14 @@ enum Reference {
     /// Capture check (h) (Mockup: "ReportWindow"): the problem report window's fixed width.
     static let reportWindowWidth: CGFloat = 640
     /// Capture check (h): the states `--capture-report` writes (`DebugCapture.reportStates`).
-    static let reportStates = ["default", "loading", "timeout", "empty", "unreadable", "long", "toolong", "discard",
-                               "opened"]
+    static let reportStates = [
+        "default", "loading", "timeout", "empty", "unreadable", "long", "toolong", "discard",
+        "opened",
+    ]
     /// Capture check (h): the bottom bar's line in each state that has one (`ReportView.BarStatus`).
-    static let reportStatus = ["loading": "reading", "long": "long", "toolong": "toolong", "opened": "opened"]
+    static let reportStatus = [
+        "loading": "reading", "long": "long", "toolong": "toolong", "opened": "opened",
+    ]
     /// Capture check (i) (Mockup: "SettingsAbout"): the version line of the release-build
     /// capture, on its sample values (`DebugCapture.releaseVersionSample`, D25).
     static let releaseVersionSample = "Dấu 0.1.0 (6520)"

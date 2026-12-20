@@ -8,7 +8,7 @@ let package = Package(
     name: "DauEngine",
     platforms: [.macOS(.v14)],
     products: [
-        .library(name: "DauEngine", targets: ["DauEngine"]),
+        .library(name: "DauEngine", targets: ["DauEngine"])
     ],
     targets: [
         .target(name: "DauEngine"),

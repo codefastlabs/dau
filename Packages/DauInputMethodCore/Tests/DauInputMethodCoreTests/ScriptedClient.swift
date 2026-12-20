@@ -1,4 +1,5 @@
 import Foundation
+
 @testable import DauInputMethodCore
 
 /// Records the calls in-place mode makes and answers each at once with what the test
@@ -18,11 +19,15 @@ final class ScriptedClient: InPlaceClient {
     func text(in range: NSRange) -> String? {
         reads += 1
         let before = units(answer.before)
-        guard range.location + range.length == answer.location + selected, range.length <= before.count else { return nil }
+        guard range.location + range.length == answer.location + selected,
+            range.length <= before.count
+        else { return nil }
         return String(decoding: before.suffix(range.length), as: UTF16.self)
     }
 
-    func insertText(_ text: String, replacementRange: NSRange) { inserts.append((text, replacementRange)) }
+    func insertText(_ text: String, replacementRange: NSRange) {
+        inserts.append((text, replacementRange))
+    }
     func pause(_ seconds: TimeInterval) { waitClock += seconds }
     private(set) var waitClock: TimeInterval = 0
 }

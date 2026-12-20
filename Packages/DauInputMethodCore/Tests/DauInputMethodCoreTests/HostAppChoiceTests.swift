@@ -1,12 +1,14 @@
 import Foundation
-@testable import DauInputMethodCore
 import Testing
+
+@testable import DauInputMethodCore
 
 @Suite("HostApp choice among copies")
 struct HostAppChoiceTests {
     @Test("an Applications folder wins over build folders")
     func preferApplications() {
-        let build = URL(fileURLWithPath: "/Users/someone/dau/build/DerivedData/Build/Products/Debug/Dau.app")
+        let build = URL(
+            fileURLWithPath: "/Users/someone/dau/build/DerivedData/Build/Products/Debug/Dau.app")
         let installed = URL(fileURLWithPath: "/Applications/Dau.app")
         #expect(HostApp.preferred([build, installed]) == installed)
         #expect(HostApp.preferred([build]) == build)

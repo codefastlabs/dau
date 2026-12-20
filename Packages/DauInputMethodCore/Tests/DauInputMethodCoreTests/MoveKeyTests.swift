@@ -1,8 +1,9 @@
-import Foundation
 import DauEngine
 import DauShared
-@testable import DauInputMethodCore
+import Foundation
 import Testing
+
+@testable import DauInputMethodCore
 
 /// Answers `selectedRange` from a list, one answer per call, the last one kept: what the
 /// app shows while it still holds a key and once it has applied it. The text before an
@@ -15,16 +16,20 @@ final class QueuedClient: InPlaceClient {
 
     func selectedRange() -> NSRange {
         selections += 1
-        return answers.count > 1 ? answers.removeFirst() : answers.first ?? NSRange(location: NSNotFound, length: 0)
+        return answers.count > 1
+            ? answers.removeFirst() : answers.first ?? NSRange(location: NSNotFound, length: 0)
     }
 
     func text(in range: NSRange) -> String? {
         let units = Array(text.utf16)
         guard range.location >= 0, range.location + range.length <= units.count else { return nil }
-        return String(decoding: units[range.location..<(range.location + range.length)], as: UTF16.self)
+        return String(
+            decoding: units[range.location..<(range.location + range.length)], as: UTF16.self)
     }
 
-    func insertText(_ text: String, replacementRange: NSRange) { inserts.append((text, replacementRange)) }
+    func insertText(_ text: String, replacementRange: NSRange) {
+        inserts.append((text, replacementRange))
+    }
     func pause(_ seconds: TimeInterval) { waitClock += seconds }
     private(set) var waitClock: TimeInterval = 0
 }
@@ -75,12 +80,15 @@ final class KeyQueueClient: InPlaceClient {
     func text(in range: NSRange) -> String? {
         let units = Array((stale ? before?.text ?? text : text).utf16)
         guard range.location >= 0, range.location + range.length <= units.count else { return nil }
-        return String(decoding: units[range.location..<(range.location + range.length)], as: UTF16.self)
+        return String(
+            decoding: units[range.location..<(range.location + range.length)], as: UTF16.self)
     }
 
     func insertText(_ string: String, replacementRange: NSRange) {
         apply(queued.count)
-        let range = replacementRange.location == NSNotFound ? NSRange(location: cursor, length: 0) : replacementRange
+        let range =
+            replacementRange.location == NSNotFound
+            ? NSRange(location: cursor, length: 0) : replacementRange
         let ns = NSMutableString(string: text)
         ns.replaceCharacters(in: range, with: string)
         text = ns as String
@@ -122,22 +130,31 @@ struct MoveKeyTests {
 
     @Test("arrows, Home, End and the page keys move the caret, with any modifier")
     func routes() {
-        #expect(KeyRouter.route(keyCode: 0x7B, modifiers: [.shift, .option, .function, .numericPad],
-                                characters: "\u{F702}") == .move)
-        #expect(KeyRouter.route(keyCode: 0x7C, modifiers: [.command, .function, .numericPad],
-                                characters: "\u{F703}") == .move)
-        #expect(KeyRouter.route(keyCode: 0x73, modifiers: .function, characters: "\u{F729}") == .move)
-        #expect(KeyRouter.route(keyCode: 0x79, modifiers: .function, characters: "\u{F72D}") == .move)
+        #expect(
+            KeyRouter.route(
+                keyCode: 0x7B, modifiers: [.shift, .option, .function, .numericPad],
+                characters: "\u{F702}") == .move)
+        #expect(
+            KeyRouter.route(
+                keyCode: 0x7C, modifiers: [.command, .function, .numericPad],
+                characters: "\u{F703}") == .move)
+        #expect(
+            KeyRouter.route(keyCode: 0x73, modifiers: .function, characters: "\u{F729}") == .move)
+        #expect(
+            KeyRouter.route(keyCode: 0x79, modifiers: .function, characters: "\u{F72D}") == .move)
         #expect(KeyRouter.route(keyCode: 0x35, modifiers: [], characters: "\u{1B}") == .ignore)
-        #expect(KeyRouter.route(keyCode: 0x75, modifiers: .function, characters: "\u{F728}") == .ignore)
+        #expect(
+            KeyRouter.route(keyCode: 0x75, modifiers: .function, characters: "\u{F728}") == .ignore)
     }
 
     @Test("Xem ⇧⌥← X: the X waits until the page shows the selection, then overtypes it")
     func waitsForSelection() {
         var s = Session.typedXem()
         s.key(.move)
-        s.client.answers = [NSRange(location: 3, length: 0), NSRange(location: 3, length: 0),
-                            NSRange(location: 0, length: 3)]
+        s.client.answers = [
+            NSRange(location: 3, length: 0), NSRange(location: 3, length: 0),
+            NSRange(location: 0, length: 3),
+        ]
         s.type("X")
         #expect(s.last.kind == .overtype)
         #expect(s.last.consumed == false)
@@ -146,7 +163,9 @@ struct MoveKeyTests {
         #expect(s.client.inserts.map(\.text) == ["X", "e", "m"])
     }
 
-    @Test("an arrow that left the caret where it was: the key waits the whole limit once, then goes on")
+    @Test(
+        "an arrow that left the caret where it was: the key waits the whole limit once, then goes on"
+    )
     func arrowThatDidNotMove() {
         var s = Session.typedXem()
         s.key(.move)
@@ -160,7 +179,9 @@ struct MoveKeyTests {
         #expect(s.last.backspaceWait == nil)
     }
 
-    @Test("a wait for a ⌫ that ran out with the same answer at every ask: no key waits on that client until the next activation")
+    @Test(
+        "a wait for a ⌫ that ran out with the same answer at every ask: no key waits on that client until the next activation"
+    )
     func answersStillWhileWaiting() {
         var s = Session.typedXem()
         s.client.answers = [NSRange(location: 3, length: 0)]
@@ -244,8 +265,10 @@ struct MoveKeyTests {
     }
 
     /// "Tooi yeeu Ha Nooij←←←←f" (regression case `arrow-edit`) on `client`, keys 80 ms apart.
-    static func arrowEdit(_ client: KeyQueueClient, arrows: [KeyRoute] = Array(repeating: .step(-1), count: 4),
-                          then keys: String = "f") -> InPlaceComposer.Outcome {
+    static func arrowEdit(
+        _ client: KeyQueueClient, arrows: [KeyRoute] = Array(repeating: .step(-1), count: 4),
+        then keys: String = "f"
+    ) -> InPlaceComposer.Outcome {
         var engine = VietEngine(options: DauSettings.defaults.engineOptions)
         var composer = InPlaceComposer()
         var now: TimeInterval = 0
@@ -254,7 +277,9 @@ struct MoveKeyTests {
             now += 0.08
             last = composer.handle(route, time: now, engine: &engine, client: client)
             if case .character(let c) = route, !last.consumed {
-                client.insertText(String(Character(c)), replacementRange: NSRange(location: NSNotFound, length: 0))
+                client.insertText(
+                    String(Character(c)), replacementRange: NSRange(location: NSNotFound, length: 0)
+                )
             }
         }
         for c in "Tooi yeeu Ha Nooij".unicodeScalars { key(.character(c)) }
@@ -266,8 +291,9 @@ struct MoveKeyTests {
         return last
     }
 
-    @Test("Ha Nooij ←←←← f on a busy WebKit page: the f waits for the whole run, whatever part of it the first answer shows",
-          arguments: 0...4)
+    @Test(
+        "Ha Nooij ←←←← f on a busy WebKit page: the f waits for the whole run, whatever part of it the first answer shows",
+        arguments: 0...4)
     func arrowRunInKeyQueue(firstApplied: Int) {
         let client = KeyQueueClient()
         client.firstApplied = firstApplied
@@ -281,19 +307,25 @@ struct MoveKeyTests {
         }
     }
 
-    @Test("an answer that never moves while the input method waits (Chrome's cache): one wait within the limit, then the answer stands as without waiting")
+    @Test(
+        "an answer that never moves while the input method waits (Chrome's cache): one wait within the limit, then the answer stands as without waiting"
+    )
     func arrowRunStaleCache() {
         let client = KeyQueueClient()
         client.stale = true
         let outcome = Self.arrowEdit(client)
         let wait = outcome.backspaceWait
         #expect(wait?.applied == false)
-        #expect((wait?.waited ?? 1) < InPlaceComposer.backspaceWaitLimit + InPlaceComposer.backspaceWaitStep)
+        #expect(
+            (wait?.waited ?? 1) < InPlaceComposer.backspaceWaitLimit
+                + InPlaceComposer.backspaceWaitStep)
         // The D20 read took the answer before the run, as with no wait.
         #expect(client.text == "Tôi yêu Ha Nồi")
     }
 
-    @Test("a run of ← whose answer never moves teaches nothing (N3 \"Chỉ chờ khi có ích\"): the next move still waits")
+    @Test(
+        "a run of ← whose answer never moves teaches nothing (N3 \"Chỉ chờ khi có ích\"): the next move still waits"
+    )
     func stillAfterStepRunTeachesNothing() {
         var s = Session.typedXem()
         s.key(.step(-1))
@@ -342,7 +374,9 @@ struct MoveKeyTests {
         #expect(s.last.backspaceWait?.asks == 1)
     }
 
-    @Test("a run of ← past the start of the text: the key waits the whole limit once, takes the last answer, and later runs still wait")
+    @Test(
+        "a run of ← past the start of the text: the key waits the whole limit once, takes the last answer, and later runs still wait"
+    )
     func stepRunPastStart() {
         var s = Session.typedXem()
         for _ in 0..<4 { s.key(.step(-1)) }

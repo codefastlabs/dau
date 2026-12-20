@@ -6,7 +6,8 @@ import os
 /// or a reopen, as `LaunchPolicy` decides.
 @MainActor
 final class InputMethodAppDelegate: NSObject, NSApplicationDelegate {
-    private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "DauInputMethod", category: "launch")
+    private let logger = Logger(
+        subsystem: Bundle.main.bundleIdentifier ?? "DauInputMethod", category: "launch")
     /// `ProcessInfo.systemUptime` at `applicationDidFinishLaunching`.
     private var launchedAt: TimeInterval?
     private var clientActivated = false
@@ -15,7 +16,8 @@ final class InputMethodAppDelegate: NSObject, NSApplicationDelegate {
     override init() {
         super.init()
         activationObserver = NotificationCenter.default.addObserver(
-            forName: .dauClientActivated, object: nil, queue: .main) { [weak self] _ in
+            forName: .dauClientActivated, object: nil, queue: .main
+        ) { [weak self] _ in
             MainActor.assumeIsolated { self?.clientActivated = true }
         }
     }
@@ -25,11 +27,15 @@ final class InputMethodAppDelegate: NSObject, NSApplicationDelegate {
         let ownPID = ProcessInfo.processInfo.processIdentifier
         let event = Self.currentLaunchEvent()
         let origin = LaunchPolicy.origin(of: event, ownPID: ownPID)
-        logger.notice("event=launch origin=\(origin.rawValue, privacy: .public) oapp=\(event.eventID == LaunchEvent.openApplication, privacy: .public) sender=\(event.senderKind(ownPID: ownPID), privacy: .public)")
+        logger.notice(
+            "event=launch origin=\(origin.rawValue, privacy: .public) oapp=\(event.eventID == LaunchEvent.openApplication, privacy: .public) sender=\(event.senderKind(ownPID: ownPID), privacy: .public)"
+        )
         guard origin == .user else { return }
         HostApp.open(logger: logger) { [weak self] _ in
             guard let self else { return }
-            if LaunchPolicy.quitsAfterOpeningHostApp(origin: origin, clientActivated: self.clientActivated) {
+            if LaunchPolicy.quitsAfterOpeningHostApp(
+                origin: origin, clientActivated: self.clientActivated)
+            {
                 self.logger.notice("event=user-launch-quit")
                 exit(0)
             }
@@ -37,7 +43,9 @@ final class InputMethodAppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool)
+        -> Bool
+    {
         let since = launchedAt.map { ProcessInfo.processInfo.systemUptime - $0 }
         if LaunchPolicy.opensHostAppOnReopen(secondsSinceLaunch: since) {
             logger.notice("event=reopen action=open-host-app")

@@ -1,37 +1,54 @@
-import Testing
 import DauEngine
+import Testing
 
 /// The `Action` contract and NFC output (D3).
 @Suite("Output: Action and NFC")
 struct OutputTests {
     @Test func plainLettersGoInUnchanged() {
         var engine = VietEngine()
-        do { let result = engine.handle("c"); #expect(result == .passThrough) }
-        do { let result = engine.handle("a"); #expect(result == .passThrough) }
-        #expect(engine.handle(" ") == .passThrough)   // "ca" is valid: nothing to do
+        do {
+            let result = engine.handle("c")
+            #expect(result == .passThrough)
+        }
+        do {
+            let result = engine.handle("a")
+            #expect(result == .passThrough)
+        }
+        #expect(engine.handle(" ") == .passThrough)  // "ca" is valid: nothing to do
     }
 
     /// Only the changed tail is replaced, and an unchanged prefix is never resent.
     @Test func replacementIsMinimal() {
         var engine = VietEngine()
-        do { let result = engine.handle("t"); #expect(result == .passThrough) }
-        do { let result = engine.handle("o"); #expect(result == .passThrough) }
-        do { let result = engine.handle("a"); #expect(result == .passThrough) }
-        guard case .replace(let deleteCount, let insert) = engine.handle("s") else {
-            Issue.record("expected replace"); return
+        do {
+            let result = engine.handle("t")
+            #expect(result == .passThrough)
         }
-        #expect(deleteCount == 1)                   // "toa" → "toá"
+        do {
+            let result = engine.handle("o")
+            #expect(result == .passThrough)
+        }
+        do {
+            let result = engine.handle("a")
+            #expect(result == .passThrough)
+        }
+        guard case .replace(let deleteCount, let insert) = engine.handle("s") else {
+            Issue.record("expected replace")
+            return
+        }
+        #expect(deleteCount == 1)  // "toa" → "toá"
         #expect(insert.map(\.value) == scalars("á"))
-        #expect(engine.handle("n") == .passThrough) // "toán": the tone does not move
+        #expect(engine.handle("n") == .passThrough)  // "toán": the tone does not move
     }
 
     @Test func toneKeyReplacesOnlyTheVowel() {
         var engine = VietEngine()
         for k in "nguoiw".unicodeScalars { _ = engine.handle(k) }
         guard case .replace(let deleteCount, let insert) = engine.handle("f") else {
-            Issue.record("expected replace"); return
+            Issue.record("expected replace")
+            return
         }
-        #expect(deleteCount == 2)                   // "ngươi" → "người"
+        #expect(deleteCount == 2)  // "ngươi" → "người"
         #expect(insert.map(\.value) == scalars("ời"))
     }
 
@@ -39,9 +56,10 @@ struct OutputTests {
         var engine = VietEngine()
         for k in "traw".unicodeScalars { _ = engine.handle(k) }
         guard case .replace(let deleteCount, let insert) = engine.handle(" ") else {
-            Issue.record("expected replace"); return
+            Issue.record("expected replace")
+            return
         }
-        #expect(deleteCount == 1)                   // "tră" → "traw "
+        #expect(deleteCount == 1)  // "tră" → "traw "
         #expect(insert.map(\.value) == scalars("aw "))
         #expect(!engine.isComposing)
     }
@@ -63,15 +81,16 @@ struct OutputTests {
         var engine = VietEngine()
         for k in "Sunrise".unicodeScalars { _ = engine.handle(k) }
         guard case .replace(_, let insert) = engine.endWord() else {
-            Issue.record("expected replace"); return
+            Issue.record("expected replace")
+            return
         }
-        #expect(insert.description == "unrise")   // "Sủnise" → "Sunrise"
+        #expect(insert.description == "unrise")  // "Sủnise" → "Sunrise"
     }
 
     @Test func controlAndFunctionKeysReset() {
         var engine = VietEngine()
         _ = engine.handle("a")
-        #expect(engine.handle("\u{1B}") == .passThrough)   // Esc
+        #expect(engine.handle("\u{1B}") == .passThrough)  // Esc
         #expect(!engine.isComposing)
         _ = engine.handle("a")
         #expect(engine.handle("\u{F702}") == .passThrough)  // NSLeftArrowFunctionKey
@@ -87,7 +106,8 @@ struct OutputTests {
             ("uw", "u\u{031B}"), ("y", "y"),
         ]
         let tones: [(key: String, mark: String)] = [
-            ("", ""), ("s", "\u{0301}"), ("f", "\u{0300}"), ("r", "\u{0309}"), ("x", "\u{0303}"), ("j", "\u{0323}"),
+            ("", ""), ("s", "\u{0301}"), ("f", "\u{0300}"), ("r", "\u{0309}"), ("x", "\u{0303}"),
+            ("j", "\u{0323}"),
         ]
         for v in vowels {
             for t in tones {

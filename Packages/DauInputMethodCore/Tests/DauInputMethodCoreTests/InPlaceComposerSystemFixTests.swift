@@ -1,7 +1,8 @@
-import Foundation
 import DauShared
-@testable import DauInputMethodCore
+import Foundation
 import Testing
+
+@testable import DauInputMethodCore
 
 extension InPlaceSession {
     /// A mouse click, as `DauInputController` reports it: reset (D4), then the event time.
@@ -21,19 +22,25 @@ extension InPlaceSession {
 /// the word after the Space (`FakeDocument.autocorrect`).
 @Suite("InPlaceComposer: D20, a word the system just changed")
 struct InPlaceComposerSystemFixTests {
-    private static func session(_ text: String = "", _ edit: (inout DauSettings) -> Void = { _ in }) -> InPlaceSession {
+    private static func session(_ text: String = "", _ edit: (inout DauSettings) -> Void = { _ in })
+        -> InPlaceSession
+    {
         var settings = DauSettings.defaults
         edit(&settings)
         return InPlaceSession(text, settings: settings)
     }
 
-    @Test("the system's word is kept when it is what the key makes of Dấu's word", arguments: [
-        ("Tôi ", "hoc ", "học", "j", "Tôi học"),      // 1
-        ("", "chep ", "chép", "s", "chép"),           // 2
-        ("", "hoc ", "Học", "j", "Học"),              // 3: ignoring case
-        ("", "cat ", "cát", "s", "cát"),              // 9
-    ])
-    func kept(_ start: String, _ keys: String, _ corrected: String, _ key: String, _ expected: String) {
+    @Test(
+        "the system's word is kept when it is what the key makes of Dấu's word",
+        arguments: [
+            ("Tôi ", "hoc ", "học", "j", "Tôi học"),  // 1
+            ("", "chep ", "chép", "s", "chép"),  // 2
+            ("", "hoc ", "Học", "j", "Học"),  // 3: ignoring case
+            ("", "cat ", "cát", "s", "cát"),  // 9
+        ])
+    func kept(
+        _ start: String, _ keys: String, _ corrected: String, _ key: String, _ expected: String
+    ) {
         var s = Self.session(start)
         s.type(keys)
         s.doc.autocorrect(to: corrected)
@@ -44,8 +51,14 @@ struct InPlaceComposerSystemFixTests {
         #expect(s.kinds.last == .seedKept)
         #expect(s.consumed.last == true)
         // N3: the D20 read only; nothing sent.
-        #expect(s.calls(since: before) == [.selectedRange, .read(NSRange(location: s.doc.cursor - min(s.doc.cursor, 16),
-                                                                              length: min(s.doc.cursor, 16)))])
+        #expect(
+            s.calls(since: before) == [
+                .selectedRange,
+                .read(
+                    NSRange(
+                        location: s.doc.cursor - min(s.doc.cursor, 16),
+                        length: min(s.doc.cursor, 16))),
+            ])
         #expect(s.overCalls == 0)
     }
 
@@ -72,7 +85,9 @@ struct InPlaceComposerSystemFixTests {
         #expect(s.doc.text == "Tôi hoà ")
     }
 
-    @Test("⌫ in a kept word the app shows decomposed: the word is forgotten, the next mark key reads it again (D18, D20)")
+    @Test(
+        "⌫ in a kept word the app shows decomposed: the word is forgotten, the next mark key reads it again (D18, D20)"
+    )
     func backspaceInDecomposedKeptWord() {
         var s = Self.session()
         s.type("hoc ")
@@ -119,14 +134,16 @@ struct InPlaceComposerSystemFixTests {
         #expect(s.kinds.last == .seed)
     }
 
-    @Test("6: ⌫ that deletes the double key's letter ends the exclusion — carr⌫r → cả is remembered")
+    @Test(
+        "6: ⌫ that deletes the double key's letter ends the exclusion — carr⌫r → cả is remembered")
     func doubleKeyLetterDeleted() {
         var s = Self.session()
         s.type("carr⌫r ")
         #expect(s.doc.text == "cả ")
-        #expect(s.composer.produced == InPlaceComposer.ProducedWord(word: Array("cả".unicodeScalars)))
+        #expect(
+            s.composer.produced == InPlaceComposer.ProducedWord(word: Array("cả".unicodeScalars)))
         var t = Self.session()
-        t.type("carrs⌫ ")   // "car": the double key's letter is still shown
+        t.type("carrs⌫ ")  // "car": the double key's letter is still shown
         #expect(t.doc.text == "car ")
         #expect(t.composer.produced == nil)
     }
@@ -144,8 +161,10 @@ struct InPlaceComposerSystemFixTests {
         #expect(s.kinds.last == .seed)
         #expect(s.doc.text != "xoòng")
         // Control: without the exclusion the comparison would hold.
-        #expect(InPlaceComposer.isSystemFix(Array("xoòng".unicodeScalars), of: Array("xoong".unicodeScalars),
-                                            key: "f", options: DauSettings.defaults.engineOptions))
+        #expect(
+            InPlaceComposer.isSystemFix(
+                Array("xoòng".unicodeScalars), of: Array("xoong".unicodeScalars),
+                key: "f", options: DauSettings.defaults.engineOptions))
     }
 
     @Test("a word D4 restored is not remembered — hocf␣ → hocf")
@@ -178,7 +197,9 @@ struct InPlaceComposerSystemFixTests {
         #expect(s.kinds.last == .seed)
     }
 
-    @Test("8: a click or an arrow before ⌫ forgets the word — hocj as today", arguments: [true, false])
+    @Test(
+        "8: a click or an arrow before ⌫ forgets the word — hocj as today",
+        arguments: [true, false])
     func forgottenAfterReset(_ click: Bool) {
         var s = Self.session()
         s.type("hoc ")

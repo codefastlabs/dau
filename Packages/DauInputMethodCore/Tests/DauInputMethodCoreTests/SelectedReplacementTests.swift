@@ -1,6 +1,7 @@
 import Foundation
-@testable import DauInputMethodCore
 import Testing
+
+@testable import DauInputMethodCore
 
 /// Blink applies a replacement by selecting its range, inserting, then restoring the caret,
 /// and reports the selection after each step (`InputMethodController::ReplaceTextAndKeepSelection`,

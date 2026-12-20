@@ -30,7 +30,8 @@ enum SystemUIName: String, CaseIterable, Sendable {
         case .trash: "Trash"
         case .vietnamese: "Vietnamese"
         case .allowDialogTitle: "Allow “%1$@” to enable “%2$@”?"
-        case .allowDialogBody: "The developer of the input source will be able to access anything you type with this input source. This could include sensitive information such as your credit card number or home address."
+        case .allowDialogBody:
+            "The developer of the input source will be able to access anything you type with this input source. This could include sensitive information such as your credit card number or home address."
         // The "en" value of the mode name in Apps/DauInputMethod/Resources/InfoPlist.xcstrings.
         case .dauInputSource: "Dấu – Vietnamese"
         }
@@ -39,7 +40,8 @@ enum SystemUIName: String, CaseIterable, Sendable {
 
 /// Where a name is in the system's own strings (read only).
 enum SystemUITable: String, CaseIterable, Sendable {
-    case systemSettings, systemSettingsInfo, keyboardSettings, generalSettings, loginWindow, folderNames, finderNames
+    case systemSettings, systemSettingsInfo, keyboardSettings, generalSettings, loginWindow,
+        folderNames, finderNames
     /// The input method's `InfoPlist.strings`, per language (key: the input mode ID).
     case dauInputMethod
 }
@@ -64,7 +66,9 @@ struct SystemUINames: Sendable {
         case .systemSettings: (.systemSettingsInfo, "CFBundleDisplayName")
         case .general, .keyboard: (.systemSettings, nil)
         case .loginItemsAndExtensions: (.generalSettings, nil)
-        case .inputSources, .edit, .add, .done, .allow, .dontAllow, .allowDialogTitle, .allowDialogBody: (.keyboardSettings, nil)
+        case .inputSources, .edit, .add, .done, .allow, .dontAllow, .allowDialogTitle,
+            .allowDialogBody:
+            (.keyboardSettings, nil)
         case .logOut: (.loginWindow, nil)
         case .applications: (.folderNames, nil)
         case .trash: (.finderNames, nil)
@@ -79,11 +83,16 @@ struct SystemUINames: Sendable {
         if name == .vietnamese {
             for language in languages {
                 if let primary = Self.candidates(language).last,
-                   let value = languageName("vi", primary), !value.isEmpty { return value }
+                    let value = languageName("vi", primary), !value.isEmpty
+                {
+                    return value
+                }
             }
             return name.english
         }
-        guard let (tableID, fixedKey) = Self.location(of: name), let table = tables[tableID] else { return name.english }
+        guard let (tableID, fixedKey) = Self.location(of: name), let table = tables[tableID] else {
+            return name.english
+        }
         let key = fixedKey ?? Self.key(forEnglish: name.english, in: table)
         guard let key else { return name.english }
         for language in languages {
@@ -139,17 +148,34 @@ struct SystemUINames: Sendable {
     private static let extensions = "/System/Library/ExtensionKit/Extensions/"
 
     static func tableURLs() -> [SystemUITable: URL] {
-        [.systemSettings: URL(fileURLWithPath: "/System/Applications/System Settings.app/Contents/Resources/Localizable.loctable"),
-         .systemSettingsInfo: URL(fileURLWithPath: "/System/Applications/System Settings.app/Contents/Resources/InfoPlist.loctable"),
-         .keyboardSettings: URL(fileURLWithPath: extensions + "KeyboardSettings.appex/Contents/Resources/Localizable.loctable"),
-         .generalSettings: URL(fileURLWithPath: extensions + "GeneralSettings.appex/Contents/Resources/Localizable.loctable"),
-         .loginWindow: URL(fileURLWithPath: "/System/Library/CoreServices/loginwindow.app/Contents/Resources/loginwindow.loctable")]
+        [
+            .systemSettings: URL(
+                fileURLWithPath:
+                    "/System/Applications/System Settings.app/Contents/Resources/Localizable.loctable"
+            ),
+            .systemSettingsInfo: URL(
+                fileURLWithPath:
+                    "/System/Applications/System Settings.app/Contents/Resources/InfoPlist.loctable"
+            ),
+            .keyboardSettings: URL(
+                fileURLWithPath: extensions
+                    + "KeyboardSettings.appex/Contents/Resources/Localizable.loctable"),
+            .generalSettings: URL(
+                fileURLWithPath: extensions
+                    + "GeneralSettings.appex/Contents/Resources/Localizable.loctable"),
+            .loginWindow: URL(
+                fileURLWithPath:
+                    "/System/Library/CoreServices/loginwindow.app/Contents/Resources/loginwindow.loctable"
+            ),
+        ]
     }
 
-    static let folderNamesDirectory = URL(fileURLWithPath: "/System/Library/CoreServices/SystemFolderLocalizations")
+    static let folderNamesDirectory = URL(
+        fileURLWithPath: "/System/Library/CoreServices/SystemFolderLocalizations")
 
     /// Finder's own strings, where "Trash" is keyed by its English name.
-    static let finderResources = URL(fileURLWithPath: "/System/Library/CoreServices/Finder.app/Contents/Resources")
+    static let finderResources = URL(
+        fileURLWithPath: "/System/Library/CoreServices/Finder.app/Contents/Resources")
 
     /// Reads every table; one that cannot be read is left out (its names come out in English).
     static func loadTables() -> [SystemUITable: Table] {
@@ -160,32 +186,42 @@ struct SystemUINames: Sendable {
         // SystemFolderLocalizations: one `.strings` per language, keyed by the English name.
         var folders: Table = [:]
         let fm = FileManager.default
-        for entry in (try? fm.contentsOfDirectory(atPath: folderNamesDirectory.path)) ?? [] where entry.hasSuffix(".lproj") {
+        for entry in (try? fm.contentsOfDirectory(atPath: folderNamesDirectory.path)) ?? []
+        where entry.hasSuffix(".lproj") {
             let language = String(entry.dropLast(".lproj".count))
-            let file = folderNamesDirectory.appendingPathComponent(entry).appendingPathComponent("SystemFolderLocalizations.strings")
+            let file = folderNamesDirectory.appendingPathComponent(entry).appendingPathComponent(
+                "SystemFolderLocalizations.strings")
             if let data = try? Data(contentsOf: file),
-               let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: String] {
+                let plist = try? PropertyListSerialization.propertyList(from: data, format: nil)
+                    as? [String: String]
+            {
                 folders[language] = plist
             }
         }
         result[.folderNames] = folders
         // Finder: only the "Trash" entry of each language is kept.
         var finder: Table = [:]
-        for entry in (try? fm.contentsOfDirectory(atPath: finderResources.path)) ?? [] where entry.hasSuffix(".lproj") {
+        for entry in (try? fm.contentsOfDirectory(atPath: finderResources.path)) ?? []
+        where entry.hasSuffix(".lproj") {
             let language = String(entry.dropLast(".lproj".count))
-            let file = finderResources.appendingPathComponent(entry).appendingPathComponent("Localizable.strings")
+            let file = finderResources.appendingPathComponent(entry).appendingPathComponent(
+                "Localizable.strings")
             if let data = try? Data(contentsOf: file),
-               let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: String],
-               let trash = plist["Trash"] {
+                let plist = try? PropertyListSerialization.propertyList(from: data, format: nil)
+                    as? [String: String],
+                let trash = plist["Trash"]
+            {
                 finder[language] = ["Trash": trash]
             }
         }
         result[.finderNames] = finder
         // macOS lists the installed copy; before install, the embedded one has the same names.
         let embedded = InputMethodBundleFiles.standardEmbeddedURL
-        let installed = InputMethodBundleFiles.standardDirectory.appendingPathComponent(embedded.lastPathComponent)
+        let installed = InputMethodBundleFiles.standardDirectory.appendingPathComponent(
+            embedded.lastPathComponent)
         let inputMethod = (try? installed.checkResourceIsReachable()) == true ? installed : embedded
-        result[.dauInputMethod] = stringsTables(in: inputMethod.appendingPathComponent("Contents/Resources"), file: "InfoPlist.strings")
+        result[.dauInputMethod] = stringsTables(
+            in: inputMethod.appendingPathComponent("Contents/Resources"), file: "InfoPlist.strings")
         // Names then come out in English.
         for id in SystemUITable.allCases where result[id]?.isEmpty ?? true {
             Logger.app.error("event=system-names-unreadable table=\(id.rawValue, privacy: .public)")
@@ -196,10 +232,13 @@ struct SystemUINames: Sendable {
     /// `<language>.lproj/<file>` of a bundle's resources, as `language → key → value`.
     static func stringsTables(in resources: URL, file: String) -> Table {
         var table: Table = [:]
-        for entry in (try? FileManager.default.contentsOfDirectory(atPath: resources.path)) ?? [] where entry.hasSuffix(".lproj") {
+        for entry in (try? FileManager.default.contentsOfDirectory(atPath: resources.path)) ?? []
+        where entry.hasSuffix(".lproj") {
             let url = resources.appendingPathComponent(entry).appendingPathComponent(file)
             if let data = try? Data(contentsOf: url),
-               let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: String] {
+                let plist = try? PropertyListSerialization.propertyList(from: data, format: nil)
+                    as? [String: String]
+            {
                 table[String(entry.dropLast(".lproj".count))] = plist
             }
         }

@@ -1,6 +1,7 @@
 import Foundation
-@testable import DauInputMethodCore
 import Testing
+
+@testable import DauInputMethodCore
 
 @Suite("CursorTracker (method A + D11 drift check)")
 struct CursorTrackerTests {
@@ -34,10 +35,14 @@ struct CursorTrackerTests {
     func unsupported() {
         let t = CursorTracker()
         #expect(t.plan(selection: notFound, deleteCount: 1) == .unsupported)
-        #expect(t.plan(selection: NSRange(location: NSNotFound, length: 0), deleteCount: 1) == .unsupported)
+        #expect(
+            t.plan(selection: NSRange(location: NSNotFound, length: 0), deleteCount: 1)
+                == .unsupported)
     }
 
-    @Test("too little text or a negative count is a mismatch; a negative answer is no document access (D18)")
+    @Test(
+        "too little text or a negative count is a mismatch; a negative answer is no document access (D18)"
+    )
     func invalid() {
         let t = CursorTracker()
         #expect(t.plan(selection: at(1), deleteCount: 2) == .mismatch)
@@ -46,15 +51,18 @@ struct CursorTrackerTests {
         #expect(t.plan(selection: at(5), deleteCount: -1) == .mismatch)
     }
 
-    @Test("tooi: t o typed at the caret, o replaces, i typed at the caret; the next replacement must match")
+    @Test(
+        "tooi: t o typed at the caret, o replaces, i typed at the caret; the next replacement must match"
+    )
     func followsTheWord() {
         // Document "x " then the word starts at 2.
         var t = CursorTracker()
-        t.typedAtCaret("t") // nothing known yet
+        t.typedAtCaret("t")  // nothing known yet
         t.typedAtCaret("o")
         #expect(t.predictedCaret == nil)
         guard case .replace(let r) = t.plan(selection: at(4), deleteCount: 1) else {
-            Issue.record("expected a replacement"); return
+            Issue.record("expected a replacement")
+            return
         }
         t.didReplace(r, text: "ô")
         #expect(t.predictedCaret == 4)
@@ -113,7 +121,8 @@ struct CursorTrackerTests {
     func knownAcrossWords() {
         var t = CursorTracker()
         t.anchor(at: 0)
-        t.typedAtCaret("b"); t.typedAtCaret("a")
+        t.typedAtCaret("b")
+        t.typedAtCaret("a")
         t.didReplace(at(1, 1), text: "á")
         t.typedAtCaret(" ")
         t.endWord()
@@ -122,8 +131,11 @@ struct CursorTrackerTests {
         #expect(t.followed.typedBeforeCaret == Array("bá ".utf16))
         t.typedAtCaret("n")
         #expect(t.followed.caret == 4)
-        #expect(t.followed.edits.last == CursorTracker.Edit(cursor: 3, location: 3, deleted: 0, deletedText: [], inserted: Array("n".utf16),
-                                                   atCaret: true, heldAfter: HeldText(length: 1, known: Array("n".utf16))))
+        #expect(
+            t.followed.edits.last
+                == CursorTracker.Edit(
+                    cursor: 3, location: 3, deleted: 0, deletedText: [], inserted: Array("n".utf16),
+                    atCaret: true, heldAfter: HeldText(length: 1, known: Array("n".utf16))))
     }
 
     @Test("an answer one edit late: the text read plus that edit, checked by the caller")
@@ -150,9 +162,15 @@ struct CursorTrackerTests {
         t.backspaceOutsideWord()
         #expect(t.followed.caret == 3)
         // Answer from before the ⌫: "Hoc " at 4.
-        #expect(t.rebuild(Array("Hoc ".utf16), at: at(4), requireDeletedText: true, accept: { _ in true }) == Array("Hoc".utf16))
+        #expect(
+            t.rebuild(
+                Array("Hoc ".utf16), at: at(4), requireDeletedText: true, accept: { _ in true })
+                == Array("Hoc".utf16))
         // Something else before the cursor at 4: not a late answer.
-        #expect(t.rebuild(Array("Hocx".utf16), at: at(4), requireDeletedText: true, accept: { _ in true }) == nil)
+        #expect(
+            t.rebuild(
+                Array("Hocx".utf16), at: at(4), requireDeletedText: true, accept: { _ in true })
+                == nil)
     }
 
     @Test("within the paced limit, text read that disagrees with the typed text proves nothing")
@@ -162,7 +180,8 @@ struct CursorTrackerTests {
         for c in ["x", "y", " ", "a", "b"] { t.typedAtCaret(c) }
         // "zz " at 3 plus the two edits since lands on the followed caret, but "xy " was typed there.
         #expect(t.rebuild(Array("zz ".utf16), at: at(3), accept: { _ in true }) == nil)
-        #expect(t.rebuild(Array("xy ".utf16), at: at(3), accept: { _ in true }) == Array("xy ab".utf16))
+        #expect(
+            t.rebuild(Array("xy ".utf16), at: at(3), accept: { _ in true }) == Array("xy ab".utf16))
     }
 
     @Test("editsKeepingCaret counts the latest same-length replacements before the caret")
@@ -182,7 +201,9 @@ struct CursorTrackerTests {
         #expect(t.followed.editsKeepingCaret == 0)
     }
 
-    @Test("at the followed caret, outside a D20 read, an answer may lack only the edits that kept the caret there")
+    @Test(
+        "at the followed caret, outside a D20 read, an answer may lack only the edits that kept the caret there"
+    )
     func proveAtFollowedCaret() {
         var t = CursorTracker()
         t.anchor(at: 0)
@@ -194,7 +215,9 @@ struct CursorTrackerTests {
         #expect(t.followed.caret == 1)
         #expect(t.followed.editsKeepingCaret == 1)
         // The text before the last replacement: one edit late.
-        #expect(t.rebuild(Array("á".utf16), at: at(1), inWord: true, accept: { _ in true }) == Array("â".utf16))
+        #expect(
+            t.rebuild(Array("á".utf16), at: at(1), inWord: true, accept: { _ in true })
+                == Array("â".utf16))
         // "a" is the text before all four edits, within the limit, but more than kept the caret.
         #expect(t.rebuild(Array("a".utf16), at: at(1), inWord: true, accept: { _ in true }) == nil)
         // Text no edit left there.
@@ -210,16 +233,21 @@ struct CursorTrackerTests {
         for c in ["a", "b"] { t.typedAtCaret(c) }
         #expect(t.followed.caret == 12)
         // Three edits back the replacement would write "xy" over any text there.
-        #expect(t.rebuild(Array("abcdefghij".utf16), at: at(10), inWord: true, accept: { _ in true }) == nil)
+        #expect(
+            t.rebuild(Array("abcdefghij".utf16), at: at(10), inWord: true, accept: { _ in true })
+                == nil)
     }
 
-    @Test("Chromium's cache: text read with a typed unit missing in the middle proves a late answer")
+    @Test(
+        "Chromium's cache: text read with a typed unit missing in the middle proves a late answer")
     func rebuildWithMissingUnit() {
         var t = CursorTracker()
         t.anchor(at: 0)
         for c in ["b", "a", "n", " ", "h", "o", "i"] { t.typedAtCaret(c) }
         // The cache holds the "i" written at the page's caret but not the "h" before it.
-        #expect(t.rebuild(Array("ban oi".utf16), at: at(6), accept: { _ in true }) == Array("ban hoi".utf16))
+        #expect(
+            t.rebuild(Array("ban oi".utf16), at: at(6), accept: { _ in true })
+                == Array("ban hoi".utf16))
         #expect(t.rebuild(Array("ban xi".utf16), at: at(6), accept: { _ in true }) == nil)
     }
 
@@ -227,7 +255,7 @@ struct CursorTrackerTests {
     func backspaceOutsideWord() {
         var t = CursorTracker()
         t.anchor(at: 5)
-        t.backspaceOutsideWord()          // nothing typed here: unknown
+        t.backspaceOutsideWord()  // nothing typed here: unknown
         #expect(t.followed.caret == nil)
         t.anchor(at: 5)
         t.typedAtCaret(" ")
@@ -250,6 +278,8 @@ struct CursorTrackerTests {
         #expect(t.followed.edits.count == 1)
         #expect(t.followed.typedBeforeCaret == Array("á".utf16))
         t.invalidate()
-        #expect(t.followed.caret == nil && t.followed.edits.isEmpty && t.followed.typedBeforeCaret.isEmpty)
+        #expect(
+            t.followed.caret == nil && t.followed.edits.isEmpty
+                && t.followed.typedBeforeCaret.isEmpty)
     }
 }

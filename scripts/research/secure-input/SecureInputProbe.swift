@@ -14,9 +14,13 @@ func sourceID(_ source: TISInputSource) -> String {
 /// result does not depend on the second argument (macOS 27.2).
 func secureCandidates() -> [String]? {
     typealias Create = @convention(c) (CFDictionary?, Bool) -> Unmanaged<CFArray>?
-    guard let symbol = dlsym(dlopen(nil, RTLD_NOW), "TISCreateSecureKeyboardInputSourceList") else { return nil }
+    guard let symbol = dlsym(dlopen(nil, RTLD_NOW), "TISCreateSecureKeyboardInputSourceList") else {
+        return nil
+    }
     let create = unsafeBitCast(symbol, to: Create.self)
-    guard let list = create(nil, false)?.takeRetainedValue() as? [TISInputSource] else { return nil }
+    guard let list = create(nil, false)?.takeRetainedValue() as? [TISInputSource] else {
+        return nil
+    }
     return list.map(sourceID)
 }
 
@@ -57,8 +61,10 @@ func release(reason: String) -> Never {
 let arguments = Array(CommandLine.arguments.dropFirst())
 switch (arguments.first, arguments.count) {
 case ("list", 1):
-    guard let ids = secureCandidates() else { fail("TISCreateSecureKeyboardInputSourceList is missing") }
-    ids.forEach { print($0) }
+    guard let ids = secureCandidates() else {
+        fail("TISCreateSecureKeyboardInputSourceList is missing")
+    }
+    for id in ids { print(id) }
 case ("current", 1):
     print(sourceID(TISCopyCurrentKeyboardInputSource().takeRetainedValue()))
 case ("secure-state", 1):

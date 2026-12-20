@@ -1,8 +1,8 @@
 import AppKit
-import os
+import DauShared
 import SwiftUI
 import UniformTypeIdentifiers
-import DauShared
+import os
 
 /// "Add App Rule" sheet (mockup "SettingsAppsAdd"): the apps without a stored rule and the
 /// rule's one setting (D5), built from system parts as System Settings builds its sheets
@@ -120,17 +120,25 @@ struct AddAppRuleSheet: View {
         var running: [AppListing] = []
         for app in NSWorkspace.shared.runningApplications where app.activationPolicy == .regular {
             if let id = app.bundleIdentifier, let url = app.bundleURL {
-                running.append(AppListing(bundleID: id, name: AppDirectory.name(at: url), path: url.path))
+                running.append(
+                    AppListing(bundleID: id, name: AppDirectory.name(at: url), path: url.path))
             }
         }
-        let installed = await Task.detached(priority: .userInitiated) { AppListing.installed() }.value
+        let installed = await Task.detached(priority: .userInitiated) { AppListing.installed() }
+            .value
         var seen = Set<String>()
         candidates = (installed + running)
-            .filter { $0.bundleID != own && !ruled.contains($0.bundleID) && seen.insert($0.bundleID).inserted }
+            .filter {
+                $0.bundleID != own && !ruled.contains($0.bundleID)
+                    && seen.insert($0.bundleID).inserted
+            }
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-            .map { AppCandidate(bundleID: $0.bundleID, name: $0.name,
-                                icon: NSWorkspace.shared.icon(forFile: $0.path),
-                                suggested: list.suggestion(for: $0.bundleID) != nil) }
+            .map {
+                AppCandidate(
+                    bundleID: $0.bundleID, name: $0.name,
+                    icon: NSWorkspace.shared.icon(forFile: $0.path),
+                    suggested: list.suggestion(for: $0.bundleID) != nil)
+            }
     }
 
     /// Picks any app with the system open panel; only the bundle ID is kept.
@@ -143,12 +151,14 @@ struct AddAppRuleSheet: View {
         panel.prompt = String(localized: "Choose")
         panel.message = String(localized: "Choose an app that needs its own rule")
         guard panel.runModal() == .OK, let url = panel.url,
-              let id = Bundle(url: url)?.bundleIdentifier else { return }
+            let id = Bundle(url: url)?.bundleIdentifier
+        else { return }
         if !candidates.contains(where: { $0.bundleID == id }) {
             candidates.insert(
-                AppCandidate(bundleID: id, name: AppDirectory.name(at: url),
-                             icon: NSWorkspace.shared.icon(forFile: url.path),
-                             suggested: model.compatibility.suggestion(for: id) != nil),
+                AppCandidate(
+                    bundleID: id, name: AppDirectory.name(at: url),
+                    icon: NSWorkspace.shared.icon(forFile: url.path),
+                    suggested: model.compatibility.suggestion(for: id) != nil),
                 at: 0)
         }
         query = ""
@@ -157,10 +167,12 @@ struct AddAppRuleSheet: View {
 
     /// Stores the rule; an app of the compatibility list keeps its "Suggested" chip.
     private func add() {
-        guard let id = visibleSelection, let candidate = candidates.first(where: { $0.id == id }) else { return }
-        model.settings.upsert(AppRule(
-            bundleID: candidate.bundleID, displayName: candidate.name,
-            underline: underline, source: candidate.suggested ? .suggested : .user))
+        guard let id = visibleSelection, let candidate = candidates.first(where: { $0.id == id })
+        else { return }
+        model.settings.upsert(
+            AppRule(
+                bundleID: candidate.bundleID, displayName: candidate.name,
+                underline: underline, source: candidate.suggested ? .suggested : .user))
         dismiss()
     }
 }
@@ -178,7 +190,9 @@ struct AppCandidate: Identifiable {
     static func matching(_ candidates: [AppCandidate], query: String) -> [AppCandidate] {
         let query = query.trimmingCharacters(in: .whitespaces)
         guard !query.isEmpty else { return candidates }
-        return candidates.filter { $0.name.searchContains(query) || $0.bundleID.searchContains(query) }
+        return candidates.filter {
+            $0.name.searchContains(query) || $0.bundleID.searchContains(query)
+        }
     }
 
     /// `selection` if it is among `visible`, else nil, so "Add" turns off.
@@ -194,8 +208,10 @@ struct AppListing: Sendable {
     let name: String
     let path: String
 
-    static let folders = ["/Applications", "/Applications/Utilities",
-                          "/System/Applications", "/System/Applications/Utilities"]
+    static let folders = [
+        "/Applications", "/Applications/Utilities",
+        "/System/Applications", "/System/Applications/Utilities",
+    ]
 
     /// Apps in the standard Applications folders. Folders that cannot be read are
     /// skipped; running apps and the open panel cover the rest.
@@ -208,14 +224,17 @@ struct AppListing: Sendable {
                 names = try fm.contentsOfDirectory(atPath: folder)
             } catch {
                 if logOnce.firstTime("app-folder-unlisted-\(folder)") {
-                    Logger.app.error("event=app-folder-unlisted folder=\(folder, privacy: .private) \(LoggedError.words(error), privacy: .public)")
+                    Logger.app.error(
+                        "event=app-folder-unlisted folder=\(folder, privacy: .private) \(LoggedError.words(error), privacy: .public)"
+                    )
                 }
                 continue
             }
             for name in names where name.hasSuffix(".app") {
                 let url = URL(fileURLWithPath: folder).appendingPathComponent(name)
                 guard let id = Bundle(url: url)?.bundleIdentifier else { continue }
-                result.append(AppListing(bundleID: id, name: AppDirectory.name(at: url), path: url.path))
+                result.append(
+                    AppListing(bundleID: id, name: AppDirectory.name(at: url), path: url.path))
             }
         }
         return result

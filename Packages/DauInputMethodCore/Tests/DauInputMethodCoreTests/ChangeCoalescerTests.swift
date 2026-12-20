@@ -1,6 +1,7 @@
 import Foundation
-@testable import DauInputMethodCore
 import Testing
+
+@testable import DauInputMethodCore
 
 @Suite("Settings change notifications in a burst (ChangeCoalescer)")
 struct ChangeCoalescerTests {

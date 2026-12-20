@@ -21,20 +21,24 @@ struct SettingsWindow: View {
     }
 
     var body: some View {
-        SettingsSplitView(state: state, environment: SettingsEnvironment(
-            model: model, inputSource: inputSource, actions: actions, layoutProbe: layoutProbe,
-            openWindow: openWindow, updates: updates))
-            // Under the toolbar to the window's top edge, so the sidebar runs full height.
-            .ignoresSafeArea()
-            // "Uninstall…" (`InputMethodActions.performUninstall`).
-            .sheet(isPresented: Self.uninstallSheetPresented(actions)) {
-                if let actions {
-                    UninstallRemoveSheet(actions: actions)
-                }
+        SettingsSplitView(
+            state: state,
+            environment: SettingsEnvironment(
+                model: model, inputSource: inputSource, actions: actions, layoutProbe: layoutProbe,
+                openWindow: openWindow, updates: updates)
+        )
+        // Under the toolbar to the window's top edge, so the sidebar runs full height.
+        .ignoresSafeArea()
+        // "Uninstall…" (`InputMethodActions.performUninstall`).
+        .sheet(isPresented: Self.uninstallSheetPresented(actions)) {
+            if let actions {
+                UninstallRemoveSheet(actions: actions)
             }
-            // Fixed width, flexible height (`SettingsScene.minSize`).
-            .frame(minWidth: SettingsScene.minSize.width, maxWidth: SettingsScene.minSize.width,
-                   minHeight: SettingsScene.minSize.height, maxHeight: .infinity)
+        }
+        // Fixed width, flexible height (`SettingsScene.minSize`).
+        .frame(
+            minWidth: SettingsScene.minSize.width, maxWidth: SettingsScene.minSize.width,
+            minHeight: SettingsScene.minSize.height, maxHeight: .infinity)
     }
 }
 
@@ -108,13 +112,15 @@ struct SettingsSplitView: NSViewControllerRepresentable {
     let environment: SettingsEnvironment
 
     func makeNSViewController(context: Context) -> SettingsSplitViewController {
-        SettingsSplitViewController(sidebar: SettingsSidebarRoot(state: state, environment: environment),
-                                    detail: SettingsDetailRoot(state: state, environment: environment))
+        SettingsSplitViewController(
+            sidebar: SettingsSidebarRoot(state: state, environment: environment),
+            detail: SettingsDetailRoot(state: state, environment: environment))
     }
 
     func updateNSViewController(_ controller: SettingsSplitViewController, context: Context) {
-        controller.update(sidebar: SettingsSidebarRoot(state: state, environment: environment),
-                          detail: SettingsDetailRoot(state: state, environment: environment))
+        controller.update(
+            sidebar: SettingsSidebarRoot(state: state, environment: environment),
+            detail: SettingsDetailRoot(state: state, environment: environment))
     }
 }
 
@@ -155,9 +161,11 @@ final class SettingsSplitViewController: NSSplitViewController {
     override func viewDidAppear() {
         super.viewDidAppear()
         guard let window = view.window else { return }
-        NotificationCenter.default.removeObserver(self, name: NSWindow.willCloseNotification, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(windowWillClose(_:)),
-                                               name: NSWindow.willCloseNotification, object: window)
+        NotificationCenter.default.removeObserver(
+            self, name: NSWindow.willCloseNotification, object: nil)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(windowWillClose(_:)),
+            name: NSWindow.willCloseNotification, object: window)
     }
 
     /// Ends editing before SwiftUI takes the toolbar down. Closing with the focus in the Apps
@@ -176,10 +184,13 @@ final class SettingsSplitViewController: NSSplitViewController {
     /// Gives the sidebar's divider no mouse area, so it cannot be dragged and shows the normal
     /// arrow (D9). The class reference asks overrides of split view delegate methods to call
     /// super.
-    override func splitView(_ splitView: NSSplitView, effectiveRect proposedEffectiveRect: NSRect,
-                            forDrawnRect drawnRect: NSRect, ofDividerAt dividerIndex: Int) -> NSRect {
-        let rect = super.splitView(splitView, effectiveRect: proposedEffectiveRect, forDrawnRect: drawnRect,
-                                   ofDividerAt: dividerIndex)
+    override func splitView(
+        _ splitView: NSSplitView, effectiveRect proposedEffectiveRect: NSRect,
+        forDrawnRect drawnRect: NSRect, ofDividerAt dividerIndex: Int
+    ) -> NSRect {
+        let rect = super.splitView(
+            splitView, effectiveRect: proposedEffectiveRect, forDrawnRect: drawnRect,
+            ofDividerAt: dividerIndex)
         return dividerIndex == 0 ? .zero : rect
     }
 
@@ -207,7 +218,8 @@ final class SettingsSplitViewController: NSSplitViewController {
     /// search field) answers first.
     @objc func performFindPanelAction(_ sender: Any?) {
         guard (sender as? NSValidatedUserInterfaceItem)?.tag == Self.showFindPanelTag,
-              let field = state.searchField else { return }
+            let field = state.searchField
+        else { return }
         field.window?.makeFirstResponder(field)
     }
 
@@ -254,7 +266,8 @@ struct SettingsSidebar: View {
         .overlay {
             // No section matches: the system's search empty state; the page stays.
             if visible.isEmpty {
-                ContentUnavailableView.search(text: state.query.trimmingCharacters(in: .whitespaces))
+                ContentUnavailableView.search(
+                    text: state.query.trimmingCharacters(in: .whitespaces))
             }
         }
         .onChange(of: state.query) {
@@ -271,10 +284,12 @@ struct SettingsSidebar: View {
         // goes to the toolbar in this hosting controller
         // (docs/internal/research/SwiftUIWindowAPI.md, section 4). Standard inset only (D9).
         .safeAreaInset(edge: .top, spacing: 0) {
-            SidebarSearchField(text: $state.query, prompt: String(localized: "Search"),
-                               made: { state.searchField = $0 })
-                .controlSize(.large)
-                .padding(10)
+            SidebarSearchField(
+                text: $state.query, prompt: String(localized: "Search"),
+                made: { state.searchField = $0 }
+            )
+            .controlSize(.large)
+            .padding(10)
         }
     }
 }

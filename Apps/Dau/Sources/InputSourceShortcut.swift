@@ -29,16 +29,20 @@ struct InputSourceShortcut: Equatable, Sendable {
     }
 
     static func read() -> Reading {
-        let hotKeys = CFPreferencesCopyAppValue(
-            "AppleSymbolicHotKeys" as CFString, "com.apple.symbolichotkeys" as CFString) as? [String: Any]
-        let fnUsage = CFPreferencesCopyAppValue(
-            "AppleFnUsageType" as CFString, "com.apple.HIToolbox" as CFString) as? Int
+        let hotKeys =
+            CFPreferencesCopyAppValue(
+                "AppleSymbolicHotKeys" as CFString, "com.apple.symbolichotkeys" as CFString)
+            as? [String: Any]
+        let fnUsage =
+            CFPreferencesCopyAppValue(
+                "AppleFnUsageType" as CFString, "com.apple.HIToolbox" as CFString) as? Int
         return reading(hotKeys: hotKeys, fnUsage: fnUsage)
     }
 
     static func reading(hotKeys: [String: Any]?, fnUsage: Int?) -> Reading {
         guard hotKeys != nil || fnUsage != nil else { return .unknown }
-        let keys = ["60", "61"].lazy.compactMap { hotKeys?[$0].flatMap(keycaps(from:)) }.first ?? []
+        let keys =
+            ["60", "61"].lazy.compactMap { hotKeys?[$0].flatMap(keycaps(from:)) }.first ?? []
         let shortcut = InputSourceShortcut(keys: keys, globeKey: fnUsage == 1)
         if !shortcut.isEmpty { return .shortcut(shortcut) }
         let bothOff = ["60", "61"].allSatisfy { key in
@@ -61,10 +65,13 @@ struct InputSourceShortcut: Equatable, Sendable {
     /// Keycaps for one `AppleSymbolicHotKeys` entry, or nil if disabled or malformed.
     static func keycaps(from entry: Any) -> [String]? {
         guard let entry = entry as? [String: Any],
-              (entry["enabled"] as? Bool) ?? ((entry["enabled"] as? Int) == 1),
-              let value = entry["value"] as? [String: Any],
-              let parameters = value["parameters"] as? [Int], parameters.count >= 3 else { return nil }
-        let character = parameters[0], keyCode = parameters[1], flags = parameters[2]
+            (entry["enabled"] as? Bool) ?? ((entry["enabled"] as? Int) == 1),
+            let value = entry["value"] as? [String: Any],
+            let parameters = value["parameters"] as? [Int], parameters.count >= 3
+        else { return nil }
+        let character = parameters[0]
+        let keyCode = parameters[1]
+        let flags = parameters[2]
         var caps: [String] = []
         // Apple's order: ⌃ ⌥ ⇧ ⌘ (NSEvent.ModifierFlags bits).
         if flags & (1 << 23) != 0 { caps.append("🌐") }
@@ -90,7 +97,9 @@ struct InputSourceShortcut: Equatable, Sendable {
         case 126: return "↑"
         default: break
         }
-        guard character > 32, character < 65535, let scalar = Unicode.Scalar(character) else { return nil }
+        guard character > 32, character < 65535, let scalar = Unicode.Scalar(character) else {
+            return nil
+        }
         return String(Character(scalar)).uppercased()
     }
 }

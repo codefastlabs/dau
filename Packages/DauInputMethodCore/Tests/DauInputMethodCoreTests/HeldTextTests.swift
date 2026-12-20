@@ -1,6 +1,7 @@
 import Foundation
-@testable import DauInputMethodCore
 import Testing
+
+@testable import DauInputMethodCore
 
 private func at(_ location: Int) -> NSRange { NSRange(location: location, length: 0) }
 
@@ -49,7 +50,9 @@ struct HeldTextTests {
         #expect(HeldText.anchored(read: units("Hoc"), at: 3)?.head == .boundary)
         #expect(HeldText.anchored(read: units(" "), at: 1)?.head == .unknown)
         // 16 units read before 20: four more units of the word before them.
-        #expect(HeldText.anchored(read: units(String(repeating: "a", count: 16)), at: 20)?.head == .wordUnits(4))
+        #expect(
+            HeldText.anchored(read: units(String(repeating: "a", count: 16)), at: 20)?.head
+                == .wordUnits(4))
         #expect(HeldText.anchored(read: units("a b"), at: 3) == nil)
     }
 
@@ -81,11 +84,13 @@ struct HeldTextTests {
     func ranges() {
         // A mark in "tie" (+ e): one unit at the end.
         let t = heldTracker(" tie")
-        #expect(t.plan(selection: at(3), deleteCount: 1) == .replace(NSRange(location: 2, length: 1)))
+        #expect(
+            t.plan(selection: at(3), deleteCount: 1) == .replace(NSRange(location: 2, length: 1)))
         // A word longer than the held text: the range is in its last `HeldText.limit` units.
         let long = heldTracker(" " + String(repeating: "a", count: 55))
         #expect(long.followed.caret == HeldText.limit)
-        #expect(long.plan(selection: at(HeldText.limit), deleteCount: 2)
+        #expect(
+            long.plan(selection: at(HeldText.limit), deleteCount: 2)
                 == .replace(NSRange(location: HeldText.limit - 2, length: 2)))
     }
 
@@ -95,7 +100,8 @@ struct HeldTextTests {
         t.backspaceOutsideWord()
         let limit = 4
         func match(_ s: String, _ end: Int, limit: Int = limit) -> CursorTracker.HeldMatch? {
-            t.heldTextMatch(units(s), at: end, limit: limit, cacheLimit: limit, fromNow: true, whole: false)
+            t.heldTextMatch(
+                units(s), at: end, limit: limit, cacheLimit: limit, fromNow: true, whole: false)
         }
         #expect(match("Hoc", 3) == .init(lacking: 0, form: .before))
         // Chromium's cache: the state after "c" plus the space inserted at the caret.
@@ -107,7 +113,8 @@ struct HeldTextTests {
         #expect(match("Hx", 2) == nil)
         #expect(match(" ", 1, limit: 0) == nil)
         // A late answer proves the held text after every edit.
-        let proof = t.prove(units(" "), at: at(1), cacheForm: true, requireDeletedText: true, accept: { _ in true })
+        let proof = t.prove(
+            units(" "), at: at(1), cacheForm: true, requireDeletedText: true, accept: { _ in true })
         #expect(proof.text == units("Hoc"))
         #expect(proof.edits == 1)
     }
@@ -121,8 +128,12 @@ struct HeldTextTests {
         for c in "chiều nay. Hoc " { t.typedAtCaret(String(c)) }
         t.backspaceOutsideWord()
         #expect(t.followed.caret == 14)
-        #expect(t.heldTextShown(units("Hoc"), at: at(3), cacheForm: true) == .init(lacking: 0, form: .before))
-        #expect(t.heldTextShown(units("Hoc "), at: at(4), cacheForm: true) == .init(lacking: 2, form: .cache))
+        #expect(
+            t.heldTextShown(units("Hoc"), at: at(3), cacheForm: true)
+                == .init(lacking: 0, form: .before))
+        #expect(
+            t.heldTextShown(units("Hoc "), at: at(4), cacheForm: true)
+                == .init(lacking: 2, form: .cache))
         // One unit: Google Docs always answers 1 with the character before the caret.
         #expect(t.heldTextShown(units(" "), at: at(1), cacheForm: true) == nil)
         #expect(t.heldTextShown(units("c"), at: at(1), cacheForm: true) == nil)
@@ -143,18 +154,25 @@ struct HeldTextTests {
 
     /// The answers measured at "j" of "Sasng nay moj" in the editor of Cursor 3.31.15, keys
     /// 5 ms apart: states of one unit, the first answers there to differ from the followed caret.
-    @Test("held text shown by a state of one unit: after a space with the letter typed next, or a letter some edits back")
+    @Test(
+        "held text shown by a state of one unit: after a space with the letter typed next, or a letter some edits back"
+    )
     func detectionFromOneUnitStates() {
         var t = CursorTracker()
         t.anchor(at: 0)
         t.lateness.keyInBurst = true
-        t.typedAtCaret("S"); t.typedAtCaret("a")
+        t.typedAtCaret("S")
+        t.typedAtCaret("a")
         t.didReplace(NSRange(location: 1, length: 1), text: "á")
         for c in "ng nay mo" { t.typedAtCaret(String(c)) }
         // The space, then the "o" typed last: Chromium's cache, two edits back.
-        #expect(t.heldTextShown(units(" o"), at: at(2), cacheForm: false) == .init(lacking: 2, form: .cache))
+        #expect(
+            t.heldTextShown(units(" o"), at: at(2), cacheForm: false)
+                == .init(lacking: 2, form: .cache))
         // "m", one edit back.
-        #expect(t.heldTextShown(units("m"), at: at(1), cacheForm: false) == .init(lacking: 1, form: .before))
+        #expect(
+            t.heldTextShown(units("m"), at: at(1), cacheForm: false)
+                == .init(lacking: 1, form: .before))
         // One unit that is the text before the caret now, as Google Docs answers: never.
         var o = CursorTracker()
         o.anchor(at: 0)

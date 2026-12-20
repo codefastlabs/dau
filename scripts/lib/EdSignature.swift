@@ -18,39 +18,51 @@ import CryptoKit
 import Foundation
 
 func fail(_ message: String, status: Int32) -> Never {
-  FileHandle.standardError.write(Data((message + "\n").utf8))
-  exit(status)
+    FileHandle.standardError.write(Data((message + "\n").utf8))
+    exit(status)
 }
 
 func base64(_ text: String, what: String) -> Data {
-  guard let data = Data(base64Encoded: text) else { fail("\(what) is not base64", status: 2) }
-  return data
+    guard let data = Data(base64Encoded: text) else { fail("\(what) is not base64", status: 2) }
+    return data
 }
 
 func contents(of path: String) -> Data {
-  guard let data = FileManager.default.contents(atPath: path) else { fail("cannot read \(path)", status: 2) }
-  return data
+    guard let data = FileManager.default.contents(atPath: path) else {
+        fail("cannot read \(path)", status: 2)
+    }
+    return data
 }
 
 let args = Array(CommandLine.arguments.dropFirst())
 switch (args.first, args.count) {
 case ("verify", 4):
-  guard let key = try? Curve25519.Signing.PublicKey(rawRepresentation: base64(args[1], what: "public key")) else {
-    fail("public key is not a 32-byte Ed25519 key", status: 2)
-  }
-  let signature = base64(args[2], what: "signature")
-  if key.isValidSignature(signature, for: contents(of: args[3])) { exit(0) }
-  fail("signature does not match the file under this public key", status: 1)
+    guard
+        let key = try? Curve25519.Signing.PublicKey(
+            rawRepresentation: base64(args[1], what: "public key"))
+    else {
+        fail("public key is not a 32-byte Ed25519 key", status: 2)
+    }
+    let signature = base64(args[2], what: "signature")
+    if key.isValidSignature(signature, for: contents(of: args[3])) { exit(0) }
+    fail("signature does not match the file under this public key", status: 1)
 case ("keygen", 1):
-  let key = Curve25519.Signing.PrivateKey()
-  print(key.publicKey.rawRepresentation.base64EncodedString())
-  print(key.rawRepresentation.base64EncodedString())
+    let key = Curve25519.Signing.PrivateKey()
+    print(key.publicKey.rawRepresentation.base64EncodedString())
+    print(key.rawRepresentation.base64EncodedString())
 case ("sign", 3):
-  guard let key = try? Curve25519.Signing.PrivateKey(rawRepresentation: base64(args[1], what: "private seed")) else {
-    fail("private seed is not a 32-byte Ed25519 seed", status: 2)
-  }
-  guard let signature = try? key.signature(for: contents(of: args[2])) else { fail("cannot sign", status: 2) }
-  print(signature.base64EncodedString())
+    guard
+        let key = try? Curve25519.Signing.PrivateKey(
+            rawRepresentation: base64(args[1], what: "private seed"))
+    else {
+        fail("private seed is not a 32-byte Ed25519 seed", status: 2)
+    }
+    guard let signature = try? key.signature(for: contents(of: args[2])) else {
+        fail("cannot sign", status: 2)
+    }
+    print(signature.base64EncodedString())
 default:
-  fail("usage: ed-signature verify <public key> <signature> <file> | keygen | sign <private seed> <file>", status: 2)
+    fail(
+        "usage: ed-signature verify <public key> <signature> <file> | keygen | sign <private seed> <file>",
+        status: 2)
 }

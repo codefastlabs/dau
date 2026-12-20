@@ -55,7 +55,9 @@ func flags(for modifiers: [Modifier]) -> CGEventFlags {
 /// made before the wait: making the first one takes milliseconds, which would delay the post.
 @discardableResult
 func post(code: Int, down: Bool, flags: CGEventFlags, at deadline: UInt64 = 0) -> UInt64 {
-    guard let event = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(code), keyDown: down) else { return mach_absolute_time() }
+    guard
+        let event = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(code), keyDown: down)
+    else { return mach_absolute_time() }
     // A modifier's key code makes a flagsChanged event; set the flags in full so the state does
     // not depend on what the HID system believes is down.
     event.flags = flags
@@ -72,31 +74,38 @@ func post(code: Int, down: Bool, flags: CGEventFlags, at deadline: UInt64 = 0) -
 }
 
 func pressModifier(_ modifier: Modifier) {
-    postLock.lock(); defer { postLock.unlock() }
+    postLock.lock()
+    defer { postLock.unlock() }
     heldModifiers.append(modifier)
     post(code: modifier.code, down: true, flags: flags(for: heldModifiers))
 }
 
 func releaseModifier(_ modifier: Modifier) {
-    postLock.lock(); defer { postLock.unlock() }
+    postLock.lock()
+    defer { postLock.unlock() }
     heldModifiers.removeAll { $0 == modifier }
     post(code: modifier.code, down: false, flags: flags(for: heldModifiers))
 }
 
 func pressKey(_ stroke: Stroke, at deadline: UInt64) -> UInt64 {
-    postLock.lock(); defer { postLock.unlock() }
+    postLock.lock()
+    defer { postLock.unlock() }
     heldKey = stroke
-    return post(code: stroke.code, down: true, flags: flags(for: heldModifiers).union(stroke.keyFlags), at: deadline)
+    return post(
+        code: stroke.code, down: true, flags: flags(for: heldModifiers).union(stroke.keyFlags),
+        at: deadline)
 }
 
 func releaseKey(_ stroke: Stroke) {
-    postLock.lock(); defer { postLock.unlock() }
+    postLock.lock()
+    defer { postLock.unlock() }
     heldKey = nil
     post(code: stroke.code, down: false, flags: flags(for: heldModifiers).union(stroke.keyFlags))
 }
 
 func releaseHeld() {
-    postLock.lock(); defer { postLock.unlock() }
+    postLock.lock()
+    defer { postLock.unlock() }
     if let key = heldKey {
         post(code: key.code, down: false, flags: flags(for: heldModifiers).union(key.keyFlags))
         heldKey = nil
@@ -187,7 +196,8 @@ let namedKeys: [String: (code: Int, flags: CGEventFlags)] = [
     "esc": (kVK_Escape, []), "delete": (kVK_Delete, []), "fwddelete": (kVK_ForwardDelete, fn),
     "left": (kVK_LeftArrow, arrow), "right": (kVK_RightArrow, arrow),
     "up": (kVK_UpArrow, arrow), "down": (kVK_DownArrow, arrow),
-    "home": (kVK_Home, fn), "end": (kVK_End, fn), "pgup": (kVK_PageUp, fn), "pgdn": (kVK_PageDown, fn),
+    "home": (kVK_Home, fn), "end": (kVK_End, fn), "pgup": (kVK_PageUp, fn),
+    "pgdn": (kVK_PageDown, fn),
 ]
 let marks: [Character: (name: String, modifiers: [Modifier])] = [
     "⌫": ("delete", []), "←": ("left", []), "⇱": ("left", [.shift, .opt]), "↩": ("return", []),
@@ -202,7 +212,8 @@ func stroke(for character: Character) -> Stroke? {
     if character == "␗" { return Stroke(code: kVK_ANSI_W, modifiers: [.ctrl], label: label) }
     if character == "␕" { return Stroke(code: kVK_ANSI_U, modifiers: [.ctrl], label: label) }
     if let code = letterCodes[Character(label.lowercased())], label.count == 1 {
-        return Stroke(code: code, modifiers: label == label.lowercased() ? [] : [.shift], label: label)
+        return Stroke(
+            code: code, modifiers: label == label.lowercased() ? [] : [.shift], label: label)
     }
     if let entry = symbolCodes[character] {
         return Stroke(code: entry.code, modifiers: entry.shifted ? [.shift] : [], label: label)
@@ -219,11 +230,16 @@ func step(forToken token: String) -> Step? {
     }
     var parts = token.split(separator: "+", omittingEmptySubsequences: false).map(String.init)
     // "+" itself as the key: "{shift++}" splits into an empty last part.
-    if token.hasSuffix("++") { parts.removeLast(2); parts.append("+") }
+    if token.hasSuffix("++") {
+        parts.removeLast(2)
+        parts.append("+")
+    }
     guard let keyName = parts.popLast(), !keyName.isEmpty else { return nil }
     var modifiers: [Modifier] = []
     for part in parts {
-        guard let modifier = Modifier(rawValue: part), !modifiers.contains(modifier) else { return nil }
+        guard let modifier = Modifier(rawValue: part), !modifiers.contains(modifier) else {
+            return nil
+        }
         modifiers.append(modifier)
     }
     var result: Stroke
@@ -234,7 +250,9 @@ func step(forToken token: String) -> Step? {
     } else if keyName.count == 1, let single = stroke(for: Character(keyName)) {
         // The character's own Shift ("{cmd+?}") joins the modifiers written in the token.
         result = Stroke(code: single.code, modifiers: [], label: "{\(token)}")
-        for modifier in single.modifiers where !modifiers.contains(modifier) { modifiers.append(modifier) }
+        for modifier in single.modifiers where !modifiers.contains(modifier) {
+            modifiers.append(modifier)
+        }
     } else {
         return nil
     }
@@ -248,9 +266,13 @@ func parseSteps(_ keys: String) -> [Step] {
     while let character = rest.first {
         rest = rest.dropFirst()
         if character == "{" {
-            guard let close = rest.firstIndex(of: "}") else { fail("unclosed { in --keys", status: 64) }
+            guard let close = rest.firstIndex(of: "}") else {
+                fail("unclosed { in --keys", status: 64)
+            }
             let token = String(rest[..<close])
-            guard let parsed = step(forToken: token) else { fail("unknown token {\(token)}", status: 64) }
+            guard let parsed = step(forToken: token) else {
+                fail("unknown token {\(token)}", status: 64)
+            }
             steps.append(parsed)
             rest = rest[rest.index(after: close)...]
         } else if character == "⇄" {
@@ -295,7 +317,9 @@ func parseOptions() -> Options {
     while let argument = arguments.popFirst() {
         switch argument {
         case "--keys": options.keys = text(argument)
-        case "--delay": options.delayMs = number(argument); delayGiven = true
+        case "--delay":
+            options.delayMs = number(argument)
+            delayGiven = true
         case "--jitter": options.jitterMs = number(argument)
         case "--word-pause": options.wordPauseMs = number(argument)
         case "--hold": options.holdMs = number(argument)
@@ -304,7 +328,9 @@ func parseOptions() -> Options {
         case "--switch-cmd": options.switchCommand = text(argument)
         case "--window": options.windowNumber = number(argument)
         case "-h", "--help":
-            print("usage: key-sender --keys STRING --delay MS [--jitter MS] [--word-pause MS] [--hold MS] [--switch-cmd CMD] [--window N] [--trace FILE] [--dry-run]")
+            print(
+                "usage: key-sender --keys STRING --delay MS [--jitter MS] [--word-pause MS] [--hold MS] [--switch-cmd CMD] [--window N] [--trace FILE] [--dry-run]"
+            )
             exit(0)
         default: fail("unknown argument \(argument)", status: 64)
         }
@@ -317,7 +343,9 @@ func parseOptions() -> Options {
 
 let options = parseOptions()
 let steps = parseSteps(options.keys)
-if steps.contains(where: { if case .switchSource = $0 { true } else { false } }), options.switchCommand == nil {
+if steps.contains(where: { if case .switchSource = $0 { true } else { false } }),
+    options.switchCommand == nil
+{
     fail("⇄ needs --switch-cmd", status: 5)
 }
 
@@ -334,7 +362,9 @@ func plannedPauses() -> [Double] {
             pauses.append(0)
         case .stroke(let stroke):
             var pause = options.delayMs
-            if options.jitterMs > 0 { pause += Int.random(in: -options.jitterMs...options.jitterMs) }
+            if options.jitterMs > 0 {
+                pause += Int.random(in: -options.jitterMs...options.jitterMs)
+            }
             var total = Double(max(pause, 1)) + extra
             if previousWasSpace { total += Double(options.wordPauseMs) }
             pauses.append(total)
@@ -364,11 +394,16 @@ func pauseAfter(_ index: Int) -> Double {
 /// When each part of a stroke happens, in ms from its main key going down: modifiers go down
 /// before it, the key comes up after --hold, the modifiers last. A short pause before or after
 /// squeezes these so the previous key is fully up before the next one's modifiers go down.
-struct Timing { let modifierLead: Double; let keyUp: Double; let modifierUp: Double }
+struct Timing {
+    let modifierLead: Double
+    let keyUp: Double
+    let modifierUp: Double
+}
 func timing(of stroke: Stroke, pauseBefore: Double, pauseAfter: Double, first: Bool) -> Timing {
     let lead = stroke.modifiers.isEmpty ? 0 : min(30, first ? 30 : 0.45 * pauseBefore)
     if stroke.modifiers.isEmpty {
-        return Timing(modifierLead: 0, keyUp: min(Double(options.holdMs), 0.5 * pauseAfter), modifierUp: 0)
+        return Timing(
+            modifierLead: 0, keyUp: min(Double(options.holdMs), 0.5 * pauseAfter), modifierUp: 0)
     }
     let keyUp = min(Double(options.holdMs), 0.3 * pauseAfter)
     return Timing(modifierLead: lead, keyUp: keyUp, modifierUp: min(keyUp + 15, 0.45 * pauseAfter))
@@ -380,23 +415,30 @@ if options.dryRun {
     for (index, step) in steps.enumerated() {
         switch step {
         case .wait: continue
-        case .switchSource: at += pauses[index]; print("at=\(at) ms ⇄ run --switch-cmd")
-        case .appSwitch: at += pauses[index]; print("at=\(at) ms {appswitch}")
+        case .switchSource:
+            at += pauses[index]
+            print("at=\(at) ms ⇄ run --switch-cmd")
+        case .appSwitch:
+            at += pauses[index]
+            print("at=\(at) ms {appswitch}")
         case .stroke(let stroke):
             if !first { at += pauses[index] }
-            let t = timing(of: stroke, pauseBefore: pauses[index], pauseAfter: pauseAfter(index), first: first)
+            let t = timing(
+                of: stroke, pauseBefore: pauses[index], pauseAfter: pauseAfter(index), first: first)
             first = false
             let mods = stroke.modifiers.map(\.rawValue).joined(separator: "+")
-            print("at=\(at) ms key=\(stroke.label) code=\(stroke.code) mods=\(mods.isEmpty ? "-" : mods) "
-                + "keyFlags=0x\(String(stroke.keyFlags.rawValue, radix: 16)) modsDown=-\(t.modifierLead) "
-                + "up=+\(t.keyUp) modsUp=+\(t.modifierUp)")
+            print(
+                "at=\(at) ms key=\(stroke.label) code=\(stroke.code) mods=\(mods.isEmpty ? "-" : mods) "
+                    + "keyFlags=0x\(String(stroke.keyFlags.rawValue, radix: 16)) modsDown=-\(t.modifierLead) "
+                    + "up=+\(t.keyUp) modsUp=+\(t.modifierUp)")
         }
     }
     exit(0)
 }
 
 guard AXIsProcessTrusted() else {
-    fail("no Accessibility permission for this process: CGEventPost would drop every key", status: 2)
+    fail(
+        "no Accessibility permission for this process: CGEventPost would drop every key", status: 2)
 }
 
 // MARK: Posting
@@ -427,10 +469,12 @@ func frontmostApplicationPid() -> pid_t? {
 /// dialog of the app is such a window too, so one in front is not the test window. The number is the
 /// one AppKit scripting gives as a window's `id`.
 func frontWindowNumber(of pid: pid_t) -> Int? {
-    let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
+    let windows =
+        CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
         as? [[String: Any]] ?? []
     let front = windows.first {
-        ($0[kCGWindowOwnerPID as String] as? Int).map(pid_t.init) == pid && ($0[kCGWindowLayer as String] as? Int) == 0
+        ($0[kCGWindowOwnerPID as String] as? Int).map(pid_t.init) == pid
+            && ($0[kCGWindowLayer as String] as? Int) == 0
     }
     return front?[kCGWindowNumber as String] as? Int
 }
@@ -479,7 +523,9 @@ func runSwitchCommand() {
     process.arguments = ["-c", command]
     do { try process.run() } catch { fail("--switch-cmd did not start: \(error)", status: 5) }
     process.waitUntilExit()
-    if process.terminationStatus != 0 { fail("--switch-cmd exited with \(process.terminationStatus)", status: 5) }
+    if process.terminationStatus != 0 {
+        fail("--switch-cmd exited with \(process.terminationStatus)", status: 5)
+    }
 }
 
 /// ⌘⇥ away and back, at a person's pace, checking each move took.
@@ -488,10 +534,14 @@ func appSwitch(from startPid: pid_t?) {
     let move = Timing(modifierLead: 40, keyUp: 60, modifierUp: 90)
     send(tab, down: mach_absolute_time() + machTicks(milliseconds: 40), timing: move)
     wait(until: mach_absolute_time() + machTicks(milliseconds: 700))
-    if frontmostApplicationPid() == startPid { fail("{appswitch}: ⌘⇥ did not leave the app", status: 6) }
+    if frontmostApplicationPid() == startPid {
+        fail("{appswitch}: ⌘⇥ did not leave the app", status: 6)
+    }
     send(tab, down: mach_absolute_time() + machTicks(milliseconds: 40), timing: move)
     wait(until: mach_absolute_time() + machTicks(milliseconds: 700))
-    if frontmostApplicationPid() != startPid { fail("frontmost changed: {appswitch} did not come back", status: 3) }
+    if frontmostApplicationPid() != startPid {
+        fail("frontmost changed: {appswitch} did not come back", status: 3)
+    }
 }
 
 let startPid = frontmostApplicationPid()
@@ -532,12 +582,15 @@ for (index, step) in steps.enumerated() {
         let first = lastDown == nil
         let pause = pauses[index]
         let t = timing(of: stroke, pauseBefore: pause, pauseAfter: pauseAfter(index), first: first)
-        let down = (lastDown.map { $0 + machTicks(milliseconds: pause) } ?? mach_absolute_time())
+        let down =
+            (lastDown.map { $0 + machTicks(milliseconds: pause) } ?? mach_absolute_time())
             + (first ? machTicks(milliseconds: t.modifierLead) : 0)
         if options.windowNumber != nil {
             // Checked 1 ms before the stroke's first event, not before the pause: a window that came to the
             // front during the pause gets no key. A check takes about 0.3 ms.
-            let firstEvent = stroke.modifiers.isEmpty ? down : down - min(down, machTicks(milliseconds: t.modifierLead))
+            let firstEvent =
+                stroke.modifiers.isEmpty
+                ? down : down - min(down, machTicks(milliseconds: t.modifierLead))
             wait(until: firstEvent - min(firstEvent, machTicks(milliseconds: 1)))
             if let change = frontChange() { fail(change, status: 3) }
         }
@@ -550,7 +603,8 @@ for (index, step) in steps.enumerated() {
 if let tracePath = options.tracePath {
     let lines = zip(downTimes.dropFirst(), downTimes)
         .map { String(format: "%.3f\n", milliseconds(from: $1, to: $0)) }.joined()
-    do { try lines.write(toFile: tracePath, atomically: true, encoding: .utf8) }
-    catch { fail("cannot write \(tracePath): \(error)", status: 1) }
+    do { try lines.write(toFile: tracePath, atomically: true, encoding: .utf8) } catch {
+        fail("cannot write \(tracePath): \(error)", status: 1)
+    }
 }
 _ = signalSources

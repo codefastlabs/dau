@@ -54,7 +54,9 @@ public enum KeyRouter {
     /// - Parameters:
     ///   - characters: `NSEvent.characters`, read only for key-down events (it throws for
     ///     other event types). nil or empty for dead keys.
-    public static func route(keyCode: UInt16, modifiers: NSEvent.ModifierFlags, characters: String?) -> KeyRoute {
+    public static func route(keyCode: UInt16, modifiers: NSEvent.ModifierFlags, characters: String?)
+        -> KeyRoute
+    {
         let selectsOrJumps: NSEvent.ModifierFlags = shortcutModifiers.union(.shift)
         switch keyCode {
         case keyLeft, keyRight:
@@ -160,7 +162,9 @@ public enum InputSourceChange {
     ///     `<bundle ID>.<mode>` (D24).
     /// - Returns: true when the current source is unknown, not Dấu, or not the one seen last.
     public static func endsWord(previous: String?, current: String?, ownBundleID: String?) -> Bool {
-        guard let current, let ownBundleID, isOwn(current, bundleID: ownBundleID) else { return true }
+        guard let current, let ownBundleID, isOwn(current, bundleID: ownBundleID) else {
+            return true
+        }
         guard let previous else { return true }
         return previous != current
     }
@@ -174,7 +178,8 @@ public enum InputSourceChange {
     /// One TIS read, at activation and at a change notification, never per key (N3).
     public static func currentSourceID() -> String? {
         guard let source = TISCopyCurrentKeyboardInputSource()?.takeRetainedValue(),
-              let pointer = TISGetInputSourceProperty(source, kTISPropertyInputSourceID) else { return nil }
+            let pointer = TISGetInputSourceProperty(source, kTISPropertyInputSourceID)
+        else { return nil }
         let id = Unmanaged<CFString>.fromOpaque(pointer).takeUnretainedValue() as String
         return id.isEmpty ? nil : id
     }

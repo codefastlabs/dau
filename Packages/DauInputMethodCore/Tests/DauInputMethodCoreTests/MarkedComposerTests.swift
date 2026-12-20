@@ -1,8 +1,9 @@
-import Foundation
 import DauEngine
 import DauShared
-@testable import DauInputMethodCore
+import Foundation
 import Testing
+
+@testable import DauInputMethodCore
 
 /// A text field that supports marked text, like an app seen through `IMKTextInput`.
 /// Records every call so the tests can check N3 (one call per key, never a position).
@@ -86,7 +87,8 @@ struct MarkedComposerTests {
         s.type("tooi")
         #expect(s.app.document == "")
         #expect(s.app.marked == "tôi")
-        #expect(s.app.calls == [.setMarked("t"), .setMarked("to"), .setMarked("tô"), .setMarked("tôi")])
+        #expect(
+            s.app.calls == [.setMarked("t"), .setMarked("to"), .setMarked("tô"), .setMarked("tôi")])
         s.type(" ")
         #expect(s.app.document == "tôi ")
         #expect(s.app.marked == "")
@@ -129,7 +131,9 @@ struct MarkedComposerTests {
         #expect(s.app.document == "Sunrise! (windows) á?")
     }
 
-    @Test("punctuation or Space with no word: one insertText of the character, not left to the app (N3)")
+    @Test(
+        "punctuation or Space with no word: one insertText of the character, not left to the app (N3)"
+    )
     func noWord() {
         var s = Session()
         s.type(" ,.")
@@ -140,10 +144,13 @@ struct MarkedComposerTests {
 
     /// D13: the character that ends a word goes in the same `insertText` as the word, on
     /// every branch (nothing to restore, a D4 restore, a word that ends with punctuation).
-    @Test("the word-ending character goes in the same insertText as the word, restored or not",
-          arguments: [("tooi ", ["tôi "]), ("windows ", ["windows "]), ("carr.", ["car."]),
-                      // The space after the comma: no word shown, a character of its own.
-                      ("Vieetj, ", ["Việt,", " "])])
+    @Test(
+        "the word-ending character goes in the same insertText as the word, restored or not",
+        arguments: [
+            ("tooi ", ["tôi "]), ("windows ", ["windows "]), ("carr.", ["car."]),
+            // The space after the comma: no word shown, a character of its own.
+            ("Vieetj, ", ["Việt,", " "]),
+        ])
     func endingCharacterWithWord(_ keys: String, _ commits: [String]) {
         var s = Session()
         s.type(keys)
@@ -184,7 +191,8 @@ struct MarkedComposerTests {
         #expect(s.app.document == "tess ")
     }
 
-    @Test("the double-key lock ends when ⌫ deletes the double key's letter in the marked word (D26)")
+    @Test(
+        "the double-key lock ends when ⌫ deletes the double key's letter in the marked word (D26)")
     func doubledLetterDeleted() {
         var s = Session()
         s.type("carr")
@@ -200,7 +208,7 @@ struct MarkedComposerTests {
         var s = Session()
         s.type("hocf")
         #expect(s.app.marked == "hòc")
-        s.key(.ignore) // arrow, Esc, ⌘ combo
+        s.key(.ignore)  // arrow, Esc, ⌘ combo
         #expect(s.app.document == "hòc")
         #expect(s.app.marked == "")
         #expect(!s.engine.isComposing)
@@ -224,10 +232,12 @@ struct MarkedComposerTests {
         #expect(s.passedWithMarked == 0)
     }
 
-    @Test("not in underline mode (also for a plain letter next to existing text): text already in the app is never read, the letter starts a word (D20)")
+    @Test(
+        "not in underline mode (also for a plain letter next to existing text): text already in the app is never read, the letter starts a word (D20)"
+    )
     func noReadInUnderlineMode() {
         var s = Session()
-        s.app.document = "q"   // ⟦q⟧uer: in-place mode would join it into "quẻ"
+        s.app.document = "q"  // ⟦q⟧uer: in-place mode would join it into "quẻ"
         s.type("uer ")
         // The client protocol has no position or text read; the word is "uer" alone,
         // "ủe" is not a syllable, so the word end restores it (D4).
@@ -236,7 +246,9 @@ struct MarkedComposerTests {
         #expect(s.overCalls == 0)
     }
 
-    @Test("reset events (click, deactivate, client/source/settings change) commit; empty does nothing")
+    @Test(
+        "reset events (click, deactivate, client/source/settings change) commit; empty does nothing"
+    )
     func commitEvent() {
         var s = Session()
         #expect(s.composer.commit(engine: &s.engine, client: s.app) == .none)
@@ -272,14 +284,17 @@ struct MarkedComposerTests {
 
     @Test("same text as in-place replacement for random key sequences (D18: no crash)")
     func matchesInPlace() {
-        let alphabet: [KeyRoute] = Array("aeiouydwsfrxjzcnghtqkpblmAEO0123456789".unicodeScalars).map { .character($0) }
+        let alphabet: [KeyRoute] =
+            Array("aeiouydwsfrxjzcnghtqkpblmAEO0123456789".unicodeScalars).map { .character($0) }
             + Array(" ,.!?()\"'-".unicodeScalars).map { .character($0) }
             + [.backspace, .backspace, .backspace, .endWord, .ignore]
         var rng = SplitMix(0xDA0)
-        for options in [DauSettings.defaults.engineOptions,
-                        EngineOptions(inputMethod: .vni),
-                        EngineOptions(inputMethod: .simpleTelex, freeMarking: false, autoRestore: false),
-                        EngineOptions(advanced: .consonantShortcuts)] {
+        for options in [
+            DauSettings.defaults.engineOptions,
+            EngineOptions(inputMethod: .vni),
+            EngineOptions(inputMethod: .simpleTelex, freeMarking: false, autoRestore: false),
+            EngineOptions(advanced: .consonantShortcuts),
+        ] {
             for _ in 0..<300 {
                 var s = Session(engine: VietEngine(options: options))
                 var reference = VietEngine(options: options)
@@ -299,7 +314,9 @@ struct MarkedComposerTests {
     }
 
     /// The in-place controller's effect on the document, for comparison.
-    private func inPlace(_ route: KeyRoute, engine: inout VietEngine, screen: inout [Unicode.Scalar]) {
+    private func inPlace(
+        _ route: KeyRoute, engine: inout VietEngine, screen: inout [Unicode.Scalar]
+    ) {
         func apply(_ action: Action, passed: () -> Void) {
             switch action {
             case .passThrough: passed()
@@ -328,10 +345,17 @@ struct MarkedComposerTests {
         var settings = DauSettings.defaults
         settings.upsert(AppRule(bundleID: "com.google.Chrome", underline: true))
         settings.upsert(AppRule(bundleID: "com.apple.Safari", underline: false))
-        #expect(UnderlineMode.isOn(settings: settings, bundleID: "com.google.Chrome", debugForced: []))
-        #expect(!UnderlineMode.isOn(settings: settings, bundleID: "com.apple.Safari", debugForced: []))
-        #expect(!UnderlineMode.isOn(settings: settings, bundleID: "com.apple.calculator", debugForced: []))
-        #expect(UnderlineMode.isOn(settings: settings, bundleID: "com.apple.calculator", debugForced: ["com.apple.calculator"]))
+        #expect(
+            UnderlineMode.isOn(settings: settings, bundleID: "com.google.Chrome", debugForced: []))
+        #expect(
+            !UnderlineMode.isOn(settings: settings, bundleID: "com.apple.Safari", debugForced: []))
+        #expect(
+            !UnderlineMode.isOn(
+                settings: settings, bundleID: "com.apple.calculator", debugForced: []))
+        #expect(
+            UnderlineMode.isOn(
+                settings: settings, bundleID: "com.apple.calculator",
+                debugForced: ["com.apple.calculator"]))
         #expect(!UnderlineMode.isOn(settings: settings, bundleID: "?", debugForced: ["?"]))
         #expect(!UnderlineMode.isOn(settings: settings, bundleID: "", debugForced: [""]))
     }

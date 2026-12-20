@@ -36,4 +36,3 @@ struct ReplacedBaselines: Sendable {
         count = 0
     }
 }
-

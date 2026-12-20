@@ -1,5 +1,6 @@
-import Testing
 import DauEngine
+import Testing
+
 @testable import DauShared
 
 /// TypingPreview drives the engine as the input method does. The Settings samples
@@ -8,7 +9,9 @@ import DauEngine
 struct TypingPreviewTests {
     @Test("types a sentence and ends the last word")
     func sentence() {
-        #expect(TypingPreview.type("tooi yeeu tieengs Vieetj", options: EngineOptions()) == "tôi yêu tiếng Việt")
+        #expect(
+            TypingPreview.type("tooi yeeu tieengs Vieetj", options: EngineOptions())
+                == "tôi yêu tiếng Việt")
         // The final word boundary restores a foreign word (D4).
         #expect(TypingPreview.type("windows", options: EngineOptions()) == "windows")
     }

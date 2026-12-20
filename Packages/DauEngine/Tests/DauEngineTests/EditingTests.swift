@@ -1,4 +1,5 @@
 import Testing
+
 @testable import DauEngine
 
 @Suite("5. Backspace, word length, capitals, digits")
@@ -25,11 +26,12 @@ struct EditingTests {
     /// D26: the double-key lock holds while the double key's letter is shown, also after
     /// ⌫, and never carries into the next word.
     @Test(arguments: [
-        Case("tesst⌫s", "tess"), Case("tesst⌫s ", "tess "), Case("carrs", "cars"), Case("carrs⌫r", "carr"),
+        Case("tesst⌫s", "tess"), Case("tesst⌫s ", "tess "), Case("carrs", "cars"),
+        Case("carrs⌫r", "carr"),
         Case("carrt⌫r", "carr"),
-        Case("wnw⌫w", "ww"),   // "ưn" + w turns ư back into w: that letter is still shown
+        Case("wnw⌫w", "ww"),  // "ưn" + w turns ư back into w: that letter is still shown
         Case("tesst⌫s cas", "tess cá"),
-        Case("aaa⌫⌫a", "a"),   // erasing the whole word ends it, and its lock with it
+        Case("aaa⌫⌫a", "a"),  // erasing the whole word ends it, and its lock with it
     ])
     func doubleLockHoldsWhileShown(_ c: Case) { expectTyped(c.keys, c.expected) }
 
@@ -41,14 +43,16 @@ struct EditingTests {
         Case("CARR⌫R", "CẢ"), Case("huaww⌫w", "hưa"),
         // Accepted consequences (D26).
         Case("tesst⌫⌫st", "tét"), Case("tesst⌫⌫st ", "tét "), Case("passs⌫⌫ssword", "pasword"),
-        Case("tesst⌫⌫sst ", "test "),   // to keep the keys, double again
-        Case("carr⌫r⌫r", "cr"),          // ⌫ on "cả" drops "ả" (D32)
+        Case("tesst⌫⌫sst ", "test "),  // to keep the keys, double again
+        Case("carr⌫r⌫r", "cr"),  // ⌫ on "cả" drops "ả" (D32)
         Case("ofif⌫⌫ffice.", "ofice."),  // the simulator's "office": "ff" is a double again
     ])
     func backspaceReleasesDoubleLock(_ c: Case) { expectTyped(c.keys, c.expected) }
 
     /// D26 × D32: the releasing ⌫ itself leaves the same text as with the lock.
-    @Test(arguments: ["carr", "aaa", "ddd", "nhaamff", "bass", "tooiss", "tesst⌫", "hoaff", "tooiff"])
+    @Test(arguments: [
+        "carr", "aaa", "ddd", "nhaamff", "bass", "tooiss", "tesst⌫", "hoaff", "tooiff",
+    ])
     func releasingBackspaceUnchanged(_ keys: String) {
         var t = Typist()
         t.type(keys)
@@ -65,8 +69,8 @@ struct EditingTests {
         Case("permission⌫⌫⌫⌫⌫⌫⌫⌫⌫⌫vieetj", "việt"),
         Case("permission⌫⌫⌫⌫⌫⌫⌫⌫⌫⌫vieetj ", "việt "),
         Case("Permission⌫⌫⌫⌫⌫⌫⌫⌫⌫⌫Vieetj", "Việt"),
-        Case("permission⌫⌫⌫⌫⌫⌫⌫⌫⌫⌫⌫vieetj", "việt"),   // extra ⌫ on an empty field
-        Case("permissionsx⌫⌫⌫⌫⌫⌫⌫⌫⌫⌫⌫⌫vieetj", "việt"),   // typed past the overflow key
+        Case("permission⌫⌫⌫⌫⌫⌫⌫⌫⌫⌫⌫vieetj", "việt"),  // extra ⌫ on an empty field
+        Case("permissionsx⌫⌫⌫⌫⌫⌫⌫⌫⌫⌫⌫⌫vieetj", "việt"),  // typed past the overflow key
     ])
     func overflowEndsWhenEmptied(_ c: Case) { expectTyped(c.keys, c.expected) }
 
@@ -121,9 +125,9 @@ struct EditingTests {
     /// D33: an 8th letter restores the keys typed at once and the rest passes through.
     @Test func overflowRestoresImmediately() {
         var t = Typist()
-        t.type("Sunrisea")          // "Sủnise" + "a" → 7 letters (8 keys), still transformed
+        t.type("Sunrisea")  // "Sủnise" + "a" → 7 letters (8 keys), still transformed
         #expect(t.string == "Sủnisea")
-        t.type("a")                 // 8th letter
+        t.type("a")  // 8th letter
         #expect(t.string == "Sunriseaa")
         t.type("ss ")
         #expect(t.string == "Sunriseaass ")
@@ -141,7 +145,7 @@ struct EditingTests {
     }
 
     @Test func longWordsLoseNothing() {
-        let word = String(repeating: "vieetj", count: 7)   // 42 keys
+        let word = String(repeating: "vieetj", count: 7)  // 42 keys
         expectTyped(word + " ", word + " ")
         let keys = "a" + String(repeating: "sf", count: 20) + " "  // tone toggles only
         expectTyped(keys, keys)

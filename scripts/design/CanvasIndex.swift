@@ -17,7 +17,8 @@ func fail(_ message: String) -> Never {
     exit(1)
 }
 
-let usage = "Cách dùng: canvas-index boards|readme canvas.json, hoặc canvas-index resize canvas.json tên chiều-cao…"
+let usage =
+    "Cách dùng: canvas-index boards|readme canvas.json, hoặc canvas-index resize canvas.json tên chiều-cao…"
 
 /// A JSON number as Python prints it: "762" for an integer, "762.5" for a fraction.
 func number(_ value: Any?) -> String {
@@ -27,12 +28,17 @@ func number(_ value: Any?) -> String {
 
 /// (name, board) for every board outside the "archive" page, in canvas order.
 func renderedBoards(_ path: String) -> [(String, [String: Any])] {
-    guard let data = FileManager.default.contents(atPath: path) else { fail("Không đọc được \(path)") }
+    guard let data = FileManager.default.contents(atPath: path) else {
+        fail("Không đọc được \(path)")
+    }
     guard let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
-          let boards = root["boards"] as? [String: Any],
-          let order = root["order"] as? [String] else { fail("\(path): thiếu \"boards\" hoặc \"order\"") }
+        let boards = root["boards"] as? [String: Any],
+        let order = root["order"] as? [String]
+    else { fail("\(path): thiếu \"boards\" hoặc \"order\"") }
     return order.compactMap { name in
-        guard let board = boards[name] as? [String: Any] else { fail("\(path): \"order\" có \(name) nhưng \"boards\" không có") }
+        guard let board = boards[name] as? [String: Any] else {
+            fail("\(path): \"order\" có \(name) nhưng \"boards\" không có")
+        }
         return board["page"] as? String == "archive" ? nil : (name, board)
     }
 }
@@ -40,7 +46,9 @@ func renderedBoards(_ path: String) -> [(String, [String: Any])] {
 func readme(_ path: String) {
     var sections: [(String, [(title: String, stem: String)])] = []
     for (name, board) in renderedBoards(path) {
-        guard let title = board["title"] as? String else { fail("\(path): \(name) không có \"title\"") }
+        guard let title = board["title"] as? String else {
+            fail("\(path): \(name) không có \"title\"")
+        }
         let section = title.range(of: " – ").map { String(title[..<$0.lowerBound]) } ?? "Khác"
         let stem = name.hasSuffix(".dc.html") ? String(name.dropLast(".dc.html".count)) : name
         if let i = sections.firstIndex(where: { $0.0 == section }) {
@@ -50,11 +58,15 @@ func readme(_ path: String) {
         }
     }
     print("# Bản chụp canvas thiết kế\n")
-    print("Ảnh chụp các artboard trên mọi trang của canvas mockup, để xem thiết kế đã duyệt mà "
-        + "không cần mở canvas trên claude.ai. Canvas vẫn là nơi sửa thiết kế (`Apps/Dau/CLAUDE.md`); "
-        + "thư mục này chỉ là bản chụp, sinh bằng `scripts/design/render-canvas.sh`, không sửa tay.\n")
+    print(
+        "Ảnh chụp các artboard trên mọi trang của canvas mockup, để xem thiết kế đã duyệt mà "
+            + "không cần mở canvas trên claude.ai. Canvas vẫn là nơi sửa thiết kế (`Apps/Dau/CLAUDE.md`); "
+            + "thư mục này chỉ là bản chụp, sinh bằng `scripts/design/render-canvas.sh`, không sửa tay.\n"
+    )
     print("- `*.png`: ảnh chụp từng artboard.")
-    print("- `src/*.dc.html`: nguồn của artboard (nội dung, câu chữ chính xác); đọc file này thay cho canvas.")
+    print(
+        "- `src/*.dc.html`: nguồn của artboard (nội dung, câu chữ chính xác); đọc file này thay cho canvas."
+    )
     print("- `canvas.json`: vị trí, kích thước và tiêu đề các artboard.\n")
     for (section, items) in sections {
         print("## \(section)\n")
@@ -91,7 +103,10 @@ func row(of name: String, in frames: [String: Frame]) -> Set<String> {
                 let m = frames[member]!
                 return frame.x <= m.x + m.w + rowGapLimit && m.x <= frame.x + frame.w + rowGapLimit
             }
-            if touches { row.insert(other); grew = true }
+            if touches {
+                row.insert(other)
+                grew = true
+            }
         }
     }
     return row
@@ -102,12 +117,15 @@ func row(of name: String, in frames: [String: Frame]) -> Set<String> {
 /// their rows, so a state board beside its section stays level with it.
 func resize(_ path: String, _ heights: [(String, Int)]) {
     guard let data = FileManager.default.contents(atPath: path),
-          let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
-          let boards = root["boards"] as? [String: [String: Any]] else { fail("\(path): thiếu \"boards\"") }
+        let root = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any],
+        let boards = root["boards"] as? [String: [String: Any]]
+    else { fail("\(path): thiếu \"boards\"") }
     var frames = boards.mapValues { board in
-        Frame(page: board["page"] as? String ?? "", x: (board["x"] as? NSNumber)?.intValue ?? 0,
-              y: (board["y"] as? NSNumber)?.intValue ?? 0, w: (board["w"] as? NSNumber)?.intValue ?? 0,
-              h: (board["h"] as? NSNumber)?.intValue ?? 0)
+        Frame(
+            page: board["page"] as? String ?? "", x: (board["x"] as? NSNumber)?.intValue ?? 0,
+            y: (board["y"] as? NSNumber)?.intValue ?? 0,
+            w: (board["w"] as? NSNumber)?.intValue ?? 0,
+            h: (board["h"] as? NSNumber)?.intValue ?? 0)
     }
     let original = frames
     for (name, height) in heights {
@@ -120,8 +138,11 @@ func resize(_ path: String, _ heights: [(String, Int)]) {
         let page = frames[name]!.page
         let left = resizedRow.map { frames[$0]!.x }.min()!
         let right = resizedRow.map { frames[$0]!.x + frames[$0]!.w }.max()!
-        var moving = Set(frames.filter { $0.value.page == page && $0.value.y >= oldBottom
-            && $0.value.x < right && left < $0.value.x + $0.value.w }.keys)
+        var moving = Set(
+            frames.filter {
+                $0.value.page == page && $0.value.y >= oldBottom
+                    && $0.value.x < right && left < $0.value.x + $0.value.w
+            }.keys)
         for member in moving { moving.formUnion(row(of: member, in: frames)) }
         for member in moving { frames[member]!.y += delta }
     }
@@ -138,10 +159,14 @@ if arguments.first == "resize" {
     let pairs = arguments.dropFirst(2)
     guard arguments.count >= 4, pairs.count % 2 == 0 else { fail(usage) }
     let values = Array(pairs)
-    resize(arguments[1], stride(from: 0, to: values.count, by: 2).map { i in
-        guard let height = Int(values[i + 1]) else { fail("Chiều cao không phải số: \(values[i + 1])") }
-        return (values[i], height)
-    })
+    resize(
+        arguments[1],
+        stride(from: 0, to: values.count, by: 2).map { i in
+            guard let height = Int(values[i + 1]) else {
+                fail("Chiều cao không phải số: \(values[i + 1])")
+            }
+            return (values[i], height)
+        })
     exit(0)
 }
 guard arguments.count == 2 else { fail(usage) }

@@ -18,11 +18,15 @@ final class InputSourceStatus {
         let refresh: @Sendable (Notification) -> Void = { [weak self] _ in
             Task { @MainActor in self?.refresh() }
         }
-        tokens.append(NotificationCenter.default.addObserver(
-            forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main, using: refresh))
-        tokens.append(DistributedNotificationCenter.default().addObserver(
-            forName: NSNotification.Name(kTISNotifyEnabledKeyboardInputSourcesChanged as String),
-            object: nil, queue: .main, using: refresh))
+        tokens.append(
+            NotificationCenter.default.addObserver(
+                forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main,
+                using: refresh))
+        tokens.append(
+            DistributedNotificationCenter.default().addObserver(
+                forName: NSNotification.Name(
+                    kTISNotifyEnabledKeyboardInputSourcesChanged as String),
+                object: nil, queue: .main, using: refresh))
     }
 
     /// For previews and tests.
@@ -38,7 +42,9 @@ final class InputSourceStatus {
     /// test as `SystemInputMethodInstaller.status()`; nil without an input method bundle.
     nonisolated static func query() -> Bool? {
         guard let modeID = inputModeID, let bundleID = inputMethodBundleID else {
-            if logOnce.firstTime("status-no-embedded-mode") { installLogger.fault("event=status-no-embedded-mode") }
+            if logOnce.firstTime("status-no-embedded-mode") {
+                installLogger.fault("event=status-no-embedded-mode")
+            }
             return nil
         }
         return SystemTextInputSources.readStoredEnabledIDs(bundleID: bundleID).contains(modeID)
@@ -46,7 +52,8 @@ final class InputSourceStatus {
 
     /// The Vietnamese input mode ID of the input method inside this app.
     nonisolated static let inputModeID: String? = InputMethodBundleFiles.info(
-        at: Bundle.main.bundleURL.appendingPathComponent("Contents/Library/Input Methods/DauInputMethod.app"))?
+        at: Bundle.main.bundleURL.appendingPathComponent(
+            "Contents/Library/Input Methods/DauInputMethod.app"))?
         .vietnameseModeID
 
     /// Bundle ID of the input method shipped inside this app.

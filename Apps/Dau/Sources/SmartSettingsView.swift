@@ -1,5 +1,5 @@
-import SwiftUI
 import DauShared
+import SwiftUI
 
 /// "Smart Typing" (mockups "SettingsSmart", "SettingsSmartAdvanced"; D4, D20, D21–D23).
 struct SmartSettingsView: View {
@@ -13,7 +13,9 @@ struct SmartSettingsView: View {
             Section(header: Text("Foreign words")) {
                 Toggle(isOn: $model.settings.autoRestore) {
                     Text("Restore non-Vietnamese words")
-                    Text("When you finish a word (Space, punctuation, Return), a word that isn’t Vietnamese stays as you typed it")
+                    Text(
+                        "When you finish a word (Space, punctuation, Return), a word that isn’t Vietnamese stays as you typed it"
+                    )
                 }
                 .layoutProbe("firstRow")
                 VStack(alignment: .leading, spacing: 8) {
@@ -22,7 +24,10 @@ struct SmartSettingsView: View {
                     }
                     let wins = SettingsSamples.vietnameseWins(method)
                     let keep = SettingsSamples.keepOriginal(method)
-                    Subtitle(Text("A word that is also Vietnamese stays Vietnamese: “\(wins.keys)” gives “\(wins.result)”. To keep the letters you typed, press the mark key twice: “\(keep.keys)” gives “\(keep.result)”."))
+                    Subtitle(
+                        Text(
+                            "A word that is also Vietnamese stays Vietnamese: “\(wins.keys)” gives “\(wins.result)”. To keep the letters you typed, press the mark key twice: “\(keep.keys)” gives “\(keep.result)”."
+                        ))
                 }
             }
 
@@ -34,7 +39,9 @@ struct SmartSettingsView: View {
                     }
                     // D20: only the text right before the cursor, never with an "Underline"
                     // rule.
-                    Text("Put the cursor right after a word, then type a mark key. Not available in apps with an “Underline” rule.")
+                    Text(
+                        "Put the cursor right after a word, then type a mark key. Not available in apps with an “Underline” rule."
+                    )
                 }
                 WrappingHStack {
                     ExampleChips(example: SettingsSamples.addMarks(method))
@@ -96,13 +103,21 @@ struct AdvancedOptions: View {
 
     private var shortcutsHint: String {
         // D21; w → qu exists only in VNI (D23). D22: say that this turns the other off.
-        String(localized: "Word start: f → ph, j → gi (VNI also w → qu) · Word end: g → ng, h → nh, k → ch. Applied when you finish a word, only if the result is a valid Vietnamese word. Turning this on turns off Allow consonants z, f, w, j.")
+        String(
+            localized:
+                "Word start: f → ph, j → gi (VNI also w → qu) · Word end: g → ng, h → nh, k → ch. Applied when you finish a word, only if the result is a valid Vietnamese word. Turning this on turns off Allow consonants z, f, w, j."
+        )
     }
 
     private var zfwjHint: String {
         // D22, D23: in Telex a leading w is always ư, noted only while Telex is used.
         settings.typingMethod == .telex
-            ? String(localized: "For loanwords and names. Turning this on turns off Consonant shortcuts. In Telex, w at the start of a word always becomes ư, so this only affects z, f, j.")
-            : String(localized: "For loanwords and names. Turning this on turns off Consonant shortcuts.")
+            ? String(
+                localized:
+                    "For loanwords and names. Turning this on turns off Consonant shortcuts. In Telex, w at the start of a word always becomes ư, so this only affects z, f, j."
+            )
+            : String(
+                localized: "For loanwords and names. Turning this on turns off Consonant shortcuts."
+            )
     }
 }

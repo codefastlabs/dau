@@ -1,8 +1,9 @@
-import Foundation
 import DauEngine
 import DauShared
-@testable import DauInputMethodCore
+import Foundation
 import Testing
+
+@testable import DauInputMethodCore
 
 /// D11 "Sau phím tắt" in Chrome, which runs a menu shortcut (⌘A, ⌘Z, ⌘⇧Z) only once the page
 /// gives the key back, so the keys typed meanwhile reach the page first, and the first answer
@@ -37,9 +38,12 @@ struct LateShortcutTests {
 
     /// The first replacement comes as many units after the anchor as the undo removed: a proof
     /// lacking every edit since the anchor would fit without comparing anything read.
-    @Test("⌘Z applied after its answer, a word marked at its second unit",
-          arguments: [(" ddi ", "Hôm nay trời đ đi "), (" ow ", "Hôm nay trời đ ơ "),
-                      (" ex ", "Hôm nay trời đ ẽ "), (" express ", "Hôm nay trời đ express ")])
+    @Test(
+        "⌘Z applied after its answer, a word marked at its second unit",
+        arguments: [
+            (" ddi ", "Hôm nay trời đ đi "), (" ow ", "Hôm nay trời đ ơ "),
+            (" ex ", "Hôm nay trời đ ẽ "), (" express ", "Hôm nay trời đ express "),
+        ])
     func undoAppliedLateShortWord(keys: String, expected: String) {
         var s = LateSession()
         s.interval = 0.01
@@ -83,8 +87,9 @@ struct LateShortcutTests {
 
     /// `select-all`: the D20 read at "C" answered before the page selected everything, so "C"
     /// went in after "đẹp"; the page then selected all of it and "huc" typed over it.
-    @Test("⌘A applied after the first letter: the word gets its first letter back",
-          arguments: ["huc", "hu"])
+    @Test(
+        "⌘A applied after the first letter: the word gets its first letter back",
+        arguments: ["huc", "hu"])
     func selectAllAfterFirstLetter(answer: String) {
         var s = LateSession()
         s.interval = 0.01
@@ -129,7 +134,8 @@ struct LateShortcutTests {
     }
 
     /// One unit of what was typed since the shortcut is not enough to place the caret.
-    @Test("⌘A applied after the first letter, the page answering with one letter: its answer stands")
+    @Test(
+        "⌘A applied after the first letter, the page answering with one letter: its answer stands")
     func oneUnitRead() {
         var s = LateSession()
         s.interval = 0.01
@@ -173,27 +179,36 @@ struct CursorTrackerShortcutTests {
     @Test("the text read is what was typed less its last two edits: the caret moves by -2")
     func lacking() {
         let t = Self.tracker(afterShortcut: true)
-        let resolved = t.resolveAfterShortcut(Self.units("trời đ q"), at: NSRange(location: 16, length: 0),
-                                              word: Self.units("qua"), accept: { _ in true })
+        let resolved = t.resolveAfterShortcut(
+            Self.units("trời đ q"), at: NSRange(location: 16, length: 0),
+            word: Self.units("qua"), accept: { _ in true })
         #expect(resolved == .init(offset: -2, lacking: 2))
     }
 
     @Test("no shortcut before the anchor, or an answer at the caret: nothing to resolve")
     func notAfterShortcut() {
         let read = Self.units("trời đ q")
-        #expect(Self.tracker(afterShortcut: false).resolveAfterShortcut(
-            read, at: NSRange(location: 16, length: 0), word: Self.units("qua"), accept: { _ in true }) == nil)
-        #expect(Self.tracker(afterShortcut: true).resolveAfterShortcut(
-            read, at: NSRange(location: 20, length: 0), word: Self.units("qua"), accept: { _ in true }) == nil)
+        #expect(
+            Self.tracker(afterShortcut: false).resolveAfterShortcut(
+                read, at: NSRange(location: 16, length: 0), word: Self.units("qua"),
+                accept: { _ in true }) == nil)
+        #expect(
+            Self.tracker(afterShortcut: true).resolveAfterShortcut(
+                read, at: NSRange(location: 20, length: 0), word: Self.units("qua"),
+                accept: { _ in true }) == nil)
     }
 
     @Test("text that does not end with what was typed is not placed")
     func otherText() {
         let t = Self.tracker(afterShortcut: true)
-        #expect(t.resolveAfterShortcut(Self.units("trời đẹp"), at: NSRange(location: 16, length: 0),
-                                       word: Self.units("qua"), accept: { _ in true }) == nil)
-        #expect(t.resolveAfterShortcut(Self.units("trời đ qa"), at: NSRange(location: 17, length: 0),
-                                       word: Self.units("qua"), accept: { _ in true }) == nil)
+        #expect(
+            t.resolveAfterShortcut(
+                Self.units("trời đẹp"), at: NSRange(location: 16, length: 0),
+                word: Self.units("qua"), accept: { _ in true }) == nil)
+        #expect(
+            t.resolveAfterShortcut(
+                Self.units("trời đ qa"), at: NSRange(location: 17, length: 0),
+                word: Self.units("qua"), accept: { _ in true }) == nil)
     }
 
     @Test("the end of the word after the start of the document: kept, when all typed is the word")
@@ -202,10 +217,16 @@ struct CursorTrackerShortcutTests {
         t.anchor(at: 16, afterShortcut: true)
         for unit in ["C", "h", "u", "c"] { t.typedAtCaret(unit) }
         let at3 = NSRange(location: 3, length: 0)
-        #expect(t.resolveAfterShortcut(Self.units("huc"), at: at3, word: Self.units("Chuc"), accept: { _ in true })
+        #expect(
+            t.resolveAfterShortcut(
+                Self.units("huc"), at: at3, word: Self.units("Chuc"), accept: { _ in true })
                 == .init(offset: -17, lacking: 0, kept: 3))
-        #expect(t.resolveAfterShortcut(Self.units("huc"), at: at3, word: Self.units("huc"), accept: { _ in true }) == nil)
-        #expect(t.resolveAfterShortcut(Self.units("xhuc"), at: NSRange(location: 4, length: 0),
-                                       word: Self.units("Chuc"), accept: { _ in true }) == nil)
+        #expect(
+            t.resolveAfterShortcut(
+                Self.units("huc"), at: at3, word: Self.units("huc"), accept: { _ in true }) == nil)
+        #expect(
+            t.resolveAfterShortcut(
+                Self.units("xhuc"), at: NSRange(location: 4, length: 0),
+                word: Self.units("Chuc"), accept: { _ in true }) == nil)
     }
 }

@@ -1,8 +1,8 @@
 import AppKit
+import DauInputMethodCore
+import DauShared
 import InputMethodKit
 import os
-import DauShared
-import DauInputMethodCore
 
 // Entry point of the input method process.
 // IMKServer registers the Mach connection named in Info.plist (InputMethodConnectionName);
@@ -10,8 +10,11 @@ import DauInputMethodCore
 
 let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "DauInputMethod", category: "server")
 
-guard let connectionName = Bundle.main.object(forInfoDictionaryKey: "InputMethodConnectionName") as? String,
-      !connectionName.isEmpty else {
+guard
+    let connectionName = Bundle.main.object(forInfoDictionaryKey: "InputMethodConnectionName")
+        as? String,
+    !connectionName.isEmpty
+else {
     logger.fault("InputMethodConnectionName missing from Info.plist")
     exit(1)
 }
@@ -28,10 +31,10 @@ if Bundle.main.bundleIdentifier == nil {
 }
 
 #if DEBUG
-// Debug only: log the settings at launch and on every change (SettingsReloadLog).
-let settingsReloadLog = SettingsReloadLog.start()
+    // Debug only: log the settings at launch and on every change (SettingsReloadLog).
+    let settingsReloadLog = SettingsReloadLog.start()
 #else
-let settingsReloadLog: SettingsChangeObserver? = nil
+    let settingsReloadLog: SettingsChangeObserver? = nil
 #endif
 
 // D16, D37: the host app asks this process to quit after replacing the bundle or moving
@@ -40,14 +43,19 @@ let executablePath = Bundle.main.executablePath ?? ""
 let launchedFrom = InputMethodLifecycle.BundleFile.at(executablePath)
 if launchedFrom == nil {
     // `shouldQuit` then accepts every quit request, from any process.
-    logger.error("event=launch-file-unread exec_path=\(executablePath.isEmpty ? 0 : 1, privacy: .public)")
+    logger.error(
+        "event=launch-file-unread exec_path=\(executablePath.isEmpty ? 0 : 1, privacy: .public)")
 }
 let quitObserver = InputMethodLifecycle.observeQuitRequests(
-    inputMethodBundleID: Bundle.main.bundleIdentifier ?? "DauInputMethod", on: .main) {
+    inputMethodBundleID: Bundle.main.bundleIdentifier ?? "DauInputMethod", on: .main
+) {
     MainActor.assumeIsolated {
         // Anyone can post this notification: quit only when the bundle on disk changed.
-        guard InputMethodLifecycle.shouldQuit(launchedFrom: launchedFrom,
-                                              now: InputMethodLifecycle.BundleFile.at(executablePath)) else {
+        guard
+            InputMethodLifecycle.shouldQuit(
+                launchedFrom: launchedFrom,
+                now: InputMethodLifecycle.BundleFile.at(executablePath))
+        else {
             logger.notice("event=quit-ignored reason=bundle-unchanged")
             return
         }
@@ -56,7 +64,7 @@ let quitObserver = InputMethodLifecycle.observeQuitRequests(
         // Next turn of the run loop, so the controllers' commits reach the clients first.
         DispatchQueue.main.async {
             #if DEBUG
-            PerfLog.drainIfStarted(.quit)
+                PerfLog.drainIfStarted(.quit)
             #endif
             exit(0)
         }

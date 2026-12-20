@@ -1,7 +1,8 @@
-import Foundation
 import DauShared
-@testable import DauInputMethodCore
+import Foundation
 import Testing
+
+@testable import DauInputMethodCore
 
 /// D20 "Từ D4 vừa khôi phục sau gõ đúp": a word end that drops a double key's baseline
 /// (D4 "Mốc khôi phục") restores the keys; ⌫ back into the word follows the composition
@@ -9,13 +10,15 @@ import Testing
 /// the next key applies to that composition.
 @Suite("InPlaceComposer: D20, a word D4 just restored after a double key")
 struct InPlaceComposerRestoredDoubleTests {
-    @Test("⌫ to the double key's letter, then keys apply to the composition", arguments: [
-        ("nhaamff ⌫⌫f ", "nhầm "),
-        ("tieessn ⌫⌫⌫ns ", "tiến "),
-        ("truwowssc ⌫⌫⌫cs ", "trước "),
-        ("nhaamff,⌫⌫f,", "nhầm,"),
-        ("nhaamff⏎⌫⌫f ", "nhầm "),
-    ])
+    @Test(
+        "⌫ to the double key's letter, then keys apply to the composition",
+        arguments: [
+            ("nhaamff ⌫⌫f ", "nhầm "),
+            ("tieessn ⌫⌫⌫ns ", "tiến "),
+            ("truwowssc ⌫⌫⌫cs ", "trước "),
+            ("nhaamff,⌫⌫f,", "nhầm,"),
+            ("nhaamff⏎⌫⌫f ", "nhầm "),
+        ])
     func appliesToComposition(_ keys: String, _ expected: String) {
         var s = InPlaceSession()
         s.type(keys)
@@ -23,13 +26,14 @@ struct InPlaceComposerRestoredDoubleTests {
         #expect(s.overCalls == 0)
     }
 
-    @Test("English words: the restore stays, and a ⌫ that has not reached the double key's letter changes nothing",
-          arguments: [
-              ("monsoon ", "monsoon "),
-              ("monsoom ⌫⌫n ", "monsoon "),
-              ("monsoon ⌫,", "monsoon,"),
-              ("worry ⌫.", "worry."),
-          ])
+    @Test(
+        "English words: the restore stays, and a ⌫ that has not reached the double key's letter changes nothing",
+        arguments: [
+            ("monsoon ", "monsoon "),
+            ("monsoom ⌫⌫n ", "monsoon "),
+            ("monsoon ⌫,", "monsoon,"),
+            ("worry ⌫.", "worry."),
+        ])
     func englishWords(_ keys: String, _ expected: String) {
         var s = InPlaceSession()
         s.type(keys)
@@ -39,14 +43,16 @@ struct InPlaceComposerRestoredDoubleTests {
 
     /// D4 "Mốc khôi phục": the composition taken over at the D20 read restores from the
     /// text the app showed then, plus the keys typed after, never from its own baselines.
-    @Test("⌫ to or past the double key's letter, then the letters again", arguments: [
-        ("worry ⌫⌫⌫ry ", "worry "),
-        ("express ⌫⌫⌫ss ", "express "),
-        ("Kansas ⌫⌫⌫as ", "Kansas "),
-        ("Kansas ⌫⌫⌫sas ", "Kanssas "),  // "Kans" + s a s, as in any editor
-        ("worry ⌫⌫⌫rr ", "worrr "),     // "wor" + r r: the double's "ưor" keeps a mark
-        ("monsoon ⌫⌫⌫⌫on ", "monson "),  // ⌫ went past the double key's letter
-    ])
+    @Test(
+        "⌫ to or past the double key's letter, then the letters again",
+        arguments: [
+            ("worry ⌫⌫⌫ry ", "worry "),
+            ("express ⌫⌫⌫ss ", "express "),
+            ("Kansas ⌫⌫⌫as ", "Kansas "),
+            ("Kansas ⌫⌫⌫sas ", "Kanssas "),  // "Kans" + s a s, as in any editor
+            ("worry ⌫⌫⌫rr ", "worrr "),  // "wor" + r r: the double's "ưor" keeps a mark
+            ("monsoon ⌫⌫⌫⌫on ", "monson "),  // ⌫ went past the double key's letter
+        ])
     func restoresFromTextReadAtRelease(_ keys: String, _ expected: String) {
         var s = InPlaceSession()
         s.type(keys)
@@ -124,7 +130,8 @@ struct InPlaceComposerRestoredDoubleTests {
 
     /// "oroo" left "oỏ": ⌫ over "ỏ" also took the tone of r, so "o" + o would give "ô" and
     /// lose "r". The key goes on as typing the word's keys again (D20 "Gõ lại chữ vừa xoá").
-    @Test("a composition that lost an earlier key's mark with the double key's letter is not applied")
+    @Test(
+        "a composition that lost an earlier key's mark with the double key's letter is not applied")
     func lostMarkNotApplied() {
         var s = InPlaceSession()
         s.type("oroonoko ⌫⌫⌫⌫⌫⌫o")

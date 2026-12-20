@@ -1,6 +1,7 @@
 import Foundation
-@testable import DauInputMethodCore
 import Testing
+
+@testable import DauInputMethodCore
 
 /// The D20 read after ⌫ (see `BackspaceThenMarkTests`) with a late answer
 /// (`CursorTracker.prove`, D11 "App trả lời chậm").
@@ -10,8 +11,9 @@ struct LateBackspaceMarkTests {
     /// read at "j" answered 6 and 7 edits late in Chromium's cache form, the page's caret plus
     /// the space, the latest unit typed at the caret. It is proved back to the last answer
     /// on time (`LatenessBudget.editsSinceOnTimeAnswer`).
-    @Test("busy page, keys in a burst: a D20 read after ⌫ in Chromium's cache form, 6 or 7 edits late, is proved — Hoc ⌫j → Học",
-          arguments: [(6, "Chiều nay. "), (7, "Chiều nay ")])
+    @Test(
+        "busy page, keys in a burst: a D20 read after ⌫ in Chromium's cache form, 6 or 7 edits late, is proved — Hoc ⌫j → Học",
+        arguments: [(6, "Chiều nay. "), (7, "Chiều nay ")])
     func farBehindInCacheForm(_ edits: Int, _ answered: String) {
         var s = LateSession()
         s.interval = 0.017
@@ -30,7 +32,9 @@ struct LateBackspaceMarkTests {
         #expect(s.overCalls == 0)
     }
 
-    @Test("an app that changed the text at the followed caret (double space to a period): the D20 read takes its text as it is")
+    @Test(
+        "an app that changed the text at the followed caret (double space to a period): the D20 read takes its text as it is"
+    )
     func appTextChangedAtFollowedCaret() {
         var s = LateSession()
         s.type("Hoc  ")
@@ -52,14 +56,18 @@ struct LateBackspaceMarkTests {
         s.appEdit("Chiều nay cả ")
         s.type("⌫r")
         #expect(s.appText == "Chiều nay car")
-        #expect((s.last.typedWordReadProof?.editsSinceOnTimeAnswer ?? 0) > CursorTracker.LatenessBudget.humanPaceEdits)
+        #expect(
+            (s.last.typedWordReadProof?.editsSinceOnTimeAnswer ?? 0)
+                > CursorTracker.LatenessBudget.humanPaceEdits)
         #expect(s.last.typedWordReadProof?.proof?.text == nil)
     }
 
     /// Chrome, busy page, 80 ± 30 ms (`docs/internal/Compatibility.md` 5.2): after ⌘Z ⌘⇧Z no
     /// caret is followed, and at "s" the page answers two keys behind, after " q". Without an
     /// anchor the answer stands and "q" becomes "á" ("áua").
-    @Test("busy page, ⌘Z ⌘⇧Z, then a word answered two keys behind: anchored at the space, proved late — quá")
+    @Test(
+        "busy page, ⌘Z ⌘⇧Z, then a word answered two keys behind: anchored at the space, proved late — quá"
+    )
     func lateAfterUndoRedo() {
         var s = LateSession()
         s.type("Hoom nay trowif ddepj")
@@ -75,7 +83,9 @@ struct LateBackspaceMarkTests {
 
     /// ⌘Z that shortens the text, the space after it answered from before ⌘Z: the anchor is
     /// off by the units ⌘Z removed, and the word after it is read again as on a mismatch.
-    @Test("undo that shortens the text, the space answered from before it: the word after it comes out right")
+    @Test(
+        "undo that shortens the text, the space answered from before it: the word after it comes out right"
+    )
     func spaceAnsweredBeforeUndo() {
         var s = LateSession()
         s.type("Hoom nay ddepj")

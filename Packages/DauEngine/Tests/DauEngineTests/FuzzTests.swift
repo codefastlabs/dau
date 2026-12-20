@@ -4,6 +4,7 @@
 //   DAU_FUZZ_CASES=200000 swift test --package-path Packages/DauEngine --filter Fuzz
 import Foundation
 import Testing
+
 @testable import DauEngine
 
 /// Random operations in every configuration. After every operation:
@@ -18,8 +19,10 @@ struct FuzzTests {
     static let defaultSeed: UInt64 = 20_261_111
 
     @Test func randomOperationsKeepTheInvariants() {
-        guard let cases = FuzzTests.environmentNumber("DAU_FUZZ_CASES", default: FuzzTests.defaultCases),
-              let seed = FuzzTests.environmentNumber("DAU_FUZZ_SEED", default: FuzzTests.defaultSeed)
+        guard
+            let cases = FuzzTests.environmentNumber(
+                "DAU_FUZZ_CASES", default: FuzzTests.defaultCases),
+            let seed = FuzzTests.environmentNumber("DAU_FUZZ_SEED", default: FuzzTests.defaultSeed)
         else { return }
         let configs = FuzzTests.allConfigs
         var failures = 0
@@ -30,7 +33,8 @@ struct FuzzTests {
             if let problem = Fuzz.run(ops, options) {
                 failures += 1
                 if failures <= 5 {
-                    Issue.record("""
+                    Issue.record(
+                        """
                         case \(index) (seed \(seed)), \(options): \(problem)
                         ops: \(ops.map(\.description).joined(separator: " "))
                         """)
@@ -71,7 +75,8 @@ struct FuzzTests {
                     let tracked = engine.isComposing && !engine.overflow
                     engine.backspace()
                     if tracked, engine.shown != Array(before.dropLast()) {
-                        failures.append("\(escaped(keys)): \(escaped(before)) ⌫ → \(escaped(engine.shown))")
+                        failures.append(
+                            "\(escaped(keys)): \(escaped(before)) ⌫ → \(escaped(engine.shown))")
                         break
                     }
                 } else {
@@ -93,9 +98,10 @@ struct FuzzTests {
                 for restore in [true, false] {
                     for advanced in [EngineOptions.Advanced.off, .consonantShortcuts, .allowZFWJ] {
                         for tone in [EngineOptions.TonePlacement.modern, .classic] {
-                            all.append(EngineOptions(
-                                inputMethod: method, tonePlacement: tone, freeMarking: free,
-                                autoRestore: restore, advanced: advanced))
+                            all.append(
+                                EngineOptions(
+                                    inputMethod: method, tonePlacement: tone, freeMarking: free,
+                                    autoRestore: restore, advanced: advanced))
                         }
                     }
                 }
@@ -175,7 +181,9 @@ enum Fuzz {
 
     // MARK: Generation
 
-    static func key(_ r: inout SplitMix, _ options: EngineOptions, hostileBias: Int) -> Unicode.Scalar {
+    static func key(_ r: inout SplitMix, _ options: EngineOptions, hostileBias: Int)
+        -> Unicode.Scalar
+    {
         let x = r.below(100)
         if x < hostileBias {
             switch r.below(4) {
@@ -202,7 +210,8 @@ enum Fuzz {
         case 2:
             text = []
             for _ in 0..<(1 + r.below(6)) {
-                text.append(r.chance(70) ? r.pick(scalars("aeiouydAEIOUYnhtcg")) : r.pick(precomposed))
+                text.append(
+                    r.chance(70) ? r.pick(scalars("aeiouydAEIOUYnhtcg")) : r.pick(precomposed))
                 while r.chance(45) { text.append(r.pick(marks)) }
             }
         case 3:
@@ -216,7 +225,8 @@ enum Fuzz {
                 }
             }
         default:
-            text = scalars(r.pick(words).decomposedStringWithCanonicalMapping)
+            text =
+                scalars(r.pick(words).decomposedStringWithCanonicalMapping)
                 + scalars(r.pick(words))
         }
         if r.chance(25) && !text.isEmpty { text.removeFirst(r.below(text.count)) }
@@ -298,7 +308,8 @@ enum Fuzz {
                 if let typed { doc.append(typed) }
             case .replace(let deleteCount, let insert):
                 if deleteCount < 0 || deleteCount > doc.count - wordStart {
-                    return "step \(step): deletes \(deleteCount), the word has \(doc.count - wordStart)"
+                    return
+                        "step \(step): deletes \(deleteCount), the word has \(doc.count - wordStart)"
                 }
                 doc.removeLast(deleteCount)
                 doc.append(contentsOf: insert)
@@ -306,7 +317,8 @@ enum Fuzz {
             if wordStart > doc.count { wordStart = doc.count }
             if engine.isComposing && !engine.overflow {
                 if engine.shown != Array(doc[wordStart...]) {
-                    return "step \(step): engine shows \(escaped(engine.shown)), document word is \(escaped(Array(doc[wordStart...])))"
+                    return
+                        "step \(step): engine shows \(escaped(engine.shown)), document word is \(escaped(Array(doc[wordStart...])))"
                 }
             } else if !engine.isComposing {
                 wordStart = doc.count

@@ -18,8 +18,10 @@ enum SettingsSamples {
 
     /// The "Smart Typing" examples use the user's typing method with automatic restore
     /// on, since they describe what that switch does.
-    static func smart(_ keys: String, after displayed: String = "",
-                      _ method: DauSettings.TypingMethod) -> TypingExample {
+    static func smart(
+        _ keys: String, after displayed: String = "",
+        _ method: DauSettings.TypingMethod
+    ) -> TypingExample {
         let settings = DauSettings(typingMethod: method, autoRestore: true)
         return TypingExample(keys: keys, after: displayed, options: settings.engineOptions)
     }

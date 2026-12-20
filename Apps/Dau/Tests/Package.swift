@@ -10,7 +10,7 @@ let package = Package(
     defaultLocalization: "en",
     platforms: [.macOS(.v14)],
     dependencies: [
-        .package(path: "../../../Packages/DauShared"),
+        .package(path: "../../../Packages/DauShared")
     ],
     targets: [
         .target(

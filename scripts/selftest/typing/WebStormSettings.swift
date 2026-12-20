@@ -29,12 +29,23 @@ func fail(_ message: String) -> Never {
 }
 
 var arguments = Array(CommandLine.arguments.dropFirst())
-guard arguments.first == "prune" else { fail("usage: webstorm-settings prune --settings DIR --tmp DIR --ledger FILE --backup DIR [--dry-run]") }
+guard arguments.first == "prune" else {
+    fail(
+        "usage: webstorm-settings prune --settings DIR --tmp DIR --ledger FILE --backup DIR [--dry-run]"
+    )
+}
 arguments.removeFirst()
-var settingsPath = "", tmpPath = "", ledgerPath = "", backupPath = "", dryRun = false
+var settingsPath = ""
+var tmpPath = ""
+var ledgerPath = ""
+var backupPath = ""
+var dryRun = false
 while !arguments.isEmpty {
     let flag = arguments.removeFirst()
-    if flag == "--dry-run" { dryRun = true; continue }
+    if flag == "--dry-run" {
+        dryRun = true
+        continue
+    }
     guard let value = arguments.first else { fail("\(flag) needs a value") }
     arguments.removeFirst()
     switch flag {
@@ -56,19 +67,27 @@ func spellings(_ path: String) -> Set<String> {
     var trimmed = path
     while trimmed.count > 1 && trimmed.hasSuffix("/") { trimmed.removeLast() }
     var result: Set<String> = [trimmed]
-    if trimmed.hasPrefix("/private/") { result.insert(String(trimmed.dropFirst("/private".count))) }
-    else if trimmed.hasPrefix("/var/") || trimmed.hasPrefix("/tmp/") { result.insert("/private" + trimmed) }
+    if trimmed.hasPrefix("/private/") {
+        result.insert(String(trimmed.dropFirst("/private".count)))
+    } else if trimmed.hasPrefix("/var/") || trimmed.hasPrefix("/tmp/") {
+        result.insert("/private" + trimmed)
+    }
     return result
 }
 
 enum Kind: String { case project, file }
 
-struct LedgerEntry: Hashable { let kind: Kind; let path: String }
+struct LedgerEntry: Hashable {
+    let kind: Kind
+    let path: String
+}
 
 let ledger: [LedgerEntry] = ((try? String(contentsOfFile: ledgerPath, encoding: .utf8)) ?? "")
     .split(separator: "\n").compactMap { line in
         let parts = line.split(separator: "\t", maxSplits: 1).map(String.init)
-        guard parts.count == 2, let kind = Kind(rawValue: parts[0]), parts[1].hasPrefix("/") else { return nil }
+        guard parts.count == 2, let kind = Kind(rawValue: parts[0]), parts[1].hasPrefix("/") else {
+            return nil
+        }
         return LedgerEntry(kind: kind, path: parts[1])
     }
 
@@ -83,12 +102,17 @@ func ledgerLists(_ path: String, as kind: Kind) -> Bool {
 
 func hasSelfTestName(_ path: String, as kind: Kind) -> Bool {
     for tmp in tmpSpellings where path.hasPrefix(tmp + "/") {
-        let parts = path.dropFirst(tmp.count + 1).split(separator: "/", omittingEmptySubsequences: false)
+        let parts = path.dropFirst(tmp.count + 1).split(
+            separator: "/", omittingEmptySubsequences: false)
         switch kind {
-        case .project: if parts.count == 1, parts[0].wholeMatch(of: selfTestName) != nil { return true }
+        case .project:
+            if parts.count == 1, parts[0].wholeMatch(of: selfTestName) != nil { return true }
         case .file:
             if parts.count == 2, parts[0].wholeMatch(of: runFolderName) != nil,
-               parts[1].wholeMatch(of: selfTestName) != nil { return true }
+                parts[1].wholeMatch(of: selfTestName) != nil
+            {
+                return true
+            }
         }
     }
     return false
@@ -96,19 +120,36 @@ func hasSelfTestName(_ path: String, as kind: Kind) -> Bool {
 
 /// The self test's own path, gone from the disk.
 func isExpiredSelfTestPath(_ path: String, as kind: Kind) -> Bool {
-    (ledgerLists(path, as: kind) || hasSelfTestName(path, as: kind)) && !files.fileExists(atPath: path)
+    (ledgerLists(path, as: kind) || hasSelfTestName(path, as: kind))
+        && !files.fileExists(atPath: path)
 }
 
 /// Finds the elements to remove and the line each starts and ends on.
 final class ElementFinder: NSObject, XMLParserDelegate {
-    struct Found { let name: String; let label: String; let startLine: Int; var endLine: Int }
-    private struct Open { let name: String; let attributes: [String: String]; let line: Int; let label: String? }
-    private let wants: (_ name: String, _ attributes: [String: String], _ ancestors: [String: String]) -> String?
+    struct Found {
+        let name: String
+        let label: String
+        let startLine: Int
+        var endLine: Int
+    }
+    private struct Open {
+        let name: String
+        let attributes: [String: String]
+        let line: Int
+        let label: String?
+    }
+    private let wants:
+        (_ name: String, _ attributes: [String: String], _ ancestors: [String: String]) -> String?
     private var stack: [Open] = []
     private(set) var found: [Found] = []
     private(set) var rootURLs: [String] = []
 
-    init(wants: @escaping (_ name: String, _ attributes: [String: String], _ ancestors: [String: String]) -> String?) {
+    init(
+        wants:
+            @escaping (
+                _ name: String, _ attributes: [String: String], _ ancestors: [String: String]
+            ) -> String?
+    ) {
         self.wants = wants
     }
 
@@ -117,25 +158,35 @@ final class ElementFinder: NSObject, XMLParserDelegate {
         return ["component": component.attributes["name"] ?? ""]
     }
 
-    func parser(_ parser: XMLParser, didStartElement name: String, namespaceURI: String?,
-                qualifiedName: String?, attributes: [String: String] = [:]) {
-        if name == "project-root", componentName["component"] == "ProjectRoots", let url = attributes["url"] {
+    func parser(
+        _ parser: XMLParser, didStartElement name: String, namespaceURI: String?,
+        qualifiedName: String?, attributes: [String: String] = [:]
+    ) {
+        if name == "project-root", componentName["component"] == "ProjectRoots",
+            let url = attributes["url"]
+        {
             rootURLs.append(url)
         }
         let insideFound = stack.contains { $0.label != nil }
         let label = insideFound ? nil : wants(name, attributes, componentName)
-        stack.append(Open(name: name, attributes: attributes, line: parser.lineNumber, label: label))
+        stack.append(
+            Open(name: name, attributes: attributes, line: parser.lineNumber, label: label))
     }
 
-    func parser(_ parser: XMLParser, didEndElement name: String, namespaceURI: String?, qualifiedName: String?) {
+    func parser(
+        _ parser: XMLParser, didEndElement name: String, namespaceURI: String?,
+        qualifiedName: String?
+    ) {
         guard let open = stack.popLast(), let label = open.label else { return }
-        found.append(Found(name: name, label: label, startLine: open.line, endLine: parser.lineNumber))
+        found.append(
+            Found(name: name, label: label, startLine: open.line, endLine: parser.lineNumber))
     }
 }
 
 func parses(_ data: Data) -> Bool { XMLParser(data: data).parse() }
 
-var removed = 0, skipped = 0
+var removed = 0
+var skipped = 0
 func report(_ status: String, _ file: String, _ item: String) {
     print("\(status)\t\(file)\t\(item)")
     if status == "removed" { removed += 1 } else { skipped += 1 }
@@ -144,7 +195,9 @@ func report(_ status: String, _ file: String, _ item: String) {
 func backUp(_ path: String, as name: String) -> Bool {
     let target = (backupPath as NSString).appendingPathComponent(name)
     do {
-        try files.createDirectory(atPath: (target as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
+        try files.createDirectory(
+            atPath: (target as NSString).deletingLastPathComponent,
+            withIntermediateDirectories: true)
         if files.fileExists(atPath: target) { try files.removeItem(atPath: target) }
         try files.copyItem(atPath: path, toPath: target)
         return true
@@ -154,14 +207,23 @@ func backUp(_ path: String, as name: String) -> Bool {
 }
 
 /// Removes the wanted elements of one options file as whole lines.
-func prune(option name: String,
-           wants: @escaping (_ element: String, _ attributes: [String: String], _ ancestors: [String: String]) -> String?) {
-    let path = ((settingsPath as NSString).appendingPathComponent("options") as NSString).appendingPathComponent(name)
-    guard let data = files.contents(atPath: path), let text = String(data: data, encoding: .utf8) else { return }
+func prune(
+    option name: String,
+    wants:
+        @escaping (_ element: String, _ attributes: [String: String], _ ancestors: [String: String])
+        -> String?
+) {
+    let path = ((settingsPath as NSString).appendingPathComponent("options") as NSString)
+        .appendingPathComponent(name)
+    guard let data = files.contents(atPath: path), let text = String(data: data, encoding: .utf8)
+    else { return }
     let finder = ElementFinder(wants: wants)
     let parser = XMLParser(data: data)
     parser.delegate = finder
-    guard parser.parse() else { report("skipped", name, "does not parse"); return }
+    guard parser.parse() else {
+        report("skipped", name, "does not parse")
+        return
+    }
     guard !finder.found.isEmpty else { return }
 
     var lines = text.components(separatedBy: "\n")
@@ -169,57 +231,86 @@ func prune(option name: String,
     for element in finder.found {
         let first = lines[element.startLine - 1].trimmingCharacters(in: .whitespaces)
         let last = lines[element.endLine - 1].trimmingCharacters(in: .whitespaces)
-        let wholeLines = first.hasPrefix("<\(element.name) ")
-            && (element.startLine == element.endLine ? first.hasSuffix("/>") && first.filter({ $0 == "<" }).count == 1
-                                                     : last == "</\(element.name)>")
-        guard wholeLines else { report("skipped", name, "\(element.label) is not on lines of its own"); return }
+        let wholeLines =
+            first.hasPrefix("<\(element.name) ")
+            && (element.startLine == element.endLine
+                ? first.hasSuffix("/>") && first.filter({ $0 == "<" }).count == 1
+                : last == "</\(element.name)>")
+        guard wholeLines else {
+            report("skipped", name, "\(element.label) is not on lines of its own")
+            return
+        }
         drop.insert(integersIn: (element.startLine - 1)..<element.endLine)
     }
     for index in drop.reversed() { lines.remove(at: index) }
     let pruned = Data(lines.joined(separator: "\n").utf8)
-    guard parses(pruned) else { report("skipped", name, "would not parse after the change"); return }
+    guard parses(pruned) else {
+        report("skipped", name, "would not parse after the change")
+        return
+    }
     if !dryRun {
-        guard backUp(path, as: "options/\(name)") else { report("skipped", name, "no backup copy"); return }
+        guard backUp(path, as: "options/\(name)") else {
+            report("skipped", name, "no backup copy")
+            return
+        }
         do { try pruned.write(to: URL(fileURLWithPath: path), options: .atomic) } catch {
-            report("skipped", name, "not written: \(error.localizedDescription)"); return
+            report("skipped", name, "not written: \(error.localizedDescription)")
+            return
         }
     }
     for element in finder.found { report("removed", name, element.label) }
 }
 
 prune(option: "trusted-paths.xml") { element, attributes, ancestors in
-    guard element == "entry", ancestors["component"] == "Trusted.Paths", let key = attributes["key"],
-          isExpiredSelfTestPath(key, as: .project) else { return nil }
+    guard element == "entry", ancestors["component"] == "Trusted.Paths",
+        let key = attributes["key"],
+        isExpiredSelfTestPath(key, as: .project)
+    else { return nil }
     return key
 }
 prune(option: "recentProjects.xml") { element, attributes, ancestors in
     guard ancestors["component"] == "RecentProjectsManager" else { return nil }
-    if element == "entry", let key = attributes["key"], isExpiredSelfTestPath(key, as: .project) { return key }
-    if element == "option", attributes["name"] == "lastOpenedProject", let value = attributes["value"],
-       isExpiredSelfTestPath(value, as: .project) { return "lastOpenedProject \(value)" }
+    if element == "entry", let key = attributes["key"], isExpiredSelfTestPath(key, as: .project) {
+        return key
+    }
+    if element == "option", attributes["name"] == "lastOpenedProject",
+        let value = attributes["value"],
+        isExpiredSelfTestPath(value, as: .project)
+    {
+        return "lastOpenedProject \(value)"
+    }
     return nil
 }
 prune(option: "externally-opened-files.xml") { element, attributes, ancestors in
-    guard element == "option", ancestors["component"] == "ExternallyOpenedFiles", attributes["name"] == nil,
-          let value = attributes["value"], isExpiredSelfTestPath(value, as: .file) else { return nil }
+    guard element == "option", ancestors["component"] == "ExternallyOpenedFiles",
+        attributes["name"] == nil,
+        let value = attributes["value"], isExpiredSelfTestPath(value, as: .file)
+    else { return nil }
     return value
 }
 
 // Workspace files: one per project the IDE opened, named by its projectWorkspaceId.
 let workspace = (settingsPath as NSString).appendingPathComponent("workspace")
-for name in ((try? files.contentsOfDirectory(atPath: workspace)) ?? []).sorted() where name.hasSuffix(".xml") {
+for name in ((try? files.contentsOfDirectory(atPath: workspace)) ?? []).sorted()
+where name.hasSuffix(".xml") {
     let path = (workspace as NSString).appendingPathComponent(name)
     guard let data = files.contents(atPath: path) else { continue }
     let finder = ElementFinder { _, _, _ in nil }
     let parser = XMLParser(data: data)
     parser.delegate = finder
     guard parser.parse(), !finder.rootURLs.isEmpty else { continue }
-    let roots = finder.rootURLs.map { $0.hasPrefix("file://") ? String($0.dropFirst("file://".count)) : $0 }
+    let roots = finder.rootURLs.map {
+        $0.hasPrefix("file://") ? String($0.dropFirst("file://".count)) : $0
+    }
     guard roots.allSatisfy({ isExpiredSelfTestPath($0, as: .file) }) else { continue }
     if !dryRun {
-        guard backUp(path, as: "workspace/\(name)") else { report("skipped", "workspace/\(name)", "no backup copy"); continue }
+        guard backUp(path, as: "workspace/\(name)") else {
+            report("skipped", "workspace/\(name)", "no backup copy")
+            continue
+        }
         do { try files.removeItem(atPath: path) } catch {
-            report("skipped", "workspace/\(name)", "not removed: \(error.localizedDescription)"); continue
+            report("skipped", "workspace/\(name)", "not removed: \(error.localizedDescription)")
+            continue
         }
     }
     report("removed", "workspace/\(name)", roots.joined(separator: " "))

@@ -1,7 +1,8 @@
 import AppKit
+import DauShared
 import SwiftUI
 import Testing
-import DauShared
+
 @testable import Dau
 
 /// The row on the page, laid out in a window that is never shown: absent before the
@@ -11,7 +12,9 @@ import DauShared
 @Suite("Release channel row (D7)")
 struct ReleaseChannelRowTests {
     func segmentedControls(in view: NSView) -> [NSSegmentedControl] {
-        view.subviews.flatMap { ($0 as? NSSegmentedControl).map { [$0] } ?? segmentedControls(in: $0) }
+        view.subviews.flatMap {
+            ($0 as? NSSegmentedControl).map { [$0] } ?? segmentedControls(in: $0)
+        }
     }
 
     /// The Updates & Support page with `channels`; the segmented controls on it and
@@ -28,11 +31,13 @@ struct ReleaseChannelRowTests {
             openWindow: nil,
             updates: UpdatesModel(backend: FakeUpdater(), channels: channels))
         let state = SettingsWindowState(.updates)
-        let controller = SettingsSplitViewController(sidebar: SettingsSidebarRoot(state: state, environment: environment),
-                                                     detail: SettingsDetailRoot(state: state, environment: environment))
-        let window = NSWindow(contentRect: CGRect(origin: .zero, size: SettingsScene.defaultSize),
-                              styleMask: [.titled, .closable, .resizable, .fullSizeContentView],
-                              backing: .buffered, defer: true)
+        let controller = SettingsSplitViewController(
+            sidebar: SettingsSidebarRoot(state: state, environment: environment),
+            detail: SettingsDetailRoot(state: state, environment: environment))
+        let window = NSWindow(
+            contentRect: CGRect(origin: .zero, size: SettingsScene.defaultSize),
+            styleMask: [.titled, .closable, .resizable, .fullSizeContentView],
+            backing: .buffered, defer: true)
         window.isReleasedWhenClosed = false
         window.contentViewController = controller
         for _ in 0..<20 {
@@ -79,8 +84,10 @@ struct ReleaseChannelRowTests {
     func bindingOffMain() async {
         let channels = ReleaseChannels(store: FakeChannelStore())
         channels.appcastLoaded(itemChannels: Feed.withStable)
-        let binding = ReleaseChannelRow.selection(UpdatesModel(backend: FakeUpdater(), channels: channels))
-        let read = await withCheckedContinuation { (continuation: CheckedContinuation<ReleaseChannel, Never>) in
+        let binding = ReleaseChannelRow.selection(
+            UpdatesModel(backend: FakeUpdater(), channels: channels))
+        let read = await withCheckedContinuation {
+            (continuation: CheckedContinuation<ReleaseChannel, Never>) in
             let box = UncheckedBox(binding)
             Thread.detachNewThread { continuation.resume(returning: box.value.wrappedValue) }
         }

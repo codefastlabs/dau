@@ -1,6 +1,7 @@
 import Foundation
-@testable import DauInputMethodCore
 import Testing
+
+@testable import DauInputMethodCore
 
 @Suite("Host app in ~/Applications (D37: the host when /Applications has none)")
 struct HostAppUserFolderTests {
@@ -10,9 +11,10 @@ struct HostAppUserFolderTests {
     let build = URL(fileURLWithPath: "/Users/someone/build/Dau.app")
 
     func candidates(known: [URL]) -> HostApp.Candidates {
-        HostApp.Candidates(running: [], enclosing: nil, sameVersion: [], scanned: { _ in nil }, known: known,
-                           systemFolder: URL(fileURLWithPath: "/Applications"),
-                           userFolder: URL(fileURLWithPath: "/Users/someone/Applications"))
+        HostApp.Candidates(
+            running: [], enclosing: nil, sameVersion: [], scanned: { _ in nil }, known: known,
+            systemFolder: URL(fileURLWithPath: "/Applications"),
+            userFolder: URL(fileURLWithPath: "/Users/someone/Applications"))
     }
 
     /// The sandbox reads /Applications, not the home folder.
@@ -22,7 +24,8 @@ struct HostAppUserFolderTests {
 
     @Test("unreadable copy directly in ~/Applications opens when /Applications has none")
     func opens() {
-        let chosen = HostApp.choose(candidates(known: [build, user]), verify: sandboxed(systemTrust: .trusted))
+        let chosen = HostApp.choose(
+            candidates(known: [build, user]), verify: sandboxed(systemTrust: .trusted))
         #expect(chosen?.url == user && chosen?.reason == .userApplications)
     }
 
@@ -30,12 +33,16 @@ struct HostAppUserFolderTests {
     func systemWins() {
         // The /Applications copy is of another version (`sameVersion` and `scanned` skip
         // it): it is still the host, so the ~/Applications copy is not.
-        #expect(HostApp.choose(candidates(known: [system, user]), verify: sandboxed(systemTrust: .trusted)) == nil)
+        #expect(
+            HostApp.choose(
+                candidates(known: [system, user]), verify: sandboxed(systemTrust: .trusted)) == nil)
     }
 
-    @Test("a failing /Applications copy does not block it; a failing ~/Applications copy never opens")
+    @Test(
+        "a failing /Applications copy does not block it; a failing ~/Applications copy never opens")
     func failing() {
-        let chosen = HostApp.choose(candidates(known: [system, user]), verify: sandboxed(systemTrust: .untrusted))
+        let chosen = HostApp.choose(
+            candidates(known: [system, user]), verify: sandboxed(systemTrust: .untrusted))
         #expect(chosen?.url == user)
         let readFailed: (URL) -> HostApp.Trust = { _ in .untrusted }
         #expect(HostApp.choose(candidates(known: [user]), verify: readFailed) == nil)
@@ -43,9 +50,13 @@ struct HostAppUserFolderTests {
 
     @Test("only directly inside ~/Applications, not deeper or elsewhere in the home folder")
     func directly() {
-        #expect(HostApp.choose(candidates(known: [nested, build]), verify: sandboxed(systemTrust: .trusted)) == nil)
+        #expect(
+            HostApp.choose(
+                candidates(known: [nested, build]), verify: sandboxed(systemTrust: .trusted)) == nil
+        )
         #expect(HostApp.isDirectly(user, in: URL(fileURLWithPath: "/Users/someone/Applications")))
-        #expect(!HostApp.isDirectly(nested, in: URL(fileURLWithPath: "/Users/someone/Applications")))
+        #expect(
+            !HostApp.isDirectly(nested, in: URL(fileURLWithPath: "/Users/someone/Applications")))
     }
 
     @Test("the user folder is in the real home folder, not a sandbox container")

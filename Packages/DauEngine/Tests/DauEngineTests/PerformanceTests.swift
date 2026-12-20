@@ -1,5 +1,5 @@
-import Testing
 import DauEngine
+import Testing
 
 /// Cost of `handle` per key on a long mixed Vietnamese/English text.
 /// Run `swift test -c release --filter Performance` for release numbers; the bound
@@ -38,7 +38,8 @@ struct PerformanceTests {
     }
 
     @Test func handleCostPerKeyVNI() {
-        measure("VNI", PerformanceTests.keys(count: 60_000, from: PerformanceTests.vniParagraph), vni)
+        measure(
+            "VNI", PerformanceTests.keys(count: 60_000, from: PerformanceTests.vniParagraph), vni)
     }
 
     func measure(_ name: String, _ keys: [Unicode.Scalar], _ options: EngineOptions) {
@@ -60,9 +61,12 @@ struct PerformanceTests {
             replaces = replacesThisRun
             if elapsed < best { best = elapsed }
         }
-        let nanoseconds = Double(best.components.seconds) * 1e9 + Double(best.components.attoseconds) / 1e9
+        let nanoseconds =
+            Double(best.components.seconds) * 1e9 + Double(best.components.attoseconds) / 1e9
         let perKey = nanoseconds / Double(keys.count)
-        print("DAU-PERF handle \(name): \(keys.count) keys, best of 5 = \(nanoseconds / 1e6) ms, \(perKey / 1000) µs/key, \(replaces) replacements")
+        print(
+            "DAU-PERF handle \(name): \(keys.count) keys, best of 5 = \(nanoseconds / 1e6) ms, \(perKey / 1000) µs/key, \(replaces) replacements"
+        )
         #expect(replaces > 0)
         #expect(perKey < 50_000, "handle took \(perKey) ns per key")
     }

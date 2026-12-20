@@ -41,7 +41,8 @@ struct HeldText: Equatable {
             if run > 0 { return HeldText(length: run, known: Array(known.suffix(run))) }
             // No word: the one character before the caret, unless it is half of a pair.
             let last = known[known.count - 1]
-            return UTF16.isLeadSurrogate(last) ? HeldText(length: 0, known: []) : HeldText(length: 1, known: [last])
+            return UTF16.isLeadSurrogate(last)
+                ? HeldText(length: 0, known: []) : HeldText(length: 1, known: [last])
         }
         // Every unit known is part of the word: what came before decides.
         switch head {
@@ -53,7 +54,8 @@ struct HeldText: Equatable {
             return run > 0 ? HeldText(length: run, known: known) : nil
         case .wordUnits(let units):
             if units <= 0 { return run > 0 ? HeldText(length: run, known: known) : nil }
-            return HeldText(length: min(units + run, limit), known: Array(known.suffix(min(run, limit))))
+            return HeldText(
+                length: min(units + run, limit), known: Array(known.suffix(min(run, limit))))
         }
     }
 

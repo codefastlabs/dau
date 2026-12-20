@@ -1,7 +1,8 @@
 import AppKit
+import DauShared
 import SwiftUI
 import Testing
-import DauShared
+
 @testable import Dau
 
 /// The report window's size limits once the hosting controller has laid out its view, in a

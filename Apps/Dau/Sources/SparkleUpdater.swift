@@ -32,7 +32,8 @@ final class SparkleUpdaterBackend: UpdaterBackend {
 
     init(channels: ReleaseChannels) {
         delegate = SparkleChannelDelegate(channels: channels)
-        controller = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: delegate, userDriverDelegate: nil)
+        controller = SPUStandardUpdaterController(
+            startingUpdater: true, updaterDelegate: delegate, userDriverDelegate: nil)
     }
 
     private var updater: SPUUpdater { controller.updater }
@@ -96,8 +97,13 @@ final class SparkleChannelDelegate: NSObject, SPUUpdaterDelegate {
     /// the user cancelled or postponed the authorisation (SUErrors.h).
     func updater(_ updater: SPUUpdater, didAbortWithError error: Error) {
         let ns = error as NSError
-        let normalEnds: [SUError] = [.noUpdateError, .installationCanceledError, .installationAuthorizeLaterError]
-        guard !(ns.domain == SUSparkleErrorDomain && normalEnds.contains { Int($0.rawValue) == ns.code }) else { return }
+        let normalEnds: [SUError] = [
+            .noUpdateError, .installationCanceledError, .installationAuthorizeLaterError,
+        ]
+        guard
+            !(ns.domain == SUSparkleErrorDomain
+                && normalEnds.contains { Int($0.rawValue) == ns.code })
+        else { return }
         Logger.update.error("event=update-aborted \(LoggedError.words(error), privacy: .public)")
     }
 }

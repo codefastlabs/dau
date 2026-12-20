@@ -1,7 +1,8 @@
-import Foundation
 import DauEngine
-@testable import DauInputMethodCore
+import Foundation
 import Testing
+
+@testable import DauInputMethodCore
 
 /// D11 "Bản sao phím bổ trợ": the characters typed after a ⌘ shortcut key, held until the app ran it
 /// (`ModifierCopies`), then typed in one insertion at the caret (`InPlaceComposer.typeHeld`).
@@ -9,9 +10,12 @@ import Testing
 struct HeldKeysTests {
     private static let sentence = "Hoom nay trowif ddepj"
 
-    private static func typeHeld(_ keys: String, in s: inout InPlaceSession) -> InPlaceComposer.Outcome {
+    private static func typeHeld(_ keys: String, in s: inout InPlaceSession)
+        -> InPlaceComposer.Outcome
+    {
         let before = s.doc.calls.count
-        let outcome = s.composer.typeHeld(Array(keys.unicodeScalars), engine: &s.engine, client: s.doc)
+        let outcome = s.composer.typeHeld(
+            Array(keys.unicodeScalars), engine: &s.engine, client: s.doc)
         #expect(s.doc.calls[before...].filter { $0 != .selectedRange }.count <= 1)
         return outcome
     }
@@ -59,7 +63,9 @@ struct HeldKeysTests {
 
     /// The two sides of skipping the D20 read for held keys (D11 "Bản sao phím bổ trợ"): the app
     /// still answers with its state before the shortcut.
-    @Test("⌘A on a page that has not applied it yet: a held word starting with a tone letter stays a new word")
+    @Test(
+        "⌘A on a page that has not applied it yet: a held word starting with a tone letter stays a new word"
+    )
     func heldToneLetterStartsWord() {
         var s = InPlaceSession()
         s.type(Self.sentence)
@@ -82,7 +88,9 @@ struct HeldKeysTests {
     @Test("sweep: holding any number of the first keys after ⌘A changes nothing")
     func sweep() {
         let befores = ["hu", "Banj thaatj gioi", "Hoom nay trowif ddepj", "nguoiw", "xin chaof"]
-        let afters = ["Chucs muwngf ", "ongs ", "aj ", "ddi ", "uwowngf ", "chaof banj ", "s ", "express "]
+        let afters = [
+            "Chucs muwngf ", "ongs ", "aj ", "ddi ", "uwowngf ", "chaof banj ", "s ", "express ",
+        ]
         for after in afters {
             var alone = InPlaceSession()
             alone.type(after)
@@ -95,7 +103,8 @@ struct HeldKeysTests {
                         s.type(before)
                         s.key(.ignore)
                         s.doc.selectionLength = (s.doc.text as NSString).length
-                        _ = Self.typeHeld(String(String.UnicodeScalarView(keys.prefix(held))), in: &s)
+                        _ = Self.typeHeld(
+                            String(String.UnicodeScalarView(keys.prefix(held))), in: &s)
                         s.type(String(String.UnicodeScalarView(keys.dropFirst(held))))
                         let label = "\(before) ⌘A [\(held)] \(after) at \(interval)"
                         #expect(s.doc.text == alone.doc.text, "\(label)")

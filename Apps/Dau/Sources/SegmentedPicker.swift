@@ -14,8 +14,11 @@ struct SegmentedPicker<Value: Hashable>: NSViewRepresentable {
     var controlSize: NSControl.ControlSize = .large
     @Binding var selection: Value
 
-    init(_ label: String, selection: Binding<Value>, options: [(Value, String)], disabled: [Value] = [],
-         fillsWidth: Bool = true, controlSize: NSControl.ControlSize = .large) {
+    init(
+        _ label: String, selection: Binding<Value>, options: [(Value, String)],
+        disabled: [Value] = [],
+        fillsWidth: Bool = true, controlSize: NSControl.ControlSize = .large
+    ) {
         self.label = label
         self._selection = selection
         self.options = options
@@ -25,9 +28,10 @@ struct SegmentedPicker<Value: Hashable>: NSViewRepresentable {
     }
 
     func makeNSView(context: Context) -> NSSegmentedControl {
-        let control = NSSegmentedControl(labels: options.map(\.1), trackingMode: .selectOne,
-                                         target: context.coordinator,
-                                         action: #selector(Coordinator.changed(_:)))
+        let control = NSSegmentedControl(
+            labels: options.map(\.1), trackingMode: .selectOne,
+            target: context.coordinator,
+            action: #selector(Coordinator.changed(_:)))
         control.segmentDistribution = fillsWidth ? .fillEqually : .fit
         control.controlSize = controlSize
         control.setAccessibilityLabel(label)
@@ -47,7 +51,9 @@ struct SegmentedPicker<Value: Hashable>: NSViewRepresentable {
         }
     }
 
-    func sizeThatFits(_ proposal: ProposedViewSize, nsView: NSSegmentedControl, context: Context) -> CGSize? {
+    func sizeThatFits(_ proposal: ProposedViewSize, nsView: NSSegmentedControl, context: Context)
+        -> CGSize?
+    {
         let intrinsic = nsView.intrinsicContentSize
         guard fillsWidth else { return intrinsic }
         return CGSize(width: proposal.width ?? intrinsic.width, height: intrinsic.height)

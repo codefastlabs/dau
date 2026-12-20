@@ -27,21 +27,31 @@ enum SettingsSection: String, CaseIterable, Identifiable, Hashable {
     var keywordResources: [LocalizedStringResource] {
         switch self {
         case .typing:
-            ["Preview", "Typing method", "Telex", "VNI", "Simple Telex", "Tone mark placement",
-             "Modern", "Classic", "Free mark placement", "Input source shortcut",
-             "Switch Vietnamese ↔ English"]
+            [
+                "Preview", "Typing method", "Telex", "VNI", "Simple Telex", "Tone mark placement",
+                "Modern", "Classic", "Free mark placement", "Input source shortcut",
+                "Switch Vietnamese ↔ English",
+            ]
         case .smart:
-            ["Foreign words", "Restore non-Vietnamese words", "Editing typed words",
-             "Add marks to typed words", "Advanced", "Consonant shortcuts",
-             "Allow consonants z, f, w, j"]
+            [
+                "Foreign words", "Restore non-Vietnamese words", "Editing typed words",
+                "Add marks to typed words", "Advanced", "Consonant shortcuts",
+                "Allow consonants z, f, w, j",
+            ]
         case .apps:
             ["App rules", "Add App", "Underline", "No Underline", "Suggested", "Turn On Underline"]
         case .updates:
             // The update rows exist only on a build with an updater (D7).
             (UpdaterConfiguration.isConfiguredForThisApp
-                ? ["Check for Updates…", "Automatically check for updates", "Release channel", "Beta", "Stable"] : [])
-            + ["Version", "Wrong text in an app", "Report a Problem…", "Remove Dấu from this Mac",
-               "Uninstall…", "Privacy"]
+                ? [
+                    "Check for Updates…", "Automatically check for updates", "Release channel",
+                    "Beta", "Stable",
+                ] : [])
+                + [
+                    "Version", "Wrong text in an app", "Report a Problem…",
+                    "Remove Dấu from this Mac",
+                    "Uninstall…", "Privacy",
+                ]
         }
     }
 
@@ -65,8 +75,10 @@ extension String {
     /// folding keeps.
     func searchContains(_ query: String) -> Bool {
         func fold(_ s: String) -> String {
-            s.folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil)
-                .replacingOccurrences(of: "đ", with: "d")
+            s.folding(
+                options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: nil
+            )
+            .replacingOccurrences(of: "đ", with: "d")
         }
         return fold(self).contains(fold(query))
     }
@@ -145,7 +157,10 @@ extension SettingsSection {
         var glyph = SectionGlyph()
         let p = glyph.filled
         func roundedRect(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat, radius: CGFloat) {
-            p.append(NSBezierPath(roundedRect: NSRect(x: x, y: y, width: w, height: h), xRadius: radius, yRadius: radius))
+            p.append(
+                NSBezierPath(
+                    roundedRect: NSRect(x: x, y: y, width: w, height: h), xRadius: radius,
+                    yRadius: radius))
         }
         /// A four-pointed star with concave sides: each side a quadratic curve whose control
         /// point sits `waist` from the centre on the diagonal.
@@ -163,7 +178,10 @@ extension SettingsSection {
             p.windingRule = .evenOdd
             roundedRect(3, 7, 18, 10, radius: 2.5)
             for keyTop in [8.5, 10.9] {
-                for column in 0..<6 { p.appendRect(NSRect(x: 4.4 + 2.6 * CGFloat(column), y: keyTop, width: 2.2, height: 1.9)) }
+                for column in 0..<6 {
+                    p.appendRect(
+                        NSRect(x: 4.4 + 2.6 * CGFloat(column), y: keyTop, width: 2.2, height: 1.9))
+                }
             }
             roundedRect(7.3, 13.4, 9.4, 1.8, radius: 0.9)
         case .smart:
@@ -177,7 +195,9 @@ extension SettingsSection {
             // A clockwise arrow: 300° of the circle at (12, 13), r 7.25, from -40° to 260°
             // (y down), and a head on the tangent at its end.
             let arc = NSBezierPath()
-            arc.appendArc(withCenter: NSPoint(x: 12, y: 13), radius: 7.25, startAngle: -40, endAngle: 260, clockwise: false)
+            arc.appendArc(
+                withCenter: NSPoint(x: 12, y: 13), radius: 7.25, startAngle: -40, endAngle: 260,
+                clockwise: false)
             glyph.stroked.append((arc, 2))
             p.move(to: NSPoint(x: 11.31, y: 9.11))
             p.line(to: NSPoint(x: 10.17, y: 2.61))

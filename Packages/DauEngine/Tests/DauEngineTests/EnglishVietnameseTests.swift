@@ -1,5 +1,5 @@
-import Testing
 import DauEngine
+import Testing
 
 @Suite("1. English–Vietnamese words, double keys, word boundaries")
 struct EnglishVietnameseTests {
@@ -11,7 +11,7 @@ struct EnglishVietnameseTests {
         Case("as ", "á "),
         Case("test ", "tét "),
         Case("vieetj ", "việt "),
-        Case("did ", "đi "),   // D28: d after the vowel still makes đ; "đi" is valid.
+        Case("did ", "đi "),  // D28: d after the vowel still makes đ; "đi" is valid.
         Case("awn ", "ăn "),
     ])
     func vietnameseWins(_ c: Case) { expectTyped(c.keys, c.expected) }
@@ -51,9 +51,9 @@ struct EnglishVietnameseTests {
         Case("express ", "express "),
         Case("necessary ", "necessary "),
         Case("ta611 ", "ta611 "),
-        Case("ddooofngf ", "ddooofngf "),   // two double baselines ("ooo", then "ff"); no key lost
+        Case("ddooofngf ", "ddooofngf "),  // two double baselines ("ooo", then "ff"); no key lost
         Case("ddooocsd ", "ddooocsd "),
-        Case("Kansas ", "Kansas "),   // D31 place-name rule: "Kâns" keeps its circumflex
+        Case("Kansas ", "Kansas "),  // D31 place-name rule: "Kâns" keeps its circumflex
     ])
     func doubleKeyLeavingMarksRestoresEarlierBaseline(_ c: Case) {
         let options = c.keys.contains("6") ? EngineOptions(inputMethod: .vni) : EngineOptions()
@@ -81,16 +81,18 @@ struct EnglishVietnameseTests {
             for k in keys.unicodeScalars { _ = e.handle(k) }
             return e.lettersThroughDroppedDouble
         }
-        #expect(letters("nhaamff") == 5)    // "nhâmf": the f is the fifth letter
-        #expect(letters("tieessn") == 4)    // "tiêsn"
-        #expect(letters("tesst") == nil)    // "test" has no mark: the double's baseline stays
-        #expect(letters("nhaam") == nil)    // no double key
-        #expect(letters("vieetj") == nil)   // valid: nothing restored
+        #expect(letters("nhaamff") == 5)  // "nhâmf": the f is the fifth letter
+        #expect(letters("tieessn") == 4)  // "tiêsn"
+        #expect(letters("tesst") == nil)  // "test" has no mark: the double's baseline stays
+        #expect(letters("nhaam") == nil)  // no double key
+        #expect(letters("vieetj") == nil)  // valid: nothing restored
         var off = VietEngine(options: noRestore)
         for k in "nhaamff".unicodeScalars { _ = off.handle(k) }
-        #expect(off.lettersThroughDroppedDouble == nil)   // D30: auto restore off
+        #expect(off.lettersThroughDroppedDouble == nil)  // D30: auto restore off
         #expect(VietEngine.endsWord(" ") && VietEngine.endsWord(",") && VietEngine.endsWord("\n"))
-        #expect(!VietEngine.endsWord("a") && !VietEngine.endsWord("1") && !VietEngine.endsWord("\u{1B}"))
+        #expect(
+            !VietEngine.endsWord("a") && !VietEngine.endsWord("1") && !VietEngine.endsWord("\u{1B}")
+        )
     }
 
     /// VNI doubles follow the same rule ("a11" has no mark left).
@@ -110,14 +112,16 @@ struct EnglishVietnameseTests {
     @Test func seedBaselineIsNeverDropped() {
         do {
             var t = Typist()
-            let seeded = t.seed("cả"); #expect(seeded)
+            let seeded = t.seed("cả")
+            #expect(seeded)
             t.type("r ")
             #expect(t.string == "car ")
         }
         do {
             // "tâs" still has the circumflex, so the restore starts from the seed.
             var t = Typist()
-            let seeded = t.seed("tấ"); #expect(seeded)
+            let seeded = t.seed("tấ")
+            #expect(seeded)
             t.type("s ")
             #expect(t.text.map(\.value) == scalars("tấs "))
         }
@@ -138,9 +142,9 @@ struct EnglishVietnameseTests {
     @Test(arguments: [
         Case("windows ", "windows "),
         Case("Sunrise ", "Sunrise "),
-        Case("traw ", "traw "),   // D31: ă cannot end a syllable.
-        Case("pdd ", "pdd "),     // "pđ" is invalid; restore even though only đ changed (B7).
-        Case("Sunrise", "Sủnise"),   // no boundary yet: nothing is restored.
+        Case("traw ", "traw "),  // D31: ă cannot end a syllable.
+        Case("pdd ", "pdd "),  // "pđ" is invalid; restore even though only đ changed (B7).
+        Case("Sunrise", "Sủnise"),  // no boundary yet: nothing is restored.
     ])
     func restoreAtBoundary(_ c: Case) { expectTyped(c.keys, c.expected) }
 

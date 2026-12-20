@@ -1,7 +1,8 @@
 import AppKit
+import DauShared
 import SwiftUI
 import Testing
-import DauShared
+
 @testable import Dau
 
 /// `NotEnabledBanner` in each state, through the real split view laid out in a window that
@@ -15,7 +16,9 @@ struct NotEnabledBannerTests {
     }
 
     /// Lays out `section` of the Settings window and returns the frames its probes report.
-    func layout(_ section: SettingsSection, enabled: Bool?, actions: InputMethodActions? = nil) -> [String: CGRect] {
+    func layout(_ section: SettingsSection, enabled: Bool?, actions: InputMethodActions? = nil)
+        -> [String: CGRect]
+    {
         let suite = "dau.tests.banner"
         let defaults = UserDefaults(suiteName: suite) ?? .standard
         defaults.removePersistentDomain(forName: suite)
@@ -26,11 +29,13 @@ struct NotEnabledBannerTests {
             layoutProbe: { name, frame in probes.frames[name] = frame.isNull ? nil : frame },
             openWindow: nil)
         let state = SettingsWindowState(section)
-        let controller = SettingsSplitViewController(sidebar: SettingsSidebarRoot(state: state, environment: environment),
-                                                     detail: SettingsDetailRoot(state: state, environment: environment))
-        let window = NSWindow(contentRect: CGRect(origin: .zero, size: SettingsScene.defaultSize),
-                              styleMask: [.titled, .closable, .resizable, .fullSizeContentView],
-                              backing: .buffered, defer: true)
+        let controller = SettingsSplitViewController(
+            sidebar: SettingsSidebarRoot(state: state, environment: environment),
+            detail: SettingsDetailRoot(state: state, environment: environment))
+        let window = NSWindow(
+            contentRect: CGRect(origin: .zero, size: SettingsScene.defaultSize),
+            styleMask: [.titled, .closable, .resizable, .fullSizeContentView],
+            backing: .buffered, defer: true)
         window.isReleasedWhenClosed = false
         window.contentViewController = controller
         for _ in 0..<20 {
@@ -44,34 +49,45 @@ struct NotEnabledBannerTests {
 
     /// The banner probe `banner` is above every other view the page reports; at least one
     /// other view must report, or the order says nothing.
-    func expectBannerFirst(_ frames: [String: CGRect], _ banner: String, on section: SettingsSection) {
+    func expectBannerFirst(
+        _ frames: [String: CGRect], _ banner: String, on section: SettingsSection
+    ) {
         let banners = frames.keys.filter { $0.hasPrefix("banner") }
         #expect(banners == [banner], "\(section): banner probes \(banners.sorted())")
         guard let top = frames[banner] else { return }
         let page = frames.filter { !$0.key.hasPrefix("banner") }
         #expect(!page.isEmpty, "\(section): no view of the page reported a frame")
         for (name, frame) in page {
-            #expect(frame.minY >= top.maxY, "\(section): \(name) at y \(frame.minY), above the banner's bottom \(top.maxY)")
+            #expect(
+                frame.minY >= top.maxY,
+                "\(section): \(name) at y \(frame.minY), above the banner's bottom \(top.maxY)")
         }
     }
 
-    @Test("not enabled: the banner is the first card of every page", arguments: SettingsSection.allCases)
+    @Test(
+        "not enabled: the banner is the first card of every page",
+        arguments: SettingsSection.allCases)
     func firstOnEveryPage(_ section: SettingsSection) {
         expectBannerFirst(layout(section, enabled: false), "banner.idle", on: section)
     }
 
-    @Test("enabled, or a state that cannot be read (N5): no banner", arguments: [true, nil] as [Bool?])
+    @Test(
+        "enabled, or a state that cannot be read (N5): no banner",
+        arguments: [true, nil] as [Bool?])
     func hidden(_ enabled: Bool?) {
         for section in SettingsSection.allCases {
             let frames = layout(section, enabled: enabled)
-            #expect(frames.keys.filter { $0.hasPrefix("banner") }.isEmpty, "\(section), enabled \(String(describing: enabled))")
+            #expect(
+                frames.keys.filter { $0.hasPrefix("banner") }.isEmpty,
+                "\(section), enabled \(String(describing: enabled))")
             #expect(frames["firstRow"] != nil, "\(section): the page laid out nothing")
         }
     }
 
     func actions(_ installer: FakeInputMethodInstaller) -> InputMethodActions {
-        InputMethodActions(installer: installer, openKeyboardSettings: {}, openInputSources: {},
-                           shortcut: { .unknown }, englishLayout: { nil })
+        InputMethodActions(
+            installer: installer, openKeyboardSettings: {}, openInputSources: {},
+            shortcut: { .unknown }, englishLayout: { nil })
     }
 
     @Test("after Turn On Again: waiting for Allow, then still first")
@@ -80,9 +96,12 @@ struct NotEnabledBannerTests {
         installer.enableWaits = true
         let actions = actions(installer)
         let run = Task { await actions.enableFromBanner() }
-        for _ in 0..<200 where !installer.enableWaiting { try? await Task.sleep(for: .milliseconds(5)) }
+        for _ in 0..<200 where !installer.enableWaiting {
+            try? await Task.sleep(for: .milliseconds(5))
+        }
         #expect(actions.banner == .working)
-        expectBannerFirst(layout(.typing, enabled: false, actions: actions), "banner.working", on: .typing)
+        expectBannerFirst(
+            layout(.typing, enabled: false, actions: actions), "banner.working", on: .typing)
         installer.release = .notEnabled
         _ = await run.value
     }
@@ -95,7 +114,8 @@ struct NotEnabledBannerTests {
         _ = await actions.enableFromBanner()
         #expect(actions.banner == .notEnabled)
         for section in SettingsSection.allCases {
-            expectBannerFirst(layout(section, enabled: false, actions: actions), "banner.notEnabled", on: section)
+            expectBannerFirst(
+                layout(section, enabled: false, actions: actions), "banner.notEnabled", on: section)
         }
     }
 
@@ -106,8 +126,11 @@ struct NotEnabledBannerTests {
         _ = await actions.enableFromBanner()
         #expect(actions.banner == .enabled)
         // The status has caught up (Dấu is on); the confirmation stays until "Hide".
-        expectBannerFirst(layout(.typing, enabled: true, actions: actions), "banner.enabled", on: .typing)
+        expectBannerFirst(
+            layout(.typing, enabled: true, actions: actions), "banner.enabled", on: .typing)
         actions.dismissBanner()
-        #expect(layout(.typing, enabled: true, actions: actions).keys.filter { $0.hasPrefix("banner") }.isEmpty)
+        #expect(
+            layout(.typing, enabled: true, actions: actions).keys.filter { $0.hasPrefix("banner") }
+                .isEmpty)
     }
 }

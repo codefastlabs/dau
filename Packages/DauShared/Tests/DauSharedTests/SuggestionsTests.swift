@@ -1,14 +1,17 @@
 import Testing
+
 @testable import DauShared
 
 @Suite("Suggestions and stored rules")
 struct SuggestionsTests {
-    let list = CompatibilityList(version: 1, apps: [
-        .init(bundleIDs: ["vscode"], name: "VS Code"),
-        .init(bundleIDs: ["teams2", "teams1"], name: "Teams"),
-        .init(bundleIDs: ["chrome"], name: "Chrome"),
-        .init(bundleIDs: ["firefox"], name: "Firefox", suggestUnderline: false),
-    ])
+    let list = CompatibilityList(
+        version: 1,
+        apps: [
+            .init(bundleIDs: ["vscode"], name: "VS Code"),
+            .init(bundleIDs: ["teams2", "teams1"], name: "Teams"),
+            .init(bundleIDs: ["chrome"], name: "Chrome"),
+            .init(bundleIDs: ["firefox"], name: "Firefox", suggestUnderline: false),
+        ])
     let installed: (String) -> Bool = { _ in true }
 
     @Test("installed suggested apps without a stored rule, in list order, nothing stored")
@@ -17,7 +20,11 @@ struct SuggestionsTests {
         let rows = s.suggestions(from: list) { $0 != "teams1" }
         #expect(rows.map(\.bundleID) == ["vscode", "teams2", "chrome"])
         // Each row is the rule "Bật gạch chân" stores.
-        #expect(rows[0] == AppRule(bundleID: "vscode", displayName: "VS Code", underline: true, source: .suggested))
+        #expect(
+            rows[0]
+                == AppRule(
+                    bundleID: "vscode", displayName: "VS Code", underline: true, source: .suggested)
+        )
         #expect(rows[1].displayName == "Teams")
         #expect(s.appRules.map(\.bundleID) == ["word"])
     }
@@ -26,7 +33,9 @@ struct SuggestionsTests {
     func nothingApplies() {
         #expect(DauSettings().suggestions(from: list) { _ in false }.isEmpty)
         #expect(DauSettings().suggestions(from: .empty, isInstalled: installed).isEmpty)
-        #expect(!DauSettings().suggestions(from: list, isInstalled: installed).map(\.bundleID).contains("firefox"))
+        #expect(
+            !DauSettings().suggestions(from: list, isInstalled: installed).map(\.bundleID).contains(
+                "firefox"))
     }
 
     @Test("accepting stores an underline rule from the list and leaves Suggested (D13)")
@@ -35,12 +44,19 @@ struct SuggestionsTests {
         let chrome = s.suggestions(from: list, isInstalled: installed)[3]
         #expect(chrome.bundleID == "chrome")
         s.acceptSuggestion(chrome)
-        #expect(s.appRules == [AppRule(bundleID: "word"),
-                               AppRule(bundleID: "chrome", displayName: "Chrome", underline: true, source: .suggested)])
-        #expect(!s.suggestions(from: list, isInstalled: installed).map(\.bundleID).contains("chrome"))
+        #expect(
+            s.appRules == [
+                AppRule(bundleID: "word"),
+                AppRule(
+                    bundleID: "chrome", displayName: "Chrome", underline: true, source: .suggested),
+            ])
+        #expect(
+            !s.suggestions(from: list, isInstalled: installed).map(\.bundleID).contains("chrome"))
         // Accepting always turns underline on, whatever the row carried.
         s.acceptSuggestion(AppRule(bundleID: "vscode", underline: false, source: .user))
-        #expect(s.rule(for: "vscode") == AppRule(bundleID: "vscode", underline: true, source: .suggested))
+        #expect(
+            s.rule(for: "vscode")
+                == AppRule(bundleID: "vscode", underline: true, source: .suggested))
     }
 
     @Test("an accepted rule set back to No Underline stays a rule; removing it suggests again")
@@ -48,8 +64,11 @@ struct SuggestionsTests {
         var s = DauSettings()
         s.acceptSuggestion(s.suggestions(from: list, isInstalled: installed)[0])
         s.setUnderline(false, for: "vscode")
-        #expect(s.rule(for: "vscode") == AppRule(bundleID: "vscode", displayName: "VS Code",
-                                                  underline: false, source: .suggested))
+        #expect(
+            s.rule(for: "vscode")
+                == AppRule(
+                    bundleID: "vscode", displayName: "VS Code",
+                    underline: false, source: .suggested))
         #expect(s.suggestions(from: list, isInstalled: installed).first?.bundleID == "teams2")
         s.removeRule(for: "vscode")
         #expect(s.suggestions(from: list, isInstalled: installed).first?.bundleID == "vscode")
@@ -67,6 +86,7 @@ struct SuggestionsTests {
     @Test("a user rule for a suggested app removes the suggestion")
     func userRuleWins() {
         let s = DauSettings(appRules: [AppRule(bundleID: "chrome", underline: false)])
-        #expect(!s.suggestions(from: list, isInstalled: installed).map(\.bundleID).contains("chrome"))
+        #expect(
+            !s.suggestions(from: list, isInstalled: installed).map(\.bundleID).contains("chrome"))
     }
 }

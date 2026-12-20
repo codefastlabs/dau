@@ -13,14 +13,16 @@ import Foundation
 import ImageIO
 import UniformTypeIdentifiers
 
-let width = 640, height = 400  // pt, the window content area
+let width = 640
+let height = 400  // pt, the window content area
 let giay = CGColor(srgbRed: 0xF6 / 255, green: 0xF1 / 255, blue: 0xE7 / 255, alpha: 1)
 let muc45 = CGColor(srgbRed: 0x10 / 255, green: 0x28 / 255, blue: 0x5A / 255, alpha: 0.45)
 
 func render(scale: Int) -> CGImage {
-    let ctx = CGContext(data: nil, width: width * scale, height: height * scale, bitsPerComponent: 8,
-                        bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!,
-                        bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+    let ctx = CGContext(
+        data: nil, width: width * scale, height: height * scale, bitsPerComponent: 8,
+        bytesPerRow: 0, space: CGColorSpace(name: CGColorSpace.sRGB)!,
+        bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
     ctx.translateBy(x: 0, y: CGFloat(height * scale))
     ctx.scaleBy(x: CGFloat(scale), y: -CGFloat(scale))
     ctx.setFillColor(giay)
@@ -31,25 +33,32 @@ func render(scale: Int) -> CGImage {
     ctx.setLineCap(.round)
     ctx.setLineJoin(.round)
     ctx.beginPath()
-    ctx.move(to: CGPoint(x: 6, y: 20)); ctx.addLine(to: CGPoint(x: 108, y: 20))
+    ctx.move(to: CGPoint(x: 6, y: 20))
+    ctx.addLine(to: CGPoint(x: 108, y: 20))
     ctx.strokePath()
     ctx.beginPath()
-    ctx.move(to: CGPoint(x: 94, y: 8)); ctx.addLine(to: CGPoint(x: 110, y: 20)); ctx.addLine(to: CGPoint(x: 94, y: 32))
+    ctx.move(to: CGPoint(x: 94, y: 8))
+    ctx.addLine(to: CGPoint(x: 110, y: 20))
+    ctx.addLine(to: CGPoint(x: 94, y: 32))
     ctx.strokePath()
     return ctx.makeImage()!
 }
 
 guard CommandLine.arguments.count == 2 else {
-    FileHandle.standardError.write(Data("usage: make-dmg-background <out-dir>\n".utf8)); exit(2)
+    FileHandle.standardError.write(Data("usage: make-dmg-background <out-dir>\n".utf8))
+    exit(2)
 }
 let dir = URL(fileURLWithPath: CommandLine.arguments[1], isDirectory: true)
 try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
 for scale in [1, 2] {
-    let url = dir.appendingPathComponent(scale == 1 ? "dmg-background.png" : "dmg-background@2x.png")
-    let dest = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil)!
+    let url = dir.appendingPathComponent(
+        scale == 1 ? "dmg-background.png" : "dmg-background@2x.png")
+    let dest = CGImageDestinationCreateWithURL(
+        url as CFURL, UTType.png.identifier as CFString, 1, nil)!
     let dpi = 72 * scale
-    CGImageDestinationAddImage(dest, render(scale: scale),
-                               [kCGImagePropertyDPIWidth: dpi, kCGImagePropertyDPIHeight: dpi] as CFDictionary)
+    CGImageDestinationAddImage(
+        dest, render(scale: scale),
+        [kCGImagePropertyDPIWidth: dpi, kCGImagePropertyDPIHeight: dpi] as CFDictionary)
     guard CGImageDestinationFinalize(dest) else { fatalError("cannot write \(url.path)") }
     print("wrote \(url.path)")
 }

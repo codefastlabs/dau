@@ -56,7 +56,8 @@ nonisolated(unsafe) var tracedBoard = "-"
 /// With DAU_CANVAS_TRACE set, writes each protocol step to stderr with the seconds since start.
 func trace(_ text: String) {
     guard tracing else { return }
-    let line = String(format: "%7.2f  %@  %@\n", Date().timeIntervalSince(traceStart), tracedBoard, text)
+    let line = String(
+        format: "%7.2f  %@  %@\n", Date().timeIntervalSince(traceStart), tracedBoard, text)
     FileHandle.standardError.write(Data(line.utf8))
 }
 
@@ -77,7 +78,8 @@ final class Chrome {
     private var events: [[String: Any]] = []
 
     init(executable: String, arguments: [String]) {
-        var commands: [Int32] = [0, 0], answers: [Int32] = [0, 0]
+        var commands: [Int32] = [0, 0]
+        var answers: [Int32] = [0, 0]
         guard pipe(&commands) == 0, pipe(&answers) == 0 else { fail("Không tạo được pipe") }
         // Move all four ends above the descriptors the child gets, so that dup2 onto 3 and 4
         // in the child cannot overwrite an end that is still needed.
@@ -103,10 +105,12 @@ final class Chrome {
         argv.append(nil)
         var pid: pid_t = 0
         let status = posix_spawn(&pid, executable, &actions, &attributes, argv, environ)
-        argv.forEach { free($0) }
+        for arg in argv { free(arg) }
         posix_spawn_file_actions_destroy(&actions)
         posix_spawnattr_destroy(&attributes)
-        guard status == 0 else { fail("Không chạy được \(executable): \(String(cString: strerror(status)))") }
+        guard status == 0 else {
+            fail("Không chạy được \(executable): \(String(cString: strerror(status)))")
+        }
         chromePID = pid
         close(ends[0])
         close(ends[3])
@@ -120,7 +124,8 @@ final class Chrome {
             if let end = buffer.firstIndex(of: 0) {
                 let message = buffer[buffer.startIndex..<end]
                 buffer = Data(buffer[buffer.index(after: end)...])
-                if let object = (try? JSONSerialization.jsonObject(with: message)) as? [String: Any] {
+                if let object = (try? JSONSerialization.jsonObject(with: message)) as? [String: Any]
+                {
                     return object
                 }
                 continue
@@ -144,8 +149,10 @@ final class Chrome {
 
     /// Sends one command and returns its result; events that arrive first are kept.
     @discardableResult
-    func send(_ method: String, _ params: [String: Any] = [:], session: String? = nil,
-              timeout: Double = commandTimeout) throws -> [String: Any] {
+    func send(
+        _ method: String, _ params: [String: Any] = [:], session: String? = nil,
+        timeout: Double = commandTimeout
+    ) throws -> [String: Any] {
         nextID += 1
         let id = nextID
         var message: [String: Any] = ["id": id, "method": method, "params": params]
@@ -154,7 +161,9 @@ final class Chrome {
         data.append(0)
         var sent = 0
         while sent < data.count {
-            let count = data.withUnsafeBytes { write(toChrome, $0.baseAddress! + sent, data.count - sent) }
+            let count = data.withUnsafeBytes {
+                write(toChrome, $0.baseAddress! + sent, data.count - sent)
+            }
             if count < 0 {
                 if errno == EINTR { continue }
                 throw ProtocolError(description: "Chrome đã thoát (\(method))")
@@ -170,7 +179,8 @@ final class Chrome {
                 continue
             }
             if let error = answer["error"] as? [String: Any] {
-                throw ProtocolError(description: "\(method): \(error["message"] as? String ?? "lỗi")")
+                throw ProtocolError(
+                    description: "\(method): \(error["message"] as? String ?? "lỗi")")
             }
             return answer["result"] as? [String: Any] ?? [:]
         }
@@ -217,29 +227,39 @@ struct Rendering {
 }
 
 /// Renders one board to `png`. A page board is captured at the height of its content.
-func render(_ chrome: Chrome, url: String, width: Int, height frameHeight: Int, isPage: Bool, png: String) throws -> Rendering {
+func render(
+    _ chrome: Chrome, url: String, width: Int, height frameHeight: Int, isPage: Bool, png: String
+) throws -> Rendering {
     var height = frameHeight
     // The window keeps Chrome's default size; the board size is the emulated viewport below.
     // Target.createTarget's width and height size the whole window, tab strip and toolbar
     // included, so a window as short as a nav bar board leaves the page zero pixels tall
     // and hidden.
     let target = try chrome.send("Target.createTarget", ["url": "about:blank", "newWindow": true])
-    guard let targetID = target["targetId"] as? String else { throw ProtocolError(description: "Không mở được trang") }
+    guard let targetID = target["targetId"] as? String else {
+        throw ProtocolError(description: "Không mở được trang")
+    }
     defer {
         _ = try? chrome.send("Target.closeTarget", ["targetId": targetID])
         chrome.dropEvents()
     }
-    let attached = try chrome.send("Target.attachToTarget", ["targetId": targetID, "flatten": true])
-    guard let session = attached["sessionId"] as? String else { throw ProtocolError(description: "Không nối được với trang") }
+    let attached = try chrome.send(
+        "Target.attachToTarget", ["targetId": targetID, "flatten": true])
+    guard let session = attached["sessionId"] as? String else {
+        throw ProtocolError(description: "Không nối được với trang")
+    }
 
     try chrome.send("Page.enable", session: session)
     try chrome.send("Network.enable", session: session)
-    try chrome.send("Emulation.setDeviceMetricsOverride",
-                    ["width": width, "height": height, "deviceScaleFactor": 1, "mobile": false], session: session)
+    try chrome.send(
+        "Emulation.setDeviceMetricsOverride",
+        ["width": width, "height": height, "deviceScaleFactor": 1, "mobile": false],
+        session: session)
     // An animated board shows its final frame under reduced motion; captured mid-animation it
     // shows whichever frames the virtual clock happens to land on.
-    try chrome.send("Emulation.setEmulatedMedia",
-                    ["features": [["name": "prefers-reduced-motion", "value": "reduce"]]], session: session)
+    try chrome.send(
+        "Emulation.setEmulatedMedia",
+        ["features": [["name": "prefers-reduced-motion", "value": "reduce"]]], session: session)
     // Hold the clock until the page is on its way, then let it run for the budget.
     try chrome.send("Emulation.setVirtualTimePolicy", ["policy": "pause"], session: session)
     let navigation = try chrome.send("Page.navigate", ["url": url], session: session)
@@ -250,22 +270,33 @@ func render(_ chrome: Chrome, url: String, width: Int, height frameHeight: Int, 
     var missing: [String] = []
     /// Lets the page's clock run for `budget` milliseconds; notes resources that did not load.
     func runClock(_ budget: Double) throws {
-        try chrome.send("Emulation.setVirtualTimePolicy",
-                        ["policy": "pauseIfNetworkFetchesPending", "budget": budget], session: session)
+        try chrome.send(
+            "Emulation.setVirtualTimePolicy",
+            ["policy": "pauseIfNetworkFetchesPending", "budget": budget], session: session)
         let expired = chrome.waitForEvent(timeout: renderTimeout) { event in
-            guard event["sessionId"] as? String == session, let method = event["method"] as? String else { return false }
+            guard event["sessionId"] as? String == session, let method = event["method"] as? String
+            else { return false }
             let params = event["params"] as? [String: Any] ?? [:]
             switch method {
             case "Network.requestWillBeSent":
-                if let id = params["requestId"] as? String, let request = params["request"] as? [String: Any],
-                   let url = request["url"] as? String { requested[id] = url }
+                if let id = params["requestId"] as? String,
+                    let request = params["request"] as? [String: Any],
+                    let url = request["url"] as? String
+                {
+                    requested[id] = url
+                }
             case "Network.loadingFailed":
                 if params["canceled"] as? Bool != true, let id = params["requestId"] as? String {
-                    missing.append("\(requested[id] ?? "?") (\(params["errorText"] as? String ?? "lỗi"))")
+                    missing.append(
+                        "\(requested[id] ?? "?") (\(params["errorText"] as? String ?? "lỗi"))")
                 }
             case "Network.responseReceived":
-                if let response = params["response"] as? [String: Any], let status = response["status"] as? Int,
-                   status >= 400, let url = response["url"] as? String { missing.append("\(url) (HTTP \(status))") }
+                if let response = params["response"] as? [String: Any],
+                    let status = response["status"] as? Int,
+                    status >= 400, let url = response["url"] as? String
+                {
+                    missing.append("\(url) (HTTP \(status))")
+                }
             case "Emulation.virtualTimeBudgetExpired":
                 return true
             default:
@@ -273,20 +304,28 @@ func render(_ chrome: Chrome, url: String, width: Int, height frameHeight: Int, 
             }
             return false
         }
-        guard expired else { throw ProtocolError(description: "Trang chưa dựng xong sau \(Int(renderTimeout)) giây") }
+        guard expired else {
+            throw ProtocolError(description: "Trang chưa dựng xong sau \(Int(renderTimeout)) giây")
+        }
     }
     /// Lays the page out and says whether a web font is still loading.
     func fontLoading() throws -> Bool {
-        let state = try chrome.send("Runtime.evaluate",
-                                    ["expression": "document.body && document.body.offsetHeight, document.fonts.status",
-                                     "returnByValue": true], session: session)
+        let state = try chrome.send(
+            "Runtime.evaluate",
+            [
+                "expression": "document.body && document.body.offsetHeight, document.fonts.status",
+                "returnByValue": true,
+            ], session: session)
         return (state["result"] as? [String: Any])?["value"] as? String == "loading"
     }
     /// The height of the laid-out page: the body grows with its content whatever the viewport.
     func contentHeight() throws -> Int {
-        let state = try chrome.send("Runtime.evaluate",
-                                    ["expression": "Math.round(document.body.getBoundingClientRect().height)",
-                                     "returnByValue": true], session: session)
+        let state = try chrome.send(
+            "Runtime.evaluate",
+            [
+                "expression": "Math.round(document.body.getBoundingClientRect().height)",
+                "returnByValue": true,
+            ], session: session)
         guard let value = (state["result"] as? [String: Any])?["value"] as? Int, value > 0 else {
             throw ProtocolError(description: "Không đo được chiều cao của trang")
         }
@@ -295,11 +334,13 @@ func render(_ chrome: Chrome, url: String, width: Int, height frameHeight: Int, 
 
     try runClock(virtualTimeBudget)
     // Page.captureScreenshot on a hidden page can wait for a frame Chrome never presents.
-    let visibility = try chrome.send("Runtime.evaluate",
-                                     ["expression": "document.visibilityState", "returnByValue": true], session: session)
+    let visibility = try chrome.send(
+        "Runtime.evaluate",
+        ["expression": "document.visibilityState", "returnByValue": true], session: session)
     let visibilityState = (visibility["result"] as? [String: Any])?["value"] as? String ?? "?"
     guard visibilityState == "visible" else {
-        throw ProtocolError(description: "Trang đang ẩn (visibilityState \(visibilityState)), không chụp")
+        throw ProtocolError(
+            description: "Trang đang ẩn (visibilityState \(visibilityState)), không chụp")
     }
     // Chrome asks for a web font when it lays out text that uses it, and text added during
     // the budget may get its first layout only at the capture: the picture would show the
@@ -315,10 +356,13 @@ func render(_ chrome: Chrome, url: String, width: Int, height frameHeight: Int, 
         let measured = try contentHeight()
         if measured != height {
             height = measured
-            try chrome.send("Emulation.setDeviceMetricsOverride",
-                            ["width": width, "height": height, "deviceScaleFactor": 1, "mobile": false], session: session)
+            try chrome.send(
+                "Emulation.setDeviceMetricsOverride",
+                ["width": width, "height": height, "deviceScaleFactor": 1, "mobile": false],
+                session: session)
             try runClock(fontRoundBudget)
-            lateFont = true  // the page was painted at the frame height: paint it once more, cleanly
+            // the page was painted at the frame height: paint it once more, cleanly
+            lateFont = true
         }
     }
     if lateFont {
@@ -326,14 +370,19 @@ func render(_ chrome: Chrome, url: String, width: Int, height frameHeight: Int, 
         // leaves edge pixels that differ from a single paint, and whether it happened is a
         // race too. A throwaway capture at scale 2 drops what was painted at scale 1, so
         // the capture below paints everything once.
-        try chrome.send("Emulation.setDeviceMetricsOverride",
-                        ["width": width, "height": height, "deviceScaleFactor": 2, "mobile": false], session: session)
+        try chrome.send(
+            "Emulation.setDeviceMetricsOverride",
+            ["width": width, "height": height, "deviceScaleFactor": 2, "mobile": false],
+            session: session)
         try chrome.send("Page.captureScreenshot", ["format": "png"], session: session, timeout: 60)
-        try chrome.send("Emulation.setDeviceMetricsOverride",
-                        ["width": width, "height": height, "deviceScaleFactor": 1, "mobile": false], session: session)
+        try chrome.send(
+            "Emulation.setDeviceMetricsOverride",
+            ["width": width, "height": height, "deviceScaleFactor": 1, "mobile": false],
+            session: session)
     }
 
-    let shot = try chrome.send("Page.captureScreenshot", ["format": "png"], session: session, timeout: 60)
+    let shot = try chrome.send(
+        "Page.captureScreenshot", ["format": "png"], session: session, timeout: 60)
     guard let encoded = shot["data"] as? String, let image = Data(base64Encoded: encoded) else {
         throw ProtocolError(description: "Chrome không trả ảnh")
     }
@@ -345,7 +394,9 @@ func render(_ chrome: Chrome, url: String, width: Int, height frameHeight: Int, 
 
 let arguments = Array(CommandLine.arguments.dropFirst())
 guard arguments.count == 5 else { fail(usage) }
-let (executable, profile, project, out, pidFile) = (arguments[0], arguments[1], arguments[2], arguments[3], arguments[4])
+let (executable, profile, project, out, pidFile) = (
+    arguments[0], arguments[1], arguments[2], arguments[3], arguments[4]
+)
 
 struct Board {
     let name: String, width: String, height: String, isPage: Bool
@@ -353,21 +404,26 @@ struct Board {
 var boards: [Board] = []
 while let line = readLine() {
     let fields = line.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
-    guard fields.count == 4, Double(fields[1]) != nil, Double(fields[2]) != nil, ["page", "fixed"].contains(fields[3]) else {
+    guard fields.count == 4, Double(fields[1]) != nil, Double(fields[2]) != nil,
+        ["page", "fixed"].contains(fields[3])
+    else {
         fail("Dòng không hợp lệ: \(line)")
     }
-    boards.append(Board(name: fields[0], width: fields[1], height: fields[2], isPage: fields[3] == "page"))
+    boards.append(
+        Board(name: fields[0], width: fields[1], height: fields[2], isPage: fields[3] == "page"))
 }
 
 setvbuf(stdout, nil, _IOLBF, 0)  // the caller prints each line as it comes
 signal(SIGPIPE, SIG_IGN)  // a write to a Chrome that died is an error to report, not a signal
-let chrome = Chrome(executable: executable, arguments: [
-    "--headless=new", "--remote-debugging-pipe", "--user-data-dir=\(profile)",
-    "--no-first-run", "--no-default-browser-check", "--disable-gpu", "--hide-scrollbars",
-    // The canvas runtime fetches the page itself and sibling boards; Chrome blocks that on file://.
-    "--allow-file-access-from-files",
-    "about:blank",
-])
+let chrome = Chrome(
+    executable: executable,
+    arguments: [
+        "--headless=new", "--remote-debugging-pipe", "--user-data-dir=\(profile)",
+        "--no-first-run", "--no-default-browser-check", "--disable-gpu", "--hide-scrollbars",
+        // The canvas runtime fetches the page itself and sibling boards; Chrome blocks that on file://.
+        "--allow-file-access-from-files",
+        "about:blank",
+    ])
 guard (try? Data("\(chromePID)\n".utf8).write(to: URL(fileURLWithPath: pidFile))) != nil else {
     kill(chromePID, SIGTERM)
     fail("Không ghi được \(pidFile)")
@@ -388,18 +444,24 @@ do {
 
 var failed = false
 for board in boards {
-    let stem = board.name.hasSuffix(".dc.html") ? String(board.name.dropLast(".dc.html".count)) : board.name
+    let stem =
+        board.name.hasSuffix(".dc.html")
+        ? String(board.name.dropLast(".dc.html".count)) : board.name
     let page = URL(fileURLWithPath: project).appendingPathComponent(board.name)
     // A viewport is a whole number of pixels; a fractional board size is rounded up so that
     // nothing is cut off.
-    let width = Int(Double(board.width)!.rounded(.up)), height = Int(Double(board.height)!.rounded(.up))
+    let width = Int(Double(board.width)!.rounded(.up))
+    let height = Int(Double(board.height)!.rounded(.up))
     tracedBoard = board.name
     do {
-        let rendering = try render(chrome, url: page.absoluteString, width: width, height: height,
-                                   isPage: board.isPage, png: "\(out)/\(stem).png")
+        let rendering = try render(
+            chrome, url: page.absoluteString, width: width, height: height,
+            isPage: board.isPage, png: "\(out)/\(stem).png")
         for url in rendering.missing { print("warn\t\(board.name)\tkhông tải được \(url)") }
         if rendering.height != height { print("resize\t\(board.name)\t\(rendering.height)") }
-        print("ok\t\(board.name)\t\(board.width)\t\(rendering.height != height ? String(rendering.height) : board.height)")
+        print(
+            "ok\t\(board.name)\t\(board.width)\t\(rendering.height != height ? String(rendering.height) : board.height)"
+        )
     } catch {
         failed = true
         print("fail\t\(board.name)\t\(error)")

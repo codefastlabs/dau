@@ -1,8 +1,9 @@
-import Foundation
 import DauEngine
 import DauShared
-@testable import DauInputMethodCore
+import Foundation
 import Testing
+
+@testable import DauInputMethodCore
 
 /// In-place mode end to end: keys → composer → fake document.
 struct InPlaceSession {
@@ -16,8 +17,8 @@ struct InPlaceSession {
     /// `selectedRange` calls of each key, the probe after a replacement (`FieldReplacement`) left out.
     var selectionCounts: [Int] = []
     #if DEBUG
-    var traces: [InPlaceComposer.TypedWordRead?] = []
-    var diffs: [Bool?] = []
+        var traces: [InPlaceComposer.TypedWordRead?] = []
+        var diffs: [Bool?] = []
     #endif
     /// Keys that made more than one `insertText` or `selectedRange`, or more than one read
     /// (must stay 0, N3).
@@ -45,8 +46,8 @@ struct InPlaceSession {
         waits.append(outcome.backspaceWait)
         selectionCounts.append(selections - (outcome.fieldProbe == nil ? 0 : 1))
         #if DEBUG
-        traces.append(outcome.typedWordRead)
-        diffs.append(outcome.seedDiffers)
+            traces.append(outcome.typedWordRead)
+            diffs.append(outcome.seedDiffers)
         #endif
         if leftToApp(route, outcome) {
             doc.defaultAction(route)
@@ -59,7 +60,9 @@ struct InPlaceSession {
         doc.now += interval
         let before = doc.calls.count
         let outcome = composer.unseenShortcut(time: doc.now, engine: &engine, client: doc)
-        if doc.calls[before...].contains(where: { $0 != .selectedRange }) || doc.calls.count - before > 1 {
+        if doc.calls[before...].contains(where: { $0 != .selectedRange })
+            || doc.calls.count - before > 1
+        {
             overCalls += 1
         }
         kinds.append(outcome.kind)

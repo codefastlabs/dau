@@ -37,7 +37,7 @@ Mỗi lần chạy test trả lời một câu hỏi: thay đổi vừa làm có
 
 | Tầng | Gồm | Thời gian |
 |---|---|---|
-| L0, kiểm tĩnh | hook của commit (`check-comments`, `check-commit-msg`), `zsh -n` cho script đã sửa, `scripts/check-l10n/check.sh` khi đổi chuỗi giao diện | vài giây |
+| L0, kiểm tĩnh | hook của commit (`check-comments`, `check-format`, `check-commit-msg`), `zsh -n` cho script đã sửa, `scripts/check-l10n/check.sh` khi đổi chuỗi giao diện | vài giây |
 | L1, offline | bộ `swift test` của gói đã sửa và của mọi gói phụ thuộc vào nó, test của script đã sửa trong `scripts/tests/` | khoảng 70 giây cho cả bốn gói Swift (đo trên máy M3 Max, build đã có cache) |
 | L1, đột biến | `scripts/check-mutants/check.sh`: mỗi bản đột biến trong danh mục đưa lại một lỗi đã sửa, và test của gói phải bắt được nó | khoảng 11 phút cho 60 bản của cả hai gói (đo trên máy M1 Pro, build đã có cache); `--only` chạy riêng các bản của một gói |
 | L2, app thật có chủ đích | các ô của `scripts/selftest/typing/run.sh` mà thay đổi chạm tới, mỗi ô một lượt | vài phút |
@@ -122,7 +122,7 @@ Lỗi ký, lỗi App Group hay chứng chỉ bị thu hồi có cách xử lý �
 
 ## Quy ước
 
-- Quy ước mã nguồn nằm ở [`docs/internal/CodeConventions.md`](docs/internal/CodeConventions.md), cách viết comment ở [`docs/internal/CodeComments.md`](docs/internal/CodeComments.md). Trước khi commit, bạn chạy `scripts/check-comments/check.sh` để kiểm comment trong diff đang stage. Mã, comment và commit viết bằng tiếng Anh. Engine không chép mã từ OpenKey hay UniKey.
+- Quy ước mã nguồn nằm ở [`docs/internal/CodeConventions.md`](docs/internal/CodeConventions.md), cách viết comment ở [`docs/internal/CodeComments.md`](docs/internal/CodeComments.md). Trước khi commit, bạn chạy `scripts/check-comments/check.sh` để kiểm comment trong diff đang stage. Mã Swift định dạng bằng `swift-format`: `scripts/check-format/check.sh --fix` định dạng lại, còn hook `pre-commit` và workflow Test kiểm định dạng. Để `git blame` bỏ qua các commit chỉ đổi định dạng, bạn chạy `git config blame.ignoreRevsFile .git-blame-ignore-revs` một lần cho mỗi bản clone. Mã, comment và commit viết bằng tiếng Anh. Engine không chép mã từ OpenKey hay UniKey.
 - Mỗi việc là một commit, theo [Conventional Commits](https://www.conventionalcommits.org/), ví dụ `feat:`, `fix:`, `docs:`. Tiêu đề dài không quá 72 ký tự. Thân ngắn, nói vì sao đổi và đã kiểm bằng gì, không liệt kê file đã sửa.
 - `Dau.xcodeproj` sinh từ `project.yml`. Bạn sửa `project.yml` và không sửa hay commit `.xcodeproj`.
 - Giao diện dùng thành phần của macOS và bố cục theo System Settings (D9 (Giao diện)). Nội dung từng màn hình nằm ở [`docs/internal/UI.md`](docs/internal/UI.md). Muốn đổi giao diện thì bạn mở issue kèm ảnh chụp hoặc bản phác thảo trước.

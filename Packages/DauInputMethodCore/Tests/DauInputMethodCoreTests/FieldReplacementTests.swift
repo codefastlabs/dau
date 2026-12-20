@@ -1,8 +1,9 @@
-import Foundation
 import DauEngine
 import DauShared
-@testable import DauInputMethodCore
+import Foundation
 import Testing
+
+@testable import DauInputMethodCore
 
 extension InPlaceComposer.Outcome {
     /// `selectedRange` calls a key may make after its first (N3): the asks of a wait for a key
@@ -44,7 +45,9 @@ private final class ProbedClient: InPlaceClient {
         calls.append(.selectedRange)
         defer { lastReplacement = nil }
         if let range = lastReplacement {
-            let next = afterReplacement.isEmpty ? afterReplacementOtherwise : afterReplacement.removeFirst()
+            let next =
+                afterReplacement.isEmpty
+                ? afterReplacementOtherwise : afterReplacement.removeFirst()
             switch next {
             case .range: return range
             case .caret: return NSRange(location: caret, length: 0)
@@ -58,7 +61,8 @@ private final class ProbedClient: InPlaceClient {
         calls.append(.read)
         let units = Array(text.utf16)
         guard range.location >= 0, range.location + range.length <= units.count else { return nil }
-        return String(decoding: units[range.location..<(range.location + range.length)], as: UTF16.self)
+        return String(
+            decoding: units[range.location..<(range.location + range.length)], as: UTF16.self)
     }
 
     func insertText(_ string: String, replacementRange: NSRange) {
@@ -101,16 +105,21 @@ struct FieldReplacementTests {
 
         mutating func key(_ route: KeyRoute) {
             now += 0.2
-            let selections = client.selections, inserts = client.inserts.count
+            let selections = client.selections
+            let inserts = client.inserts.count
             let outcome = composer.handle(route, time: now, engine: &engine, client: client)
-            if client.selections - selections > 1 + outcome.allowedExtraAsks || client.inserts.count - inserts > 1 {
+            if client.selections - selections > 1 + outcome.allowedExtraAsks
+                || client.inserts.count - inserts > 1
+            {
                 overCalls += 1
             }
             outcomes.append(outcome)
             // The app types what the input method left to it.
             if !outcome.consumed, route == .backspace { client.deleteBackward() }
             if !outcome.consumed, case .character(let c) = route {
-                client.insertText(String(Character(c)), replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
+                client.insertText(
+                    String(Character(c)),
+                    replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
             }
         }
 
@@ -120,10 +129,13 @@ struct FieldReplacementTests {
     }
 
     /// Return, Tab and keypad Enter as `KeyRouter` routes them.
-    static let endWordKeys: [(keyCode: UInt16, characters: String)] = [(0x24, "\r"), (0x30, "\t"), (0x4C, "\u{03}")]
+    static let endWordKeys: [(keyCode: UInt16, characters: String)] = [
+        (0x24, "\r"), (0x30, "\t"), (0x4C, "\u{03}"),
+    ]
 
-    @Test("a field that answers the replaced range: Return, Tab or keypad Enter after the first word leaves it as shown and goes to the app",
-          arguments: endWordKeys)
+    @Test(
+        "a field that answers the replaced range: Return, Tab or keypad Enter after the first word leaves it as shown and goes to the app",
+        arguments: endWordKeys)
     func selectsThenTypes(_ key: (keyCode: UInt16, characters: String)) {
         var s = Session()
         s.client.afterReplacement = [.range]
@@ -143,8 +155,9 @@ struct FieldReplacementTests {
         #expect(s.overCalls == 0)
     }
 
-    @Test("a field that answers the replaced range: Return or Tab after a retyped key taken back with ⌫ leaves the word as shown (D20, D4)",
-          arguments: endWordKeys)
+    @Test(
+        "a field that answers the replaced range: Return or Tab after a retyped key taken back with ⌫ leaves the word as shown (D20, D4)",
+        arguments: endWordKeys)
     func selectsThenTypesTakenBack(_ key: (keyCode: UInt16, characters: String)) {
         var s = Session()
         s.client.afterReplacement = [.range]
@@ -164,7 +177,9 @@ struct FieldReplacementTests {
         #expect(s.overCalls == 0)
     }
 
-    @Test("a field that answers the caret after the new text: Return restores the word (D4)", arguments: endWordKeys)
+    @Test(
+        "a field that answers the caret after the new text: Return restores the word (D4)",
+        arguments: endWordKeys)
     func appliesAtOnce(_ key: (keyCode: UInt16, characters: String)) {
         var s = Session()
         s.type("Chaof Sunrise")
@@ -183,7 +198,9 @@ struct FieldReplacementTests {
         #expect(s.overCalls == 0)
     }
 
-    @Test("the caret after the new text first: applies at once, a later range answer is never asked, Return restores")
+    @Test(
+        "the caret after the new text first: applies at once, a later range answer is never asked, Return restores"
+    )
     func appliedThenRange() {
         var s = Session()
         s.client.afterReplacement = [.caret, .range]
@@ -202,11 +219,14 @@ struct FieldReplacementTests {
         #expect(s.probes == [.applied])
         let replacing = s.outcomes.filter { $0.kind == .replace }
         #expect(replacing.count == 4)
-        #expect(s.client.selections == 1 + replacing.count + 1)  // the D20 read at "C", and the probe
+        // the D20 read at "C", and the probe
+        #expect(s.client.selections == 1 + replacing.count + 1)
         #expect(s.last.fieldLogFields == " probe=- field=once")
     }
 
-    @Test("answers that tell nothing: probes stop after the limit, the field stays unknown and restores")
+    @Test(
+        "answers that tell nothing: probes stop after the limit, the field stays unknown and restores"
+    )
     func probesStopAtLimit() {
         var s = Session()
         s.client.afterReplacementOtherwise = .start
@@ -245,16 +265,23 @@ struct FieldReplacementTests {
 
     /// The replacements `insertText` made with `text`.
     private static func replacements(_ s: Session, of text: String) -> [NSRange] {
-        s.client.inserts.compactMap { if case .insert(text, let range?) = $0 { range } else { nil } }
+        s.client.inserts.compactMap {
+            if case .insert(text, let range?) = $0 { range } else { nil }
+        }
     }
 
-    @Test("\"windows\" first after activation: \"n\", the first letter after which the word would restore, replaces the \"i\" before it, so Return or Tab in a field that answers the replaced range leaves \"ưindows\" (D4, N3)",
-          arguments: endWordKeys)
+    @Test(
+        "\"windows\" first after activation: \"n\", the first letter after which the word would restore, replaces the \"i\" before it, so Return or Tab in a field that answers the replaced range leaves \"ưindows\" (D4, N3)",
+        arguments: endWordKeys)
     func earlyProbeSelectsThenTypes(_ key: (keyCode: UInt16, characters: String)) {
         var s = Session()
         s.client.afterReplacement = [.range]
         s.type("windows")
-        #expect(s.client.inserts.prefix(3) == [.insert("ư", nil), .insert("i", nil), .insert("in", NSRange(location: 1, length: 1))])
+        #expect(
+            s.client.inserts.prefix(3) == [
+                .insert("ư", nil), .insert("i", nil),
+                .insert("in", NSRange(location: 1, length: 1)),
+            ])
         #expect(s.probes == [.selectionHeld])
         #expect(s.composer.field.classification == .selectsThenTypes)
         let inserts = s.client.inserts.count
@@ -267,8 +294,9 @@ struct FieldReplacementTests {
         #expect(s.overCalls == 0)
     }
 
-    @Test("\"windows\" first after activation in a field that answers the caret after the new text: Return, Tab or keypad Enter restores it (D4)",
-          arguments: endWordKeys)
+    @Test(
+        "\"windows\" first after activation in a field that answers the caret after the new text: Return, Tab or keypad Enter restores it (D4)",
+        arguments: endWordKeys)
     func earlyProbeAppliesAtOnce(_ key: (keyCode: UInt16, characters: String)) {
         var s = Session()
         s.type("windows")
@@ -280,13 +308,16 @@ struct FieldReplacementTests {
         #expect(s.overCalls == 0)
     }
 
-    @Test("a key that changes the word at the caret probes too: with consonant shortcuts (D21), \"w\" after \"f\" sends \"fư\" over \"f\"")
+    @Test(
+        "a key that changes the word at the caret probes too: with consonant shortcuts (D21), \"w\" after \"f\" sends \"fư\" over \"f\""
+    )
     func earlyProbeOnTheChangingKey() {
         var s = Session()
         s.engine.options.advanced = .consonantShortcuts
         s.client.afterReplacement = [.range]
         s.type("fw")
-        #expect(s.client.inserts == [.insert("f", nil), .insert("fư", NSRange(location: 0, length: 1))])
+        #expect(
+            s.client.inserts == [.insert("f", nil), .insert("fư", NSRange(location: 0, length: 1))])
         #expect(s.composer.field.classification == .selectsThenTypes)
         s.key(.endWord)
         #expect(s.client.text == "fư")
@@ -294,11 +325,14 @@ struct FieldReplacementTests {
         #expect(s.overCalls == 0)
     }
 
-    @Test("a word that would end as shown asks nothing: every key goes in at the caret", arguments: ["wa", "wi", "tw"])
+    @Test(
+        "a word that would end as shown asks nothing: every key goes in at the caret",
+        arguments: ["wa", "wi", "tw"])
     func noEarlyProbeWhenTheWordEndKeepsIt(_ word: String) {
         var s = Session()
         s.type(word)
-        #expect(s.client.inserts.allSatisfy { if case .insert(_, nil) = $0 { true } else { false } })
+        #expect(
+            s.client.inserts.allSatisfy { if case .insert(_, nil) = $0 { true } else { false } })
         #expect(s.probes.isEmpty)
         #expect(s.client.selections == 1)  // the D20 read at the first letter
     }
@@ -317,15 +351,20 @@ struct FieldReplacementTests {
         #expect(s.overCalls == 0)
     }
 
-    @Test("a field that gives no position: the letter of the early probe goes in at the caret and the word goes on")
+    @Test(
+        "a field that gives no position: the letter of the early probe goes in at the caret and the word goes on"
+    )
     func earlyProbeWithoutPosition() {
         var s = InPlaceSession()
         s.doc.noAccess = true
         s.type("windows")
         #expect(s.doc.text == "ưindows")
         #expect(s.engine.isComposing)
-        #expect(s.doc.calls.prefix(5) == [.selectedRange, .insert("ư", nil), .insert("i", nil), .selectedRange,
-                                          .insert("n", nil)])
+        #expect(
+            s.doc.calls.prefix(5) == [
+                .selectedRange, .insert("ư", nil), .insert("i", nil), .selectedRange,
+                .insert("n", nil),
+            ])
         #expect(s.overCalls == 0)
     }
 
@@ -341,10 +380,14 @@ struct FieldReplacementTests {
     func rangeAnsweredBefore() {
         var field = FieldReplacement()
         let range = NSRange(location: 4, length: 2)
-        #expect(field.note(answer: range, answerBefore: range, replaced: range, insertedLength: 2) == .other)
+        #expect(
+            field.note(answer: range, answerBefore: range, replaced: range, insertedLength: 2)
+                == .other)
         #expect(field.classification == .unclassified)
-        #expect(field.note(answer: range, answerBefore: NSRange(location: 6, length: 0), replaced: range,
-                           insertedLength: 2) == .selectionHeld)
+        #expect(
+            field.note(
+                answer: range, answerBefore: NSRange(location: 6, length: 0), replaced: range,
+                insertedLength: 2) == .selectionHeld)
         #expect(field.classification == .selectsThenTypes)
     }
 }

@@ -1,11 +1,15 @@
 import Foundation
 import Testing
+
 @testable import Dau
 
 /// Text Input Sources in memory. `log` records every call that changes something.
 @MainActor
 final class FakeTextInputSources: TextInputSources {
-    struct Source { var entry: InputSourceEntry; var enabled: Bool }
+    struct Source {
+        var entry: InputSourceEntry
+        var enabled: Bool
+    }
     var all: [Source] = []
     var currentID: String?
     var log: [String] = []
@@ -30,7 +34,9 @@ final class FakeTextInputSources: TextInputSources {
     func userRemovesDau() {
         stored = []
         for i in all.indices where all[i].entry.bundleID == imID { all[i].enabled = false }
-        if let currentID, all.first(where: { $0.entry.id == currentID })?.entry.bundleID == imID { self.currentID = nil }
+        if let currentID, all.first(where: { $0.entry.id == currentID })?.entry.bundleID == imID {
+            self.currentID = nil
+        }
     }
 
     func storedEnabledIDs(bundleID: String) -> Set<String> {
@@ -46,27 +52,45 @@ final class FakeTextInputSources: TextInputSources {
     }
 
     static func dau(enabled: Bool = false) -> [Source] {
-        [Source(entry: InputSourceEntry(id: imID, bundleID: imID, isMode: false, name: "Dấu"), enabled: enabled),
-         Source(entry: InputSourceEntry(id: modeID, bundleID: imID, isMode: true, name: "Dấu – Tiếng Việt"), enabled: enabled)]
+        [
+            Source(
+                entry: InputSourceEntry(id: imID, bundleID: imID, isMode: false, name: "Dấu"),
+                enabled: enabled),
+            Source(
+                entry: InputSourceEntry(
+                    id: modeID, bundleID: imID, isMode: true, name: "Dấu – Tiếng Việt"),
+                enabled: enabled),
+        ]
     }
-    static let us = Source(entry: InputSourceEntry(id: "com.apple.keylayout.US", bundleID: "com.apple.keylayout",
-                                                    isMode: false, name: "U.S."), enabled: true)
+    static let us = Source(
+        entry: InputSourceEntry(
+            id: "com.apple.keylayout.US", bundleID: "com.apple.keylayout",
+            isMode: false, name: "U.S."), enabled: true)
 
     func register(_ url: URL) -> OSStatus {
-        log.append("register"); order?.log.append("register")
-        for s in registerAdds where !all.contains(where: { $0.entry.id == s.entry.id }) { all.append(s) }
+        log.append("register")
+        order?.log.append("register")
+        for s in registerAdds where !all.contains(where: { $0.entry.id == s.entry.id }) {
+            all.append(s)
+        }
         return registerStatus
     }
 
     func sources(bundleID: String, includeDisabled: Bool) -> [InputSourceEntry] {
-        return all.filter { $0.entry.bundleID == bundleID && (includeDisabled || $0.enabled) }.map(\.entry)
+        return all.filter { $0.entry.bundleID == bundleID && (includeDisabled || $0.enabled) }.map(
+            \.entry)
     }
 
     func enable(_ id: String) -> OSStatus {
         enableCalled = true
-        log.append("enable \(id)"); order?.log.append("enable \(id)")
-        if enableTakesEffect, let i = all.firstIndex(where: { $0.entry.id == id }) { all[i].enabled = true }
-        if enableTakesEffect, enableCascadesToMode, id == imID, let i = all.firstIndex(where: { $0.entry.id == modeID }) {
+        log.append("enable \(id)")
+        order?.log.append("enable \(id)")
+        if enableTakesEffect, let i = all.firstIndex(where: { $0.entry.id == id }) {
+            all[i].enabled = true
+        }
+        if enableTakesEffect, enableCascadesToMode, id == imID,
+            let i = all.firstIndex(where: { $0.entry.id == modeID })
+        {
             all[i].enabled = true
         }
         return enableStatus

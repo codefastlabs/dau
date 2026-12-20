@@ -5,7 +5,9 @@ import DauEngine
 public enum TypingPreview {
     /// Types `keys` after `displayed`, seeding the engine from it as the input method does
     /// (D20), then ends the word (D4).
-    public static func type(_ keys: String, options: EngineOptions, after displayed: String = "") -> String {
+    public static func type(_ keys: String, options: EngineOptions, after displayed: String = "")
+        -> String
+    {
         var engine = VietEngine(options: options)
         var text = Array(displayed.unicodeScalars)
         if !displayed.isEmpty {

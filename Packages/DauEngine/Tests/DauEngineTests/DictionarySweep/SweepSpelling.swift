@@ -5,7 +5,8 @@
 import Foundation
 
 enum SweepSpelling {
-    static let rhymes: Set<String> = Set("""
+    static let rhymes: Set<String> = Set(
+        """
         a ac ach ai am an ang anh ao ap at au ay
         ăc ăm ăn ăng ăp ăt
         âc âm ân âng âp ât âu ây
@@ -24,7 +25,8 @@ enum SweepSpelling {
         """.split(whereSeparator: { $0 == " " || $0 == "\n" }).map(String.init))
 
     static let initials: Set<String> = Set(
-        "b c ch d đ g gh h k kh kr l m n ng ngh nh p ph r s t th tr v x".split(separator: " ").map(String.init))
+        "b c ch d đ g gh h k kh kr l m n ng ngh nh p ph r s t th tr v x".split(separator: " ").map(
+            String.init))
 
     /// Nil when `s` is standard spelling, otherwise why it is not.
     static func violation(_ s: SweepSyllable) -> String? {
@@ -49,7 +51,8 @@ enum SweepSpelling {
             guard let f = rest.first, !"uưi".contains(f), rest != "o" else { return "qu + \(rest)" }
             candidates = [rest, "u" + rest]
             initialKind = "qu"
-        case "g" where restLetters.first == "i" && restLetters.count > 1
+        case "g"
+        where restLetters.first == "i" && restLetters.count > 1
             && SweepSyllable.parse(restLetters[1])?.letters.first?.isVowel == true:
             rest.removeFirst()
             guard rest.first != "i" else { return "gi + i" }
@@ -65,7 +68,9 @@ enum SweepSpelling {
         }
         let finalK = rest.hasSuffix("k") && rest.dropLast().hasSuffix("ă")
         if finalK { candidates = candidates.map { String($0.dropLast()) + "c" } }
-        guard let rhyme = candidates.first(where: { rhymes.contains($0) }) else { return "rhyme \(rest)" }
+        guard let rhyme = candidates.first(where: { rhymes.contains($0) }) else {
+            return "rhyme \(rest)"
+        }
 
         let first = rhyme.first!
         let front = "eêiy".contains(first)
@@ -74,11 +79,15 @@ enum SweepSpelling {
         case "gh", "ngh": if !"eêi".contains(first) { return "\(initialKind) before \(first)" }
         default: break
         }
-        if initialKind == "c" && ["oa", "oă", "oe", "uy", "uê", "uâ"].contains(where: rhyme.hasPrefix) {
+        if initialKind == "c"
+            && ["oa", "oă", "oe", "uy", "uê", "uâ"].contains(where: rhyme.hasPrefix)
+        {
             return "c before \(rhyme.prefix(2))"
         }
         if rhyme.hasPrefix("iê") && initial.isEmpty { return "iê without initial" }
-        if rhyme.hasPrefix("yê") && !initial.isEmpty && initialKind != "qu" { return "yê after a consonant" }
+        if rhyme.hasPrefix("yê") && !initial.isEmpty && initialKind != "qu" {
+            return "yê after a consonant"
+        }
         let stop = ["p", "t", "c", "ch"].contains(where: rhyme.hasSuffix)
         if stop && s.tone != .acute && s.tone != .dot { return "stop final with tone \(s.tone)" }
         return nil
