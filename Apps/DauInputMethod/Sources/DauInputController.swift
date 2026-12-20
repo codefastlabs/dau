@@ -101,7 +101,7 @@ final class DauInputController: IMKInputController {
             // D11 "Sau phím tắt", in-place mode only: in underline mode the word is marked
             // text the app holds (D13), with no caret to check. The modifier change always
             // goes to the app.
-            guard unseenShortcut.modifiersChanged(event.modifierFlags), !underline else { return false }
+            guard unseenShortcut.modifiersChanged(event.modifierFlags, at: event.timestamp), !underline else { return false }
         case .leftMouseDown, .rightMouseDown, .otherMouseDown:
             unseenShortcut.noteEvent(modifiers: event.modifierFlags)
             // Underline mode: commit the word where it is shown before the click moves

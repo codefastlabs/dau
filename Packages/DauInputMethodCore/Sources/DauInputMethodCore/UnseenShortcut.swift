@@ -5,16 +5,21 @@ import AppKit
 /// method sees the key; the input method sees only ⌘ go down and up (`flagsChanged`).
 ///
 /// Only a key or click that carries ⌘ tells that the shortcut reached the input method; a key
-/// without ⌘ says nothing about it.
+/// without ⌘ says nothing about it. A modifier event older than one already handled is a copy
+/// the app sent again (Chrome, after the keys typed next) and is skipped.
 public struct UnseenShortcut: Equatable {
     private var commandDown = false
     private var commandEventSeen = false
+    private var lastModifierTime = -TimeInterval.infinity
 
     public init() {}
 
-    /// The modifiers changed to `flags`. True when ⌘ went up with no key or click carrying ⌘
-    /// reaching the input method since ⌘ last went up: the app may have run a shortcut.
-    public mutating func modifiersChanged(_ flags: NSEvent.ModifierFlags) -> Bool {
+    /// The modifiers changed to `flags` at the event's `time`. True when ⌘ went up with no key
+    /// or click carrying ⌘ reaching the input method since ⌘ last went up: the app may have run
+    /// a shortcut.
+    public mutating func modifiersChanged(_ flags: NSEvent.ModifierFlags, at time: TimeInterval) -> Bool {
+        guard time > lastModifierTime else { return false }
+        lastModifierTime = time
         let down = flags.contains(.command)
         defer { commandDown = down }
         guard !down, commandDown else { return false }
