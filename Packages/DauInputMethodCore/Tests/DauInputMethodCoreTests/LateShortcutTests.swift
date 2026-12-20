@@ -8,7 +8,7 @@ import Testing
 /// gives the key back, so the keys typed meanwhile reach the page first, and the first answer
 /// after the shortcut may be from before the page applied it. The answers and the order the
 /// page applied the shortcut in are those of the Debug logs of `regression.sh` at 10 ms
-/// (`docs/internal/Compatibility.md` section 5, "⌘A giữa từ và ⌘ không tới bộ gõ").
+/// (`docs/internal/research/ChromeShortcutOrder.md` section 1).
 @Suite("InPlaceComposer: a shortcut the app applies after the keys typed next (D11)")
 struct LateShortcutTests {
     private static let sentence = "Hoom nay trowif ddepj"
