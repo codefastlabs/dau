@@ -4,8 +4,8 @@ import AppKit
 /// tắt"). An AppKit app runs a menu key equivalent (⌘A, ⌘Z in TextEdit) before the input
 /// method sees the key; the input method sees only ⌘ go down and up (`flagsChanged`).
 ///
-/// Chrome delivers `flagsChanged` late, after the keys typed next, so only events that carry
-/// ⌘ themselves tell that a shortcut reached the input method; ⌘ going down does not.
+/// Only a key or click that carries ⌘ tells that the shortcut reached the input method; a key
+/// without ⌘ says nothing about it.
 public struct UnseenShortcut: Equatable {
     private var commandDown = false
     private var commandEventSeen = false
