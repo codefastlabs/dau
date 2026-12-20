@@ -197,6 +197,20 @@ Số của từng lượt nằm ở nhật ký D42 ([`LogM6.md`](history/LogM6.m
 - Ở TextEdit, tự sửa chính tả của macOS đổi "đi" thành "dì", với cả Telex của Apple (mục 6.1).
 - Ở TextEdit và Notes, "coffee" gõ bằng U.S. giữa câu tiếng Việt có lượt thành "Coffee". Đây là sửa chính tả tự động của macOS: bộ kiểm chính tả coi câu là tiếng Việt, đánh dấu "coffee" là sai và gợi ý "Coffee", rồi dấu cách nhận gợi ý đó. Lúc đó nguồn là U.S., nên Dấu không xử lý phím nào; cùng loại với "đi" thành "dì" ở mục 6.1. Người dùng tránh bằng cách nhấn Esc hay bấm × trên gợi ý trước dấu cách ([`LogOutsideMilestones.md`](history/LogOutsideMilestones.md) mục 18/12). Bộ hồi quy tính ô đó là đạt, kèm ghi chú (mục 4.2).
 
+**⌘A rồi gõ nhanh, ngày 19–20/12/2026.** Ca `select-all` của `regression.sh` chạy trên máy M3 Max, macOS 27.2.1, Chrome 159.0.8154.112, chế độ Telex, một lượt ở 80 ± 30 ms và ba lượt ở mỗi nhịp 30 và 10 ms, không nghỉ giữa các từ (`--delay 30 --jitter 0 --word-pause 0`).
+
+| Ứng dụng | Bản Release `7ea5da2` | Bản Release `ba63c5e` |
+|---|---|---|
+| TextEdit | đúng ở 80 ms; "Chucs mừng" 3/3 ở 30 ms và 3/3 ở 10 ms | đúng 7/7 |
+| Notes | đúng ở 80 ms; "Chucs mừng" 3/3 ở 30 ms và 3/3 ở 10 ms | đúng 7/7 |
+| Safari | đúng 7/7 | đúng 7/7 |
+| Chrome | đúng ở 80 và 30 ms; "húc mừng" 1/3 ở 10 ms (mục 5.2) | đúng 7/7 |
+| VS Code, tệp | đúng 7/7 | đúng 7/7 |
+
+- Ở TextEdit và Notes, ⌘A là phím tắt của menu nên bộ gõ không thấy nó. Bộ đệm còn từ cuối của câu cũ, và trước `ba63c5e` Dấu chỉ dựng lại từ khi phím trước cách ít nhất 50 ms (D11, ý "Dựng lại khi lệch"). Telex của Apple ra đúng ở cả hai app, ở 30 và 10 ms.
+- Ở Chrome và VS Code, Telex của Apple ra "Hôm nay trời đẹpChúc mừng" ở 30 và 10 ms: ⌘A không có tác dụng với nó.
+- Một lượt chỉ có ở `ba63c5e` gõ câu "Ddiaj chir address ⌫⌫⌫⌫⌫⌫⌫e⌫ddress nayf " vào TextEdit bằng `run.sh`: đúng ở 80 ms và ở 10 ms.
+
 Khi trang bận (`--busy 300:1000`), các lỗi của Safari và Chrome ghi ở mục 5.1 và 5.2.
 
 ### 5.1 Safari
