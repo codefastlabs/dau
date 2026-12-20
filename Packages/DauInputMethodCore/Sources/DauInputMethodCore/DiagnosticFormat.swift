@@ -41,7 +41,7 @@ public enum DiagnosticFormat {
     public static func modifiersLine(_ m: ModifierTrace) -> String {
         "modifiers key=\(m.keyCode) cmd=\(m.command ? 1 : 0) shift=\(m.shift ? 1 : 0)"
             + " cmd_held=\(m.commandHeld ? 1 : 0) since_kbd_ns=\(m.sinceKeyboardChangeNs)"
-            + " src_pid=\(m.sourcePID) src_state=\(m.sourceStateID) unseen=\(m.unseen ? 1 : 0)"
+            + " src_pid=\(m.sourcePID) src_state=\(m.sourceStateID) copy=\(m.copy ? 1 : 0) unseen=\(m.unseen ? 1 : 0)"
             + " app=\(m.app) seq=\(m.seq) ev_ns=\(m.eventNs) t_ns=\(m.atNs)"
     }
 

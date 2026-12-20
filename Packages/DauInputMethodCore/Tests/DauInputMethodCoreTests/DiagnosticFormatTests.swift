@@ -78,10 +78,10 @@ struct DiagnosticFormatTests {
         h.storedAtNs = 72
         #expect(DiagnosticFormat.handleTailLine(h) == "handle_tail key_seq=4 seq=5 handle_last_stmt_ns=70 stored_ns=72")
         var m = ModifierTrace(keyCode: 55, command: true, shift: false, commandHeld: false, sinceKeyboardChangeNs: 250,
-                              sourcePID: 42, sourceStateID: -1, unseen: true, app: "com.example.app",
+                              sourcePID: 42, sourceStateID: -1, copy: false, unseen: true, app: "com.example.app",
                               eventNs: 90, atNs: 95)
         m.seq = 6
         #expect(DiagnosticFormat.modifiersLine(m) == "modifiers key=55 cmd=1 shift=0 cmd_held=0 since_kbd_ns=250"
-            + " src_pid=42 src_state=-1 unseen=1 app=com.example.app seq=6 ev_ns=90 t_ns=95")
+            + " src_pid=42 src_state=-1 copy=0 unseen=1 app=com.example.app seq=6 ev_ns=90 t_ns=95")
     }
 }

@@ -175,6 +175,8 @@ public struct ModifierTrace {
     /// `kCGEventSourceUnixProcessID` and `kCGEventSourceStateID` of the event; -1 if none.
     public var sourcePID: Int64
     public var sourceStateID: Int64
+    /// `ModifierCopies` took the change for a copy the client sent again.
+    public var copy: Bool
     /// `UnseenShortcut` took the change for a shortcut the app ran.
     public var unseen: Bool
     public var app: String
@@ -182,7 +184,7 @@ public struct ModifierTrace {
     public var atNs: UInt64
 
     public init(keyCode: UInt16, command: Bool, shift: Bool, commandHeld: Bool, sinceKeyboardChangeNs: Int64,
-                sourcePID: Int64, sourceStateID: Int64, unseen: Bool, app: String, eventNs: UInt64, atNs: UInt64) {
+                sourcePID: Int64, sourceStateID: Int64, copy: Bool, unseen: Bool, app: String, eventNs: UInt64, atNs: UInt64) {
         self.keyCode = keyCode
         self.command = command
         self.shift = shift
@@ -190,6 +192,7 @@ public struct ModifierTrace {
         self.sinceKeyboardChangeNs = sinceKeyboardChangeNs
         self.sourcePID = sourcePID
         self.sourceStateID = sourceStateID
+        self.copy = copy
         self.unseen = unseen
         self.app = app
         self.eventNs = eventNs

@@ -626,6 +626,29 @@ public struct InPlaceComposer {
         return handle(.ignore, time: time, engine: &engine, client: client)
     }
 
+    /// D11 "Sau phím tắt": the characters typed after a ⌘ shortcut while the app had not yet run
+    /// it (`ModifierCopies`), typed in one insertion at the caret, which the app places after the
+    /// shortcut's command. The caret stays unfollowed, as after the shortcut.
+    public mutating func typeHeld(_ keys: [Unicode.Scalar], engine: inout VietEngine,
+                                  client: some InPlaceClient) -> Outcome {
+        if commitPending { reset(engine: &engine) }
+        var text: [Unicode.Scalar] = []
+        for key in keys {
+            switch engine.handle(key) {
+            case .passThrough:
+                text.append(key)
+            case .replace(let deleteCount, let insert):
+                text.removeLast(min(deleteCount, text.count))
+                text += Array(insert)
+            }
+        }
+        guard !text.isEmpty else { return Outcome(kind: .heldTyped) }
+        let typed = String(String.UnicodeScalarView(text))
+        typedSinceAnswer += typed.utf16
+        client.insertText(typed, replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
+        return Outcome(consumed: true, kind: .heldTyped)
+    }
+
     /// One key in in-place mode. `time` is the event's timestamp (nil if unknown).
     public mutating func handle(_ route: KeyRoute, time: TimeInterval?, engine: inout VietEngine,
                          client: some InPlaceClient) -> Outcome {

@@ -6,8 +6,8 @@ Trang này ghi cơ chế chung của nhóm lỗi phím tắt có ⌘ ở Chrome 
 
 - Ba lỗi có chung một gốc. Chrome chỉ gửi lệnh SelectAll, Undo hay Redo cho trang khi trang đã xử lý xong phím tắt và trả phím về, còn chữ bộ gõ chèn sau phím tắt đi tới trang ngay. Khi trang bận hay phím dồn, các chữ đó tới trang trước lệnh (mục 1).
 - Ba lỗi đó là: ⌘A rồi gõ đè mất phần đầu từ khi trang bận (Compatibility mục 5.2), ⌘Z, ⌘⇧Z rồi gõ sai ở 10 ms, và lần hỏi `selectedRange` thừa khi ⌘ nhả ra ([`Progress.md`](../Progress.md), việc mở 8 và 9).
-- Bản sao sự kiện ⌘ mà bộ gõ thấy sau phím tắt tới sau lúc Chrome đã gửi lệnh cho trang. Vì vậy bản sao là mốc cho biết chữ chèn từ lúc đó trở đi sẽ tới trang sau lệnh (mục 1.3).
-- Bản thử chèn cả từ thay vùng chọn bằng một vùng thay cụ thể không đạt (mục 3). Hướng đề xuất là giữ chữ tới bản sao rồi chèn tại con trỏ (mục 4); hướng này chưa làm.
+- Bộ gõ thấy mỗi sự kiện phím bổ trợ hai lần ở Chrome: lần gốc khi bàn phím gửi và bản sao khi trang trả sự kiện về. Bản sao của lần nhả ⌘ sau phím tắt tới sau lúc Chrome đã gửi lệnh cho trang, nên nó là mốc cho biết chữ chèn từ lúc đó trở đi tới trang sau lệnh (mục 1.3, đã đo).
+- Bản thử chèn cả từ thay vùng chọn bằng một vùng thay cụ thể không đạt (mục 3). Dấu giữ chữ tới bản sao rồi chèn tại con trỏ (mục 4).
 - Mã đọc là Chromium nhánh main ngày 20/12/2026 (commit `aa748682`, bản 162.0.8229.0). Bản đo là Chrome 159; chỗ khác nhau giữa hai bản chưa kiểm.
 
 ## 1. Cơ chế
@@ -22,7 +22,9 @@ Chữ của bộ gõ (`ImeCommitText`), phím và lệnh SelectAll, Undo, Redo �
 
 ### 1.3 Bản sao sự kiện ⌘ mà bộ gõ thấy
 
-Chrome gửi cả sự kiện bổ trợ cho trang như một phím (`BaseView -flagsChanged:`). Khi trang trả sự kiện đó về, `CommandDispatcher` gửi lại nó, kể cả loại `NSEventTypeFlagsChanged`. Chrome không đưa sự kiện bổ trợ cho bộ gõ ở bước nào. Bản sao tới bộ gõ trong `-[NSApplication sendEvent:]` của AppKit, trước khi cửa sổ nhận sự kiện (suy luận, chưa kiểm). Trang trả phím theo thứ tự nhận. Lệnh SelectAll gửi trong lần trả phím A, còn bản sao ⌘ nhả gửi trong lần trả ⌘ nhả, sau đó. Khi bản sao ⌘ nhả tới bộ gõ, lệnh đã ở trong hàng của trang. Lý do sự kiện ⌘ nhấn đầu tiên không tới bộ gõ chưa rõ; mã Chromium không có ngoại lệ cho nó.
+Chrome gửi cả sự kiện bổ trợ cho trang như một phím (`BaseView -flagsChanged:`). Khi trang trả sự kiện đó về, `CommandDispatcher` gửi lại nó, kể cả loại `NSEventTypeFlagsChanged`. Chrome không đưa sự kiện bổ trợ cho bộ gõ ở bước nào. Bản sao tới bộ gõ trong `-[NSApplication sendEvent:]` của AppKit, trước khi cửa sổ nhận sự kiện (suy luận, chưa kiểm). Trang trả phím theo thứ tự nhận. Lệnh SelectAll gửi trong lần trả phím A, còn bản sao ⌘ nhả gửi trong lần trả ⌘ nhả, sau đó. Khi bản sao ⌘ nhả tới bộ gõ, lệnh đã ở trong hàng của trang.
+
+Đo ngày 20/12/2026, máy M3 Max, macOS 27.3, Chrome 159, bản Debug `3b5d408` với dòng log `modifiers` cho mỗi `flagsChanged`: `select-all` hai lượt lúc trang rảnh và ba lượt khi trang bận (`--busy 900:1000`), `undo-redo` hai lượt ở 10 ms và một lượt ở 80 ± 30 ms, `select-all` một lượt ở TextEdit. Ở Chrome, mọi thay đổi ⌘ và ⇧ tới bộ gõ hai lần, bản sao theo đúng thứ tự gốc. Lúc trang rảnh, bản sao tới sau lần gốc chừng 1 ms. Khi trang bận, các bản sao tới một lượt khi trang trả phím; ở ba lượt sai ("úc mừng" hai lượt, "húc mừng" một lượt), bản sao ⌘ nhả tới sau một, hai chữ đầu, và phím ngay sau bản sao gõ đè vùng chọn. Bản sao ⌘ nhấn tới khi bàn phím không giữ ⌘ (trạng thái HID), còn lần gốc tới khi bàn phím giữ ⌘. Ở 10 ms, trạng thái HID có lúc trễ sau sự kiện gốc một phím. TextEdit đưa mỗi thay đổi một lần. Ba ô `undo-redo` đều đúng ở lượt này.
 
 ### 1.4 Vùng chọn sau ⌘A, ⌘Z, ⌘⇧Z
 
@@ -40,11 +42,15 @@ Khi ô có chữ đánh dấu, Chrome không gửi phím thật mà gửi phím 
 
 Bản thử ở nhánh `try/chrome-cmd-copy` tách bản sao theo trạng thái ⌘ trên bàn phím và không hỏi `selectedRange` ở đó. Ở phím đầu sau bản sao, khi vùng chọn kết thúc bằng cả từ đang gõ, nó chèn cả từ cùng phím bằng `insertText` với chính vùng chọn làm vùng thay. Ngày 20/12/2026 (máy M3 Max, Chrome 159, `--busy 900:1000`), bản thử đúng 1/6 lượt, còn bản Debug `a57eddd` đúng 0/3. Cả năm lượt sai của bản thử hỏng thêm từ sau. Sau lần chèn có vùng thay, câu trả lời kế tiếp của Chrome là `0,4` (vùng chữ vừa chèn còn chọn) hay `1,0`, và bước dựng lại từ theo chữ đọc được (D11) đã tin các câu trả lời đó.
 
-## 4. Hướng đề xuất: giữ chữ tới bản sao
+## 4. Giữ chữ tới bản sao
 
-Sau một phím tắt có ⌘ mà bộ gõ thấy, ở ô đã gửi bản sao trong lần kích hoạt này, Dấu nhận các phím ký tự nhưng chưa chèn. Khi bản sao ⌘ nhả tới, Dấu chèn chữ của từ đang gõ tại con trỏ (`NSNotFound`) trong một lần `insertText`. Theo mục 1.2, chữ đó tới trang sau SelectAll, Undo hay Redo. Chrome tự đoán trước vị trí cho lần chèn không có vùng thay, và lần chèn đó làm trang báo vùng chọn (mục 1.4). Bản sao không tới trong một hạn ngắn hay phím không phải ký tự tới thì Dấu chèn như thường. Ở trang rảnh, bản sao tới trước phím kế tiếp nên người gõ không thấy chậm. Ở trang bận, trang không vẽ gì cho tới lúc áp xong. Hướng này không theo tên app (D5): Dấu học lối gửi bản sao như học loại ô. Nó thay cho cách viết lại phần đầu từ của D11 ý "Sau phím tắt" ở ô gửi bản sao.
+`ModifierCopies` tách bản sao khỏi thay đổi của bàn phím. Một thay đổi khác trạng thái trước đó và khớp phím bổ trợ bàn phím đang giữ là của bàn phím. Một thay đổi lặp lại thay đổi cũ nhất của bàn phím chưa có bản sao là bản sao. Còn lại tính là của bàn phím, như lần ⌘ nhả gốc ở 10 ms khi trạng thái HID còn trễ. Client gửi một bản sao là client gửi bản sao.
+
+Ở client đó, sau một phím có ⌘ tới bộ gõ, Dấu nhận các phím ký tự mà không chèn. Khi bản sao của lần nhả ⌘ đầu tiên sau phím tắt tới, Dấu đưa các phím đó qua engine và chèn chữ ra được tại con trỏ (`NSNotFound`) trong một lần `insertText`. Theo mục 1.2, chữ đó tới trang sau SelectAll, Undo hay Redo. Bản sao của thay đổi gõ trước phím tắt (⇧ của chữ hoa) không kết thúc lần giữ. Phím khác ký tự, cú bấm hay lần huỷ kích hoạt chèn chữ đang giữ trước. Bản sao không tới sau `ModifierCopies.shortcutWait` thì Dấu chèn chữ đang giữ và chỉ giữ lại sau khi client gửi bản sao lần nữa. Ở trang rảnh, bản sao tới trước phím kế tiếp nên không phím nào phải giữ. Ở trang bận, trang không vẽ gì cho tới lúc trả phím tắt. Cách này không theo tên app (D5).
+
+Bản sao cũng không tới `UnseenShortcut`, nên lần hỏi thừa khi nhả ⌘ ở Chrome không còn.
 
 ## 5. Cần đo
 
-- Một bản Debug ghi thời điểm của bản sao ⌘ nhả so với lúc Chrome gửi SelectAll, và lý do sự kiện ⌘ nhấn đầu tiên không tới bộ gõ.
+- Gõ thật ở Chrome khi trang bận, ở `select-all`, `select-all-mid-word` và `undo-redo`, trên bản có cách giữ chữ.
 - Bàn phím U.S. ở ca ⌘A khi trang bận, để biết chữ gõ thẳng có mất phần đầu như mục 1.2 suy ra không.
