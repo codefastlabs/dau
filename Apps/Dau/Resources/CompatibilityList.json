@@ -1,6 +1,6 @@
 {
-  "version": 12,
-  "updated": "2026-12-15",
+  "version": 13,
+  "updated": "2026-12-20",
   "about": "Dấu labels “Đề xuất” for underlining (D13) only on an app where in-place replacement measured wrong and underline right: Ghostty, Terminal. Every app types without underline until the user turns it on. Apps where a terminal is one field among many (VS Code, Cursor, Claude, WebStorm) are not labeled for their terminal (D43). Bundle IDs from docs/internal/Compatibility.md section 3. The website (site/) reads measured, inPlaceCorrect and measuredMacOS for its app count and its list of apps verified to type correctly; webApps are measured web pages, which have no bundle ID. The app ignores these keys.",
   "apps": [
     {
@@ -193,7 +193,7 @@
       "measured": true,
       "inPlaceCorrect": true,
       "measuredMacOS": "27",
-      "note": "WebKit. Latest 13/12/2026 (27.2, M3 Max machine): in-place right from 30 to 1 ms; with a busy page, arrow keys then adding a mark is wrong (open bug in Dấu). docs/internal/Compatibility.md 5.1."
+      "note": "WebKit. Latest 20/12/2026 (27.3, M3 Max machine): in-place right from 30 to 1 ms, and with a busy page arrow keys then adding a mark is right (5/5). docs/internal/Compatibility.md 5.1."
     },
     {
       "name": "Sublime Text",
@@ -204,7 +204,7 @@
       "measured": true,
       "inPlaceCorrect": true,
       "measuredMacOS": "27",
-      "note": "Drawn by the app, AppKit shell. Latest 23/11/2026 (Build 4215, M3 Max machine): in-place right at 30 ms, also after ⌫ and ←. Tab right after a word to restore keeps the shown letters (12/12/2026, open). docs/internal/Compatibility.md 5.7, 5.13."
+      "note": "Drawn by the app, AppKit shell. Latest 23/11/2026 (Build 4215, M3 Max machine): in-place right at 30 ms, also after ⌫ and ←. Tab right after a word to restore comes as a commit request, and the word is restored (20/12/2026, 3/3). docs/internal/Compatibility.md 5.7, 5.13."
     },
     {
       "name": "Zed",
@@ -215,7 +215,7 @@
       "measured": true,
       "inPlaceCorrect": true,
       "measuredMacOS": "27",
-      "note": "GPUI (Metal), AppKit shell. Latest 13/12/2026 (M3 Max machine): every regression case right at 80 ± 30 ms. Return right after a word to restore does not reach the input method, so the word is not restored (1.32.0, 12/12/2026, open). docs/internal/Compatibility.md 5.11, 5.13."
+      "note": "GPUI (Metal), AppKit shell. Latest 13/12/2026 (M3 Max machine): every regression case right at 80 ± 30 ms. Return right after a word to restore does not reach the input method; Dấu sees the word end in the text it reads and restores the word (1.33.0, 20/12/2026, 3/3). docs/internal/Compatibility.md 5.11, 5.13."
     },
     {
       "name": "Xcode",
@@ -284,7 +284,7 @@
       "measured": true,
       "inPlaceCorrect": true,
       "measuredMacOS": "27",
-      "note": "JetBrains Runtime. Latest 13/12/2026 (2026.3.1, M3 Max machine): the editor right in every regression case at 80 ± 30 ms; Return and Tab after a word to restore keep the word (D4), except as the first replacement since activation. The Reworked terminal ignores the replacement range (D43) and is not labeled for it. docs/internal/Compatibility.md 5.9."
+      "note": "JetBrains Runtime. Latest 20/12/2026 (2026.3.2, M3 Max machine): the editor right in every regression case at 80 ± 30 ms; Return and Tab after a word to restore keep the word (D4), also as the first replacement since activation. The Reworked terminal ignores the replacement range (D43) and is not labeled for it. docs/internal/Compatibility.md 5.9."
     },
     {
       "name": "TextEdit",
