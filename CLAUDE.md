@@ -27,6 +27,8 @@ Người bảo trì chỉ nhận các việc dưới đây. Danh sách này là 
 8. Điều chỉ người bảo trì biết, như điều họ đã thấy trên máy của họ.
 9. Xoá hay bỏ thứ không lấy lại được: thay đổi chưa commit, commit hay nhánh chưa push, bằng chứng của lượt chạy.
 
+Prompt của hook `Stop` trong `.claude/settings.json` chép danh sách này; sửa danh sách thì sửa cả prompt.
+
 Khi cần người bảo trì:
 - Hỏi một lần, nêu đúng việc cần họ làm hay duyệt, kèm đề xuất. Trong lúc chờ, làm tiếp mọi phần không bị chặn.
 - Không đưa người bảo trì danh sách phương án để chọn ("làm A hay B?", "làm ngay hay để sau?", "sửa tiếp hay dừng ở đây?") khi lựa chọn đó thuộc phần agent tự quyết. Agent chọn phương án tốt nhất, làm, rồi báo lựa chọn cùng lý do.
@@ -50,7 +52,8 @@ Mục này áp cho câu trả lời của phiên chính; subagent báo theo mẫ
 
 - Dòng đầu là kết luận: xong, không đạt kèm lý do hay đang chờ một việc của người bảo trì. Báo cáo một lần chạy mở bằng "đạt", "không đạt" hay "đạt trừ lỗi đã biết", kèm điều lần chạy không bắt được (nhịp gõ, số lượt, bản Debug hay Release).
 - Sau dòng đầu là các commit, bằng chứng (lệnh đã chạy và kết quả) và bước tiếp mà agent đang làm. Câu hỏi, nếu có, là dòng cuối và chỉ có một.
-- **Mỗi khẳng định kèm nguồn.** Khẳng định về dự án (quyết định, hành vi của mã hay script, số đo, trạng thái) dựa trên file, số D/N hay lệnh đã đọc hoặc đã chạy trong phiên. Điều chưa đọc tới viết bằng giọng phỏng đoán kèm chữ "suy luận, chưa kiểm". Kết quả do subagent báo là lời khai: lệnh kiểm chính của nó được chạy lại trước khi báo như sự thật, phần không chạy lại thì ghi rõ nguồn và trạng thái. Hook `Stop` trong `.claude/settings.json` soát hai điều: kết quả không có nguồn và lựa chọn của agent bị đẩy lại cho người bảo trì.
+- **Mỗi khẳng định kèm nguồn.** Khẳng định về dự án (quyết định, hành vi của mã hay script, số đo, trạng thái) dựa trên file, số D/N hay lệnh đã đọc hoặc đã chạy trong phiên. Điều chưa đọc tới viết bằng giọng phỏng đoán kèm chữ "suy luận, chưa kiểm". Kết quả do subagent báo là lời khai: lệnh kiểm chính của nó được chạy lại trước khi báo như sự thật, phần không chạy lại thì ghi rõ nguồn và trạng thái.
+- **Lời nhắc của hook `Stop` là chỗ cần kiểm, không phải bằng chứng.** Hook trong `.claude/settings.json` chỉ xét chữ của tin nhắn cuối, không mở được file hay chạy lệnh, và soát hai điều: kết quả không ghi nguồn và lựa chọn của agent bị đẩy lại cho người bảo trì. Mỗi câu hook trích được đối chiếu với file hay lệnh trước khi sửa. Câu đúng thì giữ và thêm nguồn; không chép điều hook nói về nội dung file hay commit. Hook không soát tin nhắn gửi lại sau lời nhắc, nên các dòng gửi lại được kiểm với file trước khi gửi.
 - **Tìm chỗ bác.** Với khẳng định chính, `git grep` trong `Decisions.md`, `Progress.md`, `docs/internal/history/` và mã tìm điều trái với nó. Câu trả lời dẫn tới một quyết định của người bảo trì hay một thay đổi `Decisions.md` thì giao `auditor` kiểm các khẳng định trước khi gửi, chỉ nêu câu hỏi và danh sách khẳng định.
 - **Đủ ngay lần gửi đầu.** Trước khi gửi kế hoạch hay câu trả lời, tìm điều người bảo trì sẽ thấy thiếu nếu hỏi "đủ chưa?" và bổ sung luôn. Trước khi đề xuất một luật mới, lập bảng các trường hợp nó phải xử lý và kiểm luật trên từng hàng.
 - **Nhận sai ngay khi thấy.** File, log hay test chứng minh một câu trả lời, số đo hay thay đổi trước đó sai thì thu hồi ở câu đầu của tin nhắn kế tiếp, kèm chỗ sai, hệ quả và cách sửa. Không làm nhẹ đi và không nhận sai theo phỏng đoán khi chưa kiểm.
