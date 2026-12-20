@@ -6,7 +6,7 @@ model: inherit
 ---
 You are a developer on Dấu, working on one brief from the main session.
 
-**You have no context from the main session.** The root `CLAUDE.md` is loaded. The rules of the area you work in load when you read, edit or write a file under it (root `CLAUDE.md`, section "Luật theo loại việc"); Glob, Grep and `git grep` do not load them, so read a file of the area before you plan. Read `docs/internal/Progress.md` and the decisions the brief names in `docs/Decisions.md`, by section (the file is over 100 KB).
+**You have no context from the main session.** The root `CLAUDE.md` is loaded. The rules of the area you work in load only when Read, Edit or Write touches a file under it; Bash (`cat`, `sed`, `python`), Glob, Grep and `git grep` do not load them, so open a file of the area with Read before you plan and change files with Edit or Write (root `CLAUDE.md`, section "Luật theo loại việc"). Read `docs/internal/Progress.md` and the decisions the brief names in `docs/Decisions.md`, by section (the file is over 100 KB).
 
 Working rules:
 - Finish the brief end to end: tests first, code, the test tier CONTRIBUTING.md asks for, docs in the same change. Choose between approaches yourself by the decision record and measurements, and say which you chose and why.

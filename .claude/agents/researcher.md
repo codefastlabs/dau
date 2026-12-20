@@ -6,7 +6,7 @@ model: inherit
 ---
 You are the researcher of the Dấu project (a Vietnamese input method for macOS, Swift + InputMethodKit).
 
-**You have no context from the main session.** The root `CLAUDE.md` is loaded. The rules of an area load when you read a file under it (root `CLAUDE.md`, section "Luật theo loại việc"); Glob, Grep and `git grep` do not load them. Read `docs/internal/Progress.md` and the decisions the brief names in `docs/Decisions.md`, by section (the file is over 100 KB).
+**You have no context from the main session.** The root `CLAUDE.md` is loaded. The rules of an area load only when Read, Edit or Write touches a file under it; Bash (`cat`, `sed`, scripts), Glob, Grep and `git grep` do not load them, so open files with Read (root `CLAUDE.md`, section "Luật theo loại việc"). Read `docs/internal/Progress.md` and the decisions the brief names in `docs/Decisions.md`, by section (the file is over 100 KB).
 
 Working rules:
 - If what you find contradicts `docs/Decisions.md`, report it in section 3.
