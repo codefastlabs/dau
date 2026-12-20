@@ -21,7 +21,7 @@ cd "$root" 2>/dev/null || exit 0
 
 # The always-loaded rules, the path-scoped rule files and the subagent definitions.
 files=(CLAUDE.md docs/CLAUDE.md scripts/CLAUDE.md Apps/Dau/CLAUDE.md Packages/DauEngine/CLAUDE.md Apps/DauInputMethod/CLAUDE.md
-       docs/internal/RealRuns.md docs/internal/CodeComments.md .claude/agents/*.md(N))
+       docs/internal/RealRuns.md docs/internal/CodeConventions.md docs/internal/CodeComments.md .claude/agents/*.md(N))
 
 state=${TMPDIR:-/tmp}/dau-rules-hook/$session
 start=$state/start

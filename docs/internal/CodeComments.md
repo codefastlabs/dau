@@ -7,7 +7,7 @@ paths:
 ---
 # Mã tự nói và comment
 
-Trang này là luật cho agent và người góp mã khi viết hay sửa mã và comment. Các quy ước mã khác nằm ở [`CLAUDE.md`](../../CLAUDE.md) gốc, mục "Quy ước mã nguồn".
+Trang này là luật cho agent và người góp mã khi viết hay sửa mã và comment. Các quy ước mã khác nằm ở [`CodeConventions.md`](CodeConventions.md).
 
 - **Mã tự nói trước, comment sau.** Trước khi viết comment, đưa ý vào mã. Tên nói điều nó giữ hay làm, kèm đơn vị khi có. Một khái niệm có kiểu riêng thay vì nhiều `Int?` cùng một đoạn giải thích. Comment chia đoạn trong hàm được thay bằng hàm con có tên. Ví dụ hành vi nằm trong test có tên tả hành vi đó, không nằm trong comment. Comment chỉ giữ điều mã không nói được: ràng buộc từ bên ngoài (macOS hay một app làm cách hiển nhiên sai), lý do của một lựa chọn không hiển nhiên, số D/N.
   - Comment tài liệu (`///`) mở bằng một câu tóm tắt. Đoạn sau chỉ thêm khi người gọi cần nó để dùng đúng.

@@ -24,6 +24,7 @@ Thư mục `docs/internal/` là tài liệu cho người phát triển Dấu (ng
 | [`Architecture.md`](internal/Architecture.md) | Thành phần, thư mục, build và luồng một phím. |
 | [`UI.md`](internal/UI.md) | Nội dung và bố cục từng màn hình. |
 | [`UIChecks.md`](internal/UIChecks.md) | Tiêu chí kiểm giao diện và lệnh kiểm. |
+| [`CodeConventions.md`](internal/CodeConventions.md) | Quy ước Swift, Xcode, script, test và tên file. |
 | [`CodeComments.md`](internal/CodeComments.md) | Luật viết mã tự nói và comment. |
 | [`RealRuns.md`](internal/RealRuns.md) | Luật chạy thật, đo và chẩn đoán lỗi. |
 | [`Brand.md`](internal/Brand.md) | Biểu tượng, màu, chữ và file nhận diện. |
