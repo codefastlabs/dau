@@ -13,22 +13,49 @@ struct UnseenShortcutTests {
         #expect(ran2)
     }
 
-    @Test("⌘ down, a key the input method sees, ⌘ up: nothing more to do")
+    @Test("⌘ down, a ⌘ key the input method sees, ⌘ up: nothing more to do")
     func commandWithSeenKey() {
         var watch = UnseenShortcut()
         _ = watch.modifiersChanged(.command)
-        watch.noteEvent()
+        watch.noteEvent(modifiers: .command)
         let ran3 = watch.modifiersChanged([])
         #expect(!ran3)
     }
 
-    @Test("a key before ⌘ goes down does not count for that ⌘")
-    func keyBeforeCommand() {
+    @Test("a key or click without ⌘ does not count, before ⌘ goes down or after the last ⌘ up")
+    func eventWithoutCommand() {
         var watch = UnseenShortcut()
-        watch.noteEvent()
+        watch.noteEvent(modifiers: [])
+        watch.noteEvent(modifiers: .shift)
         _ = watch.modifiersChanged(.command)
         let ran4 = watch.modifiersChanged([])
         #expect(ran4)
+    }
+
+    @Test("Chrome order: the ⌘ key arrives before ⌘ goes down, and the next keys before ⌘ goes up")
+    func lateModifierEvents() {
+        var watch = UnseenShortcut()
+        watch.noteEvent(modifiers: .command)
+        _ = watch.modifiersChanged(.command)
+        let first = watch.modifiersChanged([])
+        #expect(!first)
+        watch.noteEvent(modifiers: [.command, .shift])
+        watch.noteEvent(modifiers: [])
+        _ = watch.modifiersChanged([.command, .shift])
+        let second = watch.modifiersChanged([])
+        #expect(!second)
+    }
+
+    @Test("a seen ⌘ key counts for one ⌘ up only")
+    func seenKeyCountsOnce() {
+        var watch = UnseenShortcut()
+        _ = watch.modifiersChanged(.command)
+        watch.noteEvent(modifiers: .command)
+        watch.noteEvent(modifiers: .command)
+        _ = watch.modifiersChanged([])
+        _ = watch.modifiersChanged(.command)
+        let next = watch.modifiersChanged([])
+        #expect(next)
     }
 
     @Test("⇧ alone never counts, and ⇧ going up while ⌘ stays down does not end the shortcut")
