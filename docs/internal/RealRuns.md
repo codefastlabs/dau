@@ -9,45 +9,56 @@ paths:
 ---
 # Chạy thật, đo và chẩn đoán
 
-Trang này là luật cho agent và người góp mã khi chạy thật (script, app, bộ gõ đã cài), khi đo và khi chẩn đoán lỗi. Agent đọc trang này trước mọi lần chạy thật, phép đo hay lần chẩn đoán, kể cả khi việc chỉ gọi script qua Bash mà không mở file nào khớp `paths:`. Luật nào nói về lần chạy chiếm màn hình thì dành cho agent điều phối; ai được chạy script nào ghi ở [`CLAUDE.md`](../../CLAUDE.md) gốc, mục "Điều phối". Luật đo độ đúng khi gõ nằm ở [`scripts/CLAUDE.md`](../../scripts/CLAUDE.md).
+Trang này là quy trình cho agent và người góp mã khi chạy thật (script, app, bộ gõ đã cài), khi đo và khi chẩn đoán lỗi. Ai được chạy lần chạy chiếm màn hình ghi ở [`CLAUDE.md`](../../CLAUDE.md) gốc, mục "Điều phối". Luật đo độ đúng khi gõ nằm ở [`scripts/CLAUDE.md`](../../scripts/CLAUDE.md).
 
-- **Lần chạy chiếm màn hình:** build và kiểm offline xong mọi thứ trước, rồi chỉ chạy khi người bảo trì đã đồng ý trong chat (`CLAUDE.md` gốc, mục "Điều phối"). Chạy xong thì báo lại. Máy bận hay điều kiện chưa lý tưởng thì vẫn chạy và ghi điều kiện cạnh số đo, không bỏ lần chạy.
-  - Trước lần chạy, chứng minh bản nào đang được đo: `scripts/dev/dau-version.sh` cho commit của bản đã cài (`BuildCommit.txt`). Commit đó phải chứa thay đổi đang kiểm. Dòng `==> ok` chưa là kết quả khi bằng chứng không nêu bản đã đo.
-  - Ghi cách gõ đang đặt trước và sau mỗi lượt gõ bằng `typing_method` và `typing_method_mtime` (`scripts/selftest/typing/typing-common.sh`); người bảo trì có thể đổi cách gõ giữa chừng. Kết quả tách theo cách gõ, không gộp.
-  - Giữ màn hình thức suốt việc có lần chạy chiếm màn hình, không chỉ trong lần chạy: `caffeinate -d -i` chạy nền từ đầu việc. Trước mỗi sự kiện chuột hay Accessibility, kiểm máy có khoá không như `scripts/selftest/typing/run.sh` làm; máy đã khoá thì dừng và nhờ người bảo trì mở, không tự mở khoá.
-  - Đo giờ thật của mỗi lần chạy. Giờ thật khác bảng thời gian ở CONTRIBUTING mục "Chọn test theo thay đổi" thì sửa bảng trong cùng việc.
-- **Không có cửa sổ ẩn:** script, công cụ hay test không mở cửa sổ ở toạ độ ngoài màn hình hay ở chỗ người đang dùng máy không thấy; người đang dùng máy phải thấy mọi thứ một lần chạy hiện ra. Cửa sổ nào được hiện thì hiện ở chỗ người đó thấy. Lần chạy đó là lần chạy chiếm màn hình (ý trên). Không hiện gì thì được: test dựng view trong cửa sổ không bao giờ hiện, Chrome headless. Công cụ không có dòng `# Side effects:` thì đọc mã xem nó có hiện cửa sổ không trước khi chạy.
-- **Dọn sau mỗi lần chạy, kể cả khi dừng giữa chừng:** tiến trình đã mở, tab và server localhost, clipboard, file tạm không phải bằng chứng. Thoát app bình thường, không Force Quit. Báo đã dọn gì.
-  - Bằng chứng của lần chạy là log, chữ đọc lại, byte thô và ảnh chụp trong `build/`. Agent không tự xoá bằng chứng: `build/` nằm ngoài git. Người bảo trì có thể còn hỏi về lần chạy sau khi đọc báo cáo. Báo cáo nêu đường dẫn thư mục bằng chứng. Bằng chứng chỉ xoá khi người bảo trì yêu cầu dọn; lời yêu cầu đó là lời đồng ý, không cần hỏi lại. Các phần khác của lần dọn vẫn làm ngay.
-  - Lần dọn trả các khoá `defaults` có chữ `Dau` về đúng giá trị trước lần chạy. Trước khi đổi khoá nào thì ghi lại giá trị của nó. Khoá `DauPerfLog` có sẵn trước lần chạy là trạng thái người bảo trì cố ý để lại, không phải thứ sót lại.
-  - Lượt chạy cần bản nào thì cài bản đó (bản Debug để có nhật ký từng phím, bản Release để đo độ đúng). Bản dùng hằng ngày là bản Release, nên lượt chạy đã cài bản Debug thì lần dọn cài lại bản Release đã ghi trước lượt chạy (`scripts/dev/install-app.sh --ref <commit>`). `scripts/dev/install-app.sh --main` cài bản Release của `origin/main`. Trước khi cài, ghi lại bản đang cài bằng `scripts/dev/dau-version.sh`. Cuối phiên, báo cáo ghi bản đang cài và commit của nó; nếu đó là bản Debug thì ghi kèm số test đã đạt của cây đã dựng nó.
-  - Chỉ đổi bản cài bằng `scripts/dev/install-app.sh`. Dấu.app vừa đặt vào `/Applications` thay bộ gõ theo đường "Thay bộ gõ đã cài" của D37, cùng ID và cùng chỗ, nên không cần xoá bộ đệm. Không chép hay đăng ký bộ gõ bằng tay. Lần chạy nào phải chuyển chỗ cài hay đăng ký bằng tay thì làm đủ các bước bật lần đầu của D37, qua `scripts/research/secure-input/probe.sh --register`.
-  - Worktree `.claude/worktrees/release` là chỗ build bản Release dùng lâu dài, nên lần dọn không xoá nó.
-- **Nhánh thử:** khi tầng test là gõ thật, bản sửa được commit trên một nhánh thử ở máy (`git switch -c try/<tên>`), rồi bản Release của commit đó được cài (`scripts/dev/install-app.sh --ref try/<tên>`) và gõ thật trước khi báo xong. `install-app.sh` dựng bản Release từ một commit bất kỳ, không cần nằm trên `main`. Gõ thật đạt thì đưa `main` tới commit đó bằng fast-forward. Gõ thật sai thì sửa tiếp trên nhánh thử; `main` không nhận bản sửa hỏng rồi revert. Tài liệu không dẫn mã của commit thử đã bỏ mà tả cách đã thử bằng lời.
-- **Tính offline trước, không dựng mô hình app:** câu hỏi nào trả lời được bằng test đơn vị hay số đã có thì không chạy app thật. Test đơn vị kiểm logic của chính Dấu từ trạng thái của Dấu (bộ đệm, vị trí theo dõi, thao tác đã gửi); đồ giả chỉ ghi lại lời gọi và trả lời ngay, không chép lại cách app làm bên trong. Không dựng mô hình nội tạng của app (bộ đệm của trình duyệt, ô nhập ẩn, độ trễ của trang): mô hình tốn công giữ, lệch khi app đổi bản mà không test nào báo, và cho niềm tin giả khi test đạt mà app thật vẫn sai. Hành vi của app thì đọc từ mã nguồn và tài liệu của app, rồi đo trên app thật; app thật là bằng chứng. Mỗi bài test phải đáng với cái giá của nó; hỏi điều này trước khi xây công cụ để làm một bài test qua.
-  - Kiểm từ rẻ tới đắt: kiểm tĩnh (cú pháp, `zsh -n`), rồi test đơn vị, rồi một lần chạy thật gộp mọi ô cần đo. Mỗi ô chạy số lượt vừa đủ trả lời câu hỏi của nó. Muốn phân biệt giả thuyết của một lỗi chập chờn thì cần ít nhất ba lượt (ý "Chẩn đoán").
-  - Một loại lỗi chỉ lộ ra khi chạy thật mà test đơn vị của logic Dấu bắt được thì thêm test đó ngay trong lượt sửa.
-- **Lệnh đơn giản, chờ có hạn:** luật này áp cho mọi lệnh shell, build, test, Git, CI, triển khai và công cụ ngoài.
-  - Ưu tiên vài lệnh trực tiếp hơn một script tự viết hay một biểu thức shell dài. Không gộp các việc không liên quan vào một lệnh. Không dựng vòng lặp, script theo dõi hay hạ tầng mới chỉ để kiểm một thao tác đơn giản khi CLI hay API có sẵn đã cho trạng thái (`gh run list --commit <SHA đầy đủ>`, `gh api 'repos/codefastlabs/dau/deployments?sha=<SHA>'`).
-  - Trước khi chạy, xác định shell (zsh) và đặt trong dấu nháy mọi URL hay tham số có ký tự đặc biệt như `?`, `*`, `[`. Biết trước mã thoát, đầu ra mong đợi và tác dụng phụ của lệnh. Script không nhỏ thì đọc trọn trước khi chạy.
-  - Mỗi lần chờ có thời hạn, khoảng hỏi lại cố định, số lần hỏi tối đa, điều kiện đạt và điều kiện hỏng. Trạng thái hỏi trực tiếp được thì không `sleep` tuỳ ý.
-  - Kết quả hỏi trạng thái chỉ có ba loại. Đạt là thao tác đã xong và kết quả đã kiểm. Đang chờ là thao tác còn chạy và lệnh hỏi trạng thái chạy đúng. Lỗi là thao tác hay chính lệnh hỏi trạng thái hỏng. Gặp lỗi thì dừng vòng chờ ngay và tìm nguyên nhân trước khi thử lại. Đầu ra rỗng, sai dạng hay lệnh hỏng không bao giờ được tính là một trạng thái.
-  - Trước khi thử lại, xem lần trước đã xong chưa và đã để lại tác dụng phụ gì, để không tạo trùng commit, lần đẩy, bản triển khai hay bản cài. Lệnh hỏng hay treo thì dừng chờ, xem trạng thái thật của tiến trình hay thao tác ở xa, tìm lớp hỏng và dùng một lệnh chẩn đoán đơn giản hơn; không chạy lại các biến thể của cùng một script hỏng khi chưa hiểu vì sao nó hỏng.
-  - CI và triển khai kiểm riêng, trên cùng một SHA. Workflow đạt không có nghĩa là bản triển khai đạt, và thiếu hay chậm một sự kiện trạng thái không có nghĩa là bản triển khai hỏng.
-  - Báo cáo nói rõ việc đã tới mức nào: đã làm, đã kiểm trên máy, đã commit, đã đẩy, CI đã kiểm, bản triển khai production đã kiểm. Kết quả trung gian không phải là xong. Cách kiểm phức tạp hơn thao tác được kiểm thì đổi cách; không kiểm xong trong thời gian có hạn thì dừng và báo đúng giới hạn đó.
-- **Đo trước khi tối ưu.** Mọi khẳng định về hiệu năng phải có số đo (os_signpost / Instruments / test hiệu năng).
-- **Bản thử không phải kết luận:** chỉ ghi kết luận khi đã đo trên Dấu thật hoặc có nguồn. Bản thử (bundle đổi ID, app thử) phải tái hiện được một hành vi đã biết của Dấu trước khi tin kết quả của nó; quan sát trên bản thử ghi riêng một mục có nhãn, không rút kết luận. Đọc trạng thái ở chỗ người dùng nhìn thấy (danh sách "+", menu), không chỉ qua TIS từ một tiến trình mới. Nguồn chính thức nói khác quan sát thì nêu cả hai. Commit message và `Progress.md` không khẳng định nhiều hơn điều đã đo.
-- **Tái hiện trên mã mới nhất trước khi sửa:** lỗi lấy từ tài liệu hay một lượt đo cũ thì trước khi sửa chạy lại ô đo đó ở app thật, với mã mới nhất và phiên bản app hiện tại. Lỗi tái hiện được bằng test đơn vị trên mã mới nhất thì test đó thay cho lần chạy lại ở app thật (ý "Tính offline trước").
-  - Lỗi đã thấy trên app thật là lỗi. Chạy lại mà không gặp thì ghi "chưa tái hiện sau N lượt", không ghi "đã hết", trừ khi N đủ lớn so với tần suất đã đo. Một lỗi gặp 1 lần trong k lượt cần khoảng 3k lượt sạch thì mới nói được là đã hết, với độ tin 95%.
-  - Lỗi hiếm chưa tái hiện vẫn được sửa khi đủ ba điều kiện sau. Commit message và tài liệu khi đó ghi rõ lỗi chưa tái hiện sau bao nhiêu lượt.
-    1. Cơ chế của lỗi đã đọc ra trong mã nguồn hay tài liệu của app (ý "Gốc trước, sửa sau").
-    2. Một test đơn vị dựng đúng trạng thái của Dấu ở ca đó.
-    3. Bản Debug ghi một trường log khi đường sửa chạy, để lần đo sau biết bản sửa có được dùng tới không.
-- **Thiếu bằng chứng thì nói là thiếu:** mọi kết luận về một lần chạy hay một lượt test (đạt, trượt, không có lỗi, N lần) dựa trên đầu ra còn đọc được, và báo cáo nêu chỗ chứa đầu ra đó.
-  - Log rỗng, đọc lại hỏng, script dừng hay đầu ra đã bị xoá thì ghi "không đo được" kèm lý do. Không suy ra kết quả từ chỗ thiếu dữ liệu.
-  - Câu phủ định như "không có lỗi" hay "không có cảnh báo" cần một phép đếm trên toàn bộ đầu ra (`grep -c` trên cả file). Đầu ra đã cắt bằng `head`, `tail` hay đã lọc thì không đủ. Cảnh báo biên dịch chỉ hiện khi biên dịch lại, nên bản build lấy từ cache không cho biết có cảnh báo hay không.
-  - Dòng `==> ok` hay mã thoát 0 không thay cho việc đọc khối `--- tóm tắt` và bằng chứng mà nó chỉ tới.
-- **Chỉ báo lỗi app thật đã cho thấy:** test known issue, giới hạn trong tài liệu, nhãn trong danh sách tương thích chỉ ghi lỗi đã đo ra ở app thật. Kịch bản chỉ có trên mô hình app còn sót trong test không ghi là lỗi hay giới hạn.
-- **Chẩn đoán:** dựng dòng thời gian các lần chạy đạt và không đạt; nêu ít nhất hai, ba giả thuyết và mỗi giả thuyết dự đoán gì cho từng quan sát; thử phân biệt có đối chứng, lặp ít nhất ba lần. Chỉ giả thuyết giải thích được mọi quan sát mới là nguyên nhân. Khi chưa có giả thuyết như vậy, kết luận hiện tại là "chưa rõ" và bước tiếp là bước rẻ nhất loại được một giả thuyết, bắt đầu từ mã nguồn và tài liệu của app (`CLAUDE.md` gốc, mục "Xong nghĩa là gì"); thêm lượt chạy thật mà không loại được giả thuyết nào thì không phải bước tiếp. Lỗi chập chờn không bao giờ đổ cho chuyện có người đang dùng máy. Một app hay một bước từng chạy được (tra `docs/internal/Progress.md` và `docs/internal/history/`) mà lần này hỏng là lỗi chập chờn cần chẩn đoán ngay trong lượt, không báo là "không dùng được". Bước đó chỉ chạy lại khi đã đổi một thứ giúp phân biệt giả thuyết, như bản sửa, log chẩn đoán, điều kiện đối chứng hay mã và app mới hơn (ý "Tái hiện trên mã mới nhất"). Chạy lại nguyên trạng một bước đã hỏng không cho thêm thông tin.
-- **Gốc trước, sửa sau:** không sửa một lỗi khi chưa biết cơ chế gốc của nó, tức là thứ gây ra lỗi đó chứ không chỉ dữ liệu vừa thấy (ở lỗi gõ: app đưa cho bộ gõ chữ gì, theo hệ vị trí nào, đổi khi nào, và vì sao). Tìm gốc bằng mã nguồn, tài liệu và mô hình dựng theo cơ chế đó, rồi mới thiết kế bản sửa. Một tiền đề sai kéo theo một chuỗi bản vá cho từng triệu chứng; sửa đúng gốc thì các bản vá đó không cần. Dấu hiệu đang vá ngọn: bản sửa thứ hai cho cùng một app hay cùng một luồng mà vẫn còn ca sai, hoặc mỗi bản sửa chỉ khớp đúng các trường log vừa thấy. Gặp dấu hiệu đó thì dừng sửa và quay về tìm gốc. Khi gốc chạm tới một quyết định thì xem lại chính quyết định đó, không chọn giữa "chấp nhận lỗi" và vá thêm.
-- **Sửa lỗi trước, đường lui sau:** gặp lỗi của Dấu thì đề xuất cách sửa trước; đường lui (như gạch chân, D13 (Gạch chân là đường lui cuối cùng)) chỉ bàn khi sửa không đạt.
+## Trước lần chạy
+
+- Build và kiểm offline xong trước. Máy bận thì vẫn chạy và ghi điều kiện cạnh số đo.
+- Ghi bản đang đo bằng `scripts/dev/dau-version.sh`; commit của bản đã cài phải chứa thay đổi đang kiểm.
+- Ghi cách gõ trước và sau mỗi lượt (`typing_method`, `typing_method_mtime` trong `scripts/selftest/typing/typing-common.sh`); kết quả tách theo cách gõ.
+- `caffeinate -d -i` chạy nền suốt việc. Máy khoá thì dừng và nhờ người bảo trì mở.
+- Script không mở cửa sổ ở chỗ người đang dùng máy không thấy.
+
+## Dọn sau mỗi lần chạy
+
+Kể cả khi dừng giữa chừng: thoát app bình thường (không Force Quit), đóng tab và server localhost, trả clipboard, xoá file tạm không phải bằng chứng, rồi báo đã dọn gì.
+
+- Bằng chứng (log, chữ đọc lại, ảnh chụp trong `build/`) giữ lại; chỉ xoá khi người bảo trì yêu cầu. Báo cáo nêu đường dẫn thư mục bằng chứng.
+- Khoá `defaults` có chữ `Dau` trả về giá trị đã ghi trước lần chạy; `DauPerfLog` có sẵn từ trước là của người bảo trì.
+- Đổi bản cài chỉ bằng `scripts/dev/install-app.sh`. Lượt chạy đã cài bản Debug thì cài lại bản Release đã ghi trước lượt chạy (`--ref <commit>`). Cuối phiên báo bản đang cài và commit của nó. Không xoá worktree `.claude/worktrees/release`.
+
+## Nhánh thử
+
+Khi tầng test là gõ thật, bản sửa commit trên nhánh thử (`git switch -c try/<tên>`), cài bằng `scripts/dev/install-app.sh --ref try/<tên>` và gõ thật. Đạt thì đưa `main` tới commit đó bằng fast-forward; sai thì sửa tiếp trên nhánh thử, `main` không nhận bản hỏng rồi revert.
+
+## Tính offline trước
+
+- Câu hỏi trả lời được bằng test đơn vị hay số đã có thì không chạy app thật. Kiểm từ rẻ tới đắt: kiểm tĩnh, test đơn vị, rồi một lần chạy thật gộp mọi ô cần đo.
+- Test đơn vị kiểm logic của Dấu từ trạng thái của Dấu; đồ giả chỉ ghi lời gọi và trả lời ngay. Không dựng mô hình bên trong của app (bộ đệm trình duyệt, độ trễ của trang): mô hình lệch khi app đổi bản mà không test nào báo. Hành vi của app đọc từ mã nguồn và tài liệu của app, rồi đo trên app thật.
+- Lỗi chỉ lộ ra khi chạy thật mà test đơn vị bắt được thì thêm test đó trong lượt sửa.
+- Khẳng định về hiệu năng phải có số đo (os_signpost, Instruments, test hiệu năng).
+
+## Bản thử không phải kết luận
+
+Bản thử (bundle đổi ID, app thử) phải tái hiện một hành vi đã biết của Dấu trước khi tin kết quả; quan sát trên bản thử ghi riêng một mục có nhãn. Đọc trạng thái ở chỗ người dùng nhìn thấy, không chỉ qua TIS.
+
+## Tái hiện trên mã mới nhất
+
+- Lỗi lấy từ tài liệu hay lượt đo cũ thì chạy lại ô đó với mã và app hiện tại trước khi sửa; test đơn vị tái hiện được thì thay cho lần chạy lại.
+- Chạy lại không gặp thì ghi "chưa tái hiện sau N lượt". Lỗi gặp 1 lần trong k lượt cần khoảng 3k lượt sạch mới nói được là đã hết (độ tin 95%).
+- Lỗi hiếm chưa tái hiện vẫn sửa được khi: cơ chế đã đọc ra từ mã nguồn hay tài liệu của app, có test đơn vị dựng đúng trạng thái đó, và bản Debug ghi một trường log khi đường sửa chạy.
+
+## Bằng chứng
+
+- Kết luận về một lần chạy dựa trên đầu ra còn đọc được. Log rỗng hay đọc lại hỏng thì ghi "không đo được" kèm lý do.
+- Câu phủ định ("không có lỗi") cần đếm trên toàn bộ đầu ra (`grep -c` cả file), không trên đầu ra đã cắt.
+- Dòng `==> ok` không thay cho việc đọc khối `--- tóm tắt`.
+- Chỉ ghi là lỗi hay giới hạn những gì đã thấy ở app thật.
+
+## Chẩn đoán
+
+Nêu hai, ba giả thuyết và mỗi giả thuyết dự đoán gì cho từng quan sát; bước tiếp là bước rẻ nhất loại được một giả thuyết, bắt đầu từ mã nguồn và tài liệu của app. Chạy lại một bước đã hỏng chỉ khi đã đổi thứ giúp phân biệt giả thuyết (bản sửa, log, điều kiện đối chứng). Lỗi chập chờn cần ít nhất ba lượt có đối chứng; không đổ cho người đang dùng máy.
+
+## Gốc trước, sửa sau
+
+Không sửa một lỗi khi chưa biết cơ chế gốc: ở lỗi gõ là app đưa cho bộ gõ chữ gì, theo hệ vị trí nào, đổi khi nào và vì sao. Dấu hiệu đang vá ngọn là bản sửa thứ hai cho cùng một luồng vẫn còn ca sai, hoặc bản sửa chỉ khớp đúng các trường log vừa thấy. Khi đó dừng sửa và tìm gốc; gốc chạm tới một quyết định thì xem lại quyết định đó.

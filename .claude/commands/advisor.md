@@ -34,7 +34,7 @@ The type of work decides what to read and whom to hand it to. One request can be
 
 ## 2. Read the current state
 
-Read lean, following the "Ngữ cảnh gọn" (Lean context) rule of the root `CLAUDE.md`: grep and read by section, do not print whole large files.
+Read lean: grep and read by section, do not print whole large files.
 
 1. `docs/internal/Progress.md`, the whole file. Note the current milestone and the name of the milestone log file. If the request matches an open item or a step of the milestone, read by the link of that item and the milestone's section in `docs/internal/Roadmap.md`, because the done criteria are often written there.
 2. The table of contents of `docs/Decisions.md`, then the body of the related N/D entries. Read the last three sections of the record in full ("Đã biết nhưng không làm", "Đã cân nhắc và loại bỏ", "Câu hỏi mở"), not by grep, because rejected options often share no keywords with the request.
@@ -49,7 +49,7 @@ When the request touches many areas and the reading is too broad, hand steps 3 a
 
 The advisor does not relay messages. Before writing the prompt, answer each question below; any question that has an answer goes into the prompt.
 - Is the request already an open item or a step of the milestone? If so, what closes it according to `Progress.md` and `Roadmap.md`? The honest result may not be a code fix, for example recording "chưa tái hiện sau N lượt" (not reproduced after N runs).
-- Does the request contradict any N/D entry? If so, a contradiction with a typing-behaviour decision is settled by the agent (root `CLAUDE.md`, "Hành vi gõ chọn theo ý người gõ"); any other is a stopping point the maintainer needs to know right when the prompt is handed over (section "Quyết định và lời hứa" (Decisions and promises) of the root `CLAUDE.md`).
+- Does the request contradict any N/D entry? If so, a contradiction with a typing-behaviour decision is settled by the agent (root `CLAUDE.md`, "Hành vi gõ chọn theo ý người gõ"); any other is a stopping point the maintainer needs to know right when the prompt is handed over (section "Quyết định" (Decisions) of the root `CLAUDE.md`).
 - Does the request rest on a premise that has been refuted, work that is already done, or an option that has been rejected? If so, say so and cite where it is recorded.
 - Is the request a question or a decision? For a question, the prompt requires answering with a proposal, not editing `Decisions.md` or the canvas. A question about typing behavior is settled by the agent itself (root `CLAUDE.md`, "Hành vi gõ chọn theo ý người gõ").
 - Is there a cheaper way to answer the same question? For example a unit test instead of a real app run, or an existing measurement.
@@ -74,7 +74,7 @@ The prompt is written in Vietnamese per D44 (Văn xuôi tiếng Việt; Vietname
 <Mỗi dòng: số và tên mục N/D, một câu vì sao mục đó áp vào việc này. Không chép luật.>
 
 ## Phạm vi
-<Làm gì và không làm gì. File, thư mục dự kiến chạm tới. Agent nhận từng phần và model theo loại việc ("Bản giao việc" trong mục "Điều phối" của `CLAUDE.md` gốc).>
+<Làm gì và không làm gì. File, thư mục dự kiến chạm tới. Agent nhận từng phần, nếu có ("Bản giao việc" trong mục "Điều phối" của `CLAUDE.md` gốc).>
 
 ## Cách làm
 <Các bước theo thứ tự từ rẻ tới đắt. Với chẩn đoán: các giả thuyết và mỗi giả thuyết dự đoán gì. Lần chạy chiếm màn hình nào, và trạng thái nào phải ghi lại trước khi đổi bản cài.>
