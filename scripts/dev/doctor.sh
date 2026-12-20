@@ -294,11 +294,11 @@ fi
 # --- Site and git hook -------------------------------------------------------------------
 area "Trang web" "site/ và hook git"
 hooks_path=$(git -C "$root" config core.hooksPath 2>/dev/null)
-if [[ $hooks_path == .githooks ]]; then
-  ok "hook git bật" "core.hooksPath = .githooks (commit-msg kiểm commit message, pre-push build trang trước khi đẩy commit chạm site/)"
+if [[ $hooks_path == .githooks || $hooks_path == $root/.githooks ]]; then
+  ok "hook git bật" "core.hooksPath = $hooks_path (pre-commit kiểm comment, commit-msg kiểm commit message, pre-push build trang trước khi đẩy commit chạm site/)"
 else
   warn "hook git chưa bật" \
-    "core.hooksPath là '${hooks_path:-(chưa đặt)}', không phải .githooks: hook commit-msg và pre-push không chạy, commit message không được kiểm và một commit làm hỏng build trang có thể lên main." \
+    "core.hooksPath là '${hooks_path:-(chưa đặt)}', không phải .githooks: hook pre-commit, commit-msg và pre-push không chạy, comment và commit message không được kiểm và một commit làm hỏng build trang có thể lên main." \
     "git -C ${root/#$HOME/~} config core.hooksPath .githooks"
 fi
 # The wanted versions are the ones site/package.json pins (engines.node, packageManager).
