@@ -31,7 +31,7 @@ Khi cần người bảo trì, agent hỏi một lần, nêu đúng việc cần
 
 - Việc xong khi đã sửa, đã kiểm ở tầng test mà [CONTRIBUTING.md](CONTRIBUTING.md) mục "Chọn test theo thay đổi" đòi, đã sửa tài liệu nói về điều vừa đổi và đã commit. Đổi chuỗi giao diện thì chạy thêm `scripts/check-l10n/check.sh`. Không commit khi test đỏ.
 - Thay đổi hành vi gõ: test và lượt quét, rồi `auditor`, rồi commit. Khi tầng test là gõ thật, bản sửa đi qua nhánh thử (`docs/internal/RealRuns.md`, ý "Nhánh thử").
-- **Lỗi tìm thấy là việc phải làm.** Lỗi thấy trong lúc làm thì sửa trong cùng mạch việc nếu nhỏ; nếu không thì ghi một dòng vào `Progress.md` mục "Việc mở". Không chuyển lỗi mới vào "Hệ quả đã chấp nhận" để đóng nó.
+- **Lỗi tìm thấy là việc phải làm.** Lỗi thấy trong lúc làm thì sửa trong cùng mạch việc nếu nhỏ; nếu không thì ghi một dòng vào `Progress.md` mục "Việc mở", trừ lỗi gõ đã xếp mức 3 theo D13 ý "Mức của lỗi gõ" (ghi ở `docs/internal/Compatibility.md` mục 6.11). Không chuyển lỗi mới vào "Hệ quả đã chấp nhận" để đóng nó.
 - **Vá ngọn thì quay về gốc.** Bản sửa thứ hai cho cùng một app hay cùng một luồng mà vẫn còn ca sai thì dừng vá, tìm cơ chế gốc (`docs/internal/RealRuns.md`, ý "Gốc trước, sửa sau"). Gốc chạm tới một quyết định thì nêu quyết định đó với người bảo trì kèm đề xuất.
 
 ## Quyết định

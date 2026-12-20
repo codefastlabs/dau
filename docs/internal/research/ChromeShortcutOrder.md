@@ -6,7 +6,7 @@ Trang này ghi cơ chế chung của nhóm lỗi phím tắt có ⌘ ở Chrome 
 
 - Chrome chỉ gửi lệnh SelectAll, Undo hay Redo cho trang khi trang đã xử lý xong phím tắt và trả phím về, còn chữ bộ gõ chèn sau phím tắt đi tới trang ngay. Khi trang bận hay phím dồn, các chữ đó tới trang trước lệnh (mục 1).
 - Bộ gõ thấy mỗi sự kiện phím bổ trợ hai lần ở Chrome: lần gốc khi bàn phím gửi và bản sao khi trang trả sự kiện về. Bản sao của lần nhả ⌘ sau phím tắt tới sau lúc Chrome đã gửi lệnh cho trang (mục 1.3). VS Code và Cursor cũng gửi bản sao; Safari, WebStorm, Terminal và TextEdit thì không.
-- Dấu giữ chữ tới bản sao đó rồi chèn tại con trỏ (mục 4, D11 ý "Bản sao phím bổ trợ"). Khi trang bận 900:1000, phần đầu từ sau ⌘A không còn mất; từ còn sai do giới hạn chậm sau vị trí neo của D11 ý "Sau phím tắt", không do thứ tự. Khi trang rảnh, ba ca phím tắt đúng 12/12 ô, và lần hỏi thừa khi nhả ⌘ còn ở 1/12 ô. ⌘Z, ⌘⇧Z rồi gõ ở 10 ms chưa tái hiện sau 4 lượt ([`Compatibility.md`](../Compatibility.md) mục 5.2 và đầu mục 5).
+- Dấu giữ chữ tới bản sao đó rồi chèn tại con trỏ (mục 4, D11 ý "Bản sao phím bổ trợ"). Khi trang bận 900:1000, phần đầu từ sau ⌘A không còn mất; từ còn sai do giới hạn chậm sau vị trí neo của D11 ý "Sau phím tắt", không do thứ tự. Khi trang rảnh, ba ca phím tắt đúng 12/12 ô, và lần hỏi thừa khi nhả ⌘ còn ở 1/12 ô. ⌘Z, ⌘⇧Z rồi gõ ở 10 ms chưa tái hiện sau 4 lượt. Cả hai lỗi còn lại chỉ gặp ở điều kiện dựng ra, là mức 3 của D13 ([`Compatibility.md`](../Compatibility.md) mục 5.2, 6.11 và đầu mục 5).
 - Mã đọc là Chromium nhánh main ngày 20/12/2026 (commit `aa748682`, bản 162.0.8229.0). Bản đo là Chrome 159; chỗ khác nhau giữa hai bản chưa kiểm.
 
 ## 1. Cơ chế

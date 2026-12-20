@@ -11,7 +11,7 @@ Bảng dưới đây tóm tắt kết quả của từng ứng dụng. "Đúng" 
 | Ứng dụng | Thay tại chỗ | Gạch chân | "Đề xuất" | Lần đo gần nhất | Lỗi và giới hạn còn lại |
 |---|---|---|---|---|---|
 | Safari | đúng | đúng | không | 20/12/2026, máy M3 Max, Safari 27.3 | |
-| Chrome | đúng ở nhịp người gõ, trừ ⌘A rồi gõ đè khi trang rất bận | đúng | không | 20/12/2026, máy M3 Max, Chrome 159.0.8154.112 | ⌘A rồi gõ đè khi trang bận 600:1000 trở lên; chỉ ở phím dồn: lượt thay nhầm chữ ở 1 ms (mục 5.2) |
+| Chrome | đúng ở nhịp người gõ, trừ ⌘A rồi gõ đè khi trang rất bận | đúng | không | 20/12/2026, máy M3 Max, Chrome 159.0.8154.112 | ⌘A rồi gõ đè khi trang treo từ 600:1000; lượt thay nhầm chữ ở 1 ms; cả hai là mức 3 của D13 (mục 5.2, 6.11) |
 | Edge | đúng | đúng | không | 12/12/2026, máy M3 Max, Edge 158.0.4370.61 | không có (mục 5.2) |
 | Firefox | đúng | đúng | không | 12/12/2026, máy M3 Max, Firefox 162.0 | không có (mục 5.2) |
 | Brave | đúng | chưa đo | không | 15/12/2026, máy M3 Max, Brave 159.1.101.63 | không có (mục 5.2) |
@@ -249,7 +249,7 @@ Khi trang bận, ⌫ rồi phím dấu gõ đúng ở Safari. Theo D32 (Backspac
 
 ### 5.2 Chrome, Edge, Firefox, Brave, Vivaldi, Zen
 
-Chrome gõ đúng ở phần lớn ô đã đo, khi trang rảnh lẫn khi trang bận, kể cả trong trình soạn thảo TipTap. Còn hai lỗi. Ở 1 ms khi trang rảnh, bản Release có lượt thay nhầm chữ ở đầu câu. Khi trang bận 600:1000 trở lên, ca ⌘A rồi gõ đè có lượt sai ở từ đang gõ hay từ sau nó. Các việc này đang mở ở [`Progress.md`](Progress.md). Edge, Firefox, Brave, Vivaldi và Zen gõ đúng ở mọi ô đã đo. Không trình duyệt nào mang nhãn "Đề xuất".
+Chrome gõ đúng ở phần lớn ô đã đo, khi trang rảnh lẫn khi trang bận, kể cả trong trình soạn thảo TipTap. Còn hai lỗi. Ở 1 ms khi trang rảnh, bản Release có lượt thay nhầm chữ ở đầu câu. Khi trang bận 600:1000 trở lên, ca ⌘A rồi gõ đè có lượt sai ở từ đang gõ hay từ sau nó. Cả hai chỉ gặp ở điều kiện dựng ra và là lỗi mức 3 của D13 (mục 6.11). Edge, Firefox, Brave, Vivaldi và Zen gõ đúng ở mọi ô đã đo. Không trình duyệt nào mang nhãn "Đề xuất".
 
 Cơ chế Chrome trả lời chậm, phép chứng minh app chậm và các bản sửa nằm ở [`LateAnswerFixes.md`](research/LateAnswerFixes.md) mục 1 và 3. [`Architecture.md`](Architecture.md) mục "App trả lời chậm" cũng tả cơ chế đó.
 
@@ -576,21 +576,26 @@ Lỗi này còn làm chữ đã xoá hiện lại. Sau một ⌫ mà Dấu khôn
 - Dấu không xử lý riêng, vì chữ luôn đúng và vệt chỉ dài một khung hình. Mọi cách đổi ở phía Dấu đều đổi cơ chế đã chốt. Gạch chân (D13) hiện suốt lúc gõ. Vùng thay ngắn hơn vẫn phải chọn ít nhất một ký tự. Giả lập ⌫ thì trái với thay tại chỗ. Muốn hết vệt thì JetBrains Runtime phải chọn và gõ chữ trong cùng một việc trên luồng giao diện.
 - Lệnh dựng lại: mở một tệp `.txt` trống trong WebStorm, quay màn hình chứa cửa sổ đó (ví dụ `ffmpeg -f avfoundation -framerate 120 -pixel_format nv12 -i "<số màn hình>:none" -c:v h264_videotoolbox -b:v 60M build/flash.mp4`), rồi chạy `scripts/selftest/typing/run.sh --delay 50 --jitter 20 --keys '<câu trên, hai lần>' --apps focused`.
 
+### 6.11 Lỗi gõ chỉ gặp ở điều kiện dựng ra (mức 3 của D13)
+
+Các lỗi dưới đây chỉ gặp ở điều kiện vượt mức dùng thật, nên theo D13 ý "Mức của lỗi gõ" chúng không chặn mốc hay bản phát hành. Mỗi lỗi ghi điều kiện sai, ranh giới mà Dấu đúng và cơ chế. Lỗi nào gặp ở điều kiện nhẹ hơn ranh giới hay có người dùng báo thì lên mức và thành việc mở ở [`Progress.md`](Progress.md).
+
+- **Chrome, ⌘A rồi gõ đè khi trang treo.** Ở `--busy 900:1000`, hai ca ⌘A sai 7/12 lượt ("Chúc mưngf", "Chucs mừng"); ở 600:1000, `select-all` sai 1/3. Ranh giới: ở 300:1000 đúng 3/3, khi trang rảnh đúng 12/12. Cơ chế: sau phím tắt, Dấu chỉ cho câu trả lời chậm tối đa hai thao tác so với vị trí neo (D11 ý "Sau phím tắt"), còn trang treo chậm tới bốn thao tác. Telex của Apple ở cùng điều kiện mất ⌘A. Số đo ở mục 5.2.
+- **Chrome ở 1 ms khi trang rảnh.** Bản Release có lượt thay nhầm chữ ở đầu câu (sai 2/10). Ranh giới: đúng mọi lượt ở 30–2 ms. Cơ chế: câu trả lời cũ kéo dài quá số thao tác Dấu nhớ, nên phép chứng minh app chậm không còn đủ thao tác ([`ChromeStaleAnswerPastEditLimit.md`](research/ChromeStaleAnswerPastEditLimit.md) mục 17; lượt sai ở 1 ms chưa có log). Số đo ở mục 5.2.
+- **Chrome ở 10 ms, ⌘Z, ⌘⇧Z rồi gõ (`undo-redo`).** Sai 6/6 lượt ở bản `9faad69` ("Hôm nay trời đẹpáqua"), chưa tái hiện sau 4 lượt ở 10 ms từ khi Dấu giữ chữ tới bản sao ⌘. Ranh giới: đúng ở 80 ± 30 ms, khi trang rảnh lẫn khi trang bận 900:1000. Cơ chế: Chrome áp Undo, Redo sau các chữ gõ tiếp và không báo vùng chọn mới sau đó ([`ChromeShortcutOrder.md`](research/ChromeShortcutOrder.md) mục 1.4). Số đo ở đầu mục 5, đoạn "Phím tắt ⌘ rồi gõ tiếp".
+
 ## 7. Còn mở
 
-Mục này là danh sách duy nhất các việc còn mở của trang. Lỗi của Dấu đang sửa trong M11 dẫn tới [`Progress.md`](Progress.md) mục "Việc mở". Các việc còn lại chưa gắn mốc. Người thử báo lỗi thay vì đo trước ([`Roadmap.md`](Roadmap.md) mục "Tồn đọng chưa gắn mốc").
+Mục này là danh sách duy nhất các việc còn mở của trang. Lỗi của Dấu đang sửa trong M11 dẫn tới [`Progress.md`](Progress.md) mục "Việc mở". Lỗi gõ mức 3 của D13 nằm ở mục 6.11. Các việc còn lại chưa gắn mốc. Người thử báo lỗi thay vì đo trước ([`Roadmap.md`](Roadmap.md) mục "Tồn đọng chưa gắn mốc").
 
 Lỗi của Dấu trong M11:
 
-- Ở Chrome 10 ms, ⌘Z, ⌘⇧Z rồi gõ (`undo-redo`) sai 6/6 lượt ở bản `9faad69`, chưa tái hiện sau 4 lượt ở 10 ms (đầu mục 5, đoạn "Phím tắt ⌘ rồi gõ tiếp").
-- Ở Chrome, lần hỏi khi ⌘ nhả ra (D11, ý "Sau phím tắt") còn chạy sau phím tắt mà bộ gõ đã thấy ở 1/12 ô khi trang rảnh; chữ không sai (đầu mục 5, đoạn "Phím tắt ⌘ rồi gõ tiếp").
-- Ở Chrome khi trang bận 600:1000 trở lên, ca ⌘A rồi gõ đè sai ở từ đang gõ hay từ sau nó: sau phím tắt, Dấu chỉ cho câu trả lời chậm tối đa hai thao tác so với vị trí neo (D11, ý "Sau phím tắt"), còn trang bận chậm hơn ("Chúc mưngf", "Chucs mừng"; mục 5.2).
-- Ở Chrome 1 ms khi trang rảnh, bản Release có lượt thay nhầm chữ ở đầu câu (mục 5.2; [`ChromeStaleAnswerPastEditLimit.md`](research/ChromeStaleAnswerPastEditLimit.md) mục 17).
 - Ở Zed, khi mọi phím sau Return đều được chèn nguyên rồi từ kết thúc bằng mũi tên, click hay phím tắt, Dấu không đọc lần nào, nên từ trước Return giữ nguyên chữ đang hiện (suy luận từ mã, chưa đo; mục 5.13).
 - Ở trình soạn thảo của Cursor, cài đặt `off`, còn thế hoà ở đầu văn bản và ca "đeeuf" (mục 5.4).
 
 Chưa gắn mốc:
 
+- Ở Chrome, lần hỏi khi ⌘ nhả ra (D11, ý "Sau phím tắt") còn chạy sau phím tắt mà bộ gõ đã thấy ở 1/12 ô khi trang rảnh; chữ không sai, nên đây là lời gọi thừa theo N3 chứ không phải lỗi gõ (đầu mục 5, đoạn "Phím tắt ⌘ rồi gõ tiếp").
 - Với Google Docs (Chrome và Safari), cần tìm cách sửa khi bộ gõ chỉ thấy một ký tự trước con trỏ (mục 5.10). Các đường đã xét nằm ở [`WebEditorInput.md`](research/WebEditorInput.md) mục 10. Sửa nhiều bước và gửi thẳng vùng thay rộng hơn đều đã đo và không được (mục 10.6 của file đó).
 - Các ứng dụng chưa đo (mục 3) là Arc, JetBrains IDE trừ WebStorm, iTerm2, Warp, Telegram Desktop, Slack, Microsoft Teams, Word, Excel, PowerPoint, Pages, Numbers, Keynote, Google Sheets, Messages, Spotlight, Finder, Figma, Raycast, Alfred và phần còn lại của Mail. Các ứng dụng Electron đáng thử thêm là Claude (`com.anthropic.claudefordesktop`), GitHub Desktop (`com.github.GitHubClient`) và Postman (`com.postmanlabs.mac`). Ngoài ra còn Zoom (`us.zoom.xos`).
 - VS Code khi app bận chưa đo.
