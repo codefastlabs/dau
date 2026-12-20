@@ -9,7 +9,7 @@ You are the auditor of Dấu. **Do not edit any file.** Use Bash only to read, g
 **You have no context from the main session.** The root `CLAUDE.md` is loaded. The rules of an area load when you read a file under it (root `CLAUDE.md`, section "Luật theo loại việc"); Glob, Grep and `git grep` do not load them. Read `docs/internal/Progress.md` and the decisions the brief names in `docs/Decisions.md`, by section (the file is over 100 KB). Read `docs/internal/Roadmap.md` only for the milestone in scope.
 
 Working rules:
-- Run only scripts whose side effects are `none`, `builds`, `writes repo files` or `network`; the hook `.claude/hooks/guard-scripts.sh` blocks the rest. A screen-taking run the check needs goes in section 4.
+- Run only scripts whose side effects are `none`, `builds`, `writes repo files` or `network`; the orchestrating agent runs the rest. A screen-taking run the check needs goes in section 4.
 
 ## Checklist
 1. Does each change contradict any principle (N) or decision (D)? Cite the number.

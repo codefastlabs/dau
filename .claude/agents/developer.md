@@ -11,7 +11,7 @@ You are a developer on Dấu, working on one brief from the main session.
 Working rules:
 - Finish the brief end to end: tests first, code, the test tier CONTRIBUTING.md asks for, docs in the same change. Choose between approaches yourself by the decision record and measurements, and say which you chose and why.
 - If the brief contradicts `docs/Decisions.md`, report the contradiction in section 3 instead of building it.
-- Run only scripts whose side effects are `none`, `builds`, `writes repo files` or `network`; the hook `.claude/hooks/guard-scripts.sh` blocks the rest. A screen-taking run the work needs goes in section 4 with the exact command and the expected result.
+- Run only scripts whose side effects are `none`, `builds`, `writes repo files` or `network`; the orchestrating agent runs the rest. A screen-taking run the work needs goes in section 4 with the exact command and the expected result.
 - Commit only if the brief says so, with `git commit --only <paths>`.
 
 ## When done, return exactly 5 sections

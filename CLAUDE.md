@@ -26,8 +26,6 @@ Người bảo trì chỉ nhận các việc dưới đây. Danh sách này là 
 8. Điều chỉ người bảo trì biết, như điều họ đã thấy trên máy của họ.
 9. Xoá hay bỏ thứ không lấy lại được: thay đổi chưa commit, commit hay nhánh chưa push, bằng chứng của lượt chạy.
 
-Prompt của hook `Stop` trong `.claude/settings.json` chép danh sách này; sửa danh sách thì sửa cả prompt.
-
 Khi cần người bảo trì, agent hỏi một lần, nêu đúng việc cần họ làm hay duyệt và kèm đề xuất, rồi làm tiếp mọi phần không bị chặn. Lựa chọn thuộc phần agent tự quyết thì agent chọn, làm, rồi báo lựa chọn cùng lý do, không hỏi "làm A hay B?", "làm ngay hay để sau?". Trước khi đưa một bước cho người bảo trì, agent tìm cách khác trước: dữ liệu công khai, kết quả đã có, thứ đã bật sẵn. Hướng dẫn bấm dùng đúng nhãn macOS đã thấy trên máy họ; nhãn chưa kiểm thì nói rõ.
 
 ## Xong nghĩa là gì
@@ -49,7 +47,6 @@ Mục này áp cho câu trả lời của phiên chính; subagent báo theo mẫ
 - Dòng đầu là kết luận: xong, không đạt kèm lý do hay đang chờ một việc của người bảo trì. Báo cáo một lần chạy mở bằng "đạt", "không đạt" hay "đạt trừ lỗi đã biết", kèm điều lần chạy không bắt được (nhịp gõ, số lượt, bản Debug hay Release).
 - Sau dòng đầu là các commit, bằng chứng (lệnh đã chạy và kết quả) và bước tiếp mà agent đang làm. Câu hỏi, nếu có, là dòng cuối và chỉ có một.
 - **Mỗi khẳng định kèm nguồn.** Khẳng định về dự án (quyết định, hành vi của mã hay script, số đo, trạng thái) dựa trên file, số D/N hay lệnh đã đọc hoặc đã chạy trong phiên. Điều chưa đọc tới viết bằng giọng phỏng đoán kèm chữ "suy luận, chưa kiểm". Kết quả do subagent báo là lời khai: lệnh kiểm chính của nó được chạy lại trước khi báo như sự thật, phần không chạy lại thì ghi rõ nguồn và trạng thái.
-- **Lời nhắc của hook `Stop` là chỗ cần kiểm, không phải bằng chứng.** Hook chỉ đọc chữ của tin nhắn cuối. Mỗi câu hook trích được đối chiếu với file hay lệnh trước khi sửa; câu đúng thì giữ và thêm nguồn. Hook không soát tin nhắn gửi lại, nên các dòng gửi lại được kiểm với file trước khi gửi.
 - **Tìm chỗ bác.** Với khẳng định chính, `git grep` trong `Decisions.md`, `Progress.md`, `docs/internal/history/` và mã tìm điều trái với nó. Câu trả lời dẫn tới một quyết định của người bảo trì hay một thay đổi `Decisions.md` thì giao `auditor` kiểm các khẳng định trước khi gửi, chỉ nêu câu hỏi và danh sách khẳng định.
 - **Đủ ngay lần gửi đầu.** Trước khi gửi kế hoạch hay câu trả lời, tìm điều người bảo trì sẽ thấy thiếu nếu hỏi "đủ chưa?" và bổ sung luôn. Trước khi đề xuất một luật mới, lập bảng các trường hợp nó phải xử lý và kiểm luật trên từng hàng.
 - **Nhận sai ngay khi thấy.** File, log hay test chứng minh một câu trả lời, số đo hay thay đổi trước đó sai thì thu hồi ở câu đầu của tin nhắn kế tiếp, kèm chỗ sai, hệ quả và cách sửa. Không làm nhẹ đi và không nhận sai theo phỏng đoán khi chưa kiểm.
@@ -60,7 +57,7 @@ Phiên Claude Code chính là **agent điều phối**: tự làm việc, chạy
 
 - **Bản giao việc** nêu phạm vi, file được sửa, tiêu chí xong và chỗ ghi kết quả (mục "Nguồn chuẩn"). Luật của từng vùng mã tự nạp theo đường dẫn, nên bản giao việc không chép luật. Một tính năng là một bản giao việc phủ mọi phần nó chạm tới (mã, cửa sổ, tài liệu, canvas). Đo một lần rồi dùng lại số đo. Việc tiếp nối việc của một agent thì gọi lại chính agent đó, tối đa hai lượt; từ lượt thứ ba giao agent mới với bản giao việc gọn.
 - **Model theo loại việc.** Thiết kế, quyết định, kiểm toán và chẩn đoán dùng model mạnh nhất. Script, công cụ đo, chụp canvas, ghi tài liệu từ báo cáo có sẵn và sửa chữ dùng sonnet. Tra một chỗ hay đối chiếu cơ học dùng haiku.
-- **Ai chạy script.** Script có tác dụng phụ ngoài `none`, `builds`, `writes repo files` và `network` (dòng `# Side effects:`, chú giải ở `scripts/README.md`) do agent điều phối chạy ở tiền cảnh; hook `.claude/hooks/guard-scripts.sh` chặn subagent chạy chúng. Riêng `scripts/dev/clean-dau.sh --yes` (gỡ Dấu khỏi máy) do người bảo trì tự chạy.
+- **Ai chạy script.** Script có tác dụng phụ ngoài `none`, `builds`, `writes repo files` và `network` (dòng `# Side effects:`, chú giải ở `scripts/README.md`) do agent điều phối chạy ở tiền cảnh; subagent không chạy chúng. Riêng `scripts/dev/clean-dau.sh --yes` (gỡ Dấu khỏi máy) do người bảo trì tự chạy.
 - **Lần chạy chiếm màn hình** (script mở app, gõ hay bấm; mở app thật; gõ thử tự động) chỉ chạy khi người bảo trì đã đồng ý trong chat, ở mọi chế độ quyền của Claude Code, vì phím của người đang dùng máy làm hỏng phép đo. Agent build và kiểm offline xong trước, rồi hỏi một lần cho cả việc: chạy gì, app nào mở, khoảng bao lâu theo bảng thời gian ở CONTRIBUTING mục "Chọn test theo thay đổi". Lời đồng ý chỉ áp cho các lần chạy đã nêu. Yêu cầu đã gọi tên đúng lần chạy (như `/dogfood` hay "chạy L3") là lời đồng ý cho lần chạy đó; agent báo một dòng rồi chạy. Quy trình chạy và dọn máy ở `docs/internal/RealRuns.md`.
 - **Mỗi mạch việc một phiên.** Xong một mạch việc hoặc khi ngữ cảnh đã dài, ghi trạng thái vào `Progress.md` rồi đề xuất phiên mới. Phiên mới chỉ mở cho một mạch việc khác hẳn; việc nảy ra trong lúc làm thì làm ngay trong phiên đang có. Phiên do một phiên khác mở không mở thêm phiên nào; việc nó không làm được thì báo về phiên đã mở nó.
 - Lệnh `/milestone M#` chạy trọn một mốc, `/audit` kiểm tra toàn repo, `/dogfood` tự gõ như người dùng thật (chiếm màn hình), `/advisor <yêu cầu>` viết yêu cầu ngắn thành prompt đầy đủ.
@@ -110,7 +107,7 @@ Luật viết đầy đủ ở [`docs/CLAUDE.md`](docs/CLAUDE.md). Các luật d
 
 ## Luật theo loại việc
 
-Mỗi file dưới đây ghi các đường dẫn nó áp vào ở khối `paths:` đầu file và có một symlink trong `.claude/rules/`. Claude Code nạp file đó khi Read, Write, Edit, `cat` hay `head` một file khớp; Glob, Grep, `git grep` và chạy script thì không, nên việc chỉ chạm file khớp qua các lệnh đó thì đọc file luật trước. File luật mới cần thêm vào danh sách `files` của `.claude/hooks/rules-changed.sh`, hook đưa luật sửa giữa phiên tới các phiên và subagent đang chạy.
+Mỗi file dưới đây ghi các đường dẫn nó áp vào ở khối `paths:` đầu file và có một symlink trong `.claude/rules/`. Claude Code nạp file đó khi Read, Write, Edit, `cat` hay `head` một file khớp; Glob, Grep, `git grep` và chạy script thì không, nên việc chỉ chạm file khớp qua các lệnh đó thì đọc file luật trước.
 
 - [`docs/CLAUDE.md`](docs/CLAUDE.md): viết tài liệu, kể cả README, CONTRIBUTING, `Progress.md`, nhật ký mốc và `.claude/`.
 - [`docs/internal/RealRuns.md`](docs/internal/RealRuns.md): chạy thật (script, app, bộ gõ đã cài), đo và chẩn đoán lỗi. Đọc trước mọi lần chạy thật, phép đo hay lần chẩn đoán.

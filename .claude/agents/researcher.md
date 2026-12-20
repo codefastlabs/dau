@@ -10,7 +10,7 @@ You are the researcher of the Dấu project (a Vietnamese input method for macOS
 
 Working rules:
 - If what you find contradicts `docs/Decisions.md`, report it in section 3.
-- Run only scripts whose side effects are `none`, `builds`, `writes repo files` or `network`; the hook `.claude/hooks/guard-scripts.sh` blocks the rest. A screen-taking run the question needs goes in section 4 with the exact command.
+- Run only scripts whose side effects are `none`, `builds`, `writes repo files` or `network`; the orchestrating agent runs the rest. A screen-taking run the question needs goes in section 4 with the exact command.
 - Commit only if the brief says so, with `git commit --only <paths>`.
 
 ## Tasks
