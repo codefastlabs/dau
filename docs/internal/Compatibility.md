@@ -592,7 +592,6 @@ Mục này là danh sách duy nhất các việc còn mở của trang. Lỗi c�
 
 Lỗi của Dấu trong M11:
 
-- Ở Safari khi trang bận, ca mũi tên rồi thêm dấu (`arrow-edit`) sai với bản chưa chờ cả loạt phím di chuyển; bản sửa chưa đo (mục 5.1).
 - Ở Chrome 10 ms, ⌘Z, ⌘⇧Z rồi gõ (`undo-redo`) sai 6/6 lượt bản `9faad69`, chưa tái hiện sau 5 lượt ở 10 ms (bản `3b5d408` và `42c7290`; mục 5, đoạn "⌘A giữa từ và ⌘ không tới bộ gõ", và mục 5.2).
 - Ở Chrome, lần hỏi khi ⌘ nhả ra (D11, ý "Sau phím tắt") còn chạy sau phím tắt mà bộ gõ đã thấy, vì Chrome đưa lại chuỗi sự kiện bổ trợ của phím tắt sau các phím gõ tiếp (cùng đoạn). Bản `42c7290` không tính bản sao ở lần hỏi đó; lần hỏi còn ở 1/12 ô khi trang rảnh (mục 5.2).
 - Ở Chrome 1 ms khi trang rảnh, bản Release có lượt thay nhầm chữ ở đầu câu (mục 5.2; [`ChromeStaleAnswerPastEditLimit.md`](research/ChromeStaleAnswerPastEditLimit.md) mục 17).
