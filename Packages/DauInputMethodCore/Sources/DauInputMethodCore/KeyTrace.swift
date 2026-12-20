@@ -158,10 +158,50 @@ public struct HandleTailTrace {
     }
 }
 
+/// A modifier change (`flagsChanged`) the input method saw, with the keyboard's own state, to
+/// tell a modifier event the app sends again from the one the keyboard sent
+/// (`docs/internal/research/ChromeShortcutOrder.md` section 1.3).
+public struct ModifierTrace {
+    /// As `KeyTrace.seq`.
+    public internal(set) var seq: UInt64 = 0
+    public var keyCode: UInt16
+    /// ⌘ and ⇧ in the event's flags.
+    public var command: Bool
+    public var shift: Bool
+    /// ⌘ held on the keyboard as the input method handles the event (HID system state).
+    public var commandHeld: Bool
+    /// Time since the keyboard last changed a modifier (HID system state); -1 if unknown.
+    public var sinceKeyboardChangeNs: Int64
+    /// `kCGEventSourceUnixProcessID` and `kCGEventSourceStateID` of the event; -1 if none.
+    public var sourcePID: Int64
+    public var sourceStateID: Int64
+    /// `UnseenShortcut` took the change for a shortcut the app ran.
+    public var unseen: Bool
+    public var app: String
+    public var eventNs: UInt64
+    public var atNs: UInt64
+
+    public init(keyCode: UInt16, command: Bool, shift: Bool, commandHeld: Bool, sinceKeyboardChangeNs: Int64,
+                sourcePID: Int64, sourceStateID: Int64, unseen: Bool, app: String, eventNs: UInt64, atNs: UInt64) {
+        self.keyCode = keyCode
+        self.command = command
+        self.shift = shift
+        self.commandHeld = commandHeld
+        self.sinceKeyboardChangeNs = sinceKeyboardChangeNs
+        self.sourcePID = sourcePID
+        self.sourceStateID = sourceStateID
+        self.unseen = unseen
+        self.app = app
+        self.eventNs = eventNs
+        self.atNs = atNs
+    }
+}
+
 /// What goes through the diagnostics ring, in the order it happened.
 public enum DiagnosticRecord {
     case key(KeyTrace)
     case note(NoteTrace)
+    case modifiers(ModifierTrace)
     case handleTail(HandleTailTrace)
 }
 #endif

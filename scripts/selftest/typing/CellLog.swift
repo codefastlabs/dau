@@ -8,7 +8,7 @@
 //   Times are CLOCK_UPTIME_RAW ns, as uptime-ns prints them.
 //
 // Input: `log show --style compact` lines of the input method's subsystem. Every record line
-// (key, replace, event, handle_tail) carries ` seq=`, numbered per process; key and replace lines
+// (key, replace, event, modifiers, handle_tail) carries ` seq=`, numbered per process; key and replace lines
 // of one key share it. A `drain trigger=` line closes each drain, with the process's counters:
 // `created` (records numbered so far, kept or dropped), `dropped`, `pending` (not yet written).
 // DiagnosticFormat.summaryLine writes that line.

@@ -103,7 +103,11 @@ final class DauInputController: IMKInputController {
             // D11 "Sau phím tắt", in-place mode only: in underline mode the word is marked
             // text the app holds (D13), with no caret to check. The modifier change always
             // goes to the app.
-            guard unseenShortcut.modifiersChanged(event.modifierFlags), !underline else { return false }
+            let unseen = unseenShortcut.modifiersChanged(event.modifierFlags)
+            #if DEBUG
+            captureModifiers(event, unseen: unseen)
+            #endif
+            guard unseen, !underline else { return false }
         case .leftMouseDown, .rightMouseDown, .otherMouseDown:
             unseenShortcut.noteEvent(modifiers: event.modifierFlags)
             // Underline mode: commit the word where it is shown before the click moves
@@ -178,6 +182,23 @@ final class DauInputController: IMKInputController {
     }
 
     /// Debug perf log (D8): the `seq` of the key record stored, nil if none. `start`:
+    #if DEBUG
+    /// Logs a modifier change with the keyboard's own state (`ModifierTrace`).
+    private func captureModifiers(_ event: NSEvent, unseen: Bool) {
+        let cgEvent = event.cgEvent
+        let sinceChange = CGEventSource.secondsSinceLastEventType(.hidSystemState, eventType: .flagsChanged)
+        let flags = event.modifierFlags
+        perf.captureModifiers {
+            ModifierTrace(keyCode: event.keyCode, command: flags.contains(.command), shift: flags.contains(.shift),
+                          commandHeld: CGEventSource.flagsState(.hidSystemState).contains(.maskCommand),
+                          sinceKeyboardChangeNs: sinceChange.isFinite ? Int64(sinceChange * 1e9) : -1,
+                          sourcePID: cgEvent?.getIntegerValueField(.eventSourceUnixProcessID) ?? -1,
+                          sourceStateID: cgEvent?.getIntegerValueField(.eventSourceStateID) ?? -1,
+                          unseen: unseen, app: clientApp, eventNs: PerfLog.eventNs(event.timestamp), atNs: 0)
+        }
+    }
+    #endif
+
     /// `PerfLog.now()` when `handle` began; `eventTime`: the event's `timestamp`. Called once
     /// every decision and client call of the key is done.
     private func record(_ result: KeyResult, start: UInt64, eventTime: TimeInterval) -> UInt64? {

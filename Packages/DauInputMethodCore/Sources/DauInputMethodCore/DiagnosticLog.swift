@@ -166,6 +166,9 @@ public final class DiagnosticLog: @unchecked Sendable {
         case .note(var note):
             note.seq = slot.seq
             sink(Line(category: .perf, text: DiagnosticFormat.noteLine(note)))
+        case .modifiers(var change):
+            change.seq = slot.seq
+            sink(Line(category: .perf, text: DiagnosticFormat.modifiersLine(change)))
         case .handleTail(var tail):
             tail.seq = slot.seq
             tail.storedAtNs = slot.storedAtNs

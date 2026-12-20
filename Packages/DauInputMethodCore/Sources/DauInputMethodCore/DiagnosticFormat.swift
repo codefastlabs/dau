@@ -37,6 +37,14 @@ public enum DiagnosticFormat {
         "event name=\(n.name) app=\(n.app) seq=\(n.seq) t_ns=\(n.atNs)"
     }
 
+    /// Category `perf`: `modifiers …`.
+    public static func modifiersLine(_ m: ModifierTrace) -> String {
+        "modifiers key=\(m.keyCode) cmd=\(m.command ? 1 : 0) shift=\(m.shift ? 1 : 0)"
+            + " cmd_held=\(m.commandHeld ? 1 : 0) since_kbd_ns=\(m.sinceKeyboardChangeNs)"
+            + " src_pid=\(m.sourcePID) src_state=\(m.sourceStateID) unseen=\(m.unseen ? 1 : 0)"
+            + " app=\(m.app) seq=\(m.seq) ev_ns=\(m.eventNs) t_ns=\(m.atNs)"
+    }
+
     /// Category `perf`: `handle_tail …`, which `perf-report.sh` counts apart from keys.
     public static func handleTailLine(_ h: HandleTailTrace) -> String {
         "handle_tail key_seq=\(h.keySeq) seq=\(h.seq) handle_last_stmt_ns=\(h.atNs) stored_ns=\(h.storedAtNs)"

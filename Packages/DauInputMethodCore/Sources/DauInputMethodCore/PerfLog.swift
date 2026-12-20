@@ -143,6 +143,16 @@ public struct PerfLog {
     }
     #endif
 
+    #if DEBUG
+    /// A modifier change the input method saw (`ModifierTrace`).
+    public func captureModifiers(_ make: () -> ModifierTrace) {
+        guard let diagnostics else { return }
+        var trace = make()
+        trace.atNs = PerfLog.now()
+        diagnostics.append(.modifiers(trace), atNs: trace.atNs)
+    }
+    #endif
+
     /// Non-key events worth counting while testing (client changed, mode changed…).
     public func note(_ event: StaticString, app: String) {
         #if DEBUG
