@@ -363,7 +363,7 @@ Khi thay tại chỗ, kiểu chữ sai đi theo nhịp thật. Ở nhịp nhanh,
 
 ### 5.7 Sublime Text
 
-Sublime Text gõ đúng, kể cả thêm dấu cho từ đã gõ sau ⌫ và sau ←. ⌫ cũng tới bộ gõ (mục 5.11). Còn một lỗi chưa sửa: Tab gõ ngay sau một từ cần khôi phục để nguyên chữ đang hiện ("Sủnise") thay vì khôi phục "Sunrise" (đo lại ngày 20/12/2026, mục 5.13). Gạch chân không thêm dấu được cho từ đã chốt, giống Telex của Apple (mục 6.8). Vì vậy ở Sublime Text không nên bật gạch chân. Sublime Text không có nhãn "Đề xuất".
+Sublime Text gõ đúng, kể cả thêm dấu cho từ đã gõ sau ⌫ và sau ←. ⌫ cũng tới bộ gõ (mục 5.11). Lần đo gần nhất còn một lỗi: Tab gõ ngay sau một từ cần khôi phục để nguyên chữ đang hiện ("Sủnise") thay vì khôi phục "Sunrise" (đo lại ngày 20/12/2026, mục 5.13). Bản sửa theo D4, ý "Khi app đòi chốt từ", chưa đo trên app thật. Gạch chân không thêm dấu được cho từ đã chốt, giống Telex của Apple (mục 6.8). Vì vậy ở Sublime Text không nên bật gạch chân. Sublime Text không có nhãn "Đề xuất".
 
 - Build 4215 đo ngày 11/11/2026 ở 120 ms (`scripts/research/terminal-underline/run.sh`). Thay tại chỗ đúng, kể cả thêm dấu cho từ đã gõ sau ⌫ và sau ←.
 - Build 4215 đo ngày 23/11/2026 trên máy M3 Max ở 30 ms (cách đo ở mục 5.11). Câu `edit` và `hoaf⌫` đều đúng 1/1.
@@ -488,7 +488,7 @@ Phép đo chạy ngày 06/12/2026 trên máy M3 Max, macOS 27.2.1, với bộ g�
 
 ### 5.13 Return ngay sau một từ khôi phục
 
-Khi Return gõ ngay sau một từ cần khôi phục (D4), Dấu thay từ đó rồi để Return đi tiếp tới app (`InPlaceComposer`, nhánh `endWord`). Ở mọi app gõ đúng, chữ thay của Dấu áp trước khi app xử lý Return. Hai app gõ sai có hai cơ chế riêng, nên đây không phải lỗi chung của đường thay rồi để phím đi. Zed không đưa Return cho bộ gõ. Dấu nhận ra ranh giới đó qua chữ đọc được (D4, ý "Ranh giới từ không tới bộ gõ"), nhưng cách này chưa đo trên Zed. Sublime Text để nguyên chữ chưa khôi phục khi gặp Tab, và lỗi này còn mở.
+Khi Return gõ ngay sau một từ cần khôi phục (D4), Dấu thay từ đó rồi để Return đi tiếp tới app (`InPlaceComposer`, nhánh `endWord`). Ở mọi app gõ đúng, chữ thay của Dấu áp trước khi app xử lý Return. Hai app gõ sai có hai cơ chế riêng, nên đây không phải lỗi chung của đường thay rồi để phím đi. Zed không đưa Return cho bộ gõ. Dấu nhận ra ranh giới đó qua chữ đọc được (D4, ý "Ranh giới từ không tới bộ gõ"). Sublime Text không đưa Tab cho bộ gõ mà đòi bộ gõ chốt từ (`commitComposition`), và Dấu kết thúc từ ở lời đòi đó (D4, ý "Khi app đòi chốt từ"). Cả hai bản sửa chưa đo trên app thật.
 
 Phép đo chạy ngày 12/12/2026 trên máy M3 Max, macOS 27.2.1, với bản Debug của cây làm việc trên `feedaf5`, Telex đơn giản và 80 ± 30 ms. Câu thử là "Sunrise↩carr ". Đáp án là "Sunrise", xuống dòng, rồi "car ". Lệnh là `scripts/selftest/typing/run.sh --delay 80 --jitter 30 --keys 'Sunrise↩carr ' --expect $'Sunrise\ncar ' --apps <app>`.
 
@@ -514,6 +514,7 @@ Cách nhận ra ô chọn rồi gõ (D4, ý "Ô chọn rồi gõ") đo cùng ng�
 - Câu `edit` của `scripts/selftest/load/run.sh` gõ 5 ms một phím ra đúng ở Cursor, VS Code, Chrome và Safari. Cursor và VS Code đúng 6/6 lượt mỗi app, còn Chrome và Safari đúng 3/3. Ở Cursor và VS Code, các lần hỏi phần lớn không trả câu nào rõ loại. Không lần nào trả vùng vừa thay.
 - Không ô nào ngoài WebStorm được nhận là ô chọn rồi gõ.
 - Tab ngay sau "Sunrise" (`'Sunrise⇥carr '`, đọc lại không có đáp án, Telex, bản sửa, 1/1 mỗi ô): VS Code, Cursor và Xcode ra "Sunrise", Tab, "car ". Sublime Text 4215 ra "Sủnise", Tab, "car " (1/1 với bản sửa, 3/3 với bản Release `66a34e2`). Log của ba lượt ngày 20/12/2026 (bản Debug của `ac5f876`) không có bản ghi phím nào cho Tab. Ở chỗ của Tab, Dấu nhận `commitComposition` và reset mà không khôi phục; lượt đối chứng với dấu cách không có lời gọi đó. Keymap mặc định của Sublime gán Tab cho lệnh `insert` mà không kèm điều kiện, còn Return chỉ có các gán kèm điều kiện. Vì vậy giả thuyết mạnh nhất là Sublime tra keymap trước, chốt chữ đang soạn rồi tự chạy lệnh mà không đưa phím cho bộ gõ; giả thuyết này chưa kiểm bằng lần chạy gán Return không điều kiện.
+- Lời đòi chốt từ cũng đến khi đổi ô nhập, ứng dụng hay nguồn đầu vào, và khi đó con trỏ vẫn ngay sau từ. Log Debug trên máy M3 Max, gồm các lượt hồi quy và đo tải từ ngày 18 đến 20/12/2026, có 166 lần `commitComposition` có `deactivateServer` theo ngay sau. Khoảng cách giữa hai lời gọi lâu nhất là 13,7 ms. Những lần có từ đang gõ đều thuộc ca đổi nguồn đầu vào (`source-switch`) ở chín ô của bộ hồi quy; những lần còn lại đến ngay sau `activateServer`, lúc chưa có từ. Ở ba lượt Tab của Sublime Text, không có `deactivateServer` nào theo sau, và phím kế tiếp tới sau 56 đến 109 ms. Vì vậy D4 chờ 30 ms trước khi xét lời đòi chốt từ.
 
 ## 6. Giới hạn đã biết
 
@@ -587,7 +588,7 @@ Lỗi của Dấu trong M11:
 - Ở Chrome 10 ms, ⌘Z, ⌘⇧Z rồi gõ (`undo-redo`) sai ở mọi lượt đã đo từ `9faad69` (mục 5, đoạn "⌘A giữa từ và ⌘ không tới bộ gõ").
 - Ở Chrome, lần hỏi khi ⌘ nhả ra (D11, ý "Sau phím tắt") còn chạy sau phím tắt mà bộ gõ đã thấy, vì Chrome đưa lại chuỗi sự kiện bổ trợ của phím tắt sau các phím gõ tiếp (cùng đoạn).
 - Ở Chrome 1 ms khi trang rảnh, bản Release có lượt thay nhầm chữ ở đầu câu (mục 5.2; [`ChromeStaleAnswerPastEditLimit.md`](research/ChromeStaleAnswerPastEditLimit.md) mục 17).
-- Ở Zed, Return và Tab không tới bộ gõ. Cách Dấu nhận ra ranh giới đó qua chữ đọc được (D4, ý "Ranh giới từ không tới bộ gõ") chưa đo trên app thật. Ở Sublime Text, Tab ngay sau một từ khôi phục để nguyên chữ chưa khôi phục (mục 5.13).
+- Ở Zed, Return và Tab không tới bộ gõ; ở Sublime Text, Tab không tới bộ gõ mà tới thành lời đòi chốt từ. Bản sửa cho hai app (D4, ý "Ranh giới từ không tới bộ gõ" và ý "Khi app đòi chốt từ") chưa đo trên app thật (mục 5.13).
 - Ở trình soạn thảo của Cursor, cài đặt `off`, còn thế hoà ở đầu văn bản và ca "đeeuf" (mục 5.4).
 
 Chưa gắn mốc:
