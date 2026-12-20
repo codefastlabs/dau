@@ -25,6 +25,7 @@ Người bảo trì chỉ nhận các việc dưới đây. Danh sách này là 
 6. Lần chạy chiếm màn hình (mục "Điều phối").
 7. Việc công khai: push, phát hành, đăng bài, trả lời issue.
 8. Điều chỉ người bảo trì biết, như điều họ đã thấy trên máy của họ.
+9. Xoá hay bỏ thứ không lấy lại được: thay đổi chưa commit, commit hay nhánh chưa push, bằng chứng của lượt chạy.
 
 Khi cần người bảo trì:
 - Hỏi một lần, nêu đúng việc cần họ làm hay duyệt, kèm đề xuất. Trong lúc chờ, làm tiếp mọi phần không bị chặn.
