@@ -172,9 +172,10 @@ public struct ModifierTrace {
     public var commandHeld: Bool
     /// Time since the keyboard last changed a modifier (HID system state); -1 if unknown.
     public var sinceKeyboardChangeNs: Int64
-    /// `kCGEventSourceUnixProcessID` and `kCGEventSourceStateID` of the event; -1 if none.
-    public var sourcePID: Int64
-    public var sourceStateID: Int64
+    /// The event's raw modifier flags, with the bits that tell the left key from the right one,
+    /// and the keyboard's (HID system state).
+    public var flagsRaw: UInt64
+    public var heldRaw: UInt64
     /// `ModifierCopies` took the change for a copy the client sent again.
     public var copy: Bool
     /// `UnseenShortcut` took the change for a shortcut the app ran.
@@ -184,14 +185,14 @@ public struct ModifierTrace {
     public var atNs: UInt64
 
     public init(keyCode: UInt16, command: Bool, shift: Bool, commandHeld: Bool, sinceKeyboardChangeNs: Int64,
-                sourcePID: Int64, sourceStateID: Int64, copy: Bool, unseen: Bool, app: String, eventNs: UInt64, atNs: UInt64) {
+                flagsRaw: UInt64, heldRaw: UInt64, copy: Bool, unseen: Bool, app: String, eventNs: UInt64, atNs: UInt64) {
         self.keyCode = keyCode
         self.command = command
         self.shift = shift
         self.commandHeld = commandHeld
         self.sinceKeyboardChangeNs = sinceKeyboardChangeNs
-        self.sourcePID = sourcePID
-        self.sourceStateID = sourceStateID
+        self.flagsRaw = flagsRaw
+        self.heldRaw = heldRaw
         self.copy = copy
         self.unseen = unseen
         self.app = app

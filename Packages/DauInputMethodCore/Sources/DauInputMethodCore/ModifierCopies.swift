@@ -1,11 +1,10 @@
 import AppKit
 
 /// Tells the modifier changes a client sends again from those of the keyboard, and when a ⌘
-/// shortcut the input method saw has reached the app (D11 "Bản sao phím bổ trợ";
-/// `docs/internal/research/ChromeShortcutOrder.md` sections 1.3 and 4).
+/// shortcut the input method saw has reached the app (D11 "Bản sao phím bổ trợ").
 ///
-/// A copy repeats the key and modifiers of a keyboard change not copied yet. Before the client
-/// has shown that it sends copies, only a copy no keyboard could have sent counts.
+/// A copy repeats the key and modifiers, sides told apart, of a keyboard change of ⌘, ⇧, ⌥ or ⌃
+/// not copied yet. Until the client has sent one, only a copy no keyboard sends counts.
 public struct ModifierCopies: Equatable {
     /// What a modifier change is.
     public enum Change: Equatable {
@@ -20,7 +19,7 @@ public struct ModifierCopies: Equatable {
     private struct KeyboardChange: Equatable {
         var number: UInt64
         var keyCode: UInt16
-        var flags: NSEvent.ModifierFlags
+        var flags: UInt
         var time: TimeInterval
     }
 
@@ -34,10 +33,16 @@ public struct ModifierCopies: Equatable {
     /// milliseconds apart.
     static let provingAge: TimeInterval = 0.15
     static let tracked: NSEvent.ModifierFlags = [.command, .shift, .option, .control]
-    static let commandKeys: Set<UInt16> = [0x36, 0x37]
+    /// The modifier each key changes.
+    static let keys: [UInt16: NSEvent.ModifierFlags] = [
+        0x36: .command, 0x37: .command, 0x38: .shift, 0x3C: .shift,
+        0x3A: .option, 0x3D: .option, 0x3B: .control, 0x3E: .control,
+    ]
+    /// The bits of the raw flags that tell which of the two keys of a modifier is down.
+    static let sideBits: UInt = 0x207F
 
-    /// The modifiers held after the keyboard's last change.
-    private var keyboard: NSEvent.ModifierFlags = []
+    /// The modifiers held after the keyboard's last change, sides told apart (`state(_:)`).
+    private var keyboard: UInt = 0
     /// Keyboard changes whose copy has not come, oldest first.
     private var notCopied: [KeyboardChange] = []
     private var nextNumber: UInt64 = 0
@@ -57,17 +62,20 @@ public struct ModifierCopies: Equatable {
     /// holds `held` (HID system state).
     public mutating func changed(to flags: NSEvent.ModifierFlags, keyCode: UInt16,
                                  keyboardHolds held: NSEvent.ModifierFlags, at time: TimeInterval) -> Change {
-        let flags = flags.intersection(Self.tracked)
+        guard let modifier = Self.keys[keyCode] else { return .keyboard }
+        let state = Self.state(flags)
         notCopied.removeAll { time - $0.time > Self.copyAge }
-        guard let index = copiedIndex(flags: flags, keyCode: keyCode, held: held.intersection(Self.tracked), at: time)
-        else {
-            noteKeyboardChange(flags, keyCode: keyCode, at: time)
+        let disagrees = flags.intersection(Self.tracked) != held.intersection(Self.tracked)
+        let ownDisagrees = flags.contains(modifier) != held.contains(modifier)
+        guard let index = copiedIndex(state: state, keyCode: keyCode, disagrees: disagrees, ownDisagrees: ownDisagrees,
+                                      at: time) else {
+            noteKeyboardChange(state, keyCode: keyCode, at: time)
             return .keyboard
         }
         let original = notCopied[index]
         notCopied.removeFirst(index + 1)
         sendsCopies = true
-        if Self.commandKeys.contains(keyCode) { needsCommandCopy = false }
+        if modifier == .command { needsCommandCopy = false }
         guard let waitFrom, original.number >= waitFrom, !flags.contains(.command) else { return .copy }
         self.waitFrom = nil
         return .copyAfterShortcut
@@ -96,26 +104,30 @@ public struct ModifierCopies: Equatable {
     public mutating func deactivate() {
         notCopied = []
         waitFrom = nil
-        keyboard = []
+        keyboard = 0
+    }
+
+    private static func state(_ flags: NSEvent.ModifierFlags) -> UInt {
+        flags.intersection(tracked).rawValue | (flags.rawValue & sideBits)
     }
 
     /// Index in `notCopied` of the keyboard change this change copies, nil for a keyboard change.
-    /// A copy that changes the modifiers disagrees with what the keyboard holds. Before the client
-    /// has sent a copy, a copy must be one no keyboard sends: one that leaves the modifiers as
-    /// they are repeats the keyboard's latest change (releasing one ⇧ while the other is held
-    /// repeats an earlier one), and one that changes them comes long enough after the keyboard's
-    /// latest change that the keyboard state cannot be lagging.
-    private func copiedIndex(flags: NSEvent.ModifierFlags, keyCode: UInt16, held: NSEvent.ModifierFlags,
+    /// `disagrees`: the modifiers are not what the keyboard holds; `ownDisagrees`: the change's own
+    /// modifier is not. Before the client has sent a copy, a copy must be one no keyboard sends:
+    /// one that keeps the state repeats the keyboard's latest change, and one that changes it
+    /// disagrees on its own modifier long enough after the keyboard's latest change that the
+    /// keyboard state cannot be lagging.
+    private func copiedIndex(state: UInt, keyCode: UInt16, disagrees: Bool, ownDisagrees: Bool,
                              at time: TimeInterval) -> Int? {
-        guard let index = notCopied.firstIndex(where: { $0.keyCode == keyCode && $0.flags == flags }) else {
+        guard let index = notCopied.firstIndex(where: { $0.keyCode == keyCode && $0.flags == state }) else {
             return nil
         }
-        if sendsCopies { return flags == keyboard || flags != held ? index : nil }
-        if flags == keyboard { return notCopied[index].number &+ 1 == nextNumber ? index : nil }
-        return flags != held && time - lastKeyboardTime >= Self.provingAge ? index : nil
+        if sendsCopies { return state == keyboard || disagrees ? index : nil }
+        if state == keyboard { return notCopied[index].number &+ 1 == nextNumber ? index : nil }
+        return ownDisagrees && time - lastKeyboardTime >= Self.provingAge ? index : nil
     }
 
-    private mutating func noteKeyboardChange(_ flags: NSEvent.ModifierFlags, keyCode: UInt16, at time: TimeInterval) {
+    private mutating func noteKeyboardChange(_ flags: UInt, keyCode: UInt16, at time: TimeInterval) {
         keyboard = flags
         lastKeyboardTime = time
         notCopied.append(KeyboardChange(number: nextNumber, keyCode: keyCode, flags: flags, time: time))

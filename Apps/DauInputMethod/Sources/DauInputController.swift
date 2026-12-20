@@ -269,15 +269,14 @@ final class DauInputController: IMKInputController {
     #if DEBUG
     /// Logs a modifier change with the keyboard's own state (`ModifierTrace`).
     private func captureModifiers(_ event: NSEvent, change: ModifierCopies.Change, unseen: Bool) {
-        let cgEvent = event.cgEvent
         let sinceChange = CGEventSource.secondsSinceLastEventType(.hidSystemState, eventType: .flagsChanged)
         let flags = event.modifierFlags
+        let held = CGEventSource.flagsState(.hidSystemState)
         perf.captureModifiers {
             ModifierTrace(keyCode: event.keyCode, command: flags.contains(.command), shift: flags.contains(.shift),
-                          commandHeld: CGEventSource.flagsState(.hidSystemState).contains(.maskCommand),
+                          commandHeld: held.contains(.maskCommand),
                           sinceKeyboardChangeNs: sinceChange.isFinite ? Int64(sinceChange * 1e9) : -1,
-                          sourcePID: cgEvent?.getIntegerValueField(.eventSourceUnixProcessID) ?? -1,
-                          sourceStateID: cgEvent?.getIntegerValueField(.eventSourceStateID) ?? -1,
+                          flagsRaw: UInt64(flags.rawValue), heldRaw: held.rawValue,
                           copy: change != .keyboard, unseen: unseen, app: clientApp, eventNs: PerfLog.eventNs(event.timestamp), atNs: 0)
         }
     }

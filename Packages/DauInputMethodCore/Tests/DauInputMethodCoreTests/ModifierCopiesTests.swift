@@ -134,6 +134,41 @@ struct ModifierCopiesTests {
         #expect(!c.copies.sendsCopies)
     }
 
+    /// Raw flags of a real keyboard: the class bit with the bit of the key's side.
+    private static let leftShift = NSEvent.ModifierFlags(rawValue: NSEvent.ModifierFlags.shift.rawValue | 0x02)
+    private static let rightShiftDown = NSEvent.ModifierFlags(rawValue: NSEvent.ModifierFlags.shift.rawValue | 0x04)
+    private static let bothShifts = NSEvent.ModifierFlags(rawValue: NSEvent.ModifierFlags.shift.rawValue | 0x06)
+
+    @Test("a real keyboard: releasing the left ⇧ while the right one is held is the keyboard's")
+    func overlappingShiftsWithSides() {
+        let c = Client()
+        #expect(c.changes([(Self.shift, Self.leftShift, .shift, 0), (Self.rightShift, Self.bothShifts, .shift, 50),
+                           (Self.shift, Self.rightShiftDown, .shift, 100), (Self.rightShift, [], [], 150)])
+            == Array(repeating: .keyboard, count: 4))
+        #expect(!c.copies.sendsCopies)
+    }
+
+    @Test("Caps Lock and Fn pressed twice are the keyboard's")
+    func untrackedKeys() {
+        let c = Client()
+        #expect(c.changes([(0x39, .capsLock, .capsLock, 0), (0x39, [], [], 500), (0x3F, .function, .function, 1000),
+                           (0x3F, [], [], 1100), (0x3F, .function, .function, 1500)])
+            == Array(repeating: .keyboard, count: 5))
+        #expect(!c.copies.sendsCopies)
+    }
+
+    /// ⌘⇧Z held 200 ms, ⌘ released 2 ms after ⇧: as the input method handles the ⇧ release, the
+    /// keyboard already holds nothing.
+    @Test("a ⇧ release handled after ⌘ went up is the keyboard's, at the second ⌘⇧Z too")
+    func shiftReleaseBehindKeyboard() {
+        let c = Client()
+        let redo: [Step] = [(Self.command, .command, .command, 0), (Self.shift, [.command, .shift], [.command, .shift], 20),
+                            (Self.shift, .command, [], 222), (Self.command, [], [], 224)]
+        #expect(c.changes(redo + redo.map { ($0.key, $0.flags, $0.held, $0.ms + 1000) })
+            == Array(repeating: .keyboard, count: 8))
+        #expect(!c.copies.sendsCopies)
+    }
+
     @Test("the other ⇧ pressed while one is held is the keyboard's, even after an earlier press of it")
     func bothShiftKeys() {
         let c = Client()

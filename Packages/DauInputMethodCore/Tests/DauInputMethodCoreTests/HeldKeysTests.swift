@@ -57,6 +57,26 @@ struct HeldKeysTests {
         #expect(s.overCalls == 0)
     }
 
+    /// The two sides of skipping the D20 read for held keys (D11 "Bản sao phím bổ trợ"): the app
+    /// still answers with its state before the shortcut.
+    @Test("⌘A on a page that has not applied it yet: a held word starting with a tone letter stays a new word")
+    func heldToneLetterStartsWord() {
+        var s = InPlaceSession()
+        s.type(Self.sentence)
+        s.key(.ignore)
+        _ = Self.typeHeld("sao ", in: &s)
+        #expect(s.doc.text == "Hôm nay trời đẹpsao ")
+    }
+
+    @Test("⌘S then a held tone key for the word before the caret: the key is a letter")
+    func heldToneKeyAfterShortcutThatSelectsNothing() {
+        var s = InPlaceSession()
+        s.type("toi")
+        s.key(.ignore)
+        _ = Self.typeHeld("s ", in: &s)
+        #expect(s.doc.text == "tois ")
+    }
+
     /// However many of the first keys after ⌘A were held, the text is what the keys give typed
     /// alone, at every pace, with no extra call.
     @Test("sweep: holding any number of the first keys after ⌘A changes nothing")
