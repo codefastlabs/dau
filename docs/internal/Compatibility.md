@@ -204,7 +204,7 @@ Số của từng lượt nằm ở nhật ký D42 ([`LogM6.md`](history/LogM6.m
 | TextEdit | đúng ở 80 ms; "Chucs mừng" 3/3 ở 30 ms và 3/3 ở 10 ms | đúng 7/7 |
 | Notes | đúng ở 80 ms; "Chucs mừng" 3/3 ở 30 ms và 3/3 ở 10 ms | đúng 7/7 |
 | Safari | đúng 7/7 | đúng 7/7 |
-| Chrome | đúng ở 80 và 30 ms; "húc mừng" 1/3 ở 10 ms (mục 5.2) | đúng 7/7 |
+| Chrome | đúng ở 80 và 30 ms; "húc mừng" 1/3 ở 10 ms (mục 5.2) | đúng 7/7; ở 10 ms chưa tái hiện sau 3 lượt, rồi sai lại 2/4 ngày 20/12 (đoạn "⌘A giữa từ và ⌘ không tới bộ gõ") |
 | VS Code, tệp | đúng 7/7 | đúng 7/7 |
 
 - Ở TextEdit và Notes, ⌘A là phím tắt của menu nên bộ gõ không thấy nó. Bộ đệm còn từ cuối của câu cũ, và trước `ba63c5e` Dấu chỉ dựng lại từ khi phím trước cách ít nhất 50 ms (D11, ý "Dựng lại khi lệch"). Telex của Apple ra đúng ở cả hai app, ở 30 và 10 ms.

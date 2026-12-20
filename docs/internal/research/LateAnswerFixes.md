@@ -64,7 +64,7 @@ Mỗi hướng thử trên mô hình Chrome, VS Code và Firefox trong test (nay
 
 | Hướng | Kết quả |
 |---|---|
-| Bỏ `editsInBurst`, cho thử mọi thao tác đã ghi | Hỏng ba ca thật: ⌘A bộ gõ không thấy rồi gõ lại, log Cursor, tự sửa chính tả của hệ thống làm từ ngắn đi rồi D20 |
+| Bỏ `editsInBurst`, cho thử mọi thao tác đã ghi | Hỏng ba ca thật: ⌘A bộ gõ không thấy rồi gõ lại, log Cursor, tự sửa chính tả của hệ thống làm từ ngắn đi rồi D20. Ca ⌘A nay reset khi ⌘ nhả ra (D11, ý "Sau phím tắt"), nên chỉ còn hai ca sau là ràng buộc; hướng này chưa đo lại. |
 | Đếm thao tác kể từ lần cuối app trả lời đúng lúc | Hỏng ca tự sửa chính tả ("carr", hệ thống sửa thành "cả", ⌫ r) |
 | `editsInBurst` không về 0 ở quãng nghỉ khi lần trả lời gần nhất của app đang chậm | Các ca cũ đều đạt; mô hình độ chậm vật lý (mỗi phím chậm thêm tối đa một thao tác) vẫn hỏng, vì app có thể đúng lúc ở lần hỏi gần nhất rồi chậm dần qua các phím đi thẳng |
 
