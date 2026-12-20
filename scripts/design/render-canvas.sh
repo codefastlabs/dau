@@ -27,7 +27,7 @@
 # so a longer text is never cut off. When that height differs from the frame, the new height
 # goes into the snapshot's canvas.json and into <dir>/project/canvas.json, the rows below its row
 # move by as much as that row's bottom edge moved (CanvasIndex.swift, resize), and the script
-# says so: publish that file to the canvas (Apps/Dau/CLAUDE.md) so the frames match the snapshot.
+# says so: publish that file to the canvas (docs/canvas/CLAUDE.md) so the frames match the snapshot.
 # Writes <name>.png, src/<name>.dc.html, canvas.json and README.md (index by section) into
 # the output folder. The old snapshot is replaced only after every board rendered; when a
 # board fails or the run is interrupted it stays as it was. build/canvas/ and the Chrome
@@ -124,7 +124,7 @@ resized=()  # name height, for the page boards whose content is not their frame 
 if (( ${#resized} )); then
   for name h in "${resized[@]}"; do
     log_detail "$name: khung trên canvas thành $h px cho vừa nội dung"
-    (( h <= 8000 )) || log_warn "$name cao $h px, quá giới hạn 8000 px của canvas: tách artboard ở ranh giới một mục (Apps/Dau/CLAUDE.md)."
+    (( h <= 8000 )) || log_warn "$name cao $h px, quá giới hạn 8000 px của canvas: tách artboard ở ranh giới một mục (docs/canvas/CLAUDE.md)."
   done
   frames=$("$INDEX" resize "$WORK/project/canvas.json" "${resized[@]}") || exit 1
   jq --argjson frames "$frames" '.boards |= with_entries(
@@ -132,7 +132,7 @@ if (( ${#resized} )); then
     "$WORK/project/canvas.json" > "$WORK/canvas.json"
   mv "$WORK/canvas.json" "$WORK/project/canvas.json"
   cp "$WORK/project/canvas.json" "$SRC/project/canvas.json"
-  log_hint "Publish $SRC/project/canvas.json lên canvas để khung khớp bản chụp (Apps/Dau/CLAUDE.md)."
+  log_hint "Publish $SRC/project/canvas.json lên canvas để khung khớp bản chụp (docs/canvas/CLAUDE.md)."
 fi
 cp "$WORK/project/canvas.json" "$WORK/out/"
 "$INDEX" readme "$WORK/project/canvas.json" > "$WORK/out/README.md"

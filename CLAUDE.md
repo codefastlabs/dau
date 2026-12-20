@@ -86,7 +86,8 @@ Claude Code nạp các file dưới đây khi công cụ Read, Edit hay Write ch
 - [`scripts/CLAUDE.md`](scripts/CLAUDE.md): đo độ đúng khi gõ.
 - [`Packages/DauEngine/CLAUDE.md`](Packages/DauEngine/CLAUDE.md): engine và cách chọn giữa các bản thử của hành vi gõ.
 - [`Apps/DauInputMethod/CLAUDE.md`](Apps/DauInputMethod/CLAUDE.md): bộ gõ và `DauInputMethodCore`.
-- [`Apps/Dau/CLAUDE.md`](Apps/Dau/CLAUDE.md): giao diện (app chủ, trang web, canvas).
+- [`Apps/Dau/CLAUDE.md`](Apps/Dau/CLAUDE.md): giao diện của app chủ và luật chung của giao diện.
+- [`docs/canvas/CLAUDE.md`](docs/canvas/CLAUDE.md): canvas và trang web.
 - [`docs/internal/CodeConventions.md`](docs/internal/CodeConventions.md) (kể cả mục "Tên file", đọc trước khi đặt tên file mới) và [`docs/internal/CodeComments.md`](docs/internal/CodeComments.md): quy ước mã và comment.
 
 ## Lệnh thường dùng

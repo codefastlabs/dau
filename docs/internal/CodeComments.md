@@ -15,9 +15,9 @@ Trang này là luật cho agent và người góp mã khi viết hay sửa mã v
   - Comment dài hơn đoạn mã nó tả là dấu hiệu mã cần đặt tên hay tách lại, không phải dấu hiệu cần thêm comment.
 - **Comment tả mã đang có và vì sao, không kể lịch sử.** Phép thử: người lần đầu đọc file, không có lịch sử commit, có hiểu mã tốt hơn nhờ comment không.
   - Không viết bản trước làm gì ("used to", "as before", "old behaviour", "after the fix"); diễn biến ở commit message. Bản trước sai thế nào thì viết thành hệ quả ở hiện tại ("otherwise …").
-  - Không mang ngữ cảnh của phiên làm việc: ngày, tên lượt đo, mốc (M#, "step 2"), mã commit, đường dẫn `build/`, "canvas version N", ý kiến của người bảo trì. Số đo cần nguồn thì dẫn mục tài liệu và ghi phiên bản macOS hay app; ca thật minh hoạ thì giữ một ví dụ chữ.
+  - Không mang ngữ cảnh của phiên làm việc (tên lượt đo, "canvas version N", ý kiến của người bảo trì; ngày có năm, mốc, mã commit và đường dẫn `build/` thì script dưới đây chặn). Số đo cần nguồn thì dẫn mục tài liệu; ca thật minh hoạ thì giữ một ví dụ chữ.
   - Một lý do ghi một chỗ, ở kiểu hay hàm chủ của nó; nơi khác dẫn tên. Không chép tài liệu vào comment, không ghi "unit tested in …".
   - Không bao biện ("on purpose", "safe because"): ràng buộc thật viết thành câu khẳng định. Dẫn quyết định bằng số D/N; lựa chọn cấp mã chỉ giữ một câu về ràng buộc khiến cách khác không dùng được.
   - Nhãn giao diện trích bằng khoá tiếng Anh của String Catalog, như trong mã.
 - **Sửa mã thì viết lại comment theo hiện trạng.** Khi sửa một hàm hay một kiểu, đọc lại comment của nó và viết lại cho đúng mã sau khi sửa, không thêm câu vào cuối comment cũ. Comment dài thêm sau mỗi lần sửa là dấu hiệu cần tách hàm hay đặt một kiểu riêng.
-- **Kiểm trước khi commit.** `scripts/check-comments/check.sh` kiểm comment trong diff đang stage. Script chặn những lỗi kiểm được bằng máy: ngày có năm, mã commit, đường dẫn tới một lượt chạy trong `build/`, số mốc (M#) và cụm từ kể lịch sử. Script cảnh báo, kèm vị trí, những chỗ cần đọc lại: comment dài, câu comment trùng với câu đã có ở chỗ khác và diff có tỉ lệ comment cao.
+- **Kiểm trước khi commit.** Hook `pre-commit` chạy `scripts/check-comments/check.sh` trên diff đang stage: chặn ngày có năm, mã commit, đường dẫn `build/`, số mốc (M#) và cụm từ kể lịch sử; cảnh báo comment dài, câu trùng và tỉ lệ comment cao.

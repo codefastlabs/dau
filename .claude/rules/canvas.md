@@ -1,0 +1,1 @@
+../../docs/canvas/CLAUDE.md

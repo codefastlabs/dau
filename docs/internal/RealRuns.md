@@ -57,7 +57,7 @@ Bản thử (bundle đổi ID, app thử) phải tái hiện một hành vi đã
 
 ## Chẩn đoán
 
-Nêu hai, ba giả thuyết và mỗi giả thuyết dự đoán gì cho từng quan sát; bước tiếp là bước rẻ nhất loại được một giả thuyết, bắt đầu từ mã nguồn và tài liệu của app. Chạy lại một bước đã hỏng chỉ khi đã đổi thứ giúp phân biệt giả thuyết (bản sửa, log, điều kiện đối chứng). Lỗi chập chờn cần ít nhất ba lượt có đối chứng; không đổ cho người đang dùng máy.
+Nêu hai, ba giả thuyết và mỗi giả thuyết dự đoán gì cho từng quan sát; bước tiếp là bước rẻ nhất loại được một giả thuyết, bắt đầu từ mã nguồn và tài liệu của app. Chạy thẳng ô phân biệt được các giả thuyết, kèm đối chứng, thay vì cả ma trận. Chạy lại một bước đã hỏng chỉ khi đã đổi thứ giúp phân biệt giả thuyết (bản sửa, log, điều kiện đối chứng). Lỗi chập chờn cần ít nhất ba lượt có đối chứng; không đổ cho người đang dùng máy.
 
 ## Gốc trước, sửa sau
 

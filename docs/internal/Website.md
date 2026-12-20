@@ -122,4 +122,4 @@ Các mục xếp theo đường đi của người đọc: dùng Dấu thì gõ 
 
 ## Trang "Dấu khác các bộ gõ khác thế nào" (M10)
 
-Trang này mới có một artboard, [Đường đi của một phím](../canvas/ModelKeyFlow.png) (N3, N2), nằm ở nhóm "Trang M10" của canvas. Nội dung và nguồn nằm ở [`docs/internal/Roadmap.md`](Roadmap.md), mục M10. Artboard phải có trước khi viết mã ([`Apps/Dau/CLAUDE.md`](../../Apps/Dau/CLAUDE.md)).
+Trang này mới có một artboard, [Đường đi của một phím](../canvas/ModelKeyFlow.png) (N3, N2), nằm ở nhóm "Trang M10" của canvas. Nội dung và nguồn nằm ở [`docs/internal/Roadmap.md`](Roadmap.md), mục M10. Artboard phải có trước khi viết mã ([`docs/canvas/CLAUDE.md`](../canvas/CLAUDE.md)).

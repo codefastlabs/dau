@@ -10,7 +10,7 @@ paths:
 
 Trang này là luật cho agent và người góp mã khi viết hay sửa mã, script và cấu hình build, kể cả khi đặt tên cho một file mới. Các quy ước áp cho mọi việc (giấy phép, OpenKey, ngôn ngữ của mã, bí mật) nằm ở [`CLAUDE.md`](../../CLAUDE.md) gốc, mục "Quy ước mã nguồn". Cách viết comment ở [`CodeComments.md`](CodeComments.md).
 
-- Swift 6, strict concurrency. Engine không import Foundation hay AppKit ([`Packages/DauEngine/CLAUDE.md`](../../Packages/DauEngine/CLAUDE.md)).
+- Swift 6, strict concurrency.
 - Dự án Xcode sinh từ `project.yml` bằng XcodeGen; không commit tay thay đổi trong `.xcodeproj`.
 - **API của Apple trước, vá vòng sau.** Trước mọi app thử hay lần chạy thật, đọc tài liệu Apple và HIG rồi ghi lại API mà Apple thiết kế cho việc đó. Trang tài liệu của Apple dựng bằng JavaScript, nên đọc bản JSON ở `https://developer.apple.com/tutorials/data/documentation/<framework>/<symbol>.json`. Phiên bản hệ điều hành hỗ trợ API đọc ở `.swiftinterface` và header dưới `xcrun --show-sdk-path`. Chỉ vá vòng (duyệt cây view, thử lại có hẹn giờ, số cố định bù bố cục) khi tài liệu cho thấy không có API, và ghi kèm lý do.
 - **Mã và test theo cấu trúc của Apple** (`swift package init`, mẫu file của Xcode). Test viết bằng Swift Testing. Test mang tên thứ được kiểm cộng đuôi "Tests": test Swift ở `Tests/<Target>Tests/<Kiểu>Tests.swift`, test script ở `scripts/tests/<thứ được kiểm>-tests.sh`.
