@@ -9,8 +9,9 @@
 # Cases: macOS changes seen in real apps (Compatibility.md 6.1 and the "Coffee" of the source-switch
 # regression case), capitalization at each kind of sentence start; wrong outputs the regression
 # suite has read back from Dấu, which must stay wrong; a mix of both; equal texts; a change in white
-# space; a wrong call. The Vietnamese cases need macOS's Vietnamese spelling dictionary and are
-# skipped, with a note, where it is missing.
+# space; a wrong call. The Vietnamese cases need macOS's Vietnamese spelling dictionary, and the
+# "coffee" case a machine that marks the word and guesses "Coffee"; each is skipped, with a note,
+# where the machine lacks it.
 #
 # Exit status: 0 every case passed; 1 at least one failed; 2 the tool did not build.
 set -uo pipefail
@@ -32,10 +33,13 @@ system "sau dấu chấm" "Vui lắm. chúc mừng" "Vui lắm. Chúc mừng"
 system "sau xuống dòng" $'Hôm nay vui lắm\nchúc mừng' $'Hôm nay vui lắm\nChúc mừng'
 not_system "viết hoa giữa câu" "Hôm nay trời đẹp quá" "Hôm nay Trời đẹp quá"
 
-if (( ${LANGS[(Ie)en]} )); then
+# macOS changes "coffee" in a Vietnamese sentence only where it marks the word and guesses
+# "Coffee" first; that depends on the machine's spelling languages and their order.
+COFFEE=$($SC --misspelled "Tôi thích coffee và bánh mì" | grep $'^coffee\t')
+if [[ $COFFEE == *:Coffee* ]]; then
   system "coffee thành Coffee giữa câu tiếng Việt" "Tôi thích coffee và bánh mì" "Tôi thích Coffee và bánh mì"
 else
-  log_detail "bỏ qua ca tiếng Anh: máy không có từ điển chính tả en"
+  log_detail "bỏ qua ca coffee: máy này không đánh dấu coffee rồi gợi ý Coffee (${COFFEE:-không đánh dấu})"
 fi
 if (( ${LANGS[(Ie)vi]} )); then
   system "đi thành dì" "Hôm nay mình đi chơi" "Hôm nay mình dì chơi"

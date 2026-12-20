@@ -5,6 +5,9 @@
 //
 // Usage: system-correction EXPECT GOT
 //        system-correction --languages     prints the spelling languages it checks, one a line
+//        system-correction --misspelled TEXT
+//                                          prints each word macOS marks in TEXT and its first
+//                                          guess in each language, one word a line
 //
 // Both texts are cut into words at white space; the white space between them must be the same.
 // A word that differs is a system change when, in EXPECT:
@@ -89,6 +92,25 @@ let args = CommandLine.arguments
 if args.count == 2, args[1] == "--languages" {
     addLanguages(checker.userPreferredLanguages + ["vi", "en"])
     languages.forEach { print($0) }
+    exit(0)
+}
+if args.count == 3, args[1] == "--misspelled" {
+    let text = args[2]
+    let tag = NSSpellChecker.uniqueSpellDocumentTag()
+    var orthography: NSOrthography?
+    var count = 0
+    let marked = checker.check(
+        text, range: NSRange(location: 0, length: (text as NSString).length),
+        types: NSTextCheckingResult.CheckingType.spelling.rawValue, options: nil,
+        inSpellDocumentWithTag: tag, orthography: &orthography, wordCount: &count)
+    addLanguages([orthography?.dominantLanguage].compactMap { $0 } + checker.userPreferredLanguages + ["vi", "en"])
+    for result in marked {
+        let guesses = languages.compactMap { language in
+            checker.guesses(forWordRange: result.range, in: text, language: language,
+                            inSpellDocumentWithTag: tag)?.first.map { "\(language):\($0)" }
+        }
+        print("\((text as NSString).substring(with: result.range))\t\(guesses.joined(separator: " "))")
+    }
     exit(0)
 }
 guard args.count == 3 else {
