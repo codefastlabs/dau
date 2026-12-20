@@ -325,7 +325,8 @@ else
     warn "chưa có node" "Chưa có node: không build được site/ (chỉ cần khi sửa trang web)." \
       "Cài Node $want_node.x (nvm hoặc fnm)" "Cài Node $want_node.x (ví dụ bằng nvm hoặc fnm)."
   fi
-  pnpm_v=$(pnpm --version 2>/dev/null)
+  # Inside site/: pnpm switches to the version "packageManager" pins, so that is the one builds use.
+  pnpm_v=$(cd $root/site && pnpm --version 2>/dev/null)
   if [[ -z $want_pnpm ]]; then
     warn "site/package.json không ghim pnpm" \
       "site/package.json không ghi packageManager dạng pnpm@X.Y.Z: không biết cần pnpm nào." \
