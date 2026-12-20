@@ -1,7 +1,7 @@
 import AppKit
 
 /// Tells the modifier changes a client sends again from those of the keyboard, and when a ⌘
-/// shortcut the input method saw has reached the app (D11 "Sau phím tắt";
+/// shortcut the input method saw has reached the app (D11 "Bản sao phím bổ trợ";
 /// `docs/internal/research/ChromeShortcutOrder.md` sections 1.3 and 4).
 ///
 /// A copy repeats the key and modifiers of a keyboard change not copied yet. Before the client
@@ -29,8 +29,9 @@ public struct ModifierCopies: Equatable {
     public static let shortcutWait: TimeInterval = 1.5
     /// A keyboard change older than this is taken to have lost its copy.
     static let copyAge: TimeInterval = 3
-    /// The age from which a change against the keyboard's state shows that the client sends
-    /// copies: the keyboard state lags synthetic keys sent tens of milliseconds apart.
+    /// How long after the keyboard's last change a change against the keyboard's state shows
+    /// that the client sends copies: the keyboard state lags synthetic keys sent a few
+    /// milliseconds apart.
     static let provingAge: TimeInterval = 0.15
     static let tracked: NSEvent.ModifierFlags = [.command, .shift, .option, .control]
     static let commandKeys: Set<UInt16> = [0x36, 0x37]
@@ -40,6 +41,7 @@ public struct ModifierCopies: Equatable {
     /// Keyboard changes whose copy has not come, oldest first.
     private var notCopied: [KeyboardChange] = []
     private var nextNumber: UInt64 = 0
+    private var lastKeyboardTime: TimeInterval = -.infinity
     /// Changes numbered from here came after the shortcut key waited for.
     private var waitFrom: UInt64?
     /// The client has sent a copy.
@@ -98,24 +100,24 @@ public struct ModifierCopies: Equatable {
     }
 
     /// Index in `notCopied` of the keyboard change this change copies, nil for a keyboard change.
-    /// A copy that leaves the modifiers as they are repeats the latest change of its key. A copy
-    /// that changes them disagrees with what the keyboard holds; before the client has sent a
-    /// copy, its original must also be old enough that the keyboard state cannot be lagging.
+    /// A copy that changes the modifiers disagrees with what the keyboard holds. Before the client
+    /// has sent a copy, a copy must be one no keyboard sends: one that leaves the modifiers as
+    /// they are repeats the keyboard's latest change (releasing one ⇧ while the other is held
+    /// repeats an earlier one), and one that changes them comes long enough after the keyboard's
+    /// latest change that the keyboard state cannot be lagging.
     private func copiedIndex(flags: NSEvent.ModifierFlags, keyCode: UInt16, held: NSEvent.ModifierFlags,
                              at time: TimeInterval) -> Int? {
         guard let index = notCopied.firstIndex(where: { $0.keyCode == keyCode && $0.flags == flags }) else {
             return nil
         }
-        if flags == keyboard {
-            let latest = notCopied.lastIndex { $0.keyCode == keyCode }
-            return sendsCopies || latest == index ? index : nil
-        }
-        guard flags != held else { return nil }
-        return sendsCopies || time - notCopied[index].time >= Self.provingAge ? index : nil
+        if sendsCopies { return flags == keyboard || flags != held ? index : nil }
+        if flags == keyboard { return notCopied[index].number &+ 1 == nextNumber ? index : nil }
+        return flags != held && time - lastKeyboardTime >= Self.provingAge ? index : nil
     }
 
     private mutating func noteKeyboardChange(_ flags: NSEvent.ModifierFlags, keyCode: UInt16, at time: TimeInterval) {
         keyboard = flags
+        lastKeyboardTime = time
         notCopied.append(KeyboardChange(number: nextNumber, keyCode: keyCode, flags: flags, time: time))
         nextNumber &+= 1
     }

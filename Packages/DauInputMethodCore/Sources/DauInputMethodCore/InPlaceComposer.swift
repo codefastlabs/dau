@@ -626,9 +626,10 @@ public struct InPlaceComposer {
         return handle(.ignore, time: time, engine: &engine, client: client)
     }
 
-    /// D11 "Sau phím tắt": the characters typed after a ⌘ shortcut while the app had not yet run
-    /// it (`ModifierCopies`), typed in one insertion at the caret, which the app places after the
-    /// shortcut's command. The caret stays unfollowed, as after the shortcut.
+    /// Types the characters held after a ⌘ shortcut the app had not run yet (`ModifierCopies`) in
+    /// one insertion at the caret, which the app places after the shortcut's command (D11 "Bản sao
+    /// phím bổ trợ"). They start a new word without the D20 read, as the app still answers with its
+    /// state before the shortcut. The caret stays unfollowed, as after the shortcut.
     public mutating func typeHeld(_ keys: [Unicode.Scalar], engine: inout VietEngine,
                                   client: some InPlaceClient) -> Outcome {
         if commitPending { reset(engine: &engine) }

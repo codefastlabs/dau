@@ -54,7 +54,7 @@ final class DauInputController: IMKInputController {
     private var lastSourceID: String?
     private var unseenShortcut = UnseenShortcut()
     private var modifierCopies = ModifierCopies()
-    /// D11 "Sau phím tắt": characters typed after a ⌘ shortcut key, held until the client sends
+    /// D11 "Bản sao phím bổ trợ": characters typed after a ⌘ shortcut key, held until the client sends
     /// again the ⌘ release after it (`ModifierCopies`); nil when nothing is held.
     private var heldKeys: [Unicode.Scalar]?
     /// Tells the latest hold from older ones whose wait is still running.

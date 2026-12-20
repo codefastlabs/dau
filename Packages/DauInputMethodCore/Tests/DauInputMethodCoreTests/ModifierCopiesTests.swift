@@ -2,9 +2,10 @@ import AppKit
 @testable import DauInputMethodCore
 import Testing
 
-/// The sequences are those of the Debug logs of `regression.sh` in Chrome 159 and TextEdit
+/// The Chrome sequences are those of the Debug logs of `regression.sh` in Chrome 159
 /// (`docs/internal/research/ChromeShortcutOrder.md` section 1.3): each step is the key, the
 /// event's modifiers, what the keyboard held as the input method handled it, and the time in ms.
+/// The logs give the keyboard's ⌘ only; its ⇧ is inferred the same way.
 @Suite("ModifierCopies: modifier changes a client sends again, and the copy after a ⌘ shortcut (D11)")
 struct ModifierCopiesTests {
     private static let command: UInt16 = 0x37
@@ -111,6 +112,25 @@ struct ModifierCopiesTests {
                            (Self.shift, .command, [], 1023.8), (Self.command, [], [], 1024.6),
                            (Self.command, .command, [], 1031.0), (Self.command, [], .command, 1038.0)])
             == Array(repeating: .keyboard, count: 8))
+        #expect(!c.copies.sendsCopies)
+    }
+
+    @Test("releasing one ⇧ while the other is held is the keyboard's")
+    func overlappingShiftRelease() {
+        let c = Client()
+        #expect(c.changes([(Self.shift, .shift, .shift, 0), (Self.rightShift, .shift, .shift, 50),
+                           (Self.shift, .shift, .shift, 100), (Self.rightShift, [], [], 150)])
+            == Array(repeating: .keyboard, count: 4))
+        #expect(!c.copies.sendsCopies)
+    }
+
+    @Test("TextEdit at 10 ms: a lagging ⇧ long after an earlier capital is the keyboard's")
+    func laggingLongAfterEarlierChange() {
+        let c = Client()
+        #expect(c.changes([(Self.shift, .shift, .shift, 0), (Self.shift, [], [], 20),
+                           (Self.command, .command, .command, 200), (Self.command, [], [], 220),
+                           (Self.shift, .shift, [], 225)])
+            == Array(repeating: .keyboard, count: 5))
         #expect(!c.copies.sendsCopies)
     }
 

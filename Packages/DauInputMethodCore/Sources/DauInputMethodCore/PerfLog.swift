@@ -79,7 +79,7 @@ public struct PerfLog {
         /// never typed after the word it held; that word ended there and the key began the next
         /// one, in one replacement (`InPlaceComposer.endWordAtUnseenBoundary`).
         case unseenWordEnd = "unseen_word_end"
-        /// D11 "Sau phím tắt": a character held until the app runs a ⌘ shortcut
+        /// D11 "Bản sao phím bổ trợ": a character held until the app runs a ⌘ shortcut
         /// (`ModifierCopies`); nothing is sent.
         case held
         /// The held characters, typed in one insertion at the caret

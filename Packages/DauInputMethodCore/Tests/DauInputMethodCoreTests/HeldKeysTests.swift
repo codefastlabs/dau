@@ -3,7 +3,7 @@ import DauEngine
 @testable import DauInputMethodCore
 import Testing
 
-/// D11 "Sau phím tắt": the characters typed after a ⌘ shortcut key, held until the app ran it
+/// D11 "Bản sao phím bổ trợ": the characters typed after a ⌘ shortcut key, held until the app ran it
 /// (`ModifierCopies`), then typed in one insertion at the caret (`InPlaceComposer.typeHeld`).
 @Suite("InPlaceComposer: characters held until the app runs a ⌘ shortcut (D11)")
 struct HeldKeysTests {
