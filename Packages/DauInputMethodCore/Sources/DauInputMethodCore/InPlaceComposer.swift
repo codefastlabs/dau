@@ -95,6 +95,12 @@ public struct InPlaceComposer {
     /// other edit since (`keysTypedSinceAnswer`); `keyTypedSinceAnswer`: the same when this key began.
     private var typedSinceAnswer: [UInt16] = []
     private var keyTypedSinceAnswer: [UInt16] = []
+    /// The last keys of the current word, each typed at the caret right after the one before
+    /// (`UnseenWordEnd`); `keyKeysAtCaret`: the same when this key began.
+    private var keysAtCaret: [UnseenWordEnd.KeyAtCaret] = []
+    private var keyKeysAtCaret: [UnseenWordEnd.KeyAtCaret] = []
+    /// The word after an unseen word end that this key's replacement began (`UnseenWordEnd`).
+    private var keyWordAfterUnseenEnd: UnseenWordEnd?
     /// The answer of this key's D11 locked-word check, reused by its replacement (N3).
     private var lockedCheckSelection: NSRange?
     /// Set for the current key's first `selectedRange` (`askSelection`): a key the app may
@@ -594,6 +600,9 @@ public struct InPlaceComposer {
         keyAnswer = nil
         keyProbe = nil
         keyTypedSinceAnswer = typedSinceAnswer
+        keyKeysAtCaret = keysAtCaret
+        keysAtCaret = []
+        keyWordAfterUnseenEnd = nil
         lockedCheckSelection = nil
         tracker.lateness.keyInBurst = !settled
         armBackspaceWait(sinceLast: sinceLast)
@@ -851,6 +860,7 @@ public struct InPlaceComposer {
         let ending: VietEngine? = tracked && VietEngine.endsWord(scalar) ? engine : nil
         let passThroughBefore = tracked ? nil : passThroughWord
         passThroughWord = nil
+        let engineAtKey = engine
         let action = engine.handle(scalar)
         switch action {
         case .passThrough:
@@ -862,13 +872,21 @@ public struct InPlaceComposer {
             } else {
                 result = Outcome(consumed: typeCharacter(scalar, client: client))
                 tracker.typedAtCaret(String(Character(scalar)))
+                noteKeyAtCaret(scalar, typed: String(Character(scalar)), engineAtKey: engineAtKey, engine: engine)
             }
         case .replace(0, let insert) where selection == nil:
             result = probeFieldEarly(adding: insert, word: wordBefore, engine: engine, client: client)
                 ?? replace(deleteCount: 0, insert: insert, selection: nil, client: client)
         case .replace(let deleteCount, let insert):
             result = replace(deleteCount: deleteCount, insert: insert, selection: selection, client: client,
-                             word: wordBefore)
+                             word: wordBefore, keyOnWord: tracked ? (engineAtKey, scalar) : nil)
+            if let unseenEnd = keyWordAfterUnseenEnd {
+                beginWordAfterUnseenEnd(unseenEnd, key: scalar, result: result, engine: &engine)
+                return result
+            }
+            if result.kind == .insert {
+                noteKeyAtCaret(scalar, typed: insert.description, engineAtKey: engineAtKey, engine: engine)
+            }
             if result.kind == .mismatch, !readUnavailable, let seen = result.attempt?.selection,
                settled || answerShowsKeysTypedSinceAnswer(seen, client: client),
                let resynced = resync(scalar, at: seen, attempt: result.attempt, engine: &engine, client: client) {
@@ -1023,6 +1041,57 @@ public struct InPlaceComposer {
         undidMarkLetters = nil
     }
 
+    // MARK: - D4 "Ranh giới từ không tới bộ gõ"
+
+    /// The key put `typed` at the caret without a range and its word goes on: an unseen word
+    /// end may follow it (`UnseenWordEnd`).
+    private mutating func noteKeyAtCaret(_ scalar: Unicode.Scalar, typed: String, engineAtKey: VietEngine,
+                                         engine: VietEngine) {
+        guard engine.isComposing else { return }
+        var keys = keyKeysAtCaret
+        keyKeysAtCaret = []  // not read past this point of the key; keeps the buffer unique
+        if keys.count >= UnseenWordEnd.keyLimit { keys.removeFirst(keys.count - UnseenWordEnd.keyLimit + 1) }
+        keys.append(UnseenWordEnd.KeyAtCaret(engineBefore: engineAtKey, key: scalar, typed: Array(typed.utf16)))
+        keysAtCaret = keys
+    }
+
+    /// The text read before `selection` shows an unseen word end in the word `keyOnWord` holds
+    /// (`UnseenWordEnd.find`): the caret is anchored at the app's answer and the split is sent
+    /// in one `insertText`. nil: no such word end.
+    private mutating func endWordAtUnseenBoundary(_ keyOnWord: (engine: VietEngine, key: Unicode.Scalar),
+                                                  selection: NSRange, read: [UInt16], attempt: Attempt,
+                                                  client: some InPlaceClient) -> Outcome? {
+        guard tracker.coordinates == .document, selection.length == 0, let followed = tracker.followed.caret,
+              let unseenEnd = UnseenWordEnd.find(read: read, caret: selection.location, followed: followed,
+                                                 word: keyOnWord.engine, key: keyOnWord.key,
+                                                 keysAtCaret: keyKeysAtCaret, typedSinceAnswer: keyTypedSinceAnswer),
+              ClientRange.isUsable(position: selection.location)
+        else { return nil }
+        tracker.anchor(at: selection.location)
+        keyWordAfterUnseenEnd = unseenEnd
+        var attempt = attempt
+        attempt.followedCaret = selection.location
+        return replaceAtFollowed(selection.location, deleteCount: unseenEnd.range.length, text: unseenEnd.text,
+                                 kind: .unseenWordEnd, attempt: attempt, client: client)
+    }
+
+    /// The engine goes on with the word after an unseen word end, the key applied; the word
+    /// state that belonged to the word before it is dropped.
+    private mutating func beginWordAfterUnseenEnd(_ unseenEnd: UnseenWordEnd, key: Unicode.Scalar, result: Outcome,
+                                                  engine: inout VietEngine) {
+        engine = unseenEnd.engine
+        checkedLockedWord = false
+        passThroughWord = nil
+        restoredDouble = nil
+        restoredWord = nil
+        produced = nil
+        if !engine.isComposing {
+            let wordBefore = unseenEnd.engineBeforeKey.shown
+            noteWordEnded(by: key, action: unseenEnd.action, result: result, word: wordBefore,
+                          tracked: !wordBefore.isEmpty, engineBefore: unseenEnd.engineBeforeKey)
+        }
+    }
+
     // MARK: - D20 "Từ hệ thống vừa sửa"
 
     /// The word left in the app when `key`, a word-ending character, ended `word` with
@@ -1122,6 +1191,14 @@ public struct InPlaceComposer {
         let shown = engine.shown
         if let read, tracker.rebuild(Array(read.utf16), at: selection, accept: { Self.word(in: $0) == shown }) != nil {
             return nil
+        }
+        if let read, let outcome = endWordAtUnseenBoundary(
+            (engine, scalar), selection: selection, read: Array(read.utf16),
+            attempt: Attempt(deleteCount: 0, selection: selection, predictedCaret: tracker.predictedCaret,
+                             followedCaret: tracker.followed.caret, insertedLength: 0),
+            client: client), let unseenEnd = keyWordAfterUnseenEnd {
+            beginWordAfterUnseenEnd(unseenEnd, key: scalar, result: outcome, engine: &engine)
+            return outcome
         }
         // In a burst the app may answer from an older text (D11 "Dựng lại khi lệch").
         guard settled || read.map(showsKeysTypedSinceAnswer) == true else { return nil }
@@ -1786,9 +1863,11 @@ public struct InPlaceComposer {
 
     /// Applies `.replace` with exactly one `insertText` (N3), asking `selectedRange` unless
     /// this key already did (`selection`). `word`: the engine's word before this key, when
-    /// the answer may be checked for a late app (`replaceIfLate`).
+    /// the answer may be checked for a late app (`replaceIfLate`); `keyOnWord`: the engine
+    /// before this key and the key, when the word may span an unseen word end.
     private mutating func replace(deleteCount: Int, insert: TextBuffer, selection known: NSRange?,
-                                  client: some InPlaceClient, word: [Unicode.Scalar]? = nil) -> Outcome {
+                                  client: some InPlaceClient, word: [Unicode.Scalar]? = nil,
+                                  keyOnWord: (engine: VietEngine, key: Unicode.Scalar)? = nil) -> Outcome {
         if deleteCount == 0 {
             insertAtCursor(insert, client: client)
             return Outcome(consumed: true, kind: .insert)
@@ -1808,7 +1887,7 @@ public struct InPlaceComposer {
         attempt.noteHistory(tracker.followed)
         #endif
         if let word, let late = replaceIfLate(deleteCount: deleteCount, text: text, selection: selection,
-                                              word: word, attempt: &attempt, client: client) {
+                                              word: word, keyOnWord: keyOnWord, attempt: &attempt, client: client) {
             return late
         }
         return replaceAtAnswer(selection, deleteCount: deleteCount, text: text, attempt: attempt, client: client)
@@ -1818,8 +1897,10 @@ public struct InPlaceComposer {
     /// answer (N3) may show the app has not applied the latest edits yet; the key then
     /// replaces at the followed caret, which the app reaches as it applies everything in
     /// order. The same read may show the client holds only the word before the caret
-    /// (`CursorTracker.heldTextShown`). nil: the answer stands.
+    /// (`CursorTracker.heldTextShown`), or a word end the input method never saw
+    /// (`UnseenWordEnd`). nil: the answer stands.
     private mutating func replaceIfLate(deleteCount: Int, text: String, selection: NSRange, word: [Unicode.Scalar],
+                                        keyOnWord: (engine: VietEngine, key: Unicode.Scalar)?,
                                         attempt: inout Attempt, client: some InPlaceClient) -> Outcome? {
         guard !readUnavailable, let followed = tracker.followed.caret, followed >= deleteCount,
               selection.length == 0, selection.location != NSNotFound, selection.location >= 0,
@@ -1866,6 +1947,10 @@ public struct InPlaceComposer {
         if provedLate {
             return replaceAtFollowed(followed, deleteCount: deleteCount, text: text, kind: .late,
                                      attempt: attempt, client: client)
+        }
+        if let keyOnWord, let unseenEnd = endWordAtUnseenBoundary(keyOnWord, selection: selection, read: units,
+                                                                 attempt: attempt, client: client) {
+            return unseenEnd
         }
         if let match = tracker.heldTextShown(units, at: selection, cacheForm: false) {
             tracker.useHeldText()

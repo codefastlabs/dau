@@ -153,6 +153,8 @@ Phím đến chưa tới `settleInterval` vẫn dựng lại từ khi câu trả
 
 Phép kiểm từ đã hết hợp lệ (`checkLockedWord`) coi chữ đọc được là khớp bộ đệm khi từ ở cuối chữ đó kết thúc bằng từ trong bộ đệm (`InPlaceComposer.endsWithWord`). Chữ cái đứng ngay trước từ trong bộ đệm khi đó thuộc từ khác, vì lần đọc của D20 đã cho phím bắt đầu từ mới sau chúng. Nếu phép kiểm dựng lại từ từ cả chữ đó, D4 không còn các phím để khôi phục từ mới khi kết thúc từ.
 
+Ranh giới từ không tới bộ gõ (D4; `UnseenWordEnd`) dùng chữ của hai lần đọc trên: lần đọc khi câu trả lời khác vị trí theo dõi (`replaceIfLate`, sau khi phép chứng minh app chậm không qua) và lần đọc của phép kiểm từ đã hết hợp lệ. Composer giữ các phím liền nhau gần nhất của từ đang gõ mà nó chèn tại con trỏ không kèm vùng thay, mỗi phím kèm engine ngay trước phím đó (`UnseenWordEnd.KeyAtCaret`). Ranh giới được nhận khi câu trả lời đi trước vị trí theo dõi đúng số đơn vị khoảng trắng hay xuống dòng mà chữ đọc được có, và trước các đơn vị đó là đúng chữ engine hiện lúc trước một phím trong danh sách. Sau các đơn vị đó phải là đúng các đơn vị của mọi phím từ phím ấy trở đi, và các đơn vị này phải nằm trong `typedSinceAnswer`, tức khoảng trắng tới sau câu trả lời gần nhất. Khi đó engine trước phím ấy kết thúc từ (`endWord`), một engine mới nhận lại các phím sau ranh giới rồi tới phím hiện tại, và một `insertText` thay từ đơn vị đầu tiên đổi tới vị trí app trả. Vị trí theo dõi neo lại ở câu trả lời trước lần thay (kind `unseen_word_end`).
+
 #### App trả lời chậm
 
 `CursorTracker` theo dõi vị trí con trỏ của Dấu qua các từ, để Dấu thay đúng chỗ khi app trả vị trí và chữ cũ (D11, ý "App trả lời chậm").
