@@ -243,6 +243,100 @@ struct FieldReplacementTests {
         #expect(s.composer.field.classification == .selectsThenTypes)
     }
 
+    /// The replacements `insertText` made with `text`.
+    private static func replacements(_ s: Session, of text: String) -> [NSRange] {
+        s.client.inserts.compactMap { if case .insert(text, let range?) = $0 { range } else { nil } }
+    }
+
+    @Test("\"windows\" first after activation: \"n\", the first letter after which the word would restore, replaces the \"i\" before it, so Return or Tab in a field that answers the replaced range leaves \"ưindows\" (D4, N3)",
+          arguments: endWordKeys)
+    func earlyProbeSelectsThenTypes(_ key: (keyCode: UInt16, characters: String)) {
+        var s = Session()
+        s.client.afterReplacement = [.range]
+        s.type("windows")
+        #expect(s.client.inserts.prefix(3) == [.insert("ư", nil), .insert("i", nil), .insert("in", NSRange(location: 1, length: 1))])
+        #expect(s.probes == [.selectionHeld])
+        #expect(s.composer.field.classification == .selectsThenTypes)
+        let inserts = s.client.inserts.count
+        s.key(KeyRouter.route(keyCode: key.keyCode, modifiers: [], characters: key.characters))
+        #expect(s.client.inserts.count == inserts)
+        #expect(s.last.consumed == false)
+        #expect(s.last.restoreSkipped)
+        #expect(!s.engine.isComposing)
+        #expect(s.client.text == "ưindows")
+        #expect(s.overCalls == 0)
+    }
+
+    @Test("\"windows\" first after activation in a field that answers the caret after the new text: Return, Tab or keypad Enter restores it (D4)",
+          arguments: endWordKeys)
+    func earlyProbeAppliesAtOnce(_ key: (keyCode: UInt16, characters: String)) {
+        var s = Session()
+        s.type("windows")
+        #expect(s.probes == [.applied])
+        #expect(s.client.text == "ưindows")
+        s.key(KeyRouter.route(keyCode: key.keyCode, modifiers: [], characters: key.characters))
+        #expect(!s.last.restoreSkipped)
+        #expect(s.client.text == "windows")
+        #expect(s.overCalls == 0)
+    }
+
+    @Test("a key that changes the word at the caret probes too: with consonant shortcuts (D21), \"w\" after \"f\" sends \"fư\" over \"f\"")
+    func earlyProbeOnTheChangingKey() {
+        var s = Session()
+        s.engine.options.advanced = .consonantShortcuts
+        s.client.afterReplacement = [.range]
+        s.type("fw")
+        #expect(s.client.inserts == [.insert("f", nil), .insert("fư", NSRange(location: 0, length: 1))])
+        #expect(s.composer.field.classification == .selectsThenTypes)
+        s.key(.endWord)
+        #expect(s.client.text == "fư")
+        #expect(s.last.restoreSkipped)
+        #expect(s.overCalls == 0)
+    }
+
+    @Test("a word that would end as shown asks nothing: every key goes in at the caret", arguments: ["wa", "wi", "tw"])
+    func noEarlyProbeWhenTheWordEndKeepsIt(_ word: String) {
+        var s = Session()
+        s.type(word)
+        #expect(s.client.inserts.allSatisfy { if case .insert(_, nil) = $0 { true } else { false } })
+        #expect(s.probes.isEmpty)
+        #expect(s.client.selections == 1)  // the D20 read at the first letter
+    }
+
+    @Test("the early probe happens once per activation, and again after a new activation")
+    func earlyProbeOncePerActivation() {
+        var s = Session()
+        s.client.afterReplacementOtherwise = .start
+        s.type("windows wing")
+        #expect(Self.replacements(s, of: "in").count == 1)
+        #expect(s.probes == [.other, .other])  // "n" of "windows", and its restore at the space
+        #expect(s.client.inserts.suffix(2) == [.insert("n", nil), .insert("g", nil)])
+        s.composer.activate()
+        s.type(" wing")
+        #expect(Self.replacements(s, of: "in").count == 2)
+        #expect(s.overCalls == 0)
+    }
+
+    @Test("a field that gives no position: the letter of the early probe goes in at the caret and the word goes on")
+    func earlyProbeWithoutPosition() {
+        var s = InPlaceSession()
+        s.doc.noAccess = true
+        s.type("windows")
+        #expect(s.doc.text == "ưindows")
+        #expect(s.engine.isComposing)
+        #expect(s.doc.calls.prefix(5) == [.selectedRange, .insert("ư", nil), .insert("i", nil), .selectedRange,
+                                          .insert("n", nil)])
+        #expect(s.overCalls == 0)
+    }
+
+    @Test("no early probe once the field is classified")
+    func noEarlyProbeWhenClassified() {
+        var s = Session()
+        s.type("Chaof windows")
+        #expect(s.probes == [.applied])
+        #expect(Self.replacements(s, of: "in").isEmpty)
+    }
+
     @Test("the replaced range that was already the answer before the replacement is no evidence")
     func rangeAnsweredBefore() {
         var field = FieldReplacement()
