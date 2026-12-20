@@ -2,7 +2,7 @@
 
 Trang này ghi Dấu gõ đúng hay sai trong từng ứng dụng đã gõ thử, ở điều kiện nào, các giới hạn còn lại và cách thử. Người dùng Dấu đọc mục "Hiện trạng" để biết ứng dụng mình dùng đã gõ thử chưa và kết quả ra sao. Người phát triển Dấu đọc các mục sau khi sửa lỗi gõ ở một ứng dụng, đo lại nó hay đổi nhãn "Đề xuất". Mỗi số đo ghi máy, ngày và phiên bản ứng dụng ngay cạnh nó. Ô nào chưa thử thì ghi "chưa đo". Trang này không phải lời hứa (N5 (Chỉ hứa điều đã kiểm chứng)); trang web chỉ dùng kết quả theo [`Website.md`](Website.md).
 
-## Hiện trạng (15/12/2026)
+## Hiện trạng (20/12/2026)
 
 Dấu đưa chữ vào ứng dụng theo hai cách. Cách mặc định là thay tại chỗ: Dấu thay chữ ngay trong ô gõ và không gạch chân. Cách thứ hai là gạch chân, dành cho ứng dụng mà thay tại chỗ còn sai. Người dùng bật gạch chân cho từng ứng dụng (D5 (Quy tắc theo ứng dụng)). Nhãn "Đề xuất" đánh dấu ứng dụng mà Dấu khuyên bật gạch chân, theo tiêu chí của D13 (Gạch chân là đường lui cuối cùng).
 
@@ -10,14 +10,14 @@ Bảng dưới đây tóm tắt kết quả của từng ứng dụng. "Đúng" 
 
 | Ứng dụng | Thay tại chỗ | Gạch chân | "Đề xuất" | Lần đo gần nhất | Lỗi và giới hạn còn lại |
 |---|---|---|---|---|---|
-| Safari | đúng, trừ một ca khi trang bận | đúng | không | 13/12/2026, máy M3 Max, Safari 27.2 | Mũi tên rồi thêm dấu khi trang bận (mục 5.1) |
-| Chrome | đúng, trừ hai ca chập chờn | đúng | không | 13/12/2026, máy M3 Max, Chrome 158.0.8127.109 | Ở 1 ms có lượt thay nhầm chữ; ⌘A rồi gõ đè khi trang bận (mục 5.2) |
+| Safari | đúng, trừ một ca khi trang bận | đúng | không | 20/12/2026 (ca ⌘A), máy M3 Max; 13/12/2026, máy M3 Max, Safari 27.2 | Mũi tên rồi thêm dấu khi trang bận (mục 5.1) |
+| Chrome | đúng ở nhịp người gõ, trừ ⌘A rồi gõ đè khi trang bận | đúng | không | 20/12/2026, máy M3 Max, Chrome 159.0.8154.112 | ⌘A rồi gõ đè khi trang bận; chỉ ở phím dồn: lượt thay nhầm chữ ở 1 ms, ⌘Z rồi gõ ở 10 ms (mục 5.2, đoạn "⌘A giữa từ và ⌘ không tới bộ gõ") |
 | Edge | đúng | đúng | không | 12/12/2026, máy M3 Max, Edge 158.0.4370.61 | không có (mục 5.2) |
 | Firefox | đúng | đúng | không | 12/12/2026, máy M3 Max, Firefox 162.0 | không có (mục 5.2) |
 | Brave | đúng | chưa đo | không | 15/12/2026, máy M3 Max, Brave 159.1.101.63 | không có (mục 5.2) |
 | Vivaldi | đúng | chưa đo | không | 15/12/2026, máy M3 Max, Vivaldi 8.3.4191.57 | không có (mục 5.2) |
 | Zen | đúng | chưa đo | không | 15/12/2026, máy M3 Max, Zen 1.26b | không có (mục 5.2) |
-| VS Code | đúng | đúng | không | 13/12/2026, máy M3 Max, VS Code 1.150.0 | Khi app bận chưa đo (mục 5.3) |
+| VS Code | đúng | đúng | không | 20/12/2026 (ca ⌘A), máy M3 Max; 13/12/2026, máy M3 Max, VS Code 1.150.0 | Khi app bận chưa đo (mục 5.3) |
 | Terminal tích hợp của VS Code (xterm.js) | sai | đúng | không (D43) | 03/12/2026, máy M1 Pro, VS Code 1.149.0 | Ô bỏ qua vùng thay (mục 6.8) |
 | xterm.js (trang thử trong Chrome) | sai | đúng | không | 03/12/2026, máy M1 Pro, Chrome 158, xterm.js 5.5.0 | Ô bỏ qua vùng thay (mục 6.8) |
 | Cursor | đúng | chưa đo | không | 12/12/2026, máy M3 Max | Hai ca hiếm ở cài đặt `off` (mục 5.4) |
@@ -28,8 +28,8 @@ Bảng dưới đây tóm tắt kết quả của từng ứng dụng. "Đúng" 
 | WebStorm, terminal | sai | đúng | không (D43) | 17/11/2026, WebStorm 2026.3 | Ô bỏ qua vùng thay (mục 6.8) |
 | Terminal | sai khi phím dồn dưới 30 ms | đúng ở 5–20 ms | **có** | 13/12/2026, máy M3 Max, Terminal 2.15 | ⌫ và các phím không phải ký tự không tới bộ gõ (mục 5.5, 6.5) |
 | Ghostty | sai | đúng, nhưng Return ngay sau từ bị nuốt | **có** | 02/12/2026, máy M3 Max (cách gửi phím cũ) | Ô bỏ qua vùng thay (mục 5.6, 6.8) |
-| Notes | đúng | chưa đo | không | 13/12/2026, máy M3 Max, Notes 4.13 | ⌘⇧Z của Notes không trả lại từ (mục 5.8); tự sửa chính tả của macOS (mục 6.1) |
-| TextEdit | đúng | chưa đo | không | 13/12/2026, máy M3 Max, TextEdit 1.21 | Tự sửa chính tả của macOS (mục 6.1) |
+| Notes | đúng | chưa đo | không | 20/12/2026 (ca ⌘A), máy M3 Max; 13/12/2026, máy M3 Max, Notes 4.13 | ⌘⇧Z của Notes không trả lại từ (mục 5.8); tự sửa chính tả của macOS (mục 6.1) |
+| TextEdit | đúng | chưa đo | không | 20/12/2026 (ca ⌘A), máy M3 Max; 13/12/2026, máy M3 Max, TextEdit 1.21 | Tự sửa chính tả của macOS (mục 6.1) |
 | Mail | đúng | chưa đo | không | 12/12/2026, máy M3 Max, Mail 16.0 | Tự sửa chính tả của macOS (mục 6.1) |
 | Telegram | đúng | chưa đo | không | 28/11/2026, máy M3 Max | không có (mục 5.8) |
 | Zalo | đúng | chưa đo | không | 06/12/2026, máy M3 Max, Zalo 26.11.20 | không có (mục 5.12) |
@@ -204,7 +204,7 @@ Số của từng lượt nằm ở nhật ký D42 ([`LogM6.md`](history/LogM6.m
 | TextEdit | đúng ở 80 ms; "Chucs mừng" 3/3 ở 30 ms và 3/3 ở 10 ms | đúng 7/7 |
 | Notes | đúng ở 80 ms; "Chucs mừng" 3/3 ở 30 ms và 3/3 ở 10 ms | đúng 7/7 |
 | Safari | đúng 7/7 | đúng 7/7 |
-| Chrome | đúng ở 80 và 30 ms; "húc mừng" 1/3 ở 10 ms (mục 5.2) | đúng 7/7; ở 10 ms chưa tái hiện sau 3 lượt, rồi sai lại 2/4 ngày 20/12 (đoạn "⌘A giữa từ và ⌘ không tới bộ gõ") |
+| Chrome | đúng ở 80 và 30 ms; "húc mừng" 1/3 ở 10 ms (mục 5.2) | đúng 7/7; ở 10 ms sai lại 2/4 ngày 20/12 trước `5562e13`, rồi đúng 3/3 ở mỗi bản `9faad69`, `4abeb93` và `d80f240` (đoạn "⌘A giữa từ và ⌘ không tới bộ gõ") |
 | VS Code, tệp | đúng 7/7 | đúng 7/7 |
 
 - Ở TextEdit và Notes, ⌘A là phím tắt của menu nên bộ gõ không thấy nó. Bộ đệm còn từ cuối của câu cũ, và trước `ba63c5e` Dấu chỉ dựng lại từ khi phím trước cách ít nhất 50 ms (D11, ý "Dựng lại khi lệch"). Telex của Apple ra đúng ở cả hai app, ở 30 và 10 ms.
@@ -613,6 +613,7 @@ Mục này là danh sách duy nhất các việc còn mở của trang. Lỗi c�
 Lỗi của Dấu trong M11:
 
 - Ở Safari khi trang bận, ca mũi tên rồi thêm dấu (`arrow-edit`) sai (mục 5.1).
+- Ở Chrome 10 ms, ⌘Z, ⌘⇧Z rồi gõ (`undo-redo`) sai ở mọi lượt đã đo từ `9faad69` (mục 5, đoạn "⌘A giữa từ và ⌘ không tới bộ gõ").
 - Ở Chrome 1 ms khi trang rảnh, bản Release có lượt thay nhầm chữ ở đầu câu (mục 5.2; [`ChromeStaleAnswerPastEditLimit.md`](research/ChromeStaleAnswerPastEditLimit.md) mục 17).
 - Ở Zed, Return ngay sau một từ khôi phục không tới bộ gõ. Ở Sublime Text, Tab ngay sau một từ khôi phục để nguyên chữ chưa khôi phục (mục 5.13).
 - Ở trình soạn thảo của Cursor, cài đặt `off`, còn thế hoà ở đầu văn bản và ca "đeeuf" (mục 5.4).
