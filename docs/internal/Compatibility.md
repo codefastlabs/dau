@@ -10,26 +10,26 @@ Bảng dưới đây tóm tắt kết quả của từng ứng dụng. "Đúng" 
 
 | Ứng dụng | Thay tại chỗ | Gạch chân | "Đề xuất" | Lần đo gần nhất | Lỗi và giới hạn còn lại |
 |---|---|---|---|---|---|
-| Safari | đúng, trừ một ca khi trang bận | đúng | không | 20/12/2026 (ca ⌘A), máy M3 Max; 13/12/2026, máy M3 Max, Safari 27.2 | Mũi tên rồi thêm dấu khi trang bận (mục 5.1) |
+| Safari | đúng, trừ một ca khi trang bận | đúng | không | 20/12/2026, máy M3 Max, Safari 27.3 | Mũi tên rồi thêm dấu khi trang bận (mục 5.1) |
 | Chrome | đúng ở nhịp người gõ, trừ ⌘A rồi gõ đè khi trang bận | đúng | không | 20/12/2026, máy M3 Max, Chrome 159.0.8154.112 | ⌘A rồi gõ đè khi trang bận; chỉ ở phím dồn: lượt thay nhầm chữ ở 1 ms, ⌘Z rồi gõ ở 10 ms (mục 5.2, đoạn "⌘A giữa từ và ⌘ không tới bộ gõ") |
 | Edge | đúng | đúng | không | 12/12/2026, máy M3 Max, Edge 158.0.4370.61 | không có (mục 5.2) |
 | Firefox | đúng | đúng | không | 12/12/2026, máy M3 Max, Firefox 162.0 | không có (mục 5.2) |
 | Brave | đúng | chưa đo | không | 15/12/2026, máy M3 Max, Brave 159.1.101.63 | không có (mục 5.2) |
 | Vivaldi | đúng | chưa đo | không | 15/12/2026, máy M3 Max, Vivaldi 8.3.4191.57 | không có (mục 5.2) |
 | Zen | đúng | chưa đo | không | 15/12/2026, máy M3 Max, Zen 1.26b | không có (mục 5.2) |
-| VS Code | đúng | đúng | không | 20/12/2026 (ca ⌘A), máy M3 Max; 13/12/2026, máy M3 Max, VS Code 1.150.0 | Khi app bận chưa đo (mục 5.3) |
+| VS Code | đúng | đúng | không | 20/12/2026, máy M3 Max, VS Code 1.151.1 | Khi app bận chưa đo (mục 5.3) |
 | Terminal tích hợp của VS Code (xterm.js) | sai | đúng | không (D43) | 03/12/2026, máy M1 Pro, VS Code 1.149.0 | Ô bỏ qua vùng thay (mục 6.8) |
 | xterm.js (trang thử trong Chrome) | sai | đúng | không | 03/12/2026, máy M1 Pro, Chrome 158, xterm.js 5.5.0 | Ô bỏ qua vùng thay (mục 6.8) |
 | Cursor | đúng | chưa đo | không | 12/12/2026, máy M3 Max | Hai ca hiếm ở cài đặt `off` (mục 5.4) |
-| Zed | đúng, trừ Return sau từ khôi phục | chưa đo | không | 13/12/2026, máy M3 Max | Return không tới bộ gõ (mục 5.13) |
+| Zed | đúng, trừ Return sau từ khôi phục | chưa đo | không | 20/12/2026, máy M3 Max, Zed 1.33.0 | Return không tới bộ gõ (mục 5.13) |
 | Sublime Text | đúng, trừ Tab sau từ khôi phục | không thêm dấu được cho từ đã chốt | không | 12/12/2026, máy M3 Max, Build 4215 | Tab sau từ khôi phục (mục 5.13) |
 | Xcode | đúng | chưa đo | không | 12/12/2026, máy M3 Max, Xcode 27.2 | không có (mục 5.11) |
-| WebStorm, trình soạn thảo | đúng | đúng | không | 13/12/2026, máy M3 Max, WebStorm 2026.3.1 | Từ khôi phục đầu tiên sau lúc kích hoạt có thể mất (mục 5.9); vệt vùng chọn một khung hình (mục 6.10) |
+| WebStorm, trình soạn thảo | đúng | đúng | không | 20/12/2026, máy M3 Max, WebStorm 2026.3.2 | Từ khôi phục đầu tiên sau lúc kích hoạt có thể mất (mục 5.9); vệt vùng chọn một khung hình (mục 6.10) |
 | WebStorm, terminal | sai | đúng | không (D43) | 17/11/2026, WebStorm 2026.3 | Ô bỏ qua vùng thay (mục 6.8) |
 | Terminal | sai khi phím dồn dưới 30 ms | đúng ở 5–20 ms | **có** | 13/12/2026, máy M3 Max, Terminal 2.15 | ⌫ và các phím không phải ký tự không tới bộ gõ (mục 5.5, 6.5) |
 | Ghostty | sai | đúng, nhưng Return ngay sau từ bị nuốt | **có** | 02/12/2026, máy M3 Max (cách gửi phím cũ) | Ô bỏ qua vùng thay (mục 5.6, 6.8) |
-| Notes | đúng | chưa đo | không | 20/12/2026 (ca ⌘A), máy M3 Max; 13/12/2026, máy M3 Max, Notes 4.13 | ⌘⇧Z của Notes không trả lại từ (mục 5.8); tự sửa chính tả của macOS (mục 6.1) |
-| TextEdit | đúng | chưa đo | không | 20/12/2026 (ca ⌘A), máy M3 Max; 13/12/2026, máy M3 Max, TextEdit 1.21 | Tự sửa chính tả của macOS (mục 6.1) |
+| Notes | đúng | chưa đo | không | 20/12/2026, máy M3 Max, Notes 4.13 | ⌘⇧Z của Notes không trả lại từ (mục 5.8); tự sửa chính tả của macOS (mục 6.1) |
+| TextEdit | đúng | chưa đo | không | 20/12/2026, máy M3 Max, TextEdit 1.21 | Tự sửa chính tả của macOS (mục 6.1) |
 | Mail | đúng | chưa đo | không | 12/12/2026, máy M3 Max, Mail 16.0 | Tự sửa chính tả của macOS (mục 6.1) |
 | Telegram | đúng | chưa đo | không | 28/11/2026, máy M3 Max | không có (mục 5.8) |
 | Zalo | đúng | chưa đo | không | 06/12/2026, máy M3 Max, Zalo 26.11.20 | không có (mục 5.12) |
@@ -37,7 +37,7 @@ Bảng dưới đây tóm tắt kết quả của từng ứng dụng. "Đúng" 
 | Messenger (`messenger.com`, Chrome, Safari) | đúng | chưa đo | không | 06/12/2026, máy M3 Max, Chrome 158, Safari 27.2 | không có (mục 5.12) |
 | Discord | đúng | chưa đo | không | 06/12/2026, máy M3 Max, Discord 0.0.425 | không có (mục 5.12) |
 | Antigravity | đúng | chưa đo | không | 23/11/2026, máy M3 Max, Antigravity 2.33.0 | không có (mục 5.11) |
-| Obsidian | đúng | chưa đo | không | 13/12/2026, máy M3 Max | không có (mục 5.11) |
+| Obsidian | đúng | chưa đo | không | 20/12/2026, máy M3 Max, Obsidian 1.15.1 | không có (mục 5.11) |
 | Notion | đúng | chưa đo | không | 26/11/2026, máy M1 Pro, Notion 7.43.2 | không có (mục 5.11) |
 | Word trên web (Chrome) | đúng | mất ký tự đầu khi tài liệu trống vừa bị chọn hết | không | 26/11/2026, máy M1 Pro, Chrome 157.0.8103.79 | không có (mục 5.10) |
 | Google Docs (Chrome, Safari) | sai | chữ gõ liền đúng, nhưng không thêm dấu cho từ đã chốt | không | 26/11/2026, máy M1 Pro, Chrome 157.0.8103.79, Safari 27.2 | Giới hạn đã biết: trang chỉ đưa bộ gõ một ký tự (mục 5.10) |
@@ -190,6 +190,8 @@ Số µs là `selectedRange` p50 / p99 ở 30 ms, với phím có thay chữ, tr
 Ở các nhịp nhanh hơn, Dấu cũng đúng mọi ô dưới tải. Ngày 13/12/2026, bản Debug của `9c3553a` đúng 14/14 ô ở mỗi nhịp 20, 10, 5, 2 và 1 ms. Cùng ngày, bản Debug bật log chẩn đoán đúng mọi ô ở 30–1 ms, gồm 36 ô trong pha tải (nhật ký [`LogM11.md`](history/LogM11.md) ngày 13/12). Riêng ở 1 ms, Telex của Apple trong Safari dưới tải ra chữ khác chữ của chính nó lúc rảnh: dấu phẩy sau "không" dời xuống cuối câu. Theo D42 (Ngưỡng hiệu năng), lượt 1 ms đó vì vậy không hợp lệ, và kết quả dưới tải của Dấu chỉ có đối chứng hợp lệ ở 30–2 ms. Mọi số đo dưới tải ở các nhịp này là của bản Debug, vì `heavy.sh` cần số đo theo phím, nên chưa có số đo dưới tải của bản Release. Câu của bài không có ⌫ hay phím di chuyển, nên không phím nào phải chờ.
 
 Số của từng lượt nằm ở nhật ký D42 ([`LogM6.md`](history/LogM6.md), [`LogM7.md`](history/LogM7.md), [`LogOutsideMilestones.md`](history/LogOutsideMilestones.md)). Các lượt trên máy M1 Pro ngày 01/12 và 02/12/2026 nằm ở [`CompatibilityFixed.md`](history/CompatibilityFixed.md) mục "Tải nặng (đoạn cũ của mục Hiện trạng)". Số của bản đang cho tải nằm ở `site/src/data/measurements.json`.
+
+**Bộ hồi quy ngày 20/12/2026.** `regression.sh --all` chạy trên máy M3 Max, macOS 27.3, với bản Debug của `5518cb9` bật log từng phím (`DauPerfLog`), chế độ Telex, nhịp 80 ± 30 ms, một lượt mỗi ô: 16 ca trên TextEdit 1.21, Safari 27.3, Chrome 159.0.8154.112, trang thử TipTap trong Chrome, VS Code 1.151.1, WebStorm 2026.3.2, Zed 1.33.0, Notes 4.13 và Obsidian 1.15.1. Kết quả: 124 ô đạt, 1 ô sai, 19 ô bỏ qua theo cột app của ca. Ô sai là `undo-redo` ở Notes ("Hôm nay trời đ quá "), lỗi đã ghi ở mục 5.8. Hai ô `source-switch` ở TextEdit và Notes đạt kèm ghi chú macOS tự đổi "coffee" thành "Coffee" (mục 4.2). Lượt chạy mất 28 phút 4 giây.
 
 **Bộ hồi quy ngày 13/12/2026.** `regression.sh` (mục 4.2) chạy trên máy M3 Max, macOS 27.2.1, với bản Release của `5c52b8b`, chế độ Telex, nhịp 80 ± 30 ms và một lượt mỗi ô. Lượt này gồm 11 ca trên TextEdit, Safari, Chrome, trang thử TipTap trong Chrome, VS Code, WebStorm, Zed, Notes và Obsidian. Ca ⌘A rồi gõ đè đúng ở cả 9 app khi app rảnh. Mọi ô khác cũng đúng, trừ ba chỗ sau.
 
