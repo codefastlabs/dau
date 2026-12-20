@@ -8,7 +8,7 @@ M7 (Phát hành) và M8 (Website) đóng ngày 01/12/2026; tóm tắt ở [`Road
 
 ## Việc tiếp theo
 
-- M11: cơ chế Return ở Zed đã đọc từ mã nguồn (Zed xử lý Return bằng phím tắt trước khi tới bộ gõ); tiếp theo là đọc cơ chế Tab ở Sublime, rồi sửa và đo lại ([`Compatibility.md`](Compatibility.md) mục 5.13). Thứ tự các mốc sau M11 nằm ở [`Roadmap.md`](Roadmap.md) mục "Thứ tự các mốc còn lại".
+- M11: Zed xử lý Return và Tab bằng phím tắt trước khi tới bộ gõ, và Dấu nhận ra ranh giới đó qua chữ đọc được (D4, ý "Ranh giới từ không tới bộ gõ"); tiếp theo là đo ca `restore-return` trên Zed, rồi đọc cơ chế Tab ở Sublime và sửa ([`Compatibility.md`](Compatibility.md) mục 5.13). Thứ tự các mốc sau M11 nằm ở [`Roadmap.md`](Roadmap.md) mục "Thứ tự các mốc còn lại".
 - Lỗi ở nhịp người gõ (từ khoảng 50 ms giữa hai phím; người gõ tiếng Việt đã đo có p10 là 77 ms, [`Compatibility.md`](Compatibility.md) mục 4) đứng trước lỗi chỉ gặp ở 1 và 10 ms (việc mở 4, 5, 9, 10). Nhịp 1 và 10 ms là phép thử phím dồn, không phải tốc độ gõ thật của D13, nên lỗi ở đó không là lý do gắn nhãn gạch chân.
 - Trang web (ngoài mốc): trang theo canvas mới đã triển khai, cả `/` và `/en` ([`Website.md`](Website.md)).
 
@@ -16,7 +16,7 @@ M7 (Phát hành) và M8 (Website) đóng ngày 01/12/2026; tóm tắt ở [`Road
 
 API IMK giúp được từng việc: [`IMKCapabilities.md`](research/IMKCapabilities.md) mục 4.
 
-1. M11: Return ngay sau một từ khôi phục sai ở Zed (Return không tới bộ gõ) và Tab sau từ khôi phục sai ở Sublime; WebStorm đã sửa theo D4 ý "Ô chọn rồi gõ" ([`Compatibility.md`](Compatibility.md) mục 5.9, 5.13). Cursor còn ca "đeeuf" chưa rõ cơ chế (không gặp lại trong 10 lượt trên 3.32.10) và thế hoà ở đầu văn bản; ca vùng thay còn chọn đã sửa ([`MonacoInput.md`](research/MonacoInput.md) mục 6.7).
+1. M11: ở Zed, cách nhận ra ranh giới từ không tới bộ gõ chưa đo trên app thật, và khi mọi phím sau ranh giới được chèn nguyên rồi từ kết thúc bằng mũi tên, click hay phím tắt thì không có lần đọc nào, nên từ trước ranh giới giữ nguyên chữ đang hiện. Tab sau từ khôi phục sai ở Sublime; WebStorm đã sửa theo D4 ý "Ô chọn rồi gõ" ([`Compatibility.md`](Compatibility.md) mục 5.9, 5.13). Cursor còn ca "đeeuf" chưa rõ cơ chế (không gặp lại trong 10 lượt trên 3.32.10) và thế hoà ở đầu văn bản; ca vùng thay còn chọn đã sửa ([`MonacoInput.md`](research/MonacoInput.md) mục 6.7).
 2. M11: số ca khác theo lớp của bộ test ngoài cần dựng lại được từ repo ([`Roadmap.md`](Roadmap.md) mục M11).
 3. M11: Safari khi trang bận sai ca mũi tên rồi thêm dấu (`arrow-edit`, cả bản Release), vì sau nhiều phím di chuyển liền nhau Dấu không còn vị trí để chờ ([`Compatibility.md`](Compatibility.md) mục 5.1).
 4. M11: Chrome ở 1 ms có lượt thay nhầm chữ đầu câu khi câu trả lời cũ kéo dài quá 256 thao tác Dấu nhớ (bản Release sai 2/10). Chưa có lượt sai nào có log, nên giai đoạn 2 chưa chạy ([`ChromeStaleAnswerPastEditLimit.md`](research/ChromeStaleAnswerPastEditLimit.md) mục 17).

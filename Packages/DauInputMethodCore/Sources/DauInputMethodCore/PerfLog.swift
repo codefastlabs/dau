@@ -75,6 +75,10 @@ public struct PerfLog {
         /// As `afterShortcut`, where a late ⌘A typed over the start of the word: the whole word
         /// replaced what the app kept of it.
         case restoreStart = "restore_start"
+        /// D4 "Ranh giới từ không tới bộ gõ": the text read showed whitespace the input method
+        /// never typed after the word it held; that word ended there and the key began the next
+        /// one, in one replacement (`InPlaceComposer.endWordAtUnseenBoundary`).
+        case unseenWordEnd = "unseen_word_end"
     }
 
     /// Off unless set, in Debug builds too. Set in the global domain, which a shell can write
