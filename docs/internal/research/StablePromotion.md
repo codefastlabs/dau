@@ -73,7 +73,7 @@ Làm sau khi Q1–Q5 đã chốt.
 3. `promote-release.sh`: dùng `appcast_promote`, dựng `description`, đặt `pubDate` theo Q2, chặn K3.
 4. `publish.sh`: dòng `Overview.md` theo Q4, `measurements.json` theo Q3, kiểm mục mới nhất cho cả bản chính thức. Phần viết lại file tách thành hàm để test offline được.
 5. Trang: `site-data.ts` theo Q3, test cho bản chính thức.
-6. Tài liệu: D7 và `docs/internal/history/DecisionsLog.md`; `Releasing.md` (đường chính thức, sơ đồ vòng đời, ghi chú, kiểm trang, "Còn phải thấy chạy thật"); `WebsiteStack.md`; `docs/Overview.md`; comment đầu các script đã sửa.
+6. Tài liệu: D7; `Releasing.md` (đường chính thức, sơ đồ vòng đời, ghi chú, kiểm trang, "Còn phải thấy chạy thật"); `WebsiteStack.md`; `docs/Overview.md`; comment đầu các script đã sửa.
 7. Commit: script phát hành cùng D7 và `Releasing.md` một commit; trang cùng `WebsiteStack.md` một commit.
 
 ## 5. Kịch bản phải đúng sau khi sửa

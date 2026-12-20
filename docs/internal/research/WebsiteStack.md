@@ -9,7 +9,7 @@ Mỗi khẳng định ghi rõ nguồn của nó: **đo** (điều kiện ở m�
 **Kết luận.**
 
 - TanStack Start bản React dựng trang tải về thành HTML tĩnh. Trang thử đầy đủ có thẻ mô tả, favicon, màu đã sửa tương phản, nút tải nhận ra máy không phải Mac và chính sách CSP. Trang này đạt 100 ở cả bốn hạng mục Lighthouse, cả trên điện thoại lẫn máy tính (đo, mục 1).
-- Trang thật trong `site/` dựng theo tài liệu này ngày 24/11/2026 và cũng đạt 100 ở cả bốn hạng mục Lighthouse trên điện thoại, ở cả `/` lẫn `/en`. Số đo ở nhật ký [`docs/internal/history/LogM8.md`](../history/LogM8.md).
+- Trang thật trong `site/` dựng theo tài liệu này ngày 24/11/2026 và cũng đạt 100 ở cả bốn hạng mục Lighthouse trên điện thoại, ở cả `/` lẫn `/en`. Lượt đo gần nhất (01/12/2026, máy M1 Pro, Chrome 158 headless, 3 lượt mỗi trang, `pnpm lighthouse`) đạt 100 ở cả chế độ sáng lẫn chế độ tối, LCP 0,91 s ở `/` và 0,97 s ở `/en`, CLS 0.
 - Phần JS tối thiểu của một trang React hydrate là phần chạy của React (66,6 KB gzip) cộng router của TanStack (30,2 KB gzip). Tuỳ chọn cấu hình của router và Vite không giảm được phần này (đo).
 - Trang hydrate cả trang theo mặc định, không dùng Deferred Hydration (`Hydrate`). `Hydrate` chỉ bớt 6,1 KB JS khi hiệu năng đã là 100. API này còn thử nghiệm và có lỗi mở làm mất HTML dựng sẵn (mục 1).
 - `site/dist/` phải nằm trong `.gitignore`. Tailwind tự dò nguồn và chỉ bỏ qua những gì git bỏ qua (mục 4).
@@ -28,7 +28,7 @@ Mỗi khẳng định ghi rõ nguồn của nó: **đo** (điều kiện ở m�
 | 7 | Rủi ro | Ghim phiên bản chính xác, gộp cập nhật hằng tuần, tự kiểm đầu ra build và so appcast trên tên miền với `origin/main`. |
 | 8 | Repo, dữ liệu | Trang nằm trong repo của Dấu, ở `site/`. Mọi số và lời hứa trên trang đọc lúc build từ file dữ liệu trong repo. Ô chưa có nguồn giữ dạng `[…]`. |
 
-**Việc trong bảng điều khiển Vercel.** Toàn bộ nằm ở bước "Vercel" của [`docs/internal/Releasing.md`](../Releasing.md): Root Directory, Deployment Checks, Web Analytics và việc tạo GitHub Deployment. Lý do của từng việc nằm ở mục 3 và mục 5. Trang lên `dau.codefastlabs.com` ngày 28/11/2026; Web Analytics và GitHub Deployment bật cùng ngày ([`LogM7.md`](../history/LogM7.md), mục phát hành `v0.1.0-beta.1`). Deployment Checks chỉ có khi gói tài khoản có tính năng này (mục 3, "Cách bảo vệ").
+**Việc trong bảng điều khiển Vercel.** Toàn bộ nằm ở bước "Vercel" của [`docs/internal/Releasing.md`](../Releasing.md): Root Directory, Deployment Checks, Web Analytics và việc tạo GitHub Deployment. Lý do của từng việc nằm ở mục 3 và mục 5. Trang lên `dau.codefastlabs.com` ngày 28/11/2026; Web Analytics và GitHub Deployment bật cùng ngày. Deployment Checks chỉ có khi gói tài khoản có tính năng này (mục 3, "Cách bảo vệ").
 
 ## Điều kiện đo
 
@@ -40,7 +40,7 @@ Mọi số đo lấy trên máy M3 Max chạy macOS 27.2.1, ngày 24/11/2026.
 - **Lighthouse.** Một server tĩnh trên localhost phục vụ thư mục `dist/client` và nén brotli như một CDN. Lighthouse 13.6.0 chạy bằng CLI với Chrome 158 headless. Cấu hình mặc định giả lập điện thoại Android (mạng chậm, CPU chậm 4 lần); `--preset=desktop` giả lập máy tính với chuỗi User-Agent của Mac. Mỗi biến thể chạy 3 lần, bảng ghi trung vị. Cột "JS" là số byte JS tải về (brotli).
 - **CPU chậm 10 lần.** `benchmarkIndex` của máy là 3900, gần gấp đôi máy để bàn mạnh trong bảng của Lighthouse. Theo bảng đó, muốn giả lập điện thoại tầm trung từ máy này thì nhân CPU chậm khoảng 10 lần. Các biến thể chính chạy thêm một lượt với `--throttling.cpuSlowdownMultiplier=10`.
 - **Hành vi lúc chạy.** Một đoạn script chèn vào bản sao của HTML rồi mở bằng Chrome headless. Đoạn đó ghi các mục LCP, việc nút DOM của `<h1>` bị thay, lỗi console, vi phạm CSP, trạng thái nhận máy của nút tải và việc chữ còn đủ hay không.
-- **Lighthouse CI trên `ubuntu-latest`.** Đã chạy ngày 24/11/2026 (`docs/internal/history/LogM8.md`). Máy chạy của GitHub chậm hơn máy đo, nên ngưỡng ở mục 5 kèm cả ngưỡng LCP, TBT và CLS ngoài điểm số.
+- **Lighthouse CI trên `ubuntu-latest`.** Đã chạy ngày 24/11/2026 (workflow Site, commit `d46be93`). Máy chạy của GitHub chậm hơn máy đo, nên ngưỡng ở mục 5 kèm cả ngưỡng LCP, TBT và CLS ngoài điểm số.
 
 ## 1. JS và kết quả Lighthouse
 
@@ -147,7 +147,7 @@ Paraglide JS 3.2.2, dựng theo ví dụ `start-i18n-paraglide` của TanStack, 
 
 ## 3. Vercel với đầu ra tĩnh
 
-Phần cấu hình đọc từ tài liệu Vercel. Trên tên miền, ngày 28/11/2026: `/` và `/en` trả 200, `/en/` chuyển 308 về `/en`, đủ bốn header bảo mật và `check-site-appcast.sh` đạt ([`LogM7.md`](../history/LogM7.md), mục phát hành `v0.1.0-beta.1`). Content-Type của `.xml` và việc chuyển `/en.html` sang `/en` chưa kiểm trên tên miền.
+Phần cấu hình đọc từ tài liệu Vercel. Trên tên miền, ngày 28/11/2026: `/` và `/en` trả 200, `/en/` chuyển 308 về `/en`, đủ bốn header bảo mật và `check-site-appcast.sh` đạt. Content-Type của `.xml` và việc chuyển `/en.html` sang `/en` chưa kiểm trên tên miền.
 
 ### Cấu hình
 

@@ -55,8 +55,9 @@ Khi cần người bảo trì, agent hỏi một lần, nêu đúng việc cần
 
 ## Nguồn chuẩn
 
-- Mỗi sự kiện ghi ở một chỗ; nơi khác dẫn tới. Quyết định ở `Decisions.md`, nghiên cứu ở `docs/internal/research/`, số đo gõ theo app ở `docs/internal/Compatibility.md`, số đo khác ở nhật ký mốc (`docs/internal/history/LogM#.md`), trạng thái mốc ở `docs/Overview.md`, việc đang làm ở `Progress.md`, lý do và bằng chứng của một thay đổi ở commit message.
+- Mỗi sự kiện ghi ở một chỗ; nơi khác dẫn tới. Quyết định ở `Decisions.md`, nghiên cứu ở `docs/internal/research/`, số đo gõ theo app ở `docs/internal/Compatibility.md`, số đo khác cạnh câu mà nó làm chứng (tài liệu nghiên cứu hay tài liệu tra cứu của vùng đó), trạng thái mốc ở `docs/Overview.md`, việc đang làm ở `Progress.md`, lý do và bằng chứng của một thay đổi ở commit message.
 - Đổi quyết định: sửa `Decisions.md` trước, trong cùng commit với thay đổi.
+- **Tài liệu chỉ ghi hiện trạng, ghi đè được.** Điều đổi thì sửa thẳng chỗ cũ, số đo mới thay số đo cũ, điều hết đúng thì xoá. Không có file chỉ thêm, không chép bản cũ sang file lưu; lịch sử là `git log` và commit message.
 - **Thêm luật cho agent.** Agent làm sai thì người bảo trì sửa trong chat. Luật mới chỉ thêm khi cùng một lỗi lặp lại ít nhất ba lần, và ưu tiên dạng script, test hay hook kiểm được hơn câu chữ. Luật chữ phải kiểm được trên một việc cụ thể; điều chỉ là đức tính ("cẩn thận", "đủ ý") không thành luật. Auto memory chỉ giữ điều riêng của một máy.
 
 ## Quy ước mã nguồn
@@ -75,7 +76,7 @@ Luật viết ở [`docs/CLAUDE.md`](docs/CLAUDE.md). Hai luật áp cho mọi t
 
 ## Commit
 
-- Một việc đã kiểm chứng là một commit; `Progress.md` và nhật ký mốc sửa cùng commit với việc chúng ghi.
+- Một việc đã kiểm chứng là một commit; `Progress.md` và tài liệu ghi số đo sửa cùng commit với việc chúng ghi.
 - Conventional Commits; thân không quá 6 dòng: vì sao đổi, rồi một dòng bằng chứng (lệnh và kết quả). Hook `.githooks/commit-msg` kiểm dạng.
 - Sửa commit chưa push thì gộp vào nó (`git commit --fixup` + `git rebase --autosquash`), trừ commit đã ghi ở cột `fix` của `scripts/check-mutants/*.tsv`. Không viết lại `main` đã push.
 - Commit khi subagent đang chạy dùng `git commit --only <paths>`.
@@ -84,7 +85,7 @@ Luật viết ở [`docs/CLAUDE.md`](docs/CLAUDE.md). Hai luật áp cho mọi t
 
 Mỗi file dưới đây có khối `paths:` và một symlink trong `.claude/rules/`; Claude Code nạp nó khi đọc hay sửa file khớp (Grep, `git grep` và chạy script thì không, nên khi đó đọc file luật trước).
 
-- [`docs/CLAUDE.md`](docs/CLAUDE.md): viết tài liệu, kể cả `Progress.md`, nhật ký mốc và `.claude/`.
+- [`docs/CLAUDE.md`](docs/CLAUDE.md): viết tài liệu, kể cả `Progress.md` và `.claude/`.
 - [`docs/internal/RealRuns.md`](docs/internal/RealRuns.md): chạy thật, đo và chẩn đoán lỗi.
 - [`scripts/CLAUDE.md`](scripts/CLAUDE.md): đo độ đúng khi gõ.
 - [`Packages/DauEngine/CLAUDE.md`](Packages/DauEngine/CLAUDE.md): engine và cách chọn giữa các bản thử của hành vi gõ.

@@ -1,32 +1,32 @@
 # Lộ trình
 
-Tài liệu này cho người phát triển Dấu khi cần biết mốc nào đã xong, mốc nào tới và điều kiện xong của từng mốc. Nó liệt kê các mốc từ khung dự án tới bản phát hành, tiêu chí xong của từng mốc và những việc tồn đọng chưa gắn mốc. Trạng thái của mốc đang làm và các bước còn lại nằm ở [`docs/internal/Progress.md`](Progress.md). Nhật ký, kế hoạch đã xong và số đo của từng mốc nằm ở `docs/internal/history/LogM#.md`. Việc không thuộc mốc nào đang mở, như phát hành bản beta hay sửa app chủ và trang web ngoài phạm vi mốc, ghi vào [`docs/internal/history/LogOutsideMilestones.md`](history/LogOutsideMilestones.md).
+Tài liệu này cho người phát triển Dấu khi cần biết mốc nào đã xong, mốc nào tới và điều kiện xong của từng mốc. Nó liệt kê các mốc từ khung dự án tới bản phát hành, tiêu chí xong của từng mốc và những việc tồn đọng chưa gắn mốc. Trạng thái của mốc đang làm và các bước còn lại nằm ở [`docs/internal/Progress.md`](Progress.md).
 
 ## Tiêu chí đóng mốc
 
-Nhật ký của mốc ghi thẳng vào `docs/internal/history/LogM#.md` trong suốt mốc, nên đóng mốc không chuyển nhật ký. Mỗi việc chỉ thuộc một mốc. Việc nằm ngoài mục tiêu của mốc đang mở thì không ghi vào nhật ký của mốc đó. Một mốc đóng khi đủ các điều kiện sau:
+Mỗi việc chỉ thuộc một mốc. Một mốc đóng khi đủ các điều kiện sau:
 - Mọi test đều xanh.
 - Mốc đã qua lượt tự rà soát với [`docs/Decisions.md`](../Decisions.md).
 - Kiểm toán của mốc ĐẠT.
-- Đầu nhật ký của mốc có một bản tóm tắt ngắn ghi việc đã làm, số đo và các câu hỏi còn mở.
+- Mục của mốc trong file này được viết lại thành vài câu về điều mốc đã làm được và câu hỏi còn mở, thay cho kế hoạch.
 - `docs/internal/Progress.md` không còn dòng nào của mốc.
 
 ## Mốc đã đóng
 
-| Mốc | Mục tiêu | Nhật ký |
-|---|---|---|
-| M0 Khung dự án | Dựng repo và `project.yml` với hai target app, hai package, build universal. | [`docs/internal/history/LogM0.md`](history/LogM0.md) |
-| M1 Engine | Viết `VietEngine` cho Telex, VNI và Telex đơn giản, kèm bộ test và số đo cho mỗi phím. | [`docs/internal/history/LogM1.md`](history/LogM1.md) |
-| M2 Bộ gõ tối thiểu | Làm bộ gõ IMK thay chữ tại chỗ và chốt cách lấy vị trí thay chữ. | [`docs/internal/history/LogM2.md`](history/LogM2.md), [`docs/internal/history/M2Testing.md`](history/M2Testing.md) |
-| M3 Độ tin cậy | Làm phần reset khi lệch ngữ cảnh, phòng thủ IMK, gạch chân theo danh sách tương thích, quy tắc theo ứng dụng và ma trận tương thích. | [`docs/internal/history/LogM3.md`](history/LogM3.md) |
-| M4 App Cài đặt | Làm cửa sổ Cài đặt theo `docs/internal/UI.md` và phần cài đặt dùng chung qua App Group. | [`docs/internal/history/LogM4.md`](history/LogM4.md) |
-| M5 Onboarding, cài, gỡ | Làm onboarding, phần phát hiện bộ gõ cũ, cùng việc cài và gỡ bộ gõ. | [`docs/internal/history/LogM5.md`](history/LogM5.md) |
-| M6 Hiệu năng dưới tải | Bảo đảm Dấu gõ đúng khi app bận và khi cả máy dưới tải (`scripts/selftest/load/heavy.sh`, ngưỡng D42), có đối chứng với Telex của Apple. | [`docs/internal/history/LogM6.md`](history/LogM6.md) |
-| M7 Phát hành | Đưa beta đầu tiên tới người dùng qua DMG, Sparkle và Homebrew, ký Personal Team và không notarize (D6). | [`docs/internal/history/LogM7.md`](history/LogM7.md) |
-| M8 Website | Dựng trang tải về song ngữ `dau.codefastlabs.com`: trang tĩnh, chỉ giao diện sáng, Lighthouse từ 95 trở lên (D45). | [`docs/internal/history/LogM8.md`](history/LogM8.md) |
-| Chuyển sang Developer ID | Ký Developer ID và notarize bản phát hành, để Gatekeeper không chặn lần mở đầu (D6). | [`docs/internal/history/LogOutsideMilestones.md`](history/LogOutsideMilestones.md), [`docs/internal/Releasing.md`](Releasing.md) mục "Chuyển sang Developer ID" |
+| Mốc | Mục tiêu |
+|---|---|
+| M0 Khung dự án | Dựng repo và `project.yml` với hai target app, hai package, build universal. |
+| M1 Engine | Viết `VietEngine` cho Telex, VNI và Telex đơn giản, kèm bộ test và số đo cho mỗi phím. |
+| M2 Bộ gõ tối thiểu | Làm bộ gõ IMK thay chữ tại chỗ và chốt cách lấy vị trí thay chữ. |
+| M3 Độ tin cậy | Làm phần reset khi lệch ngữ cảnh, phòng thủ IMK, gạch chân theo danh sách tương thích, quy tắc theo ứng dụng và ma trận tương thích. |
+| M4 App Cài đặt | Làm cửa sổ Cài đặt theo `docs/internal/UI.md` và phần cài đặt dùng chung qua App Group. |
+| M5 Onboarding, cài, gỡ | Làm onboarding, phần phát hiện bộ gõ cũ, cùng việc cài và gỡ bộ gõ. |
+| M6 Hiệu năng dưới tải | Bảo đảm Dấu gõ đúng khi app bận và khi cả máy dưới tải (`scripts/selftest/load/heavy.sh`, ngưỡng D42), có đối chứng với Telex của Apple. |
+| M7 Phát hành | Đưa beta đầu tiên tới người dùng qua DMG, Sparkle và Homebrew, ký Personal Team và không notarize (D6). |
+| M8 Website | Dựng trang tải về song ngữ `dau.codefastlabs.com`: trang tĩnh, chỉ giao diện sáng, Lighthouse từ 95 trở lên (D45). |
+| Chuyển sang Developer ID | Ký Developer ID và notarize bản phát hành, để Gatekeeper không chặn lần mở đầu (D6). |
 
-Kế hoạch của các mốc này nằm ở [`docs/internal/history/Plans.md`](history/Plans.md). Phần nền của M9 (Đa ngôn ngữ) đã làm xong giữa M5 và M6; nhật ký của phần đó nằm ở [`docs/internal/history/LogM9.md`](history/LogM9.md).
+Phần nền của M9 (Đa ngôn ngữ) đã làm xong giữa M5 và M6.
 
 ## Thứ tự các mốc còn lại
 
@@ -34,7 +34,7 @@ Các mốc còn lại làm theo thứ tự M11, M12, M9 rồi M10; số mốc gi
 
 ## M11 — Gõ đúng sau beta
 
-Mục đích của M11 là đóng các lỗi gõ sai đã đo và các việc mở về độ đúng khi gõ còn lại sau M7 và M8. Mốc mở ngày 01/12/2026. Nhật ký của mốc nằm ở [`docs/internal/history/LogM11.md`](history/LogM11.md).
+Mục đích của M11 là đóng các lỗi gõ sai đã đo và các việc mở về độ đúng khi gõ còn lại sau M7 và M8. Mốc mở ngày 01/12/2026.
 
 - Trình soạn thảo Cursor còn ca "đeeuf" chưa rõ cơ chế và ca thế hoà ở đầu văn bản ([`docs/internal/research/MonacoInput.md`](research/MonacoInput.md) mục 6.7).
 - Trong Sublime Text 4215, Tab gõ ngay sau một từ cần khôi phục để lại chữ chưa khôi phục ("Sủnise"), dù Dấu đã gửi lần khôi phục (đo 12/12/2026, 3/3; [`docs/internal/Compatibility.md`](Compatibility.md) mục 5.13). Cơ chế chưa đọc.
@@ -49,7 +49,7 @@ Mục đích của M12 là đủ điều kiện để phát bản chính thức 
 - Dấu cần một quy trình sửa gấp bản chính thức từ một nhánh khi `main` đã có việc dở. Trong quy trình đó, `check-release-gate.sh` và workflow Test nhận nhánh phát hành, còn script phát hành từ chối số build đã phát. `release.yml` hiện gọi `build-release.sh` với tham số cố định, nên quy trình này cũng cần cách đưa `--build-number` vào workflow ([`docs/internal/Releasing.md`](Releasing.md), mục "Kịch bản phát hành").
 - Dấu cần một lượt cài, bật và gõ thử trên macOS 14 và macOS 26, cài mới từ DMG ký Developer ID mang quarantine. Theo D1 (Nền tảng), tới lúc đó Dấu chỉ nói đã kiểm trên macOS 27 với máy Apple silicon và macOS 15 với máy Intel. Lượt này trả lời câu hỏi mở "Hộp thoại và đăng xuất khi bật bộ gõ" (`docs/Decisions.md`) trên cả macOS 14, 26 và 27.
 - Gỡ cài đặt chưa xoá bộ đệm nguồn đầu vào của các app, và hậu quả của phần bộ đệm còn lại chưa đo. Lượt cài thử trên macOS 14 và 26 đo luôn phần này ([`docs/internal/research/InputMethodInstall.md`](research/InputMethodInstall.md) mục 10.7).
-- Các nhánh lỗi của việc thay bộ gõ cần một lượt chạy thử bằng script, vì chưa lượt nào chạy qua chúng ([`docs/internal/history/LogM7.md`](history/LogM7.md) mục "Trạng thái, việc mở và bảng mốc ngày 29/11/2026").
+- Các nhánh lỗi của việc thay bộ gõ cần một lượt chạy thử bằng script, vì chưa lượt nào chạy qua chúng.
 - Bước quảng bá phải viết lại mục appcast của beta cuối thành mục chính thức, để Sparkle, trang tải về và cask cùng đưa `dau-X.Y.Z.dmg` với ghi chú và ngày của bản chính thức. Hiện mục đó giữ URL, ghi chú và ngày của beta. Kế hoạch và các quyết định chờ chốt nằm ở [`docs/internal/research/StablePromotion.md`](research/StablePromotion.md).
 - Cần kiểm `generate_appcast` có ghi `sparkle:minimumSystemVersion` không và thêm nếu thiếu. Việc này phải xong trước lần nâng bản macOS tối thiểu.
 - M12 xong khi đủ tiêu chí đóng mốc chung ở đầu file này cùng ba điều sau. Mỗi việc trên đã làm xong hoặc đã đo. Quy trình sửa gấp đã chạy thử một lần từ một nhánh tới bước dựng bản nháp, không công bố. Phần macOS 14, 26 và 27 của câu hỏi mở trên đã có câu trả lời bằng số đo, ghi vào `docs/Decisions.md` và `docs/internal/research/InputMethodInstall.md`.
@@ -61,7 +61,7 @@ Mục đích của M9 là để người Việt có thể dùng Dấu rộng rã
 - Câu hỏi mở "Bộ gõ trong mục ngôn ngữ riêng từng ứng dụng" (`docs/Decisions.md`) cần trả lời bằng phép đo: bộ gõ có đặt được ngôn ngữ riêng hay không.
 - Mục "Open Dấu Settings…" của hệ thống, mục cuối của menu nhập liệu, chỉ có khi bộ gõ khai báo được trang cài đặt riêng. Phần này cần một lượt nghiên cứu riêng trước khi làm.
 - Canvas cần bản tiếng Anh cho các màn chính.
-- Tên các nguồn tiếng Việt khác trong ghi chú của D14 cần artboard ([`docs/internal/history/LogM7.md`](history/LogM7.md) mục "Trạng thái, việc mở và bảng mốc ngày 29/11/2026"). Artboard này vẽ cùng lượt với canvas tiếng Anh.
+- Tên các nguồn tiếng Việt khác trong ghi chú của D14 cần artboard. Artboard này vẽ cùng lượt với canvas tiếng Anh.
 - Bộ kiểm cửa sổ thật (`scripts/selftest/settings-window/run.sh`) cần chạy theo từng ngôn ngữ, vì độ dài chữ làm đổi bố cục. Hiện nay mọi lần mở đều ép tiếng Việt (`-AppleLanguages (vi)`).
 - M9 xong khi một máy để tiếng Anh hẳn thấy toàn bộ app, bộ gõ, onboarding và hộp thoại bằng tiếng Anh, `run.sh` đạt ở cả hai ngôn ngữ và kiểm toán ĐẠT.
 
@@ -94,4 +94,4 @@ Các việc dưới đây làm sau khi đã phát bản chính thức đầu ti�
 - Làm phần ghi nhận người ủng hộ theo D39 (Ủng hộ dự án): file danh sách tên trong repo, mục "Người ủng hộ" ở trang Cập nhật & hỗ trợ (`docs/internal/UI.md`) và dòng cảm ơn trong ghi chú phát hành (thêm vào `docs/internal/Releasing.md` khi làm). Phần trên trang web thuộc M8 (`docs/internal/Website.md`, mục Góp sức).
 - Phần ma trận tương thích còn lại ([`docs/internal/Compatibility.md`](Compatibility.md), mục 7: các app chưa đo, bài click hay bấm mũi tên rồi gõ tiếp và tự sửa chính tả của macOS). Người thử báo lỗi thay vì đo trước.
 - Dấu cần kiểm tra bản mới cả khi Dấu.app không mở (D7, ý "Khi nào kiểm tra"). Hiện app chỉ kiểm tra lúc mở Dấu.
-- Tài liệu trong `docs/internal/research/` và `docs/internal/history/` cần viết lại theo D44 (Văn xuôi tiếng Việt).
+- Tài liệu trong `docs/internal/research/` cần viết lại theo D44 (Văn xuôi tiếng Việt).

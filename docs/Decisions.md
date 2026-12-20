@@ -2,8 +2,8 @@
 
 Sổ này là nguồn chuẩn duy nhất cho mọi nguyên tắc (N) và quyết định (D) đang có hiệu lực. Người dùng và người góp mã đọc sổ để biết Dấu theo luật nào và vì sao. Mỗi mục có số và tên ngắn. Tài liệu khác dẫn tới mục theo dạng "D4 (Từ nước ngoài)". Lần dẫn đầu tiên trong mỗi file kèm tên.
 
-- **Cách đọc:** tra số ở mục lục. Mỗi mục gồm luật, hệ quả đã chấp nhận (nếu có), một hai câu **Vì sao** và **Xem thêm**. Số đo, ví dụ thêm, phương án đã so và lý do đầy đủ nằm ở [`docs/internal/history/DecisionsLog.md`](internal/history/DecisionsLog.md), dưới mục cùng số. Cách mã làm nằm ở [`docs/internal/Architecture.md`](internal/Architecture.md).
-- **Cách đổi:** sửa luật và lý do ở đây. Ngày, bản cũ và số đo dẫn tới thay đổi ghi vào [`docs/internal/history/DecisionsLog.md`](internal/history/DecisionsLog.md). Thay đổi trong sổ nằm cùng commit với thay đổi mã.
+- **Cách đọc:** tra số ở mục lục. Mỗi mục gồm luật, hệ quả đã chấp nhận (nếu có), một hai câu **Vì sao** và **Xem thêm**. Số đo, ví dụ thêm và phương án đã so nằm ở tài liệu nghiên cứu (`docs/internal/research/`) và ở [`Compatibility.md`](internal/Compatibility.md). Cách mã làm nằm ở [`docs/internal/Architecture.md`](internal/Architecture.md).
+- **Cách đổi:** sửa thẳng luật và lý do ở đây. Ngày và số đo dẫn tới thay đổi ghi ở commit message; người cần bản cũ đọc `git log -p docs/Decisions.md`. Thay đổi trong sổ nằm cùng commit với thay đổi mã.
 
 ## Mục lục
 
@@ -97,7 +97,7 @@ Khi đang gõ, Dấu gọi vào ứng dụng đích ít nhất có thể.
 
 **Vì sao chỉ chờ khi có ích:** Chrome trả lời từ bộ đệm không cập nhật trong lúc bộ gõ chặn phím. Vì vậy mọi lần chờ ở Chrome đều hết hạn và chỉ cộng 20 ms vào phím, bằng đúng ngưỡng p99 của D42.
 
-**Xem thêm:** bảng phím nào hỏi gì ở [`Architecture.md`](internal/Architecture.md) mục "Vị trí thay chữ"; số đo ở [`Compatibility.md`](internal/Compatibility.md) mục 5.1, 5.10; [nhật ký N3](internal/history/DecisionsLog.md#n3-ít-lời-gọi-vào-ứng-dụng-đích); chi phí `selectedRange` ở [nhật ký, mục "Vị trí thay chữ"](internal/history/DecisionsLog.md#vị-trí-thay-chữ-câu-hỏi-ab).
+**Xem thêm:** bảng phím nào hỏi gì ở [`Architecture.md`](internal/Architecture.md) mục "Vị trí thay chữ"; số đo ở [`Compatibility.md`](internal/Compatibility.md) mục 5.1, 5.10, còn chi phí `selectedRange` theo app ở mục 5 cùng file.
 
 ### N4. Không tự đổi cài đặt hệ thống
 
@@ -108,8 +108,6 @@ Dấu không tự ý đổi cài đặt hệ thống của người dùng.
 - Sau khi bật, Dấu đọc lại trạng thái thật trước khi báo thành công (N5 (Chỉ hứa điều đã kiểm chứng)).
 - Việc đi kèm hai nút đó do quyết định nêu: "Bật Dấu" và "Bật lại" xoá bộ đệm danh sách nguồn và thoát System Settings (D37 (Cài bộ gõ)), còn "Gỡ cài đặt" xoá bộ đệm của System Settings sau khi người dùng đã bỏ Dấu khỏi nguồn đầu vào bằng "–" (D16 (Bảo trì và gỡ cài đặt)).
 - Dấu không xin quyền Trợ năng (Accessibility), vì thay tại chỗ không cần quyền đó, kể cả ở Chrome, VS Code, Terminal.
-
-**Xem thêm:** [nhật ký N4](internal/history/DecisionsLog.md#n4-không-tự-đổi-cài-đặt-hệ-thống).
 
 ### N5. Chỉ hứa điều đã kiểm chứng
 
@@ -125,8 +123,6 @@ Dấu chỉ chạy trên macOS, tối thiểu macOS 14, là binary universal (Ap
 
 **Vì sao:** Windows có UniKey, Android có Gboard của Google và iOS có bàn phím tiếng Việt của Apple, nên trên các nền tảng đó người dùng ít phải tìm bộ gõ khác. Trên macOS, khoảng hai chục bộ gõ tiếng Việt bên thứ ba ([`CompetitorPrivacy.md`](internal/research/CompetitorPrivacy.md)) cho thấy bộ gõ có sẵn chưa đủ dùng, nên Dấu chỉ làm cho macOS.
 
-**Xem thêm:** [nhật ký D1](internal/history/DecisionsLog.md#d1-nền-tảng).
-
 ### D2. Chuyển Việt/Anh
 
 - Dấu chỉ có **một** input mode, "Tiếng Việt".
@@ -136,8 +132,6 @@ Dấu chỉ chạy trên macOS, tối thiểu macOS 14, là binary universal (Ap
 - Từ tiếng Anh lẫn trong câu tiếng Việt do D4 xử lý.
 
 **Vì sao:** chế độ tiếng Anh trong Dấu chỉ cho phím đi thẳng, nên trùng bàn phím tiếng Anh của macOS (N1), lại khó tìm và làm mất tiện ích của nguồn macOS như dùng Caps Lock để chuyển.
-
-**Xem thêm:** [nhật ký D2](internal/history/DecisionsLog.md#d2-chuyển-việtanh).
 
 ### D3. Không macro, chỉ Unicode dựng sẵn
 
@@ -160,7 +154,7 @@ Dấu dùng một quy tắc duy nhất cho từ nước ngoài.
 
 **Vì sao:** từ điển tiếng Anh chỉ có tác dụng ở nhóm từ trùng, mà ở đó lại làm hỏng các từ tiếng Việt rất phổ biến như "cả", "sẽ". Mũi tên, click và tổ hợp phím không khôi phục vì con trỏ có thể đã đi chỗ khác, nên khôi phục theo bộ đệm dễ thay sai vùng. Ở ô chọn rồi gõ, Enter hay Tab tới ứng dụng sau lúc vùng thay được chọn và trước chữ thay, nên lệnh của phím chạy trên vùng chọn và xoá từ; không khôi phục thì không mất chữ.
 
-**Xem thêm:** các ca tự sửa ở [`Compatibility.md`](internal/Compatibility.md) mục 6.1; [nhật ký D4](internal/history/DecisionsLog.md#d4-từ-nước-ngoài).
+**Xem thêm:** các ca tự sửa ở [`Compatibility.md`](internal/Compatibility.md) mục 6.1.
 
 ### D5. Quy tắc theo ứng dụng
 
@@ -169,8 +163,6 @@ Dấu dùng một quy tắc duy nhất cho từ nước ngoài.
 - Nhớ nguồn đầu vào theo từng cửa sổ thuộc về tuỳ chọn "Tự động chuyển sang nguồn đầu vào của tài liệu" của macOS (N1). Cài đặt của Dấu không hiện tuỳ chọn đó.
 
 **Vì sao:** Dấu chỉ có một input mode (D2 (Chuyển Việt/Anh)), nên đổi sang U.S. cần `TISSelectInputSource` mà chưa chứng minh được là đổi bộ gõ của ô đang gõ. Khi U.S. đang bật, Dấu cũng không nhận sự kiện nào để đổi lại.
-
-**Xem thêm:** [nhật ký D5](internal/history/DecisionsLog.md#d5-quy-tắc-theo-ứng-dụng).
 
 ### D6. Phát hành
 
@@ -186,8 +178,6 @@ Dấu phát hành theo GPLv3, dạng DMG trên GitHub Releases. Dấu không có
 **Hệ quả đã chấp nhận:** người cài một beta tới `v0.1.0-beta.3` qua một bước Gatekeeper lần đầu; Sparkle nâng các bản đó lên bản đã notarize. Chữ ký mang họ tên của người bảo trì chứ không mang tên codefastlabs, vì Apple chỉ cho chữ ký mang tên tổ chức khi tài khoản đăng ký dạng tổ chức (cần pháp nhân và mã D-U-N-S).
 
 **Vì sao:** bản ký Developer ID và notarize mở được ngay sau khi tải về. Beta đầu tiên ra trước khi có tài khoản để người dùng thử sớm, vì Personal Team miễn phí đã đủ cho App Group (D24 (Tên và định danh)) và kiểm chữ ký bộ gõ (D37), còn Sparkle tin bản cập nhật nhờ chữ ký EdDSA. Apple không phân phối input method qua Mac App Store. `homebrew/cask` chỉ nhận repo đạt [ngưỡng nổi bật](https://docs.brew.sh/Package-Acceptance-Policy#notability).
-
-**Xem thêm:** [nhật ký D6](internal/history/DecisionsLog.md#d6-phát-hành).
 
 ### D7. Cập nhật và loại bản dựng
 
@@ -224,8 +214,6 @@ Dấu phát hành theo GPLv3, dạng DMG trên GitHub Releases. Dấu không có
 
 **Vì sao:** phát hành dần và cờ điều khiển từ xa cần số liệu từ máy người dùng (D8), nên Dấu dựa vào người dùng Beta và báo lỗi. Bản chính thức là nguyên tệp của beta cuối để mọi người nhận đúng tệp người dùng Beta đã chạy, vì dựng lại từ cùng commit chưa chắc ra cùng tệp.
 
-**Xem thêm:** [nhật ký D7](internal/history/DecisionsLog.md#d7-cập-nhật-và-loại-bản-dựng).
-
 ### D8. Không telemetry
 
 - Dấu không có telemetry. Báo lỗi chỉ đi qua GitHub issue điền sẵn, người dùng xem lại trước khi gửi. Không có đường email, vì Dấu chưa có địa chỉ nhận báo lỗi.
@@ -237,7 +225,7 @@ Dấu phát hành theo GPLv3, dạng DMG trên GitHub Releases. Dấu không có
 
 **Vì sao:** giờ và app của từng phím hay từng lần kích hoạt là siêu dữ liệu về cách gõ. Giá trị công khai trong log thì tiến trình nào chạy dưới tài khoản admin cũng đọc được, không cần quyền Theo dõi đầu vào. Mức riêng tư che được tên app nhưng không che được giờ của dòng log.
 
-**Xem thêm:** [`DiagnosticLogging.md`](internal/research/DiagnosticLogging.md) mục 1.3; [nhật ký D8](internal/history/DecisionsLog.md#d8-không-telemetry).
+**Xem thêm:** [`DiagnosticLogging.md`](internal/research/DiagnosticLogging.md) mục 1.3.
 
 ### D9. Giao diện
 
@@ -253,7 +241,7 @@ Dấu phát hành theo GPLv3, dạng DMG trên GitHub Releases. Dấu không có
 
 **Vì sao:** chỉnh thông số cho khớp mockup vừa trái N1 vừa dễ vỡ khi macOS đổi. App chỉ tự ghép ở chỗ System Settings hay SwiftUI không có thành phần tương ứng, như hàng mở/thu và API khoá sidebar.
 
-**Xem thêm:** số đo ở [`SystemSettingsReference.md`](internal/research/SystemSettingsReference.md) và `scripts/selftest/settings-window/Reference.swift`; API ở [`SwiftUIWindowAPI.md`](internal/research/SwiftUIWindowAPI.md); cách dựng ở [`Architecture.md`](internal/Architecture.md) mục "Cửa sổ Cài đặt"; [nhật ký D9](internal/history/DecisionsLog.md#d9-giao-diện).
+**Xem thêm:** số đo ở [`SystemSettingsReference.md`](internal/research/SystemSettingsReference.md) và `scripts/selftest/settings-window/Reference.swift`; API ở [`SwiftUIWindowAPI.md`](internal/research/SwiftUIWindowAPI.md); cách dựng ở [`Architecture.md`](internal/Architecture.md) mục "Cửa sổ Cài đặt".
 
 ### D10. Engine tự viết
 
@@ -290,15 +278,13 @@ Engine do Dấu tự viết bằng Swift thuần (struct, hàm thuần, không F
 
 **Vì sao:** app có thể tự sửa chữ, dời con trỏ mà không báo bộ gõ, hay trả vị trí và chữ cũ khi trang bận, nên Dấu kiểm vị trí ở mỗi lần thay và chỉ tin vị trí nó tự theo dõi trong các trường hợp luật trên nêu. Phép chứng minh app chậm coi app áp mọi thao tác theo thứ tự Dấu gửi, điều đúng với Chromium và Firefox theo mã nguồn và đúng với Safari nhờ N3. Trong loạt phím dồn, người dùng không kịp bấm chuột hay dùng phím tắt, nên ở app đưa cho bộ gõ mọi phím sửa chữ hay dời con trỏ, câu trả lời lùi quá mọi thao tác Dấu còn nhớ chỉ có thể là chữ cũ. Cũng vì app áp theo thứ tự, câu trả lời đã có mọi ký tự Dấu chèn sau lần trả lời trước không thể là chữ cũ. Luật cần tối thiểu hai ký tự vì bộ đệm Chromium trả chữ cũ cộng đúng ký tự Dấu chèn sau cùng.
 
-**Xem thêm:** cơ chế ở [`Architecture.md`](internal/Architecture.md) mục "App trả lời chậm"; ô chỉ giữ từ trước con trỏ ở [`MonacoInput.md`](internal/research/MonacoInput.md) mục 6; lý do theo từng ý và số đo ở [nhật ký D11](internal/history/DecisionsLog.md#d11-kiểm-tra-ngữ-cảnh).
+**Xem thêm:** cơ chế ở [`Architecture.md`](internal/Architecture.md) mục "App trả lời chậm"; ô chỉ giữ từ trước con trỏ ở [`MonacoInput.md`](internal/research/MonacoInput.md) mục 6.
 
 ### D12. Ưu tiên tiến trình
 
 Dấu không bật `.latencyCritical` hay `beginActivity` theo mặc định. Dấu chỉ thêm chúng khi bài tải nặng chứng minh có App Nap hoặc bộ gõ bị xếp vào nhân tiết kiệm điện.
 
-**Vì sao:** dưới tải, Dấu đúng chữ ở Safari, Chrome, VS Code và thời gian mỗi phím gần như không đổi so với lúc rảnh. App Nap và nhân tiết kiệm điện chưa đo trực tiếp.
-
-**Xem thêm:** số đo ở [nhật ký D12](internal/history/DecisionsLog.md#d12-ưu-tiên-tiến-trình).
+**Vì sao:** dưới tải, Dấu đúng chữ ở Safari, Chrome, VS Code và thời gian mỗi phím gần như không đổi so với lúc rảnh. Đo ngày 10/11/2026, máy M1 Pro, bộ gõ Debug, `scripts/selftest/load/heavy.sh` với mọi nhân bận: thời gian xử lý phím có thay chữ không cao hơn lúc rảnh ở ô nào, trừ p99 ở Chrome tăng từ 6,0 lên 6,7 ms. App Nap và nhân tiết kiệm điện chưa đo trực tiếp.
 
 ### D13. Gạch chân là đường lui cuối cùng
 
@@ -310,7 +296,7 @@ Dấu không bật `.latencyCritical` hay `beginActivity` theo mặc định. D�
 
 **Vì sao:** gạch chân là cách bộ gõ mặc định của macOS hiện chữ. Dấu muốn làm tốt hơn cách đó. Ở Ghostty và Terminal của macOS, số đo cho thấy thay tại chỗ còn sai mà gạch chân thì đúng; kết quả đo ở app này không suy ra cho app kia.
 
-**Xem thêm:** [`Compatibility.md`](internal/Compatibility.md) mục 6.2; số đo theo app ở [nhật ký D13](internal/history/DecisionsLog.md#d13-gạch-chân-là-đường-lui-cuối-cùng).
+**Xem thêm:** [`Compatibility.md`](internal/Compatibility.md) mục 6.2; số đo của Terminal và Ghostty ở mục 5.5 và 5.6 cùng file.
 
 ### D14. Onboarding
 
@@ -342,7 +328,7 @@ Kiểu gõ mặc định là Telex. Vị trí dấu thanh mặc định là ki�
 
 **Vì sao:** chỉ System Settings ghi được danh sách nguồn đang bật, nên việc gỡ do người dùng xác nhận bằng "–". Gỡ mà không qua "–" để lại mục "đã bật" ẩn. Khi cài lại, macOS bật Dấu ngay mà không hỏi.
 
-**Xem thêm:** [`InputMethodInstall.md`](internal/research/InputMethodInstall.md) mục 5; [nhật ký D16](internal/history/DecisionsLog.md#d16-bảo-trì-và-gỡ-cài-đặt).
+**Xem thêm:** [`InputMethodInstall.md`](internal/research/InputMethodInstall.md) mục 5.
 
 ### D17. Trợ năng
 
@@ -351,8 +337,6 @@ Kiểu gõ mặc định là Telex. Vị trí dấu thanh mặc định là ki�
 - Nếu hệ thống không đọc thì quyết định này được xét lại.
 
 **Vì sao:** để VoiceOver không đọc hai lần.
-
-**Xem thêm:** [nhật ký D17](internal/history/DecisionsLog.md#d17-trợ-năng).
 
 ### D18. Phòng thủ với IMK
 
@@ -364,8 +348,6 @@ Dấu coi mọi tham số từ IMK là có thể nil hoặc bất thường và 
 - **Kiểm bằng fuzz:** engine có test fuzz với seed cố định trong `swift test`, chạy mọi cấu hình với đầu vào thù địch. Người sửa engine hay đường xử lý đầu vào giữ test đó xanh và thêm loại đầu vào mới vào nó.
 
 **Vì sao:** rà soát mã đã tìm ra hai đường crash vì tràn số mà test theo ca không chạm tới, còn fuzz tái hiện được cả hai.
-
-**Xem thêm:** [nhật ký D18](internal/history/DecisionsLog.md#d18-phòng-thủ-với-imk).
 
 ### D19. Quay về bản trước
 
@@ -407,7 +389,7 @@ Tính năng "Thêm dấu cho từ đã gõ" đọc chữ đang hiển thị như
 
 **Vì sao:** đọc chữ đang hiện cho người gõ quay lại thêm dấu vào từ đã gõ mà không xung đột với D4. Cách nối và ba ngoại lệ chọn bằng mô phỏng engine trên 10.303 ca ngoài, trong đó luôn nối làm hỏng 34 ca.
 
-**Xem thêm:** mô phỏng ở [`external-test-inputs/README.md`](internal/research/external-test-inputs/README.md) mục 3.4; cơ chế ở [`Architecture.md`](internal/Architecture.md) mục "Thêm dấu cho từ đã gõ"; lý do theo từng ý và số đo ở [nhật ký D20](internal/history/DecisionsLog.md#d20-thêm-dấu-cho-từ-đã-gõ).
+**Xem thêm:** mô phỏng ở [`external-test-inputs/README.md`](internal/research/external-test-inputs/README.md) mục 3.4; cơ chế ở [`Architecture.md`](internal/Architecture.md) mục "Thêm dấu cho từ đã gõ".
 
 ### D21. Gõ tắt phụ âm
 
@@ -446,8 +428,6 @@ Gõ tắt w → qu chỉ có ở VNI. Với Telex, w ở đầu từ luôn là �
 
 **Vì sao:** "dau" đứng một mình dễ bị đọc thành "đau" hay "dầu". Bản ký ad-hoc bị macOS 27 từ chối App Group mà không báo gì, còn bản có Team ID, kể cả Personal Team miễn phí, dùng được App Group không cần hồ sơ cấp phép và không có hộp thoại. Bản phát triển khác Team với bản phát hành thì dùng App Group khác và hiện banner "Cài lại" khi bộ gõ đang cài là bản phát hành.
 
-**Xem thêm:** [nhật ký D24](internal/history/DecisionsLog.md#d24-tên-và-định-danh).
-
 ### D25. Nhận diện
 
 - Biểu tượng là chữ "ấ" màu Giấy trên nền Mực, riêng dấu sắc màu Son. Logo chữ "Dấu" dùng phông Be Vietnam Pro, một màu. App vẫn dùng phông và màu hệ thống (D9 (Giao diện)).
@@ -462,7 +442,7 @@ Gõ tắt w → qu chỉ có ở VNI. Với Telex, w ở đầu từ luôn là �
 
 **Vì sao:** biểu tượng chỉ trả lời câu "đây có phải bản phát hành không". Bằng chứng thật là SHA-256 của DMG khớp trang tải về, chữ ký Developer ID đã notarize (từ khi chuyển, D6) và phép kiểm chữ ký bộ gõ (D37).
 
-**Xem thêm:** màu và artboard ở [`Brand.md`](internal/Brand.md); [nhật ký D25](internal/history/DecisionsLog.md#d25-nhận-diện).
+**Xem thêm:** màu và artboard ở [`Brand.md`](internal/Brand.md).
 
 ### D26. Gõ đúp phím dấu
 
@@ -484,7 +464,7 @@ Sau khi gõ đúp phím dấu để giữ chữ gốc (chuẩn Telex, D4), các 
 
 **Vì sao:** khôi phục theo phím gốc thay vì chữ hiển thị làm các từ vừa là tiếng Anh vừa là âm tiết hợp lệ (test, best) không còn cách nào gõ ở chế độ Tiếng Việt. Backspace mở khoá vì chữ của phím gõ đúp là dấu hiệu người gõ chọn chữ gốc; xoá chữ đó thì "tiếng Việt thắng" của D4 áp dụng lại.
 
-**Xem thêm:** ca thử của bộ gõ khác ở [`external-test-inputs/README.md`](internal/research/external-test-inputs/README.md) mục 1; mô phỏng sửa chữ ở [`EditingTypedText.md`](internal/research/EditingTypedText.md) mục 4; [nhật ký D26](internal/history/DecisionsLog.md#d26-gõ-đúp-phím-dấu).
+**Xem thêm:** ca thử của bộ gõ khác ở [`external-test-inputs/README.md`](internal/research/external-test-inputs/README.md) mục 1; mô phỏng sửa chữ ở [`EditingTypedText.md`](internal/research/EditingTypedText.md) mục 4.
 
 ### D27. Không có phím gõ nhanh ơ, ư
 
@@ -499,8 +479,6 @@ Telex của Dấu không có phím gõ nhanh `[` → ơ, `]` → ư. `[` và `]`
   - Phím biến đổi (aa, ee, oo, w, dd; VNI 6, 7, 8, 9) và phím dấu thanh tác dụng lên nguyên âm hay phụ âm phù hợp trong từ, không cần đứng sát ("tuongw" → "tương").
 - **Khi tắt:** phím dấu thanh chỉ có tác dụng khi gõ ngay sau nguyên âm, nhưng dấu đã đặt vẫn tự dời khi gõ thêm nguyên âm. Phím biến đổi nguyên âm (w, aa, ee, oo; VNI 6, 7, 8) vẫn tác dụng từ xa. d chỉ thành đ khi hai d liền nhau ("did" giữ "did").
 - **Phím biến đổi khác loại:** gõ phím biến đổi lên nguyên âm đã có dấu phụ khác thì đổi sang dấu mới, kể cả trên cụm hai nguyên âm ("aaw" → "ă").
-
-**Xem thêm:** [nhật ký D28](internal/history/DecisionsLog.md#d28-đặt-dấu-tự-do).
 
 ### D29. Telex đơn giản
 
@@ -520,8 +498,6 @@ Kiểm tra chính tả luôn chạy trong engine và không có công tắc riê
 **Hệ quả đã chấp nhận:** giữa từ tiếng Anh có thể nháy chữ có dấu ("mẻt…"). Khi tắt tự khôi phục, chữ sai chính tả ở lại.
 
 **Vì sao:** nhận dấu thanh trên vần tắc giữa từ để người gõ vẫn sửa được dấu bằng phím dấu thanh khác ("hocfj" → "học") và vẫn đặt dấu tự do được (D28).
-
-**Xem thêm:** [nhật ký D30](internal/history/DecisionsLog.md#d30-kiểm-tra-chính-tả).
 
 ### D31. Âm tiết tiếng Việt hợp lệ
 
@@ -543,7 +519,7 @@ Kiểm tra chính tả luôn chạy trong engine và không có công tắc riê
 
 **Vì sao:** người dạy tiếng Việt gõ từng mặt chữ ("a, ă, â… d, đ") và chữ viết tắt "Đ/c" bắt đầu bằng một chữ đ đứng riêng. k làm âm cuối chỉ sau ă vì cho k cuối ở mọi vần làm hỏng 19 từ tiếng Anh (ask → ák).
 
-**Xem thêm:** ba điểm "qu", âm đệm sau b, m, p, v và hai vần "oao", "uêu" lấy từ ca thử ở [`external-test-inputs/README.md`](internal/research/external-test-inputs/README.md) mục 2.2; [nhật ký D31](internal/history/DecisionsLog.md#d31-âm-tiết-tiếng-việt-hợp-lệ).
+**Xem thêm:** ba điểm "qu", âm đệm sau b, m, p, v và hai vần "oao", "uêu" lấy từ ca thử ở [`external-test-inputs/README.md`](internal/research/external-test-inputs/README.md) mục 2.2.
 
 ### D32. Backspace
 
@@ -619,7 +595,7 @@ Với VNI, chữ số sau âm tiết hợp lệ thành dấu ("lan2" → "làn")
 
 **Vì sao:** app chủ phải chép bộ gõ, nâng cấp tại chỗ và dừng bộ gõ cũ, mà app có sandbox thì không gỡ được cờ quarantine và không dừng được app khác. Bộ đệm danh sách nguồn không tự làm mới khi có nguồn mới, nên app xoá nó để bật không cần đăng xuất; bản chủ giữ bộ gõ khớp bản app đã cài, kể cả khi lùi bản.
 
-**Xem thêm:** [`InputMethodInstall.md`](internal/research/InputMethodInstall.md) (mục 6 nâng cấp; mục 1 và 3 số đo khi bật); cách mã làm ở [`Architecture.md`](internal/Architecture.md) mục "Cài, bật, thay, gỡ bộ gõ"; lý do theo từng ý ở [nhật ký D37](internal/history/DecisionsLog.md#d37-cài-bộ-gõ).
+**Xem thêm:** [`InputMethodInstall.md`](internal/research/InputMethodInstall.md) (mục 6 nâng cấp; mục 1 và 3 số đo khi bật); cách mã làm ở [`Architecture.md`](internal/Architecture.md) mục "Cài, bật, thay, gỡ bộ gõ".
 
 ### D38. Chữ trên giao diện
 
@@ -630,8 +606,6 @@ Với VNI, chữ số sau âm tiết hợp lệ thành dấu ("lan2" → "làn")
 - D38 áp cho chữ người dùng thấy. Tài liệu nội bộ có thể còn "nguồn nhập liệu".
 
 **Vì sao:** hướng dẫn chỉ đúng khi tên khớp với thứ người dùng thấy.
-
-**Xem thêm:** [nhật ký D38](internal/history/DecisionsLog.md#d38-chữ-trên-giao-diện).
 
 ### D39. Ủng hộ dự án
 
@@ -650,8 +624,6 @@ Với VNI, chữ số sau âm tiết hợp lệ thành dấu ("lan2" → "làn")
 - Dấu không hiện số tiền, không xếp hạng người ủng hộ và không có huy hiệu hay đặc quyền nào trong app.
 
 **Vì sao:** Dấu không có tài khoản người dùng và không gửi dữ liệu đi (D8, N2), nên ghi nhận là ghi công công khai có sự đồng ý, không phải đặc quyền xác minh qua mạng. Số tiền và xếp hạng lộ thông tin riêng và tạo áp lực.
-
-**Xem thêm:** [nhật ký D39](internal/history/DecisionsLog.md#d39-ủng-hộ-dự-án).
 
 ### D40. Chữ dựng sẵn và phím z
 
@@ -673,8 +645,6 @@ App chủ và bộ gõ có tiếng Việt và tiếng Anh.
 
 **Vì sao:** Dấu có hai nhóm người dùng, người Việt và người nước ngoài học tiếng Việt. Người Việt là nhóm chính, nên nội dung song ngữ đặt tiếng Việt trước. Khoá là câu tiếng Anh vì macOS tự lùi về ngôn ngữ gốc. Mục ngôn ngữ của macOS đã làm việc của một ô chọn riêng (N1).
 
-**Xem thêm:** [nhật ký D41](internal/history/DecisionsLog.md#d41-ngôn-ngữ-giao-diện).
-
 ### D42. Ngưỡng hiệu năng
 
 Trước mỗi bản phát hành, chạy `scripts/selftest/load/heavy.sh` với bộ gõ bản Debug, 20 phím mỗi giây, ở Safari, Chrome, VS Code, lúc rảnh và dưới tải.
@@ -685,9 +655,7 @@ Trước mỗi bản phát hành, chạy `scripts/selftest/load/heavy.sh` với 
 - Bộ nhớ của tiến trình bộ gõ (RSS, đo trước và sau mỗi nhóm) không quá 96 MB.
 - Vượt ngưỡng thì không phát hành cho tới khi rõ nguyên nhân.
 
-**Vì sao:** ngưỡng cao hơn mức cao nhất đã đo khoảng 1,4–1,6 lần, để một lần chạy xấu không gây báo động giả. Đo trên bản Debug vì bản Release không ghi gì theo từng phím (D8). Lời gọi chẩn đoán của bản Debug nằm ngoài thời gian đo; chênh lệch giữa Debug và Release chưa đo.
-
-**Xem thêm:** số đo ở [nhật ký D42](internal/history/DecisionsLog.md#d42-ngưỡng-hiệu-năng).
+**Vì sao:** ngưỡng cao hơn mức cao nhất đã đo khoảng 1,4–1,6 lần, để một lần chạy xấu không gây báo động giả. Mức cao nhất đó là p50 1,92 ms, p99 14,2 ms và bộ nhớ 64 MB, đo bằng bản Debug trên máy M1 Pro ngày 10 và 12/11/2026. Đo trên bản Debug vì bản Release không ghi gì theo từng phím (D8). Lời gọi chẩn đoán của bản Debug nằm ngoài thời gian đo; chênh lệch giữa Debug và Release chưa đo.
 
 ### D43. Ô bỏ qua vùng thay chữ
 
@@ -700,7 +668,7 @@ Có ô nhận chữ của `insertText(_:replacementRange:)` nhưng bỏ qua vùn
 
 **Vì sao:** gạch chân đo ra đúng ở cả hai loại ô, còn cách sửa tại chỗ đã thử tốn khoảng 2 600 dòng mã và test mà vẫn không đạt. Mỗi nhánh riêng trong đường xử lý phím là thêm một chỗ có thể sinh lỗi.
 
-**Xem thêm:** cơ chế ở [`GhosttyInput.md`](internal/research/GhosttyInput.md) cho Ghostty và [`TerminalAndUnderline.md`](internal/research/TerminalAndUnderline.md) cho xterm.js; số đo ở [`Compatibility.md`](internal/Compatibility.md) mục 5.6, 5.9, 6.8; cách làm cũ ở [nhật ký D43](internal/history/DecisionsLog.md#d43-ô-bỏ-qua-vùng-thay-chữ).
+**Xem thêm:** cơ chế ở [`GhosttyInput.md`](internal/research/GhosttyInput.md) cho Ghostty và [`TerminalAndUnderline.md`](internal/research/TerminalAndUnderline.md) cho xterm.js; số đo ở [`Compatibility.md`](internal/Compatibility.md) mục 5.6, 5.9, 6.8; cách sửa tại chỗ đã thử là phần mã mà commit `5eb1edb` gỡ.
 
 ### D44. Văn xuôi tiếng Việt
 
@@ -708,7 +676,7 @@ Tài liệu tiếng Việt viết thành câu đủ ý, tự nhiên, rõ ràng v
 
 - Mỗi câu nói trọn một ý, có đủ chủ ngữ và vị ngữ. Nhiều ý ngang hàng thì mỗi ý một câu, xuống dòng hoặc sau gạch đầu dòng; mỗi gạch là một câu đủ ý, không phải cụm danh từ cộc. Các câu nối tiếp nhau viết thành đoạn văn, không nhồi nhiều việc vào một câu bằng dấu hai chấm, gạch chéo hay ngoặc đơn chỉ để lấy ngắn.
 - Khi viết lại hoặc viết mới, giữ tối đa ý nghĩa gốc: không thêm sự kiện, không bỏ số đo, không làm lệch dữ liệu kiểm chứng, không đổi thuật ngữ trong [`Glossary.md`](internal/Glossary.md). Số N/D, mã lệnh và đường dẫn giữ nguyên.
-- Luật áp cho mọi tài liệu markdown, kể cả sổ này và [`docs/internal/history/`](internal/history/), trừ `.claude/` (ý dưới). Tài liệu lịch sử được viết lại câu chữ nhưng giữ nguyên sự kiện, số đo và ngày. Tài liệu hiện có được viết lại từng bước, có đối chiếu với bản cũ.
+- Luật áp cho mọi tài liệu markdown, kể cả sổ này, trừ `.claude/` (ý dưới). Tài liệu hiện có được viết lại từng bước, có đối chiếu với bản cũ.
 - Văn bản trong `.claude/` (file agent, lệnh) viết bằng tiếng Anh, vì người đọc là agent; luật văn xuôi tiếng Việt không áp cho chúng. Chữ mà agent ghi vào tài liệu của repo, chat với người bảo trì và đầu ra của script vẫn theo D44.
 - **Văn tiếng Việt, không văn dịch.** Câu theo cú pháp tiếng Việt, không theo khuôn câu tiếng Anh, ở cả tài liệu lẫn chuỗi giao diện tiếng Việt. Danh mục lỗi và cách sửa ở [`docs/CLAUDE.md`](CLAUDE.md) mục "Văn tiếng Việt, không văn dịch"; nguồn ở [`VietnameseProse.md`](internal/research/VietnameseProse.md).
 - Tiêu đề và cột nhãn dùng cụm danh từ rõ nghĩa, không viết tắt khó hiểu. Phần diễn giải, tóm tắt luật và ghi chú phân tích là văn xuôi đủ câu.
@@ -719,7 +687,7 @@ Tài liệu tiếng Việt viết thành câu đủ ý, tự nhiên, rõ ràng v
 
 **Vì sao:** câu cụt buộc người đọc tự dịch lại trong đầu ở mọi loại tài liệu, nên luật không miễn trừ tài liệu nào mà người đọc là người. Trang web có giọng riêng vì câu đủ chủ ngữ ở mọi chỗ làm lời giới thiệu đọc như biên bản.
 
-**Xem thêm:** [`docs/CLAUDE.md`](CLAUDE.md), mục "Thứ tự theo người đọc" và "Câu đủ ý"; [nhật ký D44](internal/history/DecisionsLog.md#d44-văn-xuôi-tiếng-việt).
+**Xem thêm:** [`docs/CLAUDE.md`](CLAUDE.md), mục "Thứ tự theo người đọc" và "Câu đủ ý".
 
 ### D45. Trang web
 
@@ -731,7 +699,7 @@ Tài liệu tiếng Việt viết thành câu đủ ý, tự nhiên, rõ ràng v
 
 **Vì sao:** trang tĩnh đủ cho nội dung trang, còn repo chung giữ appcast và dữ liệu dùng chung trên một đường, vì địa chỉ feed nằm trong mọi bản app đã phát hành. Trang chỉ đếm không cookie, không định danh để giữ tinh thần D8. Trang giới thiệu chỉ giữ một bảng màu như trang của Apple tiếng Việt ([`AppleVietnameseWebsite.md`](internal/research/AppleVietnameseWebsite.md)), nên mỗi artboard, ảnh chụp và lượt đo Lighthouse chỉ cần làm một lần.
 
-**Xem thêm:** nội dung ở [`Website.md`](internal/Website.md); cấu hình và số đo ở [`WebsiteStack.md`](internal/research/WebsiteStack.md); [nhật ký D45](internal/history/DecisionsLog.md#d45-trang-web).
+**Xem thêm:** nội dung ở [`Website.md`](internal/Website.md); cấu hình và số đo ở [`WebsiteStack.md`](internal/research/WebsiteStack.md).
 
 ## Đã biết nhưng không làm
 
@@ -757,7 +725,7 @@ Bộ gõ khác có các tính năng dưới đây, còn Dấu cố ý không là
 
 ## Đã cân nhắc và loại bỏ
 
-Các cách làm dưới đây đã bị loại; lý do đầy đủ ở [nhật ký](internal/history/DecisionsLog.md#đã-cân-nhắc-và-loại-bỏ).
+Các cách làm dưới đây đã bị loại.
 
 - Rust/WASM và đa nền tảng.
 - Thử gõ trên trang web.
@@ -784,7 +752,7 @@ Các cách làm dưới đây đã bị loại; lý do đầy đủ ở [nhật 
 
 ## Câu hỏi mở
 
-Mục này chỉ giữ câu chưa có trả lời. Khi một câu đã được trả lời, luật chuyển vào quyết định liên quan, còn diễn biến ghi vào [nhật ký](internal/history/DecisionsLog.md#câu-hỏi-mở).
+Mục này chỉ giữ câu chưa có trả lời. Khi một câu đã được trả lời, luật chuyển vào quyết định liên quan và câu hỏi rời khỏi mục này.
 
 - **Hộp thoại và đăng xuất khi bật bộ gõ** (D37): trên macOS 27.2 và 15.8.1, bật có hộp thoại xin phép và không cần đăng xuất. Chưa biết điều đó có đúng trên macOS 14, macOS 26, với bản ký Developer ID (kể cả bản mang quarantine) và trên tài khoản macOS mới hay không.
 - **Bản chủ trong `~/Applications`** (D37): sandbox của bộ gõ không đọc được bản trong thư mục nhà, nên mục "Cài đặt Dấu…" không kiểm được chữ ký của bản đó và chỉ mở nó khi `/Applications` không có bản nào đạt. Việc mở nó từ sandbox có chạy thật không thì chưa đo.

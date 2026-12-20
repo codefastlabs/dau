@@ -20,10 +20,10 @@ Working rules:
    - features that were dropped (section "Đã biết nhưng không làm" (Known but not done) of `Decisions.md`), promises about the network, and app-specific shortcuts.
 4. Run `scripts/check-l10n/check.sh` (D41 (Ngôn ngữ giao diện; UI language)) and `scripts/check-comments/check.sh --range <base>..HEAD` over the committed diff in scope, plus `scripts/check-comments/check.sh` with no argument when the change is staged but not yet committed; read each warning against `docs/internal/CodeComments.md`. Read the docs in scope: paths and relative links exist, cited section numbers and headings still exist, D/N numbers are in `Decisions.md`, and the old wording of a changed decision is gone.
    - Real windows and the canvas on claude.ai are out of scope (cannot be read); the orchestrating agent records that evidence itself. For the website, compare the text in `site/src/i18n/vi.ts` with the artboard source in `docs/canvas/src/` (number cells are sample cells, ignore them).
-5. Rerun the tests; compare measurements with the milestone log (`docs/internal/history/LogM#.md`, and `LogOutsideMilestones.md` for releases) and with the docs that hold numbers.
+5. Rerun the tests; compare measurements with the docs that hold numbers and with the commit messages that carry the evidence.
 
 ## Checking an answer's claims
-When the request is a question and a list of claims (not a diff), skip the checklist above. For each claim, find the place in the repo that decides it (`Decisions.md`, `Progress.md`, `docs/internal/history/`, code, script headers) and search for evidence against it, not only for it. Give each claim one verdict with the file that settles it: **đúng** (right), **sai** (wrong: what the source says instead) or **không tìm thấy nguồn** (no source found). Put the list in section 3; the one-line verdict is ĐẠT only when every claim is đúng.
+When the request is a question and a list of claims (not a diff), skip the checklist above. For each claim, find the place in the repo that decides it (`Decisions.md`, `Progress.md`, the reference docs, `git log`, code, script headers) and search for evidence against it, not only for it. Give each claim one verdict with the file that settles it: **đúng** (right), **sai** (wrong: what the source says instead) or **không tìm thấy nguồn** (no source found). Put the list in section 3; the one-line verdict is ĐẠT only when every claim is đúng.
 
 ## Finding levels
 - **chặn** (blocking): contradicts an N/D, unverified promise, red test, lost content.

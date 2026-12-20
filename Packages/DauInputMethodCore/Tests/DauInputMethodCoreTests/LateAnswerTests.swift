@@ -4,7 +4,7 @@ import Testing
 
 @Suite("In-place mode with an app that answers late (Chrome with a busy page)")
 struct LateAnswerTests {
-    /// Words that came out wrong in Chrome with a busy page (LogM6.md, LateAnswerFixes.md),
+    /// Words that came out wrong in Chrome with a busy page (docs/internal/research/LateAnswerFixes.md),
     /// with each late answer as logged: the text from before the latest edits (form a), or
     /// that text with the latest key inserted at the caret the page reported (Chromium's
     /// cache, form b). Each pair is keys, then the text the app answered them from (nil: on
@@ -140,8 +140,7 @@ struct LateAnswerTests {
         #expect(s.overCalls == 0)
     }
 
-    /// VS Code, a new document, keys 10–20 ms apart (`docs/internal/history/LogM6.md`,
-    /// "êhieuf"): at the second "e" the answer is 1 with the caret followed at 4. The text before
+    /// VS Code, a new document, keys 10–20 ms apart ("êhieuf"): at the second "e" the answer is 1 with the caret followed at 4. The text before
     /// it is "C" (the app applied the first key) or, in Chromium's cache form, "e" (the page
     /// applied none, the cache holds the latest key at caret 0).
     @Test("first word of an empty document, keys in a burst, the answer three keys behind: replaced at the followed caret",

@@ -1,6 +1,6 @@
 # Cài, bật, nâng cấp, gỡ bộ gõ; phát hiện bộ gõ cũ
 
-Nghiên cứu cho M5 (Onboarding, cài, gỡ) và D37 (Cài bộ gõ): macOS làm gì khi một app cài, bật, thay và gỡ một bộ gõ InputMethodKit bên thứ ba. Mã làm theo kết luận ở đây: `SystemInputMethodInstaller` (`Apps/Dau/Sources/InputMethodInstaller.swift`), `InputMethodLifecycle` (`Packages/DauShared`). Các vòng thử theo giờ, kế hoạch đã bỏ và bản trước của file này: `docs/internal/history/ResearchLog.md` mục 1. Người góp mã đọc trước khi đổi luồng cài, bật hoặc gỡ.
+Nghiên cứu cho M5 (Onboarding, cài, gỡ) và D37 (Cài bộ gõ): macOS làm gì khi một app cài, bật, thay và gỡ một bộ gõ InputMethodKit bên thứ ba. Mã làm theo kết luận ở đây: `SystemInputMethodInstaller` (`Apps/Dau/Sources/InputMethodInstaller.swift`), `InputMethodLifecycle` (`Packages/DauShared`). Người góp mã đọc trước khi đổi luồng cài, bật hoặc gỡ.
 
 ## Hiện trạng (16/12/2026, macOS 27.2 và macOS 15.8.1)
 
@@ -346,7 +346,7 @@ Lệnh để đo lại:
 
 ## Nguồn
 
-Mã nguồn tham khảo đọc ngoài repo (không chép mã nào vào Dấu); commit của hai đợt đọc 30/10 và 02/11/2026: `docs/internal/history/ResearchLog.md` mục 1.1.
+Mã nguồn tham khảo đọc ngoài repo (không chép mã nào vào Dấu). Commit đã đọc ngày 02/11/2026: Squirrel d220b92, McBopomofo 257da53, vChewing-macOS 8c1bb72, macSKK c812585, Gureum 46c62e5, fcitx5-macos 3466612, XKey 398e78e. goxkey b197c57 và OpenKey 89c2fd3 đọc ngày 30/10/2026.
 
 **Apple**
 - Header SDK: `/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/System/Library/Frameworks/Carbon.framework/Versions/A/Frameworks/HIToolbox.framework/Versions/A/Headers/TextInputSources.h` và `HIToolbox.tbd` cùng SDK.

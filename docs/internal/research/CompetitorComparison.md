@@ -38,7 +38,7 @@ Câu hỏi: khi gõ thật trong ứng dụng, tiếng Việt thông dụng và 
 ### 1.2 Giới hạn
 
 - **Các số của mục 1.1 đứng được.** Một lượt chạy trọn ngày 02/12/2026 bằng script hiện hành (máy M1 Pro, macOS 27.2.1, Dấu bản Release `9aa2bff`, 30 ms), có kiểm focus và chuyển nguồn bằng phím tắt hệ thống, ra đúng 677/678, 169/188 và 53/105 cho Apple, 677/678, 184/188 và 88/105 cho Dấu, ở cả Safari và Chrome.
-- **Lượt ngày 09/11/2026 có hai chỗ yếu, cả hai không làm lệch số.** Lượt đó chọn nguồn của Apple bằng API từ tiến trình của script (`--source`), không bằng phím tắt hệ thống kèm bước xác nhận trong ô gõ. Cách chọn đó có thể để ô gõ không dùng bộ gõ của Apple, và khi đó ô ra nguyên chuỗi phím (`docs/internal/history/LogM6.md`, nhật ký 10/11). Chữ Apple ra ở lượt 09/11 là chữ kiểu Telex chứ không phải nguyên chuỗi phím, và một lượt kiểm mẫu bằng cách chuyển nguồn đã sửa khớp ở cả 9 từ đã kiểm (Chrome, 12/11/2026). Lượt 09/11 cũng chưa kiểm focus (`docs/internal/Compatibility.md` mục 4.2).
+- **Lượt ngày 09/11/2026 có hai chỗ yếu, cả hai không làm lệch số.** Lượt đó chọn nguồn của Apple bằng API từ tiến trình của script (`--source`), không bằng phím tắt hệ thống kèm bước xác nhận trong ô gõ. Cách chọn đó có thể để ô gõ không dùng bộ gõ của Apple, và khi đó ô ra nguyên chuỗi phím (một lượt ở Chrome ngày 09/11/2026 ra như vậy dù TIS báo nguồn hiện tại là Telex của Apple). Chữ Apple ra ở lượt 09/11 là chữ kiểu Telex chứ không phải nguyên chuỗi phím, và một lượt kiểm mẫu bằng cách chuyển nguồn đã sửa khớp ở cả 9 từ đã kiểm (Chrome, 12/11/2026). Lượt 09/11 cũng chưa kiểm focus (`docs/internal/Compatibility.md` mục 4.2).
 - Một máy, một lượt, chỉ 30 ms giữa hai phím, chỉ Telex thứ tự chuẩn.
 - Dữ liệu do Dấu tự viết. Danh sách từ tiếng Anh cố ý chọn từ có phím dấu thanh hoặc phím biến đổi của Telex. Từ không có các phím đó thì bộ gõ nào cũng để nguyên, nên 88/105 và 53/105 không phải tỉ lệ trên tiếng Anh nói chung.
 - Cách chấm bỏ qua vị trí dấu thanh (hoà/hòa coi như nhau), nên không bắt được dấu đặt sai nguyên âm.
@@ -81,7 +81,7 @@ Câu hỏi: gõ tay thật có tạo ra hai phím cách nhau dưới 10 ms khôn
   - Giấy phép ghi "nghiên cứu, phi thương mại, ghi nguồn", chưa rõ có cho công bố số phái sinh không.
   - Bộ Buffalo phải xin qua email; KeyRecs chỉ có độ trễ theo cặp chữ, gõ câu cố định.
   - Kể cả có dữ liệu thì người trong đó gõ tiếng Anh; Telex có cặp phím riêng ("ee", "ow", phím dấu thanh ở cuối từ), nên chỉ ước lượng được.
-- **Câu hỏi đặt sai chỗ (đo ở M6, 09/11/2026, `docs/internal/history/LogM6.md` nhật ký): app bận không dồn phím; lỗi khi Chrome bận là vị trí con trỏ cũ, ở nhịp gõ bình thường.** Phép đo đó loại giả thuyết rằng phím dồn dưới 10 ms không do người gõ nhanh mà do app đích bận (Chrome đang tải trang, VS Code đang lập chỉ mục) rồi chuyển một loạt phím đã xếp hàng cùng lúc. Nếu giả thuyết đó đúng thì bài tải nặng của M6 mới là chỗ trả lời câu hỏi của D13.
+- **Câu hỏi đặt sai chỗ (đo ở M6, 09/11/2026): app bận không dồn phím; lỗi khi Chrome bận là vị trí con trỏ cũ, ở nhịp gõ bình thường.** Với bộ gõ Debug, trang chặn luồng chính 300 ms mỗi giây và phím cách nhau 100 ± 30 ms, phím tới bộ gõ cách nhau từ 20 ms trở lên, nhưng thay tại chỗ vẫn sai 8/9 lượt vì Chrome trả `selectedRange` cũ. Phép đo đó loại giả thuyết rằng phím dồn dưới 10 ms không do người gõ nhanh mà do app đích bận (Chrome đang tải trang, VS Code đang lập chỉ mục) rồi chuyển một loạt phím đã xếp hàng cùng lúc. Nếu giả thuyết đó đúng thì bài tải nặng của M6 mới là chỗ trả lời câu hỏi của D13.
 
 ## 4. Telex của iOS
 

@@ -23,12 +23,12 @@ Nhãn nguồn:
 
 Trước cửa sổ báo lỗi, "Báo ứng dụng gõ lỗi" là một sheet trên cửa sổ Cài đặt. Nút "Mở trên GitHub" mở trang issue mới điền sẵn theo mẫu `.github/ISSUE_TEMPLATE/typing-problem.yml` rồi đóng sheet. Mục "Lỗi của Dấu trên máy này" gửi tối đa 20 dòng log mới nhất, chưa gộp.
 
-Năm chỗ vấp dưới đây lấy từ lần dùng sheet trên máy thật ngày 11/12/2026; điều kiện và số đo ở [`LogOutsideMilestones.md`](../history/LogOutsideMilestones.md) mục 11/12 "dùng thử sheet Báo lỗi".
+Năm chỗ vấp dưới đây lấy từ lần dùng sheet trên máy thật ngày 11/12/2026: bản Release `af244ac`, máy M1 Pro, macOS 27.2.1, nguồn đầu vào Dấu, Telex đơn giản, sheet mở bằng script Accessibility ngay sau khi dùng TextEdit.
 1. Sheet đóng ngay khi mở GitHub, nên bản nháp mất nếu GitHub lỗi hay đòi đăng nhập.
 2. GitHub không mở được URL dài: khi chưa đăng nhập, 6.575 ký tự còn mở được, 7.075 ký tự nhận 500; khi đã đăng nhập, 7.884 ký tự còn mở được, 9.084 ký tự nhận 414.
 3. Ô "Ví dụ đã gõ" không ghi được phím thô, vì Dấu đổi phím thành chữ ngay khi gõ vào ô.
-4. Mục log hiện muộn vài giây và sheet đổi chiều cao khi mục đó hiện.
-5. Các dòng log giống hệt nhau chiếm hết hạn mức 20 dòng.
+4. Mục log hiện muộn vài giây (chưa có ở giây 2,5, đã có ở giây 7,5) và sheet đổi chiều cao khi mục đó hiện, từ 475 lên 764 pt trong cửa sổ Cài đặt cao 560 pt.
+5. Các dòng log giống hệt nhau chiếm hết hạn mức 20 dòng: nhật ký 7 ngày có 33 dòng, trong đó 28 dòng là cùng sự kiện `event=enable-failed kind=invalidSignature`.
 
 ## 2. VS Code: Issue Reporter
 

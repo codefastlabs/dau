@@ -192,7 +192,7 @@ targets:
       # Assets.car, AppIcon.icns).
       # The input source icons (menu bar V, ⌃Space indicator) are not app icons: they
       # stay the template TIFF named in Info.plist (tsInputMethodIconFileKey, mode keys,
-      # TISIconIsTemplate; docs/internal/history/CompatibilityFixed.md).
+      # TISIconIsTemplate; the reason is next to that key in Info.plist).
       - path: Apps/Dau/Resources/AppIcon.icon
       - path: Apps/Dau/Resources/AppIconDev.icon
       - path: build/generated/BuildCommit.txt

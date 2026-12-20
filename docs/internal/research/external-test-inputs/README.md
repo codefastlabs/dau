@@ -1,6 +1,6 @@
 # Đầu vào test lấy từ bộ gõ khác (thu thập và so sánh)
 
-Chạy engine của Dấu trên **chuỗi phím** lấy từ bộ test của 10 bộ gõ tiếng Việt khác, rồi so với đáp án của họ để tìm ca đáng xem lại. Đáp án của họ không bao giờ là kết quả mong đợi của Dấu (D10 (Engine tự viết)): engine được kiểm bằng bất biến rút từ chính tả và `docs/Decisions.md`, đáp án của họ chỉ dùng để so. Ghi công nguồn và giấy phép: [`docs/internal/research/external-test-inputs/NOTICE.md`](NOTICE.md). Diễn biến các lần đếm, quy trình dự kiến ban đầu và các bước chốt quyết định: `docs/internal/history/ResearchLog.md` mục 3. Người góp mã đọc khi chạy lại phép so sánh hoặc xem lớp của một ca khác.
+Chạy engine của Dấu trên **chuỗi phím** lấy từ bộ test của 10 bộ gõ tiếng Việt khác, rồi so với đáp án của họ để tìm ca đáng xem lại. Đáp án của họ không bao giờ là kết quả mong đợi của Dấu (D10 (Engine tự viết)): engine được kiểm bằng bất biến rút từ chính tả và `docs/Decisions.md`, đáp án của họ chỉ dùng để so. Ghi công nguồn và giấy phép: [`docs/internal/research/external-test-inputs/NOTICE.md`](NOTICE.md). Người góp mã đọc khi chạy lại phép so sánh hoặc xem lớp của một ca khác.
 
 ## Hiện trạng (17/12/2026)
 
@@ -117,7 +117,7 @@ Bốn kiểu lỗi (lớp D) ở lần xét đầu ngày 05/11/2026, sửa ở c
 
 ### 2.2 Câu hỏi đã chốt thành quyết định
 
-Chín câu hỏi lớp E của lần xét đầu (mã E1–E9) và hai câu của lần xét thứ hai, đều đã thành quyết định ở `docs/Decisions.md` (ngày ở `docs/internal/history/DecisionsLog.md`); ca nào còn khác nay thuộc lớp A. Bảng câu hỏi, số ca và ví dụ: `docs/internal/history/ResearchLog.md` mục 3.
+Chín câu hỏi lớp E của lần xét đầu (mã E1–E9) và hai câu của lần xét thứ hai, đều đã thành quyết định ở `docs/Decisions.md`; ca nào còn khác nay thuộc lớp A.
 - D30: huyền/hỏi/ngã trên vần tắc nhận giữa từ, kết thúc từ khôi phục (E1).
 - D28: phím biến đổi khác loại đổi sang dấu mới, kể cả "ươ" + o → "uô" (E2).
 - D31: dấu ngay sau "qu" được nhận, "qui" vẫn không hợp lệ (E3); b, m, p, v đi với âm đệm (E5); thêm vần "uêu", "oao" (E7). D32: "quá" ⌫ → "qu".
@@ -169,7 +169,7 @@ D20 chọn nối có điều kiện cùng ba ngoại lệ. Lớp IMK làm ở `I
 
 ### 3.5 Đếm sơ bộ không xem đáp án
 
-`scripts/research/external-tests/answer_stats.py` đếm đáp án của họ có từ không phải âm tiết hợp lệ, bằng một bộ kiểm âm tiết tạm, chỉ in số đếm. Đã dùng một lần trước khi xem từng ca; số đếm đó nay được thay bằng các lớp ở mục 1 (bảng cũ: `docs/internal/history/ResearchLog.md` mục 3).
+`scripts/research/external-tests/answer_stats.py` đếm đáp án của họ có từ không phải âm tiết hợp lệ, bằng một bộ kiểm âm tiết tạm, chỉ in số đếm. Script chỉ dùng trước khi xem từng ca; kết quả hiện hành là các lớp ở mục 1.
 
 ## 4. Định dạng dữ liệu
 

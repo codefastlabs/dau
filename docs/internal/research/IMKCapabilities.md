@@ -170,7 +170,7 @@ Nguyên nhân và hướng đã chọn: [`docs/internal/research/LateAnswerFixes
 
 ### 4.2 ⌫ ở Safari và Chromium
 
-**Chromium** ([`docs/internal/history/CompatibilityFixed.md`](../history/CompatibilityFixed.md), mục Backspace): app gửi phím gốc cho trang sau lời gọi của bộ gõ, trừ khi có chữ đánh dấu hay chữ chờ chèn dài hơn một ký tự (`keyEvent:`) [Chromium]. Không API nào của IMK đổi được điều này:
+**Chromium**: app gửi phím gốc cho trang sau lời gọi của bộ gõ, trừ khi có chữ đánh dấu hay chữ chờ chèn dài hơn một ký tự (`keyEvent:`) [Chromium]. Không API nào của IMK đổi được điều này:
 
 - Nhận ⌫ qua `didCommand(by:client:)` (`deleteBackward:`) thay vì `handle` không đổi gì phía Chromium: Chromium không xét bộ gõ nhận phím bằng cách nào.
 - Mẹo duy nhất theo mã là làm cho phím đó có chữ đánh dấu, tức thêm một `setMarkedText` trong cùng phím: trái N3 (Ít lời gọi vào ứng dụng đích, mỗi phím tối đa một `insertText`) và vẫn là chữ đánh dấu. Không đề xuất.
@@ -197,25 +197,11 @@ Các đường đã xét và đã đo: [`docs/internal/research/WebEditorInput.m
 
 ### 4.4 WebStorm reset sau mỗi phím
 
-Lỗi này không còn từ khi Dấu tự chèn ký tự (N3, 22/11/2026): lượt đo ngày 01/12/2026 không có reset nào trong lúc gõ ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.9). Nay chỉ ⌫, Return, Tab, Esc, mũi tên và phím có ⌘, ⌃, ⌥ đi thẳng. Phần dưới phân tích bản trước N3 và chỉ còn giá trị tra cứu, phòng khi reset quay lại.
-
-Chẩn đoán và giả thuyết: [`docs/internal/research/JetBrainsInput.md`](JetBrainsInput.md) mục 4.2 (kết luận) và [`docs/internal/history/ResearchLog.md`](../history/ResearchLog.md) mục 5 (các giả thuyết). Giả thuyết khớp mọi quan sát là lời báo bỏ chữ đang soạn mà JBR gửi sau mỗi `insertText` tới Dấu thành `commitComposition`, chỉ khi Dấu không đang xử lý phím.
-
-**API nào có thể giúp:**
-
-- IMK không cho bộ gõ biết vì sao `commitComposition` tới (bấm chuột, đổi ô hay lời báo của JBR) [Apple]. `markedRange()` không phân biệt được: ở chế độ thay tại chỗ không bao giờ có chữ đánh dấu.
-- Hướng khả dĩ [Suy luận]: ở chế độ thay tại chỗ, coi `commitComposition` là gợi ý, không reset. Lý do:
-  - Header định nghĩa `commitComposition` là kết thúc **phiên soạn chữ đánh dấu**; ở chế độ thay tại chỗ không có phiên đó.
-  - Bấm chuột tới Dấu qua `handle` (Dấu nhận chuột, `recognizedEvents`), đổi app tới qua `deactivateServer`, đổi client qua `noteClient`.
-  - Con trỏ đi chỗ khác mà không có tín hiệu nào thì D11 (Kiểm tra ngữ cảnh) bắt ở phím thay chữ kế tiếp (lệch thì đọc lại hoặc reset); khôi phục D4 ở cuối từ cũng là một lần thay, nên cũng qua phép kiểm đó.
-  - Rủi ro: app chỉ báo đổi ô bằng `commitComposition` (không có `deactivateServer`, không đổi client). Khi đó engine ghi phím đi thẳng ở ô mới vào từ cũ, cho tới phím thay chữ đầu tiên. Chưa biết app nào như vậy; [`docs/internal/research/TerminalAndUnderline.md`](TerminalAndUnderline.md) ghi rằng đổi giữa hai phần tử soạn thảo trong VS Code không đổi client và không gọi `activateServer`, nhưng không ghi có `commitComposition` hay không.
-  - Chế độ gạch chân vẫn phải chốt chữ khi nhận `commitComposition`.
-- **Đo:** bản Debug ghi `commitComposition` và `deactivateServer` vào log. Lượt đo ngày 01/12/2026 ở ô `webstorm` không có dòng `commitComposition` nào ([`JetBrainsInput.md`](JetBrainsInput.md) mục 4.4), nên hướng gợi ý không cần làm. Nếu reset quay lại và log cho thấy nguồn là `commitComposition`, việc kế là test với client giả (offline) cho hướng gợi ý, gồm ca "đổi ô chỉ báo bằng `commitComposition`" (phím đi thẳng ở ô mới rồi phím dấu, rồi kết thúc từ), rồi một lượt app thật gộp WebStorm (chuỗi đã đo ở JetBrainsInput mục 4), VS Code chuyển giữa trình soạn thảo và terminal, Safari và Chrome, để kiểm không hỏng app khác.
-- **Đối chiếu:** không trái quyết định nào trong `Decisions.md`; D4 chỉ yêu cầu reset khi đổi ô hay app. D11 vẫn chặn thay sai chỗ. Đổi danh sách sự kiện reset ở [`docs/internal/Architecture.md`](../Architecture.md) mục "Điều khiển và hai chế độ ghi chữ".
+Lỗi này không còn từ khi Dấu tự chèn ký tự (N3): lượt đo ngày 01/12/2026 không có reset nào trong lúc gõ ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.9). Nay chỉ ⌫, Return, Tab, Esc, mũi tên và phím có ⌘, ⌃, ⌥ đi thẳng. Bản Debug ghi `commitComposition` và `deactivateServer` vào log, và lượt đo đó ở ô `webstorm` không có dòng `commitComposition` nào. IMK không cho bộ gõ biết vì sao `commitComposition` tới (bấm chuột, đổi ô hay lời báo của JBR) [Apple]; nếu reset quay lại, chẩn đoán bắt đầu từ [`JetBrainsInput.md`](JetBrainsInput.md) mục 4.2.
 
 ### 4.5 App không gửi `activateServer` sau khi cài lại bộ gõ
 
-Hiện tượng: sau khi cài lại bộ gõ, app đang có ô nhập vẫn gửi phím tới tiến trình bộ gõ mới nhưng không gửi `activateServer`. Log của lần đo đó ghi `app=?` (17/11/2026, 2/2 lần, Safari và Chrome). Nguồn là [`docs/internal/history/LogM7.md`](../history/LogM7.md), mục "Trạng thái, việc mở và bảng mốc ngày 29/11/2026", việc mở số 6.
+Hiện tượng: sau khi cài lại bộ gõ, app đang có ô nhập vẫn gửi phím tới tiến trình bộ gõ mới nhưng không gửi `activateServer`. Log của lần đo đó ghi `app=?` (17/11/2026, 2/2 lần ngay sau `scripts/dev/install-app.sh`, Safari và Chrome).
 
 **Cơ chế trong mã Dấu** (đọc `DauInputController`):
 
@@ -247,7 +233,7 @@ Khi chữ đứng trước là tiếng Việt, tính năng tự sửa chính t�
 
 ### 4.6 Cursor trả vị trí theo từ
 
-Hiện tượng: trình soạn thảo Cursor 3.30.14 có lúc tính vị trí từ đầu văn bản, có lúc từ đầu từ ([`docs/internal/research/LateAnswerFixes.md`](LateAnswerFixes.md) mục 2; số đo ở [`docs/internal/history/CompatibilityFixed.md`](../history/CompatibilityFixed.md) mục "Cursor (mục cũ 5.4)").
+Hiện tượng: trình soạn thảo Cursor 3.30.14 có lúc tính vị trí từ đầu văn bản, có lúc từ đầu từ ([`docs/internal/research/LateAnswerFixes.md`](LateAnswerFixes.md) mục 2; đo 17/11/2026 trên máy M1: các lượt buổi sáng tính từ đầu văn bản, 7/7 lượt buổi chiều tính từ đầu từ).
 
 **Mã VS Code giải thích được** [VS Code; Cursor là bản tách từ VS Code, chưa đối chiếu mã của Cursor]. VS Code có hai cách nhận chữ từ bộ gõ, chọn bằng cài đặt `editor.editContext`:
 

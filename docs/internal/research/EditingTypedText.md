@@ -154,7 +154,7 @@ X5: theo mã, D20 không gieo khi có vùng chọn và phím đầu bắt đầu
 - **Gạch chân (D13):**
   - Cột "Gạch chân" ở các bảng trên. Trong từ (nhóm A), kết quả trùng thay tại chỗ, vì `MarkedComposer` áp cùng `Action` của engine.
   - Sau khi từ đã chốt: mọi ca thay tại chỗ sửa được ở nhóm B, C đều hỏng (K7).
-  - Telex của Apple cũng hỏng ở đây. Đã đo `tooisf ba ⌫j tooi←s`: Dấu thay tại chỗ ra "tồi bạ tối", Dấu gạch chân và Telex của Apple ra "tồi baj tôsi"; Notes `tieeng←→s` ra "tiêngs" ([`docs/internal/research/TerminalAndUnderline.md`](TerminalAndUnderline.md) mục 3, nhật ký [`docs/internal/history/LogM6.md`](../history/LogM6.md) 11/11).
+  - Telex của Apple cũng hỏng ở đây. Đã đo `tooisf ba ⌫j tooi←s`: Dấu thay tại chỗ ra "tồi bạ tối", Dấu gạch chân và Telex của Apple ra "tồi baj tôsi"; Notes `tieeng←→s` ra "tiêngs" ([`docs/internal/research/TerminalAndUnderline.md`](TerminalAndUnderline.md) mục 3; ca Notes đo ngày 11/11/2026 trên bản Release `30830f7`, ở cả Dấu gạch chân lẫn Telex của Apple).
 - **Ô bỏ qua vùng thay chữ (D43 (Ô bỏ qua vùng thay chữ)):**
   - Dấu không xử lý riêng các ô này: thay tại chỗ như mọi ô, mà ô bỏ qua vùng thay, nên mọi phím có thay chữ ra sai, kể cả nhóm A.
   - Người dùng bật gạch chân cho app (D13) thì kết quả như cột "Gạch chân": nhóm A đúng, nhóm B, C hỏng (K7).
@@ -344,7 +344,7 @@ Tự phản biện:
   - H7: thay một vùng có cả phần sau con trỏ thì con trỏ về đâu, ở Notes, Chrome, VS Code. Chỉ cần nếu chọn H7.
   - Telex của Apple ở các ca chữ thừa (B29–B31, `ddungsg␣⌫⌫`), để có đối chứng cho nhóm K1. Telex của Apple không khôi phục từ, nên dự đoán nó giữ "đúngg"; chưa đo.
 - **Không đo được bằng lượt chạy ngắn:** tỉ lệ lỡ gõ đúp phím dấu và người gõ sửa theo phím hay theo màn hình (mục 4.4). Cần nhật ký phím của người gõ thật; D8 (Không telemetry) chỉ cho ở bản Debug với khoá `DauPerfLog`, trên máy người dùng tự bật.
-- **Ngoài phạm vi:** phím dấu không ăn khi gõ nhanh trong trình soạn thảo web. Đo riêng trên TipTap/ProseMirror trong Chrome (12/11/2026, Dấu Release, câu mẫu 41 phím, 5/10/20 ms, 3 lượt mỗi mức, đối chứng Telex của Apple): không tái hiện, Dấu đúng 9/9 ([`docs/internal/history/CompatibilityFixed.md`](../history/CompatibilityFixed.md) mục "Cách gửi phím cũ và các lượt đã có lượt mới hơn"). Mọi ca nhóm A ở đây đúng cả khi phím cách nhau 8 ms trong ô giả.
+- **Ngoài phạm vi:** phím dấu không ăn khi gõ nhanh trong trình soạn thảo web. Đo riêng trên TipTap/ProseMirror trong Chrome (12/11/2026, Dấu Release, câu mẫu 41 phím, 5/10/20 ms, 3 lượt mỗi mức, đối chứng Telex của Apple): không tái hiện, Dấu đúng 9/9. Mọi ca nhóm A ở đây đúng cả khi phím cách nhau 8 ms trong ô giả.
 
 ## 6. Phương pháp
 

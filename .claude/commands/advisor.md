@@ -10,7 +10,7 @@ This command does not do the requested work itself and does not edit any file in
 ## What the prompt adds
 
 The maintainer writes the request from what they are thinking about. An agent that receives that request does not know what the repo already knows. A good prompt joins the two:
-- the work in progress and what has already been narrowed down in `docs/internal/Progress.md` and the milestone log, so the agent does not probe from scratch;
+- the work in progress and what has already been narrowed down in `docs/internal/Progress.md` and the docs its items link to, so the agent does not probe from scratch;
 - the N/D entries that apply to this work, including entries in "Đã biết nhưng không làm" (Known but not done), "Đã cân nhắc và loại bỏ" (Considered and rejected) and "Câu hỏi mở" (Open questions);
 - the rules in the `CLAUDE.md` files that this work is most likely to trip on;
 - scope, the agent that takes the work, verification commands, docs to fix in the same commit, stopping points and done criteria.
@@ -29,14 +29,14 @@ The type of work decides what to read and whom to hand it to. One request can be
 | Website | `Apps/Dau/CLAUDE.md`, `docs/internal/Website.md`, `docs/internal/Brand.md` | main session, or `developer` for a parallel piece |
 | Release, CI, signing, updates | `docs/internal/Releasing.md`, `docs/internal/research/ReleaseSigning.md` | main session, or `developer` for a parallel piece |
 | Research on Apple, OpenKey, other apps | `docs/internal/research/` (the "Hiện trạng" (Current state) section of each file) | `researcher` |
-| Measuring, typing trial runs, diagnosis | `scripts/CLAUDE.md`, `scripts/README.md`, the milestone log | the main session |
+| Measuring, typing trial runs, diagnosis | `scripts/CLAUDE.md`, `scripts/README.md`, `docs/internal/Compatibility.md` | the main session |
 | Docs | `docs/CLAUDE.md`, `docs/internal/research/VietnameseProse.md` | the orchestrating agent does it itself |
 
 ## 2. Read the current state
 
 Read lean: grep and read by section, do not print whole large files.
 
-1. `docs/internal/Progress.md`, the whole file. Note the current milestone and the name of the milestone log file. If the request matches an open item or a step of the milestone, read by the link of that item and the milestone's section in `docs/internal/Roadmap.md`, because the done criteria are often written there.
+1. `docs/internal/Progress.md`, the whole file. Note the current milestone. If the request matches an open item or a step of the milestone, read by the link of that item and the milestone's section in `docs/internal/Roadmap.md`, because the done criteria are often written there.
 2. The table of contents of `docs/Decisions.md`, then the body of the related N/D entries. Read the last three sections of the record in full ("Đã biết nhưng không làm", "Đã cân nhắc và loại bỏ", "Câu hỏi mở"), not by grep, because rejected options often share no keywords with the request.
 3. Grep the request's keywords (app name, feature, type name, script name) in `docs/`, `scripts/`, `Packages/`, `Apps/` and in `git log --oneline -n 40`. Do not grep the whole repo, because `.claude/worktrees/` holds old copies of every file. The goal is to know what has been measured, narrowed down, fixed and rejected.
 4. The files in the "Read in addition" column for the type of work, by the relevant section.
@@ -86,7 +86,7 @@ The prompt is written in Vietnamese per D44 (Văn xuôi tiếng Việt; Vietname
 <Lệnh cụ thể sẽ chạy và kết quả phải ra. Điều kiện để commit.>
 
 ## Ghi kết quả
-<Kết quả ghi vào đâu (nhật ký của mốc, `Compatibility.md`, `docs/internal/research/`, `Progress.md`). Tài liệu nào phải sửa cùng commit, và grep gì để tìm cách nói cũ.>
+<Kết quả ghi vào đâu (`Compatibility.md`, `docs/internal/research/`, `Progress.md`). Tài liệu nào phải sửa cùng commit, và grep gì để tìm cách nói cũ.>
 
 ## Điểm dừng
 <Chỗ phải hỏi người bảo trì. Dấu hiệu phải dừng sửa và quay về tìm gốc.>

@@ -1,6 +1,6 @@
 # Monaco đưa chữ cho bộ gõ thế nào: VS Code và Cursor
 
-File này ghi cơ chế gốc của kịch bản B ở [`LateAnswerFixes.md`](LateAnswerFixes.md): trình soạn thảo của Cursor trả `selectedRange` tính từ đầu từ hay từ đầu văn bản tuỳ chế độ hỗ trợ trình đọc màn hình của Monaco, còn VS Code không phụ thuộc chế độ đó. Mục 6 tả cách Dấu xử lý ô chỉ giữ từ trước con trỏ và các ca còn hỏng. Số đo nằm ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.3 và 5.4. Phần dự đoán, các giả thuyết đã loại và lượt đo đã thay thế nằm ở [`docs/internal/history/ResearchLog.md`](../history/ResearchLog.md) mục 6. Người góp mã đọc khi sửa việc gõ trong VS Code và Cursor.
+File này ghi cơ chế gốc của kịch bản B ở [`LateAnswerFixes.md`](LateAnswerFixes.md): trình soạn thảo của Cursor trả `selectedRange` tính từ đầu từ hay từ đầu văn bản tuỳ chế độ hỗ trợ trình đọc màn hình của Monaco, còn VS Code không phụ thuộc chế độ đó. Mục 6 tả cách Dấu xử lý ô chỉ giữ từ trước con trỏ và các ca còn hỏng. Số đo nằm ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.3 và 5.4. Người góp mã đọc khi sửa việc gõ trong VS Code và Cursor.
 
 Cách ghi: mỗi khẳng định ghi nguồn. "Đọc mã" là điều đọc thấy trong mã nguồn, tả bằng lời của file này (không chép mã, D10 (Engine tự viết)). "Đọc gói app" là điều đọc thấy trong file JavaScript đã đóng gói của app cài trên máy, không chạy app. "Tác giả ghi" là điều tài liệu, ghi chú phát hành hay trả lời trên diễn đàn nói, chưa ai kiểm lại. "Suy luận, cần kiểm chứng" là ý của file này.
 
@@ -33,7 +33,7 @@ Cách ghi: mỗi khẳng định ghi nguồn. "Đọc mã" là điều đọc th
 
 **Cursor 3.32.24** (gói cài trên máy, commit `35373c21`, ngày đóng gói 30/11/2026; đọc gói app, 02/12/2026):
 - `product.json` ghi `vscodeVersion` 1.147.0 và `quality` `stable`. App vẫn chạy Electron 43.8.9.
-- `editor.experimentalEditContextEnabled` vẫn mặc định tắt ở bản `stable` ([`docs/internal/history/LogM11.md`](../history/LogM11.md) ngày 02/12).
+- `editor.experimentalEditContextEnabled` vẫn mặc định tắt ở bản `stable`.
 
 ## 2. Ô textarea chứa gì và khi nào được viết lại
 
@@ -83,7 +83,7 @@ Phần chung đã tả ở [`WebEditorInput.md`](WebEditorInput.md) mục 8 và 
 
 ## 4. Câu trả lời ở "j" của "chiều nay. Hoc␣⌫j" và qua ranh giới từ
 
-Mục này tả điều trình soạn thảo Cursor trả cho bộ gõ ở chế độ tắt khi phím dồn, theo mục 2 và 3. Log trình soạn thảo Cursor 3.31.15 (23/11/2026, câu `edit` 10 ms, trước bản sửa ở mục 6) có ba câu trả lời ở "j": 3 với chữ đọc được "Hoc", 4 và 1 với chữ không khớp chữ đã gõ. Trình tự dưới đây giải thích cả ba. Số của lượt đo đó nằm ở [`docs/internal/history/CompatibilityFixed.md`](../history/CompatibilityFixed.md) mục "Cursor (mục cũ 5.4)".
+Mục này tả điều trình soạn thảo Cursor trả cho bộ gõ ở chế độ tắt khi phím dồn, theo mục 2 và 3. Log trình soạn thảo Cursor 3.31.15 (23/11/2026, câu `edit` 10 ms, trước bản sửa ở mục 6) có ba câu trả lời ở "j": 3 với chữ đọc được "Hoc", 4 và 1 với chữ không khớp chữ đã gõ. Trình tự dưới đây giải thích cả ba. Lượt đo đó chạy trên máy M1 Pro, macOS 27.2.1.
 
 **Ở chế độ tắt** (đường textarea, theo mục 2 và 3; trình tự trong trang là đọc mã, thời điểm bản sao nhận cập nhật là suy luận):
 1. Sau "c", ô là "Hoc", con trỏ ở 3, và trang báo lên bản sao.
@@ -105,7 +105,7 @@ Bản sao bất đồng bộ của Chromium một mình không sinh ra kiểu v�
 
 ## 5. Kiểu vị trí theo cài đặt
 
-Kiểu vị trí đi theo đường nhập và chế độ hỗ trợ trình đọc màn hình của Monaco, không theo Dấu. Phép đo ngày 23/11/2026 trên Cursor 3.31.15 (máy M1 Pro, câu `edit` 10 ms; số ở [`docs/internal/history/CompatibilityFixed.md`](../history/CompatibilityFixed.md) mục "Cách gửi phím cũ và các lượt đã có lượt mới hơn") cho ba kết quả:
+Kiểu vị trí đi theo đường nhập và chế độ hỗ trợ trình đọc màn hình của Monaco, không theo Dấu. Phép đo ngày 23/11/2026 trên Cursor 3.31.15 (máy M1 Pro, câu `edit` 10 ms, bản Debug của `a8015af`, hai lượt mỗi cài đặt; `selectedRange` lớn nhất là 6 ở cài đặt đầu và 219 ở hai cài đặt sau) cho ba kết quả:
 - `"editor.accessibilitySupport": "off"` cho vị trí tính từ đầu từ.
 - `"on"` cho vị trí tính từ đầu văn bản.
 - `"off"` kèm `"editor.experimentalEditContextEnabled": true` cho vị trí tính từ đầu dòng, trùng đầu văn bản ở câu thử một dòng.
@@ -207,7 +207,7 @@ Chờ ⌫ chưa áp (N3): vị trí "trước khi ⌫ áp" là L của trạng t
 | Câu trả lời ở lần thay đầu sau ranh giới từ là một trạng thái của từ đầu tiên trong văn bản, nơi chữ ô giữ trùng cả văn bản | hai hệ giải thích câu trả lời như nhau; Dấu theo hệ văn bản (điều kiện 4), nên vùng thay sai và từ đó thiếu dấu ("mot") | Đo được 2 lần trong 49 lượt `edit` 5 ms trên Cursor 3.31.15. Nếu chọn hệ mới ở ca này thì Chrome khi trang kẹt sau từ đầu sẽ bị sửa sai từ đầu. |
 | Câu trả lời là chính vùng thay Dấu vừa gửi, có độ dài khác 0 (`(2, 2)` sau lần thay "ươc") | Dấu đọc câu trả lời ấy như vị trí con trỏ trước thao tác đó (`CursorTracker.caretBeforeReplacing`), rồi chứng minh app chậm như mọi câu trả lời khác. Cách đọc này áp cho cả hai hệ vị trí. Bản Debug ghi `mid_replace=1` ở phím đó. Khi Dấu còn coi câu trả lời này là lệch, chữ cái sau đó không thêm dấu ("trươcs"; 1 lần trên Cursor 3.31.15 ở 5 ms). | Ca này chưa tái hiện sau 10 lượt `edit` 5 ms trên Cursor 3.32.10. Blink áp một vùng thay bằng ba bước: chọn vùng, chèn chữ, đặt lại con trỏ (`InputMethodController::ReplaceTextAndKeepSelection`, Chromium 150.0.7871.250). Mỗi bước đổi vùng chọn và báo lên trình duyệt ngay (`FrameSelection::SetSelectionDeprecated` → `Editor::SyncSelection` → `RenderFrameImpl::SyncSelectionIfRequired`, vì đang xử lý lời gọi của bộ gõ). Câu hỏi rơi giữa hai bước đầu nhận chính vùng thay, còn chữ là chữ trước thao tác đó. |
 | Dấu đã ở hệ mới, phím dồn | 1 lần ra "đeeuf" thay vì "đều" (câu trả lời 1, chữ đọc được không khớp trạng thái nào) | Gặp 1 lần trong 10 lượt `edit` 5 ms trên Cursor 3.31.15; cơ chế chưa rõ, vì log thường không ghi chữ đọc được (D8). Ngày 01/12/2026, 10 lượt `edit` 5 ms trên Cursor 3.32.10 kèm một dòng log tạm ghi chữ đọc được không gặp lại ca này. Giả thuyết vùng thay còn chọn không giải thích ca này: Dấu chỉ đọc chữ ở câu trả lời không có vùng chọn, nên câu trả lời 1 ở đây không phải một vùng thay. |
-| Phím dồn bằng CGEvent ở 5 ms ngay từ đầu văn bản trống (Cursor 3.32.24, cài đặt `auto`) | Bộ đệm của Chromium đứng ở trạng thái của từ đầu tiên suốt loạt phím (`sel=1`). Câu trả lời đó vừa khớp một ô chỉ giữ từ trước con trỏ, vừa khớp một app tính từ đầu văn bản đang chậm, nên phép chứng minh app chậm theo hệ văn bản qua (kind `late`, `late_same`) và bước nhận ra loại ô không chạy (mọi dòng `held=0`). Monaco bỏ các vùng thay rơi ra ngoài chữ ô đang giữ, nên chữ ra hầu hết thiếu dấu (13–32 từ mỗi lượt). | Ca này cần 200 phím mỗi giây đều đặn từ đầu một văn bản trống. Ở 10–30 ms, Dấu nhận ra loại ô ngay từ đầu. Người gõ thật không tạo ra nhịp đó, nên ca này không ghi là giới hạn của Dấu ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.4; số đo ở [`docs/internal/history/CompatibilityFixed.md`](../history/CompatibilityFixed.md) mục "Cách gửi phím cũ và các lượt đã có lượt mới hơn"). Chữ đọc được không có trong log (D8); việc nó là "S" của từ đầu tiên là suy luận từ cơ chế bộ đệm. |
+| Phím dồn bằng CGEvent ở 5 ms ngay từ đầu văn bản trống (Cursor 3.32.24, cài đặt `auto`) | Bộ đệm của Chromium đứng ở trạng thái của từ đầu tiên suốt loạt phím (`sel=1`). Câu trả lời đó vừa khớp một ô chỉ giữ từ trước con trỏ, vừa khớp một app tính từ đầu văn bản đang chậm, nên phép chứng minh app chậm theo hệ văn bản qua (kind `late`, `late_same`) và bước nhận ra loại ô không chạy (mọi dòng `held=0`). Monaco bỏ các vùng thay rơi ra ngoài chữ ô đang giữ, nên chữ ra hầu hết thiếu dấu (13–32 từ mỗi lượt). | Ca này cần 200 phím mỗi giây đều đặn từ đầu một văn bản trống. Ở 10–30 ms, Dấu nhận ra loại ô ngay từ đầu. Người gõ thật không tạo ra nhịp đó, nên ca này không ghi là giới hạn của Dấu ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.4). Đo 02/12/2026 trên máy M1 Pro: ở 5 ms, bản Debug có bản sửa D11 của ngày đó sai 4/4 lượt (13–32 từ mỗi lượt); cùng bản ở 20 và 30 ms đúng 1/1 mỗi nhịp. Chữ đọc được không có trong log (D8); việc nó là "S" của từ đầu tiên là suy luận từ cơ chế bộ đệm. |
 
 ### 6.8 Vì sao app tính từ đầu văn bản không bị nhận nhầm
 
@@ -253,7 +253,7 @@ App thật là bằng chứng. Bản Debug ghi các trường log chỉ có số
 
 - **A. Người dùng bật EditContext trong Cursor** (`editor.experimentalEditContextEnabled`). Cursor khi đó đi đường của VS Code 1.147, đã đo là đúng (mục 5). Dấu không tự sửa cài đặt của app khác. Hướng này chỉ là ghi chú trong `docs/internal/Compatibility.md`, không phải cách sửa của Dấu, vì người dùng mặc định vẫn gặp lỗi.
 - **C. Gạch chân cho trình soạn thảo Cursor.** `setMarkedText` với vùng thay `NSNotFound` không cần toạ độ (suy luận, chưa đo trên Cursor 3.30.14 trở đi). Hướng này trái D13 (Gạch chân là đường lui cuối cùng): sửa lỗi đi trước, gạch chân chỉ là đường lui; ở chế độ gạch chân D20 không chạy.
-- **D. Nhận ra ô chỉ giữ từ bằng khung chữ** (`firstRect(forCharacterRange:actualRange:)`). Ngày 02/12/2026, Cursor 3.32.24, VS Code 1.148 và Chrome 158 (trang `textarea`) trả khung toàn số 0 cho mọi lần hỏi, còn Notes trả khung thật. Khung vì thế không phân biệt được ô chỉ giữ từ với app tính từ đầu văn bản khi bộ đệm của Chromium đứng yên ([`docs/internal/history/LogM11.md`](../history/LogM11.md) ngày 02/12).
+- **D. Nhận ra ô chỉ giữ từ bằng khung chữ** (`firstRect(forCharacterRange:actualRange:)`). Ngày 02/12/2026, trên máy M1 Pro, Cursor 3.32.24, VS Code 1.148 và Chrome 158 (trang `textarea`) trả khung toàn số 0 cho mọi lần hỏi, còn Notes trả khung thật. Khung vì thế không phân biệt được ô chỉ giữ từ với app tính từ đầu văn bản khi bộ đệm của Chromium đứng yên.
 - **Không có API giúp bỏ qua toạ độ.** Theo tài liệu Apple, cả `selectedRange()` và vùng thay của `insertText(_:replacementRange:)` đều tính trong kho chữ của đối tượng nhận. `NSTextInputClient` không có vùng thay tính tương đối với con trỏ. Giả phím ⌫ như OpenKey thì trái cách thay tại chỗ của Dấu (D1 (Nền tảng)).
 
 ## Nguồn

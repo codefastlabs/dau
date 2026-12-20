@@ -29,8 +29,7 @@
 # not build; 3 Ghostty left the front (stopped); 4 the source did not switch; 5 no line, or fewer
 # lines than --keys, reached the file (no result for the others); 6 the clipboard or the input
 # source could not be put back (named; wins over every other code).
-# Measured with it: docs/internal/history/ResearchLog.md section 4 (the removed D43 approach) and
-# docs/internal/research/GhosttyInput.md section 2 (underline).
+# Measured with it: docs/internal/research/GhosttyInput.md section 2 (underline).
 set -uo pipefail
 ROOT="${0:A:h:h:h:h}"
 source $ROOT/scripts/lib/log.sh

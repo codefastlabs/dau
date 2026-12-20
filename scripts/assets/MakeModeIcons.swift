@@ -5,8 +5,8 @@
 // no font license is involved.
 //
 // The same image is drawn, tinted white, inside the blue ⌃Space indicator under the
-// caret; that only works when the input mode declares TISIconIsTemplate (Info.plist,
-// docs/internal/history/CompatibilityFixed.md). The system cannot draw a text label ("A") for us.
+// caret; that only works when the input mode declares TISIconIsTemplate (Info.plist).
+// The system cannot draw a text label ("A") for us.
 //
 // TODO: replace with the official identity files (Brand.md "File cần xuất").
 //

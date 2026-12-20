@@ -72,28 +72,3 @@ Mỗi file có mục "Hiện trạng" ghi kết luận và ngày ở đầu.
 | [`ProblemReporting.md`](internal/research/ProblemReporting.md) | Các app khác làm luồng báo lỗi trong app thế nào, mẫu nào gỡ chỗ vấp nào của sheet Báo lỗi cũ và mẫu Dấu đã chọn. |
 | [`AppleVietnameseWebsite.md`](internal/research/AppleVietnameseWebsite.md) | Cách Apple dựng trang giới thiệu phần mềm (bố cục, chữ, hiệu ứng) và cách nào hợp với trang Dấu. |
 | [`TypingTestAppReuse.md`](internal/research/TypingTestAppReuse.md) | Bộ hồi quy gõ mở lại cửa sổ cho từng ô hay gõ nhiều ca trong một cửa sổ: thời gian của mỗi ô, lỗi nào cần cách nào và phép thử bằng bản đột biến. |
-
-### Lịch sử
-
-Mỗi mốc ghi nhật ký thẳng vào `LogM#.md` của nó; việc ngoài mốc ghi vào `LogOutsideMilestones.md`. Sự kiện, số đo và ngày ở đây giữ như lúc ghi.
-
-| Tài liệu | Nội dung |
-|---|---|
-| [`Plans.md`](internal/history/Plans.md) | Kế hoạch của các mốc đã đóng. |
-| [`M2Testing.md`](internal/history/M2Testing.md) | Các đợt gõ thử của M2. |
-| [`LogM0.md`](internal/history/LogM0.md) | Nhật ký M0. |
-| [`LogM1.md`](internal/history/LogM1.md) | Nhật ký M1, gồm bảng số đo của engine. |
-| [`LogM2.md`](internal/history/LogM2.md) | Nhật ký M2, gồm bảng số đo của bộ gõ tối thiểu. |
-| [`LogM3.md`](internal/history/LogM3.md) | Nhật ký M3, gồm bảng số đo của D20 và lần reset khi đổi nguồn. |
-| [`LogM4.md`](internal/history/LogM4.md) | Nhật ký M4. |
-| [`LogM5.md`](internal/history/LogM5.md) | Nhật ký M5. |
-| [`LogM6.md`](internal/history/LogM6.md) | Nhật ký M6. |
-| [`LogM7.md`](internal/history/LogM7.md) | Nhật ký và kế hoạch M7. |
-| [`LogM8.md`](internal/history/LogM8.md) | Nhật ký và kế hoạch M8. |
-| [`LogM9.md`](internal/history/LogM9.md) | Nhật ký phần nền của M9. |
-| [`LogM11.md`](internal/history/LogM11.md) | Nhật ký M11. |
-| [`LogOutsideMilestones.md`](internal/history/LogOutsideMilestones.md) | Nhật ký việc ngoài phạm vi các mốc: phần ngày 29/10–08/11/2026, và từ 05/12/2026 là phát hành beta cùng việc chuyển sang Developer ID. |
-| [`DecisionsLog.md`](internal/history/DecisionsLog.md) | Ngày chốt, bản cũ và lý do đổi của từng quyết định. |
-| [`ResearchLog.md`](internal/history/ResearchLog.md) | Nhật ký tách khỏi các tài liệu nghiên cứu. |
-| [`CompatibilityFixed.md`](internal/history/CompatibilityFixed.md) | Lỗi tương thích đã sửa và chẩn đoán. |
-| [`CommitMap.md`](internal/history/CommitMap.md) | Mã commit cũ và mới sau lần viết lại lịch sử. |

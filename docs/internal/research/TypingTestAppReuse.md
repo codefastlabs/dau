@@ -5,7 +5,7 @@ Trang này xét một câu hỏi về bộ hồi quy gõ trên app thật (`scri
 ## Hiện trạng (20/12/2026)
 
 - **Giữ cách A (mỗi ô một cửa sổ) cho `regression.sh`.** Phép thử ở mục 4 chạy ngày 18/12/2026 trên máy M1 Pro, macOS 27.2.1, Chrome 159, VS Code 1.149 và TextEdit. Cách B (một cửa sổ cho mọi ca) tiết kiệm 52–61% thời gian nhưng không bắt được M1, lỗi loại a mà A bắt được ở 3/3 lượt. Cách D (⌘A ⌫ và đọc lại sau mỗi ca) giữ chỗ đầu tài liệu, nhưng theo ước tính từ số đo của B nó chỉ tiết kiệm khoảng 37–49%, dưới ngưỡng một nửa. Cách D chưa dựng nên con số này là suy luận (mục 4.1).
-- **Từ 20/12/2026, phần không phải gõ của mỗi ô nhỏ hơn mục 1.1.** `run.sh` đọc log của bộ gõ từ một `log stream` mở cho cả lượt chạy, không gọi `log show` ở pha 9 nữa. Bốn ca gõ trong từ (`continuous`, `change-mark`, `delete`, `add-mark-later`) gộp thành ca `word-edits`. Ca này mở đầu bằng các từ của `delete`, nên từ "Chucs" bắt được M1 vẫn nằm ở đầu tài liệu mới. Số đo sau thay đổi nằm ở [`LogM11.md`](../history/LogM11.md) ngày 20/12.
+- **Từ 20/12/2026, phần không phải gõ của mỗi ô nhỏ hơn mục 1.1.** `run.sh` đọc log của bộ gõ từ một `log stream` mở cho cả lượt chạy, không gọi `log show` ở pha 9 nữa. Bốn ca gõ trong từ (`continuous`, `change-mark`, `delete`, `add-mark-later`) gộp thành ca `word-edits`. Ca này mở đầu bằng các từ của `delete`, nên từ "Chucs" bắt được M1 vẫn nằm ở đầu tài liệu mới. Đo ngày 20/12/2026 trên máy M3 Max, macOS 27.3, bản Debug của `5518cb9`, `regression.sh --all` ở 80 ± 30 ms: lượt chạy mất 18 phút 16 giây, so với 28 phút 4 giây trước thay đổi. Mỗi ô tốn 3,0 giây trước khi gõ (trước thay đổi 3,9 giây) và 1,2 giây sau khi gõ (trước thay đổi 3,5 giây).
 - **Thời gian đo được.** Với 13 ca ở nhịp 80 ± 30 ms, cách A mất 139 giây ở Chrome, 181 giây ở VS Code và 145 giây ở TextEdit. Phần gõ trong đó chỉ 52–53 giây, nên phần không phải gõ của A là 6,7–9,9 giây mỗi ô. Cách B mất 67–71 giây, cách C 88–90 giây (mục 4.4).
 - **Bản đột biến nào bị bắt ở đâu.** M3 (loại c, đối chứng dương) bị bắt ở cả A và B, ở cả ba app, với cùng chữ sai. M1 (loại a, phím dồn 10 ms ở VS Code) chỉ lộ ra ở A, luôn ở từ đầu của ca `delete`. M2 (loại b) không bị bắt ở cách nào: các ca hiện có không tạo ra lần đọc hỏng nào, nên muốn kiểm loại b thì cần ca riêng (mục 4.1).
 - **Cách B và C có ô sai trên bản `main` mà A không có** (mục 4.1). Ở VS Code 10 ms, cách B sai ca `select-word` ở 2/6 lượt (cả bản M1 lẫn `main`), còn A đúng 6/6 và Telex của Apple ở cách B đúng 3/3. Ở VS Code 80 ms, cách C mất một lần xuống dòng ở ca `return` (1/1). Nguyên nhân của hai ô này chưa rõ.
@@ -48,7 +48,7 @@ Nguồn: `scripts/selftest/typing/apps/browsers.sh`, `chrome-pages.sh`, `apple-a
 
 ### 1.3 Số đo đã có
 
-Repo không còn `cells.tsv` hay `run.log` của lượt nào, nên mọi số dưới đây lấy từ nhật ký.
+Repo không giữ `cells.tsv` hay `run.log` của lượt nào, nên mỗi dòng dưới đây ghi ngày, bản và số ô của lượt đo.
 
 | Lượt | Ô | Thời gian | Giây mỗi ô |
 |---|---|---|---|
@@ -57,7 +57,7 @@ Repo không còn `cells.tsv` hay `run.log` của lượt nào, nên mọi số d
 | `--apps "safari chrome tiptap" --busy 300:1000`, cùng đêm | 33 | 00:47–00:51 | khoảng 7 |
 | `run.sh`, Chrome, bản Debug, 10/11/2026 | 3 | — | 7–10 |
 
-Nguồn: [`LogM11.md`](../history/LogM11.md) mục 13/12 cho ba dòng đầu, [`LogM6.md`](../history/LogM6.md) mục 10/11 cho dòng cuối. Con số "7–10 giây mỗi ô" trong [`LogM7.md`](../history/LogM7.md) việc mở số 5 lấy từ dòng cuối, đo trước khi có `regression.sh`.
+Dòng cuối đo trước khi có `regression.sh`.
 
 Phần gõ ước từ chuỗi phím của `regression-cases.tsv`, tính mỗi mã `{…}` là một phím và chưa tính thời gian bên trong `{appswitch}` hay `{source:…}`. Mỗi ca gõ 2,7–7,8 giây, trung bình 4,3 giây mỗi ô trên 116 ô của `--all`, tổng 493 giây. Khi gõ với `--out`, tệp `<app>.sent` ghi khoảng cách giữa hai phím đã gửi. Phép thử ở mục 4 dùng tệp đó để tách phần gõ khỏi phần còn lại mà không cần ước.
 
@@ -73,13 +73,13 @@ Ba loại:
 
 | Lỗi | Trạng thái cần | Ca hồi quy liên quan | Nguồn |
 |---|---|---|---|
-| VS Code, từ đầu tiên của tài liệu mới: "Chieeuf" ra "êhieuf" ở 2/9 lượt, 5–20 ms. Ở lần thay đầu, VS Code chưa áp phím nào của loạt phím dồn. Ở đầu văn bản không có chữ của app để chứng minh app chậm. Đã sửa (`dc7208c`, D11 ý "Ở đầu văn bản"). | đầu tài liệu mới, phím dồn | từ đầu của mọi ca, nhưng chỉ khi phím dồn; ở 80 ± 30 ms khoảng cách nhỏ nhất là 50 ms, bằng `InPlaceComposer.settleInterval`, nên gần như không có loạt phím dồn | [`LogM6.md`](../history/LogM6.md) mục 10/11 |
-| Safari, tài liệu mới ở 5 ms: lần thay đầu nhận vị trí chậm 2 thao tác, "Chiều" ra "hieCeuf". Cùng luật với dòng trên. | đầu tài liệu mới, phím dồn | như trên | [`CompatibilityFixed.md`](../history/CompatibilityFixed.md) mục "Safari (mục cũ 5.1)" dưới "Safari và Chrome khi phím dồn hay trang bận" |
+| VS Code, từ đầu tiên của tài liệu mới: "Chieeuf" ra "êhieuf" ở 2/9 lượt, 5–20 ms. Ở lần thay đầu, VS Code chưa áp phím nào của loạt phím dồn. Ở đầu văn bản không có chữ của app để chứng minh app chậm. Đã sửa (`dc7208c`, D11 ý "Ở đầu văn bản"). | đầu tài liệu mới, phím dồn | từ đầu của mọi ca, nhưng chỉ khi phím dồn; ở 80 ± 30 ms khoảng cách nhỏ nhất là 50 ms, bằng `InPlaceComposer.settleInterval`, nên gần như không có loạt phím dồn | đo 10/11/2026, máy M1 |
+| Safari, tài liệu mới ở 5 ms: lần thay đầu nhận vị trí chậm 2 thao tác, "Chiều" ra "hieCeuf". Cùng luật với dòng trên. | đầu tài liệu mới, phím dồn | như trên | đo 17/11/2026, máy M1, Safari 27.2: sai 1/3 lượt |
 | Safari vừa mở đảo thứ tự hai phím đầu ("hCieeuf"). Telex của Apple cũng gặp. Dấu không sửa ca này. | app vừa khởi động | ô đầu tiên của `safari`; cả hai cách chạy chỉ có một lần cho mỗi lượt | [`Compatibility.md`](../Compatibility.md) mục 5.1 đoạn "Safari vừa mở"; [`LateAnswerFixes.md`](LateAnswerFixes.md) mục 5.5 |
 | WebStorm: khi lần khôi phục ở Return là lần thay đầu tiên từ lúc kích hoạt, từ vẫn mất. Đây là hệ quả đã chấp nhận của D4. | lần kích hoạt mới | `restore-return` không chạy ở WebStorm | D4 ý "Ô chọn rồi gõ"; [`Compatibility.md`](../Compatibility.md) mục 5.9 |
 | Sau khi cài lại bộ gõ, app đang có ô nhập không gửi `activateServer`. Đã sửa (`63503ae`). | cài lại bộ gõ khi ô đang có focus | không ca nào; `run.sh` đưa app ra trước nên app luôn gửi `activateServer` và lỗi không hiện | [`IMKCapabilities.md`](IMKCapabilities.md) mục 4.5 |
-| Google Docs với bản tự gạch chân đã gỡ: mỗi tab mới sai hai từ đầu, còn các lượt sau trong cùng tab đúng cả câu (Chrome 2/2, Safari 2/2), vì controller của tab còn nhớ trạng thái. | tab mới | ngoài bộ hồi quy | [`CompatibilityFixed.md`](../history/CompatibilityFixed.md) mục "Tự gạch chân ở ô giấu chữ" |
-| Word trên web bỏ lần soạn chữ đánh dấu đầu tiên của tài liệu trống (chế độ gạch chân). | tài liệu trống | ngoài bộ hồi quy | [`Compatibility.md`](../Compatibility.md) mục 5.10; [`LogM7.md`](../history/LogM7.md) mục 22/11 |
+| Google Docs với bản tự gạch chân đã gỡ: mỗi tab mới sai hai từ đầu, còn các lượt sau trong cùng tab đúng cả câu (Chrome 2/2, Safari 2/2), vì controller của tab còn nhớ trạng thái. | tab mới | ngoài bộ hồi quy | đo 26/11/2026, máy M1 Pro, Chrome 157.0.8103.79, Safari 27.2 |
+| Word trên web bỏ lần soạn chữ đánh dấu đầu tiên của tài liệu trống (chế độ gạch chân). | tài liệu trống | ngoài bộ hồi quy | [`Compatibility.md`](../Compatibility.md) mục 5.10 |
 
 Dòng Google Docs là bằng chứng trực tiếp duy nhất rằng cách chạy đổi được kết quả: lỗi chỉ hiện ở tab mới và mất đi khi gõ lại trong cùng tab.
 
@@ -87,19 +87,19 @@ Dòng Google Docs là bằng chứng trực tiếp duy nhất rằng cách chạ
 
 | Lỗi | Trạng thái cần | Ca hồi quy liên quan | Nguồn |
 |---|---|---|---|
-| Một lần đọc không nhận được gì làm D20 tắt tới lần kích hoạt sau, nên "cao␣⌫s" ra "caos" ở app Claude. Lỗi do người dùng gặp. Lần đọc hỏng đầu tiên chưa bắt được ngoài đời. Đã sửa (`6fc7fd3`): nay hai lần hỏng liền nhau mới tắt. | trạng thái của một lần kích hoạt (`InPlaceComposer.failedReads`) | `add-mark-later`, `arrow-edit`; mở lại cửa sổ mỗi ô xoá bộ đếm này, nên cách A không bao giờ thấy lỗi này | D20 ý "Phạm vi"; [`DecisionsLog.md`](../history/DecisionsLog.md) mục D20 ngày 17/11; [`LogM7.md`](../history/LogM7.md) mục 17/11 |
-| Chrome ở 1 ms trả một vị trí cũ suốt khoảng 190 phím. Ở phím thứ 271, các thao tác mà phép chứng minh cần đã rời bộ nhớ 256 thao tác (`FollowedText.editLimit`), nên Dấu thay nhầm chữ đầu câu. Lỗi còn mở. | hơn 256 thao tác từ lúc vị trí được theo dõi, trong loạt phím dồn | không ca nào: mỗi ca có 21–63 phím. Return, mọi phím tắt và phím di chuyển xoá bộ nhớ thao tác (`InPlaceComposer.reset`), nên cách B nối ca bằng ↩ cũng không cho thao tác tích quá một ca. Khi app rảnh, ở 10 ms Chrome chỉ có 0–3 phím thay chữ đi đường `late` ([`LogM11.md`](../history/LogM11.md) mục 13/12, thang nhịp). Ở 80 ms con số đó chưa đo, nhưng nhiều khả năng không lớn hơn (suy luận), nên lỗi khó lộ ra ở cách nào. | [`ChromeStaleAnswerPastEditLimit.md`](ChromeStaleAnswerPastEditLimit.md); [`Progress.md`](../Progress.md) việc mở 4 |
+| Một lần đọc không nhận được gì làm D20 tắt tới lần kích hoạt sau, nên "cao␣⌫s" ra "caos" ở app Claude. Lỗi do người dùng gặp. Lần đọc hỏng đầu tiên chưa bắt được ngoài đời. Đã sửa (`6fc7fd3`): nay hai lần hỏng liền nhau mới tắt. | trạng thái của một lần kích hoạt (`InPlaceComposer.failedReads`) | `add-mark-later`, `arrow-edit`; mở lại cửa sổ mỗi ô xoá bộ đếm này, nên cách A không bao giờ thấy lỗi này | D20 ý "Phạm vi"; commit `6fc7fd3` |
+| Chrome ở 1 ms trả một vị trí cũ suốt khoảng 190 phím. Ở phím thứ 271, các thao tác mà phép chứng minh cần đã rời bộ nhớ 256 thao tác (`FollowedText.editLimit`), nên Dấu thay nhầm chữ đầu câu. Lỗi còn mở. | hơn 256 thao tác từ lúc vị trí được theo dõi, trong loạt phím dồn | không ca nào: mỗi ca có 21–63 phím. Return, mọi phím tắt và phím di chuyển xoá bộ nhớ thao tác (`InPlaceComposer.reset`), nên cách B nối ca bằng ↩ cũng không cho thao tác tích quá một ca. Khi app rảnh, ở 10 ms Chrome chỉ có 0–3 phím thay chữ đi đường `late` (đo 13/12/2026, máy M3 Max, Chrome 158.0.8127.109, bản Debug của `9c3553a`). Ở 80 ms con số đó chưa đo, nhưng nhiều khả năng không lớn hơn (suy luận), nên lỗi khó lộ ra ở cách nào. | [`ChromeStaleAnswerPastEditLimit.md`](ChromeStaleAnswerPastEditLimit.md); [`Progress.md`](../Progress.md) việc mở 4 |
 | Google Docs: lần gõ đầu vào tài liệu mới ra một kiểu sai, hai lần gõ sau vào chính tài liệu đó ra kiểu mất dấu. Nguyên nhân chưa rõ. Một giả thuyết còn mở là trạng thái của tài liệu sau nhiều lần xoá. | có thể là tài liệu dùng lâu (chưa rõ) | ngoài bộ hồi quy | [`Compatibility.md`](../Compatibility.md) mục 5.10 đoạn "Google Docs, thay tại chỗ" |
 
 ### 2.3 Loại c
 
-Mọi lỗi mà chính bộ hồi quy đã tìm ra thuộc loại này. Ở Notes, ⌘⇧Z không trả lại từ (mục 5.8). Ở TextEdit, tự sửa chính tả của macOS đổi chữ (mục 6.1). Ở Chrome khi trang bận có hai ca: ⌘Z ⌘⇧Z rồi gõ tiếp (đã sửa, `4e1d660`) và ⌘A rồi gõ đè. Ở Safari khi trang bận, ca `arrow-edit` sai, còn ca `undo-type` có lượt mà ⌘Z của Safari xoá cả từ. Ở WebStorm, ⌘Z có lúc hoàn tác cả lượt gõ. Các mục này nằm ở [`Compatibility.md`](../Compatibility.md) đầu mục 5, mục 5.1, 5.2, 5.8, 5.9 và [`LogM11.md`](../history/LogM11.md) mục 13/12. Các lỗi đã sửa còn lại cũng thuộc loại c: ⌫ chưa áp (`622c2b2`), phím di chuyển chưa áp (`2be79e0`), vùng thay còn chọn ở Blink (`f03fd92`), ô chỉ giữ từ trước con trỏ (`9e020c1`), D20 khi phím dồn (`0b1a42d`), Return ở Zed và Tab ở Sublime Text ([`Compatibility.md`](../Compatibility.md) mục 5.13).
+Mọi lỗi mà chính bộ hồi quy đã tìm ra thuộc loại này. Ở Notes, ⌘⇧Z không trả lại từ (mục 5.8). Ở TextEdit, tự sửa chính tả của macOS đổi chữ (mục 6.1). Ở Chrome khi trang bận có hai ca: ⌘Z ⌘⇧Z rồi gõ tiếp (đã sửa, `4e1d660`) và ⌘A rồi gõ đè. Ở Safari khi trang bận, ca `arrow-edit` sai, còn ca `undo-type` có lượt mà ⌘Z của Safari xoá cả từ. Ở WebStorm, ⌘Z có lúc hoàn tác cả lượt gõ. Các mục này nằm ở [`Compatibility.md`](../Compatibility.md) đầu mục 5, mục 5.1, 5.2, 5.8 và 5.9. Các lỗi đã sửa còn lại cũng thuộc loại c: ⌫ chưa áp (`622c2b2`), phím di chuyển chưa áp (`2be79e0`), vùng thay còn chọn ở Blink (`f03fd92`), ô chỉ giữ từ trước con trỏ (`9e020c1`), D20 khi phím dồn (`0b1a42d`), Return ở Zed và Tab ở Sublime Text ([`Compatibility.md`](../Compatibility.md) mục 5.13).
 
 Lượt "Coffee" ở TextEdit và Notes sau `{source:us}` là hành vi sửa chính tả tự động của macOS, không phải lỗi ([`Compatibility.md`](../Compatibility.md) đầu mục 5).
 
 ### 2.4 Lỗi của chính bộ khung thử khi mở cửa sổ
 
-Mở cửa sổ mỗi ô cũng là nguồn của các ô không có kết quả. Bảng Open của TextEdit từng lấy focus giữa lúc gõ khi app vừa mở. Antigravity vừa mở không cho đọc `AXFocusedUIElement` trong ít nhất 49 giây. Safari có lúc mở trang với focus ở thanh địa chỉ. Zen mở trang từ app khác trong một cửa sổ riêng. Nguồn: [`LogM11.md`](../history/LogM11.md) mục 12/12 và 13/12, `focus_test_field` và `open_zen_tab` trong `apps/browsers.sh`. Các lỗi này không phải lỗi của Dấu, nhưng mỗi lần mở là thêm một lần chúng có thể xảy ra.
+Mở cửa sổ mỗi ô cũng là nguồn của các ô không có kết quả. Bảng Open của TextEdit từng lấy focus giữa lúc gõ khi app vừa mở. Antigravity vừa mở không cho đọc `AXFocusedUIElement` trong ít nhất 49 giây. Safari có lúc mở trang với focus ở thanh địa chỉ. Zen mở trang từ app khác trong một cửa sổ riêng. Các lượt này chạy từ 12/12 tới 15/12/2026 trên máy M3 Max. Cách khung thử tránh chúng nằm ở `focus_test_field` và `open_zen_tab` trong `apps/browsers.sh`. Các lỗi này không phải lỗi của Dấu, nhưng mỗi lần mở là thêm một lần chúng có thể xảy ra.
 
 ## 3. Mỗi cách chạy tạo lại trạng thái nào
 
@@ -109,12 +109,12 @@ Trạng thái của Dấu nằm ở bốn tầng, đọc từ `DauInputControlle
 
 - **Theo từ.** `InPlaceComposer.reset` xoá từ đang gõ và vị trí con trỏ đang theo dõi (`CursorTracker.invalidate`, gồm danh sách thao tác của `FollowedText`). Mọi phím tắt và phím di chuyển gọi nó (`KeyRoute.ignore`, `KeyRoute.move`). Return và Tab cũng gọi nó sau khi kết thúc từ (`handleEndWord`), vì Dấu không biết app làm gì với phím đó. Mọi lần kích hoạt, `deactivateServer` và `commitComposition` cũng vậy. Dấu cách và dấu câu do Dấu tự chèn thì không gọi nó, nên vị trí theo dõi và danh sách thao tác đi tiếp qua chỗ ngắt từ (`CursorTracker.endWord`).
 - **Theo lần kích hoạt.** `InPlaceComposer.activate` đặt lại bộ đếm lần đọc hỏng (`failedReads`), giờ của phím trước, loại ô "chọn rồi gõ" (`FieldReplacement`) và cờ sau phím tắt. Hàm này chạy ở `activateServer` và khi client đổi (`noteClient`).
-- **Theo controller.** IMK tạo một controller cho mỗi phiên nhập mà app client tạo [Apple, `IMKInputController`]. Controller giữ `ClientActivation`, các bộ nghe cài đặt, nguồn đầu vào và yêu cầu thoát. Ở Chrome, mỗi tab là một client riêng với một controller riêng. Tab mới có client mới ([`LogM7.md`](../history/LogM7.md) mục 25/11; [`WebEditorInput.md`](WebEditorInput.md) ý "Đơn vị nhớ"). App khác tạo phiên nhập mới khi nào thì chưa đo (suy luận, cần kiểm chứng).
+- **Theo controller.** IMK tạo một controller cho mỗi phiên nhập mà app client tạo [Apple, `IMKInputController`]. Controller giữ `ClientActivation`, các bộ nghe cài đặt, nguồn đầu vào và yêu cầu thoát. Ở Chrome, mỗi tab là một client riêng với một controller riêng. Tab mới có client mới ([`WebEditorInput.md`](WebEditorInput.md) ý "Đơn vị nhớ"). App khác tạo phiên nhập mới khi nào thì chưa đo (suy luận, cần kiểm chứng).
 - **Theo tiến trình.** Tiến trình bộ gõ chỉ khởi động lại khi cài bản mới. Không cách chạy nào dưới đây chạm tới tầng này.
 
 Phía app có ba thứ đổi theo cách chạy: chỗ đầu tài liệu (chữ trước con trỏ), lịch sử hoàn tác và độ dài văn bản.
 
-Apple chỉ tả `activateServer(_:)` là "Activates the input method server" và `deactivateServer(_:)` là "Deactivates the input method server" [Apple]. Tài liệu không nói app gọi chúng khi nào. Việc mở cửa sổ mới hay ⌘⇥ đi rồi quay lại có làm app gọi `activateServer` hay không vì vậy là suy luận, cần kiểm chứng. Nhật ký chưa có lượt nào đếm dòng `name=activate` theo cách chuyển app; ô đếm đó ghi ở [`LogM7.md`](../history/LogM7.md) là chưa đo.
+Apple chỉ tả `activateServer(_:)` là "Activates the input method server" và `deactivateServer(_:)` là "Deactivates the input method server" [Apple]. Tài liệu không nói app gọi chúng khi nào. Việc mở cửa sổ mới hay ⌘⇥ đi rồi quay lại có làm app gọi `activateServer` hay không vì vậy là suy luận, cần kiểm chứng. Chưa có lượt nào đếm dòng `name=activate` theo cách chuyển app.
 
 ### 3.2 Bốn cách chạy
 

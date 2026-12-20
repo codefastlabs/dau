@@ -457,7 +457,7 @@ extension CursorTracker {
     /// How many of the latest edits an app may lack from an answer `rebuild` still takes
     /// as late.
     struct LatenessBudget: Equatable {
-        /// At a human pace a busy page answered at most one key behind (LogM6.md). More would
+        /// At a human pace a busy page answered at most one key behind (LateAnswerFixes.md, section 4). More would
         /// also take for late a text replaced by the same letters at the same place (⌘A the
         /// input method never sees, then the word typed again), which D11 must re-read.
         static let humanPaceEdits = 2

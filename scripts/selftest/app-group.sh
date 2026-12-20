@@ -33,8 +33,7 @@
 #
 # `synchronize=failed` from the app is only reported, not a failure: on macOS 27 the App Group
 # suite's synchronize() returns false even when the write goes through (the input method and a new
-# app process both read it back; docs/internal/Architecture.md, DauShared;
-# docs/internal/history/DecisionsLog.md, "Câu hỏi đã trả lời", "App Group với bản ký ad-hoc").
+# app process both read it back; docs/internal/Architecture.md, DauShared).
 #
 # Ends with a "✓" verdict or a "✗" verdict plus hints (scripts/lib/log.sh). Exit status: 0 success;
 # 1 the check failed or a step before it failed; 2 a bad call (no --yes); 130 on ⌃C.

@@ -47,7 +47,7 @@ Gửi sau phím ra đúng, cả ở 30 ms và trong vim, khi Dấu đã biết �
 - Return hay Tab kết thúc một từ cần khôi phục (D4) đi trước phần sửa, nên từ giữ như đang hiện.
 - vim ở chế độ lệnh và less nhận DEL như phím thường.
 
-Dấu bỏ cách này cùng D43 cũ. Số đo từng cách nằm ở [`ResearchLog.md`](../history/ResearchLog.md) mục 4, mã còn trong git ở commit d916a0d.
+Dấu không dùng cách này (D43). Mã của cách này còn trong git ở commit d916a0d.
 
 ## 3. Bộ gõ khác trong Ghostty
 

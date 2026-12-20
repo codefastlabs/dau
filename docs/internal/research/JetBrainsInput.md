@@ -1,6 +1,6 @@
 # Gõ trong WebStorm (JetBrains Runtime): terminal và trình soạn thảo
 
-Chữ của bộ gõ đi từ macOS tới terminal và trình soạn thảo của WebStorm theo đường nào. Phần còn lại cho biết Dấu (thay tại chỗ bằng `insertText(_:replacementRange:)`) ra chữ gì ở đó. Mục 1–3 tả cơ chế đọc từ mã nguồn. Mục 4 ghi kết quả của lượt đo ngày 17/11/2026 và lượt đo lại ngày 01/12/2026. Dự đoán trước lượt đo và chẩn đoán chi tiết của lỗi đã hết nằm ở [`docs/internal/history/ResearchLog.md`](../history/ResearchLog.md) mục 5. Điều chưa đo được ghi rõ "chỉ từ mã nguồn". Người góp mã đọc khi sửa hoặc đo việc gõ trong WebStorm và các IDE JetBrains.
+Chữ của bộ gõ đi từ macOS tới terminal và trình soạn thảo của WebStorm theo đường nào. Phần còn lại cho biết Dấu (thay tại chỗ bằng `insertText(_:replacementRange:)`) ra chữ gì ở đó. Mục 1–3 tả cơ chế đọc từ mã nguồn. Mục 4 ghi kết quả của lượt đo ngày 17/11/2026 và lượt đo lại ngày 01/12/2026. Điều chưa đo được ghi rõ "chỉ từ mã nguồn". Người góp mã đọc khi sửa hoặc đo việc gõ trong WebStorm và các IDE JetBrains.
 
 Phiên bản đã đọc:
 
@@ -238,11 +238,17 @@ Chuỗi phím `windows carr tooi yeeu tieengs Vieetj, Sunrise `, đáp án "wind
 
 Lỗi này chỉ có ở bản Dấu trước N3 và đã hết (mục 4.4). Ngày 17/11/2026, Dấu thay tại chỗ trong trình soạn thảo ra "ưindows car tôi yêu tiếng Việt, Sủnise ". Log theo phím cho thấy chắc chắn rằng Dấu bị reset sau mỗi phím đi thẳng và không bị reset sau phím Dấu tự gửi chữ. Phím kế tiếp vì vậy đi đường đọc của D20. D20 dựng lại được từ tiếng Việt từ chữ đang hiện, nên chữ tiếng Việt vẫn đúng, nhưng mỗi lần dựng lại dời mốc khôi phục D4 tới chữ đang hiện, nên phím gốc của từ nước ngoài bị mất.
 
-Trong năm giả thuyết đã xét (H1, H1', H2, H3, H4), chỉ H1' khớp mọi dòng log: lời gọi `markedTextAbandoned:` mà JBR làm ở cuối mỗi `insertText` (mục 1.2) tới Dấu thành `commitComposition`, chỉ khi lời gọi đến lúc Dấu không còn trong `handle`, tức với chữ AppKit tự chèn cho phím đi thẳng. Phần quyết định của H1' chưa có nguồn. Log theo phím, bảng giả thuyết và diễn giải từng từ nằm ở [`docs/internal/history/ResearchLog.md`](../history/ResearchLog.md) mục 5 (mục 4.2 cũ).
+Trong năm giả thuyết đã xét (H1, H1', H2, H3, H4), chỉ H1' khớp mọi dòng log: lời gọi `markedTextAbandoned:` mà JBR làm ở cuối mỗi `insertText` (mục 1.2) tới Dấu thành `commitComposition`, chỉ khi lời gọi đến lúc Dấu không còn trong `handle`, tức với chữ AppKit tự chèn cho phím đi thẳng. Phần quyết định của H1' chưa có nguồn.
 
-### 4.3 Dự đoán trước lượt đo
+### 4.3 Cách Dấu ra chữ ở terminal Reworked
 
-Dự đoán trước lượt đo 17/11 (chuỗi `toois vieetj dd `), cách Dấu ra "toôis vieêtj dđ " ở terminal Reworked theo từng phím và byte xuống pty theo dự đoán nằm ở [`docs/internal/history/ResearchLog.md`](../history/ResearchLog.md) mục 5 (mục 4.3 cũ). Lượt đo khớp các dự đoán đã đo được: ở terminal, chữ thay nối sau chữ cũ và không có byte DEL; gạch chân đúng ở cả hai ô (mục 4.1). Các dự đoán chưa đo về Return và terminal Classic nằm ở mục "Hiện trạng", ý "Chỉ từ mã nguồn, chưa đo", và ở mục 2.2, 2.3.
+Mục này tả bản Dấu trước N3, bản đã đo ngày 17/11; terminal Reworked chưa đo lại sau N3. Với chuỗi `toois vieetj dd ` (đáp án "tối việt đ "), phím cách nhau 120 ms và shell kịp in lại mỗi phím, cơ chế ở mục 2.2 cho Dấu thay tại chỗ ra "toôis vieêtj dđ " theo các bước sau:
+
+1. Ở `t`, lần đọc của D20 thấy dấu nhắc, không có từ, và Dấu biết vị trí. Ở `oo`, lần thay đầu khớp vị trí nên Dấu thay "o" bằng "ô", nhưng terminal nối "ô" sau chữ cũ thành "toô". Từ đây vị trí thật đi trước vị trí Dấu theo dõi một ký tự.
+2. `i` đi thẳng. `s` cần thay "ôi" thì gặp `selectedRange` lệch, nên Dấu đọc lại từ trước con trỏ là "toôi" (D11, "Dựng lại khi lệch"). Chữ đó không phải tiếng Việt, nên `s` đi thẳng.
+3. `vieetj` và `dd` đi cùng đường, ra "vieêtj" và "dđ".
+
+Byte xuống pty theo cơ chế này là t o ô i s ␠ v i e ê t j ␠ d đ ␠, mỗi phím một lần ghi, không có byte DEL. Lượt đo 17/11 khớp các điều đo được: ở terminal, chữ thay nối sau chữ cũ và không có byte DEL; gạch chân đúng ở cả hai ô (mục 4.1). Các dự đoán chưa đo về Return và terminal Classic nằm ở mục "Hiện trạng", ý "Chỉ từ mã nguồn, chưa đo", và ở mục 2.2, 2.3.
 
 ### 4.4 Lượt đo 01/12/2026, sau N3
 
