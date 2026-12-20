@@ -53,6 +53,8 @@ final class DauInputController: IMKInputController {
     /// The selected input source seen last (`InputSourceChange`), nil if unknown.
     private var lastSourceID: String?
     private var unseenShortcut = UnseenShortcut()
+    /// Tells the latest commit request from older ones whose wait is still running.
+    private var commitRequest: UInt64 = 0
 
     // MARK: - Keys
 
@@ -291,12 +293,44 @@ final class DauInputController: IMKInputController {
         super.deactivateServer(sender)
     }
 
-    /// The client wants the composition ended now (click elsewhere, focus change…). super is
-    /// not called: its default would insert `composedString`, which Dấu does not use.
+    /// The client wants the composition ended now: focus or input source change, or a key the
+    /// app keeps for itself (Tab in Sublime Text). In-place mode waits
+    /// `InPlaceComposer.commitSettle` for the `deactivateServer` of a focus or source change
+    /// before the word ends as at a word boundary (D4); any other mode or word resets now.
+    /// super is not called: its default would insert `composedString`, which Dấu does not use.
     override func commitComposition(_ sender: Any!) {
         outsideKey { [self] in
-            _ = resetComposition(client: sender)
             perf.note("commit-composition", app: clientApp)
+            guard !underline, sender is IMKTextInput, inPlace.commitRequested(engine: &engine) else {
+                _ = resetComposition(client: sender)
+                return
+            }
+            commitRequest &+= 1
+            let request = commitRequest
+            let target = WeakController(self)
+            DispatchQueue.main.asyncAfter(deadline: .now() + InPlaceComposer.commitSettle) {
+                guard DauInputController.isOnMain(.commitSettle) else { return }
+                target.controller?.endWordOnCommit(request)
+            }
+        }
+    }
+
+    /// `request`: the commit request this wait is for; a newer one has its own wait.
+    private func endWordOnCommit(_ request: UInt64) {
+        outsideKey { [self] in
+            guard request == commitRequest, !underline else { return }
+            // D18: the session's client, nil once it is gone.
+            guard let client = client() else {
+                resetComposition()
+                return
+            }
+            let timed = TimedClient(client)
+            switch inPlace.endWordOnCommit(engine: &engine, client: timed) {
+            case .none: break
+            case .restored: perf.note("commit-restore", app: clientApp)
+            case .restoredBeforeWhitespace: perf.note("commit-restore-whitespace", app: clientApp)
+            case .reset: perf.note("commit-reset", app: clientApp)
+            }
         }
     }
 
@@ -570,6 +604,7 @@ final class DauInputController: IMKInputController {
         case settingsReload = "settings-reload"
         case inputSourceChange = "input-source-change"
         case quitRequest = "quit-request"
+        case commitSettle = "commit-settle"
     }
 
     /// True on the main thread. Otherwise the caller skips its work (D18), and the first
