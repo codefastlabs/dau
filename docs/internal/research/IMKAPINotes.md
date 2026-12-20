@@ -2,9 +2,9 @@
 
 Những gì tài liệu và header chính thức của Apple nói về các API mà bộ gõ của Dấu dùng (`Apps/DauInputMethod`), và hệ quả cho các quyết định. Chỉ ghi điều có nguồn; chỗ suy luận ghi rõ. Người góp mã đọc trước khi đổi chỗ gọi IMK trong bộ gõ.
 
-## Hiện trạng (11/12/2026)
+## Hiện trạng (20/12/2026)
 
-- Header đọc trong Xcode 27.1, SDK `MacOSX27.0.sdk`, lúc làm M2 (Bộ gõ tối thiểu) và M3 (Độ tin cậy); chưa đọc lại trên SDK mới hơn.
+- Header đọc trong Xcode 27.1, SDK `MacOSX27.0.sdk`; chưa đọc lại trên SDK mới hơn.
 - Hệ quả chính:
   - Tham số của IMK có thể nil. `NSEvent.characters` ném ngoại lệ trên sự kiện không phải phím: cơ sở của D18 (Phòng thủ với IMK).
   - Ứng dụng không hỗ trợ TSMDocumentAccess bỏ qua `replacementRange` và trả `NSNotFound` cho `selectedRange()`: ở đó thay chữ tại chỗ không thể đúng, cần marked text (D13 (Gạch chân là đường lui cuối cùng)).

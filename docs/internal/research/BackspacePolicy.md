@@ -2,9 +2,9 @@
 
 Trang này so bốn cách xử lý ⌫ trong từ đang gõ trên mọi âm tiết engine của Dấu nhận. Đây là cơ sở của D32 (Backspace). Người bảo trì và người góp mã đọc trang trước khi bàn lại D32 hay D26 (Gõ đúp phím dấu). Bộ gõ khác làm gì và người dùng đã nói gì nằm ở [`TypingCorrectionHabits.md`](TypingCorrectionHabits.md). Sửa chữ ở mức câu (sau dấu cách, quay xa hơn) nằm ở [`EditingTypedText.md`](EditingTypedText.md).
 
-## Hiện trạng (30/11/2026)
+## Hiện trạng (20/12/2026)
 
-- **D32 theo cách xoá chữ kèm dấu, vì đó là phương án duy nhất cho kết quả ⌫ chỉ phụ thuộc chữ đang hiện.** Từ đang gõ và từ đã nằm trong app trông như nhau trên màn hình, vì Dấu thay chữ tại chỗ, không gạch chân (D13 (Gạch chân là đường lui cuối cùng)). ⌫ trên từ đã nằm trong app đi thẳng tới app, và app xoá chữ cuối cùng mọi dấu trên chữ đó. Cách xoá chữ kèm dấu cho cùng kết quả ở cả hai chỗ. Cách đặt lại dấu (D32 trước đây) cho kết quả khác ở 675 âm tiết: "hoà" đang gõ ⌫ ra "hò", còn "hoà" đã nằm trong app ⌫ ra "ho".
+- **D32 theo cách xoá chữ kèm dấu, vì đó là phương án duy nhất cho kết quả ⌫ chỉ phụ thuộc chữ đang hiện.** Từ đang gõ và từ đã nằm trong app trông như nhau trên màn hình, vì Dấu thay chữ tại chỗ, không gạch chân (D13 (Gạch chân là đường lui cuối cùng)). ⌫ trên từ đã nằm trong app đi thẳng tới app. App xoá chữ cuối cùng mọi dấu trên chữ đó. Cách xoá chữ kèm dấu cho cùng kết quả ở cả hai chỗ. Cách đặt lại dấu cho kết quả khác ở 675 âm tiết: "hoà" đang gõ ⌫ ra "hò", còn "hoà" đã nằm trong app ⌫ ra "ho".
 - **Cách đặt lại dấu làm hỏng thói quen xoá tới chữ sai rồi gõ lại.** Đây là cách sửa của người quen app thường và các bộ gõ xoá chữ kèm dấu (UniKey, OpenKey, EVKey). Với lỗi lỡ phím dấu, thói quen này ra đúng ở 12.845 trên 12.975 ca với cách xoá chữ kèm dấu, nhưng chỉ ở 7.645 ca với cách đặt lại dấu. Ví dụ, với cách đặt lại dấu, "hoá" ⌫ rồi `a` lại ra "hoá", vì dấu dời sang "o" rồi lại về "a".
 - **Cách đặt lại dấu chỉ hơn ở lỗi nhầm nguyên âm cuối.** Ví dụ, "hoà" ⌫ `e` ra "hoè" vì dấu còn lại. Ở loại lỗi này, cách đặt lại dấu cần trung bình 2,39 phím, còn cách xoá chữ kèm dấu cần 2,52.
 - **Cách hoàn tác phím của iOS và cách bỏ dấu trước bị loại.** Cả hai cho kết quả ⌫ phụ thuộc lịch sử phím hoặc khác ⌫ của app ở hầu hết dạng chữ có dấu (mục 3).
@@ -13,7 +13,7 @@ Trang này so bốn cách xử lý ⌫ trong từ đang gõ trên mọi âm ti�
 ## 1. Bốn phương án
 
 - **Xoá chữ kèm dấu (D32 hiện nay).** ⌫ xoá chữ cuối đang hiện. Dấu thanh nằm trên chữ đó thì mất theo, nằm trên chữ khác thì giữ nguyên chỗ ("hoà" ⌫ → "ho", "toán" ⌫ → "toá"). Đây là cách của UniKey, bamboo, Gõ Nhanh, XKey và OpenKey ([`TypingCorrectionHabits.md`](TypingCorrectionHabits.md) mục 1.1), và là điều app tự làm khi ⌫ trên chữ đã có.
-- **Đặt lại dấu (D32 trước đây).** ⌫ xoá chữ cuối đang hiện. Dấu thanh thuộc về âm tiết nên còn lại khi từ còn nguyên âm, và chuyển sang chỗ đúng theo luật đặt dấu ("hoà" ⌫ → "hò", "toán" ⌫ → "toá").
+- **Đặt lại dấu.** ⌫ xoá chữ cuối đang hiện. Dấu thanh thuộc về âm tiết nên còn lại khi từ còn nguyên âm và chuyển sang chỗ đúng theo luật đặt dấu ("hoà" ⌫ → "hò", "toán" ⌫ → "toá").
 - **Hoàn tác phím.** ⌫ bỏ tác dụng của phím vừa gõ, trừ khi phím đó đặt dấu lên chính chữ cuối thì xoá chữ đó ("toans" ⌫ → "toan", "tosan" ⌫ → "toá", "hoaf" ⌫ → "ho", "cass" ⌫ → "cá"). Đây là luật suy ra từ Telex của iOS 26.5. Luật này cho đúng 14 ca ⌫ đã đo trên iOS ([`CompetitorComparison.md`](CompetitorComparison.md) mục 4.1 và 4.2). Với ba ⌫ liên tiếp trở lên, luật chỉ là ngoại suy, chưa đo.
 - **Bỏ dấu trước.** ⌫ bỏ dấu thanh khi từ có dấu, từ không có dấu thì xoá chữ cuối ("toán" ⌫ → "toan", "toan" ⌫ → "toa"). Chưa bộ gõ nào đã kiểm làm vậy. Phương án này có trong phép so vì nó sửa được lỗi lỡ phím dấu bằng một ⌫.
 

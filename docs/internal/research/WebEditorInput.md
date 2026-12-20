@@ -363,7 +363,7 @@ Câu thử, nhịp và lệnh của lượt ngày 17/11 nằm ở [`docs/interna
   - **Chrome:** ký tự ở vị trí 0 đổi lớp theo phím vừa gõ, nên đó là ký tự ngay trước con trỏ. Từ vị trí 1 trở đi còn một đoạn chữ dài gần bằng câu đã gõ: đọc `(0, 64)` có chữ khi câu đã quá 64 ký tự, đọc 16 ký tự từ vị trí 1 có chữ cái dù sau con trỏ trong tài liệu không có gì. Đoạn đó không phải chữ nằm sau con trỏ. Nó là chữ gì thì chưa rõ, vì mã dò không ghi chữ.
   - **Safari:** cả ô chỉ có một ký tự vô hình (79/79). Mọi vùng dài hơn một ký tự đều trả nil.
   - **Thay `(0, N)` với N từ 2 trở lên không chạy ở trình duyệt nào.** Chrome (1 lượt): Google Docs không áp lần thay đầu tiên ("minhf" ra "minh", mất cả dấu lẫn phím f). Sau đó vị trí báo về tăng dần theo phím, nhưng mọi lần thay sau đều mất dấu ("Hôm nay minh hoc tiengs Viet voi ban, buoi hoc online rat vui."). Tải lại trang thì tab về như cũ (một lượt chỉ đọc sau đó ra đúng chữ của ngày 17/11). Safari (1 lượt): Google Docs chỉ thay một ký tự rồi chèn cả phần mới ("Hôm nay minình học tiênếng Viêệt voơới baạn, buôổi học online râất vui."), tab vẫn chạy bình thường.
-  - Lượt chỉ đọc ra cùng chữ với ngày 17/11 ở cả hai trình duyệt, nên việc Dấu tự chèn ký tự (N3, có trong bản `5637bdf`) không đổi kết quả ở Google Docs.
+  - Lượt chỉ đọc ra cùng chữ với ngày 17/11 ở cả hai trình duyệt. Bản `5637bdf` đã tự chèn ký tự (N3), nên chẩn đoán ngày 17/11 cũng đúng với cách Dấu gửi ký tự hiện nay.
 
 ## 11. Bộ gõ IMK cho tiếng khác
 

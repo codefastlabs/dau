@@ -4,12 +4,12 @@ Tài liệu này ghi cách dựng trang web của Dấu bằng TanStack Start b�
 
 Mỗi khẳng định ghi rõ nguồn của nó: **đo** (điều kiện ở mục "Điều kiện đo"), **tài liệu** hay **mã nguồn** (URL ở mục "Nguồn") hoặc **suy luận** (ghi rõ tại chỗ).
 
-## Hiện trạng (29/11/2026)
+## Hiện trạng (20/12/2026)
 
 **Kết luận.**
 
 - TanStack Start bản React dựng trang tải về thành HTML tĩnh. Trang thử đầy đủ có thẻ mô tả, favicon, màu đã sửa tương phản, nút tải nhận ra máy không phải Mac và chính sách CSP. Trang này đạt 100 ở cả bốn hạng mục Lighthouse, cả trên điện thoại lẫn máy tính (đo, mục 1).
-- Trang thật trong `site/` dựng theo tài liệu này ngày 24/11/2026 và cũng đạt 100 ở cả bốn hạng mục Lighthouse trên điện thoại, ở cả `/` lẫn `/en`. Lượt đo gần nhất (01/12/2026, máy M1 Pro, Chrome 158 headless, 3 lượt mỗi trang, `pnpm lighthouse`) đạt 100 ở cả chế độ sáng lẫn chế độ tối, LCP 0,91 s ở `/` và 0,97 s ở `/en`, CLS 0.
+- Trang thật trong `site/` dựng theo tài liệu này và cũng đạt 100 ở cả bốn hạng mục Lighthouse trên điện thoại, ở cả `/` lẫn `/en`. Lượt đo gần nhất (01/12/2026, máy M1 Pro, Chrome 158 headless, 3 lượt mỗi trang, `pnpm lighthouse`) đạt 100 ở cả chế độ sáng lẫn chế độ tối, LCP 0,91 s ở `/` và 0,97 s ở `/en`, CLS 0.
 - Phần JS tối thiểu của một trang React hydrate là phần chạy của React (66,6 KB gzip) cộng router của TanStack (30,2 KB gzip). Tuỳ chọn cấu hình của router và Vite không giảm được phần này (đo).
 - Trang hydrate cả trang theo mặc định, không dùng Deferred Hydration (`Hydrate`). `Hydrate` chỉ bớt 6,1 KB JS khi hiệu năng đã là 100. API này còn thử nghiệm và có lỗi mở làm mất HTML dựng sẵn (mục 1).
 - `site/dist/` phải nằm trong `.gitignore`. Tailwind tự dò nguồn và chỉ bỏ qua những gì git bỏ qua (mục 4).
@@ -28,7 +28,7 @@ Mỗi khẳng định ghi rõ nguồn của nó: **đo** (điều kiện ở m�
 | 7 | Rủi ro | Ghim phiên bản chính xác, gộp cập nhật hằng tuần, tự kiểm đầu ra build và so appcast trên tên miền với `origin/main`. |
 | 8 | Repo, dữ liệu | Trang nằm trong repo của Dấu, ở `site/`. Mọi số và lời hứa trên trang đọc lúc build từ file dữ liệu trong repo. Ô chưa có nguồn giữ dạng `[…]`. |
 
-**Việc trong bảng điều khiển Vercel.** Toàn bộ nằm ở bước "Vercel" của [`docs/internal/Releasing.md`](../Releasing.md): Root Directory, Deployment Checks, Web Analytics và việc tạo GitHub Deployment. Lý do của từng việc nằm ở mục 3 và mục 5. Trang lên `dau.codefastlabs.com` ngày 28/11/2026; Web Analytics và GitHub Deployment bật cùng ngày. Deployment Checks chỉ có khi gói tài khoản có tính năng này (mục 3, "Cách bảo vệ").
+**Việc trong bảng điều khiển Vercel.** Toàn bộ nằm ở bước "Vercel" của [`docs/internal/Releasing.md`](../Releasing.md): Root Directory, Deployment Checks, Web Analytics và việc tạo GitHub Deployment. Lý do của từng việc nằm ở mục 3 và mục 5. Trang chạy ở `dau.codefastlabs.com`; Web Analytics và GitHub Deployment đã bật (28/11/2026). Deployment Checks chỉ có khi gói tài khoản có tính năng này (mục 3, "Cách bảo vệ").
 
 ## Điều kiện đo
 
@@ -151,39 +151,9 @@ Phần cấu hình đọc từ tài liệu Vercel. Trên tên miền, ngày 28/1
 
 ### Cấu hình
 
-`site/vercel.json`, với Root Directory của project là `site`:
+`site/vercel.json` là cấu hình của project, với Root Directory là `site`. Giá trị từng khoá nằm trong file; các ý dưới đây ghi vì sao chọn chúng. `installCommand`, `buildCommand` và `ignoreCommand` nằm ở mục 5.
 
-```json
-{
-  "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": null,
-  "installCommand": "npx --yes \"pnpm@$(node -p 'require(\"./package.json\").packageManager.slice(5)')\" install --frozen-lockfile",
-  "buildCommand": "npm run build",
-  "outputDirectory": "dist/client",
-  "trailingSlash": false,
-  "cleanUrls": true,
-  "headers": [
-    {
-      "source": "/(.*)",
-      "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" }
-      ]
-    },
-    {
-      "source": "/appcast.xml",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
-    },
-    {
-      "source": "/assets/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
-    }
-  ]
-}
-```
-
+- **Header.** Mọi đường dẫn nhận `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY` và phần CSP không phụ thuộc bản dựng (mục "Chính sách bảo mật nội dung (CSP)"). `/assets/` nhận `Cache-Control` một năm kèm `immutable`, vì Vite băm tên file theo nội dung (mục 4).
 - **`framework: null`** chọn preset "Other" (tài liệu `vercel.json`). Vercel chạy `buildCommand` rồi phục vụ thư mục đầu ra như file tĩnh.
 - **Không dùng Nitro.** Trang "TanStack Start on Vercel" tả cách triển khai bằng Nitro. Preset `vercel` của Nitro dựng Vercel Functions để render khi có request, nhưng trang của Dấu không render lúc chạy.
   - Nitro 3 còn có preset `vercel-static`. Đo với `nitro@3.0.261103-rc`: bản dựng ra thẳng Build Output API của Vercel, `appcast.xml` giống từng byte.
@@ -228,7 +198,7 @@ Ruleset của `main` không đòi CI xanh. Bước "Công bố" đẩy thẳng l
    - `dist/client/appcast.xml` giống từng byte `site/appcast.xml`.
    - Đầu ra có đủ `index.html`, `en.html`, `404.html`, `sitemap.xml` và `robots.txt`.
    - Mọi `href` và `src` nội bộ trong HTML trỏ tới file có thật.
-   - Mọi ảnh PNG và ICO trong đầu ra còn đúng chữ ký định dạng. Prerender dò theo cả liên kết tới file đã build (đo khi trang còn một liên kết tải ảnh) và ghi đè file đó bằng phản hồi nó nhận. Vì vậy `vite.config.ts` lọc bỏ đường dẫn `/assets/` khỏi prerender, còn bước kiểm đầu ra xoá các đường dẫn đó khỏi sitemap.
+   - Mọi ảnh PNG và ICO trong đầu ra còn đúng chữ ký định dạng. Prerender dò theo cả liên kết tới file đã build (đo với một liên kết tải ảnh) và ghi đè file đó bằng phản hồi nó nhận. Vì vậy `vite.config.ts` lọc bỏ đường dẫn `/assets/` khỏi prerender, còn bước kiểm đầu ra xoá các đường dẫn đó khỏi sitemap.
    - Mọi ký tự hiện ra trong HTML nằm trong tập ký tự của phông đã cắt (mục 4).
    - Mỗi HTML có thẻ CSP với mã băm khớp mọi script nội tuyến của nó.
 2. **Deployment Checks của Vercel**, nếu gói tài khoản có. Vercel giữ bản triển khai mới khỏi tên miền chính cho tới khi job của `site.yml` đạt (tài liệu "Deployment Checks"). Lớp này chặn được cả lỗi mà build không thấy, như Lighthouse dưới ngưỡng. Đây là việc trong bảng điều khiển Vercel (mục "Hiện trạng").
@@ -259,7 +229,7 @@ Khai báo trong `@theme` của `src/styles.css`, mở đầu bằng `--color-*: 
 | `linen` | `#F8F6F1` | Nền ô trong thẻ |
 | `slate` | `#4A4A52` | Chữ phụ |
 | `graphite`, `iron`, `smoke` | `#5A5A60`, `#3A3A40`, `#3A3A3C` | Chữ trong mô hình minh hoạ |
-| `muted` | `#5C5C63` | Chữ phụ nhỏ (đã sửa từ `#6e6e73` để đạt 4,5:1 trên `mist`) |
+| `muted` | `#5C5C63` | Chữ phụ nhỏ (đạt 4,5:1 trên `mist`, điều `#6E6E73` không đạt) |
 | `switch-off` | `#C7C7CC` | Công tắc tắt trong mô hình |
 | `window-close`, `window-minimize`, `window-zoom` | `#FF5F57`, `#FEBC2E`, `#28C840` | Ba chấm cửa sổ macOS trong mô hình |
 | `error`, `accent-purple`, `accent-green`, `accent-blue` | `#B42318`, `#5B3FA8`, `#3C8A4A`, `#2F6FDE` | Chi tiết trong mô hình minh hoạ |
@@ -434,6 +404,8 @@ site/
 ├─ tools/                   # bước build viết bằng TypeScript, chạy bằng Node
 │  ├─ subset-fonts.ts        # cắt phông theo mọi nguồn chữ, chạy trước vite build (mục 4)
 │  ├─ verify-output.ts       # kiểm đầu ra, chèn CSP, xoá lastmod và pages.json (mục 3)
+│  ├─ serve-dist.ts          # phục vụ dist/client như Vercel cho Lighthouse CI và ảnh chụp (mục 5)
+│  ├─ export-images.ts       # ảnh Open Graph từ artboard (mục 2)
 │  ├─ export-app-images.ts   # pnpm export-app-images: ảnh cửa sổ app 1x và 2x từ artboard của app, tiếng Việt vào public/app/, tiếng Anh (chữ lấy từ String Catalog) vào public/app/en/
 │  └─ screenshots.ts         # pnpm screenshots; screenshot-plan.ts tính danh sách ảnh (mục 5)
 └─ src/
@@ -453,7 +425,7 @@ site/
    │  └─ not-found.tsx      # dựng thành 404.html, hai ngôn ngữ
    ├─ sections/             # các mục của trang tải về, mỗi mục một file, theo thứ tự ở docs/internal/Website.md
    ├─ models/               # mô hình minh hoạ, hoạt ảnh CSS (docs/internal/Website.md)
-   └─ components/           # DownloadButton.tsx, CopyButton.tsx, LanguageLink.tsx, NotFound.tsx
+   └─ components/           # thành phần dùng chung: DownloadButton.tsx, CopyButton.tsx, LanguageLink.tsx, NotFound.tsx…
 ```
 
 - Bước build bằng TypeScript nằm ở `site/tools/`, không ở `scripts/`. `scripts/` của repo là script zsh (`scripts/README.md`), còn các bước này chạy trong chuỗi `pnpm build`. Thư mục không đặt tên `build/`, vì `.gitignore` của repo bỏ qua mọi thư mục tên `build/`.

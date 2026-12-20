@@ -2,19 +2,19 @@
 
 Người gõ tiếng Việt sửa chữ theo nhiều cách: đổi dấu trong từ đang gõ, ⌫ về từ vừa gõ để thêm dấu, dùng mũi tên vào giữa một từ cũ, xoá cả từ gõ lại. File này lập ma trận các cách sửa đó thành chuỗi phím có đáp án, ghi Dấu hiện tại ra gì (mô phỏng offline), gom các chỗ hỏng theo nguyên nhân, rồi đo các phương án sửa trong mô phỏng người gõ. Quyết định thuộc [`docs/Decisions.md`](../../Decisions.md); phương án d đã chọn (D26 (Gõ đúp phím dấu)), các phương án khác ở mục 4.4 vẫn là đề xuất. Người góp mã đọc trước khi đổi cách Dấu xử lý ⌫, mũi tên và đổi dấu sau khi từ đã chốt.
 
-## Hiện trạng (17/11/2026)
+## Hiện trạng (20/12/2026)
 
-Trong file này, "engine để nguyên" một phím nghĩa là engine trả `.passThrough` cho phím đó. Từ 22/11/2026, bộ gõ tự chèn ký tự của phím như vậy bằng `insertText` (N3), nên ký tự không còn đi thẳng tới app; các đo và dự đoán dưới đây về lỗi của engine không đổi.
+Trong file này, "engine để nguyên" một phím nghĩa là engine trả `.passThrough` cho phím đó. Bộ gõ tự chèn ký tự của phím như vậy bằng `insertText` (N3); đường gửi đó không đổi các đo và dự đoán dưới đây về lỗi của engine.
 
 - **Trong từ đang gõ, Dấu sửa tốt.** Đổi dấu, xoá dấu, đặt dấu ở cuối hay giữa từ (D28 (Đặt dấu tự do)), gõ nhầm chữ rồi ⌫, chữ thừa làm sai chính tả rồi ⌫ trước dấu cách: đúng ở 17/21 ca. Bốn ca hỏng do hai luật: từ quá 7 chữ không quay lại (D33 (Độ dài từ)) và ⌫ xoá chữ, mốc khôi phục sau ⌫ là chữ đang hiện (D32 (Backspace)).
-- **Khoá gõ đúp sau ⌫ (K4) không còn: phương án d là luật D26 (Gõ đúp phím dấu).** ⌫ xoá chữ của phím gõ đúp thì mở khoá: người lỡ gõ đúp phím dấu ("carr" ra "car"), ⌫ chữ thừa rồi gõ lại dấu, ra "cả". Trên engine trước luật này (trước 12/11/2026), K4 là nguyên nhân ngõ cụt lớn nhất trong mô phỏng: 60% số ngõ cụt ở cấu hình gốc, đứng đầu ở 42/45 cấu hình (mục 4.3). Độ lớn phụ thuộc tỉ lệ lỡ gõ đúp phím dấu, số giả định không có nguồn (mục 4.4).
-- **Từ đã bị khôi phục thì không sửa lại được (K1).** Khi kết thúc từ, D4 (Từ nước ngoài) trả từ không hợp lệ về đúng phím đã gõ ("ddungsg"); mọi cách sửa sau đó đọc chữ đó như chữ cái (D20 (Thêm dấu cho từ đã gõ)), nên engine để nguyên phím dấu ("ddungss"). Hay gặp nhất là **từ vần tắc quên dấu thanh** ("đep", "viêt", "tôt", "đươc"): D31 (Âm tiết tiếng Việt hợp lệ) cho là không hợp lệ, D4 khôi phục thành "ddep", rồi ⌫ thêm `j` ra "ddepj". Chiếm 21% số ngõ cụt (engine trước D26); đứng đầu khi mọi lỗi sửa sau dấu cách. Ở ứng dụng bật tự sửa chính tả của macOS, K1 phần lớn không tới tay người gõ: hệ thống sửa từ đã khôi phục thành từ đúng, nhưng có ca sửa sai (Notes đổi "ddep" thành "đé"); ở ứng dụng không có tự sửa thì vẫn còn ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 6.1). Từ 18/12/2026, ⌫ lùi vào từ đó rồi gõ lại đúng chữ vừa xoá thì Dấu tính như gõ lại từ đầu các phím (D20, ý "Gõ lại chữ vừa xoá"), nên B31 và X4 ra "đúng"; các ca K1 khác không đổi.
+- **⌫ xoá chữ của phím gõ đúp thì mở khoá (phương án d, luật D26 (Gõ đúp phím dấu)).** Người lỡ gõ đúp phím dấu ("carr" ra "car"), ⌫ chữ thừa rồi gõ lại dấu, ra "cả". Nếu khoá còn sau ⌫ (K4), K4 là nguyên nhân ngõ cụt lớn nhất trong mô phỏng: 60% số ngõ cụt ở cấu hình gốc, đứng đầu ở 42/45 cấu hình (mục 4.3). Độ lớn phụ thuộc tỉ lệ lỡ gõ đúp phím dấu, số giả định không có nguồn (mục 4.4).
+- **Từ đã bị khôi phục thì không sửa lại được (K1).** Khi kết thúc từ, D4 (Từ nước ngoài) trả từ không hợp lệ về đúng phím đã gõ ("ddungsg"); mọi cách sửa sau đó đọc chữ đó như chữ cái (D20 (Thêm dấu cho từ đã gõ)), nên engine để nguyên phím dấu ("ddungss"). Hay gặp nhất là **từ vần tắc quên dấu thanh** ("đep", "viêt", "tôt", "đươc"): D31 (Âm tiết tiếng Việt hợp lệ) cho là không hợp lệ, D4 khôi phục thành "ddep", rồi ⌫ thêm `j` ra "ddepj". Chiếm 21% số ngõ cụt (đo khi khoá gõ đúp còn sau ⌫, mục 4.3); đứng đầu khi mọi lỗi sửa sau dấu cách. Ở ứng dụng bật tự sửa chính tả của macOS, K1 phần lớn không tới tay người gõ: hệ thống sửa từ đã khôi phục thành từ đúng, nhưng có ca sửa sai (Notes đổi "ddep" thành "đé"); ở ứng dụng không có tự sửa thì vẫn còn ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 6.1). ⌫ lùi vào từ đó rồi gõ lại đúng chữ vừa xoá thì Dấu tính như gõ lại từ đầu các phím (D20, ý "Gõ lại chữ vừa xoá"), nên B31 và X4 ra "đúng"; các ca K1 khác vẫn hỏng.
   - Ma trận và mô phỏng không mâu thuẫn: sửa sau dấu cách **theo chữ trên màn hình** (xoá tới chỗ còn đúng rồi gõ tiếp) đúng ngay lần đầu 1116/1117 lần; sửa **theo phím đã nhớ** (⌫ qua dấu cách rồi gõ phím dấu còn thiếu, như ma trận) đúng 929/1086 (Telex). Mô phỏng chỉ có cách thứ nhất thì ra 99,4–100%, vì cách đó không chạm K1.
-- **Từ tiếng Anh gõ nhầm một chữ rồi ⌫ trong từ bị hỏng (K3).** D32 đặt mốc khôi phục là chữ đang hiện, mà chữ đang hiện của từ tiếng Anh là chữ Telex dở ("ưindows"). Đo trên 380 từ tiếng Anh mà Dấu giữ nguyên khi gõ thẳng: thêm một chữ thừa cuối từ rồi ⌫ thì 93 từ hỏng ("with" → "ưith", "deep" → "dêp", "server" → "sẻver"). Hệ quả này là câu hỏi mở trong sổ quyết định, chưa ghi ở D32. D4 không hứa giữ từ tiếng Anh (tiếng Việt thắng; D26 đã chấp nhận làm hỏng một số từ), nên đây là chỗ cần chọn, không phải lỗi so với sổ. Trong mô phỏng, K3 không quá 3% số ngõ cụt (engine trước D26).
+- **Từ tiếng Anh gõ nhầm một chữ rồi ⌫ trong từ bị hỏng (K3).** D32 đặt mốc khôi phục là chữ đang hiện, mà chữ đang hiện của từ tiếng Anh là chữ Telex dở ("ưindows"). Đo trên 380 từ tiếng Anh mà Dấu giữ nguyên khi gõ thẳng: thêm một chữ thừa cuối từ rồi ⌫ thì 93 từ hỏng ("with" → "ưith", "deep" → "dêp", "server" → "sẻver"). Hệ quả này là câu hỏi mở trong sổ quyết định, chưa ghi ở D32. D4 không hứa giữ từ tiếng Anh (tiếng Việt thắng; D26 đã chấp nhận làm hỏng một số từ), nên đây là chỗ cần chọn, không phải lỗi so với sổ. Trong mô phỏng, K3 không quá 3% số ngõ cụt (mục 4.3).
 - **Chế độ gạch chân không có cách sửa nào sau khi từ đã chốt (K7).** Trong từ, gạch chân sửa như thay tại chỗ (đặt dấu tự do vẫn chạy). Mọi cách sửa sau dấu cách hay sau mũi tên mà thay tại chỗ làm được (31 ca) đều hỏng ở gạch chân, vì D20 không chạy ở chế độ đó (D13 (Gạch chân là đường lui cuối cùng)). Telex của Apple cũng vậy (đã đo ở Sublime Text và Notes). Đây là điều người dùng gạch chân gặp khi nói "không đặt dấu tự do được".
 - **Phương án đo được** (ngõ cụt mỗi 1000 từ: bảng mục 4.2):
   - (d) ⌫ xoá chữ của phím đúp thì mở khoá D26: đã chọn, là luật của Dấu; ngõ cụt giảm ở mọi hồ sơ. Không thêm lời gọi vào app (test bộ gõ `InPlaceComposerTests.backspaceReleasesDoubleLock`).
-  - (b) nhớ phím của từ D4 vừa khôi phục, chỉ dùng trong lần đọc D20 sẵn có (b+d ở bảng mục 4.2). Không thêm lời gọi; đổi D20 ("không giữ lịch sử từ") và D4 (mốc khôi phục). Đánh đổi: 11/100 từ tiếng Anh vừa khôi phục, ⌫ rồi thêm s, ra chữ Việt ("boot␣⌫s" → "bốt").
+  - (b) nhớ phím của từ D4 vừa khôi phục, chỉ dùng trong lần đọc D20 sẵn có. Không thêm lời gọi; đổi D20 ("không giữ lịch sử từ") và D4 (mốc khôi phục). Đánh đổi: 11/100 từ tiếng Anh vừa khôi phục, ⌫ rồi thêm s, ra chữ Việt ("boot␣⌫s" → "bốt").
   - (c) mốc sau ⌫ theo phím ở phần đuôi engine để nguyên chỉ sửa từ tiếng Anh (93 → 1 từ hỏng), gần như không đổi số ngõ cụt.
 - **Cần đo thật:** chọn cả từ rồi gõ lại; vị trí con trỏ sau khi thay cả từ quanh con trỏ (H7); và, để biết mọi con số trên lớn cỡ nào, tỉ lệ lỡ gõ đúp phím dấu và tỉ lệ sửa theo phím (mục 5).
 
@@ -64,8 +64,8 @@ Ký hiệu:
 | A13 | `ddooiwf␣` | đời | đời | đời | Đ | ✓ đổi mũ thành móc (D28) |
 | A14 | `tieeng⌫⌫⌫eengs␣` | tiếng | tiếng | tiếng | M T | ✓ |
 | A15 | `tooisf␣`, phím cách nhau 8 ms | tồi | tồi | tồi | N | ✓ |
-| A16 | `nhaamff⌫f␣` (phím f nảy) | nhầm | nhầm | nhầm | N M | ✓ ⌫ xoá chữ của phím đúp thì mở khoá (D26, trước 12/11 ra "nhâmf": K4) |
-| A17 | `bass⌫s␣` (phím s nảy) | bá | bá | bá | N M | ✓ như A16 (trước 12/11 ra "bas") |
+| A16 | `nhaamff⌫f␣` (phím f nảy) | nhầm | nhầm | nhầm | N M | ✓ ⌫ xoá chữ của phím đúp thì mở khoá (D26; nếu không thì "nhâmf": K4) |
+| A17 | `bass⌫s␣` (phím s nảy) | bá | bá | bá | N M | ✓ như A16 (nếu không thì "bas") |
 | A18 | `nghieengg⌫␣` | nghiêng | nghieeng | nghieeng | T N | K5 |
 | A19 | `bans⌫f␣` (tưởng ⌫ xoá dấu) | bàn | bà | bà | M | K6 |
 | A20 | `windoes⌫⌫ws␣` | windows | ưindows | ưindows | T N | K3 |
@@ -185,7 +185,7 @@ Số ca theo kết quả, thay tại chỗ, không tính X5:
 |---|---|---|---|---|
 | K1 | Từ đã bị D4 khôi phục (hay chữ đang hiện dạng phím Telex) không đọc lại được như phím: D20 đọc chữ cái, mà chữ cái đó không hợp lệ nên vào ngoại lệ (b), nên engine để nguyên phím. Gồm từ vần tắc quên dấu thanh (D31 cho là không hợp lệ, nên D4 khôi phục "đep" thành "ddep") và từ có chữ thừa. | D4 (mốc khôi phục), D20 (đọc chữ cái; không giữ lịch sử từ; ngoại lệ (b)), D31, D30 | 12 | B24–B32, C10, C11, D4 |
 | K3 | Sau ⌫ trong từ, mốc khôi phục là chữ đang hiện. Với từ tiếng Anh đã khoá chính tả, chữ đó là chữ Telex dở, nên kết thúc từ "khôi phục" về chữ dở. | D32, D4 (mốc) | 2 ca + 93/380 từ | A20, A21 |
-| K4 | Khoá gõ đúp còn tới hết từ, kể cả khi ⌫ đã xoá chữ của phím đúp. Đã sửa 12/11/2026: D26 mở khoá khi ⌫ xoá chữ đó. | D26 | 0 (trước: 2) | A16, A17 |
+| K4 | Khoá gõ đúp còn tới hết từ, kể cả khi ⌫ đã xoá chữ của phím đúp. D26 mở khoá khi ⌫ xoá chữ đó, nên K4 không còn ca hỏng. | D26 | 0 | A16, A17 |
 | K5 | Quá 7 chữ thì khôi phục ngay và engine để nguyên các phím sau; ⌫ về 7 chữ không trở lại. | D33 | 2 | A18, B32 |
 | K6 | ⌫ xoá chữ cuối, không xoá dấu thanh. Telex của iOS bỏ dấu thanh ở ⌫ ngay sau phím dấu khi dấu không nằm ở chữ cuối ([`CompetitorComparison.md`](CompetitorComparison.md) mục 4), nên người quen iPhone có thể chờ ⌫ xoá dấu; tỉ lệ người gõ như vậy chưa có số. Cùng nguyên nhân làm hỏng ca lỡ gõ một phím dấu rồi ⌫ (`ngoans⌫` ra "ngoá"; đo ở mục 4.2 của file đó). Bằng chứng về thói quen: [`TypingCorrectionHabits.md`](TypingCorrectionHabits.md). Trong bốn luật ⌫ đã so, hai luật sửa được K6 bằng một ⌫ (hoàn tác phím, bỏ dấu trước) đều cho kết quả ⌫ khác nhau trên cùng chữ đang hiện; cách sửa một phím là z ([`BackspacePolicy.md`](BackspacePolicy.md) mục 5). | D32 | 1 | A19 |
 | K7 | Gạch chân không có D20: từ đã chốt nằm ngoài vùng gạch chân, và chế độ đó không thay chữ đã chốt. | D13, D20 (phạm vi), N3 (Ít lời gọi vào ứng dụng đích) | 31 | các ô "/ K7" |
@@ -205,38 +205,45 @@ Không có ca nào hỏng vì reset khi dời con trỏ hay vì ⌫ qua nhiều 
 - **Hai thói quen sửa**, chia theo `byKeysPercent` (giả định 50%):
   - Theo màn hình: xoá tới chỗ chữ trên màn hình còn đúng, rồi gõ tiếp.
   - Theo phím đã nhớ: sau dấu cách thì ⌫ qua nó rồi gõ đúng cách sửa sẽ làm trong từ ("ddep␣⌫j"); trong từ tiếng Anh (chữ đang hiện là Telex dở, "ưith") thì ⌫ một lần cho mỗi phím từ chỗ sai rồi gõ lại phím đúng.
-  - Thói quen thứ nhất không bao giờ gõ phím dấu lên từ đã khôi phục, nên không chạm K1. Mô phỏng chỉ có thói quen đó thì 99,4–100% sửa sau dấu cách thành công. Tách theo thói quen (Telex, 3000 câu mỗi hồ sơ): theo màn hình đúng ngay lần đầu 1116/1117, theo phím 929/1086; VNI 1133/1133 và 958/1130 (chạy lại ngày 30/11/2026 với D32 hiện nay).
+  - Thói quen thứ nhất không bao giờ gõ phím dấu lên từ đã khôi phục, nên không chạm K1. Mô phỏng chỉ có thói quen đó thì 99,4–100% sửa sau dấu cách thành công. Tách theo thói quen (Telex, 3000 câu mỗi hồ sơ): theo màn hình đúng ngay lần đầu 1116/1117, theo phím 929/1086; VNI 1133/1133 và 958/1130 (30/11/2026, với D32 hiện nay).
 - **Hai loại số, đừng gộp:** số ca ở mục 2 và cột "ca ma trận" dưới đây đếm dòng của ma trận, mỗi kịch bản một lần, không theo tần suất. "Ngõ cụt mỗi 1000 từ" đếm trong mô phỏng, theo tần suất giả định.
 - **Ngõ cụt:** cách sửa tự nhiên của người gõ không ra chữ muốn. Người gõ sau đó thường xoá cả từ gõ lại, nên số từ sai cuối cùng gần như không đổi giữa các phương án (Telex 21,2 → 20,2–21,2 mỗi 1000 từ); ngõ cụt tốn phím và làm người gõ khựng, không để lại nhiều chữ sai.
 
 ### 4.2 Bảng phương án
 
-Phương án b, b′, c chỉ có trong test (`SimVariant`), không đổi mã của Dấu. d đã chọn và là luật D26, nên không còn là `SimVariant`. Bảng đầu đo trên engine trước khi đổi (a: khoá còn sau ⌫); bảng "Sau khi đổi D26" ở cuối mục đo lại cùng lệnh, cùng seed.
+Phương án b, b′, c chỉ có trong test (`SimVariant`), không đổi mã của Dấu. d là luật D26, nên không còn là `SimVariant`.
 
-- **a** — giữ nguyên.
-- **b** — nhớ phím của từ vừa khôi phục, bản hẹp: khi một ký tự kết thúc từ làm D4 khôi phục từ, nhớ chữ Dấu đã trả (chính là chuỗi phím). Nhớ qua ký tự đó và tối đa một ký tự kết thúc nữa (". "), qua các ⌫ xoá chúng, qua ⌫ trong từ (mỗi ⌫ bỏ phím cuối). Quên ở mọi phím khác, mũi tên, click, từ mới. Ở phím chữ cái hay phím dấu đầu tiên, trong lần đọc D20 sẵn có: nếu chữ đọc được đúng bằng chữ đã nhớ, gõ lại chuỗi phím đã nhớ cộng phím này vào một engine mới; ra tiền tố hợp lệ (D30 (Kiểm tra chính tả)) khác chữ đang hiện thì thay cả từ bằng kết quả đó (lần `insertText` D20 vốn có) và engine đi tiếp từ chuỗi phím đó. Không thì D20 như hôm nay. Không chạy ở gạch chân, ô D43, phím dồn.
+- **a** — khoá gõ đúp còn sau ⌫ (engine không có d).
+- **b** — nhớ phím của từ vừa khôi phục, bản hẹp: khi một ký tự kết thúc từ làm D4 khôi phục từ, nhớ chữ Dấu đã trả (chính là chuỗi phím). Nhớ qua ký tự đó và tối đa một ký tự kết thúc nữa (". "), qua các ⌫ xoá chúng, qua ⌫ trong từ (mỗi ⌫ bỏ phím cuối). Quên ở mọi phím khác, mũi tên, click, từ mới. Ở phím chữ cái hay phím dấu đầu tiên, trong lần đọc D20 sẵn có: nếu chữ đọc được đúng bằng chữ đã nhớ, gõ lại chuỗi phím đã nhớ cộng phím này vào một engine mới; ra tiền tố hợp lệ (D30 (Kiểm tra chính tả)) khác chữ đang hiện thì thay cả từ bằng kết quả đó (lần `insertText` D20 vốn có) và engine đi tiếp từ chuỗi phím đó. Không thì D20 như hiện nay. Không chạy ở gạch chân, ô D43, phím dồn.
 - **b′** — b, cộng viết lại ngay ở ⌫ khi chuỗi phím còn lại là âm tiết đủ (D31): "ddungsg␣⌫⌫" hiện "đúng".
-- **c** — mốc khôi phục sau ⌫ theo phím, chỉ cho phần đuôi engine để nguyên: ⌫ xoá một chữ engine đã để nguyên sau khi từ bị khoá chính tả thì chỉ bỏ phím cuối (engine về đúng trạng thái trước phím đó). ⌫ khác: D32 như cũ.
+- **c** — mốc khôi phục sau ⌫ theo phím, chỉ cho phần đuôi engine để nguyên: ⌫ xoá một chữ engine đã để nguyên sau khi từ bị khoá chính tả thì chỉ bỏ phím cuối (engine về đúng trạng thái trước phím đó). ⌫ khác theo D32.
 - **d** — ⌫ xoá chữ do phím đúp thêm vào thì mở khoá D26 ("carr⌫r" → "cả"; "tesst⌫s" vẫn "tess" vì ⌫ xoá "t"). **Đã chọn: luật D26.**
 
-Ngõ cụt mỗi 1000 từ, theo hồ sơ M / T / Đ / N (mục 1; trong `SimProfile` là người mới, bình thường, thạo, rất nhanh); 3000 câu mỗi hồ sơ và kiểu gõ, seed 20261111:
+Ngõ cụt mỗi 1000 từ với luật hiện nay, theo hồ sơ M / T / Đ / N (mục 1; trong `SimProfile` là người mới, bình thường, thạo, rất nhanh). Mọi dòng đã có d. Lệnh `optionsRun`, 3000 câu mỗi hồ sơ và kiểu gõ, seed 20261111, chạy ngày 30/11/2026 với D32 hiện nay (⌫ bỏ dấu cùng chữ bị xoá):
 
-| Phương án | Telex | VNI | Từ được sửa / mới hỏng so với hôm nay (Việt; Anh) | Ca ma trận sửa được | Test engine đỏ | Phải đổi | N3 (Ít lời gọi vào ứng dụng đích) |
+| Phương án | Telex | VNI | Từ sai cuối cùng / 1000 từ (Telex; VNI) |
+|---|---|---|---|
+| Dấu hiện nay (d) | 1,94 / 1,69 / 0,74 / 2,21 | 2,15 / 1,20 / 0,55 / 1,88 | 20,56; 11,52 |
+| b | 1,32 / 1,11 / 0,34 / 1,29 | 0,89 / 0,43 / 0,18 / 0,98 | 20,35; 11,37 |
+| b′ | 0,80 / 0,89 / 0,28 / 1,08 | 0,49 / 0,31 / 0,12 / 0,74 | 20,26; 11,31 |
+| c | 1,84 / 1,57 / 0,74 / 2,12 | 2,15 / 1,20 / 0,55 / 1,88 | 20,54; 11,52 |
+| b+c | 1,23 / 0,98 / 0,34 / 1,20 | 0,89 / 0,43 / 0,18 / 0,98 | 20,32; 11,37 |
+| b′+c | 0,71 / 0,77 / 0,28 / 0,98 | 0,49 / 0,31 / 0,12 / 0,74 | 20,24; 11,31 |
+
+Vì sao chọn d, và đánh đổi của b, b′, c: cùng lệnh và seed, đo với luật ⌫ của D32 khi ⌫ chưa bỏ dấu cùng chữ bị xoá, nên số Telex của dòng d cao hơn bảng đầu ở hai hồ sơ đầu; cột VNI trùng. Ngõ cụt của b, b′, c khi đã có d nằm ở bảng đầu. Cột "Từ được sửa / mới hỏng" so với a.
+
+| Phương án | Telex | VNI | Từ được sửa / mới hỏng so với a (Việt; Anh) | Ca ma trận sửa được | Test engine đỏ | Phải đổi | N3 (Ít lời gọi vào ứng dụng đích) |
 |---|---|---|---|---|---|---|---|
 | a | 7,50 / 3,72 / 1,29 / 4,21 | 7,44 / 2,86 / 1,51 / 3,54 | — | — | — | — | — |
-| b | 6,89 / 3,14 / 0,89 / 3,29 | 6,18 / 2,09 / 1,14 / 2,64 | 48 / 0; 0 | 7: B24–B28, B31, X4 | 0 | D20 "Không giữ lịch sử từ", D4 "Mốc khôi phục" | không thêm lời gọi |
-| b′ | 6,36 / 2,92 / 0,83 / 3,07 | 5,78 / 1,97 / 1,08 / 2,40 | 68 / 1; 0 | 6: B24–B29; làm hỏng B31 ("đuns"), X4 ("úng") | 0 | như b, cộng N3 và D32 | ⌫ đó thêm một `selectedRange`, một lần đọc, một `insertText` |
-| c | 7,41 / 3,60 / 1,29 / 4,12 | không đổi | 3 / 0; 0 | 2: A20, A21 | 1: `Hasak⌫i␣` ra "Hasai" thay vì "Hấi" | D32, D4 "Mốc khôi phục" | không thêm; ⌫ đó đi thẳng |
-| d | 2,03 / 1,72 / 0,74 / 2,21 | 2,15 / 1,20 / 0,55 / 1,88 | 155 / 0; 1 | 2: A16, A17 | 5: `carr⌫r`, `carr⌫⌫as`, `aaa⌫a␣`, `ddd⌫d␣`, `a11⌫1` | D26 "kể cả sau Backspace" | không thêm |
-| b+c | 6,79 / 3,01 / 0,89 / 3,20 | 6,18 / 2,09 / 1,14 / 2,64 | 51 / 0; 0 | 9 | 1 | b và c | không thêm |
-| b+d | 1,41 / 1,14 / 0,34 / 1,29 | 0,89 / 0,43 / 0,18 / 0,98 | 203 / 0; 1 | 9 | 5 | b và d | không thêm |
-| b+c+d | 1,32 / 1,01 / 0,34 / 1,20 | 0,89 / 0,43 / 0,18 / 0,98 | 206 / 0; 1 | 11 | 6 | b, c và d | không thêm |
-| b′+c+d | 0,80 / 0,80 / 0,28 / 0,98 | 0,49 / 0,31 / 0,12 / 0,74 | 226 / 1; 1 | 10, làm hỏng 2 | 6 | b′, c và d | như b′ |
+| d | 2,03 / 1,72 / 0,74 / 2,21 | 2,15 / 1,20 / 0,55 / 1,88 | 155 / 0; 1 | 2: A16, A17 | 5: `carr⌫r`, `carr⌫⌫as`, `aaa⌫a␣`, `ddd⌫d␣`, `a11⌫1` (test đã đổi theo D26) | D26 "kể cả sau Backspace" | không thêm |
+| b | bảng đầu | bảng đầu | 48 / 0; 0 | B24–B28; B31 và X4 cũng đúng, như luật hiện nay | 0 | D20 "Không giữ lịch sử từ", D4 "Mốc khôi phục" | không thêm lời gọi |
+| b′ | bảng đầu | bảng đầu | 68 / 1; 0 | B24–B29; làm hỏng B31 ("đuns"), X4 ("úng") | 0 | như b, cộng N3 và D32 | ⌫ đó thêm một `selectedRange`, một lần đọc, một `insertText` |
+| c | bảng đầu | bảng đầu | 3 / 0; 0 | 2: A20, A21 | 1: `Hasak⌫i␣` ra "Hasai" thay vì "Hấi" | D32, D4 "Mốc khôi phục" | không thêm; ⌫ đó đi thẳng |
 
-- "Từ được sửa / mới hỏng" đếm trên khoảng 260.000 từ (hai kiểu gõ, bốn hồ sơ): từ cuối cùng sai hôm nay mà đúng với phương án và ngược lại. Từ Việt mới hỏng ở b′: "Owng␣⌫⌫…" (muốn "Ông"), ⌫ thứ hai viết lại thành "Ơn" ngay dưới tay người gõ. Từ Anh mới hỏng ở d: một lần "office" (từ D26 vốn làm mất một chữ "f"). Người gõ rất nhanh đảo hai chữ, gõ `ofif`, ⌫⌫, rồi `ffice.`. Trước khi đổi, `ofif` hiện "oif" và khoá; ⌫⌫ để lại "o" mà khoá còn, nên engine để nguyên `ffice` và ra "office" do tình cờ. Với d, ⌫ đầu xoá chữ của phím đúp và mở khoá; `ff` sau đó là gõ đúp như khi gõ "office" liền một lần, ra "ofice", đúng hệ quả D26 đã chấp nhận ("coffee" → "cofee"; D4 không hứa giữ từ tiếng Anh). Chấp nhận.
+- "Từ được sửa / mới hỏng" đếm trên khoảng 260.000 từ (hai kiểu gõ, bốn hồ sơ): từ cuối cùng sai ở a mà đúng với phương án và ngược lại. Từ Việt mới hỏng ở b′: "Owng␣⌫⌫…" (muốn "Ông"), ⌫ thứ hai viết lại thành "Ơn" ngay dưới tay người gõ. Từ Anh mới hỏng ở d: một lần "office" (từ D26 vốn làm mất một chữ "f"). Người gõ rất nhanh đảo hai chữ, gõ `ofif`, ⌫⌫, rồi `ffice.`. Ở a, `ofif` hiện "oif" và khoá; ⌫⌫ để lại "o" mà khoá còn, nên engine để nguyên `ffice` và ra "office" do tình cờ. Với d, ⌫ đầu xoá chữ của phím đúp và mở khoá; `ff` sau đó là gõ đúp như khi gõ "office" liền một lần, ra "ofice", đúng hệ quả D26 đã chấp nhận ("coffee" → "cofee"; D4 không hứa giữ từ tiếng Anh). Chấp nhận.
 - Test engine đỏ: chạy mọi `Case` và `expectTyped` có ⌫ trong test engine (54 ca) qua engine có phương án. Test bộ gõ: theo grep, không test nào gõ từ D4 vừa khôi phục rồi ⌫ rồi phím, nên b không làm đỏ test nào; b cần test mới.
 
-Danh sách từ (Telex; [`TypistSimOptionsTests`](../../../Packages/DauEngine/Tests/DauEngineTests/TypistSimOptionsTests.swift) `wordLists`), số từ ra đúng:
+Danh sách từ (Telex; [`TypistSimOptionsTests`](../../../Packages/DauEngine/Tests/DauEngineTests/TypistSimOptionsTests.swift) `wordLists`), số từ ra đúng, cùng lượt với bảng trên (cột d là luật hiện nay):
 
 | Dạng | Số từ | a | b | c | d | b+d | b+c+d |
 |---|---|---|---|---|---|---|---|
@@ -252,45 +259,34 @@ Danh sách từ (Telex; [`TypistSimOptionsTests`](../../../Packages/DauEngine/Te
 | 339 từ: lỡ gõ đúp dấu, ⌫, gõ lại dấu | 339 | 0 | 0 | 0 | 335 | 335 | 335 |
 
 - Đánh đổi hẹp của b: 11/100 từ Anh vừa khôi phục, ⌫ qua dấu cách rồi thêm "s", ra chữ Việt như khi gõ liền ("boot␣⌫s" → "bốt", "root" → "rốt", "meet" → "mết", "keep" → "kếp"). Đúng ý "tiếng Việt thắng" của D4, nhưng người muốn số nhiều phải gõ lại cả từ. ⌫ qua dấu cách, ⌫ chữ cuối rồi gõ lại nó thì 100/100 vẫn đúng ở mọi phương án.
-- c, như mọi cách đặt mốc sau ⌫ theo phím, làm hỏng từ Việt hôm nay sửa được: `ddeq⌫p␣` ra "ddep" thay vì "đep" (engine để nguyên phím "q" sau khi khoá), rồi ⌫j ra "ddepj" (dòng thứ sáu và thứ chín: 10 → 1, 335 → 291). Đi cùng b thì hết.
-
-**Sau khi đổi D26** (d là luật của Dấu; cùng lệnh `optionsRun`, 3000 câu, seed 20261111; chạy lại ngày 30/11/2026 với D32 hiện nay, ⌫ bỏ dấu cùng chữ bị xoá). Cột VNI và cột từ sai cuối cùng ra đúng số của d, b+d, b+c+d, b′+c+d trong bảng đầu. Cột Telex thấp hơn bảng đầu ở hai số đầu, vì bảng đầu đo với luật ⌫ trước đó:
-
-| Phương án | Telex | VNI | Từ sai cuối cùng / 1000 từ (Telex; VNI) |
-|---|---|---|---|
-| a (Dấu nay) | 1,94 / 1,69 / 0,74 / 2,21 | 2,15 / 1,20 / 0,55 / 1,88 | 20,56; 11,52 |
-| b | 1,32 / 1,11 / 0,34 / 1,29 | 0,89 / 0,43 / 0,18 / 0,98 | 20,35; 11,37 |
-| b′ | 0,80 / 0,89 / 0,28 / 1,08 | 0,49 / 0,31 / 0,12 / 0,74 | 20,26; 11,31 |
-| c | 1,84 / 1,57 / 0,74 / 2,12 | 2,15 / 1,20 / 0,55 / 1,88 | 20,54; 11,52 |
-| b+c | 1,23 / 0,98 / 0,34 / 1,20 | 0,89 / 0,43 / 0,18 / 0,98 | 20,32; 11,37 |
-| b′+c | 0,71 / 0,77 / 0,28 / 0,98 | 0,49 / 0,31 / 0,12 / 0,74 | 20,24; 11,31 |
+- c, như mọi cách đặt mốc sau ⌫ theo phím, làm hỏng từ Việt mà a và d sửa được: `ddeq⌫p␣` ra "ddep" thay vì "đep" (engine để nguyên phím "q" sau khi khoá), rồi ⌫j ra "ddepj" (dòng thứ sáu và thứ chín: 10 → 1, 335 → 291). Đi cùng b thì hết.
 
 Kiểm chéo: các đầu vào mà phương án và luật đang có cho kết quả khác nhau.
 
-| Đầu vào | Hôm nay | Phương án | Bên nên thắng |
+| Đầu vào | Luật hiện nay | Phương án khác | Bên nên thắng |
 |---|---|---|---|
 | `ddep␣⌫j␣` | ddepj | b: đẹp | b (tiếng Việt thắng, D4) |
 | `ddungsg␣⌫⌫⌫⌫⌫⌫ungs␣` (X4 ở mục 2) | đúng (D20 "Gõ lại chữ vừa xoá") | b: đúng; b′: úng | b |
 | `ddungsg␣⌫⌫␣` (B29) | ddungs | b: ddungs; b′: đúng | b′ thắng ca này nhưng làm hỏng B31 và X4 |
 | `ddungsg␣⌫⌫s␣` (B30) | ddungss | b: ddungss; b′: đungs | chưa phương án nào ra "đúng" |
 | `boot␣⌫s␣` | boots | b: bốt | theo D4 là b; chưa quyết |
-| `carr⌫r` | car | d: cả | d (đã chọn): người gõ xoá đúng chữ phím đúp vừa thêm để gõ lại dấu |
-| `tesst⌫s` | tess | d: tess | như nhau (ví dụ của D26 giữ) |
-| `aaa⌫a␣`, `ddd⌫d␣`, `a11⌫1` | aa, dd, a1 | d: â, đ, á | d (đã chọn; test đã đổi theo D26) |
+| `carr⌫r` | cả (d) | a: car | d (đã chọn): người gõ xoá đúng chữ phím đúp vừa thêm để gõ lại dấu |
+| `tesst⌫s` | tess (d) | a: tess | như nhau (ví dụ của D26 giữ) |
+| `aaa⌫a␣`, `ddd⌫d␣`, `a11⌫1` | â, đ, á (d) | a: aa, dd, a1 | d (đã chọn; test đã đổi theo D26) |
 | `withq⌫␣` | ưith | c: with | c |
 | `ddeq⌫p␣⌫j␣` | đẹp | c: ddepj; b+c: đẹp | c chỉ đi cùng b |
 | `Hasak⌫i␣` | Hấi | c: Hasai | chưa quyết (test `backspaceMovesRestoreBaseline` ghi "Hấi") |
 
 Tự phản biện, mỗi phương án: kết quả nào chứng tỏ nó sai.
 
-- **b:** lợi ích chỉ có ở người sửa theo phím sau dấu cách (giả định 50%); ai cũng sửa theo màn hình thì b không đổi ngõ cụt nào (mục 4.3, K1 = 0%). Sai nếu nhật ký phím thật cho thấy ⌫ qua dấu cách rồi phím dấu trên từ vừa khôi phục hiếm hoặc phần lớn là từ Anh muốn thêm "s". App tự sửa từ vừa khôi phục thì chữ đọc khác chữ đã nhớ, b lùi về D20 như hôm nay.
+- **b:** lợi ích chỉ có ở người sửa theo phím sau dấu cách (giả định 50%); ai cũng sửa theo màn hình thì b không đổi ngõ cụt nào (mục 4.3, K1 = 0%). Sai nếu nhật ký phím thật cho thấy ⌫ qua dấu cách rồi phím dấu trên từ vừa khôi phục hiếm hoặc phần lớn là từ Anh muốn thêm "s". App tự sửa từ vừa khôi phục thì chữ đọc khác chữ đã nhớ, b lùi về D20 như hiện nay.
 - **b′:** sửa B29 nhưng làm hỏng B31 và X4 ở mục 2, vì chữ đổi ngay dưới tay người đang đếm ⌫; thêm lời gọi ở ⌫. Đo đã nói nó sai ở đúng những ca đó.
 - **c:** trong mô phỏng gần như không đổi gì (3 từ), vì cần từ Anh gõ ở chế độ tiếng Việt, gõ nhầm trong từ, rồi ⌫ theo phím. Vô ích nếu người dùng gõ tiếng Anh bằng U.S. như D2 (Chuyển Việt/Anh) gợi ý; đứng riêng thì làm hỏng `ddeq⌫p␣⌫j␣`.
 - **d:** lợi ích dựa vào tỉ lệ lỡ gõ đúp phím dấu (giả định 5–10% số lỗi, không có nguồn). Sai nếu nhật ký phím cho thấy lỡ gõ đúp hiếm hoặc sau phím đúp rồi ⌫ người gõ thường muốn chữ gốc ("aa", "dd") hơn chữ có dấu.
 
 ### 4.3 Độ nhạy
 
-Đo trên engine trước 12/11/2026 (khoá D26 còn sau ⌫). Đổi từng số giả định của cả bốn hồ sơ (×0,5 và ×2 cho tỉ lệ lỗi, từng loại lỗi, từng cách phản ứng, các thói quen), cộng các cấu hình cực đoan; 800 câu mỗi hồ sơ và kiểu gõ. Mỗi ngõ cụt của hôm nay được gán nguyên nhân bằng cách gõ lại đúng chuỗi phím đó với từng phương án: d sửa được thì là K4, không thì b′ sửa được là K1, không thì c sửa được là K3, còn lại là "khác".
+Đo trên engine của phương án a (khoá D26 còn sau ⌫), là cơ sở để chọn d. Đổi từng số giả định của cả bốn hồ sơ (×0,5 và ×2 cho tỉ lệ lỗi, từng loại lỗi, từng cách phản ứng, các thói quen), cộng các cấu hình cực đoan; 800 câu mỗi hồ sơ và kiểu gõ. Mỗi ngõ cụt của a được gán nguyên nhân bằng cách gõ lại đúng chuỗi phím đó với từng phương án: d sửa được thì là K4, không thì b′ sửa được là K1, không thì c sửa được là K3, còn lại là "khác".
 
 | Cấu hình | Ngõ cụt / 1000 từ (Telex; VNI) | K4 | K1 | K3 | Khác |
 |---|---|---|---|---|---|
@@ -309,17 +305,17 @@ Tự phản biện, mỗi phương án: kết quả nào chứng tỏ nó sai.
 
 ### 4.4 Đề xuất và tự phản biện
 
-Đề xuất b+d. d đã chọn (D26); b chưa quyết.
+d là luật D26; đề xuất thêm b, chưa quyết.
 
-- d: ngõ cụt mỗi 1000 từ trong mô phỏng giảm ở mọi hồ sơ (bảng mục 4.2). Độ lớn đó dựa vào tỉ lệ lỡ gõ đúp phím dấu, số giả định không có nguồn (5–10% số lỗi, `SimProfile`). So với tỉ lệ thừa chữ đo được ở Dhakal và cộng sự (mục 1: 0,80% số ký tự ở người chậm, 0,50% ở người nhanh, tính mọi chữ thừa), tỉ lệ thật có lẽ chỉ bằng nửa giả định hoặc ít hơn; với nửa giả định, ngõ cụt ở cấu hình gốc là 3,63 thay vì 4,21 (Telex) và K4 là 47% thay vì 60% (mục 4.3). Chỉ đổi engine, không thêm lời gọi vào app, giữ ví dụ "tesst⌫s → tess" của D26.
-- b thêm phần K1 (b+d: 1,41 và 1,14), không thêm lời gọi, không từ Việt nào mới hỏng; đánh đổi đã đo là 11/100 từ Anh vừa khôi phục cộng "s". Cần đổi D20 và D4, như "Từ hệ thống vừa sửa" đã nhớ đúng một từ.
+- d: ngõ cụt mỗi 1000 từ trong mô phỏng giảm ở mọi hồ sơ so với a (bảng thứ hai của mục 4.2). Độ lớn đó dựa vào tỉ lệ lỡ gõ đúp phím dấu, số giả định không có nguồn (5–10% số lỗi, `SimProfile`). So với tỉ lệ thừa chữ đo được ở Dhakal và cộng sự (mục 1: 0,80% số ký tự ở người chậm, 0,50% ở người nhanh, tính mọi chữ thừa), tỉ lệ thật có lẽ chỉ bằng nửa giả định hoặc ít hơn; với nửa giả định, ngõ cụt ở cấu hình gốc là 3,63 thay vì 4,21 (Telex) và K4 là 47% thay vì 60% (mục 4.3). Chỉ đổi engine, không thêm lời gọi vào app, giữ ví dụ "tesst⌫s → tess" của D26.
+- b thêm phần K1 (dòng b ở bảng đầu của mục 4.2), không thêm lời gọi, không từ Việt nào mới hỏng; đánh đổi đã đo là 11/100 từ Anh vừa khôi phục cộng "s". Cần đổi D20 và D4, như "Từ hệ thống vừa sửa" đã nhớ đúng một từ.
 - c để riêng: chỉ lợi cho từ Anh gõ ở chế độ tiếng Việt, gần như không đổi ngõ cụt, đổi một test đang ghi rõ ý ("Hasak⌫i␣" → "Hấi"). b′ không đề xuất: hỏng hai ca ma trận và thêm lời gọi.
 
 Tự phản biện:
 
-- Cả hai phần lợi đều dựa vào hai số không có nguồn: tỉ lệ lỡ gõ đúp (cho d) và tỉ lệ sửa theo phím (cho b). Nếu cả hai gần 0, b+d gần như không đổi gì; khi đó cũng không hỏng gì ngoài các ca ở bảng kiểm chéo.
+- Cả hai phần lợi đều dựa vào hai số không có nguồn: tỉ lệ lỡ gõ đúp (cho d) và tỉ lệ sửa theo phím (cho b). Nếu cả hai gần 0, d và b gần như không đổi gì; khi đó cũng không hỏng gì ngoài các ca ở bảng kiểm chéo.
 - d đảo một câu D26 viết có chủ ý. Câu đó không ghi lý do riêng cho ⌫; lý do của D26 là giữ được chữ gốc. Phương án d vẫn giữ chữ gốc khi ⌫ không xoá chữ của phím đúp. Nếu có người gõ "aaa⌫a" để được "aa", d làm hỏng họ.
-- Mô phỏng là ô đồng bộ. b thay chữ ở đúng lần đọc của D20, đi qua phép kiểm D11, nên rủi ro app trả lời chậm như D20 hôm nay; chưa đo trên app thật.
+- Mô phỏng là ô đồng bộ. b thay chữ ở đúng lần đọc của D20, đi qua phép kiểm D11, nên rủi ro app trả lời chậm như D20 hiện nay; chưa đo trên app thật.
 - Kết quả chứng tỏ đề xuất sai: nhật ký phím (bản Debug, khoá `DauPerfLog`, người dùng tự bật, D8 (Không telemetry)) cho thấy sau một phím đúp rồi ⌫, phím kế tiếp hiếm khi là chính phím đó; hoặc ⌫ qua dấu cách rồi "s" trên từ vừa khôi phục chủ yếu là số nhiều tiếng Anh.
 
 ### 4.5 Hướng chưa đo trong mô phỏng

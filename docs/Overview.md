@@ -45,4 +45,4 @@ Danh sách đầy đủ nằm ở [mục lục của `Decisions.md`](Decisions.m
 - [README](../README.md) giới thiệu Dấu và cách cài.
 - [CONTRIBUTING](../CONTRIBUTING.md) ghi cách build và chạy test.
 - [`Decisions.md`](Decisions.md) là sổ quyết định, nguồn chuẩn cho mọi quy tắc.
-- [`internal/`](README.md#tài-liệu-làm-việc--docsinternal) là tài liệu cho người phát triển Dấu (người góp mã, người bảo trì và agent làm việc trên repo): tra cứu, nghiên cứu và lịch sử. Theo dõi dự án không cần đọc thư mục này.
+- [`internal/`](README.md#tài-liệu-làm-việc--docsinternal) là tài liệu cho người phát triển Dấu (người góp mã, người bảo trì và agent làm việc trên repo): tra cứu và nghiên cứu. Theo dõi dự án không cần đọc thư mục này.

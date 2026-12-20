@@ -2,14 +2,14 @@
 
 Tài liệu này tìm nguồn cho các thói quen câu tiếng Anh ("văn dịch") đang có trong văn tiếng Việt của repo, đo mức phổ biến của từng thói quen và xếp chúng theo mức chắc chắn. Kết quả này là cơ sở của luật viết theo D44 (Văn xuôi tiếng Việt). Người viết tài liệu đọc khi cần biết vì sao luật D44 có từng ý.
 
-## Hiện trạng (02/12/2026)
+## Hiện trạng (20/12/2026)
 
-- **Repo đã quét toàn bộ theo D44 ngày 22/11/2026.** Lượt quét sửa tài liệu chính, `docs/internal/research/`, nhật ký các mốc, `.claude/`, các `CLAUDE.md`, chuỗi giao diện tiếng Việt và chữ trên canvas. Dấu phẩy trước "và/hoặc/hay" giảm từ 738 xuống 79 chỗ khớp. Phần còn lại ngày đó là câu ví dụ cố ý trong tài liệu này và trong `docs/CLAUDE.md`, đoạn trích nguyên văn trong nhật ký các mốc và dấu phẩy giữ để câu khỏi đọc nhầm. Số trước và sau theo từng nhóm nằm ở mục 4. Nhật ký các mốc không nằm trong repo; lịch sử thay đổi nằm ở `git log`.
-- **`.claude/` nằm ngoài phạm vi D44.** Các file agent và lệnh viết bằng tiếng Anh từ ngày 02/12/2026. Cột `.claude/` ở các bảng vì vậy là số của lượt quét ngày 22/11/2026, và lần đo lại bỏ qua nhóm này.
-- **Lỗi rõ nhất là dấu phẩy trước "và", "hoặc", "hay".** Hướng dẫn bản địa hoá tiếng Việt của Microsoft cấm dấu phẩy trước "và" và "hoặc". Hướng dẫn của Proton cũng cấm, còn *Ngữ pháp tiếng Việt* (2002) nói khi đã có kết từ thì thường bỏ dấu phẩy giữa các thành phần ngang hàng. Trước lượt quét, tài liệu chính của repo có 426 chỗ dấu phẩy đứng trước ba từ này. Riêng `docs/Decisions.md` có 126 chỗ.
+- **Đo ngày 20/12/2026 trên commit `90e7868`, dấu phẩy trước "và/hoặc/hay" còn 19 chỗ khớp trong tài liệu chính và 213 chỗ trong `docs/internal/research/`.** Canvas còn 6, chuỗi giao diện tiếng Việt 2 và các `CLAUDE.md` 3. Đây là số chỗ khớp, chưa xem tay từng chỗ; số theo từng mục nằm ở mục 4.
+- **`.claude/` nằm ngoài phạm vi D44**, vì các file agent và lệnh viết bằng tiếng Anh. Lần đo không đếm nhóm này.
+- **Lỗi rõ nhất là dấu phẩy trước "và", "hoặc", "hay".** Hướng dẫn bản địa hoá tiếng Việt của Microsoft cấm dấu phẩy trước "và" và "hoặc". Hướng dẫn của Proton cũng cấm, còn *Ngữ pháp tiếng Việt* (2002) nói khi đã có kết từ thì thường bỏ dấu phẩy giữa các thành phần ngang hàng. Trên văn chưa sửa theo D44 (commit `0e70fb3`, 22/11/2026), tài liệu chính của repo có 426 chỗ dấu phẩy đứng trước ba từ này. Riêng `docs/Decisions.md` có 126 chỗ.
 - **Không phải chỗ nào cũng sai như nhau.** Dấu phẩy trong chuỗi liệt kê từ ba mục trở lên ("A, B, và C") là lỗi chắc chắn. Dấu phẩy trước "và" nối hai vị ngữ chung một chủ ngữ cũng là lỗi, như câu "Dấu tự đặt dấu vào đúng chỗ theo chính tả, và dời dấu khi từ dài thêm". Dấu phẩy trước "và" nối hai vế có chủ ngữ riêng thì *Ngữ pháp tiếng Việt* cho phép. D44 vẫn chọn tách hai vế đó thành hai câu (luật 3 ở `docs/CLAUDE.md`).
-- **Thói quen phổ biến thứ hai là bị động thừa.** Trước lượt quét, kiểu câu "X được đặt là…", "Nhật ký đã được chuyển…" có khoảng 335 chỗ trong tài liệu chính. Khoảng 7 trên 10 mẫu bỏ được "được" mà câu vẫn đủ nghĩa. Cơ sở là tiếng Việt thiên về cấu trúc đề–thuyết (Cao Xuân Hạo), nên tân ngữ có thể đứng đầu câu làm đề mà không cần dấu hiệu bị động. Mozilla và Gengo cũng khuyên đổi câu bị động tiếng Anh thành câu chủ động.
-- **Nhiều thói quen trong danh sách ứng viên gần như không có trong repo.** Repo không có "được/bị … bởi" (chỗ duy nhất tìm thấy ngày 22/11/2026 đã sửa), "một cách" + tính từ, "tiến hành", "bởi vì… nên", thì chồng ("đã đang"), cũng không có tiêu đề viết hoa kiểu Title Case. Luật vẫn nên ghi các mục này để chúng không xuất hiện về sau.
+- **Thói quen phổ biến thứ hai là bị động thừa.** Ở cùng commit, kiểu câu "X được đặt là…", "Nhật ký đã được chuyển…" có khoảng 335 chỗ trong tài liệu chính. Khoảng 7 trên 10 mẫu bỏ được "được" mà câu vẫn đủ nghĩa. Cơ sở là tiếng Việt thiên về cấu trúc đề–thuyết (Cao Xuân Hạo), nên tân ngữ có thể đứng đầu câu làm đề mà không cần dấu hiệu bị động. Mozilla và Gengo cũng khuyên đổi câu bị động tiếng Anh thành câu chủ động.
+- **Nhiều thói quen trong danh sách ứng viên gần như không có trong repo.** Ngoài câu ví dụ trong tài liệu này và trong `docs/CLAUDE.md`, lần đo ngày 20/12/2026 không thấy "được/bị … bởi", thì chồng ("đã đang"), "tiến hành" hay "bởi vì". Luật vẫn nên ghi các mục này để chúng không xuất hiện về sau.
 - **Ba chỗ chưa có nguồn chính thức.** Đó là "một cách", "của" chồng nhiều tầng và "là một" thừa. Các mục này chỉ dựa trên đối chiếu ngữ pháp, nên được xếp vào mức (c).
 
 ## 1. Nguồn đã dùng
@@ -32,7 +32,7 @@ Các nguồn đã tìm mà không đọc được bản số hoá có nội dung
 
 ## 2. Danh mục
 
-Cột "Tài liệu chính" đếm số chỗ khớp biểu thức tìm trong `README.md`, `CONTRIBUTING.md` và `docs/*.md` (không gồm `docs/CLAUDE.md`). Cột "Đúng" ghi số mẫu thật sự là lỗi trên mười mẫu xem tay. Số theo các nhóm tài liệu khác nằm ở phần 4.
+Cột "Tài liệu chính" đếm số chỗ khớp biểu thức tìm trong `README.md`, `CONTRIBUTING.md` và `docs/*.md`, trên commit `0e70fb3` (22/11/2026), tức văn chưa sửa theo D44. Cột này cho biết mỗi thói quen hay gặp tới đâu khi viết không theo luật. Cột "Đúng" ghi số mẫu thật sự là lỗi trên mười mẫu xem tay. Số hiện tại theo từng nhóm tài liệu nằm ở phần 4.
 
 | Mục | Mức | Tài liệu chính | Đúng | Nguồn |
 |---|---|---|---|---|
@@ -126,7 +126,7 @@ Mỗi mục ghi lý do, ngoại lệ, cách sửa và một cặp trước/sau l
 - Trước (`docs/README.md`): "Luật ghi thông tin (mỗi sự kiện chỉ ghi ở một chỗ, file nào cập nhật lúc nào) nằm ở…"
 - Sau: "Luật ghi thông tin nằm ở… Luật đó quy định mỗi sự kiện chỉ ghi ở một chỗ và file nào cập nhật lúc nào."
 
-**B5. Nhiều dấu hai chấm trong một câu.** D44 cấm nối các vế bằng dấu hai chấm. MS mục 4.1.14 chỉ dùng dấu hai chấm để mở một danh sách hay một lời dẫn. Khuôn "Nhãn: nội dung; nhãn: nội dung" là cách ghi chú của tài liệu tiếng Anh. Biểu thức đếm chặt nên chỉ bắt 7 chỗ trong tài liệu chính, còn nhật ký các mốc có 194 chỗ (đếm ngày 22/11/2026).
+**B5. Nhiều dấu hai chấm trong một câu.** D44 cấm nối các vế bằng dấu hai chấm. MS mục 4.1.14 chỉ dùng dấu hai chấm để mở một danh sách hay một lời dẫn. Khuôn "Nhãn: nội dung; nhãn: nội dung" là cách ghi chú của tài liệu tiếng Anh. Biểu thức đếm chặt nên chỉ bắt 7 chỗ trong tài liệu chính (đếm ngày 22/11/2026).
 
 - Trước (`docs/internal/research/OpenKeyNotes.md`): "Kiểu cũ: mặc định nguyên âm đầu; cụm ba nguyên âm hoặc cụm có phụ âm cuối hợp lệ: chữ thứ hai; cụm có ê, ơ: chữ đó."
 - Sau: "Với kiểu cũ, dấu mặc định đặt ở nguyên âm đầu. Cụm ba nguyên âm và cụm có phụ âm cuối hợp lệ đặt dấu ở chữ thứ hai. Cụm có ê hay ơ đặt dấu ở chính chữ đó."
@@ -168,67 +168,48 @@ Mỗi mục ghi lý do, ngoại lệ, cách sửa và một cặp trước/sau l
 
 ## 4. Số đo theo nhóm tài liệu
 
-Số đếm chạy ngày 22/11/2026 trên commit `0e70fb3`. Bảng đếm số chỗ khớp, không phải số lỗi. Muốn ước số lỗi thì nhân với tỉ lệ "Đúng" ở phần 2. Nhóm "Nhật ký các mốc" không nằm trong repo, nên lệnh ở mục "Cách đo lại" không đếm nhóm này.
+Đo ngày 20/12/2026 trên commit `90e7868`, bằng lệnh ở mục "Cách đo lại". Bảng đếm số chỗ khớp, không phải số lỗi. Muốn ước số lỗi thì nhân với tỉ lệ "Đúng" ở phần 2. Nhóm "Các `CLAUDE.md`" gồm mọi file `CLAUDE.md` của repo và `docs/internal/CodeComments.md`. `.claude/` viết bằng tiếng Anh nên không đếm.
 
-| Mục | Tài liệu chính | `docs/internal/research/` | Nhật ký các mốc | Canvas | Chuỗi giao diện tiếng Việt | `.claude/` | Các `CLAUDE.md` |
-|---|---|---|---|---|---|---|---|
-| Mọi dấu phẩy trước "và/hoặc/hay" | 426 | 132 | 105 | 20 | 7 | 19 | 16 |
-| A1. Chuỗi liệt kê | 42 | 10 | 4 | 1 | 0 | 2 | 1 |
-| A2. Hai vị ngữ hoặc bổ ngữ | 94 | 17 | 21 | 7 | 4 | 2 | 7 |
-| A3. "được/bị … bởi" | 0 | 0 | 1 | 0 | 0 | 0 | 0 |
-| B1. "được + V" | 335 | 183 | 130 | 32 | 7 | 42 | 10 |
-| B2. "việc", "sự" danh hoá | 44 | 16 | 13 | 0 | 0 | 3 | 7 |
-| B3. "Nó", "Điều này" mở câu | 24 | 8 | 0 | 0 | 0 | 0 | 2 |
-| B4. Ngoặc dài | 179 | 209 | 498 | 0 | 1 | 17 | 24 |
-| B5. Nhiều dấu hai chấm | 7 | 57 | 194 | 19 | 2 | 1 | 0 |
-| B6. "đến từ" | 2 | 5 | 3 | 0 | 0 | 0 | 0 |
-| C2. "là một" | 31 | 16 | 4 | 2 | 0 | 1 | 1 |
-| C3. "của" chồng | 14 | 9 | 11 | 1 | 0 | 1 | 1 |
-| C4. "Với X," mở câu | 55 | 12 | 4 | 3 | 1 | 0 | 2 |
-| C5. "sẽ được" | 8 | 0 | 0 | 4 | 2 | 0 | 0 |
-| C6. "Nếu…," không "thì" | 106 | 24 | 16 | 6 | 3 | 7 | 0 |
-| C7. Từ tiếng Anh chêm | 48 | 82 | 119 | 19 | 14 | 3 | 2 |
-| C11. "trong khi" | 4 | 10 | 11 | 0 | 0 | 1 | 1 |
+| Mục | Tài liệu chính | `docs/internal/research/` | Canvas | Chuỗi giao diện tiếng Việt | Các `CLAUDE.md` |
+|---|---|---|---|---|---|
+| Mọi dấu phẩy trước "và/hoặc/hay" | 19 | 213 | 6 | 2 | 3 |
+| A1. Chuỗi liệt kê | 0 | 15 | 1 | 0 | 1 |
+| A2. Hai vị ngữ hoặc bổ ngữ | 6 | 33 | 2 | 2 | 2 |
+| A3. "được/bị … bởi" | 0 | 6 | 0 | 0 | 1 |
+| A5. Thì chồng | 0 | 9 | 0 | 0 | 0 |
+| B1. "được + V" | 66 | 315 | 13 | 6 | 14 |
+| B2. "việc", "sự" danh hoá | 9 | 42 | 0 | 0 | 7 |
+| B3. "Nó", "Điều này" mở câu | 0 | 18 | 0 | 0 | 0 |
+| B4. Ngoặc dài | 26 | 371 | 0 | 0 | 8 |
+| B5. Nhiều dấu hai chấm | 2 | 63 | 27 | 4 | 0 |
+| B6. "đến từ" | 1 | 11 | 0 | 0 | 0 |
+| C2. "là một" | 10 | 49 | 2 | 0 | 3 |
+| C3. "của" chồng | 10 | 44 | 0 | 0 | 1 |
+| C4. "Với X," mở câu | 14 | 68 | 2 | 1 | 2 |
+| C5. "sẽ được" | 0 | 5 | 5 | 2 | 0 |
+| C6. "Nếu…," không "thì" | 18 | 82 | 9 | 3 | 2 |
+| C7. Từ tiếng Anh chêm | 20 | 218 | 15 | 0 | 3 |
+| C11. "trong khi" | 0 | 21 | 0 | 0 | 1 |
+| C12. "một cách", "bởi vì" | 0 | 10 | 1 | 0 | 0 |
 
-Các mẫu có số 0 ở mọi nhóm không nằm trong bảng: "tiến hành", "thực hiện việc", "một cách" + tính từ, "bởi vì", thì chồng, "là được/là bị/là sẽ" (một chỗ khớp trong nhật ký các mốc là "biết là bị từ chối", câu đúng) và tiêu đề Title Case.
+Ở `docs/internal/research/`, dấu phẩy trước "và/hoặc/hay" nhiều nhất ở `ChromeStaleAnswerPastEditLimit.md` (33 chỗ khớp) và `MonacoInput.md` (24). Mọi chỗ khớp của A3, A5 và "bởi vì" là câu ví dụ trong tài liệu này và trong `docs/CLAUDE.md`.
 
-Trong tài liệu chính, `docs/Decisions.md` có 126 chỗ dấu phẩy trước "và/hoặc/hay", nhiều nhất các file. Tiếp theo là `docs/internal/Architecture.md` với 72 chỗ và `docs/internal/Compatibility.md` với 48 chỗ.
-
-### Sau lượt quét
-
-Lượt quét ngày 22/11/2026 đếm lại bằng cùng lệnh ở mục "Cách đo lại", trước trên commit `2e99d77` và sau trên chính commit đưa bảng này vào, commit "docs: apply D44 Vietnamese-prose rules across the repo". Mỗi ô ghi "trước → sau". Số "trước" lệch vài chỗ so với bảng trên vì nhóm `docs/internal/research/` lúc đó đã có chính tài liệu này. Bảng chỉ ghi các mục của mức (a) và (b), vì mức (c) chỉ sửa khi đang viết lại câu.
-
-| Mục | Tài liệu chính | `docs/internal/research/` | Nhật ký các mốc | Canvas | Chuỗi giao diện tiếng Việt | `.claude/` | Các `CLAUDE.md` |
-|---|---|---|---|---|---|---|---|
-| Mọi dấu phẩy trước "và/hoặc/hay" | 427 → 10 | 142 → 30 | 105 → 28 | 20 → 0 | 7 → 0 | 19 → 8 | 18 → 3 |
-| A1. Chuỗi liệt kê | 43 → 1 | 12 → 3 | 4 → 0 | 1 → 0 | 0 → 0 | 2 → 0 | 2 → 1 |
-| A2. Hai vị ngữ hoặc bổ ngữ | 93 → 0 | 21 → 5 | 21 → 3 | 7 → 0 | 4 → 0 | 2 → 0 | 7 → 2 |
-| A3. "được/bị … bởi" | 1 → 1 | 5 → 6 | 1 → 0 | 0 → 0 | 0 → 0 | 0 → 0 | 1 → 1 |
-| A5. Thì chồng | 2 → 2 | 9 → 9 | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 0 | 2 → 2 |
-| B1. "được + V" | 338 → 130 | 194 → 144 | 131 → 84 | 32 → 20 | 7 → 5 | 42 → 40 | 11 → 8 |
-| B2. "việc", "sự" danh hoá | 45 → 24 | 28 → 16 | 13 → 7 | 0 → 0 | 0 → 0 | 3 → 3 | 8 → 7 |
-| B3. "Nó", "Điều này" mở câu | 24 → 0 | 9 → 1 | 0 → 0 | 0 → 0 | 0 → 0 | 0 → 0 | 2 → 0 |
-| B4. Ngoặc dài | 180 → 148 | 222 → 210 | 499 → 405 | 0 → 0 | 0 → 0 | 17 → 9 | 24 → 23 |
-| B5. Nhiều dấu hai chấm | 7 → 7 | 58 → 49 | 194 → 171 | 19 → 19 | 4 → 4 | 1 → 0 | 0 → 0 |
-| B6. "đến từ" | 3 → 1 | 13 → 9 | 3 → 0 | 0 → 0 | 0 → 0 | 0 → 0 | 1 → 1 |
-
-Các chỗ còn khớp thuộc bốn loại:
-- Câu ví dụ cố ý minh hoạ lỗi nằm trong tài liệu này và trong `docs/CLAUDE.md`. Toàn bộ số còn lại của A3, A5 và B6 thuộc loại này.
-- Đoạn trích nguyên văn ("Bản trước", blockquote) và các dòng giữ khuôn của nhật ký các mốc.
-- "Được" mang nghĩa "có thể", "được phép" hay làm tính từ, và "việc" mang nghĩa công việc.
-- Ngoặc ghi điều kiện đo (máy, ngày, commit, số lượt) và dấu hai chấm trong nhãn, giờ hay chữ giao diện mà biểu thức không tách được. Canvas còn 19 chỗ khớp B5 vì biểu thức nối các nhãn ngắn sau khi bỏ thẻ HTML.
+Chỗ khớp không phải lỗi thường thuộc các loại sau:
+- Câu ví dụ cố ý minh hoạ lỗi nằm trong tài liệu này và trong `docs/CLAUDE.md`.
+- "Được" mang nghĩa "có thể", "được phép" hay làm tính từ; "việc" mang nghĩa công việc.
+- Ngoặc ghi điều kiện đo (máy, ngày, commit, số lượt) và dấu hai chấm trong nhãn, giờ hay chữ giao diện mà biểu thức không tách được. Canvas có nhiều chỗ khớp B5 vì biểu thức nối các nhãn ngắn sau khi bỏ thẻ HTML.
 
 ### Cách đo lại
 
-Lệnh dưới tạo một file văn bản cho mỗi nhóm, bỏ tiền tố tên file và số dòng, rồi đếm từng biểu thức. Canvas chỉ lấy dòng có chữ tiếng Việt sau khi bỏ thẻ HTML. Chuỗi giao diện chỉ lấy giá trị tiếng Việt trong String Catalog. Cần `rg` có PCRE2 và `jq`.
+Lệnh dưới tạo một file văn bản cho mỗi nhóm, bỏ tiền tố tên file và số dòng, rồi đếm từng biểu thức. `rg` không lọc bằng `--glob` những file ghi thẳng trên dòng lệnh, nên lệnh bỏ `docs/CLAUDE.md` khỏi danh sách file trước khi gọi `rg`. Canvas chỉ lấy dòng có chữ tiếng Việt sau khi bỏ thẻ HTML. Chuỗi giao diện chỉ lấy giá trị tiếng Việt trong String Catalog. Cần `rg` có PCRE2 và `jq`.
 
 ```zsh
 D=$(mktemp -d); cd /path/to/dau
-rg -N --no-filename . README.md CONTRIBUTING.md docs/*.md --glob '!docs/CLAUDE.md' > $D/main
+rg -N --no-filename . README.md CONTRIBUTING.md $(ls docs/*.md | grep -vx docs/CLAUDE.md) > $D/main
 rg -N --no-filename . docs/internal/research -g '*.md' > $D/research
 for f in docs/canvas/src/*.dc.html; do sed -E 's/<[^>]*>/ /g' $f; done | rg '[à-ỹđ]' > $D/canvas
 jq -r '.strings[] | .localizations.vi.stringUnit.value // empty' Apps/Dau/Resources/Localizable.xcstrings > $D/xcs
-cat CLAUDE.md docs/CLAUDE.md scripts/CLAUDE.md Apps/Dau/CLAUDE.md docs/internal/CodeComments.md > $D/claudemd
+cat $(git ls-files '*CLAUDE.md') docs/internal/CodeComments.md > $D/claudemd
 # Đếm một biểu thức P trên một nhóm G:
 rg --pcre2 -o -- "$P" $D/$G | wc -l
 ```

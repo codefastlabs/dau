@@ -2,7 +2,7 @@
 
 Nghiên cứu cho M5 (Onboarding, cài, gỡ) và D37 (Cài bộ gõ): macOS làm gì khi một app cài, bật, thay và gỡ một bộ gõ InputMethodKit bên thứ ba. Mã làm theo kết luận ở đây: `SystemInputMethodInstaller` (`Apps/Dau/Sources/InputMethodInstaller.swift`), `InputMethodLifecycle` (`Packages/DauShared`). Người góp mã đọc trước khi đổi luồng cài, bật hoặc gỡ.
 
-## Hiện trạng (16/12/2026, macOS 27.2 và macOS 15.8.1)
+## Hiện trạng (20/12/2026, macOS 27.2 và macOS 15.8.1)
 
 Apple không có tài liệu công khai cho các hành vi dưới đây, nên mọi kết luận có thể đổi theo bản macOS. Các phép đo chạy trên máy phát triển, macOS 27.2 (26B123), tài khoản đã từng cài Dấu. Riêng việc bật lần đầu còn được thử trên một máy Intel chạy macOS 15.8.1 (24H32), máy chưa từng cài Dấu (mục 1.2). Chưa đo macOS 14, macOS 26, bản ký Developer ID và tài khoản macOS mới.
 
@@ -31,7 +31,7 @@ Mỗi khẳng định ở thân bài mang một nhãn. Chỗ không có nguồn 
 | **[Diễn giải mã máy]** | người nghiên cứu đọc mã máy và tự diễn giải; không có tài liệu Apple xác nhận |
 | **[Suy luận, cần kiểm chứng]** | chưa ai đo |
 
-Mọi việc đọc hệ thống ở đây chỉ đọc (`strings`, `nm`, `otool`, `dyld_info`, `codesign -d`, `defaults read`, `/usr/bin/log show`, `launchctl print`). Công cụ của vòng thử bằng bản thử đã xoá khỏi repo ngày 09/11/2026; lấy lại bằng `git show 7877c92:scripts/probe/<file>`.
+Mọi việc đọc hệ thống ở đây chỉ đọc (`strings`, `nm`, `otool`, `dyld_info`, `codesign -d`, `defaults read`, `/usr/bin/log show`, `launchctl print`). Công cụ đo bằng bản thử không nằm trong cây mã hiện tại; lấy bằng `git show 7877c92:scripts/probe/<file>`.
 
 ## 1. Bật lần đầu không đăng xuất
 
@@ -50,16 +50,15 @@ App không chọn Dấu làm nguồn hiện hành; người dùng chuyển bằn
 
 ### 1.2 Giới hạn
 
-- Các bước trên đo trên macOS 27.2 với bản Debug, trên tài khoản đã từng cài Dấu. Lần thử trên tài khoản macOS mới đã bỏ (04/11/2026).
+- Các bước trên đo trên macOS 27.2 với bản Debug, trên tài khoản đã từng cài Dấu.
 - Trên một máy Intel chạy macOS 15.8.1 (23/11/2026), bản Release ký Apple Development cài lần đầu từ DMG cũng cho kết quả như vậy: onboarding hiện hộp thoại xin phép, bật không cần đăng xuất và gõ được ngay. File DMG trên máy đó không mang quarantine, nên lần thử này không cho biết gì về Gatekeeper.
 - Chưa đo macOS 14, macOS 26 và bản ký Developer ID đã notarize.
 - Hành vi bộ đệm không có tài liệu Apple. Đường lui (D37): đọc lại không thấy Dấu thì hướng dẫn tự thêm bằng "+" và nếu "+" không có Dấu thì đăng xuất một lần.
 
 ### 1.3 Bằng chứng bằng Dấu thật [Máy/Dấu]
 
-- **04/11/2026, bản đầu của luồng D37** (Debug `83baa29`, `com.apple.inputsources` không có mục nào của Dấu): chép, đăng ký (0), xoá hai file `IntlDataCache.le*` của System Settings, thoát System Settings, bật mục cha (0). System Settings nhận yêu cầu sau 1,2 s; hộp thoại `Allow “Dấu” to enable “Dấu”?` hiện, người dùng bấm "Allow"; macOS ghi mục cha và mode sau 4 s. Bộ gõ chạy, menu nhập liệu có "Dấu – Tiếng Việt", gõ "vieetj" ra "việt". Không đăng xuất.
-- **04/11/2026, luồng hiện hành** (xoá bộ đệm của mọi app trước khi đăng ký, quét lại sau khi bật; ca Telegram ở mục 3): hộp thoại hiện, macOS ghi mục sau 3 s, lượt quét lại không thấy bộ đệm nào thiếu Dấu.
-- **02/11/2026, trước D37** (Release `22948d9`, không xoá bộ đệm): "Bật Dấu" chép, đăng ký (0), bật mục cha (0); "+" và menu không có Dấu; System Settings ghi "Invalid value on inputSourceToBeEnabled" 0,8 s sau lệnh bật (mục 2.2). Sau một lần đăng xuất, Dấu có sẵn. Máy lúc đó còn hai mục Dấu từ 30/10 trong `com.apple.inputsources`, nên lần này chỉ phù hợp với "phải đăng xuất khi không xoá bộ đệm", không phải phép đo trên máy sạch.
+- **04/11/2026, luồng D37** (xoá bộ đệm của mọi app trước khi đăng ký, quét lại sau khi bật; ca Telegram ở mục 3): hộp thoại `Allow “Dấu” to enable “Dấu”?` hiện, người dùng bấm "Allow", macOS ghi mục cha và mode sau 3 s, lượt quét lại không thấy bộ đệm nào thiếu Dấu. Không đăng xuất.
+- **02/11/2026, không xoá bộ đệm** (Release `22948d9`): "Bật Dấu" chép, đăng ký (0), bật mục cha (0); "+" và menu không có Dấu; System Settings ghi "Invalid value on inputSourceToBeEnabled" 0,8 s sau lệnh bật (mục 2.2). Sau một lần đăng xuất, Dấu có sẵn. Máy lúc đó còn hai mục Dấu từ 30/10 trong `com.apple.inputsources`, nên lần này chỉ phù hợp với "phải đăng xuất khi không xoá bộ đệm", không phải phép đo trên máy sạch.
 
 ### 1.4 Bằng chứng bằng bản thử [Máy/bản thử, 04/11/2026]
 
@@ -189,7 +188,7 @@ Cơ sở:
 - Nút "–" bấm được cả khi Dấu đang được chọn; sau khi bỏ, macOS tự chuyển sang U.S. [Máy/Dấu, 04/11/2026, qua trợ năng] Vì vậy app không chọn trước một bàn phím khác; sheet chỉ nhắc chọn bàn phím khác khi nút "–" bị mờ, phòng bản macOS chưa đo (D16).
 - Bundle phải còn tới khi mục cha hết khỏi `com.apple.inputsources`. Xoá bundle trước thì mục thành ẩn: không hiện ở menu, "+", danh sách bên trái hay ⌃Space, nên người dùng không bỏ được. [Máy/bản thử, 04/11/2026]
 - Mục ẩn dọn được: cài lại đúng bundle ID thì nguồn bật ngay, không hỏi; bấm "–" thì cả mục cha và mode biến mất, không cần tiến trình bộ gõ đang chạy. [Máy/bản thử, 04/11/2026] msime thấy "–" không có tác dụng khi tiến trình bộ gõ bị chặn khởi động (PR #3775). [Ngoài]
-- Bỏ bundle rồi xoá bộ đệm của System Settings thì TIS thôi liệt kê và "+" sạch; chỉ bỏ bundle thì "+" còn một dòng không tên. [Máy/bản thử, 04/11/2026] Ở lần gỡ 02/11/2026 bằng Dấu thật (trước D37), "+" còn một dòng trống tới lần đăng xuất. [Máy/Dấu]
+- Bỏ bundle rồi xoá bộ đệm của System Settings thì TIS thôi liệt kê và "+" sạch; chỉ bỏ bundle thì "+" còn một dòng không tên. [Máy/bản thử, 04/11/2026] Gỡ bằng Dấu thật mà không xoá bộ đệm (02/11/2026) thì "+" còn một dòng trống tới lần đăng xuất. [Máy/Dấu]
 - Bộ đệm riêng của các app khác vẫn nhớ bộ gõ đã gỡ; hậu quả chưa đo (mục 10.7).
 - Đã cân nhắc và loại gỡ tự động không cần "–": mọi chỗ người dùng thấy đều sạch nhưng mục "đã bật" còn ẩn. Cài lại thì macOS bật Dấu ngay không hỏi (D16).
 
@@ -286,7 +285,7 @@ Cho bước 1 của D14 (Onboarding). Bundle ID lấy từ `Info.plist` của b�
 | vChewing | chép, gỡ quarantine, dừng bản cũ, dừng `TextInputMenuAgent` và chờ 0,5 s, đăng ký, bật **từng mode**; không dừng `imklaunchagent` |
 | XKey (tiếng Việt, IMK) | chép `XKeyIM.app`, đăng ký, **không bật**, mở System Settings › Keyboard để người dùng tự thêm |
 | macSKK, Gureum, fcitx5-macos | cài, không gọi TIS lúc cài; người dùng tự thêm |
-| msime | từng có nút "Bật"; bỏ vì không có tác dụng trên macOS 27; hướng dẫn, mở System Settings, kiểm lại định kỳ |
+| msime | không có nút "Bật", vì nút đó không có tác dụng trên macOS 27; hướng dẫn, mở System Settings, kiểm lại định kỳ |
 | marinaMoji (Mozc) | `.pkg` vào `/Library/Input Methods`, `postinstall` dưới tên người dùng (mục 1.5) |
 | tabulador | đăng ký rồi tra `TISCreateInputSourceList` ngay trong tiến trình chạy lâu thì nhận NULL; sửa bằng thử lại; khoá `ComponentInvisibleInSystemUI = true` làm nguồn biến khỏi "+" (Dấu không đặt khoá này) |
 
@@ -301,7 +300,7 @@ Cho bước 1 của D14 (Onboarding). Bundle ID lấy từ `Info.plist` của b�
 Bật không đăng xuất và hộp thoại "Allow" mới đo trên macOS 27.2 với bản Debug và trên macOS 15.8.1 (máy Intel) với bản Release ký Apple Development (mục 1.2). Cần đo macOS 14, macOS 26 và bản ký Developer ID đã notarize (`docs/internal/Roadmap.md`, mục M12).
 
 ### 10.2 Vì sao System Settings không dựng lại được nguồn
-Nhật ký "Invalid value on inputSourceToBeEnabled" (Dấu 02/11/2026 trước D37, bản thử 03/11/2026) phù hợp với giả thuyết bộ đệm của System Settings chưa có nguồn (mục 1.6); không tìm thấy nguồn Apple.
+Nhật ký "Invalid value on inputSourceToBeEnabled" (Dấu 02/11/2026 khi không xoá bộ đệm, bản thử 03/11/2026) phù hợp với giả thuyết bộ đệm của System Settings chưa có nguồn (mục 1.6); không tìm thấy nguồn Apple.
 
 ### 10.3 Luật `.inputmethod.` trong bundle ID
 Bản thử có ID không chứa `.inputmethod.` không được TIS liệt kê, trước và sau một lần đăng nhập; ID có chuỗi đó thì được liệt kê ngay. [Máy/bản thử, 03/11/2026] Chuỗi có trong `HIToolbox` cạnh nhật ký `TISFileInterrogator`, nhưng không xác định được chỗ dùng. Mẫu IMKit của ensan-hcl dặn đặt ID có `.inputmethod.`; mọi ID IMK đã gặp đều có. Không tìm thấy nguồn Apple. Dấu giữ `com.codefastlabs.dau.inputmethod.Dau` (D24 (Tên và định danh)).

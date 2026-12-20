@@ -1,6 +1,6 @@
 # Sửa chữ mà bộ gõ không thấy và phép chứng minh app chậm
 
-Trang này phân tích vì sao Dấu đưa chữ đã xoá trở lại trong Terminal của macOS, đo xem phím nào sửa dòng lệnh mà không đi qua bộ gõ, thử các tín hiệu có thể tách "app chậm" với "chữ đã bị sửa", rồi ghi số đo của một luật thêm cho D11 (Kiểm tra ngữ cảnh). Luật đó đã bị loại, và D11 giữ nguyên. Người góp mã đọc trang này trước khi sửa phép chứng minh app chậm (`CursorTracker.prove`) hay đo một app có phím tự xử lý. Cơ chế của phép chứng minh nằm ở [`docs/internal/Architecture.md`](../Architecture.md) mục "App trả lời chậm"; số đo theo app nằm ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.5, 6.2 và 6.5.
+Trang này phân tích vì sao Dấu đưa chữ đã xoá trở lại trong Terminal của macOS, đo xem phím nào sửa dòng lệnh mà không đi qua bộ gõ, thử các tín hiệu có thể tách "app chậm" với "chữ đã bị sửa", rồi ghi số đo của một luật thêm cho D11 (Kiểm tra ngữ cảnh) mà Dấu không dùng; D11 giữ nguyên. Người góp mã đọc trang này trước khi sửa phép chứng minh app chậm (`CursorTracker.prove`) hay đo một app có phím tự xử lý. Cơ chế của phép chứng minh nằm ở [`docs/internal/Architecture.md`](../Architecture.md) mục "App trả lời chậm"; số đo theo app nằm ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.5, 6.2 và 6.5.
 
 ## Hiện trạng (20/12/2026)
 
@@ -46,7 +46,7 @@ Một bản Debug tạm thêm ba đầu dò, đã gỡ sau lượt đo. Đầu d
 | Dạng chứng minh | (a), phần đầu: 5/5 | không ghi | (b): 3/3 | (a), phần đầu: 17/19; (a) thiếu một phép thay: 2/19 |
 | D11 hiện tại | sai | sai 2/2 lượt, giới hạn đã biết (mục 5.5 của `Compatibility.md`) | đúng 3/3 | đúng 3/3 |
 
-- **Hỏi lại.** Ở cả bốn trường hợp, câu trả lời đứng yên trong lúc bộ gõ còn chặn phím. Kết luận "Đã thử và bỏ: hỏi lại chờ app" đo ngày 29/10/2026 ở VS Code và Terminal khi phím dồn: hỏi lại 10 lần cách 2 ms, câu trả lời vẫn y nguyên. Bảng trên cho thấy kết luận đó cũng đúng ở Chrome và Firefox khi trang bận, và ở Terminal khi Dấu sửa chữ không thấy. Terminal chậm thật cũng không cập nhật trong lúc `handle` chạy, nên chờ không phân biệt được hai trường hợp.
+- **Hỏi lại.** Ở cả bốn trường hợp, câu trả lời đứng yên trong lúc bộ gõ còn chặn phím. Khi phím dồn, VS Code và Terminal cũng vậy: hỏi lại 10 lần cách 2 ms, câu trả lời vẫn y nguyên (đo ngày 29/10/2026). Terminal chậm thật cũng không cập nhật trong lúc `handle` chạy, nên chờ không phân biệt được hai trường hợp.
 - **Hình dạng chữ.** Firefox khi trang bận thiếu những ký tự Dấu vừa chèn tại con trỏ, và chữ nó trả là phần đầu của chữ Dấu đã gõ, y như sau một ⌫ không thấy. Chrome thì ghi ngay ký tự chèn tại con trỏ vào bộ đệm (dạng b), nên chữ nó trả không phải phần đầu. Một luật chỉ dựa vào hình dạng sẽ làm sai 17/19 phím chậm thật ở Firefox.
 - **Bộ đếm phím** (`CGEventSource.counterForEventType(.hidSystemState, .keyDown)`): bộ gõ chạy sandbox đọc được mà không cần quyền nào. Tổng số phím từ h tới s cuối của ô `bksp` khớp (10). Tuy vậy, giá trị đọc ở từng phím cập nhật theo cụm 2–4 phím. Ở phím a có phép chứng minh sai lần thứ hai, bộ đếm chưa có ⌫ vừa nhấn (bằng giá trị ở phím trước). Bộ đếm còn đếm phím của mọi app, nên không dùng được.
 - **Sự kiện nhả phím.** Khi `recognizedEvents` có thêm keyUp, không keyUp nào tới bộ gõ, ở Terminal (ba ô) lẫn ở Firefox (`hoaf⌫f `). Bộ gõ vì thế không biết có phím nào nhấn mà nó không nhận.
@@ -63,7 +63,7 @@ Kết luận: trong một phím, câu trả lời của app chậm và câu tr�
 
 **Hệ quả của luật:**
 
-- Ở Firefox, trước ⌫ hay phím di chuyển đầu tiên của lần kích hoạt, phím mà app thiếu đúng các ký tự vừa chèn được dựng lại từ chữ cũ và ra sai. Khi trang bận, câu `std` (không có ⌫) sai 2/2 lượt, mỗi phím bị từ chối thành một từ sai (mục 3.3). Firefox cũng chậm như vậy khi trang rảnh ở nhịp người, nên cái giá có ở mọi trang Firefox, không chỉ trang bận. Trước khi phép chứng minh có ở nhịp người, Chrome khi trang bận ra "ạnn" thay cho "bạn".
+- Ở Firefox, trước ⌫ hay phím di chuyển đầu tiên của lần kích hoạt, phím mà app thiếu đúng các ký tự vừa chèn được dựng lại từ chữ cũ và ra sai. Khi trang bận, câu `std` (không có ⌫) sai 2/2 lượt, mỗi phím bị từ chối thành một từ sai (mục 3.3). Firefox cũng chậm như vậy khi trang rảnh ở nhịp người, nên cái giá có ở mọi trang Firefox, không chỉ trang bận. Nếu không có phép chứng minh ở nhịp người, Chrome khi trang bận ra "ạnn" thay cho "bạn".
 - Một ⌫ mà app tự xử lý ngay trong loạt phím dồn (dưới 50 ms sau phím trước) vẫn có thể đưa chữ đã xoá trở lại, vì luật không áp trong loạt phím dồn.
 - Ở app có đưa ⌫ cho bộ gõ, một thao tác khác mà bộ gõ không thấy và trả chữ về trạng thái cũ (như ⌘Z) vẫn bị coi là app chậm. Trường hợp này chưa đo ở app nào.
 
@@ -108,7 +108,7 @@ Trong bản đo, phím bị từ chối đi đường "Dựng lại khi lệch" 
 | Ô | Không có luật | Có luật |
 |---|---|---|
 | Terminal: `bksp`, `ctrlw`, `ctrlu`, `left`, 120 ms, 3 lượt mỗi ô | sai (mục 1) | đúng 12/12. Mỗi lượt có 1 phím bị từ chối, riêng `bksp` có 3. Ô `bksp` đi `resync_pass`, ô `left` đi `resync`; ở `ctrlw` và `ctrlu` từ mới chưa có chữ, nên phím gõ lại một mình. |
-| Firefox (a): trang bận `--busy 300:1000`, câu `std`, 120 ms | đúng 3/3. Có 27 phép chứng minh qua, 26 ở dạng phần đầu. | sai 2/2 lượt hợp lệ: 8 và 5 từ sai, thêm chữ thừa ở cuối câu. Mọi phép chứng minh bị từ chối (8/8, 5/5). Một lượt nữa dừng giữa chừng vì Firefox không còn là app ở trước, nên không có kết quả. |
+| Firefox (a): trang bận `--busy 300:1000`, câu `std`, 120 ms | đúng 3/3. Có 27 phép chứng minh qua, 26 ở dạng phần đầu. | sai 2/2 lượt hợp lệ: 8 và 5 từ sai, thêm chữ thừa ở cuối câu. Mọi phép chứng minh bị từ chối (8/8, 5/5). |
 | Firefox (b): như (a), nhưng "nayy⌫" ở từ thứ hai | đúng 3/3 | đúng 3/3. Không phím nào bị từ chối; 30 phép chứng minh qua. |
 | Firefox (c): trang rảnh, 80 ± 30 ms, nghỉ 250 ms sau dấu cách | đúng 3/3. Một lượt có 3 phép chứng minh, cả 3 ở dạng phần đầu. | đúng 3/3. Không phím nào đi đường chứng minh. |
 

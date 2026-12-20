@@ -5,12 +5,12 @@ Trang này xét một câu hỏi về bộ hồi quy gõ trên app thật (`scri
 ## Hiện trạng (20/12/2026)
 
 - **Giữ cách A (mỗi ô một cửa sổ) cho `regression.sh`.** Phép thử ở mục 4 chạy ngày 18/12/2026 trên máy M1 Pro, macOS 27.2.1, Chrome 159, VS Code 1.149 và TextEdit. Cách B (một cửa sổ cho mọi ca) tiết kiệm 52–61% thời gian nhưng không bắt được M1, lỗi loại a mà A bắt được ở 3/3 lượt. Cách D (⌘A ⌫ và đọc lại sau mỗi ca) giữ chỗ đầu tài liệu, nhưng theo ước tính từ số đo của B nó chỉ tiết kiệm khoảng 37–49%, dưới ngưỡng một nửa. Cách D chưa dựng nên con số này là suy luận (mục 4.1).
-- **Từ 20/12/2026, phần không phải gõ của mỗi ô nhỏ hơn mục 1.1.** `run.sh` đọc log của bộ gõ từ một `log stream` mở cho cả lượt chạy, không gọi `log show` ở pha 9 nữa. Bốn ca gõ trong từ (`continuous`, `change-mark`, `delete`, `add-mark-later`) gộp thành ca `word-edits`. Ca này mở đầu bằng các từ của `delete`, nên từ "Chucs" bắt được M1 vẫn nằm ở đầu tài liệu mới. Đo ngày 20/12/2026 trên máy M3 Max, macOS 27.3, bản Debug của `5518cb9`, `regression.sh --all` ở 80 ± 30 ms: lượt chạy mất 18 phút 16 giây, so với 28 phút 4 giây trước thay đổi. Mỗi ô tốn 3,0 giây trước khi gõ (trước thay đổi 3,9 giây) và 1,2 giây sau khi gõ (trước thay đổi 3,5 giây).
-- **Thời gian đo được.** Với 13 ca ở nhịp 80 ± 30 ms, cách A mất 139 giây ở Chrome, 181 giây ở VS Code và 145 giây ở TextEdit. Phần gõ trong đó chỉ 52–53 giây, nên phần không phải gõ của A là 6,7–9,9 giây mỗi ô. Cách B mất 67–71 giây, cách C 88–90 giây (mục 4.4).
+- **Một lượt `regression.sh --all` mất 18 phút 16 giây** (mục 1.3). `run.sh` đọc log của bộ gõ từ một `log stream` mở cho cả lượt chạy (pha 9). Các sửa chữ trong từ nằm chung trong ca `word-edits`, mở đầu bằng từ "Chucs" bắt được M1, nên từ đó nằm ở đầu tài liệu mới. Đo ngày 20/12/2026 trên máy M3 Max, macOS 27.3, bản Debug của `5518cb9`, 80 ± 30 ms: mỗi ô tốn 3,0 giây trước khi gõ và 1,2 giây sau khi gõ.
+- **Thời gian đo được ở phép thử** (`ece0aa9`, mỗi ô gọi `log show` hai lần). Với 13 ca ở nhịp 80 ± 30 ms, cách A mất 139 giây ở Chrome, 181 giây ở VS Code và 145 giây ở TextEdit. Phần gõ trong đó chỉ 52–53 giây, nên phần không phải gõ của A là 6,7–9,9 giây mỗi ô. Cách B mất 67–71 giây, cách C 88–90 giây (mục 4.4).
 - **Bản đột biến nào bị bắt ở đâu.** M3 (loại c, đối chứng dương) bị bắt ở cả A và B, ở cả ba app, với cùng chữ sai. M1 (loại a, phím dồn 10 ms ở VS Code) chỉ lộ ra ở A, luôn ở từ đầu của ca `delete`. M2 (loại b) không bị bắt ở cách nào: các ca hiện có không tạo ra lần đọc hỏng nào, nên muốn kiểm loại b thì cần ca riêng (mục 4.1).
 - **Cách B và C có ô sai trên bản `main` mà A không có** (mục 4.1). Ở VS Code 10 ms, cách B sai ca `select-word` ở 2/6 lượt (cả bản M1 lẫn `main`), còn A đúng 6/6 và Telex của Apple ở cách B đúng 3/3. Ở VS Code 80 ms, cách C mất một lần xuống dòng ở ca `return` (1/1). Nguyên nhân của hai ô này chưa rõ.
 - **Mở lại mỗi ô không có nghĩa là mở lại app.** `run.sh` để app đã chạy tiếp tục chạy. Chỉ ô đầu tiên của mỗi app thấy lúc app khởi động, trừ Obsidian, nơi ô nào cũng thoát rồi mở lại app (mục 1.2). Tiến trình bộ gõ không khởi động lại ở cách chạy nào. Mỗi ô vì vậy chỉ tạo lại cửa sổ hay tài liệu và một lần kích hoạt. Ở Chrome, tab mới còn là một client IMK mới với controller mới của Dấu; ở app khác điều này chưa đo (mục 3.1).
-- **Lỗi đã gặp theo trạng thái cần để thấy** (mục 2). Lỗi cần chỗ đầu tài liệu mới hay lần kích hoạt mới có thật, nhưng ở nhịp 80 ms của bộ hồi quy chúng ít khi lộ ra. Lỗi ở VS Code cần phím dồn 5–20 ms. Lỗi Safari đảo phím cần lúc app vừa khởi động, mà cả hai cách chạy đều chỉ có một lần cho mỗi app. Lỗi ở Google Docs và Word trên web nằm ngoài bộ hồi quy. Lỗi cần trạng thái tích lại trong một lần kích hoạt cũng có thật. Một lần đọc hỏng từng tắt D20 tới lần kích hoạt sau. Mở lại cửa sổ mỗi ô làm lỗi đó không bao giờ lộ ra. Mọi lỗi mà chính bộ hồi quy đã tìm ra đều thuộc loại không phụ thuộc cách mở. Lượt "Coffee" ở TextEdit và Notes là sửa chính tả tự động của macOS.
+- **Lỗi đã gặp theo trạng thái cần để thấy** (mục 2). Lỗi cần chỗ đầu tài liệu mới hay lần kích hoạt mới có thật, nhưng ở nhịp 80 ms của bộ hồi quy chúng ít khi lộ ra. Lỗi ở VS Code cần phím dồn 5–20 ms. Lỗi Safari đảo phím cần lúc app vừa khởi động, mà cả hai cách chạy đều chỉ có một lần cho mỗi app. Lỗi ở Google Docs và Word trên web nằm ngoài bộ hồi quy. Lỗi cần trạng thái tích lại trong một lần kích hoạt cũng có thật, như một lần đọc hỏng tắt D20 tới lần kích hoạt sau (đã sửa ở `6fc7fd3`). Mở lại cửa sổ mỗi ô làm loại lỗi đó không bao giờ lộ ra. Mọi lỗi mà chính bộ hồi quy đã tìm ra đều thuộc loại không phụ thuộc cách mở. Lượt "Coffee" ở TextEdit và Notes là sửa chính tả tự động của macOS.
 
 ## 1. Một ô của bộ hồi quy tốn thời gian vào đâu
 
@@ -26,10 +26,10 @@ Trang này xét một câu hỏi về bộ hồi quy gõ trên app thật (`scri
 6. **Chờ app áp chữ.** Sau phím cuối có 0,8 giây chờ cố định (`--settle`, mặc định 800 ms).
 7. **Đọc lại.** `copy_all` gửi ⌘A, chờ 200 ms, rồi gửi ⌘C, mỗi phím cách nhau 150 ms. Sau đó script chờ clipboard có chữ, tới 3 giây. TextEdit đọc chữ qua AppleScript thay cho clipboard.
 8. **Đóng.** Trình duyệt gửi ⌘W rồi chờ tab đóng, tới 3 giây. Các app khác đóng theo mục 1.2.
-9. **Ghi bằng chứng.** Với bản Release, script chờ cố định 0,3 giây, rồi gọi `log show` hai lần: một lần lấy log perf của ô (`cell_window`), một lần tìm dòng cài đặt (`settings_log`). Comment ở `request_drain` ghi mỗi lần `log show` mất khoảng 0,7 giây. Với bản Debug, script còn xin xả log trước phím đầu (chờ tới 4 giây) và sau phím cuối (chờ tới 8 giây), rồi chạy `scripts/perf/perf-report.sh`.
+9. **Ghi bằng chứng.** Log của bộ gõ chảy vào một `log stream` mà `run.sh` (hay `regression.sh` cho cả bộ) mở một lần cho cả lượt chạy (`typing_log_stream_start` trong `typing-common.sh`). Mỗi ô đọc phần log từ lúc ô bắt đầu: log perf (`cell_window`) và dòng cài đặt (`settings_log`). Với bản Release, script chờ cố định 0,3 giây. Với bản Debug, script xin xả log trước phím đầu (chờ tới 4 giây) và sau phím cuối (chờ tới 8 giây), rồi chạy `scripts/perf/perf-report.sh`.
 10. **Dọn.** Script trả clipboard. Nếu nguồn lúc bắt đầu ô không phải Dấu thì script lại nhấn phím tắt để chuyển về nguồn đó. Khi lượt chạy bắt đầu với nguồn khác Dấu, mỗi ô vì vậy chuyển nguồn hai lần.
 
-Cộng các lần chờ cố định không theo app (pha 4, 6, 7, 9), mỗi ô bản Release tốn khoảng 2 giây chờ cố định và khoảng 1,4 giây cho hai lần `log show`. Đây là suy luận từ mã. Phép thử ở mục 4.4 đo phần không phải gõ của cả ô, gồm cả mở và đóng: 6,7–9,9 giây mỗi ô ở Chrome, VS Code và TextEdit.
+Cộng các lần chờ cố định không theo app (pha 4, 6, 7, 9), mỗi ô bản Release tốn khoảng 2 giây chờ cố định. Đây là suy luận từ mã. Lượt đo ở mục 1.3 cho 3,0 giây trước khi gõ và 1,2 giây sau khi gõ mỗi ô. Phép thử ở mục 4.4 chạy trên `ece0aa9`, nơi mỗi ô gọi `log show` hai lần (khoảng 0,7 giây mỗi lần). Phép thử đó đo phần không phải gõ của cả ô, gồm cả mở và đóng: 6,7–9,9 giây mỗi ô ở Chrome, VS Code và TextEdit.
 
 ### 1.2 Phần mở và đóng theo app
 
@@ -48,18 +48,13 @@ Nguồn: `scripts/selftest/typing/apps/browsers.sh`, `chrome-pages.sh`, `apple-a
 
 ### 1.3 Số đo đã có
 
-Repo không giữ `cells.tsv` hay `run.log` của lượt nào, nên mỗi dòng dưới đây ghi ngày, bản và số ô của lượt đo.
+Repo không giữ `cells.tsv` hay `run.log` của lượt nào, nên dòng dưới đây ghi ngày, máy, bản và số ô của lượt đo.
 
 | Lượt | Ô | Thời gian | Giây mỗi ô |
 |---|---|---|---|
-| `regression.sh`, 9 app × 11 ca, bản Release `5c52b8b`, 13/12/2026 | 99 | 00:17–00:37 | khoảng 12 |
-| hai ca D20 thay thế × 9 app, cùng đêm | 18 | 00:38–00:41 | khoảng 10 |
-| `--apps "safari chrome tiptap" --busy 300:1000`, cùng đêm | 33 | 00:47–00:51 | khoảng 7 |
-| `run.sh`, Chrome, bản Debug, 10/11/2026 | 3 | — | 7–10 |
+| `regression.sh --all`, 80 ± 30 ms, bản Debug của `5518cb9`, máy M3 Max, macOS 27.3, 20/12/2026 | 98 | 18 phút 16 giây | khoảng 11,2; trong đó 3,0 trước khi gõ và 1,2 sau khi gõ |
 
-Dòng cuối đo trước khi có `regression.sh`.
-
-Phần gõ ước từ chuỗi phím của `regression-cases.tsv`, tính mỗi mã `{…}` là một phím và chưa tính thời gian bên trong `{appswitch}` hay `{source:…}`. Mỗi ca gõ 2,7–7,8 giây, trung bình 4,3 giây mỗi ô trên 116 ô của `--all`, tổng 493 giây. Khi gõ với `--out`, tệp `<app>.sent` ghi khoảng cách giữa hai phím đã gửi. Phép thử ở mục 4 dùng tệp đó để tách phần gõ khỏi phần còn lại mà không cần ước.
+Khi gõ với `--out`, tệp `<app>.sent` ghi khoảng cách giữa hai phím đã gửi. Phép thử ở mục 4 dùng tệp đó để tách phần gõ khỏi phần còn lại mà không cần ước.
 
 ## 2. Lỗi trên app thật theo trạng thái cần để thấy
 
@@ -99,7 +94,7 @@ Lượt "Coffee" ở TextEdit và Notes sau `{source:us}` là hành vi sửa ch�
 
 ### 2.4 Lỗi của chính bộ khung thử khi mở cửa sổ
 
-Mở cửa sổ mỗi ô cũng là nguồn của các ô không có kết quả. Bảng Open của TextEdit từng lấy focus giữa lúc gõ khi app vừa mở. Antigravity vừa mở không cho đọc `AXFocusedUIElement` trong ít nhất 49 giây. Safari có lúc mở trang với focus ở thanh địa chỉ. Zen mở trang từ app khác trong một cửa sổ riêng. Các lượt này chạy từ 12/12 tới 15/12/2026 trên máy M3 Max. Cách khung thử tránh chúng nằm ở `focus_test_field` và `open_zen_tab` trong `apps/browsers.sh`. Các lỗi này không phải lỗi của Dấu, nhưng mỗi lần mở là thêm một lần chúng có thể xảy ra.
+Mở cửa sổ mỗi ô cũng là nguồn của các ô không có kết quả. Các lượt chạy từ 12/12 tới 15/12/2026 trên máy M3 Max gặp bốn trường hợp: bảng Open của TextEdit lấy focus giữa lúc gõ khi app vừa mở, Antigravity vừa mở không cho đọc `AXFocusedUIElement` trong ít nhất 49 giây, Safari mở trang với focus ở thanh địa chỉ và Zen mở trang từ app khác trong một cửa sổ riêng. Cách khung thử tránh chúng nằm ở `focus_test_field` và `open_zen_tab` trong `apps/browsers.sh`. Các lỗi này không phải lỗi của Dấu, nhưng mỗi lần mở là thêm một lần chúng có thể xảy ra.
 
 ## 3. Mỗi cách chạy tạo lại trạng thái nào
 
@@ -131,7 +126,7 @@ Ca `undo-type` và `undo-type-run` có đáp án là chữ mà lần hoàn tác 
 
 ## 4. Phép thử và kết quả
 
-Phép thử chạy ngày 18/12/2026 trên máy M1 Pro, macOS 27.2.1, Chrome 159.0.8154.110, VS Code 1.149.0 và TextEdit. Mọi bản cài là bản Release. Bản `main` là `ece0aa9`.
+Phép thử chạy ngày 18/12/2026 trên máy M1 Pro, macOS 27.2.1, Chrome 159.0.8154.110, VS Code 1.149.0 và TextEdit. Mọi bản cài là bản Release. Bản `main` là `ece0aa9`. Phép thử dùng 13 ca của bộ ca ở `ece0aa9` (mọi ca trừ `undo-type` và `undo-type-run`); bốn ca `continuous`, `change-mark`, `delete` và `add-mark-later` của bộ ca đó ứng với ca `word-edits` của bộ ca hiện hành.
 
 ### 4.1 Kết quả theo câu hỏi
 
@@ -159,7 +154,7 @@ Mỗi bản đột biến là một commit tạm trên nhánh riêng, không đ�
 
 ### 4.3 Chuỗi phím của cách B và C
 
-Đoạn zsh dưới đây chạy ở gốc repo và dựng chuỗi phím cùng đáp án từ `regression-cases.tsv`. Cách B dùng dấu nối `↩`, cách C dùng `↩{appswitch}`.
+Đoạn zsh dưới đây chạy ở gốc repo và dựng chuỗi phím cùng đáp án từ `regression-cases.tsv` hiện hành. Cách B dùng dấu nối `↩`, cách C dùng `↩{appswitch}`.
 
 ```zsh
 # join_cases SEP CASE...   →  KEYS, EXPECT
@@ -176,20 +171,20 @@ join_cases() {
     KEYS+=${K[$c]}; EXPECT+=${E[$c]}
   done
 }
-SEQ=(select-all continuous change-mark delete return undo-redo add-mark-later select-word app-switch source-switch restore-space restore-return arrow-edit)
-M1=(continuous change-mark delete return add-mark-later select-word)
-M3=(add-mark-later arrow-edit)
+SEQ=(select-all word-edits return undo-redo select-word app-switch source-switch restore-space restore-return arrow-edit)
+M1=(word-edits return select-word)
+M3=(word-edits arrow-edit)
 ```
 
-Với `SEQ`, đáp án có 15 dòng, vì ca `return` và `restore-return` mỗi ca có một lần xuống dòng. Khi ô sai, so `EXPECT` với `<out>/<app>.txt` từng dòng (`diff`). Dòng sai đầu tiên chỉ ra ca sai. Các dòng sau đó có thể sai theo.
+`SEQ` bỏ `undo-type` và `undo-type-run` (mục 3.2) và `select-all-mid-word`, vì ca này cũng xoá mọi chữ trước nó như `select-all`. Với `SEQ`, đáp án có 12 dòng, vì ca `return` và `restore-return` mỗi ca có một lần xuống dòng. Khi ô sai, so `EXPECT` với `<out>/<app>.txt` từng dòng (`diff`). Dòng sai đầu tiên chỉ ra ca sai. Các dòng sau đó có thể sai theo.
 
 ### 4.4 Lệnh và thời gian
 
 Mỗi bản đột biến cài bằng `scripts/dev/install-app.sh --ref <SHA>`; bản `main` cài bằng `scripts/dev/install-app.sh` từ HEAD của `main`. Cách A dùng `scripts/selftest/typing/regression.sh --apps <app> --cases <ca,…> [nhịp] --out build/reuse/<pha>-A-<app>`. Cách B và C dùng `scripts/selftest/typing/run.sh --apps <app> [nhịp] --keys "$KEYS" --expect "$EXPECT" --out build/reuse/<pha>-<B|C>-<app>`. Nhịp mặc định là `--delay 80 --jitter 30 --word-pause 250`; ô của M1, M3 và đối chứng của chúng dùng nhịp ở mục 4.2. Lượt chạy bắt đầu với Dấu là nguồn hiện tại. Mỗi app chạy trọn rồi mới sang app khác, và thứ tự A, B, C đổi qua các app và các lượt.
 
-Thứ tự đã chạy: M3 (3 app × A 2 ca và B), M1 (VS Code, 3 lượt × A 6 ca và B), M2 (3 app × B với `SEQ`, thêm A và C ở TextEdit vì B sai ở đó), rồi `main` (3 app × A 13 ca, B và C, cùng ô đối chứng của M3 và M1, và ô Telex của Apple cho hai ô B, C sai ở VS Code). Tổng thời gian chiếm màn hình khoảng 36 phút, gồm cả ô thêm.
+Phép thử chạy M3 (3 app), M1 (VS Code, 3 lượt), M2 (3 app) và `main` (3 app, cùng ô đối chứng của M3, M1 và ô Telex của Apple cho hai ô B, C sai ở VS Code), tổng khoảng 36 phút chiếm màn hình.
 
-Thời gian một lần gọi với 13 ca của `SEQ`, nhịp 80 ± 30 ms, giờ `date +%s` trước và sau lần gọi. Phần gõ cộng từ tệp `<app>.sent`.
+Thời gian một lần gọi với 13 ca của bộ ca `ece0aa9`, nhịp 80 ± 30 ms, giờ `date +%s` trước và sau lần gọi. Phần gõ cộng từ tệp `<app>.sent`.
 
 | App | A | B | C | Phần gõ A / B / C | Phần không gõ của A mỗi ô |
 |---|---|---|---|---|---|

@@ -170,7 +170,7 @@ Dấu phát hành theo GPLv3, dạng DMG trên GitHub Releases. Dấu không có
 
 - **Ký:** bản phát hành ký Developer ID và notarize, cùng một quy trình trên CI. Tài khoản Apple Developer Program đăng ký dưới dạng cá nhân. codefastlabs là tên mà người bảo trì dùng cho các dự án của mình, không phải một tổ chức riêng.
   - Bản chính thức chỉ quảng bá từ một beta đã ký Developer ID và notarize, nên tệp người dùng Beta đã thử là tệp người dùng Ổn định nhận.
-  - Các beta tới `v0.1.0-beta.3` ra trước khi có tài khoản, ký bằng chứng chỉ Apple Development của Personal Team `M58DANM3ZP` và không notarize. Quy trình không dựng loại bản này nữa.
+  - Các beta tới `v0.1.0-beta.3` ra trước khi có tài khoản, ký bằng chứng chỉ Apple Development của Personal Team `M58DANM3ZP` và không notarize.
 - **Homebrew:** từ beta đầu tiên, cask `dau` (`auto_updates true`) nằm trong tap riêng `codefastlabs/homebrew-tap`. Lệnh cài là `brew install --cask codefastlabs/tap/dau`.
 - **Cask và nút "Tải về" theo bản nào:** cả hai theo giai đoạn, như kênh mặc định (D7 (Cập nhật và loại bản dựng)). Chưa có bản chính thức thì chúng trỏ vào beta mới nhất đã công bố; đã có thì chỉ trỏ vào bản chính thức. Cask chỉ quyết định bản cài lần đầu, vì Sparkle nâng bản chứ không phải `brew upgrade`.
 - Khi repo đạt ngưỡng nổi bật của Homebrew, cask được gửi vào `homebrew/cask` với tên `dau`, còn tap riêng xoá cask và khai nó trong `tap_migrations.json` ([cách Homebrew chuyển gói](https://docs.brew.sh/Migrating-A-Formula-To-A-Tap)).

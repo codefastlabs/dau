@@ -78,7 +78,7 @@ Mục này ghi vì sao trang Dấu lấy từng cách làm và các ràng buộc
 
 ### 3.4. Khoảng đệm mục rộng hơn
 
-- **Lý do:** trước khi đổi, phần lớn mục của trang Dấu đệm 96 px trên và dưới ở mọi cỡ màn hình (repo), hẹp hơn Apple.
+- **Lý do:** nếu đệm 96 px trên và dưới ở mọi cỡ màn hình, mục của trang Dấu hẹp hơn Apple.
 - **Ràng buộc của Dấu:** trang có chín mục, nên mỗi 32 px thêm là khoảng 600 px chiều dài trang (suy luận). Trang lấy đúng mức của Apple, 112 px ở điện thoại và 144 px ở máy tính (`Website.md`).
 
 ## 4. Cách làm của Apple không hợp với Dấu

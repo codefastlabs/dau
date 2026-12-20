@@ -2,15 +2,14 @@
 
 Chạy engine của Dấu trên **chuỗi phím** lấy từ bộ test của 10 bộ gõ tiếng Việt khác, rồi so với đáp án của họ để tìm ca đáng xem lại. Đáp án của họ không bao giờ là kết quả mong đợi của Dấu (D10 (Engine tự viết)): engine được kiểm bằng bất biến rút từ chính tả và `docs/Decisions.md`, đáp án của họ chỉ dùng để so. Ghi công nguồn và giấy phép: [`docs/internal/research/external-test-inputs/NOTICE.md`](NOTICE.md). Người góp mã đọc khi chạy lại phép so sánh hoặc xem lớp của một ca khác.
 
-## Hiện trạng (17/12/2026)
+## Hiện trạng (20/12/2026)
 
-- **Quét từ điển (mục 7, 17/12/2026):** gõ mọi âm tiết chuẩn của hai danh sách tiếng Việt theo 4 thứ tự phím, 3 kiểu chữ hoa và 4 cấu hình đều ra đúng chữ. Lượt quét tìm một lỗi của Dấu, đã sửa: engine nhận gh, ngh đứng trước y, trái D31. Phía tiếng Anh, lượt quét dẫn tới luật mới của D4 về mốc gõ đúp (mục 7.2).
+- **Quét từ điển (mục 7, 17/12/2026):** gõ mọi âm tiết chuẩn của hai danh sách tiếng Việt theo 4 thứ tự phím, 3 kiểu chữ hoa và 4 cấu hình đều ra đúng chữ. Phía tiếng Anh, 93.052 trên 97.592 từ giữ nguyên ở Telex mặc định; từ mà chữ sau lần gõ đúp còn dấu thì D4 khôi phục từ mốc trước lần gõ đúp đó (mục 7.2).
 - **10.303 ca** từ 10 nguồn (Telex 8.222, VNI 2.028, Telex đơn giản 53). Họ không kiểm chữ ở 235 ca; còn lại **8.082 khớp, 1.986 khác**.
 - Ca khác theo lớp (mục 1; định nghĩa lớp ở mục 3.3): **A 422** (Dấu cố ý khác theo một quyết định), **B 1.493** (do tuỳ chọn của nguồn mà Dấu không có), **C 67** (đáp án của họ sai chính tả), **X 4** (không so được). **D 0** (lỗi của Dấu), **E 0** (cần quyết định mới), không còn ca chưa xếp lớp.
 - **Lỗi của Dấu tìm được: bốn kiểu, đã sửa** (mục 2.1). Mười một câu hỏi về luật đã thành quyết định (mục 2.2).
-- Số đếm bằng `scripts/research/external-tests/compare.sh` trên engine sau D31 (Âm tiết tiếng Việt hợp lệ) đổi ngày 10/11/2026, chạy lại 12/11/2026 sau khi D26 (Gõ đúp phím dấu) đổi: ⌫ xoá chữ của phím gõ đúp thì mở khoá, 4 ca lớp A thành khớp (XKey `testTelex_UndoBackspaceRetype_ToneMark#5`, `_DD#5`; bamboo-core `TestProcessRefresh2#1`; gonhanh `bug7_backspace_resets_stroke_reverted#1`); test engine xanh. Khung test mô phỏng D20 (Thêm dấu cho từ đã gõ) theo cách đọc ở chữ cái đầu tiên cùng ba ngoại lệ (mục 3.4); mô phỏng, chưa chạy trên Dấu thật.
-- Chạy lại ngày 30/11/2026 sau khi D32 (Backspace) đổi sang xoá chữ cùng dấu trên chữ đó: 6 ca đổi đầu ra, đều ở kiểu đặt dấu cũ. Ba ca của ibus-telex thành khớp (`tiees⌫␣` ra "ti" như họ); ba ca của bamboo-core thành khác, lớp A theo D32 (`turyn⌫⌫` ra "tu", họ ra "tủ"). Tổng số khớp, khác và từng lớp không đổi.
-- Ngày 17/12/2026, D4 đổi: chữ sau lần gõ đúp mà còn dấu thì D4 khôi phục từ mốc trước lần gõ đúp đó. Đầu ra của Dấu đổi ở một số ca lớp A dòng D26 ("worry␣", "express␣" giữ nguyên; "chuawrwz" kèm dấu cách ra "chuawrwz"). Số khớp, khác và từng lớp ở trên chưa đếm lại, vì đáp án của các nguồn không có trên máy đã chạy thay đổi này. Việc đếm lại đi cùng việc mở M11 dựng lại file lớp ([`Roadmap.md`](../../Roadmap.md) mục M11), vì không có file lớp thì mọi ca khác chỉ hiện là "unreviewed".
+- Số đếm của lần chạy `scripts/research/external-tests/compare.sh` ngày 30/11/2026, với D26 (Gõ đúp phím dấu) và D32 (Backspace) như hiện nay. Khung test mô phỏng D20 (Thêm dấu cho từ đã gõ) theo cách đọc ở chữ cái đầu tiên cùng ba ngoại lệ (mục 3.4); mô phỏng, chưa chạy trên Dấu thật.
+- **Số trên chưa tính ý "Mốc khôi phục" của D4 (17/12/2026):** chữ sau lần gõ đúp mà còn dấu thì D4 khôi phục từ mốc trước lần gõ đúp đó. Theo ý này, một số ca lớp A dòng D26 ra khác lần đếm ("worry␣", "express␣" giữ nguyên; "chuawrwz" kèm dấu cách ra "chuawrwz"). Muốn đếm lại thì cần đáp án của các nguồn và file lớp; việc dựng lại file lớp thuộc M11 ([`Roadmap.md`](../../Roadmap.md) mục M11), vì không có file lớp thì mọi ca khác chỉ hiện là "unreviewed".
 - Không chạy mã nào của các dự án khác: chỉ đọc file. Không có đáp án của họ trong thư mục này; vài ca ví dụ ở mục 1 và 2 nhắc đáp án của họ, có ghi nguồn.
 - Không có khẳng định nào về API Apple trong file này.
 
@@ -59,7 +58,7 @@ Ca khác, theo lớp:
 | D32 (Backspace) | 20 | ⌫ xoá chữ cuối đang hiển thị cùng dấu trên chữ đó, ở kiểu đặt dấu cũ không đặt lại dấu (kiểu cũ "loạn" ⌫ → "loạ", bamboo-core ra "lọa"); nguồn khác xoá theo phím ("thật" ⌫⌫ → "th", uvie-rs ra "thạ") |
 | D30 | 19 | từ đã sai chính tả thì engine để nguyên phím sau như chữ cái, không biến đổi và không bị nuốt |
 | D30, D20, không tự thêm dấu phụ | 15 | không tự thêm mũ hay móc người gõ chưa gõ ("thuocs" giữa từ hiện "thuóc", kết thúc từ khôi phục; uvie-rs ra "thuốc") |
-| D26, giới hạn đã biết | 13 | từ tiếng Anh có chữ lặp trùng phím dấu thanh hay phím biến đổi mất một chữ ("versus" → "veus"). Số ca đếm khi D4 còn khôi phục từ chữ sau lần gõ đúp cả khi chữ đó còn dấu ("worry" → "ưory"); nay "worry" và "express" giữ nguyên (D4, ý "Mốc khôi phục") |
+| D26, giới hạn đã biết | 13 | từ tiếng Anh có chữ lặp trùng phím dấu thanh hay phím biến đổi mất một chữ ("versus" → "veus"). Số ca là của lần đếm 30/11/2026; theo D4, ý "Mốc khôi phục", "worry" và "express" giữ nguyên, nên số này chưa đếm lại |
 | D4, chỉ khôi phục khi kết thúc từ | 10 | giữa từ Dấu còn hiện chữ đã biến đổi; uvie-rs bỏ biến đổi ngay khi vần sai; kết thúc từ hai bên ra cùng chữ |
 | D35 | 10 | "uow", "uwo", "nuo7" ở cuối từ ra uơ ("uwo␣" → "uơ␣", "nguwo" → "nguơ", "huwo" → "huơ") |
 | D4, D31, khôi phục khi kết thúc từ | 8 | chữ không phải âm tiết hợp lệ (đs, đm, đz, "saax", "tiesz") trả về đúng phím đã gõ |
@@ -106,25 +105,25 @@ Chữ tiếng Việt dựng sẵn tới engine như một phím (mục 4.1, 7 ca
 
 ### 2.1 Lỗi của Dấu đã tìm và đã sửa
 
-Bốn kiểu lỗi (lớp D) ở lần xét đầu ngày 05/11/2026, sửa ở commit 4d908e3 (và 36da993 cho VNI "u7o"); luật ghi ở D26, D29 (Telex đơn giản), D31, D35.
+Phép so tìm ra bốn kiểu lỗi (lớp D), sửa ở commit 4d908e3 (và 36da993 cho VNI "u7o"); luật ghi ở D26, D29 (Telex đơn giản), D31, D35. Các ca dưới đây giữ các luật đó.
 
-| Kiểu | Ví dụ (nguồn, id) | Phím | Dấu ra trước | Dấu ra bây giờ | Dựa vào |
-|---|---|---|---|---|---|
-| 1. w sau "gi" không thành ư (2 ca) | vi-rs `simple_telex.txt:56.1`, `57.1` | `giw`, `giwax` | giw, giwax | giư, giữa (khớp) | D29, D31 |
-| 2. w thứ hai trên "ưa" không bỏ móc (3 ca) | ibus-teni `nodict.tdata:9`; vi-rs `simple_telex.txt:65.1` | `huaww`, `chuawrwz` | hưaw, chửawz | huaw (khớp); chủawz (lớp A, D26: vi-rs đặt dấu hỏi ở a; thêm dấu cách thì D4 khôi phục "chuawrwz") | D26, D4 |
-| 3. "uwo" không cho uơ/ươ (3 ca) | gonhanh `permutation_test.rs:horn_order_diphthong#4`; uvie-rs `bugfix_tests.rs:test_uw_then_o_open_syllable#1`; bamboo-core `bamboo_test.go:TestDoubleTyping#2` | `uwo␣`, `nguwo`, `buwoo` | ưo␣, ngưo, bươo | uơ␣, nguơ (lớp A, D35: hai bộ gõ kia ra ươ); buô (khớp) | D35, D28 |
-| 4. bảng vần thiếu "oao" (2 ca) | vi-rs `simple_telex.txt:54.1`; gonhanh `english_auto_restore_test.rs:pattern2_aa_vowel_pair#8` | `ngoaos`, `ngoafo␣` | ngoaos, ngoafo␣ | ngoáo, ngoào␣ (khớp) | D31 |
+| Kiểu | Ví dụ (nguồn, id) | Phím | Dấu ra | Dựa vào |
+|---|---|---|---|---|
+| 1. w sau "gi" thành ư (2 ca) | vi-rs `simple_telex.txt:56.1`, `57.1` | `giw`, `giwax` | giư, giữa (khớp) | D29, D31 |
+| 2. w thứ hai trên "ưa" bỏ móc (3 ca) | ibus-teni `nodict.tdata:9`; vi-rs `simple_telex.txt:65.1` | `huaww`, `chuawrwz` | huaw (khớp); chủawz (lớp A, D26: vi-rs đặt dấu hỏi ở a; thêm dấu cách thì D4 khôi phục "chuawrwz") | D26, D4 |
+| 3. "uwo" cho uơ/ươ (3 ca) | gonhanh `permutation_test.rs:horn_order_diphthong#4`; uvie-rs `bugfix_tests.rs:test_uw_then_o_open_syllable#1`; bamboo-core `bamboo_test.go:TestDoubleTyping#2` | `uwo␣`, `nguwo`, `buwoo` | uơ␣, nguơ (lớp A, D35: hai bộ gõ kia ra ươ); buô (khớp) | D35, D28 |
+| 4. bảng vần có "oao" (2 ca) | vi-rs `simple_telex.txt:54.1`; gonhanh `english_auto_restore_test.rs:pattern2_aa_vowel_pair#8` | `ngoaos`, `ngoafo␣` | ngoáo, ngoào␣ (khớp) | D31 |
 
 ### 2.2 Câu hỏi đã chốt thành quyết định
 
-Chín câu hỏi lớp E của lần xét đầu (mã E1–E9) và hai câu của lần xét thứ hai, đều đã thành quyết định ở `docs/Decisions.md`; ca nào còn khác nay thuộc lớp A.
+Mười một câu hỏi lớp E (mã E1–E9 và hai câu không mã) đã thành quyết định ở `docs/Decisions.md`; ca nào còn khác thuộc lớp A.
 - D30: huyền/hỏi/ngã trên vần tắc nhận giữa từ, kết thúc từ khôi phục (E1).
 - D28: phím biến đổi khác loại đổi sang dấu mới, kể cả "ươ" + o → "uô" (E2).
 - D31: dấu ngay sau "qu" được nhận, "qui" vẫn không hợp lệ (E3); b, m, p, v đi với âm đệm (E5); thêm vần "uêu", "oao" (E7). D32: "quá" ⌫ → "qu".
 - D26: từ tiếng Anh mất hơn một chữ do mốc khôi phục sau gõ đúp là giới hạn đã biết (E4).
 - D40: z khi từ chưa có dấu thanh là chữ (E6).
-- D20: chữ cái gõ sát chữ có sẵn cũng đọc từ trước con trỏ, chỉ nối khi từ ghép còn là tiền tố hợp lệ (E8; `⟦q⟧uer⏎` nay ra "quẻ⏎"), cùng ba ngoại lệ (mục 3.4).
-- D33 (Độ dài từ): xoá hết một từ dài quá 7 chữ bằng ⌫ thì hết trạng thái engine để nguyên phím (E9; `permission` + 10 ⌫ + `vieetj` nay ra "việt").
+- D20: chữ cái gõ sát chữ có sẵn cũng đọc từ trước con trỏ, chỉ nối khi từ ghép còn là tiền tố hợp lệ (E8; `⟦q⟧uer⏎` ra "quẻ⏎"), cùng ba ngoại lệ (mục 3.4).
+- D33 (Độ dài từ): xoá hết một từ dài quá 7 chữ bằng ⌫ thì hết trạng thái engine để nguyên phím (E9; `permission` + 10 ⌫ + `vieetj` ra "việt").
 
 ## 3. Cách làm
 
@@ -356,7 +355,7 @@ Số giống nhau ở cả 4 cấu hình (Telex, Telex kiểu đặt dấu cũ, 
 
 - Danh sách vi-rs sinh máy móc từ phụ âm đầu ghép vần, nên khoảng 30 % không phải tiếng Việt (vần ngoài bảng như bơng, buơu; yê sau phụ âm như byết; c trước oa, uy). Mục không chuẩn phải ra đúng chuỗi phím (D4) hoặc một âm tiết chuẩn; bất biến này giữ ở mọi ca.
 - Ở danh sách Gõ Nhanh, "quí, quì, quít, phú quí, qua quít…" là lớp A: D31 không nhận "qui", nên chúng ra đúng chuỗi phím. "hũu, kỉch, nhiêt, lưc" là lỗi chính tả của danh sách; 7 mục không đọc được (như "kho?", "Blowing dust and wind.").
-- **Lỗi của Dấu tìm được:** engine nhận gh, ngh đứng trước y ("ghys" ra "ghý"), trái D31 (gh, ngh chỉ đứng trước i, e, ê). Đã sửa trong `Spelling.check`, kèm test `ghAndNghOnlyBeforeIEE`. Trước khi sửa, lượt quét báo 30 ca phá bất biến ở danh sách vi-rs cho mỗi cấu hình và thứ tự phím; sau khi sửa, 0.
+- **Lỗi của Dấu lượt quét bắt được:** gh, ngh đứng trước y ("ghys" ra "ghý"), trái D31 (gh, ngh chỉ đứng trước i, e, ê); lượt quét báo 30 ca phá bất biến ở danh sách vi-rs cho mỗi cấu hình và thứ tự phím. `Spelling.check` từ chối tổ hợp này, kèm test `ghAndNghOnlyBeforeIEE`.
 
 ### 7.2 Phía tiếng Anh (17/12/2026)
 
@@ -373,5 +372,5 @@ Số giống nhau ở cả 4 cấu hình (Telex, Telex kiểu đặt dấu cũ, 
 | Telex, tắt tự khôi phục | 69.285 | 2.106 | 2.910 | 23.291 | 0 |
 
 - Ví dụ thành tiếng Việt: of → ò, is → í, this → thí, been → bên, did → đi. Ví dụ gõ đúp: different → diferent, possible → posible.
-- "Mất chữ vì gõ đúp" chỉ còn từ mất một chữ cái mà không mang dấu (coffee → cofee). Từ mà chữ sau lần gõ đúp còn dấu thì D4 khôi phục từ mốc trước đó, nên ra đúng chữ gốc (monsoon, necessary, worry); trước luật này, 476 từ ở Telex mặc định ra chữ lai như "mónon", "nêcsary".
+- "Mất chữ vì gõ đúp" chỉ còn từ mất một chữ cái mà không mang dấu (coffee → cofee). Từ mà chữ sau lần gõ đúp còn dấu thì D4 khôi phục từ mốc trước đó, nên ra đúng chữ gốc (monsoon, necessary, worry); nếu không có luật này, 476 từ ở Telex mặc định ra chữ lai như "mónon", "nêcsary".
 

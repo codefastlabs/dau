@@ -2,24 +2,24 @@
 
 Nghiên cứu cho M10 (Học cách gõ), trang "Dấu khác các bộ gõ khác thế nào". Không thuộc M6 (Hiệu năng dưới tải) và không chặn phát hành. Người bảo trì đọc khi viết trang so sánh; người góp mã đọc khi cần chạy lại phép đo.
 
-## Hiện trạng (02/12/2026)
+## Hiện trạng (20/12/2026)
 
-- **Trong ứng dụng thật, so với Telex của macOS (mục 1): đo xong 09/11/2026; số của cả hai bộ gõ đã kiểm lại trọn ngày 02/12/2026.**
+- **Trong ứng dụng thật, so với Telex của macOS (mục 1): đo ngày 02/12/2026.**
   - Tiếng Việt: hai bộ gõ ngang nhau. Từ tiếng Anh và câu trộn Việt–Anh: Dấu giữ nguyên nhiều từ hơn, vì chỉ Dấu khôi phục từ không phải tiếng Việt (D4 (Từ nước ngoài)). Số đo ở mục 1.1.
   - Số của Dấu đứng được: chữ trong hai app trùng từng byte với engine chạy offline.
-  - Số của Apple đứng được: một lượt chạy trọn ngày 02/12/2026 bằng script hiện hành, chuyển nguồn bằng phím tắt hệ thống và kiểm focus, ra đúng các số ở mục 1.1 trong cả Safari lẫn Chrome (mục 1.2).
+  - Số của Apple đứng được: lượt đo chuyển nguồn bằng phím tắt hệ thống, có kiểm focus và ra cùng số trong cả Safari lẫn Chrome.
 - **Ở mức engine, so với 10 bộ gõ khác (mục 2): xong, dùng số đã có.**
 - **So với Telex của iOS (mục 4): đo xong 29/11/2026 trên Simulator, 39 ca.** Với luật ⌫ hiện nay của Dấu, hai bên khác nhau ở 10 ca. Bảy ca nằm ở ⌫ ngay sau phím dấu thanh, phím biến đổi hay phím gõ đúp (D26 (Gõ đúp phím dấu), D32 (Backspace)). Ba ca còn lại là "huơ" (D35), "windows" (D4) và "xooongf" (D26).
   - Đoạn sáu lần sửa bằng ⌫, mỗi lần một ý định (mục 4.2): Dấu ra đúng ý 1/6, Telex của macOS 0/6, Telex của iOS 3/6. Không cách xử lý ⌫ nào đúng cả sáu, vì có những lần sửa cùng phím tới lúc ⌫ mà khác ý.
-- **Nhịp gõ thật, hai phím cách nhau dưới 10 ms (mục 3): dừng.** Dữ liệu công khai không đủ độ chính xác. Câu hỏi gốc của D13 (Gạch chân là đường lui cuối cùng) đã trả lời ở M6 bằng các lượt Chrome khi trang bận (09–10/11/2026, mục 3), không phải bằng bài tải nặng `heavy.sh`.
+- **Nhịp gõ thật, hai phím cách nhau dưới 10 ms (mục 3): dữ liệu công khai không trả lời được**, vì không đủ độ chính xác. Câu hỏi của D13 (Gạch chân là đường lui cuối cùng) mà phép đo này phục vụ có câu trả lời ở các lượt Chrome khi trang bận (mục 3): app bận không dồn phím, còn lỗi khi Chrome bận là vị trí con trỏ cũ.
 
 ## 1. Trong ứng dụng thật: Dấu và Telex của macOS
 
 Câu hỏi: khi gõ thật trong ứng dụng, tiếng Việt thông dụng và từ tiếng Anh ra sao, so với bộ gõ tiếng Việt có sẵn của macOS.
 
-### 1.1 Kết quả (09/11/2026)
+### 1.1 Kết quả (02/12/2026)
 
-Đo ngày 09/11/2026 bằng một lần chạy `scripts/research/compare-ims/run.sh`, 22 phút 29 giây, khoảng 5.700 phím mỗi app. Máy phát triển, macOS 27.2; Dấu bản Release 24e61ec, mặc định theo D15 (Cài đặt mặc định); Telex của Apple (`com.apple.inputmethod.VietnameseIM.VietnameseTelex`) với cài đặt sẵn có trên máy.
+Đo ngày 02/12/2026 bằng `scripts/research/compare-ims/run.sh` (mục 1.3), khoảng 5.700 phím mỗi app, 30 ms giữa hai phím. Máy M1 Pro, macOS 27.2.1; Dấu bản Release `9aa2bff`, mặc định theo D15 (Cài đặt mặc định); Telex của Apple (`com.apple.inputmethod.VietnameseIM.VietnameseTelex`) với cài đặt sẵn có trên máy, chọn bằng phím tắt chuyển nguồn của hệ thống, có kiểm focus.
 
 | Nhóm | Số từ | Dấu | Telex của Apple |
 |---|---|---|---|
@@ -37,8 +37,7 @@ Câu hỏi: khi gõ thật trong ứng dụng, tiếng Việt thông dụng và 
 
 ### 1.2 Giới hạn
 
-- **Các số của mục 1.1 đứng được.** Một lượt chạy trọn ngày 02/12/2026 bằng script hiện hành (máy M1 Pro, macOS 27.2.1, Dấu bản Release `9aa2bff`, 30 ms), có kiểm focus và chuyển nguồn bằng phím tắt hệ thống, ra đúng 677/678, 169/188 và 53/105 cho Apple, 677/678, 184/188 và 88/105 cho Dấu, ở cả Safari và Chrome.
-- **Lượt ngày 09/11/2026 có hai chỗ yếu, cả hai không làm lệch số.** Lượt đó chọn nguồn của Apple bằng API từ tiến trình của script (`--source`), không bằng phím tắt hệ thống kèm bước xác nhận trong ô gõ. Cách chọn đó có thể để ô gõ không dùng bộ gõ của Apple, và khi đó ô ra nguyên chuỗi phím (một lượt ở Chrome ngày 09/11/2026 ra như vậy dù TIS báo nguồn hiện tại là Telex của Apple). Chữ Apple ra ở lượt 09/11 là chữ kiểu Telex chứ không phải nguyên chuỗi phím, và một lượt kiểm mẫu bằng cách chuyển nguồn đã sửa khớp ở cả 9 từ đã kiểm (Chrome, 12/11/2026). Lượt 09/11 cũng chưa kiểm focus (`docs/internal/Compatibility.md` mục 4.2).
+- **Danh sách từ ở mục 1.1 lấy từ lượt ngày 09/11/2026** (macOS 27.2, Dấu bản Release `24e61ec`), lượt có cùng số ở mọi ô với lượt 02/12/2026. Lượt đó chọn nguồn của Apple bằng API (`--source`) và chưa kiểm focus. Chữ Apple ra ở lượt đó là chữ kiểu Telex chứ không phải nguyên chuỗi phím, nên nguồn của Apple đã có tác dụng.
 - Một máy, một lượt, chỉ 30 ms giữa hai phím, chỉ Telex thứ tự chuẩn.
 - Dữ liệu do Dấu tự viết. Danh sách từ tiếng Anh cố ý chọn từ có phím dấu thanh hoặc phím biến đổi của Telex. Từ không có các phím đó thì bộ gõ nào cũng để nguyên, nên 88/105 và 53/105 không phải tỉ lệ trên tiếng Anh nói chung.
 - Cách chấm bỏ qua vị trí dấu thanh (hoà/hòa coi như nhau), nên không bắt được dấu đặt sai nguyên âm.
@@ -81,7 +80,7 @@ Câu hỏi: gõ tay thật có tạo ra hai phím cách nhau dưới 10 ms khôn
   - Giấy phép ghi "nghiên cứu, phi thương mại, ghi nguồn", chưa rõ có cho công bố số phái sinh không.
   - Bộ Buffalo phải xin qua email; KeyRecs chỉ có độ trễ theo cặp chữ, gõ câu cố định.
   - Kể cả có dữ liệu thì người trong đó gõ tiếng Anh; Telex có cặp phím riêng ("ee", "ow", phím dấu thanh ở cuối từ), nên chỉ ước lượng được.
-- **Câu hỏi đặt sai chỗ (đo ở M6, 09/11/2026): app bận không dồn phím; lỗi khi Chrome bận là vị trí con trỏ cũ, ở nhịp gõ bình thường.** Với bộ gõ Debug, trang chặn luồng chính 300 ms mỗi giây và phím cách nhau 100 ± 30 ms, phím tới bộ gõ cách nhau từ 20 ms trở lên, nhưng thay tại chỗ vẫn sai 8/9 lượt vì Chrome trả `selectedRange` cũ. Phép đo đó loại giả thuyết rằng phím dồn dưới 10 ms không do người gõ nhanh mà do app đích bận (Chrome đang tải trang, VS Code đang lập chỉ mục) rồi chuyển một loạt phím đã xếp hàng cùng lúc. Nếu giả thuyết đó đúng thì bài tải nặng của M6 mới là chỗ trả lời câu hỏi của D13.
+- **Câu hỏi đặt sai chỗ (đo ở M6, 09/11/2026): app bận không dồn phím; lỗi khi Chrome bận là vị trí con trỏ cũ, ở nhịp gõ bình thường.** Với bộ gõ Debug, trang chặn luồng chính 300 ms mỗi giây và phím cách nhau 100 ± 30 ms, phím tới bộ gõ cách nhau từ 20 ms trở lên, còn Chrome trả `selectedRange` cũ. Dấu xử lý câu trả lời cũ đó theo D11 (Kiểm tra ngữ cảnh), ý "App trả lời chậm" ([`WebInputDelay.md`](WebInputDelay.md)). Phép đo đó loại giả thuyết rằng phím dồn dưới 10 ms không do người gõ nhanh mà do app đích bận (Chrome đang tải trang, VS Code đang lập chỉ mục) rồi chuyển một loạt phím đã xếp hàng cùng lúc. Nếu giả thuyết đó đúng thì bài tải nặng của M6 mới là chỗ trả lời câu hỏi của D13.
 
 ## 4. Telex của iOS
 
@@ -89,7 +88,7 @@ Câu hỏi: bàn phím Telex của iPhone khác Dấu ở những ca nào, và m
 
 ### 4.1 Kết quả (29/11/2026)
 
-Đo ngày 29/11/2026 trên máy M3 Max, macOS 27.2.1, Xcode 27.2. Phía iOS là iOS Simulator (iPhone 17 Pro, iOS 26.5) với bàn phím "Vietnamese – Telex" bố cục QWERTY. Phía Dấu là `InPlaceComposer` với `VietEngine` chạy offline ở commit `498b4e2`, mặc định theo D15 (Cài đặt mặc định). Các ca có ⌫ chạy lại offline ngày 30/11/2026 với luật ⌫ hiện nay (D32); chỉ `hoaf⌫` và `hoaf⌫e` đổi kết quả. Mỗi ca chạy một lần; ␣ là dấu cách, ⌫ là Backspace.
+Đo ngày 29/11/2026 trên máy M3 Max, macOS 27.2.1, Xcode 27.2. Phía iOS là iOS Simulator (iPhone 17 Pro, iOS 26.5) với bàn phím "Vietnamese – Telex" bố cục QWERTY. Phía Dấu là `InPlaceComposer` với `VietEngine` chạy offline ở commit `498b4e2`, mặc định theo D15 (Cài đặt mặc định). Các ca có ⌫ phía Dấu chạy offline ngày 30/11/2026 với luật ⌫ hiện nay (D32). Mỗi ca chạy một lần; ␣ là dấu cách, ⌫ là Backspace.
 
 Hai bên khác nhau ở 10 trong 39 ca:
 
@@ -134,7 +133,7 @@ Người gõ muốn ra "Bé ngoan học giỏi. Hoa đẹp quá. Cá bơi vui. C
 | `Bans⌫f` | ⌫ để bỏ dấu rồi gõ dấu khác | Bà | Báf | **Bàn** |
 | `Hoaf⌫e` | gõ nhầm nguyên âm cuối, giữ dấu | Hoe | Hoe | Hoe |
 
-Chữ đậm là ra đúng ý: Dấu đúng 1/6 câu, Telex của macOS 0/6, Telex của iOS 3/6. Cột Dấu là luật ⌫ hiện nay, gõ trong Safari và Chrome ngày 30/11/2026 ([`Compatibility.md`](../Compatibility.md) mục 5.1). Luật ⌫ trước đó của Dấu ra "Hò" và "Hoè", đúng 2/6; lý do đổi luật nằm ở [`BackspacePolicy.md`](BackspacePolicy.md).
+Chữ đậm là ra đúng ý: Dấu đúng 1/6 câu, Telex của macOS 0/6, Telex của iOS 3/6. Cột Dấu là luật ⌫ hiện nay, gõ trong Safari và Chrome ngày 30/11/2026 ([`Compatibility.md`](../Compatibility.md) mục 5.1). Cách đặt lại dấu, phương án đã loại ở [`BackspacePolicy.md`](BackspacePolicy.md), ra "Hò" và "Hoè", nên đúng 2/6.
 - Không cách xử lý ⌫ nào đúng cả sáu câu. `Hoaf⌫` và `Hoaf⌫e` có cùng phím tới lúc ⌫ nhưng khác ý: một người muốn bỏ dấu vừa gõ, một người muốn sửa chữ cuối và giữ dấu. Tương tự, `Cass⌫` và `Cass⌫s` là hai thói quen sửa phím nảy khác nhau.
 - Vì vậy, cách xử lý nào có lợi hơn phụ thuộc vào ý nào hay gặp hơn và mỗi cách tốn bao nhiêu phím để chữa khi đoán sai ý. Repo chưa có số đo tần suất các ý này ([`EditingTypedText.md`](EditingTypedText.md) mục 5).
 

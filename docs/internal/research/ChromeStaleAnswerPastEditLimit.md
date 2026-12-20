@@ -2,20 +2,20 @@
 
 Trang này chẩn đoán lượt gõ sai duy nhất của Chrome trong thang nhịp ngày 13/12/2026 (máy M3 Max, macOS 27.2.1, Chrome 158.0.8127.109, bản Debug của `9c3553a`). Người phát triển Dấu đọc trang này trước khi sửa phép chứng minh "app trả lời chậm" của D11 hay giới hạn `FollowedText.editLimit`. Mỗi ý ghi rõ đó là dữ liệu đọc từ log, suy luận từ mã hay giả thuyết.
 
-## Hiện trạng (13/12/2026)
+## Hiện trạng (20/12/2026)
 
 - **Kết luận: đã xác định cơ chế trong logic của Dấu; hành vi của Chrome mới là mô hình khớp log, chưa đo trực tiếp.** Chrome trả một vị trí cũ (11) suốt khoảng 190 phím. Ở phím thứ 271, Dấu không còn chứng minh được vị trí đó là cũ và tin nó, nên thay nhầm chữ ở đầu câu.
 - Test đơn vị `ChromeStaleReplayTests` (mục 6) cho chính composer của Dấu gõ lại cả 280 phím. Đồ giả client trả vị trí theo log và chữ theo dạng bộ đệm của Chromium: chữ cũ "Sáng nay m" cộng ký tự vừa gõ. Với đồ giả đó, bản dựng lại khớp log ở kind của mọi phím, ở các phím hỏi app và ở chữ cuối cùng ("mét", "danx", "nhe."). Các chữ cố định hay chữ đổi qua lại giữa "mọ" và "mộ" đều không khớp.
 - Lưới `isStaleInBurst` (kind `late_burst`) không bắt được ca này vì một ranh giới. Thao tác cũ nhất Dấu còn nhớ là chữ "t" chèn tại đúng vị trí 11, trùng câu trả lời. Trong khi đó `isBeforeHistory` đòi câu trả lời phải nằm *trước* vị trí đó. Test đã kiểm điều này trên trạng thái dựng lại.
 - Lưới `prove` không qua vì các thao tác của phím 12–14, mà mọi chứng minh trước đó cần tới, đã rời bộ nhớ 256 thao tác. Lưới `isStillProvedLate` không qua vì chữ đọc được đổi theo ký tự vừa gõ. Cả hai điều này đã kiểm trên mô hình, chưa kiểm trên Chrome thật.
 - Mã Chromium 158 có cơ chế sinh đúng dạng chữ đó (mục 11). Khi bộ gõ chèn ký tự không kèm vùng thay, Chrome sửa bản sao vị trí và chữ của chính nó tại *M*, với *M* là con trỏ trong bản chụp renderer gần nhất đã áp. Lần đọc ở phím 146 trên Chrome thật cũng khớp dạng này. Theo log, trình duyệt chỉ áp ba bản chụp suốt lượt (*M* = 0, 2, 10), và bản cuối đã cũ khoảng 55 phím. Vì sao bản chụp áp hiếm và muộn như vậy thì chưa rõ (mục 14). Mục 16.1 tả log chẩn đoán của Dấu, mục 16.2 tả cách dùng trace Perfetto, còn mục 17 là phép thử theo giai đoạn.
-- **Giai đoạn 1 (mục 17), máy M3 Max ngày 13/12/2026**. Chrome 1 ms: bản Release sai 2/10, bản Debug tắt log 0/10, bản Debug bật log 0/10. Phép kiểm Fisher không đạt mức ý nghĩa, nên chưa đủ dữ liệu để nói log hay kiểu build làm đổi tỉ lệ lỗi. Các lượt sai cùng dạng chữ với lượt đã chẩn đoán, nhưng không lượt nào có log. Không ô bật log nào có câu trả lời cũ kéo dài, nên theo 17.4 giai đoạn 2 chưa chạy. Chi phí log đạt ba trong bốn điều của 17.4; p99 thời gian chép bản ghi là 26,7 µs, vượt ngưỡng 10 µs.
+- **Giai đoạn 1 (mục 17), máy M3 Max ngày 13/12/2026.** Chrome 1 ms: bản Release sai 2/10, bản Debug tắt log 0/10, bản Debug bật log 0/10. Phép kiểm Fisher không đạt mức ý nghĩa, nên chưa đủ dữ liệu để nói log hay kiểu build làm đổi tỉ lệ lỗi. Các lượt sai cùng dạng chữ với lượt đã chẩn đoán, nhưng không lượt nào có log. Không ô bật log nào có câu trả lời cũ kéo dài, nên theo 17.4 giai đoạn 2 chưa chạy; kế hoạch của nó ở mục 17.6. Chi phí log đạt ba trong bốn điều của 17.4; p99 thời gian chép bản ghi là 26,7 µs, vượt ngưỡng 10 µs.
 - Đây là lỗi do thời điểm, không phải giới hạn tốc độ xử lý của Dấu. Dấu xử lý mỗi phím trong 0,01–1,34 ms, và mỗi phím tới bộ gõ chậm hơn lúc gửi khoảng 0,1 ms.
 
 ## 1. Điều kiện và bằng chứng
 
 - Lượt chạy: Chrome 158.0.8127.109, macOS 27.2.1, máy M3 Max, bản Debug của `9c3553a` (`BuildCommit.txt` khớp, cây sạch). Kiểu gõ Telex, câu `edit` gồm 284 phím. Phím gửi bằng CGEvent cách nhau 1,000 ms, máy rảnh, giờ chạy 10:39:12–10:39:16. Đây là lượt 1 trong 3 ở nhịp này; hai lượt kia đúng.
-- Bằng chứng giữ trên máy đo, ngoài repo: chữ đọc lại, log perf (`DauPerfLog`) có 282 dòng phím, giờ gửi của từng phím và báo cáo `perf-report.sh`. Bằng chứng của hai lượt đúng đã xoá sau khi ghi số. Về lượt 2 chỉ còn hai dòng ghi lại: lượt này có `sel=1,0` ở đầu câu, rồi `sel=27,0` từ khoảng vị trí 36.
+- Bằng chứng giữ trên máy đo, ngoài repo: chữ đọc lại, log perf (`DauPerfLog`) có 282 dòng phím, giờ gửi của từng phím và báo cáo `perf-report.sh`. Của lượt 2 chỉ còn hai dòng: lượt này có `sel=1,0` ở đầu câu, rồi `sel=27,0` từ khoảng vị trí 36.
 - Chữ ra khác đáp án ở ba từ: "một" ra "mét", "dẫn" ra "danx", "nhé." ra "nhe.". Các từ còn lại đều đúng.
 
 ## 2. Dòng thời gian
@@ -82,7 +82,6 @@ Khi cả ba cách không qua, Dấu làm như với câu trả lời đúng gi�
 | G2. Chữ trước 11 luôn là "Sáng nay mộ" (trạng thái sau thao tác 14). | `prove` qua ở phím 271, vì còn thao tác 15 với 256 ≤ giới hạn 258. | Không: `rebuilt=-1`. Chỉ đúng nếu `prove` từ chối vì một phép kiểm khác (`typed`, `fit`), mà log không ghi lý do. |
 | G3. Chữ trước 11 đổi qua lại giữa "mọ" và "mộ", tức hai trạng thái có cùng con trỏ 11. | `isStillProvedLate` hỏng mỗi khi chữ đổi. Ở phím 271, nếu chữ là "mọ" thì `prove` hỏng vì thiếu thao tác 14. | Khớp mọi quan sát, nhưng chưa kiểm được vì thiếu nội dung chữ. |
 | G4. Chrome đưa chữ khác hẳn (ví dụ từ một vùng đệm bị dời). | `prove` chỉ qua khi chữ khớp một trạng thái Dấu nhớ. Phép này đã qua 31 lần với cùng vị trí 11, nên chữ phải khớp ít nhất ở các lần đó. | Không loại được, nếu chữ chỉ lạ ở vài lần đọc. |
-
 | G5. Dạng bộ đệm Chromium: chữ cũ có con trỏ một đơn vị trước câu trả lời, cộng ký tự vừa gõ ("", "Sá", "Sáng nay m" cho các câu trả lời 1, 3 và 11). | Chữ đọc được đổi ở mỗi phím gõ thêm, nên `isStillProvedLate` chỉ qua giữa các phím thay chữ liền nhau. `prove` cần thao tác của phím 12–14, nên hỏng từ phím 271. | Khớp: bản dựng lại cho đúng kind của cả 280 phím và đúng chữ cuối cùng. |
 
 Kết quả test (mục 6) bác G1–G4. Với chữ cố định (G1, G2 và "Sáng nay mo"), bản dựng lại dùng lại chứng minh (`late_same`) ở 37 phím mà log có chứng minh mới (`late`). Điều này xảy ra ngay từ giai đoạn câu trả lời 3 (phím 22, 28, 33…). Với G3, bản dựng lại lệch log ở 18 phím. G5, một dạng cụ thể của G4, là giả thuyết duy nhất khớp. Dạng (b) này có sẵn trong `prove` ([`LateAnswerFixes.md`](LateAnswerFixes.md) mục 1.1), nhưng chưa có bằng chứng trực tiếp từ Chrome ở lượt này.
@@ -133,7 +132,7 @@ Mỗi phím đi qua các bước sau, đọc từ mã của Dấu:
 3. Phím thay chữ hỏi `selectedRange()`, rồi đọc tối đa 16 đơn vị trước vị trí đó bằng `attributedSubstring(from:)` (`readBefore`).
 4. `CursorTracker` so cặp (vị trí, chữ đọc được) với các trạng thái nó dựng lại được từ lịch sử thao tác (`replaceIfLate`, `prove`, `rebuild`), rồi chọn vùng thay.
 5. Dấu gửi `insertText(_:replacementRange:)` với vùng thay tính từ đầu văn bản.
-6. Ở bản Debug dùng trong lượt sai (`9c3553a`), `ReplaceDiag.log` hỏi `selectedRange()` thêm một lần sau khi thay (trường `after`). Lần hỏi này nằm ngoài phần đo thời gian, nhưng vẫn là một lời gọi tới Chrome.
+6. Bản Debug của lượt sai (`9c3553a`) có `ReplaceDiag.log`, hỏi `selectedRange()` thêm một lần sau khi thay (trường `after`). Lần hỏi này nằm ngoài phần đo thời gian, nhưng vẫn là một lời gọi tới Chrome. Mã hiện tại không có lời gọi này (mục 16.1).
 
 ## 10. Apple bảo đảm gì
 
@@ -259,7 +258,7 @@ Chưa khả năng nào giải thích được mọi quan sát, nên nguyên nhâ
 
 Dấu gọi `selectedRange` ngoài lần hỏi chính ở hai chỗ:
 
-1. **`ReplaceDiag.log`**, chỉ ở bản Debug dùng trong lượt sai; log ở mục 16.1 bỏ hẳn lời gọi này. Hàm chạy trong `DauInputController.handleOutsideReentry`, sau `record` và trước khi `handle` trả về, khi `DauPerfLog` bật và phím đã gửi một vùng thay. Lượt sai có 60 lần gọi như vậy.
+1. **`ReplaceDiag.log`**, chỉ có ở bản Debug của lượt sai; log ở mục 16.1 không có lời gọi này. Hàm chạy trong `DauInputController.handleOutsideReentry`, sau `record` và trước khi `handle` trả về, khi `DauPerfLog` bật và phím đã gửi một vùng thay. Lượt sai có 60 lần gọi như vậy.
 2. **`InPlaceComposer.probeField`**, có ở mọi bản. Hàm chạy sau lần thay khi ô nhập chưa phân loại xong. Lượt sai có 3 lần, ở phím 3, 13 và 14, mỗi lần 122–150 µs (`probe_ns`). Đây là hành vi thật của Dấu, không phải lời gọi chỉ để ghi log.
 
 Ảnh hưởng lên Chrome:
@@ -275,7 +274,7 @@ Dấu gọi `selectedRange` ngoài lần hỏi chính ở hai chỗ:
 
 **Nguyên tắc.**
 
-- Log không gọi thêm API nào của app. Mã hiện tại không còn `ReplaceDiag`, hàm mà bản `9c3553a` của lượt sai dùng (mục 15), nên không có lời gọi `selectedRange` thêm và hai trường `after`, `after_expected`. `probeField` giữ nguyên vì là hành vi thật của Dấu; dòng thời gian lời gọi chỉ ghi lại nó với nhãn `probe`.
+- Log không gọi thêm API nào của app: không có `ReplaceDiag` (mục 15), nên không có lời gọi `selectedRange` thêm và hai trường `after`, `after_expected`. `probeField` giữ nguyên vì là hành vi thật của Dấu; dòng thời gian lời gọi chỉ ghi lại nó với nhãn `probe`.
 - Log không đổi logic xử lý phím. Mọi bản Debug ghi các trường chẩn đoán trong composer, bất kể `DauPerfLog`. Bảng ba chế độ ở mục 17.1 liệt kê chính xác thao tác nào có ở chế độ nào.
 - Log không có trường `read_match`. Trường `path` cũng không có, vì `kind` cùng với `reject` và `read_len` đã cho biết phím đi đường nào.
 - Chỉ có ở bản Debug, chỉ bật bằng `DauPerfLog`. Bản Release không chứa chuỗi hay symbol nào của log này (đã kiểm bằng `strings` và `nm` trên bản build Release). Log không ghi chữ và không ghi mã băm của chữ (D8).
@@ -348,7 +347,7 @@ Dấu gọi `selectedRange` ngoài lần hỏi chính ở hai chỗ:
 - Test chạy song song (bên ghi, worker và một luồng đọc bộ đếm cùng lúc, bộ đệm nhỏ để có tràn) kiểm: `created = written + dropped + pending` ở mọi lần đọc; mỗi bản ghi được ghi đúng một lần; `seq` tăng theo thứ tự của bên ghi; tập `seq` đã ghi và tập đã bỏ không giao nhau và hợp lại đủ 1…`created`; mỗi `handle_tail` chỉ tới một phím đã ghi trước nó. Các test này kiểm tính đúng, không đo hiệu năng.
 - Bên ghi vẫn chép một `String` (bundle ID) và có thể một mảng bên trong kết quả của composer. Chép như vậy chỉ tăng bộ đếm tham chiếu, không cấp phát. Điều này suy ra từ cách Swift chép giá trị, chưa đo bằng công cụ đếm cấp phát.
 
-**Chi phí đo offline** (máy M3 Max, build `-Onone` như bản Debug, tải trung bình khoảng 2,3; microbenchmark trên bản sao package, không qua IMK; đo trước khi thêm bản ghi `handle_tail`):
+**Chi phí đo offline** (máy M3 Max, build `-Onone` như bản Debug, tải trung bình khoảng 2,3; microbenchmark trên bản sao package, không qua IMK, không gồm bản ghi `handle_tail`):
 
 | Thành phần | Kết quả | Loại số |
 |---|---|---|
@@ -356,7 +355,6 @@ Dấu gọi `selectedRange` ngoài lần hỏi chính ở hai chỗ:
 | Dựng `KeyTrace` + khoá + chép, worker không chạy | p50 0,46 µs, p99 0,58 µs, max 43,7 µs (40 000 lần) | Đo |
 | Như trên, worker xả liên tục trên luồng khác (trường hợp xấu nhất) | p50 0,33 µs, p99 0,54 µs; 12 lần phải chờ khoá trong 40 000 lần, chờ lâu nhất 11,2 µs | Đo |
 | Worker xả 284 phím (một câu `edit`): định dạng + `os_log` | p50 2,97 ms, max 3,17 ms (20 lần), khoảng 10,5 µs mỗi phím | Đo offline; số trên máy thật đọc từ `drain_ns` |
-| Bản ghi `handle_tail` (một lần đọc đồng hồ, khoá, chép) | Chưa đo riêng | Ước lượng: nhỏ hơn bản ghi phím vì không phải dựng `KeyTrace`, nhưng vẫn gồm một lần khoá |
 
 - Max 43,7 µs và lần chờ khoá 11,2 µs đều vượt ngưỡng 10 µs ở mục 17.4. Ngưỡng đó áp cho số đo trên máy thật trong lượt gõ, không áp cho microbenchmark.
 - Chi phí trên máy thật, đọc từ `capture_*`, `stored_ns − handle_last_stmt_ns` và dòng `drain` của 82 ô gõ (13/12/2026, máy M3 Max): chép bản ghi phím p99 26,7 µs, max 603 µs; bản ghi `handle_tail` p99 21,9 µs, max 389 µs; lần xả lâu nhất 18,0 ms, một lần xả `idle` với 454 bản ghi, sau khi loạt phím đã kết thúc.
@@ -400,7 +398,7 @@ Trace không quan sát trực tiếp được `SetTextSelection`, `SetCompositio
 
 ## 17. Thử theo giai đoạn
 
-Mọi lượt là lần chạy chiếm màn hình, Chrome ở 1 ms, câu `edit`. Trước khi cài bản khác, ghi `dau-version.sh` và các khoá `defaults`, rồi trả về đúng trạng thái cũ sau lượt đo. Giai đoạn 1 trả lời câu hỏi instrumentation có làm đổi hành vi hay không, không nhằm tìm lại tỉ lệ lỗi. Giai đoạn 1 đã đo ngày 13/12/2026 trên máy M3 Max; kết quả nằm cạnh từng tiêu chí ở 17.4. Giai đoạn 2 (17.6) chưa chạy.
+Mọi lượt là lần chạy chiếm màn hình, Chrome ở 1 ms, câu `edit`. Trước khi cài bản khác, ghi `dau-version.sh` và các khoá `defaults`, rồi trả về đúng trạng thái cũ sau lượt đo. Giai đoạn 1 trả lời câu hỏi instrumentation có làm đổi hành vi hay không, không nhằm tìm lại tỉ lệ lỗi; kết quả của nó (13/12/2026, máy M3 Max) nằm cạnh từng tiêu chí ở 17.4. Giai đoạn 2 (17.6) chưa chạy và dùng lại các nhóm, thứ tự chạy, cách báo cáo và tiêu chí ở 17.1–17.4.
 
 ### 17.1 Các nhóm
 
@@ -420,10 +418,10 @@ Bảng dưới liệt kê thao tác có trong từng chế độ, đọc từ m�
 
 - So D-off với D-on tách đúng phần chép bản ghi, worker và ghi log, vì hai nhóm cùng một bản build và cùng đoạn mã composer.
 - So R với D-off lẫn ba yếu tố: mức tối ưu, signpost và các trường chẩn đoán trong composer.
-- R phải build từ cùng cây mã với bản Debug. Ở giai đoạn 1, R là bản Release của `5e4b222`, còn D-off và D-on là bản Debug của `5e4b222` cộng phần log của mục 16.1 lúc chưa commit. R vì vậy không dựng cùng cây với D-off và D-on. Theo diff, phần Release của thay đổi đó chỉ khác `5e4b222` ở `ClientCallTimeline`, không khác logic xử lý phím.
+- R phải build từ cùng cây mã với bản Debug. Ở giai đoạn 1, R là bản Release của `5e4b222`, còn D-off và D-on là bản Debug của `5e4b222` cộng phần log của mục 16.1 khi đó chưa commit, nên R không dựng cùng cây với D-off và D-on. Theo diff, phần Release của phần log chỉ khác `5e4b222` ở `ClientCallTimeline`, không khác logic xử lý phím.
 - Thời gian đo ở nhóm Debug không bao giờ gộp vào số của bản Release. Bản Release không có số đo thời gian theo phím.
 
-**Có cần một chế độ Debug tối giản hơn không.** Chế độ đó sẽ tắt signpost, `ClientCallTimeline` và các trường chẩn đoán trong composer, để tách ba yếu tố khi R khác D-off. Hiện chưa cần: ở giai đoạn 1, R sai 2/10 và D-off sai 0/10, chênh lệch không đạt mức ý nghĩa của 17.4. Chế độ thứ tư chỉ đáng làm khi số đo cho thấy R khác D-off rõ rệt theo tiêu chí ở 17.4. Khi đó cách rẻ hơn là build bản Release có thêm từng phần một, vì mức tối ưu là yếu tố lớn nhất mà một chế độ Debug không tách được.
+**Chế độ Debug tối giản hơn chưa cần.** Chế độ đó sẽ tắt signpost, `ClientCallTimeline` và các trường chẩn đoán trong composer, để tách ba yếu tố khi R khác D-off. Chưa cần vì ở giai đoạn 1, R sai 2/10 và D-off sai 0/10, chênh lệch không đạt mức ý nghĩa của 17.4. Chế độ thứ tư chỉ đáng làm khi số đo cho thấy R khác D-off rõ rệt theo tiêu chí ở 17.4. Khi đó cách rẻ hơn là build bản Release có thêm từng phần một, vì mức tối ưu là yếu tố lớn nhất mà một chế độ Debug không tách được.
 
 ### 17.2 Thứ tự chạy
 
@@ -465,7 +463,7 @@ Số đúng/sai gộp chỉ đứng sau bảng từng lượt.
 - **Con số 1,7 % dựa trên một giả định yếu.**
   - *p* = 1/3 lấy từ 1 lượt sai trong 3 lượt; khoảng tin cậy 95 % của tỉ lệ đó là 0,8 %–90,6 %.
   - Với *p* = 0,2, xác suất 10 lượt đều đúng là 10,7 %. Với *p* = 0,1 là 34,9 %. Với *p* = 0,05 là 59,9 %.
-  - Lượt 02/12 trên máy M1 Pro đúng 3/3, nhưng đó là máy khác, nên không gộp được.
+  - Lượt ngày 02/12/2026 trên máy M1 Pro đúng 3/3, nhưng đó là máy khác, nên không gộp được.
   - Vì vậy một nhóm 0/10 sai không đủ để nói instrumentation hay kiểu build đã làm mất lỗi.
 - **Giả định độc lập có thể sai.** Các lượt dùng chung một tiến trình Chrome và cùng một tiến trình bộ gõ. Máy nóng dần theo thời gian, và tải nền thay đổi. Lỗi vì vậy có thể dồn cụm, chẳng hạn khi trạng thái của Chrome sau một lượt làm lượt sau dễ sai hơn. Dồn cụm làm phép kiểm Fisher đánh giá sai mức chắc chắn. Thứ tự ABBA giảm ảnh hưởng của trôi theo thời gian, nhưng không loại được phụ thuộc giữa các lượt liền nhau. Khi đọc kết quả, các lượt sai được xem cả theo vị trí trong thứ tự chạy.
 
@@ -490,7 +488,7 @@ Số đúng/sai gộp chỉ đứng sau bảng từng lượt.
 
 ## 18. Rủi ro về hiệu năng và riêng tư
 
-- **Đổi chính hiện tượng đang đo.** Mỗi lời gọi thêm tới Chrome chiếm luồng chính của Chrome lúc đang xử lý phím (mục 15), nên lượt chẩn đoán tắt `after`. Trace D cũng tốn thời gian trên luồng UI, nên lượt có trace ghi riêng điều kiện.
+- **Đổi chính hiện tượng đang đo.** Mỗi lời gọi thêm tới Chrome chiếm luồng chính của Chrome lúc đang xử lý phím (mục 15), nên log chẩn đoán không có `after`. Trace D cũng tốn thời gian trên luồng UI, nên lượt có trace ghi riêng điều kiện.
 - **Chi phí trong Dấu.** Mục 16.1 ghi chi phí đo offline và trên máy thật. Trên máy thật p99 vượt ngưỡng 10 µs của mục 17.4, nên chi phí chưa được coi là không đáng kể. Khoá `os_unfair_lock` không lock-free, nên bên ghi vẫn có thể phải chờ nếu worker đang giữ khoá.
 - **Riêng tư.** Log không ghi chữ hay mã băm của chữ. Trace Perfetto có thể chứa URL và tên trang, nên trace thô ở `build/` và không đưa lên repo. Bundle ID và giờ của từng phím vẫn có ở log Debug như hiện nay; D8 chỉ cho phép điều đó ở bản Debug khi bật `DauPerfLog`.
 - **Không làm lệch số đo đã công bố.** Số của lượt chẩn đoán không gộp vào bảng của [`Compatibility.md`](../Compatibility.md).

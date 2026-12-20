@@ -102,7 +102,7 @@ Các bước dưới đây làm một lần cho đường ký Developer ID. Các
    $B/generate_keys -x ~/dau-sparkle.key # xuất khoá riêng ra file (ngoài repo)
    ```
 
-   Khoá công khai được in ra (một chuỗi base64 ngắn) là `DAU_SPARKLE_PUBLIC_KEY`. Nội dung file xuất ra là `DAU_SPARKLE_PRIVATE_KEY`. Xong việc, hãy cất một bản sao ở nơi an toàn (trình quản lý mật khẩu), rồi xoá file xuất. Nếu mất khoá riêng, mọi bản đã cài sẽ không cập nhật được nữa, vì chúng chỉ tin chữ ký của đúng khoá này. Khoá này giữ nguyên khi chuyển sang Developer ID. Sau đó dọn `build/DerivedData-keys`.
+   Khoá công khai được in ra (một chuỗi base64 ngắn) là `DAU_SPARKLE_PUBLIC_KEY`. Nội dung file xuất ra là `DAU_SPARKLE_PRIVATE_KEY`. Xong việc, hãy cất một bản sao ở nơi an toàn (trình quản lý mật khẩu), rồi xoá file xuất. Nếu mất khoá riêng, mọi bản đã cài sẽ không cập nhật được nữa, vì chúng chỉ tin chữ ký của đúng khoá này. Sau đó dọn `build/DerivedData-keys`.
 3. **Nạp secret vào môi trường `release` của GitHub** bằng `gh secret set TÊN --env release` (lệnh đọc giá trị từ stdin hoặc hỏi khi không có stdin). Secret nằm ở môi trường, không ở mức repo, vì lý do ghi ở mục "Bảo vệ khoá ký" bên dưới. Bảng dưới ghi tên chính xác mà workflow dùng:
 
    | Secret | Giá trị | Lệnh |
@@ -290,9 +290,9 @@ sequenceDiagram
 Cask `dau` nằm ở repo công khai [`codefastlabs/homebrew-tap`](https://github.com/codefastlabs/homebrew-tap), file `Casks/dau.rb`. `scripts/release/publish.sh` cập nhật nó ở bước cuối, sau khi trang đã phát appcast, vì cask tải DMG từ GitHub Releases. Cask không có CI và không tự cập nhật; `brew livecheck --cask codefastlabs/tap/dau` cho biết bản công bố mới nhất.
 
 - **Trỏ vào bản nào (D6):** khi chưa có bản chính thức, vào beta mới nhất đã công bố. Khi đã có, chỉ vào bản chính thức; vì vậy khi đã có bản chính thức, script bỏ qua bước cask cho tag beta và ghi lý do. Cask chỉ quyết định bản cài lần đầu, vì `auto_updates true` làm `brew upgrade` không nâng bản; Sparkle nâng.
-- **Script làm gì:** clone tap vào thư mục tạm, đặt `version` (tên tag bỏ chữ `v`; `url` dựng từ `version`) và `sha256`, rồi commit `feat(dau): update to <phiên bản>` và đẩy. `sha256` là dòng của mục mới nhất trong `checksums.json` (khoá là số build), và script đòi nó bằng `shasum -a 256` của DMG tải từ bản phát hành. Mọi trường khác giữ nguyên, `url` có dạng `…/dau-#{version}.dmg` từ `v0.1.0-beta.3` (D24). Cask đã ở đúng phiên bản thì bước này bỏ qua.
+- **Script làm gì:** clone tap vào thư mục tạm, đặt `version` (tên tag bỏ chữ `v`; `url` dựng từ `version`) và `sha256`, rồi commit `feat(dau): update to <phiên bản>` và đẩy. `sha256` là dòng của mục mới nhất trong `checksums.json` (khoá là số build), và script đòi nó bằng `shasum -a 256` của DMG tải từ bản phát hành. Mọi trường khác giữ nguyên; `url` có dạng `…/dau-#{version}.dmg` (D24). Cask đã ở đúng phiên bản thì bước này bỏ qua.
 - **Kiểm trước khi đẩy:** `brew style` và `brew audit --cask` trên một tap tạm dựng từ bản clone (`brew tap codefastlabs/tap <thư mục clone>` rồi `brew trust --cask`). Script trả lại `brew untrust`, `brew untap` và `~/.homebrew/trust.json` (hay `$XDG_CONFIG_HOME/homebrew/trust.json`) đúng từng byte, kể cả khi dừng giữa chừng. Nếu máy đã tap `codefastlabs/tap`, script không tap lại: nó cảnh báo, chỉ chạy `brew style` và bỏ `brew audit --cask`. Không dùng `--new`: nó đòi ngưỡng nổi bật và bản không phải pre-release của `homebrew/cask`, không áp cho tap riêng.
-- **`caveats`:** chỉ còn dòng về gỡ cài đặt (bên dưới). Phần hướng dẫn Gatekeeper đã bỏ ở `0.1.0-beta.4`, bản đầu tiên đã notarize.
+- **`caveats`:** chỉ có dòng về gỡ cài đặt (bên dưới). Cask không cần hướng dẫn Gatekeeper, vì bản phát hành đã notarize.
 - **Gỡ:** cask chỉ khai `app` (D37), nên `brew uninstall` không gỡ bộ gõ ở `~/Library/Input Methods`; `caveats` bảo người dùng chọn "Uninstall…" trong Dấu trước. Cask không có `zap`, vì cài đặt của người dùng thuộc luồng gỡ của app (D16).
 
 ## Khi một bản bị hỏng
@@ -376,14 +376,12 @@ Bố cục (kích thước cửa sổ, vị trí biểu tượng, nền) nằm t
 
 ## Còn phải thấy chạy thật
 
-Đã chạy thật (28/11/2026, hai bản thử `v0.0.1-beta.1` và `v0.0.1-beta.2` trên CI, cài và cập nhật trên máy M3 Max, macOS 27.2.1):
-- Nhập `.p12` vào keychain tạm của runner, toàn bộ `build-release.sh` ở chế độ ký cùng các điều kiện (`check-release-gate.sh`, `check-appcast.sh`, kiểm tag đã có bản phát hành), `layout-dmg.sh`, `generate_appcast` ký bằng khoá thật, `checksums.json` của đường ký, bản nháp kèm ghi chú song ngữ.
-- Sparkle trong bản phát hành đọc appcast, ghi kênh Beta, cập nhật 7490 → 7510; mã Sparkle đã ký lại chạy được; bản chủ thay bộ gõ sau khi Sparkle mở lại Dấu.
+Đã chạy thật:
+- Đường Developer ID trên CI, lần gần nhất ở `v0.1.0-beta.5` (build 10150, 12/12/2026): nhập `.p12` vào keychain tạm của runner, `build-release.sh --layout` ở chế độ ký cùng các điều kiện (`check-release-gate.sh`, `check-appcast.sh`, kiểm tag đã có bản phát hành), `layout-dmg.sh`, xuất bằng `-exportArchive`, notarize và staple app rồi DMG (`spctl` báo `Notarized Developer ID`), `generate_appcast` ký bằng khoá thật với ghi chú của bản, `checksums.json`, bản nháp kèm ghi chú song ngữ có phần giới hạn đã biết.
+- Sparkle trong bản phát hành đọc appcast, ghi kênh Beta, cập nhật và mã Sparkle đã ký lại chạy được; bản chủ thay bộ gõ sau khi Sparkle mở lại Dấu (28/11/2026, hai bản thử `v0.0.1-beta.1` và `v0.0.1-beta.2`, máy M3 Max, macOS 27.2.1). Sparkle cập nhật `v0.1.0-beta.3` ký Personal Team lên `v0.1.0-beta.4` ký Developer ID (10/12/2026, máy M3 Max, macOS 27.2.1; mục "Chuyển sang Developer ID").
 - `check-site-appcast.sh` với trang thật trên `dau.codefastlabs.com`.
 - Đường DMG không ký trên CI, chạy ở `v0.1.0-beta.1` (build 7610).
-- Đường Developer ID trên CI, chạy ở `v0.1.0-beta.4` (build 9800): xuất bằng `-exportArchive`, notarize và staple app rồi DMG, `spctl` báo `Notarized Developer ID`. Sparkle cập nhật bản này từ `v0.1.0-beta.3` ký Personal Team (10/12/2026, máy M3 Max, macOS 27.2.1).
 - Đường quảng bá ở chế độ `--dry-run`, chạy trên máy với tag `v0.1.0` chỉ có ở máy, đặt lên commit của `v0.1.0-beta.5` (build 10150), cùng một file ghi chú tạm (17/12/2026, máy M1 Pro, macOS 27.2.1). Script đạt mọi bước: `check-release-gate.sh`, tải và đổi tên DMG cùng dSYM. Sau khi đổi tên, `codesign`, `stapler` và `spctl` vẫn nhận DMG là bản Developer ID đã notarize, và Dau.app bên trong hiện số 0.1.0. Appcast quảng bá chỉ khác bản trước ở thẻ kênh của `beta.5`, còn `checksums.json` khớp DMG đã đổi tên.
 
 Chưa chạy thật:
 - Phần tạo bản nháp của đường quảng bá (`promote-release.sh` không có `--dry-run`) và ghi chú của bản nháp chính thức (`--notes-file` do `compose-notes.sh` ghép từ `notes/<phiên bản chính thức>.md`). Lần đầu thấy chúng chạy sẽ là lúc quảng bá beta cuối. Script dừng trước khi tải gì nếu thiếu file ghi chú đó, nên file này phải viết và commit trước khi tag bản chính thức.
-- Ghi chú của đường dựng beta: `build-release.sh` ghép ghi chú GitHub và đặt `<tên DMG>.html` cho `generate_appcast`. `compose-notes.sh`, `generate_appcast` với file `.html` (khoá thử, DMG giả) và `check-appcast.sh` đã chạy offline; lần chạy đầu của `build-release.sh` trên CI với ghi chú mới là lần đầu thấy cả đường.

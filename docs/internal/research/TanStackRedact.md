@@ -4,7 +4,7 @@ Tài liệu này đánh giá có nên dùng TanStack Redact cho trang web của 
 
 Mỗi khẳng định ghi rõ nguồn: **tài liệu** (URL ở mục "Nguồn"), **mã nguồn**, **đo** hoặc **suy luận**.
 
-## Hiện trạng (05/12/2026)
+## Hiện trạng (20/12/2026)
 
 **Kết luận.** Trang chưa nên dùng Redact. Đề xuất là chờ, xem lại khi có một trong các điều kiện ở mục 4.
 
@@ -51,7 +51,7 @@ Mỗi khẳng định ghi rõ nguồn: **tài liệu** (URL ở mục "Nguồn")
 | N5 | Không liên quan, vì Redact không đổi chữ nào trên trang. |
 | N1–N4 | Không liên quan, vì các nguyên tắc này áp cho bộ gõ và app chủ. |
 
-Trang từng loại Deferred Hydration vì phần được là 6,1 KB JS khi hiệu năng đã là 100, còn phần mất là độ đúng của trang ([`WebsiteStack.md`](WebsiteStack.md) mục 1, "Phương án không dùng"). Redact có cùng dạng đánh đổi ở quy mô lớn hơn. Phần được khoảng 43 KB, nhưng phần có thể mất là mọi trang dựng sẵn.
+Trang không dùng Deferred Hydration vì phần được là 6,1 KB JS khi hiệu năng đã là 100, còn phần mất là độ đúng của trang ([`WebsiteStack.md`](WebsiteStack.md) mục 1, "Phương án không dùng"). Redact có cùng dạng đánh đổi ở quy mô lớn hơn. Phần được khoảng 43 KB, nhưng phần có thể mất là mọi trang dựng sẵn.
 
 ## 4. Khi nào xem lại
 

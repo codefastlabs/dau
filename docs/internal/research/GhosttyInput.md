@@ -2,7 +2,7 @@
 
 Trang này gom mọi điều Dấu biết về Ghostty: Ghostty làm gì với từng lời gọi của bộ gõ, Dấu và các bộ gõ khác gõ ra sao trong đó, lỗi phía Ghostty và các hướng để Ghostty gõ đúng. Cơ chế đọc từ mã nguồn Ghostty, kết quả đo bằng lượt gõ thử có đối chứng Telex của Apple. Quyết định rút ra là D43 (Ô bỏ qua vùng thay chữ); trang này không chép lại nó. Người góp mã đọc trang này khi sửa việc gõ trong Ghostty hay khi xét lại D43.
 
-## Hiện trạng (06/12/2026)
+## Hiện trạng (20/12/2026)
 
 - **Thay tại chỗ không làm được trong Ghostty.** Ghostty bỏ qua vùng thay, luôn báo con trỏ ở vị trí 0 và không trả lại chữ đã gõ (mục 1). Dấu không xử lý riêng Ghostty (D43), nên khi thay tại chỗ chữ ra sai từ phím đầu (mục 2).
 - **Gạch chân gõ đúng ngay từ từ đầu**, kể cả trong shell thật dùng hằng ngày. Ghostty mang nhãn "Đề xuất" (D13) và người dùng tự bật gạch chân cho nó. Dấu không bật gạch chân mặc định cho Ghostty (mục 5, hướng 2 đã loại).
@@ -38,7 +38,7 @@ Gạch chân ra đúng ngay từ từ đầu, ở dấu nhắc zsh, trong vim v�
 
 Return nhấn ngay sau từ đang gạch chân bị nuốt (mục 1): `toois vieetj↩` không gửi Return xuống shell, byte gửi đi không có `<0d>`. Return gõ sau dấu cách thì tới shell, vì dấu cách đã chốt từ. Telex của Apple bị cùng lỗi.
 
-### Gửi ký tự xoá (đã bỏ)
+### Gửi ký tự xoá (đã loại)
 
 Cách này gửi DEL (U+007F) cho từng chữ cần xoá rồi tới chữ mới, trong một `insertText` tại con trỏ, và chương trình trong terminal xoá rồi in lại. Theo mục 1, DEL phải đưa sau khi Ghostty xử lý xong phím. Gửi trong lúc xử lý phím thì mọi lần thay có DEL đều mất.
 
@@ -60,7 +60,7 @@ Dấu không dùng cách này (D43). Mã của cách này còn trong git ở com
 Tình trạng kiểm ngày 02/12/2026.
 
 - **PR #15232** (mở ngày 14/11/2026, chờ PR #15204, chưa duyệt) do một người bảo trì Ghostty viết lại phần IME. `keyDown` làm theo `NSTextView`: có `doCommand` thì gửi phím đi tiếp, và PR bỏ `shouldReplayCommittedPreeditKey`. Theo mã của PR và lượt thử với IME tiếng Hàn ghi trong PR, Return sau chữ gạch chân sẽ tới shell. PR không đổi `insertText`, `selectedRange` hay `attributedSubstring`, nên không giúp thay tại chỗ. https://github.com/ghostty-org/ghostty/pull/15232
-- **PR #15048 và #14272** tả đúng lỗi nuốt Return với IME tiếng Hàn và đều đã đóng. PR #14272 bị đóng tự động vì tác giả chưa được Ghostty duyệt cho mở PR (vouch). Tác giả của #15048 tự đóng PR sau khi người bảo trì đó báo đang làm lại toàn bộ phần IME.
+- **PR #15048 và #14272** tả đúng lỗi nuốt Return với IME tiếng Hàn và đều đã đóng mà không merge: #14272 đóng tự động vì tác giả chưa được Ghostty duyệt cho mở PR (vouch), #15048 do tác giả tự đóng vì người bảo trì đó đang làm lại toàn bộ phần IME.
 - **Góp mã:** người mới phải xin vouch qua discussion trước khi mở PR, và PR của người chưa được duyệt bị đóng tự động.
 - Không có issue, PR hay discussion nào của Ghostty về `replacementRange`, `selectedRange` hay IME tiếng Việt trên macOS (tìm ngày 10/11/2026 và 02/12/2026).
 
@@ -79,7 +79,7 @@ Ghostty không làm theo vùng thay và không báo vị trí con trỏ (mục 1
 
 Dấu theo hướng 1. Hướng 2 đã loại, vì mặc định theo bundle ID là mã Dấu phải giữ cho một app mà nhiều người dùng không cài ([`Decisions.md`](../../Decisions.md) mục "Đã cân nhắc và loại bỏ").
 
-Hướng 3 khác D43 cũ ở chỗ bỏ khâu nhận ra ô, nên nó chỉ sửa được lỗi sai một, hai từ đầu. Các chỗ sai còn lại của D43 cũ vẫn giữ, và đường xử lý phím thêm một nhánh riêng cho terminal.
+Hướng 3 khác cách gửi ký tự xoá ở mục 2 chỉ ở chỗ bỏ khâu nhận ra ô, nên nó chỉ sửa được lỗi sai một, hai từ đầu. Các chỗ sai còn lại của cách đó vẫn giữ. Đường xử lý phím cũng thêm một nhánh riêng cho terminal.
 
 ## Giới hạn
 

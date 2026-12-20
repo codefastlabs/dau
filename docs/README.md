@@ -1,6 +1,6 @@
 # Tài liệu
 
-Trang này là mục lục của thư mục `docs/`: người mới tới tìm tài liệu để đọc, người phát triển Dấu tìm tài liệu tra cứu, nghiên cứu và lịch sử.
+Trang này là mục lục của thư mục `docs/`: người mới tới tìm tài liệu để đọc, người phát triển Dấu tìm tài liệu tra cứu và nghiên cứu. Lịch sử của mọi tài liệu nằm trong `git log`.
 
 ## Đọc
 
@@ -13,7 +13,7 @@ Trang này là mục lục của thư mục `docs/`: người mới tới tìm t
 
 ## Tài liệu làm việc — `docs/internal/`
 
-Thư mục `docs/internal/` là tài liệu cho người phát triển Dấu (người góp mã, người bảo trì và agent làm việc trên repo): tra cứu, nghiên cứu và lịch sử. Theo dõi dự án không cần đọc lớp này. Luật ghi và luật viết nằm ở [`CLAUDE.md`](../CLAUDE.md) mục "Nguồn chuẩn" và [`docs/CLAUDE.md`](CLAUDE.md).
+Thư mục `docs/internal/` là tài liệu cho người phát triển Dấu (người góp mã, người bảo trì và agent làm việc trên repo): tra cứu và nghiên cứu. Theo dõi dự án không cần đọc lớp này. Luật ghi và luật viết nằm ở [`CLAUDE.md`](../CLAUDE.md) mục "Nguồn chuẩn" và [`docs/CLAUDE.md`](CLAUDE.md).
 
 ### Tra cứu
 
@@ -69,6 +69,6 @@ Mỗi file có mục "Hiện trạng" ghi kết luận và ngày ở đầu.
 | [`EditingTypedText.md`](internal/research/EditingTypedText.md) | Cách người gõ sửa chữ đang gõ và chỗ Dấu sai. |
 | [`WebEditorInput.md`](internal/research/WebEditorInput.md) | Bộ gõ nhập chữ vào Google Docs thế nào. |
 | [`VietnameseProse.md`](internal/research/VietnameseProse.md) | Thói quen câu tiếng Anh trong văn tiếng Việt và cách sửa. |
-| [`ProblemReporting.md`](internal/research/ProblemReporting.md) | Các app khác làm luồng báo lỗi trong app thế nào, mẫu nào gỡ chỗ vấp nào của sheet Báo lỗi cũ và mẫu Dấu đã chọn. |
+| [`ProblemReporting.md`](internal/research/ProblemReporting.md) | Các app khác làm luồng báo lỗi trong app thế nào, mẫu nào gỡ năm chỗ vấp của luồng báo lỗi và mẫu Dấu đã chọn. |
 | [`AppleVietnameseWebsite.md`](internal/research/AppleVietnameseWebsite.md) | Cách Apple dựng trang giới thiệu phần mềm (bố cục, chữ, hiệu ứng) và cách nào hợp với trang Dấu. |
 | [`TypingTestAppReuse.md`](internal/research/TypingTestAppReuse.md) | Bộ hồi quy gõ mở lại cửa sổ cho từng ô hay gõ nhiều ca trong một cửa sổ: thời gian của mỗi ô, lỗi nào cần cách nào và phép thử bằng bản đột biến. |

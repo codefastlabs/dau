@@ -8,29 +8,29 @@ Mỗi việc chỉ thuộc một mốc. Một mốc đóng khi đủ các điề
 - Mọi test đều xanh.
 - Mốc đã qua lượt tự rà soát với [`docs/Decisions.md`](../Decisions.md).
 - Kiểm toán của mốc ĐẠT.
-- Mục của mốc trong file này được viết lại thành vài câu về điều mốc đã làm được và câu hỏi còn mở, thay cho kế hoạch.
+- Mục của mốc trong file này thành một dòng của bảng "Mốc đã đóng" ghi điều mốc đã làm được; câu hỏi còn mở chuyển sang mốc sau hay mục việc chưa gắn mốc.
 - `docs/internal/Progress.md` không còn dòng nào của mốc.
 
 ## Mốc đã đóng
 
-| Mốc | Mục tiêu |
+| Mốc | Đã làm được |
 |---|---|
-| M0 Khung dự án | Dựng repo và `project.yml` với hai target app, hai package, build universal. |
-| M1 Engine | Viết `VietEngine` cho Telex, VNI và Telex đơn giản, kèm bộ test và số đo cho mỗi phím. |
-| M2 Bộ gõ tối thiểu | Làm bộ gõ IMK thay chữ tại chỗ và chốt cách lấy vị trí thay chữ. |
-| M3 Độ tin cậy | Làm phần reset khi lệch ngữ cảnh, phòng thủ IMK, gạch chân theo danh sách tương thích, quy tắc theo ứng dụng và ma trận tương thích. |
-| M4 App Cài đặt | Làm cửa sổ Cài đặt theo `docs/internal/UI.md` và phần cài đặt dùng chung qua App Group. |
-| M5 Onboarding, cài, gỡ | Làm onboarding, phần phát hiện bộ gõ cũ, cùng việc cài và gỡ bộ gõ. |
-| M6 Hiệu năng dưới tải | Bảo đảm Dấu gõ đúng khi app bận và khi cả máy dưới tải (`scripts/selftest/load/heavy.sh`, ngưỡng D42), có đối chứng với Telex của Apple. |
-| M7 Phát hành | Đưa beta đầu tiên tới người dùng qua DMG, Sparkle và Homebrew, ký Personal Team và không notarize (D6). |
-| M8 Website | Dựng trang tải về song ngữ `dau.codefastlabs.com`: trang tĩnh, chỉ giao diện sáng, Lighthouse từ 95 trở lên (D45). |
-| Chuyển sang Developer ID | Ký Developer ID và notarize bản phát hành, để Gatekeeper không chặn lần mở đầu (D6). |
+| M0 Khung dự án | Repo và `project.yml` với hai target app, hai package, build universal. |
+| M1 Engine | `VietEngine` cho Telex, VNI và Telex đơn giản, kèm bộ test và số đo cho mỗi phím. |
+| M2 Bộ gõ tối thiểu | Bộ gõ IMK thay chữ tại chỗ, với cách lấy vị trí thay chữ đã chốt. |
+| M3 Độ tin cậy | Reset khi lệch ngữ cảnh, phòng thủ IMK, gạch chân theo danh sách tương thích, quy tắc theo ứng dụng và ma trận tương thích. |
+| M4 App Cài đặt | Cửa sổ Cài đặt theo `docs/internal/UI.md` và cài đặt dùng chung qua App Group. |
+| M5 Onboarding, cài, gỡ | Onboarding, phát hiện bộ gõ cũ, cài và gỡ bộ gõ. |
+| M6 Hiệu năng dưới tải | Dấu gõ đúng khi app bận và khi cả máy dưới tải (`scripts/selftest/load/heavy.sh`, ngưỡng D42), có đối chứng với Telex của Apple. |
+| M7 Phát hành | Beta đầu tiên tới người dùng qua DMG, Sparkle và Homebrew. |
+| M8 Website | Trang tải về song ngữ `dau.codefastlabs.com`: trang tĩnh, chỉ giao diện sáng, Lighthouse từ 95 trở lên (D45). |
+| Chuyển sang Developer ID | Bản phát hành ký Developer ID và notarize, nên Gatekeeper không chặn lần mở đầu (D6). |
 
-Phần nền của M9 (Đa ngôn ngữ) đã làm xong giữa M5 và M6.
+Phần nền của M9 (Đa ngôn ngữ) cũng đã xong: giao diện có tiếng Việt và tiếng Anh.
 
 ## Thứ tự các mốc còn lại
 
-Các mốc còn lại làm theo thứ tự M11, M12, M9 rồi M10; số mốc giữ nguyên để các chỗ dẫn tới nhật ký không sai. Bản chính thức chỉ cần xong M11 và M12, vì giao diện tiếng Anh đã có và M9 chỉ làm nốt phần còn lại. M10 thêm tính năng mới nên làm sau bản chính thức.
+Các mốc còn lại làm theo thứ tự M11, M12, M9 rồi M10; số mốc giữ nguyên. Bản chính thức chỉ cần xong M11 và M12, vì giao diện tiếng Anh đã có và M9 chỉ làm nốt phần còn lại. M10 thêm tính năng mới nên làm sau bản chính thức.
 
 ## M11 — Gõ đúng sau beta
 

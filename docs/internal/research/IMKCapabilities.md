@@ -9,7 +9,7 @@ Cách ghi nguồn cho từng khẳng định:
 - **[Đo offline]**: chạy trên máy M1 Pro, macOS 27.2.1, không mở cửa sổ, không chạm app nào (mục 3.1).
 - **[Suy luận]**: ý của file này, cần kiểm chứng.
 
-## Hiện trạng (01/12/2026)
+## Hiện trạng (20/12/2026)
 
 **Kết luận chung:** IMK công khai không có API nào sửa thẳng các lỗi đang mở. Mọi lời gọi tới app vẫn chỉ là các lời gọi Dấu đã dùng (`selectedRange`, đọc chữ, `insertText`, `setMarkedText`); các API còn lại là hình học (khung chữ, chỉ số theo điểm), thông tin phiên (bundle ID, độ dài tài liệu) hoặc luồng soạn chữ dựng sẵn mà Dấu không cần. Phần có giá trị nằm ở mã của app: WebKit và VS Code cho thấy nguyên nhân hoặc tín hiệu mà Dấu chưa dùng.
 
@@ -23,7 +23,7 @@ Các việc đã giải quyết mà không cần API mới:
 
 - **Safari thay sai khi trang chưa nhận kịp phím:** Dấu tự chèn mọi ký tự engine để nguyên (N3 (Ít lời gọi vào ứng dụng đích), 22/11/2026), vì IMK không có cách nào khác giữ thứ tự với các phím đang chờ trong hàng của WebKit. Mục 4.1.
 - **⌫ rồi phím dấu ở Safari khi trang bận:** Dấu chờ ⌫ áp xong rồi mới xử lý phím kế (ngoại lệ của N3), còn ⌫ vẫn đi thẳng ở mọi app (D32 (Backspace)). Mục 4.2.
-- **WebStorm reset sau mỗi phím:** không còn từ khi Dấu tự chèn ký tự (N3). Lượt đo ngày 01/12/2026 không có reset nào trong lúc gõ và không có lời gọi `commitComposition` nào ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.9). Mục 4.4.
+- **WebStorm reset sau mỗi phím:** không xảy ra khi Dấu tự chèn ký tự (N3). Lượt đo ngày 01/12/2026 không có reset nào trong lúc gõ và không có lời gọi `commitComposition` nào ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.9). Mục 4.4.
 - **App không gửi `activateServer` sau khi cài lại bộ gõ:** phím đầu tiên của một controller chưa từng kích hoạt tự chạy phần việc kích hoạt với client của chính phím đó. Đã đo trên Safari ngày 01/12/2026. Mục 4.5.
 - **Phím gõ lúc bộ gõ mới đang khởi động:** tiến trình bộ gõ mới cần khoảng một giây để khởi động, và phím gõ trong khoảng đó đi thẳng vào app ở dạng thô. App chủ chạy bản mới ngay sau khi bản cũ thoát, nên bản mới sẵn sàng trước khi người dùng gõ. Lượt đo ngày 01/12/2026 trên Safari cho thấy phím gõ 0,5 giây sau khi cài tới Dấu. Mục 4.5.
 
@@ -144,7 +144,7 @@ Vậy IMK tạo được chuỗi chữ đánh dấu không mang gạch chân. C�
 - Ở WebKit có thể giấu được bằng chuỗi chỉ mang màu chữ. Điều này mới là đọc mã, chưa đo. Bản thử ngày 26/11/2026 không thử bộ này; nó thử `NSColor.clear` cho màu gạch chân và cho nền, và trang thử của Safari vẫn gạch chân với cả hai, trái với đọc mã ([`docs/internal/research/WebEditorInput.md`](WebEditorInput.md) mục 10.7).
 - Google Docs không giấu được gạch chân bằng thuộc tính nào, vì trang tự vẽ chữ đang soạn (cùng mục).
 - Chữ không gạch chân vẫn là chữ đánh dấu: trang nhận sự kiện soạn chữ (`compositionstart`, `compositionupdate`…), D20 (Thêm dấu cho từ đã gõ) không chạy, Return ngay sau từ đang soạn bị nuốt ở Ghostty (D43 (Ô bỏ qua vùng thay chữ)). Đổi màu không đổi các điều đó.
-- **Đối chiếu:** dùng chữ đánh dấu (có hay không gạch chân) làm cách gõ mặc định ở app nào là đổi D13 (Gạch chân là đường lui cuối cùng) và D5 (Quy tắc theo ứng dụng). Theo D13, thay tại chỗ là cách gõ và gạch chân chỉ do người dùng bật. Hướng tự gạch chân ở ô giấu chữ đã làm rồi gỡ (`docs/Decisions.md` mục "Đã cân nhắc và loại bỏ").
+- **Đối chiếu:** dùng chữ đánh dấu (có hay không gạch chân) làm cách gõ mặc định ở app nào là đổi D13 (Gạch chân là đường lui cuối cùng) và D5 (Quy tắc theo ứng dụng). Theo D13, thay tại chỗ là cách gõ và gạch chân chỉ do người dùng bật. Hướng tự gạch chân ở ô giấu chữ đã bị loại (`docs/Decisions.md` mục "Đã cân nhắc và loại bỏ").
 
 ## 4. Từng việc mở
 
@@ -176,7 +176,7 @@ Nguyên nhân và hướng đã chọn: [`docs/internal/research/LateAnswerFixes
 - Mẹo duy nhất theo mã là làm cho phím đó có chữ đánh dấu, tức thêm một `setMarkedText` trong cùng phím: trái N3 (Ít lời gọi vào ứng dụng đích, mỗi phím tối đa một `insertText`) và vẫn là chữ đánh dấu. Không đề xuất.
 - Dấu không thay chữ khi ⌫ (D32 (Backspace)), nên ở Chromium ⌫ chỉ chạy lệnh xoá của chính app, như ở mọi app khác.
 
-**Safari:** ⌫ vẫn đi thẳng như D32; lỗi "⌫ rồi phím dấu khi trang bận" đã sửa bằng cách chờ ⌫ áp xong rồi mới xử lý phím kế (ngoại lệ N3, hạn 20 ms; [`docs/internal/research/LateAnswerFixes.md`](LateAnswerFixes.md) mục 5.4). Bản thử tự xoá riêng cho Safari không gộp; trong bản thử đó Safari 27.2 bỏ qua `insertText` với chuỗi rỗng (đã đo), nên Dấu thay hai ký tự bằng ký tự đầu.
+**Safari:** ⌫ vẫn đi thẳng như D32; lỗi "⌫ rồi phím dấu khi trang bận" đã sửa bằng cách chờ ⌫ áp xong rồi mới xử lý phím kế (ngoại lệ N3, hạn 20 ms; [`docs/internal/research/LateAnswerFixes.md`](LateAnswerFixes.md) mục 5.4). Hướng Dấu tự xoá ⌫ ở Safari bị loại: Safari 27.2 bỏ qua `insertText` với chuỗi rỗng (đã đo trên bản thử), nên Dấu thay hai ký tự bằng ký tự đầu.
 
 - Theo mã main, `insertText` rỗng có vùng thay lẽ ra xoá được: trang chọn vùng thay rồi xoá lùi khi chuỗi rỗng và vùng chọn khác rỗng (`WebPage::insertTextAsync`) [WebKit]. Vậy chuỗi rỗng bị bỏ ở chỗ khác: ở phía IMK trong tiến trình app, ở AppKit hoặc Safari 27.2 khác main. Chưa rõ [Suy luận].
 - `setMarkedText("", selectionRange: (0, 0), replacementRange: vùng cần xoá)`: trang chọn vùng thay, rồi `Editor::setComposition` với chuỗi rỗng xoá vùng chọn (`WebPage::setCompositionAsync`, `Editor::setComposition`) [WebKit]. Chuỗi rỗng qua `setMarkedText` tới được app (chế độ gạch chân của Dấu dùng nó để xoá chữ đánh dấu). Hệ quả phụ theo mã: trang nhận một sự kiện `compositionend` không có `compositionstart` đi trước [WebKit].
@@ -197,11 +197,11 @@ Các đường đã xét và đã đo: [`docs/internal/research/WebEditorInput.m
 
 ### 4.4 WebStorm reset sau mỗi phím
 
-Lỗi này không còn từ khi Dấu tự chèn ký tự (N3): lượt đo ngày 01/12/2026 không có reset nào trong lúc gõ ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.9). Nay chỉ ⌫, Return, Tab, Esc, mũi tên và phím có ⌘, ⌃, ⌥ đi thẳng. Bản Debug ghi `commitComposition` và `deactivateServer` vào log, và lượt đo đó ở ô `webstorm` không có dòng `commitComposition` nào. IMK không cho bộ gõ biết vì sao `commitComposition` tới (bấm chuột, đổi ô hay lời báo của JBR) [Apple]; nếu reset quay lại, chẩn đoán bắt đầu từ [`JetBrainsInput.md`](JetBrainsInput.md) mục 4.2.
+Khi Dấu tự chèn ký tự (N3), WebStorm không reset trong lúc gõ: lượt đo ngày 01/12/2026 không có reset nào ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.9). Chỉ ⌫, Return, Tab, Esc, mũi tên và phím có ⌘, ⌃, ⌥ đi thẳng. Bản Debug ghi `commitComposition` và `deactivateServer` vào log, và lượt đo đó ở ô `webstorm` không có dòng `commitComposition` nào. IMK không cho bộ gõ biết vì sao `commitComposition` tới (bấm chuột, đổi ô hay lời báo của JBR) [Apple]; nếu reset quay lại, chẩn đoán bắt đầu từ [`JetBrainsInput.md`](JetBrainsInput.md) mục 4.2.
 
 ### 4.5 App không gửi `activateServer` sau khi cài lại bộ gõ
 
-Hiện tượng: sau khi cài lại bộ gõ, app đang có ô nhập vẫn gửi phím tới tiến trình bộ gõ mới nhưng không gửi `activateServer`. Log của lần đo đó ghi `app=?` (17/11/2026, 2/2 lần ngay sau `scripts/dev/install-app.sh`, Safari và Chrome).
+Hiện tượng: sau khi cài lại bộ gõ, app đang có ô nhập vẫn gửi phím tới tiến trình bộ gõ mới nhưng không gửi `activateServer` (17/11/2026, 2/2 lần ngay sau `scripts/dev/install-app.sh`, Safari và Chrome).
 
 **Cơ chế trong mã Dấu** (đọc `DauInputController`):
 
@@ -216,20 +216,17 @@ Hiện tượng: sau khi cài lại bộ gõ, app đang có ô nhập vẫn gử
 - Bộ gõ đọc bundle ID ở phím đầu, không ở `init(server:delegate:client:)`. Header nói controller lưu client lúc IMK tạo nó và `client()` trả client đó [Apple], nhưng không nói từ lúc nào client trả lời được `bundleIdentifier()`. Lúc phím tới thì client vừa gửi chính phím đó [Suy luận].
 - `ClientActivationTests` kiểm phần quyết định với client giả: phím đến trước mọi lần kích hoạt thì cần kích hoạt, quy tắc gạch chân áp từ phím đó, các phím sau không đọc lại bundle ID, còn `activateServer` đến sau đọc đúng một lần.
 
-**Đối chiếu:** mỗi lần kích hoạt có một lời gọi `bundleIdentifier()`, không theo phím. N3 giới hạn lời gọi khi gõ (`insertText`, `selectedRange`, đọc chữ); lời gọi này một lần mỗi lần kích hoạt như ở `activateServer`. Bản sửa không trái quyết định nào.
+**Đối chiếu:** mỗi lần kích hoạt có một lời gọi `bundleIdentifier()`, không theo phím. N3 giới hạn lời gọi khi gõ (`insertText`, `selectedRange`, đọc chữ); lời gọi này một lần mỗi lần kích hoạt như ở `activateServer`. Cách này không trái quyết định nào.
 
-**Đo trên app thật** (01/12/2026, máy M1 Pro, macOS 27.2.1, Safari 27.2, bản Debug). Safari ở trước, với một ô `textarea` có focus. Sau khi cài lại bộ gõ, phím được gửi bằng System Events mà không đổi focus. Ở bản chưa có bản sửa, Dấu xử lý phím nhưng log ghi `app=?` và không có lần kích hoạt nào (3/3 lượt). Ở bản có bản sửa, phím đầu mà Dấu nhận ghi `activate-first-key` với `app=com.apple.Safari` (3/3 lượt), tức client trả bundle ID ngay ở phím đầu. Chrome không đo riêng, vì đường sửa không phụ thuộc app và cách đọc bundle ID giống lần kích hoạt thường. Chạy `scripts/selftest/typing/run.sh` ngay sau khi cài thì lỗi không hiện, vì script đưa app ra trước nên app gửi `activateServer`.
+**Đo trên app thật** (01/12/2026, máy M1 Pro, macOS 27.2.1, Safari 27.2, bản Debug). Safari ở trước, với một ô `textarea` có focus. Sau khi cài lại bộ gõ, phím được gửi bằng System Events mà không đổi focus. Phím đầu mà Dấu nhận ghi `activate-first-key` với `app=com.apple.Safari` (3/3 lượt), tức client trả bundle ID ngay ở phím đầu. Không có bước kích hoạt ở phím đầu thì log ghi `app=?` và không có lần kích hoạt nào (3/3 lượt). Chrome không đo riêng, vì đường sửa không phụ thuộc app và cách đọc bundle ID giống lần kích hoạt thường. Chạy `scripts/selftest/typing/run.sh` ngay sau khi cài thì lỗi không hiện, vì script đưa app ra trước nên app gửi `activateServer`.
 
 **Phím gõ lúc tiến trình bộ gõ mới đang khởi động** (01/12/2026, Safari 27.2, có video của lượt tái hiện). Cài lại một bản khác làm tiến trình cũ dừng. Nếu app chủ không tự chạy bản mới, tiến trình mới chỉ chạy khi có phím tới và sẵn sàng sau khoảng một giây. Các phím gõ trong khoảng đó đi thẳng vào app ở dạng thô. Log của Dấu không có dòng nào cho chúng. Vì vậy " vieetj " gõ 2 giây sau khi cài ra "vieetj".
 
-Khi chữ đứng trước là tiếng Việt, tính năng tự sửa chính tả của macOS sửa chữ thô đó thành "viết" ngay ở dấu cách và đánh dấu từ vừa sửa bằng gạch chân màu xanh (giới hạn tự sửa chính tả ở D4). Ở ô trống hay đầu một dòng mới, chữ giữ nguyên "vieetj". Lần gõ thứ hai, 3 giây sau, luôn ra "việt". Cài lại đúng bản đang chạy thì tiến trình không dừng nên không có phím nào bị bỏ qua. Bản có và bản chưa có kích hoạt ở phím đầu đều như vậy.
+Khi chữ đứng trước là tiếng Việt, tính năng tự sửa chính tả của macOS sửa chữ thô đó thành "viết" ngay ở dấu cách và đánh dấu từ vừa sửa bằng gạch chân màu xanh (giới hạn tự sửa chính tả ở D4). Ở ô trống hay đầu một dòng mới, chữ giữ nguyên "vieetj". Lần gõ thứ hai, 3 giây sau, luôn ra "việt". Cài lại đúng bản đang chạy thì tiến trình không dừng nên không có phím nào bị bỏ qua. Kích hoạt ở phím đầu không đổi điều này.
 
-**Dấu làm gì:** khi tiến trình bộ gõ cũ đang chạy lúc thay, app chủ chạy bản mới ngay sau khi bản cũ thoát, trước khi người dùng gõ (D37 (Cài bộ gõ), `SystemInputMethodInstaller.startReplacement`). Cách app chạy bộ gõ nằm ở [`docs/internal/Architecture.md`](../Architecture.md) mục "Khởi chạy bộ gõ". Lượt đo dưới đây chạy bộ gõ bằng `NSWorkspace.openApplication`; cách `/usr/bin/open` mà app dùng bây giờ cho cùng độ trễ khởi động ([`InputMethodInstall.md`](InputMethodInstall.md) mục 6). Mọi lần thay đi đường này, gồm `reconcile` (lúc mở app sau cập nhật qua Sparkle, `scripts/dev/install-app.sh`) và `install()` (nút "Cài lại").
+**Dấu làm gì:** khi tiến trình bộ gõ cũ đang chạy lúc thay, app chủ chạy bản mới ngay sau khi bản cũ thoát, trước khi người dùng gõ (D37 (Cài bộ gõ), `SystemInputMethodInstaller.startReplacement`). Cách app chạy bộ gõ nằm ở [`docs/internal/Architecture.md`](../Architecture.md) mục "Khởi chạy bộ gõ". Lượt đo dưới đây chạy bộ gõ bằng `NSWorkspace.openApplication`; cách `/usr/bin/open` mà app dùng cho cùng độ trễ khởi động ([`InputMethodInstall.md`](InputMethodInstall.md) mục 6). Mọi lần thay đi đường này, gồm `reconcile` (lúc mở app sau cập nhật qua Sparkle, `scripts/dev/install-app.sh`) và `install()` (nút "Cài lại").
 
-**Đo trên app thật** (01/12/2026, máy M1 Pro, macOS 27.2.1, Safari 27.2, bản Debug, có video). Safari ở trước, với một ô `textarea` có focus và bộ gõ cũ đang chạy. Bản có bản sửa và bản `fe755cf` chưa có nó được cài xen kẽ bằng `scripts/dev/install-app.sh --no-build --debug`, mỗi bản 3 lượt. Mỗi lượt gõ " vieetj " 0,5 giây sau khi cài xong, rồi gõ lại 3 giây sau.
-
-- Bản có bản sửa: dòng reconcile ghi `launch=started`. Tiến trình mới chạy 0,07–0,12 giây sau đó, trước khi cài xong. Dấu nhận mọi phím của lần gõ đầu (`activate-first-key` cùng các dòng phím trong log), nên từ ra "việt" mà không có gạch chân tự sửa của macOS (3/3 lượt).
-- Bản chưa có bản sửa: tiến trình mới chỉ chạy 0,7–1,5 giây sau khi cài xong, sau phím đầu. Log không có dòng nào cho lần gõ đầu. Từ đó mang gạch chân màu xanh của tính năng tự sửa chính tả. Lần này macOS sửa chữ thô thành "việt", vì ô đã có nhiều chữ "việt" (3/3 lượt).
+**Đo trên app thật** (01/12/2026, máy M1 Pro, macOS 27.2.1, Safari 27.2, bản Debug, có video). Safari ở trước, với một ô `textarea` có focus và bộ gõ cũ đang chạy. Cài bằng `scripts/dev/install-app.sh --no-build --debug`, 3 lượt; mỗi lượt gõ " vieetj " 0,5 giây sau khi cài xong. Dòng reconcile ghi `launch=started`. Tiến trình mới chạy 0,07–0,12 giây sau đó, trước khi cài xong. Dấu nhận mọi phím của lần gõ đầu (`activate-first-key` cùng các dòng phím trong log), nên từ ra "việt" mà không có gạch chân tự sửa của macOS (3/3 lượt). Nếu app chủ không tự chạy bản mới (bản `fe755cf`, cùng lượt đo), tiến trình mới chỉ chạy 0,7–1,5 giây sau khi cài xong, sau phím đầu, và lần gõ đầu đi thẳng vào app ở dạng thô (3/3 lượt).
 
 ### 4.6 Cursor trả vị trí theo từ
 
@@ -244,7 +241,7 @@ Hiện tượng: trình soạn thảo Cursor 3.30.14 có lúc tính vị trí t�
 - Chromium trả `selectedRange` và chữ từ bản sao của chính phần tử đó (mục 2.3), nên ở cách thứ hai, khi coi là không có trình đọc màn hình, vị trí tính từ đầu từ. Khớp cả hai quan sát của Dấu: vị trí về 0 sau mỗi dấu cách và lần đọc chỉ thấy phần cuối ("co" ở chỗ đã gõ "ừ co", [`docs/internal/Architecture.md`](../Architecture.md) mục "App trả lời chậm").
 - Trạng thái trình đọc màn hình với cài đặt `editor.accessibilitySupport` "auto" đổi theo việc hệ thống báo có công cụ trợ năng đang dùng hay không. Script gõ thử dùng System Events, một client Accessibility, nên có thể làm đổi trạng thái này giữa các lượt [Suy luận]. Chưa rõ vì sao buổi sáng và buổi chiều khác nhau.
 
-**API IMK nào giúp:** không có lời gọi nào cho bộ gõ biết gốc toạ độ của app. `string(from:actualRange:)` cho thấy chỗ bắt đầu của bản sao (mục 2.3) nhưng bản sao ở đây bắt đầu đúng ở đầu từ, nên không phân biệt được với một tài liệu chỉ có một từ. Sửa trong Dấu vẫn là các hướng ở `LateAnswerFixes.md` mục 2.2 (đổi N3 và D11).
+**API IMK nào giúp:** không có lời gọi nào cho bộ gõ biết gốc toạ độ của app. `string(from:actualRange:)` cho thấy chỗ bắt đầu của bản sao (mục 2.3) nhưng bản sao ở đây bắt đầu đúng ở đầu từ, nên không phân biệt được với một tài liệu chỉ có một từ. Dấu xử lý ô kiểu này theo [`MonacoInput.md`](MonacoInput.md) mục 6 (ô chỉ giữ từ trước con trỏ).
 
 **Đo rẻ nhất:**
 

@@ -2,9 +2,9 @@
 
 Khi mockup và macOS khác nhau về bố cục, khoảng cách, cỡ chữ hay hình dáng control thì cửa sổ Cài đặt của Dấu theo System Settings; mockup chỉ quy định nội dung (D9 (Giao diện)). File này giữ số đo của System Settings, chỗ SwiftUI mặc định khác số đó và chỗ Dấu cố ý khác. Số mà `scripts/selftest/settings-window/run.sh` kiểm trên cửa sổ thật nằm trong [`scripts/selftest/settings-window/Reference.swift`](../../../scripts/selftest/settings-window/Reference.swift). Người góp mã đọc khi chỉnh bố cục cửa sổ Cài đặt hoặc khi script kiểm cửa sổ báo lệch.
 
-## Hiện trạng (24/11/2026)
+## Hiện trạng (20/12/2026)
 
-- **Chuẩn:** System Settings trên macOS 27.2 (26B123), đo 02/11/2026; thanh công cụ và sidebar đo thêm 05/11, cỡ cửa sổ 09/11, glyph trong ô icon sidebar 24/11.
+- **Chuẩn:** System Settings trên macOS 27.2 (26B123), đo 02/11/2026; thanh công cụ và sidebar đo thêm 05/11, cỡ cửa sổ 09/11, glyph trong ô icon sidebar 24/11, thanh + / − của danh sách trong thẻ 11/12.
 - **SwiftUI mặc định cho đúng phần lớn số đo**; chỗ khác ở mục "Hành vi SwiftUI khác hệ thống": sidebar 144 thay vì 232, lề trên form 20 thay vì 12, thẻ form tối đa 704, hàng chỉ có `Text` cao 36, nút trong hàng chỉ có nút căn trái.
 - **Cửa sổ System Settings rộng cố định 740, chỉ đổi được chiều cao**; sidebar 232 không kéo, không thu được. Cửa sổ Cài đặt của Dấu làm theo cả hai.
 - **Dấu cố ý khác chuẩn ở vài chỗ**, mỗi chỗ có lý do trong D9: lề trên form 20, ô tìm sidebar lệch 1–2 pt, nút mở/thu "Nâng cao", tiêu đề trong sheet (mục "Dấu so với chuẩn").
@@ -37,7 +37,6 @@ Khi mockup và macOS khác nhau về bố cục, khoảng cách, cỡ chữ hay 
 Đo 09/11/2026 (System Settings ở pane mặc định, cửa sổ 740 × 765): đặt kích thước qua `AXSize` của System Events rồi đọc lại.
 - Đặt rộng 940 hay 590: đọc lại 740. Độ rộng **cố định ở 740**.
 - Đặt cao 915: đọc lại 876 (cao hơn 765, thấp hơn giá trị đặt, có lẽ do giới hạn màn hình). Chiều cao **đổi được**.
-- Trả lại kích thước và vị trí cũ, rồi thoát System Settings.
 
 ### Sidebar
 

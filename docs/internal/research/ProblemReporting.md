@@ -1,8 +1,8 @@
 # Báo lỗi từ trong app: các app khác làm thế nào
 
-Tài liệu này ghi cách các app đã có tiếng làm luồng "báo lỗi" ngay trong app: khung chứa luồng đó, các trường hỏi người dùng, chẩn đoán gửi kèm, cách xử lý nội dung dài và cách tìm issue trùng. Người phát triển Dấu đọc nó trước khi sửa cửa sổ "Báo ứng dụng gõ lỗi" (mô tả ở [`docs/internal/UI.md`](../UI.md) mục "Báo ứng dụng gõ lỗi"). Mục 10 ghép từng mẫu với năm chỗ vấp của sheet cũ, và mục 11 ghi mẫu Dấu đã chọn. Mọi mẫu đều phải theo D8 (Không telemetry).
+Tài liệu này ghi cách các app đã có tiếng làm luồng "báo lỗi" ngay trong app: khung chứa luồng đó, các trường hỏi người dùng, chẩn đoán gửi kèm, cách xử lý nội dung dài và cách tìm issue trùng. Người phát triển Dấu đọc nó trước khi sửa cửa sổ "Báo ứng dụng gõ lỗi" (mô tả ở [`docs/internal/UI.md`](../UI.md) mục "Báo ứng dụng gõ lỗi"). Mục 1 nêu năm chỗ vấp mà luồng báo lỗi của Dấu phải gỡ. Mục 10 ghép từng mẫu với các chỗ vấp đó. Mục 11 ghi mẫu Dấu đã chọn. Mọi mẫu đều phải theo D8 (Không telemetry).
 
-## Hiện trạng (11/12/2026)
+## Hiện trạng (20/12/2026)
 
 - **Dấu chọn cửa sổ riêng theo mẫu VS Code**, cộng ba ô ví dụ của Mozc và nút chép của iTerm2 (mục 11). Hành vi ghi ở `UI.md` mục "Báo ứng dụng gõ lỗi".
 - **VS Code cắt URL ở 7.500 ký tự.** Hằng số `MAX_URL_LENGTH = 7500` nằm ở `issueFormService.ts` và `baseIssueReporterService.ts`. Comment cạnh hằng số ghi GitHub cho phép tới khoảng 8.000 nên VS Code chọn 7.500 cho an toàn ([microsoft/vscode#159191](https://github.com/microsoft/vscode/issues/159191), năm 2022). Khi URL dài hơn ngưỡng, VS Code hỏi người dùng bằng một hộp thoại cảnh báo, chép toàn bộ nội dung issue vào clipboard, rồi mở URL mà phần thân chỉ còn một câu nhắc dán. Nếu người dùng đã đăng nhập GitHub trong VS Code, app thử tải phần chẩn đoán lên thành file đính kèm trước và chỉ dùng clipboard khi URL vẫn còn dài (mục 2.4).
@@ -19,16 +19,14 @@ Nhãn nguồn:
 - **[HIG]** là Human Interface Guidelines của Apple.
 - **[Suy luận, cần kiểm chứng]** là điều mã hay tài liệu không viết thẳng.
 
-## 1. Sheet cũ của Dấu và năm chỗ vấp
+## 1. Năm chỗ vấp luồng báo lỗi phải gỡ
 
-Trước cửa sổ báo lỗi, "Báo ứng dụng gõ lỗi" là một sheet trên cửa sổ Cài đặt. Nút "Mở trên GitHub" mở trang issue mới điền sẵn theo mẫu `.github/ISSUE_TEMPLATE/typing-problem.yml` rồi đóng sheet. Mục "Lỗi của Dấu trên máy này" gửi tối đa 20 dòng log mới nhất, chưa gộp.
-
-Năm chỗ vấp dưới đây lấy từ lần dùng sheet trên máy thật ngày 11/12/2026: bản Release `af244ac`, máy M1 Pro, macOS 27.2.1, nguồn đầu vào Dấu, Telex đơn giản, sheet mở bằng script Accessibility ngay sau khi dùng TextEdit.
-1. Sheet đóng ngay khi mở GitHub, nên bản nháp mất nếu GitHub lỗi hay đòi đăng nhập.
+Mỗi chỗ vấp dưới đây là một điều kiện mà khung báo lỗi của Dấu phải đáp ứng. Số đo lấy ngày 11/12/2026 trên khung báo lỗi dạng sheet của cửa sổ Cài đặt: bản Release `af244ac`, máy M1 Pro, macOS 27.2.1, nguồn đầu vào Dấu, Telex đơn giản, mở bằng script Accessibility ngay sau khi dùng TextEdit.
+1. Nếu khung đóng ngay khi mở GitHub, bản nháp mất khi GitHub lỗi hay đòi đăng nhập.
 2. GitHub không mở được URL dài: khi chưa đăng nhập, 6.575 ký tự còn mở được, 7.075 ký tự nhận 500; khi đã đăng nhập, 7.884 ký tự còn mở được, 9.084 ký tự nhận 414.
-3. Ô "Ví dụ đã gõ" không ghi được phím thô, vì Dấu đổi phím thành chữ ngay khi gõ vào ô.
-4. Mục log hiện muộn vài giây (chưa có ở giây 2,5, đã có ở giây 7,5) và sheet đổi chiều cao khi mục đó hiện, từ 475 lên 764 pt trong cửa sổ Cài đặt cao 560 pt.
-5. Các dòng log giống hệt nhau chiếm hết hạn mức 20 dòng: nhật ký 7 ngày có 33 dòng, trong đó 28 dòng là cùng sự kiện `event=enable-failed kind=invalidSignature`.
+3. Một ô chữ thường không ghi được phím thô, vì Dấu đổi phím thành chữ ngay khi gõ vào ô.
+4. Nhật ký đọc xong sau vài giây (chưa có ở giây 2,5, đã có ở giây 7,5), nên khung không giữ chỗ cho mục log thì đổi chiều cao khi mục đó hiện.
+5. Các dòng log giống hệt nhau chiếm hết hạn mức 20 dòng nếu không gộp: nhật ký 7 ngày có 33 dòng, trong đó 28 dòng là cùng sự kiện `event=enable-failed kind=invalidSignature`.
 
 ## 2. VS Code: Issue Reporter
 
@@ -173,7 +171,7 @@ EVKey và GoTiengViet không có repo mã mở để đọc, nên tài liệu n�
 
 Mục này ghép mọi mẫu đã xét với chỗ vấp ở mục 1; mẫu Dấu đã chọn nằm ở mục 11. Mẫu nào chạm quyết định đã chốt thì có ghi chú.
 
-1. **Bản nháp mất khi sheet đóng lúc mở GitHub.**
+1. **Bản nháp mất khi khung đóng lúc mở GitHub.**
    - Giữ form mở sau khi mở trình duyệt và thêm nút đóng riêng (VS Code luồng mới, mục 2.2).
    - Giữ bản nháp trong bộ nhớ của app tới khi người dùng tự bỏ (AltTab, mục 5). Dấu không biết khi nào issue đã gửi xong, vì việc gửi diễn ra trên GitHub. [Suy luận, cần kiểm chứng] Vì vậy thời điểm xoá bản nháp phải là lúc người dùng đóng form hay bấm bỏ, không phải lúc gửi thành công.
    - Chuyển form sang một cửa sổ riêng (VS Code, AltTab, Feedback Assistant; HIG mục 7.2 khuyên cửa sổ cho việc kéo dài). Hỏi xác nhận trước khi bỏ bản nháp (HIG Modality, VS Code).
@@ -185,8 +183,8 @@ Mục này ghép mọi mẫu đã xét với chỗ vấp ở mục 1; mẫu Dấ
    - Tách ô theo kiểu mozc: phím đã gõ, chữ mong đợi, chữ thật đã ra (mục 8). Ô "phím đã gõ" vẫn đi qua Dấu khi người dùng gõ vào. Ô đó chỉ giữ phím thô khi Dấu không biến đổi trong ô. `allowedInputSourceLocales` làm được việc đó nhưng đổi nguồn trên thanh menu mỗi lần con trỏ vào ô ([`IMKAPINotes.md`](IMKAPINotes.md) mục "Ô nhập không qua Dấu"), nên ô là ô thường.
    - Gợi ý cách viết như fcitx5 và ibus-bamboo: "gõ abc, thấy xyz".
    - Không dùng log từng phím ở bản Release như Gõ Nhanh (trái D8). Log phím tạm thời kiểu VS Code cũng trái D8 nếu chạy ở bản Release.
-4. **Mục log hiện muộn và sheet đổi chiều cao.**
-   - Hiện ngay một hàng giữ chỗ "Đang đọc…" và khoá nút gửi tới khi đọc xong (VS Code luồng mới, mục 2.3). Hàng giữ chỗ đặt sẵn chỗ cho mục log nên sheet không nhảy. [Suy luận, cần kiểm chứng] Khi không có lỗi nào, sheet vẫn đổi cỡ một lần lúc hàng giữ chỗ biến mất, trừ khi hàng đó đổi thành câu "Không có lỗi".
+4. **Mục log hiện muộn và khung đổi chiều cao.**
+   - Hiện ngay một hàng giữ chỗ "Đang đọc…" và khoá nút gửi tới khi đọc xong (VS Code luồng mới, mục 2.3). Hàng giữ chỗ đặt sẵn chỗ cho mục log nên khung không nhảy. [Suy luận, cần kiểm chứng] Khi không có lỗi nào, khung vẫn đổi cỡ một lần lúc hàng giữ chỗ biến mất, trừ khi hàng đó đổi thành câu "Không có lỗi".
    - Chẩn đoán thu gọn mặc định, người dùng mở ra khi muốn xem (khối "show" của VS Code, thẻ `<details>`). Dấu không theo mẫu này: danh sách log mở sẵn (`UI.md` mục "Báo ứng dụng gõ lỗi").
 5. **Dòng log lặp chiếm hết 20 dòng.**
    - Không app nào đã đọc gộp dòng lặp. Mẫu gần nhất là cách iTerm2 giới hạn theo cả ký tự và hàng (mục 6).
@@ -198,14 +196,14 @@ Mục này ghép mọi mẫu đã xét với chỗ vấp ở mục 1; mẫu Dấ
 
 ## 11. Mẫu Dấu đã chọn
 
-Dấu chuyển báo lỗi từ sheet sang một cửa sổ riêng theo mẫu VS Code, cộng ba ô ví dụ của Mozc, nút chép của iTerm2 và liên kết tìm issue của Zed. Hành vi và các artboard ghi ở [`UI.md`](../UI.md) mục "Báo ứng dụng gõ lỗi". Bảng dưới ghép từng chỗ vấp ở mục 1 với cách Dấu gỡ nó.
+Dấu báo lỗi trong một cửa sổ riêng theo mẫu VS Code, cộng ba ô ví dụ của Mozc, nút chép của iTerm2 và liên kết tìm issue của Zed. Hành vi và các artboard ghi ở [`UI.md`](../UI.md) mục "Báo ứng dụng gõ lỗi". Bảng dưới ghép từng chỗ vấp ở mục 1 với cách Dấu gỡ nó.
 
 | Chỗ vấp (mục 1) | Cách Dấu gỡ | Mẫu |
 |---|---|---|
 | 1. Bản nháp mất khi mở GitHub | Cửa sổ riêng ở lại sau khi mở GitHub, bản nháp thuộc về app, hỏi trước khi bỏ | VS Code, HIG Modality |
 | 2. URL dài làm GitHub trả 500 hay 414 | Ngưỡng dưới 6.575 ký tự; quá ngưỡng thì sao chép nhật ký vào clipboard và mở URL không có nhật ký; vẫn quá ngưỡng thì sao chép cả báo lỗi và mở issue trống | VS Code |
 | 3. Ô ví dụ không ghi được phím thô | Ba ô Phím đã gõ, Chữ hiện ra, Chữ đúng | Mozc |
-| 4. Mục log hiện muộn, sheet đổi chiều cao | Mục lỗi luôn hiện, giữ chỗ "Đang đọc…", hạn chờ và "Đọc lại" | VS Code |
+| 4. Mục log hiện muộn, khung đổi chiều cao | Mục lỗi luôn hiện, giữ chỗ "Đang đọc…", hạn chờ và "Đọc lại" | VS Code |
 | 5. Dòng lặp chiếm hết 20 dòng | Gộp dòng cùng nguồn và nội dung thành một dòng "×N", giới hạn tính sau khi gộp | Dấu tự nghĩ ra |
 
 ## 12. Chưa đọc

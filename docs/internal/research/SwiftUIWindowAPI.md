@@ -1,8 +1,8 @@
 # Cửa sổ của app chủ: API Apple cho sidebar, thanh công cụ, tiêu đề và giới hạn cỡ
 
-Cửa sổ Cài đặt của app chủ dựng theo System Settings (D9 (Giao diện)). File này ghi API Apple nào làm việc gì cho sidebar, thanh công cụ, tiêu đề và Lùi/Tiến (cụm này đã bỏ 13/11/2026), có nguồn và vì sao Dấu dựng cửa sổ như hiện nay. Mã: `SettingsWindow` (`Apps/Dau/Sources/SettingsWindow.swift`). Mục 6 ghi cách giữ giới hạn cỡ của một cửa sổ AppKit có nội dung SwiftUI, như cửa sổ Báo lỗi (`ReportWindowController.makeWindow`, `Apps/Dau/Sources/ReportWindow.swift`). Số đo giao diện ở [`docs/internal/research/SystemSettingsReference.md`](SystemSettingsReference.md). Người góp mã đọc khi đổi bố cục cửa sổ Cài đặt hay cỡ của một cửa sổ có `NSHostingController`.
+Cửa sổ Cài đặt của app chủ dựng theo System Settings (D9 (Giao diện)). File này ghi API Apple nào làm việc gì cho sidebar, thanh công cụ, tiêu đề và Lùi/Tiến (cửa sổ không có cụm này, D9), có nguồn và vì sao Dấu dựng cửa sổ như hiện nay. Mã: `SettingsWindow` (`Apps/Dau/Sources/SettingsWindow.swift`). Mục 6 ghi cách giữ giới hạn cỡ của một cửa sổ AppKit có nội dung SwiftUI, như cửa sổ Báo lỗi (`ReportWindowController.makeWindow`, `Apps/Dau/Sources/ReportWindow.swift`). Số đo giao diện ở [`docs/internal/research/SystemSettingsReference.md`](SystemSettingsReference.md). Người góp mã đọc khi đổi bố cục cửa sổ Cài đặt hay cỡ của một cửa sổ có `NSHostingController`.
 
-## Hiện trạng (11/12/2026)
+## Hiện trạng (20/12/2026)
 
 - **Cửa sổ có `NSHostingController` lấy giới hạn cỡ từ nội dung SwiftUI** (mục 6). Khi `NSHostingController` là `contentViewController` của cửa sổ, nó tự cập nhật `contentMinSize` và `contentMaxSize` của cửa sổ, nên giá trị đặt thẳng trên cửa sổ không giữ được. Cửa sổ Báo lỗi đặt giới hạn trong `.frame` của view gốc và dùng `sizingOptions = [.minSize, .maxSize]`. Trên bản Release `66a34e2`, một máy M3 Max, cửa sổ giữ rộng 640 pt khi kéo cạnh phải, cạnh dưới, góc, khi phóng to và với ba lệnh tiling đã thử; kéo cạnh trái chưa kết luận, màn hình 13 inch và các chế độ tiling khác chưa kiểm.
 - **Sidebar cố định bằng split view của chính app** (mục 1): scene SwiftUI chứa `NSSplitViewController` do app tạo (`SettingsSplitViewController`), mục sidebar không thu được, độ dày tối thiểu bằng tối đa. Sidebar và trang vẫn là view SwiftUI trong `NSHostingController`. Không với vào view nào SwiftUI dựng.
@@ -10,7 +10,7 @@ Cửa sổ Cài đặt của app chủ dựng theo System Settings (D9 (Giao di�
 - **Tiêu đề trang là `navigationTitle` của hệ thống**, ở mép trái thanh công cụ, như System Settings; macOS không có placement nào để thay tiêu đề bằng view tự vẽ (mục 3).
 - **Trang không có mục nào trên thanh giữ thanh bằng `ToolbarSpacer(.flexible)`** (macOS 26+, nhánh không có ô tìm của `PageSearch`). Không có mục nào thì SwiftUI bỏ thanh công cụ, cửa sổ đổi dáng khi chuyển trang. Apple không có API đặt chiều cao thanh hay giữ thanh khi không còn mục; `toolbar(.visible, for: .windowToolbar)` và `.unified(showsTitle: true)` đo không có tác dụng (mục 3, "Chiều cao thanh công cụ"). macOS 14–25 không có `ToolbarSpacer`: thanh có lẽ co lại ở các trang đó (chưa kiểm; D9, hệ quả đã chấp nhận).
 - **Ô tìm sidebar là `NSSearchField` cỡ lớn**, vì `searchable(placement: .sidebar)` cần sidebar của `NavigationSplitView` (mục 4).
-- **Cụm Lùi/Tiến đã bỏ ngày 13/11/2026** (D9: bốn trang không cần). Khi còn, cụm là `ControlGroup` kiểu `.navigation` ở `ToolbarItemPlacement.navigation`, lịch sử do app tự giữ (SwiftUI không có), kèm lệnh trong menu View, và tiêu đề trang nằm sau cụm. Kết quả nghiên cứu giữ để tham khảo (mục 3, 5).
+- **Cửa sổ không có cụm Lùi/Tiến** (D9: bốn trang không cần). Nếu cần, cụm là `ControlGroup` kiểu `.navigation` ở `ToolbarItemPlacement.navigation`, lịch sử do app tự giữ (SwiftUI không có), kèm lệnh trong menu View, và tiêu đề trang nằm sau cụm (mục 3, 5).
 - Phiên bản macOS ghi trong file là phiên bản Apple ghi trên trang tài liệu. D1 (Nền tảng) đặt tối thiểu macOS 14, nên API cần macOS 15 trở lên phải có `if #available`.
 
 Nhãn nguồn: **[Tài liệu]** trang tài liệu API của Apple; **[HIG]** Human Interface Guidelines; **[WWDC]** bản ghi lời phiên WWDC; **[SDK]** đọc từ `SwiftUI.swiftinterface` và header AppKit (macOS SDK 27.2), chỉ chứng minh API có hay không và comment trong header; **[Đo trên app thử]** app thử ném đi với ID riêng (mục 1: `build/probe-fixed-sidebar/`; mục 6: ngoài repo), không phải Dấu; **[Đo của Dấu]** đo trên Dấu, kèm bản, máy và số lượt; **[Suy luận, cần kiểm chứng]** Apple không viết thẳng và chưa đo; **[Chưa kiểm]** chưa đo, chưa tra, không rút kết luận.
@@ -44,9 +44,9 @@ API AppKit dùng:
 - [Tài liệu] `init(columnVisibility:sidebar:detail:)`: "enables **programmatic control** of the sidebar's visibility"; `NavigationSplitViewVisibility`: "Some platforms don't respect every option". Không câu nào nói binding chặn người dùng thu gọn. https://developer.apple.com/documentation/swiftui/navigationsplitviewvisibility
 - [Tài liệu] `navigationSplitViewStyle` (`.balanced`, `.prominentDetail`) chỉ đổi cách cột chi tiết co giãn khi sidebar ẩn/hiện. https://developer.apple.com/documentation/swiftui/navigationsplitviewstyle
 - [SDK] Không có API nào khác để khoá sidebar.
-- [Đo của Dấu] Bản dùng `NavigationSplitView` (trước 06/11/2026): đường chia vẫn kéo được dù độ rộng cố định, kéo có thể thu gọn sidebar mà không có cách mở lại.
+- [Đo của Dấu] Cửa sổ Cài đặt dựng bằng `NavigationSplitView` có đường chia vẫn kéo được dù độ rộng cố định, và kéo có thể thu gọn sidebar mà không có cách mở lại.
 - [HIG] Sidebars và Split views khuyên cân nhắc cho ẩn sidebar. Nếu cho ẩn thì "Provide multiple ways to reveal hidden panes". System Settings không cho thu gọn sidebar (số đo ở `SystemSettingsReference.md`), nên Dấu theo System Settings và không cần lệnh mở lại. https://developer.apple.com/design/human-interface-guidelines/sidebars, https://developer.apple.com/design/human-interface-guidelines/split-views
-- Khoá sidebar của `NavigationSplitView` bằng cách tìm `NSSplitView` mà nó dựng thì dựa trên cấu trúc bên trong SwiftUI không công bố; D9 đã loại cách này. Chặn thu gọn bằng `columnVisibility` không có tài liệu ủng hộ; hướng này đã bỏ, không đo.
+- Khoá sidebar của `NavigationSplitView` bằng cách tìm `NSSplitView` mà nó dựng thì dựa trên cấu trúc bên trong SwiftUI không công bố; D9 đã loại cách này. Chặn thu gọn bằng `columnVisibility` không có tài liệu ủng hộ; hướng này bị loại, không đo.
 - [WWDC] Apple nói System Settings dựng bằng SwiftUI, "built using the navigation split view and stacks" (WWDC22 "What's new in SwiftUI"), nhưng không nói sidebar của nó cố định bằng cách nào. https://developer.apple.com/videos/play/wwdc2022/10052/
 
 ## 3. Thanh công cụ, tiêu đề, Lùi/Tiến
@@ -58,7 +58,7 @@ Câu hỏi: không có cụm Lùi/Tiến (D9), làm sao để trang không có m
 Trả lời: trên macOS 26 trở lên, `ToolbarSpacer(.flexible)` ở trang không có mục giữ thanh (ứng viên 2 trong bảng dưới); API có thiết kế cho việc hiện thanh (`toolbar(.visible, for: .windowToolbar)`) đo không có tác dụng. macOS 14–25 không có cách nào đã đo.
 
 Khi trang không có mục nào trên thanh (đo):
-- [Đo của Dấu] 13/11/2026, macOS 27.2, máy M1: ba trang đó không còn thanh công cụ (ax-check "toolbar: missing"), nút đóng ở 8,8 thay vì 18,18, tiêu đề thành chữ tiêu đề cửa sổ nhỏ (tâm y 15,3 thay vì 26); trang Ứng dụng ("+" và ô tìm) giữ thanh đầy đủ, nên cửa sổ đổi dáng khi chuyển trang; khung cửa sổ không đổi (740×560 trước và sau khi chuyển), nên tiêu chí "đổi trang không đổi khung" dưới đây không phân biệt các ứng viên. Số đo cũ trên app thử `NavigationSplitView` cùng kết quả (`SystemSettingsReference.md`, mục "Hành vi SwiftUI khác hệ thống", ý "Nút sidebar").
+- [Đo của Dấu] 13/11/2026, macOS 27.2, máy M1: ba trang đó không có thanh công cụ (ax-check "toolbar: missing"), nút đóng ở 8,8 thay vì 18,18, tiêu đề thành chữ tiêu đề cửa sổ nhỏ (tâm y 15,3 thay vì 26); trang Ứng dụng ("+" và ô tìm) giữ thanh đầy đủ, nên cửa sổ đổi dáng khi chuyển trang; khung cửa sổ không đổi (740×560 trước và sau khi chuyển), nên tiêu chí "đổi trang không đổi khung" dưới đây không phân biệt các ứng viên. Số đo trên app thử `NavigationSplitView` cùng kết quả (`SystemSettingsReference.md`, mục "Hành vi SwiftUI khác hệ thống", ý "Nút sidebar").
 
 Kết luận từ tài liệu (13/11/2026):
 - **Thanh cao với tiêu đề cùng hàng là của cửa sổ có thanh công cụ.** Apple tả hai loại cửa sổ: có thanh công cụ và chỉ có thanh tiêu đề.
@@ -66,7 +66,7 @@ Kết luận từ tài liệu (13/11/2026):
   - [WWDC] WWDC25 "Build an AppKit app with the new design": "Windows with toolbars now use a larger radius … Titlebar-only windows retain a smaller corner radius, wrapping compactly around the window controls." https://developer.apple.com/videos/play/wwdc2025/310/
 - **Không có API đặt chiều cao thanh hay giữ thanh khi không còn mục.** Tra `SwiftUI.swiftinterface`, header AppKit, tài liệu, HIG và các phiên WWDC dẫn trong mục này: không có. SwiftUI dựng thanh từ các mục: `toolbar(content:)` "Populates the toolbar or navigation bar with the specified items"; Apple không ghi SwiftUI làm gì khi không còn mục nào. https://developer.apple.com/documentation/swiftui/view/toolbar(content:)
 - **API duy nhất nói về chuyện cả thanh có hiện hay không là `toolbar(_:for:)` với `.windowToolbar`**. Giá trị `.visible` chỉ là gợi ý (ứng viên 1 dưới đây).
-- **Không có mục thật, hữu ích nào cho mọi trang** (mục "Mục thật cho mọi trang" dưới đây). Mục thật duy nhất System Settings dùng là cụm Lùi/Tiến, D9 đã bỏ.
+- **Không có mục thật, hữu ích nào cho mọi trang** (mục "Mục thật cho mọi trang" dưới đây). Mục thật duy nhất System Settings dùng là cụm Lùi/Tiến, mà D9 không dùng.
 
 Các ứng viên đã xét. "Đạt" nghĩa là ba trang ra như trang Ứng dụng: có thanh, nút đóng 18,18, tâm y tiêu đề 26, đổi trang không đổi khung.
 
@@ -113,8 +113,8 @@ Chỗ đặt nút:
 
 Lùi/Tiến:
 - [SDK] SwiftUI không có API lịch sử Lùi/Tiến cho split view; `NavigationStack` chỉ có Lùi, xoá khỏi ngăn xếp là mất. https://developer.apple.com/documentation/swiftui/navigationstack
-- Apple không ghi System Settings làm Lùi/Tiến thế nào. Dấu từng tự giữ lịch sử (`SectionHistory`, đã bỏ cùng cụm Lùi/Tiến 13/11/2026).
-- [Đo của Dấu] Khi cụm còn: có cụm ở `.navigation` thì thanh và tiêu đề đúng chuẩn System Settings. Gắn `.toolbar` của cụm lên trang trong cột chi tiết thì đổi trang làm mục dựng lại. AXPress trên Lùi/Tiến trả lỗi -25205 dù vẫn chạy (System Settings trả 0); Dấu khi đó gắn cụm quanh trang, không đổi theo trang. Mục gắn theo trang (như ứng viên 2 ở "Chiều cao thanh công cụ") cũng dựng lại khi đổi trang.
+- Apple không ghi System Settings làm Lùi/Tiến thế nào.
+- [Đo của Dấu] Có cụm ở `.navigation` thì thanh và tiêu đề đúng chuẩn System Settings. Gắn `.toolbar` của cụm lên trang trong cột chi tiết thì đổi trang làm mục dựng lại, nên cụm phải gắn quanh trang. AXPress trên Lùi/Tiến trả lỗi -25205 dù vẫn chạy (System Settings trả 0). Mục gắn theo trang (như ứng viên 2 ở "Chiều cao thanh công cụ") cũng dựng lại khi đổi trang.
 
 Kiểu cửa sổ (tham khảo):
 - [Tài liệu] `ToolbarDefaultItemKind.title` (macOS 15+) với `toolbar(removing:)` ẩn tiêu đề mà cửa sổ vẫn giữ tên ("it will be used by accessibility", WWDC24 "Tailor macOS windows with SwiftUI"). Không cần khi dùng tiêu đề hệ thống. https://developer.apple.com/documentation/swiftui/toolbardefaultitemkind/title, https://developer.apple.com/videos/play/wwdc2024/10148/
@@ -135,7 +135,7 @@ Kiểu cửa sổ (tham khảo):
 - [Tài liệu] `SidebarCommands`: "These commands are optional and can be explicitly requested". https://developer.apple.com/documentation/swiftui/sidebarcommands
 - [Tài liệu] `CommandGroup(replacing:)` thay toàn bộ nhóm, nên thay nhóm `.sidebar` sẽ bỏ cả mục toàn màn hình. https://developer.apple.com/documentation/swiftui/commandgroup/init(replacing:addition:)
 - [HIG] Menu View: "Show/Hide Sidebar — In a window that includes a sidebar, toggles the sidebar's visibility." https://developer.apple.com/design/human-interface-guidelines/the-menu-bar
-- Dấu không dùng `SidebarCommands` và không thay nhóm `.sidebar`. Menu View còn mục toàn màn hình, không có Show/Hide Sidebar; `SettingsSplitViewController` giữ `toggleSidebar(_:)` luôn tắt. Kiểm bằng `swift test` ("Settings window shell", [`docs/internal/UIChecks.md`](../UIChecks.md)); chưa đọc riêng menu View trên cửa sổ thật. Khi còn cụm Lùi/Tiến (tới 13/11/2026), `SettingsHistoryCommands` thêm Lùi ⌘[ và Tiến ⌘] **trước** nhóm `.sidebar` bằng `CommandGroup(before:)`.
+- Dấu không dùng `SidebarCommands` và không thay nhóm `.sidebar`. Menu View còn mục toàn màn hình, không có Show/Hide Sidebar; `SettingsSplitViewController` giữ `toggleSidebar(_:)` luôn tắt. Kiểm bằng `swift test` ("Settings window shell", [`docs/internal/UIChecks.md`](../UIChecks.md)); chưa đọc riêng menu View trên cửa sổ thật. Lệnh Lùi ⌘[ và Tiến ⌘], nếu có, đặt **trước** nhóm `.sidebar` bằng `CommandGroup(before:)` để giữ nhóm đó.
 
 ## 6. Giới hạn cỡ khi nội dung là `NSHostingController`
 
@@ -152,7 +152,7 @@ Cửa sổ Báo lỗi là `NSWindow` do app tạo, với nội dung là `NSHosti
 ### Nguyên nhân nội dung bị cắt
 
 Tài liệu không nói `contentMinSize` và `contentMaxSize` của cửa sổ ra sao khi `sizingOptions = []`. Số đo cho thấy hosting controller ghi đè giá trị đặt trên cửa sổ:
-- [Đo của Dấu] Trên mã đặt hai giá trị này thẳng trên cửa sổ cùng `sizingOptions = []`, `ReportWindowSizeTests` thấy chúng khác 640 pt sau khi view bố cục xong. Kéo cạnh phải bằng chuột làm cửa sổ hẹp còn 486 pt, nội dung bị cắt, và nút phóng to cho cửa sổ rộng bằng màn hình (bản Release `6a8f80d`, máy M3 Max, macOS 27.2.1, 11/12/2026, chuột thật, 3/3 lượt mỗi ô).
+- [Đo của Dấu] Khi đặt hai giá trị này thẳng trên cửa sổ cùng `sizingOptions = []`, `ReportWindowSizeTests` thấy chúng khác 640 pt sau khi view bố cục xong. Kéo cạnh phải bằng chuột làm cửa sổ hẹp còn 486 pt, nội dung bị cắt, và nút phóng to cho cửa sổ rộng bằng màn hình (bản Release `6a8f80d`, máy M3 Max, macOS 27.2.1, 11/12/2026, chuột thật, 3/3 lượt mỗi ô).
 - [Đo trên app thử] App thử ném đi ngoài repo đọc được 0 × 0 và ∞ × ∞ sau một vòng run loop, kể cả khi đặt lại sau khi cửa sổ hiện. Cửa sổ có `NSView` thường giữ giá trị đã đặt.
 
 ### Cách Dấu làm
@@ -165,7 +165,7 @@ View gốc mang giới hạn trong `.frame(minWidth:maxWidth:minHeight:maxHeight
 
 | Ô | Khung sau thao tác (pt) | Lượt | Kết luận |
 |---|---|---|---|
-| Kéo cạnh phải vào trong 200 pt | 640 × 600 | 3/3 | Giữ rộng. Cùng cách nắm cạnh phải trên mã cũ làm cửa sổ hẹp còn 486, nên cách nắm có đối chứng |
+| Kéo cạnh phải vào trong 200 pt | 640 × 600 | 3/3 | Giữ rộng. Cùng cách nắm cạnh phải trên bản `6a8f80d` (giới hạn đặt thẳng trên cửa sổ) làm cửa sổ hẹp còn 486, nên cách nắm có đối chứng |
 | Kéo cạnh dưới lên 400 pt | 640 × 452 (nội dung 420) | 3/3 | Giữ rộng, dừng ở chiều cao tối thiểu |
 | Kéo góc dưới phải chéo vào (−200, −100) | 640 × 503, nội dung cuộn | 3/3 | Giữ rộng, chiều cao giảm |
 | Kéo cạnh trái vào trong 200 pt, rồi ra ngoài 200 pt | 640 × 600 cả hai hướng | 3 lượt mỗi hướng | Chưa kết luận: khung không đổi theo cả hai hướng, chưa có đối chứng cho thấy chuột nắm trúng cạnh trái |
@@ -185,10 +185,10 @@ Các số trên đúng cho một máy, hai màn hình và ba lệnh tiling đã 
 ### Chưa biết
 
 - **Lần phóng to không đổi cỡ.** Lượt 3 của ô "Phóng to" giữ khung 640 × 600. Sáu lần phóng to sau đó (ba cặp trên màn hình 2560 × 1440, ba cặp trên màn hình Retina) đều đổi cỡ. Chưa tái hiện sau 6 lượt; với tần suất 1/3 đã thấy, cần khoảng 9 lượt sạch mới nói được là đã hết, nên chưa kết luận. [Suy luận, cần kiểm chứng] Hai giả thuyết chưa loại: cú bấm không trúng nút; hoặc `zoom(_:)` không có trạng thái người dùng để đảo về, nên giữ nguyên khung như tài liệu tả.
-- **Kéo cạnh trái:** chưa kết luận (bảng trên). Đối chứng cần có: cùng thao tác trên mã cũ, khi cửa sổ không còn giới hạn.
+- **Kéo cạnh trái:** chưa kết luận (bảng trên). Đối chứng cần có: cùng thao tác trên bản `6a8f80d`, khi cửa sổ không giữ được giới hạn.
 - [Chưa kiểm] Màn hình 13 inch và các màn hình khác hai màn hình trên; macOS khác 27.2.1; các lệnh tiling khác (Bên phải, Trên cùng, Dưới cùng, các góc còn lại, các mục Sắp xếp, Xếp cạnh nhau toàn màn hình) và kéo cửa sổ vào mép màn hình.
 - [Chưa kiểm] Bỏ `.intrinsicContentSize` khỏi `sizingOptions` có ảnh hưởng gì khác ngoài cỡ lúc mở cửa sổ.
-- [Đo của Dấu] Trên mã cũ, đổi cỡ bằng Accessibility vẫn bị giữ ở 640 pt, dù kéo bằng chuột thì không. Chưa rõ vì sao.
+- [Đo của Dấu] Trên bản `6a8f80d`, đổi cỡ bằng Accessibility vẫn bị giữ ở 640 pt, dù kéo bằng chuột thì không. Chưa rõ vì sao.
 
 ## Nguồn Apple đã tra
 
@@ -198,14 +198,8 @@ Chỉ nguồn chính thức: tài liệu developer.apple.com (đọc qua dạng 
 - [Tài liệu] `NSTrackingSeparatorToolbarItem` (macOS 11+): vạch ngăn thanh công cụ đi theo đường chia split view. https://developer.apple.com/documentation/appkit/nstrackingseparatortoolbaritem
 - [Tài liệu] `NSWindow.toolbarStyle`, `NSWindow.titleVisibility`. https://developer.apple.com/documentation/appkit/nswindow/toolbarstyle-swift.property, https://developer.apple.com/documentation/appkit/nswindow/titlevisibility-swift.property
 
-## Phụ lục: cách vá đã gỡ và API thay thế
+## Cách vá bị loại
 
-Bản cửa sổ trước 05–06/11/2026 có các cách vá dưới đây; tất cả đã gỡ.
-
-| Cách vá đã gỡ | Vì sao từng có | Thay bằng |
-|---|---|---|
-| `PageTitle`: tiêu đề 15 đậm tự vẽ, đặt ở `ToolbarItem(.navigation)` | thanh không còn mục nào thì tiêu đề hệ thống co lại | `navigationTitle` + cụm Lùi/Tiến ở `.navigation` (05/11) |
-| `HiddenWindowTitle`: đặt `NSWindow.titleVisibility = .hidden` qua `NSViewRepresentable` | không cho tiêu đề hệ thống hiện cùng `PageTitle` | không cần khi dùng tiêu đề hệ thống (05/11) |
-| `RemoveToolbarTitle`: `toolbar(removing: .title)` từ macOS 15 | không cho tiêu đề vẽ hai lần | không cần (05/11) |
-| `FixedSidebar`: tìm `NSSplitView` mà `NavigationSplitView` dựng, đặt `canCollapse = false`, phủ view chặn chuột lên đường chia, xoá khoá autosave | sidebar kéo thu được mà không mở lại được | `NSSplitViewController` của chính app (06/11, mục 1) |
-| `CommandGroup(replacing: .sidebar) {}` | bỏ Show/Hide Sidebar | không dùng `SidebarCommands` (mục 5) |
+- Tiêu đề 15 đậm tự vẽ ở `ToolbarItem(.navigation)` (`PageTitle`), cùng hai cách giấu tiêu đề hệ thống đi kèm (`NSWindow.titleVisibility = .hidden`, `toolbar(removing: .title)`): D9 cấm tự vẽ tiêu đề, và `navigationTitle` cho tiêu đề hệ thống (mục 3).
+- Khoá sidebar của `NavigationSplitView` bằng cách tìm `NSSplitView` nó dựng, đặt `canCollapse = false` và phủ view chặn chuột lên đường chia: dựa trên cấu trúc bên trong SwiftUI không công bố (mục 2); `NSSplitViewController` của app làm việc này bằng API công khai (mục 1).
+- `CommandGroup(replacing: .sidebar) {}` để bỏ Show/Hide Sidebar: bỏ luôn mục toàn màn hình; không dùng `SidebarCommands` là đủ (mục 5).
