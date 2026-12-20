@@ -149,6 +149,7 @@ Mọi script và tác dụng phụ ở [`scripts/README.md`](scripts/README.md);
 - `brew install xcodegen && xcodegen generate` — sinh `Dau.xcodeproj`.
 - `scripts/dev/doctor.sh` — máy thiếu gì để build, test, chạy Dấu, kèm lệnh sửa; không đổi gì trên hệ thống.
 - `scripts/dev/dau-version.sh` — bộ gõ đã cài và đang chạy có phải bản mới nhất của `main` không; cho đủ dữ kiện cần ghi trước khi đổi bản cài.
+- `scripts/release/readiness.sh` — beta tiếp theo đã tag được chưa: chạy một lượt các bước kiểm của đường beta không cần build và báo bước nào chưa đạt kèm cách sửa.
 - `scripts/dev/install-app.sh` — script cài duy nhất (D37 (Cài bộ gõ)). Bản Release build trong worktree `.claude/worktrees/release` từ một commit: không tham số là HEAD, `--main` là `origin/main` (bản dùng hằng ngày), `--ref <commit>` là commit khác. `--debug` cài bản Debug của cây làm việc; `--no-build` cài lại bản đã build.
 - `swift test --package-path Packages/DauEngine` — test engine; `Packages/DauInputMethodCore` cho logic của bộ gõ, `Apps/Dau/Tests` cho app chủ.
 - `scripts/check-l10n/check.sh` — kiểm String Catalog (D41).
