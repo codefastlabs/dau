@@ -326,19 +326,28 @@ else
       "Cài Node $want_node.x (nvm hoặc fnm)" "Cài Node $want_node.x (ví dụ bằng nvm hoặc fnm)."
   fi
   # Inside site/: pnpm switches to the version "packageManager" pins, so that is the one builds use.
+  # Outside it runs the installed pnpm, which Homebrew keeps current; Dependabot never bumps the pin.
   pnpm_v=$(cd $root/site && pnpm --version 2>/dev/null)
+  pnpm_installed=$(cd / && pnpm --version 2>/dev/null)
+  autoload -Uz is-at-least
   if [[ -z $want_pnpm ]]; then
     warn "site/package.json không ghim pnpm" \
       "site/package.json không ghi packageManager dạng pnpm@X.Y.Z: không biết cần pnpm nào." \
       "Thêm packageManager vào site/package.json"
+  elif [[ -n $pnpm_installed && $pnpm_installed != $want_pnpm ]] && is-at-least $want_pnpm $pnpm_installed; then
+    warn "pnpm ghim $want_pnpm, máy có $pnpm_installed" \
+      "pnpm: site/package.json ghim $want_pnpm, cũ hơn pnpm $pnpm_installed đã cài. Dependabot không nâng packageManager." \
+      "cd ${root/#$HOME/~}/site && pnpm self-update" \
+      "Lệnh này nâng packageManager và pnpm-lock.yaml của site/ lên pnpm mới nhất; commit hai file đó."
   elif [[ $pnpm_v == $want_pnpm ]]; then
     ok "pnpm $pnpm_v" "pnpm: $pnpm_v (site/package.json: packageManager)"
   elif [[ -n $pnpm_v ]]; then
-    warn "pnpm $pnpm_v, cần $want_pnpm" "pnpm: $pnpm_v, khác bản $want_pnpm mà site/package.json ghim." \
-      "npm install -g pnpm@$want_pnpm"
+    warn "pnpm $pnpm_v, cần $want_pnpm" \
+      "pnpm: $pnpm_v chạy trong site/, khác bản $want_pnpm mà site/package.json ghim: pnpm đã cài quá cũ để tự chuyển bản." \
+      "brew upgrade pnpm"
   else
     warn "chưa có pnpm" "Chưa có pnpm: không build được site/ (chỉ cần khi sửa trang web)." \
-      "npm install -g pnpm@$want_pnpm"
+      "brew install pnpm"
   fi
 fi
 
