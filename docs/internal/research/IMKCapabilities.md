@@ -51,7 +51,7 @@ Cột "Giúp gì" ghi việc mở mà API có thể chạm tới; "—" là khô
 | `handle(_:client:)` | Nhận mọi keyDown và chuột dạng `NSEvent`; trả có nếu đã xử lý. Là một trong ba cách nhận phím, bộ gõ chọn một [Apple] | có | — | cách nhận phím hiện tại |
 | `inputText(_:key:modifiers:client:)`, `inputText(_:client:)` | Hai cách nhận phím khác: ký tự kèm mã phím, hoặc chuỗi khi phím không ánh xạ ra lệnh [Apple] | không | — | — |
 | `didCommand(by:client:)` | Gọi khi hệ thống ánh xạ phím ra một lệnh (`insertNewline:`, `deleteBackward:`…); trả không để phím tới app. Chỉ thuộc cách nhận phím theo ánh xạ phím [Apple] | không | Chromium vẫn gửi phím gốc cho trang sau lời gọi của bộ gõ, bất kể bộ gõ nhận phím theo cách nào (`keyEvent:` trong `render_widget_host_view_cocoa.mm`) [Chromium] | — (mục 4.2) |
-| `recognizedEvents(_:)` | Mặc định chỉ keyDown. Khi chỉ nhận keyDown, IMK tự gửi `commitComposition` lúc người dùng bấm chuột ngoài vùng đang soạn [Apple] | có, thêm chuột | — | — |
+| `recognizedEvents(_:)` | Mặc định chỉ keyDown. Khi chỉ nhận keyDown, IMK tự gửi `commitComposition` lúc người dùng bấm chuột ngoài vùng đang soạn [Apple] | có, thêm chuột và `flagsChanged` (D11, ý "Sau phím tắt") | — | — |
 | `activateServer(_:)`, `deactivateServer(_:)` | "Kích hoạt", "thôi kích hoạt" bộ gõ; header không nói khi nào hệ thống gọi [Apple] | có | — | app không gửi `activateServer` sau khi cài lại bộ gõ, mục 4.5 |
 | `init(server:delegate:client:)` | IMKServer tạo một controller cho mỗi phiên nhập của client; client lưu trong controller [Apple] | không ghi đè | — | mục 4.5 |
 | `client()` | Trả client của controller, luôn theo `IMKTextInput` [Apple] | có (`apply`) | — | mục 4.5 |

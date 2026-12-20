@@ -44,6 +44,16 @@ struct LateSession {
         if leftToApp(route, last) { applyKey(route) }
     }
 
+    /// ⌘ goes up with no key reaching the input method (`InPlaceComposer.unseenShortcut`);
+    /// the app answers from `late` when given.
+    mutating func commandUp(answeredFrom late: String? = nil) {
+        now += interval
+        let before = late.map { Array($0.utf16) } ?? Array(text[..<caret])
+        client.answer = (before.count, String(decoding: before, as: UTF16.self))
+        last = composer.unseenShortcut(time: now, engine: &engine, client: client)
+        kinds.append(last.kind)
+    }
+
     /// The app changes its text without the input method (autocorrect, smart dashes, ⌘A
     /// then typing), or a click IMK does not report moves the caret.
     mutating func appEdit(_ newText: String, caret newCaret: Int? = nil) {

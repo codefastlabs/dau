@@ -52,6 +52,7 @@ final class DauInputController: IMKInputController {
     private var settingsReload = ChangeCoalescer()
     /// The selected input source seen last (`InputSourceChange`), nil if unknown.
     private var lastSourceID: String?
+    private var unseenShortcut = UnseenShortcut()
 
     // MARK: - Keys
 
@@ -62,14 +63,18 @@ final class DauInputController: IMKInputController {
 
     override func recognizedEvents(_ sender: Any!) -> Int {
         // Mouse downs reach `handle` so a click resets the word (D4, D11). The click itself
-        // always goes to the app (handle returns false).
-        let mask: NSEvent.EventTypeMask = [.keyDown, .leftMouseDown, .rightMouseDown, .otherMouseDown]
+        // always goes to the app (handle returns false). Modifier changes show a ⌘ shortcut
+        // the app ran without sending the key here (`UnseenShortcut`).
+        let mask: NSEvent.EventTypeMask = [.keyDown, .flagsChanged, .leftMouseDown, .rightMouseDown, .otherMouseDown]
         return Int(truncatingIfNeeded: mask.rawValue)
     }
 
     override func handle(_ event: NSEvent!, client sender: Any!) -> Bool {
         var keySeq: UInt64?
         guard let consumed = reentry.key({ handleOutsideReentry(event, client: sender, keySeq: &keySeq) }) else {
+            // A modifier change is not a key: the word goes on (`UnseenShortcut` misses at
+            // most one ⌘ going up).
+            if event?.type == .flagsChanged { return false }
             // D18: a key sent from inside a client call while the engine is borrowed goes to
             // the app untouched, and the word ends once the running body is done.
             reentry.run { [weak self] in _ = self?.resetComposition(client: sender) }
@@ -91,8 +96,14 @@ final class DauInputController: IMKInputController {
         guard let event else { return false }
         switch event.type {
         case .keyDown:
-            break
+            unseenShortcut.noteEvent()
+        case .flagsChanged:
+            // D11 "Sau phím tắt", in-place mode only: in underline mode the word is marked
+            // text the app holds (D13), with no caret to check. The modifier change always
+            // goes to the app.
+            guard unseenShortcut.modifiersChanged(event.modifierFlags), !underline else { return false }
         case .leftMouseDown, .rightMouseDown, .otherMouseDown:
+            unseenShortcut.noteEvent()
             // Underline mode: commit the word where it is shown before the click moves
             // the cursor (D4: reset, no restore).
             let committed = resetComposition(client: sender)
@@ -110,11 +121,18 @@ final class DauInputController: IMKInputController {
         if activation.keyNeedsActivation { activate(sender, cause: .firstKey) }
         noteClient(sender)
 
+        let timed = TimedClient(client)
+        if event.type == .flagsChanged {
+            let outcome = inPlace.unseenShortcut(time: event.timestamp, engine: &engine, client: timed)
+            var result = KeyResult(consumed: false, kind: outcome.kind)
+            result.calls = timed.calls
+            keySeq = record(result, start: start, eventTime: event.timestamp)
+            return false
+        }
         // `characters` throws for non-key events; the type was checked above (D18).
         let route = KeyRouter.route(keyCode: event.keyCode,
                                     modifiers: event.modifierFlags,
                                     characters: event.characters)
-        let timed = TimedClient(client)
         var result: KeyResult
         if underline {
             result = processMarked(route, client: timed)
@@ -224,6 +242,7 @@ final class DauInputController: IMKInputController {
         // A client uses this process: a user launch must not quit it (main.swift).
         NotificationCenter.default.post(name: .dauClientActivated, object: nil)
         resetComposition(client: sender)
+        unseenShortcut.reset()
         activatedAt = ProcessInfo.processInfo.systemUptime
         // The source this activation is for: a change notification compares with it.
         lastSourceID = readSourceID()
@@ -263,6 +282,7 @@ final class DauInputController: IMKInputController {
     override func deactivateServer(_ sender: Any!) {
         outsideKey { [self] in
             _ = resetComposition(client: sender)
+            unseenShortcut.reset()
             perf.note("deactivate", app: clientApp)
             #if DEBUG
             perf.drain(.deactivate)

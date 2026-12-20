@@ -65,6 +65,10 @@ public struct PerfLog {
         /// As `late`, for a burst answer from before every remembered edit
         /// (`CursorTracker.FollowedText.isBeforeHistory`).
         case lateBurst = "late_burst"
+        /// ⌘ went up with no key reaching the input method, and the app's answer is a caret
+        /// with no selection that the word may still end at: the word is kept
+        /// (`InPlaceComposer.unseenShortcut`).
+        case shortcutKept = "shortcut_kept"
     }
 
     /// Off unless set, in Debug builds too. Set in the global domain, which a shell can write

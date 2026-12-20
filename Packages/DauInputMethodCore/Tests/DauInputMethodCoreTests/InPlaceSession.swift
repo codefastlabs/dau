@@ -53,6 +53,19 @@ struct InPlaceSession {
         }
     }
 
+    /// ⌘ goes up with no key reaching the input method (`UnseenShortcut`): the app ran a menu
+    /// key equivalent, or ⌘ was pressed alone. At most one `selectedRange`, no other call.
+    mutating func commandUp() {
+        doc.now += interval
+        let before = doc.calls.count
+        let outcome = composer.unseenShortcut(time: doc.now, engine: &engine, client: doc)
+        if doc.calls[before...].contains(where: { $0 != .selectedRange }) || doc.calls.count - before > 1 {
+            overCalls += 1
+        }
+        kinds.append(outcome.kind)
+        consumed.append(outcome.consumed)
+    }
+
     /// `⌫` Backspace, `←` an arrow (reset), `⏎` Return; anything else is a character.
     mutating func type(_ keys: String) {
         for c in keys.unicodeScalars {
