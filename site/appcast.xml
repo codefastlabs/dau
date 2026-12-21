@@ -7,6 +7,60 @@
         <language>vi</language>
         <item>
             <title>0.1.0</title>
+            <pubDate>Mon, 21 Dec 2026 00:54:05 +0000</pubDate>
+            <sparkle:channel>beta</sparkle:channel>
+            <sparkle:version>12260</sparkle:version>
+            <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<h3>Có gì mới</h3>
+<ul>
+<li>Trong trình soạn thảo của WebStorm, Return hay Tab ngay sau một từ tiếng Anh không còn xoá từ đó, kể cả khi đó là từ đầu tiên gõ sau khi chuyển sang Dấu.</li>
+<li>Trong Zed, Return và Tab nay kết thúc từ như dấu cách; trong Sublime Text, Tab cũng vậy. Vì thế từ tiếng Anh gõ ngay trước đó giữ đúng chữ ("Sunrise" không còn ra "Sủnise").</li>
+<li>Trong Chrome, chữ gõ ngay sau ⌘A, ⌘Z hay ⌘⇧Z nay vào sau khi phím tắt chạy xong, nên không còn bị chọn hết hay bị hoàn tác cùng phím tắt.</li>
+<li>Trong TextEdit và Notes, chữ gõ ngay sau ⌘A nay thay đúng phần đã chọn, không còn mang theo chữ của từ trước đó.</li>
+<li>Trên trang Safari đang bận, lùi con trỏ bằng mũi tên rồi thêm dấu nay ra đúng chữ ("Hà Nội" không còn thành "Ha Nồi").</li>
+<li>Xoá vào một từ tiếng Anh rồi gõ lại đúng các chữ vừa xoá nay giữ nguyên từ đó ("their", ⌫⌫⌫, "ir" ra "their" thay cho "theỉ").</li>
+<li>Từ tiếng Anh có hai chữ giống nhau liền nhau, như "monsoon", nay giữ nguyên chữ thay vì ra chữ lẫn dấu như "mónon".</li>
+<li>Gõ một phím rồi xoá ngay bằng ⌫ nay được tính như chưa gõ phím đó.</li>
+<li>"gh" và "ngh" chỉ nhận dấu khi đứng trước i, e, ê, nên "ghys" nay giữ nguyên phím đã gõ thay cho "ghý".</li>
+</ul>
+<h3>Giới hạn đã biết</h3>
+<ul>
+<li>Trong Terminal, phím cách nhau dưới 30 ms có thể ra sai khi Dấu thay chữ tại chỗ (Telex của Apple cũng vậy), còn gạch chân khi gõ, cách Dấu đề xuất cho Terminal trong Cài đặt › Ứng dụng, thì gõ đúng.</li>
+<li>Terminal không chuyển ⌫, ⌃W và ⌃U cho bộ gõ, nên sau các phím này phím gõ tiếp có thể tính trên chữ đã xoá ("tooi", ⌫, "s" ra "tôs" thay cho "tố") và Dấu không thêm dấu được cho từ đã gõ.</li>
+<li>Trong terminal tích hợp của VS Code và WebStorm, chữ thay tại chỗ ra sai vì terminal đó bỏ qua chữ Dấu thay; trình soạn thảo của hai ứng dụng này thì gõ đúng.</li>
+<li>Trong Google Docs (Chrome và Safari), chữ gõ liền có thể ra sai dấu ("minhf" thay cho "mình") và Dấu không thêm dấu được cho từ đã gõ, vì Google Docs chỉ cho bộ gõ thấy một ký tự trước con trỏ. Trong Chrome, bật Gạch chân khi gõ ở Cài đặt › Ứng dụng thì chữ gõ liền đúng, nhưng quy tắc này áp cho mọi trang trong Chrome.</li>
+<li>Trong Chrome, khi trang đang treo, ⌘A rồi gõ đè ngay có thể ra sai vài chữ đầu.</li>
+<li>Ghostty không nhận chữ thay tại chỗ, nên Dấu đề xuất bật Gạch chân khi gõ trong Ghostty ở Cài đặt › Ứng dụng.</li>
+<li>Trong Ghostty, phím Return gõ ngay sau một từ đang gạch chân bị mất do lỗi của chính Ghostty, Telex của Apple cũng gặp lỗi này.</li>
+</ul>
+<h3>What's new</h3>
+<ul>
+<li>In the WebStorm editor, Return or Tab right after an English word no longer deletes that word, even when it is the first word typed after switching to Dấu.</li>
+<li>In Zed, Return and Tab now end a word as a space does, and so does Tab in Sublime Text, so the English word typed just before keeps its letters ("Sunrise" no longer becomes "Sủnise").</li>
+<li>In Chrome, text typed right after Command-A, Command-Z or Command-Shift-Z now lands after the shortcut has run, so it is no longer selected or undone along with the shortcut.</li>
+<li>In TextEdit and Notes, text typed right after Command-A now replaces the selection without carrying letters from the word before it.</li>
+<li>On a busy Safari page, moving the cursor back with the arrow keys and then adding a mark now gives the right word ("Hà Nội" no longer becomes "Ha Nồi").</li>
+<li>Deleting into an English word and typing the deleted letters again now keeps the word ("their", three Deletes, "ir" gives "their" instead of "theỉ").</li>
+<li>English words with a doubled letter, such as "monsoon", now stay as typed instead of coming out with Vietnamese marks such as "mónon".</li>
+<li>A key typed and deleted at once with Delete (⌫) now counts as never typed.</li>
+<li>"gh" and "ngh" take marks only before i, e and ê, so "ghys" now stays as typed instead of becoming "ghý".</li>
+</ul>
+<h3>Known limits</h3>
+<ul>
+<li>In Terminal, keys less than 30 ms apart can come out wrong when Dấu replaces text in place (Apple's Telex too), while underlining while typing, which Dấu suggests for Terminal in Settings › Apps, types them right.</li>
+<li>Terminal does not pass Delete (⌫), Control-W or Control-U to the input method, so after these keys the next key can apply to the deleted letters ("tooi", Delete, "s" gives "tôs" instead of "tố") and Dấu cannot add marks to a word already typed.</li>
+<li>In the built-in terminal of VS Code and WebStorm, text replaced in place comes out wrong because that terminal ignores what Dấu replaces; the editors of both apps type right.</li>
+<li>In Google Docs (Chrome and Safari), words typed in one go can get wrong marks ("minhf" instead of "mình") and Dấu cannot add marks to a word already typed, because Google Docs shows the input method only one character before the cursor. In Chrome, turning on Underline while typing in Settings › Apps types those words right, but the rule applies to every page in Chrome.</li>
+<li>In Chrome, while a page hangs, Command-A followed at once by typing over can get the first few letters wrong.</li>
+<li>Ghostty does not take text replaced in place, so Dấu suggests turning on Underline while typing in Ghostty in Settings › Apps.</li>
+<li>In Ghostty, Return typed right after an underlined word is lost because of a bug in Ghostty that Apple's Telex also hits.</li>
+</ul>
+]]></description>
+            <enclosure url="https://github.com/codefastlabs/dau/releases/download/v0.1.0-beta.6/dau-0.1.0-beta.6.dmg" length="6282978" type="application/octet-stream" sparkle:edSignature="R0iPd64tlEpSVSyFJNVVB4Ua3On2MujFrA9jlr/JrtAlo3o97IHwkmEzE/kxcZtwFWL1qGjBdyjrJJ5qHfH3BQ=="/>
+        </item>
+        <item>
+            <title>0.1.0</title>
             <pubDate>Sat, 12 Dec 2026 01:06:08 +0000</pubDate>
             <sparkle:channel>beta</sparkle:channel>
             <sparkle:version>10150</sparkle:version>
@@ -86,59 +140,6 @@
 </ul>
 ]]></description>
             <enclosure url="https://github.com/codefastlabs/dau/releases/download/v0.1.0-beta.4/dau-0.1.0-beta.4.dmg" length="5951828" type="application/octet-stream" sparkle:edSignature="SewOiePaX4m7gnRQLVWgwHfDyuoxw0270WBHLUarA35v1RBtP3Ug4Hv7uqbT4eOqkVJ4EiV/mMCgjhDYeSvBDA=="/>
-        </item>
-        <item>
-            <title>0.1.0</title>
-            <description><![CDATA[
-<h3>Có gì mới</h3>
-<ul>
-<li>Gõ nhanh trong Chrome và VS Code: khi phím tới dồn dập, Dấu không còn đặt dấu ở gần đầu văn bản.</li>
-<li>Trình soạn thảo của Cursor: phím dấu gõ ngay sau một từ không còn bị mất khi trình soạn thảo trả lời giữa lúc đang thay từ đó.</li>
-<li>Safari khi trang đang bận: phím gõ ngay sau Shift-Option-mũi tên trái (chọn từ vừa gõ) không còn bị mất.</li>
-<li>Sau khi cài lại hay cập nhật Dấu, ô nhập đang có focus nhận Dấu ngay từ phím đầu, kèm cài đặt của bạn và quy tắc gạch chân theo ứng dụng.</li>
-<li>Dấu khởi động bộ gõ mới ngay sau khi cập nhật, nên các phím gõ trong lúc đó không còn ra chữ không dấu. Dấu cũng không còn nằm lại trên Dock hay hiện trong mục chạy nền của Cài đặt hệ thống.</li>
-<li>Cài đặt › Gõ phím hiện phím tắt của macOS để chuyển giữa tiếng Việt và tiếng Anh, hoặc báo phím tắt chưa đặt hay không đọc được.</li>
-<li>Sửa một lỗi có thể làm Dấu thoát khi bạn đổi quy tắc gạch chân của một ứng dụng trong Cài đặt › Ứng dụng.</li>
-<li>Danh sách tương thích nay ghi WebStorm, Cursor và Xcode là thay chữ tại chỗ đúng. TextEdit không còn trong danh sách.</li>
-<li>Đo lại cho thấy trong WebStorm, Dấu khôi phục đúng từ tiếng Anh gõ xen trong câu tiếng Việt, nên giới hạn này ghi ở beta 1 và 2 là sai và đã được gỡ.</li>
-</ul>
-<h3>Giới hạn đã biết</h3>
-<ul>
-<li>Trong Terminal, phím cách nhau dưới 30 ms có thể ra sai khi Dấu thay chữ tại chỗ (Telex của Apple cũng vậy), còn gạch chân khi gõ, cách Dấu đề xuất cho Terminal trong Cài đặt › Ứng dụng, thì gõ đúng.</li>
-<li>Terminal không chuyển ⌫, ⌃W và ⌃U cho bộ gõ, nên sau các phím này phím gõ tiếp có thể tính trên chữ đã xoá ("tooi", ⌫, "s" ra "tôs" thay cho "tố") và Dấu không thêm dấu được cho từ đã gõ.</li>
-<li>Trong terminal tích hợp của VS Code và WebStorm, chữ thay tại chỗ ra sai vì terminal đó bỏ qua chữ Dấu thay; trình soạn thảo của hai ứng dụng này thì gõ đúng.</li>
-<li>Trong Google Docs (Chrome và Safari), chữ gõ liền có thể ra sai dấu ("minhf" thay cho "mình") và Dấu không thêm dấu được cho từ đã gõ, vì Google Docs chỉ cho bộ gõ thấy một ký tự trước con trỏ. Trong Chrome, bật Gạch chân khi gõ ở Cài đặt › Ứng dụng thì chữ gõ liền đúng, nhưng quy tắc này áp cho mọi trang trong Chrome.</li>
-<li>Ghostty không nhận chữ thay tại chỗ, nên Dấu đề xuất bật Gạch chân khi gõ trong Ghostty ở Cài đặt › Ứng dụng.</li>
-<li>Trong Ghostty, phím Return gõ ngay sau một từ đang gạch chân bị mất do lỗi của chính Ghostty, Telex của Apple cũng gặp lỗi này.</li>
-</ul>
-<h3>What's new</h3>
-<ul>
-<li>Fast typing in Chrome and VS Code: when keys arrive in a quick burst, Dấu no longer puts the marks near the start of the document.</li>
-<li>Cursor's editor: a tone or vowel key typed right after a word is no longer lost when the editor answers in the middle of replacing that word.</li>
-<li>Safari, on a busy page: the key typed right after Shift-Option-Left Arrow (which selects the word just typed) is no longer lost.</li>
-<li>After Dấu is reinstalled or updated, a text field that already has the focus gets Dấu from its first key, with your settings and the per-app underline rule.</li>
-<li>Dấu starts its new input method right after updating, so the keys typed in that moment no longer come out without marks, and Dấu no longer stays in the Dock or appears under background items in System Settings.</li>
-<li>Settings › Typing shows the macOS shortcut that switches between Vietnamese and English, or says it is not set or could not be read.</li>
-<li>Fixed a fault that could make Dấu quit when you change the underline rule of an app in Settings › Apps.</li>
-<li>The compatibility list now shows WebStorm, Cursor and Xcode as typing right in place. TextEdit is no longer on the list.</li>
-<li>Measured again, Dấu restores English words typed in a Vietnamese sentence in WebStorm, so the limit listed for beta 1 and 2 was wrong and is removed.</li>
-</ul>
-<h3>Known limits</h3>
-<ul>
-<li>In Terminal, keys less than 30 ms apart can come out wrong when Dấu replaces text in place (Apple's Telex too), while underlining while typing, which Dấu suggests for Terminal in Settings › Apps, types them right.</li>
-<li>Terminal does not pass Delete (⌫), Control-W or Control-U to the input method, so after these keys the next key can apply to the deleted letters ("tooi", Delete, "s" gives "tôs" instead of "tố") and Dấu cannot add marks to a word already typed.</li>
-<li>In the built-in terminal of VS Code and WebStorm, text replaced in place comes out wrong because that terminal ignores what Dấu replaces; the editors of both apps type right.</li>
-<li>In Google Docs (Chrome and Safari), words typed in one go can get wrong marks ("minhf" instead of "mình") and Dấu cannot add marks to a word already typed, because Google Docs shows the input method only one character before the cursor. In Chrome, turning on Underline while typing in Settings › Apps types those words right, but the rule applies to every page in Chrome.</li>
-<li>Ghostty does not take text replaced in place, so Dấu suggests turning on Underline while typing in Ghostty in Settings › Apps.</li>
-<li>In Ghostty, Return typed right after an underlined word is lost because of a bug in Ghostty that Apple's Telex also hits.</li>
-</ul>
-            ]]></description>
-            <pubDate>Sun, 06 Dec 2026 05:00:25 +0000</pubDate>
-            <sparkle:channel>beta</sparkle:channel>
-            <sparkle:version>9340</sparkle:version>
-            <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <enclosure url="https://github.com/codefastlabs/dau/releases/download/v0.1.0-beta.3/dau-0.1.0-beta.3.dmg" length="5956243" type="application/octet-stream" sparkle:edSignature="HmsSqgLcRJKlcNTe38O5rMnC/AL7PE0r45l8veD0FKZHSLAtMzWn2oQ9yklWKpC2OtJnmih1mfwQ/Xk/890pCg=="/>
         </item>
     </channel>
 </rss>
