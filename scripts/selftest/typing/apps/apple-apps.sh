@@ -244,7 +244,22 @@ run_pages() {
   select_dau; type_keys Pages "$title"
   shot_window Pages pages
   copy_all Pages "$title"
-  front_ok Pages "$title" && osascript -e 'tell application id "com.apple.Pages" to close front document saving no' >/dev/null 2>&1
+  local saved=""
+  if front_ok Pages "$title"; then
+    saved="$(osascript -e 'tell application id "com.apple.Pages" to get POSIX path of (file of front document as alias)' 2>/dev/null)"
+    osascript -e 'tell application id "com.apple.Pages" to close front document saving no' >/dev/null 2>&1
+  fi
   sleep 1.5
   [[ "$(window_names Pages)" != *"$title"* ]] || log_warn "Còn tài liệu Pages \"$title\" của lượt chạy, đóng tay giúp (không lưu)"
+  [[ -n "$saved" ]] && release_pages_file "$saved"
+  return 0
+}
+# Pages autosaves a new document into its iCloud Drive folder once it is edited, and closing it
+# without saving keeps that file. The file is moved to the Trash through Finder (the folder is
+# closed to the shell).
+release_pages_file() { # POSIX path
+  osascript -e 'on run argv' -e 'tell application "Finder"' -e 'if exists (POSIX file (item 1 of argv) as text) then delete (POSIX file (item 1 of argv) as alias)' \
+    -e 'end tell' -e 'end run' "$1" >/dev/null 2>&1 && { log_detail "đã chuyển tài liệu thử của Pages vào Thùng rác: ${1:t}"; return 0; }
+  log_warn "Không chuyển được tài liệu thử của Pages vào Thùng rác: $1"
+  return 1
 }

@@ -26,7 +26,7 @@ Bảng dưới đây tóm tắt kết quả của từng ứng dụng. "Đúng" 
 | Xcode | đúng | chưa đo | không | 12/12/2026, máy M3 Max, Xcode 27.2 | không có (mục 5.11) |
 | WebStorm, trình soạn thảo | đúng | đúng | không | 21/12/2026, máy M3 Max, WebStorm 2026.3.2 | Vệt vùng chọn một khung hình (mục 6.10) |
 | WebStorm, terminal | sai | đúng | không (D43) | 17/11/2026, WebStorm 2026.3 | Ô bỏ qua vùng thay (mục 6.8) |
-| Terminal | sai khi phím dồn dưới 30 ms | đúng ở 5–20 ms | **có** | 20/12/2026, máy M3 Max, Terminal 2.15 | ⌫ và các phím không phải ký tự không tới bộ gõ (mục 5.5, 6.5) |
+| Terminal | sai khi phím dồn, từ 30 ms trở xuống | đúng ở 5–20 ms | **có** | 20/12/2026, máy M3 Max, Terminal 2.15 | ⌫ và các phím không phải ký tự không tới bộ gõ (mục 5.5, 6.5) |
 | Ghostty | sai | đúng, nhưng Return ngay sau từ bị nuốt | **có** | 02/12/2026, máy M3 Max (cách gửi phím cũ) | Ô bỏ qua vùng thay (mục 5.6, 6.8) |
 | Notes | đúng | chưa đo | không | 21/12/2026, máy M3 Max, Notes 4.13 | ⌘⇧Z của Notes không trả lại từ (mục 5.8); tự sửa chính tả của macOS (mục 6.1) |
 | TextEdit | đúng | chưa đo | không | 21/12/2026, máy M3 Max, TextEdit 1.21 | Tự sửa chính tả của macOS (mục 6.1) |
@@ -350,6 +350,7 @@ Terminal mang nhãn "Đề xuất" (D13), vì thay tại chỗ còn sai khi phí
 - Gạch chân ở 0 ms sai. Chữ chốt đúng, nhưng Terminal còn vẽ marked text cũ tới phím sau. Ở 5, 10 và 20 ms thì gạch chân đúng (3/3 ngày 17/11/2026). 0 ms không phải tiêu chí (D13).
 - `selectedRange` của Terminal là 408 / 637 µs.
 - Ngày 03/12/2026, trên máy M1 Pro, macOS 27.2.1, Terminal 2.15, với Dấu bản Release `495145b` (phần bộ gõ khớp `main`), một lượt mỗi câu. Ở 120 ms, ⌫ vẫn không tới bộ gõ. `tooi dungf windows ddeer hoaf⌫f hats vowis banj ` ra "hoaf" thay cho "hò". Câu `hoom nay tooi ddi hoc ⌫j vui ver ` ra "hocj" thay cho "học" (mục 6.5). Telex của Apple ở hai câu này ra "hof" và "hocj". Telex của Apple không có D20, nên "hocj" là chữ của chính nó.
+- Ngày 21/12/2026, trên máy M1 Pro, macOS 27.2.1, Terminal 2.15, Dấu bản Release `1313fa3`, ở 30 ms, câu mặc định của `run.sh` đúng 2/3 lượt. Lượt sai ra "cảar" thay cho "car": từ "carr" không được khôi phục (D4). Cùng lượt quét đó, 17 app khác đều đúng câu này ở 30 ms.
 
 ### 5.6 Ghostty
 
