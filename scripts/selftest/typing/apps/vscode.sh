@@ -9,6 +9,7 @@ run_vscode() {
     >/dev/null || return 0
   wait_until -i 0.3 10 front_ok Code Untitled
   select_dau; type_keys Code Untitled
+  shot_window Code vscode
   copy_all Code Untitled
   # Empty the untitled editor so ⌘W closes it without asking to save.
   send_keys Code Untitled '{cmd+a}{wait:100}{delete}{wait:200}{cmd+w}' >/dev/null

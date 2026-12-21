@@ -47,6 +47,7 @@ OSA
   # time: typing goes on and the comparison reports lost keys.
   wait_settled 8 3 terminal_text "$win" >/dev/null
   select_dau; type_keys Terminal
+  shot_window Terminal terminal
   # The keys sit after the prompt on its last line, or on its last rows when they wrap
   # (long --keys): print the last non-blank rows joined, the caller compares by suffix.
   # Under 60 characters, one row; longer, enough rows for the text plus a prompt

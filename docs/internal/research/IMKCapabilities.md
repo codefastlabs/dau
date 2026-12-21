@@ -27,7 +27,7 @@ Các việc đã giải quyết mà không cần API mới:
 - **App không gửi `activateServer` sau khi cài lại bộ gõ:** phím đầu tiên của một controller chưa từng kích hoạt tự chạy phần việc kích hoạt với client của chính phím đó. Cách này đã đo trên Safari ngày 01/12/2026. Chi tiết ở mục 4.5.
 - **Phím gõ lúc bộ gõ mới đang khởi động:** tiến trình bộ gõ mới cần khoảng một giây để khởi động. Phím gõ trong khoảng đó đi thẳng vào app ở dạng thô. App chủ chạy bản mới ngay sau khi bản cũ thoát, nên bản mới sẵn sàng trước khi người dùng gõ. Lượt đo ngày 01/12/2026 trên Safari cho thấy phím gõ 0,5 giây sau khi cài tới Dấu. Chi tiết ở mục 4.5.
 
-Mục 5 ghi một điều mới so với tài liệu khác. Theo commit message của WebKit, Telex đơn giản của Apple gõ bằng `insertText` có vùng thay (thay tại chỗ), kiểm lại bằng `selectedRange` và tự chuyển sang chữ đánh dấu khi app không áp đúng. Commit gọi bộ gõ theo tên, không ghi ID nguồn. Phát hiện này khác cách nói "Telex của Apple dùng chữ đánh dấu" ở [`docs/internal/research/WebEditorInput.md`](WebEditorInput.md) mục 6.
+Mục 5 ghi một điều mới so với tài liệu khác: Telex của Apple không luôn dùng chữ đánh dấu. Theo commit message của WebKit, Telex đơn giản của Apple gõ bằng `insertText` có vùng thay (thay tại chỗ), kiểm lại bằng `selectedRange` và tự chuyển sang chữ đánh dấu khi app không áp đúng. Ảnh chụp ngày 21/12/2026 cho thấy Telex thường của Apple thay tại chỗ, không gạch chân ở Safari, Notes, TextEdit và Terminal, còn gạch chân ở Chrome và VS Code.
 
 ## 1. Dấu đang dùng gì
 
@@ -252,9 +252,10 @@ Trình soạn thảo Cursor 3.30.14 có lúc tính vị trí từ đầu văn b�
 ## 5. Điều mới so với tài liệu khác
 
 - **Telex của Apple có chế độ thay tại chỗ.** Commit 313286@main của WebKit (14/05/2026) viết rằng Telex đơn giản của Apple và bàn phím tiếng Hàn 2-Set là bộ gõ "không chế độ" (modeless). Hai bộ gõ này gõ bằng `insertText` có vùng thay (ví dụ thay "v" bằng "vi"). Trong lúc xử lý phím, chúng hỏi `selectedRange` để kiểm chữ đã vào chưa. Nếu thấy chưa thì chúng chuyển sang chữ đánh dấu tới hết phiên. Commit 315032@main nói AppKit có đường riêng để tắt chế độ này, dùng cho Google Docs.
-  - Phát hiện này khác với [`docs/internal/research/WebEditorInput.md`](WebEditorInput.md) mục 6 và bảng tóm tắt ở đó. Bảng đó ghi "Telex của Apple: chữ đánh dấu" theo lời tác giả bộ gõ khác, Dấu chưa đo.
-  - Commit nói về Telex **đơn giản** và gọi bộ gõ theo tên. ID nguồn có lẽ là `…VietnameseSimpleTelex` (suy luận). Bộ gõ đối chứng của Dấu là `…VietnameseTelex`. Chưa rõ bộ gõ này có cùng cơ chế không.
-  - Về D13, cách của Apple là thay tại chỗ rồi tự lùi về chữ đánh dấu khi app không áp đúng, tức tự bật gạch chân. D13 chọn để người dùng tự bật. Đây là dữ kiện cho người dùng nếu muốn xét lại D13, không phải đề xuất.
+  - Commit nói về Telex **đơn giản**. Telex thường của Apple (`…VietnameseTelex`, bộ gõ đối chứng của Dấu) cũng chọn cách gõ theo app, như ảnh chụp dưới đây cho thấy.
+  - **Đo trên Telex thường.** Đo ngày 21/12/2026 trên máy M1 Pro, macOS 27.2.1, bằng `scripts/selftest/typing/run.sh --source com.apple.inputmethod.VietnameseIM.VietnameseTelex --shot --delay 120 --keys "Tieengs Vieetj"`. Ảnh chụp cửa sổ ngay sau phím cuối, khi "Việt" chưa chốt. Ở Safari 27.2 (2/2 lượt), Notes 4.13, TextEdit 1.21 và Terminal 2.15 (mỗi app 1 lượt), "Việt" không có gạch chân: chữ đã nằm trong văn bản, không chờ chốt. Ở Chrome 159 và VS Code 1.151 (mỗi app 1 lượt), "Việt" có gạch chân, tức chữ đánh dấu chờ chốt. Ở Chrome, ⌘A sau đó không chạy nên không đọc lại được chữ ([`ChromeShortcutOrder.md`](ChromeShortcutOrder.md) mục 1.5).
+  - Ở một lượt VS Code khác cùng ngày, không có ảnh chụp, chữ ra "Têngs Việt": từ đầu sai, từ sau đúng. Kiểu sai này khớp cách WebKit tả, tức thay tại chỗ hỏng ở từ đầu rồi chuyển sang chữ đánh dấu (suy luận từ một lượt, chưa đo thêm).
+  - Về D13, cách của Apple là thay tại chỗ rồi tự lùi về chữ đánh dấu khi app không áp đúng, tức tự bật gạch chân. D13 chọn để người dùng tự bật gạch chân theo app.
 
 ## Nguồn
 

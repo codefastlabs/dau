@@ -144,7 +144,8 @@
 #                       defaults delete -g DauDebugForceUnderline
 #   --shot            with --out: a picture of the app's window right after the keys, before the
 #                     last word is committed (ghostty, ghosttyvim, xterm, safari, chrome, edge,
-#                     firefox, brave, vivaldi, zen, gdocs, gdocssafari, wordweb), to DIR/<app>.png.
+#                     firefox, brave, vivaldi, zen, gdocs, gdocssafari, wordweb, notes, textedit,
+#                     vscode, terminal), to DIR/<app>.png.
 #
 # For each app: opens a new, empty window, selects the Dấu input source (must be enabled already;
 # nothing is enabled or disabled, N4), types, reads the text back, closes the window without

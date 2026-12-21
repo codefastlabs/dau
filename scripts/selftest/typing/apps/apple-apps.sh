@@ -23,6 +23,7 @@ run_notes() {
     log_warn "Không đọc được ghi chú mới (quyền Automation cho Notes?): sẽ không xoá được nó"
   fi
   select_dau; type_keys Notes
+  shot_window Notes notes
   copy_all Notes
   # The {wait:MS} between shortcuts are fixed: nothing is read in between.
   send_keys Notes "" '{cmd+a}{wait:100}{delete}' >/dev/null
@@ -134,6 +135,7 @@ OSA
   local text=""
   if ! stopped; then
     select_dau && type_keys TextEdit "$name"
+    shot_window TextEdit textedit
   fi
   if ! stopped; then
     text="$(osascript - "$TEXTEDIT_WIN_ID" <<'OSA' 2>/dev/null
