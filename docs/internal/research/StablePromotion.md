@@ -51,7 +51,7 @@ Các nơi sau không cần sửa (đọc mã, trừ khi ghi khác):
 - Cask `dau` ở `codefastlabs/homebrew-tap` có `url` là `…/download/v#{version}/dau-#{version}.dmg` (đọc file cask).
 - `.github/workflows/release.yml` chỉ gọi script.
 - README, CONTRIBUTING, `docs/Overview.md` và trang không có liên kết DMG nào khác và không dùng `releases/latest` (đo bằng `git grep`).
-- `generate_appcast` giữ nguyên từng byte các mục cũ khi dựng beta mới. Mục của beta 3 giữ nguyên qua lần dựng beta 4 và beta 5, còn mục của beta 4 giữ nguyên qua lần dựng beta 5 (đo, so `site/appcast.xml` ở các commit công bố).
+- `generate_appcast` giữ nguyên từng byte các mục cũ khi dựng beta mới. Mục của beta 3 giữ nguyên qua lần dựng beta 4 và beta 5. Mục của beta 4 giữ nguyên qua lần dựng beta 5 và beta 6, còn mục của beta 5 giữ nguyên qua lần dựng beta 6. Ở lần dựng beta 6, mục của beta 3 rời appcast theo `--maximum-versions 3` (đo, so `site/appcast.xml` ở các commit công bố).
 
 ## 3. Quyết định chờ chốt
 
