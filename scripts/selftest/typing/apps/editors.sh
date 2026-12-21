@@ -145,7 +145,12 @@ notion_paste() { # text: pasted into Notion's focus through the clipboard (resto
   send_keys Notion "" '{cmd+v}' >/dev/null
 }
 notion_title_is() { front_ok Notion "$1"; }
-notion_front_title() { osascript -e 'tell application "System Events" to tell process "Notion" to get name of window 1' 2>/dev/null; }
+# The page's part of the window title: from Notion 7.48 the title goes on with " | " and the
+# workspace name.
+notion_front_title() {
+  local t="$(osascript -e 'tell application "System Events" to tell process "Notion" to get name of window 1' 2>/dev/null)"
+  print -r -- "${t%% | *}"
+}
 # The language Notion shows, told apart by the name of its File menu, the only text checked
 # in each language (Notion 7.43, macOS 27); prints the page menu's "Move to Trash" and the
 # title of a page that has none yet.
@@ -187,7 +192,8 @@ notion_trash() { # title the page has now
   # while the pointer hovers over it, hence a real pointer move before the click (Pointer.swift).
   if ! xy="$(osascript -e "tell application \"System Events\" to tell process \"Notion\"
     if not frontmost then error \"not front\"
-    if name of window 1 is not \"$title\" then error \"not the page\"
+    set n to name of window 1
+    if n is not \"$title\" and n does not start with \"$title | \" then error \"not the page\"
     set {x, y} to position of window 1
     set {w, h} to size of window 1
     return ((x + w - 24) as text) & \" \" & ((y + 61) as text)

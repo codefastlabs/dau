@@ -216,6 +216,11 @@ switch_source_like_user() { # us|dau
 
 type_keys() { # process [window-title-substring]
   stopped && return 1
+  if (( PROBE )); then
+    cell_app_report "$app"
+    no_result "dò (--probe): ô đã mở tới chỗ gõ, không gõ"
+    return 1
+  fi
   # Safari can take the focus back to its address field after the page reported it: put it back
   # once more right before typing.
   [[ "${2:-}" == "$FOCUS_TITLE" ]] && focus_test_field "$1"

@@ -40,6 +40,7 @@
 #             an empty box first; nothing is opened, navigated, sent or closed, the box is
 #             emptied at the end; alone in a run, ↩ refused; see "Per app")
 #           | pages (a blank Pages document of this run, closed without saving after)
+#           | warp (a Warp window on a folder of this run, opened through warp://; closed after)
 #           | gdocs, gdocssafari, wordweb (a new Google Docs document in Chrome or Safari, or a
 #             new Word for the web document in Chrome; one per run, see below)
 #   --all             the apps safari, chrome, vscode and terminal (not every app: some need a login or
@@ -148,6 +149,12 @@
 #                     firefox, brave, vivaldi, zen, gdocs, gdocssafari, wordweb, notes, textedit,
 #                     mail, pages, vscode, terminal, sublime, zed, xcode, xcodeswift, notion,
 #                     antigravity, telegram, tiptap, webstorm), to DIR/<app>.png.
+#   --probe           open each app's cell as for typing, but type nothing: at the point where the
+#                     keys would go, write what the app shows (version, windows, the focused element
+#                     and its ancestors; app-report.sh) to <app>.ax.txt and the output. Every cell
+#                     ends without a result. A cell that stops or reads back nothing on a real run
+#                     writes the same report. Before the cells, an app whose installed version is
+#                     not the one it last passed with is named.
 #
 # For each app: opens a new, empty window, selects the Dấu input source (must be enabled already;
 # nothing is enabled or disabled, N4), types, reads the text back, closes the window without
@@ -330,6 +337,7 @@ LOG_STREAM=""
 FORCE_KEY=DauDebugForceUnderline
 APPS=()
 ALL=0
+PROBE=0
 DRY_RUN=0
 while (( $# )); do
   case $1 in
@@ -343,6 +351,7 @@ while (( $# )); do
     --expect2)    arg_value "$@"; EXPECT2=$2; EXPECT2_GIVEN=1; shift 2 ;;
     --underline)  UNDERLINE=1; shift ;;
     --shot)       SHOT=1; shift ;;
+    --probe)      PROBE=1; shift ;;
     --source)     arg_value "$@"; SOURCE_ID=$2; shift 2 ;;
     --input-method) arg_value "$@"; IM_BUNDLE=${2:A}; shift 2 ;;
     --out)        arg_value "$@"; SAVE_DIR=$2; shift 2 ;;
@@ -511,6 +520,7 @@ STOP_FILE="$WORK/stop"
 VSCODE_WINID_FILE="$WORK/vscode.winid"
 STOP_REASON_FILE="$WORK/stop-reason"
 stop_run() { # kind (front|source) reason
+  [[ "$1" != front ]] || cell_app_report "$app"
   echo "$1" > "$STOP_FILE"
   [[ -e "$STOP_REASON_FILE" ]] || print -r -- "$2" > "$STOP_REASON_FILE"
 }
@@ -518,6 +528,7 @@ stop_run() { # kind (front|source) reason
 # stop_run the run goes on to the next app. A file, because the cell runs in a subshell.
 NO_RESULT_FILE="$WORK/no-result"
 no_result() { # reason
+  cell_app_report "$app"
   [[ -e "$NO_RESULT_FILE" ]] || print -r -- "$1" > "$NO_RESULT_FILE"
   log_error "Không đọc được chữ: $1"
 }
@@ -687,6 +698,7 @@ source "$HERE/apps/terminal.sh" || exit 2
 source "$HERE/apps/editors.sh" || exit 2
 source "$HERE/apps/ghostty.sh" || exit 2
 source "$HERE/apps/newdoc.sh" || exit 2
+source "$HERE/app-report.sh" || exit 2
 source "$HERE/apps/chrome-pages.sh" || exit 2
 # --- run -------------------------------------------------------------------------------
 trim_right() { sed -e 's/[[:space:]]*$//'; }
@@ -731,6 +743,7 @@ bundle_id() {
     vscodeterm|vscodeswitch) echo com.microsoft.VSCode ;;
     webstorm|webstormterm) echo com.jetbrains.WebStorm ;;
     telegram) echo ru.keepcoder.Telegram ;;
+    warp) echo dev.warp.Warp-Stable ;;
     pages) newdoc_spec "$1" | cut -d $'\x1f' -f 2 ;;
     focused) focused_bundle ;;
   esac
@@ -847,6 +860,18 @@ cell_status() { # app word [underline line]
     [[ -z "$CELL_DIAG" ]] || print -r -- "diagnostics: $CELL_DIAG"
     [[ -z "${CELL_SYSTEM_CORRECTION:-}" ]] || print -r -- "system_correction: $CELL_SYSTEM_CORRECTION"; } > "$EVID/$1.status"
 }
+# What the app showed when its cell could not type (or, with --probe, instead of typing): in
+# <app>.ax.txt and in the output, so one failed run says what changed in the app. Read at the
+# moment the cell stops, before it closes anything; once per cell.
+cell_app_report() { # app
+  local bid="$(bundle_id "$1")"
+  [[ -n "$bid" && ! -e "$EVID/$1.ax.txt" ]] || return 0
+  app_report "$bid" > "$EVID/$1.ax.txt"
+  # To stderr, as every line here: a cell's stdout is the text read back.
+  log_detail "$1, app lúc đó ($EVID/$1.ax.txt):" >&2
+  sed 's/^/      /' "$EVID/$1.ax.txt" >&2
+}
+warn_untested_versions "${(@)APPS:#focused}"
 for app in "${APPS[@]}"; do
   if stopped; then break; fi
   rm -f "$NO_RESULT_FILE"

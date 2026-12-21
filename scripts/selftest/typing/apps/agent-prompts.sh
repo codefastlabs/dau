@@ -36,9 +36,10 @@ run_cursoragents() {
 # The message box of Antigravity 2.x (an Electron agent app: one window, no editor of its own).
 # Seen in 2.33.0: ⌘N starts a new conversation and moves the focus into the box, AXTextArea
 # "Message input". A box that is not empty (a draft) stops the run before anything is typed.
-# The box is emptied at the end.
+# The box is emptied at the end. The tree of the window's web content is asked for once
+# (AXManualAccessibility), before ⌘N: asked again on every check, a freshly started app (2.42.0)
+# never reported the box, and asked once it did within seconds.
 ag_focus() {
-  osascript -e 'tell application "System Events" to tell process "Antigravity" to set value of attribute "AXManualAccessibility" to true' >/dev/null 2>&1
   [[ "$(osascript -e 'tell application "System Events" to tell process "Antigravity" to get {role, description} of (value of attribute "AXFocusedUIElement")' 2>/dev/null)" == "AXTextArea, Message input" ]]
 }
 run_antigravity() {
@@ -48,9 +49,10 @@ run_antigravity() {
     perform action "AXRaise" of (first window whose name is "Antigravity")
   end tell' >/dev/null 2>&1
   wait_until -i 0.3 15 front_ok Antigravity Antigravity
+  osascript -e 'tell application "System Events" to tell process "Antigravity" to set value of attribute "AXManualAccessibility" to true' >/dev/null 2>&1
   send_keys Antigravity Antigravity '{cmd+n}' \
     >/dev/null || return 0
-  if ! wait_until 5 ag_focus; then
+  if ! wait_until -i 0.5 15 ag_focus; then
     log_error "Dừng: focus của Antigravity không ở ô Message input sau ⌘N — không gõ gì"
     stop_run front "focus của Antigravity không ở ô Message input"
     return 0
