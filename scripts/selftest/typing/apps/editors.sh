@@ -25,6 +25,7 @@ run_sublime() {
   "$SUBLIME_CLI" -n "$file" >/dev/null 2>&1
   wait_until -i 0.5 15 sublime_front
   select_dau; type_keys "$SUBLIME_PROC" "$SELFTEST_TITLE"
+  shot_window "$SUBLIME_PROC" sublime
   copy_all "$SUBLIME_PROC" "$SELFTEST_TITLE"
   # Revert, not answer the save prompt: ⌘W on a dirty buffer opens a save dialog whose button has
   # to be found by its English label. `subl --command` acts on the focused window, so it runs only
@@ -64,6 +65,7 @@ cli_editor() { # process command...
     sleep 0.5
   done
   select_dau; type_keys "$proc" "$SELFTEST_TITLE"
+  shot_window "$proc" "${(L)proc}"
   copy_all "$proc" "$SELFTEST_TITLE"
   send_keys "$proc" "$SELFTEST_TITLE" '{cmd+a}{wait:100}{delete}{wait:200}{cmd+s}{wait:500}{cmd+w}' >/dev/null || return 0
   # Zed closes the tab but keeps the window, named after the file it was opened on.
@@ -251,6 +253,7 @@ run_notion() {
     return 0
   fi
   select_dau; type_keys Notion "$SELFTEST_TITLE"
+  shot_window Notion notion
   copy_all Notion "$SELFTEST_TITLE"
   notion_trash "$SELFTEST_TITLE"
   notion_restore_window

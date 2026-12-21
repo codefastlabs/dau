@@ -124,6 +124,7 @@ run_tiptap() {
   local got
   open_test_page_of "$TIPTAP_PAGE" "Google Chrome" "Google Chrome"
   focus_test_field "Google Chrome"; select_dau; type_keys "Google Chrome" "$FOCUS_TITLE"
+  shot_window "Google Chrome" tiptap
   got="$(copy_all "Google Chrome" "$FOCUS_TITLE")"
   close_test_tab "Google Chrome"
   local sep=$'\x1e'

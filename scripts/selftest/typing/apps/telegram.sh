@@ -128,6 +128,7 @@ run_telegram() {
     return 0
   fi
   type_keys Telegram
+  shot_window Telegram telegram
   copy_all Telegram
   send_keys Telegram "" '{cmd+a}{wait:100}{delete}' >/dev/null
   [[ -z "$(tg_focus_value)" ]] || log_warn "Ô soạn tin của $TG_QUERY có thể chưa trống: kiểm tra và xoá tay (không gửi)"

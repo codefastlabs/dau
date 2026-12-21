@@ -63,6 +63,7 @@ run_antigravity() {
     return 0
   fi
   select_dau; type_keys Antigravity Antigravity
+  shot_window Antigravity antigravity
   copy_all Antigravity Antigravity
   send_keys Antigravity Antigravity '{cmd+a}{wait:100}{delete}' >/dev/null
 }

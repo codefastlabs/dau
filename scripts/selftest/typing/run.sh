@@ -39,6 +39,7 @@
 #             as Facebook's post box in Chrome or Zalo's chat: the caller opens it and focuses
 #             an empty box first; nothing is opened, navigated, sent or closed, the box is
 #             emptied at the end; alone in a run, ↩ refused; see "Per app")
+#           | pages (a blank Pages document of this run, closed without saving after)
 #           | gdocs, gdocssafari, wordweb (a new Google Docs document in Chrome or Safari, or a
 #             new Word for the web document in Chrome; one per run, see below)
 #   --all             the apps safari, chrome, vscode and terminal (not every app: some need a login or
@@ -145,7 +146,8 @@
 #   --shot            with --out: a picture of the app's window right after the keys, before the
 #                     last word is committed (ghostty, ghosttyvim, xterm, safari, chrome, edge,
 #                     firefox, brave, vivaldi, zen, gdocs, gdocssafari, wordweb, notes, textedit,
-#                     vscode, terminal), to DIR/<app>.png.
+#                     mail, pages, vscode, terminal, sublime, zed, xcode, xcodeswift, notion,
+#                     antigravity, telegram, tiptap, webstorm), to DIR/<app>.png.
 #
 # For each app: opens a new, empty window, selects the Dấu input source (must be enabled already;
 # nothing is enabled or disabled, N4), types, reads the text back, closes the window without
@@ -684,6 +686,7 @@ source "$HERE/apps/focused.sh" || exit 2
 source "$HERE/apps/terminal.sh" || exit 2
 source "$HERE/apps/editors.sh" || exit 2
 source "$HERE/apps/ghostty.sh" || exit 2
+source "$HERE/apps/newdoc.sh" || exit 2
 source "$HERE/apps/chrome-pages.sh" || exit 2
 # --- run -------------------------------------------------------------------------------
 trim_right() { sed -e 's/[[:space:]]*$//'; }
@@ -728,6 +731,7 @@ bundle_id() {
     vscodeterm|vscodeswitch) echo com.microsoft.VSCode ;;
     webstorm|webstormterm) echo com.jetbrains.WebStorm ;;
     telegram) echo ru.keepcoder.Telegram ;;
+    pages) newdoc_spec "$1" | cut -d $'\x1f' -f 2 ;;
     focused) focused_bundle ;;
   esac
 }

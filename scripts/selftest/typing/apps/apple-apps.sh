@@ -167,6 +167,7 @@ run_mail() {
   end tell" >/dev/null || return 0
   wait_until 3 mail_body_focused
   select_dau; type_keys Mail "$MAIL_COMPOSE"
+  shot_window Mail mail
   copy_all Mail "$MAIL_COMPOSE"
   discard_front_document Mail "$MAIL_COMPOSE"
 }

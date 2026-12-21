@@ -82,8 +82,9 @@ ws_open_file() {
     return 1
   fi
   if [[ ! -e "$WS_START_MARK" ]] && ! ws_running; then
-    # What a stopped run left behind, while nothing holds the settings.
-    "$WS_CLEANUP" --yes | sed -n 's/^    /    WebStorm, lượt trước: /p'
+    # What a stopped run left behind, while nothing holds the settings. To stderr: the cell's
+    # stdout is the text read back.
+    "$WS_CLEANUP" --yes | sed -n 's/^    /    WebStorm, lượt trước: /p' >&2
   fi
   : > "$file"
   [[ -e "$WS_START_MARK" ]] || : > "$WS_START_MARK"
