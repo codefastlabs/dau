@@ -196,11 +196,10 @@
 #   and discarded with TextEdit's "Delete", which also removes the copy TextEdit autosaves in
 #   iCloud Drive (release_textedit_doc), also after a stop or Ctrl-C. Documents that were open
 #   before, or that macOS restores at launch, are never touched. A TextEdit the script launched
-#   (`launch`: no Untitled, no Open panel) quits at the end only when no document is left; one
-#   that was running stays running.
+#   (`launch`: no Untitled, no Open panel) quits at the end, as every app the run launched
+#   (record_apps, app-report.sh); one that was running stays running.
 # Mail: a new message (⌘N), keys go to the body focused through Accessibility, the To field stays
 #   empty, Send is never pressed; the body is emptied and the window closed with "Don't Save".
-#   Apps launched by the script stay running.
 # Terminal: the keys go to the shell prompt of a new window. Return is never pressed; ⌃U clears the
 #   line before the window closes. Keys must not contain a newline.
 # Sublime Text: `subl -n` opens an empty file of this run in a new window; read with ⌘A ⌘C (nothing
@@ -619,6 +618,7 @@ cleanup() {
   (( $+functions[vscode_cleanup] )) && vscode_cleanup
   (( $+functions[ws_cleanup] )) && ws_cleanup
   (( $+functions[obs_cleanup] )) && obs_cleanup
+  (( $+functions[restore_apps] )) && restore_apps
   [[ $UNDERLINE == 1 ]] && defaults delete -g "$FORCE_KEY" >/dev/null 2>&1
   restore_perf_key
   "$CLIPBOARD" restore "$WORK/clipboard.plist" 2>/dev/null || log_warn "Không khôi phục được clipboard"
@@ -723,7 +723,7 @@ if [[ "${APPS[*]}" == focused ]]; then
   log_detail "không mở, không đóng, không gửi gì; ô được xoá trống sau khi đọc chữ"
 else
   log_step "Script sẽ mở: ${APPS[*]}"
-  log_detail "mỗi app một cửa sổ/tab mới, đóng lại sau khi đọc chữ; app nào chưa chạy thì vẫn để chạy"
+  log_detail "mỗi app một cửa sổ/tab mới, đóng lại sau khi đọc chữ; app lượt chạy mở thì thoát khi xong, app đã chạy sẵn thì giữ, app đang ở trước được đưa lại lên trước"
 fi
 if (( NO_ANSWER )); then
   log_detail "phím: \"$KEYS\"   mong đợi: không có đáp án (--keys không kèm --expect): chỉ in chữ đọc lại, không so   nghỉ giữa phím: ${DELAY_MS} ms"
@@ -879,6 +879,7 @@ cell_app_report() { # app
   sed 's/^/      /' "$EVID/$1.ax.txt" >&2
 }
 warn_untested_versions "${(@)APPS:#focused}"
+record_apps "${(@)APPS:#focused}"
 for app in "${APPS[@]}"; do
   if stopped; then break; fi
   rm -f "$NO_RESULT_FILE"
