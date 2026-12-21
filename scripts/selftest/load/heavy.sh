@@ -84,7 +84,7 @@ source "$ROOT/scripts/lib/wait.sh"
 TYPING="$ROOT/scripts/selftest/typing/run.sh"
 TEXTS="$ROOT/scripts/selftest/load/run.sh"
 REPORT="$ROOT/scripts/perf/perf-report.sh"
-RECORD="$ROOT/scripts/release/record-measurements.sh"
+RECORDER="$ROOT/scripts/release/record-measurements.sh"
 INSTALLED_IM="$HOME/Library/Input Methods/DauInputMethod.app"
 
 source "$ROOT/scripts/lib/args.sh"
@@ -376,7 +376,7 @@ RECORDED=""
 if (( RECORD )); then
   if (( STATUS == 0 )); then
     log_step "Ghi số đo cho $RECORD_TAG"
-    if "$RECORD" --evidence "$OUT" --tag "$RECORD_TAG" > "$OUT/record.log" 2>&1; then
+    if "$RECORDER" --evidence "$OUT" --tag "$RECORD_TAG" > "$OUT/record.log" 2>&1; then
       RECORDED="site/src/data/measurements.json cho $RECORD_TAG"
       log_ok "Đã ghi số đo vào site/src/data/measurements.json cho $RECORD_TAG"
     else
