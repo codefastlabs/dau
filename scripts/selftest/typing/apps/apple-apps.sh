@@ -1,4 +1,4 @@
-# Part of typing/run.sh, sourced by it, never run alone: the Notes, TextEdit and Mail cells.
+# Part of typing/run.sh, sourced by it, never run alone: the Notes, TextEdit, Mail and Pages cells.
 # Side effects: as typing/run.sh, which sources it
 
 # Notes keeps an empty note while it is selected, so emptying alone leaves one behind after each
@@ -222,3 +222,29 @@ end run
 OSA
 }
 
+
+# Pages (com.apple.Pages, Pages Creator Studio; the older com.apple.iWork.Pages, also named Pages,
+# asks at launch to be replaced by it): a blank document made through Pages' AppleScript (`make new
+# document`, which skips the template chooser), closed without saving. Keys go only to that window: its title must be new
+# (not among the titles before), and every later key is guarded by it.
+run_pages() {
+  local before title
+  open -b com.apple.Pages || { no_result "không mở được Pages"; return 0; }
+  wait_until -i 0.5 20 is_frontmost Pages || { no_result "Pages không lên trước sau 20 giây"; return 0; }
+  sleep 2  # Fixed: Pages takes `make` once its launch windows are up; nothing to read
+  before="$(window_names Pages)"
+  osascript -e 'tell application id "com.apple.Pages" to make new document' >/dev/null \
+    || { no_result "Pages không tạo được tài liệu mới"; return 0; }
+  wait_until -i 0.3 5 eval '[[ -n "$(front_window_name Pages)" && ", $before, " != *", $(front_window_name Pages), "* ]]'
+  title="$(front_window_name Pages)"
+  if [[ -z "$title" || ", $before, " == *", $title, "* ]]; then
+    no_result "Pages: cửa sổ trước không phải tài liệu của lượt chạy (\"$title\")"
+    return 0
+  fi
+  select_dau; type_keys Pages "$title"
+  shot_window Pages pages
+  copy_all Pages "$title"
+  front_ok Pages "$title" && osascript -e 'tell application id "com.apple.Pages" to close front document saving no' >/dev/null 2>&1
+  sleep 1.5
+  [[ "$(window_names Pages)" != *"$title"* ]] || log_warn "Còn tài liệu Pages \"$title\" của lượt chạy, đóng tay giúp (không lưu)"
+}

@@ -73,6 +73,12 @@ OSA
 }
 # Status 0 when process $1 is frontmost (with $2 in its focused window's title). Sends nothing.
 front_ok() { osascript -e "$(front_guard "$1" "${2:-}")" -e 'return' >/dev/null 2>&1; }
+# The title of process $1's focused window, and whether process $1 is the frontmost one.
+front_window_name() { # process
+  osascript -e 'on run argv' -e 'tell application "System Events" to get name of (value of attribute "AXFocusedWindow" of process (item 1 of argv))' \
+    -e 'end run' "$1" 2>/dev/null
+}
+is_frontmost() { [[ "$(osascript -e 'tell application "System Events" to get name of first process whose frontmost is true' 2>/dev/null)" == "$1" ]]; }
 # The failed check of front_guard in words: which app was in front, whether the focus was outside
 # the test field, or which window had the keys.
 guard_reason() { # error-text process title where

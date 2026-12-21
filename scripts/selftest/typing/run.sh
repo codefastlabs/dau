@@ -197,7 +197,7 @@
 #   iCloud Drive (release_textedit_doc), also after a stop or Ctrl-C. Documents that were open
 #   before, or that macOS restores at launch, are never touched. A TextEdit the script launched
 #   (`launch`: no Untitled, no Open panel) quits at the end, as every app the run launched
-#   (record_apps, app-report.sh); one that was running stays running.
+#   (record_apps, app-state.sh); one that was running stays running.
 # Mail: a new message (⌘N), keys go to the body focused through Accessibility, the To field stays
 #   empty, Send is never pressed; the body is emptied and the window closed with "Don't Save".
 # Terminal: the keys go to the shell prompt of a new window. Return is never pressed; ⌃U clears the
@@ -704,8 +704,9 @@ source "$HERE/apps/focused.sh" || exit 2
 source "$HERE/apps/terminal.sh" || exit 2
 source "$HERE/apps/editors.sh" || exit 2
 source "$HERE/apps/ghostty.sh" || exit 2
-source "$HERE/apps/newdoc.sh" || exit 2
+source "$HERE/apps/warp.sh" || exit 2
 source "$HERE/app-report.sh" || exit 2
+source "$HERE/app-state.sh" || exit 2
 source "$HERE/apps/chrome-pages.sh" || exit 2
 # --- run -------------------------------------------------------------------------------
 trim_right() { sed -e 's/[[:space:]]*$//'; }
@@ -751,7 +752,7 @@ bundle_id() {
     webstorm|webstormterm) echo com.jetbrains.WebStorm ;;
     telegram) echo ru.keepcoder.Telegram ;;
     warp) echo dev.warp.Warp-Stable ;;
-    pages) newdoc_spec "$1" | cut -d $'\x1f' -f 2 ;;
+    pages) echo com.apple.Pages ;;
     focused) focused_bundle ;;
   esac
 }

@@ -23,7 +23,7 @@ Trang này là quy trình cho agent và người góp mã khi chạy thật (scr
 
 Kể cả khi dừng giữa chừng: thoát app bình thường (không Force Quit), đóng tab và server localhost, trả clipboard, xoá file tạm không phải bằng chứng, rồi báo đã dọn gì.
 
-- App lượt chạy mở thì thoát; app đã chạy sẵn thì giữ chạy, chỉ đóng cửa sổ hay tab lượt chạy mở; app đang ở trước lúc bắt đầu thì đưa lại lên trước. `scripts/selftest/typing/run.sh` tự làm việc này (`record_apps`, `restore_apps`). Lần chạy không qua script đó thì ghi danh sách app đang chạy trước khi bắt đầu và dọn theo danh sách đó.
+- App lượt chạy mở thì thoát; app đã chạy sẵn thì giữ chạy, chỉ đóng cửa sổ hay tab lượt chạy mở; app đang ở trước lúc bắt đầu thì đưa lại lên trước. `scripts/selftest/typing/run.sh` tự làm việc này (`typing/app-state.sh`). Lần chạy không qua script đó thì ghi danh sách app đang chạy trước khi bắt đầu và dọn theo danh sách đó.
 - Bằng chứng (log, chữ đọc lại, ảnh chụp trong `build/`) giữ lại; chỉ xoá khi người bảo trì yêu cầu. Báo cáo nêu đường dẫn thư mục bằng chứng.
 - Khoá `defaults` có chữ `Dau` trả về giá trị đã ghi trước lần chạy; `DauPerfLog` có sẵn từ trước là của người bảo trì.
 - Đổi bản cài chỉ bằng `scripts/dev/install-app.sh`. Lượt chạy đã cài bản Debug thì cài lại bản Release đã ghi trước lượt chạy (`--ref <commit>`). Cuối phiên báo bản đang cài và commit của nó. Không xoá worktree `.claude/worktrees/release`.
