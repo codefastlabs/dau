@@ -88,6 +88,7 @@ tested_version() { # app
     notes) print 4.13 ;; textedit) print 1.21 ;; mail) print 16.0 ;; pages) print 14.5 ;;
     xcode) print 27.3 ;; sublime) print "Build 4215" ;; zed) print 1.33.0 ;; telegram) print 13.3.0 ;;
     ghostty) print 1.4.0 ;; webstorm) print 2026.3.2 ;; notion) print 7.48.0 ;;
+    antigravity) print 2.42.0 ;; warp) print 0.2026.12.16.08.18.00 ;;
   esac
 }
 installed_version() { # bundle-id
