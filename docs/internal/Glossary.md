@@ -24,7 +24,7 @@ Bảng này cho người viết chuỗi giao diện và tài liệu tiếng Vi�
 | busy Mac | máy đang bận | Đây là cách trang web và giao diện gọi lúc máy chạy nhiều việc. Câu tiếng Anh viết "on a busy Mac" hay "while the Mac is busy". Chữ người dùng đọc không dùng "chạy nặng" hay "tải nặng". |
 | heavy-load run | bài tải nặng | Đây là tên bài đo của D42 (Ngưỡng hiệu năng), chỉ dùng trong tài liệu. Hai điều kiện của bài đo là "dưới tải" và "lúc rảnh". |
 | replace in place | thay chữ tại chỗ | Đây là cách Dấu đưa chữ vào ứng dụng (D13). Nhãn ngắn và chú giải viết "thay tại chỗ". Không viết "sửa tại chỗ" hay "thay trực tiếp". |
-| commit | chốt | Đây là lúc từ đang gõ vào hẳn ứng dụng, chỉ có ở bộ gõ có sẵn của macOS và ở chế độ gạch chân. Không viết "xác nhận" hay "hoàn tất". |
+| commit | chốt | Đây là lúc từ đang gạch chân vào hẳn ứng dụng, chỉ có ở chế độ gạch chân và ở bộ gõ có sẵn của macOS khi nó gạch chân. Không viết "xác nhận" hay "hoàn tất". |
 | key-simulating input method | bộ gõ giả lập phím | Đây là bộ gõ xoá chữ bằng phím ⌫ giả rồi gõ lại. Trang web và giao diện dùng tên này; tài liệu gọi theo cách nó làm là "bộ gõ chặn phím" (D14 (Onboarding)). Khi ý là loại bộ gõ này, câu không viết chung chung "bộ gõ khác". |
 | the built-in macOS input method | bộ gõ có sẵn của macOS | Không viết "bộ gõ mặc định" hay "bộ gõ hệ thống". |
 | types correctly / types wrong | gõ đúng / gõ sai | Đây là kết quả gõ trong một ứng dụng. Không viết "đo ra đúng" hay "chạy đúng". Câu tiếng Anh dùng "correctly", không dùng "right". |

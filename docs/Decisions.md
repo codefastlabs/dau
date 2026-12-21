@@ -757,7 +757,7 @@ Các cách làm dưới đây đã bị loại.
   - Input mode "Tiếng Việt (gạch chân)" thứ hai trái D2, vốn chỉ cho một input mode.
   - Quy tắc theo app ba trạng thái không tách được Google Docs với các tab khác trong cùng trình duyệt.
   - Mọi đường sửa thay tại chỗ ngay trong Google Docs trong tầm bộ gõ đã thử và không được.
-  - Gạch chân cho mọi app như Telex của Apple làm mọi app mất D20.
+  - Gạch chân cho mọi app làm mọi app mất D20. Telex của Apple chỉ gạch chân ở các app không áp vùng thay, như Chromium và Electron ([`IMKCapabilities.md`](internal/research/IMKCapabilities.md) mục 5).
   - Tự nhận ra ô giấu chữ và tự gạch chân riêng ô đó làm Dấu đổi cách gõ mà người dùng không chọn và không tắt được.
   - Cài đặt trợ năng trong Google Docs hay Telex của Apple cho tab Google Docs là cách vòng người dùng phải tự làm.
   - Gạch chân vô hình không làm được, vì Google Docs tự vẽ gạch chân cho chữ đang soạn.
