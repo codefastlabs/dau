@@ -520,7 +520,7 @@ Cách nhận ra ô chọn rồi gõ (D4, ý "Ô chọn rồi gõ") đo cùng ng�
 
 ### 5.14 Warp
 
-Ô `warp` của `scripts/selftest/typing/run.sh` mở một cửa sổ Warp trên thư mục của lượt chạy bằng URI `warp://action/new_window`; focus nằm ở ô lệnh (`AXTextArea` "text entry area"). Warp vừa được URI khởi động thì mất phím của bộ gõ: ngày 21/12/2026, ở 6/7 lượt không phím nào tới ô lệnh hoặc phím dừng giữa câu, cả với Dấu lẫn Telex của Apple, trong khi phím của bố cục U.S. vẫn tới. Khi Warp đã chạy vài giây, ô đọc đủ chữ ở 8/8 lượt, nên ô mở Warp trước và chờ 8 giây rồi mới mở cửa sổ. Mở Warp bằng Dock rồi gõ ngay chưa đo. Đo ngày 21/12/2026 trên máy M1 Pro, macOS 27.2.1, Warp 0.2026.12.16, 120 ms, `--keys 'Tieengs Vieetj' --expect 'Tiếng Việt'`, mỗi ô 1 lượt:
+Ô `warp` của `scripts/selftest/typing/run.sh` mở một cửa sổ Warp trên thư mục của lượt chạy bằng URI `warp://action/new_window`; focus nằm ở ô lệnh (`AXTextArea` "text entry area"). Cửa sổ mà URI mở trong một Warp vừa khởi động thì mất phím của bộ gõ: ngày 21/12/2026, ở 6/7 lượt không phím nào tới ô lệnh hoặc phím dừng giữa câu, cả với Dấu lẫn Telex của Apple, trong khi phím của bố cục U.S. vẫn tới. Khi Warp đã chạy vài giây, ô đọc đủ chữ ở 8/8 lượt, nên ô mở Warp trước và chờ 8 giây rồi mới mở cửa sổ. Người dùng mở Warp như bình thường thì không gặp lỗi này: mở bằng `open -a Warp` (đường LaunchServices mà Finder và Dock dùng, suy luận; Warp không nằm trên Dock của máy đo) rồi gõ ngay khi cửa sổ của Warp hiện ra, sau 0,6–0,9 giây, cả câu "banh mi ngon " tới đủ ở 3/3 lượt với Dấu, 1/1 với Telex của Apple và 1/1 với bố cục U.S. Đo ngày 21/12/2026 trên máy M1 Pro, macOS 27.2.1, Warp 0.2026.12.16, 120 ms, `--keys 'Tieengs Vieetj' --expect 'Tiếng Việt'`, mỗi ô 1 lượt:
 
 | Ô | Kết quả |
 |---|---|

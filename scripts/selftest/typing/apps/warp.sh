@@ -5,8 +5,8 @@
 # (warp://action/new_window?path=…), so its title names that folder and the guard tells it from
 # the user's windows. Warp has no AppleScript dictionary.
 WARP_PROC=stable
-# Keys from an input method (Dấu, Apple's Telex) are lost in a Warp that has just launched: none
-# arrive, or they stop partway through, while a keyboard layout's keys arrive. A Warp that has run
+# Keys from an input method (Dấu, Apple's Telex) are lost in the window the URI opens in a Warp that
+# has just launched: none arrive, or they stop partway through, while a keyboard layout's keys arrive. A Warp that has run
 # for some seconds takes them, so a Warp this cell must launch is launched first and given time.
 warp_launch() {
   [[ "$(osascript -e 'application id "dev.warp.Warp-Stable" is running' 2>/dev/null)" == true ]] && return 0
