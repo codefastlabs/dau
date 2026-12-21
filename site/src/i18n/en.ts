@@ -59,9 +59,9 @@ export const en = {
     title: "How does Dấu get text",
     titleTail: " into apps?",
     lead: "You type the same six keys: V, i, e, e, t, j. Each kind of input method puts “Việt” into the app its own way.",
-    builtInTitle: "Built-in macOS input: underline",
+    builtInTitle: "Built-in input: underline in many apps",
     builtInCaption:
-      "Text goes into the app as you type, but underlined because it isn’t final yet. When you press Space, the word becomes final and the underline goes away.",
+      "In Chrome, VS Code and many other apps, text goes in as you type, but underlined because it isn’t final yet. When you press Space, the word becomes final and the underline goes away.",
     simulatedTitle: "Simulated keys: delete and retype",
     simulatedFakeDelete: "fake ⌫",
     simulatedRetype: "retype",
@@ -73,7 +73,7 @@ export const en = {
     receivesTitle: "What the app receives",
     receivesAxis: "time",
     builtInReceives:
-      "What the app receives from the built-in macOS input method: the word “Việt” is underlined from the V key to the j key, then becomes final when you press Space.",
+      "What Chrome receives from the built-in macOS input method: the word “Việt” is underlined from the V key to the j key, then becomes final when you press Space.",
     builtInMarked: "the underlined word",
     builtInCommitted: "final",
     simulatedReceives:
@@ -337,7 +337,7 @@ export const en = {
     builtIn: {
       q: "How does it differ from the built-in Vietnamese input?",
       aBefore:
-        "The built-in one puts the word you’re typing into the app underlined, and makes it final only when you press Space. Dấu changes letters in place, so the text is final as you type, with no underline. The section ",
+        "In Safari, Mail and Apple’s other apps, the built-in one also changes letters in place. In Chrome, VS Code and many other apps, it puts the word you’re typing into the app underlined, and makes it final only when you press Space. In Chrome and VS Code, Dấu still changes letters in place, so the text is final as you type, with no underline. Dấu can also add a tone mark to a word you’ve already typed, which the built-in one doesn’t do yet. The section ",
       aLink: "How does Dấu get text into apps?",
       aAfter: " compares all three on the same word.",
       verified: "Test-typed and typing correctly in {count} apps on macOS {macOS}: {apps}.",

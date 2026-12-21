@@ -59,9 +59,9 @@ export const vi = {
     title: "Dấu đưa chữ vào ứng dụng",
     titleTail: " như thế nào?",
     lead: "Bạn gõ cùng sáu phím V, i, e, e, t, j. Mỗi loại bộ gõ đưa chữ “Việt” vào ứng dụng theo một cách riêng.",
-    builtInTitle: "Bộ gõ có sẵn của macOS: gạch chân",
+    builtInTitle: "Bộ gõ có sẵn: gạch chân ở nhiều ứng dụng",
     builtInCaption:
-      "Chữ vào ứng dụng ngay khi bạn gõ, nhưng mang nét gạch chân vì chưa chốt. Bạn gõ dấu cách thì từ mới chốt và nét gạch chân mất đi.",
+      "Ở Chrome, VS Code và nhiều ứng dụng khác, chữ vào ngay khi bạn gõ nhưng mang nét gạch chân vì chưa chốt. Bạn gõ dấu cách thì từ mới chốt và nét gạch chân mất đi.",
     simulatedTitle: "Bộ gõ giả lập phím: xoá rồi gõ lại",
     simulatedFakeDelete: "⌫ giả",
     simulatedRetype: "gõ lại",
@@ -73,7 +73,7 @@ export const vi = {
     receivesTitle: "Ứng dụng nhận được",
     receivesAxis: "thời gian",
     builtInReceives:
-      "Ứng dụng nhận được ở bộ gõ có sẵn của macOS: một đoạn chữ “Việt” có nét gạch chân bên dưới từ phím V tới phím j, rồi chốt khi bạn gõ dấu cách.",
+      "Chrome nhận được ở bộ gõ có sẵn của macOS: một đoạn chữ “Việt” có nét gạch chân bên dưới từ phím V tới phím j, rồi chốt khi bạn gõ dấu cách.",
     builtInMarked: "đoạn chữ đang gạch chân",
     builtInCommitted: "chốt",
     simulatedReceives:
@@ -335,7 +335,7 @@ export const vi = {
     builtIn: {
       q: "Khác gì bộ gõ tiếng Việt có sẵn của macOS?",
       aBefore:
-        "Bộ gõ có sẵn đưa từ đang gõ vào ứng dụng kèm nét gạch chân, tới khi bạn gõ dấu cách mới chốt. Dấu thay chữ ngay tại chỗ, nên chữ chốt ngay khi bạn gõ, không có nét gạch chân. Mục ",
+        "Trong Safari, Mail và các ứng dụng khác của Apple, bộ gõ có sẵn cũng thay chữ tại chỗ. Ở Chrome, VS Code và nhiều ứng dụng khác, nó đưa từ đang gõ vào ứng dụng kèm nét gạch chân, tới khi bạn gõ dấu cách mới chốt. Ở Chrome và VS Code, Dấu vẫn thay chữ ngay tại chỗ, nên chữ chốt ngay khi bạn gõ, không có nét gạch chân. Dấu còn thêm được dấu cho chữ đã gõ xong, điều bộ gõ có sẵn chưa làm. Mục ",
       aLink: "Dấu đưa chữ vào ứng dụng như thế nào?",
       aAfter: " so ba cách này trên cùng một chữ.",
       verified: "Đã gõ thử và gõ đúng trong {count} ứng dụng trên macOS {macOS}: {apps}.",
