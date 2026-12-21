@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { AppIcon } from "#components/AppIcon";
 import { LanguageLink } from "#components/LanguageLink";
+import { heavyLoad } from "#data/site-data";
 import { repositoryUrl } from "#links";
 import type { SectionProps } from "#sections/context";
 
@@ -164,7 +165,8 @@ export function Nav({ locale, messages }: SectionProps) {
     };
   }, [menuOpen]);
 
-  const sections: { id: SectionId; label: string }[] = [
+  // Measured is absent from the page until the offered build has heavy-load numbers.
+  const allSections: { id: SectionId; label: string }[] = [
     { id: "day", label: t.features },
     { id: "app", label: t.app },
     { id: "privacy", label: t.privacy },
@@ -175,6 +177,7 @@ export function Nav({ locale, messages }: SectionProps) {
     { id: "faq", label: t.faq },
     { id: "contribute", label: t.contribute },
   ];
+  const sections = allSections.filter(({ id }) => id !== "measured" || heavyLoad);
   const ariaCurrent = (id: SectionId) => (current === id ? "location" : undefined);
   const mask = [hidden.left && fadeLeft, hidden.right && fadeRight].filter(Boolean).join(", ");
 
