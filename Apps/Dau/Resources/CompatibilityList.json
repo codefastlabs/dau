@@ -1,7 +1,7 @@
 {
-  "version": 13,
-  "updated": "2026-12-20",
-  "about": "Dấu labels “Đề xuất” for underlining (D13) only on an app where in-place replacement measured wrong and underline right: Ghostty, Terminal. Every app types without underline until the user turns it on. Apps where a terminal is one field among many (VS Code, Cursor, Claude, WebStorm) are not labeled for their terminal (D43). Bundle IDs from docs/internal/Compatibility.md section 3. The website (site/) reads measured, inPlaceCorrect and measuredMacOS for its app count and its list of apps verified to type correctly; webApps are measured web pages, which have no bundle ID. The app ignores these keys.",
+  "version": 14,
+  "updated": "2026-12-21",
+  "about": "Dấu labels “Đề xuất” for underlining (D13) only on an app where in-place replacement measured wrong and underline right: Ghostty, Warp, Terminal. Every app types without underline until the user turns it on. Apps where a terminal is one field among many (VS Code, Cursor, Claude, WebStorm) are not labeled for their terminal (D43). Bundle IDs from docs/internal/Compatibility.md section 3. The website (site/) reads measured, inPlaceCorrect and measuredMacOS for its app count and its list of apps verified to type correctly; webApps are measured web pages, which have no bundle ID. The app ignores these keys.",
   "apps": [
     {
       "name": "Visual Studio Code",
@@ -99,6 +99,17 @@
       "inPlaceCorrect": false,
       "measuredMacOS": "27",
       "note": "Terminal drawn by the app (AppKit, Metal). Ignores replacementRange and reports the cursor at {0,0}; Dấu has no special handling for it (D43). Measured 11–12/11/2026 (1.4.0, docs/internal/Compatibility.md 5.6): in-place wrong at 120 ms; underline right, but Return right after an underlined word is swallowed (Ghostty's own bug, Apple's Telex too)."
+    },
+    {
+      "name": "Warp",
+      "bundleIDs": [
+        "dev.warp.Warp-Stable"
+      ],
+      "suggestUnderline": true,
+      "measured": true,
+      "inPlaceCorrect": false,
+      "measuredMacOS": "27",
+      "note": "Terminal drawn by the app (Rust, Metal). Its command input reports the cursor at {0,0}, so Dấu leaves the keys as typed. Measured 21/12/2026 (0.2026.12.16, M1 Pro machine, docs/internal/Compatibility.md 5.14): in-place wrong at 120 ms; underline right, but Return right after an underlined word is swallowed (Warp's own bug, Apple's Telex too); a space before Return runs the line."
     },
     {
       "name": "Zalo",

@@ -40,7 +40,8 @@
 #             an empty box first; nothing is opened, navigated, sent or closed, the box is
 #             emptied at the end; alone in a run, ↩ refused; see "Per app")
 #           | pages (a blank Pages document of this run, closed without saving after)
-#           | warp (a Warp window on a folder of this run, opened through warp://; closed after)
+#           | warp (a Warp window on a folder of this run, opened through warp://; closed after;
+#             with ↩ the keys must be `echo … > out.txt↩`, read back from that file)
 #           | gdocs, gdocssafari, wordweb (a new Google Docs document in Chrome or Safari, or a
 #             new Word for the web document in Chrome; one per run, see below)
 #   --all             the apps safari, chrome, vscode and terminal (not every app: some need a login or
@@ -426,6 +427,12 @@ if [[ "$KEYS" == *$'\n'*|| "$KEYS" == *$'\r'* ]]; then
 fi
 if [[ "$KEYS" == *(↩|\{return\}|kc:36\}|kc:76\})* ]]; then
   for app in "${APPS[@]}"; do
+    # Warp: Return runs the line in a shell of this run's folder, and Warp sends a line it takes
+    # for prose to its AI agent: only an echo into out.txt, which the cell reads back (run_warp).
+    if [[ $app == warp ]]; then
+      [[ "$KEYS" == "echo "*"> out.txt"* ]] || log_die 2 "↩ với warp: --keys phải có dạng \"echo … > out.txt↩\" (Return chạy dòng lệnh; dòng giống câu văn bị gửi cho AI của Warp; chữ đọc lại từ out.txt)"
+      continue
+    fi
     [[ $app == (ghostty|xterm|vscodeterm|vscodeswitch|webstormterm|safari|chrome|edge|firefox|brave|vivaldi|zen|vscode|vscodefile|cursor|notes|textedit|mail|sublime|zed|xcode|obsidian|tiptap|webstorm) ]] || log_die 2 "↩ (Return) không dùng với $app: ở ô này Return có thể gửi tin hay chạy lệnh"
   done
 fi

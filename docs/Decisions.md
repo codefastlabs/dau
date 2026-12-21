@@ -56,7 +56,7 @@ Sổ này là nguồn chuẩn duy nhất cho mọi nguyên tắc (N) và quyết
 | [D40](#d40-chữ-dựng-sẵn-và-phím-z) | Chữ dựng sẵn và phím z | Chữ dựng sẵn là chữ cái của từ. Phím z không bỏ mũ hay móc. |
 | [D41](#d41-ngôn-ngữ-giao-diện) | Ngôn ngữ giao diện | Giao diện có tiếng Việt và tiếng Anh, chọn theo ngôn ngữ ưu tiên của macOS. Nội dung song ngữ đặt tiếng Việt trước. |
 | [D42](#d42-ngưỡng-hiệu-năng) | Ngưỡng hiệu năng | Trước mỗi bản phát hành phải chạy bài tải nặng. Vượt ngưỡng thì không phát hành. |
-| [D43](#d43-ô-bỏ-qua-vùng-thay-chữ) | Ô bỏ qua vùng thay chữ | Dấu không xử lý riêng ô bỏ qua vùng thay chữ. Người dùng tự bật gạch chân để gõ đúng ở đó. Ghostty mang nhãn "Đề xuất". |
+| [D43](#d43-ô-bỏ-qua-vùng-thay-chữ) | Ô bỏ qua vùng thay chữ | Dấu không xử lý riêng ô bỏ qua vùng thay chữ. Người dùng tự bật gạch chân để gõ đúng ở đó. Ghostty và Warp mang nhãn "Đề xuất". |
 | [D44](#d44-văn-xuôi-tiếng-việt) | Văn xuôi tiếng Việt | Tài liệu viết thành câu tiếng Việt tự nhiên, rõ ràng, đủ ý và giữ tối đa ý nghĩa gốc, không theo khuôn câu tiếng Anh; chữ trên trang web viết giọng trong sáng, trang nhã; văn bản trong `.claude/` viết bằng tiếng Anh. |
 | [D45](#d45-trang-web) | Trang web | Trang web là trang tĩnh dựng bằng TanStack Start bản React, nằm trong repo của Dấu ở `site/`, có tiếng Việt ở `/` và tiếng Anh ở `/en`, chỉ đếm lượt xem và sự kiện không cookie, không định danh. |
 
@@ -299,16 +299,16 @@ Dấu không bật `.latencyCritical` hay `beginActivity` theo mặc định. D�
 - Gạch chân chỉ là đường lui cho app mà thay tại chỗ chưa sửa được. Người dùng tự bật theo từng app (D5). **Mặc định mọi app không gạch chân.**
 - Nhãn "Đề xuất" trong danh sách tương thích chỉ gắn cho app mà số đo cho thấy thay tại chỗ còn sai ở tốc độ gõ thật. Sửa được ở app nào thì bỏ nhãn của app đó. Dấu không gắn nhãn theo công nghệ giao diện khi chưa đo. Gửi cả chuỗi một lần (0 ms) không phải tốc độ gõ thật, nên không dùng làm tiêu chí.
 - Ở chế độ gạch chân, ký tự chốt chữ (dấu cách, dấu câu) gửi cùng chữ chốt trong một `insertText`, không đi thẳng, cùng lý do với N3.
-- Ghostty và Terminal của macOS là các app có nhãn.
+- Ghostty, Warp và Terminal của macOS là các app có nhãn.
 - **Mức của lỗi gõ:** lỗi gõ xếp mức theo điều kiện đã đo mà nó xảy ra.
   - Mức 1 là sai ở nhịp người gõ (từ khoảng 50 ms giữa hai phím) khi máy và trang bình thường, hay sai ở bài tải của D42 (Ngưỡng hiệu năng). Lỗi mức 1 chặn phát hành.
   - Mức 2 là sai ở nhịp người gõ trong điều kiện xấu mà người dùng vẫn gặp: trang bận tới 300:1000 (`--busy`), máy tải nặng hay một chuỗi phím hiếm. Lỗi mức 2 là việc mở của mốc đang làm.
   - Mức 3 là chỉ sai ở điều kiện dựng ra, vượt mức dùng thật: cả chuỗi phím cách nhau từ 10 ms trở xuống, hay trang treo phần lớn thời gian (từ 600:1000). Lỗi mức 3 không chặn mốc hay bản phát hành và nằm ở [`Compatibility.md`](internal/Compatibility.md) mục 6.11, kèm ranh giới đã đo.
   - Một lỗi chỉ xếp mức 3 khi đã đo ranh giới (điều kiện nhẹ hơn mà Dấu đúng) và đã rõ cơ chế; lỗi chưa rõ cơ chế ở mức 2. Lỗi mức 3 gặp ở điều kiện nhẹ hơn hay có người dùng báo thì lên mức. Lỗi mức 3 vẫn là lỗi của Dấu, không phải hệ quả đã chấp nhận.
 
-**Vì sao:** gạch chân là cách bộ gõ mặc định của macOS hiện chữ. Dấu muốn làm tốt hơn cách đó. Ở Ghostty và Terminal của macOS, số đo cho thấy thay tại chỗ còn sai mà gạch chân thì đúng; kết quả đo ở app này không suy ra cho app kia. Không bộ gõ nào đúng ở mọi điều kiện, nên công sức đặt vào chỗ người dùng gặp; phép thử cực đoan dùng để tìm cơ chế.
+**Vì sao:** gạch chân là cách bộ gõ mặc định của macOS hiện chữ. Dấu muốn làm tốt hơn cách đó. Ở Ghostty, Warp và Terminal của macOS, số đo cho thấy thay tại chỗ còn sai mà gạch chân thì đúng; kết quả đo ở app này không suy ra cho app kia. Không bộ gõ nào đúng ở mọi điều kiện, nên công sức đặt vào chỗ người dùng gặp; phép thử cực đoan dùng để tìm cơ chế.
 
-**Xem thêm:** [`Compatibility.md`](internal/Compatibility.md) mục 6.2; số đo của Terminal và Ghostty ở mục 5.5 và 5.6 cùng file.
+**Xem thêm:** [`Compatibility.md`](internal/Compatibility.md) mục 6.2; số đo của Terminal, Ghostty và Warp ở mục 5.5, 5.6 và 5.14 cùng file.
 
 ### D14. Onboarding
 
@@ -671,16 +671,16 @@ Trước mỗi bản phát hành, chạy `scripts/selftest/load/heavy.sh` với 
 
 ### D43. Ô bỏ qua vùng thay chữ
 
-Có ô nhận chữ của `insertText(_:replacementRange:)` nhưng bỏ qua vùng thay, nên chữ mới thêm vào sau thay vì thay chữ cũ. Các ô đã đo là Ghostty, terminal dựng bằng xterm.js (terminal tích hợp của VS Code) và terminal Reworked của WebStorm. Cursor và terminal trong app Claude cùng cơ chế nhưng chưa đo. **Dấu không xử lý riêng các ô này** mà thay tại chỗ như mọi ô, nên chữ ở đó ra sai. Cách gõ đúng là gạch chân, do người dùng tự bật theo app (D13).
+Có ô nhận chữ của `insertText(_:replacementRange:)` nhưng bỏ qua vùng thay, nên chữ mới thêm vào sau thay vì thay chữ cũ. Các ô đã đo là Ghostty, terminal dựng bằng xterm.js (terminal tích hợp của VS Code) và terminal Reworked của WebStorm. Cursor và terminal trong app Claude cùng cơ chế nhưng chưa đo. Ô lệnh của Warp báo con trỏ ở `{0,0}`, nên Dấu không thay mà để phím đi nguyên; Warp có bỏ qua vùng thay hay không thì chưa đo. **Dấu không xử lý riêng các ô này** mà thay tại chỗ như mọi ô, nên chữ ở đó ra sai. Cách gõ đúng là gạch chân, do người dùng tự bật theo app (D13).
 
-- **Ghostty mang nhãn "Đề xuất"** (D13), vì cả app là terminal nên bật gạch chân không hại ô nào khác.
+- **Ghostty và Warp mang nhãn "Đề xuất"** (D13). Ghostty cả app là terminal, nên bật gạch chân không hại ô nào khác. Ở Warp, ô lệnh là ô gõ chính và thay tại chỗ ở đó không đổi được chữ; các ô khác của Warp chưa đo.
 - **App mà terminal chỉ là một ô** (VS Code, Cursor, app Claude, WebStorm) không được gắn nhãn vì terminal, vì bật gạch chân cho cả app thì mọi ô mất D20 chỉ để chữa một ô.
 
-**Hệ quả đã chấp nhận:** không bật gạch chân thì chữ trong các ô này sai từ đầu tới cuối. Ở Ghostty có gạch chân, Return nhấn ngay sau từ đang gạch chân bị nuốt; đây là lỗi của Ghostty và Telex của Apple cũng bị. Gạch chân không có D20 (D13).
+**Hệ quả đã chấp nhận:** không bật gạch chân thì chữ trong các ô này sai từ đầu tới cuối. Ở Ghostty và Warp có gạch chân, Return nhấn ngay sau từ đang gạch chân bị nuốt; đây là lỗi của hai app đó và Telex của Apple cũng bị. Gạch chân không có D20 (D13).
 
 **Vì sao:** gạch chân đo ra đúng ở cả hai loại ô, còn cách sửa tại chỗ đã thử tốn khoảng 2 600 dòng mã và test mà vẫn không đạt. Mỗi nhánh riêng trong đường xử lý phím là thêm một chỗ có thể sinh lỗi.
 
-**Xem thêm:** cơ chế ở [`GhosttyInput.md`](internal/research/GhosttyInput.md) cho Ghostty và [`TerminalAndUnderline.md`](internal/research/TerminalAndUnderline.md) cho xterm.js; số đo ở [`Compatibility.md`](internal/Compatibility.md) mục 5.6, 5.9, 6.8; cách sửa tại chỗ đã thử là phần mã mà commit `5eb1edb` gỡ.
+**Xem thêm:** cơ chế ở [`GhosttyInput.md`](internal/research/GhosttyInput.md) cho Ghostty và [`TerminalAndUnderline.md`](internal/research/TerminalAndUnderline.md) cho xterm.js; số đo ở [`Compatibility.md`](internal/Compatibility.md) mục 5.6, 5.9, 5.14, 6.8; cách sửa tại chỗ đã thử là phần mã mà commit `5eb1edb` gỡ.
 
 ### D44. Văn xuôi tiếng Việt
 

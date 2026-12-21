@@ -69,7 +69,13 @@ run_warp() {
   fi
   select_dau; type_keys "$WARP_PROC" "$SELFTEST_TITLE-warp"
   shot_window "$WARP_PROC" warp
-  copy_all "$WARP_PROC" "$SELFTEST_TITLE-warp"
+  # Keys that end with Return ran the line in the shell: a line that wrote out.txt gives the text.
+  # No file means Return did not run it, and the line is still in the input to read.
+  if [[ "$KEYS" == *(↩|\{return\}) ]] && wait_until 5 test -s "$dir/out.txt"; then
+    print -rn -- "$(<"$dir/out.txt")"
+  else
+    copy_all "$WARP_PROC" "$SELFTEST_TITLE-warp"
+  fi
   send_keys "$WARP_PROC" "$SELFTEST_TITLE-warp" '{cmd+a}{wait:100}{delete}{wait:200}{cmd+w}' >/dev/null || return 0
   sleep 1.5
   [[ "$(window_names "$WARP_PROC")" != *"$SELFTEST_TITLE-warp"* ]] || log_warn "Còn cửa sổ Warp \"$title\" của lượt chạy, đóng tay giúp"

@@ -74,7 +74,7 @@ struct CompatibilityListTests {
         #expect(CompatibilityList.decode(data) == list)
     }
 
-    @Test("shipped list suggests only Ghostty and Terminal (D13, D43)")
+    @Test("shipped list suggests only Ghostty, Warp and Terminal (D13, D43)")
     func shippedList() throws {
         let data = try Data(contentsOf: Self.shippedURL)
         // Strict decode too, so a typo cannot silently drop an entry.
@@ -84,8 +84,9 @@ struct CompatibilityListTests {
         #expect(list.version >= 1)
         #expect(list.apps.count == rawApps.count)
         let ids = list.suggestedBundleIDs
-        #expect(ids == ["com.mitchellh.ghostty", "com.apple.Terminal"])
+        #expect(ids == ["com.mitchellh.ghostty", "dev.warp.Warp-Stable", "com.apple.Terminal"])
         #expect(list.suggestion(for: "com.mitchellh.ghostty")?.name == "Ghostty")
+        #expect(list.suggestion(for: "dev.warp.Warp-Stable")?.name == "Warp")
         #expect(list.suggestion(for: "com.apple.Terminal")?.name == "Terminal")
         for id in [
             "com.brave.Browser", "company.thebrowser.Browser", "com.vng.zalo",

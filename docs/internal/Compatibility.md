@@ -39,7 +39,7 @@ Bảng dưới đây tóm tắt kết quả của từng ứng dụng. "Đúng" 
 | Antigravity | đúng | chưa đo | không | 21/12/2026, máy M1 Pro, Antigravity 2.42.0 | không có (mục 5.11) |
 | Obsidian | đúng | chưa đo | không | 21/12/2026, máy M3 Max, Obsidian 1.15.1 | không có (mục 5.11) |
 | Notion | đúng | chưa đo | không | 21/12/2026, máy M1 Pro, Notion 7.48.0 | không có (mục 5.11) |
-| Warp | sai: chữ ra nguyên chuỗi phím | đúng | không | 21/12/2026, máy M1 Pro, Warp 0.2026.12.16 | Ô lệnh luôn báo con trỏ ở `{0,0}` (mục 5.14, 6.8) |
+| Warp | sai: chữ ra nguyên chuỗi phím | đúng, nhưng Return ngay sau từ bị nuốt | **có** | 21/12/2026, máy M1 Pro, Warp 0.2026.12.16 | Ô lệnh luôn báo con trỏ ở `{0,0}` (mục 5.14, 6.8) |
 | Word trên web (Chrome) | đúng | mất ký tự đầu khi tài liệu trống vừa bị chọn hết | không | 26/11/2026, máy M1 Pro, Chrome 157.0.8103.79 | không có (mục 5.10) |
 | Google Docs (Chrome, Safari) | sai | chữ gõ liền đúng, nhưng không thêm dấu cho từ đã chốt | không | 26/11/2026, máy M1 Pro, Chrome 157.0.8103.79, Safari 27.2 | Giới hạn đã biết: trang chỉ đưa bộ gõ một ký tự (mục 5.10) |
 
@@ -528,7 +528,16 @@ Cách nhận ra ô chọn rồi gõ (D4, ý "Ô chọn rồi gõ") đo cùng ng�
 | Dấu Debug, gạch chân (`--underline`) | đúng "Tiếng Việt" theo ảnh chụp; nhật ký ghi `kind=mark` rồi `kind=commit` ở mỗi từ |
 | Telex của Apple | đúng "Tiếng Việt" bằng chữ đánh dấu, theo ảnh chụp |
 
-Ô lệnh của Warp nhận phím qua bộ gõ nhưng luôn báo con trỏ ở `{0,0}`, khớp ghi chú thiết kế của XKeyIM ([`WebEditorInput.md`](research/WebEditorInput.md) mục 2). Chữ đọc được không khớp chữ Dấu vừa gõ, nên Dấu không thay mà để phím đi nguyên. Với chữ đánh dấu, ⌘A không chọn được chữ đang soạn nên script không đọc lại được chữ; ảnh chụp là bằng chứng. Return ngay sau từ gạch chân chưa đo.
+Ô lệnh của Warp nhận phím qua bộ gõ nhưng luôn báo con trỏ ở `{0,0}`, khớp ghi chú thiết kế của XKeyIM ([`WebEditorInput.md`](research/WebEditorInput.md) mục 2). Chữ đọc được không khớp chữ Dấu vừa gõ, nên Dấu không thay mà để phím đi nguyên. Với chữ đánh dấu, ⌘A không chọn được chữ đang soạn nên script không đọc lại được chữ; ảnh chụp là bằng chứng. Warp mang nhãn "Đề xuất" (D13, D43).
+
+Return ngay sau từ gạch chân bị nuốt, như ở Ghostty. Cùng ngày, máy và bản Debug, `--keys 'echo Vieetj > out.txt↩' --expect 'Việt'`: ô `warp` chạy dòng lệnh trong thư mục của lượt chạy và đọc chữ từ `out.txt`. Không có file thì dòng còn nằm trong ô lệnh và script đọc dòng đó.
+
+| Ô | Kết quả |
+|---|---|
+| Dấu, gạch chân | Return bị nuốt 3/3: dòng "echo Việt > out.txt" còn trong ô lệnh |
+| Telex của Apple | Return bị nuốt 1/1, như Dấu |
+| Dấu, gạch chân, dấu cách trước Return (`… out.txt ↩`) | đúng "Việt" 1/1 |
+| Dấu, thay tại chỗ | Return chạy dòng, file ghi "Vieetj" 1/1 (chữ sai như trên) |
 
 ## 6. Giới hạn đã biết
 
@@ -578,7 +587,7 @@ Lỗi này còn làm chữ đã xoá hiện lại. Sau một ⌫ mà Dấu khôn
 - Ghostty 1.4.0 không thay theo `replacementRange` và báo `selectedRange` là `{0,0}`. Đây không phải trường hợp app trả lời chậm (mục 6.2), nên hỏi lại bao lâu cũng không đúng. Dấu không xử lý riêng (D43): thay tại chỗ sai và gạch chân đúng. Ghostty mang nhãn "Đề xuất". Số đo nằm ở mục 5.6.
 - Terminal Reworked của WebStorm 2026.3 cùng loại. Thay tại chỗ ở đó sai, còn gạch chân đúng (mục 5.9). Terminal này không gắn nhãn (D43).
 - Terminal dựng bằng xterm.js cho thay tại chỗ sai và gạch chân đúng, kể cả ở trình soạn thảo cùng cửa sổ khi chuyển ô. Số đo nằm ở mục 2 của `TerminalAndUnderline.md`. Terminal tích hợp của VS Code thuộc loại này. Cursor và app Claude dùng cùng cơ chế nhưng chưa đo. Các app này không gắn nhãn (D43).
-- Ô lệnh của Warp 0.2026.12.16 cũng báo `selectedRange` là `{0,0}`. Ở đó Dấu không thay mà để phím đi nguyên, còn gạch chân đúng (mục 5.14). Warp chưa gắn nhãn.
+- Ô lệnh của Warp 0.2026.12.16 cũng báo `selectedRange` là `{0,0}`. Ở đó Dấu không thay mà để phím đi nguyên, còn gạch chân đúng. Warp mang nhãn "Đề xuất" và cũng nuốt Return ngay sau từ gạch chân (mục 5.14).
 - Ghostty nuốt Return ngay sau khi chốt chữ gạch chân, với Dấu và với Telex của Apple. Đây là lỗi của Ghostty. Tình trạng bản sửa của Ghostty nằm ở [`GhosttyInput.md`](research/GhosttyInput.md) mục 4.
 - Gạch chân (D13) không có D20. Khi ⌫ về từ đã chốt hay ← vào giữa từ rồi gõ dấu, chữ ra là chữ gốc ("baj", "tôsi"). Telex của Apple cũng vậy. Ứng dụng thay tại chỗ đúng (như Sublime Text) không nên bật gạch chân.
 
