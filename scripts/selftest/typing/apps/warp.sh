@@ -5,9 +5,19 @@
 # (warp://action/new_window?path=…), so its title names that folder and the guard tells it from
 # the user's windows. Warp has no AppleScript dictionary.
 WARP_PROC=stable
+# Keys from an input method (Dấu, Apple's Telex) are lost in a Warp that has just launched: none
+# arrive, or they stop partway through, while a keyboard layout's keys arrive. A Warp that has run
+# for some seconds takes them, so a Warp this cell must launch is launched first and given time.
+warp_launch() {
+  [[ "$(osascript -e 'application id "dev.warp.Warp-Stable" is running' 2>/dev/null)" == true ]] && return 0
+  open -b dev.warp.Warp-Stable || return 1
+  wait_until -i 0.5 30 eval '[[ -n "$(window_names "$WARP_PROC")" ]]' || return 1
+  sleep 8  # Fixed: Warp shows no readable sign of when input method keys start to arrive
+}
 run_warp() {
   local dir="$WORK/$SELFTEST_TITLE-warp" title
   mkdir -p "$dir"
+  warp_launch || { no_result "Warp không mở được"; return 0; }
   open "warp://action/new_window?path=$dir" || { no_result "Warp không mở được URI new_window"; return 0; }
   wait_until -i 0.5 30 is_frontmost "$WARP_PROC" || { no_result "Warp không lên trước sau 30 giây"; return 0; }
   wait_until -i 0.5 10 eval '[[ "$(front_window_name "$WARP_PROC")" == *"$SELFTEST_TITLE-warp"* ]]'

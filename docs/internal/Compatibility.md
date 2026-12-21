@@ -520,7 +520,7 @@ Cách nhận ra ô chọn rồi gõ (D4, ý "Ô chọn rồi gõ") đo cùng ng�
 
 ### 5.14 Warp
 
-Ô `warp` của `scripts/selftest/typing/run.sh` mở một cửa sổ Warp trên thư mục của lượt chạy bằng URI `warp://action/new_window`; focus nằm ở ô lệnh (`AXTextArea` "text entry area"). Đo ngày 21/12/2026 trên máy M1 Pro, macOS 27.2.1, Warp 0.2026.12.16, 120 ms, `--keys 'Tieengs Vieetj' --expect 'Tiếng Việt'`, mỗi ô 1 lượt:
+Ô `warp` của `scripts/selftest/typing/run.sh` mở một cửa sổ Warp trên thư mục của lượt chạy bằng URI `warp://action/new_window`; focus nằm ở ô lệnh (`AXTextArea` "text entry area"). Warp vừa được URI khởi động thì mất phím của bộ gõ: ngày 21/12/2026, ở 6/7 lượt không phím nào tới ô lệnh hoặc phím dừng giữa câu, cả với Dấu lẫn Telex của Apple, trong khi phím của bố cục U.S. vẫn tới. Khi Warp đã chạy vài giây, ô đọc đủ chữ ở 8/8 lượt, nên ô mở Warp trước và chờ 8 giây rồi mới mở cửa sổ. Mở Warp bằng Dock rồi gõ ngay chưa đo. Đo ngày 21/12/2026 trên máy M1 Pro, macOS 27.2.1, Warp 0.2026.12.16, 120 ms, `--keys 'Tieengs Vieetj' --expect 'Tiếng Việt'`, mỗi ô 1 lượt:
 
 | Ô | Kết quả |
 |---|---|
