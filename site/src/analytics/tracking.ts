@@ -2,6 +2,7 @@
 // (D45). Events go only to the consent-exempt lane of @codefast/tracking.
 
 import { createClientTracker } from "@codefast/tracking/client/create-client-tracker";
+import { createConsentDecision } from "@codefast/tracking/core/consent";
 import { defineEventCatalog } from "@codefast/tracking/core/event-catalog";
 import { createVercelAnalyticsDestination } from "@codefast/tracking/destinations/vercel-analytics";
 import { inject } from "@vercel/analytics";
@@ -19,8 +20,9 @@ const catalog = defineEventCatalog({
 const tracker = createClientTracker({
   catalog,
   destinations: [createVercelAnalyticsDestination({ consentRequirement: "exempt" })],
-  // Closed gate: only exempt destinations receive events and no identifier is ever made.
-  isAnalyticsAllowed: () => false,
+  // No category granted: only exempt destinations receive events and no identifier is ever made.
+  // Without getConsent the tracker treats every destination as permitted.
+  getConsent: () => createConsentDecision([]),
   anonymousId: () => "",
 });
 
