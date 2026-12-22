@@ -6,7 +6,7 @@
 # running is launched once before its first cell and quit normally after its last, then
 # webstorm-cleanup.sh removes the entries the self test left in its settings; textedit: a TextEdit
 # that was not running is launched once before its first cell and quit after its last when no
-# document is left)
+# document is left; safari, zed, vscodefile: the same, app-once.sh. An app that was running is never quit)
 #
 # Usage:
 #   scripts/selftest/typing/regression.sh (--apps A,B | --cases ID,ID | --all) [options]
@@ -71,6 +71,7 @@ source "$ROOT/scripts/lib/wait.sh"
 source "$ROOT/scripts/lib/args.sh"
 source "$HERE/typing-common.sh"
 source "$HERE/regression-ledger.sh"
+source "$HERE/app-once.sh"
 source "$ROOT/scripts/lib/bundle-info.sh"
 RUN="$HERE/run.sh"
 CASES_FILE="$HERE/regression-cases.tsv"
@@ -299,7 +300,7 @@ stop_log_stream() {
   [[ -n "$LOG_STREAM_FILE" ]] && rm -f "$LOG_STREAM_FILE.pid"
   LOG_STREAM_PID=""
 }
-trap 'te_finish; ws_finish; stop_log_stream' EXIT
+trap 'app_once_finish_all; te_finish; ws_finish; stop_log_stream' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
@@ -436,6 +437,7 @@ for app in $APPS; do
   if app_has_cells $app; then
     [[ $app == (webstorm|webstormterm) ]] && ws_start
     [[ $app == textedit ]] && te_start
+    app_once_start "$app" "$(app_bundle_id "$app")"
   fi
   for i in $SELECTED; do
     id="${CASE_ID[i]}"; key="$app|$id"
@@ -494,7 +496,9 @@ for app in $APPS; do
   done
   (( APP_INDEX == WS_LAST )) && ws_finish
   (( APP_INDEX == TE_LAST )) && te_finish
+  app_once_finish "$app"
 done
+app_once_finish_all
 te_finish
 ws_finish
 stop_log_stream

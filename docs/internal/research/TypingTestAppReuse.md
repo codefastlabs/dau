@@ -35,16 +35,16 @@ Cộng các lần chờ cố định không theo app (pha 4, 6, 7, 9), mỗi ô 
 
 | Ô | Mở | Đóng | Mở lại app mỗi ô? |
 |---|---|---|---|
-| `safari`, `chrome` | `open -a` trang thử, chờ tới 5 giây rồi 10 giây (hỏi lại mỗi 0,3 giây) | ⌘W, chờ tới 3 giây | không |
+| `safari`, `chrome` | `open -a` trang thử, chờ tới 5 giây rồi 10 giây (hỏi lại mỗi 0,3 giây) | ⌘W, chờ tới 3 giây | không; `regression.sh` mở Safari một lần khi nó chưa chạy (`app-once.sh`), còn Chrome chưa chạy thì mở và thoát ở mỗi ô |
 | `tiptap` | như `chrome`, trang nạp TipTap qua mạng | như `chrome` | không |
 | `textedit` | AppleScript `make new document`, đưa cửa sổ lên trước, chờ tới 10 giây | xoá chữ rồi bỏ tài liệu bằng nút "Delete" (`discard-textedit-document.applescript`) | không, vì `regression.sh` mở TextEdit một lần (`te_start`) |
 | `notes` | ⌘N, chờ ghi chú trống tới 5 giây | ⌘A ⌫, xoá ghi chú qua AppleScript | không |
-| `vscodefile` | `code --new-window` trên tệp trống, đưa cửa sổ lên mỗi 0,5 giây, tới 40 lần | ⌘A ⌫ ⌘S, chờ 0,5 giây, bấm nút đóng, chờ 0,5 giây | không |
-| `zed` | `cli -n` trên tệp trống, hỏi lại mỗi 0,5 giây, tới 60 lần | ⌘A ⌫ ⌘S, chờ 500 ms, ⌘W, chờ tới 3 rồi 10 giây | không |
+| `vscodefile` | `code --new-window` trên tệp trống, đưa cửa sổ lên mỗi 0,5 giây, tới 40 lần | ⌘A ⌫ ⌘S, chờ 0,5 giây, bấm nút đóng, chờ 0,5 giây | không, vì `regression.sh` mở VS Code một lần (`app-once.sh`) |
+| `zed` | `cli -n` trên tệp trống, hỏi lại mỗi 0,5 giây, tới 60 lần | ⌘A ⌫ ⌘S, chờ 500 ms, ⌘W, bấm nút đóng ngay vì Zed giữ cửa sổ sau ⌘W, chờ tới 10 giây | không, vì `regression.sh` mở Zed một lần (`app-once.sh`) |
 | `webstorm` | `--temp-project` mở một cửa sổ dự án tạm, hỏi lại mỗi 0,5 giây, tới 240 lần; rồi chờ cố định 2 giây, Esc, 0,3 giây | đóng cửa sổ bằng nút đóng, hỏi lại mỗi 0,5 giây | không, vì `regression.sh` mở WebStorm một lần (`ws_start`, chờ cố định 8 giây) |
 | `obsidian` | thoát Obsidian (chờ tới 10 giây), sửa `obsidian.json`, mở URL `obsidian://`, chờ tới 20 giây | thoát Obsidian lần nữa, trả `obsidian.json` (`obs_cleanup`) | **có** |
 
-Nguồn: `scripts/selftest/typing/apps/browsers.sh`, `chrome-pages.sh`, `apple-apps.sh`, `vscode.sh`, `editors.sh`, `webstorm.sh` và `regression.sh`.
+Nguồn: `scripts/selftest/typing/apps/browsers.sh`, `chrome-pages.sh`, `apple-apps.sh`, `vscode.sh`, `editors.sh`, `webstorm.sh`, `app-once.sh` và `regression.sh`.
 
 ### 1.3 Số đo đã có
 
@@ -53,6 +53,8 @@ Repo không giữ `cells.tsv` hay `run.log` của lượt nào, nên dòng dư�
 | Lượt | Ô | Thời gian | Giây mỗi ô |
 |---|---|---|---|
 | `regression.sh --all`, 80 ± 30 ms, bản Debug của `5518cb9`, máy M3 Max, macOS 27.3, 20/12/2026 | 98 | 18 phút 16 giây | khoảng 11,2; trong đó 3,0 trước khi gõ và 1,2 sau khi gõ |
+
+Mở app một lần (`app-once.sh`) bớt 2 tới 4 giây mỗi ô. Đo ngày 23/12/2026 trên máy M1 Pro, macOS 27.3.1, 80 ± 30 ms, bản Release `1472ff1`, cùng ca ở hai lượt, tính từ lúc ô bắt đầu tới lúc ô kế tiếp bắt đầu: Safari từ 13,3 xuống 11,7 giây (3 ô), VS Code từ 14,3 xuống 12,3 giây (3 ô), Zed từ 13,0 xuống 9,5 giây (2 ô, nhờ không chờ 3 giây sau ⌘W, vì Zed đang chạy sẵn ở cả hai lượt). Cả 14 ô của lượt sau đều đúng, và Safari cùng VS Code do lượt chạy mở đều đã thoát. Chưa đo lúc Zed chưa chạy.
 
 Khi gõ với `--out`, tệp `<app>.sent` ghi khoảng cách giữa hai phím đã gửi. Phép thử ở mục 4 dùng tệp đó để tách phần gõ khỏi phần còn lại mà không cần ước.
 

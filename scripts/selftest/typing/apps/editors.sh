@@ -42,6 +42,8 @@ run_sublime() {
 # empty file of this run, in a window of its own: $1 the System Events process, the rest
 # the command that opens a file (the file is appended). After the text is read back the
 # file is emptied and saved (it is this run's own file), so ⌘W closes it without asking.
+# CLI_EDITOR_KEEPS_WINDOW=1: ⌘W closes the tab but not the window in this editor, so its close
+# button is clicked without waiting for the window to go.
 editor_front() { # process
   front_ok "$1" "$SELFTEST_TITLE" && return 0
   osascript -e "tell application \"System Events\" to tell process \"$1\"
@@ -68,9 +70,8 @@ cli_editor() { # process command...
   shot_window "$proc" "${(L)proc}"
   copy_all "$proc" "$SELFTEST_TITLE"
   send_keys "$proc" "$SELFTEST_TITLE" '{cmd+a}{wait:100}{delete}{wait:200}{cmd+s}{wait:500}{cmd+w}' >/dev/null || return 0
-  # Zed closes the tab but keeps the window, named after the file it was opened on.
   # Closed one at a time: the list of windows shrinks with each click.
-  wait_until 3 editor_closed "$proc" || osascript -e "tell application \"System Events\" to tell process \"$proc\"
+  { (( ! ${CLI_EDITOR_KEEPS_WINDOW:-0} )) && wait_until 3 editor_closed "$proc" } || osascript -e "tell application \"System Events\" to tell process \"$proc\"
     repeat 5 times
       if not (exists (first window whose name contains \"$SELFTEST_TITLE\")) then exit repeat
       click (first button of (first window whose name contains \"$SELFTEST_TITLE\") whose subrole is \"AXCloseButton\")
@@ -264,8 +265,9 @@ run_notion() {
   notion_trash "$SELFTEST_TITLE"
   notion_restore_window
 }
-# Zed: GPUI, its own text input, not AppKit's text system.
-run_zed() { cli_editor Zed /Applications/Zed.app/Contents/MacOS/cli -n; }
+# Zed: GPUI, its own text input, not AppKit's text system. After ⌘W its window stays, named after
+# the file it was opened on.
+run_zed() { CLI_EDITOR_KEEPS_WINDOW=1 cli_editor Zed /Applications/Zed.app/Contents/MacOS/cli -n; }
 # Xcode's source editor; xed opens the file in Xcode.
 run_xcode() { cli_editor Xcode /usr/bin/xed; }
 run_xcodeswift() { CLI_EDITOR_EXT=swift cli_editor Xcode /usr/bin/xed; }
