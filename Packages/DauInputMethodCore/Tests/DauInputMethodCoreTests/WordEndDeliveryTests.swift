@@ -180,6 +180,10 @@ struct WordEndDeliveryTests {
             s.composer.wordEndDelivery = delivery
             s.interval = setup.interval
             for key in keys {
+                guard key != "⌘" else {
+                    s.key(.ignore)
+                    continue
+                }
                 guard key == "↵" || key == "⇥" else {
                     s.type(String(key))
                     continue
@@ -199,7 +203,9 @@ struct WordEndDeliveryTests {
         arguments: [0.02, 0.08], [true, false])
     func givenAfterWithheld(interval: TimeInterval, addMarks: Bool) {
         let setup = Setup(addMarks: addMarks, interval: interval)
-        for keys in ["tooi↵anh⏎", "vaf↵em⏎", "ddi↵nha⏎", "Sunrise↵anh⏎", "too↵windows⏎"] {
+        for keys in ["tooi↵anh⏎", "vaf↵em⏎", "ddi↵nha⏎", "Sunrise↵anh⏎", "too↵windows⏎"]
+            .flatMap({ [$0, "⌘" + $0] })
+        {
             for delivery in [WordEndDelivery.unknown, .given] {
                 let r = Self.seenAndWithheld(keys, setup: setup, delivery: delivery)
                 #expect(r.withheld == r.seen, "\(keys) \(delivery)")
@@ -226,6 +232,19 @@ struct WordEndDeliveryTests {
     func withheldReturnIndents(indent: Int, addMarks: Bool) {
         let setup = Setup(addMarks: addMarks)
         for keys in ["cha⇥w ", "ban⇥worry ", "Sunrise⇥tooi ", "Sunrise⇥anh⏎", "program⇥tooi "] {
+            let r = Self.seenAndWithheld(keys, setup: setup, indent: indent)
+            #expect(r.withheld == r.seen, "\(keys)")
+            #expect(r.overCalls == 0, "\(keys)")
+        }
+    }
+
+    @Test(
+        "an indentation so deep that the read starts inside the word before it",
+        arguments: [true, false])
+    func readStartsInsideWord(addMarks: Bool) {
+        let setup = Setup(addMarks: addMarks)
+        let indent = InPlaceComposer.readLength + UnseenWordEnd.unseenLimit - 3
+        for keys in ["cha⇥w ", "ban⇥worry ", "nha⇥uw "] {
             let r = Self.seenAndWithheld(keys, setup: setup, indent: indent)
             #expect(r.withheld == r.seen, "\(keys)")
             #expect(r.overCalls == 0, "\(keys)")
