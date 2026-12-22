@@ -167,6 +167,8 @@ _dau_row() { # color-code mark name text right: one phase row, cut to the width,
   print -rn -- "${e}[2K"$'\r'"${e}[${code}m${mark}${e}[0m ${e}[1m${(r:_dau_name_w:)name}${e}[0m ${text}$(_dau_fill $(( room - ${#text} + 1 )))${e}[2m${right}${e}[0m"
 }
 
+# The row's text comes from a file, so a status set in a subshell reaches this spinner: one
+# started there would have a pid this shell never learns, and nothing would stop it.
 _dau_spin_start() {
   (( DAU_LOG_LIVE )) && [[ -n $_dau_phase ]] || return 0
   local parent=$$
@@ -175,6 +177,7 @@ _dau_spin_start() {
     local -a frames=(⠋ ⠙ ⠹ ⠸ ⠼ ⠴ ⠦ ⠧ ⠇ ⠏)
     local -i i=0
     while kill -0 $parent 2>/dev/null; do
+      IFS= read -r _dau_phase_text 2>/dev/null < $_dau_notes_file.status || true
       _dau_row '1;34' ${frames[i % 10 + 1]} "$_dau_phase" "$_dau_phase_text" \
         "$_dau_counter $(log_duration $(( EPOCHREALTIME - _dau_phase_t0 )))"
       zselect -t 10 2>/dev/null || true
@@ -185,7 +188,7 @@ _dau_spin_start() {
     _dau_row '1;31' ✗ "$_dau_phase" "dừng" ""
     print
     _dau_notes_flush
-    rm -f -- $_dau_notes_file
+    rm -f -- $_dau_notes_file{,.status}
   ) &!
   _dau_spin_pid=$!
 }
@@ -211,7 +214,7 @@ _dau_finish() { # exit status
   (( sysparams[pid] == _dau_main_pid )) || return 0
   if (( DAU_LOG_AGENT )); then
     [[ -n $_dau_phase ]] && _dau_phase_end fail "dừng"
-    [[ -z $_dau_notes_file ]] || rm -f -- $_dau_notes_file
+    [[ -z $_dau_notes_file ]] || rm -f -- $_dau_notes_file{,.status}
     if (( ! _dau_done_said && st != 0 )); then
       _dau_set_worst fail
       _dau_done_said=1
@@ -223,7 +226,7 @@ _dau_finish() { # exit status
   rm -f -- $_dau_worst_file
   (( DAU_LOG_LIVE )) || return 0
   [[ -n $_dau_phase ]] && _dau_phase_end fail "dừng"
-  [[ -z $_dau_notes_file ]] || rm -f -- $_dau_notes_file
+  [[ -z $_dau_notes_file ]] || rm -f -- $_dau_notes_file{,.status}
   return 0
 }
 
@@ -263,6 +266,7 @@ log_phase() { # name [text]
     :   # the phase prints one line when it ends
   elif (( DAU_LOG_LIVE )); then
     _dau_cols=$(_dau_width) _dau_gutter=0
+    print -r -- "$_dau_phase_text" >| $_dau_notes_file.status
     _dau_spin_start
   elif [[ ${GITHUB_ACTIONS-} == true ]]; then
     # GitHub folds each phase into a group; the result line comes after it, so it shows folded.
@@ -275,9 +279,7 @@ log_phase() { # name [text]
 
 log_phase_status() { # text
   (( DAU_LOG_LIVE )) && [[ -n $_dau_phase ]] || return 0
-  _dau_spin_stop
-  _dau_phase_text=$1
-  _dau_spin_start
+  print -r -- "$1" >| $_dau_notes_file.status
 }
 
 _dau_phase_end() { # ok|warn|fail|skip text
