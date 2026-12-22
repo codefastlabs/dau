@@ -100,7 +100,8 @@ extension InPlaceComposer {
 
     /// The text read before `selection` shows an unseen word end in the word `keyOnWord` holds
     /// (`UnseenWordEnd.find`): the caret is anchored at the app's answer and the split is sent
-    /// in one `insertText`. nil: no such word end.
+    /// in one `insertText`, unless it changes no text (Return, or a key that undoes a mark the
+    /// text does not show). nil: no such word end.
     mutating func endWordAtUnseenBoundary(
         _ keyOnWord: (engine: VietEngine, key: UnseenWordEnd.Key),
         selection: NSRange, attempt: Attempt,
@@ -121,6 +122,11 @@ extension InPlaceComposer {
         wordEndDelivery.noteWithheld()
         var attempt = attempt
         attempt.followedCaret = selection.location
+        guard unseenEnd.changesText else {
+            var outcome = Outcome(consumed: true, kind: .unseenWordEnd)
+            outcome.attempt = attempt
+            return outcome
+        }
         return replaceAtFollowed(
             selection.location, deleteCount: unseenEnd.range.length, text: unseenEnd.text,
             kind: .unseenWordEnd, attempt: attempt, client: client)

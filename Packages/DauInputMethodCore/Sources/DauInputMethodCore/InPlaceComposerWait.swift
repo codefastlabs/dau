@@ -246,7 +246,7 @@ extension InPlaceComposer {
         guard answer.length == 0, answer.location != NSNotFound, answer.location >= 0 else {
             return
         }
-        tracker.anchor(at: answer.location, afterShortcut: afterShortcut)
+        tracker.anchorUnread(at: answer.location, afterShortcut: afterShortcut)
     }
 
     /// Inserts at the current selection without asking where it is (deleteCount 0).

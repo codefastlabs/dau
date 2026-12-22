@@ -37,6 +37,10 @@ struct CursorTracker: Equatable {
     /// The followed caret was anchored at an answer right after a shortcut, and no text read
     /// since has shown where it is (D11 "Sau phím tắt"; `resolveAfterShortcut`).
     private(set) var anchoredAfterShortcut = false
+    /// The followed caret was anchored at an answer with no text read (`anchorUnread`), and no
+    /// answer since has confirmed it. The length of the word being typed confirms nothing: a
+    /// client that holds only that word answers it too.
+    private(set) var anchoredUnread = false
 
     enum Plan: Equatable {
         /// Replace this range (deleteCount UTF-16 units before the cursor).
@@ -150,6 +154,7 @@ struct CursorTracker: Equatable {
     /// shortcut, which may be from before the app applied it (`anchoredAfterShortcut`).
     mutating func anchor(at location: Int, afterShortcut: Bool = false) {
         provedLateAnswer = nil
+        anchoredUnread = false
         if followed.caret != location {
             forgetFollowedCaret()
             guard ClientRange.isUsable(position: location) else { return }
@@ -160,6 +165,24 @@ struct CursorTracker: Equatable {
             lateness.startOnTime(missing: 0)
         }
         anchoredAfterShortcut = afterShortcut && coordinates == .document
+    }
+
+    /// `anchor` where nothing was read to tell what the client holds: `trustsHeldWord` may still
+    /// turn the caret down.
+    mutating func anchorUnread(at location: Int, afterShortcut: Bool) {
+        anchor(at: location, afterShortcut: afterShortcut)
+        anchoredUnread = followed.caret != nil && coordinates == .document
+    }
+
+    /// `read`, all the client holds before `answer`, is `word` or its last unit. A client that
+    /// holds only the word before the caret answers so on time, and so may a late one counting
+    /// from the start of the document. A caret anchored with nothing read cannot tell them apart,
+    /// so the answer stands, as with no caret followed.
+    func trustsHeldWord(_ read: [UInt16], at answer: NSRange, word: [Unicode.Scalar]) -> Bool {
+        guard anchoredUnread, answer.length == 0, !read.isEmpty, read.count == answer.location
+        else { return false }
+        let units = Array(String(String.UnicodeScalarView(word)).utf16)
+        return read == units || read.count == 1 && read.last == units.last
     }
 
     /// This tracker with its positions moved by `offset` and only its last `count` edits:
@@ -213,9 +236,12 @@ struct CursorTracker: Equatable {
 
     /// The app answered at the followed caret: it has every edit except those such an
     /// answer cannot show (`FollowedText.editsAnAnswerAtCaretMayLack`). Held text is
-    /// rewritten at every word, so no such count applies there.
-    mutating func answeredOnTime() {
+    /// rewritten at every word, so no such count applies there. `word`: the word
+    /// being typed (`anchoredUnread`).
+    mutating func answeredOnTime(word: [Unicode.Scalar]? = nil) {
         provedLateAnswer = nil
+        // Scalars of a word are one UTF-16 unit each, as the engine's letters are in the BMP.
+        if anchoredUnread, followed.caret != word?.count { anchoredUnread = false }
         lateness.startOnTime(
             missing: coordinates == .heldText ? 0 : followed.editsAnAnswerAtCaretMayLack)
     }
@@ -225,7 +251,7 @@ struct CursorTracker: Equatable {
     mutating func noteLateProof(of answer: NSRange, read: [UInt16], proved: Bool) {
         provedLateAnswer =
             proved && coordinates == .document ? LateAnswer(selection: answer, read: read) : nil
-        if proved { anchoredAfterShortcut = false }
+        if proved { (anchoredAfterShortcut, anchoredUnread) = (false, false) }
     }
 
     /// In a burst, `answer` and `read`, the text before it, are those last proved late, so
@@ -243,6 +269,7 @@ struct CursorTracker: Equatable {
         coordinates = .heldText
         provedLateAnswer = nil
         anchoredAfterShortcut = false
+        anchoredUnread = false
         guard let held = followed.held else {
             invalidate()
             return
@@ -304,6 +331,7 @@ struct CursorTracker: Equatable {
     private mutating func forgetFollowedCaret() {
         provedLateAnswer = nil
         anchoredAfterShortcut = false
+        anchoredUnread = false
         followed.forget()
         lateness.forget()
     }

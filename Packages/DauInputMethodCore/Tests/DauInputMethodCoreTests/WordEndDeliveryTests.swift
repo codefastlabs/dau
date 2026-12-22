@@ -214,6 +214,32 @@ struct WordEndDeliveryTests {
         }
     }
 
+    /// "tooi" and "anh" both end as shown.
+    @Test(
+        "a word end found at a Return that changes no text: no empty insertion",
+        arguments: [true, false])
+    func wordEndWithoutChange(addMarks: Bool) {
+        var s = InPlaceSession()
+        s.composer.addMarksEnabled = addMarks
+        s.type("tooi")
+        s.doc.defaultAction(.endWord)
+        s.type("anh")
+        let before = s.doc.calls.count
+        s.key(.endWord)
+        #expect(s.doc.text == "tôi\nanh\n")
+        #expect(s.kinds.last == .unseenWordEnd)
+        #expect(!s.doc.calls[before...].contains { if case .insert = $0 { true } else { false } })
+    }
+
+    /// The last "w" gives the "ww" already shown. A key left to the app is an issue of its own
+    /// (`InPlaceSession`).
+    @Test("a word end found at a character that changes no text: the key is consumed")
+    func characterWithoutChange() {
+        let r = Self.seenAndWithheld("xin↵www ", setup: Setup(), delivery: .given)
+        #expect(r.withheld == r.seen)
+        #expect(r.overCalls == 0)
+    }
+
     @Test(
         "the first word after punctuation or a space, where no read placed the caret",
         arguments: [0.02, 0.08], [true, false])

@@ -22,7 +22,7 @@ extension InPlaceComposer {
         if !readProvedLate, let followed = tracker.followed.caret,
             selection == NSRange(location: followed, length: 0)
         {
-            tracker.answeredOnTime()
+            tracker.answeredOnTime(word: word)
             if tracker.coordinates == .heldText { keyHeld.answer = .now }
         }
         let text = insert.description
@@ -72,6 +72,10 @@ extension InPlaceComposer {
             attempt.proofWordAtAnswer = Self.word(in: units) == word ? 1 : 0
             attempt.noteReadTail(units, typed: tracker.followed.typedBeforeCaret)
         #endif
+        if tracker.trustsHeldWord(units, at: selection, word: word) {
+            tracker.restart(at: selection.location)
+            return nil
+        }
         if tracker.isStillProvedLate(selection, read: units) {
             return replaceAtFollowed(
                 followed, deleteCount: deleteCount, text: text, kind: .lateSame,

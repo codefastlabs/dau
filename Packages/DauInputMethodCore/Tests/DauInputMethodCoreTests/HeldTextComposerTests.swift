@@ -121,6 +121,30 @@ struct HeldTextComposerTests {
         #expect(s.overCalls == 0 && d.overCalls == 0 && b.overCalls == 0)
     }
 
+    /// The field answers with the word before its caret, which a late client counting from the
+    /// start of the document could answer too.
+    @Test(
+        "the caret asked for at the first character: the word the field holds is replaced in it",
+        arguments: [WordEndDelivery.unknown, .withheld(givenSince: 0)], [true, false])
+    func firstWordAfterUnreadAnchor(delivery: WordEndDelivery, addMarks: Bool) {
+        func sent(_ keys: String, _ answers: [Int: (Int, String)]) -> String {
+            var s = Session()
+            s.composer.wordEndDelivery = delivery
+            s.composer.addMarksEnabled = addMarks
+            s.type(keys, answers: answers)
+            #expect(s.overCalls == 0, "\(keys)")
+            return s.sent
+        }
+        #expect(sent(" as", [0: (0, ""), 2: (1, "a")]) == "á 0,1")
+        #expect(sent("\"oo", [0: (0, ""), 2: (1, "o")]) == "ô 0,1")
+        #expect(sent("(uw", [0: (0, ""), 2: (1, "u")]) == "ư 0,1")
+        #expect(sent("(ddaa", [0: (0, ""), 2: (1, "d"), 4: (2, "đa")]) == "â 1,1")
+        #expect(sent("- too", [0: (0, ""), 2: (1, " "), 4: (2, "to")]) == "ô 1,1")
+        guard !addMarks else { return }
+        #expect(sent("as as", [0: (0, ""), 1: (1, "a"), 4: (1, "a")]) == "á 0,1")
+        #expect(sent("bas bas", [0: (0, ""), 2: (2, "ba"), 6: (2, "ba")]) == "á 1,1")
+    }
+
     @Test(
         "an answer that shows the document: back to its coordinates, the key handled as a mismatch there"
     )

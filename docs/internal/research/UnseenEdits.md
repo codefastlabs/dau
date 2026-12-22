@@ -174,9 +174,10 @@ App giả chậm 0 đến 200 ms, đưa mọi Return:
 | 1.000 dãy mỗi cấu hình, 18 cấu hình | bật | không dãy nào từ đúng thành sai |
 | như trên | tắt | sai ít hơn khi app chậm hơn nhịp gõ (80 ms, chậm 100 ms: 925 còn 343), nhiều nhất 5 dãy đúng thành sai |
 | 9.000 dãy nhiều ⌫ mỗi cấu hình, 7 cấu hình | bật | 9 dãy đúng thành sai, 8 dãy sai thành đúng |
-| như trên | tắt | nhiều nhất 146 dãy đúng thành sai, trong khi 3.335 dãy sai thành đúng (20 ms, chậm 100 ms) |
+| như trên | tắt | nhiều nhất 146 dãy đúng thành sai, trong khi 3.298 dãy sai thành đúng (20 ms, chậm 100 ms) |
+| 8.000 dãy có dấu câu mở đầu, mũi tên và cú bấm mỗi cấu hình, chậm 100 ms | bật | 20 ms: 17 dãy đúng thành sai, 481 dãy sai thành đúng; 80 ms: 2 và 1.475 |
 
-Khi D20 tắt, chữ ra đúng hơn vì Dấu có vị trí con trỏ từ phím đầu để nhận ra câu trả lời chậm. Các dãy từ đúng thành sai khi D20 bật đều có số ⌫ nhiều hơn số chữ, rồi gõ tiếp khi app còn chưa áp ⌫.
+Khi D20 tắt, chữ ra đúng hơn vì Dấu có vị trí con trỏ từ phím đầu để nhận ra câu trả lời chậm. Khi D20 bật, các dãy từ đúng thành sai thuộc hai nhóm, đều gõ tiếp khi app còn chưa áp phím trước: số ⌫ nhiều hơn số chữ, và dấu câu hay dấu cách ngay sau ⌫, mũi tên hay cú bấm ("xin chao" rồi "←←"of, ", 20 ms, chậm 100 ms).
 
 Chi phí đo cùng lúc, 80 ms, D20 bật; thời gian là số nhỏ nhất của năm lượt trên bản Release, không tính thời gian app trả lời:
 
@@ -184,8 +185,8 @@ Chi phí đo cùng lúc, 80 ms, D20 bật; thời gian là số nhỏ nhất c�
 |---|---|---|---|
 | Lần hỏi, câu tiếng Việt, 1.130 phím | 292 | 292 | 292 |
 | Lần hỏi, câu tiếng Anh, 1.170 phím | 258 | 328 | 258 |
-| Thời gian mỗi phím, tiếng Việt | 2,21 µs | 2,54 µs | 2,23 µs |
-| Thời gian mỗi phím, tiếng Anh | 2,89 µs | 3,27 µs | 2,92 µs |
+| Thời gian mỗi phím, tiếng Việt | 2,23 µs | 2,57 µs | 2,27 µs |
+| Thời gian mỗi phím, tiếng Anh | 2,90 µs | 3,32 µs | 2,93 µs |
 
 `WordEndDeliveries` nhớ trạng thái theo app, nên cột giữa chỉ áp cho app giữ phím và cho đoạn trước Return đầu tiên của mỗi app từ khi bộ gõ chạy.
 
