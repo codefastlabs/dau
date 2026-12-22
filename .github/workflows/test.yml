@@ -1,6 +1,7 @@
-# Tests on every push and pull request: the Swift format check, the offline tests of scripts/, then
-# engine (with PerformanceTests), shared package, input method helpers, host app; in parallel, a
-# build of the Xcode project. None needs the screen or signing (CONTRIBUTING.md, "Chạy test").
+# Tests on every push and pull request: the Swift format, comment and String Catalog checks, the
+# offline tests of scripts/, then engine (with PerformanceTests), shared package, input method
+# helpers, host app; in parallel, a build of the Xcode project. None needs the screen or signing
+# (CONTRIBUTING.md, "Chạy test").
 name: Test
 
 on:
@@ -43,6 +44,14 @@ jobs:
       # swift-format with .swift-format, every tracked Swift file (docs/internal/CodeConventions.md).
       - name: Swift format
         run: scripts/check-format/check.sh --all
+
+      # docs/internal/CodeComments.md: the pre-commit hook runs only in clones that enabled it.
+      - name: Comments
+        run: scripts/check-comments/check.sh --all
+
+      # Every key translated, placeholders in the same order (D41).
+      - name: String Catalogs
+        run: scripts/check-l10n/check.sh
 
       # scripts/README.md, "Test offline của script".
       - name: Script tests

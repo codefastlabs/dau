@@ -38,7 +38,7 @@ Mỗi lần chạy test trả lời một câu hỏi: thay đổi vừa làm có
 
 | Tầng | Gồm | Thời gian |
 |---|---|---|
-| L0, kiểm tĩnh | hook của commit (`check-comments`, `check-format`, `check-commit-msg`), `zsh -n` cho script đã sửa, `scripts/check-l10n/check.sh` khi đổi chuỗi giao diện | vài giây |
+| L0, kiểm tĩnh | hook của commit (`check-comments`, `check-format`, `check-commit-msg`), `zsh -n` cho script đã sửa, `scripts/check-l10n/check.sh` khi đổi chuỗi giao diện; workflow Test chạy lại `check-comments`, `check-format` và `check-l10n` trên cả repo | vài giây |
 | L1, offline | bộ `swift test` của gói đã sửa và của mọi gói phụ thuộc vào nó, test của script đã sửa trong `scripts/tests/` | khoảng 70 giây cho cả bốn gói Swift (đo trên máy M3 Max, build đã có cache) |
 | L1, đột biến | `scripts/check-mutants/check.sh`: mỗi bản đột biến trong danh mục đưa lại một lỗi đã sửa, và test của gói phải bắt được nó | khoảng 6 phút cho 107 bản của cả hai gói khi chia ba nhóm chạy song song, mỗi nhóm một `--only` và một `--out` riêng (đo ngày 22/12/2026 trên máy M1 Pro, 25 bản của engine là nhóm lâu nhất) |
 | L2, app thật có chủ đích | các ô của `scripts/selftest/typing/run.sh` mà thay đổi chạm tới, mỗi ô một lượt | vài phút |
