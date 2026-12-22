@@ -1639,6 +1639,13 @@ func measureLaunchFocus() {
         ok: toAccent < toGrey)
 }
 
+/// The items of a menu bar item or a submenu's item; they are listed while the menu is closed.
+func menuItems(_ e: AXUIElement) -> [AXUIElement] {
+    children(e).first { role($0) == "AXMenu" }.map {
+        children($0).filter { role($0) == "AXMenuItem" }
+    } ?? []
+}
+
 /// Edit › Find › Find…: opens Edit and its Find submenu through accessibility (AppKit
 /// validates items when their menu opens, so "enabled" is the state for the current
 /// focus), reads the item, closes both menus with Escape.
@@ -1656,11 +1663,6 @@ func findMenuItemState() -> (ok: Bool, description: String) {
         }
         // Fixed: pacing between Escapes; a closed submenu shows no state read here.
         wait(0.3)
-    }
-    func menuItems(_ e: AXUIElement) -> [AXUIElement] {
-        children(e).first { role($0) == "AXMenu" }.map {
-            children($0).filter { role($0) == "AXMenuItem" }
-        } ?? []
     }
     guard let bar = attr(app, kAXMenuBarAttribute).map({ $0 as! AXUIElement }) else {
         return (false, "no menu bar")
@@ -1752,30 +1754,36 @@ func measureKeyboardToSearch() {
     _ = focusList()
 }
 
-/// Dấu's own menu bar items, in order (artboards "AppMenu", "AppMenuHelp"). Menus list their
-/// items while closed, so nothing is opened. "Check for Updates…" is on the official build
-/// only (D7).
+/// Dấu's part of the menu bar (docs/internal/UI.md, "Thanh menu của app"), read without opening
+/// a menu.
 func measureMenuBar() {
-    func titles(_ menuBarItem: AXUIElement) -> [String] {
-        children(menuBarItem).first { role($0) == "AXMenu" }.map {
-            children($0).map(label).filter { !$0.isEmpty }
-        } ?? []
-    }
+    let d = "-"
+    let p = "menu-bar"
     guard let bar = attr(app, kAXMenuBarAttribute).map({ $0 as! AXUIElement }) else {
-        return harness("-", "menu-bar", "menu bar", expected: "readable", got: "none")
+        return harness(d, p, "menu bar", expected: "readable", got: "none")
     }
-    // The first is the Apple menu.
-    let menus = children(bar).map(titles)
-    let appItems = Array((menus.count > 1 ? menus[1] : []).prefix(3))
-    let expected = Reference.appMenuItems
+    let menus = children(bar).map { menuItems($0).map(label).filter { !$0.isEmpty } }
+    // Apple, Dấu, …, Window, Help.
+    guard menus.count >= 4 else {
+        return harness(d, p, "menu bar", expected: "4 menus or more", got: "\(menus.count)")
+    }
+    let (appMenu, windowMenu, helpMenu) = (menus[1], menus[menus.count - 2], menus[menus.count - 1])
+
+    let expected =
+        appMenu.contains(Reference.checkForUpdatesItem)
+        ? Reference.officialAppMenuItems : Reference.appMenuItems
+    let appItems = Array(appMenu.prefix(expected.count))
     record(
-        "-", "menu-bar", "app menu", expected: expected.joined(separator: ", "),
-        got: appItems.joined(separator: ", "),
-        ok: appItems.filter { $0 != Reference.checkForUpdatesItem }.starts(with: expected))
-    let help = menus.last ?? []
+        d, p, "app menu", expected: expected.joined(separator: ", "),
+        got: appItems.joined(separator: ", "), ok: appItems == expected)
+    let opensWindow = windowMenu.filter(Reference.sceneTitles.contains)
     record(
-        "-", "menu-bar", "Help menu", expected: Reference.helpMenuItems.joined(separator: ", "),
-        got: help.joined(separator: ", "), ok: help == Reference.helpMenuItems)
+        d, p, "Window menu", expected: "the system's items only",
+        got: "\(windowMenu.count) items; Dấu's: \(opensWindow.joined(separator: ", "))",
+        ok: !windowMenu.isEmpty && opensWindow.isEmpty)
+    record(
+        d, p, "Help menu", expected: Reference.helpMenuItems.joined(separator: ", "),
+        got: helpMenu.joined(separator: ", "), ok: helpMenu == Reference.helpMenuItems)
 }
 
 /// At launch, before anything is selected: the window opens on Gõ phím (artboard

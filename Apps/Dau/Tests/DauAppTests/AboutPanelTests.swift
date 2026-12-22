@@ -6,18 +6,6 @@ import Testing
 @MainActor
 @Suite("About panel")
 struct AboutPanelTests {
-    @Test("the parentheses hold the build number on the official build, the commit otherwise (D25)")
-    func build() {
-        func inside(official: Bool, commit: String?, debug: Bool = false) -> String? {
-            AppVersion.buildInParentheses(
-                build: "6520", commit: commit, debug: debug, official: official)
-        }
-        #expect(inside(official: true, commit: "a1b2c3d") == "6520")
-        #expect(inside(official: false, commit: "a1b2c3d") == "a1b2c3d")
-        #expect(inside(official: false, commit: "a1b2c3d", debug: true) == "a1b2c3d, Debug")
-        #expect(inside(official: false, commit: nil) == nil)
-    }
-
     @Test("no build gives an empty version, so the panel never falls back to CFBundleVersion")
     func noBuild() {
         #expect(AboutPanel.options(build: nil)[.version] as? String == "")

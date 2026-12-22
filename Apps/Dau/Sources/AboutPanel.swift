@@ -9,10 +9,7 @@ enum AboutPanel {
 
     static func show() {
         NSApp.orderFrontStandardAboutPanel(
-            options: options(
-                build: AppVersion.buildInParentheses(
-                    build: AppVersion.buildNumber, commit: AppVersion.commit,
-                    debug: AppVersion.isDebug, official: !AppVersion.isDevelopmentBuild)))
+            options: options(build: AppVersion.buildInParentheses))
     }
 
     /// An empty `build` leaves the parentheses out; without the key the panel would show
@@ -26,7 +23,8 @@ enum AboutPanel {
         let text = NSMutableAttributedString(
             string: String(localized: "Vietnamese input method for macOS") + "\n")
         text.append(link(String(localized: "Website"), to: websiteURL))
-        text.append(NSAttributedString(string: "\u{2003}"))
+        let emSpace = "\u{2003}"
+        text.append(NSAttributedString(string: emSpace))
         text.append(link(String(localized: "Source Code on GitHub"), to: sourceURL))
         let paragraph = NSMutableParagraphStyle()
         paragraph.alignment = .center

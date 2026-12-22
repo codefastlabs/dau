@@ -1378,7 +1378,7 @@
       }
     },
     "Dấu Settings" : {
-      "comment" : "Settings window title (Window menu, Mission Control).",
+      "comment" : "Settings scene title; the window itself shows the open section’s title.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3035,7 +3035,7 @@
       }
     },
     "Set Up Dấu" : {
-      "comment" : "Onboarding window title (not drawn; Window menu and VoiceOver).",
+      "comment" : "Onboarding window title (not drawn; VoiceOver).",
       "localizations" : {
         "en" : {
           "stringUnit" : {

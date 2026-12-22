@@ -137,13 +137,16 @@ Kiểu cửa sổ (tham khảo):
 - [Đo trên app thử] Chiều cao của `NSSearchField` theo `controlSize` (`intrinsicContentSize`) là mini 16, small 20, regular 24, large 28, extraLarge 36.
 - Lúc mở cửa sổ, Dấu đặt tiêu điểm vào danh sách bằng `focused(_:)` khi danh sách hiện ra, vì `defaultFocus` không có tác dụng trong hosting controller này. Lệnh Edit › Find (⌘F) đưa tiêu điểm vào ô tìm bằng `makeFirstResponder(_:)`. https://developer.apple.com/documentation/swiftui/view/focused(_:), https://developer.apple.com/documentation/appkit/nswindow/makefirstresponder(_:)
 
-## 5. Lệnh menu View
+## 5. Lệnh trên thanh menu
 
 - [Tài liệu] Trang `CommandGroupPlacement.sidebar` viết: "By default, this group includes the following commands in macOS: Show/Hide Sidebar, Enter/Exit Full Screen." https://developer.apple.com/documentation/swiftui/commandgroupplacement/sidebar
 - [Tài liệu] Trang `SidebarCommands` viết: "These commands are optional and can be explicitly requested". https://developer.apple.com/documentation/swiftui/sidebarcommands
 - [Tài liệu] `CommandGroup(replacing:)` thay toàn bộ nhóm, nên thay nhóm `.sidebar` sẽ bỏ cả mục toàn màn hình. https://developer.apple.com/documentation/swiftui/commandgroup/init(replacing:addition:)
 - [HIG] Về menu View, HIG ghi: "Show/Hide Sidebar — In a window that includes a sidebar, toggles the sidebar's visibility." https://developer.apple.com/design/human-interface-guidelines/the-menu-bar
 - Dấu không dùng `SidebarCommands` và không thay nhóm `.sidebar`. Menu View còn mục toàn màn hình và không có Show/Hide Sidebar. `SettingsSplitViewController` giữ `toggleSidebar(_:)` luôn tắt. `swift test` kiểm điều này ("Settings window shell", [`docs/internal/UIChecks.md`](../UIChecks.md)), nhưng chưa có lượt đọc riêng menu View trên cửa sổ thật. Nếu có lệnh Lùi ⌘[ và Tiến ⌘], hai lệnh này đặt **trước** nhóm `.sidebar` bằng `CommandGroup(before:)` để giữ nhóm đó.
+- [Tài liệu] `CommandGroupPlacement.singleWindowList` (macOS 13) là nhóm "commands that describe and reveal any windows that the app defines", tức các mục mở cửa sổ trong menu Cửa sổ. https://developer.apple.com/documentation/swiftui/commandgroupplacement/singlewindowlist
+- [Tài liệu] `commandsRemoved()` bỏ mọi lệnh mà một scene định nghĩa, kể cả lệnh mặc định. https://developer.apple.com/documentation/swiftui/scene/commandsremoved()
+- [Đo của Dấu] Bản Debug, máy M1 Pro, macOS 27.3.1, ngày 22/12/2026, đọc thanh menu qua Accessibility, mỗi cách một lượt. `commandsRemoved()` trên cả hai scene làm mất cả menu Cửa sổ, Thoát, Ẩn, Hoàn tác và Cắt/Sao chép/Dán. Thay nhóm `.singleWindowList` trên scene Cài đặt chỉ bỏ mục của scene đó. Dấu vì vậy thay nhóm này trên scene Cài đặt và chỉ đặt `commandsRemoved()` trên scene thiết lập. Các mục khác giữ nguyên.
 
 ## 6. Giới hạn cỡ khi nội dung là `NSHostingController`
 

@@ -158,9 +158,11 @@ struct DauApp: App {
                     .environment(\.layoutProbe, DebugCapture.probe)
                 #endif
         }
-        // The mockup has no title text; the title stays set for the Window menu.
+        // The mockup has no title text; the title stays set for VoiceOver.
         .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentSize)
+        // Drops its Window menu item. On the Settings scene this would drop the standard menus too.
+        .commandsRemoved()
     }
 }
 

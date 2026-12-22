@@ -181,7 +181,6 @@ Mỗi mục có ba dòng: lỗi đã gặp, cách kiểm và điều kiện đ�
 - **Lỗi:** hàng đang chọn vẽ màu xám (không nhấn) thay vì màu nhấn như trên canvas.
 - **Cách kiểm:**
   - Trên trang `launch-focus`, xem các hàng "sidebar list has the focus at launch", "search field without focus at launch" và "selected row drawn with the accent selection (`light|dark`)".
-  - Trên trang `menu-bar`, xem các hàng "app menu" và "Help menu": các mục của Dấu có đủ và đúng thứ tự.
   - Trên trang `search-keyboard`, xem các hàng "Tab from the list reaches the search field", "Edit › Find › Find… before ⌘F" (tên mục đọc từ chuỗi hệ thống, phím tắt, bật hay tắt) và "⌘F from the list focuses the search field".
   - Chạy `swift test` "Settings window shell".
   - Xem ảnh `real/launch-focus.png` và `always-<light|dark>/launch-focus.png`.
@@ -189,6 +188,15 @@ Mỗi mục có ba dòng: lỗi đã gặp, cách kiểm và điều kiện đ�
   - Lúc mở, trước mọi thao tác, danh sách sidebar có tiêu điểm còn ô tìm thì không.
   - Nền của hàng đang chọn gần màu nhấn của hệ thống hơn màu chọn xám, ở cả hai giao diện.
   - Từ danh sách, Tab (hoặc Shift-Tab) và ⌘F đưa tiêu điểm vào ô tìm.
+
+### 19. Thanh menu có hai tên cho một cửa sổ
+
+- **Lỗi:** menu Cửa sổ có "Cài đặt Dấu" và "Thiết lập Dấu", trùng với "Cài đặt…" ở menu Dấu và "Hướng dẫn thiết lập…" ở menu Trợ giúp.
+- **Cách kiểm:** trên trang `menu-bar`, xem các hàng "app menu", "Window menu" và "Help menu".
+- **Đạt khi:**
+  - Menu Dấu mở đầu bằng đúng các mục của artboard, theo đúng thứ tự.
+  - Menu Cửa sổ chỉ có mục của hệ thống.
+  - Menu Trợ giúp có đúng hai mục của artboard.
 
 ## Chạy
 

@@ -15,11 +15,12 @@ struct AppCommands: Commands {
                 CheckForUpdatesItem(updates: updates)
             }
         }
-        // ⌘, opens the Settings window.
         CommandGroup(replacing: .appSettings) {
             Button("Settings…") { openWindow(id: SettingsScene.id) }
                 .keyboardShortcut(",", modifiers: .command)
         }
+        // The system would list the Settings window here by title, a second name for "Settings…".
+        CommandGroup(replacing: .singleWindowList) {}
         // Dấu has no help book: the Help menu holds the setup guide instead.
         CommandGroup(replacing: .help) {
             Button("Setup Guide…") { openWindow(id: OnboardingScene.id) }

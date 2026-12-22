@@ -530,6 +530,12 @@ enum AppVersion {
             official: !isDevelopmentBuild)
     }
 
+    /// `nameAndVersion`'s parentheses alone, for the About panel.
+    static var buildInParentheses: String? {
+        buildInParentheses(
+            build: buildNumber, commit: commit, debug: isDebug, official: !isDevelopmentBuild)
+    }
+
     /// The version in the prefilled problem report (D8, D25): the official build adds the
     /// commit, "Dấu 1.3.0 (6520, a1b2c3d)", which its build number does not tell.
     static var reportVersion: String {
