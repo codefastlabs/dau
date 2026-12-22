@@ -100,7 +100,7 @@ Mở cửa sổ mỗi ô cũng là nguồn của các ô không có kết quả.
 
 ### 3.1 Trạng thái của Dấu và của app
 
-Trạng thái của Dấu nằm ở bốn tầng, đọc từ `DauInputController` và `InPlaceComposer`:
+Trạng thái của Dấu nằm ở bốn tầng, đọc từ `DauInputController`, `TypingSession` và `InPlaceComposer`:
 
 - **Theo từ.** `InPlaceComposer.reset` xoá từ đang gõ và vị trí con trỏ đang theo dõi (`CursorTracker.invalidate`, gồm danh sách thao tác của `FollowedText`). Mọi phím tắt và phím di chuyển gọi hàm này (`KeyRoute.ignore`, `KeyRoute.move`). Return và Tab cũng gọi hàm này sau khi kết thúc từ (`handleEndWord`), vì Dấu không biết app làm gì với phím đó. Mọi lần kích hoạt, `deactivateServer` và `commitComposition` cũng vậy. Dấu cách và dấu câu do Dấu tự chèn thì không gọi hàm này, nên vị trí theo dõi và danh sách thao tác đi tiếp qua chỗ ngắt từ (`CursorTracker.endWord`).
 - **Theo lần kích hoạt.** `InPlaceComposer.activate` đặt lại bộ đếm lần đọc hỏng (`failedReads`), giờ của phím trước, loại ô "chọn rồi gõ" (`FieldReplacement`) và cờ sau phím tắt. Hàm này chạy ở `activateServer` và khi client đổi (`noteClient`).

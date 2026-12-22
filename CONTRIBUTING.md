@@ -24,7 +24,7 @@ Không bộ test nào cần Apple ID.
 |---|---|
 | Engine: quy tắc gõ, đặt dấu, chính tả, khôi phục từ (`Packages/DauEngine`) | `swift test --package-path Packages/DauEngine` |
 | Phần dùng chung (`Packages/DauShared`) | `swift test --package-path Packages/DauShared` |
-| Logic của bộ gõ không cần InputMethodKit: định tuyến phím, theo dõi con trỏ, hai chế độ thay chữ (`Packages/DauInputMethodCore`) | `swift test --package-path Packages/DauInputMethodCore` |
+| Logic của bộ gõ không cần InputMethodKit: phiên gõ, định tuyến phím, theo dõi con trỏ, hai chế độ thay chữ (`Packages/DauInputMethodCore`) | `swift test --package-path Packages/DauInputMethodCore` |
 | App chủ (`Apps/Dau`): cài bộ gõ, onboarding, cửa sổ Cài đặt dựng trong test và không hiện lên màn hình | `swift test --package-path Apps/Dau/Tests` |
 | Biên dịch project Xcode không ký: bộ gõ (`Apps/DauInputMethod`, lớp InputMethodKit chưa có test offline) và app chủ, ở bản Debug và ở bản Release với cờ của bản phát hành (`DAU_OFFICIAL=YES`, D7). Workflow Test chạy bước này song song với các bộ test | `xcodegen generate`, rồi lệnh `xcodebuild build … CODE_SIGNING_ALLOWED=NO` ở job `build` của `.github/workflows/test.yml` |
 | Script (`scripts/`): đọc và sửa appcast, khoá và chữ ký Ed25519, hợp nhất `checksums.json`, cắt log chẩn đoán theo ô, báo cáo thời gian xử lý phím (`perf-report.sh`), dọn cài đặt WebStorm sau lượt gõ thử, các cờ của `install-app.sh` và worktree bản Release | mọi file `scripts/tests/*-tests.sh`, mỗi file chạy riêng (ví dụ `scripts/tests/appcast-tests.sh`) |
@@ -51,7 +51,7 @@ Mỗi lần chạy test trả lời một câu hỏi: thay đổi vừa làm có
 - Thay đổi trong `Packages/DauEngine/Sources` hay `Packages/DauInputMethodCore/Sources` cần thêm bước đột biến của gói đó. Mỗi bản sửa lỗi ở hai gói này thêm vào danh mục (`scripts/check-mutants/*.tsv`) một bản đột biến đưa lỗi đó quay lại, ngay ở commit sau commit sửa vì cột `fix` ghi mã của commit sửa, và bản đó phải bị test bắt. Một bản sống sót nghĩa là test chưa phủ lỗi đó: thêm test trong commit của bản đột biến, không gộp vào commit sửa, vì gộp làm đổi mã mà cột `fix` đã ghi.
 - Thay đổi cần thêm L2 khi kết quả của nó phụ thuộc vào cách app đích trả lời bộ gõ. Đó là các trường hợp sau:
   - Lớp nối InputMethodKit (`Apps/DauInputMethod`): lớp này chưa có test offline.
-  - Đường thay chữ và theo dõi vị trí trong `DauInputMethodCore` (`InPlaceComposer`, `CursorTracker`, `ClientRange`, `FieldReplacement`, `HeldText`, `MarkedComposer`, `KeyRouter`).
+  - Đường thay chữ và theo dõi vị trí trong `DauInputMethodCore` (`TypingSession`, `InPlaceComposer`, `CursorTracker`, `ClientRange`, `FieldReplacement`, `HeldText`, `MarkedComposer`, `KeyRouter`).
   - Thay đổi engine làm đổi số ký tự bộ gõ xoá hay chèn: ⌫, khôi phục từ (D4), thêm dấu cho từ đã gõ (D20).
   - Script gõ thử.
 - Thay đổi cần L3 trong các trường hợp sau:
@@ -60,7 +60,7 @@ Mỗi lần chạy test trả lời một câu hỏi: thay đổi vừa làm có
 
 **Chỉ gõ lại ô đã đổi.** Lượt L3 trước phát hành chạy `regression.sh --all --changed`. Mỗi ô gõ bằng một bản Dấu dựng từ commit sạch được ghi vào sổ `build/regression/ledger.tsv` của máy đó, kèm khoá của ô. Khoá gồm bản macOS, chip, cài đặt của Dấu, cài đặt sửa chữ và các nguồn đầu vào đang bật của macOS, nhịp gõ, app và phiên bản của nó, chuỗi phím và đáp án của ca. Với `--changed`, script bỏ qua một ô khi lần gõ mới nhất của khoá đó đã đạt trên một bản có cùng mã sản phẩm với bản đang cài. Mã sản phẩm là các đường dẫn đi vào DMG (`scripts/lib/product-paths.sh`), cùng định nghĩa mà `scripts/release/pending.sh` và `check-measurements.sh` dùng. Vì vậy, một app tự cập nhật chỉ làm gõ lại các ô của app đó, còn một commit chỉ đổi tài liệu, test hay script thì không làm gõ lại ô nào. Cấu hình Debug hay Release được ghi nhưng không nằm trong khoá: ở thang nhịp ngày 13/12/2026, bản Release, bản Debug tắt log và bản Debug bật log cho cùng chữ ([`docs/internal/Compatibility.md`](docs/internal/Compatibility.md) đầu mục 5). Mức tải của máy không nằm trong khoá, nên lượt L3 chạy khi máy rảnh. Khi so một ô trượt với bản gốc, luật trùng điều kiện ở đoạn "Đáp án và bản gốc" vẫn áp.
 
-Đổi `InPlaceComposer`, `CursorTracker`, ngưỡng `settleInterval` hay đường xử lý câu trả lời muộn cần L1, bước đột biến và các ô L2 có chủ đích, không cần L3. Đổi `DauInputController` cần L1 và các ô L2 có chủ đích. Phép thử bằng bản đột biến ([`docs/internal/research/TypingTestAppReuse.md`](docs/internal/research/TypingTestAppReuse.md) mục 4) cho thấy test offline bắt cả ba bản đột biến, còn các ô trên app thật chỉ bắt hai bản, và chỉ ở nhịp phím dồn.
+Đổi `InPlaceComposer`, `CursorTracker`, ngưỡng `settleInterval` hay đường xử lý câu trả lời muộn cần L1, bước đột biến và các ô L2 có chủ đích, không cần L3. Đổi `DauInputController` hay `TypingSession` cần L1 và các ô L2 có chủ đích. Phép thử bằng bản đột biến ([`docs/internal/research/TypingTestAppReuse.md`](docs/internal/research/TypingTestAppReuse.md) mục 4) cho thấy test offline bắt cả ba bản đột biến, còn các ô trên app thật chỉ bắt hai bản, và chỉ ở nhịp phím dồn.
 
 **Chọn ô ở L2.** Lần ngược từ hàm hay kiểu vừa sửa tới chỗ gọi nó (`git grep <tên>`), rồi chạy các ô có đường đi qua chỗ đó.
 - Với mã sản phẩm, chọn một app cho mỗi công nghệ giao diện mà hành vi bị chạm có nghĩa ở đó. Các công nghệ giao diện nằm ở [`docs/internal/Compatibility.md`](docs/internal/Compatibility.md) mục 3. Một app đại diện chỉ bắt được lỗi chung của công nghệ đó; lỗi riêng của từng app chỉ L3 bắt được.
@@ -68,7 +68,7 @@ Mỗi lần chạy test trả lời một câu hỏi: thay đổi vừa làm có
 
 **Nâng thêm một tầng khi không lần được phụ thuộc.** Có ba loại phụ thuộc mà `git grep` không chỉ ra:
 - Biến dùng chung giữa các file script.
-- Logic mà test chép lại thay vì gọi mã thật: `ExternalCasesTests.seedTypedWord`, `ImkField`, các bước của controller chép trong test. Sửa `InPlaceComposer` thì đọc lại cả các bản chép này.
+- Logic mà test chép lại thay vì gọi mã thật: `ExternalCasesTests.seedTypedWord`, `ImkField`, các bước của controller chép trong `FakeSessionHost`. Sửa `InPlaceComposer` thì đọc lại cả các bản chép này.
 - Cài đặt của macOS: tự sửa chính tả, tự viết hoa, tự chuyển nguồn theo tài liệu.
 
 **Đáp án và bản gốc.** Mỗi ô so chữ đọc lại với chữ mong đợi, viết theo chính tả và [`docs/Decisions.md`](docs/Decisions.md). Bản gốc, tức mã trước thay đổi, chỉ chạy khi một ô trượt mà chưa rõ lỗi do thay đổi hay do app. Khi đó hai bản chạy xen kẽ nhau trong cùng một phiên, mỗi bản ít nhất ba lượt.

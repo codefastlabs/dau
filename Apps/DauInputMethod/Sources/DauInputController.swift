@@ -6,8 +6,9 @@ import DauShared
 import InputMethodKit
 import os
 
-/// One instance per client session, owning its own engine and composers: the input method
-/// has no global mutable state.
+/// One instance per client session, owning its own typing state (`TypingSession`): the input
+/// method has no global mutable state. IMK's calls and what needs the system (activation,
+/// settings, input source, menu, log) stay here.
 ///
 /// Dấu has one input mode (D2), so there is no mode state: whatever mode ID IMK reports
 /// (an old install may still have "….Dau.en" enabled) is handled as Vietnamese (D18).
@@ -22,9 +23,8 @@ import os
 final class DauInputController: IMKInputController {
     /// Re-read at activation and on every change notification.
     private var settings = SettingsStore.inputMethod.load()
-    private lazy var engine = VietEngine(options: settings.engineOptions)
-    /// In-place mode (D11, D20).
-    private var inPlace = InPlaceComposer()
+    /// `handle` goes through `session.reentry.key`, every other entry point through `outsideKey`.
+    private lazy var session = TypingSession(host: self, options: settings.engineOptions)
     /// Keeps the Darwin notification registration alive; dropped when the client closes.
     private var settingsObserver: SettingsChangeObserver?
     /// See `Fault`.
@@ -40,33 +40,16 @@ final class DauInputController: IMKInputController {
     private var activation = ClientActivation()
     private var clientApp: String { activation.app }
     private let perf = PerfLog()
-    /// Underline mode (D13) for the current client, decided at activation and on settings
-    /// changes, never per key.
-    private var underline = false
-    private var composer = MarkedComposer()
-    /// The client the marked text was sent to, so a reset that arrives with another
-    /// client (or none) still commits it where it is shown.
-    private weak var markedClient: AnyObject?
-    /// `handle` goes through `reentry.key`, every other entry point through `outsideKey`.
-    private let reentry = KeyReentry()
     private var settingsReload = ChangeCoalescer()
     /// The selected input source seen last (`InputSourceChange`), nil if unknown.
     private var lastSourceID: String?
     private var unseenShortcut = UnseenShortcut()
-    private var modifierCopies = ModifierCopies()
-    /// D11 "Bản sao phím bổ trợ": characters typed after a ⌘ shortcut key, held until the client sends
-    /// again the ⌘ release after it (`ModifierCopies`); nil when nothing is held.
-    private var heldKeys: [Unicode.Scalar]?
-    /// Tells the latest hold from older ones whose wait is still running.
-    private var holdNumber: UInt64 = 0
-    /// Tells the latest commit request from older ones whose wait is still running.
-    private var commitRequest: UInt64 = 0
 
     // MARK: - Keys
 
     /// Runs `body` now, or right after the key, reset or reload that is running (`KeyReentry`).
     private func outsideKey(_ body: @escaping () -> Void) {
-        reentry.run(body)
+        session.reentry.run(body)
     }
 
     override func recognizedEvents(_ sender: Any!) -> Int {
@@ -86,7 +69,7 @@ final class DauInputController: IMKInputController {
         // after it would be taken for the keyboard's.
         let change = event?.type == .flagsChanged ? modifierChange(event) : nil
         guard
-            let consumed = reentry.key({
+            let consumed = session.reentry.key({
                 handleOutsideReentry(event, change: change, client: sender, keySeq: &keySeq)
             })
         else {
@@ -94,23 +77,15 @@ final class DauInputController: IMKInputController {
             // most one ⌘ going up).
             if event?.type == .flagsChanged {
                 if change == .copyAfterShortcut {
-                    reentry.run { [weak self] in self?.typeHeldKeys(client: sender) }
+                    outsideKey { [weak self] in self?.session.typeHeldKeys(sender: sender) }
                 }
                 return false
             }
-            // A character held after a shortcut stays behind the held ones.
-            if heldKeys != nil, let event, event.type == .keyDown,
-                case .character(let key) = KeyRouter.route(
-                    keyCode: event.keyCode, modifiers: event.modifierFlags,
-                    characters: event.characters)
-            {
-                heldKeys?.append(key)
-                return true
+            guard let event, event.type == .keyDown else {
+                outsideKey { [weak self] in _ = self?.session.reset(sender: sender) }
+                return false
             }
-            // D18: a key sent from inside a client call while the engine is borrowed goes to
-            // the app untouched, and the word ends once the running body is done.
-            reentry.run { [weak self] in _ = self?.resetComposition(client: sender) }
-            return false
+            return session.keyWhileBusy(route(event), sender: sender)
         }
         #if DEBUG
             if let keySeq { perf.captureHandleTail(keySeq: keySeq) }
@@ -141,15 +116,11 @@ final class DauInputController: IMKInputController {
             #if DEBUG
                 captureModifiers(event, change: change, unseen: unseen)
             #endif
-            if change == .copyAfterShortcut { typeHeldKeys(client: sender) }
-            guard unseen, !underline else { return false }
+            if change == .copyAfterShortcut { session.typeHeldKeys(sender: sender) }
+            guard unseen, !session.underline else { return false }
         case .leftMouseDown, .rightMouseDown, .otherMouseDown:
             unseenShortcut.noteEvent(modifiers: event.modifierFlags)
-            typeHeldKeys(client: sender)
-            // Underline mode: commit the word where it is shown before the click moves
-            // the cursor (D4: reset, no restore).
-            let committed = resetComposition(client: sender)
-            inPlace.noteEvent(at: event.timestamp)
+            let committed = session.mouseDown(at: event.timestamp, sender: sender)
             keySeq = record(
                 KeyResult(kind: committed ? .commit : .reset), start: start,
                 eventTime: event.timestamp)
@@ -158,7 +129,7 @@ final class DauInputController: IMKInputController {
             return false
         }
         guard let sender, let client = sender as? IMKTextInput else {
-            resetComposition()
+            session.reset(sender: nil)
             perf.note("client-not-text-input", app: clientApp)
             return false
         }
@@ -167,47 +138,23 @@ final class DauInputController: IMKInputController {
 
         let timed = TimedClient(client)
         if event.type == .flagsChanged {
-            let outcome = inPlace.unseenShortcut(
-                time: event.timestamp, engine: &engine, client: timed)
-            var result = KeyResult(consumed: false, kind: outcome.kind)
-            result.calls = timed.calls
-            keySeq = record(result, start: start, eventTime: event.timestamp)
+            let kind = session.unseenShortcut(time: event.timestamp, client: timed)
+            keySeq = record(
+                KeyResult(kind: kind), calls: timed.calls, start: start,
+                eventTime: event.timestamp)
             return false
         }
-        // `characters` throws for non-key events; the type was checked above (D18).
-        let route = KeyRouter.route(
-            keyCode: event.keyCode,
-            modifiers: event.modifierFlags,
-            characters: event.characters)
-        if heldKeys != nil {
-            if case .character(let key) = route {
-                heldKeys?.append(key)
-                keySeq = record(
-                    KeyResult(consumed: true, kind: .held), start: start, eventTime: event.timestamp
-                )
-                return true
-            }
-            typeHeldKeys(client: sender)
-        }
-        var result: KeyResult
-        if underline {
-            result = processMarked(route, client: timed)
-        } else {
-            let outcome = inPlace.handle(
-                route, time: event.timestamp, engine: &engine, client: timed)
-            result = KeyResult(consumed: outcome.consumed, kind: outcome.kind)
-            #if DEBUG
-                result.inPlace = outcome
-            #endif
-        }
-        result.calls = timed.calls
-        keySeq = record(result, start: start, eventTime: event.timestamp)
-        if route == .ignore, event.modifierFlags.contains(.command), !underline,
-            modifierCopies.shortcutKey()
-        {
-            holdKeys()
-        }
+        let result = session.handle(
+            route(event), withCommand: event.modifierFlags.contains(.command),
+            time: event.timestamp, client: timed, sender: sender)
+        keySeq = record(result, calls: timed.calls, start: start, eventTime: event.timestamp)
         return result.consumed
+    }
+
+    /// `event`: a key-down event, as `characters` throws for any other (D18).
+    private func route(_ event: NSEvent) -> KeyRoute {
+        KeyRouter.route(
+            keyCode: event.keyCode, modifiers: event.modifierFlags, characters: event.characters)
     }
 
     /// What a modifier change is (`ModifierCopies`), told from what the keyboard holds (HID
@@ -216,77 +163,13 @@ final class DauInputController: IMKInputController {
         guard let event else { return nil }
         let held = NSEvent.ModifierFlags(
             rawValue: UInt(CGEventSource.flagsState(.hidSystemState).rawValue))
-        return modifierCopies.changed(
+        return session.modifiersChanged(
             to: event.modifierFlags, keyCode: event.keyCode, keyboardHolds: held,
             at: ProcessInfo.processInfo.systemUptime)
     }
 
-    /// Holds the characters typed next until the app runs the shortcut, or for
-    /// `ModifierCopies.shortcutWait` at most.
-    private func holdKeys() {
-        heldKeys = []
-        holdNumber &+= 1
-        let hold = holdNumber
-        let target = WeakController(self)
-        DispatchQueue.main.asyncAfter(deadline: .now() + ModifierCopies.shortcutWait) {
-            guard DauInputController.isOnMain(.shortcutWait) else { return }
-            target.controller?.holdRanOut(hold)
-        }
-    }
+    private typealias KeyResult = TypingSession<DauInputController>.KeyResult
 
-    /// The copy did not come (`ModifierCopies.waitRanOut`).
-    private func holdRanOut(_ hold: UInt64) {
-        outsideKey { [self] in
-            guard hold == holdNumber, heldKeys != nil else { return }
-            perf.note("shortcut-wait-ran-out", app: clientApp)
-            typeHeldKeys(client: client())
-            modifierCopies.waitRanOut()
-        }
-    }
-
-    /// Ends the hold and types the held characters (`InPlaceComposer.typeHeld`), into `sender`
-    /// or else the session's client (D18).
-    private func typeHeldKeys(client sender: Any?) {
-        guard let keys = heldKeys else { return }
-        heldKeys = nil
-        modifierCopies.stopWaiting()
-        guard !keys.isEmpty, let target = (sender as? IMKTextInput) ?? client() else { return }
-        let start = PerfLog.now()
-        let timed = TimedClient(target)
-        let outcome = inPlace.typeHeld(keys, engine: &engine, client: timed)
-        var result = KeyResult(consumed: outcome.consumed, kind: outcome.kind)
-        result.calls = timed.calls
-        _ = record(result, start: start, eventTime: ProcessInfo.processInfo.systemUptime)
-    }
-
-    /// Outcome of one key, for the return value and the perf log.
-    private struct KeyResult {
-        var consumed = false
-        var kind: PerfLog.Kind = .pass
-        var calls = ClientCallTimeline()
-        #if DEBUG
-            /// In-place mode: what the composer did (Debug perf log, `KeyTrace.InPlace`).
-            var inPlace: InPlaceComposer.Outcome?
-        #endif
-    }
-
-    /// Underline mode (D13, `MarkedComposer`).
-    private func processMarked(_ route: KeyRoute, client: TimedClient) -> KeyResult {
-        let outcome = composer.handle(route, engine: &engine, client: client)
-        markedClient = composer.isComposing ? (client.client as AnyObject) : nil
-        var result = KeyResult(consumed: outcome.consumed)
-        switch outcome.call {
-        case .none:
-            if route == .ignore || route.movesCaret { result.kind = .reset }
-        case .setMarkedText:
-            result.kind = .mark
-        case .insertText:
-            result.kind = .commit
-        }
-        return result
-    }
-
-    /// Debug perf log (D8): the `seq` of the key record stored, nil if none. `start`:
     #if DEBUG
         /// Logs a modifier change with the keyboard's own state (`ModifierTrace`).
         private func captureModifiers(_ event: NSEvent, change: ModifierCopies.Change, unseen: Bool)
@@ -308,16 +191,20 @@ final class DauInputController: IMKInputController {
         }
     #endif
 
+    /// Debug perf log (D8): the `seq` of the key record stored, nil if none. `start`:
     /// `PerfLog.now()` when `handle` began; `eventTime`: the event's `timestamp`. Called once
     /// every decision and client call of the key is done.
-    private func record(_ result: KeyResult, start: UInt64, eventTime: TimeInterval) -> UInt64? {
+    private func record(
+        _ result: KeyResult, calls: ClientCallTimeline = ClientCallTimeline(), start: UInt64,
+        eventTime: TimeInterval
+    ) -> UInt64? {
         #if DEBUG
             let handleEnd = PerfLog.now()
             return perf.capture {
                 KeyTrace(
                     kind: result.kind, app: clientApp, startNs: start,
                     eventNs: PerfLog.eventNs(eventTime),
-                    handleEndNs: handleEnd, calls: result.calls,
+                    handleEndNs: handleEnd, calls: calls,
                     inPlace: result.inPlace.map(KeyTrace.InPlace.init))
             }
         #else
@@ -327,42 +214,16 @@ final class DauInputController: IMKInputController {
 
     // MARK: - Session state (D11 resets)
 
-    /// Ends the word without restoring it (D4); true if text was committed. In underline mode
-    /// the marked word is committed as shown, to the client it was shown in if still alive,
-    /// else to `client`.
-    @discardableResult
-    private func resetComposition(client: Any? = nil) -> Bool {
-        typeHeldKeys(client: client)
-        inPlace.reset(engine: &engine)
-        guard composer.isComposing else {
-            composer.abandon(engine: &engine)  // resets the engine; no text to keep
-            return false
-        }
-        let target = (markedClient as? IMKTextInput) ?? (client as? IMKTextInput)
-        markedClient = nil
-        guard let target else {
-            // D18: no client to commit to; the app keeps or drops its marked text.
-            composer.abandon(engine: &engine)
-            perf.note("marked-abandoned", app: clientApp)
-            return false
-        }
-        return composer.commit(engine: &engine, client: TimedClient(target)) == .insertText
-    }
-
     /// Resets when the client proxy changes under this controller.
     private func noteClient(_ sender: Any) {
         let id = ObjectIdentifier(sender as AnyObject)
         if clientID != id {
             if clientID != nil {
-                // The marked word (if any) is committed to the old client; characters held for
-                // it have no client to go to.
-                heldKeys = nil
-                modifierCopies.stopWaiting()
-                resetComposition()
+                session.clientChanged()
                 perf.note("client-changed", app: clientApp)
             }
             clientID = id
-            inPlace.activate()  // a new client may give text (D20) even if the last did not
+            session.activate()
         }
     }
 
@@ -380,12 +241,12 @@ final class DauInputController: IMKInputController {
     private func activate(_ sender: Any?, cause: ActivationCause) {
         // A client uses this process: a user launch must not quit it (main.swift).
         NotificationCenter.default.post(name: .dauClientActivated, object: nil)
-        resetComposition(client: sender)
+        session.reset(sender: sender)
         unseenShortcut.reset()
         activatedAt = ProcessInfo.processInfo.systemUptime
         // The source this activation is for: a change notification compares with it.
         lastSourceID = readSourceID()
-        inPlace.activate()
+        session.activate()
         startObservingSettings()
         startObservingInputSource()
         startObservingQuit()
@@ -402,7 +263,7 @@ final class DauInputController: IMKInputController {
         #if DEBUG
             // D8: when focus went to an app in underline mode is typing metadata, so Release
             // logs nothing per activation.
-            if underline {
+            if session.underline {
                 settingsLogger.notice("event=underline-on app=\(self.clientApp, privacy: .public)")
             }
         #endif
@@ -423,9 +284,8 @@ final class DauInputController: IMKInputController {
 
     override func deactivateServer(_ sender: Any!) {
         outsideKey { [self] in
-            _ = resetComposition(client: sender)
+            session.deactivate(sender: sender)
             unseenShortcut.reset()
-            modifierCopies.deactivate()
             perf.note("deactivate", app: clientApp)
             #if DEBUG
                 perf.drain(.deactivate)
@@ -435,53 +295,17 @@ final class DauInputController: IMKInputController {
     }
 
     /// The client wants the composition ended now: focus or input source change, or a key the
-    /// app keeps for itself (Tab in Sublime Text). In-place mode waits
-    /// `InPlaceComposer.commitSettle` for the `deactivateServer` of a focus or source change
-    /// before the word ends as at a word boundary (D4); any other mode or word resets now.
+    /// app keeps for itself (Tab in Sublime Text).
     /// super is not called: its default would insert `composedString`, which Dấu does not use.
     override func commitComposition(_ sender: Any!) {
         outsideKey { [self] in
             perf.note("commit-composition", app: clientApp)
-            typeHeldKeys(client: sender)
-            guard !underline, sender is IMKTextInput, inPlace.commitRequested(engine: &engine)
-            else {
-                _ = resetComposition(client: sender)
-                return
-            }
-            commitRequest &+= 1
-            let request = commitRequest
-            let target = WeakController(self)
-            DispatchQueue.main.asyncAfter(deadline: .now() + InPlaceComposer.commitSettle) {
-                guard DauInputController.isOnMain(.commitSettle) else { return }
-                target.controller?.endWordOnCommit(request)
-            }
-        }
-    }
-
-    /// `request`: the commit request this wait is for; a newer one has its own wait.
-    private func endWordOnCommit(_ request: UInt64) {
-        outsideKey { [self] in
-            guard request == commitRequest, !underline else { return }
-            // D18: the session's client, nil once it is gone.
-            guard let client = client() else {
-                resetComposition()
-                return
-            }
-            let timed = TimedClient(client)
-            switch inPlace.endWordOnCommit(engine: &engine, client: timed) {
-            case .none: break
-            case .restored: perf.note("commit-restore", app: clientApp)
-            case .restoredBeforeWhitespace: perf.note("commit-restore-whitespace", app: clientApp)
-            case .reset: perf.note("commit-reset", app: clientApp)
-            }
+            session.commitRequested(sender: sender)
         }
     }
 
     override func inputControllerWillClose() {
-        outsideKey { [self] in
-            heldKeys = nil
-            _ = resetComposition()
-        }
+        outsideKey { [self] in session.close() }
         settingsObserver = nil
         sourceObserver = nil
         if let quitObserver { NotificationCenter.default.removeObserver(quitObserver) }
@@ -506,7 +330,7 @@ final class DauInputController: IMKInputController {
 
     private func quitRequested() {
         outsideKey { [self] in
-            let committed = resetComposition(client: client() as Any?)
+            let committed = session.reset(sender: sessionSender)
             if committed { perf.note("quit-commit", app: clientApp) }
         }
     }
@@ -551,12 +375,12 @@ final class DauInputController: IMKInputController {
             let now = ProcessInfo.processInfo.systemUptime
             // Debug only (PerfLog): a notification that changed nothing, kept so a run can
             // tell "never delivered" from "delivered and ignored".
-            if !ends, engine.isComposing || composer.isComposing {
+            if !ends, session.isComposing {
                 perf.note("source-unchanged-kept", app: clientApp)
             }
             guard ends, now - activatedAt >= Self.activationEcho else { return }
-            let hadWord = engine.isComposing || composer.isComposing
-            resetComposition(client: client() as Any?)
+            let hadWord = session.isComposing
+            session.reset(sender: sessionSender)
             if hadWord { perf.note("source-changed-reset", app: clientApp) }
         }
     }
@@ -594,25 +418,13 @@ final class DauInputController: IMKInputController {
         outsideKey { [self] in apply(SettingsStore.inputMethod.load()) }
     }
 
-    /// Applies new settings to this controller. A change of engine options in the middle
-    /// of a word drops the word first (`EngineSettings.apply`).
+    /// Applies new settings to this controller (`TypingSession.apply`).
     private func apply(_ new: DauSettings) {
-        let newUnderline = UnderlineMode.isOn(
-            settings: new, bundleID: clientApp,
-            debugForced: Self.debugForcedUnderline())
-        if newUnderline != underline || new.engineOptions != engine.options {
-            // D4: a settings change ends the word without restoring it; a marked word is
-            // committed as shown before the engine is reset or the mode switches.
-            resetComposition(client: client() as Any?)
-        }
         settings = new
-        underline = newUnderline
-        if EngineSettings.apply(new, to: &engine) {
-            inPlace.reset(engine: &engine)
-            perf.note("options-changed", app: clientApp)
-        }
-        // D20 "Thêm dấu cho từ đã gõ" (D15: on by default). Read here, never per key.
-        inPlace.addMarksEnabled = new.addMarksToTypedWords
+        session.apply(
+            new,
+            underline: UnderlineMode.isOn(
+                settings: new, bundleID: clientApp, debugForced: Self.debugForcedUnderline()))
     }
 
     /// Bundle IDs forced into underline mode for trials (`UnderlineMode.debugForceKey`).
@@ -642,7 +454,7 @@ final class DauInputController: IMKInputController {
         // D18: a nil value carries nothing to store; super is not given it.
         if let value { super.setValue(value, forTag: tag, client: sender) }
         guard tag == kTextServiceInputModePropertyTag else { return }
-        outsideKey { [self] in _ = resetComposition(client: sender) }
+        outsideKey { [self] in session.reset(sender: sender) }
     }
 
     // MARK: - Input menu
@@ -728,7 +540,7 @@ final class DauInputController: IMKInputController {
         new.typingMethod = method
         store.save(new)
         outsideKey { [self] in
-            resetComposition(client: client() as Any?)
+            session.reset(sender: sessionSender)
             apply(new)
         }
     }
@@ -784,9 +596,40 @@ final class DauInputController: IMKInputController {
     }
 }
 
+extension DauInputController: TypingSessionHost {
+    func makeClient(_ sender: Any?) -> TimedClient? {
+        (sender as? IMKTextInput).map(TimedClient.init)
+    }
+
+    var sessionSender: Any? { client() }
+
+    func after(_ wait: TypingSessionWait, _ body: @escaping () -> Void) {
+        let target = WeakController(self)
+        let work = MainThreadWork(body)
+        DispatchQueue.main.asyncAfter(deadline: .now() + wait.seconds) {
+            guard DauInputController.isOnMain(wait == .shortcut ? .shortcutWait : .commitSettle),
+                let controller = target.controller
+            else { return }
+            withExtendedLifetime(controller) { work.body() }
+        }
+    }
+
+    func note(_ event: StaticString) {
+        perf.note(event, app: clientApp)
+    }
+
+    func heldKeysTyped(
+        _ outcome: InPlaceComposer.Outcome, into client: TimedClient, start: UInt64
+    ) {
+        _ = record(
+            KeyResult(consumed: outcome.consumed, kind: outcome.kind), calls: client.calls,
+            start: start, eventTime: ProcessInfo.processInfo.systemUptime)
+    }
+}
+
 /// `IMKTextInput` as the client of either mode, timing each call of the key for the
 /// perf log (D8: call kinds and times only, never the text).
-private final class TimedClient: MarkedTextClient, InPlaceClient {
+final class TimedClient: MarkedTextClient, InPlaceClient {
     let client: IMKTextInput
     private(set) var calls = ClientCallTimeline()
 
@@ -873,6 +716,12 @@ private final class InputSourceObserver {
 private final class WeakController: @unchecked Sendable {
     weak var controller: DauInputController?
     init(_ controller: DauInputController) { self.controller = controller }
+}
+
+/// Work that crosses into a `@Sendable` closure of the main queue and runs only there.
+private final class MainThreadWork: @unchecked Sendable {
+    let body: () -> Void
+    init(_ body: @escaping () -> Void) { self.body = body }
 }
 
 extension Notification.Name {

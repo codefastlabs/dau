@@ -8,8 +8,6 @@ final class OddClient: InPlaceClient {
     var selectedRangeCalls = 0
     var reads: [NSRange] = []
     var inserts: [(String, NSRange)] = []
-    /// Called inside `insertText` (a client calling back into the input method).
-    var onInsert: (() -> Void)?
 
     init(selection: NSRange) {
         self.selection = selection
@@ -27,7 +25,6 @@ final class OddClient: InPlaceClient {
 
     func insertText(_ text: String, replacementRange: NSRange) {
         inserts.append((text, replacementRange))
-        onInsert?()
     }
 
     /// A wait (N3 "Ngoại lệ sau ⌫ chưa áp") moves this clock; nothing really sleeps.
@@ -36,8 +33,4 @@ final class OddClient: InPlaceClient {
 
     /// Insertions with a replacement range (anything but NSNotFound).
     var rangedInserts: [NSRange] { inserts.map(\.1).filter { $0.location != NSNotFound } }
-}
-
-extension OddClient: MarkedTextClient {
-    func setMarkedText(_ text: String, selectionRange: NSRange, replacementRange: NSRange) {}
 }
