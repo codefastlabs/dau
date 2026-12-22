@@ -564,36 +564,7 @@ if (( PERF_LOG_ON )); then
 else
   defaults delete -g "$PERF_KEY" >/dev/null 2>&1
 fi
-# What a cell made on the Mac and must undo (a document, an app it launched): one line each,
-# "kind<TAB>id<TAB>what", added as soon as it exists. A file, because cells run in a subshell.
-# `release kind id` undoes one with release_<kind> and strikes it off only when that succeeded;
-# release_left does the same for whatever is still listed, newest first, also after a stop, an
-# error or Ctrl-C. What stays listed is reported by name and makes the exit status 6.
-LEDGER="$WORK/resources"; LEFT_REPORTED=0
-ledger_add() { print -r -- "$1"$'\t'"$2"$'\t'"$3" >> "$LEDGER"; }
-ledger_drop() { # kind id
-  [[ -f "$LEDGER" ]] || return 0
-  awk -F'\t' -v k="$1" -v i="$2" '!($1 == k && $2 == i)' "$LEDGER" > "$LEDGER.new" && mv "$LEDGER.new" "$LEDGER"
-}
-ledger_has() { [[ -f "$LEDGER" ]] && awk -F'\t' -v k="$1" -v i="$2" '$1 == k && $2 == i { f = 1 } END { exit !f }' "$LEDGER"; }
-release() { ledger_has "$1" "$2" || return 0; "release_$1" "$2" >&2 && ledger_drop "$1" "$2"; }
-release_left() {
-  [[ -s "$LEDGER" ]] || return 0
-  local kind id what
-  tail -r "$LEDGER" | while IFS=$'\t' read -r kind id what; do release "$kind" "$id" || true; done
-}
-ledger_left() { [[ -s "$LEDGER" ]] && cut -f3 "$LEDGER"; }
-report_left() {
-  local what
-  ledger_left | while IFS= read -r what; do log_error "Chưa dọn được: $what"; done
-}
-# A process this run started (key-sender): SIGTERM, which it answers by releasing every key it holds
-# down. Never SIGKILL, which would leave keys down; one still running after 2 s stays listed.
-release_process() { # pid
-  process_gone "$1" && return 0
-  kill -TERM "$1" 2>/dev/null
-  wait_until -i 0.05 2 process_gone "$1"
-}
+source "$HERE/run-resources.sh" || exit 2
 cleanup() {
   release_left
   (( LEFT_REPORTED )) || report_left
@@ -632,51 +603,7 @@ fi
 log_stream_alive() { [[ -z "$LOG_STREAM_PID_FILE" ]] || kill -0 "$(<"$LOG_STREAM_PID_FILE")" 2>/dev/null; }
 log_stream_size() { stat -f %z "$LOG_STREAM" 2>/dev/null || print 0; }
 
-PAGE="$WORK/dau-selftest.html"
-# The window title the guards look for; also the page's <title>.
-PAGE_TITLE="Dấu self test"
-# The title the page shows only while its text area has the keyboard focus. Keys and ⌘A ⌘C are
-# sent only under it: a window title alone does not say where the focus is (keys sent while the
-# address bar had it went into the address bar, and ⌘A ⌘C read the same text back from there).
-FOCUS_TITLE="$PAGE_TITLE [focus]"
-cat > "$PAGE" <<HTML
-<!doctype html><meta charset="utf-8"><meta name="color-scheme" content="light dark"><title>$PAGE_TITLE</title>
-<style>
-html, body { height: 100%; margin: 0; }
-body { display: flex; flex-direction: column; gap: 16px; box-sizing: border-box; padding: 24px 32px 32px;
-  font: 15px/1.5 -apple-system, system-ui, sans-serif; background: Canvas; color: CanvasText; }
-header h1 { margin: 0; font-size: 22px; font-weight: 600; }
-header p { margin: 4px 0 0; opacity: .65; }
-textarea { flex: 1; resize: none; box-sizing: border-box; padding: 16px 20px; font: 20px/1.6 -apple-system, system-ui, sans-serif;
-  color: inherit; background: color-mix(in srgb, CanvasText 4%, Canvas);
-  border: 1px solid color-mix(in srgb, CanvasText 18%, Canvas); border-radius: 12px; outline: none; }
-textarea:focus { border-color: AccentColor; box-shadow: 0 0 0 3px color-mix(in srgb, AccentColor 25%, transparent); }
-</style>
-<header>
-  <h1>Dấu đang gõ thử</h1>
-  <p>Đừng chạm bàn phím hay chuột. Script gõ vào ô dưới, đọc lại chữ rồi tự đóng trang này.</p>
-</header>
-<textarea autofocus spellcheck="false" autocomplete="off"></textarea>
-<script>
-var t = document.querySelector("textarea");
-function mark() {
-  document.title = document.hasFocus() && document.activeElement === t ? "$FOCUS_TITLE" : "$PAGE_TITLE";
-}
-["focus", "blur"].forEach(function (e) { t.addEventListener(e, mark); window.addEventListener(e, mark); });
-setInterval(mark, 200);
-mark();
-</script>
-HTML
-if (( BUSY_MS > 0 )); then
-  cat >> "$PAGE" <<HTML
-<script>
-setInterval(function () {
-  var end = performance.now() + $BUSY_MS;
-  while (performance.now() < end) {}
-}, $BUSY_PERIOD);
-</script>
-HTML
-fi
+source "$HERE/test-page.sh" || exit 2
 
 source "$HERE/keys.sh" || exit 2
 source "$HERE/apps/browsers.sh" || exit 2
@@ -718,152 +645,14 @@ else
 fi
 DAU_RUN=1
 [[ -z "$SOURCE_ID" ]] || DAU_RUN=0   # a run of another input method: Dấu's own logs say nothing about it
-bundle_id() {
-  case "$1" in
-    safari) echo com.apple.Safari ;;
-    chrome) echo com.google.Chrome ;; vscode) echo com.microsoft.VSCode ;;
-    terminal) echo com.apple.Terminal ;;
-    edge) echo com.microsoft.edgemac ;; firefox) echo org.mozilla.firefox ;;
-    brave) echo com.brave.Browser ;; vivaldi) echo com.vivaldi.Vivaldi ;; zen) echo app.zen-browser.zen ;;
-    notes) echo com.apple.Notes ;; textedit) echo com.apple.TextEdit ;; mail) echo com.apple.mail ;;
-    cursor|cursoragents|cursorchat) echo com.todesktop.230313mzl4w4u92 ;;
-    vscodefile) echo com.microsoft.VSCode ;;
-    sublime) echo com.sublimetext.4 ;; ghostty|ghosttyvim) echo com.mitchellh.ghostty ;;
-    zed) echo dev.zed.Zed ;; xcode|xcodeswift) echo com.apple.dt.Xcode ;; antigravity) echo com.google.antigravity ;;
-    obsidian) echo md.obsidian ;; notion) echo notion.id ;;
-    xterm|tiptap|gdocs|wordweb) echo com.google.Chrome ;;
-    gdocssafari) echo com.apple.Safari ;;
-    vscodeterm|vscodeswitch) echo com.microsoft.VSCode ;;
-    webstorm|webstormterm) echo com.jetbrains.WebStorm ;;
-    telegram) echo ru.keepcoder.Telegram ;;
-    warp) echo dev.warp.Warp-Stable ;;
-    pages) echo com.apple.Pages ;;
-    focused) focused_bundle ;;
-  esac
-}
+source "$HERE/app-bundles.sh" || exit 2
 [[ $UNDERLINE == 1 ]] && log_detail "chế độ gạch chân (D13) ép bằng $FORCE_KEY cho từng app"
 log_detail "phím và cú bấm chuột gửi bằng CGEvent (KeySender.swift, Pointer.swift)"
 (( JITTER_MS > 0 )) && log_detail "nghỉ giữa phím dao động ±${JITTER_MS} ms"
 (( BUSY_MS > 0 )) && log_detail "trang thử chặn luồng chính ${BUSY_MS} ms mỗi ${BUSY_PERIOD} ms (--busy)"
 PASS=0; WRONG=0; NO_RESULT=0; READ_ONLY=0
 INVALID_UNDERLINE=()
-perf_filter() { # app
-  case "$1" in
-    safari) echo Safari ;; chrome|xterm|tiptap) echo Chrome ;;
-    vscode|vscodeterm|vscodeswitch) echo VSCode ;; terminal) echo Terminal ;;
-    *) bundle_id "$1" ;;
-  esac
-}
-# Why the per-key timings of a cell are there or not, in words, from what the log holds; the
-# load matrices print it when they find none.
-timing_state() { # app
-  local f lines_all lines_app lines_t
-  f="$(perf_filter "$1")"
-  if (( ! DAU_RUN )); then print -r -- "không áp dụng (nguồn khác Dấu)"; return; fi
-  if [[ "$IM_CONFIG" == Release ]]; then print -r -- "bộ gõ đã cài là bản Release: không ghi nhật ký từng phím (D8)"; return; fi
-  if (( ! PERF_LOG_OK )); then print -r -- "bộ gõ đã cài là bản $IM_CONFIG, nhưng log stream của bộ gõ đã dừng: không đọc được nhật ký"; return; fi
-  if [[ -n "$CELL_DIAG" && "$CELL_DIAG" != ok* && "$CELL_DIAG" != "none bản Debug"* ]]; then
-    print -r -- "nhật ký chẩn đoán của ô không dùng được ($CELL_DIAG)"; return
-  fi
-  lines_all="$(grep -c ' kind=' "$WORK/perf.log" || true)"
-  if (( lines_all == 0 )); then
-    print -r -- "bộ gõ đã cài là bản $IM_CONFIG, nhật ký không có dòng phím nào (log tới muộn, hoặc DauPerfLog chưa có hiệu lực)"; return
-  fi
-  lines_app="$(grep ' kind=' "$WORK/perf.log" | grep -ci "app=[^ ]*$f" || true)"
-  if (( lines_app == 0 )); then
-    print -r -- "bộ gõ đã cài là bản $IM_CONFIG, nhật ký có $lines_all dòng phím nhưng không dòng nào của app $f (lọc app không khớp; app trong nhật ký: $(grep -o 'app=[^ ]*' "$WORK/perf.log" | sort -u | sed 's/^app=//' | tr '\n' ' '))"; return
-  fi
-  lines_t="$(grep ' kind=' "$WORK/perf.log" | grep -i "app=[^ ]*$f" | grep -c 't_ns=' || true)"
-  if (( lines_t == 0 )); then
-    print -r -- "bộ gõ đã cài là bản $IM_CONFIG, có $lines_app dòng phím của app $f nhưng không dòng nào có t_ns (bản Debug cũ hơn thay đổi ghi t_ns)"; return
-  fi
-  print -r -- ok
-}
-# A Debug Dấu's diagnostics log (DiagnosticLog) is cut per cell by record number between two
-# drains the script asks for (CellLog.swift): one before the cell's first key, one after its last.
-# `notifyutil -p` returns before the input method has drained, so each drain is waited for in
-# the log stream. A Debug build without DiagnosticLog writes no `drain` line: the first cell that
-# shows it sets DIAG_CUT to 0 and the run reads the log by time.
-DIAG_CUT=$PERF_LOG_ON
-CELL_DIAG=""
-# The cell's lines of the given categories: those the stream wrote since the cell began
-# (CELL_LOG_FROM, a byte offset) and stamped at its start second or later.
-cell_log() { # start category...
-  log_stream_alive || return 1
-  typing_log_window "$LOG_STREAM" "${CELL_LOG_FROM:-0}" "$@"
-}
-cell_window() { # start
-  cell_log "$1" perf diag > "$WORK/perf.window.log"
-}
-drain_seen() { # since cell-start
-  cell_window "$2" || return 1
-  "$CELL_LOG" drained "$1" < "$WORK/perf.window.log"
-}
-diag_cell() { (( DAU_RUN && DIAG_CUT )) && [[ "$IM_CONFIG" != Release ]]; }
-# Asks for a drain and waits for its `drain` line, at most $2 s.
-# Sets CELL_<START|END>_POST. Not seen in time: CellLog.swift says what is missing.
-request_drain() { # start|end timeout
-  local since="$("$UPTIME_NS")"
-  [[ $1 == start ]] && CELL_START_POST="$since" || CELL_END_POST="$since"
-  /usr/bin/notifyutil -p "$IM_ID.diagnosticDrain"
-  wait_until -i 0.1 "$2" drain_seen "$since" "$start"
-}
-# Everything of the cell that is read after it, to EVID, before any verdict or stop check: a
-# cell that stopped leaves its evidence too. Sets PERF_LOG_OK to 0 when the log stream stopped, and
-# CELL_DIAG to CellLog.swift's verdict when the log is cut per cell.
-save_cell_evidence() { # app start text
-  local app="$1" start="$2" raw_file=""
-  print -r -- "$3" > "$EVID/$app.txt"
-  case "$app" in
-    ghostty*) raw_file="$GHOSTTY_RAW" ;;
-    vscodeterm|vscodeswitch|webstormterm) raw_file="$VSCODE_RAW" ;;
-  esac
-  [[ -n "$raw_file" && -e "$raw_file" ]] && cp "$raw_file" "$EVID/$app.raw"
-  [[ "$app" == vscodeswitch && -e "$VSCODE_EDITOR_TEXT" ]] && cp "$VSCODE_EDITOR_TEXT" "$EVID/$app.editor.txt"
-  [[ ( "$app" == vscodeterm || "$app" == vscodeswitch || "$app" == webstormterm ) && -s "$VSCODE_PHASES" ]] \
-    && cp "$VSCODE_PHASES" "$EVID/$app.phases"
-  PERF_LOG_OK=1
-  CELL_DIAG=""
-  cell_window "$start" || PERF_LOG_OK=0
-  if diag_cell && (( PERF_LOG_OK )); then
-    cp "$WORK/perf.window.log" "$EVID/$app.perf-window.log"
-    if [[ "$(grep -c ' kind=' "$WORK/perf.window.log")" != 0 && "$(grep -c ' drain trigger=' "$WORK/perf.window.log")" == 0 ]]; then
-      DIAG_CUT=0
-      CELL_DIAG="none bản Debug này không có DiagnosticLog (không có dòng drain): nhật ký cắt theo giờ"
-      cp "$WORK/perf.window.log" "$WORK/perf.log"
-    else
-      "$CELL_LOG" cut "$CELL_START_POST" "$CELL_TYPED_FROM" "$CELL_END_POST" "$WORK/cell-diag" \
-        < "$WORK/perf.window.log" > "$WORK/perf.log" \
-        || print -r -- "none cell-log thoát $?, không cắt được nhật ký của ô" > "$WORK/cell-diag"
-      CELL_DIAG="$(<"$WORK/cell-diag")"
-      # Only a complete cell gives per-key numbers: a partial one would skew them.
-      [[ "$CELL_DIAG" == ok* ]] || : > "$WORK/perf.log"
-    fi
-  else
-    cp "$WORK/perf.window.log" "$WORK/perf.log" 2>/dev/null || : > "$WORK/perf.log"
-  fi
-  cp "$WORK/perf.log" "$EVID/$app.perf.log"
-  CELL_TIMING="$(timing_state "$app")"
-  if (( DAU_RUN )) && [[ "$IM_CONFIG" != Release ]]; then
-    "$ROOT/scripts/perf/perf-report.sh" --input "$WORK/perf.log" --app "$(perf_filter "$app")" > "$EVID/$app.perf-report.txt" 2>&1
-  fi
-}
-cell_status() { # app word [underline line]
-  { print -r -- "$2"; [[ -z "${3:-}" ]] || print -r -- "$3"; print -r -- "timing: ${CELL_TIMING:-ok}"
-    [[ -z "$CELL_DIAG" ]] || print -r -- "diagnostics: $CELL_DIAG"
-    [[ -z "${CELL_SYSTEM_CORRECTION:-}" ]] || print -r -- "system_correction: $CELL_SYSTEM_CORRECTION"; } > "$EVID/$1.status"
-}
-# What the app showed when its cell could not type (or, with --probe, instead of typing): in
-# <app>.ax.txt and in the output, so one failed run says what changed in the app. Read at the
-# moment the cell stops, before it closes anything; once per cell.
-cell_app_report() { # app
-  local bid="$(bundle_id "$1")"
-  [[ -n "$bid" && ! -e "$EVID/$1.ax.txt" ]] || return 0
-  app_report "$bid" > "$EVID/$1.ax.txt"
-  # To stderr, as every line here: a cell's stdout is the text read back.
-  log_detail "$1, app lúc đó ($EVID/$1.ax.txt):" >&2
-  sed 's/^/      /' "$EVID/$1.ax.txt" >&2
-}
+source "$HERE/cell-evidence.sh" || exit 2
 warn_untested_versions "${(@)APPS:#focused}"
 record_apps "${(@)APPS:#focused}"
 for app in "${APPS[@]}"; do
