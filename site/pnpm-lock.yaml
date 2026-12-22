@@ -189,8 +189,8 @@ importers:
   .:
     dependencies:
       '@codefast/tracking':
-        specifier: 0.10.0
-        version: 0.10.0(@tanstack/react-start@1.170.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.5.1)(supports-color@7.2.0)(vite@8.4.4(@types/node@26.6.11)(jiti@2.7.0)))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(@vercel/analytics@2.0.1(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: 0.11.0
+        version: 0.11.0(@tanstack/react-start@1.170.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.5.1)(supports-color@7.2.0)(vite@8.4.4(@types/node@26.6.11)(jiti@2.7.0)))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(@vercel/analytics@2.0.1(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-router':
         specifier: 1.171.0
         version: 1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -328,8 +328,8 @@ packages:
     resolution: {integrity: sha512-/XKpKDakL//LZ66bq1XsZOswuqeI5MZqPLDu18o3XdkU1fNJ7bdPtzgnc4ZNS+bBGHV0FJG8jjb8SwcC3nNVQQ==}
     engines: {node: '>=6.9.0'}
 
-  '@codefast/tracking@0.10.0':
-    resolution: {integrity: sha512-cQ0KpaZGT0iioR07WvzimHkIbVTD+jrorCRrmSwV65/WqdoUinxFD7J4UvpZELcJYEVeL1UKnvqBPvM+pB4Czw==}
+  '@codefast/tracking@0.11.0':
+    resolution: {integrity: sha512-C7KOwJ0YINeP/OsebuD5lSpVenTLxewr1TJlQiMDzPZ37c2dNUCRlzEUmbrnVUbfmxj2uOZ6SciKrY6p4vpbMg==}
     engines: {node: '>=24.15.0'}
     peerDependencies:
       '@tanstack/react-start': '>=1.168.0'
@@ -3079,7 +3079,7 @@ snapshots:
       '@babel/helper-string-parser': 7.29.15
       '@babel/helper-validator-identifier': 7.29.7
 
-  '@codefast/tracking@0.10.0(@tanstack/react-start@1.170.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.5.1)(supports-color@7.2.0)(vite@8.4.4(@types/node@26.6.11)(jiti@2.7.0)))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(@vercel/analytics@2.0.1(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@codefast/tracking@0.11.0(@tanstack/react-start@1.170.1(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(rolldown@1.5.1)(supports-color@7.2.0)(vite@8.4.4(@types/node@26.6.11)(jiti@2.7.0)))(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(@vercel/analytics@2.0.1(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@standard-schema/spec': 1.1.0
     optionalDependencies:
