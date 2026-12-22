@@ -8,7 +8,7 @@ M7 (Phát hành) và M8 (Website) đóng ngày 01/12/2026; tóm tắt ở [`Road
 
 ## Việc tiếp theo
 
-- M11: bốn lỗi ở nhịp người gõ đã sửa và đo đúng trên app thật: Safari `arrow-edit` khi trang bận, WebStorm khôi phục ở Enter lần đầu, Zed Return và Sublime Tab ([`Compatibility.md`](Compatibility.md) mục 5.1, 5.9, 5.13). Ở Chrome, Dấu giữ chữ sau phím tắt ⌘ tới bản sao ⌘ nhả; lỗi còn lại của Chrome đều là mức 3. Tiếp theo là đo việc mở 1 và 5 để sửa hay xếp mức. Thứ tự các mốc sau M11 nằm ở [`Roadmap.md`](Roadmap.md) mục "Thứ tự các mốc còn lại".
+- M11: bốn lỗi ở nhịp người gõ đã sửa và đo đúng trên app thật: Safari `arrow-edit` khi trang bận, WebStorm khôi phục ở Enter lần đầu, Zed Return và Sublime Tab ([`Compatibility.md`](Compatibility.md) mục 5.1, 5.9, 5.13). Ở Chrome, Dấu giữ chữ sau phím tắt ⌘ tới bản sao ⌘ nhả; lỗi còn lại của Chrome đều là mức 3. Tiếp theo là sửa việc mở 7, rồi đo việc mở 1, 5 và 6 để sửa hay xếp mức. Thứ tự các mốc sau M11 nằm ở [`Roadmap.md`](Roadmap.md) mục "Thứ tự các mốc còn lại".
 - Lỗi gõ xếp mức theo D13 ý "Mức của lỗi gõ": M11 giữ lỗi mức 1 và 2; lỗi mức 3 (Chrome ở 1 và 10 ms, Chrome khi trang treo) nằm ở [`Compatibility.md`](Compatibility.md) mục 6.11. Nhịp 1 và 10 ms là phép thử phím dồn, không phải tốc độ gõ thật (người gõ tiếng Việt đã đo có p10 là 77 ms, mục 4 cùng file), nên lỗi ở đó không là lý do gắn nhãn gạch chân.
 - Trang web (ngoài mốc): trang theo canvas mới đã triển khai, cả `/` và `/en` ([`Website.md`](Website.md)).
 
@@ -22,6 +22,6 @@ API IMK giúp được từng việc: [`IMKCapabilities.md`](research/IMKCapabil
 4. M11: D13 coi gõ sai ở một app là lỗi phải sửa, nhưng D11 (Terminal hiện lại chữ đã xoá) vẫn ghi lỗi đó là hệ quả đã chấp nhận; ca này cần đo cách sửa ở app thật rồi sửa, hoặc ghi số đo cạnh hệ quả đó trong `Decisions.md`.
 5. M11: lúc Dấu giữ chữ sau phím tắt, phím khác ký tự tới khi Dấu đang gọi vào app thì đi trước chữ đang giữ (suy luận từ mã, chưa đo; [`ChromeShortcutOrder.md`](research/ChromeShortcutOrder.md) mục 4). Cần đo để sửa hay xếp mức.
 6. M11: khi tắt "Thêm dấu cho từ đã gõ" (D20), dấu xuống dòng do app tự chèn mất nếu từ trước Return chưa có lần thay nào và phím sau Return đổi chữ: "ban↩worry " ra "baănorry " ở 20 đến 80 ms trên tài liệu giả của test, chưa đo trên Zed. Khi bật D20 (mặc định) thì đúng. Suy luận: chưa có câu trả lời nào neo vị trí con trỏ nên lần thay đầu tin câu trả lời của app mà không kiểm.
-7. M11: khi từ trước Return do app tự chạy chỉ có phụ âm, "windows" ngay sau đó giữ "ư": "xin d↩windows " ra "ưindows" ở 80 ms với cài đặt mặc định, trên tài liệu giả của test, chưa đo trên Zed. Suy luận: "w" chỉ thêm "ư" tại con trỏ nên Dấu không hỏi gì và không thấy ranh giới ở phím đó.
+7. M11: khi từ trước Return do app tự chạy chỉ có phụ âm, "windows" ngay sau đó giữ "ư": "Xin d↩windows " ra "ưindows" trên Zed ở 80 ms với cài đặt mặc định (sai 1/1, [`Compatibility.md`](Compatibility.md) mục 5.13), nên là lỗi mức 1 của D13. Suy luận về cơ chế: "w" chỉ thêm "ư" tại con trỏ nên Dấu không hỏi gì và không thấy ranh giới ở phím đó.
 
 Việc mở của các mốc sau và việc chưa gắn mốc nằm ở [`Roadmap.md`](Roadmap.md). Google Docs thay tại chỗ sai là giới hạn đã biết ([`Compatibility.md`](Compatibility.md) mục 5.10). Lỗi gõ mức 3 của D13 nằm ở [`Compatibility.md`](Compatibility.md) mục 6.11.
