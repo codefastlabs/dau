@@ -18,7 +18,7 @@ extension InPlaceComposer {
         }
         // Engine letters are BMP scalars, so deleteCount scalars are deleteCount UTF-16
         // units, also for a word seeded from decomposed text.
-        let selection = known ?? lockedCheckSelection ?? askSelection(client: client)
+        let selection = known ?? checkedSelection ?? askSelection(client: client)
         if !readProvedLate, let followed = tracker.followed.caret,
             selection == NSRange(location: followed, length: 0)
         {

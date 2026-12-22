@@ -113,11 +113,13 @@ extension InPlaceComposer {
             let unseenEnd = UnseenWordEnd.find(
                 read: read, caret: selection.location, followed: followed,
                 word: keyOnWord.engine, key: keyOnWord.key,
-                keysAtCaret: keyKeysAtCaret, typedSinceAnswer: keyTypedSinceAnswer),
+                keysAtCaret: keyKeysAtCaret, typedSinceAnswer: keyTypedSinceAnswer,
+                passedThrough: keyPassThroughWord ?? []),
             ClientRange.isUsable(position: selection.location)
         else { return nil }
         tracker.anchor(at: selection.location)
         keyWordAfterUnseenEnd = unseenEnd
+        wordEndDelivery = .withheld
         var attempt = attempt
         attempt.followedCaret = selection.location
         return replaceAtFollowed(
@@ -150,6 +152,7 @@ extension InPlaceComposer {
         else { return nil }
         tracker.anchor(at: selection.location)
         keyWordAfterUnseenEnd = unseenEnd
+        wordEndDelivery = .withheld
         guard unseenEnd.changesText else {
             tracker.endWord()
             return nil
@@ -164,6 +167,62 @@ extension InPlaceComposer {
             client: client)
         outcome.consumed = false
         return outcome
+    }
+
+    /// A character of a word whose next letters may stand after a word end the input method never
+    /// saw: when the key would act differently on such a new word, one `selectedRange` shows
+    /// whether the caret is where this composer follows it, and one read the word end
+    /// (`UnseenWordEnd`). Every later step of the key reuses both (N3). nil: handle the key as
+    /// usual.
+    mutating func endWordBeforeKey(
+        _ scalar: Unicode.Scalar, engine: inout VietEngine, client: some InPlaceClient
+    ) -> Outcome? {
+        guard wordEndDelivery != .given, engine.isComposing, !readUnavailable,
+            armedBackspaceWait == nil, tracker.coordinates == .document,
+            let followed = tracker.followed.caret, wouldChangeNewWord(scalar, engine: engine)
+        else { return nil }
+        let typed = typedSinceAnswer  // the ask clears it
+        let selection = askSelection(client: client)
+        checkedSelection = selection
+        guard selection != NSRange(location: followed, length: 0) else { return nil }
+        typedSinceAnswer = typed
+        guard selection.length == 0, selection.location != NSNotFound,
+            selection.location > followed
+        else { return nil }
+        let text = readBefore(selection.location, client: client)
+        lateRead = (selection.location, text)
+        guard let text,
+            let outcome = endWordAtUnseenBoundary(
+                (engine, scalar), selection: selection, read: Array(text.utf16),
+                attempt: Attempt(
+                    deleteCount: 0, selection: selection, predictedCaret: tracker.predictedCaret,
+                    followedCaret: followed, insertedLength: 0),
+                client: client), let unseenEnd = keyWordAfterUnseenEnd
+        else { return nil }
+        beginWordAfterUnseenEnd(unseenEnd, key: scalar, result: outcome, engine: &engine)
+        return outcome
+    }
+
+    /// Had a new word begun at this key, or at any key typed at the caret since the app's last
+    /// answer, this key would change its letters. An answer clears the keys before it, so each
+    /// place where a word may have begun is asked about once.
+    private func wouldChangeNewWord(_ scalar: Unicode.Scalar, engine: VietEngine) -> Bool {
+        let options = engine.options
+        guard
+            Self.isMarkKey(scalar, method: options.inputMethod)
+                || options.advanced == .consonantShortcuts && VietEngine.endsWord(scalar)  // D21
+        else { return false }
+        var word = VietEngine(options: options)
+        if word.handle(scalar) != .passThrough { return true }
+        var unanswered = keyTypedSinceAnswer.count
+        for start in keyKeysAtCaret.indices.reversed() {
+            unanswered -= keyKeysAtCaret[start].typed.count
+            guard unanswered >= 0 else { return false }
+            word = VietEngine(options: options)
+            for key in keyKeysAtCaret[start...] { _ = word.handle(key.key) }
+            if word.handle(scalar) != .passThrough { return true }
+        }
+        return false
     }
 
     /// The engine goes on with the word after an unseen word end, the key applied; the word
@@ -204,8 +263,8 @@ extension InPlaceComposer {
         client: some InPlaceClient
     ) -> Outcome? {
         checkedLockedWord = true
-        let selection = askSelection(client: client)
-        lockedCheckSelection = selection
+        let selection = checkedSelection ?? askSelection(client: client)
+        checkedSelection = selection
         // A selection here is the app's (an autocomplete, text selected with a shortcut the
         // input method never saw): the word before it counts, the key replaces it either way.
         guard selection.location != NSNotFound, selection.length != NSNotFound,

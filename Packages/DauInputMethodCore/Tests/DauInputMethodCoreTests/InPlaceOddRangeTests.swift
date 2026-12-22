@@ -18,6 +18,7 @@ struct InPlaceOddRangeTests {
         var engine = VietEngine()
         var composer = InPlaceComposer()
         composer.addMarksEnabled = false  // no D20 read: the replacement path only
+        composer.wordEndDelivery = .given
         let client = OddClient(selection: selection)
         var time = 1.0
         for c in "too".unicodeScalars {

@@ -72,8 +72,9 @@ public struct InPlaceComposer {
     /// `commandDown` looked for an unseen word end and ⌘ is still down: whitespace found after
     /// that is a shortcut's own (⌘V).
     var lookedAtCommandDown = false
-    /// The answer of this key's D11 locked-word check, reused by its replacement (N3).
-    var lockedCheckSelection: NSRange?
+    /// The answer to a check this key made before the engine took it (`endWordBeforeKey`,
+    /// `checkLockedWord`), reused by the rest of the key (N3).
+    var checkedSelection: NSRange?
     /// Set for the current key's first `selectedRange` (`askSelection`): a key the app may
     /// not have applied yet.
     var armedBackspaceWait: KeyNotApplied?
@@ -81,6 +82,11 @@ public struct InPlaceComposer {
     /// same answer at every ask, so no key on this client waits until the next activation
     /// (N3 "Chỉ chờ khi có ích").
     var answersStillWhileWaiting = false
+    /// The caret was asked for to be followed (`prepareToTypeAtCaret`) since the last reset.
+    var askedForAnchor = false
+    /// What the app does with Return and Tab; the owner sets it after `activate` and keeps it
+    /// (`WordEndDeliveries`).
+    public var wordEndDelivery = WordEndDelivery.unknown
     /// A commit request waits for `endWordOnCommit` (`commitRequested`).
     var commitPending = false
 
@@ -126,6 +132,8 @@ public struct InPlaceComposer {
     /// exception (b)); nil when not known.
     var passThroughWord: [Unicode.Scalar]?
     static let passThroughWordLimit = 64
+    /// `passThroughWord` when this key began.
+    var keyPassThroughWord: [Unicode.Scalar]?
 
     /// UTF-16 units read before the caret: the longest word the engine tracks (D33) is at
     /// most 13 scalars decomposed, and one more shows whether the word goes on past the read.
@@ -151,6 +159,7 @@ public struct InPlaceComposer {
     /// Forget the word without restoring it (D4) and what precedes the caret.
     public mutating func reset(engine: inout VietEngine) {
         engine.reset()
+        askedForAnchor = false
         tracker.invalidate()
         typedSinceAnswer = []
         keysAtCaret = []
@@ -196,6 +205,7 @@ public struct InPlaceComposer {
         shortcutSinceAnswer = false
         typedSinceAnswer = []
         answersStillWhileWaiting = false
+        wordEndDelivery = .unknown
         field = FieldReplacement()
         probedEarly = false
     }

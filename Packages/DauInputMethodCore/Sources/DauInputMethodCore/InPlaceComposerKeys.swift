@@ -171,7 +171,8 @@ extension InPlaceComposer {
             lookedAtCommandDown = false
         }
         keyWordAfterUnseenEnd = nil
-        lockedCheckSelection = nil
+        checkedSelection = nil
+        keyPassThroughWord = passThroughWord
         tracker.lateness.keyInBurst = !settled
         armBackspaceWait(sinceLast: sinceLast)
         let lastProduced = takeProducedWord(for: route)
@@ -246,6 +247,7 @@ extension InPlaceComposer {
             }
             return outcome
         case .endWord:
+            wordEndDelivery.noteGiven()
             if let retype = lastRetype, retype.typed == 0, showsRetyped(retype, engine: engine) {
                 return endTakenBack(retype, engine: &engine, client: client)
             }
@@ -365,6 +367,9 @@ extension InPlaceComposer {
             if retype.typed == 0 {
                 return firstKeyAgain(retype, scalar, engine: &engine, client: client)
             }
+        }
+        if let outcome = endWordBeforeKey(scalar, engine: &engine, client: client) {
+            return outcome
         }
         // D20 reads at any pace, keys in a burst included (D20, "Phạm vi").
         if !engine.isComposing, addMarksEnabled, before == .unknown, !readUnavailable {

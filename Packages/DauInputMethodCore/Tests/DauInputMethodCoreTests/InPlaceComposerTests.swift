@@ -263,6 +263,7 @@ struct InPlaceComposerTests {
         var settings = DauSettings.defaults
         settings.addMarksToTypedWords = false
         var s = InPlaceSession("hoc", settings: settings)
+        s.composer.wordEndDelivery = .given
         s.type("j")
         #expect(s.doc.text == "hocj")
         #expect(s.doc.calls == [.insert("j", nil)])

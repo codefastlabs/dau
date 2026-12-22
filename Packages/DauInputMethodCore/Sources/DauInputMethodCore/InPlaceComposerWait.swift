@@ -191,20 +191,28 @@ extension InPlaceComposer {
         return true
     }
 
-    /// Text typed at the caret asks nothing (N3) but in two cases, with one `selectedRange`.
+    /// Text typed at the caret asks nothing (N3) but in three cases, with one `selectedRange`.
     /// When armed it waits as `askSelection` does: a ⌫ still queued in WebKit behind it would
     /// delete the text instead. After a shortcut with no caret followed, in a client that gives
-    /// positions (D18), the answer anchors the caret (D11 "Sau phím tắt").
+    /// positions (D18), the answer anchors the caret (D11 "Sau phím tắt"). So does the first text
+    /// after a reset with D20 off, which reads nothing there, in an app that may withhold Return
+    /// (`WordEndDelivery`): with no caret followed, no word end could be missed.
     private mutating func prepareToTypeAtCaret(client: some InPlaceClient) {
-        let anchors = shortcutSinceAnswer && tracker.followed.caret == nil && !readUnavailable
+        let anchorsForWordEnds =
+            !addMarksEnabled && !askedForAnchor && wordEndDelivery != .given
+        let anchors =
+            (shortcutSinceAnswer || anchorsForWordEnds) && tracker.followed.caret == nil
+            && !readUnavailable
         guard armedBackspaceWait != nil || anchors else { return }
         let answer = askSelection(client: client)
         guard anchors else { return }
+        let afterShortcut = shortcutSinceAnswer
+        askedForAnchor = true
         shortcutSinceAnswer = false
         guard answer.length == 0, answer.location != NSNotFound, answer.location >= 0 else {
             return
         }
-        tracker.anchor(at: answer.location, afterShortcut: true)
+        tracker.anchor(at: answer.location, afterShortcut: afterShortcut)
     }
 
     /// Inserts at the current selection without asking where it is (deleteCount 0).

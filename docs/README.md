@@ -63,7 +63,7 @@ Mỗi file có mục "Hiện trạng" ghi kết luận và ngày ở đầu.
 | [`LateAnswerFixes.md`](internal/research/LateAnswerFixes.md) | Hướng sửa cho các ca ứng dụng trả lời chậm. |
 | [`ChromeShortcutOrder.md`](internal/research/ChromeShortcutOrder.md) | ⌘A, ⌘Z, ⌘⇧Z ở Chrome chạy sau các phím gõ tiếp: cơ chế và hướng sửa. |
 | [`ChromeStaleAnswerPastEditLimit.md`](internal/research/ChromeStaleAnswerPastEditLimit.md) | Chẩn đoán lượt Chrome 1 ms sai ngày 13/12/2026: câu trả lời cũ giữ lâu hơn 256 thao tác Dấu nhớ. |
-| [`UnseenEdits.md`](internal/research/UnseenEdits.md) | Phím mà app tự xử lý, không đưa cho bộ gõ, làm phép chứng minh app chậm sai; luật sửa D11 đã đo và đã loại. |
+| [`UnseenEdits.md`](internal/research/UnseenEdits.md) | Phím mà app tự xử lý, không đưa cho bộ gõ, làm phép chứng minh app chậm sai; luật sửa D11 đã đo và đã loại; cách nhận ra Return mà app tự chạy. |
 | [`WebsiteStack.md`](internal/research/WebsiteStack.md) | Công nghệ, cấu hình và số đo của trang web. |
 | [`TanStackRedact.md`](internal/research/TanStackRedact.md) | TanStack Redact (phần chạy thay React) có nên dùng cho trang web không. |
 | [`MonacoInput.md`](internal/research/MonacoInput.md) | Monaco (VS Code, Cursor) đưa chữ cho bộ gõ thế nào. |

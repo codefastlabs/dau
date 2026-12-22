@@ -330,6 +330,7 @@ struct FieldReplacementTests {
         arguments: ["wa", "wi", "tw"])
     func noEarlyProbeWhenTheWordEndKeepsIt(_ word: String) {
         var s = Session()
+        s.composer.wordEndDelivery = .given
         s.type(word)
         #expect(
             s.client.inserts.allSatisfy { if case .insert(_, nil) = $0 { true } else { false } })

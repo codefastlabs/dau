@@ -37,23 +37,33 @@ struct UnseenWordEnd {
     /// whitespace the input method never typed (`caret` minus the followed caret), then the
     /// units of every key after that one, all typed since the app's last answer
     /// (`typedSinceAnswer`). `word`: the engine before `key`; `key`: nil at a key that
-    /// types nothing, where a split may change no text (`changesText`).
+    /// types nothing, where a split may change no text (`changesText`). `passedThrough`: the word
+    /// as shown when `word` tracks no letters (D33).
     static func find(
         read: [UInt16], caret: Int, followed: Int, word: VietEngine, key: Unicode.Scalar?,
-        keysAtCaret: [KeyAtCaret], typedSinceAnswer: [UInt16]
+        keysAtCaret: [KeyAtCaret], typedSinceAnswer: [UInt16],
+        passedThrough: [Unicode.Scalar] = []
     ) -> UnseenWordEnd? {
         let unseen = caret - followed
-        guard unseen > 0, word.lastShown != nil else { return nil }
-        let wordUnits = units(word.shown)
+        guard unseen > 0, word.isComposing else { return nil }
+        let wordUnits = units(word.lastShown != nil ? word.shown : passedThrough)
+        guard !wordUnits.isEmpty else { return nil }
         for after in 0...keysAtCaret.count {
             let keysAfter = keysAtCaret.suffix(after)
             let afterUnits = keysAfter.flatMap(\.typed)
             let held = keysAfter.first?.engineBefore ?? word
-            guard held.lastShown != nil else { continue }
-            let heldUnits = units(held.shown)
+            // An untracked word (D33) ends as shown, so its last units are enough: the read may
+            // not reach its start.
+            let whole =
+                held.lastShown != nil
+                ? units(held.shown) : Array(wordUnits.dropLast(afterUnits.count))
+            guard whole + afterUnits == wordUnits else { continue }
+            let room = read.count - unseen - afterUnits.count
+            guard room > 0 else { continue }
+            let heldUnits = held.lastShown != nil ? whole : Array(whole.suffix(room))
+            guard !heldUnits.isEmpty else { continue }
             let spanLength = heldUnits.count + unseen + afterUnits.count
-            guard heldUnits + afterUnits == wordUnits,
-                typedSinceAnswer.suffix(afterUnits.count).elementsEqual(afterUnits),
+            guard typedSinceAnswer.suffix(afterUnits.count).elementsEqual(afterUnits),
                 read.count >= spanLength
             else { continue }
             let span = Array(read.suffix(spanLength))
@@ -80,7 +90,10 @@ struct UnseenWordEnd {
         keysAfter: [KeyAtCaret], key: Unicode.Scalar?, caret: Int
     ) -> UnseenWordEnd? {
         var ending = held
-        guard let heldEnd = applied(ending.endWord(), to: heldUnits, key: nil) else { return nil }
+        guard
+            let heldEnd = held.lastShown == nil
+                ? heldUnits : applied(ending.endWord(), to: heldUnits, key: nil)
+        else { return nil }
         // The keys after the boundary went in unchanged on a held word past valid (D30); a new
         // word gives them their own meaning ("too" → "tô").
         var next = VietEngine(options: held.options)

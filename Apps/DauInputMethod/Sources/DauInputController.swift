@@ -7,8 +7,9 @@ import InputMethodKit
 import os
 
 /// One instance per client session, owning its own typing state (`TypingSession`): the input
-/// method has no global mutable state. IMK's calls and what needs the system (activation,
-/// settings, input source, menu, log) stay here.
+/// method has no global mutable state but what it learnt of each app (`WordEndDeliveries`).
+/// IMK's calls and what needs the system (activation, settings, input source, menu, log) stay
+/// here.
 ///
 /// Dấu has one input mode (D2), so there is no mode state: whatever mode ID IMK reports
 /// (an old install may still have "….Dau.en" enabled) is handled as Vietnamese (D18).
@@ -29,6 +30,8 @@ final class DauInputController: IMKInputController {
     private var settingsObserver: SettingsChangeObserver?
     /// See `Fault`.
     private static let faults = OnceGate<Fault>()
+    /// Which apps keep Return or Tab from the input method, learnt by every controller.
+    private static let wordEndDeliveries = WordEndDeliveries()
     /// See `startObservingInputSource`.
     private var sourceObserver: InputSourceObserver?
     /// See `startObservingQuit`.
@@ -230,7 +233,8 @@ final class DauInputController: IMKInputController {
                 perf.note("client-changed", app: clientApp)
             }
             clientID = id
-            session.activate()
+            keepWordEndDelivery()
+            activateSession()
         }
     }
 
@@ -253,13 +257,14 @@ final class DauInputController: IMKInputController {
         activatedAt = ProcessInfo.processInfo.systemUptime
         // The source this activation is for: a change notification compares with it.
         lastSourceID = readSourceID()
-        session.activate()
         startObservingSettings()
         startObservingInputSource()
         startObservingQuit()
         // D18: a nil sender must not keep the previous app's ID (and its underline rule).
         clientID = sender.map { ObjectIdentifier($0 as AnyObject) }
+        keepWordEndDelivery()  // of the app before this activation
         readClientApp(sender)
+        activateSession()
         // Catch up on changes missed while no observer was registered; after `clientApp` is
         // known, so the app's rule applies (D5).
         apply(SettingsStore.inputMethod.load())
@@ -274,6 +279,15 @@ final class DauInputController: IMKInputController {
                 settingsLogger.notice("event=underline-on app=\(self.clientApp, privacy: .public)")
             }
         #endif
+    }
+
+    /// The session starts over with what is known of `clientApp`.
+    private func activateSession() {
+        session.activate(wordEndDelivery: Self.wordEndDeliveries[clientApp])
+    }
+
+    private func keepWordEndDelivery() {
+        Self.wordEndDeliveries.keep(session.wordEndDelivery, for: clientApp)
     }
 
     /// One `bundleIdentifier()` call per activation (N3); `ClientActivation` picks the app.
@@ -292,6 +306,7 @@ final class DauInputController: IMKInputController {
     override func deactivateServer(_ sender: Any!) {
         outsideKey { [self] in
             session.deactivate(sender: sender)
+            keepWordEndDelivery()
             unseenShortcut.reset()
             perf.note("deactivate", app: clientApp)
             #if DEBUG

@@ -1,8 +1,8 @@
 # Sửa chữ mà bộ gõ không thấy và phép chứng minh app chậm
 
-Trang này phân tích vì sao Dấu đưa chữ đã xoá trở lại trong Terminal của macOS. Trang đo xem phím nào sửa dòng lệnh mà không đi qua bộ gõ và thử các tín hiệu có thể tách "app chậm" với "chữ đã bị sửa". Trang cũng ghi số đo của một luật thêm cho D11 (Kiểm tra ngữ cảnh) mà Dấu không dùng. D11 giữ nguyên. Người góp mã đọc trang này trước khi sửa phép chứng minh app chậm (`CursorTracker.prove`) hay đo một app có phím tự xử lý. Cơ chế của phép chứng minh nằm ở [`docs/internal/Architecture.md`](../Architecture.md) mục "App trả lời chậm". Số đo theo app nằm ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.5, 6.2 và 6.5.
+Trang này phân tích vì sao Dấu đưa chữ đã xoá trở lại trong Terminal của macOS. Trang đo xem phím nào sửa dòng lệnh mà không đi qua bộ gõ và thử các tín hiệu có thể tách "app chậm" với "chữ đã bị sửa". Trang cũng ghi số đo của một luật thêm cho D11 (Kiểm tra ngữ cảnh) mà Dấu không dùng. D11 giữ nguyên. Mục 4 nói về Return và Tab mà app tự chạy, như ở Zed. Người góp mã đọc trang này trước khi sửa phép chứng minh app chậm (`CursorTracker.prove`) hay đo một app có phím tự xử lý. Cơ chế của phép chứng minh nằm ở [`docs/internal/Architecture.md`](../Architecture.md) mục "App trả lời chậm". Số đo theo app nằm ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.5, 6.2 và 6.5.
 
-## Hiện trạng (20/12/2026)
+## Hiện trạng (22/12/2026)
 
 - **D11 giữ nguyên.** Chữ đã xoá hiện lại trong Terminal là hệ quả đã chấp nhận của D11, ý "App trả lời chậm". Luật ở mục 3 nằm trong mục "Đã cân nhắc và loại bỏ" của [`docs/Decisions.md`](../../Decisions.md), vì luật đó làm Firefox gõ sai khi trang bận.
 - **Gốc của lỗi.** Theo phép chứng minh app chậm của D11, nếu chữ app trả trùng một trạng thái cũ trong các thao tác Dấu vừa gửi thì đó là bằng chứng app chưa áp các thao tác đó. Tiền đề của phép chứng minh có hai vế. Vế thứ nhất là app áp các thao tác theo đúng thứ tự Dấu gửi (D11, đoạn "Vì sao"). Vế thứ hai là app không tự đổi chữ theo phím mà bộ gõ không thấy. Terminal 2.15 không giữ vế thứ hai, vì app này tự xử lý mọi phím không phải ký tự mà không đưa cho bộ gõ (mục 1). Một ⌫, ⌃W, ⌃U hay ← mà Dấu không thấy để lại chữ trước con trỏ đúng bằng một trạng thái cũ, nên phép chứng minh qua và Dấu thay ở vị trí nó tự theo dõi. Đó là cách chữ đã xoá hiện lại.
@@ -11,6 +11,7 @@ Trang này phân tích vì sao Dấu đưa chữ đã xoá trở lại trong Ter
 - **Không tín hiệu nào trong một phím tách được hai trường hợp.** Hỏi lại `selectedRange` trong lúc `handle` chạy không thấy câu trả lời đổi ở Terminal (cả khi Terminal chậm thật), Chrome lẫn Firefox. Hình dạng chữ cũng không tách được: Firefox khi trang bận trả đúng dạng chữ mà ⌫ không thấy để lại ở 17/19 phím chậm thật và ở 26/27 khi đo lại (mục 3.3). Bộ đếm phím của hệ thống đọc được nhưng cập nhật trễ, còn sự kiện nhả phím không tới bộ gõ (mục 2).
 - **Luật đã đo cho D11** (mục 3) như sau. Ở nhịp người, chữ trước câu trả lời mà là phần đầu của chữ Dấu đã gõ chỉ chứng minh app chậm khi client đã đưa cho bộ gõ một ⌫ hay một phím di chuyển trong lần kích hoạt đó. Terminal không bao giờ đưa các phím ấy, nên câu trả lời của nó đứng và Dấu dựng lại từ chữ thật.
 - **Luật đo bằng một bản Debug tạm và không dùng được** (mục 3.3). Bốn ô Terminal đúng 12/12. Trong bốn trình duyệt đã đo (Firefox, Chrome, Edge, Safari), luật chỉ làm Firefox sai. Ca sai là trang bận, nhịp người, trước ⌫ đầu tiên của lần kích hoạt: có luật thì sai 5/5 lượt, còn D11 hiện tại đúng 6/6. Firefox cũng có lúc trả lời chậm theo dạng phần đầu khi trang rảnh (3 phím trong 1/9 lượt). Sau một ⌫, Firefox có luật đúng 6/6. Chrome và Edge trả dạng (b), còn Safari không trả lời chậm ở phím nào. Vì vậy ở ba trình duyệt này, luật không từ chối phép chứng minh nào.
+- **Return và Tab mà app tự chạy** chỉ làm con trỏ đi tới, nên không giống câu trả lời của app chậm và tách được bằng một lần hỏi. Dấu hỏi ở các phím mà câu trả lời đổi được kết quả, cho tới khi app chứng tỏ có đưa Return cho bộ gõ (D4, ý "Ranh giới từ không tới bộ gõ"; mục 4).
 
 ## 1. Phím sửa dòng lệnh mà không tới bộ gõ
 
@@ -134,3 +135,41 @@ Lệnh cho Terminal là `scripts/research/terminal-unseen-keys/run.sh --runs 3 -
 Kết luận: trong bốn trình duyệt, chỉ Firefox trả lời chậm theo dạng phần đầu. Luật cũng chỉ làm Firefox sai. Ca sai là trang bận, nhịp người, trước ⌫ hay phím di chuyển đầu tiên của lần kích hoạt. Gộp với bảng ở trên, Firefox sai 5/5 lượt có luật và đúng 6/6 lượt không có luật ở ô đó. Khi trang rảnh, Firefox trả lời chậm theo dạng phần đầu ở 1/9 lượt.
 
 Lệnh của mỗi ô giống lệnh Firefox ở trên, chỉ đổi tên app (`chrome`, `edge`, `safari`) và dùng `--delay 10 --busy 300:1000` cho phím dồn.
+
+## 4. Return và Tab mà app tự chạy
+
+### 4.1 Tài liệu của Apple nói gì
+
+- Không API công khai nào của IMK báo cho bộ gõ rằng app đã giữ một phím hay chữ đã đổi ([`IMKCapabilities.md`](IMKCapabilities.md) mục 2).
+- Phía app có lời báo. `NSTextInputContext.h` ghi rằng ô nhập nên gọi `invalidateCharacterCoordinates` mỗi khi vị trí, vùng chọn hay chữ đổi mà `handleEvent:` không được gọi. Zed 1.32.0 có gọi hàm này. Phía bộ gõ, lớp `IMKInputController` có selector `invalidateClientGeometry`, nhưng selector đó không có trong header công khai. Chưa đo xem lời báo có tới một bộ gõ bên thứ ba không, nên Dấu không dựa vào nó.
+- Telex đơn giản của Apple cũng thay chữ tại chỗ và hỏi `selectedRange` để kiểm chữ đã vào ([`IMKCapabilities.md`](IMKCapabilities.md) mục 5). Cách của Dấu cùng hướng đó: chữ bộ gõ đang giữ là phỏng đoán, còn vị trí con trỏ của app là điều kiểm được.
+- Khi ô đang có chữ đánh dấu, Zed đưa Return cho bộ gõ trước bảng phím tắt của nó, nhưng gạch chân là đường lui cuối cùng (D13 (Gạch chân là đường lui cuối cùng)).
+
+### 4.2 Phím nào cần hỏi
+
+Một Return không thấy chỉ gây sai ở phím mà từ mới xử lý khác từ cũ. Phím khác nhập nguyên ở cả hai trường hợp, nên không cần hỏi. `InPlaceComposer.endWordBeforeKey` thử từng chỗ mà từ mới có thể đã bắt đầu, tức chính phím đó và mỗi phím sau lần app trả lời trước, rồi hỏi khi có một chỗ làm phím đổi chữ.
+
+Đo offline ngày 22/12/2026 trên máy M1 Pro với tài liệu giả của test: 529 cặp từ (23 từ trước Return, 23 từ sau), so chữ khi bộ gõ không thấy Return với chữ khi thấy, ở 8 cấu hình (D20 bật hay tắt, 80 hay 20 ms, từ đầu tiên của lần kích hoạt hay không).
+
+| Cách | Cặp sai mỗi cấu hình |
+|---|---|
+| Chỉ dùng các lần hỏi và đọc vốn có | 61 đến 206 |
+| Thêm `endWordBeforeKey` | 0 ở cả 8 |
+
+Ở app giả trả lời chậm 0 đến 200 ms, chữ ra giống hệt nhau với cả hai cách ở 20 cấu hình.
+
+Chi phí đo cùng lúc, 80 ms, D20 bật; thời gian là số nhỏ nhất của ba lượt trên bản Release, không tính thời gian app trả lời:
+
+| | Chỉ các lần vốn có | App chưa đưa Return, hay từng giữ lại | App đã đưa Return |
+|---|---|---|---|
+| Lần hỏi, câu tiếng Việt, 1.130 phím | 292 | 292 | 292 |
+| Lần hỏi, câu tiếng Anh, 1.170 phím | 258 | 328 | 258 |
+| Thời gian mỗi phím, tiếng Việt | 2,20 µs | 2,55 µs | 2,25 µs |
+| Thời gian mỗi phím, tiếng Anh | 2,89 µs | 3,28 µs | 2,92 µs |
+
+`WordEndDeliveries` nhớ trạng thái theo app, nên cột giữa chỉ áp cho app giữ phím và cho đoạn trước Return đầu tiên của mỗi app từ khi bộ gõ chạy.
+
+### 4.3 Hướng chưa đo
+
+- Ghi đè `invalidateClientGeometry` làm tín hiệu phụ. Lời gọi này là API riêng, nên chỉ dùng được như gợi ý.
+- Hỏi vị trí khoảng 30 ms sau mỗi phím, lúc bộ gõ rảnh. Cách này có thể giúp cả ⌫ không thấy ở Terminal (mục 1), nhưng thêm nhiều lời gọi, trái N3.

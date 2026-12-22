@@ -109,7 +109,7 @@ Các lời gọi của 2.3 tới app thành lời gọi `NSTextInputClient` cùn
 - `doCommand(by:)`: app chạy lệnh của phím (`deleteBackward:`…). Bộ gõ không gọi được lời này qua `IMKTextInput`.
 - `attributedString()` (tuỳ chọn): hàm trả toàn bộ chữ của tài liệu, nếu app làm được việc đó rẻ [Apple]. `IMKTextInput` không có lời gọi tương ứng.
 - `NSTextInputContext.discardMarkedText()`: app báo hệ thống bỏ phiên soạn [Apple]. WebKit gọi nó khi không cho bộ gõ vùng soạn tại chỗ (ô mật khẩu) [WebKit]. Header không nói lời báo này tới bộ gõ thành `commitComposition` hay một lời gọi khác, nên ý này còn là [Suy luận].
-- `NSTextInputContext.invalidateCharacterCoordinates()`, `textInputClientDidUpdateSelection()` (macOS 15.4): app báo vị trí, vùng chọn hay chữ đã đổi [Apple]. IMK công khai không có lời gọi nào báo các tin này cho bộ gõ. Theo header, `textInputClientDidUpdateSelection` dành cho Writing Tools.
+- `NSTextInputContext.invalidateCharacterCoordinates()`, `textInputClientDidUpdateSelection()` (macOS 15.4): app báo vị trí, vùng chọn hay chữ đã đổi [Apple]. Header đòi app gọi hàm thứ nhất mỗi khi có thay đổi mà `handleEvent:` không được gọi, như khi app tự chạy Return. IMK công khai không có lời gọi nào báo các tin này cho bộ gõ ([`UnseenEdits.md`](UnseenEdits.md) mục 4). Theo header, `textInputClientDidUpdateSelection` dành cho Writing Tools.
 - `NSTextInputContext.activate()`/`deactivate()`: hai hàm kích hoạt và thôi kích hoạt ngữ cảnh nhập [Apple]. Hai hàm này có lẽ ứng với `activateServer` và `deactivateServer` của bộ gõ [Suy luận].
 
 ## 3. Chữ đánh dấu không gạch chân

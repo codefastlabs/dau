@@ -46,7 +46,10 @@ struct ChromeReplay {
     /// The latest text the input method inserted at the caret (`insertText` without a range).
     private(set) var latestAtCaret: [UInt16] = []
 
-    init(_ before11: Before11) { self.before11 = before11 }
+    init(_ before11: Before11) {
+        self.before11 = before11
+        composer.wordEndDelivery = .given  // Chrome sends every Return to the input method
+    }
 
     var appText: String { String(decoding: text, as: UTF16.self) }
 

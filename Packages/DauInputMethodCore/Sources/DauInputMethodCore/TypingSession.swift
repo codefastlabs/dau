@@ -231,10 +231,15 @@ public final class TypingSession<Host: TypingSessionHost> {
         return composer.commit(engine: &engine, client: client) == .insertText
     }
 
-    /// A new client may give text (D20) even if the last one did not.
-    public func activate() {
+    /// A new client may give text (D20) even if the last one did not. `wordEndDelivery`: what
+    /// the client's app is known to do with Return and Tab.
+    public func activate(wordEndDelivery: WordEndDelivery = .unknown) {
         inPlace.activate()
+        inPlace.wordEndDelivery = wordEndDelivery
     }
+
+    /// What this session knows by now of the app's Return and Tab; to keep for its next one.
+    public var wordEndDelivery: WordEndDelivery { inPlace.wordEndDelivery }
 
     /// The client proxy changed under the controller: the marked word (if any) is committed to
     /// the old client; characters held for it have no client to go to.

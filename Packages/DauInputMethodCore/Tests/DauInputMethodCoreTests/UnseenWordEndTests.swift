@@ -176,11 +176,19 @@ struct UnseenWordEndTests {
 
     @Test("⌘ pressed alone in the word after the Return: that word goes on with its keys")
     func commandAloneInNextWord() {
-        for tapped in [false, true] {
-            var s = Self.session("Sunrise", "w")
+        for (tapped, delivery) in [
+            (false, WordEndDelivery.unknown), (true, .unknown), (true, .given),
+        ] {
+            var s = InPlaceSession()
+            s.composer.wordEndDelivery = delivery
+            s.interval = 0.08
+            s.type("Sunrise")
+            s.doc.defaultAction(.endWord)
+            s.type("w")
             if tapped {
+                // An app not known to give its Returns was asked at "w" already.
                 let ended = s.composer.commandDown(engine: &s.engine, client: s.doc)
-                #expect(ended?.kind == .unseenWordEnd)
+                #expect(ended?.kind == (delivery == .given ? .unseenWordEnd : nil))
                 #expect(s.doc.text == "Sunrise\nư")
                 s.commandUp()
                 #expect(s.kinds.last == .shortcutKept)

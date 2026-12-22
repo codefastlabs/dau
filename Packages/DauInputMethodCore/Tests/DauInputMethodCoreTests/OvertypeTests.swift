@@ -80,6 +80,7 @@ struct OvertypeTests {
         settings.addMarksToTypedWords = false
         var s = InPlaceSession("abc", settings: settings)
         s.doc.selectionLength = 3
+        s.composer.wordEndDelivery = .given
         s.type("q")
         #expect(s.doc.calls == [.insert("q", nil)])
         #expect(s.consumed == [true])
