@@ -441,7 +441,7 @@ extension InPlaceComposer {
                 result = passOverSelection(scalar, selection: selection)
             } else if let probed = probeFieldEarly(
                 adding: TextBuffer([scalar]), word: wordBefore, engine: engine,
-                client: client)
+                keyOnWord: (engineAtKey, scalar), client: client)
             {
                 result = probed
             } else {
@@ -452,17 +452,20 @@ extension InPlaceComposer {
                     engine: engine)
             }
         case .replace(0, let insert) where selection == nil:
-            result =
-                probeFieldEarly(adding: insert, word: wordBefore, engine: engine, client: client)
-                ?? replace(deleteCount: 0, insert: insert, selection: nil, client: client)
+            if let probed = probeFieldEarly(
+                adding: insert, word: wordBefore, engine: engine,
+                keyOnWord: (engineAtKey, scalar), client: client)
+            {
+                result = probed
+            } else {
+                result = replace(deleteCount: 0, insert: insert, selection: nil, client: client)
+                noteKeyAtCaret(
+                    scalar, typed: insert.description, engineAtKey: engineAtKey, engine: engine)
+            }
         case .replace(let deleteCount, let insert):
             result = replace(
                 deleteCount: deleteCount, insert: insert, selection: selection, client: client,
                 word: wordBefore, keyOnWord: tracked ? (engineAtKey, scalar) : nil)
-            if let unseenEnd = keyWordAfterUnseenEnd {
-                beginWordAfterUnseenEnd(unseenEnd, key: scalar, result: result, engine: &engine)
-                return result
-            }
             if result.kind == .insert {
                 noteKeyAtCaret(
                     scalar, typed: insert.description, engineAtKey: engineAtKey, engine: engine)
@@ -477,6 +480,10 @@ extension InPlaceComposer {
             if result.kind == .mismatch || result.kind == .unsupported {
                 result.consumed = typeAlone(scalar, engine: &engine, client: client)
             }
+        }
+        if let unseenEnd = keyWordAfterUnseenEnd {
+            beginWordAfterUnseenEnd(unseenEnd, key: scalar, result: result, engine: &engine)
+            return result
         }
         if engine.isComposing, engine.lastShown == nil {
             passThroughWord = Self.passThroughWord(

@@ -332,7 +332,7 @@ extension InPlaceComposer {
     /// the answer leaves no place to replace.
     mutating func probeFieldEarly(
         adding added: TextBuffer, word: [Unicode.Scalar]?, engine: VietEngine,
-        client: some InPlaceClient
+        keyOnWord: (engine: VietEngine, key: Unicode.Scalar), client: some InPlaceClient
     ) -> Outcome? {
         guard field.isProbing, !probedEarly, let word, let last = word.last, engine.lastShown != nil
         else {
@@ -343,7 +343,7 @@ extension InPlaceComposer {
         probedEarly = true
         let result = replace(
             deleteCount: 1, insert: TextBuffer([last] + Array(added)), selection: nil,
-            client: client, word: word)
+            client: client, word: word, keyOnWord: keyOnWord)
         return result.kind == .mismatch || result.kind == .unsupported ? nil : result
     }
 }

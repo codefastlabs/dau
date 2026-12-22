@@ -55,6 +55,24 @@ struct UnseenWordEndTests {
         #expect(s.overCalls == 0)
     }
 
+    @Test(
+        "the next line is as after a Return the input method saw, whatever word came before",
+        arguments: [
+            "Xin d", "t", "nh", "Quans d", "ban", "cha", "Sunrise", "Vieetj", "windows",
+        ],
+        ["windows ", "worry ", "was ", "Raats ", "tooi ", "ddi ", "carr "])
+    func sameAsSeenReturn(_ before: String, _ after: String) {
+        // The field is not classified yet, or an earlier word classified it (N3).
+        for earlier in ["", "Chaof tooi "] {
+            var seen = InPlaceSession()
+            seen.interval = 0.08
+            seen.type(earlier + before + "⏎" + after)
+            let unseen = Self.session(earlier + before, after)
+            #expect(unseen.doc.text == seen.doc.text)
+            #expect(unseen.overCalls == 0)
+        }
+    }
+
     @Test("Tab the app turned into spaces ends the word too")
     func unseenTabAsSpaces() {
         let s = Self.session("Sunrise", unseen: "    ", "carr ")
