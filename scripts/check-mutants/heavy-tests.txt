@@ -1,0 +1,13 @@
+# Tests the first run of a mutant leaves out because they take most of the time of `swift test`; a
+# mutant that run misses is tested again with every test (check.sh, "Data"). One test per line:
+# package, TAB, its name as `swift test list` prints it.
+DauEngine	DauEngineTests.FuzzTests/randomOperationsKeepTheInvariants()
+DauEngine	DauEngineTests.DictionarySweepTests/fixedSlice()
+DauEngine	DauEngineTests.ExternalCasesTests/externalCases()
+DauEngine	DauEngineTests.TypistSimTests/smallFixedRun()
+DauEngine	DauEngineTests.TypistSimTests/cleanOrders()
+DauEngine	DauEngineTests.PerformanceTests/handleCostPerKey()
+DauEngine	DauEngineTests.PerformanceTests/handleCostPerKeyVNI()
+DauInputMethodCore	DauInputMethodCoreTests.HeldKeysTests/sweep()
+DauInputMethodCore	DauInputMethodCoreTests.UnseenSelectAllTests/sweep()
+DauInputMethodCore	DauInputMethodCoreTests.MarkedComposerTests/matchesInPlace()

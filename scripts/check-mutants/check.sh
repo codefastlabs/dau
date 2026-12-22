@@ -2,19 +2,20 @@
 # Mutation check of the offline Swift tests: each mutant brings back a bug the project already fixed.
 # Side effects: builds
 #
-# Usage: scripts/check-mutants/check.sh [--only ID,ID] [--list] [--timeout S] [--input DIR] [--out DIR] [-h|--help]
+# Usage: scripts/check-mutants/check.sh [--only ID,ID] [--list] [--workers N] [--timeout S] [--input DIR] [--out DIR] [-h|--help]
 #
-# A mutant is one small source change. The check applies one mutant at a time to a copy of
-# Packages/ (build/mutants/Packages, kept between runs so builds are incremental), runs the
-# `swift test` of the mutant's own package and reports whether the tests catch it. Nothing under
-# the real Packages/ is ever written.
+# A mutant is one small source change. The check applies each mutant to a copy of Packages/, runs
+# the `swift test` of the mutant's own package and reports whether the tests catch it. Nothing
+# under the real Packages/ is ever written.
 #   --only ID,ID   run only these mutants (every id must exist)
 #   --list         validate the data, print each mutant (id, package, fix) and exit 0; no build
+#   --workers N    mutants tested at the same time (default 4; at most half the cores, but 2 on a
+#                  small machine), each worker in its own copy
 #   --timeout S    seconds one `swift test` may run (default 600); past it the process tree is
 #                  killed and the mutant counts as killed by timeout, reported apart
-#   --input DIR    directory of the *.tsv files (default: next to this script)
-#   --out DIR      work directory for the copy and the logs (default: build/mutants); two runs
-#                  at once need two directories
+#   --input DIR    directory of the data files (default: next to this script)
+#   --out DIR      work directory for the copies and the logs (default: build/mutants); two runs
+#                  at once need two directories, and the second one in the same directory exits 2
 #   -h, --help     print this text
 # Environment: DAU_MUTANTS_ROOT is the repository root the data paths are relative to (default:
 # the root of this script); scripts/tests/check-mutants-tests.sh points it at a fixture.
@@ -29,17 +30,31 @@
 #   fix   short hash of the commit that fixed the bug the mutant brings back
 #   what  one English sentence
 # The package of a mutant is the directory after Packages/.
+# heavy-tests.txt, in the same directory (optional): the tests the first run of a mutant leaves out,
+# package TAB name as `swift test list` prints it. A name that is no test of its package stops the
+# check with exit 2, once that package has mutants to run.
 #
 # Order: validate every row first (any bad row: file:line and the reason, exit 2, nothing built),
-# mirror Packages/ with rsync, run a baseline `swift test` once per package with mutants (red
-# baseline: exit 2), then each mutant. Logs: <out>/logs/<id>.log and baseline-<Package>.log.
+# mirror Packages/ with rsync into one copy per worker (<out>/w<N>/Packages, kept between runs so
+# builds are incremental), run a baseline `swift test` with every test once per package with
+# mutants (red baseline: exit 2), check heavy-tests.txt, then
+#   1. every mutant without the heavy tests, the workers taking from one queue, the package with
+#      the most mutants first;
+#   2. each mutant that run did not settle, because its tests passed or ran out of time, again with
+#      every test and nothing else of this check running. Only this second run says "survived" or,
+#      with more than one worker, "timeout": the load of the other workers can cause neither.
+# Logs: <out>/logs/baseline-<Package>.log, <id>.log and <id>-all.log (second run). <out>/results.tsv
+# has one line per mutant: id, verdict, seconds, failed tests, run that settled it (fast or all).
 # Verdict of a mutant: killed (swift test fails and tests ran; prints how many tests failed),
-# build_error (swift test failed before any test ran: the mutant does not compile, a data
-# problem), timeout, survived (swift test passes: the tests miss the bug).
-# Exit status: 0 every mutant killed by a failing test; 1 any survived, build_error or timeout;
+# crashed (the test process died before its summary: a trap or a signal, caught as well, named
+# apart because no test said what was wrong), build_error (swift test failed before any test ran:
+# the mutant does not compile, a data problem), timeout, survived (the tests miss the bug).
+# Exit status: 0 every mutant killed or crashed; 1 any survived, build_error or timeout;
 # 2 a bad call, bad data or a red baseline.
-# Output (Vietnamese, via scripts/lib/log.sh): one line per mutant, then the summary block.
+# Output (Vietnamese, via scripts/lib/log.sh): one line per mutant, in the order they end, then the
+# summary block.
 set -uo pipefail
+setopt extended_glob
 here=${0:A:h}
 selfroot=${here:h:h}
 source "$selfroot/scripts/lib/log.sh"
@@ -47,11 +62,12 @@ source "$selfroot/scripts/lib/args.sh"
 
 root=${DAU_MUTANTS_ROOT:-$selfroot}
 root=${root:A}
-data=$here only=() list=0 timeout=600 work=$root/build/mutants
+data=$here only=() list=0 timeout=600 workers=4 work=$root/build/mutants
 while (( $# )); do
   case $1 in
     --only)    arg_list only "$@"; shift 2 ;;
     --list)    list=1; shift ;;
+    --workers) arg_int "$@"; workers=$2; (( workers > 0 )) || arg_missing "--workers cần số lớn hơn 0"; shift 2 ;;
     --timeout) arg_int "$@"; timeout=$2; (( timeout > 0 )) || arg_missing "--timeout cần số giây lớn hơn 0"; shift 2 ;;
     --input)   arg_value "$@"; data=${2:A}; shift 2 ;;
     --out)     arg_value "$@"; work=${2:A}; shift 2 ;;
@@ -61,7 +77,6 @@ while (( $# )); do
 done
 [[ -d $data ]] || arg_missing "--input: $data không phải thư mục"
 
-mirror=$work/Packages
 logs=$work/logs
 
 # decode TEXT: sets REPLY; \n newline, \t tab, \\ backslash, any other \x stays as written.
@@ -141,6 +156,22 @@ for tsv in $data/*.tsv(N); do
   done < $tsv
 done
 
+typeset -A heavy   # package → its heavy tests, one per line
+if [[ -f $data/heavy-tests.txt ]]; then
+  typeset -i lineno=0
+  while IFS= read -r line || [[ -n $line ]]; do
+    lineno+=1
+    [[ -z ${line//[[:space:]]/} || $line == '#'* ]] && continue
+    cols=("${(@ps:\t:)line}")
+    here_ref="heavy-tests.txt:$lineno"
+    if (( $#cols != 2 )) || [[ -z $cols[1] || -z $cols[2] ]]; then
+      bad+=("$here_ref: cần 2 cột ngăn bằng tab: gói và tên test"); continue
+    fi
+    [[ -d $root/Packages/$cols[1] ]] || { bad+=("$here_ref: không có gói $cols[1]"); continue; }
+    heavy[$cols[1]]+="$cols[2]"$'\n'
+  done < $data/heavy-tests.txt
+fi
+
 if (( $#bad )); then
   for b in $bad; do log_error $b; done
   log_facts "mutants: 0" "invalid: $#bad"
@@ -166,46 +197,86 @@ if (( list )); then
 fi
 
 if (( $#selected == 0 )); then
-  log_facts "killed: 0" "survived: 0" "build_error: 0" "timeout: 0"
+  log_facts "killed: 0" "crashed: 0" "survived: 0" "build_error: 0" "timeout: 0"
   log_done "Không có mutant nào để chạy"
   exit 0
 fi
 
 # --- Running -------------------------------------------------------------------------------------
-cur_mirror='' cur_real='' swift_pid=''
+typeset -i cores=$(sysctl -n hw.ncpu)
+typeset -i most=$(( cores / 2 > 2 ? cores / 2 : 2 ))
+(( workers > most )) && workers=$most
+(( workers > $#selected )) && workers=$#selected
 
-kill_tree() { # pid
+# One slot per worker: the `swift test` it runs, the mutant, and the source file to put back.
+w_pid=() w_mutant=() w_file=() w_log=()
+typeset -a w_start
+for k in {1..$workers}; do w_pid+=('') w_mutant+=('') w_file+=('') w_log+=('') w_start+=(0); done
+
+# Every process of a worker carries the path of its copy in its arguments, so one that has left the
+# tree of `swift test` (its parent ended first) is found too.
+worker_processes() { # worker | '[0-9]+' for every worker
+  pgrep -f -- "${work//(#m)[^[:alnum:]\/_-]/\\$MATCH}/w$1/Packages/"
+}
+descendants() { # pid -> it and every process below it
   local c
-  for c in ${(f)"$(pgrep -P $1 2>/dev/null)"}; do kill_tree $c; done
-  kill -TERM $1 2>/dev/null
+  print -r -- $1
+  for c in ${(f)"$(pgrep -P $1 2>/dev/null)"}; do descendants $c; done
 }
-
+alive() { # pid... -> 0 when one is left
+  local p
+  for p in "$@"; do kill -0 $p 2>/dev/null && return 0; done
+  return 1
+}
+stop_worker() { # worker
+  local -a tree=(${(f)"$(worker_processes $1)"})
+  local -i n=0
+  [[ -z $w_pid[$1] ]] || tree+=(${(f)"$(descendants $w_pid[$1])"})
+  (( $#tree )) || return 0
+  kill -TERM $tree 2>/dev/null
+  while alive $tree && (( n++ < 60 )); do zselect -t 5 2>/dev/null; done
+  tree+=(${(f)"$(worker_processes $1)"})
+  kill -KILL $tree 2>/dev/null
+}
+restore_source() { # worker: its copy holds the unchanged source again, with its modification time
+  [[ -n $w_file[$1] ]] || return 0
+  cp -p $work/w$1/original.swift $w_file[$1]
+  w_file[$1]=''
+}
 cleanup() {
-  [[ -z $swift_pid ]] || { kill_tree $swift_pid; swift_pid=''; }
-  [[ -z $cur_real ]] || { cp -p $cur_real $cur_mirror 2>/dev/null; cur_real=''; }
+  trap '' INT TERM HUP
+  local k
+  for k in {1..$workers}; do stop_worker $k; done
+  for k in {1..$workers}; do restore_source $k; done
+  rm -f $work/run.pid
 }
-trap 'cleanup' EXIT
-trap 'cleanup; exit 130' INT TERM
 
-# run_tests PACKAGE LOG: runs `swift test` on the mirror with the deadline. Sets run_status and
-# timed_out (1 when the deadline killed it).
-run_tests() {
-  local pkg=$1 logfile=$2
-  local -F deadline=$(( EPOCHREALTIME + timeout ))
+start_swift() { # worker package log argument...: `swift ARGUMENT…` on the worker's copy, in the background
+  local k=$1 pkg=$2 logfile=$3; shift 3
+  swift "$@" --package-path $work/w$k/Packages/$pkg > $logfile 2>&1 &
+  local pid=$!
+  w_pid[$k]=$pid w_log[$k]=$logfile w_start[$k]=$EPOCHREALTIME
+}
+# poll_swift WORKER: status 1 while it runs; when it ended or ran out of time, sets run_status,
+# timed_out and run_seconds, and the worker is free.
+poll_swift() {
+  local -F spent=$(( EPOCHREALTIME - w_start[$1] ))
   timed_out=0
-  swift test --package-path $mirror/$pkg > $logfile 2>&1 &
-  swift_pid=$!
-  while kill -0 $swift_pid 2>/dev/null; do
-    if (( EPOCHREALTIME > deadline )); then
-      timed_out=1
-      kill_tree $swift_pid
-      break
-    fi
-    zselect -t 50 2>/dev/null
-  done
-  wait $swift_pid 2>/dev/null
+  if kill -0 $w_pid[$1] 2>/dev/null; then
+    (( spent > timeout )) || return 1
+    timed_out=1
+    stop_worker $1
+  fi
+  wait $w_pid[$1] 2>/dev/null
   run_status=$?
-  swift_pid=''
+  run_seconds=$spent
+  w_pid[$1]=''
+  return 0
+}
+pause() { zselect -t 5 2>/dev/null; return 0; }   # 0.05 s
+run_swift() { # package log argument...: start_swift on worker 1, until it ends
+  start_swift 1 "$@"
+  until poll_swift 1; do pause; done
 }
 
 failing_tests() { # LOG -> count of failing tests
@@ -215,67 +286,163 @@ failing_tests() { # LOG -> count of failing tests
 }
 
 tests_ran() { # LOG -> 0 when swift test got as far as running tests
-  grep -qE 'Test run with|Test Suite .* started|Executed [0-9]+ test' $1
+  grep -qE 'Test run (with|started)|Test Suite .* started|Executed [0-9]+ test' $1
+}
+
+# LOG -> 0 when the test process ended by a signal, or before Swift Testing printed its summary
+# (it prints one for a package without Swift Testing tests too).
+tests_crashed() {
+  grep -q 'unexpected signal' $1 || ! grep -qE 'Test run with .* (passed|failed) after' $1
 }
 
 log_plan "Mirror" "Baseline" "Mutant"
-mkdir -p $mirror $logs
-log_phase "Mirror" "chép Packages/ vào $work"
-rsync -a --delete --exclude .build $root/Packages/ $mirror/ \
-  || log_die 2 "rsync lỗi khi chép Packages/ vào $mirror"
-# Some tests read repo files relative to their own path (docs/, site/); link them beside the copy.
-for d in docs site; do
-  [[ -e $root/$d ]] && ln -sfn $root/$d $work/$d
-done
-log_phase_ok "đã chép Packages/ (giữ .build giữa các lần chạy)"
+mkdir -p $logs || log_die 2 "Không tạo được $logs"
+if [[ -s $work/run.pid ]] && [[ "$(ps -o command= -p "$(<$work/run.pid)" 2>/dev/null)" == *check-mutants* ]]; then
+  log_die 2 "Một lượt khác đang dùng $work (tiến trình $(<$work/run.pid)): chọn --out khác"
+fi
+print -r -- $$ > $work/run.pid
+trap 'cleanup' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+trap 'exit 129' HUP
+# Left by a run that was killed without a chance to clean up.
+stale=(${(f)"$(worker_processes '[0-9]+')"})
+(( $#stale == 0 )) || kill -KILL $stale 2>/dev/null
 
-sel_pkgs=()
-for i in $selected; do sel_pkgs+=($pkgs[i]); done
-packages=(${(u)sel_pkgs})
+log_phase "Mirror" "chép Packages/ vào $workers bản ở $work"
+for k in {1..$workers}; do
+  mkdir -p $work/w$k/Packages
+  # Copied from the first copy, so every worker has the same source even when the repository
+  # changes meanwhile.
+  (( k == 1 )) && from=$root/Packages/ || from=$work/w1/Packages/
+  rsync -a --delete --exclude .build $from $work/w$k/Packages/ \
+    || log_die 2 "rsync lỗi khi chép Packages/ vào $work/w$k"
+  # Some tests read repo files relative to their own path (docs/, site/); link them beside the copy.
+  for d in docs site; do
+    [[ -e $root/$d ]] && ln -sfn $root/$d $work/w$k/$d
+  done
+done
+log_phase_ok "đã chép Packages/ thành $workers bản (giữ .build giữa các lần chạy)"
+
+typeset -A mutants_of
+for i in $selected; do mutants_of[$pkgs[i]]=$(( ${mutants_of[$pkgs[i]]:-0} + 1 )); done
+by_count=()
+for p in ${(k)mutants_of}; do by_count+=("$mutants_of[$p] $p"); done
+packages=(${${(On)by_count}#* })   # most mutants first
+typeset -A skips   # package → the --skip arguments of the first run, one per line
 for p in $packages; do
   log_phase "Baseline" "swift test $p chưa đột biến"
-  run_tests $p $logs/baseline-$p.log
+  run_swift $p $logs/baseline-$p.log test
   if (( timed_out || run_status != 0 )); then
     log_phase_fail "baseline $p đỏ${${timed_out:#0}:+ (quá hạn)}"
     log_facts "logs: $logs" "baseline: $p đỏ, xem $logs/baseline-$p.log"
     log_die 2 "Baseline của $p không xanh: sửa test trước khi đo mutant ($logs/baseline-$p.log)"
   fi
+  if [[ -n ${heavy[$p]:-} ]]; then
+    run_swift $p $logs/tests-$p.log test list --skip-build
+    (( run_status == 0 )) || log_die 2 "Không liệt kê được test của $p ($logs/tests-$p.log)"
+    for name in ${(f)heavy[$p]}; do
+      grep -qxF -- $name $logs/tests-$p.log \
+        || log_die 2 "heavy-tests.txt: $p không có test «$name»; sửa tên theo swift test list ($logs/tests-$p.log)"
+      skips[$p]+="--skip"$'\n'"^${name//(#m)[][().+*?^\$|\{\}\\]/\\$MATCH}(/|\$)"$'\n'
+    done
+  fi
   log_phase_ok "baseline $p xanh"
 done
 
-killed=() survived=() build_error=() timeouts=()
-for i in $selected; do
-  id=$ids[i] pkg=$pkgs[i]
-  log_phase "Mutant" "$id"
-  cur_real=$root/$files[i] cur_mirror=$mirror/${files[i]#Packages/}
-  read_file $cur_real
-  prefix=${REPLY%%"${olds[i]}"*}
-  suffix=${REPLY#*"${olds[i]}"}
-  print -rn -- "$prefix${news[i]}$suffix" > $cur_mirror
-  run_tests $pkg $logs/$id.log
-  cp -p $cur_real $cur_mirror
-  cur_real=''
-  if (( timed_out )); then
-    timeouts+=($id)
-    log_phase_fail "$id: quá hạn $timeout giây, tính là bị bắt"
-  elif (( run_status == 0 )); then
-    survived+=($id)
-    log_phase_fail "$id: SỐNG SÓT, test không bắt được ($whats[i])"
-  elif tests_ran $logs/$id.log; then
-    killed+=($id)
-    log_phase_ok "$id: bị bắt, $(failing_tests $logs/$id.log) test hỏng"
+start_mutant() { # worker mutant log [swift test argument...]
+  local k=$1 i=$2 logfile=$3; shift 3
+  local file=$work/w$k/$files[i]
+  read_file $file
+  [[ $REPLY == *"$olds[i]"* ]] || log_die 2 "$ids[i]: $files[i] đã đổi trong lúc chạy, chạy lại"
+  cp -p $file $work/w$k/original.swift || log_die 2 "Không ghi được vào $work/w$k"
+  w_file[$k]=$file w_mutant[$k]=$i
+  print -rn -- "${REPLY%%"$olds[i]"*}$news[i]${REPLY#*"$olds[i]"}" > $file
+  start_swift $k $pkgs[i] $logfile test "$@"
+}
+
+killed=() crashed=() survived=() build_error=() timeouts=() unsettled=()
+typeset -i settled_count=0
+results=$work/results.tsv
+: > $results
+show_progress() { # the live view's row while mutants run; elsewhere a mutant's phase is its result line
+  (( DAU_LOG_LIVE && settled_count < $#selected )) || return 0
+  log_phase "Mutant" "$settled_count/$#selected mutant đã có kết quả"
+}
+settle() { # mutant verdict ok|fail run text
+  local id=$ids[$1] took=$(log_duration $run_seconds)
+  settled_count+=1
+  printf '%s\t%s\t%.1f\t%s\t%s\n' $id $2 $run_seconds $(failing_tests $run_log) $4 >> $results
+  if (( DAU_LOG_LIVE )); then
+    log_phase_$3 "$id: $5" $took
   else
-    build_error+=($id)
-    log_phase_fail "$id: không biên dịch được, sửa dữ liệu mutant ($logs/$id.log)"
+    log_phase "Mutant" "$id"
+    log_phase_$3 "$id: $5 · $took"
   fi
+  show_progress
+}
+judge() { # worker fast|all: what the run that just ended says about the worker's mutant
+  local k=$1 stage=$2 i=$w_mutant[$1]
+  local id=$ids[i]
+  run_log=$w_log[k]
+  restore_source $k
+  if (( timed_out )); then
+    if [[ $stage == fast ]] && (( workers > 1 )); then unsettled+=($i); return; fi
+    timeouts+=($id)
+    settle $i timeout fail $stage "quá hạn $timeout giây, tính là bị bắt"
+  elif (( run_status == 0 )); then
+    if [[ $stage == fast ]]; then unsettled+=($i); return; fi
+    survived+=($id)
+    settle $i survived fail $stage "SỐNG SÓT, test không bắt được ($whats[i])"
+  elif ! tests_ran $run_log; then
+    build_error+=($id)
+    settle $i build_error fail $stage "không biên dịch được, sửa dữ liệu mutant ($run_log)"
+  elif tests_crashed $run_log; then
+    crashed+=($id)
+    settle $i crashed ok $stage "bị bắt, tiến trình test sập ($run_log)"
+  else
+    killed+=($id)
+    settle $i killed ok $stage "bị bắt, $(failing_tests $run_log) test hỏng"
+  fi
+}
+
+queue=()
+for p in $packages; do
+  for i in $selected; do [[ $pkgs[i] != $p ]] || queue+=($i); done
+done
+show_progress
+typeset -i running=0
+while (( $#queue || running )); do
+  for k in {1..$workers}; do
+    if [[ -n $w_pid[k] ]]; then
+      poll_swift $k || continue
+      running+=-1
+      judge $k fast
+    fi
+    (( $#queue )) || continue
+    i=$queue[1]; shift queue
+    start_mutant $k $i $logs/$ids[i].log ${(f)skips[$pkgs[i]]:-}
+    running+=1
+  done
+  pause
+done
+for i in $unsettled; do
+  start_mutant 1 $i $logs/$ids[i]-all.log
+  until poll_swift 1; do pause; done
+  judge 1 all
 done
 
-log_facts "killed: $#killed ${killed}" "survived: $#survived ${survived}" \
-  "build_error: $#build_error ${build_error}" "timeout: $#timeouts ${timeouts}" "logs: $logs"
+second_run=()
+for i in $unsettled; do second_run+=($ids[i]); done
+log_facts "killed: $#killed ${killed}" "crashed: $#crashed ${crashed}" "survived: $#survived ${survived}" \
+  "build_error: $#build_error ${build_error}" "timeout: $#timeouts ${timeouts}" \
+  "second_run: $#second_run ${second_run}" "logs: $logs" "results: $results"
 (( $#survived || $#build_error || $#timeouts )) && rc=1 || rc=0
+crash_note=''
+(( $#crashed == 0 )) || crash_note=" ($#crashed làm sập tiến trình test: ${(j:, :)crashed})"
 if (( rc )); then
-  log_done "${#survived} sống sót, ${#build_error} lỗi biên dịch, ${#timeouts} quá hạn, ${#killed} bị bắt"
+  log_done "${#survived} sống sót, ${#build_error} lỗi biên dịch, ${#timeouts} quá hạn, $(( $#killed + $#crashed )) bị bắt$crash_note"
 else
-  log_done "$#killed mutant đều bị bắt"
+  log_done "$(( $#killed + $#crashed )) mutant đều bị bắt$crash_note"
 fi
 exit $rc
