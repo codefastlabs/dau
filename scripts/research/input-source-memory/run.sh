@@ -30,6 +30,7 @@ ROOT="${0:A:h:h:h:h}"
 source "$ROOT/scripts/lib/log.sh"
 source "$ROOT/scripts/lib/swift-tool.sh"
 source "$ROOT/scripts/lib/args.sh"
+source "$ROOT/scripts/lib/page-frame.sh"
 source "$ROOT/scripts/lib/wait.sh"
 source "$ROOT/scripts/lib/source-shortcut.sh"
 
@@ -70,10 +71,10 @@ START_SOURCE="$("$INPUT_SOURCE" current)"
 # The page: one text field with focus on load; its text goes to the title, which Chrome's
 # AppleScript reads without "Allow JavaScript from Apple Events".
 page() { # name
-  cat > "$OUT/$1.html" <<EOF
-<!doctype html><meta charset="utf-8"><title>$1:</title>
-<body style="font:32px system-ui;margin:40px"><p>$1</p>
-<textarea id=t autofocus style="font:32px system-ui;width:80%;height:120px"></textarea>
+  {
+    page_open "$1:" "Trang $1" "Nhớ nguồn đầu vào theo tab"
+    print -r -- '<textarea id="t" class="field" autofocus spellcheck="false" autocomplete="off"></textarea>'
+    cat <<EOF
 <script>
 const t = document.getElementById('t');
 const show = () => document.title = '$1:' + t.value + '|';
@@ -81,6 +82,7 @@ t.addEventListener('input', show);
 t.addEventListener('keydown', e => { if (e.key === 'Escape') { t.value = ''; show(); } });
 </script>
 EOF
+  } > "$OUT/$1.html"
 }
 page tabA; page tabB; page tabA2; page tabC
 

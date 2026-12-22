@@ -26,13 +26,15 @@ shot_window() { # process name
 # answered with that line and, on a second line, every chunk xterm.js sent to the "shell"
 # (onData). The focus title is set only while xterm.js's own text area has the focus.
 XTERM_PAGE="$WORK/dau-xterm.html"
-cat > "$XTERM_PAGE" <<HTML
-<!doctype html><meta charset="utf-8"><meta name="color-scheme" content="light dark"><title>$PAGE_TITLE</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/css/xterm.css">
+{
+  page_open "$PAGE_TITLE" "Terminal xterm.js" "$PAGE_NOTE" '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/css/xterm.css">
 <script src="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/lib/xterm.js"></script>
-<div id="t" style="width:96vw;height:90vh"></div>
+<style>.xterm .xterm-viewport { scrollbar-width: none; }</style>'
+  print -r -- '<div id="t" class="field terminal"></div>'
+  page_close "$PAGE_EXPECT"
+  cat <<HTML
 <script>
-var term = new Terminal({ fontSize: 18 });
+var term = new Terminal({ fontSize: 18, fontFamily: "Menlo, monospace", theme: { background: "#10182b", foreground: "#f6f1e7" } });
 term.open(document.getElementById("t"));
 term.focus();
 var line = [], chunks = [];
@@ -59,6 +61,7 @@ setInterval(mark, 200);
 mark();
 </script>
 HTML
+} > "$XTERM_PAGE"
 run_xterm() {
   local got
   open -a "Google Chrome" "$XTERM_PAGE"
@@ -84,14 +87,12 @@ run_xterm() {
 # "deleteContentBackward"…, with the data for the replacing ones). The focus title is set only
 # while the editor itself has the focus. ↩ starts a new paragraph.
 TIPTAP_PAGE="$WORK/dau-tiptap.html"
-cat > "$TIPTAP_PAGE" <<HTML
-<!doctype html><meta charset="utf-8"><meta name="color-scheme" content="light dark"><title>$PAGE_TITLE</title>
-<style>
-  body { margin: 8px; font: 18px -apple-system, sans-serif; }
-  #e { width: 96vw; height: 80vh; border: 1px solid #888; padding: 8px; overflow: auto; }
-  .ProseMirror { outline: none; min-height: 100%; }
-</style>
-<div id="e"></div>
+{
+  page_open "$PAGE_TITLE" "Ô soạn TipTap" "$PAGE_NOTE" \
+    '<style>.ProseMirror { outline: none; min-height: 100%; } .ProseMirror p { margin: 0 0 .5em; }</style>'
+  print -r -- '<div id="e" class="field"></div>'
+  page_close "$PAGE_EXPECT"
+  cat <<HTML
 <script type="module">
 import { Editor } from "https://esm.sh/@tiptap/core@2.26.1";
 import StarterKit from "https://esm.sh/@tiptap/starter-kit@2.26.1";
@@ -120,6 +121,7 @@ mark();
 window.dauEditor = editor;
 </script>
 HTML
+} > "$TIPTAP_PAGE"
 run_tiptap() {
   local got
   open_test_page_of "$TIPTAP_PAGE" "Google Chrome" "Google Chrome"

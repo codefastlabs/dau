@@ -37,8 +37,8 @@ open_test_page_of() { # page file, browser app name, process
 # not report it (title without "[focus]"): Safari can open the page with the focus in its address
 # field, and the page's autofocus does not take it back. When the focus is in Safari's address
 # field (confirmed through Accessibility), sends Tab to reach the page's first field; otherwise
-# clicks the middle of the browser's focused window, which the text field (96vw × 90vh) covers.
-# A click, not a script in the page: it needs no browser setting. Acts only while the browser is
+# clicks the middle of the browser's focused window, which the text field covers
+# (scripts/lib/page-frame.sh). A click, not a script in the page: it needs no browser setting. Acts only while the browser is
 # frontmost with the test page in that window; tries up to three times; whether it worked is
 # judged by type_keys's guard. Called before select_dau so the source is chosen with the field
 # focused (scripts/CLAUDE.md): with macOS's "Automatically switch to a document's input source" on,

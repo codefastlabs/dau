@@ -13,7 +13,7 @@
 # A call without --yes prints the plan like --dry-run and exits 2.
 #
 # Each run quits Safari the normal way (its windows close, Safari's own setting decides whether
-# they come back), opens event-log-page.html in a fresh Safari and types with the input source
+# they come back), opens its event log page in a fresh Safari and types with the input source
 # selected now: the script switches nothing, so select Dấu or Apple Telex with the system shortcut
 # before. Keys are sent only when the page's title says its text area has the focus, and
 # key-sender stops if Safari is no longer frontmost. When the focus is in Safari's address field,
@@ -34,11 +34,11 @@
 # call or a tool that did not build. A run with no result is never counted as right or wrong.
 set -uo pipefail
 ROOT="${0:A:h:h:h:h}"
-HERE="${0:A:h}"
 source "$ROOT/scripts/lib/log.sh"
 source "$ROOT/scripts/lib/swift-tool.sh"
 source "$ROOT/scripts/lib/wait.sh"
 source "$ROOT/scripts/lib/args.sh"
+source "$ROOT/scripts/lib/page-frame.sh"
 
 RUNS=12 KEYS="Chieeuf nay anh " EXPECT="Chiều nay anh "
 YES=0 DRY_RUN=0 keys_given=0 expect_given=0
@@ -65,9 +65,31 @@ fi
 
 KEY_SENDER="$(dau_swift_tool key-sender "$ROOT/scripts/lib/KeySender.swift")" || exit 2
 INPUT_SOURCE="$(dau_swift_tool input-source "$ROOT/scripts/lib/InputSource.swift")" || exit 2
-PAGE="$HERE/event-log-page.html"
 OUT="$ROOT/build/safari-first-keys/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$OUT"
+PAGE="$OUT/event-log-page.html"
+{
+  page_open "[none]" "Phím đầu trong Safari" "50 ms mỗi phím"
+  print -r -- '<textarea id="t" class="field" autofocus spellcheck="false" autocomplete="off"></textarea>'
+  page_close "$EXPECT"
+  cat <<'HTML'
+<script>
+// The title carries everything the script reads back: "[t]" while the text area has the focus,
+// its text, then the first events of the text area, each with ms since the page loaded.
+const t = document.getElementById('t'), events = [], start = performance.now();
+const add = s => { if (events.length < 60) events.push(s + '~' + Math.round(performance.now() - start)); show(); };
+function show() { document.title = (document.activeElement === t ? '[t] ' : '[other] ') + t.value + ' | ' + events.join(' '); }
+t.addEventListener('focus', () => add('F'));
+t.addEventListener('keydown', e => add('kd:' + e.key + '/' + e.keyCode));
+t.addEventListener('keypress', e => add('kp:' + e.key));
+t.addEventListener('beforeinput', e => add('bi:' + (e.data ?? e.inputType)));
+t.addEventListener('input', () => add('in@' + t.selectionStart));
+document.addEventListener('selectionchange', () => { if (document.activeElement === t) add('sc:' + t.selectionStart); });
+window.addEventListener('focus', show); window.addEventListener('blur', show);
+show();
+</script>
+HTML
+} > "$PAGE"
 print -r -- $'run\tresult\ttext' > "$OUT/summary.tsv"
 
 title() { osascript -e 'tell application "Safari" to name of current tab of front window' 2>/dev/null; }
