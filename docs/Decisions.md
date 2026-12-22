@@ -195,7 +195,7 @@ Dấu phát hành theo GPLv3, dạng DMG trên GitHub Releases. Dấu không có
   - Trong appcast, mục beta gắn kênh `beta` của Sparkle; mục không gắn kênh là bản chính thức, kênh nào cũng thấy. Quảng bá beta cuối là bỏ thẻ kênh khỏi mục của nó.
   - Người rời kênh Beta giữ bản đang chạy tới khi có bản chính thức với số build cao hơn, vì Sparkle không hạ bản.
 - Danh sách ứng dụng tương thích đi kèm app, đổi theo bản cập nhật app và không tải riêng.
-- **Cửa sổ của Sparkle:** thông báo, tải và cài bản mới dùng cửa sổ chuẩn của Sparkle, có tiếng Việt và tiếng Anh (D41 (Ngôn ngữ giao diện)). Trang Cập nhật & hỗ trợ chỉ có nút "Kiểm tra bản mới…", giờ kiểm tra lần cuối và công tắc "Tự động kiểm tra bản mới".
+- **Cửa sổ của Sparkle:** thông báo, tải và cài bản mới dùng cửa sổ chuẩn của Sparkle, có tiếng Việt và tiếng Anh (D41 (Ngôn ngữ giao diện)). Trang Cập nhật & hỗ trợ chỉ có nút "Kiểm tra bản mới…", giờ kiểm tra lần cuối và công tắc "Tự động kiểm tra bản mới". Menu Dấu của app cũng có mục "Kiểm tra bản mới…".
 - **Khi nào kiểm tra:** Dấu.app thoát khi đóng cửa sổ cuối, nên app chỉ kiểm tra khi mở Dấu, tối đa mỗi ngày một lần. Kiểm tra cả khi Dấu không mở là việc chưa gắn mốc.
 - **Không cài ngầm:** app luôn hỏi trước khi cài. Cài xong, Sparkle mở lại Dấu và bản chủ vừa mở thay bộ gõ đã cài, lúc người dùng đang ở Dấu chứ không gõ ở app khác (D37, ý "Thay bộ gõ đã cài").
 - **Loại bản dựng:** Dấu có đúng bốn loại bản dựng.
@@ -448,7 +448,7 @@ Gõ tắt w → qu chỉ có ở VNI. Với Telex, w ở đầu từ luôn là �
   - Biểu tượng chuẩn chỉ có ở bản phát hành, chọn bằng một cờ build mà chỉ quy trình phát hành trên CI đặt. Mọi bản phát triển dùng biểu tượng **bản phát triển**: giữ chữ "ấ", **nền Chì, dải chéo màu Hổ phách ở góc dưới phải**, để vẫn nhận ra khi macOS bỏ màu. Biểu tượng đó không có chữ, không dùng Son cho dải và không đảo màu.
   - Kênh Beta dùng biểu tượng chuẩn. Bản phát hành ghi số build trong ngoặc ("Dấu 1.3.0 (6520)") ở trang Cập nhật & hỗ trợ và thanh bên, như bảng About chuẩn của AppKit và cửa sổ của Sparkle. Hàng "Kênh phát hành" cho biết bản là beta hay chính thức, không ghi cạnh số phiên bản.
   - Báo lỗi điền sẵn (D8) ghi cả số build và commit ("Dấu 1.3.0 (6520, a1b2c3d)").
-  - Bản phát triển ghi commit thay cho số build ("Dấu 1.0.0 (a1b2c3d)"). Chỉ bản Debug ghi thêm "Debug" ("Dấu 1.0.0 (a1b2c3d, Debug)"), cả cho bộ gõ đã cài. Debug và Release không có hai biểu tượng riêng. Trang Cập nhật & hỗ trợ không có dòng ghi loại bản. `scripts/dev/dau-version.sh` in commit và cấu hình của từng bản đã cài.
+  - Bản phát triển ghi commit thay cho số build ("Dấu 1.0.0 (a1b2c3d)"), cả ở bảng About. Chỉ bản Debug ghi thêm "Debug" ("Dấu 1.0.0 (a1b2c3d, Debug)"), cả cho bộ gõ đã cài. Debug và Release không có hai biểu tượng riêng. Trang Cập nhật & hỗ trợ không có dòng ghi loại bản. `scripts/dev/dau-version.sh` in commit và cấu hình của từng bản đã cài.
   - Bundle ID (D37) và tên ("Dấu", "Dấu – Tiếng Việt") không đổi theo loại bản, vì đổi tên nguồn giữa hai lần cài có thể vướng bộ đệm TIS.
   - Biểu tượng "V" trên thanh menu giống nhau ở mọi bản (ảnh template, D9).
 

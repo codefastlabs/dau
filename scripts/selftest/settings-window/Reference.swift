@@ -24,6 +24,10 @@ enum Reference {
     /// Content (docs/internal/UI.md): their titles, in the same order: the system's page title and
     /// the window's title.
     static let sectionTitles = ["Gõ phím", "Thông minh", "Ứng dụng", "Cập nhật & hỗ trợ"]
+    /// Dấu's items in the app menu, and the whole Help menu (artboards "AppMenu", "AppMenuHelp").
+    static let appMenuItems = ["Giới thiệu về Dấu", "Cài đặt…"]
+    static let checkForUpdatesItem = "Kiểm tra bản mới…"
+    static let helpMenuItems = ["Hướng dẫn thiết lập…", "Báo lỗi…"]
 
     // MARK: Tolerance
 

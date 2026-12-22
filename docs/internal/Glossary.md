@@ -56,8 +56,9 @@ Bảng này cho người viết chuỗi giao diện và tài liệu tiếng Vi�
 | Try Again | Thử lại | |
 | Reinstall | Cài lại | |
 | Uninstall… | Gỡ cài đặt… | Cụm "remove from input sources" dịch là "bỏ khỏi nguồn đầu vào". |
-| Check for Updates… | Kiểm tra bản mới… | Nút này nằm ở trang Cập nhật & hỗ trợ (D7 (Cập nhật và loại bản dựng)). |
-| Report a Problem… | Báo lỗi… | Nút này mở cửa sổ báo lỗi (D8 (Không telemetry)). |
+| Check for Updates… | Kiểm tra bản mới… | Nút này nằm ở trang Cập nhật & hỗ trợ và là một mục trong menu Dấu (D7 (Cập nhật và loại bản dựng)). |
+| About Dấu | Giới thiệu về Dấu | Mục này trong menu Dấu mở bảng About, viết như macOS viết. |
+| Report a Problem… | Báo lỗi… | Nút này và mục cùng tên trong menu Trợ giúp mở cửa sổ báo lỗi (D8 (Không telemetry)). |
 | Included | Gửi kèm | Đây là phần thông tin máy và thông tin Dấu trong cửa sổ báo lỗi. |
 | held text (`HeldText`, `CursorTracker.Coordinates.heldText`) | ô chỉ giữ từ trước con trỏ | Đây là ô chỉ đưa bộ gõ từ ngay trước con trỏ, hoặc một ký tự khi không có từ, như trình soạn thảo Cursor khi chế độ hỗ trợ trình đọc màn hình của Monaco tắt. Từ này chỉ dùng trong tài liệu và mã, không có trên giao diện (D11 (Kiểm tra ngữ cảnh)). |
 

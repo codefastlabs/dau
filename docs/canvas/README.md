@@ -146,3 +146,13 @@
 - [Báo ứng dụng gõ lỗi – cửa sổ, đóng khi chưa mở GitHub](ReportWindowDiscard.png) · [nguồn](src/ReportWindowDiscard.dc.html)
 - [Báo ứng dụng gõ lỗi – cửa sổ, quá dài kể cả khi bỏ nhật ký](ReportWindowTooLong.png) · [nguồn](src/ReportWindowTooLong.dc.html)
 
+## Thanh menu
+
+- [Thanh menu – menu Dấu (bản phát hành)](AppMenu.png) · [nguồn](src/AppMenu.dc.html)
+- [Thanh menu – menu Trợ giúp](AppMenuHelp.png) · [nguồn](src/AppMenuHelp.dc.html)
+
+## Bảng About
+
+- [Bảng About – bản phát hành](AboutPanel.png) · [nguồn](src/AboutPanel.dc.html)
+- [Bảng About – bản phát triển](AboutPanelDev.png) · [nguồn](src/AboutPanelDev.dc.html)
+

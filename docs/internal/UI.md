@@ -125,6 +125,16 @@ Artboard: [tìm không khớp](../canvas/SettingsSearchEmpty.png).
 - Ô tìm của sidebar khớp tên mục và mọi chữ nhìn thấy trong mục (tiêu đề hàng, tiêu đề nhóm, lựa chọn, nút). Phép tìm không phân biệt chữ hoa với chữ thường, không phân biệt có dấu hay không và coi "đ" như "d". Khi không mục nào khớp, sidebar hiện trạng thái trống của hệ thống và trang đang mở giữ nguyên.
 - Mô tả của một nhóm nằm dưới tiêu đề nhóm và trên thẻ, như System Settings.
 
+### Thanh menu của app
+
+Artboard: [menu Dấu](../canvas/AppMenu.png), [menu Trợ giúp](../canvas/AppMenuHelp.png), [bảng About](../canvas/AboutPanel.png), [bảng About của bản phát triển](../canvas/AboutPanelDev.png).
+
+- Dấu chỉ thêm các mục dưới đây (`AppCommands`); phần còn lại là menu chuẩn của macOS (N1).
+- "Kiểm tra bản mới…" nằm ngay dưới mục About. Mục này chỉ có ở bản phát hành (D7) và mờ đi trong lúc Sparkle đang bận, như nút trên trang Cập nhật & hỗ trợ.
+- "Cài đặt…" (⌘,) mở cửa sổ Cài đặt.
+- Menu Trợ giúp có "Hướng dẫn thiết lập…" và "Báo lỗi…". "Báo lỗi…" mở cùng cửa sổ với nút trên trang Cập nhật & hỗ trợ.
+- **Bảng About** là bảng chuẩn của AppKit (D9), nên khoảng cách và cỡ chữ theo hệ thống. Phần trong ngoặc sau số phiên bản theo D25. Bảng có một câu giới thiệu cùng liên kết tới trang web và mã nguồn. Dòng bản quyền lấy từ `NSHumanReadableCopyright`.
+
 ### Gõ phím
 
 Artboard: [Gõ phím](../canvas/SettingsTyping.png), [chưa đặt phím tắt](../canvas/SettingsTypingNoShortcut.png), [không đọc được phím tắt](../canvas/SettingsTypingShortcutUnknown.png).

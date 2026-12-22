@@ -542,8 +542,18 @@ enum AppVersion {
         marketing: String?, build: String?, commit: String?,
         debug: Bool, official: Bool
     ) -> String {
-        let inside = official ? build : buildInfo(commit: commit, debug: debug)
-        return line(marketing: marketing, inside: inside)
+        line(
+            marketing: marketing,
+            inside: buildInParentheses(
+                build: build, commit: commit, debug: debug, official: official))
+    }
+
+    /// What follows the version in parentheses (D25): the build number on the official build,
+    /// `buildInfo` on a development one.
+    nonisolated static func buildInParentheses(
+        build: String?, commit: String?, debug: Bool, official: Bool
+    ) -> String? {
+        official ? build : buildInfo(commit: commit, debug: debug)
     }
 
     nonisolated static func reportVersion(

@@ -96,7 +96,7 @@ Bảng dưới ghi các ứng viên đã xét. Một ứng viên "đạt" khi ba
 
 Mục thật cho mọi trang là lựa chọn sản phẩm, không phải mục giữ chỗ. Các khả năng đã xét như sau.
 - Ở System Settings, mọi pane đã đo chỉ có cụm Lùi/Tiến và tiêu đề trên thanh (`SystemSettingsReference.md`). System Settings giữ thanh nhờ Lùi/Tiến.
-- Nút trợ giúp bị loại. [HIG] Trang Buttons viết "Use a help button within a view, not in the window frame. For example, avoid placing a help button in a toolbar". Dấu cũng không có sách trợ giúp; menu Help chỉ có "Setup Guide…". https://developer.apple.com/design/human-interface-guidelines/buttons
+- Nút trợ giúp bị loại. [HIG] Trang Buttons viết "Use a help button within a view, not in the window frame. For example, avoid placing a help button in a toolbar". Dấu cũng không có sách trợ giúp; menu Help có "Setup Guide…" và "Report a Problem…". https://developer.apple.com/design/human-interface-guidelines/buttons
 - Ô tìm trên thanh ở mọi trang bị loại, vì nó trùng ô tìm sidebar. Trang Ứng dụng có ô tìm riêng của nó.
 - File không đề xuất mục trạng thái. [Tài liệu] `ToolbarItemPlacement.status` (macOS 11) ghi "Status items are informational in nature … In macOS …, the system places status items in the center of the toolbar". https://developer.apple.com/documentation/swiftui/toolbaritemplacement/status. Nội dung có thể đặt ở đó là Dấu đang bật hay không, nhưng banner "Dấu chưa được bật" trong trang đã làm việc này (D9). System Settings cũng không có mục như vậy. Mục này đổi nội dung, nên cần artboard và cần người dùng chọn.
 - Ba trang chỉ có toggle, picker và nút gắn với một hàng ("Change…", "Uninstall…"), nên không có hành động cấp trang nào để đưa lên thanh.

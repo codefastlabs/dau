@@ -1752,6 +1752,32 @@ func measureKeyboardToSearch() {
     _ = focusList()
 }
 
+/// Dấu's own menu bar items, in order (artboards "AppMenu", "AppMenuHelp"). Menus list their
+/// items while closed, so nothing is opened. "Check for Updates…" is on the official build
+/// only (D7).
+func measureMenuBar() {
+    func titles(_ menuBarItem: AXUIElement) -> [String] {
+        children(menuBarItem).first { role($0) == "AXMenu" }.map {
+            children($0).map(label).filter { !$0.isEmpty }
+        } ?? []
+    }
+    guard let bar = attr(app, kAXMenuBarAttribute).map({ $0 as! AXUIElement }) else {
+        return harness("-", "menu-bar", "menu bar", expected: "readable", got: "none")
+    }
+    // The first is the Apple menu.
+    let menus = children(bar).map(titles)
+    let appItems = Array((menus.count > 1 ? menus[1] : []).prefix(3))
+    let expected = Reference.appMenuItems
+    record(
+        "-", "menu-bar", "app menu", expected: expected.joined(separator: ", "),
+        got: appItems.joined(separator: ", "),
+        ok: appItems.filter { $0 != Reference.checkForUpdatesItem }.starts(with: expected))
+    let help = menus.last ?? []
+    record(
+        "-", "menu-bar", "Help menu", expected: Reference.helpMenuItems.joined(separator: ", "),
+        got: help.joined(separator: ", "), ok: help == Reference.helpMenuItems)
+}
+
 /// At launch, before anything is selected: the window opens on Gõ phím (artboard
 /// "SettingsTyping").
 func measureLaunchState() {
@@ -1982,6 +2008,7 @@ if modes.contains("--focus") && !modes.contains("--geometry"), moveWindow(to: pr
 }
 if modes.contains("--geometry") {
     measureLaunchState()
+    measureMenuBar()
     // The sections on every display (layout follows the backing scale); the sidebar search
     // and the add-rule sheet are wiring and behaviour, the same on any display: the
     // primary one only (`displays` starts with it).

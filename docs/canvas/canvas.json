@@ -889,6 +889,38 @@
       "w": 1280,
       "x": 3568,
       "y": 0
+    },
+    "AppMenu.dc.html": {
+      "x": 0,
+      "y": 8170,
+      "w": 520,
+      "h": 340,
+      "page": "settings",
+      "title": "Thanh menu – menu Dấu (bản phát hành)"
+    },
+    "AppMenuHelp.dc.html": {
+      "x": 600,
+      "y": 8170,
+      "w": 520,
+      "h": 340,
+      "page": "settings",
+      "title": "Thanh menu – menu Trợ giúp"
+    },
+    "AboutPanel.dc.html": {
+      "x": 1200,
+      "y": 8170,
+      "w": 520,
+      "h": 340,
+      "page": "settings",
+      "title": "Bảng About – bản phát hành"
+    },
+    "AboutPanelDev.dc.html": {
+      "x": 1800,
+      "y": 8170,
+      "w": 520,
+      "h": 340,
+      "page": "settings",
+      "title": "Bảng About – bản phát triển"
     }
   },
   "createdOnFiles": {
@@ -1103,7 +1135,11 @@
     "ReportWindowLong.dc.html",
     "ReportWindowOpened.dc.html",
     "ReportWindowDiscard.dc.html",
-    "ReportWindowTooLong.dc.html"
+    "ReportWindowTooLong.dc.html",
+    "AppMenu.dc.html",
+    "AppMenuHelp.dc.html",
+    "AboutPanel.dc.html",
+    "AboutPanelDev.dc.html"
   ],
   "pages": [
     {

@@ -181,6 +181,7 @@ Mỗi mục có ba dòng: lỗi đã gặp, cách kiểm và điều kiện đ�
 - **Lỗi:** hàng đang chọn vẽ màu xám (không nhấn) thay vì màu nhấn như trên canvas.
 - **Cách kiểm:**
   - Trên trang `launch-focus`, xem các hàng "sidebar list has the focus at launch", "search field without focus at launch" và "selected row drawn with the accent selection (`light|dark`)".
+  - Trên trang `menu-bar`, xem các hàng "app menu" và "Help menu": các mục của Dấu có đủ và đúng thứ tự.
   - Trên trang `search-keyboard`, xem các hàng "Tab from the list reaches the search field", "Edit › Find › Find… before ⌘F" (tên mục đọc từ chuỗi hệ thống, phím tắt, bật hay tắt) và "⌘F from the list focuses the search field".
   - Chạy `swift test` "Settings window shell".
   - Xem ảnh `real/launch-focus.png` và `always-<light|dark>/launch-focus.png`.

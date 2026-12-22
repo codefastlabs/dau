@@ -262,6 +262,23 @@
         }
       }
     },
+    "About Dấu" : {
+      "comment" : "App menu item that opens the About panel.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "About Dấu"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Giới thiệu về Dấu"
+          }
+        }
+      }
+    },
     "Add" : {
       "comment" : "Add-rule sheet confirm button.",
       "localizations" : {
@@ -620,7 +637,7 @@
       }
     },
     "Check for Updates…" : {
-      "comment" : "Updates & Support button (official build): Sparkle checks now and shows its own window.",
+      "comment" : "Updates & Support button and app menu item (official build): Sparkle checks now and shows its own window.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -2848,7 +2865,7 @@
       }
     },
     "Report a Problem…" : {
-      "comment" : "Updates & Support button: opens the “Report a Typing Problem” window.",
+      "comment" : "Updates & Support button and Help menu item: opens the “Report a Typing Problem” window.",
       "localizations" : {
         "en" : {
           "stringUnit" : {
@@ -3234,6 +3251,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Có lỗi khi sao chép hoặc đăng ký bộ gõ."
+          }
+        }
+      }
+    },
+    "Source Code on GitHub" : {
+      "comment" : "About panel: link to the repository.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Source Code on GitHub"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mã nguồn trên GitHub"
           }
         }
       }
@@ -4067,6 +4101,23 @@
         }
       }
     },
+    "Vietnamese input method for macOS" : {
+      "comment" : "About panel: one line on what Dấu is.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vietnamese input method for macOS"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bộ gõ tiếng Việt cho macOS"
+          }
+        }
+      }
+    },
     "VNI" : {
       "comment" : "Typing method name.",
       "localizations" : {
@@ -4119,7 +4170,7 @@
       }
     },
     "Website" : {
-      "comment" : "Problem report window: the website where it happened.",
+      "comment" : "Problem report window: the website where it happened. About panel: link to Dấu’s website.",
       "localizations" : {
         "en" : {
           "stringUnit" : {

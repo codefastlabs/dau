@@ -143,7 +143,7 @@ struct DauApp: App {
         // The content's min and max frame bound the window (`SettingsWindow`).
         .windowResizability(.contentSize)
         .commands {
-            SettingsCommands()
+            AppCommands(model: model, updates: updates)
             // No `SidebarCommands`: the sidebar is fixed (D9). Edit › Find › Find… reaches the
             // sidebar search (`SettingsSplitViewController.performFindPanelAction(_:)`).
             TextEditingCommands()
@@ -179,22 +179,6 @@ struct LaunchRouting: ViewModifier {
             guard opens else { return }
             openWindow(id: OnboardingScene.id)
             dismissWindow(id: SettingsScene.id)
-        }
-    }
-}
-
-/// Replaces the standard "Settings…" item so ⌘, opens the Settings window.
-struct SettingsCommands: Commands {
-    @Environment(\.openWindow) private var openWindow
-
-    var body: some Commands {
-        CommandGroup(replacing: .appSettings) {
-            Button("Settings…") { openWindow(id: SettingsScene.id) }
-                .keyboardShortcut(",", modifiers: .command)
-        }
-        // Dấu has no help book: the Help menu holds the setup guide instead.
-        CommandGroup(replacing: .help) {
-            Button("Setup Guide…") { openWindow(id: OnboardingScene.id) }
         }
     }
 }
