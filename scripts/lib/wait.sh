@@ -12,6 +12,8 @@
 #       Runs CMD every INTERVAL seconds (default 0.2) until its output is non-empty and the
 #       same on READS reads in a row, or TIMEOUT seconds have passed. Prints the last
 #       output; status 0 when it settled, 1 on timeout.
+#   process_gone PID
+#       Status 0 when no process PID is left (a CMD for wait_until).
 #
 # A fixed `sleep` stays only for pacing where nothing can be observed (between typed keys,
 # time for the input method between events); each one says why next to it.
@@ -47,3 +49,5 @@ wait_settled() {
     sleep $interval
   done
 }
+
+process_gone() { ! kill -0 "$1" 2>/dev/null; }

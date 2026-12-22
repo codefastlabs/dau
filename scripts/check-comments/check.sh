@@ -27,20 +27,17 @@ root=${here:h:h}
 source "$root/scripts/lib/log.sh"
 source "$root/scripts/lib/args.sh"
 
-mode=staged flag='' range=''
-pick() { # flag: one mode only
-  [[ -z $flag ]] || arg_conflict $flag $1
-  flag=$1
-}
+mode='' range=''
 while (( $# )); do
   case $1 in
-    --all)      pick --all; mode=all; shift ;;
-    --range)    pick --range; arg_value "$@"; mode=range; range=$2
+    --all)      arg_mode mode all; shift ;;
+    --range)    arg_mode mode range; arg_value "$@"; range=$2
                 [[ $range == *..* ]] || arg_missing "--range cần A..B, nhận $range"; shift 2 ;;
     -h|--help)  arg_help ;;
     *)          arg_unknown "$1" ;;
   esac
 done
+mode=${mode:-staged}
 cd "$root"
 
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/dau-check-comments.XXXXXX")

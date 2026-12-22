@@ -30,16 +30,12 @@ source "${${(%):-%x}:A:h:h}/lib/args.sh"
 DAU_ROOT=${${(%):-%x}:A:h:h:h}
 
 tag="" mode=""
-set_mode() { # mode
-  [[ -z $mode || $mode == $1 ]] || arg_conflict "--$mode" "--$1"
-  mode=$1
-}
 while (( $# )); do
   case $1 in
     --tag)       arg_value "$@"; tag=$2; shift 2 ;;
-    --check)     set_mode check; shift ;;
-    --markdown)  set_mode markdown; shift ;;
-    --html)      set_mode html; shift ;;
+    --check)     arg_mode mode check; shift ;;
+    --markdown)  arg_mode mode markdown; shift ;;
+    --html)      arg_mode mode html; shift ;;
     -h|--help)   arg_help ;;
     *)           arg_unknown "$1" ;;
   esac

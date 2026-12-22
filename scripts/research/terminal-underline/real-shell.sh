@@ -6,7 +6,7 @@
 #   --source ID    input source to type with (Dấu: com.codefastlabs.dau.inputmethod.Dau.vi;
 #                  Apple's Telex: com.apple.inputmethod.VietnameseIM.VietnameseTelex), switched
 #                  to with macOS's "Select next source in Input menu" shortcut once Ghostty is
-#                  in front, as the user does (typing/keys.sh, cycle_to_source); the source that
+#                  in front, as the user does (scripts/lib/source-shortcut.sh); the source that
 #                  was selected before is selected again at the end
 #   --label TEXT   prefix of each recorded line (dau, apple)
 #   --keys LINE    keys of one line, typed 120 ms apart as CGEvents (KeySender.swift syntax: ⌫
@@ -35,6 +35,8 @@ ROOT="${0:A:h:h:h:h}"
 source $ROOT/scripts/lib/log.sh
 source $ROOT/scripts/lib/swift-tool.sh
 source $ROOT/scripts/lib/args.sh
+source $ROOT/scripts/lib/wait.sh
+source $ROOT/scripts/lib/source-shortcut.sh
 
 WANT="" LABEL="" KEYS_LINES=() DRY_RUN=0
 plan() {
@@ -63,19 +65,19 @@ done
 if (( DRY_RUN )); then plan; log_done "kế hoạch, không chạy gì"; exit 0; fi
 
 CLIP="$(dau_swift_tool clipboard $ROOT/scripts/lib/Clipboard.swift)" || exit 2
-SRC="$(dau_swift_tool input-source $ROOT/scripts/lib/InputSource.swift)" || exit 2
+INPUT_SOURCE="$(dau_swift_tool input-source $ROOT/scripts/lib/InputSource.swift)" || exit 2
 KS="$(dau_swift_tool key-sender $ROOT/scripts/lib/KeySender.swift)" || exit 2
 
 OUT=$ROOT/build/terminal-underline/real-shell-$(date +%Y%m%d-%H%M%S).txt; mkdir -p ${OUT:h}
-ORIGINAL_SOURCE="$($SRC current)" || exit 2
+ORIGINAL_SOURCE="$($INPUT_SOURCE current)" || exit 2
 SAVED=$(mktemp -t dau-clip)
 $CLIP save $SAVED || exit 2
 LEFT=()   # what the cleanup could not put back, named in the exit 6 message
 cleanup() {
   if $CLIP restore $SAVED 2>/dev/null; then rm -f $SAVED
   else LEFT+=("clipboard của người dùng (bản lưu: $SAVED)"); fi
-  if [[ "$($SRC current 2>/dev/null)" != "$ORIGINAL_SOURCE" ]]; then
-    $SRC select "$ORIGINAL_SOURCE" >/dev/null 2>&1 || LEFT+=("nguồn đầu vào (đang chọn khác $ORIGINAL_SOURCE)")
+  if [[ "$($INPUT_SOURCE current 2>/dev/null)" != "$ORIGINAL_SOURCE" ]]; then
+    $INPUT_SOURCE select "$ORIGINAL_SOURCE" >/dev/null 2>&1 || LEFT+=("nguồn đầu vào (đang chọn khác $ORIGINAL_SOURCE)")
   fi
   if (( ${#LEFT} )); then
     log_error "Chưa dọn xong, còn sót: ${(j:; :)LEFT}"
@@ -99,28 +101,21 @@ paste_text() { # text
   send '{cmd+v}'
   sleep 0.4 # Fixed: Ghostty draws the pasted text with nothing to read from outside the terminal
 }
-cycle_to() { # id
-  local json key mods chord="" n
-  json="$(plutil -extract AppleSymbolicHotKeys.61 json -o - $HOME/Library/Preferences/com.apple.symbolichotkeys.plist)"
-  [[ "$json" =~ '"parameters":\[[0-9]+,([0-9]+),([0-9]+)\]' ]] || { log_error "không đọc được phím tắt chuyển nguồn"; exit 3; }
-  key=$match[1]; mods=$match[2]
-  (( mods & 131072 )) && chord+="shift+"
-  (( mods & 262144 )) && chord+="ctrl+"
-  (( mods & 524288 )) && chord+="opt+"
-  (( mods & 1048576 )) && chord+="cmd+"
-  for n in {1..6}; do
-    [[ "$($SRC current)" == $1 ]] && return 0
-    send "{${chord}kc:$key}"
-    sleep 0.6 # Fixed: the loop itself re-reads the source; one switch per pass
-  done
-  [[ "$($SRC current)" == $1 ]] || { log_error "không chuyển được sang $1"; exit 4; }
+cycle_to() { # id; stops the run when the source does not switch
+  switch_to_source "$1" send
+  case $? in
+    0) ;;
+    1) log_error "Phím tắt chuyển nguồn đang tắt hoặc không đọc được"; exit 4 ;;
+    *) log_error "không chuyển được sang $1"; exit 4 ;;
+  esac
+  sleep 0.3 # Fixed: the input method is activated for Ghostty after the switch; nothing to read
 }
 
 osascript -e 'tell application "Ghostty" to activate'
 sleep 1 # Fixed: Ghostty takes the front; checked on the next line
 [[ "$(front)" == ghostty ]] || { log_error "Ghostty không ở trước, dừng"; exit 3; }
 cycle_to $WANT
-log_detail "nguồn: $($SRC current)"
+log_detail "nguồn: $($INPUT_SOURCE current)"
 for keys in $KEYS_LINES; do
   paste_text " print -r -- \"$LABEL|"
   [[ "$(front)" == ghostty ]] || { log_error "Ghostty không ở trước, dừng"; exit 3; }

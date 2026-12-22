@@ -58,6 +58,7 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 source "$ROOT/scripts/lib/build.sh"
 source "$ROOT/scripts/lib/log.sh"
 source "$ROOT/scripts/lib/wait.sh"
+source "$ROOT/scripts/lib/bundle-info.sh"
 source "$ROOT/scripts/lib/swift-tool.sh"
 DERIVED="$DAU_DERIVED"
 PRODUCTS="$DERIVED/Build/Products/Debug"
@@ -150,7 +151,7 @@ if [[ "$INSTALL" == 1 ]]; then
   print -r -- "$install_log" | grep -E '^✓|^!|reconcile-input-method' | sed -E 's/^(✓|!) *//; s/^ *//; s/^/    /'
 fi
 [[ -d "$IM_APP" ]] || fail "chưa cài $IM_APP: lần cài đầu là nút \"Bật Dấu\" trong Dấu.app ở /Applications (scripts/dev/install-app.sh đặt app vào đó, không cài bộ gõ lần đầu)"
-commit_of() { local f="$1/Contents/Resources/BuildCommit.txt"; [[ -f "$f" ]] && cat "$f" || echo "không có mã commit"; }
+commit_of() { bundle_commit "$1" || print -r -- "không có mã commit"; }
 if [[ "$INSTALL" == 1 ]]; then
   log_step "Bộ gõ thử: bản vừa cài ($(commit_of "$IM_APP"))"
 else

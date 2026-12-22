@@ -20,8 +20,7 @@
 #
 # Exit status: 0 every check passed; 1 a check failed; 2 a bad call (no --yes, an unknown flag),
 # a tool that did not build or a recorder that could not start.
-emulate -L zsh
-setopt err_return pipe_fail
+set -euo pipefail
 ROOT=${0:A:h:h:h:h}
 source $ROOT/scripts/lib/log.sh
 source $ROOT/scripts/lib/args.sh

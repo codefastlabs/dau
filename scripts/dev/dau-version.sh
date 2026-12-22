@@ -28,7 +28,7 @@
 set -uo pipefail
 root=${0:A:h:h:h}
 source "${0:A:h:h}/lib/log.sh"
-source "${0:A:h:h}/lib/bundle-config.sh"
+source "${0:A:h:h}/lib/bundle-info.sh"
 source "${0:A:h:h}/lib/args.sh"
 summary=0
 while (( $# )); do
@@ -43,8 +43,7 @@ app="$root/build/DerivedData.noindex/Build/Products/Debug/Dau.app"
 host="/Applications/Dau.app"
 
 commit_of() { # bundle
-  local f="$1/Contents/Resources/BuildCommit.txt"
-  if [[ -f $f ]]; then print -r -- "$(<"$f")"; else print -r -- "(không có mã commit)"; fi
+  bundle_commit "$1" || print -r -- "(không có mã commit)"
 }
 
 signature_of() { # bundle -> "hợp lệ, Team X" or the codesign error
@@ -126,7 +125,7 @@ install_fix() { # why: the install command that fits this checkout
     return
   fi
   # The Release already in the worktree is main's, with this Xcode: install it without building.
-  built_rel=$(cat "$rel/Contents/Resources/BuildCommit.txt" 2>/dev/null)
+  built_rel=$(bundle_commit "$rel")
   if [[ -n $built_rel && $built_rel != *+ ]] \
      && git -C "$root" cat-file -e "$built_rel^{commit}" 2>/dev/null \
      && [[ -z $(git -C "$root" diff --name-only "$built_rel" main -- $inputs 2>/dev/null) ]] \
@@ -144,8 +143,7 @@ latest_verdict() {
   if [[ ! -d $im ]]; then v_kind=reinstall v_text="chưa cài bộ gõ"; return; fi
   built=${DAU_VERSION_INSTALLED_COMMIT:-}
   if [[ -z $built ]]; then
-    [[ -f $im/Contents/Resources/BuildCommit.txt ]] || { v_kind=unknown v_text="bộ gõ đã cài không ghi commit (BuildCommit.txt)"; return; }
-    built=$(<"$im/Contents/Resources/BuildCommit.txt")
+    built=$(bundle_commit "$im") || { v_kind=unknown v_text="bộ gõ đã cài không ghi commit (BuildCommit.txt)"; return; }
   fi
   main_sha=$(git -C "$root" rev-parse --verify --quiet --short=7 "$main_ref^{commit}") \
     || { v_kind=unknown v_text="không thấy ref $main_ref trong repo"; return; }

@@ -13,6 +13,8 @@
 #                       (empty items dropped)
 #   arg_unknown ARG     stops with exit 2: "Tham số không hợp lệ: ARG"
 #   arg_conflict A B    stops with exit 2: flags A and B do not go together
+#   arg_mode NAME MODE  sets NAME to MODE, for flags that each choose one mode of a script (--MODE);
+#                       stops with exit 2 when NAME already holds another mode
 #   arg_missing TEXT    stops with exit 2: TEXT says what the call lacks
 #
 # Each message ends with a pointer to the script's --help. In a script:
@@ -62,6 +64,11 @@ arg_unknown() { # arg
 
 arg_conflict() { # flag flag
   _arg_stop "$1 và $2 không đi cùng nhau"
+}
+
+arg_mode() { # name mode
+  [[ -z ${(P)1} || ${(P)1} == $2 ]] || arg_conflict "--${(P)1}" "--$2"
+  : ${(P)1::=$2}
 }
 
 arg_missing() { # text

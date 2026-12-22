@@ -21,19 +21,16 @@ root=${here:h:h}
 source "$root/scripts/lib/log.sh"
 source "$root/scripts/lib/args.sh"
 
-mode=staged flag=''
-pick() { # flag: one mode only
-  [[ -z $flag ]] || arg_conflict $flag $1
-  flag=$1
-}
+mode=''
 while (( $# )); do
   case $1 in
-    --all)     pick --all; mode=all; shift ;;
-    --fix)     pick --fix; mode=fix; shift ;;
+    --all)     arg_mode mode all; shift ;;
+    --fix)     arg_mode mode fix; shift ;;
     -h|--help) arg_help ;;
     *)         arg_unknown "$1" ;;
   esac
 done
+mode=${mode:-staged}
 cd "$root"
 config=$root/.swift-format
 xcrun swift format --version >/dev/null 2>&1 \

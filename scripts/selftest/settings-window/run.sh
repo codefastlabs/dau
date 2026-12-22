@@ -82,6 +82,7 @@ set -euo pipefail
 here=${0:A:h}
 source "${here:h:h}/lib/log.sh"
 source "${here:h:h}/lib/wait.sh"
+source "${here:h:h}/lib/bundle-info.sh"
 source "${here:h:h}/lib/args.sh"
 focus_only=0 out="" app_arg="" yes=0 dry=0
 plan() {
@@ -138,8 +139,7 @@ else
   log_step "Build Dau Debug"
   dau_build Dau Debug || log_die "Không build được Dau.app Debug, nên không kiểm (không kiểm trên bản cũ)."
 fi
-app_commit="không có mã commit"
-[[ -f $app/Contents/Resources/BuildCommit.txt ]] && app_commit=$(<"$app/Contents/Resources/BuildCommit.txt")
+app_commit=$(bundle_commit "$app") || app_commit="không có mã commit"
 log_detail "Kiểm Dau.app của commit $app_commit: $app"
 work=$(mktemp -d)
 lsregister=/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister
@@ -262,7 +262,6 @@ new_app_pid() {
   pid=$(comm -13 <(echo "$1") <(pgrep -f "$app/Contents/MacOS/Dau" | sort) | tail -1)
   [[ -n $pid ]]
 }
-process_gone() { ! kill -0 "$1" 2>/dev/null; }
 
 real_window() {   # <dir name> <appearance> <ax-check modes…> -- <app arguments…>
   local name=$1 look=$2

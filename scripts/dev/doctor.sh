@@ -21,7 +21,7 @@
 set -uo pipefail
 root=${0:A:h:h:h}
 source "${0:A:h:h}/lib/log.sh"
-source "${0:A:h:h}/lib/bundle-config.sh"
+source "${0:A:h:h}/lib/bundle-info.sh"
 source "${0:A:h:h}/lib/args.sh"
 source "${0:A:h:h}/lib/xcode-pin.sh"
 
@@ -243,7 +243,7 @@ elif [[ ! -d $im ]]; then
     "Mở Dấu trong /Applications, bấm \"Bật Dấu\"" \
     "Mở Dấu trong /Applications rồi bấm \"Bật Dấu\" (lần cài đầu do bạn bấm, N4)."
 else
-  ok "$(<"$im/Contents/Resources/BuildCommit.txt") · $(bundle_config "$im")" ""
+  ok "$(bundle_commit "$im") · $(bundle_config "$im")" ""
   # The findings of dau-version.sh --summary: "ok|…", "warn|…", "info|…", and "todo|WHY|COMMAND"
   # for the install command that fits this checkout.
   findings=("${(@f)$("$root/scripts/dev/dau-version.sh" --summary 2>/dev/null)}")

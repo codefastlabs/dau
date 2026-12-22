@@ -31,13 +31,12 @@ source "$ROOT/scripts/lib/args.sh"
 source "$ROOT/scripts/lib/swift-tool.sh"
 
 mode="" seconds="" bundle=""
-set_mode() { [[ -z $mode ]] || arg_conflict "--$mode" "--$1"; mode=$1; }
 while (( $# )); do
   case $1 in
-    --list)     set_mode list; shift ;;
-    --current)  set_mode current; shift ;;
-    --hold)     set_mode hold; arg_int "$@"; seconds=$2; shift 2 ;;
-    --register) set_mode register; arg_value "$@"; bundle=$2; shift 2 ;;
+    --list)     arg_mode mode list; shift ;;
+    --current)  arg_mode mode current; shift ;;
+    --hold)     arg_mode mode hold; arg_int "$@"; seconds=$2; shift 2 ;;
+    --register) arg_mode mode register; arg_value "$@"; bundle=$2; shift 2 ;;
     -h|--help)  arg_help ;;
     *)          arg_unknown "$1" ;;
   esac

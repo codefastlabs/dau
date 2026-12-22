@@ -32,6 +32,7 @@ HERE="${0:A:h}"
 source "$ROOT/scripts/lib/log.sh"
 source "$ROOT/scripts/lib/args.sh"
 source "$ROOT/scripts/lib/swift-tool.sh"
+source "$ROOT/scripts/selftest/typing/typing-common.sh"
 
 YES=0 DRY_RUN=0 SETTINGS="" TMP="${TMPDIR:-/tmp}"
 while (( $# )); do
@@ -63,7 +64,7 @@ if [[ -z "$SETTINGS" ]]; then
   [[ -n "$name" ]] || log_die 2 "Không đọc được dataDirectoryName trong product-info.json của $app"
   SETTINGS="$HOME/Library/Application Support/JetBrains/$name"
   # Only the real settings folder is written by a running IDE; a copy given with --settings is not.
-  if [[ "$(osascript -e 'tell application "System Events" to count (processes whose bundle identifier is "com.jetbrains.WebStorm")' 2>/dev/null)" == [1-9]* ]]; then
+  if ws_running; then
     log_error "WebStorm đang chạy: nó ghi lại cài đặt từ bộ nhớ khi thoát, nên script không sửa gì."
     log_hint "Thoát WebStorm (không Force Quit) rồi chạy lại: scripts/selftest/typing/webstorm-cleanup.sh --yes"
     log_facts "settings: $SETTINGS" "exit: 3"

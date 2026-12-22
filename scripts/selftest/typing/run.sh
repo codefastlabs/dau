@@ -303,7 +303,9 @@ SELF="${0:A}"   # $0 inside a function is the function name in zsh
 ROOT="${SELF:h:h:h:h}"
 source "$ROOT/scripts/lib/log.sh"
 source "$ROOT/scripts/lib/wait.sh"
-source "$ROOT/scripts/lib/bundle-config.sh"
+source "$ROOT/scripts/lib/source-shortcut.sh"
+source "$ROOT/scripts/lib/defaults-key.sh"
+source "$ROOT/scripts/lib/bundle-info.sh"
 source "$ROOT/scripts/lib/args.sh"
 HERE="$ROOT/scripts/selftest/typing"
 source "$ROOT/scripts/lib/swift-tool.sh"
@@ -498,7 +500,7 @@ SYSTEM_CORRECTION="$(dau_swift_tool system-correction "$HERE/SystemCorrection.sw
 IM_PLIST="$IM_BUNDLE/Contents/Info.plist"
 [[ -f "$IM_PLIST" ]] || log_die 2 "Không thấy bộ gõ ở $IM_BUNDLE. Chưa cài bộ gõ: chạy scripts/dev/install-app.sh, rồi mở Dấu trong /Applications và bấm \"Bật Dấu\"."
 IM_ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$IM_PLIST")"
-# Debug or Release (scripts/lib/bundle-config.sh): only Debug logs per key (D8).
+# Debug or Release (scripts/lib/bundle-info.sh): only Debug logs per key (D8).
 IM_CONFIG="$(bundle_config "${IM_PLIST:h:h}")"
 DAU_SOURCE="$("$INPUT_SOURCE" enabled "$IM_ID" | grep '\.vi$' | head -1)"
 # The helper cross-checks TIS with com.apple.inputsources and says on stderr when they
@@ -552,29 +554,11 @@ SWITCH_CMD="$(printf 'sw() { %q select "$1" >/dev/null || exit 1; i=0; while [ "
 ORIGINAL_SOURCE="$("$INPUT_SOURCE" current)"
 "$CLIPBOARD" save "$WORK/clipboard.plist" || exit 2
 PERF_KEY=DauPerfLog
-# Remember the key exactly: absent, or its type and value, so cleanup can put it back.
-PERF_TYPE=""; PERF_VALUE=""
-if PERF_TYPE="$(defaults read-type -g "$PERF_KEY" 2>/dev/null)"; then
-  PERF_TYPE="${PERF_TYPE#Type is }"
-  PERF_VALUE="$(defaults read -g "$PERF_KEY")"
-  case "$PERF_TYPE" in
-    boolean|integer|float|string) ;;
-    *) log_error "$PERF_KEY có kiểu $PERF_TYPE: script không khôi phục được kiểu này."
-       log_hint "Xoá hoặc đổi tay (defaults delete -g $PERF_KEY) rồi chạy lại."
-       exit 2 ;;
-  esac
-else
-  PERF_TYPE=""
+if ! defaults_save -g "$PERF_KEY"; then
+  log_error "$PERF_KEY có kiểu mà script không khôi phục được ($(defaults read-type -g "$PERF_KEY"))."
+  log_hint "Xoá hoặc đổi tay (defaults delete -g $PERF_KEY) rồi chạy lại."
+  exit 2
 fi
-restore_perf_key() {
-  case "$PERF_TYPE" in
-    "") defaults delete -g "$PERF_KEY" >/dev/null 2>&1 ;;
-    boolean) defaults write -g "$PERF_KEY" -bool "$([[ "$PERF_VALUE" == 1 ]] && echo true || echo false)" ;;
-    integer) defaults write -g "$PERF_KEY" -int "$PERF_VALUE" ;;
-    float) defaults write -g "$PERF_KEY" -float "$PERF_VALUE" ;;
-    string) defaults write -g "$PERF_KEY" -string "$PERF_VALUE" ;;
-  esac
-}
 if (( PERF_LOG_ON )); then
   defaults write -g "$PERF_KEY" -bool true
 else
@@ -605,7 +589,6 @@ report_left() {
 }
 # A process this run started (key-sender): SIGTERM, which it answers by releasing every key it holds
 # down. Never SIGKILL, which would leave keys down; one still running after 2 s stays listed.
-process_gone() { ! kill -0 "$1" 2>/dev/null; }
 release_process() { # pid
   process_gone "$1" && return 0
   kill -TERM "$1" 2>/dev/null
@@ -620,12 +603,14 @@ cleanup() {
   (( $+functions[obs_cleanup] )) && obs_cleanup
   (( $+functions[restore_apps] )) && restore_apps
   [[ $UNDERLINE == 1 ]] && defaults delete -g "$FORCE_KEY" >/dev/null 2>&1
-  restore_perf_key
+  local stuck=0
+  defaults_restore -g "$PERF_KEY" || { log_error "Chưa dọn được: khoá defaults $PERF_KEY"; stuck=1; }
   "$CLIPBOARD" restore "$WORK/clipboard.plist" 2>/dev/null || log_warn "Không khôi phục được clipboard"
   if (( ! KEEP_SOURCE )) && [[ "$("$INPUT_SOURCE" current)" != "$ORIGINAL_SOURCE" ]]; then
     cycle_to_source "$ORIGINAL_SOURCE" || true
   fi
   rm -rf "$WORK"
+  (( ! stuck )) || exit 6
 }
 trap cleanup EXIT
 trap 'exit 130' INT

@@ -30,6 +30,8 @@ ROOT="${0:A:h:h:h:h}"
 source "$ROOT/scripts/lib/log.sh"
 source "$ROOT/scripts/lib/swift-tool.sh"
 source "$ROOT/scripts/lib/args.sh"
+source "$ROOT/scripts/lib/wait.sh"
+source "$ROOT/scripts/lib/source-shortcut.sh"
 
 ROUNDS=3 YES=0 DRY_RUN=0
 while (( $# )); do
@@ -95,26 +97,15 @@ key() { # keys [delay-ms]
 }
 current() { "$INPUT_SOURCE" current; }
 
-# The system's "Select next source in Input menu" shortcut (symbolic hot key 61), pressed
-# until macOS reports the wanted source; same reasoning as cycle_to_source in
-# scripts/selftest/typing/run.sh.
+# With the system's shortcut (scripts/lib/source-shortcut.sh).
 cycle_to() { # source-id; status 3: a key was not sent (Chrome not in front), 4: the source did not switch
-  local json k mods chord="" n
-  json="$(plutil -extract AppleSymbolicHotKeys.61 json -o - "$HOME/Library/Preferences/com.apple.symbolichotkeys.plist" 2>/dev/null)"
-  [[ "$json" == *'"enabled":true'* && "$json" =~ '"parameters":\[[0-9]+,([0-9]+),([0-9]+)\]' ]] \
-    || { log_error "Phím tắt \"Select next source in Input menu\" đang tắt"; return 4; }
-  k=$match[1]; mods=$match[2]
-  (( mods & 131072 )) && chord+="shift+"
-  (( mods & 262144 )) && chord+="ctrl+"
-  (( mods & 524288 )) && chord+="opt+"
-  (( mods & 1048576 )) && chord+="cmd+"
-  [[ "$(current)" == "$1" ]] && return 0
-  for n in {1..10}; do
-    key "{${chord}kc:$k}" || return 3
-    sleep 0.6
-    [[ "$(current)" == "$1" ]] && return 0
-  done
-  log_error "Không chuyển được tới $1"; return 4
+  switch_to_source "$1" key
+  case $? in
+    0) return 0 ;;
+    1) log_error "Phím tắt \"Select next source in Input menu\" đang tắt hoặc không đọc được"; return 4 ;;
+    2) return 3 ;;
+    *) log_error "Không chuyển được tới $1"; return 4 ;;
+  esac
 }
 
 # Which input method handles keys in the focused field: types "vieetj " and reads the title.

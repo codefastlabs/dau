@@ -44,15 +44,11 @@ source "${${(%):-%x}:A:h:h}/lib/args.sh"
 source "${${(%):-%x}:A:h:h}/lib/appcast.sh"
 DAU_ROOT=${${(%):-%x}:A:h:h:h}
 
-mode=base file="" latest="" tag="" base="" before="" given=()
-set_mode() { # mode
-  [[ $mode == base || $mode == $1 ]] || arg_conflict "--$mode" "--$1"
-  mode=$1
-}
+mode="" file="" latest="" tag="" base="" before="" given=()
 while (( $# )); do
   case $1 in
-    --beta)     set_mode beta; shift ;;
-    --promoted) set_mode promoted; shift ;;
+    --beta)     arg_mode mode beta; shift ;;
+    --promoted) arg_mode mode promoted; shift ;;
     --tag)      arg_value "$@"; tag=$2; given+=($1); shift 2 ;;
     --appcast)  arg_value "$@"; file=$2; given+=($1); shift 2 ;;
     --latest)   arg_value "$@"; latest=$2; given+=($1); shift 2 ;;
@@ -62,6 +58,7 @@ while (( $# )); do
     *)          arg_unknown "$1" ;;
   esac
 done
+mode=${mode:-base}
 typeset -A allowed=(base "--appcast --latest" beta "--tag --appcast --base" promoted "--tag --appcast --before")
 for f in $given; do
   [[ " ${allowed[$mode]} " == *" $f "* ]] && continue

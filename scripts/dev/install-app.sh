@@ -76,7 +76,7 @@ source "$ROOT/scripts/lib/log.sh"
 source "$ROOT/scripts/lib/args.sh"
 source "$ROOT/scripts/lib/wait.sh"
 source "$ROOT/scripts/lib/build.sh"
-source "$ROOT/scripts/lib/bundle-config.sh"
+source "$ROOT/scripts/lib/bundle-info.sh"
 source "$ROOT/scripts/lib/release-worktree.sh"
 RELEASE_WORKTREE="$ROOT/.claude/worktrees/release"
 DEST="/Applications/Dau.app"
@@ -153,8 +153,9 @@ target_commit="$(git -C "$BUILD_ROOT" rev-parse --short=7 HEAD 2>/dev/null || tr
 # The install before this run, for the agent output's "how to put it back".
 IM_INSTALLED="$HOME/Library/Input Methods/DauInputMethod.app"
 installed_as() { # bundle -> "<commit> · <configuration>", or empty when not there
-  [[ -f "$1/Contents/Resources/BuildCommit.txt" ]] || return 0
-  print -r -- "$(<"$1/Contents/Resources/BuildCommit.txt") · $(bundle_config "$1")"
+  local commit
+  commit="$(bundle_commit "$1")" || return 0
+  print -r -- "$commit · $(bundle_config "$1")"
 }
 before_im=$(installed_as "$IM_INSTALLED")
 target_label=$target_commit
@@ -180,7 +181,7 @@ fi
 APP="$DERIVED/Build/Products/$CONFIG/Dau.app"
 EMBEDDED_IM="$APP/Contents/Library/Input Methods/DauInputMethod.app"
 [[ -d "$APP" ]] || log_die "Không thấy $APP (bản $CONFIG chưa build)."
-built_commit="$(cat "$APP/Contents/Resources/BuildCommit.txt" 2>/dev/null || true)"
+built_commit="$(bundle_commit "$APP" || true)"
 
 # --no-build installs whatever is in the build directory (stamp rule of
 # scripts/build/stamp-build-commit.sh: "+" = built with uncommitted changes). A Release with

@@ -71,7 +71,7 @@ source "$ROOT/scripts/lib/wait.sh"
 source "$ROOT/scripts/lib/args.sh"
 source "$HERE/typing-common.sh"
 source "$HERE/regression-ledger.sh"
-source "$ROOT/scripts/lib/bundle-config.sh"
+source "$ROOT/scripts/lib/bundle-info.sh"
 RUN="$HERE/run.sh"
 CASES_FILE="$HERE/regression-cases.tsv"
 DEFAULT_APPS=(textedit safari chrome tiptap vscodefile webstorm zed notes obsidian)
@@ -79,7 +79,6 @@ DEFAULT_APPS=(textedit safari chrome tiptap vscodefile webstorm zed notes obsidi
 RETURN_APPS=(ghostty xterm vscodeterm vscodeswitch webstormterm safari chrome edge firefox brave vivaldi zen vscode vscodefile cursor notes textedit mail sublime zed xcode obsidian tiptap webstorm)
 BUSY_APPS=(safari chrome edge firefox brave vivaldi zen)
 SETTINGS_PLIST=$TYPING_SETTINGS_PLIST
-WS_BUNDLE_ID=com.jetbrains.WebStorm
 
 APPS=(); CASES=(); RUNS=1; DELAY=80; JITTER=30; WORD_PAUSE=250; BUSY=""; SOURCE_ID=""; OUT=""; DRY_RUN=0; ALL=0; CHANGED_ONLY=0
 while (( $# )); do
@@ -229,10 +228,6 @@ write_environment() {
 # --- WebStorm -----------------------------------------------------------------------
 # A WebStorm that is not running is launched once for all its cells (run.sh would launch and quit it
 # per cell) and quit normally after the last one, then its settings are cleaned.
-ws_running() {
-  [[ "$(osascript -e "tell application \"System Events\" to count (processes whose bundle identifier is \"$WS_BUNDLE_ID\")" 2>/dev/null)" == [1-9]* ]]
-}
-ws_gone() { ! ws_running; }
 WS_USED=0; WS_LAUNCHED=0; WS_FINISHED=0; WS_LAST=0; WS_STARTED=0
 for app in $APPS; do [[ $app == (webstorm|webstormterm) ]] && WS_USED=1; done
 for (( i = 1; i <= ${#APPS}; i++ )); do [[ ${APPS[i]} == (webstorm|webstormterm) ]] && WS_LAST=$i; done
@@ -374,7 +369,7 @@ fi
 
 # --- ledger (regression-ledger.sh) -----------------------------------------------------
 LEDGER_FILE="$ROOT/build/regression/ledger.tsv"
-BUILD_COMMIT="$(cat "$IM_BUNDLE/Contents/Resources/BuildCommit.txt" 2>/dev/null)"
+BUILD_COMMIT="$(bundle_commit "$IM_BUNDLE")"
 BUILD_CONFIG="$(bundle_config "$IM_BUNDLE")"
 LEDGER_ON=0
 if [[ -z "$SOURCE_ID" && "$BUILD_COMMIT" =~ ^[0-9a-f]{7,40}$ ]]; then

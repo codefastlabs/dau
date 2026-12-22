@@ -81,6 +81,8 @@ ROOT="${SELF:h:h:h:h}"
 source "$ROOT/scripts/lib/log.sh"
 source "$ROOT/scripts/lib/swift-tool.sh"
 source "$ROOT/scripts/lib/wait.sh"
+source "$ROOT/scripts/lib/bundle-info.sh"
+source "$ROOT/scripts/selftest/load/perf-values.sh"
 TYPING="$ROOT/scripts/selftest/typing/run.sh"
 TEXTS="$ROOT/scripts/selftest/load/run.sh"
 REPORT="$ROOT/scripts/perf/perf-report.sh"
@@ -158,11 +160,7 @@ ORIGINAL_SOURCE="$("$INPUT_SOURCE" current)"
 OUT="$ROOT/build/load/heavy-$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$OUT"
 # The measured build: the typing runs read the installed input method, so its commit is the one recorded.
-if [[ -f "$INSTALLED_IM/Contents/Resources/BuildCommit.txt" ]]; then
-  cat "$INSTALLED_IM/Contents/Resources/BuildCommit.txt" > "$OUT/input-method-commit.txt"
-else
-  print -r -- "không có mã commit" > "$OUT/input-method-commit.txt"
-fi
+{ bundle_commit "$INSTALLED_IM" || print -r -- "không có mã commit"; } > "$OUT/input-method-commit.txt"
 SUMMARY="$OUT/summary.tsv"
 STATS="$OUT/stats.tsv"
 print -r -- $'group\tsource\tload\tapp\ttext_ok\tlate\tmismatch\tresync\tgap_lt10\tlag_p50_us\tlag_p99_us\treplace_p50_us\treplace_p99_us' > "$SUMMARY"
@@ -201,7 +199,6 @@ restore_source() {
       || LEFT+=("nguồn đầu vào (đang chọn khác $ORIGINAL_SOURCE)")
   fi
 }
-process_gone() { ! kill -0 "$1" 2>/dev/null; }
 # After the summary, on every way out: 6 wins over every other code.
 exit_if_left() {
   (( ${#LEFT} )) || return 0
@@ -234,29 +231,12 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-# As in load/run.sh: value of metric $2 in perf-report output $1 ("-" when absent).
-metric() {
-  local line
-  line="$(grep -E "^  $2 " "$1" 2>/dev/null | head -1)"
-  [[ -n "$line" ]] || { print -r -- "-"; return; }
-  if [[ -n "${3:-}" ]]; then
-    print -r -- "${${line#*$3=}%% *}"
-  else
-    print -r -- "${${(z)line}[2]}"
-  fi
-}
 # Value of count $2 in perf-report output $1: perf-report prints a count only when it is above 0.
 count() {
   local v
   v="$(metric "$1" "$2")"
   [[ $v == - ]] && print -r -- 0 || print -r -- "$v"
 }
-sum() {
-  local total=0 any=0 v
-  for v in "$@"; do [[ $v == - ]] || { (( total += v )); any=1; }; done
-  (( any )) && print -r -- $total || print -r -- "-"
-}
-
 # Numbers of the groups 1..$1 that have no row with a text (text_ok other than none) in summary file $2.
 groups_without_results() {
   awk -F'\t' -v n="$1" 'NR > 1 && $5 != "none" { seen[$1] = 1 } END { for (i = 1; i <= n; i++) if (!seen[i]) print i }' "$2"

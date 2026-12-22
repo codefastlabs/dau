@@ -66,8 +66,6 @@ CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 WORK="$ROOT/build/canvas"
 PROFILE="$WORK/profile"
 
-chrome_gone() { ! kill -0 "$1" 2>/dev/null }
-
 # Stops the Chrome this run started, if it is still there, then removes the work folder.
 # The pid comes from a file, so the process is checked to be that Chrome (its command line
 # names this run's profile) before it is signalled.
@@ -76,7 +74,7 @@ cleanup() {
   [[ -f $WORK/chrome.pid ]] && pid=$(< "$WORK/chrome.pid")
   if [[ $pid == <-> && "$(ps -o command= -p "$pid" 2>/dev/null)" == *"--user-data-dir=$PROFILE"* ]]; then
     kill "$pid" 2>/dev/null
-    wait_until -i 0.1 5 chrome_gone "$pid" || kill -9 "$pid" 2>/dev/null
+    wait_until -i 0.1 5 process_gone "$pid" || kill -9 "$pid" 2>/dev/null
   fi
   rm -rf "$WORK"
 }

@@ -1,9 +1,6 @@
 # Part of typing/run.sh, sourced by it, never run alone: selecting the input source, the frontmost-app guard, sending keys, reading text back.
 # Side effects: as typing/run.sh, which sources it
 
-# TIS is trusted for the current source only.
-is_current_source() { [[ "$("$INPUT_SOURCE" current 2>/dev/null)" == "$1" ]]; }
-source_changed_from() { [[ "$("$INPUT_SOURCE" current 2>/dev/null)" != "$1" ]]; }
 # Selects Dấu and checks it is the current source; stops the run (status 4) if not. Prints nothing
 # on stdout: it runs inside the command substitution that collects an app's text.
 select_dau() {
@@ -118,36 +115,17 @@ guarded() {
 }
 stopped() { [[ -e "$STOP_FILE" ]]; }
 
-# Switches to source $1 the way the user does: macOS's own "Select next source in Input menu"
-# shortcut, read from the user's settings (symbolic hot key 61), pressed until macOS reports the
-# wanted source. A source selected from this script's process (TISSelectInputSource) is reported
-# as current and shown in the menu bar while the field keeps the old input method. Only called
-# when the wanted source is not the current one. Shortcut off or unreadable: falls back to the
-# API, and says so.
+# Switches to source $1 with the system's shortcut (scripts/lib/source-shortcut.sh). When that does
+# not work it falls back to the API, and says so.
+send_shortcut() { "$KEY_SENDER" --keys "$1" --delay 150 --jitter 0 --word-pause 0 >/dev/null 2>&1; }
 cycle_to_source() { # source-id
-  local json key mods chord="" n
-  json="$(plutil -extract AppleSymbolicHotKeys.61 json -o - "$HOME/Library/Preferences/com.apple.symbolichotkeys.plist" 2>/dev/null)"
-  if [[ "$json" == *'"enabled":true'* && "$json" =~ '"parameters":\[[0-9]+,([0-9]+),([0-9]+)\]' ]]; then
-    key=$match[1]; mods=$match[2]
-    (( mods & 131072 )) && chord+="shift+"
-    (( mods & 262144 )) && chord+="ctrl+"
-    (( mods & 524288 )) && chord+="opt+"
-    (( mods & 1048576 )) && chord+="cmd+"
-    local before
-    for n in 1 2 3 4 5 6 7 8 9 10; do
-      before="$("$INPUT_SOURCE" current 2>/dev/null)"
-      if ! "$KEY_SENDER" --keys "{${chord}kc:$key}" --delay 150 --jitter 0 --word-pause 0 >/dev/null 2>&1; then
-        log_warn "Không gửi được phím tắt chuyển nguồn của macOS (key-sender lỗi): chọn bằng API"
-        break
-      fi
-      # Each press moves to the next source: wait for that move, not a fixed time.
-      wait_until -i 0.05 1 source_changed_from "$before"
-      is_current_source "$1" && return 0
-    done
-    (( n == 10 )) && log_warn "Phím tắt chuyển nguồn của macOS không đưa tới $1 sau 10 lần nhấn: chọn bằng API"
-  else
-    log_warn "Không đọc được phím tắt \"Select next source in Input menu\" (hoặc đang tắt): chọn nguồn bằng API"
-  fi
+  switch_to_source "$1" send_shortcut
+  case $? in
+    0) return 0 ;;
+    1) log_warn "Không đọc được phím tắt \"Select next source in Input menu\" (hoặc đang tắt): chọn nguồn bằng API" ;;
+    2) log_warn "Không gửi được phím tắt chuyển nguồn của macOS (key-sender lỗi): chọn bằng API" ;;
+    *) log_warn "Phím tắt chuyển nguồn của macOS không đưa tới $1 sau 10 lần nhấn: chọn bằng API" ;;
+  esac
   "$INPUT_SOURCE" select "$1" >&2 || true
 }
 

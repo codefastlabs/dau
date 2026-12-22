@@ -7,7 +7,6 @@
 # or not the IDE is running (CommandLineProcessor and PlatformProjectOpenProcessor,
 # intellij-community branch 263: a temporary project is always a new frame, and its folder is
 # marked trusted by the IDE itself).
-WS_BUNDLE_ID=com.jetbrains.WebStorm
 WS_APP=""
 for _d in "$HOME/Applications/WebStorm.app" /Applications/WebStorm.app; do
   [[ -x "$_d/Contents/MacOS/webstorm" ]] && { WS_APP="$_d"; break; }
@@ -33,10 +32,6 @@ ws_settings_dir() {
   [[ -n "$name" ]] || return 1
   print -r -- "$HOME/Library/Application Support/JetBrains/$name"
 }
-ws_running() {
-  [[ "$(osascript -e "tell application \"System Events\" to count (processes whose bundle identifier is \"$WS_BUNDLE_ID\")" 2>/dev/null)" == [1-9]* ]]
-}
-ws_gone() { ! ws_running; }
 ws_proc_resolve() {
   local n
   n="$(osascript -e "tell application \"System Events\" to get name of first process whose bundle identifier is \"$WS_BUNDLE_ID\"" 2>/dev/null)"

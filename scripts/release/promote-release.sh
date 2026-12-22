@@ -42,6 +42,7 @@ source "${${(%):-%x}:A:h:h}/lib/build.sh"
 source "${${(%):-%x}:A:h:h}/lib/args.sh"
 source "${${(%):-%x}:A:h:h}/lib/appcast.sh"
 source "${${(%):-%x}:A:h:h}/lib/checksums.sh"
+source "${${(%):-%x}:A:h:h}/lib/dmg.sh"
 
 tag="" dry=0 out=$DAU_ROOT/build/promote
 while (( $# )); do
@@ -91,8 +92,7 @@ notes=$out/release-notes.md
 
 # --- check: the renamed file is still the signed beta ---------------------
 mnt=$(mktemp -d "${TMPDIR:-/tmp}/dau-mnt.XXXXXX")
-detach() { hdiutil detach "$mnt" -quiet 2>/dev/null || hdiutil detach "$mnt" -force -quiet 2>/dev/null || true; rmdir "$mnt" 2>/dev/null || true; }
-trap detach EXIT
+trap 'dmg_detach "$mnt"' EXIT
 hdiutil attach "$dmg" -nobrowse -readonly -mountpoint "$mnt" >/dev/null 2>&1 || log_die "Không mở được DMG."
 shown=$(/usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$mnt/Dau.app/Contents/Info.plist")
 [[ $shown == $version ]] || log_die "Dau.app trong DMG hiển thị '$shown', cần '$version'."
@@ -106,7 +106,7 @@ else
   log_die "Dau.app trong $beta không ký bằng Developer ID Application: bản chính thức chỉ quảng bá từ một beta ký Developer ID và đã notarize (D6). Cần sửa gì thì phát thêm một beta."
 fi
 log_ok "Chữ ký Developer ID, vé notarize và spctl đạt; Dau.app hiển thị $shown"
-detach; trap - EXIT
+dmg_detach "$mnt"; trap - EXIT
 
 # --- the promoted appcast ----------------------------------------------------------------
 # From origin/main, not from the beta's own appcast asset: that one lacks anything published since.

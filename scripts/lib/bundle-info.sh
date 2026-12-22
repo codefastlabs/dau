@@ -1,11 +1,16 @@
 #!/bin/zsh
-# Build configuration of an installed bundle (sourced, not run).
+# What a built or installed bundle says about its build (sourced, not run).
 # Side effects: none
 #
 #   bundle_config BUNDLE
 #       Prints Debug when the bundle is signed with get-task-allow (only Debug builds are,
 #       D8), Release when it has a readable signature without it, and "cấu hình không rõ"
 #       when codesign cannot read the signature. Reads only.
+#   bundle_commit BUNDLE
+#       Prints the commit the bundle was built from (Resources/BuildCommit.txt, written by
+#       scripts/build/stamp-build-commit.sh; "+" at the end: with uncommitted changes). Prints
+#       nothing and returns 1 when the bundle has none.
+
 bundle_config() {
   local ents
   if ! ents=$(codesign -d --entitlements - --xml "$1" 2>/dev/null); then
@@ -15,4 +20,9 @@ bundle_config() {
   else
     print -r -- Release
   fi
+}
+
+bundle_commit() {
+  local file="$1/Contents/Resources/BuildCommit.txt"
+  [[ -f $file ]] && print -r -- "$(<"$file")"
 }

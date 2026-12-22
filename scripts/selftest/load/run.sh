@@ -93,6 +93,8 @@ SELF="${0:A}"
 ROOT="${SELF:h:h:h:h}"
 source "$ROOT/scripts/lib/log.sh"
 source "$ROOT/scripts/lib/swift-tool.sh"
+source "$ROOT/scripts/lib/defaults-key.sh"
+source "$ROOT/scripts/selftest/load/perf-values.sh"
 TYPING="$ROOT/scripts/selftest/typing/run.sh"
 REPORT="$ROOT/scripts/perf/perf-report.sh"
 
@@ -216,25 +218,9 @@ print -r -- $'app\tload\tmode\trep\ttext_ok\tmismatch\tresync\tgap_lt2\tgap_2_10
 ORIGINAL_SOURCE="$("$INPUT_SOURCE" current)"
 WORK="$(mktemp -d)"
 "$CLIPBOARD" save "$WORK/clipboard.plist" || exit 2
-PERF_TYPE=""; PERF_VALUE=""
-if PERF_TYPE="$(defaults read-type -g "$PERF_KEY" 2>/dev/null)"; then
-  PERF_TYPE="${PERF_TYPE#Type is }"
-  PERF_VALUE="$(defaults read -g "$PERF_KEY")"
-else
-  PERF_TYPE=""
-fi
+# A type it cannot put back: typing/run.sh refuses to start, so the key stays as it is.
+defaults_save -g "$PERF_KEY" || true
 LEFT=()   # what the cleanup could not put back, named in the exit 6 message
-restore_perf_key() {
-  case "$PERF_TYPE" in
-    "") defaults delete -g "$PERF_KEY" >/dev/null 2>&1
-        defaults read -g "$PERF_KEY" >/dev/null 2>&1 && LEFT+=("khoá defaults $PERF_KEY") ;;
-    boolean) defaults write -g "$PERF_KEY" -bool "$([[ "$PERF_VALUE" == 1 ]] && echo true || echo false)" || LEFT+=("khoá defaults $PERF_KEY") ;;
-    integer) defaults write -g "$PERF_KEY" -int "$PERF_VALUE" || LEFT+=("khoá defaults $PERF_KEY") ;;
-    float) defaults write -g "$PERF_KEY" -float "$PERF_VALUE" || LEFT+=("khoá defaults $PERF_KEY") ;;
-    string) defaults write -g "$PERF_KEY" -string "$PERF_VALUE" || LEFT+=("khoá defaults $PERF_KEY") ;;
-    # Other types: typing/run.sh refuses to start, so nothing was changed.
-  esac
-}
 SUMMARY_PRINTED=0
 print_summary() { # once: at the end of the run, or in cleanup after ⌃C or a stop
   (( SUMMARY_PRINTED )) && return 0
@@ -245,7 +231,7 @@ print_summary() { # once: at the end of the run, or in cleanup after ⌃C or a s
   log_detail "kết quả: $OUT"
 }
 cleanup() {
-  restore_perf_key
+  defaults_restore -g "$PERF_KEY" || LEFT+=("khoá defaults $PERF_KEY")
   defaults delete -g "$FORCE_KEY" >/dev/null 2>&1
   defaults read -g "$FORCE_KEY" >/dev/null 2>&1 && LEFT+=("khoá defaults $FORCE_KEY")
   "$CLIPBOARD" restore "$WORK/clipboard.plist" 2>/dev/null || LEFT+=("clipboard của người dùng")
@@ -262,24 +248,6 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
-
-# Value of metric $2 in perf-report output $1 ("-" when absent): the count, or for a
-# p50/p99 row the field named $3.
-metric() {
-  local line
-  line="$(grep -E "^  $2 " "$1" 2>/dev/null | head -1)"
-  [[ -n "$line" ]] || { print -r -- "-"; return; }
-  if [[ -n "${3:-}" ]]; then
-    print -r -- "${${line#*$3=}%% *}"
-  else
-    print -r -- "${${(z)line}[2]}"
-  fi
-}
-sum() { # numbers or "-": their sum, "-" if all are "-"
-  local total=0 any=0 v
-  for v in "$@"; do [[ $v == - ]] || { (( total += v )); any=1; }; done
-  (( any )) && print -r -- $total || print -r -- "-"
-}
 
 STATUS=0
 index=0

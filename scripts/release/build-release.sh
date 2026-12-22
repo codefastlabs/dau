@@ -82,6 +82,7 @@ source "${${(%):-%x}:A:h:h}/lib/build.sh"
 source "${${(%):-%x}:A:h:h}/lib/args.sh"
 source "${${(%):-%x}:A:h:h}/lib/appcast.sh"
 source "${${(%):-%x}:A:h:h}/lib/checksums.sh"
+source "${${(%):-%x}:A:h:h}/lib/dmg.sh"
 source "${${(%):-%x}:A:h:h}/lib/swift-tool.sh"
 
 # hdiutil prints a "deprecated, use diskutil image" warning on every call (macOS 27); other lines,
@@ -385,8 +386,7 @@ log_phase "Kiểm DMG" "mở DMG, không hiện Finder"
 dmg_checks=()
 mnt=$(mktemp -d "${${TMPDIR:-/tmp}%/}/dau-mnt.XXXXXX")
 live_quiet hdiutil attach "$dmg" -nobrowse -readonly -mountpoint "$mnt" >/dev/null
-detach() { hdiutil detach "$mnt" -quiet 2>/dev/null || hdiutil detach "$mnt" -force -quiet 2>/dev/null || true; rmdir "$mnt" 2>/dev/null || true; }
-trap 'detach; cleanup' EXIT
+trap 'dmg_detach "$mnt"; cleanup' EXIT
 [[ -d $mnt/Dau.app ]] || log_die "DMG không có Dau.app."
 [[ $(readlink "$mnt/Applications") == /Applications ]] || log_die "DMG không có liên kết Applications."
 # diskutil prints the name decomposed (NFD): convert to NFC before comparing.
@@ -410,7 +410,7 @@ if (( signed )); then
   dmg_checks+=("spctl chấp nhận, có vé notarize")
 fi
 trap cleanup EXIT
-detach
+dmg_detach "$mnt"
 log_phase_ok "${(j: · :)dmg_checks}"
 
 # --- dSYM --------------------------------------------------------------------

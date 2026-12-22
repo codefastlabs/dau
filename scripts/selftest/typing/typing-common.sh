@@ -1,5 +1,5 @@
 #!/bin/zsh
-# What run.sh and regression.sh both need to know (sourced, not run): the apps run.sh types into,
+# What the scripts of this folder share (sourced, not run): the apps run.sh types into,
 # the typing method Dấu is set to and how to read the input method's log.
 # Side effects: none
 #
@@ -9,11 +9,20 @@
 #                          simpleTelex), read from the App Group plist the input method reads
 #                          (D15: telex when nothing is saved or the value is not one of the three)
 #   typing_method_mtime    prints when that plist was last written, or "không có file"
+#   ws_running, ws_gone    whether WebStorm (WS_BUNDLE_ID) runs: it writes its settings from memory
+#                          when it quits, so they are cleaned only once it is gone
 #   typing_log_stream_start, typing_log_window: the input method's log, comment at each
 
 TYPING_APPS=(safari chrome vscode terminal edge firefox brave vivaldi zen notes mail cursor cursoragents cursorchat vscodefile sublime zed xcode xcodeswift antigravity obsidian notion ghostty ghosttyvim xterm tiptap vscodeterm vscodeswitch webstorm webstormterm telegram focused gdocs gdocssafari wordweb textedit pages warp)
 TYPING_APPS_ALL=(safari chrome vscode terminal)
 TYPING_SETTINGS_PLIST="$HOME/Library/Group Containers/M58DANM3ZP.com.codefastlabs.dau.shared/Library/Preferences/M58DANM3ZP.com.codefastlabs.dau.shared.plist"
+
+WS_BUNDLE_ID=com.jetbrains.WebStorm
+
+ws_running() {
+  [[ "$(osascript -e "tell application \"System Events\" to count (processes whose bundle identifier is \"$WS_BUNDLE_ID\")" 2>/dev/null)" == [1-9]* ]]
+}
+ws_gone() { ! ws_running; }
 
 typing_method() {
   local raw method
