@@ -177,7 +177,7 @@ App giả chậm 0 đến 200 ms, đưa mọi Return:
 | như trên | tắt | nhiều nhất 146 dãy đúng thành sai, trong khi 3.298 dãy sai thành đúng (20 ms, chậm 100 ms) |
 | 8.000 dãy có dấu câu mở đầu, mũi tên và cú bấm mỗi cấu hình, chậm 100 ms | bật | 20 ms: 17 dãy đúng thành sai, 481 dãy sai thành đúng; 80 ms: 2 và 1.475 |
 
-Khi D20 tắt, chữ ra đúng hơn vì Dấu có vị trí con trỏ từ phím đầu để nhận ra câu trả lời chậm. Khi D20 bật, các dãy từ đúng thành sai thuộc hai nhóm, đều gõ tiếp khi app còn chưa áp phím trước: số ⌫ nhiều hơn số chữ, và dấu câu hay dấu cách ngay sau ⌫, mũi tên hay cú bấm ("xin chao" rồi "←←"of, ", 20 ms, chậm 100 ms).
+Khi D20 tắt, chữ ra đúng hơn vì Dấu có vị trí con trỏ từ phím đầu để nhận ra câu trả lời chậm. Khi D20 bật, các dãy từ đúng thành sai thuộc hai nhóm, đều gõ tiếp khi app còn chưa áp phím trước: số ⌫ nhiều hơn số chữ, và dấu câu hay dấu cách ngay sau ⌫, mũi tên, cú bấm hay phím tắt ("xin chao" rồi "←←"of, ", 20 ms, chậm 100 ms).
 
 Chi phí đo cùng lúc, 80 ms, D20 bật; thời gian là số nhỏ nhất của năm lượt trên bản Release, không tính thời gian app trả lời:
 
