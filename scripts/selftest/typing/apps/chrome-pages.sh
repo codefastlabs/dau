@@ -21,21 +21,28 @@ shot_window() { # process name
 }
 
 # xterm: the terminal of Electron apps (xterm.js in a Chromium page), rebuilt as a local page in
-# Chrome: xterm.js 5.5.0 from jsDelivr (needs the network) and, in place of a shell, a line editor
-# in the page: DEL erases one character, other data is appended, as a shell prompt does. ⌘C is
-# answered with that line and, on a second line, every chunk xterm.js sent to the "shell"
-# (onData). The focus title is set only while xterm.js's own text area has the focus.
+# Chrome: xterm.js 5.5.0 from jsDelivr (needs the network), as many columns and rows as the page's
+# field holds. In place of a shell, a line editor in the page: DEL erases one character, other data
+# is appended, as a shell prompt does. ⌘C is answered with that line and, on a second line, every
+# chunk xterm.js sent to the "shell" (onData). The focus title is set only while xterm.js's own
+# text area has the focus.
 XTERM_PAGE="$WORK/dau-xterm.html"
 {
   page_open "$PAGE_TITLE" "Terminal xterm.js" "$PAGE_NOTE" '<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/css/xterm.css">
 <script src="https://cdn.jsdelivr.net/npm/@xterm/xterm@5.5.0/lib/xterm.js"></script>
-<style>.xterm .xterm-viewport { scrollbar-width: none; }</style>'
-  print -r -- '<div id="t" class="field terminal"></div>'
+<script src="https://cdn.jsdelivr.net/npm/@xterm/addon-fit@0.10.0/lib/addon-fit.js"></script>
+<style>#t { height: 100%; } .xterm .xterm-viewport { overflow-y: hidden; }</style>'
+  print -r -- '<div class="field terminal"><div id="t"></div></div>'
   page_close "$PAGE_EXPECT"
   cat <<HTML
 <script>
-var term = new Terminal({ fontSize: 18, fontFamily: "Menlo, monospace", theme: { background: "#10182b", foreground: "#f6f1e7" } });
+var term = new Terminal({ fontSize: 18, scrollback: 0, fontFamily: "Menlo, monospace", theme: { background: "#10182b", foreground: "#f6f1e7" } });
+var fit = new FitAddon.FitAddon();
+term.loadAddon(fit);
 term.open(document.getElementById("t"));
+fit.fit();
+window.addEventListener("resize", function () { fit.fit(); });
+term.write("\x1b[?45h");  // lets \b go back over a wrapped line
 term.focus();
 var line = [], chunks = [];
 function show(s) {
