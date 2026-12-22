@@ -4,28 +4,29 @@ Công cụ dòng lệnh để build, cài, kiểm và đo Dấu. Trang này dàn
 
 ## Thư mục
 
-| Thư mục | Chứa |
+Bảng này nói thư mục nào để làm gì. Từng script làm gì và gọi thế nào thì đọc ở phần đầu của nó: `<script> --help`, hoặc `head -3 scripts/<thư mục>/*.sh` để xem cả thư mục.
+
+| Thư mục | Để làm gì |
 |---|---|
-| `scripts/build/` | bước build do `project.yml` gọi |
-| `scripts/dev/` | cài, dọn, xem bản bộ gõ trên máy |
-| `scripts/perf/` | đọc số đo từ nhật ký: `perf-report.sh` in thời gian theo app, `PerfReport.swift` tính số đo cho nó (tác dụng phụ `builds`) |
-| `scripts/assets/` | sinh nguồn biểu tượng app (file Icon Composer chuẩn và bản phát triển) và xem thử bằng `ictool`, xuất ảnh xem trước GitHub, vẽ nền cửa sổ DMG, sinh ảnh template thanh menu |
-| `scripts/selftest/` | thử trên app thật (chiếm màn hình hoặc đổi nguồn đầu vào): gõ thử một câu (`typing/run.sh`, cùng các phần nó nạp: `typing/keys.sh` chọn nguồn đầu vào, kiểm app ở trước, gửi phím và đọc lại chữ; mỗi file `typing/apps/*.sh` chứa các ô của một nhóm app; `typing/app-report.sh` ghi bản app và phần tử có focus khi một ô không gõ được hay khi chạy `--probe`; `typing/app-state.sh` thoát app lượt chạy mở và đưa app đang ở trước lại lên trước) và chạy lại bộ ca hồi quy `typing/regression-cases.tsv` trên nhiều app bằng `typing/regression.sh` (mỗi ô một lần gọi `run.sh`; sổ kết quả cho `--changed` ở `typing/regression-ledger.sh`); ma trận gõ khi app bận và lượt đo khi cả máy bận (`load/`), cửa sổ Cài đặt, App Group |
-| `scripts/check-l10n/` | kiểm String Catalog |
-| `scripts/check-comments/` | kiểm comment trong mã theo `docs/internal/CodeComments.md` (diff đã stage, `--all`, `--range A..B`; `.githooks/pre-commit` chạy nó trước mỗi commit); `comments.awk` là bộ phân tích, `history-phrases.txt` là danh sách cụm từ kể lịch sử |
-| `scripts/check-format/` | kiểm mã Swift bằng `swift format lint --strict` theo `.swift-format` (file Swift đã stage, `--all` cho mọi file, `--fix` định dạng lại mọi file rồi kiểm; `.githooks/pre-commit` chạy nó trước mỗi commit, workflow Test chạy `--all`; tác dụng phụ `none`, với `--fix` là `writes repo files`) |
-| `scripts/check-mutants/` | kiểm test offline bằng bản đột biến: mỗi dòng trong `*.tsv` là một thay đổi nhỏ của mã nguồn đưa lại một lỗi đã sửa; `check.sh` áp từng bản lên bản sao của `Packages/` trong `build/mutants`, chạy `swift test` của gói và báo bản đó bị test bắt hay sống sót (`--only`, `--list`, `--timeout`, `--out`; tác dụng phụ `builds`) |
-| `scripts/check-commit-msg/` | kiểm commit message: tiêu đề Conventional Commits tối đa 72 ký tự, dòng 2 trống, thân ngắn (`--file FILE` cho hook `.githooks/commit-msg`, `--range A..B` để kiểm một khoảng commit) |
-| `scripts/tests/` | test offline của script, thư viện và công cụ Swift trong `scripts/` (mục "Test offline của script"; tác dụng phụ `none` hoặc `builds`) |
-| `scripts/lib/` | công cụ dùng chung giữa các script (đọc và sửa appcast `appcast.sh`, hợp nhất SHA-256 của DMG vào `checksums.json` bằng `checksums.sh`, kiểm chữ ký Ed25519 của bản cập nhật bằng công cụ `EdSignature.swift`, so Xcode của máy với bản ghim và với runner của GitHub bằng `xcode-pin.sh` cho `dev/doctor.sh` (tác dụng phụ `network`), danh sách đường dẫn sản phẩm `product-paths.sh` cho `pending.sh` và `check-measurements.sh`, các hàm kiểm ca dùng chung cho test offline `test.sh`; tác dụng phụ `none`) |
-| `.githooks/` | hook git của repo, ngoài `scripts/`: `pre-commit` chạy `scripts/check-comments/check.sh` và `scripts/check-format/check.sh` trên các file của commit (chặn khi lỗi); `commit-msg` chạy `scripts/check-commit-msg/check.sh` trên commit message (chặn khi lỗi, in cảnh báo); `pre-push` build `site/` trước khi đẩy commit có chạm thư mục đó; bật bằng `git config core.hooksPath .githooks`, `scripts/dev/doctor.sh` kiểm việc bật này |
-| `scripts/research/` | công cụ cho tài liệu nghiên cứu: trích dữ liệu từ dự án khác (chỉ đọc file, không chạy mã của họ; `external-tests/extract.sh` trích chuỗi phím, `external-tests/fetch-word-lists.sh` tải danh sách âm tiết và từ, tác dụng phụ `builds, network, writes repo files`), so Dấu với bộ gõ có sẵn của macOS bằng cách gõ thật (`compare-ims/`, `terminal-underline/`, `terminal-unseen-keys/`), ghi thứ tự trang nhận chữ ở các phím đầu của Safari vừa mở (`safari-first-keys/`), đo cách macOS nhớ nguồn đầu vào theo ô nhập (`input-source-memory/`), đọc nguồn nào còn chọn được khi Secure Input bật và giữ Secure Input để đo (`secure-input/`) |
-| `scripts/design/` | chụp canvas thiết kế thành bản trong repo (`docs/canvas/`) |
-| `scripts/release/` | dựng bản phát hành: archive, ký Developer ID và notarize, DMG, appcast, ghi chú bản phát hành (`notes/<phiên bản>.md` do người phát hành viết, `compose-notes.sh` ghép chúng với `release-notes-template.md` thành ghi chú GitHub và văn bản hộp thoại cập nhật Sparkle); kiểm bản build (`docs/internal/Releasing.md`). `build-release.sh` dựng một bản beta, chạy được không cần chứng chỉ (chế độ không ký); `promote-release.sh` biến beta cuối thành bản chính thức bằng cách sao tài sản của nó, không dựng lại; `publish.sh` công bố một bản đã dựng (công bố bản nháp, chép appcast và `checksums.json` vào `site/`, commit, đẩy, chờ Vercel, kiểm trang (appcast và mục "Đo được"), cập nhật cask; `--dry-run` chỉ nói sẽ làm gì); `check-release-gate.sh` (commit trong `origin/main`, workflow Test đã đạt) và `check-appcast.sh` (appcast nền có beta mới nhất; thẻ kênh beta; appcast quảng bá) chặn bản ký sai điều kiện; `check-site-appcast.sh` so appcast mà `dau.codefastlabs.com` đang phục vụ với `site/appcast.xml` của một commit (từng byte) và kiểm header `Cache-Control` cùng việc `docs/Overview.md` nêu bản mới nhất của appcast, chạy sau mỗi lần Vercel triển khai; `layout-dmg.sh` mở Finder nên chỉ chạy trên CI; `check-measurements.sh` (tác dụng phụ `none`: chỉ đọc git) kiểm số đo trong `site/src/data/measurements.json` mang tag của bản phát hành và đo trên đúng mã được tag (không có thay đổi sản phẩm từ commit đã đo tới commit được tag), chạy trong cổng của `build-release.sh` và trước khi commit số đo; `record-measurements.sh` (tác dụng phụ `writes repo files`) ghi số đo của một lần chạy `selftest/load/heavy.sh` vào `heavyLoad` của file đó và từ chối khi lần chạy phá D42, `heavy.sh --record --tag TAG` gọi nó; `pending.sh` báo `main` lệch tag gần nhất bao nhiêu thay đổi sản phẩm và beta đã tới hạn chưa |
+| `dev/` | cài Dấu, xem bản đang cài, kiểm máy còn thiếu gì và gỡ sạch Dấu |
+| `build/` | bước build do `project.yml` gọi |
+| `check-*/` | kiểm tĩnh mã, comment, String Catalog và commit message; mỗi thư mục có một `check.sh` cùng dữ liệu của nó. `check-mutants/` kiểm chính các test Swift bằng bản đột biến |
+| `tests/` | test offline của script, thư viện và công cụ Swift trong `scripts/` |
+| `selftest/` | thử Dấu đang cài trên app thật: `typing/` gõ thử và bộ ca hồi quy, `load/` gõ khi máy bận, `settings-window/` cửa sổ của app chủ, `app-group.sh` đường cài đặt từ app chủ tới bộ gõ |
+| `perf/` | đọc thời gian xử lý phím từ nhật ký của bộ gõ |
+| `release/` | dựng, kiểm, quảng bá và công bố bản phát hành ([`Releasing.md`](../docs/internal/Releasing.md)); `notes/` giữ ghi chú của từng bản |
+| `assets/` | sinh biểu tượng, nền cửa sổ DMG và ảnh xem trước GitHub |
+| `design/` | chụp canvas thiết kế vào `docs/canvas/` |
+| `research/` | phép đo cho tài liệu nghiên cứu; mỗi thư mục là một câu hỏi |
+| `lib/` | phần từ hai script ở hai thư mục khác nhau trở lên cùng dùng, hoặc phần tách ra để có test |
+
+Hook git ở `.githooks/`, ngoài `scripts/`: `pre-commit` và `commit-msg` gọi các `check-*`, `pre-push` build `site/` khi commit được đẩy chạm tới nó. Bật bằng `git config core.hooksPath .githooks`; `dev/doctor.sh` kiểm việc bật này.
+
+**Phần dùng chung nằm ở đâu.** Đoạn mã mà script thứ hai cần thì chuyển tới chỗ chung, không chép. Các script trong cùng một thư mục dùng chung một file ở thư mục đó (`selftest/typing/typing-common.sh`, `selftest/load/perf-values.sh`); script ở hai thư mục khác nhau dùng chung một file ở `lib/`. Script không nạp file hay biên dịch công cụ Swift từ thư mục của một script khác; gọi trọn một script khác thì được.
 
 ## Đầu mỗi script
 
-Mỗi script tự mô tả ở phần đầu file; không có bảng liệt kê riêng.
+Mỗi script tự mô tả ở phần đầu file, và không nơi nào khác liệt kê từng script. `scripts/tests/script-conventions-tests.sh` kiểm các ý dưới đây cùng dòng `set` ở mục "Viết script zsh".
 
 - Dòng chú thích đầu: script làm gì.
 - `# Usage:`: cách gọi và mọi tuỳ chọn.
@@ -40,7 +41,7 @@ Mọi script nhận tham số theo cùng một cách, để người và agent �
 - **Đọc tham số bằng `scripts/lib/args.sh`.** Script đọc hết mọi tham số trong một vòng `while (( $# ))`, không chỉ `$1`. `-h` và `--help` in phần đầu file rồi thoát 0. Tham số lạ, cờ thiếu giá trị, giá trị là một cờ khác (bắt đầu bằng `--`) và hai cờ không đi cùng nhau đều dừng với mã 2 và một câu báo chỉ tới `--help`. Không dùng `${2:?}`: zsh thoát 1, mà ở script đo mã 1 nghĩa là chữ sai.
 - **Chỉ có cờ dài, không có tham số vị trí.** Giá trị đặt sau dấu cách (`--runs 3`, không viết `--runs=3`). Danh sách ngăn bằng dấu phẩy (`--apps safari,notes`). Một cờ lặp lại được khi mỗi giá trị là một mục riêng có thể chứa dấu phẩy, như chuỗi phím.
 - **Một khái niệm một tên.** Cờ ở bảng dưới mang đúng một nghĩa ở mọi script. Khái niệm mới mà nhiều script cần thì thêm một hàng vào bảng trước khi dùng.
-- **Script nhiều chế độ chọn chế độ bằng cờ loại trừ nhau** (`compose-notes.sh --check`, `--markdown`, `--html`). Script kiểm việc loại trừ bằng `arg_conflict`; cờ chỉ thuộc một chế độ mà đi với chế độ khác cũng là gọi sai.
+- **Script nhiều chế độ chọn chế độ bằng cờ loại trừ nhau** (`compose-notes.sh --check`, `--markdown`, `--html`). Script kiểm việc loại trừ bằng `arg_mode`; cờ chỉ thuộc một chế độ mà đi với chế độ khác cũng là gọi sai.
 - **Chạy không tham số thì không làm phiền ai.** Script có tác dụng phụ ngoài `none`, `builds`, `writes repo files` và `network` thì khi chạy không chỉ rõ đích chỉ in việc sẽ làm, như `--dry-run`, rồi thoát 2. Đích là cờ chọn đích (`--apps`, `--cases`, `--tag`) hoặc `--all`; script chỉ có một việc để làm nhận `--yes`. Ngoại lệ: `dev/install-app.sh` chạy không tham số là lần cài bản Release hằng ngày (`CONTRIBUTING.md`); bản Release luôn build trong worktree `.claude/worktrees/release` từ một commit (`lib/release-worktree.sh`), còn bản Debug và `--build-only` build cây làm việc.
 - **Không có đầu vào ẩn đổi đích của lần chạy.** Biến môi trường làm đổi hành vi ghi ở đầu file. Đích (tag, app, thư mục) chỉ đến từ tham số, không lấy mặc định từ biến của CI như `GITHUB_REF_NAME`.
 - **Đường dẫn tương đối tính từ thư mục đang đứng**, như mọi lệnh khác.
