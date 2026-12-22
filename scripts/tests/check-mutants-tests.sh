@@ -1,10 +1,14 @@
 #!/bin/zsh
-# Offline test of scripts/check-mutants/check.sh: data validation and --list, no swift build.
+# Offline test of scripts/check-mutants/check.sh: its data, its runs and its verdicts, no swift build.
 # Side effects: none (build/check-mutants-test, deleted when it ends)
 # What it covers: a row with the wrong column count, a duplicate id, a missing file, an `old` that
 # occurs 0 or 2 times, `old` equal to `new` and a bad id each exit 2 and name file:line; --list on
 # valid data exits 0 and lists ids, packages and fixes; \n, \t and \\ in old decode (a match on
-# a multi-line text); --only filters --list and an unknown id exits 2; no mutant is ever run.
+# a multi-line text); --only filters --list and an unknown id exits 2; bad data runs no mutant.
+# Runs, with a stand-in for `swift` that reads the mutated source and answers with the lines of the
+# real one: killed, crashed, survived, build_error and timeout; a mutant the first run misses is
+# tested again with every test; a name in heavy-tests.txt that is no test; two workers at once,
+# each in its own copy; a red baseline; a run that is stopped leaves no process and a clean copy.
 # The script runs against a fixture: --input is the directory of the TSV files and the
 # environment variable DAU_MUTANTS_ROOT the root its file paths are relative to.
 # Usage: scripts/tests/check-mutants-tests.sh
@@ -89,5 +93,110 @@ expect_status "tham số lạ thoát 2" 2 env DAU_OUTPUT=plain $check --bogus
 expect_status "--help thoát 0" 0 env DAU_OUTPUT=plain $check --help
 expect_status "--timeout không phải số thoát 2" 2 env DAU_OUTPUT=plain $check --timeout abc
 expect_eq "không mutant nào bị chạy khi dữ liệu sai" "$([[ -e $dir/root/build/mutants ]] && print có || print không)" "không"
+
+# --- Runs ----------------------------------------------------------------------------------------
+# The stand-in: what the source holds decides what the tests of the package say. "limit2 = 3" is
+# seen only by the heavy test, "tabbed = 4" by none.
+mkdir -p $dir/bin
+export FAKE_LOG=$dir/calls
+cat > $dir/bin/swift <<'EOF'
+#!/bin/zsh
+setopt extended_glob
+zmodload zsh/datetime
+path_of=${@[${@[(i)--package-path]}+1]}
+source_text="$(cat $path_of/Sources/Fixture/*.swift)"
+if [[ $2 == list ]]; then print -rl -- 'FixtureTests.Quick/quick()' 'FixtureTests.Slow/slow()'; exit 0; fi
+start=$EPOCHREALTIME
+heavy=1; [[ " $* " == *' --skip ^FixtureTests\.Slow/slow\(\)(/|$) '* ]] && heavy=0
+[[ $source_text != *'let limit = 9'* ]] || { print "error: cannot convert value"; exit 1; }
+print "◇ Test run started."
+if [[ $source_text == *'let limit = 8'* ]]; then
+  # A test process that hangs, with the copy's path in its arguments.
+  zsh -c 'sleep 60; :' $path_of/hang &
+  wait
+fi
+[[ $source_text != *'let a = 2'* || -z ${FAKE_PAUSE:-} ]] || sleep $FAKE_PAUSE
+print -r -- "$start $EPOCHREALTIME heavy=$heavy $path_of" >> $FAKE_LOG
+if [[ $source_text == *'a\\c'* ]]; then print "error: Exited with unexpected signal code 5"; exit 1; fi
+if [[ $source_text == *'let a = '[^1]* || ( $heavy == 1 && $source_text == *'limit2 = 3'* ) ]]; then
+  print '✘ Test quick() failed after 0.001 seconds with 1 issue.'
+  print '✘ Test run with 2 tests in 2 suites failed after 0.001 seconds with 1 issue.'
+  exit 1
+fi
+print '✔ Test run with 2 tests in 2 suites passed after 0.001 seconds.'
+EOF
+chmod +x $dir/bin/swift
+out=$dir/out
+checking() { # data-directory argument...: a run with the stand-in; its text in $dir/run.txt
+  : > $FAKE_LOG
+  PATH=$dir/bin:$PATH DAU_OUTPUT=agent DAU_MUTANTS_ROOT=$dir/root $check --out $out --input "$@" > $dir/run.txt 2>&1
+}
+verdicts() { sort $out/results.tsv | awk -F'\t' '{ printf "%s=%s/%s ", $1, $2, $5 }'; }
+fact() { grep "^$1: " $dir/run.txt; }
+left_running() { pgrep -f -- "$out/w[0-9]+/Packages/" | wc -l | tr -d ' '; }
+heavy_test="Fixture${tab}FixtureTests.Slow/slow()"
+killed_row="$(row plain 'let a = 1' 'let a = 2')"
+crash_row="$(row trap 'a\\\\b' 'a\\\\c')"
+heavy_row="$(row only-slow 'limit2 = 2' 'limit2 = 3')"
+missed_row="$(row missed '\tlet tabbed = 3' '\tlet tabbed = 4')"
+source_before="$(cat $dir/root/$src/Thing.swift)"
+
+log_step "Chạy mutant"
+d=$(tsv caught $killed_row $crash_row $heavy_row); print -r -- $heavy_test > $d/heavy-tests.txt
+checking $d; expect_eq "mọi mutant bị bắt thoát 0" $? 0
+expect_eq "bị bắt, sập và chỉ test nặng bắt được" "$(verdicts)" "only-slow=killed/all plain=killed/fast trap=crashed/fast "
+expect_eq "tóm tắt nêu tên mutant làm sập" "$(fact crashed)" "crashed: 1 trap"
+expect_eq "tóm tắt nêu mutant phải chạy lần hai" "$(fact second_run)" "second_run: 1 only-slow"
+expect_eq "baseline và lần hai chạy mọi test, lần đầu bỏ test nặng" \
+  "$(grep -c heavy=1 $FAKE_LOG)/$(grep -c heavy=0 $FAKE_LOG)" "2/3"
+
+d=$(tsv missed $killed_row $missed_row); print -r -- $heavy_test > $d/heavy-tests.txt
+checking $d; expect_eq "có mutant sống sót thoát 1" $? 1
+expect_eq "chỉ lần chạy đủ test mới kết luận sống sót" "$(verdicts)" "missed=survived/all plain=killed/fast "
+
+d=$(tsv broken $killed_row "$(row broken 'let limit = 2' 'let limit = 9')")
+checking $d; expect_eq "mutant không biên dịch được thoát 1" $? 1
+expect_eq "không có heavy-tests.txt vẫn chạy; lỗi biên dịch tách riêng" "$(verdicts)" "broken=build_error/fast plain=killed/fast "
+
+d=$(tsv stale $killed_row); print -rl -- "# comment" "Fixture${tab}FixtureTests.Slow/renamed()" > $d/heavy-tests.txt
+checking $d; expect_eq "tên test nặng không còn thoát 2" $? 2
+expect_eq "nêu tên test không còn" "$(grep -c 'không có test «FixtureTests.Slow/renamed()»' $dir/run.txt)" 1
+expect_eq "không mutant nào chạy khi tên test nặng sai" "$(wc -l < $FAKE_LOG | tr -d ' ')" 1
+print -r -- "Nope${tab}X" > $d/heavy-tests.txt
+expect_status "gói lạ trong heavy-tests.txt thoát 2" 2 env DAU_OUTPUT=plain DAU_MUTANTS_ROOT=$dir/root $check --input $d --list
+
+log_step "Hai worker"
+d=$(tsv two "$(row one 'let a = 1' 'let a = 2')" "$(row two 'let a = 1' 'let a = 22')" "$(row three 'let a = 1' 'let a = 222')")
+export FAKE_PAUSE=1
+checking $d --workers 2; expect_eq "hai worker thoát 0" $? 0
+unset FAKE_PAUSE
+expect_eq "mỗi mutant một kết quả" "$(verdicts)" "one=killed/fast three=killed/fast two=killed/fast "
+expect_eq "mỗi worker dùng bản chép riêng" "$(sed 1d $FAKE_LOG | awk '{ print $4 }' | sort -u | wc -l | tr -d ' ')" 2
+expect_eq "hai mutant chạy cùng lúc" "$(sed 1d $FAKE_LOG | sort -n | awk 'NR > 1 && $1 < e { n = 1 } { e = $2 } END { print n + 0 }')" 1
+
+log_step "Quá hạn và dừng giữa chừng"
+d=$(tsv hang $killed_row "$(row hang 'let limit = 2' 'let limit = 8')")
+checking $d --timeout 1 --workers 2; expect_eq "quá hạn thoát 1" $? 1
+expect_eq "chỉ lần chạy một mình mới kết luận quá hạn" "$(verdicts)" "hang=timeout/all plain=killed/fast "
+expect_eq "quá hạn không để lại tiến trình" "$(left_running)" 0
+hanging() { grep -q 'limit = 8' $out/w*/$src/Thing.swift && pgrep -f -- "$out/w[0-9]+/Packages/Fixture/hang" >/dev/null; }
+for signal in TERM HUP; do
+  checking $d --workers 2 &
+  pid=$!
+  for try in {1..100}; do hanging && break; sleep 0.1; done
+  hanging; expect_eq "mutant treo đang chạy trước khi gửi $signal" $? 0
+  kill -$signal "$(<$out/run.pid)"
+  wait $pid
+  expect_eq "dừng bằng $signal không để lại tiến trình" "$(left_running)" 0
+  expect_eq "dừng bằng $signal trả nguồn trong bản chép" "$(sort -u $out/w*/$src/Thing.swift)" "$(print -r -- $source_before | sort -u)"
+done
+d=$(tsv again $killed_row)
+checking $d; expect_eq "chạy lại sau khi bị dừng" $? 0
+
+log_step "Baseline đỏ"
+sed -i '' 's/let a = 1/let a = 7/' $dir/root/$src/Thing.swift
+d=$(tsv red "$(row red 'let a = 7' 'let a = 8')")
+checking $d; expect_eq "baseline đỏ thoát 2" $? 2
+expect_eq "Packages/ thật không đổi" "$(cat $dir/root/$src/Thing.swift)" "${source_before/let a = 1/let a = 7}"
 
 test_done
