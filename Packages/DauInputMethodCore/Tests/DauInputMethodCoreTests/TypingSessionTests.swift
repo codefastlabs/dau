@@ -317,6 +317,32 @@ struct TypingSessionResetTests {
         }
     }
 
+    @Test("⌘ goes down after a Return the app ran itself: the word before it is restored, once")
+    func commandDownAfterUnseenReturn() {
+        let host = FakeSessionHost()
+        let doc = host.current!
+        host.type("Sunrise")
+        #expect(host.session.commandDown(client: doc) == nil)
+        #expect(host.session.isComposing)
+        doc.document.defaultAction(.endWord)
+        #expect(host.session.commandDown(client: doc) == .unseenWordEnd)
+        #expect(doc.text == "Sunrise\n")
+        #expect(!host.session.isComposing)
+        #expect(host.session.commandDown(client: doc) == nil)
+        #expect(host.session.unseenShortcut(time: 1, client: doc) == .shortcutKept)
+    }
+
+    @Test("⌘ goes down once per press, whatever other modifiers do meanwhile")
+    func commandGoesDown() {
+        var shortcut = UnseenShortcut()
+        #expect(!shortcut.commandGoesDown(.shift))
+        #expect(shortcut.commandGoesDown(.command))
+        _ = shortcut.modifiersChanged(.command)
+        #expect(!shortcut.commandGoesDown([.command, .shift]))
+        _ = shortcut.modifiersChanged([])
+        #expect(shortcut.commandGoesDown(.command))
+    }
+
     @Test("a keyboard change before deactivateServer has no copy after it")
     func deactivateForgetsKeyboardChanges() {
         for deactivates in [false, true] {

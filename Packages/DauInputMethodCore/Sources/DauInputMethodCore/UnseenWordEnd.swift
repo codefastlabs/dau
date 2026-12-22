@@ -2,10 +2,10 @@ import DauEngine
 import Foundation
 
 /// D4 "Ranh giới từ không tới bộ gõ": an app that runs Return or Tab itself (Zed sends keys
-/// that carry a control character to its keymap first) puts whitespace between two keys the
-/// input method typed at the caret, so the engine holds one word across it. A text read
-/// Dấu already makes shows it; the word before the whitespace then ends as at a word end,
-/// and the key goes on the letters after it, in one replacement (N3).
+/// that carry a control character to its keymap first) puts whitespace between two keys typed
+/// at the caret, so the engine holds one word across it. A read made for a key, or by
+/// `InPlaceComposer.endWordBeforeUnseenEnd`, shows it: the word before the whitespace ends as
+/// at a word end and the key goes on the letters after it, in one replacement (N3).
 struct UnseenWordEnd {
     /// A key of the current word typed at the caret without a range, with the engine as it
     /// was before the key: where the word may be split.
@@ -27,6 +27,8 @@ struct UnseenWordEnd {
     /// The engine of the word after the boundary before the key.
     var engineBeforeKey: VietEngine
 
+    var changesText: Bool { range.length > 0 || !text.isEmpty }
+
     /// Keys at the caret kept: a split leaves at most a read's worth of units after it.
     static let keyLimit = InPlaceComposer.readLength
 
@@ -34,9 +36,10 @@ struct UnseenWordEnd {
     /// is exactly: the word `word` held up to some key typed at the caret, units of
     /// whitespace the input method never typed (`caret` minus the followed caret), then the
     /// units of every key after that one, all typed since the app's last answer
-    /// (`typedSinceAnswer`). `word`: the engine before `key`.
+    /// (`typedSinceAnswer`). `word`: the engine before `key`; `key`: nil at a key that
+    /// types nothing, where a split may change no text (`changesText`).
     static func find(
-        read: [UInt16], caret: Int, followed: Int, word: VietEngine, key: Unicode.Scalar,
+        read: [UInt16], caret: Int, followed: Int, word: VietEngine, key: Unicode.Scalar?,
         keysAtCaret: [KeyAtCaret], typedSinceAnswer: [UInt16]
     ) -> UnseenWordEnd? {
         let unseen = caret - followed
@@ -74,7 +77,7 @@ struct UnseenWordEnd {
 
     private static func split(
         span: [UInt16], held: VietEngine, heldUnits: [UInt16], gap: [UInt16],
-        keysAfter: [KeyAtCaret], key: Unicode.Scalar, caret: Int
+        keysAfter: [KeyAtCaret], key: Unicode.Scalar?, caret: Int
     ) -> UnseenWordEnd? {
         var ending = held
         guard let heldEnd = applied(ending.endWord(), to: heldUnits, key: nil) else { return nil }
@@ -84,7 +87,7 @@ struct UnseenWordEnd {
         for keyAfter in keysAfter { _ = next.handle(keyAfter.key) }
         guard keysAfter.isEmpty || next.lastShown != nil else { return nil }
         let engineBeforeKey = next
-        let action = next.handle(key)
+        let action = key.map { next.handle($0) } ?? .passThrough
         guard let afterEnd = applied(action, to: units(engineBeforeKey.shown), key: key) else {
             return nil
         }

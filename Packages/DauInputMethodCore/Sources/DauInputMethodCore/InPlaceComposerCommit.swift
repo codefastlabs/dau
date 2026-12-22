@@ -71,7 +71,7 @@ extension InPlaceComposer {
     }
 
     /// A word end would replace letters of the engine's word (D4).
-    private func wordChangesAtEnd(_ engine: VietEngine) -> Bool {
+    func wordChangesAtEnd(_ engine: VietEngine) -> Bool {
         guard engine.isComposing, engine.lastShown != nil else { return false }
         var ending = engine
         if case .replace(let deleteCount, _) = ending.endWord() { return deleteCount > 0 }

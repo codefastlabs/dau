@@ -104,6 +104,7 @@ final class DauInputController: IMKInputController {
 
         // D18: IMK may pass nil or odd events (seen from the Emoji palette).
         guard let event else { return false }
+        var commandDown = false
         switch event.type {
         case .keyDown:
             unseenShortcut.noteEvent(modifiers: event.modifierFlags)
@@ -112,12 +113,13 @@ final class DauInputController: IMKInputController {
             // text the app holds (D13), with no caret to check. The modifier change always
             // goes to the app. A copy the client sends again is not a key of the typist.
             let change = change ?? .keyboard
+            commandDown = change == .keyboard && unseenShortcut.commandGoesDown(event.modifierFlags)
             let unseen = change == .keyboard && unseenShortcut.modifiersChanged(event.modifierFlags)
             #if DEBUG
                 captureModifiers(event, change: change, unseen: unseen)
             #endif
             if change == .copyAfterShortcut { session.typeHeldKeys(sender: sender) }
-            guard unseen, !session.underline else { return false }
+            guard unseen || commandDown, !session.underline else { return false }
         case .leftMouseDown, .rightMouseDown, .otherMouseDown:
             unseenShortcut.noteEvent(modifiers: event.modifierFlags)
             let committed = session.mouseDown(at: event.timestamp, sender: sender)
@@ -138,7 +140,12 @@ final class DauInputController: IMKInputController {
 
         let timed = TimedClient(client)
         if event.type == .flagsChanged {
-            let kind = session.unseenShortcut(time: event.timestamp, client: timed)
+            // ⌘ alone leaves the word; only a word end the app ran itself is ended (D4).
+            let kind =
+                commandDown
+                ? session.commandDown(client: timed)
+                : session.unseenShortcut(time: event.timestamp, client: timed)
+            guard let kind else { return false }
             keySeq = record(
                 KeyResult(kind: kind), calls: timed.calls, start: start,
                 eventTime: event.timestamp)

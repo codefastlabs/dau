@@ -82,6 +82,160 @@ struct UnseenWordEndTests {
         #expect(s.overCalls == 0)
     }
 
+    /// Types `before`, lets the app put `unseen` at the caret, types `after`, then lets `end`
+    /// end the word; the client calls of `end` alone.
+    static func ended(
+        _ before: String, unseen: String = "\n", _ after: String = "",
+        by end: (inout InPlaceSession) -> Void
+    ) -> (session: InPlaceSession, calls: [FakeDocument.Call]) {
+        var s = session(before, unseen: unseen, after)
+        let count = s.doc.calls.count
+        end(&s)
+        return (s, Array(s.doc.calls[count...]))
+    }
+
+    @Test(
+        "an arrow, a shortcut or ⌘ going down right after the Return: the word before it is restored",
+        arguments: [
+            ("Quans Sunrise", "\n", "", "Quán Sunrise\n"),
+            ("windows", "\n\n", "", "windows\n\n"),
+            ("Sunrise", "    ", "", "Sunrise    "),
+            // "b" goes in unchanged on "Sủnise", with no read.
+            ("Sunrise", "\n", "b", "Sunrise\nb"),
+        ])
+    func keyThatEndsNothingAfterUnseenReturn(
+        _ before: String, _ unseen: String, _ after: String, _ expected: String
+    ) {
+        let ends: [(inout InPlaceSession) -> Void] = [
+            { $0.key(.step(-1)) }, { $0.key(.move) }, { $0.key(.ignore) },
+            { s in _ = s.composer.commandDown(engine: &s.engine, client: s.doc) },
+        ]
+        for (index, end) in ends.enumerated() {
+            let (s, calls) = Self.ended(before, unseen: unseen, after, by: end)
+            #expect(s.doc.text == expected)
+            #expect(s.doc.cursor == expected.utf16.count)
+            // ⌘ going down ends no word but the one before the Return.
+            #expect(s.engine.isComposing == (index == 3 && !after.isEmpty))
+            #expect(s.overCalls == 0)
+            #expect(calls.filter { if case .read = $0 { true } else { false } }.count == 1)
+            #expect(calls.filter { if case .insert = $0 { true } else { false } }.count == 1)
+        }
+    }
+
+    @Test("the arrow still goes to the app, and the next key types where it left the caret")
+    func arrowGoesOn() {
+        var (s, _) = Self.ended("Sunrise", by: { $0.key(.step(-1)) })
+        #expect(s.consumed.last == false)
+        s.doc.cursor -= 1
+        s.type(" vaf ")
+        #expect(s.doc.text == "Sunrise và \n")
+        #expect(s.overCalls == 0)
+    }
+
+    @Test(
+        "no unseen word end: an arrow or shortcut keeps the word as shown (D4), and ⌘ alone goes on"
+    )
+    func noUnseenEndKeepsWord() {
+        for route in [KeyRoute.step(-1), .move, .ignore] {
+            let (s, calls) = Self.ended("Sunrise", unseen: "", by: { $0.key(route) })
+            #expect(s.doc.text == "Sủnise")
+            #expect(calls == [.selectedRange])
+        }
+        let (s, _) = Self.ended(
+            "Sunrise", unseen: "",
+            by: { s in _ = s.composer.commandDown(engine: &s.engine, client: s.doc) })
+        #expect(s.doc.text == "Sủnise")
+        #expect(s.engine.isComposing)
+    }
+
+    @Test("a word its end would not change asks nothing", arguments: ["Vieetj", "car"])
+    func unchangedWordAsksNothing(_ keys: String) {
+        for route in [KeyRoute.step(-1), .move, .ignore] {
+            let (_, calls) = Self.ended(keys, by: { $0.key(route) })
+            #expect(calls.isEmpty)
+        }
+    }
+
+    @Test("⌘ pressed alone in the word after the Return: that word goes on with its keys")
+    func commandAloneInNextWord() {
+        for tapped in [false, true] {
+            var s = Self.session("Sunrise", "w")
+            if tapped {
+                let ended = s.composer.commandDown(engine: &s.engine, client: s.doc)
+                #expect(ended?.kind == .unseenWordEnd)
+                #expect(s.doc.text == "Sunrise\nư")
+                s.commandUp()
+                #expect(s.kinds.last == .shortcutKept)
+            }
+            s.type("indows ")
+            #expect(s.doc.text == "Sunrise\nwindows ")
+            #expect(s.overCalls == 0)
+        }
+    }
+
+    @Test(
+        "⌘ alone after a Return whose word stays as shown: the next word goes on, D20 on or off",
+        arguments: [("Quans", "d", "di ", "Quán\nđi "), ("Vieetj", "v", "ieetj ", "Việt\nviệt ")])
+    func commandAloneAfterUnchangedWord(
+        _ before: String, _ start: String, _ rest: String, _ expected: String
+    ) {
+        for addMarks in [true, false] {
+            var s = InPlaceSession()
+            s.interval = 0.08
+            s.composer.addMarksEnabled = addMarks
+            s.type(before)
+            s.doc.defaultAction(.endWord)
+            s.type(start)
+            let calls = s.doc.calls.count
+            #expect(s.composer.commandDown(engine: &s.engine, client: s.doc) == nil)
+            #expect(s.doc.calls.count == calls + 2)  // one ask, one read, nothing sent
+            s.commandUp()
+            s.type(rest)
+            #expect(s.doc.text == expected)
+            #expect(s.overCalls == 0)
+        }
+    }
+
+    @Test("a second ⌘ key while ⌘ is held does not take pasted whitespace for a word end")
+    func secondCommandKeyAfterPaste() {
+        for route in [KeyRoute.move, .ignore] {
+            var s = InPlaceSession()
+            s.interval = 0.08
+            s.type("Sunrise")
+            _ = s.composer.commandDown(engine: &s.engine, client: s.doc)
+            s.doc.endWordText = " "
+            s.doc.defaultAction(.endWord)
+            let calls = s.doc.calls.count
+            s.key(route)
+            #expect(s.doc.text == "Sủnise ")
+            #expect(s.doc.calls.count == calls)
+        }
+    }
+
+    @Test("whitespace a ⌘ shortcut put in (⌘V) is not a word end: the word stays as shown")
+    func pastedWhitespace() {
+        for pasted in [" ", "\n"] {
+            var s = InPlaceSession()
+            s.interval = 0.08
+            s.type("Sunrise")
+            #expect(s.composer.commandDown(engine: &s.engine, client: s.doc) == nil)
+            s.doc.endWordText = pasted
+            s.doc.defaultAction(.endWord)
+            s.commandUp()
+            #expect(s.doc.text == "Sủnise" + pasted)
+            #expect(s.kinds.last == .reset)
+            #expect(!s.engine.isComposing)
+            #expect(s.overCalls == 0)
+        }
+    }
+
+    @Test("text other than whitespace after the word is left alone at an arrow")
+    func arrowAfterOtherText() {
+        let (s, calls) = Self.ended("Sunrise", unseen: "-", by: { $0.key(.step(-1)) })
+        #expect(s.doc.text == "Sủnise-")
+        #expect(!calls.contains { if case .insert = $0 { true } else { false } })
+    }
+
     // MARK: Guards against a false split
 
     @Test("punctuation the app inserted is not a word end Dấu missed")

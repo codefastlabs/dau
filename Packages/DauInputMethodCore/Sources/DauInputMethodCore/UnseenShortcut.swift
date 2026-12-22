@@ -22,6 +22,11 @@ public struct UnseenShortcut: Equatable {
         return !commandEventSeen
     }
 
+    /// ⌘ goes down with this change to `flags`; ask before `modifiersChanged`.
+    public func commandGoesDown(_ flags: NSEvent.ModifierFlags) -> Bool {
+        flags.contains(.command) && !commandDown
+    }
+
     /// A key or a click with `modifiers` reached the input method, which handles it itself.
     public mutating func noteEvent(modifiers: NSEvent.ModifierFlags) {
         if modifiers.contains(.command) { commandEventSeen = true }

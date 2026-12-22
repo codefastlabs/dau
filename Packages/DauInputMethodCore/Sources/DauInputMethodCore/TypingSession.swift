@@ -140,6 +140,11 @@ public final class TypingSession<Host: TypingSessionHost> {
         return false
     }
 
+    /// ⌘ went down (`InPlaceComposer.commandDown`); in-place mode only. nil: nothing sent.
+    public func commandDown(client: Host.Client) -> PerfLog.Kind? {
+        inPlace.commandDown(engine: &engine, client: client)?.kind
+    }
+
     /// ⌘ went up with no key seen (`InPlaceComposer.unseenShortcut`); in-place mode only.
     public func unseenShortcut(time: TimeInterval, client: Host.Client) -> PerfLog.Kind {
         inPlace.unseenShortcut(time: time, engine: &engine, client: client).kind

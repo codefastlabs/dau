@@ -15,6 +15,7 @@ extension InPlaceComposer {
         client: some InPlaceClient
     ) -> Outcome {
         if commitPending { reset(engine: &engine) }
+        lookedAtCommandDown = false
         let answer = Self.selectedRange(of: client)
         let followed = tracker.predictedCaret ?? tracker.followed.caret
         if answer.location != NSNotFound, answer.length == 0,
@@ -22,7 +23,31 @@ extension InPlaceComposer {
         {
             return Outcome(kind: .shortcutKept)
         }
+        // Whitespace after the word is the shortcut's own (⌘V): `commandDown` looked before it.
+        engine.reset()
         return handle(.ignore, time: time, engine: &engine, client: client)
+    }
+
+    /// ⌘ went down: the app may run a shortcut whose key never reaches the input method (Zed's
+    /// ⌘S), so a word end the input method never saw is looked for now
+    /// (`endWordBeforeUnseenEnd`). The word being typed goes on, as ⌘ alone ends nothing: the
+    /// letters after that word end, or with no such end (nil) the word as it was.
+    public mutating func commandDown(engine: inout VietEngine, client: some InPlaceClient)
+        -> Outcome?
+    {
+        guard !commitPending else { return nil }
+        keyWordAfterUnseenEnd = nil
+        lookedAtCommandDown = false
+        let ended = endWordBeforeUnseenEnd(engine: engine, client: client)
+        lookedAtCommandDown = true
+        guard let after = keyWordAfterUnseenEnd else { return nil }
+        guard after.engine.isComposing else {
+            reset(engine: &engine)
+            return ended
+        }
+        keysAtCaret = []
+        continueAfterUnseenEnd(after, engine: &engine)
+        return ended
     }
 
     /// Types the characters held after a ⌘ shortcut the app had not run yet (`ModifierCopies`) in
@@ -139,7 +164,12 @@ extension InPlaceComposer {
         keyProbe = nil
         keyTypedSinceAnswer = typedSinceAnswer
         keyKeysAtCaret = keysAtCaret
-        keysAtCaret = []
+        switch route {
+        case .ignore, .move, .step: break  // `endWordBeforeUnseenEnd` reads it, `reset` clears it
+        default:
+            keysAtCaret = []
+            lookedAtCommandDown = false
+        }
         keyWordAfterUnseenEnd = nil
         lockedCheckSelection = nil
         tracker.lateness.keyInBurst = !settled
@@ -170,17 +200,19 @@ extension InPlaceComposer {
 
         switch route {
         case .ignore:
-            // D4: shortcuts, Esc only reset; nothing is restored.
+            // D4: shortcuts, Esc only reset; nothing is restored but a word that ended before.
+            let ended = endWordBeforeUnseenEnd(engine: engine, client: client)
             reset(engine: &engine)
             shortcutSinceAnswer = true
-            return Outcome(kind: .reset)
+            return ended ?? Outcome(kind: .reset)
         case .move, .step:
             // D4, as `ignore`. The app may apply the key, and those before it in the run,
             // after this composer's next call.
+            let ended = endWordBeforeUnseenEnd(engine: engine, client: client)
             let caret = tracker.followed.caret
             reset(engine: &engine)
             moveNotApplied = KeyNotApplied.run(keyMoveRun, then: route, caret: caret)
-            return Outcome(kind: .reset)
+            return ended ?? Outcome(kind: .reset)
         case .backspace:
             if !engine.isComposing, var remembered = lastRestoredDouble {
                 remembered.backspace()

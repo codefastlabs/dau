@@ -125,24 +125,71 @@ extension InPlaceComposer {
             kind: .unseenWordEnd, attempt: attempt, client: client)
     }
 
+    /// A key that ends the word without a restore (D4) is about to go to the app: a word end the
+    /// input method never saw may stand before the caret, with no read since (`UnseenWordEnd`).
+    /// Asks only when the word would change at its end: one `selectedRange`, then at most one
+    /// read and one `insertText` (N3). `keyWordAfterUnseenEnd` is the word after it, set also when
+    /// the end changed no text. nil: nothing sent.
+    mutating func endWordBeforeUnseenEnd(engine: VietEngine, client: some InPlaceClient)
+        -> Outcome?
+    {
+        guard !lookedAtCommandDown, wordChangesAtEnd(engine), !readUnavailable,
+            tracker.coordinates == .document,
+            field.classification != .selectsThenTypes, let followed = tracker.followed.caret
+        else { return nil }
+        let typed = typedSinceAnswer  // the ask clears it
+        let selection = currentAnswer(of: client)
+        guard selection.length == 0, selection.location != NSNotFound,
+            selection.location > followed,
+            let read = readBefore(selection.location, client: client),
+            let unseenEnd = UnseenWordEnd.find(
+                read: Array(read.utf16), caret: selection.location, followed: followed,
+                word: engine, key: nil, keysAtCaret: keysAtCaret,
+                typedSinceAnswer: typed),
+            ClientRange.isUsable(position: selection.location)
+        else { return nil }
+        tracker.anchor(at: selection.location)
+        keyWordAfterUnseenEnd = unseenEnd
+        guard unseenEnd.changesText else {
+            tracker.endWord()
+            return nil
+        }
+        var outcome = replaceAtFollowed(
+            selection.location, deleteCount: unseenEnd.range.length, text: unseenEnd.text,
+            kind: .unseenWordEnd,
+            attempt: Attempt(
+                deleteCount: unseenEnd.range.length, selection: selection,
+                predictedCaret: nil, followedCaret: selection.location,
+                insertedLength: unseenEnd.text.utf16.count),
+            client: client)
+        outcome.consumed = false
+        return outcome
+    }
+
     /// The engine goes on with the word after an unseen word end, the key applied; the word
     /// state that belonged to the word before it is dropped.
     mutating func beginWordAfterUnseenEnd(
         _ unseenEnd: UnseenWordEnd, key: Unicode.Scalar, result: Outcome,
         engine: inout VietEngine
     ) {
-        engine = unseenEnd.engine
-        checkedLockedWord = false
-        passThroughWord = nil
-        restoredDouble = nil
-        restoredWord = nil
-        produced = nil
+        continueAfterUnseenEnd(unseenEnd, engine: &engine)
         if !engine.isComposing {
             let wordBefore = unseenEnd.engineBeforeKey.shown
             noteWordEnded(
                 by: key, action: unseenEnd.action, result: result, word: wordBefore,
                 tracked: !wordBefore.isEmpty, engineBefore: unseenEnd.engineBeforeKey)
         }
+    }
+
+    /// The engine takes the word after an unseen word end; what belonged to the word before it
+    /// is dropped.
+    mutating func continueAfterUnseenEnd(_ unseenEnd: UnseenWordEnd, engine: inout VietEngine) {
+        engine = unseenEnd.engine
+        checkedLockedWord = false
+        passThroughWord = nil
+        restoredDouble = nil
+        restoredWord = nil
+        produced = nil
     }
 
     // MARK: - D11 "Từ đã hết hợp lệ"

@@ -69,6 +69,9 @@ public struct InPlaceComposer {
     var keyKeysAtCaret: [UnseenWordEnd.KeyAtCaret] = []
     /// The word after an unseen word end that this key's replacement began (`UnseenWordEnd`).
     var keyWordAfterUnseenEnd: UnseenWordEnd?
+    /// `commandDown` looked for an unseen word end and ⌘ is still down: whitespace found after
+    /// that is a shortcut's own (⌘V).
+    var lookedAtCommandDown = false
     /// The answer of this key's D11 locked-word check, reused by its replacement (N3).
     var lockedCheckSelection: NSRange?
     /// Set for the current key's first `selectedRange` (`askSelection`): a key the app may
@@ -150,6 +153,8 @@ public struct InPlaceComposer {
         engine.reset()
         tracker.invalidate()
         typedSinceAnswer = []
+        keysAtCaret = []
+        lookedAtCommandDown = false
         before = .unknown
         checkedLockedWord = false
         produced = nil
