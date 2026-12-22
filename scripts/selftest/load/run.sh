@@ -205,7 +205,7 @@ if defaults read -g "$FORCE_KEY" >/dev/null 2>&1; then
 fi
 
 INPUT_SOURCE="$(dau_swift_tool input-source "$ROOT/scripts/lib/InputSource.swift")" || exit 2
-CLIPBOARD="$(dau_swift_tool clipboard "$ROOT/scripts/selftest/typing/Clipboard.swift")" || exit 2
+CLIPBOARD="$(dau_swift_tool clipboard "$ROOT/scripts/lib/Clipboard.swift")" || exit 2
 
 OUT="$ROOT/build/load/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$OUT"

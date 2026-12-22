@@ -62,9 +62,9 @@ done
 (( ${#KEYS_LINES} )) || arg_missing "Thiếu --keys LINE (ít nhất một dòng)"
 if (( DRY_RUN )); then plan; log_done "kế hoạch, không chạy gì"; exit 0; fi
 
-CLIP="$(dau_swift_tool clipboard $ROOT/scripts/selftest/typing/Clipboard.swift)" || exit 2
+CLIP="$(dau_swift_tool clipboard $ROOT/scripts/lib/Clipboard.swift)" || exit 2
 SRC="$(dau_swift_tool input-source $ROOT/scripts/lib/InputSource.swift)" || exit 2
-KS="$(dau_swift_tool key-sender $ROOT/scripts/selftest/typing/KeySender.swift)" || exit 2
+KS="$(dau_swift_tool key-sender $ROOT/scripts/lib/KeySender.swift)" || exit 2
 
 OUT=$ROOT/build/terminal-underline/real-shell-$(date +%Y%m%d-%H%M%S).txt; mkdir -p ${OUT:h}
 ORIGINAL_SOURCE="$($SRC current)" || exit 2

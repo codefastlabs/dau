@@ -54,7 +54,7 @@ fi
 US=com.apple.keylayout.US
 DAU=com.codefastlabs.dau.inputmethod.Dau.vi
 INPUT_SOURCE="$(dau_swift_tool input-source "$ROOT/scripts/lib/InputSource.swift")" || exit 2
-KEY_SENDER="$(dau_swift_tool key-sender "$ROOT/scripts/selftest/typing/KeySender.swift")" || exit 2
+KEY_SENDER="$(dau_swift_tool key-sender "$ROOT/scripts/lib/KeySender.swift")" || exit 2
 OUT="$ROOT/build/input-source-memory/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$OUT"
 

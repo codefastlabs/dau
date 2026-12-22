@@ -488,9 +488,9 @@ fi
 
 # --- helpers -------------------------------------------------------------------------
 INPUT_SOURCE="$(dau_swift_tool input-source "$ROOT/scripts/lib/InputSource.swift")" || exit 2
-CLIPBOARD="$(dau_swift_tool clipboard "$HERE/Clipboard.swift")" || exit 2
+CLIPBOARD="$(dau_swift_tool clipboard "$ROOT/scripts/lib/Clipboard.swift")" || exit 2
 POINTER="$(dau_swift_tool pointer "$HERE/Pointer.swift")" || exit 2
-KEY_SENDER="$(dau_swift_tool key-sender "$HERE/KeySender.swift")" || exit 2
+KEY_SENDER="$(dau_swift_tool key-sender "$ROOT/scripts/lib/KeySender.swift")" || exit 2
 UPTIME_NS="$(dau_swift_tool uptime-ns "$HERE/UptimeNs.swift")" || exit 2
 CELL_LOG="$(dau_swift_tool cell-log "$HERE/CellLog.swift")" || exit 2
 SYSTEM_CORRECTION="$(dau_swift_tool system-correction "$HERE/SystemCorrection.swift")" || exit 2

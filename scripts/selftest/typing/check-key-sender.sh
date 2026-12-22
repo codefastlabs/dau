@@ -41,7 +41,7 @@ if (( ! YES )); then
 fi
 
 HERE=$ROOT/scripts/selftest/typing
-SENDER=$(dau_swift_tool key-sender $HERE/KeySender.swift) || exit 2
+SENDER=$(dau_swift_tool key-sender $ROOT/scripts/lib/KeySender.swift) || exit 2
 RECORDER=$(dau_swift_tool key-event-recorder $HERE/KeyEventRecorder.swift) || exit 2
 OUT=$ROOT/build/key-sender-check
 mkdir -p $OUT

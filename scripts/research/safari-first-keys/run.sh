@@ -63,7 +63,7 @@ if (( DRY_RUN || ! YES )); then
   arg_missing "Chưa xác nhận: thêm --yes (hoặc --dry-run để chỉ xem kế hoạch)"
 fi
 
-KEY_SENDER="$(dau_swift_tool key-sender "$ROOT/scripts/selftest/typing/KeySender.swift")" || exit 2
+KEY_SENDER="$(dau_swift_tool key-sender "$ROOT/scripts/lib/KeySender.swift")" || exit 2
 INPUT_SOURCE="$(dau_swift_tool input-source "$ROOT/scripts/lib/InputSource.swift")" || exit 2
 PAGE="$HERE/event-log-page.html"
 OUT="$ROOT/build/safari-first-keys/$(date +%Y%m%d-%H%M%S)"
