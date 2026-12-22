@@ -1,14 +1,15 @@
 #!/bin/zsh
 # What is missing on this Mac to build, test and run Dấu, with the fix for each item.
-# Side effects: builds
+# Side effects: builds, network
 #
 # Usage: scripts/dev/doctor.sh [--tests]
 #   --tests     also run the DauEngine test suite (otherwise only checks the package resolves)
 #   -h, --help  print this text
 #
 # Read-only on the system: installs nothing, writes no defaults, enables no input source,
-# uses no network, opens no window. The only writes are build artifacts under build/ (the
-# input-source helper, in build/tools/ through scripts/lib/swift-tool.sh) and .build/
+# opens no window. It reads one public page, GitHub's list of the Xcodes on its runner image, and only
+# when this Mac's Xcode is newer than .xcode-version. The only writes are build artifacts under
+# build/ (the input-source helper, in build/tools/ through scripts/lib/swift-tool.sh) and .build/
 # of the Swift package. Marks: ✓ fine, ! worth a look (does not block), ✗ blocks building
 # or testing. Exit status: 0 nothing blocks building and testing; 1 something does; 2 a bad call.
 # The "Nghiên cứu" area counts the input-method clones in /tmp/ext-ime, the folder
@@ -22,6 +23,7 @@ root=${0:A:h:h:h}
 source "${0:A:h:h}/lib/log.sh"
 source "${0:A:h:h}/lib/bundle-config.sh"
 source "${0:A:h:h}/lib/args.sh"
+source "${0:A:h:h}/lib/xcode-pin.sh"
 
 run_tests=0
 while (( $# )); do
@@ -109,13 +111,31 @@ if [[ -n $selected && -x $selected/usr/bin/xcodebuild ]]; then
   xv=${xv% }
   xs="${xv% Build version *} (${xv##* })"   # "Xcode 27.2 (27B52)"
   [[ -n $xv ]] && have_xcode=1
-  if [[ -n $xv && $xv == "Xcode $want "* ]]; then
-    ok "$xs" "Xcode: $xv  ($selected)"
-  elif [[ -n $xv ]]; then
-    warn "$xs, dự án dùng Xcode $want" \
-      "Xcode: $xv  ($selected), khác bản $want mà dự án và CI dùng (.xcode-version)." \
-      "sudo xcode-select -s <Xcode $want.app>/Contents/Developer" \
-      "Build và test vẫn chạy, nhưng kết quả có thể khác CI. Nếu máy có sẵn Xcode $want thì chọn nó bằng: sudo xcode-select -s <Xcode $want.app>/Contents/Developer"
+  if [[ -n $xv ]]; then
+    xcode_version=${${xv#Xcode }%% *} xcode_build=${xv##* }
+    case $(xcode_against_pin $xcode_version $want) in
+      same) ok "$xs" "Xcode: $xv  ($selected)" ;;
+      older)
+        warn "$xs, dự án cần Xcode $want trở lên" \
+          "Xcode: $xv  ($selected), cũ hơn bản $want mà CI dùng (.xcode-version)." \
+          "Cài Xcode $want hoặc mới hơn" \
+          "Cài Xcode $want hoặc mới hơn. Nếu máy có sẵn thì chọn nó bằng: sudo xcode-select -s <Xcode.app>/Contents/Developer"
+        ;;
+      newer)
+        if ! runner_readme=$(xcode_runner_readme "$root/.github/workflows/test.yml"); then
+          ok "$xs, CI dùng $want (chưa tra được runner)" \
+            "Xcode: $xv  ($selected), mới hơn bản $want mà CI dùng. Chưa tra được runner của GitHub đã có bản này chưa."
+        elif print -r -- "$runner_readme" | xcode_on_runner $xcode_version $xcode_build; then
+          warn "$xs, CI còn ghim $want" \
+            "Xcode: $xv  ($selected), mới hơn bản $want mà CI dùng, và runner của GitHub đã có bản này." \
+            "echo $xcode_version > .xcode-version" \
+            "Nâng bản ghim trong một commit riêng: echo $xcode_version > .xcode-version"
+        else
+          ok "$xs, CI dùng $want (runner chưa có bản mới)" \
+            "Xcode: $xv  ($selected), mới hơn bản $want mà CI dùng. Runner của GitHub chưa có bản này nên giữ nguyên .xcode-version."
+        fi
+        ;;
+    esac
   else
     fail "xcodebuild không chạy" "Có Xcode ở $selected nhưng xcodebuild không chạy được." \
       "sudo xcodebuild -license accept" \
@@ -128,8 +148,8 @@ elif [[ -d /Applications/Xcode.app/Contents/Developer ]]; then
     "Chọn Xcode (cần mật khẩu quản trị): sudo xcode-select -s /Applications/Xcode.app/Contents/Developer"
 else
   fail "chưa có Xcode" "Không tìm thấy Xcode (xcode-select -p: ${selected:-không có})." \
-    "Cài Xcode $want (.xcode-version), mở một lần" \
-    "Cài Xcode $want (bản ghi trong .xcode-version) rồi mở một lần để chấp nhận giấy phép."
+    "Cài Xcode $want (.xcode-version) hoặc mới hơn, mở một lần" \
+    "Cài Xcode $want (bản ghi trong .xcode-version) hoặc mới hơn rồi mở một lần để chấp nhận giấy phép."
 fi
 sv=$(swift --version 2>/dev/null | head -1)
 if [[ -n $sv ]]; then

@@ -10,7 +10,8 @@ Cảm ơn bạn muốn góp sức cho Dấu. Dấu là phần mềm tự do theo
 
 ## Chuẩn bị máy
 
-- Bạn cần Xcode đúng bản ghi trong [`.xcode-version`](.xcode-version) và XcodeGen (`brew install xcodegen`). Chỉ có Command Line Tools thì không đủ, vì `swift test` hỏng khi build sạch do thiếu plugin `TestingMacros`.
+- Bạn cần XcodeGen (`brew install xcodegen`) và Xcode bản ghi trong [`.xcode-version`](.xcode-version) hoặc mới hơn. Chỉ có Command Line Tools thì không đủ, vì `swift test` hỏng khi build sạch do thiếu plugin `TestingMacros`.
+- `.xcode-version` là bản Xcode mà CI và bản phát hành dùng. Mã phải build được trên bản đó, kể cả khi máy bạn chạy bản mới hơn. Bản ghim chỉ tăng khi image runner của GitHub đã có đúng bản build đó, trong một commit riêng. `scripts/dev/doctor.sh` tra image và báo khi tăng được.
 - Mọi lệnh và script dùng bản Xcode mà `xcode-select` chọn. Nếu `xcode-select -p` trỏ tới Command Line Tools, bạn chọn Xcode một lần bằng `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`.
 - Bạn nên chạy `scripts/dev/doctor.sh` trước tiên. Script liệt kê những gì máy còn thiếu kèm lệnh sửa và không đổi gì trên hệ thống.
 - Bạn bật các hook của repo một lần bằng `git config core.hooksPath .githooks`. Hook `commit-msg` kiểm commit message, còn hook `pre-push` build trang trước mỗi lần đẩy có commit chạm `site/`.

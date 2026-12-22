@@ -55,7 +55,8 @@ jobs:
           # The build number comes from the commit count of HEAD: needs the whole history.
           fetch-depth: 0
 
-      # The Xcode named in .xcode-version, not the image default: the one the project is developed with.
+      # The Xcode named in .xcode-version, not the image default. A development Mac may run a newer one
+      # (CONTRIBUTING.md, "Chuẩn bị máy").
       - name: Select Xcode
         run: |
           v=$(<.xcode-version)
