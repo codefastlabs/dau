@@ -43,6 +43,9 @@ public struct InPlaceComposer {
     /// The read `replace` made at the app's answer this key, reused by the D11 re-sync so a
     /// key reads at most once (N3). `text` is nil when the client gave none.
     var lateRead: (location: Int, text: String?)?
+    /// The same read with the units the input method did not see before it, for the search of an
+    /// unseen word end.
+    var wordEndRead: (location: Int, text: String)?
     /// This key's D20 read proved the app late (`answerForRead`): its selection is the
     /// followed caret, not the app's answer, and no answer on time (`replace`).
     var readProvedLate = false

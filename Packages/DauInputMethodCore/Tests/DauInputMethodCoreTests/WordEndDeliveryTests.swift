@@ -167,6 +167,94 @@ struct WordEndDeliveryTests {
         }
     }
 
+    /// Types `keys` twice, `↵` a Return the input method sees and one it does not; both texts.
+    /// `⇥`: the same Return with `indent` spaces put in after the newline.
+    private static func seenAndWithheld(
+        _ keys: String, setup: Setup, delivery: WordEndDelivery = .unknown, indent: Int = 0
+    ) -> (seen: String, withheld: String, overCalls: Int) {
+        var texts: [String] = []
+        var over = 0
+        for seen in [true, false] {
+            var s = InPlaceSession()
+            s.composer.addMarksEnabled = setup.addMarks
+            s.composer.wordEndDelivery = delivery
+            s.interval = setup.interval
+            for key in keys {
+                guard key == "↵" || key == "⇥" else {
+                    s.type(String(key))
+                    continue
+                }
+                s.doc.endWordText = key == "⇥" ? "\n" + String(repeating: " ", count: indent) : "\n"
+                if seen { s.key(.endWord) } else { s.doc.defaultAction(.endWord) }
+                s.doc.endWordText = "\n"
+            }
+            over += s.overCalls
+            texts.append(s.doc.text)
+        }
+        return (texts[0], texts[1], over)
+    }
+
+    @Test(
+        "a Return given right after a withheld one: each ends its own word",
+        arguments: [0.02, 0.08], [true, false])
+    func givenAfterWithheld(interval: TimeInterval, addMarks: Bool) {
+        let setup = Setup(addMarks: addMarks, interval: interval)
+        for keys in ["tooi↵anh⏎", "vaf↵em⏎", "ddi↵nha⏎", "Sunrise↵anh⏎", "too↵windows⏎"] {
+            for delivery in [WordEndDelivery.unknown, .given] {
+                let r = Self.seenAndWithheld(keys, setup: setup, delivery: delivery)
+                #expect(r.withheld == r.seen, "\(keys) \(delivery)")
+                #expect(r.overCalls == 0, "\(keys) \(delivery)")
+            }
+        }
+    }
+
+    @Test(
+        "the first word after punctuation or a space, where no read placed the caret",
+        arguments: [0.02, 0.08], [true, false])
+    func afterPunctuation(interval: TimeInterval, addMarks: Bool) {
+        let setup = Setup(addMarks: addMarks, interval: interval)
+        for keys in ["- xin↵xin ", "(xin↵xin ", " xin↵xin ", "- ban↵windows ", "- tooi↵anh↵quas "] {
+            let r = Self.seenAndWithheld(keys, setup: setup)
+            #expect(r.withheld == r.seen, "\(keys)")
+            #expect(r.overCalls == 0, "\(keys)")
+        }
+    }
+
+    @Test(
+        "a withheld Return that also indents the line, up to the longest read",
+        arguments: [4, 16, 40, UnseenWordEnd.unseenLimit - 1], [true, false])
+    func withheldReturnIndents(indent: Int, addMarks: Bool) {
+        let setup = Setup(addMarks: addMarks)
+        for keys in ["cha⇥w ", "ban⇥worry ", "Sunrise⇥tooi ", "Sunrise⇥anh⏎", "program⇥tooi "] {
+            let r = Self.seenAndWithheld(keys, setup: setup, indent: indent)
+            #expect(r.withheld == r.seen, "\(keys)")
+            #expect(r.overCalls == 0, "\(keys)")
+        }
+    }
+
+    @Test(
+        "an app that has not applied the last ⌫ yet: its text shows no withheld Return",
+        arguments: [0.02, 0.03], 1...6)
+    func lateAppIsNotWithholding(interval: TimeInterval, keysBehind: Int) {
+        for keys in ["a a⌫⌫⌫aa ", "xin a an⌫⌫⌫⌫as ", "ba ba⌫⌫⌫⌫⌫as ", "a a⌫⌫a⌫as "] {
+            var texts: [String] = []
+            for delivery in [WordEndDelivery.given, .unknown] {
+                var s = LateSession()
+                s.composer.wordEndDelivery = delivery
+                s.interval = interval
+                var applied = [""]
+                for key in keys {
+                    s.type(
+                        String(key), answeredFrom: applied[max(0, applied.count - 1 - keysBehind)])
+                    applied.append(s.appText)
+                }
+                #expect(s.overCalls == 0, "\(keys)")
+                texts.append(s.appText)
+            }
+            #expect(texts[0] == texts[1], "\(keys)")
+        }
+    }
+
     @Test("a Return that reaches the input method is remembered until the next activation")
     func learnsGiven() {
         var s = InPlaceSession()

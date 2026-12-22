@@ -169,8 +169,10 @@ extension InPlaceComposer {
     /// client gave no text (counted, `failedReadLimit`), or text of another length, which
     /// means the range split a surrogate pair or the client answered another range
     /// (IMKInputSession.h; D18).
-    mutating func readBefore(_ location: Int, client: some InPlaceClient) -> String? {
-        let count = min(location, Self.readLength)
+    mutating func readBefore(
+        _ location: Int, length: Int = InPlaceComposer.readLength, client: some InPlaceClient
+    ) -> String? {
+        let count = min(location, length)
         guard count > 0 else { return "" }
         guard let text = client.text(in: NSRange(location: location - count, length: count)) else {
             readFailed()
@@ -178,6 +180,32 @@ extension InPlaceComposer {
         }
         readGaveText()
         return text.utf16.count == count ? text : nil
+    }
+
+    /// `readBefore`, once per key for one location (N3). With the caret ahead of the followed one
+    /// the read is longer (`readForWordEnd`), and its end is what the other checks take.
+    mutating func readOnce(before location: Int, client: some InPlaceClient) -> String? {
+        if let lateRead, lateRead.location == location { return lateRead.text }
+        guard let read = readForWordEnd(before: location, client: client) else {
+            lateRead = (location, nil)
+            return nil
+        }
+        wordEndRead = (location, read)
+        let text =
+            read.utf16.count > Self.readLength
+            ? String(decoding: read.utf16.suffix(Self.readLength), as: UTF16.self) : read
+        lateRead = (location, text)
+        return text
+    }
+
+    /// The text before `location`: `readLength` units, and in a document as many more as the caret
+    /// is ahead of the followed one, at most `UnseenWordEnd.unseenLimit`.
+    mutating func readForWordEnd(before location: Int, client: some InPlaceClient) -> String? {
+        let followed = tracker.coordinates == .document ? tracker.followed.caret : nil
+        let unseen = max(0, location - (followed ?? location))
+        return readBefore(
+            location, length: Self.readLength + min(unseen, UnseenWordEnd.unseenLimit),
+            client: client)
     }
 
     /// The word at the end of `units`, precomposed, as the engine holds it.
@@ -202,23 +230,23 @@ extension InPlaceComposer {
     /// When armed it waits as `askSelection` does: a ⌫ still queued in WebKit behind it would
     /// delete the text instead. After a shortcut with no caret followed, in a client that gives
     /// positions (D18), the answer anchors the caret (D11 "Sau phím tắt"). So does the first text
-    /// after a reset with D20 off, which reads nothing there, in an app that may withhold Return
+    /// after a reset that no D20 read came before, in an app that may withhold Return
     /// (`WordEndDelivery`): with no caret followed, no missed word end would show.
     private mutating func prepareToTypeAtCaret(client: some InPlaceClient) {
-        let anchorsForWordEnds =
-            !addMarksEnabled && !askedForAnchor && wordEndDelivery != .given
+        let anchorsForWordEnds = !askedForAnchor && wordEndDelivery != .given
         let anchors =
             (shortcutSinceAnswer || anchorsForWordEnds) && tracker.followed.caret == nil
             && !readUnavailable
         guard armedBackspaceWait != nil || anchors else { return }
         let answer = askSelection(client: client)
         guard anchors else { return }
+        let afterShortcut = shortcutSinceAnswer
         askedForAnchor = true
         shortcutSinceAnswer = false
         guard answer.length == 0, answer.location != NSNotFound, answer.location >= 0 else {
             return
         }
-        tracker.anchor(at: answer.location, afterShortcut: true)
+        tracker.anchor(at: answer.location, afterShortcut: afterShortcut)
     }
 
     /// Inserts at the current selection without asking where it is (deleteCount 0).

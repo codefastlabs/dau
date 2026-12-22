@@ -157,6 +157,7 @@ extension InPlaceComposer {
         let sinceLast: TimeInterval? = time.flatMap { t in lastEventTime.map { t - $0 } }
         if let time { lastEventTime = time }
         lateRead = nil
+        wordEndRead = nil
         readProvedLate = false
         keyHeld = HeldCheck()
         answeredMidReplacement = false
@@ -329,8 +330,10 @@ extension InPlaceComposer {
             } else {
                 result = replace(
                     deleteCount: deleteCount, insert: insert, selection: nil, client: client,
-                    word: wordBefore)
-                if result.kind != .mismatch, result.kind != .unsupported, let wordBefore {
+                    word: wordBefore, keyOnWord: (ending, .wordEnd))
+                if result.kind != .mismatch, result.kind != .unsupported,
+                    keyWordAfterUnseenEnd == nil, let wordBefore
+                {
                     remembered = Self.restoredDouble(
                         ending, word: wordBefore, deleteCount: deleteCount,
                         insert: Array(insert))
@@ -446,7 +449,7 @@ extension InPlaceComposer {
                 result = passOverSelection(scalar, selection: selection)
             } else if let probed = probeFieldEarly(
                 adding: TextBuffer([scalar]), word: wordBefore, engine: engine,
-                keyOnWord: (engineAtKey, scalar), client: client)
+                keyOnWord: (engineAtKey, .character(scalar)), client: client)
             {
                 result = probed
             } else {
@@ -459,7 +462,7 @@ extension InPlaceComposer {
         case .replace(0, let insert) where selection == nil:
             if let probed = probeFieldEarly(
                 adding: insert, word: wordBefore, engine: engine,
-                keyOnWord: (engineAtKey, scalar), client: client)
+                keyOnWord: (engineAtKey, .character(scalar)), client: client)
             {
                 result = probed
             } else {
@@ -470,7 +473,7 @@ extension InPlaceComposer {
         case .replace(let deleteCount, let insert):
             result = replace(
                 deleteCount: deleteCount, insert: insert, selection: selection, client: client,
-                word: wordBefore, keyOnWord: tracked ? (engineAtKey, scalar) : nil)
+                word: wordBefore, keyOnWord: tracked ? (engineAtKey, .character(scalar)) : nil)
             if result.kind == .insert {
                 noteKeyAtCaret(
                     scalar, typed: insert.description, engineAtKey: engineAtKey, engine: engine)

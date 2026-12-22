@@ -17,6 +17,15 @@ struct UnseenWordEnd {
         var typed: [UInt16]
     }
 
+    /// What reaches the word after the last boundary.
+    enum Key {
+        case character(Unicode.Scalar)
+        /// Return or Tab: that word ends too.
+        case wordEnd
+        /// A key that types nothing and ends no word (an arrow, a shortcut).
+        case other
+    }
+
     /// From the first unit that changes through the caret: each word before a boundary as its
     /// end leaves it and the boundary written back unchanged, then the word after the last.
     var range: NSRange
@@ -34,6 +43,9 @@ struct UnseenWordEnd {
 
     /// Keys at the caret kept: a split leaves at most a read's worth of units after it.
     static let keyLimit = InPlaceComposer.readLength
+    /// Unseen units read besides `InPlaceComposer.readLength`: Return in a code editor also puts
+    /// in the indentation of the line.
+    static let unseenLimit = 64
 
     /// The split that `read`, the text before the app's caret `caret`, shows; nil unless it ends
     /// with the units of the word and, between them, whitespace the input method never typed: no
@@ -41,10 +53,10 @@ struct UnseenWordEnd {
     /// word end no key asked about). Each run of it stands after a key typed at the caret, or
     /// before the first one, and only keys typed since the app's last answer
     /// (`typedSinceAnswer`) come after it. `word`: the engine before `key`, showing
-    /// `passedThrough` when it tracks no letters (D33); `key`: nil at a key that types nothing,
-    /// where a split may change no text (`changesText`).
+    /// `passedThrough` when it tracks no letters (D33). Only at a `key` that types nothing may a
+    /// split change no text (`changesText`).
     static func find(
-        read: [UInt16], caret: Int, followed: Int, word: VietEngine, key: Unicode.Scalar?,
+        read: [UInt16], caret: Int, followed: Int, word: VietEngine, key: Key,
         keysAtCaret: [KeyAtCaret], typedSinceAnswer: [UInt16],
         passedThrough: [Unicode.Scalar] = []
     ) -> UnseenWordEnd? {
@@ -125,14 +137,13 @@ struct UnseenWordEnd {
 
     private static func split(
         span: [UInt16], held: VietEngine, heldUnits: [UInt16],
-        wordsAfter: [(gap: [UInt16], keys: [KeyAtCaret])], key: Unicode.Scalar?, caret: Int
+        wordsAfter: [(gap: [UInt16], keys: [KeyAtCaret])], key: Key, caret: Int
     ) -> UnseenWordEnd? {
         var engine = held
         var shown = heldUnits
         var replacement: [UInt16] = []
         for (gap, keys) in wordsAfter {
-            let ended = engine.lastShown == nil ? .passThrough : engine.endWord()
-            guard let end = applied(ended, to: shown, key: nil) else { return nil }
+            guard let end = applied(ended(&engine), to: shown, key: nil) else { return nil }
             replacement += end + gap
             // The keys after the boundary went in unchanged on a held word past valid (D30); a
             // new word gives them their own meaning ("too" → "tô").
@@ -145,8 +156,16 @@ struct UnseenWordEnd {
             }
         }
         let engineBeforeKey = engine
-        let action = key.map { engine.handle($0) } ?? .passThrough
-        guard let afterKey = applied(action, to: shown, key: key) else { return nil }
+        let action: Action
+        var typed: Unicode.Scalar?
+        switch key {
+        case .character(let scalar):
+            action = engine.handle(scalar)
+            typed = scalar
+        case .wordEnd: action = ended(&engine)
+        case .other: action = .passThrough
+        }
+        guard let afterKey = applied(action, to: shown, key: typed) else { return nil }
         replacement += afterKey
         let kept = zip(span, replacement).prefix { $0 == $1 }.count
         return UnseenWordEnd(
@@ -155,6 +174,11 @@ struct UnseenWordEnd {
             engine: engine, action: action, engineBeforeKey: engineBeforeKey,
             passedThrough: engine.isComposing && engine.lastShown == nil
                 ? Array(String(decoding: afterKey, as: UTF16.self).unicodeScalars) : nil)
+    }
+
+    /// What the end of the word changes; nothing in one past the length tracked (D33).
+    private static func ended(_ engine: inout VietEngine) -> Action {
+        engine.lastShown == nil ? .passThrough : engine.endWord()
     }
 
     /// `shown` after `action`; `key` is the character a pass-through adds. nil when the

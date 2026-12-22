@@ -10,7 +10,7 @@ extension InPlaceComposer {
     mutating func replace(
         deleteCount: Int, insert: TextBuffer, selection known: NSRange?,
         client: some InPlaceClient, word: [Unicode.Scalar]? = nil,
-        keyOnWord: (engine: VietEngine, key: Unicode.Scalar)? = nil
+        keyOnWord: (engine: VietEngine, key: UnseenWordEnd.Key)? = nil
     ) -> Outcome {
         if deleteCount == 0 {
             insertAtCursor(insert, client: client)
@@ -52,17 +52,14 @@ extension InPlaceComposer {
     /// (`UnseenWordEnd`). nil: the answer stands.
     private mutating func replaceIfLate(
         deleteCount: Int, text: String, selection: NSRange, word: [Unicode.Scalar],
-        keyOnWord: (engine: VietEngine, key: Unicode.Scalar)?,
+        keyOnWord: (engine: VietEngine, key: UnseenWordEnd.Key)?,
         attempt: inout Attempt, client: some InPlaceClient
     ) -> Outcome? {
         guard !readUnavailable, let followed = tracker.followed.caret, followed >= deleteCount,
             selection.length == 0, selection.location != NSNotFound, selection.location >= 0,
             selection.location != followed
         else { return nil }
-        let read =
-            lateRead?.location == selection.location
-            ? lateRead?.text : readBefore(selection.location, client: client)
-        lateRead = (selection.location, read)
+        let read = readOnce(before: selection.location, client: client)
         #if DEBUG
             attempt.proofTail = tracker.followed.typedBeforeCaret.count
             attempt.proofEdits = tracker.followed.edits.count
@@ -101,7 +98,7 @@ extension InPlaceComposer {
             // the letters after it alone would pass for the word with its start typed over.
             if let keyOnWord,
                 let unseenEnd = endWordAtUnseenBoundary(
-                    keyOnWord, selection: selection, read: units,
+                    keyOnWord, selection: selection,
                     attempt: attempt, client: client)
             {
                 return unseenEnd
@@ -124,7 +121,7 @@ extension InPlaceComposer {
         }
         if let keyOnWord,
             let unseenEnd = endWordAtUnseenBoundary(
-                keyOnWord, selection: selection, read: units,
+                keyOnWord, selection: selection,
                 attempt: attempt, client: client)
         {
             return unseenEnd
@@ -342,7 +339,7 @@ extension InPlaceComposer {
     /// the answer leaves no place to replace.
     mutating func probeFieldEarly(
         adding added: TextBuffer, word: [Unicode.Scalar]?, engine: VietEngine,
-        keyOnWord: (engine: VietEngine, key: Unicode.Scalar), client: some InPlaceClient
+        keyOnWord: (engine: VietEngine, key: UnseenWordEnd.Key), client: some InPlaceClient
     ) -> Outcome? {
         guard field.isProbing, !probedEarly, let word, let last = word.last, engine.lastShown != nil
         else {

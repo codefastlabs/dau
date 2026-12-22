@@ -37,10 +37,8 @@ extension InPlaceComposer {
         else {
             return false
         }
-        if lateRead?.location != seen.location {
-            lateRead = (seen.location, readBefore(seen.location, client: client))
-        }
-        return lateRead?.text.map(showsKeysTypedSinceAnswer) ?? false
+        return readOnce(before: seen.location, client: client).map(showsKeysTypedSinceAnswer)
+            ?? false
     }
 
     /// `read`, the text before an answer of the app, ends with a word that ends with every
@@ -104,14 +102,15 @@ extension InPlaceComposer {
     /// (`UnseenWordEnd.find`): the caret is anchored at the app's answer and the split is sent
     /// in one `insertText`. nil: no such word end.
     mutating func endWordAtUnseenBoundary(
-        _ keyOnWord: (engine: VietEngine, key: Unicode.Scalar),
-        selection: NSRange, read: [UInt16], attempt: Attempt,
+        _ keyOnWord: (engine: VietEngine, key: UnseenWordEnd.Key),
+        selection: NSRange, attempt: Attempt,
         client: some InPlaceClient
     ) -> Outcome? {
         guard tracker.coordinates == .document, selection.length == 0,
             let followed = tracker.followed.caret,
+            let read = wordEndRead, read.location == selection.location,
             let unseenEnd = UnseenWordEnd.find(
-                read: read, caret: selection.location, followed: followed,
+                read: Array(read.text.utf16), caret: selection.location, followed: followed,
                 word: keyOnWord.engine, key: keyOnWord.key,
                 keysAtCaret: keyKeysAtCaret, typedSinceAnswer: keyTypedSinceAnswer,
                 passedThrough: keyPassThroughWord ?? []),
@@ -143,10 +142,13 @@ extension InPlaceComposer {
         let selection = currentAnswer(of: client)
         guard selection.length == 0, selection.location != NSNotFound,
             selection.location > followed,
-            let read = readBefore(selection.location, client: client),
+            let read = readForWordEnd(before: selection.location, client: client).map({
+                Array($0.utf16)
+            }),
+            !isProvedLate(read, at: selection, word: engine),
             let unseenEnd = UnseenWordEnd.find(
-                read: Array(read.utf16), caret: selection.location, followed: followed,
-                word: engine, key: nil, keysAtCaret: keysAtCaret,
+                read: read, caret: selection.location, followed: followed,
+                word: engine, key: .other, keysAtCaret: keysAtCaret,
                 typedSinceAnswer: typed),
             ClientRange.isUsable(position: selection.location)
         else { return nil }
@@ -185,11 +187,10 @@ extension InPlaceComposer {
         guard selection.length == 0, selection.location != NSNotFound,
             selection.location > followed
         else { return nil }
-        let text = readBefore(selection.location, client: client)
-        lateRead = (selection.location, text)
-        guard let text,
+        guard let text = readOnce(before: selection.location, client: client),
+            !isProvedLate(Array(text.utf16), at: selection, word: engine),
             let outcome = endWordAtUnseenBoundary(
-                (engine, scalar), selection: selection, read: Array(text.utf16),
+                (engine, .character(scalar)), selection: selection,
                 attempt: Attempt(
                     deleteCount: 0, selection: selection, predictedCaret: tracker.predictedCaret,
                     followedCaret: followed, insertedLength: 0),
@@ -197,6 +198,16 @@ extension InPlaceComposer {
         else { return nil }
         beginWordAfterUnseenEnd(unseenEnd, key: scalar, result: outcome, engine: &engine)
         return outcome
+    }
+
+    /// The text read is the word from before some of the latest edits (D11 "App trả lời chậm"),
+    /// such as a ⌫ not applied yet: a caret ahead of the followed one shows no unseen word end.
+    private func isProvedLate(_ read: [UInt16], at selection: NSRange, word: VietEngine) -> Bool {
+        guard word.lastShown != nil else { return false }
+        let shown = word.shown
+        return tracker.rebuild(
+            read.suffix(Self.readLength), at: selection, inWord: true,
+            accept: { Self.word(in: $0) == shown }) != nil
     }
 
     /// Had a new word begun at this key, or at any key typed at the caret since the app's last
@@ -269,10 +280,9 @@ extension InPlaceComposer {
         if selection.location == 0 {
             read = nil
         } else {
-            if lateRead?.location != selection.location {
-                lateRead = (selection.location, readBefore(selection.location, client: client))
+            guard let text = readOnce(before: selection.location, client: client) else {
+                return nil
             }
-            guard let text = lateRead?.text else { return nil }
             read = text
         }
         if Self.endsWithWord(read.map { Array($0.utf16) } ?? [], engine.shown) {
@@ -290,9 +300,9 @@ extension InPlaceComposer {
         {
             return nil
         }
-        if let read,
+        if read != nil,
             let outcome = endWordAtUnseenBoundary(
-                (engine, scalar), selection: selection, read: Array(read.utf16),
+                (engine, .character(scalar)), selection: selection,
                 attempt: Attempt(
                     deleteCount: 0, selection: selection, predictedCaret: tracker.predictedCaret,
                     followedCaret: tracker.followed.caret, insertedLength: 0),
