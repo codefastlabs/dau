@@ -187,25 +187,14 @@ extension InPlaceComposer {
         else { return nil }
         let text = readBefore(selection.location, client: client)
         lateRead = (selection.location, text)
-        guard let text else { return nil }
-        let read = Array(text.utf16)
-        guard
+        guard let text,
             let outcome = endWordAtUnseenBoundary(
-                (engine, scalar), selection: selection, read: read,
+                (engine, scalar), selection: selection, read: Array(text.utf16),
                 attempt: Attempt(
                     deleteCount: 0, selection: selection, predictedCaret: tracker.predictedCaret,
                     followedCaret: followed, insertedLength: 0),
                 client: client), let unseenEnd = keyWordAfterUnseenEnd
-        else {
-            // The word stands whole at the app's caret: what the input method did not see came
-            // before it (a word end no key asked about), so the caret is followed from there.
-            if tracker.predictedCaret == nil, engine.lastShown != nil,
-                Self.word(in: read) == engine.shown
-            {
-                tracker.anchor(at: selection.location)
-            }
-            return nil
-        }
+        else { return nil }
         beginWordAfterUnseenEnd(unseenEnd, key: scalar, result: outcome, engine: &engine)
         return outcome
     }
