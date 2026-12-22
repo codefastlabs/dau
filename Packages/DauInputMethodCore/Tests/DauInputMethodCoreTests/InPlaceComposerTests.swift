@@ -262,11 +262,15 @@ struct InPlaceComposerTests {
     func off() {
         var settings = DauSettings.defaults
         settings.addMarksToTypedWords = false
-        var s = InPlaceSession("hoc", settings: settings)
-        s.composer.wordEndDelivery = .given
-        s.type("j")
-        #expect(s.doc.text == "hocj")
-        #expect(s.doc.calls == [.insert("j", nil)])
+        for delivery in [WordEndDelivery.given, .unknown] {
+            var s = InPlaceSession("hoc", settings: settings)
+            s.composer.wordEndDelivery = delivery
+            s.type("j")
+            #expect(s.doc.text == "hocj")
+            // Where a Return may be withheld (D4), the first key asks for the caret to follow.
+            let asked: [FakeDocument.Call] = delivery == .given ? [] : [.selectedRange]
+            #expect(s.doc.calls == asked + [.insert("j", nil)])
+        }
     }
 
     @Test("adding marks to typed words is on by default (D15)")

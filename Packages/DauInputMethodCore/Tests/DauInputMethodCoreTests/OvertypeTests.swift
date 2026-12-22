@@ -74,16 +74,20 @@ struct OvertypeTests {
         #expect(s.selectionCounts == [1, 0])
     }
 
-    @Test("D20 off: the selection is not asked, so Dấu types the key itself")
+    @Test("D20 off: Dấu types the key itself over a selection")
     func addMarksOff() {
         var settings = DauSettings.defaults
         settings.addMarksToTypedWords = false
-        var s = InPlaceSession("abc", settings: settings)
-        s.doc.selectionLength = 3
-        s.composer.wordEndDelivery = .given
-        s.type("q")
-        #expect(s.doc.calls == [.insert("q", nil)])
-        #expect(s.consumed == [true])
+        for delivery in [WordEndDelivery.given, .unknown] {
+            var s = InPlaceSession("abc", settings: settings)
+            s.doc.selectionLength = 3
+            s.composer.wordEndDelivery = delivery
+            s.type("q")
+            // An ask for the caret to follow (D4) does not make the key go to the app.
+            let asked: [FakeDocument.Call] = delivery == .given ? [] : [.selectedRange]
+            #expect(s.doc.calls == asked + [.insert("q", nil)])
+            #expect(s.consumed == [true])
+        }
     }
 
     @Test("a key the engine changes over a selection (Telex w → ư) is still sent by Dấu")

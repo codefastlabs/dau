@@ -3,9 +3,10 @@ import Foundation
 
 /// D4 "Ranh giới từ không tới bộ gõ": an app that runs Return or Tab itself (Zed sends keys
 /// that carry a control character to its keymap first) puts whitespace between two keys typed
-/// at the caret, so the engine holds one word across it. A read made for a key, or by
-/// `InPlaceComposer.endWordBeforeUnseenEnd`, shows it: the word before the whitespace ends as
-/// at a word end and the key goes on the letters after it, in one replacement (N3).
+/// at the caret, so the engine holds one word across it, and over the next one if no key asked in
+/// between. A read made for a key, or by `InPlaceComposer.endWordBeforeUnseenEnd`, shows them:
+/// each word before whitespace ends as at a word end and the key goes on the letters after the
+/// last, in one replacement (N3).
 struct UnseenWordEnd {
     /// A key of the current word typed at the caret without a range, with the engine as it
     /// was before the key: where the word may be split.
@@ -16,29 +17,32 @@ struct UnseenWordEnd {
         var typed: [UInt16]
     }
 
-    /// From the first unit that changes through the caret: the word before the boundary as
-    /// its end leaves it, the boundary written back unchanged, then the word after it.
+    /// From the first unit that changes through the caret: each word before a boundary as its
+    /// end leaves it and the boundary written back unchanged, then the word after the last.
     var range: NSRange
     var text: String
-    /// The engine of the word after the boundary, the key applied.
+    /// The engine of the word after the last boundary, the key applied.
     var engine: VietEngine
     /// What the key did to that word.
     var action: Action
-    /// The engine of the word after the boundary before the key.
+    /// The engine of that word before the key.
     var engineBeforeKey: VietEngine
+    /// That word as shown, the key applied, when `engine` tracks no letters (D33).
+    var passedThrough: [Unicode.Scalar]?
 
     var changesText: Bool { range.length > 0 || !text.isEmpty }
 
     /// Keys at the caret kept: a split leaves at most a read's worth of units after it.
     static let keyLimit = InPlaceComposer.readLength
 
-    /// The split that `read`, the text before the app's caret `caret`, shows; nil unless it
-    /// is exactly: the word `word` held up to some key typed at the caret, units of
-    /// whitespace the input method never typed (`caret` minus the followed caret), then the
-    /// units of every key after that one, all typed since the app's last answer
-    /// (`typedSinceAnswer`). `word`: the engine before `key`; `key`: nil at a key that
-    /// types nothing, where a split may change no text (`changesText`). `passedThrough`: the word
-    /// as shown when `word` tracks no letters (D33).
+    /// The split that `read`, the text before the app's caret `caret`, shows; nil unless it ends
+    /// with the units of the word and, between them, whitespace the input method never typed: no
+    /// more than `caret` minus the followed caret, the rest of which stands before the word (a
+    /// word end no key asked about). Each run of it stands after a key typed at the caret, or
+    /// before the first one, and only keys typed since the app's last answer
+    /// (`typedSinceAnswer`) come after it. `word`: the engine before `key`, showing
+    /// `passedThrough` when it tracks no letters (D33); `key`: nil at a key that types nothing,
+    /// where a split may change no text (`changesText`).
     static func find(
         read: [UInt16], caret: Int, followed: Int, word: VietEngine, key: Unicode.Scalar?,
         keysAtCaret: [KeyAtCaret], typedSinceAnswer: [UInt16],
@@ -46,37 +50,71 @@ struct UnseenWordEnd {
     ) -> UnseenWordEnd? {
         let unseen = caret - followed
         guard unseen > 0, word.isComposing else { return nil }
-        let wordUnits = units(word.lastShown != nil ? word.shown : passedThrough)
-        guard !wordUnits.isEmpty else { return nil }
-        for after in 0...keysAtCaret.count {
-            let keysAfter = keysAtCaret.suffix(after)
-            let afterUnits = keysAfter.flatMap(\.typed)
-            let held = keysAfter.first?.engineBefore ?? word
-            // An untracked word (D33) ends as shown, so its last units are enough: the read may
-            // not reach its start.
-            let whole =
-                held.lastShown != nil
-                ? units(held.shown) : Array(wordUnits.dropLast(afterUnits.count))
-            guard whole + afterUnits == wordUnits else { continue }
-            let room = read.count - unseen - afterUnits.count
-            guard room > 0 else { continue }
-            let heldUnits = held.lastShown != nil ? whole : Array(whole.suffix(room))
-            guard !heldUnits.isEmpty else { continue }
-            let spanLength = heldUnits.count + unseen + afterUnits.count
-            guard typedSinceAnswer.suffix(afterUnits.count).elementsEqual(afterUnits),
-                read.count >= spanLength
-            else { continue }
-            let span = Array(read.suffix(spanLength))
-            let gap = Array(span[heldUnits.count..<(heldUnits.count + unseen)])
-            guard span.prefix(heldUnits.count).elementsEqual(heldUnits),
-                span.suffix(afterUnits.count).elementsEqual(afterUnits),
-                gap.allSatisfy(isWordEndSpace)
-            else { continue }
-            return split(
-                span: span, held: held, heldUnits: heldUnits, gap: gap, keysAfter: Array(keysAfter),
-                key: key, caret: caret)
+        let shown = units(word.lastShown != nil ? word.shown : passedThrough)
+        guard let gaps = gaps(in: read, between: shown, unseen: unseen), let first = gaps.first
+        else { return nil }
+        let after = Array(shown[first.offset...])
+        guard typedSinceAnswer.suffix(after.count).elementsEqual(after),
+            let keys = keysAfter(gaps, in: keysAtCaret, wordLength: shown.count)
+        else { return nil }
+        let held = keys.first?.first?.engineBefore ?? word
+        // The read may not reach the word's start; what the end deletes must be in it (`applied`).
+        let inWord = gaps.reduce(0) { $0 + $1.text.count }
+        let heldLength = min(first.offset, read.count - inWord - after.count)
+        guard heldLength > 0,
+            held.lastShown == nil || units(held.shown)[...] == shown[..<first.offset]
+        else { return nil }
+        return split(
+            span: Array(read.suffix(heldLength + inWord + after.count)), held: held,
+            heldUnits: Array(shown[..<first.offset].suffix(heldLength)),
+            wordsAfter: Array(zip(gaps.map(\.text), keys)), key: key, caret: caret)
+    }
+
+    /// The whitespace inside the word at the end of `read`, first to last, each run with the
+    /// number of units of `shown` before it. nil: `read` ends with something else than the word,
+    /// or, too short to reach the word's start, does not account for all `unseen` units.
+    private static func gaps(in read: [UInt16], between shown: [UInt16], unseen: Int)
+        -> [(offset: Int, text: [UInt16])]?
+    {
+        var gaps: [(offset: Int, text: [UInt16])] = []
+        var left = unseen
+        var offset = shown.count
+        for unit in read.reversed() where offset > 0 {
+            if unit == shown[offset - 1] {
+                offset -= 1
+            } else if left > 0, isWordEndSpace(unit) {
+                left -= 1
+                if gaps.last?.offset == offset {
+                    gaps[gaps.count - 1].text.append(unit)
+                } else {
+                    gaps.append((offset, [unit]))
+                }
+            } else {
+                return nil
+            }
         }
-        return nil
+        guard left == 0 || offset == 0 else { return nil }
+        return gaps.reversed().map { ($0.offset, $0.text.reversed()) }
+    }
+
+    /// The keys typed after each gap and before the next one; nil when a gap stands inside the
+    /// units of one key or before the first key kept.
+    private static func keysAfter(
+        _ gaps: [(offset: Int, text: [UInt16])], in keysAtCaret: [KeyAtCaret], wordLength: Int
+    ) -> [[KeyAtCaret]]? {
+        var words: [[KeyAtCaret]] = []
+        var keys = keysAtCaret[...]
+        var offset = wordLength
+        for gap in gaps.reversed() {
+            var word: [KeyAtCaret] = []
+            while offset > gap.offset, let key = keys.popLast() {
+                offset -= key.typed.count
+                word.append(key)
+            }
+            guard offset == gap.offset else { return nil }
+            words.append(word.reversed())
+        }
+        return words.reversed()
     }
 
     /// Whitespace or a newline: what Return and Tab put in a text editor. Other characters
@@ -86,30 +124,37 @@ struct UnseenWordEnd {
     }
 
     private static func split(
-        span: [UInt16], held: VietEngine, heldUnits: [UInt16], gap: [UInt16],
-        keysAfter: [KeyAtCaret], key: Unicode.Scalar?, caret: Int
+        span: [UInt16], held: VietEngine, heldUnits: [UInt16],
+        wordsAfter: [(gap: [UInt16], keys: [KeyAtCaret])], key: Unicode.Scalar?, caret: Int
     ) -> UnseenWordEnd? {
-        var ending = held
-        guard
-            let heldEnd = held.lastShown == nil
-                ? heldUnits : applied(ending.endWord(), to: heldUnits, key: nil)
-        else { return nil }
-        // The keys after the boundary went in unchanged on a held word past valid (D30); a new
-        // word gives them their own meaning ("too" → "tô").
-        var next = VietEngine(options: held.options)
-        for keyAfter in keysAfter { _ = next.handle(keyAfter.key) }
-        guard keysAfter.isEmpty || next.lastShown != nil else { return nil }
-        let engineBeforeKey = next
-        let action = key.map { next.handle($0) } ?? .passThrough
-        guard let afterEnd = applied(action, to: units(engineBeforeKey.shown), key: key) else {
-            return nil
+        var engine = held
+        var shown = heldUnits
+        var replacement: [UInt16] = []
+        for (gap, keys) in wordsAfter {
+            let ended = engine.lastShown == nil ? .passThrough : engine.endWord()
+            guard let end = applied(ended, to: shown, key: nil) else { return nil }
+            replacement += end + gap
+            // The keys after the boundary went in unchanged on a held word past valid (D30); a
+            // new word gives them their own meaning ("too" → "tô").
+            engine = VietEngine(options: held.options)
+            shown = []
+            for key in keys {
+                guard let typed = applied(engine.handle(key.key), to: shown, key: key.key)
+                else { return nil }
+                shown = typed
+            }
         }
-        let replacement = heldEnd + gap + afterEnd
+        let engineBeforeKey = engine
+        let action = key.map { engine.handle($0) } ?? .passThrough
+        guard let afterKey = applied(action, to: shown, key: key) else { return nil }
+        replacement += afterKey
         let kept = zip(span, replacement).prefix { $0 == $1 }.count
         return UnseenWordEnd(
             range: NSRange(location: caret - span.count + kept, length: span.count - kept),
             text: String(decoding: replacement[kept...], as: UTF16.self),
-            engine: next, action: action, engineBeforeKey: engineBeforeKey)
+            engine: engine, action: action, engineBeforeKey: engineBeforeKey,
+            passedThrough: engine.isComposing && engine.lastShown == nil
+                ? Array(String(decoding: afterKey, as: UTF16.self).unicodeScalars) : nil)
     }
 
     /// `shown` after `action`; `key` is the character a pass-through adds. nil when the

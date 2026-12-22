@@ -171,7 +171,7 @@ extension InPlaceComposer {
             lookedAtCommandDown = false
         }
         keyWordAfterUnseenEnd = nil
-        checkedSelection = nil
+        keySelection = nil
         keyPassThroughWord = passThroughWord
         tracker.lateness.keyInBurst = !settled
         armBackspaceWait(sinceLast: sinceLast)

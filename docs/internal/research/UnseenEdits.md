@@ -156,7 +156,19 @@ Một Return không thấy chỉ gây sai ở phím mà từ mới xử lý khá
 | Chỉ dùng các lần hỏi và đọc vốn có | 61 đến 206 |
 | Thêm `endWordBeforeKey` | 0 ở cả 8 |
 
-Ở app giả trả lời chậm 0 đến 200 ms, chữ ra giống hệt nhau với cả hai cách ở 20 cấu hình.
+Dãy phím ngẫu nhiên hai đến năm từ, nhiều Return bị giữ trong một dãy, 1.500 dãy mỗi cấu hình (Telex hay Telex đơn giản, D20 và D21 bật hay tắt, 20, 80 hay 400 ms), app trả lời ngay:
+
+| Dãy phím | Chỉ các lần vốn có | Thêm `endWordBeforeKey` |
+|---|---|---|
+| Không có ⌫ | 146 đến 399 dãy sai | 0 ở cả 24 cấu hình |
+| Có ⌫ rồi gõ tiếp ở khoảng một phần năm số từ | 204 đến 440 dãy sai | 16 đến 50 dãy sai |
+
+Nhóm còn sai có ⌫ nằm giữa một Return bị lỡ và phím hỏi kế tiếp: ⌫ xoá danh sách phím mà `UnseenWordEnd` dùng để tách từ. Khi D20 tắt, một đến năm dãy trong nhóm này đúng nếu không có luật mới; khi D20 bật thì không có dãy nào như vậy.
+
+App giả trả lời chậm 0 đến 200 ms và đưa mọi Return, 1.000 dãy mỗi cấu hình:
+
+- Khi D20 bật, chữ ra giống hệt nhau với cả hai cách ở cả 18 cấu hình.
+- Khi D20 tắt và app chậm hơn nhịp gõ, chữ ra khác nhau, vì Dấu có vị trí con trỏ từ phím đầu để nhận ra câu trả lời chậm. Ở 80 ms với app chậm 100 ms, số dãy sai giảm từ 925 xuống 333. Nhiều nhất 5 dãy mỗi cấu hình đúng thành sai.
 
 Chi phí đo cùng lúc, 80 ms, D20 bật; thời gian là số nhỏ nhất của ba lượt trên bản Release, không tính thời gian app trả lời:
 
@@ -164,8 +176,8 @@ Chi phí đo cùng lúc, 80 ms, D20 bật; thời gian là số nhỏ nhất c�
 |---|---|---|---|
 | Lần hỏi, câu tiếng Việt, 1.130 phím | 292 | 292 | 292 |
 | Lần hỏi, câu tiếng Anh, 1.170 phím | 258 | 328 | 258 |
-| Thời gian mỗi phím, tiếng Việt | 2,20 µs | 2,55 µs | 2,25 µs |
-| Thời gian mỗi phím, tiếng Anh | 2,89 µs | 3,28 µs | 2,92 µs |
+| Thời gian mỗi phím, tiếng Việt | 2,21 µs | 2,54 µs | 2,22 µs |
+| Thời gian mỗi phím, tiếng Anh | 2,89 µs | 3,26 µs | 2,92 µs |
 
 `WordEndDeliveries` nhớ trạng thái theo app, nên cột giữa chỉ áp cho app giữ phím và cho đoạn trước Return đầu tiên của mỗi app từ khi bộ gõ chạy.
 

@@ -119,7 +119,7 @@ extension InPlaceComposer {
         else { return nil }
         tracker.anchor(at: selection.location)
         keyWordAfterUnseenEnd = unseenEnd
-        wordEndDelivery = .withheld
+        wordEndDelivery.noteWithheld()
         var attempt = attempt
         attempt.followedCaret = selection.location
         return replaceAtFollowed(
@@ -152,7 +152,7 @@ extension InPlaceComposer {
         else { return nil }
         tracker.anchor(at: selection.location)
         keyWordAfterUnseenEnd = unseenEnd
-        wordEndDelivery = .withheld
+        wordEndDelivery.noteWithheld()
         guard unseenEnd.changesText else {
             tracker.endWord()
             return nil
@@ -181,24 +181,31 @@ extension InPlaceComposer {
             armedBackspaceWait == nil, tracker.coordinates == .document,
             let followed = tracker.followed.caret, wouldChangeNewWord(scalar, engine: engine)
         else { return nil }
-        let typed = typedSinceAnswer  // the ask clears it
         let selection = askSelection(client: client)
-        checkedSelection = selection
-        guard selection != NSRange(location: followed, length: 0) else { return nil }
-        typedSinceAnswer = typed
         guard selection.length == 0, selection.location != NSNotFound,
             selection.location > followed
         else { return nil }
         let text = readBefore(selection.location, client: client)
         lateRead = (selection.location, text)
-        guard let text,
+        guard let text else { return nil }
+        let read = Array(text.utf16)
+        guard
             let outcome = endWordAtUnseenBoundary(
-                (engine, scalar), selection: selection, read: Array(text.utf16),
+                (engine, scalar), selection: selection, read: read,
                 attempt: Attempt(
                     deleteCount: 0, selection: selection, predictedCaret: tracker.predictedCaret,
                     followedCaret: followed, insertedLength: 0),
                 client: client), let unseenEnd = keyWordAfterUnseenEnd
-        else { return nil }
+        else {
+            // The word stands whole at the app's caret: what the input method did not see came
+            // before it (a word end no key asked about), so the caret is followed from there.
+            if tracker.predictedCaret == nil, engine.lastShown != nil,
+                Self.word(in: read) == engine.shown
+            {
+                tracker.anchor(at: selection.location)
+            }
+            return nil
+        }
         beginWordAfterUnseenEnd(unseenEnd, key: scalar, result: outcome, engine: &engine)
         return outcome
     }
@@ -245,7 +252,7 @@ extension InPlaceComposer {
     mutating func continueAfterUnseenEnd(_ unseenEnd: UnseenWordEnd, engine: inout VietEngine) {
         engine = unseenEnd.engine
         checkedLockedWord = false
-        passThroughWord = nil
+        passThroughWord = unseenEnd.passedThrough
         restoredDouble = nil
         restoredWord = nil
         produced = nil
@@ -263,8 +270,7 @@ extension InPlaceComposer {
         client: some InPlaceClient
     ) -> Outcome? {
         checkedLockedWord = true
-        let selection = checkedSelection ?? askSelection(client: client)
-        checkedSelection = selection
+        let selection = askSelection(client: client)
         // A selection here is the app's (an autocomplete, text selected with a shortcut the
         // input method never saw): the word before it counts, the key replaces it either way.
         guard selection.location != NSNotFound, selection.length != NSNotFound,
@@ -274,9 +280,10 @@ extension InPlaceComposer {
         if selection.location == 0 {
             read = nil
         } else {
-            let text = readBefore(selection.location, client: client)
-            lateRead = (selection.location, text)
-            guard let text else { return nil }
+            if lateRead?.location != selection.location {
+                lateRead = (selection.location, readBefore(selection.location, client: client))
+            }
+            guard let text = lateRead?.text else { return nil }
             read = text
         }
         if Self.endsWithWord(read.map { Array($0.utf16) } ?? [], engine.shown) {

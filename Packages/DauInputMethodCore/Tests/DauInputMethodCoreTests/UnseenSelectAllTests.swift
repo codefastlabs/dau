@@ -15,6 +15,7 @@ struct UnseenSelectAllTests {
         -> InPlaceSession
     {
         var s = InPlaceSession()
+        s.composer.wordEndDelivery = .given  // TextEdit and Notes send every Return
         s.interval = interval
         s.type(before)
         s.doc.selectionLength = (s.doc.text as NSString).length
@@ -112,6 +113,7 @@ struct UnseenSelectAllTests {
         settings.addMarksToTypedWords = false
         for (before, after, expected) in [("tha", "f ", "thà "), ("windo", "ws ", "windows ")] {
             var s = InPlaceSession(settings: settings)
+            s.composer.wordEndDelivery = .given  // else the first key asks
             s.interval = interval
             s.type(before)
             s.commandUp()
@@ -128,6 +130,7 @@ struct UnseenSelectAllTests {
         var settings = DauSettings.defaults
         settings.addMarksToTypedWords = false
         var s = InPlaceSession(settings: settings)
+        s.composer.wordEndDelivery = .given  // else the first key asks
         s.interval = interval
         s.type("hu")
         s.doc.selectionLength = (s.doc.text as NSString).length

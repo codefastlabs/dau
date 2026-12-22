@@ -18,7 +18,7 @@ extension InPlaceComposer {
         }
         // Engine letters are BMP scalars, so deleteCount scalars are deleteCount UTF-16
         // units, also for a word seeded from decomposed text.
-        let selection = known ?? checkedSelection ?? askSelection(client: client)
+        let selection = known ?? askSelection(client: client)
         if !readProvedLate, let followed = tracker.followed.caret,
             selection == NSRange(location: followed, length: 0)
         {
@@ -96,15 +96,25 @@ extension InPlaceComposer {
         let provedLate = proof.text.map { $0.count >= deleteCount } ?? false
         let provedFromAnchorOnly =
             tracker.anchoredAfterShortcut && proof.edits == tracker.followed.edits.count
-        if !provedLate || provedFromAnchorOnly,
-            let resolved = tracker.resolveAfterShortcut(
+        if tracker.anchoredAfterShortcut, !provedLate || provedFromAnchorOnly {
+            // An unseen word end accounts for every unit between the two carets; without one
+            // the letters after it alone would pass for the word with its start typed over.
+            if let keyOnWord,
+                let unseenEnd = endWordAtUnseenBoundary(
+                    keyOnWord, selection: selection, read: units,
+                    attempt: attempt, client: client)
+            {
+                return unseenEnd
+            }
+            if let resolved = tracker.resolveAfterShortcut(
                 units, at: selection,
                 word: Array(String(String.UnicodeScalarView(word)).utf16),
                 accept: { Self.endsWithWord($0, word) })
-        {
-            return replaceAfterShortcut(
-                resolved, deleteCount: deleteCount, text: text, word: word,
-                attempt: attempt, client: client)
+            {
+                return replaceAfterShortcut(
+                    resolved, deleteCount: deleteCount, text: text, word: word,
+                    attempt: attempt, client: client)
+            }
         }
         tracker.noteLateProof(of: selection, read: units, proved: provedLate)
         if provedLate {

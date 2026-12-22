@@ -12,11 +12,13 @@ import Testing
 @Suite("In-place mode after a word end the input method never saw (D4)")
 struct UnseenWordEndTests {
     /// Types `before`, lets the app insert `unseen` at the caret on its own, then types `after`.
+    /// `delivery` `.given`: the app gave a Return before, so only the reads made anyway show it.
     static func session(
         _ before: String, unseen: String = "\n", _ after: String,
-        interval: TimeInterval = 0.08
+        interval: TimeInterval = 0.08, delivery: WordEndDelivery = .unknown
     ) -> InPlaceSession {
         var s = InPlaceSession()
+        s.composer.wordEndDelivery = delivery
         s.interval = interval
         s.type(before)
         s.doc.endWordText = unseen
@@ -35,10 +37,12 @@ struct UnseenWordEndTests {
             ("Sunrise", "tooi ", "Sunrise\ntôi "),
         ])
     func restoresWordBeforeUnseenReturn(_ before: String, _ after: String, _ expected: String) {
-        let s = Self.session(before, after)
-        #expect(s.doc.text == expected)
-        #expect(s.kinds.contains(.unseenWordEnd))
-        #expect(s.overCalls == 0)
+        for delivery in [WordEndDelivery.unknown, .given] {
+            let s = Self.session(before, after, delivery: delivery)
+            #expect(s.doc.text == expected)
+            #expect(s.kinds.contains(.unseenWordEnd))
+            #expect(s.overCalls == 0)
+        }
     }
 
     @Test(
@@ -67,9 +71,11 @@ struct UnseenWordEndTests {
             var seen = InPlaceSession()
             seen.interval = 0.08
             seen.type(earlier + before + "⏎" + after)
-            let unseen = Self.session(earlier + before, after)
-            #expect(unseen.doc.text == seen.doc.text)
-            #expect(unseen.overCalls == 0)
+            for delivery in [WordEndDelivery.unknown, .given] {
+                let unseen = Self.session(earlier + before, after, delivery: delivery)
+                #expect(unseen.doc.text == seen.doc.text)
+                #expect(unseen.overCalls == 0)
+            }
         }
     }
 

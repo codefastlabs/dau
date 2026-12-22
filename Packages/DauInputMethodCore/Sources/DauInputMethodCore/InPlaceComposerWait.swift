@@ -128,9 +128,16 @@ extension InPlaceComposer {
     /// An answer at the caret before that ⌫ cannot tell Safari, which still holds the ⌫ in
     /// WebKit's key queue, from Chrome, whose cache answers late with the ⌫ already queued
     /// ahead in the page. So it asks again every `backspaceWaitStep` until the answer moves
-    /// or `backspaceWaitLimit` passes, then goes on with the latest answer. Only the first
-    /// `selectedRange` of a key can wait.
+    /// or `backspaceWaitLimit` passes, then goes on with the latest answer. A later step of the
+    /// key gets the same answer without asking.
     mutating func askSelection(client: some InPlaceClient) -> NSRange {
+        if let keySelection { return keySelection }
+        let answer = askOrWait(client: client)
+        keySelection = answer
+        return answer
+    }
+
+    private mutating func askOrWait(client: some InPlaceClient) -> NSRange {
         var answer = currentAnswer(of: client)
         guard let wait = armedBackspaceWait else { return answer }
         armedBackspaceWait = nil
@@ -196,7 +203,7 @@ extension InPlaceComposer {
     /// delete the text instead. After a shortcut with no caret followed, in a client that gives
     /// positions (D18), the answer anchors the caret (D11 "Sau phím tắt"). So does the first text
     /// after a reset with D20 off, which reads nothing there, in an app that may withhold Return
-    /// (`WordEndDelivery`): with no caret followed, no word end could be missed.
+    /// (`WordEndDelivery`): with no caret followed, no missed word end would show.
     private mutating func prepareToTypeAtCaret(client: some InPlaceClient) {
         let anchorsForWordEnds =
             !addMarksEnabled && !askedForAnchor && wordEndDelivery != .given
@@ -206,13 +213,12 @@ extension InPlaceComposer {
         guard armedBackspaceWait != nil || anchors else { return }
         let answer = askSelection(client: client)
         guard anchors else { return }
-        let afterShortcut = shortcutSinceAnswer
         askedForAnchor = true
         shortcutSinceAnswer = false
         guard answer.length == 0, answer.location != NSNotFound, answer.location >= 0 else {
             return
         }
-        tracker.anchor(at: answer.location, afterShortcut: afterShortcut)
+        tracker.anchor(at: answer.location, afterShortcut: true)
     }
 
     /// Inserts at the current selection without asking where it is (deleteCount 0).

@@ -72,9 +72,9 @@ public struct InPlaceComposer {
     /// `commandDown` looked for an unseen word end and ⌘ is still down: whitespace found after
     /// that is a shortcut's own (⌘V).
     var lookedAtCommandDown = false
-    /// The answer to a check this key made before the engine took it (`endWordBeforeKey`,
-    /// `checkLockedWord`), reused by the rest of the key (N3).
-    var checkedSelection: NSRange?
+    /// This key's `selectedRange` answer, asked once and used by every step of the key
+    /// (`askSelection`, N3).
+    var keySelection: NSRange?
     /// Set for the current key's first `selectedRange` (`askSelection`): a key the app may
     /// not have applied yet.
     var armedBackspaceWait: KeyNotApplied?

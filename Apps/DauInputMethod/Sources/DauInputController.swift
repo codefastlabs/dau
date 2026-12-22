@@ -283,11 +283,11 @@ final class DauInputController: IMKInputController {
 
     /// The session starts over with what is known of `clientApp`.
     private func activateSession() {
-        session.activate(wordEndDelivery: Self.wordEndDeliveries[clientApp])
+        session.activate(wordEndDelivery: Self.wordEndDeliveries[activation.memoryKey])
     }
 
     private func keepWordEndDelivery() {
-        Self.wordEndDeliveries.keep(session.wordEndDelivery, for: clientApp)
+        Self.wordEndDeliveries.keep(session.wordEndDelivery, for: activation.memoryKey)
     }
 
     /// One `bundleIdentifier()` call per activation (N3); `ClientActivation` picks the app.

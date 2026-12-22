@@ -23,6 +23,17 @@ public struct ClientActivation {
 
     public init() {}
 
+    /// Names the app in what is learnt of it across activations (`WordEndDeliveries`); nil when
+    /// the app is not known. A frontmost app only guessed to be the client's (a panel over it may
+    /// be) is kept apart from the same app naming itself.
+    public var memoryKey: String? {
+        switch appSource {
+        case .client: app
+        case .frontmost: "frontmost:" + app
+        case .unknown: nil
+        }
+    }
+
     /// The caller runs the activation work with this key's client, then handles the key.
     public var keyNeedsActivation: Bool { !hasActivated }
 

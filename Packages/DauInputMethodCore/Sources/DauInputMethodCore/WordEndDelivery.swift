@@ -7,33 +7,47 @@ public enum WordEndDelivery: Equatable, Sendable {
     case unknown
     /// One reached the input method, and none was found missing.
     case given
-    /// One was found in the text that never reached the input method. Final: an app may give one
-    /// of the two keys and withhold the other, or withhold both in one of its fields.
-    case withheld
+    /// One was found in the text that never reached the input method; `givenSince` reached it
+    /// after that. An app may give one of the two keys and withhold the other, so one given key
+    /// proves nothing here.
+    case withheld(givenSince: Int)
+
+    /// Keys given in a row after which whitespace taken for a withheld one is held to have been
+    /// something else: the app typed a space itself, or moved the caret past one.
+    static let givenAgainLimit = 3
 
     /// A Return or Tab reached the input method.
     mutating func noteGiven() {
-        if self == .unknown { self = .given }
+        switch self {
+        case .unknown, .given:
+            self = .given
+        case .withheld(let givenSince):
+            self =
+                givenSince + 1 >= Self.givenAgainLimit
+                ? .given : .withheld(givenSince: givenSince + 1)
+        }
     }
+
+    /// The text shows one that never reached the input method.
+    mutating func noteWithheld() { self = .withheld(givenSince: 0) }
 }
 
-/// `WordEndDelivery` of each app, by bundle ID, for the life of the process, so that only the
-/// first activation of an app starts without it.
+/// `WordEndDelivery` of each app (`ClientActivation.memoryKey`) for the life of the process, so
+/// that only the first activation of an app starts without it.
 public final class WordEndDeliveries: Sendable {
     private let known = OSAllocatedUnfairLock<[String: WordEndDelivery]>(initialState: [:])
 
     public init() {}
 
-    /// An app never seen, or one with no bundle ID ("?", `ClientActivation.app`), is `.unknown`.
-    public subscript(app: String) -> WordEndDelivery {
-        known.withLock { $0[app] ?? .unknown }
+    /// `.unknown` for an app never seen, or not known (nil).
+    public subscript(app: String?) -> WordEndDelivery {
+        guard let app else { return .unknown }
+        return known.withLock { $0[app] ?? .unknown }
     }
 
-    /// Keeps what a session learnt. Another session of the app may have learnt more since.
-    public func keep(_ learnt: WordEndDelivery, for app: String) {
-        guard app != "?", learnt != .unknown else { return }
-        known.withLock { apps in
-            if apps[app] != .withheld { apps[app] = learnt }
-        }
+    /// Keeps what a session of the app, which began with what was known, knows at its end.
+    public func keep(_ learnt: WordEndDelivery, for app: String?) {
+        guard let app, learnt != .unknown else { return }
+        known.withLock { $0[app] = learnt }
     }
 }
