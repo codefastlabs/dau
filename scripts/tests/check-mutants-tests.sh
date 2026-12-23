@@ -109,6 +109,9 @@ if [[ $2 == list ]]; then print -rl -- 'FixtureTests.Quick/quick()' 'FixtureTest
 start=$EPOCHREALTIME
 heavy=1; [[ " $* " == *' --skip ^FixtureTests\.Slow/slow\(\)(/|$) '* ]] && heavy=0
 [[ $source_text != *'let limit = 9'* ]] || { print "error: cannot convert value"; exit 1; }
+if [[ $source_text == *'a\\d'* ]]; then
+  print '◇ Test quick() started.'; print "9  frame +error: Exited with unexpected signal code 5"; exit 1
+fi
 print "◇ Test run started."
 if [[ $source_text == *'let limit = 8'* ]]; then
   # A test process that hangs, with the copy's path in its arguments.
@@ -137,6 +140,7 @@ left_running() { pgrep -f -- "$out/w[0-9]+/Packages/" | wc -l | tr -d ' '; }
 heavy_test="Fixture${tab}FixtureTests.Slow/slow()"
 killed_row="$(row plain 'let a = 1' 'let a = 2')"
 crash_row="$(row trap 'a\\\\b' 'a\\\\c')"
+torn_row="$(row torn 'a\\\\b' 'a\\\\d')"
 heavy_row="$(row only-slow 'limit2 = 2' 'limit2 = 3')"
 missed_row="$(row missed '\tlet tabbed = 3' '\tlet tabbed = 4')"
 source_before="$(cat $dir/root/$src/Thing.swift)"
@@ -149,6 +153,9 @@ expect_eq "tóm tắt nêu tên mutant làm sập" "$(fact crashed)" "crashed: 1
 expect_eq "tóm tắt nêu mutant phải chạy lần hai" "$(fact second_run)" "second_run: 1 only-slow"
 expect_eq "baseline và lần hai chạy mọi test, lần đầu bỏ test nặng" \
   "$(grep -c heavy=1 $FAKE_LOG)/$(grep -c heavy=0 $FAKE_LOG)" "2/3"
+
+d=$(tsv torn $torn_row)
+checking $d; expect_eq "sập làm mất dòng đầu của log không phải lỗi biên dịch" "$(verdicts)" "torn=crashed/fast "
 
 d=$(tsv missed $killed_row $missed_row); print -r -- $heavy_test > $d/heavy-tests.txt
 checking $d; expect_eq "có mutant sống sót thoát 1" $? 1

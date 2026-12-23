@@ -285,8 +285,10 @@ failing_tests() { # LOG -> count of failing tests
   print -r -- ${n:-0}
 }
 
-tests_ran() { # LOG -> 0 when swift test got as far as running tests
-  grep -qE 'Test run (with|started)|Test Suite .* started|Executed [0-9]+ test' $1
+# LOG -> 0 when swift test got as far as running tests. A test process that crashes can lose part of
+# its output, the "Test run started" line too, so the start of any one test counts.
+tests_ran() {
+  grep -qE 'Test run (with|started)|◇ Test .* started|Test Suite .* started|Executed [0-9]+ test' $1
 }
 
 # LOG -> 0 when the test process ended by a signal, or before Swift Testing printed its summary
