@@ -221,6 +221,33 @@ struct TypingSessionCommitTests {
         }
     }
 
+    @Test("a click right after a Return the app ran itself restores the word before it (D4)")
+    func clickAfterWithheldReturn() {
+        for (unseen, inTypedClient, expected, kind) in [
+            (true, true, "Sunrise\n", PerfLog.Kind.unseenWordEnd),
+            (false, true, "Sủnise", .reset), (true, false, "Sủnise\n", .reset),
+        ] {
+            let host = FakeSessionHost()
+            host.type("Sunrise")
+            if unseen { host.current?.document.defaultAction(.endWord) }
+            host.mouseDown(inTypedClient: inTypedClient)
+            #expect(host.current?.text == expected)
+            #expect(host.kinds.last == kind)
+            #expect(!host.session.isComposing)
+        }
+    }
+
+    @Test("⌃ going down after such a Return restores the word and lets the next one go on")
+    func controlAfterWithheldReturn() {
+        let host = FakeSessionHost()
+        host.type("Sunrise")
+        host.current?.document.defaultAction(.endWord)
+        #expect(host.session.controlDown(client: host.current!) == .unseenWordEnd)
+        #expect(host.session.controlDown(client: host.current!) == nil)
+        host.type("tooi ")
+        #expect(host.current?.text == "Sunrise\ntôi ")
+    }
+
     @Test("the wait of an earlier request does not end the word of a later one")
     func staleWait() {
         let host = FakeSessionHost()

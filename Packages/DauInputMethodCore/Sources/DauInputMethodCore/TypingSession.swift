@@ -145,17 +145,30 @@ public final class TypingSession<Host: TypingSessionHost> {
         inPlace.commandDown(engine: &engine, client: client)?.kind
     }
 
+    /// ⌃ went down (`InPlaceComposer.controlDown`); in-place mode only. nil: nothing sent.
+    public func controlDown(client: Host.Client) -> PerfLog.Kind? {
+        inPlace.controlDown(engine: &engine, client: client)?.kind
+    }
+
     /// ⌘ went up with no key seen (`InPlaceComposer.unseenShortcut`); in-place mode only.
     public func unseenShortcut(time: TimeInterval, client: Host.Client) -> PerfLog.Kind {
         inPlace.unseenShortcut(time: time, engine: &engine, client: client).kind
     }
 
     /// A mouse button went down: the word ends where it is shown before the click moves the
-    /// caret; true if marked text was committed.
-    public func mouseDown(at time: TimeInterval, sender: Any?) -> Bool {
+    /// caret, or as at a Return the app ran itself (D4). Says whether marked text was committed
+    /// or that word replaced, else `.reset`. `inTypedClient`: `sender` is the client the word was
+    /// typed in; no other is asked for it.
+    public func mouseDown(at time: TimeInterval, sender: Any?, inTypedClient: Bool)
+        -> PerfLog.Kind
+    {
+        var ended: PerfLog.Kind?
+        if inTypedClient, !underline, heldKeys == nil, let client = host.makeClient(sender) {
+            ended = inPlace.endWordAtClick(engine: engine, client: client)?.kind
+        }
         let committed = reset(sender: sender)
         inPlace.noteEvent(at: time)
-        return committed
+        return committed ? .commit : ended ?? .reset
     }
 
     // MARK: - Characters held after a ⌘ shortcut (D11 "Bản sao phím bổ trợ")

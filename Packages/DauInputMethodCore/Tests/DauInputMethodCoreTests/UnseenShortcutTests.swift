@@ -74,6 +74,17 @@ struct UnseenShortcutTests {
         #expect(ran9)
     }
 
+    @Test("⌃ goes down once, whatever other modifier changes while it is held")
+    func controlGoesDown() {
+        var watch = UnseenShortcut()
+        #expect(watch.controlGoesDown(.control))
+        _ = watch.modifiersChanged(.control)
+        #expect(!watch.controlGoesDown([.control, .shift]))
+        _ = watch.modifiersChanged([])
+        #expect(!watch.controlGoesDown(.shift))
+        #expect(watch.controlGoesDown(.control))
+    }
+
     @Test("⌘ held across an activation belongs to the other app")
     func resetForgetsHeldCommand() {
         var watch = UnseenShortcut()

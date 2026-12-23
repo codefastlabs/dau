@@ -108,6 +108,7 @@ final class DauInputController: IMKInputController {
         // D18: IMK may pass nil or odd events (seen from the Emoji palette).
         guard let event else { return false }
         var commandDown = false
+        var unseen = false
         switch event.type {
         case .keyDown:
             unseenShortcut.noteEvent(modifiers: event.modifierFlags)
@@ -117,18 +118,21 @@ final class DauInputController: IMKInputController {
             // goes to the app. A copy the client sends again is not a key of the typist.
             let change = change ?? .keyboard
             commandDown = change == .keyboard && unseenShortcut.commandGoesDown(event.modifierFlags)
-            let unseen = change == .keyboard && unseenShortcut.modifiersChanged(event.modifierFlags)
+            let controlDown =
+                change == .keyboard && unseenShortcut.controlGoesDown(event.modifierFlags)
+            unseen = change == .keyboard && unseenShortcut.modifiersChanged(event.modifierFlags)
             #if DEBUG
                 captureModifiers(event, change: change, unseen: unseen)
             #endif
             if change == .copyAfterShortcut { session.typeHeldKeys(sender: sender) }
-            guard unseen || commandDown, !session.underline else { return false }
+            guard unseen || commandDown || controlDown, !session.underline else { return false }
         case .leftMouseDown, .rightMouseDown, .otherMouseDown:
             unseenShortcut.noteEvent(modifiers: event.modifierFlags)
-            let committed = session.mouseDown(at: event.timestamp, sender: sender)
-            keySeq = record(
-                KeyResult(kind: committed ? .commit : .reset), start: start,
-                eventTime: event.timestamp)
+            let clicked = sender.map { ObjectIdentifier($0 as AnyObject) }
+            let kind = session.mouseDown(
+                at: event.timestamp, sender: sender,
+                inTypedClient: clicked != nil && clicked == clientID)
+            keySeq = record(KeyResult(kind: kind), start: start, eventTime: event.timestamp)
             return false
         default:
             return false
@@ -143,11 +147,15 @@ final class DauInputController: IMKInputController {
 
         let timed = TimedClient(client)
         if event.type == .flagsChanged {
-            // ⌘ alone leaves the word; only a word end the app ran itself is ended (D4).
+            // ⌘ or ⌃ alone leaves the word; only a word end the app ran itself is ended (D4).
             let kind =
-                commandDown
-                ? session.commandDown(client: timed)
-                : session.unseenShortcut(time: event.timestamp, client: timed)
+                if commandDown {
+                    session.commandDown(client: timed)
+                } else if unseen {
+                    session.unseenShortcut(time: event.timestamp, client: timed)
+                } else {
+                    session.controlDown(client: timed)
+                }
             guard let kind else { return false }
             keySeq = record(
                 KeyResult(kind: kind), calls: timed.calls, start: start,

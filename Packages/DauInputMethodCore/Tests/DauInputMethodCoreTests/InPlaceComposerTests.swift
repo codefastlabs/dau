@@ -177,6 +177,7 @@ struct InPlaceComposerTests {
         _ key: String, _ expected: String
     ) {
         var s = Self.backspaceSession()
+        s.composer.wordEndDelivery = .given
         s.type(typed)
         #expect(s.doc.text == locked)
         let before = s.doc.calls.count

@@ -163,7 +163,15 @@ Dãy phím ngẫu nhiên hai đến năm từ, nhiều Return bị giữ trong m
 | Không có ⌫ | 146 đến 399 dãy sai | 0 ở cả 24 cấu hình |
 | Có ⌫ rồi gõ tiếp ở khoảng một phần năm số từ | 204 đến 440 dãy sai | 16 đến 50 dãy sai |
 
-Nhóm còn sai có ⌫ nằm giữa một Return bị lỡ và phím hỏi kế tiếp: ⌫ xoá danh sách phím mà `UnseenWordEnd` dùng để tách từ. Khi D20 tắt, một đến năm dãy trong nhóm này đúng nếu không có luật mới; khi D20 bật thì không có dãy nào như vậy.
+Nhóm còn sai của bảng này có ⌫ nằm giữa một Return bị lỡ và phím hỏi kế tiếp. Nhóm đó và hai nhóm khác đã sửa bằng cách giữ danh sách phím qua ⌫, tìm ranh giới ngay ở ⌫, cú bấm chuột và lúc ⌃ nhấn xuống, và nhận chữ app viết ở đầu dòng mới là một phần của ranh giới. Đo ngày 23/12/2026 trên cùng máy, app trả lời kịp nhịp gõ (20 và 80 ms), app chưa đưa hay từng giữ Return, so với chữ khi bộ gõ thấy Return:
+
+| Dãy phím | Số dãy, D20 bật / tắt | Sai khi chưa sửa | Sai khi đã sửa |
+|---|---|---|---|
+| Return kèm "// " ở dòng mới | 4.500 / 4.500 | 1.488 / 1.472 | 74 / 107 |
+| ⌫ rồi gõ tiếp ở khoảng một phần ba số từ | 4.500 / 4.500 | 133 / 119 | 78 / 75 |
+| cú bấm chuột ngay sau Return | 1.800 / 1.800 | 275 / 306 | 9 / 14 |
+
+Các dãy còn sai kết thúc ngay ở Return bị giữ: chưa có thao tác nào sau đó để Dấu hỏi app, nên từ trước Return còn nguyên chữ đang hiện tới thao tác kế tiếp. Riêng 9 dãy có ⌫, khi D20 tắt và gõ đều 20 ms một phím, sai vì lý do khác: phím ngay sau ⌫ tới trước 50 ms nên Dấu không hỏi lại vị trí con trỏ (N3, ý "Ngoại lệ app giữ Return").
 
 Dãy phím trộn Return bị giữ (có dãy kèm thụt đầu dòng 4 dấu cách), Return đưa cho bộ gõ, cú bấm chuột, ⌘S, ⌘V và chữ app tự chèn, 10.000 dãy mỗi cấu hình, app chậm 0 đến 100 ms nhưng kịp nhịp gõ: chỉ các lần vốn có thì sai 534 đến 1.642 dãy, thêm `endWordBeforeKey` thì sai 39 đến 212 dãy và không dãy nào từ đúng thành sai. Phần lớn dãy còn sai là app đưa một Return rồi giữ Return sau đó, khi Dấu đã thôi hỏi; ở app từng bị thấy giữ phím chỉ còn 12 đến 23 dãy.
 

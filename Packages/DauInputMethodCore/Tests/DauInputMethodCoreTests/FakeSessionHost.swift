@@ -65,9 +65,12 @@ final class FakeSessionHost: TypingSessionHost {
         }
     }
 
-    func mouseDown() {
+    /// `inTypedClient` false: the click comes from another client than the keys.
+    func mouseDown(inTypedClient: Bool = true) {
         session.reentry.run { [self] in
-            _ = session.mouseDown(at: current!.document.now, sender: current)
+            kinds.append(
+                session.mouseDown(
+                    at: current!.document.now, sender: current, inTypedClient: inTypedClient))
         }
     }
 

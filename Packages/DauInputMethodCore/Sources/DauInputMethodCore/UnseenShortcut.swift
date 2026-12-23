@@ -8,6 +8,7 @@ import AppKit
 /// without ⌘ says nothing about it.
 public struct UnseenShortcut: Equatable {
     private var commandDown = false
+    private var controlDown = false
     private var commandEventSeen = false
 
     public init() {}
@@ -17,6 +18,7 @@ public struct UnseenShortcut: Equatable {
     public mutating func modifiersChanged(_ flags: NSEvent.ModifierFlags) -> Bool {
         let down = flags.contains(.command)
         defer { commandDown = down }
+        controlDown = flags.contains(.control)
         guard !down, commandDown else { return false }
         defer { commandEventSeen = false }
         return !commandEventSeen
@@ -25,6 +27,11 @@ public struct UnseenShortcut: Equatable {
     /// ⌘ goes down with this change to `flags`; ask before `modifiersChanged`.
     public func commandGoesDown(_ flags: NSEvent.ModifierFlags) -> Bool {
         flags.contains(.command) && !commandDown
+    }
+
+    /// The same for ⌃.
+    public func controlGoesDown(_ flags: NSEvent.ModifierFlags) -> Bool {
+        flags.contains(.control) && !controlDown
     }
 
     /// A key or a click with `modifiers` reached the input method, which handles it itself.

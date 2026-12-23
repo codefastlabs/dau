@@ -8,7 +8,7 @@ M7 (Phát hành) và M8 (Website) đóng ngày 01/12/2026; tóm tắt ở [`Road
 
 ## Việc tiếp theo
 
-- M11: bốn lỗi ở nhịp người gõ đã sửa và đo đúng trên app thật: Safari `arrow-edit` khi trang bận, WebStorm khôi phục ở Enter lần đầu, Zed Return và Sublime Tab ([`Compatibility.md`](Compatibility.md) mục 5.1, 5.9, 5.13). Ở Chrome, Dấu giữ chữ sau phím tắt ⌘ tới bản sao ⌘ nhả; lỗi còn lại của Chrome đều là mức 3. Tiếp theo là đo việc mở 1 và 5 để sửa hay xếp mức, cùng phần còn lại của việc mở 6. Thứ tự các mốc sau M11 nằm ở [`Roadmap.md`](Roadmap.md) mục "Thứ tự các mốc còn lại".
+- M11: bốn lỗi ở nhịp người gõ đã sửa và đo đúng trên app thật: Safari `arrow-edit` khi trang bận, WebStorm khôi phục ở Enter lần đầu, Zed Return và Sublime Tab ([`Compatibility.md`](Compatibility.md) mục 5.1, 5.9, 5.13). Ở Chrome, Dấu giữ chữ sau phím tắt ⌘ tới bản sao ⌘ nhả; lỗi còn lại của Chrome đều là mức 3. Tiếp theo là đo việc mở 1 và 5 để sửa hay xếp mức. Thứ tự các mốc sau M11 nằm ở [`Roadmap.md`](Roadmap.md) mục "Thứ tự các mốc còn lại".
 - Lỗi gõ xếp mức theo D13 ý "Mức của lỗi gõ": M11 giữ lỗi mức 1 và 2; lỗi mức 3 (Chrome ở 1 và 10 ms, Chrome khi trang treo) nằm ở [`Compatibility.md`](Compatibility.md) mục 6.11. Nhịp 1 và 10 ms là phép thử phím dồn, không phải tốc độ gõ thật (người gõ tiếng Việt đã đo có p10 là 77 ms, mục 4 cùng file), nên lỗi ở đó không là lý do gắn nhãn gạch chân.
 - Trang web (ngoài mốc): trang theo canvas mới đã triển khai, cả `/` và `/en` ([`Website.md`](Website.md)).
 
@@ -16,12 +16,10 @@ M7 (Phát hành) và M8 (Website) đóng ngày 01/12/2026; tóm tắt ở [`Road
 
 API IMK giúp được từng việc: [`IMKCapabilities.md`](research/IMKCapabilities.md) mục 4.
 
-1. M11: ở Zed, khi thao tác ngay sau Return là cú bấm chuột hay phím tắt có ⌃ thì từ trước Return giữ nguyên chữ đang hiện (suy luận từ mã nguồn Zed, chưa đo). Mũi tên và phím tắt ⌘ ngay sau Return đã sửa. WebStorm đã sửa theo D4 ý "Ô chọn rồi gõ" ([`Compatibility.md`](Compatibility.md) mục 5.9, 5.13). Cursor còn ca "đeeuf" chưa rõ cơ chế (không gặp lại trong 10 lượt trên 3.32.10) và thế hoà ở đầu văn bản; ca vùng thay còn chọn đã sửa ([`MonacoInput.md`](research/MonacoInput.md) mục 6.7).
+1. M11: Cursor còn ca "đeeuf" chưa rõ cơ chế (không gặp lại trong 10 lượt trên 3.32.10) và thế hoà ở đầu văn bản; ca vùng thay còn chọn đã sửa ([`MonacoInput.md`](research/MonacoInput.md) mục 6.7).
 2. M11: "goossens␣⌫⌫sx⌫␣" ra "gôsens". Sau phím gõ lại chữ vừa xoá (D20), "x" rồi ⌫ đặt mốc khôi phục về chữ đang hiện là "gôsens", theo D4 ý "Mốc khôi phục". Engine gõ thẳng "goossensx⌫␣" cũng ra "gôsens". Sửa lỗi này cần xem lại ý đó của D4 cho ⌫ trên một từ đang gõ lại.
 3. M11: `DictionarySweepTests.englishEditSweep` chưa là cổng chặn: đường sửa tiếng Anh ra sai chỉ thấy khi đọc TSV. Cần `#expect` để mỗi đường sai phải là từ đã gõ hoặc nằm trong danh sách chấp nhận rõ trong test (gõ lại phím dấu k=2 theo hệ quả đã chấp nhận của D20), mất chữ hay đổi lớp thì đỏ; kiểm là đỏ trên mã `72877a2` (16 + 1 đường) và xanh trên HEAD.
 4. M11: D13 coi gõ sai ở một app là lỗi phải sửa, nhưng D11 (Terminal hiện lại chữ đã xoá) vẫn ghi lỗi đó là hệ quả đã chấp nhận; ca này cần đo cách sửa ở app thật rồi sửa, hoặc ghi số đo cạnh hệ quả đó trong `Decisions.md`.
 5. M11: lúc Dấu giữ chữ sau phím tắt, phím khác ký tự tới khi Dấu đang gọi vào app thì đi trước chữ đang giữ (suy luận từ mã, chưa đo; [`ChromeShortcutOrder.md`](research/ChromeShortcutOrder.md) mục 4). Cần đo để sửa hay xếp mức.
-6. M11: từ sau Return do app tự chạy đã đúng trên Zed với D20 bật ([`Compatibility.md`](Compatibility.md) mục 5.13); các nhóm còn sai trên tài liệu giả ghi ở [`UnseenEdits.md`](research/UnseenEdits.md) mục 4.2. Cần đo thêm: "ban↩worry " trên Zed với D20 tắt; " as ", "(ddaay ", ""oo " và ⌘S rồi " as " ở Cursor (tệp trống, `editor.accessibilitySupport` là `off`, trước Return đầu tiên từ khi Dấu khởi động), vì ô chỉ giữ từ trước con trỏ mới chạy đúng trên ô giả (D11).
-7. M11: ở app giữ Return, ⌫ gõ giữa một Return bị lỡ và phím hỏi kế tiếp làm từ sau đó có thể sai ("address↩xin⌫d↩ddi" giữ "ddi"; [`UnseenEdits.md`](research/UnseenEdits.md) mục 4.2). Cần giữ danh sách phím của từ qua ⌫ mà không coi ⌫ chưa áp là đã áp.
 
 Việc mở của các mốc sau và việc chưa gắn mốc nằm ở [`Roadmap.md`](Roadmap.md). Google Docs thay tại chỗ sai là giới hạn đã biết ([`Compatibility.md`](Compatibility.md) mục 5.10). Lỗi gõ mức 3 của D13 nằm ở [`Compatibility.md`](Compatibility.md) mục 6.11.

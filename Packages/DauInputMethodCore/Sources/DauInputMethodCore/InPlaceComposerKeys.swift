@@ -35,11 +35,33 @@ extension InPlaceComposer {
     public mutating func commandDown(engine: inout VietEngine, client: some InPlaceClient)
         -> Outcome?
     {
+        endWordAtModifier(isCommand: true, engine: &engine, client: client)
+    }
+
+    /// ⌃ went down, as `commandDown`: Zed runs ⌃E itself too. An app that gives Return is not
+    /// asked (N3), nor is one while ⌘ is down: whitespace found then may be a shortcut's own.
+    public mutating func controlDown(engine: inout VietEngine, client: some InPlaceClient)
+        -> Outcome?
+    {
+        guard wordEndDelivery != .given, !lookedAtCommandDown else { return nil }
+        return endWordAtModifier(isCommand: false, engine: &engine, client: client)
+    }
+
+    /// A mouse button went down: a word end the input method never saw is looked for before the
+    /// click moves the caret, in an app that may withhold Return (N3). The caller resets the word.
+    mutating func endWordAtClick(engine: VietEngine, client: some InPlaceClient) -> Outcome? {
+        guard wordEndDelivery != .given, !commitPending else { return nil }
+        return endWordBeforeUnseenEnd(engine: engine, client: client)
+    }
+
+    private mutating func endWordAtModifier(
+        isCommand: Bool, engine: inout VietEngine, client: some InPlaceClient
+    ) -> Outcome? {
         guard !commitPending else { return nil }
         keyWordAfterUnseenEnd = nil
         lookedAtCommandDown = false
         let ended = endWordBeforeUnseenEnd(engine: engine, client: client)
-        lookedAtCommandDown = true
+        lookedAtCommandDown = isCommand
         guard let after = keyWordAfterUnseenEnd else { return nil }
         guard after.engine.isComposing else {
             reset(engine: &engine)
@@ -71,7 +93,7 @@ extension InPlaceComposer {
         }
         guard !text.isEmpty else { return Outcome(kind: .heldTyped) }
         let typed = String(String.UnicodeScalarView(text))
-        typedSinceAnswer += typed.utf16
+        typedSinceAnswer.append(typed)
         client.insertText(
             typed, replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
         return Outcome(consumed: true, kind: .heldTyped)
@@ -167,6 +189,7 @@ extension InPlaceComposer {
         keyKeysAtCaret = keysAtCaret
         switch route {
         case .ignore, .move, .step: break  // `endWordBeforeUnseenEnd` reads it, `reset` clears it
+        case .backspace: lookedAtCommandDown = false  // reads it too, `handleBackspace` sets it
         default:
             keysAtCaret = []
             lookedAtCommandDown = false
@@ -175,6 +198,7 @@ extension InPlaceComposer {
         keySelection = nil
         keyPassThroughWord = passThroughWord
         tracker.lateness.keyInBurst = !settled
+        if !settled { anchorsAfterBackspace = false }
         armBackspaceWait(sinceLast: sinceLast)
         let lastProduced = takeProducedWord(for: route)
         let lastRestoredDouble = restoredDouble
@@ -216,6 +240,7 @@ extension InPlaceComposer {
             moveNotApplied = KeyNotApplied.run(keyMoveRun, then: route, caret: caret)
             return ended ?? Outcome(kind: .reset)
         case .backspace:
+            let ended = endWordBeforeBackspace(engine: &engine, client: client)
             if !engine.isComposing, var remembered = lastRestoredDouble {
                 remembered.backspace()
                 if !remembered.shown.isEmpty, remembered.composition.isComposing {
@@ -246,7 +271,7 @@ extension InPlaceComposer {
                 retype.composed = shown
                 firstRetypedKey = retype
             }
-            return outcome
+            return ended ?? outcome
         case .endWord:
             wordEndDelivery.noteGiven()
             if let retype = lastRetype, retype.typed == 0, showsRetyped(retype, engine: engine) {
@@ -271,15 +296,38 @@ extension InPlaceComposer {
         return lastProduced
     }
 
-    /// ⌫ is never consumed and makes no client call (D32, N3): the app's own Delete removes
-    /// the last character shown, marks included, and the engine drops the same letter.
+    /// ⌫ in a word its end would restore, in an app that may withhold Return: the word before an
+    /// unseen word end ends first, as no later key can restore a word ⌫ went into (D4). The
+    /// engine holds the letters after that word end. It may stand right before the letter ⌫
+    /// deletes, so the word without that letter counts too ("law", Return, "n": "lăn" stays).
+    private mutating func endWordBeforeBackspace(
+        engine: inout VietEngine, client: some InPlaceClient
+    ) -> Outcome? {
+        guard wordEndDelivery != .given else { return nil }
+        let ended = endWordBeforeUnseenEnd(
+            engine: engine, endingBefore: keysAtCaret.last?.engineBefore, client: client)
+        guard let after = keyWordAfterUnseenEnd else { return nil }
+        keyKeysAtCaret = []
+        continueAfterUnseenEnd(after, engine: &engine)
+        return ended
+    }
+
+    /// ⌫ is never consumed, and but for `endWordBeforeBackspace` makes no client call (D32, N3):
+    /// the app's own Delete removes the last character shown, marks included, and the engine
+    /// drops the same letter.
     private mutating func handleBackspace(lastProduced: ProducedWord?, engine: inout VietEngine)
         -> Outcome
     {
         let wasComposing = engine.isComposing
         let recordedBefore = tracker.followed.editsRecorded
-        typedSinceAnswer = []
         engine.backspace()
+        if engine.isComposing, let deleted = keyKeysAtCaret.last {
+            typedSinceAnswer.backspace(deleted.typed.count)
+            keysAtCaret = keyKeysAtCaret.dropLast()
+        } else {
+            typedSinceAnswer.clear()
+            keysAtCaret = []
+        }
         if wasComposing {
             tracker.backspacePassedThrough()
         } else {
@@ -289,6 +337,7 @@ extension InPlaceComposer {
             tracker.endWord()
             before = .unknown
             checkedLockedWord = false
+            anchorsAfterBackspace = tracker.followed.caret == nil
         }
         if !wasComposing, let lastProduced, !lastProduced.backspaced {
             // The one ⌫ over the character that ended the produced word.
@@ -537,7 +586,7 @@ extension InPlaceComposer {
     /// followed from the selection's start for the late-answer proof (D11).
     private mutating func passOverSelection(_ scalar: Unicode.Scalar, selection: NSRange) -> Outcome
     {
-        typedSinceAnswer = []
+        typedSinceAnswer.clear()
         let typed = String(Character(scalar))
         tracker.anchor(at: selection.location)
         tracker.typedAtCaret(typed)

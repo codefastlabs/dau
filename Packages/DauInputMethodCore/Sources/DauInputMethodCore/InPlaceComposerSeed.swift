@@ -286,6 +286,7 @@ extension InPlaceComposer {
         case .passThrough:
             // D20 does not apply ("viet" + j → "vietj"); the engine keeps the word, so the
             // next keys continue it (the seed is the D4 baseline).
+            if engine.lastShown == nil { passThroughWord = word + [scalar] }
             return typeIntoSeededWord(scalar, location: selection.location, client: client)
         case .replace(let deleteCount, let insert):
             guard deleteCount <= word.count else {

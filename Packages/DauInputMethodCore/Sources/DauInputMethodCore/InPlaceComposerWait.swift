@@ -116,7 +116,8 @@ extension InPlaceComposer {
     mutating func currentAnswer(of client: some InPlaceClient) -> NSRange {
         let answer = Self.selectedRange(of: client)
         keyAnswer = answer
-        typedSinceAnswer = []
+        typedSinceAnswer.answered(
+            atFollowedCaret: answer.length == 0 && answer.location == tracker.followed.caret)
         guard let caret = tracker.caretBeforeReplacing(answer) else { return answer }
         answeredMidReplacement = true
         return NSRange(location: caret, length: 0)
@@ -129,21 +130,27 @@ extension InPlaceComposer {
     /// WebKit's key queue, from Chrome, whose cache answers late with the ⌫ already queued
     /// ahead in the page. So it asks again every `backspaceWaitStep` until the answer moves
     /// or `backspaceWaitLimit` passes, then goes on with the latest answer. A later step of the
-    /// key gets the same answer without asking.
-    mutating func askSelection(client: some InPlaceClient) -> NSRange {
+    /// key gets the same answer without asking. `isSettled`: the first answer is right as it is,
+    /// although it is the caret before that ⌫.
+    mutating func askSelection(
+        client: some InPlaceClient,
+        isSettled: (inout InPlaceComposer, NSRange) -> Bool = { _, _ in false }
+    ) -> NSRange {
         if let keySelection { return keySelection }
-        let answer = askOrWait(client: client)
+        let answer = askOrWait(client: client, isSettled: isSettled)
         keySelection = answer
         return answer
     }
 
-    private mutating func askOrWait(client: some InPlaceClient) -> NSRange {
+    private mutating func askOrWait(
+        client: some InPlaceClient, isSettled: (inout InPlaceComposer, NSRange) -> Bool
+    ) -> NSRange {
         var answer = currentAnswer(of: client)
         guard let wait = armedBackspaceWait else { return answer }
         armedBackspaceWait = nil
         let pending = wait.pending
         // A run of steps may answer with only its first keys applied.
-        guard !wait.isApplied(answer) else { return answer }
+        guard !wait.isApplied(answer), !isSettled(&self, answer) else { return answer }
         // The limit counts the time of the asks too, from the client's clock.
         let start = client.waitClock
         var asks = 0
@@ -219,7 +226,7 @@ extension InPlaceComposer {
         -> Bool
     {
         prepareToTypeAtCaret(client: client)
-        typedSinceAnswer += String(Character(scalar)).utf16
+        typedSinceAnswer.append(String(Character(scalar)))
         client.insertText(
             String(Character(scalar)),
             replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
@@ -233,7 +240,8 @@ extension InPlaceComposer {
     /// after a reset that no D20 read came before, in an app that may withhold Return
     /// (`WordEndDelivery`): with no caret followed, no missed word end would show.
     private mutating func prepareToTypeAtCaret(client: some InPlaceClient) {
-        let anchorsForWordEnds = !askedForAnchor && wordEndDelivery != .given
+        let anchorsForWordEnds =
+            (!askedForAnchor || anchorsAfterBackspace) && wordEndDelivery != .given
         let anchors =
             (shortcutSinceAnswer || anchorsForWordEnds) && tracker.followed.caret == nil
             && !readUnavailable
@@ -242,6 +250,7 @@ extension InPlaceComposer {
         guard anchors else { return }
         let afterShortcut = shortcutSinceAnswer
         askedForAnchor = true
+        anchorsAfterBackspace = false
         shortcutSinceAnswer = false
         guard answer.length == 0, answer.location != NSNotFound, answer.location >= 0 else {
             return
@@ -254,7 +263,7 @@ extension InPlaceComposer {
         prepareToTypeAtCaret(client: client)
         let text = insert.description
         client.insertText(text, replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
-        typedSinceAnswer += text.utf16
+        typedSinceAnswer.append(text)
         tracker.didInsertAtCursor(text)
     }
 }

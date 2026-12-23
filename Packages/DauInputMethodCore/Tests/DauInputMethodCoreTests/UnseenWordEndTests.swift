@@ -119,7 +119,7 @@ struct UnseenWordEndTests {
     }
 
     @Test(
-        "an arrow, a shortcut or ⌘ going down right after the Return: the word before it is restored",
+        "an arrow, a shortcut, ⌘ or ⌃ going down right after the Return: the word before it is restored",
         arguments: [
             ("Quans Sunrise", "\n", "", "Quán Sunrise\n"),
             ("windows", "\n\n", "", "windows\n\n"),
@@ -133,13 +133,14 @@ struct UnseenWordEndTests {
         let ends: [(inout InPlaceSession) -> Void] = [
             { $0.key(.step(-1)) }, { $0.key(.move) }, { $0.key(.ignore) },
             { s in _ = s.composer.commandDown(engine: &s.engine, client: s.doc) },
+            { s in _ = s.composer.controlDown(engine: &s.engine, client: s.doc) },
         ]
         for (index, end) in ends.enumerated() {
             let (s, calls) = Self.ended(before, unseen: unseen, after, by: end)
             #expect(s.doc.text == expected)
             #expect(s.doc.cursor == expected.utf16.count)
-            // ⌘ going down ends no word but the one before the Return.
-            #expect(s.engine.isComposing == (index == 3 && !after.isEmpty))
+            // ⌘ or ⌃ going down ends no word but the one before the Return.
+            #expect(s.engine.isComposing == (index >= 3 && !after.isEmpty))
             #expect(s.overCalls == 0)
             #expect(calls.filter { if case .read = $0 { true } else { false } }.count == 1)
             #expect(calls.filter { if case .insert = $0 { true } else { false } }.count == 1)
@@ -170,6 +171,38 @@ struct UnseenWordEndTests {
             by: { s in _ = s.composer.commandDown(engine: &s.engine, client: s.doc) })
         #expect(s.doc.text == "Sủnise")
         #expect(s.engine.isComposing)
+    }
+
+    @Test("where Return is given, ⌃ going down and a click ask nothing")
+    func givenReturnAsksNothingMore() {
+        var s = InPlaceSession()
+        s.composer.wordEndDelivery = .given
+        s.type("Sunrise")
+        let calls = s.doc.calls.count
+        #expect(s.composer.controlDown(engine: &s.engine, client: s.doc) == nil)
+        #expect(s.composer.endWordAtClick(engine: s.engine, client: s.doc) == nil)
+        #expect(s.doc.calls.count == calls)
+    }
+
+    @Test("⌃ pressed alone, then an arrow: the arrow still looks for the Return")
+    func arrowAfterControl() {
+        var s = InPlaceSession()
+        s.type("Sunrise")
+        _ = s.composer.controlDown(engine: &s.engine, client: s.doc)
+        s.doc.defaultAction(.endWord)
+        s.key(.step(-1))
+        #expect(s.doc.text == "Sunrise\n")
+    }
+
+    @Test("⌃ going down while ⌘ is down: a line break found then is the shortcut's own (D4)")
+    func controlWhileCommandDown() {
+        var s = InPlaceSession()
+        s.type("Sunrise")
+        _ = s.composer.commandDown(engine: &s.engine, client: s.doc)
+        s.doc.defaultAction(.endWord)
+        #expect(s.composer.controlDown(engine: &s.engine, client: s.doc) == nil)
+        #expect(s.composer.endWordAtClick(engine: s.engine, client: s.doc) == nil)
+        #expect(s.doc.text == "Sủnise\n")
     }
 
     @Test("a word its end would not change asks nothing", arguments: ["Vieetj", "car"])

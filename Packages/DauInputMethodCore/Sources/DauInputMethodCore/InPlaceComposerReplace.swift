@@ -289,7 +289,7 @@ extension InPlaceComposer {
         case .replace(let range):
             attempt.replacement = range
             client.insertText(text, replacementRange: range)
-            typedSinceAnswer = []
+            typedSinceAnswer.clear()
             tracker.didReplace(range, text: text)
             probeField(after: range, text: text, client: client)
             result.kind = .replace
@@ -315,7 +315,7 @@ extension InPlaceComposer {
     ) -> Outcome {
         let range = NSRange(location: followed - deleteCount, length: deleteCount)
         client.insertText(text, replacementRange: range)
-        typedSinceAnswer = []
+        typedSinceAnswer.clear()
         tracker.didReplace(range, text: text)
         probeField(after: range, text: text, client: client)
         var result = Outcome(consumed: true, kind: kind)

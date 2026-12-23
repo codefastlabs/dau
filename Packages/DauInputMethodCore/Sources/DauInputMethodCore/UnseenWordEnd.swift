@@ -63,7 +63,10 @@ struct UnseenWordEnd {
         let unseen = caret - followed
         guard unseen > 0, word.isComposing else { return nil }
         let shown = units(word.lastShown != nil ? word.shown : passedThrough)
-        guard let gaps = gaps(in: read, between: shown, unseen: unseen), let first = gaps.first
+        guard
+            let gaps = gaps(in: read, between: shown, unseen: unseen)
+                ?? gaps(in: read, between: shown, unseen: unseen, withLineStarts: true),
+            let first = gaps.first
         else { return nil }
         let after = Array(shown[first.offset...])
         guard typedSinceAnswer.suffix(after.count).elementsEqual(after),
@@ -85,28 +88,43 @@ struct UnseenWordEnd {
     /// The whitespace inside the word at the end of `read`, first to last, each run with the
     /// number of units of `shown` before it. nil: `read` ends with something else than the word,
     /// or, too short to reach the word's start, does not account for all `unseen` units.
-    private static func gaps(in read: [UInt16], between shown: [UInt16], unseen: Int)
-        -> [(offset: Int, text: [UInt16])]?
-    {
+    /// `withLineStarts`: a run may go on after its line break with what the app starts the new
+    /// line with (`lineStart`).
+    private static func gaps(
+        in read: [UInt16], between shown: [UInt16], unseen: Int, withLineStarts: Bool = false
+    ) -> [(offset: Int, text: [UInt16])]? {
         var gaps: [(offset: Int, text: [UInt16])] = []
         var left = unseen
         var offset = shown.count
-        for unit in read.reversed() where offset > 0 {
+        var rest = read[...]
+        while offset > 0, let unit = rest.last {
             if unit == shown[offset - 1] {
                 offset -= 1
-            } else if left > 0, isWordEndSpace(unit) {
-                left -= 1
-                if gaps.last?.offset == offset {
-                    gaps[gaps.count - 1].text.append(unit)
-                } else {
-                    gaps.append((offset, [unit]))
-                }
+                rest.removeLast()
+                continue
+            }
+            let start = withLineStarts ? lineStart(endingWith: rest.suffix(left)) : nil
+            guard left > 0, let gap = start ?? (isWordEndSpace(unit) ? rest.suffix(1) : nil)
+            else { return nil }
+            left -= gap.count
+            rest.removeLast(gap.count)
+            if gaps.last?.offset == offset {
+                gaps[gaps.count - 1].text += gap.reversed()
             } else {
-                return nil
+                gaps.append((offset, gap.reversed()))
             }
         }
         guard left == 0 || offset == 0 else { return nil }
         return gaps.reversed().map { ($0.offset, $0.text.reversed()) }
+    }
+
+    /// The end of `units` from its last line break, when it ends no word: what an editor writes at
+    /// Return to go on with a comment or a list ("// ", "- ").
+    private static func lineStart(endingWith units: ArraySlice<UInt16>) -> ArraySlice<UInt16>? {
+        guard let lineBreak = units.lastIndex(where: { $0 == 0x0A || $0 == 0x0D }),
+            InPlaceComposer.word(in: Array(units[lineBreak...])).isEmpty
+        else { return nil }
+        return units[lineBreak...]
     }
 
     /// The keys typed after each gap and before the next one; nil when a gap stands inside the
@@ -130,7 +148,7 @@ struct UnseenWordEnd {
     }
 
     /// Whitespace or a newline: what Return and Tab put in a text editor. Other characters
-    /// reach the input method as keys, so they are not taken for a missed word end.
+    /// reach the input method as keys, so alone they are not taken for a missed word end.
     static func isWordEndSpace(_ unit: UInt16) -> Bool {
         Unicode.Scalar(unit).map { CharacterSet.whitespacesAndNewlines.contains($0) } ?? false
     }

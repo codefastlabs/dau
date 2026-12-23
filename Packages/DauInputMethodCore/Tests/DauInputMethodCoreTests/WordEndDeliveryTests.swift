@@ -68,6 +68,109 @@ struct WordEndDeliveryTests {
         }
     }
 
+    @Test(
+        "a withheld Return that goes on with a comment or a list ends the word before it",
+        arguments: ["// ", "- ", "> ", "2. "], [0, 4])
+    func withheldReturnWithLineStart(_ lineStart: String, _ indent: Int) {
+        for setup in [Setup(), Setup(addMarks: false), Setup(interval: 0.02)] {
+            for delivery in [WordEndDelivery.unknown, .withheld(givenSince: 0)] {
+                for keys in [
+                    "program⇥tooi ", "Sunrise⇥w ", "Quans Sunrise⇥Raats ngon ", "ddi⇥ddi ",
+                    "eng⇥anh⇥quas ", "Sunrise⇥⇥tooi ", "management⇥tooi↵ddi ",
+                ] {
+                    let (seen, withheld, over) = Self.seenAndWithheld(
+                        keys, setup: setup, delivery: delivery, indent: indent,
+                        lineStart: lineStart)
+                    #expect(withheld == seen, "\(keys)")
+                    #expect(over == 0, "\(keys)")
+                }
+            }
+        }
+    }
+
+    @Test(
+        "⌫ in a word near a withheld Return leaves the text a given one does",
+        arguments: [
+            "address↵xin⌫d↵ddi ", "Sunrise↵b⌫ban, ", "Sunrise↵⌫ ban ", "windows↵d⌫hoaf ",
+            "vaf↵nh⌫h↵ddi ", "law↵n⌫nh↵ddi ", "law↵nh⌫⌫nh↵ddi ", "nh↵qu⌫uas ", "ban↵nh⌫w ",
+            "too⌫oi↵ddi ", "eng↵e⌫w↵b⌫ban, ddi ",
+            // ⌫ past the start of the line, then on in the word before it.
+            "program uw⌫⌫uw↵ddi ", "ban vaf⌫⌫⌫anh↵quas ",
+        ], [true, false])
+    func backspaceNearWithheldReturn(_ keys: String, _ addMarks: Bool) {
+        for interval in [0.02, 0.08] {
+            for delivery in [WordEndDelivery.unknown, .withheld(givenSince: 0)] {
+                let (seen, withheld, over) = Self.seenAndWithheld(
+                    keys, setup: Setup(addMarks: addMarks, interval: interval), delivery: delivery)
+                #expect(withheld == seen)
+                #expect(over == 0)
+            }
+        }
+    }
+
+    @Test("D20 off, ⌫ past what Dấu typed: the next character asks where the caret is")
+    func backspacePastTypedText() {
+        var s = InPlaceSession("xin chao ")
+        s.composer.addMarksEnabled = false
+        s.interval = 0.08
+        s.type("vaf⌫⌫⌫a")
+        s.interval = 0.02
+        s.type("nh")
+        s.doc.defaultAction(.endWord)
+        s.type("quas ")
+        #expect(s.doc.text == "xin chaoanh\nquá ")
+        #expect(s.overCalls == 0)
+    }
+
+    @Test("D20 off, ⌫ not applied yet when the next key comes: its caret is not followed")
+    func lateBackspacePastTypedText() {
+        for interval in [0.02, 0.08] {
+            var s = LateSession("mot hai")
+            s.composer.addMarksEnabled = false
+            s.interval = interval
+            s.type("ddi⌫⌫⌫")
+            #expect(s.appText == "mot ha")
+            if interval < InPlaceComposer.settleInterval {
+                s.type("d", answeredFrom: "mot hai")
+            } else {
+                s.type("d")
+            }
+            s.type("di ")
+            #expect(s.appText == "mot hađi ")
+        }
+    }
+
+    @Test("⌫ asks once in a word its end would change, and never where Return is given")
+    func backspaceAsks() {
+        for (keys, delivery, asks) in [
+            ("Sunrise", WordEndDelivery.unknown, 1), ("Sunrise", .withheld(givenSince: 0), 1),
+            ("Sunrise", .given, 0), ("Vieetj", .withheld(givenSince: 0), 0),
+        ] {
+            var s = InPlaceSession()
+            s.composer.wordEndDelivery = delivery
+            s.interval = 0.08
+            s.type(keys)
+            let calls = s.doc.calls.count
+            s.type("⌫")
+            #expect(
+                Array(s.doc.calls[calls...]) == Array(repeating: .selectedRange, count: asks),
+                "\(keys), \(delivery)")
+        }
+    }
+
+    @Test("the caret a withheld Return and a ⌫ leave where it was is no reason to wait")
+    func noWaitAfterReturnAndBackspace() {
+        var s = InPlaceSession()
+        s.composer.wordEndDelivery = .withheld(givenSince: 0)
+        s.interval = 0.08
+        s.type("address")
+        s.doc.defaultAction(.endWord)
+        s.type("x⌫w")
+        #expect(s.doc.text == "address\nư")
+        #expect(s.waits.last == .some(nil))
+        #expect(s.overCalls == 0)
+    }
+
     @Test("a Return found in the text is remembered, and one that comes later does not undo it")
     func learnsWithheld() {
         var s = Setup().typed("Sunrise", "tooi ", seen: false)
@@ -168,9 +271,10 @@ struct WordEndDeliveryTests {
     }
 
     /// Types `keys` twice, `↵` a Return the input method sees and one it does not; both texts.
-    /// `⇥`: the same Return with `indent` spaces put in after the newline.
+    /// `⇥`: the same Return with `indent` spaces, then `lineStart`, put in after the newline.
     private static func seenAndWithheld(
-        _ keys: String, setup: Setup, delivery: WordEndDelivery = .unknown, indent: Int = 0
+        _ keys: String, setup: Setup, delivery: WordEndDelivery = .unknown, indent: Int = 0,
+        lineStart: String = ""
     ) -> (seen: String, withheld: String, overCalls: Int) {
         var texts: [String] = []
         var over = 0
@@ -188,7 +292,9 @@ struct WordEndDeliveryTests {
                     s.type(String(key))
                     continue
                 }
-                s.doc.endWordText = key == "⇥" ? "\n" + String(repeating: " ", count: indent) : "\n"
+                s.doc.endWordText =
+                    key == "⇥"
+                    ? "\n" + String(repeating: " ", count: indent) + lineStart : "\n"
                 if seen { s.key(.endWord) } else { s.doc.defaultAction(.endWord) }
                 s.doc.endWordText = "\n"
             }

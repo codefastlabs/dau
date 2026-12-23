@@ -62,10 +62,9 @@ public struct InPlaceComposer {
     var keyMoveRun: KeyNotApplied?
     /// A shortcut went to the app and no answer anchored the caret since (`prepareToTypeAtCaret`).
     var shortcutSinceAnswer = false
-    /// The units Dấu typed at the caret since the app's last `selectedRange` answer, with no
-    /// other edit since (`keysTypedSinceAnswer`); `keyTypedSinceAnswer`: the same when this key began.
-    var typedSinceAnswer: [UInt16] = []
-    var keyTypedSinceAnswer: [UInt16] = []
+    /// `keyTypedSinceAnswer`: the same when this key began.
+    var typedSinceAnswer = TypedSinceAnswer()
+    var keyTypedSinceAnswer = TypedSinceAnswer()
     /// The last keys of the current word, each typed at the caret right after the one before
     /// (`UnseenWordEnd`); `keyKeysAtCaret`: the same when this key began.
     var keysAtCaret: [UnseenWordEnd.KeyAtCaret] = []
@@ -87,6 +86,9 @@ public struct InPlaceComposer {
     var answersStillWhileWaiting = false
     /// The caret was asked for to be followed (`prepareToTypeAtCaret`) since the last reset.
     var askedForAnchor = false
+    /// ⌫ took the word away with no caret followed: the next text asks again, unless it comes so
+    /// fast that the app may not have applied the ⌫.
+    var anchorsAfterBackspace = false
     /// What the app does with Return and Tab; the owner sets it after `activate` and keeps it
     /// (`WordEndDeliveries`).
     public var wordEndDelivery = WordEndDelivery.unknown
@@ -163,8 +165,9 @@ public struct InPlaceComposer {
     public mutating func reset(engine: inout VietEngine) {
         engine.reset()
         askedForAnchor = false
+        anchorsAfterBackspace = false
         tracker.invalidate()
-        typedSinceAnswer = []
+        typedSinceAnswer.clear()
         keysAtCaret = []
         lookedAtCommandDown = false
         before = .unknown
@@ -191,7 +194,7 @@ public struct InPlaceComposer {
         overtypeNotApplied = nil
         moveNotApplied = nil
         shortcutSinceAnswer = false
-        typedSinceAnswer = []
+        typedSinceAnswer.clear()
     }
 
     /// New activation (or another client): the client may give text again.
@@ -206,7 +209,7 @@ public struct InPlaceComposer {
         overtypeNotApplied = nil
         moveNotApplied = nil
         shortcutSinceAnswer = false
-        typedSinceAnswer = []
+        typedSinceAnswer.clear()
         answersStillWhileWaiting = false
         wordEndDelivery = .unknown
         field = FieldReplacement()

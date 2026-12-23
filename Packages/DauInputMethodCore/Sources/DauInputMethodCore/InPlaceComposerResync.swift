@@ -64,9 +64,9 @@ extension InPlaceComposer {
     /// answers an older text followed by the unit inserted at the caret last (`CursorTracker.prove`,
     /// form (b)).
     private var keysTypedSinceAnswer: [Unicode.Scalar]? {
-        let typed = String(decoding: keyTypedSinceAnswer, as: UTF16.self)
-            .precomposedStringWithCanonicalMapping
-        return keyTypedSinceAnswer.count >= 2 ? Array(typed.unicodeScalars) : nil
+        let run = keyTypedSinceAnswer.run
+        let typed = String(decoding: run, as: UTF16.self).precomposedStringWithCanonicalMapping
+        return run.count >= 2 ? Array(typed.unicodeScalars) : nil
     }
 
     /// A seeded outcome relabelled as a D11 re-sync; nil when nothing was seeded.
@@ -98,6 +98,35 @@ extension InPlaceComposer {
         keysAtCaret = keys
     }
 
+    /// The unseen word end that `read`, made before `selection`, shows in the word `keyOnWord`
+    /// holds.
+    private func unseenEnd(
+        in read: (location: Int, text: String)?, at selection: NSRange,
+        _ keyOnWord: (engine: VietEngine, key: UnseenWordEnd.Key)
+    ) -> UnseenWordEnd? {
+        guard tracker.coordinates == .document, selection.length == 0,
+            let followed = tracker.followed.caret,
+            let read, read.location == selection.location
+        else { return nil }
+        return UnseenWordEnd.find(
+            read: Array(read.text.utf16), caret: selection.location, followed: followed,
+            word: keyOnWord.engine, key: keyOnWord.key,
+            keysAtCaret: keyKeysAtCaret, typedSinceAnswer: keyTypedSinceAnswer.units,
+            passedThrough: keyPassThroughWord ?? [])
+    }
+
+    /// The same, with the key's one read (N3) made for it.
+    private mutating func unseenEnd(
+        at selection: NSRange, _ keyOnWord: (engine: VietEngine, key: UnseenWordEnd.Key),
+        client: some InPlaceClient
+    ) -> UnseenWordEnd? {
+        guard selection.length == 0, selection.location != NSNotFound,
+            selection.location > tracker.followed.caret ?? .max,
+            readOnce(before: selection.location, client: client) != nil
+        else { return nil }
+        return unseenEnd(in: wordEndRead, at: selection, keyOnWord)
+    }
+
     /// The text read before `selection` shows an unseen word end in the word `keyOnWord` holds
     /// (`UnseenWordEnd.find`): the caret is anchored at the app's answer and the split is sent
     /// in one `insertText`, unless it changes no text (Return, or a key that undoes a mark the
@@ -107,14 +136,7 @@ extension InPlaceComposer {
         selection: NSRange, attempt: Attempt,
         client: some InPlaceClient
     ) -> Outcome? {
-        guard tracker.coordinates == .document, selection.length == 0,
-            let followed = tracker.followed.caret,
-            let read = wordEndRead, read.location == selection.location,
-            let unseenEnd = UnseenWordEnd.find(
-                read: Array(read.text.utf16), caret: selection.location, followed: followed,
-                word: keyOnWord.engine, key: keyOnWord.key,
-                keysAtCaret: keyKeysAtCaret, typedSinceAnswer: keyTypedSinceAnswer,
-                passedThrough: keyPassThroughWord ?? []),
+        guard let unseenEnd = unseenEnd(in: wordEndRead, at: selection, keyOnWord),
             ClientRange.isUsable(position: selection.location)
         else { return nil }
         tracker.anchor(at: selection.location)
@@ -136,15 +158,18 @@ extension InPlaceComposer {
     /// input method never saw may stand before the caret, with no read since (`UnseenWordEnd`).
     /// Asks only when the word would change at its end: one `selectedRange`, then at most one
     /// read and one `insertText` (N3). `keyWordAfterUnseenEnd` is the word after it, set also when
-    /// the end changed no text. nil: nothing sent.
-    mutating func endWordBeforeUnseenEnd(engine: VietEngine, client: some InPlaceClient)
-        -> Outcome?
-    {
-        guard !lookedAtCommandDown, wordChangesAtEnd(engine), !readUnavailable,
+    /// the end changed no text. nil: nothing sent. `endingBefore`: an earlier state of the word
+    /// that may have ended there.
+    mutating func endWordBeforeUnseenEnd(
+        engine: VietEngine, endingBefore: VietEngine? = nil, client: some InPlaceClient
+    ) -> Outcome? {
+        guard !lookedAtCommandDown,
+            wordChangesAtEnd(engine) || endingBefore.map(wordChangesAtEnd) == true,
+            !readUnavailable,
             tracker.coordinates == .document,
             field.classification != .selectsThenTypes, let followed = tracker.followed.caret
         else { return nil }
-        let typed = typedSinceAnswer  // the ask clears it
+        let typed = typedSinceAnswer.units  // the ask clears it
         let selection = currentAnswer(of: client)
         guard selection.length == 0, selection.location != NSNotFound,
             selection.location > followed,
@@ -186,10 +211,13 @@ extension InPlaceComposer {
         _ scalar: Unicode.Scalar, engine: inout VietEngine, client: some InPlaceClient
     ) -> Outcome? {
         guard wordEndDelivery != .given, engine.isComposing, !readUnavailable,
-            armedBackspaceWait == nil, tracker.coordinates == .document,
+            tracker.coordinates == .document,
             let followed = tracker.followed.caret, wouldChangeNewWord(scalar, engine: engine)
         else { return nil }
-        let selection = askSelection(client: client)
+        // A withheld Return and the ⌫ after it leave the caret where it was before both.
+        let selection = askSelection(client: client) { composer, answer in
+            composer.unseenEnd(at: answer, (engine, .character(scalar)), client: client) != nil
+        }
         guard selection.length == 0, selection.location != NSNotFound,
             selection.location > followed
         else { return nil }
@@ -227,7 +255,7 @@ extension InPlaceComposer {
         else { return false }
         var word = VietEngine(options: options)
         if word.handle(scalar) != .passThrough { return true }
-        var unanswered = keyTypedSinceAnswer.count
+        var unanswered = keyTypedSinceAnswer.units.count
         for start in keyKeysAtCaret.indices.reversed() {
             unanswered -= keyKeysAtCaret[start].typed.count
             guard unanswered >= 0 else { return false }
