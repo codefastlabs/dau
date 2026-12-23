@@ -350,7 +350,15 @@ Bảy ô mới đo cùng một điều kiện: 23/12/2026, máy M1 Pro, macOS 27
 
 - Khi trang khựng: Grok Build 3.35.11 đo ngày 23/12/2026 trên máy M1 Pro, macOS 27.3.1, cài đặt `auto`, bản Debug, Telex, 80 ± 30 ms, câu `edit`, tiến trình vẽ trang bị dừng 300 ms trong mỗi giây. Trước bản sửa cho câu trả lời cũ của ô giữ từ ([`MonacoInput.md`](research/MonacoInput.md) mục 6.7), 1/3 lượt sai ("laji" ra "lai"). Với bản sửa, câu đúng 6/6, và 2/2 khi không dừng trang. Các câu trả lời chậm tới 5 thao tác. Mỗi bên quá ít lượt để nói về tỉ lệ; bằng chứng chính là log của bản sửa có câu trả lời ở trạng thái từng gây lỗi và phím đó ra đúng.
 - Từ trình soạn thảo sang khung agent bằng ⌘L trong cùng cửa sổ, cùng máy, ngày và nhịp: "ddi-banj moiws vieetj as nhes " đúng 1/1, và 2/2 khi dừng trang. Trong hai lượt dừng trang không phím nào ở khung agent gặp câu trả lời chậm, nên lượt này chưa kiểm ca đó.
-- Ô `grokbuildeditorchat` gõ "chieeuf nayf hocj baif " trong tệp, bấm ⌘L rồi gõ "ddi-banj moiws vieets code raats vui, hoom nay trowif ddepj, car nhaf cungf cuowif. " vào ô chat trống (23/12/2026, máy M1 Pro, Grok Build 3.35.11, Telex, 80 ± 30 ms, bản Debug của mã chưa có luật "Sau phím tắt đổi ô" của D20). Trang rảnh: đúng 6/6. Trang bị dừng 60 ms trong mỗi 400 ms: đúng 3/3. Trang bị dừng 300 ms trong mỗi 600 ms: sai 5/5, luôn ở từ đầu tiên ("di-bạn … đ"), và một lượt sai thêm ở "mới". Khi có thêm ⌘A ⌘C ở ô trống trước lúc gõ: sai 1/1 khi rảnh và 4/4 khi bị dừng 300 ms, cũng ở từ đầu tiên. Ở phím đầu, ô chat trống còn trả lời bằng chữ của trình soạn thảo ([`MonacoInput.md`](research/MonacoInput.md) mục 3). Mã có luật đó chưa đo trên app; ca rời trình soạn thảo ngay sau một từ cũng chưa đo.
+- Từ trình soạn thảo bấm ⌘L rồi gõ ngay vào ô chat trống (ô `grokbuildeditorchat`) đúng 9/9 lượt ở ba ca dưới đây. Đo ngày 23/12/2026 trên máy M1 Pro, Grok Build 3.35.11, Telex, 80 ± 30 ms, bản Debug `924178a`. "Trang bận" là trang bị dừng 300 ms trong mỗi 600 ms.
+
+  | Trong tệp trước ⌘L | Gõ ở ô chat | Trang rảnh | Trang bận | Khi không có luật "Sau phím tắt đổi ô" (D20) |
+  |---|---|---|---|---|
+  | "chiều này học bài " | "đi-bạn mới viết code rất vui, …" | 1/1 | 3/3 | bản Debug `6b817f1`: 4/4 khi rảnh, 0/3 khi bận ("di-bạn … đ") |
+  | "chiều này học bài" | "sáng nay trời đẹp, …" | 2/2 | 2/2 | bản Release `7729d04`: 0/1 khi rảnh ("áiangs nay …") |
+  | như trên | "(đi dạo biển …)" | 1/1 | chưa đo | chưa đo |
+
+  Ở cả ba lượt bận của ca đầu, phím đặt dấu gặp câu trả lời còn tính dấu cách của trình soạn thảo (2 thay vì 1). Ở hai lượt bận của ca thứ hai, lần thay đầu tiên gặp câu trả lời đúng giờ, nên câu trả lời chậm ở ca đó mới kiểm bằng mô phỏng.
 
 #### Các ca hiếm ở ô chỉ giữ từ trước con trỏ
 
