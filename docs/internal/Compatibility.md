@@ -306,9 +306,26 @@ Trình soạn thảo của VS Code nhận chữ qua EditContext, nên kiểu v�
 
 ### 5.4 Grok Build
 
-Khung agent và ô nhập Agents của Grok Build gõ đúng ở mọi lượt đã đo. Trình soạn thảo gõ đúng ở nhịp gõ thật, với cả cài đặt `editor.accessibilitySupport` là `on` lẫn mặc định `auto` (05/12/2026, Grok Build 3.33.23). Ở đầu một tệp trống, trước Return đầu tiên từ khi Dấu khởi động, " as ", "(ddaay ", "\"oo " và ⌘S rồi " as " ra " á ", "(đây )", "\"ô " và " á " (đúng 1/1 mỗi câu; dấu ")" do trình soạn thảo tự đóng ngoặc, suy luận; 23/12/2026, máy M1 Pro, Grok Build 3.35.11, Telex, 80 ± 30 ms, cài đặt mặc định `auto`, vì tệp cài đặt không có mục này). Ở câu ⌘S, thanh trạng thái không có mục "Screen Reader Optimized", nên ô chỉ giữ từ trước con trỏ (suy luận theo `MonacoInput.md` mục 2). Kiểu vị trí Grok Build trả đi theo cài đặt đó. Dấu gõ đúng ở cả ba cài đặt đã đo (cơ chế ở [`MonacoInput.md`](research/MonacoInput.md) mục 2 và 5). Ở cài đặt `off` còn hai ca hiếm chưa sửa: thế hoà ở đầu văn bản và ca "đeeuf". Gạch chân và terminal tích hợp chưa đo. Grok Build không có nhãn "Đề xuất".
+Khung agent và ô nhập Agents của Grok Build gõ đúng ở mọi lượt đã đo. Trình soạn thảo gõ đúng ở nhịp gõ thật, với cả cài đặt `editor.accessibilitySupport` là `on` lẫn mặc định `auto` (05/12/2026, Grok Build 3.33.23). Ở đầu một tệp trống, trước Return đầu tiên từ khi Dấu khởi động, " as ", "(ddaay ", "\"oo " và ⌘S rồi " as " ra " á ", "(đây )", "\"ô " và " á " (đúng 1/1 mỗi câu; dấu ")" do trình soạn thảo tự đóng ngoặc, suy luận; 23/12/2026, máy M1 Pro, Grok Build 3.35.11, Telex, 80 ± 30 ms, cài đặt mặc định `auto`, vì tệp cài đặt không có mục này). Ở câu ⌘S, thanh trạng thái không có mục "Screen Reader Optimized", nên ô chỉ giữ từ trước con trỏ (suy luận theo `MonacoInput.md` mục 2). Kiểu vị trí Grok Build trả đi theo cài đặt đó. Dấu gõ đúng ở cả ba cài đặt đã đo (cơ chế ở [`MonacoInput.md`](research/MonacoInput.md) mục 2 và 5). Khi ô chỉ giữ từ trước con trỏ còn một ca hiếm chưa sửa là thế hoà ở đầu văn bản. Gạch chân và các ô ghi "chưa đo" ở bảng dưới thì chưa đo. Grok Build không có nhãn "Đề xuất".
 
-Grok Build là một app với một bundle ID nhưng có hai kiểu cửa sổ. Cửa sổ Agents mở khi chạy app và có ô nhập ở giữa. Cửa sổ IDE có giao diện kiểu VS Code, gồm trình soạn thảo và khung agent (mở bằng ⌘L). Tới bản 3.32, app tên là Cursor. Từ bản 3.33, gói app là `Grok Build.app` (cask Homebrew `grok-build-app`), còn bundle ID và tên tiến trình (`Cursor`) không đổi, nên `typing/run.sh` tìm app theo bundle ID.
+Grok Build là một app với một bundle ID nhưng có hai kiểu cửa sổ. Cửa sổ Agents mở khi chạy app và có ô nhập ở giữa; cửa sổ này cũng mở được tệp, terminal và trình duyệt ở khung bên. Cửa sổ IDE có giao diện kiểu VS Code, gồm trình soạn thảo và khung agent (mở bằng ⌘L). Ngoài app còn Grok Build TUI (lệnh `grok`), chạy trong một app terminal ([tài liệu của Grok Build](https://docs.grok.com/build/agents-window/agent/agents-window)). Tới bản 3.32, app tên là Cursor. Từ bản 3.33, gói app là `Grok Build.app` (cask Homebrew `grok-build-app`), còn bundle ID và tên tiến trình (`Cursor`) không đổi, nên `typing/run.sh` tìm app theo bundle ID.
+
+#### Các ô nhập
+
+Bảng lập ngày 23/12/2026 từ gói Grok Build 3.35.11 và tài liệu của Grok Build. Cột "Dựng bằng" đọc từ mã trong gói; chỗ ghi "suy luận" thì chưa đối chiếu trên app.
+
+| Nhóm ô | Dựng bằng | Đã gõ thử |
+|---|---|---|
+| Trình soạn thảo ở cửa sổ IDE | Monaco | có, trên tệp trống không tên; chưa đo khi có gợi ý mờ của Tab hay khung gợi ý mã |
+| Trình soạn thảo mở trong cửa sổ Agents | Monaco (suy luận) | chưa đo |
+| Ô nhập của khung agent (IDE) và của cửa sổ Agents | ô soạn thảo giàu định dạng; gói có cả Lexical và ProseMirror (TipTap), chưa rõ ô nào dùng loại nào | có; chưa đo menu `@` và `/`, xuống dòng, Return để gửi |
+| Sửa tin đã gửi hay đang chờ, chat phụ (`/side`), ô trả lời câu hỏi của agent, bình luận trên khác biệt | như trên (suy luận) | chưa đo |
+| Trình sửa kế hoạch, rule và skill | Lexical hoặc ProseMirror (suy luận) | chưa đo |
+| Ghi chú của Design Mode | chưa rõ | chưa đo |
+| Lời commit, bình luận mã, ô gõ của Debug Console ở IDE | Monaco (suy luận theo VS Code) | chưa đo |
+| Tìm và thay, bảng lệnh, tìm tệp, ô lọc, đổi tên, mô tả pull request, ô trong cài đặt | ô nhập HTML thường (suy luận) | chưa đo |
+| Terminal tích hợp, kể cả TUI chạy trong đó | xterm.js 6.1.0-beta.304 | chưa đo riêng; xterm.js bỏ qua vùng thay nên dự đoán hỏng như terminal của VS Code |
+| Trang web trong trình duyệt tích hợp | theo từng trang | chưa đo |
 
 #### Trình soạn thảo
 
