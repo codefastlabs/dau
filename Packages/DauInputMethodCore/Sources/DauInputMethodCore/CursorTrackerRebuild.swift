@@ -76,8 +76,7 @@ extension CursorTracker {
         requireDeletedText: Bool = false, accept: ([UInt16]) -> Bool
     ) -> LateProof {
         if coordinates == .heldText {
-            return proveHeld(
-                snapshot, at: selection, inWord: inWord, cacheForm: cacheForm, accept: accept)
+            return proveHeld(snapshot, at: selection, cacheForm: cacheForm, accept: accept)
         }
         var proof = LateProof()
         let selection = ClientRange.sanitized(selection)  // D18: an unusable answer proves nothing
@@ -298,6 +297,13 @@ extension CursorTracker {
                 if lacksWordEnd { break }
                 if m == 0 || !HeldText.isWordUnit(snapshot[0]) { continue }
             }
+            if !whole,
+                let match = matchBeforeTrim(
+                    at: index, snapshot: snapshot, end: end, latestAtCaret: latestAtCaret,
+                    limit: limit, cacheLimit: cacheLimit)
+            {
+                return match
+            }
             if m <= limit, m > 0 || fromNow, state.length == end,
                 Self.shows(snapshot, state.known, whole: whole)
             {
@@ -308,6 +314,59 @@ extension CursorTracker {
             {
                 return HeldMatch(lacking: m, form: .cache)
             }
+            // Chromium's copy while the page has the next edit's range selected: the unit
+            // inserted at the caret last went in where that range starts.
+            if m > 1, !whole, m <= cacheLimit, let units = latestAtCaret, !edits[index + 1].atCaret,
+                state.length - edits[index + 1].deleted + units.count == end,
+                state.known.count >= edits[index + 1].deleted,
+                Self.shows(
+                    snapshot, state.known.dropLast(edits[index + 1].deleted) + units, whole: false)
+            {
+                return HeldMatch(lacking: m, form: .cache)
+            }
+        }
+        return nil
+    }
+
+    /// `snapshot`, read before `end`, is the text typed as it ends now, with room for all of it:
+    /// an answer on time of a field counting from the start of its text, as the chat box beside
+    /// the editor does ("đều o").
+    private func fitsTypedText(_ snapshot: [UInt16], before end: Int) -> Bool {
+        let typed = followed.typedBeforeCaret
+        let n = min(snapshot.count, typed.count)
+        return end >= typed.count && snapshot.suffix(n).elementsEqual(typed.suffix(n))
+    }
+
+    /// The editor holds the word before the caret plus what was just typed until its page cuts
+    /// that text to the new word: "viết " and then " ". That longer text after the edit at
+    /// `index`; nil when there is nothing to cut.
+    private func heldBeforeTrim(at index: Int) -> HeldText? {
+        let edit = followed.edits[index]
+        guard index > 0, let before = followed.edits[index - 1].heldAfter,
+            before.known.count >= edit.deleted
+        else { return nil }
+        let length = before.length - edit.deleted + edit.inserted.count
+        guard length != edit.heldAfter?.length else { return nil }
+        return HeldText(length: length, known: before.known.dropLast(edit.deleted) + edit.inserted)
+    }
+
+    /// `snapshot` is the text of `heldBeforeTrim`, in either form of `heldTextMatch`.
+    private func matchBeforeTrim(
+        at index: Int, snapshot: [UInt16], end: Int, latestAtCaret: [UInt16]?,
+        limit: Int, cacheLimit: Int
+    ) -> HeldMatch? {
+        guard let held = heldBeforeTrim(at: index), !fitsTypedText(snapshot, before: end) else {
+            return nil
+        }
+        let lacking = followed.edits.count - 1 - index
+        if lacking <= limit, held.length == end, Self.shows(snapshot, held.known, whole: false) {
+            return HeldMatch(lacking: lacking, form: .before)
+        }
+        if lacking > 0, lacking <= cacheLimit, let units = latestAtCaret,
+            held.length + units.count == end,
+            Self.shows(snapshot, held.known + units, whole: false)
+        {
+            return HeldMatch(lacking: lacking, form: .cache)
         }
         return nil
     }
@@ -321,31 +380,38 @@ extension CursorTracker {
         return snapshot.dropLast(n).allSatisfy { HeldText.isWordUnit($0) }
     }
 
-    /// `prove` once the client holds only the word before the caret: the answer shows a
-    /// state of that text after one of the latest edits, within the limits of `prove`, so
-    /// the text there now is the held text after every edit.
+    /// `prove` once the client holds only the word before the caret: the answer shows an
+    /// earlier state of that text, so the text there now is the held text after every edit.
+    /// Inside a word that state may be any number of edits back: no user moves the caret there
+    /// without a reset. A D20 read (`cacheForm`) keeps the limits of `prove`: the editor may
+    /// have accepted a suggestion at the word end, which is longer than what was typed.
     private func proveHeld(
-        _ snapshot: [UInt16], at selection: NSRange, inWord: Bool, cacheForm: Bool,
+        _ snapshot: [UInt16], at selection: NSRange, cacheForm: Bool,
         accept: ([UInt16]) -> Bool
     ) -> LateProof {
         var proof = LateProof()
         let selection = ClientRange.sanitized(selection)
         let end = selection.location
         guard let caret = followed.caret, let now = followed.held, selection.length == 0,
-            end != NSNotFound,
-            end != caret || cacheForm
+            end != NSNotFound
         else {
             proof.rejected = .answer
             return proof
         }
+        // Form (a) at the followed caret is an earlier word as long as the one held now.
+        let isNow = end == caret && Self.shows(snapshot, now.known, whole: false)
+        guard !isNow || cacheForm else {
+            proof.rejected = .answer
+            return proof
+        }
         let edits = followed.edits.count
-        let limitBefore = min(lateness.replayLimit(inWord: inWord), edits)
-        let limitCache = cacheForm ? min(lateness.cacheReplayLimit, edits) : limitBefore
+        let anyBack = !cacheForm || end == caret
+        let limitBefore = anyBack ? edits : min(lateness.replayLimit(inWord: false), edits)
+        let limitCache = cacheForm ? min(lateness.cacheReplayLimit, edits) : edits
         (proof.limit, proof.cacheLimit) = (limitBefore, limitCache)
-        // Form (a) is never at the followed caret, as at a D20 read in `prove`.
         guard
             let match = heldTextMatch(
-                snapshot, at: end, limit: end == caret ? 0 : limitBefore,
+                snapshot, at: end, limit: isNow ? 0 : limitBefore,
                 cacheLimit: limitCache, fromNow: false, whole: false)
         else {
             proof.rejected = .limit
@@ -354,6 +420,16 @@ extension CursorTracker {
         (proof.edits, proof.form) = (match.lacking, match.form)
         if accept(now.known) { proof.text = now.known } else { proof.rejected = .accept }
         return proof
+    }
+
+    /// The caret was at `end` in a field that holds only the word before it, after one of the
+    /// edits kept (`heldBeforeTrim` too): no text there means the text changed after that
+    /// answer. Any other position is of another field, where the text could not be read.
+    func heldTextEnded(at end: Int) -> Bool {
+        coordinates == .heldText
+            && followed.edits.indices.contains {
+                followed.edits[$0].heldAfter?.length == end || heldBeforeTrim(at: $0)?.length == end
+            }
     }
 
     /// A client counting from the start of the document still answers with positions

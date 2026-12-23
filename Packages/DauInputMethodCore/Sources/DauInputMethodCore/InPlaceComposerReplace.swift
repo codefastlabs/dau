@@ -65,7 +65,14 @@ extension InPlaceComposer {
             attempt.proofEdits = tracker.followed.edits.count
             attempt.proofBurst = tracker.lateness.editsInBurst
         #endif
-        guard let read else { return nil }
+        guard let read else {
+            // The text changed between the two calls; a held word's range needs no answer.
+            guard tracker.heldTextEnded(at: selection.location) else { return nil }
+            keyHeld.answer = HeldCheck.Answer.none
+            return replaceAtFollowed(
+                followed, deleteCount: deleteCount, text: text, kind: .lateGuess,
+                attempt: attempt, client: client)
+        }
         let units = Array(read.utf16)
         #if DEBUG
             attempt.proofRead = units.count
@@ -247,15 +254,15 @@ extension InPlaceComposer {
                 attempt: attempt, client: client)
         }
         keyHeld.answer = HeldCheck.Answer.none
-        if inWord { return mismatch(attempt) }
         if !tracker.lateness.keyInBurst {
+            if inWord { return mismatch(attempt) }
             // A pause: the client may have changed the text, as at a word start in a document.
             tracker.anchor(at: answer)
             tracker.learnHeldText(read, at: answer)
             return nil
         }
-        // In a burst (`LatenessBudget.editsInBurst`) the answer is too late to show; the held
-        // text is still the one followed.
+        // In a burst (`LatenessBudget.editsInBurst`) no one can have moved the caret: the
+        // position and the text read come from two states, and the held text is the one followed.
         guard let caret = tracker.followed.caret, caret >= deleteCount else {
             return mismatch(attempt)
         }

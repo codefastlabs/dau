@@ -321,10 +321,13 @@ Grok Build là một app với một bundle ID nhưng có hai kiểu cửa sổ.
 - Điều gì bật chế độ hỗ trợ trình đọc màn hình khi cài đặt là `auto` thì chưa rõ. Ở các lượt buổi sáng ngày 17/11/2026 (Grok Build 3.30.14, cài đặt `auto`), Grok Build cũng tính vị trí từ đầu văn bản.
 - Grok Build 3.33.23 đo ngày 05/12/2026 trên máy M3 Max, macOS 27.2.1, với bộ gõ bản Release `b712a57` và câu `edit` gửi bằng CGEvent. Với cài đặt `"editor.accessibilitySupport": "on"`, câu đúng 3/3 ở 30 ms và 2/2 ở 20 ms. Với mặc định `auto`, câu cũng đúng 3/3 ở 30 ms và 2/2 ở 20 ms. Bản Release không ghi log theo phím (D8), nên lượt này không cho biết Grok Build trả vị trí theo kiểu nào. Lệnh là `scripts/selftest/typing/run.sh --delay 30 --keys "$(scripts/selftest/load/run.sh --text edit --print keys)" --expect "$(scripts/selftest/load/run.sh --text edit --print expect)" --apps grokbuild`, với `--delay 20` cho nhịp 20 ms.
 
-#### Hai ca còn mở ở cài đặt `off`
+- Khi trang khựng: Grok Build 3.35.11 đo ngày 23/12/2026 trên máy M1 Pro, macOS 27.3.1, cài đặt `auto`, bản Debug, Telex, 80 ± 30 ms, câu `edit`, tiến trình vẽ trang bị dừng 300 ms trong mỗi giây. Trước bản sửa cho câu trả lời cũ của ô giữ từ ([`MonacoInput.md`](research/MonacoInput.md) mục 6.7), 1/3 lượt sai ("laji" ra "lai"). Với bản sửa, câu đúng 6/6, và 2/2 khi không dừng trang. Các câu trả lời chậm tới 5 thao tác. Mỗi bên quá ít lượt để nói về tỉ lệ; bằng chứng chính là log của bản sửa có câu trả lời ở trạng thái từng gây lỗi và phím đó ra đúng.
+- Từ trình soạn thảo sang khung agent bằng ⌘L trong cùng cửa sổ, cùng máy, ngày và nhịp: "ddi-banj moiws vieetj as nhes " đúng 1/1, và 2/2 khi dừng trang. Trong hai lượt dừng trang không phím nào ở khung agent gặp câu trả lời chậm, nên lượt này chưa kiểm ca đó.
+
+#### Các ca hiếm ở ô chỉ giữ từ trước con trỏ
 
 - Thế hoà ở đầu văn bản làm một từ thiếu dấu ("mot"). Ca này gặp 2 lần trong 49 lượt `edit` ở 5 ms trên Grok Build 3.31.15 ([`MonacoInput.md`](research/MonacoInput.md) mục 6.7).
-- Ca "đeeuf" gặp 1 lần trong 10 lượt trên Grok Build 3.31.15 và không gặp lại trong 10 lượt trên Grok Build 3.32.10. Cơ chế của nó chưa rõ.
+- Ca "đeeuf" gặp 1 lần trong 10 lượt trên Grok Build 3.31.15 và không gặp lại trong 10 lượt trên Grok Build 3.32.10. Hai cơ chế dựng lại được bằng logic của Dấu đã sửa; lượt gốc thuộc cơ chế nào thì chưa biết.
 - Ca câu trả lời là vùng thay còn chọn ("trươcs") chưa tái hiện sau 10 lượt trên Grok Build 3.32.10 với bản có cách xử lý của [`MonacoInput.md`](research/MonacoInput.md) mục 6.7.
 - Khi đổi chế độ giữa câu ở 100 ms, đổi từ `on` sang `off` có 1/2 lượt thiếu dấu một từ ở lúc đổi. Với bản có cách tính cho ô chỉ giữ từ trước con trỏ (23/11/2026), "Hoc ⌫j" ra "Học" ở mọi lượt.
 
@@ -635,7 +638,7 @@ Mục này là danh sách duy nhất các việc còn mở của trang. Lỗi c�
 
 Lỗi của Dấu trong M11:
 
-- Ở trình soạn thảo của Grok Build, cài đặt `off`, còn thế hoà ở đầu văn bản và ca "đeeuf" (mục 5.4).
+- Ở trình soạn thảo của Grok Build, cài đặt `off`, còn thế hoà ở đầu văn bản (mục 5.4).
 
 Chưa gắn mốc:
 

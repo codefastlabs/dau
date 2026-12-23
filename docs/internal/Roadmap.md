@@ -36,7 +36,7 @@ Các mốc còn lại làm theo thứ tự M11, M12, M9 rồi M10; số mốc gi
 
 Mục đích của M11 là đóng các lỗi gõ sai đã đo và các việc mở về độ đúng khi gõ còn lại sau M7 và M8. Mốc mở ngày 01/12/2026.
 
-- Trình soạn thảo Grok Build còn ca "đeeuf" chưa rõ cơ chế và ca thế hoà ở đầu văn bản ([`docs/internal/research/MonacoInput.md`](research/MonacoInput.md) mục 6.7).
+- Trình soạn thảo Grok Build còn ca thế hoà ở đầu văn bản ([`docs/internal/research/MonacoInput.md`](research/MonacoInput.md) mục 6.7).
 - Số ca khác theo lớp của bộ test ngoài ([`docs/internal/research/external-test-inputs/README.md`](research/external-test-inputs/README.md) mục 1) chỉ có bằng chứng trên máy đã xếp lớp, và máy M1 Pro không còn bằng chứng đó. Dấu cần lấy lại file lớp hoặc xếp lớp lại, rồi đưa vào repo một file lớp không chứa đáp án của nguồn ngoài, để `compare.sh --set` dựng lại được số.
 - M11 xong khi đủ tiêu chí đóng mốc chung ở đầu file này cùng ba điều sau. Mỗi việc trên hoặc đã sửa và đo lại trên app thật, hoặc ghi "chưa rõ" kèm các giả thuyết đã loại, hoặc đã đo ranh giới và rõ cơ chế để xếp mức 3 theo D13 ý "Mức của lỗi gõ". Lỗi mức 3 không chặn mốc. `heavy.sh` đạt D42 trên bản cuối của mốc. Danh sách tương thích, trang web và canvas khớp `docs/internal/Compatibility.md`.
 

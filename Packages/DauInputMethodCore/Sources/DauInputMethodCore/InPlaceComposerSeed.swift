@@ -117,7 +117,11 @@ extension InPlaceComposer {
             }
         #endif
         let units = answer.read.map { Array($0.utf16) }
-        if let rebuilt = proof?.text {
+        // No text at the answer: it changed between the two calls, but a held word is known.
+        let heldUnread =
+            answer.read == nil && tracker.heldTextEnded(at: selection.location)
+            ? tracker.followed.held?.known : nil
+        if let rebuilt = proof?.text ?? heldUnread {
             let count = min(caret, Self.readLength, rebuilt.count)
             answer.read = String(decoding: rebuilt.suffix(count), as: UTF16.self)
             answer.selection = NSRange(location: caret, length: 0)

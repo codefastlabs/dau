@@ -322,8 +322,11 @@ struct CursorTracker: Equatable {
         guard answer.length > 0, answer.location != NSNotFound, followed.caret != nil else {
             return nil
         }
-        let scanned = min(lateness.replayLimit(inWord: true), followed.edits.count)
-        return followed.edits.suffix(scanned).last {
+        let limit =
+            coordinates == .heldText
+            ? followed.edits.count
+            : min(lateness.replayLimit(inWord: true), followed.edits.count)
+        return followed.edits.suffix(limit).last {
             !$0.atCaret && $0.location == answer.location && $0.deleted == answer.length
         }?.cursor
     }

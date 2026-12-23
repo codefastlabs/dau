@@ -17,10 +17,12 @@ struct HeldTextComposerTests {
         var last = InPlaceComposer.Outcome()
         var overCalls = 0
 
-        /// Keys 10 ms apart; `answers` by key index (a key that asks must have one).
-        mutating func type(_ keys: String, answers: [Int: (Int, String)] = [:]) {
+        /// Keys `gap` apart; `answers` by key index (a key that asks must have one).
+        mutating func type(
+            _ keys: String, gap: TimeInterval = 0.01, answers: [Int: (Int, String)] = [:]
+        ) {
             for (i, route) in routes(keys).enumerated() {
-                now += 0.01
+                now += gap
                 if let a = answers[i] { client.answer = (a.0, a.1) }
                 let (s, r, n) = (client.selections, client.reads, client.inserts.count)
                 last = composer.handle(route, time: now, engine: &engine, client: client)
@@ -84,7 +86,7 @@ struct HeldTextComposerTests {
     @Test(
         "Hoc ⌫j after detection: each measured answer gives Học at 1,2",
         arguments: [
-            (3, "Hoc", InPlaceComposer.HeldCheck.Answer.now), (4, "Hoc ", .cache),
+            (3, "Hoc", InPlaceComposer.HeldCheck.Answer.now), (4, "Hoc ", .before),
             (1, " ", .before),
         ])
     func addMarksAfterBackspace(
@@ -143,6 +145,111 @@ struct HeldTextComposerTests {
         guard !addMarks else { return }
         #expect(sent("as as", [0: (0, ""), 1: (1, "a"), 4: (1, "a")]) == "á 0,1")
         #expect(sent("bas bas", [0: (0, ""), 2: (2, "ba"), 6: (2, "ba")]) == "á 1,1")
+    }
+
+    /// At the second "e" of "luyện đều" the held text is "đe". The word goes on at any pace,
+    /// however many edits the answer lacks. The last answer is Chromium's copy while the page has
+    /// the "d" that became "đ" selected: the "e" typed next went in at the start of that range.
+    @Test(
+        "an answer several edits old, at a human pace: the mark still goes in at the held caret",
+        arguments: [
+            (1, "đ"), (1, "d"), (1, " "), (5, "luyện"), (4, "luyê"), (1, "l"), (4, "nàye"),
+            (1, "e"),
+        ], [0.01, 0.08])
+    func answerSeveralEditsOld(_ answer: (Int, String), gap: TimeInterval) {
+        var s = Session.detected()
+        s.type(
+            " luyeenj ddee", gap: gap,
+            answers: [5: (4, "luye"), 7: (5, "luyên"), 10: (1, "d"), 12: answer])
+        #expect(s.sent == "ê 1,1", "\(answer)")
+        #expect(s.last.kind == .late)
+        #expect(s.overCalls == 0)
+    }
+
+    /// Grok Build 3.35.11 with its page stuck: at "j" of "viết laj" it answered position 6 with
+    /// six units. It holds "viết " until it cuts that to " ".
+    @Test(
+        "the word before the last space not cut away yet: the mark goes in the word typed",
+        arguments: [(6, "viết a"), (5, "viết "), (3, " la")], [0.01, 0.08])
+    func wordNotCutAwayYet(_ answer: (Int, String), gap: TimeInterval) {
+        var s = Session.detected()
+        s.type(
+            " vieets laj", gap: gap, answers: [4: (3, "vie"), 6: (4, "viêt"), 10: answer])
+        #expect(s.sent == "ạ 1,1", "\(answer)")
+        #expect(s.last.kind == .late)
+    }
+
+    /// The space gives "metr" back over "mẻt" (D4), so it is a replacement, not a key at the caret.
+    @Test("the same after a word given back as typed", arguments: [0.01, 0.08])
+    func restoredWordNotCutAwayYet(gap: TimeInterval) {
+        var s = Session.detected()
+        s.type(
+            " metr laj", gap: gap, answers: [4: (3, "met"), 5: (3, "mẻt"), 8: (5, "metr ")])
+        #expect(s.sent == "ạ 1,1")
+        #expect(s.last.kind == .late)
+    }
+
+    /// The chat box beside the editor, answering on time: position 5 of "viết o".
+    @Test("a word before the caret that the field still has on time: the mark goes at the answer")
+    func chatBoxOnTime() {
+        var s = Session.detected()
+        s.composer.reset(engine: &s.engine)
+        s.type(
+            "vieets of", gap: 0.08,
+            answers: [0: (0, ""), 3: (3, "vie"), 5: (4, "viêt"), 8: (6, "viết o")])
+        #expect(s.sent == "ò 5,1")
+        #expect(s.composer.tracker.coordinates == .document)
+    }
+
+    @Test("an earlier word as long as the held one, read at its caret: the word typed is marked")
+    func earlierWordOfTheSameLength() {
+        var s = Session.detected()
+        s.type(" hoc ⌫j", gap: 0.08, answers: [6: (3, "này")])
+        #expect(s.sent == "ọc 1,2")
+        #expect(s.last.held.answer == .before)
+    }
+
+    @Test("no text at the answer, the field changed between the two calls: the held word is used")
+    func textGoneAtTheAnswer() {
+        var s = Session.detected()
+        s.type(" vee", gap: 0.08, answers: [3: (3, " ")])
+        #expect(s.sent == "ê 1,1")
+        var d = Session.detected()
+        d.type(
+            " chieeuf hoc ⌫j", gap: 0.08,
+            answers: [5: (4, "chie"), 7: (5, "chiêu"), 14: (5, "này")])
+        #expect(d.sent == "ọc 1,2")
+        #expect(s.overCalls == 0 && d.overCalls == 0)
+    }
+
+    /// The chat box beside the editor counts from its start; its text may be unreadable at an
+    /// emoji. Position 19 is of no word typed.
+    @Test("no text at a position no held word had: not the held word's place")
+    func unreadableTextOfAnotherField() {
+        var s = Session.detected()
+        s.type(" baj", gap: 0.08, answers: [3: (19, "😀")])
+        #expect(s.sent == "ạ 18,1")
+    }
+
+    /// Monaco accepts the suggestion "ban" for "b" when "." is typed.
+    @Test("an accepted suggestion spelled like an earlier word: the mark goes in that word")
+    func acceptedSuggestion() {
+        var s = Session.detected()
+        s.type(" ban b.⌫j", gap: 0.08, answers: [8: (3, "ban")])
+        #expect(s.sent == "ạn 1,2")
+    }
+
+    /// The position of one state read with the text of another fits no state.
+    @Test("a text no state explains: marked in a burst, the text of the app taken after a pause")
+    func unexplainedText() {
+        func last(_ gap: TimeInterval) -> Session {
+            var s = Session.detected()
+            s.type(" luyeen", answers: [5: (4, "luye")])
+            s.type("j", gap: gap, answers: [0: (4, "tuyê")])
+            return s
+        }
+        #expect(last(0.01).sent == "ện 3,2")
+        #expect(last(0.08).last.kind == .resync)
     }
 
     @Test(

@@ -104,8 +104,10 @@ struct HeldTextTests {
                 units(s), at: end, limit: limit, cacheLimit: limit, fromNow: true, whole: false)
         }
         #expect(match("Hoc", 3) == .init(lacking: 0, form: .before))
-        // Chromium's cache: the state after "c" plus the space inserted at the caret.
-        #expect(match("Hoc ", 4) == .init(lacking: 2, form: .cache))
+        // The space is in, "Hoc" not cut away yet, the ⌫ not applied.
+        #expect(match("Hoc ", 4) == .init(lacking: 1, form: .before))
+        // Chromium's cache: the state after "o" plus the space inserted at the caret.
+        #expect(match("Ho ", 3) == .init(lacking: 3, form: .cache))
         // The state after the space, the ⌫ not applied yet.
         #expect(match(" ", 1) == .init(lacking: 1, form: .before))
         // An earlier state of the word, three edits back.
