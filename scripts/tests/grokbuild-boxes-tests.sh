@@ -36,7 +36,7 @@ no_result() { note "no_result"; }
 guarded() { print -r -- "10 20"; }
 POINTER=true
 ran() { # cell box-text
-  : > $CALLS; app=$1; BOX="$2"; OUT="$(run_$1)"
+  : > $CALLS; app=$1; BOX="$2"; rm -rf $WORK/$1; OUT="$(run_$1)"
 }
 
 gb_project
@@ -51,6 +51,12 @@ ran grokbuildcommit "$GB_SEED"$'\n'"Hôm nay "
 expect_eq "phím rơi vào tệp thì không có kết quả" "$OUT|$(grep -c no_result $CALLS)" "|1"
 ran grokbuildfile "$GB_SEED"$'\n'"Hôm nay "
 expect_eq "chỉ lấy chữ sau phần có sẵn của tệp" "$OUT" "Hôm nay "
+ran grokbuildeditorchat ""
+expect_eq "gõ trong tệp, sang ô chat, rồi mới gõ câu đo" \
+  "$(grep -v 'cmd+down\|cmd+s' $CALLS | tr '\n' '|')" \
+  "select|keys chieeuf nayf hocj baif |keys {wait:500}{cmd+l}{wait:1500}|type|keys {cmd+a}{wait:100}{delete}|"
+ran grokbuildeditorchat "$GB_SEED"
+expect_eq "⌘L không rời tệp: không có kết quả" "$OUT|$(grep -c no_result $CALLS)" "|1"
 ran grokbuildagentsfile ""
 expect_eq "cửa sổ Agents không mở tệp: không gõ gì" "$OUT|$(grep -c '^type' $CALLS)|$(grep -c no_result $CALLS)" "|0|1"
 expect_eq "không phím nào ngoài terminal là Return" \

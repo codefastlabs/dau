@@ -79,6 +79,33 @@ run_grokbuildfile() {
   gb_close
 }
 
+# The prompt box of the agent pane (⌘L) right after typing in the editor of the same window: the
+# editor counts positions from the start of the word, the prompt from the start of its text, and
+# both answer through one client (docs/internal/research/MonacoInput.md 6.4). The words typed in
+# the file come first, or Dấu has not met the editor's positions yet. EDITOR_KEYS replaces them: the
+# empty prompt answers with the text left before the caret there (section 3), so ending on a word is
+# another case than ending on a space. Nothing is read or selected before the keys, so the first one
+# meets the prompt as ⌘L left it. Keys that stay in the editor go to this run's own file, and the
+# text read back shows it.
+run_grokbuildeditorchat() {
+  local text
+  gb_open || { gb_close; return 0; }
+  send_keys Cursor dau-selftest '{cmd+1}{wait:200}{cmd+down}' >/dev/null || { gb_close; return 0; }
+  select_dau
+  send_keys Cursor dau-selftest "${EDITOR_KEYS:-chieeuf nayf hocj baif }" 80 >/dev/null || { gb_close; return 0; }
+  send_keys Cursor dau-selftest '{wait:500}{cmd+l}{wait:1500}' >/dev/null || { gb_close; return 0; }
+  type_keys Cursor dau-selftest
+  shot_window Cursor "$app"
+  text="$(copy_all Cursor dau-selftest)"
+  if [[ "$text" == *"Ghi chú"* ]]; then
+    no_result "phím vào tệp đang mở, không vào ô chat"
+  else
+    stopped || send_keys Cursor dau-selftest '{cmd+a}{wait:100}{delete}' >/dev/null
+    print -r -- "$text"
+  fi
+  gb_close
+}
+
 # The integrated terminal: the cell of vscodeterm (vscode_cell) in a new terminal of the window.
 run_grokbuildterm() {
   gb_open || { gb_close; return 0; }
