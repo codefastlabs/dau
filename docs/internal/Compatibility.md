@@ -2,7 +2,7 @@
 
 Trang này ghi Dấu gõ đúng hay sai trong từng ứng dụng đã gõ thử, ở điều kiện nào, các giới hạn còn lại và cách thử. Người dùng Dấu đọc mục "Hiện trạng" để biết ứng dụng mình dùng đã gõ thử chưa và kết quả ra sao. Người phát triển Dấu đọc các mục sau khi sửa lỗi gõ ở một ứng dụng, đo lại nó hay đổi nhãn "Đề xuất". Mỗi số đo ghi máy, ngày và phiên bản ứng dụng ngay cạnh nó. Ô nào chưa thử thì ghi "chưa đo". Trang này không phải lời hứa (N5 (Chỉ hứa điều đã kiểm chứng)); trang web chỉ dùng kết quả theo [`Website.md`](Website.md).
 
-## Hiện trạng (21/12/2026)
+## Hiện trạng (23/12/2026)
 
 Dấu đưa chữ vào ứng dụng theo hai cách. Cách mặc định là thay tại chỗ: Dấu thay chữ ngay trong ô gõ và không gạch chân. Cách thứ hai là gạch chân, dành cho ứng dụng mà thay tại chỗ còn sai. Người dùng bật gạch chân cho từng ứng dụng (D5 (Quy tắc theo ứng dụng)). Nhãn "Đề xuất" đánh dấu ứng dụng mà Dấu khuyên bật gạch chân, theo tiêu chí của D13 (Gạch chân là đường lui cuối cùng).
 
@@ -10,17 +10,17 @@ Bảng dưới đây tóm tắt kết quả của từng ứng dụng. "Đúng" 
 
 | Ứng dụng | Thay tại chỗ | Gạch chân | "Đề xuất" | Lần đo gần nhất | Lỗi và giới hạn còn lại |
 |---|---|---|---|---|---|
-| Safari | đúng | đúng | không | 21/12/2026, máy M3 Max, Safari 27.3 | |
-| Chrome | đúng ở nhịp người gõ, trừ ⌘A rồi gõ đè khi trang rất bận | đúng | không | 21/12/2026, máy M3 Max, Chrome 159.0.8154.112 | ⌘A rồi gõ đè khi trang treo từ 600:1000; lượt thay nhầm chữ ở 1 ms; cả hai là mức 3 của D13 (mục 5.2, 6.11) |
+| Safari | đúng | đúng | không | 23/12/2026, máy M1 Pro, Safari 27.3.1 | |
+| Chrome | đúng ở nhịp người gõ, trừ ⌘A rồi gõ đè khi trang rất bận | đúng | không | 23/12/2026, máy M1 Pro, Chrome 159.0.8154.113 | ⌘A rồi gõ đè khi trang treo từ 600:1000; lượt thay nhầm chữ ở 1 ms; cả hai là mức 3 của D13 (mục 5.2, 6.11) |
 | Edge | đúng | đúng | không | 12/12/2026, máy M3 Max, Edge 158.0.4370.61 | không có (mục 5.2) |
 | Firefox | đúng | đúng | không | 12/12/2026, máy M3 Max, Firefox 162.0 | không có (mục 5.2) |
 | Brave | đúng | chưa đo | không | 15/12/2026, máy M3 Max, Brave 159.1.101.63 | không có (mục 5.2) |
 | Vivaldi | đúng | chưa đo | không | 15/12/2026, máy M3 Max, Vivaldi 8.3.4191.57 | không có (mục 5.2) |
 | Zen | đúng | chưa đo | không | 15/12/2026, máy M3 Max, Zen 1.26b | không có (mục 5.2) |
-| VS Code | đúng | đúng | không | 21/12/2026, máy M3 Max, VS Code 1.151.1 | Khi app bận chưa đo (mục 5.3) |
+| VS Code | đúng | đúng | không | 23/12/2026, máy M1 Pro, VS Code 1.151.1 | Khi app bận chưa đo (mục 5.3) |
 | Terminal tích hợp của VS Code (xterm.js) | sai | đúng | không (D43) | 03/12/2026, máy M1 Pro, VS Code 1.149.0 | Ô bỏ qua vùng thay (mục 6.8) |
 | xterm.js (trang thử trong Chrome) | sai | đúng | không | 03/12/2026, máy M1 Pro, Chrome 158, xterm.js 5.5.0 | Ô bỏ qua vùng thay (mục 6.8) |
-| Cursor | đúng | chưa đo | không | 20/12/2026, máy M3 Max | Hai ca hiếm ở cài đặt `off` (mục 5.4) |
+| Cursor | đúng | chưa đo | không | 23/12/2026, máy M1 Pro, Grok Build 3.35.11 (tên app của Cursor từ 3.33) | Hai ca hiếm ở cài đặt `off` (mục 5.4) |
 | Zed | đúng | chưa đo | không | 23/12/2026, máy M1 Pro, Zed 1.33.0 | Return không tới bộ gõ; Dấu nhận ra ranh giới qua chữ đọc được (mục 5.13) |
 | Sublime Text | đúng | không thêm dấu được cho từ đã chốt | không | 20/12/2026, máy M3 Max, Build 4215 | Tab tới thành lời đòi chốt từ (mục 5.13) |
 | Xcode | đúng | chưa đo | không | 12/12/2026, máy M3 Max, Xcode 27.2 | không có (mục 5.11) |
@@ -29,7 +29,7 @@ Bảng dưới đây tóm tắt kết quả của từng ứng dụng. "Đúng" 
 | Terminal | sai khi phím dồn, từ 30 ms trở xuống | đúng ở 5–20 ms | **có** | 20/12/2026, máy M3 Max, Terminal 2.15 | ⌫ và các phím không phải ký tự không tới bộ gõ (mục 5.5, 6.5) |
 | Ghostty | sai | đúng, nhưng Return ngay sau từ bị nuốt | **có** | 02/12/2026, máy M3 Max (cách gửi phím cũ) | Ô bỏ qua vùng thay (mục 5.6, 6.8) |
 | Notes | đúng | chưa đo | không | 21/12/2026, máy M3 Max, Notes 4.13 | ⌘⇧Z của Notes không trả lại từ (mục 5.8); tự sửa chính tả của macOS (mục 6.1) |
-| TextEdit | đúng | chưa đo | không | 21/12/2026, máy M3 Max, TextEdit 1.21 | Tự sửa chính tả của macOS (mục 6.1) |
+| TextEdit | đúng | chưa đo | không | 23/12/2026, máy M1 Pro, TextEdit 1.21 | Tự sửa chính tả của macOS (mục 6.1) |
 | Mail | đúng | chưa đo | không | 12/12/2026, máy M3 Max, Mail 16.0 | Tự sửa chính tả của macOS (mục 6.1) |
 | Telegram | đúng | chưa đo | không | 28/11/2026, máy M3 Max | không có (mục 5.8) |
 | Zalo | đúng | chưa đo | không | 06/12/2026, máy M3 Max, Zalo 26.11.20 | không có (mục 5.12) |
@@ -71,16 +71,16 @@ Cột công nghệ đọc từ bundle (`Contents/Frameworks`, `otool -L`), khôn
 
 | Nhóm | Ứng dụng | Bundle ID | Công nghệ giao diện | Kết quả |
 |---|---|---|---|---|
-| Trình duyệt | Safari | `com.apple.Safari` | WebKit | đã đo, mục 5.1 (lúc đo gần nhất: 27.3 ngày 21/12/2026) |
-| Trình duyệt | Chrome | `com.google.Chrome` | Chromium | đã đo, mục 5.2 (lúc đo gần nhất: 159.0.8154.112 ngày 21/12/2026) |
+| Trình duyệt | Safari | `com.apple.Safari` | WebKit | đã đo, mục 5.1 (lúc đo gần nhất: 27.3.1 ngày 23/12/2026) |
+| Trình duyệt | Chrome | `com.google.Chrome` | Chromium | đã đo, mục 5.2 (lúc đo gần nhất: 159.0.8154.113 ngày 23/12/2026) |
 | Trình duyệt | Firefox | `org.mozilla.firefox` (Nightly: `org.mozilla.nightly`) | Gecko | đã đo, mục 5.2 (lúc đo gần nhất: 162.0 ngày 12/12/2026) |
 | Trình duyệt | Edge | `com.microsoft.edgemac` | Chromium (`Microsoft Edge Framework`) | đã đo, mục 5.2 (lúc đo gần nhất: 158.0.4370.61 ngày 12/12/2026) |
 | Trình duyệt | Arc | `company.thebrowser.Browser` | Chromium (suy luận) | chưa đo |
 | Trình duyệt | Brave | `com.brave.Browser` | Chromium (`Brave Browser Framework`) | đã đo, mục 5.2 (lúc đo: 159.1.101.63 ngày 15/12/2026) |
 | Trình duyệt | Vivaldi | `com.vivaldi.Vivaldi` | Chromium (`Vivaldi Framework`) | đã đo, mục 5.2 (lúc đo: 8.3.4191.57 ngày 15/12/2026) |
 | Trình duyệt | Zen | `app.zen-browser.zen` | Gecko (`XUL`, dựng từ Firefox) | đã đo, mục 5.2 (lúc đo: 1.26b ngày 15/12/2026) |
-| Soạn mã | VS Code | `com.microsoft.VSCode` | Electron | đã đo, mục 5.3 (lúc đo gần nhất: 1.151.1 ngày 21/12/2026) |
-| Soạn mã | Cursor (từ 3.33 tên app là Grok Build) | `com.todesktop.230313mzl4w4u92` | Electron (dựng từ VS Code) | đã đo, mục 5.4 (lúc đo gần nhất: 3.33.23) |
+| Soạn mã | VS Code | `com.microsoft.VSCode` | Electron | đã đo, mục 5.3 (lúc đo gần nhất: 1.151.1 ngày 23/12/2026) |
+| Soạn mã | Cursor (từ 3.33 tên app là Grok Build) | `com.todesktop.230313mzl4w4u92` | Electron (dựng từ VS Code) | đã đo, mục 5.4 (lúc đo gần nhất: 3.35.11 ngày 23/12/2026) |
 | Soạn mã | Zed | `dev.zed.Zed` | tự vẽ bằng Metal (GPUI, Rust), vỏ AppKit | đã đo, mục 5.11 và 5.13 (lúc đo gần nhất: 1.33.0 ngày 23/12/2026) |
 | Soạn mã | Sublime Text | `com.sublimetext.4` | tự vẽ, vỏ AppKit | đã đo, mục 5.7 (lúc đo: Build 4215) |
 | Soạn mã | JetBrains IDE | `com.jetbrains.WebStorm`; khác: `com.jetbrains.intellij`, `com.jetbrains.intellij.ce`, `com.jetbrains.pycharm`, `com.jetbrains.goland`, `com.google.android.studio` | Java (JetBrains Runtime); terminal Reworked dựng trên trình giả lập Ghostty VT | WebStorm đã đo, mục 5.9 (lúc đo gần nhất: 2026.3.2 ngày 21/12/2026) |
@@ -109,7 +109,7 @@ Cột công nghệ đọc từ bundle (`Contents/Frameworks`, `otool -L`), khôn
 | Văn phòng | Notion | `notion.id` | Electron, trình soạn khối riêng | đã đo, mục 5.11 (lúc đo gần nhất: 7.48.0 ngày 21/12/2026) |
 | Văn phòng | Obsidian | `md.obsidian` | Electron, trình soạn thảo CodeMirror | đã đo, mục 5.11 (lúc đo gần nhất: 1.15.1 ngày 21/12/2026) |
 | Apple | Ghi chú (Notes) | `com.apple.Notes` | AppKit | đã đo, mục 5.8 (lúc đo gần nhất: 4.13 ngày 21/12/2026) |
-| Apple | TextEdit | `com.apple.TextEdit` | AppKit (`NSTextView`) | đã đo, đầu mục 5 (bộ hồi quy; lúc đo: 1.21 ngày 21/12/2026) |
+| Apple | TextEdit | `com.apple.TextEdit` | AppKit (`NSTextView`) | đã đo, đầu mục 5 (bộ hồi quy; lúc đo gần nhất: 1.21 ngày 23/12/2026) |
 | Apple | Mail | `com.apple.mail` | AppKit; khung soạn thư dùng WebKit (suy luận) | đã đo, mục 5.8 (lúc đo: 16.0) |
 | Apple | Tin nhắn (Messages) | `com.apple.MobileSMS` | Mac Catalyst | chưa đo |
 | Apple | Spotlight | `com.apple.Spotlight` | giao diện hệ thống | chưa đo; ô tìm có gợi ý tự hoàn thành |
@@ -512,7 +512,7 @@ Log của lượt sai thứ nhất ngày 20/12/2026 cho thấy chỗ Dấu thấ
 
 Đo ngày 23/12/2026 cùng máy và nhịp gõ, bản Release `1472ff1`, D20 bật, đúng 1/1 mỗi câu trên Zed: "program↩tooi " ra "program", "tôi"; "cha↩w " ra "cha", "ư", kể cả khi dòng thụt 16 dấu cách; "anh↩anh↩quas " ra "anh", "anh", "quá"; "nh↩em↩Raats " ra "nh", "em", "Rất"; "- xin↩xin " và "ban↩worry " giữ nguyên chữ. Các ca `restore-return`, `return-arrow`, `return-save` và `undo-redo` cũng đúng 1/1 trên Zed; `restore-return`, `arrow-edit`, `undo-redo` và `select-all-mid-word` đúng 1/1 mỗi ô ở TextEdit, Safari, Chrome và VS Code (tệp). Với D20 tắt, bản `1472ff1` đúng 10/10 câu cùng loại (Return rồi gõ tiếp, dòng thụt, mũi tên, ⌘S), và câu đối chứng "Tooi yeeu Ha ←f" xác nhận D20 đang tắt.
 
-Bốn nhóm thao tác ngay sau Return từng sai trên Zed, đo ngày 23/12/2026 cùng máy và nhịp gõ, mỗi ô 1 lượt. "Chưa sửa" là bản Release `1472ff1` với D20 bật. "Đã sửa" là bản thử với D20 bật và D20 tắt; hai câu có dấu * chỉ đo với D20 bật và xét bằng ảnh chụp trước khi đọc lại chữ, vì ⌘A của lần đọc lại cũng làm Dấu khôi phục từ.
+Bốn nhóm thao tác ngay sau Return từng sai trên Zed, đo ngày 23/12/2026 cùng máy và nhịp gõ, mỗi ô 1 lượt. "Chưa sửa" là bản Release `1472ff1` với D20 bật. "Đã sửa" là bản Release có mã của `c4bd529` với D20 bật và D20 tắt; hai câu có dấu * chỉ đo với D20 bật và xét bằng ảnh chụp trước khi đọc lại chữ, vì ⌘A của lần đọc lại cũng làm Dấu khôi phục từ.
 
 | Thao tác | Câu thử | Chưa sửa | Đã sửa |
 |---|---|---|---|
@@ -524,7 +524,7 @@ Bốn nhóm thao tác ngay sau Return từng sai trên Zed, đo ngày 23/12/2026
 | | "Quans Sunrise↩", bấm, " nhes " | "Quán Sủnise nhé" | "Quán Sunrise nhé" |
 | ⌃E | "Quans Sunrise↩⌃E" * | "Quán Sủnise" | "Quán Sunrise" |
 
-Bản thử cũng đúng 1/1 ở mọi câu của đoạn trên trừ "- xin↩xin " và `undo-redo` (chưa đo lại), và ở các câu sau, D20 bật: ⌃E hay ⌃B rồi gõ tiếp, bấm chuột vào dòng 2 rồi gõ tiếp, "- xin↩tooi ddi ", "ban⌫n↩tooi ". Return là phím cuối cùng thì từ trước nó vẫn hiện như khi đang gõ ("Sủnise") tới thao tác kế tiếp. Các ca `word-edits`, `undo-redo`, `arrow-edit` và `restore-return` cũng đúng 1/1 mỗi ô với bản thử ở TextEdit, Safari, Chrome và VS Code (tệp), ngay sau khi Dấu khởi động lại; chưa đo cú bấm chuột ở bốn app đó.
+Bản đó cũng đúng 1/1 ở mọi câu của đoạn trên trừ "- xin↩xin " và `undo-redo` (chưa đo lại), và ở các câu sau, D20 bật: ⌃E hay ⌃B rồi gõ tiếp, bấm chuột vào dòng 2 rồi gõ tiếp, "- xin↩tooi ddi ", "ban⌫n↩tooi ". Return là phím cuối cùng thì từ trước nó vẫn hiện như khi đang gõ ("Sủnise") tới thao tác kế tiếp. Các ca `word-edits`, `undo-redo`, `arrow-edit` và `restore-return` cũng đúng 1/1 mỗi ô với bản đó ở TextEdit, Safari, Chrome và VS Code (tệp), ngay sau khi Dấu khởi động lại; chưa đo cú bấm chuột ở bốn app đó.
 
 Cách nhận ra ô chọn rồi gõ (D4, ý "Ô chọn rồi gõ") đo cùng ngày, cùng máy, với bản Debug của bản sửa, ở Telex. Bảng trên đo ở Telex đơn giản. Các câu thử không có "w", nên ra cùng chữ ở hai chế độ.
 
@@ -643,6 +643,6 @@ Chưa gắn mốc:
 - Với Google Docs (Chrome và Safari), cần tìm cách sửa khi bộ gõ chỉ thấy một ký tự trước con trỏ (mục 5.10). Các đường đã xét nằm ở [`WebEditorInput.md`](research/WebEditorInput.md) mục 10. Sửa nhiều bước và gửi thẳng vùng thay rộng hơn đều đã đo và không được (mục 10.6 của file đó).
 - Các ứng dụng chưa đo (mục 3) là Arc, JetBrains IDE trừ WebStorm, iTerm2, Telegram Desktop, Slack, Microsoft Teams, Word, Excel, PowerPoint, Pages, Numbers, Keynote, Google Sheets, Messages, Spotlight, Finder, Figma, Raycast, Alfred và phần còn lại của Mail. Các ứng dụng Electron đáng thử thêm là Claude (`com.anthropic.claudefordesktop`), GitHub Desktop (`com.github.GitHubClient`) và Postman (`com.postmanlabs.mac`). Ngoài ra còn Zoom (`us.zoom.xos`).
 - VS Code khi app bận chưa đo.
-- Click reset chưa đo. Mũi tên rồi thêm dấu (D4 × D20) là ca `arrow-edit` của bộ hồi quy, đã đo ở 9 ô ngày 21/12/2026 và ở Brave, Vivaldi, Zen ngày 15/12/2026 (đầu mục 5, mục 5.1, 5.2).
+- Cú bấm chuột giữa một từ mới đo ở Zed ngày 23/12/2026 (mục 5.13), chưa đo ở các app khác. Mũi tên rồi thêm dấu (D4 × D20) là ca `arrow-edit` của bộ hồi quy, đã đo ở 9 ô ngày 21/12/2026 và ở Brave, Vivaldi, Zen ngày 15/12/2026 (đầu mục 5, mục 5.1, 5.2).
 - Ở thanh địa chỉ tab mới của Chrome, "vieetj" giữ nguyên một lần khi gõ tay (02/11/2026, phiên bản Chrome không ghi). Lỗi chưa tái hiện ở các lượt thử lại cùng ngày, nhịp 150 tới 15 ms, có và không có ⌘L.
 - Với tự sửa chính tả của macOS (mục 6.1), còn phải biết ứng dụng nào bật nó và từ nào bị sửa.

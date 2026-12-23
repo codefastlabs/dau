@@ -83,8 +83,8 @@ OSA
 # changed" first. Updated by hand after such a run.
 tested_version() { # app
   case "$1" in
-    safari) print 27.2 ;; chrome|tiptap) print 159.0.8154.113 ;; edge) print 159.0.4402.72 ;;
-    firefox) print 162.0.1 ;; vscode) print 1.151.1 ;; terminal) print 2.15 ;;
+    safari) print 27.3.1 ;; chrome|tiptap) print 159.0.8154.113 ;; edge) print 159.0.4402.72 ;;
+    firefox) print 162.0.1 ;; vscode|vscodefile) print 1.151.1 ;; cursor) print 3.35.11 ;; terminal) print 2.15 ;;
     notes) print 4.13 ;; textedit) print 1.21 ;; mail) print 16.0 ;; pages) print 16.0 ;;
     xcode) print 27.3 ;; sublime) print "Build 4215" ;; zed) print 1.33.0 ;; telegram) print 13.3.0 ;;
     ghostty) print 1.4.0 ;; webstorm) print 2026.3.2 ;; notion) print 7.48.0 ;;
