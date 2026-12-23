@@ -82,7 +82,7 @@ Kết luận: trong một phím, câu trả lời của app chậm và câu tr�
 | Firefox khi trang rảnh, nhịp người (80 ± 30 ms) | 3 phím trong 1/9 lượt `std` (mục 3.3) | (a), phần đầu | `late`, đúng | Trước ⌫, Dấu dựng lại từ chữ cũ như khi trang bận. Ca này không gặp trong 3 lượt có luật. |
 | Loạt phím dồn (Chrome, VS Code, Firefox, Terminal; `late_same`, `late_burst`) | `Compatibility.md` mục 5.2, 5.3, 5.5 | mọi dạng | như D11 | không đổi |
 | Đầu văn bản trong loạt phím dồn | D11, ý "Ở đầu văn bản" | không cần chữ của app | như D11 | không đổi |
-| Ô chỉ giữ từ trước con trỏ (Cursor) | `MonacoInput.md` mục 6 | (b) ở bộ đệm Chromium | như D11 | Không đổi với dạng (b). Với dạng (a) phần đầu trước ⌫ đầu tiên, câu trả lời đứng. Cursor ở nhịp người chưa đo. |
+| Ô chỉ giữ từ trước con trỏ (Grok Build) | `MonacoInput.md` mục 6 | (b) ở bộ đệm Chromium | như D11 | Không đổi với dạng (b). Với dạng (a) phần đầu trước ⌫ đầu tiên, câu trả lời đứng. Grok Build ở nhịp người chưa đo. |
 | Lần thay đầu của từ, app chậm 1–2 và trước câu trả lời không đủ cả từ (`late_guess`) | D11 | không có phép chứng minh | thay ở vị trí theo dõi | Nếu chữ là phần đầu và chưa thấy ⌫, Dấu dựng lại từ chữ thật. Ca này không gặp ở các lượt của mục 3.3. |
 | Lần đọc của D20 sau ⌫ | `LateAnswerFixes.md` mục 1 | (b) | `late` | không đổi (⌫ vừa tới bộ gõ) |
 | Terminal: ⌫, ⌃W, ⌃U, ← không thấy, nhịp người | mục 1, 5/5 lần chứng minh | (a), phần đầu | sai ("hâ", "chào ânh", "nh") | Dựng lại từ chữ thật, đúng 12/12 (mục 3.3). |

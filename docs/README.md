@@ -66,7 +66,7 @@ Mỗi file có mục "Hiện trạng" ghi kết luận và ngày ở đầu.
 | [`UnseenEdits.md`](internal/research/UnseenEdits.md) | Phím mà app tự xử lý, không đưa cho bộ gõ, làm phép chứng minh app chậm sai; luật sửa D11 đã đo và đã loại; cách nhận ra Return mà app tự chạy. |
 | [`WebsiteStack.md`](internal/research/WebsiteStack.md) | Công nghệ, cấu hình và số đo của trang web. |
 | [`TanStackRedact.md`](internal/research/TanStackRedact.md) | TanStack Redact (phần chạy thay React) có nên dùng cho trang web không. |
-| [`MonacoInput.md`](internal/research/MonacoInput.md) | Monaco (VS Code, Cursor) đưa chữ cho bộ gõ thế nào. |
+| [`MonacoInput.md`](internal/research/MonacoInput.md) | Monaco (VS Code, Grok Build) đưa chữ cho bộ gõ thế nào. |
 | [`EditingTypedText.md`](internal/research/EditingTypedText.md) | Cách người gõ sửa chữ đang gõ và chỗ Dấu sai. |
 | [`WebEditorInput.md`](internal/research/WebEditorInput.md) | Bộ gõ nhập chữ vào Google Docs thế nào. |
 | [`VietnameseProse.md`](internal/research/VietnameseProse.md) | Thói quen câu tiếng Anh trong văn tiếng Việt và cách sửa. |

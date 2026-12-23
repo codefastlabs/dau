@@ -3,7 +3,7 @@
 /// từ trước con trỏ"; `docs/internal/research/MonacoInput.md`, sections 2 and 6).
 ///
 /// The rule is Monaco's for its hidden textarea when its screen reader mode is off (the
-/// editor of Cursor): the word right before the caret, stopped by `editor.wordSeparators`
+/// editor of Grok Build): the word right before the caret, stopped by `editor.wordSeparators`
 /// (default value), whitespace or the start of the line, at most `limit` units; with no
 /// word there, the one character before the caret. The caret is at the end of that text,
 /// so its length is the position the field answers and the end of every range it takes.

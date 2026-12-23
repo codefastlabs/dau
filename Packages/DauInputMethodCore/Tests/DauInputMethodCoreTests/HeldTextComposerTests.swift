@@ -6,7 +6,7 @@ import Testing
 @testable import DauInputMethodCore
 
 @Suite(
-    "In-place mode with a client that holds only the word before the caret (answers from Cursor logs)"
+    "In-place mode with a client that holds only the word before the caret (answers from Grok Build logs)"
 )
 struct HeldTextComposerTests {
     struct Session {
@@ -42,7 +42,7 @@ struct HeldTextComposerTests {
             return "\(last.text) \(last.range.location),\(last.range.length)"
         }
 
-        /// A new file in Cursor's editor, "chiều này" typed: the D20 read at "c" answers 0,
+        /// A new file in Grok Build's editor, "chiều này" typed: the D20 read at "c" answers 0,
         /// the replacements of "chiều" are on time, and "này" is where the answer (3 "nay")
         /// first differs from the caret followed from the start of the document.
         static func detected() -> Session {
@@ -64,7 +64,7 @@ struct HeldTextComposerTests {
         #expect(s.overCalls == 0)
     }
 
-    /// A new file in Cursor's editor, keys 5 ms apart: at "s" the answer is 1 with "a", and the
+    /// A new file in Grok Build's editor, keys 5 ms apart: at "s" the answer is 1 with "a", and the
     /// first answers at "j" measured there are states of one unit (`docs/internal/Compatibility.md` 5.4).
     @Test(
         "Sasng nay moj: a state of one unit at j switches to held text and gives mọ at 1,1",
@@ -78,7 +78,7 @@ struct HeldTextComposerTests {
         #expect(s.overCalls == 0)
     }
 
-    /// The three answers measured at "j" in the editor of Cursor 3.31.15 (`docs/internal/Compatibility.md`
+    /// The three answers measured at "j" in the editor of Grok Build 3.31.15 (`docs/internal/Compatibility.md`
     /// 5.4): 3 with "Hoc" (on time), 4 with "Hoc " (the cache before the ⌫), 1 with " "
     /// (after the space). Each gives the range 1,2 in the held word.
     @Test(

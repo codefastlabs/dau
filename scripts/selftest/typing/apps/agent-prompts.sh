@@ -1,14 +1,14 @@
-# Part of typing/run.sh, sourced by it, never run alone: the prompt boxes of Cursor Agents, Antigravity and Cursor's agent panel.
+# Part of typing/run.sh, sourced by it, never run alone: the prompt boxes of Grok Build's agents window, Antigravity and Grok Build's agent panel.
 # Side effects: as typing/run.sh, which sources it
 # Return is never sent to any of these boxes: nothing goes to an agent.
 
-# The prompt box of the "Cursor Agents" window of Cursor (one app and process, two kinds of
-# window: this one and the IDE windows, see run_cursorchat). ⌘N starts a new agent with an empty
+# The prompt box of the agents window of Grok Build (one app and process, two kinds of
+# window: this one and the IDE windows, see run_grokbuildchat). ⌘N starts a new agent with an empty
 # prompt; a prompt that is not empty (the user's draft) stops the run before anything is typed.
-# The prompt is emptied at the end. From 3.34 the app is called Grok Build and titles that
+# The prompt is emptied at the end. The app was named Cursor up to 3.32; from 3.34 it titles that
 # window "Grok Build <version>".
-run_cursoragents() {
-  open -b "$CURSOR_ID"
+run_grokbuildagents() {
+  open -b "$GROKBUILD_ID"
   local agents
   agents="$(osascript -e 'tell application "System Events" to tell process "Cursor"
     set frontmost to true
@@ -20,12 +20,12 @@ run_cursoragents() {
   wait_until -i 0.3 15 front_ok Cursor "$agents"
   send_keys Cursor "$agents" '{cmd+n}' \
     >/dev/null || return 0
-  sleep 0.5  # Fixed: time for Cursor to open the new draft; read back next
+  sleep 0.5  # Fixed: time for Grok Build to open the new draft; read back next
   local draft
   draft="$(COPY_ALLOW_EMPTY=1 copy_all Cursor "$agents")"
   if [[ -n "$draft" ]]; then
-    log_error "Dừng: ô nhập của Cursor Agents không trống — không gõ gì"
-    stop_run front "ô nhập của Cursor Agents không trống"
+    log_error "Dừng: ô nhập Agents của Grok Build không trống — không gõ gì"
+    stop_run front "ô nhập Agents của Grok Build không trống"
     return 0
   fi
   select_dau; type_keys Cursor "$agents"
@@ -70,54 +70,54 @@ run_antigravity() {
   send_keys Antigravity Antigravity '{cmd+a}{wait:100}{delete}' >/dev/null
 }
 
-# The same prompt box in an IDE window of Cursor: ⌘L opens a "New Agent" tab on the left of the
+# The same prompt box in an IDE window of Grok Build: ⌘L opens a "New Agent" tab on the left of the
 # window, with the same prompt box, and the editor moves to the right; that is where IDE users
-# write to the agent. Steps: the IDE window on an empty file of this run (raised, as Cursor may
+# write to the agent. Steps: the IDE window on an empty file of this run (raised, as Grok Build may
 # keep the agents window focused); ⌘L through the guard, so the key only goes to that window; the
 # focus must be in the prompt box before anything is typed (Accessibility: AXTextArea
 # "Prompt"); a box that is not empty stops the run. At the end the box is emptied, the agent
 # tab closed with ⌘W and the window closed without saving (the file is this run's own and
-# empty). Seen in Cursor 3.30.14: ⌘L moves the focus into the box by itself; the placeholder is
-# not exposed through any accessibility attribute. Status 0 when the focused element of Cursor
+# empty). Seen in 3.30.14: ⌘L moves the focus into the box by itself; the placeholder is
+# not exposed through any accessibility attribute. Status 0 when the focused element of Grok Build
 # is the agent prompt box.
-cursor_chat_focus() {
+grokbuild_chat_focus() {
   local out
   # Electron builds its accessibility tree only when asked: without AXManualAccessibility
   # the process has no focused element at all (seen). Setting it lasts for this
-  # Cursor process only.
+  # process only.
   osascript -e 'tell application "System Events" to tell process "Cursor" to set value of attribute "AXManualAccessibility" to true' >/dev/null 2>&1
   out="$(osascript -e 'tell application "System Events" to tell process "Cursor" to get {role, description} of (value of attribute "AXFocusedUIElement")' 2>/dev/null)"
   [[ "$out" == "AXTextArea, Prompt" ]]
 }
-run_cursorchat() {
+run_grokbuildchat() {
   local file="$WORK/dau-selftest.txt" draft
-  open_editor_window Cursor "$(cursor_cli)" "$file"
+  open_editor_window Cursor "$(grokbuild_cli)" "$file"
   # The window takes a moment to load after it is in front: a ⌘L sent at once was lost.
   osascript -e 'tell application "System Events" to tell process "Cursor" to set value of attribute "AXManualAccessibility" to true' >/dev/null 2>&1
   sleep 3
   send_keys Cursor dau-selftest '{cmd+l}' \
-    >/dev/null || { cursorchat_close; return 0; }
-  if ! wait_until -i 0.3 10 cursor_chat_focus; then
-    log_error "Dừng: focus của Cursor không nằm trong ô nhập của agent (phần tử focus không phải ô \"Prompt\") — không gõ gì"
-    stop_run front "focus không nằm trong ô nhập agent của cửa sổ IDE Cursor, hoặc ô không trống"
-    cursorchat_close
+    >/dev/null || { grokbuildchat_close; return 0; }
+  if ! wait_until -i 0.3 10 grokbuild_chat_focus; then
+    log_error "Dừng: focus của Grok Build không nằm trong ô nhập của agent (phần tử focus không phải ô \"Prompt\") — không gõ gì"
+    stop_run front "focus không nằm trong ô nhập agent của cửa sổ IDE Grok Build, hoặc ô không trống"
+    grokbuildchat_close
     return 0
   fi
   draft="$(COPY_ALLOW_EMPTY=1 copy_all Cursor dau-selftest)"
   if [[ -n "$draft" ]]; then
-    log_error "Dừng: ô nhập agent của Cursor không trống — không gõ gì"
-    stop_run front "ô nhập agent của cửa sổ IDE Cursor không trống"
-    cursorchat_close
+    log_error "Dừng: ô nhập agent của Grok Build không trống — không gõ gì"
+    stop_run front "ô nhập agent của cửa sổ IDE Grok Build không trống"
+    grokbuildchat_close
     return 0
   fi
   select_dau; type_keys Cursor dau-selftest
   copy_all Cursor dau-selftest
-  cursorchat_close
+  grokbuildchat_close
 }
 # Empties the box, closes the agent tab, then the window without saving. The keys go
 # through the guard; if the guard refuses (the window is not the front one), nothing is
 # sent and the window is left for the user to close.
-cursorchat_close() {
+grokbuildchat_close() {
   send_keys Cursor dau-selftest '{cmd+a}{wait:100}{delete}{wait:200}{cmd+w}' && sleep 0.5
   osascript -e 'tell application "System Events" to tell process "Cursor" to click (first button of (first window whose name contains "dau-selftest") whose subrole is "AXCloseButton")' >/dev/null 2>&1
 }

@@ -121,7 +121,7 @@ struct HeldTextTests {
 
     @Test("a client counting from the document start is not taken for held text")
     func detection() {
-        // The editor of Cursor 3.31.15 at "j" of "chiều nay. Hoc ⌫j": known 14, answer 3 "Hoc".
+        // The editor of Grok Build 3.31.15 at "j" of "chiều nay. Hoc ⌫j": known 14, answer 3 "Hoc".
         var t = CursorTracker()
         t.anchor(at: 0)
         t.lateness.keyInBurst = true
@@ -152,7 +152,7 @@ struct HeldTextTests {
         #expect(!t.fitsDocumentState(units("Hoc"), at: 3))
     }
 
-    /// The answers measured at "j" of "Sasng nay moj" in the editor of Cursor 3.31.15, keys
+    /// The answers measured at "j" of "Sasng nay moj" in the editor of Grok Build 3.31.15, keys
     /// 5 ms apart: states of one unit, the first answers there to differ from the followed caret.
     @Test(
         "held text shown by a state of one unit: after a space with the letter typed next, or a letter some edits back"

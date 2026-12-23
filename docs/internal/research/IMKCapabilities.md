@@ -5,7 +5,7 @@ Tài liệu này kiểm toán các API của InputMethodKit (IMK) và phía app 
 Cách ghi nguồn cho từng khẳng định:
 
 - **[Apple]**: header trong SDK `MacOSX27.2.sdk` của Xcode 27.2 (`IMKInputController.h`, `IMKServer.h`, `IMKInputSession.h`, `NSTextInputClient.h`, `NSTextInputContext.h`, `AERegistry.h`) hoặc trang tài liệu của Apple.
-- **[WebKit]**, **[Chromium]**, **[VS Code]**: nguồn là mã nhánh main đọc ngày 18/11/2026, có ghi file và tên hàm. Mã này chưa đối chiếu với đúng các bản đã đo là Safari 27.2, Chrome 157 và Cursor 3.30.14.
+- **[WebKit]**, **[Chromium]**, **[VS Code]**: nguồn là mã nhánh main đọc ngày 18/11/2026, có ghi file và tên hàm. Mã này chưa đối chiếu với đúng các bản đã đo là Safari 27.2, Chrome 157 và Grok Build 3.30.14.
 - **[Đo offline]**: phép đo chạy trên máy M1 Pro, macOS 27.2.1, không mở cửa sổ và không chạm app nào (mục 3.1).
 - **[Suy luận]**: ý do tài liệu này rút ra, cần kiểm chứng.
 
@@ -15,7 +15,7 @@ Cách ghi nguồn cho từng khẳng định:
 
 Các việc còn mở, xếp theo triển vọng:
 
-1. **Cursor trả vị trí theo từ:** mã VS Code cho một giải thích khớp quan sát. Ô nhập dạng `textarea` của VS Code trên macOS chỉ chứa **từ ngay trước con trỏ** khi trình soạn thảo tin là không có trình đọc màn hình. Ở chế độ hỗ trợ trình đọc màn hình, ô đó chứa một trang chữ. Ô dùng EditContext thì chứa các dòng có con trỏ. Bước đo đầu tiên là đọc hai cài đặt `editor.editContext` và `editor.accessibilitySupport` của Cursor, rồi chạy ô `edit` 5 ms một lượt với `editor.accessibilitySupport` đặt "on" và một lượt đặt "off". Chi tiết ở mục 4.6.
+1. **Grok Build trả vị trí theo từ:** mã VS Code cho một giải thích khớp quan sát. Ô nhập dạng `textarea` của VS Code trên macOS chỉ chứa **từ ngay trước con trỏ** khi trình soạn thảo tin là không có trình đọc màn hình. Ở chế độ hỗ trợ trình đọc màn hình, ô đó chứa một trang chữ. Ô dùng EditContext thì chứa các dòng có con trỏ. Bước đo đầu tiên là đọc hai cài đặt `editor.editContext` và `editor.accessibilitySupport` của Grok Build, rồi chạy ô `edit` 5 ms một lượt với `editor.accessibilitySupport` đặt "on" và một lượt đặt "off". Chi tiết ở mục 4.6.
 2. **Google Docs:** không có API công khai nào cho bộ gõ thấy hay sửa quá cửa sổ một ký tự. Ở docs.google.com, WebKit có một đường riêng báo cho bộ gõ rằng "trang này cần chữ đánh dấu". `IMKTextInput` không có lời gọi đó, nên bộ gõ bên thứ ba không dùng được đường này. Chi tiết ở mục 4.3.
 3. **Chữ đánh dấu không gạch chân:** cách này không làm được ở Chromium (đọc mã) nhưng làm được ở WebKit bằng thuộc tính màu chữ (đọc mã). Chữ không gạch chân vẫn là chữ đánh dấu với mọi hệ quả của nó, nên đây không phải hướng sửa. Chi tiết ở mục 3.
 
@@ -89,9 +89,9 @@ Header ghi cho cả nhóm: `selectedRange`, `attributedSubstring(from:)` và `le
 | `selectedRange()` | Hàm trả vùng chọn, tính từ đầu tài liệu [Apple] | có | Lời gọi hỏi trang ngay. Trang trả vị trí của chính nó (`getSelectedRangeAsync`) [WebKit] | Chromium trả bản sao trong view, không hỏi trang (`selectedRange`) [Chromium] | — |
 | `markedRange()` | Hàm trả vùng chữ đánh dấu trong tài liệu hoặc `NSNotFound` khi không có [Apple] | không | WebKit hỏi trang [WebKit] | Chromium trả bản sao [Chromium] | — |
 | `attributedSubstring(from:)` | Hàm trả chữ kèm thuộc tính. Chuỗi trả về có thể dài hay ngắn hơn vùng xin [Apple] | có | WebKit hỏi trang ngay [WebKit] | Chromium cắt từ bản sao chữ quanh vùng chọn và trả nil ngoài vùng đó [Chromium] | — |
-| `string(from:actualRange:)` | Hàm này như trên nhưng trả cả vùng thật của chuỗi trả về [Apple] | không | WebKit trả `actualRange` của trang | `actualRange` là phần giao giữa vùng xin và bản sao, nên lộ ra chỗ bắt đầu của bản sao (`attributedSubstringForProposedRange:actualRange:`) [Chromium] | chẩn đoán Cursor và Google Docs, mục 4.3, 4.6 |
+| `string(from:actualRange:)` | Hàm này như trên nhưng trả cả vùng thật của chuỗi trả về [Apple] | không | WebKit trả `actualRange` của trang | `actualRange` là phần giao giữa vùng xin và bản sao, nên lộ ra chỗ bắt đầu của bản sao (`attributedSubstringForProposedRange:actualRange:`) [Chromium] | chẩn đoán Grok Build và Google Docs, mục 4.3, 4.6 |
 | `length()` | Hàm trả độ dài tài liệu. Lời gọi có thể rất tốn, nên tránh gọi thường xuyên [Apple] | không | — | `NSTextInputClient` của Chromium không có lời gọi tương ứng. IMK trả gì thì chưa rõ | — |
-| `firstRect(forCharacterRange:actualRange:)` | Hàm trả khung chữ đầu tiên của vùng, theo toạ độ màn hình [Apple] | không | WebKit hỏi trang [WebKit] | Chromium hỏi renderer **đồng bộ** (`SyncGetFirstRectForRange`), không dùng bản sao [Chromium]. Lượt đo ngày 02/12/2026 (máy M1 Pro, gọi qua IMK) cho kết quả sau. Chrome 158, VS Code 1.148 và Cursor 3.32.24 trả khung toàn số 0 cho vùng (0, 1) và cho ký tự trước con trỏ, ở cả 5 lẫn 30 ms. Safari 27.2 trả khung không hợp lệ (cao −1). Notes trả khung thật, dời theo con trỏ | — (mục 4.3) |
+| `firstRect(forCharacterRange:actualRange:)` | Hàm trả khung chữ đầu tiên của vùng, theo toạ độ màn hình [Apple] | không | WebKit hỏi trang [WebKit] | Chromium hỏi renderer **đồng bộ** (`SyncGetFirstRectForRange`), không dùng bản sao [Chromium]. Lượt đo ngày 02/12/2026 (máy M1 Pro, gọi qua IMK) cho kết quả sau. Chrome 158, VS Code 1.148 và Grok Build 3.32.24 trả khung toàn số 0 cho vùng (0, 1) và cho ký tự trước con trỏ, ở cả 5 lẫn 30 ms. Safari 27.2 trả khung không hợp lệ (cao −1). Notes trả khung thật, dời theo con trỏ | — (mục 4.3) |
 | `characterIndex(for:tracking:inMarkedRange:)` | Hàm đổi điểm trên màn hình ra chỉ số ký tự [Apple] | không | WebKit hỏi trang [WebKit] | Chromium hỏi renderer đồng bộ (`SyncGetCharacterIndexAtPoint`) [Chromium] | — |
 | `attributes(forCharacterIndex:lineHeightRectangle:)` | Hàm trả phông, hướng chữ và khung dòng để đặt cửa sổ ứng viên [Apple] | không | — | — | — |
 | `validAttributesForMarkedText()` | Hàm trả các thuộc tính client nhận cho chữ đánh dấu. Bộ gõ nên chỉ dùng các thuộc tính này [Apple] | không | gạch chân, màu gạch chân, đoạn soạn, phương án chữ, hoàn tác chèn, **màu nền và màu chữ** (`validAttributesForMarkedTextSingleton`) [WebKit] | gạch chân, màu gạch chân, đoạn soạn và vùng thay (`validAttributesForMarkedText`) [Chromium] | mục 3 |
@@ -140,7 +140,7 @@ Vậy IMK tạo được chuỗi chữ đánh dấu không mang gạch chân. C�
 
 ### 3.3 Kết luận
 
-- Không có cách nào giấu gạch chân ở Chromium (Chrome, Edge, VS Code, Cursor, mọi app Electron). Kết luận này khớp với điều [`docs/internal/research/WebEditorInput.md`](WebEditorInput.md) mục 8 đã ghi. Mục này thêm hai chi tiết. Màu gạch chân trong suốt cũng không giấu được gạch chân. Chromium cũng không nhận thuộc tính màu chữ.
+- Không có cách nào giấu gạch chân ở Chromium (Chrome, Edge, VS Code, Grok Build, mọi app Electron). Kết luận này khớp với điều [`docs/internal/research/WebEditorInput.md`](WebEditorInput.md) mục 8 đã ghi. Mục này thêm hai chi tiết. Màu gạch chân trong suốt cũng không giấu được gạch chân. Chromium cũng không nhận thuộc tính màu chữ.
 - Ở WebKit, chuỗi chỉ mang màu chữ có thể giấu được gạch chân. Kết luận này mới dựa trên đọc mã, chưa đo. Bản thử ngày 26/11/2026 không thử bộ thuộc tính này mà thử `NSColor.clear` cho màu gạch chân và cho nền. Trang thử của Safari vẫn gạch chân với cả hai, trái với đọc mã ([`docs/internal/research/WebEditorInput.md`](WebEditorInput.md) mục 10.7).
 - Google Docs không giấu được gạch chân bằng thuộc tính nào, vì trang tự vẽ chữ đang soạn (cùng mục).
 - Chữ không gạch chân vẫn là chữ đánh dấu. Trang vẫn nhận sự kiện soạn chữ (`compositionstart`, `compositionupdate`…). D20 (Thêm dấu cho từ đã gõ) không chạy. Ghostty nuốt phím Return gõ ngay sau từ đang soạn (D43 (Ô bỏ qua vùng thay chữ)). Đổi màu không đổi các điều đó.
@@ -228,11 +228,11 @@ Khi chữ đứng trước là tiếng Việt, tính năng tự sửa chính t�
 
 **Đo trên app thật** (01/12/2026, máy M1 Pro, macOS 27.2.1, Safari 27.2, bản Debug, có video). Safari ở trước, với một ô `textarea` có focus và bộ gõ cũ đang chạy. Phép đo cài bằng `scripts/dev/install-app.sh --no-build --debug` trong 3 lượt. Mỗi lượt gõ " vieetj " 0,5 giây sau khi cài xong. Dòng reconcile ghi `launch=started`. Tiến trình mới chạy 0,07–0,12 giây sau đó, trước khi cài xong. Dấu nhận mọi phím của lần gõ đầu (`activate-first-key` cùng các dòng phím trong log), nên từ ra "việt" mà không có gạch chân tự sửa của macOS (3/3 lượt). Ở bản `fe755cf`, nơi app chủ không tự chạy bản mới (cùng lượt đo), tiến trình mới chỉ chạy 0,7–1,5 giây sau khi cài xong, tức sau phím đầu. Khi đó lần gõ đầu đi thẳng vào app ở dạng thô (3/3 lượt).
 
-### 4.6 Cursor trả vị trí theo từ
+### 4.6 Grok Build trả vị trí theo từ
 
-Trình soạn thảo Cursor 3.30.14 có lúc tính vị trí từ đầu văn bản, có lúc từ đầu từ ([`docs/internal/research/LateAnswerFixes.md`](LateAnswerFixes.md) mục 2). Phép đo ngày 17/11/2026 trên máy M1 cho thấy các lượt buổi sáng tính từ đầu văn bản, còn 7/7 lượt buổi chiều tính từ đầu từ.
+Trình soạn thảo Grok Build 3.30.14 có lúc tính vị trí từ đầu văn bản, có lúc từ đầu từ ([`docs/internal/research/LateAnswerFixes.md`](LateAnswerFixes.md) mục 2). Phép đo ngày 17/11/2026 trên máy M1 cho thấy các lượt buổi sáng tính từ đầu văn bản, còn 7/7 lượt buổi chiều tính từ đầu từ.
 
-**Mã VS Code giải thích được hiện tượng này** [VS Code]. Cursor là bản tách từ VS Code, nhưng tài liệu này chưa đối chiếu mã của Cursor. VS Code có hai cách nhận chữ từ bộ gõ, chọn bằng cài đặt `editor.editContext`:
+**Mã VS Code giải thích được hiện tượng này** [VS Code]. Grok Build là bản tách từ VS Code, nhưng tài liệu này chưa đối chiếu mã của Grok Build. VS Code có hai cách nhận chữ từ bộ gõ, chọn bằng cài đặt `editor.editContext`:
 
 - **EditContext** (`NativeEditContext._getNewEditContextState`): chữ đưa cho trình duyệt là các dòng có vùng chọn, từ cột 1. Vị trí tính từ đầu dòng. Ở tài liệu một dòng (như ô đo), đầu dòng là đầu văn bản.
 - **Ô `textarea` ẩn** (`TextAreaEditContext`, hàm `getScreenReaderContent`):
@@ -245,9 +245,9 @@ Trình soạn thảo Cursor 3.30.14 có lúc tính vị trí từ đầu văn b�
 
 **Đo rẻ nhất:**
 
-1. Đọc cài đặt của Cursor (`editor.editContext`, `editor.accessibilitySupport`) trên máy đo. Không cần chạy gì.
-2. Chạy một lượt app thật ở ô `edit` 5 ms trong trình soạn thảo Cursor với hai cấu hình, `editor.accessibilitySupport` "off" và "on", giữ `editor.editContext` như đang dùng. Theo mã, nếu Cursor dùng ô `textarea` thì "off" cho vị trí theo từ (sai như đã đo), còn "on" cho vị trí theo trang (đúng). Nếu Cursor dùng EditContext thì hai cấu hình cho kết quả như nhau và giả thuyết sai.
-3. Nếu dự đoán đúng thì lỗi là một chế độ của app. Đổi cài đặt của Cursor là việc của người dùng. N4 (Không tự đổi cài đặt hệ thống) chỉ nói cài đặt hệ thống, nhưng Dấu cũng không đổi cài đặt của app khác. Có hướng dẫn hay sửa trong Dấu hay không là quyết định của người dùng.
+1. Đọc cài đặt của Grok Build (`editor.editContext`, `editor.accessibilitySupport`) trên máy đo. Không cần chạy gì.
+2. Chạy một lượt app thật ở ô `edit` 5 ms trong trình soạn thảo Grok Build với hai cấu hình, `editor.accessibilitySupport` "off" và "on", giữ `editor.editContext` như đang dùng. Theo mã, nếu Grok Build dùng ô `textarea` thì "off" cho vị trí theo từ (sai như đã đo), còn "on" cho vị trí theo trang (đúng). Nếu Grok Build dùng EditContext thì hai cấu hình cho kết quả như nhau và giả thuyết sai.
+3. Nếu dự đoán đúng thì lỗi là một chế độ của app. Đổi cài đặt của Grok Build là việc của người dùng. N4 (Không tự đổi cài đặt hệ thống) chỉ nói cài đặt hệ thống, nhưng Dấu cũng không đổi cài đặt của app khác. Có hướng dẫn hay sửa trong Dấu hay không là quyết định của người dùng.
 
 ## 5. Điều mới so với tài liệu khác
 

@@ -1,7 +1,7 @@
 {
-  "version": 14,
-  "updated": "2026-12-21",
-  "about": "Dấu labels “Đề xuất” for underlining (D13) only on an app where in-place replacement measured wrong and underline right: Ghostty, Warp, Terminal. Every app types without underline until the user turns it on. Apps where a terminal is one field among many (VS Code, Cursor, Claude, WebStorm) are not labeled for their terminal (D43). Bundle IDs from docs/internal/Compatibility.md section 3. The website (site/) reads measured, inPlaceCorrect and measuredMacOS for its app count and its list of apps verified to type correctly; webApps are measured web pages, which have no bundle ID. The app ignores these keys.",
+  "version": 15,
+  "updated": "2026-12-23",
+  "about": "Dấu labels “Đề xuất” for underlining (D13) only on an app where in-place replacement measured wrong and underline right: Ghostty, Warp, Terminal. Every app types without underline until the user turns it on. Apps where a terminal is one field among many (VS Code, Grok Build, Claude, WebStorm) are not labeled for their terminal (D43). Bundle IDs from docs/internal/Compatibility.md section 3. The website (site/) reads measured, inPlaceCorrect and measuredMacOS for its app count and its list of apps verified to type correctly; webApps are measured web pages, which have no bundle ID. The app ignores these keys.",
   "apps": [
     {
       "name": "Visual Studio Code",
@@ -79,7 +79,7 @@
       "note": "Chromium (inferred). Not measured."
     },
     {
-      "name": "Cursor",
+      "name": "Grok Build",
       "bundleIDs": [
         "com.todesktop.230313mzl4w4u92"
       ],
@@ -87,7 +87,7 @@
       "measured": true,
       "inPlaceCorrect": true,
       "measuredMacOS": "27",
-      "note": "Electron; from 3.33 the bundle is named Grok Build. Latest 05/12/2026 (Grok Build 3.33.23, M3 Max machine): the editor in-place right at 30 and 20 ms; agent panel and Agents box right in every run. Underline not measured. docs/internal/Compatibility.md 5.4."
+      "note": "Electron. Named Cursor up to 3.32. Latest 05/12/2026 (3.33.23, M3 Max machine): the editor in-place right at 30 and 20 ms; agent panel and Agents box right in every run. Underline not measured. docs/internal/Compatibility.md 5.4."
     },
     {
       "name": "Ghostty",

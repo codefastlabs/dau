@@ -16,11 +16,11 @@
 #   --apps A,B        the apps to type into, comma-separated (once each), from:
 #           safari (the AppKit/WebKit reference) | chrome | edge | firefox | vscode | terminal |
 #           brave | vivaldi (Chromium) | zen (Gecko, like firefox) |
-#           notes | textedit (a new document of this run) | mail | cursor | sublime | zed
+#           notes | textedit (a new document of this run) | mail | grokbuild | sublime | zed
 #           | xcode (source editor, file opened with xed)
 #           | xcodeswift (the same on a .swift file, where Xcode offers code completion)
-#           | cursoragents (prompt box of Cursor's agents window) | cursorchat (agent prompt box
-#           in a Cursor IDE window, ⌘L) | vscodefile (VS Code on a file, as cursor is)
+#           | grokbuildagents (prompt box of Grok Build's agents window) | grokbuildchat (agent prompt box
+#           in a Grok Build IDE window, ⌘L) | vscodefile (VS Code on a file, as grokbuild is)
 #           | antigravity (message box of Antigravity 2.x; nothing is sent)
 #           | obsidian (note in a temporary vault of this run; the vault list is put back after)
 #           | notion (new private page of this run, moved to Trash after)
@@ -57,7 +57,7 @@
 #                     vscodeswitch and webstormterm (ghostty's line ends, the others record ↩ in
 #                     the line and typing goes on) and the editor cells (a new line of the
 #                     page, note, message body or file: safari, chrome, edge, firefox, brave,
-#                     vivaldi, zen, vscode, vscodefile, cursor, notes, textedit, mail, sublime,
+#                     vivaldi, zen, vscode, vscodefile, grokbuild, notes, textedit, mail, sublime,
 #                     zed, xcode, obsidian, tiptap, webstorm); an error elsewhere; ⇄ switches the input source to
 #                     U.S. (com.apple.keylayout.US, must be enabled) and back to Dấu with
 #                     TISSelectInputSource from this process. The field keeps its input method, so
@@ -72,7 +72,7 @@
 #                     the last key must still be the source under test. {source:us} needs U.S.
 #                     enabled. Example: --keys "thichs {source:us}coffee {source:dau}vaf "
 #                     ⇥ Tab (terminal, and the code editor cells webstorm, vscode, vscodefile,
-#                     cursor, sublime and xcode, where it indents), and terminal only: ↑, →, ␗ ⌃W,
+#                     grokbuild, sublime and xcode, where it indents), and terminal only: ↑, →, ␗ ⌃W,
 #                     ␕ ⌃U (keys a shell's line editor acts on; docs/internal/research/UnseenEdits.md).
 #                     The {…} tokens of KeySender.swift ({cmd+a}, {esc}, {wait:MS}, {appswitch}) are
 #                     accepted too; {return} counts as ↩.
@@ -252,7 +252,7 @@
 # (browsers: the test page in front and the focus in its text field; VS Code: an Untitled editor;
 # Mail: the New Message window; Sublime Text, Ghostty: the window titled dau-selftest; WebStorm: the
 # window titled with this run's file). If a check fails (another app in front, focus outside the
-# test field, another window, a Cursor Agents box that is not empty, the typing command failing)
+# test field, another window, a Grok Build agents box that is not empty, the typing command failing)
 # the script stops sending keys and exits with status 3, also during the last app; the last message
 # names the check. Every key and shortcut is a CGEvent posted by KeySender.swift, which checks the
 # frontmost app again while it types; every click at a point is a CGEvent of Pointer.swift. System
@@ -436,7 +436,7 @@ if [[ "$KEYS" == *(↩|\{return\}|kc:36\}|kc:76\})* ]]; then
       [[ "$KEYS" == "echo "*"> out.txt"* ]] || log_die 2 "↩ với warp: --keys phải có dạng \"echo … > out.txt↩\" (Return chạy dòng lệnh; dòng giống câu văn bị gửi cho AI của Warp; chữ đọc lại từ out.txt)"
       continue
     fi
-    [[ $app == (ghostty|xterm|vscodeterm|vscodeswitch|webstormterm|safari|chrome|edge|firefox|brave|vivaldi|zen|vscode|vscodefile|cursor|notes|textedit|mail|sublime|zed|xcode|obsidian|tiptap|webstorm) ]] || log_die 2 "↩ (Return) không dùng với $app: ở ô này Return có thể gửi tin hay chạy lệnh"
+    [[ $app == (ghostty|xterm|vscodeterm|vscodeswitch|webstormterm|safari|chrome|edge|firefox|brave|vivaldi|zen|vscode|vscodefile|grokbuild|notes|textedit|mail|sublime|zed|xcode|obsidian|tiptap|webstorm) ]] || log_die 2 "↩ (Return) không dùng với $app: ở ô này Return có thể gửi tin hay chạy lệnh"
   done
 fi
 if [[ "$KEYS" == *[↑→␗␕]* || -n "$TERMINAL_COMMAND" ]]; then
@@ -444,7 +444,7 @@ if [[ "$KEYS" == *[↑→␗␕]* || -n "$TERMINAL_COMMAND" ]]; then
 fi
 if [[ "$KEYS" == *⇥* ]]; then
   for app in "${APPS[@]}"; do
-    [[ $app == (terminal|webstorm|vscode|vscodefile|cursor|sublime|xcode) ]] || log_die 2 "⇥ (Tab) chỉ dùng với terminal và các ô soạn mã webstorm, vscode, vscodefile, cursor, sublime, xcode, không với $app"
+    [[ $app == (terminal|webstorm|vscode|vscodefile|grokbuild|sublime|xcode) ]] || log_die 2 "⇥ (Tab) chỉ dùng với terminal và các ô soạn mã webstorm, vscode, vscodefile, grokbuild, sublime, xcode, không với $app"
   done
 fi
 WEBDOC_APPS=(${(M)APPS:#(gdocs|gdocssafari|wordweb)})

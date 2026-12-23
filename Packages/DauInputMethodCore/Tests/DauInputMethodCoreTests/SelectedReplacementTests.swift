@@ -9,7 +9,7 @@ import Testing
 /// range sent, still selected, over the text from before that edit.
 @Suite("An answer that is the range of a replacement sent, still selected")
 struct SelectedReplacementTests {
-    /// Cursor at 5 ms: "truơ", c makes "trươc" over 2,2, and s is answered with 2,2 still
+    /// Grok Build at 5 ms: "truơ", c makes "trươc" over 2,2, and s is answered with 2,2 still
     /// selected over "truơ" (seen once, `docs/internal/research/MonacoInput.md` 6.7).
     @Test("held text: the key replaces at the followed caret, as for a late answer")
     func heldText() {

@@ -1,4 +1,4 @@
-# Part of typing/run.sh, sourced by it, never run alone: the VS Code and Cursor cells (editor, file, integrated terminal).
+# Part of typing/run.sh, sourced by it, never run alone: the VS Code and Grok Build cells (editor, file, integrated terminal).
 # Side effects: as typing/run.sh, which sources it
 
 run_vscode() {
@@ -51,17 +51,17 @@ open_editor_window() { # process cli file
   done
 }
 
-# Cursor ships as "Grok Build.app" from 3.33 on (same bundle ID, process still "Cursor"):
+# Grok Build was named Cursor up to 3.32. Its process is still "Cursor" and its bundle ID did not change:
 # the app is found by its bundle ID, not by its file name.
-CURSOR_ID=com.todesktop.230313mzl4w4u92
-cursor_cli() { local app; app="$(mdfind "kMDItemCFBundleIdentifier == '$CURSOR_ID'" | head -1)"; print -r -- "${app:-/Applications/Cursor.app}/Contents/Resources/app/bin/cursor"; }
+GROKBUILD_ID=com.todesktop.230313mzl4w4u92
+grokbuild_cli() { local app; app="$(mdfind "kMDItemCFBundleIdentifier == '$GROKBUILD_ID'" | head -1)"; print -r -- "${app:-/Applications/Grok Build.app}/Contents/Resources/app/bin/grok-build"; }
 
-# Cursor's editor, as run_vscode does it: `--classic` opens an editor window instead of
-# the Agent Window (`cursor --help`), with no workspace and no file; ⌘N there opens an
+# Grok Build's editor, as run_vscode does it: `--classic` opens an editor window instead of
+# the Agent Window (`grok-build --help`), with no workspace and no file; ⌘N there opens an
 # untitled editor (in the Agent Window ⌘N starts a new agent).
-run_cursor() {
-  "$(cursor_cli)" --classic --new-window >/dev/null 2>&1
-  osascript -e "tell application id \"$CURSOR_ID\" to activate" >/dev/null
+run_grokbuild() {
+  "$(grokbuild_cli)" --classic --new-window >/dev/null 2>&1
+  osascript -e "tell application id \"$GROKBUILD_ID\" to activate" >/dev/null
   wait_until -i 0.3 20 front_ok Cursor
   send_keys Cursor "" '{cmd+n}' \
     >/dev/null || return 0
@@ -73,7 +73,7 @@ run_cursor() {
   select_dau; type_keys Cursor Untitled
   copy_all Cursor Untitled
   if stopped; then
-    # A stop leaves the typed text: close this run's window without saving, or Cursor
+    # A stop leaves the typed text: close this run's window without saving, or Grok Build
     # restores it at its next launch.
     # Compared as text: a list of the same numbers read back does not compare equal.
     frame="${frame//[[:space:]]/}"

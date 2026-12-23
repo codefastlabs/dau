@@ -60,7 +60,7 @@ Bảng này cho người viết chuỗi giao diện và tài liệu tiếng Vi�
 | About Dấu | Giới thiệu về Dấu | Mục này trong menu Dấu mở bảng About, viết như macOS viết. |
 | Report a Problem… | Báo lỗi… | Nút này và mục cùng tên trong menu Trợ giúp mở cửa sổ báo lỗi (D8 (Không telemetry)). |
 | Included | Gửi kèm | Đây là phần thông tin máy và thông tin Dấu trong cửa sổ báo lỗi. |
-| held text (`HeldText`, `CursorTracker.Coordinates.heldText`) | ô chỉ giữ từ trước con trỏ | Đây là ô chỉ đưa bộ gõ từ ngay trước con trỏ, hoặc một ký tự khi không có từ, như trình soạn thảo Cursor khi chế độ hỗ trợ trình đọc màn hình của Monaco tắt. Từ này chỉ dùng trong tài liệu và mã, không có trên giao diện (D11 (Kiểm tra ngữ cảnh)). |
+| held text (`HeldText`, `CursorTracker.Coordinates.heldText`) | ô chỉ giữ từ trước con trỏ | Đây là ô chỉ đưa bộ gõ từ ngay trước con trỏ, hoặc một ký tự khi không có từ, như trình soạn thảo Grok Build khi chế độ hỗ trợ trình đọc màn hình của Monaco tắt. Từ này chỉ dùng trong tài liệu và mã, không có trên giao diện (D11 (Kiểm tra ngữ cảnh)). |
 
 ## Từ dễ hiểu hai nghĩa
 

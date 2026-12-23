@@ -9,7 +9,7 @@ Tài liệu này giải thích vì sao thay tại chỗ hỏng trong terminal d�
 - **Dấu không xử lý riêng terminal bỏ qua vùng thay (D43).** Ở Ghostty và terminal dựng bằng xterm.js, Dấu thay tại chỗ như mọi ô, nên chữ ra sai. Cách gõ đúng là gạch chân, do người dùng tự bật theo app. Ghostty mang nhãn "Đề xuất" (D13). Dấu không chọn cách gửi ký tự xoá (ý dưới). Mã và mô hình của bản thử (`RangeIgnoreDetector`, `WebHost`, `FakeXtermPage`, `SharedViewTests`) nằm ở commit d916a0d.
 - **Gạch chân đúng ở cả hai loại terminal**, tức Ghostty ([`GhosttyInput.md`](GhosttyInput.md) mục 2) và terminal tích hợp của VS Code. Ở VS Code, gạch chân đúng cả trong trình soạn thảo cùng cửa sổ khi chuyển ô (mục 2, cuối phần đo trên VS Code). Telex của Apple, cũng là gạch chân, đúng ở cả hai.
 - **Vì sao không gửi ký tự xoá.** Ở Ghostty, cách này chỉ đúng từ từ thứ hai, thứ ba sau mỗi lần chuyển vào app. Lệnh thật thường ngắn, nên trong shell thật dùng hằng ngày cách này gần như luôn sai. Đo ngày 12/11/2026, Ghostty 1.4.0, zsh có oh-my-zsh, Dấu Release `89543e5`, 120 ms: hai từ đầu sau khi chuyển vào app sai, các từ sau đúng. Ở xterm.js, cách này không bật được vì ký tự xoá lọt vào trình soạn thảo cùng view. Trên mô hình chuyển ô (`SharedViewTests`, commit d916a0d), ô soạn thảo cùng cửa sổ nhận DEL ở mọi phím thay chữ sau khi Dấu đã nhận ra terminal. Toàn bộ bản thử tốn khoảng 2 600 dòng mã và test.
-- **Gạch chân không sửa được dấu cho từ đã chốt** (⌫ về từ cũ, ← vào giữa từ), giống Telex của Apple. Bật gạch chân cho app mà terminal chỉ là một ô (VS Code, Cursor, app Claude) thì mọi ô của app đó mất D20 (mục 3). Vì vậy các app này không mang nhãn vì terminal.
+- **Gạch chân không sửa được dấu cho từ đã chốt** (⌫ về từ cũ, ← vào giữa từ), giống Telex của Apple. Bật gạch chân cho app mà terminal chỉ là một ô (VS Code, Grok Build, app Claude) thì mọi ô của app đó mất D20 (mục 3). Vì vậy các app này không mang nhãn vì terminal.
 - **Terminal trong app Claude chưa đo.** Không đo tự động được vì app Claude là nơi chạy công cụ điều khiển phiên đo. Bản xterm.js của terminal trong bản 18.19841.1 (đọc 03/12/2026) chưa xác định (mục 2.1). Bundle Claude.app 5.1231.2 (đọc 12/11/2026) cho thấy terminal dùng xterm.js 5.x trong Electron 45.2.1 (Chromium 156) với cùng logic nhập liệu như mục 2. Bản 5.11492.5 dùng cùng Electron và Chromium.
 
 ## 1. Ghostty
@@ -86,7 +86,7 @@ Bảng dưới ghi bản xterm.js trong các app, theo nguồn công khai hoặc
 | App | xterm.js |
 |---|---|
 | VS Code 1.149.0 | 6.1.0-beta.337 |
-| Cursor 3.32.25 | 6.1.0-beta.304 (đọc từ bản đã cài) |
+| Grok Build 3.32.25 | 6.1.0-beta.304 (đọc từ bản đã cài) |
 | Wave 0.14.5 | 6.0.0 |
 | Tabby 1.0.238 | 5.5.0 |
 | Hyper 3.4.1 | 4.19.0 |
@@ -126,7 +126,7 @@ Sublime Text tự vẽ chữ nhưng trả đúng vị trí con trỏ và chữ t
 - VieLotus là bộ gõ IMK, không dùng event tap. Mã đọc ở commit `0d87d6e` (26/11/2026). Cách VieLotus gõ ở các app khác nằm ở [`WebEditorInput.md`](WebEditorInput.md) mục 12.
   - VieLotus nhận ra terminal theo bundle id (Terminal.app, iTerm, Ghostty, kitty, WezTerm, Warp, Alacritty). Ở đó tuỳ chọn "Terminal Direct", mặc định bật, gửi phần chữ đổi bằng `insertText` không vùng thay ngay trong lúc xử lý phím, mở đầu bằng đủ số ký tự DEL (`\x7F`) để xoá phần cũ. Tắt tuỳ chọn thì terminal dùng chữ đánh dấu.
   - Đây là cách "ký tự xoá gửi trong phím" mà Dấu đã đo ở Ghostty: mọi lần thay có DEL đều mất (bản thử, 11/11/2026, zsh, 120 ms). Theo mã Ghostty ([`GhosttyInput.md`](GhosttyInput.md) mục 1), Ghostty bỏ chữ bắt đầu bằng ký tự điều khiển mà bộ gõ đưa trong lúc Ghostty xử lý phím. Vậy ở Ghostty, VieLotus với cài đặt mặc định mất mọi lần sửa chữ có DEL, tức gần như mọi lần thêm dấu (suy luận, cần kiểm chứng). Mã của các terminal khác chưa đọc.
-  - Terminal dựng bằng xterm.js nằm trong app Electron (VS Code, Cursor, app Claude), nên VieLotus dùng chữ đánh dấu như ở mục 2. Khi ⌫ về một từ đã chốt mà ô không dời vị trí sau ⌫, VieLotus coi đó là ô terminal và gửi DEL cộng phần chữ mới bằng `insertText` không vùng thay. Trên mô hình chuyển ô của Dấu, DEL kiểu này lọt vào trình soạn thảo cùng view (mục "Hiện trạng"). VieLotus chỉ gửi DEL sau dấu hiệu trên, nên trình soạn thảo có nhận DEL hay không thì chưa rõ.
+  - Terminal dựng bằng xterm.js nằm trong app Electron (VS Code, Grok Build, app Claude), nên VieLotus dùng chữ đánh dấu như ở mục 2. Khi ⌫ về một từ đã chốt mà ô không dời vị trí sau ⌫, VieLotus coi đó là ô terminal và gửi DEL cộng phần chữ mới bằng `insertText` không vùng thay. Trên mô hình chuyển ô của Dấu, DEL kiểu này lọt vào trình soạn thảo cùng view (mục "Hiện trạng"). VieLotus chỉ gửi DEL sau dấu hiệu trên, nên trình soạn thảo có nhận DEL hay không thì chưa rõ.
 - VietTelex là bộ gõ IMK. README của VietTelex ghi phải cấp quyền Accessibility mới gõ được trong Terminal, iTerm, Chrome/Edge/Brave và nhắc "dấu Backspace của tap", tức Backspace giả qua event tap (https://github.com/ptrinh/viettelex).
 - OpenKey dùng Backspace giả qua event tap ([`docs/internal/research/OpenKeyNotes.md`](OpenKeyNotes.md)). goxkey bắt buộc quyền Accessibility (https://github.com/huytd/goxkey). Cơ chế chi tiết của goxkey không có trong phần README đã đọc.
 - Chương trình trong terminal cũng có lỗi riêng: Claude Code làm rơi chữ với bộ gõ Backspace giả (https://github.com/anthropics/claude-code/issues/22853).
@@ -134,7 +134,7 @@ Sublime Text tự vẽ chữ nhưng trả đúng vị trí con trỏ và chữ t
 ## Giới hạn
 
 - Mọi lượt đo chạy trên một máy, một lượt mỗi ô, phím gửi bằng script, 120 ms giữa hai phím. Trang thử dùng xterm.js 5.5.0.
-- App Claude và Cursor chưa đo. Terminal tích hợp của VS Code đo một lượt ở mỗi lần đo (12/11 và 03/12/2026), còn phép chuyển ô ở VS Code đo một lượt (mục 2). Bản xterm.js trong app Claude chưa xác định (mục 2.1).
+- App Claude và Grok Build chưa đo. Terminal tích hợp của VS Code đo một lượt ở mỗi lần đo (12/11 và 03/12/2026), còn phép chuyển ô ở VS Code đo một lượt (mục 2). Bản xterm.js trong app Claude chưa xác định (mục 2.1).
 - Hướng 5 của mục 2.1 chỉ là suy từ mã xterm.js và Chromium, chưa dựng thử.
 - Script gửi phím tuần tự: nhả phím trước rồi mới nhấn phím sau. Người gõ nhanh hay nhấn phím sau trước khi nhả phím trước. Khi đó `_keyDownSeen` của xterm.js còn đúng lúc chữ có vùng thay tới, nên theo mã `_inputEvent` bỏ chữ đó. Ca này chưa có mô hình và chưa đo.
 

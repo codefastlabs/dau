@@ -77,7 +77,7 @@ RUN="$HERE/run.sh"
 CASES_FILE="$HERE/regression-cases.tsv"
 DEFAULT_APPS=(textedit safari chrome tiptap vscodefile webstorm zed notes obsidian)
 # The apps run.sh accepts Return (↩) in, and its apps that take --busy.
-RETURN_APPS=(ghostty xterm vscodeterm vscodeswitch webstormterm safari chrome edge firefox brave vivaldi zen vscode vscodefile cursor notes textedit mail sublime zed xcode obsidian tiptap webstorm)
+RETURN_APPS=(ghostty xterm vscodeterm vscodeswitch webstormterm safari chrome edge firefox brave vivaldi zen vscode vscodefile grokbuild notes textedit mail sublime zed xcode obsidian tiptap webstorm)
 BUSY_APPS=(safari chrome edge firefox brave vivaldi zen)
 SETTINGS_PLIST=$TYPING_SETTINGS_PLIST
 
