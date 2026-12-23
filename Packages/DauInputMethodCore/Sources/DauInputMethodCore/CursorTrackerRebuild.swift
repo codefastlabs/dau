@@ -273,7 +273,8 @@ extension CursorTracker {
         var latestAtCaret: [UInt16]?
         var deletionsKnown = true
         var lacksWordEnd = false
-        for m in 0..<edits.count {
+        // The oldest state is the one before the first edit kept, which only its field confirms.
+        for m in 0...(whole ? edits.count - 1 : edits.count) {
             let index = edits.count - 1 - m
             if m > 0 {
                 // The edit right after this state is now among those the answer lacks.
@@ -289,7 +290,7 @@ extension CursorTracker {
                 }
             }
             guard deletionsKnown, m <= max(limit, cacheLimit) else { break }
-            guard let state = edits[index].heldAfter else { continue }
+            guard let state = followed.held(beforeEdit: index + 1) else { continue }
             if whole, !state.isWhole { continue }
             if whole, end == 1 {
                 // Google Docs always answers 1 with the unit before its caret.
@@ -297,7 +298,7 @@ extension CursorTracker {
                 if lacksWordEnd { break }
                 if m == 0 || !HeldText.isWordUnit(snapshot[0]) { continue }
             }
-            if !whole,
+            if !whole, index >= 0,
                 let match = matchBeforeTrim(
                     at: index, snapshot: snapshot, end: end, latestAtCaret: latestAtCaret,
                     limit: limit, cacheLimit: cacheLimit)
@@ -342,8 +343,7 @@ extension CursorTracker {
     /// `index`; nil when there is nothing to cut.
     private func heldBeforeTrim(at index: Int) -> HeldText? {
         let edit = followed.edits[index]
-        guard index > 0, let before = followed.edits[index - 1].heldAfter,
-            before.known.count >= edit.deleted
+        guard let before = followed.held(beforeEdit: index), before.known.count >= edit.deleted
         else { return nil }
         let length = before.length - edit.deleted + edit.inserted.count
         guard length != edit.heldAfter?.length else { return nil }
@@ -487,6 +487,124 @@ extension CursorTracker {
             }
         }
         return false
+    }
+
+    /// Which state of a document an answer shows while positions still count the held text.
+    struct DocumentMatch: Equatable {
+        /// The caret in the document once the app has applied every edit.
+        var caret: Int
+        /// The text before it.
+        var text: [UInt16]
+        /// How many of the latest edits the app had not applied.
+        var lacking: Int
+    }
+
+    /// Which kind of field an answer is from while positions count the held text: the user may
+    /// have gone to a field of the same client that counts from the start of its text.
+    enum FieldShown: Equatable {
+        case document(DocumentMatch)
+        case held
+        /// Both would answer so, that document no less late than the held text.
+        case either
+        case neither
+    }
+
+    /// The field `snapshot`, read before `selection`, is from. `heldLacking`: the edits it lacks
+    /// as a state of the held text (0 for `holdsNow`, `prove`); nil when it is none.
+    func fieldShown(
+        by snapshot: [UInt16], at selection: NSRange, heldLacking: Int?, cacheForm: Bool
+    ) -> FieldShown {
+        // Until the two put the caret at different places, no text tells them apart.
+        if heldLacking != nil, !fieldIsUnconfirmed { return documentCaret == nil ? .held : .either }
+        guard let match = documentShown(snapshot, at: selection, cacheForm: cacheForm) else {
+            return heldLacking == nil ? .neither : .held
+        }
+        guard let heldLacking else { return .document(match) }
+        return match.lacking < heldLacking && match.caret == documentCaret
+            ? .document(match) : .either
+    }
+
+    /// `snapshot` is what a field holding only the word before the caret holds now.
+    func holdsNow(_ snapshot: [UInt16], at selection: NSRange) -> Bool {
+        guard selection.length == 0, let caret = followed.caret, let now = followed.held else {
+            return false
+        }
+        return selection.location == caret && Self.shows(snapshot, now.known, whole: false)
+    }
+
+    /// `snapshot`, read before `selection`, with the edits it lacks (as many as `prove` allows)
+    /// ends as typed in a field counting from the start of its text. Text a held word may be too
+    /// must also put the caret at `documentCaret`.
+    private func documentShown(_ snapshot: [UInt16], at selection: NSRange, cacheForm: Bool)
+        -> DocumentMatch?
+    {
+        let selection = ClientRange.sanitized(selection)
+        let end = selection.location
+        guard coordinates == .heldText, selection.length == 0, end != NSNotFound,
+            !followed.typedBeforeCaret.isEmpty
+        else { return nil }
+        let mayBeHeld = HeldText.canHold(snapshot, at: end)
+        // A word typed right after a letter ("a|ddeeuf"): at the same caret nothing tells the
+        // fields apart, and in a burst the answer is likely late.
+        if mayBeHeld, lateness.keyInBurst, !fieldIsUnconfirmed { return nil }
+        let edits = followed.edits
+        let limitBefore = min(lateness.replayLimit(inWord: !cacheForm), edits.count)
+        let limitCache = cacheForm ? min(lateness.cacheReplayLimit, edits.count) : limitBefore
+        let base = end - snapshot.count
+        var latestAtCaret: [UInt16]?
+        // The text typed before the edits undone so far; nil from an edit whose deleted text is
+        // not known.
+        var typed: [UInt16]? = followed.typedBeforeCaret
+        for m in 0...max(limitBefore, limitCache) {
+            if m > 0 {
+                let edit = edits[edits.count - m]
+                if latestAtCaret == nil, edit.atCaret, !edit.inserted.isEmpty {
+                    latestAtCaret = edit.inserted
+                }
+                if var older = typed { typed = edit.undo(in: &older) ? older : nil }
+            }
+            // As in `typedHere`: an empty text is then the field before anything was typed.
+            let mayBeEmpty = m <= LatenessBudget.humanPaceEdits || typed?.isEmpty != false
+            var forms: [[UInt16]] = m <= limitBefore ? [snapshot] : []
+            if m > 0, m <= limitCache, let units = latestAtCaret, snapshot.count >= units.count,
+                snapshot.suffix(units.count).elementsEqual(units)
+            {
+                forms.append(Array(snapshot.dropLast(units.count)))
+            }
+            for before in forms {
+                guard typed.map({ Self.endAlike(before, $0) }) ?? true,
+                    !before.isEmpty || mayBeEmpty,
+                    let text = replayAtEnd(of: before, last: m),
+                    !mayBeHeld || base + text.count == documentCaret
+                else { continue }
+                let fits =
+                    m <= LatenessBudget.humanPaceEdits
+                    ? agrees(text) : typedHere(text, before: before.count, fromStart: base == 0)
+                if fits { return DocumentMatch(caret: base + text.count, text: text, lacking: m) }
+            }
+        }
+        return nil
+    }
+
+    /// The two texts agree on the units both have before the caret.
+    private static func endAlike(_ a: [UInt16], _ b: [UInt16]) -> Bool {
+        zip(a.reversed(), b.reversed()).allSatisfy { $0 == $1 }
+    }
+
+    /// `before` with the last `m` edits applied, each where it was counted back from the caret;
+    /// nil when one does not fit.
+    private func replayAtEnd(of before: [UInt16], last m: Int) -> [UInt16]? {
+        var text = before
+        for edit in followed.edits.suffix(m) {
+            let start = text.count - (edit.cursor - edit.location)
+            let stop = start + edit.deleted
+            guard start >= 0, stop <= text.count else { return nil }
+            if let removed = edit.deletedText, !text[start..<stop].elementsEqual(removed) {
+                return nil
+            }
+            text.replaceSubrange(start..<stop, with: edit.inserted)
+        }
+        return text
     }
 
     /// Held text never shows this: `snapshot`, read before `selection`, is longer than any

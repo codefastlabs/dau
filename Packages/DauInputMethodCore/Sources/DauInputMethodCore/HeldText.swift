@@ -71,6 +71,13 @@ struct HeldText: Equatable {
         }
     }
 
+    /// Such a field may give `read` before `location`: a word, or one character. Not its text
+    /// before its page cuts it to the new word ("viết ").
+    static func canHold(_ read: [UInt16], at location: Int) -> Bool {
+        // One unit more: what Chromium's cache adds.
+        location <= limit + 1 && anchored(read: read, at: location) != nil
+    }
+
     /// `read`, the text before `location` a field holding the text before its caret gave,
     /// as known text and what precedes it; nil when it cannot be such a text (the read
     /// gives fewer units than that position and some of them are not part of a word).

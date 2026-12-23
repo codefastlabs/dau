@@ -334,6 +334,15 @@ extension InPlaceComposer {
         {
             return nil
         }
+        if let read, case let units = Array(read.utf16),
+            case .document(let field) = tracker.fieldShown(
+                by: units, at: selection, heldLacking: nil, cacheForm: false),
+            Self.endsWithWord(field.text, shown)
+        {
+            tracker.useDocumentCoordinates(caret: field.caret)
+            keyHeld.switched = .doc
+            return nil
+        }
         if read != nil,
             let outcome = endWordAtUnseenBoundary(
                 (engine, .character(scalar)), selection: selection,

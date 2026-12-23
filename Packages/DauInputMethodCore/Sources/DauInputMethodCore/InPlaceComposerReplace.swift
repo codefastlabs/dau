@@ -19,7 +19,8 @@ extension InPlaceComposer {
         // Engine letters are BMP scalars, so deleteCount scalars are deleteCount UTF-16
         // units, also for a word seeded from decomposed text.
         let selection = known ?? askSelection(client: client)
-        if !readProvedLate, let followed = tracker.followed.caret,
+        if !readProvedLate, word == nil || !tracker.fieldIsUnconfirmed,
+            let followed = tracker.followed.caret,
             selection == NSRange(location: followed, length: 0)
         {
             tracker.answeredOnTime(word: word)
@@ -44,11 +45,11 @@ extension InPlaceComposer {
             selection, deleteCount: deleteCount, text: text, attempt: attempt, client: client)
     }
 
-    /// D11 "App trả lời chậm": when the answer is not the followed caret, one read at the
-    /// answer (N3) may show the app has not applied the latest edits yet; the key then
-    /// replaces at the followed caret, which the app reaches as it applies everything in
-    /// order. The same read may show the client holds only the word before the caret
-    /// (`CursorTracker.heldTextShown`), or a word end the input method never saw
+    /// D11 "App trả lời chậm": one read at an answer that is not the followed caret, or while
+    /// `CursorTracker.fieldIsUnconfirmed` (N3). It may show the app has not applied the latest
+    /// edits yet; the key then replaces at the followed caret, which the app reaches as it
+    /// applies everything in order. It may also show a client that holds only the word before
+    /// the caret (`CursorTracker.heldTextShown`), or a word end the input method never saw
     /// (`UnseenWordEnd`). nil: the answer stands.
     private mutating func replaceIfLate(
         deleteCount: Int, text: String, selection: NSRange, word: [Unicode.Scalar],
@@ -57,7 +58,7 @@ extension InPlaceComposer {
     ) -> Outcome? {
         guard !readUnavailable, let followed = tracker.followed.caret, followed >= deleteCount,
             selection.length == 0, selection.location != NSNotFound, selection.location >= 0,
-            selection.location != followed
+            selection.location != followed || tracker.fieldIsUnconfirmed
         else { return nil }
         let read = readOnce(before: selection.location, client: client)
         #if DEBUG
@@ -67,7 +68,8 @@ extension InPlaceComposer {
         #endif
         guard let read else {
             // The text changed between the two calls; a held word's range needs no answer.
-            guard tracker.heldTextEnded(at: selection.location) else { return nil }
+            guard selection.location != followed, tracker.heldTextEnded(at: selection.location)
+            else { return nil }
             keyHeld.answer = HeldCheck.Answer.none
             return replaceAtFollowed(
                 followed, deleteCount: deleteCount, text: text, kind: .lateGuess,
@@ -225,6 +227,23 @@ extension InPlaceComposer {
         attempt: Attempt, client: some InPlaceClient
     ) -> Outcome? {
         let inWord = tracker.predictedCaret != nil
+        let holdsNow = tracker.holdsNow(read, at: selection)
+        switch tracker.fieldShown(
+            by: read, at: selection,
+            heldLacking: holdsNow ? 0 : proof.text == nil ? nil : proof.edits, cacheForm: false)
+        {
+        case .document(let shown)
+        where shown.caret >= deleteCount && Self.endsWithWord(shown.text, word):
+            return replaceInDocument(
+                shown, deleteCount: deleteCount, text: text, attempt: attempt, client: client)
+        case .held: tracker.confirmHeldText()
+        case .document, .either, .neither: break
+        }
+        if holdsNow {
+            tracker.answeredOnTime(word: word)
+            keyHeld.answer = .now
+            return nil
+        }
         if let rebuilt = proof.text, rebuilt.count >= deleteCount,
             let caret = tracker.followed.caret
         {
@@ -269,6 +288,21 @@ extension InPlaceComposer {
         return replaceAtFollowed(
             caret, deleteCount: deleteCount, text: text, kind: .lateGuess,
             attempt: attempt, client: client)
+    }
+
+    /// The answer is of a field counting from the start of its text
+    /// (`CursorTracker.fieldShown`): the key replaces there, and so do the next ones.
+    private mutating func replaceInDocument(
+        _ shown: CursorTracker.DocumentMatch, deleteCount: Int, text: String,
+        attempt: Attempt, client: some InPlaceClient
+    ) -> Outcome {
+        tracker.useDocumentCoordinates(caret: shown.caret)
+        keyHeld.switched = .doc
+        var attempt = attempt
+        (attempt.followedCaret, attempt.inHeldText) = (shown.caret, false)
+        return replaceAtFollowed(
+            shown.caret, deleteCount: deleteCount, text: text,
+            kind: shown.lacking == 0 ? .replace : .late, attempt: attempt, client: client)
     }
 
     func mismatch(_ attempt: Attempt) -> Outcome {

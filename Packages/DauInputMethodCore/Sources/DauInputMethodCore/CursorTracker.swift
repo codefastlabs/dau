@@ -41,6 +41,12 @@ struct CursorTracker: Equatable {
     /// answer since has confirmed it. The length of the word being typed confirms nothing: a
     /// client that holds only that word answers it too.
     private(set) var anchoredUnread = false
+    /// Where the caret is if the field counts from the start of its text after all: the user may
+    /// have gone there since the answer the caret was last followed from. nil once a text read
+    /// showed a held word there (`confirmHeldText`), and in document coordinates.
+    private(set) var documentCaret: Int?
+    /// The two kinds of field would take a replacement at different places now.
+    var fieldIsUnconfirmed: Bool { documentCaret != nil && documentCaret != followed.caret }
 
     enum Plan: Equatable {
         /// Replace this range (deleteCount UTF-16 units before the cursor).
@@ -159,7 +165,10 @@ struct CursorTracker: Equatable {
             forgetFollowedCaret()
             guard ClientRange.isUsable(position: location) else { return }
             followed.caret = location
-            if coordinates == .heldText, location == 0 { followed.head = .lineStart }
+            if coordinates == .heldText {
+                documentCaret = location
+                if location == 0 { followed.head = .lineStart }
+            }
             // An answer on time; otherwise an app late from the start of a document stays
             // capped at `LatenessBudget.humanPaceEdits` (LateAnswerFixes.md 3.3).
             lateness.startOnTime(missing: 0)
@@ -227,11 +236,20 @@ struct CursorTracker: Equatable {
     /// anchored there: with `HeldText` it tells what the client holds (`HeldText.anchored`).
     mutating func learnHeldText(_ read: [UInt16], at location: Int) {
         guard coordinates == .heldText, followed.caret == location, followed.edits.isEmpty,
-            followed.typedBeforeCaret.isEmpty,
-            let anchored = HeldText.anchored(read: read, at: location)
+            followed.typedBeforeCaret.isEmpty
         else { return }
+        guard let anchored = HeldText.anchored(read: read, at: location) else {
+            // The text of a field that counts from its start.
+            if !read.isEmpty { useDocumentCoordinates(caret: location) }
+            return
+        }
         followed.typedBeforeCaret = anchored.known
         followed.head = anchored.head
+    }
+
+    /// The text read shows a held word where no document would have it (`fieldShown`).
+    mutating func confirmHeldText() {
+        documentCaret = nil
     }
 
     /// The app answered at the followed caret: it has every edit except those such an
@@ -285,6 +303,16 @@ struct CursorTracker: Equatable {
         invalidate()
     }
 
+    /// The client's answer shows a state of its document (`documentShown`): positions count
+    /// from the start of it from now on, those of the edits kept too.
+    mutating func useDocumentCoordinates(caret: Int) {
+        coordinates = .document
+        provedLateAnswer = nil
+        documentCaret = nil
+        followed.count(from: caret)
+        if predictedCaret != nil { predictedCaret = caret }
+    }
+
     /// Forget every position: engine reset, focus or client changed. `coordinates` stays.
     mutating func invalidate() {
         predictedCaret = nil
@@ -335,6 +363,7 @@ struct CursorTracker: Equatable {
         provedLateAnswer = nil
         anchoredAfterShortcut = false
         anchoredUnread = false
+        documentCaret = nil
         followed.forget()
         lateness.forget()
     }
@@ -344,7 +373,13 @@ struct CursorTracker: Equatable {
         atCaret: Bool = false
     ) {
         // Not where this composer thought: follow from the app's answer.
-        if followed.caret != cursor { forgetFollowedCaret() }
+        if followed.caret != cursor {
+            forgetFollowedCaret()
+            if coordinates == .heldText { documentCaret = cursor }
+        }
+        documentCaret = documentCaret.map {
+            $0.addingSaturated(inserted.count).subtractingSaturated(deleted)
+        }
         lateness.countEdit()
         // Following from a held-text answer: what the range starts after is that many
         // units of the word (the range replaces letters of it).
@@ -354,7 +389,9 @@ struct CursorTracker: Equatable {
         followed.append(
             cursor: cursor, location: location, deleted: deleted, inserted: inserted,
             atCaret: atCaret,
-            headIfRestarted: head)
+            headIfRestarted: head,
+            // The answer followed from is that field's length, also with nothing read there.
+            heldIfUnknown: coordinates == .heldText ? HeldText(length: cursor, known: []) : nil)
         let next: Int?
         switch coordinates {
         case .document: next = cursor.addingSaturated(inserted.count).subtractingSaturated(deleted)
@@ -405,6 +442,16 @@ extension CursorTracker {
         /// (`HeldText`); nil when it depends on text this composer does not know.
         var heldAfter: HeldText?
 
+        /// Takes the edit back in `text`, which ends at the caret after it; false when `text`
+        /// does not reach the edit or the deleted text is not known.
+        func undo(in text: inout [UInt16]) -> Bool {
+            let end = text.count - (cursor - location - deleted)
+            let start = end - inserted.count
+            guard let deletedText, start >= 0, start <= end, end <= text.count else { return false }
+            text.replaceSubrange(start..<end, with: deletedText)
+            return true
+        }
+
         var caretAfter: Int {
             cursor.addingSaturated(inserted.count).subtractingSaturated(deleted)
         }
@@ -424,6 +471,8 @@ extension CursorTracker {
         fileprivate(set) var head = HeldText.Head.unknown
         /// The latest edits, oldest first.
         fileprivate(set) var edits: [Edit] = []
+        /// `Edit.heldAfter` of the edit before the first one kept.
+        fileprivate(set) var heldBeforeEdits: HeldText?
         /// Edits recorded so far, wrapping: tells the caller whether a key recorded one.
         /// Forgetting the caret keeps it counting.
         fileprivate(set) var editsRecorded = 0
@@ -491,18 +540,46 @@ extension CursorTracker {
             }
         }
 
+        /// Positions so that the caret is at `position`; edits before position 0 are dropped.
+        fileprivate mutating func count(from position: Int) {
+            caret = position
+            var after = position
+            for i in edits.indices.reversed() {
+                let back = edits[i].cursor - edits[i].location
+                let cursor = after - edits[i].inserted.count + edits[i].deleted
+                guard cursor >= back else {
+                    dropFirst(i + 1)
+                    break
+                }
+                (edits[i].cursor, edits[i].location) = (cursor, cursor - back)
+                after = cursor
+            }
+        }
+
         fileprivate mutating func forget() {
             caret = nil
             typedBeforeCaret = []
             head = .unknown
             edits = []
+            heldBeforeEdits = nil
             droppedEdits = false
+        }
+
+        private mutating func dropFirst(_ count: Int) {
+            heldBeforeEdits = edits[count - 1].heldAfter
+            edits.removeFirst(count)
+        }
+
+        /// The held text before the edit at `index`; `edits.count` gives the one now.
+        func held(beforeEdit index: Int) -> HeldText? {
+            index > 0 ? edits[index - 1].heldAfter : heldBeforeEdits
         }
 
         fileprivate mutating func append(
             cursor: Int, location: Int, deleted: Int, inserted: [UInt16],
-            atCaret: Bool, headIfRestarted: HeldText.Head
+            atCaret: Bool, headIfRestarted: HeldText.Head, heldIfUnknown: HeldText?
         ) {
+            if edits.isEmpty { heldBeforeEdits = held ?? heldIfUnknown }
             let back = cursor - location  // units from the start of the range to the cursor
             var deletedText: [UInt16]?
             if back >= 0, deleted >= 0, deleted <= back, back <= typedBeforeCaret.count {
@@ -521,10 +598,11 @@ extension CursorTracker {
             edits.append(
                 Edit(
                     cursor: cursor, location: location, deleted: deleted,
-                    deletedText: deletedText, inserted: inserted, atCaret: atCaret, heldAfter: held)
+                    deletedText: deletedText, inserted: inserted, atCaret: atCaret,
+                    heldAfter: held)
             )
             if edits.count > Self.editLimit {
-                edits.removeFirst(edits.count - Self.editLimit)
+                dropFirst(edits.count - Self.editLimit)
                 droppedEdits = true
             }
         }

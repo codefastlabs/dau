@@ -153,7 +153,7 @@ Khi neo lại từ một lần đọc, nếu câu trả lời a ≤ 16 và chữ
 
 ### 6.4 Nhận ra ô chỉ giữ từ trước con trỏ và khi nào đổi lại
 
-Mỗi client bắt đầu ở hệ toạ độ văn bản, như mọi app khác. Hệ toạ độ gắn với client. Click hay reset không đổi hệ toạ độ, vì chế độ của Monaco chốt theo cửa sổ (mục 2). Mở lại cửa sổ là một client mới.
+Mỗi client bắt đầu ở hệ toạ độ văn bản, như mọi app khác. Hệ toạ độ gắn với client. Reset tự nó không đổi hệ toạ độ, vì chế độ của Monaco chốt theo cửa sổ (mục 2). Lần đọc sau đó thì có thể đổi, vì người dùng có thể đã sang ô khác (cuối mục này). Mở lại cửa sổ là một client mới.
 
 **Sang hệ mới.** Dấu chỉ xét ở lần đọc vốn có của D11 (câu trả lời khác vị trí Dấu theo dõi) và của D20, sau khi phép chứng minh app chậm của hệ văn bản không qua. Câu trả lời a với chữ đọc được R phải đạt đủ bốn điều kiện:
 1. a ≤ 16 và R dài đúng a, tức Dấu thấy toàn bộ chữ app giữ, từ vị trí 0.
@@ -171,10 +171,27 @@ Mỗi client bắt đầu ở hệ toạ độ văn bản, như mọi app khác.
 
 Khi về hệ văn bản, Dấu xử lý câu trả lời như mọi câu trả lời khác vị trí ở hệ văn bản (D11). Ở đầu từ thì Dấu tin nó, còn ở giữa từ thì Dấu dựng lại hoặc reset. Trường hợp này xảy ra khi chế độ hỗ trợ trình đọc màn hình bật giữa phiên hoặc khi người dùng bật EditContext rồi mở lại trình soạn thảo. Cái giá lớn nhất là một từ không có dấu ở phím đổi.
 
+Ô khác trong cùng app, như ô chat cạnh trình soạn thảo, đếm từ đầu văn bản và dùng chung client với trình soạn thảo. Sau khi neo vị trí, Dấu chưa biết người dùng còn ở trình soạn thảo hay đã sang ô đó, nên giữ cả hai vị trí con trỏ: L và vị trí nếu ô đếm từ đầu văn bản. Nếu ngay lần đọc lúc neo đã có chữ mà ô giữ không thể có, như "bạ ", Dấu về hệ văn bản luôn. Nếu không, khi hai vị trí này khác nhau, Dấu đọc chữ ở lần thay kế tiếp rồi xét theo ba luật:
+- Chữ chỉ hợp với ô đếm từ đầu văn bản thì Dấu đổi sang hệ văn bản và thay đúng chỗ ngay ở phím đó.
+- Chữ chỉ hợp với ô giữ thì Dấu thôi kiểm cho tới lần neo sau.
+- Chữ hợp với cả hai thì loại ô mà app thiếu ít thao tác hơn thắng. Thiếu bằng nhau thì Dấu giữ hệ mới, vì Monaco bỏ phần vùng thay nằm ngoài chữ ô giữ.
+
+Khi hai vị trí trùng nhau, như lúc gõ sát sau một chữ ("a|ddeeuf"), chữ đọc được có thể thuộc cả hai loại ô. Ở phím dồn, Dấu khi đó giữ hệ mới, vì câu trả lời lúc dồn thường là chậm. Ở nhịp gõ thường, chữ đọc được hợp với ô đếm từ đầu văn bản mà không khớp trạng thái nào của ô giữ thì Dấu sang hệ văn bản. Vì vậy từ gõ sát sau một chữ trong trình soạn thảo vẫn có thể sai khi app chậm (52 câu trên 600 ở 80 ms, app chậm một phím, so với 201 khi không có phép xét này).
+
+Bảng dưới là số câu sai trên 600 câu Telex gõ vào một mô hình của ô, ngày 23/12/2026. Một nửa số câu có chữ đổi giữa lần hỏi vị trí và lần đọc. Đây là mô phỏng, chưa phải số đo trên Grok Build.
+
+| Phím cách nhau 80 ms, app chậm | 0 phím | 1 phím | 2 phím | 3 phím | 5 phím |
+|---|---|---|---|---|---|
+| Ô chat sau trình soạn thảo, không có phép xét này | 0 | 441 | 507 | 562 | 587 |
+| Ô chat sau trình soạn thảo | 0 | 91 | 102 | 235 | 381 |
+| Ô chat gõ ngay từ đầu (mức tốt nhất có thể) | 0 | 66 | 58 | 192 | 363 |
+
+Ở mọi cài đặt đó, mỗi phím vẫn có tối đa một `selectedRange`, một lần đọc chữ và một `insertText`.
+
 ### 6.5 Dấu dùng câu trả lời `selectedRange` vào việc gì
 
 Ở hệ mới, câu trả lời chỉ dùng để kiểm, không dùng để tính vùng.
-- Câu trả lời bằng L nghĩa là app đúng giờ, nên Dấu không đọc.
+- Câu trả lời bằng L nghĩa là app đúng giờ, nên Dấu không đọc, trừ khi chưa chắc loại ô (mục 6.4).
 - Khi câu trả lời khác L, Dấu đọc một lần. Nếu (a, R) khớp chữ ô giữ của một trạng thái cũ còn trong lịch sử thì Dấu coi là app chậm và thay ở (L − k, k). Có bốn dạng khớp. Dạng (a) là đúng trạng thái đó. Dạng (b) là trạng thái đó cộng ký tự Dấu chèn tại con trỏ mới nhất sau nó (bộ đệm Chromium, mục 3). Dạng thứ ba là trạng thái đó khi trang đang chọn vùng của lần thay kế tiếp: ký tự mới nhất nằm ở đầu vùng đó, còn chữ trong vùng đứng sau con trỏ. Dạng thứ tư là trạng thái trước khi trang cắt ô: sau khi gõ dấu cách, ô giữ "viết␣" trong chốc lát rồi mới còn "␣" (mục 6.7). Dạng thứ tư không xét khi câu trả lời đúng là chữ Dấu đã gõ tính từ đầu văn bản và vị trí đủ chỗ cho cả chữ đó, vì ô chat cạnh trình soạn thảo trả lời đúng giờ cũng cho như vậy ("đều o"). Giữa từ, Dấu không giới hạn số thao tác chậm, vì câu trả lời không cho vùng thay và người dùng không dời được con trỏ giữa từ mà Dấu không reset. Lần đọc của D20 giữ giới hạn của D11, vì ở chỗ ngắt từ Monaco có thể vừa nhận một gợi ý trùng một từ đã gõ ("ban b.⌫j" với gợi ý "ban"). Khi câu trả lời trùng L thì không cần giới hạn, vì gợi ý được nhận dài hơn chữ đã gõ. Mọi thao tác xoá ở giữa phải biết chữ bị xoá.
 - Khi R kết thúc bằng toàn bộ chữ Dấu đã gõ của từ đang gõ nhưng phần đứng trước khác dự đoán, câu trả lời là trạng thái hiện tại với ranh giới từ khác luật mặc định (mục 6.7). Dấu neo lại L bằng a và phần đứng trước theo R, rồi thay ở (L − k, k).
 - Khi câu trả lời không khớp và không cho thấy hệ văn bản mà phím dồn, Dấu giữ L, vì giữa hai phím dồn người dùng không kịp bấm chuột hay dùng phím tắt. Khi phím trước cách đủ 50 ms, giữa từ Dấu coi đó là lệch và dựng lại từ chữ app trả (D11, ý "Dựng lại khi lệch"), còn ở đầu từ Dấu neo lại theo mục 6.3.
@@ -188,12 +205,12 @@ Khi chờ ⌫ chưa áp (N3), vị trí "trước khi ⌫ áp" là L của trạ
 
 | Phím ở hệ mới | `selectedRange` | Đọc chữ | `insertText` |
 |---|---|---|---|
-| Có thay chữ, câu trả lời bằng L | 1 | 0 | 1 |
+| Có thay chữ, câu trả lời bằng L | 1 | 0, hoặc 1 khi chưa chắc loại ô (mục 6.4) | 1 |
 | Có thay chữ, câu trả lời khác L | 1 | 1 | 1 hoặc 0 |
 | Lần đọc của D20, phép kiểm từ đã hết hợp lệ | như bảng ở `docs/internal/Architecture.md`, mục "Vị trí thay chữ" | | |
 | Ký tự Dấu tự chèn, phím đi thẳng | 0 (trừ chờ ⌫) | 0 | 1 hoặc 0 |
 
-Ở Grok Build chế độ tắt, hệ văn bản phải đọc một lần ở lần thay đầu của mỗi từ, vì câu trả lời luôn khác vị trí theo dõi. Ở hệ mới, Dấu chỉ đọc khi app chậm. Bước nhận ra kiểu ô dùng lần đọc vốn có, nên không thêm lời gọi.
+Ở Grok Build chế độ tắt, hệ văn bản phải đọc một lần ở lần thay đầu của mỗi từ, vì câu trả lời luôn khác vị trí theo dõi. Ở hệ mới, Dấu chỉ đọc khi app chậm và khi chưa chắc loại ô, thường là một lần sau mỗi lần neo. Bước nhận ra kiểu ô dùng lần đọc vốn có, nên không thêm lời gọi.
 
 ### 6.7 Ca hỏng và giới hạn
 
@@ -208,6 +225,8 @@ Khi chờ ⌫ chưa áp (N3), vị trí "trước khi ⌫ áp" là L của trạ
 | Câu trả lời ở lần thay đầu sau ranh giới từ là một trạng thái của từ đầu tiên trong văn bản, nơi chữ ô giữ trùng cả văn bản | Hai hệ giải thích câu trả lời như nhau. Dấu theo hệ văn bản (điều kiện 4), nên vùng thay sai và từ đó thiếu dấu ("mot") | Đo được 2 lần trong 49 lượt `edit` 5 ms trên Grok Build 3.31.15. Nếu chọn hệ mới ở ca này thì Chrome khi trang kẹt sau từ đầu sẽ bị sửa sai từ đầu. |
 | Câu trả lời là chính vùng thay Dấu vừa gửi, có độ dài khác 0 (`(2, 2)` sau lần thay "ươc") | Dấu đọc câu trả lời ấy như vị trí con trỏ trước thao tác đó (`CursorTracker.caretBeforeReplacing`), rồi chứng minh app chậm như mọi câu trả lời khác. Cách đọc này áp cho cả hai hệ vị trí. Bản Debug ghi `mid_replace=1` ở phím đó. Nếu coi câu trả lời này là lệch thì chữ cái sau đó không thêm dấu ("trươcs"; 1 lần trên Grok Build 3.31.15 ở 5 ms). | Ca này chưa tái hiện sau 10 lượt `edit` 5 ms trên Grok Build 3.32.10. Blink áp một vùng thay bằng ba bước: chọn vùng, chèn chữ, đặt lại con trỏ (`InputMethodController::ReplaceTextAndKeepSelection`, Chromium 150.0.7871.250). Mỗi bước đổi vùng chọn và báo lên trình duyệt ngay (`FrameSelection::SetSelectionDeprecated` → `Editor::SyncSelection` → `RenderFrameImpl::SyncSelectionIfRequired`, vì đang xử lý lời gọi của bộ gõ). Câu hỏi rơi giữa hai bước đầu nhận chính vùng thay, còn chữ là chữ trước thao tác đó. |
 | Trang chưa cắt ô về từ mới | Câu trả lời là từ trước cộng ký tự vừa gõ, có khi thêm ký tự mới nhất. Dấu không biết trạng thái này thì neo ở đó, nên "laji" sau "viết " ra "lai" | Grok Build 3.35.11, máy M1 Pro, 23/12/2026, Telex, 80 ± 30 ms, trang bị dừng 300 ms mỗi giây: 1/3 lượt, câu trả lời là vị trí 6 và đọc được 6 đơn vị (log không ghi chữ, D8; "viết a" là suy luận từ độ dài). `matchBeforeTrim` nhận trạng thái này, kể cả khi dấu cách trả từ về như đã gõ ("metr laji", D4). |
+| Ô chat sau trình soạn thảo, chữ đọc được hợp với cả hai loại ô và app thiếu số thao tác bằng nhau | Dấu giữ hệ mới, nên dấu của từ đó sai chỗ ("(car" ra "(ảa" khi câu trả lời là "(c") | Chỉ thấy bằng mô phỏng (phím cách nhau 80 ms, app chậm ba phím). Nếu ưu tiên hệ văn bản thì ô chat sai 159 câu thay vì 235 trên 600, còn trình soạn thảo sau một cú bấm sai 180 câu thay vì 40. |
+| Vừa bấm vào trình soạn thảo sau một dấu cách rồi gõ dồn, khi trang chưa cắt ô về từ mới | Câu trả lời 2 với "␣d" cũng là câu trả lời đúng giờ của một ô chat, nên Dấu sang hệ văn bản và chữ có dấu vào sau chữ gốc ("ddi" ra "dđi") | Chỉ thấy bằng mô phỏng. Phím cách nhau 10 ms, app chậm một phím: sai 36 câu trên 600, so với 19 khi không có phép xét này. Ở 80 ms thì sai 36 thay vì 66. Ở ô chat đúng giờ, 10 ms, phép xét này đưa số câu sai từ 82 về 0. |
 | Nhận gợi ý bằng "." rồi ⌫ và thêm dấu, khi trang trả lời chậm | Dấu gieo từ theo chữ trước khi gợi ý được nhận, nên dấu hay chữ trả về có thể sai chỗ ("na" nhận "nay", ".⌫a␣" ra "naa y") | Chỉ thấy bằng mô phỏng. Cần cùng lúc một gợi ý trùng một từ vừa gõ, ⌫ ngay sau dấu chấm và câu trả lời chậm. |
 | Dấu đã ở hệ mới, câu trả lời cũ hơn giới hạn chậm của D11 hay ở giữa lúc trang thay chữ | Nếu Dấu áp giới hạn chậm của D11 thì ở phím "e" thứ hai của "ddeeuf", câu trả lời 1 với "␣" (cũ 3 thao tác, các phím cách nhau từ 50 ms) là lệch và từ ra "đeeuf". Câu trả lời 1 với "e" cũng vậy: trang đang chọn "d" để thay bằng "đ" thì Dấu chèn "e", và Chromium ghi "e" vào đầu vùng chọn trong bản sao (`insertText:replacementRange:`, `render_widget_host_view_cocoa.mm`). Vì thế giữa từ Dấu nhận mọi trạng thái còn nhớ và cả dạng thứ ba (mục 6.5). | Dựng lại được bằng logic của Dấu, không cần app. Lượt sai gốc (1 lần trong 10 lượt `edit` 5 ms, Grok Build 3.31.15) không ghi chữ đọc được (D8), nên chưa biết lượt đó là cơ chế nào. |
 | Phím dồn bằng CGEvent ở 5 ms ngay từ đầu văn bản trống (Grok Build 3.32.24, cài đặt `auto`) | Bộ đệm của Chromium đứng ở trạng thái của từ đầu tiên suốt loạt phím (`sel=1`). Câu trả lời đó vừa khớp một ô chỉ giữ từ trước con trỏ, vừa khớp một app tính từ đầu văn bản đang chậm, nên phép chứng minh app chậm theo hệ văn bản qua (kind `late`, `late_same`) và bước nhận ra loại ô không chạy (mọi dòng `held=0`). Monaco bỏ các vùng thay rơi ra ngoài chữ ô đang giữ, nên chữ ra hầu hết thiếu dấu (13–32 từ mỗi lượt). | Ca này cần 200 phím mỗi giây đều đặn từ đầu một văn bản trống. Ở 10–30 ms, Dấu nhận ra loại ô ngay từ đầu. Người gõ thật không tạo ra nhịp đó, nên ca này không ghi là giới hạn của Dấu ([`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.4). Lượt đo ngày 02/12/2026 trên máy M1 Pro, bản Debug, sai 4/4 lượt ở 5 ms (13–32 từ mỗi lượt) và đúng 1/1 ở mỗi nhịp 20 và 30 ms. Chữ đọc được không có trong log (D8). Theo mã Chromium, khi trang chưa báo gì, chữ đó là chữ cái Dấu vừa chèn, vì mỗi lần chèn đều vào đúng vị trí trang báo lần cuối. |

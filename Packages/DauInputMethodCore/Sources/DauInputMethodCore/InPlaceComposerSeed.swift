@@ -121,7 +121,27 @@ extension InPlaceComposer {
         let heldUnread =
             answer.read == nil && tracker.heldTextEnded(at: selection.location)
             ? tracker.followed.held?.known : nil
-        if let rebuilt = proof?.text ?? heldUnread {
+        var shownInDocument: CursorTracker.DocumentMatch?
+        if tracker.coordinates == .heldText, let units {
+            let holdsNow = tracker.holdsNow(units, at: selection)
+            switch tracker.fieldShown(
+                by: units, at: selection,
+                heldLacking: holdsNow ? 0 : proof?.text == nil ? nil : proof?.edits, cacheForm: true
+            )
+            {
+            case .document(let shown): shownInDocument = shown
+            case .held: tracker.confirmHeldText()
+            case .either, .neither: break
+            }
+        }
+        if let shown = shownInDocument {
+            tracker.useDocumentCoordinates(caret: shown.caret)
+            keyHeld.switched = .doc
+            let count = min(shown.caret, Self.readLength, shown.text.count)
+            answer.read = String(decoding: shown.text.suffix(count), as: UTF16.self)
+            answer.selection = NSRange(location: shown.caret, length: 0)
+            readProvedLate = shown.lacking > 0
+        } else if let rebuilt = proof?.text ?? heldUnread {
             let count = min(caret, Self.readLength, rebuilt.count)
             answer.read = String(decoding: rebuilt.suffix(count), as: UTF16.self)
             answer.selection = NSRange(location: caret, length: 0)
