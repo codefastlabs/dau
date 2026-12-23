@@ -81,12 +81,12 @@ Tình trạng phía xterm.js như sau:
 - [PR #6243](https://github.com/xtermjs/xterm.js/pull/6243) sửa đọc chính tả bị đóng vì gây lỗi ở chế độ trình đọc màn hình và phím mũi tên trên iOS. Bản sửa giữ chữ trong textarea chạm đúng các phần đó.
 - Không tìm thấy issue nào của xterm.js về bộ gõ tiếng Việt. [microsoft/vscode#334414](https://github.com/microsoft/vscode/issues/334414) báo Telex của Apple làm con trỏ nhảy trong terminal của VS Code. Issue này còn mở và chưa có trả lời.
 
-Bảng dưới ghi bản xterm.js trong các app, theo nguồn công khai hoặc bản đã cài (03/12/2026).
+Bảng dưới ghi bản xterm.js trong các app, theo nguồn công khai hoặc bản đã cài (03/12/2026; Grok Build 23/12/2026).
 
 | App | xterm.js |
 |---|---|
 | VS Code 1.149.0 | 6.1.0-beta.337 |
-| Grok Build 3.32.25 | 6.1.0-beta.304 (đọc từ bản đã cài) |
+| Grok Build 3.35.11 | 6.1.0-beta.304 (đọc từ bản đã cài) |
 | Wave 0.14.5 | 6.0.0 |
 | Tabby 1.0.238 | 5.5.0 |
 | Hyper 3.4.1 | 4.19.0 |
@@ -134,7 +134,7 @@ Sublime Text tự vẽ chữ nhưng trả đúng vị trí con trỏ và chữ t
 ## Giới hạn
 
 - Mọi lượt đo chạy trên một máy, một lượt mỗi ô, phím gửi bằng script, 120 ms giữa hai phím. Trang thử dùng xterm.js 5.5.0.
-- App Claude và Grok Build chưa đo. Terminal tích hợp của VS Code đo một lượt ở mỗi lần đo (12/11 và 03/12/2026), còn phép chuyển ô ở VS Code đo một lượt (mục 2). Bản xterm.js trong app Claude chưa xác định (mục 2.1).
+- App Claude chưa đo. Grok Build đo một lượt mỗi cách gõ ([`Compatibility.md`](../Compatibility.md) mục 5.4). Terminal tích hợp của VS Code đo một lượt ở mỗi lần đo (12/11 và 03/12/2026), còn phép chuyển ô ở VS Code đo một lượt (mục 2). Bản xterm.js trong app Claude chưa xác định (mục 2.1).
 - Hướng 5 của mục 2.1 chỉ là suy từ mã xterm.js và Chromium, chưa dựng thử.
 - Script gửi phím tuần tự: nhả phím trước rồi mới nhấn phím sau. Người gõ nhanh hay nhấn phím sau trước khi nhả phím trước. Khi đó `_keyDownSeen` của xterm.js còn đúng lúc chữ có vùng thay tới, nên theo mã `_inputEvent` bỏ chữ đó. Ca này chưa có mô hình và chưa đo.
 

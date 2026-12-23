@@ -19,6 +19,7 @@ Bảng dưới đây tóm tắt kết quả của từng ứng dụng. "Đúng" 
 | Zen | đúng | chưa đo | không | 15/12/2026, máy M3 Max, Zen 1.26b | không có (mục 5.2) |
 | VS Code | đúng | đúng | không | 23/12/2026, máy M1 Pro, VS Code 1.151.1 | Khi app bận chưa đo (mục 5.3) |
 | Terminal tích hợp của VS Code (xterm.js) | sai | đúng | không (D43) | 03/12/2026, máy M1 Pro, VS Code 1.149.0 | Ô bỏ qua vùng thay (mục 6.8) |
+| Terminal tích hợp của Grok Build (xterm.js) | sai | đúng | không (D43) | 23/12/2026, máy M1 Pro, Grok Build 3.35.11 | Ô bỏ qua vùng thay (mục 5.4, 6.8) |
 | xterm.js (trang thử trong Chrome) | sai | đúng | không | 03/12/2026, máy M1 Pro, Chrome 158, xterm.js 5.5.0 | Ô bỏ qua vùng thay (mục 6.8) |
 | Grok Build | đúng | chưa đo | không | 23/12/2026, máy M1 Pro, Grok Build 3.35.11 | Hai ca hiếm ở cài đặt `off` (mục 5.4) |
 | Zed | đúng | chưa đo | không | 23/12/2026, máy M1 Pro, Zed 1.33.0 | Return không tới bộ gõ; Dấu nhận ra ranh giới qua chữ đọc được (mục 5.13) |
@@ -306,7 +307,7 @@ Trình soạn thảo của VS Code nhận chữ qua EditContext, nên kiểu v�
 
 ### 5.4 Grok Build
 
-Khung agent và ô nhập Agents của Grok Build gõ đúng ở mọi lượt đã đo. Trình soạn thảo gõ đúng ở nhịp gõ thật, với cả cài đặt `editor.accessibilitySupport` là `on` lẫn mặc định `auto` (05/12/2026, Grok Build 3.33.23). Ở đầu một tệp trống, trước Return đầu tiên từ khi Dấu khởi động, " as ", "(ddaay ", "\"oo " và ⌘S rồi " as " ra " á ", "(đây )", "\"ô " và " á " (đúng 1/1 mỗi câu; dấu ")" do trình soạn thảo tự đóng ngoặc, suy luận; 23/12/2026, máy M1 Pro, Grok Build 3.35.11, Telex, 80 ± 30 ms, cài đặt mặc định `auto`, vì tệp cài đặt không có mục này). Ở câu ⌘S, thanh trạng thái không có mục "Screen Reader Optimized", nên ô chỉ giữ từ trước con trỏ (suy luận theo `MonacoInput.md` mục 2). Kiểu vị trí Grok Build trả đi theo cài đặt đó. Dấu gõ đúng ở cả ba cài đặt đã đo (cơ chế ở [`MonacoInput.md`](research/MonacoInput.md) mục 2 và 5). Khi ô chỉ giữ từ trước con trỏ còn một ca hiếm chưa sửa là thế hoà ở đầu văn bản. Gạch chân và các ô ghi "chưa đo" ở bảng dưới thì chưa đo. Grok Build không có nhãn "Đề xuất".
+Khung agent và ô nhập Agents của Grok Build gõ đúng ở mọi lượt đã đo. Trình soạn thảo gõ đúng ở nhịp gõ thật, với cả cài đặt `editor.accessibilitySupport` là `on` lẫn mặc định `auto` (05/12/2026, Grok Build 3.33.23). Ở đầu một tệp trống, trước Return đầu tiên từ khi Dấu khởi động, " as ", "(ddaay ", "\"oo " và ⌘S rồi " as " ra " á ", "(đây )", "\"ô " và " á " (đúng 1/1 mỗi câu; dấu ")" do trình soạn thảo tự đóng ngoặc, suy luận; 23/12/2026, máy M1 Pro, Grok Build 3.35.11, Telex, 80 ± 30 ms, cài đặt mặc định `auto`, vì tệp cài đặt không có mục này). Ở câu ⌘S, thanh trạng thái không có mục "Screen Reader Optimized", nên ô chỉ giữ từ trước con trỏ (suy luận theo `MonacoInput.md` mục 2). Kiểu vị trí Grok Build trả đi theo cài đặt đó. Dấu gõ đúng ở cả ba cài đặt đã đo (cơ chế ở [`MonacoInput.md`](research/MonacoInput.md) mục 2 và 5). Khi ô chỉ giữ từ trước con trỏ còn một ca hiếm chưa sửa là thế hoà ở đầu văn bản. Các ô ghi "chưa đo" ở bảng dưới thì chưa đo. Gạch chân mới đo ở terminal tích hợp. Grok Build không có nhãn "Đề xuất".
 
 Grok Build là một app với một bundle ID nhưng có hai kiểu cửa sổ. Cửa sổ Agents mở khi chạy app và có ô nhập ở giữa; cửa sổ này cũng mở được tệp, terminal và trình duyệt ở khung bên. Cửa sổ IDE có giao diện kiểu VS Code, gồm trình soạn thảo và khung agent (mở bằng ⌘L). Ngoài app còn Grok Build TUI (lệnh `grok`), chạy trong một app terminal ([tài liệu của Grok Build](https://docs.grok.com/build/agents-window/agent/agents-window)). Tới bản 3.32, app tên là Cursor. Từ bản 3.33, gói app là `Grok Build.app` (cask Homebrew `grok-build-app`), còn bundle ID và tên tiến trình (`Cursor`) không đổi, nên `typing/run.sh` tìm app theo bundle ID.
 
@@ -316,16 +317,25 @@ Bảng lập ngày 23/12/2026 từ gói Grok Build 3.35.11 và tài liệu của
 
 | Nhóm ô | Dựng bằng | Đã gõ thử |
 |---|---|---|
-| Trình soạn thảo ở cửa sổ IDE | Monaco | có, trên tệp trống không tên; chưa đo khi có gợi ý mờ của Tab hay khung gợi ý mã |
-| Trình soạn thảo mở trong cửa sổ Agents | Monaco (suy luận) | chưa đo |
+| Trình soạn thảo ở cửa sổ IDE | Monaco | đúng, trên tệp trống không tên và trên tệp đã có chữ; chưa đo khi có gợi ý mờ của Tab hay khung gợi ý mã |
+| Trình soạn thảo mở trong cửa sổ Agents | Monaco (suy luận) | đúng, trên tệp `.txt`; tệp Markdown mở ở chế độ xem trước, còn con trỏ nằm ở ô nhập của agent |
 | Ô nhập của khung agent (IDE) và của cửa sổ Agents | ô soạn thảo giàu định dạng; gói có cả Lexical và ProseMirror (TipTap), chưa rõ ô nào dùng loại nào | có; chưa đo menu `@` và `/`, xuống dòng, Return để gửi |
 | Sửa tin đã gửi hay đang chờ, chat phụ (`/side`), ô trả lời câu hỏi của agent, bình luận trên khác biệt | như trên (suy luận) | chưa đo |
 | Trình sửa kế hoạch, rule và skill | Lexical hoặc ProseMirror (suy luận) | chưa đo |
 | Ghi chú của Design Mode | chưa rõ | chưa đo |
-| Lời commit, bình luận mã, ô gõ của Debug Console ở IDE | Monaco (suy luận theo VS Code) | chưa đo |
-| Tìm và thay, bảng lệnh, tìm tệp, ô lọc, đổi tên, mô tả pull request, ô trong cài đặt | ô nhập HTML thường (suy luận) | chưa đo |
-| Terminal tích hợp, kể cả TUI chạy trong đó | xterm.js 6.1.0-beta.304 | chưa đo riêng; xterm.js bỏ qua vùng thay nên dự đoán hỏng như terminal của VS Code |
+| Lời commit ở IDE | Monaco (suy luận theo VS Code) | đúng |
+| Bình luận mã, ô gõ của Debug Console ở IDE | Monaco (suy luận theo VS Code) | chưa đo |
+| Tìm trong tệp (⌘F), tìm trong dự án (⌘⇧F), mở tệp (⌘P) ở IDE | ô nhập HTML thường (suy luận) | đúng |
+| Ô thay, bảng lệnh, ô lọc, đổi tên, mô tả pull request, ô trong cài đặt | ô nhập HTML thường (suy luận) | chưa đo |
+| Terminal tích hợp, kể cả TUI chạy trong đó | xterm.js 6.1.0-beta.304 | thay tại chỗ sai, gạch chân đúng (mục 6.8); chưa đo TUI |
 | Trang web trong trình duyệt tích hợp | theo từng trang | chưa đo |
+
+Bảy ô mới đo cùng một điều kiện: 23/12/2026, máy M1 Pro, macOS 27.3.1, Grok Build 3.35.11, bản Debug của mã `7729d04`, Telex, 80 ± 30 ms, cài đặt `auto`. Lệnh là `scripts/selftest/typing/run.sh --apps grokbuildfile,grokbuildagentsfile,grokbuildcommit,grokbuildfind,grokbuildsearch,grokbuildopen,grokbuildterm`.
+
+- Sáu ô ngoài terminal ra đúng "Hôm nay trời đẹp, mình viết code rất vui. " 1/1 khi trang rảnh và 1/1 khi trang bị dừng 300 ms trong mỗi giây (`--busy 300:1000`). Riêng lượt rảnh của ô mở tệp chạy khi chế độ hỗ trợ trình đọc màn hình đang bật.
+- Sáu ô đó cũng ra đúng 1/1 câu có ⌫, thêm dấu cho từ đã gõ, đổi dấu, gõ "đ" ở cuối từ và từ tiếng Anh, khi trang bị dừng như trên ("Hoc ⌫j tieengs Vieetj vowis banj thaatj vui, depdj vaf laisj hay, code windows chayj toots. ").
+- Khi trang bị dừng, 22 lần đặt dấu nhận câu trả lời khác vị trí Dấu theo dõi và cả 22 lần ra đúng chữ. Khi trang rảnh, không lần nào như vậy ở sáu ô đó. Ô mở tệp không gặp lần nào ở câu thứ hai.
+- Ở terminal, thay tại chỗ ra "Hoôom nay troơwiìf dđdepj, minhìnhf vieêets code raâast vui. ". Gạch chân ra đúng 1/1. Telex của Apple cũng đúng trừ từ đầu ("HHooom").
 
 #### Trình soạn thảo
 
@@ -335,7 +345,7 @@ Bảng lập ngày 23/12/2026 từ gói Grok Build 3.35.11 và tài liệu của
   - Đối chứng Telex của Apple ở 10 ms (1 lượt) chỉ khác đáp án ở "mêting" và "Hocj", tức D4 và D20 mà nó không có, nên ô đo hợp lệ.
   - Lượt "5 ms" này gửi qua System Events, nên nhịp thật khoảng 23 ms (mục 4.2).
 - Với cài đặt `auto` (mặc định), ngày 02/12/2026 trên máy M1 Pro, trình soạn thảo của Grok Build 3.32.24 là ô chỉ giữ từ trước con trỏ. Với bản có sửa của D11 và phím chữ gửi bằng CGEvent chưa mang cờ phím bổ trợ (mục 4.2), câu `edit` sai 1 từ ở 10 ms và sai 13–32 từ ở 5 ms (4/4 lượt). Ở 5 ms, các phím dồn ngay từ đầu văn bản trống, nên Dấu không nhận ra loại ô. Ca 5 ms này cần 200 phím mỗi giây đều đặn từ đầu một văn bản trống, nhịp mà người gõ thật không tạo ra (mục 4.2), nên không ghi là giới hạn của Dấu.
-- Điều gì bật chế độ hỗ trợ trình đọc màn hình khi cài đặt là `auto` thì chưa rõ. Ở các lượt buổi sáng ngày 17/11/2026 (Grok Build 3.30.14, cài đặt `auto`), Grok Build cũng tính vị trí từ đầu văn bản.
+- Khi cài đặt là `auto`, một app đặt `AXManualAccessibility` của Grok Build thành true thì chế độ hỗ trợ trình đọc màn hình bật ở các cửa sổ mở sau đó, cho tới khi thuộc tính đó về false (23/12/2026, Grok Build 3.35.11, theo mục "Screen Reader Optimized" trên thanh trạng thái). Điều gì bật chế độ này trên máy người dùng thì chưa rõ. Ở các lượt buổi sáng ngày 17/11/2026 (Grok Build 3.30.14, cài đặt `auto`), Grok Build cũng tính vị trí từ đầu văn bản.
 - Grok Build 3.33.23 đo ngày 05/12/2026 trên máy M3 Max, macOS 27.2.1, với bộ gõ bản Release `b712a57` và câu `edit` gửi bằng CGEvent. Với cài đặt `"editor.accessibilitySupport": "on"`, câu đúng 3/3 ở 30 ms và 2/2 ở 20 ms. Với mặc định `auto`, câu cũng đúng 3/3 ở 30 ms và 2/2 ở 20 ms. Bản Release không ghi log theo phím (D8), nên lượt này không cho biết Grok Build trả vị trí theo kiểu nào. Lệnh là `scripts/selftest/typing/run.sh --delay 30 --keys "$(scripts/selftest/load/run.sh --text edit --print keys)" --expect "$(scripts/selftest/load/run.sh --text edit --print expect)" --apps grokbuild`, với `--delay 20` cho nhịp 20 ms.
 
 - Khi trang khựng: Grok Build 3.35.11 đo ngày 23/12/2026 trên máy M1 Pro, macOS 27.3.1, cài đặt `auto`, bản Debug, Telex, 80 ± 30 ms, câu `edit`, tiến trình vẽ trang bị dừng 300 ms trong mỗi giây. Trước bản sửa cho câu trả lời cũ của ô giữ từ ([`MonacoInput.md`](research/MonacoInput.md) mục 6.7), 1/3 lượt sai ("laji" ra "lai"). Với bản sửa, câu đúng 6/6, và 2/2 khi không dừng trang. Các câu trả lời chậm tới 5 thao tác. Mỗi bên quá ít lượt để nói về tỉ lệ; bằng chứng chính là log của bản sửa có câu trả lời ở trạng thái từng gây lỗi và phím đó ra đúng.
@@ -360,7 +370,7 @@ Bảng lập ngày 23/12/2026 từ gói Grok Build 3.35.11 và tài liệu của
 | không ghi | đúng 1/1 | đúng 1/1 | 23/11/2026, máy M1 Pro, 3.31.15, bản Debug của bản sửa cho ô chỉ giữ từ trước con trỏ |
 
 - Ngày 17/11/2026 (Grok Build 3.30.14), khung agent và ô nhập Agents luôn trả vị trí tính từ đầu văn bản. Vị trí đó bằng vị trí Dấu theo dõi, hoặc chậm 1–4 thao tác kiểu bộ đệm Chromium (`kind=late`). Chữ vẫn đúng.
-- Gạch chân chưa đo trên Grok Build 3.30.14 và các bản sau. Terminal tích hợp của Grok Build dùng xterm.js như VS Code nhưng chưa đo (D43, mục 6.8).
+- Gạch chân chưa đo trên Grok Build 3.30.14 và các bản sau. Riêng terminal tích hợp gõ gạch chân đúng (mục "Các ô nhập", 6.8).
 
 ### 5.5 Terminal
 
@@ -623,7 +633,7 @@ Lỗi này còn làm chữ đã xoá hiện lại. Sau một ⌫ mà Dấu khôn
 - Cơ chế (đọc từ mã) và các hướng đã xét nằm ở [`GhosttyInput.md`](research/GhosttyInput.md) cho Ghostty và [`TerminalAndUnderline.md`](research/TerminalAndUnderline.md) cho xterm.js. Chuỗi phím và đáp án nằm ở `scripts/research/terminal-underline/run.sh`. Quyết định là D43.
 - Ghostty 1.4.0 không thay theo `replacementRange` và báo `selectedRange` là `{0,0}`. Đây không phải trường hợp app trả lời chậm (mục 6.2), nên hỏi lại bao lâu cũng không đúng. Dấu không xử lý riêng (D43): thay tại chỗ sai và gạch chân đúng. Ghostty mang nhãn "Đề xuất". Số đo nằm ở mục 5.6.
 - Terminal Reworked của WebStorm 2026.3 cùng loại. Thay tại chỗ ở đó sai, còn gạch chân đúng (mục 5.9). Terminal này không gắn nhãn (D43).
-- Terminal dựng bằng xterm.js cho thay tại chỗ sai và gạch chân đúng, kể cả ở trình soạn thảo cùng cửa sổ khi chuyển ô. Số đo nằm ở mục 2 của `TerminalAndUnderline.md`. Terminal tích hợp của VS Code thuộc loại này. Grok Build và app Claude dùng cùng cơ chế nhưng chưa đo. Các app này không gắn nhãn (D43).
+- Terminal dựng bằng xterm.js cho thay tại chỗ sai và gạch chân đúng, kể cả ở trình soạn thảo cùng cửa sổ khi chuyển ô. Số đo nằm ở mục 2 của `TerminalAndUnderline.md`. Terminal tích hợp của VS Code và của Grok Build thuộc loại này (Grok Build: mục 5.4). App Claude dùng cùng cơ chế nhưng chưa đo. Các app này không gắn nhãn (D43).
 - Ô lệnh của Warp 0.2026.12.16 cũng báo `selectedRange` là `{0,0}`. Ở đó Dấu không thay mà để phím đi nguyên, còn gạch chân đúng. Warp mang nhãn "Đề xuất" và cũng nuốt Return ngay sau từ gạch chân (mục 5.14).
 - Ghostty nuốt Return ngay sau khi chốt chữ gạch chân, với Dấu và với Telex của Apple. Đây là lỗi của Ghostty. Tình trạng bản sửa của Ghostty nằm ở [`GhosttyInput.md`](research/GhosttyInput.md) mục 4.
 - Gạch chân (D13) không có D20. Khi ⌫ về từ đã chốt hay ← vào giữa từ rồi gõ dấu, chữ ra là chữ gốc ("baj", "tôsi"). Telex của Apple cũng vậy. Ứng dụng thay tại chỗ đúng (như Sublime Text) không nên bật gạch chân.
