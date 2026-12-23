@@ -165,7 +165,8 @@
 # through ⌘C in browsers, editors, Notes, Mail; emptied before each ⌘C so a failed copy cannot
 # pass) are restored. A text that differs from the expected one only where macOS changed words by
 # itself (automatic spelling correction, capitalization at a sentence start; SystemCorrection.swift)
-# counts as a pass, noted in the output and as `system_correction:` in <app>.status.
+# counts as a pass, noted in the output and as `system_correction:` in <app>.status. Not in Zed,
+# whose editor is not an AppKit text view: macOS changes no word there.
 #
 # Per app:
 # Edge, Firefox, Brave, Vivaldi, Zen: the same local test page as Safari/Chrome, closed with ⌘W
@@ -711,7 +712,7 @@ for app in "${APPS[@]}"; do
     # macOS changes words after the input method typed them (automatic spelling correction,
     # capitalization at a sentence start) at its own timing: such a cell passes, said in the
     # output and in the status file.
-    if [[ $ok == 0 ]] && changes="$("$SYSTEM_CORRECTION" "$EXPECT_TRIMMED" "$got_trimmed")"; then
+    if [[ $ok == 0 && "$app" != zed ]] && changes="$("$SYSTEM_CORRECTION" "$EXPECT_TRIMMED" "$got_trimmed")"; then
       ok=1; CELL_SYSTEM_CORRECTION="${changes//$'\n'/; }"
       log_detail "(macOS tự sửa chữ sau khi bộ gõ gõ xong, không tính lỗi: $CELL_SYSTEM_CORRECTION)"
     fi
