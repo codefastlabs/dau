@@ -94,9 +94,10 @@ public final class TypingSession<Host: TypingSessionHost> {
     }
 
     /// One key-down event. `withCommand`: ⌘ is down, so an ignored key may be a shortcut the app
-    /// runs later than the keys typed after it.
+    /// runs later than the keys typed after it. `focus`: `KeyRouter.focusEffect`.
     public func handle(
-        _ route: KeyRoute, withCommand: Bool, time: TimeInterval, client: Host.Client, sender: Any
+        _ route: KeyRoute, withCommand: Bool, focus: KeyRouter.FocusEffect, time: TimeInterval,
+        client: Host.Client, sender: Any
     ) -> KeyResult {
         if heldKeys != nil {
             if case .character(let key) = route {
@@ -105,11 +106,17 @@ public final class TypingSession<Host: TypingSessionHost> {
             }
             typeHeldKeys(sender: sender)
         }
+        let fieldWasLeft = inPlace.shortcutSinceAnswer == .mayLeaveField
         let result =
             underline
             ? handleMarked(route, client: client, sender: sender)
             : KeyResult(inPlace.handle(route, time: time, engine: &engine, client: client))
-        if route == .ignore, withCommand, !underline, modifierCopies.shortcutKey() { holdKeys() }
+        if route == .ignore, withCommand, !underline {
+            if focus == .mayLeaveField || (focus == .changesNoText && fieldWasLeft) {
+                inPlace.noteFieldMayBeLeft()
+            }
+            if modifierCopies.shortcutKey() { holdKeys() }
+        }
         return result
     }
 

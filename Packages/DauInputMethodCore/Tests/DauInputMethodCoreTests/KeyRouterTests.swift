@@ -11,6 +11,24 @@ struct KeyRouterTests {
         KeyRouter.route(keyCode: keyCode, modifiers: modifiers, characters: characters)
     }
 
+    @Test("a ⌘ shortcut may move the focus, but for the standard ones of the text at the caret")
+    func focusEffect() {
+        func effect(_ key: String?, _ modifiers: NSEvent.ModifierFlags) -> KeyRouter.FocusEffect {
+            KeyRouter.focusEffect(modifiers: modifiers, key: key)
+        }
+        for key in ["l", "k", "f", "p", "t", "1", "`"] {
+            #expect(effect(key, .command) == .mayLeaveField)
+        }
+        for key in ["a", "c", "s", "S"] {
+            #expect(effect(key, [.command, .capsLock]) == .changesNoText)
+        }
+        for key in ["z", "x", "v"] { #expect(effect(key, .command) == .other) }
+        #expect(effect("Z", [.command, .shift]) == .other)
+        #expect(effect("S", [.command, .shift]) == .mayLeaveField)
+        #expect(effect(nil, .command) == .mayLeaveField)
+        #expect(effect("l", .control) == .other && effect("l", []) == .other)
+    }
+
     @Test("letters, digits, space and punctuation go to the engine")
     func characters() {
         #expect(route(0x00, "a") == .character("a"))

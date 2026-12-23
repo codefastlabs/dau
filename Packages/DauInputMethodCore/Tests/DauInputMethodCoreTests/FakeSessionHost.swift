@@ -40,12 +40,15 @@ final class FakeSessionHost: TypingSessionHost {
 
     /// A key as `DauInputController.handle` passes it on; the app acts on a key left to it.
     @discardableResult
-    func key(_ route: KeyRoute, command: Bool = false) -> Bool {
+    func key(_ route: KeyRoute, command: Bool = false, focus: KeyRouter.FocusEffect = .other)
+        -> Bool
+    {
         let doc = current!
         doc.document.now += 0.2
         let handled = session.reentry.key {
             let result = session.handle(
-                route, withCommand: command, time: doc.document.now, client: doc, sender: doc)
+                route, withCommand: command, focus: focus, time: doc.document.now,
+                client: doc, sender: doc)
             kinds.append(result.kind)
             return result.consumed
         }

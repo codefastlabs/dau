@@ -61,7 +61,12 @@ public struct InPlaceComposer {
     /// `moveNotApplied` when this key began: a move key adds itself to that run.
     var keyMoveRun: KeyNotApplied?
     /// A shortcut went to the app and no answer anchored the caret since (`prepareToTypeAtCaret`).
-    var shortcutSinceAnswer = false
+    var shortcutSinceAnswer: Shortcut?
+    enum Shortcut {
+        /// It may have moved the focus, and the field has had no key since (D20).
+        case mayLeaveField
+        case other
+    }
     /// `keyTypedSinceAnswer`: the same when this key began.
     var typedSinceAnswer = TypedSinceAnswer()
     var keyTypedSinceAnswer = TypedSinceAnswer()
@@ -193,7 +198,7 @@ public struct InPlaceComposer {
         firstRetypedKey = nil
         overtypeNotApplied = nil
         moveNotApplied = nil
-        shortcutSinceAnswer = false
+        shortcutSinceAnswer = nil
         typedSinceAnswer.clear()
     }
 
@@ -208,7 +213,7 @@ public struct InPlaceComposer {
         caretBeforeLastDeletion = nil
         overtypeNotApplied = nil
         moveNotApplied = nil
-        shortcutSinceAnswer = false
+        shortcutSinceAnswer = nil
         typedSinceAnswer.clear()
         answersStillWhileWaiting = false
         wordEndDelivery = .unknown

@@ -176,6 +176,13 @@ struct CursorTracker: Equatable {
         anchoredAfterShortcut = afterShortcut && coordinates == .document
     }
 
+    /// The answer may be of a field the caret left (D20 "Sau phím tắt đổi ô"): it tells nothing
+    /// of a document the caret went to. Chromium reports no caret a page moves outside an input
+    /// event, so the chat box ⌘L goes to in Grok Build still answers with the text of the editor.
+    mutating func countDocumentAsEmpty() {
+        if coordinates == .heldText { documentCaret = 0 }
+    }
+
     /// `anchor` where nothing was read to tell what the client holds: `trustsHeldWord` may still
     /// turn the caret down.
     mutating func anchorUnread(at location: Int, afterShortcut: Bool) {
@@ -234,7 +241,11 @@ struct CursorTracker: Equatable {
 
     /// `read`, the text the client gave before `location`, right after the caret was
     /// anchored there: with `HeldText` it tells what the client holds (`HeldText.anchored`).
-    mutating func learnHeldText(_ read: [UInt16], at location: Int) {
+    ///
+    /// `fieldMayBeLeft`: `countDocumentAsEmpty` when a field of that kind may hold `read`.
+    mutating func learnHeldText(
+        _ read: [UInt16], at location: Int, fieldMayBeLeft: Bool = false
+    ) {
         guard coordinates == .heldText, followed.caret == location, followed.edits.isEmpty,
             followed.typedBeforeCaret.isEmpty
         else { return }
@@ -245,6 +256,7 @@ struct CursorTracker: Equatable {
         }
         followed.typedBeforeCaret = anchored.known
         followed.head = anchored.head
+        if fieldMayBeLeft { countDocumentAsEmpty() }
     }
 
     /// The text read shows a held word where no document would have it (`fieldShown`).

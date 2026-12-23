@@ -38,8 +38,10 @@ extension InPlaceComposer {
             let afterBackspace = armedBackspaceWait != nil
         #endif
         let answer = answerForRead(askSelection(client: client), client: client)
-        let afterShortcut = shortcutSinceAnswer
-        shortcutSinceAnswer = false
+        let afterShortcut = shortcutSinceAnswer != nil
+        let fieldMayBeLeft =
+            shortcutSinceAnswer == .mayLeaveField && tracker.coordinates == .heldText
+        shortcutSinceAnswer = nil
         let selection = answer.selection
         if !answer.staleInBurst, selection.length == 0, selection.location != NSNotFound,
             selection.location >= 0
@@ -54,7 +56,7 @@ extension InPlaceComposer {
             ? seedWord(
                 scalar, selection: selection, engine: &engine, client: client,
                 alreadyRead: answer.read,
-                rule: letter ? .letter : .mark)
+                rule: letter ? .letter : .mark, fieldMayBeLeft: fieldMayBeLeft)
             : nil
         if var failed = outcome, failed.kind == .mismatch || failed.kind == .unsupported {
             // Nothing was sent and the engine and caret were reset: the key goes in as typed.
@@ -209,11 +211,12 @@ extension InPlaceComposer {
     /// nothing was seeded and the caller handles the key as the first of a new word.
     /// `alreadyRead`: the text of the same range, when the caller read it (one read per key,
     /// N3). `allowSelection`: a selection after the word is an app's suggestion (D11); D20
-    /// itself never seeds with a selection.
+    /// itself never seeds with a selection. `fieldMayBeLeft`: the word read may be of another
+    /// field (`CursorTracker.learnHeldText`), so the key starts a word (D20).
     mutating func seedWord(
         _ scalar: Unicode.Scalar, selection: NSRange, engine: inout VietEngine,
         client: some InPlaceClient, alreadyRead: String? = nil,
-        allowSelection: Bool = false, rule: SeedRule = .resync
+        allowSelection: Bool = false, rule: SeedRule = .resync, fieldMayBeLeft: Bool = false
     ) -> Outcome? {
         if selection.location == NSNotFound || selection.length == NSNotFound {
             readFailed()  // no position: no read, the key starts a word
@@ -227,8 +230,8 @@ extension InPlaceComposer {
         }
         guard let text = textForSeed(before: location, alreadyRead: alreadyRead, client: client)
         else { return nil }
-        tracker.learnHeldText(Array(text.utf16), at: location)
-        let word = Self.trailingWord(text)
+        tracker.learnHeldText(Array(text.utf16), at: location, fieldMayBeLeft: fieldMayBeLeft)
+        let word = fieldMayBeLeft ? [] : Self.trailingWord(text)
         if word.isEmpty {
             before = .noWord
             return nil

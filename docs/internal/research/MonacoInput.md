@@ -78,6 +78,7 @@ Phần chung đã tả ở [`WebEditorInput.md`](WebEditorInput.md) mục 8 và 
   - Nếu điểm đầu bằng cuối ô, vùng là điểm cuối ô và hàm chèn chữ ở đó.
   - Nếu chỉ điểm cuối vượt ô, vùng bị cắt tới cuối ô.
   - Con trỏ đứng sau vùng vừa thay thì vẫn ở sau chữ theo sau vùng đó.
+- **Đổi ô ngoài lúc xử lý phím thì trang không báo gì.** `RenderFrameImpl::DidChangeSelection` thoát sớm khi trang không đang xử lý sự kiện nhập hay lệnh chọn chữ, nên không gọi `SyncSelectionIfRequired` ([`render_frame_impl.cc`](https://github.com/chromium/chromium/blob/158.0.8127.109/content/renderer/render_frame_impl.cc), Chromium 158.0.8127.109; tag 150.0.7871.250 cũng thoát sớm như vậy). Bản 158 vẫn báo khi ô dùng EditContext và cờ `kEditContextSelectionSync` bật. App dời focus ở một tác vụ sau phím tắt thì bản sao vẫn là chữ và vị trí của ô vừa rời, cho tới khi một phím đổi chữ hay con trỏ ở ô mới. ⌘A ở ô trống không đổi gì nên không làm trang báo (5 lượt có ⌘A trong log dưới đây). Log Grok Build 3.35.11 (23/12/2026) khớp điều này: sau dấu cách ở trình soạn thảo rồi ⌘L, ô chat trống trả vị trí 1 với một ký tự ngắt từ, ở cả 19 lượt có log. Log không ghi chữ (D8), nên "đó là dấu cách của trình soạn thảo" là suy luận.
 - **Đối chiếu log.** Log trình soạn thảo Grok Build 3.29.15 (10/11/2026) cho thấy bốn điều. Thứ nhất, vùng bắt đầu sau cuối chữ app giữ bị bỏ. Thứ hai, vùng bắt đầu đúng ở cuối chèn tại đó. Thứ ba, trang áp vùng theo toạ độ nó có lúc xử lý. Thứ tư, con trỏ ở lại sau chữ theo sau vùng thay. Bốn điều này khớp từng nhánh của mã Blink ở trên, tức đường textarea, không phải đường EditContext.
 - **Theo Apple, đây không phải lỗi giao thức.** Tài liệu `selectedRange()` của `NSTextInputClient` nói vùng trả về tính từ đầu kho chữ (text storage) của đối tượng nhận, từ 0 tới độ dài tài liệu. Tài liệu `insertText(_:replacementRange:)` nói vùng thay là vùng trong kho chữ của đối tượng nhận. Với Chromium, đối tượng nhận là phần tử đang focus, tức ô textarea. Monaco đổi nội dung ô ở mỗi chữ, nên "tài liệu" mà bộ gõ thấy chỉ là một từ.
 
@@ -176,6 +177,8 @@ Khi về hệ văn bản, Dấu xử lý câu trả lời như mọi câu trả 
 - Chữ chỉ hợp với ô giữ thì Dấu thôi kiểm cho tới lần neo sau.
 - Chữ hợp với cả hai thì loại ô mà app thiếu ít thao tác hơn thắng. Thiếu bằng nhau thì Dấu giữ hệ mới, vì Monaco bỏ phần vùng thay nằm ngoài chữ ô giữ.
 
+Ngay sau phím tắt có thể đổi ô, câu trả lời lúc neo không cho biết gì về ô mới, vì chữ đó có thể còn là của trình soạn thảo (mục 3). Dấu khi đó coi ô đếm từ đầu văn bản là còn trống và phím đầu bắt đầu từ mới (D20). Ô chat đã có sẵn vài từ thì lộ ra ở câu trả lời kế tiếp, vì ô giữ không thể có chữ đó. Ô chat chỉ có sẵn một từ hay một ký tự thì trả lời như trình soạn thảo, nên khi app chậm Dấu có thể đặt dấu sai chỗ.
+
 Khi hai vị trí trùng nhau, như lúc gõ sát sau một chữ ("a|ddeeuf"), chữ đọc được có thể thuộc cả hai loại ô. Ở phím dồn, Dấu khi đó giữ hệ mới, vì câu trả lời lúc dồn thường là chậm. Ở nhịp gõ thường, chữ đọc được hợp với ô đếm từ đầu văn bản mà không khớp trạng thái nào của ô giữ thì Dấu sang hệ văn bản. Vì vậy từ gõ sát sau một chữ trong trình soạn thảo vẫn có thể sai khi app chậm (52 câu trên 600 ở 80 ms, app chậm một phím, so với 201 khi không có phép xét này).
 
 Bảng dưới là số câu sai trên 600 câu Telex gõ vào một mô hình của ô, ngày 23/12/2026. Một nửa số câu có chữ đổi giữa lần hỏi vị trí và lần đọc. Đây là mô phỏng, chưa phải số đo trên Grok Build.
@@ -185,6 +188,15 @@ Bảng dưới là số câu sai trên 600 câu Telex gõ vào một mô hình c
 | Ô chat sau trình soạn thảo, không có phép xét này | 0 | 441 | 507 | 562 | 587 |
 | Ô chat sau trình soạn thảo | 0 | 91 | 102 | 235 | 381 |
 | Ô chat gõ ngay từ đầu (mức tốt nhất có thể) | 0 | 66 | 58 | 192 | 363 |
+
+Bảng dưới là khi ô chat trống còn trả lời bằng chữ của trình soạn thảo ở phím đầu sau ⌘L, cùng cách đo.
+
+| Trình soạn thảo kết thúc bằng | 0 phím | 1 phím | 2 phím | 3 phím | 5 phím |
+|---|---|---|---|---|---|
+| dấu cách, không có luật "Sau phím tắt đổi ô" | 46 | 110 | 125 | 224 | 365 |
+| dấu cách | 0 | 61 | 80 | 202 | 350 |
+| một từ, không có luật đó | 50 | 284 | 374 | 447 | 516 |
+| một từ | 0 | 73 | 127 | 247 | 382 |
 
 Ở mọi cài đặt đó, mỗi phím vẫn có tối đa một `selectedRange`, một lần đọc chữ và một `insertText`.
 

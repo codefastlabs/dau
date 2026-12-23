@@ -243,19 +243,20 @@ extension InPlaceComposer {
         let anchorsForWordEnds =
             (!askedForAnchor || anchorsAfterBackspace) && wordEndDelivery != .given
         let anchors =
-            (shortcutSinceAnswer || anchorsForWordEnds) && tracker.followed.caret == nil
+            (shortcutSinceAnswer != nil || anchorsForWordEnds) && tracker.followed.caret == nil
             && !readUnavailable
         guard armedBackspaceWait != nil || anchors else { return }
         let answer = askSelection(client: client)
         guard anchors else { return }
-        let afterShortcut = shortcutSinceAnswer
+        let shortcut = shortcutSinceAnswer
         askedForAnchor = true
         anchorsAfterBackspace = false
-        shortcutSinceAnswer = false
+        shortcutSinceAnswer = nil
         guard answer.length == 0, answer.location != NSNotFound, answer.location >= 0 else {
             return
         }
-        tracker.anchorUnread(at: answer.location, afterShortcut: afterShortcut)
+        tracker.anchorUnread(at: answer.location, afterShortcut: shortcut != nil)
+        if shortcut == .mayLeaveField { tracker.countDocumentAsEmpty() }
     }
 
     /// Inserts at the current selection without asking where it is (deleteCount 0).

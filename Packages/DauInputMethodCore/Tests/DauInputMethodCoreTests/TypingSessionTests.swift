@@ -26,6 +26,30 @@ struct TypingSessionHoldTests {
         host.command(false, held: false, at: time + 0.05)
     }
 
+    @Test("a shortcut that may move the focus counts until the field has a key")
+    func shortcutMayLeaveField() {
+        let host = FakeSessionHost("nay")
+        host.key(.ignore, command: true)
+        #expect(host.session.inPlace.shortcutSinceAnswer == .other)
+        for key in [KeyRoute.backspace, .endWord, .move, .step(-1), .ignore] {
+            host.key(.ignore, command: true, focus: .mayLeaveField)
+            #expect(host.session.inPlace.shortcutSinceAnswer == .mayLeaveField)
+            host.key(key)
+            #expect(host.session.inPlace.shortcutSinceAnswer == .other)
+        }
+        host.key(.ignore, command: true, focus: .changesNoText)
+        #expect(host.session.inPlace.shortcutSinceAnswer == .other)
+        host.key(.ignore, command: true, focus: .mayLeaveField)
+        host.key(.ignore, command: true, focus: .changesNoText)
+        #expect(host.session.inPlace.shortcutSinceAnswer == .mayLeaveField)
+        host.key(.ignore, command: true, focus: .other)
+        #expect(host.session.inPlace.shortcutSinceAnswer == .other)
+        host.current = SessionDocument("nay")
+        host.type("f")
+        #expect(host.session.inPlace.shortcutSinceAnswer == nil)
+        #expect(host.current?.text == "này")
+    }
+
     @Test("held until the copy of the ⌘ release, then typed in one insertion over the selection")
     func typedAtCopy() {
         let host = Self.copyingClient(typed: "Hoom nay")

@@ -2,7 +2,7 @@
 # Format and escapes: header of scripts/check-mutants/check.sh. Columns are separated by one TAB.
 # id	file	old	new	fix	what
 failed-read-limit-one	Packages/DauInputMethodCore/Sources/DauInputMethodCore/InPlaceComposer.swift	static let failedReadLimit = 2	static let failedReadLimit = 1	6fc7fd3	One failed read turns D20 off until the next activation.
-shortcut-caret-unfollowed	Packages/DauInputMethodCore/Sources/DauInputMethodCore/InPlaceComposerKeys.swift	shortcutSinceAnswer = true	shortcutSinceAnswer = false	4e1d660	After a shortcut the first key typed at the caret does not anchor the followed caret, so a late answer stands.
+shortcut-caret-unfollowed	Packages/DauInputMethodCore/Sources/DauInputMethodCore/InPlaceComposerKeys.swift	shortcutSinceAnswer = .other	shortcutSinceAnswer = nil	4e1d660	After a shortcut the first key typed at the caret does not anchor the followed caret, so a late answer stands.
 select-then-type-restores	Packages/DauInputMethodCore/Sources/DauInputMethodCore/InPlaceComposerKeys.swift	            if field.classification == .selectsThenTypes {	            if false {	5c52b8b	Return and Tab restore the word in a field that selects the range then types, which drops the word.
 late-burst-trusts-stale	Packages/DauInputMethodCore/Sources/DauInputMethodCore/CursorTracker.swift	return position < lowest	return false	c76e239	In a burst, an answer from before every remembered edit is trusted once older edits were dropped.
 first-key-no-activation	Packages/DauInputMethodCore/Sources/DauInputMethodCore/ClientActivation.swift	public var keyNeedsActivation: Bool { !hasActivated }	public var keyNeedsActivation: Bool { false }	63503ae	The first key of a controller IMK never activated does not run the activation work.

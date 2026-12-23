@@ -164,6 +164,8 @@ final class DauInputController: IMKInputController {
         }
         let result = session.handle(
             route(event), withCommand: event.modifierFlags.contains(.command),
+            focus: KeyRouter.focusEffect(
+                modifiers: event.modifierFlags, key: event.charactersIgnoringModifiers),
             time: event.timestamp, client: timed, sender: sender)
         keySeq = record(result, calls: timed.calls, start: start, eventTime: event.timestamp)
         return result.consumed

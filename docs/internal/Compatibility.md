@@ -319,7 +319,7 @@ Bảng lập ngày 23/12/2026 từ gói Grok Build 3.35.11 và tài liệu của
 |---|---|---|
 | Trình soạn thảo ở cửa sổ IDE | Monaco | đúng, trên tệp trống không tên và trên tệp đã có chữ; chưa đo khi có gợi ý mờ của Tab hay khung gợi ý mã |
 | Trình soạn thảo mở trong cửa sổ Agents | Monaco (suy luận) | đúng, trên tệp `.txt`; tệp Markdown mở ở chế độ xem trước, còn con trỏ nằm ở ô nhập của agent |
-| Ô nhập của khung agent (IDE) và của cửa sổ Agents | ô soạn thảo giàu định dạng; gói có cả Lexical và ProseMirror (TipTap), chưa rõ ô nào dùng loại nào | có; chưa đo menu `@` và `/`, xuống dòng, Return để gửi |
+| Ô nhập của khung agent (IDE) và của cửa sổ Agents | Lexical ở khung agent (`aislash-editor-input` trong gói); cửa sổ Agents chưa rõ là Lexical hay ProseMirror | có; chưa đo menu `@` và `/`, xuống dòng, Return để gửi |
 | Sửa tin đã gửi hay đang chờ, chat phụ (`/side`), ô trả lời câu hỏi của agent, bình luận trên khác biệt | như trên (suy luận) | chưa đo |
 | Trình sửa kế hoạch, rule và skill | Lexical hoặc ProseMirror (suy luận) | chưa đo |
 | Ghi chú của Design Mode | chưa rõ | chưa đo |
@@ -350,6 +350,7 @@ Bảy ô mới đo cùng một điều kiện: 23/12/2026, máy M1 Pro, macOS 27
 
 - Khi trang khựng: Grok Build 3.35.11 đo ngày 23/12/2026 trên máy M1 Pro, macOS 27.3.1, cài đặt `auto`, bản Debug, Telex, 80 ± 30 ms, câu `edit`, tiến trình vẽ trang bị dừng 300 ms trong mỗi giây. Trước bản sửa cho câu trả lời cũ của ô giữ từ ([`MonacoInput.md`](research/MonacoInput.md) mục 6.7), 1/3 lượt sai ("laji" ra "lai"). Với bản sửa, câu đúng 6/6, và 2/2 khi không dừng trang. Các câu trả lời chậm tới 5 thao tác. Mỗi bên quá ít lượt để nói về tỉ lệ; bằng chứng chính là log của bản sửa có câu trả lời ở trạng thái từng gây lỗi và phím đó ra đúng.
 - Từ trình soạn thảo sang khung agent bằng ⌘L trong cùng cửa sổ, cùng máy, ngày và nhịp: "ddi-banj moiws vieetj as nhes " đúng 1/1, và 2/2 khi dừng trang. Trong hai lượt dừng trang không phím nào ở khung agent gặp câu trả lời chậm, nên lượt này chưa kiểm ca đó.
+- Ô `grokbuildeditorchat` gõ "chieeuf nayf hocj baif " trong tệp, bấm ⌘L rồi gõ "ddi-banj moiws vieets code raats vui, hoom nay trowif ddepj, car nhaf cungf cuowif. " vào ô chat trống (23/12/2026, máy M1 Pro, Grok Build 3.35.11, Telex, 80 ± 30 ms, bản Debug của mã chưa có luật "Sau phím tắt đổi ô" của D20). Trang rảnh: đúng 6/6. Trang bị dừng 60 ms trong mỗi 400 ms: đúng 3/3. Trang bị dừng 300 ms trong mỗi 600 ms: sai 5/5, luôn ở từ đầu tiên ("di-bạn … đ"), và một lượt sai thêm ở "mới". Khi có thêm ⌘A ⌘C ở ô trống trước lúc gõ: sai 1/1 khi rảnh và 4/4 khi bị dừng 300 ms, cũng ở từ đầu tiên. Ở phím đầu, ô chat trống còn trả lời bằng chữ của trình soạn thảo ([`MonacoInput.md`](research/MonacoInput.md) mục 3). Mã có luật đó chưa đo trên app; ca rời trình soạn thảo ngay sau một từ cũng chưa đo.
 
 #### Các ca hiếm ở ô chỉ giữ từ trước con trỏ
 

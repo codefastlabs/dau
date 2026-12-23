@@ -48,6 +48,27 @@ public enum KeyRouter {
     static let keyDown: UInt16 = 0x7D
     static let keyUp: UInt16 = 0x7E
 
+    /// What a key means for the field with the focus (D20 "Sau phím tắt đổi ô").
+    public enum FocusEffect {
+        /// A ⌘ shortcut the app may move the focus at.
+        case mayLeaveField
+        /// Select all, copy, save: a field that had not told where its caret is may stay silent.
+        case changesNoText
+        case other
+    }
+
+    /// - Parameter key: `NSEvent.charactersIgnoringModifiers`.
+    public static func focusEffect(modifiers: NSEvent.ModifierFlags, key: String?) -> FocusEffect {
+        let modifiers = modifiers.intersection([.command, .shift, .option, .control])
+        guard modifiers.contains(.command) else { return .other }
+        switch (key?.lowercased(), modifiers) {
+        case ("a", .command), ("c", .command), ("s", .command): return .changesNoText
+        case ("x", .command), ("v", .command), ("z", .command), ("z", [.command, .shift]):
+            return .other
+        default: return .mayLeaveField
+        }
+    }
+
     /// Modifiers that turn a key into a shortcut or an alternate character: reset only (D4).
     static let shortcutModifiers: NSEvent.ModifierFlags = [.command, .control, .option]
 

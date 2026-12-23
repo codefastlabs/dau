@@ -37,6 +37,14 @@ struct HeldTextComposerTests {
             }
         }
 
+        /// A key that only resets: ⌘L, or one that leaves the caret in its field (⌘S, Esc).
+        func shortcut(mayLeaveField: Bool = true) {
+            now += 0.5
+            _ = composer.handle(.ignore, time: now, engine: &engine, client: client)
+            if mayLeaveField { composer.noteFieldMayBeLeft() }
+            now += 0.5
+        }
+
         var lastInsert: (text: String, range: NSRange)? { client.inserts.last }
         /// The last insertText as "text location,length".
         var sent: String {
@@ -223,6 +231,65 @@ struct HeldTextComposerTests {
         // Positions go on from there: "mới" one key late.
         s.type(" moiws", gap: gap, answers: [4: (9, "đi-bạn mo"), 5: (10, "đi-bạn mơi")])
         #expect(s.sent == "ới 8,2")
+    }
+
+    /// ⌘L moved the focus and no answer tells: at "d" the empty chat box answers with the space
+    /// typed last in the editor. At the next key the page has the "d", or Chromium adds it to
+    /// that space.
+    @Test(
+        "after ⌘L the text of the editor is not taken for the chat box's",
+        arguments: [(1, "d"), (2, " d")])
+    func chatBoxAnswersAsEditor(_ answer: (Int, String)) {
+        let s = Session.detected()
+        s.type(" ", gap: 0.08)
+        s.shortcut()
+        s.type("ddi-banj", gap: 0.08, answers: [0: (1, " "), 1: answer, 7: (6, "đi-ban")])
+        #expect(s.client.inserts.map(\.text).suffix(7) == ["đ", "i", "-", "b", "a", "n", "ạn"])
+        #expect(s.client.inserts.suffix(7).first?.range == NSRange(location: 0, length: 1))
+        #expect(s.sent == "ạn 4,2")
+        #expect(s.composer.tracker.coordinates == .document)
+        #expect(s.overCalls == 0)
+    }
+
+    /// "nầy" for "này" + "a" would go to an empty chat box, which drops it.
+    @Test("after ⌘L from the end of a word, the first letter marks nothing", arguments: ["a", "s"])
+    func firstLetterAfterCommand(key: String) {
+        let s = Session.detected()
+        s.shortcut()
+        s.type(key, gap: 0.08, answers: [0: (3, "này")])
+        #expect(s.last.kind == .seedNone)
+        #expect(s.lastInsert?.text == key && s.lastInsert?.range.location == NSNotFound)
+        s.type(
+            "angs", gap: 0.08,
+            answers: key == "s" ? [3: (4, "sang")] : [0: (1, "a"), 3: (3, "âng")])
+        #expect(s.sent == (key == "s" ? "áng 1,3" : "ấng 0,3"))
+        #expect(s.overCalls == 0)
+    }
+
+    /// "(" at the caret asks where it is, and the chat box answers with "này" of the editor.
+    @Test("after ⌘L a first \"(\" stays before the word")
+    func parenthesisAfterCommand() {
+        let s = Session.detected()
+        s.shortcut()
+        s.type("(ddi", gap: 0.08, answers: [0: (3, "này"), 2: (2, "(d")])
+        #expect(s.client.inserts.suffix(2).first?.range == NSRange(location: 1, length: 1))
+        #expect(s.overCalls == 0)
+    }
+
+    @Test("⌘L then ⌫: the text of the chat box is marked")
+    func markAfterCommandAndBackspace() {
+        let s = Session.detected()
+        s.shortcut()
+        s.type("⌫j", gap: 0.4, answers: [1: (3, "hoc")])
+        #expect(s.sent == "ọc 1,2")
+    }
+
+    @Test("⌘S and Esc keep the word: the key after them marks it")
+    func markAfterShortcutInField() {
+        let s = Session.detected()
+        s.shortcut(mayLeaveField: false)
+        s.type("s", gap: 0.08, answers: [0: (3, "này")])
+        #expect(s.sent == "áy 1,2")
     }
 
     @Test("a chat box with text in it is known from the first read")

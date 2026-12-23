@@ -28,6 +28,15 @@ extension InPlaceComposer {
         return handle(.ignore, time: time, engine: &engine, client: client)
     }
 
+    /// The field that has the focus now handles this key: it answers for itself once the key
+    /// changes its text or caret.
+    private mutating func noteFieldHadKey() {
+        if shortcutSinceAnswer == .mayLeaveField { shortcutSinceAnswer = .other }
+    }
+
+    /// The key just handled, which only reset, may move the focus (`KeyRouter.focusEffect`).
+    public mutating func noteFieldMayBeLeft() { shortcutSinceAnswer = .mayLeaveField }
+
     /// ⌘ went down: the app may run a shortcut whose key never reaches the input method (Zed's
     /// ⌘S), so a word end the input method never saw is looked for now
     /// (`endWordBeforeUnseenEnd`). The word being typed goes on, as ⌘ alone ends nothing: the
@@ -94,6 +103,7 @@ extension InPlaceComposer {
         guard !text.isEmpty else { return Outcome(kind: .heldTyped) }
         let typed = String(String.UnicodeScalarView(text))
         typedSinceAnswer.append(typed)
+        noteFieldHadKey()
         client.insertText(
             typed, replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
         return Outcome(consumed: true, kind: .heldTyped)
@@ -188,6 +198,10 @@ extension InPlaceComposer {
         keyTypedSinceAnswer = typedSinceAnswer
         keyKeysAtCaret = keysAtCaret
         switch route {
+        case .character: break
+        default: noteFieldHadKey()
+        }
+        switch route {
         case .ignore, .move, .step: break  // `endWordBeforeUnseenEnd` reads it, `reset` clears it
         case .backspace: lookedAtCommandDown = false  // reads it too, `handleBackspace` sets it
         default:
@@ -229,7 +243,7 @@ extension InPlaceComposer {
             // D4: shortcuts, Esc only reset; nothing is restored but a word that ended before.
             let ended = endWordBeforeUnseenEnd(engine: engine, client: client)
             reset(engine: &engine)
-            shortcutSinceAnswer = true
+            shortcutSinceAnswer = .other
             return ended ?? Outcome(kind: .reset)
         case .move, .step:
             // D4, as `ignore`. The app may apply the key, and those before it in the run,
