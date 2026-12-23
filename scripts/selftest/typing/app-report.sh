@@ -4,12 +4,18 @@
 
 # The app version, its windows and the focused element with four of its ancestors (role, subrole,
 # description, title, editable), read through Accessibility from the process with bundle ID $1.
-# Electron and Chromium build the tree of web content only when asked, so it is asked first.
+# Electron and Chromium build the tree of web content only when asked, so it is asked first. Not in
+# Grok Build: asking turns on its screen reader mode until it is turned off again, also in the user's
+# windows, and every box read after that is measured in that mode.
 app_report() { # bundle-id
   local app_path version
   app_path="$(mdfind "kMDItemCFBundleIdentifier == '$1'" 2>/dev/null | head -1)"
   version="$(plutil -extract CFBundleShortVersionString raw -o - "$app_path/Contents/Info.plist" 2>/dev/null)"
   print -r -- "app: $1 ${version:-?} (${app_path:-không thấy})"
+  if [[ "$1" == "$GROKBUILD_ID" ]]; then
+    osascript -e 'tell application "System Events" to tell process "Cursor" to get name of windows' 2>&1
+    return 0
+  fi
   osascript - "$1" <<'OSA' 2>&1
 on describe(e)
   set r to ""
@@ -84,7 +90,7 @@ OSA
 tested_version() { # app
   case "$1" in
     safari) print 27.3.1 ;; chrome|tiptap) print 159.0.8154.113 ;; edge) print 159.0.4402.72 ;;
-    firefox) print 162.0.1 ;; vscode|vscodefile) print 1.151.1 ;; grokbuild) print 3.35.11 ;; terminal) print 2.15 ;;
+    firefox) print 162.0.1 ;; vscode|vscodefile) print 1.151.1 ;; grokbuild|grokbuildfile|grokbuildagentsfile|grokbuildcommit|grokbuildfind|grokbuildsearch|grokbuildopen) print 3.35.11 ;; terminal) print 2.15 ;;
     notes) print 4.13 ;; textedit) print 1.21 ;; mail) print 16.0 ;; pages) print 16.0 ;;
     xcode) print 27.3 ;; sublime) print "Build 4215" ;; zed) print 1.33.0 ;; telegram) print 13.3.0 ;;
     ghostty) print 1.4.0 ;; webstorm) print 2026.3.2 ;; notion) print 7.48.0 ;;

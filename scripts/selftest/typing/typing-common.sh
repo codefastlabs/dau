@@ -13,7 +13,7 @@
 #                          when it quits, so they are cleaned only once it is gone
 #   typing_log_stream_start, typing_log_window: the input method's log, comment at each
 
-TYPING_APPS=(safari chrome vscode terminal edge firefox brave vivaldi zen notes mail grokbuild grokbuildagents grokbuildchat vscodefile sublime zed xcode xcodeswift antigravity obsidian notion ghostty ghosttyvim xterm tiptap vscodeterm vscodeswitch webstorm webstormterm telegram focused gdocs gdocssafari wordweb textedit pages warp)
+TYPING_APPS=(safari chrome vscode terminal edge firefox brave vivaldi zen notes mail grokbuild grokbuildagents grokbuildchat grokbuildfile grokbuildfind grokbuildsearch grokbuildopen grokbuildcommit grokbuildterm grokbuildagentsfile vscodefile sublime zed xcode xcodeswift antigravity obsidian notion ghostty ghosttyvim xterm tiptap vscodeterm vscodeswitch webstorm webstormterm telegram focused gdocs gdocssafari wordweb textedit pages warp)
 TYPING_APPS_ALL=(safari chrome vscode terminal)
 TYPING_SETTINGS_PLIST="$HOME/Library/Group Containers/M58DANM3ZP.com.codefastlabs.dau.shared/Library/Preferences/M58DANM3ZP.com.codefastlabs.dau.shared.plist"
 

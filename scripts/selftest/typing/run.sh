@@ -20,7 +20,12 @@
 #           | xcode (source editor, file opened with xed)
 #           | xcodeswift (the same on a .swift file, where Xcode offers code completion)
 #           | grokbuildagents (prompt box of Grok Build's agents window) | grokbuildchat (agent prompt box
-#           in a Grok Build IDE window, ⌘L) | vscodefile (VS Code on a file, as grokbuild is)
+#           in a Grok Build IDE window, ⌘L)
+#           | grokbuildfile, grokbuildagentsfile (a file that has text, in an IDE window and inside
+#             the agents window) | grokbuildfind (⌘F) | grokbuildsearch (⌘⇧F) | grokbuildopen (⌘P)
+#             | grokbuildcommit (commit message; nothing is committed) | grokbuildterm (integrated
+#             terminal, a cell like vscodeterm's): on a temporary Git repository of this run, which
+#             stays in Grok Build's list of recent projects | vscodefile (VS Code on a file, as grokbuild is)
 #           | antigravity (message box of Antigravity 2.x; nothing is sent)
 #           | obsidian (note in a temporary vault of this run; the vault list is put back after)
 #           | notion (new private page of this run, moved to Trash after)
@@ -110,10 +115,12 @@
 #                     that apply text asynchronously.
 #   --jitter MS       each pause is --delay plus a random whole number between -MS and +MS (never
 #                     below 0), drawn per key.
-#   --busy MS:PERIOD  browsers only (safari chrome edge firefox brave vivaldi zen): the test
-#                     page blocks its main thread for MS ms every PERIOD ms (MS < PERIOD) from
-#                     load until its tab closes; the app stays responsive to the window server,
-#                     only the renderer that applies the text is late.
+#   --busy MS:PERIOD  browsers (safari chrome edge firefox brave vivaldi zen): the test page
+#                     blocks its main thread for MS ms every PERIOD ms (MS < PERIOD) from load
+#                     until its tab closes; the app stays responsive to the window server, only
+#                     the renderer that applies the text is late. grokbuild cells: the same by
+#                     pausing (SIGSTOP, SIGCONT) the processes that draw Grok Build's pages, while
+#                     the keys are typed; only when Grok Build has no window open as the run starts.
 #   --doc-file FILE   gdocs, gdocssafari, wordweb: FILE holds the link of a document an earlier run
 #                     created, typed into again. Missing or empty: the run creates a document and
 #                     writes its link there. Without it every run creates one. The link is
@@ -397,8 +404,8 @@ if [[ -n "$BUSY" ]]; then
   BUSY_MS=${BUSY%%:*}; BUSY_PERIOD=${BUSY##*:}
   (( BUSY_MS > 0 && BUSY_MS < BUSY_PERIOD )) || log_die 2 "--busy cần 0 < MS < PERIOD"
   for app in "${APPS[@]}"; do
-    [[ $app == (safari|chrome|edge|firefox|brave|vivaldi|zen) ]] \
-      || log_die 2 "--busy chỉ dùng với trình duyệt (safari chrome edge firefox brave vivaldi zen), không với $app"
+    [[ $app == (safari|chrome|edge|firefox|brave|vivaldi|zen|grokbuild*) ]] \
+      || log_die 2 "--busy chỉ dùng với trình duyệt (safari chrome edge firefox brave vivaldi zen) và các ô grokbuild, không với $app"
   done
 fi
 # A locked screen (or one asleep behind the lock) keeps every app from coming to the front:
@@ -613,6 +620,7 @@ source "$HERE/apps/apple-apps.sh" || exit 2
 source "$HERE/apps/vscode.sh" || exit 2
 source "$HERE/apps/webstorm.sh" || exit 2
 source "$HERE/apps/agent-prompts.sh" || exit 2
+source "$HERE/apps/grokbuild-boxes.sh" || exit 2
 source "$HERE/apps/telegram.sh" || exit 2
 source "$HERE/apps/focused.sh" || exit 2
 source "$HERE/apps/terminal.sh" || exit 2
@@ -651,12 +659,17 @@ source "$HERE/app-bundles.sh" || exit 2
 [[ $UNDERLINE == 1 ]] && log_detail "chế độ gạch chân (D13) ép bằng $FORCE_KEY cho từng app"
 log_detail "phím và cú bấm chuột gửi bằng CGEvent (KeySender.swift, Pointer.swift)"
 (( JITTER_MS > 0 )) && log_detail "nghỉ giữa phím dao động ±${JITTER_MS} ms"
-(( BUSY_MS > 0 )) && log_detail "trang thử chặn luồng chính ${BUSY_MS} ms mỗi ${BUSY_PERIOD} ms (--busy)"
+(( BUSY_MS > 0 )) && log_detail "trang bị chặn ${BUSY_MS} ms mỗi ${BUSY_PERIOD} ms (--busy)"
 PASS=0; WRONG=0; NO_RESULT=0; READ_ONLY=0
 INVALID_UNDERLINE=()
 source "$HERE/cell-evidence.sh" || exit 2
 warn_untested_versions "${(@)APPS:#focused}"
 record_apps "${(@)APPS:#focused}"
+if (( BUSY_MS > 0 )) && [[ "${APPS[*]}" == *grokbuild* ]] && ! grep -qxF "$GROKBUILD_ID" "$APPS_LAUNCHED_FILE"; then
+  # Running with no window (closed, not quit) is fine: there is no page of the user's to freeze.
+  [[ "$(osascript -e 'tell application "System Events" to count windows of process "Cursor"' 2>/dev/null)" == 0 ]] \
+    || log_die 2 "--busy với Grok Build cần Grok Build không có cửa sổ nào đang mở: dừng trang sẽ làm đứng cả cửa sổ đang mở của người dùng"
+fi
 for app in "${APPS[@]}"; do
   if stopped; then break; fi
   rm -f "$NO_RESULT_FILE"
@@ -729,7 +742,7 @@ for app in "${APPS[@]}"; do
   raw_file=""; raw_who=""
   case "$app" in
     ghostty*) raw_file="$GHOSTTY_RAW"; raw_who=Ghostty ;;
-    vscodeterm|vscodeswitch) raw_file="$VSCODE_RAW"; raw_who=xterm.js ;;
+    vscodeterm|vscodeswitch|grokbuildterm) raw_file="$VSCODE_RAW"; raw_who=xterm.js ;;
     webstormterm) raw_file="$VSCODE_RAW"; raw_who="terminal của WebStorm" ;;
   esac
   if [[ -n "$raw_file" && -e "$raw_file" ]]; then

@@ -1,0 +1,81 @@
+#!/bin/zsh
+# Offline test of scripts/selftest/typing/apps/grokbuild-boxes.sh: the temporary project, how each cell reads its box back, and the page pause.
+# Side effects: none
+#
+# Usage: scripts/tests/grokbuild-boxes-tests.sh
+#
+# Nothing is opened or typed: the helpers of typing/run.sh are replaced by functions that write
+# down their calls, and the page pause is tried on a process this test starts.
+#
+# Exit status: 0 every case passed; 1 at least one failed.
+set -uo pipefail
+ROOT=${0:A:h:h:h}
+source $ROOT/scripts/lib/log.sh
+source $ROOT/scripts/lib/test.sh
+[[ ${1:-} == (-h|--help) ]] && { log_usage $0; exit 0; }
+
+WORK=$(mktemp -d)
+trap 'rm -rf $WORK' EXIT
+source $ROOT/scripts/selftest/typing/apps/grokbuild-boxes.sh
+
+CALLS=$WORK/calls; BOX=""; app=project
+note() { print -r -- "$*" >> $CALLS; }
+osascript() { :; }
+sleep() { :; }
+front_ok() { :; }
+wait_until() { while [[ $1 == -* ]]; do shift 2; done; shift; "$@"; }
+grokbuild_cli() { print -r -- true; }
+stopped() { return 1; }
+select_dau() { note select; }
+send_keys() { note "keys $3"; }
+type_keys() { note type; }
+shot_window() { :; }
+front_window_name() { print -r -- "Grok Build"; }
+copy_all() { print -r -- "$BOX"; }
+no_result() { note "no_result"; }
+guarded() { print -r -- "10 20"; }
+POINTER=true
+ran() { # cell box-text
+  : > $CALLS; app=$1; BOX="$2"; OUT="$(run_$1)"
+}
+
+gb_project
+expect_eq "dự án tạm có một commit" "$(git -C $GB_DIR rev-list --count HEAD)" 1
+expect_eq "tệp có thay đổi chưa commit, để ô lời commit hiện ra" "$(git -C $GB_DIR status --short)" " M ghi-chu.md"
+expect_eq "commit không mang tên người dùng máy" "$(git -C $GB_DIR log -1 --format='%an <%ae>')" "dau <dau@localhost>"
+
+ran grokbuildfind "Hôm nay "
+expect_eq "chữ của ô được trả về" "$OUT" "Hôm nay "
+expect_eq "mở ô trước rồi mới gõ" "$(sed -n '1p;3p' $CALLS | tr '\n' '|')" "keys {cmd+f}|type|"
+ran grokbuildcommit "$GB_SEED"$'\n'"Hôm nay "
+expect_eq "phím rơi vào tệp thì không có kết quả" "$OUT|$(grep -c no_result $CALLS)" "|1"
+ran grokbuildfile "$GB_SEED"$'\n'"Hôm nay "
+expect_eq "chỉ lấy chữ sau phần có sẵn của tệp" "$OUT" "Hôm nay "
+ran grokbuildagentsfile ""
+expect_eq "cửa sổ Agents không mở tệp: không gõ gì" "$OUT|$(grep -c '^type' $CALLS)|$(grep -c no_result $CALLS)" "|0|1"
+expect_eq "không phím nào ngoài terminal là Return" \
+  "$(sed '/^run_grokbuildterm/,/^}/d' $ROOT/scripts/selftest/typing/apps/grokbuild-boxes.sh | grep -c '{return}')" 0
+
+# The report of a stopped cell must not turn on the screen reader mode of a running Grok Build.
+source $ROOT/scripts/selftest/typing/app-report.sh
+GROKBUILD_ID=com.example.grokbuild
+osascript() { print -r -- "$*" >> $WORK/ax; cat >> $WORK/ax 2>/dev/null </dev/stdin; }
+mdfind() { :; }
+: > $WORK/ax; app_report $GROKBUILD_ID </dev/null >/dev/null 2>&1
+expect_eq "báo cáo về Grok Build không bật AXManualAccessibility" "$(grep -c AXManualAccessibility $WORK/ax)" 0
+: > $WORK/ax; app_report com.example.other </dev/null >/dev/null 2>&1
+expect_eq "báo cáo về app khác vẫn hỏi cây trợ năng" "$(grep -c AXManualAccessibility $WORK/ax)" 1
+
+unfunction sleep
+/bin/sleep 30 & page=$!
+gb_renderers() { print -r -- $page; }
+BUSY_MS=100; BUSY_PERIOD=200
+gb_pause_loop </dev/null >/dev/null 2>&1 & pauser=$!
+seen=0
+for i in {1..40}; do [[ "$(ps -o stat= -p $page)" == T* ]] && { seen=1; break; }; sleep 0.02; done
+expect_eq "trang bị dừng" $seen 1
+kill -TERM $pauser; wait $pauser 2>/dev/null
+expect_eq "hết lượt thì trang chạy lại" "$([[ "$(ps -o stat= -p $page)" == T* ]] && print dừng || print chạy)" chạy
+kill $page 2>/dev/null
+
+test_done

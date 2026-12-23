@@ -9,7 +9,7 @@ bundle_id() {
     edge) echo com.microsoft.edgemac ;; firefox) echo org.mozilla.firefox ;;
     brave) echo com.brave.Browser ;; vivaldi) echo com.vivaldi.Vivaldi ;; zen) echo app.zen-browser.zen ;;
     notes) echo com.apple.Notes ;; textedit) echo com.apple.TextEdit ;; mail) echo com.apple.mail ;;
-    grokbuild|grokbuildagents|grokbuildchat) echo com.todesktop.230313mzl4w4u92 ;;
+    grokbuild*) echo com.todesktop.230313mzl4w4u92 ;;
     vscodefile) echo com.microsoft.VSCode ;;
     sublime) echo com.sublimetext.4 ;; ghostty|ghosttyvim) echo com.mitchellh.ghostty ;;
     zed) echo dev.zed.Zed ;; xcode|xcodeswift) echo com.apple.dt.Xcode ;; antigravity) echo com.google.antigravity ;;

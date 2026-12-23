@@ -108,7 +108,8 @@ guarded() {
     (( waited >= 3 )) && log_warn "$1: chờ $waited giây mới tới kiểm tra cửa sổ và focus"
     out="$(osascript -e "$(front_guard "$1" "$2")" -e "$3" 2>&1)" && { printf '%s' "$out"; return 0; }
   fi
-  where="$(osascript -e "tell application \"System Events\" to tell process \"$1\" to get {role, description} of (value of attribute \"AXFocusedUIElement\")" 2>&1)"
+  # Not in Grok Build: see app_report.
+  [[ "$1" == Cursor ]] || where="$(osascript -e "tell application \"System Events\" to tell process \"$1\" to get {role, description} of (value of attribute \"AXFocusedUIElement\")" 2>&1)"
   log_error "Dừng: $out — không gửi phím nào nữa (sau $waited giây; focus của $1 đang ở: ${where:-không đọc được})"
   stop_run front "$(guard_reason "$out" "$1" "${2:-}" "$where")"
   return 1
@@ -222,8 +223,17 @@ type_keys() { # process [window-title-substring]
     part="$trace_file"
     (( posted )) && part="$WORK/sent.part"
     [[ -n "$trace_file" ]] && trace=(--trace "$part")
+    local pauser=
+    if (( BUSY_MS > 0 )) && [[ "$app" == grokbuild* ]]; then
+      gb_pause_loop </dev/null >/dev/null 2>&1 &
+      pauser=$!
+      ledger_add process "$pauser" "vòng dừng trang của Grok Build (pid $pauser)"
+    fi
     post_keys "${SEG_KEYS[i]}" --delay "$DELAY_MS" --jitter "$JITTER_MS" --word-pause "$WORD_PAUSE_MS" \
-      "${trace[@]}" || return 1
+      "${trace[@]}"
+    local posted_ok=$?
+    [[ -z "$pauser" ]] || release process "$pauser"
+    (( posted_ok == 0 )) || return 1
     (( posted )) && [[ -n "$trace_file" && -e "$part" ]] && cat "$part" >> "$trace_file"
     posted=1
   done

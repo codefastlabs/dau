@@ -118,6 +118,8 @@ run_grokbuildchat() {
 # through the guard; if the guard refuses (the window is not the front one), nothing is
 # sent and the window is left for the user to close.
 grokbuildchat_close() {
+  # Off again: left on, it keeps Grok Build in screen reader mode, also in windows the user opens later.
+  osascript -e 'tell application "System Events" to tell process "Cursor" to set value of attribute "AXManualAccessibility" to false' >/dev/null 2>&1
   send_keys Cursor dau-selftest '{cmd+a}{wait:100}{delete}{wait:200}{cmd+w}' && sleep 0.5
   osascript -e 'tell application "System Events" to tell process "Cursor" to click (first button of (first window whose name contains "dau-selftest") whose subrole is "AXCloseButton")' >/dev/null 2>&1
 }
