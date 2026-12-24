@@ -348,7 +348,7 @@ Lệnh để đo lại:
 App chủ chờ mục lưu đổi ở hai chỗ: chờ người dùng bấm Allow và chờ người dùng bỏ Dấu khỏi danh sách nguồn. Cả hai chỗ quan sát khoá `AppleEnabledThirdPartyInputSources` bằng KVO (`PreferenceChanges`) và đọc lại khi được báo. App chỉ còn hỏi theo chu kỳ khi sheet gỡ hiện, để biết nguồn đang chọn (`InputMethodActions.selectionPollInterval`). Chu kỳ này chỉ quyết định câu nhắc trong sheet đổi theo chậm bao lâu.
 
 Ba điều sau là căn cứ. Phép đo chạy ngày 24/12/2026 trên máy M3 Max, macOS 27.3; người dùng bỏ Dấu bằng "–" một lần rồi bật lại từ app chủ một lần. [Máy/hệ thống]
-- Header `NSUserDefaults.h` của Apple viết rằng quan sát một khoá bằng KVO thì nhận mọi thay đổi, dù tiến trình nào ghi. Ở cả hai lần đổi, tiến trình quan sát được báo và đọc ngay ra trạng thái mới. Một tiến trình khác đọc mục lưu mỗi 5 ms thấy thay đổi muộn hơn 0,4 và 1,5 ms.
+- Header `NSUserDefaults.h` của Apple viết rằng quan sát một khoá bằng KVO thì nhận mọi thay đổi, dù tiến trình nào ghi. Ở cả hai lần đổi, tiến trình quan sát được báo và đọc ngay ra trạng thái mới. Một tiến trình khác đọc mục lưu mỗi 5 ms thấy thay đổi muộn hơn 0,4 và 1,5 ms. Trong app chủ (Release `242d284`, cùng ngày), lần chờ Allow kết thúc nhờ thông báo này ở một lần bật thật, 2,4 giây sau khi app gửi yêu cầu. Lần chờ khi gỡ dùng cùng một hàm nhưng chưa chạy qua luồng gỡ thật. [Máy/Dấu]
 - `kTISNotifyEnabledKeyboardInputSourcesChanged` tới sau KVO 4,8 và 2,7 ms, nên app không dùng thông báo này.
 - Khi `kTISNotifySelectedKeyboardInputSourceChanged` tới, TIS trong tiến trình đã trả về nguồn mới ở cả hai lần đổi nguồn ghi được. Hai lần là quá ít để bỏ chu kỳ đọc nguồn đang chọn.
 
