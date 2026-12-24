@@ -59,6 +59,10 @@ KEYS='nayf {cmd+l}ddi'; ran grokbuildeditorchat ""
 expect_eq "phím đo có sẵn ⌘L thì không gửi thêm phím nào trước nó" \
   "$(grep -v 'cmd+down\|cmd+s' $CALLS | tr '\n' '|')" "select|type|keys {cmd+a}{wait:100}{delete}|"
 KEYS=""
+CHAT_KEYS="-"; ran grokbuildeditorchat ""; CHAT_KEYS=""
+expect_eq "CHAT_KEYS vào ô chat trước khi gõ trong tệp" \
+  "$(grep -v 'cmd+down\|cmd+s' $CALLS | head -5 | tr '\n' '|')" \
+  "keys {cmd+l}{wait:1500}|select|keys -|select|keys chieeuf nayf hocj baif |"
 ran grokbuildeditorchat "$GB_SEED"
 expect_eq "⌘L không rời tệp: không có kết quả" "$OUT|$(grep -c no_result $CALLS)" "|1"
 ran grokbuildagentsfile ""

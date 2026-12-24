@@ -79,6 +79,23 @@ run_grokbuildfile() {
   gb_close
 }
 
+# Types $1 into the prompt, then clicks in the editor, right of the agent pane: ⌘1 does not bring the
+# focus back from the prompt.
+gb_leave_in_chat() {
+  local xy
+  send_keys Cursor dau-selftest '{cmd+l}{wait:1500}' >/dev/null || return 1
+  select_dau
+  send_keys Cursor dau-selftest "$1" 80 >/dev/null || return 1
+  xy="$(guarded Cursor dau-selftest 'tell application "System Events" to tell process "Cursor"
+    set w to value of attribute "AXFocusedWindow"
+    set {x, y} to position of w
+    set {sw, sh} to size of w
+    return ((x + sw * 0.7) as integer as text) & " " & ((y + sh * 0.5) as integer as text)
+  end tell')" || return 1
+  $POINTER click ${=xy}
+  sleep 0.5  # Fixed: the focus change shows nowhere readable
+}
+
 # The prompt box of the agent pane (⌘L) right after typing in the editor of the same window: the
 # editor counts positions from the start of the word, the prompt from the start of its text, and
 # both answer through one client (docs/internal/research/MonacoInput.md 6.4). The words typed in
@@ -88,9 +105,11 @@ run_grokbuildfile() {
 # meets the prompt as ⌘L left it. --keys with its own {cmd+l} is typed whole from the editor on, so
 # that --busy also holds the page at ⌘L; --expect is then the text of the prompt. Keys that stay in
 # the editor go to this run's own file, and the text read back shows it.
+# CHAT_KEYS are typed into the prompt before the editor, and stay there.
 run_grokbuildeditorchat() {
   local text
   gb_open || { gb_close; return 0; }
+  [[ -z "${CHAT_KEYS:-}" ]] || gb_leave_in_chat "$CHAT_KEYS" || { gb_close; return 0; }
   send_keys Cursor dau-selftest '{cmd+1}{wait:200}{cmd+down}' >/dev/null || { gb_close; return 0; }
   select_dau
   if [[ "$KEYS" != *'{cmd+l}'* ]]; then
