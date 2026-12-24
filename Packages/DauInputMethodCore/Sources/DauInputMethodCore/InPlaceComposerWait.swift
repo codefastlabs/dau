@@ -5,13 +5,14 @@ import Foundation
 extension InPlaceComposer {
     /// A key less than this after a ⌫, a key over a selection or a key that moves the caret
     /// may wait for the app to apply it (N3 "Ngoại lệ sau ⌫ chưa áp", "Ngoại lệ gõ đè vùng
-    /// chọn", "Ngoại lệ sau phím di chuyển chưa áp"). Not measured: it only bounds which keys
-    /// are armed, and only an answer from before that key makes a key wait.
+    /// chọn", "Ngoại lệ sau phím di chuyển chưa áp"): as long as a page busy at D13's second level
+    /// holds a key. Only an answer from before that key makes an armed key wait.
     static let backspaceWaitWindow: TimeInterval = 0.3
     /// The longest a key waits, its asks included (N3). A timed wait, as IMK has no API that
     /// tells whether a key is still queued in the app (IMKCapabilities.md 4.1).
     static let backspaceWaitLimit: TimeInterval = 0.02
-    /// Short next to the time Safari takes to apply the ⌫ after the first answer; not measured.
+    /// The pause between two asks: about what Safari takes to apply the ⌫ after its first answer
+    /// (docs/internal/research/LateAnswerFixes.md section 5.4), so most waits ask once more.
     static let backspaceWaitStep: TimeInterval = 0.002
 
     /// A key that went to the app: the app's answer while it still holds the key, and once

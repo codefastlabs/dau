@@ -30,17 +30,19 @@ struct BackspaceNotAppliedTests {
         #expect(s.client.inserts.last?.range.location == NSNotFound)
     }
 
-    /// 51 ms is past `InPlaceComposer.settleInterval`, a person's pace, and still within
-    /// `backspaceWaitWindow`.
-    @Test("Hoc ⌫j with j 51 ms after the ⌫: it waits for the ⌫, then marks the word — Học")
-    func markKeyWaits() {
+    /// 51 ms is past `InPlaceComposer.settleInterval`, a person's pace; a page busy 300 ms of
+    /// every second (D13, level 2) can still hold the ⌫ 290 ms later.
+    @Test(
+        "Hoc ⌫j with j at a person's pace after the ⌫: it waits for the ⌫, then marks the word — Học",
+        arguments: [0.051, 0.29])
+    func markKeyWaits(pace: TimeInterval) {
         var s = MoveKeyTests.Session()
         s.client.answers = [NSRange(location: 0, length: 0)]
         s.type("Hoc ", after: 0.04)
         s.key(.backspace, after: 0.04)
         s.client.text = "Hoc"
         s.client.answers = [NSRange(location: 4, length: 0), NSRange(location: 3, length: 0)]
-        s.type("j", after: 0.051)
+        s.type("j", after: pace)
         #expect(s.last.backspaceWait?.applied == true)
         #expect(s.client.inserts.last?.text == "ọc")
         #expect(s.client.inserts.last?.range == NSRange(location: 1, length: 2))

@@ -24,7 +24,9 @@ public enum EngineSettings {
 /// The reload calls `willReload` before it reads, so a change that comes while it reads
 /// schedules the next one.
 public struct ChangeCoalescer {
-    /// Short enough that a change made in the Settings app applies by the next key typed.
+    /// Long enough that a flood of notifications takes under a tenth of the main thread, even
+    /// with every app rule kept (docs/internal/Architecture.md, "DauShared"). A change made
+    /// while a field has the focus applies this much later; an activation reads at once.
     public static let delay: Double = 0.1
 
     /// A reload is scheduled and has not run yet.

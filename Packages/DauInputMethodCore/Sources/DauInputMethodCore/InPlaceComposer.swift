@@ -149,7 +149,8 @@ public struct InPlaceComposer {
     /// most 13 scalars decomposed, and one more shows whether the word goes on past the read.
     static let readLength = 16
 
-    /// A key less than this after the previous key or click came in a burst. In a burst the
+    /// A key less than this after the previous key or click came in a burst, faster than a person
+    /// types (D11, D13; the pace is measured in Compatibility.md section 4.2). In a burst the
     /// D11 re-sync needs an answer that shows every key typed since the previous one
     /// (`showsKeysTypedSinceAnswer`); the D20 read and the late-answer proof need no pause.
     static let settleInterval: TimeInterval = 0.05

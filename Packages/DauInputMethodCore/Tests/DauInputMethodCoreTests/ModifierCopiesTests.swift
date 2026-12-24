@@ -52,6 +52,19 @@ struct ModifierCopiesTests {
         #expect(!c.waits)
     }
 
+    @Test("a copy that comes right before the wait runs out still ends it")
+    func latestCopy() {
+        let c = Client()
+        _ = c.changes([
+            (Self.command, .command, .command, 0), (Self.command, .command, .command, 1),
+        ])
+        #expect(c.shortcutKey())
+        let latest = ModifierCopies.shortcutWait * 1000 - 1
+        #expect(
+            c.changes([(Self.command, [], [], 80), (Self.command, [], [], 80 + latest)])
+                == [.keyboard, .copyAfterShortcut])
+    }
+
     /// `select-all` with `--busy 900:1000`: the copies of the capital's ⇧ came 520 ms late, and
     /// "C" and "h" were typed before the page returned ⌘A.
     @Test(

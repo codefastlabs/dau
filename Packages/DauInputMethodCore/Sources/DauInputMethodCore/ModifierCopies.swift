@@ -23,10 +23,12 @@ public struct ModifierCopies: Equatable {
         var time: TimeInterval
     }
 
-    /// How long typed characters wait for the copy after a shortcut key: longer than a page
-    /// busy most of every second takes to return it.
+    /// How long typed characters wait for the copy after a shortcut key: longer than the latest
+    /// copy measured on a page busy most of every second
+    /// (docs/internal/research/ChromeShortcutOrder.md section 4).
     public static let shortcutWait: TimeInterval = 1.5
-    /// A keyboard change older than this is taken to have lost its copy.
+    /// A keyboard change older than this is taken to have lost its copy. Longer than
+    /// `shortcutWait`, or the copy a wait is for could come in time and match nothing.
     static let copyAge: TimeInterval = 3
     /// How long after the keyboard's last change a change against the keyboard's state shows
     /// that the client sends copies: the keyboard state lags synthetic keys sent a few
