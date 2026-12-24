@@ -305,6 +305,10 @@ struct DictionarySweepTests {
     func fullSweep() throws {
         let bad = Self.converterMismatches()
         try #require(bad.isEmpty, "word-to-keys converter disagrees with engine tests: \(bad)")
+        try #require(
+            FileManager.default.fileExists(atPath: Self.englishList.path),
+            "\(Self.englishList.path) is absent; run scripts/research/external-tests/fetch-word-lists.sh"
+        )
         try FileManager.default.createDirectory(at: Self.outDir, withIntermediateDirectories: true)
         let started = Date()
         var report = "DICTIONARY SWEEP (Vietnamese side)\n"
@@ -570,12 +574,6 @@ struct DictionarySweepTests {
     }
 
     static func englishSweep() throws -> (report: String, invariantBroken: Int) {
-        guard FileManager.default.fileExists(atPath: englishList.path) else {
-            return (
-                "\nENGLISH SIDE SKIPPED: \(englishList.path) is absent; "
-                    + "run scripts/research/external-tests/fetch-word-lists.sh\n", 0
-            )
-        }
         let all = try lines(englishList)
         let words = all.filter {
             $0.unicodeScalars.allSatisfy { $0.value >= 0x61 && $0.value <= 0x7A }
@@ -612,7 +610,6 @@ struct DictionarySweepTests {
     /// followed by the retyped ones as their own word (D20 "Chữ cái gõ sát chữ có sẵn"),
     /// another standard syllable, and the rest; and, among them, outputs that carry marks.
     static func englishEditSweep() throws -> (report: String, notCopy: Int, takenBack: Int) {
-        guard FileManager.default.fileExists(atPath: englishList.path) else { return ("", 0, 0) }
         let words = try lines(englishList).filter {
             $0.unicodeScalars.allSatisfy { $0.value >= 0x61 && $0.value <= 0x7A }
         }
