@@ -36,6 +36,5 @@ run_warp() {
     copy_all "$WARP_PROC" "$SELFTEST_TITLE-warp"
   fi
   send_keys "$WARP_PROC" "$SELFTEST_TITLE-warp" '{cmd+a}{wait:100}{delete}{wait:200}{cmd+w}' >/dev/null || return 0
-  sleep 1.5
-  [[ "$(window_names "$WARP_PROC")" != *"$SELFTEST_TITLE-warp"* ]] || log_warn "Còn cửa sổ Warp \"$title\" của lượt chạy, đóng tay giúp"
+  wait_until 5 eval '[[ "$(window_names "$WARP_PROC")" != *"$SELFTEST_TITLE-warp"* ]]' || log_warn "Còn cửa sổ Warp \"$title\" của lượt chạy, đóng tay giúp"
 }

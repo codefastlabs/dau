@@ -98,6 +98,12 @@ key() { # keys [delay-ms]
     || { log_error "key-sender lỗi (mã $?) khi gửi \"$1\""; return 1; }
 }
 current() { "$INPUT_SOURCE" current; }
+tab_title() { chrome 'title of active tab of front window'; }
+page_loaded() { [[ "$(tab_title)" == "$1:"* ]]; }   # name
+field_empty() { [[ "$(tab_title)" == *':|' ]]; }
+# Fixed: macOS selects the document's own source a moment after the document is in front, and
+# nothing tells that it will not.
+source_settled() { sleep 1; }
 
 # With the system's shortcut (scripts/lib/source-shortcut.sh).
 cycle_to() { # source-id; status 3: a key was not sent (Chrome not in front), 4: the source did not switch
@@ -117,12 +123,12 @@ probe() {
   local title text unreadable="không đọc được"
   # One key every 120 ms, close to normal typing (D13).
   key 'vieetj ' 120 || { print "$unreadable"; return 1; }
-  sleep 0.6
-  title="$(chrome 'title of active tab of front window')" && [[ "$title" == *:*'|' ]] \
+  title="$(wait_settled 3 4 tab_title)"
+  [[ "$title" == *:*'|' ]] \
     || { key '{esc}' >/dev/null; print "$unreadable"; return 1; }
   text="${${title#*:}%|}"
   key '{esc}' >/dev/null  # Esc empties the field
-  sleep 0.3
+  wait_until 2 field_empty
   case "$text" in
     "việt ") print dau ;;
     "vieetj ") print us ;;
@@ -141,7 +147,7 @@ row() { # step source probe
 }
 read_step() { # step-name
   local src p
-  sleep 1
+  source_settled
   src="$(short "$(current)")"
   p="$(probe)" || ERR=1
   row "$1" "$src" "$p"
@@ -175,13 +181,15 @@ chrome 'make new window'
 WIN_ID="$(chrome 'id of front window')"
 chrome "set URL of active tab of front window to \"file://$OUT/tabA.html\""
 chrome "make new tab at end of tabs of front window with properties {URL:\"file://$OUT/tabB.html\"}" >/dev/null
-sleep 2
+wait_until 10 page_loaded tabB || log_warn "Tab B chưa hiện trang sau 10 giây"
 
 log_step "Đặt U.S. ở tab A, Dấu ở tab B"
-chrome 'set active tab index of front window to 1'; sleep 1
+chrome 'set active tab index of front window to 1'
+wait_until 10 page_loaded tabA || log_warn "Tab A chưa hiện trang sau 10 giây"
+source_settled
 cycle_to "$US" || exit $?
 read_step "A, vừa đặt U.S."
-chrome 'set active tab index of front window to 2'; sleep 1
+chrome 'set active tab index of front window to 2'
 read_step "B, lần đầu vào (chưa đặt)"
 cycle_to "$DAU" || exit $?
 read_step "B, vừa đặt Dấu"
@@ -195,14 +203,15 @@ for r in {1..$ROUNDS}; do
 done
 
 log_step "Tab A mở trang khác trong cùng tab"
-chrome 'set active tab index of front window to 1'; sleep 1
+chrome 'set active tab index of front window to 1'
+source_settled
 chrome "set URL of active tab of front window to \"file://$OUT/tabA2.html\""
-sleep 2
+wait_until 10 page_loaded tabA2 || log_warn "Trang thứ hai của tab A chưa hiện sau 10 giây"
 read_step "A, sau khi mở trang khác"
 
 log_step "Mở tab mới khi đang ở U.S. (tab A)"
 chrome "make new tab at end of tabs of front window with properties {URL:\"file://$OUT/tabC.html\"}" >/dev/null
-sleep 2
+wait_until 10 page_loaded tabC || log_warn "Tab C chưa hiện trang sau 10 giây"
 read_step "C, tab mới mở từ tab A"
 
 log_ok "Bảng: $TABLE"

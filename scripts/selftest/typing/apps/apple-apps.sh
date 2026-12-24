@@ -249,8 +249,7 @@ run_pages() {
     saved="$(osascript -e 'tell application id "com.apple.Pages" to get POSIX path of (file of front document as alias)' 2>/dev/null)"
     osascript -e 'tell application id "com.apple.Pages" to close front document saving no' >/dev/null 2>&1
   fi
-  sleep 1.5
-  [[ "$(window_names Pages)" != *"$title"* ]] || log_warn "Còn tài liệu Pages \"$title\" của lượt chạy, đóng tay giúp (không lưu)"
+  wait_until 5 eval '[[ "$(window_names Pages)" != *"$title"* ]]' || log_warn "Còn tài liệu Pages \"$title\" của lượt chạy, đóng tay giúp (không lưu)"
   [[ -n "$saved" ]] && release_pages_file "$saved"
   return 0
 }

@@ -24,13 +24,23 @@ file_editor() {
   open_editor_window "$proc" "$cli" "$file"
   select_dau; type_keys "$proc" dau-selftest
   copy_all "$proc" dau-selftest
+  # Fixed: time to save the file; it was empty on disk before too, so the save shows nowhere.
   send_keys "$proc" dau-selftest '{cmd+a}{wait:100}{delete}{wait:200}{cmd+s}' && sleep 0.5
   osascript -e "tell application \"System Events\" to tell process \"$proc\" to click (first button of (first window whose name contains \"dau-selftest\") whose subrole is \"AXCloseButton\")" >/dev/null 2>&1
   # After a stop the text was not emptied and saved, so closing asks whether to save; a
   # window left open is restored the next time the editor launches. The file is this run's
   # own: discard it.
-  sleep 0.5
+  wait_until 3 editor_window_answered "$proc"
   osascript -e "tell application \"System Events\" to tell process \"$proc\" to click button \"Don't Save\" of sheet 1 of (first window whose name contains \"dau-selftest\")" >/dev/null 2>&1
+}
+
+# After the close button of this run's window in $1 (process name) was clicked: the window is gone,
+# or it asks whether to save.
+editor_window_answered() { # process
+  [[ "$(osascript -e "tell application \"System Events\" to tell process \"$1\"
+    set w to windows whose name contains \"dau-selftest\"
+    return (count of w) is 0 or (count of sheets of item 1 of w) > 0
+  end tell" 2>/dev/null)" == true ]]
 }
 
 # A new window of the editor $1 (process name; $2 its command-line tool) on the empty file $3
@@ -47,7 +57,7 @@ open_editor_window() { # process cli file
     front_ok "$proc" dau-selftest && break
     # The first call after a while can bring the app up without opening the file: ask again.
     (( i % 10 == 0 )) && "$cli" "$file" >/dev/null 2>&1
-    sleep 0.5
+    sleep 0.5  # Poll step of this bounded loop (40 × 0.5 s)
   done
 }
 
@@ -196,7 +206,7 @@ vscode_open_window() {
     after=("${(@f)$(vscode_geoms)}"); new=()
     for g in $after; do [[ -n $g ]] && (( ! ${before[(Ie)$g]} )) && new+=($g); done
     (( $#new >= 1 )) && break
-    sleep 0.25
+    sleep 0.25  # Poll step of this bounded loop (60 × 0.25 s)
   done
   # Fixed: a second new window (restored by a VS Code that was not running) would appear
   # within this time; nothing observable says "no more are coming".
@@ -308,7 +318,7 @@ vscode_start_cell() {
   # the shell, whatever the current source is. A leading space keeps it out of some histories.
   print -rn -- " /bin/zsh -f ${(qq)VSCODE_CELL} ${(qq)VSCODE_RAW} ${(qq)VSCODE_LINE} ${(qq)VSCODE_STARTED} ${(qq)VSCODE_READY}" | pbcopy
   send_keys Code "$VSCODE_TITLE" '{cmd+v}' >/dev/null || return 1
-  sleep 0.3
+  sleep 0.3  # Fixed: Return must come after the paste; the terminal's text is not readable
   send_keys Code "$VSCODE_TITLE" '{return}' >/dev/null || return 1
   # Fixed: lets the terminal draw the line for the picture
   sleep 1; shot_window Code vscode-2-after-paste

@@ -9,8 +9,10 @@
 # the words of the README table, or "as <script>"; a file is either a command (executable, zsh first
 # line, a "# Usage:", `set` with -u and pipefail, args.sh) or a sourced part (none of the bit, the
 # usage and the options); no script sources a file or compiles a Swift tool of another folder than
-# its own, a folder above it or lib/.
-# Exceptions: tests take no arguments; compare.sh hands its arguments to argparse.
+# its own, a folder above it or lib/; a `sleep` has its reason in a comment on its line or right
+# above its command ("Fixed: …" when nothing can be read, "Poll step …" in a loop that reads).
+# Exceptions: tests take no arguments and may sleep; lib/wait.sh is the poll itself; compare.sh
+# hands its arguments to argparse.
 #
 # Exit status: 0 every case passed; 1 at least one failed.
 set -uo pipefail
@@ -24,6 +26,15 @@ files=(${(f)"$(git ls-files --cached --others --exclude-standard -- 'scripts/*.s
 files=($^files(N))
 words=(${(f)"$(awk -F'`' '/^## Tác dụng phụ/ { on = 1; next } /^## / { on = 0 } on && /^\| `/ { print $2 }' scripts/README.md)"})
 expect_eq "đọc được bảng tác dụng phụ" "$(( ${#words} >= 10 ))" 1
+
+# Prints the line number of every `sleep` without a comment on its line or right above its command.
+bare_sleeps() { # file
+  awk '
+    { if (prev !~ /\\$/) above = (prev ~ /^ *#/); prev = $0 }
+    /^ *#/ { next }
+    /(^|[^[:alnum:]_.\/-])sleep [0-9.$(]/ && !above && !/sleep .* # / { print FNR }
+  ' $1
+}
 
 typeset -A bad
 flag() { bad[$1]+="$2 "; }   # case file
@@ -54,6 +65,9 @@ for f in $files; do
   fi
 
   [[ $f == scripts/tests/* ]] && continue
+  if [[ $f != scripts/lib/wait.sh ]]; then
+    for line in $(bare_sleeps $f); do flag sleep "$f:$line"; done
+  fi
   # Paths written out from the repository root; "$HERE/…" is the script's own folder.
   for target in ${(f)"$(grep -vE '^ *#' $f | grep -E '^ *source |dau_swift_tool ' | grep -oE 'scripts/[A-Za-z0-9_./-]+')"}; do
     [[ $target == scripts/lib/* || ${f:h}/ == ${target:h}/* ]] || flag borrow "$f → $target"
@@ -65,5 +79,6 @@ expect_eq "mọi script ghi tác dụng phụ bằng từ trong bảng" "${bad[e
 expect_eq "script chạy riêng có đủ dòng đầu, Usage, set và args.sh" "${bad[command]:-}" ""
 expect_eq "phần nạp bằng source không có Usage hay set" "${bad[part]:-}" ""
 expect_eq "không script nào mượn file của thư mục khác" "${bad[borrow]:-}" ""
+expect_eq "mỗi lệnh sleep ghi lý do cạnh nó" "${bad[sleep]:-}" ""
 
 test_done

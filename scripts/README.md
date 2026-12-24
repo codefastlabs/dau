@@ -106,7 +106,7 @@ Không dùng Python, Perl hay Ruby: bản `python3` trên máy là của Command
 - `-e` chỉ bật ở script dừng ngay khi có lỗi. Script gom lỗi rồi báo một lượt (ví dụ `clean-dau.sh`, `typing/run.sh`) để `-e` tắt và tự kiểm mã thoát.
 - Dưới `pipefail`, `grep -q` ở cuối pipeline có thể làm lệnh trước nó hỏng vì SIGPIPE: so trong shell (`[[ $(lệnh) == *mẫu* ]]`) hoặc dùng `grep -c`.
 - Script dùng bản Xcode mà `xcode-select` chọn, không đặt `DEVELOPER_DIR` và không viết cứng đường dẫn Xcode. Công cụ nằm trong Xcode thì tìm bằng `xcrun --find`, hoặc từ `xcode-select -p` khi `xcrun` không thấy nó (như `ictool` của Icon Composer). `dev/doctor.sh` báo khi `xcode-select` chưa trỏ tới Xcode.
-- Chờ một trạng thái bằng `scripts/lib/wait.sh`, không bằng `sleep` cố định. `sleep` chỉ dùng ở chỗ không có gì để đọc, kèm chú thích lý do.
+- Chờ một trạng thái bằng `scripts/lib/wait.sh`, không bằng `sleep` cố định. `sleep` chỉ dùng ở chỗ không có gì để đọc hay giữa hai lần đọc của một vòng lặp có hạn, kèm chú thích lý do ngay cạnh lệnh (`scripts/tests/script-conventions-tests.sh` kiểm điều này).
 - ShellCheck không đọc zsh nên không có chú thích `# shellcheck`.
 
 ## Test offline của script

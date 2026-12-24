@@ -31,7 +31,7 @@ run_sublime() {
   # to be found by its English label. `subl --command` acts on the focused window, so it runs only
   # while this run's window is the focused one (front_ok checks its title).
   front_ok "$SUBLIME_PROC" "$SELFTEST_TITLE" && "$SUBLIME_CLI" --background --command revert >/dev/null 2>&1
-  sleep 0.5
+  sleep 0.5  # Fixed: the revert runs after `subl` has returned; nothing readable says it is done
   send_keys "$SUBLIME_PROC" "$SELFTEST_TITLE" \
     '{cmd+w}' >/dev/null || return 0
   wait_until 5 sublime_closed
@@ -64,7 +64,7 @@ cli_editor() { # process command...
   for i in {1..60}; do
     editor_front "$proc" && break
     (( i % 10 == 0 )) && "$@" "$file" >/dev/null 2>&1
-    sleep 0.5
+    sleep 0.5  # Poll step of this bounded loop (60 × 0.5 s)
   done
   select_dau; type_keys "$proc" "$SELFTEST_TITLE"
   shot_window "$proc" "${(L)proc}"
@@ -202,7 +202,7 @@ notion_trash() { # title the page has now
     log_warn "Không bấm được menu của trang Notion: trang \"$title\" còn trong mục riêng tư, xoá tay giúp"
     return 0
   fi
-  sleep 0.3
+  sleep 0.3  # Fixed: Esc closes what was open over the page before the click; nothing to read
   $POINTER click ${=xy}
   sleep 0.8  # Fixed: the menu fades in before its search field takes keys; nothing to read
   notion_paste "$(notion_trash_label)"
@@ -249,7 +249,7 @@ run_notion() {
   [[ "$page" == "$untitled" ]] && sleep 1  # Fixed: a title that stays untitled gives no signal that the new tab drew
   sleep 0.5  # Fixed: the title field takes keys once the page is drawn; nothing to read
   notion_paste "$SELFTEST_TITLE"
-  sleep 0.5
+  sleep 0.5  # Fixed: Return must come after the paste landed; the window title is checked after it
   # No title in the guard: the window title follows the title field as the paste lands.
   send_keys Notion "" '{return}' >/dev/null
   if ! wait_until 5 notion_title_is "$SELFTEST_TITLE"; then

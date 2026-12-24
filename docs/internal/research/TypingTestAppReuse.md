@@ -39,7 +39,7 @@ Cộng các lần chờ cố định không theo app (pha 4, 6, 7, 9), mỗi ô 
 | `tiptap` | như `chrome`, trang nạp TipTap qua mạng | như `chrome` | không |
 | `textedit` | AppleScript `make new document`, đưa cửa sổ lên trước, chờ tới 10 giây | xoá chữ rồi bỏ tài liệu bằng nút "Delete" (`discard-textedit-document.applescript`) | không, vì `regression.sh` mở TextEdit một lần (`te_start`) |
 | `notes` | ⌘N, chờ ghi chú trống tới 5 giây | ⌘A ⌫, xoá ghi chú qua AppleScript | không |
-| `vscodefile` | `code --new-window` trên tệp trống, đưa cửa sổ lên mỗi 0,5 giây, tới 40 lần | ⌘A ⌫ ⌘S, chờ 0,5 giây, bấm nút đóng, chờ 0,5 giây | không, vì `regression.sh` mở VS Code một lần (`app-once.sh`) |
+| `vscodefile` | `code --new-window` trên tệp trống, đưa cửa sổ lên mỗi 0,5 giây, tới 40 lần | ⌘A ⌫ ⌘S, chờ 0,5 giây, bấm nút đóng, chờ cửa sổ đóng hay hỏi lưu, tới 3 giây | không, vì `regression.sh` mở VS Code một lần (`app-once.sh`) |
 | `zed` | `cli -n` trên tệp trống, hỏi lại mỗi 0,5 giây, tới 60 lần | ⌘A ⌫ ⌘S, chờ 500 ms, ⌘W, bấm nút đóng ngay vì Zed giữ cửa sổ sau ⌘W, chờ tới 10 giây | không, vì `regression.sh` mở Zed một lần (`app-once.sh`) |
 | `webstorm` | `--temp-project` mở một cửa sổ dự án tạm, hỏi lại mỗi 0,5 giây, tới 240 lần; rồi chờ cố định 2 giây, Esc, 0,3 giây | đóng cửa sổ bằng nút đóng, hỏi lại mỗi 0,5 giây | không, vì `regression.sh` mở WebStorm một lần (`ws_start`, chờ cố định 8 giây) |
 | `obsidian` | thoát Obsidian (chờ tới 10 giây), sửa `obsidian.json`, mở URL `obsidian://`, chờ tới 20 giây | thoát Obsidian lần nữa, trả `obsidian.json` (`obs_cleanup`) | **có** |

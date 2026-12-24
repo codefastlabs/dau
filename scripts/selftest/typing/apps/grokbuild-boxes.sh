@@ -42,9 +42,9 @@ gb_raise() {
 gb_close() {
   stopped || ! front_ok Cursor dau-selftest \
     || send_keys Cursor dau-selftest '{esc}{wait:200}{cmd+1}{wait:200}{cmd+s}' >/dev/null
-  sleep 0.5
+  sleep 0.5  # Fixed: time to save the file; nothing readable tells a saved editor from an unsaved one
   osascript -e 'tell application "System Events" to tell process "Cursor" to click (first button of (first window whose name contains "dau-selftest") whose subrole is "AXCloseButton")' >/dev/null 2>&1
-  sleep 0.5
+  wait_until 3 editor_window_answered Cursor
   osascript -e 'tell application "System Events" to tell process "Cursor" to click button "Don'"'"'t Save" of sheet 1 of (first window whose name contains "dau-selftest")' >/dev/null 2>&1
 }
 # Types into the box that the keys $1 open, reads it back and empties it.
@@ -194,7 +194,7 @@ run_grokbuildagentsfile() {
 # Closes the agents window $1 when Grok Build had no window before the cell ($2): else it is the user's.
 gb_close_agents() { # title windows-before
   [[ "${2:-0}" == 0 && -n "$1" ]] || return 0
-  sleep 0.5
+  sleep 0.5  # Fixed: time for the box to take the last keys before its window closes; nothing to read
   osascript - "$1" >/dev/null 2>&1 <<'OSA'
 on run argv
   tell application "System Events" to tell process "Cursor" to click (first button of (first window whose name is (item 1 of argv)) whose subrole is "AXCloseButton")
@@ -212,8 +212,8 @@ gb_pause_loop() {
   while :; do
     held=(${(f)"$(gb_renderers)"})
     (( ${#held} )) && kill -STOP $held 2>/dev/null
-    sleep $(( BUSY_MS / 1000.0 ))
+    sleep $(( BUSY_MS / 1000.0 ))  # Fixed: --busy asks for this time
     (( ${#held} )) && kill -CONT $held 2>/dev/null
-    sleep $(( (BUSY_PERIOD - BUSY_MS) / 1000.0 ))
+    sleep $(( (BUSY_PERIOD - BUSY_MS) / 1000.0 ))  # Fixed: the rest of the period
   done
 }

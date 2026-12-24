@@ -50,6 +50,7 @@ mkdir -p "$OUT"
 KEYS='Ab{cmd+z}c{opt+delete}{cmd+shift+z}{esc}{home}←e'
 
 log_step "Gõ trên bàn phím thật: A b ⌘Z c ⌥⌫ ⌘⇧Z Esc Home(fn+←) ← e"
+# Fixed: a countdown for the person who types.
 for n in 3 2 1; do log_detail "bắt đầu sau $n"; sleep 1; done
 log_detail "đang ghi $SECONDS_TO_RECORD giây"
 "$RECORDER" --out "$OUT/keyboard.tsv" --listen "$SECONDS_TO_RECORD" 2>/dev/null \

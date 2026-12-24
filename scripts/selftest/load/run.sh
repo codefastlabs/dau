@@ -283,7 +283,7 @@ for cell in $CELLS; do
     row=($app $load $mode $rep none - - - - - - - - - - -)
     print -r -- "${(pj:\t:)row}" >> "$SUMMARY"
     STATUS=5
-    sleep 1
+    sleep 1  # Fixed: as at the end of a cell with a result
     continue
   fi
   if (( rc > 1 )) || [[ -z $cell_state ]]; then

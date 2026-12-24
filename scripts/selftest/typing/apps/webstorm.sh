@@ -162,6 +162,7 @@ run_webstorm() {
     if type_keys "$WS_PROC" "$title"; then
       shot_window "$WS_PROC" webstorm
       copy_all "$WS_PROC" "$title"
+      # Fixed: time for the editor to empty before its window closes; nothing common to poll.
       stopped || { send_keys "$WS_PROC" "$title" '{cmd+a}{wait:100}{delete}' && sleep 0.2; }
     fi
   fi
@@ -184,8 +185,9 @@ ws_terminal_part() {
   shot_window "$WS_PROC" webstormterm-1-before-paste
   print -rn -- " /bin/zsh -f ${(qq)VSCODE_CELL} ${(qq)VSCODE_RAW} ${(qq)VSCODE_LINE} ${(qq)VSCODE_STARTED} ${(qq)VSCODE_READY}" | pbcopy
   send_keys "$WS_PROC" "$title" '{cmd+v}' >/dev/null || return 1
-  sleep 0.3
+  sleep 0.3  # Fixed: as in vscode_start_cell
   send_keys "$WS_PROC" "$title" '{return}' >/dev/null || return 1
+  # Fixed: lets the terminal draw the line for the picture
   sleep 1; shot_window "$WS_PROC" webstormterm-2-after-paste
   if ! wait_until -i 0.3 20 test -e "$VSCODE_STARTED"; then
     log_error "Dừng: cell không chạy trong terminal của WebStorm sau 20 giây (⌥F12 không mở terminal? lệnh dán không tới terminal?); không gõ gì thêm."

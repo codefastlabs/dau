@@ -49,7 +49,7 @@ typing_log_stream_start() { # file id
     /usr/bin/logger "$token"
     if grep -q -F "$token" "$file" 2>/dev/null; then TYPING_LOG_STREAM_PID=$pid; return 0; fi
     kill -0 $pid 2>/dev/null || return 1
-    sleep 0.2
+    sleep 0.2  # Poll step of this bounded loop (25 × 0.2 s): each turn writes the token again
   done
   kill -TERM $pid 2>/dev/null
   return 1

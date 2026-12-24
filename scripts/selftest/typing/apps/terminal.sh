@@ -57,7 +57,7 @@ OSA
   osascript -e "tell application \"Terminal\" to get contents of selected tab of window id $win" \
     | grep -v '^[[:space:]]*$' | tail -$rows | tr -d '\n'
   send_keys Terminal "" '{ctrl+u}' >/dev/null
-  sleep 0.2
+  sleep 0.2  # Fixed: time for the shell to clear its line before the window closes
   osascript -e "tell application \"Terminal\" to close window id $win" >/dev/null 2>&1
 }
 

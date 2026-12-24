@@ -19,6 +19,7 @@
 set -uo pipefail
 source "${${(%):-%x}:A:h:h}/lib/log.sh"
 source "${${(%):-%x}:A:h:h}/lib/args.sh"
+source "${${(%):-%x}:A:h:h}/lib/wait.sh"
 
 dmg=""
 while (( $# )); do
@@ -65,7 +66,7 @@ end tell
 OSA
 osa_status=$?
 # Finder writes .DS_Store a moment after the window closes.
-for _ in {1..20}; do [[ -f /Volumes/$volume/.DS_Store ]] && break; sleep 0.5; done
+wait_until -i 0.5 10 test -f "/Volumes/$volume/.DS_Store"
 sync
 if (( osa_status != 0 )); then log_die "Finder không sắp xếp được cửa sổ (AppleScript thoát $osa_status). Cần quyền Automation cho Finder?"; fi
 [[ -f /Volumes/$volume/.DS_Store ]] || log_die "Finder không ghi .DS_Store: bố cục không được lưu."
