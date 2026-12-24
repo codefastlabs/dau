@@ -111,7 +111,7 @@ obs_cleanup() {
 run_obsidian() {
   local vault="$WORK/$SELFTEST_TITLE" key
   [[ -f "$OBS_DIR/obsidian.json" ]] || { log_error "Dừng: không thấy $OBS_DIR/obsidian.json"; stop_run front "Obsidian chưa mở lần nào trên máy"; return 0; }
-  pgrep -xq Obsidian && log_detail "Obsidian đang chạy: thoát Obsidian để thêm kho tạm"
+  pgrep -xq Obsidian && log_detail "Obsidian đang chạy: thoát Obsidian để thêm kho tạm" >&2
   obs_quit || { log_error "Dừng: Obsidian không thoát"; stop_run front "Obsidian không thoát"; return 0; }
   mkdir -p "$vault"; : > "$vault/$SELFTEST_TITLE.md"
   cp "$OBS_DIR/obsidian.json" "$WORK/obsidian.json"

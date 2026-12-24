@@ -258,7 +258,7 @@ run_pages() {
 # closed to the shell).
 release_pages_file() { # POSIX path
   osascript -e 'on run argv' -e 'tell application "Finder"' -e 'if exists (POSIX file (item 1 of argv) as text) then delete (POSIX file (item 1 of argv) as alias)' \
-    -e 'end tell' -e 'end run' "$1" >/dev/null 2>&1 && { log_detail "đã chuyển tài liệu thử của Pages vào Thùng rác: ${1:t}"; return 0; }
+    -e 'end tell' -e 'end run' "$1" >/dev/null 2>&1 && { log_detail "đã chuyển tài liệu thử của Pages vào Thùng rác: ${1:t}" >&2; return 0; }
   log_warn "Không chuyển được tài liệu thử của Pages vào Thùng rác: $1"
   return 1
 }
