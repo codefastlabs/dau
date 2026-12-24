@@ -27,7 +27,6 @@ wait_until() { while [[ $1 == -* ]]; do shift 2; done; shift; "$@"; }
 grokbuild_cli() { print -r -- true; }
 stopped() { return 1; }
 select_dau() { note select; }
-send_keys() { note "keys $3"; }
 type_keys() { note type; }
 shot_window() { :; }
 front_window_name() { print -r -- "Grok Build"; }
@@ -35,46 +34,57 @@ copy_all() { print -r -- "$BOX"; }
 no_result() { note "no_result"; }
 guarded() { print -r -- "10 20"; }
 POINTER=true
-ran() { # cell box-text
-  : > $CALLS; app=$1; BOX="$2"; rm -rf $WORK/$1; OUT="$(run_$1)"
+# The file as ⌘S leaves it; nothing when the keys went elsewhere.
+IN_FILE=""
+send_keys() {
+  note "keys $3"
+  [[ "$3" != *'{cmd+s}{wait'* ]] || print -rn -- "$IN_FILE" > "$GB_FILE"
+}
+ran() { # cell box-text text-in-the-file
+  : > $CALLS; app=$1; BOX="$2"; IN_FILE="${3:-}"; rm -rf $WORK/$1; OUT="$(run_$1)"
 }
 
 gb_project
 expect_eq "dự án tạm có một commit" "$(git -C $GB_DIR rev-list --count HEAD)" 1
-expect_eq "tệp có thay đổi chưa commit, để ô lời commit hiện ra" "$(git -C $GB_DIR status --short)" " M ghi-chu.md"
+expect_eq "tệp mẫu trống" "$(wc -c < $GB_FILE | tr -d ' ')" 0
+expect_eq "tệp chưa commit, để ô lời commit hiện ra" "$(git -C $GB_DIR status --short)" "?? ghi-chu.md"
 expect_eq "commit không mang tên người dùng máy" "$(git -C $GB_DIR log -1 --format='%an <%ae>')" "dau <dau@localhost>"
 
 ran grokbuildfind "Hôm nay "
 expect_eq "chữ của ô được trả về" "$OUT" "Hôm nay "
 expect_eq "mở ô trước rồi mới gõ" "$(sed -n '1p;3p' $CALLS | tr '\n' '|')" "keys {cmd+f}|type|"
-ran grokbuildcommit "$GB_SEED"$'\n'"Hôm nay "
+ran grokbuildcommit "Hôm nay " "Hôm nay "
 expect_eq "phím rơi vào tệp thì không có kết quả" "$OUT|$(grep -c no_result $CALLS)" "|1"
-ran grokbuildfile "$GB_SEED"$'\n'"Hôm nay "
-expect_eq "chỉ lấy chữ sau phần có sẵn của tệp" "$OUT" "Hôm nay "
+ran grokbuildfile "Hôm nay " "Hôm nay "
+expect_eq "ô mở tệp trả về chữ của tệp" "$OUT" "Hôm nay "
+ran grokbuildfile "Hôm nay " ""
+expect_eq "chữ không nằm trong tệp thì không có kết quả" "$OUT|$(grep -c no_result $CALLS)" "|1"
 ran grokbuildeditorchat ""
 expect_eq "gõ trong tệp, sang ô chat, rồi mới gõ câu đo" \
-  "$(grep -v 'cmd+down\|cmd+s' $CALLS | tr '\n' '|')" \
+  "$(grep -v 'cmd+1\|cmd+s' $CALLS | tr '\n' '|')" \
   "select|keys chieeuf nayf hocj baif |keys {wait:500}{cmd+l}{wait:1500}|type|keys {cmd+a}{wait:100}{delete}|"
 KEYS='nayf {cmd+l}ddi'; ran grokbuildeditorchat ""
 expect_eq "phím đo có sẵn ⌘L thì không gửi thêm phím nào trước nó" \
-  "$(grep -v 'cmd+down\|cmd+s' $CALLS | tr '\n' '|')" "select|type|keys {cmd+a}{wait:100}{delete}|"
+  "$(grep -v 'cmd+1\|cmd+s' $CALLS | tr '\n' '|')" "select|type|keys {cmd+a}{wait:100}{delete}|"
 KEYS=""
 CHAT_KEYS="-"; ran grokbuildeditorchat ""; CHAT_KEYS=""
 expect_eq "CHAT_KEYS vào ô chat trước khi gõ trong tệp" \
-  "$(grep -v 'cmd+down\|cmd+s' $CALLS | head -5 | tr '\n' '|')" \
+  "$(grep -v 'cmd+1\|cmd+s' $CALLS | head -5 | tr '\n' '|')" \
   "keys {cmd+l}{wait:1500}|select|keys -|select|keys chieeuf nayf hocj baif |"
-ran grokbuildeditorchat "$GB_SEED"
+ran grokbuildeditorchat "chiều này học bài đi " "chiều này học bài đi "
 expect_eq "⌘L không rời tệp: không có kết quả" "$OUT|$(grep -c no_result $CALLS)" "|1"
-ran grokbuildagentsfile ""
-expect_eq "cửa sổ Agents không mở tệp: không gõ gì" "$OUT|$(grep -c '^type' $CALLS)|$(grep -c no_result $CALLS)" "|0|1"
-copy_all() { [[ -s $WORK/copied ]] && print -r -- "$BOX" || { print -r -- "$GB_SEED"; print 1 > $WORK/copied; }; }
+ran grokbuildagentsfile "Hôm nay " "Hôm nay "
+expect_eq "cửa sổ Agents: chữ của tệp được trả về" "$OUT" "Hôm nay "
+ran grokbuildagentsfile "Hôm nay " ""
+expect_eq "cửa sổ Agents không gõ vào tệp: không có kết quả" "$OUT|$(grep -c no_result $CALLS)" "|1"
+KEYS='ddi{return}'; ran grokbuildagentsfile ""
+expect_eq "cửa sổ Agents: có Return thì không gõ gì" "$(grep -c '^type' $CALLS)|$(grep -c no_result $CALLS)" "0|1"
 KEYS='nayf {cmd+l}ddi'
-rm -f $WORK/copied; ran grokbuildagentsfile "đi "
+ran grokbuildagentsfile "đi " "này "
 expect_eq "cửa sổ Agents: phím có ⌘L thì đọc lại ô chat rồi xoá" "$OUT|$(grep -c 'delete' $CALLS)" "đi |1"
-rm -f $WORK/copied; ran grokbuildagentsfile "$GB_SEED"
+ran grokbuildagentsfile "này đi " "này đi "
 expect_eq "cửa sổ Agents: ⌘L không rời tệp thì không có kết quả" "$OUT|$(grep -c no_result $CALLS)|$(grep -c 'delete' $CALLS)" "|1|0"
 KEYS=""
-copy_all() { print -r -- "$BOX"; }
 expect_eq "không phím nào ngoài terminal là Return" \
   "$(sed '/^run_grokbuildterm/,/^}/d' $ROOT/scripts/selftest/typing/apps/grokbuild-boxes.sh | grep -c '{return}')" 0
 

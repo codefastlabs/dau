@@ -21,7 +21,7 @@
 #           | xcodeswift (the same on a .swift file, where Xcode offers code completion)
 #           | grokbuildagents (prompt box of Grok Build's agents window) | grokbuildchat (agent prompt box
 #           in a Grok Build IDE window, ⌘L)
-#           | grokbuildfile, grokbuildagentsfile (a file that has text, in an IDE window and inside
+#           | grokbuildfile, grokbuildagentsfile (a file of a project, in an IDE window and inside
 #             the agents window) | grokbuildeditorchat (agent prompt box, ⌘L right after typing in
 #             the editor of the same window) | grokbuildfind (⌘F) | grokbuildsearch (⌘⇧F) | grokbuildopen (⌘P)
 #             | grokbuildcommit (commit message; nothing is committed) | grokbuildterm (integrated

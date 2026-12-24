@@ -6,22 +6,27 @@
 # No cell asks for the accessibility tree of the page: Monaco would turn its screen reader mode on
 # (editor.accessibilitySupport is "auto"), and the editor would answer from the document's start.
 
-# The folder of each cell: a Git repository with one file of text, changed since its commit so that
-# the Source Control view has a message box. Its name is in the title of every window opened on it.
-GB_SEED=$'# Ghi chú\n\nHôm qua nhóm mình đã làm xong phần đầu.\n'
+# The folder of each cell: a Git repository with one empty file that is not committed, so that the
+# screen shows only what the run types and the Source Control view has a message box. Its name is in
+# the title of every window opened on it.
 gb_project() { # [file name]
   GB_DIR="$WORK/$app/dau-selftest"; GB_FILE="$GB_DIR/${1:-ghi-chu.md}"
-  mkdir -p "$GB_DIR" && print -rn -- "$GB_SEED" > "$GB_FILE" || return 1
-  git -C "$GB_DIR" init -q && git -C "$GB_DIR" add "${GB_FILE:t}" \
+  mkdir -p "$GB_DIR" && : > "$GB_FILE" || return 1
+  git -C "$GB_DIR" init -q \
     && git -C "$GB_DIR" -c user.name=dau -c user.email=dau@localhost -c commit.gpgsign=false \
-      -c core.hooksPath=/dev/null commit -qm start || return 1
-  print -r -- "" >> "$GB_FILE"
+      -c core.hooksPath=/dev/null commit -q --allow-empty -m start || return 1
 }
-# An IDE window on that folder with the file open and the caret after its last line.
+# Saves with ⌘S, then: is $2, the text read back, that of the file? With the focus in the file ⌘S
+# writes it; with the focus in a box the file does not hold the text of the box.
+gb_in_file() { # window text
+  stopped || send_keys Cursor "$1" '{cmd+s}{wait:500}' >/dev/null
+  [[ -n "$2" && "$2" == "$(<"$GB_FILE")" ]]
+}
+# An IDE window on that folder with the file open.
 gb_open() {
   gb_project || { no_result "không tạo được dự án tạm $GB_DIR"; return 1; }
   "$(grokbuild_cli)" --classic --new-window --suppress-popups-on-startup --disable-workspace-trust \
-    "$GB_DIR" --goto "$GB_FILE:5:1" >/dev/null 2>&1
+    "$GB_DIR" --goto "$GB_FILE:1:1" >/dev/null 2>&1
   osascript -e 'tell application "System Events" to set frontmost of process "Cursor" to true' >/dev/null 2>&1
   if ! wait_until -i 0.5 25 gb_raise; then
     no_result "cửa sổ Grok Build trên dự án tạm không ra trước; không gõ gì"
@@ -42,8 +47,7 @@ gb_close() {
   sleep 0.5
   osascript -e 'tell application "System Events" to tell process "Cursor" to click button "Don'"'"'t Save" of sheet 1 of (first window whose name contains "dau-selftest")' >/dev/null 2>&1
 }
-# Types into the box that the keys $1 open, reads it back and empties it. Text that has the file's
-# own lines in it means the keys went to the editor: no result for the box.
+# Types into the box that the keys $1 open, reads it back and empties it.
 gb_box() { # keys-that-open-it
   local text
   gb_open || { gb_close; return 0; }
@@ -52,7 +56,7 @@ gb_box() { # keys-that-open-it
   select_dau; type_keys Cursor dau-selftest
   shot_window Cursor "$app"
   text="$(copy_all Cursor dau-selftest)"
-  if [[ "$text" == *"Ghi chú"* ]]; then
+  if gb_in_file dau-selftest "$text"; then
     no_result "phím vào tệp đang mở, không vào ô cần đo ($1 không mở được ô)"
   else
     stopped || send_keys Cursor dau-selftest '{cmd+a}{wait:100}{delete}' >/dev/null
@@ -65,17 +69,16 @@ run_grokbuildsearch() { gb_box '{cmd+shift+f}'; }
 run_grokbuildopen()   { gb_box '{cmd+p}'; }
 run_grokbuildcommit() { gb_box '{ctrl+shift+g}'; }
 
-# The editor on a file that has text, where Tab suggestions may show while the keys come. What the
-# keys gave is what follows the file's own text.
+# The editor on a file of a project.
 run_grokbuildfile() {
   local text
   gb_open || { gb_close; return 0; }
-  send_keys Cursor dau-selftest '{cmd+1}{wait:200}{cmd+down}' >/dev/null || { gb_close; return 0; }
+  send_keys Cursor dau-selftest '{cmd+1}' >/dev/null || { gb_close; return 0; }
   select_dau; type_keys Cursor dau-selftest
   shot_window Cursor "$app"
   text="$(copy_all Cursor dau-selftest)"
-  if [[ "$text" == "$GB_SEED"* ]]; then print -r -- "${text#"$GB_SEED"$'\n'}"
-  else stopped || no_result "chữ đọc lại không bắt đầu bằng chữ có sẵn của tệp"; fi
+  if gb_in_file dau-selftest "$text"; then print -r -- "$text"
+  else stopped || no_result "chữ đọc lại không phải chữ của tệp"; fi
   gb_close
 }
 
@@ -110,7 +113,7 @@ run_grokbuildeditorchat() {
   local text
   gb_open || { gb_close; return 0; }
   [[ -z "${CHAT_KEYS:-}" ]] || gb_leave_in_chat "$CHAT_KEYS" || { gb_close; return 0; }
-  send_keys Cursor dau-selftest '{cmd+1}{wait:200}{cmd+down}' >/dev/null || { gb_close; return 0; }
+  send_keys Cursor dau-selftest '{cmd+1}' >/dev/null || { gb_close; return 0; }
   select_dau
   if [[ "$KEYS" != *'{cmd+l}'* ]]; then
     send_keys Cursor dau-selftest "${EDITOR_KEYS:-chieeuf nayf hocj baif }" 80 >/dev/null || { gb_close; return 0; }
@@ -119,7 +122,7 @@ run_grokbuildeditorchat() {
   type_keys Cursor dau-selftest
   shot_window Cursor "$app"
   text="$(copy_all Cursor dau-selftest)"
-  if [[ "$text" == *"Ghi chú"* ]]; then
+  if gb_in_file dau-selftest "$text"; then
     no_result "phím vào tệp đang mở, không vào ô chat"
   else
     stopped || send_keys Cursor dau-selftest '{cmd+a}{wait:100}{delete}' >/dev/null
@@ -156,10 +159,13 @@ run_grokbuildterm() {
 # --keys with its own {cmd+l} goes on in the prompt, which is then read back, as in grokbuildeditorchat.
 run_grokbuildagentsfile() {
   local text agents before xy
+  # The focus is not known to be in the file until the text is read back, and Return would send a
+  # message to an agent.
+  [[ "$KEYS" != *('{return'|'{enter'|↩|$'\n')* ]] || { no_result "ô này không nhận phím Return"; return 0; }
   before="$(osascript -e 'tell application "System Events" to count windows of process "Cursor"' 2>/dev/null)"
   gb_project ghi-chu.txt || { no_result "không tạo được dự án tạm $GB_DIR"; return 0; }
   "$(grokbuild_cli)" --glass --suppress-popups-on-startup --disable-workspace-trust \
-    "$GB_DIR" --goto "$GB_FILE:5:1" >/dev/null 2>&1
+    "$GB_DIR" --goto "$GB_FILE:1:1" >/dev/null 2>&1
   osascript -e 'tell application "System Events" to set frontmost of process "Cursor" to true' >/dev/null 2>&1
   wait_until -i 0.5 25 front_ok Cursor
   sleep 4  # Fixed: as in gb_open
@@ -173,26 +179,16 @@ run_grokbuildagentsfile() {
   $POINTER click ${=xy}
   sleep 0.5  # Fixed: the focus change shows nowhere readable
   shot_window Cursor "$app-1-open"
-  # Nothing is typed until the copy proves that the focus is in the file.
-  text="$(COPY_ALLOW_EMPTY=1 copy_all Cursor "$agents")"
-  if [[ "$text" != "# Ghi chú"* ]]; then
-    stopped || no_result "cửa sổ Agents (\"$agents\") không mở tệp ở khung bên; không gõ gì"
-    gb_close_agents "$agents" "$before"
-    return 0
-  fi
-  send_keys Cursor "$agents" '{cmd+down}' >/dev/null || return 0
   select_dau; type_keys Cursor "$agents"
   shot_window Cursor "$app"
   text="$(copy_all Cursor "$agents")"
-  if [[ "$KEYS" == *'{cmd+l}'* ]]; then
-    if [[ "$text" == *"Ghi chú"* ]]; then no_result "phím vào tệp đang mở, không vào ô chat"
-    else
-      stopped || send_keys Cursor "$agents" '{cmd+a}{wait:100}{delete}' >/dev/null
-      print -r -- "$text"
-    fi
-  elif [[ "$text" == "$GB_SEED"* ]]; then print -r -- "${text#"$GB_SEED"$'\n'}"
-  else stopped || no_result "chữ đọc lại không bắt đầu bằng chữ có sẵn của tệp"; fi
-  stopped || send_keys Cursor "$agents" '{cmd+s}' >/dev/null
+  if gb_in_file "$agents" "$text"; then
+    if [[ "$KEYS" == *'{cmd+l}'* ]]; then no_result "phím vào tệp đang mở, không vào ô chat"
+    else print -r -- "$text"; fi
+  elif [[ "$KEYS" == *'{cmd+l}'* && -s "$GB_FILE" ]]; then
+    stopped || send_keys Cursor "$agents" '{cmd+a}{wait:100}{delete}' >/dev/null
+    print -r -- "$text"
+  else stopped || no_result "cửa sổ Agents (\"$agents\"): chữ gõ không nằm trong tệp"; fi
   gb_close_agents "$agents" "$before"
 }
 # Closes the agents window $1 when Grok Build had no window before the cell ($2): else it is the user's.
