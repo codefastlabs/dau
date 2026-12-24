@@ -384,8 +384,9 @@ final class DauInputController: IMKInputController {
     }
 
     /// Notifications this soon after an activation are taken as the echo of the switch
-    /// that caused it. Not measured: `source-echo-ignored` in the Debug log counts the ones
-    /// `InputSourceChange` alone would let end a word.
+    /// that caused it, which `InputSourceChange` alone would let end a word. Far longer than
+    /// the latest echo measured, as a busy Mac may deliver one later
+    /// (docs/internal/Architecture.md, "Đổi nguồn đầu vào không qua `activateServer`").
     static let activationEcho: TimeInterval = 0.5
 
     /// One TIS read (`InputSourceChange.currentSourceID`). Without an ID every source
