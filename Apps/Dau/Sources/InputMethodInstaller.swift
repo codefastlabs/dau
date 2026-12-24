@@ -71,6 +71,8 @@ protocol TextInputSources: AnyObject {
     /// the parent's ID is the bundle ID): what the next login enables and the user's "–"
     /// removes. This process's TIS list can disagree with it for a while.
     func storedEnabledIDs(bundleID: String) -> Set<String>
+    /// One element at once, then one each time that stored list changed; ends after `timeout`.
+    func storedChanges(timeout: Duration?) -> AsyncStream<Void>
 }
 
 @MainActor
@@ -167,35 +169,27 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
     private let caches: InputSourceCaches
     /// Deletes the App Group data (settings, app rules); true on success.
     private let deleteSharedData: @MainActor () -> Bool
-    private let pause: @MainActor (Duration) async -> Void
     private let openInputSources: @MainActor () -> Void
 
-    /// How long `enable()` waits for the user to read and click the "Allow" dialog. Not
-    /// measured; the window still notices an Allow clicked later (`InputSourceStatus`).
-    var enableTimeout: Duration = .seconds(60)
-    /// How long System Settings has to quit on request before `enable()` goes on. Not measured;
-    /// `event=enable-settings-quit` logs the real time.
+    /// How long `enable()` waits for the user to read and click the "Allow" dialog. The user
+    /// sets that time, so this only bounds it; the window still notices an Allow clicked later
+    /// (`InputSourceStatus`).
+    private let enableTimeout: Duration = .seconds(60)
+    /// How long System Settings has to quit on request before `enable()` goes on
+    /// (docs/internal/research/InputMethodInstall.md section 2.1).
     var settingsQuitTimeout: Duration = .seconds(5)
     /// How long the input method has to quit on request before it is ended
     /// (docs/internal/research/InputMethodInstall.md section 6).
     var quitTimeout: Duration = .seconds(2)
     /// How long an input method that was ended has to disappear.
     var forceQuitTimeout: Duration = .seconds(1)
-    // Polls: whether macOS tells a waiting process that the stored list changed is not measured
-    // (docs/internal/research/InputMethodInstall.md section 10.10). An interval only sets how
-    // late the window follows, never the outcome.
-    /// How often uninstall looks for the user to have removed Dấu from the input sources.
-    var removalPollInterval: Duration = .milliseconds(500)
-    /// Interval of the stored-entry poll in `enable()`.
-    private let enablePollInterval: Duration = .milliseconds(250)
 
     init(
         files: InputMethodFiles, owner: OwnerCopyCheck, sources: TextInputSources,
         processes: InputMethodProcesses,
         settings: SystemSettingsControl, caches: InputSourceCaches,
         deleteSharedData: @escaping @MainActor () -> Bool,
-        openInputSources: @escaping @MainActor () -> Void = { SystemSettings.openInputSources() },
-        pause: @escaping @MainActor (Duration) async -> Void = { try? await Task.sleep(for: $0) }
+        openInputSources: @escaping @MainActor () -> Void = { SystemSettings.openInputSources() }
     ) {
         self.files = files
         self.owner = owner
@@ -205,7 +199,6 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
         self.caches = caches
         self.deleteSharedData = deleteSharedData
         self.openInputSources = openInputSources
-        self.pause = pause
     }
 
     /// The installer on the real system.
@@ -298,20 +291,16 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
 
         // TISEnableInputSource returns 0 whatever the user does: wait for the stored entry
         // (N5). "Try Again" cancels the wait.
-        var waited: Duration = .zero
-        while true {
-            try Task.checkCancellation()
-            if isEnabled(mode, of: bundleID) {
-                installLogger.notice("event=enable-stored waited=\(waited.components.seconds)s")
-                refreshStaleCaches()
-                return .enabled
-            }
-            if waited >= enableTimeout { break }
-            await pause(enablePollInterval)
-            waited += enablePollInterval
+        let asked = ContinuousClock.now
+        let stored = try await waitForStoredList(timeout: enableTimeout) {
+            isEnabled(mode, of: bundleID)
         }
-        installLogger.notice("event=enable-timeout waited=\(waited.components.seconds)s")
-        return .notEnabled
+        installLogger.notice(
+            "event=enable-\(stored ? "stored" : "timeout", privacy: .public) ms=\(asked.elapsedMilliseconds)"
+        )
+        guard stored else { return .notEnabled }
+        refreshStaleCaches()
+        return .enabled
     }
 
     func installedIsGenuine() -> Bool {
@@ -367,11 +356,22 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
 
     func waitUntilRemovedFromInputSources() async throws {
         guard let embedded = files.embedded else { throw InputMethodInstallerError.unavailable }
-        while true {
-            try Task.checkCancellation()
-            if sources.storedEnabledIDs(bundleID: embedded.bundleID).isEmpty { return }
-            await pause(removalPollInterval)
+        _ = try await waitForStoredList(timeout: nil) {
+            sources.storedEnabledIDs(bundleID: embedded.bundleID).isEmpty
         }
+    }
+
+    /// Reads the stored list now and each time macOS says it changed, until `condition` holds;
+    /// false when `timeout` passes first. Throws when the task is cancelled.
+    private func waitForStoredList(
+        timeout: Duration?, until condition: () -> Bool
+    ) async throws -> Bool {
+        for await _ in sources.storedChanges(timeout: timeout) where condition() {
+            try Task.checkCancellation()
+            return true
+        }
+        try Task.checkCancellation()
+        return condition()
     }
 
     func finishUninstall(deleteSettings: Bool) async throws -> UninstallReport {
@@ -986,13 +986,20 @@ final class SystemTextInputSources: TextInputSources {
         Self.readStoredEnabledIDs(bundleID: bundleID)
     }
 
+    func storedChanges(timeout: Duration?) -> AsyncStream<Void> {
+        PreferenceChanges.stream(
+            domain: Self.storedDomain, key: Self.storedKey, timeout: timeout)
+    }
+
+    private nonisolated static let storedDomain = "com.apple.inputsources"
+    private nonisolated static let storedKey = "AppleEnabledThirdPartyInputSources"
+
     /// Shared with `InputSourceStatus.query`, so every "is Dấu on" answer comes from here.
     nonisolated static func readStoredEnabledIDs(bundleID: String) -> Set<String> {
-        let domain = "com.apple.inputsources" as CFString
+        let domain = storedDomain as CFString
         CFPreferencesAppSynchronize(domain)
         guard
-            let entries = CFPreferencesCopyAppValue(
-                "AppleEnabledThirdPartyInputSources" as CFString, domain)
+            let entries = CFPreferencesCopyAppValue(storedKey as CFString, domain)
                 as? [[String: Any]]
         else { return [] }
         return Set(
@@ -1019,6 +1026,53 @@ final class SystemTextInputSources: TextInputSources {
             id: string(kTISPropertyInputSourceID) ?? "",
             bundleID: string(kTISPropertyBundleID),
             isMode: string(kTISPropertyInputSourceType) == (kTISTypeKeyboardInputMode as String))
+    }
+}
+
+/// The changes of one preference, whichever process makes them: key-value observation of
+/// `UserDefaults` tells of all of them (NSUserDefaults.h).
+enum PreferenceChanges {
+    /// One element at once, then one per change; ends after `timeout`. The observation starts
+    /// before the first element, so a read at each element misses no change.
+    static func stream(domain: String, key: String, timeout: Duration?) -> AsyncStream<Void> {
+        AsyncStream(bufferingPolicy: .bufferingNewest(1)) { continuation in
+            let observer = Observer(domain: domain, key: key) { continuation.yield() }
+            let deadline = timeout.map { timeout in
+                Task {
+                    try? await Task.sleep(for: timeout)
+                    continuation.finish()
+                }
+            }
+            continuation.onTermination = { _ in
+                deadline?.cancel()
+                observer.stop()
+            }
+            continuation.yield()
+        }
+    }
+
+    private final class Observer: NSObject, Sendable {
+        /// Not marked Sendable, but documented as thread-safe.
+        private nonisolated(unsafe) let defaults: UserDefaults?
+        private let key: String
+        private let changed: @Sendable () -> Void
+
+        init(domain: String, key: String, changed: @escaping @Sendable () -> Void) {
+            self.defaults = UserDefaults(suiteName: domain)
+            self.key = key
+            self.changed = changed
+            super.init()
+            defaults?.addObserver(self, forKeyPath: key, options: [], context: nil)
+        }
+
+        func stop() { defaults?.removeObserver(self, forKeyPath: key) }
+
+        override func observeValue(
+            forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey: Any]?,
+            context: UnsafeMutableRawPointer?
+        ) {
+            changed()
+        }
     }
 }
 

@@ -51,6 +51,27 @@ final class FakeTextInputSources: TextInputSources {
         return stored
     }
 
+    /// Changes of the stored list told to a wait, the element each wait starts with left out.
+    private(set) var changesTold = 0
+    /// The change that is the user's "–"; nil: never.
+    var removedByUserAtChange: Int?
+    /// A wait with a timeout ends after this many changes, whatever the timeout.
+    private let changesBeforeTimeout = 100
+
+    func storedChanges(timeout: Duration?) -> AsyncStream<Void> {
+        let given = Rig.Counter()
+        return AsyncStream { @MainActor [self] in
+            defer { given.value += 1 }
+            if given.value == 0 { return () }
+            if timeout != nil, given.value > changesBeforeTimeout { return nil }
+            // Lets the test cancel a wait that never ends.
+            await Task.yield()
+            changesTold += 1
+            if changesTold == removedByUserAtChange { userRemovesDau() }
+            return ()
+        }
+    }
+
     static func dau(enabled: Bool = false) -> [Source] {
         [
             Source(

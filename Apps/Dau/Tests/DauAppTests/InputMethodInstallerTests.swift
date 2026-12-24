@@ -161,7 +161,6 @@ struct InputMethodInstallerTests {
     func tisFlagIsNotEnough() async throws {
         let rig = Rig(installed: old, sources: FakeTextInputSources.dau(enabled: true))
         rig.tis.stored = []
-        rig.installer.enableTimeout = .seconds(1)
         #expect(rig.installer.status() == .installed(version: "0.1.0"))
         rig.tis.enableTakesEffect = false
         #expect(try await rig.installer.enable() == .notEnabled)
@@ -180,7 +179,6 @@ struct InputMethodInstallerTests {
         rig.caches.cleared = InputSourceCacheCounts(failed: 7)
         rig.tis.enableTakesEffect = false
         rig.tis.enableStatus = noErr
-        rig.installer.enableTimeout = .seconds(1)
         #expect(try await rig.installer.enable() == .notEnabled)
         #expect(rig.installer.status() == .installed(version: "0.1.0"))
         #expect(rig.caches.log == ["clearCaches"])
@@ -513,16 +511,15 @@ struct InputMethodInstallerTests {
         "wait: returns once the user removed Dấu from the input sources; it never disables anything itself"
     )
     func waitUntilRemoved() async throws {
-        let rig = Rig(
-            installed: old, sources: FakeTextInputSources.dau(enabled: true),
-            removedByUserAfterPauses: 3)
+        let rig = Rig(installed: old, sources: FakeTextInputSources.dau(enabled: true))
+        rig.tis.removedByUserAtChange = 3
         try await rig.installer.waitUntilRemovedFromInputSources()
-        #expect(rig.pauses.value == 3)
+        #expect(rig.tis.changesTold == 3)
         #expect(rig.tis.log.isEmpty)
         #expect(rig.files.log.isEmpty)
         // Already gone: no wait.
         try await rig.installer.waitUntilRemovedFromInputSources()
-        #expect(rig.pauses.value == 3)
+        #expect(rig.tis.changesTold == 3)
     }
 
     @Test("wait: cancelling ends the wait and removes nothing (Cancel Uninstall)")
