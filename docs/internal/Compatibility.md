@@ -309,7 +309,7 @@ Trình soạn thảo của VS Code nhận chữ qua EditContext, nên kiểu v�
 
 Khung agent và ô nhập Agents của Grok Build gõ đúng ở mọi lượt đã đo. Trình soạn thảo gõ đúng ở nhịp gõ thật, với cả cài đặt `editor.accessibilitySupport` là `on` lẫn mặc định `auto` (05/12/2026, Grok Build 3.33.23). Ở đầu một tệp trống, trước Return đầu tiên từ khi Dấu khởi động, " as ", "(ddaay ", "\"oo " và ⌘S rồi " as " ra " á ", "(đây )", "\"ô " và " á " (đúng 1/1 mỗi câu; dấu ")" do trình soạn thảo tự đóng ngoặc, suy luận; 23/12/2026, máy M1 Pro, Grok Build 3.35.11, Telex, 80 ± 30 ms, cài đặt mặc định `auto`, vì tệp cài đặt không có mục này). Ở câu ⌘S, thanh trạng thái không có mục "Screen Reader Optimized", nên ô chỉ giữ từ trước con trỏ (suy luận theo `MonacoInput.md` mục 2). Kiểu vị trí Grok Build trả đi theo cài đặt đó. Dấu gõ đúng ở cả ba cài đặt đã đo (cơ chế ở [`MonacoInput.md`](research/MonacoInput.md) mục 2 và 5). Khi ô chỉ giữ từ trước con trỏ còn một ca hiếm chưa sửa là thế hoà ở đầu văn bản. Các ô ghi "chưa đo" ở bảng dưới thì chưa đo. Gạch chân mới đo ở terminal tích hợp. Grok Build không có nhãn "Đề xuất".
 
-Grok Build là một app với một bundle ID nhưng có hai kiểu cửa sổ. Cửa sổ Agents mở khi chạy app và có ô nhập ở giữa; cửa sổ này cũng mở được tệp, terminal và trình duyệt ở khung bên. Cửa sổ IDE có giao diện kiểu VS Code, gồm trình soạn thảo và khung agent (mở bằng ⌘L). Ngoài app còn Grok Build TUI (lệnh `grok`), chạy trong một app terminal ([tài liệu của Grok Build](https://docs.grok.com/build/agents-window/agent/agents-window)). Tới bản 3.32, app tên là Cursor. Từ bản 3.33, gói app là `Grok Build.app` (cask Homebrew `grok-build-app`), còn bundle ID và tên tiến trình (`Cursor`) không đổi, nên `typing/run.sh` tìm app theo bundle ID.
+Grok Build là một app với một bundle ID nhưng có hai kiểu cửa sổ. Cửa sổ Agents mở khi chạy app và có ô nhập ở giữa; cửa sổ này cũng mở được tệp, terminal và trình duyệt ở khung bên. Cửa sổ IDE có giao diện kiểu VS Code, gồm trình soạn thảo và khung agent (mở bằng ⌘L). Ở cửa sổ IDE, ⌘L trong trình soạn thảo đưa con trỏ sang ô chat, kèm phần đính kèm (như `@ghi-chu.md:1`) nằm ngay trong ô khi đang chọn chữ; ⌘L trong ô chat đóng khung agent. Ở cửa sổ Agents, ⌘L từ một tệp không chọn chữ chỉ đưa con trỏ sang ô chat (3.36.4, 24/12/2026). Ngoài app còn Grok Build TUI (lệnh `grok`), chạy trong một app terminal ([tài liệu của Grok Build](https://docs.grok.com/build/agents-window/agent/agents-window)). Tới bản 3.32, app tên là Cursor. Từ bản 3.33, gói app là `Grok Build.app` (cask Homebrew `grok-build-app`), còn bundle ID và tên tiến trình (`Cursor`) không đổi, nên `typing/run.sh` tìm app theo bundle ID.
 
 #### Các ô nhập
 
@@ -369,6 +369,8 @@ Bảy ô mới đo cùng một điều kiện: 23/12/2026, máy M1 Pro, macOS 27
 
 - Từ đầu của tệp mới khi trang bị dừng 300 ms trong mỗi giây: "chieeuf nayf hocj baif " đúng 7/7 (24/12/2026, cùng máy, bản Grok Build và nhịp).
 - Ô chat có sẵn "-" hay "/", gõ trong tệp, ⌘L rồi "ddi choiw " khi trang không dừng (24/12/2026, như trên): ra "đi chơi d", mất ký tự có sẵn, khi hai phím "d" cách nhau 29 và 39 ms; đúng khi cách nhau 54 ms (mỗi khoảng cách một lượt).
+- Chọn "học bài" trong tệp, ⌘L rồi "ddi choiw " khi trang không dừng (24/12/2026, cùng máy và bản Grok Build, bản Release `9ad7407`): sai 2/2 khi hai phím "d" gửi cách nhau 31 và 33 ms, ra "đi chơi  d" và mất phần đính kèm; đúng 2/2 khi cách nhau 72 và 79 ms.
+- "(ddi daoj bieenr) " ngay sau "bài" và ⌘L, cùng điều kiện, 80 ± 30 ms: đúng 3/3.
 
 #### Các ca hiếm ở ô chỉ giữ từ trước con trỏ
 
