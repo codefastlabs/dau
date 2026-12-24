@@ -6,14 +6,25 @@ paths:
   - "scripts/design/**"
   - "scripts/release/**"
   - "build/**"
+  - "Apps/DauInputMethod/**"
+  - "Packages/DauInputMethodCore/**"
 ---
 # Chạy thật, đo và chẩn đoán
 
 Trang này là quy trình cho agent và người góp mã khi chạy thật (script, app, bộ gõ đã cài), khi đo và khi chẩn đoán lỗi. Ai được chạy lần chạy chiếm màn hình ghi ở [`CLAUDE.md`](../../CLAUDE.md) gốc, mục "Điều phối". Luật đo độ đúng khi gõ nằm ở [`scripts/CLAUDE.md`](../../scripts/CLAUDE.md).
 
+## Nhìn app trước khi viết mã
+
+Áp cho lỗi phụ thuộc vào cách app trả lời bộ gõ (tầng L2 trong [CONTRIBUTING.md](../../CONTRIBUTING.md) mục "Chọn test theo thay đổi"). Bản sửa cho lỗi loại này có hai lượt gõ thật:
+
+1. **Lượt đầu, trước dòng mã đầu tiên.** Lượt này ngắn, chạy trên bản Dấu đang có, gõ đúng ca lỗi và một ca đối chứng. Nó cho biết lỗi có thật, app trả lời gì và người gõ gặp lỗi ở nhịp nào. Agent xin máy ngay khi đã có kịch bản gõ, không viết bản sửa trong lúc chờ. Lỗi chỉ hiện khi trang bị dừng nhân tạo hay phím bị dồn thì xếp mức theo D13 (Gạch chân là đường lui cuối cùng) ý "Mức của lỗi gõ" trước, rồi mới quyết định có sửa hay không.
+2. **Lượt sau, khi bản sửa đã qua mọi bước kiểm offline.** Lượt này gộp mọi ô cần đo và chạy trên nhánh thử.
+
+Test đơn vị tái hiện được lỗi từ trạng thái của chính Dấu thì thay cho lượt đầu. Mô phỏng câu trả lời của app thì không.
+
 ## Trước lần chạy
 
-- Build và kiểm offline xong trước. Máy bận thì vẫn chạy và ghi điều kiện cạnh số đo.
+- Trước lượt kiểm bản sửa, build và kiểm offline xong. Máy bận thì vẫn chạy và ghi điều kiện cạnh số đo.
 - Ghi bản đang đo bằng `scripts/dev/dau-version.sh`; commit của bản đã cài phải chứa thay đổi đang kiểm.
 - Ghi cách gõ trước và sau mỗi lượt (`typing_method`, `typing_method_mtime` trong `scripts/selftest/typing/typing-common.sh`); kết quả tách theo cách gõ.
 - `caffeinate -d -i` chạy nền suốt việc. Máy khoá thì dừng và nhờ người bảo trì mở.
@@ -34,7 +45,7 @@ Khi tầng test là gõ thật, bản sửa commit trên nhánh thử (`git swit
 
 ## Tính offline trước
 
-- Câu hỏi trả lời được bằng test đơn vị hay số đã có thì không chạy app thật. Kiểm từ rẻ tới đắt: kiểm tĩnh, test đơn vị, rồi một lần chạy thật gộp mọi ô cần đo.
+- Câu hỏi trả lời được bằng test đơn vị hay số đã có thì không chạy app thật. Kiểm một bản sửa từ rẻ tới đắt: kiểm tĩnh, test đơn vị, rồi một lần chạy thật gộp mọi ô cần đo.
 - Test đơn vị kiểm logic của Dấu từ trạng thái của Dấu; đồ giả chỉ ghi lời gọi và trả lời ngay. Không dựng mô hình bên trong của app (bộ đệm trình duyệt, độ trễ của trang): mô hình lệch khi app đổi bản mà không test nào báo. Hành vi của app đọc từ mã nguồn và tài liệu của app, rồi đo trên app thật.
 - Lỗi chỉ lộ ra khi chạy thật mà test đơn vị bắt được thì thêm test đó trong lượt sửa.
 - Khẳng định về hiệu năng phải có số đo (os_signpost, Instruments, test hiệu năng).
@@ -63,3 +74,5 @@ Nêu hai, ba giả thuyết và mỗi giả thuyết dự đoán gì cho từng 
 ## Gốc trước, sửa sau
 
 Không sửa một lỗi khi chưa biết cơ chế gốc: ở lỗi gõ là app đưa cho bộ gõ chữ gì, theo hệ vị trí nào, đổi khi nào và vì sao. Dấu hiệu đang vá ngọn là bản sửa thứ hai cho cùng một luồng vẫn còn ca sai, hoặc bản sửa chỉ khớp đúng các trường log vừa thấy. Khi đó dừng sửa và tìm gốc; gốc chạm tới một quyết định thì xem lại quyết định đó.
+
+Hai lần `auditor` liên tiếp kết luận CHƯA ĐẠT cũng là dấu hiệu đó. Hook `.claude/hooks/audit-rounds.sh` chặn lượt kiểm thứ ba của cùng một việc, kể cả khi giao cho loại agent khác; mỗi nhánh git là một việc, nên việc mới bắt đầu ở nhánh mới cắt từ `main`. Agent báo người bảo trì hai lần bác vì gì, câu hỏi thiết kế nằm sau chúng và một đề xuất; hook mở lại khi người bảo trì trả lời "audit tiếp".

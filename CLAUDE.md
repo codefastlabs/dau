@@ -42,9 +42,9 @@ Khi cần người bảo trì, agent hỏi một lần, nêu đúng việc cần
 
 ## Điều phối
 
-- **Lần chạy chiếm màn hình** (script mở app, gõ hay bấm; gõ thử tự động) chỉ chạy khi người bảo trì đã đồng ý trong chat, vì phím của người đang dùng máy làm hỏng phép đo. Build và kiểm offline xong trước, rồi hỏi một lần: chạy gì, app nào, khoảng bao lâu. Yêu cầu gọi đúng tên lần chạy (như `/dogfood`, "chạy L3") là lời đồng ý. Quy trình ở `docs/internal/RealRuns.md`.
+- **Lần chạy chiếm màn hình** (script mở app, gõ hay bấm; gõ thử tự động) chỉ chạy khi người bảo trì đã đồng ý trong chat, vì phím của người đang dùng máy làm hỏng phép đo. Lỗi phụ thuộc cách app trả lời cần một lượt ngắn để thấy lỗi trước khi viết mã và một lượt kiểm sau khi build và kiểm offline xong. Trước mỗi lượt, agent hỏi một lần: chạy gì, app nào, khoảng bao lâu. Yêu cầu gọi đúng tên lần chạy (như `/dogfood`, "chạy L3") là lời đồng ý. Quy trình ở `docs/internal/RealRuns.md`.
 - Script có tác dụng phụ ngoài `none`, `builds`, `writes repo files` và `network` (dòng `# Side effects:`, `scripts/README.md`) do phiên chính chạy; subagent không chạy. `scripts/dev/clean-dau.sh --yes` do người bảo trì tự chạy.
-- `auditor` chạy cho thay đổi hành vi gõ và trước khi đóng mốc. Bản giao việc cho subagent nêu phạm vi, file được sửa và tiêu chí xong.
+- `auditor` chạy cho thay đổi hành vi gõ và trước khi đóng mốc. Sau hai lần CHƯA ĐẠT liên tiếp, một hook chặn lượt thứ ba (`docs/internal/RealRuns.md`, ý "Gốc trước, sửa sau"). Bản giao việc cho subagent nêu phạm vi, file được sửa và tiêu chí xong.
 
 ## Báo cáo
 

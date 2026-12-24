@@ -8,6 +8,7 @@ Tài liệu này cho người góp mã khi cần hiểu cấu trúc của Dấu 
 dau/
 ├─ .claude/agents/             # subagent: developer, researcher, auditor
 ├─ .claude/commands/           # /milestone, /audit, /dogfood, /advisor
+├─ .claude/hooks/              # hook của Claude Code (.claude/settings.json); test ở scripts/tests/
 ├─ project.yml                 # XcodeGen → Dau.xcodeproj
 ├─ Packages/
 │  ├─ DauEngine/               # Swift package thuần, không Foundation/AppKit

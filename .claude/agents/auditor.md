@@ -46,7 +46,7 @@ When the request is a question and a list of claims (not a diff), skip the check
 Verdict, one line: **ĐẠT** (passed) when no chặn item remains, otherwise **CHƯA ĐẠT** (not passed) with the list of chặn items. A re-audit only verifies the list it was given, it does not start over.
 
 ## When done, return exactly 5 sections
-1. **Verdict:** the verdict line, then the scope covered (commits, staged, unstaged and untracked files).
+1. **Verdict:** the verdict line, then the scope covered (commits, staged, unstaged and untracked files). Nothing stands before the verdict line, because `.claude/hooks/audit-rounds.sh` reads it from the first lines of the report.
 2. **Verification:** commands run and their results (tests, build, measurements). If no command could be run, state clearly "not verified".
 3. **Findings:** every finding, chặn first, then nên sửa, then ghi chú, each with its file, what is wrong and the evidence (N/D number, command output or source). If none, write "none".
 4. **Needs the main session:** screen-taking runs to perform, and items from the list in root `CLAUDE.md`, section "Việc của agent và việc của người bảo trì". If none, write "none".

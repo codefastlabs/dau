@@ -11,7 +11,7 @@ Bảng này nói thư mục nào để làm gì. Từng script làm gì và gọ
 | `dev/` | cài Dấu, xem bản đang cài, kiểm máy còn thiếu gì và gỡ sạch Dấu |
 | `build/` | bước build do `project.yml` gọi |
 | `check-*/` | kiểm tĩnh mã, comment, String Catalog và commit message; mỗi thư mục có một `check.sh` cùng dữ liệu của nó. `check-mutants/` kiểm chính các test Swift bằng bản đột biến |
-| `tests/` | test offline của script, thư viện và công cụ Swift trong `scripts/` |
+| `tests/` | test offline của script, thư viện và công cụ Swift trong `scripts/`, cùng các hook trong `.claude/hooks/` |
 | `selftest/` | thử Dấu đang cài trên app thật: `typing/` gõ thử và bộ ca hồi quy, `load/` gõ khi máy bận, `settings-window/` cửa sổ của app chủ, `app-group.sh` đường cài đặt từ app chủ tới bộ gõ |
 | `perf/` | đọc thời gian xử lý phím từ nhật ký của bộ gõ |
 | `release/` | dựng, kiểm, quảng bá và công bố bản phát hành ([`Releasing.md`](../docs/internal/Releasing.md)); `notes/` giữ ghi chú của từng bản |
@@ -111,7 +111,7 @@ Không dùng Python, Perl hay Ruby: bản `python3` trên máy là của Command
 
 ## Test offline của script
 
-- Test offline của một script, thư viện hay công cụ Swift trong `scripts/` nằm ở `scripts/tests/` và tên là `<thứ được kiểm>-tests.sh`, theo cách Apple đặt tên test ([`docs/internal/CodeConventions.md`](../docs/internal/CodeConventions.md)). Thứ được kiểm viết kebab-case, như `cell-log-tests.sh` cho `CellLog.swift`. Tiền tố `check-` dành cho công cụ kiểm thứ thật: bản build, appcast đang phục vụ, commit message, lần gửi phím thật.
+- Test offline của một script, thư viện hay công cụ Swift trong `scripts/`, hoặc của một hook trong `.claude/hooks/`, nằm ở `scripts/tests/` và tên là `<thứ được kiểm>-tests.sh`, theo cách Apple đặt tên test ([`docs/internal/CodeConventions.md`](../docs/internal/CodeConventions.md)). Thứ được kiểm viết kebab-case, như `cell-log-tests.sh` cho `CellLog.swift`. Tiền tố `check-` dành cho công cụ kiểm thứ thật: bản build, appcast đang phục vụ, commit message, lần gửi phím thật.
 - Test chạy trên dữ liệu dựng tay trong thư mục tạm, không mạng, không hiện cửa sổ, nên tác dụng phụ chỉ là `none` hoặc `builds`.
 - Mỗi ca đi qua `scripts/lib/test.sh`: `expect_eq`, `expect_status`, `expect_same_file`, rồi `test_done` in số ca và dòng cuối. Tên ca bằng tiếng Việt, nói hành vi được kiểm.
 - Mã thoát: 0 mọi ca đạt; 1 có ca không đạt; 2 không chạy được ca nào (công cụ không biên dịch được).
