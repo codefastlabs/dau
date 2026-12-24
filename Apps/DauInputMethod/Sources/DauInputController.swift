@@ -384,7 +384,8 @@ final class DauInputController: IMKInputController {
     }
 
     /// Notifications this soon after an activation are taken as the echo of the switch
-    /// that caused it.
+    /// that caused it. Not measured: `source-echo-ignored` in the Debug log counts the ones
+    /// `InputSourceChange` alone would let end a word.
     static let activationEcho: TimeInterval = 0.5
 
     /// One TIS read (`InputSourceChange.currentSourceID`). Without an ID every source
@@ -410,7 +411,11 @@ final class DauInputController: IMKInputController {
             if !ends, session.isComposing {
                 perf.note("source-unchanged-kept", app: clientApp)
             }
-            guard ends, now - activatedAt >= Self.activationEcho else { return }
+            guard ends else { return }
+            guard now - activatedAt >= Self.activationEcho else {
+                perf.note("source-echo-ignored", app: clientApp)
+                return
+            }
             let hadWord = session.isComposing
             session.reset(sender: sessionSender)
             if hadWord { perf.note("source-changed-reset", app: clientApp) }
