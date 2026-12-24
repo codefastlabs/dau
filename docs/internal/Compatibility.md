@@ -81,7 +81,7 @@ Cột công nghệ đọc từ bundle (`Contents/Frameworks`, `otool -L`), khôn
 | Trình duyệt | Vivaldi | `com.vivaldi.Vivaldi` | Chromium (`Vivaldi Framework`) | đã đo, mục 5.2 (lúc đo: 8.3.4191.57 ngày 15/12/2026) |
 | Trình duyệt | Zen | `app.zen-browser.zen` | Gecko (`XUL`, dựng từ Firefox) | đã đo, mục 5.2 (lúc đo: 1.26b ngày 15/12/2026) |
 | Soạn mã | VS Code | `com.microsoft.VSCode` | Electron | đã đo, mục 5.3 (lúc đo gần nhất: 1.151.1 ngày 23/12/2026) |
-| Soạn mã | Grok Build | `com.todesktop.230313mzl4w4u92` | Electron (dựng từ VS Code) | đã đo, mục 5.4 (lúc đo gần nhất: 3.35.11 ngày 23/12/2026) |
+| Soạn mã | Grok Build | `com.todesktop.230313mzl4w4u92` | Electron (dựng từ VS Code) | đã đo, mục 5.4 (lúc đo gần nhất: 3.36.4 ngày 24/12/2026) |
 | Soạn mã | Zed | `dev.zed.Zed` | tự vẽ bằng Metal (GPUI, Rust), vỏ AppKit | đã đo, mục 5.11 và 5.13 (lúc đo gần nhất: 1.33.0 ngày 23/12/2026) |
 | Soạn mã | Sublime Text | `com.sublimetext.4` | tự vẽ, vỏ AppKit | đã đo, mục 5.7 (lúc đo: Build 4215) |
 | Soạn mã | JetBrains IDE | `com.jetbrains.WebStorm`; khác: `com.jetbrains.intellij`, `com.jetbrains.intellij.ce`, `com.jetbrains.pycharm`, `com.jetbrains.goland`, `com.google.android.studio` | Java (JetBrains Runtime); terminal Reworked dựng trên trình giả lập Ghostty VT | WebStorm đã đo, mục 5.9 (lúc đo gần nhất: 2026.3.2 ngày 21/12/2026) |
@@ -358,7 +358,17 @@ Bảy ô mới đo cùng một điều kiện: 23/12/2026, máy M1 Pro, macOS 27
   | "chiều này học bài" | "sáng nay trời đẹp, …" | 2/2 | 2/2 | bản Release `7729d04`: 0/1 khi rảnh ("áiangs nay …") |
   | như trên | "(đi dạo biển …)" | 1/1 | chưa đo | chưa đo |
 
-  Ở cả ba lượt bận của ca đầu, phím đặt dấu gặp câu trả lời còn tính dấu cách của trình soạn thảo (2 thay vì 1). Ở hai lượt bận của ca thứ hai, lần thay đầu tiên gặp câu trả lời đúng giờ, nên câu trả lời chậm ở ca đó mới kiểm bằng mô phỏng.
+  Ở cả ba lượt bận của ca đầu, phím đặt dấu gặp câu trả lời còn tính dấu cách của trình soạn thảo (2 thay vì 1). Ở hai lượt bận của ca thứ hai, lần thay đầu tiên gặp câu trả lời đúng giờ, nên ca đó chưa đo với câu trả lời chậm.
+- Phím tắt khi trang khựng: Grok Build 3.36.4, đo ngày 23/12/2026 trên máy M1 Pro, tệp mới, cài đặt `auto`, Telex, 80 ± 30 ms, bản Debug.
+
+  | Trang bị dừng | ⌘S giữa câu trong tệp | ⌘L sang ô chat trống |
+  |---|---|---|
+  | không dừng | đúng 2/2 | đúng 1/1, gõ sau ⌘L 1,5 giây |
+  | 300 ms trong mỗi 600 ms | đúng 1/3 ("êhieuf"; "dẹp, caả") | đúng 3/3, gõ sau ⌘L 1,5 giây |
+  | 700 ms trong mỗi 900 ms | đúng 0/3 ("ùhieu" ở cả ba lượt, thêm "ơuoif râts" và "rats") | đúng 1/3, gõ sau ⌘L 0,3 giây ("-bạn mới…"; "đạn mớết code…") |
+
+- Từ đầu của tệp mới khi trang bị dừng 300 ms trong mỗi giây: "chieeuf nayf hocj baif " đúng 7/7 (24/12/2026, cùng máy, bản Grok Build và nhịp).
+- Ô chat có sẵn "-" hay "/", gõ trong tệp, ⌘L rồi "ddi choiw " khi trang không dừng (24/12/2026, như trên): ra "đi chơi d", mất ký tự có sẵn, khi hai phím "d" cách nhau 29 và 39 ms; đúng khi cách nhau 54 ms (mỗi khoảng cách một lượt).
 
 #### Các ca hiếm ở ô chỉ giữ từ trước con trỏ
 

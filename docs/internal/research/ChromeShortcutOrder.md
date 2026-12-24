@@ -64,5 +64,4 @@ Bản sao không tới `UnseenShortcut`. Lần hỏi thừa khi nhả ⌘ ở Ch
 
 - Bản sao của sự kiện từ bàn phím thật có giữ bit trái phải của cờ không (trường `flags`). Phím gửi giả của lượt gõ thử không có bit đó, nên lượt đo không trả lời được.
 - Câu trả lời của Chrome ngay lúc bản sao ⌘ nhả sau ⌘A tới đã có vùng chọn mới chưa, để biết lần đọc của D20 có dùng được cho chữ đang giữ không.
-- Cách giữ chữ ở ô chỉ giữ từ trước con trỏ của Grok Build: Grok Build gửi bản sao như Chrome (đo 20/12/2026), nhưng ô đó chưa có ca phím tắt nào.
 - Bàn phím U.S. ở ca ⌘A khi trang bận, để biết chữ gõ thẳng có mất phần đầu như mục 1.2 suy ra không.
