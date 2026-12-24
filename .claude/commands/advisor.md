@@ -103,6 +103,6 @@ Before handing over, check the prompt:
 
 1. Write the prompt to `build/prompts/<YYYY-MM-DD>-<short-name>.md`. The `build/` directory is not in git.
 2. In chat, show the prompt in full, then summarize in at most five points what the prompt adds compared with the original request. A contradiction with the decision record comes first.
-3. Questions in the prompt (if any) are only items from the list in root `CLAUDE.md`, section "Việc của agent và việc của người bảo trì", each with a proposal; ask them now. Work belonging to a completely different line than this session gets a proposal for a new session ("Mỗi mạch việc một phiên" (One session per line of work) of the root `CLAUDE.md`).
+3. Questions in the prompt (if any) are only items from the list in root `CLAUDE.md`, section "Việc của agent và việc của người bảo trì", each with a proposal; ask them now. Work belonging to a completely different line than this session gets a proposal for a new session.
 
 This command only writes the prompt: the maintainer runs it by asking for it, so do not end with a menu of how to run it.

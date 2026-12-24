@@ -61,7 +61,7 @@ brew install --cask codefastlabs/tap/dau
 
 Từ `v0.1.0-beta.4`, Dấu ký bằng Developer ID và đã qua kiểm tra của Apple (notarize), nên macOS mở Dấu ngay sau khi tải về. Các bản beta trước đó chưa notarize, nên lần mở đầu cần cho phép trong Cài đặt hệ thống.
 
-Dấu nhắm tới macOS 14 trở lên, nhưng tới nay mới chạy thử trên macOS 27.2 với máy Apple silicon và macOS 15.8.1 với máy Intel. Bản beta chỉ hứa những điều đã kiểm chứng.[^8] Các mốc phát triển ghi ở [`docs/internal/Roadmap.md`](docs/internal/Roadmap.md). Các ứng dụng đã thử và các giới hạn còn lại ghi ở [`docs/internal/Compatibility.md`](docs/internal/Compatibility.md).
+Dấu nhắm tới macOS 14 trở lên, nhưng tới nay mới chạy thử trên macOS 27 với máy Apple silicon và macOS 15 với máy Intel. Bản beta chỉ hứa những điều đã kiểm chứng.[^8] Các mốc phát triển ghi ở [`docs/internal/Roadmap.md`](docs/internal/Roadmap.md). Các ứng dụng đã thử và các giới hạn còn lại ghi ở [`docs/internal/Compatibility.md`](docs/internal/Compatibility.md).
 
 ## Dành cho nhà phát triển
 

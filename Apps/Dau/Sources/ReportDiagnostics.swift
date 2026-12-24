@@ -10,8 +10,8 @@ struct ReportDiagnostics: Equatable, Sendable {
     static let window: TimeInterval = 7 * 24 * 60 * 60
     /// The newest merged log lines the issue carries, so its URL stays short.
     static let sentLineLimit = 20
-    /// How long the window waits for the log, chosen from the read times measured on a real
-    /// Mac (docs/internal/UI.md "Báo ứng dụng gõ lỗi").
+    /// How long the window waits for the log: well past the slowest read measured
+    /// (docs/internal/research/ProblemReporting.md section 1).
     static let readTimeout = Duration.seconds(15)
 
     /// What reading the log gave.

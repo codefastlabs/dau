@@ -18,7 +18,7 @@ Trang này xét một câu hỏi về bộ hồi quy gõ trên app thật (`scri
 
 `regression.sh` gọi `run.sh` một lần cho mỗi app, ca và lượt (hàm `run_cell`). Mỗi lần gọi chạy lại toàn bộ các pha dưới đây. Thời gian chờ ghi theo mã hiện tại. "Chờ có hạn" là vòng hỏi lại tới khi đạt, nên thời gian thật thường ngắn hơn hạn.
 
-1. **Khởi động `run.sh`.** zsh nạp các tệp `scripts/lib/*.sh` và `apps/*.sh`. Script kiểm sáu công cụ Swift bằng `dau_swift_tool` (`scripts/lib/swift-tool.sh`), chỉ biên dịch lại khi mã nguồn mới hơn tệp chạy. Script đọc cách gõ của Dấu, hỏi TIS nguồn nào đang bật, lưu clipboard, ghi khoá `DauPerfLog` và gọi một lần `osascript` để kiểm quyền Trợ năng. Pha này không có lệnh chờ cố định. Thời gian của pha này chưa đo.
+1. **Khởi động `run.sh`.** zsh nạp các tệp `scripts/lib/*.sh` và `apps/*.sh`. Script kiểm bảy công cụ Swift bằng `dau_swift_tool` (`scripts/lib/swift-tool.sh`), chỉ biên dịch lại khi mã nguồn mới hơn tệp chạy. Script đọc cách gõ của Dấu, hỏi TIS nguồn nào đang bật, lưu clipboard, ghi khoá `DauPerfLog` và gọi một lần `osascript` để kiểm quyền Trợ năng. Pha này không có lệnh chờ cố định. Thời gian của pha này chưa đo.
 2. **Mở cửa sổ, tab hay tài liệu.** Cách mở tuỳ theo app (mục 1.2).
 3. **Đặt focus.** Ở trình duyệt, `focus_test_field` chờ tiêu đề "[focus]" tới 2 giây, hỏi lại mỗi 0,3 giây. Nếu chưa có thì script bấm chuột rồi chờ thêm tới 5 giây.
 4. **Chọn Dấu** (`select_dau` trong `keys.sh`). Nếu Dấu chưa là nguồn hiện tại, script nhấn phím tắt chuyển nguồn của macOS qua `KeySender` (150 ms giữa các phím) và chờ nguồn đổi, tới 1 giây cho mỗi lần nhấn. Sau đó luôn có 0,3 giây chờ cố định, vì không có gì báo lúc bộ gõ đã kích hoạt xong.

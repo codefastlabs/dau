@@ -36,7 +36,7 @@ Các mốc còn lại làm theo thứ tự M11, M12, M9 rồi M10; số mốc gi
 
 Mục đích của M11 là đóng các lỗi gõ sai đã đo và các việc mở về độ đúng khi gõ còn lại sau M7 và M8. Mốc mở ngày 01/12/2026.
 
-- Trình soạn thảo Grok Build còn ca thế hoà ở đầu văn bản ([`docs/internal/research/MonacoInput.md`](research/MonacoInput.md) mục 6.7).
+- Các lỗi gõ còn mở của mốc nằm ở [`Progress.md`](Progress.md) mục "Việc mở".
 - Số ca khác theo lớp của bộ test ngoài ([`docs/internal/research/external-test-inputs/README.md`](research/external-test-inputs/README.md) mục 1) chỉ có bằng chứng trên máy đã xếp lớp, và máy M1 Pro không còn bằng chứng đó. Dấu cần lấy lại file lớp hoặc xếp lớp lại, rồi đưa vào repo một file lớp không chứa đáp án của nguồn ngoài, để `compare.sh --set` dựng lại được số.
 - M11 xong khi đủ tiêu chí đóng mốc chung ở đầu file này cùng ba điều sau. Mỗi việc trên hoặc đã sửa và đo lại trên app thật, hoặc ghi "chưa rõ" kèm các giả thuyết đã loại, hoặc đã đo ranh giới và rõ cơ chế để xếp mức 3 theo D13 ý "Mức của lỗi gõ". Lỗi mức 3 không chặn mốc. `heavy.sh` đạt D42 trên bản cuối của mốc. Danh sách tương thích, trang web và canvas khớp `docs/internal/Compatibility.md`.
 
@@ -90,6 +90,7 @@ Các việc dưới đây làm sau khi đã phát bản chính thức đầu ti�
 
 - Lỗi gõ mức 3 của D13 (Mức của lỗi gõ) chỉ gặp ở điều kiện dựng ra và không chặn mốc nào. Danh sách, ranh giới đã đo và cơ chế nằm ở [`docs/internal/Compatibility.md`](Compatibility.md) mục 6.11.
 - Cần nghiên cứu cách để Dấu thay tại chỗ đúng trong terminal dựng bằng xterm.js (VS Code, Grok Build, app Claude). Cơ chế của lỗi đã rõ, nhưng chưa có hướng nào vừa sửa được vừa không chạm một quyết định đã chốt ([`TerminalAndUnderline.md`](research/TerminalAndUnderline.md) mục 2.1). Trong lúc chờ, Dấu giữ D43 (Ô bỏ qua vùng thay chữ).
-- Làm phần ghi nhận người ủng hộ theo D39 (Ủng hộ dự án): file danh sách tên trong repo, mục "Người ủng hộ" ở trang Cập nhật & hỗ trợ (`docs/internal/UI.md`) và dòng cảm ơn trong ghi chú phát hành (thêm vào `docs/internal/Releasing.md` khi làm). Phần trên trang web thuộc M8 (`docs/internal/Website.md`, mục Góp sức).
+- Làm phần ghi nhận người ủng hộ theo D39 (Ủng hộ dự án) từ danh sách tên ở `Apps/Dau/Resources/Supporters.json`: mục "Người ủng hộ" ở trang Cập nhật & hỗ trợ (`docs/internal/UI.md`) và dòng cảm ơn trong ghi chú phát hành (thêm vào `docs/internal/Releasing.md` khi làm). Phần trên trang web đã có và ẩn khi danh sách trống ([`Website.md`](Website.md), mục Góp sức).
 - Phần ma trận tương thích còn lại ([`docs/internal/Compatibility.md`](Compatibility.md), mục 7: các app chưa đo, bài click hay bấm mũi tên rồi gõ tiếp và tự sửa chính tả của macOS). Người thử báo lỗi thay vì đo trước.
+- Biểu tượng thanh menu còn là bản tạm (`ModeVietnamese.tiff`). Dấu cần thay bằng ảnh chính thức theo [`Brand.md`](Brand.md), mục "Biểu tượng thanh menu (input mode)".
 - Dấu cần kiểm tra bản mới cả khi Dấu.app không mở (D7, ý "Khi nào kiểm tra"). Hiện app chỉ kiểm tra lúc mở Dấu.

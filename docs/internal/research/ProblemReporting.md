@@ -25,7 +25,7 @@ Mỗi chỗ vấp dưới đây là một điều kiện mà khung báo lỗi c�
 1. Nếu khung đóng ngay khi mở GitHub, bản nháp mất khi GitHub lỗi hay đòi đăng nhập.
 2. GitHub không mở được URL dài. Khi chưa đăng nhập, URL 6.575 ký tự còn mở được, còn URL 7.075 ký tự nhận lỗi 500. Khi đã đăng nhập, URL 7.884 ký tự còn mở được, còn URL 9.084 ký tự nhận lỗi 414.
 3. Một ô chữ thường không ghi được phím thô, vì Dấu đổi phím thành chữ ngay khi gõ vào ô.
-4. Nhật ký đọc xong sau vài giây: chưa có ở giây 2,5, đã có ở giây 7,5. Vì vậy, nếu khung không giữ chỗ cho mục log thì khung đổi chiều cao khi mục đó hiện.
+4. Nhật ký đọc xong sau vài giây: chưa có ở giây 2,5, đã có ở giây 7,5. Trên máy M3 Max (24/12/2026, macOS 27.3, kho nhật ký 1,1 GB), đọc 7 ngày nhật ký của Dấu bằng `OSLogStore` mất 2,5 giây ở lần đầu và 1,4 tới 1,5 giây ở các lần sau. `ReportDiagnostics.readTimeout` lấy khoảng gấp đôi lần đọc chậm nhất đã thấy. Vì vậy, nếu khung không giữ chỗ cho mục log thì khung đổi chiều cao khi mục đó hiện.
 5. Nếu không gộp, các dòng log giống hệt nhau chiếm hết hạn mức 20 dòng. Nhật ký 7 ngày có 33 dòng, trong đó 28 dòng là cùng sự kiện `event=enable-failed kind=invalidSignature`.
 
 ## 2. VS Code: Issue Reporter
