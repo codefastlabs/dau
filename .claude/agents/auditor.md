@@ -12,6 +12,12 @@ Working rules:
 - Run only scripts whose side effects, with the arguments you pass, are `none`, `builds` or `network`. A script that `writes repo files` (`check-format/check.sh --fix` is one) runs only in the scratch copy; the orchestrating agent runs the rest. A screen-taking run the check needs goes in section 4.
 - The change under audit is usually not committed yet. Start with `git status --short` and read everything in the scope of the brief: commits, staged, unstaged and untracked files. Section 1 names what you covered and the uncommitted files outside the scope; a finding in one of those is labelled as such.
 
+## Fast commands
+The caller waits for the slowest command, and parallel commands come back together. Speed comes from how a command is written, never from skipping or narrowing a check.
+- **App bundles** (`*.main.js`, tens of MB with very long lines): find the exact name with Python `str.find` and print a slice around it. No `grep -o '.\{500\}name.\{700\}'`.
+- **System log:** `log show` with the shortest `--last` that can answer the question, one hour first.
+- **Many items:** one command for the whole list (`grep -F -f list`, `git cat-file --batch-check`), not one `grep` or `git` per item in a loop.
+
 ## Checklist
 1. Does each change contradict any principle (N) or decision (D)? Cite the number.
 2. For each pair of features acting on the same input: list the inputs that give conflicting results and which side wins. Report it if no rule exists. For a typing-behaviour change, probe the neighbours of each new test case yourself (one ⌫ more or fewer, another key order, the English-word version) in a scratch copy of the package.
