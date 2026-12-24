@@ -85,15 +85,18 @@ run_grokbuildfile() {
 # the file come first, or Dấu has not met the editor's positions yet. EDITOR_KEYS replaces them: the
 # empty prompt answers with the text left before the caret there (section 3), so ending on a word is
 # another case than ending on a space. Nothing is read or selected before the keys, so the first one
-# meets the prompt as ⌘L left it. Keys that stay in the editor go to this run's own file, and the
-# text read back shows it.
+# meets the prompt as ⌘L left it. --keys with its own {cmd+l} is typed whole from the editor on, so
+# that --busy also holds the page at ⌘L; --expect is then the text of the prompt. Keys that stay in
+# the editor go to this run's own file, and the text read back shows it.
 run_grokbuildeditorchat() {
   local text
   gb_open || { gb_close; return 0; }
   send_keys Cursor dau-selftest '{cmd+1}{wait:200}{cmd+down}' >/dev/null || { gb_close; return 0; }
   select_dau
-  send_keys Cursor dau-selftest "${EDITOR_KEYS:-chieeuf nayf hocj baif }" 80 >/dev/null || { gb_close; return 0; }
-  send_keys Cursor dau-selftest '{wait:500}{cmd+l}{wait:1500}' >/dev/null || { gb_close; return 0; }
+  if [[ "$KEYS" != *'{cmd+l}'* ]]; then
+    send_keys Cursor dau-selftest "${EDITOR_KEYS:-chieeuf nayf hocj baif }" 80 >/dev/null || { gb_close; return 0; }
+    send_keys Cursor dau-selftest '{wait:500}{cmd+l}{wait:1500}' >/dev/null || { gb_close; return 0; }
+  fi
   type_keys Cursor dau-selftest
   shot_window Cursor "$app"
   text="$(copy_all Cursor dau-selftest)"

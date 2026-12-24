@@ -18,7 +18,7 @@ WORK=$(mktemp -d)
 trap 'rm -rf $WORK' EXIT
 source $ROOT/scripts/selftest/typing/apps/grokbuild-boxes.sh
 
-CALLS=$WORK/calls; BOX=""; app=project
+CALLS=$WORK/calls; BOX=""; KEYS=""; app=project
 note() { print -r -- "$*" >> $CALLS; }
 osascript() { :; }
 sleep() { :; }
@@ -55,6 +55,10 @@ ran grokbuildeditorchat ""
 expect_eq "gõ trong tệp, sang ô chat, rồi mới gõ câu đo" \
   "$(grep -v 'cmd+down\|cmd+s' $CALLS | tr '\n' '|')" \
   "select|keys chieeuf nayf hocj baif |keys {wait:500}{cmd+l}{wait:1500}|type|keys {cmd+a}{wait:100}{delete}|"
+KEYS='nayf {cmd+l}ddi'; ran grokbuildeditorchat ""
+expect_eq "phím đo có sẵn ⌘L thì không gửi thêm phím nào trước nó" \
+  "$(grep -v 'cmd+down\|cmd+s' $CALLS | tr '\n' '|')" "select|type|keys {cmd+a}{wait:100}{delete}|"
+KEYS=""
 ran grokbuildeditorchat "$GB_SEED"
 expect_eq "⌘L không rời tệp: không có kết quả" "$OUT|$(grep -c no_result $CALLS)" "|1"
 ran grokbuildagentsfile ""
