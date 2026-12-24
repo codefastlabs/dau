@@ -153,6 +153,7 @@ run_grokbuildterm() {
 # The file opened inside the agents window: a .txt file, since that window shows a Markdown file as a
 # preview, and a click in its text, since the focus stays in the prompt. ⌘P takes the pasted name; Return would go to the prompt,
 # and so to an agent, if ⌘P had not opened, so the file is opened by the command line instead.
+# --keys with its own {cmd+l} goes on in the prompt, which is then read back, as in grokbuildeditorchat.
 run_grokbuildagentsfile() {
   local text agents before xy
   before="$(osascript -e 'tell application "System Events" to count windows of process "Cursor"' 2>/dev/null)"
@@ -183,7 +184,13 @@ run_grokbuildagentsfile() {
   select_dau; type_keys Cursor "$agents"
   shot_window Cursor "$app"
   text="$(copy_all Cursor "$agents")"
-  if [[ "$text" == "$GB_SEED"* ]]; then print -r -- "${text#"$GB_SEED"$'\n'}"
+  if [[ "$KEYS" == *'{cmd+l}'* ]]; then
+    if [[ "$text" == *"Ghi chú"* ]]; then no_result "phím vào tệp đang mở, không vào ô chat"
+    else
+      stopped || send_keys Cursor "$agents" '{cmd+a}{wait:100}{delete}' >/dev/null
+      print -r -- "$text"
+    fi
+  elif [[ "$text" == "$GB_SEED"* ]]; then print -r -- "${text#"$GB_SEED"$'\n'}"
   else stopped || no_result "chữ đọc lại không bắt đầu bằng chữ có sẵn của tệp"; fi
   stopped || send_keys Cursor "$agents" '{cmd+s}' >/dev/null
   gb_close_agents "$agents" "$before"

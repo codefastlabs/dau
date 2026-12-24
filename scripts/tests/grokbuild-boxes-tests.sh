@@ -67,6 +67,14 @@ ran grokbuildeditorchat "$GB_SEED"
 expect_eq "⌘L không rời tệp: không có kết quả" "$OUT|$(grep -c no_result $CALLS)" "|1"
 ran grokbuildagentsfile ""
 expect_eq "cửa sổ Agents không mở tệp: không gõ gì" "$OUT|$(grep -c '^type' $CALLS)|$(grep -c no_result $CALLS)" "|0|1"
+copy_all() { [[ -s $WORK/copied ]] && print -r -- "$BOX" || { print -r -- "$GB_SEED"; print 1 > $WORK/copied; }; }
+KEYS='nayf {cmd+l}ddi'
+rm -f $WORK/copied; ran grokbuildagentsfile "đi "
+expect_eq "cửa sổ Agents: phím có ⌘L thì đọc lại ô chat rồi xoá" "$OUT|$(grep -c 'delete' $CALLS)" "đi |1"
+rm -f $WORK/copied; ran grokbuildagentsfile "$GB_SEED"
+expect_eq "cửa sổ Agents: ⌘L không rời tệp thì không có kết quả" "$OUT|$(grep -c no_result $CALLS)|$(grep -c 'delete' $CALLS)" "|1|0"
+KEYS=""
+copy_all() { print -r -- "$BOX"; }
 expect_eq "không phím nào ngoài terminal là Return" \
   "$(sed '/^run_grokbuildterm/,/^}/d' $ROOT/scripts/selftest/typing/apps/grokbuild-boxes.sh | grep -c '{return}')" 0
 
