@@ -215,8 +215,9 @@ final class InputMethodActions {
 
     @ObservationIgnored private var uninstallTask: Task<UninstallOutcome, Never>?
     /// How often the sheet re-reads the selected input source. The change notification can
-    /// arrive before this process's Text Input Sources state catches up, so only a poll keeps
-    /// the hint right.
+    /// arrive before this process's Text Input Sources state catches up, by a time not measured
+    /// (docs/internal/research/InputMethodInstall.md section 10.10), so only a poll keeps the
+    /// hint right. The interval only sets how late the hint follows.
     var selectionPollInterval: Duration = .milliseconds(500)
 
     /// "Uninstall…": the confirmation alert, then `uninstall`.

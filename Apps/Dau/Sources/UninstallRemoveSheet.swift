@@ -77,13 +77,7 @@ struct UninstallRemoveSheet: View {
             DistributedNotificationCenter.default().publisher(
                 for: Notification.Name(kTISNotifySelectedKeyboardInputSourceChanged as String))
         ) { _ in
-            // The notification can come before this process's state changes
-            // (`InputMethodActions.selectionPollInterval`).
             actions.refreshDauIsSelected()
-            Task {
-                try? await Task.sleep(for: .milliseconds(300))
-                actions.refreshDauIsSelected()
-            }
         }
     }
 }

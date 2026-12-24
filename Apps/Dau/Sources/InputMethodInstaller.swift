@@ -58,7 +58,6 @@ struct InputSourceEntry: Equatable, Sendable {
     let bundleID: String?
     /// An input mode (kTISTypeKeyboardInputMode), as opposed to the parent input method.
     let isMode: Bool
-    let name: String
 }
 
 @MainActor
@@ -77,6 +76,8 @@ protocol TextInputSources: AnyObject {
 @MainActor
 protocol InputMethodProcesses: AnyObject {
     func isRunning(bundleID: String) -> Bool
+    /// True once no process of `bundleID` runs, false when `timeout` passes first.
+    func waitUntilGone(bundleID: String, timeout: Duration) async -> Bool
     /// Darwin notification the input method exits on (`InputMethodLifecycle`).
     func requestQuit(bundleID: String)
     /// Last resort when the request is not heard: ends Dấu's own input method process only.
@@ -113,6 +114,8 @@ protocol SystemSettingsControl: AnyObject {
     var isRunning: Bool { get }
     /// Asks to quit, never forces.
     func terminate()
+    /// True once System Settings has quit, false when `timeout` passes first.
+    func waitUntilGone(timeout: Duration) async -> Bool
 }
 
 /// Counts of one pass over the input source caches, for the log.
@@ -167,18 +170,22 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
     private let pause: @MainActor (Duration) async -> Void
     private let openInputSources: @MainActor () -> Void
 
-    /// How long `enable()` waits for the user to read and click the "Allow" dialog.
+    /// How long `enable()` waits for the user to read and click the "Allow" dialog. Not
+    /// measured; the window still notices an Allow clicked later (`InputSourceStatus`).
     var enableTimeout: Duration = .seconds(60)
-    /// How long System Settings has to quit on request before `enable()` goes on.
+    /// How long System Settings has to quit on request before `enable()` goes on. Not measured;
+    /// `event=enable-settings-quit` logs the real time.
     var settingsQuitTimeout: Duration = .seconds(5)
-    /// How long the input method has to quit on request before it is ended.
+    /// How long the input method has to quit on request before it is ended
+    /// (docs/internal/research/InputMethodInstall.md section 6).
     var quitTimeout: Duration = .seconds(2)
-    // Polls, not `kTISNotifyEnabledKeyboardInputSourcesChanged`: whether it arrives after the
-    // stored list is readable is unknown. The intervals are not measured.
+    /// How long an input method that was ended has to disappear.
+    var forceQuitTimeout: Duration = .seconds(1)
+    // Polls: whether macOS tells a waiting process that the stored list changed is not measured
+    // (docs/internal/research/InputMethodInstall.md section 10.10). An interval only sets how
+    // late the window follows, never the outcome.
     /// How often uninstall looks for the user to have removed Dấu from the input sources.
     var removalPollInterval: Duration = .milliseconds(500)
-    /// Interval of the `isRunning` polls in `quitSystemSettings` and `stopInputMethod`.
-    private let pollInterval: Duration = .milliseconds(100)
     /// Interval of the stored-entry poll in `enable()`.
     private let enablePollInterval: Duration = .milliseconds(250)
 
@@ -437,16 +444,11 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
             return
         }
         settings.terminate()
-        var waited: Duration = .zero
-        while settings.isRunning, waited < settingsQuitTimeout {
-            await pause(pollInterval)
-            waited += pollInterval
-        }
-        if settings.isRunning {
-            installLogger.notice("event=enable-settings-still-running")
-        } else {
-            installLogger.notice("event=enable-settings-quit")
-        }
+        let asked = ContinuousClock.now
+        let quit = await settings.waitUntilGone(timeout: settingsQuitTimeout)
+        installLogger.notice(
+            "event=enable-settings-\(quit ? "quit" : "still-running", privacy: .public) ms=\(asked.elapsedMilliseconds)"
+        )
     }
 
     /// What `stopInputMethod` found and did.
@@ -461,17 +463,15 @@ final class SystemInputMethodInstaller: InputMethodInstaller {
     private func stopInputMethod(_ bundleID: String) async -> InputMethodStop {
         guard processes.isRunning(bundleID: bundleID) else { return .notRunning }
         processes.requestQuit(bundleID: bundleID)
-        var waited: Duration = .zero
-        while waited < quitTimeout {
-            await pause(pollInterval)
-            waited += pollInterval
-            if !processes.isRunning(bundleID: bundleID) { return .stopped }
+        let asked = ContinuousClock.now
+        if await processes.waitUntilGone(bundleID: bundleID, timeout: quitTimeout) {
+            installLogger.notice("event=quit ms=\(asked.elapsedMilliseconds)")
+            return .stopped
         }
         installLogger.notice("event=quit-timeout, ending the input method")
         processes.forceQuit(bundleID: bundleID)
-        for _ in 0..<10 {
-            await pause(pollInterval)
-            if !processes.isRunning(bundleID: bundleID) { return .stopped }
+        if await processes.waitUntilGone(bundleID: bundleID, timeout: forceQuitTimeout) {
+            return .stopped
         }
         installLogger.error("event=still-running")
         return .stillRunning
@@ -1015,16 +1015,10 @@ final class SystemTextInputSources: TextInputSources {
                 Unmanaged<CFString>.fromOpaque($0).takeUnretainedValue() as String
             }
         }
-        let id = string(kTISPropertyInputSourceID) ?? ""
-        // A keyboard layout is named as the menu bar names it (`LayoutNames`); TIS's name
-        // follows this process's language (Vietnamese), not the system's.
-        let name = LayoutNames.system().displayName(
-            sourceID: id, fallback: string(kTISPropertyLocalizedName) ?? "")
         return InputSourceEntry(
-            id: id,
+            id: string(kTISPropertyInputSourceID) ?? "",
             bundleID: string(kTISPropertyBundleID),
-            isMode: string(kTISPropertyInputSourceType) == (kTISTypeKeyboardInputMode as String),
-            name: name)
+            isMode: string(kTISPropertyInputSourceType) == (kTISTypeKeyboardInputMode as String))
     }
 }
 
@@ -1032,10 +1026,10 @@ final class SystemTextInputSources: TextInputSources {
 
 @MainActor
 final class SystemInputMethodProcesses: InputMethodProcesses {
-    func isRunning(bundleID: String) -> Bool {
-        NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).contains {
-            !$0.isTerminated
-        }
+    func isRunning(bundleID: String) -> Bool { RunningApps.contain(bundleID) }
+
+    func waitUntilGone(bundleID: String, timeout: Duration) async -> Bool {
+        await RunningApps.waitUntilGone(bundleID, timeout: timeout)
     }
 
     func requestQuit(bundleID: String) {
@@ -1049,7 +1043,7 @@ final class SystemInputMethodProcesses: InputMethodProcesses {
     }
 
     /// How long `launch(bundleURL:bundleID:)` waits; it keeps `Dau --reconcile-input-method`
-    /// alive until the input method runs.
+    /// alive until the input method runs (docs/internal/research/InputMethodInstall.md section 6).
     static let launchTimeout: Duration = .seconds(3)
 
     static let openTool = URL(fileURLWithPath: "/usr/bin/open")
@@ -1095,11 +1089,53 @@ final class SystemInputMethodProcesses: InputMethodProcesses {
             }
         }
         observation?.invalidate()
-        let waited = requested.duration(to: .now).components
         installLogger.notice(
-            "event=launch-answer result=\(launch.word, privacy: .public) ms=\(waited.seconds * 1000 + waited.attoseconds / 1_000_000_000_000_000)"
+            "event=launch-answer result=\(launch.word, privacy: .public) ms=\(requested.elapsedMilliseconds)"
         )
         return launch
+    }
+}
+
+/// The apps running now. An exit is observed on `NSWorkspace.runningApplications`:
+/// `didTerminateApplicationNotification` is not posted for a background-only app, such as the
+/// input method.
+@MainActor
+enum RunningApps {
+    static func contain(_ bundleID: String) -> Bool {
+        NSRunningApplication.runningApplications(withBundleIdentifier: bundleID).contains {
+            !$0.isTerminated
+        }
+    }
+
+    /// True once no app with `bundleID` runs, false when `timeout` passes first.
+    static func waitUntilGone(_ bundleID: String, timeout: Duration) async -> Bool {
+        guard contain(bundleID) else { return true }
+        let answer = FirstAnswer<Bool>()
+        var observation: NSKeyValueObservation?
+        let gone = await withCheckedContinuation { continuation in
+            answer.wait(with: continuation)
+            observation = NSWorkspace.shared.observe(\.runningApplications) { workspace, _ in
+                if !workspace.runningApplications.contains(where: {
+                    $0.bundleIdentifier == bundleID
+                }) {
+                    answer.give(true)
+                }
+            }
+            Task {
+                try? await Task.sleep(for: timeout)
+                answer.give(false)
+            }
+        }
+        observation?.invalidate()
+        return gone
+    }
+}
+
+extension ContinuousClock.Instant {
+    /// Whole milliseconds since this instant, for the log.
+    fileprivate var elapsedMilliseconds: Int64 {
+        let elapsed = duration(to: .now).components
+        return elapsed.seconds * 1000 + elapsed.attoseconds / 1_000_000_000_000_000
     }
 }
 
@@ -1127,16 +1163,16 @@ private final class FirstAnswer<Value: Sendable>: Sendable {
 final class SystemSettingsProcess: SystemSettingsControl {
     static let bundleID = "com.apple.systempreferences"
 
-    var isRunning: Bool {
-        NSRunningApplication.runningApplications(withBundleIdentifier: Self.bundleID).contains {
-            !$0.isTerminated
-        }
-    }
+    var isRunning: Bool { RunningApps.contain(Self.bundleID) }
 
     func terminate() {
         for app in NSRunningApplication.runningApplications(withBundleIdentifier: Self.bundleID) {
             app.terminate()
         }
+    }
+
+    func waitUntilGone(timeout: Duration) async -> Bool {
+        await RunningApps.waitUntilGone(Self.bundleID, timeout: timeout)
     }
 
     func clearKeyboardCache() -> (removed: Int, failed: Int) {

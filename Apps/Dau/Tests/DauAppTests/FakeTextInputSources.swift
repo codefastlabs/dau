@@ -54,18 +54,17 @@ final class FakeTextInputSources: TextInputSources {
     static func dau(enabled: Bool = false) -> [Source] {
         [
             Source(
-                entry: InputSourceEntry(id: imID, bundleID: imID, isMode: false, name: "Dấu"),
+                entry: InputSourceEntry(id: imID, bundleID: imID, isMode: false),
                 enabled: enabled),
             Source(
-                entry: InputSourceEntry(
-                    id: modeID, bundleID: imID, isMode: true, name: "Dấu – Tiếng Việt"),
+                entry: InputSourceEntry(id: modeID, bundleID: imID, isMode: true),
                 enabled: enabled),
         ]
     }
     static let us = Source(
         entry: InputSourceEntry(
-            id: "com.apple.keylayout.US", bundleID: "com.apple.keylayout",
-            isMode: false, name: "U.S."), enabled: true)
+            id: "com.apple.keylayout.US", bundleID: "com.apple.keylayout", isMode: false),
+        enabled: true)
 
     func register(_ url: URL) -> OSStatus {
         log.append("register")

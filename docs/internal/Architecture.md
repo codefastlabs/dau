@@ -475,7 +475,7 @@ Phần này là trang Cập nhật & hỗ trợ (`UpdatesSupportView`); hành vi
 
 - Tên bàn phím phải hiện đúng như trên thanh menu của macOS ("U.S." trên máy tiếng Anh), không phải tên mà TIS trả cho tiến trình của app. `kTISPropertyLocalizedName` theo ngôn ngữ của tiến trình. Ngôn ngữ này có thể khác ngôn ngữ hệ thống (ngôn ngữ riêng của app hoặc `-AppleLanguages`, D41); khi đó máy tiếng Anh vẫn ra "Mỹ".
 - `LayoutNames` đọc ngôn ngữ ưu tiên thật của hệ thống (`AppleLanguages` ở miền toàn cục) và tra bảng `InfoPlist.loctable` của `AppleKeyboardLayouts.bundle`; khoá của bảng là ID nguồn bỏ tiền tố `com.apple.keylayout.`. `LayoutNames` thử ngôn ngữ cụ thể trước, rồi bỏ dần phần vùng, rồi sang ngôn ngữ ưu tiên kế tiếp. Nếu không khớp thì nó dùng tên TIS.
-- `LayoutNames` dùng ở `englishLayoutName` (dòng phím tắt) và ở `InputSourceEntry.name` của bàn phím (sheet gỡ, alert gỡ xong). `LayoutNames` chỉ đọc (N4). Bảng đọc một lần, còn danh sách ngôn ngữ đọc ở mỗi lần gọi.
+- `LayoutNames` dùng ở `englishLayoutName` (dòng phím tắt). `LayoutNames` chỉ đọc (N4). Bảng đọc một lần, còn danh sách ngôn ngữ đọc ở mỗi lần gọi.
 
 #### Tên giao diện của macOS trong chữ của Dấu
 

@@ -19,6 +19,7 @@ final class FakeSettings: SystemSettingsControl {
         order?.log.append("terminate")
         if honoursTerminate { running = false }
     }
+    func waitUntilGone(timeout: Duration) async -> Bool { !running }
     func clearKeyboardCache() -> (removed: Int, failed: Int) {
         log.append("clearCache")
         order?.log.append("clearCache")

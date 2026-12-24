@@ -14,6 +14,7 @@ final class FakeProcesses: InputMethodProcesses {
     var order: Order?
 
     func isRunning(bundleID: String) -> Bool { running }
+    func waitUntilGone(bundleID: String, timeout: Duration) async -> Bool { !running }
     func requestQuit(bundleID: String) {
         log.append("requestQuit")
         order?.log.append("requestQuit")
