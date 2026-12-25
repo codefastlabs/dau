@@ -355,6 +355,41 @@ struct TypingSessionResetTests {
         #expect(old.text == "viêt" && host.current?.text == "")
     }
 
+    @Test("underline: ⌃ going down commits the word as shown, so the ⌃ shortcut finds none")
+    func controlCommitsMarkedWord() {
+        let host = FakeSessionHost(underline: true)
+        host.type("chaof a")
+        #expect(host.session.controlDown(client: host.current!) == .commit)
+        #expect(host.current?.text == "chào a")
+        #expect(host.current?.marked == "")
+        #expect(!host.session.isComposing)
+        let inserts = host.current?.insertCount
+        host.key(.ignore)
+        #expect(host.current?.insertCount == inserts)
+        host.type("s ")
+        #expect(host.current?.text == "chào as ")
+    }
+
+    @Test("underline: ⌃ going down does not restore the word, as the ⌃ shortcut does not")
+    func controlKeepsMarkedWordAsShown() {
+        let host = FakeSessionHost(underline: true)
+        host.type("Sunrise")
+        let shown = host.current!.marked
+        #expect(shown != "Sunrise")
+        #expect(host.session.controlDown(client: host.current!) == .commit)
+        #expect(host.current?.text == shown)
+    }
+
+    @Test("underline: ⌃ going down outside a word sends nothing")
+    func controlOutsideMarkedWord() {
+        let host = FakeSessionHost(underline: true)
+        #expect(host.session.controlDown(client: host.current!) == nil)
+        host.type("chaof ")
+        let inserts = host.current?.insertCount
+        #expect(host.session.controlDown(client: host.current!) == nil)
+        #expect(host.current?.insertCount == inserts)
+    }
+
     @Test("⌘ went up with no key seen: the word goes on only when the caret is where it was")
     func unseenShortcut() {
         for moved in [false, true] {

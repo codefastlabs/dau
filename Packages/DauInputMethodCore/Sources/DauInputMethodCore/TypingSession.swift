@@ -152,9 +152,12 @@ public final class TypingSession<Host: TypingSessionHost> {
         inPlace.commandDown(engine: &engine, client: client)?.kind
     }
 
-    /// ⌃ went down (`InPlaceComposer.controlDown`); in-place mode only. nil: nothing sent.
+    /// ⌃ went down. In-place mode: `InPlaceComposer.controlDown`. Underline mode: the word is
+    /// committed as shown, as at the ⌃ shortcut itself, because an app can drop a key given back
+    /// to it in the same event as a commit (Terminal and ⌃W; D13). nil: nothing sent.
     public func controlDown(client: Host.Client) -> PerfLog.Kind? {
-        inPlace.controlDown(engine: &engine, client: client)?.kind
+        if underline { return reset(sender: host.sessionSender) ? .commit : nil }
+        return inPlace.controlDown(engine: &engine, client: client)?.kind
     }
 
     /// ⌘ went up with no key seen (`InPlaceComposer.unseenShortcut`); in-place mode only.

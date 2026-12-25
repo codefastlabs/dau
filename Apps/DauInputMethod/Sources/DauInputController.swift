@@ -113,8 +113,8 @@ final class DauInputController: IMKInputController {
         case .keyDown:
             unseenShortcut.noteEvent(modifiers: event.modifierFlags)
         case .flagsChanged:
-            // D11 "Sau phím tắt", in-place mode only: in underline mode the word is marked
-            // text the app holds (D13), with no caret to check. The modifier change always
+            // ⌘ matters in in-place mode only (D11 "Sau phím tắt"): in underline mode the word is
+            // marked text the app holds (D13), with no caret to check. The modifier change always
             // goes to the app. A copy the client sends again is not a key of the typist.
             let change = change ?? .keyboard
             commandDown = change == .keyboard && unseenShortcut.commandGoesDown(event.modifierFlags)
@@ -125,7 +125,9 @@ final class DauInputController: IMKInputController {
                 captureModifiers(event, change: change, unseen: unseen)
             #endif
             if change == .copyAfterShortcut { session.typeHeldKeys(sender: sender) }
-            guard unseen || commandDown || controlDown, !session.underline else { return false }
+            guard controlDown || (!session.underline && (unseen || commandDown)) else {
+                return false
+            }
         case .leftMouseDown, .rightMouseDown, .otherMouseDown:
             unseenShortcut.noteEvent(modifiers: event.modifierFlags)
             let clicked = sender.map { ObjectIdentifier($0 as AnyObject) }
@@ -147,9 +149,12 @@ final class DauInputController: IMKInputController {
 
         let timed = TimedClient(client)
         if event.type == .flagsChanged {
-            // ⌘ or ⌃ alone leaves the word; only a word end the app ran itself is ended (D4).
+            // In in-place mode, ⌘ or ⌃ alone leaves the word; only a word end the app ran itself
+            // is ended (D4).
             let kind =
-                if commandDown {
+                if session.underline {
+                    session.controlDown(client: timed)
+                } else if commandDown {
                     session.commandDown(client: timed)
                 } else if unseen {
                     session.unseenShortcut(time: event.timestamp, client: timed)

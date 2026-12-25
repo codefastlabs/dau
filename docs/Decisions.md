@@ -304,6 +304,7 @@ Dấu không bật `.latencyCritical` hay `beginActivity` theo mặc định. D�
 - Gạch chân chỉ là đường lui cho app mà thay tại chỗ chưa sửa được. Người dùng tự bật theo từng app (D5). **Mặc định mọi app không gạch chân.**
 - Nhãn "Đề xuất" trong danh sách tương thích chỉ gắn cho app mà số đo cho thấy thay tại chỗ còn sai ở tốc độ gõ thật. Sửa được ở app nào thì bỏ nhãn của app đó. Dấu không gắn nhãn theo công nghệ giao diện khi chưa đo. Gửi cả chuỗi một lần (0 ms) không phải tốc độ gõ thật, nên không dùng làm tiêu chí.
 - Ở chế độ gạch chân, ký tự chốt chữ (dấu cách, dấu câu) gửi cùng chữ chốt trong một `insertText`, không đi thẳng, cùng lý do với N3.
+- Ở chế độ gạch chân, ⌃ nhấn xuống là chốt từ đúng như đang hiện, không khôi phục, như tổ hợp có ⌃ (D4). Terminal của macOS làm mất ⌃W và ⌃U khi bộ gõ chốt chữ rồi mới trả phím lại, nên từ phải chốt trước khi phím đó tới. Hệ quả đã chấp nhận: nhấn rồi thả ⌃ giữa từ thì phần gõ tiếp là một từ mới.
 - Ghostty, Warp, Terminal của macOS và Figma là các app có nhãn. Ở Figma, vùng thiết kế là ô gõ chính và thay tại chỗ ở đó sai, nên app mang nhãn dù ô nhập thường của nó gõ đúng.
 - **Mức của lỗi gõ:** lỗi gõ xếp mức theo điều kiện đã đo mà nó xảy ra.
   - Mức 1 là sai ở nhịp người gõ (từ khoảng 50 ms giữa hai phím) khi máy và trang bình thường, hay sai ở bài tải của D42 (Ngưỡng hiệu năng). Lỗi mức 1 chặn phát hành.

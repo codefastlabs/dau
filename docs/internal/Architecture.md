@@ -277,6 +277,7 @@ Mỗi phím có tối đa một lời gọi (N3), như sau:
 - Với ký tự kết thúc từ, bộ gõ gọi một `insertText` gồm từ (đã khôi phục nếu D4 bảo vậy) và ký tự đó, rồi nuốt phím.
 - Với Return, Tab và Enter bàn phím số, bộ gõ gọi một `insertText` của từ rồi để app xử lý phím, nên ứng dụng chat vẫn gửi tin.
 - Với mũi tên, Esc, tổ hợp ⌘/⌃/⌥ và các sự kiện reset (click, `deactivateServer`, `commitComposition`, đổi nguồn hay mode, đổi client, đổi cài đặt), bộ gõ gọi một `insertText` của **đúng chữ đang hiện**, không khôi phục, rồi phím đi tiếp tới app. Chữ chốt vào client đã nhận marked text nếu client đó còn, nếu không thì vào client của sự kiện; nếu không còn client nào thì bộ gõ bỏ trạng thái (D18).
+- ⌃ nhấn xuống cũng chốt từ như vậy (`TypingSession.controlDown`), trước khi phím của tổ hợp tới, vì Terminal của macOS làm mất ⌃W và ⌃U trả lại ngay sau lần chốt (D13).
 - Với ký tự gõ khi không có từ đang gạch chân (dấu câu, dấu cách giữa hai từ, phần còn lại của một chuỗi chữ đã chốt sớm), bộ gõ gọi một `insertText` của ký tự đó tại con trỏ, rồi nuốt phím (N3).
 - Với Backspace, Return, Tab, Enter bàn phím số và các phím reset khi không có từ, bộ gõ không gọi gì và phím đi thẳng.
 
