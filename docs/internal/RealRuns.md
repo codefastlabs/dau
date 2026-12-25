@@ -20,7 +20,7 @@ Trang này là quy trình cho agent và người góp mã khi chạy thật (scr
 1. **Lượt đầu, trước dòng mã đầu tiên.** Lượt này ngắn, chạy trên bản Dấu đang có, gõ đúng ca lỗi và một ca đối chứng. Nó cho biết lỗi có thật, app trả lời gì và người gõ gặp lỗi ở nhịp nào. Agent xin máy ngay khi đã có kịch bản gõ, không viết bản sửa trong lúc chờ. Lỗi chỉ hiện khi trang bị dừng nhân tạo hay phím bị dồn thì xếp mức theo D13 (Gạch chân là đường lui cuối cùng) ý "Mức của lỗi gõ" trước, rồi mới quyết định có sửa hay không.
 2. **Lượt sau, khi bản sửa đã qua mọi bước kiểm offline.** Lượt này gộp mọi ô cần đo và chạy trên nhánh thử.
 
-Test đơn vị tái hiện được lỗi từ trạng thái của chính Dấu thì thay cho lượt đầu. Mô phỏng câu trả lời của app thì không.
+Test đơn vị tái hiện được lỗi từ trạng thái của chính Dấu thì thay cho lượt đầu. Mô phỏng câu trả lời của app thì không: lỗi chỉ thấy trên ô giả là **nghi ngờ** (mục "Tính offline trước").
 
 ## Trước lần chạy
 
@@ -43,10 +43,17 @@ Kể cả khi dừng giữa chừng: thoát app bình thường (không Force Qu
 
 Khi tầng test là gõ thật, bản sửa commit trên nhánh thử (`git switch -c try/<tên>`), cài bằng `scripts/dev/install-app.sh --ref try/<tên>` và gõ thật. Đạt thì đưa `main` tới commit đó bằng fast-forward; sai thì sửa tiếp trên nhánh thử, `main` không nhận bản hỏng rồi revert.
 
+Commit `fix` chạm mã nguồn của bộ gõ (`Apps/DauInputMethod/Sources`, `Packages/DauInputMethodCore/Sources`) chỉ vào `main` khi có dòng `Typed:` trong thân commit. `scripts/check-typed-fix/check.sh` kiểm điều đó ở hai hook: `commit-msg` khi commit thẳng lên `main`, `pre-push` khi đẩy lên `main`. Có ba cách viết:
+
+- `Typed: Zed 1.33.0, 3 of 3 right`: app, phiên bản và số lượt đúng trên tổng số lượt, trong chính commit sửa.
+- `Typed: 15ef1f00 Grok Build 3.35.11, 9 of 9 right`: cùng nội dung, trong một commit sau đó, thường là commit ghi số đo. Cách này dùng khi mã của commit sửa đã nằm trong danh mục đột biến.
+- `Typed: not needed, <lý do>`: kết quả của bản sửa không phụ thuộc cách app trả lời, như lỗi mà test đơn vị tái hiện được từ trạng thái của chính Dấu.
+
 ## Tính offline trước
 
 - Câu hỏi trả lời được bằng test đơn vị hay số đã có thì không chạy app thật. Kiểm một bản sửa từ rẻ tới đắt: kiểm tĩnh, test đơn vị, rồi một lần chạy thật gộp mọi ô cần đo.
-- Test đơn vị kiểm logic của Dấu từ trạng thái của Dấu; đồ giả chỉ ghi lời gọi và trả lời ngay. Không dựng mô hình bên trong của app (bộ đệm trình duyệt, độ trễ của trang): mô hình lệch khi app đổi bản mà không test nào báo. Hành vi của app đọc từ mã nguồn và tài liệu của app, rồi đo trên app thật.
+- Test đơn vị kiểm logic của Dấu từ trạng thái của Dấu. Ô giả chỉ làm một trong hai việc: trả lời ngay theo chữ đang có, hoặc phát lại câu trả lời đã ghi trong log của app thật, kèm chỗ dẫn tới lượt đo đó. Không dựng mô hình bên trong của app (bộ đệm trình duyệt, hàng phím, độ trễ của trang), kể cả trong bản thử tạm ở thư mục nháp: mô hình lệch khi app đổi bản mà không test nào báo. Hành vi của app đọc từ mã nguồn và tài liệu của app, rồi đo trên app thật.
+- Kết quả trên ô giả nói về logic của Dấu, không nói về app. Lỗi phụ thuộc cách app trả lời mà chỉ thấy trên ô giả là **nghi ngờ**: ca đó vào lượt gõ thật kế tiếp, gõ đúng thì bỏ. Nghi ngờ không phải lý do để viết mã, không vào tài liệu và không làm bằng chứng trong commit. Lỗi của chính Dấu (sập, mất chữ hay sai chữ khi ô trả lời ngay và đúng) thì sửa ngay, không cần chờ gõ thật.
 - Lỗi chỉ lộ ra khi chạy thật mà test đơn vị bắt được thì thêm test đó trong lượt sửa.
 - Khẳng định về hiệu năng phải có số đo (os_signpost, Instruments, test hiệu năng).
 

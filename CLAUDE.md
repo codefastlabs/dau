@@ -73,7 +73,7 @@ Khi cần người bảo trì, agent hỏi một lần, nêu đúng việc cần
 ## Commit
 
 - Một việc đã kiểm chứng là một commit; `Progress.md` và tài liệu ghi số đo sửa cùng commit với việc chúng ghi.
-- Thân commit: vì sao đổi, rồi một dòng bằng chứng (lệnh và kết quả). Hook `.githooks/commit-msg` kiểm phần còn lại của dạng.
+- Thân commit: vì sao đổi, rồi một dòng bằng chứng (lệnh và kết quả). Hook `.githooks/commit-msg` kiểm phần còn lại của dạng. Commit `fix` chạm mã bộ gõ cần thêm dòng `Typed:` mới vào được `main` (`docs/internal/RealRuns.md`, ý "Nhánh thử").
 - Sửa commit chưa push thì gộp vào nó (`git commit --fixup` + `git rebase --autosquash`), trừ commit đã ghi ở cột `fix` của `scripts/check-mutants/*.tsv`. Không viết lại `main` đã push.
 - Commit khi subagent đang chạy dùng `git commit --only <paths>`.
 

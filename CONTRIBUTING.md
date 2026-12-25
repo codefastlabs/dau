@@ -14,7 +14,7 @@ Cảm ơn bạn muốn góp sức cho Dấu. Dấu là phần mềm tự do theo
 - `.xcode-version` là bản Xcode mà CI và bản phát hành dùng. Mã phải build được trên bản đó, kể cả khi máy bạn chạy bản mới hơn. Bản ghim chỉ tăng khi image runner của GitHub đã có đúng bản build đó, trong một commit riêng. `scripts/dev/doctor.sh` tra image và báo khi tăng được.
 - Mọi lệnh và script dùng bản Xcode mà `xcode-select` chọn. Nếu `xcode-select -p` trỏ tới Command Line Tools, bạn chọn Xcode một lần bằng `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`.
 - Bạn nên chạy `scripts/dev/doctor.sh` trước tiên. Script liệt kê những gì máy còn thiếu kèm lệnh sửa và không đổi gì trên hệ thống.
-- Bạn bật các hook của repo một lần bằng `git config core.hooksPath .githooks`. Hook `commit-msg` kiểm commit message, còn hook `pre-push` build trang trước mỗi lần đẩy có commit chạm `site/`.
+- Bạn bật các hook của repo một lần bằng `git config core.hooksPath .githooks`. Hook `commit-msg` kiểm commit message. Hook `pre-push` build trang trước mỗi lần đẩy có commit chạm `site/`. Cả hai chặn bản sửa bộ gõ vào `main` khi chưa có kết quả gõ thật ([`RealRuns.md`](docs/internal/RealRuns.md) mục "Nhánh thử").
 
 ## Chạy test
 
@@ -38,7 +38,7 @@ Mỗi lần chạy test trả lời một câu hỏi: thay đổi vừa làm có
 
 | Tầng | Gồm | Thời gian |
 |---|---|---|
-| L0, kiểm tĩnh | hook của commit (`check-comments`, `check-format`, `check-commit-msg`), `zsh -n` cho script đã sửa, `scripts/check-l10n/check.sh` khi đổi chuỗi giao diện; workflow Test chạy lại `check-comments`, `check-format` và `check-l10n` trên cả repo | vài giây |
+| L0, kiểm tĩnh | hook của commit (`check-comments`, `check-format`, `check-commit-msg`, `check-typed-fix`), `zsh -n` cho script đã sửa, `scripts/check-l10n/check.sh` khi đổi chuỗi giao diện; workflow Test chạy lại `check-comments`, `check-format` và `check-l10n` trên cả repo | vài giây |
 | L1, offline | bộ `swift test` của gói đã sửa và của mọi gói phụ thuộc vào nó, test của script đã sửa trong `scripts/tests/` | khoảng 70 giây cho cả bốn gói Swift (đo trên máy M3 Max, build đã có cache) |
 | L1, đột biến | `scripts/check-mutants/check.sh`: mỗi bản đột biến trong danh mục đưa lại một lỗi đã sửa, và test của gói phải bắt được nó. Script chạy bốn bản cùng lúc. Lần chạy đầu của mỗi bản bỏ các test nặng ghi trong `scripts/check-mutants/heavy-tests.txt`; bản mà lần đó không bắt được chạy lại với mọi test rồi mới bị tính là sống sót | khoảng 6 phút cho 177 bản của cả hai gói (đo ngày 24/12/2026 trên máy M3 Max đang chạy cả việc khác) |
 | L2, app thật có chủ đích | các ô của `scripts/selftest/typing/run.sh` mà thay đổi chạm tới, mỗi ô một lượt | vài phút |

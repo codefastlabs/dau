@@ -34,68 +34,6 @@ final class QueuedClient: InPlaceClient {
     private(set) var waitClock: TimeInterval = 0
 }
 
-/// WebKit with a busy page (`docs/internal/research/LateAnswerFixes.md` 5.1): move keys that
-/// went to the app wait in its key queue, which sends the page one key at a time. The first
-/// `selectedRange` after them sees `firstApplied` of them applied (those that reached the page
-/// before it blocked), each later ask one more. An insert at the caret lands after every
-/// queued key, an insert with a range at that range. `stale`: Chrome's cache instead, the
-/// answer and text of before the run until the input method lets the keys go.
-final class KeyQueueClient: InPlaceClient {
-    var text = ""
-    var cursor = 0
-    var firstApplied = 0
-    var stale = false
-    private var queued: [Int] = []
-    private var asked = false
-    private var before: (text: String, cursor: Int)?
-    private(set) var selections = 0
-    private(set) var waitClock: TimeInterval = 0
-
-    func pause(_ seconds: TimeInterval) { waitClock += seconds }
-
-    /// The app gets a move key of `delta` characters (all text here is one unit a character).
-    func move(_ delta: Int) {
-        if queued.isEmpty { before = (text, cursor) }
-        queued.append(delta)
-        asked = false
-    }
-
-    private func apply(_ count: Int) {
-        for _ in 0..<min(count, queued.count) {
-            cursor = max(0, min(text.utf16.count, cursor + queued.removeFirst()))
-        }
-        if queued.isEmpty { before = nil }
-    }
-
-    func selectedRange() -> NSRange {
-        selections += 1
-        if stale, let before { return NSRange(location: before.cursor, length: 0) }
-        if !queued.isEmpty {
-            apply(asked ? 1 : firstApplied)
-            asked = true
-        }
-        return NSRange(location: cursor, length: 0)
-    }
-
-    func text(in range: NSRange) -> String? {
-        let units = Array((stale ? before?.text ?? text : text).utf16)
-        guard range.location >= 0, range.location + range.length <= units.count else { return nil }
-        return String(
-            decoding: units[range.location..<(range.location + range.length)], as: UTF16.self)
-    }
-
-    func insertText(_ string: String, replacementRange: NSRange) {
-        apply(queued.count)
-        let range =
-            replacementRange.location == NSNotFound
-            ? NSRange(location: cursor, length: 0) : replacementRange
-        let ns = NSMutableString(string: text)
-        ns.replaceCharacters(in: range, with: string)
-        text = ns as String
-        cursor = range.location + string.utf16.count
-    }
-}
-
 /// N3 "Ngoại lệ sau phím di chuyển chưa áp": Safari holds ⇧⌥← in WebKit's key queue while
 /// the input method's calls reach the page at once (`docs/internal/research/LateAnswerFixes.md`
 /// 5.1). Answers below are those logged in Safari on a busy page
@@ -264,63 +202,53 @@ struct MoveKeyTests {
         #expect(s.last.backspaceWait == nil)
     }
 
-    /// "Tooi yeeu Ha Nooij←←←←f" (regression case `arrow-edit`) on `client`, keys 80 ms apart.
-    static func arrowEdit(
-        _ client: KeyQueueClient, arrows: [KeyRoute] = Array(repeating: .step(-1), count: 4),
-        then keys: String = "f"
-    ) -> InPlaceComposer.Outcome {
-        var engine = VietEngine(options: DauSettings.defaults.engineOptions)
-        var composer = InPlaceComposer()
-        var now: TimeInterval = 0
-        var last = InPlaceComposer.Outcome()
-        func key(_ route: KeyRoute) {
-            now += 0.08
-            last = composer.handle(route, time: now, engine: &engine, client: client)
-            if case .character(let c) = route, !last.consumed {
-                client.insertText(
-                    String(Character(c)), replacementRange: NSRange(location: NSNotFound, length: 0)
-                )
-            }
+    /// "Tooi yeeu Ha Nooij←←←←f" (regression case `arrow-edit`), keys 80 ms apart; `f` gets
+    /// `carets` as the first answers.
+    static func arrowEdit(answeredFirst carets: [Int]) -> InPlaceSession {
+        var s = InPlaceSession()
+        s.interval = 0.08
+        s.type("Tooi yeeu Ha Nooij")
+        for _ in 0..<4 {
+            s.key(.step(-1))
+            s.doc.cursor -= 1
         }
-        for c in "Tooi yeeu Ha Nooij".unicodeScalars { key(.character(c)) }
-        for arrow in arrows {
-            key(arrow)
-            if case .step(let delta) = arrow { client.move(delta) } else { client.move(0) }
-        }
-        for c in keys.unicodeScalars { key(.character(c)) }
-        return last
+        s.doc.loggedSelections = carets.map { NSRange(location: $0, length: 0) }
+        s.type("f")
+        return s
     }
 
+    /// Safari, busy page (`docs/internal/Compatibility.md` 5.1, case `arrow-edit`): the first
+    /// answer was 13 or 12, then the page took the rest of the run one key at a time.
     @Test(
-        "Ha Nooij ←←←← f on a busy WebKit page: the f waits for the whole run, whatever part of it the first answer shows",
-        arguments: 0...4)
-    func arrowRunInKeyQueue(firstApplied: Int) {
-        let client = KeyQueueClient()
-        client.firstApplied = firstApplied
-        let outcome = Self.arrowEdit(client)
-        #expect(client.text == "Tôi yêu Hà Nội")
-        if firstApplied < 4 {
-            #expect(outcome.backspaceWait?.applied == true)
-            #expect(outcome.backspaceWait?.asks == 4 - firstApplied)
-        } else {
-            #expect(outcome.backspaceWait == nil)
-        }
+        "Ha Nooij ←←←← f with the first answers inside the run: the f waits for the whole run",
+        arguments: [[13, 12, 11], [12, 11]])
+    func arrowRunHeld(carets: [Int]) {
+        let s = Self.arrowEdit(answeredFirst: carets)
+        #expect(s.doc.text == "Tôi yêu Hà Nội")
+        #expect(s.waits.last??.applied == true)
+        #expect(s.waits.last??.asks == carets.count)
     }
 
+    @Test("Ha Nooij ←←←← f with the caret at the end of the run: no wait")
+    func arrowRunApplied() {
+        let s = Self.arrowEdit(answeredFirst: [])
+        #expect(s.doc.text == "Tôi yêu Hà Nội")
+        #expect(s.waits.last == .some(nil))
+    }
+
+    /// Chrome's answers, as in `InPlaceComposerTests.backspaceNeverShown`.
     @Test(
-        "an answer that never moves while the input method waits (Chrome's cache): one wait within the limit, then the answer stands as without waiting"
+        "an answer from before the run that never moves: one wait within the limit, then the answer stands as without waiting"
     )
-    func arrowRunStaleCache() {
-        let client = KeyQueueClient()
-        client.stale = true
-        let outcome = Self.arrowEdit(client)
-        let wait = outcome.backspaceWait
+    func arrowRunNeverShown() {
+        let s = Self.arrowEdit(answeredFirst: Array(repeating: 14, count: 100))
+        let wait = s.waits.last ?? nil
         #expect(wait?.applied == false)
         #expect(
             (wait?.waited ?? 1) < InPlaceComposer.backspaceWaitLimit
                 + InPlaceComposer.backspaceWaitStep)
         // The D20 read took the answer before the run, as with no wait.
-        #expect(client.text == "Tôi yêu Ha Nồi")
+        #expect(s.doc.text == "Tôi yêu Ha Nồi")
     }
 
     @Test(

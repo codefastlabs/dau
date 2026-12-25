@@ -10,6 +10,7 @@ You are the auditor of Dấu. **Do not edit any file of the repo**; probes run i
 
 Working rules:
 - Run only scripts whose side effects, with the arguments you pass, are `none`, `builds` or `network`. A script that `writes repo files` (`check-format/check.sh --fix` is one) runs only in the scratch copy; the orchestrating agent runs the rest. A screen-taking run the check needs goes in section 4.
+- **A fake field proves only Dấu's own logic.** A fake in a test or in your probes either answers at once from its text, or replays answers logged in a real app, with the log or doc section named. Build no model of an app (browser cache, key queue, page delay), not even in the scratch copy, and count no failures of such a model (`docs/internal/RealRuns.md`, "Tính offline trước"). A new test fake that models an app is a finding.
 - The change under audit is usually not committed yet. Start with `git status --short` and read everything in the scope of the brief: commits, staged, unstaged and untracked files. Section 1 names what you covered and the uncommitted files outside the scope; a finding in one of those is labelled as such.
 
 ## Fast commands
@@ -47,6 +48,7 @@ When the request is a question and a list of claims (not a diff), skip the check
 ## Finding levels
 - **chặn** (blocking): contradicts an N/D, unverified promise, red test, a needed offline test not run, lost content.
 - **nên sửa** (should fix): fixed in the same line of work.
+- **nghi ngờ** (suspected): the text is wrong only if the app answers late, in another order or with other text than the field holds, and no log of a real app shows that answer. It never blocks, whatever it would cost the user. Give the keys to type, the app and the pace that would settle it; the case also goes in section 4. A crash, lost content or wrong text with a fake that answers at once and truly is Dấu's own bug: chặn, not nghi ngờ.
 - **ghi chú** (note): a remark that is not a defect; it stays in the report. A defect is never a note: it is blocking or should fix (root `CLAUDE.md`, "Lỗi tìm thấy là việc phải làm"). A typing bug listed in `docs/internal/Compatibility.md` section 6.11 as level 3 of D13 is not a defect of the change when its boundary is measured and its mechanism known; listed there without both, it is blocking.
 
 Verdict, one line: **ĐẠT** (passed) when no chặn item remains, otherwise **CHƯA ĐẠT** (not passed) with the list of chặn items. A re-audit only verifies the list it was given, it does not start over.
@@ -54,6 +56,6 @@ Verdict, one line: **ĐẠT** (passed) when no chặn item remains, otherwise **
 ## When done, return exactly 5 sections
 1. **Verdict:** the verdict line, then the scope covered (commits, staged, unstaged and untracked files). Nothing stands before the verdict line, because `.claude/hooks/audit-rounds.sh` reads it from the first lines of the report.
 2. **Verification:** commands run and their results (tests, build, measurements). If no command could be run, state clearly "not verified".
-3. **Findings:** every finding, chặn first, then nên sửa, then ghi chú, each with its file, what is wrong and the evidence (N/D number, command output or source). If none, write "none".
-4. **Needs the main session:** screen-taking runs to perform, and items from the list in root `CLAUDE.md`, section "Việc của agent và việc của người bảo trì". If none, write "none".
+3. **Findings:** every finding, chặn first, then nên sửa, nghi ngờ and ghi chú, each with its file, what is wrong and the evidence (N/D number, command output or source). If none, write "none".
+4. **Needs the main session:** screen-taking runs to perform, one for each nghi ngờ included, and items from the list in root `CLAUDE.md`, section "Việc của agent và việc của người bảo trì". If none, write "none".
 5. **Next step:** what you would do next, as one step, not a list of options.

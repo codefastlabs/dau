@@ -493,45 +493,47 @@ struct InPlaceComposerTests {
         #expect(s.doc.text == "ho")
     }
 
+    /// Safari, busy page (`docs/internal/research/LateAnswerFixes.md` 5.4): the answers are
+    /// the caret from before the ⌫, then the one after it.
     @Test(
-        "stale snapshot right after a ⌫ the app deleted: the next key waits until the app has it (N3), same text as on time"
+        "the answers right after a ⌫ still lack it: the next key asks until one has it (N3), same text as on time"
     )
-    func backspaceStale() {
+    func backspaceNotAppliedYet() {
         var s = Self.backspaceSession()
         s.type("vieetj")
         #expect(s.doc.text == "việt")
-        // The app answers from a snapshot 25 ms old; ⌫ and the next key come 10 ms apart.
-        s.doc.lag = 0.025
         s.interval = 0.01
-        s.type("⌫s")
-        // "s" sees the cursor before the deletion: it asks again until the answer has it
-        // (15 ms more of the snapshot), then replaces as on time.
+        s.type("⌫")
+        s.doc.loggedSelections = [NSRange(location: 4, length: 0), NSRange(location: 4, length: 0)]
+        s.type("s")
         #expect(s.kinds.suffix(2) == [.pass, .replace])
         #expect(s.waits.last??.applied == true)
-        #expect(s.waits.last??.asks == 8)
+        #expect(s.waits.last??.asks == 2)
         #expect(s.doc.text == "viế")
         #expect(s.overCalls == 0)
     }
 
-    /// N3 "Ngoại lệ sau ⌫ chưa áp", the limit runs out: the key goes on as it did without
-    /// the wait. Here the text read with the deletion is the engine's word, so the app is
-    /// only late (keys in a burst): the key replaces at the followed position.
+    /// N3 "Ngoại lệ sau ⌫ chưa áp", the limit runs out: the key goes on as without the wait.
+    /// Chrome (`docs/internal/research/LateAnswerFixes.md` 5.4): its answer does not move while
+    /// the input method waits. The text read with the deletion is the engine's word, so the app
+    /// is only late: the key replaces at the followed position.
     @Test(
-        "stale snapshot right after a ⌫, older than the wait limit: as without the wait (late answer)"
+        "the answer after a ⌫ never has it: the wait ends at its limit, then as without it (late answer)"
     )
-    func backspaceStaleTimeout() {
-        var s = Self.backspaceSession()
+    func backspaceNeverShown() {
+        var s = LateSession()
         s.type("vieetj")
-        s.doc.lag = 1.0
         s.interval = 0.01
-        s.type("⌫s")
+        s.type("⌫")
+        s.type("s", answeredFrom: "việt")
         #expect(s.kinds.suffix(2) == [.pass, .late])
-        #expect(s.waits.last??.applied == false)
-        #expect((s.waits.last??.waited ?? 0) >= InPlaceComposer.backspaceWaitLimit)
+        let wait = s.last.backspaceWait
+        #expect(wait?.applied == false)
+        #expect((wait?.waited ?? 0) >= InPlaceComposer.backspaceWaitLimit)
         #expect(
-            (s.waits.last??.waited ?? 1) < InPlaceComposer.backspaceWaitLimit + InPlaceComposer
+            (wait?.waited ?? 1) < InPlaceComposer.backspaceWaitLimit + InPlaceComposer
                 .backspaceWaitStep * 1.5)
-        #expect(s.doc.text == "viế")
+        #expect(s.appText == "viế")
         #expect(s.overCalls == 0)
     }
 
@@ -563,42 +565,26 @@ struct InPlaceComposerTests {
         }
     }
 
-    // MARK: Asynchronous apps: stale snapshot
+    // MARK: Text that does not match the caret
 
-    @Test("stale snapshot (keys faster than the app): D20 reads, no damage")
-    func staleFast() {
+    /// Safari gives old text with a caret that is up to date (`docs/internal/Compatibility.md`
+    /// 6.2): the caret is after "tôi", the text is still "to".
+    @Test("old text with a caret that is up to date: D20 leaves the word as it is")
+    func oldTextAtCurrentCaret() {
         var s = InPlaceSession()
-        s.doc.lag = 0.05
-        s.interval = 0.01
-        s.type("hoc ⌫j")
-        // Keys 10 ms apart: D20 does not wait (D20, "Phạm vi"); the answer goes through
-        // the late-answer proof.
-        #expect(s.doc.text == "học")
-        #expect(s.reads <= 1)
-        #expect(s.overCalls == 0)
-    }
-
-    @Test("stale text with a fresh selection (Safari): no damage when keys are fast")
-    func staleTextFast() {
-        // "tôi" was produced by a replacement just before: the text read is still "to"
-        // while the cursor is already after "tôi". D20 reads, cannot trust that text and
-        // leaves the word as it is.
-        var s = InPlaceSession()
-        s.doc.lag = 0.05
-        s.doc.staleText = true
         s.interval = 0.02
-        s.type("tooi ⌫s")
+        s.type("tooi ⌫")
+        s.doc.oddText = "to"
+        s.type("s")
         #expect(s.doc.text == "tôis")
         #expect(s.reads == 1)
         #expect(s.overCalls == 0)
     }
 
-    @Test("same keys once the app has settled: D20 applies")
-    func settled() {
+    @Test("same keys with the text of that caret: D20 applies")
+    func currentTextAtCurrentCaret() {
         var s = InPlaceSession()
-        s.doc.lag = 0.05
-        s.doc.staleText = true
-        s.interval = 0.1
+        s.interval = 0.02
         s.type("tooi ⌫s")
         #expect(s.doc.text == "tối")
         #expect(s.reads == 1)

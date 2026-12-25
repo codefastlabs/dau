@@ -5,10 +5,8 @@ import Foundation
 /// A text document seen through `IMKTextInput` with document access (TSMDocumentAccess),
 /// cursor at the end unless moved. Records every call so the tests can check N3.
 ///
-/// `lag` models an app that applies keys asynchronously (WebKit, Chromium, terminals):
-/// for `lag` seconds after any edit, `selectedRange` and `text(in:)` still answer from
-/// the document as it was before that edit. `staleText` makes only the text lag (the
-/// selection is fresh), the case seen in Safari.
+/// It answers at once from its text. What a real app was logged to answer instead is replayed
+/// with `loggedSelections` and `oddText`; the test names the run it comes from.
 final class FakeDocument: InPlaceClient {
     enum Call: Equatable {
         case selectedRange
@@ -23,16 +21,14 @@ final class FakeDocument: InPlaceClient {
     var noText = false
     /// Answer `selectedRange` with NSNotFound (no document access at all).
     var noAccess = false
-    /// Answer `text(in:)` with this instead (odd client, D18).
+    /// Answer `text(in:)` with this instead (odd client, D18; text an app was logged to give).
     var oddText: String?
     /// Length of the selection ending at the cursor that `selectedRange` reports; text
     /// inserted at the caret replaces it.
     var selectionLength = 0
 
-    var lag: TimeInterval = 0
-    var staleText = false
-    private var lastEdit: TimeInterval = -.infinity
-    private var previous: (text: String, cursor: Int, selectionLength: Int) = ("", 0, 0)
+    /// The next answers of `selectedRange`, one per ask, before it answers from the text again.
+    var loggedSelections: [NSRange] = []
     /// Current time of the scripted session.
     var now: TimeInterval = 0
 
@@ -41,33 +37,22 @@ final class FakeDocument: InPlaceClient {
         cursor = text.utf16.count
     }
 
-    private var stale: Bool { now - lastEdit < lag }
-
     /// The input method waits (N3 "Ngoại lệ sau ⌫ chưa áp"): the session clock moves on.
     func pause(_ seconds: TimeInterval) { now += seconds }
     var waitClock: TimeInterval { now }
 
-    private func edit(_ body: () -> Void) {
-        if !stale { previous = (text, cursor, selectionLength) }
-        body()
-        lastEdit = now
-    }
-
     func selectedRange() -> NSRange {
         calls.append(.selectedRange)
         if noAccess { return NSRange(location: NSNotFound, length: NSNotFound) }
-        let (end, length) =
-            stale && !staleText
-            ? (previous.cursor, previous.selectionLength) : (cursor, selectionLength)
-        return NSRange(location: end - length, length: length)
+        if !loggedSelections.isEmpty { return loggedSelections.removeFirst() }
+        return NSRange(location: cursor - selectionLength, length: selectionLength)
     }
 
     func text(in range: NSRange) -> String? {
         calls.append(.read(range))
         if noText { return nil }
         if let oddText { return oddText }
-        let source = stale ? previous.text : text
-        let utf16 = Array(source.utf16)
+        let utf16 = Array(text.utf16)
         guard range.location >= 0, range.location + range.length <= utf16.count else { return nil }
         return String(
             decoding: utf16[range.location..<(range.location + range.length)], as: UTF16.self)
@@ -82,13 +67,11 @@ final class FakeDocument: InPlaceClient {
             range = replacementRange
             calls.append(.insert(string, replacementRange))
         }
-        edit {
-            let ns = NSMutableString(string: text)
-            ns.replaceCharacters(in: range, with: string)
-            text = ns as String
-            cursor = range.location + string.utf16.count
-            selectionLength = 0
-        }
+        let ns = NSMutableString(string: text)
+        ns.replaceCharacters(in: range, with: string)
+        text = ns as String
+        cursor = range.location + string.utf16.count
+        selectionLength = 0
     }
 
     /// macOS autocorrect (D4 "Giới hạn đã biết", D20 "Từ hệ thống vừa sửa"): right after a
@@ -101,10 +84,8 @@ final class FakeDocument: InPlaceClient {
         guard let ending = head.popLast() else { return }
         while let last = head.last, CharacterSet.alphanumerics.contains(last) { head.removeLast() }
         let corrected = String(head) + word + String(Character(ending))
-        edit {
-            text = corrected + after
-            cursor = corrected.utf16.count
-        }
+        text = corrected + after
+        cursor = corrected.utf16.count
     }
 
     /// What the app types for an end-word key (Return; "\t" for Tab).
@@ -120,12 +101,10 @@ final class FakeDocument: InPlaceClient {
             calls.removeLast()
         case .backspace:
             guard cursor > 0 else { return }
-            edit {
-                let ns = NSMutableString(string: text)
-                ns.deleteCharacters(in: NSRange(location: cursor - 1, length: 1))
-                text = ns as String
-                cursor -= 1
-            }
+            let ns = NSMutableString(string: text)
+            ns.deleteCharacters(in: NSRange(location: cursor - 1, length: 1))
+            text = ns as String
+            cursor -= 1
         case .endWord:
             insertText(
                 endWordText, replacementRange: NSRange(location: NSNotFound, length: NSNotFound))

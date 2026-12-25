@@ -34,12 +34,16 @@ struct OvertypeTests {
         #expect(s.waits.allSatisfy { $0 == nil })
     }
 
-    @Test("an app that still holds the key: the next key waits until it is applied, then goes on")
+    /// The first answer is the one from before the key that went to the app, as logged after a
+    /// ⌫ in Safari, which waits in the same key queue (`docs/internal/research/LateAnswerFixes.md`
+    /// 5.4).
+    @Test("an answer that still shows the selection: the next key asks again, then goes on")
     func nextKeyWaitsForApp() {
         var s = Self.selected("abc", interval: 0.01)
-        s.doc.lag = 0.02
-        s.type("qk")
-        #expect((s.waits.last??.asks ?? 0) > 0)
+        s.type("q")
+        s.doc.loggedSelections = [NSRange(location: 0, length: 3)]
+        s.type("k")
+        #expect(s.waits.last??.asks == 1)
         #expect(s.waits.last??.applied == true)
         #expect(s.doc.text == "qk")
         #expect(s.overCalls == 0)
