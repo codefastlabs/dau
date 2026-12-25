@@ -8,7 +8,7 @@ M7 (Phát hành) và M8 (Website) đóng ngày 01/12/2026; tóm tắt ở [`Road
 
 ## Việc tiếp theo
 
-- M11: bốn lỗi ở nhịp người gõ đã sửa và đo đúng trên app thật: Safari `arrow-edit` khi trang bận, WebStorm khôi phục ở Enter lần đầu, Zed Return và Sublime Tab ([`Compatibility.md`](Compatibility.md) mục 5.1, 5.9, 5.13). Ở Chrome, Dấu giữ chữ sau phím tắt ⌘ tới bản sao ⌘ nhả; lỗi còn lại của Chrome đều là mức 3. Tiếp theo là việc mở 5 (InDesign và Photoshop), vì đó là lỗi người dùng báo; việc mở 1 và 4 là các ca hiếm nên làm sau. Thứ tự các mốc sau M11 nằm ở [`Roadmap.md`](Roadmap.md) mục "Thứ tự các mốc còn lại".
+- M11: bốn lỗi ở nhịp người gõ đã sửa và đo đúng trên app thật: Safari `arrow-edit` khi trang bận, WebStorm khôi phục ở Enter lần đầu, Zed Return và Sublime Tab ([`Compatibility.md`](Compatibility.md) mục 5.1, 5.9, 5.13). Ở Chrome, Dấu giữ chữ sau phím tắt ⌘ tới bản sao ⌘ nhả; lỗi còn lại của Chrome đều là mức 3. Tiếp theo là việc mở 5 (Figma), vì đó là lỗi mức 1 của D13; việc mở 1 và 4 là các ca hiếm nên làm sau. Thứ tự các mốc sau M11 nằm ở [`Roadmap.md`](Roadmap.md) mục "Thứ tự các mốc còn lại".
 - Lỗi gõ xếp mức theo D13 ý "Mức của lỗi gõ": M11 giữ lỗi mức 1 và 2; lỗi mức 3 (Chrome ở 1 và 10 ms, Chrome khi trang treo) nằm ở [`Compatibility.md`](Compatibility.md) mục 6.11. Nhịp 1 và 10 ms là phép thử phím dồn, không phải tốc độ gõ thật (người gõ tiếng Việt đã đo có p10 là 77 ms, mục 4 cùng file), nên lỗi ở đó không là lý do gắn nhãn gạch chân.
 - Trang web (ngoài mốc): trang theo canvas mới đã triển khai, cả `/` và `/en` ([`Website.md`](Website.md)).
 
@@ -20,6 +20,7 @@ API IMK giúp được từng việc: [`IMKCapabilities.md`](research/IMKCapabil
 2. M11: "goossens␣⌫⌫sx⌫␣" ra "gôsens". Sau phím gõ lại chữ vừa xoá (D20), "x" rồi ⌫ đặt mốc khôi phục về chữ đang hiện là "gôsens", theo D4 ý "Mốc khôi phục". Engine gõ thẳng "goossensx⌫␣" cũng ra "gôsens". Sửa lỗi này cần xem lại ý đó của D4 cho ⌫ trên một từ đang gõ lại.
 3. M11: D13 coi gõ sai ở một app là lỗi phải sửa, nhưng D11 (Terminal hiện lại chữ đã xoá) vẫn ghi lỗi đó là hệ quả đã chấp nhận; ca này cần đo cách sửa ở app thật rồi sửa, hoặc ghi số đo cạnh hệ quả đó trong `Decisions.md`.
 4. M11: lúc Dấu giữ chữ sau phím tắt, phím khác ký tự tới khi Dấu đang gọi vào app thì đi trước chữ đang giữ (suy luận từ mã, chưa đo; [`ChromeShortcutOrder.md`](research/ChromeShortcutOrder.md) mục 4). Cần đo để sửa hay xếp mức.
-5. M11: một người dùng macOS 14 báo ngày 22/12/2026 rằng InDesign và Photoshop không gõ được tiếng Việt, còn Sublime Text và Word gõ bình thường. Lỗi chưa tái hiện và chưa rõ cơ chế, vì hai app này chưa có số đo. Cần biết chữ hiện ra là gì, rồi đo thay tại chỗ và gạch chân ở cả hai app để sửa và xếp mức.
+5. M11: ở vùng thiết kế của Figma, thay tại chỗ sai ở nhịp người gõ ("troiwf" ra "troiơiời"), còn gạch chân đúng nên Figma mang nhãn "Đề xuất" ([`Compatibility.md`](Compatibility.md) mục 5.15). `selectedRange` ở đó giống hệt ô gõ đúng. Cần tìm dấu hiệu khác để nhận ra ô này và một cách thay mà Figma áp đúng.
+6. M11: một người dùng macOS 14 báo ngày 22/12/2026 rằng InDesign và Photoshop không gõ được tiếng Việt, còn Sublime Text và Word gõ bình thường. Lỗi chưa tái hiện và chưa rõ cơ chế, vì hai app này chưa có số đo. Việc này chờ người báo cho biết chữ hiện ra là gì, vì máy đo không có hai app đó.
 
 Việc mở của các mốc sau và việc chưa gắn mốc nằm ở [`Roadmap.md`](Roadmap.md). Google Docs thay tại chỗ sai là giới hạn đã biết ([`Compatibility.md`](Compatibility.md) mục 5.10). Lỗi gõ mức 3 của D13 nằm ở [`Compatibility.md`](Compatibility.md) mục 6.11.

@@ -74,7 +74,7 @@ struct CompatibilityListTests {
         #expect(CompatibilityList.decode(data) == list)
     }
 
-    @Test("shipped list suggests only Ghostty, Warp and Terminal (D13, D43)")
+    @Test("shipped list suggests only Ghostty, Warp, Terminal and Figma (D13, D43)")
     func shippedList() throws {
         let data = try Data(contentsOf: Self.shippedURL)
         // Strict decode too, so a typo cannot silently drop an entry.
@@ -84,14 +84,19 @@ struct CompatibilityListTests {
         #expect(list.version >= 1)
         #expect(list.apps.count == rawApps.count)
         let ids = list.suggestedBundleIDs
-        #expect(ids == ["com.mitchellh.ghostty", "dev.warp.Warp-Stable", "com.apple.Terminal"])
+        #expect(
+            Set(ids) == [
+                "com.mitchellh.ghostty", "dev.warp.Warp-Stable", "com.apple.Terminal",
+                "com.figma.Desktop",
+            ])
         #expect(list.suggestion(for: "com.mitchellh.ghostty")?.name == "Ghostty")
         #expect(list.suggestion(for: "dev.warp.Warp-Stable")?.name == "Warp")
         #expect(list.suggestion(for: "com.apple.Terminal")?.name == "Terminal")
+        #expect(list.suggestion(for: "com.figma.Desktop")?.name == "Figma")
         for id in [
             "com.brave.Browser", "company.thebrowser.Browser", "com.vng.zalo",
             "com.hnc.Discord", "com.tinyspeck.slackmacgap", "notion.id", "md.obsidian",
-            "com.figma.Desktop", "com.google.Chrome", "com.microsoft.edgemac",
+            "com.google.Chrome", "com.microsoft.edgemac",
             "org.mozilla.firefox", "com.microsoft.VSCode", "com.todesktop.230313mzl4w4u92",
         ] {
             #expect(list.suggestion(for: id) == nil, "\(id)")

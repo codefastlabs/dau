@@ -41,12 +41,13 @@ Bảng dưới đây tóm tắt kết quả của từng ứng dụng. "Đúng" 
 | Obsidian | đúng | chưa đo | không | 21/12/2026, máy M3 Max, Obsidian 1.15.1 | không có (mục 5.11) |
 | Notion | đúng | chưa đo | không | 21/12/2026, máy M1 Pro, Notion 7.48.0 | không có (mục 5.11) |
 | Warp | sai: chữ ra nguyên chuỗi phím | đúng, nhưng Return ngay sau từ bị nuốt | **có** | 21/12/2026, máy M1 Pro, Warp 0.2026.12.16 | Ô lệnh luôn báo con trỏ ở `{0,0}` (mục 5.14, 6.8) |
+| Figma | sai trên vùng thiết kế; đúng ở ô tên file | đúng trên vùng thiết kế | **có** | 25/12/2026, máy M1 Pro, Figma 126.13.7 | Vùng thiết kế chỉ thêm chữ khi Dấu thay từ hai ký tự (mục 5.15) |
 | Word trên web (Chrome) | đúng | mất ký tự đầu khi tài liệu trống vừa bị chọn hết | không | 26/11/2026, máy M1 Pro, Chrome 157.0.8103.79 | không có (mục 5.10) |
 | Google Docs (Chrome, Safari) | sai | chữ gõ liền đúng, nhưng không thêm dấu cho từ đã chốt | không | 26/11/2026, máy M1 Pro, Chrome 157.0.8103.79, Safari 27.2 | Giới hạn đã biết: trang chỉ đưa bộ gõ một ký tự (mục 5.10) |
 
 - Nhịp là khoảng nghỉ giữa hai phím khi script tự gõ (`--delay` của `scripts/selftest/typing/run.sh`). Khoảng cách thật lúc phím tới bộ gõ có thể khác nhịp này (mục 4.2). Gửi cả chuỗi một lần (0 ms) không là tiêu chí (D13).
 - Arc và các app Electron khác chưa đo, nên chưa có nhãn (D13). Kết quả của Chrome, Edge, VS Code hay Grok Build không suy ra cho chúng, vì kết quả đo ở app này không suy ra cho app kia. Nếu đo mà thấy sai thì gắn nhãn theo D13.
-- 28 trong 46 ứng dụng ở mục 3 có số đo (với JetBrains IDE thì chỉ có WebStorm). Danh sách chưa đo nằm ở mục 7.
+- 29 trong 46 ứng dụng ở mục 3 có số đo (với JetBrains IDE thì chỉ có WebStorm). Danh sách chưa đo nằm ở mục 7.
 
 ## 1. Danh sách tương thích
 
@@ -115,7 +116,7 @@ Cột công nghệ đọc từ bundle (`Contents/Frameworks`, `otool -L`), khôn
 | Apple | Tin nhắn (Messages) | `com.apple.MobileSMS` | Mac Catalyst | chưa đo |
 | Apple | Spotlight | `com.apple.Spotlight` | giao diện hệ thống | chưa đo; ô tìm có gợi ý tự hoàn thành |
 | Apple | Finder (đổi tên tệp) | `com.apple.finder` | AppKit | chưa đo |
-| Khác | Figma | `com.figma.Desktop` | Electron, nội dung vẽ bằng canvas | chưa đo |
+| Khác | Figma | `com.figma.Desktop` | Electron, nội dung vẽ bằng canvas | đã đo, mục 5.15 (lúc đo: 126.13.7) |
 | Khác | Raycast | `com.raycast.macos` | AppKit (suy luận) | chưa đo; ô tìm có gợi ý |
 | Khác | Alfred | `com.runningwithcrayons.Alfred` | AppKit (suy luận) | chưa đo; ô tìm có gợi ý |
 
@@ -607,6 +608,22 @@ Return ngay sau từ gạch chân bị nuốt, như ở Ghostty. Cùng ngày, m�
 | Dấu, gạch chân, dấu cách trước Return (`… out.txt ↩`) | đúng "Việt" 1/1 |
 | Dấu, thay tại chỗ | Return chạy dòng, file ghi "Vieetj" 1/1 (chữ sai như trên) |
 
+### 5.15 Figma
+
+Figma có hai loại ô: lớp chữ trên vùng thiết kế (công cụ Text) và ô nhập thường, như ô tên file. Đo ngày 25/12/2026 trên máy M1 Pro, macOS 27.3.1, Figma 126.13.7, bản Debug `d07947e`, 120 ms giữa hai phím, trong một file nháp trống. Mỗi ca gõ vào một lớp chữ mới. Trừ lượt thay tại chỗ đầu tiên, lớp được tạo bằng bố cục U.S. rồi mới đổi sang bộ gõ cần đo. Chữ đọc lại bằng ⌘A ⌘C, và với câu gõ bằng U.S. thì chữ đọc lại khớp ảnh chụp.
+
+| Ô | "Hoom nay troiwf ddepj quas " | "hoc ⌫j " |
+|---|---|---|
+| Vùng thiết kế, thay tại chỗ | sai 3/3: "Hôm nay troiơiời đepẹp quá" (một lượt ở 80 ± 30 ms) | sai 2/2: "hocọc" |
+| Vùng thiết kế, gạch chân | đúng 3/3 (một lượt ở 80 ± 30 ms) | "hocj" 1/1, vì gạch chân không có D20 (mục 6.8) |
+| Vùng thiết kế, Telex của Apple | đúng 2/2 | chưa đo |
+| Ô tên file, thay tại chỗ | đúng 1/1 | đúng 1/1: "học" |
+
+- Trên vùng thiết kế, lần thay một ký tự ra đúng ("ô", "đ", "á"), còn lần thay hai ký tự chỉ thêm chữ mới mà không xoá chữ cũ ("oi" thành "oiơi").
+- Vị trí con trỏ mà Figma trả lời ở vùng thiết kế giống hệt ở ô tên file, ở cả bảy lần thay của hai chuỗi phím. Vì vậy Dấu không phân biệt được hai loại ô bằng `selectedRange`. Có lẽ ô ẩn nhận phím của Figma đã thay đúng, còn phần vẽ lên vùng thiết kế thì không (suy luận).
+- Khi phím đầu tới ngay sau lúc đổi nguồn đầu vào từ Dấu, Telex của Apple ra "HHoom" ở từ đầu một lần. Lỗi này chưa tái hiện sau 2 lượt có chờ 0,6 giây.
+- Figma mang nhãn "Đề xuất" (D13). Gạch chân áp cho cả app, nên các ô nhập thường cũng mất D20 khi bật; gạch chân ở các ô đó chưa đo.
+
 ## 6. Giới hạn đã biết
 
 ### 6.1 Tự sửa chính tả của macOS đè lên chữ đã giữ
@@ -686,13 +703,14 @@ Mục này là danh sách duy nhất các việc còn mở của trang. Lỗi c�
 
 Lỗi của Dấu trong M11:
 
+- Ở vùng thiết kế của Figma, thay tại chỗ sai ở nhịp người gõ (mục 5.15).
 - Ở Grok Build còn thế hoà ở đầu văn bản, lượt sai khi trang khựng và chữ hay phần đính kèm có sẵn trong ô chat bị ghi đè khi gõ nhanh ngay sau ⌘L (mục 5.4).
 
 Chưa gắn mốc:
 
 - Ở Chrome, lần hỏi khi ⌘ nhả ra (D11, ý "Sau phím tắt") còn chạy sau phím tắt mà bộ gõ đã thấy ở 1/12 ô khi trang rảnh; chữ không sai, nên đây là lời gọi thừa theo N3 chứ không phải lỗi gõ (đầu mục 5, đoạn "Phím tắt ⌘ rồi gõ tiếp").
 - Với Google Docs (Chrome và Safari), cần tìm cách sửa khi bộ gõ chỉ thấy một ký tự trước con trỏ (mục 5.10). Các đường đã xét nằm ở [`WebEditorInput.md`](research/WebEditorInput.md) mục 10. Sửa nhiều bước và gửi thẳng vùng thay rộng hơn đều đã đo và không được (mục 10.6 của file đó).
-- Các ứng dụng chưa đo (mục 3) là Arc, JetBrains IDE trừ WebStorm, iTerm2, Telegram Desktop, Slack, Microsoft Teams, Word, Excel, PowerPoint, Pages, Numbers, Keynote, Google Sheets, Messages, Spotlight, Finder, Figma, Raycast, Alfred và phần còn lại của Mail. Các ứng dụng Electron đáng thử thêm là Claude (`com.anthropic.claudefordesktop`), GitHub Desktop (`com.github.GitHubClient`) và Postman (`com.postmanlabs.mac`). Ngoài ra còn Zoom (`us.zoom.xos`).
+- Các ứng dụng chưa đo (mục 3) là Arc, JetBrains IDE trừ WebStorm, iTerm2, Telegram Desktop, Slack, Microsoft Teams, Word, Excel, PowerPoint, Pages, Numbers, Keynote, Google Sheets, Messages, Spotlight, Finder, Raycast, Alfred và phần còn lại của Mail. Các ứng dụng Electron đáng thử thêm là Claude (`com.anthropic.claudefordesktop`), GitHub Desktop (`com.github.GitHubClient`) và Postman (`com.postmanlabs.mac`). Ngoài ra còn Zoom (`us.zoom.xos`).
 - VS Code khi app bận chưa đo.
 - Cú bấm chuột giữa một từ mới đo ở Zed ngày 23/12/2026 (mục 5.13), chưa đo ở các app khác. Mũi tên rồi thêm dấu (D4 × D20) là ca `arrow-edit` của bộ hồi quy, đã đo ở 9 ô ngày 21/12/2026 và ở Brave, Vivaldi, Zen ngày 15/12/2026 (đầu mục 5, mục 5.1, 5.2).
 - Ở thanh địa chỉ tab mới của Chrome, "vieetj" giữ nguyên một lần khi gõ tay (02/11/2026, phiên bản Chrome không ghi). Lỗi chưa tái hiện ở các lượt thử lại cùng ngày, nhịp 150 tới 15 ms, có và không có ⌘L.

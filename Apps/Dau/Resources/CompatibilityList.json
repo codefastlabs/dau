@@ -1,7 +1,7 @@
 {
-  "version": 16,
-  "updated": "2026-12-24",
-  "about": "Dấu labels “Đề xuất” for underlining (D13) only on an app where in-place replacement measured wrong and underline right: Ghostty, Warp, Terminal. Every app types without underline until the user turns it on. Apps where a terminal is one field among many (VS Code, Grok Build, Claude, WebStorm) are not labeled for their terminal (D43). Bundle IDs from docs/internal/Compatibility.md section 3. The website (site/) reads measured, inPlaceCorrect and measuredMacOS for its app count and its list of apps verified to type correctly; webApps are measured web pages, which have no bundle ID. The app ignores these keys.",
+  "version": 17,
+  "updated": "2026-12-25",
+  "about": "Dấu labels “Đề xuất” for underlining (D13) only on an app where in-place replacement measured wrong and underline right: Ghostty, Warp, Terminal, Figma. Every app types without underline until the user turns it on. Apps where a terminal is one field among many (VS Code, Grok Build, Claude, WebStorm) are not labeled for their terminal (D43). Bundle IDs from docs/internal/Compatibility.md section 3. The website (site/) reads measured, inPlaceCorrect and measuredMacOS for its app count and its list of apps verified to type correctly; webApps are measured web pages, which have no bundle ID. The app ignores these keys.",
   "apps": [
     {
       "name": "Visual Studio Code",
@@ -169,9 +169,11 @@
       "bundleIDs": [
         "com.figma.Desktop"
       ],
-      "suggestUnderline": false,
-      "measured": false,
-      "note": "Electron, content drawn on a canvas. Not measured."
+      "suggestUnderline": true,
+      "measured": true,
+      "inPlaceCorrect": false,
+      "measuredMacOS": "27",
+      "note": "Electron, content drawn on a canvas. In a text layer on the canvas, in-place is wrong: a replacement of two characters is added without removing the old ones. Underline is right there. The file name box types correctly in place. docs/internal/Compatibility.md 5.15."
     },
     {
       "name": "Firefox",
