@@ -38,6 +38,9 @@ APPLE_TELEX=com.apple.inputmethod.VietnameseIM.VietnameseTelex
 TYPING="$ROOT/scripts/selftest/typing/run.sh"
 DELAY=120
 RUNS=1
+# The prompt in zshrc. The typing run compares the end of the line only, so without the prompt in
+# the expected text "baanh" passes for "anh".
+PROMPT_SHOWN='$ '
 
 # id | keys | expect
 # Marks (typing/run.sh): ⌫ Delete, ← left arrow, → right arrow, ↑ up arrow, ⇥ Tab, ␗ ⌃W,
@@ -126,7 +129,7 @@ for cell in $CELLS; do
       if [[ $src == dau && $UNDERLINE == 1 && $keys != *" " ]]; then
         typed+=" " wanted_text+=" "
       fi
-      args=(--delay "$DELAY" --keys "$typed" --expect "$wanted_text" --out "$dir" --terminal-command "$SHELL_CMD")
+      args=(--delay "$DELAY" --keys "$typed" --expect "$PROMPT_SHOWN$wanted_text" --out "$dir" --terminal-command "$SHELL_CMD")
       [[ $src == apple ]] && args+=(--source "$APPLE_TELEX")
       [[ $src == dau && $UNDERLINE == 1 ]] && args+=(--underline)
       log_step "Ô $id, $src, lượt $r: phím \"$typed\""
