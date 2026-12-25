@@ -33,6 +33,9 @@ struct SettledRulesTests {
         // D26 "Ngoại lệ": a lone-w ư followed by a vowel keeps the second w as a letter.
         Case("waw", "ưaw"), Case("waw ", "waw "), Case("Warwick ", "Warwick "),
         Case("waxwing ", "waxwing "), Case("wraw ", "wraw "),
+        Case("wiw", "ưiw"), Case("wiw ", "wiw "), Case("wiwi ", "wiwi "),
+        Case("Wiwa ", "Wiwa "), Case("twiw ", "twiw "), Case("Wiwynn ", "Wiwynn "),
+        Case("wiw⌫", "ưi"), Case("wi⌫w", "w"), Case("wiww ", "wiww "),
         Case("aww", "aw"), Case("tuongww", "tuongw"), Case("ww", "w"),
     ])
     func secondWOnHornedUA(_ c: Case) { expectTyped(c.keys, c.expected) }

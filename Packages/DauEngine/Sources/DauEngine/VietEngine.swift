@@ -495,7 +495,6 @@ public struct VietEngine: Sendable {
             }
             // Single a/o/u: the last one that leaves a valid prefix ("mua" → "mưa").
             var hooked = -1
-            var unhookedTargets = 0
             i = e - 1
             while i >= s {
                 let b = w.base[i]
@@ -503,7 +502,6 @@ public struct VietEngine: Sendable {
                     if w.mod[i] == Mod.hook {
                         if hooked < 0 { hooked = i }
                     } else {
-                        unhookedTargets += 1
                         let saved = w.mod[i]
                         w.mod[i] = Mod.hook
                         if isValid(w, mode) { return .applied }
@@ -518,9 +516,9 @@ public struct VietEngine: Sendable {
                     w.mod[hooked] = Mod.none
                     return .doubled(appendKey: true, lock: true)
                 }
-                // D26 "Ngoại lệ": a lone-w "ư" turns back into w ("ww" → "w") only
-                // when it is the only target; otherwise the key stays a letter ("waw").
-                if unhookedTargets == 0 {
+                // D26 "Ngoại lệ": a lone-w "ư" turns back into w ("ww" → "w") only while
+                // no vowel follows it; otherwise the key stays a letter ("waw", "wiw").
+                if hooked == e - 1 {
                     w.base[hooked] = Ch.w
                     w.mod[hooked] = Mod.none
                     w.origin[hooked] = Origin.typed
