@@ -10,11 +10,23 @@ FRONT_APP_FILE="$WORK/front.app"
 app_is_running() { # bundle-id
   [[ "$(osascript -e 'on run argv' -e 'return application id (item 1 of argv) is running' -e 'end run' "$1" 2>/dev/null)" == true ]]
 }
+front_app() {
+  osascript -e 'tell application "System Events" to get bundle identifier of first process whose frontmost is true' 2>/dev/null
+}
+bring_forward() { # bundle-id
+  osascript -e 'on run argv' -e 'tell application id (item 1 of argv) to activate' -e 'end run' "$1" >/dev/null 2>&1
+}
+# An app that is starting can take the front and give it back to the app before it some 12 ms later
+# (Terminal: macOS completes a service request in its name); asked once more, it stays. Call it right
+# after opening the app and at no other time: once keys may go out, another app in front is the
+# user's doing, and the guard of keys.sh stops the run.
+keep_opened_in_front() { # bundle-id
+  [[ "$(front_app)" == "$1" ]] || bring_forward "$1"
+}
 record_apps() { # apps...
   local app bid
   : > "$APPS_LAUNCHED_FILE"
-  osascript -e 'tell application "System Events" to get bundle identifier of first process whose frontmost is true' \
-    > "$FRONT_APP_FILE" 2>/dev/null
+  front_app > "$FRONT_APP_FILE"
   for app in "$@"; do
     bid="$(bundle_id "$app")"
     [[ -n "$bid" ]] || continue
@@ -36,6 +48,6 @@ restore_apps() {
     done < "$APPS_LAUNCHED_FILE"
   fi
   front="$(<"$FRONT_APP_FILE" 2>/dev/null)"
-  [[ -n "$front" ]] && app_is_running "$front" \
-    && osascript -e 'on run argv' -e 'tell application id (item 1 of argv) to activate' -e 'end run' "$front" >/dev/null 2>&1
+  # macOS brings an app forward itself when the one before it quits.
+  [[ -n "$front" && "$(front_app)" != "$front" ]] && app_is_running "$front" && bring_forward "$front"
 }

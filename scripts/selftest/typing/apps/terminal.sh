@@ -23,6 +23,7 @@ run_terminal() {
     osascript -e 'tell application "Terminal" to activate' >/dev/null \
       || { no_result "Terminal không mở được (activate lỗi, quyền Automation?)"; return 0; }
     wait_until 5 terminal_front_window
+    keep_opened_in_front com.apple.Terminal
   fi
   [[ -n "$win" ]] || win="$(osascript -e 'tell application "Terminal"' -e 'activate' -e 'do script ""' \
     -e 'return id of front window' -e 'end tell')" \
