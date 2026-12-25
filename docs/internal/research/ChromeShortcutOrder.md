@@ -39,7 +39,7 @@ Khi ô có chữ đánh dấu, Chrome không gửi phím thật mà gửi phím 
 
 ## 3. Cách sửa đã đo và bị loại
 
-Bản thử ở nhánh `try/chrome-cmd-copy` tách bản sao theo trạng thái ⌘ trên bàn phím và không hỏi `selectedRange` ở đó. Ở phím đầu sau bản sao, khi vùng chọn kết thúc bằng cả từ đang gõ, nó chèn cả từ cùng phím bằng `insertText` với chính vùng chọn làm vùng thay. Ngày 20/12/2026 (máy M3 Max, Chrome 159, `--busy 900:1000`), bản thử đúng 1/6 lượt, còn bản Debug `a57eddd` đúng 0/3. Cả năm lượt sai của bản thử hỏng thêm từ sau. Sau lần chèn có vùng thay, câu trả lời kế tiếp của Chrome là `0,4` (vùng chữ vừa chèn còn chọn) hay `1,0`, và bước dựng lại từ theo chữ đọc được (D11) đã tin các câu trả lời đó.
+Một bản thử tách bản sao theo trạng thái ⌘ trên bàn phím và không hỏi `selectedRange` ở đó. Ở phím đầu sau bản sao, khi vùng chọn kết thúc bằng cả từ đang gõ, nó chèn cả từ cùng phím bằng `insertText` với chính vùng chọn làm vùng thay. Ngày 20/12/2026 (máy M3 Max, Chrome 159, `--busy 900:1000`), bản thử đúng 1/6 lượt, còn bản Debug `a57eddd` đúng 0/3. Cả năm lượt sai của bản thử hỏng thêm từ sau. Sau lần chèn có vùng thay, câu trả lời kế tiếp của Chrome là `0,4` (vùng chữ vừa chèn còn chọn) hay `1,0`, và bước dựng lại từ theo chữ đọc được (D11) đã tin các câu trả lời đó.
 
 Ba cách khác đã đo ở Chrome 10 ms và bị loại:
 
