@@ -7,7 +7,8 @@
 # Without --all it looks at the files that differ from HEAD (untracked ones too) and runs only what
 # they can break: the tests of the changed package and of the packages that use it, the tests of a
 # changed script, what the change does to typing (scripts/check-typing-change) and the mutants added
-# to the catalog. It asks first what the pre-commit hook will ask (format, comments).
+# to the catalog. It asks first what the pre-commit hook will ask (format, comments). No package or
+# app test reads a Markdown file, so one changed there picks none; tests of scripts do read them.
 #   --ref REF   look at the files that differ from this commit instead; with --passed, the commit
 #               to ask about
 #   --all       every part of the last commit, as CI does and with every mutant; a part whose files
@@ -131,10 +132,10 @@ else
     step "comment" env GIT_INDEX_FILE=$index/index scripts/check-comments/check.sh
   fi
   engine=0 shared=0 core=0 app=0
-  has 'Packages/DauEngine/*' && engine=1 shared=1 core=1 app=1
-  has 'Packages/DauShared/*' && shared=1 core=1 app=1
-  has 'Packages/DauInputMethodCore/*' && core=1
-  has 'Apps/Dau/*' && app=1
+  has 'Packages/DauEngine/*~*.md' && engine=1 shared=1 core=1 app=1
+  has 'Packages/DauShared/*~*.md' && shared=1 core=1 app=1
+  has 'Packages/DauInputMethodCore/*~*.md' && core=1
+  has 'Apps/Dau/*~*.md' && app=1
   (( engine )) && swift_tests DauEngine Packages/DauEngine
   (( shared )) && swift_tests DauShared Packages/DauShared
   (( core )) && swift_tests DauInputMethodCore Packages/DauInputMethodCore

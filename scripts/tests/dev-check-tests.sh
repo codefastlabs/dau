@@ -20,7 +20,8 @@ cd $WORK/repo
 git config user.name t; git config user.email t@t; git config core.hooksPath /dev/null
 CORE=Packages/DauInputMethodCore
 put() { mkdir -p ${1:h}; print -r -- "$2" > $1; }   # file text
-for f in Packages/DauEngine/Sources/Word.swift $CORE/Sources/Key.swift Apps/Dau/Sources/App.swift docs/A.md scripts/perf/report.sh; do put $f one; done
+for f in Packages/DauEngine/Sources/Word.swift $CORE/Sources/Key.swift Apps/Dau/Sources/App.swift docs/A.md scripts/perf/report.sh \
+  Packages/DauEngine/CLAUDE.md Apps/Dau/CLAUDE.md scripts/README.md; do put $f one; done
 put scripts/check-format/check.sh 'exit 0'
 put scripts/check-comments/check.sh 'exit 0'
 put scripts/tests/perf-report-tests.sh 'exit 0 # report.sh'
@@ -43,6 +44,14 @@ expect_eq "bộ gõ: chỉ gói của nó" "$(steps_of $CORE/Sources/Key.swift |
   "format,comment,test DauInputMethodCore,danh mục mutant,gõ thử so với X"
 expect_eq "app chủ: test và bản build" "$(steps_of Apps/Dau/Sources/App.swift)" "format,comment,test Dau,xcodegen,Xcode Debug"
 expect_eq "script: test nêu tên nó và test quy ước" "$(steps_of scripts/perf/report.sh)" "comment,zsh -n,perf-report-tests,script-conventions-tests"
+
+expect_eq "file .md trong gói engine: không bước nào" "$(steps_of Packages/DauEngine/CLAUDE.md)" ""
+expect_eq "file .md trong app chủ: không bước nào" "$(steps_of Apps/Dau/CLAUDE.md)" ""
+expect_eq "file .md trong scripts: vẫn chạy test quy ước" "$(steps_of scripts/README.md)" script-conventions-tests
+put Packages/DauEngine/CLAUDE.md two
+expect_eq "file .md đi cùng mã: vẫn đủ test của mã" "$(steps_of $CORE/Sources/Key.swift | sed 's/với [0-9a-f]*/với X/')" \
+  "format,comment,test DauInputMethodCore,danh mục mutant,gõ thử so với X"
+git checkout -q -- Packages
 
 mkdir -p scripts/check-mutants; print -r -- $'old-bug\tA' > scripts/check-mutants/core.tsv
 git add -A; git commit -qm "test: one mutant"; print -r -- $'new-bug\tB' >> scripts/check-mutants/core.tsv
