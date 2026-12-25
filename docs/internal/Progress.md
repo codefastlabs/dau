@@ -26,7 +26,6 @@ API IMK giúp được từng việc: [`IMKCapabilities.md`](research/IMKCapabil
 8. M11 (nghi ngờ, chưa đo): ở app giữ Return như Zed, khi D20 tắt, "dd⌫⌫xin↩Sunrise↩←" gõ 20–45 ms một phím ra "xiínunrise" trên app giả, đúng ở 60 và 80 ms. Cần gõ chuỗi đó ở Zed.
 9. M11: chữ cái ngoài bảng chữ như ß kết thúc từ (D40), nên "Straßes" ra "Straßé"; còn ở từ đọc từ app, D20 coi ß thuộc về từ. Đề xuất: coi mọi chữ cái như vậy thuộc về từ, để D4 giữ nguyên từ nước ngoài.
 10. M11: ô Safari vừa mở có lượt sai ở 50 ms, và Telex của Apple cũng sai ở đó ([`Compatibility.md`](Compatibility.md) mục 5.1, đoạn "Safari vừa mở"). D42 đòi mọi ô đúng nhưng chưa nói lỗi mà Telex của Apple cũng có ở cùng ô có chặn phát hành không.
-11. Chữ trái với điều app làm, chờ duyệt artboard: trang web nói báo lỗi chỉ rời máy khi người dùng gửi, còn nội dung tới GitHub ngay khi trang mở ([`UI.md`](UI.md)); hộp xác nhận gỡ cài đặt và câu hỏi thường gặp tả sai khi Dấu không có trong nguồn đầu vào (D16); màn chờ bật Dấu hứa tự sang bước tiếp theo; trang web dùng "bỏ dấu" trái với [`Glossary.md`](Glossary.md).
-12. Nền của nhãn khi được chọn trong app dùng màu trắng có độ trong, trái với D9 và bước kiểm màu ở [`UIChecks.md`](UIChecks.md) (`Components.swift`).
+11. Nền của nhãn khi được chọn trong app dùng màu trắng có độ trong, trái với D9 và bước kiểm màu ở [`UIChecks.md`](UIChecks.md) (`Components.swift`).
 
 Việc mở của các mốc sau và việc chưa gắn mốc nằm ở [`Roadmap.md`](Roadmap.md). Google Docs thay tại chỗ sai là giới hạn đã biết ([`Compatibility.md`](Compatibility.md) mục 5.10). Lỗi gõ mức 3 của D13 nằm ở [`Compatibility.md`](Compatibility.md) mục 6.11.

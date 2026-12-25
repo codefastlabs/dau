@@ -223,7 +223,8 @@ final class InputMethodActions {
     /// "Uninstall…": the confirmation alert, then `uninstall`.
     func confirmUninstall(in window: NSWindow?) {
         guard !isUninstalling else { return }
-        let (alert, deleteData) = UninstallAlert.confirmation()
+        let (alert, deleteData) = UninstallAlert.confirmation(
+            isListed: installer.isListedInInputSources())
         UninstallAlert.present(alert, in: window) { [weak self] response in
             guard response == .alertFirstButtonReturn, let self else { return }
             let delete = deleteData.state == .on
@@ -338,22 +339,33 @@ extension EnvironmentValues {
     @Entry var inputMethodActions: InputMethodActions?
 }
 
-/// The uninstall alerts (mockups "ConfirmDialogs", "UninstallDone"), drawn by the system
+/// The uninstall alerts (mockups "ConfirmDialogs", "UninstallConfirmNotListed",
+/// "UninstallDone"), drawn by the system
 /// (D9).
 @MainActor
 enum UninstallAlert {
-    /// The confirmation, and its "Also delete settings and app rules" checkbox (off).
-    static func confirmation() -> (NSAlert, NSButton) {
+    /// The confirmation, and its "Also delete settings and app rules" checkbox (off). When Dấu
+    /// is not among the input sources, there is nothing to remove first and confirming
+    /// uninstalls at once (D16).
+    static func confirmation(isListed: Bool) -> (NSAlert, NSButton) {
         let alert = NSAlert()
         alert.messageText = String(localized: "Uninstall Dấu?")
         // Only the user can remove an input source, so the alert says what happens in order
         // (docs/internal/research/InputMethodInstall.md section 5.1).
         let ui = SystemUINames.system()
-        alert.informativeText = String(
-            localized:
-                "You’ll remove Dấu from \(ui.inputSources) in \(ui.systemSettings). Then the input method and the Dấu app are moved to \(ui.trash)."
-        )
-        let remove = alert.addButton(withTitle: String(localized: "Uninstall"))
+        alert.informativeText =
+            isListed
+            ? String(
+                localized:
+                    "You’ll remove Dấu from \(ui.inputSources) in \(ui.systemSettings). Then the input method and the Dấu app are moved to \(ui.trash)."
+            )
+            : String(
+                localized:
+                    "Dấu isn’t in \(ui.inputSources), so the input method and the Dấu app are moved to \(ui.trash) right away."
+            )
+        let remove = alert.addButton(
+            withTitle: isListed
+                ? String(localized: "Uninstall") : String(localized: "Uninstall Now"))
         remove.hasDestructiveAction = true
         // Return must not remove Dấu: no default button; Esc cancels.
         remove.keyEquivalent = ""

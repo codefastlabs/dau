@@ -265,7 +265,7 @@ export const en = {
     appList:
       "The list of compatible apps comes with the install, so the app never has to download it.",
     appReports:
-      "Report a Problem opens a prefilled GitHub page. Dấu sends nothing on its own: you read it over and send it yourself.",
+      "When you open GitHub to report a problem, the report is sent there. It becomes public only when you submit it.",
     appTelemetry: "Dấu doesn’t count which features you use or for how long.",
     settingsLead: "settings only",
     settingsText: "such as Telex or VNI. What you type never passes through here.",
@@ -321,7 +321,7 @@ export const en = {
     },
     data: {
       q: "Does Dấu collect what I type?",
-      a: "No. The Dấu input method has no permission to go online: macOS blocks every connection it tries, so what you type can’t leave your Mac. The Dấu app goes online only to check for and download updates. Dấu sends no usage data. A problem report leaves your Mac only when you open and send it yourself.",
+      a: "No. The Dấu input method has no permission to go online: macOS blocks every connection it tries, so what you type can’t leave your Mac. The Dấu app goes online only to check for and download updates. Dấu sends no usage data. When you open GitHub to report a problem, the report is sent there, but it becomes public only when you submit it.",
     },
     permissions: {
       q: "Does it need permissions?",
@@ -378,7 +378,7 @@ export const en = {
     },
     uninstall: {
       q: "How do I uninstall Dấu?",
-      a: "Open Dấu, then click Uninstall… in Updates & Support. Dấu opens the Input Sources list in System Settings for you. Select “Dấu – Vietnamese” and click “–”. Once Dấu is off the list, Dấu moves the input method and the app itself to the Trash, then quits. If you don’t click “–”, nothing is removed. This is also how to uninstall after a Homebrew install, since brew uninstall removes only Dau.app.",
+      a: "Open Dấu, then click Uninstall… in Updates & Support. Dấu opens the Input Sources list in System Settings for you. Select “Dấu – Vietnamese” and click “–”. Once Dấu is off the list, Dấu moves the input method and the app itself to the Trash, then quits. If you don’t click “–”, nothing is removed. If Dấu isn’t on the list to begin with, it uninstalls as soon as you confirm. This is also how to uninstall after a Homebrew install, since brew uninstall removes only Dau.app.",
     },
   },
   download: {

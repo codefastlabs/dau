@@ -1462,6 +1462,23 @@
         }
       }
     },
+    "Dấu isn’t in %@, so the input method and the Dấu app are moved to %@ right away." : {
+      "comment" : "Alert text when Dấu is not an input source. %@ in order: Input Sources, Trash — macOS's own names (D38).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dấu isn’t in %@, so the input method and the Dấu app are moved to %@ right away."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dấu không có trong %@, nên bộ gõ và ứng dụng Dấu chuyển vào %@ ngay."
+          }
+        }
+      }
+    },
     "Dấu isn’t the current input source: choose “%@” from the Input menu or press %@, then try typing." : {
       "comment" : "Onboarding typing step. First %@ = the input source name as macOS shows it, in the system's language (D41, SystemUINames.dauInputSource); second %@ = the shortcut, e.g. ⌃Space.",
       "localizations" : {
@@ -3526,19 +3543,19 @@
         }
       }
     },
-    "The dialog is in the %@ window. Click **%@** and Dấu moves on to the next step." : {
+    "The dialog is in the %@ window. Click **%@** and this screen will say Dấu is on." : {
       "comment" : "First %@ = System Settings, second %@ = Allow (D38).",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "The dialog is in the %@ window. Click **%@** and Dấu moves on to the next step."
+            "value" : "The dialog is in the %@ window. Click **%@** and this screen will say Dấu is on."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hộp thoại nằm trong cửa sổ %@. Bấm **%@**, Dấu tự sang bước tiếp theo."
+            "value" : "Hộp thoại nằm trong cửa sổ %@. Bấm **%@**, rồi màn này sẽ báo Dấu đã bật."
           }
         }
       }
@@ -4029,6 +4046,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tiếp tục gỡ"
+          }
+        }
+      }
+    },
+    "Uninstall Now" : {
+      "comment" : "Destructive button of the uninstall confirmation alert when Dấu is not an input source: it removes at once.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uninstall Now"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gỡ cài đặt"
           }
         }
       }

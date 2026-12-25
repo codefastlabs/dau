@@ -921,6 +921,14 @@
       "h": 340,
       "page": "settings",
       "title": "Bảng About – bản phát triển"
+    },
+    "UninstallConfirmNotListed.dc.html": {
+      "h": 560,
+      "page": "settings",
+      "title": "Gỡ cài đặt – xác nhận khi Dấu không có trong nguồn đầu vào",
+      "w": 900,
+      "x": 2940,
+      "y": 5640
     }
   },
   "createdOnFiles": {
@@ -1060,6 +1068,7 @@
     "SettingsDark.dc.html",
     "SettingsSearchEmpty.dc.html",
     "ConfirmDialogs.dc.html",
+    "UninstallConfirmNotListed.dc.html",
     "UninstallRemoveSource.dc.html",
     "UninstallDone.dc.html",
     "Main.dc.html",

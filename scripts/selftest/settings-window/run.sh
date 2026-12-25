@@ -236,7 +236,7 @@ capture "onboarding" --capture-onboarding "$out/onboarding"
 capture "onboarding without shortcut" --capture-onboarding "$out/onboarding-no-shortcut" \
   --shortcut none
 # The uninstall alerts and the "Bỏ Dấu khỏi nguồn đầu vào" sheet (D16, mockup
-# "ConfirmDialogs", "UninstallRemoveSource"): laid out, captured, dismissed;
+# "ConfirmDialogs", "UninstallConfirmNotListed", "UninstallRemoveSource"): laid out, captured, dismissed;
 # nothing is uninstalled.
 capture "uninstall alerts" --capture-uninstall "$out/uninstall"
 # The "Báo ứng dụng gõ lỗi" window (D8, mockups "ReportWindow…"), opened from Cập nhật & hỗ

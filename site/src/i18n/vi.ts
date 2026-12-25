@@ -210,7 +210,7 @@ export const vi = {
     eyebrow: "Bảng gõ",
     title: "Cách gõ dấu",
     titleTail: " Telex và VNI",
-    lead: "Bạn có thể gõ phím dấu ngay sau nguyên âm hoặc ở cuối từ. Gõ phím dấu hai lần để bỏ dấu: “carr” thành “car”.",
+    lead: "Bạn có thể gõ phím dấu ngay sau nguyên âm hoặc ở cuối từ. Gõ phím dấu hai lần để xoá dấu: “carr” thành “car”.",
     caption: "Bảng phím gõ Telex và VNI",
     result: "Kết quả",
     name: "Tên",
@@ -233,7 +233,7 @@ export const vi = {
     vniCaption: "Trong “vie6t5”, 6 thêm mũ cho chữ e, còn 5 thêm dấu nặng, nên ra “việt”.",
     doubleTitle: "Gõ hai lần để giữ chữ số",
     doubleCaption:
-      "Gõ một chữ số hai lần thì Dấu bỏ dấu vừa thêm và giữ lại một chữ số: “U223” ra “U23”.",
+      "Gõ một chữ số hai lần thì Dấu xoá dấu vừa thêm và giữ lại một chữ số: “U223” ra “U23”.",
     standaloneTitle: "Số đứng riêng",
     standaloneCaption:
       "Chữ số không đứng sau âm tiết nào thì giữ nguyên, nên “2024” vẫn là “2024”.",
@@ -265,7 +265,7 @@ export const vi = {
     appList:
       "Danh sách ứng dụng tương thích đi kèm bản cài, nên ứng dụng không phải tải nó qua mạng.",
     appReports:
-      "Nút Báo lỗi mở một trang GitHub đã điền sẵn. Dấu không tự gửi gì: bạn đọc lại rồi tự bấm gửi.",
+      "Khi bạn mở GitHub để báo lỗi, nội dung được gửi tới đó. Báo lỗi chỉ công khai khi bạn tự bấm gửi.",
     appTelemetry: "Dấu không đếm bạn dùng tính năng nào hay dùng bao lâu.",
     settingsLead: "chỉ trao đổi cài đặt",
     settingsText: "như kiểu gõ Telex hay VNI. Chữ bạn gõ không đi qua đây.",
@@ -320,7 +320,7 @@ export const vi = {
     },
     data: {
       q: "Dấu có thu thập những gì tôi gõ không?",
-      a: "Không. Bộ gõ Dấu không có quyền vào Internet: macOS chặn mọi kết nối của nó, nên chữ bạn gõ không ra khỏi máy. Ứng dụng Dấu chỉ vào Internet để kiểm tra và tải bản cập nhật. Dấu không gửi số liệu sử dụng nào. Báo lỗi chỉ rời máy khi chính bạn mở và gửi nó.",
+      a: "Không. Bộ gõ Dấu không có quyền vào Internet: macOS chặn mọi kết nối của nó, nên chữ bạn gõ không ra khỏi máy. Ứng dụng Dấu chỉ vào Internet để kiểm tra và tải bản cập nhật. Dấu không gửi số liệu sử dụng nào. Khi bạn mở GitHub để báo lỗi, nội dung được gửi tới đó, nhưng chỉ công khai khi bạn tự bấm gửi.",
     },
     permissions: {
       q: "Có cần cấp quyền gì không?",
@@ -382,7 +382,7 @@ export const vi = {
     },
     uninstall: {
       q: "Gỡ Dấu thế nào?",
-      a: "Mở Dấu, rồi bấm Gỡ cài đặt… ở mục Cập nhật & hỗ trợ. Dấu mở sẵn danh sách Nguồn đầu vào (Input Sources) trong Cài đặt hệ thống (System Settings). Bạn chọn “Dấu – Tiếng Việt” (Dấu – Vietnamese) rồi bấm “–”. Khi Dấu đã ra khỏi danh sách, Dấu tự chuyển bộ gõ và chính ứng dụng vào Thùng rác (Trash) rồi thoát. Nếu bạn không bấm “–”, Dấu không gỡ gì cả. Cài bằng Homebrew thì cũng gỡ theo cách này, vì lệnh brew uninstall chỉ xoá Dau.app.",
+      a: "Mở Dấu, rồi bấm Gỡ cài đặt… ở mục Cập nhật & hỗ trợ. Dấu mở sẵn danh sách Nguồn đầu vào (Input Sources) trong Cài đặt hệ thống (System Settings). Bạn chọn “Dấu – Tiếng Việt” (Dấu – Vietnamese) rồi bấm “–”. Khi Dấu đã ra khỏi danh sách, Dấu tự chuyển bộ gõ và chính ứng dụng vào Thùng rác (Trash) rồi thoát. Nếu bạn không bấm “–”, Dấu không gỡ gì cả. Nếu Dấu vốn không có trong danh sách, Dấu gỡ ngay sau khi bạn xác nhận. Cài bằng Homebrew thì cũng gỡ theo cách này, vì lệnh brew uninstall chỉ xoá Dau.app.",
     },
   },
   download: {

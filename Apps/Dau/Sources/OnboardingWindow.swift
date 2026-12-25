@@ -538,7 +538,7 @@ struct EnableStep: View {
                                 .font(.system(size: 13, weight: .semibold))
                         }
                         Text(
-                            "The dialog is in the \(ui.systemSettings) window. Click **\(ui.allow)** and Dấu moves on to the next step."
+                            "The dialog is in the \(ui.systemSettings) window. Click **\(ui.allow)** and this screen will say Dấu is on."
                         )
                         .font(.system(size: 13))
                         .fixedSize(horizontal: false, vertical: true)

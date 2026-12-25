@@ -303,7 +303,11 @@
                     let sample = UninstallReport(
                         movedToTrash: true, stillEnabled: false, dataDeleted: true)
                     let alerts: [(String, NSAlert)] = [
-                        ("confirm", UninstallAlert.confirmation().0),
+                        ("confirm", UninstallAlert.confirmation(isListed: true).0),
+                        (
+                            "confirm-not-listed",
+                            UninstallAlert.confirmation(isListed: false).0
+                        ),
                         ("done", UninstallAlert.done(sample, appMovedToTrash: true)),
                         ("done-left-behind", UninstallAlert.done(sample, appMovedToTrash: false)),
                     ]

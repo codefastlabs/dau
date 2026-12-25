@@ -273,7 +273,7 @@ export function Privacy({ messages }: { messages: Messages }) {
             </Icon>
           }
         >
-          <span className="line-through decoration-2">{t.internet}</span>
+          <span>{t.internet}</span>
         </Place>
       </div>
       <Part

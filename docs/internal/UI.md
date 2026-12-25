@@ -255,13 +255,14 @@ Artboard: [SettingsTampered](../canvas/SettingsTampered.png).
 
 ## Gỡ cài đặt
 
-Artboard: [ConfirmDialogs](../canvas/ConfirmDialogs.png), [UninstallRemoveSource](../canvas/UninstallRemoveSource.png), [UninstallDone](../canvas/UninstallDone.png).
+Artboard: [ConfirmDialogs](../canvas/ConfirmDialogs.png), [UninstallConfirmNotListed](../canvas/UninstallConfirmNotListed.png), [UninstallRemoveSource](../canvas/UninstallRemoveSource.png), [UninstallDone](../canvas/UninstallDone.png).
 
 Luồng gỡ theo D16 (Bảo trì và gỡ cài đặt). macOS chỉ cho người dùng tự bỏ một nguồn đầu vào, nên việc gỡ có ba bước. Nếu Dấu không có trong nguồn đầu vào, app gỡ luôn sau alert xác nhận, không mở System Settings và không hiện sheet.
 
 - Bước đầu là alert xác nhận của hệ thống:
   - Alert có tuỳ chọn xoá cả cài đặt và quy tắc.
   - Nút xác nhận là "Tiếp tục gỡ". Bấm nút này chưa xoá gì.
+  - Khi Dấu không có trong nguồn đầu vào, alert nói bộ gõ và ứng dụng chuyển vào Thùng rác ngay, và nút xác nhận là "Gỡ cài đặt", vì bấm là gỡ luôn.
   - Nội dung alert chỉ nói rằng người dùng bỏ Dấu khỏi nguồn đầu vào trong System Settings, rồi bộ gõ và ứng dụng Dấu chuyển vào Thùng rác.
 - Bước tiếp theo là sheet "Bỏ Dấu khỏi nguồn đầu vào" trên cửa sổ Cài đặt:
   - App mở thẳng danh sách Input Sources của System Settings, với sheet Edit… đã mở sẵn và không chuyển nguồn đầu vào nào.
