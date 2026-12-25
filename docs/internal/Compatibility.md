@@ -620,7 +620,7 @@ Figma có hai loại ô: lớp chữ trên vùng thiết kế (công cụ Text) 
 | Ô tên file, thay tại chỗ | đúng 1/1 | đúng 1/1: "học" |
 
 - Trên vùng thiết kế, lần thay một ký tự ra đúng ("ô", "đ", "á"), còn lần thay hai ký tự chỉ thêm chữ mới mà không xoá chữ cũ ("oi" thành "oiơi").
-- Vị trí con trỏ mà Figma trả lời ở vùng thiết kế giống hệt ở ô tên file, ở cả bảy lần thay của hai chuỗi phím. Vì vậy Dấu không phân biệt được hai loại ô bằng `selectedRange`. Có lẽ ô ẩn nhận phím của Figma đã thay đúng, còn phần vẽ lên vùng thiết kế thì không (suy luận).
+- Vị trí con trỏ mà Figma trả lời ở vùng thiết kế giống hệt ở ô tên file, ở cả bảy lần thay của hai chuỗi phím. Vì vậy Dấu không phân biệt được hai loại ô bằng `selectedRange`. Lỗi nằm ở phía Figma: ô ẩn nhận phím thay đúng, còn phần vẽ lên vùng thiết kế không xoá chữ cũ. Cơ chế và ba cách gửi khác đã thử, đều sai, nằm ở [`FigmaInput.md`](research/FigmaInput.md).
 - Khi phím đầu tới ngay sau lúc đổi nguồn đầu vào từ Dấu, Telex của Apple ra "HHoom" ở từ đầu một lần. Lỗi này chưa tái hiện sau 2 lượt có chờ 0,6 giây.
 - Figma mang nhãn "Đề xuất" (D13). Gạch chân áp cho cả app, nên các ô nhập thường cũng mất D20 khi bật; gạch chân ở các ô đó chưa đo.
 
@@ -703,7 +703,7 @@ Mục này là danh sách duy nhất các việc còn mở của trang. Lỗi c�
 
 Lỗi của Dấu trong M11:
 
-- Ở vùng thiết kế của Figma, thay tại chỗ sai ở nhịp người gõ (mục 5.15).
+- Ở vùng thiết kế của Figma, thay tại chỗ sai ở nhịp người gõ. Lỗi nằm ở phía Figma và chưa có cách gửi nào Figma áp đúng (mục 5.15).
 - Ở Grok Build còn thế hoà ở đầu văn bản, lượt sai khi trang khựng và chữ hay phần đính kèm có sẵn trong ô chat bị ghi đè khi gõ nhanh ngay sau ⌘L (mục 5.4).
 
 Chưa gắn mốc:

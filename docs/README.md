@@ -58,6 +58,7 @@ Mỗi file có mục "Hiện trạng" ghi kết luận và ngày ở đầu.
 | [`CompetitorPrivacy.md`](internal/research/CompetitorPrivacy.md) | Bộ gõ khác gửi gì ra mạng và ghi gì trên máy. |
 | [`TerminalAndUnderline.md`](internal/research/TerminalAndUnderline.md) | Gõ trong terminal dựng bằng xterm.js, các hướng để thay tại chỗ đúng ở đó và sửa chữ ở chế độ gạch chân. |
 | [`GhosttyInput.md`](internal/research/GhosttyInput.md) | Ghostty nhận chữ của bộ gõ thế nào và các hướng để gõ đúng trong đó. |
+| [`FigmaInput.md`](internal/research/FigmaInput.md) | Vì sao thay tại chỗ hỏng trên vùng thiết kế của Figma và các cách gửi chữ đã thử. |
 | [`JetBrainsInput.md`](internal/research/JetBrainsInput.md) | Đường ký tự vào terminal và trình soạn thảo WebStorm. |
 | [`WebInputDelay.md`](internal/research/WebInputDelay.md) | Trang web bận khi gõ và rủi ro với cách thay tại chỗ. |
 | [`LateAnswerFixes.md`](internal/research/LateAnswerFixes.md) | Hướng sửa cho các ca ứng dụng trả lời chậm. |
