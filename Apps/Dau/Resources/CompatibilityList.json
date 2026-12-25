@@ -195,7 +195,7 @@
       "measured": true,
       "inPlaceCorrect": false,
       "measuredMacOS": "27",
-      "note": "AppKit. In-place is wrong after ⌫, ⌃W and ⌃U, which Terminal does not pass to the input method, and in some runs when keys come in a burst. Underline is right, also after ⌫, ⌃W and ⌃U, but Return, ⇥, ← and ↑ right after an underlined word are lost. docs/internal/Compatibility.md 5.5, 6.5."
+      "note": "AppKit. In-place is wrong after ⌫ and at Return right after a word to restore (\"cd windows\" runs \"cd ưindows\"), as Terminal passes neither key to the input method, and in some runs when keys come in a burst. Underline is right, also at every key measured right after a word: ⌫, ⌃W, ⌃U, Return, ⇥, Esc, ←, ↑, ⌥⌫, ⌥←, ⌘V. docs/internal/Compatibility.md 5.5, 6.5."
     },
     {
       "name": "Safari",

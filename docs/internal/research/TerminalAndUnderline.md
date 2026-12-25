@@ -2,7 +2,7 @@
 
 Tài liệu này giải thích vì sao thay tại chỗ hỏng trong terminal dựng bằng xterm.js, ghi các hướng để terminal đó gõ đúng và giải thích vì sao chế độ gạch chân không sửa được dấu cho từ đã gõ. Mọi điều về Ghostty nằm ở [`GhosttyInput.md`](GhosttyInput.md). Mục 1 ở đây chỉ tóm tắt. Cơ chế có từ đọc mã nguồn, còn kết quả có từ lượt gõ thử đối chứng với Telex của Apple. Quyết định rút ra là D43 (Ô bỏ qua vùng thay chữ). Tài liệu này không chép lại quyết định đó. Người góp mã đọc tài liệu này khi sửa phần gõ trong terminal hoặc chế độ gạch chân.
 
-## Hiện trạng (20/12/2026)
+## Hiện trạng (25/12/2026)
 
 - **Thay tại chỗ sai trong xterm.js.** Lượt đo ngày 03/12/2026 ở trang thử và ở terminal của VS Code 1.149.0 cho thấy điều đó (mục 2). Gốc nằm ở xterm.js: textarea không giữ chữ đã gửi xuống shell. xterm.js cũng không có đường nào biến một lần thay thành ký tự xoá. xterm.js nhánh master và bản 6.1 beta trong VS Code vẫn như vậy.
 - **Các hướng để thay tại chỗ đúng** nằm ở mục 2.1. Hướng nào tự nhận ra ô xterm.js trong Dấu cũng chạm một quyết định đã chốt, vì IMK không báo loại phần tử đang focus. Báo lỗi hay góp bản sửa cho xterm.js sửa ở gốc và không chạm quyết định nào. Chưa hướng nào làm đổi D43.
@@ -109,16 +109,38 @@ Bảng dưới ghi cách `MarkedComposer` xử lý từng thao tác ở chế đ
 | Mũi tên, bấm chuột giữa từ | chốt chữ đang hiện, phím tới app | "tooi" ← `s` → "tôsi" |
 | Đổi dấu, gõ lại dấu (D26 (Gõ đúp phím dấu)) | như thay tại chỗ | đúng |
 | Khôi phục D4 (Từ nước ngoài) | Từ hiện dạng Telex dở khi đang gạch chân ("ưindows"), tới lúc chốt mới về "windows". | chữ gạch chân lạ rồi đổi |
-| Return, Tab, Esc, mũi tên khi đang gạch chân | chốt từ, phím đi tiếp; ở màn hình terminal, ký tự của phím đi ngay sau chữ chốt (D13) | Đúng ở các app và phím đã đo. Terminal của macOS và Ghostty bỏ phím trả lại ([`Compatibility.md`](../Compatibility.md) mục 6.5, [`GhosttyInput.md`](GhosttyInput.md) mục 1). |
+| Return, Tab, Esc, mũi tên khi đang gạch chân | chốt từ, phím đi tiếp; ở màn hình của Terminal, ký tự của phím đi cùng chữ chốt (D13) | Đúng ở các app và phím đã đo, trừ Ghostty và Warp: hai app này nuốt phím trả lại (bảng "Terminal khác" dưới đây). |
 | ⌘, ⌃ hay ⌥ nhấn xuống khi đang gạch chân | chốt từ, phím bổ trợ tới app | ⌃W, ⌃C, ⌥⌫ hay ⌘V tới sau chữ đã chốt |
 
-Ở màn hình terminal, chương trình bên trong nhận từ và ký tự của phím trong một lần ghi. zsh 5.9, bash 3.2, vim 9.1, pico của macOS, Python 3.15 và Node 26 đều tách đúng từ với Return. Mũi tên có hai dạng, và chương trình chọn dạng bằng chế độ "application cursor keys" mà bộ gõ không đọc được. Bảng dưới đo ngày 25/12/2026 trên máy M3 Max, macOS 27.3, một lượt mỗi ô: ghi thẳng byte vào pty của chương trình, `TERM=xterm-256color`.
+Ở màn hình terminal, chương trình bên trong nhận từ và ký tự của phím trong một lần ghi. zsh 5.9, bash 3.2, vim 9.1, pico của macOS, Python 3.15, Node 26 và Claude Code 2.1.358 đều tách đúng từ với Return. Claude Code chạy với cấu hình tạm và một máy chủ giả ở localhost; nó gửi ngay "chào bạn" và "cd windows".
 
-| Chương trình | `ESC [ A` | `ESC O A` |
-|---|---|---|
-| ncurses có `keypad(TRUE)` (module `curses` của Python) | thành ba phím 27, 91, 65 | KEY_UP |
-| Python 3.15.3, dấu nhắc tương tác | không gọi lại dòng trước | gọi lại dòng trước |
-| zsh, bash, vim, Node, pico (pico thử bằng ↓) | nhận | nhận |
+Mũi tên có hai dạng. Terminal gửi `ESC [ A` khi chương trình không xin gì, và `ESC O A` khi chương trình bật chế độ "application cursor keys", mà bộ gõ không đọc được chế độ đó. Bảng dưới so mỗi dạng, gửi cùng một từ, với phím thật nhấn ngay sau từ đó. Đo trong pty ngày 26/12/2026, máy M3 Max, macOS 27.3, `TERM=xterm-256color`, một lượt mỗi ô.
+
+| Chương trình | Dạng của phím thật | ← gửi `ESC [` | ← gửi `ESC O` | ↑ gửi `ESC [` | ↑ gửi `ESC O` |
+|---|---|---|---|---|---|
+| zsh với `/etc/zshrc` của macOS | `ESC [` | đúng | đúng | đúng | sai: lệnh gọi lại là lệnh cũ bắt đầu bằng từ vừa gõ, không có thì không đổi gì |
+| bash 3.2, Python 3.9, Node, irb, sqlite3, pico | `ESC [` | đúng | đúng | đúng | đúng |
+| vim | `ESC O` | đúng | đúng | đúng | đúng |
+| Python 3.15 | `ESC O` | mất | đúng | mất | đúng |
+| ncurses có `keypad(TRUE)` | `ESC O` | thành ba phím | đúng | thành ba phím | đúng |
+
+`/etc/zshrc` của macOS gắn `ESC O A` với `up-line-or-search`, còn `ESC [ A` giữ lệnh mặc định `up-line-or-history`. Vì vậy Dấu gửi ← và → dạng `ESC O`, ↑ và ↓ dạng `ESC [`: mỗi phím theo dạng đúng ở zsh mặc định và ở nhiều chương trình hơn. Claude Code nhận đúng ← dạng `ESC O`.
+
+**Terminal khác.** App nào khai vai trò `Shell` cho một loại tài liệu trong Info.plist thì Dấu coi là terminal (D13), nhưng mỗi app xử lý phím ngay sau lần chốt từ một kiểu. Bảng dưới đọc từ mã nguồn ngày 25/12/2026, trừ ô ghi "đã đo".
+
+| App | Con trỏ khi có từ gạch chân | Phím trả lại ngay sau lần chốt | Ký tự của phím gửi cùng từ | Dấu |
+|---|---|---|---|---|
+| Terminal 2.15 | ngay sau từ (đã đo) | mất (đã đo) | tới chương trình (đã đo) | gửi ký tự |
+| kitty | cả từ là vùng chọn, như một ô nhập thường (suy ra từ mã kitty, mã Chromium và log của Chrome) | mất, vì kitty chỉ gửi chữ của từ | tới chương trình | trả phím |
+| iTerm2 | ở đầu từ, vì iTerm2 không tính từ gạch chân | tới chương trình, đúng dạng nó xin, từ commit `7f4ff739` (23/10/2026) | tới chương trình | trả phím |
+| WezTerm | luôn ở 0 | tới chương trình | tới chương trình | trả phím |
+| Ghostty 1.4.0 | ở 0, hay vùng đang bôi đen (0 đã đo) | mất, trừ ↑, ↓ và → (Return đã đo) | tới chương trình (Return đã đo); ↑, ↓ và → chạy hai lần | trả phím |
+| Warp | luôn ở 0 | mất (Return đã đo) | nằm lại trong ô lệnh, ô này chỉ chờ chữ in được | trả phím |
+| Rio | không có vị trí | mất | đi như chữ dán, ký tự điều khiển thành dấu cách, nên ← để lại " OD" | trả phím |
+
+Dấu chỉ gửi ký tự ở app đặt con trỏ ngay sau từ gạch chân, và trong bảng chỉ có Terminal như vậy. Ghostty và Warp trả lời y như nhau mà cần hai cách ngược nhau, còn kitty trả lời như một ô nhập thường. Vì vậy Dấu trả phím ở cả ba, và Return ngay sau từ còn bị nuốt ở Ghostty, Warp (D43 (Ô bỏ qua vùng thay chữ)) và kitty (theo mã, chưa đo).
+
+Mã đã đọc: kitty `glfw/cocoa_window.m` (`1ab2a42f`) và `kitty/key_encoding.c`; iTerm2 `sources/Keyboard/iTermKeyboardHandler.m` (`8936b40d`), `PTYTextView.m` và `PTYSession.m`; WezTerm `window/src/os/macos/window.rs` (`e832d45d`); Warp `crates/warpui/src/platform/mac/objc/host_view.m` (`62f2668b`) và `app/src/terminal/view.rs` (`583ffb44`); Rio `rio-window/src/platform_impl/macos/view.rs`, `frontends/rioterm/src/application.rs` (`2956580a`) và `rio-vt/src/paste.rs`. Mã của Ghostty dẫn ở [`GhosttyInput.md`](GhosttyInput.md).
 
 Bảng dưới đo ở Sublime Text với chuỗi `tooisf ba ⌫j tooi←s`, 120 ms. Chuỗi này lần lượt đổi dấu, ⌫ về từ đã chốt rồi thêm dấu, rồi ← vào giữa từ và thêm dấu.
 
@@ -173,6 +195,6 @@ Cột Ghostty và cột xterm.js ghi theo mã nguồn, còn kết quả đo nằ
 | Thay theo `replacementRange` | không | Không. Blink thay trong textarea ẩn, còn xterm.js gửi shell chữ mới rồi thêm phím gốc. | có, khi phím cách nhau từ 20 ms |
 | Vị trí con trỏ | luôn `{0,0}` khi không bôi đen | từ bộ đệm của Chromium (textarea ẩn và phần Chromium tự đặt sau mỗi `insertText`): 0–2 | có, là ảnh chụp cũ khi phím dồn |
 | Đọc chữ trước con trỏ | chỉ chữ đang bôi đen | chữ trong textarea, thường rỗng | có (D20 chạy, trừ sau ⌫) |
-| ⌫ tới bộ gõ | có (`keyDown` luôn gọi `interpretKeyEvents`) | có | không |
-| Phím không tới bộ gõ | Phím tắt menu của Ghostty và bấm chuột (`mouseDown` không gọi `handleEvent`). Kết luận về Dấu là suy luận, cần kiểm chứng. | phím có ⌘ | ⌫ |
-| Marked text | Có, vẽ đè tại con trỏ. `setMarkedText` bỏ qua vùng thay. Ghostty nuốt Return, Tab, Esc sau khi chốt. | Có, qua `compositionstart/update/end`. Return sau khi chốt gửi lại sau phần chữ. | Có. Ở 0 ms, app còn vẽ marked text cũ. |
+| ⌫ tới bộ gõ | có (`keyDown` luôn gọi `interpretKeyEvents`) | có | chỉ khi có marked text |
+| Phím không tới bộ gõ | Phím tắt menu của Ghostty và bấm chuột (`mouseDown` không gọi `handleEvent`). Kết luận về Dấu là suy luận, cần kiểm chứng. | phím có ⌘ | mọi phím không phải ký tự khi không có marked text; phím có ⌘ |
+| Marked text | Có, vẽ đè tại con trỏ. `setMarkedText` bỏ qua vùng thay. Ghostty nuốt Return, Tab, Esc sau khi chốt. | Có, qua `compositionstart/update/end`. Return sau khi chốt gửi lại sau phần chữ. | Có. Terminal bỏ phím bộ gõ trả lại trong cùng sự kiện với lần chốt. Ở 0 ms, app còn vẽ marked text cũ. |

@@ -2,7 +2,7 @@
 
 Trang này gom mọi điều Dấu biết về Ghostty: Ghostty làm gì với từng lời gọi của bộ gõ, Dấu và các bộ gõ khác gõ ra sao trong đó, lỗi phía Ghostty và các hướng để Ghostty gõ đúng. Phần cơ chế đọc từ mã nguồn Ghostty. Phần kết quả đo bằng lượt gõ thử, có Telex của Apple làm đối chứng. Quyết định rút ra là D43 (Ô bỏ qua vùng thay chữ). Trang này không chép lại quyết định đó. Người góp mã đọc trang này khi sửa việc gõ trong Ghostty hay khi xét lại D43.
 
-## Hiện trạng (20/12/2026)
+## Hiện trạng (25/12/2026)
 
 - **Thay tại chỗ không làm được trong Ghostty.** Ghostty bỏ qua vùng thay, luôn báo con trỏ ở vị trí 0 và không trả lại chữ đã gõ (mục 1). Dấu không xử lý riêng Ghostty (D43), nên khi thay tại chỗ, chữ ra sai từ phím đầu (mục 2).
 - **Gạch chân gõ đúng ngay từ từ đầu**, kể cả trong shell thật dùng hằng ngày. Ghostty mang nhãn "Đề xuất" (D13). Người dùng tự bật gạch chân cho app này. Dấu không bật gạch chân mặc định cho Ghostty (mục 5, hướng 2 đã loại).
@@ -19,8 +19,8 @@ Các ý dưới đây đọc từ mã Ghostty (`SurfaceView_AppKit.swift`, `Stri
 - **`attributedSubstring`** trả chữ đang bôi đen bất kể vùng hỏi và không trả gì khi không bôi đen. Vì vậy D20 (Thêm dấu cho từ đã gõ) không chạy được trong Ghostty ở mọi chế độ.
 - **Ghostty bỏ chữ bắt đầu bằng ký tự điều khiển nếu chữ đó tới trong lúc nó xử lý phím.** Ký tự điều khiển ở đây là mã dưới 0x20 hoặc DEL (`String.keyEventText`). Chữ đưa sau khi Ghostty xử lý xong phím thì đi qua `committedTextAction` và giữ nguyên DEL.
 - **Ghostty tự vẽ chữ gạch chân.** Ghostty vẽ chữ đang soạn đè tại con trỏ, có gạch chân, bất kể thuộc tính bộ gõ gửi. `setMarkedText` cũng bỏ qua vùng thay.
-- **Ghostty nuốt phần lớn phím đi sau khi bộ gõ chốt chữ gạch chân.** Khi bộ gõ chốt chữ rồi để phím đi tiếp, AppKit gọi `doCommand(by:)`, còn Ghostty bỏ qua lệnh đó. Ghostty chỉ gửi lại ↑ ↓ → (và ← có phím bổ trợ). Return, Tab, Esc, ← thường và ⌃C bị nuốt (`shouldReplayCommittedPreeditKey`).
-- **Chữ chốt kèm `\r` đi nguyên xuống pty.** Ca này xảy ra khi đang có chữ gạch chân, còn bộ gõ đưa chữ chốt kèm `\r` trong một `insertText` lúc Ghostty xử lý Return rồi báo đã xử lý phím. Nhánh chốt chữ gạch chân chỉ bỏ chuỗi gồm đúng một ký tự điều khiển (`shouldSuppressComposingControlInput`), nên `\r` đưa riêng thì bị bỏ. Ý này chỉ đọc từ mã, chưa đo.
+- **Ghostty nuốt phần lớn phím đi sau khi bộ gõ chốt chữ gạch chân.** Khi bộ gõ chốt chữ rồi để phím đi tiếp, AppKit gọi `doCommand(by:)`, còn Ghostty bỏ qua lệnh đó. Ghostty chỉ gửi lại ↑ ↓ → (và ← có phím bổ trợ), và gửi cả khi bộ gõ báo đã xử lý phím. Đo ngày 26/12/2026 với Ghostty 1.4.0, một lượt: ↑, ↓ và → ngay sau từ gạch chân tới terminal đúng một lần mỗi phím, còn Return thì không tới. Return, Tab, Esc, ← thường và ⌃C bị nuốt (`shouldReplayCommittedPreeditKey`).
+- **Chữ chốt kèm `\r` đi nguyên xuống pty.** Ca này xảy ra khi đang có chữ gạch chân, còn bộ gõ đưa chữ chốt kèm `\r` trong một `insertText` lúc Ghostty xử lý Return rồi báo đã xử lý phím. Nhánh chốt chữ gạch chân chỉ bỏ chuỗi gồm đúng một ký tự điều khiển (`shouldSuppressComposingControlInput`), nên `\r` đưa riêng thì bị bỏ. Đo ngày 25/12/2026 với Ghostty 1.4.0, một lượt: "bạn" kèm `\r` xuống tới pty nguyên vẹn, byte cuối là `0d`.
 - **⌫ tới bộ gõ, còn phím tắt menu và bấm chuột thì không.** `keyDown` luôn gọi `interpretKeyEvents`, nên ⌫ tới bộ gõ. Phím tắt menu của Ghostty không tới bộ gõ. Bấm chuột cũng không tới, vì `mouseDown` không gọi `handleEvent`. Với Dấu, ý về bấm chuột là suy luận, chưa kiểm chứng.
 - **Vùng bôi đen chỉ ảnh hưởng phím đầu.** Ghostty mặc định bỏ bôi đen khi gõ (`selection-clear-on-typing`), nên theo mã, vùng bôi đen bằng chuột chỉ ảnh hưởng phím đầu.
 
@@ -75,7 +75,7 @@ Ghostty không làm theo vùng thay và không báo vị trí con trỏ (mục 1
 | 3. Nhận Ghostty theo bundle ID, gửi ký tự xoá từ phím đầu | D43, D5 và mục "Đã cân nhắc và loại bỏ" | Lớn, vì phải dựng lại đường gửi sau phím (mã cũ ở commit d916a0d). | Return hay Tab kết thúc một từ cần khôi phục (D4) giữ từ như đang hiện. vim ở chế độ lệnh và less nhận DEL như phím thường. D20 không chạy. Hướng này dựa vào cách Ghostty xử lý phím, mà PR #15232 đang viết lại phần đó. | Gửi sau phím đúng khi đã nhận ra ô (mục 2). Dùng bundle ID thì bỏ được khâu nhận ra, nhưng chưa đo. |
 | 4. Góp bản sửa để Ghostty làm theo vùng thay | Không | Lớn. Ghostty phải tự theo dõi chữ bộ gõ đã gửi xuống shell. | Không có số đo. | Một người bảo trì Ghostty đang làm lại phần IME. PR IME độc lập #15048 đã không được nhận. Chưa ai bàn về vùng thay (mục 4). |
 | 5. Thử PR #15232 rồi báo kết quả cho Ghostty | Không | Nhỏ. | Hướng này chỉ sửa Return, không sửa thay tại chỗ. | Chưa thử. |
-| 6. Ở chế độ gạch chân, gửi chữ chốt kèm `\r` trong một `insertText` | D5, nếu chỉ áp cho Ghostty | Nhỏ. | Áp cho mọi app thì ô chat xuống dòng thay vì gửi tin, nên hướng này chỉ dùng riêng cho Ghostty được. PR #15232 làm hướng này thừa. | Hướng này suy từ mã (mục 1), chưa đo. |
+| 6. Ở chế độ gạch chân, gửi chữ chốt kèm `\r` trong một `insertText` | D5, nếu chỉ áp cho Ghostty | Nhỏ. | Áp cho mọi app thì ô chat xuống dòng thay vì gửi tin, nên hướng này chỉ dùng riêng cho Ghostty được. PR #15232 làm hướng này thừa. | Đúng với Return (mục 1). Mũi tên thì phải trả ↑, ↓ và → lại, vì Ghostty tự gửi chúng. Dấu làm như vậy ở Terminal của macOS, nơi con trỏ cho biết ô gõ là màn hình terminal (D13 (Gạch chân là đường lui cuối cùng)). Ở Ghostty con trỏ luôn là 0, giống Warp, mà ở Warp ký tự đó nằm lại trong ô lệnh ([`TerminalAndUnderline.md`](TerminalAndUnderline.md) mục 3). |
 
 Dấu theo hướng 1. Hướng 2 đã loại, vì mặc định theo bundle ID là mã Dấu phải giữ cho một app mà nhiều người dùng không cài ([`Decisions.md`](../../Decisions.md) mục "Đã cân nhắc và loại bỏ").
 
@@ -86,7 +86,6 @@ Hướng 3 khác cách gửi ký tự xoá ở mục 2 chỉ ở chỗ bỏ khâ
 - Số đo của mục 2 lấy trên một máy, phần lớn mỗi ô một lượt. Phạm vi từng lượt ghi cạnh số ở [`Compatibility.md`](../Compatibility.md) mục 5.6.
 - Chưa đo Ghostty khi còn vùng bôi đen bằng chuột.
 - Chưa đo Claude Code chạy trong Ghostty. Lượt gõ thử chỉ đo ở dấu nhắc zsh và trong vim.
-- Chưa đo chữ chốt kèm `\r` (mục 1).
 - Chưa đo cách gửi ký tự xoá theo bundle ID từ phím đầu.
 
 ## Phương pháp và bản mã đã đọc

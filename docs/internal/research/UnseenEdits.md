@@ -4,10 +4,10 @@ Trang này phân tích vì sao Dấu đưa chữ đã xoá trở lại trong Ter
 
 ## Hiện trạng (25/12/2026)
 
-- **D11 giữ nguyên.** Chữ đã xoá hiện lại trong Terminal là hệ quả đã chấp nhận của D11, ý "App trả lời chậm". Luật ở mục 3 nằm trong mục "Đã cân nhắc và loại bỏ" của [`docs/Decisions.md`](../../Decisions.md), vì luật đó làm Firefox gõ sai khi trang bận. Ở Terminal, cách gõ Dấu đề xuất là gạch chân (D13 (Gạch chân là đường lui cuối cùng)); gạch chân đúng sau ⌫, ⌃W và ⌃U, nhưng Return, ⇥, ← và ↑ ngay sau từ đang gạch chân thì mất ([`Compatibility.md`](../Compatibility.md) mục 6.5).
+- **D11 giữ nguyên.** Chữ đã xoá hiện lại trong Terminal là hệ quả đã chấp nhận của D11, ý "App trả lời chậm". Luật ở mục 3 nằm trong mục "Đã cân nhắc và loại bỏ" của [`docs/Decisions.md`](../../Decisions.md), vì luật đó làm Firefox gõ sai khi trang bận. Ở Terminal, cách gõ Dấu đề xuất là gạch chân (D13 (Gạch chân là đường lui cuối cùng)); gạch chân đúng với mọi phím đã đo ngay sau một từ ([`Compatibility.md`](../Compatibility.md) mục 6.5).
 - **Gốc của lỗi.** Theo phép chứng minh app chậm của D11, nếu chữ app trả trùng một trạng thái cũ trong các thao tác Dấu vừa gửi thì đó là bằng chứng app chưa áp các thao tác đó. Tiền đề của phép chứng minh có hai vế. Vế thứ nhất là app áp các thao tác theo đúng thứ tự Dấu gửi (D11, đoạn "Vì sao"). Vế thứ hai là app không tự đổi chữ theo phím mà bộ gõ không thấy. Terminal 2.15 không giữ vế thứ hai, vì app này tự xử lý mọi phím không phải ký tự mà không đưa cho bộ gõ (mục 1). Một ⌫, ⌃W, ⌃U hay ← mà Dấu không thấy để lại chữ trước con trỏ đúng bằng một trạng thái cũ, nên phép chứng minh qua và Dấu thay ở vị trí nó tự theo dõi. Đó là cách chữ đã xoá hiện lại.
-- **Phím không tới bộ gõ trong Terminal.** Lượt đo ⌫, ⌃W, ⌃U, ←, →, ↑ và ⇥ ở 120 ms cho thấy không phím nào tới bộ gõ. Bốn phím đầu làm phép chứng minh của Dấu sai. Ba phím ⌫, ⌃W, ⌃U làm chữ ra sai ("hâ" thay cho "h", "chào ânh" thay cho "chào anh", "nh" thay cho "anh"), còn ← vẫn cho chữ đúng nhờ cách Terminal áp vùng thay. Ba phím sau không làm sai, vì chữ chúng để lại không trùng trạng thái cũ nào (mục 1).
-- **Phím tắt ⌘ mà bộ gõ không thấy có một tín hiệu riêng.** App AppKit chạy phím tắt của menu (⌘A ở TextEdit và Notes) mà không đưa phím đó cho bộ gõ. Bộ gõ nhận thêm `flagsChanged`, nên thấy ⌘ nhả ra mà không phím nào tới giữa chừng. Khi đó Dấu hỏi vị trí một lần và reset nếu vị trí đã đổi (D11, ý "Sau phím tắt"). Tín hiệu này không giúp ở Terminal, nơi ⌫, ⌃W, ⌃U không kèm ⌘.
+- **Phím không tới bộ gõ trong Terminal.** Lượt đo ⌫, ⌃W, ⌃U, ←, →, ↑ và ⇥ ở 120 ms cho thấy không phím nào tới bộ gõ. Bốn phím đầu làm phép chứng minh của Dấu sai. Ba phím ⌫, ⌃W, ⌃U làm chữ ra sai ("hâ" thay cho "h", "chào ânh" thay cho "chào anh", "nh" thay cho "anh"), còn ← vẫn cho chữ đúng nhờ cách Terminal áp vùng thay. Ba phím sau không làm sai, vì chữ chúng để lại không trùng trạng thái cũ nào (mục 1). ⌃W và ⌃U nay có tín hiệu riêng (ý dưới), nên chỉ ⌫ còn làm chữ ra sai.
+- **Phím kèm ⌘, ⌃ hay ⌥ mà bộ gõ không thấy có một tín hiệu riêng.** App AppKit chạy phím tắt của menu (⌘A ở TextEdit và Notes) mà không đưa phím đó cho bộ gõ, còn Terminal không đưa cả ⌃W, ⌃U và ⌥⌫. Bộ gõ nhận thêm `flagsChanged`, nên thấy phím bổ trợ nhả ra mà không phím nào tới giữa chừng. Khi đó Dấu hỏi vị trí một lần và reset nếu vị trí đã đổi (D11, ý "Sau phím tắt"). Đo offline, ô trả lời ngay theo chữ đang có: 2.000 dòng có ⌃W mà app tự chạy ra đúng cả, D20 bật hay tắt; không có lần hỏi đó thì 1.890 trong 4.000 dòng ở hai cài đặt ra sai (`scripts/check-typing-change/check.sh`). Tín hiệu này không giúp ở ⌫, vì ⌫ không kèm phím bổ trợ.
 - **Không tín hiệu nào trong một phím tách được hai trường hợp.** Hỏi lại `selectedRange` trong lúc `handle` chạy không thấy câu trả lời đổi ở Terminal (cả khi Terminal chậm thật), Chrome lẫn Firefox. Hình dạng chữ cũng không tách được: Firefox khi trang bận trả đúng dạng chữ mà ⌫ không thấy để lại ở 17/19 phím chậm thật và ở 26/27 khi đo lại (mục 3.3). Bộ đếm phím của hệ thống đọc được nhưng cập nhật trễ, còn sự kiện nhả phím không tới bộ gõ (mục 2).
 - **Luật đã đo cho D11** (mục 3) như sau. Ở nhịp người, chữ trước câu trả lời mà là phần đầu của chữ Dấu đã gõ chỉ chứng minh app chậm khi client đã đưa cho bộ gõ một ⌫ hay một phím di chuyển trong lần kích hoạt đó. Terminal không bao giờ đưa các phím ấy, nên câu trả lời của nó đứng và Dấu dựng lại từ chữ thật.
 - **Luật đo bằng một bản Debug tạm và không dùng được** (mục 3.3). Bốn ô Terminal đúng 12/12. Trong bốn trình duyệt đã đo (Firefox, Chrome, Edge, Safari), luật chỉ làm Firefox sai. Ca sai là trang bận, nhịp người, trước ⌫ đầu tiên của lần kích hoạt: có luật thì sai 5/5 lượt, còn D11 hiện tại đúng 6/6. Firefox cũng có lúc trả lời chậm theo dạng phần đầu khi trang rảnh (3 phím trong 1/9 lượt). Sau một ⌫, Firefox có luật đúng 6/6. Chrome và Edge trả dạng (b), còn Safari không trả lời chậm ở phím nào. Vì vậy ở ba trình duyệt này, luật không từ chối phép chứng minh nào.
@@ -22,8 +22,8 @@ Khi một phím tới bộ gõ, bản Debug ghi một dòng `perf` cho phím đ�
 | Ô | Phím | Shell làm gì | Đáp án | Dấu | Telex của Apple | Phím tới bộ gõ |
 |---|---|---|---|---|---|---|
 | `bksp` | `ha⌫as⌫as⌫as⌫` | ⌫ xoá chữ trước con trỏ | h | hâ (3/3) | h | không |
-| `ctrlw` | `chaof a␗anh` (␗ là ⌃W) | xoá từ "a" | chào anh | chào ânh | chào anh | không |
-| `ctrlu` | `ba␕anh` (␕ là ⌃U) | xoá cả dòng | anh | nh | anh | không |
+| `ctrlw` | `chaof a␗anh` (␗ là ⌃W) | xoá từ "a" | chào anh | chào ânh (bản chưa hỏi lúc ⌃ nhả ra) | chào anh | không |
+| `ctrlu` | `ba␕anh` (␕ là ⌃U) | xoá cả dòng | anh | nh (bản chưa hỏi lúc ⌃ nhả ra) | anh | không |
 | `left` | `chao←f` | dời con trỏ về trước "o" | chào | chào | chafo | không |
 | `right` | `chaof→ anh` | không đổi (cuối dòng) | chào anh | chào anh | chào anh | không |
 | `up` | `xin↑ nhes` | thay dòng bằng "echo xin chào" | echo xin chào nhé | đúng | đúng | không |
@@ -33,7 +33,7 @@ Khi một phím tới bộ gõ, bản Debug ghi một dòng `perf` cho phím đ�
 - Ở `left`, Dấu thay vùng (167, 2), gồm cả chữ "o" nằm sau con trỏ của Terminal. Terminal áp vùng thay theo chữ nó giữ, nên chữ ra đúng. Phép chứng minh vẫn sai về vị trí con trỏ, chỉ là vùng thay tình cờ khớp.
 - Ở `up` và `tab`, chữ sau phím không trùng trạng thái cũ nào. Ở `up`, câu trả lời đi trước vị trí Dấu theo dõi 10 đơn vị, nên Dấu tin câu trả lời và ra đúng.
 - Telex của Apple không có D20 (Thêm dấu cho từ đã gõ), nên "chafo" ở ô `left` là chữ của chính nó.
-- Ba trường hợp chưa đo. ⌘V (dán) chưa đo vì script không đặt clipboard cho Terminal. Return chưa đo ở chế độ thay tại chỗ; ô `return` của script gõ nó trong một shell không chạy gì khi nhấn Return. zsh-autosuggestions chưa đo vì máy đo không cài. Phím nhận một gợi ý của zsh-autosuggestions là →, mà → không tới bộ gõ. Chữ thêm vào khi đó không trùng trạng thái cũ, như ô `tab`.
+- Return cũng không tới bộ gõ khi thay tại chỗ, nên từ cần khôi phục chạy nguyên chữ đang hiện ([`Compatibility.md`](../Compatibility.md) mục 6.5). zsh-autosuggestions chưa đo vì máy đo không cài. Phím nhận một gợi ý của zsh-autosuggestions là →, mà → không tới bộ gõ. Chữ thêm vào khi đó không trùng trạng thái cũ, như ô `tab`.
 
 Lệnh đo là `scripts/research/terminal-unseen-keys/run.sh (--all | --cases ID,ID) [--runs N]`. Lệnh cần bản Debug (`scripts/dev/install-app.sh --debug`).
 
@@ -85,11 +85,12 @@ Kết luận: trong một phím, câu trả lời của app chậm và câu tr�
 | Ô chỉ giữ từ trước con trỏ (Grok Build) | `MonacoInput.md` mục 6 | (b) ở bộ đệm Chromium | như D11 | Không đổi với dạng (b). Với dạng (a) phần đầu trước ⌫ đầu tiên, câu trả lời đứng. Grok Build ở nhịp người chưa đo. |
 | Lần thay đầu của từ, app chậm 1–2 và trước câu trả lời không đủ cả từ (`late_guess`) | D11 | không có phép chứng minh | thay ở vị trí theo dõi | Nếu chữ là phần đầu và chưa thấy ⌫, Dấu dựng lại từ chữ thật. Ca này không gặp ở các lượt của mục 3.3. |
 | Lần đọc của D20 sau ⌫ | `LateAnswerFixes.md` mục 1 | (b) | `late` | không đổi (⌫ vừa tới bộ gõ) |
-| Terminal: ⌫, ⌃W, ⌃U, ← không thấy, nhịp người | mục 1, 5/5 lần chứng minh | (a), phần đầu | sai ("hâ", "chào ânh", "nh") | Dựng lại từ chữ thật, đúng 12/12 (mục 3.3). |
+| Terminal: ⌫, ← không thấy, nhịp người | mục 1 | (a), phần đầu | ⌫ sai ("hâ"), ← đúng nhờ cách Terminal áp vùng thay | Dựng lại từ chữ thật, đúng (mục 3.3). |
+| Terminal: ⌃W, ⌃U không thấy, nhịp người | mục 1 | (a), phần đầu | Lần nhả ⌃ làm Dấu hỏi vị trí và reset khi vị trí đổi (D11, ý "Sau phím tắt"). | Dựng lại từ chữ thật, đúng (mục 3.3). |
 | Terminal: ↑, ⇥, → không thấy | mục 1 | không trùng trạng thái cũ | đúng | không đổi |
 | Ô bỏ qua vùng thay (Ghostty, xterm.js; D43) | `Compatibility.md` mục 6.8 | trái với các thao tác | câu trả lời đứng | không đổi |
 | ⌫ không thấy trong loạt phím dồn | chưa đo | (a), phần đầu | sai | vẫn sai (hệ quả) |
-| ⌘Z hay thao tác khác không thấy ở app có đưa ⌫ | chưa đo | có thể là phần đầu hay không | Coi là app chậm. Riêng với phím tắt ⌘, lần nhả ⌘ làm Dấu hỏi vị trí và reset khi vị trí đổi (D11, ý "Sau phím tắt"). | không đổi (hệ quả) |
+| ⌘Z hay thao tác khác không thấy ở app có đưa ⌫ | chưa đo | có thể là phần đầu hay không | Coi là app chậm. Riêng với phím kèm ⌘, ⌃ hay ⌥, lần nhả phím bổ trợ làm Dấu hỏi vị trí và reset khi vị trí đổi (D11, ý "Sau phím tắt"). | không đổi (hệ quả) |
 
 ### 3.2 Các hướng đã loại
 
