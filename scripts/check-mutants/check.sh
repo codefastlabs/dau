@@ -9,8 +9,8 @@
 # under the real Packages/ is ever written.
 #   --only ID,ID   run only these mutants (every id must exist)
 #   --list         validate the data, print each mutant (id, package, fix) and exit 0; no build
-#   --workers N    mutants tested at the same time (default 4; at most half the cores, but 2 on a
-#                  small machine), each worker in its own copy
+#   --workers N    mutants tested at the same time (default 2, so the Mac stays usable; at most
+#                  half the cores, but 2 on a small machine), each worker in its own copy
 #   --timeout S    seconds one `swift test` may run (default 600); past it the process tree is
 #                  killed and the mutant counts as killed by timeout, reported apart
 #   --input DIR    directory of the data files (default: next to this script)
@@ -62,7 +62,7 @@ source "$selfroot/scripts/lib/args.sh"
 
 root=${DAU_MUTANTS_ROOT:-$selfroot}
 root=${root:A}
-data=$here only=() list=0 timeout=600 workers=4 work=$root/build/mutants
+data=$here only=() list=0 timeout=600 workers=2 work=$root/build/mutants
 while (( $# )); do
   case $1 in
     --only)    arg_list only "$@"; shift 2 ;;
@@ -207,6 +207,7 @@ typeset -i cores=$(sysctl -n hw.ncpu)
 typeset -i most=$(( cores / 2 > 2 ? cores / 2 : 2 ))
 (( workers > most )) && workers=$most
 (( workers > $#selected )) && workers=$#selected
+typeset -ri jobs=2   # compile jobs of one worker; swift build would take every core for each
 
 # One slot per worker: the `swift test` it runs, the mutant, and the source file to put back.
 w_pid=() w_mutant=() w_file=() w_log=()
@@ -253,7 +254,7 @@ cleanup() {
 
 start_swift() { # worker package log argument...: `swift ARGUMENT…` on the worker's copy, in the background
   local k=$1 pkg=$2 logfile=$3; shift 3
-  swift "$@" --package-path $work/w$k/Packages/$pkg > $logfile 2>&1 &
+  nice swift "$@" --jobs $jobs --package-path $work/w$k/Packages/$pkg > $logfile 2>&1 &
   local pid=$!
   w_pid[$k]=$pid w_log[$k]=$logfile w_start[$k]=$EPOCHREALTIME
 }
@@ -359,7 +360,7 @@ start_mutant() { # worker mutant log [swift test argument...]
   [[ $REPLY == *"$olds[i]"* ]] || log_die 2 "$ids[i]: $files[i] đã đổi trong lúc chạy, chạy lại"
   cp -p $file $work/w$k/original.swift || log_die 2 "Không ghi được vào $work/w$k"
   w_file[$k]=$file w_mutant[$k]=$i
-  print -rn -- "${REPLY%%"$olds[i]"*}$news[i]${REPLY#*"$olds[i]"}" > $file
+  print -rn -- "${REPLY/"$olds[i]"/$news[i]}" > $file   # ${…%%…*} takes seconds on a long file
   start_swift $k $pkgs[i] $logfile test "$@"
 }
 
