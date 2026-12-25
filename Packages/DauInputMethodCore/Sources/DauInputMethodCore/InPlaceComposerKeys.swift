@@ -5,11 +5,11 @@ import Foundation
 extension InPlaceComposer {
     // MARK: - Keys
 
-    /// ⌘ went up with no key reaching the input method (`UnseenShortcut`): the app may have
-    /// run a menu key equivalent (⌘A in TextEdit). One `selectedRange` (D11 "Sau phím tắt")
-    /// tells. A caret with no selection keeps the word (⌘ pressed alone, a system shortcut)
-    /// when it is the caret this composer follows, or when it follows none; any other answer
-    /// is handled as a shortcut key.
+    /// ⌘, ⌃ or ⌥ went up with no key reaching the input method (`UnseenShortcut`): the app may
+    /// have run a shortcut itself (⌘A in TextEdit, ⌃W in Terminal). One `selectedRange` (D11 "Sau
+    /// phím tắt") tells. A caret with no selection keeps the word (the modifier pressed alone, a
+    /// system shortcut) when it is the caret this composer follows, or when it follows none; any
+    /// other answer is handled as a shortcut key.
     public mutating func unseenShortcut(
         time: TimeInterval?, engine: inout VietEngine,
         client: some InPlaceClient

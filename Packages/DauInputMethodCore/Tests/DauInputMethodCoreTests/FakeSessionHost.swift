@@ -15,6 +15,7 @@ final class FakeSessionHost: TypingSessionHost {
     private(set) var notes: [String] = []
     private(set) var heldTyped: [InPlaceComposer.Outcome] = []
     private(set) var kinds: [PerfLog.Kind] = []
+    private var unseenShortcut = UnseenShortcut()
 
     init(_ text: String = "", underline: Bool = false) {
         let doc = SessionDocument(text)
@@ -66,6 +67,17 @@ final class FakeSessionHost: TypingSessionHost {
             default: self.key(.character(key))
             }
         }
+    }
+
+    /// ⌘, ⌃ and ⌥ change to `flags` on the keyboard.
+    @discardableResult
+    func modifiers(_ flags: NSEvent.ModifierFlags) -> PerfLog.Kind? {
+        let goingDown = unseenShortcut.goingDown(flags)
+        let unseen = unseenShortcut.modifiersChanged(flags)
+        guard let action = session.action(goingDown: goingDown, unseenShortcut: unseen) else {
+            return nil
+        }
+        return session.perform(action, time: current!.document.now, client: current!)
     }
 
     /// `inTypedClient` false: the click comes from another client than the keys.

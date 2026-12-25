@@ -147,22 +147,42 @@ public final class TypingSession<Host: TypingSessionHost> {
         return false
     }
 
-    /// ⌘ went down (`InPlaceComposer.commandDown`); in-place mode only. nil: nothing sent.
-    public func commandDown(client: Host.Client) -> PerfLog.Kind? {
-        inPlace.commandDown(engine: &engine, client: client)?.kind
+    // MARK: - ⌘, ⌃ and ⌥ on their own
+
+    /// What a change of ⌘, ⌃ or ⌥ on the keyboard asks of the session (`UnseenShortcut`).
+    public enum ModifierAction: Equatable {
+        /// Underline mode, one of them went down: the word is committed as shown, as at the
+        /// shortcut itself. The app may drop a key given back in the same event as a commit (⌃W in
+        /// Terminal), or run the shortcut before the input method sees it (⌘V there; D13).
+        case commitMarkedWord
+        /// In-place mode: `InPlaceComposer.commandDown`.
+        case commandDown
+        /// In-place mode: `InPlaceComposer.controlDown`.
+        case controlDown
+        /// In-place mode: `InPlaceComposer.unseenShortcut`.
+        case unseenShortcut
     }
 
-    /// ⌃ went down. In-place mode: `InPlaceComposer.controlDown`. Underline mode: the word is
-    /// committed as shown, as at the ⌃ shortcut itself, because an app can drop a key given back
-    /// to it in the same event as a commit (Terminal and ⌃W; D13). nil: nothing sent.
-    public func controlDown(client: Host.Client) -> PerfLog.Kind? {
-        if underline { return reset(sender: host.sessionSender) ? .commit : nil }
-        return inPlace.controlDown(engine: &engine, client: client)?.kind
+    /// nil when the change asks nothing. `goingDown` and `unseenShortcut`: what `UnseenShortcut`
+    /// says of the change.
+    public func action(goingDown: NSEvent.ModifierFlags, unseenShortcut: Bool) -> ModifierAction? {
+        if underline { return goingDown.isEmpty ? nil : .commitMarkedWord }
+        if goingDown.contains(.command) { return .commandDown }
+        if unseenShortcut { return .unseenShortcut }
+        return goingDown.contains(.control) ? .controlDown : nil
     }
 
-    /// ⌘ went up with no key seen (`InPlaceComposer.unseenShortcut`); in-place mode only.
-    public func unseenShortcut(time: TimeInterval, client: Host.Client) -> PerfLog.Kind {
-        inPlace.unseenShortcut(time: time, engine: &engine, client: client).kind
+    /// nil: nothing was sent and the word goes on.
+    public func perform(_ action: ModifierAction, time: TimeInterval, client: Host.Client)
+        -> PerfLog.Kind?
+    {
+        switch action {
+        case .commitMarkedWord: reset(sender: host.sessionSender) ? .commit : nil
+        case .commandDown: inPlace.commandDown(engine: &engine, client: client)?.kind
+        case .controlDown: inPlace.controlDown(engine: &engine, client: client)?.kind
+        case .unseenShortcut:
+            inPlace.unseenShortcut(time: time, engine: &engine, client: client).kind
+        }
     }
 
     /// A mouse button went down: the word ends where it is shown before the click moves the

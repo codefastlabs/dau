@@ -1,3 +1,4 @@
+import AppKit
 import DauEngine
 import DauShared
 import Foundation
@@ -9,10 +10,11 @@ import Testing
 /// input method. The field answers at once, so a difference is Dấu's own logic
 /// (`docs/internal/RealRuns.md`, "Tính offline trước").
 ///
-/// `⌫`, `←` and `⏎` are keys. `↩` is a Return the app runs itself, which never reaches the input method.
+/// `⌫`, `←` and `⏎` are keys. The app runs three others itself, and they never reach the input
+/// method: `↩` Return, `␈` a ⌫, and `␗` ⌃W, of which it sees only ⌃ go down and up.
 ///
-/// Older versions of the input method are built with this file: it uses only `FakeDocument` and
-/// `InPlaceComposer.handle`.
+/// Older versions of the input method are built with this file: it uses only `FakeDocument`,
+/// `UnseenShortcut` and what `InPlaceComposer` does at a key and at ⌃.
 struct TypingCase {
     let keys: String
     /// The text the field must hold; nil when only a change between versions says something.
@@ -82,6 +84,48 @@ struct TypingCase {
         }
     }
 
+    /// `count` lines of whole words, a third of them after the start of another word that ⌃W
+    /// deletes.
+    static func linesWithDeletedWords(_ count: Int) -> [TypingCase] {
+        linesWithSlips(count, seed: 4) { word, random in
+            let started = words.randomElement(using: &random)!.keys
+            return started.prefix(Int.random(in: 1...started.count, using: &random)) + "␗"
+                + word.keys
+        }
+    }
+
+    /// `count` such lines where a slip is one or two last keys, deleted by ⌫ and typed again. The
+    /// text must be the one ⌫ gives when the input method sees it.
+    static func linesWithUnseenBackspaces(_ count: Int) -> [TypingCase] {
+        linesWithSlips(count, seed: 5) { word, random in
+            let retyped = word.keys.suffix(Int.random(in: 1...2, using: &random))
+            return word.keys + String(repeating: "␈", count: retyped.count) + retyped
+        }.map { line in
+            let seen = line.keys.replacingOccurrences(of: "␈", with: "⌫")
+            return TypingCase(
+                keys: line.keys, expected: TypingCase(keys: seen, expected: nil).typed().text)
+        }
+    }
+
+    private static func linesWithSlips(
+        _ count: Int, seed: UInt64,
+        slip: ((keys: String, shown: String), inout Seeded) -> String
+    ) -> [TypingCase] {
+        var random = Seeded(state: seed)
+        return (0..<count).map { _ in
+            var keys = ""
+            var text = ""
+            for _ in 0..<Int.random(in: 3...6, using: &random) {
+                let word = words.randomElement(using: &random)!
+                let separator = given[..<3].randomElement(using: &random)!
+                let slips = Int.random(in: 0..<3, using: &random) == 0
+                keys += (slips ? slip(word, &random) : word.keys) + separator
+                text += word.shown + separator
+            }
+            return TypingCase(keys: keys, expected: text)
+        }
+    }
+
     private static func shown(_ separator: String) -> String {
         String(separator.map { $0 == "⏎" || $0 == "↩" ? "\n" : $0 })
     }
@@ -92,6 +136,9 @@ struct TypingCase {
         var composer = InPlaceComposer()
         composer.addMarksEnabled = settings.addMarksToTypedWords
         let field = FakeDocument()
+        let client: any InPlaceClient =
+            keys.contains(where: "␈␗".contains) ? FieldCuttingRanges(document: field) : field
+        var modifiers = UnseenShortcut()
         for key in keys.unicodeScalars {
             field.now += 0.2
             let route: KeyRoute
@@ -99,16 +146,61 @@ struct TypingCase {
             case "↩":
                 field.defaultAction(.endWord)
                 continue
+            case "␈":
+                field.defaultAction(.backspace)
+                continue
+            case "␗":
+                _ = composer.controlDown(engine: &engine, client: client)
+                _ = modifiers.modifiersChanged(.control)
+                field.deleteWordBeforeCursor()
+                if modifiers.modifiersChanged([]) {
+                    _ = composer.unseenShortcut(
+                        time: field.now, engine: &engine, client: client)
+                }
+                continue
             case "⌫": route = .backspace
             case "←": route = .ignore
             case "⏎": route = .endWord
             default: route = .character(key)
             }
-            let outcome = composer.handle(route, time: field.now, engine: &engine, client: field)
+            let outcome = composer.handle(route, time: field.now, engine: &engine, client: client)
             if !outcome.consumed { field.defaultAction(route) }
             if key == "←" { field.cursor = max(0, field.cursor - 1) }
         }
         return field
+    }
+}
+
+/// `document` for an app that runs ⌫ or ⌃W itself: a range that counts letters the input method did
+/// not see go is cut at the end of the text.
+private struct FieldCuttingRanges: InPlaceClient {
+    let document: FakeDocument
+
+    func selectedRange() -> NSRange { document.selectedRange() }
+    func text(in range: NSRange) -> String? { document.text(in: range) }
+    func pause(_ seconds: TimeInterval) { document.pause(seconds) }
+    var waitClock: TimeInterval { document.waitClock }
+
+    func insertText(_ text: String, replacementRange range: NSRange) {
+        var cut = range
+        if range.location != NSNotFound {
+            let end = document.text.utf16.count
+            cut.location = min(range.location, end)
+            cut.length = min(range.length, end - cut.location)
+        }
+        document.insertText(text, replacementRange: cut)
+    }
+}
+
+extension FakeDocument {
+    /// ⌃W of a shell: the spaces before the cursor go, then the word before them.
+    fileprivate func deleteWordBeforeCursor() {
+        var kept = Array(text.utf16)[..<cursor]
+        let after = Array(text.utf16)[cursor...]
+        while kept.last == 0x20 { kept.removeLast() }
+        while let unit = kept.last, unit != 0x20, unit != 0x0A { kept.removeLast() }
+        text = String(decoding: kept + after, as: UTF16.self)
+        cursor = kept.count
     }
 }
 
@@ -130,7 +222,9 @@ struct TypingChangeTests {
 
     @Test("words, unseen Returns and lines come out as the list says")
     func expectedText() {
-        for item in TypingCase.aroundUnseenReturn.prefix(300) + TypingCase.lines(300) {
+        for item in TypingCase.aroundUnseenReturn.prefix(300) + TypingCase.lines(300)
+            + TypingCase.linesWithDeletedWords(300)
+        {
             #expect(item.typed().text == item.expected, "\(item.keys)")
         }
     }
@@ -141,6 +235,7 @@ struct TypingChangeTests {
     func write() throws {
         var cases =
             TypingCase.aroundUnseenReturn + TypingCase.lines(6000) + TypingCase.editedLines(6000)
+            + TypingCase.linesWithDeletedWords(2000) + TypingCase.linesWithUnseenBackspaces(2000)
         if let path = Self.environment["DAU_TYPING_KEYS"] {
             cases = try String(contentsOfFile: path, encoding: .utf8).split(separator: "\n")
                 .map { TypingCase(keys: String($0), expected: nil) }

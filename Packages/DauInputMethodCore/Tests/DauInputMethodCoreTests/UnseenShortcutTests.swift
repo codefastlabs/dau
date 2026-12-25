@@ -3,24 +3,32 @@ import Testing
 
 @testable import DauInputMethodCore
 
-@Suite("UnseenShortcut: a ⌘ shortcut the app ran without the input method seeing the key (D11)")
+@Suite("UnseenShortcut: a shortcut the app ran without the input method seeing the key (D11)")
 struct UnseenShortcutTests {
-    @Test("⌘ down then up with no key in between: a shortcut may have run")
-    func commandWithNoKey() {
-        var watch = UnseenShortcut()
-        let ran1 = watch.modifiersChanged(.command)
-        #expect(!ran1)
-        let ran2 = watch.modifiersChanged([])
-        #expect(ran2)
+    /// `modifiersChanged` for each change in turn.
+    private func changes(
+        _ watch: inout UnseenShortcut, _ flags: NSEvent.ModifierFlags...
+    ) -> [Bool] {
+        flags.map { watch.modifiersChanged($0) }
     }
 
-    @Test("⌘ down, a ⌘ key the input method sees, ⌘ up: nothing more to do")
-    func commandWithSeenKey() {
-        var watch = UnseenShortcut()
-        _ = watch.modifiersChanged(.command)
-        watch.noteEvent(modifiers: .command)
-        let ran3 = watch.modifiersChanged([])
-        #expect(!ran3)
+    @Test("down then up with no key in between: a shortcut may have run")
+    func noKey() {
+        for modifier in [NSEvent.ModifierFlags.command, .control, .option] {
+            var watch = UnseenShortcut()
+            #expect(changes(&watch, modifier, []) == [false, true])
+        }
+    }
+
+    @Test("a key the input method sees with the modifier down: nothing more to do")
+    func seenKey() {
+        for modifier in [NSEvent.ModifierFlags.command, .control, .option] {
+            var watch = UnseenShortcut()
+            _ = watch.modifiersChanged(modifier)
+            watch.noteEvent(modifiers: modifier)
+            let ran = watch.modifiersChanged([])
+            #expect(!ran)
+        }
     }
 
     @Test("a key or click without ⌘ does not count, before ⌘ goes down or after the last ⌘ up")
@@ -28,23 +36,18 @@ struct UnseenShortcutTests {
         var watch = UnseenShortcut()
         watch.noteEvent(modifiers: [])
         watch.noteEvent(modifiers: .shift)
-        _ = watch.modifiersChanged(.command)
-        let ran4 = watch.modifiersChanged([])
-        #expect(ran4)
+        watch.noteEvent(modifiers: .control)
+        #expect(changes(&watch, .command, []) == [false, true])
     }
 
     @Test("Chrome order: the ⌘ key arrives before ⌘ goes down, and the next keys before ⌘ goes up")
     func lateModifierEvents() {
         var watch = UnseenShortcut()
         watch.noteEvent(modifiers: .command)
-        _ = watch.modifiersChanged(.command)
-        let first = watch.modifiersChanged([])
-        #expect(!first)
+        #expect(changes(&watch, .command, []) == [false, false])
         watch.noteEvent(modifiers: [.command, .shift])
         watch.noteEvent(modifiers: [])
-        _ = watch.modifiersChanged([.command, .shift])
-        let second = watch.modifiersChanged([])
-        #expect(!second)
+        #expect(changes(&watch, [.command, .shift], []) == [false, false])
     }
 
     @Test("a seen ⌘ key counts for one ⌘ up only")
@@ -53,36 +56,43 @@ struct UnseenShortcutTests {
         _ = watch.modifiersChanged(.command)
         watch.noteEvent(modifiers: .command)
         watch.noteEvent(modifiers: .command)
-        _ = watch.modifiersChanged([])
-        _ = watch.modifiersChanged(.command)
-        let next = watch.modifiersChanged([])
-        #expect(next)
+        #expect(changes(&watch, [], .command, []) == [false, false, true])
     }
 
     @Test("⇧ alone never counts, and ⇧ going up while ⌘ stays down does not end the shortcut")
-    func otherModifiers() {
+    func shift() {
         var watch = UnseenShortcut()
-        let ran5 = watch.modifiersChanged(.shift)
-        #expect(!ran5)
-        let ran6 = watch.modifiersChanged([])
-        #expect(!ran6)
-        let ran7 = watch.modifiersChanged([.command, .shift])
-        #expect(!ran7)
-        let ran8 = watch.modifiersChanged(.command)
-        #expect(!ran8)
-        let ran9 = watch.modifiersChanged([])
-        #expect(ran9)
+        #expect(changes(&watch, .shift, []) == [false, false])
+        #expect(
+            changes(&watch, [.command, .shift], .command, []) == [false, false, true])
     }
 
-    @Test("⌃ goes down once, whatever other modifier changes while it is held")
-    func controlGoesDown() {
+    @Test("modifiers held together are asked about once, when the last goes up")
+    func heldTogether() {
         var watch = UnseenShortcut()
-        #expect(watch.controlGoesDown(.control))
+        #expect(
+            changes(&watch, .control, [.control, .option], .option, [], .shift, [])
+                == [false, false, false, true, false, false])
+    }
+
+    @Test("a key seen with ⌘ does not hide a ⌃ shortcut of the same press")
+    func seenWithAnotherModifier() {
+        var watch = UnseenShortcut()
+        _ = watch.modifiersChanged(.command)
+        watch.noteEvent(modifiers: .command)
+        #expect(changes(&watch, [.command, .control], .command, []) == [false, false, true])
+    }
+
+    @Test("a modifier goes down once per press, whatever others do meanwhile")
+    func goingDown() {
+        var watch = UnseenShortcut()
+        #expect(watch.goingDown(.shift) == [])
+        #expect(watch.goingDown([.control, .shift]) == .control)
         _ = watch.modifiersChanged(.control)
-        #expect(!watch.controlGoesDown([.control, .shift]))
+        #expect(watch.goingDown([.control, .shift]) == [])
+        #expect(watch.goingDown([.control, .option]) == .option)
         _ = watch.modifiersChanged([])
-        #expect(!watch.controlGoesDown(.shift))
-        #expect(watch.controlGoesDown(.control))
+        #expect(watch.goingDown([.control, .command]) == [.control, .command])
     }
 
     @Test("⌘ held across an activation belongs to the other app")
@@ -90,7 +100,7 @@ struct UnseenShortcutTests {
         var watch = UnseenShortcut()
         _ = watch.modifiersChanged(.command)
         watch.reset()
-        let ran10 = watch.modifiersChanged([])
-        #expect(!ran10)
+        let ran = watch.modifiersChanged([])
+        #expect(!ran)
     }
 }

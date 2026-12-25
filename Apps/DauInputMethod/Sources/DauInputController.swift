@@ -57,9 +57,9 @@ final class DauInputController: IMKInputController {
 
     override func recognizedEvents(_ sender: Any!) -> Int {
         // Mouse downs reach `handle` so a click resets the word (D4, D11). The click itself
-        // always goes to the app (handle returns false). Modifier changes show a ⌘ shortcut
-        // the app ran without sending the key here (`UnseenShortcut`), and the copies a client
-        // sends again tell when it ran one it did send (`ModifierCopies`).
+        // always goes to the app (handle returns false). Modifier changes show a shortcut the app
+        // ran without sending the key here (`UnseenShortcut`), and the copies a client sends
+        // again tell when it ran one it did send (`ModifierCopies`).
         let mask: NSEvent.EventTypeMask = [
             .keyDown, .flagsChanged, .leftMouseDown, .rightMouseDown, .otherMouseDown,
         ]
@@ -77,7 +77,7 @@ final class DauInputController: IMKInputController {
             })
         else {
             // A modifier change is not a key: the word goes on (`UnseenShortcut` misses at
-            // most one ⌘ going up).
+            // most one shortcut).
             if event?.type == .flagsChanged {
                 if change == .copyAfterShortcut {
                     outsideKey { [weak self] in self?.session.typeHeldKeys(sender: sender) }
@@ -107,27 +107,23 @@ final class DauInputController: IMKInputController {
 
         // D18: IMK may pass nil or odd events (seen from the Emoji palette).
         guard let event else { return false }
-        var commandDown = false
-        var unseen = false
+        var modifierAction: TypingSession<DauInputController>.ModifierAction?
         switch event.type {
         case .keyDown:
             unseenShortcut.noteEvent(modifiers: event.modifierFlags)
         case .flagsChanged:
-            // ⌘ matters in in-place mode only (D11 "Sau phím tắt"): in underline mode the word is
-            // marked text the app holds (D13), with no caret to check. The modifier change always
-            // goes to the app. A copy the client sends again is not a key of the typist.
+            // The modifier change always goes to the app. A copy the client sends again is not a
+            // key of the typist.
             let change = change ?? .keyboard
-            commandDown = change == .keyboard && unseenShortcut.commandGoesDown(event.modifierFlags)
-            let controlDown =
-                change == .keyboard && unseenShortcut.controlGoesDown(event.modifierFlags)
-            unseen = change == .keyboard && unseenShortcut.modifiersChanged(event.modifierFlags)
+            let goingDown =
+                change == .keyboard ? unseenShortcut.goingDown(event.modifierFlags) : []
+            let unseen = change == .keyboard && unseenShortcut.modifiersChanged(event.modifierFlags)
             #if DEBUG
                 captureModifiers(event, change: change, unseen: unseen)
             #endif
             if change == .copyAfterShortcut { session.typeHeldKeys(sender: sender) }
-            guard controlDown || (!session.underline && (unseen || commandDown)) else {
-                return false
-            }
+            modifierAction = session.action(goingDown: goingDown, unseenShortcut: unseen)
+            guard modifierAction != nil else { return false }
         case .leftMouseDown, .rightMouseDown, .otherMouseDown:
             unseenShortcut.noteEvent(modifiers: event.modifierFlags)
             let clicked = sender.map { ObjectIdentifier($0 as AnyObject) }
@@ -148,20 +144,10 @@ final class DauInputController: IMKInputController {
         noteClient(sender)
 
         let timed = TimedClient(client)
-        if event.type == .flagsChanged {
-            // In in-place mode, ⌘ or ⌃ alone leaves the word; only a word end the app ran itself
-            // is ended (D4).
-            let kind =
-                if session.underline {
-                    session.controlDown(client: timed)
-                } else if commandDown {
-                    session.commandDown(client: timed)
-                } else if unseen {
-                    session.unseenShortcut(time: event.timestamp, client: timed)
-                } else {
-                    session.controlDown(client: timed)
-                }
-            guard let kind else { return false }
+        if let modifierAction {
+            guard
+                let kind = session.perform(modifierAction, time: event.timestamp, client: timed)
+            else { return false }
             keySeq = record(
                 KeyResult(kind: kind), calls: timed.calls, start: start,
                 eventTime: event.timestamp)

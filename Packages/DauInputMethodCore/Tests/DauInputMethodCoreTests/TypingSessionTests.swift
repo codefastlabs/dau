@@ -266,8 +266,9 @@ struct TypingSessionCommitTests {
         let host = FakeSessionHost()
         host.type("Sunrise")
         host.current?.document.defaultAction(.endWord)
-        #expect(host.session.controlDown(client: host.current!) == .unseenWordEnd)
-        #expect(host.session.controlDown(client: host.current!) == nil)
+        #expect(host.modifiers(.control) == .unseenWordEnd)
+        #expect(host.modifiers([]) == .shortcutKept)
+        #expect(host.modifiers(.control) == nil)
         host.type("tooi ")
         #expect(host.current?.text == "Sunrise\ntôi ")
     }
@@ -355,50 +356,50 @@ struct TypingSessionResetTests {
         #expect(old.text == "viêt" && host.current?.text == "")
     }
 
-    @Test("underline: ⌃ going down commits the word as shown, so the ⌃ shortcut finds none")
-    func controlCommitsMarkedWord() {
+    @Test(
+        "underline: ⌃, ⌥ or ⌘ going down commits the word as shown, so the shortcut finds none",
+        arguments: [NSEvent.ModifierFlags.control, .option, .command])
+    func modifierCommitsMarkedWord(_ modifier: NSEvent.ModifierFlags) {
         let host = FakeSessionHost(underline: true)
-        host.type("chaof a")
-        #expect(host.session.controlDown(client: host.current!) == .commit)
-        #expect(host.current?.text == "chào a")
+        // Not restored, as a shortcut restores nothing (D4).
+        host.type("chaof Sunrise")
+        let shown = host.current!.marked
+        #expect(shown != "Sunrise")
+        #expect(host.modifiers(modifier) == .commit)
+        #expect(host.current?.text == "chào " + shown)
         #expect(host.current?.marked == "")
         #expect(!host.session.isComposing)
         let inserts = host.current?.insertCount
         host.key(.ignore)
+        #expect(host.modifiers([]) == nil)
         #expect(host.current?.insertCount == inserts)
-        host.type("s ")
-        #expect(host.current?.text == "chào as ")
+        host.type(" as ")
+        #expect(host.current?.text == "chào " + shown + " á ")
     }
 
-    @Test("underline: ⌃ going down does not restore the word, as the ⌃ shortcut does not")
-    func controlKeepsMarkedWordAsShown() {
+    @Test("underline: a modifier outside a word, or ⇧ in one, sends nothing")
+    func modifierSendsNothing() {
         let host = FakeSessionHost(underline: true)
-        host.type("Sunrise")
-        let shown = host.current!.marked
-        #expect(shown != "Sunrise")
-        #expect(host.session.controlDown(client: host.current!) == .commit)
-        #expect(host.current?.text == shown)
-    }
-
-    @Test("underline: ⌃ going down outside a word sends nothing")
-    func controlOutsideMarkedWord() {
-        let host = FakeSessionHost(underline: true)
-        #expect(host.session.controlDown(client: host.current!) == nil)
-        host.type("chaof ")
+        #expect(host.modifiers(.control) == nil)
+        #expect(host.modifiers([]) == nil)
+        host.type("chaof b")
         let inserts = host.current?.insertCount
-        #expect(host.session.controlDown(client: host.current!) == nil)
+        #expect(host.modifiers(.shift) == nil)
+        #expect(host.modifiers([]) == nil)
         #expect(host.current?.insertCount == inserts)
+        #expect(host.current?.marked == "b")
     }
 
-    @Test("⌘ went up with no key seen: the word goes on only when the caret is where it was")
-    func unseenShortcut() {
+    @Test(
+        "in place: after ⌃, ⌥ or ⌘ with no key seen, the word goes on only if the caret has not moved",
+        arguments: [NSEvent.ModifierFlags.control, .option, .command])
+    func unseenShortcut(_ modifier: NSEvent.ModifierFlags) {
         for moved in [false, true] {
             let host = FakeSessionHost()
-            let doc = host.current!
             host.type("vieet")
-            if moved { doc.document.cursor = 0 }
-            let kind = host.session.unseenShortcut(time: doc.document.now + 1, client: doc)
-            #expect(kind == (moved ? .reset : .shortcutKept))
+            #expect(host.modifiers(modifier) == nil)
+            if moved { host.current!.document.cursor = 0 }
+            #expect(host.modifiers([]) == (moved ? .reset : .shortcutKept))
             #expect(host.session.isComposing == !moved)
         }
     }
@@ -408,25 +409,14 @@ struct TypingSessionResetTests {
         let host = FakeSessionHost()
         let doc = host.current!
         host.type("Sunrise")
-        #expect(host.session.commandDown(client: doc) == nil)
+        #expect(host.session.perform(.commandDown, time: 1, client: doc) == nil)
         #expect(host.session.isComposing)
         doc.document.defaultAction(.endWord)
-        #expect(host.session.commandDown(client: doc) == .unseenWordEnd)
+        #expect(host.session.perform(.commandDown, time: 1, client: doc) == .unseenWordEnd)
         #expect(doc.text == "Sunrise\n")
         #expect(!host.session.isComposing)
-        #expect(host.session.commandDown(client: doc) == nil)
-        #expect(host.session.unseenShortcut(time: 1, client: doc) == .shortcutKept)
-    }
-
-    @Test("⌘ goes down once per press, whatever other modifiers do meanwhile")
-    func commandGoesDown() {
-        var shortcut = UnseenShortcut()
-        #expect(!shortcut.commandGoesDown(.shift))
-        #expect(shortcut.commandGoesDown(.command))
-        _ = shortcut.modifiersChanged(.command)
-        #expect(!shortcut.commandGoesDown([.command, .shift]))
-        _ = shortcut.modifiersChanged([])
-        #expect(shortcut.commandGoesDown(.command))
+        #expect(host.session.perform(.commandDown, time: 1, client: doc) == nil)
+        #expect(host.session.perform(.unseenShortcut, time: 1, client: doc) == .shortcutKept)
     }
 
     @Test("a keyboard change before deactivateServer has no copy after it")
