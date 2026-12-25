@@ -81,8 +81,8 @@
 #                     ⇥ Tab (terminal, and the code editor cells webstorm, vscode, vscodefile,
 #                     grokbuild, sublime and xcode, where it indents), and terminal only: ↑, →, ␗ ⌃W,
 #                     ␕ ⌃U (keys a shell's line editor acts on; docs/internal/research/UnseenEdits.md).
-#                     The {…} tokens of KeySender.swift ({cmd+a}, {esc}, {wait:MS}, {appswitch}) are
-#                     accepted too; {return} counts as ↩.
+#                     The {…} tokens of KeySender.swift ({cmd+a}, {esc}, {ctrl}, {wait:MS},
+#                     {appswitch}) are accepted too; {return} counts as ↩.
 #   --terminal-command CMD
 #                     terminal only: the window runs CMD (Terminal's `do script`) instead of the
 #                     default shell's prompt (scripts/research/terminal-unseen-keys/run.sh).

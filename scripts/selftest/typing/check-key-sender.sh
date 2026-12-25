@@ -45,8 +45,9 @@ RECORDER=$(dau_swift_tool key-event-recorder $HERE/KeyEventRecorder.swift) || ex
 OUT=$ROOT/build/key-sender-check
 mkdir -p $OUT
 
-# Keys and the key codes expected to go down, in order: A b ⌘Z c ⌥⌫ ⌘⇧Z Esc Home ← e.
-KEYS='Ab{cmd+z}c{opt+delete}{cmd+shift+z}{esc}{home}←e'
+# Keys and the key codes expected to go down, in order: A b ⌘Z c ⌥⌫ ⌘⇧Z Esc Home ← e. ⌃ on its own
+# comes last: it has no key going down, which the pace is measured between.
+KEYS='Ab{cmd+z}c{opt+delete}{cmd+shift+z}{esc}{home}←e{ctrl}'
 EXPECTED_CODES='0 11 6 8 51 6 53 115 123 14'
 DELAY_MS=80
 

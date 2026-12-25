@@ -18,6 +18,7 @@
 //       {mods+key}  mods any of cmd opt shift ctrl joined by +; key one character above, a name
 //                   (return tab space esc delete fwddelete left right up down home end pgup pgdn)
 //                   or kc:N (a virtual key code): {cmd+a} {opt+delete} {esc} {ctrl+shift+kc:50}
+//       {ctrl}      that modifier on its own, down and up; also {cmd} {opt} {shift}
 //       {wait:MS}   MS ms more before the next key
 //       {appswitch} ⌘⇥ to the previous app, then ⌘⇥ back to this one
 //     ⇄ runs --switch-cmd with /bin/zsh -c and waits for it.
@@ -154,6 +155,8 @@ struct Stroke {
     /// laptop keyboard, Home, End, Page Up, Page Down and Forward Delete need Fn.
     var keyFlags: CGEventFlags = []
     let label: String
+    /// The key is this modifier, pressed on its own.
+    var alone: Modifier?
 }
 
 enum Step {
@@ -221,9 +224,13 @@ func stroke(for character: Character) -> Stroke? {
     return nil
 }
 
-/// `{cmd+a}`, `{opt+delete}`, `{ctrl+shift+kc:50}`, `{wait:200}`, `{appswitch}`.
+/// `{cmd+a}`, `{opt+delete}`, `{ctrl+shift+kc:50}`, `{ctrl}`, `{wait:200}`, `{appswitch}`.
 func step(forToken token: String) -> Step? {
     if token == "appswitch" { return .appSwitch }
+    if let modifier = Modifier(rawValue: token) {
+        return .stroke(
+            Stroke(code: modifier.code, modifiers: [], label: "{\(token)}", alone: modifier))
+    }
     if token.hasPrefix("wait:") {
         guard let ms = Double(token.dropFirst(5)), ms >= 0 else { return nil }
         return .wait(ms)
@@ -502,6 +509,14 @@ func wait(until deadline: UInt64) {
 /// key went down.
 @discardableResult
 func send(_ stroke: Stroke, down: UInt64, timing: Timing) -> UInt64 {
+    if let modifier = stroke.alone {
+        wait(until: down)
+        let posted = mach_absolute_time()
+        pressModifier(modifier)
+        wait(until: posted + machTicks(milliseconds: timing.keyUp))
+        releaseModifier(modifier)
+        return posted
+    }
     if !stroke.modifiers.isEmpty {
         wait(until: down - min(down, machTicks(milliseconds: timing.modifierLead)))
         for modifier in stroke.modifiers { pressModifier(modifier) }
@@ -573,7 +588,7 @@ for (index, step) in steps.enumerated() {
         if let change = frontChange() { fail(change, status: 3) }
         lastDown = mach_absolute_time()
     case .stroke(let stroke):
-        let shortcut = stroke.modifiers.contains { $0 != .shift }
+        let shortcut = stroke.alone != nil || stroke.modifiers.contains { $0 != .shift }
         if downTimes.isEmpty || shortcut || strokesSinceCheck >= 8 {
             if let change = frontChange() { fail(change, status: 3) }
             strokesSinceCheck = 0

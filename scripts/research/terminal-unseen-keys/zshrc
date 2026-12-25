@@ -14,3 +14,11 @@ mark-return() { LBUFFER+='↵' }
 zle -N mark-return
 bindkey '^M' mark-return
 bindkey '^J' mark-return
+# Esc on its own leaves a mark too. An arrow or ⌥ key starts with the same byte, with the rest of its
+# bytes right behind.
+KEYTIMEOUT=5
+mark-escape() { LBUFFER+='␛' }
+zle -N mark-escape
+bindkey '^[' mark-escape
+# ⌥⌫ deletes a character, whether the profile of Terminal sends ⌫ or, with Option as Meta, Esc ⌫.
+bindkey '^[^?' backward-delete-char
