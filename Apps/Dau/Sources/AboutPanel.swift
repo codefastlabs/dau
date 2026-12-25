@@ -4,8 +4,16 @@ import AppKit
 /// and its links. The copyright line is `NSHumanReadableCopyright` (InfoPlist.xcstrings).
 @MainActor
 enum AboutPanel {
-    static let websiteURL = URL(string: "https://dau.codefastlabs.com")!
+    /// The website in the language the app shows (D41).
+    static var websiteURL: URL {
+        websiteURL(language: Bundle.main.preferredLocalizations.first)
+    }
     static let sourceURL = URL(string: "https://github.com/codefastlabs/dau")!
+
+    /// The site does not switch by itself: Vietnamese is at the root, English at /en (D45).
+    static func websiteURL(language: String?) -> URL {
+        URL(string: "https://dau.codefastlabs.com" + (language == "vi" ? "" : "/en"))!
+    }
 
     static func show() {
         NSApp.orderFrontStandardAboutPanel(

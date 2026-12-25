@@ -22,4 +22,13 @@ struct AboutPanelTests {
         }
         #expect(urls == [AboutPanel.websiteURL, AboutPanel.sourceURL])
     }
+
+    @Test(
+        "the website opens in the language Dấu shows (D45)",
+        arguments: [
+            ("vi", "https://dau.codefastlabs.com"), ("en", "https://dau.codefastlabs.com/en"),
+        ])
+    func websiteLanguage(_ language: String, _ address: String) {
+        #expect(AboutPanel.websiteURL(language: language).absoluteString == address)
+    }
 }
