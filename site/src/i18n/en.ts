@@ -150,7 +150,7 @@ export const en = {
         label: "Smart",
         title: "Tune it the way you like",
         text: "Turn restoring non-Vietnamese words and adding marks to typed words on or off, with examples right below.",
-        alt: "The Dấu window, Smart pane: switches for restoring non-Vietnamese words and adding marks to typed words, with examples.",
+        alt: "The Dấu window, Smart Typing pane: switches for restoring non-Vietnamese words and adding marks to typed words, with examples.",
       },
       {
         label: "Apps",
@@ -177,12 +177,12 @@ export const en = {
       {
         title: "Open Dấu and turn off the old input method",
         text: "If another Vietnamese input method is running, Dấu shows you how to turn it off so marks aren’t added twice. If there isn’t one, Dấu skips this step.",
-        alt: "The Dấu welcome window, Check for an old input method step: it reports OpenKey is running and shows how to quit it.",
+        alt: "The Dấu welcome window, Check Other Input Methods step: it reports OpenKey is running and shows how to quit it.",
       },
       {
-        title: "Click “Enable Dấu”",
+        title: "Click “Turn On Dấu”",
         text: "System Settings will close, reopen and ask you one question. Dấu tells you beforehand so it’s no surprise.",
-        alt: "The Dấu welcome window, Enable Dấu step: the Enable Dấu button and a heads-up about the macOS dialog.",
+        alt: "The Dấu welcome window, Turn On Dấu step: the Turn On Dấu button and a heads-up about the macOS dialog.",
       },
       {
         title: "Click Allow",
@@ -197,7 +197,7 @@ export const en = {
       {
         title: "Pick a typing method and try it",
         text: "Choose Telex, VNI or Simple Telex, then try typing right in the window.",
-        alt: "The Dấu welcome window, Choose a typing method step: the three methods and a box to try typing in.",
+        alt: "The Dấu welcome window, Choose a Typing Method step: the three methods and a box to try typing in.",
       },
       {
         title: "Type anywhere",

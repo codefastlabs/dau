@@ -24,7 +24,7 @@ Xem thêm tại https://dau.codefastlabs.com/#day.
 
 Khi bạn mở Dấu và có bản mới, Dấu báo cho bạn và hỏi trước khi cài.
 
-Các ứng dụng đã kiểm, kể cả những ứng dụng còn giới hạn đã biết, nằm trong danh sách ở https://dau.codefastlabs.com/#typing-table.
+Các ứng dụng đã kiểm, kể cả những ứng dụng còn giới hạn đã biết, nằm trong danh sách ở https://dau.codefastlabs.com/#measured.
 
 **English**
 
@@ -47,6 +47,6 @@ More at https://dau.codefastlabs.com/#day.
 
 When you open Dấu and a new build is out, Dấu tells you and asks before installing it.
 
-Apps checked with Dấu, including those with known limits, are listed at https://dau.codefastlabs.com/#typing-table.
+Apps checked with Dấu, including those with known limits, are listed at https://dau.codefastlabs.com/#measured.
 
 <!-- changelog -->
