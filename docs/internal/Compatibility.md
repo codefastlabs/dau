@@ -2,11 +2,11 @@
 
 Trang này ghi Dấu gõ đúng hay sai trong từng ứng dụng đã gõ thử, ở điều kiện nào, các giới hạn còn lại và cách thử. Người dùng Dấu đọc mục "Hiện trạng" để biết ứng dụng mình dùng đã gõ thử chưa và kết quả ra sao. Người phát triển Dấu đọc các mục sau khi sửa lỗi gõ ở một ứng dụng, đo lại nó hay đổi nhãn "Đề xuất". Mỗi số đo ghi máy, ngày và phiên bản ứng dụng ngay cạnh nó. Ô nào chưa thử thì ghi "chưa đo". Trang này không phải lời hứa (N5 (Chỉ hứa điều đã kiểm chứng)); trang web chỉ dùng kết quả theo [`Website.md`](Website.md).
 
-## Hiện trạng (24/12/2026)
+## Hiện trạng (25/12/2026)
 
 Dấu đưa chữ vào ứng dụng theo hai cách. Cách mặc định là thay tại chỗ: Dấu thay chữ ngay trong ô gõ và không gạch chân. Cách thứ hai là gạch chân, dành cho ứng dụng mà thay tại chỗ còn sai. Người dùng bật gạch chân cho từng ứng dụng (D5 (Quy tắc theo ứng dụng)). Nhãn "Đề xuất" đánh dấu ứng dụng mà Dấu khuyên bật gạch chân, theo tiêu chí của D13 (Gạch chân là đường lui cuối cùng).
 
-Bảng dưới đây tóm tắt kết quả của từng ứng dụng. "Đúng" nghĩa là chữ cuối cùng khớp đáp án ở mọi lượt đã đo, trừ các lỗi ghi ở cột cuối. Số lượt, nhịp và bản Dấu của từng ô nằm ở mục được dẫn. Ứng dụng không có trong bảng thì chưa gõ thử.
+Bảng dưới đây tóm tắt kết quả của từng ứng dụng. "Đúng" nghĩa là chữ cuối cùng khớp đáp án ở mọi lượt đã đo, trừ các lỗi ghi ở cột cuối. Số lượt, nhịp và bản Dấu của từng ô nằm ở mục được dẫn. Ứng dụng không có trong bảng thì chưa gõ thử, trừ Pages (mục 3). Cột "Lần đo gần nhất" không tính lượt quét một câu ở 30 ms ngày 21/12/2026 (mục 5.5).
 
 | Ứng dụng | Thay tại chỗ | Gạch chân | "Đề xuất" | Lần đo gần nhất | Lỗi và giới hạn còn lại |
 |---|---|---|---|---|---|
@@ -17,7 +17,7 @@ Bảng dưới đây tóm tắt kết quả của từng ứng dụng. "Đúng" 
 | Brave | đúng | chưa đo | không | 15/12/2026, máy M3 Max, Brave 159.1.101.63 | không có (mục 5.2) |
 | Vivaldi | đúng | chưa đo | không | 15/12/2026, máy M3 Max, Vivaldi 8.3.4191.57 | không có (mục 5.2) |
 | Zen | đúng | chưa đo | không | 15/12/2026, máy M3 Max, Zen 1.26b | không có (mục 5.2) |
-| VS Code | đúng | đúng | không | 23/12/2026, máy M1 Pro, VS Code 1.151.1 | Ở 10 ms, gõ nhiều ca trong một cửa sổ có lượt sai, là mức 3 của D13 (mục 6.11); khi app bận chưa đo (mục 5.3) |
+| VS Code | đúng | đúng | không | 23/12/2026, máy M1 Pro, VS Code 1.151.1 | Ở 10 ms, gõ nhiều ca trong một cửa sổ có lượt sai, chưa rõ cơ chế nên là mức 2 của D13 ([`Progress.md`](Progress.md)); khi app bận chưa đo (mục 5.3) |
 | Terminal tích hợp của VS Code (xterm.js) | sai | đúng | không (D43) | 03/12/2026, máy M1 Pro, VS Code 1.149.0 | Ô bỏ qua vùng thay (mục 6.8) |
 | Terminal tích hợp của Grok Build (xterm.js) | sai | đúng | không (D43) | 23/12/2026, máy M1 Pro, Grok Build 3.35.11 | Ô bỏ qua vùng thay (mục 5.4, 6.8) |
 | xterm.js (trang thử trong Chrome) | sai | đúng | không | 03/12/2026, máy M1 Pro, Chrome 158, xterm.js 5.5.0 | Ô bỏ qua vùng thay (mục 6.8) |
@@ -25,9 +25,9 @@ Bảng dưới đây tóm tắt kết quả của từng ứng dụng. "Đúng" 
 | Zed | đúng | chưa đo | không | 23/12/2026, máy M1 Pro, Zed 1.33.0 | Return không tới bộ gõ; Dấu nhận ra ranh giới qua chữ đọc được (mục 5.13) |
 | Sublime Text | đúng | không thêm dấu được cho từ đã chốt | không | 20/12/2026, máy M3 Max, Build 4215 | Tab tới thành lời đòi chốt từ (mục 5.13) |
 | Xcode | đúng | chưa đo | không | 12/12/2026, máy M3 Max, Xcode 27.2 | không có (mục 5.11) |
-| WebStorm, trình soạn thảo | đúng | đúng | không | 21/12/2026, máy M3 Max, WebStorm 2026.3.2 | Vệt vùng chọn một khung hình (mục 6.10) |
+| WebStorm, trình soạn thảo | đúng | đúng | không | 21/12/2026, máy M3 Max, WebStorm 2026.3.2 | Vệt vùng chọn một khung hình (mục 6.10); Return và Tab ngay sau từ cần khôi phục giữ nguyên chữ đang hiện (D4, ý "Ô chọn rồi gõ") |
 | WebStorm, terminal | sai | đúng | không (D43) | 17/11/2026, WebStorm 2026.3 | Ô bỏ qua vùng thay (mục 6.8) |
-| Terminal | sai khi phím dồn, từ 30 ms trở xuống | đúng ở 5–20 ms | **có** | 21/12/2026, máy M1 Pro, Terminal 2.15 | ⌫ và các phím không phải ký tự không tới bộ gõ (mục 5.5, 6.5) |
+| Terminal | sai sau ⌫, ⌃W và ⌃U ở mọi nhịp; có lượt sai khi phím dồn từ 30 ms trở xuống | đúng ở 5–20 ms | **có** | 21/12/2026, máy M1 Pro, Terminal 2.15 | ⌫ và các phím không phải ký tự không tới bộ gõ (mục 5.5, 6.5) |
 | Ghostty | sai | đúng, nhưng Return ngay sau từ bị nuốt | **có** | 02/12/2026, máy M3 Max (cách gửi phím cũ) | Ô bỏ qua vùng thay (mục 5.6, 6.8) |
 | Notes | đúng | chưa đo | không | 21/12/2026, máy M3 Max, Notes 4.13 | ⌘⇧Z của Notes không trả lại từ (mục 5.8); tự sửa chính tả của macOS (mục 6.1) |
 | TextEdit | đúng | chưa đo | không | 23/12/2026, máy M1 Pro, TextEdit 1.21 | Tự sửa chính tả của macOS (mục 6.1) |
@@ -47,7 +47,7 @@ Bảng dưới đây tóm tắt kết quả của từng ứng dụng. "Đúng" 
 
 - Nhịp là khoảng nghỉ giữa hai phím khi script tự gõ (`--delay` của `scripts/selftest/typing/run.sh`). Khoảng cách thật lúc phím tới bộ gõ có thể khác nhịp này (mục 4.2). Gửi cả chuỗi một lần (0 ms) không là tiêu chí (D13).
 - Arc và các app Electron khác chưa đo, nên chưa có nhãn (D13). Kết quả của Chrome, Edge, VS Code hay Grok Build không suy ra cho chúng, vì kết quả đo ở app này không suy ra cho app kia. Nếu đo mà thấy sai thì gắn nhãn theo D13.
-- 29 trong 46 ứng dụng ở mục 3 có số đo (với JetBrains IDE thì chỉ có WebStorm). Danh sách chưa đo nằm ở mục 7.
+- 29 trong 46 ứng dụng ở mục 3 có số đo (với JetBrains IDE thì chỉ có WebStorm). Pages mới gõ một câu nên chưa tính vào đó. Danh sách chưa đo nằm ở mục 7.
 
 ## 1. Danh sách tương thích
 
@@ -102,7 +102,7 @@ Cột công nghệ đọc từ bundle (`Contents/Frameworks`, `otool -L`), khôn
 | Văn phòng | Word | `com.microsoft.Word` | vỏ AppKit, bộ soạn chữ riêng (suy luận) | chưa đo |
 | Văn phòng | Excel | `com.microsoft.Excel` | như Word (suy luận) | chưa đo; ô bảng tính có chế độ sửa riêng |
 | Văn phòng | PowerPoint | `com.microsoft.Powerpoint` | như Word (suy luận) | chưa đo |
-| Văn phòng | Pages | `com.apple.Pages` (bản Creator Studio); bản iWork cũ: `com.apple.iWork.Pages` | AppKit, bộ soạn chữ riêng của iWork | chưa đo; quy tắc phải ghi cả hai ID |
+| Văn phòng | Pages | `com.apple.Pages` (bản Creator Studio); bản iWork cũ: `com.apple.iWork.Pages` | AppKit, bộ soạn chữ riêng của iWork | mới gõ đúng một câu ở 30 ms (21/12/2026, mục 5.5), chưa đo ⌫ và D20; quy tắc phải ghi cả hai ID |
 | Văn phòng | Numbers | `com.apple.Numbers` (bản Creator Studio); bản iWork cũ: `com.apple.iWork.Numbers` | như Pages | chưa đo; ô bảng tính |
 | Văn phòng | Keynote | `com.apple.Keynote` (bản Creator Studio); bản iWork cũ: `com.apple.iWork.Keynote` | như Pages | chưa đo |
 | Văn phòng | Google Docs | web | trình duyệt; vẽ bằng canvas từ 2021 ([Google Workspace Updates](https://workspaceupdates.googleblog.com/2021/05/Google-Docs-Canvas-Based-Rendering-Update.html)), chữ nhập qua một ô ẩn (suy luận) | đã đo, mục 5.10: sai (lúc đo: Chrome 157.0.8103.79) |
@@ -258,7 +258,7 @@ Cơ chế Chrome trả lời chậm, phép chứng minh app chậm và các bả
 
 #### Chrome khi trang rảnh
 
-- Gạch chân ở 0 ms đúng ở Chrome, Edge và Firefox.
+- Gạch chân đúng ở Chrome, Edge và Firefox khi gửi phím không nghỉ qua System Events, tức khoảng 20 ms một phím (suy luận theo mục 4.2).
 - `selectedRange` của Chrome là 415 / 694, của Edge là 369 / 6.828 và của Firefox là 265 / 1.174 µs.
 - Thang nhịp ngày 13/12/2026 nằm ở đầu mục 5. Ở 1 ms, Chrome chưa đúng ổn định. Bản Debug `9c3553a` đúng 2/3. Ở nhóm 10 lượt mỗi bản cùng ngày, bản Release `5e4b222` sai 2/10, bản Debug tắt log sai 0/10 và bản Debug bật log sai 0/10. Số lượt này chưa đủ để nói các bản khác nhau. Lượt sai thay nhầm chữ ở đầu câu, cùng dạng với lượt sai đã chẩn đoán ở [`ChromeStaleAnswerPastEditLimit.md`](research/ChromeStaleAnswerPastEditLimit.md). Cơ chế chưa kiểm trên các lượt sai này, vì không lượt nào có log.
 - Ca mũi tên rồi thêm dấu (`arrow-edit` của bộ hồi quy) đúng khi trang rảnh (21/12/2026, đầu mục 5).
@@ -298,7 +298,7 @@ Cơ chế Chrome trả lời chậm, phép chứng minh app chậm và các bả
 
 ### 5.3 VS Code
 
-VS Code gõ đúng ở mọi nhịp từ 30 ms xuống 1 ms ngày 13/12/2026, khi máy rảnh lẫn khi cả máy chịu tải, và đúng mọi ca của bộ hồi quy ngày 21/12/2026 (VS Code 1.151.1; đầu mục 5). Câu `edit` có "Hoc ⌫j", nên các lượt này kiểm cả ⌫ (D32) lẫn thêm dấu cho từ đã gõ (D20). Gạch chân đúng ở 0 ms. VS Code không có nhãn "Đề xuất". Terminal tích hợp (xterm.js) bỏ qua vùng thay, nên thay tại chỗ ở đó sai (D43 (Ô bỏ qua vùng thay chữ); mục 6.8). VS Code khi app bận chưa đo.
+VS Code gõ đúng ở mọi nhịp từ 30 ms xuống 1 ms ngày 13/12/2026, khi máy rảnh lẫn khi cả máy chịu tải, và đúng mọi ca của bộ hồi quy ngày 21/12/2026 (VS Code 1.151.1; đầu mục 5). Câu `edit` có "Hoc ⌫j", nên các lượt này kiểm cả ⌫ (D32) lẫn thêm dấu cho từ đã gõ (D20). Gạch chân đúng khi gửi phím không nghỉ qua System Events, tức khoảng 20 ms một phím (suy luận theo mục 4.2). VS Code không có nhãn "Đề xuất". Terminal tích hợp (xterm.js) bỏ qua vùng thay, nên thay tại chỗ ở đó sai (D43 (Ô bỏ qua vùng thay chữ); mục 6.8). VS Code khi app bận chưa đo.
 
 Trình soạn thảo của VS Code nhận chữ qua EditContext, nên kiểu vị trí không đi theo chế độ hỗ trợ trình đọc màn hình như ở Grok Build ([`MonacoInput.md`](research/MonacoInput.md) mục 1).
 
@@ -308,7 +308,7 @@ Trình soạn thảo của VS Code nhận chữ qua EditContext, nên kiểu v�
 
 ### 5.4 Grok Build
 
-Khung agent và ô nhập Agents của Grok Build gõ đúng ở mọi lượt đã đo. Trình soạn thảo gõ đúng ở nhịp gõ thật, với cả cài đặt `editor.accessibilitySupport` là `on` lẫn mặc định `auto` (05/12/2026, Grok Build 3.33.23). Ở đầu một tệp trống, trước Return đầu tiên từ khi Dấu khởi động, " as ", "(ddaay ", "\"oo " và ⌘S rồi " as " ra " á ", "(đây )", "\"ô " và " á " (đúng 1/1 mỗi câu; dấu ")" do trình soạn thảo tự đóng ngoặc, suy luận; 23/12/2026, máy M1 Pro, Grok Build 3.35.11, Telex, 80 ± 30 ms, cài đặt mặc định `auto`, vì tệp cài đặt không có mục này). Ở câu ⌘S, thanh trạng thái không có mục "Screen Reader Optimized", nên ô chỉ giữ từ trước con trỏ (suy luận theo `MonacoInput.md` mục 2). Kiểu vị trí Grok Build trả đi theo cài đặt đó. Dấu gõ đúng ở cả ba cài đặt đã đo (cơ chế ở [`MonacoInput.md`](research/MonacoInput.md) mục 2 và 5). Khi ô chỉ giữ từ trước con trỏ còn một ca hiếm chưa sửa là thế hoà ở đầu văn bản. Các ô ghi "chưa đo" ở bảng dưới thì chưa đo. Gạch chân mới đo ở terminal tích hợp. Grok Build không có nhãn "Đề xuất".
+Ở khung agent và ô nhập Agents của Grok Build, Dấu gõ đúng ở nhịp gõ thật, trừ hai lỗi: khi trang bị dừng, và khi gõ nhanh ngay sau ⌘L vào ô chat có sẵn chữ hay phần đính kèm (các lượt đo ở dưới). Trình soạn thảo gõ đúng ở nhịp gõ thật, với cả cài đặt `editor.accessibilitySupport` là `on` lẫn mặc định `auto` (05/12/2026, Grok Build 3.33.23). Ở đầu một tệp trống, trước Return đầu tiên từ khi Dấu khởi động, " as ", "(ddaay ", "\"oo " và ⌘S rồi " as " ra " á ", "(đây )", "\"ô " và " á " (đúng 1/1 mỗi câu; dấu ")" do trình soạn thảo tự đóng ngoặc, suy luận; 23/12/2026, máy M1 Pro, Grok Build 3.35.11, Telex, 80 ± 30 ms, cài đặt mặc định `auto`, vì tệp cài đặt không có mục này). Ở câu ⌘S, thanh trạng thái không có mục "Screen Reader Optimized", nên ô chỉ giữ từ trước con trỏ (suy luận theo `MonacoInput.md` mục 2). Kiểu vị trí Grok Build trả đi theo cài đặt đó. Dấu gõ đúng ở cả ba cài đặt đã đo (cơ chế ở [`MonacoInput.md`](research/MonacoInput.md) mục 2 và 5). Khi ô chỉ giữ từ trước con trỏ còn một ca hiếm chưa sửa là thế hoà ở đầu văn bản. Các ô ghi "chưa đo" ở bảng dưới thì chưa đo. Gạch chân mới đo ở terminal tích hợp. Grok Build không có nhãn "Đề xuất".
 
 Grok Build là một app với một bundle ID nhưng có hai kiểu cửa sổ. Cửa sổ Agents mở khi chạy app và có ô nhập ở giữa; cửa sổ này cũng mở được tệp, terminal và trình duyệt ở khung bên. Cửa sổ IDE có giao diện kiểu VS Code, gồm trình soạn thảo và khung agent (mở bằng ⌘L). Ở cửa sổ IDE, ⌘L trong trình soạn thảo đưa con trỏ sang ô chat, kèm phần đính kèm (như `@ghi-chu.md:1`) nằm ngay trong ô khi đang chọn chữ; ⌘L trong ô chat đóng khung agent. Ở cửa sổ Agents, ⌘L từ một tệp không chọn chữ chỉ đưa con trỏ sang ô chat (3.36.4, 24/12/2026). Ngoài app còn Grok Build TUI (lệnh `grok`), chạy trong một app terminal ([tài liệu của Grok Build](https://docs.grok.com/build/agents-window/agent/agents-window)). Tới bản 3.32, app tên là Cursor. Từ bản 3.33, gói app là `Grok Build.app` (cask Homebrew `grok-build-app`), còn bundle ID và tên tiến trình (`Cursor`) không đổi, nên `typing/run.sh` tìm app theo bundle ID.
 
@@ -345,7 +345,7 @@ Bảy ô mới đo cùng một điều kiện: 23/12/2026, máy M1 Pro, macOS 27
   - Câu `edit` ở 5 ms đúng 10/10. Trong cả 10 lượt, Dấu ở hệ ô giữ và nhận ra loại ô ở từ đầu tiên có câu trả lời khác vị trí theo dõi. Không phím nào lệch. Không lượt nào gặp câu trả lời là vùng thay còn chọn (`mid_replace=1`: 0) hay ca "đeeuf".
   - Đối chứng Telex của Apple ở 10 ms (1 lượt) chỉ khác đáp án ở "mêting" và "Hocj", tức D4 và D20 mà nó không có, nên ô đo hợp lệ.
   - Lượt "5 ms" này gửi qua System Events, nên nhịp thật khoảng 23 ms (mục 4.2).
-- Với cài đặt `auto` (mặc định), ngày 02/12/2026 trên máy M1 Pro, trình soạn thảo của Grok Build 3.32.24 là ô chỉ giữ từ trước con trỏ. Với bản có sửa của D11 và phím chữ gửi bằng CGEvent chưa mang cờ phím bổ trợ (mục 4.2), câu `edit` sai 1 từ ở 10 ms và sai 13–32 từ ở 5 ms (4/4 lượt). Ở 5 ms, các phím dồn ngay từ đầu văn bản trống, nên Dấu không nhận ra loại ô. Ca 5 ms này cần 200 phím mỗi giây đều đặn từ đầu một văn bản trống, nhịp mà người gõ thật không tạo ra (mục 4.2), nên không ghi là giới hạn của Dấu.
+- Với cài đặt `auto` (mặc định), ngày 02/12/2026 trên máy M1 Pro, trình soạn thảo của Grok Build 3.32.24 là ô chỉ giữ từ trước con trỏ. Với bản có sửa của D11 và phím chữ gửi bằng CGEvent chưa mang cờ phím bổ trợ (mục 4.2), câu `edit` sai 1 từ ở 10 ms và sai 13–32 từ ở 5 ms (4/4 lượt). Ở 5 ms, các phím dồn ngay từ đầu văn bản trống, nên Dấu không nhận ra loại ô. Ca 5 ms này cần 200 phím mỗi giây đều đặn từ đầu một văn bản trống, nhịp mà người gõ thật không tạo ra (mục 4.2), nên là lỗi mức 3 (mục 6.11).
 - Khi cài đặt là `auto`, một app đặt `AXManualAccessibility` của Grok Build thành true thì chế độ hỗ trợ trình đọc màn hình bật ở các cửa sổ mở sau đó, cho tới khi thuộc tính đó về false (23/12/2026, Grok Build 3.35.11, theo mục "Screen Reader Optimized" trên thanh trạng thái). Điều gì bật chế độ này trên máy người dùng thì chưa rõ. Ở các lượt buổi sáng ngày 17/11/2026 (Grok Build 3.30.14, cài đặt `auto`), Grok Build cũng tính vị trí từ đầu văn bản.
 - Grok Build 3.33.23 đo ngày 05/12/2026 trên máy M3 Max, macOS 27.2.1, với bộ gõ bản Release `b712a57` và câu `edit` gửi bằng CGEvent. Với cài đặt `"editor.accessibilitySupport": "on"`, câu đúng 3/3 ở 30 ms và 2/2 ở 20 ms. Với mặc định `auto`, câu cũng đúng 3/3 ở 30 ms và 2/2 ở 20 ms. Bản Release không ghi log theo phím (D8), nên lượt này không cho biết Grok Build trả vị trí theo kiểu nào. Lệnh là `scripts/selftest/typing/run.sh --delay 30 --keys "$(scripts/selftest/load/run.sh --text edit --print keys)" --expect "$(scripts/selftest/load/run.sh --text edit --print expect)" --apps grokbuild`, với `--delay 20` cho nhịp 20 ms.
 
@@ -396,7 +396,7 @@ Bảy ô mới đo cùng một điều kiện: 23/12/2026, máy M1 Pro, macOS 27
 
 ### 5.5 Terminal
 
-Terminal mang nhãn "Đề xuất" (D13), vì thay tại chỗ còn sai khi phím dồn, còn gạch chân thì đúng ở 5, 10 và 20 ms. Ngày 13/12/2026, Dấu gõ đúng mọi lượt ở 30 ms, đúng 8/9 lượt ở 20 ms và sai mọi lượt từ 10 ms trở xuống (đầu mục 5). Telex của Apple cũng sai từ 10 ms trở xuống, còn ở 20 ms nó đúng chữ của nó. Terminal không đưa ⌫, ⌃W, ⌃U, các mũi tên và ⇥ cho bộ gõ, nên thêm dấu cho từ đã gõ sau ⌫ (D20) ra "hocj" và chữ đã xoá có thể hiện lại (mục 6.5). Terminal áp phím bất đồng bộ (mục 6.2).
+Terminal mang nhãn "Đề xuất" (D13), vì ở nhịp người gõ thay tại chỗ còn sai sau ⌫, ⌃W và ⌃U (mục 6.5). Gạch chân đúng với một câu thường ở 5, 10 và 20 ms, chưa đo với ⌫. Ngày 13/12/2026, Dấu gõ đúng mọi lượt ở 30 ms, đúng 8/9 lượt ở 20 ms và sai mọi lượt từ 10 ms trở xuống (đầu mục 5); ngày 21/12/2026 trên máy khác, ở 30 ms đúng 2/3 lượt (cuối mục này). Telex của Apple cũng sai từ 10 ms trở xuống, còn ở 20 ms nó đúng chữ của nó. Terminal không đưa ⌫, ⌃W, ⌃U, các mũi tên và ⇥ cho bộ gõ, nên thêm dấu cho từ đã gõ sau ⌫ (D20) ra "hocj" và chữ đã xoá có thể hiện lại (mục 6.5). Terminal áp phím bất đồng bộ (mục 6.2).
 
 - Thang nhịp ngày 13/12/2026 (máy M3 Max, Terminal 2.15, cách gửi phím hiện nay) nằm ở bảng đầu mục 5. Telex của Apple, một lượt mỗi nhịp, ở 20 ms chỉ khác đáp án ở "mêting", tức đúng chữ của nó. Ở 10, 5, 2 và 1 ms, nó cũng sai và sai nhiều từ hơn Dấu. Phép đo chưa tách được phần do Terminal và phần do macOS.
 - Gạch chân ở 0 ms sai. Chữ chốt đúng, nhưng Terminal còn vẽ marked text cũ tới phím sau. Ở 5, 10 và 20 ms thì gạch chân đúng (3/3 ngày 17/11/2026). 0 ms không phải tiêu chí (D13).
@@ -645,7 +645,7 @@ Figma có hai loại ô: lớp chữ trên vùng thiết kế (công cụ Text) 
 - Ngày 03/12/2026, trên máy M1 Pro, Dấu hỏi lại mỗi 2 ms trong 20 ms ngay sau lần đọc của phép chứng minh app chậm. Câu trả lời không đổi lần nào ở Terminal 2.15 khi phím dồn 10 ms (0/53, trong đó 33 lần app chậm thật), ở Chrome 158 (0/3) và ở Firefox 161 (0/19) khi trang bận ([`UnseenEdits.md`](research/UnseenEdits.md) mục 2).
 - Nguyên nhân không phải do thiếu quyền Trợ năng. Bộ gõ không có quyền đó mà vẫn đúng khi phím không dồn, như Terminal đúng 9/9 ở 30 ms (13/12/2026, mục 5.5).
 - Dấu xử lý theo D11 ý "App trả lời chậm" (cơ chế ở [`Architecture.md`](Architecture.md) mục "App trả lời chậm"). Dấu vẫn hỏi `selectedRange` ở phím có thay chữ và tự theo dõi vị trí con trỏ. Khi vị trí app trả khác, Dấu đọc chữ trước con trỏ một lần để chứng minh app chỉ chưa áp các thao tác vừa gõ, rồi thay ở vị trí tự theo dõi. Nếu không chứng minh được thì Dấu dựng lại hoặc reset.
-- Ở các app đã đo, chữ tiếng Việt đúng, trừ app bỏ qua vùng thay (mục 6.8) và Terminal. Ở Terminal, ⌫, ⌃W và ⌃U làm Dấu ra sai chữ cả ở 120 ms, vì Terminal không đưa các phím đó cho bộ gõ (mục 6.5). Khi phím dồn từ 30 ms trở xuống, Terminal còn có lượt sai (mục 5.5).
+- Ở các app đã đo, chữ tiếng Việt đúng, trừ app bỏ qua vùng thay (mục 6.8), vùng thiết kế của Figma (mục 5.15), Google Docs (mục 5.10) và Terminal. Ở Terminal, ⌫, ⌃W và ⌃U làm Dấu ra sai chữ cả ở 120 ms, vì Terminal không đưa các phím đó cho bộ gõ (mục 6.5). Khi phím dồn từ 30 ms trở xuống, Terminal còn có lượt sai (mục 5.5).
 - Dấu không dùng ba hướng sau. Hướng thứ nhất tự cộng dồn vị trí từ một vị trí gốc thay vì hỏi, nhưng vị trí gốc cũng là ảnh chụp cũ. VS Code còn đổi gốc toạ độ. Hướng thứ hai chờ ứng dụng rồi hỏi lại. Hướng thứ ba so chữ trước con trỏ bằng `attributedSubstring` làm phép thay, nhưng Safari trả chữ cũ, nên cách này hỏng cả Safari.
 - Dữ liệu công khai không cho biết người gõ tay có khi nào gõ hai phím cách nhau dưới 10 ms hay không ([`CompetitorComparison.md`](research/CompetitorComparison.md) mục 3). Một người gõ tiếng Việt trong một phiên (02/12/2026, máy M1 Pro) có 4 trong 601 khoảng cách dưới 10 ms. Lúc tới bộ gõ, không khoảng nào dưới 2 ms. Phím lặp khi giữ phím, máy dưới tải hay ứng dụng tạm đứng có thể làm phím đến dồn (suy luận).
 
@@ -691,11 +691,10 @@ Lỗi này còn làm chữ đã xoá hiện lại. Sau một ⌫ mà Dấu khôn
 
 Các lỗi dưới đây chỉ gặp ở điều kiện vượt mức dùng thật, nên theo D13 ý "Mức của lỗi gõ" chúng không chặn mốc hay bản phát hành. Mỗi lỗi ghi điều kiện sai, ranh giới mà Dấu đúng và cơ chế. Lỗi nào gặp ở điều kiện nhẹ hơn ranh giới hay có người dùng báo thì lên mức và thành việc mở ở [`Progress.md`](Progress.md).
 
-- **Chrome, ⌘A rồi gõ đè khi trang treo.** Ở `--busy 900:1000`, hai ca ⌘A sai 7/12 lượt ("Chúc mưngf", "Chucs mừng"); ở 600:1000, `select-all` sai 1/3. Ranh giới: ở 300:1000 đúng 3/3, khi trang rảnh đúng 12/12. Cơ chế: sau phím tắt, Dấu chỉ cho câu trả lời chậm tối đa hai thao tác so với vị trí neo (D11 ý "Sau phím tắt"), còn trang treo chậm tới bốn thao tác. Telex của Apple ở cùng điều kiện mất ⌘A. Số đo ở mục 5.2.
-- **Chrome ở 1 ms khi trang rảnh.** Bản Release có lượt thay nhầm chữ ở đầu câu (sai 2/10). Ranh giới: đúng mọi lượt ở 30–2 ms. Cơ chế: câu trả lời cũ kéo dài quá số thao tác Dấu nhớ, nên phép chứng minh app chậm không còn đủ thao tác ([`ChromeStaleAnswerPastEditLimit.md`](research/ChromeStaleAnswerPastEditLimit.md) mục 17; lượt sai ở 1 ms chưa có log). Số đo ở mục 5.2.
-- **Chrome ở 10 ms, ⌘Z, ⌘⇧Z rồi gõ (`undo-redo`).** Sai 6/6 lượt ở bản `9faad69` ("Hôm nay trời đẹpáqua"), chưa tái hiện sau 4 lượt ở 10 ms từ khi Dấu giữ chữ tới bản sao ⌘. Ranh giới: đúng ở 80 ± 30 ms, khi trang rảnh lẫn khi trang bận 900:1000. Cơ chế: Chrome áp Undo, Redo sau các chữ gõ tiếp và không báo vùng chọn mới sau đó ([`ChromeShortcutOrder.md`](research/ChromeShortcutOrder.md) mục 1.4). Số đo ở đầu mục 5, đoạn "Phím tắt ⌘ rồi gõ tiếp".
-- **VS Code ở 10 ms, mọi ca gõ trong một cửa sổ (`select-word`).** Sai 2/6 lượt ("tuyeetj"). Ranh giới: cách mở lại cửa sổ cho từng ô, là cách của bộ hồi quy, đúng 18/18 ô ở 10 ms, và Telex của Apple ở cùng cách đúng 3/3. Cơ chế chưa rõ ([`TypingTestAppReuse.md`](research/TypingTestAppReuse.md) mục 4.1).
-- **App giữ Return như Zed, D20 tắt, gõ tiếp dưới 50 ms sau ⌫.** Khi ⌫ đã lùi quá chữ Dấu gõ, chữ quanh Return kế tiếp có thể hỏng: "dd⌫⌫xin↩Sunrise↩←" ra "xiínunrise". Chỉ thấy trên app giả (23/12/2026), chưa gõ ở app thật. Ranh giới: sai ở 20, 30 và 45 ms một phím, đúng ở 60 và 80 ms; D20 bật (mặc định) thì đúng. Cơ chế: app có thể chưa áp ⌫ nên Dấu không hỏi vị trí con trỏ (N3 ý "Ngoại lệ app giữ Return"), và không có vị trí thì Dấu không thấy Return bị giữ. Một phím nhanh ngay sau ⌫ có thể đã đủ gây lỗi (suy luận, chưa kiểm).
+- **Chrome, ⌘A rồi gõ đè khi trang treo.** Ở `--busy 900:1000`, hai ca ⌘A sai 7/12 lượt ("Chúc mưngf", "Chucs mừng"); ở 600:1000, `select-all` sai 1/3. Ranh giới: ở 300:1000 đúng 3/3, khi trang rảnh đúng 8/8. Cơ chế: sau phím tắt, Dấu chỉ cho câu trả lời chậm tối đa hai thao tác so với vị trí neo (D11 ý "Sau phím tắt"), còn trang treo chậm tới bốn thao tác. Telex của Apple ở cùng điều kiện mất ⌘A. Số đo ở mục 5.2.
+- **Chrome ở 1 ms khi trang rảnh.** Bản Release có lượt thay nhầm chữ ở đầu câu (sai 2/10). Ranh giới: đúng mọi lượt ở 30–2 ms. Cơ chế: câu trả lời cũ kéo dài quá số thao tác Dấu nhớ, nên phép chứng minh app chậm không còn đủ thao tác ([`ChromeStaleAnswerPastEditLimit.md`](research/ChromeStaleAnswerPastEditLimit.md) mục 4, từ log của một lượt sai ở bản Debug; hai lượt sai của bản Release chưa có log). Số đo ở mục 5.2.
+- **Chrome ở 10 ms, ⌘Z, ⌘⇧Z rồi gõ (`undo-redo`).** Sai 6/6 lượt ở bản `9faad69` ("Hôm nay trời đẹpáqua"), chưa tái hiện sau 4 lượt ở 10 ms, trong đó hai lượt chạy trước khi Dấu giữ chữ tới bản sao ⌘, nên chưa kết luận được việc giữ chữ đã sửa lỗi này. Ranh giới: đúng ở 80 ± 30 ms, khi trang rảnh lẫn khi trang bận 900:1000. Cơ chế: Chrome áp Undo, Redo sau các chữ gõ tiếp và không báo vùng chọn mới sau đó ([`ChromeShortcutOrder.md`](research/ChromeShortcutOrder.md) mục 1.4). Số đo ở đầu mục 5, đoạn "Phím tắt ⌘ rồi gõ tiếp".
+- **Grok Build ở 5 ms, từ đầu một văn bản trống (câu `edit`, cài đặt `auto`).** Sai 13–32 từ ở 4/4 lượt ngày 02/12/2026, còn đúng 6/6 ngày 12/12/2026 trên máy khác (mục 5.4 và 5.13). Ranh giới: đúng ở 80 ± 30 ms. Cơ chế: phím dồn từ đầu văn bản nên Dấu chưa nhận ra ô chỉ giữ từ trước con trỏ.
 
 ## 7. Còn mở
 
@@ -709,7 +708,7 @@ Lỗi của Dấu trong M11:
 Chưa gắn mốc:
 
 - Ở Chrome, lần hỏi khi ⌘ nhả ra (D11, ý "Sau phím tắt") còn chạy sau phím tắt mà bộ gõ đã thấy ở 1/12 ô khi trang rảnh; chữ không sai, nên đây là lời gọi thừa theo N3 chứ không phải lỗi gõ (đầu mục 5, đoạn "Phím tắt ⌘ rồi gõ tiếp").
-- Với Google Docs (Chrome và Safari), cần tìm cách sửa khi bộ gõ chỉ thấy một ký tự trước con trỏ (mục 5.10). Các đường đã xét nằm ở [`WebEditorInput.md`](research/WebEditorInput.md) mục 10. Sửa nhiều bước và gửi thẳng vùng thay rộng hơn đều đã đo và không được (mục 10.6 của file đó).
+- Với Google Docs (Chrome và Safari), gõ sai là giới hạn đã biết, vì bộ gõ chỉ thấy một ký tự trước con trỏ (mục 5.10). Các đường đã xét nằm ở [`WebEditorInput.md`](research/WebEditorInput.md) mục 10. Sửa nhiều bước và gửi thẳng vùng thay rộng hơn đều đã đo và không được (mục 10.6 của file đó).
 - Các ứng dụng chưa đo (mục 3) là Arc, JetBrains IDE trừ WebStorm, iTerm2, Telegram Desktop, Slack, Microsoft Teams, Word, Excel, PowerPoint, Pages, Numbers, Keynote, Google Sheets, Messages, Spotlight, Finder, Raycast, Alfred và phần còn lại của Mail. Các ứng dụng Electron đáng thử thêm là Claude (`com.anthropic.claudefordesktop`), GitHub Desktop (`com.github.GitHubClient`) và Postman (`com.postmanlabs.mac`). Ngoài ra còn Zoom (`us.zoom.xos`).
 - VS Code khi app bận chưa đo.
 - Cú bấm chuột giữa một từ mới đo ở Zed ngày 23/12/2026 (mục 5.13), chưa đo ở các app khác. Mũi tên rồi thêm dấu (D4 × D20) là ca `arrow-edit` của bộ hồi quy, đã đo ở 9 ô ngày 21/12/2026 và ở Brave, Vivaldi, Zen ngày 15/12/2026 (đầu mục 5, mục 5.1, 5.2).

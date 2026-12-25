@@ -207,7 +207,7 @@ Mỗi mục có ba dòng: lỗi đã gặp, cách kiểm và điều kiện đ�
    - Các lần mở app, mỗi lần kiểm gì, cách chờ và cách thử lại ghi trong chú thích đầu [`run.sh`](../../scripts/selftest/settings-window/run.sh), [`AXCheck.swift`](../../scripts/selftest/settings-window/AXCheck.swift) và [`Check.swift`](../../scripts/selftest/settings-window/Check.swift).
    - Lượt nhanh chỉ kiểm tiêu điểm và ô tìm sidebar (mục 15, 18) bằng `run.sh --out <thư-mục-ra> --yes --focus`; lượt này vẫn chiếm màn hình.
 
-2. So với mockup. Bước này chỉ đối chiếu nội dung (D9) và không có tiêu chí đạt; số đo lấy từ `real.txt`. Hãy đặt bản chụp artboard trong `docs/canvas/` cạnh ảnh cửa sổ thật mà lệnh ở bước 1 chụp: `real/`, `always-<light|dark>/`, `onboarding/`, `report/` (so với các artboard `ReportWindow…`, ảnh `report-<trạng thái>-<giao diện>.png`) và `updates-release/` (so với artboard "SettingsAbout" ở hai giá trị `stage`). Danh sách artboard nằm ở [`docs/canvas/README.md`](../canvas/README.md). Không có artboard tối, nên app ở chế độ tối so với mockup sáng.
+2. So với mockup. Bước này chỉ đối chiếu nội dung (D9) và không có tiêu chí đạt; số đo lấy từ `real.txt`. Hãy đặt bản chụp artboard trong `docs/canvas/` cạnh ảnh cửa sổ thật mà lệnh ở bước 1 chụp: `real/`, `always-<light|dark>/`, `onboarding/`, `report/` (so với các artboard `ReportWindow…`, ảnh `report-<trạng thái>-<giao diện>.png`) và `updates-release/` (so với artboard "SettingsAbout" ở hai giá trị `stage`). Danh sách artboard nằm ở [`docs/canvas/README.md`](../canvas/README.md). Chế độ tối chỉ có artboard `SettingsDark`, nên trang khác ở chế độ tối so với mockup sáng.
 
 3. Chạy test:
 

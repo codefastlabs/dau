@@ -139,7 +139,7 @@ final class SettingsSplitViewController: NSSplitViewController {
 
         // `sceneBridgingOptions` is `[]` for a host that is not the window's
         // `contentViewController`. Only the page host fills the toolbar and title (page
-        // title, the Apps page's "+" and search field): two hosts filling one toolbar has
+        // title, the Apps page's search field): two hosts filling one toolbar has
         // no documented outcome.
         sidebarHost.sceneBridgingOptions = []
         detailHost.sceneBridgingOptions = [.toolbars, .title]

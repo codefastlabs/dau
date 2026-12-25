@@ -103,7 +103,7 @@ Artboard: [OnboardingEnableError](../canvas/OnboardingEnableError.png).
 
 - Một màn "Chưa cài được Dấu" dùng cho hai trường hợp, với hai cách xử lý. Trường hợp thứ nhất là lỗi khi chép, khi kiểm chữ ký hay khi đăng ký. Trường hợp thứ hai là bộ gõ đã cài bị thay: chữ ký không hợp lệ, không do Apple cấp, khác Team ID với app hoặc sai định danh bộ gõ (D37).
 - Với trường hợp bộ gõ bị thay, màn này thay cho màn "Trước khi bấm" khi bản đang chạy là bản chủ và bộ gõ đã cài nhưng chưa bật. Bản không phải bản chủ không kiểm chữ ký. Nếu Dấu đã bật thì bước 2 vẫn là "Đã bật". Banner của cửa sổ Cài đặt lo việc này. Dấu kiểm lại mỗi khi cửa sổ được kích hoạt; nếu phát hiện trong lúc đang chờ Allow thì Dấu huỷ lần chờ.
-- Dòng "Chi tiết" là mô tả thật của lỗi. Người dùng chọn được để chép.
+- Dòng "Chi tiết" nêu loại lỗi bằng ngôn ngữ của Dấu; mô tả gốc của macOS nằm trong nhật ký. Người dùng chọn được để chép.
 - "Cài lại" làm cùng một việc cho mọi nguyên nhân (chép lỗi, đăng ký lỗi, bộ gõ bị thay): nó chép lại bản nhúng của app rồi đăng ký, nhưng không bật. Nếu cài xong và chữ ký đúng, màn "Trước khi bấm" hiện ra. Dấu chỉ bật khi người dùng bấm "Bật Dấu". Nếu vẫn còn lỗi thì màn này vẫn hiện, với "Chi tiết" mới. Bản không phải bản chủ không chép (D37), nên với bản đó "Cài lại" chỉ đăng ký và bật lại bộ gõ đã cài.
 
 ### Bước 3: chọn kiểu gõ và gõ thử
@@ -111,7 +111,7 @@ Artboard: [OnboardingEnableError](../canvas/OnboardingEnableError.png).
 Artboard: [Onboarding](../canvas/Onboarding.png), [Dấu chưa là nguồn đang dùng](../canvas/OnboardingNotSelected.png).
 
 - Ví dụ gõ thử phải đúng quy tắc của kiểu gõ đang chọn.
-- Dưới câu gợi ý gõ thử có câu chỉ cách sửa dấu thanh gõ sai: phím bỏ dấu (z, với VNI là 0) hoặc gõ luôn phím dấu đúng để đổi. Câu này cần vì ⌫ xoá chữ cuối cùng mọi dấu trên chữ đó (D32). Ví dụ trong câu do engine tính, như câu gợi ý gõ thử (N5).
+- Dưới câu gợi ý gõ thử có câu chỉ cách sửa dấu thanh gõ sai: phím xoá dấu (z, với VNI là 0) hoặc gõ luôn phím dấu đúng để đổi. Câu này cần vì ⌫ xoá chữ cuối cùng mọi dấu trên chữ đó (D32). Ví dụ trong câu do engine tính, như câu gợi ý gõ thử (N5).
 - Nếu Dấu chưa phải nguồn đang dùng, màn có câu gợi ý cách chọn Dấu, kèm phím tắt thật bằng keycap nếu đọc được (N5).
 
 ## Cửa sổ Cài đặt
@@ -185,13 +185,13 @@ Artboard: [Cập nhật & hỗ trợ](../canvas/SettingsAbout.png).
   - Nút kiểm tra bị tắt trong lúc Sparkle đang kiểm tra hoặc đang có một phiên cập nhật.
   - Nếu chưa kiểm lần nào, dòng kiểm tra lần cuối nói điều đó và không hiện giờ (N5).
   - Công tắc đọc và ghi lựa chọn của chính Sparkle (`automaticallyChecksForUpdates`, mặc định bật theo Info.plist); Dấu không có khoá riêng cho nó.
-  - Câu dưới công tắc ("khi bạn mở Dấu, tối đa mỗi ngày một lần", "hỏi bạn trước khi cài") chưa được kiểm trên bản phát hành. Lượt chạy Sparkle cập nhật sẽ kiểm câu này (N5).
+  - Câu dưới công tắc ("khi bạn mở Dấu, tối đa mỗi ngày một lần", "hỏi bạn trước khi cài") theo cài đặt Sparkle trong `Info.plist` của app. Sparkle đã cập nhật bản phát hành ([`Releasing.md`](Releasing.md)), nhưng giới hạn mỗi ngày một lần chưa được kiểm trên bản phát hành (N5).
   - Hàng "Kênh phát hành" (D7, ý "Kênh") là một nút chia đoạn Beta / Chính thức. Khi appcast chưa có bản chính thức, lựa chọn Chính thức vẫn hiện nhưng bị tắt. Dòng phụ nói chưa có bản chính thức nào. Khi appcast đã có, dòng phụ nói rằng chuyển sang Chính thức thì Dấu giữ bản đang dùng cho tới khi có bản chính thức mới hơn. Hàng này chỉ hiện sau lần tải appcast thành công đầu tiên, vì trước đó Dấu chưa biết đã có bản chính thức hay chưa (N5). Lúc hàng chưa hiện không có artboard riêng: trang giống artboard, chỉ thiếu hàng này.
 - Dòng phiên bản ở thẻ đầu trang và ở cuối sidebar theo D25. Bản phát hành ghi số build trong ngoặc ("Dấu 0.1.0 (6520)"), còn bản phát triển ghi commit.
 - Nút "Báo lỗi…" mở cửa sổ "Báo ứng dụng gõ lỗi" ở mọi loại bản (xem mục con bên dưới).
 - Nút gỡ cài đặt dùng kiểu `role: .destructive` của hệ thống (D9). Luồng gỡ tả ở mục "Gỡ cài đặt".
 - Chú thích về quyền riêng tư giữ đúng nội dung của D8 (Không telemetry) và N2 (Bộ gõ không có quyền mạng).
-- Cuối trang là mục "Người ủng hộ" (D39 (Ủng hộ dự án)); artboard [cuộn xuống](../canvas/SettingsAboutSupporters.png) vẽ mục này.
+- Cuối trang là mục "Người ủng hộ" (D39 (Ủng hộ dự án)), chưa có trong app ([`Roadmap.md`](Roadmap.md)); artboard [cuộn xuống](../canvas/SettingsAboutSupporters.png) vẽ mục này.
   - Mục liệt kê tên người ủng hộ. Danh sách đi kèm bản Dấu đang chạy, nên app không tải gì qua mạng; chỉ người đã đồng ý mới được nêu tên.
   - Mục không hiện số tiền và không xếp thứ tự theo số tiền.
   - Hàng "Ủng hộ dự án" có nút "Ủng hộ…" mở mục Góp sức của trang web trong trình duyệt.
@@ -269,7 +269,7 @@ Luồng gỡ theo D16 (Bảo trì và gỡ cài đặt). macOS chỉ cho ngườ
   - Câu nhắc "nếu nút – bị mờ, chọn bàn phím khác" chỉ hiện khi Dấu đang là nguồn được chọn. Sheet đọc lại điều này khi sheet hiện, khi cửa sổ thành key lại và khi nguồn đang chọn đổi, nên câu nhắc biến mất khi người dùng chuyển bàn phím.
   - "Huỷ gỡ cài đặt" (hoặc phím Esc, đóng sheet hay một lỗi gỡ giữa chừng) đóng sheet mà không xoá hay đổi gì.
   - Nút "Mở System Settings" chỉ mở trang đó.
-- Khi mục lưu biến mất, app dừng bộ gõ, chuyển nó vào Thùng rác, xoá dữ liệu nếu người dùng đã tick, rồi chuyển chính nó vào Thùng rác. Sau đó app hiện alert nêu những gì đã làm; nội dung alert đọc lại từ hệ thống.
+- Khi mục lưu biến mất, app chuyển bộ gõ vào Thùng rác, dừng nó, xoá dữ liệu nếu người dùng đã tick, rồi chuyển chính nó vào Thùng rác. Sau đó app hiện alert nêu những gì đã làm; nội dung alert đọc lại từ hệ thống.
   - Khi chuyển được cả app, alert có tiêu đề "Đã gỡ Dấu" và một nút "Thoát Dấu".
   - Khi không chuyển được app, alert có tiêu đề "Đã gỡ bộ gõ Dấu" và một nút "Hiển thị trong Finder". Nút này mở Finder, chọn sẵn app để người dùng kéo vào Thùng rác, rồi app thoát.
 - Bộ gõ không bao giờ bị xoá khi mục lưu còn, vì nếu bundle mất trước thì mục còn lại không gỡ được.

@@ -49,7 +49,6 @@ Mục đích của M12 là đủ điều kiện để phát bản chính thức 
 - Gỡ cài đặt chưa xoá bộ đệm nguồn đầu vào của các app, và hậu quả của phần bộ đệm còn lại chưa đo. Lượt cài thử trên macOS 14 và 26 đo luôn phần này ([`docs/internal/research/InputMethodInstall.md`](research/InputMethodInstall.md) mục 10.7).
 - Các nhánh lỗi của việc thay bộ gõ cần một lượt chạy thử bằng script, vì chưa lượt nào chạy qua chúng.
 - Bước quảng bá phải viết lại mục appcast của beta cuối thành mục chính thức, để Sparkle, trang tải về và cask cùng đưa `dau-X.Y.Z.dmg` với ghi chú và ngày của bản chính thức. Hiện mục đó giữ URL, ghi chú và ngày của beta. Kế hoạch và các quyết định chờ chốt nằm ở [`docs/internal/research/StablePromotion.md`](research/StablePromotion.md).
-- Cần kiểm `generate_appcast` có ghi `sparkle:minimumSystemVersion` không và thêm nếu thiếu. Việc này phải xong trước lần nâng bản macOS tối thiểu.
 - M12 xong khi đủ tiêu chí đóng mốc chung ở đầu file này cùng ba điều sau. Mỗi việc trên đã làm xong hoặc đã đo. Quy trình sửa gấp đã chạy thử một lần từ một nhánh tới bước dựng bản nháp, không công bố. Phần macOS 14, 26 và 27 của câu hỏi mở trên đã có câu trả lời bằng số đo, ghi vào `docs/Decisions.md` và `docs/internal/research/InputMethodInstall.md`.
 
 ## M9 — Đa ngôn ngữ (phần còn lại)
@@ -91,6 +90,6 @@ Các việc dưới đây làm sau khi đã phát bản chính thức đầu ti�
 - Lỗi gõ mức 3 của D13 (Mức của lỗi gõ) chỉ gặp ở điều kiện dựng ra và không chặn mốc nào. Danh sách, ranh giới đã đo và cơ chế nằm ở [`docs/internal/Compatibility.md`](Compatibility.md) mục 6.11.
 - Cần nghiên cứu cách để Dấu thay tại chỗ đúng trong terminal dựng bằng xterm.js (VS Code, Grok Build, app Claude). Cơ chế của lỗi đã rõ, nhưng chưa có hướng nào vừa sửa được vừa không chạm một quyết định đã chốt ([`TerminalAndUnderline.md`](research/TerminalAndUnderline.md) mục 2.1). Trong lúc chờ, Dấu giữ D43 (Ô bỏ qua vùng thay chữ).
 - Làm phần ghi nhận người ủng hộ theo D39 (Ủng hộ dự án) từ danh sách tên ở `Apps/Dau/Resources/Supporters.json`: mục "Người ủng hộ" ở trang Cập nhật & hỗ trợ (`docs/internal/UI.md`) và dòng cảm ơn trong ghi chú phát hành (thêm vào `docs/internal/Releasing.md` khi làm). Phần trên trang web đã có và ẩn khi danh sách trống ([`Website.md`](Website.md), mục Góp sức).
-- Phần ma trận tương thích còn lại ([`docs/internal/Compatibility.md`](Compatibility.md), mục 7: các app chưa đo, bài click hay bấm mũi tên rồi gõ tiếp và tự sửa chính tả của macOS). Người thử báo lỗi thay vì đo trước.
+- Phần ma trận tương thích còn lại ([`docs/internal/Compatibility.md`](Compatibility.md), mục 7: các app chưa đo, bài bấm chuột rồi gõ tiếp ở app ngoài Zed và tự sửa chính tả của macOS). Người thử báo lỗi thay vì đo trước.
 - Biểu tượng thanh menu còn là bản tạm (`ModeVietnamese.tiff`). Dấu cần thay bằng ảnh chính thức theo [`Brand.md`](Brand.md), mục "Biểu tượng thanh menu (input mode)".
 - Dấu cần kiểm tra bản mới cả khi Dấu.app không mở (D7, ý "Khi nào kiểm tra"). Hiện app chỉ kiểm tra lúc mở Dấu.

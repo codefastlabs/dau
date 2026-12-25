@@ -3,7 +3,8 @@
 #
 # BUNDLE_ID_PREFIX is settled in D24 (com.codefastlabs.dau, from the domain dau.codefastlabs.com);
 # ask the user before changing it. The input mode ID is hard-coded in
-# Apps/DauInputMethod/Info.plist and Resources/InfoPlist.xcstrings: update both with it.
+# Apps/DauInputMethod/Info.plist, its Resources/InfoPlist.xcstrings and
+# `SystemUINames.location` (Apps/Dau): update all three with it.
 # DEVELOPMENT_TEAM lives in Config/Signing.xcconfig: the maintainer's team (M58DANM3ZP)
 # unless Config/Local.xcconfig (git-ignored) sets another one (CONTRIBUTING.md).
 # Development builds are signed "Apple Development" with automatic signing: the App Group needs
