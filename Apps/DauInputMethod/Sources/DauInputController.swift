@@ -154,7 +154,10 @@ final class DauInputController: IMKInputController {
             return false
         }
         let result = session.handle(
-            route(event), withCommand: event.modifierFlags.contains(.command),
+            route(event),
+            terminalText: KeyRouter.terminalText(
+                keyCode: event.keyCode, modifiers: event.modifierFlags),
+            withCommand: event.modifierFlags.contains(.command),
             focus: KeyRouter.focusEffect(
                 modifiers: event.modifierFlags, key: event.charactersIgnoringModifiers),
             time: event.timestamp, client: timed, sender: sender)
@@ -450,7 +453,10 @@ final class DauInputController: IMKInputController {
     /// Applies new settings to this controller (`TypingSession.apply`).
     private func apply(_ new: DauSettings) {
         settings = new
-        session.apply(new, underline: UnderlineMode.isOn(settings: new, bundleID: clientApp))
+        let underline = UnderlineMode.isOn(settings: new, bundleID: clientApp)
+        session.apply(
+            new, underline: underline,
+            inTerminal: underline && TerminalApp.isTerminal(bundleID: clientApp))
     }
 
     // MARK: - Input mode (D2)
@@ -659,6 +665,15 @@ final class TimedClient: MarkedTextClient, InPlaceClient {
         let range = client.selectedRange()
         PerfLog.signposter.endInterval("selectedRange", signpost)
         calls.record(.probe, startNs: start, endNs: PerfLog.now())
+        return range
+    }
+
+    func markedRange() -> NSRange {
+        let start = PerfLog.now()
+        let signpost = PerfLog.signposter.beginInterval("markedRange")
+        let range = client.markedRange()
+        PerfLog.signposter.endInterval("markedRange", signpost)
+        calls.record(.markedRange, startNs: start, endNs: PerfLog.now())
         return range
     }
 

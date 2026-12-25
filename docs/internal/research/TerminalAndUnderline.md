@@ -109,7 +109,16 @@ Bảng dưới ghi cách `MarkedComposer` xử lý từng thao tác ở chế đ
 | Mũi tên, bấm chuột giữa từ | chốt chữ đang hiện, phím tới app | "tooi" ← `s` → "tôsi" |
 | Đổi dấu, gõ lại dấu (D26 (Gõ đúp phím dấu)) | như thay tại chỗ | đúng |
 | Khôi phục D4 (Từ nước ngoài) | Từ hiện dạng Telex dở khi đang gạch chân ("ưindows"), tới lúc chốt mới về "windows". | chữ gạch chân lạ rồi đổi |
-| Return, Tab, Esc, ⌃C khi đang gạch chân | chốt từ, phím đi tiếp | Đúng ở phần lớn app. Ghostty nuốt phím ([`GhosttyInput.md`](GhosttyInput.md) mục 1). |
+| Return, Tab, Esc, mũi tên khi đang gạch chân | chốt từ, phím đi tiếp; ở màn hình terminal, ký tự của phím đi ngay sau chữ chốt (D13) | Đúng ở các app và phím đã đo. Terminal của macOS và Ghostty bỏ phím trả lại ([`Compatibility.md`](../Compatibility.md) mục 6.5, [`GhosttyInput.md`](GhosttyInput.md) mục 1). |
+| ⌘, ⌃ hay ⌥ nhấn xuống khi đang gạch chân | chốt từ, phím bổ trợ tới app | ⌃W, ⌃C, ⌥⌫ hay ⌘V tới sau chữ đã chốt |
+
+Ở màn hình terminal, chương trình bên trong nhận từ và ký tự của phím trong một lần ghi. zsh 5.9, bash 3.2, vim 9.1, pico của macOS, Python 3.15 và Node 26 đều tách đúng từ với Return. Mũi tên có hai dạng, và chương trình chọn dạng bằng chế độ "application cursor keys" mà bộ gõ không đọc được. Bảng dưới đo ngày 25/12/2026 trên máy M3 Max, macOS 27.3, một lượt mỗi ô: ghi thẳng byte vào pty của chương trình, `TERM=xterm-256color`.
+
+| Chương trình | `ESC [ A` | `ESC O A` |
+|---|---|---|
+| ncurses có `keypad(TRUE)` (module `curses` của Python) | thành ba phím 27, 91, 65 | KEY_UP |
+| Python 3.15.3, dấu nhắc tương tác | không gọi lại dòng trước | gọi lại dòng trước |
+| zsh, bash, vim, Node, pico (pico thử bằng ↓) | nhận | nhận |
 
 Bảng dưới đo ở Sublime Text với chuỗi `tooisf ba ⌫j tooi←s`, 120 ms. Chuỗi này lần lượt đổi dấu, ⌫ về từ đã chốt rồi thêm dấu, rồi ← vào giữa từ và thêm dấu.
 

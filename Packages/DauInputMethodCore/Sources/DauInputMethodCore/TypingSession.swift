@@ -50,6 +50,9 @@ public final class TypingSession<Host: TypingSessionHost> {
     /// Underline mode is on for the current client, decided by the caller of `apply`, never
     /// per key.
     public private(set) var underline = false
+    /// In underline mode, the client's app is a terminal (`TerminalApp`), decided as `underline`
+    /// is.
+    private var inTerminal = false
     /// The sender the marked text was sent to, so a reset that arrives with another sender (or
     /// none) still commits it where it is shown.
     private weak var markedSender: AnyObject?
@@ -94,10 +97,11 @@ public final class TypingSession<Host: TypingSessionHost> {
     }
 
     /// One key-down event. `withCommand`: ⌘ is down, so an ignored key may be a shortcut the app
-    /// runs later than the keys typed after it. `focus`: `KeyRouter.focusEffect`.
+    /// runs later than the keys typed after it. `focus`: `KeyRouter.focusEffect`. `terminalText`:
+    /// `KeyRouter.terminalText`.
     public func handle(
-        _ route: KeyRoute, withCommand: Bool, focus: KeyRouter.FocusEffect, time: TimeInterval,
-        client: Host.Client, sender: Any
+        _ route: KeyRoute, terminalText: String? = nil, withCommand: Bool,
+        focus: KeyRouter.FocusEffect, time: TimeInterval, client: Host.Client, sender: Any
     ) -> KeyResult {
         if heldKeys != nil {
             if case .character(let key) = route {
@@ -109,7 +113,9 @@ public final class TypingSession<Host: TypingSessionHost> {
         let fieldWasLeft = inPlace.activation.shortcutSinceAnswer == .mayLeaveField
         let result =
             underline
-            ? handleMarked(route, client: client, sender: sender)
+            ? handleMarked(
+                route, terminalText: inTerminal ? terminalText : nil, client: client, sender: sender
+            )
             : KeyResult(inPlace.handle(route, time: time, engine: &engine, client: client))
         if route == .ignore, withCommand, !underline {
             if focus == .mayLeaveField || (focus == .changesNoText && fieldWasLeft) {
@@ -120,8 +126,11 @@ public final class TypingSession<Host: TypingSessionHost> {
         return result
     }
 
-    private func handleMarked(_ route: KeyRoute, client: Host.Client, sender: Any) -> KeyResult {
-        let outcome = composer.handle(route, engine: &engine, client: client)
+    private func handleMarked(
+        _ route: KeyRoute, terminalText: String?, client: Host.Client, sender: Any
+    ) -> KeyResult {
+        let outcome = composer.handle(
+            route, terminalText: terminalText, engine: &engine, client: client)
         markedSender = composer.isComposing ? (sender as AnyObject) : nil
         var result = KeyResult(consumed: outcome.consumed)
         switch outcome.call {
@@ -304,11 +313,16 @@ public final class TypingSession<Host: TypingSessionHost> {
 
     /// Applies new settings. A change of mode or engine options in the middle of a word ends the
     /// word without restoring it (D4); a marked word is committed as shown before that.
-    public func apply(_ settings: DauSettings, underline newUnderline: Bool) {
+    /// `inTerminal`: the client's app is a terminal, needed in underline mode only.
+    public func apply(
+        _ settings: DauSettings, underline newUnderline: Bool,
+        inTerminal newInTerminal: Bool = false
+    ) {
         if newUnderline != underline || settings.engineOptions != engine.options {
             reset(sender: host.sessionSender)
         }
         underline = newUnderline
+        inTerminal = newInTerminal
         if EngineSettings.apply(settings, to: &engine) {
             inPlace.reset(engine: &engine)
             host.note("options-changed")

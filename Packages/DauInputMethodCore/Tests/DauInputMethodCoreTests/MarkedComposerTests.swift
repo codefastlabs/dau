@@ -6,7 +6,7 @@ import Testing
 @testable import DauInputMethodCore
 
 /// A text field that supports marked text, like an app seen through `IMKTextInput`.
-/// Records every call so the tests can check N3 (one call per key, never a position).
+/// Records every call so the tests can check N3 (one call per key, a position only in a terminal).
 private final class FakeApp: MarkedTextClient {
     enum Call: Equatable {
         case setMarked(String)
@@ -20,8 +20,27 @@ private final class FakeApp: MarkedTextClient {
     var calls: [Call] = []
     /// Every replacementRange received was NSNotFound (no absolute position used).
     var onlyNotFound = true
+    /// What a view answers while it shows marked text, as logged in an app; nil: as a text box.
+    var logged: (selection: NSRange, marked: NSRange)?
+    var asks = 0
 
     var shown: String { document + marked }
+    var inserts: [String] {
+        calls.compactMap { if case .insert(let text) = $0 { text } else { nil } }
+    }
+
+    func selectedRange() -> NSRange {
+        asks += 1
+        // TextEdit and Chrome give the whole marked word as selected (Compatibility.md section 6.5).
+        return logged?.selection
+            ?? NSRange(location: document.utf16.count, length: marked.utf16.count)
+    }
+
+    func markedRange() -> NSRange {
+        asks += 1
+        return logged?.marked
+            ?? NSRange(location: document.utf16.count, length: marked.utf16.count)
+    }
 
     func setMarkedText(_ text: String, selectionRange: NSRange, replacementRange: NSRange) {
         calls.append(.setMarked(text))
@@ -61,12 +80,19 @@ private struct Session {
     /// input method's call, N3, D13).
     var charactersToApp = 0
 
-    mutating func key(_ route: KeyRoute) {
+    /// `terminalText`: the app is a terminal, which sends this for the key; only then may the key
+    /// ask for the caret and make a second call.
+    mutating func key(_ route: KeyRoute, terminalText: String? = nil) {
         let before = app.calls.count
-        let outcome = composer.handle(route, engine: &engine, client: app)
+        let asked = app.asks
+        let outcome = composer.handle(
+            route, terminalText: terminalText, engine: &engine, client: app)
         let made = app.calls.count - before
-        if made > 1 { overCalls += 1 }
-        #expect(made == (outcome.call == .none ? 0 : 1))
+        if terminalText == nil {
+            if made > 1 { overCalls += 1 }
+            #expect(made == (outcome.call == .none ? 0 : 1))
+            #expect(app.asks == asked)
+        }
         if !outcome.consumed {
             if !app.marked.isEmpty { passedWithMarked += 1 }
             if case .character = route { charactersToApp += 1 }
@@ -155,8 +181,7 @@ struct MarkedComposerTests {
         var s = Session()
         s.type(keys)
         #expect(s.app.document == commits.joined())
-        let inserted = s.app.calls.compactMap { if case .insert(let t) = $0 { t } else { nil } }
-        #expect(inserted == commits)
+        #expect(s.app.inserts == commits)
         #expect(s.charactersToApp == 0)
         #expect(s.overCalls == 0)
     }
@@ -232,6 +257,72 @@ struct MarkedComposerTests {
         #expect(s.passedWithMarked == 0)
     }
 
+    // The selections right before and right after a commit are logged in
+    // docs/internal/Compatibility.md, section 6.5.
+
+    /// Return and Tab restore the word (D4); Esc and an arrow commit it as shown.
+    private var terminalKeys: [(route: KeyRoute, text: String, word: String)] {
+        [
+            (.endWord, "\r", "windows"), (.endWord, "\t", "windows"),
+            (.ignore, "\u{1B}", "ưindows"),
+            (.step(-1), "\u{1B}OD", "ưindows"), (.move, "\u{1B}[A", "ưindows"),
+        ]
+    }
+
+    @Test("in Terminal, what the key types goes in with the word, and the key is not given back")
+    func keyInTerminal() {
+        for (route, text, word) in terminalKeys {
+            var s = Session()
+            s.type("windows")
+            s.app.logged = (NSRange(location: 299, length: 0), NSRange(location: 292, length: 7))
+            s.key(route, terminalText: text)
+            #expect(s.app.inserts == [word + text] && s.app.asks == 2)
+            #expect(!s.composer.isComposing && !s.engine.isComposing)
+            // With no word shown, the terminal acts on the key itself.
+            s.key(route, terminalText: text)
+            #expect(s.app.inserts == [word + text] && s.app.asks == 2)
+        }
+    }
+
+    @Test("a terminal whose caret does not stand right after the marked word gets the key itself")
+    func keyInOtherTerminals() {
+        let marked = NSRange(location: 292, length: 7)
+        let answers: [(selection: NSRange, marked: NSRange)] = [
+            // Ghostty and Warp, iTerm2, Rio.
+            (NSRange(location: 0, length: 0), NSRange(location: 0, length: 7)),
+            (NSRange(location: 292, length: 0), marked),
+            (NSRange(location: NSNotFound, length: 0), marked),
+            // Text selected in the window, elsewhere or up to the end of the word.
+            (NSRange(location: 100, length: 20), marked),
+            (NSRange(location: 290, length: 9), marked),
+            // Answers no document gives (D18).
+            (NSRange(location: 0, length: 0), NSRange(location: 0, length: 0)),
+            (NSRange(location: 2, length: 0), NSRange(location: -5, length: 7)),
+            (NSRange(location: Int.max, length: 0), NSRange(location: Int.max, length: 7)),
+        ]
+        for answer in answers {
+            for (route, text, word) in terminalKeys {
+                var s = Session()
+                s.type("windows")
+                s.app.logged = answer
+                s.key(route, terminalText: text)
+                #expect(s.app.inserts == [word])
+                #expect(s.app.document == (route == .endWord ? word + "⏎" : word))
+            }
+        }
+    }
+
+    @Test("a text box of a terminal, such as its find bar, gets the key itself")
+    func textBoxOfTerminal() {
+        // The word grows or shrinks as it is restored: "hòc" to "hocf", "tesst" shows "test".
+        for (keys, word) in [("banj", "bạn"), ("hocf", "hocf"), ("tesst", "test"), ("w", "ư")] {
+            var s = Session()
+            s.type("anh " + keys)
+            s.key(.endWord, terminalText: "\r")
+            #expect(s.app.document == "anh " + word + "⏎")
+        }
+    }
+
     @Test(
         "not in underline mode (also for a plain letter next to existing text): text already in the app is never read, the letter starts a word (D20)"
     )
@@ -239,7 +330,7 @@ struct MarkedComposerTests {
         var s = Session()
         s.app.document = "q"  // ⟦q⟧uer: in-place mode would join it into "quẻ"
         s.type("uer ")
-        // The client protocol has no position or text read; the word is "uer" alone,
+        // No position is asked and the client protocol has no text read; the word is "uer" alone,
         // "ủe" is not a syllable, so the word end restores it (D4).
         #expect(s.app.document == "quer ")
         #expect(s.app.onlyNotFound)

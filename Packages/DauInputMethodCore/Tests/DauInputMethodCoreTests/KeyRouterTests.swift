@@ -55,6 +55,23 @@ struct KeyRouterTests {
         #expect(route(0x33, "\u{7F}", .shift) == .backspace)
     }
 
+    @Test("what a terminal sends for a key, only when no modifier is down")
+    func terminalText() {
+        let texts: [(key: UInt16, text: String?)] = [
+            (0x24, "\r"), (0x4C, "\r"), (0x30, "\t"), (0x35, "\u{1B}"),
+            (0x7E, "\u{1B}[A"), (0x7D, "\u{1B}[B"), (0x7C, "\u{1B}OC"), (0x7B, "\u{1B}OD"),
+            // ⌫, ⌦, Home and a letter.
+            (0x33, nil), (0x75, nil), (0x73, nil), (0x00, nil),
+        ]
+        for (key, text) in texts {
+            #expect(
+                KeyRouter.terminalText(keyCode: key, modifiers: [.numericPad, .function]) == text)
+            for modifier in [NSEvent.ModifierFlags.shift, .control, .option, .command] {
+                #expect(KeyRouter.terminalText(keyCode: key, modifiers: modifier) == nil)
+            }
+        }
+    }
+
     @Test("Return, Tab and keypad Enter end the word and stay with the app")
     func endWord() {
         #expect(route(0x24, "\r") == .endWord)

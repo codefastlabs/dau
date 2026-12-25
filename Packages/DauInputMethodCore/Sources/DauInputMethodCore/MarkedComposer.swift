@@ -2,9 +2,12 @@ import DauEngine
 import DauShared
 import Foundation
 
-/// The two client calls underline mode makes. `IMKTextInput` in the input method, a
-/// recording fake in the unit tests.
+/// The client calls underline mode makes. `IMKTextInput` in the input method, a recording fake in
+/// the unit tests.
 public protocol MarkedTextClient {
+    /// This and `markedRange` are asked in an app that is a terminal only (`isTerminalView`).
+    func selectedRange() -> NSRange
+    func markedRange() -> NSRange
     func setMarkedText(_ text: String, selectionRange: NSRange, replacementRange: NSRange)
     func insertText(_ text: String, replacementRange: NSRange)
 }
@@ -12,11 +15,9 @@ public protocol MarkedTextClient {
 /// Underline mode (D13): the word being typed is marked text, committed when it ends.
 ///
 /// Every call targets the client's marked range or selection (`replacementRange` =
-/// NSNotFound), so `selectedRange` is never asked and a key still in flight in an app that
-/// applies keys asynchronously cannot misplace a replacement. Each key makes at most one
-/// call (N3); which one is listed in Architecture.md, "Chế độ gạch chân". `text` mirrors the
-/// engine's `screen` for the word, so every engine `Action` applies to it as it would to the
-/// document in place mode.
+/// NSNotFound), so a key still in flight in an app that applies keys asynchronously cannot
+/// misplace a replacement. Which call each key makes: Architecture.md, "Chế độ gạch chân" (N3).
+/// `text` mirrors the engine's `screen` for the word, so every engine `Action` applies to it.
 public struct MarkedComposer {
     /// The marked text shown in the app (empty: none).
     private(set) var text: [Unicode.Scalar] = []
@@ -41,21 +42,22 @@ public struct MarkedComposer {
     public struct Outcome: Equatable {
         /// Whether `handle` returns true (key consumed).
         public internal(set) var consumed: Bool
-        /// The client call made for this key, at most one (N3).
+        /// The call that changed the client's text at this key (N3).
         public internal(set) var call: Call
     }
 
     public var isComposing: Bool { !text.isEmpty }
 
-    /// One key in underline mode.
+    /// One key in underline mode. `terminalText`: in an app that is a terminal,
+    /// `KeyRouter.terminalText` of the key; nil in any other app.
     public mutating func handle(
-        _ route: KeyRoute, engine: inout VietEngine, client: some MarkedTextClient
+        _ route: KeyRoute, terminalText: String? = nil, engine: inout VietEngine,
+        client: some MarkedTextClient
     ) -> Outcome {
         switch route {
         case .ignore, .move, .step:
             // D4: the word ends without a restore; what is shown is committed as is.
-            let call = commit(engine: &engine, client: client)
-            return Outcome(consumed: false, call: call)
+            return commit(before: terminalText, engine: &engine, client: client)
 
         case .endWord:
             let action = engine.endWord()
@@ -63,8 +65,7 @@ public struct MarkedComposer {
                 // On failure, what is shown is committed unchanged rather than guessed at.
                 _ = apply(deleteCount: deleteCount, insert: insert)
             }
-            let call = commit(engine: &engine, client: client)
-            return Outcome(consumed: false, call: call)
+            return commit(before: terminalText, engine: &engine, client: client)
 
         case .backspace:
             return backspace(engine: &engine, client: client)
@@ -78,13 +79,36 @@ public struct MarkedComposer {
     /// underline mode.
     @discardableResult
     public mutating func commit(engine: inout VietEngine, client: some MarkedTextClient) -> Call {
+        commit(before: nil, engine: &engine, client: client).call
+    }
+
+    /// `commit` at a key that ends the word. The app then handles the key, as Return may send a
+    /// message. Terminal drops a key given back after a commit, and a second insertion at that key,
+    /// so in the view of a terminal what the key types goes in with the word (D13).
+    private mutating func commit(
+        before terminalText: String?, engine: inout VietEngine, client: some MarkedTextClient
+    ) -> Outcome {
         engine.reset()
         detached = false
-        guard !text.isEmpty else { return .none }
-        let string = Self.string(text)
+        guard !text.isEmpty else { return Outcome(consumed: false, call: .none) }
+        let word = Self.string(text)
         text.removeAll()
-        client.insertText(string, replacementRange: Self.notFound)
-        return .insertText
+        if let terminalText, Self.isTerminalView(client) {
+            client.insertText(word + terminalText, replacementRange: Self.notFound)
+            return Outcome(consumed: true, call: .insertText)
+        }
+        client.insertText(word, replacementRange: Self.notFound)
+        return Outcome(consumed: false, call: .insertText)
+    }
+
+    /// Whether the marked word is in the view of a terminal that puts its caret right after it, as
+    /// Terminal does. A text box of the same app, such as its find bar, gives the whole word as its
+    /// selection. The other terminals place the caret elsewhere, and one rule does not fit them:
+    /// some pass the key on, some keep what it types in the command being edited (D13).
+    private static func isTerminalView(_ client: some MarkedTextClient) -> Bool {
+        let marked = ClientRange.sanitized(client.markedRange())
+        guard marked.location != NSNotFound, marked.length > 0 else { return false }
+        return client.selectedRange() == NSRange(location: marked.upperBound, length: 0)
     }
 
     /// Forgets the marked text without any client call: only when there is no client

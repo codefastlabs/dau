@@ -17,11 +17,11 @@ final class FakeSessionHost: TypingSessionHost {
     private(set) var kinds: [PerfLog.Kind] = []
     private var unseenShortcut = UnseenShortcut()
 
-    init(_ text: String = "", underline: Bool = false) {
+    init(_ text: String = "", underline: Bool = false, inTerminal: Bool = false) {
         let doc = SessionDocument(text)
         current = doc
         session = TypingSession(host: self, options: DauSettings.defaults.engineOptions)
-        session.apply(.defaults, underline: underline)
+        session.apply(.defaults, underline: underline, inTerminal: inTerminal)
         session.activate()
     }
 
@@ -41,15 +41,16 @@ final class FakeSessionHost: TypingSessionHost {
 
     /// A key as `DauInputController.handle` passes it on; the app acts on a key left to it.
     @discardableResult
-    func key(_ route: KeyRoute, command: Bool = false, focus: KeyRouter.FocusEffect = .other)
-        -> Bool
-    {
+    func key(
+        _ route: KeyRoute, terminalText: String? = nil, command: Bool = false,
+        focus: KeyRouter.FocusEffect = .other
+    ) -> Bool {
         let doc = current!
         doc.document.now += 0.2
         let handled = session.reentry.key {
             let result = session.handle(
-                route, withCommand: command, focus: focus, time: doc.document.now,
-                client: doc, sender: doc)
+                route, terminalText: terminalText, withCommand: command, focus: focus,
+                time: doc.document.now, client: doc, sender: doc)
             kinds.append(result.kind)
             return result.consumed
         }
@@ -121,12 +122,23 @@ final class FakeSessionHost: TypingSessionHost {
 final class SessionDocument: InPlaceClient, MarkedTextClient {
     let document: FakeDocument
     private(set) var marked = ""
+    /// The marked range the app gives, logged in an app; nil: where the marked text stands.
+    var loggedMarkedRange: NSRange?
     var onInsert: (() -> Void)?
 
     init(_ text: String = "") { document = FakeDocument(text) }
 
     var text: String { document.text }
-    func selectedRange() -> NSRange { document.selectedRange() }
+    /// The marked text counts as selected, as in TextEdit (Compatibility.md section 6.5).
+    func selectedRange() -> NSRange {
+        let isLogged = !document.loggedSelections.isEmpty
+        var range = document.selectedRange()
+        if !isLogged, !marked.isEmpty { range.length = marked.utf16.count }
+        return range
+    }
+    func markedRange() -> NSRange {
+        loggedMarkedRange ?? NSRange(location: text.utf16.count, length: marked.utf16.count)
+    }
     func text(in range: NSRange) -> String? { document.text(in: range) }
     func insertText(_ text: String, replacementRange: NSRange) {
         marked = ""

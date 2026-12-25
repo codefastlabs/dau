@@ -108,6 +108,25 @@ public enum KeyRouter {
         return .character(scalar)
     }
 
+    /// What a key pressed with no modifier types in a terminal; nil for any other key, and for one
+    /// with a modifier, which stands for something else (⇧⇥ goes back a field). A program asks the
+    /// terminal for one of two forms of the arrows, which the input method cannot tell. Every program
+    /// tried reads ESC O for ← and →, but the zsh setup of macOS runs another command for it than for
+    /// a real ↑ or ↓ (docs/internal/research/TerminalAndUnderline.md section 3).
+    public static func terminalText(keyCode: UInt16, modifiers: NSEvent.ModifierFlags) -> String? {
+        guard modifiers.isDisjoint(with: shortcutModifiers.union(.shift)) else { return nil }
+        switch keyCode {
+        case keyReturn, keyKeypadEnter: return "\r"
+        case keyTab: return "\t"
+        case keyEscape: return "\u{1B}"
+        case keyUp: return "\u{1B}[A"
+        case keyDown: return "\u{1B}[B"
+        case keyRight: return "\u{1B}OC"
+        case keyLeft: return "\u{1B}OD"
+        default: return nil
+        }
+    }
+
     /// A control character, or the private-use range AppKit uses for function keys
     /// (`NSUpArrowFunctionKey`…); `route` resets on it, so neither the engine nor the cursor
     /// tracker takes it as typed text.

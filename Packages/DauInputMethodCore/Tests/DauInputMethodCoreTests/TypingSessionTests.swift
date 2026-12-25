@@ -390,6 +390,29 @@ struct TypingSessionResetTests {
         #expect(host.current?.marked == "b")
     }
 
+    @Test("underline: a key goes in as text only in an app that is a terminal, at its view")
+    func keyInTerminal() {
+        /// The text after "banj" and Return; `isTerminalView`: with the answers of Terminal.
+        func text(inTerminal: Bool, isTerminalView: Bool) -> String? {
+            let host = FakeSessionHost(underline: true, inTerminal: inTerminal)
+            host.type("banj")
+            if isTerminalView {
+                host.current?.document.loggedSelections = [NSRange(location: 295, length: 0)]
+                host.current?.loggedMarkedRange = NSRange(location: 292, length: 3)
+            }
+            host.key(.endWord, terminalText: "\r")
+            return host.current?.text
+        }
+        #expect(text(inTerminal: true, isTerminalView: true) == "bạn\r")
+        #expect(text(inTerminal: true, isTerminalView: false) == "bạn\n")
+        #expect(text(inTerminal: false, isTerminalView: true) == "bạn\n")
+
+        let inPlace = FakeSessionHost(inTerminal: true)
+        inPlace.type("banj")
+        #expect(!inPlace.key(.endWord, terminalText: "\r"))
+        #expect(inPlace.current?.text == "bạn\n")
+    }
+
     @Test(
         "in place: after ⌃, ⌥ or ⌘ with no key seen, the word goes on only if the caret has not moved",
         arguments: [NSEvent.ModifierFlags.control, .option, .command])

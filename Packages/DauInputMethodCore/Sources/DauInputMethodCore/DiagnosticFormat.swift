@@ -151,6 +151,7 @@
             case .read: "read"
             case .insertText: "ins"
             case .setMarkedText: "mark"
+            case .markedRange: "marked"
             }
         }
 
