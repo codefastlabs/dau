@@ -21,7 +21,7 @@ The caller waits for the slowest command, and parallel commands come back togeth
 
 ## Checklist
 1. Does each change contradict any principle (N) or decision (D)? Cite the number.
-2. For each pair of features acting on the same input: list the inputs that give conflicting results and which side wins. Report it if no rule exists. For a typing-behaviour change, probe the neighbours of each new test case yourself (one ⌫ more or fewer, another key order, the English-word version) in a scratch copy of the package.
+2. For each pair of features acting on the same input: list the inputs that give conflicting results and which side wins. Report it if no rule exists. For a typing-behaviour change, probe the neighbours of each new test case yourself (one ⌫ more or fewer, another key order, the English-word version) with `scripts/check-typing-change/check.sh --ref <base> --keys …`, which prints the text before and after. Write a probe program only for what its keys cannot express.
 3. Grep UI strings, docs and the website for:
    - promises with no measurement (N5);
    - the word "dau" standing alone in front of users (D24 (Tên và định danh; Name and identifiers));
@@ -29,16 +29,10 @@ The caller waits for the slowest command, and parallel commands come back togeth
 4. Run the static checks and read each warning against `docs/internal/CodeComments.md`:
    - `scripts/check-l10n/check.sh` (D41 (Ngôn ngữ giao diện; UI language)) and `scripts/check-format/check.sh --all`;
    - `scripts/check-comments/check.sh --range <base>..HEAD` for the commits in scope, or `--all` when the scope is the whole repo or a milestone;
-   - for uncommitted work, both checks in their default mode, which reads only the index. A temporary index makes them see unstaged and untracked files and leaves the real one alone:
-     ```
-     idx=$(mktemp -d)/index; cp "$(git rev-parse --git-path index)" "$idx"
-     GIT_INDEX_FILE=$idx git add -A
-     GIT_INDEX_FILE=$idx scripts/check-comments/check.sh
-     GIT_INDEX_FILE=$idx scripts/check-format/check.sh
-     ```
+   - for uncommitted work, `scripts/dev/check.sh` (item 6) runs both on every changed file.
 5. Read the docs in scope: paths and relative links exist, cited section numbers and headings still exist, D/N numbers are in `Decisions.md`, and the old wording of a changed decision is gone.
    - Real windows and the canvas on claude.ai are out of scope (cannot be read); the orchestrating agent records that evidence itself. For the website, compare the text in `site/src/i18n/vi.ts` with the artboard source in `docs/canvas/src/` (number cells are sample cells, ignore them).
-6. Rerun the offline tests that `CONTRIBUTING.md`, section "Chọn test theo thay đổi", asks for this change: the changed package and every package that depends on it, and the tests in `scripts/tests/` of a changed script. When the scope is the whole repo or a milestone, run every offline test. Run one heavy command at a time (a build, `swift test`, a sweep), never several in parallel. Of the mutants run only `scripts/check-mutants/check.sh --list`, or `--only` for the ids of the changed lines; the main session runs the whole check once, after ĐẠT, so its absence is not a finding. Real-app runs (L2, L3) that the change needs come after the audit: list them in section 4, not as findings.
+6. Run `scripts/dev/check.sh`, with `--ref <base>` when the change is already committed: it picks the tests, the comparison of typed text and the mutants this change needs. Run one heavy command at a time, never several in parallel. `--all` belongs to the main session before a push, so its absence is not a finding. Real-app runs (L2, L3) that the change needs come after the audit: list them in section 4, not as findings.
    - A change to a typing rule also needs the dictionary sweep (`Packages/DauEngine/CLAUDE.md`). A green sweep is not enough: compare its TSV files (`build/dict-sweep/`) with those of the base commit, swept in the scratch copy, and report each output that got worse. Copy `build/word-lists/` into the scratch copy first: without it the sweep fails at once.
 7. Compare measurements with the docs that hold numbers and with the commit messages that carry the evidence.
 

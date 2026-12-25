@@ -315,7 +315,7 @@ fi
 area "Trang web" "site/ và hook git"
 hooks_path=$(git -C "$root" config core.hooksPath 2>/dev/null)
 if [[ $hooks_path == .githooks || $hooks_path == $root/.githooks ]]; then
-  ok "hook git bật" "core.hooksPath = $hooks_path (pre-commit kiểm comment, commit-msg kiểm commit message, pre-push build trang trước khi đẩy commit chạm site/; hai hook sau chặn bản sửa bộ gõ chưa gõ thật vào main)"
+  ok "hook git bật" "core.hooksPath = $hooks_path (pre-commit kiểm comment, commit-msg kiểm commit message, pre-push build trang trước khi đẩy commit chạm site/; hai hook sau chặn bản sửa bộ gõ chưa gõ thật vào main, pre-push chặn cả commit chưa đạt scripts/dev/check.sh --all)"
 else
   warn "hook git chưa bật" \
     "core.hooksPath là '${hooks_path:-(chưa đặt)}', không phải .githooks: hook pre-commit, commit-msg và pre-push không chạy, comment và commit message không được kiểm, một commit làm hỏng build trang hay một bản sửa bộ gõ chưa gõ thật có thể lên main." \

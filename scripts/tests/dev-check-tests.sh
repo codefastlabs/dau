@@ -1,0 +1,79 @@
+#!/bin/zsh
+# Offline test of scripts/dev/check.sh on a repository made by hand: which steps a change gets, and
+# when a commit counts as checked.
+# Side effects: none
+#
+# Usage: scripts/tests/dev-check-tests.sh
+#
+# Exit status: 0 every case passed; 1 at least one failed.
+set -uo pipefail
+ROOT=${0:A:h:h:h}
+source $ROOT/scripts/lib/log.sh
+source $ROOT/scripts/lib/test.sh
+[[ ${1:-} == (-h|--help) ]] && { log_usage $0; exit 0; }
+
+WORK=$(mktemp -d)
+trap 'cd /; rm -rf $WORK' EXIT
+export DAU_CHECK_ROOT=$WORK/repo DAU_OUTPUT=plain
+git init -q -b main $WORK/repo
+cd $WORK/repo
+git config user.name t; git config user.email t@t; git config core.hooksPath /dev/null
+CORE=Packages/DauInputMethodCore
+put() { mkdir -p ${1:h}; print -r -- "$2" > $1; }   # file text
+for f in Packages/DauEngine/Sources/Word.swift $CORE/Sources/Key.swift Apps/Dau/Sources/App.swift docs/A.md scripts/perf/report.sh; do put $f one; done
+put scripts/check-format/check.sh 'exit 0'
+put scripts/check-comments/check.sh 'exit 0'
+put scripts/tests/perf-report-tests.sh 'exit 0 # report.sh'
+put scripts/tests/other-tests.sh 'exit 0'
+put scripts/tests/script-conventions-tests.sh 'exit 0'
+chmod +x scripts/*/*.sh
+print -r -- build/ > .gitignore
+git add -A; git commit -qm "docs: start"
+
+# The titles of the steps a change of one file gets, joined by commas.
+steps_of() { # file
+  put $1 two
+  $ROOT/scripts/dev/check.sh --dry-run 2>/dev/null | sed -n 's/^    \([^:]*\): .*/\1/p' | paste -sd, -
+  git checkout -q -- $1
+}
+expect_eq "tài liệu: không bước nào" "$(steps_of docs/A.md)" ""
+expect_eq "engine: cả bốn gói, danh mục mutant, gõ thử" "$(steps_of Packages/DauEngine/Sources/Word.swift | sed 's/với [0-9a-f]*/với X/')" \
+  "format,comment,test DauEngine,test DauShared,test DauInputMethodCore,test Dau,danh mục mutant,gõ thử so với X"
+expect_eq "bộ gõ: chỉ gói của nó" "$(steps_of $CORE/Sources/Key.swift | sed 's/với [0-9a-f]*/với X/')" \
+  "format,comment,test DauInputMethodCore,danh mục mutant,gõ thử so với X"
+expect_eq "app chủ: test và bản build" "$(steps_of Apps/Dau/Sources/App.swift)" "format,comment,test Dau,xcodegen,Xcode Debug"
+expect_eq "script: test nêu tên nó và test quy ước" "$(steps_of scripts/perf/report.sh)" "comment,zsh -n,perf-report-tests,script-conventions-tests"
+
+mkdir -p scripts/check-mutants; print -r -- $'old-bug\tA' > scripts/check-mutants/core.tsv
+git add -A; git commit -qm "test: one mutant"; print -r -- $'new-bug\tB' >> scripts/check-mutants/core.tsv
+expect_eq "danh mục thêm bản: chỉ chạy bản mới" \
+  "$($ROOT/scripts/dev/check.sh --dry-run 2>/dev/null | sed -n 's/.*--only //p')" new-bug
+git checkout -q -- scripts
+
+put $CORE/Sources/New.swift one
+expect_eq "file chưa theo dõi cũng tính" "$($ROOT/scripts/dev/check.sh --dry-run 2>/dev/null | grep -c 'test DauInputMethodCore')" 1
+rm $CORE/Sources/New.swift
+
+put scripts/tests/perf-report-tests.sh 'exit 1 # report.sh'
+expect_status "một bước hỏng thì thoát 1" 1 $ROOT/scripts/dev/check.sh
+git checkout -q -- scripts
+put scripts/perf/report.sh 'print two'
+expect_status "mọi bước đạt thì thoát 0" 0 $ROOT/scripts/dev/check.sh
+git checkout -q -- scripts
+
+# What --all records, written by hand: one line per part, the hash of the files it reads.
+expect_status "chưa chạy đủ thì --passed thoát 1" 1 $ROOT/scripts/dev/check.sh --passed
+root=$DAU_CHECK_ROOT
+eval "$(sed -n '/^parts=/,/^key_of()/p' $ROOT/scripts/dev/check.sh)"
+commit=$(git rev-parse HEAD); mkdir -p build/checks
+for p in $parts; do key_of $p; done > build/checks/passed
+expect_status "mọi phần đã đạt thì --passed thoát 0" 0 $ROOT/scripts/dev/check.sh --passed
+put docs/A.md two; git commit -qam "docs: more"
+expect_status "commit chỉ sửa tài liệu không đòi chạy lại" 0 $ROOT/scripts/dev/check.sh --passed
+put scripts/perf/report.sh two; git commit -qam "chore: script"
+expect_eq "commit sửa script chỉ đòi phần đọc script" \
+  "$($ROOT/scripts/dev/check.sh --passed 2>&1 | grep -o 'static.*')" "static, scripts"
+expect_eq "--all bỏ qua phần đã đạt" "$($ROOT/scripts/dev/check.sh --all --dry-run 2>/dev/null | grep -c 'bỏ qua')" 3
+expect_status "--all không đi cùng --ref" 2 $ROOT/scripts/dev/check.sh --all --ref HEAD~1
+expect_status "commit không có là gọi sai" 2 $ROOT/scripts/dev/check.sh --passed --ref nowhere
+test_done

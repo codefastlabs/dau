@@ -1,10 +1,12 @@
 #!/bin/zsh
-# Stops a push to main that carries a fix of the input method never typed in a real app, then builds
-# the site before a push that carries a commit touching site/, and stops the push when the build fails.
+# Stops a push to main that carries a fix of the input method never typed in a real app, or whose
+# commit has not passed every offline check on this Mac, then builds the site before a push that
+# carries a commit touching site/, and stops the push when the build fails.
 # Side effects: builds (pnpm install into site/node_modules when missing; site/dist)
 # Usage: run by git, not by hand: `git push` passes <remote> <url> and the refs on stdin. No flags of
 # its own, so it parses no arguments. Exit status: 0 push may go on, 1 a fix has no typed result
-# (scripts/check-typed-fix/check.sh) or the site build failed.
+# (scripts/check-typed-fix/check.sh), a check has not passed for this content
+# (scripts/dev/check.sh --passed: it only looks, the run comes before the push) or the site build failed.
 # Why: main has no branch protection and the release "Công bố" step pushes straight to it, so this
 # is the check that runs before a broken site commit reaches main (docs/internal/research/WebsiteStack.md,
 # "Cách bảo vệ", layer 3), and before a fix does that came to main by a fast-forward, which runs no
@@ -23,19 +25,20 @@ root=$(git rev-parse --show-toplevel) || exit 1
 source "$root/scripts/lib/log.sh"
 
 is_zero_sha() { [[ -z ${1//0/} ]]; }  # also true for an empty string
-touches_site=0 untyped=0
+touches_site=0 stopped=0
 while read -r local_ref local_sha remote_ref remote_sha; do
   is_zero_sha "$local_sha" && continue
   if is_zero_sha "$remote_sha" || ! git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then range=($local_sha --not --remotes); else range=("$remote_sha..$local_sha"); fi
-  if [[ $remote_ref == refs/heads/main && ${#range} == 1 ]]; then
-    "$root/scripts/check-typed-fix/check.sh" --range "$range[1]" || untyped=1
+  if [[ $remote_ref == refs/heads/main ]]; then
+    (( ${#range} > 1 )) || "$root/scripts/check-typed-fix/check.sh" --range "$range[1]" || stopped=1
+    "$root/scripts/dev/check.sh" --passed --ref "$local_sha" || stopped=1
   fi
   changed=$(git log --name-only --format= "${range[@]}" 2>/dev/null)
   site_files=(${(M)${(f)changed}:#site/*})
   if (( ${#site_files} )); then touches_site=1; fi
 done
 
-(( untyped )) && exit 1
+(( stopped )) && exit 1
 
 (( touches_site )) || exit 0
 

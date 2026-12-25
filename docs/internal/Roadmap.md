@@ -88,6 +88,7 @@ Các việc dưới đây làm sau khi đã phát bản chính thức đầu ti�
 
 ## Tồn đọng chưa gắn mốc
 
+- Gom trạng thái của `InPlaceComposer`. Struct này giữ 46 biến, trong đó 15 biến `key…` là trạng thái riêng của phím đang xử lý, nên một luật mới phải sửa ở nhiều chỗ và dễ sót một đường phím: từ 10/12 tới 25/12/2026, 17 trong 32 bản sửa bộ gõ viết lại dòng mã của một bản sửa khác không quá ba ngày trước đó. Làm từng bước nhỏ, mỗi bước chỉ xong khi `scripts/check-typing-change/check.sh` báo `broken: 0` và `changed: 0`.
 - Lỗi gõ mức 3 của D13 (Mức của lỗi gõ) chỉ gặp ở điều kiện dựng ra và không chặn mốc nào. Danh sách, ranh giới đã đo và cơ chế nằm ở [`docs/internal/Compatibility.md`](Compatibility.md) mục 6.11.
 - Cần nghiên cứu cách để Dấu thay tại chỗ đúng trong terminal dựng bằng xterm.js (VS Code, Grok Build, app Claude). Cơ chế của lỗi đã rõ, nhưng chưa có hướng nào vừa sửa được vừa không chạm một quyết định đã chốt ([`TerminalAndUnderline.md`](research/TerminalAndUnderline.md) mục 2.1). Trong lúc chờ, Dấu giữ D43 (Ô bỏ qua vùng thay chữ).
 - Làm phần ghi nhận người ủng hộ theo D39 (Ủng hộ dự án) từ danh sách tên ở `Apps/Dau/Resources/Supporters.json`: mục "Người ủng hộ" ở trang Cập nhật & hỗ trợ (`docs/internal/UI.md`) và dòng cảm ơn trong ghi chú phát hành (thêm vào `docs/internal/Releasing.md` khi làm). Phần trên trang web đã có và ẩn khi danh sách trống ([`Website.md`](Website.md), mục Góp sức).

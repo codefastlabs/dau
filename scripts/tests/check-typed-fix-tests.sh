@@ -69,6 +69,7 @@ expect_status "không có tham số là gọi sai" 2 $CHECK
 # The hooks, from a copy of the scripts they call.
 mkdir -p scripts && cp -R $ROOT/scripts/lib $ROOT/scripts/check-typed-fix $ROOT/scripts/check-commit-msg scripts/
 cp -R $ROOT/.githooks .
+mkdir -p scripts/dev && print -r -- 'exit ${UNCHECKED:-0}' > scripts/dev/check.sh && chmod +x scripts/dev/check.sh
 print -r -- $'scripts/\n.githooks/' > .git/info/exclude
 git init -q --bare $WORK/remote.git
 git remote add origin $WORK/remote.git
@@ -78,6 +79,7 @@ rm .githooks/pre-commit
 expect_status "hook pre-push chặn đẩy bản sửa chưa gõ lên main" 1 git push origin HEAD:main
 expect_status "hook pre-push cho đẩy nhánh thử" 0 git push origin HEAD:try/mark
 git reset -q --hard HEAD~1
+expect_status "hook pre-push chặn khi máy này chưa kiểm đủ" 1 env UNCHECKED=1 git push origin HEAD:main
 expect_status "hook pre-push cho đẩy khi mọi bản sửa đã gõ" 0 git push origin HEAD:main
 git switch -q main
 change $CORE

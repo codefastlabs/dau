@@ -51,7 +51,7 @@ Commit `fix` chạm mã nguồn của bộ gõ (`Apps/DauInputMethod/Sources`, `
 
 ## Tính offline trước
 
-- Câu hỏi trả lời được bằng test đơn vị hay số đã có thì không chạy app thật. Kiểm một bản sửa từ rẻ tới đắt: kiểm tĩnh, test đơn vị, rồi một lần chạy thật gộp mọi ô cần đo.
+- Câu hỏi trả lời được bằng test đơn vị hay số đã có thì không chạy app thật. Kiểm một bản sửa từ rẻ tới đắt: `scripts/dev/check.sh`, rồi một lần chạy thật gộp mọi ô cần đo. Một chuỗi phím ra chữ gì thì hỏi `scripts/check-typing-change/check.sh --keys`, không dựng chương trình thử riêng; cách gõ mà bộ chuỗi phím chưa có thì thêm vào `TypingChangeTests.swift`, để lần sau dùng lại được.
 - Test đơn vị kiểm logic của Dấu từ trạng thái của Dấu. Ô giả chỉ làm một trong hai việc: trả lời ngay theo chữ đang có, hoặc phát lại câu trả lời đã ghi trong log của app thật, kèm chỗ dẫn tới lượt đo đó. Không dựng mô hình bên trong của app (bộ đệm trình duyệt, hàng phím, độ trễ của trang), kể cả trong bản thử tạm ở thư mục nháp: mô hình lệch khi app đổi bản mà không test nào báo. Hành vi của app đọc từ mã nguồn và tài liệu của app, rồi đo trên app thật.
 - Kết quả trên ô giả nói về logic của Dấu, không nói về app. Lỗi phụ thuộc cách app trả lời mà chỉ thấy trên ô giả là **nghi ngờ**: ca đó vào lượt gõ thật kế tiếp, gõ đúng thì bỏ. Nghi ngờ không phải lý do để viết mã, không vào tài liệu và không làm bằng chứng trong commit. Lỗi của chính Dấu (sập, mất chữ hay sai chữ khi ô trả lời ngay và đúng) thì sửa ngay, không cần chờ gõ thật.
 - Lỗi chỉ lộ ra khi chạy thật mà test đơn vị bắt được thì thêm test đó trong lượt sửa.

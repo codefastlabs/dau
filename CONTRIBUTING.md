@@ -14,7 +14,7 @@ Cảm ơn bạn muốn góp sức cho Dấu. Dấu là phần mềm tự do theo
 - `.xcode-version` là bản Xcode mà CI và bản phát hành dùng. Mã phải build được trên bản đó, kể cả khi máy bạn chạy bản mới hơn. Bản ghim chỉ tăng khi image runner của GitHub đã có đúng bản build đó, trong một commit riêng. `scripts/dev/doctor.sh` tra image và báo khi tăng được.
 - Mọi lệnh và script dùng bản Xcode mà `xcode-select` chọn. Nếu `xcode-select -p` trỏ tới Command Line Tools, bạn chọn Xcode một lần bằng `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`.
 - Bạn nên chạy `scripts/dev/doctor.sh` trước tiên. Script liệt kê những gì máy còn thiếu kèm lệnh sửa và không đổi gì trên hệ thống.
-- Bạn bật các hook của repo một lần bằng `git config core.hooksPath .githooks`. Hook `commit-msg` kiểm commit message. Hook `pre-push` build trang trước mỗi lần đẩy có commit chạm `site/`. Cả hai chặn bản sửa bộ gõ vào `main` khi chưa có kết quả gõ thật ([`RealRuns.md`](docs/internal/RealRuns.md) mục "Nhánh thử").
+- Bạn bật các hook của repo một lần bằng `git config core.hooksPath .githooks`. Hook `commit-msg` kiểm commit message. Hook `pre-push` build trang trước mỗi lần đẩy có commit chạm `site/`, và chặn lần đẩy lên `main` khi máy chưa kiểm đủ. Cả hai chặn bản sửa bộ gõ vào `main` khi chưa có kết quả gõ thật ([`RealRuns.md`](docs/internal/RealRuns.md) mục "Nhánh thử").
 
 ## Chạy test
 
@@ -34,21 +34,20 @@ Test hiệu năng chạy trong mọi lần `swift test` với ngưỡng lỏng. 
 
 ### Chọn test theo thay đổi
 
-Mỗi lần chạy test trả lời một câu hỏi: thay đổi vừa làm có làm hỏng hành vi nào không. Vì vậy test được chọn theo đường thực thi mà thay đổi chạm tới, không theo tên file hay theo thói quen chạy hết. Test chia bốn tầng, mỗi tầng chạy thêm khi tầng dưới không trả lời đủ câu hỏi:
+**Trước mỗi commit: `scripts/dev/check.sh`.** Script xem file nào đã đổi và chỉ chạy phần liên quan: test của gói đã sửa và của mọi gói dùng nó, test của script đã sửa, bản build khi đổi app. Khi mã của engine hay của bộ gõ đổi, script còn chạy hai bước:
+
+- **So chữ gõ ra** (`scripts/check-typing-change/check.sh`): gõ cùng hơn 27.000 chuỗi phím qua bản cũ và bản đang sửa, rồi báo chuỗi nào từ đúng thành sai. Muốn hỏi một chuỗi phím cụ thể thì gọi thẳng script đó với `--keys`, thay cho việc tự viết chương trình thử.
+- **Đột biến** (`scripts/check-mutants/check.sh`): đưa một lỗi đã sửa quay lại và xem test có bắt được không. Trước commit, script chỉ chạy các bản vừa thêm vào danh mục và kiểm danh mục còn khớp mã. Mỗi bản sửa lỗi thêm vào danh mục (`scripts/check-mutants/*.tsv`) một bản đột biến, ở commit ngay sau commit sửa vì cột `fix` ghi mã của commit đó. Bản sống sót nghĩa là test chưa phủ lỗi: thêm test trong commit của bản đột biến.
+
+**Trước khi push lên `main`: `scripts/dev/check.sh --all`.** Script chạy mọi thứ mà workflow Test chạy cùng trọn danh mục đột biến, để lỗi lộ ra trên máy trước khi lên CI. Phần nào không đổi nội dung từ lần đạt trước thì được bỏ qua. Hook `pre-push` chỉ hỏi commit đã đạt đủ chưa, không tự chạy.
+
+**Gõ trên app thật.** Hai lệnh trên không biết app trả lời bộ gõ ra sao, nên có thêm hai tầng. Cả hai chiếm màn hình trong lúc chạy:
 
 | Tầng | Gồm | Thời gian |
 |---|---|---|
-| L0, kiểm tĩnh | hook của commit (`check-comments`, `check-format`, `check-commit-msg`, `check-typed-fix`), `zsh -n` cho script đã sửa, `scripts/check-l10n/check.sh` khi đổi chuỗi giao diện; workflow Test chạy lại `check-comments`, `check-format` và `check-l10n` trên cả repo | vài giây |
-| L1, offline | bộ `swift test` của gói đã sửa và của mọi gói phụ thuộc vào nó, test của script đã sửa trong `scripts/tests/` | khoảng 70 giây cho cả bốn gói Swift (đo trên máy M3 Max, build đã có cache) |
-| L1, đột biến | `scripts/check-mutants/check.sh`: mỗi bản đột biến trong danh mục đưa lại một lỗi đã sửa, và test của gói phải bắt được nó. Script chạy hai bản cùng lúc, mỗi bản tối đa hai tiến trình biên dịch, và nhường CPU cho app đang dùng (`nice`). Lần chạy đầu của mỗi bản bỏ các test nặng ghi trong `scripts/check-mutants/heavy-tests.txt`; bản mà lần đó không bắt được chạy lại với mọi test rồi mới bị tính là sống sót | gần 9 phút cho 177 bản của cả hai gói, dùng trung bình 4,4 trên 8 nhân (đo ngày 25/12/2026 trên máy M1 Pro đang chạy cả việc khác) |
 | L2, app thật có chủ đích | các ô của `scripts/selftest/typing/run.sh` mà thay đổi chạm tới, mỗi ô một lượt | vài phút |
 | L3, lượt đầy đủ | `scripts/selftest/typing/regression.sh --all` (trước phát hành: `--all --changed`, đoạn "Chỉ gõ lại ô đã đổi"), các app còn lại và bài tải nặng `scripts/selftest/load/heavy.sh` (D42) | đo trên máy M3 Max ngày 20/12/2026: `regression.sh --all` với 13 ca trên 9 app mất 18 phút với bộ gõ bản Debug bật log; ngay sau đó `--all --changed` mất 11 giây, vì chỉ một ô cần gõ lại; `heavy.sh` mất 6 phút với bản Debug (đo trước khi script đọc log bằng `log stream`); các app còn lại chưa đo |
 
-**Tìm tầng cần chạy:**
-
-- Thay đổi chỉ ở tài liệu hay comment cần L0.
-- Thay đổi mã cần L1. Các gói phụ thuộc nhau theo `Package.swift` và `project.yml`: `DauShared` dùng `DauEngine`; `DauInputMethodCore` dùng cả hai; app chủ dùng `DauShared`; bộ gõ dùng cả ba. Sửa `DauEngine` vì thế cần cả bốn bộ test.
-- Thay đổi trong `Packages/DauEngine/Sources` hay `Packages/DauInputMethodCore/Sources` cần thêm bước đột biến của gói đó. Mỗi bản sửa lỗi ở hai gói này thêm vào danh mục (`scripts/check-mutants/*.tsv`) một bản đột biến đưa lỗi đó quay lại, ngay ở commit sau commit sửa vì cột `fix` ghi mã của commit sửa, và bản đó phải bị test bắt. Một bản sống sót nghĩa là test chưa phủ lỗi đó: thêm test trong commit của bản đột biến, không gộp vào commit sửa, vì gộp làm đổi mã mà cột `fix` đã ghi.
 - Thay đổi cần thêm L2 khi kết quả của nó phụ thuộc vào cách app đích trả lời bộ gõ. Đó là các trường hợp sau:
   - Lớp nối InputMethodKit (`Apps/DauInputMethod`): lớp này chưa có test offline.
   - Đường thay chữ và theo dõi vị trí trong `DauInputMethodCore` (`TypingSession`, `InPlaceComposer`, `CursorTracker`, `ClientRange`, `FieldReplacement`, `HeldText`, `MarkedComposer`, `KeyRouter`).
@@ -59,8 +58,6 @@ Mỗi lần chạy test trả lời một câu hỏi: thay đổi vừa làm có
   - Khi macOS hay một app trong danh sách tương thích lên phiên bản chính mới: app đổi hành vi mà mã của Dấu không đổi.
 
 **Chỉ gõ lại ô đã đổi.** Lượt L3 trước phát hành chạy `regression.sh --all --changed`. Mỗi ô gõ bằng một bản Dấu dựng từ commit sạch được ghi vào sổ `build/regression/ledger.tsv` của máy đó, kèm khoá của ô. Khoá gồm bản macOS, chip, cài đặt của Dấu, cài đặt sửa chữ và các nguồn đầu vào đang bật của macOS, nhịp gõ, app và phiên bản của nó, chuỗi phím và đáp án của ca. Với `--changed`, script bỏ qua một ô khi lần gõ mới nhất của khoá đó đã đạt trên một bản có cùng mã sản phẩm với bản đang cài. Mã sản phẩm là các đường dẫn đi vào DMG (`scripts/lib/product-paths.sh`), cùng định nghĩa mà `scripts/release/pending.sh` và `check-measurements.sh` dùng. Vì vậy, một app tự cập nhật chỉ làm gõ lại các ô của app đó, còn một commit chỉ đổi tài liệu, test hay script thì không làm gõ lại ô nào. Cấu hình Debug hay Release được ghi nhưng không nằm trong khoá: ở thang nhịp ngày 13/12/2026, bản Release, bản Debug tắt log và bản Debug bật log cho cùng chữ ([`docs/internal/Compatibility.md`](docs/internal/Compatibility.md) đầu mục 5). Mức tải của máy không nằm trong khoá, nên lượt L3 chạy khi máy rảnh. Khi so một ô trượt với bản gốc, luật trùng điều kiện ở đoạn "Đáp án và bản gốc" vẫn áp.
-
-Đổi `InPlaceComposer`, `CursorTracker`, ngưỡng `settleInterval` hay đường xử lý câu trả lời muộn cần L1, bước đột biến và các ô L2 có chủ đích, không cần L3. Đổi `DauInputController` hay `TypingSession` cần L1 và các ô L2 có chủ đích. Phép thử bằng bản đột biến ([`docs/internal/research/TypingTestAppReuse.md`](docs/internal/research/TypingTestAppReuse.md) mục 4) cho thấy test offline bắt cả ba bản đột biến, còn các ô trên app thật chỉ bắt hai bản, và chỉ ở nhịp phím dồn.
 
 **Chọn ô ở L2.** Lần ngược từ hàm hay kiểu vừa sửa tới chỗ gọi nó (`git grep <tên>`), rồi chạy các ô có đường đi qua chỗ đó.
 - Với mã sản phẩm, chọn một app cho mỗi công nghệ giao diện mà hành vi bị chạm có nghĩa ở đó. Các công nghệ giao diện nằm ở [`docs/internal/Compatibility.md`](docs/internal/Compatibility.md) mục 3. Một app đại diện chỉ bắt được lỗi chung của công nghệ đó; lỗi riêng của từng app chỉ L3 bắt được.

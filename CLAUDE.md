@@ -29,7 +29,7 @@ Khi cần người bảo trì, agent hỏi một lần, nêu đúng việc cần
 
 ## Xong nghĩa là gì
 
-- Việc xong khi đã sửa, đã kiểm ở tầng test mà [CONTRIBUTING.md](CONTRIBUTING.md) mục "Chọn test theo thay đổi" đòi, đã sửa tài liệu nói về điều vừa đổi và đã commit. Đổi chuỗi giao diện thì chạy thêm `scripts/check-l10n/check.sh`. Không commit khi test đỏ.
+- Việc xong khi đã sửa, `scripts/dev/check.sh` đạt, đã sửa tài liệu nói về điều vừa đổi và đã commit. Khi nào còn cần gõ thật: [CONTRIBUTING.md](CONTRIBUTING.md) mục "Chọn test theo thay đổi". Trước khi đề nghị push, `scripts/dev/check.sh --all` đạt trên máy này.
 - Thay đổi hành vi gõ: test và lượt quét, rồi `auditor`, rồi commit. Khi tầng test là gõ thật, bản sửa đi qua nhánh thử (`docs/internal/RealRuns.md`, ý "Nhánh thử").
 - **Lỗi tìm thấy là việc phải làm.** Lỗi nhỏ thì sửa trong cùng mạch việc; lỗi khác ghi một dòng vào `Progress.md` mục "Việc mở", trừ lỗi gõ mức 3 của D13 (ghi ở `docs/internal/Compatibility.md` mục 6.11). Không chuyển lỗi mới vào "Hệ quả đã chấp nhận" để đóng nó.
 - **Vá ngọn thì quay về gốc.** Bản sửa thứ hai cho cùng một app hay cùng một luồng mà vẫn còn ca sai thì dừng vá, tìm cơ chế gốc (`docs/internal/RealRuns.md`, ý "Gốc trước, sửa sau"). Gốc chạm tới một quyết định thì nêu quyết định đó với người bảo trì kèm đề xuất.
@@ -44,7 +44,7 @@ Khi cần người bảo trì, agent hỏi một lần, nêu đúng việc cần
 
 - **Lần chạy chiếm màn hình** (script mở app, gõ hay bấm; gõ thử tự động) chỉ chạy khi người bảo trì đã đồng ý trong chat, vì phím của người đang dùng máy làm hỏng phép đo. Lỗi phụ thuộc cách app trả lời cần một lượt ngắn để thấy lỗi trước khi viết mã và một lượt kiểm sau khi build và kiểm offline xong. Trước mỗi lượt, agent hỏi một lần: chạy gì, app nào, khoảng bao lâu. Yêu cầu gọi đúng tên lần chạy (như `/dogfood`, "chạy L3") là lời đồng ý. Quy trình ở `docs/internal/RealRuns.md`.
 - Script có tác dụng phụ ngoài `none`, `builds`, `writes repo files` và `network` (dòng `# Side effects:`, `scripts/README.md`) do phiên chính chạy; subagent không chạy. `scripts/dev/clean-dau.sh --yes` do người bảo trì tự chạy.
-- **Việc nặng chạy lần lượt, không song song:** lượt quét từ điển, rồi `auditor`, rồi bộ đột biến một lần khi `auditor` đã ĐẠT. Mỗi việc đã dùng phần lớn CPU, và mã sửa sau `auditor` buộc phải chạy lại bộ đột biến.
+- **Việc nặng chạy lần lượt, không song song:** `scripts/dev/check.sh`, lượt quét từ điển, rồi `auditor`. Mỗi việc đã dùng phần lớn CPU.
 - `auditor` chạy cho thay đổi hành vi gõ và trước khi đóng mốc. Sau hai lần CHƯA ĐẠT liên tiếp, một hook chặn lượt thứ ba (`docs/internal/RealRuns.md`, ý "Gốc trước, sửa sau"). Bản giao việc cho subagent nêu phạm vi, file được sửa và tiêu chí xong.
 
 ## Báo cáo
@@ -98,4 +98,5 @@ Mọi script ở [`scripts/README.md`](scripts/README.md); mọi bộ test ở [
 - `xcodegen generate` — sinh `Dau.xcodeproj`.
 - `scripts/dev/doctor.sh` — máy thiếu gì để build, test, chạy Dấu.
 - `scripts/dev/install-app.sh` — script cài duy nhất (D37): không tham số là Release của HEAD, `--main`, `--ref <commit>`, `--debug`.
-- `swift test --package-path Packages/DauEngine` — test engine; tương tự `Packages/DauInputMethodCore` và `Apps/Dau/Tests`.
+- `scripts/dev/check.sh` — mọi bước kiểm mà thay đổi hiện tại cần, trước commit; `--all` trước khi push.
+- `scripts/check-typing-change/check.sh --keys "Quans↩windows "` — chuỗi phím đó ra chữ gì ở bản cũ và bản đang sửa.

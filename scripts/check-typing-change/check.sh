@@ -1,0 +1,117 @@
+#!/bin/zsh
+# Types the same key sequences through two versions of the input method and says what changed.
+# Side effects: builds
+#
+# Usage: scripts/check-typing-change/check.sh [--ref REF] [--keys KEYS]... [-h|--help]
+#
+# "After" is the working tree, "before" the commit --ref names. Both type the sequences of
+# TypingChangeTests.swift (DauInputMethodCore) into a field that answers at once, at the default
+# settings and with D20 off. It says nothing about how an app answers: that needs a real app
+# (docs/internal/RealRuns.md, "Tính offline trước").
+#   --ref REF    the version to compare with (default HEAD, so the uncommitted change is checked)
+#   --keys KEYS  type this sequence instead of the lists, and print both texts; give it again for
+#                more. ⌫ and ← are keys, ⏎ a Return, ↩ a Return the app runs itself without the input
+#                method seeing it
+#   -h, --help   print this text
+#
+# Copies, builds and results are in build/typing-change; the text of a commit is typed once and kept.
+# Exit status: 0 no sequence got worse; 1 a right text became wrong; 2 a bad call, or a version does
+# not build with these tests.
+set -uo pipefail
+root=${0:A:h:h:h}
+source $root/scripts/lib/log.sh
+source $root/scripts/lib/args.sh
+
+ref=HEAD keys=()
+while (( $# )); do
+  case $1 in
+    --ref)     arg_value "$@"; ref=$2; shift 2 ;;
+    --keys)    arg_value "$@"; keys+=("$2"); shift 2 ;;
+    -h|--help) arg_help ;;
+    *)         arg_unknown "$1" ;;
+  esac
+done
+commit=$(git -C $root rev-parse --verify --quiet "$ref^{commit}") || arg_missing "--ref: không có commit «$ref»"
+
+work=$root/build/typing-change
+tests=Packages/DauInputMethodCore/Tests/DauInputMethodCoreTests
+list=$root/$tests/TypingChangeTests.swift
+mkdir -p $work
+stage=$(mktemp -d); trap 'rm -rf $stage' EXIT
+keyfile=''
+if (( $#keys )); then keyfile=$stage/keys; print -rl -- $keys > $keyfile; fi
+
+# Keeps of the package's tests only the field and the sequences, so any commit builds, and fast.
+# Unchanged files keep their date, and so their build.
+mirror() { # before|after, $stage/<it>/Packages filled
+  local from=$stage/$1 f
+  for f in $from/$tests/*(N); do
+    [[ ${f:t} == FakeDocument.swift ]] || rm -rf $f
+  done
+  cp $list $from/$tests/
+  rsync -rc --delete --exclude .build $from/Packages/ $work/$1/Packages/
+}
+
+type_keys() { # before|after: writes $work/<it>.tsv
+  local out=$work/$1.tsv
+  local vars=(DAU_TYPING_OUT=$out)
+  [[ -z $keyfile ]] || vars+=(DAU_TYPING_KEYS=$keyfile)
+  rm -f $out
+  env $vars nice swift test -Xswiftc -O --jobs 2 \
+    --package-path $work/$1/Packages/DauInputMethodCore --filter TypingChangeTests/write \
+    > $work/$1.log 2>&1
+  [[ -s $out ]]
+}
+
+mkdir -p $stage/{before,after} $work/{before,after}/Packages
+log_step "So bộ gõ của ${commit[1,8]} với cây làm việc"
+rsync -a --exclude .build $root/Packages $stage/after/ && mirror after || log_die 2 "Không chép được Packages/"
+stamp="$(git -C $root rev-parse ${commit}:Packages) $(cksum < $list)"
+type_keys after & after_pid=$!
+if [[ -z $keyfile && -s $work/before.kept && $(<$work/before.stamp) == $stamp ]]; then
+  cp $work/before.kept $work/before.tsv; before_rc=0
+else
+  git -C $root archive $commit Packages | tar -x -C $stage/before && mirror before || log_die 2 "Không lấy được Packages/ của $ref"
+  type_keys before; before_rc=$?
+  if [[ -z $keyfile ]] && (( before_rc == 0 )); then cp $work/before.tsv $work/before.kept; print -r -- $stamp > $work/before.stamp; fi
+fi
+wait $after_pid || log_die 2 "Cây làm việc không gõ được: $work/after.log"
+(( before_rc == 0 )) || log_die 2 "$ref không gõ được với các test này: $work/before.log"
+[[ $(wc -l < $work/before.tsv) == $(wc -l < $work/after.tsv) ]] || log_die 2 "Hai bản không gõ cùng số chuỗi phím"
+
+if (( $#keys )); then
+  paste $work/before.tsv $work/after.tsv | awk -F'\t' '{
+    printf "    %s · %s\n      trước: %s (%d lời gọi)\n      sau:   %s (%d lời gọi)%s\n", $2, $1, $4, $5, $9, $10, ($4 == $9 ? "" : "   ← khác") }'
+  log_done "${#keys} chuỗi phím, mỗi chuỗi ở hai cài đặt"
+  exit 0
+fi
+
+# Columns of each side: settings, keys, expected text or "-", text, calls.
+paste $work/before.tsv $work/after.tsv | awk -F'\t' -v dir=$work '
+  $2 != $7 { bad = 1 }
+  { kind = ""
+    if ($8 == "-") { if ($4 != $9) kind = "changed" }
+    else if ($9 != $8) kind = $4 == $8 ? "broken" : "wrong"
+    else if ($4 != $8) kind = "fixed"
+    if (kind != "") { n[kind]++; print $2 "\t" $1 "\t" $4 "\t" $9 "\t" $8 > (dir "/" kind ".tsv") }
+    before += $5; after += $10 }
+  END { print n["broken"] + 0, n["fixed"] + 0, n["wrong"] + 0, n["changed"] + 0, before, after, NR, bad + 0 }' \
+  | read -r broken fixed wrong changed calls_before calls_after total bad
+(( bad )) && log_die 2 "Hai bản không gõ cùng các chuỗi phím"
+
+show() { # kind count title: the shortest examples
+  (( $2 )) || return 0
+  log_detail "$3: $2"
+  awk -F'\t' '{ print length($1) "\t" $0 }' $work/$1.tsv | sort -n | cut -f2- | awk -F'\t' '!seen[$1]++' | sed -n 1,6p \
+    | awk -F'\t' '{ printf "      %s · %s → %s%s\n", $1, $3, $4, ($5 == "-" ? "" : " (đúng: " $5 ")") }'
+}
+show broken $broken "Đúng thành sai"
+show wrong $wrong "Trước và sau đều sai"
+show fixed $fixed "Sai thành đúng"
+show changed $changed "Chữ đổi, cần xem ca nào đúng hơn"
+log_facts "sequences: $total" "broken: $broken" "fixed: $fixed" "still_wrong: $wrong" "changed: $changed" \
+  "calls: $calls_before → $calls_after" "results: $work"
+if (( broken )); then
+  log_error "$broken chuỗi phím từ đúng thành sai"; log_done "Bản đang sửa gõ sai hơn $ref"; exit 1
+fi
+log_done "Không chuỗi phím nào từ đúng thành sai"

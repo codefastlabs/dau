@@ -10,7 +10,7 @@ Bảng này nói thư mục nào để làm gì. Từng script làm gì và gọ
 |---|---|
 | `dev/` | cài Dấu, xem bản đang cài, kiểm máy còn thiếu gì và gỡ sạch Dấu |
 | `build/` | bước build do `project.yml` gọi |
-| `check-*/` | kiểm tĩnh mã, comment, String Catalog và commit message; mỗi thư mục có một `check.sh` cùng dữ liệu của nó. `check-mutants/` kiểm chính các test Swift bằng bản đột biến |
+| `check-*/` | kiểm tĩnh mã, comment, String Catalog và commit message; mỗi thư mục có một `check.sh` cùng dữ liệu của nó. `check-mutants/` kiểm chính các test Swift bằng bản đột biến, `check-typing-change/` so chữ gõ ra của hai bản bộ gõ. `dev/check.sh` gọi đúng những cái mà thay đổi cần |
 | `tests/` | test offline của script, thư viện và công cụ Swift trong `scripts/`, cùng các hook trong `.claude/hooks/` |
 | `selftest/` | thử Dấu đang cài trên app thật: `typing/` gõ thử và bộ ca hồi quy, `load/` gõ khi máy bận, `settings-window/` cửa sổ của app chủ, `app-group.sh` đường cài đặt từ app chủ tới bộ gõ |
 | `perf/` | đọc thời gian xử lý phím từ nhật ký của bộ gõ |
@@ -20,7 +20,7 @@ Bảng này nói thư mục nào để làm gì. Từng script làm gì và gọ
 | `research/` | phép đo cho tài liệu nghiên cứu; mỗi thư mục là một câu hỏi |
 | `lib/` | phần từ hai script ở hai thư mục khác nhau trở lên cùng dùng, hoặc phần tách ra để có test |
 
-Hook git ở `.githooks/`, ngoài `scripts/`: `pre-commit` và `commit-msg` gọi các `check-*`, `pre-push` gọi `check-typed-fix` khi đẩy lên `main` và build `site/` khi commit được đẩy chạm tới nó. Bật bằng `git config core.hooksPath .githooks`; `dev/doctor.sh` kiểm việc bật này.
+Hook git ở `.githooks/`, ngoài `scripts/`: `pre-commit` và `commit-msg` gọi các `check-*`, `pre-push` gọi `check-typed-fix` và hỏi `dev/check.sh --passed` khi đẩy lên `main`, và build `site/` khi commit được đẩy chạm tới nó. Bật bằng `git config core.hooksPath .githooks`; `dev/doctor.sh` kiểm việc bật này.
 
 **Phần dùng chung nằm ở đâu.** Đoạn mã mà script thứ hai cần thì chuyển tới chỗ chung, không chép. Các script trong cùng một thư mục dùng chung một file ở thư mục đó (`selftest/typing/typing-common.sh`, `selftest/load/perf-values.sh`); script ở hai thư mục khác nhau dùng chung một file ở `lib/`. Script không nạp file hay biên dịch công cụ Swift từ thư mục của một script khác; gọi trọn một script khác thì được.
 
