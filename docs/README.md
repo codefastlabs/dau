@@ -56,6 +56,7 @@ Mỗi file có mục "Hiện trạng" ghi kết luận và ngày ở đầu.
 | [`TypingCorrectionHabits.md`](internal/research/TypingCorrectionHabits.md) | Bộ gõ khác xử lý ⌫ và gõ đúp thế nào, người dùng muốn gì khi sửa chữ. |
 | [`BackspacePolicy.md`](internal/research/BackspacePolicy.md) | Bốn cách xử lý ⌫ so trên mọi âm tiết; cơ sở của D32. |
 | [`CompetitorPrivacy.md`](internal/research/CompetitorPrivacy.md) | Bộ gõ khác gửi gì ra mạng và ghi gì trên máy. |
+| [`InPlaceSupport.md`](internal/research/InPlaceSupport.md) | Ô nhập của bộ công cụ nào cho thay tại chỗ, vì sao CapCut lặp chữ và cách Dấu tự chọn cách gõ theo ô. |
 | [`TerminalAndUnderline.md`](internal/research/TerminalAndUnderline.md) | Gõ trong terminal dựng bằng xterm.js, các hướng để thay tại chỗ đúng ở đó và sửa chữ ở chế độ gạch chân. |
 | [`GhosttyInput.md`](internal/research/GhosttyInput.md) | Ghostty nhận chữ của bộ gõ thế nào và các hướng để gõ đúng trong đó. |
 | [`FigmaInput.md`](internal/research/FigmaInput.md) | Vì sao thay tại chỗ hỏng trên vùng thiết kế của Figma và các cách gửi chữ đã thử. |

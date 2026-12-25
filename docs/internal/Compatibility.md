@@ -64,8 +64,8 @@ Bảng dưới đây tóm tắt kết quả của từng ứng dụng. "Đúng" 
 - WebKit (Safari) giữ các phím đi thẳng trong một hàng riêng khi trang bận hay khi phím dồn. Vì vậy Dấu tự chèn ký tự (N3; mục 5.1, 5.10).
 - Chromium và Electron áp phím bất đồng bộ. Khi phím dồn hay app bận, chúng trả vị trí cũ (mục 6.2). Terminal dựng bằng AppKit nhưng cũng làm vậy, nên cùng một công nghệ không cho cùng kết quả.
 - Terminal tự vẽ (Ghostty) và xterm.js bỏ qua vùng thay (mục 6.8).
-- Qt chưa đo ở app nào. Theo mã của Qt (`qnsview_complextext.mm`), bản 5.15 bỏ qua vùng thay và luôn báo con trỏ ở `{0,0}`, còn từ bản 6.2 lớp nhập liệu dùng vùng thay và báo vị trí thật. Ô chữ do app tự viết vẫn có thể bỏ qua vùng thay.
-- Client không hỗ trợ TSMDocumentAccess trả `NSNotFound` cho `selectedRange` và bỏ qua vùng thay ([`IMKAPINotes.md`](research/IMKAPINotes.md)). Bộ gõ đếm trường hợp này là `unsupported`. Chưa ứng dụng nào gặp trường hợp này. Tài liệu phía ứng dụng nằm ở https://developer.apple.com/documentation/appkit/nstextinputclient/selectedrange() và https://developer.apple.com/documentation/appkit/nstextinputclient/inserttext(_:replacementrange:)
+- Theo mã nguồn, app dựng bằng Qt trước bản 6.2, LibreOffice và Tk bỏ qua vùng thay rồi luôn báo con trỏ ở `{0,0}`, như Ghostty. Các app này chưa đo. Bảng theo bộ công cụ và hướng sửa nằm ở [`InPlaceSupport.md`](research/InPlaceSupport.md).
+- Client không hỗ trợ TSMDocumentAccess trả `NSNotFound` cho `selectedRange` và bỏ qua vùng thay ([`IMKAPINotes.md`](research/IMKAPINotes.md)). Bộ gõ đếm trường hợp này là `unsupported`. Chưa ứng dụng nào đã đo gặp trường hợp này. Theo mã nguồn, GLFW, Godot và winit trả như vậy. Tài liệu phía ứng dụng nằm ở https://developer.apple.com/documentation/appkit/nstextinputclient/selectedrange() và https://developer.apple.com/documentation/appkit/nstextinputclient/inserttext(_:replacementrange:)
 - Gạch chân dùng `setMarkedText(_:selectionRange:replacementRange:)` và không hỏi vị trí, nên không vướng lỗi bất đồng bộ. Đổi lại, chế độ này không có D20 (Thêm dấu cho từ đã gõ).
 
 ## 3. Ứng dụng và công nghệ giao diện
