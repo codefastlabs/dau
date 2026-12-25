@@ -304,7 +304,7 @@ Dấu không bật `.latencyCritical` hay `beginActivity` theo mặc định. D�
 - Gạch chân chỉ là đường lui cho app mà thay tại chỗ chưa sửa được. Người dùng tự bật theo từng app (D5). **Mặc định mọi app không gạch chân.**
 - Nhãn "Đề xuất" trong danh sách tương thích chỉ gắn cho app mà số đo cho thấy thay tại chỗ còn sai ở tốc độ gõ thật. Sửa được ở app nào thì bỏ nhãn của app đó. Dấu không gắn nhãn theo công nghệ giao diện khi chưa đo. Gửi cả chuỗi một lần (0 ms) không phải tốc độ gõ thật, nên không dùng làm tiêu chí.
 - Ở chế độ gạch chân, ký tự chốt chữ (dấu cách, dấu câu) gửi cùng chữ chốt trong một `insertText`, không đi thẳng, cùng lý do với N3.
-- Ở chế độ gạch chân, ⌃ nhấn xuống là chốt từ đúng như đang hiện, không khôi phục, như tổ hợp có ⌃ (D4). Terminal của macOS làm mất ⌃W và ⌃U khi bộ gõ chốt chữ rồi mới trả phím lại, nên từ phải chốt trước khi phím đó tới. Hệ quả đã chấp nhận: nhấn rồi thả ⌃ giữa từ thì phần gõ tiếp là một từ mới.
+- Ở chế độ gạch chân, ⌃ nhấn xuống là chốt từ đúng như đang hiện, không khôi phục, như tổ hợp có ⌃ (D4). Terminal của macOS làm mất ⌃W và ⌃U khi bộ gõ chốt chữ rồi mới trả phím lại, nên từ phải chốt trước khi phím đó tới. Return, ⇥ và mũi tên không có sự kiện nào báo trước như ⌃, nên cách này không áp được cho chúng ([`Compatibility.md`](internal/Compatibility.md) mục 6.5). Hệ quả đã chấp nhận: nhấn rồi thả ⌃ giữa từ thì phần gõ tiếp là một từ mới.
 - Ghostty, Warp, Terminal của macOS và Figma là các app có nhãn. Ở Figma, vùng thiết kế là ô gõ chính và thay tại chỗ ở đó sai, nên app mang nhãn dù ô nhập thường của nó gõ đúng.
 - **Mức của lỗi gõ:** lỗi gõ xếp mức theo điều kiện đã đo mà nó xảy ra.
   - Mức 1 là sai ở nhịp người gõ (từ khoảng 50 ms giữa hai phím) khi máy và trang bình thường, hay sai ở bài tải của D42 (Ngưỡng hiệu năng). Lỗi mức 1 chặn phát hành.
@@ -313,7 +313,7 @@ Dấu không bật `.latencyCritical` hay `beginActivity` theo mặc định. D�
   - Một lỗi chỉ xếp mức 3 khi đã đo ranh giới (điều kiện nhẹ hơn mà Dấu đúng) và đã rõ cơ chế; lỗi chưa rõ cơ chế ở mức 2. Lỗi mức 3 gặp ở điều kiện nhẹ hơn hay có người dùng báo thì lên mức. Lỗi mức 3 vẫn là lỗi của Dấu, không phải hệ quả đã chấp nhận.
   - Ở app mang nhãn "Đề xuất", lỗi của thay tại chỗ không xếp mức và không chặn phát hành khi gạch chân đã đo đúng ở nhịp người gõ trên chính ca đó. Lỗi đó vẫn là của Dấu: sửa được thì sửa và bỏ nhãn. Ca mà gạch chân chưa đo thì xếp mức như thường. Lỗi của chế độ gạch chân cũng xếp mức như mọi lỗi, trừ việc không có D20 (Thêm dấu cho từ đã gõ), là hệ quả đã chấp nhận ở D43.
 
-**Vì sao:** bộ gõ mặc định của macOS tự chuyển sang gạch chân ở một số app. Dấu muốn làm tốt hơn cách đó và để người dùng tự chọn. Ở Ghostty, Warp, Terminal của macOS và vùng thiết kế của Figma, số đo cho thấy thay tại chỗ còn sai mà gạch chân thì đúng; kết quả đo ở app này không suy ra cho app kia. Không bộ gõ nào đúng ở mọi điều kiện, nên công sức đặt vào chỗ người dùng gặp; phép thử cực đoan dùng để tìm cơ chế.
+**Vì sao:** bộ gõ mặc định của macOS tự chuyển sang gạch chân ở một số app. Dấu muốn làm tốt hơn cách đó và để người dùng tự chọn. Ở Ghostty, Warp, Terminal của macOS và vùng thiết kế của Figma, số đo cho thấy thay tại chỗ còn sai mà gạch chân thì ra đúng chữ; kết quả đo ở app này không suy ra cho app kia. Không bộ gõ nào đúng ở mọi điều kiện, nên công sức đặt vào chỗ người dùng gặp; phép thử cực đoan dùng để tìm cơ chế.
 
 **Xem thêm:** [`Compatibility.md`](internal/Compatibility.md) mục 6.2; số đo của Terminal, Ghostty, Warp và Figma ở mục 5.5, 5.6, 5.14 và 5.15 cùng file.
 

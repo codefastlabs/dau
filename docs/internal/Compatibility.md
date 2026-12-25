@@ -27,7 +27,7 @@ Bảng dưới đây tóm tắt kết quả của từng ứng dụng. "Đúng" 
 | Xcode | đúng | chưa đo | không | 12/12/2026, máy M3 Max, Xcode 27.2 | không có (mục 5.11) |
 | WebStorm, trình soạn thảo | đúng | đúng | không | 21/12/2026, máy M3 Max, WebStorm 2026.3.2 | Vệt vùng chọn một khung hình (mục 6.10); Return và Tab ngay sau từ cần khôi phục giữ nguyên chữ đang hiện (D4, ý "Ô chọn rồi gõ") |
 | WebStorm, terminal | sai | đúng | không (D43) | 17/11/2026, WebStorm 2026.3 | Ô bỏ qua vùng thay (mục 6.8) |
-| Terminal | sai sau ⌫, ⌃W và ⌃U ở mọi nhịp; có lượt sai khi phím dồn từ 30 ms trở xuống | đúng ở 5–20 ms và sau ⌫; ⌃W, ⌃U ngay sau từ bị mất | **có** | 25/12/2026, máy M1 Pro, Terminal 2.15 | ⌫ và các phím không phải ký tự không tới bộ gõ (mục 5.5, 6.5) |
+| Terminal | sai sau ⌫, ⌃W và ⌃U ở mọi nhịp; có lượt sai khi phím dồn từ 30 ms trở xuống | đúng ở 5–20 ms, sau ⌫, ⌃W và ⌃U; Return, ⇥, ← và ↑ ngay sau từ bị mất | **có** | 25/12/2026, máy M3 Max, Terminal 2.15 | ⌫ và các phím không phải ký tự không tới bộ gõ (mục 5.5, 6.5) |
 | Ghostty | sai | đúng, nhưng Return ngay sau từ bị nuốt | **có** | 02/12/2026, máy M3 Max (cách gửi phím cũ) | Ô bỏ qua vùng thay (mục 5.6, 6.8) |
 | Notes | đúng | chưa đo | không | 21/12/2026, máy M3 Max, Notes 4.13 | ⌘⇧Z của Notes không trả lại từ (mục 5.8); tự sửa chính tả của macOS (mục 6.1) |
 | TextEdit | đúng | chưa đo | không | 23/12/2026, máy M1 Pro, TextEdit 1.21 | Tự sửa chính tả của macOS (mục 6.1) |
@@ -88,7 +88,7 @@ Cột công nghệ đọc từ bundle (`Contents/Frameworks`, `otool -L`), khôn
 | Soạn mã | JetBrains IDE | `com.jetbrains.WebStorm`; khác: `com.jetbrains.intellij`, `com.jetbrains.intellij.ce`, `com.jetbrains.pycharm`, `com.jetbrains.goland`, `com.google.android.studio` | Java (JetBrains Runtime); terminal Reworked dựng trên trình giả lập Ghostty VT | WebStorm đã đo, mục 5.9 (lúc đo gần nhất: 2026.3.2 ngày 21/12/2026) |
 | Soạn mã | Xcode | `com.apple.dt.Xcode` | AppKit, trình soạn mã riêng | đã đo trên tệp văn bản và tệp Swift có gợi ý hoàn thành mã, mục 5.11 (lúc đo: 27.2) |
 | Trợ lý AI | Antigravity | `com.google.antigravity` | Electron; bản 2.x là app agent, chỉ có ô nhắn tin | đã đo, mục 5.11 (lúc đo gần nhất: 2.42.0 ngày 21/12/2026) |
-| Terminal | Terminal | `com.apple.Terminal` | AppKit, chờ shell in lại chữ | đã đo, mục 5.5 (lúc đo gần nhất: 2.15 ngày 21/12/2026) |
+| Terminal | Terminal | `com.apple.Terminal` | AppKit, chờ shell in lại chữ | đã đo, mục 5.5 (lúc đo gần nhất: 2.15 ngày 25/12/2026) |
 | Terminal | iTerm2 | `com.googlecode.iterm2` | AppKit (suy luận) | chưa đo |
 | Terminal | Warp | `dev.warp.Warp-Stable` | tự vẽ bằng Metal, Rust (suy luận) | đã đo, mục 5.14 (lúc đo: 0.2026.12.16 ngày 21/12/2026) |
 | Terminal | Ghostty | `com.mitchellh.ghostty` | AppKit + SwiftUI, vẽ bằng Metal | đã đo, mục 5.6 (lúc đo: 1.4.0) |
@@ -396,7 +396,7 @@ Bảy ô mới đo cùng một điều kiện: 23/12/2026, máy M1 Pro, macOS 27
 
 ### 5.5 Terminal
 
-Terminal mang nhãn "Đề xuất" (D13), vì ở nhịp người gõ thay tại chỗ còn sai sau ⌫, ⌃W và ⌃U (mục 6.5). Gạch chân đúng với một câu thường ở 5, 10 và 20 ms, và đúng sau ⌫ ở 120 ms; ⌃W và ⌃U nhấn ngay sau từ đang gạch chân thì mất (mục 6.5). Ngày 13/12/2026, Dấu gõ đúng mọi lượt ở 30 ms, đúng 8/9 lượt ở 20 ms và sai mọi lượt từ 10 ms trở xuống (đầu mục 5); ngày 21/12/2026 trên máy khác, ở 30 ms đúng 2/3 lượt (cuối mục này). Telex của Apple cũng sai từ 10 ms trở xuống, còn ở 20 ms nó đúng chữ của nó. Terminal không đưa ⌫, ⌃W, ⌃U, các mũi tên và ⇥ cho bộ gõ, nên thêm dấu cho từ đã gõ sau ⌫ (D20) ra "hocj" và chữ đã xoá có thể hiện lại (mục 6.5). Terminal áp phím bất đồng bộ (mục 6.2).
+Terminal mang nhãn "Đề xuất" (D13), vì ở nhịp người gõ thay tại chỗ còn sai sau ⌫, ⌃W và ⌃U (mục 6.5). Gạch chân đúng với một câu thường ở 5, 10 và 20 ms, và đúng sau ⌫, ⌃W và ⌃U ở 120 ms; Return, ⇥, ← và ↑ nhấn ngay sau từ đang gạch chân thì mất (mục 6.5). Ngày 13/12/2026, Dấu gõ đúng mọi lượt ở 30 ms, đúng 8/9 lượt ở 20 ms và sai mọi lượt từ 10 ms trở xuống (đầu mục 5); ngày 21/12/2026 trên máy khác, ở 30 ms đúng 2/3 lượt (cuối mục này). Telex của Apple cũng sai từ 10 ms trở xuống, còn ở 20 ms nó đúng chữ của nó. Terminal không đưa ⌫, ⌃W, ⌃U, các mũi tên và ⇥ cho bộ gõ, nên thêm dấu cho từ đã gõ sau ⌫ (D20) ra "hocj" và chữ đã xoá có thể hiện lại (mục 6.5). Terminal áp phím bất đồng bộ (mục 6.2).
 
 - Thang nhịp ngày 13/12/2026 (máy M3 Max, Terminal 2.15, cách gửi phím hiện nay) nằm ở bảng đầu mục 5. Telex của Apple, một lượt mỗi nhịp, ở 20 ms chỉ khác đáp án ở "mêting", tức đúng chữ của nó. Ở 10, 5, 2 và 1 ms, nó cũng sai và sai nhiều từ hơn Dấu. Phép đo chưa tách được phần do Terminal và phần do macOS.
 - Gạch chân ở 0 ms sai. Chữ chốt đúng, nhưng Terminal còn vẽ marked text cũ tới phím sau. Ở 5, 10 và 20 ms thì gạch chân đúng (3/3 ngày 17/11/2026). 0 ms không phải tiêu chí (D13).
@@ -665,10 +665,11 @@ Lỗi này còn làm chữ đã xoá hiện lại. Sau một ⌫ mà Dấu khôn
   - Dấu sai ở ⌫ ("hâ" thay cho "h", 3/3), ⌃W ("chào ânh" thay cho "chào anh") và ⌃U ("nh" thay cho "anh"). Telex của Apple đúng cả ba.
   - Ở ←, Dấu ra đúng "chào" dù phép chứng minh app chậm cũng qua sai, vì Terminal áp vùng thay theo chữ nó giữ. Ở →, ↑ và ⇥, cả hai bộ gõ đúng, vì chữ các phím này để lại không trùng trạng thái cũ nào.
   - Ở mọi lần phép chứng minh qua sai, chữ trước câu trả lời là phần đầu của chữ Dấu đã gõ (5/5), y như chữ Firefox trả khi trang bận. Cơ chế, các tín hiệu đã thử và đề xuất sửa D11 nằm ở [`UnseenEdits.md`](research/UnseenEdits.md). Lệnh: `scripts/research/terminal-unseen-keys/run.sh --all`.
-- Gạch chân đo ngày 25/12/2026 trên máy M1 Pro, macOS 27.3.1, Terminal 2.15, 120 ms, bản Debug `5aada15`, ba lượt mỗi ô. Lệnh: `scripts/research/terminal-unseen-keys/run.sh --cases bksp,sentence,ctrlw,ctrlu --runs 3 --underline`.
-  - ⌫ đúng 6/6: "ha⌫as⌫as⌫as⌫" ra "h", và "hoaf⌫f" trong một câu ra "hò". Khi có từ đang gạch chân, Terminal đưa ⌫ cho bộ gõ.
-  - ⌃W sai 3/3 ("chaof a⌃Wanh" ra "chào aanh") và ⌃U sai 3/3 ("ba⌃Uanh" ra "baanh"). Terminal đưa hai phím này cho bộ gõ. Dấu chốt từ rồi trả phím lại cho app, nhưng dòng lệnh không đổi. Phím nhấn khi không còn từ gạch chân thì chưa đo ở chế độ này.
-  - Return ngay sau từ gạch chân chưa đo ở Terminal. Ghostty và Warp nuốt phím đó (mục 6.8).
+- Gạch chân sau ⌫ đúng 6/6 ngày 25/12/2026 (máy M1 Pro, macOS 27.3.1, Terminal 2.15, 120 ms, bản Debug `5aada15`): "ha⌫as⌫as⌫as⌫" ra "h", và "hoaf⌫f" trong một câu ra "hò". Khi có từ đang gạch chân, Terminal đưa ⌫ cho bộ gõ. Lệnh: `scripts/research/terminal-unseen-keys/run.sh --cases bksp,sentence --runs 3 --underline`.
+- Gạch chân với các phím khác đo ngày 25/12/2026 trên máy M3 Max, macOS 27.3, Terminal 2.15, 120 ms, bản Debug `956c01a`. Khi có từ đang gạch chân, Terminal đưa cả các phím này cho bộ gõ, nhưng bỏ phím mà Dấu trả lại trong cùng sự kiện với lần chốt từ. Lệnh: `scripts/research/terminal-unseen-keys/run.sh --cases ctrlw,ctrlu,return,tab --runs 3 --underline`, rồi `--cases left,right,up --underline`.
+  - ⌃W đúng 3/3 ("chaof a⌃Wanh" ra "chào anh") và ⌃U đúng 3/3 ("ba⌃Uanh" ra "anh"), vì Dấu chốt từ khi ⌃ nhấn xuống (D13). Bản Debug có mã bộ gõ của `f8cd9bf` chốt từ ở chính ⌃W, ⌃U và mất phím: ⌃W sai 2/2 ("chào aanh"), ⌃U sai 1/1 ("baanh").
+  - Return mất 3/3 (dòng lệnh chỉ còn "chào bạn") và ⇥ mất 3/3 ("cat ha⇥" không hoàn thành tên tệp). ← và ↑ mất ở lượt duy nhất của mỗi phím. Telex của Apple thay tại chỗ ở Terminal và shell nhận cả bốn phím, một lượt mỗi phím. Ghostty và Warp cũng nuốt Return (mục 6.8).
+  - Ô → không cho kết luận: → ở cuối dòng không đổi gì, nên chữ ra đúng cả khi phím bị mất. Phím nhấn khi không còn từ gạch chân thì chưa đo ở chế độ này.
 
 ### 6.8 Terminal bỏ qua vùng thay; gạch chân không sửa được từ đã chốt
 
