@@ -21,6 +21,5 @@ API IMK giúp được từng việc: [`IMKCapabilities.md`](research/IMKCapabil
 3. M11: D13 coi gõ sai ở một app là lỗi phải sửa, nhưng D11 (Terminal hiện lại chữ đã xoá) vẫn ghi lỗi đó là hệ quả đã chấp nhận; ca này cần đo cách sửa ở app thật rồi sửa, hoặc ghi số đo cạnh hệ quả đó trong `Decisions.md`.
 4. M11: lúc Dấu giữ chữ sau phím tắt, phím khác ký tự tới khi Dấu đang gọi vào app thì đi trước chữ đang giữ (suy luận từ mã, chưa đo; [`ChromeShortcutOrder.md`](research/ChromeShortcutOrder.md) mục 4). Cần đo để sửa hay xếp mức.
 5. M11: một người dùng macOS 14 báo ngày 22/12/2026 rằng InDesign và Photoshop không gõ được tiếng Việt, còn Sublime Text và Word gõ bình thường. Lỗi chưa tái hiện và chưa rõ cơ chế, vì hai app này chưa có số đo. Cần biết chữ hiện ra là gì, rồi đo thay tại chỗ và gạch chân ở cả hai app để sửa và xếp mức.
-6. Trạng thái của `InPlaceComposer` đã chia thành bốn nhóm ([`Architecture.md`](Architecture.md)). Chữ gõ ra không đổi trên client giả; còn thiếu lượt gõ L2 trên app thật ([CONTRIBUTING.md](../../CONTRIBUTING.md) mục "Chọn test theo thay đổi").
 
 Việc mở của các mốc sau và việc chưa gắn mốc nằm ở [`Roadmap.md`](Roadmap.md). Google Docs thay tại chỗ sai là giới hạn đã biết ([`Compatibility.md`](Compatibility.md) mục 5.10). Lỗi gõ mức 3 của D13 nằm ở [`Compatibility.md`](Compatibility.md) mục 6.11.
