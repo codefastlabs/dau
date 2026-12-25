@@ -36,12 +36,20 @@ struct SettledRulesTests {
         Case("wiw", "ưiw"), Case("wiw ", "wiw "), Case("wiwi ", "wiwi "),
         Case("Wiwa ", "Wiwa "), Case("twiw ", "twiw "), Case("Wiwynn ", "Wiwynn "),
         Case("wiw⌫", "ưi"), Case("wi⌫w", "w"), Case("wiww ", "wiww "),
+        Case("woww", "ươw"), Case("woww ", "woww "), Case("Wonwoo ", "Wonwoo "),
+        Case("Wowwee ", "Wowwee "), Case("Wonwon ", "Wonwon "), Case("wow ", "wow "),
+        Case("wonw⌫", "ươn"), Case("huwoww ", "huow "), Case("uwoww", "uow"),
         Case("aww", "aw"), Case("tuongww", "tuongw"), Case("ww", "w"),
     ])
     func secondWOnHornedUA(_ c: Case) { expectTyped(c.keys, c.expected) }
 
     @Test(arguments: [
         Case("huaww", "huaw"), Case("chuawrwz", "chủawz"), Case("chuawrwz ", "chuawrwz "),
+        // D29: the first w is a letter here, so no second w can undo a horn on it.
+        Case("wiw", "wiw"), Case("wiw ", "wiw "), Case("wiwi ", "wiwi "),
+        Case("Wiwa ", "Wiwa "), Case("twiw ", "twiw "), Case("Wiwynn ", "Wiwynn "),
+        Case("wow", "wow"), Case("wow ", "wow "), Case("Wonwoo ", "Wonwoo "),
+        Case("Wonwon ", "Wonwon "), Case("wonw⌫", "won"),
     ])
     func secondWOnHornedUASimpleTelex(_ c: Case) { expectTyped(c.keys, c.expected, simpleTelex) }
 

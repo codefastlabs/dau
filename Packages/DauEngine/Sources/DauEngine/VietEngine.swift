@@ -478,6 +478,8 @@ public struct VietEngine: Sendable {
                         w = saved
                         return .none
                     }
+                    // D26 "Ngoại lệ": o follows the lone-w "ư", so the key is a letter ("wonw").
+                    if oHook && uHook && w.origin[i] == Origin.loneW { return .none }
                     if oHook && (uHook || !hasFollower) {
                         w.mod[i] = Mod.none
                         w.mod[i + 1] = Mod.none
