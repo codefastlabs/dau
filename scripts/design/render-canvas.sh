@@ -29,7 +29,7 @@
 # move by as much as that row's bottom edge moved (CanvasIndex.swift, resize), and the script
 # says so: publish that file to the canvas (docs/canvas/CLAUDE.md) so the frames match the snapshot.
 # Writes <name>.png, src/<name>.dc.html, canvas.json and README.md (index by section) into
-# the output folder. The old snapshot is replaced only after every board rendered; when a
+# the output folder, and keeps its CLAUDE.md. The old snapshot is replaced only after every board rendered; when a
 # board fails or the run is interrupted it stays as it was. build/canvas/ and the Chrome
 # this script started are removed on every exit.
 # Needs network for the web fonts: a resource that does not load is reported per board and
@@ -134,6 +134,8 @@ if (( ${#resized} )); then
 fi
 cp "$WORK/project/canvas.json" "$WORK/out/"
 "$INDEX" readme "$WORK/project/canvas.json" > "$WORK/out/README.md"
+# The rules of the folder are written by hand, not rendered.
+if [[ -f $OUT/CLAUDE.md ]]; then cp "$OUT/CLAUDE.md" "$WORK/out/"; fi
 rm -rf "$OUT"; mkdir -p "${OUT:h}"; mv "$WORK/out" "$OUT"
 log_ok "Xong: $OUT"
 log_done
