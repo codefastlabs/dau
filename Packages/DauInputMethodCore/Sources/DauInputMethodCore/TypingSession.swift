@@ -106,7 +106,7 @@ public final class TypingSession<Host: TypingSessionHost> {
             }
             typeHeldKeys(sender: sender)
         }
-        let fieldWasLeft = inPlace.shortcutSinceAnswer == .mayLeaveField
+        let fieldWasLeft = inPlace.activation.shortcutSinceAnswer == .mayLeaveField
         let result =
             underline
             ? handleMarked(route, client: client, sender: sender)

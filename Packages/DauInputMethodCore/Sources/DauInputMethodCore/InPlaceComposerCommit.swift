@@ -29,12 +29,12 @@ extension InPlaceComposer {
     /// the word without a restore. False: the word was reset now.
     public mutating func commitRequested(engine: inout VietEngine) -> Bool {
         guard wordChangesAtEnd(engine), tracker.coordinates == .document,
-            field.classification != .selectsThenTypes
+            activation.field.classification != .selectsThenTypes
         else {
             reset(engine: &engine)
             return false
         }
-        commitPending = true
+        wordState.commitPending = true
         return true
     }
 
@@ -44,7 +44,7 @@ extension InPlaceComposer {
     public mutating func endWordOnCommit(engine: inout VietEngine, client: some InPlaceClient)
         -> CommitEnd
     {
-        guard commitPending else { return .none }
+        guard wordState.commitPending else { return .none }
         defer { reset(engine: &engine) }
         let shown = engine.shown
         guard case .replace(let deleteCount, let insert) = engine.endWord(),

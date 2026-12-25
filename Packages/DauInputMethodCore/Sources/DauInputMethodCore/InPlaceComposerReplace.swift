@@ -19,12 +19,12 @@ extension InPlaceComposer {
         // Engine letters are BMP scalars, so deleteCount scalars are deleteCount UTF-16
         // units, also for a word seeded from decomposed text.
         let selection = known ?? askSelection(client: client)
-        if !readProvedLate, word == nil || !tracker.fieldIsUnconfirmed,
+        if !thisKey.readProvedLate, word == nil || !tracker.fieldIsUnconfirmed,
             let followed = tracker.followed.caret,
             selection == NSRange(location: followed, length: 0)
         {
             tracker.answeredOnTime(word: word)
-            if tracker.coordinates == .heldText { keyHeld.answer = .now }
+            if tracker.coordinates == .heldText { thisKey.held.answer = .now }
         }
         let text = insert.description
         var attempt = Attempt(
@@ -70,7 +70,7 @@ extension InPlaceComposer {
             // The text changed between the two calls; a held word's range needs no answer.
             guard selection.location != followed, tracker.heldTextEnded(at: selection.location)
             else { return nil }
-            keyHeld.answer = HeldCheck.Answer.none
+            thisKey.held.answer = HeldCheck.Answer.none
             return replaceAtFollowed(
                 followed, deleteCount: deleteCount, text: text, kind: .lateGuess,
                 attempt: attempt, client: client)
@@ -241,21 +241,21 @@ extension InPlaceComposer {
         }
         if holdsNow {
             tracker.answeredOnTime(word: word)
-            keyHeld.answer = .now
+            thisKey.held.answer = .now
             return nil
         }
         if let rebuilt = proof.text, rebuilt.count >= deleteCount,
             let caret = tracker.followed.caret
         {
-            keyHeld.answer = proof.form == .cache ? .cache : .before
-            keyHeld.lacking = proof.edits
+            thisKey.held.answer = proof.form == .cache ? .cache : .before
+            thisKey.held.lacking = proof.edits
             return replaceAtFollowed(
                 caret, deleteCount: deleteCount, text: text, kind: .late,
                 attempt: attempt, client: client)
         }
         if tracker.showsDocument(read, at: selection) {
             tracker.useDocumentCoordinates()
-            keyHeld.switched = .doc
+            thisKey.held.switched = .doc
             return inWord ? mismatch(attempt) : nil
         }
         let answer = selection.location
@@ -267,12 +267,12 @@ extension InPlaceComposer {
         {
             tracker.anchor(at: answer)
             tracker.learnHeldText(read, at: answer)
-            keyHeld.answer = .anchor
+            thisKey.held.answer = .anchor
             return replaceAtFollowed(
                 answer, deleteCount: deleteCount, text: text, kind: .replace,
                 attempt: attempt, client: client)
         }
-        keyHeld.answer = HeldCheck.Answer.none
+        thisKey.held.answer = HeldCheck.Answer.none
         if !tracker.lateness.keyInBurst {
             if inWord { return mismatch(attempt) }
             // A pause: the client may have changed the text, as at a word start in a document.
@@ -297,7 +297,7 @@ extension InPlaceComposer {
         attempt: Attempt, client: some InPlaceClient
     ) -> Outcome {
         tracker.useDocumentCoordinates(caret: shown.caret)
-        keyHeld.switched = .doc
+        thisKey.held.switched = .doc
         var attempt = attempt
         (attempt.followedCaret, attempt.inHeldText) = (shown.caret, false)
         return replaceAtFollowed(
@@ -314,9 +314,9 @@ extension InPlaceComposer {
     mutating func noteHeld(
         _ match: CursorTracker.HeldMatch, switched: HeldCheck.Switch? = nil
     ) {
-        keyHeld.answer = match.lacking == 0 ? .now : (match.form == .cache ? .cache : .before)
-        keyHeld.lacking = match.lacking
-        keyHeld.switched = switched
+        thisKey.held.answer = match.lacking == 0 ? .now : (match.form == .cache ? .cache : .before)
+        thisKey.held.lacking = match.lacking
+        thisKey.held.switched = switched
     }
 
     /// Replaces at the range `CursorTracker.plan` makes of the app's answer.
@@ -330,7 +330,7 @@ extension InPlaceComposer {
         case .replace(let range):
             attempt.replacement = range
             client.insertText(text, replacementRange: range)
-            typedSinceAnswer.clear()
+            wordState.typedSinceAnswer.clear()
             tracker.didReplace(range, text: text)
             probeField(after: range, text: text, client: client)
             result.kind = .replace
@@ -356,7 +356,7 @@ extension InPlaceComposer {
     ) -> Outcome {
         let range = NSRange(location: followed - deleteCount, length: deleteCount)
         client.insertText(text, replacementRange: range)
-        typedSinceAnswer.clear()
+        wordState.typedSinceAnswer.clear()
         tracker.didReplace(range, text: text)
         probeField(after: range, text: text, client: client)
         var result = Outcome(consumed: true, kind: kind)
@@ -370,10 +370,10 @@ extension InPlaceComposer {
     /// tracker never sees it.
     private mutating func probeField(after range: NSRange, text: String, client: some InPlaceClient)
     {
-        guard field.isProbing else { return }
+        guard activation.field.isProbing else { return }
         let answer = ClientRange.sanitized(client.selectedRangeAfterReplacement())
-        keyProbe = field.note(
-            answer: answer, answerBefore: keyAnswer, replaced: range,
+        thisKey.probe = activation.field.note(
+            answer: answer, answerBefore: thisKey.answer, replaced: range,
             insertedLength: text.utf16.count)
     }
 
@@ -386,13 +386,14 @@ extension InPlaceComposer {
         adding added: TextBuffer, word: [Unicode.Scalar]?, engine: VietEngine,
         keyOnWord: (engine: VietEngine, key: UnseenWordEnd.Key), client: some InPlaceClient
     ) -> Outcome? {
-        guard field.isProbing, !probedEarly, let word, let last = word.last, engine.lastShown != nil
+        guard activation.field.isProbing, !activation.probedEarly, let word, let last = word.last,
+            engine.lastShown != nil
         else {
             return nil
         }
         var ending = engine
         guard case .replace = ending.endWord() else { return nil }
-        probedEarly = true
+        activation.probedEarly = true
         let result = replace(
             deleteCount: 1, insert: TextBuffer([last] + Array(added)), selection: nil,
             client: client, word: word, keyOnWord: keyOnWord)

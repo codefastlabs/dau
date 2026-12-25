@@ -77,31 +77,21 @@ extension InPlaceComposer {
     /// key that moved the caret from the followed one ("Ngoại lệ sau phím di chuyển chưa áp"). The
     /// key's first `selectedRange` disarms it.
     mutating func armBackspaceWait(sinceLast: TimeInterval?) {
-        keyWait = nil
-        armedBackspaceWait = nil
-        if let pending = caretBeforeLastDeletion, let sinceLast, sinceLast >= 0,
-            sinceLast < Self.backspaceWaitWindow,
+        guard let sinceLast, sinceLast >= 0, sinceLast < Self.backspaceWaitWindow,
+            !activation.answersStillWhileWaiting
+        else { return }
+        let previous = thisKey.previous
+        if let move = previous.moveNotApplied {
+            thisKey.armedWait = move
+        } else if let overtype = previous.overtypeNotApplied {
+            thisKey.armedWait = overtype
+        } else if let pending = previous.caretBeforeDeletion,
             let caret = tracker.followed.caret, tracker.caretBeforeDeletion == pending
         {
-            armedBackspaceWait = KeyNotApplied(
+            thisKey.armedWait = KeyNotApplied(
                 pending: NSRange(location: pending, length: 0),
                 applied: NSRange(location: caret, length: 0))
         }
-        if let overtype = overtypeNotApplied, let sinceLast, sinceLast >= 0,
-            sinceLast < Self.backspaceWaitWindow
-        {
-            armedBackspaceWait = overtype
-        }
-        if let move = moveNotApplied, let sinceLast, sinceLast >= 0,
-            sinceLast < Self.backspaceWaitWindow
-        {
-            armedBackspaceWait = move
-        }
-        if answersStillWhileWaiting { armedBackspaceWait = nil }
-        caretBeforeLastDeletion = nil
-        overtypeNotApplied = nil
-        keyMoveRun = moveNotApplied
-        moveNotApplied = nil
     }
 
     // MARK: - Client calls
@@ -116,11 +106,11 @@ extension InPlaceComposer {
     /// caret before that replacement (`CursorTracker.caretBeforeReplacing`).
     mutating func currentAnswer(of client: some InPlaceClient) -> NSRange {
         let answer = Self.selectedRange(of: client)
-        keyAnswer = answer
-        typedSinceAnswer.answered(
+        thisKey.answer = answer
+        wordState.typedSinceAnswer.answered(
             atFollowedCaret: answer.length == 0 && answer.location == tracker.followed.caret)
         guard let caret = tracker.caretBeforeReplacing(answer) else { return answer }
-        answeredMidReplacement = true
+        thisKey.answeredMidReplacement = true
         return NSRange(location: caret, length: 0)
     }
 
@@ -137,9 +127,9 @@ extension InPlaceComposer {
         client: some InPlaceClient,
         isSettled: (inout InPlaceComposer, NSRange) -> Bool = { _, _ in false }
     ) -> NSRange {
-        if let keySelection { return keySelection }
+        if let selection = thisKey.selection { return selection }
         let answer = askOrWait(client: client, isSettled: isSettled)
-        keySelection = answer
+        thisKey.selection = answer
         return answer
     }
 
@@ -147,8 +137,8 @@ extension InPlaceComposer {
         client: some InPlaceClient, isSettled: (inout InPlaceComposer, NSRange) -> Bool
     ) -> NSRange {
         var answer = currentAnswer(of: client)
-        guard let wait = armedBackspaceWait else { return answer }
-        armedBackspaceWait = nil
+        guard let wait = thisKey.armedWait else { return answer }
+        thisKey.armedWait = nil
         let pending = wait.pending
         // A run of steps may answer with only its first keys applied.
         guard !wait.isApplied(answer), !isSettled(&self, answer) else { return answer }
@@ -165,10 +155,10 @@ extension InPlaceComposer {
             wait.moves > 0
             ? wait.isApplied(answer)
             : wait.applied.map { answer == $0 } ?? (answer != pending)
-        keyWait = BackspaceWait(asks: asks, waited: client.waitClock - start, applied: applied)
+        thisKey.wait = BackspaceWait(asks: asks, waited: client.waitClock - start, applied: applied)
         // Only a key known to change the answer tells: a move key may leave the caret where it was.
         if answer == pending, wait.applied != nil, wait.moves == 0 {
-            answersStillWhileWaiting = true
+            activation.answersStillWhileWaiting = true
         }
         return answer
     }
@@ -193,17 +183,11 @@ extension InPlaceComposer {
     /// `readBefore`, once per key for one location (N3). With the caret ahead of the followed one
     /// the read is longer (`readForWordEnd`), and its end is what the other checks take.
     mutating func readOnce(before location: Int, client: some InPlaceClient) -> String? {
-        if let lateRead, lateRead.location == location { return lateRead.text }
-        guard let read = readForWordEnd(before: location, client: client) else {
-            lateRead = (location, nil)
-            return nil
-        }
-        wordEndRead = (location, read)
-        let text =
-            read.utf16.count > Self.readLength
-            ? String(decoding: read.utf16.suffix(Self.readLength), as: UTF16.self) : read
-        lateRead = (location, text)
-        return text
+        if let read = thisKey.read, read.location == location { return read.end }
+        let read = Read(
+            location: location, text: readForWordEnd(before: location, client: client))
+        thisKey.read = read
+        return read.end
     }
 
     /// The text before `location`: `readLength` units, and in a document as many more as the caret
@@ -227,7 +211,7 @@ extension InPlaceComposer {
         -> Bool
     {
         prepareToTypeAtCaret(client: client)
-        typedSinceAnswer.append(String(Character(scalar)))
+        wordState.typedSinceAnswer.append(String(Character(scalar)))
         client.insertText(
             String(Character(scalar)),
             replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
@@ -242,17 +226,19 @@ extension InPlaceComposer {
     /// (`WordEndDelivery`): with no caret followed, no missed word end would show.
     private mutating func prepareToTypeAtCaret(client: some InPlaceClient) {
         let anchorsForWordEnds =
-            (!askedForAnchor || anchorsAfterBackspace) && wordEndDelivery != .given
+            (!wordState.askedForAnchor || wordState.anchorsAfterBackspace)
+            && wordEndDelivery != .given
         let anchors =
-            (shortcutSinceAnswer != nil || anchorsForWordEnds) && tracker.followed.caret == nil
+            (activation.shortcutSinceAnswer != nil || anchorsForWordEnds)
+            && tracker.followed.caret == nil
             && !readUnavailable
-        guard armedBackspaceWait != nil || anchors else { return }
+        guard thisKey.armedWait != nil || anchors else { return }
         let answer = askSelection(client: client)
         guard anchors else { return }
-        let shortcut = shortcutSinceAnswer
-        askedForAnchor = true
-        anchorsAfterBackspace = false
-        shortcutSinceAnswer = nil
+        let shortcut = activation.shortcutSinceAnswer
+        wordState.askedForAnchor = true
+        wordState.anchorsAfterBackspace = false
+        activation.shortcutSinceAnswer = nil
         guard answer.length == 0, answer.location != NSNotFound, answer.location >= 0 else {
             return
         }
@@ -265,7 +251,7 @@ extension InPlaceComposer {
         prepareToTypeAtCaret(client: client)
         let text = insert.description
         client.insertText(text, replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
-        typedSinceAnswer.append(text)
+        wordState.typedSinceAnswer.append(text)
         tracker.didInsertAtCursor(text)
     }
 }

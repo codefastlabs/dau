@@ -31,11 +31,11 @@ struct UnseenWordEnd {
     var range: NSRange
     var text: String
     /// The engine of the word after the last boundary, the key applied.
-    var engine: VietEngine
+    @Boxed var engine: VietEngine
     /// What the key did to that word.
     var action: Action
     /// The engine of that word before the key.
-    var engineBeforeKey: VietEngine
+    @Boxed var engineBeforeKey: VietEngine
     /// That word as shown, the key applied, when `engine` tracks no letters (D33).
     var passedThrough: [Unicode.Scalar]?
 

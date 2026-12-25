@@ -17,7 +17,7 @@ extension InPlaceComposer {
     /// a double key's baseline (D4 "Mốc khôi phục"), followed through each ⌫ into the word
     /// the restore left. Lives until any other key or a reset.
     struct RestoredDouble {
-        var composition: VietEngine
+        @Boxed var composition: VietEngine
         /// The restored word as the app shows it, less what ⌫ deleted.
         var shown: [Unicode.Scalar]
         /// Word-ending characters still before the caret.
@@ -180,13 +180,13 @@ extension InPlaceComposer {
         _ = composition.handle(scalar)
         guard composition.isComposing, Self.isValidPrefix(composition) else { return nil }
         engine = composition
-        keySeededWord = remembered.shown
+        thisKey.seededWord = remembered.shown
         noteSeeded(remembered.shown, engine: engine)
         let outcome = applySeededKey(
             scalar, action: engine.replacement(of: remembered.shown, typed: scalar),
             word: remembered.shown, selection: selection, engine: &engine,
             client: client)
-        if let restored = keyRestoredWord, restored.shown == remembered.shown {
+        if let restored = thisKey.restoredWord, restored.shown == remembered.shown {
             rememberRetyped(
                 FirstRetypedKey(
                     word: restored.shown, deleted: restored.deleted, typed: 0, composed: [],
@@ -220,7 +220,7 @@ extension InPlaceComposer {
         }
         guard again.isComposing, target.count <= TextBuffer.capacity else { return nil }
         if again.lastShown == nil {
-            passThroughWord = target
+            wordState.passThroughWord = target
         }
         let outcome = replaceComposed(
             retype.composed, with: target, scalar, by: again, engine: &engine,
@@ -286,7 +286,7 @@ extension InPlaceComposer {
                     target = word.dropLast(deleteCount) + Array(insert)
                 }
                 // D33: the engine lets the rest of the word through and shows none of it.
-                if next.lastShown == nil { passThroughWord = target }
+                if next.lastShown == nil { wordState.passThroughWord = target }
                 return replaceComposed(
                     retype.composed, with: target, scalar, by: next, engine: &engine,
                     client: client)
@@ -297,7 +297,7 @@ extension InPlaceComposer {
         } else {
             next.seedOverflow(shown: word.count)
             _ = next.handle(scalar)
-            passThroughWord = target
+            wordState.passThroughWord = target
         }
         return replaceComposed(
             retype.composed, with: target, scalar, by: next, engine: &engine, client: client)
@@ -317,7 +317,7 @@ extension InPlaceComposer {
         client: some InPlaceClient
     ) -> Outcome {
         engine.reset()
-        if field.classification == .selectsThenTypes {
+        if activation.field.classification == .selectsThenTypes {
             var skipped = Outcome()
             skipped.restoreSkipped = true
             return skipped
@@ -338,7 +338,7 @@ extension InPlaceComposer {
         var again = retype
         again.typed = 1
         again.composed = engine.shown
-        firstRetypedKey = again
+        lastKey.firstRetypedKey = again
     }
 
     /// Replaces `composed`, the word on screen, with `target`, the word of `new`, which the
@@ -385,12 +385,12 @@ extension InPlaceComposer {
                 word, scalar, location: selection.location, engine: &engine, client: client)
         }
         engine = again
-        keySeededWord = word
+        thisKey.seededWord = word
         noteSeeded(word, engine: engine)
         let outcome = applySeededKey(
             scalar, action: engine.replacement(of: word, typed: scalar), word: word,
             selection: selection, engine: &engine, client: client)
-        if let restored = keyRestoredWord {
+        if let restored = thisKey.restoredWord {
             rememberRetyped(
                 FirstRetypedKey(
                     word: word, deleted: restored.deleted, typed: 0, composed: [], double: nil),
@@ -415,7 +415,7 @@ extension InPlaceComposer {
             composition: ending, shown: shown, endings: 1, letters: letters, double: double)
     }
 
-    /// `passThroughWord` after `scalar` and the engine's `action` on it. `word`: the word shown
+    /// `wordState.passThroughWord` after `scalar` and the engine's `action` on it. `word`: the word shown
     /// before the key when the engine tracked it, so the key started the pass-through state.
     static func passThroughWord(
         after scalar: Unicode.Scalar, action: Action, word: [Unicode.Scalar]?,

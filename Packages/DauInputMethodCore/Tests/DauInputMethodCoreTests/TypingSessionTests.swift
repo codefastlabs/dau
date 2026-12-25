@@ -30,23 +30,23 @@ struct TypingSessionHoldTests {
     func shortcutMayLeaveField() {
         let host = FakeSessionHost("nay")
         host.key(.ignore, command: true)
-        #expect(host.session.inPlace.shortcutSinceAnswer == .other)
+        #expect(host.session.inPlace.activation.shortcutSinceAnswer == .other)
         for key in [KeyRoute.backspace, .endWord, .move, .step(-1), .ignore] {
             host.key(.ignore, command: true, focus: .mayLeaveField)
-            #expect(host.session.inPlace.shortcutSinceAnswer == .mayLeaveField)
+            #expect(host.session.inPlace.activation.shortcutSinceAnswer == .mayLeaveField)
             host.key(key)
-            #expect(host.session.inPlace.shortcutSinceAnswer == .other)
+            #expect(host.session.inPlace.activation.shortcutSinceAnswer == .other)
         }
         host.key(.ignore, command: true, focus: .changesNoText)
-        #expect(host.session.inPlace.shortcutSinceAnswer == .other)
+        #expect(host.session.inPlace.activation.shortcutSinceAnswer == .other)
         host.key(.ignore, command: true, focus: .mayLeaveField)
         host.key(.ignore, command: true, focus: .changesNoText)
-        #expect(host.session.inPlace.shortcutSinceAnswer == .mayLeaveField)
+        #expect(host.session.inPlace.activation.shortcutSinceAnswer == .mayLeaveField)
         host.key(.ignore, command: true, focus: .other)
-        #expect(host.session.inPlace.shortcutSinceAnswer == .other)
+        #expect(host.session.inPlace.activation.shortcutSinceAnswer == .other)
         host.current = SessionDocument("nay")
         host.type("f")
-        #expect(host.session.inPlace.shortcutSinceAnswer == nil)
+        #expect(host.session.inPlace.activation.shortcutSinceAnswer == nil)
         #expect(host.current?.text == "này")
     }
 

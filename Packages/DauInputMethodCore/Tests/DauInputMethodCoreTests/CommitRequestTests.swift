@@ -207,7 +207,7 @@ struct CommitRequestTests {
             now += 0.2
             _ = composer.handle(.character(key), time: now, engine: &engine, client: client)
         }
-        #expect(composer.field.classification == .selectsThenTypes)
+        #expect(composer.activation.field.classification == .selectsThenTypes)
         let before = doc.calls.count
         let waits = composer.commitRequested(engine: &engine)
         let end = composer.endWordOnCommit(engine: &engine, client: client)

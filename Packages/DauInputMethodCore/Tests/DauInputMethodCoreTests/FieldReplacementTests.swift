@@ -140,7 +140,7 @@ struct FieldReplacementTests {
         var s = Session()
         s.client.afterReplacement = [.range]
         s.type("Sunrise")
-        #expect(s.composer.field.classification == .selectsThenTypes)
+        #expect(s.composer.activation.field.classification == .selectsThenTypes)
         #expect(s.probes == [.selectionHeld])
         let inserts = s.client.inserts.count
         let route = KeyRouter.route(keyCode: key.keyCode, modifiers: [], characters: key.characters)
@@ -162,7 +162,7 @@ struct FieldReplacementTests {
         var s = Session()
         s.client.afterReplacement = [.range]
         s.type("Sunrise defender ")
-        #expect(s.composer.field.classification == .selectsThenTypes)
+        #expect(s.composer.activation.field.classification == .selectsThenTypes)
         for _ in 0..<3 { s.key(.backspace) }
         s.type("e")
         s.key(.backspace)
@@ -183,7 +183,7 @@ struct FieldReplacementTests {
     func appliesAtOnce(_ key: (keyCode: UInt16, characters: String)) {
         var s = Session()
         s.type("Chaof Sunrise")
-        #expect(s.composer.field.classification == .appliesAtOnce)
+        #expect(s.composer.activation.field.classification == .appliesAtOnce)
         let inserts = s.client.inserts.count
         s.key(KeyRouter.route(keyCode: key.keyCode, modifiers: [], characters: key.characters))
         guard case .insert(_, let range)? = s.client.inserts.last else {
@@ -206,7 +206,7 @@ struct FieldReplacementTests {
         s.client.afterReplacement = [.caret, .range]
         s.type("Chaof Sunrise")
         #expect(s.probes == [.applied])
-        #expect(s.composer.field.classification == .appliesAtOnce)
+        #expect(s.composer.activation.field.classification == .appliesAtOnce)
         s.key(.endWord)
         #expect(s.client.text == "Chào Sunrise")
         #expect(!s.last.restoreSkipped)
@@ -232,7 +232,7 @@ struct FieldReplacementTests {
         s.client.afterReplacementOtherwise = .start
         s.type("Chaof cacs banj tooi Sunrise")
         #expect(s.probes == Array(repeating: .other, count: FieldReplacement.probeLimit))
-        #expect(s.composer.field.classification == .unknown)
+        #expect(s.composer.activation.field.classification == .unknown)
         s.key(.endWord)
         #expect(s.client.text == "Chào các bạn tôi Sunrise")
         #expect(s.last.fieldLogFields == " probe=- field=unk")
@@ -246,10 +246,10 @@ struct FieldReplacementTests {
         s.key(.endWord)
         #expect(s.client.text == "Chào Sủnise")
         s.composer.activate()
-        #expect(s.composer.field.classification == .unclassified)
+        #expect(s.composer.activation.field.classification == .unclassified)
         s.type(" Sunrise")
         #expect(s.probes.last == .applied)
-        #expect(s.composer.field.classification == .appliesAtOnce)
+        #expect(s.composer.activation.field.classification == .appliesAtOnce)
         s.key(.endWord)
         #expect(s.client.text == "Chào Sủnise Sunrise")
     }
@@ -260,7 +260,7 @@ struct FieldReplacementTests {
         s.client.afterReplacement = [.range]
         s.type("Chaof Sunrise")
         s.key(.ignore)
-        #expect(s.composer.field.classification == .selectsThenTypes)
+        #expect(s.composer.activation.field.classification == .selectsThenTypes)
     }
 
     /// The replacements `insertText` made with `text`.
@@ -283,7 +283,7 @@ struct FieldReplacementTests {
                 .insert("in", NSRange(location: 1, length: 1)),
             ])
         #expect(s.probes == [.selectionHeld])
-        #expect(s.composer.field.classification == .selectsThenTypes)
+        #expect(s.composer.activation.field.classification == .selectsThenTypes)
         let inserts = s.client.inserts.count
         s.key(KeyRouter.route(keyCode: key.keyCode, modifiers: [], characters: key.characters))
         #expect(s.client.inserts.count == inserts)
@@ -318,7 +318,7 @@ struct FieldReplacementTests {
         s.type("fw")
         #expect(
             s.client.inserts == [.insert("f", nil), .insert("fư", NSRange(location: 0, length: 1))])
-        #expect(s.composer.field.classification == .selectsThenTypes)
+        #expect(s.composer.activation.field.classification == .selectsThenTypes)
         s.key(.endWord)
         #expect(s.client.text == "fư")
         #expect(s.last.restoreSkipped)

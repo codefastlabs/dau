@@ -127,7 +127,7 @@ struct InPlaceComposerSystemFixTests {
         var s = Self.session()
         s.type("carr ")
         #expect(s.doc.text == "car ")
-        #expect(s.composer.produced == nil)
+        #expect(s.composer.lastKey.produced == nil)
         s.doc.autocorrect(to: "cả")
         s.type("⌫r")
         #expect(s.doc.text == "car")
@@ -141,11 +141,12 @@ struct InPlaceComposerSystemFixTests {
         s.type("carr⌫r ")
         #expect(s.doc.text == "cả ")
         #expect(
-            s.composer.produced == InPlaceComposer.ProducedWord(word: Array("cả".unicodeScalars)))
+            s.composer.lastKey.produced
+                == InPlaceComposer.ProducedWord(word: Array("cả".unicodeScalars)))
         var t = Self.session()
         t.type("carrs⌫ ")  // "car": the double key's letter is still shown
         #expect(t.doc.text == "car ")
-        #expect(t.composer.produced == nil)
+        #expect(t.composer.lastKey.produced == nil)
     }
 
     @Test("6: the exclusion decides when the un-toned word is still Vietnamese — xooong → xoong")
@@ -155,7 +156,7 @@ struct InPlaceComposerSystemFixTests {
         var s = Self.session()
         s.type("xooong ")
         #expect(s.doc.text == "xoong ")
-        #expect(s.composer.produced == nil)
+        #expect(s.composer.lastKey.produced == nil)
         s.doc.autocorrect(to: "xoòng")
         s.type("⌫f")
         #expect(s.kinds.last == .seed)
@@ -172,7 +173,7 @@ struct InPlaceComposerSystemFixTests {
         var s = Self.session()
         s.type("hocf ")
         #expect(s.doc.text == "hocf ")
-        #expect(s.composer.produced == nil)
+        #expect(s.composer.lastKey.produced == nil)
     }
 
     @Test("a consonant shortcut (D21) is not a restore — fai␣ → phai, system phải, ⌫r → phải")
@@ -180,7 +181,7 @@ struct InPlaceComposerSystemFixTests {
         var s = Self.session { $0.advanced = .consonantShortcuts }
         s.type("fai ")
         #expect(s.doc.text == "phai ")
-        #expect(s.composer.produced?.word == Array("phai".unicodeScalars))
+        #expect(s.composer.lastKey.produced?.word == Array("phai".unicodeScalars))
         s.doc.autocorrect(to: "phải")
         s.type("⌫r")
         #expect(s.doc.text == "phải")
@@ -205,7 +206,7 @@ struct InPlaceComposerSystemFixTests {
         s.type("hoc ")
         s.doc.autocorrect(to: "học")
         if click { s.click() } else { s.type("←") }
-        #expect(s.composer.produced == nil)
+        #expect(s.composer.lastKey.produced == nil)
         s.type("⌫j")
         #expect(s.doc.text == "hocj")
     }
@@ -214,11 +215,11 @@ struct InPlaceComposerSystemFixTests {
     func forgottenAfterOtherKeys() {
         var s = Self.session()
         s.type("hoc ")
-        #expect(s.composer.produced == ProducedWordTests.word("hoc"))
+        #expect(s.composer.lastKey.produced == ProducedWordTests.word("hoc"))
         s.type("⌫")
-        #expect(s.composer.produced?.backspaced == true)
+        #expect(s.composer.lastKey.produced?.backspaced == true)
         s.type("⌫")
-        #expect(s.composer.produced == nil)
+        #expect(s.composer.lastKey.produced == nil)
 
         var t = Self.session()
         t.type("hoc ")

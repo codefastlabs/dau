@@ -35,13 +35,13 @@ extension InPlaceComposer {
     ) -> Outcome {
         #if DEBUG
             prepareShadow(for: scalar, engine: engine)
-            let afterBackspace = armedBackspaceWait != nil
+            let afterBackspace = thisKey.armedWait != nil
         #endif
         let answer = answerForRead(askSelection(client: client), client: client)
-        let afterShortcut = shortcutSinceAnswer != nil
+        let afterShortcut = activation.shortcutSinceAnswer != nil
         let fieldMayBeLeft =
-            shortcutSinceAnswer == .mayLeaveField && tracker.coordinates == .heldText
-        shortcutSinceAnswer = nil
+            activation.shortcutSinceAnswer == .mayLeaveField && tracker.coordinates == .heldText
+        activation.shortcutSinceAnswer = nil
         let selection = answer.selection
         if !answer.staleInBurst, selection.length == 0, selection.location != NSNotFound,
             selection.location >= 0
@@ -138,19 +138,19 @@ extension InPlaceComposer {
         }
         if let shown = shownInDocument {
             tracker.useDocumentCoordinates(caret: shown.caret)
-            keyHeld.switched = .doc
+            thisKey.held.switched = .doc
             let count = min(shown.caret, Self.readLength, shown.text.count)
             answer.read = String(decoding: shown.text.suffix(count), as: UTF16.self)
             answer.selection = NSRange(location: shown.caret, length: 0)
-            readProvedLate = shown.lacking > 0
+            thisKey.readProvedLate = shown.lacking > 0
         } else if let rebuilt = proof?.text ?? heldUnread {
             let count = min(caret, Self.readLength, rebuilt.count)
             answer.read = String(decoding: rebuilt.suffix(count), as: UTF16.self)
             answer.selection = NSRange(location: caret, length: 0)
-            readProvedLate = true
+            thisKey.readProvedLate = true
             if tracker.coordinates == .heldText {
-                keyHeld.answer = proof?.form == .cache ? .cache : .before
-                keyHeld.lacking = proof?.edits
+                thisKey.held.answer = proof?.form == .cache ? .cache : .before
+                thisKey.held.lacking = proof?.edits
             }
         } else if tracker.coordinates == .document, let units,
             let match = tracker.heldTextShown(units, at: selection, cacheForm: true)
@@ -163,17 +163,17 @@ extension InPlaceComposer {
                 answer.read = String(
                     decoding: held.known.suffix(min(now, Self.readLength)), as: UTF16.self)
                 answer.selection = NSRange(location: now, length: 0)
-                readProvedLate = match.lacking > 0
+                thisKey.readProvedLate = match.lacking > 0
             }
         } else if tracker.coordinates == .heldText {
             if selection.location == caret {
-                keyHeld.answer = .now
+                thisKey.held.answer = .now
             } else if let units, tracker.showsDocument(units, at: selection) {
                 // Followed again from the answer, in the coordinates of the document.
                 tracker.useDocumentCoordinates()
-                keyHeld.switched = .doc
+                thisKey.held.switched = .doc
             } else {
-                keyHeld.answer = HeldCheck.Answer.none
+                thisKey.held.answer = HeldCheck.Answer.none
                 // As in `replaceInHeldText`; after a pause `addMarks` anchors at the answer.
                 if tracker.lateness.keyInBurst { answer.staleInBurst = true }
             }
@@ -225,7 +225,7 @@ extension InPlaceComposer {
         guard selection.location >= 0, selection.length == 0 || allowSelection else { return nil }
         let location = selection.location
         if location == 0 {
-            before = .noWord
+            wordState.before = .noWord
             return nil
         }
         guard let text = textForSeed(before: location, alreadyRead: alreadyRead, client: client)
@@ -233,7 +233,7 @@ extension InPlaceComposer {
         tracker.learnHeldText(Array(text.utf16), at: location, fieldMayBeLeft: fieldMayBeLeft)
         let word = fieldMayBeLeft ? [] : Self.trailingWord(text)
         if word.isEmpty {
-            before = .noWord
+            wordState.before = .noWord
             return nil
         }
         let addsMarksToTypedWord = rule != .resync
@@ -244,7 +244,7 @@ extension InPlaceComposer {
                     word, scalar, location: location, whole: false,
                     engine: &engine, client: client) : nil
         }
-        if rule != .resync, let remembered = keyRestoredDouble, remembered.shown == word,
+        if rule != .resync, let remembered = thisKey.restoredDouble, remembered.shown == word,
             let outcome = applyToRestoredDouble(
                 remembered, scalar, selection: selection, engine: &engine,
                 client: client)
@@ -252,7 +252,7 @@ extension InPlaceComposer {
             return outcome
         }
         // Exception (a) wins: an upper-case key after a lower-case letter starts a new word.
-        if rule != .resync, let restored = keyRestoredWord, restored.shown == word,
+        if rule != .resync, let restored = thisKey.restoredWord, restored.shown == word,
             !Self.startsNewWord(scalar, after: word),
             let outcome = retypeRestoredWord(
                 word, scalar, selection: selection, engine: &engine, client: client)
@@ -265,9 +265,9 @@ extension InPlaceComposer {
                 ? continueForeignWord(
                     word, scalar, location: location, engine: &engine, client: client) : nil
         }
-        keySeededWord = word
+        thisKey.seededWord = word
         // D20 "Từ hệ thống vừa sửa": keep the text; the engine goes on from the word shown.
-        if rule == .mark, let own = keyProduced,
+        if rule == .mark, let own = thisKey.producedWord,
             Self.isSystemFix(word, of: own, key: scalar, options: engine.options)
         {
             noteSeeded(word, engine: engine)
@@ -313,7 +313,7 @@ extension InPlaceComposer {
         case .passThrough:
             // D20 does not apply ("viet" + j → "vietj"); the engine keeps the word, so the
             // next keys continue it (the seed is the D4 baseline).
-            if engine.lastShown == nil { passThroughWord = word + [scalar] }
+            if engine.lastShown == nil { wordState.passThroughWord = word + [scalar] }
             return typeIntoSeededWord(scalar, location: selection.location, client: client)
         case .replace(let deleteCount, let insert):
             guard deleteCount <= word.count else {
@@ -366,7 +366,7 @@ extension InPlaceComposer {
     /// The engine's word is the app's text: a word locked by spelling needs no D11 check
     /// against it (`checkLockedWord`).
     mutating func noteSeeded(_ word: [Unicode.Scalar], engine: VietEngine) {
-        if engine.isSpellingLocked { checkedLockedWord = true }
+        if engine.isSpellingLocked { wordState.checkedLockedWord = true }
         #if DEBUG
             lastSeededWord = word
         #endif
@@ -414,7 +414,7 @@ extension InPlaceComposer {
             engine.reset()
             return nil
         }
-        passThroughWord = whole ? word + [scalar] : nil
+        wordState.passThroughWord = whole ? word + [scalar] : nil
         #if DEBUG
             lastSeededWord = word
         #endif
