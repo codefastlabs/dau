@@ -464,29 +464,7 @@ final class DauInputController: IMKInputController {
     /// Applies new settings to this controller (`TypingSession.apply`).
     private func apply(_ new: DauSettings) {
         settings = new
-        session.apply(
-            new,
-            underline: UnderlineMode.isOn(
-                settings: new, bundleID: clientApp, debugForced: Self.debugForcedUnderline()))
-    }
-
-    /// Bundle IDs forced into underline mode for trials (`UnderlineMode.debugForceKey`).
-    private static func debugForcedUnderline() -> [String] {
-        debugList(UnderlineMode.debugForceKey)
-    }
-
-    /// Debug builds only: the array of bundle IDs under global defaults key `key`. Read at
-    /// activation and on settings changes, never per key. Release builds read nothing.
-    private static func debugList(_ key: String) -> [String] {
-        #if DEBUG
-            let any = kCFPreferencesAnyApplication
-            // Pick up a `defaults write -g` made since the last read.
-            CFPreferencesAppSynchronize(any)
-            let value = CFPreferencesCopyAppValue(key as CFString, any)
-            return (value as? [Any])?.compactMap { $0 as? String } ?? []
-        #else
-            return []
-        #endif
+        session.apply(new, underline: UnderlineMode.isOn(settings: new, bundleID: clientApp))
     }
 
     // MARK: - Input mode (D2)

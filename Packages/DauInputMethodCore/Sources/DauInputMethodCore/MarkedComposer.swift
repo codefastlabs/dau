@@ -213,20 +213,10 @@ public struct MarkedComposer {
     }
 }
 
-/// Whether underline mode is on for a client app (D5, D13): the app's rule asks for it,
-/// or (Debug builds only) the app is in the trial override list.
+/// Whether underline mode is on for a client app: the app's rule asks for it (D5, D13).
 public enum UnderlineMode {
-    /// Debug builds only: bundle IDs forced into underline mode for trials
-    /// (`scripts/selftest/typing/run.sh --underline`), without touching the user's settings.
-    /// It lives in the global domain because macOS app data protection keeps a shell from
-    /// writing the input method's container or the App Group, while a sandboxed process can
-    /// read the global domain.
-    public static let debugForceKey = "DauDebugForceUnderline"
-
-    public static func isOn(settings: DauSettings, bundleID: String, debugForced: [String]) -> Bool
-    {
+    public static func isOn(settings: DauSettings, bundleID: String) -> Bool {
         guard !bundleID.isEmpty, bundleID != "?" else { return false }
-        if debugForced.contains(bundleID) { return true }
         return settings.rule(for: bundleID)?.underline ?? false
     }
 }

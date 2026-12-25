@@ -31,3 +31,15 @@ release_process() { # pid
   kill -TERM "$1" 2>/dev/null
   wait_until -i 0.05 2 process_gone "$1"
 }
+# Types the cell in the mode the run asks for: stores that underline rule for the app when the user's
+# own gives the other mode, and names the user's in CELL_RULE for `release underline_rule`.
+type_in_mode() { # bundle-id on|off
+  local user_rule
+  user_rule="$(underline_rule "$1")" || return 1
+  # With no rule Dấu types in place, as with "off".
+  [[ $user_rule == $2 || "$user_rule $2" == "none off" ]] && return 0
+  CELL_RULE="$1=$user_rule"
+  ledger_add underline_rule "$CELL_RULE" "quy tắc gạch chân của $1 (của người dùng: $user_rule)"
+  underline_rule_store "$1" "$2"
+}
+release_underline_rule() { underline_rule_store "${1%=*}" "${1##*=}"; } # BUNDLE_ID=RULE

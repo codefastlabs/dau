@@ -99,4 +99,21 @@ struct SettingsStoreTests {
         #expect(heard.wait(timeout: .now() + 2) == .success)
         withExtendedLifetime(observer) {}
     }
+
+    @Test("removing what was saved gives the defaults back and tells the observers")
+    func removeSaved() throws {
+        let suite = TemporarySuite()
+        let store = SettingsStore(defaults: suite.defaults, suiteName: suite.name)
+        store.save(DauSettings(typingMethod: .vni))
+        let heard = DispatchSemaphore(value: 0)
+        let observer = try #require(
+            store.observeChanges(on: DispatchQueue(label: "dau.tests.remove")) {
+                heard.signal()
+            })
+        store.removeSaved()
+        #expect(suite.defaults.data(forKey: SettingsStore.settingsKey) == nil)
+        #expect(store.load() == .defaults)
+        #expect(heard.wait(timeout: .now() + 2) == .success)
+        withExtendedLifetime(observer) {}
+    }
 }

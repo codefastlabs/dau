@@ -5,10 +5,10 @@
 # on stdout: it runs inside the command substitution that collects an app's text.
 select_dau() {
   stopped && return 1
-  # --underline: the input method reads $FORCE_KEY when it is activated. A field already in front
-  # with Dấu (an online document's tab opened before the run) gets no activation, and the run
-  # types in place: leave Dấu for U.S., then come back, both with the system's shortcut. Leaving
-  # through the API is not enough: Chrome sent no activation on the way back in.
+  # --underline: a Debug build says at an activation that it underlines (underline-on). A field
+  # already in front with Dấu (an online document's tab opened before the run) gets no activation:
+  # leave Dấu for U.S., then come back, both with the system's shortcut. Leaving through the API is
+  # not enough: Chrome sent no activation on the way back in.
   if [[ $UNDERLINE == 1 && -z "$SOURCE_ID" ]] && is_current_source "$DAU_SOURCE"; then
     cycle_to_source "$US_SOURCE"
     wait_until 3 is_current_source "$US_SOURCE"

@@ -12,9 +12,9 @@
 # the screen and switches the input source.
 #
 # Each cell is one call of scripts/selftest/typing/run.sh (its safety rules apply: keys
-# only while the app's test window is in front; input source, clipboard and the Debug
-# defaults keys put back at the end). Needs the Debug input method for underline and the
-# perf log (scripts/dev/install-app.sh --debug); Dấu and Apple's Telex must be enabled
+# only while the app's test window is in front; input source, clipboard, the app's
+# underline rule and the log key put back at the end). The perf log needs the Debug input
+# method (scripts/dev/install-app.sh --debug); Dấu and Apple's Telex must be enabled
 # already (N4). xterm cells load xterm.js from jsDelivr (network). The text of each cell,
 # raw bytes or xterm.js data, pictures, the perf/diag log and the full output go to
 # build/terminal-underline/<time>/<cell>/, a table of all cells to summary.md there.
@@ -25,8 +25,8 @@
 # typing); 6 a cell left something it made (the typing run's code 6; the run stops; each leftover
 # is in that cell's typing.log). When there are several the order is 6, then 2 or 3, then 1, then
 # 5. A cell with no result is never counted as right or wrong.
-# A cell run with underline whose underline-on was not reported is listed apart as
-# underline_missing: its text was typed in place.
+# A cell asked for underline that nothing shows was typed that way is listed apart as
+# underline_missing (typing/run.sh, "underline: missing").
 # "expect" is correct Vietnamese typing (Telex rules, D4, D20, D26, D32), not the
 # predicted result.
 set -uo pipefail

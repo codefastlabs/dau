@@ -54,14 +54,14 @@ struct ClientActivationTests {
         let client = FakeClient(bundleID: Self.underlinedApp)
         let frontmost = FakeFrontmost(bundleID: "com.example.other")
         #expect(
-            !UnderlineMode.isOn(settings: Self.settings, bundleID: activation.app, debugForced: []))
+            !UnderlineMode.isOn(settings: Self.settings, bundleID: activation.app))
 
         activate(&activation, client: client, frontmost: frontmost)
 
         #expect(activation.app == Self.underlinedApp)
         #expect(activation.appSource == .client)
         #expect(
-            UnderlineMode.isOn(settings: Self.settings, bundleID: activation.app, debugForced: []))
+            UnderlineMode.isOn(settings: Self.settings, bundleID: activation.app))
         #expect(client.bundleIdentifierCalls == 1)
         #expect(frontmost.calls == 0)
     }
@@ -127,7 +127,7 @@ struct ClientActivationTests {
         #expect(activation.appSource == .unknown)
         #expect(!activation.keyNeedsActivation)
         #expect(
-            !UnderlineMode.isOn(settings: Self.settings, bundleID: activation.app, debugForced: []))
+            !UnderlineMode.isOn(settings: Self.settings, bundleID: activation.app))
     }
 
     @Test func anActivationWithoutBundleIDDropsThePreviousApp() {

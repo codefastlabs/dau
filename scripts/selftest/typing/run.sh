@@ -146,14 +146,13 @@
 #                     events); vscodeterm, vscodeswitch, webstormterm <app>.raw and <app>.phases
 #                     (time of each phase, to read next to the perf log's activations);
 #                     vscodeswitch <app>.editor.txt.
-#   --underline       force underline mode (D13) for each app tested, without touching the user's
-#                     Dấu settings. Debug input method only: the script writes the bundle ID to
-#                     the global defaults key DauDebugForceUnderline (the only domain a shell can
-#                     write and the sandboxed input method can read) before the app runs and
-#                     deletes it at exit. The input method reads it at activation; the report
-#                     shows `underline-on` when it took effect. By hand:
-#                       defaults write -g DauDebugForceUnderline -array com.google.Chrome
-#                       defaults delete -g DauDebugForceUnderline
+#   --underline       type in underline mode (D13), on a Debug or a Release build. A cell is typed in
+#                     the mode the run asks for whatever rule the user has for the app: Dấu.app
+#                     stores the rule before the cell and puts the user's back after it
+#                     (scripts/lib/underline-rule.sh), so in place a rule that underlines is off for
+#                     that long too. A Debug build logs `underline-on` when it is activated in that
+#                     mode, which the report shows; a Release build logs no activation (D8), so
+#                     there the report only says that the rule was on.
 #   --shot            with --out: a picture of the app's window right after the keys, before the
 #                     last word is committed (ghostty, ghosttyvim, xterm, safari, chrome, edge,
 #                     firefox, brave, vivaldi, zen, gdocs, gdocssafari, wordweb, notes, textedit,
@@ -295,9 +294,9 @@
 # build, the log stream stopped, diagnostics not usable, empty log, no line of the app, no t_ns), with a
 # Debug build a line "diagnostics:" with CellLog.swift's verdict (ok, dropped: the ring dropped
 # records, none: no complete record of the cell; neither says anything about the text typed), and
-# "underline: missing" when --underline was asked and the input method did not report
-# underline-on: that cell was typed in place, so it is invalid for the mode (a warning says so; the
-# exit status is the text's). The
+# "underline: missing" when --underline was asked and nothing shows that mode (no underline-on from
+# a Debug build, the rule no longer on with a Release build): the cell is invalid for the mode (a
+# warning says so; the exit status is the text's). The
 # summary block (--- tóm tắt) has the counts pass, wrong, no_result, and evidence: the folder with
 # the text read back, the perf log and the perf-report output of every app. It is DIR with --out;
 # without --out a run that did not pass every cell copies it to build/typing/<time>-<reason>/ (a
@@ -317,6 +316,8 @@ source "$ROOT/scripts/lib/wait.sh"
 source "$ROOT/scripts/lib/source-shortcut.sh"
 source "$ROOT/scripts/lib/defaults-key.sh"
 source "$ROOT/scripts/lib/bundle-info.sh"
+source "$ROOT/scripts/lib/app-bundles.sh"
+source "$ROOT/scripts/lib/underline-rule.sh"
 source "$ROOT/scripts/lib/args.sh"
 source "$ROOT/scripts/lib/page-frame.sh"
 HERE="$ROOT/scripts/selftest/typing"
@@ -348,7 +349,6 @@ DOC_FILE=""
 TERMINAL_COMMAND=""
 PERF_LOG_ON=1
 LOG_STREAM=""
-FORCE_KEY=DauDebugForceUnderline
 APPS=()
 ALL=0
 PROBE=0
@@ -532,6 +532,13 @@ if [[ -n "$SOURCE_ID" ]]; then
     || log_die 2 "Nguồn $SOURCE_ID chưa được bật (script không tự bật, N4)."
   DAU_SOURCE="$SOURCE_ID"
 fi
+RULE_KNOWN=0
+[[ -z "$SOURCE_ID" ]] && underline_rule_known && RULE_KNOWN=1
+if [[ $UNDERLINE == 1 && -z "$SOURCE_ID" && $RULE_KNOWN == 0 ]]; then
+  log_error "--underline cần Dấu.app có lệnh --underline-rule; ${DAU_PROGRAM%/Contents/*} chưa có."
+  log_hint "Cài bản mới: scripts/dev/install-app.sh"
+  exit 2
+fi
 if [[ "$KEYS" == *("⇄"|'{source:us}')* ]] && (( ! ${${(f)"$("$INPUT_SOURCE" enabled "$US_SOURCE")"}[(Ie)$US_SOURCE]} )); then
   log_die 2 "⇄ và {source:us} cần nguồn $US_SOURCE đã bật (script không tự bật, N4)."
 fi
@@ -590,7 +597,6 @@ cleanup() {
   (( $+functions[ws_cleanup] )) && ws_cleanup
   (( $+functions[obs_cleanup] )) && obs_cleanup
   (( $+functions[restore_apps] )) && restore_apps
-  [[ $UNDERLINE == 1 ]] && defaults delete -g "$FORCE_KEY" >/dev/null 2>&1
   local stuck=0
   defaults_restore -g "$PERF_KEY" || { log_error "Chưa dọn được: khoá defaults $PERF_KEY"; stuck=1; }
   "$CLIPBOARD" restore "$WORK/clipboard.plist" 2>/dev/null || log_warn "Không khôi phục được clipboard"
@@ -663,8 +669,7 @@ else
 fi
 DAU_RUN=1
 [[ -z "$SOURCE_ID" ]] || DAU_RUN=0   # a run of another input method: Dấu's own logs say nothing about it
-source "$HERE/app-bundles.sh" || exit 2
-[[ $UNDERLINE == 1 ]] && log_detail "chế độ gạch chân (D13) ép bằng $FORCE_KEY cho từng app"
+[[ $UNDERLINE == 1 ]] && log_detail "chế độ gạch chân (D13) bật bằng quy tắc của từng app, trả lại sau mỗi ô"
 log_detail "phím và cú bấm chuột gửi bằng CGEvent (KeySender.swift, Pointer.swift)"
 (( JITTER_MS > 0 )) && log_detail "nghỉ giữa phím dao động ±${JITTER_MS} ms"
 (( BUSY_MS > 0 )) && log_detail "trang bị chặn ${BUSY_MS} ms mỗi ${BUSY_PERIOD} ms (--busy)"
@@ -682,8 +687,10 @@ for app in "${APPS[@]}"; do
   if stopped; then break; fi
   rm -f "$NO_RESULT_FILE"
   CELL_SYSTEM_CORRECTION=""
-  if [[ $UNDERLINE == 1 ]]; then
-    defaults write -g "$FORCE_KEY" -array "$(bundle_id "$app")"
+  bundle="$(bundle_id "$app")"
+  CELL_RULE=""
+  if [[ $RULE_KNOWN == 1 && -n "$bundle" ]] && ! type_in_mode "$bundle" "$([[ $UNDERLINE == 1 ]] && print on || print off)"; then
+    log_die 2 "Dấu.app không đổi được quy tắc gạch chân của $bundle, nên ô $app không gõ được ở chế độ cần đo"
   fi
   CELL_LOG_FROM="$(log_stream_size)"
   start="$(date '+%Y-%m-%d %H:%M:%S')"
@@ -701,6 +708,9 @@ for app in "${APPS[@]}"; do
     # Fixed: a Release build or another input method writes no drain line to wait for.
     sleep 0.3
   fi
+  RULE_AFTER_CELL=""
+  [[ $RULE_KNOWN == 1 && $UNDERLINE == 1 ]] && RULE_AFTER_CELL="$(underline_rule "$bundle")"
+  [[ -z "$CELL_RULE" ]] || release underline_rule "$CELL_RULE" || true
   save_cell_evidence "$app" "$start" "$got"
   if stopped; then
     log_error "Dừng $app: không có kết quả (xem thông báo dừng ở trên)."
@@ -804,21 +814,18 @@ for app in "${APPS[@]}"; do
     grep -E 'count_|gap_|lag_us|handle_replace_us|selectedRange_us|insertText_us|attributedSubstring_us|event_' "$EVID/$app.perf-report.txt" || true
   fi
   underline_line=""
-  if [[ $UNDERLINE == 1 ]] && (( DAU_RUN )); then
-    settings_log="$(cell_log "$start" settings)"
-    if [[ "$settings_log" == *"event=underline-on app=$(bundle_id "$app")"* ]]; then
+  if (( UNDERLINE && ! DAU_RUN )); then
+    log_warn "--underline chỉ có tác dụng với Dấu, không với $SOURCE_ID"
+  elif (( UNDERLINE )); then
+    if [[ "$IM_CONFIG" == Release && "$RULE_AFTER_CELL" == on ]]; then
+      log_detail "quy tắc gạch chân của $bundle đã bật khi gõ; bản Release không ghi chế độ của lần kích hoạt (D8)"
+    elif [[ "$IM_CONFIG" != Release && "$(cell_log "$start" settings)" == *"event=underline-on app=$bundle"* ]]; then
       log_detail "underline-on"
     else
       underline_line="underline: missing"
       INVALID_UNDERLINE+=("$app")
-      if [[ "$IM_CONFIG" == Release ]]; then
-        log_warn "Không thấy underline-on: bộ gõ bản Release không đọc khoá $FORCE_KEY (chỉ bản Debug); ô $app không đo chế độ gạch chân"
-      else
-        log_warn "Không thấy underline-on trong nhật ký của bộ gõ (cấu hình bộ gõ: $IM_CONFIG); ô $app không đo chế độ gạch chân"
-      fi
+      log_warn "Không thấy dấu hiệu bộ gõ (bản $IM_CONFIG) gõ gạch chân; ô $app không đo chế độ gạch chân"
     fi
-  elif [[ $UNDERLINE == 1 ]]; then
-    log_warn "--underline chỉ có tác dụng với Dấu: $SOURCE_ID không đọc khoá $FORCE_KEY"
   fi
   if (( NO_ANSWER )); then cell_status "$app" read "$underline_line"; READ_ONLY=$(( READ_ONLY + 1 ))
   elif (( cell_wrong )); then cell_status "$app" wrong "$underline_line"; WRONG=$(( WRONG + 1 ))

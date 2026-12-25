@@ -72,15 +72,14 @@
 # summary is printed at the end, also after ⌃C (cells done so far).
 #
 # Cleanup: each typing/run.sh call cleans up after itself, also on ⌃C. As a second line this script
-# saves at start and puts back at exit the selected input source, the clipboard and DauPerfLog, so
-# a call that died without its cleanup cannot make the next call take a test value for the user's.
-# It refuses to start while DauDebugForceUnderline is set (typing/run.sh --underline deletes it at
-# exit).
+# saves at start and puts back at exit the selected input source, the clipboard, DauPerfLog and the
+# underline rules of its apps, so a call that died without its cleanup cannot make the next call
+# take a test value for the user's.
 #
 # Exit status, one meaning per code as in typing/run.sh: 0 every cell has the expected text; 1 some
 # cell has another text (read back; the summary names it); 2 a bad call, a preparation that failed
-# (an input source or tool that did not build, DauDebugForceUnderline set) or the typing run's own 2
-# (input method not installed, screen locked, …), which stops the matrix; 3/4 as the typing run
+# (an input source or tool that did not build, a Dấu.app without --underline-rule) or the typing
+# run's own 2 (input method not installed, screen locked, …), which stops the matrix; 3/4 as the typing run
 # (3: failed front/focus/window check; 4: input source), which stops the matrix; 5 the matrix ran,
 # no cell has another text, but some cell has no result (its row says none); 6 something the run
 # or a typing call made is still there after the cleanup (each named; wins over every other code);
@@ -94,6 +93,8 @@ ROOT="${SELF:h:h:h:h}"
 source "$ROOT/scripts/lib/log.sh"
 source "$ROOT/scripts/lib/swift-tool.sh"
 source "$ROOT/scripts/lib/defaults-key.sh"
+source "$ROOT/scripts/lib/underline-rule.sh"
+source "$ROOT/scripts/lib/app-bundles.sh"
 source "$ROOT/scripts/selftest/load/perf-values.sh"
 TYPING="$ROOT/scripts/selftest/typing/run.sh"
 REPORT="$ROOT/scripts/perf/perf-report.sh"
@@ -199,10 +200,9 @@ if (( DRY_RUN || ! (ALL || ${#ONLY_APPS}) )); then
 fi
 
 PERF_KEY=DauPerfLog
-FORCE_KEY=DauDebugForceUnderline
-if defaults read -g "$FORCE_KEY" >/dev/null 2>&1; then
-  log_error "$FORCE_KEY đang được đặt; typing/run.sh --underline sẽ xoá nó khi xong."
-  log_hint "Xoá trước nếu không cần (defaults delete -g $FORCE_KEY) rồi chạy lại."
+if ! underline_rule_known; then
+  log_error "Ma trận có ô gạch chân, cần Dấu.app có lệnh --underline-rule; ${DAU_PROGRAM%/Contents/*} chưa có."
+  log_hint "Cài bản mới: scripts/dev/install-app.sh --debug"
   exit 2
 fi
 
@@ -220,6 +220,11 @@ WORK="$(mktemp -d)"
 "$CLIPBOARD" save "$WORK/clipboard.plist" || exit 2
 # A type it cannot put back: typing/run.sh refuses to start, so the key stays as it is.
 defaults_save -g "$PERF_KEY" || true
+typeset -A USER_RULES   # by bundle ID
+for app in $APPS; do
+  bundle="$(bundle_id $app)"
+  USER_RULES[$bundle]="$(underline_rule $bundle)" || log_die 2 "Dấu.app không đọc được quy tắc gạch chân của $bundle"
+done
 LEFT=()   # what the cleanup could not put back, named in the exit 6 message
 SUMMARY_PRINTED=0
 print_summary() { # once: at the end of the run, or in cleanup after ⌃C or a stop
@@ -232,8 +237,11 @@ print_summary() { # once: at the end of the run, or in cleanup after ⌃C or a s
 }
 cleanup() {
   defaults_restore -g "$PERF_KEY" || LEFT+=("khoá defaults $PERF_KEY")
-  defaults delete -g "$FORCE_KEY" >/dev/null 2>&1
-  defaults read -g "$FORCE_KEY" >/dev/null 2>&1 && LEFT+=("khoá defaults $FORCE_KEY")
+  local bundle
+  for bundle in ${(k)USER_RULES}; do
+    [[ "$(underline_rule $bundle)" == $USER_RULES[$bundle] ]] || underline_rule_store $bundle $USER_RULES[$bundle] \
+      || LEFT+=("quy tắc gạch chân của $bundle (của người dùng: $USER_RULES[$bundle])")
+  done
   "$CLIPBOARD" restore "$WORK/clipboard.plist" 2>/dev/null || LEFT+=("clipboard của người dùng")
   rm -rf "$WORK"
   if [[ "$("$INPUT_SOURCE" current 2>/dev/null)" != "$ORIGINAL_SOURCE" ]]; then

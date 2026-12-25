@@ -73,6 +73,13 @@ public struct SettingsStore: @unchecked Sendable {
         postChange()
     }
 
+    /// Removes what was saved, so `load()` gives the defaults of the version that reads them
+    /// (D15), and posts the change.
+    public func removeSaved() {
+        defaults.removeObject(forKey: SettingsStore.settingsKey)
+        postChange()
+    }
+
     enum Fault: String, Sendable {
         case decodeFailed = "settings-decode-failed"
         case encodeFailed = "settings-encode-failed"

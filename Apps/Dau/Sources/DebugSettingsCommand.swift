@@ -37,8 +37,8 @@
             let previous = settings.typingMethod.rawValue
             settings.typingMethod = method
             store.save(settings)  // also posts the Darwin notification
-            // Hand the write to cfprefsd before exiting; false means cfprefsd refused it, and
-            // the value read back comes only from this process's cache.
+            // Hands the write to cfprefsd before exiting. False is no sign of a failure: it comes
+            // back when the write went through too (Architecture.md, "DauShared").
             let synchronized = store.defaults.synchronize()
 
             let readBack = store.load().typingMethod.rawValue

@@ -38,7 +38,7 @@
 #     logout (docs/internal/research/InputMethodInstall.md section 5.1). System Settings rebuilds
 #     it; other apps' caches stay; the next "Bật Dấu" clears them before it registers Dấu (D37);
 #   - LaunchServices registrations of any Dau.app / DauInputMethod.app copy;
-#   - the global debug defaults keys DauPerfLog and DauDebugForceUnderline.
+#   - the global debug defaults key DauPerfLog.
 #
 # Exit status: 0 done; 1 --yes could not remove something (the lines say what and how); 2 a bad call,
 # a bare run included. The script
@@ -211,9 +211,7 @@ group_end ${#registered} "$(where_registered $registered)" "bỏ đăng ký"
 
 log_phase "Khoá defaults"
 keys=()
-for k in DauPerfLog DauDebugForceUnderline; do
-  defaults read -g "$k" >/dev/null 2>&1 && { keys+=("$k"); note "-g $k"; }
-done
+defaults read -g DauPerfLog >/dev/null 2>&1 && { keys+=(DauPerfLog); note "-g DauPerfLog"; }
 group_end ${#keys} "${(j: · :)keys}" "xoá"
 
 if (( ! found )); then

@@ -1,5 +1,9 @@
-# Part of typing/run.sh, sourced by it, never run alone: the bundle ID of the app behind each name --apps takes.
-# Side effects: as typing/run.sh, which sources it
+#!/bin/zsh
+# The bundle ID of the app behind each name that the typing scripts take after --apps (sourced, not run).
+# Side effects: none
+#
+#   bundle_id APP    prints the bundle ID; nothing for a name that is not there. "focused" is the app
+#                    in front, which only typing/run.sh knows (focused_bundle)
 
 bundle_id() {
   case "$1" in

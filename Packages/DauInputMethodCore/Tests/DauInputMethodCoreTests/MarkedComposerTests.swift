@@ -340,24 +340,17 @@ struct MarkedComposerTests {
         }
     }
 
-    @Test("underline is on for a rule with underline, or a Debug-forced bundle ID")
+    @Test("underline is on for an app whose rule asks for it, never for an unknown app")
     func underlineMode() {
         var settings = DauSettings.defaults
         settings.upsert(AppRule(bundleID: "com.google.Chrome", underline: true))
         settings.upsert(AppRule(bundleID: "com.apple.Safari", underline: false))
-        #expect(
-            UnderlineMode.isOn(settings: settings, bundleID: "com.google.Chrome", debugForced: []))
-        #expect(
-            !UnderlineMode.isOn(settings: settings, bundleID: "com.apple.Safari", debugForced: []))
-        #expect(
-            !UnderlineMode.isOn(
-                settings: settings, bundleID: "com.apple.calculator", debugForced: []))
-        #expect(
-            UnderlineMode.isOn(
-                settings: settings, bundleID: "com.apple.calculator",
-                debugForced: ["com.apple.calculator"]))
-        #expect(!UnderlineMode.isOn(settings: settings, bundleID: "?", debugForced: ["?"]))
-        #expect(!UnderlineMode.isOn(settings: settings, bundleID: "", debugForced: [""]))
+        settings.upsert(AppRule(bundleID: "?", underline: true))
+        settings.upsert(AppRule(bundleID: "", underline: true))
+        #expect(UnderlineMode.isOn(settings: settings, bundleID: "com.google.Chrome"))
+        for bundleID in ["com.apple.Safari", "com.apple.calculator", "?", ""] {
+            #expect(!UnderlineMode.isOn(settings: settings, bundleID: bundleID))
+        }
     }
 }
 
