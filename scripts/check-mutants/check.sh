@@ -136,8 +136,8 @@ for tsv in $data/*.tsv(N); do
     if [[ ! -f $root/$file ]]; then
       bad+=("$here_ref: không có file $file"); continue
     fi
-    decode $cols[3]; old=$REPLY
-    decode $cols[4]; new=$REPLY
+    decode "$cols[3]"; old=$REPLY
+    decode "$cols[4]"; new=$REPLY
     if [[ -z $old ]]; then
       bad+=("$here_ref: cột old trống"); continue
     fi
@@ -151,7 +151,7 @@ for tsv in $data/*.tsv(N); do
       bad+=("$here_ref: old xuất hiện $count lần trong $file, cần đúng 1"); continue
     fi
     [[ -n $fix && -n $cols[6] ]] || { bad+=("$here_ref: cột fix và what không được trống"); continue; }
-    ids+=($id) files+=($file) olds+=($old) news+=($new) fixes+=($fix) whats+=($cols[6])
+    ids+=($id) files+=($file) olds+=("$old") news+=("$new") fixes+=($fix) whats+=($cols[6])
     pkgs+=(${${file#Packages/}%%/*})
   done < $tsv
 done

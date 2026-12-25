@@ -157,6 +157,9 @@ expect_eq "baseline và lần hai chạy mọi test, lần đầu bỏ test nặ
 d=$(tsv torn $torn_row)
 checking $d; expect_eq "sập làm mất dòng đầu của log không phải lỗi biên dịch" "$(verdicts)" "torn=crashed/fast "
 
+d=$(tsv gone "$(row gone '1\nlet limit = 2' '')" $killed_row)
+checking $d; expect_eq "mutant chỉ xoá mã chạy được, dòng sau nó không lệch" "$(verdicts)" "gone=killed/fast plain=killed/fast "
+
 d=$(tsv missed $killed_row $missed_row); print -r -- $heavy_test > $d/heavy-tests.txt
 checking $d; expect_eq "có mutant sống sót thoát 1" $? 1
 expect_eq "chỉ lần chạy đủ test mới kết luận sống sót" "$(verdicts)" "missed=survived/all plain=killed/fast "
