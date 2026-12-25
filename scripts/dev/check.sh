@@ -19,8 +19,9 @@
 #   -h, --help  print this text
 # Environment: DAU_CHECK_ROOT is the repository to look at (scripts/tests/dev-check-tests.sh).
 #
-# One step runs at a time, so the Mac stays usable. What passed is kept in build/checks/passed, by
-# the git hash of the files the part reads.
+# One step runs at a time, so the Mac stays usable. What passed is kept in build/checks/passed of the
+# main checkout, by the git hash of the files the part reads: every worktree reads and writes that
+# one file, so removing a worktree loses no result.
 # Exit status: 0 every step passed; 1 at least one failed; 2 a bad call.
 set -uo pipefail
 setopt extended_glob
@@ -52,7 +53,8 @@ typeset -A inputs=(
   xcode   "Packages Apps Resources project.yml"
   mutants "Packages/DauEngine Packages/DauShared Packages/DauInputMethodCore scripts/check-mutants"
 )
-passed=$root/build/checks/passed
+git_dir=$(git rev-parse --path-format=absolute --git-common-dir)
+passed=${git_dir:h}/build/checks/passed
 key_of() { print -r -- "$1 $(git ls-tree $commit -- ${=inputs[$1]} | git hash-object --stdin)"; }  # part
 has_passed() { [[ -f $passed ]] && grep -qxF -- "$(key_of $1)" $passed; }                             # part
 
@@ -116,6 +118,7 @@ if [[ $mode == all ]]; then
     if [[ -n $(git status --porcelain -- ${=inputs[$p]}) ]]; then
       log_warn "$p: có thay đổi chưa commit nên không ghi là đã đạt"
     else
+      mkdir -p ${passed:h}
       key_of $p >> $passed
     fi
   done

@@ -83,6 +83,14 @@ put scripts/perf/report.sh two; git commit -qam "chore: script"
 expect_eq "commit sửa script chỉ đòi phần đọc script" \
   "$($ROOT/scripts/dev/check.sh --passed 2>&1 | grep -o 'static.*')" "static, scripts"
 expect_eq "--all bỏ qua phần đã đạt" "$($ROOT/scripts/dev/check.sh --all --dry-run 2>/dev/null | grep -c 'bỏ qua')" 3
+git worktree add -q $WORK/tree 2>/dev/null
+expect_eq "worktree khác thấy phần đã đạt ở bản chính" \
+  "$(DAU_CHECK_ROOT=$WORK/tree $ROOT/scripts/dev/check.sh --all --dry-run 2>/dev/null | grep -c 'bỏ qua')" 3
+# Passes the part "scripts" there; "static" fails, as this repository has no String Catalog check.
+DAU_CHECK_ROOT=$WORK/tree $ROOT/scripts/dev/check.sh --all >/dev/null 2>&1
+git worktree remove --force $WORK/tree
+expect_eq "phần đạt trong worktree vẫn tính sau khi xoá worktree" \
+  "$($ROOT/scripts/dev/check.sh --passed 2>&1 | grep -o 'static.*')" static
 expect_status "--all không đi cùng --ref" 2 $ROOT/scripts/dev/check.sh --all --ref HEAD~1
 expect_status "commit không có là gọi sai" 2 $ROOT/scripts/dev/check.sh --passed --ref nowhere
 test_done
