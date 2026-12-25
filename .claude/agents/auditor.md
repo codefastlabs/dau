@@ -1,6 +1,6 @@
 ---
 name: auditor
-description: Independent read-only check — compares code, UI strings and docs against docs/Decisions.md; finds contradictions between features acting on the same input; finds unverified promises (N5 (Chỉ hứa điều đã kiểm chứng; Promise only what is verified)); reruns tests to confirm. Use for typing-behaviour changes and before closing a milestone (root CLAUDE.md, section "Điều phối"), or when asked to check a list of claims.
+description: Independent read-only check — compares code, UI strings and docs against docs/Decisions.md; finds contradictions between features acting on the same input; finds unverified promises (N5 (Chỉ hứa điều đã kiểm chứng; Promise only what is verified)); reads the results of the heavy checks and probes the neighbouring cases itself. Use for typing-behaviour changes and before closing a milestone (root CLAUDE.md, section "Điều phối"), or when asked to check a list of claims.
 tools: Read, Grep, Glob, Bash
 model: inherit
 ---
@@ -29,11 +29,11 @@ The caller waits for the slowest command, and parallel commands come back togeth
 4. Run the static checks and read each warning against `docs/internal/CodeComments.md`:
    - `scripts/check-l10n/check.sh` (D41 (Ngôn ngữ giao diện; UI language)) and `scripts/check-format/check.sh --all`;
    - `scripts/check-comments/check.sh --range <base>..HEAD` for the commits in scope, or `--all` when the scope is the whole repo or a milestone;
-   - for uncommitted work, `scripts/dev/check.sh` (item 6) runs both on every changed file.
+   - for uncommitted work, the main session's `scripts/dev/check.sh` (item 6) has run both on every changed file.
 5. Read the docs in scope: paths and relative links exist, cited section numbers and headings still exist, D/N numbers are in `Decisions.md`, and the old wording of a changed decision is gone.
    - Real windows and the canvas on claude.ai are out of scope (cannot be read); the orchestrating agent records that evidence itself. For the website, compare the text in `site/src/i18n/vi.ts` with the artboard source in `docs/canvas/src/` (number cells are sample cells, ignore them).
-6. Run `scripts/dev/check.sh`, with `--ref <base>` when the change is already committed: it picks the tests, the comparison of typed text and the mutants this change needs. Run one heavy command at a time, never several in parallel. `--all` belongs to the main session before a push, so its absence is not a finding. Real-app runs (L2, L3) that the change needs come after the audit: list them in section 4, not as findings.
-   - A change to a typing rule also needs the dictionary sweep (`Packages/DauEngine/CLAUDE.md`). A green sweep is not enough: compare its TSV files (`build/dict-sweep/`) with those of the base commit, swept in the scratch copy, and report each output that got worse. Copy `build/word-lists/` into the scratch copy first: without it the sweep fails at once.
+6. Read the result of `scripts/dev/check.sh` that the brief names (the logs are in `build/checks/`) instead of running it again: every step passed, and the logs are newer than the last edit of the files in scope. A result that is missing, red or older than the change is a chặn finding. Then run yourself, one command at a time, only what puts the change in doubt: the neighbour probes of item 2 and the test suite of a claim you do not believe. A brief that names no result, as for the whole repo, is the exception: run `scripts/dev/check.sh` once, with `--ref <base>` for committed work. `--all` belongs to the main session before a push, so its absence is not a finding. Real-app runs (L2, L3) that the change needs come after the audit: list them in section 4, not as findings.
+   - A change to a typing rule also needs the dictionary sweep, which the main session runs for both sides (`Packages/DauEngine/CLAUDE.md`). A green sweep is not enough: compare its TSV files in `build/dict-sweep/` with those of the base commit in `build/dict-sweep-base/`, and report each output that got worse.
 7. Compare measurements with the docs that hold numbers and with the commit messages that carry the evidence.
 
 ## Checking an answer's claims

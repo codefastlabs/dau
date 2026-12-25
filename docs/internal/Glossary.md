@@ -7,6 +7,7 @@ Bảng này cho người viết chuỗi giao diện và tài liệu tiếng Vi�
 - **Dấu** giữ nguyên ở mọi ngôn ngữ (D24 (Tên và định danh)).
 - **Tên giao diện của macOS** gồm mọi case của enum `SystemUIName`. Danh sách đủ nằm ở `docs/internal/Architecture.md`, mục "Tên giao diện của macOS trong chữ của Dấu". Các tên này không được viết thẳng trong câu. Chúng luôn là `%@` lấy từ chuỗi của hệ thống (`SystemUINames`, `LayoutNames`; D38).
 - **Nhãn trong app của người khác** (OpenKey "Bảng điều khiển…", "Khởi động cùng macOS", "Thoát"; XKey "Thoát XKey"; Gõ Nhanh "Launch at login") được chép đúng chữ mà app đó hiện, kể cả trong câu tiếng Anh.
+- **Grok Build** là tên duy nhất của trình soạn thảo có tiến trình trên macOS tên "Cursor", ở mọi tài liệu, comment và commit message. Chỉ script gọi nó bằng tên tiến trình.
 - **Ví dụ gõ** (`hoaf binhf`, `hoà`, `thúy`…) là dữ liệu, không dịch.
 
 ## Thuật ngữ

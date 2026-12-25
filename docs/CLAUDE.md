@@ -29,4 +29,5 @@ Trang này là luật viết cho tài liệu của repo (`docs/`, README, CONTRI
 ## `Progress.md` và số đo
 
 - **`Progress.md` vừa một màn hình** (khoảng 400 từ): mốc đang làm, việc tiếp theo và việc mở, mỗi việc một dòng kèm chỗ chứa chi tiết.
+- **"Việc mở" chỉ giữ điều người dùng Dấu thấy được.** Lỗi mới thấy trên ô giả hay suy ra từ mã mang nhãn "nghi ngờ, chưa đo", kèm chuỗi phím hay thao tác cần gõ; gõ thật ra đúng thì xoá dòng đó.
 - **Số đo nằm cạnh câu mà nó làm chứng**, trong tài liệu tra cứu hay nghiên cứu của vùng đó: ngày, máy, điều kiện, kết quả, commit. Lượt đo mới thay lượt cũ. Số đo không làm chứng cho câu nào trong tài liệu chỉ nằm ở commit message, cùng quyết định, thay đổi `.claude/` hay luật.

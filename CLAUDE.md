@@ -8,6 +8,7 @@ Dấu là input method tiếng Việt **chỉ dành cho macOS**, dựng trên In
 
 - Việc chạm tới sản phẩm bắt đầu bằng `docs/internal/Progress.md`, rồi mục lục ở đầu `docs/Decisions.md` và các mục N/D mà việc chạm tới. `Decisions.md` là nguồn chuẩn duy nhất cho quyết định; file dài hơn 100 KB nên chỉ đọc theo mục.
 - Trạng thái và việc đã làm trả lời từ `git log` và `Progress.md`, không theo trí nhớ.
+- Một phiên sửa một lỗi gõ. Lỗi gõ kế tiếp có lời giao việc trong `build/prompts/` cho phiên mới.
 
 ## Việc của agent và việc của người bảo trì
 
@@ -18,7 +19,7 @@ Chỉ các việc sau cần người bảo trì:
 1. Định danh: Bundle ID, Team ID, tên cask, tên miền.
 2. Thao tác cần tài khoản Apple Developer hay chứng chỉ.
 3. Thao tác trong System Settings: bật nguồn đầu vào, đăng xuất, cấp quyền.
-4. Thay đổi `Decisions.md` đổi hướng sản phẩm (quyết định về hành vi gõ thì agent tự đổi).
+4. Thay đổi một quyết định trong `Decisions.md` ngoài hành vi gõ (quyết định về hành vi gõ thì agent tự đổi rồi báo).
 5. Duyệt artboard trước khi sửa giao diện và duyệt ảnh chụp giao diện trước khi commit (`Apps/Dau/CLAUDE.md`).
 6. Lần chạy chiếm màn hình (mục "Điều phối").
 7. Việc công khai: push, phát hành, đăng bài, trả lời issue.
@@ -31,12 +32,12 @@ Khi cần người bảo trì, agent hỏi một lần, nêu đúng việc cần
 
 - Việc xong khi đã sửa, `scripts/dev/check.sh` đạt, đã sửa tài liệu nói về điều vừa đổi và đã commit. Khi nào còn cần gõ thật: [CONTRIBUTING.md](CONTRIBUTING.md) mục "Chọn test theo thay đổi". Trước khi đề nghị push, `scripts/dev/check.sh --all` đạt trên máy này.
 - Thay đổi hành vi gõ: test và lượt quét, rồi `auditor`, rồi commit. Khi tầng test là gõ thật, bản sửa đi qua nhánh thử (`docs/internal/RealRuns.md`, ý "Nhánh thử").
-- **Lỗi tìm thấy là việc phải làm.** Lỗi nhỏ thì sửa trong cùng mạch việc; lỗi khác ghi một dòng vào `Progress.md` mục "Việc mở", trừ lỗi gõ mức 3 của D13 (ghi ở `docs/internal/Compatibility.md` mục 6.11). Không chuyển lỗi mới vào "Hệ quả đã chấp nhận" để đóng nó.
-- **Vá ngọn thì quay về gốc.** Bản sửa thứ hai cho cùng một app hay cùng một luồng mà vẫn còn ca sai thì dừng vá, tìm cơ chế gốc (`docs/internal/RealRuns.md`, ý "Gốc trước, sửa sau"). Gốc chạm tới một quyết định thì nêu quyết định đó với người bảo trì kèm đề xuất.
+- **Lỗi tìm thấy là việc phải làm.** Lỗi nhỏ và lỗi của script thì sửa trong cùng mạch việc; lỗi khác ghi một dòng vào `Progress.md` mục "Việc mở", trừ lỗi gõ mức 3 của D13 (ghi ở `docs/internal/Compatibility.md` mục 6.11). Không chuyển lỗi mới vào "Hệ quả đã chấp nhận" để đóng nó.
+- **Vá ngọn thì quay về gốc.** Bản sửa thứ hai cho cùng một app hay cùng một luồng mà vẫn còn ca sai thì dừng vá, tìm cơ chế gốc (`docs/internal/RealRuns.md`, ý "Gốc trước, sửa sau"). Gốc chạm tới một quyết định thì xem lại quyết định đó theo mục "Quyết định".
 
 ## Quyết định
 
-- Thay đổi mâu thuẫn với một N hay D thì nêu mâu thuẫn trước khi làm.
+- Thay đổi mâu thuẫn với một N hay D về hành vi gõ thì agent tự quyết, sửa `Decisions.md` rồi báo. Ngoài hành vi gõ, agent nêu mâu thuẫn kèm đề xuất và chờ người bảo trì trả lời.
 - **Hành vi gõ chọn theo ý người gõ:** phương án tốt hơn là phương án ít từ ra sai hơn khi đo ở cả phía tiếng Việt lẫn tiếng Anh, theo một luật nói được thành lời. Cách đo ở `Packages/DauEngine/CLAUDE.md`.
 - Tin nhắn cân nhắc giữa các phương án được trả lời bằng một đề xuất; ngoài hành vi gõ, chưa có lời chốt thì chưa sửa `Decisions.md` hay canvas.
 
@@ -44,8 +45,8 @@ Khi cần người bảo trì, agent hỏi một lần, nêu đúng việc cần
 
 - **Lần chạy chiếm màn hình** (script mở app, gõ hay bấm; gõ thử tự động) chỉ chạy khi người bảo trì đã đồng ý trong chat, vì phím của người đang dùng máy làm hỏng phép đo. Lỗi phụ thuộc cách app trả lời cần một lượt ngắn để thấy lỗi trước khi viết mã và một lượt kiểm sau khi build và kiểm offline xong. Trước mỗi lượt, agent hỏi một lần: chạy gì, app nào, khoảng bao lâu. Yêu cầu gọi đúng tên lần chạy (như `/dogfood`, "chạy L3") là lời đồng ý. Quy trình ở `docs/internal/RealRuns.md`.
 - Script có tác dụng phụ ngoài `none`, `builds`, `writes repo files` và `network` (dòng `# Side effects:`, `scripts/README.md`) do phiên chính chạy; subagent không chạy. `scripts/dev/clean-dau.sh --yes` do người bảo trì tự chạy.
-- **Việc nặng chạy lần lượt, không song song:** `scripts/dev/check.sh`, lượt quét từ điển, rồi `auditor`. Mỗi việc đã dùng phần lớn CPU.
-- `auditor` chạy cho thay đổi hành vi gõ và trước khi đóng mốc. Sau hai lần CHƯA ĐẠT liên tiếp, một hook chặn lượt thứ ba (`docs/internal/RealRuns.md`, ý "Gốc trước, sửa sau"). Bản giao việc cho subagent nêu phạm vi, file được sửa và tiêu chí xong.
+- **Việc nặng chạy lần lượt, không song song, và phiên chính chạy một lần** khi các phần đã gộp xong: `scripts/dev/check.sh`, rồi lượt quét từ điển. Mỗi việc đã dùng phần lớn CPU. Subagent chỉ chạy test của gói hay script nó sửa.
+- `auditor` chạy cho thay đổi hành vi gõ và trước khi đóng mốc, sau hai việc nặng trên. Nó đọc kết quả của chúng thay vì chạy lại, rồi tự thử các ca lân cận. Bản giao việc cho nó nêu nơi giữ kết quả, giờ phải báo và nhiều nhất ba câu hỏi ưu tiên. Sau hai lần CHƯA ĐẠT liên tiếp, một hook chặn lượt thứ ba (`docs/internal/RealRuns.md`, ý "Gốc trước, sửa sau"). Bản giao việc cho subagent nêu phạm vi, file được sửa và tiêu chí xong.
 
 ## Báo cáo
 
@@ -58,7 +59,7 @@ Khi cần người bảo trì, agent hỏi một lần, nêu đúng việc cần
 - Mỗi sự kiện ghi ở một chỗ; nơi khác dẫn tới. Quyết định ở `Decisions.md`, nghiên cứu ở `docs/internal/research/`, số đo gõ theo app ở `docs/internal/Compatibility.md`, số đo khác cạnh câu mà nó làm chứng, trạng thái mốc ở `docs/Overview.md`, việc đang làm ở `Progress.md`, lý do và bằng chứng của một thay đổi ở commit message.
 - Đổi quyết định: sửa `Decisions.md` trước, trong cùng commit với thay đổi.
 - **Tài liệu chỉ ghi hiện trạng, ghi đè được.** Điều đổi thì sửa thẳng chỗ cũ, số đo mới thay số đo cũ, điều hết đúng thì xoá. Lịch sử là `git log` và commit message.
-- **Thêm luật cho agent** chỉ khi cùng một lỗi lặp lại ít nhất ba lần, ưu tiên dạng script, test hay hook kiểm được hơn câu chữ. Luật chữ phải kiểm được trên một việc cụ thể. Auto memory chỉ giữ điều riêng của một máy.
+- **Thêm luật cho agent** chỉ khi cùng một lỗi lặp lại ít nhất ba lần, ưu tiên dạng script, test hay hook kiểm được hơn câu chữ. Luật chữ phải kiểm được trên một việc cụ thể. Auto memory chỉ giữ cách người bảo trì muốn agent làm việc và điều riêng của một máy. Luật của dự án nằm trong repo; hai bên khác nhau thì repo thắng.
 
 ## Quy ước mã nguồn
 

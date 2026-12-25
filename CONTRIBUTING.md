@@ -30,7 +30,7 @@ Không bộ test nào cần Apple ID.
 | Script (`scripts/`) và hook của agent (`.claude/hooks/`): quy ước của mọi script (`script-conventions-tests.sh`) và logic của từng script, thư viện hay công cụ Swift; tên file test nói thứ được kiểm | mọi file `scripts/tests/*-tests.sh`, mỗi file chạy riêng (ví dụ `scripts/tests/appcast-tests.sh`) |
 | Trang web (`site/`): kiểu, lint, định dạng, test chuỗi, build và kiểm đầu ra | `pnpm --dir site install --frozen-lockfile`, rồi `pnpm --dir site typecheck`, `lint`, `format:check`, `test`, `build`. Bản Node và pnpm theo `site/package.json`. |
 
-Test hiệu năng chạy trong mọi lần `swift test` với ngưỡng lỏng. Mọi khẳng định về hiệu năng cần số đo của bản Release, lấy bằng `swift test -c release --package-path Packages/DauEngine --filter Performance`.
+Test hiệu năng chạy trong mọi lần `swift test` với ngưỡng lỏng. Khẳng định về hiệu năng của engine cần số đo của bản Release, lấy bằng `swift test -c release --package-path Packages/DauEngine --filter Performance`. Thời gian bộ gõ xử lý một phím trong app thật đo bằng bản Debug, vì chỉ bản đó có nhật ký từng phím (D8, D42 (Ngưỡng hiệu năng)).
 
 ### Chọn test theo thay đổi
 

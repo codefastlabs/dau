@@ -43,7 +43,7 @@ Prefer apps the user types in every day and a variety of fields, 2–3 fields pe
 - terminal: Ghostty, never Return on a command line;
 - short fields: the Finder search field or an in-app find field (⌘F).
 
-Do not use: password fields, pages or apps signed in to a real account, any field where Return or ⌘↩ sends something (Messages, Slack, chat fields).
+Do not use: password fields, any field where Return or ⌘↩ sends something (Messages, Slack, chat fields), and pages or apps signed in to a real account, except Notes and a Mail draft with no recipient as listed above, both deleted when done.
 
 ## Text
 

@@ -29,6 +29,7 @@ Test đơn vị tái hiện được lỗi từ trạng thái của chính Dấu
 - Ghi cách gõ trước và sau mỗi lượt (`typing_method`, `typing_method_mtime` trong `scripts/selftest/typing/typing-common.sh`); kết quả tách theo cách gõ.
 - `caffeinate -d -i` chạy nền suốt việc. Máy khoá thì dừng và nhờ người bảo trì mở.
 - Script không mở cửa sổ ở chỗ người đang dùng máy không thấy.
+- Tài liệu thử bắt đầu trống, nên màn hình chỉ có câu vừa gõ. Ô đối chứng dùng lại kết quả cũ khi trùng mọi điều kiện ở [CONTRIBUTING.md](../../CONTRIBUTING.md), đoạn "Đáp án và bản gốc".
 
 ## Dọn sau mỗi lần chạy
 
@@ -37,7 +38,7 @@ Kể cả khi dừng giữa chừng: thoát app bình thường (không Force Qu
 - App lượt chạy mở thì thoát; app đã chạy sẵn thì giữ chạy, chỉ đóng cửa sổ hay tab lượt chạy mở; app đang ở trước lúc bắt đầu thì đưa lại lên trước. `scripts/selftest/typing/run.sh` tự làm việc này (`typing/app-state.sh`). Lần chạy không qua script đó thì ghi danh sách app đang chạy trước khi bắt đầu và dọn theo danh sách đó.
 - Bằng chứng (log, chữ đọc lại, ảnh chụp trong `build/`) giữ lại; chỉ xoá khi người bảo trì yêu cầu. Báo cáo nêu đường dẫn thư mục bằng chứng.
 - Khoá `defaults` có chữ `Dau` trả về giá trị đã ghi trước lần chạy; `DauPerfLog` có sẵn từ trước là của người bảo trì.
-- Đổi bản cài chỉ bằng `scripts/dev/install-app.sh`, và chỉ khi lượt chạy cần bản khác hoặc người bảo trì yêu cầu. Phát triển và chẩn đoán dùng bản Debug (`--debug`). Bản Release dùng cho lượt chốt một bản sửa (mục "Nhánh thử"), lượt đo độ đúng trước phát hành và `/dogfood`. Chạy xong thì giữ nguyên bản đang cài, rồi báo đó là bản nào và của commit nào. Không xoá worktree `.claude/worktrees/release`.
+- Đổi bản cài chỉ bằng `scripts/dev/install-app.sh`, và chỉ khi lượt chạy cần bản khác hoặc người bảo trì yêu cầu. Phát triển và chẩn đoán dùng bản Debug (`--debug`). Bản Release dùng cho lượt chốt một bản sửa (mục "Nhánh thử"), lượt đo độ đúng trước phát hành và `/dogfood`. Chạy xong thì giữ nguyên bản đang cài, rồi báo đó là bản nào và của commit nào. Chỉ báo bộ gõ chạy lại bình thường khi đã gõ được trong một app mở từ trước lúc cài. Không xoá worktree `.claude/worktrees/release`.
 
 ## Nhánh thử
 
@@ -53,8 +54,9 @@ Commit `fix` chạm mã nguồn của bộ gõ (`Apps/DauInputMethod/Sources`, `
 
 - Câu hỏi trả lời được bằng test đơn vị hay số đã có thì không chạy app thật. Kiểm một bản sửa từ rẻ tới đắt: `scripts/dev/check.sh`, rồi một lần chạy thật gộp mọi ô cần đo. Một chuỗi phím ra chữ gì thì hỏi `scripts/check-typing-change/check.sh --keys`, không dựng chương trình thử riêng; cách gõ mà bộ chuỗi phím chưa có thì thêm vào `TypingChangeTests.swift`, để lần sau dùng lại được.
 - Test đơn vị kiểm logic của Dấu từ trạng thái của Dấu. Ô giả chỉ làm một trong hai việc: trả lời ngay theo chữ đang có, hoặc phát lại câu trả lời đã ghi trong log của app thật, kèm chỗ dẫn tới lượt đo đó. Không dựng mô hình bên trong của app (bộ đệm trình duyệt, hàng phím, độ trễ của trang), kể cả trong bản thử tạm ở thư mục nháp: mô hình lệch khi app đổi bản mà không test nào báo. Hành vi của app đọc từ mã nguồn và tài liệu của app, rồi đo trên app thật.
-- Kết quả trên ô giả nói về logic của Dấu, không nói về app. Lỗi phụ thuộc cách app trả lời mà chỉ thấy trên ô giả là **nghi ngờ**: ca đó vào lượt gõ thật kế tiếp, gõ đúng thì bỏ. Nghi ngờ không phải lý do để viết mã, không vào tài liệu và không làm bằng chứng trong commit. Lỗi của chính Dấu (sập, mất chữ hay sai chữ khi ô trả lời ngay và đúng) thì sửa ngay, không cần chờ gõ thật.
+- Kết quả trên ô giả nói về logic của Dấu, không nói về app. Lỗi phụ thuộc cách app trả lời mà chỉ thấy trên ô giả là **nghi ngờ**: ca đó vào lượt gõ thật kế tiếp, gõ đúng thì bỏ. Trong lúc chờ, nó là một dòng mang nhãn "nghi ngờ, chưa đo" ở [`Progress.md`](Progress.md) mục "Việc mở"; chi tiết, nếu có, nằm ở tài liệu nghiên cứu mà dòng đó dẫn tới. Nghi ngờ không làm bằng chứng trong commit và không phải lý do để viết mã, trừ lỗi hiếm đủ điều kiện ở mục "Tái hiện trên mã mới nhất". Lỗi của chính Dấu (sập, mất chữ hay sai chữ khi ô trả lời ngay và đúng) thì sửa ngay, không cần chờ gõ thật.
 - Lỗi chỉ lộ ra khi chạy thật mà test đơn vị bắt được thì thêm test đó trong lượt sửa.
+- Test có sẵn chạy bằng lệnh ghi ở đầu file của nó. Chương trình thử tự viết mà gõ nhiều chuỗi phím thì dựng ở bản Release ngay từ lượt đầu (`swift test -c release -Xswiftc -enable-testing`).
 - Khẳng định về hiệu năng phải có số đo (os_signpost, Instruments, test hiệu năng).
 
 ## Bản thử không phải kết luận
@@ -76,10 +78,14 @@ Bản thử (bundle đổi ID, app thử) phải tái hiện một hành vi đã
 
 ## Chẩn đoán
 
+Trước khi bắt đầu, và mỗi khi phạm vi nở ra, nêu ai gặp lỗi và gặp thường tới đâu khi gõ bình thường; lỗi người dùng báo đi trước. Lỗi xuất hiện ngay sau một thay đổi của Dấu (mã, script, bước dọn) thì nghi thay đổi đó trước, rồi mới tới app.
+
 Nêu hai, ba giả thuyết và mỗi giả thuyết dự đoán gì cho từng quan sát; bước tiếp là bước rẻ nhất loại được một giả thuyết, bắt đầu từ mã nguồn và tài liệu của app. Chạy thẳng ô phân biệt được các giả thuyết, kèm đối chứng, thay vì cả ma trận. Chạy lại một bước đã hỏng chỉ khi đã đổi thứ giúp phân biệt giả thuyết (bản sửa, log, điều kiện đối chứng). Lỗi chập chờn cần ít nhất ba lượt có đối chứng; không đổ cho người đang dùng máy.
 
 ## Gốc trước, sửa sau
 
-Không sửa một lỗi khi chưa biết cơ chế gốc: ở lỗi gõ là app đưa cho bộ gõ chữ gì, theo hệ vị trí nào, đổi khi nào và vì sao. Dấu hiệu đang vá ngọn là bản sửa thứ hai cho cùng một luồng vẫn còn ca sai, hoặc bản sửa chỉ khớp đúng các trường log vừa thấy. Khi đó dừng sửa và tìm gốc; gốc chạm tới một quyết định thì xem lại quyết định đó.
+Không sửa một lỗi khi chưa biết cơ chế gốc: ở lỗi gõ là app đưa cho bộ gõ chữ gì, theo hệ vị trí nào, đổi khi nào và vì sao. Trước khi viết bản sửa, nêu hai thiết kế, trong đó một thiết kế làm cho bản sửa không còn cần, rồi so bằng một phép đo nhỏ. Luật mới nói được bằng một câu là chạy khi nào; ca còn ngờ thì để ngoài bản sửa.
 
-Hai lần `auditor` liên tiếp kết luận CHƯA ĐẠT cũng là dấu hiệu đó. Hook `.claude/hooks/audit-rounds.sh` chặn lượt kiểm thứ ba của cùng một việc, kể cả khi giao cho loại agent khác; mỗi nhánh git là một việc, nên việc mới bắt đầu ở nhánh mới cắt từ `main`. Agent báo người bảo trì hai lần bác vì gì, câu hỏi thiết kế nằm sau chúng và một đề xuất; hook mở lại khi người bảo trì trả lời "audit tiếp".
+Dấu hiệu đang vá ngọn là bản sửa thứ hai cho cùng một luồng vẫn còn ca sai, hoặc bản sửa chỉ khớp đúng các trường log vừa thấy. Khoảng 100 dòng xử lý ca riêng cũng là dấu hiệu đó. Khi đó dừng sửa và tìm gốc; gốc chạm tới một quyết định thì xem lại quyết định đó.
+
+Hai lần `auditor` liên tiếp kết luận CHƯA ĐẠT cũng là dấu hiệu đó. Hook `.claude/hooks/audit-rounds.sh` chặn lượt kiểm thứ ba của cùng một việc, kể cả khi giao cho loại agent khác; mỗi nhánh git là một việc, nên việc mới bắt đầu ở nhánh mới cắt từ `main`, kể cả khi hai lần bác xảy ra trên `main`. Agent báo người bảo trì hai lần bác vì gì, câu hỏi thiết kế nằm sau chúng và một đề xuất; hook mở lại khi người bảo trì trả lời "audit tiếp".
