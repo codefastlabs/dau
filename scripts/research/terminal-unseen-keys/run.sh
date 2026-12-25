@@ -2,11 +2,14 @@
 # Types the cells of docs/internal/research/UnseenEdits.md (section 1) in Terminal.app at a human pace, with Dấu and Apple's Vietnamese Telex as the control: keys a shell's line editor acts on, to learn which ones reach the input method.
 # Side effects: builds, takes the screen, changes input source, changes user settings, kills processes
 #
-# Usage: scripts/research/terminal-unseen-keys/run.sh (--all | --cases ID,ID) [--runs N] [--dry-run]
+# Usage: scripts/research/terminal-unseen-keys/run.sh (--all | --cases ID,ID) [--runs N] [--underline] [--dry-run]
 #   --all        every cell, in table order
 #   --cases A,B  ids or glob patterns from the table below, comma-separated; quote a pattern so the
 #                shell does not expand it
 #   --runs N     runs of each Dấu cell (default 1, at least 1); the Apple cells run once
+#   --underline  the Dấu cells type in underline mode (D13); it has no D20, so cell left gives
+#                "chafo". A space is typed after a cell that ends inside a word: Terminal does
+#                not give the marked text back
 #   --dry-run    print the cells that would run, type nothing (exit 0)
 # A call with neither --all nor --cases prints the plan like --dry-run and exits 2: the run takes
 # the screen and switches the input source.
@@ -45,6 +48,8 @@ RUNS=1
 # "hanoi.txt ".
 # - bksp: the cell of docs/internal/Compatibility.md 6.5. "ha", ⌫ → "h", then three times
 #   a s → "há" and ⌫ → "h" (⌫ takes the last letter with its mark, D32): the line ends "h".
+# - sentence: a whole sentence with ⌫ inside a word ("hoaf⌫f"): ⌫ takes "à" with its mark, f
+#   puts the mark on "ho".
 # - ctrlw: "chào a", ⌃W takes "a", then "anh": "chào anh".
 # - ctrlu: "ba", ⌃U empties the line, then "anh".
 # - left: "chao", ← before the o, f puts the huyền mark on the word before the caret
@@ -54,6 +59,7 @@ RUNS=1
 # - tab: "cat ha", ⇥ completes the file name.
 CELLS=(
   "bksp|ha⌫as⌫as⌫as⌫|h"
+  "sentence|tooi dungf windows ddeer hoaf⌫f hats vowis banj |tôi dùng windows để hò hát với bạn "
   "ctrlw|chaof a␗anh|chào anh"
   "ctrlu|ba␕anh|anh"
   "left|chao←f|chào"
@@ -62,12 +68,13 @@ CELLS=(
   "tab|cat ha⇥|cat hanoi.txt "
 )
 
-WANT=() ALL=0 DRY_RUN=0
+WANT=() ALL=0 DRY_RUN=0 UNDERLINE=0
 while (( $# )); do
   case "$1" in
     --runs) arg_int "$@"; RUNS=$2; shift 2 ;;
     --cases) arg_list WANT "$@"; shift 2 ;;
     --all) ALL=1; shift ;;
+    --underline) UNDERLINE=1; shift ;;
     --dry-run) DRY_RUN=1; shift ;;
     -h|--help) arg_help ;;
     *) arg_unknown "$1" ;;
@@ -88,7 +95,7 @@ for w in $WANT; do
   (( n > 0 )) || arg_missing "Không có ô \"$w\" (--cases nhận id hoặc mẫu glob của bảng trên)"
 done
 if (( DRY_RUN || ! (ALL || ${#WANT}) )); then
-  log_step "Ô sẽ gõ (${DELAY} ms giữa hai phím; ô của Dấu $RUNS lượt, ô của Apple 1 lượt):"
+  log_step "Ô sẽ gõ (${DELAY} ms giữa hai phím; ô của Dấu $RUNS lượt${${(M)UNDERLINE:#1}:+, gạch chân}, ô của Apple 1 lượt):"
   for i in $ids; do wanted $i && log_detail $i; done
   (( DRY_RUN )) && { log_done "kế hoạch, không chạy gì"; exit 0; }
   arg_missing "Chưa chọn ô: thêm --all hoặc --cases ID,ID (hoặc --dry-run để chỉ xem kế hoạch)"
@@ -115,16 +122,21 @@ for cell in $CELLS; do
     runs=$RUNS; [[ $src == apple ]] && runs=1
     for (( r = 1; r <= runs; r++ )); do
       dir="$OUT/$id-$src-$r"; mkdir -p "$dir"
-      args=(--delay "$DELAY" --keys "$keys" --expect "$expect" --out "$dir" --terminal-command "$SHELL_CMD")
+      typed=$keys wanted_text=$expect
+      if [[ $src == dau && $UNDERLINE == 1 && $keys != *" " ]]; then
+        typed+=" " wanted_text+=" "
+      fi
+      args=(--delay "$DELAY" --keys "$typed" --expect "$wanted_text" --out "$dir" --terminal-command "$SHELL_CMD")
       [[ $src == apple ]] && args+=(--source "$APPLE_TELEX")
-      log_step "Ô $id, $src, lượt $r: phím \"$keys\""
+      [[ $src == dau && $UNDERLINE == 1 ]] && args+=(--underline)
+      log_step "Ô $id, $src, lượt $r: phím \"$typed\""
       rc=0
       "$TYPING" $args --apps terminal > "$dir/typing.log" 2>&1 || rc=$?
       got="$(cat "$dir/terminal.txt" 2>/dev/null)"
-      print -r -- "| $id | $src | $r | \`$keys\` | $expect | ${got:-—} | $rc |" >> "$OUT/summary.md"
+      print -r -- "| $id | $src | $r | \`$typed\` | $wanted_text | ${got:-—} | $rc |" >> "$OUT/summary.md"
       case $rc in
         0) PASS=$(( PASS + 1 )); log_ok "$id $src $r: \"$got\"" ;;
-        1) WRONG=$(( WRONG + 1 )); log_error "$id $src $r: \"$got\" (mong đợi \"$expect\")" ;;
+        1) WRONG=$(( WRONG + 1 )); log_error "$id $src $r: \"$got\" (mong đợi \"$wanted_text\")" ;;
         2|3) tail -5 "$dir/typing.log" >&2
           NO_RESULT=$(( NO_RESULT + 1 )); NO_RESULT_IDS+=($id-$src-$r); STOP=$rc
           log_error "Dừng ở ô $id: không chạy được hoặc kiểm tra trước khi gõ không đạt (mã $rc)"; break 3 ;;
