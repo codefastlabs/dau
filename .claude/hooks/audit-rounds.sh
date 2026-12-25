@@ -10,7 +10,8 @@
 #     a verdict before, sets the count back to 0;
 #   - a message typed by the maintainer that holds "audit tiếp" sets the count back to 0.
 # A failed audit counts only for the work it judged: the branch the session was on, or a branch cut
-# from it. Work on another branch starts from 0.
+# from it. Every branch is cut from main, so a failure on main counts on main alone. Work on another
+# branch starts from 0.
 # At two, these are blocked: starting an auditor, messaging an agent that gave a verdict, and giving
 # an audit to another agent type (a description that names one, or a brief with a line that starts
 # with the order to audit). A log that cannot be read, or a Mac without jq, lets the call pass.
@@ -65,7 +66,8 @@ branch=$(LC_ALL=C grep -ao '"gitBranch":"[^"]*"' -- "$log" | tail -1)
 branch=${${branch#*:\"}%\"}
 
 same_work() { # branch of a failed audit
-  [[ $1 == "$branch" || $1 == - || -z $branch ]] || git -C "$dir" merge-base --is-ancestor "refs/heads/$1" "refs/heads/$branch" 2>/dev/null
+  [[ $1 == "$branch" || $1 == - || -z $branch ]] && return 0
+  [[ $1 != main ]] && git -C "$dir" merge-base --is-ancestor "refs/heads/$1" "refs/heads/$branch" 2>/dev/null
 }
 integer failed=0
 for judged in "${(@)lines[2,-1]}"; do

@@ -126,6 +126,21 @@ verdict aud1 "**CHƯA ĐẠT.**"
 expect_status "việc mới bị bác hai lần thì chặn" 2 hook Agent auditor
 
 fresh
+on_branch main
+verdict aud1 "**CHƯA ĐẠT.**"
+verdict aud1 "**CHƯA ĐẠT.**"
+expect_status "bị bác hai lần trên main thì chặn trên main" 2 hook Agent auditor
+on_branch try/second
+expect_status "nhánh mới cắt từ main là việc mới, kể cả khi main bị bác" 0 hook Agent auditor
+fresh
+verdict aud1 "**CHƯA ĐẠT.**"
+verdict aud1 "**CHƯA ĐẠT.**"
+git -C $REPO branch -q -f main try/first
+on_branch main
+expect_status "việc bị bác đã gộp vào main thì vẫn tính trên main" 2 hook Agent auditor
+git -C $REPO branch -q -f main try/second
+
+fresh
 verdict aud1 "**CHƯA ĐẠT.**"
 verdict aud1 "**CHƯA ĐẠT.** Trả lời \"audit tiếp\" để kiểm lại."
 expect_status "chữ \"audit tiếp\" trong báo cáo không mở lại" 2 hook Agent auditor
