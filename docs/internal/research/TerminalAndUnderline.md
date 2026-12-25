@@ -114,12 +114,12 @@ Bảng dưới ghi cách `MarkedComposer` xử lý từng thao tác ở chế đ
 
 Ở màn hình terminal, chương trình bên trong nhận từ và ký tự của phím trong một lần ghi. zsh 5.9, bash 3.2, vim 9.1, pico của macOS, Python 3.15, Node 26 và Claude Code 2.1.358 đều tách đúng từ với Return. Claude Code chạy với cấu hình tạm và một máy chủ giả ở localhost; nó gửi ngay "chào bạn" và "cd windows".
 
-Mũi tên có hai dạng. Terminal gửi `ESC [ A` khi chương trình không xin gì, và `ESC O A` khi chương trình bật chế độ "application cursor keys", mà bộ gõ không đọc được chế độ đó. Bảng dưới so mỗi dạng, gửi cùng một từ, với phím thật nhấn ngay sau từ đó. Đo trong pty ngày 26/12/2026, máy M3 Max, macOS 27.3, `TERM=xterm-256color`, một lượt mỗi ô.
+Mũi tên có hai dạng. Terminal gửi `ESC [ A` khi chương trình không xin gì, và `ESC O A` khi chương trình bật chế độ "application cursor keys", mà bộ gõ không đọc được chế độ đó. Bảng dưới so mỗi dạng, gửi cùng một từ, với phím thật nhấn ngay sau từ đó. Đo trong pty ngày 26/12/2026, máy M3 Max, macOS 27.3, `TERM=xterm-256color`, một lượt mỗi ô (`scripts/research/terminal-arrow-forms/run.sh`).
 
 | Chương trình | Dạng của phím thật | ← gửi `ESC [` | ← gửi `ESC O` | ↑ gửi `ESC [` | ↑ gửi `ESC O` |
 |---|---|---|---|---|---|
 | zsh với `/etc/zshrc` của macOS | `ESC [` | đúng | đúng | đúng | sai: lệnh gọi lại là lệnh cũ bắt đầu bằng từ vừa gõ, không có thì không đổi gì |
-| bash 3.2, Python 3.9, Node, irb, sqlite3, pico | `ESC [` | đúng | đúng | đúng | đúng |
+| bash 3.2, Python 3.9, Node 26, irb, pico | `ESC [` | đúng | đúng | đúng | đúng |
 | vim | `ESC O` | đúng | đúng | đúng | đúng |
 | Python 3.15 | `ESC O` | mất | đúng | mất | đúng |
 | ncurses có `keypad(TRUE)` | `ESC O` | thành ba phím | đúng | thành ba phím | đúng |
