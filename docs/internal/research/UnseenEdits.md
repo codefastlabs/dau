@@ -33,7 +33,7 @@ Khi một phím tới bộ gõ, bản Debug ghi một dòng `perf` cho phím đ�
 - Ở `left`, Dấu thay vùng (167, 2), gồm cả chữ "o" nằm sau con trỏ của Terminal. Terminal áp vùng thay theo chữ nó giữ, nên chữ ra đúng. Phép chứng minh vẫn sai về vị trí con trỏ, chỉ là vùng thay tình cờ khớp.
 - Ở `up` và `tab`, chữ sau phím không trùng trạng thái cũ nào. Ở `up`, câu trả lời đi trước vị trí Dấu theo dõi 10 đơn vị, nên Dấu tin câu trả lời và ra đúng.
 - Telex của Apple không có D20 (Thêm dấu cho từ đã gõ), nên "chafo" ở ô `left` là chữ của chính nó.
-- Ba trường hợp chưa đo. ⌘V (dán) chưa đo vì script không đặt clipboard cho Terminal. Return chưa đo vì script không bao giờ nhấn Return trong Terminal. zsh-autosuggestions chưa đo vì máy đo không cài. Phím nhận một gợi ý của zsh-autosuggestions là →, mà → không tới bộ gõ. Chữ thêm vào khi đó không trùng trạng thái cũ, như ô `tab`.
+- Ba trường hợp chưa đo. ⌘V (dán) chưa đo vì script không đặt clipboard cho Terminal. Return chưa đo ở chế độ thay tại chỗ; ô `return` của script gõ nó trong một shell không chạy gì khi nhấn Return. zsh-autosuggestions chưa đo vì máy đo không cài. Phím nhận một gợi ý của zsh-autosuggestions là →, mà → không tới bộ gõ. Chữ thêm vào khi đó không trùng trạng thái cũ, như ô `tab`.
 
 Lệnh đo là `scripts/research/terminal-unseen-keys/run.sh (--all | --cases ID,ID) [--runs N]`. Lệnh cần bản Debug (`scripts/dev/install-app.sh --debug`).
 

@@ -59,7 +59,8 @@
 #   --keys "…"        keys to type (default: the sample sentence below). Marks that are not
 #                     typed as characters: ⌫ Delete; ← left arrow; ⇱ ⇧⌥←, which selects the word
 #                     before the caret (the next key overtypes it, N3 "Ngoại lệ gõ đè vùng
-#                     chọn"); ↩ Return, only where it runs nothing: ghostty, xterm, vscodeterm,
+#                     chọn"); ↩ Return, only where it runs nothing: terminal with
+#                     --terminal-command (a shell that runs nothing), ghostty, xterm, vscodeterm,
 #                     vscodeswitch and webstormterm (ghostty's line ends, the others record ↩ in
 #                     the line and typing goes on) and the editor cells (a new line of the
 #                     page, note, message body or file: safari, chrome, edge, firefox, brave,
@@ -209,8 +210,9 @@
 #   (record_apps, app-state.sh); one that was running stays running.
 # Mail: a new message (⌘N), keys go to the body focused through Accessibility, the To field stays
 #   empty, Send is never pressed; the body is emptied and the window closed with "Don't Save".
-# Terminal: the keys go to the shell prompt of a new window. Return is never pressed; ⌃U clears the
-#   line before the window closes. Keys must not contain a newline.
+# Terminal: the keys go to the shell prompt of a new window. Return is pressed only with
+#   --terminal-command "exec env ZDOTDIR=…", whose .zshrc must bind Return to run nothing; ⌃U
+#   clears the line before the window closes. Keys must not contain a newline.
 # Sublime Text: `subl -n` opens an empty file of this run in a new window; read with ⌘A ⌘C (nothing
 #   is saved: an unregistered copy may ask to buy a license on save); before the close the buffer is
 #   reverted to the empty file on disk (`subl --command revert`), so ⌘W closes without a prompt.
@@ -434,7 +436,7 @@ split_source_tokens() { # keys
 split_source_tokens "$KEYS" || log_die 2 "--keys có {source:…} không hợp lệ: chỉ có {source:us} và {source:dau}, mỗi token đóng bằng }"
 [[ "$KEYS2" != *'{source:'* ]] || log_die 2 "{source:…} chỉ dùng trong --keys, không dùng trong --keys2"
 if [[ "$KEYS" == *$'\n'*|| "$KEYS" == *$'\r'* ]]; then
-  log_die 2 "Phím gõ không được có xuống dòng (không bao giờ nhấn Return trong Terminal)."
+  log_die 2 "Phím gõ không được có xuống dòng (Return viết là ↩)."
 fi
 if [[ "$KEYS" == *(↩|\{return\}|kc:36\}|kc:76\})* ]]; then
   for app in "${APPS[@]}"; do
@@ -442,6 +444,11 @@ if [[ "$KEYS" == *(↩|\{return\}|kc:36\}|kc:76\})* ]]; then
     # for prose to its AI agent: only an echo into out.txt, which the cell reads back (run_warp).
     if [[ $app == warp ]]; then
       [[ "$KEYS" == "echo "*"> out.txt"* ]] || log_die 2 "↩ với warp: --keys phải có dạng \"echo … > out.txt↩\" (Return chạy dòng lệnh; dòng giống câu văn bị gửi cho AI của Warp; chữ đọc lại từ out.txt)"
+      continue
+    fi
+    if [[ $app == terminal ]]; then
+      # `exec`: the shell the user's profile started is gone, so Return cannot run a line in it.
+      [[ "${TERMINAL_COMMAND# }" == "exec env ZDOTDIR="* ]] || log_die 2 "↩ với terminal cần --terminal-command dạng \"exec env ZDOTDIR=… zsh -i\", với .zshrc gán Return thành phím không chạy gì (như scripts/research/terminal-unseen-keys/zshrc)"
       continue
     fi
     [[ $app == (ghostty|xterm|vscodeterm|vscodeswitch|webstormterm|safari|chrome|edge|firefox|brave|vivaldi|zen|vscode|vscodefile|grokbuild|notes|textedit|mail|sublime|zed|xcode|obsidian|tiptap|webstorm) ]] || log_die 2 "↩ (Return) không dùng với $app: ở ô này Return có thể gửi tin hay chạy lệnh"

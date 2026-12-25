@@ -42,9 +42,9 @@ RUNS=1
 # the expected text "baanh" passes for "anh".
 PROMPT_SHOWN='$ '
 
-# id | keys | expect
+# id | keys | expect | expect with --underline, when it differs (complete: no space is added)
 # Marks (typing/run.sh): ⌫ Delete, ← left arrow, → right arrow, ↑ up arrow, ⇥ Tab, ␗ ⌃W,
-# ␕ ⌃U. What zsh does with each (emacs keymap): ⌫ deletes the letter before the caret;
+# ␕ ⌃U, ↩ Return. What zsh does with each (emacs keymap): ⌫ deletes the letter before the caret;
 # ⌃W the word before it ("a"); ⌃U the whole line; ← moves the caret one letter left; →
 # at the end of the line changes nothing (zsh-autosuggestions would accept a suggestion
 # there); ↑ puts the history entry "echo xin chào" in the line; ⇥ completes "ha" into
@@ -57,18 +57,21 @@ PROMPT_SHOWN='$ '
 # - ctrlu: "ba", ⌃U empties the line, then "anh".
 # - left: "chao", ← before the o, f puts the huyền mark on the word before the caret
 #   (D20) as in other apps: "chào".
+#   Underline has no D20: f stays a letter, "chafo", with the space that ends the cell.
 # - right: "chào", →, then " anh".
 # - up: "xin", ↑ replaces the line with "echo xin chào", then " nhé" (nhes).
 # - tab: "cat ha", ⇥ completes the file name.
+# - return: "chào bạn", Return leaves "↵" in the line and runs nothing (zshrc).
 CELLS=(
   "bksp|ha⌫as⌫as⌫as⌫|h"
   "sentence|tooi dungf windows ddeer hoaf⌫f hats vowis banj |tôi dùng windows để hò hát với bạn "
   "ctrlw|chaof a␗anh|chào anh"
   "ctrlu|ba␕anh|anh"
-  "left|chao←f|chào"
+  "left|chao←f|chào|chaf o"
   "right|chaof→ anh|chào anh"
   "up|xin↑ nhes|echo xin chào nhé"
   "tab|cat ha⇥|cat hanoi.txt "
+  "return|chaof banj↩|chào bạn↵"
 )
 
 WANT=() ALL=0 DRY_RUN=0 UNDERLINE=0
@@ -107,7 +110,8 @@ fi
 OUT="$ROOT/build/terminal-unseen-keys/$(date +%Y%m%d-%H%M%S)"
 ZDOT="$OUT/zdot"
 mkdir -p "$ZDOT/files" || log_die 2 "Không tạo được $ZDOT"
-cp "${0:A:h}/zshrc" "$ZDOT/.zshrc"
+# Without it Return would run the line.
+cp "${0:A:h}/zshrc" "$ZDOT/.zshrc" || log_die 2 "Không chép được zshrc vào $ZDOT"
 : > "$ZDOT/files/hanoi.txt"
 SHELL_CMD=" exec env ZDOTDIR=${(q)ZDOT} zsh -i"
 {
@@ -127,7 +131,7 @@ for cell in $CELLS; do
       dir="$OUT/$id-$src-$r"; mkdir -p "$dir"
       typed=$keys wanted_text=$expect
       if [[ $src == dau && $UNDERLINE == 1 && $keys != *" " ]]; then
-        typed+=" " wanted_text+=" "
+        typed+=" " wanted_text="${parts[4]:-$expect }"
       fi
       args=(--delay "$DELAY" --keys "$typed" --expect "$PROMPT_SHOWN$wanted_text" --out "$dir" --terminal-command "$SHELL_CMD")
       [[ $src == apple ]] && args+=(--source "$APPLE_TELEX")

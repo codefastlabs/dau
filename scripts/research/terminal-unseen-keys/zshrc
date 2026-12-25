@@ -9,3 +9,8 @@ RPS1=
 bindkey -e
 cd "$ZDOTDIR/files"
 print -s 'echo xin chào'
+# Return runs nothing: it leaves a mark in the line, which shows that the key reached the shell.
+mark-return() { LBUFFER+='↵' }
+zle -N mark-return
+bindkey '^M' mark-return
+bindkey '^J' mark-return
