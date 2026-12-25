@@ -259,7 +259,7 @@ else
       warn)
         text=${line#warn|}
         fix="scripts/dev/dau-version.sh (chi tiết)"
-        [[ $text == ("cần cài lại"|"nên cài lại khi tiện"):* && -n $install_cmd ]] && fix=$install_cmd
+        [[ $text == "cần cài lại:"* && -n $install_cmd ]] && fix=$install_cmd
         warn "$text" "$text" "$fix"
         ;;
       info) note "${line#info|}" ;;

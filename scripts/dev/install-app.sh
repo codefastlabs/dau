@@ -1,8 +1,9 @@
 #!/bin/zsh
 # Builds Dấu.app and installs it into /Applications; the app then replaces the installed input method.
 # Side effects: builds (Release in the git worktree .claude/worktrees/release, created and moved between commits), network (--main: git fetch origin); unless --build-only: installs app, installs input method, kills processes, deletes data
-# The only install script. Release unless --debug: Release is the build for day-to-day
-# typing (no get-task-allow, no per-key log, D8); Debug only while measuring.
+# The only install script. Release unless --debug: Release is the build users type on (no
+# get-task-allow, no per-key log, D8), Debug the one for development and diagnosis. When to
+# install which: docs/internal/RealRuns.md, "Dọn sau mỗi lần chạy".
 #
 # 1. Builds scheme Dau (the app with the input method inside it, universal), shown as the X.Y.Z
 #    of the nearest vX.Y.Z[-beta.N] tag on the built commit (no tag: the number in project.yml),
@@ -47,9 +48,9 @@
 # Nothing is enabled or selected (N4).
 #
 # Usage:
-#   scripts/dev/install-app.sh               build Release of HEAD in the worktree, install: the build
-#                                            for day-to-day use. Uncommitted changes in the working
-#                                            tree do not matter; warns when HEAD lacks origin/main
+#   scripts/dev/install-app.sh               build Release of HEAD in the worktree, install.
+#                                            Uncommitted changes in the working tree do not matter;
+#                                            warns when HEAD lacks origin/main
 #   scripts/dev/install-app.sh --ref COMMIT  Release of COMMIT (any commit, branch or tag name) in the
 #                                            worktree; an old commit builds as it did then
 #   scripts/dev/install-app.sh --main        git fetch origin (offline or failing: warns and uses the

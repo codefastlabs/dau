@@ -8,9 +8,9 @@
 #                   under it (scripts/README.md, "Bảng các bước"); piped or
 #                   for an assistant: the table below
 #   --summary       for install-app.sh and doctor.sh: one "KIND|TEXT" line per
-#                   finding (KIND: ok, warn, info; a Debug or branch build
-#                   installed on purpose is info), then "todo|WHY|COMMAND"
-#                   when there is a command to run
+#                   finding (KIND: ok, warn, info; a build that works but is
+#                   not the latest Release of main is info), then
+#                   "todo|WHY|COMMAND" when there is a command to run
 #   -h, --help      print this text
 # Exit status: 0 done (findings are in the output, not in the status); 2 a bad call.
 #
@@ -22,8 +22,8 @@
 # Also whether each installed bundle's signature still verifies (a revoked "Apple Development"
 # certificate shows as CSSMERR_TP_CERT_REVOKED), the Apple Development identities in the keychain,
 # and a warning when the Dấu.app in /Applications and the installed input method differ (D37).
-# It also answers "is the day-to-day build the latest?": verdicts, the install command that fits
-# this checkout and the test-only overrides are in the block "Is the day-to-day build the latest?"
+# It also answers "is the installed build the latest?": verdicts, the install command that fits
+# this checkout and the test-only overrides are in the block "Is the installed build the latest?"
 # below. Reads only; changes nothing.
 set -uo pipefail
 root=${0:A:h:h:h}
@@ -73,11 +73,11 @@ fi
 differ=0
 [[ -n $im_commit && -n $host_commit && $host_commit != $im_commit ]] && differ=1
 # Whether the installed build is the latest of main: the block below, not HEAD (a branch or
-# uncommitted changes are not the day-to-day build).
+# uncommitted changes are not main).
 [[ -d $app ]] && app_commit=$(commit_of "$app")
 
-# --- Is the day-to-day build the latest? -------------------------------------------------------
-# The answer to "bản dùng hằng ngày đã mới nhất chưa": the installed input method against ref
+# --- Is the installed build the latest? --------------------------------------------------------
+# The answer to "bản đang cài đã mới nhất chưa": the installed input method against ref
 # main (what `install-app.sh --ref main` builds, not HEAD). "Latest" needs all three:
 #   1. no build input changed between the installed commit and main;
 #   2. the same toolchain built it (DTXcodeBuild, DTSDKBuild in its Info.plist);
@@ -87,6 +87,9 @@ differ=0
 # (scripts/build/, scripts/lib/build.sh). Anything else (other scripts, docs, site, Markdown) never
 # goes into the app. A path project.yml uses outside that list makes the answer "không rõ", and
 # anything that cannot be read is "cần cài lại" or "không rõ": never "mới nhất" (N5).
+# A build that works but is not the latest (is_info) gets the install command as a detail, not as
+# something to do: the installed build changes only when a run needs another one or the maintainer
+# asks (docs/internal/RealRuns.md, "Dọn sau mỗi lần chạy").
 # Test-only overrides (env): DAU_VERSION_MAIN_REF replaces "main", DAU_VERSION_INSTALLED_COMMIT the
 # installed commit, DAU_VERSION_INSTALLED_XCODE_BUILD the installed DTXcodeBuild.
 inputs=(project.yml Config scripts/build scripts/lib/build.sh Apps Packages
@@ -110,7 +113,8 @@ area_of() { # changed path -> the part of Dấu it belongs to
 }
 
 # What latest_verdict found, for the three outputs:
-#   v_kind   ok, reinstall, toolchain (code unchanged, Xcode or SDK not), debug, branch, unknown
+#   v_kind   ok, reinstall (missing or unusable), behind (main has newer app commits), toolchain
+#            (code unchanged, Xcode or SDK not), debug, branch, unknown
 #   v_text   one line; v_detail more lines (areas, commits, toolchain); v_note origin/main ahead
 #   v_fix    "WHY|COMMAND" for log_todo, empty when there is nothing to run
 v_kind='' v_text='' v_detail=() v_note='' v_fix='' v_ahead=0
@@ -137,6 +141,14 @@ install_fix() { # why: the install command that fits this checkout
   v_fix="$1|$cmd"
 }
 
+install_hint() { # the same command as a detail line, for a build that can stay
+  install_fix ''
+  v_detail+=("khi cần bản Release mới nhất của main: ${v_fix#*|}")
+  v_fix=''
+}
+
+is_info() { [[ $v_kind == (behind|toolchain|debug|branch) ]]; }
+
 latest_verdict() {
   local main_ref=${DAU_VERSION_MAIN_REF:-main} built plist cfg main_sha
   n_xc=$(xcodebuild -version 2>/dev/null | sed -n 's/^Build version //p')
@@ -161,17 +173,18 @@ latest_verdict() {
     v_kind=unknown v_text="project.yml dùng đường dẫn chưa có trong danh sách đầu vào build của dau-version.sh: ${(j:, :)${(f)uncovered}}"
     return
   fi
+  cfg=$(bundle_config "$im")
+  if [[ $cfg == Debug ]]; then
+    v_kind=debug v_text="dựng từ ${built%+}"
+    [[ $built == *+ ]] && v_text+=" kèm thay đổi chưa commit"
+    install_hint
+    return
+  fi
   [[ $built == *+ ]] && { v_kind=reinstall v_text="bộ gõ đã cài dựng từ cây có thay đổi chưa commit ($built)"; install_fix "Cài bản Release của main"; return; }
   [[ $built =~ '^[0-9a-f]{7,40}$' ]] || { v_kind=unknown v_text="không đọc được commit đã cài ('$built')"; return; }
   git -C "$root" cat-file -e "$built^{commit}" 2>/dev/null \
     || { v_kind=reinstall v_text="commit đã cài $built không có trong repo này"; install_fix "Cài bản Release của main"; return; }
-  cfg=$(bundle_config "$im")
-  case $cfg in
-    Release) ;;
-    Debug) v_kind=debug v_text="bộ gõ đã cài là bản Debug (bản dùng hằng ngày là Release)"
-           install_fix "Khi xong việc cần bản Debug, trả về bản dùng hằng ngày"; return ;;
-    *) v_kind=unknown v_text="không đọc được cấu hình của bộ gõ đã cài"; return ;;
-  esac
+  [[ $cfg == Release ]] || { v_kind=unknown v_text="không đọc được cấu hình của bộ gõ đã cài"; return; }
   if ! git -C "$root" merge-base --is-ancestor "$built" "$main_ref" 2>/dev/null; then
     # `install-app.sh --main` installs origin/main, which is ahead of a main that was not pulled:
     # compare with origin/main then. v_note is about the opposite case (origin/main ahead of the
@@ -181,7 +194,7 @@ latest_verdict() {
       main_sha=$(git -C "$root" rev-parse --short=7 "origin/main^{commit}")
     else
       v_kind=branch v_text="bộ gõ đã cài dựng từ ${built[1,7]}, commit không nằm trên $main_ref"
-      install_fix "Khi xong việc với nhánh đó, trả về bản dùng hằng ngày"
+      install_hint
       return
     fi
   fi
@@ -204,11 +217,11 @@ latest_verdict() {
     app_commits=$(git -C "$root" rev-list --count "$built..$main_ref" -- $inputs 2>/dev/null || print '?')
     for p in ${(f)changed}; do areas+=("$(area_of $p)"); done
     subjects=(${(f)"$(git -C "$root" log --format='%s' -3 "$built..$main_ref" -- $inputs 2>/dev/null)"})
-    v_kind=reinstall
+    v_kind=behind
     v_text="$app_commits commit đổi app từ ${built[1,7]} tới $main_ref ($main_sha): ${(j:, :)${(@u)areas}}"
     v_detail=($subjects)
     (( app_commits > ${#subjects} )) && v_detail+=("… và $(( app_commits - ${#subjects} )) commit khác")
-    install_fix "Cài bản dùng hằng ngày của main"
+    install_hint
     return
   fi
   local skipped_note=''
@@ -217,7 +230,7 @@ latest_verdict() {
     v_kind=toolchain
     v_text="mã của app không đổi, nhưng máy này đã đổi Xcode hoặc SDK"
     v_detail=("đã cài: Xcode $i_xc, SDK $i_sdk; máy này: Xcode $n_xc, SDK $n_sdk")
-    install_fix "Dựng lại bằng Xcode của máy này"
+    install_hint
     return
   fi
   v_kind=ok
@@ -229,11 +242,11 @@ latest_verdict() {
   fi
   (( v_ahead )) && v_detail+=("origin/main mới hơn main cục bộ (chưa pull), theo lần fetch gần nhất: git pull --ff-only để main khớp")
   v_detail+=("Release, cùng Xcode $n_xc, SDK $n_sdk")
-  [[ -n $v_note ]] && install_fix "Lấy các commit đổi app trên origin/main rồi cài"
+  [[ -z $v_note ]] || install_hint
 }
 latest_verdict
-typeset -A v_label=(ok "mới nhất" reinstall "cần cài lại" toolchain "nên cài lại khi tiện"
-  debug "không phải bản dùng hằng ngày" branch "bản của nhánh khác" unknown "không rõ đã mới nhất chưa")
+typeset -A v_label=(ok "mới nhất" reinstall "cần cài lại" behind "cũ hơn main"
+  toolchain "dựng bằng Xcode khác" debug "bản Debug" branch "bản của nhánh khác" unknown "không rõ đã mới nhất chưa")
 
 # Apple Development identities: valid, or why not (revoked, expired).
 # find-identity prints "Matching identities" then "Valid identities only": keep the first list.
@@ -256,12 +269,10 @@ if (( summary )); then
   elif [[ $im_signature == hợp* ]]; then print -r -- "ok|Bộ gõ đã cài: $im_commit · $im_cfg, chữ ký $im_signature"
   else print -r -- "warn|Bộ gõ đã cài: $im_commit, chữ ký $im_signature"; fi
   (( differ )) && print -r -- "warn|Dấu.app ($host_commit) khác bộ gõ đã cài ($im_commit): mở Dấu.app một lần để nó thay bộ gõ"
-  # A Debug or branch build is installed on purpose (a measurement, a day of trying it out).
-  case $v_kind in
-    ok) print -r -- "ok|${v_label[$v_kind]}: $v_text" ;;
-    debug|branch) print -r -- "info|${v_label[$v_kind]}: $v_text" ;;
-    *) print -r -- "warn|${v_label[$v_kind]}: $v_text" ;;
-  esac
+  finding=warn
+  [[ $v_kind == ok ]] && finding=ok
+  is_info && finding=info
+  print -r -- "$finding|${v_label[$v_kind]}: $v_text"
   [[ -z $v_note ]] || print -r -- "info|$v_note"
   [[ -z $v_fix ]] || print -r -- "todo|$v_fix"
   case $proc in
@@ -314,7 +325,7 @@ if (( DAU_LOG_AGENT )); then
   [[ -z $v_note ]] || facts+=("note: $v_note")
   [[ -z $v_fix ]] || facts+=("fix: ${v_fix#*|}   (${v_fix%%|*})")
   log_facts $facts
-  [[ $v_kind == (ok|debug|branch) ]] || _dau_set_worst warn
+  [[ $v_kind == ok ]] || is_info || _dau_set_worst warn
   log_done "${v_label[$v_kind]}"
   exit 0
 fi
@@ -338,6 +349,7 @@ if (( ! DAU_LOG_LIVE )); then
   fi
   [[ -n $app_commit ]] && print -r -- "Dấu.app (Debug):   $app_commit"
   if [[ $v_kind == ok ]]; then log_ok "${v_label[$v_kind]}: $v_text"
+  elif is_info; then log_step "${v_label[$v_kind]}: $v_text"
   else log_warn "${v_label[$v_kind]}: $v_text"; fi
   (( ${#v_detail} )) && log_detail $v_detail
   [[ -z $v_note ]] || log_detail "$v_note"
@@ -390,7 +402,7 @@ else
     log_phase_fail "$im_text" "$(signature_short "$im_signature")"
     log_detail "${im_signature#*: }"
   elif [[ $v_kind == ok ]]; then log_phase_ok "$im_text" "$(signature_short "$im_signature")"
-  elif [[ $v_kind == (debug|branch) ]]; then log_phase_info "$im_text" "$(signature_short "$im_signature")"
+  elif is_info; then log_phase_info "$im_text" "$(signature_short "$im_signature")"
   else log_phase_warn "$im_text" "$(signature_short "$im_signature")"; fi
 fi
 
@@ -451,11 +463,9 @@ fi
 # The verdict in a box: its label as the title, the reason, then the details.
 title=${v_label[$v_kind]}
 title="${(U)title[1]}${title[2,-1]}"
-case $v_kind in
-  ok) mark=ok ;;
-  debug|branch) mark=info ;;
-  *) mark=warn ;;
-esac
+mark=warn
+[[ $v_kind == ok ]] && mark=ok
+is_info && mark=info
 log_receipt "$title" "$mark|${(U)v_text[1]}${v_text[2,-1]}" ${v_detail/#/info|} ${v_note:+"warn|$v_note"}
 [[ -z $v_fix ]] || todo+=("$v_fix")
 log_todo "Cần làm · ${#todo} việc" $todo

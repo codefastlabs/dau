@@ -17,15 +17,15 @@ Trang này là quy trình cho agent và người góp mã khi chạy thật (scr
 
 Áp cho lỗi phụ thuộc vào cách app trả lời bộ gõ (tầng L2 trong [CONTRIBUTING.md](../../CONTRIBUTING.md) mục "Chọn test theo thay đổi"). Bản sửa cho lỗi loại này có hai lượt gõ thật:
 
-1. **Lượt đầu, trước dòng mã đầu tiên.** Lượt này ngắn, chạy trên bản Dấu đang có, gõ đúng ca lỗi và một ca đối chứng. Nó cho biết lỗi có thật, app trả lời gì và người gõ gặp lỗi ở nhịp nào. Agent xin máy ngay khi đã có kịch bản gõ, không viết bản sửa trong lúc chờ. Lỗi chỉ hiện khi trang bị dừng nhân tạo hay phím bị dồn thì xếp mức theo D13 (Gạch chân là đường lui cuối cùng) ý "Mức của lỗi gõ" trước, rồi mới quyết định có sửa hay không.
-2. **Lượt sau, khi bản sửa đã qua mọi bước kiểm offline.** Lượt này gộp mọi ô cần đo và chạy trên nhánh thử.
+1. **Lượt đầu, trước dòng mã đầu tiên.** Lượt này ngắn, chạy trên bản Debug của mã hiện tại, gõ đúng ca lỗi và một ca đối chứng. Nó cho biết lỗi có thật, app trả lời gì và người gõ gặp lỗi ở nhịp nào. Agent xin máy ngay khi đã có kịch bản gõ, không viết bản sửa trong lúc chờ. Lỗi chỉ hiện khi trang bị dừng nhân tạo hay phím bị dồn thì xếp mức theo D13 (Gạch chân là đường lui cuối cùng) ý "Mức của lỗi gõ" trước, rồi mới quyết định có sửa hay không.
+2. **Lượt sau, khi bản sửa đã qua mọi bước kiểm offline.** Lượt này gộp mọi ô cần đo và chạy trên bản Release của nhánh thử.
 
 Test đơn vị tái hiện được lỗi từ trạng thái của chính Dấu thì thay cho lượt đầu. Mô phỏng câu trả lời của app thì không: lỗi chỉ thấy trên ô giả là **nghi ngờ** (mục "Tính offline trước").
 
 ## Trước lần chạy
 
 - Trước lượt kiểm bản sửa, build và kiểm offline xong. Máy bận thì vẫn chạy và ghi điều kiện cạnh số đo.
-- Ghi bản đang đo bằng `scripts/dev/dau-version.sh`; commit của bản đã cài phải chứa thay đổi đang kiểm.
+- Ghi bản đang đo bằng `scripts/dev/dau-version.sh`; bản đã cài phải chứa thay đổi đang kiểm.
 - Ghi cách gõ trước và sau mỗi lượt (`typing_method`, `typing_method_mtime` trong `scripts/selftest/typing/typing-common.sh`); kết quả tách theo cách gõ.
 - `caffeinate -d -i` chạy nền suốt việc. Máy khoá thì dừng và nhờ người bảo trì mở.
 - Script không mở cửa sổ ở chỗ người đang dùng máy không thấy.
@@ -37,11 +37,11 @@ Kể cả khi dừng giữa chừng: thoát app bình thường (không Force Qu
 - App lượt chạy mở thì thoát; app đã chạy sẵn thì giữ chạy, chỉ đóng cửa sổ hay tab lượt chạy mở; app đang ở trước lúc bắt đầu thì đưa lại lên trước. `scripts/selftest/typing/run.sh` tự làm việc này (`typing/app-state.sh`). Lần chạy không qua script đó thì ghi danh sách app đang chạy trước khi bắt đầu và dọn theo danh sách đó.
 - Bằng chứng (log, chữ đọc lại, ảnh chụp trong `build/`) giữ lại; chỉ xoá khi người bảo trì yêu cầu. Báo cáo nêu đường dẫn thư mục bằng chứng.
 - Khoá `defaults` có chữ `Dau` trả về giá trị đã ghi trước lần chạy; `DauPerfLog` có sẵn từ trước là của người bảo trì.
-- Đổi bản cài chỉ bằng `scripts/dev/install-app.sh`. Lượt chạy đã cài bản Debug thì cài lại bản Release đã ghi trước lượt chạy (`--ref <commit>`). Cuối phiên báo bản đang cài và commit của nó. Không xoá worktree `.claude/worktrees/release`.
+- Đổi bản cài chỉ bằng `scripts/dev/install-app.sh`, và chỉ khi lượt chạy cần bản khác hoặc người bảo trì yêu cầu. Phát triển và chẩn đoán dùng bản Debug (`--debug`). Bản Release dùng cho lượt chốt một bản sửa (mục "Nhánh thử"), lượt đo độ đúng trước phát hành và `/dogfood`. Chạy xong thì giữ nguyên bản đang cài, rồi báo đó là bản nào và của commit nào. Không xoá worktree `.claude/worktrees/release`.
 
 ## Nhánh thử
 
-Khi tầng test là gõ thật, bản sửa commit trên nhánh thử (`git switch -c try/<tên>`), cài bằng `scripts/dev/install-app.sh --ref try/<tên>` và gõ thật. Đạt thì đưa `main` tới commit đó bằng fast-forward; sai thì sửa tiếp trên nhánh thử, `main` không nhận bản hỏng rồi revert.
+Khi tầng test là gõ thật, bản sửa commit trên nhánh thử (`git switch -c try/<tên>`). Lượt chốt gõ bằng bản Release của nhánh (`scripts/dev/install-app.sh --ref try/<tên>`). Đạt thì đưa `main` tới commit đó bằng fast-forward; sai thì chẩn đoán bằng bản Debug và sửa tiếp trên nhánh thử, `main` không nhận bản hỏng rồi revert.
 
 Commit `fix` chạm mã nguồn của bộ gõ (`Apps/DauInputMethod/Sources`, `Packages/DauInputMethodCore/Sources`) chỉ vào `main` khi có dòng `Typed:` trong thân commit. `scripts/check-typed-fix/check.sh` kiểm điều đó ở hai hook: `commit-msg` khi commit thẳng lên `main`, `pre-push` khi đẩy lên `main`. Có ba cách viết:
 

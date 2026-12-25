@@ -97,6 +97,6 @@ Mọi script ở [`scripts/README.md`](scripts/README.md); mọi bộ test ở [
 
 - `xcodegen generate` — sinh `Dau.xcodeproj`.
 - `scripts/dev/doctor.sh` — máy thiếu gì để build, test, chạy Dấu.
-- `scripts/dev/install-app.sh` — script cài duy nhất (D37): không tham số là Release của HEAD, `--main`, `--ref <commit>`, `--debug`.
+- `scripts/dev/install-app.sh` — script cài duy nhất (D37): không tham số là Release của HEAD, `--main`, `--ref <commit>`, `--debug`. Cài bản nào, khi nào: `docs/internal/RealRuns.md`, ý "Dọn sau mỗi lần chạy".
 - `scripts/dev/check.sh` — mọi bước kiểm mà thay đổi hiện tại cần, trước commit; `--all` trước khi push.
 - `scripts/check-typing-change/check.sh --keys "Quans↩windows "` — chuỗi phím đó ra chữ gì ở bản cũ và bản đang sửa.
