@@ -2,9 +2,9 @@
 
 Trang này phân tích vì sao Dấu đưa chữ đã xoá trở lại trong Terminal của macOS. Trang đo xem phím nào sửa dòng lệnh mà không đi qua bộ gõ và thử các tín hiệu có thể tách "app chậm" với "chữ đã bị sửa". Trang cũng ghi số đo của một luật thêm cho D11 (Kiểm tra ngữ cảnh) mà Dấu không dùng. D11 giữ nguyên. Mục 4 nói về Return và Tab mà app tự chạy, như ở Zed. Người góp mã đọc trang này trước khi sửa phép chứng minh app chậm (`CursorTracker.prove`) hay đo một app có phím tự xử lý. Cơ chế của phép chứng minh nằm ở [`docs/internal/Architecture.md`](../Architecture.md) mục "App trả lời chậm". Số đo theo app nằm ở [`docs/internal/Compatibility.md`](../Compatibility.md) mục 5.5, 6.2 và 6.5.
 
-## Hiện trạng (23/12/2026)
+## Hiện trạng (25/12/2026)
 
-- **D11 giữ nguyên.** Chữ đã xoá hiện lại trong Terminal là hệ quả đã chấp nhận của D11, ý "App trả lời chậm". Luật ở mục 3 nằm trong mục "Đã cân nhắc và loại bỏ" của [`docs/Decisions.md`](../../Decisions.md), vì luật đó làm Firefox gõ sai khi trang bận.
+- **D11 giữ nguyên.** Chữ đã xoá hiện lại trong Terminal là hệ quả đã chấp nhận của D11, ý "App trả lời chậm". Luật ở mục 3 nằm trong mục "Đã cân nhắc và loại bỏ" của [`docs/Decisions.md`](../../Decisions.md), vì luật đó làm Firefox gõ sai khi trang bận. Ở Terminal, cách gõ Dấu đề xuất là gạch chân (D13 (Gạch chân là đường lui cuối cùng)); gạch chân chưa đo với các phím ở mục 1.
 - **Gốc của lỗi.** Theo phép chứng minh app chậm của D11, nếu chữ app trả trùng một trạng thái cũ trong các thao tác Dấu vừa gửi thì đó là bằng chứng app chưa áp các thao tác đó. Tiền đề của phép chứng minh có hai vế. Vế thứ nhất là app áp các thao tác theo đúng thứ tự Dấu gửi (D11, đoạn "Vì sao"). Vế thứ hai là app không tự đổi chữ theo phím mà bộ gõ không thấy. Terminal 2.15 không giữ vế thứ hai, vì app này tự xử lý mọi phím không phải ký tự mà không đưa cho bộ gõ (mục 1). Một ⌫, ⌃W, ⌃U hay ← mà Dấu không thấy để lại chữ trước con trỏ đúng bằng một trạng thái cũ, nên phép chứng minh qua và Dấu thay ở vị trí nó tự theo dõi. Đó là cách chữ đã xoá hiện lại.
 - **Phím không tới bộ gõ trong Terminal.** Lượt đo ⌫, ⌃W, ⌃U, ←, →, ↑ và ⇥ ở 120 ms cho thấy không phím nào tới bộ gõ. Bốn phím đầu làm phép chứng minh của Dấu sai. Ba phím ⌫, ⌃W, ⌃U làm chữ ra sai ("hâ" thay cho "h", "chào ânh" thay cho "chào anh", "nh" thay cho "anh"), còn ← vẫn cho chữ đúng nhờ cách Terminal áp vùng thay. Ba phím sau không làm sai, vì chữ chúng để lại không trùng trạng thái cũ nào (mục 1).
 - **Phím tắt ⌘ mà bộ gõ không thấy có một tín hiệu riêng.** App AppKit chạy phím tắt của menu (⌘A ở TextEdit và Notes) mà không đưa phím đó cho bộ gõ. Bộ gõ nhận thêm `flagsChanged`, nên thấy ⌘ nhả ra mà không phím nào tới giữa chừng. Khi đó Dấu hỏi vị trí một lần và reset nếu vị trí đã đổi (D11, ý "Sau phím tắt"). Tín hiệu này không giúp ở Terminal, nơi ⌫, ⌃W, ⌃U không kèm ⌘.
@@ -98,7 +98,6 @@ Kết luận: trong một phím, câu trả lời của app chậm và câu tr�
 - **Hạ `humanPaceEdits` về 0 hay 1** không tách được hai trường hợp. ⌫ không thấy chỉ cần 1 thao tác, mà phần lớn phím chậm thật ở Firefox cũng chỉ thiếu 1 thao tác (11/19; 12/27 khi đo lại).
 - **Bộ đếm phím của hệ thống, sự kiện nhả phím và ngưỡng thời gian** đã loại ở mục 2.
 - **Nhớ theo app trong suốt lúc bộ gõ chạy**, tức một lần thấy ⌫ ở Firefox là đủ cho mọi ô sau đó. Cách này giảm cái giá ở Firefox nhưng thành một hành vi riêng gắn với tên app, trái tinh thần D5. Luật ở mục 3 nhớ theo lần kích hoạt, như ý "Chỉ chờ khi có ích" của N3.
-- **Giữ nguyên và để Terminal dùng nhãn "Đề xuất"** không hợp D13 (Gạch chân là đường lui cuối cùng), vì D13 coi gõ sai là lỗi của Dấu phải sửa. Lỗi cũng nằm ở tiền đề của phép chứng minh chứ không ở riêng Terminal.
 
 ### 3.3 Đo luật bằng bản Debug tạm
 

@@ -38,7 +38,7 @@ Mục đích của M11 là đóng các lỗi gõ sai đã đo và các việc m�
 
 - Các lỗi gõ còn mở của mốc nằm ở [`Progress.md`](Progress.md) mục "Việc mở".
 - Số ca khác theo lớp của bộ test ngoài ([`docs/internal/research/external-test-inputs/README.md`](research/external-test-inputs/README.md) mục 1) chỉ có bằng chứng trên máy đã xếp lớp, và máy M1 Pro không còn bằng chứng đó. Dấu cần lấy lại file lớp hoặc xếp lớp lại, rồi đưa vào repo một file lớp không chứa đáp án của nguồn ngoài, để `compare.sh --set` dựng lại được số.
-- M11 xong khi đủ tiêu chí đóng mốc chung ở đầu file này cùng ba điều sau. Mỗi việc trên hoặc đã sửa và đo lại trên app thật, hoặc ghi "chưa rõ" kèm các giả thuyết đã loại, hoặc đã đo ranh giới và rõ cơ chế để xếp mức 3 theo D13 ý "Mức của lỗi gõ". Lỗi mức 3 không chặn mốc. `heavy.sh` đạt D42 trên bản cuối của mốc. Danh sách tương thích, trang web và canvas khớp `docs/internal/Compatibility.md`.
+- M11 xong khi đủ tiêu chí đóng mốc chung ở đầu file này cùng ba điều sau. Mỗi việc trên hoặc đã sửa và đo lại trên app thật, hoặc ghi "chưa rõ" kèm các giả thuyết đã loại, hoặc đã đo ranh giới và rõ cơ chế để xếp mức 3 theo D13 ý "Mức của lỗi gõ", hoặc nằm ở app mang nhãn "Đề xuất" và không xếp mức theo cùng ý đó. Lỗi mức 3 không chặn mốc. `heavy.sh` đạt D42 trên bản cuối của mốc. Danh sách tương thích, trang web và canvas khớp `docs/internal/Compatibility.md`.
 
 ## M12 — Chuẩn bị bản chính thức
 
