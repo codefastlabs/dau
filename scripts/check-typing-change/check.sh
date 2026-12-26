@@ -12,9 +12,9 @@
 #   --keys KEYS  type this sequence instead of the lists, and print both texts; give it again for
 #                more. ⌫ and ← are keys, ⏎ a Return, ↩ a Return the app runs itself without the input
 #                method seeing it. ◂, ▣ and ↶ are the mouse in an app that does not tell of it: the
-#                caret one letter back, the word before it selected, the last change undone. ✎ is the
-#                correction macOS makes of the word before the last character; from ⊘ on the field
-#                gives no text
+#                caret one letter back, the word before it selected, the last change undone. At ✎ macOS
+#                corrects the word before the last character, if it was seen to correct it; from ⊘
+#                on the field gives no text
 #   -h, --help   print this text
 #
 # Copies, builds and results are in build/typing-change; the text of a commit is typed once and kept.

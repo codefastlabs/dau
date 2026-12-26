@@ -13,8 +13,8 @@ import Testing
 /// `⌫`, `←` and `⏎` are keys. The app runs three others itself, and they never reach the input
 /// method: `↩` Return, `␈` a ⌫, and `␗` ⌃W, of which it sees only ⌃ go down and up. Nor does what
 /// the person does with the mouse in an app that tells of no click, as JetBrains IDEs: `◂` puts the
-/// caret one letter back, `▣` selects the word before it, `↶` undoes the last change. `✎` is the
-/// correction macOS makes of the word before the last character, and from `⊘` on the field gives no
+/// caret one letter back, `▣` selects the word before it, `↶` undoes the last change. At `✎` macOS
+/// corrects the word before the last character (`corrections`), and from `⊘` on the field gives no
 /// text.
 ///
 /// Older versions of the input method are built with this file: it uses only `FakeDocument`,
@@ -166,7 +166,7 @@ struct TypingCase {
     static func linesWithCorrections(_ count: Int) -> [TypingCase] {
         var random = Seeded(state: 7)
         return (0..<count).map { _ in
-            let word = words.randomElement(using: &random)!
+            let word = corrections.randomElement(using: &random)!
             let next = words.randomElement(using: &random)!
             switch Int.random(in: 0..<3, using: &random) {
             case 0:
@@ -177,7 +177,7 @@ struct TypingCase {
             case 1:
                 return TypingCase(
                     keys: word.keys + " ✎" + next.keys + " ",
-                    expected: corrected(word.shown) + " " + next.shown + " ")
+                    expected: word.corrected + " " + next.shown + " ")
             default:
                 let edit = [
                     "⌫" + word.keys.suffix(1), "⌫⌫" + word.keys.suffix(2), "⌫⌫" + next.keys,
@@ -193,27 +193,30 @@ struct TypingCase {
     static let tonedWords = words.filter {
         "sfrxj".contains($0.keys.last!) && $0.keys != $0.shown && !"cpt".contains($0.shown.last!)
     }
-    static let toned = Dictionary(
-        uniqueKeysWithValues: tonedWords.map { word in
+
+    /// What macOS was seen to make of a word (`docs/internal/Compatibility.md` 6.1, D20), then the words
+    /// that lack only their tone, as "hoc" does.
+    static let corrections: [(keys: String, shown: String, corrected: String)] =
+        [
+            ("hoc", "hoc", "học"), ("cat", "cat", "cắt"), ("carr", "car", "cả"),
+            ("ddi", "đi", "dì"),
+            ("vieet", "vieet", "việt"), ("ddep", "ddep", "đẹp"), ("ddungsg", "ddungsg", "đúng"),
+            ("cofffee", "coffee", "Coffee"),
+        ]
+        + tonedWords.map { word in
             var bare = word.shown.decomposedStringWithCanonicalMapping.unicodeScalars
             bare.removeAll { vniTones[$0] != nil }
-            return (String(bare).precomposedStringWithCanonicalMapping, word.shown)
-        })
+            return (
+                String(word.keys.dropLast()), String(bare).precomposedStringWithCanonicalMapping,
+                word.shown
+            )
+        }
 
     /// `lines` in a field that gives no text, and `editedLines` where only a change says something.
     static func linesWithNoText(_ count: Int) -> [TypingCase] {
         (lines(count).filter { !$0.keys.contains("↩") } + editedLines(count)).map {
             TypingCase(keys: "⊘" + $0.keys, expected: $0.expected)
         }
-    }
-
-    /// What the correction makes of `word`: the tone it lacks, else a mark more, or a letter less in a
-    /// long one.
-    static func corrected(_ word: String) -> String {
-        if let toned = toned[word] { return toned }
-        guard word.count < 5 else { return String(word.dropLast()) }
-        let marked = word.map { ["a": "ă", "o": "ô", "e": "ê", "u": "ư"][$0] ?? $0 }
-        return String(marked)
     }
 
     private static func linesWithSlips(
@@ -284,7 +287,10 @@ struct TypingCase {
                 }
                 continue
             case "✎":
-                field.autocorrect(to: Self.corrected(field.wordBeforeLastCharacter()))
+                let word = field.wordBeforeLastCharacter()
+                if let correction = Self.corrections.first(where: { $0.shown == word }) {
+                    field.autocorrect(to: correction.corrected)
+                }
                 continue
             case "⊘":
                 field.noText = true
