@@ -2,9 +2,9 @@
 
 Trang này ghi ô nhập của từng bộ công cụ giao diện trả lời bộ gõ ra sao, ô nào thay tại chỗ được và Dấu biết trước điều đó bằng cách nào. Người góp mã đọc trang này khi một app mới bị lặp chữ hay mất dấu, hoặc khi xét lại D43 (Ô bỏ qua vùng thay chữ). Số đo theo app nằm ở [`Compatibility.md`](../Compatibility.md).
 
-## Hiện trạng (26/12/2026)
+## Hiện trạng (27/12/2026)
 
-- **Lỗi người dùng CapCut gặp là lỗi của cả một nhóm app.** Theo mã nguồn, LibreOffice, Tk và mọi app dựng bằng Qt trước bản 6.2 không làm theo vùng thay và luôn báo con trỏ ở vị trí 0 (mục 2). Ghostty và LibreOffice 26.8.4 đã đo đúng như vậy. CapCut 10.0.0 cũng bỏ vùng thay, và báo 0 hay báo cả đoạn từ 0 tới con trỏ là vùng chọn, tuỳ chữ có đang hiện trên khung xem trước không (mục 1). Tk và các app Qt khác thì chưa đo.
+- **Lỗi người dùng CapCut gặp là lỗi của cả một nhóm app.** Theo mã nguồn, LibreOffice, Tk và mọi app dựng bằng Qt trước bản 6.2 không làm theo vùng thay và luôn báo con trỏ ở vị trí 0 (mục 2). Ghostty và LibreOffice 26.8.4 đã đo đúng như vậy. CapCut 10.0.0 cũng bỏ vùng thay, còn vị trí con trỏ mà ô báo thì đổi theo lần chạy (mục 1). Tk và các app Qt khác thì chưa đo.
 - **Ở các ô này, IMK chỉ còn chữ đánh dấu là cách gõ đúng** (mục 3). Cách này đã đo đúng ở CapCut 10.0.0 và LibreOffice 26.8.4.
 - **CapCut và LibreOffice mang nhãn "Đề xuất"** để người dùng tự bật gạch chân (D13 (Gạch chân là đường lui cuối cùng)). Dấu không tự gạch chân ở các ô này (mục 4).
 
@@ -22,17 +22,21 @@ Bảng dưới là chữ Dấu gõ ra từ "Aos daif" ở 12 loại ô giả: ba
 | đúng chỗ | có | "Áo dài" |
 | không có vị trí | có hay không | "Aos daif" |
 
-Ô chữ của CapCut là loại ô đầu bảng khi chữ không hiện trên khung xem trước, như trong video: con trỏ thời gian ở đó nằm cuối dòng thời gian.
+Trong video, chữ không hiện trên khung xem trước vì con trỏ thời gian nằm cuối dòng thời gian. Ở trạng thái đó, ô chữ của CapCut không trả lời một kiểu cố định:
+
+- Ngày 26/12/2026, ô là loại đầu bảng: luôn báo 0, chữ ra như video.
+- Ngày 27/12/2026, "Aos daif␣" ra "␣␣daiàiAoÁo" ở cả ba lần gõ. Trong sáu loại ô giả đã thử, chỉ loại báo đúng con trỏ, bỏ vùng thay và đưa con trỏ về đầu ô sau mỗi lần thay cho ra dòng chữ đó. Mã thay tại chỗ của hai ngày giống nhau.
 
 **CapCut 10.0.0** và **LibreOffice 26.8.4**, đo ngày 26/12/2026 trên máy M3 Max, macOS 27.3, bản Debug của `590a783e` và `bbc24e8f`, 130–200 ms một phím. Ở CapCut, ô đo là ô chữ của mục Text:
 
 | Phép đo | Kết quả |
 |---|---|
+| CapCut, gạch chân bật bằng nút ở mục "Đề xuất", mã của beta 7 (bản Release của `58a0c10d`, 27/12/2026), 70 và 160 ms một phím | 12/12 câu đúng, đọc từ ảnh chụp: `Aos daif Vieetj Nam raats ddepj.`, Return ngay sau từ, ⌫ giữa từ, "YouTube", và chữ viết tắt (`GDDDDT` ra "GDĐT", `CDDS` ra "CĐS", `HDD` ra "HĐ", `HDDD` ra "HDD"). Kết quả như nhau khi chữ hiện hay không hiện trên khung xem trước và khi vừa chọn lại đoạn chữ. |
 | CapCut, chữ không hiện trên khung xem trước, thay tại chỗ, `Aos daif␣` | "AoÁo daif", đúng như báo lỗi; xoá hết rồi gõ lại "Aos" vẫn ra "AoÁo". Ô báo `{0, 0}` ở mọi lần hỏi. |
 | CapCut, chữ đang hiện, thay tại chỗ, `Aos daif␣` | "Aos daif": phím đi nguyên. Ô báo `{0, 2}` ở phím "s" và `{0, 7}` ở phím "f". |
 | CapCut, chữ đang hiện, `xinchao`, ← bốn lần, `aos␣` | "xinaos chao": không mất chữ nào. Con trỏ ở 3 thì ô báo `{0, 3}`. |
 | LibreOffice, thay tại chỗ, `Aos daif tieengs␣` | "AoÁo daif tieengs". Ô báo `{0, 0}` ở mọi lần hỏi. |
-| Gạch chân, ở cả ba trường hợp trên | Chữ đúng, kể cả Return và mũi tên ngay sau từ, và một từ gõ sát trước từ có sẵn. Từ đang gõ chỉ có gạch chân (bản Release của `b3c0e5c6`). |
+| Gạch chân, ở CapCut khi chữ hiện và khi không hiện, và ở LibreOffice | Chữ đúng, kể cả Return và mũi tên ngay sau từ, và một từ gõ sát trước từ có sẵn. Từ đang gõ chỉ có gạch chân (bản Release của `b3c0e5c6`). |
 | Gạch chân, gửi bằng chuỗi trơn | Chữ đúng, nhưng cả hai app tô nền xanh nhạt lên từ đang gõ; ở CapCut chữ gần như không đọc được. |
 | Telex của Apple | Từ đang gõ là chữ đánh dấu, chỉ có gạch chân. |
 | CapCut, bản thử: vùng thay cộng thêm độ dài vùng chọn mà ô báo | "AoÁo daiài tieêngs": ô bỏ cả độ dài thay. |
@@ -54,7 +58,7 @@ Bảng dưới đọc từ mã nguồn, trừ ô ghi "đã đo". Cột "Thuộc 
 | WebKit | làm theo | đúng chỗ | 7 thuộc tính, có hoàn tác chèn | đúng, đã đo |
 | Qt từ 6.2, ô chuẩn | làm theo | đúng chỗ | gạch chân, màu gạch chân, màu chữ, màu nền | đúng theo mã |
 | Qt từ 6.2, ô app tự viết | tuỳ app | 0 nếu ô không trả lời `ImAbsolutePosition` | như trên | sai theo mã |
-| CapCut 10.0.0 (Qt 6.2.2) | bỏ | luôn 0, hoặc vùng chọn từ 0 tới con trỏ (mục 1) | như trên | sai, đã đo |
+| CapCut 10.0.0 (Qt 6.2.2) | bỏ | đổi theo lần chạy (mục 1) | như trên | sai, đã đo |
 | Qt trước 6.2 | bỏ | luôn 0 | gạch chân, màu gạch chân | sai theo mã |
 | LibreOffice | bỏ | luôn 0 | gạch chân | sai, đã đo |
 | Tk | vị trí 0 thì xoá một ký tự, vị trí khác thì bỏ | luôn 0 | gạch chân, màu gạch chân | sai theo mã |
