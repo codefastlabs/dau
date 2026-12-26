@@ -29,6 +29,8 @@ Bảng dưới đây tóm tắt kết quả của từng ứng dụng. "Đúng" 
 | WebStorm, terminal | sai | đúng | không (D43) | 17/11/2026, WebStorm 2026.3 | Ô bỏ qua vùng thay (mục 6.8) |
 | Terminal | sai sau ⌫ ở mọi nhịp và khi Return chạy ngay một từ cần khôi phục; có lượt sai khi phím dồn từ 30 ms trở xuống | đúng ở 5–20 ms, và ở 120 ms với mọi phím đã đo ngay sau một từ | **có** | 26/12/2026, máy M3 Max, Terminal 2.15 | Khi thay tại chỗ, ⌫, Return và các phím không phải ký tự khác không tới bộ gõ (mục 5.5, 6.5) |
 | Ghostty | sai | đúng, nhưng Return ngay sau từ bị nuốt | **có** | 02/12/2026, máy M3 Max (cách gửi phím cũ); gạch chân 26/12/2026, máy M3 Max, Ghostty 1.4.0 | Ô bỏ qua vùng thay (mục 5.6, 6.8) |
+| CapCut | sai | đúng | **có** | 26/12/2026, máy M3 Max, CapCut 10.0.0 | Ô chữ bỏ qua vùng thay (mục 6.8) |
+| LibreOffice | sai | đúng | **có** | 26/12/2026, máy M3 Max, LibreOffice 26.8.4 | Ô chữ bỏ qua vùng thay (mục 6.8) |
 | Notes | đúng | chưa đo | không | 21/12/2026, máy M3 Max, Notes 4.13 | ⌘⇧Z của Notes không trả lại từ (mục 5.8); tự sửa chính tả của macOS (mục 6.1) |
 | TextEdit | đúng | chưa đo | không | 26/12/2026, máy M3 Max, TextEdit 1.21 | Tự sửa chính tả của macOS (mục 6.1) |
 | Mail | đúng | chưa đo | không | 12/12/2026, máy M3 Max, Mail 16.0 | Tự sửa chính tả của macOS (mục 6.1) |
@@ -47,7 +49,7 @@ Bảng dưới đây tóm tắt kết quả của từng ứng dụng. "Đúng" 
 
 - Nhịp là khoảng nghỉ giữa hai phím khi script tự gõ (`--delay` của `scripts/selftest/typing/run.sh`). Khoảng cách thật lúc phím tới bộ gõ có thể khác nhịp này (mục 4.2). Gửi cả chuỗi một lần (0 ms) không là tiêu chí (D13).
 - Arc và các app Electron khác chưa đo, nên chưa có nhãn (D13). Kết quả của Chrome, Edge, VS Code hay Grok Build không suy ra cho chúng, vì kết quả đo ở app này không suy ra cho app kia. Nếu đo mà thấy sai thì gắn nhãn theo D13.
-- 29 trong 47 ứng dụng ở mục 3 có số đo (với JetBrains IDE thì chỉ có WebStorm). Pages mới gõ một câu nên chưa tính vào đó. Danh sách chưa đo nằm ở mục 7.
+- 31 trong 48 ứng dụng ở mục 3 có số đo (với JetBrains IDE thì chỉ có WebStorm). Pages mới gõ một câu nên chưa tính vào đó. Danh sách chưa đo nằm ở mục 7.
 
 ## 1. Danh sách tương thích
 
@@ -64,7 +66,7 @@ Bảng dưới đây tóm tắt kết quả của từng ứng dụng. "Đúng" 
 - WebKit (Safari) giữ các phím đi thẳng trong một hàng riêng khi trang bận hay khi phím dồn. Vì vậy Dấu tự chèn ký tự (N3; mục 5.1, 5.10).
 - Chromium và Electron áp phím bất đồng bộ. Khi phím dồn hay app bận, chúng trả vị trí cũ (mục 6.2). Terminal dựng bằng AppKit nhưng cũng làm vậy, nên cùng một công nghệ không cho cùng kết quả.
 - Terminal tự vẽ (Ghostty) và xterm.js bỏ qua vùng thay (mục 6.8).
-- Theo mã nguồn, app dựng bằng Qt trước bản 6.2, LibreOffice và Tk bỏ qua vùng thay rồi luôn báo con trỏ ở `{0,0}`, như Ghostty. Các app này chưa đo. Bảng theo bộ công cụ và hướng sửa nằm ở [`InPlaceSupport.md`](research/InPlaceSupport.md).
+- LibreOffice bỏ qua vùng thay và luôn báo con trỏ ở `{0,0}`, như Ghostty (mục 6.8). Theo mã nguồn, app dựng bằng Qt trước bản 6.2 và Tk cũng vậy nhưng chưa đo. Bảng theo bộ công cụ nằm ở [`InPlaceSupport.md`](research/InPlaceSupport.md) mục 2.
 - Client không hỗ trợ TSMDocumentAccess trả `NSNotFound` cho `selectedRange` và bỏ qua vùng thay ([`IMKAPINotes.md`](research/IMKAPINotes.md)). Bộ gõ đếm trường hợp này là `unsupported`. Chưa ứng dụng nào đã đo gặp trường hợp này. Theo mã nguồn, GLFW, Godot và winit trả như vậy. Tài liệu phía ứng dụng nằm ở https://developer.apple.com/documentation/appkit/nstextinputclient/selectedrange() và https://developer.apple.com/documentation/appkit/nstextinputclient/inserttext(_:replacementrange:)
 - Gạch chân dùng `setMarkedText(_:selectionRange:replacementRange:)` và không hỏi vị trí, nên không vướng lỗi bất đồng bộ. Đổi lại, chế độ này không có D20 (Thêm dấu cho từ đã gõ).
 
@@ -706,7 +708,7 @@ Lỗi này còn làm chữ đã xoá hiện lại. Sau một ⌫ mà Dấu khôn
 - Terminal Reworked của WebStorm 2026.3 cùng loại. Thay tại chỗ ở đó sai, còn gạch chân đúng (mục 5.9). Terminal này không gắn nhãn (D43).
 - Terminal dựng bằng xterm.js cho thay tại chỗ sai và gạch chân đúng, kể cả ở trình soạn thảo cùng cửa sổ khi chuyển ô. Số đo nằm ở mục 2 của `TerminalAndUnderline.md`. Terminal tích hợp của VS Code và của Grok Build thuộc loại này (Grok Build: mục 5.4). App Claude dùng cùng cơ chế nhưng chưa đo. Các app này không gắn nhãn (D43).
 - Ô lệnh của Warp 0.2026.12.16 cũng báo `selectedRange` là `{0,0}`. Ở đó Dấu không thay mà để phím đi nguyên, còn gạch chân đúng. Warp mang nhãn "Đề xuất" và cũng nuốt Return ngay sau từ gạch chân (mục 5.14).
-- Ô chữ của CapCut 10.0.0 và LibreOffice 26.8.4 bỏ vùng thay và luôn báo con trỏ ở `{0,0}` (26/12/2026, máy M3 Max, macOS 27.3): "Aos daif" ra "AoÁo daif", đúng như một người dùng CapCut 10.0.7-beta1 báo ([issue 26](https://github.com/codefastlabs/dau/issues/26)). Khi chữ đang hiện trên khung xem trước, CapCut báo cả đoạn từ 0 tới con trỏ là vùng chọn, và Dấu để phím đi nguyên. Gạch chân gõ đúng ở cả hai app ([`InPlaceSupport.md`](research/InPlaceSupport.md) mục 1). Hai app chưa có nhãn (D13).
+- Ô chữ của CapCut 10.0.0 và LibreOffice 26.8.4 bỏ vùng thay và luôn báo con trỏ ở `{0,0}` (26/12/2026, máy M3 Max, macOS 27.3): "Aos daif" ra "AoÁo daif", đúng như một người dùng CapCut 10.0.7-beta1 báo ([issue 26](https://github.com/codefastlabs/dau/issues/26)). Khi chữ đang hiện trên khung xem trước, CapCut báo cả đoạn từ 0 tới con trỏ là vùng chọn, và Dấu để phím đi nguyên. Gạch chân gõ đúng ở cả hai app ([`InPlaceSupport.md`](research/InPlaceSupport.md) mục 1), nên hai app mang nhãn "Đề xuất" (D13).
 - Ghostty nuốt Return ngay sau khi chốt chữ gạch chân, với Dấu và với Telex của Apple. Đây là lỗi của Ghostty. Tình trạng bản sửa của Ghostty nằm ở [`GhosttyInput.md`](research/GhosttyInput.md) mục 4.
 - Gạch chân (D13) không có D20. Khi ⌫ về từ đã chốt hay ← vào giữa từ rồi gõ dấu, chữ ra là chữ gốc ("baj", "tôsi"). Telex của Apple cũng vậy. Ứng dụng thay tại chỗ đúng (như Sublime Text) không nên bật gạch chân.
 
@@ -743,7 +745,7 @@ Chưa gắn mốc:
 
 - Ở Chrome, lần hỏi khi ⌘ nhả ra (D11, ý "Sau phím tắt") còn chạy sau phím tắt mà bộ gõ đã thấy ở 1/12 ô khi trang rảnh; chữ không sai, nên đây là lời gọi thừa theo N3 chứ không phải lỗi gõ (đầu mục 5, đoạn "Phím tắt ⌘ rồi gõ tiếp").
 - Với Google Docs (Chrome và Safari), gõ sai là giới hạn đã biết, vì bộ gõ chỉ thấy một ký tự trước con trỏ (mục 5.10). Các đường đã xét nằm ở [`WebEditorInput.md`](research/WebEditorInput.md) mục 10. Sửa nhiều bước và gửi thẳng vùng thay rộng hơn đều đã đo và không được (mục 10.6 của file đó).
-- Các ứng dụng chưa đo (mục 3) là Arc, JetBrains IDE trừ WebStorm, iTerm2, Telegram Desktop, Slack, Microsoft Teams, Word, Excel, PowerPoint, Pages, Numbers, Keynote, Google Sheets, Messages, Spotlight, Finder, Raycast, Alfred, CapCut và phần còn lại của Mail. Các ứng dụng Electron đáng thử thêm là Claude (`com.anthropic.claudefordesktop`), GitHub Desktop (`com.github.GitHubClient`) và Postman (`com.postmanlabs.mac`). Ngoài ra còn Zoom (`us.zoom.xos`).
+- Các ứng dụng chưa đo (mục 3) là Arc, JetBrains IDE trừ WebStorm, iTerm2, Telegram Desktop, Slack, Microsoft Teams, Word, Excel, PowerPoint, Pages, Numbers, Keynote, Google Sheets, Messages, Spotlight, Finder, Raycast, Alfred và phần còn lại của Mail. Các ứng dụng Electron đáng thử thêm là Claude (`com.anthropic.claudefordesktop`), GitHub Desktop (`com.github.GitHubClient`) và Postman (`com.postmanlabs.mac`). Ngoài ra còn Zoom (`us.zoom.xos`).
 - VS Code khi app bận chưa đo.
 - Cú bấm chuột giữa một từ mới đo ở Zed ngày 23/12/2026 (mục 5.13), chưa đo ở các app khác. Mũi tên rồi thêm dấu (D4 × D20) là ca `arrow-edit` của bộ hồi quy, đã đo ở 9 ô ngày 21/12/2026 và ở Brave, Vivaldi, Zen ngày 15/12/2026 (đầu mục 5, mục 5.1, 5.2).
 - Ở thanh địa chỉ tab mới của Chrome, "vieetj" giữ nguyên một lần khi gõ tay (02/11/2026, phiên bản Chrome không ghi). Lỗi chưa tái hiện ở các lượt thử lại cùng ngày, nhịp 150 tới 15 ms, có và không có ⌘L.

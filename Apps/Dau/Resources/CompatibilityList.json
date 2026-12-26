@@ -1,7 +1,7 @@
 {
-  "version": 17,
-  "updated": "2026-12-25",
-  "about": "Dấu labels “Đề xuất” for underlining (D13) only on an app where in-place replacement measured wrong and underline right: Ghostty, Warp, Terminal, Figma. Every app types without underline until the user turns it on. Apps where a terminal is one field among many (VS Code, Grok Build, Claude, WebStorm) are not labeled for their terminal (D43). Bundle IDs from docs/internal/Compatibility.md section 3. The website (site/) reads measured, inPlaceCorrect and measuredMacOS for its app count and its list of apps verified to type correctly; webApps are measured web pages, which have no bundle ID. The app ignores these keys.",
+  "version": 18,
+  "updated": "2026-12-26",
+  "about": "Dấu labels “Đề xuất” for underlining (D13) only on an app where in-place replacement measured wrong and underline right: Ghostty, Warp, Terminal, Figma, CapCut, LibreOffice. Every app types without underline until the user turns it on. Apps where a terminal is one field among many (VS Code, Grok Build, Claude, WebStorm) are not labeled for their terminal (D43). Bundle IDs from docs/internal/Compatibility.md section 3. The website (site/) reads measured, inPlaceCorrect and measuredMacOS for its app count and its list of apps verified to type correctly; webApps are measured web pages, which have no bundle ID. The app ignores these keys.",
   "apps": [
     {
       "name": "Visual Studio Code",
@@ -174,6 +174,28 @@
       "inPlaceCorrect": false,
       "measuredMacOS": "27",
       "note": "Electron, content drawn on a canvas. In a text layer on the canvas, in-place is wrong: a replacement of two characters is added without removing the old ones. Underline is right there. The file name box types correctly in place. docs/internal/Compatibility.md 5.15."
+    },
+    {
+      "name": "CapCut",
+      "bundleIDs": [
+        "com.lemon.lvoverseas"
+      ],
+      "suggestUnderline": true,
+      "measured": true,
+      "inPlaceCorrect": false,
+      "measuredMacOS": "27",
+      "note": "Qt 6.2.2. The text box ignores replacementRange, so in-place adds the new letters after the old ones (\"AoÁo\"), or leaves the keys as typed while the text shows on the preview. Underline is right, also at Return and arrow keys right after a word. docs/internal/Compatibility.md 6.8."
+    },
+    {
+      "name": "LibreOffice",
+      "bundleIDs": [
+        "org.libreoffice.script"
+      ],
+      "suggestUnderline": true,
+      "measured": true,
+      "inPlaceCorrect": false,
+      "measuredMacOS": "27",
+      "note": "Its own toolkit (vcl). Ignores replacementRange and reports the cursor at {0,0}, so in-place adds the new letters after the old ones (\"AoÁo\"). Underline is right, also at Return and arrow keys right after a word. docs/internal/Compatibility.md 6.8."
     },
     {
       "name": "Firefox",

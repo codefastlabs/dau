@@ -6,8 +6,7 @@ Trang này ghi ô nhập của từng bộ công cụ giao diện trả lời b�
 
 - **Lỗi người dùng CapCut gặp là lỗi của cả một nhóm app.** Theo mã nguồn, LibreOffice, Tk và mọi app dựng bằng Qt trước bản 6.2 không làm theo vùng thay và luôn báo con trỏ ở vị trí 0 (mục 2). Ghostty và LibreOffice 26.8.4 đã đo đúng như vậy. CapCut 10.0.0 cũng bỏ vùng thay, và báo 0 hay báo cả đoạn từ 0 tới con trỏ là vùng chọn, tuỳ chữ có đang hiện trên khung xem trước không (mục 1). Tk và các app Qt khác thì chưa đo.
 - **Ở các ô này, IMK chỉ còn chữ đánh dấu là cách gõ đúng** (mục 3). Cách này đã đo đúng ở CapCut 10.0.0 và LibreOffice 26.8.4.
-- **Đề xuất cho bản beta tới: Dấu tự chọn cách gõ ở từng từ.** Ô nào khai là vẽ được chữ đang soạn mà báo vùng chọn bắt đầu ở 0 thì Dấu gõ từ đó bằng chữ đánh dấu, người dùng không phải bật gì. Mọi ô khác giữ nguyên (mục 4).
-- **Đề xuất chưa có mã.** Các quyết định phải đổi nằm ở mục 5.
+- **CapCut và LibreOffice mang nhãn "Đề xuất"** để người dùng tự bật gạch chân (D13 (Gạch chân là đường lui cuối cùng)). Dấu không tự gạch chân ở các ô này (mục 4).
 
 ## 1. Lỗi người dùng CapCut gặp
 
@@ -84,51 +83,14 @@ Cách còn lại là không để chữ vào hẳn ô cho tới khi gõ xong t�
 
 Ở nhóm ô này, chữ đánh dấu không lấy mất tính năng nào đang có. D20 (Thêm dấu cho từ đã gõ) cần đọc chữ trước con trỏ, mà LibreOffice, Tk và Qt trước 6.2 không cho đọc chữ ngoài vùng bôi đen.
 
-## 4. Thiết kế
+## 4. Gõ bằng chữ đánh dấu ở các ô này
 
-### 4.1 Hai hướng
-
-| | A. Xét ở phím đầu của từ | B. Thay rồi kiểm lại |
-|---|---|---|
-| Luật | Ô khai gạch chân, không khai vùng thay hay hoàn tác chèn, lại báo vùng chọn bắt đầu ở 0 thì từ đó gõ bằng chữ đánh dấu. Terminal thì không (mục 4.2). | Dấu thay tại chỗ rồi hỏi lại vị trí. Sai thì đổi sang chữ đánh dấu tới hết lần kích hoạt. |
-| Từ ra sai | không có | từ đầu của mỗi lần kích hoạt, vì chữ đã nối thêm thì không xoá được |
-| Khi nhận nhầm | Một từ gõ bằng chữ đánh dấu, chữ vẫn đúng. | Cả lần kích hoạt mất D20. |
-| Ô bắt được | ô luôn báo 0 | mọi ô bỏ vùng thay, kể cả ô báo đúng chỗ như Emacs |
-| Lời gọi thêm | một lần `validAttributesForMarkedText()` mỗi lần kích hoạt, một lần `selectedRange` ở phím đầu mỗi từ của ô này | không, vì Dấu đã hỏi ngay sau lần thay (`FieldReplacement`) |
-
-**Đề xuất chọn A**, vì không từ nào ra sai và người dùng không phải biết app của mình thuộc loại nào. B là cách của Telex của Apple. Lượt đo ngày 21/12/2026 cho thấy cái giá của nó: từ đầu ra "Têngs" ở Edge, VS Code, Notion và Antigravity ([`IMKCapabilities.md`](IMKCapabilities.md) mục 5).
-
-Hướng "tự nhận ra ô rồi tự gạch chân ô đó" đã bị loại vì ba lý do ([`TerminalAndUnderline.md`](TerminalAndUnderline.md) mục 2.1 và [`Decisions.md`](../../Decisions.md) mục "Đã cân nhắc và loại bỏ"). A tránh được cả ba:
-
-- Từ đầu sau mỗi lần vào ô vẫn sai. A quyết định trước khi gửi ký tự đầu, nên từ đầu đã đúng.
-- Nhận nhầm một ô trống thì ô đó mất D20. A xét lại ở từng từ, còn ô trống thì chưa có từ nào để thêm dấu.
-- Người dùng không tắt được. Ở A, quy tắc "Không gạch chân" mà người dùng đặt cho app thắng luật này.
-
-### 4.2 Chỗ A không áp dụng
-
-- **Terminal và ô không khai thuộc tính nào**, như Ghostty, WezTerm và Emacs, giữ D43. App khai vai trò `Shell` trong Info.plist là terminal. Chữ đánh dấu giữ phím lại tới hết từ, nên lệnh một phím của vim hay `less` không tới nơi. Game cũng vậy: SDL không gửi phím cho game khi đang có chữ soạn dở. Ở các ô này, để người dùng tự chọn vẫn hợp hơn.
-- **Ô không trả vị trí** (`NSNotFound`) để ngoài. JetBrains Runtime trả như vậy khi không có ô nào nhận chữ. Chữ đánh dấu lúc đó sẽ nuốt phím (suy ra từ mã).
-- **GTK 3** báo độ dài của lần chèn trước, nên luật không nhận ra nó từ từ thứ hai.
-- **Ô web tự vẽ** giữ nguyên, vì Chromium khai vùng thay cho cả trang.
-
-### 4.3 Giấu nét gạch chân
-
-- Ô chuẩn của Qt chỉ gạch chân khi chuỗi mang thuộc tính gạch chân. Gửi chuỗi không có thuộc tính đó thì chữ đang soạn trông như chữ thường (theo mã).
-- LibreOffice thì ngược lại: chuỗi thiếu thuộc tính gạch chân bị tô nền.
-- CapCut 10.0.0 luôn gạch chân chữ đang soạn, nên không giấu được. Chuỗi gửi dạng `NSString` bị tô nền, vì Qt lấy thuộc tính mặc định của `NSTextView`. Vì vậy chữ đánh dấu ở nhóm ô này phải gửi bằng `NSAttributedString` có gạch chân.
-
-### 4.4 Cái giá
-
-- Từ đang gõ chỉ vào hẳn ô khi gõ xong. CapCut 10.0.0 vẽ cả từ đang gõ lên bản xem trước, nên người dùng không thấy chậm.
+- **Người dùng tự bật gạch chân cho app.** App đã đo như CapCut và LibreOffice mang nhãn "Đề xuất" (D13).
+- **Hướng đã loại: Dấu tự gõ bằng chữ đánh dấu ở từng từ** của ô khai gạch chân, không khai vùng thay hay hoàn tác chèn, và báo vùng chọn bắt đầu ở 0 tại phím đầu của từ. Trên ô giả trả lời như hai app đã đo, luật này ra đúng chữ ngay từ từ đầu. Nó bị loại vì gạch chân là lựa chọn của người dùng (D13).
+- **Hướng đã loại: thay tại chỗ, kiểm lại vị trí rồi đổi sang chữ đánh dấu khi sai**, như Telex của Apple. Từ đầu của mỗi lần kích hoạt vẫn sai: lượt đo ngày 21/12/2026 ra "Têngs" ở Edge, VS Code, Notion và Antigravity ([`IMKCapabilities.md`](IMKCapabilities.md) mục 5).
+- **Chữ đánh dấu hiện ra sao.** Dấu gửi chuỗi mang thuộc tính gạch chân ở mọi app. Chuỗi trơn thì CapCut và LibreOffice tô nền lên từ đang gõ, vì Qt lấy thuộc tính mặc định của `NSTextView`, còn LibreOffice tô nền khi thiếu thuộc tính gạch chân. CapCut 10.0.0 gạch chân cả khi chuỗi không mang thuộc tính nào, nên ở đó không giấu được nét gạch chân.
+- CapCut 10.0.0 vẽ cả từ đang gõ lên bản xem trước, nên người dùng không thấy chậm một từ.
 - Ở Qt 5, mũi tên, Tab và Esc nhấn ngay sau từ đang soạn có thể mất, vì `handleKeyEvent` không gửi tiếp phím của một sự kiện đã chèn chữ, trừ Return. Qt từ 6.2 gửi tiếp (theo mã).
-- Ở ô chuẩn của Qt từ 6.2, từ đầu của một ô trống cũng gõ bằng chữ đánh dấu, vì ô trống cũng báo 0.
-
-## 5. Quyết định phải đổi nếu làm
-
-- **D13 (Gạch chân là đường lui cuối cùng)** cần một ngoại lệ: ô không thay được chữ mà vẽ được chữ đang soạn thì Dấu tự dùng chữ đánh dấu ở từng từ. Nhãn "Đề xuất" vẫn dành cho Terminal, Ghostty, Warp và Figma.
-- **D43 (Ô bỏ qua vùng thay chữ)** không còn đúng với câu "không xử lý riêng các ô này" cho nhóm ô ở mục 4.1.
-- **N3 (Ít lời gọi vào ứng dụng đích)** thêm hai lời gọi của hướng A.
-- **"Đã cân nhắc và loại bỏ"** cần nói rõ ý "tự nhận ra ô giấu chữ" chỉ còn áp cho Google Docs.
 
 ## Giới hạn
 

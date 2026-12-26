@@ -56,7 +56,7 @@ Sổ này là nguồn chuẩn duy nhất cho mọi nguyên tắc (N) và quyết
 | [D40](#d40-chữ-dựng-sẵn-và-phím-z) | Chữ dựng sẵn và phím z | Chữ dựng sẵn là chữ cái của từ. Phím z không bỏ mũ hay móc. |
 | [D41](#d41-ngôn-ngữ-giao-diện) | Ngôn ngữ giao diện | Giao diện có tiếng Việt và tiếng Anh, chọn theo ngôn ngữ ưu tiên của macOS. Nội dung song ngữ đặt tiếng Việt trước. |
 | [D42](#d42-ngưỡng-hiệu-năng) | Ngưỡng hiệu năng | Trước mỗi bản phát hành phải chạy bài tải nặng. Vượt ngưỡng thì không phát hành. |
-| [D43](#d43-ô-bỏ-qua-vùng-thay-chữ) | Ô bỏ qua vùng thay chữ | Dấu không xử lý riêng ô bỏ qua vùng thay chữ. Người dùng tự bật gạch chân để gõ đúng ở đó. Ghostty và Warp mang nhãn "Đề xuất". |
+| [D43](#d43-ô-bỏ-qua-vùng-thay-chữ) | Ô bỏ qua vùng thay chữ | Dấu không xử lý riêng ô bỏ qua vùng thay chữ. Người dùng tự bật gạch chân để gõ đúng ở đó. Ghostty, Warp, CapCut và LibreOffice mang nhãn "Đề xuất". |
 | [D44](#d44-văn-xuôi-tiếng-việt) | Văn xuôi tiếng Việt | Tài liệu viết thành câu tiếng Việt tự nhiên, rõ ràng, đủ ý và giữ tối đa ý nghĩa gốc, không theo khuôn câu tiếng Anh; chữ trên trang web viết giọng trong sáng, trang nhã; văn bản trong `.claude/` viết bằng tiếng Anh. |
 | [D45](#d45-trang-web) | Trang web | Trang web là trang tĩnh dựng bằng TanStack Start bản React, nằm trong repo của Dấu ở `site/`, có tiếng Việt ở `/` và tiếng Anh ở `/en`, chỉ đếm lượt xem và sự kiện không cookie, không định danh. |
 
@@ -293,7 +293,7 @@ Engine do Dấu tự viết bằng Swift thuần (struct, hàm thuần, không F
   - Khi vị trí theo dõi đến từ một lần hỏi không kèm đọc (N3, ý "Ngoại lệ app giữ Return", và ý "Sau phím tắt" ở trên, kể cả ở app đưa Return) và chưa câu trả lời nào xác nhận nó, câu trả lời mà toàn bộ chữ app giữ là đúng từ đang gõ, hay là chữ cuối của từ, được tin như khi chưa theo dõi con trỏ. Ô loại này trả lời đúng lúc như vậy, còn app chậm đếm từ đầu văn bản cũng có thể trả lời y hệt. Cái giá là một ca hiếm ở app chậm hơn một phím khi D20 tắt: văn bản chỉ có "a", ⌘S rồi "bas " ra "á ba" (đo offline).
   - Ở loại ô này, Dấu tự tính chữ ô giữ sau mọi thao tác nó đã gửi theo luật ngăn từ của Monaco và thay k đơn vị cuối của chữ đó. Câu trả lời chỉ dùng để kiểm: trùng vị trí Dấu tính là app đúng giờ, khớp một trạng thái gần đây là app chậm, không khớp thì xử lý như lệch.
   - Khi câu trả lời cho thấy chữ ngoài từ trước con trỏ hoặc khi đổi client, Dấu về cách tính từ đầu văn bản.
-- **Ô bỏ qua vùng thay chữ** (như terminal): Dấu không xử lý riêng (D43 (Ô bỏ qua vùng thay chữ)).
+- **Ô bỏ qua vùng thay chữ** (như terminal hay ô chữ của CapCut): Dấu không xử lý riêng (D43 (Ô bỏ qua vùng thay chữ)).
 - **Từ đã hết hợp lệ:** khi từ trong bộ đệm đã hết hợp lệ (D30 (Kiểm tra chính tả), không tính D33 (Độ dài từ)) mà người dùng gõ phím dấu thanh hoặc phím biến đổi, Dấu đọc chữ trước con trỏ một lần cho từ đó. Nếu từ trước con trỏ không kết thúc bằng từ trong bộ đệm, Dấu dựng lại từ chữ thật rồi xử lý phím, với cùng điều kiện và cùng ngoại lệ về ranh giới từ không tới bộ gõ như ý "Dựng lại khi lệch". Chữ cái đứng ngay trước từ trong bộ đệm thuộc từ khác khi D20 đã cho phím bắt đầu từ mới sau chúng ("address␣⌫⌫⌫⌫⌫⌫⌫e⌫ddress␣" ra "address␣"). Khi phím trước cách chưa tới 50 ms, Dấu chỉ đọc nếu bộ đệm còn chữ có từ trước lần app trả lời trước. Mỗi từ không phải tiếng Việt được đọc tối đa một lần. Chữ đọc được ở đúng vị trí Dấu theo dõi mà chỉ thiếu các phép thay cùng độ dài vừa gửi (như "ww" vừa đổi "ư" thành "w"), hay thiếu các phép thay đó mà có chữ vừa chèn sau chúng ("sev" cho "sẻv" ở "serv", dạng của bộ đệm Chromium), là app trả lời chậm, nên Dấu không dựng lại từ. Ở phím ngay sau một ⌫ mà app còn trả câu trả lời lúc ⌫ tới thì cũng vậy (ý "⌫ trong từ"). App chậm quá số thao tác mà một người gõ kịp thì Dấu dựng lại từ, vì chữ đó giống hệt chữ của một từ bị chọn rồi gõ đè.
   - Hệ quả đã chấp nhận: nếu app tự đổi từ về đúng chữ trước phép thay đó mà bộ gõ không thấy, phím dấu tiếp theo vào như chữ cái ("ww", app về "ư", rồi "s" ra "ưs"), kể cả khi đã gõ thêm một chữ ("ar", app về "a", rồi "ea" ra "area").
 
@@ -310,7 +310,7 @@ Dấu không bật `.latencyCritical` hay `beginActivity` theo mặc định. D�
 ### D13. Gạch chân là đường lui cuối cùng
 
 - Thay tại chỗ là cách gõ của Dấu. Gõ sai ở một app là lỗi của Dấu và phải sửa, không giải quyết bằng gạch chân (marked text). Có hai ngoại lệ. Ở ô bỏ qua vùng thay chữ (terminal như Ghostty, xterm.js), gạch chân là cách gõ đúng và Dấu không xử lý riêng (D43). Google Docs là giới hạn đã biết, không xếp mức và không chặn phát hành, vì mọi đường sửa trong tầm bộ gõ đã thử mà không được (mục "Đã cân nhắc và loại bỏ").
-- Gạch chân chỉ là đường lui cho app mà thay tại chỗ chưa sửa được. Người dùng tự bật theo từng app (D5). **Mặc định mọi app không gạch chân.**
+- Gạch chân chỉ là đường lui cho app mà thay tại chỗ chưa sửa được. Người dùng tự bật theo từng app (D5). **Mặc định mọi app không gạch chân**, và Dấu không tự đổi sang gạch chân thay người dùng, kể cả ở ô mà nó nhận ra là không thay được chữ.
 - Từ đang gõ gửi tới app kèm thuộc tính gạch chân, như Telex của Apple. Thiếu nó thì app vẽ theo kiểu mặc định của mình: ô chữ của Apple, CapCut và LibreOffice tô nền lên từ đó.
 - Nhãn "Đề xuất" trong danh sách tương thích chỉ gắn cho app mà số đo cho thấy thay tại chỗ còn sai ở tốc độ gõ thật. Sửa được ở app nào thì bỏ nhãn của app đó. Dấu không gắn nhãn theo công nghệ giao diện khi chưa đo. Gửi cả chuỗi một lần (0 ms) không phải tốc độ gõ thật, nên không dùng làm tiêu chí.
 - Ở chế độ gạch chân, ký tự chốt chữ (dấu cách, dấu câu) gửi cùng chữ chốt trong một `insertText`, không đi thẳng, cùng lý do với N3.
@@ -321,7 +321,7 @@ Dấu không bật `.latencyCritical` hay `beginActivity` theo mặc định. D�
   - Mũi tên có hai dạng ký tự, `ESC O` và `ESC [`, và bộ gõ không biết chương trình đang xin dạng nào. ← và → đi dạng `ESC O`, vì mọi chương trình đã thử đều nhận đúng. ↑ và ↓ đi dạng `ESC [`, vì zsh mặc định của macOS gắn dạng kia với một lệnh khác phím thật. Hệ quả là ↑ và ↓ còn sai ở chương trình chỉ nhận dạng `ESC O`, như dấu nhắc Python 3.15 ([`TerminalAndUnderline.md`](internal/research/TerminalAndUnderline.md) mục 3).
   - Ở app không khai vai trò `Shell`, phím luôn trả cho app, vì `CR` trong một ô thường chỉ là xuống dòng: ô chat không gửi tin.
   - Hệ quả đã chấp nhận: ở Terminal, phím khác nhấn ngay sau từ đang gạch chân (⇧⇥, ⇧↩, ⌦, Home, End, phím chức năng) vẫn mất, và nhấn lần nữa thì chạy.
-- Ghostty, Warp, Terminal của macOS và Figma là các app có nhãn. Ở Terminal, thay tại chỗ sai sau ⌫ và sai khi Return chạy ngay một từ cần khôi phục: Terminal không đưa hai phím đó cho bộ gõ, nên "cd windows" rồi Return chạy "cd ưindows". Ở Figma, vùng thiết kế là ô gõ chính và thay tại chỗ ở đó sai, nên app mang nhãn dù ô nhập thường của nó gõ đúng.
+- Ghostty, Warp, Terminal của macOS, Figma, CapCut và LibreOffice là các app có nhãn. Ở Terminal, thay tại chỗ sai sau ⌫ và sai khi Return chạy ngay một từ cần khôi phục: Terminal không đưa hai phím đó cho bộ gõ, nên "cd windows" rồi Return chạy "cd ưindows". Ở Figma, vùng thiết kế là ô gõ chính và thay tại chỗ ở đó sai, nên app mang nhãn dù ô nhập thường của nó gõ đúng.
 - **Mức của lỗi gõ:** lỗi gõ xếp mức theo điều kiện đã đo mà nó xảy ra.
   - Mức 1 là sai ở nhịp người gõ (từ khoảng 50 ms giữa hai phím) khi máy và trang bình thường, hay sai ở bài tải của D42 (Ngưỡng hiệu năng). Lỗi mức 1 chặn phát hành.
   - Mức 2 là sai ở nhịp người gõ trong điều kiện xấu mà người dùng vẫn gặp: trang bận tới 300:1000 (`--busy`), máy tải nặng ngoài bài tải của D42 hay một chuỗi phím hiếm. Điều kiện nằm giữa mức 1 và mức 3 cũng là mức 2, như phím cách nhau trên 10 ms mà dưới 50 ms hay trang bận giữa 300:1000 và 600:1000. Lỗi mức 2 là việc mở của mốc đang làm.
@@ -329,7 +329,7 @@ Dấu không bật `.latencyCritical` hay `beginActivity` theo mặc định. D�
   - Một lỗi chỉ xếp mức 3 khi đã đo ranh giới (điều kiện nhẹ hơn mà Dấu đúng) và đã rõ cơ chế; lỗi chưa rõ cơ chế ở mức 2. Lỗi mức 3 gặp ở điều kiện nhẹ hơn hay có người dùng báo thì lên mức. Lỗi mức 3 vẫn là lỗi của Dấu, không phải hệ quả đã chấp nhận.
   - Ở app mang nhãn "Đề xuất", lỗi của thay tại chỗ không xếp mức và không chặn phát hành khi gạch chân đã đo đúng ở nhịp người gõ trên chính ca đó. Lỗi đó vẫn là của Dấu: sửa được thì sửa và bỏ nhãn. Ca mà gạch chân chưa đo thì xếp mức như thường. Lỗi của chế độ gạch chân cũng xếp mức như mọi lỗi, trừ việc không có D20 (Thêm dấu cho từ đã gõ), là hệ quả đã chấp nhận ở D43.
 
-**Vì sao:** bộ gõ mặc định của macOS tự chuyển sang gạch chân ở một số app. Dấu muốn làm tốt hơn cách đó và để người dùng tự chọn. Ở Ghostty, Warp, Terminal của macOS và vùng thiết kế của Figma, số đo cho thấy thay tại chỗ còn sai mà gạch chân thì ra đúng chữ; kết quả đo ở app này không suy ra cho app kia. Không bộ gõ nào đúng ở mọi điều kiện, nên công sức đặt vào chỗ người dùng gặp; phép thử cực đoan dùng để tìm cơ chế.
+**Vì sao:** bộ gõ mặc định của macOS tự chuyển sang gạch chân ở một số app. Dấu muốn làm tốt hơn cách đó và để người dùng tự chọn. Ở Ghostty, Warp, Terminal của macOS, CapCut, LibreOffice và vùng thiết kế của Figma, số đo cho thấy thay tại chỗ còn sai mà gạch chân thì ra đúng chữ; kết quả đo ở app này không suy ra cho app kia. Không bộ gõ nào đúng ở mọi điều kiện, nên công sức đặt vào chỗ người dùng gặp; phép thử cực đoan dùng để tìm cơ chế.
 
 **Xem thêm:** [`Compatibility.md`](internal/Compatibility.md) mục 6.2; số đo của Terminal, Ghostty, Warp và Figma ở mục 5.5, 5.6, 5.14 và 5.15 cùng file.
 
@@ -698,16 +698,16 @@ Trước mỗi bản phát hành, chạy `scripts/selftest/load/heavy.sh` với 
 
 ### D43. Ô bỏ qua vùng thay chữ
 
-Có ô nhận chữ của `insertText(_:replacementRange:)` nhưng bỏ qua vùng thay, nên chữ mới thêm vào sau thay vì thay chữ cũ. Các ô đã đo là Ghostty, terminal dựng bằng xterm.js (terminal tích hợp của VS Code và của Grok Build) và terminal Reworked của WebStorm. Terminal trong app Claude cùng cơ chế nhưng chưa đo. Ô lệnh của Warp báo con trỏ ở `{0,0}`, nên Dấu không thay mà để phím đi nguyên; Warp có bỏ qua vùng thay hay không thì chưa đo. **Dấu không xử lý riêng các ô này** mà thay tại chỗ như mọi ô, nên chữ ở đó ra sai. Cách gõ đúng là gạch chân, do người dùng tự bật theo app (D13).
+Có ô nhận chữ của `insertText(_:replacementRange:)` nhưng bỏ qua vùng thay, nên chữ mới thêm vào sau thay vì thay chữ cũ. Các ô đã đo là Ghostty, terminal dựng bằng xterm.js (terminal tích hợp của VS Code và của Grok Build), terminal Reworked của WebStorm, ô chữ của CapCut và LibreOffice. Terminal trong app Claude cùng cơ chế nhưng chưa đo. Ô lệnh của Warp báo con trỏ ở `{0,0}`, nên Dấu không thay mà để phím đi nguyên; Warp có bỏ qua vùng thay hay không thì chưa đo. **Dấu không xử lý riêng các ô này** mà thay tại chỗ như mọi ô, nên chữ ở đó ra sai. Cách gõ đúng là gạch chân, do người dùng tự bật theo app (D13).
 
-- **Ghostty và Warp mang nhãn "Đề xuất"** (D13). Ghostty cả app là terminal, nên bật gạch chân không hại ô nào khác. Ở Warp, ô lệnh là ô gõ chính và thay tại chỗ ở đó không đổi được chữ; các ô khác của Warp chưa đo.
+- **Ghostty, Warp, CapCut và LibreOffice mang nhãn "Đề xuất"** (D13). Ghostty cả app là terminal, nên bật gạch chân không hại ô nào khác. Ở Warp, ô lệnh là ô gõ chính và thay tại chỗ ở đó không đổi được chữ; các ô khác của Warp chưa đo. Ở CapCut và LibreOffice, ô chữ là ô gõ chính.
 - **App mà terminal chỉ là một ô** (VS Code, Grok Build, app Claude, WebStorm) không được gắn nhãn vì terminal, vì bật gạch chân cho cả app thì mọi ô mất D20 chỉ để chữa một ô.
 
 **Hệ quả đã chấp nhận:** không bật gạch chân thì chữ trong các ô này sai từ đầu tới cuối. Ở Ghostty và Warp có gạch chân, Return nhấn ngay sau từ đang gạch chân bị nuốt; đây là lỗi của hai app đó và Telex của Apple cũng bị. Gạch chân không có D20 (D13).
 
-**Vì sao:** gạch chân đo ra đúng ở cả hai loại ô, còn cách sửa tại chỗ đã thử tốn khoảng 2 600 dòng mã và test mà vẫn không đạt. Mỗi nhánh riêng trong đường xử lý phím là thêm một chỗ có thể sinh lỗi.
+**Vì sao:** gạch chân đo ra đúng ở mọi ô đã đo, còn cách sửa tại chỗ đã thử cho terminal tốn khoảng 2 600 dòng mã và test mà vẫn không đạt. Mỗi nhánh riêng trong đường xử lý phím là thêm một chỗ có thể sinh lỗi.
 
-**Xem thêm:** cơ chế ở [`GhosttyInput.md`](internal/research/GhosttyInput.md) cho Ghostty và [`TerminalAndUnderline.md`](internal/research/TerminalAndUnderline.md) cho xterm.js; số đo ở [`Compatibility.md`](internal/Compatibility.md) mục 5.6, 5.9, 5.14, 6.8; cách sửa tại chỗ đã thử là phần mã mà commit `5eb1edb` gỡ.
+**Xem thêm:** cơ chế theo từng bộ giao diện ở [`InPlaceSupport.md`](internal/research/InPlaceSupport.md), ở [`GhosttyInput.md`](internal/research/GhosttyInput.md) cho Ghostty và [`TerminalAndUnderline.md`](internal/research/TerminalAndUnderline.md) cho xterm.js; số đo ở [`Compatibility.md`](internal/Compatibility.md) mục 5.6, 5.9, 5.14, 6.8; cách sửa tại chỗ đã thử là phần mã mà commit `5eb1edb` gỡ.
 
 ### D44. Văn xuôi tiếng Việt
 
@@ -779,6 +779,7 @@ Các cách làm dưới đây đã bị loại.
 - Nâng giới hạn lịch sử thao tác của D11, hay giữ vị trí tự theo dõi với mọi câu trả lời lùi không chứng minh được trong loạt phím dồn.
 - Sau phím tắt ở Chrome (D11, ý "Sau phím tắt" và "Bản sao phím bổ trợ"): không neo vị trí, chờ app áp phím tắt rồi mới xử lý phím, hay tin câu trả lời của app khi phép chứng minh không qua. Không neo thì câu trả lời chậm thay nhầm chỗ; chờ trong lúc xử lý phím không được vì Chrome chỉ áp phím tắt sau khi bộ gõ trả phím (Dấu giữ chữ mà vẫn trả phím ngay); tin câu trả lời thì thay nhầm chỗ khi vị trí neo là vị trí trước phím tắt.
 - Chỉ coi chữ dạng phần đầu là bằng chứng app chậm sau khi client đã đưa ⌫ hay phím di chuyển trong lần kích hoạt, để chữ đã xoá không hiện lại trong Terminal của macOS. Luật này làm Firefox gõ sai khi trang bận, ngay từ đầu lần kích hoạt ([`UnseenEdits.md`](internal/research/UnseenEdits.md) mục 3.3).
+- Dấu tự gõ bằng chữ đánh dấu ở từng từ của ô không thay được chữ, như ô của CapCut và LibreOffice (D43). Cách này nhận ra ô mà không theo tên app và gõ đúng ngay từ từ đầu, nhưng gạch chân là lựa chọn của người dùng (D13): Dấu chỉ đề xuất bằng nhãn.
 - Các cách cho Google Docs gõ được. Google Docs vẫn sai khi thay tại chỗ và là giới hạn đã biết ([`Compatibility.md`](internal/Compatibility.md) mục 5.10; nguyên nhân ở [`WebEditorInput.md`](internal/research/WebEditorInput.md)). Các cách đã loại:
   - Danh sách trang theo URL cần quyền Trợ năng (N4).
   - Input mode "Tiếng Việt (gạch chân)" thứ hai trái D2, vốn chỉ cho một input mode.
