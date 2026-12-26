@@ -17,7 +17,8 @@
 # drain_batch (records per drain), drain_us (time of a drain's take, format and os_log),
 # drain_contended_delta_sum (waits of the key path for the ring's lock) and
 # handle_tail_count.
-# D20 reads are also counted as typed_read_<mark|letter>_seeded<0|1>, and diff_<0|1> counts the
+# D20 reads are also counted as typed_read_<mark|letter>_seeded<0|1> (with locked, the check of
+# D11 that reads nothing for D20), and diff_<0|1> counts the
 # keys of a seeded word whose result differs from an engine that never read the text.
 # N3 "Ngoại lệ sau ⌫ chưa áp": a key that waited for the ⌫ before it carries bksp=applied|timeout,
 # bksp_asks and bksp_wait_ns (included in handle_ns). Rows: bksp_<applied|timeout> (counts),

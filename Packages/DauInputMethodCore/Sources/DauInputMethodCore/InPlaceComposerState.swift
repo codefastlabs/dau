@@ -42,6 +42,10 @@ extension InPlaceComposer {
         var held = HeldCheck()
         /// What this ⌫ in the word deletes (`askBeforeBackspace`).
         var backspaceTarget: BackspaceTarget?
+        #if DEBUG
+            /// What `checkLockedWord` found where the text is not the engine's word.
+            var lockedWordCheck: (TypedWordRead, TypedWordReadProof)?
+        #endif
 
         // MARK: What the key did
 

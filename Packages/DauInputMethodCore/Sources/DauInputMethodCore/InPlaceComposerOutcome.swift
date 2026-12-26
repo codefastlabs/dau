@@ -139,8 +139,9 @@ extension InPlaceComposer {
     #if DEBUG
         /// What a D20 read did (Debug perf log only).
         public struct TypedWordRead: Equatable {
-            /// What triggered the read (D20, "Chữ cái gõ sát chữ có sẵn" for a letter).
-            public enum Trigger: String { case mark, letter }
+            /// What triggered the read (D20, "Chữ cái gõ sát chữ có sẵn" for a letter); `locked`
+            /// is the check of a word past valid (D11), which reads nothing for D20.
+            public enum Trigger: String { case mark, letter, locked }
             public internal(set) var trigger: Trigger
             /// The engine was seeded with the word read and kept it.
             public internal(set) var seeded: Bool

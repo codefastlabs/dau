@@ -137,6 +137,9 @@ extension InPlaceComposer {
             } else {
                 self.shadow = nil
             }
+            if outcome.typedWordRead == nil, let checked = thisKey.lockedWordCheck {
+                (outcome.typedWordRead, outcome.typedWordReadProof) = checked
+            }
             outcome.backspaceWait = thisKey.wait
             outcome.backspaceTarget = thisKey.backspaceTarget
             outcome.held = heldAfterKey

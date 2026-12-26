@@ -81,9 +81,9 @@ extension CursorTracker {
         var proof = LateProof()
         let selection = ClientRange.sanitized(selection)  // D18: an unusable answer proves nothing
         let end = selection.location
-        let keptCaret = followed.editsKeepingCaret
+        let mayLackAtCaret = followed.editsAnAnswerAtCaretMayLack
         guard let caret = followed.caret, selection.length == 0, end != NSNotFound,
-            end != caret || cacheForm || keptCaret > 0
+            end != caret || cacheForm || mayLackAtCaret > 0
         else {
             proof.rejected = .answer
             return proof
@@ -94,9 +94,9 @@ extension CursorTracker {
         let limitCache = cacheForm ? min(lateness.cacheReplayLimit, edits.count) : limitBefore
         (proof.limit, proof.cacheLimit) = (limitBefore, limitCache)
         let limit = max(limitBefore, limitCache)
-        // Outside a D20 read, an answer at the followed caret may lack only edits that left
-        // the caret there (`editsKeepingCaret`): any other answer there is the app's own text.
-        let onlyEditsKeepingCaret = end == caret && !cacheForm
+        // Outside a D20 read, an answer at the followed caret lacks only edits that caret cannot
+        // show (`editsAnAnswerAtCaretMayLack`): any other text there is the app's own.
+        let onlyEditsCaretHides = end == caret && !cacheForm
         func turnDown(_ m: Int, _ form: LateProof.Form, _ why: LateProof.Rejection) {
             guard proof.rejected == nil else { return }
             (proof.edits, proof.form, proof.rejected) = (m, form, why)
@@ -127,7 +127,7 @@ extension CursorTracker {
         var provedPastLimit: (m: Int, form: LateProof.Form)?
         for m in stride(from: 1, through: scanned, by: 1) {
             if provedPastLimit != nil, m > limit { break }
-            if onlyEditsKeepingCaret, m > keptCaret { break }
+            if onlyEditsCaretHides, m > mayLackAtCaret { break }
             let first = edits[edits.count - m]
             if latestAtCaret == nil, first.atCaret, !first.inserted.isEmpty {
                 latestAtCaret = first.inserted
@@ -138,7 +138,8 @@ extension CursorTracker {
             if first.cursor == end, end != caret || !cacheForm { forms.append((.before, snapshot)) }
             // Form (b): that text plus the latest of them inserted at the caret, which
             // Chromium writes into its cache at once.
-            if let units = latestAtCaret, first.cursor + units.count == end,
+            // Lacking that insertion alone is the text as it is now, no late answer.
+            if let units = latestAtCaret, m > 1 || cacheForm, first.cursor + units.count == end,
                 snapshot.count >= units.count,
                 snapshot.suffix(units.count).elementsEqual(units)
             {

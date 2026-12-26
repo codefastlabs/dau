@@ -331,6 +331,10 @@ extension InPlaceComposer {
         }
         // The app may answer from before the last keys of this word.
         let shown = engine.shown
+        #if DEBUG
+            thisKey.lockedWordCheck = lockedWordCheck(
+                read.map { Array($0.utf16) } ?? [], at: selection, word: shown)
+        #endif
         if let read,
             tracker.rebuild(
                 Array(read.utf16), at: selection, accept: { Self.word(in: $0) == shown }) != nil
@@ -374,4 +378,34 @@ extension InPlaceComposer {
         if outcome.kind == .pass { outcome.kind = .resyncPass }
         return outcome
     }
+
+    #if DEBUG
+        /// The numbers of that check for the perf log, with how far behind an answer it did not take
+        /// for late would be (`CursorTracker.LateProof.fitsPastLimits`).
+        private func lockedWordCheck(
+            _ read: [UInt16], at selection: NSRange, word: [Unicode.Scalar]
+        ) -> (TypedWordRead, TypedWordReadProof) {
+            let isWord = { Self.word(in: $0) == word }
+            var proof = tracker.prove(read, at: selection, accept: isWord)
+            if proof.text == nil {
+                let further = tracker.prove(read, at: selection, cacheForm: true, accept: isWord)
+                if further.text != nil || further.fitsPastLimits {
+                    (proof.edits, proof.form, proof.rejected) = (
+                        further.edits, further.form, .limit
+                    )
+                }
+            }
+            let typed = tracker.followed.typedBeforeCaret
+            var check = TypedWordReadProof(
+                selection: selection, followedCaret: tracker.followed.caret,
+                editsSinceOnTimeAnswer: tracker.lateness.editsSinceOnTimeAnswer,
+                editsInBurst: tracker.lateness.editsInBurst,
+                keyInBurst: tracker.lateness.keyInBurst)
+            check.proof = proof
+            check.readUnits = read.count
+            check.unitsAsTyped =
+                zip(read.reversed(), typed.reversed()).prefix { $0 == $1 }.count
+            return (TypedWordRead(trigger: .locked, seeded: false), check)
+        }
+    #endif
 }

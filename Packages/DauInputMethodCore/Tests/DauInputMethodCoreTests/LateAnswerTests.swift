@@ -92,6 +92,47 @@ struct LateAnswerTests {
         #expect(s.overCalls == 0)
     }
 
+    /// The same check once a letter follows the mark: on a busy page Chromium's cache writes it at
+    /// the caret the page reported, over a text that lacks the mark, which is the followed caret
+    /// again ("sẻver", Compatibility.md 5.2).
+    @Test(
+        "server, order: the check of a locked word answered without its mark and with its last letter is late, not a resync",
+        arguments: [("serv", "sev", "er", "server"), ("ord", "od", "er", "order")])
+    func lockedWordAnsweredWithoutTheMark(
+        _ typed: String, _ answered: String, _ rest: String, _ word: String
+    ) {
+        var s = LateSession()
+        s.type("Hello " + typed)
+        s.type(String(rest.prefix(1)), answeredFrom: "Hello " + answered)
+        #expect(s.last.typedWordRead?.trigger == .locked)
+        #expect(s.last.kind != .resync && s.last.kind != .resyncPass)
+        s.type(rest.dropFirst() + " ")
+        #expect(s.appText == "Hello \(word) ")
+        #expect(s.overCalls == 0)
+    }
+
+    /// A word selected and typed over, or a caret put before it, with clicks the input method does
+    /// not see (JetBrainsInput.md 1.5): the text before the caret is one the composer once had there,
+    /// plus the letter typed, which no app this late at a person's pace would show.
+    @Test(
+        "a word typed over a locked word, unseen, is re-read",
+        arguments: [
+            ("has", "", "has", "há"), ("los", "", "la", "la"), ("need", "", "need", "nêd"),
+            ("tooi ddi github", "tôi đi ", "mooi ", "tôi đi môi "),
+            ("tooi mua with", "tôi mua ", "tooi ddi ", "tôi mua tôi đi "),
+            ("tooi ddi with", "tôi đi ", "laf ", "tôi đi là "),
+        ])
+    func lockedWordTypedOverUnseen(
+        _ before: String, _ left: String, _ keys: String, _ shown: String
+    ) {
+        var s = LateSession()
+        s.type(before)
+        s.appEdit(left)
+        s.type(keys)
+        #expect(s.appText == shown)
+        #expect(s.overCalls == 0)
+    }
+
     /// The app really changed the locked word, to a text no edit of this composer left at
     /// the caret: the check re-reads it (D11 "Từ đã hết hợp lệ").
     @Test("wwork: a locked word the app changed to other letters at the followed caret is re-read")
