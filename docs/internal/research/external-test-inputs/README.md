@@ -388,3 +388,20 @@ Mục này giữ số đo của D31, hai ý về chữ viết tắt. Số trang 
 - **Chữ số không làm mất đ.** Ít nhất 371 trang viết chữ viết tắt có đ liền chữ số (GĐ1, QĐ12, ĐT751), còn 234 trang có tên bộ nhớ DDR kèm số. "VNĐ" có ở 314 trang và chữ đ ngay sau chữ số có ở ít nhất 61 trang.
 - **Một chữ đ đứng trước chữ số về phím đã gõ**, vì cặp chữ D liền chữ số ("DD1") có ở ít nhất 195 trang, còn "Đ1" ở ít nhất 17 trang. Ở VNI, 9 cũng là chữ số nên luật này giữ khối thi "D90".
 - **Thứ tự của phím d gõ thêm** (dd, dđ, đđ, đd) theo số trang: "dđ" có ở ít nhất 119 trang (BGDĐT, VNQDĐ, ĐTDĐ), "đđ" ở ít nhất 51 trang (GĐĐH, QLĐĐ) và "đd" ở ít nhất 45 trang (VPĐD).
+
+### 7.4 Chữ gõ liền với chữ số (26/12/2026)
+
+Mục này cho biết người Việt có hay viết liền chữ có dấu với chữ số không, vì ở Dấu cả từ khi đó ra nguyên phím ("18nawm"; D30, D4). Báo điện tử và văn bản pháp luật cho biết cách viết chuẩn, còn bình luận cho biết cách gõ hằng ngày.
+
+**Kiểu viết này hiếm ở mọi nguồn.** Bảng không tính giá tiền như "5000đ" và chữ viết tắt như "GĐ3", vì D31 đã giữ đ ở đó.
+
+| Nguồn | Số từ | Chữ số rồi chữ có dấu | Chữ có dấu rồi chữ số |
+|---|---|---|---|
+| Báo điện tử, 3.600 bài | 1.833.047 | 11 lượt: "21giờ", "700đồng", "21năm"; bốn lượt là thiếu dấu cách ("2014và") | 9 lượt: "quận12", "gồm14" |
+| Văn bản pháp luật, 420 văn bản | 855.587 | 32 lượt: "000đồng" 10 lượt, còn lại phần lớn là mất dấu cách khi chuyển định dạng ("949đến") | 42 lượt: "thửa153", "khoảng2" |
+| Bình luận trên mạng, 9.400 bình luận | 200.892 | 6 lượt: "400tỷ", "8củ", "18năm"; thêm "5tunr" và "7coos" là chữ có dấu ra nguyên phím | 1 lượt gõ nhầm |
+
+- **Nguồn** là các bộ dữ liệu công khai trên Hugging Face, lấy ngẫu nhiên. Báo gồm 2.400 bài mà Báo Mới gom từ các báo (`bkai-foundation-models/BKAINewsCorpus`) và 1.200 bài của `ithieund/VietNews-Abs-Sum`. Văn bản pháp luật lấy từ `th1nhng0/vietnamese-legal-documents`. Bình luận gồm 5.600 của Voz (`tarudesu/VOZ-HSD`), 2.000 của Facebook và YouTube (`visolex/ViHSD`), 1.000 của `visolex/ViLexNorm` và 800 câu góp ý của sinh viên (`ura-hcmut/UIT-VSFC`). Địa chỉ web và tên người dùng đã bỏ trước khi đếm.
+- **Chữ không dấu viết liền chữ số thì nhiều** và đang ra đúng: 1.045 lượt ở bình luận ("10h", "500k", "10tr", "1st", "ip11", "2k1", "5w30").
+- **Cách sửa đã thử:** ở Telex, không tính chữ số đứng trước vào chính tả của từ. Gõ lại cả 1.067 lượt chữ dính số của bình luận thì tám lượt nêu trên ra đúng. Không lượt nào hỏng khi w đứng một mình sau chữ số vẫn là chữ w; nếu không thì chín lượt đơn vị oát hỏng ("400kw").
+- **Không tính cả chữ số đứng sau** thì không sửa được lượt nào của bình luận mà hỏng ba lượt ("lee7" ra "lê7").
