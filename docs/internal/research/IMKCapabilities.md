@@ -135,7 +135,7 @@ Vậy IMK tạo được chuỗi chữ đánh dấu không mang gạch chân. C�
 | Không có thuộc tính gạch chân, không màu nền, không màu chữ (ví dụ chỉ có đoạn soạn, như kiểu 9 ở 3.1) | WebKit không gạch chân nhưng **tô nền vàng nhạt** mặc định cho cả vùng soạn (`TextBoxPainter::paintBackgroundFill`, `CompositionHighlight::defaultCompositionFillColor`) | Blink thêm gạch chân mảnh và màu nền mặc định (`InputMethodController`, nhánh không có đoạn nào) |
 | Chỉ có màu chữ (ví dụ màu chữ thường của hệ thống) | WebKit đi đường "tô sáng". Đường này không gạch chân, không tô nền và vẽ chữ bằng màu đã cho (`shouldUseHighlightsForMarkedText`, `compositionHighlights`) | Màu chữ không nằm trong `validAttributesForMarkedText`. Chuỗi không có đoạn gạch chân nên Chromium vẽ như dòng trên |
 
-- Ở AppKit (`NSTextView`), header chỉ nói chuỗi trơn dùng `markedTextAttributes`, mà mặc định của nó là một màu nền, không có gạch chân (đọc trên macOS 27.3). Chuỗi có thuộc tính có lẽ vẽ theo thuộc tính đó, nên không gạch chân. Ý này là [Suy luận], chưa đo.
+- Ở AppKit (`NSTextView`), header chỉ nói chuỗi trơn dùng `markedTextAttributes`, mà mặc định của nó là một màu nền, không có gạch chân (đọc trên macOS 27.3). Chuỗi mang thuộc tính gạch chân thì vẽ theo thuộc tính đó, không tô nền (đo ở TextEdit 1.21 ngày 26/12/2026). Chuỗi có thuộc tính mà không có gạch chân có lẽ không được gạch chân; ý này là [Suy luận], chưa đo.
 - Trang tự vẽ (Google Docs) vẽ theo cách của nó. Bản thử ngày 26/11/2026 cho thấy Google Docs gạch chân chữ đang soạn với cả năm bộ thuộc tính đã thử, trên cả Chrome và Safari ([`docs/internal/research/WebEditorInput.md`](WebEditorInput.md) mục 10.7).
 
 ### 3.3 Kết luận

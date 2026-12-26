@@ -32,7 +32,8 @@ Bảng dưới là chữ Dấu gõ ra từ "Aos daif" ở 12 loại ô giả: ba
 | CapCut, chữ đang hiện, thay tại chỗ, `Aos daif␣` | "Aos daif": phím đi nguyên. Ô báo `{0, 2}` ở phím "s" và `{0, 7}` ở phím "f". |
 | CapCut, chữ đang hiện, `xinchao`, ← bốn lần, `aos␣` | "xinaos chao": không mất chữ nào. Con trỏ ở 3 thì ô báo `{0, 3}`. |
 | LibreOffice, thay tại chỗ, `Aos daif tieengs␣` | "AoÁo daif tieengs". Ô báo `{0, 0}` ở mọi lần hỏi. |
-| Gạch chân, ở cả ba trường hợp trên | Chữ đúng, kể cả Return và mũi tên ngay sau từ, và một từ gõ sát trước từ có sẵn. Cả hai app tô nền xanh nhạt lên từ đang gõ; ở CapCut chữ gần như không đọc được. |
+| Gạch chân, ở cả ba trường hợp trên | Chữ đúng, kể cả Return và mũi tên ngay sau từ, và một từ gõ sát trước từ có sẵn. Từ đang gõ chỉ có gạch chân (bản Release của `b3c0e5c6`). |
+| Gạch chân, gửi bằng chuỗi trơn | Chữ đúng, nhưng cả hai app tô nền xanh nhạt lên từ đang gõ; ở CapCut chữ gần như không đọc được. |
 | Telex của Apple | Từ đang gõ là chữ đánh dấu, chỉ có gạch chân. |
 | CapCut, bản thử: vùng thay cộng thêm độ dài vùng chọn mà ô báo | "AoÁo daiài tieêngs": ô bỏ cả độ dài thay. |
 | CapCut, bản thử: chữ đánh dấu gửi bằng `NSAttributedString` | Ô chỉ gạch chân, không tô nền, kể cả khi chuỗi không mang thuộc tính nào. |
