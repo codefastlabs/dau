@@ -317,7 +317,7 @@ Phương án d là luật D26 và phương án e là luật D32. Tài liệu đ�
 
 - d: ngõ cụt mỗi 1000 từ trong mô phỏng giảm ở mọi hồ sơ so với a (bảng thứ hai của mục 4.2). Độ lớn đó dựa vào tỉ lệ lỡ gõ đúp phím dấu, là số giả định không có nguồn (5–10% số lỗi, `SimProfile`). Theo số đo của Dhakal và cộng sự, tỉ lệ thừa chữ, tính mọi chữ thừa, là 0,80% số ký tự ở người chậm và 0,50% ở người nhanh (mục 1). So với số đó, tỉ lệ thật có lẽ chỉ bằng nửa giả định hoặc ít hơn. Nếu lấy nửa giả định thì ngõ cụt ở cấu hình gốc là 3,63 thay vì 4,21 (Telex) và K4 là 47% thay vì 60% (mục 4.3). Phương án chỉ đổi engine, không thêm lời gọi vào app và giữ ví dụ "tesst⌫s → tess" của D26.
 - b sửa thêm phần K1 (dòng b ở bảng đầu của mục 4.2) mà không thêm lời gọi và không làm hỏng từ Việt nào. Đánh đổi đã đo là 11/103 từ Anh vừa khôi phục cộng "s". b cần đổi D20 và D4, giống như "Từ hệ thống vừa sửa" đã nhớ đúng một từ.
-- e: từ gõ nhầm một phím rồi ⌫ ra như khi không gõ nhầm, ở cả từ tiếng Anh lẫn từ Việt (bảng thứ hai của mục 4.2). Phương án đổi engine, và bộ gõ phải chắc ⌫ đã xoá chữ của từ rồi mới dùng các phím còn lại (D11, ý "⌫ chưa được xác nhận").
+- e: từ gõ nhầm một phím rồi ⌫ ra như khi không gõ nhầm, ở cả từ tiếng Anh lẫn từ Việt (bảng thứ hai của mục 4.2). Phương án đổi engine, và bộ gõ phải biết ⌫ xoá chữ của từ hay thứ app tự thêm (D11, ý "⌫ trong từ").
 - Tài liệu không đề xuất b′, vì b′ làm hỏng hai ca ma trận và thêm lời gọi.
 
 Tự phản biện:

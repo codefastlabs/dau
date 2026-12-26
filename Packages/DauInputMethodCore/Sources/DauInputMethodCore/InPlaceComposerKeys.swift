@@ -138,6 +138,7 @@ extension InPlaceComposer {
                 self.shadow = nil
             }
             outcome.backspaceWait = thisKey.wait
+            outcome.backspaceTarget = thisKey.backspaceTarget
             outcome.held = heldAfterKey
             outcome.answeredMidReplacement = thisKey.answeredMidReplacement
             outcome.fieldProbe = thisKey.probe
@@ -146,6 +147,7 @@ extension InPlaceComposer {
         #else
             var outcome = handleTracked(route, time: time, engine: &engine, client: client)
             outcome.backspaceWait = thisKey.wait
+            outcome.backspaceTarget = thisKey.backspaceTarget
             outcome.held = heldAfterKey
             outcome.answeredMidReplacement = thisKey.answeredMidReplacement
             outcome.fieldProbe = thisKey.probe
@@ -209,6 +211,7 @@ extension InPlaceComposer {
         }
         tracker.lateness.keyInBurst = !settled
         if !settled { wordState.anchorsAfterBackspace = false }
+        if let sinceLast, sinceLast >= Self.backspaceWaitWindow { noteAppCaughtUp() }
         armBackspaceWait(sinceLast: sinceLast)
 
         switch route {
@@ -228,7 +231,22 @@ extension InPlaceComposer {
                 thisKey.previous.moveNotApplied, then: route, caret: caret)
             return ended ?? Outcome(kind: .reset)
         case .backspace:
-            let ended = endWordBeforeBackspace(engine: &engine, client: client)
+            var ended: Outcome?
+            if engine.isComposing {
+                let (target, answer) = askBeforeBackspace(in: engine, client: client)
+                thisKey.backspaceTarget = target
+                switch target {
+                case .letter: break
+                case .suggestion:
+                    // The word stays, and so does what the key before this one left.
+                    lastKey = thisKey.previous
+                    return Outcome()
+                case .unknown:
+                    ended = endWordBeforeBackspace(
+                        answered: answer, engine: &engine, client: client)
+                }
+                lastKey.backspaceAnswer = answer
+            }
             if !engine.isComposing, var remembered = thisKey.previous.restoredDouble {
                 remembered.backspace()
                 if !remembered.shown.isEmpty, remembered.composition.isComposing {
@@ -282,20 +300,21 @@ extension InPlaceComposer {
     /// letter ⌫ deletes, so the word without that letter counts too ("law", Return, "n": "lăn"
     /// stays).
     private mutating func endWordBeforeBackspace(
-        engine: inout VietEngine, client: some InPlaceClient
+        answered: NSRange, engine: inout VietEngine, client: some InPlaceClient
     ) -> Outcome? {
         guard wordEndDelivery != .given else { return nil }
         let ended = endWordBeforeUnseenEnd(
-            engine: engine, endingBefore: wordState.keysAtCaret.last?.engineBefore, client: client)
+            engine: engine, endingBefore: wordState.keysAtCaret.last?.engineBefore,
+            answered: (answered, thisKey.read), client: client)
         guard let after = thisKey.wordAfterUnseenEnd else { return nil }
         thisKey.keysAtCaret = []
         continueAfterUnseenEnd(after, engine: &engine)
         return ended
     }
 
-    /// ⌫ is never consumed, and but for `endWordBeforeBackspace` makes no client call (D32, N3):
-    /// the app's own Delete removes the last character shown, marks included, and the engine
-    /// drops the same letter.
+    /// ⌫ is never consumed, and but for `askBeforeBackspace` and `endWordBeforeBackspace` makes no
+    /// client call (D32, N3): the app's own Delete removes the last character shown, marks
+    /// included, and the engine drops the same letter.
     private mutating func handleBackspace(engine: inout VietEngine) -> Outcome {
         let wasComposing = engine.isComposing
         let recordedBefore = tracker.followed.editsRecorded
@@ -312,7 +331,7 @@ extension InPlaceComposer {
         } else {
             tracker.backspaceOutsideWord()
         }
-        wordState.backspaceUnconfirmed = engine.isComposing
+        wordState.backspace = engine.isComposing ? thisKey.backspaceTarget : nil
         if !engine.isComposing {
             tracker.endWord()
             wordState.before = .unknown
@@ -606,7 +625,7 @@ extension InPlaceComposer {
         if failed { tracker.invalidate() } else { tracker.endWord() }
         wordState.before = failed ? .unknown : .noWord
         wordState.checkedLockedWord = false
-        wordState.backspaceUnconfirmed = false
+        wordState.backspace = nil
         if !failed, tracked, wordState.undidMarkLetters == nil, let wordBefore,
             let word = Self.producedWord(
                 wordBefore, ending: scalar, action: action, engineBefore: engineBefore)

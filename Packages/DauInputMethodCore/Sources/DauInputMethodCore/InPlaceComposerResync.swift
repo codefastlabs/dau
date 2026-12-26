@@ -159,9 +159,10 @@ extension InPlaceComposer {
     /// Asks only when the word would change at its end: one `selectedRange`, then at most one
     /// read and one `insertText` (N3). `thisKey.wordAfterUnseenEnd` is the word after it, set also when
     /// the end changed no text. nil: nothing sent. `endingBefore`: an earlier state of the word
-    /// that may have ended there.
+    /// that may have ended there. `answered`: what the key has asked the app for already.
     mutating func endWordBeforeUnseenEnd(
-        engine: VietEngine, endingBefore: VietEngine? = nil, client: some InPlaceClient
+        engine: VietEngine, endingBefore: VietEngine? = nil,
+        answered: (selection: NSRange, read: Read?)? = nil, client: some InPlaceClient
     ) -> Outcome? {
         guard !wordState.lookedAtCommandDown,
             wordChangesAtEnd(engine) || endingBefore.map(wordChangesAtEnd) == true,
@@ -171,12 +172,12 @@ extension InPlaceComposer {
             let followed = tracker.followed.caret
         else { return nil }
         let typed = wordState.typedSinceAnswer.units  // the ask clears it
-        let selection = currentAnswer(of: client)
+        let selection = answered?.selection ?? currentAnswer(of: client)
         guard selection.length == 0, selection.location != NSNotFound,
             selection.location > followed,
-            let read = readForWordEnd(before: selection.location, client: client).map({
-                Array($0.utf16)
-            }),
+            let text = answered?.read.map(\.text)
+                ?? readForWordEnd(before: selection.location, client: client),
+            case let read = Array(text.utf16),
             !isProvedLate(read, at: selection, word: engine),
             let unseenEnd = UnseenWordEnd.find(
                 read: read, caret: selection.location, followed: followed,
@@ -287,7 +288,7 @@ extension InPlaceComposer {
     mutating func continueAfterUnseenEnd(_ unseenEnd: UnseenWordEnd, engine: inout VietEngine) {
         engine = unseenEnd.engine
         wordState.checkedLockedWord = false
-        wordState.backspaceUnconfirmed = false
+        wordState.backspace = nil
         wordState.passThroughWord = unseenEnd.passedThrough
         lastKey.restoredDouble = nil
         lastKey.restoredWord = nil
@@ -333,6 +334,7 @@ extension InPlaceComposer {
         if let read,
             tracker.rebuild(
                 Array(read.utf16), at: selection, accept: { Self.word(in: $0) == shown }) != nil
+                || answersAsAtLastBackspace(selection, word: engine, client: client)
         {
             return nil
         }

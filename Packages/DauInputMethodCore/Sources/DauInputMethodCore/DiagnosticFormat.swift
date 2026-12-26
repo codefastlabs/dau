@@ -102,6 +102,7 @@
                 fields +=
                     " bksp=\(wait.applied ? "applied" : "timeout") bksp_asks=\(wait.asks) bksp_wait_ns=\(calls.waitNs)"
             }
+            if let target = p?.backspaceTarget { fields += " bksp_deletes=\(target.rawValue)" }
             fields += p?.held.logFields ?? ""
             fields += " mid_replace=\(p?.answeredMidReplacement == true ? 1 : 0)"
             if let p {

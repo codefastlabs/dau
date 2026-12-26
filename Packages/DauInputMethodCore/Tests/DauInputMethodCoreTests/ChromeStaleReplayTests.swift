@@ -68,7 +68,8 @@ struct ChromeReplay {
         client.answer = (answer.count, String(decoding: answer, as: UTF16.self))
         let (asked, inserts) = (client.selections, client.inserts.count)
         let outcome = composer.handle(route, time: now, engine: &engine, client: client)
-        if client.selections != asked {
+        // The ⌫ of the log asked nothing.
+        if client.selections != asked, outcome.backspaceTarget == nil {
             askingKeys.append(number)
             if answer.count == 11, before11 == .alternating { asksAt11 += 1 }
         }

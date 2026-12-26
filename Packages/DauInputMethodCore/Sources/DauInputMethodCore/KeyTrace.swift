@@ -47,6 +47,7 @@
             var typedRead: TypedRead?
             var seedDiffers: Bool?
             var backspaceWait: InPlaceComposer.BackspaceWait?
+            var backspaceTarget: InPlaceComposer.BackspaceTarget?
             var held: InPlaceComposer.HeldCheck
             var answeredMidReplacement: Bool
             var fieldProbe: FieldReplacement.Evidence?
@@ -60,6 +61,7 @@
                 }
                 seedDiffers = outcome.seedDiffers
                 backspaceWait = outcome.backspaceWait
+                backspaceTarget = outcome.backspaceTarget
                 held = outcome.held
                 answeredMidReplacement = outcome.answeredMidReplacement
                 fieldProbe = outcome.fieldProbe

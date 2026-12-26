@@ -14,6 +14,8 @@ struct InPlaceSession {
     var consumed: [Bool] = []
     /// What waiting for the ⌫ before each key did (N3 "Ngoại lệ sau ⌫ chưa áp"), nil: no wait.
     var waits: [InPlaceComposer.BackspaceWait?] = []
+    /// What each key deletes when it is a ⌫ in a word (D11 "⌫ trong từ").
+    var backspaceTargets: [InPlaceComposer.BackspaceTarget?] = []
     /// `selectedRange` calls of each key, the probe after a replacement (`FieldReplacement`) left out.
     var selectionCounts: [Int] = []
     #if DEBUG
@@ -44,6 +46,7 @@ struct InPlaceSession {
         kinds.append(outcome.kind)
         consumed.append(outcome.consumed)
         waits.append(outcome.backspaceWait)
+        backspaceTargets.append(outcome.backspaceTarget)
         selectionCounts.append(selections - (outcome.fieldProbe == nil ? 0 : 1))
         #if DEBUG
             traces.append(outcome.typedWordRead)

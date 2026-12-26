@@ -40,6 +40,8 @@ extension InPlaceComposer {
         /// caret, not the app's answer, and no answer on time (`replace`).
         var readProvedLate = false
         var held = HeldCheck()
+        /// What this ⌫ in the word deletes (`askBeforeBackspace`).
+        var backspaceTarget: BackspaceTarget?
 
         // MARK: What the key did
 
@@ -114,6 +116,8 @@ extension InPlaceComposer {
         /// The key was a ⌫ the app deletes itself, deleting text the tracker knows: where the
         /// caret was before it (`CursorTracker.caretBeforeDeletion`).
         var caretBeforeDeletion: Int?
+        /// The key was a ⌫ in the word: what the app answered before acting on it.
+        var backspaceAnswer: NSRange?
         /// The key overtyped a selection and went to the app (`passOverSelection`).
         var overtypeNotApplied: KeyNotApplied?
         /// The key moved the caret or the selection and went to the app (`KeyRoute.movesCaret`):
@@ -148,9 +152,12 @@ extension InPlaceComposer {
         var lookedAtCommandDown = false
         /// A commit request waits for `endWordOnCommit` (`commitRequested`).
         var commitPending = false
-        /// A ⌫ inside the word went to the app, and no answer has shown yet that it deleted the
-        /// letter (`InPlaceComposer.isBackspaceConfirmed`).
-        var backspaceUnconfirmed = false
+        /// What the last ⌫ inside the word deleted, `letter` or `unknown`, until a key it matters
+        /// to (`InPlaceComposer.settleBackspace`).
+        var backspace: BackspaceTarget?
+        /// When that ⌫ deleted a letter: how many edits (`CursorTracker.FollowedText.editsRecorded`)
+        /// the app had applied then, or at a pause since (`noteAppCaughtUp`).
+        var editsAppliedAtBackspace = 0
     }
 
     /// What precedes the caret while the engine has no word; a D20 read costs two client

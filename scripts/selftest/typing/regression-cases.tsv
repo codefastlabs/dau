@@ -7,6 +7,7 @@ undo-type	safari,chrome	Hoom nay ddepj{cmd+z} quas 	Hôm nay đ quá 	undo, then
 undo-type-run	textedit,tiptap	Hoom nay ddepj{cmd+z} quas 	 quá 	undo, then keep typing (the expect is what the app's undo leaves when idle: the whole typing run)
 arrow-edit	all	Tooi yeeu Ha Nooij←←←←f	Tôi yêu Hà Nội	move the caret back into a typed word and add a mark (D20)
 slip-backspace	all	Nhoms mifnh woq⌫rk vui withq⌫ nhau, serverr⌫ chayj toots, buafn⌫ may mawns tuwf thuowrk⌫ nhor. 	Nhóm mình work vui with nhau, server chạy tốt, bùa may mắn từ thuở nhỏ. 	one wrong key and ⌫ in English and Vietnamese words: each word ends as its own keys (D32)
+slip-inside	all	Wouq⌫ld afq⌫ter hisq⌫tory serq⌫vers orq⌫der larq⌫ge perq⌫son durq⌫ing 	Would after history servers order large person during 	one wrong letter deleted inside each English word, with letters typed after it (D32, D11 "⌫ trong từ"); an app late since the ⌫ must not cost the word its keys, so --busy matters
 select-word	all	Banj thaatj gioir⇱tuyeetj 	Bạn thật tuyệt 	select the word before the caret and overtype
 select-all	all	Hoom nay trowif ddepj{cmd+a}Chucs muwngf 	Chúc mừng 	select all, then overtype
 select-all-mid-word	all	Banj thaatj gioi{cmd+a}Chucs muwngf 	Chúc mừng 	select all before the last word got its mark, then overtype

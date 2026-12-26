@@ -120,15 +120,29 @@ struct HeldTextComposerTests {
         let d = Session.detected()
         d.type(" carr", answers: [3: (2, "ca"), 4: (2, "cả")])
         #expect(d.sent == "ar 1,1")
-        // "hoaf" shows "hoà"; ⌫ goes to the app with no call, and "s" marks the "ho" left.
+        // "hoaf" shows "hoà"; ⌫ goes to the app, and "s" marks the "ho" left.
         let b = Session.detected()
         b.type(" hoaf", answers: [4: (3, "hoa")])
         let inserts = b.client.inserts.count
-        b.type("⌫")
+        b.type("⌫", answers: [0: (3, "hoà")])
+        #expect(b.last.backspaceTarget == .letter)
         #expect(b.last.consumed == false && b.client.inserts.count == inserts)
         b.type("s", answers: [0: (2, "ho")])
         #expect(b.sent == "ó 1,1")
         #expect(s.overCalls == 0 && d.overCalls == 0 && b.overCalls == 0)
+    }
+
+    /// The app runs Return itself: the field then holds nothing, which tells neither that Return
+    /// nor what ⌫ deletes, so the word keeps the letters shown.
+    @Test("⌫ after a Return the app kept: the word is not restored over other text")
+    func backspaceAfterKeptReturn() {
+        let s = Session.detected()
+        s.type(" large", answers: [3: (2, "la"), 5: (3, "lảg")])
+        s.type("⌫", answers: [0: (0, "")])
+        #expect(s.last.backspaceTarget == .unknown)
+        s.type(" ", answers: [0: (4, "lảge")])
+        #expect(s.lastInsert?.text == " " && s.lastInsert?.range.location == NSNotFound)
+        #expect(s.overCalls == 0)
     }
 
     /// The field answers with the word before its caret, which a late client counting from the

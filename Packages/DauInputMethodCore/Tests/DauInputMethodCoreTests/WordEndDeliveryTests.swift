@@ -143,21 +143,32 @@ struct WordEndDeliveryTests {
         }
     }
 
-    @Test("⌫ asks once in a word its end would change, and never where Return is given")
+    @Test("where Return is given, ⌫ over a space the app put after the word replaces nothing")
+    func spaceOfTheApp() {
+        var s = InPlaceSession()
+        s.composer.wordEndDelivery = .given
+        s.type("with")
+        s.doc.defaultAction(.character(" "))
+        let calls = s.doc.calls.count
+        s.type("⌫")
+        #expect(s.doc.text == "ưith")
+        #expect(!s.doc.calls[calls...].contains { if case .insert = $0 { true } else { false } })
+    }
+
+    @Test("⌫ asks once in a word, wherever Return goes, and nothing outside one (N3)")
     func backspaceAsks() {
-        for (keys, delivery, asks) in [
-            ("Sunrise", WordEndDelivery.unknown, 1), ("Sunrise", .withheld(givenSince: 0), 1),
-            ("Sunrise", .given, 0), ("Vieetj", .withheld(givenSince: 0), 0),
-        ] {
-            var s = InPlaceSession()
-            s.composer.wordEndDelivery = delivery
-            s.interval = 0.08
-            s.type(keys)
-            let calls = s.doc.calls.count
-            s.type("⌫")
-            #expect(
-                Array(s.doc.calls[calls...]) == Array(repeating: .selectedRange, count: asks),
-                "\(keys), \(delivery)")
+        for delivery in [WordEndDelivery.unknown, .given, .withheld(givenSince: 0)] {
+            for (keys, asks) in [("Sunrise", 1), ("Vieetj", 1), ("ban", 1), ("ban ", 0)] {
+                var s = InPlaceSession()
+                s.composer.wordEndDelivery = delivery
+                s.interval = 0.08
+                s.type(keys)
+                let calls = s.doc.calls.count
+                s.type("⌫")
+                #expect(
+                    Array(s.doc.calls[calls...]) == Array(repeating: .selectedRange, count: asks),
+                    "\(keys), \(delivery)")
+            }
         }
     }
 

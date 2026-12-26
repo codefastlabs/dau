@@ -3,10 +3,13 @@ import Testing
 
 @testable import DauInputMethodCore
 
-/// D32 × D4: the end of a word a ⌫ went into, and what the app shows of that ⌫
-/// (D11 "⌫ chưa được xác nhận").
+/// D32 × D4: the end of a word a ⌫ went into, and what the app had put after that word
+/// (D11 "⌫ trong từ").
 @Suite("In-place mode: the end of a word with a ⌫ in it")
 struct BackspaceThenWordEndTests {
+    /// The least a person takes to click or to undo with the mouse and type on, seconds.
+    static let reach = 0.5
+
     @Test(
         "a slip deleted: the word ends as its keys",
         arguments: [
@@ -21,26 +24,30 @@ struct BackspaceThenWordEndTests {
         #expect(s.overCalls == 0)
     }
 
-    /// The app shows a suggestion after the word, selected, and ⌫ deletes that, not the letter.
+    /// The app shows a suggestion after the word, selected, and ⌫ deletes that, not the letter:
+    /// the word goes on as if neither had been there.
     @Test(
-        "⌫ dismissed a suggestion: the letters shown stay",
-        arguments: ["nguwowif", "with", "tieengs", "boon", "wi", "windows", "mwoif"],
-        ["", "t", "n", "nh", "ban", "t⌫", "t⌫h", "kh", "app"])
+        "⌫ dismissed a suggestion: the word is as typed",
+        arguments: ["nguwowif", "with", "tieengs", "boon", "wi", "windows", "mwoif", "hoc"],
+        ["", "t", "n", "nh", "ban", "t⌫", "t⌫h", "kh", "app", "j"])
     func suggestionDismissed(_ word: String, _ rest: String) {
-        for (end, after) in [(" ", " "), (".", "."), ("⏎", "\n")] {
+        for end in [" ", ".", "⏎"] {
             for addMarks in [true, false] {
                 for suggestsAgain in [true, false] where !suggestsAgain || end != "⏎" {
                     var s = InPlaceSession("Xin ")
+                    var plain = InPlaceSession("Xin ")
                     s.composer.addMarksEnabled = addMarks
+                    plain.composer.addMarksEnabled = addMarks
                     s.composer.wordEndDelivery = .given
                     s.type(word)
-                    let shown = s.doc.text
                     Self.suggest(in: s.doc)
-                    s.type("⌫" + rest)
-                    let typed = rest.replacingOccurrences(of: "t⌫", with: "")
+                    s.type("⌫")
+                    #expect(s.backspaceTargets.last == .suggestion)
+                    s.type(rest)
                     if suggestsAgain { Self.suggest(in: s.doc) }
                     s.type(end)
-                    #expect(s.doc.text == shown + typed + after)
+                    plain.type(word + rest + end)
+                    #expect(s.doc.text == plain.doc.text)
                     #expect(s.overCalls == 0)
                 }
             }
@@ -64,7 +71,7 @@ struct BackspaceThenWordEndTests {
         }
     }
 
-    @Test("no caret followed: the text read tells what ⌫ deleted", arguments: [true, false])
+    @Test("no caret followed: a selection tells what ⌫ deletes", arguments: [true, false])
     func caretNotFollowed(_ suggests: Bool) {
         var s = InPlaceSession("Xin ")
         s.composer.addMarksEnabled = false
@@ -75,22 +82,218 @@ struct BackspaceThenWordEndTests {
         s.type("⌫")
         #expect(s.composer.tracker.followed.caret == nil)
         s.type(" ")
-        #expect(s.doc.text == (suggests ? "Xin ưithq " : "Xin with "))
+        #expect(s.doc.text == (suggests ? "Xin withq " : "Xin with "))
         #expect(s.overCalls == 0)
     }
 
+    /// What Chrome answers on a page busy since the ⌫ (Compatibility.md 5.2): the text the ⌫ was
+    /// typed in, as an app whose ⌫ dismissed a suggestion does.
     @Test(
-        "an app late since the ⌫ answers as if the ⌫ had deleted something else: the word stays as shown",
+        "an app late since the ⌫: the word ends as its keys",
         arguments: [
-            ("withq⌫", "ưithq", "ưith"), ("witq⌫h", "ưitqh", "ưith"),
-            ("windoes⌫⌫ws", "ưindow", "ưindows"),
+            ("withq⌫", "ưithq", "with"), ("serverr⌫", "sẻverr", "server"),
+            ("buafn⌫", "buàn", "bùa"), ("thuowrk⌫", "thưởk", "thuở"),
+            ("witq⌫h", "ưitqh", "with"), ("windoes⌫⌫ws", "ưindow", "windows"),
         ])
-    func lateSinceTheBackspace(_ keys: String, _ answered: String, _ shown: String) {
+    func lateSinceTheBackspace(_ keys: String, _ answered: String, _ expected: String) {
         var s = LateSession()
         s.type("Xin " + keys)
         s.type(" ", answeredFrom: "Xin " + answered)
         s.type("tooi ")
-        #expect(s.appText == "Xin \(shown) tôi ")
+        #expect(s.appText == "Xin \(expected) tôi ")
+        #expect(s.overCalls == 0)
+    }
+
+    /// The same page busy since before the word: Chrome's cache answers the text before it and the
+    /// letter inserted at the caret last, at the ⌫ and at the key right after it alike. An app on
+    /// time answers elsewhere once it has applied the ⌫.
+    @Test("the app answers the key after the ⌫ as it answered the ⌫: the word goes on as its keys")
+    func stillAnswersAsAtTheBackspace() {
+        var s = LateSession()
+        s.type("Nhoms mifnh wo")
+        s.type("q⌫", answeredFrom: "Nhóm mình o")
+        #expect(s.last.backspaceTarget == .unknown)
+        s.type("r", answeredFrom: "Nhóm mình o")
+        s.type("k ")
+        #expect(s.appText == "Nhóm mình work ")
+        #expect(s.overCalls == 0)
+    }
+
+    @Test("⌫⌫ in an app that has not applied the first: both delete letters")
+    func stillAnswersAsAtTheFirstBackspace() {
+        var s = LateSession()
+        s.type("Xin withqq⌫")
+        s.type("⌫", answeredFrom: "Xin ưithqq")
+        #expect(s.last.backspaceTarget == .letter)
+        s.type(" ", answeredFrom: "Xin ưithqq")
+        #expect(s.appText == "Xin with ")
+        #expect(s.overCalls == 0)
+    }
+
+    /// Late as in `stillAnswersAsAtTheBackspace`, at the key that reads a word past valid (D11):
+    /// the text lacks the letters since the "o", also where the caret comes out the same.
+    @Test(
+        "the check of a locked word answered as the ⌫ before it was: the word keeps its keys",
+        arguments: [("word", "ưoq"), ("words", "ưoq")])
+    func lockedWordStillAnsweredAsAtTheBackspace(_ word: String, _ answered: String) {
+        var s = LateSession()
+        s.type("Xin " + word + "q")
+        s.type("⌫s", answeredFrom: "Xin " + answered)
+        #expect(s.last.kind != .resync && s.last.kind != .resyncPass)
+        s.type(" ")
+        #expect(s.appText == "Xin \(word)s ")
+        #expect(s.overCalls == 0)
+    }
+
+    /// The answer at the ⌫ hides that the app lacks the mark too, the "r" of "dủ": its cache holds
+    /// the letter typed last over "du", and goes on so until the word ends.
+    @Test("an app late since before the mark: the word ends as its keys")
+    func lateSinceBeforeTheMark() {
+        var s = LateSession()
+        s.type("Xin dur")
+        for (key, text) in [("q", "du"), ("⌫", "duq"), ("i", "duq"), ("n", "dui"), ("g", "dun")] {
+            s.type(key, answeredFrom: "Xin " + text)
+        }
+        #expect(s.appText == "Xin dủing")
+        s.type(" ", answeredFrom: "Xin dug")
+        #expect(s.appText == "Xin during ")
+        #expect(s.overCalls == 0)
+    }
+
+    /// Edit > Undo with the mouse brings the letter back, and the app answers as a late one would.
+    @Test("the ⌫ undone without the input method: the letters shown stay")
+    func backspaceUndoneUnseen() {
+        var s = LateSession()
+        s.type("Xin withq⌫")
+        s.appEdit("Xin ưithq")
+        s.interval = Self.reach
+        s.type(" ")
+        #expect(s.appText == "Xin ưithq ")
+        #expect(s.overCalls == 0)
+    }
+
+    /// D20 off: no caret is followed in the first word after a Return.
+    @Test("no caret followed, the word itself selected and deleted: the line break before it stays")
+    func selectedWordWithNoCaretFollowed() {
+        var s = InPlaceSession()
+        s.composer.addMarksEnabled = false
+        s.composer.wordEndDelivery = .given
+        s.type("chaof⏎la")
+        s.doc.selectionLength = 2
+        s.type("⌫")
+        #expect(s.backspaceTargets.last == .unknown)
+        s.type("sao ")
+        #expect(s.doc.text == "chào\nsao ")
+        #expect(s.overCalls == 0)
+    }
+
+    @Test(
+        "a suggestion of one letter right after a ⌫ is no part of that ⌫", arguments: ["a", "ab"])
+    func suggestionAfterBackspace(_ suggestion: String) {
+        var s = InPlaceSession("Xin ")
+        s.type("set⌫")
+        s.doc.text += suggestion
+        s.doc.cursor += suggestion.utf16.count
+        s.doc.selectionLength = suggestion.utf16.count
+        s.type("⌫e ")
+        #expect(s.doc.text == "Xin sê ")
+        #expect(s.overCalls == 0)
+    }
+
+    @Test(
+        "an app that gives no text: ⌫ reads once, and not at all once reads are given up (N3, D20)")
+    func noTextAtTheBackspace() {
+        for (keys, givenUp, reads) in [("withqq⌫", false, 1), ("hoc←withqq⌫", true, 0)] {
+            var s = InPlaceSession("Xin ")
+            s.doc.noText = givenUp
+            s.type(keys)
+            #expect(s.composer.readUnavailable == givenUp)
+            s.doc.defaultAction(.endWord)
+            s.doc.noText = true
+            let before = s.reads
+            s.type("⌫")
+            #expect(s.reads - before == reads, "\(keys)")
+            #expect(s.overCalls == 0, "\(keys)")
+        }
+    }
+
+    @Test("a selection elsewhere than right after the word is no suggestion")
+    func selectionElsewhere() {
+        var s = InPlaceSession()
+        s.type("Xin with")
+        s.doc.selectionLength = 4
+        s.type("⌫")
+        #expect(s.backspaceTargets.last == .unknown)
+        s.type("laf ")
+        #expect(s.doc.text == "Xin là ")
+    }
+
+    /// Retyping a letter ⌫ deleted goes on (D20 "Gõ lại chữ vừa xoá") over a suggestion between two.
+    @Test("⌫ dismissed a suggestion between two letters typed again: they stay as typed")
+    func suggestionBetweenRetypedLetters() {
+        var s = InPlaceSession()
+        s.type("defender ⌫⌫⌫e")
+        Self.suggest(in: s.doc)
+        s.type("⌫r ")
+        #expect(s.doc.text == "defender ")
+        #expect(s.overCalls == 0)
+    }
+
+    /// A field counting from the start of the line has the caret in the same place at the ⌫ and, the
+    /// Return the app ran itself typed again, at the key after it, as a late app has.
+    @Test(
+        "the answer of the ⌫ again, with other text before it: a new word begins",
+        arguments: ["", "- "])
+    func sameAnswerOtherText(_ line: String) {
+        var s = LateSession()
+        s.type("Xin with")
+        s.appEdit(line)
+        s.type("⌫")
+        s.appEdit(line)
+        s.type("wng ")
+        #expect(s.appText == line + "ưng ")
+        #expect(s.overCalls == 0)
+    }
+
+    /// The Return the app ran itself stands where the letter the first ⌫ deleted was.
+    @Test("⌫⌫ with a Return the app kept between them: the second deletes no letter")
+    func keptReturnBetweenBackspaces() {
+        // No caret is followed before the mark of "sáng", so what that mark replaced is not known.
+        var s = InPlaceSession()
+        s.composer.addMarksEnabled = false
+        s.type("f⏎sangs⌫")
+        #expect(s.backspaceTargets.last == .letter)
+        s.doc.defaultAction(.endWord)
+        s.type("⌫")
+        #expect(s.backspaceTargets.last == .unknown)
+        #expect(s.overCalls == 0)
+
+        // The second also looks for the word end that Return was (D4), in the text it read.
+        var t = InPlaceSession("Xin ")
+        t.type("withq⌫")
+        t.doc.defaultAction(.endWord)
+        t.type("⌫ ")
+        #expect(t.doc.text == "Xin with ")
+        #expect(t.overCalls == 0)
+    }
+
+    /// JetBrains IDEs answer on time and never tell the input method of a click
+    /// (JetBrainsInput.md 1.5).
+    @Test(
+        "a click the input method does not see, ⌫ and a space: the letters shown stay",
+        arguments: [
+            ("withhme", 2, "⌫", "ưith me"), ("askkme", 2, "⌫", "ák me"), ("withh", 1, "⌫", "ưit h"),
+            ("withq⌫", 1, "", "ưit h"), ("withq⌫", 4, "", " ưith"),
+            ("witq⌫hhme", 2, "⌫", "ưith me"), ("witq⌫hin", 2, "", "ưith in"),
+        ])
+    func clickIntoTheWord(_ word: String, _ back: Int, _ after: String, _ shown: String) {
+        var s = InPlaceSession()
+        s.composer.wordEndDelivery = .given
+        s.type("Xin " + word)
+        s.doc.cursor -= back
+        s.doc.now += Self.reach
+        s.type(after + " ")
+        #expect(s.doc.text == "Xin " + shown)
         #expect(s.overCalls == 0)
     }
 
@@ -103,6 +306,20 @@ struct BackspaceThenWordEndTests {
         s.type("d")
         s.type(" ", answeredFrom: "Xin go")
         #expect(s.appText == "Xin good ")
+        #expect(s.overCalls == 0)
+    }
+
+    /// The app corrected the word itself, which the input method did not see: its keys say
+    /// nothing of the letters left.
+    @Test("⌫ in a word the app changed: the word goes on from the text shown")
+    func changedByTheApp() {
+        var s = LateSession()
+        s.type("Xin withq")
+        s.appEdit("Xin withal")
+        s.type("⌫")
+        #expect(s.last.backspaceTarget == .unknown)
+        s.type(" ")
+        #expect(s.appText == "Xin witha ")
         #expect(s.overCalls == 0)
     }
 

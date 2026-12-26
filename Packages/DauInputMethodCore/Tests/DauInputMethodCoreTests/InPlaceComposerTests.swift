@@ -165,7 +165,7 @@ struct InPlaceComposerTests {
     }
 
     @Test(
-        "the ⌫ that deletes the double key's letter goes to the app with no call (N3); the next key marks again (D26)",
+        "the ⌫ that deletes the double key's letter goes to the app after one ask (N3); the next key marks again (D26)",
         arguments: [
             ("carr", "car", "ca", "r", "cả"), ("aaa", "aa", "a", "a", "â"),
             ("ddd", "dd", "d", "d", "đ"),
@@ -185,9 +185,7 @@ struct InPlaceComposerTests {
         #expect(s.doc.text == afterBackspace)
         #expect(s.consumed.last == false)
         #expect(s.kinds.last == .pass)
-        #expect(
-            s.doc.calls.count == before,
-            "the releasing ⌫ made a call: \(Array(s.doc.calls[before...]))")
+        #expect(Array(s.doc.calls[before...]) == [.selectedRange])
         let beforeKey = s.doc.calls.count
         s.type(key)
         #expect(s.doc.text == expected)
@@ -420,7 +418,7 @@ struct InPlaceComposerTests {
         return s
     }
 
-    @Test("hoaf ⌫ → ho: the ⌫ is left to the app with no client call (N3)")
+    @Test("hoaf ⌫ → ho: the ⌫ is left to the app after one ask (N3)")
     func backspaceTone() {
         var s = Self.backspaceSession()
         s.type("hoaf")
@@ -429,7 +427,7 @@ struct InPlaceComposerTests {
         #expect(s.doc.text == "ho")
         #expect(s.consumed.last == false)
         #expect(s.kinds.last == .pass)
-        #expect(s.doc.calls.count == before)
+        #expect(Array(s.doc.calls[before...]) == [.selectedRange])
         s.type(" ")
         #expect(s.doc.text == "ho ")
         #expect(s.overCalls == 0)
