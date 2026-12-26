@@ -6,20 +6,21 @@
 # Usage:
 #   scripts/release/record-measurements.sh --evidence DIR --tag vX.Y.Z[-beta.N] [--out FILE]
 #     --evidence  a heavy.sh evidence directory (build/load/heavy-YYYYMMDD-HHMMSS): summary.tsv,
-#                 stats.tsv, input-method-commit.txt and the perf log of every Dấu cell under load.
+#                 stats.tsv, input-method-commit.txt and the perf log of every Dấu cell.
 #     --tag       the release tag the numbers are for (heavyLoad.tag, which check-measurements.sh compares).
 #     --out       the JSON file to update (default site/src/data/measurements.json). Only its
-#                 heavyLoad object is replaced; engineTests stays as it is.
+#                 heavyLoad object is replaced.
 # It refuses to write (exit 1) unless the run satisfies D42: no cell with a wrong text or without
 # a result, every Dấu replace_p50_us at most 3000 and replace_p99_us at most 20000 (a missing
 # value counts as a failure), the input method's highest RSS at most 96000 KB, and the commit
 # of the measured input method known (7 hex characters; a trailing "+" means the build had
 # uncommitted changes, so the numbers belong to no commit). The p50 and p99 of D42 are per cell; a cell
 # has about 40 replacing keys, so its p99 is its slowest key.
-# heavyLoad.p99Ms, the number the site shows for a busy Mac, is the p99 of every replacing key of the
-# Dấu cells under load taken as one sample (perf-report.sh --pool), with its sample count in
-# p99Samples. Machine and macOS are read from the Mac running this script, which is the measured one
-# when heavy.sh calls it.
+# The times the site shows are of every key of every Dấu cell, idle and under load, taken as one sample
+# (perf-report.sh --pool): heavyLoad.keys counts them, p99Ms is their p99 and slowestMs the slowest one.
+# Keys of the idle cells measure slower than keys under load, so numbers without them would flatter.
+# Machine and macOS are read from the Mac running this script, which is the measured one when heavy.sh
+# calls it.
 # A relative path is read from the current directory.
 # Exit status: 0 written; 1 refused or unreadable evidence; 2 bad usage (an --evidence directory that does
 # not exist included).
@@ -107,22 +108,23 @@ for key in ${(f)"$(awk -F'\t' 'NR > 1 && $2 == "dau" && !($4 in seen) { seen[$4]
   esac
 done
 
-# The busy-Mac number: every replacing key of the Dấu cells under load as one sample. A cell's log may
-# hold lines of another app typed meanwhile: only the cell's app is kept, matched as heavy.sh --app does.
+# The times on the site: every key of every Dấu cell as one sample. A cell's log may hold lines of
+# another app typed meanwhile: only the cell's app is kept, matched as heavy.sh --app does.
 pooled=$(mktemp "${${TMPDIR:-/tmp}%/}/dau-pooled.XXXXXX")
 trap 'command rm -f "$pooled"' EXIT
-for cell in ${(f)"$(awk -F'\t' 'NR > 1 && $2 == "dau" && $3 == "load" { print $1 "-dau-load/" $4 }' "$summary")"}; do
+for cell in ${(f)"$(awk -F'\t' 'NR > 1 && $2 == "dau" { print $1 "-dau-" $3 "/" $4 }' "$summary")"}; do
   log_file=$evidence/$cell.perf.log
-  if [[ ! -s $log_file ]]; then refusals+=("thiếu log của ô dưới tải: ${cell}.perf.log"); continue; fi
+  if [[ ! -s $log_file ]]; then refusals+=("thiếu log của ô: ${cell}.perf.log"); continue; fi
   key=${${cell:t}%file}
   grep -i " app=[^ ]*$key" "$log_file" >> "$pooled"
 done
 # Concatenated logs can repeat a line; each key counts once.
-pooled_line=$(awk '!seen[$0]++' "$pooled" | "$REPORT" --input /dev/stdin --pool 2>/dev/null | grep -E '^  handle_replace_us ')
-p99_samples=${${pooled_line#*n=}%% *}
+pooled_line=$(awk '!seen[$0]++' "$pooled" | "$REPORT" --input /dev/stdin --pool 2>/dev/null | grep -E '^  handle_us ')
+keys=${${pooled_line#*n=}%% *}
 p99_us=${${pooled_line#*p99=}%% *}
-[[ $p99_samples == <-> && $p99_samples -gt 0 && $p99_us =~ '^[0-9.]+$' ]] \
-  || refusals+=("không tính được p99 gộp của các ô dưới tải (handle_replace_us): ${pooled_line:-không có dòng nào}")
+slowest_us=${${pooled_line#*max=}%% *}
+[[ $keys == <-> && $keys -gt 0 && $p99_us =~ '^[0-9.]+$' && $slowest_us =~ '^[0-9.]+$' ]] \
+  || refusals+=("không tính được thời gian gộp của mọi phím (handle_us): ${pooled_line:-không có dòng nào}")
 
 # Date from the directory name heavy-YYYYMMDD-HHMMSS.
 date_iso=""
@@ -140,6 +142,7 @@ if (( ${#refusals} )); then
 fi
 
 p99_ms=$(awk -v us="$p99_us" 'BEGIN { printf "%.2f", us / 1000 }')
+slowest_ms=$(awk -v us="$slowest_us" 'BEGIN { printf "%.2f", us / 1000 }')
 rss_mb=$(( max_rss_kb / 1000 ))
 machine=$(sysctl -n machdep.cpu.brand_string) || log_die 1 "Không đọc được tên chip."
 machine=${machine#Apple }
@@ -148,16 +151,17 @@ macos=$(sw_vers -productVersion) || log_die 1 "Không đọc được phiên b�
 tmp=$(mktemp "${${TMPDIR:-/tmp}%/}/dau-measurements.XXXXXX")
 trap 'command rm -f "$tmp" "$pooled"' EXIT
 jq --arg tag "$tag" --argjson apps "$(printf '%s\n' "${apps[@]}" | jq -R . | jq -s .)" \
-  --argjson p99 "$p99_ms" --argjson samples "$p99_samples" --argjson rss "$rss_mb" --arg machine "$machine" --arg macos "$macos" \
+  --argjson keys "$keys" --argjson p99 "$p99_ms" --argjson slowest "$slowest_ms" --argjson rss "$rss_mb" \
+  --arg machine "$machine" --arg macos "$macos" \
   --arg date "$date_iso" --arg commit "$commit" '
   .heavyLoad = {
-    tag: $tag, apps: $apps, p99Ms: $p99, p99Samples: $samples, p99Build: "Debug", rssMB: $rss, rssBuild: "Debug",
+    tag: $tag, apps: $apps, keys: $keys, p99Ms: $p99, slowestMs: $slowest, rssMB: $rss,
     machine: $machine, macOS: $macos, date: $date, commit: $commit
   }' "$output" > "$tmp" || log_die 1 "jq không ghi được heavyLoad."
 cat "$tmp" > "$output"
 log_ok "Đã ghi heavyLoad vào $output"
 
-log_facts "written: $output" "tag: $tag" "apps: ${(j:, :)apps}" "p99Ms: $p99_ms" "p99Samples: $p99_samples" "rssMB: $rss_mb" \
+log_facts "written: $output" "tag: $tag" "apps: ${(j:, :)apps}" "keys: $keys" "p99Ms: $p99_ms" "slowestMs: $slowest_ms" "rssMB: $rss_mb" \
   "machine: $machine" "macOS: $macos" "date: $date_iso" "commit: $commit" \
   "next: kiểm chứng bằng scripts/release/check-measurements.sh --tag $tag, rồi commit file này cùng mã đã đo"
 log_done "Đã ghi số đo của $tag"

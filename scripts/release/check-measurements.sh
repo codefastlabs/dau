@@ -2,21 +2,23 @@
 # Checks that the numbers in site/src/data/measurements.json were measured on the code a release tag ships.
 # Side effects: none (reads git only; no network)
 # Shared by the release preflight (before the commit that is tagged) and build-release.sh (signed
-# mode), so the "Đo được" section of the download page never shows numbers for other code.
+# mode), so the tests section of the download page never shows numbers for other code.
 #
 # Usage:
 #   scripts/release/check-measurements.sh --tag vX.Y.Z[-beta.N] [--commit SHA | --input FILE]
-#     --tag     the release tag the numbers must carry (heavyLoad.tag).
+#     --tag     the release tag the numbers must carry (heavyLoad.tag and typing.tag).
 #     --commit  the commit being tagged: the file is read as stored at that commit.
 #     --input   preflight only, so not with --commit: the file to read instead of the working-tree
 #               site/src/data/measurements.json. A relative path is read from the current directory.
 # Without --commit it is the preflight before committing: the target is HEAD, the file is the
 # working-tree one, and any change under the product paths (staged, unstaged or untracked) fails,
 # since it would land in the commit that is tagged.
-# Checks: heavyLoad.tag equals --tag; heavyLoad.commit (the heavy load run, D42) and
-# engineTests.commit (the engine test count) are ancestors of the target; no product change
-# (scripts/lib/product-paths.sh) lies between each of them and the target. Otherwise the run or the
-# count was made on other code and must be redone on the new code.
+# Checks: heavyLoad.tag and typing.tag equal --tag; heavyLoad.commit (the heavy load run, D42),
+# typing.commit (the full typing run, level L3 of CONTRIBUTING.md) and engineTests.commit (the engine test
+# count) are ancestors of the target; no product change (scripts/lib/product-paths.sh) lies between each
+# of them and the target. Otherwise the run or the count was made on other code and must be redone on
+# the new code. Wrong cells of the typing run do not fail here: they are named, and whether to release
+# with them is the maintainer's decision.
 # Exit status: 0 every check passes; 1 a check fails; 2 bad usage (a tag of the wrong shape or an --input
 # that does not exist included).
 
@@ -73,16 +75,22 @@ if (( preflight )); then
   fi
 fi
 
-recorded_tag=$(jq -r '.heavyLoad.tag // empty' <<< "$json")
-if [[ -z $recorded_tag ]]; then
-  fail "heavyLoad.tag trống hoặc không có trong $source_label: số đo không gắn với bản phát hành nào." \
-    "chạy scripts/selftest/load/heavy.sh --record --tag $tag"
-elif [[ $recorded_tag != "$tag" ]]; then
-  fail "heavyLoad.tag là $recorded_tag, không phải $tag: số đo thuộc bản phát hành khác." \
-    "chạy lại bài tải nặng trên commit sẽ tag: scripts/selftest/load/heavy.sh --record --tag $tag"
-else
-  log_ok "heavyLoad.tag là $tag"
-fi
+# check_recorded_tag LABEL JQ_PATH REDO: the numbers under LABEL carry the tag.
+check_recorded_tag() {
+  local label=$1 jq_path=$2 redo=$3 recorded
+  recorded=$(jq -r "$jq_path // empty" <<< "$json")
+  if [[ -z $recorded ]]; then
+    fail "$label trống hoặc không có trong $source_label: số đo không gắn với bản phát hành nào." "chạy $redo"
+  elif [[ $recorded != "$tag" ]]; then
+    fail "$label là $recorded, không phải $tag: số đo thuộc bản phát hành khác." "chạy lại trên commit sẽ tag: $redo"
+  else
+    log_ok "$label là $tag"
+  fi
+}
+heavy_run="scripts/selftest/load/heavy.sh --record --tag $tag"
+typing_run="scripts/selftest/typing/regression.sh --all --changed --record --tag $tag"
+check_recorded_tag "heavyLoad.tag" '.heavyLoad.tag' "$heavy_run"
+check_recorded_tag "typing.tag" '.typing.tag' "$typing_run"
 
 # check_measured_commit LABEL JQ_PATH REDO: the measured commit is an ancestor of the target with no product change since.
 check_measured_commit() {
@@ -108,11 +116,15 @@ check_measured_commit() {
     log_ok "$label (${full[1,7]}): không có thay đổi sản phẩm tới ${target_short}"
   fi
 }
-check_measured_commit "heavyLoad.commit" '.heavyLoad.commit' "chạy lại bài tải nặng trên mã mới (scripts/selftest/load/heavy.sh --record --tag $tag)."
+check_measured_commit "heavyLoad.commit" '.heavyLoad.commit' "chạy lại bài tải nặng trên mã mới ($heavy_run)."
+check_measured_commit "typing.commit" '.typing.commit' "gõ lại các ô trên mã mới ($typing_run)."
 check_measured_commit "engineTests.commit" '.engineTests.commit' "đếm lại ca test engine trên mã mới (swift test --package-path Packages/DauEngine) và ghi engineTests."
 
+wrong_cells=$(jq -r '[.typing.cases // {} | to_entries[] | .key as $case | .value.wrong[] | "\(.) \($case)"] | join(", ")' <<< "$json")
+[[ -z $wrong_cells ]] || log_warn "Lượt gõ đầy đủ còn ô sai, và trang sẽ hiện chúng: $wrong_cells"
+
 log_facts "tag: $tag" "target: $target_short" "mode: $( (( preflight )) && print preflight || print commit )" \
-  "heavy_load_tag: ${recorded_tag:-none}" "failed: $failed"
+  "wrong_cells: ${wrong_cells:-none}" "failed: $failed"
 if (( failed )); then
   log_done "Số đo không khớp mã của $tag"
   exit 1

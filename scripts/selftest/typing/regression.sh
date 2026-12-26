@@ -1,8 +1,8 @@
 #!/bin/zsh
 # Types the Vietnamese scenarios of regression-cases.tsv into real apps with the installed Dấu build
 # and checks the text each app holds at the end (one run.sh call per app, case and run).
-# Side effects: builds, takes the screen, changes input source, changes user settings, kills processes
-# (what run.sh does: a call to it per cell; webstorm and webstormterm: a WebStorm that was not
+# Side effects: builds, takes the screen, changes input source, changes user settings, kills processes, writes repo files
+# (writes repo files only with --record; the rest is what run.sh does: a call to it per cell; webstorm and webstormterm: a WebStorm that was not
 # running is launched once before its first cell and quit normally after its last, then
 # webstorm-cleanup.sh removes the entries the self test left in its settings; textedit: a TextEdit
 # that was not running is launched once before its first cell and quit after its last when no
@@ -26,13 +26,18 @@
 #                     with a note
 #   --source ID       control: type with this input source instead of Dấu (run.sh --source)
 #   --out DIR         evidence folder (default build/regression/<YYYYmmdd-HHMMSS>): environment.txt,
-#                     cells.tsv (start time and exit status of every cell) and, per cell,
-#                     <app>/<case>-<run>/ with run.sh's evidence (--out) and run.log
+#                     cells.tsv (start time and exit status of every cell; a cell --changed skips
+#                     is there with result "same") and, per cell, <app>/<case>-<run>/ with run.sh's
+#                     evidence (--out) and run.log
 #   --changed         type only the cells whose key changed: a cell is skipped (shown as =) when
 #                     the newest ledger row with its key, among builds with the same product as
 #                     the installed one, passed (regression-ledger.sh). A build from a tree with
 #                     uncommitted changes (commit ending in +) has no product to compare: every
 #                     cell is typed. Not with --source.
+#   --record --tag vX.Y.Z[-beta.N]
+#                     after a run in which every cell has a result, right or wrong, writes the
+#                     results into site/src/data/measurements.json for that release tag
+#                     (scripts/release/record-typing.sh). Only with --all, at the default pace.
 #   --dry-run         print the cases, the apps and the typing method and send nothing
 #
 # Every cell typed with Dấu from a committed build is added to the ledger
@@ -57,7 +62,7 @@
 # (no result, the next cell goes on); 6 something the cell made is still there after its cleanup,
 # and 2 not run or interrupted: the whole suite stops.
 #
-# Exit status: 0 every cell passed; 1 a cell was wrong; 5 none wrong but some without a result;
+# Exit status: 0 every cell passed; 1 a cell was wrong, or --record could not write the results; 5 none wrong but some without a result;
 # 6 a cell left something it made (each named, left: in the summary); 3 Dấu is not set to Telex,
 # nothing typed; 2 not run (a bad call, no target, or run.sh could not run). The summary block (--- tóm tắt) has evidence, pass, pass_system_correction (passes where macOS changed words by itself, run.sh), wrong, no_result,
 # level, the installed build and, per wrong cell, the run.sh line that runs it alone.
@@ -81,7 +86,7 @@ RETURN_APPS=(ghostty xterm vscodeterm vscodeswitch webstormterm safari chrome ed
 BUSY_APPS=(safari chrome edge firefox brave vivaldi zen)
 SETTINGS_PLIST=$TYPING_SETTINGS_PLIST
 
-APPS=(); CASES=(); RUNS=1; DELAY=80; JITTER=30; WORD_PAUSE=250; BUSY=""; SOURCE_ID=""; OUT=""; DRY_RUN=0; ALL=0; CHANGED_ONLY=0
+APPS=(); CASES=(); RUNS=1; DELAY=80; JITTER=30; WORD_PAUSE=250; BUSY=""; SOURCE_ID=""; OUT=""; DRY_RUN=0; ALL=0; CHANGED_ONLY=0; RECORD=0; RECORD_TAG=""
 while (( $# )); do
   case $1 in
     --apps)       arg_list APPS "$@"; shift 2 ;;
@@ -96,6 +101,8 @@ while (( $# )); do
     --out)        arg_value "$@"; OUT=$2; shift 2 ;;
     --dry-run)    DRY_RUN=1; shift ;;
     --changed)    CHANGED_ONLY=1; shift ;;
+    --record)     RECORD=1; shift ;;
+    --tag)        arg_value "$@"; RECORD_TAG=$2; shift 2 ;;
     --list)       log_die 2 "--list đã đổi thành --dry-run (xem $SELF --help)" ;;
     -h|--help)    arg_help ;;
     *)            arg_unknown "$1" ;;
@@ -103,6 +110,12 @@ while (( $# )); do
 done
 (( ALL && ( ${#APPS} || ${#CASES} ) )) && arg_conflict --all "--apps hay --cases"
 (( CHANGED_ONLY )) && [[ -n "$SOURCE_ID" ]] && arg_conflict --changed --source
+(( RECORD )) && [[ -n "$SOURCE_ID" ]] && arg_conflict --record --source
+(( RECORD )) && [[ -n "$BUSY" ]] && arg_conflict --record --busy
+(( RECORD && ! ALL )) && arg_missing "--record cần --all: trang chỉ hiện kết quả của lượt đầy đủ"
+(( RECORD )) && [[ "$DELAY $JITTER $WORD_PAUSE" != "80 30 250" ]] && arg_missing "--record cần nhịp gõ mặc định"
+(( RECORD )) && [[ -z "$RECORD_TAG" ]] && arg_missing "--record cần --tag vX.Y.Z[-beta.N]"
+(( ! RECORD )) && [[ -n "$RECORD_TAG" ]] && arg_missing "--tag chỉ dùng cùng --record"
 TARGETED=$(( ALL || ${#APPS} || ${#CASES} ))
 (( ${#APPS} )) || APPS=($DEFAULT_APPS)
 (( RUNS >= 1 )) || arg_missing "--runs phải là số nguyên dương"
@@ -453,6 +466,7 @@ for app in $APPS; do
     fi
     if [[ -n "${CELL_SAME[$key]:-}" ]]; then
       (( UNCHANGED++ ))
+      print -r -- "$app	$id	0	${CELL_SAME[$key]#* }	-	same" >> "$CELLS_TSV"
       print -r -- "= $app  $id  (đạt ở ${CELL_SAME[$key]%% *} lúc ${CELL_SAME[$key]#* }; mã sản phẩm và điều kiện không đổi)"
       continue
     fi
@@ -534,9 +548,23 @@ for i in $SELECTED; do
 done
 print -r -- ""
 
+RECORDED=""; RECORD_FAILED=0
+if (( RECORD )); then
+  if (( STOPPED_LEFT || STOPPED_NOT_RUN || NO_RESULT )); then
+    log_warn "Lượt gõ chưa trọn: không ghi kết quả cho $RECORD_TAG."
+  elif "$ROOT/scripts/release/record-typing.sh" --evidence "$OUT" --tag "$RECORD_TAG" > "$OUT/record.log" 2>&1; then
+    RECORDED="site/src/data/measurements.json cho $RECORD_TAG"
+    log_ok "Đã ghi kết quả vào $RECORDED"
+  else
+    grep -E '^(✗|    )' "$OUT/record.log" >&2
+    log_error "Kết quả chưa được ghi cho $RECORD_TAG (nhật ký $OUT/record.log)."
+    RECORD_FAILED=1
+  fi
+fi
+
 LEVEL="tích hợp trên app thật"
 [[ -z "$BUSY" ]] || LEVEL+=" · trang bận $BUSY"
-log_facts "typing_method: ${TYPING_METHOD:-không áp dụng (--source)}" "evidence: $OUT" "pass: $PASS" "pass_system_correction: $SYSTEM_CORRECTED" "wrong: $WRONG" "no_result: $NO_RESULT" "skipped: $SKIPPED" "unchanged: $UNCHANGED" "ledger: $( (( LEDGER_ON )) && print -r -- "$LEDGER_FILE" || print -r -- "không ghi")" \
+log_facts "typing_method: ${TYPING_METHOD:-không áp dụng (--source)}" "evidence: $OUT" "pass: $PASS" "pass_system_correction: $SYSTEM_CORRECTED" "wrong: $WRONG" "no_result: $NO_RESULT" "skipped: $SKIPPED" "unchanged: $UNCHANGED" "recorded: ${RECORDED:-no}" "ledger: $( (( LEDGER_ON )) && print -r -- "$LEDGER_FILE" || print -r -- "không ghi")" \
   ${LEFT_LINES[@]/#/left: } "level: $LEVEL" "${BUILD_LINE:-installed: không đọc được}" "environment: $OUT/environment.txt" "$WRONG_LINES[@]"
 if (( ! ${DAU_LOG_AGENT:-0} )); then
   for l in $WRONG_LINES; do log_detail "chạy lại ô sai: $l"; done
@@ -560,6 +588,10 @@ elif (( NO_RESULT )); then
   log_warn "Không ô nào sai nhưng $NO_RESULT ô không có kết quả (mã thoát 5)"
   log_done "$PASS đạt, $WRONG sai, $NO_RESULT không có kết quả"
   exit 5
+fi
+if (( RECORD_FAILED )); then
+  log_done "$PASS ô đạt, nhưng kết quả chưa được ghi"
+  exit 1
 fi
 if (( PASS == 0 && UNCHANGED )); then
   log_ok "Không ô nào cần gõ lại: $UNCHANGED ô đã đạt trên cùng mã sản phẩm và điều kiện"

@@ -11,7 +11,7 @@
 #               docs/Overview.md follow; one commit of those files, pushed to main (the pre-push hook builds the site).
 #   3 Trang     waits for the Vercel Production deployment of that commit (a failing gh call stops
 #               the wait at once with gh's message), runs check-site-appcast.sh, then checks that the
-#               live home page shows the "Đo được" section (id="measured"), which it does only
+#               live home page shows the "Kiểm thử" section (id="tests"), which it does only
 #               when heavyLoad.tag in measurements.json is the published tag.
 #   4 Cask      codefastlabs/homebrew-tap: version and sha256 of Casks/dau.rb, brew style and
 #               brew audit --cask, commit, push. While no stable release exists the cask follows the
@@ -248,26 +248,26 @@ if (( ! dry )) || (( files_done && overview_done )); then
 fi
 pushed_sha=$(git -C "$DAU_ROOT" rev-parse HEAD)
 
-# --- 3 the site serves the appcast and the measured section --------------------
-log_phase Trang "Vercel Production, check-site-appcast.sh, mục Đo được"
+# --- 3 the site serves the appcast and the tests section -----------------------
+log_phase Trang "Vercel Production, check-site-appcast.sh, mục Kiểm thử"
 site_url=https://dau.codefastlabs.com/
-measured_timeout=120   # seconds to wait for the page to show the measured section
+measured_timeout=120   # seconds to wait for the page to show the tests section
 check_out=""
 site_ok() { check_out=$("$DAU_ROOT/scripts/release/check-site-appcast.sh" --ref "$pushed_sha" 2>&1) }
-# The home page renders <section id="measured"> only when heavyLoad.tag in measurements.json is the
-# tag of the build the page offers; on a mismatch the section is hidden without any error.
+# The home page renders <section id="tests"> only when heavyLoad.tag and typing.tag in measurements.json
+# are the tag of the build the page offers; on a mismatch the section is hidden without any error.
 page_error=""
 measured_ok() {
   local page
   page_error=""
   page=$(curl -fsSL --max-time 30 "$site_url" 2>&1) || { page_error=$page; return 1 }
-  [[ $page == *'id="measured"'* ]]
+  [[ $page == *'id="tests"'* ]]
 }
 measured_failed() {
-  [[ -z $page_error ]] || log_die "Không tải được $site_url để kiểm mục \"Đo được\": ${page_error}" \
+  [[ -z $page_error ]] || log_die "Không tải được $site_url để kiểm mục \"Kiểm thử\": ${page_error}" \
     "Kiểm mạng rồi chạy lại publish.sh: script tiếp tục từ bước này."
-  log_die "Trang $site_url không có mục \"Đo được\" (id=\"measured\"): heavyLoad.tag trong site/src/data/measurements.json trên main không khớp $tag, nên trang không hiện số đo của bản này." \
-    "Kiểm bằng scripts/release/check-measurements.sh --tag $tag --commit <commit của tag>; số đo ghi bằng scripts/selftest/load/heavy.sh --record --tag $tag."
+  log_die "Trang $site_url không có mục \"Kiểm thử\" (id=\"tests\"): heavyLoad.tag hoặc typing.tag trong site/src/data/measurements.json trên main không khớp $tag, nên trang không hiện số đo của bản này." \
+    "Kiểm bằng scripts/release/check-measurements.sh --tag $tag --commit <commit của tag>; số đo ghi bằng heavy.sh và regression.sh với --record --tag $tag."
 }
 # A failing gh call is an error, not a state to wait through: deployment_done then returns 0 so
 # that wait_until ends, and the caller reads deploy_error.
@@ -288,18 +288,18 @@ deployment_done() {
 }
 deploy_state=""
 if (( dry && ( ! files_done || ! overview_done || pending_push || ahead ) )); then
-  log_phase_info "chạy thử: sau khi đẩy, sẽ chờ triển khai Production (tối đa $(( deploy_timeout / 60 )) phút), chạy check-site-appcast.sh rồi kiểm trang có mục \"Đo được\"" "sẽ làm"
+  log_phase_info "chạy thử: sau khi đẩy, sẽ chờ triển khai Production (tối đa $(( deploy_timeout / 60 )) phút), chạy check-site-appcast.sh rồi kiểm trang có mục \"Kiểm thử\"" "sẽ làm"
 elif site_ok; then
   if (( dry )); then
-    measured_ok || log_warn "(chạy thử) trang $site_url chưa có mục \"Đo được\" (id=\"measured\"): bản chạy thật dừng ở đây."
+    measured_ok || log_warn "(chạy thử) trang $site_url chưa có mục \"Kiểm thử\" (id=\"tests\"): bản chạy thật dừng ở đây."
   else
     wait_until -i 10 $measured_timeout measured_ok || measured_failed
   fi
-  log_phase_skip "trang đã phát đúng appcast của ${pushed_sha[1,9]} và có mục \"Đo được\""
+  log_phase_skip "trang đã phát đúng appcast của ${pushed_sha[1,9]} và có mục \"Kiểm thử\""
   skipped+=("chờ Vercel và kiểm trang (trang đã đúng)")
 elif (( dry )); then
   log_detail "${(@f)check_out}"
-  log_phase_info "chạy thử: trang chưa đúng, sẽ chờ triển khai Production, kiểm lại appcast rồi kiểm mục \"Đo được\"" "sẽ làm"
+  log_phase_info "chạy thử: trang chưa đúng, sẽ chờ triển khai Production, kiểm lại appcast rồi kiểm mục \"Kiểm thử\"" "sẽ làm"
 else
   log_phase_status "chờ triển khai Production của ${pushed_sha[1,9]}"
   wait_until -i 10 $deploy_timeout deployment_done \
@@ -311,7 +311,7 @@ else
   # The deployment is reported before the edge serves it everywhere: a few more tries.
   wait_until -i 10 60 site_ok || { log_detail "${(@f)check_out}"; log_die "check-site-appcast.sh không đạt: Sparkle chưa thấy bản mới, đừng báo bản đã ra."; }
   wait_until -i 10 $measured_timeout measured_ok || measured_failed
-  log_phase_ok "Vercel success · appcast trên trang khớp từng byte, Cache-Control đúng · mục \"Đo được\" có trên trang"
+  log_phase_ok "Vercel success · appcast trên trang khớp từng byte, Cache-Control đúng · mục \"Kiểm thử\" có trên trang"
   did+=("chờ Vercel và kiểm trang")
 fi
 

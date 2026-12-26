@@ -48,7 +48,7 @@ Test hiệu năng chạy trong mọi lần `swift test` với ngưỡng lỏng. 
 | Tầng | Gồm | Thời gian |
 |---|---|---|
 | L2, app thật có chủ đích | các ô của `scripts/selftest/typing/run.sh` mà thay đổi chạm tới, mỗi ô một lượt | vài phút |
-| L3, lượt đầy đủ | `scripts/selftest/typing/regression.sh --all` (trước phát hành: `--all --changed`, đoạn "Chỉ gõ lại ô đã đổi"), các app còn lại và bài tải nặng `scripts/selftest/load/heavy.sh` (D42) | đo trên máy M3 Max ngày 20/12/2026: `regression.sh --all` với 13 ca trên 9 app mất 18 phút với bộ gõ bản Debug bật log; ngay sau đó `--all --changed` mất 11 giây, vì chỉ một ô cần gõ lại; `heavy.sh` mất 6 phút với bản Debug (đo trước khi script đọc log bằng `log stream`); các app còn lại chưa đo |
+| L3, lượt đầy đủ | `scripts/selftest/typing/regression.sh --all` (trước phát hành: `--all --changed --record --tag <tag>`, đoạn "Chỉ gõ lại ô đã đổi" và [`Releasing.md`](docs/internal/Releasing.md)), các app còn lại và bài tải nặng `scripts/selftest/load/heavy.sh` (D42) | đo trên máy M3 Max ngày 20/12/2026: `regression.sh --all` với 13 ca trên 9 app mất 18 phút với bộ gõ bản Debug bật log; ngay sau đó `--all --changed` mất 11 giây, vì chỉ một ô cần gõ lại; `heavy.sh` mất 6 phút với bản Debug (đo trước khi script đọc log bằng `log stream`); các app còn lại chưa đo |
 
 - Thay đổi cần thêm L2 khi kết quả của nó phụ thuộc vào cách app đích trả lời bộ gõ. Đó là các trường hợp sau:
   - Lớp nối InputMethodKit (`Apps/DauInputMethod`): lớp này chưa có test offline.

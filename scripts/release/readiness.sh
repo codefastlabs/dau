@@ -12,12 +12,12 @@
 # Checks, each by the script that owns it (docs/internal/Releasing.md, "Đường beta"):
 #   due           pending.sh: whether a beta is due (a warning, never a failure)
 #   notes         compose-notes.sh --check: the notes file of the version
-#   measurements  check-measurements.sh --commit: heavy load (D42) and engine test count carry the tag
-#                 and were measured on the commit's product code
+#   measurements  check-measurements.sh --commit: the heavy load run (D42), the full typing run and the
+#                 engine test count carry the tag and were made on the commit's product code
 #   gate          check-release-gate.sh --commit: the commit is on origin/main and Test passed on it
 #   appcast       check-appcast.sh: the appcast on origin/main holds the newest published beta
-# Not checked, as no script can: the L3 run before a release (CONTRIBUTING.md, "Chọn test theo thay
-# đổi") and the releaser's approval to tag.
+# Not checked, as no script can: the apps of level L3 that regression.sh does not type in
+# (CONTRIBUTING.md, "Chọn test theo thay đổi") and the releaser's approval to tag.
 # Environment: DAU_RELEASE_CHECKS, a directory holding the five scripts above in place of
 # scripts/release; only scripts/tests/readiness-tests.sh sets it.
 # Exit status: 0 every check passes; 1 a check fails or the commit is not found; 2 bad usage (a tag of
@@ -98,9 +98,9 @@ ready=$(( ${#failed} == 0 ))
 log_facts "tag: $tag" "commit: $short" "due: $due" \
   "notes: ${result[notes]}" "measurements: ${result[measurements]}" "gate: ${result[gate]}" "appcast: ${result[appcast]}" \
   "ready: $( (( ready )) && print yes || print no )" \
-  "not_checked: L3 run, approval to tag"
+  "not_checked: L3 apps outside regression.sh, approval to tag"
 if (( ready )); then
-  log_done "Đủ điều kiện tag $tag trên $short (còn lượt L3 và lời đồng ý tag)"
+  log_done "Đủ điều kiện tag $tag trên $short (còn các app L3 ngoài regression.sh và lời đồng ý tag)"
   exit 0
 fi
 log_done "Chưa tag được $tag: ${(j:, :)failed} không đạt"
