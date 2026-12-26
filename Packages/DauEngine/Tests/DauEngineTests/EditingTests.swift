@@ -116,6 +116,24 @@ struct EditingTests {
     ])
     func backspaceTakesTheKeysOfTheMarksToo(_ c: Case) { expectTyped(c.keys, c.expected) }
 
+    /// D11 "⌫ trong từ": where it is not known what a ⌫ deleted, the word goes on from the text shown.
+    /// Neither its end nor its next letter gives back what the keys left would make of it.
+    @Test(arguments: [
+        ("nguwowif⌫", "ngườ"), ("toans⌫", "toá"), ("hoafn⌫", "hoà"), ("serverr⌫", "sẻver"),
+        ("withq⌫", "ưith"), ("thuowrk⌫", "thưở"), ("buafn⌫", "buà"),
+    ])
+    func goesOnFromTheTextShown(_ keys: String, _ shown: String) {
+        var engine = VietEngine()
+        for key in keys.unicodeScalars {
+            if key == "⌫" { engine.backspace() } else { _ = engine.handle(key) }
+        }
+        engine.goOnFromTextShown()
+        #expect(String(String.UnicodeScalarView(engine.shown)) == shown)
+        var next = engine
+        #expect(engine.endWord() == .passThrough)
+        #expect(next.handle("h") == .passThrough)
+    }
+
     /// D32: ⌫ leaves the tone where the deleted letter had put it; the next key, a word end
     /// too, puts it where the keys left do.
     @Test func toneReturnsAtTheNextKey() {
