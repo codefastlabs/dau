@@ -71,10 +71,22 @@ async function open(browser: Browser, setUp?: (page: Page) => Promise<void>) {
   return { page, asked, close: () => context.close() };
 }
 
+/** What the page tells a Mac by (src/components/platform.ts), as the check also runs on Linux. */
+const asMac = (page: Page) =>
+  page.setUserAgent({
+    userAgentMetadata: {
+      platform: "macOS",
+      platformVersion: "27.3.0",
+      architecture: "arm",
+      model: "",
+      mobile: false,
+    },
+  });
+
 const at = (page: Page) => page.evaluate(() => location.pathname + location.hash);
 
 async function onMac(browser: Browser, home: string, downloading: string) {
-  const { page, asked, close } = await open(browser);
+  const { page, asked, close } = await open(browser, asMac);
   await page.goto(origin + home, { waitUntil: "networkidle0" });
   await page.click('#top a[href$="/downloading#start"]');
   expect(await until(() => asked.length === 1), `${home}: bấm nút thì tải đúng một lần`);
@@ -95,7 +107,7 @@ async function onMac(browser: Browser, home: string, downloading: string) {
 }
 
 async function fromSharedLink(browser: Browser) {
-  const { page, asked, close } = await open(browser);
+  const { page, asked, close } = await open(browser, asMac);
   await page.goto(`${origin}/downloading`, { waitUntil: "networkidle0" });
   expect(
     await until(async () => (await at(page)) === "/#download"),
