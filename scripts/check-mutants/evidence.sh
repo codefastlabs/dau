@@ -16,8 +16,8 @@
 
 typeset -gA code_key suite_key evidence_lines
 
-# A test file may use what another one declares, at its top level or in an extension there. Any mention
-# of such a name counts, so a file is asked for too often rather than missed.
+# A test file may use what another one declares, at its top level or in an extension there, and does not
+# keep private. Any mention of such a name counts, so a file is asked for too often rather than missed.
 suites_using_suites() { # test file... -> "file TAB other file it uses" per line
   awk '
     function note(line, n) { sub(/[^A-Za-z0-9_].*$/, "", line); if (line != "") { owners[line] = owners[line] " " FILENAME } }
@@ -25,7 +25,7 @@ suites_using_suites() { # test file... -> "file TAB other file it uses" per line
     /^extension / { inside = 1 }
     /^}/ { inside = 0 }
     match($0, /^(@[A-Za-z]+ |final |public )*(struct|class|enum|actor|protocol|func|let|var|typealias) /) { note(substr($0, RSTART + RLENGTH)) }
-    inside && match($0, /^    ([a-z@]+ )*(func|let|var) /) { note(substr($0, RSTART + RLENGTH)) }
+    inside && !/^    ([a-z@]+ )*(file)?private / && match($0, /^    ([a-z@]+ )*(func|let|var) /) { note(substr($0, RSTART + RLENGTH)) }
     END {
       for (f in text) {
         n = split(text[f], words, /[^A-Za-z0-9_]+/)

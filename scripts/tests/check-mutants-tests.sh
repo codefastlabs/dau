@@ -187,7 +187,7 @@ print -r -- 'dependencies: [ .package(path: "../Base") ]' > $dir/root/Packages/F
 print -r -- 'let base = 1' > $dir/root/Packages/Base/Sources/Base/Base.swift
 print -r -- 'struct QuickTests { let table = SharedCase.all }' > $tests/QuickTests.swift
 print -r -- $'struct SharedTests {}\nstruct SharedCase { static let all = 1 }' > $tests/SharedTests.swift
-print -r -- 'struct OtherTests {}' > $tests/OtherTests.swift
+print -r -- $'struct OtherTests {}\nextension SharedCase {\n    fileprivate static let all = 2\n}' > $tests/OtherTests.swift
 print -r -- 'func helper() {}' > $tests/Helper.swift
 # Files that must keep what they hold after each case, and the case itself.
 after_change() { # file text: what a second run does once `file` ends with `text`
@@ -206,7 +206,7 @@ d=$(tsv one-proof $killed_row)
 checking $d; expect_eq "mọi mutant có bằng chứng: thoát 0" $? 0
 expect_eq "mọi mutant có bằng chứng: không chạy test nào, kể cả baseline" "$(wc -l < $FAKE_LOG | tr -d ' ')" 0
 expect_eq "tóm tắt nêu số mutant giữ lại và không sót tiến trình" "$(fact kept) $(fact left_running)" "kept: 1 left_running: 0"
-expect_eq "sửa một nhóm test không liên quan: vẫn giữ" "$(after_change $tests/OtherTests.swift '// new')" "plain=killed/kept "
+expect_eq "sửa một nhóm test chỉ trùng tên ở phần riêng của nó: vẫn giữ" "$(after_change $tests/OtherTests.swift '// new')" "plain=killed/kept "
 expect_eq "sửa nhóm test đã bắt nó: chạy lại" "$(after_change $tests/QuickTests.swift '// new')" "plain=killed/fast "
 expect_eq "sửa file test mà nhóm đó dùng: chạy lại" "$(after_change $tests/SharedTests.swift '// new')" "plain=killed/fast "
 expect_eq "sửa file phụ trợ của test: chạy lại" "$(after_change $tests/Helper.swift '// new')" "plain=killed/fast "
