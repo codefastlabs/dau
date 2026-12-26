@@ -11,8 +11,11 @@ import Testing
 /// (`docs/internal/RealRuns.md`, "Tính offline trước").
 ///
 /// `⌫`, `←` and `⏎` are keys. The app runs three others itself, and they never reach the input
-/// method: `↩` Return, `␈` a ⌫, and `␗` ⌃W, of which it sees only ⌃ go down and up. Nor do two
-/// clicks, as in JetBrains IDEs: `◂` puts the caret one letter back, `▣` selects the word before it.
+/// method: `↩` Return, `␈` a ⌫, and `␗` ⌃W, of which it sees only ⌃ go down and up. Nor does what
+/// the person does with the mouse in an app that tells of no click, as JetBrains IDEs: `◂` puts the
+/// caret one letter back, `▣` selects the word before it, `↶` undoes the last change. `✎` is the
+/// correction macOS makes of the word before the last character, and from `⊘` on the field gives no
+/// text.
 ///
 /// Older versions of the input method are built with this file: it uses only `FakeDocument`,
 /// `UnseenShortcut` and what `InPlaceComposer` does at a key and at ⌃.
@@ -20,6 +23,10 @@ struct TypingCase {
     let keys: String
     /// The text the field must hold; nil when only a change between versions says something.
     let expected: String?
+    /// It must hold what it does when the input method is told of the mouse, at the same settings.
+    var asWhenToldOfMouse = false
+    /// `expected` rests on D20: with D20 off only a change between versions says something.
+    var needsD20 = false
 
     /// Keys and the word they give, alone and before any separator.
     static let words: [(keys: String, shown: String)] = [
@@ -53,8 +60,29 @@ struct TypingCase {
         }
     }
 
+    static let vniTones: [Unicode.Scalar: String] = [
+        "\u{301}": "1", "\u{300}": "2", "\u{309}": "3", "\u{303}": "4", "\u{323}": "5",
+    ]
+    static let vniMarks: [Unicode.Scalar: String] = [
+        "\u{302}": "6", "\u{31B}": "7", "\u{306}": "8", "đ": "d9", "Đ": "D9",
+    ]
+    /// The words in VNI: a mark is the digit after its letter, the tone the one that ends the word.
+    static let vniWords = words.map { word in
+        var (keys, tone) = ("", "")
+        for scalar in word.shown.decomposedStringWithCanonicalMapping.unicodeScalars {
+            if let digit = vniTones[scalar] {
+                tone = digit
+            } else {
+                keys += vniMarks[scalar] ?? String(scalar)
+            }
+        }
+        return (keys: keys + tone, shown: word.shown)
+    }
+
     /// `count` lines of two to five words; the same ones on every run.
-    static func lines(_ count: Int, seed: UInt64 = 1) -> [TypingCase] {
+    static func lines(
+        _ count: Int, seed: UInt64 = 1, of words: [(keys: String, shown: String)] = words
+    ) -> [TypingCase] {
         var random = Seeded(state: seed)
         return (0..<count).map { _ in
             var keys = ""
@@ -73,9 +101,11 @@ struct TypingCase {
     }
 
     /// `count` such lines with one to three edits put anywhere.
-    static func editedLines(_ count: Int) -> [TypingCase] {
+    static func editedLines(
+        _ count: Int, of words: [(keys: String, shown: String)] = words
+    ) -> [TypingCase] {
         var random = Seeded(state: 2)
-        return lines(count, seed: 3).map { line in
+        return lines(count, seed: 3, of: words).map { line in
             var keys = Array(line.keys)
             for _ in 0..<Int.random(in: 1...3, using: &random) {
                 let edit = ["⌫", "⌫⌫", "←"].randomElement(using: &random)!
@@ -108,25 +138,82 @@ struct TypingCase {
         }
     }
 
-    /// `count` lines whose last word, a slip and its ⌫ in half of them, is clicked into or selected
-    /// by a click the input method does not see, then deleted from or typed over. The text should be
-    /// the one a click it sees gives.
-    static func linesWithUnseenClicks(_ count: Int) -> [TypingCase] {
+    /// `count` lines whose last word, a slip and its ⌫ in half of them, is clicked into, selected, or
+    /// taken back by an undo with the mouse, and goes on or ends after that.
+    static func linesWithUnseenMouse(
+        _ count: Int, of words: [(keys: String, shown: String)] = words
+    ) -> [TypingCase] {
         var random = Seeded(state: 6)
         return (0..<count).map { _ in
             let word = words.randomElement(using: &random)!
             let other = words.randomElement(using: &random)!.keys
             let back = String(
                 repeating: "◂", count: Int.random(in: 1...word.shown.count, using: &random))
-            let after = ["▣" + other, "▣⌫" + other, back, back + "⌫", back + other]
-                .randomElement(using: &random)!
-            let keys =
-                words.randomElement(using: &random)!.keys + " " + word.keys
-                + (Bool.random(using: &random) ? "q⌫" : "") + after + " "
+            let after = [
+                "▣" + other, "▣⌫" + other, back, back + "⌫", back + other,
+                "↶", "↶" + word.keys.suffix(1), "↶↶" + word.keys.suffix(2), "↶⌫",
+            ].randomElement(using: &random)!
             return TypingCase(
-                keys: keys,
-                expected: TypingCase(keys: keys, expected: nil).typed(seesClicks: true).text)
+                keys: words.randomElement(using: &random)!.keys + " " + word.keys
+                    + (Bool.random(using: &random) ? "q⌫" : "") + after + " ",
+                expected: nil, asWhenToldOfMouse: true)
         }
+    }
+
+    /// `count` lines with one word macOS corrects at the space after it. In a third of them the word
+    /// lacked only its tone, and ⌫ and the tone key come too late: the text stays (D20 "Từ hệ thống
+    /// vừa sửa"). A new word follows in another third, and ⌫ goes back into the word in the last.
+    static func linesWithCorrections(_ count: Int) -> [TypingCase] {
+        var random = Seeded(state: 7)
+        return (0..<count).map { _ in
+            let word = words.randomElement(using: &random)!
+            let next = words.randomElement(using: &random)!
+            switch Int.random(in: 0..<3, using: &random) {
+            case 0:
+                let late = tonedWords.randomElement(using: &random)!
+                return TypingCase(
+                    keys: late.keys.dropLast() + " ✎⌫" + late.keys.suffix(1) + " ",
+                    expected: late.shown + " ", needsD20: true)
+            case 1:
+                return TypingCase(
+                    keys: word.keys + " ✎" + next.keys + " ",
+                    expected: corrected(word.shown) + " " + next.shown + " ")
+            default:
+                let edit = [
+                    "⌫" + word.keys.suffix(1), "⌫⌫" + word.keys.suffix(2), "⌫⌫" + next.keys,
+                ]
+                .randomElement(using: &random)!
+                return TypingCase(keys: word.keys + " ✎" + edit + " ", expected: nil)
+            }
+        }
+    }
+
+    /// The words that end with their tone key. One that ends in c, p or t is left out: without its tone
+    /// it is no word, and its end gives the keys back (D4).
+    static let tonedWords = words.filter {
+        "sfrxj".contains($0.keys.last!) && $0.keys != $0.shown && !"cpt".contains($0.shown.last!)
+    }
+    static let toned = Dictionary(
+        uniqueKeysWithValues: tonedWords.map { word in
+            var bare = word.shown.decomposedStringWithCanonicalMapping.unicodeScalars
+            bare.removeAll { vniTones[$0] != nil }
+            return (String(bare).precomposedStringWithCanonicalMapping, word.shown)
+        })
+
+    /// `lines` in a field that gives no text, and `editedLines` where only a change says something.
+    static func linesWithNoText(_ count: Int) -> [TypingCase] {
+        (lines(count).filter { !$0.keys.contains("↩") } + editedLines(count)).map {
+            TypingCase(keys: "⊘" + $0.keys, expected: $0.expected)
+        }
+    }
+
+    /// What the correction makes of `word`: the tone it lacks, else a mark more, or a letter less in a
+    /// long one.
+    static func corrected(_ word: String) -> String {
+        if let toned = toned[word] { return toned }
+        guard word.count < 5 else { return String(word.dropLast()) }
+        let marked = word.map { ["a": "ă", "o": "ô", "e": "ê", "u": "ư"][$0] ?? $0 }
+        return String(marked)
     }
 
     private static func linesWithSlips(
@@ -152,17 +239,20 @@ struct TypingCase {
         String(separator.map { $0 == "⏎" || $0 == "↩" ? "\n" : $0 })
     }
 
-    /// The field after the keys, typed 0.2 s apart, and 0.5 s after a click.
-    func typed(_ settings: DauSettings = .defaults, seesClicks: Bool = false) -> FakeDocument {
+    /// The field after the keys, typed 0.2 s apart, and 0.5 s after the mouse.
+    func typed(_ settings: DauSettings = .defaults, toldOfMouse: Bool = false) -> FakeDocument {
         var engine = VietEngine(options: settings.engineOptions)
         var composer = InPlaceComposer()
         composer.addMarksEnabled = settings.addMarksToTypedWords
         let field = FakeDocument()
         let client: any InPlaceClient =
-            keys.contains(where: "␈␗◂▣".contains) ? FieldCuttingRanges(document: field) : field
+            keys.contains(where: "␈␗◂▣↶✎".contains) ? FieldCuttingRanges(document: field) : field
         var modifiers = UnseenShortcut()
+        var changes: [(text: String, cursor: Int)] = []
         for key in keys.unicodeScalars {
             field.now += 0.2
+            let before = (text: field.text, cursor: field.cursor)
+            defer { if field.text != before.text, key != "↶" { changes.append(before) } }
             let route: KeyRoute
             switch key {
             case "↩":
@@ -180,16 +270,24 @@ struct TypingCase {
                         time: field.now, engine: &engine, client: client)
                 }
                 continue
-            case "◂", "▣":
+            case "◂", "▣", "↶":
                 field.now += 0.3
-                if seesClicks {
+                if toldOfMouse {
                     _ = composer.handle(.ignore, time: field.now, engine: &engine, client: client)
                 }
-                if key == "◂" {
-                    field.cursor = max(0, field.cursor - 1)
-                } else {
-                    field.selectWordBeforeCursor()
+                switch key {
+                case "◂": field.cursor = max(0, field.cursor - 1)
+                case "▣": field.selectWordBeforeCursor()
+                default:
+                    guard let last = changes.popLast() else { continue }
+                    (field.text, field.cursor, field.selectionLength) = (last.text, last.cursor, 0)
                 }
+                continue
+            case "✎":
+                field.autocorrect(to: Self.corrected(field.wordBeforeLastCharacter()))
+                continue
+            case "⊘":
+                field.noText = true
                 continue
             case "⌫": route = .backspace
             case "←": route = .ignore
@@ -204,8 +302,8 @@ struct TypingCase {
     }
 }
 
-/// `document` for an app that runs ⌫ or ⌃W itself, or tells of no click: a range that counts letters the input method did
-/// not see go is cut at the end of the text.
+/// `document` for an app that changes its text without the input method: a range that counts letters
+/// that are gone is cut at the end of the text.
 private struct FieldCuttingRanges: InPlaceClient {
     let document: FakeDocument
 
@@ -226,6 +324,16 @@ private struct FieldCuttingRanges: InPlaceClient {
 }
 
 extension FakeDocument {
+    fileprivate func wordBeforeLastCharacter() -> String {
+        var letters = Array(String(decoding: Array(text.utf16)[..<cursor], as: UTF16.self))
+        var word: [Character] = []
+        _ = letters.popLast()
+        while let last = letters.popLast(), last.isLetter || last.isNumber {
+            word.insert(last, at: 0)
+        }
+        return String(word)
+    }
+
     /// A double click on the word that ends at the cursor.
     fileprivate func selectWordBeforeCursor() {
         selectionLength =
@@ -257,16 +365,22 @@ private struct Seeded: RandomNumberGenerator {
     }
 }
 
+extension DauSettings {
+    fileprivate static let vni = DauSettings(typingMethod: .vni)
+}
+
 @Suite("Key sequences typed through two versions of the input method")
 struct TypingChangeTests {
     static let environment = ProcessInfo.processInfo.environment
 
     @Test("words, unseen Returns and lines come out as the list says")
     func expectedText() {
-        for item in TypingCase.aroundUnseenReturn.prefix(300) + TypingCase.lines(300)
-            + TypingCase.linesWithDeletedWords(300)
-        {
-            #expect(item.typed().text == item.expected, "\(item.keys)")
+        var cases: [TypingCase] = Array(TypingCase.aroundUnseenReturn.prefix(300))
+        cases += TypingCase.lines(300) + TypingCase.linesWithDeletedWords(300)
+        cases += TypingCase.linesWithNoText(300).filter { $0.expected != nil }
+        for item in cases { #expect(item.typed().text == item.expected, "\(item.keys)") }
+        for item in TypingCase.lines(300, of: TypingCase.vniWords) {
+            #expect(item.typed(.vni).text == item.expected, "\(item.keys)")
         }
     }
 
@@ -277,19 +391,32 @@ struct TypingChangeTests {
         var cases =
             TypingCase.aroundUnseenReturn + TypingCase.lines(6000) + TypingCase.editedLines(6000)
             + TypingCase.linesWithDeletedWords(2000) + TypingCase.linesWithUnseenBackspaces(2000)
-            + TypingCase.linesWithUnseenClicks(2000)
+            + TypingCase.linesWithUnseenMouse(3000) + TypingCase.linesWithCorrections(1500)
+            + TypingCase.linesWithNoText(750)
+        var vniCases =
+            TypingCase.lines(1500, of: TypingCase.vniWords)
+            + TypingCase.editedLines(1500, of: TypingCase.vniWords)
+            + TypingCase.linesWithUnseenMouse(1500, of: TypingCase.vniWords)
         if let path = Self.environment["DAU_TYPING_KEYS"] {
             cases = try String(contentsOfFile: path, encoding: .utf8).split(separator: "\n")
                 .map { TypingCase(keys: String($0), expected: nil) }
+            vniCases = []
         }
         var noMarks = DauSettings.defaults
         noMarks.addMarksToTypedWords = false
         var out = ""
-        for (name, settings) in [("mặc định", DauSettings.defaults), ("tắt D20", noMarks)] {
+        for (name, settings, cases) in [
+            ("mặc định", DauSettings.defaults, cases), ("tắt D20", noMarks, cases),
+            ("VNI", .vni, vniCases),
+        ] {
             for item in cases {
                 let field = item.typed(settings)
+                let expected =
+                    item.asWhenToldOfMouse
+                    ? item.typed(settings, toldOfMouse: true).text
+                    : item.needsD20 && !settings.addMarksToTypedWords ? nil : item.expected
                 let fields = [
-                    name, item.keys, item.expected ?? "-", field.text, String(field.calls.count),
+                    name, item.keys, expected ?? "-", field.text, String(field.calls.count),
                 ]
                 out +=
                     fields.map { $0.replacingOccurrences(of: "\n", with: "⏎") }
