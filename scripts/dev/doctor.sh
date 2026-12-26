@@ -21,6 +21,7 @@
 set -uo pipefail
 root=${0:A:h:h:h}
 source "${0:A:h:h}/lib/log.sh"
+source "${0:A:h:h}/lib/swift-testing.sh"
 source "${0:A:h:h}/lib/bundle-info.sh"
 source "${0:A:h:h}/lib/args.sh"
 source "${0:A:h:h}/lib/xcode-pin.sh"

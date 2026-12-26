@@ -2,13 +2,16 @@
 # Mutation check of the offline Swift tests: each mutant brings back a bug the project already fixed.
 # Side effects: builds
 #
-# Usage: scripts/check-mutants/check.sh [--only ID,ID] [--list] [--workers N] [--timeout S] [--input DIR] [--out DIR] [-h|--help]
+# Usage: scripts/check-mutants/check.sh [--only ID,ID] [--list] [--fresh | --recheck N] [--workers N] [--timeout S] [--input DIR] [--out DIR] [-h|--help]
 #
 # A mutant is one small source change. The check applies each mutant to a copy of Packages/, runs
 # the `swift test` of the mutant's own package and reports whether the tests catch it. Nothing
 # under the real Packages/ is ever written.
 #   --only ID,ID   run only these mutants (every id must exist)
 #   --list         validate the data, print each mutant (id, package, fix) and exit 0; no build
+#   --fresh        run every mutant, whatever an earlier run proved
+#   --recheck N    run N of the mutants whose earlier catch still stands all the same, picked at random:
+#                  one the tests now miss means that the evidence was wrong, and all of it is dropped
 #   --workers N    mutants tested at the same time (default 2, so the Mac stays usable; at most
 #                  half the cores, but 2 on a small machine), each worker in its own copy
 #   --timeout S    seconds one `swift test` may run (default 600); past it the process tree is
@@ -34,9 +37,12 @@
 # package TAB name as `swift test list` prints it. A name that is no test of its package stops the
 # check with exit 2, once that package has mutants to run.
 #
+# Evidence: a mutant caught before is not run again while nothing that catch rests on has changed: the
+# code compiled, the mutant and one suite that failed (evidence.sh). <out>/evidence.tsv keeps it.
+#
 # Order: validate every row first (any bad row: file:line and the reason, exit 2, nothing built),
 # mirror Packages/ with rsync into one copy per worker (<out>/w<N>/Packages, kept between runs so
-# builds are incremental), run a baseline `swift test` with every test once per package with
+# builds are incremental), leave out the mutants with evidence, run a baseline `swift test` with every test once per package with
 # mutants (red baseline: exit 2), check heavy-tests.txt, then
 #   1. every mutant without the heavy tests, the workers taking from one queue, the package with
 #      the most mutants first;
@@ -44,7 +50,7 @@
 #      every test and nothing else of this check running. Only this second run says "survived" or,
 #      with more than one worker, "timeout": the load of the other workers can cause neither.
 # Logs: <out>/logs/baseline-<Package>.log, <id>.log and <id>-all.log (second run). <out>/results.tsv
-# has one line per mutant: id, verdict, seconds, failed tests, run that settled it (fast or all).
+# has one line per mutant: id, verdict, seconds, failed tests, run that settled it (fast, all or kept).
 # Verdict of a mutant: killed (swift test fails and tests ran; prints how many tests failed),
 # crashed (the test process died before its summary: a trap or a signal, caught as well, named
 # apart because no test said what was wrong), build_error (swift test failed before any test ran:
@@ -59,14 +65,18 @@ here=${0:A:h}
 selfroot=${here:h:h}
 source "$selfroot/scripts/lib/log.sh"
 source "$selfroot/scripts/lib/args.sh"
+source "$selfroot/scripts/lib/swift-testing.sh"
+source "$here/evidence.sh"
 
 root=${DAU_MUTANTS_ROOT:-$selfroot}
 root=${root:A}
-data=$here only=() list=0 timeout=600 workers=2 work=$root/build/mutants
+data=$here only=() list=0 fresh=0 recheck=0 timeout=600 workers=2 work=$root/build/mutants
 while (( $# )); do
   case $1 in
     --only)    arg_list only "$@"; shift 2 ;;
     --list)    list=1; shift ;;
+    --fresh)   fresh=1; shift ;;
+    --recheck) arg_int "$@"; recheck=$2; shift 2 ;;
     --workers) arg_int "$@"; workers=$2; (( workers > 0 )) || arg_missing "--workers cần số lớn hơn 0"; shift 2 ;;
     --timeout) arg_int "$@"; timeout=$2; (( timeout > 0 )) || arg_missing "--timeout cần số giây lớn hơn 0"; shift 2 ;;
     --input)   arg_value "$@"; data=${2:A}; shift 2 ;;
@@ -76,8 +86,10 @@ while (( $# )); do
   esac
 done
 [[ -d $data ]] || arg_missing "--input: $data không phải thư mục"
+(( fresh && recheck )) && arg_conflict --fresh --recheck
 
 logs=$work/logs
+evidence=$work/evidence.tsv
 
 # decode TEXT: sets REPLY; \n newline, \t tab, \\ backslash, any other \x stays as written.
 decode() {
@@ -327,6 +339,26 @@ for k in {1..$workers}; do
 done
 log_phase_ok "đã chép Packages/ thành $workers bản (giữ .build giữa các lần chạy)"
 
+# --- Evidence ------------------------------------------------------------------------------------
+names_of() { local i; for i in "$@"; do print -r -- $ids[i]; done; }   # index... -> their ids
+wanted=()
+for i in $selected; do (( ${wanted[(Ie)$pkgs[i]]} )) || wanted+=($pkgs[i]); done
+evidence_read $work/w1/Packages $wanted
+typeset -a keys kept again
+for i in $selected; do
+  evidence_key $pkgs[i] $files[i] "$olds[i]" "$news[i]"; keys[i]=$REPLY
+  (( fresh )) || { evidence_of $ids[i] $keys[i] $pkgs[i] && kept+=($i) }
+done
+if (( recheck && $#kept )); then
+  order=()
+  for i in $kept; do order+=("$(( RANDOM * 32768 + RANDOM )) $i"); done
+  again=(${${(on)order}[1,$recheck]#* })
+  kept=(${kept:|again})
+fi
+selected=(${selected:|kept})
+(( $#kept == 0 )) || log_phase_ok "$#kept mutant: bằng chứng cũ còn đúng, không chạy lại"
+(( $#again == 0 )) || log_detail "kiểm chéo $#again mutant có bằng chứng: ${(j:, :)${(f)"$(names_of $again)"}}"
+
 typeset -A mutants_of
 for i in $selected; do mutants_of[$pkgs[i]]=$(( ${mutants_of[$pkgs[i]]:-0} + 1 )); done
 by_count=()
@@ -364,10 +396,11 @@ start_mutant() { # worker mutant log [swift test argument...]
   start_swift $k $pkgs[i] $logfile test "$@"
 }
 
-killed=() crashed=() survived=() build_error=() timeouts=() unsettled=()
+killed=() crashed=() survived=() build_error=() timeouts=() unsettled=() missed=()
 typeset -i settled_count=0
 results=$work/results.tsv
 : > $results
+for i in $kept; do killed+=($ids[i]); printf '%s\tkilled\t0.0\t-\tkept\n' $ids[i] >> $results; done
 show_progress() { # the live view's row while mutants run; elsewhere a mutant's phase is its result line
   (( DAU_LOG_LIVE && settled_count < $#selected )) || return 0
   log_phase "Mutant" "$settled_count/$#selected mutant đã có kết quả"
@@ -395,7 +428,7 @@ judge() { # worker fast|all: what the run that just ended says about the worker'
     settle $i timeout fail $stage "quá hạn $timeout giây, tính là bị bắt"
   elif (( run_status == 0 )); then
     if [[ $stage == fast ]]; then unsettled+=($i); return; fi
-    survived+=($id)
+    survived+=($id) missed+=($i)
     settle $i survived fail $stage "SỐNG SÓT, test không bắt được ($whats[i])"
   elif ! tests_ran $run_log; then
     build_error+=($id)
@@ -405,6 +438,7 @@ judge() { # worker fast|all: what the run that just ended says about the worker'
     settle $i crashed ok $stage "bị bắt, tiến trình test sập ($run_log)"
   else
     killed+=($id)
+    evidence_note $id $keys[i] $pkgs[i] $run_log
     settle $i killed ok $stage "bị bắt, $(failing_tests $run_log) test hỏng"
   fi
 }
@@ -437,7 +471,16 @@ done
 
 second_run=()
 for i in $unsettled; do second_run+=($ids[i]); done
-log_facts "killed: $#killed ${killed}" "crashed: $#crashed ${crashed}" "survived: $#survived ${survived}" \
+wrong=(${again:*missed})
+if (( $#wrong )); then
+  rm -f $evidence
+  log_error "Bằng chứng cũ sai ở ${(j:, :)${(f)"$(names_of $wrong)"}}: đã bỏ mọi bằng chứng, chạy lại từ đầu"
+fi
+left=(${(f)"$(worker_processes '[0-9]+')"})
+times > $work/times   # in this shell: a subshell has run no test
+cpu=$(awk '{ for (i = 1; i <= NF; i++) { split($i, t, /[ms]/); s += t[1] * 60 + t[2] } } END { printf "%.0f", s }' $work/times)
+log_facts "kept: $#kept" "rechecked: $#again" "cpu_seconds: $cpu" "wall_seconds: $SECONDS" "left_running: $#left" \
+  "killed: $#killed ${killed}" "crashed: $#crashed ${crashed}" "survived: $#survived ${survived}" \
   "build_error: $#build_error ${build_error}" "timeout: $#timeouts ${timeouts}" \
   "second_run: $#second_run ${second_run}" "logs: $logs" "results: $results"
 (( $#survived || $#build_error || $#timeouts )) && rc=1 || rc=0

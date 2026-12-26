@@ -30,14 +30,16 @@ Không bộ test nào cần Apple ID.
 | Script (`scripts/`) và hook của agent (`.claude/hooks/`): quy ước của mọi script (`script-conventions-tests.sh`) và logic của từng script, thư viện hay công cụ Swift; tên file test nói thứ được kiểm | mọi file `scripts/tests/*-tests.sh`, mỗi file chạy riêng (ví dụ `scripts/tests/appcast-tests.sh`) |
 | Trang web (`site/`): kiểu, lint, định dạng, test chuỗi, build và kiểm đầu ra | `pnpm --dir site install --frozen-lockfile`, rồi `pnpm --dir site typecheck`, `lint`, `format:check`, `test`, `build`. Bản Node và pnpm theo `site/package.json`. |
 
+Swift Testing khởi động mọi test cùng lúc, nên một lần `swift test` chiếm gần hết các lõi mà phần lớn chỉ để chờ khoá của nhau. Khi gọi lệnh trực tiếp, hãy đặt `SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=2` trước nó: vẫn đủ test, xong sớm hơn và ít CPU hơn hẳn. Các script đã tự đặt; số đo nằm ở đầu `scripts/lib/swift-testing.sh`.
+
 Test hiệu năng chạy trong mọi lần `swift test` với ngưỡng lỏng. Khẳng định về hiệu năng của engine cần số đo của bản Release, lấy bằng `swift test -c release --package-path Packages/DauEngine --filter Performance`. Thời gian bộ gõ xử lý một phím trong app thật đo bằng bản Debug, vì chỉ bản đó có nhật ký từng phím (D8, D42 (Ngưỡng hiệu năng)).
 
 ### Chọn test theo thay đổi
 
 **Trước mỗi commit: `scripts/dev/check.sh`.** Script xem file nào đã đổi và chỉ chạy phần liên quan: test của gói đã sửa và của mọi gói dùng nó (file `.md` trong gói không tính), test của script đã sửa, bản build khi đổi app. Khi mã của engine hay của bộ gõ đổi, script còn chạy hai bước:
 
-- **So chữ gõ ra** (`scripts/check-typing-change/check.sh`): gõ cùng hơn 35.000 chuỗi phím qua bản cũ và bản đang sửa, rồi báo chuỗi nào từ đúng thành sai. Muốn hỏi một chuỗi phím cụ thể thì gọi thẳng script đó với `--keys`, thay cho việc tự viết chương trình thử.
-- **Đột biến** (`scripts/check-mutants/check.sh`): đưa một lỗi đã sửa quay lại và xem test có bắt được không. Trước commit, script chỉ chạy các bản vừa thêm vào danh mục và kiểm danh mục còn khớp mã. Mỗi bản sửa lỗi thêm vào danh mục (`scripts/check-mutants/*.tsv`) một bản đột biến, ở commit ngay sau commit sửa vì cột `fix` ghi mã của commit đó. Bản sống sót nghĩa là test chưa phủ lỗi: thêm test trong commit của bản đột biến.
+- **So chữ gõ ra** (`scripts/check-typing-change/check.sh`): gõ cùng hơn 39.000 chuỗi phím qua bản cũ và bản đang sửa, rồi báo chuỗi nào từ đúng thành sai. Muốn hỏi một chuỗi phím cụ thể thì gọi thẳng script đó với `--keys`, thay cho việc tự viết chương trình thử.
+- **Đột biến** (`scripts/check-mutants/check.sh`): đưa một lỗi đã sửa quay lại và xem test có bắt được không. Trước commit, `scripts/dev/check.sh` chạy các bản vừa thêm vào danh mục và các bản thuộc file mã vừa đổi, rồi kiểm danh mục còn khớp mã. Bản đã bị bắt chỉ chạy lại khi một thứ mà lần bắt đó dựa vào đã đổi: mã được biên dịch, trình biên dịch, chính bản đột biến hay nhóm test đã bắt nó. Lượt trước khi push chạy lại thêm năm bản ngẫu nhiên còn bằng chứng để kiểm chéo (`--recheck 5`), còn `--fresh` chạy lại tất cả. Mỗi bản sửa lỗi thêm vào danh mục (`scripts/check-mutants/*.tsv`) một bản đột biến, ở commit ngay sau commit sửa vì cột `fix` ghi mã của commit đó. Bản sống sót nghĩa là test chưa phủ lỗi: thêm test trong commit của bản đột biến.
 
 **Trước khi push lên `main`: `scripts/dev/check.sh --all`.** Script chạy mọi thứ mà workflow Test chạy cùng trọn danh mục đột biến, để lỗi lộ ra trên máy trước khi lên CI. Phần nào không đổi nội dung từ lần đạt trước thì được bỏ qua. Hook `pre-push` chỉ hỏi commit đã đạt đủ chưa, không tự chạy.
 

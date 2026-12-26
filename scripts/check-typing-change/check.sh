@@ -22,6 +22,7 @@ set -uo pipefail
 root=${0:A:h:h:h}
 source $root/scripts/lib/log.sh
 source $root/scripts/lib/args.sh
+source $root/scripts/lib/swift-testing.sh
 
 ref=HEAD keys=()
 while (( $# )); do

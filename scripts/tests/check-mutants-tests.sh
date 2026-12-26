@@ -9,6 +9,9 @@
 # real one: killed, crashed, survived, build_error and timeout; a mutant the first run misses is
 # tested again with every test; a name in heavy-tests.txt that is no test; two workers at once,
 # each in its own copy; a red baseline; a run that is stopped leaves no process and a clean copy.
+# Evidence: a caught mutant is not run again, and is again once the code, a package it depends on, the
+# compiler, the suite that caught it or a test file that suite uses changes; --fresh and --recheck run
+# it all the same; evidence of a catch the tests do not make is found out and dropped.
 # The script runs against a fixture: --input is the directory of the TSV files and the
 # environment variable DAU_MUTANTS_ROOT the root its file paths are relative to.
 # Usage: scripts/tests/check-mutants-tests.sh
@@ -103,8 +106,9 @@ cat > $dir/bin/swift <<'EOF'
 #!/bin/zsh
 setopt extended_glob
 zmodload zsh/datetime
-path_of=${@[${@[(i)--package-path]}+1]}
-source_text="$(cat $path_of/Sources/Fixture/*.swift)"
+path_of=${@[${@[(i)--package-path]}+1]:-}
+[[ $1 == --version ]] || source_text="$(cat $path_of/Sources/Fixture/*.swift)"
+if [[ $1 == --version ]]; then print "stand-in ${FAKE_COMPILER:-1}"; exit 0; fi
 if [[ $2 == list ]]; then print -rl -- 'FixtureTests.Quick/quick()' 'FixtureTests.Slow/slow()'; exit 0; fi
 start=$EPOCHREALTIME
 heavy=1; [[ " $* " == *' --skip ^FixtureTests\.Slow/slow\(\)(/|$) '* ]] && heavy=0
@@ -122,6 +126,7 @@ fi
 print -r -- "$start $EPOCHREALTIME heavy=$heavy $path_of" >> $FAKE_LOG
 if [[ $source_text == *'a\\c'* ]]; then print "error: Exited with unexpected signal code 5"; exit 1; fi
 if [[ $source_text == *'let a = '[^1]* || ( $heavy == 1 && $source_text == *'limit2 = 3'* ) ]]; then
+  print '✘ Test quick() recorded an issue at QuickTests.swift:3:9: Expectation failed: a == 1'
   print '✘ Test quick() failed after 0.001 seconds with 1 issue.'
   print '✘ Test run with 2 tests in 2 suites failed after 0.001 seconds with 1 issue.'
   exit 1
@@ -132,6 +137,7 @@ chmod +x $dir/bin/swift
 out=$dir/out
 checking() { # data-directory argument...: a run with the stand-in; its text in $dir/run.txt
   : > $FAKE_LOG
+  (( ${keep_evidence:-0} )) || rm -f $out/evidence.tsv
   PATH=$dir/bin:$PATH DAU_OUTPUT=agent DAU_MUTANTS_ROOT=$dir/root $check --out $out --input "$@" > $dir/run.txt 2>&1
 }
 verdicts() { sort $out/results.tsv | awk -F'\t' '{ printf "%s=%s/%s ", $1, $2, $5 }'; }
@@ -174,6 +180,56 @@ expect_eq "nêu tên test không còn" "$(grep -c 'không có test «FixtureTest
 expect_eq "không mutant nào chạy khi tên test nặng sai" "$(wc -l < $FAKE_LOG | tr -d ' ')" 1
 print -r -- "Nope${tab}X" > $d/heavy-tests.txt
 expect_status "gói lạ trong heavy-tests.txt thoát 2" 2 env DAU_OUTPUT=plain DAU_MUTANTS_ROOT=$dir/root $check --input $d --list
+
+log_step "Dùng lại bằng chứng"
+tests=$dir/root/Packages/Fixture/Tests/FixtureTests; mkdir -p $tests $dir/root/Packages/{Fixture,Base/Sources/Base}
+print -r -- 'dependencies: [ .package(path: "../Base") ]' > $dir/root/Packages/Fixture/Package.swift
+print -r -- 'let base = 1' > $dir/root/Packages/Base/Sources/Base/Base.swift
+print -r -- 'struct QuickTests { let table = SharedCase.all }' > $tests/QuickTests.swift
+print -r -- $'struct SharedTests {}\nstruct SharedCase { static let all = 1 }' > $tests/SharedTests.swift
+print -r -- 'struct OtherTests {}' > $tests/OtherTests.swift
+print -r -- 'func helper() {}' > $tests/Helper.swift
+# Files that must keep what they hold after each case, and the case itself.
+after_change() { # file text: what a second run does once `file` ends with `text`
+  local saved="$(cat $1)"
+  print -r -- $2 >> $1
+  checking $d; verdicts
+  print -r -- $saved > $1
+}
+typeset -i keep_evidence=1
+d=$(tsv proof $killed_row $crash_row)
+rm -f $out/evidence.tsv
+checking $d; expect_eq "lần đầu chạy cả hai" "$(verdicts)" "plain=killed/fast trap=crashed/fast "
+checking $d; expect_eq "lần sau giữ mutant đã bị bắt, mutant làm sập không có bằng chứng nên chạy lại" \
+  "$(verdicts)" "plain=killed/kept trap=crashed/fast "
+d=$(tsv one-proof $killed_row)
+checking $d; expect_eq "mọi mutant có bằng chứng: thoát 0" $? 0
+expect_eq "mọi mutant có bằng chứng: không chạy test nào, kể cả baseline" "$(wc -l < $FAKE_LOG | tr -d ' ')" 0
+expect_eq "tóm tắt nêu số mutant giữ lại và không sót tiến trình" "$(fact kept) $(fact left_running)" "kept: 1 left_running: 0"
+expect_eq "sửa một nhóm test không liên quan: vẫn giữ" "$(after_change $tests/OtherTests.swift '// new')" "plain=killed/kept "
+expect_eq "sửa nhóm test đã bắt nó: chạy lại" "$(after_change $tests/QuickTests.swift '// new')" "plain=killed/fast "
+expect_eq "sửa file test mà nhóm đó dùng: chạy lại" "$(after_change $tests/SharedTests.swift '// new')" "plain=killed/fast "
+expect_eq "sửa file phụ trợ của test: chạy lại" "$(after_change $tests/Helper.swift '// new')" "plain=killed/fast "
+expect_eq "sửa mã của gói: chạy lại" "$(after_change $dir/root/$src/Thing.swift '// new')" "plain=killed/fast "
+expect_eq "sửa gói mà nó phụ thuộc: chạy lại" "$(after_change $dir/root/Packages/Base/Sources/Base/Base.swift '// new')" "plain=killed/fast "
+FAKE_COMPILER=2 checking $d; expect_eq "đổi trình biên dịch: chạy lại" "$(verdicts)" "plain=killed/fast "
+d=$(tsv one-proof "$(row plain 'let a = 1' 'let a = 3')")
+checking $d; expect_eq "sửa chính mutant: chạy lại" "$(verdicts)" "plain=killed/fast "
+checking $d --fresh; expect_eq "--fresh chạy lại dù còn bằng chứng" "$(verdicts)" "plain=killed/fast "
+d=$(tsv two-proof "$(row one 'let a = 1' 'let a = 2')" "$(row two 'let a = 1' 'let a = 22')")
+checking $d; checking $d --recheck 1
+expect_eq "--recheck 1 chạy lại đúng một trong hai" "$(verdicts | grep -o '/kept' | wc -l | tr -d ' ')/$(verdicts | grep -o '/fast' | wc -l | tr -d ' ')" 1/1
+expect_status "--fresh cùng --recheck thoát 2" 2 env DAU_OUTPUT=plain DAU_MUTANTS_ROOT=$dir/root $check --input $d --fresh --recheck 1
+# Evidence for a mutant no test catches, with the right keys.
+d=$(tsv false-proof $missed_row)
+checking $d; expect_eq "mutant sống sót không để lại bằng chứng" "$(verdicts)" "missed=survived/all "
+( source $DAU_ROOT/scripts/check-mutants/evidence.sh; evidence=$out/evidence.tsv; PATH=$dir/bin:$PATH
+  evidence_read $dir/root/Packages Fixture; evidence_key Fixture $src/Thing.swift $'\tlet tabbed = 3' $'\tlet tabbed = 4'
+  print -r -- "missed${tab}$REPLY${tab}QuickTests.swift${tab}$suite_key[Fixture/QuickTests.swift]" >> $evidence )
+checking $d; expect_eq "bằng chứng giả qua được khi không kiểm chéo" "$(verdicts)" "missed=killed/kept "
+checking $d --recheck 1; expect_eq "kiểm chéo thấy bằng chứng giả: thoát 1" $? 1
+expect_eq "kiểm chéo nêu tên và bỏ mọi bằng chứng" "$(grep -c 'Bằng chứng cũ sai ở missed' $dir/run.txt)/$([[ -e $out/evidence.tsv ]] && print còn || print hết)" "1/hết"
+keep_evidence=0
 
 log_step "Hai worker"
 d=$(tsv two "$(row one 'let a = 1' 'let a = 2')" "$(row two 'let a = 1' 'let a = 22')" "$(row three 'let a = 1' 'let a = 222')")

@@ -45,7 +45,7 @@ Khi cần người bảo trì, agent hỏi một lần, nêu đúng việc cần
 
 - **Lần chạy chiếm màn hình** (script mở app, gõ hay bấm; gõ thử tự động) chỉ chạy khi người bảo trì đã đồng ý trong chat, vì phím của người đang dùng máy làm hỏng phép đo. Lỗi phụ thuộc cách app trả lời cần một lượt ngắn để thấy lỗi trước khi viết mã và một lượt kiểm sau khi build và kiểm offline xong. Trước mỗi lượt, agent hỏi một lần: chạy gì, app nào, khoảng bao lâu. Yêu cầu gọi đúng tên lần chạy (như `/dogfood`, "chạy L3") là lời đồng ý. Quy trình ở `docs/internal/RealRuns.md`.
 - Script có tác dụng phụ ngoài `none`, `builds`, `writes repo files` và `network` (dòng `# Side effects:`, `scripts/README.md`) do phiên chính chạy; subagent không chạy. `scripts/dev/clean-dau.sh --yes` do người bảo trì tự chạy.
-- **Việc nặng chạy lần lượt, không song song, và phiên chính chạy một lần** khi các phần đã gộp xong: `scripts/dev/check.sh`, rồi lượt quét từ điển. Mỗi việc đã dùng phần lớn CPU. Subagent chỉ chạy test của gói hay script nó sửa.
+- **Việc nặng chạy lần lượt, không song song, và phiên chính chạy một lần** khi các phần đã gộp xong: `scripts/dev/check.sh`, rồi lượt quét từ điển. Mỗi việc dùng hai tới ba lõi; việc nào chiếm cả máy là lỗi của script và phải sửa. Subagent chỉ chạy test của gói hay script nó sửa.
 - `auditor` chạy cho thay đổi hành vi gõ và trước khi đóng mốc, sau hai việc nặng trên. Nó đọc kết quả của chúng thay vì chạy lại, rồi tự thử các ca lân cận. Bản giao việc cho nó nêu nơi giữ kết quả, giờ phải báo và nhiều nhất ba câu hỏi ưu tiên. Sau hai lần CHƯA ĐẠT liên tiếp, một hook chặn lượt thứ ba (`docs/internal/RealRuns.md`, ý "Gốc trước, sửa sau"). Bản giao việc cho subagent nêu phạm vi, file được sửa và tiêu chí xong.
 
 ## Báo cáo

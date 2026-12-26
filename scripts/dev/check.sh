@@ -7,7 +7,7 @@
 # Without --all it looks at the files that differ from HEAD (untracked ones too) and runs only what
 # they can break: the tests of the changed package and of the packages that use it, the tests of a
 # changed script, what the change does to typing (scripts/check-typing-change) and the mutants added
-# to the catalog. It asks first what the pre-commit hook will ask (format, comments). No package or
+# to the catalog or in a changed source. It asks first what the pre-commit hook will ask (format, comments). No package or
 # app test reads a Markdown file, so one changed there picks none; tests of scripts do read them.
 #   --ref REF   look at the files that differ from this commit instead; with --passed, the commit
 #               to ask about
@@ -28,6 +28,7 @@ setopt extended_glob
 root=${DAU_CHECK_ROOT:-${0:A:h:h:h}}
 source ${0:A:h:h}/lib/log.sh
 source ${0:A:h:h}/lib/args.sh
+source ${0:A:h:h}/lib/swift-testing.sh
 
 ref=HEAD mode='' dry=0
 while (( $# )); do
@@ -75,7 +76,7 @@ step() { # title command...
   if (( dry )); then log_detail "$title: $*"; return 0; fi
   mkdir -p build/checks
   local log=build/checks/${${title//[^a-zA-Z0-9]##/-}%-}.log
-  if "$@" > $log 2>&1; then
+  if "$@" > $log 2>&1 < /dev/null; then   # a step that reads the keyboard would wait for ever
     log_ok "$title · $(( SECONDS - began )) giây"
   else
     failed+=("$title")
@@ -112,7 +113,7 @@ if [[ $mode == all ]]; then
         # As .github/workflows/test.yml: the official build's settings, any key for a throwaway build.
         xcode_build Release DAU_OFFICIAL=YES DAU_SPARKLE_PUBLIC_KEY=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= ;;
       mutants)
-        step "mutants" scripts/check-mutants/check.sh ;;
+        step "mutants" scripts/check-mutants/check.sh --recheck 5 ;;
     esac
     (( dry || $#failed > before )) && continue
     if [[ -n $(git status --porcelain -- ${=inputs[$p]}) ]]; then
@@ -159,11 +160,14 @@ else
 
   has '(Apps/*/Sources/*|Apps/Dau/*.swift|project.yml)' && { step "xcodegen" xcodegen generate; xcode_build Debug }
 
-  # A changed source line may be the one a mutant replaces; whether the tests still catch every old
-  # mutant takes minutes, so --all asks that.
+  # A changed source line may be the one a mutant replaces, or leave a mutant of its file with no test
+  # that catches it: those run here. A change may do so in other files too, so --all asks for every one.
   has '(Packages/*/Sources/*|scripts/check-mutants/*.tsv)' && step "danh mục mutant" scripts/check-mutants/check.sh --list
   added=(${(f)"$(git diff -U0 $commit -- scripts/check-mutants | sed -n $'s/^+\\([a-z0-9-]*\\)\t.*/\\1/p')"})
-  (( $#added )) && step "mutant mới" scripts/check-mutants/check.sh --only ${(j:,:)added}
+  catalog=(scripts/check-mutants/*.tsv(N))
+  (( $#catalog )) && added+=(${(f)"$(awk -F'\t' 'NR == FNR { changed[$0]; next } $2 in changed { print $1 }' \
+    <(print -rl -- $changed) $catalog)"})
+  (( $#added )) && step "mutant mới và của file đã đổi" scripts/check-mutants/check.sh --only ${(j:,:)${(u)added}}
   if has 'Packages/(DauEngine|DauShared|DauInputMethodCore)/Sources/*' && (( ! $#failed )); then
     step "gõ thử so với ${commit[1,8]}" scripts/check-typing-change/check.sh --ref $commit
     (( dry )) || sed -n '/đổi, cần xem/,/^---/p' build/checks/*${commit[1,8]}.log | sed '/^---/d'
