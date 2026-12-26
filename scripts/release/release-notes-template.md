@@ -1,7 +1,8 @@
 <!-- Template of the notes of a release, filled by scripts/release/compose-notes.sh (docs/internal/Releasing.md).
      The releaser writes the bullets of "What's new in this build" in scripts/release/notes/<version>.md.
      The script replaces the marker lines notes:en, notes:vi and changelog with the bullets and the changelog link,
-     and limits:en, limits:vi with the known limits of the build, or with nothing when the notes file has none.
+     limits:en, limits:vi with the known limits of the build, and thanks:en, thanks:vi with the thanks,
+     or with nothing when the notes file has none.
      The claims in "What Dấu does" are the ones README.md makes (N5). -->
 **Tiếng Việt**
 
@@ -21,6 +22,7 @@ Xem thêm tại https://dau.codefastlabs.com/#day.
 
 <!-- notes:vi -->
 <!-- limits:vi -->
+<!-- thanks:vi -->
 
 Khi bạn mở Dấu và có bản mới, Dấu báo cho bạn và hỏi trước khi cài.
 
@@ -44,6 +46,7 @@ More at https://dau.codefastlabs.com/#day.
 
 <!-- notes:en -->
 <!-- limits:en -->
+<!-- thanks:en -->
 
 When you open Dấu and a new build is out, Dấu tells you and asks before installing it.
 
