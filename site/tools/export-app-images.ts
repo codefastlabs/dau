@@ -1,5 +1,5 @@
-// Exports the pictures of the Ứng dụng Dấu and Bắt đầu galleries into public/app/ from the app
-// artboards in docs/canvas/src/ (docs/internal/Website.md, mục Ứng dụng Dấu và Bắt đầu). Each
+// Exports the pictures of the Cài đặt and Bắt đầu galleries into public/app/ from the app
+// artboards in docs/canvas/src/ (docs/internal/Website.md, mục Cài đặt và Bắt đầu). Each
 // picture is a whole app artboard with its wallpaper off and the window shadow the WebsiteApp and
 // WebsiteStart artboards give it, on a transparent background, in two sizes: <name>.png and
 // <name>@2x.png. Run by hand when one of those artboards changes:

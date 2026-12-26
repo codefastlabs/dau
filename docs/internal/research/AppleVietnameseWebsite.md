@@ -85,7 +85,7 @@ Mục này ghi vì sao trang Dấu lấy từng cách làm và các ràng buộc
 
 - **Mục nền đen xen kẽ:** nền của Dấu là Giấy và màu nhấn là Mực (D25 (Nhận diện)). Trang Dấu chỉ có giao diện sáng như trang của Apple (D45), nhưng mục nền đen không thuộc bảng màu của Dấu.
 - **Ảnh thiết bị cỡ lớn, video và ảnh chụp ứng dụng:** trang Dấu không dùng ảnh chụp app mà vẽ hình minh hoạ bằng HTML, CSS và SVG (`Website.md`).
-- **Dải thẻ cuộn ngang:** dải giấu phần lớn thẻ ngoài màn hình và cần JS cho nút trước, sau. Mục Một ngày cùng Dấu có bốn thẻ nên dùng lưới hai cột. Ở mục Ứng dụng Dấu và mục Bắt đầu, mỗi trang là một cửa sổ app lớn, nên hai mục này dùng dải vuốt ngang ([`docs/internal/Website.md`](../Website.md)).
+- **Dải thẻ cuộn ngang:** dải giấu phần lớn thẻ ngoài màn hình và cần JS cho nút trước, sau. Mục Tính năng có bốn thẻ nên dùng lưới hai cột. Ở mục Bắt đầu và mục Cài đặt, mỗi trang là một cửa sổ app lớn, nên hai mục này dùng dải vuốt ngang ([`docs/internal/Website.md`](../Website.md)).
 - **Phông SF Pro:** giấy phép của Apple chỉ cho dùng SF Pro để làm mockup giao diện (`Brand.md`, mục "Chữ"). Trang Dấu dùng Be Vietnam Pro.
 - **Logo và nhận diện của Apple:** nút tải không dùng logo Apple (`Website.md`). Trang Dấu học cách dựng, không chép hình hay chữ.
 
@@ -96,4 +96,4 @@ Câu chữ của apple.com/vn không nên làm mẫu cho trang Dấu:
 - **Tên giao diện của macOS lấy từ macOS, không lấy từ apple.com/vn.** Trang web của Apple viết hoa mọi chữ trong tên tính năng ("Cài Đặt Hệ Thống"), còn macOS 27 hiện "Cài đặt hệ thống" (macOS). D38 (Chữ trên giao diện) buộc tên khớp với thứ người dùng thấy trên máy, nên trang Dấu đang viết đúng.
 - **Kiểu đặt dấu thanh:** trong 2.148 chuỗi tiếng Việt của macOS, "xóa" có 163 lần, "khóa" 77 lần, "tùy" 37 lần, còn "xoá", "khoá", "tuỳ" không có lần nào. Riêng vần "oà" thì ngược lại, vì "hoà" có 12 lần còn "hòa" không có lần nào (macOS). Dấu viết kiểu mới và giữ kiểu đó. Kiểu này khớp mặc định của D15 (Cài đặt mặc định). Nhãn của macOS có các vần này thì chép đúng từng chữ như macOS hiện.
 - **Văn dịch và lời hứa:** câu của Apple thường mở bằng "Và" hoặc "Giờ đây". Trang cũng hay dùng "đến từ" và có nhiều câu bị động. D44 (Văn xuôi tiếng Việt) bảo sửa các lối này. Trang cũng có nhiều câu khẳng định tuyệt đối và một bảng so Safari với Chrome. Hai điều này trái N5 (Chỉ hứa điều đã kiểm chứng) và trái quy tắc không gọi tên sản phẩm khác của `Website.md`.
-- **Điều đáng học:** Apple đặt một dòng điều kiện ngắn ngay dưới lời hứa, chẳng hạn dòng ghi tính năng chỉ có bằng tiếng Anh. Mục "Kiểm thử" của trang Dấu đã làm vậy.
+- **Điều đáng học:** Apple đặt một dòng điều kiện ngắn ngay dưới lời hứa, chẳng hạn dòng ghi tính năng chỉ có bằng tiếng Anh. Mục "Gõ thử" của trang Dấu đã làm vậy.

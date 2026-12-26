@@ -2,19 +2,22 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<title>Trang tải về – Bắt đầu, điện thoại</title>
+<title>Start trên điện thoại</title>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
 body{margin:0}
+a:focus-visible,summary:focus-visible,button:focus-visible{outline:3px solid #1B3A78;outline-offset:3px;border-radius:8px}
+
 </style>
 </helmet>
-<dc-import name="WebsiteStart" hint-size="100%,1050px"></dc-import>
+<dc-import name="WebsiteStart" platform="phone" hint-size="100%,1050px"></dc-import>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1050}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 390, "height": 1050}}'>
 class Component extends DCLogic {
   renderVals() {
     return {};

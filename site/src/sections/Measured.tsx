@@ -6,6 +6,7 @@ import {
   compatibilityCounts,
   measuredAppCount,
   measuredAppGroups,
+  releaseRuns,
   untestedApps,
   verifiedMacOS,
   wrongApps,
@@ -53,13 +54,6 @@ const categoryIcons: Record<AppCategory, ReactNode> = {
     <>
       <path d="M4 20l1-4L16 5l3 3L8 19z" />
       <path d="M14 7l3 3" />
-    </>
-  ),
-  aiAssistants: (
-    <>
-      <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" />
-      <path d="M19 15v4" />
-      <path d="M17 17h4" />
     </>
   ),
 };
@@ -132,7 +126,9 @@ export function Measured({ locale, messages }: SectionProps) {
             </ul>
           </li>
         ))}
-        <li className={`${card} gap-2.5 border-[1.5px] border-dashed border-ink/30`}>
+        <li
+          className={`${card} gap-2.5 border-[1.5px] border-dashed border-ink/30 min-[560px]:col-span-2`}
+        >
           <span className="text-base leading-tight font-bold text-ink">{t.untestedTitle}</span>
           <p className="m-0 text-[15px] leading-normal text-slate">
             {format(t.untestedText, {
@@ -154,7 +150,10 @@ export function Measured({ locale, messages }: SectionProps) {
         </p>
         <p className="m-0 text-sm leading-normal text-muted">
           {format(t.conditions, { macOS: verifiedMacOS, date: formatDate(appListUpdated, locale) })}{" "}
-          <a href={compatibilityListUrl} className="font-bold text-ink underline">
+          <a
+            href={releaseRuns ? "#tests" : compatibilityListUrl}
+            className="font-bold text-ink underline"
+          >
             {t.conditionsLink}
           </a>
         </p>

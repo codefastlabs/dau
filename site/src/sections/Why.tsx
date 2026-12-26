@@ -3,12 +3,18 @@ import { Section, SectionHeading } from "#components/SectionHeading";
 import { ThreeWays } from "#models/ThreeWays";
 import type { SectionProps } from "#sections/context";
 
-/** Why Dấu: three kinds of input methods on the same keys (N3, D13). */
+/** How it works: three kinds of input methods on the same keys (N3, D13). */
 export function Why({ messages }: SectionProps) {
   const t = messages.why;
   return (
     <Section id="why" className="bg-mist">
-      <SectionHeading eyebrow={t.eyebrow} title={t.title} titleTail={t.titleTail} lead={t.lead} />
+      <SectionHeading
+        balanced
+        eyebrow={t.eyebrow}
+        title={t.title}
+        titleTail={t.titleTail}
+        lead={t.lead}
+      />
       <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,300px),1fr))] items-stretch gap-5">
         <ThreeWays messages={messages} />
         <div className="col-[1/-1] -my-3 flex justify-end">

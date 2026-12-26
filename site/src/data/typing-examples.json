@@ -37,8 +37,6 @@
     { "id": "vni-viet", "method": "vni", "keys": "vie6t5", "expected": "việt", "frames": ["v","vi","vie","viê","viêt","việt"] },
     { "id": "vni-double-digit", "method": "vni", "keys": "U223", "expected": "U23", "frames": ["U","Ù","U2","U23"] },
     { "id": "vni-standalone-digits", "method": "vni", "keys": "2024", "expected": "2024", "frames": ["2","20","202","2024"] },
-    { "id": "faq-vni-lan", "method": "vni", "keys": "lan2", "expected": "làn", "frames": ["l","la","lan","làn"] },
-    { "id": "faq-vni-double-digit", "method": "vni", "keys": "a11", "expected": "a1", "frames": ["a","á","a1"] },
 
     { "id": "table-telex-sac", "method": "telex", "keys": "as", "expected": "á" },
     { "id": "table-telex-huyen", "method": "telex", "keys": "af", "expected": "à" },

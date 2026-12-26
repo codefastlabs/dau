@@ -5,7 +5,7 @@
 import compatibilityFile from "../../../Apps/Dau/Resources/CompatibilityList.json" with { type: "json" };
 import supportersFile from "../../../Apps/Dau/Resources/Supporters.json" with { type: "json" };
 import appcastXml from "#site/appcast.xml?raw";
-import type { Locale } from "#i18n/locale";
+import { localizedPath, type Locale } from "#i18n/locale";
 import { releasesUrl } from "#links";
 import type { VietQRAccount } from "#data/viet-qr";
 import { parseAppcast, selectItem, type AppcastItem } from "#data/appcast";
@@ -82,6 +82,16 @@ export const offeredBuild: AppcastItem | undefined = selectItem(parseAppcast(app
 
 export const downloadUrl: string = offeredBuild?.url ?? releasesUrl;
 
+/** The page a download button opens (sections/Downloading.tsx), without its mark. */
+export const downloadingPath = "/downloading";
+
+/** On the address, tells the page that a button of the site opened it and the download may start. */
+export const startMark = "#start";
+
+/** Where a download button leads: the page that starts the download, or the releases while there is no build. */
+export const downloadHref = (locale: Locale): string =>
+  offeredBuild ? localizedPath(downloadingPath, locale) + startMark : releasesUrl;
+
 export const checksum: string | undefined = offeredBuild
   ? (checksums as Record<string, string>)[offeredBuild.version]
   : undefined;
@@ -110,7 +120,7 @@ const measurements = measurementsFile as {
 
 export const engineTests: EngineTests | undefined = measurements.engineTests ?? undefined;
 
-/** Both runs, only when they were made on the offered build (docs/internal/Website.md, "Kiểm thử"). */
+/** Both runs, only when they were made on the offered build (docs/internal/Website.md, "Gõ thử"). */
 export const releaseRuns: { load: HeavyLoad; typing: TypingRun } | undefined = (() => {
   const { heavyLoad: load, typing } = measurements;
   const tag = offeredBuild?.tag;

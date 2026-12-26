@@ -1,49 +1,53 @@
 import type { ReactNode } from "react";
+import { track } from "#analytics/tracking";
 import { CopyButton } from "#components/CopyButton";
-import { LinkIcon } from "#components/Icons";
+import { DownloadIcon, LinkIcon } from "#components/Icons";
+import { SendToMacButton } from "#components/SendToMacButton";
+import { downloadHref } from "#data/site-data";
+import type { SectionProps } from "#sections/context";
 
-interface DownloadButtonProps {
-  href: string;
-  /** Classes shared by both states, so the button keeps its look when it swaps. */
+interface DownloadButtonProps extends SectionProps {
+  /** Classes shared by the three states, so the button keeps its look when it swaps. */
   className: string;
+  /** The label on a Mac. */
   children: ReactNode;
-  copyLabel: string;
-  copiedMessage: string;
-  /** The page URL the copy-link state puts on the clipboard. */
-  pageUrl: string;
-  withIcon?: boolean;
-  onClick?: () => void;
 }
 
 /**
- * The download button on a Mac; elsewhere the "copy link" button in its place
- * (docs/internal/Website.md, "Tải về"). Both are in the HTML; styles.css shows one by platform.
+ * The main button: on a Mac it opens the page that starts the download; on a phone it sends the
+ * page to a Mac, on another computer it copies the link (docs/internal/Website.md, "Tải về").
+ * All three are in the HTML; styles.css shows one by platform.
  */
 export function DownloadButton({
-  href,
+  locale,
+  messages,
+  pageUrl,
   className,
   children,
-  copyLabel,
-  copiedMessage,
-  pageUrl,
-  withIcon = false,
-  onClick,
 }: DownloadButtonProps) {
   return (
     <>
-      <a href={href} className={`${className} non-mac:hidden`} onClick={onClick}>
+      <a
+        href={downloadHref(locale)}
+        className={`${className} non-mac:hidden`}
+        onClick={() => track("download_click", { locale })}
+      >
+        <DownloadIcon />
         {children}
       </a>
-      <span className="hidden non-mac:contents">
+      <span className="hidden phone:contents">
+        <SendToMacButton messages={messages} pageUrl={pageUrl} className={className} />
+      </span>
+      <span className="hidden other-computer:contents">
         <CopyButton
           text={pageUrl}
-          copiedLabel={copiedMessage}
-          copiedMessage={copiedMessage}
-          checkSize={withIcon ? 18 : 14}
+          copiedLabel={messages.copyLink.copied}
+          copiedMessage={messages.copyLink.copied}
+          checkSize={18}
           className={`${className} cursor-pointer`}
         >
-          {withIcon ? <LinkIcon /> : null}
-          {copyLabel}
+          <LinkIcon />
+          {messages.copyLink.label}
         </CopyButton>
       </span>
     </>

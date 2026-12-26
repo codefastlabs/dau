@@ -1,5 +1,5 @@
 // How the measured apps of CompatibilityList.json are counted and grouped for the page
-// (docs/internal/Website.md, "Ứng dụng đã thử"). Pure functions, so tests can feed them entries.
+// (docs/internal/Website.md, "Ứng dụng đã gõ thử"). Pure functions, so tests can feed them entries.
 
 import type { Locale } from "#i18n/locale";
 
@@ -23,7 +23,6 @@ export const appCategories = [
   "codeEditors",
   "terminals",
   "design",
-  "aiAssistants",
 ] as const;
 
 export type AppCategory = (typeof appCategories)[number];

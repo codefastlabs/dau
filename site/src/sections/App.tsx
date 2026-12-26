@@ -10,7 +10,13 @@ export function App({ locale, messages }: SectionProps) {
   return (
     <section id="app">
       <div className="mx-auto box-content max-w-[1120px] px-6 pt-[clamp(112px,11.25vw,144px)]">
-        <SectionHeading eyebrow={t.eyebrow} title={t.title} titleTail={t.titleTail} />
+        <SectionHeading
+          balanced
+          eyebrow={t.eyebrow}
+          title={t.title}
+          titleTail={t.titleTail}
+          lead={t.lead}
+        />
       </div>
       <Gallery
         label={t.eyebrow}

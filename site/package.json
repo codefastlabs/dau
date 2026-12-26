@@ -21,6 +21,7 @@
     "format:check": "oxfmt --check",
     "test": "vitest run",
     "lighthouse": "rm -rf lighthouse-reports && lhci autorun",
+    "check-download": "node tools/check-download.ts",
     "screenshots": "node tools/screenshots.ts",
     "export-app-images": "node tools/export-app-images.ts"
   },

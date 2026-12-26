@@ -611,7 +611,7 @@ Với VNI, chữ số sau âm tiết hợp lệ thành dấu ("lan2" → "làn")
 
 - Muốn giữ chữ số thì gõ đúp ("U223" → "U23", D26).
 - Dấu chèn nguyên chữ số gõ khi bộ đệm rỗng ("2024"), trừ khi trước con trỏ là âm tiết hợp lệ mà D20 đọc lại: khi đó chữ số thành dấu như khi vừa gõ từ đó.
-- Bảng gõ VNI và phần hỏi đáp của website ghi rõ luật này.
+- Mục Cách gõ dấu của trang web ghi rõ luật này.
 
 ### D37. Cài bộ gõ
 

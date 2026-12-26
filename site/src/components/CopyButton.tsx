@@ -23,6 +23,8 @@ interface CopyButtonProps {
   copiedLabel?: ReactNode;
   /** Announced to screen readers once the text is on the clipboard. */
   copiedMessage: string;
+  /** Offered to the system share sheet first; the text is copied only when sharing is refused. */
+  share?: ShareData;
   checkSize?: number;
   manual?: ManualCopy;
   className?: string;
@@ -41,6 +43,7 @@ export function CopyButton({
   text,
   copiedLabel,
   copiedMessage,
+  share,
   checkSize = 13,
   manual,
   className = "",
@@ -63,7 +66,19 @@ export function CopyButton({
     resetTimer.current = setTimeout(() => setState("idle"), duration);
   }
 
+  /** True when the share sheet took over, whether or not the reader went on to send. */
+  async function shared(): Promise<boolean> {
+    if (!share || !navigator.share) return false;
+    try {
+      await navigator.share(share);
+      return true;
+    } catch (error) {
+      return error instanceof DOMException && error.name === "AbortError";
+    }
+  }
+
   async function copy() {
+    if (await shared()) return;
     try {
       await navigator.clipboard.writeText(text);
     } catch (error) {

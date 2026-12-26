@@ -4,8 +4,11 @@ import type { SectionProps } from "#sections/context";
 
 const link = "text-cream no-underline";
 
-/** Footer on Charcoal: outlined logo and links (D39 asks for "Ủng hộ dự án" here). */
-export function Footer({ messages }: SectionProps) {
+/**
+ * Footer on Charcoal: outlined logo and links (D39 asks for "Ủng hộ dự án" here). `home` is the
+ * home page's path on every other page.
+ */
+export function Footer({ messages, home = "" }: SectionProps & { home?: string }) {
   const t = messages.footer;
   return (
     <footer className="bg-than text-cream/75">
@@ -27,10 +30,10 @@ export function Footer({ messages }: SectionProps) {
           <a href={releasesUrl} className={link}>
             {t.history}
           </a>
-          <a href="#uninstall" className={link}>
+          <a href={`${home}#uninstall`} className={link}>
             {t.uninstall}
           </a>
-          <a href="#contribute" className={link}>
+          <a href={`${home}#contribute`} className={link}>
             {t.donate}
           </a>
         </nav>

@@ -30,7 +30,7 @@ Bảng này cho người viết chuỗi giao diện và tài liệu tiếng Vi�
 | the built-in macOS input method | bộ gõ có sẵn của macOS | Không viết "bộ gõ mặc định" hay "bộ gõ hệ thống". |
 | types correctly / types wrong | gõ đúng / gõ sai | Đây là kết quả gõ trong một ứng dụng. Không viết "đo ra đúng" hay "chạy đúng". Câu tiếng Anh dùng "correctly", không dùng "right". |
 | test-typed | gõ thử | Đây là việc gõ trên ứng dụng thật. Khi nói về ứng dụng, câu không viết "đã đo" hay "đã thử". |
-| test suite, test case | bộ kiểm thử, bài kiểm thử | Đây là test của engine. Chữ người dùng đọc không viết "test". |
+| test suite, test case | bộ kiểm thử, bài kiểm thử | Đây là test của engine. Chữ người dùng đọc không viết "test"; trên trang web viết "bài kiểm tra" (mục "Từ trên trang web"). |
 | type twice | gõ hai lần | Chữ người dùng đọc không viết "gõ đúp"; tài liệu giữ tên của D26 (Gõ đúp phím dấu). |
 | go online | vào Internet | Không viết "truy cập mạng", "kết nối mạng" hay "dùng mạng". |
 | update | bản cập nhật | Đây là bản Dấu mới tải về để cài. "Bản mới" chỉ còn trong nút "Kiểm tra bản mới…", công tắc "Tự động kiểm tra bản mới" và cụm "bản mới nhất". |
@@ -62,6 +62,27 @@ Bảng này cho người viết chuỗi giao diện và tài liệu tiếng Vi�
 | Report a Problem… | Báo lỗi… | Nút này và mục cùng tên trong menu Trợ giúp mở cửa sổ báo lỗi (D8 (Không telemetry)). |
 | Included | Gửi kèm | Đây là phần thông tin máy và thông tin Dấu trong cửa sổ báo lỗi. |
 | held text (`HeldText`, `CursorTracker.Coordinates.heldText`) | ô chỉ giữ từ trước con trỏ | Đây là ô chỉ đưa bộ gõ từ ngay trước con trỏ, hoặc một ký tự khi không có từ, như trình soạn thảo Grok Build khi chế độ hỗ trợ trình đọc màn hình của Monaco tắt. Từ này chỉ dùng trong tài liệu và mã, không có trên giao diện (D11 (Kiểm tra ngữ cảnh)). |
+
+## Từ trên trang web
+
+Trang web viết cho người dùng Mac chưa biết Dấu, nên mỗi thứ chỉ có một tên và tên đó là chữ họ dùng hằng ngày. Bảng thuật ngữ ở trên vẫn áp dụng; bảng dưới ghi thêm các chỗ trang dùng từ khác tài liệu.
+
+| Dùng trên trang | Không dùng | Vì sao |
+|---|---|---|
+| gõ thử; bài kiểm tra (khi máy tự soát) | kiểm thử, test | "Kiểm thử" không có lần nào trong 1.062.203 từ báo điện tử và bình luận trên mạng, còn "kiểm tra" có 388 lần (đếm ngày 26/12/2026, lấy ngẫu nhiên từ hai bộ dữ liệu công khai ở [`external-test-inputs/README.md`](research/external-test-inputs/README.md) mục 7.4). |
+| ứng dụng đã gõ thử | ứng dụng đã thử, đã đo | Nói đúng việc đã làm. |
+| phần gõ chữ; phần cài đặt, cửa sổ cài đặt | bộ gõ Dấu và app Dấu, tiến trình, phần xử lý phím | Người đọc thấy một ứng dụng làm hai việc, không thấy hai tiến trình. |
+| cài đặt | tuỳ chỉnh, thiết lập | Đúng tên cửa sổ "Cài đặt Dấu". |
+| bàn phím, bộ gõ | nguồn đầu vào | "Nguồn đầu vào" chỉ dùng khi chỉ người đọc tới đúng mục mang tên đó trong macOS. |
+| macOS chặn mọi kết nối; một vùng riêng | sandbox, vùng cách ly | Người đọc cần kết quả, không cần tên cơ chế. |
+| quyền điều khiển máy | quyền Trợ năng đứng một mình | Tên Trợ năng (Accessibility) đi kèm khi câu nói về đúng mục đó trong macOS. |
+| Apple kiểm tra phần mềm độc hại | notarize, xác nhận, công chứng | Theo chữ macOS hiện khi mở ứng dụng vừa tải. |
+| bản thử nghiệm (kèm "beta 7" khi cần số) | bản beta đứng một mình ở lần nhắc đầu | "Thử nghiệm" là từ quen hơn. |
+| chip Apple, chip Intel | Apple silicon, máy Intel | |
+| chữ | âm tiết | Ở luật VNI: "chữ số ngay sau chữ thành dấu". |
+| gõ sai | gõ lỗi | Đi cặp với "gõ đúng". |
+| kiểu gõ (Telex, VNI) và cách gõ dấu (phím nào ra dấu nào) | bảng gõ | Ba tên gần giống nhau dễ lẫn. |
+| tạo (bản cài) | dựng, build | |
 
 ## Từ dễ hiểu hai nghĩa
 

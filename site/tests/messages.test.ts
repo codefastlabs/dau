@@ -42,6 +42,8 @@ const twoToneSections = [
   "privacy",
   "measured",
   "tests",
+  "download",
+  "downloading",
   "contribute",
 ] as const;
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "vitest";
-import { appImageSources, appPages, englishImages, startSteps } from "#data/app-images";
+import { appImageSources, appPages, englishImages, startJobs, startSteps } from "#data/app-images";
 import { en } from "#i18n/en";
 import { vi } from "#i18n/vi";
 
@@ -12,6 +12,7 @@ test("every gallery card has a picture, in both languages", () => {
   for (const messages of [vi, en]) {
     assert.equal(messages.app.pages.length, appPages.length);
     assert.equal(messages.start.steps.length, startSteps.length);
+    assert.equal(startJobs.length, startSteps.length);
   }
 });
 

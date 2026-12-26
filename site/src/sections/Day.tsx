@@ -67,7 +67,7 @@ function Card({
   icon: ReactNode;
   model: ReactNode;
   title: string;
-  text: string;
+  text: ReactNode;
   dark?: boolean;
 }) {
   return (
@@ -194,7 +194,14 @@ export function Day({ messages }: SectionProps) {
           icon={icons.noon}
           model={<Typed context={t.noonContext} example={freeMarks} />}
           title={t.placementTitle}
-          text={t.placementText}
+          text={
+            <>
+              {t.placementText}{" "}
+              <a href="#typing-table" className="font-bold text-ink underline">
+                {t.placementLink}
+              </a>
+            </>
+          }
         />
         <Card
           time={t.afternoon}

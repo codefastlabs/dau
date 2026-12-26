@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as NotFoundRouteImport } from './routes/not-found'
 import { Route as Char123LocaleChar125IndexRouteImport } from './routes/{-$locale}/index'
+import { Route as Char123LocaleChar125DownloadingRouteImport } from './routes/{-$locale}/downloading'
 
 const NotFoundRoute = NotFoundRouteImport.update({
   id: '/not-found',
@@ -23,30 +24,40 @@ const Char123LocaleChar125IndexRoute =
     path: '/{-$locale}/',
     getParentRoute: () => rootRouteImport,
   } as any)
+const Char123LocaleChar125DownloadingRoute =
+  Char123LocaleChar125DownloadingRouteImport.update({
+    id: '/{-$locale}/downloading',
+    path: '/{-$locale}/downloading',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/not-found': typeof NotFoundRoute
+  '/{-$locale}/downloading': typeof Char123LocaleChar125DownloadingRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
 }
 export interface FileRoutesByTo {
   '/not-found': typeof NotFoundRoute
+  '/{-$locale}/downloading': typeof Char123LocaleChar125DownloadingRoute
   '/{-$locale}': typeof Char123LocaleChar125IndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/not-found': typeof NotFoundRoute
+  '/{-$locale}/downloading': typeof Char123LocaleChar125DownloadingRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/not-found' | '/{-$locale}/'
+  fullPaths: '/not-found' | '/{-$locale}/downloading' | '/{-$locale}/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/not-found' | '/{-$locale}'
-  id: '__root__' | '/not-found' | '/{-$locale}/'
+  to: '/not-found' | '/{-$locale}/downloading' | '/{-$locale}'
+  id: '__root__' | '/not-found' | '/{-$locale}/downloading' | '/{-$locale}/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   NotFoundRoute: typeof NotFoundRoute
+  Char123LocaleChar125DownloadingRoute: typeof Char123LocaleChar125DownloadingRoute
   Char123LocaleChar125IndexRoute: typeof Char123LocaleChar125IndexRoute
 }
 
@@ -66,11 +77,19 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/{-$locale}/downloading': {
+      id: '/{-$locale}/downloading'
+      path: '/{-$locale}/downloading'
+      fullPath: '/{-$locale}/downloading'
+      preLoaderRoute: typeof Char123LocaleChar125DownloadingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   NotFoundRoute: NotFoundRoute,
+  Char123LocaleChar125DownloadingRoute: Char123LocaleChar125DownloadingRoute,
   Char123LocaleChar125IndexRoute: Char123LocaleChar125IndexRoute,
 }
 export const routeTree = rootRouteImport

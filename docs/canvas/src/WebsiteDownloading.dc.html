@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Trang hiện sau khi bấm Tải về</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
+body{margin:0}
+a:focus-visible,summary:focus-visible,button:focus-visible{outline:3px solid #1B3A78;outline-offset:3px;border-radius:8px}
+.nx-s{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.nx-c{background:#fff;border:1px solid rgba(16,40,90,.08);border-radius:24px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.nx-v{height:262px;display:flex;align-items:center;justify-content:center;background:#EDEFF5;overflow:hidden}
+.nx-t{padding:22px 24px 26px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px}
+.nx-n{grid-row:1/3;width:34px;height:34px;border-radius:50%;background:#10285A;color:#F6F1E7;font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.nx-t h2{margin:0;font-size:20px;line-height:1.3;font-weight:800;padding-top:4px}.nx-t p{margin:4px 0 0;font-size:16px;line-height:1.5;color:#4A4A52;text-wrap:pretty}
+@container (min-width:900px){.nx-s{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.nd{max-width:1120px;margin:0 auto;padding:26px 24px 64px;display:flex;flex-direction:column;gap:26px}.nd>p,.nd header p{margin:0;font-size:17px;line-height:1.5;color:#4A4A52}.nd header{display:flex;flex-direction:column;gap:10px}.nd>header h1{margin:0;font-size:clamp(32px,3.6cqw,46px);line-height:1.16;font-weight:800;letter-spacing:-1px;text-wrap:balance}
+</style>
+</helmet>
+<div style="background:#F6F1E7;color:#1D1D1F;font-family:'Be Vietnam Pro',-apple-system,'Helvetica Neue',sans-serif;container-type:inline-size;min-height:800px"><dc-import name="WebsiteNav" hint-size="100%,73px" style="display:block"></dc-import>
+<section class="nd"><header><h1>Dấu đang tải về.<span style="color:#6E6E73"> Ba việc nữa là gõ&nbsp;được.</span></h1><p>Không thấy tệp trong thư mục Tải về? <a href="#" style="color:#10285A;font-weight:700">Tải lại</a></p></header>
+<ol class="nx-s"><li class="nx-c"><div class="nx-v" aria-hidden="true"><div style="position:relative;width:320px;height:214px;overflow:hidden;border-radius:14px;box-shadow:0 12px 30px rgba(16,40,90,.14),0 0 0 .5px rgba(16,40,90,.16)"><div style="position:absolute;left:-65.0px;top:-48.0px;width:450.0px;height:310.0px"><div style="zoom:0.5;width:900px;height:620px"><dc-import name="DmgWindow" wallpaper="{{ false }}" hint-size="900px,620px" style="display:block;width:900px;height:620px"></dc-import></div></div></div></div><div class="nx-t"><span class="nx-n">1</span><h2>Kéo Dấu vào Ứng dụng</h2><p>Mở tệp vừa tải, kéo biểu tượng Dấu sang thư mục Ứng dụng (Applications), rồi mở Dấu. macOS hỏi có chắc chắn muốn mở không thì bấm Mở.</p></div></li><li class="nx-c"><div class="nx-v" aria-hidden="true"><div style="width:260px;box-sizing:border-box;padding:18px 14px 16px;border-radius:22px;background:#F2F2F4;box-shadow:0 18px 40px rgba(16,40,90,.18),0 0 0 .5px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:12px;text-align:left"><span style="font-size:13px;font-weight:700;line-height:1.3">Cho phép “Dấu” bật “Dấu”?</span><span style="font-size:12px;line-height:1.45">Nhà phát triển của nguồn đầu vào sẽ có thể truy cập mọi thứ bạn nhập với nguồn đầu vào này. Dữ liệu này có thể bao gồm thông tin nhạy cảm như số thẻ tín dụng hoặc địa chỉ nhà của bạn.</span><div style="display:flex;gap:8px;margin-top:2px"><span style="flex:1;height:30px;border-radius:15px;background:rgba(0,0,0,.08);font-size:12px;font-weight:500;display:flex;align-items:center;justify-content:center;white-space:nowrap">Không cho phép</span><span style="flex:1;height:30px;border-radius:15px;background:#0A7AFF;color:#fff;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;outline:3px solid rgba(16,40,90,.9);outline-offset:3px">Cho phép</span></div></div></div><div class="nx-t"><span class="nx-n">2</span><h2>Bật Dấu, bấm Cho phép</h2><p>Trong cửa sổ Dấu, bấm “Bật Dấu”. macOS hỏi câu này với mọi bộ gõ. Phần gõ chữ của Dấu không vào được Internet, nên chữ bạn gõ không ra khỏi máy.</p></div></li><li class="nx-c"><div class="nx-v" aria-hidden="true"><div style="position:relative;width:330px;height:214px;overflow:hidden;border-radius:14px;box-shadow:0 12px 30px rgba(16,40,90,.14),0 0 0 .5px rgba(16,40,90,.16)"><div style="position:absolute;left:-213.1px;top:-50.4px;width:590.4px;height:417.6px"><div style="zoom:0.72;width:820px;height:580px"><dc-import name="Onboarding" wallpaper="{{ false }}" hint-size="820px,580px" style="display:block;width:820px;height:580px"></dc-import></div></div></div></div><div class="nx-t"><span class="nx-n">3</span><h2>Chọn kiểu gõ, gõ thử</h2><p>Chọn Telex hay VNI rồi gõ thử ngay trong cửa sổ. Từ đó, muốn gõ tiếng Việt thì chọn Dấu trên thanh menu.</p></div></li></ol>
+<p>Máy đang chạy bộ gõ khác? Dấu chỉ cách tắt ngay khi bạn mở. Vướng ở bước nào thì <a href="/#faq" style="color:#10285A;font-weight:700">xem Hỏi đáp</a>.</p></section></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview": {"width": 1440, "height": 800}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

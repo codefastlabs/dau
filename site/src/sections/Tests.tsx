@@ -11,6 +11,7 @@ import {
 import { busySample, momentResults, typedPlaces } from "#data/typing-results";
 import { format, joinList, type Locale } from "#i18n/locale";
 import type { Messages } from "#i18n/vi";
+import { compatibilityListUrl } from "#links";
 import type { SectionProps } from "#sections/context";
 import { emphasize } from "#sections/emphasize";
 import { formatDate, machineLabel } from "#sections/formatting";
@@ -218,7 +219,7 @@ export function Tests({ locale, messages }: SectionProps) {
   const { load, typing } = releaseRuns;
   const places = typedPlaces(typing.cases).map((app) => named(t.places, app));
   return (
-    <Section id="tests">
+    <Section id="tests" className="bg-mist">
       <SectionHeading
         balanced
         eyebrow={t.eyebrow}
@@ -235,7 +236,10 @@ export function Tests({ locale, messages }: SectionProps) {
               cases: engineTests ? engineTests.cases.toLocaleString(locale) : t.casesPlaceholder,
               rss: load.rssMB.toLocaleString(locale),
             }),
-          )}
+          )}{" "}
+          <a href={compatibilityListUrl} className="font-bold text-ink underline">
+            {t.moreLink}
+          </a>
         </p>
       </div>
     </Section>

@@ -1,6 +1,6 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { localizedHead } from "#i18n/head";
-import { localeFromParam, localizedPath, messagesFor } from "#i18n/locale";
+import { localeFromParam, localizedPath, messagesFor, requireLocale } from "#i18n/locale";
 import { siteOrigin } from "#links";
 import { App } from "#sections/App";
 import { Contribute } from "#sections/Contribute";
@@ -19,9 +19,7 @@ import { Why } from "#sections/Why";
 
 /** The download page: Vietnamese at /, English at /en (D45). */
 export const Route = createFileRoute("/{-$locale}/")({
-  beforeLoad: ({ params }) => {
-    if (params.locale !== undefined && params.locale !== "en") throw notFound();
-  },
+  beforeLoad: ({ params }) => requireLocale(params.locale),
   head: ({ params }) => {
     const locale = localeFromParam(params.locale);
     return localizedHead("/", locale, messagesFor(locale));
@@ -43,14 +41,14 @@ function DownloadPage() {
       <main>
         <Hero {...props} />
         <Day {...props} />
-        <Measured {...props} />
-        <App {...props} />
-        <Privacy {...props} />
-        <Start {...props} />
-        <Download {...props} />
-        <TypingTable {...props} />
         <Why {...props} />
+        <Measured {...props} />
         <Tests {...props} />
+        <Privacy {...props} />
+        <Download {...props} />
+        <Start {...props} />
+        <TypingTable {...props} />
+        <App {...props} />
         <Faq {...props} />
         <Contribute {...props} />
       </main>

@@ -1,4 +1,4 @@
-// The pictures of the app windows in the Ứng dụng Dấu and Bắt đầu galleries (docs/internal/Website.md).
+// The pictures of the app windows in the Cài đặt and Bắt đầu galleries and on the page after the download click (docs/internal/Website.md).
 // tools/export-app-images.ts writes them to public/app/ as <name>.png and <name>@2x.png.
 
 import type { Locale } from "#i18n/locale";
@@ -50,6 +50,9 @@ export const startSteps: readonly AppImage[] = [
   onboarding("onboarding"),
   { name: "menu-bar", width: 880, height: 540, scale: 1, fullStage: true },
 ];
+
+/** Which of the three things to do each picture of `startSteps` belongs to. */
+export const startJobs: readonly number[] = [1, 2, 2, 2, 2, 3, 3];
 
 /**
  * Pictures that exist in English, saved as public/app/en/<name>.png and @2x by

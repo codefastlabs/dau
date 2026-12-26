@@ -19,6 +19,7 @@
   "Obsidian": "documents",
   "TextEdit": "documents",
   "Word on the web": "documents",
+  "Antigravity": "codeEditors",
   "Grok Build": "codeEditors",
   "Sublime Text": "codeEditors",
   "Visual Studio Code": "codeEditors",
@@ -29,6 +30,5 @@
   "Terminal": "terminals",
   "Warp": "terminals",
   "CapCut": "design",
-  "Figma": "design",
-  "Antigravity": "aiAssistants"
+  "Figma": "design"
 }

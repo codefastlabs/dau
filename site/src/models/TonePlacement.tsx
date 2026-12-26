@@ -66,11 +66,11 @@ export function TonePlacement({ messages }: { messages: Messages }) {
                 keys: example.keys,
                 text: example.expected,
               })}
-              className="[container-type:inline-size] col-span-2 px-7 pt-9 min-[641px]:px-12 min-[641px]:pt-16"
+              className="[container-type:inline-size] col-span-2 px-6 pt-[22px] min-[641px]:px-10 min-[641px]:pt-[30px]"
             >
               <div
                 aria-hidden="true"
-                className="relative h-[2.6em] text-[min(44px,7.5cqi)] leading-[1.25] font-semibold text-charcoal @min-[720px]:h-[1.3em]"
+                className="relative h-[2.6em] text-[min(44px,7.5cqi)] leading-[1.25] font-semibold text-charcoal @min-[680px]:h-[1.3em]"
               >
                 <Frames
                   timing={timing}
@@ -86,7 +86,7 @@ export function TonePlacement({ messages }: { messages: Messages }) {
             </div>
             <div
               aria-hidden="true"
-              className="my-7 ml-7 flex items-center gap-3.5 self-center min-[641px]:mt-14 min-[641px]:mb-11 min-[641px]:ml-12"
+              className="my-[18px] ml-6 flex items-center gap-3.5 self-center min-[641px]:mt-[22px] min-[641px]:mb-6 min-[641px]:ml-10"
             >
               <span className="text-[13px] text-muted">{messages.hero.lastKey}</span>
               <span className="relative box-content inline-block size-14 rounded-xl border border-hairline/16 bg-keycap font-mono text-2xl font-semibold text-charcoal shadow-[0_3px_0] shadow-black/14">
@@ -109,7 +109,7 @@ export function TonePlacement({ messages }: { messages: Messages }) {
             </div>
           </div>
         ))}
-        <PauseButton messages={messages} className="mr-7 self-center min-[641px]:mr-12" />
+        <PauseButton messages={messages} className="mr-6 self-center min-[641px]:mr-10" />
       </div>
     </div>
   );

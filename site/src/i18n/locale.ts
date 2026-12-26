@@ -1,3 +1,4 @@
+import { notFound } from "@tanstack/react-router";
 import { en } from "#i18n/en";
 import { vi, type Messages } from "#i18n/vi";
 
@@ -6,6 +7,11 @@ export type Locale = "vi" | "en";
 /** The `{-$locale}` path parameter: absent is Vietnamese, `en` is English (D45). */
 export function localeFromParam(param: string | undefined): Locale {
   return param === "en" ? "en" : "vi";
+}
+
+/** Stops a page whose language part is neither absent nor `en`: that address does not exist. */
+export function requireLocale(param: string | undefined): void {
+  if (param !== undefined && param !== "en") throw notFound();
 }
 
 export function messagesFor(locale: Locale): Messages {

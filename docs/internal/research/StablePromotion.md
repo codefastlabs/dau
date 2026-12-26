@@ -40,7 +40,7 @@ Chữ ký EdDSA là chữ ký của tệp lưu trữ (tài liệu Sparkle). `sig
 | D | `check-appcast.sh`, kiểm 1 (chạy khi dựng beta) | Beta tiếp theo không dựng được, vì kiểm này tìm `/download/<beta mới nhất đã công bố>/` trong appcast, mà URL đó đã đổi. | Đòi bản mới nhất đã công bố, dù là beta hay chính thức, có mặt trong appcast theo số build. |
 | E | `check-appcast.sh --beta --base` (kiểm 2) | Kiểm này đòi các mục cũ giữ số build, kênh, URL và thứ tự. | Thêm `description` và `pubDate` vào phần phải giữ. |
 | F | `publish.sh`, dòng "Đang ở đâu" của `docs/Overview.md` | Script dừng, vì nó chỉ viết lại được dòng của beta. | Viết theo Q4. |
-| G | `publish.sh` bước 3, mục "Kiểm thử" | Script dừng. Bước này chạy với mọi tag và đòi trang có `id="tests"`, mà trang chỉ hiện mục đó khi `heavyLoad.tag` và `typing.tag` bằng tag đọc từ URL của bản đang cho tải. | Sửa theo Q3. |
+| G | `publish.sh` bước 3, mục "Gõ thử" | Script dừng. Bước này chạy với mọi tag và đòi trang có `id="tests"`, mà trang chỉ hiện mục đó khi `heavyLoad.tag` và `typing.tag` bằng tag đọc từ URL của bản đang cho tải. | Sửa theo Q3. |
 | H | `publish.sh`, kiểm mục mới nhất mang đúng tag | Bước này chỉ kiểm khi tag là beta. | Kiểm cả bản chính thức. |
 | I | Trang: `appcast.ts`, `Download.tsx` | Khi URL đổi, nhãn "beta N" tự mất. Lệnh `shasum` cũng tự nêu `dau-X.Y.Z.dmg`. | Thêm test cho bản chính thức. |
 | J | Trang: `site-data.ts` so `heavyLoad.tag` với tag của bản đang cho tải | Như G. | Sửa theo Q3. |
@@ -57,7 +57,7 @@ Các nơi sau không cần sửa (đọc mã, trừ khi ghi khác):
 
 - **Q1. Quảng bá viết lại mục của beta cuối.** D7 hiện viết "Quảng bá beta cuối là bỏ thẻ kênh khỏi mục của nó". Đề xuất sửa thành: quảng bá viết lại mục của beta cuối thành mục chính thức. Bước này gồm bỏ thẻ kênh, trỏ URL vào DMG của bản chính thức, thay ghi chú và thay ngày. Số build, tệp và chữ ký giữ nguyên.
 - **Q2. `pubDate` của bản chính thức.** Đề xuất dùng ngày quảng bá, do `promote-release.sh` đặt. Nhờ vậy `appcast.xml` đính kèm bản phát hành trên GitHub luôn giống `site/appcast.xml`, điều mà `publish.sh` dựa vào. Bản nháp nằm qua đêm thì ngày này lệch một ngày so với ngày công bố ghi ở `Overview.md`. Phương án khác là giữ ngày của beta và coi đó là ngày của tệp.
-- **Q3. Mục "Kiểm thử" trên trang.**
+- **Q3. Mục "Gõ thử" trên trang.**
   - (a) Đề xuất rằng khi công bố bản chính thức, `publish.sh` đặt `heavyLoad.tag` và `typing.tag` thành `vX.Y.Z` và ghi tag beta đã đo vào trường mới `measuredTag`. Trang vẫn so theo tag. Hình dạng dữ liệu đổi, nên `WebsiteStack.md` mục "Dữ liệu lúc build" phải sửa theo. Chữ trên trang không đổi.
   - (b) Trang hiện số đo khi bản đang cho tải là bản chính thức cùng X.Y.Z với tag đã đo. Dữ liệu không đổi, nhưng trang dựa vào một suy luận mà nó không tự kiểm được.
 - **Q4. Dòng "Đang ở đâu" của `docs/Overview.md`.** Đề xuất hai dòng riêng: "Bản chính thức mới nhất là `vX.Y.Z`, ra ngày …" và dòng beta đang có. `publish.sh` viết lại đúng dòng theo loại tag. Trước bản chính thức đầu tiên thì không có dòng chính thức. Nếu chỉ có một dòng và dòng đó đổi sang dạng chính thức thì lần công bố beta sau dừng, vì dòng không còn theo dạng của beta (đọc mã).
@@ -100,7 +100,7 @@ Các bước dưới đây làm sau khi Q1–Q5 đã chốt.
   - kiểm 2 bắt mọi lần ghi đè `description` hay `pubDate`;
   - các hàm tìm mục theo số build.
 - Phần thuần dữ liệu của `promote-release.sh` và `publish.sh` cần test offline mới, gồm K3, K4, dòng `Overview.md` và `measurements.json`. Hai script này hiện chưa có test offline nào.
-- Ở `site/`, chạy `pnpm test` và `pnpm build`. Test mới kiểm rằng bản chính thức không có nhãn beta, lệnh `shasum` nêu `dau-X.Y.Z.dmg` và mục "Kiểm thử" hiện ra.
+- Ở `site/`, chạy `pnpm test` và `pnpm build`. Test mới kiểm rằng bản chính thức không có nhãn beta, lệnh `shasum` nêu `dau-X.Y.Z.dmg` và mục "Gõ thử" hiện ra.
 - Chạy lại `promote-release.sh --tag v0.1.0 --dry-run` với tag chỉ có ở máy, như lần ghi ở `Releasing.md`, rồi đọc diff của appcast.
 - Workflow Test đạt trên commit đó.
 

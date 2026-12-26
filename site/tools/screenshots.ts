@@ -1,5 +1,5 @@
 // Screenshots of the built page to compare with its artboards (D9): every section with
-// an id, in both languages, at desktop and phone width, plus the whole page.
+// an id, in both languages, at desktop and phone width, plus the whole pages.
 // Run `pnpm build` first; Chrome runs headless, so no window appears. Images go to
 // <repo>/build/site-screenshots/ (git ignores build/; the repo keeps no screenshots).
 //
@@ -12,7 +12,7 @@ import { spawn } from "node:child_process";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import puppeteer from "puppeteer-core";
-import { planShots, wholePage } from "#tools/screenshot-plan";
+import { isOtherPage, planShots, wholePage } from "#tools/screenshot-plan";
 import { siteDir } from "#tools/text-sources";
 
 const { values } = parseArgs({
@@ -76,11 +76,13 @@ try {
         const page = await context.newPage();
         await page.setViewport({ width, height: 900, deviceScaleFactor: 1 });
         await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
-        await page.goto(`http://127.0.0.1:${port}${path}`, { waitUntil: "networkidle0" });
+        const origin = `http://127.0.0.1:${port}`;
+        // The downloading page sends a reader away who does not come from the site.
+        await page.goto(origin + path, { waitUntil: "networkidle0", referer: `${origin}/` });
         await page.evaluate(() => document.fonts.ready);
         for (const shot of group.filter((candidate) => candidate.path === path)) {
           const file = join(outDir, shot.file);
-          if (shot.target === wholePage) {
+          if (shot.target === wholePage || isOtherPage(shot.target)) {
             await page.screenshot({ path: file, fullPage: true });
             continue;
           }

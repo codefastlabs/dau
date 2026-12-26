@@ -44,8 +44,8 @@ export default defineConfig({
         failOnError: true,
         autoSubfolderIndex: false,
         // A link to a built file is not a page: rendering it would
-        // overwrite the file with the response.
-        filter: (page) => !page.path.startsWith("/assets/"),
+        // overwrite the file with the response. A mark after # is not another page either.
+        filter: (page) => !page.path.startsWith("/assets/") && !page.path.includes("#"),
       },
       pages: [
         {
@@ -53,6 +53,12 @@ export default defineConfig({
           prerender: { enabled: true, outputPath: "/404.html" },
           sitemap: { exclude: true },
         },
+        // Reached only through a mark after # (data/site-data.ts, startMark), which the crawl skips.
+        ...["/downloading", "/en/downloading"].map((path) => ({
+          path,
+          prerender: { enabled: true },
+          sitemap: { exclude: true },
+        })),
       ],
       sitemap: { enabled: true, host: siteOrigin },
     }),

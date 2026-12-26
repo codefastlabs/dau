@@ -12,7 +12,7 @@
 # typing.cases maps every case typed to the apps (run.sh names) that held the right text and those that
 # did not. An app is right when every run of its cell passed, or when the cell passed earlier on the same
 # product and conditions (result "same", regression.sh --changed). Wrong cells are written too: the page
-# shows them (docs/internal/Website.md, "Kiểm thử").
+# shows them (docs/internal/Website.md, "Gõ thử").
 # It refuses to write (exit 1) when a cell has no result, or when the commit of the input method that was
 # typed with is not known (7 hex characters; a trailing "+" means the build had uncommitted changes).
 # The chip is read from the Mac running this script, which is the measured one when regression.sh calls it.

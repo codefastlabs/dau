@@ -1,96 +1,93 @@
-import { track } from "#analytics/tracking";
-import { CopyButton } from "#components/CopyButton";
 import { DownloadButton } from "#components/DownloadButton";
-import { DownloadIcon } from "#components/Icons";
-import { useRef } from "react";
-import { compatibilityCounts, downloadUrl, homebrewCask, offeredBuild } from "#data/site-data";
+import { ResultMark } from "#components/ResultMark";
+import { homebrewCask, measuredAppCount, offeredBuild } from "#data/site-data";
 import { format } from "#i18n/locale";
-import { homebrewCommand, repositoryUrl } from "#links";
+import { repositoryUrl } from "#links";
 import { TonePlacement } from "#models/TonePlacement";
 import type { SectionProps } from "#sections/context";
 import { formatMegabytes } from "#sections/formatting";
 
-/** Hero: the one idea of the page, the main buttons and the typing animation. */
-export function Hero({ locale, messages, pageUrl }: SectionProps) {
+const button =
+  "box-border inline-flex h-14 w-full items-center justify-center gap-2.5 rounded-full border-0 no-underline min-[641px]:h-[52px] min-[641px]:w-auto";
+const note = "m-0 mt-3 hidden text-[15px] leading-normal text-pretty text-slate";
+const metaLink = "font-semibold text-ink underline";
+
+/**
+ * Hero: the one idea of the page, the main button, what a reader asks before downloading and the
+ * typing animation, all within a MacBook's first screen.
+ */
+export function Hero(props: SectionProps) {
+  const { locale, messages } = props;
   const t = messages.hero;
   const d = messages.download;
-  const homebrewCode = useRef<HTMLElement>(null);
-  const requirements = format(t.requirements, {
-    version: offeredBuild?.shortVersion ?? d.versionPlaceholder,
-    size: offeredBuild?.lengthBytes
-      ? format(d.sizeValue, { size: formatMegabytes(offeredBuild.lengthBytes, locale) })
-      : d.sizePlaceholder,
-  });
+  const beta = offeredBuild?.betaNumber;
+  const release = offeredBuild
+    ? beta === undefined
+      ? format(t.stable, { version: offeredBuild.shortVersion })
+      : format(t.beta, { beta })
+    : d.versionPlaceholder;
+  const size = offeredBuild?.lengthBytes
+    ? format(d.sizeValue, { size: formatMegabytes(offeredBuild.lengthBytes, locale) })
+    : d.sizePlaceholder;
   return (
     <section id="top">
-      <div className="mx-auto box-border grid max-w-[1168px] grid-cols-1 items-center gap-14 px-6 pt-12 pb-24 min-[901px]:min-h-[calc(80svh-73px)] min-[901px]:content-center min-[901px]:gap-16 min-[901px]:pt-[88px] min-[901px]:pb-28">
-        <div className="flex min-w-0 flex-col gap-6 min-[901px]:items-center min-[901px]:text-center">
+      <div className="mx-auto box-border flex max-w-[1168px] flex-col gap-[26px] px-6 pt-[26px] pb-[88px] min-[901px]:gap-7 min-[901px]:pt-[34px] min-[901px]:pb-[104px]">
+        <div className="flex min-w-0 flex-col min-[901px]:items-center min-[901px]:text-center">
           <span className="text-[13px] font-bold tracking-[1px] text-ink-soft uppercase">
             {t.eyebrow}
             <span className="max-[640px]:hidden">{t.eyebrowSuffix}</span>
           </span>
-          <h1 className="m-0 max-w-[1120px] text-[clamp(36px,5.6vw,72px)] leading-[1.16] font-extrabold tracking-[-2px] text-balance text-charcoal">
+          <h1 className="m-0 mt-3 text-[clamp(36px,4.4vw,60px)] leading-[1.16] font-extrabold tracking-[-1.4px] text-balance text-charcoal min-[901px]:leading-[1.14] min-[901px]:tracking-[-1.8px]">
             {t.title} <br className="max-[900px]:hidden" />
             {t.titleSecond}
           </h1>
-          <p className="m-0 max-w-[560px] text-[clamp(17px,1.5vw,19px)] leading-[1.55] text-pretty text-slate min-[901px]:max-w-[680px]">
-            {format(t.subtitle, { count: compatibilityCounts.verified })}
+          <p className="m-0 mt-3.5 text-[clamp(17px,1.5vw,19px)] leading-normal text-pretty text-slate">
+            {t.subtitle}
           </p>
-          <div className="flex flex-col gap-3 min-[901px]:items-center">
-            <div className="flex flex-wrap gap-3 min-[901px]:justify-center">
-              <DownloadButton
-                href={downloadUrl}
-                onClick={() => track("download_click", { locale })}
-                withIcon
-                className="box-border inline-flex items-center gap-2.5 rounded-full border-0 bg-action px-7 py-[15px] text-base font-bold text-on-action no-underline"
-                copyLabel={messages.copyLink.label}
-                copiedMessage={messages.copyLink.copied}
-                pageUrl={pageUrl}
-              >
-                <DownloadIcon />
-                {t.download}
-              </DownloadButton>
-              <a
-                href={repositoryUrl}
-                className="inline-flex items-center rounded-full bg-ink/8 px-6 py-[15px] text-base font-semibold text-ink no-underline"
-              >
-                {t.source}
-              </a>
-            </div>
-            <span className="hidden text-[15px] leading-normal text-slate non-mac:block">
-              {messages.copyLink.macOnly}
-            </span>
+          <div className="mt-[22px] flex flex-wrap gap-3 min-[901px]:justify-center">
+            <DownloadButton
+              {...props}
+              className={`${button} bg-action px-7 text-lg font-bold text-on-action min-[641px]:text-[17px]`}
+            >
+              {t.download}
+            </DownloadButton>
+            <a
+              href="#measured"
+              className={`${button} bg-ink/8 px-6 text-base font-semibold text-ink phone:hidden`}
+            >
+              {format(t.apps, { count: measuredAppCount })}
+            </a>
           </div>
-          <div className="flex flex-col gap-1.5 min-[901px]:items-center">
-            <span className="text-sm text-muted">{requirements}</span>
+          <p className={`${note} phone:block`}>{messages.sendToMac.note}</p>
+          <p className={`${note} other-computer:block`}>{messages.copyLink.macOnly}</p>
+          <ul className="m-0 mt-[18px] flex list-none flex-wrap gap-x-[26px] gap-y-2 p-0 text-[15px] text-charcoal min-[901px]:justify-center phone:hidden">
+            {t.facts.map((fact) => (
+              <li key={fact} className="inline-flex items-center gap-2">
+                <ResultMark result="right" className="size-[18px]" />
+                {fact}
+              </li>
+            ))}
+          </ul>
+          <span className="mt-[9px] text-sm leading-normal text-muted phone:hidden">
+            {release} · {size}
             {homebrewCask ? (
-              <div className="mt-1 box-border inline-flex max-w-full items-center self-start rounded-full bg-ink/6 py-[3px] pr-[3px] pl-3 non-mac:hidden">
-                <code
-                  ref={homebrewCode}
-                  className="command-line font-mono text-[13px] leading-normal text-ink"
-                >
-                  {homebrewCommand}
-                </code>
-                <CopyButton
-                  text={homebrewCommand}
-                  copiedLabel={messages.copyButton.copied}
-                  copiedMessage={d.homebrewCopied}
-                  manual={{
-                    target: homebrewCode,
-                    label: messages.copyButton.manual,
-                    message: messages.copyButton.manualMessage,
-                  }}
-                  ariaLabel={d.homebrewCopyLabel}
-                  onCopied={() => track("homebrew_copy", { locale })}
-                  className="box-border inline-flex h-[26px] flex-none cursor-pointer items-center gap-[5px] rounded-full border-0 bg-ink/10 px-[11px] text-[13px] font-semibold text-ink hover:bg-ink/16"
-                >
-                  {d.homebrewCopy}
-                </CopyButton>
-              </div>
+              <>
+                {" · "}
+                <a href="#homebrew" className={metaLink}>
+                  {t.homebrew}
+                </a>
+              </>
             ) : null}
-          </div>
+            {" · "}
+            <a href={repositoryUrl} className={metaLink}>
+              {t.source}
+            </a>
+          </span>
+          <span className="mt-2.5 hidden text-sm leading-normal text-muted phone:block">
+            {beta === undefined ? t.phoneRequirements : t.phoneBeta}
+          </span>
         </div>
-        <div className="flex min-w-0 justify-center [&>div]:max-w-[880px]">
+        <div className="flex min-w-0 justify-center [&>div]:max-w-[800px]">
           <TonePlacement messages={messages} />
         </div>
       </div>

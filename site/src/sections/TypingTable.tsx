@@ -31,14 +31,15 @@ function KeysCell({ row, layout }: { row: Row; layout: Layout }) {
 }
 
 /**
- * 5. Telex and VNI: a drawn keyboard with the mark keys lit, then the chart, a real table with one
+ * Telex and VNI: a drawn keyboard with the mark keys lit, then the chart, a real table with one
  * whole word typed per row and layout; the Name column hides on phones.
  */
 export function TypingTable({ messages }: SectionProps) {
   const t = messages.typingTable;
   return (
-    <Section id="typing-table" className="bg-mist">
+    <Section id="typing-table">
       <SectionHeading
+        balanced
         eyebrow={t.eyebrow}
         title={t.title}
         titleTail={t.titleTail}

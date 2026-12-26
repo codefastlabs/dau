@@ -76,6 +76,27 @@ export function DownloadIcon() {
   );
 }
 
+/** The share arrow of iOS, on the button that sends the page to a Mac. */
+export function ShareIcon() {
+  return (
+    <svg
+      width="19"
+      height="19"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M12 15V3.5" />
+      <path d="M7.5 7.5 12 3l4.5 4.5" />
+      <path d="M6 11H5v10h14V11h-1" />
+    </svg>
+  );
+}
+
 export function LinkIcon() {
   return (
     <svg

@@ -1,4 +1,4 @@
-// The results of the full typing run, as the moments a reader knows (docs/internal/Website.md, "Kiểm thử").
+// The results of the full typing run, as the moments a reader knows (docs/internal/Website.md, "Gõ thử").
 // Pure functions, so tests can feed them results.
 
 import momentsFile from "#data/typing-moments.json" with { type: "json" };

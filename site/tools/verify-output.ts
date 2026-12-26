@@ -16,6 +16,8 @@ const fail = (message: string) => failures.push(message);
 const requiredFiles = [
   "index.html",
   "en.html",
+  "downloading.html",
+  "en/downloading.html",
   "404.html",
   "sitemap.xml",
   "robots.txt",
@@ -37,11 +39,11 @@ function cleanSitemap() {
   const path = join(outDir, "sitemap.xml");
   if (!existsSync(path)) return;
   // Start writes the build day as lastmod of every page; a wrong date is worse than none.
-  // crawlLinks also follows links to built files and lists them
+  // crawlLinks also follows links to built files and to marks after # and lists them
   // as pages; only pages belong in a sitemap.
   const sitemap = readFileSync(path, "utf8")
     .replace(/\s*<lastmod>[^<]*<\/lastmod>/g, "")
-    .replace(/\s*<url>\s*<loc>[^<]*\/assets\/[^<]*<\/loc>[\s\S]*?<\/url>/g, "");
+    .replace(/\s*<url>\s*<loc>[^<]*(?:\/assets\/|#)[^<]*<\/loc>[\s\S]*?<\/url>/g, "");
   writeFileSync(path, sitemap);
   const locs = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map((match) => match[1]);
   const expected = ["https://dau.codefastlabs.com/", "https://dau.codefastlabs.com/en"];
@@ -195,19 +197,19 @@ function checkExampleIds() {
   }
 }
 
-/** Each download page holds every section of docs/internal/Website.md, so a render error cannot pass. */
+/** Each home page holds every section of docs/internal/Website.md, so a render error cannot pass. */
 function checkSections(file: string, html: string) {
-  if (file === "404.html") return;
+  if (!["index.html", "en.html"].includes(file)) return;
   for (const id of [
     "top",
     "day",
-    "measured",
-    "app",
-    "privacy",
-    "start",
-    "download",
-    "typing-table",
     "why",
+    "measured",
+    "privacy",
+    "download",
+    "start",
+    "typing-table",
+    "app",
     "faq",
     "contribute",
   ]) {
@@ -225,7 +227,10 @@ const charset = new Set(existsSync(charsetFile) ? [...readFileSync(charsetFile, 
 if (charset.size === 0) fail("Không có src/fonts/Charset.txt; chạy tools/subset-fonts.ts trước.");
 
 console.log("Ô còn chờ dữ liệu (N5):");
-for (const file of readdirSync(outDir).filter((name) => name.endsWith(".html"))) {
+const pages = readdirSync(outDir, { recursive: true, encoding: "utf8" }).filter((name) =>
+  name.endsWith(".html"),
+);
+for (const file of pages) {
   const path = join(outDir, file);
   const html = insertCsp(readFileSync(path, "utf8"));
   writeFileSync(path, html);

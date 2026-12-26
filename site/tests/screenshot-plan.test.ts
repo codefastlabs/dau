@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "vitest";
-import { pageSections, planShots } from "#tools/screenshot-plan";
+import { otherPages, pageSections, planShots } from "#tools/screenshot-plan";
 
 test("by default every section and the whole page are shot in both languages and widths", () => {
   const shots = planShots();
-  assert.equal(shots.length, 2 * (pageSections.length + 1) * 2);
+  assert.equal(shots.length, 2 * (pageSections.length + otherPages.length + 1) * 2);
   assert.equal(new Set(shots.map((shot) => shot.file)).size, shots.length);
 });
 
@@ -28,6 +28,11 @@ test("Vietnamese is shot from / and English from /en", () => {
       ["en", "/en"],
     ],
   );
+});
+
+test("another page is shot at its own address", () => {
+  const paths = new Set(planShots(["downloading"]).map((shot) => shot.path));
+  assert.deepEqual([...paths], ["/downloading", "/en/downloading"]);
 });
 
 test("--section leaves out the whole page and keeps page order", () => {

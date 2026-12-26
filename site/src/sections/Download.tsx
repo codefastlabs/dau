@@ -1,8 +1,11 @@
+import { useRef } from "react";
 import { track } from "#analytics/tracking";
 import { AppIcon } from "#components/AppIcon";
 import { CopyButton } from "#components/CopyButton";
+import { DownloadButton } from "#components/DownloadButton";
 import { DownloadIcon, LinkIcon } from "#components/Icons";
-import { useRef } from "react";
+import { SectionHeading } from "#components/SectionHeading";
+import { SendToMacButton } from "#components/SendToMacButton";
 import { checksum, downloadUrl, homebrewCask, offeredBuild } from "#data/site-data";
 import { format } from "#i18n/locale";
 import { homebrewCommand, releasesUrl } from "#links";
@@ -10,10 +13,12 @@ import type { SectionProps } from "#sections/context";
 import { formatDate, formatMegabytes } from "#sections/formatting";
 
 /**
- * 9. Download: the offered build from the appcast, its checksum, Homebrew once the cask exists
- * (D6). Off a Mac the copy-link box leads and the .dmg button steps back (docs/internal/Website.md).
+ * Download: the offered build from the appcast, its checksum, Homebrew once the cask exists (D6).
+ * A phone gets the button that sends the page to a Mac first, another computer the link to copy
+ * (docs/internal/Website.md).
  */
-export function Download({ locale, messages, pageUrl }: SectionProps) {
+export function Download(props: SectionProps) {
+  const { locale, messages, pageUrl } = props;
   const t = messages.download;
   const homebrewCode = useRef<HTMLElement>(null);
   const checksumCode = useRef<HTMLElement>(null);
@@ -30,19 +35,26 @@ export function Download({ locale, messages, pageUrl }: SectionProps) {
   const checksumCommand = `shasum -a 256 ~/Downloads/${
     offeredBuild ? downloadUrl.slice(downloadUrl.lastIndexOf("/") + 1) : t.fileNamePlaceholder
   }`;
-  const betaNumber = offeredBuild?.betaNumber;
-  const betaLine =
-    betaNumber === undefined
-      ? undefined
-      : format(betaNumber === 1 ? t.betaFirst : t.beta, { version, beta: betaNumber });
+  const beta = offeredBuild?.betaNumber;
   return (
     <section id="download">
       <div className="mx-auto box-content flex max-w-[1120px] flex-col gap-10 px-6 py-[clamp(112px,11.25vw,144px)]">
+        <SectionHeading eyebrow={t.eyebrow} title={t.title} titleTail={t.titleTail} />
         <div
           data-reveal
           className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] items-center gap-10 rounded-[32px] border border-ink/10 bg-card p-[clamp(20px,5vw,56px)]"
         >
-          <div className="col-[1/-1] hidden flex-col items-start gap-3 rounded-2xl bg-mist p-4 non-mac:flex">
+          <div className="col-[1/-1] hidden flex-col gap-3 phone:flex">
+            <SendToMacButton
+              messages={messages}
+              pageUrl={pageUrl}
+              className="box-border inline-flex h-14 items-center justify-center gap-2.5 rounded-full border-0 bg-action px-7 text-lg font-bold text-on-action"
+            />
+            <span className="text-[15px] leading-normal text-pretty text-slate">
+              {messages.sendToMac.note}
+            </span>
+          </div>
+          <div className="col-[1/-1] hidden flex-col items-start gap-3 rounded-2xl bg-mist p-4 other-computer:flex">
             <span className="text-[15px] leading-normal font-semibold text-charcoal">
               {messages.copyLink.macOnly}
             </span>
@@ -62,24 +74,33 @@ export function Download({ locale, messages, pageUrl }: SectionProps) {
               <AppIcon size={72} />
               <div className="flex flex-col gap-0.5">
                 <span className="text-3xl font-extrabold text-charcoal">
-                  {format(t.name, { version })}
+                  {beta === undefined
+                    ? format(t.name, { version })
+                    : format(t.nameBeta, { version, beta })}
                 </span>
-                <span className="text-sm text-muted">
-                  {date} · {size}
-                </span>
+                <span className="text-sm text-muted">{format(t.released, { size, date })}</span>
               </div>
             </div>
             <span className="text-[15px] leading-relaxed text-slate">{t.requirements}</span>
-            {betaLine ? (
+            {beta === undefined ? null : (
               <span className="text-[15px] leading-relaxed font-semibold text-charcoal">
-                {betaLine}
+                {t.beta}
               </span>
-            ) : null}
+            )}
             <div className="flex flex-wrap gap-3">
+              <span className="contents non-mac:hidden">
+                <DownloadButton
+                  {...props}
+                  className="box-border inline-flex items-center gap-2.5 rounded-full bg-action px-7 py-[15px] text-base font-bold text-on-action no-underline"
+                >
+                  {t.dmg}
+                </DownloadButton>
+              </span>
+              {/* On another computer the file itself, to carry to a Mac. */}
               <a
                 href={downloadUrl}
                 onClick={() => track("download_click", { locale })}
-                className="inline-flex items-center gap-2.5 rounded-full bg-action px-7 py-[15px] text-base font-bold text-on-action no-underline non-mac:bg-ink/8 non-mac:px-6 non-mac:font-semibold non-mac:text-ink"
+                className="hidden items-center gap-2.5 rounded-full bg-ink/8 px-6 py-[15px] text-base font-semibold text-ink no-underline other-computer:inline-flex"
               >
                 <DownloadIcon />
                 {t.dmg}

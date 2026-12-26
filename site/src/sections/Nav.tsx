@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from "react";
 import { AppIcon } from "#components/AppIcon";
 import { LanguageLink } from "#components/LanguageLink";
 import { releaseRuns } from "#data/site-data";
+import { localizedPath } from "#i18n/locale";
 import { repositoryUrl } from "#links";
 import type { SectionProps } from "#sections/context";
 
@@ -10,13 +11,13 @@ const link = "text-slate no-underline";
 /** The sections the bar links to, in page order; the one on screen is highlighted. */
 const sectionIds = [
   "day",
+  "why",
   "measured",
-  "app",
+  "tests",
   "privacy",
   "start",
   "typing-table",
-  "why",
-  "tests",
+  "app",
   "faq",
   "contribute",
 ] as const;
@@ -138,9 +139,13 @@ function GitHubIcon() {
 const fadeLeft = `linear-gradient(to right, transparent 0, #000 ${fadePx}px)`;
 const fadeRight = `linear-gradient(to left, transparent 0, #000 ${fadePx}px)`;
 
-/** Navigation: logo, a strip of section links with the current one marked, GitHub, and on a Mac the main button. */
-export function Nav({ locale, messages }: SectionProps) {
+/**
+ * Navigation: logo, a strip of section links with the current one marked, GitHub, and on a Mac the
+ * main button. On a page other than the home page, `path` says which, and the links lead back home.
+ */
+export function Nav({ locale, messages, path = "/" }: SectionProps & { path?: string }) {
   const t = messages.nav;
+  const home = path === "/" ? "" : localizedPath("/", locale);
   const { current, scrolled } = useCurrentSection();
   const strip = useRef<HTMLDivElement>(null);
   const { hidden, page } = useStrip(strip, current);
@@ -166,16 +171,16 @@ export function Nav({ locale, messages }: SectionProps) {
     };
   }, [menuOpen]);
 
-  // Measured is absent from the page until the offered build has its runs.
+  // Tests is absent from the page until the offered build has its runs.
   const allSections: { id: SectionId; label: string }[] = [
     { id: "day", label: t.features },
+    { id: "why", label: t.why },
     { id: "measured", label: t.measured },
-    { id: "app", label: t.app },
+    { id: "tests", label: t.tests },
     { id: "privacy", label: t.privacy },
     { id: "start", label: t.start },
     { id: "typing-table", label: t.typingTable },
-    { id: "why", label: t.why },
-    { id: "tests", label: t.tests },
+    { id: "app", label: t.app },
     { id: "faq", label: t.faq },
     { id: "contribute", label: t.contribute },
   ];
@@ -198,7 +203,7 @@ export function Nav({ locale, messages }: SectionProps) {
         className="mx-auto box-content flex max-w-[1120px] flex-wrap items-center gap-x-2 gap-y-3 px-3 py-3 text-[15px] whitespace-nowrap min-[641px]:gap-x-3 min-[641px]:px-6 min-[641px]:py-[18px] min-[860px]:gap-x-7"
       >
         <a
-          href="#top"
+          href={home || "#top"}
           className="flex items-center gap-2.5 text-xl font-extrabold text-charcoal no-underline"
         >
           <AppIcon size={32} />
@@ -214,7 +219,7 @@ export function Nav({ locale, messages }: SectionProps) {
             {sections.map(({ id, label }) => (
               <a
                 key={id}
-                href={`#${id}`}
+                href={`${home}#${id}`}
                 aria-current={ariaCurrent(id)}
                 data-label={label}
                 className={`${link} flex flex-none flex-col items-center pb-[3px] transition-colors duration-200 after:invisible after:h-0 after:overflow-hidden after:font-bold after:content-[attr(data-label)] first:ml-auto aria-[current=location]:font-bold aria-[current=location]:text-ink aria-[current=location]:shadow-[0_2px_0_var(--color-ink)] motion-reduce:transition-none`}
@@ -248,10 +253,10 @@ export function Nav({ locale, messages }: SectionProps) {
         >
           <GitHubIcon />
         </a>
-        <LanguageLink path="/" from={locale} label={t.otherLanguage} className={link} />
-        {/* Not on a Mac, the hero and the download section offer "copy link" instead (Website.md, "Thanh điều hướng"). */}
+        <LanguageLink path={path} from={locale} label={t.otherLanguage} className={link} />
+        {/* Not on a Mac, the hero and the download section have a button of their own instead (Website.md, "Thanh điều hướng"). */}
         <a
-          href="#download"
+          href={`${home}#download`}
           className="box-border rounded-full border-0 bg-action px-3.5 py-[9px] text-[15px] font-bold text-on-action no-underline min-[641px]:px-[18px] non-mac:hidden"
         >
           {t.download}
@@ -284,7 +289,7 @@ export function Nav({ locale, messages }: SectionProps) {
         {sections.map(({ id, label }) => (
           <a
             key={id}
-            href={`#${id}`}
+            href={`${home}#${id}`}
             aria-current={ariaCurrent(id)}
             onClick={() => setMenuOpen(false)}
             className="flex min-h-12 flex-none items-center rounded-[10px] px-3.5 text-base text-slate no-underline aria-[current=location]:bg-ink/8 aria-[current=location]:font-bold aria-[current=location]:text-ink"

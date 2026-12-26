@@ -9,7 +9,7 @@ Mỗi khẳng định ghi rõ nguồn của nó: **đo** (điều kiện ở m�
 **Kết luận.**
 
 - TanStack Start bản React dựng trang tải về thành HTML tĩnh. Trang thử đầy đủ có thẻ mô tả, favicon, màu đã sửa tương phản, nút tải nhận ra máy không phải Mac và chính sách CSP. Trang này đạt 100 ở cả bốn hạng mục Lighthouse, cả trên điện thoại lẫn máy tính (đo, mục 1).
-- Trang thật trong `site/` dựng theo tài liệu này và cũng đạt 100 ở cả bốn hạng mục Lighthouse trên điện thoại, ở cả `/` lẫn `/en`. Lượt đo gần nhất (01/12/2026, máy M1 Pro, Chrome 158 headless, 3 lượt mỗi trang, `pnpm lighthouse`) đạt 100 ở chế độ sáng, chế độ duy nhất của trang hiện nay (D45). LCP là 0,91 s ở `/` và 0,97 s ở `/en`, còn CLS là 0.
+- Trang thật trong `site/` dựng theo tài liệu này và cũng đạt 100 ở cả bốn hạng mục Lighthouse trên điện thoại, ở cả `/` lẫn `/en`. Lượt đo gần nhất (26/12/2026, máy M3 Max, Chrome 159 headless, 3 lượt mỗi trang, `pnpm lighthouse`) đạt 100 ở chế độ sáng, chế độ duy nhất của trang hiện nay (D45). LCP là 0,91 s ở cả hai trang, thời gian chặn là 0, còn CLS là 0 ở `/` và 0,0002 ở `/en`.
 - Phần JS tối thiểu của một trang React hydrate là phần chạy của React (66,6 KB gzip) cộng router của TanStack (30,2 KB gzip). Tuỳ chọn cấu hình của router và Vite không giảm được phần này (đo).
 - Trang hydrate cả trang theo mặc định, không dùng Deferred Hydration (`Hydrate`). `Hydrate` chỉ bớt 6,1 KB JS khi hiệu năng đã là 100. API này còn thử nghiệm và có lỗi mở làm mất HTML dựng sẵn (mục 1).
 - `site/dist/` phải nằm trong `.gitignore`. Tailwind tự dò nguồn và chỉ bỏ qua những gì git bỏ qua (mục 4).
@@ -23,8 +23,8 @@ Mỗi khẳng định ghi rõ nguồn của nó: **đo** (điều kiện ở m�
 | 2 | Hai ngôn ngữ | Bản tiếng Việt ở `/`, bản tiếng Anh ở `/en`. Route `/{-$locale}/` với `trailingSlash: 'never'` và `autoSubfolderIndex: false`. `x-default` trỏ về `/en`. Chuỗi lưu trong từ điển TypeScript có kiểu. Mã mục (`#day`, `#download`…) bằng tiếng Anh và giống nhau ở hai bản. |
 | 3 | Vercel | `vercel.json` với `framework: null`, đầu ra `dist/client`, `cleanUrls`, `trailingSlash: false`, header bảo mật và header không cache lâu cho `appcast.xml`. Trang có bốn lớp bảo vệ: Vercel giữ bản cũ khi build hỏng, Deployment Checks nếu gói tài khoản có, hook `pre-push` build trang trên máy và bước so byte appcast sau mỗi lần triển khai. |
 | 4 | Tailwind, phông | Mọi màu của artboard là token trong `@theme`. `site/dist/` nằm trong `.gitignore`. Trang tự phục vụ Be Vietnam Pro, giữ đủ năm độ đậm của artboard và cắt phông theo mọi chữ của trang trước khi build. |
-| 5 | Công cụ, CI | Workflow `site.yml` chạy trên `ubuntu-latest` các bước kiểm kiểu, oxlint, oxfmt, build, kiểm đầu ra và Lighthouse CI. Node và pnpm ghim trong `package.json`. Dependabot cập nhật phụ thuộc. |
-| 6 | Tương tác nhỏ | Các tương tác viết bằng React. Trang nhận ra máy không phải Mac bằng `userAgentData` hoặc bằng chuỗi User-Agent kèm `maxTouchPoints`. Liên kết thường dùng để đổi ngôn ngữ. |
+| 5 | Công cụ, CI | Workflow `site.yml` chạy trên `ubuntu-latest` các bước kiểm kiểu, oxlint, oxfmt, build, kiểm đầu ra, bấm thử đường tải về và Lighthouse CI. Node và pnpm ghim trong `package.json`. Dependabot cập nhật phụ thuộc. |
+| 6 | Tương tác nhỏ | Các tương tác viết bằng React. Trang nhận ra máy không phải Mac bằng `userAgentData` hoặc bằng chuỗi User-Agent kèm `maxTouchPoints`, và nhận ra điện thoại bằng màn hình cảm ứng kèm bảng chia sẻ của hệ thống. Liên kết thường dùng để đổi ngôn ngữ. |
 | 7 | Rủi ro | Trang ghim phiên bản chính xác, gộp cập nhật hằng tuần, tự kiểm đầu ra build và so appcast trên tên miền với `origin/main`. |
 | 8 | Repo, dữ liệu | Trang nằm trong repo của Dấu, ở `site/`. Mọi số và lời hứa trên trang đọc lúc build từ file dữ liệu trong repo. Ô chưa có nguồn giữ dạng `[…]`. |
 
@@ -35,7 +35,7 @@ Mỗi khẳng định ghi rõ nguồn của nó: **đo** (điều kiện ở m�
 Mọi số đo lấy trên máy M3 Max chạy macOS 27.2.1, ngày 24/11/2026.
 
 - **Phần mềm.** Node 26.1.0, pnpm 12.21.0, `@tanstack/react-start` 1.169.7, `@tanstack/react-router` 1.170.46, React 19.3.1, Vite 8.3.8 (rolldown), Tailwind 4.3.5 (qua `@tailwindcss/vite`), TypeScript 7.0.2, `@fontsource/be-vietnam-pro` 5.3.0, oxlint 1.95.0 và oxfmt 0.80.0.
-- **Trang đo.** Trang đo dựng lại bằng React phần thân artboard phần trên trang tải về, từ đầu trang tới Bảng gõ (683 phần tử), kèm CSS của artboard. Phần đó nay vẽ ở các artboard từ [`docs/canvas/src/WebsiteNav.dc.html`](../../canvas/src/WebsiteNav.dc.html) tới [`docs/canvas/src/WebsiteTypingTable.dc.html`](../../canvas/src/WebsiteTypingTable.dc.html). Theo suy luận, trang thật có lượng DOM và chữ gần như vậy, vì nó dựng theo cùng artboard.
+- **Trang đo.** Trang đo dựng lại bằng React phần thân artboard phần trên trang tải về, từ đầu trang tới mục Cách gõ dấu theo thứ tự lúc đo (683 phần tử), kèm CSS của artboard. Phần đó nay vẽ ở các artboard từ [`docs/canvas/src/WebsiteNav.dc.html`](../../canvas/src/WebsiteNav.dc.html) tới [`docs/canvas/src/WebsiteTypingTable.dc.html`](../../canvas/src/WebsiteTypingTable.dc.html). Theo suy luận, trang thật có lượng DOM và chữ gần như vậy, vì nó dựng theo cùng artboard.
 - **Bản dựng.** `pnpm build` với `tanstackStart({ prerender: { enabled: true, crawlLinks: true, failOnError: true } })`, không dùng Nitro.
 - **Lighthouse.** Một server tĩnh trên localhost phục vụ thư mục `dist/client` và nén brotli như một CDN. Lighthouse 13.6.0 chạy bằng CLI với Chrome 158 headless. Cấu hình mặc định giả lập điện thoại Android (mạng chậm, CPU chậm 4 lần). `--preset=desktop` giả lập máy tính với chuỗi User-Agent của Mac. Mỗi biến thể chạy 3 lần. Bảng ghi trung vị. Cột "JS" là số byte JS tải về (brotli).
 - **CPU chậm 10 lần.** `benchmarkIndex` của máy là 3900, gần gấp đôi máy để bàn mạnh trong bảng của Lighthouse. Theo bảng đó, muốn giả lập điện thoại tầm trung từ máy này thì nhân CPU chậm khoảng 10 lần. Các biến thể chính chạy thêm một lượt với `--throttling.cpuSlowdownMultiplier=10`.
@@ -55,7 +55,7 @@ Trang thử gồm nội dung artboard, thẻ mô tả, thẻ Open Graph, favicon
 
 - **Trạng thái của nút tải (đo).** Lighthouse giả lập điện thoại với chuỗi User-Agent Android. Ảnh chụp cuối của Lighthouse cho thấy nút ở thanh điều hướng và hero là "Sao chép liên kết" (3/3 lượt). Với `--preset=desktop`, chuỗi User-Agent là Mac và nút giữ "Tải về".
 - **CLS 0 ở trạng thái không phải Mac (đo).** Nút đổi chữ sau khi hydrate nhưng giữ cùng khung, nên không gây dịch chuyển. Câu cảnh báo trong mục tải về chèn thêm sau khi hydrate, nhưng mục đó nằm ngoài màn hình lúc tải.
-- **CLS 0,032 ở máy tính (đo).** Lighthouse ghi dịch chuyển ở mục "Vì sao có Dấu" với nguyên nhân "Web font loaded" (3/3 lượt). Phông thay phông dự phòng (`font-display: swap`) làm khối chữ đổi chiều cao. Con số dưới ngưỡng 0,1 và không làm điểm hiệu năng giảm. Trên điện thoại, dịch chuyển này nằm ngoài màn hình lúc tải.
+- **CLS 0,032 ở máy tính (đo).** Lighthouse ghi dịch chuyển ở mục Cách hoạt động với nguyên nhân "Web font loaded" (3/3 lượt). Phông thay phông dự phòng (`font-display: swap`) làm khối chữ đổi chiều cao. Con số dưới ngưỡng 0,1 và không làm điểm hiệu năng giảm. Trên điện thoại, dịch chuyển này nằm ngoài màn hình lúc tải.
 - **Phông** tải về 170,6 KB với bộ phông đầy đủ của Fontsource. Mục 4 giảm phần này.
 
 ### Thành phần gói
@@ -108,7 +108,7 @@ Trang hydrate cả trang (chưa có nút tải thật) đạt hiệu năng 100 v
 
 ### Mã mục
 
-Mã mục viết bằng tiếng Anh và giống nhau ở hai bản, để liên kết từ app và từ tài liệu dùng chung một mã: `#day`, `#measured`, `#app`, `#privacy`, `#start`, `#download`, `#typing-table`, `#why`, `#tests`, `#faq`, `#contribute`. Theo issue #8516 (mở), liên kết dạng `/#section` bị prerender dò như một trang riêng. Liên kết trong trang vì vậy viết `#section`, còn liên kết từ app viết đường dẫn đầy đủ và không đi qua prerender.
+Mã mục viết bằng tiếng Anh và giống nhau ở hai bản, để liên kết từ app và từ tài liệu dùng chung một mã: `#day`, `#why`, `#measured`, `#tests`, `#privacy`, `#download`, `#start`, `#typing-table`, `#app`, `#faq`, `#contribute`. Theo issue #8516 (mở), liên kết dạng `/#section` bị prerender dò như một trang riêng. Liên kết trong trang chủ vì vậy viết `#section`, còn liên kết từ app viết đường dẫn đầy đủ và không đi qua prerender. Trang `/downloading` có liên kết dạng `/#section`, và nút tải dẫn tới `/downloading#start`; `prerender.filter` trong `vite.config.ts` bỏ mọi đường dẫn có `#`, còn bước kiểm đầu ra xoá chúng khỏi sitemap.
 
 ### Thẻ trong `<head>`
 
@@ -120,7 +120,7 @@ Một hàm dùng chung (`localizedHead(path, locale, messages)`, file `src/i18n/
 
 ### Sitemap và `robots.txt`
 
-- Tuỳ chọn `sitemap: { enabled: true, host: 'https://dau.codefastlabs.com' }` sinh `dist/client/sitemap.xml` gồm `/` và `/en` (đo). Google coi `hreflang` trong thẻ `<link>`, trong header HTTP và trong sitemap là ba cách tương đương, nên thẻ trong `<head>` là đủ.
+- Tuỳ chọn `sitemap: { enabled: true, host: 'https://dau.codefastlabs.com' }` sinh `dist/client/sitemap.xml` gồm `/` và `/en` (đo). Trang `/downloading` khai báo `sitemap: { exclude: true }` và mang thẻ `noindex`, vì trang chỉ có nghĩa sau khi bấm nút tải. Google coi `hreflang` trong thẻ `<link>`, trong header HTTP và trong sitemap là ba cách tương đương, nên thẻ trong `<head>` là đủ.
 - Bước kiểm đầu ra xoá `<lastmod>` khỏi sitemap. Start đặt `lastmod` bằng ngày build cho mọi trang (mã `build-sitemap.js`). Google chỉ dùng `lastmod` khi nó đúng và kiểm được, nên ngày build sai còn tệ hơn không có.
 - Plugin còn ghi `pages.json` vào `dist/client`. Bước kiểm đầu ra xoá file này.
 - `public/robots.txt` cho phép mọi trang và có dòng `Sitemap: https://dau.codefastlabs.com/sitemap.xml`.
@@ -196,7 +196,7 @@ Ruleset của `main` không đòi CI xanh. Bước "Công bố" đẩy thẳng l
 
 1. **Vercel giữ bản cũ khi build hỏng.** Đây là lớp chặn có sẵn. Script `build` kết thúc bằng bước kiểm đầu ra (`tools/verify-output.ts`). Bước này làm build hỏng khi đầu ra sai, nên Vercel không đưa bản sai lên. Bước này kiểm các điều sau:
    - `dist/client/appcast.xml` giống từng byte `site/appcast.xml`.
-   - Đầu ra có đủ `index.html`, `en.html`, `404.html`, `sitemap.xml` và `robots.txt`.
+   - Đầu ra có đủ `index.html`, `en.html`, `downloading.html`, `en/downloading.html`, `404.html`, `sitemap.xml` và `robots.txt`.
    - Mọi `href` và `src` nội bộ trong HTML trỏ tới file có thật.
    - Mọi ảnh PNG và ICO trong đầu ra còn đúng chữ ký định dạng. Prerender dò theo cả liên kết tới file đã build (đo với một liên kết tải ảnh) và ghi đè file đó bằng phản hồi nó nhận. Vì vậy `vite.config.ts` lọc bỏ đường dẫn `/assets/` khỏi prerender, còn bước kiểm đầu ra xoá các đường dẫn đó khỏi sitemap.
    - Mọi ký tự hiện ra trong HTML nằm trong tập ký tự của phông đã cắt (mục 4).
@@ -217,7 +217,7 @@ Token màu khai báo trong `@theme` của `src/styles.css`. Khối này mở đ�
 | `ink-soft` | `#1B3A78` | Nhãn nhỏ của mục |
 | `ink-pale` | `#AFC2E8` | Chữ phụ trên nền Mực, phím mũ, trăng, móc của bàn phím vẽ |
 | `title-tail` | `#6E6E73` | Vế sau của tiêu đề mục (Tro) |
-| `ink-edge`, `keyboard` | `#7F99D0`, `#EBE8E1` | Viền phím sáng và thân bàn phím vẽ ở Bảng gõ |
+| `ink-edge`, `keyboard` | `#7F99D0`, `#EBE8E1` | Viền phím sáng và thân bàn phím vẽ ở mục Cách gõ dấu |
 | `card`, `field`, `keycap`, `window`, `dialog`, `snow` | `#FFFFFF` | Thẻ, ô gõ, phím, cửa sổ và hộp thoại vẽ, chữ trắng trên nút xanh và nền mã QR |
 | `window-bar`, `titlebar`, `settings` | `#F3F1EC`, `#ECECEC`, `#F5F5F7` | Thanh tiêu đề và nền ô cài đặt của cửa sổ vẽ |
 | `cream`, `navy`, `than`, `ink-mist` | `#F6F1E7`, `#10285A`, `#1D1D1F`, `#DDE3F2` | Chữ và nền nằm trên nền tối: Giấy trên Mực hay Than, Mực làm nền thẻ nhấn mạnh và mục Quyền riêng tư, Mực làm chữ trên nút Mực nhạt |
@@ -289,11 +289,12 @@ Preload không đổi LCP (đo), nên không thêm. Vite đặt file phông vào
   3. `pnpm typecheck` (`tsc --noEmit`).
   4. `pnpm lint` (`oxlint --deny-warnings`) và `pnpm format:check` (`oxfmt --check`).
   5. `pnpm build`, gồm cắt phông và bước kiểm đầu ra.
-  6. Lighthouse CI (`@lhci/cli`) đo `/` và `/en` bằng `pnpm lighthouse` (`lhci autorun`, sau khi xoá báo cáo của lần chạy trước trong `site/lighthouse-reports/`), qua `tools/serve-dist.ts`, `numberOfRuns: 3`. Script này phục vụ `dist/client` như Vercel: đường dẫn sạch, `404.html`, header của `vercel.json` và nén brotli. Server tĩnh có sẵn của LHCI (`collect.staticDistDir`) chỉ phục vụ trang tiếng Anh ở `/en.html`. Router không biết đường dẫn đó nên dựng trang 404 thay vào. LCP khi đó lên 2,7 s (đo).
+  6. `pnpm check-download` (`tools/check-download.ts`) bấm các nút tải trong Chrome headless, ở `/` và `/en`, trên Mac và trên điện thoại giả lập: nút tải đúng một lần, nạp lại trang không tải lần nữa, điện thoại mở bảng chia sẻ với đúng địa chỉ. Script tự trả lời yêu cầu tải tệp, không tải DMG thật. Bước kiểm đầu ra và Lighthouse không bấm nút nào, nên thiếu bước này thì đường tải về hỏng mà CI vẫn xanh.
+  7. Lighthouse CI (`@lhci/cli`) đo `/` và `/en` bằng `pnpm lighthouse` (`lhci autorun`, sau khi xoá báo cáo của lần chạy trước trong `site/lighthouse-reports/`), qua `tools/serve-dist.ts`, `numberOfRuns: 3`. Script này phục vụ `dist/client` như Vercel: đường dẫn sạch, `404.html`, header của `vercel.json` và nén brotli. Server tĩnh có sẵn của LHCI (`collect.staticDistDir`) chỉ phục vụ trang tiếng Anh ở `/en.html`. Router không biết đường dẫn đó nên dựng trang 404 thay vào. LCP khi đó lên 2,7 s (đo).
      - Phần `assert` đặt bốn hạng mục ở mức `["error", {"minScore": 0.95}]` với `aggregationMethod: "median"`.
      - Phần `assert` thêm ngưỡng số liệu: `largest-contentful-paint` tối đa 2500 ms, `total-blocking-time` tối đa 200 ms, `cumulative-layout-shift` tối đa 0,1. Điểm số trên máy chạy chung có thể dao động, còn ngưỡng số liệu cho biết chỉ số nào hỏng.
      - `upload.target` là `filesystem`. Workflow tải kết quả lên làm artifact. Đích `temporary-public-storage` đẩy báo cáo lên kho công khai, nên không dùng.
-  7. Job so byte appcast sau triển khai (mục 3), chạy theo `deployment_status`.
+  8. Job so byte appcast sau triển khai (mục 3), chạy theo `deployment_status`.
 - **Vercel chỉ dựng khi đầu vào của trang đổi.** `ignoreCommand` trong `site/vercel.json` so commit đang dựng với commit của lần triển khai thành công trước (`VERCEL_GIT_PREVIOUS_SHA`), xét cùng danh sách đầu vào như `site.yml` và thêm `docs/Overview.md`, file mà job so byte appcast kiểm. Không có gì đổi thì lệnh thoát 0 và Vercel huỷ bản dựng, nên commit chỉ đổi mã Swift hay tài liệu không tạo bản triển khai và không chạy job so byte appcast. Lệnh so với lần triển khai trước chứ không với `HEAD^`, nên một lần đẩy nhiều commit vẫn dựng khi commit đổi trang không nằm cuối. Khi `git diff` lỗi (biến trống ở lần triển khai đầu của một nhánh hoặc commit cũ nằm ngoài bản clone nông sâu 10 commit của Vercel), lệnh thoát 1 và Vercel vẫn dựng.
 - **`test.yml` không thêm `paths-ignore`.** `check-release-gate.sh` đòi workflow Test đạt trên đúng commit mang tag. Nếu Test bỏ qua commit chỉ đổi `site/`, một tag đặt lên commit đó không có kết quả Test nào và bản phát hành bị từ chối.
 - **Ghim Node và pnpm.** `package.json` có `"engines": { "node": "26.x" }` và `"packageManager": "pnpm@12.30.1"`.
@@ -309,7 +310,7 @@ Preload không đổi LCP (đo), nên không thêm. Vite đặt file phông vào
   - Mục `npm` cho `/site` chạy hằng tuần. Mục này gộp `@tanstack/*` thành một nhóm và Vite, Vitest với Tailwind thành một nhóm, vì các gói TanStack phụ thuộc lẫn nhau theo phiên bản chính xác.
   - Mục `github-actions` cho `/`.
 - **Phiên bản chính xác.** `package.json` ghim phiên bản chính xác, vì TanStack Start ra bản thường xuyên (mục 7) và các gói `@tanstack/start-*` đi theo cặp.
-- **Ảnh chụp để đối chiếu với artboard (D9).** `pnpm screenshots` (`tools/screenshots.ts`) chụp bản build trong `site/dist` bằng `puppeteer-core` và Chrome headless, qua `tools/serve-dist.ts` mà script tự mở rồi tắt. Đường dẫn Chrome lấy từ `CHROME_PATH`, mặc định là bản cài chuẩn của macOS. Mặc định script chụp thanh điều hướng (`nav`) và mọi mục có `id` ở `/` và `/en`, rộng 1280 px và 390 px, cộng ảnh cả trang. Danh sách mục nằm ở `tools/screenshot-plan.ts`. Test đối chiếu danh sách đó với `src/sections/`. Script tắt chuyển động (`prefers-reduced-motion: reduce`). `--section <mã mục>` (lặp được) chỉ chụp các mục đó, không chụp cả trang. `--out <thư mục>` đổi nơi ra. Nơi ra mặc định là `build/site-screenshots/` ở gốc repo. Script xoá thư mục ra trước khi chụp. Ảnh không commit. Tên file là `<ngôn ngữ>-<mục>-<rộng>.png`. Ảnh cả trang có mục là `page`. Cần chạy `pnpm build` trước.
+- **Ảnh chụp để đối chiếu với artboard (D9).** `pnpm screenshots` (`tools/screenshots.ts`) chụp bản build trong `site/dist` bằng `puppeteer-core` và Chrome headless, qua `tools/serve-dist.ts` mà script tự mở rồi tắt. Đường dẫn Chrome lấy từ `CHROME_PATH`, mặc định là bản cài chuẩn của macOS. Mặc định script chụp thanh điều hướng (`nav`) và mọi mục có `id` ở `/` và `/en`, rộng 1280 px và 390 px, cộng ảnh cả trang chủ và trang `/downloading`. Danh sách mục nằm ở `tools/screenshot-plan.ts`. Test đối chiếu danh sách đó với `src/sections/`. Script tắt chuyển động (`prefers-reduced-motion: reduce`). `--section <mã mục>` (lặp được) chỉ chụp các mục đó, không chụp cả trang. `--out <thư mục>` đổi nơi ra. Nơi ra mặc định là `build/site-screenshots/` ở gốc repo. Script xoá thư mục ra trước khi chụp. Ảnh không commit. Tên file là `<ngôn ngữ>-<mục>-<rộng>.png`. Ảnh cả trang có mục là `page`. Cần chạy `pnpm build` trước.
 - **`.gitignore`** có `site/node_modules/`, `site/dist/`, `site/src/fonts/`, `site/.tanstack/`, `site/.lighthouseci/`, `site/lighthouse-reports/` và `site/.vercel/`. `src/routeTree.gen.ts` có trong repo, theo FAQ của TanStack Router.
 - **Tên file.** Tên file theo quy ước chung của repo ([`CodeConventions.md`](../CodeConventions.md), mục "Tên file"). Mỗi file thành phần React chứa một thành phần cùng tên (`DownloadButton.tsx`). Riêng `Icons.tsx` gom các biểu tượng. Test mang tên module nó kiểm (`viet-qr.test.ts`). Tên do công cụ hay URL quy định giữ nguyên: tệp cấu hình, `router.tsx` và tệp route của TanStack Router (`__root.tsx`, `{-$locale}/index.tsx`, `not-found.tsx`, vì tên tệp route là đường dẫn), `subset-font.d.ts` (tên gói npm), `vi.ts` và `en.ts` (mã ngôn ngữ), `appcast.xml` và mọi file trong `public/` (tên là địa chỉ URL).
 - **Import.** Mã trong `site/` import qua alias trong mục `imports` của `package.json`, không dùng đường dẫn tương đối và không ghi đuôi `.ts`. `#…` trỏ tới `src/` (ví dụ `#i18n/locale`), `#tools/…` trỏ tới `tools/`, còn `#site/…` trỏ tới gốc `site/`, ví dụ `#site/appcast.xml` cho feed. Feed dùng mẫu có `*` chứ không dùng khoá cố định, vì server dev so cả chuỗi `#appcast.xml?raw` với khoá nên không khớp (đo bằng `pnpm dev`). Đích của `#*` là mảng `["./src/*", "./src/*.ts", "./src/*.tsx"]`. Vite và Vitest khớp đích đầu rồi tự dò đuôi. TypeScript không dò đuôi cho đích của `imports` (đo bằng `tsc --traceResolution`), nên nó bỏ qua đích đầu và lấy đích có đuôi. Vì vậy `tsconfig.json` không cần `paths`. `#tools/*` ghi sẵn đuôi `.ts` trong đích, vì các bước trong `tools/` chạy thẳng bằng Node và Node không dò đuôi. Test chạy bằng Vitest, vì test nạp mã của `src/`. File dữ liệu của app nằm ngoài gói `site/` nên vẫn import bằng đường dẫn tương đối, vì đích của `imports` không ra ngoài gói được.
@@ -323,9 +324,10 @@ Ba tương tác viết thành thành phần React.
   - Safari trên iPad mặc định ở chế độ máy tính. Khi đó chuỗi User-Agent giống Safari trên macOS (blog WebKit, Safari 13). Mã WebKit (`WebPageProxyIOS.mm`) đặt `navigator.platform` là `"MacIntel"`.
   - Mã WebKit (`Navigator::maxTouchPoints`) trả về 5 trên thiết bị cảm ứng iOS và 0 trên Mac, nên `maxTouchPoints > 1` tách được iPad ra.
   - Mã kiểm theo thứ tự sau. Nếu có `userAgentData` thì dùng `platform === 'macOS'`. Nếu không có, máy là Mac khi chuỗi User-Agent có `Macintosh` và `maxTouchPoints < 2`.
-  - HTML dựng sẵn luôn ở trạng thái "máy Mac", vì đó là trạng thái của người tải thật. HTML chứa cả hai trạng thái. Một script nhỏ trong `<head>` (`src/components/platform.ts`) đặt `data-platform="other"` lên `<html>` trước lần vẽ đầu. CSS theo thuộc tính đó chọn trạng thái để hiện. Trên điện thoại, câu "Dấu chỉ chạy trên Mac…" nằm ngay dưới nút ở hero, trong màn hình đầu. Nếu câu đó chèn vào sau khi hydrate, hoạt ảnh bên dưới bị đẩy xuống (suy luận). Khi quyết định trước lần vẽ đầu, CLS là 0 ở cả hai trang với cấu hình điện thoại của Lighthouse (đo).
+  - HTML dựng sẵn luôn ở trạng thái "máy Mac", vì đó là trạng thái của người tải thật. HTML chứa cả ba trạng thái. Một script nhỏ trong `<head>` (`src/components/platform.ts`) đặt `data-platform` lên `<html>` trước lần vẽ đầu: `phone` khi máy không phải Mac có `navigator.share` và con trỏ thô (`pointer: coarse`), `other` ở các máy còn lại. CSS theo thuộc tính đó chọn trạng thái để hiện. Trên điện thoại, câu nói cách gửi trang sang Mac nằm ngay dưới nút ở hero, trong màn hình đầu. Nếu câu đó chèn vào sau khi hydrate, hoạt ảnh bên dưới bị đẩy xuống (suy luận). Khi quyết định trước lần vẽ đầu, CLS là 0 ở cả hai trang với cấu hình điện thoại của Lighthouse (đo).
   - Trang chỉ đọc các giá trị này trên máy người đọc, không gửi đi và không lưu lại.
 - **Nút sao chép.** Nút dùng `navigator.clipboard.writeText`. MDN ghi API này là "Baseline: Widely available" từ tháng 3/2020 và chỉ chạy trong secure context. Nút bắt lỗi `NotAllowedError` để không hỏng. Một vùng `aria-live="polite"` báo "Đã sao chép liên kết" cho trình đọc màn hình.
+- **Nút "Gửi sang máy Mac".** Nút gọi `navigator.share` với tiêu đề và địa chỉ của trang. Người đọc đóng bảng chia sẻ thì trình duyệt báo `AbortError` và nút không làm gì; lỗi khác thì nút sao chép liên kết như nút sao chép.
 - **Đổi ngôn ngữ.** Trang dùng liên kết thường (mục 2). Liên kết này cũng là cách `crawlLinks` tìm ra trang tiếng Anh lúc prerender.
 - **`<details>`** là HTML thuần, không cần JS.
 
@@ -403,11 +405,12 @@ site/
 ├─ tsconfig.json
 ├─ .oxlintrc.json  .oxfmtrc.json
 ├─ lighthouserc.json        # mục 5
-├─ public/                  # chép nguyên vào đầu ra: favicon, ảnh Open Graph, robots.txt, app/ (ảnh cửa sổ app của mục Ứng dụng Dấu và Bắt đầu)
+├─ public/                  # chép nguyên vào đầu ra: favicon, ảnh Open Graph, robots.txt, app/ (ảnh cửa sổ app của mục Bắt đầu, mục Cài đặt và trang /downloading)
 ├─ tools/                   # bước build viết bằng TypeScript, chạy bằng Node
 │  ├─ subset-fonts.ts        # cắt phông theo mọi nguồn chữ, chạy trước vite build (mục 4)
 │  ├─ verify-output.ts       # kiểm đầu ra, chèn CSP, xoá lastmod và pages.json (mục 3)
-│  ├─ serve-dist.ts          # phục vụ dist/client như Vercel cho Lighthouse CI và ảnh chụp (mục 5)
+│  ├─ serve-dist.ts          # phục vụ dist/client như Vercel cho Lighthouse CI, ảnh chụp và check-download (mục 5)
+│  ├─ check-download.ts      # pnpm check-download: bấm thử đường tải về (mục 5)
 │  ├─ export-images.ts       # ảnh Open Graph từ artboard (mục 2)
 │  ├─ export-app-images.ts   # pnpm export-app-images: ảnh cửa sổ app 1x và 2x từ artboard của app, tiếng Việt vào public/app/, tiếng Anh (chữ lấy từ String Catalog) vào public/app/en/
 │  └─ screenshots.ts         # pnpm screenshots; screenshot-plan.ts tính danh sách ảnh (mục 5)
@@ -424,9 +427,10 @@ site/
    │  └─ head.ts            # localizedHead: canonical, alternate, Open Graph theo đường dẫn
    ├─ routes/
    │  ├─ __root.tsx         # <html lang>, head chung, nạp CSS, notFoundComponent
-   │  ├─ {-$locale}/index.tsx   # trang tải về: / và /en
+   │  ├─ {-$locale}/index.tsx   # trang chủ: / và /en
+   │  ├─ {-$locale}/downloading.tsx   # trang hiện sau khi bấm Tải về
    │  └─ not-found.tsx      # dựng thành 404.html, hai ngôn ngữ
-   ├─ sections/             # các mục của trang tải về, mỗi mục một file, theo thứ tự ở docs/internal/Website.md
+   ├─ sections/             # các mục của trang chủ, mỗi mục một file, theo thứ tự ở docs/internal/Website.md; Downloading.tsx là thân trang /downloading
    ├─ models/               # mô hình minh hoạ, hoạt ảnh CSS (docs/internal/Website.md)
    └─ components/           # thành phần dùng chung: DownloadButton.tsx, CopyButton.tsx, LanguageLink.tsx, NotFound.tsx…
 ```
