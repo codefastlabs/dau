@@ -6,12 +6,14 @@ undo-redo	all	Hoom nay trowif ddepj{cmd+z}{cmd+shift+z} quas 	Hôm nay trời đ
 undo-type	safari,chrome	Hoom nay ddepj{cmd+z} quas 	Hôm nay đ quá 	undo, then keep typing (the expect is what the app's undo leaves when idle: the last replacement)
 undo-type-run	textedit,tiptap	Hoom nay ddepj{cmd+z} quas 	 quá 	undo, then keep typing (the expect is what the app's undo leaves when idle: the whole typing run)
 arrow-edit	all	Tooi yeeu Ha Nooij←←←←f	Tôi yêu Hà Nội	move the caret back into a typed word and add a mark (D20)
+slip-backspace	all	Nhoms mifnh woq⌫rk vui withq⌫ nhau, serverr⌫ chayj toots, buafn⌫ may mawns tuwf thuowrk⌫ nhor. 	Nhóm mình work vui with nhau, server chạy tốt, bùa may mắn từ thuở nhỏ. 	one wrong key and ⌫ in English and Vietnamese words: each word ends as its own keys (D32)
 select-word	all	Banj thaatj gioir⇱tuyeetj 	Bạn thật tuyệt 	select the word before the caret and overtype
 select-all	all	Hoom nay trowif ddepj{cmd+a}Chucs muwngf 	Chúc mừng 	select all, then overtype
 select-all-mid-word	all	Banj thaatj gioi{cmd+a}Chucs muwngf 	Chúc mừng 	select all before the last word got its mark, then overtype
 app-switch	all	Hoom nay{appswitch} trowif ddepj{appswitch} quas 	Hôm nay trời đẹp quá 	switch away and back between words
 source-switch	all	Tooi thichs {source:us}coffee {source:dau}vaf banhs mif 	Tôi thích coffee và bánh mì 	switch to U.S. and back with the system shortcut
 restore-return	safari,chrome,vscodefile,zed,notes,textedit,obsidian	Quans Sunrise↩Raats ngon 	Quán Sunrise\nRất ngon 	restore an English word (D4) at Return. In Zed, Return never reaches the input method: the word ends where the read at "a" shows the newline (D4 "Ranh giới từ không tới bộ gõ", Compatibility.md 5.13)
+restore-return-slip	safari,chrome,vscodefile,zed,notes,textedit,obsidian	Quans Sunrisr⌫e↩Raats ngon 	Quán Sunrise\nRất ngon 	as restore-return after a wrong key and ⌫ in the word before Return (D32)
 restore-space	safari,chrome,vscodefile,zed,notes,textedit,obsidian	Quans Sunrise Raats ngon 	Quán Sunrise Rất ngon 	control of restore-return: the same words with Space; restore-return counts only where this passes
 return-arrow	zed	Quans Sunrise↩{left}	Quán Sunrise\n	an arrow right after a Return the app ran itself: the word before it is still restored (D4 "Ranh giới từ không tới bộ gõ")
 return-save	zed	Quans Sunrise↩{cmd+s}	Quán Sunrise\n	as return-arrow with ⌘S, whose S never reaches the input method: the word ends when ⌘ goes down

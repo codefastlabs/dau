@@ -439,7 +439,7 @@ struct InPlaceComposerTests {
         "longer words: ⌫ deletes the last character with its marks, keys after it",
         arguments: [
             ("hoaf⌫ ", "ho "), ("hoaf⌫a ", "hoa "), ("toans⌫ ", "toá "), ("quas⌫ ", "qu "),
-            ("vieetj⌫⌫ ", "vi "), ("vieetj⌫s ", "việs "), ("tieengs⌫⌫ ", "tiế "),
+            ("vieetj⌫⌫ ", "vi "), ("vieetj⌫s ", "vieejs "), ("tieengs⌫⌫ ", "tiees "),
             ("thuyr⌫ ", "thu "), ("hoaf⌫⌫⌫ ", " "),
         ])
     func backspaceWords(_ keys: String, _ expected: String) {

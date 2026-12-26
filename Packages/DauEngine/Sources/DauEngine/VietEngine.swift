@@ -1,9 +1,9 @@
 // Dấu's Vietnamese input engine. Hot path rules: docs/internal/Architecture.md, section
-// "DauEngine". For the word being typed it keeps `word` (letters, modifiers, one tone),
-// `screen` (what the app shows) and the restore texts of D4 "Mốc khôi phục": `raw` from
-// the newest baseline (the word's start, or the text shown after a double key, a Backspace
-// or a seed) plus the keys typed since, and `replaced` from the baselines a double key
-// replaced. Each key updates `word`, renders it and diffs against `screen`.
+// "DauEngine". It keeps the word being typed (`word`), what the app shows of it (`screen`)
+// and the restore texts of D4 "Mốc khôi phục": `raw` from the newest baseline (the word's
+// start, or the text shown after a double key or a seed) plus the keys typed since, and
+// `replaced` from the baselines a double key replaced. Each key updates `word` and diffs it
+// against `screen`; ⌫ types the word again without the keys of its last letter.
 
 public struct VietEngine: Sendable {
     /// Restore-baseline capacity: room for a 7-letter word (D33) at about 3 keys per
@@ -14,9 +14,14 @@ public struct VietEngine: Sendable {
     public var options: EngineOptions
 
     var word = Word()
+    /// The word as its keys make it, when a ⌫ left it shown otherwise (D32): the tone, or an
+    /// "ươ" (D35), stays where the deleted letter had put it. The next key goes on from here.
+    var wordByKeys: Word?
     var screen = TextBuffer()
     var raw = TextBuffer()
     var replaced = ReplacedBaselines()
+    /// The word starts with text, read from the app (D20) or left by a ⌫, not with keys.
+    var startsWithText = false
     /// When a double key (D26) set the baseline `raw` starts from: the letters up to and
     /// including the one that key left. 0 for the word's start, a Backspace or a seed.
     var rawDoubleLetters = 0
@@ -65,9 +70,11 @@ public struct VietEngine: Sendable {
     /// clicks, ⌘/⌃/⌥ shortcuts, focus changes.
     public mutating func reset() {
         word = Word()
+        wordByKeys = nil
         screen.removeAll()
         raw.removeAll()
         replaced.removeAll()
+        startsWithText = false
         rawDoubleLetters = 0
         lockedByDouble = false
         doubleLetters = 0
@@ -111,8 +118,9 @@ public struct VietEngine: Sendable {
     }
 
     /// Backspace (D32): the app deletes the last character shown, so the engine drops
-    /// that letter and leaves the rest as shown; nothing is replaced. The text shown
-    /// becomes the restore baseline.
+    /// that letter and leaves the rest as shown; nothing is replaced. The word goes on as if
+    /// that letter's keys had never been typed, or from the text shown when no keys left
+    /// make those letters.
     public mutating func backspace() {
         if overflow {
             overflowShown -= 1
@@ -125,15 +133,82 @@ public struct VietEngine: Sendable {
             reset()
             return
         }
-        seedPending = false
+        if let retyped = retypedWithoutLastLetter() {
+            self = retyped
+            return
+        }
         word.removeLast()
-        lockedBySpelling = !isValid(word, .prefix)
         screen = render(word)
+        if word.count < doubleLetters { lockedByDouble = false }
+        if word.count == 0 { reset() } else { goOnFromTextShown() }
+    }
+
+    /// The word goes on from the text shown, as one read from the app does (D20): that text is
+    /// its restore baseline (D4), and the keys typed before are forgotten.
+    public mutating func goOnFromTextShown() {
+        guard !overflow, word.count > 0 else { return }
+        seedPending = false
+        wordByKeys = nil
+        lockedBySpelling = !isValid(word, .prefix)
         raw = screen
+        startsWithText = true
         replaced.removeAll()
         rawDoubleLetters = 0
-        if word.count < doubleLetters { lockedByDouble = false }
-        if word.count == 0 { reset() }
+    }
+
+    /// A fresh engine after the word's keys less those of its last letter: the key that added it
+    /// and as few mark keys, the newest first, as leave the other letters as shown ("toans" loses
+    /// only n, "hoaf" a and f, "bosoms" both s). nil when the word starts with text, or when no
+    /// keys leave them so.
+    private func retypedWithoutLastLetter() -> VietEngine? {
+        guard !startsWithText, word.count > 1 else { return nil }
+        var left = word
+        left.removeLast()
+        let keys = replaced.count > 0 ? replaced.oldest : raw
+        var again = VietEngine(options: options)
+        var markKeys: UInt32 = 0
+        var letterKey = 0
+        for i in 0..<keys.length {
+            let letters = again.word.count
+            _ = again.handle(keys[i])
+            if again.word.count > letters { letterKey = i } else { markKeys |= 1 << i }
+        }
+        // More marks than a word needs are not told apart, so the sets below stay few.
+        while markKeys.nonzeroBitCount > 6 { markKeys &= markKeys - 1 }
+        for count in 0...markKeys.nonzeroBitCount {
+            var marks = markKeys
+            while true {  // every subset of `markKeys`, those with newer keys first
+                if marks.nonzeroBitCount == count,
+                    let engine = retyped(keys, without: marks | 1 << letterKey, showing: left)
+                {
+                    return engine
+                }
+                if marks == 0 { break }
+                marks = (marks - 1) & markKeys
+            }
+        }
+        return nil
+    }
+
+    /// A fresh engine after `keys` less those whose bit is set in `dropped`; nil when its letters
+    /// or its tone are not those of `left`, but for what the deleted letter did to them
+    /// (`wordByKeys`).
+    private func retyped(_ keys: TextBuffer, without dropped: UInt32, showing left: Word)
+        -> VietEngine?
+    {
+        var engine = VietEngine(options: options)
+        for i in 0..<keys.length where dropped & (1 << i) == 0 {
+            _ = engine.handle(keys[i])
+        }
+        let byKeys = engine.word
+        engine.word.tonePos = left.tonePos
+        if !engine.word.isShown(as: left) {
+            engine.word.normalizeHornedUO(followed: true)
+            guard engine.word.isShown(as: left) else { return nil }
+        }
+        if engine.word != byKeys { engine.wordByKeys = byKeys }
+        engine.screen = render(left)
+        return engine
     }
 
     /// D20: starts a word from the text right before the cursor, read as letters, and
@@ -201,6 +276,7 @@ public struct VietEngine: Sendable {
         word = w
         screen = shown
         raw = shown
+        startsWithText = true
         lockedBySpelling = !isValid(word, .prefix)
         seedPending = true
         return true
@@ -239,6 +315,8 @@ public struct VietEngine: Sendable {
     mutating func handleLetter(_ v: UInt32, _ info: LetterInfo) -> Action {
         let seeded = seedPending
         seedPending = false
+        if let wordByKeys { word = wordByKeys }
+        wordByKeys = nil
         // Transforms never change a letter's case (D34).
         let isTransformKey =
             options.inputMethod == .vni
@@ -573,7 +651,8 @@ public struct VietEngine: Sendable {
 
     /// The text the word leaves when it ends now: as shown, expanded (D21) or restored (D4).
     var wordEndText: TextBuffer {
-        var output = screen
+        let word = wordByKeys ?? self.word
+        var output = wordByKeys == nil ? screen : render(word)
         let allowZFWJ = options.advanced == .allowZFWJ
         var expandedWord = false
         if options.advanced == .consonantShortcuts {
@@ -612,7 +691,7 @@ public struct VietEngine: Sendable {
     /// or not that changes the text shown.
     public var wordEndRestores: Bool {
         guard options.autoRestore, !overflow, word.count > 0,
-            !Spelling.check(word, .full, allowZFWJ: options.advanced == .allowZFWJ)
+            !Spelling.check(wordByKeys ?? word, .full, allowZFWJ: options.advanced == .allowZFWJ)
         else { return false }
         return wordEndText == restoreText
     }
@@ -633,6 +712,7 @@ public struct VietEngine: Sendable {
     public mutating func restoreFromAppText(_ appText: [Unicode.Scalar]) {
         raw.removeAll()
         replaced.removeAll()
+        startsWithText = true
         rawDoubleLetters = 0
         for scalar in appText.prefix(VietEngine.rawCapacity) { raw.append(scalar.value) }
     }

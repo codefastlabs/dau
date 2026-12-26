@@ -90,6 +90,54 @@ struct FuzzTests {
         #expect(failures.isEmpty, "\(failures.joined(separator: "; "))")
     }
 
+    /// D32: one to three keys, then ⌫ over the letters they added, change nothing in what the keys
+    /// after them give, when the letters and the tone shown are those from before them; the tone,
+    /// or an "ươ", may stand where a deleted letter had put it.
+    @Test func slipAndBackspaceChangeNothing() {
+        guard let cases = FuzzTests.environmentNumber("DAU_FUZZ_CASES", default: 4_000) else {
+            return
+        }
+        func letters(_ engine: VietEngine) -> Word {
+            var word = engine.word
+            word.normalizeHornedUO(followed: true)
+            word.placeTone(modern: true)
+            return word
+        }
+        func string(_ keys: [Unicode.Scalar]) -> String { String(String.UnicodeScalarView(keys)) }
+        var slips = 0
+        var failures: [String] = []
+        for index in 0..<cases where failures.count < 5 {
+            var r = SplitMix(seed: FuzzTests.defaultSeed, index: UInt64(index))
+            let options = FuzzTests.allConfigs[index % FuzzTests.allConfigs.count]
+            let alphabet = options.inputMethod == .vni ? Fuzz.vniKeys : Fuzz.telexKeys
+            func keys(_ count: Int) -> [Unicode.Scalar] {
+                (0..<count).map { _ in r.pick(alphabet) }.filter { !VietEngine.endsWord($0) }
+            }
+            let word = keys(1 + r.below(7))
+            let slip = keys(1 + r.below(3))
+            var straight = Typist(options)
+            straight.type(string(word))
+            var slipped = straight
+            slipped.type(string(slip))
+            let added = slipped.engine.word.count - straight.engine.word.count
+            guard straight.engine.isComposing, !slipped.engine.overflow, added > 0 else { continue }
+            slipped.type(String(repeating: "⌫", count: added))
+            guard letters(slipped.engine).isShown(as: letters(straight.engine)),
+                // A mark key of the slip that a later one hides stays in the word.
+                slip.count == added
+            else { continue }
+            slips += 1
+            let rest = (0..<r.below(4)).map { _ in r.pick(alphabet) } + [" "]
+            straight.type(string(rest))
+            slipped.type(string(rest))
+            if slipped.text != straight.text {
+                failures.append(escaped(word) + " + " + escaped(slip + rest))
+            }
+        }
+        #expect(slips > cases / 5)
+        #expect(failures.isEmpty, "\(failures.joined(separator: "; "))")
+    }
+
     /// Input method × free marking × auto restore × advanced × tone placement.
     static let allConfigs: [EngineOptions] = {
         var all: [EngineOptions] = []
@@ -301,7 +349,11 @@ enum Fuzz {
             case .key(let k):
                 typed = k
                 if !engine.isComposing { wordStart = doc.count }
+                let letters = engine.word.count
                 action = engine.handle(k)
+                if !engine.overflow, engine.word.count > letters + 1 {
+                    return "step \(step): one key adds \(engine.word.count - letters) letters"
+                }
             }
             switch action {
             case .passThrough:

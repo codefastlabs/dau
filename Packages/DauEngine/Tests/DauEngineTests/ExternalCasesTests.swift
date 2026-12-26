@@ -312,7 +312,8 @@ struct ExternalCasesTests {
                     let word = f.text[start..<end]
                     f.boundaryChecks += 1
                     let raw = Array(pre.raw)
-                    let shown = Array(pre.screen)
+                    // After a ⌫ the word ends as its keys make it (D32).
+                    let shown = Array(pre.wordByKeys.map(pre.render) ?? pre.screen)
                     if !shortcuts {
                         let preValid = Spelling.check(pre.word, .full, allowZFWJ: allowZFWJ)
                         if preValid && Array(word) != shown {

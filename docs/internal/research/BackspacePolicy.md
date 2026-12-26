@@ -2,13 +2,14 @@
 
 Trang này so bốn cách xử lý ⌫ trong từ đang gõ trên mọi âm tiết engine của Dấu nhận. Đây là cơ sở của D32 (Backspace). Người bảo trì và người góp mã đọc trang trước khi bàn lại D32 hay D26 (Gõ đúp phím dấu). Bộ gõ khác làm gì và người dùng đã nói gì nằm ở [`TypingCorrectionHabits.md`](TypingCorrectionHabits.md). Sửa chữ ở mức câu (sau dấu cách, quay xa hơn) nằm ở [`EditingTypedText.md`](EditingTypedText.md).
 
-## Hiện trạng (20/12/2026)
+## Hiện trạng (26/12/2026)
 
 - **D32 theo cách xoá chữ kèm dấu, vì đó là phương án duy nhất cho kết quả ⌫ chỉ phụ thuộc chữ đang hiện.** Từ đang gõ và từ đã nằm trong app trông như nhau trên màn hình, vì Dấu thay chữ tại chỗ, không gạch chân (D13 (Gạch chân là đường lui cuối cùng)). ⌫ trên từ đã nằm trong app đi thẳng tới app. App xoá chữ cuối cùng mọi dấu trên chữ đó. Cách xoá chữ kèm dấu cho cùng kết quả ở cả hai chỗ. Cách đặt lại dấu cho kết quả khác ở 675 âm tiết: "hoà" đang gõ ⌫ ra "hò", còn "hoà" đã nằm trong app ⌫ ra "ho".
 - **Cách đặt lại dấu làm hỏng thói quen xoá tới chữ sai rồi gõ lại.** Đây là cách sửa của người quen app thường và các bộ gõ xoá chữ kèm dấu (UniKey, OpenKey, EVKey). Với lỗi lỡ phím dấu, thói quen này ra đúng ở 12.845 trên 12.975 ca với cách xoá chữ kèm dấu, nhưng chỉ ở 7.645 ca với cách đặt lại dấu. Ví dụ, với cách đặt lại dấu, "hoá" ⌫ rồi `a` lại ra "hoá", vì dấu dời sang "o" rồi lại về "a".
 - **Cách đặt lại dấu chỉ hơn ở lỗi nhầm nguyên âm cuối.** Ví dụ, "hoà" ⌫ `e` ra "hoè" vì dấu còn lại. Ở loại lỗi này, cách đặt lại dấu cần trung bình 2,39 phím, còn cách xoá chữ kèm dấu cần 2,52.
 - **Cách hoàn tác phím của iOS và cách bỏ dấu trước bị loại.** Cả hai cho kết quả ⌫ phụ thuộc lịch sử phím hoặc khác ⌫ của app ở hầu hết dạng chữ có dấu (mục 3).
 - **Với mọi luật ⌫, cách sửa ngắn nhất cho lỡ phím dấu và nhầm dấu chỉ cần một phím.** Gõ z để bỏ dấu, gõ phím dấu đúng để đổi dấu.
+- **Trang này xét chữ hiện ra ngay sau ⌫.** Dấu còn giữ phím của các chữ còn lại cho phím kế tiếp và cho lúc kết thúc từ (D32, ý "Phím của chữ bị xoá"). Điều đó không đổi chữ mà ⌫ để lại trên màn hình; ba cách đặt mốc khôi phục sau ⌫ nằm ở [`EditingTypedText.md`](EditingTypedText.md) mục 4.2.
 
 ## 1. Bốn phương án
 
@@ -42,7 +43,7 @@ Phép đo chạy trên 15.571 dạng chữ engine nhận là âm tiết hoàn ch
 
 Một số ví dụ:
 - Ở tiêu chí 1 với cách đặt lại dấu, "oá" đang gõ ⌫ ra "ó", còn "oá" đã nằm trong app ⌫ ra "o". Với cách hoàn tác phím, "ais" ⌫ ra "ai" nhưng "asi" ⌫ ra "á". Ca cùng dạng đã đo trên iOS: `toans⌫` → toan, `tosan⌫` → toá. Với cách bỏ dấu trước, "á" đang gõ ⌫ ra "a", còn app xoá hết chữ.
-- Ở kiểu cũ, D32 không đặt lại dấu còn lại theo kiểu cũ ("hoàn" ⌫ ra "hoà", không phải "hòa"), nên vẫn khớp ⌫ của app ở mọi âm tiết. Đây là hệ quả đã chấp nhận của D32.
+- Ở kiểu cũ, D32 không đặt lại dấu còn lại theo kiểu cũ ("hoàn" ⌫ ra "hoà", không phải "hòa"), nên vẫn khớp ⌫ của app ở mọi âm tiết. Dấu về đúng chỗ của kiểu cũ ở phím kế tiếp (D32, ý "Dấu mà chữ bị xoá đã dời").
 - Số ⌫ để xoá hết từ chỉ tính cho từ đang gõ. Từ đã nằm trong app thì app tự xoá, như nhau ở mọi phương án.
 
 ## 4. Số phím để sửa xong, theo từng loại lỗi
@@ -73,12 +74,12 @@ Cách đọc bảng:
 
 ## 5. Kết luận
 
-- **D32 theo cách xoá chữ kèm dấu.** Lý do của D32 ("Dấu chỉ có một bộ đệm là chữ đang hiển thị") đúng với cả hai cách xoá chữ. So với cách đặt lại dấu, cách xoá chữ kèm dấu:
+- **D32 theo cách xoá chữ kèm dấu.** So với cách đặt lại dấu, cách này:
   - cho cùng kết quả với ⌫ của app ở mọi âm tiết, thay vì khác ở 675 âm tiết kiểu mới và 1.425 âm tiết kiểu cũ;
   - giữ đúng thói quen xoá tới chữ sai ở thêm 5.200 ca lỡ phím dấu và 430 ca nhầm nguyên âm cuối;
   - không cần thay chữ khi ⌫, thay vì 5.635 lần;
   - tốn thêm trung bình 0,13 phím ở lỗi nhầm nguyên âm cuối khi sửa bằng ít phím nhất, vì phải gõ lại phím dấu ("hoà" ⌫ `e` ra "hoe", cần thêm `f`).
-- **Loại cách hoàn tác phím** vì trái tiêu chí 1 ở 11.200 trên 12.600 dạng chữ. Cách này cũng không làm được với từ đã nằm trong app, vì từ đó không có phím nào để hoàn tác. Thế mạnh của nó ở lỗi lỡ phím dấu và lỗi gõ đúp nằm ở chính lịch sử phím mà Dấu không giữ.
+- **Loại cách hoàn tác phím** vì trái tiêu chí 1 ở 11.200 trên 12.600 dạng chữ. Cách này cũng không làm được với từ đã nằm trong app, vì từ đó không có phím nào để hoàn tác. Thế mạnh của nó ở lỗi lỡ phím dấu và lỗi gõ đúp dựa vào lịch sử phím, thứ mà màn hình không cho người gõ thấy.
 - **Loại cách bỏ dấu trước** vì trái tiêu chí 1 ở mọi dạng chữ có dấu. Cách này cũng làm hỏng thói quen xoá tới chữ sai (chỉ đúng 1.730 trên 12.975 ca lỡ phím dấu) và kém nhất ở lỗi nhầm nguyên âm cuối (4,05 phím).
 - **Z và phím dấu đúng là cách sửa ngắn nhất ở mọi luật ⌫.** Hai cách này cần một phím, còn thói quen xoá tới chữ sai cần 4,64 và 5,63 phím. Dù luật ⌫ là gì, người gõ biết hai cách này thì có lợi.
 

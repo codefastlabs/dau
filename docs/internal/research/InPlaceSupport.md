@@ -137,7 +137,7 @@ Hai câu cần bản thử, chạy sau lượt này. Câu thứ nhất là IMK c
 - Mục 2 đọc từ nhánh chính của từng dự án. App thật có thể dùng bản khác hay bản vá riêng.
 - Log ở mục 2 không có app nào thuộc nhóm luôn báo 0, nên chỉ chứng minh các app thường không bị nhận nhầm.
 - Không tìm thấy báo cáo nào về lỗi này ở LibreOffice hay Qt với bộ gõ tiếng Việt (tìm ngày 25/12/2026).
-- InDesign và Photoshop, hai app mà một người dùng báo là không gõ được tiếng Việt ([`Progress.md`](../Progress.md), việc mở 6), có thể thuộc nhóm luôn báo 0 hay nhóm không có vị trí (suy luận, chưa kiểm).
+- InDesign và Photoshop, hai app mà một người dùng báo là không gõ được tiếng Việt ([`Progress.md`](../Progress.md), việc mở 5), có thể thuộc nhóm luôn báo 0 hay nhóm không có vị trí (suy luận, chưa kiểm).
 
 ## Nguồn
 

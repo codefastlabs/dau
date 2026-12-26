@@ -42,6 +42,27 @@ struct PerformanceTests {
             "VNI", PerformanceTests.keys(count: 60_000, from: PerformanceTests.vniParagraph), vni)
     }
 
+    /// ⌫ types the word again (D32), more than once when marks sit on the deleted letter.
+    @Test func backspaceCost() {
+        for word in ["with", "server", "nguwowif", "thuyeenfsrx"] {
+            var typed = VietEngine()
+            for key in word.unicodeScalars { _ = typed.handle(key) }
+            let count = 2_000
+            var letters = 0
+            let elapsed = ContinuousClock().measure {
+                for _ in 0..<count {
+                    var engine = typed
+                    engine.backspace()
+                    letters += engine.shown.count
+                }
+            }
+            let microseconds = Double(elapsed.components.attoseconds) / 1e12 / Double(count)
+            print("DAU-PERF backspace \(word): \(microseconds) µs")
+            #expect(letters == count * (typed.shown.count - 1))
+            #expect(elapsed < .seconds(1), "⌫ took \(microseconds) µs")
+        }
+    }
+
     func measure(_ name: String, _ keys: [Unicode.Scalar], _ options: EngineOptions) {
         let clock = ContinuousClock()
         var best = Duration.seconds(1_000)

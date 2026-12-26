@@ -18,7 +18,7 @@ struct UnseenWordEnd {
     }
 
     /// What reaches the word after the last boundary.
-    enum Key {
+    enum Key: Equatable {
         case character(Unicode.Scalar)
         /// Return or Tab: that word ends too.
         case wordEnd

@@ -93,6 +93,9 @@ struct WordEndDeliveryTests {
         arguments: [
             "address↵xin⌫d↵ddi ", "Sunrise↵b⌫ban, ", "Sunrise↵⌫ ban ", "windows↵d⌫hoaf ",
             "vaf↵nh⌫h↵ddi ", "law↵n⌫nh↵ddi ", "law↵nh⌫⌫nh↵ddi ", "nh↵qu⌫uas ", "ban↵nh⌫w ",
+            "law↵n⌫n ddi ", "dda↵n⌫⌫n ddi ", "dda↵n⌫⌫nh ddi ", "mwoif↵⌫d ddi ",
+            // ⌫ over the Return after a key that went on a restored word (D20).
+            "defender ⌫⌫⌫e↵⌫ ddi ", "nhaamff ⌫⌫f↵⌫ ", "are ⌫⌫⌫r↵⌫ ", "are ⌫⌫⌫r↵⌫↵ddi ",
             "too⌫oi↵ddi ", "eng↵e⌫w↵b⌫ban, ddi ",
             // ⌫ past the start of the line, then on in the word before it.
             "program uw⌫⌫uw↵ddi ", "ban vaf⌫⌫⌫anh↵quas ",

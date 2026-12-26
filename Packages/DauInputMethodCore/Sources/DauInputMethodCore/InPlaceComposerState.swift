@@ -34,6 +34,8 @@ extension InPlaceComposer {
         var wait: BackspaceWait?
         /// The one read of this key (`readOnce`, N3).
         var read: Read?
+        /// The key replaces text only because the word kept its keys at a ⌫ (`settleBackspace`).
+        var replacesByKeysAfterBackspace = false
         /// The D20 read proved the app late (`answerForRead`): its selection is the followed
         /// caret, not the app's answer, and no answer on time (`replace`).
         var readProvedLate = false
@@ -146,6 +148,9 @@ extension InPlaceComposer {
         var lookedAtCommandDown = false
         /// A commit request waits for `endWordOnCommit` (`commitRequested`).
         var commitPending = false
+        /// A ⌫ inside the word went to the app, and no answer has shown yet that it deleted the
+        /// letter (`InPlaceComposer.isBackspaceConfirmed`).
+        var backspaceUnconfirmed = false
     }
 
     /// What precedes the caret while the engine has no word; a D20 read costs two client

@@ -21,7 +21,7 @@ Tài liệu này là tài liệu tham khảo cho engine từ M1 (Engine) trở �
 | "Đặt dấu tự do" | biến `vFreeMark` nghĩa là "không dời dấu" và bị ghi đè 0 khi khởi động (B18) | Phím dấu thanh gõ ở đâu cũng được. Dấu thanh tự dời (D28 (Đặt dấu tự do)). |
 | Kiểm tra chính tả | có công tắc | luôn chạy (D30 (Kiểm tra chính tả)) |
 | Từ dài | bộ đệm 32 phần tử, dịch trái (B15) | Từ quá 7 chữ cái thì khôi phục ngay. Engine để nguyên các phím sau đó cho bộ gõ tự chèn ký tự (N3; D33 (Độ dài từ)). |
-| Backspace | Bỏ một chữ hiển thị và một phím gốc. Hai bộ đệm có thể lệch. OpenKey có lịch sử từ qua dấu cách (B12). | Bỏ chữ cuối cùng dấu trên chữ đó. Mốc khôi phục là chữ đang hiển thị (D32 (Backspace)). Dấu không có lịch sử từ, trừ từ D4 vừa khôi phục sau gõ đúp (D20). |
+| Backspace | Bỏ một chữ hiển thị và một phím gốc. Hai bộ đệm có thể lệch. OpenKey có lịch sử từ qua dấu cách (B12). | Bỏ chữ cuối cùng dấu trên chữ đó và các phím của chữ đó (D32 (Backspace)). Dấu không có lịch sử từ, trừ từ D4 vừa khôi phục sau gõ đúp (D20). |
 | Thêm dấu cho từ đã gõ | không có | có, cho cả phím dấu thanh và phím biến đổi (D20 (Thêm dấu cho từ đã gõ)) |
 | VNI | 7 sau "a", 8 sau "o"/"u" làm bộ đệm lệch màn hình (B13) | Chữ số không áp được thì engine để nguyên chữ số cho bộ gõ tự chèn (N3). Chữ số sau âm tiết hợp lệ thành dấu (D36 (VNI: chữ số thành dấu)). |
 | Chữ hoa | một số luật so cả cờ hoa nên chữ hoa ra khác chữ thường (B4, B14) | phím biến đổi không đổi kiểu hoa (D34 (Chữ hoa với phím biến đổi)) |
@@ -218,7 +218,7 @@ Dấu làm theo D4 (ý "Ranh giới từ") và D21. Ở Dấu, mọi ký tự k�
 - Khi bộ đệm rỗng hoặc Backspace xoá dấu cách vừa gõ, engine lấy từ trước ra khỏi lịch sử để sửa tiếp ("viet␣" ⌫ `j` → "việt"). Engine xoá lịch sử ở Enter, Tab, mũi tên, Esc, chuột và tổ hợp phím. Từ lấy ra chỉ có bộ đệm chữ, không có phím gốc (B12).
 - OpenKey không có "Thêm dấu cho từ đã gõ". Khi bộ đệm rỗng, chẳng hạn sau khi click vào chữ có sẵn, phím dấu là chữ ("hoc" + `j` → "hocj").
 
-Dấu làm theo D32 và D20. Theo D32, mốc khôi phục là chữ đang hiển thị. Theo D20, Dấu không có lịch sử từ, trừ từ D4 vừa khôi phục sau gõ đúp và chữ vừa xoá khỏi từ D4 để nguyên rồi gõ lại. Phím đầu tiên khi bộ đệm trống đọc lại chữ trước con trỏ.
+Dấu làm theo D32 và D20. Theo D32, Backspace bỏ các phím của chữ bị xoá, và Dấu chỉ dùng các phím còn lại khi chúng ra đúng chữ đang hiển thị, nên phím và chữ không lệch nhau. Theo D20, Dấu không có lịch sử từ, trừ từ D4 vừa khôi phục sau gõ đúp và chữ vừa xoá khỏi từ D4 để nguyên rồi gõ lại. Phím đầu tiên khi bộ đệm trống đọc lại chữ trước con trỏ.
 
 ### 2.18 Mũi tên, chuột, tổ hợp phím
 

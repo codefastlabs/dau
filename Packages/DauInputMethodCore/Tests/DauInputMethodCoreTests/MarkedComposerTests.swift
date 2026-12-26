@@ -206,6 +206,19 @@ struct MarkedComposerTests {
         #expect(s.app.calls.count == calls)
     }
 
+    @Test("a slip deleted in the marked word: the word commits as its keys (D32, D4)")
+    func slipDeleted() {
+        var s = Session()
+        s.type("windoes")
+        s.key(.backspace)
+        s.key(.backspace)
+        s.type("ws Sunrisr")
+        s.key(.backspace)
+        #expect(s.app.marked == "Sủnis")
+        s.type("e ")
+        #expect(s.app.document == "windows Sunrise ")
+    }
+
     @Test("the double-key lock holds after Backspace in the marked word (D26)")
     func doubledThenBackspace() {
         var s = Session()

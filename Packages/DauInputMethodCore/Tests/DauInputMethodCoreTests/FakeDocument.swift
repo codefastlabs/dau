@@ -101,10 +101,12 @@ final class FakeDocument: InPlaceClient {
             calls.removeLast()
         case .backspace:
             guard cursor > 0 else { return }
+            let length = max(selectionLength, 1)
             let ns = NSMutableString(string: text)
-            ns.deleteCharacters(in: NSRange(location: cursor - 1, length: 1))
+            ns.deleteCharacters(in: NSRange(location: cursor - length, length: length))
             text = ns as String
-            cursor -= 1
+            cursor -= length
+            selectionLength = 0
         case .endWord:
             insertText(
                 endWordText, replacementRange: NSRange(location: NSNotFound, length: NSNotFound))

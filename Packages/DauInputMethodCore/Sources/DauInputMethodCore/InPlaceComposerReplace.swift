@@ -13,7 +13,8 @@ extension InPlaceComposer {
         keyOnWord: (engine: VietEngine, key: UnseenWordEnd.Key)? = nil
     ) -> Outcome {
         if deleteCount == 0 {
-            insertAtCursor(insert, client: client)
+            // Empty: the screen shows already what the key makes of the word (D32).
+            if insert.count > 0 { insertAtCursor(insert, client: client) }
             return Outcome(consumed: true, kind: .insert)
         }
         // Engine letters are BMP scalars, so deleteCount scalars are deleteCount UTF-16
@@ -23,7 +24,8 @@ extension InPlaceComposer {
             let followed = tracker.followed.caret,
             selection == NSRange(location: followed, length: 0)
         {
-            tracker.answeredOnTime(word: word)
+            // After a ⌫ an app that still lacks it and the letter has the caret there too.
+            if !thisKey.replacesByKeysAfterBackspace { tracker.answeredOnTime(word: word) }
             if tracker.coordinates == .heldText { thisKey.held.answer = .now }
         }
         let text = insert.description

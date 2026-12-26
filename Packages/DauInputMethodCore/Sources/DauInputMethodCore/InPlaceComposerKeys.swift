@@ -263,6 +263,7 @@ extension InPlaceComposer {
             return ended ?? outcome
         case .endWord:
             wordEndDelivery.noteGiven()
+            settleBackspace(before: .wordEnd, engine: &engine, client: client)
             if let retype = thisKey.previous.firstRetypedKey, retype.typed == 0,
                 showsRetyped(retype, engine: engine)
             {
@@ -270,14 +271,16 @@ extension InPlaceComposer {
             }
             return handleEndWord(engine: &engine, client: client)
         case .character(let scalar):
+            settleBackspace(before: .character(scalar), engine: &engine, client: client)
             return handleCharacter(scalar, settled: settled, engine: &engine, client: client)
         }
     }
 
     /// ⌫ in a word its end would restore, in an app that may withhold Return: the word before an
-    /// unseen word end ends first, as no later key can restore a word ⌫ went into (D4). The
-    /// engine holds the letters after that word end. It may stand right before the letter ⌫
-    /// deletes, so the word without that letter counts too ("law", Return, "n": "lăn" stays).
+    /// unseen word end ends first, as nothing in the text shows that word end once ⌫ deleted it
+    /// (D4). The engine holds the letters after that word end. It may stand right before the
+    /// letter ⌫ deletes, so the word without that letter counts too ("law", Return, "n": "lăn"
+    /// stays).
     private mutating func endWordBeforeBackspace(
         engine: inout VietEngine, client: some InPlaceClient
     ) -> Outcome? {
@@ -309,6 +312,7 @@ extension InPlaceComposer {
         } else {
             tracker.backspaceOutsideWord()
         }
+        wordState.backspaceUnconfirmed = engine.isComposing
         if !engine.isComposing {
             tracker.endWord()
             wordState.before = .unknown
@@ -602,6 +606,7 @@ extension InPlaceComposer {
         if failed { tracker.invalidate() } else { tracker.endWord() }
         wordState.before = failed ? .unknown : .noWord
         wordState.checkedLockedWord = false
+        wordState.backspaceUnconfirmed = false
         if !failed, tracked, wordState.undidMarkLetters == nil, let wordBefore,
             let word = Self.producedWord(
                 wordBefore, ending: scalar, action: action, engineBefore: engineBefore)

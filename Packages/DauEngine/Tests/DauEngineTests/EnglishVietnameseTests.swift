@@ -100,12 +100,14 @@ struct EnglishVietnameseTests {
         expectTyped("a11 ", "a1 ", EngineOptions(inputMethod: .vni))
     }
 
-    /// D4 "Mốc khôi phục", D32: a Backspace baseline is never dropped, even when a later
-    /// double key leaves marks.
-    @Test func backspaceBaselineIsNeverDropped() {
+    /// D4 "Mốc khôi phục", D32: a double key after ⌫ restores as in the word typed without the
+    /// deleted letter.
+    @Test func doubleKeyAfterBackspace() {
         expectTyped("tesst⌫⌫st ", "tét ")
         expectTyped("carr⌫r ", "cả ")
-        expectTyped("vieet⌫tss ", "viêtss ")
+        expectTyped("vieet⌫tss ", "vieetss ")
+        expectTyped("vieetss ", "vieetss ")
+        expectTyped("nguowif⌫ss ", "nguowfss ")
     }
 
     /// D4 "Mốc khôi phục", D20: a seeded word is a baseline that is never dropped.

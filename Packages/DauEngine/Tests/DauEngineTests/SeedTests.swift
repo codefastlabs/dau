@@ -63,6 +63,7 @@ struct SeedTests {
         SeedCase("học", "s", "hóc"),
         SeedCase("hòa", "s", "hoá"),  // re-placed in the current (modern) style
         SeedCase("nha", "fk ", "nhafk "),  // D4: baseline = seeded text + keys typed after
+        SeedCase("nha", "fkq⌫ ", "nhàk "),  // D32: in a word read from the app, what is shown
         SeedCase("nha", "f ", "nhà "),
         SeedCase("tra", "w", "tră"),  // valid start of a syllable (D20 uses the D30 prefix level)
         SeedCase("viet", "e", "viêt"),

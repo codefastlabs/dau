@@ -22,26 +22,15 @@ struct SimVariant: OptionSet, Hashable, Sendable {
     /// (b′) As (b), and also rewrite at the ⌫ itself when the remembered keys left form a
     /// full valid syllable (D31): "ddungsg␣⌫⌫" shows "đúng".
     static let rewriteOnBackspace = SimVariant(rawValue: 2)
-    /// (c) ⌫ over a character typed unchanged on a word locked by spelling (D30) restores
-    /// the engine state from before that key.
-    static let tailStraight = SimVariant(rawValue: 4)
 
     var label: String {
         if isEmpty { return "a" }
-        var parts: [String] = []
-        if contains(.rewriteOnBackspace) {
-            parts.append("b′")
-        } else if contains(.restoredKeys) {
-            parts.append("b")
-        }
-        if contains(.tailStraight) { parts.append("c") }
-        return parts.joined(separator: "+")
+        return contains(.rewriteOnBackspace) ? "b′" : "b"
     }
 
     /// The rows of section 4.2, in table order.
     static let options: [SimVariant] = [
-        [], [.restoredKeys], [.restoredKeys, .rewriteOnBackspace], [.tailStraight],
-        [.restoredKeys, .tailStraight], [.restoredKeys, .rewriteOnBackspace, .tailStraight],
+        [], [.restoredKeys], [.restoredKeys, .rewriteOnBackspace],
     ]
 }
 
@@ -96,9 +85,6 @@ struct ImkField: SimField {
             word: [Unicode.Scalar], deleted: [Unicode.Scalar], typed: Int,
             composed: [Unicode.Scalar], double: VietEngine?, doubleWord: [Unicode.Scalar]
         )?
-    /// (c): the engine before each character typed straight on a word locked by spelling.
-    var tail: [VietEngine] = []
-
     /// False: no D20 read, as with `Typist`, but with the variant.
     var reads = true
 
@@ -142,7 +128,6 @@ struct ImkField: SimField {
             memory = nil
             restoredDouble = nil
             restoredWord = nil
-            tail.removeAll()
             return
         }
         if key == "⏎" {
@@ -173,11 +158,9 @@ struct ImkField: SimField {
             field.text.append("\n")
             field.knownNoWord = false
             memory = nil
-            tail.removeAll()
             return
         }
         let before = field.engine
-        let textBefore = field.text
         let remembered = memory
         memory = nil
         let rememberedDouble = restoredDouble
@@ -337,16 +320,6 @@ struct ImkField: SimField {
             let word = Array(ExternalCasesTests.trailingWord(Array(field.text.dropLast())))
             if word != before.shown, !word.isEmpty { memory = .ended(word: word, after: 1) }
         }
-        // (c): a character typed straight on a word locked by spelling.
-        if variant.contains(.tailStraight), field.engine.isSpellingLocked,
-            field.text.count == textBefore.count + 1, field.text.last == key,
-            field.text.starts(with: textBefore)
-        {
-            tail.append(before)
-        } else {
-            tail.removeAll()
-        }
-
     }
 
     /// `InPlaceComposer.RestoredDouble.released`: the double key typed twice shows the word it
@@ -405,15 +378,6 @@ struct ImkField: SimField {
         } else {
             restoredWord = nil
         }
-        if variant.contains(.tailStraight), field.engine.isSpellingLocked,
-            let snapshot = tail.popLast()
-        {
-            field.engine = snapshot
-            if !field.text.isEmpty { field.text.removeLast() }
-            if !field.engine.isComposing { field.knownNoWord = false }
-            return
-        }
-        tail.removeAll()
         let composing = field.engine.isComposing
         if !field.text.isEmpty { field.text.removeLast() }
         field.engine.backspace()

@@ -116,7 +116,7 @@ extension InPlaceComposer {
     }
 
     /// The same, with the key's one read (N3) made for it.
-    private mutating func unseenEnd(
+    mutating func unseenEnd(
         at selection: NSRange, _ keyOnWord: (engine: VietEngine, key: UnseenWordEnd.Key),
         client: some InPlaceClient
     ) -> UnseenWordEnd? {
@@ -287,6 +287,7 @@ extension InPlaceComposer {
     mutating func continueAfterUnseenEnd(_ unseenEnd: UnseenWordEnd, engine: inout VietEngine) {
         engine = unseenEnd.engine
         wordState.checkedLockedWord = false
+        wordState.backspaceUnconfirmed = false
         wordState.passThroughWord = unseenEnd.passedThrough
         lastKey.restoredDouble = nil
         lastKey.restoredWord = nil

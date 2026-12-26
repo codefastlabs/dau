@@ -54,6 +54,13 @@ struct Word: Sendable, Equatable {
         }
     }
 
+    /// The same letters and tone, whatever `origin` says of the keys that made them.
+    func isShown(as other: Word) -> Bool {
+        var word = self
+        word.origin = other.origin
+        return word == other
+    }
+
     var hasVowel: Bool {
         var i = 0
         while i < count {
@@ -138,15 +145,15 @@ struct Word: Sendable, Equatable {
 
     /// D35: "uơ" or "ưo" followed by another letter becomes "ươ" ("đuơc" → "đươc");
     /// ending the word, both are "uơ" ("thuở"). An "ư" from a lone `w` is not a typed u,
-    /// so "two" keeps its letters.
-    mutating func normalizeHornedUO() {
+    /// so "two" keeps its letters. `followed`: the pair ends the word but had a letter after it.
+    mutating func normalizeHornedUO(followed: Bool = false) {
         let (s, e) = nucleus()
         var i = s
         while i + 1 < e {
             if base[i] == Ch.u && base[i + 1] == Ch.o {
                 let uHook = mod[i] == Mod.hook
                 let oHook = mod[i + 1] == Mod.hook
-                if i + 2 < count {
+                if followed || i + 2 < count {
                     if (uHook && mod[i + 1] == Mod.none) || (mod[i] == Mod.none && oHook) {
                         mod[i] = Mod.hook
                         mod[i + 1] = Mod.hook

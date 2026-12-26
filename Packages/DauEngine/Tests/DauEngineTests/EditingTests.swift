@@ -49,19 +49,18 @@ struct EditingTests {
     ])
     func backspaceReleasesDoubleLock(_ c: Case) { expectTyped(c.keys, c.expected) }
 
-    /// D26 × D32: the releasing ⌫ itself leaves the same text as with the lock.
+    /// D26 × D32: the releasing ⌫ itself changes no other letter.
     @Test(arguments: [
         "carr", "aaa", "ddd", "nhaamff", "bass", "tooiss", "tesst⌫", "hoaff", "tooiff",
     ])
     func releasingBackspaceUnchanged(_ keys: String) {
         var t = Typist()
         t.type(keys)
-        var locked = t.engine
+        let shown = t.engine.shown
+        #expect(t.engine.lockedByDouble)
         t.engine.backspace()
-        locked.doubleLetters = 0
-        locked.backspace()
-        #expect(t.engine.shown == locked.shown)
-        #expect(!t.engine.lockedByDouble && locked.lockedByDouble)
+        #expect(t.engine.shown == Array(shown.dropLast()))
+        #expect(!t.engine.lockedByDouble)
     }
 
     /// D33: deleting the whole overflowed word ends the unchanged-typing state.
@@ -93,11 +92,73 @@ struct EditingTests {
     ])
     func spellingLockRecomputed(_ c: Case) { expectTyped(c.keys, c.expected) }
 
-    /// D32 + D4: after Backspace the restore baseline is the text shown then.
+    /// D32 + D4: ⌫ takes the keys of the letter it deletes, so a word that is not Vietnamese
+    /// ends as the keys of the letters left.
     @Test(arguments: [
-        Case("Hasak⌫i ", "Hấi "), Case("toans⌫k ", "toák "), Case("vieet⌫k ", "viêk "),
+        Case("withq⌫ ", "with "), Case("serverr⌫ ", "server "), Case("deepp⌫ ", "deep "),
+        Case("windoes⌫⌫ws ", "windows "), Case("Sunrisr⌫e ", "Sunrise "),
+        Case("WITHQ⌫ ", "WITH "), Case("withq⌫.", "with."), Case("withq⌫⏎", "with\n"),
+        Case("boon⌫t ", "boot "),  // the slip reads as Vietnamese too ("bôn")
+        Case("withqq⌫ ", "withq "), Case("withq⌫⌫ ", "wit "), Case("withq⌫⌫h ", "with "),
+        Case("wiq⌫tq⌫hq⌫ ", "with "),
+        Case("worryq⌫ ", "worry "), Case("tesstq⌫ ", "test "), Case("goossensx⌫ ", "goossens "),
     ])
-    func backspaceMovesRestoreBaseline(_ c: Case) { expectTyped(c.keys, c.expected) }
+    func backspaceKeepsTheKeysOfTheLettersLeft(_ c: Case) { expectTyped(c.keys, c.expected) }
+
+    /// As above, for a deleted letter that carried a mark: the mark's key goes with it, and a
+    /// mark on another letter keeps its key.
+    @Test(arguments: [
+        Case("ddoaf⌫k ", "ddok "), Case("dedr⌫k ", "ddk "), Case("tooss⌫k ", "took "),
+        Case("burstsk⌫⌫k ", "butk "),  // the double s undid the tone of r too
+        Case("bosoms⌫k ", "boomk "),  // the double s undid the tone of the other s, not the hat
+        Case("toans⌫k ", "toask "), Case("vieet⌫k ", "vieek "), Case("tieengs⌫⌫ ", "tiees "),
+        Case("Hasak⌫i ", "Hasai "), Case("ddeq⌫p ", "ddep "),
+    ])
+    func backspaceTakesTheKeysOfTheMarksToo(_ c: Case) { expectTyped(c.keys, c.expected) }
+
+    /// D32: ⌫ leaves the tone where the deleted letter had put it; the next key, a word end
+    /// too, puts it where the keys left do.
+    @Test func toneReturnsAtTheNextKey() {
+        expectTyped("muafn⌫", "muà")
+        expectTyped("muafn⌫ ", "mùa ")
+        expectTyped("muafn⌫⌫", "mu")
+        expectTyped("muafn⌫z ", "mua ")
+        expectTyped("muafnq⌫⌫.", "mùa.")
+        expectTyped("muafn⌫q⌫ ", "mùa ")
+        expectTyped("hoafn⌫", "hoà", classic)
+        expectTyped("hoafn⌫ ", "hòa ", classic)
+        expectTyped("hoafn⌫n ", "hoàn ", classic)
+        expectTyped("hoafn⌫k ", "hoafk ", classic)
+        expectTyped("biens⌫", "bié")
+        expectTyped("biens⌫k ", "biesk ")
+    }
+
+    /// D32 × D35: as above for the "ươ" that a letter after it had made of "ưo" or "uơ".
+    @Test(arguments: [
+        Case("woq⌫", "ươ"), Case("woq⌫rk ", "work "), Case("woq⌫uld ", "would "),
+        Case("woq⌫q⌫rk ", "work "), Case("worlq⌫⌫ld ", "world "), Case("twoq⌫ ", "two "),
+        Case("woq⌫⌫ith ", "with "), Case("thuowrk⌫", "thưở"), Case("thuowrk⌫ ", "thuở "),
+        Case("thuowrk⌫⌫", "thư"), Case("nguowif⌫", "ngườ"), Case("nguowif⌫i ", "người "),
+        Case("nguowif⌫ ", "nguờ "), Case("nguowif⌫k ", "nguowfk "),
+    ])
+    func hornedPairReturnsAtTheNextKey(_ c: Case) { expectTyped(c.keys, c.expected) }
+
+    /// D32: the keys left need not be the first ones: the o that made ô of an o goes with it, the
+    /// w after it stays ("uoow" is "ươ", D28).
+    @Test(arguments: [
+        Case("nguoowif⌫⌫", "ngư"), Case("nguoowif⌫⌫ ", "ngư "), Case("nguoowif⌫⌫⌫a ", "nga "),
+        Case("nguoowif⌫⌫⌫ ", "ng "), Case("dduoowcj⌫⌫⌫i ", "đi "),
+        Case("nguooiwf⌫⌫⌫⌫ ", "n "), Case("nguooiwf⌫⌫⌫uowif ", "người "),
+        Case("deeds⌫", "đ"), Case("deeds⌫s ", "dds "), Case("carcass⌫k ", "cacak "),
+    ])
+    func backspaceKeepsKeysTypedAfterTheLetter(_ c: Case) { expectTyped(c.keys, c.expected) }
+
+    @Test func backspaceKeepsTheKeysInVNI() {
+        expectTyped("d9i5q⌫nk ", "d9i5nk ", vni)
+        expectTyped("a11⌫q ", "aq ", vni)
+        expectTyped("nguo6i72⌫⌫ ", "ngư ", vni)
+        expectTyped("windowsq⌫ ", "windows ", vni)
+    }
 
     /// `lastShown` is the character the app's own Delete would remove (D32).
     @Test func lastShownTracksTheScreen() {

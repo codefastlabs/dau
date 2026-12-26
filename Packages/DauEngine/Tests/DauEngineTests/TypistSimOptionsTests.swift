@@ -44,8 +44,8 @@ struct TypistSimOptionsTests {
         ("A11", "ddungsg⌫␣", "đúng"), ("A12", "nhuwngg⌫x␣", "những"),
         ("A14", "tieeng⌫⌫⌫eengs␣", "tiếng"),
         ("A16", "nhaamff⌫f␣", "nhầm"), ("A17", "bass⌫s␣", "bá"), ("A18", "nghieengg⌫␣", "nghieeng"),
-        ("A19", "bans⌫f␣", "bà"), ("A20", "windoes⌫⌫ws␣", "ưindows"),
-        ("A21", "Sunrisr⌫e␣", "Sủnise"),
+        ("A19", "bans⌫f␣", "bà"), ("A20", "windoes⌫⌫ws␣", "windows"),
+        ("A21", "Sunrisr⌫e␣", "Sunrise"),
         ("B1", "ban␣⌫f␣", "bàn"), ("B2", "bans␣⌫f␣", "bàn"), ("B3", "bans␣⌫z␣", "ban"),
         ("B5", "ban.⌫f.", "bàn."), ("B7", "viet␣⌫ej␣", "việt"), ("B8", "cow␣⌫o␣", "cô"),
         ("B9", "nguoi␣⌫wf␣", "người"), ("B10", "duong␣⌫w␣", "dương"),
@@ -71,9 +71,9 @@ struct TypistSimOptionsTests {
 
     /// Inputs the review of the note named, with what Dấu gives today (engine and model).
     static let reviewInputs: [(String, String, String)] = [
-        ("đẹp gõ thừa q", "ddeq⌫p␣", "đep"), ("rồi thêm dấu", "ddeq⌫p␣⌫j␣", "đẹp"),
-        ("boot", "boot␣⌫s␣", "boots"), ("Hasaki", "Hasak⌫i␣", "Hấi"), ("carr⌫r", "carr⌫r␣", "cả"),
-        ("tesst⌫s (D26)", "tesst⌫s␣", "tess"), ("withq⌫", "withq⌫␣", "ưith"),
+        ("đẹp gõ thừa q", "ddeq⌫p␣", "ddep"), ("rồi thêm dấu", "ddeq⌫p␣⌫j␣", "ddepj"),
+        ("boot", "boot␣⌫s␣", "boots"), ("Hasaki", "Hasak⌫i␣", "Hasai"), ("carr⌫r", "carr⌫r␣", "cả"),
+        ("tesst⌫s (D26)", "tesst⌫s␣", "tess"), ("withq⌫", "withq⌫␣", "with"),
     ]
 
     @Test func matrixRows() {
@@ -423,7 +423,6 @@ struct TypistSimOptionsTests {
     /// What a dead end of today would need: replays its keys with each single option.
     enum Cause: String, CaseIterable {
         case restored = "K1 từ đã khôi phục (b′ sửa)"
-        case baseline = "K3 mốc sau ⌫ (c sửa)"
         case other = "khác"
     }
 
@@ -437,9 +436,7 @@ struct TypistSimOptionsTests {
             return SimTypist<ImkField>.matches(text[start...], e.token)
         }
 
-        if fixedBy([.restoredKeys, .rewriteOnBackspace]) { return .restored }
-        if fixedBy([.tailStraight]) { return .baseline }
-        return .other
+        return fixedBy([.restoredKeys, .rewriteOnBackspace]) ? .restored : .other
     }
 
     static func scaled(_ x: Int, _ f: Double) -> Int {
