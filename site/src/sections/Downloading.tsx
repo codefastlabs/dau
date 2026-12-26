@@ -110,7 +110,7 @@ export function Downloading({ locale, messages }: SectionProps) {
               >
                 {position + 1}
               </span>
-              <h2 className="m-0 pt-1 text-xl leading-[1.3] font-extrabold text-charcoal">
+              <h2 className="m-0 pt-1 text-xl leading-[1.3] font-extrabold text-balance text-charcoal">
                 {step.title}
               </h2>
               <p className="m-0 mt-1 text-base leading-normal text-pretty text-slate">

@@ -433,7 +433,7 @@ export const en = {
     sizeValue: "{size} MB",
     released: "{size} · {date}",
     requirements:
-      "For MacBook, iMac and any Mac running macOS 14 or later. Tested on macOS 27 (Apple chip) and macOS 15 (Intel chip).",
+      "For MacBook, iMac and any Mac running macOS 14 or later. Tested on macOS 27 (Apple silicon) and macOS 15 (Intel).",
     beta: "This is a test build; the stable release comes later. When there’s an update, Dấu asks before installing it.",
     dmg: "Download for Free",
     history: "Version History",
