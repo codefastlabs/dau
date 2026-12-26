@@ -91,6 +91,7 @@ if (( $#keys )); then
 fi
 
 # Columns of each side: settings, keys, expected text or "-", text, calls.
+rm -f $work/{broken,fixed,wrong,changed}.tsv  # a run writes only the lists that have a line
 paste $work/before.tsv $work/after.tsv | awk -F'\t' -v dir=$work '
   $2 != $7 { bad = 1 }
   { kind = ""
