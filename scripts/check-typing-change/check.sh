@@ -11,7 +11,8 @@
 #   --ref REF    the version to compare with (default HEAD, so the uncommitted change is checked)
 #   --keys KEYS  type this sequence instead of the lists, and print both texts; give it again for
 #                more. ⌫ and ← are keys, ⏎ a Return, ↩ a Return the app runs itself without the input
-#                method seeing it
+#                method seeing it, ◂ and ▣ clicks it does not see: the caret one letter back, the
+#                word before it selected
 #   -h, --help   print this text
 #
 # Copies, builds and results are in build/typing-change; the text of a commit is typed once and kept.

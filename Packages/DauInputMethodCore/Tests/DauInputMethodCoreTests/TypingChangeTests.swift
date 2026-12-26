@@ -11,7 +11,8 @@ import Testing
 /// (`docs/internal/RealRuns.md`, "Tính offline trước").
 ///
 /// `⌫`, `←` and `⏎` are keys. The app runs three others itself, and they never reach the input
-/// method: `↩` Return, `␈` a ⌫, and `␗` ⌃W, of which it sees only ⌃ go down and up.
+/// method: `↩` Return, `␈` a ⌫, and `␗` ⌃W, of which it sees only ⌃ go down and up. Nor do two
+/// clicks, as in JetBrains IDEs: `◂` puts the caret one letter back, `▣` selects the word before it.
 ///
 /// Older versions of the input method are built with this file: it uses only `FakeDocument`,
 /// `UnseenShortcut` and what `InPlaceComposer` does at a key and at ⌃.
@@ -107,6 +108,27 @@ struct TypingCase {
         }
     }
 
+    /// `count` lines whose last word, a slip and its ⌫ in half of them, is clicked into or selected
+    /// by a click the input method does not see, then deleted from or typed over. The text should be
+    /// the one a click it sees gives.
+    static func linesWithUnseenClicks(_ count: Int) -> [TypingCase] {
+        var random = Seeded(state: 6)
+        return (0..<count).map { _ in
+            let word = words.randomElement(using: &random)!
+            let other = words.randomElement(using: &random)!.keys
+            let back = String(
+                repeating: "◂", count: Int.random(in: 1...word.shown.count, using: &random))
+            let after = ["▣" + other, "▣⌫" + other, back, back + "⌫", back + other]
+                .randomElement(using: &random)!
+            let keys =
+                words.randomElement(using: &random)!.keys + " " + word.keys
+                + (Bool.random(using: &random) ? "q⌫" : "") + after + " "
+            return TypingCase(
+                keys: keys,
+                expected: TypingCase(keys: keys, expected: nil).typed(seesClicks: true).text)
+        }
+    }
+
     private static func linesWithSlips(
         _ count: Int, seed: UInt64,
         slip: ((keys: String, shown: String), inout Seeded) -> String
@@ -130,14 +152,14 @@ struct TypingCase {
         String(separator.map { $0 == "⏎" || $0 == "↩" ? "\n" : $0 })
     }
 
-    /// The field after the keys, typed 0.2 s apart.
-    func typed(_ settings: DauSettings = .defaults) -> FakeDocument {
+    /// The field after the keys, typed 0.2 s apart, and 0.5 s after a click.
+    func typed(_ settings: DauSettings = .defaults, seesClicks: Bool = false) -> FakeDocument {
         var engine = VietEngine(options: settings.engineOptions)
         var composer = InPlaceComposer()
         composer.addMarksEnabled = settings.addMarksToTypedWords
         let field = FakeDocument()
         let client: any InPlaceClient =
-            keys.contains(where: "␈␗".contains) ? FieldCuttingRanges(document: field) : field
+            keys.contains(where: "␈␗◂▣".contains) ? FieldCuttingRanges(document: field) : field
         var modifiers = UnseenShortcut()
         for key in keys.unicodeScalars {
             field.now += 0.2
@@ -158,6 +180,17 @@ struct TypingCase {
                         time: field.now, engine: &engine, client: client)
                 }
                 continue
+            case "◂", "▣":
+                field.now += 0.3
+                if seesClicks {
+                    _ = composer.handle(.ignore, time: field.now, engine: &engine, client: client)
+                }
+                if key == "◂" {
+                    field.cursor = max(0, field.cursor - 1)
+                } else {
+                    field.selectWordBeforeCursor()
+                }
+                continue
             case "⌫": route = .backspace
             case "←": route = .ignore
             case "⏎": route = .endWord
@@ -171,7 +204,7 @@ struct TypingCase {
     }
 }
 
-/// `document` for an app that runs ⌫ or ⌃W itself: a range that counts letters the input method did
+/// `document` for an app that runs ⌫ or ⌃W itself, or tells of no click: a range that counts letters the input method did
 /// not see go is cut at the end of the text.
 private struct FieldCuttingRanges: InPlaceClient {
     let document: FakeDocument
@@ -193,6 +226,14 @@ private struct FieldCuttingRanges: InPlaceClient {
 }
 
 extension FakeDocument {
+    /// A double click on the word that ends at the cursor.
+    fileprivate func selectWordBeforeCursor() {
+        selectionLength =
+            Array(text.utf16)[..<cursor].reversed().prefix {
+                $0 != 0x20 && $0 != 0x0A
+            }.count
+    }
+
     /// ⌃W of a shell: the spaces before the cursor go, then the word before them.
     fileprivate func deleteWordBeforeCursor() {
         var kept = Array(text.utf16)[..<cursor]
@@ -236,6 +277,7 @@ struct TypingChangeTests {
         var cases =
             TypingCase.aroundUnseenReturn + TypingCase.lines(6000) + TypingCase.editedLines(6000)
             + TypingCase.linesWithDeletedWords(2000) + TypingCase.linesWithUnseenBackspaces(2000)
+            + TypingCase.linesWithUnseenClicks(2000)
         if let path = Self.environment["DAU_TYPING_KEYS"] {
             cases = try String(contentsOfFile: path, encoding: .utf8).split(separator: "\n")
                 .map { TypingCase(keys: String($0), expected: nil) }

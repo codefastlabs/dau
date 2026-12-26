@@ -255,6 +255,19 @@ struct BackspaceThenWordEndTests {
         #expect(s.overCalls == 0)
     }
 
+    /// The first letter that would make the word change at its end is sent as a replacement to tell the
+    /// kind of field (N3 "Ngoại lệ dò loại ô"), in the place the ⌫ left.
+    @Test(
+        "⌫ deleted a Return the app kept, then a letter that probes the field: it goes in as typed")
+    func probeAfterKeptReturn() {
+        var s = InPlaceSession()
+        s.type("wi")
+        s.doc.defaultAction(.endWord)
+        s.type("⌫n")
+        #expect(s.doc.text == "ưin")
+        #expect(s.overCalls == 0)
+    }
+
     /// The Return the app ran itself stands where the letter the first ⌫ deleted was.
     @Test("⌫⌫ with a Return the app kept between them: the second deletes no letter")
     func keptReturnBetweenBackspaces() {
