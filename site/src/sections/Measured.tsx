@@ -1,219 +1,163 @@
 import type { ReactNode } from "react";
+import { ResultMark } from "#components/ResultMark";
 import { Section, SectionHeading } from "#components/SectionHeading";
 import {
+  appListUpdated,
   compatibilityCounts,
-  engineTests,
-  heavyLoad,
   measuredAppCount,
-  suggestedAppNames,
-  unverifiedApps,
-  type HeavyLoad,
+  measuredAppGroups,
+  untestedApps,
+  verifiedMacOS,
+  wrongApps,
 } from "#data/site-data";
-import { compatibilityListUrl } from "#links";
-import { format, joinList, type Locale } from "#i18n/locale";
-import type { Messages } from "#i18n/vi";
+import type { AppCategory, AppResult } from "#data/compatibility";
+import { format, joinList } from "#i18n/locale";
+import { compatibilityListUrl, reportTypingUrl } from "#links";
 import type { SectionProps } from "#sections/context";
-import { formatDate, machineLabel } from "#sections/formatting";
+import { formatDate } from "#sections/formatting";
 
-interface Metric {
-  value: string;
-  text: string;
-  /** Measurement conditions, shown in small type under the text. */
-  conditions?: string;
-}
-
-function metrics(load: HeavyLoad, locale: Locale, messages: Messages): Metric[] {
-  const t = messages.measured;
-  return [
-    {
-      value: engineTests ? engineTests.cases.toLocaleString(locale) : t.casesPlaceholder,
-      text: t.casesText,
-    },
-    {
-      value: `${load.rssMB.toLocaleString(locale)} MB`,
-      text: t.rssText,
-      conditions: format(t.rssNote, {
-        build: load.rssBuild,
-        machine: machineLabel(load, messages),
-        date: formatDate(load.date, locale),
-      }),
-    },
-  ];
-}
-
-/**
- * The three kinds of result, told apart by fill and pattern, never by hue alone: solid Ink,
- * pale Ink, and diagonal stripes. The same classes paint a bar segment and its legend swatch.
- */
-const fills = {
-  verified: "bg-action text-on-action",
-  suggested: "bg-ink-pale text-navy",
-  unverified:
-    "border-2 border-ink bg-[repeating-linear-gradient(135deg,var(--color-ink)_0_2px,var(--color-card)_2px_6px)] text-ink",
-} as const;
-
-type Result = keyof typeof fills;
-
-const results: Result[] = ["verified", "suggested", "unverified"];
-
-/** Segments sit side by side in the order of `results`; the outer ends are rounded. */
-const segmentShape: Record<Result, string> = {
-  verified: "rounded-l-xl rounded-r-md",
-  suggested: "rounded-md",
-  unverified: "rounded-l-md rounded-r-xl",
+/** The strokes of each icon on a 24 px grid. */
+const categoryIcons: Record<AppCategory, ReactNode> = {
+  browsers: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18" />
+      <path d="M12 3c3 3 3 15 0 18" />
+      <path d="M12 3c-3 3-3 15 0 18" />
+    </>
+  ),
+  messaging: <path d="M4 5h16v11H9l-5 4z" />,
+  documents: (
+    <>
+      <path d="M6 3h8l4 4v14H6z" />
+      <path d="M14 3v4h4" />
+      <path d="M9 12h6" />
+      <path d="M9 16h6" />
+    </>
+  ),
+  codeEditors: (
+    <>
+      <path d="M8 7l-5 5 5 5" />
+      <path d="M16 7l5 5-5 5" />
+      <path d="M14 4l-4 16" />
+    </>
+  ),
+  terminals: (
+    <>
+      <path d="M3 5h18v14H3z" />
+      <path d="M7 10l3 2.5L7 15" />
+      <path d="M13 15h4" />
+    </>
+  ),
+  design: (
+    <>
+      <path d="M4 20l1-4L16 5l3 3L8 19z" />
+      <path d="M14 7l3 3" />
+    </>
+  ),
+  aiAssistants: (
+    <>
+      <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" />
+      <path d="M19 15v4" />
+      <path d="M17 17h4" />
+    </>
+  ),
 };
 
-/** The measured apps as one bar, a segment per kind of result, wide in proportion to its count. */
-function ResultBar({ messages }: { messages: Messages }) {
-  const t = messages.measured;
-  return (
-    <div
-      // Drawn in markup, not a picture file, so it takes the image role with a label.
-      // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
-      role="img"
-      aria-label={format(t.barLabel, {
-        total: measuredAppCount,
-        verified: compatibilityCounts.verified,
-        suggested: compatibilityCounts.suggested,
-        unverified: compatibilityCounts.unverified,
-      })}
-      className="flex h-12 gap-[3px]"
-    >
-      {results.map((result) =>
-        compatibilityCounts[result] > 0 ? (
-          <div
-            key={result}
-            aria-hidden="true"
-            className={`box-border flex min-w-0 items-center justify-center text-lg font-extrabold ${fills[result]} ${segmentShape[result]}`}
-            style={{ flex: `${compatibilityCounts[result]} 1 0` }}
-          >
-            {result === "unverified" ? (
-              <span className="inline-flex h-[26px] min-w-[26px] items-center justify-center rounded-full bg-card text-base">
-                {compatibilityCounts[result]}
-              </span>
-            ) : (
-              compatibilityCounts[result]
-            )}
-          </div>
-        ) : null,
-      )}
-    </div>
-  );
-}
+const noteStyle: Record<AppResult, string> = {
+  right: "sr-only",
+  underline: "block text-[13px] leading-[1.45] font-normal text-slate",
+  wrong: "block text-[13px] leading-[1.45] font-bold text-ink",
+};
 
-function LegendItem({
-  result,
-  title,
-  children,
-}: {
-  result: Result;
-  title: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className="flex min-w-0 flex-col gap-1.5">
-      <div className="flex items-center gap-2.5">
-        <span
-          aria-hidden="true"
-          className={`box-border h-[18px] w-8 flex-none rounded-[5px] ${fills[result]}`}
-        />
-        <span className="text-[32px] leading-none font-extrabold text-ink">
-          {compatibilityCounts[result]}
-        </span>
-      </div>
-      <span className="text-[15px] leading-[1.35] font-bold text-charcoal">{title}</span>
-      <p className="m-0 text-[clamp(16px,1.33vw,17px)] leading-normal text-slate">{children}</p>
-    </div>
-  );
-}
+const card = "flex min-w-0 flex-col rounded-[20px] p-[18px] min-[560px]:p-5";
 
-/** Why each measured app that is neither verified nor suggested is not called correct yet. */
-function unverifiedReasons(locale: Locale, messages: Messages): ReactNode {
-  const reasons: Record<string, string> = messages.measured.unverifiedReasons;
-  return unverifiedApps(locale).map(({ key, name }) => {
-    const reason = reasons[key];
-    // A measured app that is not verified needs its reason written, or it drops off the page.
-    if (!reason) throw new Error(`messages.measured.unverifiedReasons has no reason for ${key}`);
-    return (
-      <span key={key}>
-        <b>{name}:</b> {reason}{" "}
-      </span>
-    );
-  });
-}
-
-function ResultLegend({ locale, messages }: { locale: Locale; messages: Messages }) {
-  const t = messages.measured;
-  return (
-    <div className="grid grid-cols-1 gap-6 min-[900px]:grid-cols-3">
-      <LegendItem result="verified" title={t.verifiedLegendTitle}>
-        {t.verifiedLegendText}
-      </LegendItem>
-      <LegendItem result="suggested" title={t.suggestedLegendTitle}>
-        {format(t.suggestedLegendText, { apps: joinList(suggestedAppNames(locale), locale) })}
-      </LegendItem>
-      <LegendItem result="unverified" title={t.unverifiedLegendTitle}>
-        {unverifiedReasons(locale, messages)}
-      </LegendItem>
-    </div>
-  );
-}
-
-/**
- * 7. Measured: shown only once the offered build has heavy-load numbers (docs/internal/Website.md,
- * section 7), so the page never opens on a row of empty slots.
- */
+/** Whether Dấu types right in the reader's apps: every app it was typed in, by kind, with its result. */
 export function Measured({ locale, messages }: SectionProps) {
-  if (!heavyLoad) return null;
   const t = messages.measured;
-  const items = metrics(heavyLoad, locale, messages);
+  // A name keeps to one line, so the sentence never breaks inside "Google Docs".
+  const wrong = wrongApps(locale).map((name) => name.replaceAll(" ", "\u00a0"));
   return (
-    <Section id="measured">
+    <Section id="measured" className="bg-mist">
       <SectionHeading
+        balanced
         eyebrow={t.eyebrow}
         title={t.title}
         titleTail={t.titleTail}
-        lead={t.lead}
-        leadWidth="max-w-[680px]"
+        lead={`${format(t.lead, {
+          total: measuredAppCount,
+          right: compatibilityCounts.verified,
+          underline: compatibilityCounts.suggested,
+        })}${wrong.length > 0 ? format(t.leadWrong, { apps: joinList(wrong, locale) }) : ""}.`}
       />
-      <div className="flex flex-col gap-4">
-        <div
-          data-reveal
-          className="flex flex-col gap-7 rounded-[28px] border border-ink/8 bg-card p-[clamp(20px,4vw,48px)]"
-        >
-          <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
-            <span className="text-[clamp(56px,7vw,88px)] leading-none font-extrabold tracking-[-2px] text-ink">
-              {measuredAppCount}
-            </span>
-            <div className="flex min-w-0 flex-[1_1_280px] flex-col gap-2.5">
-              <span className="text-xl leading-[1.45] font-semibold text-charcoal">
-                {format(t.appCountText, compatibilityCounts)}
+      <ul
+        data-reveal
+        className="m-0 grid list-none grid-cols-1 gap-4 p-0 min-[560px]:grid-cols-2 min-[1024px]:grid-cols-4"
+      >
+        {measuredAppGroups(locale).map(({ category, apps }) => (
+          <li key={category} className={`${card} gap-4 border border-ink/8 bg-card`}>
+            <div className="flex items-center gap-2.5 text-base leading-tight font-bold text-ink">
+              <span className="flex h-8 w-8 flex-none items-center justify-center rounded-[9px] bg-ink/8">
+                <svg
+                  aria-hidden="true"
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  {categoryIcons[category]}
+                </svg>
               </span>
-              <a
-                href={compatibilityListUrl}
-                className="text-[15px] font-semibold text-ink underline"
-              >
-                {t.appCountLink}
-              </a>
+              {t.categories[category]}
             </div>
-          </div>
-          <ResultBar messages={messages} />
-          <ResultLegend locale={locale} messages={messages} />
-        </div>
-        <div
-          data-reveal
-          className="grid grid-cols-1 gap-px overflow-hidden rounded-[20px] border border-ink/8 bg-ink/8 min-[641px]:grid-cols-2"
-        >
-          {items.map((item) => (
-            <div key={item.text} className="flex min-w-0 flex-col gap-1.5 bg-card px-[22px] py-5">
-              <span className="text-[22px] font-extrabold text-ink">{item.value}</span>
-              <span className="text-sm leading-normal text-slate">{item.text}</span>
-              {item.conditions ? (
-                <span className="text-[13px] leading-normal text-muted">{item.conditions}</span>
-              ) : null}
-            </div>
-          ))}
-        </div>
+            <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(132px,1fr))] gap-x-2 gap-y-3 p-0">
+              {apps.map(({ name, result }) => (
+                <li
+                  key={name}
+                  className="flex min-w-0 items-start gap-2 text-[15px] leading-[1.35] font-medium text-charcoal min-[560px]:gap-[9px] min-[560px]:text-base min-[560px]:leading-[1.35]"
+                >
+                  <ResultMark result={result} className="mt-px" />
+                  <span className="min-w-0">
+                    {name}
+                    <span className={noteStyle[result]}>
+                      {result === "right" ? `: ${t.right}` : t[result]}
+                    </span>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+        <li className={`${card} gap-2.5 border-[1.5px] border-dashed border-ink/30`}>
+          <span className="text-base leading-tight font-bold text-ink">{t.untestedTitle}</span>
+          <p className="m-0 text-[15px] leading-normal text-slate">
+            {format(t.untestedText, {
+              apps: untestedApps.map(({ name, label }) => label?.[locale] ?? name).join(", "),
+            })}
+          </p>
+          <a href={reportTypingUrl} className="text-[15px] font-bold text-ink underline">
+            {t.reportLink}
+          </a>
+        </li>
+      </ul>
+      <div data-reveal className="flex max-w-[760px] flex-col gap-2">
+        <p className="m-0 text-[clamp(16px,1.33vw,17px)] leading-[1.55] text-slate">
+          {t.underlineBefore}
+          <span lang="vi" className="border-b-2 border-ink pb-px font-semibold text-charcoal">
+            Việt
+          </span>
+          {t.underlineAfter}
+        </p>
+        <p className="m-0 text-sm leading-normal text-muted">
+          {format(t.conditions, { macOS: verifiedMacOS, date: formatDate(appListUpdated, locale) })}{" "}
+          <a href={compatibilityListUrl} className="font-bold text-ink underline">
+            {t.conditionsLink}
+          </a>
+        </p>
       </div>
     </Section>
   );

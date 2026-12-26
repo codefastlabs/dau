@@ -175,7 +175,7 @@ function Typed({
   );
 }
 
-/** 3. A day with Dấu: four cards, each at a time of day, with the animated part of its model. */
+/** A day with Dấu: four cards, each at a time of day, with the animated part of its model. */
 export function Day({ messages }: SectionProps) {
   const t = messages.day;
   return (

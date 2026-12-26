@@ -17,12 +17,13 @@ export const en = {
   nav: {
     label: "Main",
     features: "Features",
-    app: "App",
+    measured: "Tested apps",
+    app: "Settings",
     privacy: "Privacy",
     start: "Get started",
     typingTable: "Key Chart",
     why: "How it works",
-    measured: "Tests",
+    tests: "Tests",
     faq: "FAQ",
     contribute: "Contribute",
     github: "GitHub",
@@ -81,26 +82,6 @@ export const en = {
     dauReceives:
       "What the app receives from Dấu: the letters V, i, e, t, plus two in-place replacements: at the second e, e becomes ê, and at j, êt becomes ệt.",
     dauInPlace: "in place",
-    busyEyebrow: "Dấu on a busy Mac",
-    busyValue: "under {ms} ms",
-    busyPlaceholder: "[Busy-Mac measurement]",
-    busyText:
-      "is how long Dấu takes to handle 99% of the keys that change text, measured while the Mac is busy. For comparison, a 60 Hz screen redraws once every {frame} ms. In every run in {apps}, the text came out correct.",
-    busyConditions:
-      "Measured {date} on an {machine}, {build} build. The measurement uses this build because the release build records nothing per key.",
-    scaleDau: "Dấu handles 99% of the keys that change text",
-    scaleFrame: "One redraw of a 60 Hz screen",
-    scaleAxis: "same scale",
-    scaleLabel:
-      "Drawn to scale: Dấu handles 99% of the keys that change text in under {ms} milliseconds, and one redraw of a 60 Hz screen takes {frame} milliseconds.",
-    verifiedTitle: "Test-typed and typing correctly in {count} apps on macOS {macOS}",
-    categories: {
-      browsers: "Browsers",
-      codeEditors: "Code editors",
-      aiAssistants: "AI assistants",
-      documents: "Notes and documents",
-      messaging: "Mail and messaging",
-    },
   },
   day: {
     eyebrow: "A day with Dấu",
@@ -285,31 +266,76 @@ export const en = {
       " The site uses no cookies and doesn’t identify you. The counts are kept at Vercel, which hosts the site.",
   },
   measured: {
-    eyebrow: "Measured",
-    title: "Test results",
-    titleTail: " and how they were measured",
-    lead: "Every change to the code has to pass the typing-rules test suite. Before each release, Dấu is also typed on in Safari, Chrome, and VS Code while the Mac is busy. Every number below comes with how it was measured.",
-    appCountText:
-      "apps test-typed: {verified} type correctly, {suggested} are better with underline, {unverified} not passing yet.",
-    appCountLink: "See the compatibility list",
-    barLabel:
-      "{total} apps test-typed: {verified} typing correctly when replacing in place, {suggested} with underline suggested, {unverified} not passing yet.",
-    verifiedLegendTitle: "Correct when replacing in place",
-    verifiedLegendText:
-      "Replacing in place types correctly, so no underline is needed. The app names are in the “Why Dấu” section.",
-    suggestedLegendTitle: "Underline suggested",
-    suggestedLegendText:
-      "In {apps}, replacing in place still types wrong but underlining types correctly, so Dấu labels them “Suggested”.",
-    unverifiedLegendTitle: "Not passing yet",
-    unverifiedReasons: {
-      "Google Docs": "replacing in place still types wrong.",
+    eyebrow: "Tested apps",
+    title: "Does Dấu type right",
+    titleTail: " in your apps?",
+    lead: "Tested in {total} apps: right as is in {right}, right with underline on in {underline}",
+    leadWrong: ", not yet right in {apps}",
+    categories: {
+      browsers: "Browsers",
+      messaging: "Mail and messaging",
+      documents: "Notes and documents",
+      codeEditors: "Code editors",
+      terminals: "Command line",
+      design: "Design and video",
+      aiAssistants: "AI assistants",
     },
+    right: "types right",
+    underline: "needs underline on",
+    wrong: "still types wrong",
+    untestedTitle: "Not tested yet",
+    untestedText:
+      "{apps} and every app not named here. Give Dấu a try there, and if a word comes out wrong, report it so it can be fixed.",
+    reportLink: "Report a typing problem",
+    underlineBefore: "With underline on, the word you’re typing is underlined, like ",
+    underlineAfter: ", until you finish it. You turn it on once per app, in Dấu’s settings window.",
+    conditions: "Tested on macOS {macOS}, updated {date}.",
+    conditionsLink: "See how each app was tested",
+  },
+  tests: {
+    eyebrow: "Tests",
+    title: "Tested where typing goes wrong,",
+    titleTail: " even on a busy Mac.",
+    lead: "Before each release, a program types the sentences below and reads back every letter, in {count} places: {places}.",
+    places: {
+      textedit: "TextEdit",
+      safari: "Safari",
+      chrome: "Chrome",
+      tiptap: "a text editor on the web",
+      vscodefile: "VS Code",
+      webstorm: "WebStorm",
+      zed: "Zed",
+      notes: "Notes",
+      obsidian: "Obsidian",
+    },
+    moments: {
+      retype: "Deleting a typo and retyping",
+      addMark: "Going back to add a mark",
+      english: "Dropping in an English word",
+      abbreviations: "Typing abbreviations and prices",
+      overtype: "Typing over selected text",
+      switchApp: "Switching apps mid-sentence",
+      switchKeyboard: "Switching keyboards midway",
+      undoRedo: "Undoing, then redoing",
+      busy: "While the Mac runs flat out",
+    },
+    rightCount: "right in {right} of {total}",
+    wrongIn: "wrong in {apps}",
+    notTyped: "{count} places not typed",
+    undoRedoReason:
+      "In Notes, Redo doesn’t bring back the text just undone, with the built-in Telex keyboard of macOS as well.",
+    typedOn: "Typed {date} on an {machine}.",
+    speedTitle: "Dấu is done before you press the next key",
+    speedText:
+      "The slowest of {keys} test keystrokes took {slowest} thousandths of a second (ms), not counting the time the app takes to draw the text. 99% were done in under {p99} ms.",
+    speedConditions:
+      "Measured {date} on an {machine}, both idle and busy. The build used for measuring records the time of each key; the one you download doesn’t. The pause comes from one session of typing by hand: 9 out of 10 pauses were longer than {pause} ms.",
+    speedLabel:
+      "Drawn to scale: in the {pause} ms pause between two keys of fast typing, Dấu’s slowest key took {slowest} ms.",
+    slowest: "Dấu’s slowest key",
+    pause: "pause when typing fast",
     casesPlaceholder: "[case count]",
-    casesText:
-      "typing-rule test cases for Telex, VNI, and Simple Telex, rerun after every change to the code.",
-    rssText:
-      "is the memory the input method uses while the Mac is busy, measured in the pre-release typing run.",
-    rssNote: "Measured {date} on an {machine}, {build} build.",
+    more: "On top of that, every change to the code has to pass **{cases}** typing-rule tests, and the input method uses **{rss}\u00a0MB** of memory while the Mac is busy.",
     machine: "{chip} Mac, macOS {macOS}",
   },
   faq: {
@@ -340,7 +366,8 @@ export const en = {
         "In Safari, Mail and Apple’s other apps, the built-in one also changes letters in place. In Chrome, VS Code and many other apps, it puts the word you’re typing into the app underlined, and makes it final only when you press Space. In Chrome and VS Code, Dấu still changes letters in place, so the text is final as you type, with no underline. Dấu can also add a tone mark to a word you’ve already typed, which the built-in one doesn’t do yet. The section ",
       aLink: "How does Dấu get text into apps?",
       aAfter: " compares all three on the same word.",
-      verified: "Test-typed and typing correctly in {count} apps on macOS {macOS}: {apps}.",
+      verified:
+        "Dấu has been test-typed and types correctly in {count} apps on macOS {macOS}; every name is under ",
     },
     switching: {
       q: "I use another input method. How do I switch?",

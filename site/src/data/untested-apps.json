@@ -1,0 +1,47 @@
+[
+  {
+    "name": "Excel"
+  },
+  {
+    "name": "PowerPoint"
+  },
+  {
+    "name": "Word",
+    "label": {
+      "vi": "Word cài trên máy",
+      "en": "Word on the Mac"
+    }
+  },
+  {
+    "name": "Google Sheets"
+  },
+  {
+    "name": "Pages"
+  },
+  {
+    "name": "Numbers"
+  },
+  {
+    "name": "Slack"
+  },
+  {
+    "name": "Microsoft Teams",
+    "label": {
+      "vi": "Teams",
+      "en": "Teams"
+    }
+  },
+  {
+    "name": "Tin nhắn (Messages)",
+    "label": {
+      "vi": "Tin nhắn",
+      "en": "Messages"
+    }
+  },
+  {
+    "name": "iTerm2"
+  },
+  {
+    "name": "Arc"
+  }
+]

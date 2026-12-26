@@ -10,7 +10,7 @@ import type { SectionProps } from "#sections/context";
 import { formatMegabytes } from "#sections/formatting";
 import { DownloadButton } from "#components/DownloadButton";
 
-/** 6. Get started: seven steps from the download to typing, each a picture of what the reader sees. */
+/** Get started: seven steps from the download to typing, each a picture of what the reader sees. */
 export function Start({ locale, messages, pageUrl }: SectionProps) {
   const t = messages.start;
   const d = messages.download;

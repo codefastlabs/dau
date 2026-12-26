@@ -201,6 +201,7 @@ function checkSections(file: string, html: string) {
   for (const id of [
     "top",
     "day",
+    "measured",
     "app",
     "privacy",
     "start",

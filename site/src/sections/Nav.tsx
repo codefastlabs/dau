@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { AppIcon } from "#components/AppIcon";
 import { LanguageLink } from "#components/LanguageLink";
-import { heavyLoad } from "#data/site-data";
+import { releaseRuns } from "#data/site-data";
 import { repositoryUrl } from "#links";
 import type { SectionProps } from "#sections/context";
 
@@ -10,12 +10,13 @@ const link = "text-slate no-underline";
 /** The sections the bar links to, in page order; the one on screen is highlighted. */
 const sectionIds = [
   "day",
+  "measured",
   "app",
   "privacy",
   "start",
   "typing-table",
   "why",
-  "measured",
+  "tests",
   "faq",
   "contribute",
 ] as const;
@@ -137,7 +138,7 @@ function GitHubIcon() {
 const fadeLeft = `linear-gradient(to right, transparent 0, #000 ${fadePx}px)`;
 const fadeRight = `linear-gradient(to left, transparent 0, #000 ${fadePx}px)`;
 
-/** 1. Navigation: logo, a strip of section links with the current one marked, GitHub, and on a Mac the main button. */
+/** Navigation: logo, a strip of section links with the current one marked, GitHub, and on a Mac the main button. */
 export function Nav({ locale, messages }: SectionProps) {
   const t = messages.nav;
   const { current, scrolled } = useCurrentSection();
@@ -165,19 +166,20 @@ export function Nav({ locale, messages }: SectionProps) {
     };
   }, [menuOpen]);
 
-  // Measured is absent from the page until the offered build has heavy-load numbers.
+  // Measured is absent from the page until the offered build has its runs.
   const allSections: { id: SectionId; label: string }[] = [
     { id: "day", label: t.features },
+    { id: "measured", label: t.measured },
     { id: "app", label: t.app },
     { id: "privacy", label: t.privacy },
     { id: "start", label: t.start },
     { id: "typing-table", label: t.typingTable },
     { id: "why", label: t.why },
-    { id: "measured", label: t.measured },
+    { id: "tests", label: t.tests },
     { id: "faq", label: t.faq },
     { id: "contribute", label: t.contribute },
   ];
-  const sections = allSections.filter(({ id }) => id !== "measured" || heavyLoad);
+  const sections = allSections.filter(({ id }) => id !== "tests" || releaseRuns);
   const ariaCurrent = (id: SectionId) => (current === id ? "location" : undefined);
   const mask = [hidden.left && fadeLeft, hidden.right && fadeRight].filter(Boolean).join(", ");
 
@@ -247,7 +249,7 @@ export function Nav({ locale, messages }: SectionProps) {
           <GitHubIcon />
         </a>
         <LanguageLink path="/" from={locale} label={t.otherLanguage} className={link} />
-        {/* Not on a Mac, the hero and the download section offer "copy link" instead (Website.md, section 1). */}
+        {/* Not on a Mac, the hero and the download section offer "copy link" instead (Website.md, "Thanh điều hướng"). */}
         <a
           href="#download"
           className="box-border rounded-full border-0 bg-action px-3.5 py-[9px] text-[15px] font-bold text-on-action no-underline min-[641px]:px-[18px] non-mac:hidden"

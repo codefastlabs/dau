@@ -1,4 +1,4 @@
-// Which seasonal theme the support card wears on a given day (D39; docs/internal/Website.md, section 10).
+// Which seasonal theme the support card wears on a given day (D39; docs/internal/Website.md, "Góp sức").
 // The windows and the days of mùng 1 Tết are data (seasons.json); the code computes no lunar dates.
 
 import seasonsFile from "#data/seasons.json" with { type: "json" };

@@ -10,7 +10,7 @@ import { TonePlacement } from "#models/TonePlacement";
 import type { SectionProps } from "#sections/context";
 import { formatMegabytes } from "#sections/formatting";
 
-/** 2. Hero: the one idea of the page, the main buttons and the typing animation. */
+/** Hero: the one idea of the page, the main buttons and the typing animation. */
 export function Hero({ locale, messages, pageUrl }: SectionProps) {
   const t = messages.hero;
   const d = messages.download;

@@ -4,7 +4,7 @@ import type { SectionProps } from "#sections/context";
 
 const link = "text-cream no-underline";
 
-/** 11. Footer on Charcoal: outlined logo and links (D39 asks for "Ủng hộ dự án" here). */
+/** Footer on Charcoal: outlined logo and links (D39 asks for "Ủng hộ dự án" here). */
 export function Footer({ messages }: SectionProps) {
   const t = messages.footer;
   return (

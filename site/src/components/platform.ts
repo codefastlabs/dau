@@ -1,7 +1,7 @@
 /**
  * Runs in the document head before first paint and marks a reader not on a Mac with
  * `data-platform="other"` on <html>; styles.css then swaps the download buttons for the
- * copy-link buttons (docs/internal/Website.md, section 9). Deciding before paint keeps the layout from
+ * copy-link buttons (docs/internal/Website.md, "Tải về"). Deciding before paint keeps the layout from
  * shifting, and the prerendered HTML stays the Mac state for readers without JavaScript.
  *
  * Chromium browsers report the platform in `userAgentData`. Safari and Firefox do not, and

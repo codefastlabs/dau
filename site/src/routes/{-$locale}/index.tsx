@@ -13,6 +13,7 @@ import { Measured } from "#sections/Measured";
 import { Nav } from "#sections/Nav";
 import { Privacy } from "#sections/Privacy";
 import { Start } from "#sections/Start";
+import { Tests } from "#sections/Tests";
 import { TypingTable } from "#sections/TypingTable";
 import { Why } from "#sections/Why";
 
@@ -42,13 +43,14 @@ function DownloadPage() {
       <main>
         <Hero {...props} />
         <Day {...props} />
+        <Measured {...props} />
         <App {...props} />
         <Privacy {...props} />
         <Start {...props} />
         <Download {...props} />
         <TypingTable {...props} />
         <Why {...props} />
-        <Measured {...props} />
+        <Tests {...props} />
         <Faq {...props} />
         <Contribute {...props} />
       </main>

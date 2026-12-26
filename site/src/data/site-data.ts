@@ -13,32 +13,50 @@ import checksums from "#data/checksums.json" with { type: "json" };
 import distribution from "#data/distribution.json" with { type: "json" };
 import expensesFile from "#data/expenses.json" with { type: "json" };
 import measurementsFile from "#data/measurements.json" with { type: "json" };
+import typingPaceFile from "#data/typing-pace.json" with { type: "json" };
+import untestedAppsFile from "#data/untested-apps.json" with { type: "json" };
+import type { CaseResults } from "#data/typing-results";
 import appCategoriesFile from "#data/app-categories.json" with { type: "json" };
 import {
-  englishName,
-  groupByCategory,
   displayName,
+  groupByCategory,
   splitCompatibility,
   type AppGroup,
   type CompatibilityEntry,
 } from "#data/compatibility";
 
-export interface HeavyLoad {
-  /** The release tag the run measured ("v0.1.0-beta.5"); null for a run not meant for a release. */
+/** The Mac, day and commit of a run, and the release tag it was made for (null when for none). */
+interface Run {
   tag: string | null;
-  /** Display names of the apps the run typed in. */
-  apps: string[];
-  /** p99 of every replacing key of the Dấu cells under load, as one sample (scripts/release/record-measurements.sh). */
-  p99Ms: number;
-  /** How many replacing keys that p99 is taken over. */
-  p99Samples: number;
-  p99Build: string;
-  rssMB: number;
-  rssBuild: string;
   machine: string;
   macOS: string;
   date: string;
   commit: string;
+}
+
+/** The heavy-load run (D42), written by scripts/release/record-measurements.sh. */
+export interface HeavyLoad extends Run {
+  /** Display names of the apps the run typed in, idle and under load; their text was right in every cell. */
+  apps: string[];
+  /** Every key Dấu handled in the run, idle and under load, as one sample. */
+  keys: number;
+  p99Ms: number;
+  slowestMs: number;
+  rssMB: number;
+}
+
+/** The full typing run, written by scripts/release/record-typing.sh. */
+export interface TypingRun extends Run {
+  cases: CaseResults;
+}
+
+/** The pause between two keys of a person typing (docs/internal/Compatibility.md, section 4.2). */
+export interface TypingPace {
+  /** One pause in ten is shorter than this. */
+  p10Ms: number;
+  pauses: number;
+  machine: string;
+  date: string;
 }
 
 export interface EngineTests {
@@ -87,18 +105,19 @@ export const appleDeveloperAccount = distribution.appleDeveloperAccount as
 const measurements = measurementsFile as {
   engineTests: EngineTests | null;
   heavyLoad: HeavyLoad | null;
+  typing: TypingRun | null;
 };
 
 export const engineTests: EngineTests | undefined = measurements.engineTests ?? undefined;
 
-/** The latest heavy-load run (D42), shown with its build, Mac and date in Why Dấu (docs/internal/Website.md, section 3). */
-export const latestHeavyLoad: HeavyLoad | undefined = measurements.heavyLoad ?? undefined;
+/** Both runs, only when they were made on the offered build (docs/internal/Website.md, "Kiểm thử"). */
+export const releaseRuns: { load: HeavyLoad; typing: TypingRun } | undefined = (() => {
+  const { heavyLoad: load, typing } = measurements;
+  const tag = offeredBuild?.tag;
+  return tag && load?.tag === tag && typing?.tag === tag ? { load, typing } : undefined;
+})();
 
-/** Heavy-load numbers, only when they were measured on the offered build (docs/internal/Website.md, section 7). */
-export const heavyLoad: HeavyLoad | undefined =
-  latestHeavyLoad && offeredBuild && latestHeavyLoad.tag === offeredBuild.tag
-    ? latestHeavyLoad
-    : undefined;
+export const typingPace: TypingPace = typingPaceFile;
 
 const compatibility: CompatibilityEntry[] = [
   ...(compatibilityFile.apps as CompatibilityEntry[]),
@@ -109,50 +128,43 @@ const split = splitCompatibility(compatibility);
 
 export const measuredAppCount: number = split.measured;
 
-/** The three groups of measured apps that the stacked bar of "Đo được" counts. */
+/** How many measured apps type right in place, need underlining, and still type wrong. */
 export const compatibilityCounts = {
   verified: split.verified.length,
   suggested: split.suggested.length,
   unverified: split.unverified.length,
 };
 
-/** Names, in `locale`, of the apps labelled "Đề xuất" for underlining (D13). */
-export function suggestedAppNames(locale: Locale): string[] {
-  return split.suggested.map((app) => displayName(app, locale));
-}
-
-/** The measured apps not yet called correct: English name (the key of the reason) and `locale` name. */
-export function unverifiedApps(locale: Locale): { key: string; name: string }[] {
-  return split.unverified.map((app) => ({
-    key: englishName(app),
-    name: displayName(app, locale),
-  }));
-}
-
 const categoryOf: Record<string, string> = appCategoriesFile;
 
-// Runs while the module loads, so a verified app without a category fails the build.
-groupByCategory(split.verified, categoryOf, "en");
+// Runs while the module loads, so a measured app without a category fails the build.
+groupByCategory(compatibility, categoryOf, "en");
 
-/** The verified apps by kind of app, names in `locale`. */
-export function verifiedAppGroups(locale: Locale): AppGroup[] {
-  return groupByCategory(split.verified, categoryOf, locale);
+/** The measured apps by kind of app, names in `locale`. */
+export function measuredAppGroups(locale: Locale): AppGroup[] {
+  return groupByCategory(compatibility, categoryOf, locale);
 }
 
-/** Names of the verified apps, in the language's alphabetical order. */
-export function verifiedApps(locale: Locale): string[] {
-  return split.verified
-    .map((app) => displayName(app, locale))
-    .sort((a, b) => a.localeCompare(b, locale));
+/** Names, in `locale`, of the measured apps that still type wrong. */
+export function wrongApps(locale: Locale): string[] {
+  return split.unverified.map((app) => displayName(app, locale));
 }
+
+/** Well-known apps nobody has typed in yet, by the name docs/internal/Compatibility.md gives them. */
+export interface UntestedApp {
+  name: string;
+  label?: Record<Locale, string>;
+}
+
+export const untestedApps: readonly UntestedApp[] = untestedAppsFile;
+
+/** The day the list was last changed. */
+export const appListUpdated: string = compatibilityFile.updated;
 
 /** The macOS versions the verified apps were measured on. */
 export const verifiedMacOS: string = [...new Set(split.verified.map((app) => app.measuredMacOS))]
   .filter(Boolean)
   .join(", ");
-
-/** Apps labelled "Đề xuất" for underlining (D13), by English name. */
-export const suggestedApps: string[] = suggestedAppNames("en");
 
 export const supporters: Supporter[] = supportersFile.supporters as Supporter[];
 

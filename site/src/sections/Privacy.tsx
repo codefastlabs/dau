@@ -2,7 +2,7 @@ import { Section, SectionHeading } from "#components/SectionHeading";
 import { FactRow, icons, Privacy as PrivacyModel } from "#models/Privacy";
 import type { SectionProps } from "#sections/context";
 
-/** 6. Privacy, on Ink: the two parts of Dấu, open source, and how the page counts (D8, N2, D45). */
+/** Privacy, on Ink: the two parts of Dấu, open source, and how the page counts (D8, N2, D45). */
 export function Privacy({ messages }: SectionProps) {
   const t = messages.privacy;
   return (

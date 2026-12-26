@@ -7,6 +7,7 @@ export function SectionHeading({
   titleTail,
   lead,
   leadWidth = "max-w-[760px]",
+  balanced = false,
   onInk = false,
 }: {
   eyebrow: string;
@@ -15,6 +16,8 @@ export function SectionHeading({
   titleTail?: string;
   lead?: ReactNode;
   leadWidth?: string;
+  /** Even title lines and no single word left on the lead's last line. */
+  balanced?: boolean;
   onInk?: boolean;
 }) {
   return (
@@ -25,7 +28,7 @@ export function SectionHeading({
         {eyebrow}
       </span>
       <h2
-        className={`m-0 max-w-[940px] text-[clamp(32px,4.2vw,48px)] leading-[1.16] font-extrabold tracking-[-1px] ${onInk ? "text-cream" : "text-charcoal"}`}
+        className={`m-0 max-w-[940px] text-[clamp(32px,4.2vw,48px)] leading-[1.16] font-extrabold tracking-[-1px] ${balanced ? "text-balance" : ""} ${onInk ? "text-cream" : "text-charcoal"}`}
       >
         {title}
         {titleTail ? (
@@ -34,7 +37,7 @@ export function SectionHeading({
       </h2>
       {lead ? (
         <p
-          className={`m-0 text-[clamp(17px,1.5vw,19px)] leading-relaxed ${leadWidth} ${onInk ? "text-cream/85" : "text-slate"}`}
+          className={`m-0 text-[clamp(17px,1.5vw,19px)] leading-relaxed ${balanced ? "text-pretty" : ""} ${leadWidth} ${onInk ? "text-cream/85" : "text-slate"}`}
         >
           {lead}
         </p>

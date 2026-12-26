@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { test } from "vitest";
 import { groupByCategory, splitCompatibility, type CompatibilityEntry } from "#data/compatibility";
 import {
   compatibilityCounts,
   measuredAppCount,
-  unverifiedApps,
-  verifiedAppGroups,
-  verifiedApps,
+  measuredAppGroups,
+  untestedApps,
 } from "#data/site-data";
-import { en } from "#i18n/en";
-import { vi } from "#i18n/vi";
+import { siteDir } from "#tools/text-sources";
 
 const entries: CompatibilityEntry[] = [
   { name: "Right", measured: true, inPlaceCorrect: true },
@@ -50,55 +50,79 @@ test("CompatibilityList.json: the three groups add up to the measured apps", () 
   assert.equal(verified + suggested + unverified, measuredAppCount);
 });
 
-test("every verified app is in a category, once", () => {
+test("every measured app is in a category, once, with the result it is counted under", () => {
   for (const locale of ["vi", "en"] as const) {
-    const grouped = verifiedAppGroups(locale).flatMap((group) => group.apps);
-    assert.deepEqual([...grouped].sort(), [...verifiedApps(locale)].sort());
+    const apps = measuredAppGroups(locale).flatMap((group) => group.apps);
+    assert.equal(new Set(apps.map(({ name }) => name)).size, measuredAppCount);
+    const count = (result: string) => apps.filter((app) => app.result === result).length;
+    assert.deepEqual(
+      [count("right"), count("underline"), count("wrong")],
+      [compatibilityCounts.verified, compatibilityCounts.suggested, compatibilityCounts.unverified],
+    );
   }
 });
 
-test("a verified app without a category fails loudly", () => {
-  const verified = splitCompatibility(entries).verified;
-  assert.throws(() => groupByCategory(verified, { Right: "browsers" }, "en"), /Right too/);
+const categoryOf = {
+  Right: "browsers",
+  "Right too": "browsers",
+  Underlined: "terminals",
+  Partly: "browsers",
+  Unclear: "documents",
+};
+
+test("a measured app without a category fails loudly", () => {
+  const { "Right too": _, ...missing } = categoryOf;
+  assert.throws(() => groupByCategory(entries, missing, "en"), /Right too/);
 });
 
-test("a verified app in an unknown category fails loudly", () => {
-  const verified = splitCompatibility(entries).verified;
+test("a measured app in an unknown category fails loudly", () => {
   assert.throws(
-    () => groupByCategory(verified, { Right: "browsers", "Right too": "games" }, "en"),
-    /Right too/,
+    () => groupByCategory(entries, { ...categoryOf, "Right too": "games" }, "en"),
+    /unknown category for: Right too/,
   );
 });
 
-test("apps are grouped in the category order, names in alphabetical order, empty groups left out", () => {
-  const verified = splitCompatibility([
-    { name: "Zed", measured: true, inPlaceCorrect: true },
-    { name: "Safari", measured: true, inPlaceCorrect: true },
-    { name: "Arc", measured: true, inPlaceCorrect: true },
-  ]).verified;
+test("groups follow the page's order: right apps first, then the exceptions, each by name", () => {
   assert.deepEqual(
-    groupByCategory(verified, { Zed: "codeEditors", Safari: "browsers", Arc: "browsers" }, "en"),
+    groupByCategory(
+      [{ name: "Another", measured: true, inPlaceCorrect: true }, ...entries],
+      {
+        ...categoryOf,
+        Another: "browsers",
+      },
+      "vi",
+    ),
     [
-      { category: "browsers", apps: ["Arc", "Safari"] },
-      { category: "codeEditors", apps: ["Zed"] },
+      {
+        category: "browsers",
+        apps: [
+          { name: "Another", result: "right" },
+          { name: "Right", result: "right" },
+          { name: "Right too", result: "right" },
+          { name: "Partly", result: "wrong" },
+        ],
+      },
+      { category: "documents", apps: [{ name: "Chưa rõ", result: "wrong" }] },
+      { category: "terminals", apps: [{ name: "Underlined", result: "underline" }] },
     ],
   );
 });
 
-test("every measured app that is neither verified nor suggested has a reason in both languages", () => {
-  for (const [locale, messages] of [
-    ["vi", vi],
-    ["en", en],
-  ] as const) {
-    const reasons: Record<string, string> = messages.measured.unverifiedReasons;
-    for (const { key } of unverifiedApps(locale)) {
-      assert.ok(reasons[key], `${locale}: no reason for ${key}`);
-    }
-  }
+test("an app macOS names in Vietnamese shows that name in vi and the English name in en", () => {
+  const names = (locale: "vi" | "en") =>
+    measuredAppGroups(locale).flatMap((group) => group.apps.map(({ name }) => name));
+  assert.ok(names("vi").includes("Ghi chú"));
+  assert.ok(!names("vi").includes("Notes"));
+  assert.ok(names("en").includes("Notes"));
 });
 
-test("an app macOS names in Vietnamese shows that name in vi and the English name in en", () => {
-  assert.ok(verifiedApps("vi").includes("Ghi chú"));
-  assert.ok(!verifiedApps("vi").includes("Notes"));
-  assert.ok(verifiedApps("en").includes("Notes"));
+test("every app listed as not tested is marked so in Compatibility.md", () => {
+  const rows = readFileSync(join(siteDir, "../docs/internal/Compatibility.md"), "utf8")
+    .split("\n")
+    .map((line) => line.split("|").map((cell) => cell.trim()));
+  for (const { name } of untestedApps) {
+    const row = rows.find((cells) => cells.length === 7 && cells[2] === name);
+    assert.ok(row, `Compatibility.md has no row for ${name}`);
+    assert.match(row[5] ?? "", /chưa đo/, `${name} has been tested`);
+  }
 });

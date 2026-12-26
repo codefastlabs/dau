@@ -1,5 +1,5 @@
 // How the measured apps of CompatibilityList.json are counted and grouped for the page
-// (docs/internal/Website.md, sections 3 and 7). Pure functions, so tests can feed them entries.
+// (docs/internal/Website.md, "Ứng dụng đã thử"). Pure functions, so tests can feed them entries.
 
 import type { Locale } from "#i18n/locale";
 
@@ -15,13 +15,15 @@ export interface CompatibilityEntry {
   measuredMacOS?: string;
 }
 
-/** The kinds of app the verified list is grouped by, in the order the page shows them. */
+/** The kinds of app the list is grouped by, in the order the page shows them. */
 export const appCategories = [
   "browsers",
-  "codeEditors",
-  "aiAssistants",
-  "documents",
   "messaging",
+  "documents",
+  "codeEditors",
+  "terminals",
+  "design",
+  "aiAssistants",
 ] as const;
 
 export type AppCategory = (typeof appCategories)[number];
@@ -36,7 +38,7 @@ export const displayName = (entry: CompatibilityEntry, locale: Locale): string =
 /** The English name: the stable key of the category map and of the reasons in the dictionaries. */
 export const englishName = (entry: CompatibilityEntry): string => nameIn(entry.name, "en");
 
-/** Measured typing correctly in place and not labelled "Đề xuất" (docs/internal/Website.md, section 3). */
+/** Measured typing correctly in place and not labelled "Đề xuất". */
 export const isVerified = (entry: CompatibilityEntry): boolean =>
   Boolean(entry.measured && entry.inPlaceCorrect && !entry.suggestUnderline);
 
@@ -58,22 +60,32 @@ export function splitCompatibility(entries: readonly CompatibilityEntry[]): Comp
   return { measured: measured.length, verified, suggested, unverified };
 }
 
+/** What the typing test found: right in place, right with underlining (D13), or still wrong. */
+export type AppResult = "right" | "underline" | "wrong";
+
+const results: AppResult[] = ["right", "underline", "wrong"];
+
+const resultOf = (entry: CompatibilityEntry): AppResult =>
+  isVerified(entry) ? "right" : entry.suggestUnderline ? "underline" : "wrong";
+
 export interface AppGroup {
   category: AppCategory;
-  apps: string[];
+  apps: { name: string; result: AppResult }[];
 }
 
 /**
- * The verified apps by category, names in `locale`'s alphabetical order, empty categories left
- * out. The category of an app is an editorial choice kept in app-categories.json; an app without
- * one throws, so a newly verified app cannot drop off the page unnoticed.
+ * The measured apps by category, empty categories left out: the apps that type right first, then
+ * the exceptions, each in `locale`'s alphabetical order. The category of an app is an editorial
+ * choice kept in app-categories.json; an app without one throws, so a newly measured app cannot
+ * drop off the page unnoticed.
  */
 export function groupByCategory(
-  verified: readonly CompatibilityEntry[],
+  entries: readonly CompatibilityEntry[],
   categoryOf: Readonly<Record<string, string>>,
   locale: Locale,
 ): AppGroup[] {
-  const names = verified.map(englishName);
+  const measured = entries.filter((entry) => entry.measured);
+  const names = measured.map(englishName);
   const missing = names.filter((name) => !(name in categoryOf));
   if (missing.length > 0) {
     throw new Error(`app-categories.json has no category for: ${missing.join(", ")}`);
@@ -85,10 +97,14 @@ export function groupByCategory(
   return appCategories
     .map((category) => ({
       category,
-      apps: verified
+      apps: measured
         .filter((entry) => categoryOf[englishName(entry)] === category)
-        .map((entry) => displayName(entry, locale))
-        .sort((a, b) => a.localeCompare(b, locale)),
+        .map((entry) => ({ name: displayName(entry, locale), result: resultOf(entry) }))
+        .sort(
+          (a, b) =>
+            results.indexOf(a.result) - results.indexOf(b.result) ||
+            a.name.localeCompare(b.name, locale),
+        ),
     }))
     .filter((group) => group.apps.length > 0);
 }

@@ -1,0 +1,65 @@
+[
+  {
+    "id": "retype",
+    "cases": [
+      "word-edits",
+      "slip-backspace",
+      "slip-inside"
+    ],
+    "sample": "Chúc mừng sinh nhật vui vẻ"
+  },
+  {
+    "id": "addMark",
+    "cases": [
+      "arrow-edit"
+    ],
+    "sample": "Tôi yêu Hà Nội"
+  },
+  {
+    "id": "english",
+    "cases": [
+      "restore-space",
+      "restore-return",
+      "restore-return-slip",
+      "english-marks"
+    ],
+    "sample": "Quán Sunrise"
+  },
+  {
+    "id": "abbreviations",
+    "cases": [
+      "abbreviations"
+    ],
+    "sample": "gửi QĐ 15 về ATLĐ"
+  },
+  {
+    "id": "overtype",
+    "cases": [
+      "select-word",
+      "select-all",
+      "select-all-mid-word"
+    ],
+    "sample": "Bạn thật tuyệt"
+  },
+  {
+    "id": "switchApp",
+    "cases": [
+      "app-switch"
+    ],
+    "sample": "Hôm nay trời đẹp quá"
+  },
+  {
+    "id": "switchKeyboard",
+    "cases": [
+      "source-switch"
+    ],
+    "sample": "Tôi thích coffee và bánh mì"
+  },
+  {
+    "id": "undoRedo",
+    "cases": [
+      "undo-redo"
+    ],
+    "sample": "Hôm nay trời đẹp quá"
+  }
+]

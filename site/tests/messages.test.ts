@@ -41,6 +41,7 @@ const twoToneSections = [
   "typingTable",
   "privacy",
   "measured",
+  "tests",
   "contribute",
 ] as const;
 

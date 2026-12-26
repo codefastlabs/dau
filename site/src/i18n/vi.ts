@@ -17,12 +17,13 @@ export const vi = {
   nav: {
     label: "Chính",
     features: "Tính năng",
-    app: "Ứng dụng",
+    measured: "Ứng dụng đã thử",
+    app: "Tuỳ chỉnh",
     privacy: "Quyền riêng tư",
     start: "Bắt đầu",
     typingTable: "Bảng gõ",
     why: "Cách hoạt động",
-    measured: "Kiểm thử",
+    tests: "Kiểm thử",
     faq: "Hỏi đáp",
     contribute: "Góp sức",
     github: "GitHub",
@@ -81,26 +82,6 @@ export const vi = {
     dauReceives:
       "Ứng dụng nhận được ở Dấu: các chữ V, i, e, t, cùng hai lần thay chữ tại chỗ: ở phím e thứ hai e thành ê, ở phím j êt thành ệt.",
     dauInPlace: "tại chỗ",
-    busyEyebrow: "Dấu khi máy đang bận",
-    busyValue: "dưới {ms} ms",
-    busyPlaceholder: "[Kết quả đo khi máy đang bận]",
-    busyText:
-      "là thời gian Dấu xử lý 99% số phím có đổi chữ, đo khi máy đang bận. Để so sánh, màn hình 60 Hz vẽ lại một lần mất {frame} ms. Ở mọi lần thử trong {apps}, chữ gõ ra đều đúng.",
-    busyConditions:
-      "Đo ngày {date} trên {machine}, bản {build}. Phép đo dùng bản này vì bản phát hành không ghi gì theo từng phím.",
-    scaleDau: "Dấu xử lý 99% số phím có đổi chữ",
-    scaleFrame: "Một lần màn hình 60 Hz vẽ lại",
-    scaleAxis: "cùng một thang đo",
-    scaleLabel:
-      "So sánh theo tỉ lệ: Dấu xử lý 99% số phím có đổi chữ trong dưới {ms} mili giây, một lần màn hình 60 Hz vẽ lại mất {frame} mili giây.",
-    verifiedTitle: "Đã gõ thử và gõ đúng trong {count} ứng dụng trên macOS {macOS}",
-    categories: {
-      browsers: "Trình duyệt",
-      codeEditors: "Soạn thảo mã",
-      aiAssistants: "Trợ lý AI",
-      documents: "Ghi chú và văn bản",
-      messaging: "Thư và tin nhắn",
-    },
   },
   day: {
     eyebrow: "Một ngày cùng Dấu",
@@ -285,30 +266,77 @@ export const vi = {
       " Trang không dùng cookie và không nhận diện bạn. Số đếm nằm ở Vercel, nơi đặt trang.",
   },
   measured: {
-    eyebrow: "Đo được",
-    title: "Kết quả kiểm thử",
-    titleTail: " và điều kiện đo",
-    lead: "Mỗi thay đổi trong mã phải qua bộ kiểm thử quy tắc gõ. Trước mỗi bản phát hành, Dấu còn gõ thử trong Safari, Chrome và VS Code lúc máy đang bận. Con số nào dưới đây cũng ghi kèm điều kiện đo.",
-    appCountText:
-      "ứng dụng đã gõ thử: {verified} gõ đúng, {suggested} nên bật gạch chân, {unverified} chưa đạt.",
-    appCountLink: "Xem danh sách tương thích",
-    barLabel:
-      "{total} ứng dụng đã gõ thử: {verified} gõ đúng khi thay tại chỗ, {suggested} đề xuất gạch chân, {unverified} chưa đạt.",
-    verifiedLegendTitle: "Gõ đúng khi thay tại chỗ",
-    verifiedLegendText:
-      "Thay tại chỗ gõ đúng nên không cần gạch chân. Tên các ứng dụng nằm ở mục “Vì sao có Dấu”.",
-    suggestedLegendTitle: "Đề xuất gạch chân",
-    suggestedLegendText:
-      "Ở {apps}, thay tại chỗ còn gõ sai nhưng gạch chân gõ đúng, nên Dấu gắn nhãn “Đề xuất”.",
-    unverifiedLegendTitle: "Chưa đạt",
-    unverifiedReasons: {
-      "Google Docs": "thay tại chỗ còn gõ sai.",
+    eyebrow: "Ứng dụng đã thử",
+    title: "Ứng dụng bạn dùng,",
+    titleTail: " Dấu gõ đúng chưa?",
+    lead: "Đã gõ thử {total} ứng dụng: {right} đúng ngay, {underline} cần bật gạch chân",
+    leadWrong: ", {apps} còn sai",
+    categories: {
+      browsers: "Trình duyệt",
+      messaging: "Thư và tin nhắn",
+      documents: "Ghi chú và văn bản",
+      codeEditors: "Lập trình",
+      terminals: "Dòng lệnh",
+      design: "Thiết kế, dựng phim",
+      aiAssistants: "Trợ lý AI",
     },
+    right: "gõ đúng",
+    underline: "cần bật gạch chân",
+    wrong: "còn gõ sai",
+    untestedTitle: "Chưa gõ thử",
+    untestedText:
+      "{apps} và mọi ứng dụng không có tên ở đây. Bạn cứ dùng thử, gặp chữ sai thì báo để Dấu sửa.",
+    reportLink: "Báo ứng dụng gõ lỗi",
+    underlineBefore: "Bật gạch chân thì từ đang gõ có nét gạch dưới, như ",
+    underlineAfter:
+      ", cho tới khi gõ xong. Bạn bật một lần cho từng ứng dụng, trong cửa sổ cài đặt của Dấu.",
+    conditions: "Gõ thử trên macOS {macOS}, cập nhật ngày {date}.",
+    conditionsLink: "Xem cách đo từng ứng dụng",
+  },
+  tests: {
+    eyebrow: "Kiểm thử",
+    title: "Thử đúng lúc chữ dễ sai,",
+    titleTail: " kể cả khi máy đang bận.",
+    lead: "Trước mỗi bản phát hành, một chương trình gõ các câu dưới đây rồi đọc lại từng chữ, ở {count} nơi: {places}.",
+    places: {
+      textedit: "TextEdit",
+      safari: "Safari",
+      chrome: "Chrome",
+      tiptap: "một ô soạn thảo trên web",
+      vscodefile: "VS Code",
+      webstorm: "WebStorm",
+      zed: "Zed",
+      notes: "Ghi chú",
+      obsidian: "Obsidian",
+    },
+    moments: {
+      retype: "Gõ sai, xoá đi rồi gõ lại",
+      addMark: "Quay lại thêm dấu cho từ đã gõ",
+      english: "Chêm từ tiếng Anh giữa câu",
+      abbreviations: "Gõ chữ viết tắt và giá tiền",
+      overtype: "Chọn chữ cũ rồi gõ đè lên",
+      switchApp: "Đang gõ thì sang ứng dụng khác",
+      switchKeyboard: "Đổi bàn phím giữa câu",
+      undoRedo: "Hoàn tác rồi làm lại",
+      busy: "Máy đang chạy hết công suất",
+    },
+    rightCount: "đúng {right}/{total} nơi",
+    wrongIn: "sai ở {apps}",
+    notTyped: "{count} nơi chưa gõ",
+    undoRedoReason:
+      "Ở Ghi chú, lệnh làm lại không trả về chữ vừa hoàn tác, kể cả khi gõ bằng bàn phím Telex có sẵn của macOS.",
+    typedOn: "Gõ ngày {date} trên {machine}.",
+    speedTitle: "Dấu xong việc trước khi bạn gõ phím kế tiếp",
+    speedText:
+      "Phím chậm nhất trong {keys} phím gõ thử mất {slowest} phần nghìn giây (ms), chưa tính lúc ứng dụng vẽ chữ. 99% số phím xong dưới {p99} ms.",
+    speedConditions:
+      "Đo ngày {date} trên {machine}, cả khi máy rảnh lẫn khi máy bận. Bản dùng để đo ghi giờ từng phím, còn bản bạn tải về thì không. Khoảng nghỉ lấy từ một phiên gõ tay: cứ 10 lần nghỉ thì 9 lần dài hơn {pause} ms.",
+    speedLabel:
+      "Vẽ đúng tỉ lệ: trong khoảng nghỉ {pause} ms giữa hai phím khi gõ nhanh, phím chậm nhất của Dấu mất {slowest} ms.",
+    slowest: "phím chậm nhất của Dấu",
+    pause: "khoảng nghỉ khi gõ nhanh",
     casesPlaceholder: "[số bài kiểm thử]",
-    casesText:
-      "bài kiểm thử quy tắc gõ Telex, VNI và Telex đơn giản, chạy lại sau mỗi thay đổi trong mã.",
-    rssText: "là bộ nhớ bộ gõ dùng khi máy đang bận, đo trong lượt gõ thử trước bản phát hành.",
-    rssNote: "Đo ngày {date} trên {machine}, bản {build}.",
+    more: "Ngoài ra, mỗi thay đổi trong mã phải qua **{cases}** bài kiểm thử quy tắc gõ, và bộ gõ dùng **{rss}\u00a0MB** bộ nhớ khi máy đang bận.",
     machine: "máy {chip}, macOS {macOS}",
   },
   faq: {
@@ -338,7 +366,8 @@ export const vi = {
         "Trong Safari, Mail và các ứng dụng khác của Apple, bộ gõ có sẵn cũng thay chữ tại chỗ. Ở Chrome, VS Code và nhiều ứng dụng khác, nó đưa từ đang gõ vào ứng dụng kèm nét gạch chân, tới khi bạn gõ dấu cách mới chốt. Ở Chrome và VS Code, Dấu vẫn thay chữ ngay tại chỗ, nên chữ chốt ngay khi bạn gõ, không có nét gạch chân. Dấu còn thêm được dấu cho chữ đã gõ xong, điều bộ gõ có sẵn chưa làm. Mục ",
       aLink: "Dấu đưa chữ vào ứng dụng như thế nào?",
       aAfter: " so ba cách này trên cùng một chữ.",
-      verified: "Đã gõ thử và gõ đúng trong {count} ứng dụng trên macOS {macOS}: {apps}.",
+      verified:
+        "Dấu đã gõ thử và gõ đúng trong {count} ứng dụng trên macOS {macOS}; tên từng ứng dụng nằm ở mục ",
     },
     switching: {
       q: "Tôi đang dùng bộ gõ khác, chuyển sang thế nào?",

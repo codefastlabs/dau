@@ -4,7 +4,7 @@ import { SectionHeading } from "#components/SectionHeading";
 import { appPages, imageAt } from "#data/app-images";
 import type { SectionProps } from "#sections/context";
 
-/** 4. The Dấu app: a gallery of three pages, one settings pane each. */
+/** The Dấu app: a gallery of three pages, one settings pane each. */
 export function App({ locale, messages }: SectionProps) {
   const t = messages.app;
   return (

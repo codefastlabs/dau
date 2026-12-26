@@ -1,6 +1,6 @@
 // Which sentence the hero types: a festival when the date in Vietnam is inside a seasonal
 // window, otherwise the part of the day on the reader's own clock (docs/internal/Website.md,
-// section 2). The head script (momentScript) repeats this choice before first paint; the test
+// "Hero"). The head script (momentScript) repeats this choice before first paint; the test
 // in tests/moment.test.ts runs it against momentAt.
 
 import seasonsFile from "#data/seasons.json" with { type: "json" };

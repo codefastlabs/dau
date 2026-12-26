@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import { MacAlert, MacButton, MacIcon, MacStage, u } from "#components/MacMock";
 import { Section, SectionHeading } from "#components/SectionHeading";
 import { typingExample } from "#data/examples";
-import { verifiedApps, verifiedMacOS } from "#data/site-data";
-import { format, joinList } from "#i18n/locale";
+import { compatibilityCounts, verifiedMacOS } from "#data/site-data";
+import { format } from "#i18n/locale";
 import type { SectionProps } from "#sections/context";
 import { emphasize } from "#sections/emphasize";
 
@@ -73,14 +73,9 @@ function PermissionDialog({ messages }: { messages: SectionProps["messages"]["fa
   );
 }
 
-/** 8. FAQ: nine questions, each a <details>. */
-export function Faq({ locale, messages }: SectionProps) {
+/** FAQ: nine questions, each a <details>. */
+export function Faq({ messages }: SectionProps) {
   const t = messages.faq;
-  const verified = format(t.builtIn.verified, {
-    count: verifiedApps(locale).length,
-    apps: joinList(verifiedApps(locale), locale),
-    macOS: verifiedMacOS,
-  });
   return (
     <Section id="faq" className="bg-mist">
       <SectionHeading eyebrow={t.eyebrow} title={t.title} />
@@ -107,7 +102,15 @@ export function Faq({ locale, messages }: SectionProps) {
             <a href="#why" className="font-bold text-ink underline">
               {t.builtIn.aLink}
             </a>
-            {t.builtIn.aAfter} {verified}
+            {t.builtIn.aAfter}{" "}
+            {format(t.builtIn.verified, {
+              count: compatibilityCounts.verified,
+              macOS: verifiedMacOS,
+            })}
+            <a href="#measured" className="font-bold text-ink underline">
+              {messages.measured.title}
+              {messages.measured.titleTail}
+            </a>
           </p>
         </Question>
         <Question question={t.switching.q}>
