@@ -378,7 +378,7 @@ Bố cục (kích thước cửa sổ, vị trí biểu tượng, nền) nằm t
 ## Còn phải thấy chạy thật
 
 Đã chạy thật:
-- Đường Developer ID trên CI, lần gần nhất ở `v0.1.0-beta.6` (build 12260, 21/12/2026): nhập `.p12` vào keychain tạm của runner, `build-release.sh --layout` ở chế độ ký cùng các điều kiện (`check-release-gate.sh`, `check-appcast.sh`, kiểm tag đã có bản phát hành), `layout-dmg.sh`, xuất bằng `-exportArchive`, notarize và staple app rồi DMG (`spctl` báo `Notarized Developer ID`), `generate_appcast` ký bằng khoá thật với ghi chú của bản, `checksums.json`, bản nháp kèm ghi chú song ngữ có phần giới hạn đã biết.
+- Đường Developer ID trên CI, lần gần nhất ở `v0.1.0-beta.7` (build 13970, 27/12/2026): nhập `.p12` vào keychain tạm của runner, `build-release.sh --layout` ở chế độ ký cùng các điều kiện (`check-release-gate.sh`, `check-appcast.sh`, kiểm tag đã có bản phát hành), `layout-dmg.sh`, xuất bằng `-exportArchive`, notarize và staple app rồi DMG (`spctl` báo `Notarized Developer ID`), `generate_appcast` ký bằng khoá thật với ghi chú của bản, `checksums.json`, bản nháp kèm ghi chú song ngữ có phần giới hạn đã biết.
 - Sparkle trong bản phát hành đọc appcast, ghi kênh Beta, cập nhật và mã Sparkle đã ký lại chạy được; bản chủ thay bộ gõ sau khi Sparkle mở lại Dấu (28/11/2026, hai bản thử `v0.0.1-beta.1` và `v0.0.1-beta.2`, máy M3 Max, macOS 27.2.1). Sparkle cập nhật `v0.1.0-beta.3` ký Personal Team lên `v0.1.0-beta.4` ký Developer ID (10/12/2026, máy M3 Max, macOS 27.2.1; mục "Chuyển sang Developer ID").
 - `check-site-appcast.sh` với trang thật trên `dau.codefastlabs.com`.
 - Đường DMG không ký trên CI, chạy ở `v0.1.0-beta.1` (build 7610).
