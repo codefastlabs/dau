@@ -275,7 +275,7 @@ Phần này theo D32. Ở chế độ thay tại chỗ, ⌫ luôn đi thẳng t�
 
 ### Chế độ gạch chân
 
-Chế độ này nằm ở `MarkedComposer.swift` (D13) và bật khi quy tắc của app có `underline`. Từ đang gõ hiện bằng `setMarkedText` (app tự vẽ gạch chân) và chốt bằng `insertText` khi kết thúc từ. Mọi lời gọi dùng `replacementRange` = NSNotFound, nên chế độ này không cần vị trí con trỏ và **không hỏi `selectedRange`**, trừ lúc nhận ra màn hình terminal (ý dưới). Vì vậy chế độ này đúng với app áp phím bất đồng bộ, nhưng không có D20, vì muốn biến từ đã chốt thành marked text thì cần vị trí tuyệt đối.
+Chế độ này nằm ở `MarkedComposer.swift` (D13) và bật khi quy tắc của app có `underline`. Từ đang gõ hiện bằng `setMarkedText`, trong một chuỗi mang thuộc tính gạch chân (`MarkedComposer.underlined`), và chốt bằng `insertText` khi kết thúc từ. Mọi lời gọi dùng `replacementRange` = NSNotFound, nên chế độ này không cần vị trí con trỏ và **không hỏi `selectedRange`**, trừ lúc nhận ra màn hình terminal (ý dưới). Vì vậy chế độ này đúng với app áp phím bất đồng bộ, nhưng không có D20, vì muốn biến từ đã chốt thành marked text thì cần vị trí tuyệt đối.
 
 Mỗi phím có tối đa một lời gọi (N3), trừ phím đầu tiên của ý về terminal, như sau:
 

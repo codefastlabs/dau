@@ -691,7 +691,8 @@ final class TimedClient: MarkedTextClient, InPlaceClient {
         let start = PerfLog.now()
         let signpost = PerfLog.signposter.beginInterval("setMarkedText")
         client.setMarkedText(
-            text, selectionRange: selectionRange, replacementRange: replacementRange)
+            MarkedComposer.underlined(text), selectionRange: selectionRange,
+            replacementRange: replacementRange)
         PerfLog.signposter.endInterval("setMarkedText", signpost)
         calls.record(.setMarkedText, startNs: start, endNs: PerfLog.now())
     }

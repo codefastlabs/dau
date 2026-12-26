@@ -1,6 +1,6 @@
+import AppKit
 import DauEngine
 import DauShared
-import Foundation
 
 /// The client calls underline mode makes. `IMKTextInput` in the input method, a recording fake in
 /// the unit tests.
@@ -228,6 +228,14 @@ public struct MarkedComposer {
             string,
             selectionRange: NSRange(location: string.utf16.count, length: 0),
             replacementRange: Self.notFound)
+    }
+
+    /// The marked text as the app gets it. A string that names no look is drawn in the app's own: a
+    /// background over the word in AppKit, CapCut and LibreOffice (D13). InputMethodKit's
+    /// `mark(forStyle:at:)` adds a near-black color to the underline, lost in a dark field.
+    public static func underlined(_ text: String) -> NSAttributedString {
+        NSAttributedString(
+            string: text, attributes: [.underlineStyle: NSUnderlineStyle.single.rawValue])
     }
 
     static func string(_ scalars: [Unicode.Scalar]) -> String {

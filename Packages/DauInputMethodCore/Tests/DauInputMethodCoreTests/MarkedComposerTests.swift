@@ -1,6 +1,6 @@
+import AppKit
 import DauEngine
 import DauShared
-import Foundation
 import Testing
 
 @testable import DauInputMethodCore
@@ -442,6 +442,17 @@ struct MarkedComposerTests {
         case .ignore, .move, .step:
             engine.reset()
         }
+    }
+
+    @Test("the marked text names an underline and nothing else, or the app paints its own look")
+    func namesUnderline() {
+        let shown = MarkedComposer.underlined("Áo")
+        var range = NSRange()
+        let attributes = shown.attributes(at: 0, effectiveRange: &range)
+        #expect(shown.string == "Áo")
+        #expect(range == NSRange(location: 0, length: 2))
+        #expect(attributes.count == 1)
+        #expect(attributes[.underlineStyle] as? Int == NSUnderlineStyle.single.rawValue)
     }
 
     @Test("underline is on for an app whose rule asks for it, never for an unknown app")
