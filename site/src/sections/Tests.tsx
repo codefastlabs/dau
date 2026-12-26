@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { ResultMark } from "#components/ResultMark";
 import { Section, SectionHeading } from "#components/SectionHeading";
 import {
@@ -15,6 +14,7 @@ import { compatibilityListUrl } from "#links";
 import type { SectionProps } from "#sections/context";
 import { emphasize } from "#sections/emphasize";
 import { formatDate, machineLabel } from "#sections/formatting";
+import { slowness, SpeedBar } from "#sections/SpeedBar";
 
 const card = "rounded-[28px] border border-ink/8 bg-card p-[clamp(20px,3.6vw,40px)]";
 const smallPrint = "m-0 text-sm leading-[1.55] text-pretty text-muted";
@@ -132,15 +132,7 @@ function Moments({
   );
 }
 
-function Key({ children }: { children: ReactNode }) {
-  return (
-    <span className="box-border inline-flex h-[38px] min-w-10 items-center justify-center rounded-[9px] border border-b-[3px] border-ink/20 bg-keycap px-3 text-[15px] font-bold text-charcoal">
-      {children}
-    </span>
-  );
-}
-
-/** Dấu's slowest key drawn to scale inside the pause between two keys of a person typing fast. */
+/** How fast Dấu is: the figures, and its slowest key beside the pause between two keys. */
 function Speed({
   load,
   locale,
@@ -170,34 +162,18 @@ function Speed({
           })}
         </p>
       </div>
-      <div
-        // Drawn in markup, not a picture file, so it takes the image role with a label.
-        // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
-        role="img"
-        aria-label={format(t.speedLabel, { pause, slowest })}
-        className="min-[900px]:col-start-2 min-[900px]:row-span-2 min-[900px]:row-start-1"
-      >
-        <div className="mb-2.5 flex justify-between">
-          <Key>j</Key>
-          <Key>Space</Key>
-        </div>
-        <div className="h-10 overflow-hidden rounded-lg bg-ink-mist">
-          <div
-            className="h-full rounded-r bg-ink"
-            style={{ width: `${((load.slowestMs / typingPace.p10Ms) * 100).toFixed(2)}%` }}
-          />
-        </div>
-        <div className="mt-2.5 flex justify-between gap-5 text-[15px] leading-[1.4] text-slate">
-          <span>
-            <span className="block text-[22px] font-extrabold text-ink">{slowest} ms</span>
-            {t.slowest}
-          </span>
-          <span className="text-right">
-            <span className="block text-[22px] font-extrabold text-ink">{pause} ms</span>
-            {t.pause}
-          </span>
-        </div>
-      </div>
+      <SpeedBar
+        slowestMs={load.slowestMs}
+        pauseMs={typingPace.p10Ms}
+        slowest={`${slowest} ms`}
+        pause={`${pause} ms`}
+        labels={{
+          drawing: format(t.speedLabel, { pause, slowest }),
+          slowest: t.slowest,
+          pause: t.pause,
+          replay: format(t.replay, { times: slowness }),
+        }}
+      />
       <p className={smallPrint}>
         {format(t.speedConditions, {
           date: formatDate(load.date, locale),

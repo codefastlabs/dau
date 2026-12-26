@@ -1,4 +1,6 @@
 import { DownloadButton } from "#components/DownloadButton";
+import { countMarks, MarkedText } from "#components/MarkedText";
+import { press } from "#components/press";
 import { ResultMark } from "#components/ResultMark";
 import { homebrewCask, measuredAppCount, offeredBuild } from "#data/site-data";
 import { format } from "#i18n/locale";
@@ -37,9 +39,9 @@ export function Hero(props: SectionProps) {
             {t.eyebrow}
             <span className="max-[640px]:hidden">{t.eyebrowSuffix}</span>
           </span>
-          <h1 className="m-0 mt-3 text-[clamp(36px,4.4vw,60px)] leading-[1.16] font-extrabold tracking-[-1.4px] text-balance text-charcoal min-[901px]:leading-[1.14] min-[901px]:tracking-[-1.8px]">
-            {t.title} <br className="max-[900px]:hidden" />
-            {t.titleSecond}
+          <h1 className="marks-land m-0 mt-3 text-[clamp(36px,4.4vw,60px)] leading-[1.16] font-extrabold tracking-[-1.4px] text-balance text-charcoal min-[901px]:leading-[1.14] min-[901px]:tracking-[-1.8px]">
+            <MarkedText text={t.title} /> <br className="max-[900px]:hidden" />
+            <MarkedText text={t.titleSecond} from={countMarks(t.title)} />
           </h1>
           <p className="m-0 mt-3.5 text-[clamp(17px,1.5vw,19px)] leading-normal text-pretty text-slate">
             {t.subtitle}
@@ -53,7 +55,7 @@ export function Hero(props: SectionProps) {
             </DownloadButton>
             <a
               href="#measured"
-              className={`${button} bg-ink/8 px-6 text-base font-semibold text-ink phone:hidden`}
+              className={`${button} ${press} bg-ink/8 px-6 text-base font-semibold text-ink phone:hidden`}
             >
               {format(t.apps, { count: measuredAppCount })}
             </a>

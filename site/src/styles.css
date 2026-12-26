@@ -128,6 +128,11 @@
     /* The sticky bar must not cover the heading an anchor link scrolls to. */
     scroll-padding-top: 72px;
   }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
   body {
     margin: 0;
   }
@@ -344,8 +349,9 @@ html[data-motion="paused"] {
   }
 }
 
-/* Headings and cards rise and fade in once as they enter the viewport (components/reveal.ts).
-   Only a script that has run marks the page ready, so without it everything stays visible. */
+/* Headings and cards rise and fade in once as they enter the viewport (components/reveal.ts), side
+   by side ones 80 ms apart. Only a script that has run marks the page ready, so without it
+   everything stays visible. */
 @media (prefers-reduced-motion: no-preference) {
   html[data-reveal-ready] [data-reveal]:not([data-revealed]) {
     opacity: 0;
@@ -353,8 +359,436 @@ html[data-motion="paused"] {
   }
   html[data-reveal-ready] [data-reveal][data-revealed] {
     transition:
-      opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
-      transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+      opacity 0.9s cubic-bezier(0.455, 0.03, 0.515, 0.955),
+      transform 0.7s cubic-bezier(0.455, 0.03, 0.515, 0.955);
+    transition-delay: calc(var(--order, 0) * 80ms);
+  }
+}
+
+/* Marks landing: a title shows its bare letters, then the marks of each fall onto it in Vermilion
+   and take the colour of the title (components/MarkedText.tsx). The letter itself is always in the
+   text and is what shows without motion; here two layers draw it, the bare letter and the marks,
+   which `--marks` cuts out of the whole letter. The heights are shares of Be Vietnam Pro's line
+   box, 1.265 em tall with the baseline 1 em down.
+   Only browsers that tie animations to the scroll get it: Safari before 26 stops balancing the lines
+   of a title that holds such layers. */
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    .marked {
+      position: relative;
+    }
+    .marked {
+      --letter-top: 35.7%;
+      --above: -40% -60%, 140% -60%, 140% var(--letter-top), -40% var(--letter-top);
+      --below: -40% 82.2%, 140% 82.2%, 140% 160%, -40% 160%;
+      --horn:
+        -40% -60%, 140% -60%, 140% 50.6%, var(--horn-left) 50.6%,
+        var(--horn-left) var(--letter-top), -40% var(--letter-top);
+      --horn-left: 80%;
+      --fall: -0.34em;
+    }
+    .marked[data-tall] {
+      --letter-top: 19.4%;
+    }
+    .marked:is([data-base="u"], [data-base="U"]) {
+      --horn-left: 92.5%;
+    }
+    .marked[data-marks="above"] {
+      --marks: var(--above);
+    }
+    .marked[data-marks="below"] {
+      --marks: var(--below);
+      --fall: 0.3em;
+    }
+    .marked[data-marks="around"] {
+      --marks: var(--above), var(--below);
+      --fall: 0em;
+    }
+    .marked[data-marks="horn"] {
+      --marks: var(--horn);
+    }
+    .marked[data-marks="horn-below"] {
+      --marks: var(--horn), var(--below);
+      --fall: 0em;
+    }
+    .marked[data-marks="bar"] {
+      --marks: -20% 24.5%, 130% 24.5%, 130% 32%, -20% 32%;
+    }
+    .marked[data-marks="bar"][data-tall] {
+      --marks: -20% 41%, 62% 41%, 62% 57%, -20% 57%;
+    }
+    .marks-land .marked {
+      --wait: calc(var(--start, 0.35s) + var(--order) * var(--apart, 30ms));
+      -webkit-text-fill-color: transparent;
+    }
+    /* A title further down lands faster, so it is whole by the time it is read. */
+    [data-reveal] .marks-land {
+      --start: 0.38s;
+      --apart: 16ms;
+    }
+    .marked::before,
+    .marked::after {
+      position: absolute;
+      top: 0;
+      left: 0;
+      line-height: normal;
+      white-space: pre;
+      pointer-events: none;
+      -webkit-text-fill-color: currentColor;
+    }
+    .marks-land .marked::before {
+      content: attr(data-base);
+      animation: bare-letter-out 1ms linear calc(var(--wait) + 0.9s) forwards;
+    }
+    /* The dot of an "i" gives way as the marks above it arrive. */
+    .marks-land .marked[data-base="i"]:not([data-marks="below"])::before {
+      animation:
+        dot-out 1ms linear calc(var(--wait) + 0.2s) forwards,
+        bare-letter-out 1ms linear calc(var(--wait) + 0.9s) forwards;
+    }
+    .marks-land .marked::after {
+      content: attr(data-letter);
+      clip-path: polygon(var(--marks));
+      transform-origin: 50% 57%;
+      animation:
+        marks-fall 0.56s cubic-bezier(0.3, 1.45, 0.55, 1) var(--wait) both,
+        marks-cool 0.5s ease-in calc(var(--wait) + 0.3s) both,
+        marks-whole 1ms linear calc(var(--wait) + 0.9s) forwards;
+    }
+    /* A title still to come starts from its bare letters, whatever ran before the script marked it. */
+    html[data-reveal-ready] [data-reveal]:not([data-revealed]) .marks-land .marked {
+      &::before {
+        animation: none;
+      }
+      &::after {
+        animation: none;
+        opacity: 0;
+      }
+    }
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .icon-marks-land path {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: icon-marks-fall 0.7s cubic-bezier(0.3, 1.5, 0.55, 1)
+      calc(0.5s + var(--order) * 0.16s) both;
+  }
+  html[data-reveal-ready] [data-reveal]:not([data-revealed]) .icon-marks-land path {
+    animation: none;
+    opacity: 0;
+  }
+}
+@keyframes marks-fall {
+  from {
+    opacity: 0;
+    transform: translateY(var(--fall)) scale(1.5);
+  }
+  30% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes marks-cool {
+  from {
+    -webkit-text-fill-color: var(--color-vermilion);
+  }
+  to {
+    -webkit-text-fill-color: currentColor;
+  }
+}
+/* The whole letter takes over once its marks are down, so no edge of the cut stays. */
+@keyframes marks-whole {
+  to {
+    clip-path: none;
+  }
+}
+@keyframes dot-out {
+  to {
+    clip-path: inset(36.5% -20% -20%);
+  }
+}
+@keyframes bare-letter-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes icon-marks-fall {
+  from {
+    opacity: 0;
+    transform: translate(calc(var(--order) * 10px), -26px) rotate(calc(var(--order) * 18deg));
+  }
+  35% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Drawings that run once when most of them is on screen, or as their block comes in
+   (components/reveal.ts sets `data-played` and `data-revealed`). Without the script, and under
+   reduced motion, each shows its finished state. */
+.speed-replay {
+  display: none;
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  html[data-reveal-ready] {
+    /* The signs of the tested apps fill in the order the apps are listed. */
+    [data-reveal]:not([data-revealed]) .sign-fills {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+    [data-revealed] .sign-fills {
+      transition:
+        transform 0.3s cubic-bezier(0.3, 1.6, 0.6, 1),
+        opacity 0.3s linear;
+      transition-delay: calc(var(--order) * 28ms + 0.26s);
+    }
+
+    /* The pause between two keys: "j" goes down, Dấu is done, and only then comes Space. */
+    .speed-replay {
+      display: inline-flex;
+    }
+    .speed-bar:not([data-played]) :is(.speed-slowest, .speed-pause) {
+      transform: scaleX(0);
+    }
+    .speed-bar:not([data-played]) :is(.speed-done, .speed-next) {
+      opacity: 0;
+    }
+    .speed-bar[data-played] {
+      .speed-first {
+        animation: key-down 0.32s ease-out;
+      }
+      .speed-slowest {
+        animation: fill-across var(--slowest) linear;
+      }
+      .speed-pause {
+        animation: fill-across var(--pause) linear;
+      }
+      .speed-done {
+        animation: come-in 0.3s linear var(--slowest) backwards;
+      }
+      .speed-second {
+        animation: key-down 0.32s ease-out var(--pause);
+      }
+      .speed-next {
+        animation: come-in 0.3s linear var(--pause) backwards;
+      }
+    }
+
+    /* The way to the Internet: the line stops at macOS and never goes on; the updates' line does. */
+    .line-stopped {
+      border-color: color-mix(in srgb, var(--color-ink-pale) 32%, transparent);
+    }
+    .line-stopped::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 50% -2px;
+      border-left: 2px dashed var(--color-ink-pale);
+    }
+    [data-play]:not([data-played]) {
+      .line-stopped::before {
+        clip-path: inset(0 0 100%);
+      }
+      .stop-sign,
+      .stop-label {
+        opacity: 0;
+      }
+      .line-passes {
+        transform: scaleY(0);
+      }
+    }
+    [data-played] {
+      .line-stopped::before {
+        animation: line-down 0.5s linear 0.25s backwards;
+      }
+      .stop-sign {
+        animation: sign-pops 0.4s cubic-bezier(0.3, 1.7, 0.5, 1) 0.75s backwards;
+      }
+      .stop-sign::after {
+        content: "";
+        position: absolute;
+        inset: -2px;
+        border: 2px solid var(--color-cream);
+        border-radius: 999px;
+        animation: ring-out 0.7s ease-out 0.85s both;
+      }
+      .stop-label {
+        animation: come-in 0.3s linear 0.95s backwards;
+      }
+      .line-passes {
+        animation: line-grows 0.5s cubic-bezier(0.4, 0, 0.2, 1) 0.25s backwards;
+      }
+    }
+  }
+
+  /* An answer opens downwards, where the browser can animate to its own height. */
+  html {
+    interpolate-size: allow-keywords;
+  }
+  .faq details::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      block-size 0.38s cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 0.3s linear,
+      content-visibility 0.38s allow-discrete;
+  }
+  .faq details[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+}
+@keyframes key-down {
+  0%,
+  60% {
+    transform: translateY(2px);
+    background: var(--color-action);
+    color: var(--color-on-action);
+  }
+}
+@keyframes fill-across {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes come-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes line-down {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+}
+@keyframes line-grows {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes sign-pops {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes ring-out {
+  from {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+    transform: scale(2);
+  }
+}
+
+/* The scroll presses the keys: the comparison of "Cách hoạt động" stays put for 1.3 screens while
+   the reader scrolls, and every part of it is an animation run by that scroll in place of a clock,
+   each in the stretch its inline `animation-range` names (models/WaysByScroll.tsx). It needs a
+   window tall enough to hold the scene. */
+.ways-by-scroll {
+  display: none;
+}
+@supports (animation-timeline: view()) {
+  @media screen and (prefers-reduced-motion: no-preference) and (min-height: 540px) {
+    .ways-by-scroll {
+      --bar: 68px;
+      display: flex;
+    }
+    .ways-in-cards {
+      display: none;
+    }
+    .ways-track {
+      height: calc(230svh - var(--bar));
+      view-timeline: --ways block;
+      view-timeline-inset: var(--bar) 0px;
+    }
+    .ways-stage {
+      position: sticky;
+      top: var(--bar);
+      height: calc(100svh - var(--bar));
+    }
+    .ways-text,
+    .ways-lit,
+    .ways-pressed {
+      opacity: 0;
+      animation: ways-shown linear;
+      animation-timeline: --ways;
+    }
+    .ways-text.first {
+      animation-fill-mode: backwards;
+    }
+    .ways-text.last,
+    .ways-pressed {
+      animation-fill-mode: forwards;
+    }
+    .ways-cap {
+      animation: ways-press linear;
+      animation-timeline: --ways;
+    }
+    .ways-cell {
+      animation: ways-arrive linear both;
+      animation-timeline: --ways;
+    }
+    .ways-grow {
+      animation: ways-grow linear both;
+      animation-timeline: --ways;
+    }
+    .ways-text .marked {
+      -webkit-text-fill-color: transparent;
+    }
+    .ways-text .marked::before {
+      content: attr(data-base);
+    }
+    .ways-text .marked::after {
+      content: attr(data-letter);
+      clip-path: polygon(var(--marks));
+      transform-origin: 50% 57%;
+      animation:
+        marks-fall linear both,
+        marks-cool linear both;
+      animation-timeline: --ways, --ways;
+      animation-range: var(--landing), var(--cooling);
+    }
+  }
+  @media (min-width: 641px) {
+    .ways-by-scroll {
+      --bar: 73px;
+    }
+  }
+}
+@keyframes ways-shown {
+  from,
+  to {
+    opacity: 1;
+  }
+}
+@keyframes ways-press {
+  0%,
+  80% {
+    transform: translateY(3px);
+  }
+}
+@keyframes ways-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+@keyframes ways-grow {
+  from {
+    clip-path: inset(0 100% 0 0 round 9px);
+  }
+  to {
+    clip-path: inset(0 0 0 0 round 9px);
   }
 }
 

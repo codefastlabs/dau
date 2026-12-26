@@ -34,7 +34,7 @@ export function keySteps(frames: readonly string[]): KeyStep[] {
 }
 
 /** Columns of a strip: one per key, wider where the key's answer needs room. */
-function columnsFor(steps: readonly KeyStep[], extraLast = false) {
+export function columnsFor(steps: readonly KeyStep[], extraLast = false) {
   const columns: string[] = steps.map((step) =>
     step.kind === "replaced" ? "minmax(0,2.2fr)" : "minmax(0,1fr)",
   );

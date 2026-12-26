@@ -210,14 +210,15 @@ function Connector({
 }) {
   return (
     <div
+      data-play
       role={arrowLabel ? "img" : undefined}
       aria-label={arrowLabel}
       className="relative flex h-20 items-center justify-center"
     >
       {blocked ? (
-        <div className="h-full w-0 border-l-2 border-dashed border-ink-pale" />
+        <div className="line-stopped relative h-full w-0 border-l-2 border-dashed border-ink-pale" />
       ) : (
-        <div className="flex h-full flex-col items-center">
+        <div className="line-passes flex h-full origin-top flex-col items-center">
           <div className="w-0.5 flex-1 rounded-full bg-ink-pale" />
           <div className="rotate-90">{arrowHead}</div>
         </div>
@@ -228,7 +229,7 @@ function Connector({
           // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
           role="img"
           aria-label={alt}
-          className="absolute flex h-7 w-7 items-center justify-center rounded-full border-2 border-cream bg-navy"
+          className="stop-sign absolute flex h-7 w-7 items-center justify-center rounded-full border-2 border-cream bg-navy"
         >
           <svg
             aria-hidden="true"
@@ -246,7 +247,7 @@ function Connector({
         </div>
       ) : null}
       <span
-        className={`absolute w-[min(240px,calc(50%-30px))] text-[13px] leading-4 font-semibold text-cream ${labelSide === "right" ? "left-[calc(50%+24px)]" : "left-[calc(50%+24px)] min-[900px]:right-[calc(50%+24px)] min-[900px]:left-auto min-[900px]:text-right"}`}
+        className={`${blocked ? "stop-label" : ""} absolute w-[min(240px,calc(50%-30px))] text-[13px] leading-4 font-semibold text-cream ${labelSide === "right" ? "left-[calc(50%+24px)]" : "left-[calc(50%+24px)] min-[900px]:right-[calc(50%+24px)] min-[900px]:left-auto min-[900px]:text-right"}`}
       >
         {label}
       </span>

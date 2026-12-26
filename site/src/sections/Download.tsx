@@ -4,6 +4,7 @@ import { AppIcon } from "#components/AppIcon";
 import { CopyButton } from "#components/CopyButton";
 import { DownloadButton } from "#components/DownloadButton";
 import { DownloadIcon, LinkIcon } from "#components/Icons";
+import { press } from "#components/press";
 import { SectionHeading } from "#components/SectionHeading";
 import { SendToMacButton } from "#components/SendToMacButton";
 import { checksum, downloadUrl, homebrewCask, offeredBuild } from "#data/site-data";
@@ -71,7 +72,7 @@ export function Download(props: SectionProps) {
           </div>
           <div className="flex min-w-0 flex-col gap-[18px]">
             <div className="flex items-center gap-4">
-              <AppIcon size={72} />
+              <AppIcon size={72} marksLand />
               <div className="flex flex-col gap-0.5">
                 <span className="text-3xl font-extrabold text-charcoal">
                   {beta === undefined
@@ -100,14 +101,14 @@ export function Download(props: SectionProps) {
               <a
                 href={downloadUrl}
                 onClick={() => track("download_click", { locale })}
-                className="hidden items-center gap-2.5 rounded-full bg-ink/8 px-6 py-[15px] text-base font-semibold text-ink no-underline other-computer:inline-flex"
+                className={`hidden items-center gap-2.5 rounded-full bg-ink/8 px-6 py-[15px] text-base font-semibold text-ink no-underline other-computer:inline-flex ${press}`}
               >
                 <DownloadIcon />
                 {t.dmg}
               </a>
               <a
                 href={releasesUrl}
-                className="inline-flex items-center rounded-full bg-ink/8 px-6 py-[15px] text-base font-semibold text-ink no-underline"
+                className={`inline-flex items-center rounded-full bg-ink/8 px-6 py-[15px] text-base font-semibold text-ink no-underline ${press}`}
               >
                 {t.history}
               </a>

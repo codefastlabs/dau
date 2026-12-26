@@ -1,0 +1,105 @@
+// Plays the reader in the built page, in headless Chrome, and checks what motion could hide: a title
+// must never lose a letter while its marks land, the scroll must press the right keys, and a reader
+// who asks for less motion must get the whole page standing still. Run `pnpm build` first.
+//
+//   node tools/check-motion.ts
+//
+// Chrome comes from CHROME_PATH, else the standard macOS install.
+
+import type { Page } from "puppeteer-core";
+import { checker, pause, withBuiltSite } from "#tools/built-site";
+
+const { expect, finish } = checker();
+
+/** The titles that lose a letter while they come in, sampled every frame as a reader scrolls past them all. */
+async function titlesWithGaps(page: Page): Promise<string[]> {
+  return page.evaluate(async () => {
+    const titles = [...document.querySelectorAll<HTMLElement>(".marks-land")];
+    const gaps = new Set<string>();
+    const perTitle = 150;
+    const landing = 1500;
+    const started = performance.now();
+    let reached = 0;
+    for (let now = 0; now < titles.length * perTitle + landing; now = performance.now() - started) {
+      if (now >= reached * perTitle) {
+        titles[reached]?.scrollIntoView({ behavior: "instant", block: "center" });
+        reached += 1;
+      }
+      for (const title of titles) {
+        for (const letter of title.querySelectorAll(".marked")) {
+          const bare = getComputedStyle(letter, "::before").opacity === "1";
+          const whole = getComputedStyle(letter, "::after").clipPath === "none";
+          if (!bare && !whole) gaps.add(title.textContent);
+        }
+      }
+      await new Promise(requestAnimationFrame);
+    }
+    return [...gaps];
+  });
+}
+
+/** What each row's field shows at `percent` of the pinned scroll, and the key that is down. */
+async function sceneAt(page: Page, percent: number) {
+  await page.evaluate((share) => {
+    const track = document.querySelector<HTMLElement>(".ways-track");
+    const stage = document.querySelector<HTMLElement>(".ways-stage");
+    if (!track || !stage) throw new Error("no pinned comparison");
+    const bar = parseFloat(getComputedStyle(stage).top);
+    const top = track.getBoundingClientRect().top + scrollY - bar;
+    const length = track.offsetHeight - stage.offsetHeight;
+    scrollTo({ top: top + (length * share) / 100, behavior: "instant" });
+  }, percent);
+  await pause(80);
+  return page.evaluate(() => {
+    const shown = (selector: string, from: ParentNode) =>
+      [...from.querySelectorAll<HTMLElement>(selector)].filter(
+        (element) => getComputedStyle(element).opacity === "1",
+      );
+    const stage = document.querySelector(".ways-stage") ?? document;
+    return {
+      key: shown(".ways-lit", stage).map((lit) => lit.textContent),
+      texts: shown(".ways-text", stage).map((text) => text.textContent),
+    };
+  });
+}
+
+await withBuiltSite(async (browser, origin) => {
+  const page = await browser.newPage();
+  await page.setViewport({ width: 1280, height: 800 });
+  for (const home of ["/", "/en"]) {
+    await page.goto(origin + home, { waitUntil: "networkidle0" });
+    const gaps = await titlesWithGaps(page);
+    expect(gaps.length === 0, `${home}: tiêu đề không mất chữ khi dấu rơi ${gaps.join(" · ")}`);
+  }
+
+  await page.goto(`${origin}/`, { waitUntil: "networkidle0" });
+  const scenes: [number, string[], string[]][] = [
+    [1, [], ["", "", ""]],
+    [10, ["V"], ["V", "V", "V"]],
+    [36, ["e"], ["Viê", "Vi⌫ giả", "Viê"]],
+    [48, ["e"], ["Viê", "Viêgõ lại", "Viê"]],
+    [76, ["j"], ["Việt", "Việtgõ lại", "Việt"]],
+    [100, [], ["Việt ", "Việt ", "Việt "]],
+  ];
+  for (const [percent, key, texts] of scenes) {
+    const scene = await sceneAt(page, percent);
+    expect(
+      JSON.stringify(scene) === JSON.stringify({ key, texts }),
+      `cuộn ${percent}%: phím [${scene.key.join()}], ba ô "${scene.texts.join('" "')}"`,
+    );
+  }
+
+  await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
+  await page.reload({ waitUntil: "networkidle0" });
+  const still = await page.evaluate(() => ({
+    running: document.getAnimations().length,
+    hidden: [...document.querySelectorAll<HTMLElement>("[data-reveal], [data-play] *, .marked")]
+      .filter((element) => !element.closest(".ways-by-scroll"))
+      .filter((element) => getComputedStyle(element).opacity === "0").length,
+    cards: getComputedStyle(document.querySelector(".ways-in-cards") ?? document.body).display,
+  }));
+  expect(still.running === 0, `giảm chuyển động: không hoạt ảnh nào chạy (${still.running})`);
+  expect(still.hidden === 0, `giảm chuyển động: không chỗ nào bị ẩn (${still.hidden})`);
+  expect(still.cards === "grid", "giảm chuyển động: phần so sánh hiện dạng ba thẻ");
+});
+finish("Chuyển động của trang");

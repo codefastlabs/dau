@@ -350,6 +350,7 @@ export const en = {
       "Drawn to scale: in the {pause} ms pause between two keys of fast typing, Dấu’s slowest key took {slowest} ms.",
     slowest: "Dấu’s slowest key",
     pause: "pause when typing fast",
+    replay: "Watch again, {times} times slower",
     casesPlaceholder: "[case count]",
     more: "On top of that, every change to Dấu has to pass **{cases}** checks of its typing. While the Mac is busy, the input method uses **{rss}\u00a0MB** of memory.",
     moreLink: "See the results app by app",

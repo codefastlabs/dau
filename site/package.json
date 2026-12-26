@@ -22,6 +22,7 @@
     "test": "vitest run",
     "lighthouse": "rm -rf lighthouse-reports && lhci autorun",
     "check-download": "node tools/check-download.ts",
+    "check-motion": "node tools/check-motion.ts",
     "screenshots": "node tools/screenshots.ts",
     "export-app-images": "node tools/export-app-images.ts"
   },

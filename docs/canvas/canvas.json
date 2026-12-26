@@ -610,14 +610,14 @@
       "x": 0,
       "y": 2576,
       "w": 1280,
-      "h": 1097,
+      "h": 1388,
       "page": "website",
       "title": "Cách hoạt động",
       "expand": "fill"
     },
     "WebsiteMeasured.dc.html": {
       "x": 0,
-      "y": 3753,
+      "y": 4044,
       "w": 1280,
       "h": 1213,
       "page": "website",
@@ -626,7 +626,7 @@
     },
     "WebsiteTests.dc.html": {
       "x": 0,
-      "y": 5046,
+      "y": 5337,
       "w": 1280,
       "h": 1523,
       "page": "website",
@@ -635,7 +635,7 @@
     },
     "WebsitePrivacy.dc.html": {
       "x": 0,
-      "y": 6649,
+      "y": 6940,
       "w": 1280,
       "h": 1314,
       "page": "website",
@@ -644,7 +644,7 @@
     },
     "WebsiteDownload.dc.html": {
       "x": 0,
-      "y": 8043,
+      "y": 8334,
       "w": 1280,
       "h": 952,
       "page": "website",
@@ -653,7 +653,7 @@
     },
     "WebsiteDownloadTablet.dc.html": {
       "x": 1360,
-      "y": 8043,
+      "y": 8334,
       "w": 820,
       "h": 905,
       "page": "website",
@@ -662,7 +662,7 @@
     },
     "WebsiteDownloadOther.dc.html": {
       "x": 2260,
-      "y": 8043,
+      "y": 8334,
       "w": 1280,
       "h": 1020,
       "page": "website",
@@ -671,7 +671,7 @@
     },
     "WebsiteDownloadCopied.dc.html": {
       "x": 3620,
-      "y": 8043,
+      "y": 8334,
       "w": 1280,
       "h": 952,
       "page": "website",
@@ -680,7 +680,7 @@
     },
     "WebsiteDownloadCopyManual.dc.html": {
       "x": 4980,
-      "y": 8043,
+      "y": 8334,
       "w": 1280,
       "h": 952,
       "page": "website",
@@ -689,7 +689,7 @@
     },
     "WebsiteDownloadChecksumCopied.dc.html": {
       "x": 6340,
-      "y": 8043,
+      "y": 8334,
       "w": 1280,
       "h": 952,
       "page": "website",
@@ -698,7 +698,7 @@
     },
     "WebsiteStart.dc.html": {
       "x": 0,
-      "y": 9143,
+      "y": 9434,
       "w": 1280,
       "h": 1306,
       "page": "website",
@@ -707,7 +707,7 @@
     },
     "WebsiteTypingTable.dc.html": {
       "x": 0,
-      "y": 10529,
+      "y": 10820,
       "w": 1280,
       "h": 1922,
       "page": "website",
@@ -716,7 +716,7 @@
     },
     "WebsiteTypingTableVni.dc.html": {
       "x": 1360,
-      "y": 10529,
+      "y": 10820,
       "w": 1280,
       "h": 1922,
       "page": "website",
@@ -725,7 +725,7 @@
     },
     "WebsiteApp.dc.html": {
       "x": 0,
-      "y": 12531,
+      "y": 12822,
       "w": 1280,
       "h": 1378,
       "page": "website",
@@ -734,7 +734,7 @@
     },
     "WebsiteFaq.dc.html": {
       "x": 0,
-      "y": 13989,
+      "y": 14280,
       "w": 1280,
       "h": 1177,
       "page": "website",
@@ -743,7 +743,7 @@
     },
     "WebsiteFaqStates.dc.html": {
       "x": 1360,
-      "y": 13989,
+      "y": 14280,
       "w": 1280,
       "h": 1481,
       "page": "website",
@@ -752,7 +752,7 @@
     },
     "WebsiteContribute.dc.html": {
       "x": 0,
-      "y": 15550,
+      "y": 15841,
       "w": 1280,
       "h": 2539,
       "page": "website",
@@ -761,7 +761,7 @@
     },
     "ContributeChristmas.dc.html": {
       "x": 1360,
-      "y": 15550,
+      "y": 15841,
       "w": 1280,
       "h": 1205,
       "page": "website",
@@ -770,7 +770,7 @@
     },
     "ContributeNewYear.dc.html": {
       "x": 2720,
-      "y": 15550,
+      "y": 15841,
       "w": 1280,
       "h": 1205,
       "page": "website",
@@ -779,7 +779,7 @@
     },
     "ContributeTet.dc.html": {
       "x": 4080,
-      "y": 15550,
+      "y": 15841,
       "w": 1280,
       "h": 1219,
       "page": "website",
@@ -788,7 +788,7 @@
     },
     "WebsiteFooter.dc.html": {
       "x": 0,
-      "y": 18169,
+      "y": 18460,
       "w": 1280,
       "h": 158,
       "page": "website",
@@ -844,14 +844,14 @@
       "x": 18480,
       "y": 3890,
       "w": 390,
-      "h": 2152,
+      "h": 1633,
       "page": "website",
       "title": "Cách hoạt động · điện thoại",
       "expand": "fill"
     },
     "WebsiteMeasuredMobile.dc.html": {
       "x": 18480,
-      "y": 6122,
+      "y": 5603,
       "w": 390,
       "h": 2136,
       "page": "website",
@@ -860,16 +860,16 @@
     },
     "WebsiteTestsMobile.dc.html": {
       "x": 18480,
-      "y": 8338,
+      "y": 7819,
       "w": 390,
-      "h": 2365,
+      "h": 2413,
       "page": "website",
       "title": "Gõ thử · điện thoại",
       "expand": "fill"
     },
     "WebsitePrivacyMobile.dc.html": {
       "x": 18480,
-      "y": 10783,
+      "y": 10312,
       "w": 390,
       "h": 2189,
       "page": "website",
@@ -878,7 +878,7 @@
     },
     "WebsiteDownloadMobile.dc.html": {
       "x": 18480,
-      "y": 13052,
+      "y": 12581,
       "w": 390,
       "h": 1376,
       "page": "website",
@@ -887,7 +887,7 @@
     },
     "WebsiteStartMobile.dc.html": {
       "x": 18480,
-      "y": 14508,
+      "y": 14037,
       "w": 390,
       "h": 1144,
       "page": "website",
@@ -896,7 +896,7 @@
     },
     "WebsiteTypingTableMobile.dc.html": {
       "x": 18480,
-      "y": 15732,
+      "y": 15261,
       "w": 390,
       "h": 2663,
       "page": "website",
@@ -905,7 +905,7 @@
     },
     "WebsiteAppMobile.dc.html": {
       "x": 18480,
-      "y": 18475,
+      "y": 18004,
       "w": 390,
       "h": 1040,
       "page": "website",
@@ -914,7 +914,7 @@
     },
     "WebsiteFaqMobile.dc.html": {
       "x": 18480,
-      "y": 19595,
+      "y": 19124,
       "w": 390,
       "h": 1228,
       "page": "website",
@@ -923,7 +923,7 @@
     },
     "WebsiteFaqStatesMobile.dc.html": {
       "x": 18950,
-      "y": 19595,
+      "y": 19124,
       "w": 390,
       "h": 1753,
       "page": "website",
@@ -932,7 +932,7 @@
     },
     "WebsiteContributeMobile.dc.html": {
       "x": 18480,
-      "y": 21428,
+      "y": 20957,
       "w": 390,
       "h": 4287,
       "page": "website",
@@ -941,7 +941,7 @@
     },
     "ContributeTetMobile.dc.html": {
       "x": 18950,
-      "y": 21428,
+      "y": 20957,
       "w": 390,
       "h": 2396,
       "page": "website",
@@ -950,7 +950,7 @@
     },
     "WebsiteFooterMobile.dc.html": {
       "x": 18480,
-      "y": 25795,
+      "y": 25324,
       "w": 390,
       "h": 248,
       "page": "website",
@@ -982,6 +982,24 @@
       "h": 720,
       "page": "website",
       "title": "Đường đi của một phím (N3, N2)"
+    },
+    "WebsiteWhyScrolling.dc.html": {
+      "x": 1360,
+      "y": 2576,
+      "w": 1280,
+      "h": 1388,
+      "page": "website",
+      "title": "Đang cuộn tới phím e thứ hai · Cách hoạt động",
+      "expand": "fill"
+    },
+    "WebsiteWhyCards.dc.html": {
+      "x": 2720,
+      "y": 2576,
+      "w": 1280,
+      "h": 1097,
+      "page": "website",
+      "title": "Trình duyệt đời cũ, giảm chuyển động · Cách hoạt động",
+      "expand": "fill"
     }
   },
   "createdOnFiles": {
@@ -1176,6 +1194,8 @@
     "WebsiteHeroNoScript.dc.html",
     "WebsiteDay.dc.html",
     "WebsiteWhy.dc.html",
+    "WebsiteWhyScrolling.dc.html",
+    "WebsiteWhyCards.dc.html",
     "WebsiteMeasured.dc.html",
     "WebsiteTests.dc.html",
     "WebsitePrivacy.dc.html",

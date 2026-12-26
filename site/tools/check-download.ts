@@ -6,44 +6,10 @@
 //
 // Chrome comes from CHROME_PATH, else the standard macOS install.
 
-import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
-import { join } from "node:path";
-import puppeteer, { type Browser, type Page } from "puppeteer-core";
-import { siteDir } from "#tools/text-sources";
+import type { Browser, Page } from "puppeteer-core";
+import { checker, pause, until, withBuiltSite } from "#tools/built-site";
 
-const chromePath =
-  process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-if (!existsSync(join(siteDir, "dist/client/index.html")) || !existsSync(chromePath)) {
-  console.error("Cần site/dist (chạy `pnpm build`) và Chrome (đặt CHROME_PATH nếu ở chỗ khác).");
-  process.exit(1);
-}
-
-const port = 4700 + (process.pid % 200);
-const origin = `http://127.0.0.1:${port}`;
-const server = spawn("node", ["tools/serve-dist.ts", String(port)], {
-  cwd: siteDir,
-  stdio: "ignore",
-});
-const stopServer = () => server.kill();
-process.on("exit", stopServer);
-for (const signal of ["SIGINT", "SIGTERM"] as const) process.on(signal, () => process.exit(130));
-
-const failures: string[] = [];
-const expect = (ok: boolean, what: string) => {
-  console.log(`  ${ok ? "đạt " : "SAI "} ${what}`);
-  if (!ok) failures.push(what);
-};
-
-const pause = (ms: number) => new Promise((done) => setTimeout(done, ms));
-
-async function until(check: () => Promise<boolean> | boolean): Promise<boolean> {
-  for (let attempt = 0; attempt < 60; attempt++) {
-    if (await check()) return true;
-    await pause(50);
-  }
-  return false;
-}
+const { expect, finish } = checker();
 
 /** A page that answers the DMG itself and counts how often it was asked for. */
 async function open(browser: Browser, setUp?: (page: Page) => Promise<void>) {
@@ -85,7 +51,7 @@ const asMac = (page: Page) =>
 
 const at = (page: Page) => page.evaluate(() => location.pathname + location.hash);
 
-async function onMac(browser: Browser, home: string, downloading: string) {
+async function onMac(browser: Browser, origin: string, home: string, downloading: string) {
   const { page, asked, close } = await open(browser, asMac);
   await page.goto(origin + home, { waitUntil: "networkidle0" });
   await page.click('#top a[href$="/downloading#start"]');
@@ -106,7 +72,7 @@ async function onMac(browser: Browser, home: string, downloading: string) {
   await close();
 }
 
-async function fromSharedLink(browser: Browser) {
+async function fromSharedLink(browser: Browser, origin: string) {
   const { page, asked, close } = await open(browser, asMac);
   await page.goto(`${origin}/downloading`, { waitUntil: "networkidle0" });
   expect(
@@ -117,7 +83,7 @@ async function fromSharedLink(browser: Browser) {
   await close();
 }
 
-async function onPhone(browser: Browser, refused: boolean) {
+async function onPhone(browser: Browser, origin: string, refused: boolean) {
   const { page, asked, close } = await open(browser, async (phone) => {
     await phone.emulate({
       viewport: { width: 390, height: 844, hasTouch: true, isMobile: true },
@@ -165,29 +131,11 @@ async function onPhone(browser: Browser, refused: boolean) {
   await close();
 }
 
-try {
-  await until(() =>
-    fetch(origin).then(
-      () => true,
-      () => false,
-    ),
-  );
-  const browser = await puppeteer.launch({ executablePath: chromePath, headless: true });
-  try {
-    await onMac(browser, "/", "/downloading");
-    await onMac(browser, "/en", "/en/downloading");
-    await fromSharedLink(browser);
-    await onPhone(browser, false);
-    await onPhone(browser, true);
-  } finally {
-    await browser.close();
-  }
-} finally {
-  // The child keeps this process alive until it is gone.
-  stopServer();
-}
-if (failures.length > 0) {
-  console.error(`Đường tải về hỏng ở ${failures.length} chỗ.`);
-  process.exit(1);
-}
-console.log("Đường tải về đúng trên máy Mac và điện thoại.");
+await withBuiltSite(async (browser, origin) => {
+  await onMac(browser, origin, "/", "/downloading");
+  await onMac(browser, origin, "/en", "/en/downloading");
+  await fromSharedLink(browser, origin);
+  await onPhone(browser, origin, false);
+  await onPhone(browser, origin, true);
+});
+finish("Đường tải về trên máy Mac và điện thoại");

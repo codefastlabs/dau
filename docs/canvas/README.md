@@ -82,6 +82,8 @@
 - [Không có JS · Hero](WebsiteHeroNoScript.png) · [nguồn](src/WebsiteHeroNoScript.dc.html)
 - [Tính năng](WebsiteDay.png) · [nguồn](src/WebsiteDay.dc.html)
 - [Cách hoạt động](WebsiteWhy.png) · [nguồn](src/WebsiteWhy.dc.html)
+- [Đang cuộn tới phím e thứ hai · Cách hoạt động](WebsiteWhyScrolling.png) · [nguồn](src/WebsiteWhyScrolling.dc.html)
+- [Trình duyệt đời cũ, giảm chuyển động · Cách hoạt động](WebsiteWhyCards.png) · [nguồn](src/WebsiteWhyCards.dc.html)
 - [Ứng dụng đã gõ thử](WebsiteMeasured.png) · [nguồn](src/WebsiteMeasured.dc.html)
 - [Gõ thử](WebsiteTests.png) · [nguồn](src/WebsiteTests.dc.html)
 - [Quyền riêng tư](WebsitePrivacy.png) · [nguồn](src/WebsitePrivacy.dc.html)

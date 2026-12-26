@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { ResultMark } from "#components/ResultMark";
 import { Section, SectionHeading } from "#components/SectionHeading";
 import {
@@ -109,12 +109,13 @@ export function Measured({ locale, messages }: SectionProps) {
               {t.categories[category]}
             </div>
             <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(132px,1fr))] gap-x-2 gap-y-3 p-0">
-              {apps.map(({ name, result }) => (
+              {apps.map(({ name, result }, index) => (
                 <li
                   key={name}
+                  style={{ "--order": index } as CSSProperties}
                   className="flex min-w-0 items-start gap-2 text-[15px] leading-[1.35] font-medium text-charcoal min-[560px]:gap-[9px] min-[560px]:text-base min-[560px]:leading-[1.35]"
                 >
-                  <ResultMark result={result} className="mt-px" />
+                  <ResultMark result={result} className="sign-fills mt-px" />
                   <span className="min-w-0">
                     {name}
                     <span className={noteStyle[result]}>

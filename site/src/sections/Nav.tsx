@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { AppIcon } from "#components/AppIcon";
 import { LanguageLink } from "#components/LanguageLink";
+import { press } from "#components/press";
 import { releaseRuns } from "#data/site-data";
 import { localizedPath } from "#i18n/locale";
 import { repositoryUrl } from "#links";
@@ -206,7 +207,7 @@ export function Nav({ locale, messages, path = "/" }: SectionProps & { path?: st
           href={home || "#top"}
           className="flex items-center gap-2.5 text-xl font-extrabold text-charcoal no-underline"
         >
-          <AppIcon size={32} />
+          <AppIcon size={32} marksLand />
           Dấu
         </a>
         <span className="flex-1 min-[641px]:hidden" />
@@ -257,7 +258,7 @@ export function Nav({ locale, messages, path = "/" }: SectionProps & { path?: st
         {/* Not on a Mac, the hero and the download section have a button of their own instead (Website.md, "Thanh điều hướng"). */}
         <a
           href={`${home}#download`}
-          className="box-border rounded-full border-0 bg-action px-3.5 py-[9px] text-[15px] font-bold text-on-action no-underline min-[641px]:px-[18px] non-mac:hidden"
+          className={`box-border rounded-full border-0 bg-action px-3.5 py-[9px] text-[15px] font-bold text-on-action no-underline min-[641px]:px-[18px] non-mac:hidden ${press}`}
         >
           {t.download}
         </a>

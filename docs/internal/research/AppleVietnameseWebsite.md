@@ -51,7 +51,20 @@ Số đo lấy bằng `getComputedStyle` trong trình duyệt của app Claude, 
 - **Hiện dần khi cuộn tới:** nhãn, tiêu đề, đoạn dẫn và thẻ ở dưới màn hình có `opacity: 0` và dịch xuống 30 px, rồi trồi lên khi vào màn hình (đo). Trang không dùng `animation-timeline` mà chạy hiệu ứng bằng JS. Phép đo không thấy quy tắc CSS nào dùng thuộc tính này.
 - **Băng trình chiếu tự chạy:** mục "có gì mới" dành một thẻ lớn cho mỗi điểm nổi bật. Băng tự chuyển thẻ, có dãy chấm cho biết đang ở thẻ nào và có một nút tạm dừng. Trang Các ứng dụng cũng có nút tạm dừng cho băng ở đầu trang (đo).
 - Trang macOS 27 có 20 khối `@keyframes`, khoảng 100 quy tắc `transition` và một video (đo).
-- Apple xử lý giảm chuyển động (`prefers-reduced-motion`) thế nào thì chưa đo. Các bảng CSS đọc được không có quy tắc nào cho giảm chuyển động, nên phần đó có thể nằm trong JS (suy luận).
+
+### 2.5. Chuyển động theo tay cuộn
+
+Đo ngày 26/12/2026 bằng Chrome 159 headless, cửa sổ 1440 × 900 px, trên 11 trang của apple.com. Một "màn hình" là chiều cao cửa sổ.
+
+| Trang và hiệu ứng | Số đo |
+|---|---|
+| macOS 27, iPhone 18 Pro: khối hiện dần | Trồi lên 30 px trong khoảng 0,7 giây, hiện dần trong khoảng 0,9 giây, đường cong `cubic-bezier(.455,.03,.515,.955)`. Các khối cách nhau 150 ms. Bắt đầu khi mép trên của khối tới khoảng 88% chiều cao cửa sổ. Chạy một lần. |
+| AirPods Pro 3, iPhone 18 Pro, Vision Pro: cảnh ghim | Cảnh đứng yên trong 1,5, 1,2 và 0,67 màn hình. Hình trong cảnh đi theo tay cuộn, không trễ. |
+| AirPods Pro 3: câu chú thích trong cảnh | Hiện trong 0,15 màn hình, giữ 0,3, mờ trong 0,15. |
+| Điện thoại (390 × 844 px) | AirPods Pro và iPhone 18 Pro giữ nguyên chiều dài cảnh ghim. Khối hiện dần giữ nguyên khoảng cách và thời lượng. |
+| Giảm chuyển động | AirPods Pro và iPhone 18 Pro bỏ cảnh ghim. Ở trang macOS, mọi khối ở trạng thái cuối ngay từ đầu. |
+
+Không trang nào trong số đó dùng `animation-timeline`; Apple chạy các cảnh này bằng JS. Trang Dấu dùng cùng khoảng cách, thời lượng và một cảnh ghim dài 1,3 màn hình, nhưng bằng CSS, vì hình của Dấu là chữ và phím chứ không phải video ([`WebsiteStack.md`](WebsiteStack.md) mục 6). Các khối của Dấu cách nhau 80 ms thay vì 150 ms, để thẻ thứ tư trong hàng không phải chờ gần nửa giây.
 
 ## 3. Bốn cách làm trang Dấu lấy từ Apple
 
@@ -68,7 +81,7 @@ Mục này ghi vì sao trang Dấu lấy từng cách làm và các ràng buộc
 
 - **Lợi:** trang có nhịp. Mắt người đọc đi theo từng mục khi cuộn.
 - **Ràng buộc của Dấu:** trang là HTML tĩnh đạt 100 điểm Lighthouse (`WebsiteStack.md`). Hiệu ứng không được làm ẩn nội dung khi JS chưa chạy, không áp cho hero (phần tử lớn nhất trên màn hình đầu), tắt khi bật giảm chuyển động và chỉ dùng `transform` với `opacity` để không xô bố cục.
-- **Cách làm:** trang dùng `IntersectionObserver` với lớp CSS chỉ gắn khi JS đã chạy (`site/src/components/reveal.ts`). Cách dùng CSS `animation-timeline: view()` không cần JS. Ở trình duyệt không hỗ trợ cách này, nội dung hiện ngay. Trình duyệt nào hỗ trợ thì chưa kiểm.
+- **Cách làm:** trang dùng `IntersectionObserver` với lớp CSS chỉ gắn khi JS đã chạy (`site/src/components/reveal.ts`). Cách dùng CSS `animation-timeline: view()` không cần JS, nhưng khối sẽ lùi lại khi người đọc cuộn ngược, nên trang chỉ dùng nó cho cảnh ghim của mục Cách hoạt động.
 - **Rủi ro:** trang Dấu đã có nhiều hoạt ảnh gõ phím, nên thêm chuyển động khi cuộn có thể làm trang rối (suy luận).
 
 ### 3.3. Tiêu đề hai tông

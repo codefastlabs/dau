@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { track } from "#analytics/tracking";
 import { CopyButton } from "#components/CopyButton";
 import { DownloadIcon, LinkIcon } from "#components/Icons";
+import { press } from "#components/press";
 import { SendToMacButton } from "#components/SendToMacButton";
 import { downloadHref } from "#data/site-data";
 import type { SectionProps } from "#sections/context";
@@ -29,7 +30,7 @@ export function DownloadButton({
     <>
       <a
         href={downloadHref(locale)}
-        className={`${className} non-mac:hidden`}
+        className={`${className} ${press} non-mac:hidden`}
         onClick={() => track("download_click", { locale })}
       >
         <DownloadIcon />

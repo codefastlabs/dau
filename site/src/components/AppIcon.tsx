@@ -1,10 +1,27 @@
+import type { CSSProperties } from "react";
+
 /**
  * The Dấu icon (docs/internal/Brand.md): "ấ" in Paper on Ink, the acute in Vermilion. `outlined`
- * adds a faint outline that keeps the icon's edge visible on a dark surface.
+ * adds a faint outline that keeps the icon's edge visible on a dark surface; `marksLand` lets the
+ * two marks land on the "a" as in the titles (styles.css, "Marks landing").
  */
-export function AppIcon({ size, outlined = false }: { size: number; outlined?: boolean }) {
+export function AppIcon({
+  size,
+  outlined = false,
+  marksLand = false,
+}: {
+  size: number;
+  outlined?: boolean;
+  marksLand?: boolean;
+}) {
   return (
-    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" className="flex-none">
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 100 100"
+      aria-hidden="true"
+      className={`flex-none ${marksLand ? "icon-marks-land" : ""}`}
+    >
       <rect x="0" y="0" width="100" height="100" rx="22.4" className="fill-navy" />
       {outlined && (
         <rect
@@ -35,6 +52,7 @@ export function AppIcon({ size, outlined = false }: { size: number; outlined?: b
         strokeLinecap="round"
         strokeLinejoin="round"
         className="stroke-cream"
+        style={{ "--order": 0 } as CSSProperties}
       />
       <path
         d="M63 24 L73 13"
@@ -42,6 +60,7 @@ export function AppIcon({ size, outlined = false }: { size: number; outlined?: b
         strokeWidth="7.5"
         strokeLinecap="round"
         className="stroke-vermilion"
+        style={{ "--order": 1 } as CSSProperties}
       />
     </svg>
   );

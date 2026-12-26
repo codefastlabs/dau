@@ -350,6 +350,7 @@ export const vi = {
       "Vẽ đúng tỉ lệ: trong khoảng nghỉ {pause} ms giữa hai phím khi gõ nhanh, phím chậm nhất của Dấu mất {slowest} ms.",
     slowest: "phím chậm nhất của Dấu",
     pause: "khoảng nghỉ khi gõ nhanh",
+    replay: "Xem lại, chậm {times} lần",
     casesPlaceholder: "[số bài kiểm tra]",
     more: "Ngoài ra, mỗi lần sửa Dấu phải qua **{cases}** bài kiểm tra cách gõ. Khi máy đang bận, bộ gõ dùng **{rss}\u00a0MB** bộ nhớ.",
     moreLink: "Xem kết quả từng ứng dụng",
