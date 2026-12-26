@@ -118,7 +118,8 @@ Cột công nghệ đọc từ bundle (`Contents/Frameworks`, `otool -L`), khôn
 | Apple | Spotlight | `com.apple.Spotlight` | giao diện hệ thống | chưa đo; ô tìm có gợi ý tự hoàn thành |
 | Apple | Finder (đổi tên tệp) | `com.apple.finder` | AppKit | chưa đo |
 | Khác | Figma | `com.figma.Desktop` | Electron, nội dung vẽ bằng canvas | đã đo, mục 5.15 (lúc đo: 126.13.7) |
-| Khác | CapCut | `com.lemon.lvoverseas` | Qt 6 kèm Chromium nhúng (suy luận từ [danh sách thư viện của bản 10.0.0](https://desktopinsights.com/apps/capcut)) | chưa đo; một người dùng báo thay tại chỗ sai (mục 6.8) |
+| Khác | CapCut | `com.lemon.lvoverseas` | Qt 6.2.2 kèm Chromium nhúng (đọc từ gói 10.0.0) | thay tại chỗ sai, gạch chân đúng: 26/12/2026, máy M3 Max, CapCut 10.0.0 (mục 6.8) |
+| Khác | LibreOffice | `org.libreoffice.script` | bộ giao diện riêng (vcl) | thay tại chỗ sai, gạch chân đúng: 26/12/2026, máy M3 Max, LibreOffice 26.8.4 (mục 6.8) |
 | Khác | Raycast | `com.raycast.macos` | AppKit (suy luận) | chưa đo; ô tìm có gợi ý |
 | Khác | Alfred | `com.runningwithcrayons.Alfred` | AppKit (suy luận) | chưa đo; ô tìm có gợi ý |
 
@@ -705,7 +706,7 @@ Lỗi này còn làm chữ đã xoá hiện lại. Sau một ⌫ mà Dấu khôn
 - Terminal Reworked của WebStorm 2026.3 cùng loại. Thay tại chỗ ở đó sai, còn gạch chân đúng (mục 5.9). Terminal này không gắn nhãn (D43).
 - Terminal dựng bằng xterm.js cho thay tại chỗ sai và gạch chân đúng, kể cả ở trình soạn thảo cùng cửa sổ khi chuyển ô. Số đo nằm ở mục 2 của `TerminalAndUnderline.md`. Terminal tích hợp của VS Code và của Grok Build thuộc loại này (Grok Build: mục 5.4). App Claude dùng cùng cơ chế nhưng chưa đo. Các app này không gắn nhãn (D43).
 - Ô lệnh của Warp 0.2026.12.16 cũng báo `selectedRange` là `{0,0}`. Ở đó Dấu không thay mà để phím đi nguyên, còn gạch chân đúng. Warp mang nhãn "Đề xuất" và cũng nuốt Return ngay sau từ gạch chân (mục 5.14).
-- Ô chữ của CapCut 10.0.7-beta1 có lẽ cùng loại với Ghostty (nghi ngờ, chưa đo). Một người dùng macOS 27.3, Dấu build 12260, gõ "Aos daif" ra "AoÁo daif"; xoá hết rồi gõ lại "Aos" vẫn ra "AoÁo" ([video ở issue 26](https://github.com/codefastlabs/dau/issues/26)). Trên ô giả, Dấu chỉ ra đúng chuỗi đó khi ô vừa bỏ qua vùng thay vừa luôn báo con trỏ ở `{0,0}`, ở mọi nhịp từ 80 tới 1000 ms. Ô bỏ qua vùng thay mà báo vị trí thật thì ra "AoÁo daiài". Gạch chân ở CapCut chưa đo nên app chưa có nhãn (D13).
+- Ô chữ của CapCut 10.0.0 và LibreOffice 26.8.4 bỏ vùng thay và luôn báo con trỏ ở `{0,0}` (26/12/2026, máy M3 Max, macOS 27.3): "Aos daif" ra "AoÁo daif", đúng như một người dùng CapCut 10.0.7-beta1 báo ([issue 26](https://github.com/codefastlabs/dau/issues/26)). Khi chữ đang hiện trên khung xem trước, CapCut báo cả đoạn từ 0 tới con trỏ là vùng chọn, và Dấu để phím đi nguyên. Gạch chân gõ đúng ở cả hai app ([`InPlaceSupport.md`](research/InPlaceSupport.md) mục 1). Hai app chưa có nhãn (D13).
 - Ghostty nuốt Return ngay sau khi chốt chữ gạch chân, với Dấu và với Telex của Apple. Đây là lỗi của Ghostty. Tình trạng bản sửa của Ghostty nằm ở [`GhosttyInput.md`](research/GhosttyInput.md) mục 4.
 - Gạch chân (D13) không có D20. Khi ⌫ về từ đã chốt hay ← vào giữa từ rồi gõ dấu, chữ ra là chữ gốc ("baj", "tôsi"). Telex của Apple cũng vậy. Ứng dụng thay tại chỗ đúng (như Sublime Text) không nên bật gạch chân.
 
