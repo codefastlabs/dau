@@ -120,7 +120,7 @@ struct DictionarySweepTests {
         /// The first syllable whose output differs.
         var syllable: SweepSyllable
         /// A standard syllable came out wrong, or a non-standard one came out as neither its
-        /// keys nor a standard syllable.
+        /// keys, a standard syllable nor an abbreviation in capitals (`isCapitalAbbreviation`).
         var invariantBroken: Bool
 
         /// Why the failing syllable is not standard spelling; nil when it is (`SweepSpelling`).
@@ -135,7 +135,7 @@ struct DictionarySweepTests {
 
     /// Types `entry` and returns a failure when the field is not the entry as spelled, or
     /// when the entry holds syllables that are not standard spelling and one of them comes
-    /// out as neither its keys (D4 restore) nor a standard syllable (`invariantBroken`).
+    /// out as none of what `Failure.invariantBroken` allows.
     static func check(
         _ list: String, _ entry: Entry, _ syllables: [SweepSyllable], _ order: KeyOrder,
         _ config: Config, _ letterCase: SweepCase, boundary: String
@@ -166,6 +166,7 @@ struct DictionarySweepTests {
                 if String(word) == String(keyWords[i]) { continue }
             }
             if bad < 0 { bad = i }
+            if SweepSpelling.violation(s) != nil, isCapitalAbbreviation(word) { continue }
             if SweepSpelling.violation(s) != nil, let out = SweepSyllable.parse(word),
                 SweepSpelling.violation(out) == nil, String(word) != wantWords[i]
             {
@@ -178,6 +179,13 @@ struct DictionarySweepTests {
             list: list, config: config.name, order: order, letterCase: letterCase,
             boundary: boundary, entry: entry.source, keys: keys, output: output, expected: wanted,
             syllable: syllables[max(bad, 0)], invariantBroken: broken)
+    }
+
+    /// D31 "Chữ viết tắt và giá tiền có đ": all in capitals with a đ and no tone, it stays as shown.
+    static func isCapitalAbbreviation(_ word: Substring) -> Bool {
+        let tones: Set<Unicode.Scalar> = ["\u{300}", "\u{301}", "\u{303}", "\u{309}", "\u{323}"]
+        return word.contains("Đ") && word.uppercased() == word
+            && tones.isDisjoint(with: word.decomposedStringWithCanonicalMapping.unicodeScalars)
     }
 
     // MARK: - Converter self-check
@@ -537,6 +545,8 @@ struct DictionarySweepTests {
         case verbatim
         /// Not the keys, and a syllable the engine judges valid (D4: Vietnamese wins).
         case vietnamese
+        /// No syllable, but it keeps its đ as an abbreviation does (D31: "ddr" → "đr").
+        case abbreviation
         /// A key typed twice undid a transform and left no mark, so the restore baseline
         /// is the text shown then (D4 "Mốc khôi phục", D26; "coffee" → "cofee").
         case doubleKey
@@ -562,8 +572,14 @@ struct DictionarySweepTests {
         let out = Array(t.text.dropLast())
         let outString = String(String.UnicodeScalarView(out))
         if outString == word { return (.verbatim, outString) }
-        if ExternalCasesTests.validSyllable(out[...], allowZFWJ: options.advanced == .allowZFWJ) {
+        var shown = VietEngine()
+        let isShort = shown.seed(displayed: out)
+        let allowZFWJ = options.advanced == .allowZFWJ
+        if isShort && Spelling.check(shown.word, .full, allowZFWJ: allowZFWJ) {
             return (.vietnamese, outString)
+        }
+        if isShort ? VietEngine.keepsDStroke(shown.word) : isCapitalAbbreviation(outString[...]) {
+            return (.abbreviation, outString)
         }
         let unchangedAtBoundary = pre.overflow || out == pre.shown
         if baselineMoved && (unchangedAtBoundary || out == Array(pre.restoreText)) {
@@ -585,9 +601,14 @@ struct DictionarySweepTests {
         report += row(["config"] + EnglishOutcome.allCases.map(\.rawValue))
         var tsv = "config\tword\toutcome\toutput\n"
         var broken = 0
-        for config in englishConfigs {
+        // Capitals: only there does a word with a vowel keep a đ that D4 would undo (D31).
+        let capitals = [englishConfigs[0], englishConfigs[3]].map {
+            Config(name: $0.name + " capitals", options: $0.options)
+        }
+        for config in englishConfigs + capitals {
+            let inCapitals = config.name.hasSuffix("capitals")
             var counts: [EnglishOutcome: Int] = [:]
-            for w in words {
+            for w in inCapitals ? words.map({ $0.uppercased() }) : words {
                 let (outcome, out) = englishOutcome(w, config.options)
                 counts[outcome, default: 0] += 1
                 if outcome != .verbatim {

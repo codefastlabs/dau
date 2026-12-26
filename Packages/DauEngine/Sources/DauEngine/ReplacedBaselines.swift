@@ -3,9 +3,10 @@
 /// starts at the word's start, a Backspace or a seed, so it is never dropped and it is
 /// the longest.
 ///
-/// Two slots are enough: only Telex "ooo" doubles without locking, a locked word has no
-/// further double, and a valid prefix holds one "oo". A third push overwrites the newer
-/// slot so the oldest stays.
+/// Two slots are enough: a double key that locks is the word's last, a valid prefix holds one
+/// Telex "ooo", and an abbreviation, where "ddd" does not lock (D26), needs a third only past a
+/// dozen d's, and then goes back to all its keys. A third push overwrites the newer slot so the
+/// oldest stays.
 struct ReplacedBaselines: Sendable {
     private var first = TextBuffer()
     private var second = TextBuffer()

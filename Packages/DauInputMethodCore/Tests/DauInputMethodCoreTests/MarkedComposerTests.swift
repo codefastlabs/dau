@@ -135,6 +135,15 @@ struct MarkedComposerTests {
         #expect(s.passedWithMarked == 0)
     }
 
+    @Test("abbreviations and a price keep their đ (D31)")
+    func abbreviations() {
+        var s = Session()
+        s.type("ATLDD GDDDDT, 50.000dd HDDD ")
+        #expect(s.app.document == "ATLĐ GDĐT, 50.000đ HDD ")
+        #expect(s.app.marked == "")
+        #expect(s.overCalls == 0)
+    }
+
     @Test("D20 does not apply (D13), so a word D4 restored after a double key is not remembered")
     func restoredDoubleNotRemembered() {
         var s = Session()

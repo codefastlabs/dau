@@ -48,6 +48,23 @@ struct InPlaceComposerLetterTests {
         #expect(s.overCalls == 0)
     }
 
+    @Test(
+        "goes on from an abbreviation or a price, and makes a đ of its last d (D31)",
+        arguments: [
+            ("SĐ", "T ", "SĐT "), ("HĐ", "QT ", "HĐQT "), ("HD", "DQT ", "HĐQT "),
+            ("S", "DDT ", "SĐT "), ("HĐ", "D ", "HDD "), ("QĐ-BGD", "DT ", "QĐ-BGĐT "),
+            ("", "HDD ⌫QT ", "HĐQT "), ("", "SDDT ⌫⌫T ", "SĐT "), ("", "SDDT ⌫⌫⌫DDT ", "SĐT "),
+            ("", "NDD100 ⌫⌫⌫23 ", "NĐ123 "), ("50.000", "dd ", "50.000đ "),
+            ("", "HDDD ⌫⌫D ", "HĐ "), ("ATLD", "D ", "ATLĐ "), ("HĐ", "BA ", "HĐBA "),
+            ("GDD", "DT ", "GDĐT "),
+        ])
+    func abbreviations(_ before: String, _ keys: String, _ expected: String) {
+        var s = Self.telex(before)
+        s.type(keys)
+        #expect(s.doc.text == expected)
+        #expect(s.overCalls == 0)
+    }
+
     @Test("a letter that does not join makes nothing beyond the read but typing it at the caret")
     func rejectedLetterCalls() {
         var s = Self.telex("tôi")

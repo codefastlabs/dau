@@ -9,6 +9,9 @@ enum Origin {
     /// "ơ" of an open "uơ" whose horn was typed on the u (D35: Telex "uwo"); a horn key
     /// typed next adds the horn on u instead of undoing (D26).
     static let movedHorn: UInt8 = 2
+    /// "đ" of an initial d whose đ key came after a vowel (D28: "did" → "đi"). An abbreviation types
+    /// the two together, so this one is not its đ (D31: "DIED").
+    static let distantStroke: UInt8 = 3
 }
 
 struct Word: Sendable, Equatable {
@@ -68,6 +71,34 @@ struct Word: Sendable, Equatable {
             i += 1
         }
         return false
+    }
+
+    /// The letters D31 "Chữ viết tắt và giá tiền có đ" takes for an abbreviation or a price: no
+    /// vowel among them, or every one a capital and no tone on the word.
+    var looksAbbreviated: Bool {
+        var hasVowel = false
+        var isAllCapitals = true
+        var i = 0
+        while i < count {
+            if isAbbreviationVowel(i) { hasVowel = true }
+            if upper[i] == 0 && !isDigit(base[i]) { isAllCapitals = false }
+            i += 1
+        }
+        return !hasVowel || (isAllCapitals && tone == Tone.none)
+    }
+
+    /// Not the y of "Qy", which stands for "quy" ("QyĐ").
+    private func isAbbreviationVowel(_ i: Int) -> Bool {
+        isVowel(i) && !(base[i] == Ch.y && i > 0 && base[i - 1] == Ch.q)
+    }
+
+    /// The d's and đ's that end the word, when it `looksAbbreviated` and no vowel stands right
+    /// before them: "dd" there is English ("ADD"). 0: the đ key has nothing to work on.
+    var abbreviationDs: Int {
+        var start = count
+        while start > 0 && base[start - 1] == Ch.d { start -= 1 }
+        if start == count || (start > 0 && isAbbreviationVowel(start - 1)) { return 0 }
+        return looksAbbreviated ? count - start : 0
     }
 
     /// The vowel cluster that can carry the tone, as a half-open range; empty when

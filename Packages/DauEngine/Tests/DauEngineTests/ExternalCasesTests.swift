@@ -222,10 +222,18 @@ struct ExternalCasesTests {
         return Letters.decompose(v) == nil
     }
 
+    static func makesDStroke(
+        _ key: Unicode.Scalar, after word: Word, method: EngineOptions.InputMethod
+    ) -> Bool {
+        let isStrokeKey = method == .vni ? key == "9" : key == "d" || key == "D"
+        return isStrokeKey && word.abbreviationDs > 0
+    }
+
     static func validSyllable(_ scalars: ArraySlice<Unicode.Scalar>, allowZFWJ: Bool) -> Bool {
         var e = VietEngine()
         guard e.seed(displayed: scalars) else { return false }
-        return Spelling.check(e.word, .full, allowZFWJ: allowZFWJ)
+        return VietEngine.keepsDStroke(e.word)
+            || Spelling.check(e.word, .full, allowZFWJ: allowZFWJ)
     }
 
     static func replay(_ c: ExternalCase) -> Result {
@@ -315,7 +323,9 @@ struct ExternalCasesTests {
                     // After a ⌫ the word ends as its keys make it (D32).
                     let shown = Array(pre.wordByKeys.map(pre.render) ?? pre.screen)
                     if !shortcuts {
-                        let preValid = Spelling.check(pre.word, .full, allowZFWJ: allowZFWJ)
+                        let preValid =
+                            VietEngine.keepsDStroke(pre.word)
+                            || Spelling.check(pre.word, .full, allowZFWJ: allowZFWJ)
                         if preValid && Array(word) != shown {
                             f.fail(
                                 "boundary-valid-changed",
@@ -341,9 +351,11 @@ struct ExternalCasesTests {
                     f.fail("field-mismatch", "word region outside the field at a boundary (D4)")
                 }
             } else if !boundary && key != "⌫" && key != "←" && key != "⎋" {
-                // D26/D30: a locked word takes letters verbatim.
+                // D26/D30: a locked word takes letters verbatim, but for the đ key right after a
+                // d of an abbreviation (D31).
                 if pre.word.count > 0 && !pre.overflow && pre.isLocked && !f.engine.overflow
                     && Letters.decompose(plainKey.value) != nil
+                    && !makesDStroke(plainKey, after: pre.word, method: options.inputMethod)
                     && f.text != preText + [plainKey]
                 {
                     f.fail("locked-literal", "locked word (D26/D30) changed on key \(plainKey)")

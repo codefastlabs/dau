@@ -126,6 +126,8 @@ extension InPlaceComposer {
             thisKey.replacesByKeysAfterBackspace = actionFromText == .passThrough
         } else {
             engine.goOnFromTextShown()
+            // The app does not show the abbreviation the đ key would replace a letter of (D31).
+            if engine.isSpellingLocked { engine.lockMarks() }
             thisKey.previous.firstRetypedKey = nil
         }
     }

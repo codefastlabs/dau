@@ -256,7 +256,7 @@ Các mục dưới rút từ đọc mã. Mục ghi "(suy luận)" là chưa ch�
 - **B16.** Mọi ứng dụng dùng chung trạng thái toàn cục. Bảng toàn cục bị ghi thêm khoá rỗng trên đường nóng, vì engine tra bảng bằng `[]` của `std::map` (`checkSpelling`, `canHasEndConsonant`). Cách làm này không an toàn đa luồng.
 - **B17.** Engine dựa trên mã phím vật lý, nên gõ sai với bố cục không phải QWERTY nếu không bật "layout compat".
 - **B18.** Nút FreeMark lưu được giá trị nhưng app ghi đè 0 khi khởi động.
-- **B19.** Luật "d sau phụ âm" gỡ cờ tạm tắt, làm từ đã sai bị biến đổi tiếp ("pd" + `d` → "pđ"). Mục đích của luật này không rõ.
+- **B19.** Luật "d sau phụ âm" gỡ cờ tạm tắt, làm từ đã sai bị biến đổi tiếp ("pd" + `d` → "pđ"). Có lẽ luật này để gõ chữ viết tắt có đ như "SĐT" (suy luận); Dấu có luật cho việc đó ở D31, ý "Chữ viết tắt và giá tiền có đ".
 
 ## 4. Đối chiếu với test của XKey (05/11/2026)
 
@@ -278,7 +278,6 @@ Kết quả mong đợi theo chính tả và `docs/Decisions.md` (D10). Cấu h�
 |---|---|---|---|---|
 | `Sunrise!` (và mọi dấu câu) | `Sunrise!` | giữ chữ đã biến đổi | D4; B10 | `EnglishVietnameseTests.everyPrintedBoundaryRestores` |
 | `Sunrise←` (mũi tên) | `Sủnise` (chỉ reset) | khôi phục | D4 | `EnglishVietnameseTests.resetDoesNotRestore` |
-| `pdd␣` | `pdd␣` | `pđ␣` | D4, D31; B7, B19 | `EnglishVietnameseTests.restoreAtBoundary` |
 | `THUOWR`, `huow` | `THUỞ`, `huơ` | `THƯỞ`, `hươ` | D35, D34; B4 | `TransformTests.hornedUO` |
 | `a71␣` (VNI) | `a71␣` | có thể mất ký tự | D36; B13 | `VNITests.digitsAsCharacters` |
 | từ dài hơn 7 chữ cái + `␣` | giữ nguyên, không mất chữ | có thể sai khi quá 32 | D33; B15 | `EditingTests.sevenLetters` |

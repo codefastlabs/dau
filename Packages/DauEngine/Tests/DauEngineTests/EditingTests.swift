@@ -108,7 +108,7 @@ struct EditingTests {
     /// As above, for a deleted letter that carried a mark: the mark's key goes with it, and a
     /// mark on another letter keeps its key.
     @Test(arguments: [
-        Case("ddoaf⌫k ", "ddok "), Case("dedr⌫k ", "ddk "), Case("tooss⌫k ", "took "),
+        Case("ddoaf⌫k ", "ddok "), Case("dedr⌫eq ", "ddeq "), Case("tooss⌫k ", "took "),
         Case("burstsk⌫⌫k ", "butk "),  // the double s undid the tone of r too
         Case("bosoms⌫k ", "boomk "),  // the double s undid the tone of the other s, not the hat
         Case("toans⌫k ", "toask "), Case("vieet⌫k ", "vieek "), Case("tieengs⌫⌫ ", "tiees "),
@@ -167,7 +167,7 @@ struct EditingTests {
         Case("nguoowif⌫⌫", "ngư"), Case("nguoowif⌫⌫ ", "ngư "), Case("nguoowif⌫⌫⌫a ", "nga "),
         Case("nguoowif⌫⌫⌫ ", "ng "), Case("dduoowcj⌫⌫⌫i ", "đi "),
         Case("nguooiwf⌫⌫⌫⌫ ", "n "), Case("nguooiwf⌫⌫⌫uowif ", "người "),
-        Case("deeds⌫", "đ"), Case("deeds⌫s ", "dds "), Case("carcass⌫k ", "cacak "),
+        Case("deeds⌫", "đ"), Case("deeds⌫eq ", "ddeq "), Case("carcass⌫k ", "cacak "),
     ])
     func backspaceKeepsKeysTypedAfterTheLetter(_ c: Case) { expectTyped(c.keys, c.expected) }
 

@@ -38,6 +38,8 @@ struct TypingCase {
         ("text", "text"), ("fix", "fix"), ("new", "new"), ("design", "design"),
         ("string", "string"),
         ("server", "server"), ("review", "review"), ("browser", "browser"),
+        ("SDDT", "SĐT"), ("HDDD", "HDD"), ("ATLDD", "ATLĐ"), ("GDDDDT", "GDĐT"),
+        ("5000dd", "5000đ"),
     ]
     /// What follows a word in an app that gives its Returns, and in one that runs them itself. The
     /// last one of a line is a key: Dấu learns of a hidden Return at the next key.
@@ -388,6 +390,16 @@ struct TypingChangeTests {
         for item in TypingCase.lines(300, of: TypingCase.vniWords) {
             #expect(item.typed(.vni).text == item.expected, "\(item.keys)")
         }
+    }
+
+    @Test(
+        "a word picked with a mouse the app does not tell of, then ⌫: the next d is a letter (D31)",
+        arguments: [
+            "browser SDDT▣⌫design ", "browser SDDTq⌫▣⌫design ", "browser HDDD▣⌫design ",
+            "browser GDDDDT▣⌫design ",
+        ])
+    func letterAfterUnseenDeletion(_ keys: String) {
+        #expect(TypingCase(keys: keys, expected: nil).typed().text == "browser design ")
     }
 
     /// One line per case: settings, keys, expected text or "-", text, calls into the app.

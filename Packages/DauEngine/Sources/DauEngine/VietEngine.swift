@@ -58,7 +58,8 @@ public struct VietEngine: Sendable {
         return screen[screen.count - 1]
     }
 
-    /// `lockedBySpelling` outside D33 overflow: keys go in unchanged until the word ends.
+    /// `lockedBySpelling` outside D33 overflow: keys go in unchanged until the word ends, but for
+    /// the đ key on an abbreviation (D31).
     public var isSpellingLocked: Bool { lockedBySpelling && !overflow }
 
     /// The word as the engine believes it is shown (empty when no word is tracked).
@@ -154,6 +155,12 @@ public struct VietEngine: Sendable {
         startsWithText = true
         replaced.removeAll()
         rawDoubleLetters = 0
+    }
+
+    /// The rest of the word goes in as typed, as after a double key (D26).
+    public mutating func lockMarks() {
+        lockedByDouble = true
+        doubleLetters = word.count
     }
 
     /// A fresh engine after the word's keys less those of its last letter: the key that added it
@@ -323,12 +330,16 @@ public struct VietEngine: Sendable {
             ? (v < 0x80 && isDigit(info.base))
             : (v < 0x80 && !isDigit(info.base))
 
-        if !isLocked && isTransformKey {
+        // D31 "Chữ viết tắt và giá tiền có đ": there the đ key works past a valid prefix (D30) too.
+        let strokesAbbreviation =
+            info.base == dStrokeKey && !lockedByDouble && word.abbreviationDs > 0
+
+        if (!isLocked || strokesAbbreviation) && isTransformKey {
             var w = word
             let mode: SpellMode = seeded ? .seeded : .prefix
             switch transform(&w, key: info.base, upper: info.upper, mode: mode) {
             case .applied:
-                if isValid(w, mode) {
+                if strokesAbbreviation || isValid(w, mode) {
                     if restoreLength >= VietEngine.rawCapacity { return startOverflow(v) }
                     w.placeTone(modern: modern)
                     word = w
@@ -611,17 +622,46 @@ public struct VietEngine: Sendable {
         return .none
     }
 
-    /// Telex d / VNI 9 → đ on the initial d: right after it, or anywhere after a vowel
-    /// with free marking (D28: "did" → "đi"). Again undoes it.
+    var dStrokeKey: UInt8 { options.inputMethod == .vni ? UInt8(ascii: "9") : Ch.d }
+
+    /// Telex d / VNI 9 → đ: on the d's an abbreviation ends with (D31), else on the initial d
+    /// anywhere after a vowel with free marking (D28: "did" → "đi"). Again undoes it.
     func dKey(_ w: inout Word) -> Outcome {
-        guard w.count >= 1, w.base[0] == Ch.d else { return .none }
-        let eligible = w.count == 1 || (options.freeMarking && w.hasVowel)
-        guard eligible else { return .none }
+        let ds = w.abbreviationDs
+        if ds > 0 { return strokeAbbreviation(&w, ds: ds) }
+        guard options.freeMarking, w.hasVowel, w.base[0] == Ch.d else { return .none }
         if w.mod[0] == Mod.stroke {
             w.mod[0] = Mod.none
+            w.origin[0] = Origin.typed
             return .doubled(appendKey: true, lock: true)
         }
         w.mod[0] = Mod.stroke
+        w.origin[0] = Origin.distantStroke
+        return .applied
+    }
+
+    /// One more đ key on the `ds` letters d or đ that end an abbreviation (D26). In Telex, where that
+    /// key is a d too, they go through d, đ, dd, dđ, đđ, đd, ddd, so every pair can be typed
+    /// ("GDĐT", "LĐĐ", "VPĐD"). A lone small d locks as other keys do ("dddd", a day in Excel).
+    private func strokeAbbreviation(_ w: inout Word, ds: Int) -> Outcome {
+        let last = w.count - 1
+        let isStroked = w.mod[last] == Mod.stroke
+        if ds == 2 && options.inputMethod != .vni {
+            switch (w.mod[last - 1] == Mod.stroke, isStroked) {
+            case (false, false): w.mod[last] = Mod.stroke
+            case (false, true): w.mod[last - 1] = Mod.stroke
+            case (true, true): w.mod[last] = Mod.none
+            case (true, false):
+                w.mod[last - 1] = Mod.none
+                return .doubled(appendKey: true, lock: false)
+            }
+            return .applied
+        }
+        if isStroked {
+            w.mod[last] = Mod.none
+            return .doubled(appendKey: true, lock: w.count == 1 && w.upper[0] == 0)
+        }
+        w.mod[last] = Mod.stroke
         return .applied
     }
 
@@ -649,10 +689,28 @@ public struct VietEngine: Sendable {
         return action
     }
 
+    /// D31 "Chữ viết tắt và giá tiền có đ": the word stays as shown when it ends, though it is no
+    /// syllable ("SĐT", "ATLĐ", "NĐ100", "5000đ"). Not a lone đ with digits after it ("DD1"; VNI
+    /// "D90").
+    static func keepsDStroke(_ word: Word) -> Bool {
+        var letters = 0
+        var hasDStroke = false
+        var i = 0
+        while i < word.count {
+            if word.origin[i] == Origin.distantStroke { return false }
+            if !isDigit(word.base[i]) { letters += 1 }
+            if word.code(i) == Code.dStroke { hasDStroke = true }
+            i += 1
+        }
+        guard hasDStroke, letters > 1 || !isDigit(word.base[word.count - 1]) else { return false }
+        return word.looksAbbreviated
+    }
+
     /// The text the word leaves when it ends now: as shown, expanded (D21) or restored (D4).
     var wordEndText: TextBuffer {
         let word = wordByKeys ?? self.word
         var output = wordByKeys == nil ? screen : render(word)
+        let restores = options.autoRestore && !VietEngine.keepsDStroke(word)
         let allowZFWJ = options.advanced == .allowZFWJ
         var expandedWord = false
         if options.advanced == .consonantShortcuts {
@@ -663,14 +721,12 @@ public struct VietEngine: Sendable {
                 e.placeTone(modern: modern)
                 if Spelling.check(e, .full, allowZFWJ: false) {
                     output = render(e)
-                } else if options.autoRestore {
+                } else if restores {
                     output = restoreText
                 }
             }
         }
-        if !expandedWord && !Spelling.check(word, .full, allowZFWJ: allowZFWJ)
-            && options.autoRestore
-        {
+        if restores && !expandedWord && !Spelling.check(word, .full, allowZFWJ: allowZFWJ) {
             output = restoreText
         }
         return output
@@ -691,6 +747,7 @@ public struct VietEngine: Sendable {
     /// or not that changes the text shown.
     public var wordEndRestores: Bool {
         guard options.autoRestore, !overflow, word.count > 0,
+            !VietEngine.keepsDStroke(wordByKeys ?? word),
             !Spelling.check(wordByKeys ?? word, .full, allowZFWJ: options.advanced == .allowZFWJ)
         else { return false }
         return wordEndText == restoreText
@@ -738,12 +795,12 @@ public struct VietEngine: Sendable {
         return Letters.decompose(v) == nil
     }
 
-    /// D33: restores `restoreText` when auto restore is on and lets the rest of the word
-    /// go in unchanged.
+    /// D33: restores `restoreText` when auto restore is on, unless the word keeps its đ (D31), and
+    /// lets the rest of the word go in unchanged.
     mutating func startOverflow(_ v: UInt32) -> Action {
         overflow = true
         let restored = restoreText
-        let restores = options.autoRestore && restored != screen
+        let restores = options.autoRestore && restored != screen && !VietEngine.keepsDStroke(word)
         overflowShown = (restores ? restored.length : screen.length) + 1
         var action = Action.passThrough
         if restores {

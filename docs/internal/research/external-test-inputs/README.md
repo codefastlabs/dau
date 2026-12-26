@@ -2,14 +2,14 @@
 
 Trang này tả cách chạy engine của Dấu trên **chuỗi phím** lấy từ bộ test của 10 bộ gõ tiếng Việt khác, rồi so với đáp án của họ để tìm ca đáng xem lại. Đáp án của họ không bao giờ là kết quả mong đợi của Dấu (D10 (Engine tự viết)). Test kiểm engine bằng bất biến rút từ chính tả và `docs/Decisions.md`, còn đáp án của họ chỉ dùng để so. Ghi công nguồn và giấy phép nằm ở [`docs/internal/research/external-test-inputs/NOTICE.md`](NOTICE.md). Người góp mã đọc khi chạy lại phép so sánh hoặc xem lớp của một ca khác.
 
-## Hiện trạng (20/12/2026)
+## Hiện trạng (26/12/2026)
 
-- **Ở lượt quét từ điển (mục 7, 17/12/2026), mọi âm tiết chuẩn của hai danh sách tiếng Việt đều ra đúng chữ khi gõ theo 4 thứ tự phím, 3 kiểu chữ hoa và 4 cấu hình.** Ở phía tiếng Anh, 93.052 trên 97.592 từ giữ nguyên ở Telex mặc định. Từ mà chữ sau lần gõ đúp còn dấu thì D4 khôi phục từ mốc trước lần gõ đúp đó (mục 7.2).
+- **Ở lượt quét từ điển (mục 7, 26/12/2026), mọi âm tiết chuẩn của hai danh sách tiếng Việt đều ra đúng chữ khi gõ theo 4 thứ tự phím, 3 kiểu chữ hoa và 4 cấu hình.** Ở phía tiếng Anh, 93.039 trên 97.592 từ giữ nguyên ở Telex mặc định. Từ mà chữ sau lần gõ đúp còn dấu thì D4 khôi phục từ mốc trước lần gõ đúp đó (mục 7.2).
 - **Phép so gồm 10.303 ca** từ 10 nguồn (Telex 8.222, VNI 2.028, Telex đơn giản 53). Các nguồn không kiểm chữ ở 235 ca. Trong số còn lại, **8.082 ca khớp và 1.986 ca khác**.
 - Ca khác chia theo lớp như sau (mục 1; định nghĩa lớp ở mục 3.3): **A 422** (Dấu cố ý khác theo một quyết định), **B 1.493** (do tuỳ chọn của nguồn mà Dấu không có), **C 67** (đáp án của họ sai chính tả) và **X 4** (không so được). Hai lớp còn lại là **D 0** (lỗi của Dấu) và **E 0** (cần quyết định mới). Không còn ca nào chưa xếp lớp.
 - **Phép so tìm được bốn kiểu lỗi của Dấu, cả bốn đã sửa** (mục 2.1). Mười một câu hỏi về luật đã thành quyết định (mục 2.2).
 - Các số trên là số đếm của lần chạy `scripts/research/external-tests/compare.sh` ngày 30/11/2026, với D26 (Gõ đúp phím dấu) như hiện nay. Khung test mô phỏng D20 (Thêm dấu cho từ đã gõ) theo cách đọc ở chữ cái đầu tiên cùng ba ngoại lệ (mục 3.4). Đây là mô phỏng, chưa chạy trên Dấu thật.
-- **Số trên chưa tính ý "Mốc khôi phục" của D4 và ý "Phím của chữ bị xoá" của D32 (Backspace).** Theo ý thứ nhất, chữ sau lần gõ đúp mà còn dấu thì D4 khôi phục từ mốc trước lần gõ đúp đó. Theo ý thứ hai, từ có ⌫ kết thúc như khi chưa gõ các phím của chữ bị xoá. Vì vậy một số ca lớp A dòng D26 ra khác lần đếm ("worry␣", "express␣" giữ nguyên; "chuawrwz" kèm dấu cách ra "chuawrwz"). Muốn đếm lại thì cần đáp án của các nguồn và file lớp. Dựng lại file lớp là việc của M11 ([`Roadmap.md`](../../Roadmap.md) mục M11), vì không có file lớp thì mọi ca khác chỉ hiện là "unreviewed".
+- **Số trên chưa tính ý "Mốc khôi phục" của D4, ý "Phím của chữ bị xoá" của D32 (Backspace) và ý "Chữ viết tắt và giá tiền có đ" của D31 (Âm tiết tiếng Việt hợp lệ).** Theo ý thứ nhất, chữ sau lần gõ đúp mà còn dấu thì D4 khôi phục từ mốc trước lần gõ đúp đó. Theo ý thứ hai, từ có ⌫ kết thúc như khi chưa gõ các phím của chữ bị xoá. Theo ý thứ ba, chữ viết tắt giữ đ, nên nhiều ca lớp B của ibus-teni nay khớp (mục 7.3). Một số ca lớp A dòng D26 cũng ra khác lần đếm ("worry␣", "express␣" giữ nguyên; "chuawrwz" kèm dấu cách ra "chuawrwz"). Muốn đếm lại thì cần đáp án của các nguồn và file lớp. Dựng lại file lớp là việc của M11 ([`Roadmap.md`](../../Roadmap.md) mục M11), vì không có file lớp thì mọi ca khác chỉ hiện là "unreviewed".
 - Phép so không chạy mã nào của các dự án khác, chỉ đọc file. Thư mục này không chứa đáp án của họ. Vài ca ví dụ ở mục 1 và 2 nhắc đáp án của họ, có ghi nguồn.
 - Không có khẳng định nào về API Apple trong file này.
 
@@ -344,7 +344,7 @@ Lượt quét trả lời hai câu hỏi. Câu thứ nhất là gõ một từ t
 - **Cách làm:** `DictionarySweepTests` đổi từ thành phím bằng bộ chuyển riêng, không gọi engine, theo 4 thứ tự của D28 (dấu thanh cuối âm tiết, dấu thanh ngay sau nguyên âm mang dấu, phím biến đổi sau cụm nguyên âm, mọi phím biến đổi ở cuối). Mỗi âm tiết gõ ở chữ thường, viết hoa đầu và viết hoa hết, kết thúc bằng Space. Một mẫu 1/20 âm tiết thử thêm 15 dấu câu kết thúc từ của D4. Bộ chuyển phải dựng lại đúng 30 chuỗi phím (29 chuỗi lấy từ test engine, cộng "giuwxa" cho thứ tự dấu thanh sau nguyên âm) thì lượt quét mới chạy. Lượt quét trượt khi có âm tiết chuẩn ra sai hay có ca phá bất biến. Một bộ kiểm D31 riêng trong test tách mục không theo chính tả chuẩn (lớp C) khỏi lỗi của engine. Bộ kiểm này dùng chung bảng vần chuẩn với engine, nên không bắt được vần mà bảng của engine thiếu hay thừa.
 - **Lệnh** là `DAU_DICT=1 swift test -c release --package-path Packages/DauEngine --filter DictionarySweep` (khoảng 30 giây). Bảng in ra stdout, danh sách ca ghi vào `build/dict-sweep/`. Một lát cố định (150 mục mỗi danh sách, seed 20261217) chạy trong mọi `swift test`.
 
-### 7.1 Phía tiếng Việt (17/12/2026)
+### 7.1 Phía tiếng Việt (26/12/2026)
 
 Số giống nhau ở cả 4 cấu hình (Telex, Telex kiểu đặt dấu cũ, Telex đơn giản, VNI) và cả 4 thứ tự phím.
 
@@ -353,24 +353,38 @@ Số giống nhau ở cả 4 cấu hình (Telex, Telex kiểu đặt dấu cũ, 
 | vi-rs (`all_syllables.txt`) | 24.226 | 16.900 | 0/0/0 | 7.326 | 0 |
 | Gõ Nhanh (`vietnamese_22k.txt`) | 22.140 | 22.111 | 0/0/0 | 29 | 0 |
 
-- Danh sách vi-rs sinh máy móc từ phụ âm đầu ghép vần, nên khoảng 30 % không phải tiếng Việt (vần ngoài bảng như bơng, buơu; yê sau phụ âm như byết; c trước oa, uy). Mục không chuẩn phải ra đúng chuỗi phím (D4) hoặc một âm tiết chuẩn; bất biến này giữ ở mọi ca.
+- Danh sách vi-rs sinh máy móc từ phụ âm đầu ghép vần, nên khoảng 30 % không phải tiếng Việt (vần ngoài bảng như bơng, buơu; yê sau phụ âm như byết; c trước oa, uy). Mục không chuẩn phải ra đúng chuỗi phím (D4), ra một âm tiết chuẩn hoặc giữ đ như chữ viết tắt khi gõ hoa cả từ (D31); bất biến này giữ ở mọi ca.
 - Ở danh sách Gõ Nhanh, "quí, quì, quít, phú quí, qua quít…" là lớp A: D31 không nhận "qui", nên chúng ra đúng chuỗi phím. "hũu, kỉch, nhiêt, lưc" là lỗi chính tả của danh sách; 7 mục không đọc được (như "kho?", "Blowing dust and wind.").
 - **Lượt quét bắt được một lỗi của Dấu:** engine nhận gh, ngh đứng trước y ("ghys" ra "ghý"), trái D31 (gh, ngh chỉ đứng trước i, e, ê). Lượt quét báo 30 ca phá bất biến ở danh sách vi-rs cho mỗi cấu hình và thứ tự phím. `Spelling.check` từ chối tổ hợp này, kèm test `ghAndNghOnlyBeforeIEE`.
 
-### 7.2 Phía tiếng Anh (17/12/2026)
+### 7.2 Phía tiếng Anh (26/12/2026)
 
-Lượt quét gõ 97.592 từ chỉ gồm chữ a–z, mỗi từ kết thúc bằng Space. "Thành tiếng Việt" xét bằng hàm kiểm âm tiết của chính engine, nên không bắt được âm tiết engine nhận nhầm.
+Lượt quét gõ 97.592 từ chỉ gồm chữ a–z, mỗi từ kết thúc bằng Space. Telex mặc định và VNI gõ thêm một lượt hoa cả từ, vì chỉ khi viết hoa thì từ có nguyên âm mới giữ đ như chữ viết tắt (D31). "Thành tiếng Việt" xét bằng hàm kiểm âm tiết của chính engine, nên không bắt được âm tiết engine nhận nhầm.
 
-| Cấu hình | Giữ nguyên | Thành tiếng Việt (D4) | Mất chữ vì gõ đúp (D26) | Để nguyên chữ đang hiện (D30) | Phá bất biến |
-|---|---|---|---|---|---|
-| Telex, mặc định (D15) | 93.052 | 2.106 | 2.434 | 0 | 0 |
-| Telex, kiểu đặt dấu cũ | 93.052 | 2.106 | 2.434 | 0 | 0 |
-| Telex đơn giản | 93.132 | 2.031 | 2.429 | 0 | 0 |
-| VNI | 97.592 | 0 | 0 | 0 | 0 |
-| Telex, bật gõ tắt phụ âm (D21) | 92.392 | 2.581 | 2.619 | 0 | 0 |
-| VNI, bật gõ tắt phụ âm (D21) | 97.434 | 158 | 0 | 0 | 0 |
-| Telex, tắt tự khôi phục | 69.285 | 2.106 | 2.910 | 23.291 | 0 |
+| Cấu hình | Giữ nguyên | Thành tiếng Việt (D4) | Giữ đ như chữ viết tắt (D31) | Mất chữ vì gõ đúp (D26) | Để nguyên chữ đang hiện (D30) | Phá bất biến |
+|---|---|---|---|---|---|---|
+| Telex, mặc định (D15) | 93.039 | 2.106 | 13 | 2.434 | 0 | 0 |
+| Telex, mặc định, gõ hoa cả từ | 93.033 | 2.106 | 19 | 2.434 | 0 | 0 |
+| Telex, kiểu đặt dấu cũ | 93.039 | 2.106 | 13 | 2.434 | 0 | 0 |
+| Telex đơn giản | 93.119 | 2.031 | 13 | 2.429 | 0 | 0 |
+| VNI | 97.592 | 0 | 0 | 0 | 0 | 0 |
+| VNI, gõ hoa cả từ | 97.592 | 0 | 0 | 0 | 0 | 0 |
+| Telex, bật gõ tắt phụ âm (D21) | 92.379 | 2.581 | 13 | 2.619 | 0 | 0 |
+| VNI, bật gõ tắt phụ âm (D21) | 97.434 | 158 | 0 | 0 | 0 | 0 |
+| Telex, tắt tự khôi phục | 69.277 | 2.106 | 13 | 2.909 | 23.287 | 0 |
 
 - Ví dụ thành tiếng Việt: of → ò, is → í, this → thí, been → bên, did → đi. Ví dụ gõ đúp: different → diferent, possible → posible.
 - "Mất chữ vì gõ đúp" chỉ còn từ mất một chữ cái mà không mang dấu (coffee → cofee). Từ mà chữ sau lần gõ đúp còn dấu thì D4 khôi phục từ mốc trước đó, nên ra đúng chữ gốc (monsoon, necessary, worry). Nếu không có luật này, 476 từ ở Telex mặc định ra chữ lai như "mónon", "nêcsary".
 
+### 7.3 Chữ viết tắt và giá tiền có đ (26/12/2026)
+
+Mục này giữ số đo của D31, hai ý về chữ viết tắt. Số trang Wikipedia tiếng Việt lấy bằng lượt tìm `insource:`. Lượt tìm dài thì hết giờ trước khi quét xong, nên số ghi "ít nhất" là số tối thiểu.
+
+- **"dd" ở tiếng Anh đứng sau nguyên âm.** 438 trong 97.592 từ của mục 7.2 có "dd". 415 từ có nó ngay sau nguyên âm (add, middle). 24 từ có nó ở đầu từ hay sau phụ âm: 15 từ không có nguyên âm (ddr, tdd) và 9 từ có (granddaughter, fddi). Một từ thuộc cả hai nhóm (granddaddy).
+- **Từ tiếng Anh bị đổi:** gõ chữ thường thì 13 trên 97.592 từ của mục 7.2 đổi, là bdd, ddc, ddl, ddp, ddr, dds, ddt, fdd, mdd, pdd, tcdd, tdd và vdd. Gõ hoa cả từ thì thêm sáu từ: GRANDDAUGHTER, GRANDDAUGHTERS, GRANDDAD, GRANDDADDY, FDDI và RHONDDA. Gõ thêm một phím d thì ra chữ gốc.
+- **Chữ viết tắt không có nguyên âm:** bộ `telex1` của ibus-teni (mục 5.6) có 209 chữ. 197 trong 198 chữ không có ba phím d liền nhau ra đúng khi mỗi đ gõ bằng `dd`; chữ còn lại ("vhgdttnnđ") có đ sau chữ cái thứ bảy (D33). 11 chữ kia có d hoặc đ đứng ngay trước đ và cần thêm phím d (D26).
+- **Chữ viết tắt hành chính:** `AbbreviationTests.officialAbbreviations` giữ 90 chữ hay gặp trong văn bản nhà nước (QyĐ, LĐTBXH, ATVSLĐ, VPĐKĐĐ…). Cả 90 chữ ra đúng khi mỗi đ gõ bằng `dd` và cặp d, đ đứng cạnh nhau gõ theo D26.
+- **Chữ viết tắt trên Wikipedia tiếng Việt:** từ các lượt tìm nhóm khó (d và đ đứng cạnh nhau, có nguyên âm) rút được 158 chữ khác nhau ở 492 lượt trang. 475 lượt gõ được: 264 lượt với mỗi đ gõ bằng `dd`, 169 lượt cần thêm một phím d và 42 lượt cần thêm ba phím. 17 lượt còn lại có đ sau nguyên âm hoặc có Ư.
+- **Chữ số không làm mất đ.** Ít nhất 371 trang viết chữ viết tắt có đ liền chữ số (GĐ1, QĐ12, ĐT751), còn 234 trang có tên bộ nhớ DDR kèm số. "VNĐ" có ở 314 trang và chữ đ ngay sau chữ số có ở ít nhất 61 trang.
+- **Một chữ đ đứng trước chữ số về phím đã gõ**, vì cặp chữ D liền chữ số ("DD1") có ở ít nhất 195 trang, còn "Đ1" ở ít nhất 17 trang. Ở VNI, 9 cũng là chữ số nên luật này giữ khối thi "D90".
+- **Thứ tự của phím d gõ thêm** (dd, dđ, đđ, đd) theo số trang: "dđ" có ở ít nhất 119 trang (BGDĐT, VNQDĐ, ĐTDĐ), "đđ" ở ít nhất 51 trang (GĐĐH, QLĐĐ) và "đd" ở ít nhất 45 trang (VPĐD).

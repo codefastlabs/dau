@@ -33,7 +33,7 @@ Sổ này là nguồn chuẩn duy nhất cho mọi nguyên tắc (N) và quyết
 | [D17](#d17-trợ-năng) | Trợ năng | Hệ thống để VoiceOver đọc tên nguồn. Dấu không thông báo thêm. |
 | [D18](#d18-phòng-thủ-với-imk) | Phòng thủ với IMK | Dấu coi mọi đầu vào là có thể bất thường và không crash vì chúng. |
 | [D19](#d19-quay-về-bản-trước) | Quay về bản trước | Khi quay về bản trước, tự cập nhật tạm tắt tới khi có bản mới hơn bản lỗi. |
-| [D20](#d20-thêm-dấu-cho-từ-đã-gõ) | Thêm dấu cho từ đã gõ | Phím dấu áp lên chữ đang hiện trước con trỏ khi kết quả là âm tiết hợp lệ. |
+| [D20](#d20-thêm-dấu-cho-từ-đã-gõ) | Thêm dấu cho từ đã gõ | Phím dấu áp lên chữ đang hiện trước con trỏ khi kết quả là âm tiết hợp lệ hay chữ viết tắt có đ. |
 | [D21](#d21-gõ-tắt-phụ-âm) | Gõ tắt phụ âm | Gõ tắt phụ âm là tuỳ chọn Nâng cao, chỉ chạy khi kết thúc từ và khi kết quả hợp lệ. |
 | [D22](#d22-gõ-tắt-loại-trừ-z-f-w-j) | Gõ tắt loại trừ z, f, w, j | Hai tuỳ chọn gõ tắt phụ âm và cho phép z, f, w, j loại trừ nhau. |
 | [D23](#d23-w--qu-chỉ-ở-vni) | w → qu chỉ ở VNI | Với Telex, w đầu từ luôn là ư. |
@@ -44,7 +44,7 @@ Sổ này là nguồn chuẩn duy nhất cho mọi nguyên tắc (N) và quyết
 | [D28](#d28-đặt-dấu-tự-do) | Đặt dấu tự do | Phím dấu gõ ở đâu trong từ cũng được. Dấu tự vào đúng chỗ. |
 | [D29](#d29-telex-đơn-giản) | Telex đơn giản | Telex đơn giản là Telex, trừ w chỉ biến đổi khi trong từ có a, o, u. |
 | [D30](#d30-kiểm-tra-chính-tả) | Kiểm tra chính tả | Khi từ không còn là tiền tố hợp lệ thì engine ngừng biến đổi. |
-| [D31](#d31-âm-tiết-tiếng-việt-hợp-lệ) | Âm tiết tiếng Việt hợp lệ | Âm tiết hợp lệ định nghĩa theo chính tả chuẩn, có nới cho địa danh. |
+| [D31](#d31-âm-tiết-tiếng-việt-hợp-lệ) | Âm tiết tiếng Việt hợp lệ | Âm tiết hợp lệ định nghĩa theo chính tả chuẩn, có nới cho địa danh. Chữ viết tắt và giá tiền có đ được giữ. |
 | [D32](#d32-backspace) | Backspace | Backspace bỏ chữ cuối đang hiện cùng mọi dấu trên chữ đó. Từ đi tiếp như khi chưa gõ chữ đó. |
 | [D33](#d33-độ-dài-từ) | Độ dài từ | Từ dài hơn 7 chữ cái được khôi phục ngay. Phần còn lại của từ để nguyên. |
 | [D34](#d34-chữ-hoa-với-phím-biến-đổi) | Chữ hoa với phím biến đổi | Chữ hoa hay thường theo chữ cái gõ đầu tiên. |
@@ -280,7 +280,7 @@ Engine do Dấu tự viết bằng Swift thuần (struct, hàm thuần, không F
   - Hệ quả đã chấp nhận: ở app tự xử lý ⌫ hay ← mà không đưa phím đó cho bộ gõ, như Terminal của macOS, chữ còn lại sau phím đó có thể khớp một trạng thái cũ của các thao tác Dấu đã gửi. Phép chứng minh khi đó qua, và chữ đã xoá hiện lại.
 - **⌫ trong từ:** ⌫ đi thẳng tới app (D32 (Backspace)), và app có thể dùng nó để xoá thứ nó tự thêm sau từ, như một gợi ý tự hoàn thành hay dấu xuống dòng của một Return bị giữ (D4, ý "Ranh giới từ không tới bộ gõ"). Khi đó chữ của từ còn nguyên, và app trả lời giống hệt một app chưa áp ⌫. Vì vậy Dấu hỏi vị trí con trỏ ngay khi ⌫ tới giữa từ, trước khi app xử lý phím đó, rồi hỏi lại một lần ở phím đầu tiên cần biết ⌫ đã xoá gì.
   - Khi ⌫ tới, vùng chọn bắt đầu ngay sau từ là gợi ý của app: ⌫ chỉ xoá gợi ý đó, nên từ giữ nguyên như khi chưa có ⌫. Khi Dấu chưa theo dõi vị trí con trỏ thì chữ đọc được trước vùng chọn phải kết thúc bằng từ, vì vùng chọn có thể là chính từ đó. Con trỏ đứng ở vị trí Dấu theo dõi mà không có vùng chọn thì ⌫ xoá chữ cuối của từ. Câu trả lời khác thì chưa rõ ⌫ xoá gì.
-  - Dấu hỏi lại ở phím đầu tiên mà các phím còn lại của từ làm chữ ra khác so với khi từ chỉ có chữ đang hiện, và ở phím ngay sau ⌫ rút lại phím đầu (D20, ý "Gõ lại chữ vừa xoá"). Phím thay chữ vốn đã hỏi thì dùng chung câu trả lời. ⌫ được xác nhận khi app trả đúng vị trí Dấu theo dõi, khi chữ đọc được cho thấy từ đang gõ đứng ngay trước con trỏ hay ngay trước một ranh giới từ bị lỡ, hoặc khi app còn chậm. Không xác nhận được thì từ đi tiếp từ chữ đang hiện, như một từ đọc từ ứng dụng (D32, ý "Khi không còn phím để dựa").
+  - Dấu hỏi lại ở phím đầu tiên mà các phím còn lại của từ làm chữ ra khác so với khi từ chỉ có chữ đang hiện, và ở phím ngay sau ⌫ rút lại phím đầu (D20, ý "Gõ lại chữ vừa xoá"). Phím thay chữ vốn đã hỏi thì dùng chung câu trả lời. ⌫ được xác nhận khi app trả đúng vị trí Dấu theo dõi, khi chữ đọc được cho thấy từ đang gõ đứng ngay trước con trỏ hay ngay trước một ranh giới từ bị lỡ, hoặc khi app còn chậm. Không xác nhận được thì từ đi tiếp từ chữ đang hiện, như một từ đọc từ ứng dụng (D32, ý "Khi không còn phím để dựa"), và phím đ gõ tiếp vào chữ viết tắt (D31) thì được chèn nguyên.
   - App còn chậm trong hai trường hợp. Một là lúc ⌫ tới con trỏ đã đứng đúng chỗ, và chữ đọc được chỉ thiếu những gì gõ từ ⌫ đó trở đi. Hai là ở phím ngay sau ⌫, app trả đúng câu trả lời lúc ⌫ tới và chữ trước nó là chữ của một lúc trước, vì app đã áp ⌫ thì trả lời khác. Phím gõ trước một quãng nghỉ từ 0,3 giây trở lên thì app đã áp rồi, vì trang bận ở mức 2 của D13 không giữ phím lâu hơn thế. Chữ cũ hiện ra sau quãng nghỉ đó là chữ đã đổi, như khi người dùng bấm chuột hay hoàn tác bằng menu mà app không báo.
   - Hệ quả đã chấp nhận: ở app chậm, gợi ý mà app thêm sau câu trả lời ở ⌫ thì Dấu không thấy, nên Dấu coi ⌫ đã xoá chữ cuối.
 - **Sau phím tắt:** phím tắt (như ⌘Z, ⌘⇧Z, ⌘A) đi thẳng tới app và có thể đổi chữ hay dời con trỏ, nên sau phím tắt Dấu không còn theo dõi vị trí con trỏ. Phím chữ cái đầu tiên lấy lại vị trí qua lần đọc của D20. Khi ký tự đầu tiên sau phím tắt, hay sau Esc và phím không gõ chữ khác không phải phím di chuyển con trỏ (N3), là ký tự Dấu tự chèn (dấu cách, dấu câu) ở ô cho biết vị trí (D18 (Phòng thủ với IMK)), Dấu hỏi `selectedRange` một lần. Câu trả lời là một vị trí, không có vùng chọn, thì Dấu lấy nó làm vị trí theo dõi, để phép chứng minh của ý "App trả lời chậm" dùng được ở từ sau đó. App chạy phím tắt của menu (⌘A, ⌘Z ở TextEdit và Notes) mà không đưa phím đó cho bộ gõ, và Terminal của macOS tự chạy cả phím kèm ⌃ hay ⌥ (⌃W, ⌃U, ⌥⌫); bộ gõ chỉ thấy phím bổ trợ nhấn rồi nhả. Khi thả hết ⌘, ⌃ và ⌥ mà một phím trong số đó không có phím hay cú bấm nào kèm nó tới bộ gõ, Dấu hỏi `selectedRange` một lần. Câu trả lời là một vị trí không có vùng chọn, đúng vị trí Dấu đang theo dõi hoặc khi Dấu chưa theo dõi vị trí nào, thì từ đang gõ giữ nguyên, như khi chỉ nhấn riêng phím bổ trợ. Câu trả lời khác thì Dấu xử lý như sau một phím tắt. Hệ quả đã chấp nhận: ở app trả lời chậm, câu trả lời khi chỉ nhấn riêng phím bổ trợ có thể thiếu phím cuối, và từ đang gõ kết thúc như sau phím tắt ("express⌘␣" ra "êps "). Vị trí neo ngay sau phím tắt, ở ký tự Dấu tự chèn hay ở lần đọc của D20, có thể là vị trí trước khi app áp phím tắt: Chrome chạy phím tắt của menu (⌘A, ⌘Z, ⌘⇧Z) chỉ khi trang trả phím đó lại, nên các phím gõ trong lúc ấy tới trang trước phím tắt. Vì vậy Dấu biết chắc chữ mình gõ từ lúc neo, còn vị trí neo chỉ là tạm cho tới khi chữ đọc được cho biết. Ở lần thay mà phép chứng minh không qua, hay chỉ qua khi coi app thiếu mọi thao tác từ lúc neo, Dấu so chữ trước câu trả lời với chữ đã gõ từ lúc neo, trong đó app được thiếu tối đa hai thao tác cuối như ở nhịp người gõ, và phần chữ đọc được đem so có ít nhất hai đơn vị:
@@ -395,7 +395,7 @@ Quay về bản trước tạm tắt tự động cập nhật cho tới khi có
 
 ### D20. Thêm dấu cho từ đã gõ
 
-Tính năng "Thêm dấu cho từ đã gõ" đọc chữ đang hiển thị như chữ cái, không như chuỗi phím đã gõ. Tính năng áp cả phím dấu thanh lẫn phím biến đổi (aa, ee, oo, w, dd…) theo luật bình thường trên chữ đó. Tính năng chỉ áp dụng khi kết quả là âm tiết tiếng Việt hợp lệ; nếu không, Dấu chèn nguyên phím đó như chữ cái.
+Tính năng "Thêm dấu cho từ đã gõ" đọc chữ đang hiển thị như chữ cái, không như chuỗi phím đã gõ. Tính năng áp cả phím dấu thanh lẫn phím biến đổi (aa, ee, oo, w, dd…) theo luật bình thường trên chữ đó. Tính năng chỉ áp dụng khi kết quả là âm tiết tiếng Việt hợp lệ hay chữ viết tắt có đ (D31); nếu không, Dấu chèn nguyên phím đó như chữ cái.
 
 - Tính năng không xung đột với D4: "car" giữ bằng "carr", quay lại gõ thêm "s" vẫn ra "cars". Gõ liền trong cùng từ thì theo D26.
 - Dấu không tự thêm biến đổi khác để từ thành hợp lệ ("viet" + j → "vietj").
@@ -412,7 +412,7 @@ Tính năng "Thêm dấu cho từ đã gõ" đọc chữ đang hiển thị như
 - **Chữ cái gõ sát chữ có sẵn:** khi phím đầu tiên là chữ cái thường, Dấu cũng đọc từ ngay trước con trỏ. Chữ đó chỉ nối vào từ khi từ ghép vẫn là tiền tố hợp lệ theo D30 ("q" có sẵn + "uer" → "quẻ"); ngược lại, chữ đó bắt đầu từ mới. Vì vậy chữ cái gõ sau khi ⌫ qua dấu cách nối lại vào từ trước nếu kết quả hợp lệ ("ba␣⌫nj" → "bạn").
 - **Ba ngoại lệ:**
   - (a) Chữ cuối của từ có sẵn là chữ thường mà phím là chữ hoa thì phím đó bắt đầu từ mới ("#Hà" + "Nooij" → "#HàNội"), trừ khi phím đó đặt dấu thanh hoặc biến đổi lên từ có sẵn ("hoc" + "J" → "học").
-  - (b) Từ có sẵn không phải tiếng Việt thì chữ gõ tiếp, kể cả phím dấu, thuộc về từ đó và được chèn nguyên tới hết từ ("foo" + "bar" → "foobar"). Từ không phải tiếng Việt khi nó không là tiền tố hợp lệ theo D30, dài hơn 7 chữ cái như D33 hoặc có chữ cái engine không biết. (b) thắng (a), vì chữ hoa giữa từ nước ngoài là kiểu viết camelCase.
+  - (b) Từ có sẵn không phải tiếng Việt thì chữ gõ tiếp, kể cả phím dấu, thuộc về từ đó và được chèn nguyên tới hết từ ("foo" + "bar" → "foobar"), trừ phím đ ở chữ viết tắt (D31). Từ không phải tiếng Việt khi nó không là tiền tố hợp lệ theo D30, dài hơn 7 chữ cái như D33 hoặc có chữ cái engine không biết. (b) thắng (a), vì chữ hoa giữa từ nước ngoài là kiểu viết camelCase.
   - (c) Phím đầu tiên là phím dấu thanh hoặc phím biến đổi mà không áp dụng được lên từ tiếng Việt có sẵn thì phím đó bắt đầu từ mới như chữ cái ("anh" + "emx" → "anhẽm"). Gõ đúp để xoá dấu theo D26 vẫn tính là áp dụng được.
 - **Từ hệ thống vừa sửa:** tự sửa chính tả của macOS (D4) có thể đổi từ Dấu vừa trả ngay sau dấu cách. Giả sử người gõ ⌫ qua dấu cách hoặc dấu câu vừa kết thúc từ (không tính Return, Tab) rồi gõ phím dấu và kết quả D20 trên từ Dấu đã trả trùng chữ đang hiện (không phân biệt hoa thường). Khi đó Dấu giữ nguyên chữ ("Tôi hoc␣⌫j bài" → "Tôi học bài"). Hệ thống sửa thành chữ khác kết quả đó thì D20 tính trên chữ đang hiện.
   - Luật này không áp dụng khi từ Dấu đã trả kết thúc lúc còn hiện chữ của phím gõ đúp (D26) hoặc là từ D4 đã khôi phục, vì người gõ đã chọn chữ không dấu. Từ mà Backspace đã xoá chữ của phím gõ đúp thì tính như mọi từ.
@@ -488,6 +488,7 @@ Sau khi gõ đúp phím dấu để giữ chữ gốc (chuẩn Telex, D4), các 
 - **Backspace:** khi chữ của phím gõ đúp còn trên màn hình, khoá giữ nguyên. Khi Backspace xoá chữ đó, khoá mở và phím sau lại đặt dấu và biến đổi như thường ("carr" ⌫ r → "cả"); chính lần Backspace đó cho kết quả như khi còn khoá.
 - Khoá không sang từ sau.
 - "ooo" là ngoại lệ: "ooo" → "oo" nhưng **không** khoá phím dấu sau đó, để gõ được "xoòng" ("xooongf" → "xoòng").
+- Ở chữ viết tắt (D31), phím d gõ thêm cũng **không** khoá mà đổi lần lượt các chữ d ở cuối từ: đ, dd, dđ, đđ, đd, ddd. Nhờ vậy cặp d và đ nào cũng gõ được: `HDDD` → "HDD", `GDDDDT` → "GDĐT", `LDDDDD` → "LĐĐ", `VPDDDDDD` → "VPĐD". Từ mới chỉ có một chữ đ thường thì vẫn khoá (`dddd` → "ddd"), vì đó là mã ngày của Excel.
 - "ww" trên "ưa" cũng bỏ móc như mọi nguyên âm khác ("huaww" → "huaw").
 - Chữ ư từ một phím w đứng riêng (D23) là một ngoại lệ khác. Khi sau chữ ư đó đã có nguyên âm khác, phím w sau không bỏ móc của nó mà là chữ cái. Khi kết thúc từ thì D4 khôi phục ("Warwick" giữ nguyên). "ww" → "w" vẫn theo D26.
 
@@ -524,7 +525,7 @@ Telex đơn giản là Telex, trừ một điểm: w chỉ biến đổi khi tro
 
 ### D30. Kiểm tra chính tả
 
-Kiểm tra chính tả luôn chạy trong engine và không có công tắc riêng. Khi từ đã sai chính tả, engine ngừng biến đổi các phím tiếp theo.
+Kiểm tra chính tả luôn chạy trong engine và không có công tắc riêng. Khi từ đã sai chính tả, engine ngừng biến đổi các phím tiếp theo, trừ phím đ trong chữ viết tắt (D31).
 
 - Trong lúc gõ, engine chỉ xét từ có còn là **tiền tố** của một âm tiết hợp lệ hay không ("hocj" → "học"). Quy tắc đầy đủ của D31 chỉ áp khi kết thúc từ.
 - Sau Backspace (D32), trạng thái sai chính tả tính lại từ chữ còn hiển thị, trừ từ đã dài quá 7 chữ cái (D33 (Độ dài từ)): từ đó vẫn chèn nguyên phím tới khi xoá hết.
@@ -545,17 +546,25 @@ Kiểm tra chính tả luôn chạy trong engine và không có công tắc riê
 - Vần phải thuộc bảng vần hợp lệ do Dấu tự lập theo chính tả, không chép bảng của OpenKey. Bảng vần có "oao" (ngoao) và "uêu" (nguều).
 - Vần kết thúc bằng p, t, c, ch chỉ mang sắc hoặc nặng, nên không có dấu thanh là không hợp lệ ("bak" với gõ tắt phụ âm vẫn giữ "bak").
 - ă, â không đứng cuối âm tiết ("traw" khôi phục thành "traw").
-- **Chữ cái đứng một mình:** từ chỉ gồm đúng một chữ ă hoặc â (có hoặc không có dấu thanh) hoặc một chữ đ được giữ khi kết thúc từ, hoa hay thường như nhau (`DD/c` → "Đ/c"). Muốn giữ chữ gốc thì gõ đúp phím (D26: `aaa` → "aa"). Từ dài hơn một chữ không đổi. Với D20, chữ "a" hoặc "d" có sẵn sát con trỏ rồi gõ `a`, `w` hoặc `d` cũng là từ một chữ, nên ra "â", "ă", "đ".
+- **Chữ cái đứng một mình:** từ chỉ gồm đúng một chữ ă hoặc â (có hoặc không có dấu thanh) hoặc một chữ đ được giữ khi kết thúc từ, hoa hay thường như nhau (`DD/c` → "Đ/c"). Muốn giữ chữ gốc thì gõ đúp phím (D26: `aaa` → "aa"). Với D20, chữ "a" hoặc "d" có sẵn sát con trỏ rồi gõ `a`, `w` hoặc `d` cũng là từ một chữ, nên ra "â", "ă", "đ".
+- **Chữ viết tắt và giá tiền có đ:** một từ không phải âm tiết vẫn giữ đ khi kết thúc từ trong hai trường hợp.
+  - Từ không có nguyên âm, hoa hay thường như nhau: `SDDT` → "SĐT", `NDD-CP` → "NĐ-CP", `NDD100` → "NĐ100", `50.000dd` → "50.000đ". Chữ y của "Qy" là viết tắt của "quy" nên không tính (`QyDD` → "QyĐ"). Riêng một chữ đ đứng trước chữ số mà không có chữ cái nào khác thì về phím đã gõ, như mã "DD1" và khối thi "D90" ở VNI.
+  - Từ viết hoa cả từ và không có dấu thanh: `ATLDD` → "ATLĐ", `HDDBA` → "HĐBA", `DDUCA` → "ĐUCA". Chữ đ do phím d gõ sau nguyên âm (D28 (Đặt dấu tự do)) không tính, nên "DIED" và "DEDUCT" giữ nguyên.
+- **Phím đ trong chữ viết tắt:** ở hai loại từ trên, phím đ (Telex `d`, VNI `9`) gõ ngay sau một chữ d biến chữ đó thành đ khi chữ d đứng đầu từ hay đứng sau phụ âm hoặc chữ số. Sau nguyên âm thì không, vì ở đó hai chữ d liền nhau là tiếng Anh ("ADD", "HIDDEN"). Từ đọc từ ứng dụng cũng theo luật này (D20: "HD" có sẵn + `D` → "HĐ"). Phím d gõ thêm nữa theo D26 (`HDDD` → "HDD").
 - Phím dấu gõ ngay sau "qu" được nhận như sau "gi" ("qusa" → "quá"). "qui" vẫn không hợp lệ, vì chính tả chuẩn chỉ có "quy".
 - b, m, p, v đi với âm đệm o, u là hợp lệ (buýt, voan), nên "more" → "moẻ" theo D4.
 - **Nới cho địa danh:** k được đứng trước mọi nguyên âm (Kon Tum), "kr" được làm phụ âm đầu (Krông Pắc) và k được làm âm cuối **chỉ sau ă**, với cùng ràng buộc dấu như c (Đắk Lắk). Dấu không dùng danh sách ngoại lệ, cùng tinh thần với D4.
   - Vần "ăk" chỉ được nhận khi ă đã có trước k ("Lawks" → "Lắk"). Phím biến đổi gõ sau k ("lakws") không biến đổi.
 
-**Hệ quả đã chấp nhận:** "AA", "DD", "aw", "dd" gõ hai phím ra "Â", "Đ", "ă", "đ"; muốn chữ gốc thì gõ đúp. Với luật nới cho địa danh, 5 trên 428 từ tiếng Anh đổi (karma → kẩm).
+**Hệ quả đã chấp nhận:**
 
-**Vì sao:** người dạy tiếng Việt gõ từng mặt chữ ("a, ă, â… d, đ") và chữ viết tắt "Đ/c" bắt đầu bằng một chữ đ đứng riêng. k làm âm cuối chỉ sau ă vì cho k cuối ở mọi vần làm hỏng 19 từ tiếng Anh (ask → ák).
+- "AA", "DD", "aw", "dd" gõ hai phím ra "Â", "Đ", "ă", "đ"; muốn chữ gốc thì gõ đúp. Với luật nới cho địa danh, 5 trên 428 từ tiếng Anh đổi (karma → kẩm).
+- Tên và mã tiếng Anh thuộc hai loại từ trên cũng đổi: "HDD" → "HĐ", "DDR4" → "ĐR4", "STDDEV" → "STĐEV", mã màu "ffdd00" → "ffđ00". Muốn chữ gốc thì gõ thêm một chữ d. Ở VNI, mã có 9 ngay sau d cũng vậy ("HD98" → "HĐ8"); muốn chữ số thì gõ thêm một phím 9 (D36).
+- Đ đứng ngay sau nguyên âm ("DAĐT") và Ư trong chữ viết tắt ("BCĐTƯ") không gõ liền được. Với "DAĐT", người gõ viết "DA ĐT" rồi xoá dấu cách.
 
-**Xem thêm:** ba điểm "qu", âm đệm sau b, m, p, v và hai vần "oao", "uêu" lấy từ ca thử ở [`external-test-inputs/README.md`](internal/research/external-test-inputs/README.md) mục 2.2.
+**Vì sao:** người dạy tiếng Việt gõ từng mặt chữ ("a, ă, â… d, đ") và chữ viết tắt "Đ/c" bắt đầu bằng một chữ đ đứng riêng. Chữ viết tắt có đ (SĐT, QĐ, LĐTBXH, ATLĐ) và giá tiền có trong mọi loại văn bản tiếng Việt, còn ở tiếng Anh thì "dd" gần như luôn đứng sau nguyên âm ("add", "middle"). k làm âm cuối chỉ sau ă vì cho k cuối ở mọi vần làm hỏng 19 từ tiếng Anh (ask → ák).
+
+**Xem thêm:** ba điểm "qu", âm đệm sau b, m, p, v và hai vần "oao", "uêu" lấy từ ca thử ở [`external-test-inputs/README.md`](internal/research/external-test-inputs/README.md) mục 2.2; số đo của chữ viết tắt ở mục 7.3 cùng file.
 
 ### D32. Backspace
 
@@ -567,7 +576,7 @@ Backspace bỏ chữ cuối đang hiển thị cùng mọi dấu trên chữ đ�
 - **⌫ chỉ xoá gợi ý của app:** từ giữ nguyên, kể cả các phím của nó (D11, ý "⌫ trong từ").
 - Ở chế độ thay tại chỗ, ⌫ luôn đi thẳng tới app và Dấu không thay chữ của từ đang gõ khi ⌫. Từ đứng trước một Return bị app giữ lại thì vẫn được khôi phục trước khi ⌫ đi (D4, ý "Ranh giới từ không tới bộ gõ").
 
-**Hệ quả đã chấp nhận:** từ Việt gõ nhầm một chữ rồi ⌫ mà còn thiếu dấu thanh thì về đúng phím đã gõ khi kết thúc từ, như khi không gõ nhầm ("ddeq⌫p␣" → "ddep␣"). Chữ viết tắt có đ cũng vậy ("DDHq⌫␣" → "DDH␣", như "DDH␣").
+**Hệ quả đã chấp nhận:** từ Việt gõ nhầm một chữ rồi ⌫ mà còn thiếu dấu thanh thì về đúng phím đã gõ khi kết thúc từ, như khi không gõ nhầm ("ddeq⌫p␣" → "ddep␣").
 
 **Vì sao:** người gõ không phân biệt được từ đang gõ với từ đã nằm trong app (D13 (Gạch chân là đường lui cuối cùng)). ⌫ trên từ đã nằm trong app do app tự xoá chữ cuối cùng dấu trên chữ đó, nên ⌫ trong từ đang gõ làm đúng như vậy. Người gõ nhầm một chữ rồi xoá nó chờ kết quả như khi không gõ nhầm, còn lấy chữ đang hiển thị làm mốc thì từ tiếng Anh giữ lại chữ Telex dở ("ưith"). Dấu gõ lại từ đầu các phím còn lại và chỉ dùng chúng khi chữ ra khớp chữ đang hiển thị, nên phím và chữ không lệch nhau như ở OpenKey.
 
@@ -578,6 +587,7 @@ Backspace bỏ chữ cuối đang hiển thị cùng mọi dấu trên chữ đ�
 Từ dài hơn âm tiết dài nhất (7 chữ cái, như "nghiêng") được khôi phục ngay về chuỗi phím đã gõ nếu đã biến đổi, không chờ kết thúc từ. Dấu chèn nguyên mọi phím còn lại tới hết từ.
 
 - Khi công tắc "Tự khôi phục từ không phải tiếng Việt" tắt, engine chỉ ngừng biến đổi mà không khôi phục (D30).
+- Chữ viết tắt có đ (D31) cũng chèn nguyên phím từ chữ thứ tám nhưng giữ đ đã có ("ĐHBKTPHCM").
 - Xoá hết từ bằng Backspace thì trạng thái chèn nguyên chấm dứt.
 
 **Vì sao:** nhờ vậy bộ đệm có dung lượng cố định, không cấp phát thêm và không mất chữ.

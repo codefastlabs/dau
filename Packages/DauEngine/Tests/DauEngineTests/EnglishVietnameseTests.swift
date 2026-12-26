@@ -145,7 +145,7 @@ struct EnglishVietnameseTests {
         Case("windows ", "windows "),
         Case("Sunrise ", "Sunrise "),
         Case("traw ", "traw "),  // D31: ă cannot end a syllable.
-        Case("pdd ", "pdd "),  // "pđ" is invalid; restore even though only đ changed (B7).
+        Case("ddeq ", "ddeq "),  // "đeq" is invalid; restore even though only đ changed (B7).
         Case("Sunrise", "Sủnise"),  // no boundary yet: nothing is restored.
     ])
     func restoreAtBoundary(_ c: Case) { expectTyped(c.keys, c.expected) }
