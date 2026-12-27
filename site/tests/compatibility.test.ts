@@ -2,7 +2,12 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "vitest";
-import { groupByCategory, splitCompatibility, type CompatibilityEntry } from "#data/compatibility";
+import {
+  englishName,
+  groupByCategory,
+  splitCompatibility,
+  type CompatibilityEntry,
+} from "#data/compatibility";
 import {
   compatibilityCounts,
   measuredAppCount,
@@ -16,25 +21,33 @@ const entries: CompatibilityEntry[] = [
   { name: "Right too", measured: true, inPlaceCorrect: true, suggestUnderline: false },
   { name: "Underlined", measured: true, inPlaceCorrect: false, suggestUnderline: true },
   { name: "Web page", measured: true, inPlaceCorrect: false, underlineCorrect: true },
-  { name: "Partly", measured: true, inPlaceCorrect: false },
-  { name: { vi: "Chưa rõ", en: "Unclear" }, measured: true },
+  { name: { vi: "Sổ tay", en: "Notebook" }, measured: true, inPlaceCorrect: true },
   { name: "Not measured", measured: false },
   { name: "Never listed as measured" },
 ];
 
-test("the measured apps split into verified, underlined and the rest, adding up to the total", () => {
+test("the measured apps split into verified and underlined, adding up to the total", () => {
   const split = splitCompatibility(entries);
-  assert.equal(split.measured, 6);
-  assert.deepEqual(
-    split.verified.map((app) => app.name),
-    ["Right", "Right too"],
-  );
+  assert.equal(split.measured, 5);
+  assert.deepEqual(split.verified.map(englishName), ["Right", "Right too", "Notebook"]);
   assert.deepEqual(
     split.underlined.map((app) => app.name),
     ["Underlined", "Web page"],
   );
-  assert.equal(split.unverified.length, 2);
-  assert.equal(split.verified.length + split.underlined.length + split.unverified.length, 6);
+});
+
+test("an app that types wrong either way, or has no result, keeps the page from building", () => {
+  for (const app of [
+    { name: "Partly", measured: true, inPlaceCorrect: false },
+    { name: "Unclear", measured: true },
+  ]) {
+    const list = [...entries, app];
+    assert.throws(() => splitCompatibility(list), new RegExp(app.name));
+    assert.throws(
+      () => groupByCategory(list, { ...categoryOf, [app.name]: "other" }, "en"),
+      new RegExp(app.name),
+    );
+  }
 });
 
 test("an app with both a correct in-place result and an underline suggestion counts once", () => {
@@ -43,7 +56,6 @@ test("an app with both a correct in-place result and an underline suggestion cou
   ]);
   assert.equal(split.verified.length, 0);
   assert.equal(split.underlined.length, 1);
-  assert.equal(split.unverified.length, 0);
 });
 
 test("a web page right both ways counts as right in place", () => {
@@ -54,9 +66,9 @@ test("a web page right both ways counts as right in place", () => {
   assert.equal(split.underlined.length, 0);
 });
 
-test("CompatibilityList.json: the three groups add up to the measured apps", () => {
-  const { verified, underlined, unverified } = compatibilityCounts;
-  assert.equal(verified + underlined + unverified, measuredAppCount);
+test("CompatibilityList.json: the two groups add up to the measured apps", () => {
+  const { verified, underlined } = compatibilityCounts;
+  assert.equal(verified + underlined, measuredAppCount);
 });
 
 test("every measured app is in a category, once, with the result it is counted under", () => {
@@ -65,12 +77,8 @@ test("every measured app is in a category, once, with the result it is counted u
     assert.equal(new Set(apps.map(({ name }) => name)).size, measuredAppCount);
     const count = (result: string) => apps.filter((app) => app.result === result).length;
     assert.deepEqual(
-      [count("right"), count("underline"), count("wrong")],
-      [
-        compatibilityCounts.verified,
-        compatibilityCounts.underlined,
-        compatibilityCounts.unverified,
-      ],
+      [count("right"), count("underline")],
+      [compatibilityCounts.verified, compatibilityCounts.underlined],
     );
   }
 });
@@ -80,8 +88,7 @@ const categoryOf = {
   "Right too": "browsers",
   Underlined: "terminals",
   "Web page": "documents",
-  Partly: "browsers",
-  Unclear: "documents",
+  Notebook: "documents",
 };
 
 test("a measured app without a category fails loudly", () => {
@@ -113,14 +120,13 @@ test("groups follow the page's order: right apps first, then the exceptions, eac
           { name: "Another", result: "right" },
           { name: "Right", result: "right" },
           { name: "Right too", result: "right" },
-          { name: "Partly", result: "wrong" },
         ],
       },
       {
         category: "documents",
         apps: [
+          { name: "Sổ tay", result: "right" },
           { name: "Web page", result: "underline" },
-          { name: "Chưa rõ", result: "wrong" },
         ],
       },
       { category: "terminals", apps: [{ name: "Underlined", result: "underline" }] },

@@ -286,7 +286,6 @@ export const vi = {
     title: "Ứng dụng bạn dùng,",
     titleTail: " Dấu gõ đúng chưa?",
     lead: "Cách làm ấy chỉ có ích khi gõ đúng trong ứng dụng của bạn. Đã gõ thử {total} ứng dụng: {right} đúng ngay, {underline} cần bật gạch chân",
-    leadWrong: ", {apps} còn sai",
     categories: {
       browsers: "Trình duyệt",
       messaging: "Thư và tin nhắn",
@@ -294,13 +293,12 @@ export const vi = {
       codeEditors: "Lập trình",
       terminals: "Dòng lệnh",
       design: "Thiết kế, dựng phim",
+      other: "Ứng dụng khác",
     },
     right: "gõ đúng",
     underline: "cần bật gạch chân",
-    wrong: "còn gõ sai",
     untestedTitle: "Chưa gõ thử",
-    untestedText:
-      "{apps} và mọi ứng dụng không có tên ở đây. Bạn cứ dùng thử, gặp chữ sai thì báo để Dấu sửa.",
+    untestedText: "{apps} và nhiều ứng dụng nữa. Bạn cứ dùng thử, gặp chữ sai thì báo để Dấu sửa.",
     reportLink: "Báo ứng dụng gõ sai",
     underlineBefore: "Bật gạch chân thì từ đang gõ có nét gạch dưới, như ",
     underlineAfter:

@@ -25,6 +25,7 @@ export const appCategories = [
   "codeEditors",
   "terminals",
   "design",
+  "other",
 ] as const;
 
 export type AppCategory = (typeof appCategories)[number];
@@ -53,30 +54,44 @@ export const needsUnderline = (entry: CompatibilityEntry): boolean =>
   );
 
 export interface CompatibilitySplit {
-  /** Every measured app: the three groups below add up to it. */
+  /** Every measured app: the two groups below add up to it. */
   measured: number;
   verified: CompatibilityEntry[];
   /** Right once underlining is on. */
   underlined: CompatibilityEntry[];
-  /** Measured, but not enough to call typing correct. */
-  unverified: CompatibilityEntry[];
+}
+
+/**
+ * The measured apps. One that types wrong either way throws, which fails the build of the page: it
+ * joins the list with the version of Dấu that fixes it (docs/internal/Website.md).
+ */
+function settledApps(entries: readonly CompatibilityEntry[]): CompatibilityEntry[] {
+  const measured = entries.filter((entry) => entry.measured);
+  const wrong = measured.filter((entry) => !isVerified(entry) && !needsUnderline(entry));
+  if (wrong.length > 0) {
+    throw new Error(
+      `CompatibilityList.json: still types wrong, so not for the page yet: ${wrong.map(englishName).join(", ")}`,
+    );
+  }
+  return measured;
 }
 
 export function splitCompatibility(entries: readonly CompatibilityEntry[]): CompatibilitySplit {
-  const measured = entries.filter((entry) => entry.measured);
-  const verified = measured.filter(isVerified);
-  const underlined = measured.filter(needsUnderline);
-  const unverified = measured.filter((entry) => !isVerified(entry) && !needsUnderline(entry));
-  return { measured: measured.length, verified, underlined, unverified };
+  const measured = settledApps(entries);
+  return {
+    measured: measured.length,
+    verified: measured.filter(isVerified),
+    underlined: measured.filter(needsUnderline),
+  };
 }
 
-/** What the typing test found: right in place, right with underlining (D13), or still wrong. */
-export type AppResult = "right" | "underline" | "wrong";
+/** What the typing test found: right in place, or right with underlining (D13). */
+export type AppResult = "right" | "underline";
 
-const results: AppResult[] = ["right", "underline", "wrong"];
+const results: AppResult[] = ["right", "underline"];
 
 const resultOf = (entry: CompatibilityEntry): AppResult =>
-  isVerified(entry) ? "right" : needsUnderline(entry) ? "underline" : "wrong";
+  isVerified(entry) ? "right" : "underline";
 
 export interface AppGroup {
   category: AppCategory;
@@ -85,7 +100,7 @@ export interface AppGroup {
 
 /**
  * The measured apps by category, empty categories left out: the apps that type right first, then
- * the exceptions, each in `locale`'s alphabetical order. The category of an app is an editorial
+ * those that need underlining, each in `locale`'s alphabetical order. The category of an app is an editorial
  * choice kept in app-categories.json; an app without one throws, so a newly measured app cannot
  * drop off the page unnoticed.
  */
@@ -94,7 +109,7 @@ export function groupByCategory(
   categoryOf: Readonly<Record<string, string>>,
   locale: Locale,
 ): AppGroup[] {
-  const measured = entries.filter((entry) => entry.measured);
+  const measured = settledApps(entries);
   const names = measured.map(englishName);
   const missing = names.filter((name) => !(name in categoryOf));
   if (missing.length > 0) {

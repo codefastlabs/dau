@@ -357,6 +357,56 @@
       "inPlaceCorrect": true,
       "measuredMacOS": "27",
       "note": "AppKit. docs/internal/Compatibility.md 5.17."
+    },
+    {
+      "name": "Finder",
+      "bundleIDs": [
+        "com.apple.finder"
+      ],
+      "suggestUnderline": false,
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "AppKit. docs/internal/Compatibility.md 5.17."
+    },
+    {
+      "name": "Reminders",
+      "localizedNames": {
+        "vi": "Lời nhắc"
+      },
+      "bundleIDs": [
+        "com.apple.reminders"
+      ],
+      "suggestUnderline": false,
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "AppKit and SwiftUI. docs/internal/Compatibility.md 5.17."
+    },
+    {
+      "name": "Calendar",
+      "localizedNames": {
+        "vi": "Lịch"
+      },
+      "bundleIDs": [
+        "com.apple.iCal"
+      ],
+      "suggestUnderline": false,
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "AppKit and UIKit. docs/internal/Compatibility.md 5.17."
+    },
+    {
+      "name": "ChatGPT",
+      "bundleIDs": [
+        "com.openai.codex"
+      ],
+      "suggestUnderline": false,
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "Chromium. docs/internal/Compatibility.md 5.17."
     }
   ],
   "webApps": [

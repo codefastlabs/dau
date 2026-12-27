@@ -32,5 +32,9 @@
   "Terminal": "terminals",
   "Warp": "terminals",
   "CapCut": "design",
-  "Figma": "design"
+  "Figma": "design",
+  "ChatGPT": "other",
+  "Finder": "other",
+  "Calendar": "other",
+  "Reminders": "other"
 }

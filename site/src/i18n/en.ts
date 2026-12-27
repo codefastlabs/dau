@@ -287,7 +287,6 @@ export const en = {
     title: "Does Dấu type right",
     titleTail: " in your apps?",
     lead: "That only helps if it types right in the apps you use. Tested in {total} apps: right as is in {right}, right with underline on in {underline}",
-    leadWrong: ", not yet right in {apps}",
     categories: {
       browsers: "Browsers",
       messaging: "Mail and messaging",
@@ -295,13 +294,13 @@ export const en = {
       codeEditors: "Code editors",
       terminals: "Command line",
       design: "Design and video",
+      other: "Other apps",
     },
     right: "types right",
     underline: "needs underline on",
-    wrong: "still types wrong",
     untestedTitle: "Not tested yet",
     untestedText:
-      "{apps} and every app not named here. Give Dấu a try there, and if a word comes out wrong, report it so it can be fixed.",
+      "{apps} and many more. Give Dấu a try there, and if a word comes out wrong, report it so it can be fixed.",
     reportLink: "Report a typing problem",
     underlineBefore: "With underline on, the word you’re typing is underlined, like ",
     underlineAfter: ", until you finish it. You turn it on once per app, in Dấu’s settings window.",

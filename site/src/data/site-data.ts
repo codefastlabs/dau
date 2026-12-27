@@ -140,11 +140,10 @@ const split = splitCompatibility(compatibility);
 
 export const measuredAppCount: number = split.measured;
 
-/** How many measured apps type right in place, need underlining, and still type wrong. */
+/** How many measured apps type right in place, and how many need underlining. */
 export const compatibilityCounts = {
   verified: split.verified.length,
   underlined: split.underlined.length,
-  unverified: split.unverified.length,
 };
 
 const categoryOf: Record<string, string> = appCategoriesFile;
@@ -160,11 +159,6 @@ export function measuredAppGroups(locale: Locale): AppGroup[] {
 /** Names, in `locale`, of the web pages that need underlining: it is turned on for their browser. */
 export function underlinedWebApps(locale: Locale): string[] {
   return webApps.filter(needsUnderline).map((app) => displayName(app, locale));
-}
-
-/** Names, in `locale`, of the measured apps that still type wrong. */
-export function wrongApps(locale: Locale): string[] {
-  return split.unverified.map((app) => displayName(app, locale));
 }
 
 /** Well-known apps nobody has typed in yet, by the name docs/internal/Compatibility.md gives them. */

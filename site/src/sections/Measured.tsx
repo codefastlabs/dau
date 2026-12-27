@@ -10,7 +10,6 @@ import {
   underlinedWebApps,
   untestedApps,
   verifiedMacOS,
-  wrongApps,
 } from "#data/site-data";
 import type { AppCategory, AppResult } from "#data/compatibility";
 import { format, joinList } from "#i18n/locale";
@@ -57,12 +56,19 @@ const categoryIcons: Record<AppCategory, ReactNode> = {
       <path d="M14 7l3 3" />
     </>
   ),
+  other: (
+    <>
+      <path d="M4 4h6v6H4z" />
+      <path d="M14 4h6v6h-6z" />
+      <path d="M4 14h6v6H4z" />
+      <path d="M14 14h6v6h-6z" />
+    </>
+  ),
 };
 
 const noteStyle: Record<AppResult, string> = {
   right: "sr-only",
   underline: "block text-[13px] leading-[1.45] font-normal text-slate",
-  wrong: "block text-[13px] leading-[1.45] font-bold text-ink",
 };
 
 /** A name keeps to one line, so a sentence never breaks inside "Google Docs". */
@@ -73,7 +79,6 @@ const card = "flex min-w-0 flex-col rounded-[20px] p-[18px] min-[560px]:p-5";
 /** Whether Dấu types right in the reader's apps: every app it was typed in, by kind, with its result. */
 export function Measured({ locale, messages }: SectionProps) {
   const t = messages.measured;
-  const wrong = wrongApps(locale).map(onOneLine);
   const underlinedInBrowser = underlinedWebApps(locale).map(onOneLine);
   return (
     <Section id="measured" className="bg-mist">
@@ -86,7 +91,7 @@ export function Measured({ locale, messages }: SectionProps) {
           total: measuredAppCount,
           right: compatibilityCounts.verified,
           underline: compatibilityCounts.underlined,
-        })}${wrong.length > 0 ? format(t.leadWrong, { apps: joinList(wrong, locale) }) : ""}.`}
+        })}.`}
       />
       <ul
         data-reveal
@@ -131,9 +136,7 @@ export function Measured({ locale, messages }: SectionProps) {
             </ul>
           </li>
         ))}
-        <li
-          className={`${card} gap-2.5 border-[1.5px] border-dashed border-ink/30 min-[560px]:col-span-2`}
-        >
+        <li className={`${card} gap-2.5 border-[1.5px] border-dashed border-ink/30`}>
           <span className="text-base leading-tight font-bold text-ink">{t.untestedTitle}</span>
           <p className="m-0 text-[15px] leading-normal text-slate">
             {format(t.untestedText, {
