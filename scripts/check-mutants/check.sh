@@ -332,8 +332,9 @@ for k in {1..$workers}; do
   (( k == 1 )) && from=$root/Packages/ || from=$work/w1/Packages/
   rsync -a --delete --exclude .build $from $work/w$k/Packages/ \
     || log_die 2 "rsync lỗi khi chép Packages/ vào $work/w$k"
-  # Some tests read repo files relative to their own path (docs/, site/); link them beside the copy.
-  for d in docs site; do
+  # Some tests read repo files relative to their own path (docs/, site/, scripts/); link them beside the
+  # copy.
+  for d in docs site scripts; do
     [[ -e $root/$d ]] && ln -sfn $root/$d $work/w$k/$d
   done
 done

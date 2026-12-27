@@ -103,6 +103,8 @@
                     " bksp=\(wait.applied ? "applied" : "timeout") bksp_asks=\(wait.asks) bksp_wait_ns=\(calls.waitNs)"
             }
             if let target = p?.backspaceTarget { fields += " bksp_deletes=\(target.rawValue)" }
+            if p?.tookBackBackspace == true { fields += " bksp_before=spent" }
+            if let atOnce = p?.answersAtOnce { fields += " at_once=\(atOnce ? 1 : 0)" }
             fields += p?.held.logFields ?? ""
             fields += " mid_replace=\(p?.answeredMidReplacement == true ? 1 : 0)"
             if let p {

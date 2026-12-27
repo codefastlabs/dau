@@ -32,9 +32,22 @@ final class FakeDocument: InPlaceClient {
     /// Current time of the scripted session.
     var now: TimeInterval = 0
 
+    /// The field is AppKit's own text view (`InPlaceClient.answersAtOnce`).
+    var isAppKitText = false
+    /// How often the input method asked for that.
+    var fieldAsks = 0
+    /// ⌫s the app spends on something of its own, as Spotlight on a suggestion the input method
+    /// is not told of: the text and the caret stay (Compatibility.md 5.16).
+    var spentBackspaces = 0
+
     init(_ text: String = "") {
         self.text = text
         cursor = text.utf16.count
+    }
+
+    var answersAtOnce: Bool {
+        fieldAsks += 1
+        return isAppKitText
     }
 
     /// The input method waits (N3 "Ngoại lệ sau ⌫ chưa áp"): the session clock moves on.
@@ -100,6 +113,10 @@ final class FakeDocument: InPlaceClient {
                 replacementRange: NSRange(location: NSNotFound, length: NSNotFound))
             calls.removeLast()
         case .backspace:
+            if spentBackspaces > 0 {
+                spentBackspaces -= 1
+                return
+            }
             guard cursor > 0 else { return }
             let length = max(selectionLength, 1)
             let ns = NSMutableString(string: text)

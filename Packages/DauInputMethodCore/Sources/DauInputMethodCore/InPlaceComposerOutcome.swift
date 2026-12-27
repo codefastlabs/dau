@@ -96,6 +96,11 @@ extension InPlaceComposer {
         public internal(set) var backspaceWait: BackspaceWait?
         /// What this ⌫ in a word deletes (Debug perf log, tests); nil: no ⌫, or no word.
         public internal(set) var backspaceTarget: BackspaceTarget?
+        /// The ⌫ before this key deleted nothing, and the word went back to before it (Debug perf
+        /// log, tests).
+        public internal(set) var tookBackBackspace = false
+        /// The field answers at once (`InPlaceClient.answersAtOnce`); nil: not asked yet.
+        public internal(set) var answersAtOnce: Bool?
         public internal(set) var held = HeldCheck()
         /// The app answered with the range of a replacement it was still applying
         /// (`CursorTracker.caretBeforeReplacing`; Debug perf log, tests).

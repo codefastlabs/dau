@@ -47,9 +47,11 @@ commit=$(git rev-parse --verify --quiet "$ref^{commit}") || arg_missing "--ref: 
 
 # What each part of --all reads. A part passes for the content of these paths, not for a commit.
 parts=(static tests scripts xcode mutants)
+# Sentences a test of DauInputMethodCore types too.
+sentences=scripts/selftest/typing/spotlight-sentences.tsv
 typeset -A inputs=(
   static  "Packages Apps Resources scripts .githooks .claude/hooks .swift-format"
-  tests   "Packages Apps/Dau"
+  tests   "Packages Apps/Dau $sentences"
   scripts "scripts .githooks .claude/hooks"
   xcode   "Packages Apps Resources project.yml"
   mutants "Packages/DauEngine Packages/DauShared Packages/DauInputMethodCore scripts/check-mutants"
@@ -138,7 +140,7 @@ else
   engine=0 shared=0 core=0 app=0
   has 'Packages/DauEngine/*~*.md' && engine=1 shared=1 core=1 app=1
   has 'Packages/DauShared/*~*.md' && shared=1 core=1 app=1
-  has 'Packages/DauInputMethodCore/*~*.md' && core=1
+  has "(Packages/DauInputMethodCore/*~*.md|$sentences)" && core=1
   has 'Apps/Dau/*~*.md' && app=1
   (( engine )) && swift_tests DauEngine Packages/DauEngine
   (( shared )) && swift_tests DauShared Packages/DauShared

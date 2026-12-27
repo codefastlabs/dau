@@ -16,14 +16,16 @@ struct InPlaceComposerEditSweepTests {
         .appendingPathComponent("build/word-lists/english-100k.txt")
     static let parts = 8
 
-    static func typed(_ keys: String) -> String {
-        var session = InPlaceSession()
-        session.type(keys)
-        return session.doc.text
-    }
-
-    @Test("the word comes out as typed", .enabled(if: enabled), arguments: 0..<parts)
-    func edited(part: Int) throws {
+    @Test(
+        "the word comes out as typed, in AppKit's own text view too", .enabled(if: enabled),
+        arguments: 0..<parts, [false, true])
+    func edited(part: Int, inAppKitText: Bool) throws {
+        func typed(_ keys: String) -> String {
+            var session = InPlaceSession()
+            session.doc.isAppKitText = inAppKitText
+            session.type(keys)
+            return session.doc.text
+        }
         try #require(
             FileManager.default.fileExists(atPath: Self.list.path),
             "\(Self.list.path) is absent; run scripts/research/external-tests/fetch-word-lists.sh")
@@ -34,16 +36,16 @@ struct InPlaceComposerEditSweepTests {
         var wrong: [String] = []
         for index in stride(from: part, to: words.count, by: Self.parts) {
             let word = words[index]
-            guard Self.typed(word + " ") == word + " " else { continue }
+            guard typed(word + " ") == word + " " else { continue }
             for deleted in 1..<word.count {
                 let keys =
                     word + " " + String(repeating: "⌫", count: deleted + 1)
                     + word.suffix(deleted) + " "
                 paths += 1
-                let text = Self.typed(keys)
+                let text = typed(keys)
                 // D20 "Từ D4 vừa khôi phục sau gõ đúp": the last key acts on the remembered
                 // composition, as if the Space and its ⌫ were never typed.
-                let remembered = deleted == 1 ? Self.typed(word + "⌫" + word.suffix(1) + " ") : nil
+                let remembered = deleted == 1 ? typed(word + "⌫" + word.suffix(1) + " ") : nil
                 if text != word + " " && text != remembered { wrong.append("\(keys)→ \(text)") }
             }
         }

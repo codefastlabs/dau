@@ -15,7 +15,7 @@ import Testing
 /// the person does with the mouse in an app that tells of no click, as JetBrains IDEs: `◂` puts the
 /// caret one letter back, `▣` selects the word before it, `↶` undoes the last change. At `✎` macOS
 /// corrects the word before the last character (`corrections`), and from `⊘` on the field gives no
-/// text.
+/// text. `␡` is a ⌫ the app spends on a suggestion of its own, in AppKit's text view.
 ///
 /// Older versions of the input method are built with this file: it uses only `FakeDocument`,
 /// `UnseenShortcut` and what `InPlaceComposer` does at a key and at ⌃.
@@ -140,6 +140,20 @@ struct TypingCase {
         }
     }
 
+    /// `count` such lines in AppKit's text view, where the app spends the first ⌫ on a suggestion of
+    /// its own, as Spotlight does, and the person presses ⌫ again. The text must be the one without
+    /// that ⌫.
+    static func linesWithSpentBackspaces(_ count: Int) -> [TypingCase] {
+        linesWithSlips(count, seed: 8) { word, random in
+            let retyped = word.keys.suffix(Int.random(in: 1...2, using: &random))
+            return word.keys + "␡" + String(repeating: "⌫", count: retyped.count) + retyped
+        }.map { line in
+            let plain = line.keys.replacingOccurrences(of: "␡", with: "")
+            return TypingCase(
+                keys: line.keys, expected: TypingCase(keys: plain, expected: nil).typed().text)
+        }
+    }
+
     /// `count` lines whose last word, a slip and its ⌫ in half of them, is clicked into, selected, or
     /// taken back by an undo with the mouse, and goes on or ends after that.
     static func linesWithUnseenMouse(
@@ -250,6 +264,7 @@ struct TypingCase {
         var composer = InPlaceComposer()
         composer.addMarksEnabled = settings.addMarksToTypedWords
         let field = FakeDocument()
+        field.isAppKitText = keys.contains("␡")
         let client: any InPlaceClient =
             keys.contains(where: "␈␗◂▣↶✎".contains) ? FieldCuttingRanges(document: field) : field
         var modifiers = UnseenShortcut()
@@ -298,6 +313,9 @@ struct TypingCase {
                 field.noText = true
                 continue
             case "⌫": route = .backspace
+            case "␡":
+                field.spentBackspaces += 1
+                route = .backspace
             case "←": route = .ignore
             case "⏎": route = .endWord
             default: route = .character(key)
@@ -386,6 +404,7 @@ struct TypingChangeTests {
         var cases: [TypingCase] = Array(TypingCase.aroundUnseenReturn.prefix(300))
         cases += TypingCase.lines(300) + TypingCase.linesWithDeletedWords(300)
         cases += TypingCase.linesWithNoText(300).filter { $0.expected != nil }
+        cases += TypingCase.linesWithSpentBackspaces(300)
         for item in cases { #expect(item.typed().text == item.expected, "\(item.keys)") }
         for item in TypingCase.lines(300, of: TypingCase.vniWords) {
             #expect(item.typed(.vni).text == item.expected, "\(item.keys)")
@@ -410,7 +429,7 @@ struct TypingChangeTests {
             TypingCase.aroundUnseenReturn + TypingCase.lines(6000) + TypingCase.editedLines(6000)
             + TypingCase.linesWithDeletedWords(2000) + TypingCase.linesWithUnseenBackspaces(2000)
             + TypingCase.linesWithUnseenMouse(3000) + TypingCase.linesWithCorrections(1500)
-            + TypingCase.linesWithNoText(750)
+            + TypingCase.linesWithNoText(750) + TypingCase.linesWithSpentBackspaces(2000)
         var vniCases =
             TypingCase.lines(1500, of: TypingCase.vniWords)
             + TypingCase.editedLines(1500, of: TypingCase.vniWords)

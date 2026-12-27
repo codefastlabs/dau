@@ -142,6 +142,8 @@ extension InPlaceComposer {
             }
             outcome.backspaceWait = thisKey.wait
             outcome.backspaceTarget = thisKey.backspaceTarget
+            outcome.tookBackBackspace = thisKey.tookBackBackspace
+            outcome.answersAtOnce = activation.answersAtOnce
             outcome.held = heldAfterKey
             outcome.answeredMidReplacement = thisKey.answeredMidReplacement
             outcome.fieldProbe = thisKey.probe
@@ -151,6 +153,8 @@ extension InPlaceComposer {
             var outcome = handleTracked(route, time: time, engine: &engine, client: client)
             outcome.backspaceWait = thisKey.wait
             outcome.backspaceTarget = thisKey.backspaceTarget
+            outcome.tookBackBackspace = thisKey.tookBackBackspace
+            outcome.answersAtOnce = activation.answersAtOnce
             outcome.held = heldAfterKey
             outcome.answeredMidReplacement = thisKey.answeredMidReplacement
             outcome.fieldProbe = thisKey.probe
@@ -172,6 +176,7 @@ extension InPlaceComposer {
         client: some InPlaceClient
     ) -> Outcome {
         thisKey = KeyState(route, after: lastKey, in: wordState)
+        takeBackSpentBackspace(before: route, engine: &engine, client: client)
         lastKey = LastKey()
         var shownBefore: [Unicode.Scalar]?
         if case .character = route, engine.lastShown != nil { shownBefore = engine.shown }
@@ -235,6 +240,7 @@ extension InPlaceComposer {
             return ended ?? Outcome(kind: .reset)
         case .backspace:
             var ended: Outcome?
+            let sent = stateBeforeBackspace(engine: engine, client: client)
             if engine.isComposing {
                 let (target, answer) = askBeforeBackspace(in: engine, client: client)
                 thisKey.backspaceTarget = target
@@ -281,6 +287,7 @@ extension InPlaceComposer {
                 retype.composed = shown
                 lastKey.firstRetypedKey = retype
             }
+            if ended == nil { lastKey.sentBackspace = sent }
             return ended ?? outcome
         case .endWord:
             wordEndDelivery.noteGiven()

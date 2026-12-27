@@ -19,7 +19,7 @@ extension InPlaceComposer {
     mutating func askBeforeBackspace(
         in word: VietEngine, client: some InPlaceClient
     ) -> (target: BackspaceTarget, answer: NSRange) {
-        let answer = currentAnswer(of: client)
+        let answer = thisKey.selection ?? currentAnswer(of: client)
         // The answer as it came: `answer` takes one letter selected there for the last ⌫ still being
         // applied (`CursorTracker.caretBeforeReplacing`).
         if let selected = thisKey.answer, selected.length > 0,

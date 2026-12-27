@@ -1,0 +1,87 @@
+# What people type into Spotlight, for boxes.sh --sentences. Spotlight draws a suggestion after the
+# word, which it does not tell the input method of, and spends the first ⌫ on it (Compatibility.md 5.16).
+# The sentences follow what the box may hold at a key: a suggestion, none, a selection, nothing, the
+# text of the last time. On macOS 27.3 no key takes the suggestion into the box: → ⇥ and ↓ go to the
+# results, ⌘→ and End stay at the end of the text.
+#
+# id      kebab-case, once in the file
+# keys    keys of KeySender.swift. ⌫, {opt+delete} and {cmd+delete} are pressed the way a person does:
+#         again when nothing went. {delete} is a ⌫ pressed in the rhythm of the letters, without a
+#         look. {wait:MS} is the person reading the box. {spotlight} closes the box or opens it again,
+#         and {spotlight!} opens it and types on at once. § marks the text the box shows there, which
+#         only the app knows
+# expect  what the person wants to see; § is the text marked above
+# kept    the text when the app spent the first {delete} of a run: the letter the person sees stay,
+#         then what they typed. - when there is none, or when it makes no difference
+# why     what the sentence tries, for the report
+id	keys	expect	kept	why
+# Typed straight through
+weather	thowif tieets Haf Nooij hoom nay	thời tiết Hà Nội hôm nay	-	gõ thẳng, kết quả đổi theo từng chữ
+free-marks	quans phowr ngon gaafn ddaya	quán phở ngon gần đây	-	đặt dấu tự do
+question	hoom nay trowif cos muwa khoong nhir?	hôm nay trời có mưa không nhỉ?	-	câu hỏi dài
+numbers	15% cuar 320.000	15% của 320.000	-	phép tính
+date	lichj nghir Teets 2027	lịch nghỉ Tết 2027	-	chữ rồi số
+english	tair spotify cho mac mowis	tải spotify cho mac mới	-	từ tiếng Anh giữa câu
+app-name	terminal 	terminal	-	tên ứng dụng tiếng Anh
+file-name	baos caos nawm mowis.pdf	báo cáo năm mới.pdf	-	tên tệp có đuôi
+web-address	vnexpress.net	vnexpress.net	-	địa chỉ trang web
+capitals	DDAF LATJ muaf hoa	ĐÀ LẠT mùa hoa	-	chữ hoa
+# A pause, then a mark on the word before the suggestion
+mark-after-pause	thowif tieets haf noi{wait:900}oj	thời tiết hà nội	-	gợi ý đã hiện rồi mới thêm mũ và dấu
+tone-after-pause	cachs lamf banh{wait:900}s mif	cách làm bánh mì	-	gợi ý đã hiện rồi mới thêm dấu
+dd-after-pause	quans cafe gaanf daay{wait:900}d	quán cafe gần đây	-	gợi ý đã hiện rồi mới gõ đ
+# A slip seen, taken back and typed again
+letter	thowif tieets haf noi{wait:900}⌫oij	thời tiết hà nội	-	xoá chữ thường, gõ lại có dấu
+marked-letter	bieenr Nha Trang ddej{wait:900}⌫epj	biển Nha Trang đẹp	-	xoá chữ có dấu
+no-pause	thowif tieets haf noi⌫oij	thời tiết hà nội	-	xoá ngay khi vừa gõ
+long-pause	thowif tieets Ddaf Lajy{wait:3000}⌫t	thời tiết Đà Lạt	-	ba giây sau mới xoá, mọi kết quả đã về
+first-word	bieemr{wait:700}⌫n ddepj	biển đẹp	-	từ đầu tiên của ô
+then-space	nhacj Trinhj Coongg{wait:700}⌫ Sown	nhạc Trịnh Công Sơn	-	xoá rồi gõ dấu cách
+then-digit	lichj nghir Teets 2028{wait:700}⌫7	lịch nghỉ Tết 2027	-	xoá một chữ số
+then-tone	anhr nhan{wait:700}⌫f mowis	ảnh nhà mới	-	xoá rồi gõ phím dấu
+then-hat	hon{wait:700}⌫om nay ddi chowi	hôm nay đi chơi	-	xoá rồi gõ mũ
+then-hook	banr ddoof trui{wait:700}⌫wowngf hocj	bản đồ trường học	-	xoá rồi gõ móc
+back-to-dd	dduwowngf ddo{wait:700}⌫i Hooij An	đường đi Hội An	-	xoá tới chữ đ
+two-letters	vieecj caanf lafi{wait:700}⌫⌫amf nhanh	việc cần làm nhanh	-	xoá hai chữ, chữ sau có dấu
+three-letters	vieecj hoom mai{wait:700}⌫⌫⌫nay	việc hôm nay	-	đổi ý, xoá cả từ
+into-previous-word	hocj tieengs Anhh {wait:700}⌫⌫ online	học tiếng Anh online	-	xoá qua dấu cách về từ trước
+english-slip	web serber{wait:700}⌫⌫⌫ver mowis	web server mới	-	xoá giữa từ tiếng Anh
+app-slip	keynoye{wait:700}⌫⌫te 	keynote	-	xoá giữa tên ứng dụng
+capital-slip	Dduwowngf hoa Nguyeenx Huej{wait:700}⌫ee	Đường hoa Nguyễn Huệ	-	tên riêng
+after-comma	phowr, buns, banhs mify{wait:700}⌫ ngon	phở, bún, bánh mì ngon	-	câu có dấu phẩy
+two-slips	nhacj vuii{wait:500}⌫ cho bes yeey{wait:500}⌫u	nhạc vui cho bé yêu	-	hai lần gõ nhầm trong một câu
+back-and-forth	thieepj mungf{wait:600}⌫⌫⌫uwng{wait:600}⌫⌫ngf sinh nhaatj	thiệp mừng sinh nhật	-	gõ, xoá, gõ, xoá trong cùng một từ
+long	nhacj khoong lowif nhej nhangf cho bes ngur ngon vaof buooir toois cuoois tuaanf nayfh{wait:900}⌫	nhạc không lời nhẹ nhàng cho bé ngủ ngon vào buổi tối cuối tuần này	-	câu dài hơn ô
+own-sentence	car nhaf minhf cungf ddi chowi xuaam{wait:900}⌫n vui	cả nhà mình cùng đi chơi xuân vui	-	câu riêng, thường không có gợi ý
+# Taken back in the rhythm of the letters, without a look
+blind-one	quans phowr ngol{delete}n gaanf ddaay	quán phở ngon gần đây	quán phở ngoln gần đây	xoá một chữ không nhìn
+blind-marked	bieenr Nha Trang ddej{delete}epj	biển Nha Trang đẹp	biển Nha Trang đêpj	xoá chữ có dấu không nhìn
+blind-two	thowif tieets haf noi{delete}{delete}ooij	thời tiết hà nội	thời tiết hà nooij	xoá hai chữ không nhìn
+blind-word	vieecj hoom mai{delete}{delete}{delete}nay	việc hôm nay	việc hôm mnay	xoá cả từ không nhìn
+held	hinhf neenf{delete}{delete}{delete}{delete}{delete}{delete}{delete}{delete}{delete}{delete}{delete}{delete}bieenr ddepj	biển đẹp	-	giữ ⌫ tới khi ô trống rồi gõ câu khác
+# Around a space
+mark-over-space	nhac {wait:700}⌫j vui	nhạc vui	-	xoá dấu cách rồi thêm dấu cho từ trước
+mark-over-space-blind	thang {delete}s ba	tháng ba	thang s ba	như trên, không nhìn
+# A word or the whole line gone at once
+word-delete	thowif tieets Huees{wait:700}{opt+delete}Haf Nooij	thời tiết Hà Nội	-	⌥⌫ xoá một từ
+line-delete	bieenr Nha Trang{wait:700}{cmd+delete}nuis Baf Naf	núi Bà Nà	-	⌘⌫ xoá cả câu
+all-delete	banr ddoof{cmd+a}{delete}lichj tuaanf nayf	lịch tuần này	-	⌘A rồi ⌫
+type-over	vieecj lamf{cmd+a}khoas hocj tieengs Anh	khoá học tiếng Anh	-	⌘A rồi gõ đè
+# The caret moved
+mark-in-earlier-word	hinhf neenf Ha Nooij←←←←f	hình nền Hà Nội	-	mũi tên về từ trước rồi thêm dấu
+delete-in-earlier-word	bieenr Nha Trangg ddepj←←←←⌫	biển Nha Trang đẹp	-	mũi tên về từ trước rồi xoá
+insert-in-the-middle	quans gaanf ddaay←←←←←←←phowr ngon 	quán phở ngon gần đây	-	chèn từ vào giữa câu
+back-to-the-end	quans gaanf ddaay←←←←←←←phowr ngon {cmd+right} nhes	quán phở ngon gần đây nhé	-	chèn vào giữa, về cuối câu rồi gõ tiếp
+word-type-over	thowif tieets Huees⇱Haf Nooij	thời tiết Hà Nội	-	chọn từ cuối rồi gõ đè
+word-select-delete	quans phowr bof⇱{delete}gaf	quán phở gà	-	chọn từ cuối, xoá rồi gõ
+end-then-mark	thowif tieets haf noi{wait:900}{end}oj	thời tiết hà nội	-	về cuối câu bằng End rồi thêm dấu
+end-then-delete	bieenr nha trangg{wait:900}{cmd+right}⌫ ddepj	biển nha trang đẹp	-	về cuối câu bằng ⌘→ rồi xoá
+# A result picked with the arrow, then more letters
+pick-then-type	thowif tieets{wait:700}{down}{wait:300} Ddaf Latj	thời tiết Đà Lạt	-	mũi tên xuống chọn kết quả rồi gõ tiếp
+pick-then-mark	nhac{wait:700}{down}{wait:300}j vui	nhạc vui	-	mũi tên xuống rồi thêm dấu cho từ vừa gõ
+# The change undone
+undo	nhacj vui{wait:600}⌫{cmd+z}{wait:300}§ nhoonj	§ nhộn	-	hoàn tác rồi gõ tiếp
+# The box closed and opened again
+reopen	bieenr ddepj{spotlight}{spotlight}nuis Baf Naf	núi Bà Nà	-	đóng, mở lại rồi gõ câu mới
+reopen-go-on	bieenr ddepj{spotlight}{spotlight}{right}§ nhaats	§ nhất	-	đóng, mở lại rồi gõ tiếp câu cũ
+open-and-type	{spotlight}{spotlight!}thowif tieets Haf Nooij	thời tiết Hà Nội	-	mở ô rồi gõ ngay, không chờ

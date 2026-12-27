@@ -72,11 +72,15 @@ struct InPlaceSession {
         consumed.append(outcome.consumed)
     }
 
-    /// `⌫` Backspace, `←` an arrow (reset), `⏎` Return; anything else is a character.
+    /// `⌫` Backspace, `␡` one the app spends on something of its own, `←` an arrow (reset), `⏎`
+    /// Return; anything else is a character.
     mutating func type(_ keys: String) {
         for c in keys.unicodeScalars {
             switch c {
             case "⌫": key(.backspace)
+            case "␡":
+                doc.spentBackspaces += 1
+                key(.backspace)
             case "←": key(.ignore)
             case "⏎": key(.endWord)
             default: key(.character(c))

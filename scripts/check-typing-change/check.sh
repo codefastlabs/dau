@@ -14,7 +14,8 @@
 #                method seeing it. ◂, ▣ and ↶ are the mouse in an app that does not tell of it: the
 #                caret one letter back, the word before it selected, the last change undone. At ✎ macOS
 #                corrects the word before the last character, if it was seen to correct it; from ⊘
-#                on the field gives no text
+#                on the field gives no text. ␡ is a ⌫ the app spends on a suggestion of its own, as Spotlight
+#                does (AppKit's text view from the first key on)
 #   -h, --help   print this text
 #
 # Copies, builds and results are in build/typing-change; the text of a commit is typed once and kept.
@@ -45,14 +46,13 @@ stage=$(mktemp -d); trap 'rm -rf $stage' EXIT
 keyfile=''
 if (( $#keys )); then keyfile=$stage/keys; print -rl -- $keys > $keyfile; fi
 
-# Keeps of the package's tests only the field and the sequences, so any commit builds, and fast.
+# Keeps of the package's tests only the field and the sequences, both of the working tree, so any
+# commit builds, and fast.
 # Unchanged files keep their date, and so their build.
 mirror() { # before|after, $stage/<it>/Packages filled
   local from=$stage/$1 f
-  for f in $from/$tests/*(N); do
-    [[ ${f:t} == FakeDocument.swift ]] || rm -rf $f
-  done
-  cp $list $from/$tests/
+  for f in $from/$tests/*(N); do rm -rf $f; done
+  cp $list $root/$tests/FakeDocument.swift $from/$tests/
   rsync -rc --delete --exclude .build $from/Packages/ $work/$1/Packages/
 }
 
@@ -70,7 +70,7 @@ type_keys() { # before|after: writes $work/<it>.tsv
 mkdir -p $stage/{before,after} $work/{before,after}/Packages
 log_step "So bộ gõ của ${commit[1,8]} với cây làm việc"
 rsync -a --exclude .build $root/Packages $stage/after/ && mirror after || log_die 2 "Không chép được Packages/"
-stamp="$(git -C $root rev-parse ${commit}:Packages) $(cksum < $list)"
+stamp="$(git -C $root rev-parse ${commit}:Packages) $(cat $list $root/$tests/FakeDocument.swift | cksum)"
 type_keys after & after_pid=$!
 if [[ -z $keyfile && -s $work/before.kept && $(<$work/before.stamp) == $stamp ]]; then
   cp $work/before.kept $work/before.tsv; before_rc=0

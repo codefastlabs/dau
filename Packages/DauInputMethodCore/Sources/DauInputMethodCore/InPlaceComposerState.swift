@@ -42,6 +42,8 @@ extension InPlaceComposer {
         var held = HeldCheck()
         /// What this ⌫ in the word deletes (`askBeforeBackspace`).
         var backspaceTarget: BackspaceTarget?
+        /// The ⌫ before this key deleted nothing (`takeBackSpentBackspace`).
+        var tookBackBackspace = false
         #if DEBUG
             /// What `checkLockedWord` found where the text is not the engine's word.
             var lockedWordCheck: (TypedWordRead, TypedWordReadProof)?
@@ -122,6 +124,8 @@ extension InPlaceComposer {
         var caretBeforeDeletion: Int?
         /// The key was a ⌫ in the word: what the app answered before acting on it.
         var backspaceAnswer: NSRange?
+        /// The key was a ⌫ in a field that answers at once (`takeBackSpentBackspace`).
+        var sentBackspace: SentBackspace?
         /// The key overtyped a selection and went to the app (`passOverSelection`).
         var overtypeNotApplied: KeyNotApplied?
         /// The key moved the caret or the selection and went to the app (`KeyRoute.movesCaret`):
@@ -189,6 +193,8 @@ extension InPlaceComposer {
         var wordEndDelivery = WordEndDelivery.unknown
         /// How the client applies a replacement range.
         var field = FieldReplacement()
+        /// `fieldAnswersAtOnce`; nil: not asked yet.
+        var answersAtOnce: Bool?
         /// A key that only added text at the caret was sent as a replacement to probe the field
         /// (`probeFieldEarly`); once per activation.
         var probedEarly = false

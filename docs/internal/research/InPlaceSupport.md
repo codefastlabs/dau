@@ -53,7 +53,7 @@ Bảng dưới đọc từ mã nguồn, trừ ô ghi "đã đo". Cột "Thuộc 
 
 | Bộ công cụ | Vùng thay | Con trỏ khi không bôi đen | Thuộc tính khai | Thay tại chỗ |
 |---|---|---|---|---|
-| AppKit (`NSTextView`) | làm theo | đúng chỗ | 12 thuộc tính, có vùng thay và hoàn tác chèn | đúng, đã đo |
+| AppKit (`NSTextView`) | làm theo | đúng chỗ | 12 thuộc tính, có vùng thay, hoàn tác chèn, phông chữ và ngôn ngữ | đúng, đã đo |
 | Chromium, Firefox | làm theo | đúng chỗ, có lúc chậm | gạch chân, màu gạch chân, đoạn soạn, vùng thay | đúng, đã đo |
 | WebKit | làm theo | đúng chỗ | 7 thuộc tính, có hoàn tác chèn | đúng, đã đo |
 | Qt từ 6.2, ô chuẩn | làm theo | đúng chỗ | gạch chân, màu gạch chân, màu chữ, màu nền | đúng theo mã |
@@ -69,6 +69,7 @@ Bảng dưới đọc từ mã nguồn, trừ ô ghi "đã đo". Cột "Thuộc 
 | GLFW, Godot, winit | bỏ | không có vị trí | không có; winit khai gạch chân và đoạn soạn | phím đi nguyên, theo mã |
 
 - **Ô khai vùng thay hay hoàn tác chèn thì làm theo vùng thay.** Chiều ngược lại không đúng: ô chuẩn của Qt từ 6.2 không khai mà vẫn làm theo. Vì vậy danh sách này chỉ dùng để loại các ô chắc chắn thay được, còn ô không khai thì phải xem nó báo con trỏ ở đâu. Các ô web tự vẽ như terminal xterm.js và Figma là ngoại lệ: Chromium khai cho cả trang, còn phần vẽ thì không theo.
+- **Trong bảng này, chỉ ô chữ của AppKit khai cả phông chữ (`NSFont`) lẫn ngôn ngữ (`NSLanguage`).** Dấu dùng hai thuộc tính đó để biết ô áp xong mỗi phím rồi phím sau mới tới bộ gõ (D11 (Kiểm tra ngữ cảnh), ý "⌫ trong từ"). Ô tìm của Spotlight trên macOS 27.3 cũng khai cả hai (đo ngày 27/12/2026 bằng bản Debug).
 - **IMK đưa nguyên danh sách này tới bộ gõ**, và thêm `NSDictationHiliteMarkedText` (đo ở CapCut 10.0.0).
 - **Vị trí 0 là dấu hiệu đáng tin.** Log của các lượt gõ thật từ ngày 18 tới 25/12/2026 trên máy M3 Max có 12 app, gồm cả trang bận tới 900:1000 và máy tải nặng. Trong 5.971 lần thay chữ khi Dấu đang theo dõi con trỏ, 1.183 lần nằm ở sáu ký tự đầu văn bản và không lần nào app trả `{0, 0}`. Ở phím đầu của từ cũng vậy: 0 trên 72 lần. Chromium còn có lý do trong mã: nó tự dời con trỏ trong bộ đệm sau mỗi lần chèn ([`TerminalAndUnderline.md`](TerminalAndUnderline.md) mục 2), nên câu trả lời khác 0 ngay sau ký tự đầu.
 - **Ô trống cũng báo 0.** Ở phím đầu của một ô trống, không phân biệt được ô thường với ô luôn báo 0. Từ thứ hai trở đi thì phân biệt được.
