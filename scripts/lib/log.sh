@@ -216,7 +216,6 @@ _dau_finish() { # exit status
     [[ -n $_dau_phase ]] && _dau_phase_end fail "dừng"
     [[ -z $_dau_notes_file ]] || rm -f -- $_dau_notes_file{,.status}
     if (( ! _dau_done_said && st != 0 )); then
-      _dau_set_worst fail
       _dau_done_said=1
       print -r -- "==> fail · dừng, mã thoát $st"
     fi
@@ -230,7 +229,13 @@ _dau_finish() { # exit status
   return 0
 }
 
-_dau_log_exit() { _dau_finish $?; }
+# When `exit` is called inside a function, zsh ends this hook after the first function it calls, so the
+# file goes here and nothing comes after _dau_finish.
+_dau_log_exit() {
+  local -i st=$?
+  (( sysparams[pid] == _dau_main_pid )) && rm -f -- $_dau_worst_file
+  _dau_finish $st
+}
 
 TRAPZERR() {
   local -i st=$?
