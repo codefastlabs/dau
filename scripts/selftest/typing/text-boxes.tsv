@@ -18,7 +18,7 @@
 # Only boxes with such evidence are listed: one somebody expects in an app goes in once it is seen.
 # A box that nobody has typed in keeps "-" in typed, so what is missing shows here.
 app	box	name	kind	depth	text	open	leave	start	seen	typed	note
-spotlight	search	Ô tìm	system	full	query	spotlight	key {esc}	-	screen	-	Trên macOS 27.3 ô này thuộc Siri AI
+spotlight	search	Ô tìm	system	full	query	spotlight	key {esc}	-	screen	27/12/2026, 1.0, sai khi ⌫ giữa từ	Trên macOS 27.3 ô này thuộc Siri AI; lần ⌫ đầu ngay sau khi gõ không xoá chữ nào
 finder	rename	Đổi tên tệp	system	full	name	folder ; pick Anh thu ; menu File>Rename	esc	filled	screen	-	-
 finder	search	Ô tìm	system	short	query	folder ; menu Edit>Search	esc ; esc	-	screen	-	-
 finder	tags	Thẻ	system	short	name	folder ; pick Anh thu ; menu File>Get Info ; focus AXTextField Add Tags	close	-	screen	-	-

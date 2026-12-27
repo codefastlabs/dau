@@ -44,12 +44,13 @@ Bảng dưới đây tóm tắt kết quả của từng ứng dụng. "Đúng" 
 | Notion | đúng | chưa đo | không | 21/12/2026, máy M1 Pro, Notion 7.48.0 | không có (mục 5.11) |
 | Warp | sai: chữ ra nguyên chuỗi phím | đúng, nhưng Return ngay sau từ bị nuốt | **có** | 21/12/2026, máy M1 Pro, Warp 0.2026.12.16 | Ô lệnh luôn báo con trỏ ở `{0,0}` (mục 5.14, 6.8) |
 | Figma | sai trên vùng thiết kế; đúng ở ô tên file | đúng trên vùng thiết kế | **có** | 25/12/2026, máy M1 Pro, Figma 126.13.7 | Vùng thiết kế chỉ thêm chữ khi Dấu thay từ hai ký tự (mục 5.15) |
+| Spotlight | sai khi ⌫ giữa từ; đúng ở các câu không có ⌫ | chưa đo | không | 27/12/2026, máy M3 Max, macOS 27.3 | Lần ⌫ đầu ngay sau khi gõ không xoá chữ nào, và chữ gõ sau khi đã xoá bị sai (mục 5.16) |
 | Word trên web (Chrome) | đúng | mất ký tự đầu khi tài liệu trống vừa bị chọn hết | không | 26/11/2026, máy M1 Pro, Chrome 157.0.8103.79 | không có (mục 5.10) |
 | Google Docs (Chrome, Safari) | sai | chữ gõ liền đúng, nhưng không thêm dấu cho từ đã chốt | không | 26/11/2026, máy M1 Pro, Chrome 157.0.8103.79, Safari 27.2 | Giới hạn đã biết: trang chỉ đưa bộ gõ một ký tự (mục 5.10) |
 
 - Nhịp là khoảng nghỉ giữa hai phím khi script tự gõ (`--delay` của `scripts/selftest/typing/run.sh`). Khoảng cách thật lúc phím tới bộ gõ có thể khác nhịp này (mục 4.2). Gửi cả chuỗi một lần (0 ms) không là tiêu chí (D13).
 - Arc và các app Electron khác chưa đo, nên chưa có nhãn (D13). Kết quả của Chrome, Edge, VS Code hay Grok Build không suy ra cho chúng, vì kết quả đo ở app này không suy ra cho app kia. Nếu đo mà thấy sai thì gắn nhãn theo D13.
-- 31 trong 49 ứng dụng ở mục 3 có số đo (với JetBrains IDE thì chỉ có WebStorm). Pages và Claude mới có một phần số đo nên chưa tính vào đó. Danh sách chưa đo nằm ở mục 7.
+- 32 trong 49 ứng dụng ở mục 3 có số đo (với JetBrains IDE thì chỉ có WebStorm). Pages và Claude mới có một phần số đo nên chưa tính vào đó. Danh sách chưa đo nằm ở mục 7.
 
 ## 1. Danh sách tương thích
 
@@ -118,7 +119,7 @@ Cột công nghệ đọc từ bundle (`Contents/Frameworks`, `otool -L`), khôn
 | Apple | TextEdit | `com.apple.TextEdit` | AppKit (`NSTextView`) | đã đo, đầu mục 5 (bộ hồi quy; lúc đo gần nhất: 1.21 ngày 26/12/2026) |
 | Apple | Mail | `com.apple.mail` | AppKit; khung soạn thư dùng WebKit (lớp `ComposeWebView` của app là `WKWebView`) | đã đo, mục 5.8 (lúc đo: 16.0) |
 | Apple | Tin nhắn (Messages) | `com.apple.MobileSMS` | Mac Catalyst | chưa đo |
-| Apple | Spotlight | `com.apple.campo` trên macOS 27.3 | giao diện hệ thống: ⌘Space mở một ô tìm (`AXSearchField`) của `Siri AI.app`, còn `Spotlight.app` (`com.apple.Spotlight`) không chạy (đọc bằng Accessibility ngày 27/12/2026) | chưa đo |
+| Apple | Spotlight | `com.apple.campo` trên macOS 27.3 | giao diện hệ thống: ⌘Space mở một ô tìm (`AXSearchField`) của `Siri AI.app`, còn `Spotlight.app` (`com.apple.Spotlight`) không chạy (đọc bằng Accessibility ngày 27/12/2026) | đã đo, mục 5.16: sai khi ⌫ giữa từ |
 | Apple | Finder (đổi tên tệp) | `com.apple.finder` | AppKit | chưa đo |
 | Khác | Figma | `com.figma.Desktop` | Electron, nội dung vẽ bằng canvas | đã đo, mục 5.15 (lúc đo: 126.13.7) |
 | Khác | CapCut | `com.lemon.lvoverseas` | Qt 6.2.2 kèm Chromium nhúng (đọc từ gói 10.0.0) | thay tại chỗ sai, gạch chân đúng: 27/12/2026, máy M3 Max, CapCut 10.0.0 (mục 6.8) |
@@ -643,6 +644,29 @@ Figma có hai loại ô: lớp chữ trên vùng thiết kế (công cụ Text) 
 - Khi phím đầu tới ngay sau lúc đổi nguồn đầu vào từ Dấu, Telex của Apple ra "HHoom" ở từ đầu một lần. Lỗi này chưa tái hiện sau 2 lượt có chờ 0,6 giây.
 - Figma mang nhãn "Đề xuất" (D13). Gạch chân áp cho cả app, nên các ô nhập thường cũng mất D20 khi bật; gạch chân ở các ô đó chưa đo.
 
+### 5.16 Spotlight
+
+Trên macOS 27.3, ⌘Space mở ô tìm của `Siri AI.app` (`com.apple.campo`). Dấu gõ đúng ở ô này khi không có ⌫, còn gõ nhầm rồi ⌫ giữa từ thì ra chữ sai. Lần ⌫ đầu ngay sau khi gõ không xoá chữ nào, lần thứ hai mới xoá. Chữ gõ tiếp sau khi đã xoá hẳn vẫn sai, nên đây là lỗi của Dấu. Cơ chế chưa chẩn đoán.
+
+Phép đo ngày 27/12/2026 chạy trên máy M3 Max, macOS 27.3, Telex, bộ gõ bản Release `58a0c10`. Năm câu của bộ `query` trong `scripts/selftest/typing/boxes.sh` gõ ở 80 ± 30 ms, một lượt mỗi câu. Đối chứng là cùng chuỗi phím trong Sublime Text 4215, cùng ngày và cùng nhịp.
+
+| Phím | Spotlight | Sublime Text |
+|---|---|---|
+| `thowif tieets haf noi⌫oij`, nghỉ 0,9 giây sau "tieets" và sau "noi" | "thời tiết hà nôiij" | "thời tiết hà nội" |
+| `quans phowr ngon gaanf ddaay` | đúng | đúng |
+| `bieenr Nha Trang ddej⌫epj` | "biển Nha Trang đẹepj" | "biển Nha Trang đẹp" |
+| `lichj web server mowis` | đúng | đúng |
+| `vieecj lamf`, ⌘A, `khoas hocj tieengs Anh` | đúng | đúng |
+
+Bảng dưới là chữ trong ô Spotlight sau từng bước, 100 ms một phím, đọc bằng Accessibility. Ô không báo phần chữ nào được chọn sau con trỏ.
+
+| Bước | Từ cuối ở câu "hà nội" | Từ cuối ở câu "đẹp" |
+|---|---|---|
+| gõ `noi` hoặc `ddej`, nghỉ 0,9 giây | "noi" | "đẹ" |
+| ⌫ lần một | "noi" | "đẹ" |
+| ⌫ lần hai | "no" | "đ" |
+| gõ `oij` hoặc `epj` | "noọi", cần "nội" | "ẹpp", cần "đẹp" |
+
 ## 6. Giới hạn đã biết
 
 ### 6.1 Tự sửa chính tả của macOS đè lên chữ đã giữ
@@ -749,7 +773,7 @@ Chưa gắn mốc:
 
 - Ở Chrome, lần hỏi khi ⌘ nhả ra (D11, ý "Sau phím tắt") còn chạy sau phím tắt mà bộ gõ đã thấy ở 1/12 ô khi trang rảnh; chữ không sai, nên đây là lời gọi thừa theo N3 chứ không phải lỗi gõ (đầu mục 5, đoạn "Phím tắt ⌘ rồi gõ tiếp").
 - Với Google Docs (Chrome và Safari), gõ sai là giới hạn đã biết, vì bộ gõ chỉ thấy một ký tự trước con trỏ (mục 5.10). Các đường đã xét nằm ở [`WebEditorInput.md`](research/WebEditorInput.md) mục 10. Sửa nhiều bước và gửi thẳng vùng thay rộng hơn đều đã đo và không được (mục 10.6 của file đó).
-- Các ứng dụng chưa đo (mục 3) là Arc, JetBrains IDE trừ WebStorm, iTerm2, Telegram Desktop, Slack, Microsoft Teams, Word, Excel, PowerPoint, Pages, Numbers, Keynote, Google Sheets, Messages, Spotlight, Finder, Raycast, Alfred, Claude và phần còn lại của Mail.
+- Các ứng dụng chưa đo (mục 3) là Arc, JetBrains IDE trừ WebStorm, iTerm2, Telegram Desktop, Slack, Microsoft Teams, Word, Excel, PowerPoint, Pages, Numbers, Keynote, Google Sheets, Messages, Finder, Raycast, Alfred, Claude và phần còn lại của Mail.
 - Các ứng dụng sau chưa đo và chưa có dòng ở mục 3. Công nghệ đọc từ bundle ngày 27/12/2026, không mở app.
   - Ứng dụng đi kèm macOS gồm Lời nhắc (Reminders), Lịch (Calendar), Danh bạ (Contacts), Freeform, Giấy ghi chú (Stickies), Nhật ký (Journal), Phím tắt (Shortcuts), Ghi âm (Voice Memos) và ô tìm của Bản đồ (Maps), Nhạc (Music), Ảnh (Photos), Podcast, Sách (Books), App Store.
   - Trợ lý AI gồm ChatGPT (`com.openai.codex`, dựng trên Chromium 159), Gemini (`com.google.GeminiMacOS`, AppKit và SwiftUI) và LM Studio (`ai.elementlabs.lmstudio`, Electron).
