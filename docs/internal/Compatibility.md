@@ -656,7 +656,7 @@ Figma có hai loại ô: lớp chữ trên vùng thiết kế (công cụ Text) 
 
 ### 5.16 Spotlight
 
-Trên macOS 27.3, ⌘Space mở ô tìm của `Siri AI.app` (`com.apple.campo`), một ô chữ của AppKit. Dấu gõ đúng ở ô này, kể cả khi gõ nhầm rồi ⌫ giữa từ. Spotlight vẽ một gợi ý ngay sau từ mà không báo cho bộ gõ, và dùng lần ⌫, ⌥⌫ hay ⌘⌫ đầu tiên để bỏ gợi ý đó, nên chữ còn nguyên cho tới lần bấm sau. Dấu biết lần ⌫ đó không xoá gì nhờ con trỏ đứng yên (D11 (Kiểm tra ngữ cảnh), ý "⌫ trong từ").
+Trên macOS 27.3, ⌘Space mở ô tìm của `Siri AI.app` (`com.apple.campo`), một ô chữ của AppKit. Dấu gõ đúng ở ô này, kể cả khi gõ nhầm rồi ⌫ giữa từ. Spotlight vẽ một gợi ý ngay sau từ mà không báo cho bộ gõ, và dùng lần ⌫, ⌥⌫ hay ⌘⌫ đầu tiên để bỏ gợi ý đó, nên chữ còn nguyên cho tới lần bấm sau. Dấu biết lần ⌫ đó không xoá gì khi con trỏ và từ ngay trước nó còn nguyên (D11 (Kiểm tra ngữ cảnh), ý "⌫ trong từ").
 
 Phép đo ngày 27/12/2026 chạy trên máy M3 Max, macOS 27.3, Telex. `scripts/selftest/typing/boxes.sh --sentences` gõ các câu của [`spotlight-sentences.tsv`](../../scripts/selftest/typing/spotlight-sentences.tsv), một lượt mỗi câu ở mỗi nhịp. Bộ câu đi theo điều người ta làm ở ô tìm: gõ thẳng, dừng rồi mới bỏ dấu, xoá rồi gõ lại, xoá cả từ hay cả câu, đưa con trỏ về giữa, chọn kết quả, hoàn tác, đóng rồi mở lại. ⌫ gõ như người nhìn ô, tức là bấm lại khi chữ chưa mất, trừ các câu xoá theo nhịp mà không nhìn.
 
@@ -665,8 +665,11 @@ Phép đo ngày 27/12/2026 chạy trên máy M3 Max, macOS 27.3, Telex. `scripts
 | Release `58a0c10`, chưa có luật ở D11 | Spotlight | 80 ± 30 ms | 22/34 | 22/34 | 27 |
 | Release `5a94fcf6` | Spotlight | 80 ± 30 ms | 59/61 | 36/36 | 29 |
 | Release `5a94fcf6` | Spotlight | 45 ± 16 ms | 59/59 | 36/36 | 24 |
+| Release `1ffd69f8` | Spotlight | 80 ± 30 ms | 36/36 | 36/36 | 29 |
 | Release `5a94fcf6`, đối chứng | Sublime Text 4215 | 80 ± 30 ms | 54/54 | 35/35 | 0 |
 | Release `5a94fcf6`, đối chứng | TextEdit 1.21 | 20 ± 7 ms | 32/34 | 32/34 | 0 |
+
+Bản `1ffd69f8` chỉ khác bản `5a94fcf6` ở phím ngay sau ⌫ và ở phím bổ trợ nhấn riêng ngay sau ⌫, nên ở bản đó chỉ các câu có xoá được gõ lại.
 
 - **Hai câu sai ở Spotlight là gõ tiếp ngay sau khi bấm ↓.** ↓, → và Tab đưa focus sang danh sách kết quả. Phím đầu tiên gõ ở đó do Spotlight tự chèn vào ô, nên phím dấu ra chữ cái ("nhac", ↓, "j vui" ra "nhacj vui") và dấu cách mất ("thowif tieets", ↓, "␣Ddaf Latj" ra "thời tiếtDdaf Lạt"). Từ mới gõ ở đó vẫn đúng ("thowif tieets␣", ↓, "Ddaf Latj" ra "thời tiết Đà Lạt").
 - **Người xoá theo nhịp mà không nhìn thấy thừa một chữ**, vì ô giữ lại lần ⌫ đầu ("ngol⌫n" ra "ngoln"). Chữ gõ sau đó đúng theo chữ đang hiện.
