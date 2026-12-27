@@ -118,7 +118,7 @@ Cột công nghệ đọc từ bundle (`Contents/Frameworks`, `otool -L`), khôn
 | Apple | TextEdit | `com.apple.TextEdit` | AppKit (`NSTextView`) | đã đo, đầu mục 5 (bộ hồi quy; lúc đo gần nhất: 1.21 ngày 26/12/2026) |
 | Apple | Mail | `com.apple.mail` | AppKit; khung soạn thư dùng WebKit (suy luận) | đã đo, mục 5.8 (lúc đo: 16.0) |
 | Apple | Tin nhắn (Messages) | `com.apple.MobileSMS` | Mac Catalyst | chưa đo |
-| Apple | Spotlight | `com.apple.Spotlight` | giao diện hệ thống | chưa đo; ô tìm có gợi ý tự hoàn thành |
+| Apple | Spotlight | `com.apple.campo` trên macOS 27.3; bản macOS cũ hơn là `com.apple.Spotlight` (suy luận) | giao diện hệ thống; trên macOS 27.3, ⌘Space mở một ô tìm (`AXSearchField`) của `Siri AI.app` (đọc bằng Accessibility ngày 27/12/2026) | chưa đo; ô tìm có gợi ý tự hoàn thành |
 | Apple | Finder (đổi tên tệp) | `com.apple.finder` | AppKit | chưa đo |
 | Khác | Figma | `com.figma.Desktop` | Electron, nội dung vẽ bằng canvas | đã đo, mục 5.15 (lúc đo: 126.13.7) |
 | Khác | CapCut | `com.lemon.lvoverseas` | Qt 6.2.2 kèm Chromium nhúng (đọc từ gói 10.0.0) | thay tại chỗ sai, gạch chân đúng: 27/12/2026, máy M3 Max, CapCut 10.0.0 (mục 6.8) |
