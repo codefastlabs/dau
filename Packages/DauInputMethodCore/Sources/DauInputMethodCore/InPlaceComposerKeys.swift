@@ -330,9 +330,8 @@ extension InPlaceComposer {
         return ended
     }
 
-    /// ⌫ is never consumed, and but for `askBeforeBackspace`, `endWordBeforeBackspace` and
-    /// `stateBeforeBackspace` makes no client call (D32, N3): the app's own Delete removes the last character shown, marks
-    /// included, and the engine drops the same letter.
+    /// ⌫ is never consumed: the app's own Delete removes the last character shown, marks included,
+    /// and the engine drops the same letter (D32). What the key asks the app is asked before this.
     private mutating func handleBackspace(engine: inout VietEngine) -> Outcome {
         let wasComposing = engine.isComposing
         let recordedBefore = tracker.followed.editsRecorded

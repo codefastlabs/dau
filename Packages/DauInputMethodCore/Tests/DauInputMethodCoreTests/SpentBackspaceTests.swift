@@ -151,6 +151,23 @@ struct SpentBackspaceTests {
         }
     }
 
+    /// Text pasted from the name of a file holds its marks apart, and letters typed right after it
+    /// go on from the word in that form.
+    @Test(
+        "after text that holds its marks apart, too",
+        arguments: [
+            ("bánh mì", "online␡ ⌫⌫e ", "bánh mìonline "),
+            ("Hà Nội", "after␡.⌫⌫r ", "Hà Nộiafter "), ("Hà Nôi", "k␡⌫j ", "Hà Nội "),
+        ])
+    func marksApart(_ start: String, _ keys: String, _ expected: String) {
+        for interval in [0.03, 0.1, 0.5] {
+            let s = Self.typed(
+                keys, after: start.decomposedStringWithCanonicalMapping, interval: interval)
+            #expect(s.doc.text == expected, "\(keys) at \(interval)")
+            #expect(s.overCalls == 0)
+        }
+    }
+
     @Test("a modifier pressed alone after it: the word goes on")
     func loneModifier() {
         for (keys, next, expected) in [
