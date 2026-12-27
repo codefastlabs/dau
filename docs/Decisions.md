@@ -711,7 +711,7 @@ Trước mỗi bản phát hành, chạy `scripts/selftest/load/heavy.sh` với 
 Có ô nhận chữ của `insertText(_:replacementRange:)` nhưng bỏ qua vùng thay, nên chữ mới thêm vào sau thay vì thay chữ cũ. Các ô đã đo là Ghostty, terminal dựng bằng xterm.js (terminal tích hợp của VS Code và của Grok Build), terminal Reworked của WebStorm, ô chữ của CapCut và LibreOffice. Terminal trong app Claude cùng cơ chế nhưng chưa đo. Ô lệnh của Warp báo con trỏ ở `{0,0}`, nên Dấu không thay mà để phím đi nguyên; Warp có bỏ qua vùng thay hay không thì chưa đo. **Dấu không xử lý riêng các ô này** mà thay tại chỗ như mọi ô, nên chữ ở đó ra sai. Cách gõ đúng là gạch chân, do người dùng tự bật theo app (D13).
 
 - **Ghostty, Warp, CapCut và LibreOffice mang nhãn "Đề xuất"** (D13). Ghostty cả app là terminal, nên bật gạch chân không hại ô nào khác. Ở Warp, ô lệnh là ô gõ chính và thay tại chỗ ở đó không đổi được chữ; các ô khác của Warp chưa đo. Ở CapCut và LibreOffice, ô chữ là ô gõ chính.
-- **App mà terminal chỉ là một ô** (VS Code, Grok Build, app Claude, WebStorm) không được gắn nhãn vì terminal, vì bật gạch chân cho cả app thì mọi ô mất D20 chỉ để chữa một ô.
+- **App mà terminal chỉ là một ô** (VS Code, Zed, Grok Build, app Claude, WebStorm) không được gắn nhãn vì terminal, vì bật gạch chân cho cả app thì mọi ô mất D20 chỉ để chữa một ô.
 
 **Hệ quả đã chấp nhận:** không bật gạch chân thì chữ trong các ô này sai từ đầu tới cuối. Ở Ghostty và Warp có gạch chân, Return nhấn ngay sau từ đang gạch chân bị nuốt; đây là lỗi của hai app đó và Telex của Apple cũng bị. Gạch chân không có D20 (D13).
 

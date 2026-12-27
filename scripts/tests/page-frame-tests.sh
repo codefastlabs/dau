@@ -6,7 +6,8 @@
 #
 # Cases: texts from the command line are escaped in the title, the header and the expected line; the
 # head markup is taken as it is; no expected text gives no line; the frame holds the icon, loads no
-# file, runs no script and has nothing before the field that takes the focus.
+# file, runs no script and has nothing before the field that takes the focus; no script that opens a
+# page to type into writes a page of its own.
 #
 # Exit status: 0 every case passed; 1 at least one failed.
 set -uo pipefail
@@ -34,5 +35,7 @@ expect_eq "không script, không nạp file, không gì trước ô nhận focus
 expect_eq "có dòng chữ cần ra" "$(page_close '<b>')" \
   '<footer><span>Chữ cần ra</span><b>&lt;b&gt;</b></footer>'
 expect_eq "không đáp án thì không có dòng đó" "$(page_close "")" ""
+expect_eq "script gõ thử nào cũng dùng khung này, không tự viết trang" \
+  "$(git -C $ROOT grep -l -i -e '<!doctype html' -- scripts/selftest scripts/research scripts/lib ':!scripts/lib/page-frame.sh')" ""
 
 test_done

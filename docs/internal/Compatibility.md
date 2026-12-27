@@ -6,7 +6,7 @@ Trang này ghi Dấu gõ đúng hay sai trong từng ứng dụng đã gõ thử
 
 Dấu đưa chữ vào ứng dụng theo hai cách. Cách mặc định là thay tại chỗ: Dấu thay chữ ngay trong ô gõ và không gạch chân. Cách thứ hai là gạch chân, dành cho ứng dụng mà thay tại chỗ còn sai. Người dùng bật gạch chân cho từng ứng dụng (D5 (Quy tắc theo ứng dụng)). Nhãn "Đề xuất" đánh dấu ứng dụng mà Dấu khuyên bật gạch chân, theo tiêu chí của D13 (Gạch chân là đường lui cuối cùng).
 
-Bảng dưới đây tóm tắt kết quả của từng ứng dụng. "Đúng" nghĩa là chữ cuối cùng khớp đáp án ở mọi lượt đã đo, trừ các lỗi ghi ở cột cuối. Số lượt, nhịp và bản Dấu của từng ô nằm ở mục được dẫn. Ứng dụng không có trong bảng thì chưa gõ thử, trừ Pages và Claude, hai app mới có một phần số đo (mục 3). Cột "Lần đo gần nhất" không tính lượt quét một câu ở 30 ms ngày 21/12/2026 (mục 5.5).
+Bảng dưới đây tóm tắt kết quả của từng ứng dụng. "Đúng" nghĩa là chữ cuối cùng khớp đáp án ở mọi lượt đã đo, trừ các lỗi ghi ở cột cuối. Số lượt, nhịp và bản Dấu của từng ô nằm ở mục được dẫn. Ứng dụng không có trong bảng thì chưa gõ thử, trừ Claude, app mới có một phần số đo (mục 3). Cột "Lần đo gần nhất" không tính lượt quét một câu ở 30 ms ngày 21/12/2026 (mục 5.5).
 
 | Ứng dụng | Thay tại chỗ | Gạch chân | "Đề xuất" | Lần đo gần nhất | Lỗi và giới hạn còn lại |
 |---|---|---|---|---|---|
@@ -15,7 +15,7 @@ Bảng dưới đây tóm tắt kết quả của từng ứng dụng. "Đúng" 
 | Edge | đúng | đúng | không | 12/12/2026, máy M3 Max, Edge 158.0.4370.61 | không có (mục 5.2) |
 | Firefox | đúng | đúng | không | 12/12/2026, máy M3 Max, Firefox 162.0 | không có (mục 5.2) |
 | Brave | đúng | chưa đo | không | 15/12/2026, máy M3 Max, Brave 159.1.101.63 | không có (mục 5.2) |
-| Vivaldi | đúng | chưa đo | không | 15/12/2026, máy M3 Max, Vivaldi 8.3.4191.57 | không có (mục 5.2) |
+| Vivaldi | đúng | chưa đo | không | 15/12/2026, máy M3 Max, Vivaldi 8.3.4191.57 | Ở Lệnh nhanh, từ đầu tiên ngay sau khi mở có lượt sai, cả với Telex của Apple (mục 5.17) |
 | Zen | đúng | chưa đo | không | 15/12/2026, máy M3 Max, Zen 1.26b | không có (mục 5.2) |
 | VS Code | đúng | đúng | không | 26/12/2026, máy M3 Max, VS Code 1.151.1 | Ở 10 ms, gõ nhiều ca trong một cửa sổ có lượt sai, chưa rõ cơ chế nên là mức 2 của D13 ([`Progress.md`](Progress.md)); khi app bận chưa đo (mục 5.3) |
 | Terminal tích hợp của VS Code (xterm.js) | sai | đúng | không (D43) | 03/12/2026, máy M1 Pro, VS Code 1.149.0 | Ô bỏ qua vùng thay (mục 6.8) |
@@ -23,17 +23,23 @@ Bảng dưới đây tóm tắt kết quả của từng ứng dụng. "Đúng" 
 | xterm.js (trang thử trong Chrome) | sai | đúng | không | 03/12/2026, máy M1 Pro, Chrome 158, xterm.js 5.5.0 | Ô bỏ qua vùng thay (mục 6.8) |
 | Grok Build | đúng, trừ khi trang khựng và khi gõ nhanh ngay sau ⌘L vào ô chat có sẵn chữ hay phần đính kèm | chưa đo | không | 24/12/2026, máy M1 Pro, Grok Build 3.36.4 | Hai lỗi ở cột "Thay tại chỗ"; các ca hiếm ở ô chỉ giữ từ trước con trỏ (mục 5.4) |
 | Zed | đúng | chưa đo | không | 26/12/2026, máy M3 Max, Zed 1.33.0 | Return không tới bộ gõ; Dấu nhận ra ranh giới qua chữ đọc được (mục 5.13) |
+| Terminal trong Zed | sai | đúng, nhưng không thêm dấu được cho từ đã chốt | không (D43) | 27/12/2026, máy M3 Max, Zed 1.33.0 | Chữ lặp như ở các terminal khác khi không gạch chân (mục 5.17, 6.8) |
 | Sublime Text | đúng | không thêm dấu được cho từ đã chốt | không | 20/12/2026, máy M3 Max, Build 4215 | Tab tới thành lời đòi chốt từ (mục 5.13) |
 | Xcode | đúng | chưa đo | không | 12/12/2026, máy M3 Max, Xcode 27.2 | không có (mục 5.11) |
 | WebStorm, trình soạn thảo | đúng | đúng | không | 26/12/2026, máy M3 Max, WebStorm 2026.3.2 | Vệt vùng chọn một khung hình (mục 6.10); Return và Tab ngay sau từ cần khôi phục giữ nguyên chữ đang hiện (D4, ý "Ô chọn rồi gõ") |
 | WebStorm, terminal | sai | đúng | không (D43) | 17/11/2026, WebStorm 2026.3 | Ô bỏ qua vùng thay (mục 6.8) |
-| Terminal | sai sau ⌫ ở mọi nhịp và khi Return chạy ngay một từ cần khôi phục; có lượt sai khi phím dồn từ 30 ms trở xuống | đúng ở 5–20 ms, và ở 120 ms với mọi phím đã đo ngay sau một từ | **có** | 26/12/2026, máy M3 Max, Terminal 2.15 | Khi thay tại chỗ, ⌫, Return và các phím không phải ký tự khác không tới bộ gõ (mục 5.5, 6.5) |
-| Ghostty | sai | đúng, nhưng Return ngay sau từ bị nuốt | **có** | 02/12/2026, máy M3 Max (cách gửi phím cũ); gạch chân 26/12/2026, máy M3 Max, Ghostty 1.4.0 | Ô bỏ qua vùng thay (mục 5.6, 6.8) |
+| Terminal | sai sau ⌫ ở mọi nhịp và khi Return chạy ngay một từ cần khôi phục; có lượt sai khi phím dồn từ 30 ms trở xuống | đúng ở 5–20 ms, và ở 120 ms với mọi phím đã đo ngay sau một từ | **có** | 26/12/2026, máy M3 Max, Terminal 2.15 | Khi thay tại chỗ, ⌫, Return và các phím không phải ký tự khác không tới bộ gõ (mục 5.5, 6.5); ở ô Tìm và ô tên thẻ, Return, Tab hay mũi tên ngay sau từ chèn ký tự lạ (mục 5.17) |
+| Ghostty | sai | đúng, nhưng Return ngay sau từ bị nuốt | **có** | 02/12/2026, máy M3 Max (cách gửi phím cũ); gạch chân 26/12/2026, máy M3 Max, Ghostty 1.4.0 | Ô bỏ qua vùng thay (mục 5.6, 6.8); ở ô Tìm và bảng lệnh, Return, Tab hay mũi tên ngay sau từ chèn ký tự lạ (mục 5.17) |
 | CapCut | sai | đúng | **có** | 27/12/2026, máy M3 Max, CapCut 10.0.0 | Ô chữ bỏ qua vùng thay (mục 6.8) |
 | LibreOffice | sai | đúng | **có** | 26/12/2026, máy M3 Max, LibreOffice 26.8.4 | Ô chữ bỏ qua vùng thay (mục 6.8) |
 | Notes | đúng | chưa đo | không | 26/12/2026, máy M3 Max, Notes 4.13 | ⌘⇧Z của Notes không trả lại từ (mục 5.8); tự sửa chính tả của macOS (mục 6.1) |
 | TextEdit | đúng | chưa đo | không | 26/12/2026, máy M3 Max, TextEdit 1.21 | Tự sửa chính tả của macOS (mục 6.1) |
 | Mail | đúng | chưa đo | không | 12/12/2026, máy M3 Max, Mail 16.0 | Tự sửa chính tả của macOS (mục 6.1) |
+| Finder | đúng | chưa đo | không | 27/12/2026, máy M3 Max, Finder 27.3 | không có (mục 5.17) |
+| Tin nhắn (Messages) | đúng | chưa đo | không | 27/12/2026, máy M3 Max, Messages 26.0 | không có (mục 5.17) |
+| Lời nhắc (Reminders) | đúng | chưa đo | không | 27/12/2026, máy M3 Max, Reminders 7.0 | không có (mục 5.17) |
+| Lịch (Calendar) | đúng | chưa đo | không | 27/12/2026, máy M3 Max, Calendar 27.0 | không có (mục 5.17) |
+| Pages | đúng | chưa đo | không | 27/12/2026, máy M3 Max, Pages 16.0 | không có (mục 5.17) |
 | Telegram | đúng | chưa đo | không | 28/11/2026, máy M3 Max | không có (mục 5.8) |
 | Zalo | đúng | chưa đo | không | 06/12/2026, máy M3 Max, Zalo 26.11.20 | không có (mục 5.12) |
 | Facebook (Chrome, Safari) | đúng | chưa đo | không | 06/12/2026, máy M3 Max, Chrome 158, Safari 27.2 | không có (mục 5.12) |
@@ -42,6 +48,7 @@ Bảng dưới đây tóm tắt kết quả của từng ứng dụng. "Đúng" 
 | Antigravity | đúng | chưa đo | không | 21/12/2026, máy M1 Pro, Antigravity 2.42.0 | không có (mục 5.11) |
 | Obsidian | đúng | chưa đo | không | 26/12/2026, máy M3 Max, Obsidian 1.15.1 | không có (mục 5.11) |
 | Notion | đúng | chưa đo | không | 21/12/2026, máy M1 Pro, Notion 7.48.0 | không có (mục 5.11) |
+| ChatGPT | đúng | chưa đo | không | 27/12/2026, máy M3 Max, ChatGPT 26.1218.51550 | không có (mục 5.17) |
 | Warp | sai: chữ ra nguyên chuỗi phím | đúng, nhưng Return ngay sau từ bị nuốt | **có** | 21/12/2026, máy M1 Pro, Warp 0.2026.12.16 | Ô lệnh luôn báo con trỏ ở `{0,0}` (mục 5.14, 6.8) |
 | Figma | sai trên vùng thiết kế; đúng ở ô tên file | đúng trên vùng thiết kế | **có** | 25/12/2026, máy M1 Pro, Figma 126.13.7 | Vùng thiết kế chỉ thêm chữ khi Dấu thay từ hai ký tự (mục 5.15) |
 | Spotlight | sai khi ⌫ giữa từ; đúng ở các câu không có ⌫ | chưa đo | không | 27/12/2026, máy M3 Max, macOS 27.3 | Lần ⌫ đầu ngay sau khi gõ không xoá chữ nào, và chữ gõ sau khi đã xoá bị sai (mục 5.16) |
@@ -50,7 +57,7 @@ Bảng dưới đây tóm tắt kết quả của từng ứng dụng. "Đúng" 
 
 - Nhịp là khoảng nghỉ giữa hai phím khi script tự gõ (`--delay` của `scripts/selftest/typing/run.sh`). Khoảng cách thật lúc phím tới bộ gõ có thể khác nhịp này (mục 4.2). Gửi cả chuỗi một lần (0 ms) không là tiêu chí (D13).
 - Arc và các app Electron khác chưa đo, nên chưa có nhãn (D13). Kết quả của Chrome, Edge, VS Code hay Grok Build không suy ra cho chúng, vì kết quả đo ở app này không suy ra cho app kia. Nếu đo mà thấy sai thì gắn nhãn theo D13.
-- 32 trong 49 ứng dụng ở mục 3 có số đo (với JetBrains IDE thì chỉ có WebStorm). Pages và Claude mới có một phần số đo nên chưa tính vào đó. Danh sách chưa đo nằm ở mục 7.
+- 38 trong 52 ứng dụng ở mục 3 có số đo (với JetBrains IDE thì chỉ có WebStorm). Claude mới có một phần số đo nên chưa tính vào đó. Danh sách chưa đo nằm ở mục 7.
 
 ## 1. Danh sách tương thích
 
@@ -73,7 +80,7 @@ Bảng dưới đây tóm tắt kết quả của từng ứng dụng. "Đúng" 
 
 ## 3. Ứng dụng và công nghệ giao diện
 
-Cột công nghệ đọc từ bundle (`Contents/Frameworks`, `otool -L`), không mở app, trên máy M3 Max ngày 15/12/2026. Warp đọc lại ngày 27/12/2026. App không có trên máy đó thì cột dẫn mã nguồn của app, hoặc ghi "chưa đọc". "web" nghĩa là thử trong trình duyệt. Cột cuối ghi kết quả đo (mục 5), kèm phiên bản app lúc đo khi số đo có ghi, hoặc ghi "chưa đo".
+Cột công nghệ đọc từ bundle (`Contents/Frameworks`, `otool -L`), không mở app, trên máy M3 Max ngày 15/12/2026. Warp, Lời nhắc, Lịch và ChatGPT đọc ngày 27/12/2026. App không có trên máy đó thì cột dẫn mã nguồn của app, hoặc ghi "chưa đọc". "web" nghĩa là thử trong trình duyệt. Cột cuối ghi kết quả đo (mục 5), kèm phiên bản app lúc đo khi số đo có ghi, hoặc ghi "chưa đo".
 
 | Nhóm | Ứng dụng | Bundle ID | Công nghệ giao diện | Kết quả |
 |---|---|---|---|---|
@@ -92,6 +99,7 @@ Cột công nghệ đọc từ bundle (`Contents/Frameworks`, `otool -L`), khôn
 | Soạn mã | JetBrains IDE | `com.jetbrains.WebStorm`; khác: `com.jetbrains.intellij`, `com.jetbrains.intellij.ce`, `com.jetbrains.pycharm`, `com.jetbrains.goland`, `com.google.android.studio` | Java (JetBrains Runtime); terminal Reworked dựng trên trình giả lập Ghostty VT | WebStorm đã đo, mục 5.9 (lúc đo gần nhất: 2026.3.2 ngày 26/12/2026) |
 | Soạn mã | Xcode | `com.apple.dt.Xcode` | AppKit, trình soạn mã riêng | đã đo trên tệp văn bản và tệp Swift có gợi ý hoàn thành mã, mục 5.11 (lúc đo: 27.2) |
 | Trợ lý AI | Antigravity | `com.google.antigravity` | Electron; bản 2.x là app agent, chỉ có ô nhắn tin | đã đo, mục 5.11 (lúc đo gần nhất: 2.42.0 ngày 21/12/2026) |
+| Trợ lý AI | ChatGPT | `com.openai.codex` | Chromium 159 | đã đo, mục 5.17 (lúc đo: 26.1218.51550) |
 | Trợ lý AI | Claude | `com.anthropic.claudefordesktop` | Electron; terminal trong app dựng bằng xterm.js | chưa đo bằng câu có đáp án. Khi gõ thật hằng ngày (26/11/2026, máy M1 Pro, bản Debug), 1.661 phím thay chữ không lần nào lệch vị trí; 3 phím tới quá sát lần thay trước nên Dấu dựng lại từ (D11). Nhật ký không ghi chữ (D8 (Không telemetry)) nên không cho biết chữ ra đúng hay sai. Terminal trong app chưa đo (mục 6.8) |
 | Terminal | Terminal | `com.apple.Terminal` | AppKit, chờ shell in lại chữ | đã đo, mục 5.5 (lúc đo gần nhất: 2.15 ngày 26/12/2026) |
 | Terminal | iTerm2 | `com.googlecode.iterm2` | AppKit, ô chữ tự làm ([`PTYTextView`](https://github.com/gnachman/iTerm2/blob/master/sources/TerminalView/PTYTextView.h)) | chưa đo |
@@ -107,7 +115,7 @@ Cột công nghệ đọc từ bundle (`Contents/Frameworks`, `otool -L`), khôn
 | Văn phòng | Word | `com.microsoft.Word` | chưa đọc | chưa đo |
 | Văn phòng | Excel | `com.microsoft.Excel` | chưa đọc | chưa đo |
 | Văn phòng | PowerPoint | `com.microsoft.Powerpoint` | chưa đọc | chưa đo |
-| Văn phòng | Pages | `com.apple.Pages` (bản Creator Studio); bản iWork cũ: `com.apple.iWork.Pages` | AppKit, bộ soạn chữ riêng của iWork | mới gõ câu mẫu: đúng 2/2 lượt ở 80 ms (24/12/2026, máy M3 Max, Pages 16.0, bản Debug `a47d740`) và đúng ở 30 ms (21/12/2026, mục 5.5); chưa đo ⌫ và D20; quy tắc phải ghi cả hai ID |
+| Văn phòng | Pages | `com.apple.Pages` (bản Creator Studio); bản iWork cũ: `com.apple.iWork.Pages` | AppKit, bộ soạn chữ riêng của iWork | đã đo, mục 5.17 (lúc đo: 16.0); quy tắc phải ghi cả hai ID |
 | Văn phòng | Numbers | `com.apple.Numbers` (bản Creator Studio); bản iWork cũ: `com.apple.iWork.Numbers` | như Pages | chưa đo; ô bảng tính |
 | Văn phòng | Keynote | `com.apple.Keynote` (bản Creator Studio); bản iWork cũ: `com.apple.iWork.Keynote` | như Pages | chưa đo |
 | Văn phòng | Google Docs | web | trình duyệt; vẽ bằng canvas từ 2021 ([Google Workspace Updates](https://workspaceupdates.googleblog.com/2021/05/Google-Docs-Canvas-Based-Rendering-Update.html)) | đã đo, mục 5.10: sai (lúc đo: Chrome 157.0.8103.79) |
@@ -118,9 +126,11 @@ Cột công nghệ đọc từ bundle (`Contents/Frameworks`, `otool -L`), khôn
 | Apple | Ghi chú (Notes) | `com.apple.Notes` | AppKit | đã đo, mục 5.8 (lúc đo gần nhất: 4.13 ngày 26/12/2026) |
 | Apple | TextEdit | `com.apple.TextEdit` | AppKit (`NSTextView`) | đã đo, đầu mục 5 (bộ hồi quy; lúc đo gần nhất: 1.21 ngày 26/12/2026) |
 | Apple | Mail | `com.apple.mail` | AppKit; khung soạn thư dùng WebKit (lớp `ComposeWebView` của app là `WKWebView`) | đã đo, mục 5.8 (lúc đo: 16.0) |
-| Apple | Tin nhắn (Messages) | `com.apple.MobileSMS` | Mac Catalyst | chưa đo |
+| Apple | Tin nhắn (Messages) | `com.apple.MobileSMS` | Mac Catalyst | đã đo, mục 5.17 (lúc đo: 26.0) |
+| Apple | Lời nhắc (Reminders) | `com.apple.reminders` | AppKit và SwiftUI | đã đo, mục 5.17 (lúc đo: 7.0) |
+| Apple | Lịch (Calendar) | `com.apple.iCal` | liên kết AppKit và UIKit | đã đo, mục 5.17 (lúc đo: 27.0) |
 | Apple | Spotlight | `com.apple.campo` trên macOS 27.3 | giao diện hệ thống: ⌘Space mở một ô tìm (`AXSearchField`) của `Siri AI.app`, còn `Spotlight.app` (`com.apple.Spotlight`) không chạy (đọc bằng Accessibility ngày 27/12/2026) | đã đo, mục 5.16: sai khi ⌫ giữa từ |
-| Apple | Finder (đổi tên tệp) | `com.apple.finder` | AppKit | chưa đo |
+| Apple | Finder | `com.apple.finder` | AppKit | đã đo, mục 5.17 (lúc đo: 27.3) |
 | Khác | Figma | `com.figma.Desktop` | Electron, nội dung vẽ bằng canvas | đã đo, mục 5.15 (lúc đo: 126.13.7) |
 | Khác | CapCut | `com.lemon.lvoverseas` | Qt 6.2.2 kèm Chromium nhúng (đọc từ gói 10.0.0) | thay tại chỗ sai, gạch chân đúng: 27/12/2026, máy M3 Max, CapCut 10.0.0 (mục 6.8) |
 | Khác | LibreOffice | `org.libreoffice.script` | bộ giao diện riêng (vcl) | thay tại chỗ sai, gạch chân đúng: 26/12/2026, máy M3 Max, LibreOffice 26.8.4 (mục 6.8) |
@@ -148,7 +158,7 @@ Bundle ID mà bộ gõ thật sự nhận có thể khác cột trên, ví dụ 
 - `scripts/selftest/typing/regression.sh` chạy bộ ca hồi quy `scripts/selftest/typing/regression-cases.tsv` trên nhiều app, mỗi ô một lần gọi `run.sh`. Bộ ca gồm gõ liền, đổi dấu, ⌫ và ⌥⌫, gõ nhầm một phím rồi ⌫ trong từ, Return, hoàn tác rồi làm lại, hoàn tác rồi gõ tiếp, thêm dấu cho từ đã gõ sau ⌫ và sau mũi tên, chọn một từ hay chọn hết rồi gõ đè, chuyển app và chuyển nguồn bằng phím tắt của macOS. Script ghi môi trường vào thư mục bằng chứng, rồi in bảng app × ca. Tệp `environment.txt` của mỗi lượt ghi bản Dấu đã cài, cài đặt gõ, phiên bản macOS và phiên bản từng app. Mỗi ô gõ xong được ghi vào sổ của máy, và `--changed` chỉ gõ lại ô có khoá đổi ([`CONTRIBUTING.md`](../../CONTRIBUTING.md) đoạn "Chỉ gõ lại ô đã đổi").
 - Mỗi kết quả ghi theo mức bằng chứng của nó. Các mức là test đơn vị đạt, phím tổng hợp đạt (`check-key-sender.sh`), tích hợp trên app thật đạt (`regression.sh`, `run.sh`), dưới tải đạt (`--busy`, `load/heavy.sh`) và chưa kiểm. Kết quả ở một mức không dùng để kết luận cho mức khác.
 - Với ứng dụng có trong `scripts/selftest/typing/run.sh`, script tự gõ. Đầu script ghi các ứng dụng script hỗ trợ, câu mẫu và đáp án, các tuỳ chọn (`--delay`, `--keys`, `--underline`, `--source`, `--busy`…), cách mở và đọc chữ cùng các quyền cần cấp. Script chiếm màn hình, nên chỉ chạy khi người bảo trì đã đồng ý trong chat (CLAUDE.md, mục "Điều phối").
-- Một ứng dụng có nhiều ô nhập, như ô soạn, ô tìm và ô đặt tên. Danh mục các ô nằm ở [`scripts/selftest/typing/text-boxes.tsv`](../../scripts/selftest/typing/text-boxes.tsv): ô nào vẽ bằng gì, mở ra sao, đã gõ ngày nào và ra sao. Danh mục chỉ có ô đã gõ, đã thấy trên màn hình hoặc có tên trong tệp hay menu của ứng dụng; cột `seen` ghi bằng chứng đó. Ô có dấu `-` ở cột `typed` thì chưa ai gõ thử. Kết quả "đúng" ở bảng "Hiện trạng" chỉ nói về các ô đã gõ trong danh mục đó, và 22 trong 28 ứng dụng của bảng mới gõ ở một ô. `scripts/selftest/typing/boxes.sh` mở từng ô theo danh mục, gõ các câu thử, đọc lại chữ và ghi kết quả vào danh mục (`--record`).
+- Một ứng dụng có nhiều ô nhập, như ô soạn, ô tìm và ô đặt tên. Danh mục các ô nằm ở [`scripts/selftest/typing/text-boxes.tsv`](../../scripts/selftest/typing/text-boxes.tsv): ô nào vẽ bằng gì, mở ra sao, đã gõ ngày nào và ra sao. Danh mục chỉ có ô đã gõ, đã thấy trên màn hình hoặc có tên trong tệp hay menu của ứng dụng; cột `seen` ghi bằng chứng đó. Ô có dấu `-` ở cột `typed` thì chưa ai gõ thử. Kết quả "đúng" ở bảng "Hiện trạng" chỉ nói về các ô đã gõ trong danh mục đó: 106 trong 124 ô, ở 35 ứng dụng. `scripts/selftest/typing/boxes.sh` mở từng ô theo danh mục, gõ các câu thử, đọc lại chữ và ghi kết quả vào danh mục (`--record`).
 - Với trình duyệt, script chỉ gõ khi ô của trang có focus. Mọi số đo trình duyệt vì vậy là gõ vào ô của trang.
 - Bộ hồi quy gõ ở 80 ± 30 ms, nhịp của người gõ nhanh. Một phiên gõ tay tiếng Việt ngày 02/12/2026 trên máy M1 Pro cho 601 khoảng cách giữa hai phím (bỏ các khoảng trên 1 giây), với p10 là 77 ms, p25 là 117 ms và trung vị là 163 ms. Nhịp 120 ms mà một số lượt dưới đây dùng vì vậy vẫn nhanh hơn nhịp gõ thường. Các nhịp từ 30 tới 1 ms dùng để tìm ngưỡng phím dồn, còn `--busy` dựng trang bận.
 - Từ ngày 12/12/2026, mọi phím và phím tắt trong lượt gõ thử đi qua `KeySender.swift` bằng CGEvent, kể cả ⌘A, ⌘Z, ⌥⌫, Esc, ⌘⇥ chuyển app và phím tắt chuyển nguồn. Mỗi phím có phím bổ trợ là một lần nhấn riêng: phím bổ trợ xuống, phím xuống, phím lên, rồi phím bổ trợ lên theo thứ tự ngược lại. Thứ tự này theo mô tả của Apple cho `CGEventCreateKeyboardEvent`. Cú bấm chuột trong lượt gõ đi qua `Pointer.swift`. AppleScript và Accessibility chỉ còn dùng để dựng cảnh (mở app, mở cửa sổ, đặt focus) và đọc trạng thái.
@@ -667,6 +677,61 @@ Bảng dưới là chữ trong ô Spotlight sau từng bước, 100 ms một ph�
 | ⌫ lần hai | "no" | "đ" |
 | gõ `oij` hoặc `epj` | "noọi", cần "nội" | "ẹpp", cần "đẹp" |
 
+### 5.17 Từng ô của 24 ứng dụng
+
+`scripts/selftest/typing/boxes.sh` gõ vào từng ô của danh mục [`text-boxes.tsv`](../../scripts/selftest/typing/text-boxes.tsv) ngày 27/12/2026, trên máy M3 Max, macOS 27.3, Telex, bộ gõ bản Release `58a0c10`. Phím gửi ở 80 ± 30 ms. Ô chính gõ năm hay sáu câu; ô phụ gõ một câu, sai thì gõ thêm các câu còn lại. Các câu gồm gõ nhầm rồi ⌫, thêm dấu cho từ đã gõ, từ tiếng Anh, ⌘A rồi gõ đè và nghỉ 0,9 giây giữa từ. Mỗi câu gõ một lượt, nên bảng này chưa loại được lỗi chập chờn. Terminal, Ghostty và LibreOffice gõ khi bật gạch chân, như nhãn "Đề xuất" của chúng khuyên. Spotlight nằm ở mục 5.16.
+
+| Ứng dụng | Ô đúng ở mọi câu | Ô có câu sai |
+|---|---|---|
+| Finder 27.3 | đổi tên tệp, đổi tên hàng loạt, tên trong cửa sổ Thông tin, thẻ, nhận xét, ô tìm, Đi tới thư mục, Kết nối máy chủ | |
+| Lời nhắc 7.0 | tên việc, ghi chú, thẻ, ngày, tên danh sách, tên mẫu, ô tìm | |
+| Lịch 27.0 | tạo sự kiện nhanh, ô tìm | |
+| Tin nhắn 26.0 | ô soạn tin, người nhận, ô tìm | |
+| Mail 16.0 | tiêu đề, người nhận, ô tìm, tên hộp thư | |
+| Ghi chú 4.13 | ô tìm, tên thư mục | |
+| TextEdit 1.21 | tên tệp khi lưu, đổi tên tệp, ô tìm | |
+| Pages 16.0 | thân bài, nhận xét, ô tìm | |
+| Safari 27.3 | thanh địa chỉ, ô trong trang, tìm trong trang, tìm thẻ, tên dấu trang | |
+| Chrome 159.0.8154.113 | thanh địa chỉ, ô trong trang, tìm trong trang | |
+| Firefox 162.0.2 | thanh địa chỉ, tìm trong trang | |
+| Edge 159.0.4402.72, Brave 159.1.101.68, Zen 1.28b | thanh địa chỉ | |
+| Vivaldi 8.3.4191.64 | thanh địa chỉ | Lệnh nhanh |
+| ChatGPT 26.1218.51550 | ô nhắn, tìm trong trang | |
+| Telegram 13.3.0 | ô tìm | |
+| VS Code 1.151.1 | ô nhắn Copilot, lời commit, bảng lệnh, tìm trong tệp, tìm trong dự án | |
+| Zed 1.33.0 | khung trợ lý, lời commit, bảng lệnh, tìm trong tệp | terminal |
+| Sublime Text 4215 | tìm trong tệp, bảng lệnh | |
+| Xcode 27.3 | tìm trong tệp | |
+| Terminal 2.15 | | ô Tìm, tên thẻ |
+| Ghostty 1.4.0 | | ô Tìm, bảng lệnh |
+| LibreOffice 26.8.4.1 | | ô bảng tính, ô Tìm |
+
+Các chỗ sai:
+
+- **Terminal và Ghostty, các ô không phải màn hình lệnh.** Khi gạch chân, phím bấm ngay sau một từ để lại ký tự của nó trong ô thay vì làm việc của nó. Sau "thời tiết" trong ô Tìm của cả hai app, Return để lại U+000D, Tab để lại U+0009 và → để lại "OC". ← để lại "OD" ở cả bốn ô. Ở Terminal, ô Tìm sau Return trông trống trơn, vì ô cuộn sang dòng thứ hai. Tắt gạch chân thì cả bốn ô đúng, kể cả thêm dấu cho từ đã gõ; ở hai ô Tìm, mũi tên và Return cũng làm đúng việc của chúng. Luật của D13 cho màn hình terminal gửi ký tự của phím cùng chữ chốt, và nhận ra màn hình đó khi con trỏ đứng ngay sau từ đang gạch chân (`MarkedComposer.isTerminalView`). Các ô này cũng trả con trỏ ở đúng chỗ đó.
+- **Thêm dấu cho từ đã gõ khi gạch chân** ("me ⌫j" ra "mej") không có ở Terminal, Ghostty và LibreOffice, vì chế độ gạch chân không có D20 (mục 2).
+- **Terminal trong Zed** lặp chữ khi không gạch chân ("Tooi yeeu" ra "Toôi yeeu"). Bật gạch chân thì đúng ở các câu không thêm dấu cho từ đã gõ.
+- **Lệnh nhanh của Vivaldi** giữ "thowif" ở từ đầu tiên trong 1 trên 2 lượt, 0,8 giây sau khi mở. Telex của Apple ở cùng ô ra "tời". Các từ sau đều đúng.
+
+#### Ô nào thì ra sao
+
+Bảng này xếp 106 ô đã gõ của danh mục theo thứ vẽ ra ô. "Đúng tại chỗ" là đúng khi không gạch chân; bốn ô phụ của Terminal và Ghostty tính theo lượt tắt gạch chân.
+
+| Ô do ai vẽ | Số ô | Đúng tại chỗ | Cần gạch chân | Còn sai |
+|---|---|---|---|---|
+| macOS: ô chuẩn của hệ thống, cả trong app khác như Telegram và Ghostty | 46 | 45 | 0 | 1 (Spotlight) |
+| Trang web, kể cả app dựng bằng Electron | 30 | 29 | 0 | 1 (Lệnh nhanh của Vivaldi) |
+| Ứng dụng tự vẽ | 23 | 18 | 5 (LibreOffice ba ô, CapCut, Figma) | 0 |
+| Khung terminal, ở bảy ứng dụng | 7 | 0 | 7 | 0 |
+
+- **Kết quả đi theo thứ vẽ ra ô, không theo ứng dụng hay công dụng của ô.** Có 23 nhóm từ hai ô trở lên cùng ứng dụng và cùng loại, gồm 79 ô; 22 nhóm cho cùng một kết quả ở mọi ô. Nhóm khác duy nhất là trang web trong Vivaldi.
+- **Khung terminal luôn cần gạch chân**, kể cả khi nó nằm trong một trình soạn mã có mọi ô khác đúng tại chỗ (VS Code, Grok Build, Zed, WebStorm).
+- **Gạch chân bật theo ứng dụng, còn nhu cầu là của từng ô.** Bốn ô phụ của Terminal và Ghostty đúng tại chỗ và chỉ sai vì gạch chân của cả ứng dụng.
+- **Gợi ý tự điền không đủ để làm ô sai.** Thanh địa chỉ của bảy trình duyệt đúng ở câu nghỉ 0,9 giây rồi ⌫ giữa từ, câu làm Spotlight sai.
+- **Từ đầu tiên ngay sau khi ô vừa mở là chỗ dễ hỏng**, với cả Telex của Apple: Lệnh nhanh của Vivaldi và Safari vừa mở (mục 5.1).
+
+Một ứng dụng mới vì vậy cần gõ ở một ô cho mỗi loại, thêm khung terminal nếu có. Với 106 ô này thì 50 ô là đủ để gặp mọi kết quả, trừ Lệnh nhanh của Vivaldi.
+
 ## 6. Giới hạn đã biết
 
 ### 6.1 Tự sửa chính tả của macOS đè lên chữ đã giữ
@@ -767,20 +832,22 @@ Mục này là danh sách duy nhất các việc còn mở của trang. Lỗi c�
 Lỗi của Dấu trong M11:
 
 - Ở vùng thiết kế của Figma, thay tại chỗ sai ở nhịp người gõ. Lỗi nằm ở phía Figma và chưa có cách gửi nào Figma áp đúng (mục 5.15).
+- Ở Spotlight, chữ gõ sau khi ⌫ giữa từ bị sai (mục 5.16).
+- Ở ô Tìm, ô tên thẻ và bảng lệnh của Terminal và Ghostty có gạch chân, Return, Tab hay mũi tên ngay sau một từ để lại ký tự lạ (mục 5.17).
 - Ở Grok Build còn thế hoà ở đầu văn bản, lượt sai khi trang khựng và chữ hay phần đính kèm có sẵn trong ô chat bị ghi đè khi gõ nhanh ngay sau ⌘L (mục 5.4).
 
 Chưa gắn mốc:
 
 - Ở Chrome, lần hỏi khi ⌘ nhả ra (D11, ý "Sau phím tắt") còn chạy sau phím tắt mà bộ gõ đã thấy ở 1/12 ô khi trang rảnh; chữ không sai, nên đây là lời gọi thừa theo N3 chứ không phải lỗi gõ (đầu mục 5, đoạn "Phím tắt ⌘ rồi gõ tiếp").
 - Với Google Docs (Chrome và Safari), gõ sai là giới hạn đã biết, vì bộ gõ chỉ thấy một ký tự trước con trỏ (mục 5.10). Các đường đã xét nằm ở [`WebEditorInput.md`](research/WebEditorInput.md) mục 10. Sửa nhiều bước và gửi thẳng vùng thay rộng hơn đều đã đo và không được (mục 10.6 của file đó).
-- Các ứng dụng chưa đo (mục 3) là Arc, JetBrains IDE trừ WebStorm, iTerm2, Telegram Desktop, Slack, Microsoft Teams, Word, Excel, PowerPoint, Pages, Numbers, Keynote, Google Sheets, Messages, Finder, Raycast, Alfred, Claude và phần còn lại của Mail.
+- Các ứng dụng chưa đo (mục 3) là Arc, JetBrains IDE trừ WebStorm, iTerm2, Telegram Desktop, Slack, Microsoft Teams, Word, Excel, PowerPoint, Numbers, Keynote, Google Sheets, Raycast, Alfred và Claude.
 - Các ứng dụng sau chưa đo và chưa có dòng ở mục 3. Công nghệ đọc từ bundle ngày 27/12/2026, không mở app.
-  - Ứng dụng đi kèm macOS gồm Lời nhắc (Reminders), Lịch (Calendar), Danh bạ (Contacts), Freeform, Giấy ghi chú (Stickies), Nhật ký (Journal), Phím tắt (Shortcuts), Ghi âm (Voice Memos) và ô tìm của Bản đồ (Maps), Nhạc (Music), Ảnh (Photos), Podcast, Sách (Books), App Store.
-  - Trợ lý AI gồm ChatGPT (`com.openai.codex`, dựng trên Chromium 159), Gemini (`com.google.GeminiMacOS`, AppKit và SwiftUI) và LM Studio (`ai.elementlabs.lmstudio`, Electron).
+  - Ứng dụng đi kèm macOS gồm Danh bạ (Contacts), Freeform, Giấy ghi chú (Stickies), Nhật ký (Journal), Phím tắt (Shortcuts), Ghi âm (Voice Memos) và ô tìm của Bản đồ (Maps), Nhạc (Music), Ảnh (Photos), Podcast, Sách (Books), App Store.
+  - Trợ lý AI gồm Gemini (`com.google.GeminiMacOS`, AppKit và SwiftUI) và LM Studio (`ai.elementlabs.lmstudio`, Electron).
   - Ứng dụng ghi chú và công việc gồm Bear (`net.shinyfrog.bear`) và MindNode (`com.ideasoncanvas.mindnode`), dựng bằng AppKit và SwiftUI, cùng GitHub Desktop (`com.github.GitHubClient`) và Postman (`com.postmanlabs.mac`), dựng bằng Electron. Zoom (`us.zoom.xos`) chưa đọc bundle.
   - Ứng dụng nghe nhạc và mạng xã hội gồm Spotify (`com.spotify.client`, nhúng Chromium) và X (`com.atebits.Tweetie2`, app iPad chạy trên Mac).
   - Ứng dụng dựng phim, vẽ và làm nhạc gồm Final Cut Pro, Motion, iMovie, Pixelmator Pro, Logic Pro và GarageBand, đều dùng AppKit.
 - VS Code khi app bận chưa đo.
 - Cú bấm chuột giữa một từ mới đo ở Zed ngày 23/12/2026 (mục 5.13), chưa đo ở các app khác. Mũi tên rồi thêm dấu (D4 × D20) là ca `arrow-edit` của bộ hồi quy, đã đo ở 9 ô ngày 26/12/2026 và ở Brave, Vivaldi, Zen ngày 15/12/2026 (đầu mục 5, mục 5.1, 5.2).
-- Thanh địa chỉ của trình duyệt chưa đo bằng một câu tìm kiếm thường trên bản hiện nay. Ở Chrome, gõ đè sau ⌘A đúng ngày 02/11/2026 ("tốt", ⌘A, "toots" ra "tốt"), còn ca có gợi ý đúng ngày 26/12/2026 (mục 5.2). Ở Safari mới gõ ca có gợi ý ([`Progress.md`](Progress.md) việc mở 14). Ở tab mới của Chrome, "vieetj" giữ nguyên một lần khi gõ tay (02/11/2026, phiên bản Chrome không ghi). Lỗi chưa tái hiện ở các lượt thử lại cùng ngày, nhịp 150 tới 15 ms, có và không có ⌘L.
+- Ở tab mới của Chrome, "vieetj" giữ nguyên một lần khi gõ tay (02/11/2026, phiên bản Chrome không ghi). Lỗi chưa tái hiện ở các lượt thử lại cùng ngày, nhịp 150 tới 15 ms, có và không có ⌘L.
 - Với tự sửa chính tả của macOS (mục 6.1), còn phải biết ứng dụng nào bật nó và từ nào bị sửa.

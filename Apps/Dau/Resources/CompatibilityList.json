@@ -1,6 +1,6 @@
 {
   "version": 18,
-  "updated": "2026-12-26",
+  "updated": "2026-12-27",
   "about": "Dấu labels “Đề xuất” for underlining (D13) only on an app where in-place replacement measured wrong and underline right: Ghostty, Warp, Terminal, Figma, CapCut, LibreOffice. Every app types without underline until the user turns it on. Apps where a terminal is one field among many (VS Code, Grok Build, Claude, WebStorm) are not labeled for their terminal (D43). Bundle IDs from docs/internal/Compatibility.md section 3. The website (site/) reads measured, inPlaceCorrect and measuredMacOS for its app count and its list of apps verified to type correctly; webApps are measured web pages, which have no bundle ID. The app ignores these keys.",
   "apps": [
     {
@@ -331,6 +331,32 @@
       "inPlaceCorrect": true,
       "measuredMacOS": "27",
       "note": "AppKit (NSTextView). docs/internal/Compatibility.md 5, 6.1."
+    },
+    {
+      "name": "Messages",
+      "localizedNames": {
+        "vi": "Tin nhắn"
+      },
+      "bundleIDs": [
+        "com.apple.MobileSMS"
+      ],
+      "suggestUnderline": false,
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "Mac Catalyst. docs/internal/Compatibility.md 5.17."
+    },
+    {
+      "name": "Pages",
+      "bundleIDs": [
+        "com.apple.Pages",
+        "com.apple.iWork.Pages"
+      ],
+      "suggestUnderline": false,
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "AppKit. docs/internal/Compatibility.md 5.17."
     }
   ],
   "webApps": [

@@ -9,6 +9,8 @@
 #   --all           the boxes of every app
 #   --source ID     dau (default), or apple for macOS's own Vietnamese Telex, the control of a box
 #                   that came out wrong
+#   --underline     type with the app's underline rule on, also in an app without the "Đề xuất" label
+#   --in-place      type with that rule off, also in an app with the label
 #   --runs N        runs per sentence (default 1)
 #   --look          put the caret in each box and list what the window shows, but type nothing
 #   --record        write the results of Dấu into the typed column of text-boxes.tsv
@@ -20,26 +22,35 @@
 # focus is a text box that holds nothing (or, with start "filled", text the first key replaces),
 # selects Dấu with the system's shortcut, types, reads the box through the Accessibility API
 # (TextBoxes.swift; with start "copy" through ⌘A ⌘C, for an app that shows its text to nobody),
-# empties it and follows the leave column. An app that carries Dấu's "Đề xuất"
-# label is typed in with its underline rule on, as Dấu asks the user to set it; the rule is put
-# back after. Return is never sent, so no message goes out, no file is renamed or saved and no
-# event is made. A failed step gives no result for that box, and the run goes on.
+# empties it and follows the leave column. ⌫ is pressed as a person does: again when the letter is
+# still there, as in a box where the first one only drops a suggestion. A short box that comes out
+# wrong gets the other sentences too, each with one kind of typing, to tell which kind goes wrong.
+# An app that carries Dấu's "Đề xuất" label is typed in with its underline rule on, as Dấu asks the
+# user to set it; the rule is put back after. Return is never sent, so no message goes out, no file
+# is renamed or saved and no event is made. A failed step gives no result for that box, and the run
+# goes on.
 #
 # Steps, separated by " ; ":
 #   menu PATH         a menu command, "File>New Note"
 #   key KEYS          keys of KeySender.swift, "{cmd+f}"
 #   button NAME       a button of the window or its sheet
+#   dismiss NAME      the same button when the app asks something, as Mail does about an empty draft
 #   focus KIND LABEL  the box of that role whose label, identifier or web class holds LABEL, or with
 #                     "=LABEL" is exactly it (the box of a conversation is not the one of a new one)
 #   wait MS           for a window nothing else shows is ready
 #   web               builds the interface tree of a Chromium page
-#   folder            a Finder window on a folder of this run, with the file "Anh thu"
+#   folder            a Finder window on a folder of this run, with the files "Anh thu", "Anh dong"
 #   pick NAME         selects that file in it
 #   page              the test page of this run in the browser
 #   text              a text file of this run in the app
-#   pages             a new Pages document, closed without saving when the app ends
+#   reminder          a new reminder with a title of this run, and drop-reminder deletes that one
+#   repo              a folder of this run with a git repository that has one new file
+#   own-repo          the same folder in a VS Code with settings of this run, which does not ask whether
+#                     to trust it; closed at the end of the box
+#   pages             a new Pages document, closed without saving
 #   spotlight         the box that Command-Space opens
 #   esc, close        Esc to the app; its front window's close button
+#   ours TITLE        the front window is one this run has just made, when its title holds TITLE
 #   close-ours        closes the tab or window of this run's page, file or folder, known by its title
 # The menu paths are those of macOS in English.
 #
@@ -51,12 +62,13 @@
 #
 # Evidence: every sentence is printed with the keys sent, the text read back and the expected one, so
 # a person can check the typing too. results.tsv in --out holds the same, one line per sentence:
-# time, app, version, box, sentence, keys, keys sent of keys planned, run, result, text read back,
-# expected text, reason; <app>-<box>-<sentence>-<run>.sent the pause in ms before each key after
-# the first. They hold only what this script typed.
+# time, app, version, box, sentence, keys sent, their number, run, result, text read back, expected
+# text, reason; <app>-<box>-<sentence>-<run>.sent the pauses in ms between them. They hold only
+# what this script typed. <app>-<box>.png shows where the text went in an app that names no box.
 # Exit: 0 every sentence right (or --look, --dry-run); 1 some text wrong; 2 a bad call or a failed
 # preparation; 3 stopped, someone used the Mac; 5 no wrong text, but some box gave no result.
 set -uo pipefail
+export LC_ALL=en_US.UTF-8  # without it pbpaste gives a question mark for every Vietnamese letter
 ROOT="${0:A:h:h:h:h}"
 HERE="${0:A:h}"
 source "$ROOT/scripts/lib/log.sh"
@@ -66,6 +78,7 @@ source "$ROOT/scripts/lib/swift-tool.sh"
 source "$ROOT/scripts/lib/source-shortcut.sh"
 source "$ROOT/scripts/lib/app-bundles.sh"
 source "$ROOT/scripts/lib/bundle-info.sh"
+source "$ROOT/scripts/lib/page-frame.sh"
 source "$ROOT/scripts/lib/underline-rule.sh"
 source "$HERE/typing-common.sh"
 
@@ -92,6 +105,9 @@ plain|Anhr Haf Nooij muaf thu|Ảnh Hà Nội mùa thu
 back|Tooi yeeu Ha Nooij←←←←f|Tôi yêu Hà Nội
 english|Quans Sunrise mowis|Quán Sunrise mới
 overtype|Banr nhaps{cmd+a}Kees hoachj nawm mowis|Kế hoạch năm mới'
+SENTENCES[word]='fixes|mungf⌫⌫⌫uwngf|mừng
+plain|truowngf|trường
+overtype|nhaf{cmd+a}vieecj|việc'
 SENTENCES[query]='pauses|thowif tieets{wait:900} haf noi{wait:900}⌫oij|thời tiết hà nội
 plain|quans phowr ngon gaanf ddaay|quán phở ngon gần đây
 back|bieenr Nha Trang ddej⌫epj|biển Nha Trang đẹp
@@ -100,11 +116,11 @@ overtype|vieecj lamf{cmd+a}khoas hocj tieengs Anh|khoá học tiếng Anh'
 SENTENCES[event]='fixes|Hopj nhoms luc ⌫s 5 giowf chieeuf mai |Họp nhóm lúc 5 giờ chiều mai
 plain|Ddi khams rawng saus giowf sangs |Đi khám răng sáu giờ sáng
 back|Hopj lowps Ha Nooij←←←←f|Họp lớp Hà Nội
-english|Hojc online cungf Sunrise tooi nay |Học online cùng Sunrise tôi nay
+english|Hojc online cungf Sunrise toois nay |Học online cùng Sunrise tối nay
 overtype|Mua hoa{cmd+a}Mua banhs sinh nhaatj |Mua bánh sinh nhật'
 
 typeset -a APPS CASES
-ALL=0 DRY=0 LOOK=0 RECORD=0 RUNS=1 SOURCE_NAME=dau OUT=""
+ALL=0 DRY=0 LOOK=0 RECORD=0 UNDERLINE="" RUNS=1 SOURCE_NAME=dau OUT=""
 while (( $# )); do
   case $1 in
     --apps)    arg_list APPS "$@"; shift 2 ;;
@@ -113,6 +129,8 @@ while (( $# )); do
     --source)  arg_value "$@"; SOURCE_NAME=$2; shift 2 ;;
     --runs)    arg_int "$@"; RUNS=$2; shift 2 ;;
     --look)    LOOK=1; shift ;;
+    --underline) UNDERLINE+=on; shift ;;
+    --in-place) UNDERLINE+=off; shift ;;
     --record)  RECORD=1; shift ;;
     --out)     arg_value "$@"; OUT=$2; shift 2 ;;
     --dry-run) DRY=1; shift ;;
@@ -126,6 +144,8 @@ done
 [[ $SOURCE_NAME == (dau|apple) ]] || arg_missing "--source chỉ nhận dau hoặc apple"
 (( RECORD && LOOK )) && arg_conflict --record --look
 [[ $RECORD == 1 && $SOURCE_NAME == apple ]] && arg_conflict --record "--source apple"
+[[ $UNDERLINE == (on|off|) ]] || arg_conflict --underline --in-place
+[[ -n $UNDERLINE && $SOURCE_NAME == apple ]] && arg_conflict "--underline, --in-place" "--source apple"
 (( RUNS >= 1 )) || arg_missing "--runs phải là số nguyên dương"
 
 # The rows to go through: whole lines of the list, in its order, so an app's boxes stay together.
@@ -198,16 +218,17 @@ RESULTS="$OUT/results.tsv"
 [[ -s $RESULTS ]] || print -r -- $'time\tapp\tversion\tbox\tsentence\tkeys\tsent\trun\tresult\tgot\texpect\treason' > "$RESULTS"
 WORK="$(mktemp -d)/Dau"
 mkdir -p "$WORK"
-: > "$WORK/Anh thu"
+: > "$WORK/Anh thu"; : > "$WORK/Anh dong"
 print -r -- "" > "$WORK/ghi-chu.txt"
-cat > "$WORK/page.html" <<'HTML'
-<!doctype html><html lang="vi"><meta charset="utf-8"><title>Dấu gõ thử từng ô</title>
-<body style="font:18px system-ui;padding:32px"><h1>Trang thử của Dấu</h1>
-<p><input placeholder="Ô một dòng" style="font:inherit;width:28em" autocomplete="off"></p>
-<p><input type="search" placeholder="Ô tìm" style="font:inherit;width:28em"></p></body></html>
-HTML
-
+REMINDER="Dấu gõ thử, xoá được"
+REPO="$WORK/thu-go"
+mkdir -p "$REPO" && git -C "$REPO" init -q && print -r -- "Mua hoa" > "$REPO/viec.txt"
 PAGE_TITLE="Dấu gõ thử từng ô"
+{ # Without the offer to translate it, which some browsers put over the page.
+  page_open "$PAGE_TITLE" "Từng ô của trình duyệt" "Ô trong trang, thanh địa chỉ và ô tìm" '<meta name="google" content="notranslate">'
+  print -r -- '<input class="field" style="flex: none" placeholder="Ô một dòng" autocomplete="off">'
+  page_close "${${SENTENCES[name]%%$'\n'*}##*|}"
+} > "$WORK/page.html"
 "$CLIPBOARD" save "${WORK:h}/clipboard.plist" || log_die 2 "Không giữ được clipboard"
 START_SOURCE="$("$INPUT_SOURCE" current 2>/dev/null)"
 front_app() { "$BOXES" front 2>/dev/null; }
@@ -259,14 +280,39 @@ bring_app() { # [file]: opens the app, or brings it to the front, and waits for 
   wait_until -i 0.3 10 eval 'title_of >/dev/null' || { REASON="$BUNDLE không có cửa sổ nào sau 10 giây"; return 1; }
 }
 opened_ours() { # title-part file: opens this run's file and waits for its window or tab
-  bring_app "$2" || return 1
-  wait_until -i 0.3 10 eval '[[ "$(title_of)" == *"$1"* ]]' || { REASON="$BUNDLE không hiện ${2:t}"; return 1; }
-  OURS="$1"
+  local title_part="$1" try
+  # An app that is still restoring its own windows can drop the file: ask again.
+  for try in 1 2 3; do
+    bring_app "$2" || return 1
+    wait_until -i 0.3 5 eval '[[ "$(title_of)" == *"$title_part"* ]]' && { OURS="$title_part"; return 0; }
+  done
+  REASON="$BUNDLE không hiện ${2:t}"; return 1
+}
+close_pages() { # the document this run made, by its name: others are the user's
+  [[ $BUNDLE == com.apple.Pages && -n $OURS ]] || return 0
+  osascript -e 'on run argv' -e 'tell application id "com.apple.Pages" to close (every document whose name is (item 1 of argv)) saving no' -e 'end run' "$OURS" >/dev/null 2>&1
+  OURS=""
 }
 close_ours() { # only what this run opened: its title says so
-  [[ -n $OURS && "$(title_of)" == *"$OURS"* ]] || return 0
-  if [[ $BUNDLE == com.apple.finder ]]; then "$BOXES" close "$BUNDLE" 2>/dev/null; else send '{cmd+w}'; fi
-  sleep 0.5  # Fixed: the tab closes after the key
+  [[ $BUNDLE == com.apple.Pages ]] && { close_pages; return; }
+  [[ -n $OURS ]] || return 0
+  if [[ $BUNDLE == com.apple.finder ]]; then
+    # A search leaves a second window, named after the folder too.
+    local n
+    for n in 1 2 3; do
+      [[ "$(title_of)" == *"$OURS"* ]] || return 0
+      "$BOXES" close "$BUNDLE" 2>/dev/null; sleep 0.5  # Fixed: the window closes after the press
+    done
+  elif [[ "$(title_of)" == *"$OURS"* ]]; then
+    send '{cmd+w}'; sleep 0.5  # Fixed: the tab closes after the key
+  fi
+}
+reminder_gone() { # closes the row being edited, then deletes the reminder with this run's title
+  "$BOXES" holds "$BUNDLE" "$REMINDER" || return 0
+  "$BOXES" esc "$BUNDLE"; sleep 0.4  # Fixed: the row closes after the key
+  "$BOXES" row "$BUNDLE" "$REMINDER" 2>/dev/null && "$BOXES" menu "$BUNDLE" "Edit>Delete" 2>/dev/null
+  sleep 0.6; "$BOXES" button "$BUNDLE" OK 2>/dev/null  # Fixed: the notice of the first deletion shows after it
+  return 1
 }
 run_step() { # step
   local verb="${1%% *}" rest="${1#* }" err  # one step of the open or leave column
@@ -277,7 +323,9 @@ run_step() { # step
                sleep 0.8 ;;
     key)       send "$rest" || { REASON="không gửi được $rest"; return 1; }; sleep 0.5 ;;  # Fixed: as for menu
     button)    err="$("$BOXES" button "$BUNDLE" "$rest" 2>&1)" || { REASON="$err"; return 1; }; sleep 0.4 ;;  # Fixed: the sheet slides out
-    focus)     err="$("$BOXES" focus "$BUNDLE" "${rest%% *}" "${rest#* }" 2>&1)" || { REASON="$err"; return 1; }; sleep 0.3 ;;  # Fixed: the caret moves after the reply
+    focus)     # A row being edited grows its smaller boxes a moment later.
+               wait_until -i 0.3 4 eval 'err="$("$BOXES" focus "$BUNDLE" "${rest%% *}" "${rest#* }" 2>&1)"' || { REASON="$err"; return 1; } ;;
+    dismiss)   wait_until -i 0.2 1.5 eval '"$BOXES" button "$BUNDLE" "$rest" 2>/dev/null'; sleep 0.4 ;;  # Fixed: as for button
     wait)      sleep "$(( rest / 1000.0 ))" ;;  # Fixed: the list says why this box needs it
     web)       "$BOXES" list "$BUNDLE" --web >/dev/null 2>&1; sleep 2 ;;  # Fixed: Chromium builds the tree in the background
     folder)    open "$WORK" || { REASON="Finder không mở được thư mục thử"; return 1; }
@@ -286,10 +334,23 @@ run_step() { # step
     pick)      open -R "$WORK/$rest" || { REASON="không chọn được tệp $rest"; return 1; }; sleep 0.6 ;;  # Fixed: Finder selects after it opens
     page)      opened_ours "$PAGE_TITLE" "$WORK/page.html" || return 1; sleep 0.8 ;;  # Fixed: the page takes the focus after its title shows
     text)      opened_ours ghi-chu "$WORK/ghi-chu.txt" || return 1; sleep 1 ;;  # Fixed: the editor takes the caret after the window shows
+    repo)      opened_ours "${REPO:t}" "$REPO" || return 1; sleep 1.5 ;;  # Fixed: the editor reads the folder after its window shows
+    reminder)  err="$("$BOXES" menu "$BUNDLE" "File>New Item" 2>&1)" || { REASON="$err"; return 1; }
+               sleep 1; "$BOXES" set "$BUNDLE" "$REMINDER" || { REASON="không đặt được tên cho lời nhắc thử"; return 1; } ;;  # Fixed: the new row opens for typing
+    # A reminder with notes and no title is kept under a title of the app's own: deleted by ours.
+    drop-reminder) wait_until -i 0.5 10 reminder_gone || LEFT+=("lời nhắc «$REMINDER»") ;;
+    own-repo)  (( ${OPENED[(Ie)$BUNDLE]} )) || { REASON="$BUNDLE đang mở sẵn: thoát nó rồi chạy lại ô này"; return 1; }
+               is_running "$BUNDLE" && { "$BOXES" quit "$BUNDLE" 2>/dev/null; wait_until -i 0.4 8 eval '! is_running "$BUNDLE"' || { REASON="$BUNDLE đang mở, không mở thêm bản của lượt này"; return 1; }; }
+               open -n -b "$BUNDLE" --args --user-data-dir="$WORK/vscode" --disable-workspace-trust --skip-welcome --skip-release-notes "$REPO"
+               wait_until -i 0.4 20 eval '[[ "$(title_of)" == *"${REPO:t}"* && "$(front_app)" == "$BUNDLE" ]]' || { REASON="$BUNDLE không hiện ${REPO:t}"; return 1; }
+               OURS="${REPO:t}"; sleep 2 ;;  # Fixed: the editor finds the repository after its window shows
+    ours)      wait_until -i 0.3 8 eval '[[ "$(title_of)" == *"$rest"* ]]' || { REASON="cửa sổ ở trước không phải «$rest»"; return 1; }
+               OURS="$rest" ;;
     close-ours) close_ours ;;
-    pages)     osascript -e 'tell application id "com.apple.Pages" to make new document' >/dev/null 2>&1 \
+    pages)     close_pages
+               osascript -e 'tell application id "com.apple.Pages" to make new document' >/dev/null 2>&1 \
                  || { REASON="Pages không tạo được tài liệu mới"; return 1; }
-               PAGES_OPEN=1; sleep 1.2 ;;  # Fixed: the caret enters the body after the window shows
+               sleep 1.2; OURS="$(title_of)" ;;  # Fixed: the caret enters the body after the window shows
     spotlight) send "$(spotlight_keys)"; wait_until -i 0.2 4 eval '"$BOXES" focused "$BUNDLE" >/dev/null 2>&1' || { REASON="ô Spotlight không hiện"; return 1; } ;;
     esc)       "$BOXES" esc "$BUNDLE" 2>/dev/null; sleep 0.3 ;;  # Fixed: the panel closes after the key
     close)     "$BOXES" close "$BUNDLE" 2>/dev/null; sleep 0.4 ;;  # Fixed: the window closes after the press
@@ -308,15 +369,34 @@ run_steps() { # "step ; step"
 focus_mark() { "$BOXES" focused "$BUNDLE" 2>/dev/null | cut -f1,3; }
 box_ready() { # the start column
   local out f
-  out="$("$BOXES" focused "$BUNDLE" 2>&1)" || { REASON="$out"; return 1; }
+  if ! out="$("$BOXES" focused "$BUNDLE" 2>&1)"; then
+    [[ $1 == (copy|line) ]] || { REASON="$out"; return 1; }
+    out=$'không rõ\t-\t-\tread\t?'
+  fi
   f=("${(@ps:\t:)out}")
   [[ $f[1] == *AXSecureTextField* ]] && { REASON="ô mật khẩu"; return 1; }
-  [[ $f[1] == (AXTextField|AXTextArea|AXComboBox)* || $f[4] == edit ]] || { REASON="phần tử đang nhận phím ($f[1]) không phải ô gõ"; return 1; }
-  case $1 in
-    filled) return 0 ;;
-    copy)   [[ -z "$(copied_text)" ]] || { REASON="ô đã có chữ, không đụng tới"; return 1; } ;;
-    *)      [[ $f[5] == 0 ]] || { REASON="ô đã có $f[5] ký tự, không đụng tới"; return 1; } ;;
-  esac
+  if [[ $f[1] != (AXTextField|AXTextArea|AXComboBox)* && $f[4] != edit ]]; then
+    [[ $1 == (copy|line) ]] || { REASON="phần tử đang nhận phím ($f[1]) không phải ô gõ"; return 1; }
+    # An app that draws its own boxes names none: only a window of this run is typed in.
+    [[ -n $OURS && "$(title_of)" == *"$OURS"* ]] || { REASON="cửa sổ ở trước không phải của lượt này"; return 1; }
+  fi
+  if [[ $1 == line ]]; then
+    print -rn -- Dấu | pbcopy; send '{cmd+v}'
+    is_right line "$(last_line)" Dấu || { REASON="con trỏ không ở dấu nhắc lệnh"; return 1; }
+    empty_box line; return
+  fi
+  # Some boxes report no text at all while they are empty: what ⌘A ⌘C gives then decides.
+  [[ $1 == filled || $f[5] == 0 ]] && return 0
+  [[ $1 != copy && $f[5] == <-> ]] && { REASON="ô đã có $f[5] ký tự, không đụng tới"; return 1; }
+  [[ -z "$(tidy "$(copied_text)")" ]] || { REASON="ô đã có chữ, không đụng tới"; return 1; }
+  [[ $1 == copy ]] || return 0
+  # In a list or a tree the letters of a sentence are commands: a paste first shows it is a box.
+  print -rn -- Dấu | pbcopy; send '{cmd+v}'
+  [[ "$(tidy "$(copied_text)")" == Dấu ]] || { REASON="con trỏ không ở trong ô chữ nào"; return 1; }
+  empty_box copy || { REASON="không xoá được chữ dán thử"; return 1; }
+}
+picture_of() { # file: what the front window shows, for a box that only ⌘A ⌘C reads
+  local id; id="$("$BOXES" window "$BUNDLE" 2>/dev/null)" && screencapture -x -o -l "$id" "$1" 2>/dev/null
 }
 may_type() { # mark
   [[ "$("$BOXES" locked)" == 0 ]] || { REASON="màn hình đã khoá"; return 1; }
@@ -334,13 +414,27 @@ copied_text() { # what ⌘A ⌘C gives; an empty clipboard first, so that a copy
   wait_until -i 0.1 1 eval '[[ -n "$(pbpaste)" ]]'
   pbpaste
 }
+last_line() { # of a terminal, whose ⌘A ⌘C gives the whole screen
+  local -a lines=("${(@f)$(copied_text)}")
+  while (( ${#lines} )) && [[ $lines[-1] != *[^[:space:]]* ]]; do lines[-1]=(); done
+  print -r -- "${lines[-1]:-}"
+}
 read_text() { # the start column
-  if [[ $1 == copy ]]; then copied_text; else "$BOXES" text "$BUNDLE" 2>/dev/null; fi
+  case $1 in
+    copy) copied_text ;;
+    line) last_line ;;
+    *)    "$BOXES" text "$BUNDLE" 2>/dev/null ;;
+  esac
+}
+is_right() { # start got expect: a terminal's line starts with its prompt
+  [[ $2 == "$3" || ( $1 == line && $2 == *[[:space:]]"$3" ) ]]
 }
 empty_box() { # the start column: takes back what was typed, in the box it was typed in
+  if [[ $1 == line ]]; then send '{ctrl+u}'; return 0; fi
   send '{cmd+a}{delete}'
   if [[ $1 == copy ]]; then [[ -z "$(tidy "$(copied_text)")" ]]
-  else wait_until -i 0.15 2 eval '[[ "$("$BOXES" focused "$BUNDLE" 2>/dev/null | cut -f5)" == 0 ]]'; fi
+  # Some boxes that could be read a moment ago report no text at all once they are empty.
+  else wait_until -i 0.15 2 eval '[[ "$("$BOXES" focused "$BUNDLE" 2>/dev/null | cut -f5)" == (0|\?) ]]'; fi
 }
 tidy() { # a no-break space is how a page keeps a space at the end of a line
   local t="${1//$'\u00a0'/ }"
@@ -354,12 +448,38 @@ record() { # box sentence keys sent run result got expect reason
   print -r -- "$line" >> "$RESULTS"
 }
 keys_planned() { "$KEY_SENDER" --keys "$1" "${PACE[@]}" --dry-run | wc -l | tr -d ' '; }
-# A trace holds one line per key after the first; none is written when no key went out.
-keys_sent() { [[ -s $1 ]] && print $(( $(wc -l < "$1") + 1 )) || print 0; }
-typeset -A VERDICT
+box_length() { local t; t="$("$BOXES" text "$BUNDLE" 2>/dev/null)"; print ${#t}; }
+# Sends KEYS and adds to SENT_KEYS what really went out; status of the key sender.
+type_like_a_person() { # keys start trace
+  local rest="$1" part before st presses
+  SENT_KEYS="" SENT_COUNT=0
+  : > "$3"
+  while [[ -n $rest ]]; do
+    if [[ $rest == ⌫* && $2 != (copy|line) ]]; then
+      before="$(box_length)"; part=⌫; rest="${rest:1}"
+    else
+      before=""
+      [[ $2 == (copy|line) ]] && part="$rest" || part="${rest%%⌫*}"
+      rest="${rest:${#part}}"
+    fi
+    presses=0
+    while true; do
+      (( ++presses ))
+      "$KEY_SENDER" --keys "$part" "${PACE[@]}" --trace "$3.part" >/dev/null 2>"$OUT/keys.err"; st=$?
+      (( st == 0 )) || return $st
+      SENT_KEYS+="$part"; (( SENT_COUNT += $(keys_planned "$part") ))
+      cat "$3.part" >> "$3" 2>/dev/null; rm -f "$3.part"
+      # A box that cannot be read has the length 0: there ⌫ is pressed once.
+      (( ${before:-0} > 0 && presses < 2 )) || break
+      wait_until -i 0.05 0.4 eval '[[ "$(box_length)" != "$before" ]]' && break
+    done
+  done
+}
+typeset -A VERDICT WRONG_IN
 OK=0 WRONG=0 NONE=0 STOP=0
 type_box() { # row
-  local f=("${(@ps:\t:)1}") mark line id keys expect run got result why trace sent planned last=""
+  local f=("${(@ps:\t:)1}") mark line id keys expect run got result why trace i last=""
+  local -a lines
   local box=$f[2] start=$f[9]
   REASON="" STEPS_DONE=0
   if ! run_steps "$f[7]" || ! box_ready $start; then
@@ -376,23 +496,23 @@ type_box() { # row
     run_steps "$f[8]"; return
   fi
   VERDICT[$APP/$box]=ok
-  for line in "${(@f)$(sentences_of $f[5] $f[6])}"; do
+  lines=("${(@f)$(sentences_of $f[5] $f[6])}")
+  for (( i = 1; i <= ${#lines}; i++ )); do
+    line="$lines[i]"
     id="${line%%|*}" keys="${${line#*|}%%|*}" expect="${line##*|}"
     for (( run = 1; run <= RUNS; run++ )); do
-      REASON="" got="" why="" sent=0 planned="$(keys_planned "$keys")"
+      REASON="" got="" why="" SENT_KEYS="" SENT_COUNT=0
       trace="$OUT/$APP-$box-$id-$run.sent"
       if ! may_type "$mark"; then
         result=none why="$REASON"
       else
         last="$expect"
-        "$KEY_SENDER" --keys "$keys" "${PACE[@]}" --trace "$trace" >/dev/null 2>"$OUT/keys.err"
+        type_like_a_person "$keys" $start "$trace"
         case $? in
-          0) sent="$(keys_sent "$trace")"
-             if (( sent != planned )); then result=none why="mới gửi $sent trong $planned phím"
-             elif ! is_current_source "$SOURCE"; then result=none why="nguồn đầu vào đổi trong lúc gõ"
+          0) if ! is_current_source "$SOURCE"; then result=none why="nguồn đầu vào đổi trong lúc gõ"
              else
                got="$(tidy "$(wait_settled -i 0.15 3 3 read_text $start)")"
-               if [[ $got == "$expect" ]]; then result=ok
+               if is_right $start "$got" "$expect"; then result=ok
                elif [[ -z $got ]]; then result=none why="không đọc lại được chữ"
                elif [[ $f[4] == system ]] && why="$("$SYSTEM_CORRECTION" "$expect" "$got")"; then result=ok why="macOS tự sửa: ${why//$'\n'/; }"
                else result=wrong why=""; fi
@@ -401,19 +521,21 @@ type_box() { # row
           *) result=none why="bộ gửi phím dừng: $(<"$OUT/keys.err")" ;;
         esac
       fi
-      record "$box" "$id" "$keys" "$sent/$planned" "$run" "$result" "$got" "$expect" "$why"
+      record "$box" "$id" "$SENT_KEYS" "$SENT_COUNT" "$run" "$result" "$got" "$expect" "$why"
       case $result in
         ok)    (( OK++ )); log_ok "$APP/$box  $id${why:+  · $why}" ;;
-        wrong) (( WRONG++ )); VERDICT[$APP/$box]=wrong; log_error "$APP/$box  $id: chữ sai" ;;
+        wrong) (( WRONG++ )); VERDICT[$APP/$box]=wrong WRONG_IN[$APP/$box]+="$id "; log_error "$APP/$box  $id: chữ sai" ;;
         none)  (( NONE++ )); [[ $VERDICT[$APP/$box] == wrong ]] || VERDICT[$APP/$box]=none; log_warn "$APP/$box  $id  không có kết quả: $why" ;;
       esac
-      log_detail "phím đã gửi: ${keys// /␣}  ($sent/$planned phím)"
+      log_detail "phím đã gửi: ${SENT_KEYS// /␣}  ($SENT_COUNT phím)"
       log_detail "chữ đọc lại: ${got:-không có}"
       log_detail "chữ cần ra:  $expect"
+      [[ $start == (copy|line) && $i == 1 && $run == 1 ]] && picture_of "$OUT/$APP-$box.png"
       (( STOP )) && return
       [[ -z $last || "$(focus_mark)" != "$mark" ]] || empty_box $start || { log_warn "$APP/$box: chưa xoá được chữ vừa gõ"; break 2; }
       [[ $result == none ]] && break 2
     done
+    [[ $f[5] == short && $i == 1 && $VERDICT[$APP/$box] == wrong ]] && lines=("${(@f)$(sentences_of full $f[6])}")
   done
   run_steps "$f[8]"
   if [[ -n $last ]] && "$BOXES" holds "$BUNDLE" "$last" 2>/dev/null; then
@@ -432,10 +554,6 @@ suggested() { # whether Dấu asks the user to underline in this app
   done
 }
 end_app() {
-  if (( PAGES_OPEN )); then
-    osascript -e 'tell application id "com.apple.Pages" to close every document saving no' >/dev/null 2>&1
-    PAGES_OPEN=0
-  fi
   close_ours
   # An app that ran without a window keeps running without one.
   if [[ $APP_BEFORE == empty ]]; then
@@ -444,7 +562,7 @@ end_app() {
   fi
   put_rule_back
 }
-APP="" BUNDLE="" VERSION="" PAGES_OPEN=0 APP_FAILED="" APP_BEFORE="" OURS="" STEPS_DONE=0
+APP="" BUNDLE="" VERSION="" APP_FAILED="" APP_BEFORE="" OURS="" STEPS_DONE=0
 typeset -a LEFT
 log_step "Gõ thử ${#ROWS} ô bằng $([[ $SOURCE_NAME == dau ]] && print Dấu || print 'Telex của Apple')"
 for row in "${ROWS[@]}"; do
@@ -453,9 +571,9 @@ for row in "${ROWS[@]}"; do
     [[ -z $APP ]] || end_app
     APP=$f[1] BUNDLE="$(bundle_id $f[1])" APP_FAILED="" REASON="" APP_BEFORE="" OURS=""
     # The input method reads the rule when the app takes the focus: store it before that.
-    if [[ $SOURCE_NAME == dau ]] && suggested "$BUNDLE"; then
-      RULE_WAS="$(underline_rule "$BUNDLE" 2>/dev/null)" && RULE_BUNDLE="$BUNDLE" && underline_rule_store "$BUNDLE" on 2>/dev/null \
-        || APP_FAILED="không bật được gạch chân cho $APP"
+    if [[ $SOURCE_NAME == dau ]] && { [[ -n $UNDERLINE ]] || suggested "$BUNDLE"; }; then
+      RULE_WAS="$(underline_rule "$BUNDLE" 2>/dev/null)" && RULE_BUNDLE="$BUNDLE" && underline_rule_store "$BUNDLE" "${UNDERLINE:-on}" 2>/dev/null \
+        || APP_FAILED="không đặt được gạch chân cho $APP"
     fi
     if [[ -z $APP_FAILED && $APP != (spotlight|finder) ]]; then bring_app || APP_FAILED="$REASON"; fi
     VERSION="$(defaults read "$(mdfind "kMDItemCFBundleIdentifier == '$BUNDLE'" 2>/dev/null | head -1)/Contents/Info" CFBundleShortVersionString 2>/dev/null || print -r -- "?")"
@@ -475,7 +593,7 @@ rm -f "$OUT/keys.err"
 if (( RECORD )); then
   day="$(date +%d/%m/%Y)"
   for key in "${(@k)VERDICT}"; do
-    case $VERDICT[$key] in ok) word="đúng" ;; wrong) word="sai" ;; *) continue ;; esac
+    case $VERDICT[$key] in ok) word="đúng" ;; wrong) word="sai ở ${${WRONG_IN[$key]% }// /, }" ;; *) continue ;; esac
     version="$(awk -F'\t' -v a="${key%%/*}" '$2 == a { v = $3 } END { print v }' "$RESULTS")"
     awk -F'\t' -v OFS='\t' -v a="${key%%/*}" -v b="${key#*/}" -v t="$day, $version, $word" \
       '$1 == a && $2 == b { $11 = t } { print }' "$LIST" > "$OUT/list.new" && cat "$OUT/list.new" > "$LIST"

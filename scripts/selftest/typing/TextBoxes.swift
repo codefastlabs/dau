@@ -13,7 +13,13 @@
 //        text-boxes button BUNDLE NAME              presses the button NAME of a window or its sheet
 //        text-boxes focus BUNDLE KIND LABEL [N]     focuses the N-th box (default 1) of role KIND
 //                                                   whose label, identifier or web class holds LABEL,
-//                                                   or with "=LABEL" is exactly it
+//                                                   or with "=LABEL" is exactly it; clicks it when
+//                                                   the app does not move the focus on request, and
+//                                                   exits 6 when the focus is still elsewhere
+//        text-boxes set BUNDLE TEXT                 puts TEXT in the box that has the focus, typing
+//                                                   nothing
+//        text-boxes row BUNDLE TEXT                 selects the first row of a list whose box holds
+//                                                   exactly TEXT, and no other row
 //        text-boxes focused BUNDLE                  the box that has the focus: kind, label,
 //                                                   identifier, editable, characters in it (spaces
 //                                                   at the ends do not count: a page keeps some in
@@ -22,10 +28,11 @@
 //                                                   app selected after the caret
 //        text-boxes completion BUNDLE               that completion
 //        text-boxes title BUNDLE                    the title of its front window
+//        text-boxes window BUNDLE                   the number screencapture -l knows that window by
 //        text-boxes holds BUNDLE TEXT               exit 0 when an element of its windows shows TEXT
 //        text-boxes esc BUNDLE                      sends Esc to that app alone
 //        text-boxes close BUNDLE                    closes its front window
-//        text-boxes quit BUNDLE                     asks it to quit, as the Dock does
+//        text-boxes quit BUNDLE                     asks every copy of it to quit, as the Dock does
 //   --web turns on the interface tree of a Chromium page, which is built only when asked.
 //   --short cuts labels, for apps whose labels name people.
 // Only `text` and `completion` print what a box holds; the caller reads it after typing.
@@ -98,8 +105,9 @@ func kind(of element: Element) -> String {
     return string(element, "AXRole") + (subrole.isEmpty ? "" : "/" + subrole)
 }
 
-/// Every text box of the app's windows, in the order of the tree.
-func textBoxes(in app: Element) -> [TextBox] {
+/// The text boxes of the app's windows, in the order of the tree; of a long list, those of its first
+/// rows unless every row is asked for.
+func textBoxes(in app: Element, everyRow: Bool = false) -> [TextBox] {
     let deadline = Date().addingTimeInterval(9)
     let limit = 7000
     var found: [TextBox] = []
@@ -121,11 +129,19 @@ func textBoxes(in app: Element) -> [TextBox] {
         }
         guard depth < 60 else { continue }
         let children = elements(element, "AXChildren")
-        let kept = longListRoles.contains(role) ? Array(children.prefix(3)) : children
+        let isCut = !everyRow && longListRoles.contains(role)
+        let kept = isCut ? Array(children.prefix(3)) : children
         let here = placeRoles.contains(role) ? place + (place.isEmpty ? "" : "›") + role : place
         queue += kept.map { ($0, here, depth + 1) }
     }
     return found
+}
+
+/// The window a person sees as the app's front one. A browser lists its offer to translate the page
+/// first, as a window of its own that no one can close with the usual button.
+func frontWindow(of app: Element) -> Element? {
+    let windows = elements(app, "AXWindows")
+    return windows.first { value($0, "AXCloseButton") != nil } ?? windows.first
 }
 
 /// The box that has the keyboard focus. A panel such as Spotlight never makes its app the front
@@ -134,6 +150,50 @@ func focusedBox(of app: Element) -> TextBox? {
     guard let raw = value(app, "AXFocusedUIElement") else { return nil }
     let element = raw as! Element
     return TextBox(element: element, kind: kind(of: element), place: "")
+}
+
+func frame(of element: Element) -> CGRect? {
+    var origin = CGPoint.zero
+    var size = CGSize.zero
+    guard let place = value(element, "AXPosition"), let extent = value(element, "AXSize"),
+        AXValueGetValue(place as! AXValue, .cgPoint, &origin),
+        AXValueGetValue(extent as! AXValue, .cgSize, &size)
+    else { return nil }
+    return CGRect(origin: origin, size: size)
+}
+
+/// Whether the keys go to that box, waiting up to a second: the reply to a request for the focus
+/// comes before the focus moves, and some apps answer it without moving anything.
+func hasFocus(_ element: Element, in app: Element) -> Bool {
+    for _ in 0..<10 {
+        if let focused = focusedBox(of: app)?.element,
+            CFEqual(focused, element)
+                || (string(focused, "AXRole") == string(element, "AXRole")
+                    && frame(of: focused) == frame(of: element))
+        {
+            return true
+        }
+        usleep(100_000)
+    }
+    return false
+}
+
+/// Clicks the middle of a box and puts the pointer back.
+func click(_ element: Element) {
+    guard let box = frame(of: element) else { return }
+    let middle = CGPoint(x: box.midX, y: box.midY)
+    let before = CGEvent(source: nil)?.location
+    for type in [CGEventType.mouseMoved, .leftMouseDown, .leftMouseUp] {
+        CGEvent(
+            mouseEventSource: nil, mouseType: type, mouseCursorPosition: middle, mouseButton: .left)?
+            .post(tap: .cghidEventTap)
+        usleep(40_000)
+    }
+    if let before {
+        CGEvent(
+            mouseEventSource: nil, mouseType: .mouseMoved, mouseCursorPosition: before,
+            mouseButton: .left)?.post(tap: .cghidEventTap)
+    }
 }
 
 /// The text of a box, and the completion the app added after the caret and selected.
@@ -150,8 +210,10 @@ func textAndCompletion(of box: TextBox) -> (text: String, completion: String)? {
     return (units.substring(to: range.location), units.substring(from: range.location))
 }
 
+/// A name without the differences a person does not see: dots at the end, case, kind of apostrophe.
 func plain(_ name: String) -> String {
     name.replacingOccurrences(of: "…", with: "").replacingOccurrences(of: "...", with: "")
+        .replacingOccurrences(of: "’", with: "'")
         .trimmingCharacters(in: .whitespaces).lowercased()
 }
 
@@ -303,14 +365,42 @@ case "focus":
     let wantedKind = operand(1, "loại ô")
     let label = operand(2, "nhãn ô")
     let number = operands.count > 3 ? Int(operands[3]) ?? 1 : 1
-    let matches = textBoxes(in: app).filter {
+    let matches = textBoxes(in: app, everyRow: true).filter {
         $0.matches(kind: wantedKind, label: label) && $0.isEditable
     }
     guard matches.count >= number, number > 0 else {
         fail("không có ô \(wantedKind) «\(label)»", 6)
     }
-    AXUIElementSetAttributeValue(
-        matches[number - 1].element, "AXFocused" as CFString, kCFBooleanTrue)
+    let wanted = matches[number - 1].element
+    AXUIElementSetAttributeValue(wanted, "AXFocused" as CFString, kCFBooleanTrue)
+    if !hasFocus(wanted, in: app) {
+        click(wanted)
+        guard hasFocus(wanted, in: app) else { fail("con trỏ không sang được ô «\(label)»", 6) }
+    }
+case "set":
+    guard let box = focusedBox(of: app), box.isEditable else { fail("không có ô nào để điền", 5) }
+    AXUIElementSetAttributeValue(box.element, "AXValue" as CFString, operand(1, "chữ") as CFString)
+case "row":
+    let wanted = operand(1, "chữ của dòng")
+    let boxes = textBoxes(in: app, everyRow: true).filter {
+        string($0.element, "AXValue") == wanted
+    }
+    guard var row = boxes.first?.element else { fail("không dòng nào giữ đúng «\(wanted)»", 6) }
+    while string(row, "AXRole") != "AXRow", let parent = value(row, "AXParent") {
+        row = parent as! Element
+    }
+    var list = row
+    while string(list, "AXRole") != "AXOutline", string(list, "AXRole") != "AXTable",
+        let parent = value(list, "AXParent")
+    {
+        list = parent as! Element
+    }
+    AXUIElementSetAttributeValue(list, "AXFocused" as CFString, kCFBooleanTrue)
+    usleep(300_000)
+    AXUIElementSetAttributeValue(list, "AXSelectedRows" as CFString, [row] as CFArray)
+    usleep(400_000)
+    let selected = elements(list, "AXSelectedRows")
+    guard selected.count == 1, CFEqual(selected[0], row) else { fail("không chọn được dòng đó", 6) }
 case "focused":
     guard let box = focusedBox(of: app) else { fail("không có ô nào đang nhận phím", 5) }
     let count =
@@ -330,8 +420,20 @@ case "text", "completion":
     }
     print(command == "text" ? content.text : content.completion, terminator: "")
 case "title":
-    guard let window = elements(app, "AXWindows").first else { fail("không có cửa sổ", 5) }
+    guard let window = frontWindow(of: app) else { fail("không có cửa sổ", 5) }
     print(string(window, "AXTitle"))
+case "window":
+    let all =
+        CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID)
+        as? [[String: Any]] ?? []
+    let window = all.first {
+        $0[kCGWindowOwnerPID as String] as? pid_t == running.processIdentifier
+            && $0[kCGWindowLayer as String] as? Int == 0
+    }
+    guard let number = window?[kCGWindowNumber as String] as? Int else {
+        fail("không có cửa sổ", 5)
+    }
+    print(number)
 case "holds":
     let wanted = operand(1, "chữ cần tìm")
     var queue = elements(app, "AXWindows")
@@ -352,13 +454,14 @@ case "esc":
         usleep(30_000)
     }
 case "close":
-    guard let window = elements(app, "AXWindows").first, let button = value(window, "AXCloseButton")
-    else {
+    guard let window = frontWindow(of: app), let button = value(window, "AXCloseButton") else {
         fail("không có cửa sổ để đóng", 6)
     }
     AXUIElementPerformAction(button as! Element, "AXPress" as CFString)
 case "quit":
-    guard running.terminate() else { fail("app không nhận lời đòi thoát", 6) }
+    guard candidates.map({ $0.terminate() }).allSatisfy({ $0 }) else {
+        fail("app không nhận lời đòi thoát", 6)
+    }
 default:
     fail("text-boxes: không có lệnh \(command)", 2)
 }

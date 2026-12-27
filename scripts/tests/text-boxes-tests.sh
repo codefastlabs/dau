@@ -5,10 +5,11 @@
 #
 # Usage: scripts/tests/text-boxes-tests.sh
 #
-# Cases: every line has its twelve columns with allowed values, and something that shows the box; codes are unique and kebab-case;
-# every app has a bundle ID; every way uses steps boxes.sh knows and suits a set of sentences; every
-# app the page counts as typed in has a box marked done; a call without a target, with an unknown
-# app or an unknown box stops with 2; the plan of every app is printed without opening one.
+# Cases: every line has its twelve columns with allowed values, and something that shows the box;
+# codes are unique and kebab-case; every app has a bundle ID; every way uses steps boxes.sh knows and
+# suits a set of sentences; every app the page counts as typed in has a box somebody typed in; a call
+# without a target, with an unknown app or an unknown box stops with 2; the plan of every app is
+# printed without opening one.
 #
 # Exit status: 0 every case passed; 1 at least one failed.
 set -uo pipefail
@@ -27,7 +28,7 @@ expect_eq "mỗi dòng đủ mười hai cột, không cột nào trống" \
 expect_eq "mã ô không trùng" "$(rows | cut -f1,2 | sort | uniq -d)" ""
 expect_eq "mã viết kebab-case, không dấu" "$(rows | cut -f1,2 | tr '\t' '\n' | grep -v -x -E '[a-z0-9]+(-[a-z0-9]+)*')" ""
 expect_eq "loại, mức và cách bắt đầu đúng giá trị" \
-  "$(rows | awk -F'\t' '$4 !~ /^(system|web|own)$/ || $5 !~ /^(full|short|later|done)$/ || $9 !~ /^(filled|copy|-)$/ { print $1 "/" $2 }')" ""
+  "$(rows | awk -F'\t' '$4 !~ /^(system|web|own)$/ || $5 !~ /^(full|short|later|done)$/ || $9 !~ /^(filled|copy|line|-)$/ { print $1 "/" $2 }')" ""
 expect_eq "ô nào cũng có bằng chứng là có thật" \
   "$(rows | awk -F'\t' '$10 !~ /^(screen|typed|page of boxes\.sh|class .+|menu .+|AppleScript .+)$/ { print $1 "/" $2 }')" ""
 expect_eq "ô đã gõ có ngày và kết quả" \
@@ -50,7 +51,7 @@ done < <(rows)
 expect_eq "đường tới ô dùng bước và bộ câu mà boxes.sh biết" "$bad" ""
 
 missing="" compat=$ROOT/Apps/Dau/Resources/CompatibilityList.json
-typed_in=(${(uf)"$(rows | awk -F'\t' '$5 == "done" { print $1 }')"})
+typed_in=(${(uf)"$(rows | awk -F'\t' '$11 != "-" { print $1 }')"})
 typed_bundles=(${(f)"$(for app in $typed_in; do bundle_id $app; done)"})
 for (( i = 0; ; i++ )); do
   bundle="$(plutil -extract apps.$i.bundleIDs.0 raw -o - $compat 2>/dev/null)" || break

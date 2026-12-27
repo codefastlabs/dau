@@ -16,9 +16,6 @@
     "name": "Google Sheets"
   },
   {
-    "name": "Pages"
-  },
-  {
     "name": "Numbers"
   },
   {
@@ -29,13 +26,6 @@
     "label": {
       "vi": "Teams",
       "en": "Teams"
-    }
-  },
-  {
-    "name": "Tin nhắn (Messages)",
-    "label": {
-      "vi": "Tin nhắn",
-      "en": "Messages"
     }
   },
   {
