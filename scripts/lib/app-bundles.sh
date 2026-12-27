@@ -25,6 +25,14 @@ bundle_id() {
     telegram) echo ru.keepcoder.Telegram ;;
     warp) echo dev.warp.Warp-Stable ;;
     pages) echo com.apple.Pages ;;
+    numbers) echo com.apple.Numbers ;; keynote) echo com.apple.Keynote ;;
+    finder) echo com.apple.finder ;; messages) echo com.apple.MobileSMS ;;
+    reminders) echo com.apple.reminders ;; calendar) echo com.apple.iCal ;;
+    # The box that Command-Space opens on macOS 27 belongs to Siri AI.
+    spotlight) echo com.apple.campo ;;
+    chatgpt) echo com.openai.codex ;; claude) echo com.anthropic.claudefordesktop ;;
+    capcut) echo com.lemon.lvoverseas ;; libreoffice) echo org.libreoffice.script ;; figma) echo com.figma.Desktop ;;
+    zalo) echo com.vng.zalo ;; discord) echo com.hnc.Discord ;;
     focused) focused_bundle ;;
   esac
 }

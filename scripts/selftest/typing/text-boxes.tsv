@@ -1,0 +1,144 @@
+# The text boxes of the apps people type Vietnamese in, read by boxes.sh. One box a line, columns
+# separated by one TAB, in Vietnamese where a person reads them:
+#   app      the app, as bundle_id in scripts/lib/app-bundles.sh knows it
+#   box      the box, unique within the app; --cases takes app/box
+#   name     what the box is called in the interface
+#   kind     what draws it: system (macOS), web (a page), own (the app itself)
+#   depth    full (five or six sentences), short (one), later (not in these rounds), done (typed in
+#            before by run.sh, see typed)
+#   text     the sentences of boxes.sh that suit it: sentence, name, query, event; ? not chosen yet
+#   open     the steps of boxes.sh that put the caret in it, separated by " ; "; ? not known yet
+#   leave    the steps that leave it with nothing kept; - none needed
+#   start    filled when the box holds selected text at first, which the first key replaces; copy
+#            when only ⌘A ⌘C reads it
+#   seen     what shows that the box is there: screen (seen in the running app), typed (typed in),
+#            page of boxes.sh, or the class, menu command or AppleScript term of the app that names it
+#   typed    when it was typed in and what came of it
+#   note     a fact about the box, or -
+# Only boxes with such evidence are listed: one somebody expects in an app goes in once it is seen.
+# A box that nobody has typed in keeps "-" in typed, so what is missing shows here.
+app	box	name	kind	depth	text	open	leave	start	seen	typed	note
+spotlight	search	Ô tìm	system	full	query	spotlight	key {esc}	-	screen	-	Trên macOS 27.3 ô này thuộc Siri AI
+finder	rename	Đổi tên tệp	system	full	name	folder ; pick Anh thu ; menu File>Rename	esc	filled	screen	-	-
+finder	search	Ô tìm	system	short	query	folder ; menu Edit>Search	esc ; esc	-	screen	-	-
+finder	tags	Thẻ	system	short	name	folder ; pick Anh thu ; menu File>Get Info ; focus AXTextField Add Tags	close	-	screen	-	-
+finder	comments	Nhận xét trong cửa sổ Thông tin	system	short	sentence	folder ; pick Anh thu ; menu File>Get Info ; focus AXTextArea Comments	close	-	screen	-	-
+finder	go-to-folder	Đi tới thư mục	system	short	name	folder ; menu Go>Go to Folder	esc	filled	screen	-	-
+finder	info-name	Tên trong cửa sổ Thông tin	system	later	-	?	?	-	screen	-	-
+finder	batch-rename	Đổi tên hàng loạt	system	later	-	?	?	-	screen	-	-
+finder	server-address	Kết nối máy chủ	system	later	-	?	?	-	screen	-	-
+messages	message	Ô soạn tin	system	full	sentence	menu File>New Message ; focus AXTextField Message	esc	-	screen	-	-
+messages	search	Ô tìm	system	short	query	menu Edit>Search>Find	esc	-	screen	-	-
+messages	recipient	Người nhận	system	short	name	menu File>New Message	esc	-	screen	-	-
+messages	edit-sent	Sửa tin đã gửi	system	later	-	?	?	-	class CKMessageEditingBalloonTextView	-	-
+reminders	title	Tên việc	system	full	event	menu File>New Item	esc	-	screen	-	-
+reminders	notes	Ghi chú của việc	system	short	sentence	menu File>New Item ; focus AXTextField Notes	esc	-	screen	-	-
+reminders	tags	Thẻ	system	short	name	menu File>New Item ; focus AXTextField Add Tags	esc	-	screen	-	-
+reminders	list-name	Tên danh sách	system	short	name	menu File>New List	button Cancel	-	screen	-	-
+reminders	search	Ô tìm	system	short	query	menu Edit>Search	esc	-	screen	-	-
+reminders	template-name	Tên mẫu	system	later	-	?	?	-	screen	-	-
+reminders	smart-list-rule	Điều kiện của danh sách thông minh	system	later	-	?	?	-	class TTRMRuleEditorTokenField	-	-
+reminders	date-and-place	Ngày và vị trí	system	later	-	?	?	-	screen	-	-
+calendar	quick-event	Tạo sự kiện nhanh	system	full	event	menu File>New Event or Reminder	esc	-	screen	-	-
+calendar	calendar-name	Tên lịch	system	short	?	?	?	-	screen	-	-
+calendar	search	Ô tìm	system	short	query	menu Edit>Search	esc	-	screen	-	-
+pages	body	Thân bài	own	full	sentence	pages	-	-	typed	24/12/2026, đúng một câu mẫu	-
+pages	comment	Nhận xét	system	short	sentence	pages ; menu Insert>Text ; menu Insert>Comment	esc	-	screen	-	-
+pages	find	Tìm và thay	system	short	name	pages ; menu Edit>Find>Find	esc	-	screen	-	-
+pages	rename	Đổi tên tệp	system	later	-	?	?	-	screen	-	-
+numbers	sheet-name	Tên trang tính và tên bảng	system	short	?	?	?	-	class TNMacTabTitlePassthroughTextField	-	-
+numbers	comment	Nhận xét	system	short	?	?	?	-	class TSAMacCommentTextView	-	-
+numbers	find	Tìm và thay	system	later	-	?	?	-	class TSASearchField	-	-
+keynote	presenter-notes	Ghi chú người thuyết trình	own	short	?	?	?	-	AppleScript presenter notes	-	-
+keynote	outline	Dàn ý	system	short	?	?	?	-	class KNMacOutlineTextView	-	-
+keynote	comment	Nhận xét	system	later	-	?	?	-	class TSAMacCommentTextView	-	-
+claude	message	Ô nhắn	web	full	?	?	?	-	typed	-	Đã gõ hằng ngày, chưa đối chiếu chữ
+claude	search	Ô tìm và bảng lệnh	web	short	?	?	?	-	menu Xem>Bảng lệnh	-	-
+claude	terminal	Terminal	web	short	?	?	?	-	menu Xem>Hiện terminal	-	-
+chatgpt	message	Ô nhắn	web	full	sentence	web ; focus AXTextArea ProseMirror	-	-	screen	-	-
+chatgpt	search	Ô tìm	web	short	?	?	?	-	menu View>Find	-	-
+safari	page-text	Ô nhiều dòng trong trang	web	done	-	-	-	-	typed	26/12/2026, đúng	-
+safari	address	Thanh địa chỉ	system	full	query	page ; menu File>Open Location	esc ; esc ; close-ours	filled	screen	26/12/2026, mới một ca	-
+safari	page-line	Ô một dòng và ô tìm trong trang	web	short	name	page ; web ; focus AXTextField Ô một dòng	close-ours	-	page of boxes.sh	-	-
+safari	find	Tìm trong trang	system	short	name	page ; menu Edit>Find>Find	esc ; close-ours	-	screen	-	-
+safari	bookmark	Tên và mô tả dấu trang	system	later	-	?	?	-	screen	-	-
+safari	tab-search	Tìm thẻ, tìm dấu trang	system	later	-	?	?	-	screen	-	-
+chrome	page-text	Ô nhiều dòng trong trang	web	done	-	-	-	-	typed	26/12/2026, đúng	-
+chrome	page-editor	Ô soạn thảo trong trang	web	done	-	-	-	-	typed	26/12/2026, đúng	-
+chrome	address	Thanh địa chỉ	own	full	query	page ; web ; key {cmd+l}	esc ; esc ; close-ours	filled	screen	02/11/2026 và 26/12/2026, vài ca	-
+chrome	page-line	Ô một dòng và ô tìm trong trang	web	short	name	page ; web ; focus AXTextField Ô một dòng	close-ours	-	page of boxes.sh	-	-
+chrome	find	Tìm trong trang	own	short	name	page ; web ; key {cmd+f}	esc ; close-ours	-	screen	-	-
+edge	page-text	Ô nhiều dòng trong trang	web	done	-	-	-	-	typed	12/12/2026, đúng	-
+edge	address	Thanh địa chỉ	own	short	query	page ; web ; key {cmd+l}	esc ; esc ; close-ours	filled	screen	-	-
+brave	page-text	Ô nhiều dòng trong trang	web	done	-	-	-	-	typed	15/12/2026, đúng	-
+brave	address	Thanh địa chỉ	own	short	query	page ; web ; key {cmd+l}	esc ; esc ; close-ours	filled	screen	-	-
+vivaldi	page-text	Ô nhiều dòng trong trang	web	done	-	-	-	-	typed	15/12/2026, đúng	-
+vivaldi	address	Thanh địa chỉ	web	short	query	page ; web ; key {cmd+l}	esc ; esc ; close-ours	filled	screen	-	-
+vivaldi	quick-commands	Lệnh nhanh, tìm trong trang	web	later	-	?	?	-	screen	-	-
+firefox	page-text	Ô nhiều dòng trong trang	web	done	-	-	-	-	typed	12/12/2026, đúng	-
+firefox	address	Thanh địa chỉ	own	short	query	page ; web ; key {cmd+l}	esc ; esc ; close-ours	filled	screen	-	-
+firefox	find	Tìm trong trang	own	short	name	page ; web ; key {cmd+f}	esc ; close-ours	-	screen	-	-
+zen	page-text	Ô nhiều dòng trong trang	web	done	-	-	-	-	typed	15/12/2026, đúng	-
+zen	address	Thanh địa chỉ	own	short	query	page ; web ; key {cmd+l}	esc ; esc ; close-ours	filled	screen	-	-
+zen	sidebar-search	Ô tìm ở khung bên	own	later	-	?	?	-	screen	-	-
+vscode	editor	Trình soạn thảo	web	done	-	-	-	-	typed	26/12/2026, đúng	-
+vscode	terminal	Terminal	web	done	-	-	-	-	typed	03/12/2026, đúng khi gạch chân	-
+vscode	copilot	Ô nhắn Copilot	web	full	sentence	text ; web ; menu View>Chat	menu View>Editor Layout>Single ; close-ours	copy	screen	-	-
+vscode	commit-message	Lời commit	web	short	?	?	?	-	menu View>Source Control	-	-
+vscode	find	Tìm và thay	web	short	name	text ; web ; menu Edit>Find	esc ; close-ours	-	screen	-	-
+vscode	palette	Bảng lệnh, mở tệp	web	short	name	text ; web ; menu Go>Go to File	esc ; close-ours	-	screen	-	-
+vscode	project-search	Tìm trong dự án	web	later	-	?	?	-	screen	-	-
+grokbuild	editor	Trình soạn thảo, ở hai nơi	web	done	-	-	-	-	typed	24/12/2026, đúng	-
+grokbuild	message	Ô nhắn, ở hai nơi	web	done	-	-	-	-	typed	24/12/2026, đúng	-
+grokbuild	commit-message	Lời commit	web	done	-	-	-	-	typed	23/12/2026, đúng	-
+grokbuild	find	Tìm và mở tệp, ba ô	web	done	-	-	-	-	typed	23/12/2026, đúng	-
+grokbuild	terminal	Terminal	web	done	-	-	-	-	typed	23/12/2026, đúng khi gạch chân	-
+zed	editor	Trình soạn thảo	own	done	-	-	-	-	typed	26/12/2026, đúng	-
+zed	assistant	Khung trợ lý	own	full	?	?	?	-	menu View>Agent Panel	-	-
+zed	commit-message	Lời commit	own	short	?	?	?	-	menu View>Git Panel	-	-
+zed	find	Tìm	own	short	?	?	?	-	screen	-	-
+zed	terminal	Terminal	own	short	?	?	?	-	menu View>Terminal Panel	-	-
+zed	palette	Bảng lệnh, mở tệp	own	later	-	?	?	-	screen	-	-
+sublime	editor	Trình soạn thảo	own	done	-	-	-	-	typed	20/12/2026, đúng	-
+sublime	find	Tìm, thay và tìm trong tệp	own	short	?	?	?	-	menu Find>Find in Files	-	-
+sublime	palette	Bảng lệnh, mở nhanh	own	later	-	?	?	-	menu Tools>Command Palette	-	-
+xcode	editor	Trình soạn mã	own	done	-	-	-	-	typed	12/12/2026, đúng	-
+xcode	find	Tìm trong tệp	system	short	?	?	?	-	class SourceEditorTextFindField	-	-
+webstorm	editor	Trình soạn thảo	own	done	-	-	-	-	typed	26/12/2026, đúng	-
+webstorm	terminal	Terminal	own	done	-	-	-	-	typed	17/11/2026, đúng khi gạch chân	-
+webstorm	commit-message	Lời commit	own	short	?	?	?	-	screen	-	-
+webstorm	search	Ô tìm	own	short	?	?	?	-	screen	-	-
+terminal	prompt	Dấu nhắc lệnh	own	done	-	-	-	-	typed	26/12/2026, đúng khi gạch chân	-
+terminal	find	Tìm	system	later	-	?	?	-	screen	-	-
+terminal	tab-title	Tên thẻ	system	later	-	?	?	-	screen	-	-
+ghostty	prompt	Dấu nhắc lệnh	own	done	-	-	-	-	typed	26/12/2026, đúng khi gạch chân	-
+ghostty	find	Tìm	system	short	name	menu Edit>Find>Find...	esc	-	screen	-	-
+ghostty	palette	Bảng lệnh, tên thẻ	system	later	-	?	?	-	screen	-	-
+warp	prompt	Ô lệnh	own	done	-	-	-	-	typed	21/12/2026, đúng khi gạch chân	-
+warp	agent	Ô nhắn cho agent	own	short	?	?	?	-	menu File>New Agent Tab	-	-
+capcut	text-panel	Ô chữ ở khung bên	own	done	-	-	-	-	typed	27/12/2026, đúng khi gạch chân	-
+libreoffice	body	Thân văn bản	own	done	-	-	-	-	typed	26/12/2026, đúng khi gạch chân	-
+libreoffice	cell	Ô bảng tính	own	full	name	menu File>New>Spreadsheet ; wait 2500	-	-	screen	-	-
+libreoffice	find	Tìm và thay	own	short	name	menu Edit>Find and Replace	button Close	-	screen	-	-
+figma	canvas-text	Chữ trên vùng thiết kế	own	done	-	-	-	-	typed	25/12/2026, đúng khi gạch chân	-
+figma	file-name	Tên tệp	web	done	-	-	-	-	typed	25/12/2026, đúng	-
+notes	body	Thân ghi chú	system	done	-	-	-	-	typed	26/12/2026, đúng	-
+notes	search	Ô tìm	system	short	query	menu Edit>Find>Note List Search	esc	-	screen	-	-
+notes	folder-name	Tên thư mục	system	short	name	menu File>New Folder	button Cancel	-	screen	-	-
+notes	tags	Thẻ trong ghi chú	system	short	?	?	?	-	class AutocompleteTokenField	-	-
+textedit	body	Thân tài liệu	system	done	-	-	-	-	typed	26/12/2026, đúng	-
+textedit	save-name	Tên tệp khi lưu	system	full	name	text ; menu File>Save As	button Cancel ; close-ours	filled	screen	-	-
+textedit	find	Tìm và thay	system	short	name	text ; menu Edit>Find>Find	esc ; close-ours	-	screen	-	-
+textedit	rename	Đổi tên tệp	system	later	-	?	?	-	screen	-	-
+mail	body	Thân thư	system	done	-	-	-	-	typed	12/12/2026, đúng	-
+mail	subject	Tiêu đề thư	system	full	sentence	menu File>New Message ; focus AXTextField text field	close	-	screen	-	-
+mail	recipient	Người nhận	system	short	?	?	?	-	class MailTokenTextView	-	-
+mail	search	Ô tìm	system	short	query	menu Edit>Find>Mailbox Search	esc	-	screen	-	-
+mail	mailbox-name	Tên hộp thư	system	later	-	?	?	-	screen	-	-
+telegram	message	Ô soạn tin	system	done	-	-	-	-	typed	28/11/2026, đúng	-
+telegram	search	Ô tìm	system	short	query	menu Telegram>Quick Search	esc	-	screen	-	-
+zalo	message	Ô soạn tin	web	done	-	-	-	-	typed	06/12/2026, đúng	-
+discord	message	Ô soạn tin	web	done	-	-	-	-	typed	06/12/2026, đúng	-
+antigravity	message	Ô nhắn	web	done	-	-	-	-	typed	21/12/2026, đúng	-
+obsidian	body	Thân ghi chú	web	done	-	-	-	-	typed	26/12/2026, đúng	-
+notion	body	Thân trang	web	done	-	-	-	-	typed	21/12/2026, đúng	-
