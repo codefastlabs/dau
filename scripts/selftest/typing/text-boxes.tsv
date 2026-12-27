@@ -19,7 +19,7 @@
 # Only boxes with such evidence are listed: one somebody expects in an app goes in once it is seen.
 # A box that nobody has typed in keeps "-" in typed, so what is missing shows here.
 app	box	name	kind	depth	text	open	leave	start	seen	typed	note
-spotlight	search	Ô tìm	system	full	query	spotlight	key {esc}	-	screen	27/12/2026, 1.0, sai khi ⌫ giữa từ	Trên macOS 27.3 ô này thuộc Siri AI; lần ⌫ đầu ngay sau khi gõ không xoá chữ nào
+spotlight	search	Ô tìm	system	full	query	spotlight	key {esc}	-	screen	27/12/2026, macOS 27.3, đúng	Trên macOS 27.3 ô này thuộc Siri AI; lần ⌫ đầu ngay sau khi gõ chỉ bỏ gợi ý, không xoá chữ nào
 finder	rename	Đổi tên tệp	system	full	name	folder ; pick Anh thu ; menu File>Rename	esc	filled	screen	27/12/2026, 27.3, đúng	-
 finder	search	Ô tìm	system	short	query	folder ; menu Edit>Search	esc ; esc	-	screen	27/12/2026, 27.3, đúng	-
 finder	tags	Thẻ	system	short	name	folder ; pick Anh thu ; menu File>Get Info ; focus AXTextField Add Tags	close	-	screen	27/12/2026, 27.3, đúng	-
@@ -100,7 +100,7 @@ zed	commit-message	Lời commit	own	short	sentence	repo ; menu View>Git Panel ; 
 zed	find	Tìm	own	short	name	text ; menu Edit>Find	key {esc} ; close-ours	copy	screen	27/12/2026, 1.33.0, đúng	-
 zed	terminal	Terminal	own	short	sentence	repo ; menu View>Terminal Panel ; wait 2000	close-ours	line	menu View>Terminal Panel	27/12/2026, 1.33.0, đúng khi gạch chân, trừ thêm dấu cho từ đã gõ	-
 zed	palette	Bảng lệnh, mở tệp	own	short	name	text ; menu Go>Command Palette	key {esc} ; close-ours	copy	screen	27/12/2026, 1.33.0, đúng	-
-sublime	editor	Trình soạn thảo	own	done	-	-	-	-	typed	20/12/2026, đúng	-
+sublime	editor	Trình soạn thảo	own	done	sentence	text	key {cmd+s} ; close-ours	copy	typed	20/12/2026, đúng	-
 sublime	find	Tìm, thay và tìm trong tệp	own	short	name	text ; menu Find>Find	key {esc} ; close-ours	copy	menu Find>Find in Files	27/12/2026, 4215, đúng	-
 sublime	palette	Bảng lệnh, mở nhanh	own	short	name	text ; menu Tools>Command Palette	key {esc} ; close-ours	copy	menu Tools>Command Palette	27/12/2026, 4215, đúng	-
 xcode	editor	Trình soạn mã	own	done	-	-	-	-	typed	12/12/2026, đúng	-
@@ -127,7 +127,7 @@ notes	body	Thân ghi chú	system	done	-	-	-	-	typed	26/12/2026, đúng	-
 notes	search	Ô tìm	system	short	query	menu Edit>Find>Note List Search	esc	-	screen	27/12/2026, 4.13, đúng	-
 notes	folder-name	Tên thư mục	system	short	name	menu File>New Folder	button Cancel	-	screen	27/12/2026, 4.13, đúng	-
 notes	tags	Thẻ trong ghi chú	system	later	-	?	?	-	class AutocompleteTokenField	-	-
-textedit	body	Thân tài liệu	system	done	-	-	-	-	typed	26/12/2026, đúng	-
+textedit	body	Thân tài liệu	system	done	sentence	text	close-ours	-	typed	26/12/2026, đúng	-
 textedit	save-name	Tên tệp khi lưu	system	full	name	text ; menu File>Save As	button Cancel ; close-ours	filled	screen	27/12/2026, 1.21, đúng	-
 textedit	find	Tìm và thay	system	short	name	text ; menu Edit>Find>Find	esc ; close-ours	-	screen	27/12/2026, 1.21, đúng	-
 textedit	rename	Đổi tên tệp	system	short	name	text ; menu File>Rename	esc ; close-ours	filled	screen	27/12/2026, 1.21, đúng	-

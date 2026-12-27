@@ -1,15 +1,16 @@
 #!/bin/zsh
-# Offline test of the list of text boxes, scripts/selftest/typing/text-boxes.tsv, and of the calls
-# of boxes.sh that open nothing.
+# Offline test of the list of text boxes, scripts/selftest/typing/text-boxes.tsv, of the sentences for
+# Spotlight beside it, and of the calls of boxes.sh that open nothing.
 # Side effects: none
 #
 # Usage: scripts/tests/text-boxes-tests.sh
 #
 # Cases: every line has its twelve columns with allowed values, and something that shows the box;
 # codes are unique and kebab-case; every app has a bundle ID; every way uses steps boxes.sh knows and
-# suits a set of sentences; every app the page counts as typed in has a box somebody typed in; a call
-# without a target, with an unknown app or an unknown box stops with 2; the plan of every app is
-# printed without opening one.
+# suits a set of sentences; every app the page counts as typed in has a box somebody typed in; every
+# sentence for Spotlight has its five columns, a code of its own, keys boxes.sh can send and a mark §
+# on both sides or on none; a call without a target, with an unknown app, box or file of sentences
+# stops with 2; the plan of every app, and of the sentences, is printed without opening one.
 #
 # Exit status: 0 every case passed; 1 at least one failed.
 set -uo pipefail
@@ -60,7 +61,22 @@ for (( i = 0; ; i++ )); do
 done
 expect_eq "ứng dụng mà trang web ghi đã gõ thử có ô đã gõ trong danh mục" "$missing" ""
 
+SENTENCES=$ROOT/scripts/selftest/typing/spotlight-sentences.tsv
+sentences() { grep -v -e '^#' -e '^$' -e $'^id\t' $SENTENCES; }
+expect_eq "câu cho Spotlight đủ năm cột, không cột nào trống" \
+  "$(sentences | awk -F'\t' '{ bad = NF != 5; for (i = 1; i <= NF; i++) if ($i == "") bad = 1; if (bad) print $1 }')" ""
+expect_eq "mã câu không trùng, viết kebab-case" \
+  "$(sentences | cut -f1 | sort | uniq -d; sentences | cut -f1 | grep -v -x -E '[a-z0-9]+(-[a-z0-9]+)*')" ""
+expect_eq "phím nào cũng gửi được" \
+  "$(sentences | cut -f2 | grep -oE '\{[^}]*\}' | sort -u | grep -v -x -E '\{(wait:[0-9]+|spotlight!?|((cmd|opt|shift|ctrl)\+)*([a-z]|delete|end|left|right|up|down))\}')" ""
+expect_eq "§ ở phím thì có ở chữ cần ra, chữ khi ô giữ ⌫ chỉ có ở câu xoá không nhìn" \
+  "$(sentences | awk -F'\t' '($2 ~ /§/) != ($3 ~ /§/) || ($4 != "-" && $2 !~ /\{delete\}/) { print $1 }')" ""
+
 expect_status "không chọn ô: dừng với mã 2" 2 $BOXES
+expect_status "tệp câu không có: dừng với mã 2" 2 $BOXES --cases spotlight/search --sentences /nope --dry-run
+expect_eq "kế hoạch đếm đủ câu của tệp" \
+  "$($BOXES --cases spotlight/search --sentences $SENTENCES --dry-run 2>&1 | grep -oE '[0-9]+ câu')" \
+  "$(sentences | grep -c .) câu"
 expect_status "ứng dụng lạ: dừng với mã 2" 2 $BOXES --apps nope --dry-run
 expect_status "ô lạ: dừng với mã 2" 2 $BOXES --cases finder/nope --dry-run
 expect_status "kế hoạch của mọi ứng dụng in ra mà không mở gì" 0 $BOXES --all --dry-run

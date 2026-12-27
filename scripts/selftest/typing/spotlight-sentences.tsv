@@ -78,6 +78,7 @@ end-then-mark	thowif tieets haf noi{wait:900}{end}oj	thời tiết hà nội	-	v
 end-then-delete	bieenr nha trangg{wait:900}{cmd+right}⌫ ddepj	biển nha trang đẹp	-	về cuối câu bằng ⌘→ rồi xoá
 # A result picked with the arrow, then more letters
 pick-then-type	thowif tieets{wait:700}{down}{wait:300} Ddaf Latj	thời tiết Đà Lạt	-	mũi tên xuống chọn kết quả rồi gõ tiếp
+pick-then-word	thowif tieets {wait:700}{down}{wait:300}Ddaf Latj	thời tiết Đà Lạt	-	mũi tên xuống rồi gõ từ mới
 pick-then-mark	nhac{wait:700}{down}{wait:300}j vui	nhạc vui	-	mũi tên xuống rồi thêm dấu cho từ vừa gõ
 # The change undone
 undo	nhacj vui{wait:600}⌫{cmd+z}{wait:300}§ nhoonj	§ nhộn	-	hoàn tác rồi gõ tiếp

@@ -9,6 +9,7 @@
 #                          simpleTelex), read from the App Group plist the input method reads
 #                          (D15: telex when nothing is saved or the value is not one of the three)
 #   typing_method_mtime    prints when that plist was last written, or "không có file"
+#   spotlight_keys         prints the keys that open Spotlight, as a token of KeySender.swift
 #   ws_running, ws_gone    whether WebStorm (WS_BUNDLE_ID) runs: it writes its settings from memory
 #                          when it quits, so they are cleaned only once it is gone
 #   typing_log_stream_start, typing_log_window: the input method's log, comment at each
@@ -33,6 +34,15 @@ typing_method() {
 
 typing_method_mtime() {
   stat -f '%Sm' -t '%Y-%m-%d %H:%M:%S' "$TYPING_SETTINGS_PLIST" 2>/dev/null || print -r -- "không có file"
+}
+
+spotlight_keys() { # the shortcut of "Show Spotlight search" (symbolic hot key 64)
+  local json match
+  json="$(plutil -extract AppleSymbolicHotKeys.64 json -o - "$HOME/Library/Preferences/com.apple.symbolichotkeys.plist" 2>/dev/null)"
+  [[ $json == *'"enabled":true'* && $json =~ '"parameters":\[[0-9]+,([0-9]+),([0-9]+)\]' ]] || { print -r -- '{cmd+space}'; return; }
+  local mods=$match[2] chord=""
+  (( mods & 262144 )) && chord+=ctrl+; (( mods & 524288 )) && chord+=opt+; (( mods & 1048576 )) && chord+=cmd+
+  print -r -- "{${chord}kc:$match[1]}"
 }
 
 # Starts `log stream --style compact` of subsystem ID into FILE and sets TYPING_LOG_STREAM_PID once

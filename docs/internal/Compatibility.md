@@ -51,7 +51,7 @@ Bảng dưới đây tóm tắt kết quả của từng ứng dụng. "Đúng" 
 | ChatGPT | đúng | chưa đo | không | 27/12/2026, máy M3 Max, ChatGPT 26.1218.51550 | không có (mục 5.17) |
 | Warp | sai: chữ ra nguyên chuỗi phím | đúng, nhưng Return ngay sau từ bị nuốt | **có** | 21/12/2026, máy M1 Pro, Warp 0.2026.12.16 | Ô lệnh luôn báo con trỏ ở `{0,0}` (mục 5.14, 6.8) |
 | Figma | sai trên vùng thiết kế; đúng ở ô tên file | đúng trên vùng thiết kế | **có** | 25/12/2026, máy M1 Pro, Figma 126.13.7 | Vùng thiết kế chỉ thêm chữ khi Dấu thay từ hai ký tự (mục 5.15) |
-| Spotlight | sai khi ⌫ giữa từ; đúng ở các câu không có ⌫ | chưa đo | không | 27/12/2026, máy M3 Max, macOS 27.3 | Lần ⌫ đầu ngay sau khi gõ không xoá chữ nào, và chữ gõ sau khi đã xoá bị sai (mục 5.16) |
+| Spotlight | đúng | chưa đo | không | 27/12/2026, máy M3 Max, macOS 27.3 | Phím dấu gõ ngay sau khi bấm ↓ chọn kết quả không tới bộ gõ (mục 5.16) |
 | Word trên web (Chrome) | đúng | mất ký tự đầu khi tài liệu trống vừa bị chọn hết | không | 26/11/2026, máy M1 Pro, Chrome 157.0.8103.79 | không có (mục 5.10) |
 | Google Docs (Chrome, Safari) | sai | chữ gõ liền đúng, nhưng không thêm dấu cho từ đã chốt | không | 26/11/2026, máy M1 Pro, Chrome 157.0.8103.79, Safari 27.2 | Giới hạn đã biết: trang chỉ đưa bộ gõ một ký tự (mục 5.10) |
 
@@ -129,7 +129,7 @@ Cột công nghệ đọc từ bundle (`Contents/Frameworks`, `otool -L`), khôn
 | Apple | Tin nhắn (Messages) | `com.apple.MobileSMS` | Mac Catalyst | đã đo, mục 5.17 (lúc đo: 26.0) |
 | Apple | Lời nhắc (Reminders) | `com.apple.reminders` | AppKit và SwiftUI | đã đo, mục 5.17 (lúc đo: 7.0) |
 | Apple | Lịch (Calendar) | `com.apple.iCal` | liên kết AppKit và UIKit | đã đo, mục 5.17 (lúc đo: 27.0) |
-| Apple | Spotlight | `com.apple.campo` trên macOS 27.3 | giao diện hệ thống: ⌘Space mở một ô tìm (`AXSearchField`) của `Siri AI.app`, còn `Spotlight.app` (`com.apple.Spotlight`) không chạy (đọc bằng Accessibility ngày 27/12/2026) | đã đo, mục 5.16: sai khi ⌫ giữa từ |
+| Apple | Spotlight | `com.apple.campo` trên macOS 27.3 | giao diện hệ thống: ⌘Space mở một ô tìm (`AXSearchField`) của `Siri AI.app`, còn `Spotlight.app` (`com.apple.Spotlight`) không chạy (đọc bằng Accessibility ngày 27/12/2026) | đã đo, mục 5.16: đúng |
 | Apple | Finder | `com.apple.finder` | AppKit | đã đo, mục 5.17 (lúc đo: 27.3) |
 | Khác | Figma | `com.figma.Desktop` | Electron, nội dung vẽ bằng canvas | đã đo, mục 5.15 (lúc đo: 126.13.7) |
 | Khác | CapCut | `com.lemon.lvoverseas` | Qt 6.2.2 kèm Chromium nhúng (đọc từ gói 10.0.0) | thay tại chỗ sai, gạch chân đúng: 27/12/2026, máy M3 Max, CapCut 10.0.0 (mục 6.8) |
@@ -656,26 +656,23 @@ Figma có hai loại ô: lớp chữ trên vùng thiết kế (công cụ Text) 
 
 ### 5.16 Spotlight
 
-Trên macOS 27.3, ⌘Space mở ô tìm của `Siri AI.app` (`com.apple.campo`). Dấu gõ đúng ở ô này khi không có ⌫, còn gõ nhầm rồi ⌫ giữa từ thì ra chữ sai. Lần ⌫ đầu ngay sau khi gõ không xoá chữ nào, lần thứ hai mới xoá. Chữ gõ tiếp sau khi đã xoá hẳn vẫn sai, nên đây là lỗi của Dấu. Cơ chế chưa chẩn đoán.
+Trên macOS 27.3, ⌘Space mở ô tìm của `Siri AI.app` (`com.apple.campo`), một ô chữ của AppKit. Dấu gõ đúng ở ô này, kể cả khi gõ nhầm rồi ⌫ giữa từ. Spotlight vẽ một gợi ý ngay sau từ mà không báo cho bộ gõ, và dùng lần ⌫, ⌥⌫ hay ⌘⌫ đầu tiên để bỏ gợi ý đó, nên chữ còn nguyên cho tới lần bấm sau. Dấu biết lần ⌫ đó không xoá gì nhờ con trỏ đứng yên (D11 (Kiểm tra ngữ cảnh), ý "⌫ trong từ").
 
-Phép đo ngày 27/12/2026 chạy trên máy M3 Max, macOS 27.3, Telex, bộ gõ bản Release `58a0c10`. Năm câu của bộ `query` trong `scripts/selftest/typing/boxes.sh` gõ ở 80 ± 30 ms, một lượt mỗi câu. Đối chứng là cùng chuỗi phím trong Sublime Text 4215, cùng ngày và cùng nhịp.
+Phép đo ngày 27/12/2026 chạy trên máy M3 Max, macOS 27.3, Telex. `scripts/selftest/typing/boxes.sh --sentences` gõ các câu của [`spotlight-sentences.tsv`](../../scripts/selftest/typing/spotlight-sentences.tsv), một lượt mỗi câu ở mỗi nhịp. Bộ câu đi theo điều người ta làm ở ô tìm: gõ thẳng, dừng rồi mới bỏ dấu, xoá rồi gõ lại, xoá cả từ hay cả câu, đưa con trỏ về giữa, chọn kết quả, hoàn tác, đóng rồi mở lại. ⌫ gõ như người nhìn ô, tức là bấm lại khi chữ chưa mất, trừ các câu xoá theo nhịp mà không nhìn.
 
-| Phím | Spotlight | Sublime Text |
-|---|---|---|
-| `thowif tieets haf noi⌫oij`, nghỉ 0,9 giây sau "tieets" và sau "noi" | "thời tiết hà nôiij" | "thời tiết hà nội" |
-| `quans phowr ngon gaanf ddaay` | đúng | đúng |
-| `bieenr Nha Trang ddej⌫epj` | "biển Nha Trang đẹepj" | "biển Nha Trang đẹp" |
-| `lichj web server mowis` | đúng | đúng |
-| `vieecj lamf`, ⌘A, `khoas hocj tieengs Anh` | đúng | đúng |
+| Bộ gõ | Ô | Nhịp | Câu đúng | Câu có xoá | Lần xoá đầu ô giữ lại |
+|---|---|---|---|---|---|
+| Release `58a0c10`, chưa có luật ở D11 | Spotlight | 80 ± 30 ms | 22/34 | 22/34 | 27 |
+| Release `5a94fcf6` | Spotlight | 80 ± 30 ms | 59/61 | 36/36 | 29 |
+| Release `5a94fcf6` | Spotlight | 45 ± 16 ms | 59/59 | 36/36 | 24 |
+| Release `5a94fcf6`, đối chứng | Sublime Text 4215 | 80 ± 30 ms | 54/54 | 35/35 | 0 |
+| Release `5a94fcf6`, đối chứng | TextEdit 1.21 | 20 ± 7 ms | 32/34 | 32/34 | 0 |
 
-Bảng dưới là chữ trong ô Spotlight sau từng bước, 100 ms một phím, đọc bằng Accessibility. Ô không báo phần chữ nào được chọn sau con trỏ.
-
-| Bước | Từ cuối ở câu "hà nội" | Từ cuối ở câu "đẹp" |
-|---|---|---|
-| gõ `noi` hoặc `ddej`, nghỉ 0,9 giây | "noi" | "đẹ" |
-| ⌫ lần một | "noi" | "đẹ" |
-| ⌫ lần hai | "no" | "đ" |
-| gõ `oij` hoặc `epj` | "noọi", cần "nội" | "ẹpp", cần "đẹp" |
+- **Hai câu sai ở Spotlight là gõ tiếp ngay sau khi bấm ↓.** ↓, → và Tab đưa focus sang danh sách kết quả. Phím đầu tiên gõ ở đó do Spotlight tự chèn vào ô, nên phím dấu ra chữ cái ("nhac", ↓, "j vui" ra "nhacj vui") và dấu cách mất ("thowif tieets", ↓, "␣Ddaf Latj" ra "thời tiếtDdaf Lạt"). Từ mới gõ ở đó vẫn đúng ("thowif tieets␣", ↓, "Ddaf Latj" ra "thời tiết Đà Lạt").
+- **Người xoá theo nhịp mà không nhìn thấy thừa một chữ**, vì ô giữ lại lần ⌫ đầu ("ngol⌫n" ra "ngoln"). Chữ gõ sau đó đúng theo chữ đang hiện.
+- **Gõ tên ứng dụng rồi bấm Return ngay thì ứng dụng vẫn mở đúng.** Có tên chỉ hiện đúng ở Return, vì tới lúc đó Dấu mới trả lại các phím (D4 (Từ nước ngoài)): "textedit" hiện "tễtdit", "font book" hiện "font bôk", và Spotlight tìm theo chữ dở đó trong lúc gõ. `scripts/selftest/typing/spotlight-open-app.sh` gõ hai tên này ở 80 ± 30 ms: 6/6 lượt bấm Return ngay sau chữ cuối mở đúng TextEdit và Font Book, sau 0,3–1,1 giây.
+- **Hai câu sai ở TextEdit** là lỗi khi macOS vừa sửa từ trước (mục 6.1), không phải do ⌫.
+- Chưa đo Spotlight của macOS cũ hơn 27.3, bấm chuột vào giữa chữ trong ô và chế độ gạch chân.
 
 ### 5.17 Từng ô của 24 ứng dụng
 
@@ -719,7 +716,7 @@ Bảng này xếp 106 ô đã gõ của danh mục theo thứ vẽ ra ô. "Đún
 
 | Ô do ai vẽ | Số ô | Đúng tại chỗ | Cần gạch chân | Còn sai |
 |---|---|---|---|---|
-| macOS: ô chuẩn của hệ thống, cả trong app khác như Telegram và Ghostty | 46 | 45 | 0 | 1 (Spotlight) |
+| macOS: ô chuẩn của hệ thống, cả trong app khác như Telegram và Ghostty | 46 | 46 | 0 | 0 |
 | Trang web, kể cả app dựng bằng Electron | 30 | 29 | 0 | 1 (Lệnh nhanh của Vivaldi) |
 | Ứng dụng tự vẽ | 23 | 18 | 5 (LibreOffice ba ô, CapCut, Figma) | 0 |
 | Khung terminal, ở bảy ứng dụng | 7 | 0 | 7 | 0 |
@@ -727,7 +724,7 @@ Bảng này xếp 106 ô đã gõ của danh mục theo thứ vẽ ra ô. "Đún
 - **Kết quả đi theo thứ vẽ ra ô, không theo ứng dụng hay công dụng của ô.** Có 23 nhóm từ hai ô trở lên cùng ứng dụng và cùng loại, gồm 79 ô; 22 nhóm cho cùng một kết quả ở mọi ô. Nhóm khác duy nhất là trang web trong Vivaldi.
 - **Khung terminal luôn cần gạch chân**, kể cả khi nó nằm trong một trình soạn mã có mọi ô khác đúng tại chỗ (VS Code, Grok Build, Zed, WebStorm).
 - **Gạch chân bật theo ứng dụng, còn nhu cầu là của từng ô.** Bốn ô phụ của Terminal và Ghostty đúng tại chỗ và chỉ sai vì gạch chân của cả ứng dụng.
-- **Gợi ý tự điền không đủ để làm ô sai.** Thanh địa chỉ của bảy trình duyệt đúng ở câu nghỉ 0,9 giây rồi ⌫ giữa từ, câu làm Spotlight sai.
+- **Gợi ý tự điền chỉ gây hại khi ô giấu nó với bộ gõ.** Spotlight giữ ⌫ đầu tiên cho một gợi ý mà bộ gõ không thấy, nên ô này cần luật riêng của D11 (mục 5.16). Thanh địa chỉ của bảy trình duyệt gõ đúng cùng câu đó mà không cần luật ấy.
 - **Từ đầu tiên ngay sau khi ô vừa mở là chỗ dễ hỏng**, với cả Telex của Apple: Lệnh nhanh của Vivaldi và Safari vừa mở (mục 5.1).
 
 Một ứng dụng mới vì vậy cần gõ ở một ô cho mỗi loại, thêm khung terminal nếu có. Với 106 ô này thì 50 ô là đủ để gặp mọi kết quả, trừ Lệnh nhanh của Vivaldi.
@@ -742,6 +739,7 @@ Một ứng dụng mới vì vậy cần gõ ở một ô cho mỗi loại, thê
 - Tự sửa cũng sửa các từ mà D4 trả về chuỗi phím (12/11/2026, `typing/run.sh --keys`, 30 ms, một lượt mỗi câu). Mail sửa "ddep" → "đẹp", "vieet" → "việt", "ddungsg" → "đúng". Notes sửa "vieet" → "việt", "ddungsg" → "đúng", nhưng "ddep" → "đé". Ở hai app này, với ba từ thử và một lượt mỗi câu, tự sửa che phần lớn nhóm lỗi K1 ([`EditingTypedText.md`](research/EditingTypedText.md) mục 3). Số đo này chưa đủ để nói cho các app khác có tự sửa. Ở ứng dụng không có tự sửa (Chrome, trình soạn thảo mã), nhóm lỗi này vẫn còn.
 - Các ca đã thấy đều là chữ còn thiếu dấu lúc bấm dấu cách. Từ đã gõ dấu ngay trong từ không bị sửa ở lần đo nào ("Bé xây lâu đài cats␣" → "cát", gõ tay).
 - Có một ngoại lệ. Ngày 23/11/2026 (máy M3 Max, macOS 27.2.1), Notes sửa "mình đi" thành "mình dì" trong chuỗi `std` ở 30 ms, với cả Dấu (3/3) lẫn Telex của Apple (1/1). Log của Dấu cho thấy "đ" được thay đúng chỗ và không còn phép thay nào ở từ đó. Ngày 22/11, cùng ô vẫn ra "đi". Ngày 13/12/2026 (máy M3 Max, macOS 27.2.1, bộ hồi quy với bản Release của `5c52b8b`), TextEdit cũng sửa "đi" thành "dì", với cả Telex của Apple. Vì sao hệ thống bắt đầu sửa từ này thì chưa rõ.
+- **Từ sau sai khi macOS bỏ một chữ gõ thừa ở từ trước.** Ngày 27/12/2026 (máy M3 Max, macOS 27.3, TextEdit 1.21, bản Release `5a94fcf6`), `bieenr Nha Trangg ddepj←←←←⌫` ra "biển Nha Trangdđẹp" ở 1/1 lượt 20 ms và 1/2 lượt 80 ms: macOS đã bỏ chữ "g" thừa, "ddepj" ra "dđẹp", nên ⌫ xoá mất dấu cách. Ở lượt đúng, macOS không sửa "Trangg". Đây là lỗi của Dấu: trên ô giả, bỏ chữ thừa cuối "Trangg", "Anhh" hay "hoaa" trước phím thứ hai của từ sau thì mọi từ có hai phím đầu ghép thành một chữ đều sai, ở cả 20, 80 và 200 ms ("dđi", "aâm", "oông"), còn "tooi" thì đúng. Phép chứng minh app trả lời chậm vì thiếu vài chữ gần con trỏ (`CursorTracker.withMissingUnits`) nhận nhầm chữ macOS đã bỏ, nên Dấu thay ở chỗ lệch một chữ.
 - Từ tiếng Anh viết sai không bị sửa ở lượt đo ngày 26/12/2026 (máy M3 Max, macOS 27.3, TextEdit 1.21 và Notes 4.13, bản Debug của `590a783e`, 120 ms): "untill", "usefull" và "carefull" còn nguyên ở cả 8 ô, dù `NSSpellChecker` có chữ sửa cho "usefull" và "carefull".
 - Hệ thống hiện chữ định sửa trong một bong bóng dưới từ khi người gõ dừng sau từ đó. Dấu cách chấp nhận chữ trong bong bóng.
 - Giới hạn và cách Dấu xử lý nằm ở D4 (đoạn "Giới hạn đã biết") và D20 (ý "Từ hệ thống vừa sửa"). Người dùng hoàn tác bằng ⌘Z hoặc bấm vào chữ bị sửa.
@@ -832,7 +830,7 @@ Mục này là danh sách duy nhất các việc còn mở của trang. Lỗi c�
 Lỗi của Dấu trong M11:
 
 - Ở vùng thiết kế của Figma, thay tại chỗ sai ở nhịp người gõ. Lỗi nằm ở phía Figma và chưa có cách gửi nào Figma áp đúng (mục 5.15).
-- Ở Spotlight, chữ gõ sau khi ⌫ giữa từ bị sai (mục 5.16).
+- Ở app bật tự sửa chính tả, từ bắt đầu bằng "dd" ra "dđ…" khi macOS vừa bỏ một chữ gõ thừa ở từ trước (mục 6.1).
 - Ở ô Tìm, ô tên thẻ và bảng lệnh của Terminal và Ghostty có gạch chân, Return, Tab hay mũi tên ngay sau một từ để lại ký tự lạ (mục 5.17).
 - Ở Grok Build còn thế hoà ở đầu văn bản, lượt sai khi trang khựng và chữ hay phần đính kèm có sẵn trong ô chat bị ghi đè khi gõ nhanh ngay sau ⌘L (mục 5.4).
 
