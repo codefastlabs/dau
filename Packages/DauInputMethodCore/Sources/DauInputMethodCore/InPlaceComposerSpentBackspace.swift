@@ -24,6 +24,16 @@ extension InPlaceComposer {
             self.previous = previous
             self.caret = caret
         }
+
+        /// The text that ended at `caret`: the word as shown, or the last character typed when no
+        /// word was being typed. Empty when nothing is known of it.
+        var textAtCaret: [UInt16] {
+            guard engine.isComposing else {
+                return Array(tracker.followed.typedBeforeCaret.suffix(1))
+            }
+            let shown = engine.lastShown == nil ? wordState.passThroughWord ?? [] : engine.shown
+            return Array(String(String.UnicodeScalarView(shown)).utf16)
+        }
     }
 
     /// Whether the field answers at once (`InPlaceClient.answersAtOnce`), asked at the first ⌫ of
@@ -50,11 +60,12 @@ extension InPlaceComposer {
             caret: answer.location)
     }
 
-    /// In a field that answers at once, the key after a ⌫ asks where the caret is. Still where it
-    /// was before that ⌫: the ⌫ deleted nothing, and the word goes on as if it had not come. Any
-    /// other field may only be late, and its next answers tell (`settleBackspace`).
+    /// In a field that answers at once, the key after a ⌫ asks where the caret is, and reads the text
+    /// before it when it has not moved. The word still there: the ⌫ deleted nothing, and the word goes
+    /// on as if it had not come. Any other field may only be late, and its next answers tell
+    /// (`settleBackspace`).
     ///
-    /// Keys that end the word without changing it ask nothing.
+    /// Keys that only reset ask nothing.
     mutating func takeBackSpentBackspace(
         before route: KeyRoute, engine: inout VietEngine, client: some InPlaceClient
     ) {
@@ -64,15 +75,40 @@ extension InPlaceComposer {
         }
         guard let sent = thisKey.previous.sentBackspace else { return }
         let answer = Self.selectedRange(of: client)
-        if answer == NSRange(location: sent.caret, length: 0) {
-            engine = sent.engine
-            tracker = sent.tracker
-            wordState = sent.wordState
+        if takeBack(sent, answered: answer, engine: &engine, client: client) {
+            let read = thisKey.read
             thisKey = KeyState(route, after: sent.previous, in: wordState)
+            thisKey.read = read
             thisKey.tookBackBackspace = true
         }
         // Settled: a later key does not judge this ⌫ again.
         thisKey.previous.sentBackspace = nil
         thisKey.selection = noteAnswer(answer)
+    }
+
+    /// Puts back the state `sent` came in, when it deleted nothing; whether it did.
+    mutating func takeBack(
+        _ sent: SentBackspace, answered answer: NSRange, engine: inout VietEngine,
+        client: some InPlaceClient
+    ) -> Bool {
+        guard answer == NSRange(location: sent.caret, length: 0), isTextStillThere(sent, client)
+        else { return false }
+        engine = sent.engine
+        tracker = sent.tracker
+        wordState = sent.wordState
+        return true
+    }
+
+    /// One read (`readOnce`): the caret is also back where it was when something else put one
+    /// character where the ⌫ deleted one, as a Return the app runs itself or a paste with the mouse.
+    private mutating func isTextStillThere(_ sent: SentBackspace, _ client: some InPlaceClient)
+        -> Bool
+    {
+        let expected = sent.textAtCaret
+        guard !expected.isEmpty, !readUnavailable,
+            let read = readOnce(before: sent.caret, client: client), !read.isEmpty
+        else { return false }
+        let units = Array(read.precomposedStringWithCanonicalMapping.utf16)
+        return units.suffix(expected.count).elementsEqual(expected.suffix(units.count))
     }
 }

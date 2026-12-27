@@ -13,6 +13,8 @@ public struct ClientCallTimeline: Sendable {
         case insertText
         case setMarkedText
         case markedRange
+        /// `validAttributesForMarkedText`.
+        case attributes
     }
 
     public struct Entry: Equatable, Sendable {
@@ -62,7 +64,7 @@ public struct ClientCallTimeline: Sendable {
         case .probe: probeNs = duration
         case .read: readNs = duration
         case .insertText, .setMarkedText: insertNs = duration
-        case .markedRange: break
+        case .markedRange, .attributes: break
         }
         guard count < Self.capacity else {
             overflow += 1

@@ -8,8 +8,8 @@ extension InPlaceComposer {
     /// ⌘, ⌃ or ⌥ went up with no key reaching the input method (`UnseenShortcut`): the app may
     /// have run a shortcut itself (⌘A in TextEdit, ⌃W in Terminal). One `selectedRange` (D11 "Sau
     /// phím tắt") tells. A caret with no selection keeps the word (the modifier pressed alone, a
-    /// system shortcut) when it is the caret this composer follows, or when it follows none; any
-    /// other answer is handled as a shortcut key.
+    /// system shortcut) when it is the caret this composer follows, or when it follows none, or when
+    /// the ⌫ before it deleted nothing; any other answer is handled as a shortcut key.
     public mutating func unseenShortcut(
         time: TimeInterval?, engine: inout VietEngine,
         client: some InPlaceClient
@@ -17,6 +17,14 @@ extension InPlaceComposer {
         if wordState.commitPending { reset(engine: &engine) }
         wordState.lookedAtCommandDown = false
         let answer = Self.selectedRange(of: client)
+        // What the key before this read is from before the app acted on it.
+        thisKey.read = nil
+        if let sent = lastKey.sentBackspace,
+            takeBack(sent, answered: answer, engine: &engine, client: client)
+        {
+            lastKey = sent.previous
+            return Outcome(kind: .shortcutKept)
+        }
         let followed = tracker.predictedCaret ?? tracker.followed.caret
         if answer.location != NSNotFound, answer.length == 0,
             followed == nil || followed == answer.location
@@ -322,8 +330,8 @@ extension InPlaceComposer {
         return ended
     }
 
-    /// ⌫ is never consumed, and but for `askBeforeBackspace` and `endWordBeforeBackspace` makes no
-    /// client call (D32, N3): the app's own Delete removes the last character shown, marks
+    /// ⌫ is never consumed, and but for `askBeforeBackspace`, `endWordBeforeBackspace` and
+    /// `stateBeforeBackspace` makes no client call (D32, N3): the app's own Delete removes the last character shown, marks
     /// included, and the engine drops the same letter.
     private mutating func handleBackspace(engine: inout VietEngine) -> Outcome {
         let wasComposing = engine.isComposing

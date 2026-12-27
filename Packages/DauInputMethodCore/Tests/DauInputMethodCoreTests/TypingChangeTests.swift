@@ -15,7 +15,8 @@ import Testing
 /// the person does with the mouse in an app that tells of no click, as JetBrains IDEs: `◂` puts the
 /// caret one letter back, `▣` selects the word before it, `↶` undoes the last change. At `✎` macOS
 /// corrects the word before the last character (`corrections`), and from `⊘` on the field gives no
-/// text. `␡` is a ⌫ the app spends on a suggestion of its own, in AppKit's text view.
+/// text. `▭` at the start makes the field AppKit's own text view, and so does `␡`, a ⌫ the app
+/// spends there on a suggestion of its own.
 ///
 /// Older versions of the input method are built with this file: it uses only `FakeDocument`,
 /// `UnseenShortcut` and what `InPlaceComposer` does at a key and at ⌃.
@@ -23,8 +24,8 @@ struct TypingCase {
     let keys: String
     /// The text the field must hold; nil when only a change between versions says something.
     let expected: String?
-    /// It must hold what it does when the input method is told of the mouse, at the same settings.
-    var asWhenToldOfMouse = false
+    /// It must hold what these keys give at the same settings, the input method told of the mouse.
+    var asTold: String?
     /// `expected` rests on D20: with D20 off only a change between versions says something.
     var needsD20 = false
 
@@ -148,10 +149,19 @@ struct TypingCase {
             let retyped = word.keys.suffix(Int.random(in: 1...2, using: &random))
             return word.keys + "␡" + String(repeating: "⌫", count: retyped.count) + retyped
         }.map { line in
-            let plain = line.keys.replacingOccurrences(of: "␡", with: "")
-            return TypingCase(
-                keys: line.keys, expected: TypingCase(keys: plain, expected: nil).typed().text)
+            TypingCase(
+                keys: line.keys, expected: nil,
+                asTold: line.keys.replacingOccurrences(of: "␡", with: ""))
         }
+    }
+
+    /// The same line in AppKit's own text view. An undo right after a ⌫ leaves there what the person
+    /// had before both.
+    var inAppKitText: TypingCase {
+        TypingCase(
+            keys: "▭" + keys, expected: expected,
+            asTold: asTold.map { "▭" + $0.replacingOccurrences(of: "⌫↶", with: "") },
+            needsD20: needsD20)
     }
 
     /// `count` lines whose last word, a slip and its ⌫ in half of them, is clicked into, selected, or
@@ -169,10 +179,10 @@ struct TypingCase {
                 "▣" + other, "▣⌫" + other, back, back + "⌫", back + other,
                 "↶", "↶" + word.keys.suffix(1), "↶↶" + word.keys.suffix(2), "↶⌫",
             ].randomElement(using: &random)!
-            return TypingCase(
-                keys: words.randomElement(using: &random)!.keys + " " + word.keys
-                    + (Bool.random(using: &random) ? "q⌫" : "") + after + " ",
-                expected: nil, asWhenToldOfMouse: true)
+            let keys =
+                words.randomElement(using: &random)!.keys + " " + word.keys
+                + (Bool.random(using: &random) ? "q⌫" : "") + after + " "
+            return TypingCase(keys: keys, expected: nil, asTold: keys)
         }
     }
 
@@ -264,7 +274,7 @@ struct TypingCase {
         var composer = InPlaceComposer()
         composer.addMarksEnabled = settings.addMarksToTypedWords
         let field = FakeDocument()
-        field.isAppKitText = keys.contains("␡")
+        field.isAppKitText = keys.contains(where: "▭␡".contains)
         let client: any InPlaceClient =
             keys.contains(where: "␈␗◂▣↶✎".contains) ? FieldCuttingRanges(document: field) : field
         var modifiers = UnseenShortcut()
@@ -275,6 +285,7 @@ struct TypingCase {
             defer { if field.text != before.text, key != "↶" { changes.append(before) } }
             let route: KeyRoute
             switch key {
+            case "▭": continue
             case "↩":
                 field.defaultAction(.endWord)
                 continue
@@ -326,6 +337,14 @@ struct TypingCase {
         }
         return field
     }
+
+    /// The text at `settings`; nil when only a change between versions says something.
+    func expected(_ settings: DauSettings) -> String? {
+        if let asTold {
+            return TypingCase(keys: asTold, expected: nil).typed(settings, toldOfMouse: true).text
+        }
+        return needsD20 && !settings.addMarksToTypedWords ? nil : expected
+    }
 }
 
 /// `document` for an app that changes its text without the input method: a range that counts letters
@@ -337,6 +356,7 @@ private struct FieldCuttingRanges: InPlaceClient {
     func text(in range: NSRange) -> String? { document.text(in: range) }
     func pause(_ seconds: TimeInterval) { document.pause(seconds) }
     var waitClock: TimeInterval { document.waitClock }
+    var answersAtOnce: Bool { document.answersAtOnce }
 
     func insertText(_ text: String, replacementRange range: NSRange) {
         var cut = range
@@ -405,7 +425,9 @@ struct TypingChangeTests {
         cases += TypingCase.lines(300) + TypingCase.linesWithDeletedWords(300)
         cases += TypingCase.linesWithNoText(300).filter { $0.expected != nil }
         cases += TypingCase.linesWithSpentBackspaces(300)
-        for item in cases { #expect(item.typed().text == item.expected, "\(item.keys)") }
+        for item in cases + cases.map(\.inAppKitText) {
+            #expect(item.typed().text == item.expected(.defaults), "\(item.keys)")
+        }
         for item in TypingCase.lines(300, of: TypingCase.vniWords) {
             #expect(item.typed(.vni).text == item.expected, "\(item.keys)")
         }
@@ -434,6 +456,8 @@ struct TypingChangeTests {
             TypingCase.lines(1500, of: TypingCase.vniWords)
             + TypingCase.editedLines(1500, of: TypingCase.vniWords)
             + TypingCase.linesWithUnseenMouse(1500, of: TypingCase.vniWords)
+        cases += cases.filter { !$0.keys.contains("␡") }.map(\.inAppKitText)
+        vniCases += vniCases.map(\.inAppKitText)
         if let path = Self.environment["DAU_TYPING_KEYS"] {
             cases = try String(contentsOfFile: path, encoding: .utf8).split(separator: "\n")
                 .map { TypingCase(keys: String($0), expected: nil) }
@@ -448,12 +472,9 @@ struct TypingChangeTests {
         ] {
             for item in cases {
                 let field = item.typed(settings)
-                let expected =
-                    item.asWhenToldOfMouse
-                    ? item.typed(settings, toldOfMouse: true).text
-                    : item.needsD20 && !settings.addMarksToTypedWords ? nil : item.expected
                 let fields = [
-                    name, item.keys, expected ?? "-", field.text, String(field.calls.count),
+                    name, item.keys, item.expected(settings) ?? "-", field.text,
+                    String(field.calls.count),
                 ]
                 out +=
                     fields.map { $0.replacingOccurrences(of: "\n", with: "⏎") }

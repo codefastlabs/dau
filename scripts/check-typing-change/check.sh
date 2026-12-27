@@ -6,16 +6,17 @@
 #
 # "After" is the working tree, "before" the commit --ref names. Both type the sequences of
 # TypingChangeTests.swift (DauInputMethodCore) into a field that answers at once, at the default
-# settings, with D20 off and, fewer of them, in VNI. It says nothing about how an app answers: that
-# needs a real app (docs/internal/RealRuns.md, "Tính offline trước").
+# settings, with D20 off and, fewer of them, in VNI, each also in AppKit's own text view. It says
+# nothing about how an app answers: that needs a real app (docs/internal/RealRuns.md, "Tính offline
+# trước").
 #   --ref REF    the version to compare with (default HEAD, so the uncommitted change is checked)
 #   --keys KEYS  type this sequence instead of the lists, and print both texts; give it again for
 #                more. ⌫ and ← are keys, ⏎ a Return, ↩ a Return the app runs itself without the input
 #                method seeing it. ◂, ▣ and ↶ are the mouse in an app that does not tell of it: the
 #                caret one letter back, the word before it selected, the last change undone. At ✎ macOS
 #                corrects the word before the last character, if it was seen to correct it; from ⊘
-#                on the field gives no text. ␡ is a ⌫ the app spends on a suggestion of its own, as Spotlight
-#                does (AppKit's text view from the first key on)
+#                on the field gives no text. ▭ at the start makes the field AppKit's own text view, and so does
+#                ␡, a ⌫ the app spends on a suggestion of its own, as Spotlight does
 #   -h, --help   print this text
 #
 # Copies, builds and results are in build/typing-change; the text of a commit is typed once and kept.

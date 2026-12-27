@@ -125,6 +125,48 @@ struct SpentBackspaceTests {
         #expect(s.overCalls == 0)
     }
 
+    /// Something else puts one character where the ⌫ deleted one: a Return the app runs itself, or a
+    /// paste with the mouse. The caret is back where it was, the letter is not.
+    @Test(
+        "a ⌫ that deleted a letter stays, though the caret is back where it was",
+        arguments: [
+            ("banj⌫", "\n", "Sunrise ", "bạ\nSunrise "), ("noi⌫", "\n", "oi ", "no\noi "),
+            ("law⌫", "\n", " ", "l\n "), ("with⌫", "\n", "was ", "wit\nứa "),
+            ("law⌫", "x", " ", "lx "), ("noi ⌫", "\n", "s ", "noi\ns "),
+            ("programming⌫", "\n", "s ", "programmin\ns "),
+        ])
+    func replacedUnseen(_ keys: String, _ other: String, _ next: String, _ expected: String) {
+        for interval in [0.03, 0.1, 0.5] {
+            for appKit in [true, false] {
+                var s = InPlaceSession("")
+                s.doc.isAppKitText = appKit
+                s.interval = interval
+                s.type(keys)
+                s.doc.text += other
+                s.doc.cursor += 1
+                s.type(next)
+                #expect(s.doc.text == expected, "at \(interval), AppKit: \(appKit)")
+                #expect(s.overCalls == 0)
+            }
+        }
+    }
+
+    @Test("a modifier pressed alone after it: the word goes on")
+    func loneModifier() {
+        for (keys, next, expected) in [
+            ("windows␡", " ", "windows "), ("noi␡", "⌫oij", "nội"), ("tooi ␡", "⌫s", "tối"),
+        ] {
+            for addMarks in [true, false] where addMarks || !keys.contains(" ") {
+                var s = Self.typed(keys, after: "", addMarks: addMarks)
+                let outcome = s.composer.unseenShortcut(
+                    time: s.doc.now, engine: &s.engine, client: s.doc)
+                #expect(outcome.kind == .shortcutKept)
+                s.type(next)
+                #expect(s.doc.text == expected, "\(keys)⌘\(next), D20: \(addMarks)")
+            }
+        }
+    }
+
     /// Edit > Undo with the mouse brings the letter back: the app is as if no ⌫ had come.
     @Test("the ⌫ undone without the input method: the word goes on as before it")
     func undoneUnseen() {

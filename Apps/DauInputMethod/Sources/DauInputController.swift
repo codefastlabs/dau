@@ -689,7 +689,11 @@ final class TimedClient: MarkedTextClient, InPlaceClient {
 
     // D18: the header does not promise an array of strings.
     var answersAtOnce: Bool {
+        let start = PerfLog.now()
+        let signpost = PerfLog.signposter.beginInterval("validAttributes")
         let attributes: [Any]? = client.validAttributesForMarkedText()
+        PerfLog.signposter.endInterval("validAttributes", signpost)
+        calls.record(.attributes, startNs: start, endNs: PerfLog.now())
         return AppKitText.isDeclared(by: (attributes ?? []).compactMap { $0 as? String })
     }
 

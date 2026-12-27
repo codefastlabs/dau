@@ -103,7 +103,7 @@ extension InPlaceComposer {
             return answer
         }
         answer.didRead = true
-        answer.read = readBefore(selection.location, client: client)
+        answer.read = readUnlessRead(before: selection.location, client: client)
         let proof = answer.read.map {
             tracker.prove(
                 Array($0.utf16), at: selection, cacheForm: true, requireDeletedText: true,
@@ -300,7 +300,7 @@ extension InPlaceComposer {
             return alreadyRead.utf16.count <= location ? alreadyRead : nil
         }
         guard !readUnavailable else { return nil }
-        return readBefore(location, client: client)
+        return readUnlessRead(before: location, client: client)
     }
 
     /// Sends what the engine made of the key on the seeded `word` before `selection`.

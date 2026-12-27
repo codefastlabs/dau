@@ -193,6 +193,14 @@ extension InPlaceComposer {
         return read.end
     }
 
+    /// `readBefore`, or what a step before of this key read there (N3).
+    mutating func readUnlessRead(before location: Int, client: some InPlaceClient) -> String? {
+        guard let read = thisKey.read, read.location == location else {
+            return readBefore(location, client: client)
+        }
+        return read.end
+    }
+
     /// The text before `location`: `readLength` units, and in a document as many more as the caret
     /// is ahead of the followed one, at most `UnseenWordEnd.unseenLimit`.
     mutating func readForWordEnd(before location: Int, client: some InPlaceClient) -> String? {

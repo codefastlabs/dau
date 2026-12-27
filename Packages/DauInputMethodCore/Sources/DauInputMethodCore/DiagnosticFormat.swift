@@ -155,6 +155,7 @@
             case .insertText: "ins"
             case .setMarkedText: "mark"
             case .markedRange: "marked"
+            case .attributes: "attrs"
             }
         }
 
