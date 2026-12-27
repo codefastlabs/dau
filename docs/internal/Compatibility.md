@@ -2,11 +2,11 @@
 
 Trang này ghi Dấu gõ đúng hay sai trong từng ứng dụng đã gõ thử, ở điều kiện nào, các giới hạn còn lại và cách thử. Người dùng Dấu đọc mục "Hiện trạng" để biết ứng dụng mình dùng đã gõ thử chưa và kết quả ra sao. Người phát triển Dấu đọc các mục sau khi sửa lỗi gõ ở một ứng dụng, đo lại nó hay đổi nhãn "Đề xuất". Mỗi số đo ghi máy, ngày và phiên bản ứng dụng ngay cạnh nó. Ô nào chưa thử thì ghi "chưa đo". Trang này không phải lời hứa (N5 (Chỉ hứa điều đã kiểm chứng)); trang web chỉ dùng kết quả theo [`Website.md`](Website.md).
 
-## Hiện trạng (26/12/2026)
+## Hiện trạng (27/12/2026)
 
 Dấu đưa chữ vào ứng dụng theo hai cách. Cách mặc định là thay tại chỗ: Dấu thay chữ ngay trong ô gõ và không gạch chân. Cách thứ hai là gạch chân, dành cho ứng dụng mà thay tại chỗ còn sai. Người dùng bật gạch chân cho từng ứng dụng (D5 (Quy tắc theo ứng dụng)). Nhãn "Đề xuất" đánh dấu ứng dụng mà Dấu khuyên bật gạch chân, theo tiêu chí của D13 (Gạch chân là đường lui cuối cùng).
 
-Bảng dưới đây tóm tắt kết quả của từng ứng dụng. "Đúng" nghĩa là chữ cuối cùng khớp đáp án ở mọi lượt đã đo, trừ các lỗi ghi ở cột cuối. Số lượt, nhịp và bản Dấu của từng ô nằm ở mục được dẫn. Ứng dụng không có trong bảng thì chưa gõ thử, trừ Pages (mục 3). Cột "Lần đo gần nhất" không tính lượt quét một câu ở 30 ms ngày 21/12/2026 (mục 5.5).
+Bảng dưới đây tóm tắt kết quả của từng ứng dụng. "Đúng" nghĩa là chữ cuối cùng khớp đáp án ở mọi lượt đã đo, trừ các lỗi ghi ở cột cuối. Số lượt, nhịp và bản Dấu của từng ô nằm ở mục được dẫn. Ứng dụng không có trong bảng thì chưa gõ thử, trừ Pages và Claude, hai app mới có một phần số đo (mục 3). Cột "Lần đo gần nhất" không tính lượt quét một câu ở 30 ms ngày 21/12/2026 (mục 5.5).
 
 | Ứng dụng | Thay tại chỗ | Gạch chân | "Đề xuất" | Lần đo gần nhất | Lỗi và giới hạn còn lại |
 |---|---|---|---|---|---|
@@ -49,7 +49,7 @@ Bảng dưới đây tóm tắt kết quả của từng ứng dụng. "Đúng" 
 
 - Nhịp là khoảng nghỉ giữa hai phím khi script tự gõ (`--delay` của `scripts/selftest/typing/run.sh`). Khoảng cách thật lúc phím tới bộ gõ có thể khác nhịp này (mục 4.2). Gửi cả chuỗi một lần (0 ms) không là tiêu chí (D13).
 - Arc và các app Electron khác chưa đo, nên chưa có nhãn (D13). Kết quả của Chrome, Edge, VS Code hay Grok Build không suy ra cho chúng, vì kết quả đo ở app này không suy ra cho app kia. Nếu đo mà thấy sai thì gắn nhãn theo D13.
-- 31 trong 48 ứng dụng ở mục 3 có số đo (với JetBrains IDE thì chỉ có WebStorm). Pages mới gõ một câu nên chưa tính vào đó. Danh sách chưa đo nằm ở mục 7.
+- 31 trong 49 ứng dụng ở mục 3 có số đo (với JetBrains IDE thì chỉ có WebStorm). Pages và Claude mới có một phần số đo nên chưa tính vào đó. Danh sách chưa đo nằm ở mục 7.
 
 ## 1. Danh sách tương thích
 
@@ -91,6 +91,7 @@ Cột công nghệ đọc từ bundle (`Contents/Frameworks`, `otool -L`), khôn
 | Soạn mã | JetBrains IDE | `com.jetbrains.WebStorm`; khác: `com.jetbrains.intellij`, `com.jetbrains.intellij.ce`, `com.jetbrains.pycharm`, `com.jetbrains.goland`, `com.google.android.studio` | Java (JetBrains Runtime); terminal Reworked dựng trên trình giả lập Ghostty VT | WebStorm đã đo, mục 5.9 (lúc đo gần nhất: 2026.3.2 ngày 26/12/2026) |
 | Soạn mã | Xcode | `com.apple.dt.Xcode` | AppKit, trình soạn mã riêng | đã đo trên tệp văn bản và tệp Swift có gợi ý hoàn thành mã, mục 5.11 (lúc đo: 27.2) |
 | Trợ lý AI | Antigravity | `com.google.antigravity` | Electron; bản 2.x là app agent, chỉ có ô nhắn tin | đã đo, mục 5.11 (lúc đo gần nhất: 2.42.0 ngày 21/12/2026) |
+| Trợ lý AI | Claude | `com.anthropic.claudefordesktop` | Electron; terminal trong app dựng bằng xterm.js | chưa đo bằng câu có đáp án. Khi gõ thật hằng ngày (26/11/2026, máy M1 Pro, bản Debug), 1.661 phím thay chữ không lần nào lệch vị trí; 3 phím tới quá sát lần thay trước nên Dấu dựng lại từ (D11). Nhật ký không ghi chữ (D8 (Không telemetry)) nên không cho biết chữ ra đúng hay sai. Terminal trong app chưa đo (mục 6.8) |
 | Terminal | Terminal | `com.apple.Terminal` | AppKit, chờ shell in lại chữ | đã đo, mục 5.5 (lúc đo gần nhất: 2.15 ngày 26/12/2026) |
 | Terminal | iTerm2 | `com.googlecode.iterm2` | AppKit (suy luận) | chưa đo |
 | Terminal | Warp | `dev.warp.Warp-Stable` | tự vẽ bằng Metal, Rust (suy luận) | đã đo, mục 5.14 (lúc đo: 0.2026.12.16 ngày 21/12/2026) |
@@ -105,7 +106,7 @@ Cột công nghệ đọc từ bundle (`Contents/Frameworks`, `otool -L`), khôn
 | Văn phòng | Word | `com.microsoft.Word` | vỏ AppKit, bộ soạn chữ riêng (suy luận) | chưa đo |
 | Văn phòng | Excel | `com.microsoft.Excel` | như Word (suy luận) | chưa đo; ô bảng tính có chế độ sửa riêng |
 | Văn phòng | PowerPoint | `com.microsoft.Powerpoint` | như Word (suy luận) | chưa đo |
-| Văn phòng | Pages | `com.apple.Pages` (bản Creator Studio); bản iWork cũ: `com.apple.iWork.Pages` | AppKit, bộ soạn chữ riêng của iWork | mới gõ đúng một câu ở 30 ms (21/12/2026, mục 5.5), chưa đo ⌫ và D20; quy tắc phải ghi cả hai ID |
+| Văn phòng | Pages | `com.apple.Pages` (bản Creator Studio); bản iWork cũ: `com.apple.iWork.Pages` | AppKit, bộ soạn chữ riêng của iWork | mới gõ câu mẫu: đúng 2/2 lượt ở 80 ms (24/12/2026, máy M3 Max, Pages 16.0, bản Debug `a47d740`) và đúng ở 30 ms (21/12/2026, mục 5.5); chưa đo ⌫ và D20; quy tắc phải ghi cả hai ID |
 | Văn phòng | Numbers | `com.apple.Numbers` (bản Creator Studio); bản iWork cũ: `com.apple.iWork.Numbers` | như Pages | chưa đo; ô bảng tính |
 | Văn phòng | Keynote | `com.apple.Keynote` (bản Creator Studio); bản iWork cũ: `com.apple.iWork.Keynote` | như Pages | chưa đo |
 | Văn phòng | Google Docs | web | trình duyệt; vẽ bằng canvas từ 2021 ([Google Workspace Updates](https://workspaceupdates.googleblog.com/2021/05/Google-Docs-Canvas-Based-Rendering-Update.html)), chữ nhập qua một ô ẩn (suy luận) | đã đo, mục 5.10: sai (lúc đo: Chrome 157.0.8103.79) |
@@ -747,8 +748,14 @@ Chưa gắn mốc:
 
 - Ở Chrome, lần hỏi khi ⌘ nhả ra (D11, ý "Sau phím tắt") còn chạy sau phím tắt mà bộ gõ đã thấy ở 1/12 ô khi trang rảnh; chữ không sai, nên đây là lời gọi thừa theo N3 chứ không phải lỗi gõ (đầu mục 5, đoạn "Phím tắt ⌘ rồi gõ tiếp").
 - Với Google Docs (Chrome và Safari), gõ sai là giới hạn đã biết, vì bộ gõ chỉ thấy một ký tự trước con trỏ (mục 5.10). Các đường đã xét nằm ở [`WebEditorInput.md`](research/WebEditorInput.md) mục 10. Sửa nhiều bước và gửi thẳng vùng thay rộng hơn đều đã đo và không được (mục 10.6 của file đó).
-- Các ứng dụng chưa đo (mục 3) là Arc, JetBrains IDE trừ WebStorm, iTerm2, Telegram Desktop, Slack, Microsoft Teams, Word, Excel, PowerPoint, Pages, Numbers, Keynote, Google Sheets, Messages, Spotlight, Finder, Raycast, Alfred và phần còn lại của Mail. Các ứng dụng Electron đáng thử thêm là Claude (`com.anthropic.claudefordesktop`), GitHub Desktop (`com.github.GitHubClient`) và Postman (`com.postmanlabs.mac`). Ngoài ra còn Zoom (`us.zoom.xos`).
+- Các ứng dụng chưa đo (mục 3) là Arc, JetBrains IDE trừ WebStorm, iTerm2, Telegram Desktop, Slack, Microsoft Teams, Word, Excel, PowerPoint, Pages, Numbers, Keynote, Google Sheets, Messages, Spotlight, Finder, Raycast, Alfred, Claude và phần còn lại của Mail.
+- Các ứng dụng sau chưa đo và chưa có dòng ở mục 3. Công nghệ đọc từ bundle ngày 27/12/2026, không mở app.
+  - Ứng dụng đi kèm macOS gồm Lời nhắc (Reminders), Lịch (Calendar), Danh bạ (Contacts), Freeform, Giấy ghi chú (Stickies), Nhật ký (Journal), Phím tắt (Shortcuts), Ghi âm (Voice Memos) và ô tìm của Bản đồ (Maps), Nhạc (Music), Ảnh (Photos), Podcast, Sách (Books), App Store.
+  - Trợ lý AI gồm ChatGPT (`com.openai.codex`, dựng trên Chromium 159), Gemini (`com.google.GeminiMacOS`, AppKit và SwiftUI) và LM Studio (`ai.elementlabs.lmstudio`, Electron).
+  - Ứng dụng ghi chú và công việc gồm Bear (`net.shinyfrog.bear`) và MindNode (`com.ideasoncanvas.mindnode`), dựng bằng AppKit và SwiftUI, cùng GitHub Desktop (`com.github.GitHubClient`) và Postman (`com.postmanlabs.mac`), dựng bằng Electron. Zoom (`us.zoom.xos`) chưa đọc bundle.
+  - Ứng dụng nghe nhạc và mạng xã hội gồm Spotify (`com.spotify.client`, nhúng Chromium) và X (`com.atebits.Tweetie2`, app iPad chạy trên Mac).
+  - Ứng dụng dựng phim, vẽ và làm nhạc gồm Final Cut Pro, Motion, iMovie, Pixelmator Pro, Logic Pro và GarageBand, đều dùng AppKit.
 - VS Code khi app bận chưa đo.
 - Cú bấm chuột giữa một từ mới đo ở Zed ngày 23/12/2026 (mục 5.13), chưa đo ở các app khác. Mũi tên rồi thêm dấu (D4 × D20) là ca `arrow-edit` của bộ hồi quy, đã đo ở 9 ô ngày 26/12/2026 và ở Brave, Vivaldi, Zen ngày 15/12/2026 (đầu mục 5, mục 5.1, 5.2).
-- Ở thanh địa chỉ tab mới của Chrome, "vieetj" giữ nguyên một lần khi gõ tay (02/11/2026, phiên bản Chrome không ghi). Lỗi chưa tái hiện ở các lượt thử lại cùng ngày, nhịp 150 tới 15 ms, có và không có ⌘L.
+- Thanh địa chỉ của trình duyệt chưa đo bằng một câu tìm kiếm thường trên bản hiện nay. Ở Chrome, gõ đè sau ⌘A đúng ngày 02/11/2026 ("tốt", ⌘A, "toots" ra "tốt"), còn ca có gợi ý đúng ngày 26/12/2026 (mục 5.2). Ở Safari mới gõ ca có gợi ý ([`Progress.md`](Progress.md) việc mở 14). Ở tab mới của Chrome, "vieetj" giữ nguyên một lần khi gõ tay (02/11/2026, phiên bản Chrome không ghi). Lỗi chưa tái hiện ở các lượt thử lại cùng ngày, nhịp 150 tới 15 ms, có và không có ⌘L.
 - Với tự sửa chính tả của macOS (mục 6.1), còn phải biết ứng dụng nào bật nó và từ nào bị sửa.
