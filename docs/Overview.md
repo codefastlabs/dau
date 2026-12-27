@@ -18,7 +18,7 @@ Dấu là bộ gõ tiếng Việt miễn phí, mã nguồn mở (GPLv3), chỉ d
 - M11 (Gõ đúng sau beta) bắt đầu ngày 01/12/2026. Mốc này sửa các lỗi gõ sai đã đo và đóng các việc mở còn lại về độ đúng khi gõ.
 - M12 (Chuẩn bị bản chính thức) làm sau M11: dựng quy trình sửa gấp từ một nhánh và thử Dấu trên macOS 14 và macOS 26. Bản chính thức cần xong M11 và M12.
 - M9 (Đa ngôn ngữ) làm nốt phần tiếng Anh sau M12. M10 (Học cách gõ) thêm phần học gõ trong app và trang so sánh các bộ gõ, sau bản chính thức. Dấu đo nốt các ứng dụng còn lại khi người thử báo lỗi.
-- Google Docs còn gõ sai khi thay tại chỗ vì trang báo sai vị trí con trỏ. Đây là giới hạn đã biết.
+- Google Docs cần bật gạch chân cho trình duyệt thì mới gõ đúng, vì trang báo sai vị trí con trỏ nên Dấu không thay tại chỗ được. Đây là giới hạn đã biết.
 
 ## Quyết định chính
 

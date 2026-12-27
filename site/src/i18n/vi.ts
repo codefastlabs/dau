@@ -305,6 +305,7 @@ export const vi = {
     underlineBefore: "Bật gạch chân thì từ đang gõ có nét gạch dưới, như ",
     underlineAfter:
       ", cho tới khi gõ xong. Bạn bật một lần cho từng ứng dụng, trong cửa sổ cài đặt của Dấu.",
+    underlineInBrowser: " Với {apps}, bạn bật cho trình duyệt đang dùng.",
     conditions: "Gõ thử trên macOS {macOS}, cập nhật ngày {date}.",
     conditionsLink: "Xem cách gõ thử",
   },

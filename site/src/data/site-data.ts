@@ -20,6 +20,7 @@ import appCategoriesFile from "#data/app-categories.json" with { type: "json" };
 import {
   displayName,
   groupByCategory,
+  needsUnderline,
   splitCompatibility,
   type AppGroup,
   type CompatibilityEntry,
@@ -129,9 +130,10 @@ export const releaseRuns: { load: HeavyLoad; typing: TypingRun } | undefined = (
 
 export const typingPace: TypingPace = typingPaceFile;
 
+const webApps = compatibilityFile.webApps as CompatibilityEntry[];
 const compatibility: CompatibilityEntry[] = [
   ...(compatibilityFile.apps as CompatibilityEntry[]),
-  ...((compatibilityFile as { webApps?: CompatibilityEntry[] }).webApps ?? []),
+  ...webApps,
 ];
 
 const split = splitCompatibility(compatibility);
@@ -141,7 +143,7 @@ export const measuredAppCount: number = split.measured;
 /** How many measured apps type right in place, need underlining, and still type wrong. */
 export const compatibilityCounts = {
   verified: split.verified.length,
-  suggested: split.suggested.length,
+  underlined: split.underlined.length,
   unverified: split.unverified.length,
 };
 
@@ -153,6 +155,11 @@ groupByCategory(compatibility, categoryOf, "en");
 /** The measured apps by kind of app, names in `locale`. */
 export function measuredAppGroups(locale: Locale): AppGroup[] {
   return groupByCategory(compatibility, categoryOf, locale);
+}
+
+/** Names, in `locale`, of the web pages that need underlining: it is turned on for their browser. */
+export function underlinedWebApps(locale: Locale): string[] {
+  return webApps.filter(needsUnderline).map((app) => displayName(app, locale));
 }
 
 /** Names, in `locale`, of the measured apps that still type wrong. */

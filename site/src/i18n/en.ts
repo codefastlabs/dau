@@ -305,6 +305,7 @@ export const en = {
     reportLink: "Report a typing problem",
     underlineBefore: "With underline on, the word you’re typing is underlined, like ",
     underlineAfter: ", until you finish it. You turn it on once per app, in Dấu’s settings window.",
+    underlineInBrowser: " For {apps}, turn it on for your browser.",
     conditions: "Tested on macOS {macOS}, updated {date}.",
     conditionsLink: "See how Dấu is tested",
   },

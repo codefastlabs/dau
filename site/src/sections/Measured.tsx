@@ -7,6 +7,7 @@ import {
   measuredAppCount,
   measuredAppGroups,
   releaseRuns,
+  underlinedWebApps,
   untestedApps,
   verifiedMacOS,
   wrongApps,
@@ -64,13 +65,16 @@ const noteStyle: Record<AppResult, string> = {
   wrong: "block text-[13px] leading-[1.45] font-bold text-ink",
 };
 
+/** A name keeps to one line, so a sentence never breaks inside "Google Docs". */
+const onOneLine = (name: string): string => name.replaceAll(" ", "\u00a0");
+
 const card = "flex min-w-0 flex-col rounded-[20px] p-[18px] min-[560px]:p-5";
 
 /** Whether Dấu types right in the reader's apps: every app it was typed in, by kind, with its result. */
 export function Measured({ locale, messages }: SectionProps) {
   const t = messages.measured;
-  // A name keeps to one line, so the sentence never breaks inside "Google Docs".
-  const wrong = wrongApps(locale).map((name) => name.replaceAll(" ", "\u00a0"));
+  const wrong = wrongApps(locale).map(onOneLine);
+  const underlinedInBrowser = underlinedWebApps(locale).map(onOneLine);
   return (
     <Section id="measured" className="bg-mist">
       <SectionHeading
@@ -81,7 +85,7 @@ export function Measured({ locale, messages }: SectionProps) {
         lead={`${format(t.lead, {
           total: measuredAppCount,
           right: compatibilityCounts.verified,
-          underline: compatibilityCounts.suggested,
+          underline: compatibilityCounts.underlined,
         })}${wrong.length > 0 ? format(t.leadWrong, { apps: joinList(wrong, locale) }) : ""}.`}
       />
       <ul
@@ -148,6 +152,8 @@ export function Measured({ locale, messages }: SectionProps) {
             Việt
           </span>
           {t.underlineAfter}
+          {underlinedInBrowser.length > 0 &&
+            format(t.underlineInBrowser, { apps: joinList(underlinedInBrowser, locale) })}
         </p>
         <p className="m-0 text-sm leading-normal text-muted">
           {format(t.conditions, { macOS: verifiedMacOS, date: formatDate(appListUpdated, locale) })}{" "}

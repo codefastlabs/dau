@@ -12,6 +12,8 @@ export interface CompatibilityEntry {
   suggestUnderline?: boolean;
   measured?: boolean;
   inPlaceCorrect?: boolean;
+  /** Set on web pages only: an app's `suggestUnderline` already says underlining measured right. */
+  underlineCorrect?: boolean;
   measuredMacOS?: string;
 }
 
@@ -41,12 +43,21 @@ export const englishName = (entry: CompatibilityEntry): string => nameIn(entry.n
 export const isVerified = (entry: CompatibilityEntry): boolean =>
   Boolean(entry.measured && entry.inPlaceCorrect && !entry.suggestUnderline);
 
+/**
+ * Typing in place measured wrong and underlining right: an app labelled "Đề xuất" (D13), or a web
+ * page, which has no label because underlining is set for its browser (D5).
+ */
+export const needsUnderline = (entry: CompatibilityEntry): boolean =>
+  Boolean(
+    entry.measured && !isVerified(entry) && (entry.suggestUnderline || entry.underlineCorrect),
+  );
+
 export interface CompatibilitySplit {
   /** Every measured app: the three groups below add up to it. */
   measured: number;
   verified: CompatibilityEntry[];
-  /** Labelled "Đề xuất": underlining measured right where typing in place measured wrong (D13). */
-  suggested: CompatibilityEntry[];
+  /** Right once underlining is on. */
+  underlined: CompatibilityEntry[];
   /** Measured, but not enough to call typing correct. */
   unverified: CompatibilityEntry[];
 }
@@ -54,9 +65,9 @@ export interface CompatibilitySplit {
 export function splitCompatibility(entries: readonly CompatibilityEntry[]): CompatibilitySplit {
   const measured = entries.filter((entry) => entry.measured);
   const verified = measured.filter(isVerified);
-  const suggested = measured.filter((entry) => entry.suggestUnderline);
-  const unverified = measured.filter((entry) => !isVerified(entry) && !entry.suggestUnderline);
-  return { measured: measured.length, verified, suggested, unverified };
+  const underlined = measured.filter(needsUnderline);
+  const unverified = measured.filter((entry) => !isVerified(entry) && !needsUnderline(entry));
+  return { measured: measured.length, verified, underlined, unverified };
 }
 
 /** What the typing test found: right in place, right with underlining (D13), or still wrong. */
@@ -65,7 +76,7 @@ export type AppResult = "right" | "underline" | "wrong";
 const results: AppResult[] = ["right", "underline", "wrong"];
 
 const resultOf = (entry: CompatibilityEntry): AppResult =>
-  isVerified(entry) ? "right" : entry.suggestUnderline ? "underline" : "wrong";
+  isVerified(entry) ? "right" : needsUnderline(entry) ? "underline" : "wrong";
 
 export interface AppGroup {
   category: AppCategory;
