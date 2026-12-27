@@ -42,7 +42,7 @@ Trong video, chữ không hiện trên khung xem trước vì con trỏ thời g
 | CapCut, bản thử: vùng thay cộng thêm độ dài vùng chọn mà ô báo | "AoÁo daiài tieêngs": ô bỏ cả độ dài thay. |
 | CapCut, bản thử: chữ đánh dấu gửi bằng `NSAttributedString` | Ô chỉ gạch chân, không tô nền, kể cả khi chuỗi không mang thuộc tính nào. |
 
-- **CapCut 10.0.0 dựng bằng Qt 6.2.2** (`QtCore.framework` trong gói). Ô chuẩn của bản Qt này làm theo vùng thay, nên ô chữ của CapCut có lẽ do app tự viết.
+- **CapCut 10.0.0 dựng bằng Qt 6.2.2** (`QtCore.framework` trong gói). Theo mã nguồn, ô chuẩn của bản Qt này làm theo vùng thay, còn ô chữ của CapCut thì không (đã đo). Ô đó do app tự viết hay không thì chưa biết.
 - **Khi chữ đang hiện, vùng chọn `{0, con trỏ}` là vùng chọn giả.** Qt tính `selectedRange` từ con trỏ và điểm neo. Ô không trả lời truy vấn `ImAnchorPosition` thì điểm neo thành 0 (suy ra từ mã). Qt còn trừ độ dài vùng chọn khỏi độ dài thay, nên mọi lần thay chỉ còn là chèn thêm.
 - **Ô Qt tự viết báo 0 khi không trả lời truy vấn `ImAbsolutePosition`.** Qt tính `selectedRange` từ truy vấn đó. Thiếu nó thì vị trí không còn đúng và thường là `{0, 0}`.
 - **Lỗi này có thể làm mất chữ.** Qt đổi vùng thay sang khoảng tính từ con trỏ, lấy cũng truy vấn đó làm gốc. Khi gốc là 0, vùng `{0, 2}` của Dấu thành "hai ký tự ngay sau con trỏ". Ở cuối câu thì không có gì để xoá. Ở giữa câu, ô nào làm theo độ dài thay sẽ xoá nhầm hai ký tự đứng sau con trỏ (suy ra từ mã). CapCut 10.0.0 không bị, vì ô bỏ cả độ dài thay.

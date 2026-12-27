@@ -36,7 +36,7 @@ Khi mockup và macOS khác nhau về bố cục, khoảng cách, cỡ chữ hay 
 
 Đo ngày 09/11/2026, System Settings ở pane mặc định, cửa sổ 740 × 765. Phép đo đặt kích thước qua `AXSize` của System Events rồi đọc lại.
 - Đặt rộng 940 hay 590 thì đọc lại được 740. Độ rộng **cố định ở 740**.
-- Đặt cao 915 thì đọc lại được 876, cao hơn 765 nhưng thấp hơn giá trị đặt, có lẽ do giới hạn màn hình. Chiều cao **đổi được**.
+- Đặt cao 915 thì đọc lại được 876, cao hơn 765 nhưng thấp hơn giá trị đặt; vì sao thì chưa biết. Chiều cao **đổi được**.
 
 ### Sidebar
 
