@@ -1,7 +1,7 @@
 import DauShared
 import SwiftUI
 
-/// "Smart Typing" (mockups "SettingsSmart", "SettingsSmartAdvanced"; D4, D20, D21–D23).
+/// "Smart Typing" (mockups "SettingsSmart", "SettingsSmartAdvanced"; D4, D20, D21–D23, D46).
 struct SmartSettingsView: View {
     @Environment(SettingsModel.self) private var model
     @State private var advancedExpanded = false
@@ -45,6 +45,27 @@ struct SmartSettingsView: View {
                 }
                 WrappingHStack {
                     ExampleChips(example: SettingsSamples.addMarks(method))
+                }
+            }
+
+            Section(header: Text("Capitalization")) {
+                Toggle(isOn: $model.settings.capitalizeSentences) {
+                    HStack(spacing: 6) {
+                        Text("Capitalize the start of sentences")
+                        NewBadge()
+                    }
+                    Text(
+                        "At the start of a line and after a period, question mark, or exclamation mark. Not available in code editors or in apps with an “Underline” rule."
+                    )
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    WrappingHStack {
+                        ExampleChips(example: SettingsSamples.capitalizeSentences(method))
+                    }
+                    Subtitle(
+                        Text(
+                            "To keep a lowercase letter, delete the capital as soon as it appears, then type it again."
+                        ))
                 }
             }
 

@@ -28,8 +28,11 @@ enum SettingsSamples {
 
     /// Foreign words come back as typed, Vietnamese words keep their marks (D4).
     static func restore(_ method: DauSettings.TypingMethod) -> [TypingExample] {
-        let vietnamese = method == .vni ? "vie65t" : "vieetj"
-        return ["windows", "Sunrise", vietnamese].map { smart($0, method) }
+        let sentences =
+            method == .vni
+            ? ["Chu1c ba5n weekend vui ve3", "Ga85p nhau o73 Sunrise nhe1"]
+            : ["Chucs banj weekend vui ver", "Gawpj nhau owr Sunrise nhes"]
+        return sentences.map { smart($0, method) }
     }
 
     /// Both English-looking and a valid syllable: Vietnamese wins (D4, D36).
@@ -59,6 +62,14 @@ enum SettingsSamples {
     /// "Add marks to typed words" (D20): "hoc" is already in the app, then the nặng key.
     static func addMarks(_ method: DauSettings.TypingMethod) -> TypingExample {
         smart(method == .vni ? "5" : "j", after: "hoc", method)
+    }
+
+    /// "Capitalize the start of sentences" (D46), typed without ⇧ with that switch on.
+    static func capitalizeSentences(_ method: DauSettings.TypingMethod) -> TypingExample {
+        TypingExample(
+            keys: method == .vni
+                ? "ca3m o7n ba5n. he5n ga85p la5i." : "camr own banj. henj gawpj laij.",
+            options: DauSettings(typingMethod: method).engineOptions, capitalizesSentences: true)
     }
 }
 

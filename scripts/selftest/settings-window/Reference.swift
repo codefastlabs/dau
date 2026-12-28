@@ -225,9 +225,8 @@ enum Reference {
 
     // MARK: Scroll and background checks, (a)–(d) (System for the scroller; the rest deliberate, content or probe)
 
-    /// Content: the section check (d) scrolls. No section
-    /// overflows the default window; Gõ phím, the longest with Thông minh (content ends
-    /// near y 510 of 560), scrolls 58 pt at the smallest height, where (d) runs;
+    /// Content: the section check (d) scrolls. Gõ phím fits the default window (content ends
+    /// near y 510 of 560) and scrolls 58 pt at the smallest height, where (d) runs;
     /// its content does not depend on a disclosure. `scrolledProbeStartX` starts right of its title.
     static let scrollingSection = "typing"
     /// Probe: how far check (d) scrolls the page (through the scroll bar's value), and the

@@ -1905,7 +1905,7 @@ func measurePixels(_ d: String, _ tag: String) {
         guard page == Reference.scrollingSection else { continue }
         // (d) Item 10: the page that overflows shows a scroll bar; scrolled through it, the
         // header keeps covering the content (Check.swift) and the bar stays in its lane.
-        // No page overflows the default window, so the window goes to its smallest height
+        // This page fits the default window, so the window goes to its smallest height
         // first (the width is fixed) and back to the default size after.
         guard
             drive(

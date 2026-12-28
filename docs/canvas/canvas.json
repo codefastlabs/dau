@@ -341,7 +341,7 @@
       "y": 4580
     },
     "SettingsSmart.dc.html": {
-      "h": 680,
+      "h": 836,
       "is_interactive": true,
       "page": "settings",
       "title": "Cài đặt – Thông minh",
@@ -355,7 +355,7 @@
       "title": "Thông minh – mở “Nâng cao”",
       "w": 900,
       "x": 980,
-      "y": 880
+      "y": 1036
     },
     "SettingsTampered.dc.html": {
       "h": 680,
@@ -736,7 +736,7 @@
       "x": 0,
       "y": 14341,
       "w": 1280,
-      "h": 1177,
+      "h": 1255,
       "page": "website",
       "title": "Hỏi đáp",
       "expand": "fill"
@@ -745,14 +745,14 @@
       "x": 1360,
       "y": 14341,
       "w": 1280,
-      "h": 1481,
+      "h": 1559,
       "page": "website",
       "title": "Câu về quyền mở · Hỏi đáp",
       "expand": "fill"
     },
     "WebsiteContribute.dc.html": {
       "x": 0,
-      "y": 15902,
+      "y": 15980,
       "w": 1280,
       "h": 2539,
       "page": "website",
@@ -761,7 +761,7 @@
     },
     "ContributeChristmas.dc.html": {
       "x": 1360,
-      "y": 15902,
+      "y": 15980,
       "w": 1280,
       "h": 1205,
       "page": "website",
@@ -770,7 +770,7 @@
     },
     "ContributeNewYear.dc.html": {
       "x": 2720,
-      "y": 15902,
+      "y": 15980,
       "w": 1280,
       "h": 1205,
       "page": "website",
@@ -779,7 +779,7 @@
     },
     "ContributeTet.dc.html": {
       "x": 4080,
-      "y": 15902,
+      "y": 15980,
       "w": 1280,
       "h": 1219,
       "page": "website",
@@ -788,7 +788,7 @@
     },
     "WebsiteFooter.dc.html": {
       "x": 0,
-      "y": 18521,
+      "y": 18599,
       "w": 1280,
       "h": 158,
       "page": "website",
@@ -916,7 +916,7 @@
       "x": 18480,
       "y": 19320,
       "w": 390,
-      "h": 1228,
+      "h": 1293,
       "page": "website",
       "title": "Hỏi đáp · điện thoại",
       "expand": "fill"
@@ -925,14 +925,14 @@
       "x": 18950,
       "y": 19320,
       "w": 390,
-      "h": 1753,
+      "h": 1818,
       "page": "website",
       "title": "Câu về quyền mở · Hỏi đáp · điện thoại",
       "expand": "fill"
     },
     "WebsiteContributeMobile.dc.html": {
       "x": 18480,
-      "y": 21153,
+      "y": 21218,
       "w": 390,
       "h": 4287,
       "page": "website",
@@ -941,7 +941,7 @@
     },
     "ContributeTetMobile.dc.html": {
       "x": 18950,
-      "y": 21153,
+      "y": 21218,
       "w": 390,
       "h": 2396,
       "page": "website",
@@ -950,7 +950,7 @@
     },
     "WebsiteFooterMobile.dc.html": {
       "x": 18480,
-      "y": 25520,
+      "y": 25585,
       "w": 390,
       "h": 248,
       "page": "website",

@@ -150,6 +150,8 @@ Artboard: [Thông minh](../canvas/SettingsSmart.png), [mở "Nâng cao"](../canv
 
 - Với "Tự khôi phục từ không phải tiếng Việt" (D4 (Từ nước ngoài)), ví dụ trong ghi chú phải khớp hành vi của engine: khi từ trùng nhau thì tiếng Việt thắng và gõ đúp phím dấu để giữ chữ gốc.
 - Với "Thêm dấu cho từ đã gõ" (D20 (Thêm dấu cho từ đã gõ)), ghi chú nêu phạm vi: tính năng không áp dụng ở ứng dụng có quy tắc gạch chân. Ghi chú không liệt kê app đã kiểm; số đo theo app ở `docs/internal/Compatibility.md`.
+- Với "Tự viết hoa đầu câu" (D46 (Viết hoa đầu câu)), mô tả nêu hai chỗ tính năng không áp dụng và ghi chú nêu cách giữ chữ thường. Tuỳ chọn mặc định tắt (D15 (Cài đặt mặc định)).
+- Ví dụ của mỗi tính năng là một câu trọn nghĩa người dùng có thể gõ thật. Ví dụ của "Gõ lẫn từ nước ngoài" có từ sẽ ra sai ở Telex nếu tắt tính năng.
 - Nhóm "Nâng cao" thu gọn và tóm tắt số tuỳ chọn cùng trạng thái của chúng.
   - "Gõ tắt phụ âm" và "Cho phép phụ âm z, f, w, j" loại trừ nhau: bật mục này thì mục kia tắt (D22 (Gõ tắt loại trừ z, f, w, j)).
   - Với Telex, w ở đầu từ luôn thành ư, nên mục thứ hai chỉ có tác dụng với z, f, j (D23 (w → qu chỉ ở VNI)).

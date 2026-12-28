@@ -23,6 +23,17 @@ struct TypingPreviewTests {
         #expect(TypingPreview.type("j", options: EngineOptions(), after: "dep") == "dẹp")
     }
 
+    @Test("sentences start with a capital only when asked (D46)")
+    func sentences() {
+        let keys = "chaof banj, vui quas! windows, v.v. nhes"
+        #expect(
+            TypingPreview.type(keys, options: EngineOptions(), capitalizesSentences: true)
+                == "Chào bạn, vui quá! Windows, v.v. nhé")
+        #expect(
+            TypingPreview.type(keys, options: EngineOptions())
+                == "chào bạn, vui quá! windows, v.v. nhé")
+    }
+
     @Test("TypingExample keeps keys, shown text and result")
     func example() {
         let e = TypingExample(keys: "j", after: "hoc", options: EngineOptions())

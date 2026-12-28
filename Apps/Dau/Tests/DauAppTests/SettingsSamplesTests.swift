@@ -44,7 +44,10 @@ struct SettingsSamplesTests {
         "restore: foreign words come back, Vietnamese stays (D4)",
         arguments: DauSettings.TypingMethod.allCases)
     func restore(_ method: DauSettings.TypingMethod) {
-        #expect(SettingsSamples.restore(method).map(\.result) == ["windows", "Sunrise", "việt"])
+        #expect(
+            SettingsSamples.restore(method).map(\.result) == [
+                "Chúc bạn weekend vui vẻ", "Gặp nhau ở Sunrise nhé",
+            ])
     }
 
     @Test(
@@ -66,5 +69,12 @@ struct SettingsSamplesTests {
     func addMarks(_ method: DauSettings.TypingMethod) {
         let example = SettingsSamples.addMarks(method)
         #expect(example.displayed == "hoc" && example.result == "học")
+    }
+
+    @Test("sentences get their capitals (D46)", arguments: DauSettings.TypingMethod.allCases)
+    func capitalizeSentences(_ method: DauSettings.TypingMethod) {
+        let example = SettingsSamples.capitalizeSentences(method)
+        #expect(example.keys.lowercased() == example.keys)
+        #expect(example.result == "Cảm ơn bạn. Hẹn gặp lại.")
     }
 }

@@ -94,7 +94,7 @@ Mỗi mục có ba dòng: lỗi đã gặp, cách kiểm và điều kiện đ�
 ### 10. Thiếu thanh cuộn (nằm ngoài cửa sổ)
 
 - **Lỗi:** mục bị tràn mà không có thanh cuộn hoặc thanh cuộn nằm ngoài cửa sổ.
-- **Cách kiểm:** xem (d) "scroll bar of the page that overflows" và "scroll bar lane" trong `always*.txt`, cùng (b) "scroll bar ends at the window edge" trong `check.txt`. Ca đo là trang Gõ phím, với cửa sổ thu về chiều cao nhỏ nhất, vì ở cỡ mặc định không trang nào tràn.
+- **Cách kiểm:** xem (d) "scroll bar of the page that overflows" và "scroll bar lane" trong `always*.txt`, cùng (b) "scroll bar ends at the window edge" trong `check.txt`. Ca đo là trang Gõ phím, với cửa sổ thu về chiều cao nhỏ nhất, vì trang này vừa cửa sổ cỡ mặc định.
 - **Đạt khi:** mục bị tràn có thanh cuộn và thanh nằm trong lề phải của Form, trong cửa sổ, dưới thanh công cụ.
 
 ### 11. Dải hở ở mép phải

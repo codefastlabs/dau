@@ -4,10 +4,11 @@ import DauEngine
 /// text an app would show, so every example in Settings comes from the engine (N5).
 public enum TypingPreview {
     /// Types `keys` after `displayed`, seeding the engine from it as the input method does
-    /// (D20), then ends the word (D4).
-    public static func type(_ keys: String, options: EngineOptions, after displayed: String = "")
-        -> String
-    {
+    /// (D20), then ends the word (D4). `capitalizesSentences`: with D46 on, in an empty field.
+    public static func type(
+        _ keys: String, options: EngineOptions, after displayed: String = "",
+        capitalizesSentences: Bool = false
+    ) -> String {
         var engine = VietEngine(options: options)
         var text = Array(displayed.unicodeScalars)
         if !displayed.isEmpty {
@@ -22,13 +23,20 @@ public enum TypingPreview {
                 text.append(contentsOf: insert)
             }
         }
-        for key in keys.unicodeScalars {
+        func shown() -> String {
+            var view = String.UnicodeScalarView()
+            view.append(contentsOf: text)
+            return String(view)
+        }
+        for typed in keys.unicodeScalars {
+            var key = typed
+            if capitalizesSentences, !engine.isComposing {
+                key = TextBeforeWord(shown(), isWhole: true).capital(for: typed) ?? typed
+            }
             apply(engine.handle(key), key: key)
         }
         apply(engine.endWord(), key: nil)
-        var view = String.UnicodeScalarView()
-        view.append(contentsOf: text)
-        return String(view)
+        return shown()
     }
 }
 
@@ -41,9 +49,13 @@ public struct TypingExample: Sendable, Hashable, Identifiable {
 
     public var id: String { displayed + "\u{1}" + keys }
 
-    public init(keys: String, after displayed: String = "", options: EngineOptions) {
+    public init(
+        keys: String, after displayed: String = "", options: EngineOptions,
+        capitalizesSentences: Bool = false
+    ) {
         self.displayed = displayed
         self.keys = keys
-        self.result = TypingPreview.type(keys, options: options, after: displayed)
+        self.result = TypingPreview.type(
+            keys, options: options, after: displayed, capitalizesSentences: capitalizesSentences)
     }
 }

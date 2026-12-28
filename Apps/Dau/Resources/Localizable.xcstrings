@@ -466,6 +466,23 @@
         }
       }
     },
+    "At the start of a line and after a period, question mark, or exclamation mark. Not available in code editors or in apps with an “Underline” rule." : {
+      "comment" : "Subtitle of the sentence capitals toggle. “Underline” = the app rule option of that name.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "At the start of a line and after a period, question mark, or exclamation mark. Not available in code editors or in apps with an “Underline” rule."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ở đầu dòng và sau dấu chấm, chấm hỏi, chấm than. Không áp dụng ở ứng dụng soạn mã và ứng dụng có quy tắc “Có gạch chân”."
+          }
+        }
+      }
+    },
     "Automatically check for updates" : {
       "comment" : "Updates & Support switch row (official build).",
       "localizations" : {
@@ -581,6 +598,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ứng dụng không chọn được Dấu?"
+          }
+        }
+      }
+    },
+    "Capitalization" : {
+      "comment" : "Smart Typing page section header.",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capitalization"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Viết hoa"
+          }
+        }
+      }
+    },
+    "Capitalize the start of sentences" : {
+      "comment" : "Smart Typing toggle (D46).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capitalize the start of sentences"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tự viết hoa đầu câu"
           }
         }
       }
@@ -4572,6 +4623,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "hoặc"
+          }
+        }
+      }
+    },
+    "To keep a lowercase letter, delete the capital as soon as it appears, then type it again." : {
+      "comment" : "Smart Typing note under the sentence capitals example (D46).",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "To keep a lowercase letter, delete the capital as soon as it appears, then type it again."
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muốn giữ chữ thường, xoá chữ hoa ngay khi nó vừa hiện rồi gõ lại."
           }
         }
       }
