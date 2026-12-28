@@ -592,7 +592,8 @@ type_box() { # row
                if is_right $start "$got" "$expect"; then result=ok
                elif [[ $kept != - && $got == "$kept" ]]; then result=ok why="ô giữ lại chữ ở ⌫ đầu, chữ sau đó đúng theo phím"
                elif [[ -z $got ]]; then result=none why="không đọc lại được chữ"
-               elif [[ $f[4] == system ]] && why="$("$SYSTEM_CORRECTION" "$expect" "$got")"; then result=ok why="macOS tự sửa: ${why//$'\n'/; }"
+               # macOS corrects words in a page of WebKit too, and in none of Chromium.
+               elif [[ $f[4] == system || $APP == safari ]] && why="$("$SYSTEM_CORRECTION" "$expect" "$got")"; then result=ok why="macOS tự sửa: ${why//$'\n'/; }"
                else result=wrong why=""; fi
              fi ;;
           3) result=none STOP=1 why="ứng dụng khác lên trước giữa lúc gõ" ;;

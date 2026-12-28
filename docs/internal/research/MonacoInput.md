@@ -154,7 +154,7 @@ Khi neo lại từ một lần đọc, nếu câu trả lời a ≤ 16 và chữ
 
 ### 6.4 Nhận ra ô chỉ giữ từ trước con trỏ và khi nào đổi lại
 
-Dấu chỉ xét điều này ở ô có thể trả lời chậm (`FieldAnswers.late`; D11, ý "App trả lời chậm"). Monaco cũng chạy trong Safari (vscode.dev, github.dev). Trang của WebKit không thuộc loại đó, nên ở đó Dấu thay ở câu trả lời khi từ đang gõ còn đủ ngay trước nó, dù vị trí đếm từ đâu. Chưa gõ thật vào Monaco ở chế độ tắt trong Safari.
+Dấu chỉ xét điều này ở ô có thể trả lời chậm (`FieldAnswers.late`; D11, ý "App trả lời chậm"). Monaco cũng chạy trong Safari (vscode.dev, github.dev). Trang của WebKit không thuộc loại đó, nên ở đó Dấu thay ở câu trả lời khi từ đang gõ còn đủ ngay trước nó, dù vị trí đếm từ đâu. Số đo nằm ở mục 6.11.
 
 Mỗi client bắt đầu ở hệ toạ độ văn bản, như mọi app khác. Hệ toạ độ gắn với client. Reset tự nó không đổi hệ toạ độ, vì chế độ của Monaco chốt theo cửa sổ (mục 2). Lần đọc sau đó thì có thể đổi, vì người dùng có thể đã sang ô khác (cuối mục này). Mở lại cửa sổ là một client mới.
 
@@ -263,6 +263,7 @@ Phép đo trên app thật là bằng chứng. Bản Debug ghi các trường lo
 - Ở chế độ tắt, câu `edit` đúng 10/10 ở 5 ms trên Grok Build 3.32.10 (01/12/2026) và 3/3 ở 10 ms trên Grok Build 3.31.15 (23/11/2026). Các lượt này gửi qua System Events, nên nhịp thật ở "5 ms" khoảng 23 ms.
 - Khi phím gửi bằng CGEvent (02/12/2026, Grok Build 3.32.24, cài đặt `auto`), Dấu nhận ra loại ô ngay từ đầu ở 10–30 ms. Câu `edit` đúng ở 30 và 20 ms và sai 1 từ ở 10 ms. Ở 5 ms, Dấu không nhận ra loại ô (mục 6.7).
 - Ở chế độ bật, khi dùng EditContext và ở cài đặt `auto` của máy đo ngày 23/11/2026, log không đổi hệ. Chrome, Edge, Firefox, Safari, VS Code, Notes, Terminal và TipTap cũng không đổi hệ lần nào.
+- Trong Safari 27.3, câu `thuowng thuowng mej nhieefu laawms ` gõ vào một trang thử Monaco 0.52.2 ở chế độ tắt ra đúng (29/12/2026, máy M3 Max, macOS 27.3, 80 ± 30 ms, một lượt, bản Release `fe408af9`). Bản Release `4a9ddc20`, chưa có luật về loại ô, ra "thương thuoơng mẹ nhiều lắm" ở cùng câu.
 - Khi đổi chế độ giữa câu ở 100 ms (Grok Build 3.31.15, 23/11/2026, hai lượt mỗi chiều), chữ sai nhiều nhất là một từ thiếu dấu ở lúc đổi, như mục 6.4 đã nêu.
 
 ### 6.12 Các hướng không chọn

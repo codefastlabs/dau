@@ -1,0 +1,45 @@
+# What people type in an app that corrects spelling, for boxes.sh --sentences: a letter typed twice at
+# the end of a word, which macOS takes out at the space, then a word whose first two keys make one
+# letter (Compatibility.md 6.1). The slips are in words with no mark, as Dấu gives back the keys of a
+# word that is no Vietnamese one (D4). Each sentence has a slip of its own, because macOS stops
+# correcting a word the person has put back. boxes.sh accepts what macOS makes of a word
+# (SystemCorrection.swift) and says so; when it says nothing, macOS left the slip and the sentence
+# tried nothing. The back- ones go back over the corrected word with ⌫. The fast- ones are for --pace 25,
+# where macOS may change the word only once the next one has begun. stop and fast-stop need "Add period
+# with double-space" of macOS on. FieldAnswersTests types every sentence offline.
+#
+# id      kebab-case, once in the file
+# keys    keys of KeySender.swift
+# expect  the text as typed, with the slip
+# kept    always - (spotlight-sentences.tsv tells what it is for)
+# why     what the sentence tries, for the report
+id	keys	expect	kept	why
+trang	bieenr Nha Trangg ddepj	biển Nha Trangg đẹp	-	chữ thừa trước đ
+em	chucs emm ddi hocj vui	chúc emm đi học vui	-	chữ thừa trước đ
+vui	con ddi chowi vuii ddeens toois	con đi chơi vuii đến tối	-	chữ thừa trước đ
+nhanh	chayj nhanhh ddi con	chạy nhanhh đi con	-	chữ thừa trước đ
+xinh	chieecs vays xinhh ddepj	chiếc váy xinhh đẹp	-	chữ thừa trước đ
+mang	nhows mangg ddoof awn	nhớ mangg đồ ăn	-	chữ thừa trước đ
+khi	goij mej khii ddeens nowi	gọi mẹ khii đến nơi	-	chữ thừa trước đ
+xem	car nhaf xemm ddas bongs	cả nhà xemm đá bóng	-	chữ thừa trước đ
+trong	vui trongg ddeem hooij	vui trongg đêm hội	-	chữ thừa trước đ
+linh	lichj hocj linhh ddoongj	lịch học linhh động	-	chữ thừa trước đ
+anh	hai anhh ddang hocj baif	hai anhh đang học bài	-	chữ thừa trước đ
+mai	sangs maii aams hown	sáng maii ấm hơn	-	chữ thừa trước â
+sau	hef sauu oong veef	hè sauu ông về	-	chữ thừa trước ô
+ngoan	bes ngoann owr nhaf	bé ngoann ở nhà	-	chữ thừa trước ơ
+chim	tieengs chimm eem tai	tiếng chimm êm tai	-	chữ thừa trước ê
+lan	hoa lann awn nawngs	hoa lann ăn nắng	-	chữ thừa trước ă
+minh	hoom nay minhh ddi bowi	hôm nay minhh đi bơi	-	macOS vừa bỏ chữ vừa thêm dấu
+sinh	bans banhs sinhh nhaatj	bán bánh sinhh nhật	-	từ sau có phím ghép ở giữa
+phim	xem phimm online mieenx phis	xem phimm online miễn phí	-	từ sau là tiếng Anh
+back-word	tawngj emm {wait:300}⌫⌫⌫oong baf	tặng ông bà	-	xoá hết từ macOS vừa sửa, gõ từ khác vào chỗ đó
+back-space	hocj nhanhh {wait:300}⌫⌫⌫⌫⌫⌫⌫ ddeeuf	học đều	-	xoá cả dấu cách trước từ rồi gõ tiếp
+back-letters	nhows mangg {wait:300}⌫⌫⌫⌫ua ddoof awn	nhớ mua đồ ăn	-	xoá về giữa từ macOS vừa sửa rồi gõ tiếp
+back-comma	mawcj vays xinhh {wait:300}⌫, ddi chowi	mặc váy xinhh, đi chơi	-	xoá dấu cách, thêm dấu phẩy
+stop	vuowfn nhieefu hoa lann  ddepj lawms	vườn nhiều hoa lann. đẹp lắm	-	hai dấu cách ngay sau từ macOS vừa sửa thành dấu chấm (D47)
+fast-english	tuaanf sau khii server chayj laij	tuần sau khii server chạy lại	-	phím dồn, từ sau là tiếng Anh
+fast-marks	con ddi mangg dduwowngf veef	con đi mangg đường về	-	phím dồn, từ sau có nhiều dấu
+fast-dd	chieecs vays xinhh ddepj quas	chiếc váy xinhh đẹp quá	-	phím dồn, chữ thừa trước đ
+fast-oo	nhaf emm oong baf ddeens chowi	nhà emm ông bà đến chơi	-	phím dồn, chữ thừa trước ô
+fast-stop	nghe tieengs chimm  ddepj quas	nghe tiếng chimm. đẹp quá	-	phím dồn, hai dấu cách ngay sau từ macOS sửa

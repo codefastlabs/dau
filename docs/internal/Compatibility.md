@@ -2,7 +2,7 @@
 
 Trang này ghi Dấu gõ đúng hay sai trong từng ứng dụng đã gõ thử, ở điều kiện nào, các giới hạn còn lại và cách thử. Người dùng Dấu đọc mục "Hiện trạng" để biết ứng dụng mình dùng đã gõ thử chưa và kết quả ra sao. Người phát triển Dấu đọc các mục sau khi sửa lỗi gõ ở một ứng dụng, đo lại nó hay đổi nhãn "Đề xuất". Mỗi số đo ghi máy, ngày và phiên bản ứng dụng ngay cạnh nó. Ô nào chưa thử thì ghi "chưa đo". Trang này không phải lời hứa (N5 (Chỉ hứa điều đã kiểm chứng)); trang web chỉ dùng kết quả theo [`Website.md`](Website.md).
 
-## Hiện trạng (27/12/2026)
+## Hiện trạng (29/12/2026)
 
 Dấu đưa chữ vào ứng dụng theo hai cách. Cách mặc định là thay tại chỗ: Dấu thay chữ ngay trong ô gõ và không gạch chân. Cách thứ hai là gạch chân, dành cho ứng dụng mà thay tại chỗ còn sai. Người dùng bật gạch chân cho từng ứng dụng (D5 (Quy tắc theo ứng dụng)). Nhãn "Đề xuất" đánh dấu ứng dụng mà Dấu khuyên bật gạch chân, theo tiêu chí của D13 (Gạch chân là đường lui cuối cùng).
 
@@ -10,10 +10,10 @@ Bảng dưới đây tóm tắt kết quả của từng ứng dụng. "Đúng" 
 
 | Ứng dụng | Thay tại chỗ | Gạch chân | "Đề xuất" | Lần đo gần nhất | Lỗi và giới hạn còn lại |
 |---|---|---|---|---|---|
-| Safari | đúng | đúng | không | 26/12/2026, máy M3 Max, Safari 27.3 | Safari vừa mở có lúc đảo hai phím đầu, cả với Telex của Apple; ⌘Z khi trang bận có lúc xoá cả từ (mục 5.1) |
-| Chrome | đúng ở nhịp người gõ, trừ hai ca khi trang bận: gõ nhầm rồi ⌫ trong từ tiếng Anh và ⌘A rồi gõ đè | đúng | không | 26/12/2026, máy M3 Max, Chrome 159.0.8154.113 | Khi trang bận 300:1000, từ tiếng Anh gõ nhầm rồi ⌫ có lượt giữ chữ Telex dở, là mức 2 của D13 (mục 5.2, [`Progress.md`](Progress.md)); ⌘A rồi gõ đè khi trang treo từ 600:1000 và lượt thay nhầm chữ ở 1 ms là mức 3 (mục 5.2, 6.11) |
+| Safari | đúng | đúng | không | 29/12/2026, máy M3 Max, Safari 27.3 | Safari vừa mở có lúc đảo hai phím đầu, cả với Telex của Apple; khi trang bận 300:1000, từ gõ ngay sau Return có lượt ra nguyên phím, là mức 2 của D13, và ⌘Z có lúc xoá cả từ (mục 5.1) |
+| Chrome | đúng ở nhịp người gõ, trừ ca ⌘A rồi gõ đè khi trang treo | đúng | không | 29/12/2026, máy M3 Max, Chrome 159.0.8154.113 | ⌘A rồi gõ đè khi trang treo từ 600:1000 và lượt thay nhầm chữ ở 1 ms là mức 3 của D13 (mục 5.2, 6.11) |
 | Edge | đúng | đúng | không | 12/12/2026, máy M3 Max, Edge 158.0.4370.61 | không có (mục 5.2) |
-| Firefox | đúng | đúng | không | 12/12/2026, máy M3 Max, Firefox 162.0 | không có (mục 5.2) |
+| Firefox | đúng ở nhịp người gõ, trừ hai ca khi trang bận | đúng | không | 29/12/2026, máy M3 Max, Firefox 162.0.2 | Khi trang bận, từ đầu tiên sau khi chuyển về Firefox và dấu thêm sau ⌫ có lượt vào sai chỗ, là mức 2 của D13 (mục 5.2, [`Progress.md`](Progress.md)) |
 | Brave | đúng | chưa đo | không | 15/12/2026, máy M3 Max, Brave 159.1.101.63 | không có (mục 5.2) |
 | Vivaldi | đúng | chưa đo | không | 15/12/2026, máy M3 Max, Vivaldi 8.3.4191.57 | Ở Lệnh nhanh, từ đầu tiên ngay sau khi mở có lượt sai, cả với Telex của Apple (mục 5.17) |
 | Zen | đúng | chưa đo | không | 15/12/2026, máy M3 Max, Zen 1.26b | không có (mục 5.2) |
@@ -33,10 +33,10 @@ Bảng dưới đây tóm tắt kết quả của từng ứng dụng. "Đúng" 
 | CapCut | sai | đúng | **có** | 27/12/2026, máy M3 Max, CapCut 10.0.0 | Ô chữ bỏ qua vùng thay (mục 6.8) |
 | LibreOffice | sai | đúng | **có** | 26/12/2026, máy M3 Max, LibreOffice 26.8.4 | Ô chữ bỏ qua vùng thay (mục 6.8) |
 | Notes | đúng | chưa đo | không | 26/12/2026, máy M3 Max, Notes 4.13 | ⌘⇧Z của Notes không trả lại từ (mục 5.8); tự sửa chính tả của macOS (mục 6.1) |
-| TextEdit | đúng | chưa đo | không | 26/12/2026, máy M3 Max, TextEdit 1.21 | Tự sửa chính tả của macOS (mục 6.1) |
+| TextEdit | đúng | chưa đo | không | 29/12/2026, máy M3 Max, TextEdit 1.21 | Tự sửa chính tả của macOS (mục 6.1) |
 | Mail | đúng | chưa đo | không | 12/12/2026, máy M3 Max, Mail 16.0 | Tự sửa chính tả của macOS (mục 6.1) |
 | Finder | đúng | chưa đo | không | 27/12/2026, máy M3 Max, Finder 27.3 | không có (mục 5.17) |
-| Tin nhắn (Messages) | đúng | chưa đo | không | 27/12/2026, máy M3 Max, Messages 26.0 | không có (mục 5.17) |
+| Tin nhắn (Messages) | đúng | chưa đo | không | 29/12/2026, máy M3 Max, Messages 26.0 | Tự sửa chính tả của macOS (mục 6.1) |
 | Lời nhắc (Reminders) | đúng | chưa đo | không | 27/12/2026, máy M3 Max, Reminders 7.0 | không có (mục 5.17) |
 | Lịch (Calendar) | đúng | chưa đo | không | 27/12/2026, máy M3 Max, Calendar 27.0 | không có (mục 5.17) |
 | Pages | đúng | chưa đo | không | 27/12/2026, máy M3 Max, Pages 16.0 | không có (mục 5.17) |
@@ -85,8 +85,8 @@ Cột công nghệ đọc từ bundle (`Contents/Frameworks`, `otool -L`), khôn
 | Nhóm | Ứng dụng | Bundle ID | Công nghệ giao diện | Kết quả |
 |---|---|---|---|---|
 | Trình duyệt | Safari | `com.apple.Safari` | WebKit | đã đo, mục 5.1 (lúc đo gần nhất: 27.3 ngày 26/12/2026) |
-| Trình duyệt | Chrome | `com.google.Chrome` | Chromium | đã đo, mục 5.2 (lúc đo gần nhất: 159.0.8154.113 ngày 26/12/2026) |
-| Trình duyệt | Firefox | `org.mozilla.firefox` (Nightly: `org.mozilla.nightly`) | Gecko | đã đo, mục 5.2 (lúc đo gần nhất: 162.0 ngày 12/12/2026) |
+| Trình duyệt | Chrome | `com.google.Chrome` | Chromium | đã đo, mục 5.2 (lúc đo gần nhất: 159.0.8154.113 ngày 29/12/2026) |
+| Trình duyệt | Firefox | `org.mozilla.firefox` (Nightly: `org.mozilla.nightly`) | Gecko | đã đo, mục 5.2 (lúc đo gần nhất: 162.0.2 ngày 29/12/2026) |
 | Trình duyệt | Edge | `com.microsoft.edgemac` | Chromium (`Microsoft Edge Framework`) | đã đo, mục 5.2 (lúc đo gần nhất: 158.0.4370.61 ngày 12/12/2026) |
 | Trình duyệt | Arc | `company.thebrowser.Browser` | chưa đọc | chưa đo |
 | Trình duyệt | Brave | `com.brave.Browser` | Chromium (`Brave Browser Framework`) | đã đo, mục 5.2 (lúc đo: 159.1.101.63 ngày 15/12/2026) |
@@ -218,6 +218,13 @@ Số của bản đang cho tải nằm ở `site/src/data/measurements.json`.
 
 **Chữ viết tắt và giá tiền có đ, ngày 26/12/2026.** Ca `abbreviations` của `regression.sh` (D31, D26) gõ một câu có "50.000đ", "VPĐKĐĐ", "ATLĐ", "GDĐT", "HDD" và "SĐT". Ca này đúng 5/5 ô ở TextEdit 1.21, Safari 27.3, Chrome 159.0.8154.113, VS Code 1.151.1 và Zed 1.33.0, và đúng 3/3 lượt ở Chrome khi trang bận (`--busy 300:1000`). Điều kiện là 80 ± 30 ms, bản Release `61a5113`, macOS 27.3, máy M3 Max. Ở TextEdit, macOS tự sửa "thêm" thành "thèm" (mục 6.1).
 
+**Từ vừa gõ đổi mà không qua phím nào, ngày 29/12/2026.** Script gõ "chào em " và một từ, để từ đó bị hoàn tác hay bị chọn, rồi gõ `s `. Chữ cần ra là "chào em s ". Phép đo chạy ở TextEdit 1.21 trên máy M3 Max, macOS 27.3, Telex, 80 ± 30 ms, nghỉ 3,5 giây trước phím `s`, hai lượt mỗi ô.
+
+| Từ vừa gõ đổi thế nào | Release `4a9ddc20`, chưa có luật về loại ô (D11, ý "App trả lời chậm") | Release `fe408af9` |
+|---|---|---|
+| Edit > Undo Typing bấm bằng chuột xoá cả từ `khong` | 2/2 | 2/2 |
+| Một chương trình khác chọn cả từ `hoc` qua Accessibility | 0/2, ra "chào eóc " | 2/2 |
+
 **Phím tắt ⌘ rồi gõ tiếp, ngày 20/12/2026.** Các ca `select-all` (`Hoom nay trowif ddepj{cmd+a}Chucs muwngf `), `select-all-mid-word` (`Banj thaatj gioi{cmd+a}Chucs muwngf `), `undo-redo`, `undo-type` và `undo-type-run` của `regression.sh` chạy trên máy M3 Max, chế độ Telex. Dấu có cách giữ chữ tới bản sao ⌘ (D11 ý "Bản sao phím bổ trợ").
 
 - Ở TextEdit, Notes, Safari và VS Code (tệp), năm ca đúng ở 80 ± 30, 30 và 10 ms (bản Release `7429492`, macOS 27.2.1, một lượt mỗi nhịp), trừ `undo-redo` ở Notes, là cách Notes làm lại chữ (mục 5.8). TextEdit đúng lại 6/6 ô `select-all` và `undo-redo` ở 80 ± 30 và 10 ms với bản Debug `21ea67e` (macOS 27.3).
@@ -269,8 +276,10 @@ Khi trang bận, ⌫ rồi phím dấu gõ đúng ở Safari. Theo D32 (Backspac
 
 #### Bộ hồi quy khi trang bận
 
-- Ngày 13/12/2026, bộ hồi quy chạy khi trang bận trên máy M3 Max, macOS 27.2.1, Safari 27.2 (`regression.sh --all --busy 300:1000`, 80 ± 30 ms). Với một lượt mỗi ô, bản Release `5c52b8b` đúng 11/11 ca. Với ba lượt mỗi ô cùng ngày, hai ca có lượt sai, ghi ở hai ý dưới.
+- Ngày 29/12/2026, bộ hồi quy chạy khi trang bận trên máy M3 Max, macOS 27.3, Safari 27.3 (`regression.sh --apps safari --busy 300:1000`, 80 ± 30 ms, một lượt mỗi ca). Bản Release `fe408af9` đúng 17/17 ca. Các ca có lượt sai ở lần đo khác ghi ở các ý dưới.
 - Ca `arrow-edit` (`Tooi yeeu Ha Nooij←←←←f`) đúng 5/5 lượt khi trang bận và 1/1 khi trang rảnh. Đo ngày 20/12/2026 trên máy M3 Max, macOS 27.3, Telex, bản Debug của `c0cf1df`, Safari 27.3 (`regression.sh --cases arrow-edit --apps safari --busy 300:1000 --runs 5`). Hàng phím của WebKit gửi trang mỗi lần một phím, nên câu trả lời đầu sau loạt ← có thể chỉ có vài phím đầu của loạt. Dấu chờ tới khi câu trả lời là vị trí cuối loạt (N3, ý "Ngoại lệ sau phím di chuyển chưa áp"); ở mỗi lượt, phím `f` chờ một lần, từ 2,4 đến 6,5 ms. Đối chứng là bản Debug của `ac5f876`, chỉ chờ sau đúng một phím di chuyển: cùng ô sai 2/3 lượt ("Tôi yêu Haf Nội", "Tôi yêu Ha Nồi"), với câu trả lời đầu của `f` là 13 hay 12 thay vì 10.
+- Ca `restore-return-slip` (`Quans Sunrisr⌫e↩Raats ngon `) có lượt ra "Quán Sunrise⏎Raats ngon". Đo ngày 27/12/2026 trên máy M3 Max, macOS 27.3, Safari 27.3 (`regression.sh --cases undo-redo,restore-return-slip --apps safari --busy 300:1000 --runs 3`): bản Release `4a9ddc20` sai 3/3 lượt, bản Debug của `01ea707c` sai 1/3. Ở lượt sai, phím "R" tới cùng mili giây với Return, khi trang vừa hết bận. Return còn chờ trong hàng phím của WebKit, nên lần đọc của D20 ở phím "R" thấy "Sunrise" đứng ngay trước con trỏ (vị trí 12, ở lượt đúng là 13). Dấu nối "R" vào từ đó và để nguyên các phím sau.
+- Ca `undo-redo` (`Hoom nay trowif ddepj{cmd+z}{cmd+shift+z} quas `) đúng 3/3 lượt với mỗi bản ở cùng lần đo. Một lượt khác cùng ngày, với bản Release `01ea707c`, ra "Hôm nay trời đ quá"; bản Release không ghi từng phím nên chưa rõ cơ chế.
 - Ca `undo-type` (`Hoom nay ddepj{cmd+z} quas `) có lượt ra "Hôm nay  quá ", vì ⌘Z của Safari khi trang bận xoá cả "đẹp" thay vì chỉ phần vừa thay. Ở mọi lượt, Dấu thay đúng vị trí Safari trả. Neo sau phím tắt không đổi tần suất: trong 15 cặp lượt xen kẽ, bản Debug `cb9ad63` ra như vậy 3 lần, còn bản Debug có neo ra 4 lần.
 
 ### 5.2 Chrome, Edge, Firefox, Brave, Vivaldi, Zen
@@ -313,6 +322,18 @@ Cơ chế Chrome trả lời chậm, phép chứng minh app chậm và các bả
   - Với cách giữ chữ, phần đầu từ sau ⌘A không còn mất: chữ gõ trong lúc trang chưa trả ⌘A được giữ rồi chèn sau lệnh. Từ còn sai vì sau phím tắt Dấu chỉ cho câu trả lời chậm tối đa hai thao tác so với vị trí neo (D11 ý "Sau phím tắt"), còn trang bận 900:1000 chậm tới bốn thao tác (`reject=limit` ở phím dấu bị bỏ). Lượt sai của `select-all-mid-word` và của `select-all` ở 600:1000 không có lần giữ nào, nên giới hạn đó không do cách giữ chữ.
   - Ở bản `3b5d408`, chữ mất là phần đầu từ ("C", "Ch", "Chu"): Chrome áp ⌘A sau khi đã chèn vài chữ gõ sau nó, rồi phím kế tiếp gõ đè vùng chọn ([`ChromeShortcutOrder.md`](research/ChromeShortcutOrder.md) mục 2).
   - Telex của Apple ra "Hôm nay trời đẹpChúc mừng": chữ cũ còn nguyên vì ⌘A không có tác dụng khi ô có chữ đánh dấu.
+- Ngày 29/12/2026, trên máy M3 Max, macOS 27.3, với bản Release `fe408af9`, Chrome 159.0.8154.113 và Firefox 162.0.2 khi trang bận cho kết quả sau. Cách Dấu nhận ra câu trả lời chậm ở ba kiểu gõ cuối nằm ở [`LateAnswerFixes.md`](research/LateAnswerFixes.md) mục 1.2 và 4.
+
+  | Kiểu gõ | Trang bận | Chrome | Firefox |
+  |---|---|---|---|
+  | Bộ hồi quy (`regression.sh`), 80 ± 30 ms, một lượt mỗi ca | 300:1000 | 17/17 ca | 12/13 ca, sai ca `app-switch` |
+  | Ca `app-switch` gõ lại, 80 ± 30 ms | 300:1000 | chưa gõ lại | 6/6 lượt |
+  | 30 từ tiếng Anh mỗi lượt, 80 ± 30 ms, nghỉ thêm 250 ms sau mỗi từ | 300:1000 | 120/120 từ | 120/120 từ |
+  | Lùi qua dấu cách để thêm hay đổi dấu ("hoc ⌫j"), bảy chỗ mỗi lượt, 80 ± 30 ms | 300:1000 | 4/4 lượt | 4/4 lượt |
+  | Cùng câu, 120 ± 30 ms, nghỉ 320 ms trước mỗi ⌫ | 1000:2200 | 2/2 lượt | 3/7 lượt |
+
+  - Ca `app-switch` (`Hoom nay{appswitch} trowif ddepj{appswitch} quas `) ở lượt sai ra "Hôm nay trời đẹp qá a". Sau khi Firefox được kích hoạt lại, Dấu chưa theo dõi con trỏ nên tin câu trả lời đầu tiên. Trên ô giả, phát lại câu trả lời thiếu một chữ ở "q" và ở "s" thì ra đúng chữ sai đó, với cả mã của `388ccc80`, chưa có luật về loại ô. Bản Release `388ccc80` đúng 6/6 lượt cùng đêm.
+  - Khi trang dừng một giây, mọi lượt sai đều ở "boonf ⌫s muaf": "bốn mùa" ra "bố mùa n" hay "bó mùa n". Bản Release `388ccc80` đúng 1/5 lượt ở cùng câu, và còn sai ở "maif ⌫s aams" ("má ấm bốn mùa i").
 - Bộ hồi quy khi trang bận chạy ngày 13/12/2026 trên máy M3 Max, macOS 27.2.1, Chrome 158.0.8127.109 và Safari 27.2, với bản Release của `5c52b8b` (`regression.sh --all --busy 300:1000`). Kết quả của Safari nằm ở mục 5.1. Ca ⌘A rồi gõ đè ở Chrome đo lại ngày 20/12/2026 (ý trên).
   - Ca `undo-redo` (⌘Z, ⌘⇧Z, rồi gõ " quas") đúng 11/11 lượt với bản Debug có neo của D11 ý "Sau phím tắt": Dấu neo vị trí theo dõi tại câu trả lời ở dấu cách. Ở một lượt, Chrome trả 18 trong khi chữ thật dài 20, và phép chứng minh app chậm vẫn thay đúng chỗ. Nếu không neo, Dấu không theo dõi vị trí con trỏ sau ⌘Z ⌘⇧Z, nên câu trả lời 18 ở phím `s` làm Dấu thay "q" thành "á" ("Hôm nay trời đẹp qáa "; bản Release `5c52b8b` sai 1 trong 7 lượt).
   - Ca `undo-type` (⌘Z rồi gõ tiếp) đúng 11/11 lượt với bản có neo. Bản không neo có lượt ra "Hôm nay đẹpquá ", mất dấu cách (3 trong 12 lượt). Log không đủ để biết neo có liên quan tới chỗ khác nhau này hay không.
@@ -741,8 +762,16 @@ Một ứng dụng mới vì vậy cần gõ ở một ô cho mỗi loại, thê
 - Từ quên dấu có thể bị sửa thành một từ khác ý người gõ ("Bé xây lâu đài cat␣" → "cắt"). Nếu người gõ quay lại thêm dấu lúc đó, Dấu tính trên chữ đang hiện ("cắt" + ⌫s → "căts"). Dấu không đoán từ người gõ định viết.
 - Tự sửa cũng sửa các từ mà D4 trả về chuỗi phím (12/11/2026, `typing/run.sh --keys`, 30 ms, một lượt mỗi câu). Mail sửa "ddep" → "đẹp", "vieet" → "việt", "ddungsg" → "đúng". Notes sửa "vieet" → "việt", "ddungsg" → "đúng", nhưng "ddep" → "đé". Ở hai app này, với ba từ thử và một lượt mỗi câu, tự sửa che phần lớn nhóm lỗi K1 ([`EditingTypedText.md`](research/EditingTypedText.md) mục 3). Số đo này chưa đủ để nói cho các app khác có tự sửa. Ở ứng dụng không có tự sửa (Chrome, trình soạn thảo mã), nhóm lỗi này vẫn còn.
 - Các ca đã thấy đều là chữ còn thiếu dấu lúc bấm dấu cách. Từ đã gõ dấu ngay trong từ không bị sửa ở lần đo nào ("Bé xây lâu đài cats␣" → "cát", gõ tay).
-- Có một ngoại lệ. Ngày 23/11/2026 (máy M3 Max, macOS 27.2.1), Notes sửa "mình đi" thành "mình dì" trong chuỗi `std` ở 30 ms, với cả Dấu (3/3) lẫn Telex của Apple (1/1). Log của Dấu cho thấy "đ" được thay đúng chỗ và không còn phép thay nào ở từ đó. Ngày 22/11, cùng ô vẫn ra "đi". Ngày 13/12/2026 (máy M3 Max, macOS 27.2.1, bộ hồi quy với bản Release của `5c52b8b`), TextEdit cũng sửa "đi" thành "dì", với cả Telex của Apple. Vì sao hệ thống bắt đầu sửa từ này thì chưa rõ.
-- **Từ sau sai khi macOS bỏ một chữ gõ thừa ở từ trước.** Ngày 27/12/2026 (máy M3 Max, macOS 27.3, TextEdit 1.21, bản Release `5a94fcf6`), `bieenr Nha Trangg ddepj←←←←⌫` ra "biển Nha Trangdđẹp" ở 1/1 lượt 20 ms và 1/2 lượt 80 ms: macOS đã bỏ chữ "g" thừa, "ddepj" ra "dđẹp", nên ⌫ xoá mất dấu cách. Ở lượt đúng, macOS không sửa "Trangg". Đây là lỗi của Dấu: trên ô giả, bỏ chữ thừa cuối "Trangg", "Anhh" hay "hoaa" trước phím thứ hai của từ sau thì mọi từ có hai phím đầu ghép thành một chữ đều sai, ở cả 20, 80 và 200 ms ("dđi", "aâm", "oông"), còn "tooi" thì đúng. Phép chứng minh app trả lời chậm vì thiếu vài chữ gần con trỏ (`CursorTracker.withMissingUnits`) nhận nhầm chữ macOS đã bỏ, nên Dấu thay ở chỗ lệch một chữ.
+- Có một ngoại lệ. Ngày 23/11/2026 (máy M3 Max, macOS 27.2.1), Notes sửa "mình đi" thành "mình dì" trong chuỗi `std` ở 30 ms, với cả Dấu (3/3) lẫn Telex của Apple (1/1). Log của Dấu cho thấy "đ" được thay đúng chỗ và không còn phép thay nào ở từ đó. Ngày 22/11, cùng ô vẫn ra "đi". Ngày 13/12/2026 (máy M3 Max, macOS 27.2.1, bộ hồi quy với bản Release của `5c52b8b`), TextEdit cũng sửa "đi" thành "dì", với cả Telex của Apple. Ngày 29/12/2026 (macOS 27.3), TextEdit, Safari và Tin nhắn cũng sửa như vậy ở "chạy nhanh đi con", nhưng để nguyên "đi" ở "chúc em đi học vui"; cả ba còn sửa "ông" thành "ổng" ở "hè sauu ông về". Vì sao hệ thống bắt đầu sửa từ này thì chưa rõ.
+- **Một chữ gõ thừa ở cuối từ trước.** Ở từ không dấu, macOS bỏ chữ thừa ngay sau dấu cách ("Trangg" thành "Trang", "xinhh" thành "xinh"), nên con trỏ lùi một chữ so với chỗ Dấu theo dõi. Dấu đi theo chữ của app (D11 (Kiểm tra ngữ cảnh), ý "App trả lời chậm"), nên từ sau ra đúng, kể cả khi bấm ⌫ quay lại từ macOS vừa sửa rồi gõ tiếp. Phép đo ngày 27 và 29/12/2026 chạy trên máy M3 Max, macOS 27.3, Telex: `scripts/selftest/typing/boxes.sh --sentences` gõ một lượt mỗi câu của [`correction-sentences.tsv`](../../scripts/selftest/typing/correction-sentences.tsv).
+
+  | Bộ gõ | Nhịp | TextEdit 1.21 | Safari 27.3, ô một dòng trong trang | Tin nhắn 26.0, ô soạn tin |
+  |---|---|---|---|---|
+  | Release `4a9ddc20`, chưa có ý đó ở D11 (27/12) | 80 ± 30 ms | 9/19, sai như "chúc em dđi học vui" | chưa gõ | chưa gõ |
+  | Release `fe408af9` (29/12) | 80 ± 30 ms | 24/24 | 24/24 | 24/24 |
+  | Release `fe408af9`, năm câu `fast-` (29/12) | 25 ± 9 ms | 5/5 | 5/5 | 5/5 |
+
+  Có câu chưa thử được gì vì macOS để nguyên chữ thừa: ở 80 ± 30 ms là "Trangg", "vuii", "anhh", "sauu", "ngoann" và "minhh" ở cả ba ứng dụng; ở 25 ± 9 ms là "mangg" ở cả ba và "khii" ở Tin nhắn.
 - Từ tiếng Anh viết sai không bị sửa ở lượt đo ngày 26/12/2026 (máy M3 Max, macOS 27.3, TextEdit 1.21 và Notes 4.13, bản Debug của `590a783e`, 120 ms): "untill", "usefull" và "carefull" còn nguyên ở cả 8 ô, dù `NSSpellChecker` có chữ sửa cho "usefull" và "carefull".
 - **Tự viết hoa đầu câu của macOS bỏ sót phần lớn từ tiếng Việt, với cả Dấu lẫn Telex của Apple.** Đo ngày 28/12/2026 (máy M1 Pro, macOS 27.3.1, bản Release `4a9ddc2`, 80 ± 30 ms, nghỉ thêm 250 ms sau mỗi dấu cách) bằng hai đoạn gõ toàn chữ thường: `hoom nay vui lawms. mej naaus phowr ngon. anh veef sowms! cos banhs mif nuwax? mai ddi chowi nhes.↩tooi thichs lawms.↩nos khen hay↩chij cuwowif tuwowi. ` và `mej vuwaf khoer laij. trowif ddepj quas! bef⌫es cuwowif vui? ddi chowi thooi. windows chayj toots. uwowcs mow bay xa... nghe hay lawms.↩banj tooi towis.↩↩cuoocj hopj xong sowms↩hoom sau laij gawpj. `.
   - Ở TextEdit 1.21 (2 lượt), Notes 4.13 và Mail 16.0 (1 lượt mỗi app), từ đầu câu có phím cuối chỉ thêm chữ (`hoom`, `anh`, `mai`, `tooi`, `ddi`) được viết hoa 24/24. Từ có phím cuối làm đổi chữ (`mej`, `cos`, `nos`, `chij`, `trowif`, `banj`…) được viết hoa 0/40. Hai bộ gõ cho cùng số. Ranh giới câu (`.`, `!`, `?`, xuống dòng) không đổi kết quả. "windows" ở đầu câu lúc được viết hoa, lúc không.
@@ -753,13 +782,15 @@ Một ứng dụng mới vì vậy cần gõ ở một ô cho mỗi loại, thê
   - TextEdit 1.21, Notes 4.13, Mail 16.0 và ô `textarea` trên Safari và Chrome đúng 17/17 từ đầu câu mỗi app. Trình soạn thảo TipTap trong Chrome đúng 8/8 từ của đoạn thứ nhất. "nghe" sau `...` vẫn là chữ thường.
   - Ở Safari và Chrome, `i⌫iphone` và `i⌫ipad` ở đầu câu giữ chữ thường (4/4). "chaop" xoá bằng ⌥⌫ rồi gõ lại `chaof` ra "Chào" (2/2). Ở ba app AppKit, macOS tự sửa hai từ đó thành "iPhone" và "iPad".
   - Ở VS Code (tệp) và Terminal, chữ đầu câu giữ nguyên chữ thường ("tôi đi. iphone đẹp quá.").
+  - Từ macOS vừa sửa không làm sai chữ hoa: `vuowfn nhieefu hoa lann. ddepj lawms. nhows mangg ddoof awn. mej naaus phowr  banj awn nhes.` viết hoa đúng cả năm đầu câu ở TextEdit và ô một dòng trong Safari (1/1 mỗi ô; 29/12/2026, máy M3 Max, macOS 27.3, bản Release `fe408af9`, 80 ± 30 ms).
 - **Bàn phím U.S. của macOS viết hoa đủ mọi đầu câu ở app AppKit.** Đo ngày 28/12/2026 (máy M1 Pro, macOS 27.3.1, 90 ± 20 ms, một lượt mỗi ô) với `we are done. she is here! they left? it works.↩thanks for coming  see you soon. `. TextEdit, Notes và Mail viết hoa đúng 6/6 đầu câu mỗi app. Câu tiếng Anh đó không có phím nào làm đổi chữ đứng trước, khác với các từ tiếng Việt bị bỏ sót ở gạch đầu dòng về tự viết hoa của macOS. Ở ô `textarea` không đặt `spellcheck` trên Safari và Chrome, bàn phím U.S. viết hoa 0/6 đầu câu mỗi trình duyệt.
 - **Hai dấu cách liền nhau thành dấu chấm khi gõ bằng Dấu (D47 (Hai dấu cách thành dấu chấm)).** Đo ngày 28/12/2026 (cùng máy, bản Release `e4fa13e2`, Telex, 90 ± 20 ms, "Add period with double-space" của macOS đang bật) với `mej naaus phowr  banj awn nhes  vui lawms. `, một lượt mỗi ô.
   - TextEdit 1.21, Notes 4.13, Mail 16.0, Safari 27.3.1 và Chrome 159 thành dấu chấm ở cả 9 ô (18/18 chỗ), gồm hai ô bật "Tự viết hoa đầu câu" (TextEdit, Chrome) và hai ô `textarea` không đặt `spellcheck` (Safari, Chrome). Khi tuỳ chọn đó tắt, macOS tự viết hoa "vui" ở ba app AppKit và bỏ sót "mẹ", "bạn".
   - VS Code 1.151 và Terminal 2.15 giữ nguyên hai dấu cách (1/1 mỗi app).
+  - Khi macOS vừa sửa từ ở dấu cách đầu, dấu chấm đứng sau từ đã sửa: `vuowfn nhieefu hoa lann  ddepj lawms` ra "vườn nhiều hoa lan. đẹp lắm" ở TextEdit, ô một dòng trong Safari và ô soạn tin của Tin nhắn (1/1 mỗi ô; 29/12/2026, máy M3 Max, macOS 27.3, bản Release `fe408af9`, 80 ± 30 ms).
   - Ở Chrome khi trang bận (`--busy 300:1000`), hai dấu cách gõ sau ← không thay nhầm chỗ (`anh em x←  banj ` và `anh em x←⌫,  banj `, 2/2 mỗi chuỗi).
 - **Gạch ngang và ngoặc kép:** `--` thành "—" ở TextEdit và Notes với cả Dấu lẫn bàn phím U.S., và ở TextEdit với Telex của Apple. Ngoặc kép giữ dạng thẳng ở mọi ô đó. Đo cùng ngày, một lượt mỗi ô.
-- **Thay thế văn bản của macOS (Text Replacement) chạy khi gõ bằng Dấu.** Đo ngày 28/12/2026 (cùng máy và cùng bản), một lượt mỗi ô. Từ viết tắt không có phím dấu được thay đúng ở TextEdit và Notes với Dấu, và ở TextEdit với Telex của Apple và bàn phím U.S. Khi từ viết tắt có phím dấu, chữ trong ô phải trùng mục đã khai: `omw` gõ bằng Telex ra "ơm" nên không được thay, còn `omww` ra "omw" và thành "On my way!" (Dấu ở TextEdit và Notes, Telex của Apple ở TextEdit). Mục viết tắt có chữ tiếng Việt, như "vđ", thì chưa đo.
+- **Thay thế văn bản của macOS (Text Replacement) chạy khi gõ bằng Dấu.** Đo ngày 28/12/2026 (cùng máy và cùng bản), một lượt mỗi ô. Từ viết tắt không có phím dấu được thay đúng ở TextEdit và Notes với Dấu, và ở TextEdit với Telex của Apple và bàn phím U.S. Khi từ viết tắt có phím dấu, chữ trong ô phải trùng mục đã khai: `omw` gõ bằng Telex ra "ơm" nên không được thay, còn `omww` ra "omw" và thành "On my way!" (Dấu ở TextEdit và Notes, Telex của Apple ở TextEdit). Từ gõ tiếp vẫn có dấu đúng chỗ: `omww ddi chowi ` ra "On my way! Đi chơi" (TextEdit, 29/12/2026, máy M3 Max, bản Release `fe408af9`, 80 ± 30 ms). Mục viết tắt có chữ tiếng Việt, như "vđ", thì chưa đo.
 - Hệ thống hiện chữ định sửa trong một bong bóng dưới từ khi người gõ dừng sau từ đó. Dấu cách chấp nhận chữ trong bong bóng.
 - Giới hạn và cách Dấu xử lý nằm ở D4 (đoạn "Giới hạn đã biết") và D20 (ý "Từ hệ thống vừa sửa"). Người dùng hoàn tác bằng ⌘Z hoặc bấm vào chữ bị sửa.
 - Tự sửa là thuộc tính của từng ô, do ứng dụng quyết định (ví dụ `NSTextView.isAutomaticSpellingCorrectionEnabled`, https://developer.apple.com/documentation/appkit/nstextview/isautomaticspellingcorrectionenabled).

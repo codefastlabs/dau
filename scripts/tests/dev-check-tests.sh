@@ -42,6 +42,9 @@ expect_eq "engine: cả bốn gói, danh mục mutant, gõ thử" "$(steps_of Pa
   "format,comment,test DauEngine,test DauShared,test DauInputMethodCore,test Dau,danh mục mutant,gõ thử so với X"
 expect_eq "bộ gõ: chỉ gói của nó" "$(steps_of $CORE/Sources/Key.swift | sed 's/với [0-9a-f]*/với X/')" \
   "format,comment,test DauInputMethodCore,danh mục mutant,gõ thử so với X"
+put scripts/selftest/typing/correction-sentences.tsv one; git add -A; git commit -qm "test: sentences"
+expect_eq "câu gõ thử: test của bộ gõ đọc chúng" "$(steps_of scripts/selftest/typing/correction-sentences.tsv)" \
+  "test DauInputMethodCore,script-conventions-tests"
 expect_eq "app chủ: test và bản build" "$(steps_of Apps/Dau/Sources/App.swift)" "format,comment,test Dau,xcodegen,Xcode Debug"
 expect_eq "script: test nêu tên nó và test quy ước" "$(steps_of scripts/perf/report.sh)" "comment,zsh -n,perf-report-tests,script-conventions-tests"
 

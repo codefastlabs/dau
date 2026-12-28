@@ -139,6 +139,48 @@ struct FieldAnswersTests {
         }
     }
 
+    /// The sentences `boxes.sh --sentences` types into TextEdit and Safari: here macOS takes the doubled
+    /// letter out at the space, or leaves it, as it does with some words.
+    @Test("the sentences with a slip come out right, whether macOS corrects it or not")
+    func sentencesWithSlips() throws {
+        let file = URL(fileURLWithPath: #filePath)
+            .appending(path: "../../../../../scripts/selftest/typing/correction-sentences.tsv")
+            .standardizedFileURL
+        let lines = try String(contentsOf: file, encoding: .utf8).split(separator: "\n")
+        var played = 0
+        for line in lines where !line.hasPrefix("#") && !line.hasPrefix("id\t") {
+            let columns = line.split(separator: "\t").map(String.init)
+            let keys = columns[1].replacing(/\{wait:\d+\}/, with: "")
+            for corrects in [true, false] {
+                // What ⌫ goes back over is the corrected word.
+                guard corrects || !keys.contains("⌫") else { continue }
+                let expected =
+                    corrects ? columns[2].replacing(/(\p{L})\1\b/) { $0.output.1 } : columns[2]
+                played += 1
+                for (isAppKit, interval) in [
+                    (true, 0.025), (true, 0.08), (false, 0.025), (false, 0.08),
+                ] {
+                    var s = InPlaceSession()
+                    s.composer.twoSpacesMakeFullStop = true
+                    (s.doc.isAppKitText, s.doc.isWebKitPage) = (isAppKit, !isAppKit)
+                    s.interval = interval
+                    for key in keys {
+                        s.type(String(key))
+                        let word = s.doc.text.dropLast().split(separator: " ").last ?? ""
+                        if corrects, key == " ", word.count > 1, word.last == word.dropLast().last {
+                            s.doc.autocorrect(to: String(word.dropLast()))
+                        }
+                    }
+                    #expect(
+                        s.doc.text == expected,
+                        "\(columns[0]), \(corrects), \(isAppKit), \(interval)")
+                    #expect(s.overCalls == 0)
+                }
+            }
+        }
+        #expect(played >= 50)
+    }
+
     /// The letters to replace are gone, or a word is typed over: the word starts over from the text the
     /// app holds, and nothing that stands before it goes.
     @Test(

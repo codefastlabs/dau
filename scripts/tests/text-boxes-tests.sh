@@ -61,16 +61,18 @@ for (( i = 0; ; i++ )); do
 done
 expect_eq "ứng dụng mà trang web ghi đã gõ thử có ô đã gõ trong danh mục" "$missing" ""
 
-SENTENCES=$ROOT/scripts/selftest/typing/spotlight-sentences.tsv
 sentences() { grep -v -e '^#' -e '^$' -e $'^id\t' $SENTENCES; }
-expect_eq "câu cho Spotlight đủ năm cột, không cột nào trống" \
-  "$(sentences | awk -F'\t' '{ bad = NF != 5; for (i = 1; i <= NF; i++) if ($i == "") bad = 1; if (bad) print $1 }')" ""
-expect_eq "mã câu không trùng, viết kebab-case" \
-  "$(sentences | cut -f1 | sort | uniq -d; sentences | cut -f1 | grep -v -x -E '[a-z0-9]+(-[a-z0-9]+)*')" ""
-expect_eq "phím nào cũng gửi được" \
-  "$(sentences | cut -f2 | grep -oE '\{[^}]*\}' | sort -u | grep -v -x -E '\{(wait:[0-9]+|spotlight!?|((cmd|opt|shift|ctrl)\+)*([a-z]|delete|end|left|right|up|down))\}')" ""
-expect_eq "§ ở phím thì có ở chữ cần ra, chữ khi ô giữ ⌫ chỉ có ở câu xoá không nhìn" \
-  "$(sentences | awk -F'\t' '($2 ~ /§/) != ($3 ~ /§/) || ($4 != "-" && $2 !~ /\{delete\}/) { print $1 }')" ""
+for list in correction spotlight; do
+  SENTENCES=$ROOT/scripts/selftest/typing/$list-sentences.tsv
+  expect_eq "$list: câu đủ năm cột, không cột nào trống" \
+    "$(sentences | awk -F'\t' '{ bad = NF != 5; for (i = 1; i <= NF; i++) if ($i == "") bad = 1; if (bad) print $1 }')" ""
+  expect_eq "$list: mã câu không trùng, viết kebab-case" \
+    "$(sentences | cut -f1 | sort | uniq -d; sentences | cut -f1 | grep -v -x -E '[a-z0-9]+(-[a-z0-9]+)*')" ""
+  expect_eq "$list: phím nào cũng gửi được" \
+    "$(sentences | cut -f2 | grep -oE '\{[^}]*\}' | sort -u | grep -v -x -E '\{(wait:[0-9]+|spotlight!?|((cmd|opt|shift|ctrl)\+)*([a-z]|delete|end|left|right|up|down))\}')" ""
+  expect_eq "$list: § ở phím thì có ở chữ cần ra, chữ khi ô giữ ⌫ chỉ có ở câu xoá không nhìn" \
+    "$(sentences | awk -F'\t' '($2 ~ /§/) != ($3 ~ /§/) || ($4 != "-" && $2 !~ /\{delete\}/) { print $1 }')" ""
+done
 
 expect_status "không chọn ô: dừng với mã 2" 2 $BOXES
 expect_status "tệp câu không có: dừng với mã 2" 2 $BOXES --cases spotlight/search --sentences /nope --dry-run

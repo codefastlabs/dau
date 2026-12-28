@@ -28,7 +28,7 @@ finder	go-to-folder	Đi tới thư mục	system	short	name	folder ; menu Go>Go t
 finder	info-name	Tên trong cửa sổ Thông tin	system	short	name	folder ; pick Anh thu ; menu File>Get Info ; focus AXTextField =Name ; key {cmd+a}	esc ; close ; close-ours	filled	screen	27/12/2026, 27.3, đúng	-
 finder	batch-rename	Đổi tên hàng loạt	system	short	name	folder ; key {cmd+a} ; menu File>Rename ; focus AXTextField =Custom Format Text ; key {cmd+a}	button Cancel ; close-ours	filled	screen	27/12/2026, 27.3, đúng	-
 finder	server-address	Kết nối máy chủ	system	short	name	folder ; menu Go>Connect to Server	esc	filled	screen	27/12/2026, 27.3, đúng	-
-messages	message	Ô soạn tin	system	full	sentence	menu File>New Message ; focus AXTextField =messageBodyField	esc	-	screen	27/12/2026, 26.0, đúng	-
+messages	message	Ô soạn tin	system	full	sentence	menu File>New Message ; focus AXTextField =messageBodyField	esc	-	screen	29/12/2026, 26.0, đúng	-
 messages	search	Ô tìm	system	short	query	menu Edit>Search>Find	esc	-	screen	27/12/2026, 26.0, đúng	-
 messages	recipient	Người nhận	system	short	name	menu File>New Message	esc	-	screen	27/12/2026, 26.0, đúng	-
 messages	edit-sent	Sửa tin đã gửi	system	later	-	?	?	-	class CKMessageEditingBalloonTextView	-	-
@@ -60,7 +60,7 @@ chatgpt	message	Ô nhắn	web	full	sentence	web ; wait 3000 ; web ; focus AXText
 chatgpt	search	Ô tìm	web	short	query	web ; wait 3000 ; menu View>Find	esc	-	menu View>Find	27/12/2026, 26.1218.51550, đúng	-
 safari	page-text	Ô nhiều dòng trong trang	web	done	-	-	-	-	typed	26/12/2026, đúng	-
 safari	address	Thanh địa chỉ	system	full	query	page ; menu File>Open Location	esc ; esc ; close-ours	filled	screen	27/12/2026, 27.3, đúng	-
-safari	page-line	Ô một dòng trong trang	web	short	name	page ; web ; focus AXTextField Ô một dòng	close-ours	-	page of boxes.sh	27/12/2026, 27.3, đúng	-
+safari	page-line	Ô một dòng trong trang	web	short	name	page ; web ; focus AXTextField Ô một dòng	close-ours	-	page of boxes.sh	29/12/2026, 27.3, đúng	-
 safari	find	Tìm trong trang	system	short	name	page ; menu Edit>Find>Find	esc ; close-ours	-	screen	27/12/2026, 27.3, đúng	-
 safari	bookmark	Tên và mô tả dấu trang	system	short	name	page ; menu Bookmarks>Add Bookmark ; focus AXTextField =BookmarkTitleField ; key {cmd+a}	button Cancel ; close-ours	filled	screen	27/12/2026, 27.3, đúng	-
 safari	tab-search	Tìm thẻ, tìm dấu trang	system	short	query	page ; menu View>Show Tab Overview ; focus AXTextField =TabOverviewSearchField	esc ; close-ours	-	screen	27/12/2026, 27.3, đúng	-
@@ -127,7 +127,7 @@ notes	body	Thân ghi chú	system	done	-	-	-	-	typed	26/12/2026, đúng	-
 notes	search	Ô tìm	system	short	query	menu Edit>Find>Note List Search	esc	-	screen	27/12/2026, 4.13, đúng	-
 notes	folder-name	Tên thư mục	system	short	name	menu File>New Folder	button Cancel	-	screen	27/12/2026, 4.13, đúng	-
 notes	tags	Thẻ trong ghi chú	system	later	-	?	?	-	class AutocompleteTokenField	-	-
-textedit	body	Thân tài liệu	system	done	sentence	text	close-ours	-	typed	26/12/2026, đúng	-
+textedit	body	Thân tài liệu	system	done	sentence	text	close-ours	-	typed	29/12/2026, 1.21, đúng	-
 textedit	save-name	Tên tệp khi lưu	system	full	name	text ; menu File>Save As	button Cancel ; close-ours	filled	screen	27/12/2026, 1.21, đúng	-
 textedit	find	Tìm và thay	system	short	name	text ; menu Edit>Find>Find	esc ; close-ours	-	screen	27/12/2026, 1.21, đúng	-
 textedit	rename	Đổi tên tệp	system	short	name	text ; menu File>Rename	esc ; close-ours	filled	screen	27/12/2026, 1.21, đúng	-
