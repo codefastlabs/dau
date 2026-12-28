@@ -5,8 +5,8 @@
 # Usage: scripts/tests/swift-testing-tests.sh
 #
 # Cases: two tests at the same time, or as many as the caller says; of the compiler's folders in
-# $TMPDIR only an old one that holds nothing but the empty file goes; a script that stops inside a
-# function says so in its last line and leaves no file (scripts/lib/log.sh).
+# $TMPDIR only an old one goes, one that holds the empty file or nothing; a script that stops inside
+# a function says so in its last line and leaves no file (scripts/lib/log.sh).
 #
 # Exit status: 0 every case passed; 1 at least one failed.
 set -uo pipefail
@@ -35,10 +35,11 @@ for name in old new used; do
   : > $WORK/temp/TemporaryDirectory.$name/.keep-directory
 done
 : > $WORK/temp/TemporaryDirectory.used/main.o
-touch -t $(date -v-15M '+%Y%m%d%H%M') $WORK/temp/TemporaryDirectory.{old,used}
+mkdir $WORK/temp/TemporaryDirectory.{emptied,starting}
+touch -t $(date -v-15M '+%Y%m%d%H%M') $WORK/temp/TemporaryDirectory.{old,used,emptied}
 run zsh $WORK/width.sh > /dev/null
-expect_eq "thư mục cũ mà trình biên dịch để lại thì mất, thư mục mới hay còn file khác thì không" \
-  "$(cd $WORK/temp && print -r -- */*(D))" \
-  "TemporaryDirectory.new/.keep-directory TemporaryDirectory.used/.keep-directory TemporaryDirectory.used/main.o"
+expect_eq "thư mục cũ mà trình biên dịch để lại thì mất, kể cả khi macOS đã xoá file trong đó; thư mục mới hay còn file khác thì không" \
+  "$(cd $WORK/temp && print -r -- *(D) */*(D))" \
+  "TemporaryDirectory.new TemporaryDirectory.starting TemporaryDirectory.used TemporaryDirectory.new/.keep-directory TemporaryDirectory.used/.keep-directory TemporaryDirectory.used/main.o"
 
 test_done

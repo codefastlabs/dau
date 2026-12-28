@@ -10,21 +10,21 @@
 # compiler, `--num-workers` only XCTest. A value set by the caller stays.
 #
 # The compiler leaves a folder with one empty file in $TMPDIR at every call and never removes it, 50 in
-# a minute of check-mutants. Finder reads the user's temporary folder again at each change there: with
-# 35,000 of them in it, Finder took 8.7 seconds of CPU in 20 while the Mac was idle, and 0.4 in 24
-# without. $TMPDIR itself stays the user's: SwiftPM keeps there the lock that makes two builds of one
-# package wait for each other.
+# a minute of check-mutants. After three days macOS deletes the file and leaves the folder. Finder
+# reads the user's temporary folder again at each change there: with 35,000 of them in it, Finder took
+# 8.7 seconds of CPU in 20 while the Mac was idle, and 0.4 in 24 without. $TMPDIR itself stays the
+# user's: SwiftPM keeps there the lock that makes two builds of one package wait for each other.
 
 export SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=${SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH:-2}
 
-# Removes the folders of the compiler that hold nothing but the empty file and are ten minutes old, so
+# Removes the folders of the compiler that hold the empty file or nothing and are ten minutes old, so
 # that no compiler still uses them.
 clear_swift_leftovers() {
   zmodload -F zsh/files b:zf_rm b:zf_rmdir   # no process of its own for each folder
   local left inside
   for left in ${${TMPDIR:-/tmp}%/}/TemporaryDirectory.*(N/mm+10); do
     inside=($left/*(ND:t))
-    [[ "$inside" == .keep-directory ]] && zf_rm $left/.keep-directory && zf_rmdir $left
+    [[ "$inside" == (|.keep-directory) ]] && zf_rm -f $left/.keep-directory && zf_rmdir $left
   done
   return 0
 }
