@@ -154,6 +154,8 @@ Khi neo lại từ một lần đọc, nếu câu trả lời a ≤ 16 và chữ
 
 ### 6.4 Nhận ra ô chỉ giữ từ trước con trỏ và khi nào đổi lại
 
+Dấu chỉ xét điều này ở ô có thể trả lời chậm (`FieldAnswers.late`; D11, ý "App trả lời chậm"). Monaco cũng chạy trong Safari (vscode.dev, github.dev). Trang của WebKit không thuộc loại đó, nên ở đó Dấu thay ở câu trả lời khi từ đang gõ còn đủ ngay trước nó, dù vị trí đếm từ đâu. Chưa gõ thật vào Monaco ở chế độ tắt trong Safari.
+
 Mỗi client bắt đầu ở hệ toạ độ văn bản, như mọi app khác. Hệ toạ độ gắn với client. Reset tự nó không đổi hệ toạ độ, vì chế độ của Monaco chốt theo cửa sổ (mục 2). Lần đọc sau đó thì có thể đổi, vì người dùng có thể đã sang ô khác (cuối mục này). Mở lại cửa sổ là một client mới.
 
 **Sang hệ mới.** Dấu chỉ xét ở lần đọc vốn có của D11 (câu trả lời khác vị trí Dấu theo dõi) và của D20, sau khi phép chứng minh app chậm của hệ văn bản không qua. Câu trả lời a với chữ đọc được R phải đạt đủ bốn điều kiện:
@@ -194,7 +196,7 @@ Mỗi phím vẫn có tối đa một `selectedRange`, một lần đọc chữ 
 
 Dấu xử lý ba câu trả lời đo được ở "j" của "Hoc␣⌫j" như vậy. Câu trả lời 3 với "Hoc" là đúng giờ. Câu trả lời 4 với "Hoc␣" là dạng thứ tư, sau dấu cách và trước khi trang cắt ô. Câu trả lời 1 với "␣" là dạng (a) của trạng thái sau dấu cách. Cả ba cho vùng (1, 2). Lần gieo của D20 dùng chữ dựng lại từ trạng thái đó và các thao tác sau nó, như phép chứng minh app chậm ở hệ văn bản.
 
-Khi chờ ⌫ chưa áp (N3), vị trí "trước khi ⌫ áp" là L của trạng thái ngay trước ⌫, tính theo hệ đang dùng. Ví dụ, sau "Hoc␣⌫" vị trí đó là 1, không phải 3 + 1. Luật chờ áp ở cả hệ mới, vì Monaco cũng chạy trong Safari (vscode.dev, github.dev), nơi ⌫ phải chờ trong hàng phím của WebKit.
+Khi chờ ⌫ chưa áp (N3), vị trí "trước khi ⌫ áp" là L của trạng thái ngay trước ⌫, tính theo hệ đang dùng. Ví dụ, sau "Hoc␣⌫" vị trí đó là 1, không phải 3 + 1. Luật chờ áp ở cả hệ mới.
 
 ### 6.6 Số lời gọi mỗi phím (N3)
 
@@ -217,7 +219,7 @@ Khi chờ ⌫ chưa áp (N3), vị trí "trước khi ⌫ áp" là L của trạ
 | Nhiều con trỏ | Monaco áp cùng một lần thay cho mọi con trỏ, theo con trỏ chính | Đây là cách Monaco làm với mọi bộ gõ. Dấu chỉ theo con trỏ chính. |
 | Từ dài hơn 51 đơn vị (tên biến dài) | ô chỉ giữ 51 đơn vị cuối | k ≤ 13 nên vùng (51 − k, k) vẫn đúng. |
 | Vùng chọn khác rỗng | ô chứa vùng chọn | Mọi cách chọn chữ đều reset Dấu trước đó. Ở hệ mới, Dấu coi vùng chọn là lệch, không áp ý "Gợi ý tự hoàn thành". |
-| Câu trả lời ở lần thay đầu sau ranh giới từ là một trạng thái của từ đầu tiên trong văn bản, nơi chữ ô giữ trùng cả văn bản | Hai hệ giải thích câu trả lời như nhau. Dấu theo hệ văn bản (điều kiện 4), nên vùng thay sai và từ đó thiếu dấu ("mot") | Đo được 2 lần trong 49 lượt `edit` 5 ms trên Grok Build 3.31.15. Nếu chọn hệ mới ở ca này thì Chrome khi trang kẹt sau từ đầu sẽ bị sửa sai từ đầu. |
+| Câu trả lời ở lần thay đầu sau ranh giới từ là một trạng thái của từ đầu tiên trong văn bản, nơi chữ ô giữ trùng cả văn bản | Hai hệ giải thích câu trả lời như nhau. Dấu theo hệ văn bản (điều kiện 4), nên vùng thay sai và từ đó thiếu dấu ("mot") | Đo được 2 lần trong 49 lượt `edit` 5 ms trên Grok Build 3.31.15. Nếu chọn hệ mới ở ca này thì Chrome khi trang kẹt sau từ đầu sẽ bị sửa sai từ đầu. Nghi ngờ, chưa đo trên Grok Build: ở nhịp người gõ, ca này cũng gặp khi hai từ đầu của một tệp trống bắt đầu bằng cùng các chữ ("tooi tooi " ra "tôi toi " trên ô giả trả lời ngay). |
 | Câu trả lời là chính vùng thay Dấu vừa gửi, có độ dài khác 0 (`(2, 2)` sau lần thay "ươc") | Dấu đọc câu trả lời ấy như vị trí con trỏ trước thao tác đó (`CursorTracker.caretBeforeReplacing`), rồi chứng minh app chậm như mọi câu trả lời khác. Cách đọc này áp cho cả hai hệ vị trí. Bản Debug ghi `mid_replace=1` ở phím đó. Nếu coi câu trả lời này là lệch thì chữ cái sau đó không thêm dấu ("trươcs"; 1 lần trên Grok Build 3.31.15 ở 5 ms). | Ca này chưa tái hiện sau 10 lượt `edit` 5 ms trên Grok Build 3.32.10. Blink áp một vùng thay bằng ba bước: chọn vùng, chèn chữ, đặt lại con trỏ (`InputMethodController::ReplaceTextAndKeepSelection`, Chromium 150.0.7871.250). Mỗi bước đổi vùng chọn và báo lên trình duyệt ngay (`FrameSelection::SetSelectionDeprecated` → `Editor::SyncSelection` → `RenderFrameImpl::SyncSelectionIfRequired`, vì đang xử lý lời gọi của bộ gõ). Câu hỏi rơi giữa hai bước đầu nhận chính vùng thay, còn chữ là chữ trước thao tác đó. |
 | Trang chưa cắt ô về từ mới | Câu trả lời là từ trước cộng ký tự vừa gõ, có khi thêm ký tự mới nhất. Dấu không biết trạng thái này thì neo ở đó, nên "laji" sau "viết " ra "lai" | Grok Build 3.35.11, máy M1 Pro, 23/12/2026, Telex, 80 ± 30 ms, trang bị dừng 300 ms mỗi giây: 1/3 lượt, câu trả lời là vị trí 6 và đọc được 6 đơn vị (log không ghi chữ, D8; "viết a" là suy luận từ độ dài). `matchBeforeTrim` nhận trạng thái này, kể cả khi dấu cách trả từ về như đã gõ ("metr laji", D4). |
 | Dấu đã ở hệ mới, câu trả lời cũ hơn giới hạn chậm của D11 hay ở giữa lúc trang thay chữ | Nếu Dấu áp giới hạn chậm của D11 thì ở phím "e" thứ hai của "ddeeuf", câu trả lời 1 với "␣" (cũ 3 thao tác, các phím cách nhau từ 50 ms) là lệch và từ ra "đeeuf". Câu trả lời 1 với "e" cũng vậy: trang đang chọn "d" để thay bằng "đ" thì Dấu chèn "e", và Chromium ghi "e" vào đầu vùng chọn trong bản sao (`insertText:replacementRange:`, `render_widget_host_view_cocoa.mm`). Vì thế giữa từ Dấu nhận mọi trạng thái còn nhớ và cả dạng thứ ba (mục 6.5). | Dựng lại được bằng logic của Dấu, không cần app. Lượt sai gốc (1 lần trong 10 lượt `edit` 5 ms, Grok Build 3.31.15) không ghi chữ đọc được (D8), nên chưa biết lượt đó là cơ chế nào. |
@@ -238,7 +240,7 @@ Dấu chỉ xét đổi hệ khi câu trả lời khác vị trí Dấu theo dõ
 
 Hệ ô giữ phủ cả ba câu trả lời ở "j", gồm câu trả lời 1. Câu trả lời khớp một trạng thái cũ của hệ văn bản thì không hiểu là tính từ đầu từ (điều kiện 4 của mục 6.4).
 
-Các luật của phép chứng minh app chậm mà lý do ghi là "app tính theo từ" vẫn cần. Các luật đó là hai đơn vị so ở `typedHere` và `agrees`, cùng luật đơn vị thiếu đứng sau đơn vị đã so ở `withMissingUnits`. Trước khi Dấu nhận ra kiểu ô, Grok Build đi đường của hệ văn bản. Các luật đó giữ cho câu trả lời đúng giờ của Grok Build không bị coi là chậm. Nếu phép đo cho thấy Dấu luôn nhận ra kiểu ô trước lần thay thứ hai của phiên, ba luật đó cần xem lại.
+Các luật của phép chứng minh app chậm mà lý do ghi là "app tính theo từ" vẫn cần. Các luật đó là hai đơn vị so ở `typedHere` và `agrees`. Trước khi Dấu nhận ra kiểu ô, Grok Build đi đường của hệ văn bản. Các luật đó giữ cho câu trả lời đúng giờ của Grok Build không bị coi là chậm. Nếu phép đo cho thấy Dấu luôn nhận ra kiểu ô trước lần thay thứ hai của phiên, hai luật đó cần xem lại.
 
 ### 6.10 Test đơn vị
 

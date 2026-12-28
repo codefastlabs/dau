@@ -245,17 +245,29 @@ struct CursorTrackerTests {
                 == nil)
     }
 
+    /// An app applies the keys in order, so it lacks the latest ones, or those before the one typed
+    /// last, which Chromium's cache has before the page does. A letter gone from before them was taken
+    /// out.
     @Test(
-        "Chromium's cache: text read with a typed unit missing in the middle proves a late answer")
-    func rebuildWithMissingUnit() {
+        "one or two typed letters missing at the end or before the last prove a late answer",
+        arguments: [
+            ("ban ho", true), ("ban h", true), ("ban hi", true), ("ban i", true),
+            ("ban oi", false), ("bn hoi", false), ("ban xi", false),
+        ])
+    func rebuildWithMissingUnit(_ answer: String, _ isLate: Bool) {
         var t = CursorTracker()
         t.anchor(at: 0)
         for c in ["b", "a", "n", " ", "h", "o", "i"] { t.typedAtCaret(c) }
-        // The cache holds the "i" written at the page's caret but not the "h" before it.
+        t.lateness.noteCaughtUp()
+        let end = at(answer.utf16.count)
         #expect(
-            t.rebuild(Array("ban oi".utf16), at: at(6), accept: { _ in true })
-                == Array("ban hoi".utf16))
-        #expect(t.rebuild(Array("ban xi".utf16), at: at(6), accept: { _ in true }) == nil)
+            t.rebuild(Array(answer.utf16), at: end, accept: { _ in true })
+                == (isLate ? Array("ban hoi".utf16) : nil))
+        #expect(
+            t.prove(
+                Array(answer.utf16), at: end, cacheForm: true, requireDeletedText: true,
+                accept: { _ in true }
+            ).text == (isLate ? Array("ban hoi".utf16) : nil))
     }
 
     @Test("⌫ with no word: known only after a character this composer typed")

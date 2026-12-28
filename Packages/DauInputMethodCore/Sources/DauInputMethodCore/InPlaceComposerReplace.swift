@@ -59,8 +59,13 @@ extension InPlaceComposer {
         attempt: inout Attempt, client: some InPlaceClient
     ) -> Outcome? {
         guard !readUnavailable, let followed = tracker.followed.caret, followed >= deleteCount,
-            selection.length == 0, selection.location != NSNotFound, selection.location >= 0,
+            selection.location != NSNotFound, selection.location >= 0,
             selection.location != followed || tracker.fieldIsUnconfirmed
+        else { return nil }
+        learnAnswers(of: client)
+        let isTextNow = !tracker.mayBeLate(at: selection.location)
+        // A selection at the followed caret is the app's suggestion, replaced with the word (D11).
+        guard selection.length == 0 || isTextNow && selection.location != followed
         else { return nil }
         let read = readOnce(before: selection.location, client: client)
         #if DEBUG
@@ -85,6 +90,13 @@ extension InPlaceComposer {
         #endif
         if tracker.trustsHeldWord(units, at: selection, word: word) {
             tracker.restart(at: selection.location)
+            return nil
+        }
+        // The app's text as it is: with every letter of the word there, the app changed what stands
+        // before the word, which goes on at its new place with the keys typed so far.
+        if isTextNow, Self.endsWithLetters(units, of: word) {
+            tracker.invalidate()
+            tracker.anchor(at: selection.location)
             return nil
         }
         if tracker.isStillProvedLate(selection, read: units) {
@@ -153,6 +165,8 @@ extension InPlaceComposer {
             }
             return nil
         }
+        // The letters to replace are not there: the word starts over from the text the app holds.
+        if isTextNow { return mismatch(attempt) }
         // The first replacement of a word, a little behind, without the whole word before it
         // (which an app that edited the text before the word would show): taking the answer
         // would replace the letter before the word.
@@ -205,6 +219,13 @@ extension InPlaceComposer {
     static func endsWithWord(_ units: [UInt16], _ word: [Unicode.Scalar]) -> Bool {
         let read = Self.word(in: units)
         return read.count >= word.count && read.suffix(word.count).elementsEqual(word)
+    }
+
+    /// The last units are the letters of `word` as the engine holds them, one unit each, so a range
+    /// counted in letters covers them: a letter stored apart from its marks does not count.
+    private static func endsWithLetters(_ units: [UInt16], of word: [Unicode.Scalar]) -> Bool {
+        units.count >= word.count
+            && zip(units.suffix(word.count), word).allSatisfy { UInt32($0) == $1.value }
     }
 
     /// An answer `prove` could not show late is still stale in a burst

@@ -32,8 +32,9 @@ final class FakeDocument: InPlaceClient {
     /// Current time of the scripted session.
     var now: TimeInterval = 0
 
-    /// The field is AppKit's own text view (`InPlaceClient.answersAtOnce`).
+    /// The field is AppKit's own text view, or a page of WebKit (`FieldAnswers`).
     var isAppKitText = false
+    var isWebKitPage = false
     /// How often the input method asked for that.
     var fieldAsks = 0
     /// ⌫s the app spends on something of its own, as Spotlight on a suggestion the input method
@@ -45,6 +46,12 @@ final class FakeDocument: InPlaceClient {
         cursor = text.utf16.count
     }
 
+    var attributesForMarkedText: [String] {
+        fieldAsks += 1
+        if isAppKitText { return ["NSFont", "NSLanguage", "NSTextAlternatives"] }
+        return isWebKitPage ? ["NSTextAlternatives"] : ["NSUnderline"]
+    }
+    /// How older versions of the input method ask it (`TypingChangeTests`).
     var answersAtOnce: Bool {
         fieldAsks += 1
         return isAppKitText

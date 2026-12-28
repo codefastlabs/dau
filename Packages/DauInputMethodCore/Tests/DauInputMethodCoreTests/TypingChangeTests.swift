@@ -16,7 +16,7 @@ import Testing
 /// caret one letter back, `▣` selects the word before it, `↶` undoes the last change. At `✎` macOS
 /// corrects the word before the last character (`corrections`), and from `⊘` on the field gives no
 /// text. `▭` at the start makes the field AppKit's own text view, and so does `␡`, a ⌫ the app
-/// spends there on a suggestion of its own.
+/// spends there on a suggestion of its own. `▱` at the start makes it a page of WebKit.
 ///
 /// Older versions of the input method are built with this file: it uses only `FakeDocument`,
 /// `UnseenShortcut` and what `InPlaceComposer` does at a key and at ⌃.
@@ -26,7 +26,7 @@ struct TypingCase {
     let expected: String?
     /// It must hold what these keys give at the same settings, the input method told of the mouse.
     var asTold: String?
-    /// `expected` rests on D20: with D20 off only a change between versions says something.
+    /// What must come out rests on D20: with D20 off only a change between versions says something.
     var needsD20 = false
 
     /// Keys and the word they give, alone and before any separator.
@@ -164,8 +164,16 @@ struct TypingCase {
             needsD20: needsD20)
     }
 
+    /// The same line in a page of WebKit.
+    var inWebKitPage: TypingCase {
+        TypingCase(
+            keys: "▱" + keys, expected: expected, asTold: asTold.map { "▱" + $0 },
+            needsD20: needsD20)
+    }
+
     /// `count` lines whose last word, a slip and its ⌫ in half of them, is clicked into, selected, or
-    /// taken back by an undo with the mouse, and goes on or ends after that.
+    /// taken back by an undo with the mouse, and goes on or ends after that. With D20 off, letters
+    /// typed after the undo may go on in the word it left or start a new one.
     static func linesWithUnseenMouse(
         _ count: Int, of words: [(keys: String, shown: String)] = words
     ) -> [TypingCase] {
@@ -182,19 +190,21 @@ struct TypingCase {
             let keys =
                 words.randomElement(using: &random)!.keys + " " + word.keys
                 + (Bool.random(using: &random) ? "q⌫" : "") + after + " "
-            return TypingCase(keys: keys, expected: nil, asTold: keys)
+            return TypingCase(
+                keys: keys, expected: nil, asTold: keys, needsD20: after.hasPrefix("↶"))
         }
     }
 
-    /// `count` lines with one word macOS corrects at the space after it. In a third of them the word
+    /// `count` lines with one word macOS corrects at the space after it. In a quarter of them the word
     /// lacked only its tone, and ⌫ and the tone key come too late: the text stays (D20 "Từ hệ thống
-    /// vừa sửa"). A new word follows in another third, and ⌫ goes back into the word in the last.
+    /// vừa sửa"). A new word follows in another quarter, ⌫ goes back into the word in the third, and
+    /// deletes it all, a new word in its place, in the last.
     static func linesWithCorrections(_ count: Int) -> [TypingCase] {
         var random = Seeded(state: 7)
         return (0..<count).map { _ in
             let word = corrections.randomElement(using: &random)!
             let next = words.randomElement(using: &random)!
-            switch Int.random(in: 0..<3, using: &random) {
+            switch Int.random(in: 0..<4, using: &random) {
             case 0:
                 let late = tonedWords.randomElement(using: &random)!
                 return TypingCase(
@@ -204,6 +214,12 @@ struct TypingCase {
                 return TypingCase(
                     keys: word.keys + " ✎" + next.keys + " ",
                     expected: word.corrected + " " + next.shown + " ")
+            case 2:
+                let first = words.randomElement(using: &random)!
+                let deleted = String(repeating: "⌫", count: word.corrected.count + 1)
+                return TypingCase(
+                    keys: first.keys + " " + word.keys + " ✎" + deleted + next.keys + " ",
+                    expected: first.shown + " " + next.shown + " ")
             default:
                 let edit = [
                     "⌫" + word.keys.suffix(1), "⌫⌫" + word.keys.suffix(2), "⌫⌫" + next.keys,
@@ -227,7 +243,7 @@ struct TypingCase {
             ("hoc", "hoc", "học"), ("cat", "cat", "cắt"), ("carr", "car", "cả"),
             ("ddi", "đi", "dì"),
             ("vieet", "vieet", "việt"), ("ddep", "ddep", "đẹp"), ("ddungsg", "ddungsg", "đúng"),
-            ("cofffee", "coffee", "Coffee"),
+            ("cofffee", "coffee", "Coffee"), ("Trangg", "Trangg", "Trang"),
         ]
         + tonedWords.map { word in
             var bare = word.shown.decomposedStringWithCanonicalMapping.unicodeScalars
@@ -237,6 +253,14 @@ struct TypingCase {
                 word.shown
             )
         }
+
+    /// What macOS makes of `word`; the capital of a sentence start (D46) stays.
+    private static func corrected(_ word: String) -> String? {
+        if let known = corrections.first(where: { $0.shown == word }) { return known.corrected }
+        let typed = word.prefix(1).lowercased() + word.dropFirst()
+        return corrections.first { $0.shown == typed }
+            .map { $0.corrected.prefix(1).uppercased() + $0.corrected.dropFirst() }
+    }
 
     /// `lines` where some words have two spaces after them, a third of them with one or two ⌫ at the
     /// end and the word typed again after that.
@@ -302,6 +326,7 @@ struct TypingCase {
         prepare(&composer)
         let field = FakeDocument()
         field.isAppKitText = keys.contains(where: "▭␡".contains)
+        field.isWebKitPage = keys.hasPrefix("▱")
         let client: any InPlaceClient =
             keys.contains(where: "␈␗◂▣↶✎".contains) ? FieldCuttingRanges(document: field) : field
         var modifiers = UnseenShortcut()
@@ -312,7 +337,7 @@ struct TypingCase {
             defer { if field.text != before.text, key != "↶" { changes.append(before) } }
             let route: KeyRoute
             switch key {
-            case "▭": continue
+            case "▭", "▱": continue
             case "↩":
                 field.defaultAction(.endWord)
                 continue
@@ -342,9 +367,9 @@ struct TypingCase {
                 }
                 continue
             case "✎":
-                let word = field.wordBeforeLastCharacter()
-                if let correction = Self.corrections.first(where: { $0.shown == word }) {
-                    field.autocorrect(to: correction.corrected)
+                field.now -= 0.2  // It corrects as it takes that character.
+                if let corrected = Self.corrected(field.wordBeforeLastCharacter()) {
+                    field.autocorrect(to: corrected)
                 }
                 continue
             case "⊘":
@@ -367,10 +392,11 @@ struct TypingCase {
 
     /// The text at `settings`; nil when only a change between versions says something.
     func expected(_ settings: DauSettings) -> String? {
+        if needsD20, !settings.addMarksToTypedWords { return nil }
         if let asTold {
             return TypingCase(keys: asTold, expected: nil).typed(settings, toldOfMouse: true).text
         }
-        return needsD20 && !settings.addMarksToTypedWords ? nil : expected
+        return expected
     }
 }
 
@@ -383,6 +409,7 @@ private struct FieldCuttingRanges: InPlaceClient {
     func text(in range: NSRange) -> String? { document.text(in: range) }
     func pause(_ seconds: TimeInterval) { document.pause(seconds) }
     var waitClock: TimeInterval { document.waitClock }
+    var attributesForMarkedText: [String] { document.attributesForMarkedText }
     var answersAtOnce: Bool { document.answersAtOnce }
 
     func insertText(_ text: String, replacementRange range: NSRange) {
@@ -455,6 +482,11 @@ struct TypingChangeTests {
         for item in cases + cases.map(\.inAppKitText) {
             #expect(item.typed().text == item.expected(.defaults), "\(item.keys)")
         }
+        for item in TypingCase.linesWithCorrections(300) where item.expected != nil {
+            for typed in [item.inAppKitText, item.inWebKitPage] {
+                #expect(typed.typed().text == typed.expected(.defaults), "\(typed.keys)")
+            }
+        }
         for item in TypingCase.lines(300, of: TypingCase.vniWords) {
             #expect(item.typed(.vni).text == item.expected, "\(item.keys)")
         }
@@ -474,10 +506,12 @@ struct TypingChangeTests {
     /// DAU_TYPING_KEYS is a file with one sequence a line, typed instead of the lists.
     @Test("write what every case gives", .enabled(if: environment["DAU_TYPING_OUT"] != nil))
     func write() throws {
+        let changedUnseen =
+            TypingCase.linesWithUnseenBackspaces(2000) + TypingCase.linesWithUnseenMouse(3000)
+            + TypingCase.linesWithCorrections(2000)
         var cases =
             TypingCase.aroundUnseenReturn + TypingCase.lines(6000) + TypingCase.editedLines(6000)
-            + TypingCase.linesWithDeletedWords(2000) + TypingCase.linesWithUnseenBackspaces(2000)
-            + TypingCase.linesWithUnseenMouse(3000) + TypingCase.linesWithCorrections(1500)
+            + TypingCase.linesWithDeletedWords(2000) + changedUnseen
             + TypingCase.linesWithNoText(750) + TypingCase.linesWithSpentBackspaces(2000)
             + TypingCase.linesWithTwoSpaces(1500)
         var vniCases =
@@ -485,6 +519,7 @@ struct TypingChangeTests {
             + TypingCase.editedLines(1500, of: TypingCase.vniWords)
             + TypingCase.linesWithUnseenMouse(1500, of: TypingCase.vniWords)
         cases += cases.filter { !$0.keys.contains("␡") }.map(\.inAppKitText)
+        cases += changedUnseen.map(\.inWebKitPage)
         vniCases += vniCases.map(\.inAppKitText)
         if let path = Self.environment["DAU_TYPING_KEYS"] {
             cases = try String(contentsOfFile: path, encoding: .utf8).split(separator: "\n")

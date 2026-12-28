@@ -206,8 +206,8 @@ extension InPlaceComposer {
         var wordEndDelivery = WordEndDelivery.unknown
         /// How the client applies a replacement range.
         var field = FieldReplacement()
-        /// `fieldAnswersAtOnce`; nil: not asked yet.
-        var answersAtOnce: Bool?
+        /// `learnAnswers`; nil: not asked yet.
+        var answers: FieldAnswers?
         /// A key that only added text at the caret was sent as a replacement to probe the field
         /// (`probeFieldEarly`); once per activation.
         var probedEarly = false

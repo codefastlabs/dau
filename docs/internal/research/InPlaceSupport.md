@@ -53,9 +53,10 @@ Bảng dưới đọc từ mã nguồn, trừ ô ghi "đã đo". Cột "Thuộc 
 
 | Bộ công cụ | Vùng thay | Con trỏ khi không bôi đen | Thuộc tính khai | Thay tại chỗ |
 |---|---|---|---|---|
-| AppKit (`NSTextView`) | làm theo | đúng chỗ | 12 thuộc tính, có vùng thay, hoàn tác chèn, phông chữ và ngôn ngữ | đúng, đã đo |
+| AppKit (`NSTextView`) | làm theo | đúng chỗ | 12 thuộc tính, có vùng thay, phương án chữ, hoàn tác chèn, phông chữ và ngôn ngữ | đúng, đã đo |
 | Chromium, Firefox | làm theo | đúng chỗ, có lúc chậm | gạch chân, màu gạch chân, đoạn soạn, vùng thay | đúng, đã đo |
-| WebKit | làm theo | đúng chỗ | 7 thuộc tính, có hoàn tác chèn | đúng, đã đo |
+| WebKit | làm theo | đúng chỗ | 7 thuộc tính, có phương án chữ và hoàn tác chèn | đúng, đã đo |
+| Mac Catalyst (ô soạn tin của Tin nhắn) | làm theo | đúng chỗ | 7 thuộc tính, có phương án chữ | đúng, đã đo |
 | Qt từ 6.2, ô chuẩn | làm theo | đúng chỗ | gạch chân, màu gạch chân, màu chữ, màu nền | đúng theo mã |
 | Qt từ 6.2, ô app tự viết | tuỳ app | 0 nếu ô không trả lời `ImAbsolutePosition` | như trên | sai theo mã |
 | CapCut 10.0.0 (Qt 6.2.2) | bỏ | đổi theo lần chạy (mục 1) | như trên | sai, đã đo |
@@ -69,7 +70,7 @@ Bảng dưới đọc từ mã nguồn, trừ ô ghi "đã đo". Cột "Thuộc 
 | GLFW, Godot, winit | bỏ | không có vị trí | không có; winit khai gạch chân và đoạn soạn | phím đi nguyên, theo mã |
 
 - **Ô khai vùng thay hay hoàn tác chèn thì làm theo vùng thay.** Chiều ngược lại không đúng: ô chuẩn của Qt từ 6.2 không khai mà vẫn làm theo. Vì vậy danh sách này chỉ dùng để loại các ô chắc chắn thay được, còn ô không khai thì phải xem nó báo con trỏ ở đâu. Các ô web tự vẽ như terminal xterm.js và Figma là ngoại lệ: Chromium khai cho cả trang, còn phần vẽ thì không theo.
-- **Trong bảng này, chỉ ô chữ của AppKit khai cả phông chữ (`NSFont`) lẫn ngôn ngữ (`NSLanguage`).** Dấu dùng hai thuộc tính đó để nhận ra ô không trả lời chậm (D11 (Kiểm tra ngữ cảnh), ý "⌫ trong từ"). Log các lượt gõ thật từ ngày 18 tới 26/12/2026 trên máy M3 Max có 920 lần thay chữ ở TextEdit và 660 ở Ghi chú, không lần nào chậm; Chrome chậm 171 trên 3.395 lần. Ngày 27/12/2026, 34 câu có ⌫ gõ vào TextEdit 1.21 ở 20 ± 7 ms không sai câu nào vì ⌫ ([`Compatibility.md`](../Compatibility.md) mục 5.16). Ô tìm của Spotlight trên macOS 27.3 cũng khai cả hai (đo ngày 27/12/2026 bằng bản Debug).
+- **Các thuộc tính khai cho biết ô có thể trả lời chậm không.** Trong bảng này, chỉ AppKit khai cả phông chữ (`NSFont`) lẫn ngôn ngữ (`NSLanguage`), và chỉ AppKit, WebKit và Mac Catalyst khai phương án chữ (`NSTextAlternatives`; đọc ngày 29/12/2026 trên macOS 27.3 từ `NSTextView`, `WKWebView` và ô soạn tin của Tin nhắn 26.0). Đó cũng là ba loại ô mà macOS tự sửa chính tả: ở Tin nhắn, "nhanhh" thành "nhanh" ngay ở dấu cách. Dấu dùng ba thuộc tính đó để xếp loại ô (`FieldAnswers`; D11 (Kiểm tra ngữ cảnh), ý "App trả lời chậm" và "⌫ trong từ"). Log các lượt gõ thật từ ngày 18 tới 27/12/2026 trên máy M3 Max có 469 lần thay chữ ở TextEdit, 292 ở Ghi chú và 24 ở Pages, không lần nào chậm; Chrome chậm 199 trên 1.977 lần. Safari có 889 lần trong 77 lượt, gồm 19 lượt khi trang bận. Ở 880 lần Dấu đang theo dõi vị trí, câu trả lời luôn trùng vị trí đó. Ngày 27/12/2026, 34 câu có ⌫ gõ vào TextEdit 1.21 ở 20 ± 7 ms không sai câu nào vì ⌫ ([`Compatibility.md`](../Compatibility.md) mục 5.16). Ô tìm của Spotlight trên macOS 27.3 cũng khai phông chữ và ngôn ngữ (đo ngày 27/12/2026 bằng bản Debug).
 - **IMK đưa nguyên danh sách này tới bộ gõ**, và thêm `NSDictationHiliteMarkedText` (đo ở CapCut 10.0.0).
 - **Vị trí 0 là dấu hiệu đáng tin.** Log của các lượt gõ thật từ ngày 18 tới 25/12/2026 trên máy M3 Max có 12 app, gồm cả trang bận tới 900:1000 và máy tải nặng. Trong 5.971 lần thay chữ khi Dấu đang theo dõi con trỏ, 1.183 lần nằm ở sáu ký tự đầu văn bản và không lần nào app trả `{0, 0}`. Ở phím đầu của từ cũng vậy: 0 trên 72 lần. Chromium còn có lý do trong mã: nó tự dời con trỏ trong bộ đệm sau mỗi lần chèn ([`TerminalAndUnderline.md`](TerminalAndUnderline.md) mục 2), nên câu trả lời khác 0 ngay sau ký tự đầu.
 - **Ô trống cũng báo 0.** Ở phím đầu của một ô trống, không phân biệt được ô thường với ô luôn báo 0. Từ thứ hai trở đi thì phân biệt được.

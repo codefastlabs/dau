@@ -206,9 +206,14 @@ struct InPlaceComposerSentencesTests {
 
     @Test("the project's key sequences give the same text as with the option off, but for capitals")
     func sameText() {
+        // macOS corrects "coffee" only by its capital, which a sentence start gives it already.
+        let changedByTheApp =
+            TypingCase.linesWithCorrections(200).filter { !$0.keys.contains("cofffee") }
+            + TypingCase.linesWithUnseenMouse(200)
         let cases =
             TypingCase.lines(200) + TypingCase.editedLines(200) + TypingCase.linesWithNoText(100)
-            + TypingCase.linesWithSpentBackspaces(100)
+            + TypingCase.linesWithSpentBackspaces(100) + changedByTheApp.map(\.inAppKitText)
+            + changedByTheApp.map(\.inWebKitPage)
         for addMarks in [true, false] {
             let settings = DauSettings(addMarksToTypedWords: addMarks)
             for item in cases {

@@ -198,6 +198,20 @@ struct CursorTrackerShortcutTests {
                 accept: { _ in true }) == nil)
     }
 
+    @Test("a field that is never late holds no shortcut back: nothing to resolve")
+    func neverLate() {
+        for (answers, offset) in [(.complete, nil), (.lackKeys, -2), (.late, -2)]
+            as [(FieldAnswers, Int?)]
+        {
+            var t = Self.tracker(afterShortcut: true)
+            t.answers = answers
+            let resolved = t.resolveAfterShortcut(
+                Self.units("trời đ q"), at: NSRange(location: 16, length: 0),
+                word: Self.units("qua"), accept: { _ in true })
+            #expect(resolved?.offset == offset, "\(answers)")
+        }
+    }
+
     @Test("text that does not end with what was typed is not placed")
     func otherText() {
         let t = Self.tracker(afterShortcut: true)

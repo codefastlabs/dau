@@ -32,6 +32,57 @@ struct LateBackspaceMarkTests {
         #expect(s.overCalls == 0)
     }
 
+    /// A mark that goes back over a space with ⌫ to the word before, on a busy page.
+    struct BusyMark: Sendable {
+        var typed: String
+        var mark: String
+        /// The text before the caret the browser answered with at the mark.
+        var answer: String
+        var expected: String
+        /// The answer at the last letter was as old.
+        var isOldAtLastLetter = false
+        /// A person's pause before the ⌫; the page stopped for a second.
+        var pauses = false
+    }
+
+    /// Answers logged in Firefox and Chrome at a person's pace
+    /// (`docs/internal/research/LateAnswerFixes.md`, section 4), one to five edits late.
+    @Test(
+        "busy page: the mark goes on the word typed, which the answer after ⌫ may lack the end of",
+        arguments: [
+            // Firefox, the text as it was.
+            BusyMark(
+                typed: "mej naaus com", mark: "w", answer: "mẹ nấu co", expected: "mẹ nấu cơm "),
+            BusyMark(typed: "ddi hoc", mark: "j", answer: "đi hoc ", expected: "đi học "),
+            BusyMark(
+                typed: "vui hocj bai", mark: "f", answer: "vui học b", expected: "vui học bài ",
+                pauses: true),
+            BusyMark(
+                typed: "com ngon, maif", mark: "s", answer: "com ngon, m",
+                expected: "com ngon, mái ", isOldAtLastLetter: true, pauses: true),
+            // Chrome, with the space too: the letter typed last is in its cache first.
+            BusyMark(
+                typed: "baif vaf hat", mark: "s", answer: "bài và ha ", expected: "bài và hát "),
+            BusyMark(
+                typed: "aams boonf", mark: "s", answer: "ấm bo ", expected: "ấm bốn ", pauses: true),
+        ])
+    func busyPageAnswersReadWithOlderText(_ busy: BusyMark) {
+        var s = LateSession()
+        s.interval = 0.08
+        s.type(String(busy.typed.dropLast()))
+        s.type(
+            String(busy.typed.suffix(1)), answeredFrom: busy.isOldAtLastLetter ? busy.answer : nil)
+        s.type(" ")
+        s.interval = busy.pauses ? 0.44 : 0.08
+        s.type("⌫")
+        s.interval = 0.08
+        s.type(busy.mark, answeredFrom: busy.answer)
+        #expect(s.last.typedWordReadProof?.proof?.text != nil)
+        s.type(" ")
+        #expect(s.appText == busy.expected)
+        #expect(s.overCalls == 0)
+    }
+
     @Test(
         "an app that changed the text at the followed caret (double space to a period): the D20 read takes its text as it is"
     )

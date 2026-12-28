@@ -105,7 +105,9 @@ extension InPlaceComposer {
     /// The client's answer, with the range of a replacement it is still applying read as the
     /// caret before that replacement (`CursorTracker.caretBeforeReplacing`).
     mutating func currentAnswer(of client: some InPlaceClient) -> NSRange {
-        noteAnswer(Self.selectedRange(of: client))
+        let answer = Self.selectedRange(of: client)
+        if answer.length > 0, tracker.followed.caret != nil { learnAnswers(of: client) }
+        return noteAnswer(answer)
     }
 
     mutating func noteAnswer(_ answer: NSRange) -> NSRange {

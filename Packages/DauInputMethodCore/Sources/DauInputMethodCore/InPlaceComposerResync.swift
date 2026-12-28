@@ -223,6 +223,7 @@ extension InPlaceComposer {
         guard selection.length == 0, selection.location != NSNotFound,
             selection.location > followed
         else { return nil }
+        learnAnswers(of: client)
         guard let text = readOnce(before: selection.location, client: client),
             !isProvedLate(Array(text.utf16), at: selection, word: engine),
             let outcome = endWordAtUnseenBoundary(
@@ -313,6 +314,7 @@ extension InPlaceComposer {
         guard selection.location != NSNotFound, selection.length != NSNotFound,
             selection.location >= 0, selection.length >= 0
         else { return nil }
+        learnAnswers(of: client)
         let read: String?
         if selection.location == 0 {
             read = nil

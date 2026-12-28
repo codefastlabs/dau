@@ -24,8 +24,6 @@ extension CursorTracker {
             case before = "a"
             /// That text plus the latest of them inserted at the caret (Chromium's cache).
             case cache = "b"
-            /// The typed text with a few of its latest units missing (`withMissingUnits`).
-            case missingUnits = "m"
         }
 
         /// The first check that failed for the fewest edits whose caret matches the answer.
@@ -69,7 +67,9 @@ extension CursorTracker {
     /// `inWord`: a replacement inside the word being typed, which may replay back to the
     /// last answer on time (`LatenessBudget.replayLimit`). `cacheForm`: a D20 read, whose
     /// answer in Chromium's cache form may also lack edits back to the last answer on time
-    /// and may be at the followed caret (`LatenessBudget.cacheReplayLimit`).
+    /// and may be at the followed caret (`LatenessBudget.cacheReplayLimit`). Neither: the check
+    /// of a word past valid, back to the last pause (`replayLimitSincePause`). Either of these two
+    /// reads goes further for an answer that lacks one or two units (`lacksLatestUnits`).
     /// `requireDeletedText`: an edit whose removed text this composer does not know fails.
     func prove(
         _ snapshot: [UInt16], at selection: NSRange, inWord: Bool = false, cacheForm: Bool = false,
@@ -83,15 +83,24 @@ extension CursorTracker {
         let end = selection.location
         let mayLackAtCaret = followed.editsAnAnswerAtCaretMayLack
         guard let caret = followed.caret, selection.length == 0, end != NSNotFound,
-            end != caret || cacheForm || mayLackAtCaret > 0
+            end != caret || cacheForm || mayLackAtCaret > 0, mayBeLate(at: end)
         else {
             proof.rejected = .answer
             return proof
         }
         let edits = followed.edits
         let humanPace = LatenessBudget.humanPaceEdits
-        let limitBefore = min(lateness.replayLimit(inWord: inWord), edits.count)
-        let limitCache = cacheForm ? min(lateness.cacheReplayLimit, edits.count) : limitBefore
+        let sincePause = !inWord && !cacheForm && answers == .late
+        var limitBefore = min(
+            sincePause ? lateness.replayLimitSincePause : lateness.replayLimit(inWord: inWord),
+            edits.count)
+        // Such an answer may lack edits from before a pause too: a page may stop for longer than it.
+        if !inWord, answers == .late, lacksLatestUnits(snapshot, missing: caret - end) {
+            limitBefore = min(
+                max(limitBefore, lateness.editsSinceOnTimeAnswer ?? edits.count), edits.count)
+        }
+        let limitCache =
+            cacheForm ? min(max(limitBefore, lateness.cacheReplayLimit), edits.count) : limitBefore
         (proof.limit, proof.cacheLimit) = (limitBefore, limitCache)
         let limit = max(limitBefore, limitCache)
         // Outside a D20 read, an answer at the followed caret lacks only edits that caret cannot
@@ -139,8 +148,8 @@ extension CursorTracker {
             // Form (b): that text plus the latest of them inserted at the caret, which
             // Chromium writes into its cache at once.
             // Lacking that insertion alone is the text as it is now, no late answer.
-            if let units = latestAtCaret, m > 1 || cacheForm, first.cursor + units.count == end,
-                snapshot.count >= units.count,
+            if answers == .late, let units = latestAtCaret, m > 1 || cacheForm,
+                first.cursor + units.count == end, snapshot.count >= units.count,
                 snapshot.suffix(units.count).elementsEqual(units)
             {
                 forms.append((.cache, Array(snapshot.dropLast(units.count))))
@@ -158,23 +167,6 @@ extension CursorTracker {
                 } else if let why = result.rejected {
                     turnDown(m, form, why)
                 }
-            }
-        }
-        // Chrome's cache may answer between its own updates, matching neither form: the text
-        // read is then the text this composer typed with a few of its latest units missing.
-        let missing = caret - end
-        if missing >= 1, missing <= humanPace,
-            let text = withMissingUnits(snapshot, missing: missing)
-        {
-            if accept(text) {
-                (proof.text, proof.edits, proof.form, proof.rejected) = (
-                    text, nil, .missingUnits, nil
-                )
-                return proof
-            }
-            if proof.rejected == nil {
-                proof.form = .missingUnits
-                proof.rejected = .accept
             }
         }
         if let past = provedPastLimit {
@@ -208,7 +200,8 @@ extension CursorTracker {
     ) -> ShortcutResolution? {
         let selection = ClientRange.sanitized(selection)
         let end = selection.location
-        guard anchoredAfterShortcut, coordinates == .document, let caret = followed.caret,
+        guard anchoredAfterShortcut, answers != .complete, coordinates == .document,
+            let caret = followed.caret,
             selection.length == 0,
             end != NSNotFound, end != caret
         else { return nil }
@@ -441,9 +434,8 @@ extension CursorTracker {
     func heldTextShown(_ snapshot: [UInt16], at selection: NSRange, cacheForm: Bool) -> HeldMatch? {
         let selection = ClientRange.sanitized(selection)
         let end = selection.location
-        guard coordinates == .document, let caret = followed.caret, selection.length == 0,
-            end != NSNotFound,
-            end != caret
+        guard answers == .late, coordinates == .document, let caret = followed.caret,
+            selection.length == 0, end != NSNotFound, end != caret
         else { return nil }
         let edits = followed.edits.count
         let limit = min(lateness.replayLimit(inWord: !cacheForm), edits)
@@ -682,31 +674,21 @@ extension CursorTracker {
         return text.suffix(n).elementsEqual(typed.suffix(n))
     }
 
-    /// `snapshot` (ending `d` units before the followed caret) is the typed text with `d` of
-    /// its last `d + humanPaceEdits` units left out, compared over at least two units: then
-    /// the text before the caret is the start of `snapshot` followed by the typed text. nil
-    /// if not.
+    /// `snapshot`, which ends `d` units before the followed caret, is the typed text without its
+    /// latest one or two units, as Firefox answers, or without those before the text typed last,
+    /// which Chromium's cache has before the page has the others.
     ///
-    /// A missing unit comes after one that was compared: Chromium's cache lacks what the
-    /// page has not reported yet, after the text it has. The typed text without its first
-    /// units is an app that holds only the word being typed, not a late one.
-    private func withMissingUnits(_ snapshot: [UInt16], missing d: Int) -> [UInt16]? {
+    /// At least two units are compared, one of them before those missing: the typed text without
+    /// its first units is an app that holds only the word being typed, not a late one.
+    private func lacksLatestUnits(_ snapshot: [UInt16], missing d: Int) -> Bool {
+        guard (1...LatenessBudget.humanPaceEdits).contains(d) else { return false }
         let typed = followed.typedBeforeCaret
-        let n = min(snapshot.count, typed.count - d)
-        guard n >= 2 else { return nil }
-        let seen = Array(snapshot.suffix(n))
-        let window = min(typed.count, d + LatenessBudget.humanPaceEdits)
-        func fits(_ left: [UInt16], dropping: Int, from start: Int) -> Bool {
-            if dropping == 0 { return Array(left.suffix(n)) == seen }
-            for i in stride(from: start, to: left.count, by: 1) {
-                var shorter = left
-                shorter.remove(at: i)
-                if fits(shorter, dropping: dropping - 1, from: i) { return true }
-            }
-            return false
+        let last = followed.edits.last.map { $0.atCaret ? $0.inserted.count : 0 } ?? 0
+        return [0, last].contains { tail in
+            let shown = typed.dropLast(d + tail) + typed.suffix(tail)
+            let compared = min(snapshot.count, shown.count)
+            return typed.count > d + tail && compared >= max(2, tail + 1)
+                && snapshot.suffix(compared).elementsEqual(shown.suffix(compared))
         }
-        guard fits(typed, dropping: d, from: max(typed.count - window, typed.count - (n + d) + 1))
-        else { return nil }
-        return Array(snapshot.dropLast(n)) + Array(typed.suffix(n + d))
     }
 }

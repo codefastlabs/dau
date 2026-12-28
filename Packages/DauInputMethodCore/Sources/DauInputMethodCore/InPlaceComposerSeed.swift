@@ -103,6 +103,7 @@ extension InPlaceComposer {
         else {
             return answer
         }
+        learnAnswers(of: client)
         answer.didRead = true
         answer.read = readUnlessRead(before: selection.location, client: client)
         let proof = answer.read.map {
@@ -178,7 +179,9 @@ extension InPlaceComposer {
                 // As in `replaceInHeldText`; after a pause `addMarks` anchors at the answer.
                 if tracker.lateness.keyInBurst { answer.staleInBurst = true }
             }
-        } else if selection.location < caret, tracker.lateness.keyInBurst {
+        } else if selection.location < caret, tracker.lateness.keyInBurst,
+            tracker.mayBeLate(at: selection.location)
+        {
             // Not proved, but in a burst (`LatenessBudget.editsInBurst`): the app is further
             // behind than `rebuild` replays. Anchoring here would move the followed caret back,
             // and the next word's first replacement would land in this word.

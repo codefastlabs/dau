@@ -99,8 +99,8 @@ extension InPlaceComposer {
         /// The ⌫ before this key deleted nothing, and the word went back to before it (Debug perf
         /// log, tests).
         public internal(set) var tookBackBackspace = false
-        /// The field answers at once (`InPlaceClient.answersAtOnce`); nil: not asked yet.
-        public internal(set) var answersAtOnce: Bool?
+        /// What the field's answers may lack; nil: not asked yet (Debug perf log, tests).
+        public internal(set) var answers: FieldAnswers?
         public internal(set) var held = HeldCheck()
         /// The app answered with the range of a replacement it was still applying
         /// (`CursorTracker.caretBeforeReplacing`; Debug perf log, tests).

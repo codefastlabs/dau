@@ -154,6 +154,20 @@ struct HeldTextTests {
         #expect(!t.fitsDocumentState(units("Hoc"), at: 3))
     }
 
+    /// Monaco in Safari holds only the word before the caret too, and answers on time.
+    @Test("held text is looked for only where an answer may be late")
+    func detectionWhereNeverLate() {
+        for answers in [FieldAnswers.late, .lackKeys, .complete] {
+            var t = CursorTracker()
+            t.answers = answers
+            t.anchor(at: 0)
+            for c in "chiều nay. Hoc " { t.typedAtCaret(String(c)) }
+            t.backspaceOutsideWord()
+            let match = t.heldTextShown(units("Hoc"), at: at(3), cacheForm: true)
+            #expect((match != nil) == (answers == .late), "\(answers)")
+        }
+    }
+
     /// The answers measured at "j" of "Sasng nay moj" in the editor of Grok Build 3.31.15, keys
     /// 5 ms apart: states of one unit, the first answers there to differ from the followed caret.
     @Test(

@@ -12,15 +12,14 @@ public protocol InPlaceClient {
     /// Seconds on a clock that runs while the input method waits (`backspaceWaitLimit`).
     /// No default: a fake that kept the real clock would really sleep in a test.
     var waitClock: TimeInterval { get }
-    /// The field applies each key before the next one reaches the input method, so its answers are
-    /// never late (D11 "App trả lời chậm"): AppKit's own text view (`AppKitText`).
-    var answersAtOnce: Bool { get }
+    /// `validAttributesForMarkedText`, which tells what the field's answers may lack (`FieldAnswers`).
+    var attributesForMarkedText: [String] { get }
     /// `selectedRange` asked right after a replacement to classify the field
     /// (`FieldReplacement`), so a client can time it apart from the key's own ask.
     func selectedRangeAfterReplacement() -> NSRange
 }
 
 extension InPlaceClient {
-    public var answersAtOnce: Bool { false }
+    public var attributesForMarkedText: [String] { [] }
     public func selectedRangeAfterReplacement() -> NSRange { selectedRange() }
 }

@@ -88,6 +88,7 @@ public struct InPlaceComposer {
     /// New activation (or another client): the client may give text again.
     public mutating func activate() {
         activation = ActivationState()
+        tracker.answers = .late
         wordState.typedSinceAnswer.clear()
         lastKey = LastKey()
     }

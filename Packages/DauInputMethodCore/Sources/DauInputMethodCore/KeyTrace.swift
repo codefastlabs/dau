@@ -49,7 +49,7 @@
             var backspaceWait: InPlaceComposer.BackspaceWait?
             var backspaceTarget: InPlaceComposer.BackspaceTarget?
             var tookBackBackspace: Bool
-            var answersAtOnce: Bool?
+            var answers: FieldAnswers?
             var held: InPlaceComposer.HeldCheck
             var answeredMidReplacement: Bool
             var fieldProbe: FieldReplacement.Evidence?
@@ -65,7 +65,7 @@
                 backspaceWait = outcome.backspaceWait
                 backspaceTarget = outcome.backspaceTarget
                 tookBackBackspace = outcome.tookBackBackspace
-                answersAtOnce = outcome.answersAtOnce
+                answers = outcome.answers
                 held = outcome.held
                 answeredMidReplacement = outcome.answeredMidReplacement
                 fieldProbe = outcome.fieldProbe

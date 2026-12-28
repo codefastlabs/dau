@@ -113,7 +113,8 @@ struct LateAnswerTests {
 
     /// A word selected and typed over, or a caret put before it, with clicks the input method does
     /// not see (JetBrainsInput.md 1.5): the text before the caret is one the composer once had there,
-    /// plus the letter typed, which no app this late at a person's pace would show.
+    /// plus the letter typed. A page that stopped shows the same, but over no pause as long as the
+    /// one the hand takes to the mouse.
     @Test(
         "a word typed over a locked word, unseen, is re-read",
         arguments: [
@@ -128,7 +129,10 @@ struct LateAnswerTests {
         var s = LateSession()
         s.type(before)
         s.appEdit(left)
-        s.type(keys)
+        s.interval = 0.5
+        s.type(String(keys.prefix(1)))
+        s.interval = 0.1
+        s.type(String(keys.dropFirst()))
         #expect(s.appText == shown)
         #expect(s.overCalls == 0)
     }
@@ -281,19 +285,49 @@ struct LateAnswerTests {
         #expect(s.overCalls == 0)
     }
 
-    /// The app turns "--" into "—" (macOS smart dashes) when the next key comes: its text is
-    /// one unit shorter than the text this composer typed, at a human pace or in a burst.
+    /// macOS changes the word before, right away or once the next key has come: a letter typed twice
+    /// taken out, a spelling corrected, Text Replacement, a smart dash, a capital letter. The app's
+    /// text is then shorter or longer than what this composer typed.
     @Test(
-        "text shortened by the app at a word boundary: the answer is believed, not taken for a late one",
-        arguments: [0.1, 0.005])
-    func shortenedByApp(_ interval: TimeInterval) {
+        "text changed by the app before the word: the answer is believed, not taken for a late one",
+        arguments: [
+            ("Nha Trangg ", "Nha Trang "), ("anhh ", "anh "), ("vuii ", "vui "),
+            ("untill ", "until "), ("hoc ", "học "), ("vn ", "Việt Nam "), ("ko ", "không "),
+            ("a -- ", "a — "), ("hom ", "Hom "),
+        ], [0.1, 0.005])
+    func changedByApp(_ change: (typed: String, left: String), _ interval: TimeInterval) {
+        for (keys, word) in [
+            ("ddepj", "đẹp"), ("aams", "ấm"), ("oong", "ông"), ("vieetj", "việt"),
+            ("server", "server"),
+        ] {
+            for before in 0...1 {
+                var s = LateSession()
+                s.interval = interval
+                let first = String(keys.prefix(before))
+                s.type(change.typed + first)
+                s.appEdit(change.left + first)
+                s.type(keys.dropFirst(before) + " ")
+                #expect(s.appText == change.left + word + " ", "\(before) keys before the change")
+                #expect(!s.kinds.contains(.late) && !s.kinds.contains(.lateGuess))
+                #expect(s.overCalls == 0)
+            }
+        }
+    }
+
+    /// Chrome, the page busy 900 of 1000 ms, "Chucs muwngf" typed after ⌘A
+    /// (`docs/internal/Compatibility.md` 5.2): at "w" its cache holds the "u" typed last right after
+    /// "Chúc", without the space and the "m". No answer was on time since the page got busy.
+    @Test("busy page: the letters before the one typed last are missing, the word is not whole")
+    func cacheLacksLettersBeforeLast() {
         var s = LateSession()
-        s.interval = interval
-        s.type("a -- ")
-        s.appEdit("a — ")
-        s.type("vieetj ")
-        #expect(s.appText == "a — việt ")
-        #expect(!s.kinds.contains(.late) && !s.kinds.contains(.lateGuess))
+        // As after the shortcut there: no caret is known before the first replacement.
+        s.composer.addMarksEnabled = false
+        s.key(.endWord)
+        s.type("Chucs mu")
+        s.type("w", answeredFrom: "\nChúcu")
+        #expect(s.last.kind == .lateGuess)
+        s.type("ngf ")
+        #expect(s.appText == "\nChúc mừng ")
         #expect(s.overCalls == 0)
     }
 }

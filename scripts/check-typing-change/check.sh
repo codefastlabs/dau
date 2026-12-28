@@ -16,7 +16,8 @@
 #                caret one letter back, the word before it selected, the last change undone. At ✎ macOS
 #                corrects the word before the last character, if it was seen to correct it; from ⊘
 #                on the field gives no text. ▭ at the start makes the field AppKit's own text view, and so does
-#                ␡, a ⌫ the app spends on a suggestion of its own, as Spotlight does
+#                ␡, a ⌫ the app spends on a suggestion of its own, as Spotlight does. ▱ at the start
+#                makes it a page of WebKit
 #   -h, --help   print this text
 #
 # Copies, builds and results are in build/typing-change; the text of a commit is typed once and kept.

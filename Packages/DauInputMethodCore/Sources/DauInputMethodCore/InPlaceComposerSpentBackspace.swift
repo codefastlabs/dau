@@ -37,13 +37,16 @@ extension InPlaceComposer {
         }
     }
 
-    /// Whether the field answers at once (`InPlaceClient.answersAtOnce`), asked at the first ⌫ of
-    /// an activation (N3): another kind of field is another client of the input method.
-    private mutating func fieldAnswersAtOnce(_ client: some InPlaceClient) -> Bool {
-        if let known = activation.answersAtOnce { return known }
-        let atOnce = client.answersAtOnce
-        activation.answersAtOnce = atOnce
-        return atOnce
+    /// What the field's answers may lack, asked once an activation (N3), at the first ⌫ or before the
+    /// first answer that may be judged late: another kind of field is another client of the input
+    /// method.
+    @discardableResult
+    mutating func learnAnswers(of client: some InPlaceClient) -> FieldAnswers {
+        if let known = activation.answers { return known }
+        let answers = FieldAnswers(attributes: client.attributesForMarkedText)
+        activation.answers = answers
+        tracker.answers = answers
+        return answers
     }
 
     /// What the next key needs to take this ⌫ back, before the ⌫ changes anything. nil: the field
@@ -51,7 +54,7 @@ extension InPlaceComposer {
     mutating func stateBeforeBackspace(engine: VietEngine, client: some InPlaceClient)
         -> SentBackspace?
     {
-        guard fieldAnswersAtOnce(client) else { return nil }
+        guard learnAnswers(of: client) == .complete else { return nil }
         let (tracker, wordState) = (tracker, wordState)
         let answer = thisKey.selection ?? currentAnswer(of: client)
         thisKey.selection = answer

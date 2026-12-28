@@ -154,7 +154,7 @@ extension InPlaceComposer {
             outcome.backspaceWait = thisKey.wait
             outcome.backspaceTarget = thisKey.backspaceTarget
             outcome.tookBackBackspace = thisKey.tookBackBackspace
-            outcome.answersAtOnce = activation.answersAtOnce
+            outcome.answers = activation.answers
             outcome.held = heldAfterKey
             outcome.answeredMidReplacement = thisKey.answeredMidReplacement
             outcome.fieldProbe = thisKey.probe
@@ -166,7 +166,7 @@ extension InPlaceComposer {
             outcome.backspaceWait = thisKey.wait
             outcome.backspaceTarget = thisKey.backspaceTarget
             outcome.tookBackBackspace = thisKey.tookBackBackspace
-            outcome.answersAtOnce = activation.answersAtOnce
+            outcome.answers = activation.answers
             outcome.held = heldAfterKey
             outcome.answeredMidReplacement = thisKey.answeredMidReplacement
             outcome.fieldProbe = thisKey.probe

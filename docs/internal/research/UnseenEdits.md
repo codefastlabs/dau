@@ -77,7 +77,7 @@ Kết luận: trong một phím, câu trả lời của app chậm và câu tr�
 | Chrome, Edge, app Electron khi trang bận, nhịp người | `std`, 120 ms, 3/3; Chrome và Edge 6 lượt mỗi trình duyệt (mục 3.3) | (b), không phải phần đầu | `late`, đúng | Không đổi. Lượt đo không thấy phép chứng minh nào bị từ chối. |
 | Safari khi trang bận, nhịp người | 7 lượt `std` (mục 3.3) | không trả lời chậm | đúng | không đổi |
 | App thiếu một phép thay, nhịp người | 2/19 phím Firefox; Chrome theo mã nguồn | (a), không phải phần đầu | `late`, đúng | không đổi |
-| Bộ đệm Chromium trả giữa hai lần cập nhật (dạng thiếu đơn vị cuối) | không gặp trong 3 lượt Chrome, rồi trong 6 lượt Chrome và 6 lượt Edge (mục 3.3) | phần đầu | `late` | Trước ⌫ đầu tiên, Dấu dựng lại từ chữ thật. Ca này chưa gặp. |
+| Bộ đệm Chromium trả giữa hai lần cập nhật (dạng thiếu đơn vị cuối) | không gặp trong 3 lượt Chrome, rồi trong 6 lượt Chrome và 6 lượt Edge (mục 3.3) | phần đầu | `late_guess` ở lần thay đầu của từ, dựng lại từ ở giữa từ | Trước ⌫ đầu tiên, Dấu dựng lại từ chữ thật. Ca này chưa gặp. |
 | Firefox khi trang bận, nhịp người | 17/19 phím, `std`, 120 ms; đo lại 26/27 (mục 3.3) | (a), phần đầu | `late`, đúng 10/10 (có và không có ⌫) | Sau ⌫ thì không đổi, đúng 6/6. Trước ⌫ thì Dấu dựng lại, sai 5/5 lượt (3–8 từ mỗi lượt). |
 | Firefox khi trang rảnh, nhịp người (80 ± 30 ms) | 3 phím trong 1/9 lượt `std` (mục 3.3) | (a), phần đầu | `late`, đúng | Trước ⌫, Dấu dựng lại từ chữ cũ như khi trang bận. Ca này không gặp trong 3 lượt có luật. |
 | Loạt phím dồn (Chrome, VS Code, Firefox, Terminal; `late_same`, `late_burst`) | `Compatibility.md` mục 5.2, 5.3, 5.5 | mọi dạng | như D11 | không đổi |

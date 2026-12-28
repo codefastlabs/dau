@@ -8,6 +8,8 @@ import Foundation
 final class ScriptedClient: InPlaceClient {
     var answer = (location: 0, before: "")
     var selected = 0
+    /// `FieldAnswers`; those of most fields say nothing, so an answer may be late.
+    var attributesForMarkedText: [String] = []
     private(set) var selections = 0, reads = 0
     private(set) var inserts: [(text: String, range: NSRange)] = []
 

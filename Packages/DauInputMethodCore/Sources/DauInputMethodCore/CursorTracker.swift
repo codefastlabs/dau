@@ -29,6 +29,8 @@ struct CursorTracker: Equatable {
     private(set) var predictedCaret: Int?
     /// The caret followed across words, and the edits that led to it.
     private(set) var followed = FollowedText()
+    /// What the field's answers may lack; the composer sets it (`InPlaceComposer.learnAnswers`).
+    var answers = FieldAnswers.late
     /// How many of the latest edits a late answer may lack.
     var lateness = LatenessBudget()
     /// The latest answer proved late in document coordinates, with the text read before it
@@ -331,6 +333,20 @@ struct CursorTracker: Equatable {
         forgetFollowedCaret()
     }
 
+    /// Whether an answer at `caret` may be from before some of the latest edits (`FieldAnswers`). Of
+    /// the keys WebKit may still hold, the caret is followed only past ⌫, which leaves it ahead.
+    func mayBeLate(at caret: Int) -> Bool {
+        switch answers {
+        case .complete: return false
+        case .lackKeys:
+            guard let expected = followed.caret, caret > expected else { return false }
+            return followed.edits.suffix(lateness.replayLimit(inWord: false)).contains {
+                $0.inserted.isEmpty && $0.deleted > 0
+            }
+        case .late: return true
+        }
+    }
+
     /// Where the caret was before the latest edit, when that edit deleted text this
     /// composer knows and nothing after it: the answer of an app that has not applied a
     /// ⌫ yet (N3 "Ngoại lệ sau ⌫ chưa áp"). In either coordinates.
@@ -359,9 +375,9 @@ struct CursorTracker: Equatable {
     /// is that range over the text from before the edit: the app has not applied that edit
     /// and those after it (D11 "App trả lời chậm").
     func caretBeforeReplacing(_ answer: NSRange) -> Int? {
-        guard answer.length > 0, answer.location != NSNotFound, followed.caret != nil else {
-            return nil
-        }
+        guard answers == .late, answer.length > 0, answer.location != NSNotFound,
+            followed.caret != nil
+        else { return nil }
         let limit =
             coordinates == .heldText
             ? followed.edits.count
@@ -613,9 +629,10 @@ extension CursorTracker {
     /// How many of the latest edits an app may lack from an answer `rebuild` still takes
     /// as late.
     struct LatenessBudget: Equatable {
-        /// At a human pace a busy page answered at most one key behind (LateAnswerFixes.md, section 4). More would
-        /// also take for late a text replaced by the same letters at the same place (⌘A the
-        /// input method never sees, then the word typed again), which D11 must re-read.
+        /// Where neither an answer on time nor a pause tells how far behind an app may be at a
+        /// person's pace. More would also take for late a text replaced by the same letters at the
+        /// same place (⌘A the input method never sees, then the word typed again), which D11 must
+        /// re-read.
         static let humanPaceEdits = 2
 
         /// The key being handled came less than `InPlaceComposer.settleInterval` after the
@@ -628,6 +645,8 @@ extension CursorTracker {
         /// which a late answer lacks at most; nil when neither happened since the caret was
         /// last followed.
         fileprivate(set) var editsSinceOnTimeAnswer: Int?
+        /// Edits since the last pause of a person (`InPlaceComposer.backspaceWaitWindow`).
+        fileprivate(set) var editsSincePause = 0
 
         /// How many edits `rebuild` may replay. Back to the last answer on time only inside a
         /// word: after a word end, text that looks late may be text the app changed into one
@@ -638,11 +657,25 @@ extension CursorTracker {
         }
 
         /// How many edits a D20 read in Chromium's cache form may replay: back to the last
-        /// answer on time, across word ends too. Autocorrect cannot leave the cache form, which
-        /// ends with the unit inserted at the caret last over an older text (`prove`).
+        /// answer on time, across word ends too. That form is read only in a field that may answer
+        /// from a cache (`FieldAnswers.late`), where macOS corrects no spelling.
         var cacheReplayLimit: Int { replayLimit(inWord: true) }
 
+        /// The limit of the check of a word past valid in a field that may be late: back to the last
+        /// answer on time, but not past a pause. A person takes one to select a word with a mouse the
+        /// app does not tell of, or to undo, and the text after that reads as the text of a late app
+        /// too.
+        var replayLimitSincePause: Int {
+            max(replayLimit(inWord: false), min(replayLimit(inWord: true), editsSincePause))
+        }
+
+        /// A pause came: only a page that stops for longer than it still lacks an edit.
+        mutating func noteCaughtUp() {
+            editsSincePause = 0
+        }
+
         fileprivate mutating func countEdit() {
+            editsSincePause = min(editsSincePause + 1, FollowedText.editLimit)
             editsInBurst = keyInBurst ? min(editsInBurst + 1, FollowedText.editLimit) : 0
             if let since = editsSinceOnTimeAnswer {
                 editsSinceOnTimeAnswer = min(since + 1, FollowedText.editLimit)
@@ -655,6 +688,7 @@ extension CursorTracker {
 
         fileprivate mutating func forget() {
             editsInBurst = 0
+            editsSincePause = 0
             editsSinceOnTimeAnswer = nil
         }
     }

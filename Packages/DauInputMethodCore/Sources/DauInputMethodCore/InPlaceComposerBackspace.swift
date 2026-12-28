@@ -89,11 +89,12 @@ extension InPlaceComposer {
         return proof.text == nil ? nil : proof.edits
     }
 
-    /// The app has applied every key before a pause longer than it holds one
-    /// (`backspaceWaitWindow`), which is also shorter than a person takes to click or to undo with
-    /// the mouse: an older text after it is no late answer.
+    /// A pause (`backspaceWaitWindow`) as long as a busy page holds a key, unless it stops for
+    /// longer, and shorter than a person takes to click or to undo with the mouse: the app is taken
+    /// to have applied every key before it, and an older text after it is no late answer.
     mutating func noteAppCaughtUp() {
         wordState.editsAppliedAtBackspace = tracker.followed.editsRecorded
+        tracker.lateness.noteCaughtUp()
         thisKey.previous.backspaceAnswer = nil
     }
 
