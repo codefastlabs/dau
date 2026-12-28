@@ -782,12 +782,13 @@ Gõ hai dấu cách liền nhau sau một từ thì dấu cách đầu thành d�
 
 - **Khi nào đổi:** theo luật của macOS. Hai lần nhấn cách nhau dưới 0,4 giây, lần sau không phải do giữ phím, và ký tự trước dấu cách đầu không phải khoảng trắng hay dấu ngắt (`.`, `,`, `!`, `?`, `:`, `;`, `-`, gạch ngang dài).
 - **Phạm vi:** không áp dụng ở app soạn mã (cách nhận ra ở D46 (Viết hoa đầu câu)), vì ở đó hai dấu cách dùng để căn cột và đứng trước chú thích cuối dòng. App đang bật gạch chân (D13 (Gạch chân là đường lui cuối cùng)) cũng không áp dụng, vì chế độ đó không đọc chữ trước con trỏ.
-- **Lời gọi vào app:** dấu cách thứ hai hỏi `selectedRange` một lần, đọc chữ một lần và gửi một `insertText` thay dấu cách đầu bằng dấu chấm và dấu cách. Dấu cách giữ nguyên như đã gõ khi app không cho đọc chữ, khi app chỉ đưa cho bộ gõ từ đang gõ hoặc khi app trả lời vị trí khác vị trí Dấu theo dõi.
+- **Lời gọi vào app:** dấu cách thứ hai hỏi `selectedRange` một lần, đọc chữ một lần và gửi một `insertText` thay dấu cách đầu bằng dấu chấm và dấu cách. Dấu cách giữ nguyên như đã gõ khi app không cho đọc chữ, khi app chỉ đưa cho bộ gõ từ đang gõ hoặc khi câu trả lời có thể là của app chậm (D11 (Kiểm tra ngữ cảnh), ý "App trả lời chậm").
+- **Từ macOS vừa sửa:** ở các ô mà macOS tự sửa chính tả (D11, ý "App trả lời chậm"), macOS có thể sửa từ ngay ở dấu cách đầu ("Trangg" thành "Trang"). Dấu chấm khi đó đứng sau từ đã sửa ("Trang. ").
 
 **Hệ quả đã chấp nhận:**
 
 - Ở app soạn mã, bộ gõ của Apple vẫn đổi thành dấu chấm còn Dấu thì không.
-- Khi macOS sửa từ ngay ở dấu cách đầu và từ đổi độ dài ("Trangg" thành "Trang"), hai dấu cách giữ nguyên. Vị trí con trỏ lúc đó trông giống câu trả lời của app chậm, mà thay nhầm chỗ thì hỏng chữ đã gõ.
+- Ở ô có thể trả lời chậm, như trang trong Chrome, khi Thay thế văn bản vừa đổi độ dài của từ ở dấu cách đầu thì hai dấu cách giữ nguyên. Vị trí con trỏ lúc đó trông giống câu trả lời của app chậm, mà thay nhầm chỗ thì hỏng chữ đã gõ.
 
 **Vì sao:** đây là ngoại lệ có lý do đo được của N1 (Không làm lại việc hệ thống đã có). macOS chỉ đổi khi bộ gõ trả cả hai dấu cách về cho app, còn Dấu tự chèn mọi dấu cách để chữ không đảo thứ tự (N3 (Ít lời gọi vào ứng dụng đích)).
 

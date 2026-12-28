@@ -19,10 +19,8 @@ extension InPlaceComposer {
             tracker.coordinates == .document, !readUnavailable
         else { return nil }
         let selection = askSelection(client: client)
-        // A late app may show the end of an earlier word, which looks the same. With no caret
-        // followed, only the pause since the key before tells that the app is on time.
         guard selection.length == 0, selection.location != NSNotFound,
-            tracker.followed.caret.map({ $0 == selection.location }) ?? settled,
+            isCaretNow(selection.location, settled: settled, client: client),
             let text = readUncounted(before: selection.location, client: client),
             Self.takesFullStop(text)
         else { return nil }
@@ -32,6 +30,19 @@ extension InPlaceComposer {
         tracker.endWord()
         noteTextBefore(String(text.dropLast()) + ". ", at: selection.location + 1)
         return result
+    }
+
+    /// Whether the app has its caret at `caret` now. A late app may show the end of an earlier word,
+    /// which looks the same; in a field that is never late, macOS moved the caret as it corrected the
+    /// word (D11 "App trả lời chậm"). With no caret followed, only the pause since the key before
+    /// tells.
+    private mutating func isCaretNow(_ caret: Int, settled: Bool, client: some InPlaceClient)
+        -> Bool
+    {
+        guard let followed = tracker.followed.caret else { return settled }
+        if caret == followed { return true }
+        learnAnswers(of: client)
+        return !tracker.mayBeLate(at: caret)
     }
 
     /// Whether macOS makes a full stop of the space `text` ends with and one more: there is

@@ -287,7 +287,7 @@ Phần này nằm ở `InPlaceComposerSentences.swift` (D46 (Viết hoa đầu c
 Phần này nằm ở `InPlaceComposerFullStop.swift` (D47 (Hai dấu cách thành dấu chấm)). `LastKey.typedSpace` nhớ phím trước là dấu cách Dấu đã chèn. Ở dấu cách kế tiếp, `fullStop` đọc chữ trước con trỏ và thay dấu cách đầu qua `replace`, nên vị trí theo dõi và lần dò loại ô đi cùng đường với mọi lần thay chữ.
 
 - `takesFullStop` là luật của macOS về ký tự đứng trước, tính cả dấu ngoặc kép đứng sau dấu kết câu.
-- Câu trả lời của app phải trùng vị trí đang theo dõi. App trả lời chậm có thể cho thấy phần cuối của một từ gõ trước đó, trông giống hệt, nên khi lệch thì dấu cách đi như thường.
+- `isCaretNow` xét câu trả lời của app. App trả lời chậm có thể cho thấy phần cuối của một từ gõ trước đó, trông giống hệt, nên khi câu trả lời lệch vị trí đang theo dõi thì dấu cách đi như thường. Ở ô mà câu trả lời đó không thể chậm (`CursorTracker.mayBeLate`), con trỏ lệch là do macOS vừa sửa từ, nên dấu cách đầu vẫn thành dấu chấm.
 - Khi không có vị trí nào đang theo dõi (sau cú bấm chuột hay mũi tên, hoặc khi D20 tắt), Dấu nhận câu trả lời nếu phím trước cách ít nhất `settleInterval`, cùng điều kiện với lần đọc của D20.
 - Dấu cách cũng đi như thường ở client chỉ giữ từ trước con trỏ (`Coordinates.heldText`) và khi `readUnavailable`.
 - Sau khi thay, `TextBeforeWord` nhận chữ có dấu chấm, nên chữ kế tiếp viết hoa khi D46 bật.

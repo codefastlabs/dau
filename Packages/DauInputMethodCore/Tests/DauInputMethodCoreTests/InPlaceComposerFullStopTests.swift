@@ -143,19 +143,41 @@ struct InPlaceComposerFullStopTests {
         #expect(!s.composer.readUnavailable)
     }
 
-    /// macOS corrects the word at the first space (`docs/internal/Compatibility.md` 6.1). A caret
-    /// that moved looks like the answer of an app that is late, which may show an earlier word.
+    /// macOS corrects the word at the first space (`docs/internal/Compatibility.md` 6.1) in the
+    /// fields that are never late with typed text (`FieldAnswers`). In any other a caret that moved
+    /// is taken for the answer of an app that is late, which may show an earlier word.
     @Test(
-        "after macOS corrected the word: a full stop, unless the caret moved",
-        arguments: [("hoc ", "học", "học. "), ("Trangg ", "Trang", "Trang  ")])
-    func corrected(_ keys: String, _ word: String, _ expected: String) {
+        "after macOS corrected the word: a full stop, unless the caret moved where it may be late",
+        arguments: [
+            ("hoc ", "học", "học. ", "học. "), ("Trangg ", "Trang", "Trang. ", "Trang  "),
+            ("vn ", "Việt Nam", "Việt Nam. ", "Việt Nam  "),
+        ])
+    func corrected(_ keys: String, _ word: String, _ expected: String, _ whereLate: String) {
+        for (isAppKit, isWebKit) in [(true, false), (false, true), (false, false)] {
+            var s = Self.session()
+            (s.doc.isAppKitText, s.doc.isWebKitPage) = (isAppKit, isWebKit)
+            s.type("anh " + keys)
+            s.doc.autocorrect(to: word)
+            s.type(" ")
+            let text = "anh " + (isAppKit || isWebKit ? expected : whereLate)
+            #expect(s.doc.text == text, "AppKit: \(isAppKit), WebKit: \(isWebKit)")
+            s.type("banj ")
+            #expect(s.doc.text == text + "bạn ")
+            #expect(s.doc.fieldAsks <= 1)
+            #expect(s.overCalls == 0)
+        }
+    }
+
+    @Test(
+        "in a page of WebKit only a ⌫ right before keeps the two spaces after a longer word",
+        arguments: [("x⌫anh vn ", "anh Việt Nam. bạn "), ("anh vnn⌫ ", "anh Việt Nam  bạn ")])
+    func correctedAfterBackspace(_ keys: String, _ expected: String) {
         var s = Self.session()
-        s.type("anh " + keys)
-        s.doc.autocorrect(to: word)
-        s.type(" ")
-        #expect(s.doc.text == "anh " + expected)
-        s.type("banj ")
-        #expect(s.doc.text == "anh " + expected + "bạn ")
+        s.doc.isWebKitPage = true
+        s.type(keys)
+        s.doc.autocorrect(to: "Việt Nam")
+        s.type(" banj ")
+        #expect(s.doc.text == expected)
         #expect(s.overCalls == 0)
     }
 
@@ -168,6 +190,24 @@ struct InPlaceComposerFullStopTests {
                 let keys = item.keys.replacingOccurrences(of: "  ", with: ". ")
                 let asked = TypingCase(keys: keys, expected: nil).typed(settings).text
                 #expect(typed == asked, "\(item.keys)")
+            }
+        }
+    }
+
+    @Test("a word macOS corrects at the first space gets the full stop typed after it would")
+    func sweepCorrections() {
+        for addMarks in [true, false] {
+            let settings = DauSettings(addMarksToTypedWords: addMarks)
+            for item in TypingCase.linesWithCorrections(600) {
+                let twoSpaces = item.keys.replacingOccurrences(of: " ✎", with: " ✎ ")
+                let fullStop = item.keys.replacingOccurrences(of: " ✎", with: ".✎ ")
+                for kind in ["▭", "▱"] {
+                    let typed = TypingCase(keys: kind + twoSpaces, expected: nil)
+                        .typed(settings) { $0.twoSpacesMakeFullStop = true }.text
+                    let asked = TypingCase(keys: kind + fullStop, expected: nil).typed(settings)
+                        .text
+                    #expect(typed == asked, "\(kind)\(twoSpaces)")
+                }
             }
         }
     }
