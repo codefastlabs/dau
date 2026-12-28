@@ -12,9 +12,11 @@
 #   evidence_key PACKAGE FILE OLD NEW  sets REPLY to the key of a mutant
 #   evidence_of ID KEY PACKAGE     sets REPLY to a suite whose catch still stands; status 1 when none does
 #   evidence_note ID KEY PACKAGE LOG  writes a line for every suite that failed in LOG
+# evidence_read also sets caught_by: mutant → the test files that caught it last, whether that catch
+# still stands or not. They say where to look first, never what the verdict is.
 # The caller sets `evidence`, the path of the file.
 
-typeset -gA code_key suite_key evidence_lines
+typeset -gA code_key suite_key evidence_lines caught_by
 
 # A test file may use what another one declares, at its top level or in an extension there, and does not
 # keep private. Any mention of such a name counts, so a file is asked for too often rather than missed.
@@ -74,9 +76,14 @@ evidence_read() { # copy package...
       suite_key[$p/${file:t}]=$(md5 -qs "$hash")
     done
   done
-  evidence_lines=()
+  local -A last_key=()
+  evidence_lines=() caught_by=()
   [[ -f $evidence ]] || return 0
-  while IFS=$'\t' read -r p d file hash; do evidence_lines[$p:$d]+=" $file:$hash"; done < $evidence
+  while IFS=$'\t' read -r p d file hash; do
+    evidence_lines[$p:$d]+=" $file:$hash"
+    [[ ${last_key[$p]:-} == $d ]] || { last_key[$p]=$d; caught_by[$p]='' }
+    caught_by[$p]+=" $file"
+  done < $evidence
 }
 
 evidence_key() { REPLY=$(md5 -qs "$2"$'\x1f'"$3"$'\x1f'"$4"$'\x1f'"$code_key[$1]"); }   # package file old new

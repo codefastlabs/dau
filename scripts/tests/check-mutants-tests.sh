@@ -10,8 +10,8 @@
 # tested again with every test; a name in heavy-tests.txt that is no test; two workers at once,
 # each in its own copy; how far a run says it is; a red baseline; a run that is stopped leaves no process and a clean copy.
 # Evidence: a caught mutant is not run again, and is again once the code, a package it depends on, the
-# compiler, the suite that caught it or a test file that suite uses changes; --fresh and --recheck run
-# it all the same; evidence of a catch the tests do not make is found out and dropped.
+# compiler, the suite that caught it or a test file that suite uses changes, the file that caught it
+# first and the other tests only when that one misses it; --fresh and --recheck run it all the same; evidence of a catch the tests do not make is found out and dropped.
 # The script runs against a fixture: --input is the directory of the TSV files and the
 # environment variable DAU_MUTANTS_ROOT the root its file paths are relative to.
 # Usage: scripts/tests/check-mutants-tests.sh
@@ -111,6 +111,9 @@ path_of=${@[${@[(i)--package-path]}+1]:-}
 if [[ $1 == --version ]]; then print "stand-in ${FAKE_COMPILER:-1}"; exit 0; fi
 if [[ $2 == list ]]; then print -rl -- 'FixtureTests.Quick/quick()' 'FixtureTests.Slow/slow()'; exit 0; fi
 start=$EPOCHREALTIME
+if [[ " $* " == *' --filter '* && " $* " != *' --filter /QuickTests\.swift: '* ]]; then   # only QuickTests.swift catches
+  print '◇ Test run started.'; print '✔ Test run with 0 tests in 0 suites passed after 0.001 seconds.'; exit 0
+fi
 heavy=1; [[ " $* " == *' --skip ^FixtureTests\.Slow/slow\(\)(/|$) '* ]] && heavy=0
 [[ $source_text != *'let limit = 9'* ]] || { print "error: cannot convert value"; exit 1; }
 if [[ $source_text == *'a\\d'* ]]; then
@@ -157,7 +160,7 @@ checking $d; expect_eq "mọi mutant bị bắt thoát 0" $? 0
 expect_eq "bị bắt, sập và chỉ test nặng bắt được" "$(verdicts)" "only-slow=killed/all plain=killed/fast trap=crashed/fast "
 expect_eq "tóm tắt nêu tên mutant làm sập" "$(fact crashed)" "crashed: 1 trap"
 expect_eq "mutant bị bắt chỉ đếm, không kể tên" "$(fact killed)" "killed: 2"
-expect_eq "dòng cuối chỉ có kết luận" "$(tail -1 $dir/run.txt | grep -c '^==> ok · 3 mutant đều bị bắt · ')" 1
+expect_eq "dòng cuối chỉ có kết luận" "$(tail -1 $dir/run.txt | grep -c '^==> ok · test bắt được cả 3 lỗi cũ: 3 vừa thử lại, 0 giữ kết quả lần trước · ')" 1
 expect_eq "tóm tắt nêu mutant phải chạy lần hai" "$(fact second_run)" "second_run: 1 only-slow"
 expect_eq "baseline và lần hai chạy mọi test, lần đầu bỏ test nặng" \
   "$(grep -c heavy=1 $FAKE_LOG)/$(grep -c heavy=0 $FAKE_LOG)" "2/3"
@@ -209,19 +212,28 @@ checking $d; expect_eq "mọi mutant có bằng chứng: thoát 0" $? 0
 expect_eq "mọi mutant có bằng chứng: không chạy test nào, kể cả baseline" "$(wc -l < $FAKE_LOG | tr -d ' ')" 0
 expect_eq "tóm tắt nêu số mutant giữ lại và không sót tiến trình" "$(fact kept) $(fact left_running)" "kept: 1 left_running: 0"
 expect_eq "sửa một nhóm test chỉ trùng tên ở phần riêng của nó: vẫn giữ" "$(after_change $tests/OtherTests.swift '// new')" "plain=killed/kept "
-expect_eq "sửa nhóm test đã bắt nó: chạy lại" "$(after_change $tests/QuickTests.swift '// new')" "plain=killed/fast "
-expect_eq "sửa file test mà nhóm đó dùng: chạy lại" "$(after_change $tests/SharedTests.swift '// new')" "plain=killed/fast "
-expect_eq "sửa file phụ trợ của test: chạy lại" "$(after_change $tests/Helper.swift '// new')" "plain=killed/fast "
-expect_eq "sửa mã của gói: chạy lại" "$(after_change $dir/root/$src/Thing.swift '// new')" "plain=killed/fast "
-expect_eq "sửa gói mà nó phụ thuộc: chạy lại" "$(after_change $dir/root/Packages/Base/Sources/Base/Base.swift '// new')" "plain=killed/fast "
-FAKE_COMPILER=2 checking $d; expect_eq "đổi trình biên dịch: chạy lại" "$(verdicts)" "plain=killed/fast "
+expect_eq "sửa nhóm test đã bắt nó: chạy lại" "$(after_change $tests/QuickTests.swift '// new')" "plain=killed/known "
+expect_eq "sửa file test mà nhóm đó dùng: chạy lại" "$(after_change $tests/SharedTests.swift '// new')" "plain=killed/known "
+expect_eq "sửa file phụ trợ của test: chạy lại" "$(after_change $tests/Helper.swift '// new')" "plain=killed/known "
+expect_eq "sửa mã của gói: chạy lại" "$(after_change $dir/root/$src/Thing.swift '// new')" "plain=killed/known "
+expect_eq "sửa gói mà nó phụ thuộc: chạy lại" "$(after_change $dir/root/Packages/Base/Sources/Base/Base.swift '// new')" "plain=killed/known "
+FAKE_COMPILER=2 checking $d; expect_eq "đổi trình biên dịch: chạy lại" "$(verdicts)" "plain=killed/known "
+expect_eq "nói phải thử lại vì mã hay test đã đổi" \
+  "$(grep -c '^    0/1 lỗi cũ phải thử lại: 1 ở Fixture vì mã hay test của nó đã đổi$' $dir/run.txt)" 1
 d=$(tsv one-proof "$(row plain 'let a = 1' 'let a = 3')")
-checking $d; expect_eq "sửa chính mutant: chạy lại" "$(verdicts)" "plain=killed/fast "
-checking $d --fresh; expect_eq "--fresh chạy lại dù còn bằng chứng" "$(verdicts)" "plain=killed/fast "
+checking $d; expect_eq "sửa chính mutant: chạy lại" "$(verdicts)" "plain=killed/known "
+checking $d --fresh; expect_eq "--fresh chạy lại dù còn bằng chứng" "$(verdicts)" "plain=killed/known "
 d=$(tsv two-proof "$(row one 'let a = 1' 'let a = 2')" "$(row two 'let a = 1' 'let a = 22')")
 checking $d; checking $d --recheck 1
-expect_eq "--recheck 1 chạy lại đúng một trong hai" "$(verdicts | grep -o '/kept' | wc -l | tr -d ' ')/$(verdicts | grep -o '/fast' | wc -l | tr -d ' ')" 1/1
+expect_eq "--recheck 1 chạy lại đúng một trong hai" "$(verdicts | grep -o '/kept' | wc -l | tr -d ' ')/$(verdicts | grep -o '/known' | wc -l | tr -d ' ')" 1/1
 expect_status "--fresh cùng --recheck thoát 2" 2 env DAU_OUTPUT=plain DAU_MUTANTS_ROOT=$dir/root $check --input $d --fresh --recheck 1
+# The file named by an old catch misses the bug: only a run of the other tests tells.
+d=$(tsv one-proof $killed_row)
+print -r -- "plain${tab}old-key${tab}OtherTests.swift${tab}old-hash" > $out/evidence.tsv
+checking $d; expect_eq "file từng bắt nay không bắt: chạy các test khác rồi mới kết luận" "$(verdicts)" "plain=killed/fast "
+d=$(tsv false-hint $missed_row)
+print -r -- "missed${tab}old-key${tab}QuickTests.swift${tab}old-hash" > $out/evidence.tsv
+checking $d; expect_eq "file từng bắt nay không bắt: vẫn kết luận sống sót bằng mọi test" "$(verdicts)" "missed=survived/all "
 # Evidence for a mutant no test catches, with the right keys.
 d=$(tsv false-proof $missed_row)
 checking $d; expect_eq "mutant sống sót không để lại bằng chứng" "$(verdicts)" "missed=survived/all "
@@ -238,7 +250,8 @@ d=$(tsv two "$(row one 'let a = 1' 'let a = 2')" "$(row two 'let a = 1' 'let a =
 export FAKE_PAUSE=1
 DAU_PROGRESS_SECONDS=1 checking $d --workers 2; expect_eq "hai worker thoát 0" $? 0
 unset FAKE_PAUSE
-expect_eq "nói đã xong bao nhiêu và còn khoảng bao lâu" "$(grep -cE '^    [12]/3 mutant, còn khoảng [0-9]+ giây$' $dir/run.txt)" 1
+expect_eq "nói đã xong bao nhiêu và khoảng mấy giờ xong" "$(grep -cE '^    [12]/3 lỗi cũ, xong khoảng [0-9]{2}:[0-9]{2} \(còn [0-9]+ giây\)$' $dir/run.txt)" 1
+expect_eq "nói trước phải thử lại bao nhiêu, vì sao" "$(grep -c '^    0/3 lỗi cũ phải thử lại: 3 không có kết quả cũ dùng lại được$' $dir/run.txt)" 1
 expect_eq "mỗi mutant một kết quả" "$(verdicts)" "one=killed/fast three=killed/fast two=killed/fast "
 expect_eq "mỗi worker dùng bản chép riêng" "$(sed 1d $FAKE_LOG | awk '{ print $4 }' | sort -u | wc -l | tr -d ' ')" 2
 expect_eq "hai mutant chạy cùng lúc" "$(sed 1d $FAKE_LOG | sort -n | awk 'NR > 1 && $1 < e { n = 1 } { e = $2 } END { print n + 0 }')" 1
