@@ -1,4 +1,5 @@
 import DauEngine
+import DauShared
 import Foundation
 
 /// The path of one key: what each kind of key does to the word being typed.
@@ -296,6 +297,7 @@ extension InPlaceComposer {
                 lastKey.firstRetypedKey = retype
             }
             if ended == nil { lastKey.sentBackspace = sent }
+            lastKey.deletedSentenceLetter = thisKey.previous.sentenceLetter
             return ended ?? outcome
         case .endWord:
             wordEndDelivery.noteGiven()
@@ -352,6 +354,7 @@ extension InPlaceComposer {
         if !engine.isComposing {
             tracker.endWord()
             wordState.before = .unknown
+            wordState.textBefore = TextBeforeWord()
             wordState.checkedLockedWord = false
             wordState.anchorsAfterBackspace = tracker.followed.caret == nil
         }
@@ -454,7 +457,12 @@ extension InPlaceComposer {
         {
             return outcome
         }
-        return character(scalar, selection: nil, settled: settled, engine: &engine, client: client)
+        var key = scalar
+        if capitalizesSentences, !engine.isComposing, TextBeforeWord.uppercased(scalar) != nil {
+            if wordState.textBefore.startsSentence == nil { readTextBefore(client: client) }
+            key = sentenceCased(scalar)
+        }
+        return character(key, selection: nil, settled: settled, engine: &engine, client: client)
     }
 
     private func isSettled(at time: TimeInterval?) -> Bool {
@@ -641,6 +649,13 @@ extension InPlaceComposer {
         let failed = result.kind == .mismatch || result.kind == .unsupported
         if failed { tracker.invalidate() } else { tracker.endWord() }
         wordState.before = failed ? .unknown : .noWord
+        if failed {
+            wordState.textBefore = TextBeforeWord()
+        } else {
+            // Past the longest word (D33) the engine holds no letters.
+            let lettersKnown = tracked || wordBefore == nil
+            noteTextBeforeNextWord(lettersKnown ? wordBefore ?? [] : nil, ending: scalar)
+        }
         wordState.checkedLockedWord = false
         wordState.backspace = nil
         if !failed, tracked, wordState.undidMarkLetters == nil, let wordBefore,

@@ -1,8 +1,8 @@
 import DauEngine
 
 extension DauSettings {
-    /// Engine options for these settings; `addMarksToTypedWords` and the app rules are the
-    /// input method's.
+    /// Engine options for these settings; `addMarksToTypedWords`, `capitalizeSentences` and the
+    /// app rules are the input method's.
     public var engineOptions: EngineOptions {
         EngineOptions(
             inputMethod: typingMethod.engineValue,

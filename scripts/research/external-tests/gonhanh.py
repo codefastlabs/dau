@@ -58,7 +58,7 @@ def map_settings(st):
         opts.append("src:spellcheck=off")
     skip = None
     if st.get("set_auto_capitalize") == "true":
-        skip = "D3: auto-capitalize"
+        skip = "D46: auto-capitalize"
     if st.get("set_enabled") == "false":
         skip = "engine disabled mid-test (their on/off toggle; D2)"
     if st.get("set_bracket_shortcut") == "true":
@@ -186,7 +186,7 @@ for fname in sorted(os.listdir(TD)):
             s.skip("D3: macro/abbreviation shortcuts")
             continue
         if "auto_capitalize" in body or "capitalize" in fn:
-            s.skip("D3: auto-capitalize")
+            s.skip("D46: auto-capitalize")
             continue
         if re.search(r"include_str!|read_to_string|File::open|fs::read|generate_", body):
             s.skip("bulk/generated: reads a data file or generates inputs at run time")
@@ -228,7 +228,7 @@ for fname in sorted(os.listdir(TD)):
                 continue
             got += len(items)
             if spec is None:
-                s.skip("D3: auto-capitalize (telex_auto_capitalize)", len(items))
+                s.skip("D46: auto-capitalize (telex_auto_capitalize)", len(items))
                 continue
             method, opts, kind = spec
             for x, y in items:

@@ -313,10 +313,11 @@ public final class TypingSession<Host: TypingSessionHost> {
 
     /// Applies new settings. A change of mode or engine options in the middle of a word ends the
     /// word without restoring it (D4); a marked word is committed as shown before that.
-    /// `inTerminal`: the client's app is a terminal, needed in underline mode only.
+    /// `inTerminal`: the client's app is a terminal, needed in underline mode only. `inCodeApp`:
+    /// it is a `CodeApp`, needed only while `DauSettings.capitalizeSentences`.
     public func apply(
         _ settings: DauSettings, underline newUnderline: Bool,
-        inTerminal newInTerminal: Bool = false
+        inTerminal newInTerminal: Bool = false, inCodeApp: Bool = false
     ) {
         if newUnderline != underline || settings.engineOptions != engine.options {
             reset(sender: host.sessionSender)
@@ -329,6 +330,7 @@ public final class TypingSession<Host: TypingSessionHost> {
         }
         // D20 "Thêm dấu cho từ đã gõ" (D15: on by default). Read here, never per key.
         inPlace.addMarksEnabled = settings.addMarksToTypedWords
+        inPlace.capitalizesSentences = settings.capitalizeSentences && !inCodeApp
     }
 
     // MARK: - Commit asked by the app (D4 "Khi app đòi chốt từ")

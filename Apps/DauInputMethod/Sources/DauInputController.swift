@@ -456,7 +456,8 @@ final class DauInputController: IMKInputController {
         let underline = UnderlineMode.isOn(settings: new, bundleID: clientApp)
         session.apply(
             new, underline: underline,
-            inTerminal: underline && TerminalApp.isTerminal(bundleID: clientApp))
+            inTerminal: underline && TerminalApp.isTerminal(bundleID: clientApp),
+            inCodeApp: new.capitalizeSentences && CodeApp.isCodeApp(bundleID: clientApp))
     }
 
     // MARK: - Input mode (D2)

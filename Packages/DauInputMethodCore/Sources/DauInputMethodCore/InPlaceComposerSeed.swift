@@ -66,7 +66,8 @@ extension InPlaceComposer {
         if outcome == nil {
             // With an empty engine the key never replaces text, so it asks nothing more.
             engine.reset()
-            outcome = character(scalar, selection: selection, engine: &engine, client: client)
+            outcome = character(
+                sentenceCased(scalar), selection: selection, engine: &engine, client: client)
             if outcome?.kind == .pass || outcome?.kind == .insert { outcome?.kind = .seedNone }
         }
         var traced = outcome ?? Outcome()
@@ -226,6 +227,7 @@ extension InPlaceComposer {
         let location = selection.location
         if location == 0 {
             wordState.before = .noWord
+            noteTextBefore("", at: location)
             return nil
         }
         guard let text = textForSeed(before: location, alreadyRead: alreadyRead, client: client)
@@ -234,6 +236,7 @@ extension InPlaceComposer {
         let word = fieldMayBeLeft ? [] : Self.trailingWord(text)
         if word.isEmpty {
             wordState.before = .noWord
+            if !fieldMayBeLeft { noteTextBefore(text, at: location) }
             return nil
         }
         let addsMarksToTypedWord = rule != .resync

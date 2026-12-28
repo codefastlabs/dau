@@ -13,7 +13,8 @@ struct DauSettingsCodingTests {
     func roundTrip() throws {
         var s = DauSettings(
             typingMethod: .simpleTelex, tonePlacement: .classic, freeMarking: false,
-            autoRestore: false, addMarksToTypedWords: false, advanced: .consonantShortcuts)
+            autoRestore: false, addMarksToTypedWords: false, capitalizeSentences: true,
+            advanced: .consonantShortcuts)
         s.upsert(
             AppRule(
                 bundleID: "com.google.Chrome", displayName: "Google Chrome",
@@ -90,7 +91,7 @@ struct DauSettingsCodingTests {
         #expect(
             json == """
                 {"addMarksToTypedWords":true,"advanced":"off","appRules":[],"autoRestore":true,\
-                "freeMarking":true,"tonePlacement":"modern","typingMethod":"telex"}
+                "capitalizeSentences":false,"freeMarking":true,"tonePlacement":"modern","typingMethod":"telex"}
                 """)
     }
 }

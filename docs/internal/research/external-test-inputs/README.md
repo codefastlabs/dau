@@ -312,7 +312,7 @@ Số "ca" là số hàng trong TSV. "Bỏ" ghi kèm đơn vị, là ca (một ch
 - File: `core/tests/*.rs`. Trích tự động mảng hằng cặp phím/đáp án và các hàm `telex`, `vni`, `telex_auto_restore`, `telex_traditional`, `vni_traditional`; hàm phụ, vòng lặp, chuỗi `type_word`; `restore_and_type` → `⟦…⟧`; chuỗi mã phím `on_key` (chỉ phím). `<` của họ là Backspace → `⌫`.
 - 4.110 ca: Telex 3.680, VNI 411, Telex đơn giản 19; 3.992 có đáp án.
 - Cấu hình: mặc định kiểu mới, "English auto-restore" tắt → `autoRestore=off`, bật → `src:englishDictionary`; `set_modern_tone(false)` → `tone=classic`; `set_allow_foreign_consonants(true)` → `advanced=allowZFWJ`; `set_skip_w_shortcut(true)` → `simple-telex`; `set_free_tone(true)` → `src:spellcheck=off`. Người trích đọc hàm tạo engine trong file test (`engine_on()`, `engine_off()`, `setup()`) như `Engine::new()` cộng các lệnh `set_…` bên trong.
-- Bỏ: 34 test viết hoa đầu câu và 62 test macro (D3); 4 ca D27; 124 ca `rstest` sinh lúc chạy; 13 test đọc file dữ liệu hoặc sinh đầu vào; 43 test không trích được; kho `core/tests/data/`.
+- Bỏ: 34 test viết hoa đầu câu (D46 (Viết hoa đầu câu), ngoài engine) và 62 test macro (D3); 4 ca D27; 124 ca `rstest` sinh lúc chạy; 13 test đọc file dữ liệu hoặc sinh đầu vào; 43 test không trích được; kho `core/tests/data/`.
 
 ### 5.10 XKey (Swift, macOS)
 
@@ -321,7 +321,7 @@ Số "ca" là số hàng trong TSV. "Bỏ" ghi kèm đơn vị, là ca (một ch
 - 263 ca: Telex 240, VNI 23; 234 có đáp án (từ đang gõ). Hai nhánh của một `if … else` trên trạng thái engine của họ là hai ca riêng. `their_note` ghi điều kiện của nhánh.
 - Engine của XKey ghi là bản chuyển từ engine OpenKey (`XKey/Core/Engine/VNEngine.swift`), nên đáp án gần với hành vi OpenKey (`docs/internal/research/OpenKeyNotes.md` mục 4).
 - Cấu hình mặc định của XKey là kiểu mới, kiểm tra chính tả và khôi phục bật, **Quick Telex bật**. Ca có cặp phụ âm đôi mà Quick Telex có thể đổi thì bỏ, ca còn lại chạy với mặc định Dấu. Các mục khác quy đổi như sau: `vUseModernOrthography = 0` → `tone=classic`; `vCheckSpelling = 0` → `src:spellcheck=off`; `vCustomConsonants` → `advanced=allowZFWJ` và/hoặc `src:customConsonants`.
-- Bỏ: `XKeyTests/Resources/telex_test_suite.csv` (8.046 ca, chính tác giả ghi là do một engine khác sinh ra, không nêu engine hay giấy phép); 4 test macro và file viết hoa đầu câu (D3); 14 ca D27; 1 ca Quick Telex; kiểu "adaptive" Telex+VNI; 166 test không có chuỗi phím kèm kiểm chữ; các file test của phần ứng dụng.
+- Bỏ: `XKeyTests/Resources/telex_test_suite.csv` (8.046 ca, chính tác giả ghi là do một engine khác sinh ra, không nêu engine hay giấy phép); 4 test macro (D3) và file viết hoa đầu câu (D46); 14 ca D27; 1 ca Quick Telex; kiểu "adaptive" Telex+VNI; 166 test không có chuỗi phím kèm kiểm chữ; các file test của phần ứng dụng.
 
 ## 6. Không trích; nguồn chưa xem
 
@@ -331,7 +331,7 @@ Số "ca" là số hàng trong TSV. "Bỏ" ghi kèm đơn vị, là ca (một ch
   - Hai nguồn chưa nhập là `tests/data/` của uvie-rs và các file `dict/` của ibus-teni. `dict/LICENSE` của ibus-teni ghi bộ từ trích một phần từ Wiktionary tiếng Việt theo CC-BY-SA mà không nêu phiên bản, nên không rõ có ghép được với GPLv3 không.
 - Test sinh lúc chạy (`rstest`, hoán vị, bất biến ngẫu nhiên): đầu vào không nằm trong mã.
 - Test API (số Backspace, cờ hợp lệ, cấu trúc bộ đệm, hoàn tác): không phải chuỗi phím với chữ mong đợi.
-- Tính năng Dấu không có: macro, viết hoa đầu câu, bảng mã cũ (D3); chế độ Anh riêng (D2); `[ ]` thành ơ ư (D27); Quick Telex; Telex+VNI gộp; danh sách từ được phép (D4); Esc khôi phục chuỗi phím (D4).
+- Tính năng Dấu không có: macro, bảng mã cũ (D3); chế độ Anh riêng (D2); `[ ]` thành ơ ư (D27); Quick Telex; Telex+VNI gộp; danh sách từ được phép (D4); Esc khôi phục chuỗi phím (D4).
 - ibus-unikey, OpenKey, fcitx5-bamboo: không có bộ test chuỗi phím.
 
 **Nguồn đã thấy nhưng chưa xem** (GitHub, 05/11/2026; chưa clone, chưa kiểm giấy phép): bogo-python (BoGoEngine, GPL-3.0); avim (1ec5, MIT); vietc (vndangkhoa, MIT); Funput (MIT); ibus-mangrs (fundokukiri, GPL-3.0, README nói có bảng 480 ca); bamboo-core bản Rust (bamboo-vi, MIT); TypeVN, gotivi, InputKey, unikey-rust; 1xkey-src (GPL-3.0); daukey (emizuki, GPL-3.0); PHTV. Nhiều repo mới năm 2026 có bộ test lớn sinh tự động. Nên ưu tiên repo có lịch sử và người dùng thật. Nguồn tra: `gh search repos "vietnamese input method"`, https://github.com/topics/telex, https://github.com/topics/vni, https://github.com/topics/vietnamese-ime, https://formulae.brew.sh/cask/gonhanh.

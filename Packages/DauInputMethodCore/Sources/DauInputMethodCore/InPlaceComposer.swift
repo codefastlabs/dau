@@ -1,4 +1,5 @@
 import DauEngine
+import DauShared
 import Foundation
 
 /// In-place mode (D11): the word being typed is replaced in the document with one
@@ -11,6 +12,12 @@ public struct InPlaceComposer {
     /// D20 on (`DauSettings.addMarksToTypedWords`). Set from the shared settings at
     /// activation and on change, never read per key from the store.
     public var addMarksEnabled = true
+    /// D46 on for this client. Set as `addMarksEnabled` is.
+    public var capitalizesSentences = false {
+        didSet {
+            if capitalizesSentences != oldValue { wordState.textBefore = TextBeforeWord() }
+        }
+    }
 
     public init() {}
 

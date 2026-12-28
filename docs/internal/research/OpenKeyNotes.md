@@ -7,7 +7,7 @@ Tài liệu này là tài liệu tham khảo cho engine từ M1 (Engine) trở �
 - **Phạm vi đã đọc.** Bản đọc là OpenKey https://github.com/tuyenvm/OpenKey, commit `89c2fd3` (15/06/2026), clone ra ngoài repo. Phần đã đọc gồm `Sources/OpenKey/engine/` (`Engine.cpp`, `Engine.h`, `Vietnamese.cpp`, `DataType.h`, `Macro.cpp`, `SmartSwitchKey.cpp`, `ConvertTool.cpp`, `platforms/mac.h`) và `macOS/ModernKey/OpenKey.mm`, file cho biết OpenKey gọi engine thế nào.
 - **Không chạy OpenKey.** Mọi hành vi dưới đây có từ lần đọc theo mã. Chỗ chưa chắc ghi "(suy luận)". D10 cấm dùng OpenKey làm đáp án, nên tài liệu không chạy OpenKey để kiểm chứng. Test của XKey, một engine chuyển từ OpenKey, cho một phần đối chiếu (mục 4).
 - **Kiến trúc khác hẳn.** OpenKey chặn phím bằng event tap, gửi Backspace giả và giữ một bộ đệm toàn cục theo mã phím vật lý. Dấu là bộ gõ InputMethodKit, có một engine cho mỗi ô nhập và nhận ký tự (mục 1).
-- **Dấu làm phần lớn tính năng gõ của OpenKey**, theo D15 (Cài đặt mặc định) và các quyết định ở mục 2. Các tính năng Dấu không làm là macro, viết hoa đầu câu, bảng mã cũ, chuyển mã, smart switch, phím chuyển và tạm tắt riêng, Quick Telex và `[ ]` thành ơ ư (D27 (Không có phím gõ nhanh ơ, ư)).
+- **Dấu làm phần lớn tính năng gõ của OpenKey**, theo D15 (Cài đặt mặc định) và các quyết định ở mục 2. Các tính năng Dấu không làm là macro, bảng mã cũ, chuyển mã, smart switch, phím chuyển và tạm tắt riêng, Quick Telex và `[ ]` thành ơ ư (D27 (Không có phím gõ nhanh ơ, ư)).
 - **Bảng dưới ghi các chỗ Dấu cố ý khác OpenKey ở cùng một tính năng.**
 
 | Điểm | OpenKey | Dấu |
@@ -55,7 +55,7 @@ Tài liệu này là tài liệu tham khảo cho engine từ M1 (Engine) trở �
 | 10 | Gõ tắt phụ âm đầu (`vQuickStartConsonant`: f→ph, j→gi, w→qu) | D21, D22 (Gõ tắt loại trừ z, f, w, j), D23 |
 | 11 | Gõ tắt phụ âm cuối (`vQuickEndConsonant`: g→ng, h→nh, k→ch) | D21 |
 | 12 | Cho phép z, f, w, j (`vAllowConsonantZFWJ`) | D22 |
-| 13–16 | Macro, viết hoa đầu câu, bảng mã cũ, công cụ chuyển mã | không làm (D3 (Không macro, chỉ Unicode dựng sẵn)) |
+| 13–16 | Macro, viết hoa đầu câu, bảng mã cũ, công cụ chuyển mã | chỉ làm viết hoa đầu câu, mặc định tắt (D46 (Viết hoa đầu câu)); các mục khác không làm (D3 (Không macro, chỉ Unicode dựng sẵn)) |
 | 17–18 | Smart switch, nhớ bảng mã theo ứng dụng | không làm (D5 (Quy tắc theo ứng dụng), D2 (Chuyển Việt/Anh), D3) |
 | 19–21 | Phím chuyển Việt/Anh riêng, tạm tắt chính tả bằng ⌃, tạm tắt bộ gõ bằng ⌘ | không làm (D2, D30) |
 | 22 | Tắt tiếng Việt khi bàn phím hệ thống không phải tiếng Anh (`vOtherLanguage`) | không cần, vì Dấu tự là một nguồn đầu vào (suy luận) |
@@ -232,7 +232,7 @@ Dấu không làm tính năng này (D5, D2). Dấu chỉ có một input mode ti
 
 ### 2.20 Macro, viết hoa đầu câu, bảng mã, chuyển mã
 
-Macro tra cụm vừa gõ ở Space hoặc dấu câu. Macro có thể tự viết hoa theo kiểu gõ và chạy cả ở chế độ Anh. Tính năng viết hoa chữ đầu chạy sau ". " hoặc Enter. OpenKey có các bảng mã TCVN3, VNI-Windows, Unicode tổ hợp, CP1258 và công cụ chuyển mã. Dấu không làm các tính năng này (D3) và chỉ xuất NFC.
+Macro tra cụm vừa gõ ở Space hoặc dấu câu. Macro có thể tự viết hoa theo kiểu gõ và chạy cả ở chế độ Anh. Tính năng viết hoa chữ đầu chạy sau ". " hoặc Enter. OpenKey có các bảng mã TCVN3, VNI-Windows, Unicode tổ hợp, CP1258 và công cụ chuyển mã. Dấu làm viết hoa đầu câu theo luật riêng (D46), không làm các tính năng còn lại (D3) và chỉ xuất NFC.
 
 ## 3. Lỗi và điểm lạ (B1–B19)
 

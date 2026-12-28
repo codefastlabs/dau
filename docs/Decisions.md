@@ -59,6 +59,7 @@ Sổ này là nguồn chuẩn duy nhất cho mọi nguyên tắc (N) và quyết
 | [D43](#d43-ô-bỏ-qua-vùng-thay-chữ) | Ô bỏ qua vùng thay chữ | Dấu không xử lý riêng ô bỏ qua vùng thay chữ. Người dùng tự bật gạch chân để gõ đúng ở đó. Ghostty, Warp, CapCut và LibreOffice mang nhãn "Đề xuất". |
 | [D44](#d44-văn-xuôi-tiếng-việt) | Văn xuôi tiếng Việt | Tài liệu viết thành câu tiếng Việt tự nhiên, rõ ràng, đủ ý và giữ tối đa ý nghĩa gốc, không theo khuôn câu tiếng Anh; chữ trên trang web viết giọng trong sáng, trang nhã; văn bản trong `.claude/` viết bằng tiếng Anh. |
 | [D45](#d45-trang-web) | Trang web | Trang web là trang tĩnh dựng bằng TanStack Start bản React, nằm trong repo của Dấu ở `site/`, có tiếng Việt ở `/` và tiếng Anh ở `/en`, chỉ đếm lượt xem và sự kiện không cookie, không định danh. |
+| [D46](#d46-viết-hoa-đầu-câu) | Viết hoa đầu câu | Tuỳ chọn mặc định tắt: chữ đầu câu thành chữ hoa như khi người gõ nhấn ⇧. Không áp dụng ở app soạn mã và app đang bật gạch chân. |
 
 Cuối sổ: [Đã biết nhưng không làm](#đã-biết-nhưng-không-làm), [Đã cân nhắc và loại bỏ](#đã-cân-nhắc-và-loại-bỏ), [Câu hỏi mở](#câu-hỏi-mở).
 
@@ -78,8 +79,8 @@ Khi đang gõ, Dấu gọi vào ứng dụng đích ít nhất có thể.
 
 - Mỗi phím gọi `insertText` tối đa một lần. Phím khác ký tự kết thúc lần giữ chữ sau phím tắt (D11, ý "Bản sao phím bổ trợ") gọi thêm một lần cho chữ đang giữ.
 - Ở mọi app, ký tự mà engine để nguyên (chữ, số, dấu câu, dấu cách, phím không kèm ⌘, ⌃, ⌥) do Dấu chèn bằng `insertText` tại con trỏ (`NSNotFound`), không để phím đi thẳng. Phím đi thẳng chỉ gồm ⌫ (D32 (Backspace)), Return, Tab, Esc và mũi tên (trừ phím mà D13 (Gạch chân là đường lui cuối cùng) đổi thành ký tự ở màn hình terminal), phím chức năng, phím có ⌘, ⌃, ⌥, phím gõ đè vùng chọn (ý dưới), phím chết (phím không cho ký tự, như dấu ´ của bàn phím quốc tế), sự kiện mang nhiều ký tự một lúc và phím đến khi Dấu còn đang xử lý phím trước. Ký tự đến khi Dấu còn đang xử lý phím trước mà Dấu đang giữ chữ sau phím tắt thì vào hàng đang giữ. Với loại cuối, từ đang gõ kết thúc khi phím trước xong (D18 (Phòng thủ với IMK)). Không có ngoại lệ theo app (D5 (Quy tắc theo ứng dụng)).
-- Dấu hỏi vị trí con trỏ (`selectedRange`) ở mỗi phím có thay chữ, không tự cộng dồn từ một vị trí gốc. Chế độ gạch chân là ngoại lệ (D13 (Gạch chân là đường lui cuối cùng)). Ở ô chỉ giữ từ trước con trỏ (D11, ý "Ô chỉ giữ từ trước con trỏ"), Dấu tự tính vị trí từ chữ nó đã gửi và chỉ dùng câu trả lời để kiểm. Khi chưa chắc ô thuộc loại nào, lần thay ở đó đọc chữ một lần dù câu trả lời trùng vị trí Dấu theo dõi. Phím Dấu tự chèn và phím đi thẳng không hỏi, trừ lần đọc của D20 (Thêm dấu cho từ đã gõ), lần đọc của D11 (Kiểm tra ngữ cảnh) ở từ đã hết hợp lệ, lần hỏi ở ký tự Dấu tự chèn đầu tiên sau phím tắt hay sau phím không gõ chữ (Esc, ⌦, phím chức năng, phím chết, sự kiện mang nhiều ký tự) và lần hỏi khi ⌘, ⌃ hay ⌥ nhả ra mà không phím hay cú bấm nào kèm phím đó tới bộ gõ (cả hai ở D11, ý "Sau phím tắt"), lần hỏi ở phím không gõ chữ khi từ đang gõ sẽ được khôi phục (ý dưới), lần hỏi khi app có thể đã giữ Return lại (ý "Ngoại lệ app giữ Return"), lần hỏi khi ⌫ tới giữa từ và lần hỏi lại ở phím đầu tiên cần biết ⌫ đã xoá gì (cả hai ở D11, ý "⌫ trong từ"), cùng phím của ý "Ngoại lệ dò loại ô" dưới đây. Ngay sau `insertText` có vùng thay, Dấu hỏi thêm một lần để biết ô áp chữ ngay hay chọn vùng rồi mới gõ (D4, ý "Ô chọn rồi gõ"), tối đa ba lần mỗi lần kích hoạt, và thôi hỏi khi đã biết. Ký tự Dấu giữ lại sau phím tắt ở Chrome (D11, ý "Bản sao phím bổ trợ") không gọi gì vào app; khi Dấu thôi giữ, mọi ký tự đó đi trong một `insertText`, và phím khác ký tự kết thúc lần giữ có thêm lời gọi của chính nó.
-- Dấu chỉ đọc chữ trước con trỏ khi một quyết định cho phép, mỗi trường hợp một lần. Đó là lệch vị trí, từ đã hết hợp lệ, ⌫ trong từ (cả ba ở D11), phím đầu khi chưa biết chữ trước con trỏ (D20) và lời đòi chốt từ của app khi con trỏ đã qua khoảng trắng sau từ (D4 (Từ nước ngoài), ý "Khi app đòi chốt từ"), cùng các thao tác của ý dưới khi con trỏ đã ở sau vị trí Dấu theo dõi.
+- Dấu hỏi vị trí con trỏ (`selectedRange`) ở mỗi phím có thay chữ, không tự cộng dồn từ một vị trí gốc. Chế độ gạch chân là ngoại lệ (D13 (Gạch chân là đường lui cuối cùng)). Ở ô chỉ giữ từ trước con trỏ (D11, ý "Ô chỉ giữ từ trước con trỏ"), Dấu tự tính vị trí từ chữ nó đã gửi và chỉ dùng câu trả lời để kiểm. Khi chưa chắc ô thuộc loại nào, lần thay ở đó đọc chữ một lần dù câu trả lời trùng vị trí Dấu theo dõi. Phím Dấu tự chèn và phím đi thẳng không hỏi, trừ lần đọc của D20 (Thêm dấu cho từ đã gõ), lần đọc của D46 (Viết hoa đầu câu) ở chữ cái đầu của từ, lần đọc của D11 (Kiểm tra ngữ cảnh) ở từ đã hết hợp lệ, lần hỏi ở ký tự Dấu tự chèn đầu tiên sau phím tắt hay sau phím không gõ chữ (Esc, ⌦, phím chức năng, phím chết, sự kiện mang nhiều ký tự) và lần hỏi khi ⌘, ⌃ hay ⌥ nhả ra mà không phím hay cú bấm nào kèm phím đó tới bộ gõ (cả hai ở D11, ý "Sau phím tắt"), lần hỏi ở phím không gõ chữ khi từ đang gõ sẽ được khôi phục (ý dưới), lần hỏi khi app có thể đã giữ Return lại (ý "Ngoại lệ app giữ Return"), lần hỏi khi ⌫ tới giữa từ và lần hỏi lại ở phím đầu tiên cần biết ⌫ đã xoá gì (cả hai ở D11, ý "⌫ trong từ"), cùng phím của ý "Ngoại lệ dò loại ô" dưới đây. Ngay sau `insertText` có vùng thay, Dấu hỏi thêm một lần để biết ô áp chữ ngay hay chọn vùng rồi mới gõ (D4, ý "Ô chọn rồi gõ"), tối đa ba lần mỗi lần kích hoạt, và thôi hỏi khi đã biết. Ký tự Dấu giữ lại sau phím tắt ở Chrome (D11, ý "Bản sao phím bổ trợ") không gọi gì vào app; khi Dấu thôi giữ, mọi ký tự đó đi trong một `insertText`, và phím khác ký tự kết thúc lần giữ có thêm lời gọi của chính nó.
+- Dấu chỉ đọc chữ trước con trỏ khi một quyết định cho phép, mỗi trường hợp một lần. Đó là lệch vị trí, từ đã hết hợp lệ, ⌫ trong từ (cả ba ở D11), phím đầu khi chưa biết chữ trước con trỏ (D20), chữ cái đầu của từ khi chưa biết từ đó có mở đầu câu không (D46 (Viết hoa đầu câu), chỉ khi bật) và lời đòi chốt từ của app khi con trỏ đã qua khoảng trắng sau từ (D4 (Từ nước ngoài), ý "Khi app đòi chốt từ"), cùng các thao tác của ý dưới khi con trỏ đã ở sau vị trí Dấu theo dõi.
 - Ở phím không gõ chữ (phím di chuyển con trỏ, Esc, ⌦, phím chức năng, phím chết, sự kiện mang nhiều ký tự), phím tắt và lúc ⌘ nhấn xuống, cùng ⌫, cú bấm chuột và lúc ⌃ nhấn xuống ở app thuộc ý "Ngoại lệ app giữ Return", khi từ đang gõ sẽ được khôi phục nếu kết thúc (D4, ý "Ranh giới từ không tới bộ gõ"), Dấu hỏi `selectedRange` một lần, đọc chữ tối đa một lần và gọi `insertText` tối đa một lần. Ở ⌫, Dấu cũng hỏi khi từ sẽ được khôi phục là từ thiếu chữ vừa gõ ("law", Return, "n", ⌫). Từ không đổi khi kết thúc hay không có từ thì không gọi gì vào app, trừ lần hỏi ở ⌫ dưới đây.
 - Ở ⌫ trong từ đang gõ, Dấu hỏi `selectedRange` một lần trước khi app xử lý phím đó, ở mọi app và với mọi từ, và đọc chữ tối đa một lần khi con trỏ không ở vị trí Dấu theo dõi hay khi chưa có vị trí đó (D11, ý "⌫ trong từ"). ⌫ ngoài từ không hỏi vị trí, trừ ở ô chữ của AppKit (ý dưới).
 - Ở ô chữ của AppKit, ⌫ ngoài từ cũng hỏi `selectedRange` một lần. Phím ngay sau ⌫ ở đó hỏi một lần, và đọc chữ một lần khi con trỏ còn nguyên chỗ (D11, ý "⌫ trong từ"); phím vốn đã hỏi hay đọc thì dùng chung. Mũi tên, Esc, phím tắt và phím sau một ⌫ xoá vùng chọn thì không hỏi. Để biết ô có thuộc loại này không, ở mọi app Dấu hỏi `validAttributesForMarkedText` một lần ở ⌫ đầu tiên của mỗi lần kích hoạt.
@@ -148,7 +149,7 @@ Dấu chỉ chạy trên macOS, tối thiểu macOS 14, là binary universal (Ap
 
 ### D3. Không macro, chỉ Unicode dựng sẵn
 
-Dấu không làm macro (macOS đã có Thay thế văn bản), viết hoa đầu câu, bảng mã cũ (TCVN3, VNI-Windows…) hay công cụ chuyển mã (N1). Dấu chỉ xuất Unicode dựng sẵn (NFC).
+Dấu không làm macro (macOS đã có Thay thế văn bản), bảng mã cũ (TCVN3, VNI-Windows…) hay công cụ chuyển mã (N1). Dấu chỉ xuất Unicode dựng sẵn (NFC).
 
 ### D4. Từ nước ngoài
 
@@ -350,7 +351,7 @@ Dấu không bật `.latencyCritical` hay `beginActivity` theo mặc định. D�
 
 ### D15. Cài đặt mặc định
 
-Kiểu gõ mặc định là Telex. Vị trí dấu thanh mặc định là kiểu mới (hoà, thuý). Đặt dấu tự do, tự khôi phục từ không phải tiếng Việt và "Thêm dấu cho từ đã gõ" mặc định bật. Nhóm Nâng cao (gõ tắt phụ âm, cho phép z, f, w, j) mặc định tắt.
+Kiểu gõ mặc định là Telex. Vị trí dấu thanh mặc định là kiểu mới (hoà, thuý). Đặt dấu tự do, tự khôi phục từ không phải tiếng Việt và "Thêm dấu cho từ đã gõ" mặc định bật. Viết hoa đầu câu (D46 (Viết hoa đầu câu)) mặc định tắt. Nhóm Nâng cao (gõ tắt phụ âm, cho phép z, f, w, j) mặc định tắt.
 
 ### D16. Bảo trì và gỡ cài đặt
 
@@ -753,6 +754,26 @@ Tài liệu tiếng Việt viết thành câu đủ ý, tự nhiên, rõ ràng v
 
 **Xem thêm:** nội dung ở [`Website.md`](internal/Website.md); cấu hình và số đo ở [`WebsiteStack.md`](internal/research/WebsiteStack.md).
 
+### D46. Viết hoa đầu câu
+
+Khi người dùng bật tuỳ chọn này, chữ cái thường đầu tiên của một câu thành chữ hoa. Dấu xử lý chữ đó như khi người gõ nhấn ⇧, nên dấu, khôi phục từ (D4 (Từ nước ngoài)) và kiểu hoa (D34 (Chữ hoa với phím biến đổi)) theo đúng luật của chữ hoa ("camr own banj. henj gawpj laij" → "Cảm ơn bạn. Hẹn gặp lại"). Tuỳ chọn mặc định tắt (D15 (Cài đặt mặc định)).
+
+- **Câu bắt đầu** ở đầu ô, đầu dòng mới và sau `.`, `!`, `?` kèm dấu cách. Giữa dấu kết câu và dấu cách có thể có dấu đóng ngoặc kép. Dấu mở ngoặc kép và "(" đứng ngay trước chữ thì tính là thuộc về chữ đó.
+- **Không phải đầu câu:** sau dấu ba chấm, sau chữ viết tắt mà mỗi chữ cái có một dấu chấm ("v.v.", "U.S.") và sau dấu kết câu không kèm dấu cách ("dau.app").
+- **Rút lại:** người gõ ⌫ ngay sau khi chữ hoa vừa hiện rồi gõ lại đúng chữ cái đó thì chữ giữ nguyên như đã gõ. Chữ đã giữ thường như vậy mà ⌫ rồi gõ lại ngay thì vẫn là chữ thường. Mọi trường hợp khác vẫn viết hoa, vì người gõ đang sửa lỗi gõ: gõ chữ cái khác, hay xoá cả từ rồi gõ lại ("chaop", xoá cả từ, "chaof" → "Chào"). Đã gõ xong từ mới muốn giữ chữ thường thì xoá về đầu câu, gõ chữ cái đó, ⌫ rồi gõ lại.
+- **Phạm vi:** tuỳ chọn không áp dụng ở bốn chỗ.
+  - App soạn mã, vì đầu dòng mã không phải đầu câu. Dấu nhận ra loại app này qua điều app tự khai trong Info.plist: app là terminal (vai trò `Shell`), hoặc app sửa (vai trò `Editor`) một loại tài liệu là mã nguồn. Dấu không dùng danh sách tên app (D5 (Quy tắc theo ứng dụng)).
+  - App đang bật gạch chân (D13 (Gạch chân là đường lui cuối cùng)), vì chế độ đó không đọc chữ trước con trỏ.
+  - Chữ gõ đè lên vùng chọn, vì phím đó đi thẳng cho app (N3 (Ít lời gọi vào ứng dụng đích)).
+  - Ký tự Dấu giữ lại sau phím tắt (D11 (Kiểm tra ngữ cảnh), ý "Bản sao phím bổ trợ"), vì khi đó app còn trả lời theo trạng thái trước phím tắt.
+- **Lời gọi vào app:** Dấu dùng chữ mà lần đọc của D20 (Thêm dấu cho từ đã gõ) đã lấy và các ký tự Dấu vừa gõ. Khi hai nguồn đó chưa đủ để biết, Dấu hỏi `selectedRange` và đọc chữ, mỗi thứ một lần, ở chữ cái đầu của từ. Đó là khi D20 đang tắt, khi con trỏ vừa đổi chỗ rồi người gõ dấu cách hay dấu câu trước, và sau hai dấu cách liền nhau, vì macOS có thể đổi chúng thành dấu chấm. Lần đọc như vậy không nhận được gì thì Dấu thôi đọc tới lần kích hoạt sau, và chữ giữ nguyên như đã gõ.
+
+**Hệ quả đã chấp nhận:** từ sau chữ viết tắt có một dấu chấm được viết hoa ("TP. hồ" → "TP. Hồ", "vd. cà phê" → "vd. Cà phê"). Ô tên đăng nhập và ô địa chỉ cũng nhận chữ đầu viết hoa, vì IMK không cho biết loại ô. App soạn mã không khai loại tài liệu nào thì Dấu không nhận ra. Cả ba ca đều sửa được bằng ý "Rút lại" hoặc bằng cách tắt tuỳ chọn. Khi trước con trỏ app chỉ cho thấy đúng một dấu cách, Dấu giữ chữ như đã gõ, vì Google Docs luôn chỉ đưa một ký tự dù con trỏ ở giữa câu. Cũng ở Google Docs khi không bật gạch chân, chữ đứng ngay sau "(" hay dấu mở ngoặc kép ở giữa câu bị viết hoa.
+
+**Vì sao:** đây là ngoại lệ có lý do đo được của N1 (Không làm lại việc hệ thống đã có). Cài đặt "Capitalize words automatically" của macOS bỏ sót mọi từ có phím cuối làm đổi chữ, mà dấu thanh thường gõ ở cuối từ. Cài đặt đó cũng không chạy khi app tắt tự sửa chính tả. Tuỳ chọn mặc định tắt vì nhiều ô không chứa câu văn.
+
+**Xem thêm:** số đo cài đặt của macOS ở [`Compatibility.md`](internal/Compatibility.md) mục 6.1.
+
 ## Đã biết nhưng không làm
 
 Bộ gõ khác có các tính năng dưới đây, còn Dấu cố ý không làm; muốn làm thì sửa quyết định được dẫn trước. Cột "Bộ gõ khác có" theo `docs/internal/research/OpenKeyNotes.md` (OpenKey) và `docs/internal/research/external-test-inputs/README.md` (uvie-rs); "—" là chưa đối chiếu.
@@ -760,7 +781,6 @@ Bộ gõ khác có các tính năng dưới đây, còn Dấu cố ý không là
 | Tính năng | Bộ gõ khác có | Vì sao Dấu không làm |
 |---|---|---|
 | Macro, gõ tắt văn bản | OpenKey | D3, N1 |
-| Viết hoa chữ đầu câu | OpenKey | D3 |
 | Bảng mã cũ (TCVN3, VNI-Windows, CP1258, Unicode tổ hợp), nhớ bảng mã theo ứng dụng | OpenKey | D3 |
 | Công cụ chuyển mã, kể cả chuẩn hoá Unicode cho chữ dán vào | OpenKey | D3, N1 |
 | Tự đổi Việt/Anh theo ứng dụng | OpenKey | D5, D2 |

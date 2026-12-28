@@ -1,4 +1,5 @@
 import DauEngine
+import DauShared
 import Foundation
 
 /// What `InPlaceComposer` remembers, one struct for each moment it is forgotten: when the next key
@@ -122,6 +123,10 @@ extension InPlaceComposer {
         /// The key was a ⌫ the app deletes itself, deleting text the tracker knows: where the
         /// caret was before it (`CursorTracker.caretBeforeDeletion`).
         var caretBeforeDeletion: Int?
+        /// The key was this letter, the first of a sentence (`sentenceCased`), as typed.
+        var sentenceLetter: Unicode.Scalar?
+        /// The key was a ⌫ right after `sentenceLetter`.
+        var deletedSentenceLetter: Unicode.Scalar?
         /// The key was a ⌫ in the word: what the app answered before acting on it.
         var backspaceAnswer: NSRange?
         /// The key was a ⌫ in a field that answers at once (`takeBackSpentBackspace`).
@@ -136,6 +141,8 @@ extension InPlaceComposer {
     /// What is known of the word being typed and of the text before the caret, until `reset`.
     struct WordState {
         var before = Before.unknown
+        /// Followed only while `capitalizesSentences`.
+        var textBefore = TextBeforeWord()
         /// The word was already checked against the app's text (D11, once per word).
         var checkedLockedWord = false
         /// The word as the app shows it while the engine lets every key in unchanged (D33, D20
@@ -182,6 +189,8 @@ extension InPlaceComposer {
     struct ActivationState {
         /// Reads in a row that got no position or no text (D20, "Phạm vi").
         var failedReads = 0
+        /// A read made only to tell a sentence start got no position or no text (`readTextBefore`).
+        var hidesTextBefore = false
         /// Time of the previous key or click (`NSEvent.timestamp`, seconds).
         var lastEventTime: TimeInterval?
         /// A shortcut went to the app and no answer anchored the caret since

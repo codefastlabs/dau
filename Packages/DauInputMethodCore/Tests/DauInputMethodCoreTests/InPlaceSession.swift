@@ -31,6 +31,7 @@ struct InPlaceSession {
     init(_ text: String = "", settings: DauSettings = .defaults) {
         engine = VietEngine(options: settings.engineOptions)
         composer.addMarksEnabled = settings.addMarksToTypedWords
+        composer.capitalizesSentences = settings.capitalizeSentences
         doc = FakeDocument(text)
     }
 

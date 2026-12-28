@@ -14,6 +14,7 @@ struct DauSettingsTests {
         #expect(s.freeMarking)
         #expect(s.autoRestore)
         #expect(s.addMarksToTypedWords)
+        #expect(!s.capitalizeSentences)
         #expect(s.advanced == .off)
         #expect(!s.consonantShortcuts)
         #expect(!s.allowZFWJ)

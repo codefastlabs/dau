@@ -268,11 +268,16 @@ struct TypingCase {
         String(separator.map { $0 == "⏎" || $0 == "↩" ? "\n" : $0 })
     }
 
-    /// The field after the keys, typed 0.2 s apart, and 0.5 s after the mouse.
-    func typed(_ settings: DauSettings = .defaults, toldOfMouse: Bool = false) -> FakeDocument {
+    /// The field after the keys, typed 0.2 s apart, and 0.5 s after the mouse. `prepare` sets what an
+    /// older version, which this file is built with too, does not have.
+    func typed(
+        _ settings: DauSettings = .defaults, toldOfMouse: Bool = false,
+        prepare: (inout InPlaceComposer) -> Void = { _ in }
+    ) -> FakeDocument {
         var engine = VietEngine(options: settings.engineOptions)
         var composer = InPlaceComposer()
         composer.addMarksEnabled = settings.addMarksToTypedWords
+        prepare(&composer)
         let field = FakeDocument()
         field.isAppKitText = keys.contains(where: "▭␡".contains)
         let client: any InPlaceClient =

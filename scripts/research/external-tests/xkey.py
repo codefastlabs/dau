@@ -49,7 +49,7 @@ def map_settings(st):
     if st.get("vUseMacro") == "1":
         skip = "D3: macro"
     if st.get("vUpperCaseFirstChar") == "1":
-        skip = "D3: capitalise first letter"
+        skip = "D46: capitalise first letter"
     if st.get("vAdaptiveEnabled") == "true" or st.get("vInputType") == "2":
         skip = "their adaptive Telex+VNI method, no Dấu equivalent"
     if st.get("vLanguage") == "0":
@@ -76,7 +76,7 @@ for fname in FILES:
         b0 = tm.end() - 1
         body = text[b0:match_close(text, b0)]
         if "vAutoCaps" in body or "UpperCaseFirstChar" in body:
-            s.skip("D3: capitalise first letter / macro caps (tests)")
+            s.skip("D46: capitalise first letter; D3: macro caps (tests)")
             continue
         body = unroll_loops(body, KEY_CALL)
         ev = []
@@ -225,7 +225,7 @@ for i, (v, _) in enumerate(literals(m.group(1)), 1):
           None, "their check: screen equals engine buffer (invariant), no expected text")
 
 s.skip("telex_test_suite.csv: corpus produced by another engine (origin and licence not stated), not used", 8046)
-s.skip("VNEngineAutoCapitalizeTests.swift: D3 capitalise first letter (whole file)", 1)
+s.skip("VNEngineAutoCapitalizeTests.swift: D46 capitalise first letter (whole file)", 1)
 s.skip("VNEngineAdaptiveTests.swift: adaptive Telex+VNI method (whole file)", 1)
 s.skip("other XKeyTests files: app plumbing (event tap, AX, settings, sync, macro manager), not typing", 1)
 for f, fns in unextracted.items():

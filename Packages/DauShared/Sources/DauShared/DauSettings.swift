@@ -39,6 +39,8 @@ public struct DauSettings: Sendable, Codable, Equatable {
     /// "Add marks to typed words" (D20), handled by the input method rather than
     /// `EngineOptions`.
     public var addMarksToTypedWords: Bool
+    /// "Capitalize the start of sentences" (D46), handled by the input method.
+    public var capitalizeSentences: Bool
     public var advanced: Advanced
     /// Per-app rules (D5, D13), at most one per bundle ID, in display order.
     public private(set) var appRules: [AppRule]
@@ -49,6 +51,7 @@ public struct DauSettings: Sendable, Codable, Equatable {
         freeMarking: Bool = true,
         autoRestore: Bool = true,
         addMarksToTypedWords: Bool = true,
+        capitalizeSentences: Bool = false,
         advanced: Advanced = .off,
         appRules: [AppRule] = []
     ) {
@@ -57,6 +60,7 @@ public struct DauSettings: Sendable, Codable, Equatable {
         self.freeMarking = freeMarking
         self.autoRestore = autoRestore
         self.addMarksToTypedWords = addMarksToTypedWords
+        self.capitalizeSentences = capitalizeSentences
         self.advanced = advanced
         self.appRules = Self.merged(appRules)
     }
@@ -130,7 +134,7 @@ public struct DauSettings: Sendable, Codable, Equatable {
 
     private enum CodingKeys: String, CodingKey {
         case typingMethod, tonePlacement, freeMarking, autoRestore, addMarksToTypedWords
-        case advanced, appRules
+        case capitalizeSentences, advanced, appRules
     }
 
     public init(from decoder: any Decoder) throws {
@@ -147,6 +151,7 @@ public struct DauSettings: Sendable, Codable, Equatable {
             freeMarking: value(.freeMarking, d.freeMarking),
             autoRestore: value(.autoRestore, d.autoRestore),
             addMarksToTypedWords: value(.addMarksToTypedWords, d.addMarksToTypedWords),
+            capitalizeSentences: value(.capitalizeSentences, d.capitalizeSentences),
             advanced: value(.advanced, d.advanced),
             appRules: rules
         )
@@ -177,6 +182,7 @@ public struct DauSettings: Sendable, Codable, Equatable {
         try c.encode(freeMarking, forKey: .freeMarking)
         try c.encode(autoRestore, forKey: .autoRestore)
         try c.encode(addMarksToTypedWords, forKey: .addMarksToTypedWords)
+        try c.encode(capitalizeSentences, forKey: .capitalizeSentences)
         try c.encode(advanced, forKey: .advanced)
         try c.encode(appRules, forKey: .appRules)
     }
