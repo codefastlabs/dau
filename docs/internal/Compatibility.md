@@ -749,6 +749,11 @@ Một ứng dụng mới vì vậy cần gõ ở một ô cho mỗi loại, thê
   - Tắt "Correct Spelling Automatically" của TextEdit thì không từ nào được viết hoa (0/17 mỗi bộ gõ), dù "Capitalize words automatically" vẫn bật.
   - Ở ô `textarea` của trang thử trên Safari và Chrome, không từ nào được viết hoa (0/17 mỗi bộ gõ, mỗi trình duyệt). Trang thử đặt `spellcheck="false"`; ô không đặt thuộc tính đó thì chưa đo.
   - `NSSpellChecker.requestCandidates` có đề xuất chữ hoa cho cả hai loại từ. Vì sao app không áp đề xuất sau một lần thay chữ thì chưa rõ.
+- **Tuỳ chọn "Tự viết hoa đầu câu" của Dấu (D46 (Viết hoa đầu câu)) viết hoa đúng mọi từ đầu câu đã đo.** Đo ngày 28/12/2026 (máy M1 Pro, macOS 27.3.1, bản Release `278ab9b1`, Telex, 80 ± 30 ms, một lượt mỗi ô, tuỳ chọn bật) bằng hai đoạn văn của gạch đầu dòng trên.
+  - TextEdit 1.21, Notes 4.13, Mail 16.0 và ô `textarea` trên Safari và Chrome đúng 17/17 từ đầu câu mỗi app. Trình soạn thảo TipTap trong Chrome đúng 8/8 từ của đoạn thứ nhất. "nghe" sau `...` vẫn là chữ thường.
+  - Ở Safari và Chrome, `i⌫iphone` và `i⌫ipad` ở đầu câu giữ chữ thường (4/4). "chaop" xoá bằng ⌥⌫ rồi gõ lại `chaof` ra "Chào" (2/2). Ở ba app AppKit, macOS tự sửa hai từ đó thành "iPhone" và "iPad".
+  - Ở VS Code (tệp) và Terminal, chữ đầu câu giữ nguyên chữ thường ("tôi đi. iphone đẹp quá.").
+- **Hai dấu cách liền nhau không thành dấu chấm khi gõ bằng Dấu.** Đo ngày 28/12/2026 (cùng máy và cùng bản, "Add period with double-space" của macOS đang bật): `xong  banj ddi. ` ra "Xong  bạn" ở TextEdit (3/3), Notes (2/2) và Mail (1/1) khi tuỳ chọn viết hoa bật hoặc tắt (tắt: 1 lượt ở TextEdit). Telex của Apple ra "Xong. bạn" ở TextEdit (1/1). Cơ chế chưa rõ.
 - Hệ thống hiện chữ định sửa trong một bong bóng dưới từ khi người gõ dừng sau từ đó. Dấu cách chấp nhận chữ trong bong bóng.
 - Giới hạn và cách Dấu xử lý nằm ở D4 (đoạn "Giới hạn đã biết") và D20 (ý "Từ hệ thống vừa sửa"). Người dùng hoàn tác bằng ⌘Z hoặc bấm vào chữ bị sửa.
 - Tự sửa là thuộc tính của từng ô, do ứng dụng quyết định (ví dụ `NSTextView.isAutomaticSpellingCorrectionEnabled`, https://developer.apple.com/documentation/appkit/nstextview/isautomaticspellingcorrectionenabled).
