@@ -26,7 +26,8 @@ struct TypingCase {
     let expected: String?
     /// It must hold what these keys give at the same settings, the input method told of the mouse.
     var asTold: String?
-    /// What must come out rests on D20: with D20 off only a change between versions says something.
+    /// What must come out rests on D20. With D20 off `expected` says nothing, and what `asTold` gives
+    /// with it on is right too: the letters may go on in the word before the caret or start a new one.
     var needsD20 = false
 
     /// Keys and the word they give, alone and before any separator.
@@ -172,8 +173,7 @@ struct TypingCase {
     }
 
     /// `count` lines whose last word, a slip and its ⌫ in half of them, is clicked into, selected, or
-    /// taken back by an undo with the mouse, and goes on or ends after that. With D20 off, letters
-    /// typed after the undo may go on in the word it left or start a new one.
+    /// taken back by an undo with the mouse, and goes on or ends after that.
     static func linesWithUnseenMouse(
         _ count: Int, of words: [(keys: String, shown: String)] = words
     ) -> [TypingCase] {
@@ -390,13 +390,18 @@ struct TypingCase {
         return field
     }
 
-    /// The text at `settings`; nil when only a change between versions says something.
-    func expected(_ settings: DauSettings) -> String? {
-        if needsD20, !settings.addMarksToTypedWords { return nil }
-        if let asTold {
-            return TypingCase(keys: asTold, expected: nil).typed(settings, toldOfMouse: true).text
+    /// The texts that are right at `settings`; none when only a change between versions says something.
+    func expected(_ settings: DauSettings) -> [String] {
+        let lacksD20 = needsD20 && !settings.addMarksToTypedWords
+        guard let asTold else { return lacksD20 ? [] : expected.map { [$0] } ?? [] }
+        var tries = [settings]
+        if lacksD20 {
+            var withD20 = settings
+            withD20.addMarksToTypedWords = true
+            tries.append(withD20)
         }
-        return expected
+        let told = TypingCase(keys: asTold, expected: nil)
+        return tries.map { told.typed($0, toldOfMouse: true).text }
     }
 }
 
@@ -480,11 +485,11 @@ struct TypingChangeTests {
         cases += TypingCase.linesWithNoText(300).filter { $0.expected != nil }
         cases += TypingCase.linesWithSpentBackspaces(300)
         for item in cases + cases.map(\.inAppKitText) {
-            #expect(item.typed().text == item.expected(.defaults), "\(item.keys)")
+            #expect(item.expected(.defaults).contains(item.typed().text), "\(item.keys)")
         }
         for item in TypingCase.linesWithCorrections(300) where item.expected != nil {
             for typed in [item.inAppKitText, item.inWebKitPage] {
-                #expect(typed.typed().text == typed.expected(.defaults), "\(typed.keys)")
+                #expect(typed.expected(.defaults).contains(typed.typed().text), "\(typed.keys)")
             }
         }
         for item in TypingCase.lines(300, of: TypingCase.vniWords) {
@@ -502,7 +507,8 @@ struct TypingChangeTests {
         #expect(TypingCase(keys: keys, expected: nil).typed().text == "browser design ")
     }
 
-    /// One line per case: settings, keys, expected text or "-", text, calls into the app.
+    /// One line per case: settings, keys, the right texts with "¦" between them or "-", text, calls
+    /// into the app.
     /// DAU_TYPING_KEYS is a file with one sequence a line, typed instead of the lists.
     @Test("write what every case gives", .enabled(if: environment["DAU_TYPING_OUT"] != nil))
     func write() throws {
@@ -535,8 +541,9 @@ struct TypingChangeTests {
         ] {
             for item in cases {
                 let field = item.typed(settings)
+                let right = item.expected(settings).joined(separator: "¦")
                 let fields = [
-                    name, item.keys, item.expected(settings) ?? "-", field.text,
+                    name, item.keys, right.isEmpty ? "-" : right, field.text,
                     String(field.calls.count),
                 ]
                 out +=

@@ -21,8 +21,8 @@
 #   -h, --help   print this text
 #
 # Copies, builds and results are in build/typing-change; the text of a commit is typed once and kept.
-# Exit status: 0 no sequence got worse; 1 a right text became wrong; 2 a bad call, or a version does
-# not build with these tests.
+# Exit status: 0 no sequence got worse; 1 a right text became wrong, or a wrong one has more wrong words
+# now; 2 a bad call, or a version does not build with these tests.
 set -uo pipefail
 root=${0:A:h:h:h}
 source $root/scripts/lib/log.sh
@@ -92,21 +92,45 @@ if (( $#keys )); then
   exit 0
 fi
 
-# Columns of each side: settings, keys, expected text or "-", text, calls.
-rm -f $work/{broken,fixed,wrong,changed}.tsv  # a run writes only the lists that have a line
+# Columns of each side: settings, keys, the right texts with "¦" between them or "-", text, calls.
+rm -f $work/{broken,worse,fixed,wrong,changed}.tsv  # a run writes only the lists that have a line
 paste $work/before.tsv $work/after.tsv | awk -F'\t' -v dir=$work '
+  # How many words of text are not those of the right text; where a word was lost or split, how many
+  # there are from the first wrong one to the last.
+  function wrong_words(text, right,    a, b, m, n, i, wrong, start, end) {
+    m = split(text, a, / |⏎/); n = split(right, b, / |⏎/)
+    if (m == n) {
+      for (i = 1; i <= n; i++) wrong += a[i] != b[i]
+      return wrong + (text != right && !wrong)
+    }
+    while (start < m && start < n && a[start + 1] == b[start + 1]) start++
+    while (end < m - start && end < n - start && a[m - end] == b[n - end]) end++
+    return (m > n ? m : n) - start - end
+  }
+  # The fewest, over the texts that are right; 0 for one of them.
+  function mistakes(text, rights,    list, n, i, wrong, least) {
+    n = split(rights, list, "¦")
+    for (i = 1; i <= n; i++) {
+      wrong = wrong_words(text, list[i])
+      if (i == 1 || wrong < least) least = wrong
+    }
+    return least
+  }
   $2 != $7 { bad = 1 }
   { kind = ""
     # Some expected texts are typed too, as those of a sequence told of the mouse: one that differs
     # between the versions is a change to look at, not a measure.
     if ($3 != $8) kind = "changed"
     else if ($8 == "-") { if ($4 != $9) kind = "changed" }
-    else if ($9 != $8) kind = $4 == $8 ? "broken" : "wrong"
-    else if ($4 != $8) kind = "fixed"
+    else {
+      was = mistakes($4, $8); is = $4 == $9 ? was : mistakes($9, $8)
+      if (is) kind = !was ? "broken" : is > was ? "worse" : "wrong"
+      else if (was) kind = "fixed"
+    }
     if (kind != "") { n[kind]++; print $2 "\t" $1 "\t" $4 "\t" $9 "\t" $8 > (dir "/" kind ".tsv") }
     before += $5; after += $10 }
-  END { print n["broken"] + 0, n["fixed"] + 0, n["wrong"] + 0, n["changed"] + 0, before, after, NR, bad + 0 }' \
-  | read -r broken fixed wrong changed calls_before calls_after total bad
+  END { print n["broken"] + 0, n["worse"] + 0, n["fixed"] + 0, n["wrong"] + 0, n["changed"] + 0, before, after, NR, bad + 0 }' \
+  | read -r broken worse fixed wrong changed calls_before calls_after total bad
 (( bad )) && log_die 2 "Hai bản không gõ cùng các chuỗi phím"
 
 show() { # kind count title: the shortest examples
@@ -116,12 +140,14 @@ show() { # kind count title: the shortest examples
     | awk -F'\t' '{ printf "      %s · %s → %s%s\n", $1, $3, $4, ($5 == "-" ? "" : " (đúng: " $5 ")") }'
 }
 show broken $broken "Đúng thành sai"
+show worse $worse "Vốn sai, nay sai thêm từ"
 show wrong $wrong "Trước và sau đều sai"
 show fixed $fixed "Sai thành đúng"
 show changed $changed "Chữ đổi, cần xem ca nào đúng hơn"
-log_facts "sequences: $total" "broken: $broken" "fixed: $fixed" "still_wrong: $wrong" "changed: $changed" \
+log_facts "sequences: $total" "broken: $broken" "worse: $worse" "fixed: $fixed" "still_wrong: $wrong" "changed: $changed" \
   "calls: $calls_before → $calls_after" "results: $work"
-if (( broken )); then
-  log_error "$broken chuỗi phím từ đúng thành sai"; log_done "Bản đang sửa gõ sai hơn $ref"; exit 1
+if (( broken + worse )); then
+  log_error "$broken chuỗi phím từ đúng thành sai, $worse chuỗi vốn sai nay sai thêm từ"
+  log_done "Bản đang sửa gõ sai hơn $ref"; exit 1
 fi
-log_done "Không chuỗi phím nào từ đúng thành sai"
+log_done "Không chuỗi phím nào gõ sai hơn $ref"
