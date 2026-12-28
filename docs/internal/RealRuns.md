@@ -84,7 +84,7 @@ Nêu hai, ba giả thuyết và mỗi giả thuyết dự đoán gì cho từng 
 
 ## Gốc trước, sửa sau
 
-Không sửa một lỗi khi chưa biết cơ chế gốc: ở lỗi gõ là app đưa cho bộ gõ chữ gì, theo hệ vị trí nào, đổi khi nào và vì sao. Trước khi viết bản sửa, nêu hai thiết kế, trong đó một thiết kế làm cho bản sửa không còn cần, rồi so bằng một phép đo nhỏ. Luật mới nói được bằng một câu là chạy khi nào; ca còn ngờ thì để ngoài bản sửa.
+Không sửa một lỗi khi chưa biết cơ chế gốc: ở lỗi gõ là app đưa cho bộ gõ chữ gì, theo hệ vị trí nào, đổi khi nào và vì sao. Trước khi viết bản sửa, nêu hai thiết kế, trong đó một thiết kế làm cho bản sửa không còn cần, rồi so bằng một phép đo nhỏ. Lỗi do một luật của Dấu chạy nhầm thì trước hết đếm trong log các lượt gõ thật, theo từng loại ô, xem luật đó đã có lần nào chạy đúng ở loại ô đang sai chưa. Chưa có lần nào thì luật không áp ở cả loại ô đó, thay vì sửa một dạng của nó. Luật mới nói được bằng một câu là chạy khi nào; ca còn ngờ thì để ngoài bản sửa.
 
 Dấu hiệu đang vá ngọn là bản sửa thứ hai cho cùng một luồng vẫn còn ca sai, hoặc bản sửa chỉ khớp đúng các trường log vừa thấy. Khoảng 100 dòng xử lý ca riêng cũng là dấu hiệu đó. Khi đó dừng sửa và tìm gốc; gốc chạm tới một quyết định thì xem lại quyết định đó.
 

@@ -7,8 +7,10 @@
 # Without --all it looks at the files that differ from HEAD (untracked ones too) and runs only what
 # they can break: the tests of the changed package and of the packages that use it, the tests of a
 # changed script, what the change does to typing (scripts/check-typing-change) and the mutants added
-# to the catalog or in a changed source. It asks first what the pre-commit hook will ask (format, comments). No package or
+# to the catalog. It asks first what the pre-commit hook will ask (format, comments). No package or
 # app test reads a Markdown file, so one changed there picks none; tests of scripts do read them.
+# The other mutants wait for --all: they would take four fifths of this run, and each edit starts
+# them over.
 #   --ref REF   look at the files that differ from this commit instead; with --passed, the commit
 #               to ask about
 #   --all       every part of the last commit, as CI does and with every mutant; a part is skipped
@@ -187,14 +189,11 @@ else
 
   has '(Apps/*/Sources/*|Apps/Dau/*.swift|project.yml)' && { step "xcodegen" xcodegen generate; xcode_build Debug }
 
-  # A changed source line may be the one a mutant replaces, or leave a mutant of its file with no test
-  # that catches it: those run here. A change may do so in other files too, so --all asks for every one.
+  # A changed source line may be the one a mutant replaces: --list tells. Whether the tests still catch
+  # every mutant is for --all, once the code no longer changes.
   has '(Packages/*/Sources/*|scripts/check-mutants/*.tsv)' && step "danh mục mutant" scripts/check-mutants/check.sh --list
   added=(${(f)"$(git diff -U0 $commit -- scripts/check-mutants | sed -n $'s/^+\\([a-z0-9-]*\\)\t.*/\\1/p')"})
-  catalog=(scripts/check-mutants/*.tsv(N))
-  (( $#catalog )) && added+=(${(f)"$(awk -F'\t' 'NR == FNR { changed[$0]; next } $2 in changed { print $1 }' \
-    <(print -rl -- $changed) $catalog)"})
-  (( $#added )) && step "mutant mới và của file đã đổi" scripts/check-mutants/check.sh --only ${(j:,:)${(u)added}}
+  (( $#added )) && step "mutant mới" scripts/check-mutants/check.sh --only ${(j:,:)${(u)added}}
   if has 'Packages/(DauEngine|DauShared|DauInputMethodCore)/Sources/*' && (( ! $#failed )); then
     step "gõ thử so với ${commit[1,8]}" scripts/check-typing-change/check.sh --ref $commit
     (( dry )) || sed -n '/đổi, cần xem/,/^---/p' build/checks/*${commit[1,8]}.log | sed '/^---/d'

@@ -60,8 +60,8 @@ expect_eq "danh mục thêm bản: chỉ chạy bản mới" \
 git checkout -q -- scripts
 print -r -- key-bug$'\t'$CORE/Sources/Key.swift >> scripts/check-mutants/core.tsv; git commit -qam "test: a mutant of Key.swift"
 put $CORE/Sources/Key.swift two
-expect_eq "sửa mã: chạy lại đúng lỗi cũ của file đó" \
-  "$($ROOT/scripts/dev/check.sh --dry-run 2>/dev/null | sed -n 's/.*--only //p')" key-bug
+expect_eq "sửa mã: lỗi cũ của file đó để dành cho --all" \
+  "$($ROOT/scripts/dev/check.sh --dry-run 2>/dev/null | sed -n 's/.*--only //p')" ""
 git checkout -q -- $CORE
 put scripts/tests/perf-report-tests.sh 'cat # report.sh'
 expect_status "bước đọc bàn phím không treo" 0 $ROOT/scripts/dev/check.sh
