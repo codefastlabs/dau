@@ -160,7 +160,7 @@ final class DauInputController: IMKInputController {
             withCommand: event.modifierFlags.contains(.command),
             focus: KeyRouter.focusEffect(
                 modifiers: event.modifierFlags, key: event.charactersIgnoringModifiers),
-            time: event.timestamp, client: timed, sender: sender)
+            time: event.timestamp, isRepeat: event.isARepeat, client: timed, sender: sender)
         keySeq = record(result, calls: timed.calls, start: start, eventTime: event.timestamp)
         return result.consumed
     }
@@ -454,10 +454,13 @@ final class DauInputController: IMKInputController {
     private func apply(_ new: DauSettings) {
         settings = new
         let underline = UnderlineMode.isOn(settings: new, bundleID: clientApp)
+        let makesFullStop = NSSpellChecker.isAutomaticPeriodSubstitutionEnabled
         session.apply(
             new, underline: underline,
             inTerminal: underline && TerminalApp.isTerminal(bundleID: clientApp),
-            inCodeApp: new.capitalizeSentences && CodeApp.isCodeApp(bundleID: clientApp))
+            inCodeApp: (new.capitalizeSentences || makesFullStop)
+                && CodeApp.isCodeApp(bundleID: clientApp),
+            twoSpacesMakeFullStop: makesFullStop)
     }
 
     // MARK: - Input mode (D2)

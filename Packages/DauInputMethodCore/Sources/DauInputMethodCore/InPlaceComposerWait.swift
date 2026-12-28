@@ -193,6 +193,14 @@ extension InPlaceComposer {
         return read.end
     }
 
+    /// `readOnce` for a key that only looks at the text: the reads of D11 and D20 alone count for
+    /// `failedReadLimit`.
+    mutating func readUncounted(before location: Int, client: some InPlaceClient) -> String? {
+        let failedReads = activation.failedReads
+        defer { activation.failedReads = failedReads }
+        return readOnce(before: location, client: client)
+    }
+
     /// `readBefore`, or what a step before of this key read there (N3).
     mutating func readUnlessRead(before location: Int, client: some InPlaceClient) -> String? {
         guard let read = thisKey.read, read.location == location else {

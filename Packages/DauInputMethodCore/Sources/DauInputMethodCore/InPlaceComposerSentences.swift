@@ -18,13 +18,10 @@ extension InPlaceComposer {
     /// reset that alone do not tell. One `selectedRange` and one read (N3), until one gets nothing.
     mutating func readTextBefore(client: some InPlaceClient) {
         guard !readUnavailable, !activation.hidesTextBefore else { return }
-        // Only the reads of D11 and D20 count for `failedReadLimit`.
-        let failedReads = activation.failedReads
-        defer { activation.failedReads = failedReads }
         let selection = askSelection(client: client)
         guard selection.length == 0 || selection.location == NSNotFound else { return }
         guard selection.location != NSNotFound, selection.location >= 0,
-            let text = readOnce(before: selection.location, client: client)
+            let text = readUncounted(before: selection.location, client: client)
         else {
             activation.hidesTextBefore = true
             return
@@ -46,11 +43,7 @@ extension InPlaceComposer {
     /// `ending` was typed, after `word` if there was one. nil `word`: its letters are not known.
     mutating func noteTextBeforeNextWord(_ word: [Unicode.Scalar]?, ending: Unicode.Scalar) {
         guard capitalizesSentences else { return }
-        // macOS may put a full stop for the first of two spaces, which only the app's text shows.
-        let mayBeFullStop =
-            ending == " " && word?.isEmpty == true && wordState.textBefore.endsWithSpace
-            && wordState.textBefore.startsSentence == false
-        if let word, !mayBeFullStop {
+        if let word {
             wordState.textBefore.append(word)
         } else {
             wordState.textBefore = TextBeforeWord()

@@ -2,7 +2,7 @@
 
 Tài liệu này ghi những gì tài liệu và header chính thức của Apple nói về các API mà bộ gõ của Dấu dùng (`Apps/DauInputMethod`), cùng hệ quả của chúng cho các quyết định. Tài liệu chỉ ghi điều có nguồn. Chỗ nào là suy luận thì ghi rõ. Người góp mã đọc tài liệu này trước khi đổi chỗ gọi IMK trong bộ gõ.
 
-## Hiện trạng (20/12/2026)
+## Hiện trạng (28/12/2026)
 
 - Header đọc trong Xcode 27.1, SDK `MacOSX27.0.sdk`. Header chưa đọc lại trên SDK mới hơn.
 - Các hệ quả chính như sau:
@@ -95,3 +95,15 @@ Câu hỏi: một ô nhập trong app chủ có giữ được phím thô khi D�
   - Trên input context của field editor (đo bằng lldb), các thao tác sau đều để nguồn ở U.S.: đặt `allowedInputSourceLocales` về nil, gọi `deactivate`, gọi `deactivate` rồi `activate` hay gọi `makeFirstResponder(nil)`.
   - Đặt [`selectedKeyboardInputSource`](https://developer.apple.com/documentation/appkit/nstextinputcontext/selectedkeyboardinputsource) của chính input context đó về ID nguồn của Dấu thì nguồn trở lại Dấu ngay, 2/2 lượt, dù đã bỏ `allowedInputSourceLocales` trước hay chưa.
   - Kết luận: macOS chỉ tự trả lại nguồn của người dùng khi một input context khác nhận phím (ô khác, app khác). Khi cửa sổ đóng hay app thoát, app phải tự chọn lại nguồn.
+
+## Hai dấu cách thành dấu chấm
+
+macOS tự đổi hai dấu cách thành dấu chấm chỉ khi bộ gõ trả `false` cho **cả hai** phím. Đọc và đo trên macOS 27.3 ngày 28/12/2026; các tên dưới đây là API riêng của Apple, Dấu không gọi chúng.
+
+- **Chuỗi thay** đọc từ khoá `TISDoubleSpaceSubstitution` trong từ điển của input mode. Bốn kiểu gõ tiếng Việt của Apple khai `". "`. Header của SDK không nhắc tới khoá này.
+- **Nơi đổi** là `-[_IMKServerModern handleEvent_Common:…]` của InputMethodKit, chạy trong tiến trình của bộ gõ. Khi bộ gõ trả `true` cho một phím, hàm đó gọi `-[IMKDoubleSpaceEventHandler resetState]` và quên dấu cách trước. Khi bộ gõ trả `false`, hàm đó đọc hai ký tự trước con trỏ rồi thay dấu cách đầu bằng `insertText(_:replacementRange:)`.
+- **Bản thử với Dấu:** thêm khoá vào Info.plist không đổi được gì (0/4 app: TextEdit, Notes, Chrome, VS Code). Thêm khoá và trả riêng dấu cách thứ hai về app cũng vậy (0/2: TextEdit, VS Code). Telex của Apple đổi đúng ở TextEdit, Chrome và VS Code (3/3).
+- **Khoảng cách giữa hai phím** phải dưới 0,40 giây. Phím do giữ (`isARepeat`), ⌥Space và dấu cách không ngắt không tính.
+- **Ký tự trước dấu cách đầu:** macOS không đổi sau khoảng trắng, xuống dòng, U+200B và `! , - . : ; ? ‒ – — ‼ ‽ ⁈ ⁉ 、 。` cùng dấu chấm của năm hệ chữ khác (U+0589, U+06D4, U+0964, U+1362, U+166E). Mọi ký tự khác trong khoảng U+0021–U+D7FE đều đổi.
+- **Dấu ngoặc kép:** luật bỏ qua dấu ngoặc kép đứng sau các ký tự đó, nên "“xong.”" không đổi khi luật được hỏi với cả đoạn chữ. InputMethodKit chỉ hỏi với hai ký tự cuối, nên với bộ gõ của Apple đoạn đó thành "“xong.”." (suy luận từ mã; kiểm bằng cách gõ đoạn đó bằng Telex của Apple). Dấu hỏi với cả đoạn đã đọc.
+- **Cài đặt** đọc bằng `NSSpellChecker.isAutomaticPeriodSubstitutionEnabled`, API công khai từ macOS 10.12. Chương trình đang chạy thấy giá trị mới trong khoảng nửa giây sau khi cài đặt đổi.

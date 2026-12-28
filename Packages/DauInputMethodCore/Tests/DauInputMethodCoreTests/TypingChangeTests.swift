@@ -238,6 +238,28 @@ struct TypingCase {
             )
         }
 
+    /// `lines` where some words have two spaces after them, a third of them with one or two ⌫ at the
+    /// end and the word typed again after that.
+    static func linesWithTwoSpaces(_ count: Int) -> [TypingCase] {
+        var random = Seeded(state: 9)
+        return (0..<count).map { _ in
+            var (keys, text) = ("", "")
+            for _ in 0..<Int.random(in: 2...4, using: &random) {
+                let word = words.randomElement(using: &random)!
+                let separator = ["  ", " ", ", ", "⏎"].randomElement(using: &random)!
+                keys += word.keys + separator
+                text += word.shown + shown(separator)
+            }
+            guard Int.random(in: 0..<3, using: &random) == 0 else {
+                return TypingCase(keys: keys, expected: text)
+            }
+            let back = ["⌫", "⌫⌫"].randomElement(using: &random)!
+            let last = [0, 1].map { _ in words.randomElement(using: &random)!.keys }
+            return TypingCase(
+                keys: keys + last[0] + "  " + back + last[1] + "  ", expected: nil)
+        }
+    }
+
     /// `lines` in a field that gives no text, and `editedLines` where only a change says something.
     static func linesWithNoText(_ count: Int) -> [TypingCase] {
         (lines(count).filter { !$0.keys.contains("↩") } + editedLines(count)).map {
@@ -457,6 +479,7 @@ struct TypingChangeTests {
             + TypingCase.linesWithDeletedWords(2000) + TypingCase.linesWithUnseenBackspaces(2000)
             + TypingCase.linesWithUnseenMouse(3000) + TypingCase.linesWithCorrections(1500)
             + TypingCase.linesWithNoText(750) + TypingCase.linesWithSpentBackspaces(2000)
+            + TypingCase.linesWithTwoSpaces(1500)
         var vniCases =
             TypingCase.lines(1500, of: TypingCase.vniWords)
             + TypingCase.editedLines(1500, of: TypingCase.vniWords)

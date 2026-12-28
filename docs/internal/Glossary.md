@@ -47,6 +47,7 @@ Bảng này cho người viết chuỗi giao diện và tài liệu tiếng Vi�
 | restore non-Vietnamese words | tự khôi phục từ không phải tiếng Việt | Xem D4 (Từ nước ngoài). |
 | add marks to typed words | thêm dấu cho từ đã gõ | Xem D20 (Thêm dấu cho từ đã gõ). |
 | capitalize the start of sentences | tự viết hoa đầu câu | Xem D46 (Viết hoa đầu câu). |
+| add period with double-space | hai dấu cách thành dấu chấm | Cài đặt của macOS mà Dấu theo. Xem D47 (Hai dấu cách thành dấu chấm). |
 | consonant shortcuts | gõ tắt phụ âm | Xem D21 (Gõ tắt phụ âm). |
 | Smart Typing | Thông minh | Đây là một mục trong sidebar. |
 | underline | gạch chân | Từ này dùng cho quy tắc theo app: Underline / No Underline dịch là Có gạch chân / Không gạch chân (D5 (Quy tắc theo ứng dụng), D13 (Gạch chân là đường lui cuối cùng)). |

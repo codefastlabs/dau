@@ -120,9 +120,10 @@ extension InPlaceComposer {
         return Outcome(consumed: true, kind: .heldTyped)
     }
 
-    /// One key in in-place mode. `time` is the event's timestamp (nil if unknown).
+    /// One key in in-place mode. `time` is the event's timestamp (nil if unknown). `isRepeat`: the
+    /// key is held down.
     public mutating func handle(
-        _ route: KeyRoute, time: TimeInterval?, engine: inout VietEngine,
+        _ route: KeyRoute, time: TimeInterval?, isRepeat: Bool = false, engine: inout VietEngine,
         client: some InPlaceClient
     ) -> Outcome {
         if wordState.commitPending { reset(engine: &engine) }
@@ -135,7 +136,8 @@ extension InPlaceComposer {
                     shadow = nil
                 }
             }
-            var outcome = handleTracked(route, time: time, engine: &engine, client: client)
+            var outcome = handleTracked(
+                route, time: time, isRepeat: isRepeat, engine: &engine, client: client)
             if outcome.typedWordRead?.seeded == true, let plain = pendingShadow {
                 shadow = plain
                 shadowPrefix = lastSeededWord
@@ -159,7 +161,8 @@ extension InPlaceComposer {
             outcome.fieldClassification = activation.field.classification
             return outcome
         #else
-            var outcome = handleTracked(route, time: time, engine: &engine, client: client)
+            var outcome = handleTracked(
+                route, time: time, isRepeat: isRepeat, engine: &engine, client: client)
             outcome.backspaceWait = thisKey.wait
             outcome.backspaceTarget = thisKey.backspaceTarget
             outcome.tookBackBackspace = thisKey.tookBackBackspace
@@ -181,10 +184,11 @@ extension InPlaceComposer {
 
     /// `handleKey`, then whether the key undid a mark by a double key (`wordState.undidMarkLetters`).
     private mutating func handleTracked(
-        _ route: KeyRoute, time: TimeInterval?, engine: inout VietEngine,
+        _ route: KeyRoute, time: TimeInterval?, isRepeat: Bool, engine: inout VietEngine,
         client: some InPlaceClient
     ) -> Outcome {
         thisKey = KeyState(route, after: lastKey, in: wordState)
+        thisKey.isRepeat = isRepeat
         takeBackSpentBackspace(before: route, engine: &engine, client: client)
         lastKey = LastKey()
         var shownBefore: [Unicode.Scalar]?
@@ -310,7 +314,13 @@ extension InPlaceComposer {
             return handleEndWord(engine: &engine, client: client)
         case .character(let scalar):
             settleBackspace(before: .character(scalar), engine: &engine, client: client)
-            return handleCharacter(scalar, settled: settled, engine: &engine, client: client)
+            if let outcome = fullStop(settled: settled, sinceLast: sinceLast, client: client) {
+                return outcome
+            }
+            let outcome = handleCharacter(
+                scalar, settled: settled, engine: &engine, client: client)
+            lastKey.typedSpace = scalar == " " && outcome.consumed
+            return outcome
         }
     }
 

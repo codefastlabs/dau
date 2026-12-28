@@ -98,10 +98,11 @@ public final class TypingSession<Host: TypingSessionHost> {
 
     /// One key-down event. `withCommand`: ⌘ is down, so an ignored key may be a shortcut the app
     /// runs later than the keys typed after it. `focus`: `KeyRouter.focusEffect`. `terminalText`:
-    /// `KeyRouter.terminalText`.
+    /// `KeyRouter.terminalText`. `isRepeat`: the key is held down.
     public func handle(
         _ route: KeyRoute, terminalText: String? = nil, withCommand: Bool,
-        focus: KeyRouter.FocusEffect, time: TimeInterval, client: Host.Client, sender: Any
+        focus: KeyRouter.FocusEffect, time: TimeInterval, isRepeat: Bool = false,
+        client: Host.Client, sender: Any
     ) -> KeyResult {
         if heldKeys != nil {
             if case .character(let key) = route {
@@ -116,7 +117,9 @@ public final class TypingSession<Host: TypingSessionHost> {
             ? handleMarked(
                 route, terminalText: inTerminal ? terminalText : nil, client: client, sender: sender
             )
-            : KeyResult(inPlace.handle(route, time: time, engine: &engine, client: client))
+            : KeyResult(
+                inPlace.handle(
+                    route, time: time, isRepeat: isRepeat, engine: &engine, client: client))
         if route == .ignore, withCommand, !underline {
             if focus == .mayLeaveField || (focus == .changesNoText && fieldWasLeft) {
                 inPlace.noteFieldMayBeLeft()
@@ -314,10 +317,12 @@ public final class TypingSession<Host: TypingSessionHost> {
     /// Applies new settings. A change of mode or engine options in the middle of a word ends the
     /// word without restoring it (D4); a marked word is committed as shown before that.
     /// `inTerminal`: the client's app is a terminal, needed in underline mode only. `inCodeApp`:
-    /// it is a `CodeApp`, needed only while `DauSettings.capitalizeSentences`.
+    /// it is a `CodeApp`, needed only while `DauSettings.capitalizeSentences` or
+    /// `twoSpacesMakeFullStop`, the setting of macOS (D47).
     public func apply(
         _ settings: DauSettings, underline newUnderline: Bool,
-        inTerminal newInTerminal: Bool = false, inCodeApp: Bool = false
+        inTerminal newInTerminal: Bool = false, inCodeApp: Bool = false,
+        twoSpacesMakeFullStop: Bool = false
     ) {
         if newUnderline != underline || settings.engineOptions != engine.options {
             reset(sender: host.sessionSender)
@@ -331,6 +336,7 @@ public final class TypingSession<Host: TypingSessionHost> {
         // D20 "Thêm dấu cho từ đã gõ" (D15: on by default). Read here, never per key.
         inPlace.addMarksEnabled = settings.addMarksToTypedWords
         inPlace.capitalizesSentences = settings.capitalizeSentences && !inCodeApp
+        inPlace.twoSpacesMakeFullStop = twoSpacesMakeFullStop && !inCodeApp
     }
 
     // MARK: - Commit asked by the app (D4 "Khi app đòi chốt từ")

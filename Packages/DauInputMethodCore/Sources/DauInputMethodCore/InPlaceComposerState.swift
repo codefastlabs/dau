@@ -13,6 +13,8 @@ extension InPlaceComposer {
         var previous = LastKey()
         /// The key, when it is a character.
         var character: Unicode.Scalar?
+        /// The key is held down.
+        var isRepeat = false
 
         // MARK: The word when this key began
 
@@ -127,6 +129,8 @@ extension InPlaceComposer {
         var sentenceLetter: Unicode.Scalar?
         /// The key was a ⌫ right after `sentenceLetter`.
         var deletedSentenceLetter: Unicode.Scalar?
+        /// The key was a space this composer typed.
+        var typedSpace = false
         /// The key was a ⌫ in the word: what the app answered before acting on it.
         var backspaceAnswer: NSRange?
         /// The key was a ⌫ in a field that answers at once (`takeBackSpentBackspace`).

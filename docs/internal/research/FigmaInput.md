@@ -38,6 +38,6 @@ Các cách này chạy trên bản thử của Dấu, gõ "Hoom nay troiwf ddepj
 | `insertText` rỗng cho từng ký tự cuối, rồi thay ký tự còn lại bằng "ơi" | chỉ có "ơi" thay "o"; lần xoá bằng chuỗi rỗng không tới trang | "troiơif đepẹp" |
 | "ơ" thay "oi", rồi chèn "i" | "ơ" thay "oi", rồi "i" | "troơiời đepẹp" |
 
-- Khi chữ gửi vào dài hai ký tự, Figma không xoá gì, kể cả khi vùng thay chỉ có một ký tự.
+- Khi chữ gửi vào dài hai ký tự, Figma không xoá gì, kể cả khi vùng thay chỉ có một ký tự. Suy luận từ đó, chưa gõ: hai dấu cách liền nhau (D47 (Hai dấu cách thành dấu chấm)) ra "xong . " thay vì "xong. ". Kiểm bằng cách gõ "xong" và hai dấu cách trên vùng thiết kế khi thay tại chỗ.
 - Khi chữ gửi vào dài một ký tự và vùng thay cũng một ký tự, Figma thay đúng ("ô", "đ", "á").
 - Khi chữ gửi vào dài một ký tự mà vùng thay có hai ký tự, Figma xoá một ký tự ở một lần ("ơ") và không xoá gì ở ba lần ("ờ", "ẹ", "ọ"). Chưa rõ vì sao.

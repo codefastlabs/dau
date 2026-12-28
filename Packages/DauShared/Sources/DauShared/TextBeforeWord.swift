@@ -25,8 +25,6 @@ public struct TextBeforeWord: Equatable, Sendable {
         isWhole = false
     }
 
-    public var endsWithSpace: Bool { end.last.map(Self.isSpace) ?? false }
-
     /// nil: the known text does not reach far enough back to tell.
     public var startsSentence: Bool? {
         var rest = end[...]

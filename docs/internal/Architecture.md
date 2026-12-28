@@ -143,6 +143,7 @@ Mọi lần đọc chữ là một lần gọi `attributedSubstring` cho phần 
 | Dấu/biến đổi đầu tiên trong một từ đã hết hợp lệ, khi phím trước cách đủ `settleInterval` hoặc bộ đệm còn chữ có từ trước lần app trả lời trước | một lần, dùng lại cho lần thay của chính phím đó | tối đa một lần mỗi từ | D11 |
 | Chữ cái hoặc dấu thanh/biến đổi đầu tiên khi engine rỗng và chưa biết chữ trước con trỏ, ở mọi nhịp gõ | một lần, kể cả khi engine để nguyên phím | một lần | D20 |
 | Chữ cái thường đầu tiên của từ, chỉ khi `capitalizesSentences` bật, D20 không đọc ở phím đó và `TextBeforeWord` chưa đủ để biết từ có mở đầu câu không (`InPlaceComposer.readTextBefore`) | một lần | một lần; lần đọc không được gì thì thôi đọc tới lần kích hoạt sau | D46 (Viết hoa đầu câu), N3 |
+| Dấu cách tới dưới `InPlaceComposer.fullStopWindow` sau một dấu cách Dấu đã chèn, chỉ khi `twoSpacesMakeFullStop` bật và phím không phải do giữ (`InPlaceComposer.fullStop`) | một lần | một lần | D47 |
 | Chữ cái hoặc dấu thanh/biến đổi đầu tiên như hàng trên, khi câu trả lời có vùng chọn và engine để nguyên phím: phím đi thẳng, app tự thay vùng chọn (kind `overtype`) | một lần (lần của D20) | không | N3 (ý "Ngoại lệ gõ đè vùng chọn"), D20 |
 | Phím đến chưa tới `InPlaceComposer.backspaceWaitWindow` sau phím gõ đè vùng chọn | một lần, rồi chờ như sau ⌫ nếu câu trả lời vẫn là vùng chọn đó | như đường của phím đó sau khi chờ | N3 (ý "Ngoại lệ gõ đè vùng chọn") |
 | Phím đến chưa tới `InPlaceComposer.backspaceWaitWindow` sau một loạt phím di chuyển liền nhau (mũi tên, Home, End, Page Up, Page Down, kèm mọi phím bổ trợ; `KeyRoute.movesCaret`), khi Dấu biết vị trí con trỏ trước phím đầu của loạt | một lần, rồi chờ như sau ⌫ nếu câu trả lời vẫn là vị trí trước loạt, hay với loạt toàn ← → chưa tới vị trí cuối loạt | như đường của phím đó sau khi chờ | N3 (ý "Ngoại lệ sau phím di chuyển chưa áp") |
@@ -275,9 +276,19 @@ Phần này nằm ở `InPlaceComposerSentences.swift` (D46 (Viết hoa đầu c
 
 - **`TextBeforeWord`** (trong `DauShared`, dùng chung với `TypingPreview`) giữ vài ký tự cuối đứng trước từ và cho biết chúng có phải toàn bộ chữ trước con trỏ không. `startsSentence` trả nil khi chừng đó ký tự chưa đủ để kết luận. Giá trị này lấy từ lần đọc của D20 (`noteTextBefore`) và nối thêm từng từ vừa kết thúc (`noteTextBeforeNextWord`). `reset` và ⌫ ra ngoài từ đang gõ đưa nó về chưa biết.
 - **Rút lại:** `LastKey.sentenceLetter` nhớ chữ cái vừa mở đầu câu, và ⌫ ngay sau đó chuyển nó sang `LastKey.deletedSentenceLetter`. Phím kế tiếp là đúng chữ cái đó thì chữ giữ nguyên như đã gõ. Hai giá trị này chỉ sống tới phím kế tiếp; click, `reset` và `activate` xoá chúng.
-- **Hai dấu cách liền nhau** sau một từ đưa `TextBeforeWord` về chưa biết, nên chữ cái kế tiếp đọc lại chữ của app.
-- **App soạn mã:** `CodeApp` đọc `CFBundleDocumentTypes` trong Info.plist của app khi bộ gõ kích hoạt, chỉ khi tuỳ chọn bật. `TypingSession.apply` tắt `capitalizesSentences` ở app đó.
+- **App soạn mã:** `CodeApp` đọc `CFBundleDocumentTypes` trong Info.plist của app khi bộ gõ kích hoạt, chỉ khi tuỳ chọn này hay cài đặt hai dấu cách của macOS bật. `TypingSession.apply` tắt `capitalizesSentences` ở app đó.
 - `typeHeld` không gọi `sentenceCased`.
+
+#### Hai dấu cách thành dấu chấm
+
+Phần này nằm ở `InPlaceComposerFullStop.swift` (D47 (Hai dấu cách thành dấu chấm)). `LastKey.typedSpace` nhớ phím trước là dấu cách Dấu đã chèn. Ở dấu cách kế tiếp, `fullStop` đọc chữ trước con trỏ và thay dấu cách đầu qua `replace`, nên vị trí theo dõi và lần dò loại ô đi cùng đường với mọi lần thay chữ.
+
+- `takesFullStop` là luật của macOS về ký tự đứng trước, tính cả dấu ngoặc kép đứng sau dấu kết câu.
+- Câu trả lời của app phải trùng vị trí đang theo dõi. App trả lời chậm có thể cho thấy phần cuối của một từ gõ trước đó, trông giống hệt, nên khi lệch thì dấu cách đi như thường.
+- Khi không có vị trí nào đang theo dõi (sau cú bấm chuột hay mũi tên, hoặc khi D20 tắt), Dấu nhận câu trả lời nếu phím trước cách ít nhất `settleInterval`, cùng điều kiện với lần đọc của D20.
+- Dấu cách cũng đi như thường ở client chỉ giữ từ trước con trỏ (`Coordinates.heldText`) và khi `readUnavailable`.
+- Sau khi thay, `TextBeforeWord` nhận chữ có dấu chấm, nên chữ kế tiếp viết hoa khi D46 bật.
+- `DauInputController.apply` đọc `NSSpellChecker.isAutomaticPeriodSubstitutionEnabled` ở mỗi lần kích hoạt. `TypingSession.apply` tắt tính năng ở `CodeApp`.
 
 ### Backspace
 

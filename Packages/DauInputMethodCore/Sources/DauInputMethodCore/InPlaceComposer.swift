@@ -19,6 +19,9 @@ public struct InPlaceComposer {
         }
     }
 
+    /// D47 on for this client: the setting of macOS. Set as `addMarksEnabled` is.
+    public var twoSpacesMakeFullStop = false
+
     public init() {}
 
     var tracker = CursorTracker()

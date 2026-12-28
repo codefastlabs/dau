@@ -136,14 +136,13 @@ struct InPlaceComposerSentencesTests {
         }
     }
 
-    @Test("two spaces macOS made a full stop of start a sentence; two left as they are do not")
+    @Test("two spaces made a full stop start a sentence; two left as they are do not")
     func fullStopForTwoSpaces() {
         for addMarks in [true, false] {
-            for (shown, expected) in [("Xong. ", "Xong. Bạn "), ("Xong  ", "Xong  bạn ")] {
+            for (makesFullStop, expected) in [(true, "Xong. Bạn "), (false, "Xong  bạn ")] {
                 var s = InPlaceSession(settings: Self.settings(addMarks: addMarks))
-                s.type("xong  ")
-                s.doc.text = shown
-                s.type("banj ")
+                s.composer.twoSpacesMakeFullStop = makesFullStop
+                s.type("xong  banj ")
                 #expect(s.doc.text == expected)
                 #expect(s.overCalls == 0)
             }
