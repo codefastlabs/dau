@@ -1,6 +1,6 @@
 #!/bin/zsh
-# Offline test of scripts/dev/check.sh on a repository made by hand: which steps a change gets, and
-# when a commit counts as checked.
+# Offline test of scripts/dev/check.sh on a repository made by hand: which steps a change gets, what
+# they leave of the Mac and say while they run, and when a commit counts as checked.
 # Side effects: none
 #
 # Usage: scripts/tests/dev-check-tests.sh
@@ -71,6 +71,24 @@ put $CORE/Sources/New.swift one
 expect_eq "file chưa theo dõi cũng tính" "$($ROOT/scripts/dev/check.sh --dry-run 2>/dev/null | grep -c 'test DauInputMethodCore')" 1
 rm $CORE/Sources/New.swift
 
+commands_of() { # file: the commands of the steps a change of it gets
+  put $1 two
+  $ROOT/scripts/dev/check.sh --dry-run 2>/dev/null
+  git checkout -q -- $1
+}
+expect_eq "mọi swift test biên dịch tối đa hai việc" \
+  "$(commands_of Packages/DauEngine/Sources/Word.swift | grep 'swift test' | grep -vc -- '--jobs 2 ')" 0
+expect_eq "xcodebuild chạy tối đa hai việc" "$(commands_of Apps/Dau/Sources/App.swift | grep -c 'xcodebuild build .*-jobs 2 ')" 1
+put scripts/tests/perf-report-tests.sh 'ps -o nice= -p $$ > build/nice # report.sh'
+$ROOT/scripts/dev/check.sh >/dev/null 2>&1
+expect_eq "bước chạy ở mức ưu tiên thấp hơn script gọi nó" "$(( $(<build/nice) > $(ps -o nice= -p $$) ))" 1
+put scripts/tests/perf-report-tests.sh 'echo "    2/7 mutant"; echo "    3/7 mutant, còn khoảng 4 phút"; echo khác; sleep 2.5 # report.sh'
+expect_eq "bước dài nói đã chạy bao lâu và tới đâu" \
+  "$(DAU_PROGRESS_SECONDS=1 $ROOT/scripts/dev/check.sh 2>/dev/null | grep -m1 'đã 1 giây')" \
+  "    perf-report-tests: đã 1 giây · 3/7 mutant, còn khoảng 4 phút"
+expect_eq "bước ngắn không nói gì thêm" "$($ROOT/scripts/dev/check.sh 2>/dev/null | grep -c ': đã ')" 0
+git checkout -q -- scripts
+
 put scripts/tests/perf-report-tests.sh 'exit 1 # report.sh'
 expect_status "một bước hỏng thì thoát 1" 1 $ROOT/scripts/dev/check.sh
 git checkout -q -- scripts
@@ -99,6 +117,22 @@ DAU_CHECK_ROOT=$WORK/tree $ROOT/scripts/dev/check.sh --all >/dev/null 2>&1
 git worktree remove --force $WORK/tree
 expect_eq "phần đạt trong worktree vẫn tính sau khi xoá worktree" \
   "$($ROOT/scripts/dev/check.sh --passed 2>&1 | grep -o 'static.*')" static
+
+# A push brings nothing new to a part that is the same on origin/main.
+rm build/checks/passed
+git update-ref refs/remotes/origin/main HEAD~1
+expect_eq "chưa đạt phần nào: chỉ đòi phần khác origin/main" \
+  "$($ROOT/scripts/dev/check.sh --passed 2>&1 | grep -o 'static.*')" "static, scripts"
+expect_eq "--all bỏ qua phần giống hệt origin/main" \
+  "$($ROOT/scripts/dev/check.sh --all --dry-run 2>/dev/null | grep -c 'giống hệt origin/main')" 3
+$ROOT/scripts/dev/check.sh --all >/dev/null 2>&1
+expect_eq "phần bỏ qua vì giống origin/main không ghi là đã đạt" "$(cut -d' ' -f1 build/checks/passed | paste -sd, -)" scripts
+git update-ref refs/remotes/origin/main HEAD
+expect_status "commit đã ở origin/main: --passed thoát 0" 0 $ROOT/scripts/dev/check.sh --passed
+expect_eq "commit đã ở origin/main: --all nói không phải chạy gì" \
+  "$($ROOT/scripts/dev/check.sh --all 2>/dev/null | grep -c '^==> Không bước nào phải chạy')" 1
+git update-ref -d refs/remotes/origin/main
+
 expect_status "--all không đi cùng --ref" 2 $ROOT/scripts/dev/check.sh --all --ref HEAD~1
 expect_status "commit không có là gọi sai" 2 $ROOT/scripts/dev/check.sh --passed --ref nowhere
 test_done

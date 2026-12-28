@@ -1,12 +1,13 @@
 #!/bin/zsh
-# Stops a push to main that carries a fix of the input method never typed in a real app, or whose
-# commit has not passed every offline check on this Mac, then builds the site before a push that
+# Stops a push to main that carries a fix of the input method never typed in a real app, or that
+# changes a part of the repository this Mac has not checked offline, then builds the site before a push that
 # carries a commit touching site/, and stops the push when the build fails.
 # Side effects: builds (pnpm install into site/node_modules when missing; site/dist)
 # Usage: run by git, not by hand: `git push` passes <remote> <url> and the refs on stdin. No flags of
 # its own, so it parses no arguments. Exit status: 0 push may go on, 1 a fix has no typed result
-# (scripts/check-typed-fix/check.sh), a check has not passed for this content
-# (scripts/dev/check.sh --passed: it only looks, the run comes before the push) or the site build failed.
+# (scripts/check-typed-fix/check.sh), a check has not passed for this content, which is not the one of
+# origin/main either (scripts/dev/check.sh --passed: it only looks, the run comes before the push) or
+# the site build failed.
 # Why: main has no branch protection and the release "Công bố" step pushes straight to it, so this
 # is the check that runs before a broken site commit reaches main (docs/internal/research/WebsiteStack.md,
 # "Cách bảo vệ", layer 3), and before a fix does that came to main by a fast-forward, which runs no

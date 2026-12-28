@@ -8,7 +8,7 @@
 # Runs, with a stand-in for `swift` that reads the mutated source and answers with the lines of the
 # real one: killed, crashed, survived, build_error and timeout; a mutant the first run misses is
 # tested again with every test; a name in heavy-tests.txt that is no test; two workers at once,
-# each in its own copy; a red baseline; a run that is stopped leaves no process and a clean copy.
+# each in its own copy; how far a run says it is; a red baseline; a run that is stopped leaves no process and a clean copy.
 # Evidence: a caught mutant is not run again, and is again once the code, a package it depends on, the
 # compiler, the suite that caught it or a test file that suite uses changes; --fresh and --recheck run
 # it all the same; evidence of a catch the tests do not make is found out and dropped.
@@ -156,6 +156,8 @@ d=$(tsv caught $killed_row $crash_row $heavy_row); print -r -- $heavy_test > $d/
 checking $d; expect_eq "mọi mutant bị bắt thoát 0" $? 0
 expect_eq "bị bắt, sập và chỉ test nặng bắt được" "$(verdicts)" "only-slow=killed/all plain=killed/fast trap=crashed/fast "
 expect_eq "tóm tắt nêu tên mutant làm sập" "$(fact crashed)" "crashed: 1 trap"
+expect_eq "mutant bị bắt chỉ đếm, không kể tên" "$(fact killed)" "killed: 2"
+expect_eq "dòng cuối chỉ có kết luận" "$(tail -1 $dir/run.txt | grep -c '^==> ok · 3 mutant đều bị bắt · ')" 1
 expect_eq "tóm tắt nêu mutant phải chạy lần hai" "$(fact second_run)" "second_run: 1 only-slow"
 expect_eq "baseline và lần hai chạy mọi test, lần đầu bỏ test nặng" \
   "$(grep -c heavy=1 $FAKE_LOG)/$(grep -c heavy=0 $FAKE_LOG)" "2/3"
@@ -234,8 +236,9 @@ keep_evidence=0
 log_step "Hai worker"
 d=$(tsv two "$(row one 'let a = 1' 'let a = 2')" "$(row two 'let a = 1' 'let a = 22')" "$(row three 'let a = 1' 'let a = 222')")
 export FAKE_PAUSE=1
-checking $d --workers 2; expect_eq "hai worker thoát 0" $? 0
+DAU_PROGRESS_SECONDS=1 checking $d --workers 2; expect_eq "hai worker thoát 0" $? 0
 unset FAKE_PAUSE
+expect_eq "nói đã xong bao nhiêu và còn khoảng bao lâu" "$(grep -cE '^    [12]/3 mutant, còn khoảng [0-9]+ giây$' $dir/run.txt)" 1
 expect_eq "mỗi mutant một kết quả" "$(verdicts)" "one=killed/fast three=killed/fast two=killed/fast "
 expect_eq "mỗi worker dùng bản chép riêng" "$(sed 1d $FAKE_LOG | awk '{ print $4 }' | sort -u | wc -l | tr -d ' ')" 2
 expect_eq "hai mutant chạy cùng lúc" "$(sed 1d $FAKE_LOG | sort -n | awk 'NR > 1 && $1 < e { n = 1 } { e = $2 } END { print n + 0 }')" 1

@@ -22,6 +22,7 @@
 #   -h, --help     print this text
 # Environment: DAU_MUTANTS_ROOT is the repository root the data paths are relative to (default:
 # the root of this script); scripts/tests/check-mutants-tests.sh points it at a fixture.
+# DAU_PROGRESS_SECONDS is how often a run says how far it is (default 60).
 #
 # Data: every *.tsv next to the script, one mutant per line, six columns separated by one TAB,
 # lines starting with # are comments:
@@ -57,8 +58,9 @@
 # the mutant does not compile, a data problem), timeout, survived (the tests miss the bug).
 # Exit status: 0 every mutant killed or crashed; 1 any survived, build_error or timeout;
 # 2 a bad call, bad data or a red baseline.
-# Output (Vietnamese, via scripts/lib/log.sh): one line per mutant, in the order they end, then the
-# summary block.
+# Output (Vietnamese, via scripts/lib/log.sh): one line per mutant, in the order they end, a line
+# "N/M mutant, …" now and then, then the summary block. It names the mutants to look at; those killed
+# are only counted, results.tsv names them.
 set -uo pipefail
 setopt extended_glob
 here=${0:A:h}
@@ -219,7 +221,9 @@ typeset -i cores=$(sysctl -n hw.ncpu)
 typeset -i most=$(( cores / 2 > 2 ? cores / 2 : 2 ))
 (( workers > most )) && workers=$most
 (( workers > $#selected )) && workers=$#selected
-typeset -ri jobs=2   # compile jobs of one worker; swift build would take every core for each
+# Compile jobs of one worker, two in all when there are two workers; swift build would take every core
+# for each.
+typeset -ri jobs=$(( workers > 1 ? 1 : 2 ))
 
 # One slot per worker: the `swift test` it runs, the mutant, and the source file to put back.
 w_pid=() w_mutant=() w_file=() w_log=()
@@ -402,9 +406,22 @@ typeset -i settled_count=0
 results=$work/results.tsv
 : > $results
 for i in $kept; do killed+=($ids[i]); printf '%s\tkilled\t0.0\t-\tkept\n' $ids[i] >> $results; done
+typeset -F mutants_began=$EPOCHREALTIME progress_told=$EPOCHREALTIME
+progress() { # sets REPLY: how many mutants have a verdict, and how long the rest takes at that pace
+  REPLY="$settled_count/$#selected mutant"
+  (( settled_count == 0 )) || REPLY+=", còn khoảng $(log_duration $(( \
+    (EPOCHREALTIME - mutants_began) / settled_count * ($#selected - settled_count) )))"
+}
 show_progress() { # the live view's row while mutants run; elsewhere a mutant's phase is its result line
   (( DAU_LOG_LIVE && settled_count < $#selected )) || return 0
-  log_phase "Mutant" "$settled_count/$#selected mutant đã có kết quả"
+  progress
+  log_phase "Mutant" "$REPLY"
+}
+tell_progress() { # the same in a log, which scripts/dev/check.sh reads while it waits
+  (( DAU_LOG_LIVE || EPOCHREALTIME - progress_told < ${DAU_PROGRESS_SECONDS:-60} )) && return 0
+  progress_told=$EPOCHREALTIME
+  progress
+  log_detail "$REPLY"
 }
 settle() { # mutant verdict ok|fail run text
   local id=$ids[$1] took=$(log_duration $run_seconds)
@@ -462,11 +479,12 @@ while (( $#queue || running )); do
     start_mutant $k $i $logs/$ids[i].log ${(f)skips[$pkgs[i]]:-}
     running+=1
   done
+  tell_progress
   pause
 done
 for i in $unsettled; do
   start_mutant 1 $i $logs/$ids[i]-all.log
-  until poll_swift 1; do pause; done
+  until poll_swift 1; do tell_progress; pause; done
   judge 1 all
 done
 
@@ -481,15 +499,13 @@ left=(${(f)"$(worker_processes '[0-9]+')"})
 times > $work/times   # in this shell: a subshell has run no test
 cpu=$(awk '{ for (i = 1; i <= NF; i++) { split($i, t, /[ms]/); s += t[1] * 60 + t[2] } } END { printf "%.0f", s }' $work/times)
 log_facts "kept: $#kept" "rechecked: $#again" "cpu_seconds: $cpu" "wall_seconds: $SECONDS" "left_running: $#left" \
-  "killed: $#killed ${killed}" "crashed: $#crashed ${crashed}" "survived: $#survived ${survived}" \
+  "killed: $#killed" "crashed: $#crashed ${crashed}" "survived: $#survived ${survived}" \
   "build_error: $#build_error ${build_error}" "timeout: $#timeouts ${timeouts}" \
   "second_run: $#second_run ${second_run}" "logs: $logs" "results: $results"
 (( $#survived || $#build_error || $#timeouts )) && rc=1 || rc=0
-crash_note=''
-(( $#crashed == 0 )) || crash_note=" ($#crashed làm sập tiến trình test: ${(j:, :)crashed})"
 if (( rc )); then
-  log_done "${#survived} sống sót, ${#build_error} lỗi biên dịch, ${#timeouts} quá hạn, $(( $#killed + $#crashed )) bị bắt$crash_note"
+  log_done "${#survived} sống sót, ${#build_error} lỗi biên dịch, ${#timeouts} quá hạn, $(( $#killed + $#crashed )) bị bắt"
 else
-  log_done "$(( $#killed + $#crashed )) mutant đều bị bắt$crash_note"
+  log_done "$(( $#killed + $#crashed )) mutant đều bị bắt"
 fi
 exit $rc
