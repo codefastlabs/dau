@@ -23,7 +23,7 @@ dau/
 ├─ Resources/Brand/            # file nhận diện gốc (docs/internal/Brand.md)
 ├─ scripts/                    # script build, đo, phát hành: scripts/README.md
 ├─ site/                       # trang web TanStack Start prerender tĩnh, kèm appcast.xml (D45; docs/internal/research/WebsiteStack.md)
-├─ .github/                    # GitHub Actions và mẫu issue (docs/internal/Releasing.md)
+├─ .github/                    # GitHub Actions, mẫu issue và nút tài trợ (docs/internal/Releasing.md)
 └─ docs/                       # mục lục: docs/README.md
 ```
 
