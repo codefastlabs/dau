@@ -211,8 +211,8 @@ importers:
         version: 1.5.0(typescript@7.0.2)
     devDependencies:
       '@fontsource/be-vietnam-pro':
-        specifier: 5.3.1
-        version: 5.3.1
+        specifier: 6.0.0
+        version: 6.0.0
       '@lhci/cli':
         specifier: 0.18.0
         version: 0.18.0(@types/node@26.6.11)(supports-color@7.2.0)
@@ -349,8 +349,8 @@ packages:
       react-dom:
         optional: true
 
-  '@fontsource/be-vietnam-pro@5.3.1':
-    resolution: {integrity: sha512-IRgg84p2LEwImHh9JfPUdBPouFkanusHC5ADv9wabs3jhjwkOmCQuihK1SIksvgTcuP31fttcKV6ghbICE5uvw==}
+  '@fontsource/be-vietnam-pro@6.0.0':
+    resolution: {integrity: sha512-xPZyp1JShiYr+xbwc+L4aE0zr9k4WHPClP9FEknza/0vXQeziR0+Wi3COlNDKV8hqfHjMGFhGqUYvVhlDD7rjA==}
 
   '@formatjs/fast-memoize@3.1.8':
     resolution: {integrity: sha512-Y9YFFfeBDkAWmLWD3LVNHbHlyELsP2lYRNoY6+QhtPh1/ujCiX5QYBzAqe0cWdkCxKVezHLt0qjWz1veEUV7UA==}
@@ -2742,7 +2742,7 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@fontsource/be-vietnam-pro@5.3.1': {}
+  '@fontsource/be-vietnam-pro@6.0.0': {}
 
   '@formatjs/fast-memoize@3.1.8': {}
 
