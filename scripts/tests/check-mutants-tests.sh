@@ -250,7 +250,9 @@ d=$(tsv two "$(row one 'let a = 1' 'let a = 2')" "$(row two 'let a = 1' 'let a =
 export FAKE_PAUSE=1
 DAU_PROGRESS_SECONDS=1 checking $d --workers 2; expect_eq "hai worker thoát 0" $? 0
 unset FAKE_PAUSE
-expect_eq "nói đã xong bao nhiêu và khoảng mấy giờ xong" "$(grep -cE '^    [12]/3 lỗi cũ, xong khoảng [0-9]{2}:[0-9]{2} \(còn [0-9]+ giây\)$' $dir/run.txt)" 1
+# A slower machine says it more often.
+expect_eq "nói đã xong bao nhiêu và khoảng mấy giờ xong" \
+  "$(grep -qE '^    [12]/3 lỗi cũ, xong khoảng [0-9]{2}:[0-9]{2} \(còn [0-9]+ giây\)$' $dir/run.txt && print có)" có
 expect_eq "nói trước phải thử lại bao nhiêu, vì sao" "$(grep -c '^    0/3 lỗi cũ phải thử lại: 3 không có kết quả cũ dùng lại được$' $dir/run.txt)" 1
 expect_eq "mỗi mutant một kết quả" "$(verdicts)" "one=killed/fast three=killed/fast two=killed/fast "
 expect_eq "mỗi worker dùng bản chép riêng" "$(sed 1d $FAKE_LOG | awk '{ print $4 }' | sort -u | wc -l | tr -d ' ')" 2

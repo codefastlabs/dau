@@ -84,8 +84,8 @@ $ROOT/scripts/dev/check.sh >/dev/null 2>&1
 expect_eq "bước chạy ở mức ưu tiên thấp hơn script gọi nó" "$(( $(<build/nice) > $(ps -o nice= -p $$) ))" 1
 put scripts/tests/perf-report-tests.sh 'echo "    2/7 mutant"; echo "    3/7 mutant, còn khoảng 4 phút"; echo khác; sleep 2.5 # report.sh'
 expect_eq "bước dài nói đã chạy bao lâu và tới đâu" \
-  "$(DAU_PROGRESS_SECONDS=1 $ROOT/scripts/dev/check.sh 2>/dev/null | grep -m1 'đã 1 giây')" \
-  "    perf-report-tests: đã 1 giây · 3/7 mutant, còn khoảng 4 phút"
+  "$(DAU_PROGRESS_SECONDS=1 $ROOT/scripts/dev/check.sh 2>/dev/null | grep -m1 ': đã ' | sed 's/đã [0-9]* giây/đã N giây/')" \
+  "    perf-report-tests: đã N giây · 3/7 mutant, còn khoảng 4 phút"
 expect_eq "bước ngắn không nói gì thêm" "$($ROOT/scripts/dev/check.sh 2>/dev/null | grep -c ': đã ')" 0
 git checkout -q -- scripts
 
