@@ -213,6 +213,14 @@ public final class TypingSession<Host: TypingSessionHost> {
         return committed ? .commit : ended ?? .reset
     }
 
+    /// A mouse button went down before this key and `client` did not tell (`UnseenClick`). In underline
+    /// mode the client ends the marked text itself.
+    public func clickedUnseen(client: Host.Client, sender: Any?) {
+        guard !underline else { return }
+        typeHeldKeys(sender: sender)
+        inPlace.clickedUnseen(engine: &engine, client: client)
+    }
+
     // MARK: - Characters held after a ⌘ shortcut (D11 "Bản sao phím bổ trợ")
 
     /// What a modifier change is (`ModifierCopies.changed`). Call it for every change, while

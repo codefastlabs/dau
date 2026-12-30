@@ -13,7 +13,8 @@
 #   --keys KEYS  type this sequence instead of the lists, and print both texts; give it again for
 #                more. ⌫ and ← are keys, ⏎ a Return, ↩ a Return the app runs itself without the input
 #                method seeing it. ◂, ▣ and ↶ are the mouse in an app that does not tell of it: the
-#                caret one letter back, the word before it selected, the last change undone. At ✎ macOS
+#                caret one letter back, the word before it selected, the last change undone, and ◎ a
+#                click where the caret is. At ✎ macOS
 #                corrects the word before the last character, if it was seen to correct it; from ⊘
 #                on the field gives no text. ▭ at the start makes the field AppKit's own text view, and so does
 #                ␡, a ⌫ the app spends on a suggestion of its own, as Spotlight does. ▱ at the start

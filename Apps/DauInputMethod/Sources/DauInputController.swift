@@ -47,6 +47,7 @@ final class DauInputController: IMKInputController {
     /// The selected input source seen last (`InputSourceChange`), nil if unknown.
     private var lastSourceID: String?
     private var unseenShortcut = UnseenShortcut()
+    private var unseenClick = UnseenClick()
 
     // MARK: - Keys
 
@@ -126,6 +127,7 @@ final class DauInputController: IMKInputController {
             guard modifierAction != nil else { return false }
         case .leftMouseDown, .rightMouseDown, .otherMouseDown:
             unseenShortcut.noteEvent(modifiers: event.modifierFlags)
+            unseenClick.clickTold(clicks: Self.clicksOfLoginSession())
             let clicked = sender.map { ObjectIdentifier($0 as AnyObject) }
             let kind = session.mouseDown(
                 at: event.timestamp, sender: sender,
@@ -144,6 +146,10 @@ final class DauInputController: IMKInputController {
         noteClient(sender)
 
         let timed = TimedClient(client)
+        if event.type == .keyDown, unseenClick.keyDown(clicks: Self.clicksOfLoginSession()) {
+            session.clickedUnseen(client: timed, sender: sender)
+            perf.note("unseen-click", app: clientApp)
+        }
         if let modifierAction {
             guard
                 let kind = session.perform(modifierAction, time: event.timestamp, client: timed)
@@ -163,6 +169,15 @@ final class DauInputController: IMKInputController {
             time: event.timestamp, isRepeat: event.isARepeat, client: timed, sender: sender)
         keySeq = record(result, calls: timed.calls, start: start, eventTime: event.timestamp)
         return result.consumed
+    }
+
+    /// The mouse buttons pressed since the login session began, which macOS counts for every process
+    /// without a permission. The first call connects to the window server and takes some
+    /// milliseconds; the others take none.
+    private static func clicksOfLoginSession() -> UInt32 {
+        [CGEventType.leftMouseDown, .rightMouseDown, .otherMouseDown].reduce(0) {
+            $0 &+ CGEventSource.counterForEventType(.combinedSessionState, eventType: $1)
+        }
     }
 
     /// `event`: a key-down event, as `characters` throws for any other (D18).
@@ -259,6 +274,7 @@ final class DauInputController: IMKInputController {
         session.reset(sender: sender)
         unseenShortcut.reset()
         activatedAt = ProcessInfo.processInfo.systemUptime
+        _ = Self.clicksOfLoginSession()  // connects before the first key
         // The source this activation is for: a change notification compares with it.
         lastSourceID = readSourceID()
         startObservingSettings()

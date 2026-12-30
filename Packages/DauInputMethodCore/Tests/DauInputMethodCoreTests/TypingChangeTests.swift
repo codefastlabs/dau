@@ -13,7 +13,7 @@ import Testing
 /// `⌫`, `←` and `⏎` are keys. The app runs three others itself, and they never reach the input
 /// method: `↩` Return, `␈` a ⌫, and `␗` ⌃W, of which it sees only ⌃ go down and up. Nor does what
 /// the person does with the mouse in an app that tells of no click, as JetBrains IDEs: `◂` puts the
-/// caret one letter back, `▣` selects the word before it, `↶` undoes the last change. At `✎` macOS
+/// caret one letter back, `▣` selects the word before it, `↶` undoes the last change, `◎` clicks where the caret is. At `✎` macOS
 /// corrects the word before the last character (`corrections`), and from `⊘` on the field gives no
 /// text. `▭` at the start makes the field AppKit's own text view, and so does `␡`, a ⌫ the app
 /// spends there on a suggestion of its own. `▱` at the start makes it a page of WebKit.
@@ -328,7 +328,8 @@ struct TypingCase {
         field.isAppKitText = keys.contains(where: "▭␡".contains)
         field.isWebKitPage = keys.hasPrefix("▱")
         let client: any InPlaceClient =
-            keys.contains(where: "␈␗◂▣↶✎".contains) ? FieldCuttingRanges(document: field) : field
+            keys.contains(where: "␈␗◂▣↶◎✎".contains) ? FieldCuttingRanges(document: field) : field
+        var clickedUnseen = false
         var modifiers = UnseenShortcut()
         var changes: [(text: String, cursor: Int)] = []
         for key in keys.unicodeScalars {
@@ -353,14 +354,17 @@ struct TypingCase {
                         time: field.now, engine: &engine, client: client)
                 }
                 continue
-            case "◂", "▣", "↶":
+            case "◂", "▣", "↶", "◎":
                 field.now += 0.3
                 if toldOfMouse {
                     _ = composer.handle(.ignore, time: field.now, engine: &engine, client: client)
+                } else {
+                    clickedUnseen = true
                 }
                 switch key {
                 case "◂": field.cursor = max(0, field.cursor - 1)
                 case "▣": field.selectWordBeforeCursor()
+                case "◎": field.selectionLength = 0
                 default:
                     guard let last = changes.popLast() else { continue }
                     (field.text, field.cursor, field.selectionLength) = (last.text, last.cursor, 0)
@@ -383,6 +387,8 @@ struct TypingCase {
             case "⏎": route = .endWord
             default: route = .character(key)
             }
+            if clickedUnseen { composer.clickedUnseen(engine: &engine, client: client) }
+            clickedUnseen = false
             let outcome = composer.handle(route, time: field.now, engine: &engine, client: client)
             if !outcome.consumed { field.defaultAction(route) }
             if key == "←" { field.cursor = max(0, field.cursor - 1) }
@@ -404,6 +410,18 @@ struct TypingCase {
         return tries.map { told.typed($0, toldOfMouse: true).text }
     }
 }
+
+/// A version of the input method that counts the clicks of the login session (`UnseenClick`) takes one
+/// before the next key; an older one, which this file is built with too, knows of none.
+private protocol ClickCounting {
+    mutating func clickedUnseen(engine: inout VietEngine, client: some InPlaceClient)
+}
+
+extension ClickCounting {
+    mutating func clickedUnseen(engine: inout VietEngine, client: some InPlaceClient) {}
+}
+
+extension InPlaceComposer: ClickCounting {}
 
 /// `document` for an app that changes its text without the input method: a range that counts letters
 /// that are gone is cut at the end of the text.

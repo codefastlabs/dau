@@ -85,6 +85,15 @@ public struct InPlaceComposer {
         lastKey = LastKey()
     }
 
+    /// A click the client did not tell of (`UnseenClick`): the caret may be anywhere, as after one it told
+    /// of. AppKit and WebKit tell of every click in their text, so there it was on a menu or a button and
+    /// the word goes on.
+    public mutating func clickedUnseen(engine: inout VietEngine, client: some InPlaceClient) {
+        guard learnAnswers(of: client) == .late else { return }
+        reset(engine: &engine)
+        noteEvent(at: nil)
+    }
+
     /// New activation (or another client): the client may give text again.
     public mutating func activate() {
         activation = ActivationState()
