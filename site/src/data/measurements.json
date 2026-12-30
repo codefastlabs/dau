@@ -1,27 +1,27 @@
 {
   "engineTests": {
     "cases": 1376,
-    "commit": "58a0c10",
-    "date": "2026-12-26"
+    "commit": "e45bb58",
+    "date": "2026-12-30"
   },
   "heavyLoad": {
-    "tag": "v0.1.0-beta.7",
+    "tag": "v0.1.0-beta.8",
     "apps": [
       "Safari",
       "Chrome",
       "VS Code"
     ],
-    "keys": 2760,
-    "p99Ms": 2.42,
-    "slowestMs": 10.02,
-    "rssMB": 37,
+    "keys": 2763,
+    "p99Ms": 1.96,
+    "slowestMs": 15.87,
+    "rssMB": 42,
     "machine": "M3 Max",
     "macOS": "27.3",
-    "date": "2026-12-26",
-    "commit": "58a0c10"
+    "date": "2026-12-31",
+    "commit": "8911273"
   },
   "typing": {
-    "tag": "v0.1.0-beta.7",
+    "tag": "v0.1.0-beta.8",
     "cases": {
       "word-edits": {
         "right": [
@@ -271,7 +271,7 @@
     },
     "machine": "M3 Max",
     "macOS": "27.3",
-    "date": "2026-12-26",
-    "commit": "58a0c10"
+    "date": "2026-12-30",
+    "commit": "e45bb58"
   }
 }
