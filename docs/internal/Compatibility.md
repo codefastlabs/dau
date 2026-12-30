@@ -11,7 +11,7 @@ Bảng dưới đây tóm tắt kết quả của từng ứng dụng. "Đúng" 
 | Ứng dụng | Thay tại chỗ | Gạch chân | "Đề xuất" | Lần đo gần nhất | Lỗi và giới hạn còn lại |
 |---|---|---|---|---|---|
 | Safari | đúng | đúng | không | 29/12/2026, máy M3 Max, Safari 27.3 | Safari vừa mở có lúc đảo hai phím đầu, cả với Telex của Apple; khi trang bận 300:1000, từ gõ ngay sau Return có lượt ra nguyên phím, là mức 2 của D13, và ⌘Z có lúc xoá cả từ (mục 5.1) |
-| Chrome | đúng ở nhịp người gõ, trừ ca ⌘A rồi gõ đè khi trang treo | đúng | không | 30/12/2026, máy M3 Max, Chrome 159.0.8154.113 | ⌘A rồi gõ đè khi trang treo từ 600:1000 và lượt thay nhầm chữ ở 1 ms là mức 3 của D13 (mục 5.2, 6.11) |
+| Chrome | đúng ở nhịp người gõ, trừ ca ⌘A rồi gõ đè khi trang treo | đúng | không | 30/12/2026, máy M3 Max, Chrome 159.0.8154.113 | Khi trang đứng yên hơn một giây đúng lúc gõ, từ đầu tiên sau khi chuyển về Chrome có từ ra sai, là mức 2 của D13 (mục 5.2, [`Progress.md`](Progress.md)); ⌘A rồi gõ đè khi trang treo từ 600:1000 và lượt thay nhầm chữ ở 1 ms là mức 3 (mục 5.2, 6.11) |
 | Edge | đúng | đúng | không | 12/12/2026, máy M3 Max, Edge 158.0.4370.61 | không có (mục 5.2) |
 | Firefox | đúng ở nhịp người gõ, trừ hai ca khi trang bận | đúng | không | 30/12/2026, máy M3 Max, Firefox 162.0.2 | Khi trang đứng yên đúng lúc gõ, dấu của từ đầu tiên sau khi chuyển về Firefox vào chữ đứng trước từ đó, và dấu thêm sau ⌫ có lượt vào sai chỗ. Khi trang rảnh, ca đầu đúng 20/20 lượt. Cả hai là mức 2 của D13 (mục 5.2, [`Progress.md`](Progress.md)) |
 | Brave | đúng | chưa đo | không | 15/12/2026, máy M3 Max, Brave 159.1.101.63 | không có (mục 5.2) |
@@ -299,6 +299,16 @@ Cơ chế Chrome trả lời chậm, phép chứng minh app chậm và các bả
 
 #### Chrome khi trang bận
 
+- **Từ đầu tiên sau khi chuyển về Chrome sai khi trang đứng yên hơn một giây.** Đo ngày 30/12/2026, máy M3 Max, macOS 27.3, Chrome 159.0.8154.113, Telex, 80 ± 30 ms, bằng `run.sh --apps chrome --word-pause 250 --busy <độ bận>`. Bản đo là Release `e45bb58` và Release `v0.1.0-beta.7`.
+
+  | Phím | Trang | `e45bb58` | `v0.1.0-beta.7` |
+  |---|---|---|---|
+  | `Em mong{appswitch} dduwowcj nghir ` | 1200:3600 | 0/3, ra "Em mongđduwowcj nghỉ" | 0/3, ra "Em mong đuwowcj nghỉ" |
+  | cùng câu | 300:1000 | 3/3 | 3/3 |
+  | cùng câu | rảnh | 2/2 | chưa đo |
+  | `Hoom nay banj{appswitch} ddax vui ` | 1200:3600 | 3/3 | chưa đo |
+
+  Một lượt trên bản Debug của cùng mã ở 1200:3600 ra "Em mong đuwowcj nghỉ". Log cho thấy phím thay chữ thứ hai của từ nhận câu trả lời thiếu ba thao tác và phép chứng minh không qua (`reject=typed`), cùng cơ chế với Firefox ([`LateAnswerFixes.md`](research/LateAnswerFixes.md) mục 3.5). Vì sao bản Release mất cả dấu cách đứng trước từ thì chưa rõ, vì bản đó không ghi log từng phím.
 - Câu có "một" ở từ thứ ba của văn bản đo ngày 23/11/2026 trên máy M3 Max, Chrome 158.0.8127.37, với bản Debug lấy vị trí neo đầu tiên làm một mốc như câu trả lời đúng lúc ([`LateAnswerFixes.md`](research/LateAnswerFixes.md) mục 3.3). Khi trang bận, Chrome đúng 6/6 ở nhịp người gõ nhanh và 3/3 ở 10 ms. Nếu không có mốc đó, "một" ra "mọot". Telex của Apple trong cùng điều kiện ra đúng chữ của nó ("mêting", "Hocj"). Thời gian phím có thay chữ ở Chrome có p50 0,77 ms và p99 1,8 ms.
 - Lần đọc của D20 sau ⌫ khi Chrome trả lời chậm đo ngày 23/11/2026 trên máy M1 Pro, macOS 27.2.1, Chrome 157.0.8103.79, với tải trung bình 1 phút 10–35. Câu `edit` gõ ở 10 ms khi trang bận (`--busy 300:1000`). Bản Debug của bản sửa đúng 10/10. Bản Release trước bản sửa, chạy xen kẽ, đúng 1/4, và ba lượt sai đều ra "Hocj tiếng".
   - Ở 2 trong 10 lượt, lần đọc của D20 trả vị trí chậm 6 và 7 thao tác. Dấu chứng minh được các câu trả lời đó ở dạng bộ đệm Chromium và từ được gieo. Ở 8 lượt còn lại, vị trí trả trùng vị trí Dấu theo dõi.
