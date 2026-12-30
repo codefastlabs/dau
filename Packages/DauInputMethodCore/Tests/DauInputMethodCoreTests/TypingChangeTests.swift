@@ -525,6 +525,14 @@ struct TypingChangeTests {
         #expect(TypingCase(keys: keys, expected: nil).typed().text == "browser design ")
     }
 
+    /// WebKit tells of no undo, and a click it does not tell of was not in its text (D11 "Cú bấm không báo").
+    @Test(
+        "⌫ undone from the menu in an abbreviation, in a page of WebKit: the next D is a letter (D31)",
+        arguments: [("▱SDDT HDDDq⌫↶D ", "SĐT HDDqD "), ("▱banj HDDDq⌫↶D ", "bạn HDDqD ")])
+    func letterAfterUndoneBackspace(_ keys: String, _ text: String) {
+        #expect(TypingCase(keys: keys, expected: nil).typed().text == text)
+    }
+
     /// One line per case: settings, keys, the right texts with "¦" between them or "-", text, calls
     /// into the app.
     /// DAU_TYPING_KEYS is a file with one sequence a line, typed instead of the lists.

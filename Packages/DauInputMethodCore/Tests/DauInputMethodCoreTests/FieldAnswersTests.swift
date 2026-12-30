@@ -274,4 +274,15 @@ struct FieldAnswersTests {
             #expect(s.composer.tracker.answers == .late)
         }
     }
+
+    /// The app selects the word on its own, in the very range "aa" was replaced in.
+    @Test("a first word selected with nothing told, then typed over: no mark for that word")
+    func firstWordSelectedUnseen() {
+        var s = InPlaceSession()
+        s.doc.isAppKitText = true
+        s.type("aa")
+        (s.doc.cursor, s.doc.selectionLength) = (1, 1)
+        s.type("s ")
+        #expect(s.doc.text == "s ")
+    }
 }

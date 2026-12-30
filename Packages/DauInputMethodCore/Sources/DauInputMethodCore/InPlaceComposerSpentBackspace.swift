@@ -25,15 +25,14 @@ extension InPlaceComposer {
             self.caret = caret
         }
 
-        /// The text that ended at `caret`, precomposed: the word as shown, or the last character
+        /// The text that ended at `caret`: the word as shown, or the last character
         /// typed when no word was being typed. Empty when nothing is known of it.
         var textAtCaret: [UInt16] {
             guard engine.isComposing else {
                 return Array(tracker.followed.typedBeforeCaret.suffix(1))
             }
             let shown = engine.lastShown == nil ? wordState.passThroughWord ?? [] : engine.shown
-            return Array(
-                String(String.UnicodeScalarView(shown)).precomposedStringWithCanonicalMapping.utf16)
+            return Array(String(String.UnicodeScalarView(shown)).utf16)
         }
     }
 
