@@ -11,9 +11,9 @@ Bảng dưới đây tóm tắt kết quả của từng ứng dụng. "Đúng" 
 | Ứng dụng | Thay tại chỗ | Gạch chân | "Đề xuất" | Lần đo gần nhất | Lỗi và giới hạn còn lại |
 |---|---|---|---|---|---|
 | Safari | đúng | đúng | không | 29/12/2026, máy M3 Max, Safari 27.3 | Safari vừa mở có lúc đảo hai phím đầu, cả với Telex của Apple; khi trang bận 300:1000, từ gõ ngay sau Return có lượt ra nguyên phím, là mức 2 của D13, và ⌘Z có lúc xoá cả từ (mục 5.1) |
-| Chrome | đúng ở nhịp người gõ, trừ ca ⌘A rồi gõ đè khi trang treo | đúng | không | 29/12/2026, máy M3 Max, Chrome 159.0.8154.113 | ⌘A rồi gõ đè khi trang treo từ 600:1000 và lượt thay nhầm chữ ở 1 ms là mức 3 của D13 (mục 5.2, 6.11) |
+| Chrome | đúng ở nhịp người gõ, trừ ca ⌘A rồi gõ đè khi trang treo | đúng | không | 30/12/2026, máy M3 Max, Chrome 159.0.8154.113 | ⌘A rồi gõ đè khi trang treo từ 600:1000 và lượt thay nhầm chữ ở 1 ms là mức 3 của D13 (mục 5.2, 6.11) |
 | Edge | đúng | đúng | không | 12/12/2026, máy M3 Max, Edge 158.0.4370.61 | không có (mục 5.2) |
-| Firefox | đúng ở nhịp người gõ, trừ hai ca khi trang bận | đúng | không | 29/12/2026, máy M3 Max, Firefox 162.0.2 | Khi trang đứng yên đúng lúc gõ, dấu của từ đầu tiên sau khi chuyển về Firefox vào chữ đứng trước từ đó, và dấu thêm sau ⌫ có lượt vào sai chỗ. Khi trang rảnh, ca đầu đúng 20/20 lượt. Cả hai là mức 2 của D13 (mục 5.2, [`Progress.md`](Progress.md)) |
+| Firefox | đúng ở nhịp người gõ, trừ hai ca khi trang bận | đúng | không | 30/12/2026, máy M3 Max, Firefox 162.0.2 | Khi trang đứng yên đúng lúc gõ, dấu của từ đầu tiên sau khi chuyển về Firefox vào chữ đứng trước từ đó, và dấu thêm sau ⌫ có lượt vào sai chỗ. Khi trang rảnh, ca đầu đúng 20/20 lượt. Cả hai là mức 2 của D13 (mục 5.2, [`Progress.md`](Progress.md)) |
 | Brave | đúng | chưa đo | không | 15/12/2026, máy M3 Max, Brave 159.1.101.63 | không có (mục 5.2) |
 | Vivaldi | đúng | chưa đo | không | 15/12/2026, máy M3 Max, Vivaldi 8.3.4191.57 | Ở Lệnh nhanh, từ đầu tiên ngay sau khi mở có lượt sai, cả với Telex của Apple (mục 5.17) |
 | Zen | đúng | chưa đo | không | 15/12/2026, máy M3 Max, Zen 1.26b | không có (mục 5.2) |
@@ -290,6 +290,7 @@ Cơ chế Chrome trả lời chậm, phép chứng minh app chậm và các bả
 
 #### Chrome khi trang rảnh
 
+- **Bấm chuột rồi sửa chữ đúng 13/13 câu ở Chrome và 13/13 ở Firefox.** Đo ngày 30/12/2026, máy M3 Max, macOS 27.3, Chrome 159.0.8154.113, Firefox 162.0.2, bản Release `26153d99`, 90 ± 25 ms một phím, mỗi câu một lượt, một ô `textarea` và một ô `contenteditable`. Các câu gồm bấm lại vào một từ để thêm dấu ("Các con chuc mẹ vui", bấm sau "chuc", "s"), xoá chữ dư ở chỗ vừa bấm, chèn một từ, chọn từ cuối rồi xoá hay gõ đè, và lấy lại một Return bằng ⌫. Chrome không báo cú bấm cho bộ gõ, nên Dấu đếm cú bấm của macOS (D11, ý "Cú bấm không báo"). Cùng điều kiện, bản `5abd741f` chưa đếm cú bấm sai cả 3 câu có bấm chuột đã gõ ở Chrome: "Các con chuc mẹ vui" ra "Cacs con chúi mẹ vui".
 - Gạch chân đúng ở Chrome, Edge và Firefox khi gửi phím không nghỉ qua System Events (mục 4.2).
 - `selectedRange` của Chrome là 415 / 694, của Edge là 369 / 6.828 và của Firefox là 265 / 1.174 µs.
 - Thang nhịp ngày 13/12/2026 nằm ở đầu mục 5. Ở 1 ms, Chrome chưa đúng ổn định. Bản Debug `9c3553a` đúng 2/3. Ở nhóm 10 lượt mỗi bản cùng ngày, bản Release `5e4b222` sai 2/10, bản Debug tắt log sai 0/10 và bản Debug bật log sai 0/10. Số lượt này chưa đủ để nói các bản khác nhau. Lượt sai thay nhầm chữ ở đầu câu, cùng dạng với lượt sai đã chẩn đoán ở [`ChromeStaleAnswerPastEditLimit.md`](research/ChromeStaleAnswerPastEditLimit.md). Cơ chế chưa kiểm trên các lượt sai này, vì không lượt nào có log.
