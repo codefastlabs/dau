@@ -4,6 +4,11 @@
 # (docs/internal/research/WebsiteStack.md, section 3). No secrets are used: npm packages never run next to
 # a signing key.
 name: Site
+# Vercel's reports would all be listed as "Site"; a blank name keeps GitHub's own, the commit or PR title.
+run-name: >-
+  ${{ github.event_name != 'deployment_status' && ' '
+  || github.event.deployment.environment == 'Production' && 'Appcast check after a production deployment'
+  || 'Preview deployment, nothing to check' }}
 
 # The paths are site/ and the shared data the page reads at build time (sharedData in
 # site/tools/text-sources.ts, the imports in site/src/data/); ignoreCommand in site/vercel.json lists the same.
@@ -18,7 +23,8 @@ on:
       - ".github/workflows/site.yml"
   pull_request:
     paths: *site-inputs
-  # Vercel reports each deployment to GitHub; the appcast check runs on production ones only.
+  # Vercel reports each deployment to GitHub; the appcast check runs on production ones only. The event
+  # has no filter, so a preview still leaves a skipped run.
   deployment_status:
 
 # Read-only: this workflow publishes nothing.

@@ -10,14 +10,15 @@ import { charsetFile, fontsDir, pageCharacters } from "#tools/text-sources";
 
 /** The five weights the artboards use. */
 const weights = [400, 500, 600, 700, 800];
-const subsets = ["vietnamese", "latin-ext", "latin"];
+const subsets = ["vietnamese", "latin-ext", "latin", "extra"];
 
 /**
- * Symbols the page shows in the system font, not in Be Vietnam Pro: key caps in the
- * monospace face (␣ ↩ ⌫), the menu check mark, the arrow of the legend chips and the modifier
- * keys of the drawn keyboard (⇧ ⌃ ⌥ ⌘).
+ * Characters the page shows in the system font, for Be Vietnam Pro has none of them: key caps in
+ * the monospace face (␣ ↩ ⌫), the menu check mark, the arrow of the legend chips, the modifier keys
+ * of the drawn keyboard (⇧ ⌃ ⌥ ⌘), ↑ ↓ in the release notes (appcast.xml) and the narrow no-break
+ * space of formatted dates.
  */
-export const systemFontChars = new Set(["␣", "↩", "⌫", "✓", "→", "⇧", "⌃", "⌥", "⌘"]);
+export const systemFontChars = new Set("␣↩⌫✓→⇧⌃⌥⌘↑↓\u202F");
 
 const fontsource = dirname(
   createRequire(import.meta.url).resolve("@fontsource/be-vietnam-pro/package.json"),
@@ -31,14 +32,12 @@ function parseRange(range: string): (code: number) => boolean {
   return (code) => spans.some(([start, end]) => code >= start && code <= end);
 }
 
-const unicodeRanges: Record<string, string> = JSON.parse(
-  readFileSync(join(fontsource, "unicode.json"), "utf8"),
-);
-
+/** The characters a subset draws, as its stylesheet says; every weight has the same. */
 function unicodeRange(subset: string): string {
-  const range = unicodeRanges[subset];
+  const css = readFileSync(join(fontsource, `${subset}-${weights[0]}.css`), "utf8");
+  const range = /unicode-range:\s*([^;}]+)/.exec(css)?.[1];
   if (!range) throw new Error(`Fontsource has no unicode-range for ${subset}`);
-  return range;
+  return range.trim();
 }
 
 const chars = pageCharacters();

@@ -87,8 +87,8 @@ $ROOT/scripts/dev/check.sh >/dev/null 2>&1
 expect_eq "bước chạy ở mức ưu tiên thấp hơn script gọi nó" "$(( $(<build/nice) > $(ps -o nice= -p $$) ))" 1
 put scripts/tests/perf-report-tests.sh 'echo "    2/7 mutant"; echo "    3/7 mutant, còn khoảng 4 phút"; echo khác; sleep 2.5 # report.sh'
 expect_eq "bước dài nói đã chạy bao lâu và tới đâu" \
-  "$(DAU_PROGRESS_SECONDS=1 $ROOT/scripts/dev/check.sh 2>/dev/null | grep -m1 'đã 1 giây')" \
-  "    perf-report-tests: đã 1 giây · 3/7 mutant, còn khoảng 4 phút"
+  "$(DAU_PROGRESS_SECONDS=1 $ROOT/scripts/dev/check.sh 2>/dev/null | grep -m1 ': đã ' | sed 's/đã [0-9]* giây/đã N giây/')" \
+  "    perf-report-tests: đã N giây · 3/7 mutant, còn khoảng 4 phút"
 expect_eq "bước ngắn không nói gì thêm" "$($ROOT/scripts/dev/check.sh 2>/dev/null | grep -c ': đã ')" 0
 git checkout -q -- scripts
 
@@ -116,7 +116,12 @@ git worktree add -q $WORK/tree 2>/dev/null
 expect_eq "worktree khác thấy phần đã đạt ở bản chính" \
   "$(DAU_CHECK_ROOT=$WORK/tree $ROOT/scripts/dev/check.sh --all --dry-run 2>/dev/null | grep -c 'bỏ qua')" 3
 # Passes the part "scripts" there; "static" fails, as this repository has no String Catalog check.
-DAU_CHECK_ROOT=$WORK/tree $ROOT/scripts/dev/check.sh --all >/dev/null 2>&1
+report=$(DAU_CHECK_ROOT=$WORK/tree $ROOT/scripts/dev/check.sh --all 2>&1)
+expect_eq "--all nói mỗi phần một dòng, không kể tên bước đạt" \
+  "$(print -r -- $report | grep '^✓' | sed 's/ · [0-9]* giây//')" "✓ Test của các script · 3 bước"
+expect_eq "--all nêu tên bước hỏng và phần của nó" \
+  "$(print -r -- $report | grep '^✗' | sed 's/ · [0-9]* giây//' | paste -sd, -)" \
+  "✗ String Catalog,✗ Dạng mã, comment và chữ giao diện · hỏng 1/3 bước"
 git worktree remove --force $WORK/tree
 expect_eq "phần đạt trong worktree vẫn tính sau khi xoá worktree" \
   "$($ROOT/scripts/dev/check.sh --passed 2>&1 | grep -o 'static.*')" static

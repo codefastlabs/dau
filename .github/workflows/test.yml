@@ -7,7 +7,12 @@ name: Test
 on:
   push:
     branches: [main]
+  # No test reads these two files, and GitHub has few macOS runners to give: the weekly npm updates
+  # would ask for two each. The rest of site/ stays in: WebsiteExamplesTests reads its typed examples.
   pull_request:
+    paths-ignore:
+      - "site/package.json"
+      - "site/pnpm-lock.yaml"
 
 # Read-only: this workflow publishes nothing.
 permissions:

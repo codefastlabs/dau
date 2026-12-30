@@ -54,6 +54,13 @@ commit=$(git rev-parse --verify --quiet "$ref^{commit}") || arg_missing "--ref: 
 parts=(static tests scripts xcode mutants)
 # Sentences the tests of DauInputMethodCore type too.
 sentences=(scripts/selftest/typing/{correction,spotlight}-sentences.tsv)
+typeset -A names=(
+  static  "Dạng mã, comment và chữ giao diện"
+  tests   "Test Swift của bốn gói"
+  scripts "Test của các script"
+  xcode   "Dựng app bản Debug và Release"
+  mutants "Thử lại các lỗi đã sửa"
+)
 typeset -A inputs=(
   static  "Packages Apps Resources scripts .githooks .claude/hooks .swift-format"
   tests   "Packages Apps/Dau $sentences"
@@ -92,6 +99,7 @@ tell_progress() { # title log second-it-began
 
 typeset -i steps=0
 failed=()
+by_part=0   # --all says one line per part, and names a step only when it fails
 step() { # title command...
   local title=$1 began=$SECONDS; shift
   steps+=1
@@ -105,10 +113,10 @@ step() { # title command...
   rc=$?
   kill $teller 2>/dev/null
   if (( rc == 0 )); then
-    log_ok "$title · $(( SECONDS - began )) giây"
+    (( by_part )) || log_ok "$title · $(log_duration $(( SECONDS - began )))"
   else
     failed+=("$title")
-    log_error "$title · $(( SECONDS - began )) giây"
+    log_error "$title · $(log_duration $(( SECONDS - began )))"
     sed $'s/\x1b\\[[0-9;]*m//g' $log | grep -E '✗|✘|error:|→' | head -8 | cut -c1-200 | sed 's/^/      /'
     log_hint "$root/$log"
     return 1
@@ -123,10 +131,12 @@ xcode_build() { # configuration extra-setting...
 
 if [[ $mode == all ]]; then
   log_step "Kiểm đủ ${commit[1,8]} trước khi push"
+  by_part=1
+  typeset -i ran=0 longest=0 part_began part_steps took
   for p in $parts; do
-    if has_passed $p; then log_detail "$p: đã đạt với đúng nội dung này, bỏ qua"; continue; fi
-    if same_on_main $p; then log_detail "$p: giống hệt origin/main, bỏ qua"; continue; fi
-    before=$#failed
+    if has_passed $p; then log_detail "$names[$p]: đã đạt với đúng nội dung này, bỏ qua"; continue; fi
+    if same_on_main $p; then log_detail "$names[$p]: giống hệt origin/main, bỏ qua"; continue; fi
+    before=$#failed part_began=$SECONDS part_steps=$steps found=''
     case $p in
       static)
         step "format" scripts/check-format/check.sh --all
@@ -142,11 +152,21 @@ if [[ $mode == all ]]; then
         # As .github/workflows/test.yml: the official build's settings, any key for a throwaway build.
         xcode_build Release DAU_OFFICIAL=YES DAU_SPARKLE_PUBLIC_KEY=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= ;;
       mutants)
-        step "mutants" scripts/check-mutants/check.sh --recheck 5 ;;
+        log_detail "$names[mutants]: đưa từng lỗi trở lại mã rồi chạy test, test phải báo hỏng"
+        step "mutants" scripts/check-mutants/check.sh --recheck 5
+        # Its last line, without "==> ok · " and the time: how many it tried and how many it kept.
+        (( dry )) || found=$(sed -nE 's/^==> (ok · )?(.*) · ([0-9]+ phút )?[0-9]+ giây$/\2/p' build/checks/mutants.log | tail -1) ;;
     esac
-    (( dry || $#failed > before )) && continue
+    (( dry )) && continue
+    ran+=1 part_steps=$(( steps - part_steps )) took=$(( SECONDS - part_began ))
+    (( took > longest )) && longest=$took slowest=$names[$p]
+    if (( $#failed > before )); then
+      log_error "$names[$p] · $(log_duration $took) · hỏng $(( $#failed - before ))/$part_steps bước"
+      continue
+    fi
+    log_ok "$names[$p] · $(log_duration $took) · ${found:-$part_steps bước}"
     if [[ -n $(git status --porcelain -- ${=inputs[$p]}) ]]; then
-      log_warn "$p: có thay đổi chưa commit nên không ghi là đã đạt"
+      log_warn "$names[$p]: có thay đổi chưa commit nên không ghi là đã đạt"
     else
       mkdir -p ${passed:h}
       key_of $p >> $passed
@@ -205,4 +225,8 @@ fi
 if (( $#failed )); then log_done "Hỏng: ${(j:, :)failed}"; exit 1; fi
 [[ $mode == all ]] && (( ! steps )) && { log_done "Không bước nào phải chạy cho ${commit[1,8]}"; exit 0; }
 (( dry )) && { log_done "$steps bước, chưa chạy bước nào"; exit 0; }
+if (( by_part )); then
+  (( ran > 1 && longest )) && log_done "$ran phần đều đạt, lâu nhất: $slowest ($(log_duration $longest))" || log_done "$ran phần đều đạt"
+  exit 0
+fi
 log_done "$steps bước đều đạt"

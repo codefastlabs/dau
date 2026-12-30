@@ -45,13 +45,16 @@
 # mirror Packages/ with rsync into one copy per worker (<out>/w<N>/Packages, kept between runs so
 # builds are incremental), leave out the mutants with evidence, run a baseline `swift test` with every test once per package with
 # mutants (red baseline: exit 2), check heavy-tests.txt, then
-#   1. every mutant without the heavy tests, the workers taking from one queue, the package with
-#      the most mutants first;
-#   2. each mutant that run did not settle, because its tests passed or ran out of time, again with
-#      every test and nothing else of this check running. Only this second run says "survived" or,
+#   1. every mutant with only the test files that caught it last, the three that failed first, when
+#      evidence.tsv names some: one failed test is a catch, and these files take a fraction of a
+#      second where all tests take twelve;
+#   2. each mutant that has no such file, or that they did not catch, without the heavy tests. The
+#      workers take 1 and 2 from one queue, the package with the most mutants first;
+#   3. each mutant that run did not settle, because its tests passed or ran out of time, again with
+#      every test and nothing else of this check running. Only this last run says "survived" or,
 #      with more than one worker, "timeout": the load of the other workers can cause neither.
-# Logs: <out>/logs/baseline-<Package>.log, <id>.log and <id>-all.log (second run). <out>/results.tsv
-# has one line per mutant: id, verdict, seconds, failed tests, run that settled it (fast, all or kept).
+# Logs: <out>/logs/baseline-<Package>.log, <id>.log and <id>-all.log (last run). <out>/results.tsv has
+# one line per mutant: id, verdict, seconds, failed tests, run that settled it (known, fast, all or kept).
 # Verdict of a mutant: killed (swift test fails and tests ran; prints how many tests failed),
 # crashed (the test process died before its summary: a trap or a signal, caught as well, named
 # apart because no test said what was wrong), build_error (swift test failed before any test ran:
@@ -59,7 +62,7 @@
 # Exit status: 0 every mutant killed or crashed; 1 any survived, build_error or timeout;
 # 2 a bad call, bad data or a red baseline.
 # Output (Vietnamese, via scripts/lib/log.sh): one line per mutant, in the order they end, a line
-# "N/M mutant, …" now and then, then the summary block. It names the mutants to look at; those killed
+# "N/M lỗi cũ, …" now and then, then the summary block. It names the mutants to look at; those killed
 # are only counted, results.tsv names them.
 set -uo pipefail
 setopt extended_glob
@@ -226,9 +229,9 @@ typeset -i most=$(( cores / 2 > 2 ? cores / 2 : 2 ))
 typeset -ri jobs=$(( workers > 1 ? 1 : 2 ))
 
 # One slot per worker: the `swift test` it runs, the mutant, and the source file to put back.
-w_pid=() w_mutant=() w_file=() w_log=()
+w_pid=() w_mutant=() w_file=() w_log=() w_stage=()
 typeset -a w_start
-for k in {1..$workers}; do w_pid+=('') w_mutant+=('') w_file+=('') w_log+=('') w_start+=(0); done
+for k in {1..$workers}; do w_pid+=('') w_mutant+=('') w_file+=('') w_log+=('') w_stage+=('') w_start+=(0); done
 
 # Every process of a worker carries the path of its copy in its arguments, so one that has left the
 # tree of `swift test` (its parent ended first) is found too.
@@ -364,7 +367,21 @@ selected=(${selected:|kept})
 (( $#kept == 0 )) || log_phase_ok "$#kept mutant: bằng chứng cũ còn đúng, không chạy lại"
 (( $#again == 0 )) || log_detail "kiểm chéo $#again mutant có bằng chứng: ${(j:, :)${(f)"$(names_of $again)"}}"
 
+# Why these run: what a catch rests on changed in their package, no catch of theirs is kept (a new
+# mutant, a test process that died, a suite that reads the clock), or they are picked to cross-check.
 typeset -A mutants_of
+typeset -i unproved=0
+for i in ${selected:|again}; do
+  if (( ! fresh )) && [[ -z ${caught_by[$ids[i]]:-} ]]; then unproved+=1; continue; fi
+  mutants_of[$pkgs[i]]=$(( ${mutants_of[$pkgs[i]]:-0} + 1 ))
+done
+reasons=()
+(( fresh )) && why='theo --fresh' || why='vì mã hay test của nó đã đổi'
+for p in ${(ok)mutants_of}; do reasons+=("$mutants_of[$p] ở $p $why"); done
+(( unproved )) && reasons+=("$unproved không có kết quả cũ dùng lại được")
+(( $#again )) && reasons+=("$#again để kiểm chéo")
+rerun=${(j:, :)reasons}
+mutants_of=()
 for i in $selected; do mutants_of[$pkgs[i]]=$(( ${mutants_of[$pkgs[i]]:-0} + 1 )); done
 by_count=()
 for p in ${(k)mutants_of}; do by_count+=("$mutants_of[$p] $p"); done
@@ -407,10 +424,11 @@ results=$work/results.tsv
 : > $results
 for i in $kept; do killed+=($ids[i]); printf '%s\tkilled\t0.0\t-\tkept\n' $ids[i] >> $results; done
 typeset -F mutants_began=$EPOCHREALTIME progress_told=$EPOCHREALTIME
-progress() { # sets REPLY: how many mutants have a verdict, and how long the rest takes at that pace
-  REPLY="$settled_count/$#selected mutant"
-  (( settled_count == 0 )) || REPLY+=", còn khoảng $(log_duration $(( \
-    (EPOCHREALTIME - mutants_began) / settled_count * ($#selected - settled_count) )))"
+progress() { # sets REPLY: how many mutants have a verdict, and when the rest ends at that pace
+  REPLY="$settled_count/$#selected lỗi cũ"
+  (( settled_count )) || return 0
+  local -i left=$(( (EPOCHREALTIME - mutants_began) / settled_count * ($#selected - settled_count) ))
+  REPLY+=", xong khoảng $(strftime %H:%M $(( EPOCHSECONDS + left ))) (còn $(log_duration $left))"
 }
 show_progress() { # the live view's row while mutants run; elsewhere a mutant's phase is its result line
   (( DAU_LOG_LIVE && settled_count < $#selected )) || return 0
@@ -435,11 +453,16 @@ settle() { # mutant verdict ok|fail run text
   fi
   show_progress
 }
-judge() { # worker fast|all: what the run that just ended says about the worker's mutant
+judge() { # worker known|fast|all: what the run that just ended says about the worker's mutant
   local k=$1 stage=$2 i=$w_mutant[$1]
   local id=$ids[i]
   run_log=$w_log[k]
   restore_source $k
+  # The files that caught it last can only say "caught": anything else is for the next run to tell.
+  if [[ $stage == known ]] && { (( timed_out || run_status == 0 )) || ! tests_ran $run_log }; then
+    queue=($i $queue)
+    return
+  fi
   if (( timed_out )); then
     if [[ $stage == fast ]] && (( workers > 1 )); then unsettled+=($i); return; fi
     timeouts+=($id)
@@ -465,6 +488,8 @@ queue=()
 for p in $packages; do
   for i in $selected; do [[ $pkgs[i] != $p ]] || queue+=($i); done
 done
+typeset -A looked   # mutants whose known test files have run
+(( $#queue )) && log_detail "0/$#queue lỗi cũ phải thử lại: $rerun"
 show_progress
 typeset -i running=0
 while (( $#queue || running )); do
@@ -472,11 +497,17 @@ while (( $#queue || running )); do
     if [[ -n $w_pid[k] ]]; then
       poll_swift $k || continue
       running+=-1
-      judge $k fast
+      judge $k $w_stage[k]
     fi
     (( $#queue )) || continue
     i=$queue[1]; shift queue
-    start_mutant $k $i $logs/$ids[i].log ${(f)skips[$pkgs[i]]:-}
+    w_stage[$k]=fast known=()
+    if (( ! ${+looked[$i]} )); then
+      looked[$i]=1
+      for f in ${${(u)=caught_by[$ids[i]]:-}[1,3]}; do known+=(--filter "/${f//./\\.}:"); done
+      (( $#known )) && w_stage[$k]=known
+    fi
+    start_mutant $k $i $logs/$ids[i].log ${(f)skips[$pkgs[i]]:-} $known
     running+=1
   done
   tell_progress
@@ -506,6 +537,6 @@ log_facts "kept: $#kept" "rechecked: $#again" "cpu_seconds: $cpu" "wall_seconds:
 if (( rc )); then
   log_done "${#survived} sống sót, ${#build_error} lỗi biên dịch, ${#timeouts} quá hạn, $(( $#killed + $#crashed )) bị bắt"
 else
-  log_done "$(( $#killed + $#crashed )) mutant đều bị bắt"
+  log_done "test bắt được cả $(( $#killed + $#crashed )) lỗi cũ: $#selected vừa thử lại, $#kept giữ kết quả lần trước"
 fi
 exit $rc
