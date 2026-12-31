@@ -158,14 +158,37 @@ struct SettledRulesTests {
         expectTyped("Viêt5 ", "Việt ", vni)
     }
 
-    /// D40, D4: a character outside the alphabet ends the word like any printed boundary;
-    /// D30: with auto restore off the misspelled word stays.
-    @Test("D40: ß ends the word")
-    func nonAlphabetCharacterEndsWord() {
-        expectTyped("ddiß", "điß")
-        expectTyped("hocfß", "hocfß")
-        expectTyped("hocfß", "hòcß", noRestore)
-        expectTyped("ßaas", "ßấ")
+    /// D40, D4: a letter outside the alphabet belongs to its word, which is then a foreign one and
+    /// stays as typed.
+    @Test(
+        "D40: a letter outside the alphabet keeps its word as typed",
+        arguments: [
+            Case("Straßes ", "Straßes "), Case("großer ", "großer "), Case("señor ", "señor "),
+            Case("ßaas ", "ßaas "), Case("Ñandus ", "Ñandus "), Case("hocfß ", "hocfß "),
+            Case("ddiß ", "ddiß "), Case("вs ", "вs "),
+            // The next word is typed as usual.
+            Case("großer nhaf", "großer nhà"), Case("ñ,nhaf", "ñ,nhà"),
+            Case("Straßenbahnas ", "Straßenbahnas "), Case("smørrebrod ", "smørrebrod "),
+            // Deleted again, a slip onto such a key leaves the word as it was.
+            Case("hocjß⌫ ", "học "), Case("toß⌫is ", "tói "), Case("vieß⌫etj ", "việt "),
+            Case("ß⌫nhaf ", "nhà "), Case("Straßex⌫s ", "Straßes "), Case("daß⌫⌫as ", "dá "),
+            // A doubled key gives its letter back, an abbreviation keeps its đ only on its own.
+            Case("tesstß ", "testß "), Case("DDß ", "DDß "),
+            // A symbol is no letter.
+            Case("nhaf€ ", "nhà€ "), Case("10°as ", "10°á "), Case("«as ", "«á "),
+            Case("µaas ", "µaas "), Case("1ºas ", "1ºas "),
+            // D33: past seven letters the keys are back at once.
+            Case("nghieengß⌫ ", "nghieeng "),
+        ])
+    func letterOutsideAlphabet(_ c: Case) {
+        expectTyped(c.keys, c.expected)
+    }
+
+    @Test("D40, D30: with auto restore off the letters shown stay, and no more change")
+    func letterOutsideAlphabetNoRestore() {
+        expectTyped("hocfß ", "hòcß ", noRestore)
+        expectTyped("Straßes ", "Straßes ", noRestore)
+        expectTyped("Straße1 ", "Straße1 ", vni)
     }
 
     /// D40: in Telex, z on a word without a tone is the letter z and keeps the circumflex;

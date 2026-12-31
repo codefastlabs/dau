@@ -112,7 +112,7 @@ enum Spelling {
         var i = 0
         while i < n {
             let b = w.base[i]
-            if isDigit(b) { return false }
+            if isDigit(b) || Letters.isOutside(base: b) { return false }
             if v < 0 && isVowelBase(b) { v = i }
             i += 1
         }

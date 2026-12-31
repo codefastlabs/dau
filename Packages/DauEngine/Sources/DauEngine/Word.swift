@@ -80,6 +80,7 @@ struct Word: Sendable, Equatable {
         var isAllCapitals = true
         var i = 0
         while i < count {
+            if Letters.isOutside(base: base[i]) { return false }
             if isAbbreviationVowel(i) { hasVowel = true }
             if upper[i] == 0 && !isDigit(base[i]) { isAllCapitals = false }
             i += 1

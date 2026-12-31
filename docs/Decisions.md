@@ -53,7 +53,7 @@ Sổ này là nguồn chuẩn duy nhất cho mọi nguyên tắc (N) và quyết
 | [D37](#d37-cài-bộ-gõ) | Cài bộ gõ | App chủ không chạy sandbox, bản chủ giữ bộ gõ đã cài trùng với bản nhúng và app kiểm chữ ký bộ gõ. |
 | [D38](#d38-chữ-trên-giao-diện) | Chữ trên giao diện | Tên giao diện của macOS hiện đúng như macOS của người dùng đang hiện. |
 | [D39](#d39-ủng-hộ-dự-án) | Ủng hộ dự án | Dấu nhận ủng hộ tự nguyện cho người làm Dấu, vẫn hoàn toàn miễn phí và ghi công người ủng hộ khi họ đồng ý. |
-| [D40](#d40-chữ-dựng-sẵn-và-phím-z) | Chữ dựng sẵn và phím z | Chữ dựng sẵn là chữ cái của từ. Phím z không bỏ mũ hay móc. |
+| [D40](#d40-chữ-dựng-sẵn-và-phím-z) | Chữ dựng sẵn và phím z | Chữ dựng sẵn và chữ cái nước ngoài (ß, ñ) là chữ cái của từ. Phím z không bỏ mũ hay móc. |
 | [D41](#d41-ngôn-ngữ-giao-diện) | Ngôn ngữ giao diện | Giao diện có tiếng Việt và tiếng Anh, chọn theo ngôn ngữ ưu tiên của macOS. Nội dung song ngữ đặt tiếng Việt trước. |
 | [D42](#d42-ngưỡng-hiệu-năng) | Ngưỡng hiệu năng | Trước mỗi bản phát hành phải chạy bài tải nặng. Vượt ngưỡng thì không phát hành. |
 | [D43](#d43-ô-bỏ-qua-vùng-thay-chữ) | Ô bỏ qua vùng thay chữ | Dấu không xử lý riêng ô bỏ qua vùng thay chữ. Người dùng tự bật gạch chân để gõ đúng ở đó. Ghostty, Warp, CapCut và LibreOffice mang nhãn "Đề xuất". |
@@ -684,7 +684,7 @@ Với VNI, chữ số sau âm tiết hợp lệ thành dấu ("lan2" → "làn")
 ### D40. Chữ dựng sẵn và phím z
 
 - Chữ tiếng Việt dựng sẵn đến như một phím (từ bàn phím khác hay khi dán từng chữ) được coi là một chữ cái của từ đang gõ ("chuýên" → "chuyến").
-- Ký tự không thuộc bảng chữ (ß…) kết thúc từ.
+- Chữ cái không có trong tiếng Việt (ß, ñ, ø, в…) là một chữ cái của từ đang gõ, nên cả từ là từ nước ngoài và giữ nguyên như đã gõ theo D4 ("Straßes" → "Straßes", "señor" → "señor"). Lỡ gõ một chữ như vậy rồi ⌫ thì từ trở lại như trước ("hocjß⌫" → "học"), trừ khi nó là chữ thứ tám, vì D33 (Độ dài từ) đã khôi phục cả từ. Ký hiệu như € và °, cùng chữ cái có mã sau U+7FFF, vẫn kết thúc từ. Luật này áp cho chữ có phím riêng, như ở bố cục tiếng Đức hay Tây Ban Nha. Chữ gõ bằng ⌥ hay phím chết thì theo D4: từ đang gõ chỉ reset.
 - Trong Telex, phím z gõ khi từ chưa có dấu thanh là chữ z, không bỏ mũ hay móc ("kongoz" → "kongoz").
 
 **Xem thêm:** ca thử ở [`external-test-inputs/README.md`](internal/research/external-test-inputs/README.md) mục 1.

@@ -89,7 +89,7 @@ public struct VietEngine: Sendable {
 
     /// Handles one typed character (already translated by the keyboard layout).
     ///
-    /// - Letters and digits extend the word.
+    /// - Letters and digits extend the word, also a letter outside the alphabet (D40).
     /// - Any other printable character (Space, Return, Tab, punctuation, symbols) ends
     ///   the word (D4): the word is restored or expanded if needed and the character is
     ///   included in the replacement text.
@@ -264,7 +264,9 @@ public struct VietEngine: Sendable {
                 shown.append(v)
                 continue
             }
-            guard let info = Letters.decompose(v), w.count < Word.maxLetters else {
+            guard let info = Letters.decompose(v), !Letters.isOutside(base: info.base),
+                w.count < Word.maxLetters
+            else {
                 reset()
                 return false
             }
@@ -839,12 +841,14 @@ public struct VietEngine: Sendable {
         replaced.append(v)
     }
 
-    /// Restore texts hold ASCII keys, Vietnamese letters and, from a seed, combining
-    /// marks, so any non-ASCII scalar is a tone, circumflex, horn, breve or đ.
+    /// Restore texts hold typed letters and, from a seed, combining marks, so any non-ASCII
+    /// scalar but a letter outside the alphabet is a tone, circumflex, horn, breve or đ.
     static func carriesMark(_ text: TextBuffer) -> Bool {
         var i = 0
         while i < text.length {
-            if text.value(at: i) >= 0x80 { return true }
+            let v = text.value(at: i)
+            let base = Letters.decompose(v)?.base ?? 0
+            if v >= 0x80 && !Letters.isOutside(base: base) { return true }
             i += 1
         }
         return false

@@ -90,7 +90,8 @@ enum Code {
 
 /// A decomposed letter: what one precomposed scalar means to the engine.
 struct LetterInfo: Sendable, Equatable {
-    var base: UInt8  // lowercase ASCII letter or ASCII digit
+    // A lowercase ASCII letter or digit and its mark; the two halves of a letter `isOutside`.
+    var base: UInt8
     var mod: UInt8
     var tone: UInt8
     var upper: Bool
@@ -147,6 +148,7 @@ enum Letters {
     @inline(__always)
     static func scalar(base: UInt8, mod: UInt8, tone: UInt8, upper: Bool) -> UInt32 {
         if isDigit(base) { return UInt32(base) }
+        if isOutside(base: base) { return UInt32(base & 0x7F) << 8 | UInt32(mod) }
         var lower: UInt32
         if base == Ch.d && mod == Mod.stroke {
             lower = 0x0111
@@ -161,8 +163,8 @@ enum Letters {
         return upper ? uppercased(lower) : lower
     }
 
-    /// Decomposes a scalar that can be part of a word (ASCII letters and digits, đ,
-    /// precomposed Vietnamese vowels); nil ends the word (D4).
+    /// Decomposes a scalar that can be part of a word (ASCII letters and digits, đ, precomposed
+    /// Vietnamese vowels and, `isOutside`, letters no Vietnamese word has); nil ends the word (D4).
     static func decompose(_ v: UInt32) -> LetterInfo? {
         if v >= 0x61 && v <= 0x7A {
             return LetterInfo(base: UInt8(v), mod: Mod.none, tone: Tone.none, upper: false)
@@ -173,7 +175,7 @@ enum Letters {
         if v >= 0x30 && v <= 0x39 {
             return LetterInfo(base: UInt8(v), mod: Mod.none, tone: Tone.none, upper: false)
         }
-        if v < 0xC0 { return nil }
+        if v < 0xAA { return nil }
         if v == 0x0111 {
             return LetterInfo(base: Ch.d, mod: Mod.stroke, tone: Tone.none, upper: false)
         }
@@ -191,8 +193,23 @@ enum Letters {
                 base: rowBase[found / 6], mod: rowMod[found / 6], tone: UInt8(found % 6),
                 upper: true)
         }
-        return nil
+        return outside(v)
     }
+
+    /// D40: a letter outside the alphabet (ß, ñ, ø, в) keeps its scalar in `base`, with the top bit
+    /// set, and `mod`. Past U+7FFF there is no room: such a letter ends the word.
+    private static func outside(_ v: UInt32) -> LetterInfo? {
+        guard v <= 0x7FFF, let scalar = Unicode.Scalar(v) else { return nil }
+        switch scalar.properties.generalCategory {
+        case .uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .modifierLetter, .otherLetter:
+            return LetterInfo(
+                base: UInt8(0x80 | v >> 8), mod: UInt8(v & 0xFF), tone: Tone.none, upper: false)
+        default: return nil
+        }
+    }
+
+    @inline(__always)
+    static func isOutside(base: UInt8) -> Bool { base >= 0x80 }
 
     private static func lookup(_ v: UInt32) -> Int? {
         var i = 0
