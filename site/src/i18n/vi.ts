@@ -389,18 +389,18 @@ export const vi = {
       q: "Có bản cho Windows hay điện thoại không?",
       a: "Không. Dấu chỉ làm cho máy Mac, không có bản cho Windows, Linux, iPhone hay Android.",
     },
+    sentenceCapitals: {
+      q: "Dấu có tự viết hoa đầu câu không?",
+      a: "Có. Tuỳ chọn này mặc định tắt, bạn bật ở Cài đặt của Dấu › Thông minh › Tự viết hoa đầu câu. Tính năng Tự động viết hoa chữ cái đầu từ (Capitalize words automatically) của macOS bỏ sót những từ có phím cuối làm đổi chữ, như “bạn” gõ là “banj”.",
+    },
     skipped: {
-      q: "Vì sao Dấu không có gõ tắt, viết hoa đầu câu hay chuyển mã?",
+      q: "Vì sao Dấu không có gõ tắt hay chuyển mã?",
       intro:
         "Một số việc macOS đã làm sẵn, số khác nằm ngoài việc gõ chữ, nên Dấu không làm. Nếu bạn đã quen dùng chúng ở bộ gõ khác, đây là cách thay:",
       items: [
         {
           term: "Gõ tắt (macro):",
           text: "dùng Thay thế văn bản… (Text Replacements…) trong Cài đặt hệ thống › Bàn phím (System Settings › Keyboard).",
-        },
-        {
-          term: "Viết hoa đầu câu:",
-          text: "bật Tự động viết hoa chữ cái đầu từ (Capitalize words automatically) của macOS.",
         },
         {
           term: "Tự đổi Việt/Anh theo ứng dụng:",

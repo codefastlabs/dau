@@ -1,6 +1,6 @@
 {
   "version": 18,
-  "updated": "2026-12-27",
+  "updated": "2026-12-31",
   "about": "Dấu labels “Đề xuất” for underlining (D13) only on an app where in-place replacement measured wrong and underline right: Ghostty, Warp, Terminal, Figma, CapCut, LibreOffice. Every app types without underline until the user turns it on. Apps where a terminal is one field among many (VS Code, Grok Build, Claude, WebStorm) are not labeled for their terminal (D43). Bundle IDs from docs/internal/Compatibility.md section 3. The website (site/) reads measured, inPlaceCorrect, underlineCorrect and measuredMacOS for its app count and its list of apps with their results; webApps are measured web pages, which have no bundle ID, so underlineCorrect says what suggestUnderline cannot: underline, turned on for the browser, measured right. The app ignores these keys.",
   "apps": [
     {
@@ -407,6 +407,17 @@
       "inPlaceCorrect": true,
       "measuredMacOS": "27",
       "note": "Chromium. docs/internal/Compatibility.md 5.17."
+    },
+    {
+      "name": "Spotlight",
+      "bundleIDs": [
+        "com.apple.campo"
+      ],
+      "suggestUnderline": false,
+      "measured": true,
+      "inPlaceCorrect": true,
+      "measuredMacOS": "27",
+      "note": "AppKit. docs/internal/Compatibility.md 5.16."
     }
   ],
   "webApps": [

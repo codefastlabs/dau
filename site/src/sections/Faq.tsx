@@ -73,6 +73,9 @@ export function Faq({ messages }: SectionProps) {
         <Question question={t.otherSystems.q}>
           <p className={answer}>{t.otherSystems.a}</p>
         </Question>
+        <Question question={t.sentenceCapitals.q}>
+          <p className={answer}>{t.sentenceCapitals.a}</p>
+        </Question>
         <Question question={t.skipped.q}>
           <p className={answer}>{t.skipped.intro}</p>
           <ul className="m-0 mb-[22px] max-w-[760px] pl-5 text-base leading-relaxed text-slate">

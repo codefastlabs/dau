@@ -391,16 +391,16 @@ export const en = {
       q: "Is there a version for Windows or phones?",
       a: "No. Dấu is made only for Mac, with no version for Windows, Linux, iPhone or Android.",
     },
+    sentenceCapitals: {
+      q: "Can Dấu capitalize the start of sentences?",
+      a: "Yes. The option is off by default; turn it on in Dấu’s Settings › Smart Typing › Capitalize the start of sentences. Capitalize words automatically in macOS misses the words whose last key changes a letter, such as “bạn”, typed “banj”.",
+    },
     skipped: {
-      q: "Why no macros, auto-capitalization, or encoding conversion?",
+      q: "Why no macros or encoding conversion?",
       intro:
         "Some of these already come with macOS and the rest fall outside typing, so Dấu leaves them out. If you’re used to them elsewhere, here’s what to use instead:",
       items: [
         { term: "Macros:", text: "use Text Replacements… in System Settings › Keyboard." },
-        {
-          term: "Auto-capitalization:",
-          text: "turn on Capitalize words automatically in macOS.",
-        },
         {
           term: "Switching Vietnamese/English per app:",
           text: "turn on Automatically switch to a document’s input source, and each window remembers its own input source.",
