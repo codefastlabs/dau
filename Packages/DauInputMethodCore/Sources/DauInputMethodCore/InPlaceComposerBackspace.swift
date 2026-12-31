@@ -1,8 +1,66 @@
 import DauEngine
+import DauShared
 import Foundation
 
 /// What a ⌫ inside the word deletes in the app (D11 "⌫ trong từ").
 extension InPlaceComposer {
+    /// The complete transition for a ⌫, from observing what the app saw to updating this word.
+    mutating func handleBackspaceKey(
+        engine: inout VietEngine, client: some InPlaceClient
+    ) -> Outcome {
+        var ended: Outcome?
+        let sent = stateBeforeBackspace(engine: engine, client: client)
+        if engine.isComposing {
+            let observation = askBeforeBackspace(in: engine, client: client)
+            thisKey.backspace = observation
+            switch observation.target {
+            case .letter: break
+            case .suggestion:
+                // The word stays, and so does what the key before this one left.
+                lastKey = thisKey.previous
+                return Outcome()
+            case .unknown:
+                ended = endWordBeforeBackspace(
+                    answered: observation.answer, engine: &engine, client: client)
+            }
+            lastKey.backspaceAnswer = observation.answer
+        }
+        if !engine.isComposing, var remembered = thisKey.previous.restoredDouble {
+            remembered.backspace()
+            if !remembered.shown.isEmpty, remembered.composition.isComposing {
+                lastKey.restoredDouble = remembered
+            }
+        }
+        if !engine.isComposing, var restored = thisKey.previous.restoredWord {
+            restored.backspace()
+            if !restored.shown.isEmpty { lastKey.restoredWord = restored }
+        }
+        let composedBefore = engine.isComposing ? engine.shown : nil
+        if engine.isComposing, engine.lastShown == nil, var word = wordState.passThroughWord,
+            !word.isEmpty
+        {
+            word.removeLast()
+            wordState.passThroughWord = word
+        } else {
+            wordState.passThroughWord = nil
+        }
+        let outcome = handleBackspace(engine: &engine)
+        // ⌫ right after the first retyped key: the typist took it back.
+        // D32 deletes a word of one character whole; the key went on it all the same.
+        if var retype = thisKey.previous.firstRetypedKey, retype.typed == 1,
+            composedBefore == retype.composed,
+            engine.isComposing || retype.composed.count == 1
+        {
+            let shown = engine.isComposing ? engine.shown : []
+            retype.typed = 0
+            retype.composed = shown
+            lastKey.firstRetypedKey = retype
+        }
+        if ended == nil { lastKey.sentBackspace = sent }
+        lastKey.deletedSentenceLetter = thisKey.previous.sentenceLetter
+        return ended ?? outcome
+    }
+
     /// What the app showed when a ⌫ reached the word, before acting on it.
     public enum BackspaceTarget: String {
         /// The caret right after the word: the ⌫ deletes its last letter.
@@ -18,28 +76,28 @@ extension InPlaceComposer {
     /// one that has not applied it yet, so only now can the two be told apart.
     mutating func askBeforeBackspace(
         in word: VietEngine, client: some InPlaceClient
-    ) -> (target: BackspaceTarget, answer: NSRange) {
+    ) -> BackspaceObservation {
         let answer = thisKey.selection ?? currentAnswer(of: client)
         // The answer as it came: `answer` takes one letter selected there for the last ⌫ still being
         // applied (`CursorTracker.caretBeforeReplacing`).
         if let selected = thisKey.answer, selected.length > 0,
             endsRight(before: selected.location, word, client: client)
         {
-            return (.suggestion, selected)
+            return BackspaceObservation(target: .suggestion, answer: selected)
         }
         let followed = tracker.followed.caret
         if answer.length == 0, answer.location == followed {
             wordState.editsAppliedAtBackspace =
                 tracker.followed.editsRecorded &- tracker.followed.editsAnAnswerAtCaretMayLack
-            return (.letter, answer)
+            return BackspaceObservation(target: .letter, answer: answer)
         }
         // Late since the ⌫ before this one, the app showed no suggestion then.
         if answer.length == 0, answer.location != NSNotFound, !readUnavailable,
             isLateSinceBackspace(answer, word: word, client: client)
         {
-            return (.letter, answer)
+            return BackspaceObservation(target: .letter, answer: answer)
         }
-        return (.unknown, answer)
+        return BackspaceObservation(target: .unknown, answer: answer)
     }
 
     /// The word ends at `location`. With no caret followed the text before it tells: the selection
@@ -131,6 +189,62 @@ extension InPlaceComposer {
             if engine.isSpellingLocked { engine.lockMarks() }
             thisKey.previous.firstRetypedKey = nil
         }
+    }
+
+    /// ⌫ in a word its end would restore, in an app that may withhold Return: the word before an
+    /// unseen word end ends first, as nothing in the text shows that word end once ⌫ deleted it
+    /// (D4). The engine holds the letters after that word end. It may stand right before the
+    /// letter ⌫ deletes, so the word without that letter counts too ("law", Return, "n": "lăn"
+    /// stays).
+    private mutating func endWordBeforeBackspace(
+        answered: NSRange, engine: inout VietEngine, client: some InPlaceClient
+    ) -> Outcome? {
+        guard wordEndDelivery != .given else { return nil }
+        let ended = endWordBeforeUnseenEnd(
+            engine: engine, endingBefore: wordState.keysAtCaret.last?.engineBefore,
+            answered: (answered, thisKey.read), client: client)
+        guard let after = thisKey.wordAfterUnseenEnd else { return nil }
+        thisKey.keysAtCaret = []
+        continueAfterUnseenEnd(after, engine: &engine)
+        return ended
+    }
+
+    /// ⌫ is never consumed: the app's own Delete removes the last character shown, marks included,
+    /// and the engine drops the same letter (D32). What the key asks the app is asked before this.
+    private mutating func handleBackspace(engine: inout VietEngine) -> Outcome {
+        let wasComposing = engine.isComposing
+        let recordedBefore = tracker.followed.editsRecorded
+        engine.backspace()
+        if engine.isComposing, let deleted = thisKey.keysAtCaret.last {
+            wordState.typedSinceAnswer.backspace(deleted.typed.count)
+            wordState.keysAtCaret = thisKey.keysAtCaret.dropLast()
+        } else {
+            wordState.typedSinceAnswer.clear()
+            wordState.keysAtCaret = []
+        }
+        if wasComposing {
+            tracker.backspacePassedThrough()
+        } else {
+            tracker.backspaceOutsideWord()
+        }
+        wordState.backspace = engine.isComposing ? thisKey.backspace?.target : nil
+        if !engine.isComposing {
+            tracker.endWord()
+            wordState.before = .unknown
+            wordState.textBefore = TextBeforeWord()
+            wordState.checkedLockedWord = false
+            wordState.anchorsAfterBackspace = tracker.followed.caret == nil
+        }
+        if !wasComposing, let produced = thisKey.previous.produced, !produced.backspaced {
+            // The one ⌫ over the character that ended the produced word.
+            lastKey.produced = ProducedWord(word: produced.word, backspaced: true)
+        }
+        if tracker.followed.editsRecorded != recordedBefore,
+            let pending = tracker.caretBeforeDeletion
+        {
+            lastKey.caretBeforeDeletion = pending
+        }
+        return Outcome()
     }
 
     /// The app's caret is the followed one, the app has not applied the ⌫ yet, or the text read

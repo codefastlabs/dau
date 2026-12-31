@@ -48,50 +48,6 @@ extension InPlaceComposer {
     /// The key just handled, which only reset, may move the focus (`KeyRouter.focusEffect`).
     public mutating func noteFieldMayBeLeft() { activation.shortcutSinceAnswer = .mayLeaveField }
 
-    /// ⌘ went down: the app may run a shortcut whose key never reaches the input method (Zed's
-    /// ⌘S), so a word end the input method never saw is looked for now
-    /// (`endWordBeforeUnseenEnd`). The word being typed goes on, as ⌘ alone ends nothing: the
-    /// letters after that word end, or with no such end (nil) the word as it was.
-    public mutating func commandDown(engine: inout VietEngine, client: some InPlaceClient)
-        -> Outcome?
-    {
-        endWordAtModifier(isCommand: true, engine: &engine, client: client)
-    }
-
-    /// ⌃ went down, as `commandDown`: Zed runs ⌃E itself too. An app that gives Return is not
-    /// asked (N3), nor is one while ⌘ is down: whitespace found then may be a shortcut's own.
-    public mutating func controlDown(engine: inout VietEngine, client: some InPlaceClient)
-        -> Outcome?
-    {
-        guard wordEndDelivery != .given, !wordState.lookedAtCommandDown else { return nil }
-        return endWordAtModifier(isCommand: false, engine: &engine, client: client)
-    }
-
-    /// A mouse button went down: a word end the input method never saw is looked for before the
-    /// click moves the caret, in an app that may withhold Return (N3). The caller resets the word.
-    mutating func endWordAtClick(engine: VietEngine, client: some InPlaceClient) -> Outcome? {
-        guard wordEndDelivery != .given, !wordState.commitPending else { return nil }
-        return endWordBeforeUnseenEnd(engine: engine, client: client)
-    }
-
-    private mutating func endWordAtModifier(
-        isCommand: Bool, engine: inout VietEngine, client: some InPlaceClient
-    ) -> Outcome? {
-        guard !wordState.commitPending else { return nil }
-        thisKey.wordAfterUnseenEnd = nil
-        wordState.lookedAtCommandDown = false
-        let ended = endWordBeforeUnseenEnd(engine: engine, client: client)
-        wordState.lookedAtCommandDown = isCommand
-        guard let after = thisKey.wordAfterUnseenEnd else { return nil }
-        guard after.engine.isComposing else {
-            reset(engine: &engine)
-            return ended
-        }
-        wordState.keysAtCaret = []
-        continueAfterUnseenEnd(after, engine: &engine)
-        return ended
-    }
-
     /// Types the characters held after a ⌘ shortcut the app had not run yet (`ModifierCopies`) in
     /// one insertion at the caret, which the app places after the shortcut's command (D11 "Bản sao
     /// phím bổ trợ"). They start a new word without the D20 read, as the app still answers with its
@@ -136,8 +92,10 @@ extension InPlaceComposer {
                     shadow = nil
                 }
             }
-            var outcome = handleTracked(
-                route, time: time, isRepeat: isRepeat, engine: &engine, client: client)
+        #endif
+        var outcome = handleTracked(
+            route, time: time, isRepeat: isRepeat, engine: &engine, client: client)
+        #if DEBUG
             if outcome.typedWordRead?.seeded == true, let plain = pendingShadow {
                 shadow = plain
                 shadowPrefix = lastSeededWord
@@ -151,28 +109,16 @@ extension InPlaceComposer {
             if outcome.typedWordRead == nil, let checked = thisKey.lockedWordCheck {
                 (outcome.typedWordRead, outcome.typedWordReadProof) = checked
             }
-            outcome.backspaceWait = thisKey.wait
-            outcome.backspaceTarget = thisKey.backspaceTarget
-            outcome.tookBackBackspace = thisKey.tookBackBackspace
-            outcome.answers = activation.answers
-            outcome.held = heldAfterKey
-            outcome.answeredMidReplacement = thisKey.answeredMidReplacement
-            outcome.fieldProbe = thisKey.probe
-            outcome.fieldClassification = activation.field.classification
-            return outcome
-        #else
-            var outcome = handleTracked(
-                route, time: time, isRepeat: isRepeat, engine: &engine, client: client)
-            outcome.backspaceWait = thisKey.wait
-            outcome.backspaceTarget = thisKey.backspaceTarget
-            outcome.tookBackBackspace = thisKey.tookBackBackspace
-            outcome.answers = activation.answers
-            outcome.held = heldAfterKey
-            outcome.answeredMidReplacement = thisKey.answeredMidReplacement
-            outcome.fieldProbe = thisKey.probe
-            outcome.fieldClassification = activation.field.classification
-            return outcome
         #endif
+        outcome.backspaceWait = thisKey.wait
+        outcome.backspaceTarget = thisKey.backspace?.target
+        outcome.tookBackBackspace = thisKey.tookBackBackspace
+        outcome.answers = activation.answers
+        outcome.held = heldAfterKey
+        outcome.answeredMidReplacement = thisKey.answeredMidReplacement
+        outcome.fieldProbe = thisKey.probe
+        outcome.fieldClassification = activation.field.classification
+        return outcome
     }
 
     private var heldAfterKey: HeldCheck {
@@ -252,57 +198,7 @@ extension InPlaceComposer {
                 thisKey.previous.moveNotApplied, then: route, caret: caret)
             return ended ?? Outcome(kind: .reset)
         case .backspace:
-            var ended: Outcome?
-            let sent = stateBeforeBackspace(engine: engine, client: client)
-            if engine.isComposing {
-                let (target, answer) = askBeforeBackspace(in: engine, client: client)
-                thisKey.backspaceTarget = target
-                switch target {
-                case .letter: break
-                case .suggestion:
-                    // The word stays, and so does what the key before this one left.
-                    lastKey = thisKey.previous
-                    return Outcome()
-                case .unknown:
-                    ended = endWordBeforeBackspace(
-                        answered: answer, engine: &engine, client: client)
-                }
-                lastKey.backspaceAnswer = answer
-            }
-            if !engine.isComposing, var remembered = thisKey.previous.restoredDouble {
-                remembered.backspace()
-                if !remembered.shown.isEmpty, remembered.composition.isComposing {
-                    lastKey.restoredDouble = remembered
-                }
-            }
-            if !engine.isComposing, var restored = thisKey.previous.restoredWord {
-                restored.backspace()
-                if !restored.shown.isEmpty { lastKey.restoredWord = restored }
-            }
-            let composedBefore = engine.isComposing ? engine.shown : nil
-            if engine.isComposing, engine.lastShown == nil, var word = wordState.passThroughWord,
-                !word.isEmpty
-            {
-                word.removeLast()
-                wordState.passThroughWord = word
-            } else {
-                wordState.passThroughWord = nil
-            }
-            let outcome = handleBackspace(engine: &engine)
-            // ⌫ right after the first retyped key: the typist took it back.
-            // D32 deletes a word of one character whole; the key went on it all the same.
-            if var retype = thisKey.previous.firstRetypedKey, retype.typed == 1,
-                composedBefore == retype.composed,
-                engine.isComposing || retype.composed.count == 1
-            {
-                let shown = engine.isComposing ? engine.shown : []
-                retype.typed = 0
-                retype.composed = shown
-                lastKey.firstRetypedKey = retype
-            }
-            if ended == nil { lastKey.sentBackspace = sent }
-            lastKey.deletedSentenceLetter = thisKey.previous.sentenceLetter
-            return ended ?? outcome
+            return handleBackspaceKey(engine: &engine, client: client)
         case .endWord:
             wordEndDelivery.noteGiven()
             settleBackspace(before: .wordEnd, engine: &engine, client: client)
@@ -322,109 +218,6 @@ extension InPlaceComposer {
             lastKey.typedSpace = scalar == " " && outcome.consumed
             return outcome
         }
-    }
-
-    /// ⌫ in a word its end would restore, in an app that may withhold Return: the word before an
-    /// unseen word end ends first, as nothing in the text shows that word end once ⌫ deleted it
-    /// (D4). The engine holds the letters after that word end. It may stand right before the
-    /// letter ⌫ deletes, so the word without that letter counts too ("law", Return, "n": "lăn"
-    /// stays).
-    private mutating func endWordBeforeBackspace(
-        answered: NSRange, engine: inout VietEngine, client: some InPlaceClient
-    ) -> Outcome? {
-        guard wordEndDelivery != .given else { return nil }
-        let ended = endWordBeforeUnseenEnd(
-            engine: engine, endingBefore: wordState.keysAtCaret.last?.engineBefore,
-            answered: (answered, thisKey.read), client: client)
-        guard let after = thisKey.wordAfterUnseenEnd else { return nil }
-        thisKey.keysAtCaret = []
-        continueAfterUnseenEnd(after, engine: &engine)
-        return ended
-    }
-
-    /// ⌫ is never consumed: the app's own Delete removes the last character shown, marks included,
-    /// and the engine drops the same letter (D32). What the key asks the app is asked before this.
-    private mutating func handleBackspace(engine: inout VietEngine) -> Outcome {
-        let wasComposing = engine.isComposing
-        let recordedBefore = tracker.followed.editsRecorded
-        engine.backspace()
-        if engine.isComposing, let deleted = thisKey.keysAtCaret.last {
-            wordState.typedSinceAnswer.backspace(deleted.typed.count)
-            wordState.keysAtCaret = thisKey.keysAtCaret.dropLast()
-        } else {
-            wordState.typedSinceAnswer.clear()
-            wordState.keysAtCaret = []
-        }
-        if wasComposing {
-            tracker.backspacePassedThrough()
-        } else {
-            tracker.backspaceOutsideWord()
-        }
-        wordState.backspace = engine.isComposing ? thisKey.backspaceTarget : nil
-        if !engine.isComposing {
-            tracker.endWord()
-            wordState.before = .unknown
-            wordState.textBefore = TextBeforeWord()
-            wordState.checkedLockedWord = false
-            wordState.anchorsAfterBackspace = tracker.followed.caret == nil
-        }
-        if !wasComposing, let produced = thisKey.previous.produced, !produced.backspaced {
-            // The one ⌫ over the character that ended the produced word.
-            lastKey.produced = ProducedWord(word: produced.word, backspaced: true)
-        }
-        if tracker.followed.editsRecorded != recordedBefore,
-            let pending = tracker.caretBeforeDeletion
-        {
-            lastKey.caretBeforeDeletion = pending
-        }
-        return Outcome()
-    }
-
-    /// Return, Tab, keypad Enter: restore the word if needed (D4), then let the app handle
-    /// the key, whose effect is unknown (Tab may focus another field). A field that selects
-    /// then types would run the key on the selection and drop the restored word, so there
-    /// the word stays as shown (`FieldReplacement`).
-    private mutating func handleEndWord(engine: inout VietEngine, client: some InPlaceClient)
-        -> Outcome
-    {
-        var result = Outcome()
-        let wordBefore = engine.isComposing ? engine.shown : nil
-        let ending = engine
-        var remembered: RestoredDouble?
-        var restored: RestoredWord?
-        if engine.isComposing, engine.lastShown == nil, engine.options.autoRestore,
-            let passThroughWord = wordState.passThroughWord, !passThroughWord.isEmpty
-        {
-            restored = RestoredWord(shown: passThroughWord)
-        }
-        let end = engine.endWord()
-        if case .passThrough = end, ending.lastShown != nil, let wordBefore {
-            restored = Self.restoredWord(ending, word: wordBefore, deleteCount: 0, insert: [])
-        }
-        if case .replace(let deleteCount, let insert) = end {
-            if activation.field.classification == .selectsThenTypes {
-                result.restoreSkipped = true
-            } else {
-                result = replace(
-                    deleteCount: deleteCount, insert: insert, selection: nil, client: client,
-                    word: wordBefore, keyOnWord: (ending, .wordEnd))
-                if result.kind != .mismatch, result.kind != .unsupported,
-                    thisKey.wordAfterUnseenEnd == nil, let wordBefore
-                {
-                    remembered = Self.restoredDouble(
-                        ending, word: wordBefore, deleteCount: deleteCount,
-                        insert: Array(insert))
-                    restored = Self.restoredWord(
-                        ending, word: wordBefore, deleteCount: deleteCount,
-                        insert: Array(insert))
-                }
-            }
-        }
-        reset(engine: &engine)
-        lastKey.restoredDouble = remembered
-        lastKey.restoredWord = restored
-        result.consumed = false
-        return result
     }
 
     private mutating func handleCharacter(

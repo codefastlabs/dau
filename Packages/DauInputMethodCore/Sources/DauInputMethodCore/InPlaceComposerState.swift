@@ -7,6 +7,12 @@ import Foundation
 /// next activation (`ActivationState`). Each is forgotten by assigning a new one, so a property
 /// added here is cleared with the others.
 extension InPlaceComposer {
+    /// What one Backspace observed together: what it would delete and the client's answer.
+    struct BackspaceObservation {
+        let target: BackspaceTarget
+        let answer: NSRange
+    }
+
     /// What one key found out, for its later steps. A new one begins each key.
     struct KeyState {
         /// What the key before this one left.
@@ -43,8 +49,8 @@ extension InPlaceComposer {
         /// caret, not the app's answer, and no answer on time (`replace`).
         var readProvedLate = false
         var held = HeldCheck()
-        /// What this ⌫ in the word deletes (`askBeforeBackspace`).
-        var backspaceTarget: BackspaceTarget?
+        /// What this ⌫ in the word deletes, and the app's answer that tells (`askBeforeBackspace`).
+        var backspace: BackspaceObservation?
         /// The ⌫ before this key deleted nothing (`takeBackSpentBackspace`).
         var tookBackBackspace = false
         #if DEBUG
