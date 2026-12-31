@@ -25,6 +25,9 @@ extension InPlaceComposer {
             }
             lastKey.backspaceAnswer = observation.answer
         }
+        if thisKey.wordAfterUnseenEnd == nil {
+            endWordBeforeDeletedReturn(engine: &engine, client: client)
+        }
         if !engine.isComposing, var remembered = thisKey.previous.restoredDouble {
             remembered.backspace()
             if !remembered.shown.isEmpty, remembered.composition.isComposing {
@@ -200,6 +203,11 @@ extension InPlaceComposer {
         answered: NSRange, engine: inout VietEngine, client: some InPlaceClient
     ) -> Outcome? {
         guard wordEndDelivery != .given else { return nil }
+        if !readUnavailable, answered.length == 0, answered.location != NSNotFound,
+            answered.location > tracker.followed.caret ?? .max
+        {
+            _ = readOnce(before: answered.location, client: client)
+        }
         let ended = endWordBeforeUnseenEnd(
             engine: engine, endingBefore: wordState.keysAtCaret.last?.engineBefore,
             answered: (answered, thisKey.read), client: client)
@@ -207,6 +215,54 @@ extension InPlaceComposer {
         thisKey.keysAtCaret = []
         continueAfterUnseenEnd(after, engine: &engine)
         return ended
+    }
+
+    /// ⌫ right after a Return or Tab the app kept (D4), whose whitespace the ⌫ deletes and not a
+    /// letter: the word ends there, as at a Return the input method sees. Asked before the app acts
+    /// on the ⌫, as after it the app answers like one that has not applied it yet. An app late since a
+    /// ⌫ before this one has its caret ahead too, but shows what that ⌫ deleted, never a line break: past one
+    /// deleted no caret is followed (`CursorTracker.backspaceOutsideWord`).
+    private mutating func endWordBeforeDeletedReturn(
+        engine: inout VietEngine, client: some InPlaceClient
+    ) {
+        guard wordEndDelivery != .given, !readUnavailable, tracker.coordinates == .document,
+            let followed = tracker.followed.caret,
+            case let answer = thisKey.backspace?.answer ?? thisKey.selection
+                ?? currentAnswer(of: client),
+            answer.length == 0, answer.location != NSNotFound, answer.location > followed,
+            let read = readOnce(before: answer.location, client: client).map({ Array($0.utf16) })
+        else { return }
+        let hidden = answer.location - followed
+        let typed = tracker.followed.typedBeforeCaret.suffix(max(0, read.count - hidden))
+        guard !typed.isEmpty, read.dropLast(hidden).suffix(typed.count).elementsEqual(typed),
+            read.suffix(hidden).allSatisfy(UnseenWordEnd.isWordEndSpace),
+            tracker.caretBeforeDeletion == nil || Self.hasLineBreak(read.suffix(hidden))
+        else { return }
+        wordEndDelivery.noteWithheld()
+        if engine.isComposing {
+            thisKey.previous.restoredWord = Self.restoredWord(
+                engine, word: engine.shown, deleteCount: 0, insert: [])
+            thisKey.previous.restoredWord?.endings = hidden
+        } else {
+            thisKey.previous.restoredWord?.endings += hidden
+            thisKey.previous.restoredDouble?.endings += hidden
+        }
+        thisKey.previous.produced = nil
+        thisKey.keysAtCaret = []
+        engine.reset()
+        wordState = WordState()
+        tracker.typedAtCaret(String(decoding: read.suffix(hidden), as: UTF16.self))
+        tracker.endWord()
+        // One ⌫ may delete a whole step of indentation: how much text is left is not known.
+        if !Self.hasLineBreak(read.suffix(1)) {
+            thisKey.previous.restoredWord = nil
+            thisKey.previous.restoredDouble = nil
+            tracker.invalidate()
+        }
+    }
+
+    private static func hasLineBreak(_ units: some Sequence<UInt16>) -> Bool {
+        units.contains { $0 == 0x0A || $0 == 0x0D }
     }
 
     /// ⌫ is never consumed: the app's own Delete removes the last character shown, marks included,

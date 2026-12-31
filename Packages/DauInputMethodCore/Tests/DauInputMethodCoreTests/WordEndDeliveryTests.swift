@@ -155,10 +155,14 @@ struct WordEndDeliveryTests {
         #expect(!s.doc.calls[calls...].contains { if case .insert = $0 { true } else { false } })
     }
 
-    @Test("⌫ asks once in a word, wherever Return goes, and nothing outside one (N3)")
+    @Test("⌫ asks once in a word, and outside one only where Return may be kept (N3)")
     func backspaceAsks() {
         for delivery in [WordEndDelivery.unknown, .given, .withheld(givenSince: 0)] {
-            for (keys, asks) in [("Sunrise", 1), ("Vieetj", 1), ("ban", 1), ("ban ", 0)] {
+            let outside = delivery == .given ? 0 : 1
+            for (keys, asks) in [
+                ("Sunrise", 1), ("Vieetj", 1), ("ban", 1), ("ban ", outside),
+                ("ban  ⌫", outside),
+            ] {
                 var s = InPlaceSession()
                 s.composer.wordEndDelivery = delivery
                 s.interval = 0.08

@@ -20,3 +20,4 @@ restore-return-slip	safari,chrome,vscodefile,zed,notes,textedit,obsidian	Quans S
 restore-space	safari,chrome,vscodefile,zed,notes,textedit,obsidian	Quans Sunrise Raats ngon 	Quán Sunrise Rất ngon 	control of restore-return: the same words with Space; restore-return counts only where this passes
 return-arrow	zed	Quans Sunrise↩{left}	Quán Sunrise\n	an arrow right after a Return the app ran itself: the word before it is still restored (D4 "Ranh giới từ không tới bộ gõ")
 return-save	zed	Quans Sunrise↩{cmd+s}	Quán Sunrise\n	as return-arrow with ⌘S, whose S never reaches the input method: the word ends when ⌘ goes down
+return-deleted	zed,chrome	to↩⌫is tooi ↩⌫⌫s 	tói tối 	a Return pressed by mistake and deleted: the next mark goes on the word before it, also where the app keeps Return (D4, Compatibility.md 5.13)

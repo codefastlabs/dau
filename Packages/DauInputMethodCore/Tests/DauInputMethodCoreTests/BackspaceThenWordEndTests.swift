@@ -1,4 +1,6 @@
 import DauEngine
+import DauShared
+import Foundation
 import Testing
 
 @testable import DauInputMethodCore
@@ -67,6 +69,68 @@ struct BackspaceThenWordEndTests {
                 let text = TypingCase(keys: word.keys + "↩⌫" + end, expected: nil).typed().text
                 let typed = end.replacingOccurrences(of: "n⌫", with: "")
                 #expect(text == word.shown + typed, "\(word.keys)")
+            }
+        }
+    }
+
+    /// Zed 5.13 (Compatibility.md): a Return pressed by mistake and deleted again. The keys after it go
+    /// on the word as they do where the input method sees that Return.
+    @Test(
+        "⌫ deleted a Return the app kept: the next keys go on the word",
+        arguments: [
+            "to↩⌫is ", "vie↩⌫etj ", "tooi ↩⌫⌫s ", "tooi ↩⌫s ", "tooi, ↩⌫ banj ", "to↩↩⌫⌫is ",
+            "tooi ↩↩⌫⌫⌫s ", "to↩⌫⌫as ", "po↩⌫wer ", "power ↩⌫⌫⌫r ", "wor↩⌫ks ", "windows ↩⌫⌫⌫ws ",
+            "to↩⌫i↩⌫s ", "hocj ↩⌫⌫⌫c ", "too⌫↩⌫is ", "tooi ⌫↩⌫s ", "tooi  ⌫↩⌫⌫s ", "hocj↩⌫⌫⌫↩⌫ooc ",
+        ])
+    func goesOnAfterUnseenReturn(_ keys: String) {
+        let seen = keys.replacingOccurrences(of: "↩", with: "⏎")
+        for method in [DauSettings.TypingMethod.telex, .simpleTelex] {
+            var settings = DauSettings.defaults
+            settings.typingMethod = method
+            let text = TypingCase(keys: keys, expected: nil).typed(settings).text
+            #expect(text == TypingCase(keys: seen, expected: nil).typed(settings).text)
+        }
+    }
+
+    @Test("the app still shows that Return at the next ⌫: it is not a second one")
+    func lateSinceTheReturnDeleted() {
+        var s = LateSession()
+        s.type("Xin tooi ")
+        s.appEdit("Xin tôi \n")
+        s.type("⌫")
+        s.type("⌫", answeredFrom: "Xin tôi \n")
+        s.type("s ")
+        #expect(s.appText == "Xin tối ")
+        #expect(s.overCalls == 0)
+    }
+
+    @Test("⌫ after a Return the app kept deletes the whole indentation: the next word stands alone")
+    func indentationDeleted() {
+        for (before, after) in [("tooi ", "s"), ("defender ", "r"), ("to", "is")] {
+            var s = InPlaceSession()
+            s.type(before)
+            let line = s.doc.text
+            s.doc.text += "\n        "
+            s.doc.cursor = s.doc.text.utf16.count
+            s.type("⌫")
+            s.doc.text = line + "\n    "
+            s.doc.cursor = s.doc.text.utf16.count
+            s.type(after + " ")
+            var alone = InPlaceSession()
+            alone.type(after + " ")
+            #expect(s.doc.text == line + "\n    " + alone.doc.text)
+            #expect(s.overCalls == 0)
+        }
+    }
+
+    @Test("the same for every word: ⌫ over an unseen Return, then a letter or a mark")
+    func goesOnAfterUnseenReturnInEveryWord() {
+        for word in TypingCase.words where word.keys.count > 2 {
+            for cut in 1..<word.keys.count {
+                let (head, tail) = (word.keys.prefix(cut), word.keys.dropFirst(cut))
+                let seen = TypingCase(keys: "\(head)⏎⌫\(tail) ", expected: nil).typed().text
+                let unseen = TypingCase(keys: "\(head)↩⌫\(tail) ", expected: nil).typed().text
+                #expect(unseen == seen, "\(head)↩⌫\(tail)")
             }
         }
     }
@@ -258,14 +322,35 @@ struct BackspaceThenWordEndTests {
     /// The first letter that would make the word change at its end is sent as a replacement to tell the
     /// kind of field (N3 "Ngoại lệ dò loại ô"), in the place the ⌫ left.
     @Test(
-        "⌫ deleted a Return the app kept, then a letter that probes the field: it goes in as typed")
-    func probeAfterKeptReturn() {
+        "⌫ deleted a Return the app kept, then a letter that probes the field: it goes in as typed",
+        arguments: [WordEndDelivery.unknown, .given])
+    func probeAfterKeptReturn(_ delivery: WordEndDelivery) {
         var s = InPlaceSession()
+        s.composer.wordEndDelivery = delivery
         s.type("wi")
         s.doc.defaultAction(.endWord)
         s.type("⌫n")
         #expect(s.doc.text == "ưin")
         #expect(s.overCalls == 0)
+    }
+
+    /// In an app that gave Returns before, only the key after the ⌫ finds that one was kept.
+    @Test("⌫ deleted a Return kept after a retyped letter: the word goes on from the text shown")
+    func keptReturnAfterRetypedLetter() {
+        for word in ["defender", "server", "windows"] {
+            for next in ["a", "r", "s"] {
+                var s = InPlaceSession()
+                s.composer.wordEndDelivery = .given
+                s.type(word + " ⌫⌫⌫" + String(word.suffix(2).prefix(1)))
+                let shown = s.doc.text
+                s.doc.defaultAction(.endWord)
+                s.type("⌫" + next)
+                var plain = InPlaceSession(shown)
+                plain.type(next)
+                #expect(s.doc.text == plain.doc.text, "\(word), \(next)")
+                #expect(s.overCalls == 0)
+            }
+        }
     }
 
     /// The Return the app ran itself stands where the letter the first ⌫ deleted was.
