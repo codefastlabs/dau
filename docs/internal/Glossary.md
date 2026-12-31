@@ -86,6 +86,14 @@ Trang web viết cho người dùng Mac chưa biết Dấu, nên mỗi thứ ch�
 | kiểu gõ (Telex, VNI) và cách gõ dấu (phím nào ra dấu nào) | bảng gõ | Ba tên gần giống nhau dễ lẫn. |
 | tạo (bản cài) | dựng, build | |
 
+## Từ trong ghi chú phát hành
+
+Ghi chú phát hành hiện trên GitHub và trong hộp thoại cập nhật. Người đọc là người dùng Mac, quen gọi thuật ngữ bằng tiếng Anh, nên mục này thay cho bảng thuật ngữ ở trên (D44 (Văn xuôi tiếng Việt)).
+
+- **Giữ tiếng Anh:** app, browser, editor, code editor, terminal, canvas, file, setting, click, autocorrect, lag, bug, Space, Return, Delete, Tab, tên app và tên cài đặt của macOS (Messages, Accessibility, "Add period with double-space").
+- **Viết tiếng Việt:** tên có sẵn trên giao diện của Dấu, để người đọc tìm đúng chỗ (Cài đặt › Thông minh, Cài đặt › Ứng dụng, gạch chân, Telex đơn giản), và chữ ai cũng dùng hằng ngày (con trỏ, bàn phím, khung chat).
+- **Không dùng** chữ dịch mà người dùng không nói: "ứng dụng soạn mã", "trình soạn thảo", "dấu nhắc", "vùng thiết kế", "phím dồn", "thay chữ tại chỗ", "giới hạn đã biết".
+
 ## Từ dễ hiểu hai nghĩa
 
 Các luật dưới đây áp dụng cho chuỗi giao diện, tài liệu, comment và script.

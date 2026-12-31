@@ -6,15 +6,15 @@
      The claims in "What Dấu does" are the ones README.md makes (N5). -->
 **Tiếng Việt**
 
-Dấu là bộ gõ tiếng Việt cho macOS. Tải DMG bên dưới, mở ra và kéo Dấu vào thư mục Ứng dụng (Applications). Dấu cần macOS 14 trở lên.
+Dấu là bộ gõ tiếng Việt cho máy Mac, cần macOS 14 trở lên. Tải file DMG bên dưới, mở ra rồi kéo Dấu vào Applications.
 
-**Dấu làm được gì**
+**Dấu có gì**
 
-- Dấu có ba kiểu gõ là Telex, VNI và Telex đơn giản. Dấu đặt mỗi dấu vào đúng nguyên âm theo chính tả, theo kiểu đặt dấu mới (hoà) hoặc kiểu cũ (hòa).
-- Dấu thêm dấu cho một từ đã gõ: bạn đặt con trỏ ngay sau từ đó rồi gõ phím dấu.
-- Bạn gõ được từ tiếng Anh xen giữa câu tiếng Việt mà không phải chuyển bàn phím.
-- Dấu cài vào macOS như một bàn phím (một nguồn đầu vào) và thay chữ tại chỗ. Dấu không cần quyền Trợ năng (Accessibility).
-- Phần gõ chữ của Dấu không có quyền vào Internet.
+- Gõ được Telex, VNI và Telex đơn giản. Đặt dấu kiểu mới (hoà) hay kiểu cũ (hòa) đều được.
+- Gõ thiếu dấu thì đặt con trỏ ngay sau từ đó rồi gõ phím dấu, không phải xoá đi gõ lại.
+- Gõ tiếng Anh xen giữa câu tiếng Việt mà không phải đổi bàn phím.
+- Chữ thay đổi ngay trong app, mặc định không có gạch chân lúc đang gõ.
+- Không cần quyền Accessibility. Phần gõ chữ không vào được Internet.
 
 Xem thêm tại https://dau.codefastlabs.com/#day.
 
@@ -24,9 +24,9 @@ Xem thêm tại https://dau.codefastlabs.com/#day.
 <!-- limits:vi -->
 <!-- thanks:vi -->
 
-Khi bạn mở Dấu và có bản mới, Dấu báo cho bạn và hỏi trước khi cài.
+Đang dùng bản cũ thì mở Dấu lên, có bản mới Dấu sẽ báo và hỏi trước khi cài.
 
-Các ứng dụng đã kiểm, kể cả những ứng dụng còn giới hạn đã biết, nằm trong danh sách ở https://dau.codefastlabs.com/#measured.
+Danh sách app đã gõ thử: https://dau.codefastlabs.com/#measured
 
 **English**
 

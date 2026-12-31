@@ -78,7 +78,7 @@ case $mode in
     esc() { print -r -- "${${${1//&/&amp;}//</&lt;}//>/&gt;}"; }
     list() { print "<ul>"; local b; for b in "$@"; do print -r -- "<li>$(esc "$b")</li>"; done; print "</ul>"; }
     print "<h3>Có gì mới</h3>"; list "${vi[@]}"
-    (( ! ${#vi_limits} )) || { print "<h3>Giới hạn đã biết</h3>"; list "${vi_limits[@]}"; }
+    (( ! ${#vi_limits} )) || { print "<h3>Những chỗ còn lỗi</h3>"; list "${vi_limits[@]}"; }
     (( ! ${#vi_thanks} )) || { print "<h3>Cảm ơn</h3>"; list "${vi_thanks[@]}"; }
     print "<h3>What's new</h3>"; list "${en[@]}"
     (( ! ${#en_limits} )) || { print "<h3>Known limits</h3>"; list "${en_limits[@]}"; }
@@ -99,7 +99,7 @@ case $mode in
     # The texts go through the environment: awk -v would turn backslashes and refuse newlines.
     limits_en="" limits_vi=""
     (( ! ${#en_limits} )) || limits_en=$'\n'"**Known limits of this build**"$'\n\n'${(F)${en_limits[@]/#/- }}
-    (( ! ${#vi_limits} )) || limits_vi=$'\n'"**Giới hạn đã biết của bản này**"$'\n\n'${(F)${vi_limits[@]/#/- }}
+    (( ! ${#vi_limits} )) || limits_vi=$'\n'"**Những chỗ còn lỗi**"$'\n\n'${(F)${vi_limits[@]/#/- }}
     thanks_en="" thanks_vi=""
     (( ! ${#en_thanks} )) || thanks_en=$'\n'"**Thanks**"$'\n\n'${(F)${en_thanks[@]/#/- }}
     (( ! ${#vi_thanks} )) || thanks_vi=$'\n'"**Cảm ơn**"$'\n\n'${(F)${vi_thanks[@]/#/- }}
