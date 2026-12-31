@@ -463,7 +463,7 @@ Gõ tắt w → qu chỉ có ở VNI. Với Telex, w ở đầu từ luôn là �
 
 - "Dấu" là tên thương hiệu, như "Phở". Ở mọi ngôn ngữ, tên vẫn viết là "Dấu", không dịch và không viết không dấu (`scripts/check-l10n/check.sh` chặn "Dau" trong chuỗi giao diện). Tên luôn có dấu ở mọi chỗ người dùng thấy: tên app, tên nguồn đầu vào ("Dấu – Tiếng Việt", trên macOS tiếng Anh là "Dấu – Vietnamese", D41), website và logo.
 - Bản không dấu "dau" chỉ dùng cho định danh kỹ thuật (bundle ID, tên target, repo, cask) và không bao giờ đứng một mình trước người dùng.
-- Tên file người dùng tải về hay lưu (DMG, dSYM, ảnh) cũng là định danh kỹ thuật. Tên đó viết chữ thường kebab-case và bắt đầu bằng `dau-` (`dau-0.1.0-beta.3.dmg`, `dau-vietqr.png`). Tên thương hiệu hiện ở tên ổ đĩa và tên app.
+- Tên file người dùng tải về hay lưu (DMG, dSYM, ảnh) cũng là định danh kỹ thuật. Tên đó viết chữ thường kebab-case và bắt đầu bằng `dau-` (`dau-0.1.0-beta.3.dmg`). Tên thương hiệu hiện ở tên ổ đĩa và tên app.
 - Tên miền là `dau.codefastlabs.com`. Định danh kỹ thuật theo tên miền đảo: app `com.codefastlabs.dau`, bộ gõ `com.codefastlabs.dau.inputmethod.Dau`, input mode `com.codefastlabs.dau.inputmethod.Dau.vi`, App Group `<Team ID>.com.codefastlabs.dau.shared`. Tên cask Homebrew là `dau`, trong tap `codefastlabs/homebrew-tap` (D6).
 - Mọi bản phải ký bằng một Team ID, vì App Group cần Team ID. Bản phát hành và bản phát triển của người bảo trì (Team mặc định trong `Config/Signing.xcconfig`) dùng cùng Team ID `M58DANM3ZP`, cả trước và sau khi chuyển sang Developer ID (D6). Personal Team và tài khoản Apple Developer Program của người bảo trì có chung Team ID này. Người góp mã ký bằng team của mình.
 
@@ -665,10 +665,10 @@ Với VNI, chữ số sau âm tiết hợp lệ thành dấu ("lan2" → "làn")
 
 ### D39. Ủng hộ dự án
 
-- Dấu nhận ủng hộ tự nguyện qua GitHub Sponsors và qua chuyển khoản trong nước bằng mã VietQR cho người không có thẻ thanh toán quốc tế. Dấu vẫn hoàn toàn miễn phí (D6): không có bản trả phí, không khoá tính năng, không quảng cáo.
-- **Tiền ủng hộ đến tay người làm Dấu,** với tư cách cá nhân, như lời cảm ơn cho công sức. Một phần dùng cho chi phí của Dấu, trước hết là tài khoản Apple Developer Program (99 USD/năm) để ký Developer ID và notarize (D6). Trang web và app nói đúng điều này, không nói như thể tiền đến một nhóm hay tổ chức. Tài khoản Sponsors của `codefastlabs` và tài khoản ngân hàng nhận chuyển khoản là của người làm Dấu, người cũng lo phần thuế và pháp lý.
+- Dấu nhận ủng hộ tự nguyện qua GitHub Sponsors, kênh duy nhất. Trang web và app không nhận chuyển khoản ngân hàng và không ghi số tài khoản nào. Dấu vẫn hoàn toàn miễn phí (D6): không có bản trả phí, không khoá tính năng, không quảng cáo.
+- **Tiền ủng hộ đến tay người làm Dấu,** với tư cách cá nhân, như lời cảm ơn cho công sức. Một phần dùng cho chi phí của Dấu, trước hết là tài khoản Apple Developer Program (99 USD/năm) để ký Developer ID và notarize (D6). Trang web và app nói đúng điều này, không nói như thể tiền đến một nhóm hay tổ chức. Tài khoản Sponsors của `codefastlabs` là của người làm Dấu, người cũng lo phần thuế và pháp lý.
 - **Mục tiêu tài khoản Apple:** mục Góp sức ghi mục tiêu này cùng trạng thái "đang gây quỹ" hay "đã đăng ký ngày …", không ghi số tiền. Trạng thái không nói tiền đăng ký đến từ đâu. Khoản đã chi từ tiền ủng hộ ghi ở phần "đã chi" như mọi khoản khác.
-- **Người ủng hộ tự chọn số tiền.** Mã VietQR mang sẵn số tiền và nội dung người ủng hộ chọn, sinh ngay trên trình duyệt, không gọi dịch vụ ngoài (D45 (Trang web)). Không có số tiền nào được chọn sẵn.
+- **Người ủng hộ tự chọn số tiền** trên GitHub Sponsors. Trang web không gợi ý số tiền nào.
 - Chân trang tải về có liên kết "Ủng hộ dự án". Trang Cập nhật & hỗ trợ của app có hàng "Ủng hộ dự án" với nút "Ủng hộ…" mở mục Góp sức của trang web.
 - **Ghi nhận người ủng hộ.** Dấu ghi công người ủng hộ ở bốn chỗ:
   - Trang Cập nhật & hỗ trợ của app có mục "Người ủng hộ". Danh sách đi kèm bản phát hành như danh sách tương thích (D7); app không tải danh sách qua mạng.
@@ -676,10 +676,10 @@ Với VNI, chữ số sau âm tiết hợp lệ thành dấu ("lan2" → "làn")
   - Ghi chú phát hành của mỗi bản nêu những người ủng hộ trong khoảng thời gian làm ra bản đó.
   - Mục Góp sức ghi tiền ủng hộ đã dùng vào việc gì, chỉ ghi khoản đã chi thật (N5).
 - Danh sách tên nằm ở một file trong repo. App, trang web và ghi chú phát hành cùng lấy tên từ file đó.
-- Dấu chỉ nêu tên khi người ủng hộ đồng ý. Ủng hộ qua GitHub Sponsors ở chế độ công khai tính là đồng ý. Người chuyển khoản VietQR muốn được nêu tên thì ghi tên vào nội dung chuyển khoản; Dấu không bao giờ nêu tên chủ tài khoản ngân hàng.
+- Dấu chỉ nêu tên khi người ủng hộ đồng ý. Ủng hộ qua GitHub Sponsors ở chế độ công khai tính là đồng ý. Người ủng hộ ở chế độ riêng tư thì không được nêu tên.
 - Dấu không hiện số tiền, không xếp hạng người ủng hộ và không có huy hiệu hay đặc quyền nào trong app.
 
-**Vì sao:** Dấu không có tài khoản người dùng và không gửi dữ liệu đi (D8, N2), nên ghi nhận là ghi công công khai có sự đồng ý, không phải đặc quyền xác minh qua mạng. Số tiền và xếp hạng lộ thông tin riêng và tạo áp lực.
+**Vì sao:** Dấu không có tài khoản người dùng và không gửi dữ liệu đi (D8, N2), nên ghi nhận là ghi công công khai có sự đồng ý, không phải đặc quyền xác minh qua mạng. Số tiền và xếp hạng lộ thông tin riêng và tạo áp lực. Một kênh thì lời nhờ ủng hộ gọn, và trang công khai không phải mang số tài khoản riêng của người làm Dấu. Hệ quả đã chấp nhận là người không có thẻ quốc tế hay PayPal chưa ủng hộ được.
 
 ### D40. Chữ dựng sẵn và phím z
 

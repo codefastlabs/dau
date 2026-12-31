@@ -754,7 +754,7 @@
       "x": 0,
       "y": 16007,
       "w": 1280,
-      "h": 2538,
+      "h": 2003,
       "page": "website",
       "title": "Góp sức",
       "expand": "fill"
@@ -763,7 +763,7 @@
       "x": 1360,
       "y": 16007,
       "w": 1280,
-      "h": 1249,
+      "h": 713,
       "page": "website",
       "title": "Giáng sinh · Góp sức",
       "expand": "fill"
@@ -772,7 +772,7 @@
       "x": 2720,
       "y": 16007,
       "w": 1280,
-      "h": 1249,
+      "h": 713,
       "page": "website",
       "title": "Tết Dương lịch · Góp sức",
       "expand": "fill"
@@ -781,14 +781,14 @@
       "x": 4080,
       "y": 16007,
       "w": 1280,
-      "h": 1263,
+      "h": 727,
       "page": "website",
       "title": "Tết Nguyên đán · Góp sức",
       "expand": "fill"
     },
     "WebsiteFooter.dc.html": {
       "x": 0,
-      "y": 18625,
+      "y": 18090,
       "w": 1280,
       "h": 158,
       "page": "website",
@@ -934,7 +934,7 @@
       "x": 18480,
       "y": 21646,
       "w": 390,
-      "h": 4287,
+      "h": 2866,
       "page": "website",
       "title": "Góp sức · điện thoại",
       "expand": "fill"
@@ -943,14 +943,14 @@
       "x": 18950,
       "y": 21646,
       "w": 390,
-      "h": 2474,
+      "h": 1053,
       "page": "website",
       "title": "Tết Nguyên đán · Góp sức · điện thoại",
       "expand": "fill"
     },
     "WebsiteFooterMobile.dc.html": {
       "x": 18480,
-      "y": 26013,
+      "y": 24592,
       "w": 390,
       "h": 248,
       "page": "website",

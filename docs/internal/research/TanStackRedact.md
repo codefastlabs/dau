@@ -39,7 +39,7 @@ Mỗi khẳng định ghi rõ nguồn: **tài liệu** (URL ở mục "Nguồn")
 - **Phụ thuộc.** Trang dùng `@tanstack/react-start` 1.169.7, `@tanstack/react-router` 1.170.46, React 19.3.1, Vite 8 và Tailwind 4 qua `@tailwindcss/vite` (`site/package.json`). Trang prerender toàn bộ và không có server lúc chạy (`site/vite.config.ts`, D45).
 - **Hook.** Mã trang dùng `useState`, `useEffect`, `useRef`, `useId` và `useSyncExternalStore`. Mã không dùng `Suspense`, `lazy`, `createPortal`, `flushSync` hay `useTransition` (mã nguồn, đếm bằng grep trên `site/src/`). Mọi hook này đều nằm trong danh sách Redact hỗ trợ.
 - **JS.** Chunk lõi nặng 129,1 KB gzip và chunk route nặng 35,0 KB gzip (đo ngày 01/12/2026). Trong chunk lõi, `react-dom`, `react` và `scheduler` chiếm 66,6 KB gzip; router chiếm 30,2 KB gzip ([`WebsiteStack.md`](WebsiteStack.md) mục 1). Redact chỉ thay phần React, phần router giữ nguyên.
-- **Dữ liệu cần che.** Trang không có biểu mẫu gửi đi, không có tài khoản và không gửi dữ liệu nhập ra ngoài. Mã QR ủng hộ dựng trên máy người đọc (D45). Không có chỗ nào cần một công cụ che dữ liệu.
+- **Dữ liệu cần che.** Trang không có biểu mẫu gửi đi, không có tài khoản và không gửi dữ liệu nhập ra ngoài. Không có chỗ nào cần một công cụ che dữ liệu.
 
 ## 3. Đối chiếu sổ quyết định
 
@@ -68,7 +68,7 @@ Bản thử làm trên một nhánh riêng và không vào `main` khi chưa đ�
 1. Thêm `@tanstack/redact` với phiên bản ghim chính xác. Trong `site/vite.config.ts`, thêm `redact()` sau `viteReact()` và đặt `ssr: { noExternal: true }`.
 2. Chạy `pnpm build`, `pnpm test`, `pnpm typecheck` và kiểm đầu ra như CI.
 3. So HTML dựng sẵn của bản React và bản Redact theo từng file trong `dist/client/`. HTML khác nhau ở chỗ nào thì đọc kỹ chỗ đó trước khi đi tiếp.
-4. Mở bản build trên Chrome và Safari. Kiểm nút tải ở trạng thái máy Mac và máy khác, nút sao chép, mã QR, dải theo mùa và liên kết đổi ngôn ngữ. Kiểm console không có lỗi hydrate và chính sách CSP không chặn gì.
+4. Mở bản build trên Chrome và Safari. Kiểm nút tải ở trạng thái máy Mac và máy khác, nút sao chép, dải theo mùa và liên kết đổi ngôn ngữ. Kiểm console không có lỗi hydrate và chính sách CSP không chặn gì.
 5. Chạy `pnpm lighthouse` ở `/` và `/en` (trang chỉ có giao diện sáng, D45), rồi ghi JS gzip của chunk lõi so với bản React.
 6. Ghi số đo vào [`WebsiteStack.md`](WebsiteStack.md). Nếu người bảo trì chọn dùng thì sửa D45 trong cùng commit với thay đổi mã.
 

@@ -542,37 +542,12 @@ export const en = {
     goalTitle: "Apple Developer account (99 USD a year)",
     goalText:
       "With this account, Apple checks every Dấu build for malicious software, so anyone who downloads it can open it right away.",
-    abroadLabel: "From outside Vietnam",
-    sponsorsButton: "Support the maker of Dấu on GitHub Sponsors",
+    sponsorsButton: "Sponsor on GitHub",
     sponsorsNote: "GitHub Sponsors accepts international cards and PayPal.",
-    vietQRTitle: "Bank transfer in Vietnam with VietQR",
-    vietQRIntro:
-      "Pick an amount and the QR code will carry it. Then scan the code with your banking app.",
-    amountLegend: "Amount",
-    amountLabel: "Or type another amount (₫)",
-    amountPlaceholder: "e.g. 75,000",
-    amountHint: "If you don’t pick an amount, enter it in your banking app.",
-    nameLabel: "Name to show in the thank-you (optional)",
-    namePlaceholder: "e.g. Nguyễn An",
-    nameHint:
-      "Banks accept only plain letters, so the name goes into the transfer message without accents. Leave it empty and Dấu won’t name you, not even by the account holder’s name.",
-    vietQRAlt: "VietQR code for the bank transfer",
-    vietQRDownload: "Download QR code",
-    vietQRSave: "Save QR as image",
-    vietQRSaveHint:
-      "After saving: open your banking app, choose to scan a QR code, then pick the image you just saved.",
     seasonChristmas:
       "Wishing you a peaceful Christmas. Here’s to typing Vietnamese with every mark in place.",
     seasonNewYear: "Happy New Year! A new year of typing Vietnamese with every mark in place.",
     seasonTet: "Happy Tết! May your Vietnamese this spring come with every mark in place.",
-    vietQRRecipient: "Recipient",
-    vietQRBank: "Bank",
-    vietQRAmount: "Amount",
-    vietQRAmountNone: "Type it in your banking app",
-    vietQRMemo: "Transfer message",
-    vietQRMemoNone: "Empty",
-    vietQRFoot:
-      "Your browser makes the code on your device. The amount and name you type are sent nowhere.",
     thanksTitle: "Thank you to everyone who supports Dấu",
     thanksText: "Thank you to everyone who has supported Dấu.",
     supportersLabel: "Supporters",

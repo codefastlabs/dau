@@ -7,7 +7,6 @@ import supportersFile from "../../../Apps/Dau/Resources/Supporters.json" with { 
 import appcastXml from "#site/appcast.xml?raw";
 import { localizedPath, type Locale } from "#i18n/locale";
 import { releasesUrl } from "#links";
-import type { VietQRAccount } from "#data/viet-qr";
 import { parseAppcast, selectItem, type AppcastItem } from "#data/appcast";
 import checksums from "#data/checksums.json" with { type: "json" };
 import distribution from "#data/distribution.json" with { type: "json" };
@@ -104,9 +103,6 @@ export const homebrewCask: boolean = distribution.homebrewCask;
 
 /** True once the GitHub Sponsors account takes donations (D39); until then the button is hidden. */
 export const githubSponsors: boolean = distribution.githubSponsors;
-
-/** The account the VietQR code pays into, as the code itself encodes it (D39). */
-export const vietQR: VietQRAccount & { recipient: string; bank: string } = distribution.vietQR;
 
 /**
  * Where the Apple Developer account goal stands (D39): the page shows the status only, never

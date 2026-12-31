@@ -1,6 +1,5 @@
 import { Section, SectionHeading } from "#components/SectionHeading";
 import { SeasonBand } from "#components/SeasonBand";
-import { VietQRCard } from "#components/VietQRCard";
 import { dayInVietnam, seasonOn, type Season } from "#data/season";
 import { CodeIcon, FlagIcon, FlaskIcon, StarIcon } from "#components/Icons";
 import { useSyncExternalStore, type ReactNode } from "react";
@@ -42,9 +41,9 @@ function Way({ icon, title, text }: { icon: ReactNode; title: string; text: stri
 }
 
 /**
- * 10. Contribute: ways to help, a thank-you to the person who makes Dấu (D39) with the Apple
- * account goal and the VietQR card, then thanks and money spent, each shown only once there is
- * a supporter who agreed to be named or an actual expense.
+ * 10. Contribute: ways to help, a thank-you to the person who makes Dấu (D39) through
+ * GitHub Sponsors with the Apple account goal, then thanks and money spent, each shown only once
+ * there is a supporter who agreed to be named or an actual expense.
  */
 export function Contribute({ locale, messages }: SectionProps) {
   const t = messages.contribute;
@@ -67,7 +66,7 @@ export function Contribute({ locale, messages }: SectionProps) {
       </div>
       <div data-reveal className="overflow-hidden rounded-[28px] bg-navy">
         {season ? <SeasonBand season={season} messages={messages} /> : null}
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,400px),1fr))] items-start gap-9 p-[clamp(24px,4vw,44px)]">
+        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,400px),1fr))] items-center gap-9 p-[clamp(24px,4vw,44px)]">
           <div className="on-ink flex min-w-0 flex-col gap-5">
             <span className="text-[13px] font-bold text-ink-pale">{t.donateEyebrow}</span>
             <h3 className="m-0 text-[clamp(20px,1.9vw,24px)] leading-[1.25] font-extrabold text-cream">
@@ -76,26 +75,11 @@ export function Contribute({ locale, messages }: SectionProps) {
             <p className="m-0 text-[clamp(16px,1.33vw,17px)] leading-[1.6] text-cream/88">
               {t.donateText}
             </p>
-            <div className="flex flex-col gap-2.5 rounded-[18px] border border-cream/18 bg-cream/8 p-5">
-              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-                <span className="text-[13px] font-bold text-ink-pale">{t.goalLabel}</span>
-                <span className="box-content inline-flex h-7 items-center rounded-full border-[1.5px] border-cream/50 px-3 text-[13px] font-bold text-cream">
-                  {appleDeveloperAccount.status === "funded"
-                    ? t.goalFunded + formatDate(appleDeveloperAccount.registeredOn, locale)
-                    : t.goalRaising}
-                </span>
-              </div>
-              <h4 className="m-0 text-lg leading-[1.3] font-bold text-cream">{t.goalTitle}</h4>
-              <p className="m-0 text-[clamp(16px,1.33vw,17px)] leading-[1.55] text-cream/88">
-                {t.goalText}
-              </p>
-            </div>
             {githubSponsors ? (
-              <div className="flex flex-col gap-2.5 border-t border-cream/18 pt-5">
-                <span className="text-[15px] font-bold text-cream">{t.abroadLabel}</span>
+              <div className="mt-1 flex flex-col gap-3">
                 <a
                   href={sponsorsUrl}
-                  className="inline-flex min-h-12 items-center self-start rounded-full bg-cream px-[22px] py-3 text-[15px] font-bold text-navy no-underline"
+                  className="inline-flex min-h-12 items-center justify-center self-start rounded-full bg-cream px-6 py-3 text-center text-[16px] font-bold text-navy no-underline max-[640px]:box-border max-[640px]:w-full"
                 >
                   {t.sponsorsButton}
                 </a>
@@ -103,7 +87,20 @@ export function Contribute({ locale, messages }: SectionProps) {
               </div>
             ) : null}
           </div>
-          <VietQRCard locale={locale} messages={messages} />
+          <div className="flex flex-col gap-2.5 rounded-[18px] border border-cream/18 bg-cream/8 p-5">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+              <span className="text-[13px] font-bold text-ink-pale">{t.goalLabel}</span>
+              <span className="box-content inline-flex h-7 items-center rounded-full border-[1.5px] border-cream/50 px-3 text-[13px] font-bold text-cream">
+                {appleDeveloperAccount.status === "funded"
+                  ? t.goalFunded + formatDate(appleDeveloperAccount.registeredOn, locale)
+                  : t.goalRaising}
+              </span>
+            </div>
+            <h4 className="m-0 text-lg leading-[1.3] font-bold text-cream">{t.goalTitle}</h4>
+            <p className="m-0 text-[clamp(16px,1.33vw,17px)] leading-[1.55] text-cream/88">
+              {t.goalText}
+            </p>
+          </div>
         </div>
       </div>
       {supporters.length > 0 ? (
