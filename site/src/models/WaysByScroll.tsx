@@ -293,9 +293,9 @@ function KeyRow() {
 function Caption({ title, children }: { title: string; children: string }) {
   return (
     <div>
-      <h3 className="m-0 mb-1.5 text-[clamp(18px,1.5vw,20px)] leading-[1.35] font-bold text-balance text-ink">
+      <h2 className="m-0 mb-1.5 text-[clamp(18px,1.5vw,20px)] leading-[1.35] font-bold text-balance text-ink">
         {title}
-      </h3>
+      </h2>
       <p className="m-0 text-[clamp(16px,1.33vw,17px)] leading-[1.55] text-pretty text-iron">
         {children}
       </p>

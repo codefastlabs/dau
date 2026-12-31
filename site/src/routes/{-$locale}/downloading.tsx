@@ -1,11 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { downloadingPath } from "#data/site-data";
 import { localizedHead } from "#i18n/head";
-import { localeFromParam, localizedPath, messagesFor, requireLocale } from "#i18n/locale";
-import { siteOrigin } from "#links";
+import { localeFromParam, messagesFor, requireLocale } from "#i18n/locale";
 import { Downloading } from "#sections/Downloading";
-import { Footer } from "#sections/Footer";
-import { Nav } from "#sections/Nav";
+import { Page } from "#sections/Page";
 
 /** The page a download button opens: it starts the download and shows what to do next. */
 export const Route = createFileRoute("/{-$locale}/downloading")({
@@ -14,7 +12,7 @@ export const Route = createFileRoute("/{-$locale}/downloading")({
     const locale = localeFromParam(params.locale);
     const messages = messagesFor(locale);
     return localizedHead(downloadingPath, locale, messages, {
-      title: `${messages.downloading.title.replace(/\.$/, "")} – ${messages.head.title}`,
+      title: messages.downloading.title.replace(/\.$/, ""),
       indexed: false,
     });
   },
@@ -22,20 +20,10 @@ export const Route = createFileRoute("/{-$locale}/downloading")({
 });
 
 function DownloadingPage() {
-  const { locale: param } = Route.useParams();
-  const locale = localeFromParam(param);
-  const props = {
-    locale,
-    messages: messagesFor(locale),
-    pageUrl: siteOrigin + localizedPath("/", locale),
-  };
+  const { locale } = Route.useParams();
   return (
-    <div className="flex min-h-svh flex-col bg-paper text-charcoal">
-      <Nav {...props} path={downloadingPath} />
-      <main className="flex-1">
-        <Downloading {...props} />
-      </main>
-      <Footer {...props} home={localizedPath("/", locale)} />
-    </div>
+    <Page localeParam={locale} path={downloadingPath}>
+      {(props) => <Downloading {...props} />}
+    </Page>
   );
 }

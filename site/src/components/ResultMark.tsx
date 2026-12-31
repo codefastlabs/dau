@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-/** What a typing test found: right, right with underlining, or right in some places. */
-export type Result = "right" | "underline" | "partly";
+/** What a typing test found: right, right with underlining, right in some places, or no test yet. */
+export type Result = "right" | "underline" | "partly" | "untested";
 
 /** The results are told apart by their sign, never by hue alone. */
 const signs: Record<Result, ReactNode> = {
@@ -15,6 +15,19 @@ const signs: Record<Result, ReactNode> = {
     <>
       <circle cx="10" cy="10" r="10" className="fill-ink-pale" />
       <path d="M7 5v4.2a3 3 0 0 0 6 0V5M6 15h8" className="stroke-ink" strokeWidth="1.8" />
+    </>
+  ),
+  untested: (
+    <>
+      <circle
+        cx="10"
+        cy="10"
+        r="9"
+        className="stroke-title-tail"
+        strokeWidth="1.6"
+        strokeDasharray="3 2.6"
+      />
+      <path d="M6.5 10h7" className="stroke-title-tail" strokeWidth="1.8" />
     </>
   ),
   partly: (

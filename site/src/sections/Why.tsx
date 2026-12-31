@@ -8,8 +8,9 @@ import type { SectionProps } from "#sections/context";
 export function Why({ messages }: SectionProps) {
   const t = messages.why;
   return (
-    <Section id="why" className="bg-mist">
+    <Section opensPage id="why" className="bg-mist">
       <SectionHeading
+        opensPage
         balanced
         eyebrow={t.eyebrow}
         title={t.title}

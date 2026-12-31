@@ -34,8 +34,8 @@ test("en has the same keys as vi, in the same order", () => {
 });
 
 const twoToneSections = [
+  "compare",
   "why",
-  "day",
   "app",
   "start",
   "typingTable",
@@ -44,7 +44,7 @@ const twoToneSections = [
   "tests",
   "download",
   "downloading",
-  "contribute",
+  "support",
 ] as const;
 
 for (const [name, messages] of [

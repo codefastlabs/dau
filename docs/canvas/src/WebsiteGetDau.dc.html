@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Trang chủ – Tải về</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
+body{margin:0}
+a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #1B3A78;outline-offset:3px;border-radius:8px}
+.dl-bt{display:inline-flex;align-items:center;justify-content:center;gap:12px;box-sizing:border-box;border-radius:999px;min-height:64px;padding:0 40px;background:#10285A;color:#F6F1E7;font-size:20px;font-weight:700;text-decoration:none}
+.dl-ot summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:16px;font-weight:700;color:#10285A}
+.dl-ot summary::-webkit-details-marker{display:none}
+.dl-ot[open] summary svg{transform:rotate(180deg)}
+.dl-bt{border:0;font-family:inherit}
+.dl-2{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 24px;border-radius:999px;background:rgba(16,40,90,.08);color:#10285A;font-size:16px;font-weight:600;text-decoration:none}
+.dl-rw{display:flex;align-items:center;background:#fff;border-radius:14px;padding:8px 8px 8px 18px}
+.dl-rw code{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:14px;color:#1D1D1F;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 12px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 12px),transparent)}
+.dl-cp{border:0;flex:none;height:36px;padding:0 14px;border-radius:999px;background:rgba(16,40,90,.08);color:#10285A;font:inherit;font-size:14px;font-weight:600}
+.dl-cd{display:block;font-family:ui-monospace,Menlo,monospace;font-size:14px;line-height:1.55;background:#fff;border-radius:14px;padding:14px 18px;overflow-wrap:anywhere;color:#1D1D1F}
+</style>
+</helmet>
+<div style="background: #F6F1E7; color: #1D1D1F; font-family: 'Be Vietnam Pro', -apple-system, 'Helvetica Neue', sans-serif; container-type: inline-size"><section id="download"><div style="max-width: 720px; margin: 0 auto; padding: clamp(80px, 11cqw, 144px) 24px; display: flex; flex-direction: column; align-items: center; gap: 26px; text-align: center"><svg width="112" height="112" viewBox="0 0 100 100" aria-hidden="true" style="flex: none"><rect x="0" y="0" width="100" height="100" rx="22.4" fill="#10285A"></rect><text x="48" y="80" text-anchor="middle" font-family="Be Vietnam Pro, -apple-system, sans-serif" font-weight="700" font-size="64" fill="#F6F1E7">a</text><path d="M34 35 L47 25 L60 35" fill="none" stroke="#F6F1E7" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"></path><path d="M63 24 L73 13" fill="none" stroke="#E0533D" stroke-width="7.5" stroke-linecap="round"></path></svg><h2 style="margin: 0; font-size: clamp(31px, 5cqw, 64px); line-height: 1.12; font-weight: 800; letter-spacing: -1.5px; text-wrap: balance">Tải Dấu. <span style="color: #6E6E73">Miễn phí.</span></h2><sc-if value="{{ mac }}" hint-placeholder-val="{{ true }}"><a class="dl-bt" href="/downloading"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v9M6 8.500l4 4 4-4M4 17h12"></path></svg>Tải về miễn phí</a></sc-if><sc-if value="{{ phone }}" hint-placeholder-val="{{ false }}"><button type="button" class="dl-bt"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12V2.500M6.500 6L10 2.500 13.500 6M5 9H4v8h12V9h-1"></path></svg>Gửi sang máy Mac</button><p style="margin: 0; font-size: 17px; line-height: 1.5; color: #4a4a52; text-wrap: pretty">Dấu cài trên máy Mac. Gửi trang này qua AirDrop, Zalo hay Ghi chú, rồi mở trên máy Mac để tải.</p></sc-if><sc-if value="{{ other }}" hint-placeholder-val="{{ false }}"><button type="button" class="dl-bt"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.500 11.500l3-3M9 6l1.500-1.500a3.500 3.500 0 015 5L14 11M11 14l-1.500 1.500a3.500 3.500 0 01-5-5L6 9"></path></svg>Sao chép liên kết</button><p style="margin: 0; font-size: 17px; line-height: 1.5; color: #4a4a52; text-wrap: pretty">Dấu chỉ chạy trên máy Mac. Mở lại trang này trên máy Mac để tải về.</p><a class="dl-2" href="#file"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v9M6 8.500l4 4 4-4M4 17h12"></path></svg>Tải về miễn phí</a></sc-if><p style="margin: 0; font-size: 17px; line-height: 1.6; color: #4a4a52; text-wrap: balance">macOS 14 trở lên, chip Apple hay Intel · 6,5 MB<br>Bản thử nghiệm beta 8. Có bản mới, Dấu hỏi bạn trước khi cài.</p><details class="dl-ot" open="{{ open }}" style="width: 100%"><summary>Cách cài khác<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5l4 4 4-4"></path></svg></summary><div style="display: flex; flex-direction: column; gap: 14px; padding-top: 14px; text-align: left; font-size: 15px; line-height: 1.55; color: #4a4a52"><strong style="color: #1D1D1F">Homebrew</strong><div class="dl-rw"><code>brew install --cask codefastlabs/tap/dau</code><button type="button" class="dl-cp">Sao chép</button></div><strong style="color: #1D1D1F">Mã SHA-256 của tệp tải về</strong><code class="dl-cd">8010fca5ad9e823d01b4d60dc7ab6a1d9b79f3efbdb7213fc3c44e9a16f9c855</code><p style="margin: 0">Bản cài do GitHub tự tạo từ mã nguồn công khai. Dấu kiểm tra chữ ký của mỗi bản cập nhật trước khi cài. Muốn chắc tệp tải về còn nguyên vẹn, bạn dán lệnh dưới đây vào Terminal rồi so dãy ký tự hiện ra với mã SHA-256 ở trên.</p><div class="dl-rw"><code>shasum -a 256 ~/Downloads/dau-0.1.0-beta.8.dmg</code><button type="button" class="dl-cp">Sao chép</button></div></div></details></div></section></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"open": {"editor": "boolean", "default": false}, "platform": {"editor": "enum", "options": ["mac", "phone", "other"], "default": "mac"}, "$preview": {"width": 1280, "height": 760}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const p = this.props.platform ?? 'mac'; return { open: this.props.open ?? false, mac: p === 'mac', phone: p === 'phone', other: p === 'other' };
+  }
+}
+</script>
+</body>
+</html>

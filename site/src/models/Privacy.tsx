@@ -133,10 +133,10 @@ function Part({
     >
       <div className="mb-1 flex items-center gap-3.5">
         {icon}
-        <h3 className="m-0 text-[clamp(20px,1.9vw,24px)] leading-[1.3] font-extrabold text-cream">
+        <h2 className="m-0 text-[clamp(20px,1.9vw,24px)] leading-[1.3] font-extrabold text-cream">
           {title}
           <span className="block text-sm leading-5 font-normal text-cream/75">{subtitle}</span>
-        </h3>
+        </h2>
       </div>
       {children}
     </div>

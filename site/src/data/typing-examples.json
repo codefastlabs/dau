@@ -30,8 +30,9 @@
     { "id": "tone-placement-classic-khoe", "method": "telex", "keys": "khoer", "expected": "khỏe", "settings": { "tonePlacement": "classic" }, "frames": ["k","kh","kho","khoe","khỏe"] },
     { "id": "tone-placement-classic-luy", "method": "telex", "keys": "luyx", "expected": "lũy", "settings": { "tonePlacement": "classic" }, "frames": ["l","lu","luy","lũy"] },
 
+    { "id": "compare-dep", "method": "telex", "keys": "ddepj ", "expected": "đẹp ", "frames": ["d","đ","đe","đep","đẹp","đẹp "] },
+
     { "id": "day-add-marks-ca", "method": "telex", "typedWord": "ca", "keys": "r", "expected": "cả", "frames": ["cả"] },
-    { "id": "day-free-marks-pho", "method": "telex", "keys": "phorw", "expected": "phở", "frames": ["p","ph","pho","phỏ","phở"] },
     { "id": "day-foreign-config", "method": "telex", "keys": "config ", "expected": "config ", "frames": ["c","co","con","còn","còni","cònig","config "] },
 
     { "id": "vni-viet", "method": "vni", "keys": "vie6t5", "expected": "việt", "frames": ["v","vi","vie","viê","viêt","việt"] },

@@ -6,8 +6,9 @@ import type { SectionProps } from "#sections/context";
 export function Privacy({ messages }: SectionProps) {
   const t = messages.privacy;
   return (
-    <Section id="privacy" className="bg-navy">
+    <Section opensPage id="privacy-detail" className="bg-navy">
       <SectionHeading
+        opensPage
         eyebrow={t.eyebrow}
         title={t.title}
         titleTail={t.titleTail}

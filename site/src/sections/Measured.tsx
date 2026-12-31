@@ -81,7 +81,7 @@ export function Measured({ locale, messages }: SectionProps) {
   const t = messages.measured;
   const underlinedInBrowser = underlinedWebApps(locale).map(onOneLine);
   return (
-    <Section id="measured" className="bg-mist">
+    <Section id="apps" className="bg-mist">
       <SectionHeading
         balanced
         eyebrow={t.eyebrow}

@@ -1,6 +1,6 @@
 import { AppImageView } from "#components/AppImageView";
 import { Gallery, GalleryCard } from "#components/Gallery";
-import { SectionHeading } from "#components/SectionHeading";
+import { pageTop, SectionHeading } from "#components/SectionHeading";
 import { imageAt, startJobs, startSteps } from "#data/app-images";
 import { offeredBuild } from "#data/site-data";
 import { format } from "#i18n/locale";
@@ -24,8 +24,9 @@ export function Start(props: SectionProps) {
   });
   return (
     <section id="start">
-      <div className="mx-auto box-content max-w-[1120px] px-6 pt-[clamp(112px,11.25vw,144px)]">
+      <div className={`mx-auto box-content max-w-[1120px] px-6 ${pageTop}`}>
         <SectionHeading
+          opensPage
           balanced
           eyebrow={t.eyebrow}
           title={t.title}
@@ -54,6 +55,7 @@ export function Start(props: SectionProps) {
         {t.steps.map((step, position) => (
           <GalleryCard
             key={step.title}
+            heading="h2"
             label={format(t.step, { number: startJobs[position] ?? "" })}
             title={step.title}
             text={step.text}

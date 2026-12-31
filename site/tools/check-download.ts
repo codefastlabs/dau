@@ -1,5 +1,5 @@
-// Clicks through the way to the download in the built page, in headless Chrome: a broken step here
-// means nobody can get Dấu, and neither the output check nor Lighthouse presses a button.
+// Clicks through the way to the download in the built page, in headless Chrome, then follows old
+// links and searches for apps: a broken step here means nobody can get Dấu, and neither the output check nor Lighthouse presses a button.
 // Run `pnpm build` first. The DMG is never fetched: its request is answered here.
 //
 //   node tools/check-download.ts
@@ -83,6 +83,51 @@ async function fromSharedLink(browser: Browser, origin: string) {
   await close();
 }
 
+/** The search answers for an app that types right, one nobody typed in, and one it does not know. */
+async function searchApps(browser: Browser, origin: string) {
+  const { page, close } = await open(browser, asMac);
+  const answers = () =>
+    page.evaluate(() => document.querySelector("#measured [aria-live]")?.textContent ?? "");
+  // Typed as soon as the field is there, maybe before the page's script runs.
+  await page.goto(origin, { waitUntil: "domcontentloaded" });
+  await page.type("#measured input", "zalo");
+  expect(await until(async () => (await answers()).includes("Gõ đúng ngay")), "tìm Zalo: gõ đúng");
+  await page.reload({ waitUntil: "networkidle0" });
+  await page.type("#measured input", "photoshop");
+  expect(await until(async () => (await answers()).includes("Chưa có kết quả")), "tìm app lạ");
+  await page.reload({ waitUntil: "networkidle0" });
+  await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLButtonElement>("#measured button")]
+      .find((button) => button.textContent === "Excel")
+      ?.click(),
+  );
+  expect(await until(async () => (await answers()).includes("Chưa gõ thử")), "bấm Excel: chưa thử");
+  await close();
+}
+
+/** Links in release notes and on other sites still lead to the section they name. */
+async function fromOldLinks(browser: Browser, origin: string) {
+  const { page, close } = await open(browser, asMac);
+  for (const [from, to] of [
+    ["/#typing-table", "/guide#typing-table"],
+    ["/#why", "/how-it-works#why"],
+    ["/en#start", "/en/guide#start"],
+    ["/#measured", "/#measured"],
+    ["/#day", "/#day"],
+  ]) {
+    await page.goto("about:blank");
+    await page.goto(origin + from, { waitUntil: "load" });
+    expect(await until(async () => (await at(page)) === to), `liên kết cũ ${from} dẫn tới ${to}`);
+  }
+  await page.goto("about:blank");
+  await page.goto(`${origin}/#homebrew`, { waitUntil: "networkidle0" });
+  const shown = await page.evaluate(
+    () => document.getElementById("homebrew")?.checkVisibility() ?? false,
+  );
+  expect(shown, "liên kết #homebrew mở sẵn lệnh cài");
+  await close();
+}
+
 async function onPhone(browser: Browser, origin: string, refused: boolean) {
   const { page, asked, close } = await open(browser, async (phone) => {
     await phone.emulate({
@@ -135,7 +180,9 @@ await withBuiltSite(async (browser, origin) => {
   await onMac(browser, origin, "/", "/downloading");
   await onMac(browser, origin, "/en", "/en/downloading");
   await fromSharedLink(browser, origin);
+  await fromOldLinks(browser, origin);
+  await searchApps(browser, origin);
   await onPhone(browser, origin, false);
   await onPhone(browser, origin, true);
 });
-finish("Đường tải về trên máy Mac và điện thoại");
+finish("Đường tải về, liên kết cũ và ô tìm ứng dụng");

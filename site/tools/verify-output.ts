@@ -7,17 +7,20 @@
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { pagePaths, siteMap } from "#data/site-map";
+import { siteOrigin } from "#links";
 import { charsetFile, siteDir } from "#tools/text-sources";
 
 const outDir = join(siteDir, "dist/client");
 const failures: string[] = [];
 const fail = (message: string) => failures.push(message);
 
+/** The file of a page in each language. */
+const filesOf = (path: string) =>
+  path === "/" ? ["index.html", "en.html"] : [`${path.slice(1)}.html`, `en${path}.html`];
+
 const requiredFiles = [
-  "index.html",
-  "en.html",
-  "downloading.html",
-  "en/downloading.html",
+  ...pagePaths.flatMap(filesOf),
   "404.html",
   "sitemap.xml",
   "robots.txt",
@@ -46,8 +49,10 @@ function cleanSitemap() {
     .replace(/\s*<url>\s*<loc>[^<]*(?:\/assets\/|#)[^<]*<\/loc>[\s\S]*?<\/url>/g, "");
   writeFileSync(path, sitemap);
   const locs = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map((match) => match[1]);
-  const expected = ["https://dau.codefastlabs.com/", "https://dau.codefastlabs.com/en"];
-  if (locs.join(" ") !== expected.join(" "))
+  const expected = pagePaths
+    .filter((path) => path !== "/downloading")
+    .flatMap((path) => [siteOrigin + path, `${siteOrigin}/en${path === "/" ? "" : path}`]);
+  if (locs.toSorted().join(" ") !== expected.toSorted().join(" "))
     fail(`sitemap.xml có ${locs.join(", ")}, cần ${expected.join(", ")}.`);
   rmSync(join(outDir, "pages.json"), { force: true });
 }
@@ -117,9 +122,15 @@ function checkCharacters(file: string, text: string, charset: Set<string>) {
   if (missing.size > 0) fail(`${file}: ký tự ngoài phông đã cắt: ${[...missing].join(" ")}`);
 }
 
-/** Internal links point at a file of the output; in-page links at an id of the page. */
+const idsIn = (html: string) =>
+  new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]));
+
+/** Marks a page's script reads from its own address: no element has them. */
+const scriptMarks = ["/downloading#start", "/en/downloading#start"];
+
+/** Internal links point at a file of the output, and a mark after # at an id of the page it leads to. */
 function checkLinks(file: string, html: string) {
-  const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((match) => match[1]));
+  const ids = idsIn(html);
   for (const [, attribute, value = ""] of html.matchAll(/\s(href|src)="([^"]*)"/g)) {
     if (value.startsWith("#")) {
       if (value !== "#" && !ids.has(value.slice(1)))
@@ -129,10 +140,17 @@ function checkLinks(file: string, html: string) {
     if (!value.startsWith("/") || value.startsWith("//")) continue;
     const path = value.replace(/[?#].*$/, "");
     const target = path === "/" ? "index.html" : path.slice(1);
-    const candidates = [target, `${target}.html`];
-    if (!candidates.some((candidate) => existsSync(join(outDir, candidate)))) {
+    // The page first: "en" is also the folder of the English pages.
+    const candidates = [`${target}.html`, target];
+    const found = candidates.find((candidate) => existsSync(join(outDir, candidate)));
+    if (!found) {
       fail(`${file}: ${attribute}="${value}" không trỏ tới tệp nào trong dist/client.`);
+      continue;
     }
+    const mark = value.split("#")[1];
+    if (!mark || scriptMarks.includes(value)) continue;
+    if (!idsIn(readFileSync(join(outDir, found), "utf8")).has(mark))
+      fail(`${file}: ${attribute}="${value}" không trỏ tới id nào của ${found}.`);
   }
 }
 
@@ -197,23 +215,13 @@ function checkExampleIds() {
   }
 }
 
-/** Each home page holds every section of docs/internal/Website.md, so a render error cannot pass. */
+/** Each page holds every section of docs/internal/Website.md, so a render error cannot pass. */
 function checkSections(file: string, html: string) {
-  if (!["index.html", "en.html"].includes(file)) return;
-  for (const id of [
-    "top",
-    "day",
-    "why",
-    "measured",
-    "privacy",
-    "download",
-    "start",
-    "typing-table",
-    "app",
-    "faq",
-    "contribute",
-  ]) {
-    if (!html.includes(`id="${id}"`)) fail(`${file}: thiếu mục #${id}.`);
+  const path = pagePaths.find((candidate) => filesOf(candidate).includes(file));
+  if (!path) return;
+  for (const id of siteMap[path]) {
+    // Tests is absent until the offered build has its runs (data/site-data.ts, releaseRuns).
+    if (id !== "tests" && !html.includes(`id="${id}"`)) fail(`${file}: thiếu mục #${id}.`);
   }
 }
 

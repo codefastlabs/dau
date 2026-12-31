@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { MacStage } from "#components/MacMock";
 import { PermissionDialog } from "#components/PermissionDialog";
 import { Section, SectionHeading } from "#components/SectionHeading";
+import { howItWorksPath } from "#data/site-data";
+import { localizedPath } from "#i18n/locale";
 import type { SectionProps } from "#sections/context";
 import { emphasize } from "#sections/emphasize";
 
@@ -35,7 +37,7 @@ function Question({
 }
 
 /** FAQ: ten questions, each a <details>. */
-export function Faq({ messages }: SectionProps) {
+export function Faq({ locale, messages }: SectionProps) {
   const t = messages.faq;
   return (
     <Section id="faq" className="bg-mist">
@@ -62,7 +64,10 @@ export function Faq({ messages }: SectionProps) {
         <Question question={t.builtIn.q}>
           <p className={answer}>
             {t.builtIn.a}{" "}
-            <a href="#why" className="font-bold text-ink underline">
+            <a
+              href={`${localizedPath(howItWorksPath, locale)}#why`}
+              className="font-bold text-ink underline"
+            >
               {t.builtIn.link}
             </a>
           </p>

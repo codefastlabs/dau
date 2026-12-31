@@ -16,9 +16,12 @@ import measurementsFile from "#data/measurements.json" with { type: "json" };
 import typingPaceFile from "#data/typing-pace.json" with { type: "json" };
 import untestedAppsFile from "#data/untested-apps.json" with { type: "json" };
 import type { CaseResults } from "#data/typing-results";
+import appAliasesFile from "#data/app-aliases.json" with { type: "json" };
 import appCategoriesFile from "#data/app-categories.json" with { type: "json" };
+import type { SearchableApp } from "#data/app-search";
 import {
   displayName,
+  englishName,
   groupByCategory,
   needsUnderline,
   splitCompatibility,
@@ -85,6 +88,12 @@ export const downloadUrl: string = offeredBuild?.url ?? releasesUrl;
 
 /** The page a download button opens (sections/Downloading.tsx), without its mark. */
 export const downloadingPath = "/downloading";
+
+/** The pages behind the home page, each holding the detail of one thing the home page says. */
+export const howItWorksPath = "/how-it-works";
+export const privacyPath = "/privacy";
+export const guidePath = "/guide";
+export const supportPath = "/support";
 
 /** On the address, tells the page that a button of the site opened it and the download may start. */
 export const startMark = "#start";
@@ -168,6 +177,32 @@ export interface UntestedApp {
 }
 
 export const untestedApps: readonly UntestedApp[] = untestedAppsFile;
+
+const aliasesOf: Record<string, string[]> = appAliasesFile;
+
+/** Every app the page can say something about, in the order of the lists: measured, then untested. */
+export function searchableApps(locale: Locale): SearchableApp[] {
+  const english = new Map(
+    compatibility.map((entry) => [displayName(entry, locale), englishName(entry)]),
+  );
+  const inBrowser = new Set(underlinedWebApps(locale));
+  const measured = measuredAppGroups(locale).flatMap(({ apps }) =>
+    apps.map(({ name, result }): SearchableApp => {
+      const key = english.get(name) ?? name;
+      return {
+        name,
+        result: result === "underline" && inBrowser.has(name) ? "underlineInBrowser" : result,
+        aliases: [key, ...(aliasesOf[key] ?? [])],
+      };
+    }),
+  );
+  const untested = untestedApps.map(({ name, label }): SearchableApp => ({
+    name: label?.[locale] ?? name,
+    result: "untested",
+    aliases: [name, ...(aliasesOf[name] ?? [])],
+  }));
+  return [...measured, ...untested];
+}
 
 /** The day the list was last changed. */
 export const appListUpdated: string = compatibilityFile.updated;

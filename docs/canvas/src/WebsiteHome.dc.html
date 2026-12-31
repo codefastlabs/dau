@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Trang chủ – cả trang, máy tính</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
+body{margin:0}
+a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #1B3A78;outline-offset:3px;border-radius:8px}
+
+</style>
+</helmet>
+<div style="background: #F6F1E7"><dc-import name="WebsiteTopBar" platform="{{ platform }}" hint-size="100%,72px" style="display: block; width: 100%"></dc-import><dc-import name="WebsiteHero" platform="{{ platform }}" hint-size="100%,740px" style="display: block; width: 100%"></dc-import><dc-import name="WebsiteCompare" hint-size="100%,1000px" style="display: block; width: 100%"></dc-import><dc-import name="WebsiteFeatures" hint-size="100%,700px" style="display: block; width: 100%"></dc-import><dc-import name="WebsiteAppSearch" hint-size="100%,1000px" style="display: block; width: 100%"></dc-import><dc-import name="WebsitePrivacyPromise" hint-size="100%,860px" style="display: block; width: 100%"></dc-import><dc-import name="WebsiteGetDau" platform="{{ platform }}" hint-size="100%,760px" style="display: block; width: 100%"></dc-import><dc-import name="WebsiteFaq" hint-size="100%,1255px" style="display: block; width: 100%"></dc-import><dc-import name="WebsiteGetInvolved" hint-size="100%,480px" style="display: block; width: 100%"></dc-import><dc-import name="WebsiteFooter" hint-size="100%,158px" style="display: block; width: 100%"></dc-import></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"platform": {"editor": null}, "$preview": {"width": 1280, "height": 7000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { platform: this.props.platform };
+  }
+}
+</script>
+</body>
+</html>
