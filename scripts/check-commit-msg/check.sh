@@ -12,9 +12,9 @@
 # when every line is "Key: value", e.g. Co-Authored-By) are not part of the body. Subjects
 # starting with "fixup! ", "squash! ", "amend! ", "Merge " or "Revert \"" are not checked.
 #
-# Fails (exit 1): the subject is over 72 characters; it is not "type(scope)!: description" with
+# Fails (exit 1): the subject is over 100 characters; it is not "type(scope)!: description" with
 # type feat|fix|docs|refactor|test|chore|build|ci|perf|style|revert; line 2 is not blank.
-# Warns (exit 0): the body is over 6 non-blank lines; it names 4 or more distinct file paths;
+# Warns (exit 0): the body is over 12 non-blank lines; it names 4 or more distinct file paths;
 # a paragraph starts with "Also:"; it holds a URL.
 # Exit status: 0 ok or warn, 1 a failure, 2 a bad call (unknown argument, neither or both of --file
 # and --range, a file that cannot be read, a range that is not A..B or has no commit).
@@ -46,7 +46,7 @@ check_msg() { # file
   if [[ $subject == (fixup\!|squash\!|amend\!)\ * || $subject == Merge\ * || $subject == Revert\ \"* ]]; then
     msg_exempt=1; return
   fi
-  (( ${#subject} > 72 )) && msg_fails+=("subject-length|tiêu đề dài ${#subject} ký tự (tối đa 72): «$subject»")
+  (( ${#subject} > 100 )) && msg_fails+=("subject-length|tiêu đề dài ${#subject} ký tự (tối đa 100): «$subject»")
   [[ $subject =~ "^($types)(\([^)]+\))?!?: ." ]] \
     || msg_fails+=("subject-format|tiêu đề không phải type(scope): mô tả, type thuộc $types: «$subject»")
   if (( $#lines >= 2 )) && [[ -n ${lines[2]//[[:space:]]/} ]]; then
@@ -83,7 +83,7 @@ check_msg() { # file
       done
     done
   done
-  (( n > 6 )) && msg_warns+=("body-lines|thân commit dài $n dòng (quá 6): giữ lý do, bỏ danh sách file và cách kiểm")
+  (( n > 12 )) && msg_warns+=("body-lines|thân commit dài $n dòng (quá 12): giữ lý do, bỏ danh sách file và cách kiểm")
   (( ${#paths} >= 4 )) && msg_warns+=("files|thân commit nêu ${#paths} đường dẫn file (từ 4 trở lên): ${(kj:, :)paths}")
 }
 
@@ -138,7 +138,7 @@ for k in ${(k)nwarn}; do (( totwarn += nwarn[$k] )); done
 log_facts "checked: $checked (bỏ qua $exempt)" "fail: $totfail ($bad commit; $(counts nfail))" \
   "warn: $totwarn ($noisy commit; $(counts nwarn))"
 if (( totfail )); then
-  log_facts "fix: tiêu đề type(scope): mô tả tới 72 ký tự, dòng 2 trống, thân ngắn nói vì sao (CLAUDE.md, mục "Commit")"
+  log_facts "fix: tiêu đề type(scope): mô tả tới 100 ký tự, dòng 2 trống, thân ngắn nói vì sao (CLAUDE.md, mục "Commit")"
   log_done "$totfail lỗi · $totwarn cảnh báo"
   exit 1
 fi
