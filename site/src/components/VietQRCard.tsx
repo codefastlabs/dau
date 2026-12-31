@@ -34,7 +34,7 @@ function QrSvg({ scene, label }: { scene: QrScene; label: string }) {
       role="img"
       aria-label={label}
       viewBox={`0 0 ${scene.side} ${scene.side}`}
-      className="box-border size-44 flex-none rounded-xl border border-ink/14 bg-snow"
+      className="box-border aspect-square w-[220px] flex-none rounded-xl border border-ink/14 bg-snow max-[640px]:w-full max-[640px]:max-w-[280px]"
     >
       <path
         d={scene.dotsPath}
