@@ -9,7 +9,7 @@ Mỗi khẳng định ghi rõ nguồn của nó: **đo** (điều kiện ở m�
 **Kết luận.**
 
 - TanStack Start bản React dựng trang tải về thành HTML tĩnh. Trang thử đầy đủ có thẻ mô tả, favicon, màu đã sửa tương phản, nút tải nhận ra máy không phải Mac và chính sách CSP. Trang này đạt 100 ở cả bốn hạng mục Lighthouse, cả trên điện thoại lẫn máy tính (đo, mục 1).
-- Trang thật trong `site/` dựng theo tài liệu này và đạt 100 ở cả bốn hạng mục Lighthouse trên điện thoại, ở trang chủ hai ngôn ngữ và bốn trang riêng. Lượt đo gần nhất: 31/12/2026, máy M1 Pro, Chrome 159 headless, 3 lượt mỗi trang, `pnpm lighthouse`. LCP là 0,8 s (trang Hướng dẫn 1,2 s vì có ảnh cửa sổ app), thời gian chặn là 0, CLS tối đa 0,002. Trang chỉ có chế độ sáng (D45).
+- Trang thật trong `site/` dựng theo tài liệu này và đạt 100 ở cả bốn hạng mục Lighthouse trên điện thoại, ở trang chủ hai ngôn ngữ và bốn trang riêng. Lượt đo gần nhất: 31/12/2026, máy M1 Pro, Chrome 159 headless, 3 lượt mỗi trang, `pnpm lighthouse`. LCP là 0,8–0,9 s (trang Hướng dẫn 1,1 s vì có ảnh cửa sổ app), thời gian chặn tối đa 10 ms, CLS tối đa 0,002. Trang chỉ có chế độ sáng (D45).
 - Phần JS tối thiểu của một trang React hydrate là phần chạy của React (66,6 KB gzip) cộng router của TanStack (30,2 KB gzip). Tuỳ chọn cấu hình của router và Vite không giảm được phần này (đo).
 - Trang hydrate cả trang theo mặc định, không dùng Deferred Hydration (`Hydrate`). `Hydrate` chỉ bớt 6,1 KB JS khi hiệu năng đã là 100. API này còn thử nghiệm và có lỗi mở làm mất HTML dựng sẵn (mục 1).
 - `site/dist/` phải nằm trong `.gitignore`. Tailwind tự dò nguồn và chỉ bỏ qua những gì git bỏ qua (mục 4).

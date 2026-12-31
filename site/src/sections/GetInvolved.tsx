@@ -16,9 +16,9 @@ export function GetInvolved({ locale, messages }: SectionProps) {
   return (
     <section id="contribute">
       <div
-        className={`mx-auto box-border flex max-w-[768px] flex-col items-center gap-[22px] text-center ${homePadding}`}
+        className={`mx-auto box-border flex max-w-[768px] flex-col items-center gap-6 text-center ${homePadding}`}
       >
-        <h2 className="m-0 text-[clamp(30px,3.6vw,44px)] leading-[1.16] font-extrabold tracking-[-1px] text-balance text-charcoal">
+        <h2 className="m-0 text-[clamp(30px,3.6vw,44px)] leading-[1.25] font-extrabold tracking-[-1px] text-balance text-charcoal">
           {t.title}
         </h2>
         <p className={homeLead}>{t.text}</p>

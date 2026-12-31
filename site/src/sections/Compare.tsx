@@ -34,10 +34,10 @@ function ChromeWindow({
   text: string;
 }) {
   return (
-    <figure className="m-0 flex min-w-0 flex-col gap-[22px]">
+    <figure className="m-0 flex min-w-0 flex-col gap-5">
       <div
         aria-hidden="true"
-        className={`overflow-hidden rounded-[20px] bg-window ${underlined ? "border border-ink/10" : "border-2 border-ink"}`}
+        className={`overflow-hidden rounded-[20px] border-2 bg-window ${underlined ? "border-ink/10" : "border-ink"}`}
       >
         <div className="flex h-11 items-center gap-2 bg-window-bar px-[18px]">
           <span className="size-3 flex-none rounded-full bg-window-close" />
@@ -71,9 +71,11 @@ function ChromeWindow({
           ))}
         </div>
       </div>
-      <figcaption className="flex flex-col gap-1 px-1">
-        <strong className="text-[clamp(20px,1.9vw,24px)] font-bold text-ink">{title}</strong>
-        <span className="text-[17px] leading-normal text-slate">{text}</span>
+      <figcaption className="flex flex-col gap-1.5">
+        <strong className="text-[clamp(20px,1.9vw,24px)] leading-[1.35] font-bold text-ink">
+          {title}
+        </strong>
+        <span className="text-[17px] leading-[1.6] text-slate">{text}</span>
       </figcaption>
     </figure>
   );
@@ -85,9 +87,9 @@ export function Compare({ messages }: SectionProps) {
   return (
     <section id="compare" className="bg-mist">
       <div
-        className={`mx-auto box-border flex max-w-[1168px] flex-col items-center gap-[clamp(36px,4.4vw,56px)] ${homePadding}`}
+        className={`mx-auto box-border flex max-w-[1168px] flex-col items-center gap-[clamp(32px,3.75vw,48px)] ${homePadding}`}
       >
-        <div data-reveal className="flex flex-col items-center gap-[18px] text-center">
+        <div data-reveal className="flex flex-col items-center gap-5 text-center">
           <HomeHeading title={t.title} titleTail={t.titleTail} className="[&>span]:block" />
           <p className={homeLead}>{t.lead}</p>
         </div>
@@ -110,7 +112,7 @@ export function Compare({ messages }: SectionProps) {
             </span>
           ))}
         </div>
-        <div className="grid w-full grid-cols-1 gap-11 min-[868px]:grid-cols-2 min-[868px]:gap-7">
+        <div className="grid w-full grid-cols-1 gap-11 min-[868px]:grid-cols-2 min-[868px]:gap-6">
           <ChromeWindow
             underlined
             context={t.context}

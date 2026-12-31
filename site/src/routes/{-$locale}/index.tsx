@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { movedMarksScript } from "#data/moved-marks";
 import { localizedHead } from "#i18n/head";
 import { localeFromParam, messagesFor, requireLocale } from "#i18n/locale";
+import { App } from "#sections/App";
 import { AppSearch } from "#sections/AppSearch";
 import { Compare } from "#sections/Compare";
 import { Download } from "#sections/Download";
@@ -35,6 +36,7 @@ function HomePage() {
           <Compare {...props} />
           <Features {...props} />
           <AppSearch {...props} />
+          <App {...props} />
           <PrivacyPromise {...props} />
           <Download {...props} />
           <Faq {...props} />

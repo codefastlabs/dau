@@ -21,20 +21,20 @@ const signOf: Record<SearchResult, Result> = {
   untested: "untested",
 };
 
-/** Names in a row that breaks only after a dot: never inside "Google Docs", never before the dot. */
+/** Names in a row that never breaks inside one, as in "Google Docs". */
 const inARow = (apps: readonly SearchableApp[]): string =>
-  apps.map(({ name }) => name.replaceAll(" ", "\u00a0")).join("\u00a0· ");
+  apps.map(({ name }) => name.replaceAll(" ", "\u00a0")).join(", ");
 
 const row = "flex items-center gap-4 rounded-[20px] bg-card px-6 py-5 text-left";
 
 function List({ sign, title, apps }: { sign: Result; title: string; apps: SearchableApp[] }) {
   return (
-    <div className="flex min-w-0 flex-col gap-2.5">
+    <div className="flex min-w-0 flex-col gap-3">
       <h3 className="m-0 flex items-center gap-2.5 text-lg font-bold text-ink">
         <ResultMark result={sign} className="size-7" />
         {title}
       </h3>
-      <p className="m-0 text-base leading-[1.75] text-slate">{inARow(apps)}</p>
+      <p className="m-0 text-base leading-[1.65] text-slate">{inARow(apps)}</p>
     </div>
   );
 }
@@ -77,9 +77,9 @@ export function AppSearch({ locale, messages }: SectionProps) {
   return (
     <section id="measured" className="bg-mist">
       <div
-        className={`mx-auto box-border flex max-w-[1168px] flex-col items-center gap-[clamp(44px,5.4vw,72px)] ${homePadding}`}
+        className={`mx-auto box-border flex max-w-[1168px] flex-col items-center gap-[clamp(40px,5vw,64px)] ${homePadding}`}
       >
-        <div className="flex w-full max-w-[720px] flex-col items-center gap-7 text-center">
+        <div className="flex w-full max-w-[720px] flex-col items-center gap-6 text-center">
           <HomeHeading title={t.title} className="min-[641px]:whitespace-nowrap" />
           <div className="relative w-full">
             <svg

@@ -69,7 +69,7 @@ export function Start(props: SectionProps) {
           </GalleryCard>
         ))}
       </Gallery>
-      <div className="h-[clamp(112px,11.25vw,144px)]" />
+      <div className="h-[clamp(72px,9.4vw,120px)]" />
     </section>
   );
 }

@@ -7,7 +7,7 @@ const addMarks = typingExample("day-add-marks-ca");
 const config = typingExample("day-foreign-config");
 
 const sample =
-  "text-[clamp(32px,4.2vw,52px)] leading-tight font-bold tracking-[-1px] whitespace-nowrap";
+  "text-[clamp(32px,4.2vw,52px)] leading-[1.3] font-bold tracking-[-1px] whitespace-nowrap";
 
 function KeyCap({ children }: { children: ReactNode }) {
   return <span className="key-cap large">{children}</span>;
@@ -29,18 +29,18 @@ function Tile({
   return (
     <article
       data-reveal
-      className={`box-border flex min-w-0 flex-col gap-3.5 rounded-[32px] p-[clamp(28px,3.6vw,48px)] ${dark ? "bg-navy text-cream" : "bg-card text-charcoal"}`}
+      className={`box-border flex min-w-0 flex-col gap-4 rounded-[32px] p-[clamp(28px,3.1vw,40px)] ${dark ? "bg-navy text-cream" : "bg-card text-charcoal"}`}
     >
-      <h2 className="m-0 text-[clamp(23px,2.9vw,36px)] leading-[1.18] font-extrabold tracking-[-0.7px] text-balance">
+      <h2 className="m-0 text-[clamp(23px,2.9vw,36px)] leading-[1.28] font-extrabold tracking-[-0.7px] text-balance">
         {title}
         <span className="block">{titleTail}</span>
       </h2>
       <p
-        className={`m-0 text-[17px] leading-[1.55] text-pretty ${dark ? "text-cream/85" : "text-slate"}`}
+        className={`m-0 text-[17px] leading-[1.6] text-pretty ${dark ? "text-cream/85" : "text-slate"}`}
       >
         {text}
       </p>
-      <div className="mt-auto pt-[clamp(28px,4vw,56px)]">{children}</div>
+      <div className="mt-auto pt-[clamp(32px,3.75vw,48px)]">{children}</div>
     </article>
   );
 }
@@ -51,7 +51,7 @@ export function Features({ messages }: SectionProps) {
   return (
     <section id="day">
       <div
-        className={`mx-auto box-border grid max-w-[1168px] grid-cols-1 gap-5 min-[868px]:grid-cols-2 ${homePadding}`}
+        className={`mx-auto box-border grid max-w-[1168px] grid-cols-1 gap-6 min-[868px]:grid-cols-2 ${homePadding}`}
       >
         <Tile title={t.addMarksTitle} titleTail={t.addMarksTitleTail} text={t.addMarksText}>
           <div lang="vi" className={sample}>
@@ -60,7 +60,7 @@ export function Features({ messages }: SectionProps) {
             <span className="mx-px inline-block h-[1em] w-[3px] bg-vermilion align-[-0.12em]" />
             {t.addMarksAfter}
           </div>
-          <div className="mt-[18px] flex items-center gap-2.5 text-[15px] font-semibold text-slate">
+          <div className="mt-5 flex items-center gap-2.5 text-[15px] font-semibold text-slate">
             {t.addMarksHow}
             {keyCaps(addMarks).map((key) => (
               <KeyCap key={key}>{key}</KeyCap>
@@ -72,7 +72,7 @@ export function Features({ messages }: SectionProps) {
             {t.englishContext}
             {config.expected.trim()}
           </div>
-          <div aria-hidden="true" className="mt-[18px] flex flex-wrap gap-1.5">
+          <div aria-hidden="true" className="mt-5 flex flex-wrap gap-1.5">
             {[...config.keys.trim()].map((key) => (
               <KeyCap key={key}>{key}</KeyCap>
             ))}

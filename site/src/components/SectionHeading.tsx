@@ -32,7 +32,7 @@ export function SectionHeading({
         {eyebrow}
       </span>
       <Title
-        className={`m-0 max-w-[940px] text-[clamp(32px,4.2vw,48px)] leading-[1.16] font-extrabold tracking-[-1px] ${balanced ? "text-balance" : ""} ${onInk ? "text-cream" : "text-charcoal"}`}
+        className={`m-0 max-w-[940px] text-[clamp(32px,4.2vw,48px)] leading-[1.22] font-extrabold tracking-[-1px] ${balanced ? "text-balance" : ""} ${onInk ? "text-cream" : "text-charcoal"}`}
       >
         {title}
         {titleTail ? (
@@ -69,7 +69,7 @@ export function Section({
   return (
     <section id={id} className={className}>
       <div
-        className={`mx-auto box-content flex max-w-[1120px] flex-col gap-10 px-6 pb-[clamp(112px,11.25vw,144px)] ${opensPage ? pageTop : "pt-[clamp(112px,11.25vw,144px)]"}`}
+        className={`mx-auto box-content flex max-w-[1120px] flex-col gap-10 px-6 pb-[clamp(72px,9.4vw,120px)] ${opensPage ? pageTop : "pt-[clamp(72px,9.4vw,120px)]"}`}
       >
         {children}
       </div>

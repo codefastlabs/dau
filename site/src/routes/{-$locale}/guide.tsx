@@ -2,12 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 import { guidePath } from "#data/site-data";
 import { localizedHead } from "#i18n/head";
 import { localeFromParam, messagesFor, requireLocale } from "#i18n/locale";
-import { App } from "#sections/App";
 import { Page } from "#sections/Page";
 import { Start } from "#sections/Start";
 import { TypingTable } from "#sections/TypingTable";
 
-/** Installing Dấu, the keys of every mark, and the settings window. */
+/** Installing Dấu and the keys of every mark. */
 export const Route = createFileRoute("/{-$locale}/guide")({
   beforeLoad: ({ params }) => requireLocale(params.locale),
   head: ({ params }) => {
@@ -26,7 +25,6 @@ function GuidePage() {
         <>
           <Start {...props} />
           <TypingTable {...props} />
-          <App {...props} />
         </>
       )}
     </Page>

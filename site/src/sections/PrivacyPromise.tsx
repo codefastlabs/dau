@@ -39,10 +39,10 @@ export function PrivacyPromise({ locale, messages }: SectionProps) {
   const t = messages.privacyPromise;
   return (
     <section id="privacy" className="bg-navy text-cream">
-      <div className="mx-auto box-border flex max-w-[1168px] flex-col items-center gap-[clamp(48px,6vw,80px)] px-6 py-[clamp(104px,13vw,176px)] text-center">
+      <div className="mx-auto box-border flex max-w-[1168px] flex-col items-center gap-[clamp(40px,5vw,64px)] px-6 py-[clamp(88px,11.25vw,144px)] text-center">
         <h2
           data-reveal
-          className="m-0 text-[clamp(42px,7.4vw,94px)] leading-[1.08] font-extrabold tracking-[-2px] text-balance"
+          className="m-0 text-[clamp(42px,7.4vw,94px)] leading-[1.18] font-extrabold tracking-[-2px] text-balance"
         >
           {t.title}
         </h2>

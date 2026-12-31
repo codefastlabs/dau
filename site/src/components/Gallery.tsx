@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } fro
 
 const noSubscription = () => () => {};
 
-const pad = "max(24px, calc((100% - 1072px) / 2))";
+const pad = "max(24px, calc((100% - 1120px) / 2))";
 
 function Chevron({ direction }: { direction: "left" | "right" }) {
   return (
@@ -147,7 +147,7 @@ export function Gallery({
       >
         {children}
       </List>
-      <div className="mx-auto mt-7 box-content flex max-w-[1072px] flex-wrap items-center justify-between gap-5 px-6 max-[720px]:mt-5 max-[720px]:flex-col max-[720px]:items-stretch">
+      <div className="mx-auto mt-7 box-content flex max-w-[1120px] flex-wrap items-center justify-between gap-5 px-6 max-[720px]:mt-5 max-[720px]:flex-col max-[720px]:items-stretch">
         <div className="ml-auto flex min-h-11 items-center gap-4 max-[720px]:ml-0 max-[720px]:justify-between">
           {ready ? (
             <>

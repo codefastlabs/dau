@@ -8,7 +8,6 @@ export const movedMarks: Readonly<Record<string, string>> = {
   tests: howItWorksPath,
   start: guidePath,
   "typing-table": guidePath,
-  app: guidePath,
 };
 
 /**

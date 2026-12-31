@@ -36,7 +36,7 @@ export const en = {
     guide: {
       title: "Install and typing guide",
       description:
-        "Install Dấu on your Mac step by step, see the Telex and VNI keys for every mark, and look around the settings window.",
+        "Install Dấu on your Mac step by step and see the Telex and VNI keys for every mark.",
     },
     support: {
       title: "Help Dấu along",
@@ -60,22 +60,12 @@ export const en = {
   },
   hero: {
     eyebrow: "Vietnamese input method for macOS",
-    eyebrowSuffix: " · Open source",
     title: "Type Vietnamese on your Mac,",
     titleSecond: "and get it right as you type.",
-    subtitle:
-      "No underline by default, no deleting and retyping. Telex or VNI, just the way you’re used to.",
+    subtitle: "Telex or VNI, just the way you’re used to, with no underline by default.",
     download: "Download for Free",
-    apps: "See the {count} Tested Apps",
-    facts: [
-      "Runs on macOS 14 or later",
-      "Never asks to control your Mac",
-      "The typing part can’t go online",
-    ],
-    beta: "Beta {beta}, a test build",
-    stable: "Dấu {version}",
-    homebrew: "Install with Homebrew",
-    source: "View source code",
+    requirements: "macOS 14 or later",
+    betaRequirements: "macOS 14 or later · Beta",
     phoneRequirements: "Free · macOS 14 or later",
     phoneBeta: "Free · macOS 14 or later · Beta",
     windowTitle: "Notes",

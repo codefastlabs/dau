@@ -35,8 +35,7 @@ export const vi = {
     },
     guide: {
       title: "Hướng dẫn cài và gõ",
-      description:
-        "Cài Dấu trên máy Mac theo từng bước, bảng phím gõ dấu của Telex và VNI, và các mục trong cửa sổ cài đặt.",
+      description: "Cài Dấu trên máy Mac theo từng bước và bảng phím gõ dấu của Telex và VNI.",
     },
     support: {
       title: "Góp sức cho Dấu",
@@ -59,22 +58,12 @@ export const vi = {
   },
   hero: {
     eyebrow: "Bộ gõ tiếng Việt cho macOS",
-    eyebrowSuffix: " · Mã nguồn mở",
     title: "Gõ tiếng Việt trên máy Mac,",
     titleSecond: "chữ hiện đúng ngay khi bạn gõ.",
-    subtitle:
-      "Mặc định không gạch chân, không phải xoá đi gõ lại. Gõ Telex hay VNI như bạn vẫn quen.",
+    subtitle: "Gõ Telex hay VNI như bạn vẫn quen, mặc định không gạch chân.",
     download: "Tải về miễn phí",
-    apps: "Xem {count} ứng dụng đã gõ thử",
-    facts: [
-      "Chạy trên macOS 14 trở lên",
-      "Không đòi quyền điều khiển máy",
-      "Phần gõ chữ không vào được Internet",
-    ],
-    beta: "Bản thử nghiệm beta {beta}",
-    stable: "Dấu {version}",
-    homebrew: "Cài bằng Homebrew",
-    source: "Xem mã nguồn",
+    requirements: "macOS 14 trở lên",
+    betaRequirements: "macOS 14 trở lên · Bản thử nghiệm",
     phoneRequirements: "Miễn phí · macOS 14 trở lên",
     phoneBeta: "Miễn phí · macOS 14 trở lên · Bản thử nghiệm",
     windowTitle: "Ghi chú",

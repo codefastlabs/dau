@@ -61,9 +61,9 @@ export function Download(props: SectionProps) {
   return (
     <section id="download">
       <div
-        className={`mx-auto box-border flex max-w-[768px] flex-col items-center gap-[26px] text-center ${homePadding}`}
+        className={`mx-auto box-border flex max-w-[768px] flex-col items-center gap-6 text-center ${homePadding}`}
       >
-        <div data-reveal className="flex flex-col items-center gap-[26px]">
+        <div data-reveal className="flex flex-col items-center gap-6">
           <AppIcon size={112} marksLand />
           <HomeHeading title={t.title} titleTail={t.titleTail} />
         </div>

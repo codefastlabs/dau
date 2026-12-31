@@ -80,7 +80,7 @@ export function Downloading({ locale, messages }: SectionProps) {
   return (
     <div className="mx-auto box-content flex max-w-[1120px] flex-col gap-[26px] px-6 pt-[26px] pb-16">
       <div className="flex flex-col gap-2.5">
-        <h1 className="m-0 text-[clamp(32px,3.6vw,46px)] leading-[1.16] font-extrabold tracking-[-1px] text-balance text-charcoal">
+        <h1 className="m-0 text-[clamp(32px,3.6vw,46px)] leading-[1.22] font-extrabold tracking-[-1px] text-balance text-charcoal">
           {t.title}
           <span className="text-title-tail">{t.titleTail}</span>
         </h1>
