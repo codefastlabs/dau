@@ -11,7 +11,7 @@
 // record-keyboard.sh records the same keys from both for a field-by-field comparison.
 //
 // Usage: key-sender --keys STRING --delay MS [--jitter MS] [--word-pause MS] [--hold MS]
-//                   [--switch-cmd CMD] [--window N] [--trace FILE] [--dry-run]
+//                   [--switch-cmd CMD] [--window N] [--trace FILE] [--log FILE] [--dry-run]
 //   --keys: characters a-z A-Z 0-9 space and , . ? ! ' - ; : / ( ) " = @ # $ % & * _ + [ ] < > ` ~ \ |
 //     (US layout; a character that needs Shift is sent with a Shift press), the marks ⌫ (Delete)
 //     ← ⇱ (⇧⌥←) ↩ ⇥ ↑ → ␗ (⌃W) ␕ (⌃U) ⇄, and tokens in braces:
@@ -28,11 +28,13 @@
 //   --hold: how long a key stays down (default 80); it comes up before the next key goes down,
 //     so a short pause shortens it (keys never overlap).
 //   --trace: the measured gap in ms between two keys that went down, one per line.
+//   --log: appends a line per key as it goes down, also when the keys stop early: the time of the
+//     post (uptime ns), a TAB, the key as written in --keys. An app gets a stamp some ms later.
 //   --dry-run: prints every planned event and posts nothing.
 //   --window: window number N (a window's AppleScript `id` in AppKit apps) must be the front window
 //     of the app in front right before every key.
-// Exit: 2 no Accessibility permission, 3 the frontmost app changed (checked before the first key,
-// before every shortcut with ⌘ ⌥ or ⌃, and every 8 keys) or, with --window, its front window did,
+// Exit: 2 no Accessibility permission, 3 the frontmost app changed (the message names
+// the app now in front; checked before the first key, before every shortcut with ⌘ ⌥ or ⌃, and every 8 keys) or, with --window, its front window did,
 // 5 --switch-cmd failed or ⇄ without it, 6 {appswitch} did not leave the app, 64 bad input. Keys
 // and modifiers still down when it stops (an error, SIGINT, SIGTERM) are released first.
 import AppKit
@@ -303,6 +305,7 @@ struct Options {
     var holdMs = 80
     var dryRun = false
     var tracePath: String?
+    var logPath: String?
     var switchCommand: String?
     var windowNumber: Int?
 }
@@ -332,11 +335,12 @@ func parseOptions() -> Options {
         case "--hold": options.holdMs = number(argument)
         case "--dry-run": options.dryRun = true
         case "--trace": options.tracePath = text(argument)
+        case "--log": options.logPath = text(argument)
         case "--switch-cmd": options.switchCommand = text(argument)
         case "--window": options.windowNumber = number(argument)
         case "-h", "--help":
             print(
-                "usage: key-sender --keys STRING --delay MS [--jitter MS] [--word-pause MS] [--hold MS] [--switch-cmd CMD] [--window N] [--trace FILE] [--dry-run]"
+                "usage: key-sender --keys STRING --delay MS [--jitter MS] [--word-pause MS] [--hold MS] [--switch-cmd CMD] [--window N] [--trace FILE] [--log FILE] [--dry-run]"
             )
             exit(0)
         default: fail("unknown argument \(argument)", status: 64)
@@ -505,6 +509,21 @@ func wait(until deadline: UInt64) {
     while mach_absolute_time() < deadline {}
 }
 
+let postedLog: FileHandle? = options.logPath.map { path in
+    if !FileManager.default.fileExists(atPath: path) {
+        FileManager.default.createFile(atPath: path, contents: nil)
+    }
+    guard let handle = FileHandle(forWritingAtPath: path) else {
+        fail("cannot write \(path)", status: 1)
+    }
+    handle.seekToEndOfFile()
+    return handle
+}
+func logPosted(_ stroke: Stroke, at posted: UInt64) {
+    let uptime = UInt64(milliseconds(from: 0, to: posted) * 1_000_000)
+    postedLog?.write(Data("\(uptime)\t\(stroke.label)\n".utf8))
+}
+
 /// Presses the stroke whose main key goes down at `down`, then lets it up. Returns when the
 /// key went down.
 @discardableResult
@@ -513,6 +532,7 @@ func send(_ stroke: Stroke, down: UInt64, timing: Timing) -> UInt64 {
         wait(until: down)
         let posted = mach_absolute_time()
         pressModifier(modifier)
+        logPosted(stroke, at: posted)
         wait(until: posted + machTicks(milliseconds: timing.keyUp))
         releaseModifier(modifier)
         return posted
@@ -522,6 +542,7 @@ func send(_ stroke: Stroke, down: UInt64, timing: Timing) -> UInt64 {
         for modifier in stroke.modifiers { pressModifier(modifier) }
     }
     let posted = pressKey(stroke, at: down)
+    logPosted(stroke, at: posted)
     wait(until: posted + machTicks(milliseconds: timing.keyUp))
     releaseKey(stroke)
     if !stroke.modifiers.isEmpty {
@@ -563,7 +584,10 @@ let startPid = frontmostApplicationPid()
 /// Why the keys must stop, or nil while they may go on: the app in front is still the one that was
 /// there at the start and, with --window, its front window is still that window.
 func frontChange() -> String? {
-    guard frontmostApplicationPid() == startPid else { return "frontmost changed" }
+    guard frontmostApplicationPid() == startPid else {
+        let front = NSWorkspace.shared.frontmostApplication
+        return "frontmost changed to \(front?.bundleIdentifier ?? front?.localizedName ?? "?")"
+    }
     guard let number = options.windowNumber, let startPid else { return nil }
     return frontWindowNumber(of: startPid) == number ? nil : "front window is not window \(number)"
 }

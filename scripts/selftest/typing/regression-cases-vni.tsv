@@ -1,0 +1,7 @@
+# Focused real-app cases for the VNI input method.
+# id	apps	keys	expect	what
+vni-basic	all	Ho6m nay tro7i2 d9ep5 qua1	Hôm nay trời đẹp quá	hats, horn, đ and tone digits in a natural sentence
+vni-marks	all	Ban5 an8 banh1 mi2	Bạn ăn bánh mì	tone and breve digits across words
+vni-digits	all	2027 lich5 nghi3 Te6t1 2028	2027 lịch nghỉ Tết 2028	digits at the start and after a word are ordinary text
+vni-backspace	all	serq⌫ver	server	backspace inside an English word
+vni-return	textedit,safari	Ban5 an8 banh1 mi2↩Chuc1 mu7ng2	Bạn ăn bánh mì\nChúc mừng	Return commits a line and the next word

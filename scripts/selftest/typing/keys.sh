@@ -118,7 +118,7 @@ stopped() { [[ -e "$STOP_FILE" ]]; }
 
 # Switches to source $1 with the system's shortcut (scripts/lib/source-shortcut.sh). When that does
 # not work it falls back to the API, and says so.
-send_shortcut() { "$KEY_SENDER" --keys "$1" --delay 150 --jitter 0 --word-pause 0 >/dev/null 2>&1; }
+send_shortcut() { "$KEY_SENDER" --log "$WORK/posted.tsv" --keys "$1" --delay 150 --jitter 0 --word-pause 0 >/dev/null 2>&1; }
 cycle_to_source() { # source-id
   switch_to_source "$1" send_shortcut
   case $? in
@@ -145,7 +145,7 @@ post_keys() { # keys key-sender-option...
   [[ -n "$KEY_WINDOW" ]] && switch+=(--window "$KEY_WINDOW")
   # In the background, so that it is in the ledger: cleanup stops it before closing the window it
   # types into, also after Ctrl-C, when it may not have got the signal itself.
-  "$KEY_SENDER" --keys "$keys" "${switch[@]}" "$@" >/dev/null 2>"$WORK/keys.err" &
+  "$KEY_SENDER" --log "$WORK/posted.tsv" --keys "$keys" "${switch[@]}" "$@" >/dev/null 2>"$WORK/keys.err" &
   local sender=$!
   ledger_add process "$sender" "key-sender (pid $sender)"
   wait $sender
@@ -163,8 +163,9 @@ post_keys() { # keys key-sender-option...
     log_error "Dừng: cửa sổ thử (cửa sổ $KEY_WINDOW) không còn ở trước giữa lúc gõ; không gửi thêm phím nào."
     stop_run front "cửa sổ thử không còn ở trước giữa lúc gõ"
   elif (( st == 3 )); then
-    log_error "Dừng: app đang thử không còn ở trước giữa lúc gõ."
-    stop_run front "app đang thử không còn ở trước giữa lúc gõ"
+    local front="${${(M)err:#*"changed to "*}##*changed to }"
+    log_error "Dừng: app đang thử không còn ở trước giữa lúc gõ${front:+: $front đã lên trước}."
+    stop_run front "app đang thử không còn ở trước giữa lúc gõ${front:+ ($front đã lên trước)}"
   elif (( st == 5 )); then
     log_error "Dừng: lệnh chuyển nguồn của ⇄ lỗi: ${err:-không có thông báo}"
     stop_run source "lệnh chuyển nguồn của ⇄ lỗi: ${err%%$'\n'*}"

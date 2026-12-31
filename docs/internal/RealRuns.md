@@ -71,6 +71,7 @@ Bản thử (bundle đổi ID, app thử) phải tái hiện một hành vi đã
 
 ## Bằng chứng
 
+- Ô sai: đọc `<app>.digest.txt` trước (chữ lệch từ đâu, các phím quanh đó, bộ gõ đã xoá và chèn gì), rồi mới tới `<app>.perf.log`.
 - Kết luận về một lần chạy dựa trên đầu ra còn đọc được. Log rỗng hay đọc lại hỏng thì ghi "không đo được" kèm lý do.
 - Câu phủ định ("không có lỗi") cần đếm trên toàn bộ đầu ra (`grep -c` cả file), không trên đầu ra đã cắt.
 - Dòng `==> ok` không thay cho việc đọc khối `--- tóm tắt`.

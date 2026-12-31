@@ -136,11 +136,13 @@
 #                     activate, deactivate and commit-composition lines), for
 #                     `scripts/perf/perf-report.sh --input`. A Debug build with DiagnosticLog: only
 #                     the cell's records (CellLog.swift), empty unless the status says
-#                     "diagnostics: ok", and <app>.perf-window.log holds every perf and diag line
-#                     from the second the cell started. Other builds: from the second the
+#                     "diagnostics: ok"; else <app>.perf-window.log holds every perf and diag
+#                     line from the second the cell started. Other builds: from the second the
 #                     app's run started, lines of other apps too if any typed meanwhile;
 #                     <app>.sent (gap between two sent keys in ms, one per line; <app>.sent2 for
-#                     --keys2); with --shot <app>.png. More per app:
+#                     --keys2) and <app>.posted.tsv (every key sent and its time stamp); for a
+#                     wrong text <app>.digest.txt (CellDigest.swift: where, which words, the keys
+#                     around it); with --shot <app>.png. More per app:
 #                     ghostty, ghosttyvim <app>.raw (raw bytes Ghostty sent to the terminal);
 #                     xterm xterm.data (onData chunks); tiptap tiptap.events (beforeinput
 #                     events); vscodeterm, vscodeswitch, webstormterm <app>.raw and <app>.phases
@@ -293,7 +295,9 @@
 # (no answer given), a line "timing: ok" or the reason the per-key timings are missing (Release
 # build, the log stream stopped, diagnostics not usable, empty log, no line of the app, no t_ns), with a
 # Debug build a line "diagnostics:" with CellLog.swift's verdict (ok, dropped: the ring dropped
-# records, none: no complete record of the cell; neither says anything about the text typed), and
+# records, none: no complete record of the cell; neither says anything about the text typed),
+# "reason:" for none and stopped, "foreign_keys: N" when the input method handled keys the script did
+# not post (a wrong text is then none: someone typed during the cell), and
 # "underline: missing" when --underline was asked and nothing shows that mode (no underline-on from
 # a Debug build, the rule no longer on with a Release build): the cell is invalid for the mode (a
 # warning says so; the exit status is the text's). The
@@ -512,6 +516,7 @@ POINTER="$(dau_swift_tool pointer "$HERE/Pointer.swift")" || exit 2
 KEY_SENDER="$(dau_swift_tool key-sender "$ROOT/scripts/lib/KeySender.swift")" || exit 2
 UPTIME_NS="$(dau_swift_tool uptime-ns "$HERE/UptimeNs.swift")" || exit 2
 CELL_LOG="$(dau_swift_tool cell-log "$HERE/CellLog.swift")" || exit 2
+CELL_DIGEST="$(dau_swift_tool cell-digest "$HERE/CellDigest.swift")" || exit 2
 SYSTEM_CORRECTION="$(dau_swift_tool system-correction "$HERE/SystemCorrection.swift")" || exit 2
 
 IM_PLIST="$IM_BUNDLE/Contents/Info.plist"
@@ -687,6 +692,8 @@ for app in "${APPS[@]}"; do
   if stopped; then break; fi
   rm -f "$NO_RESULT_FILE"
   CELL_SYSTEM_CORRECTION=""
+  CELL_FOREIGN=-
+  : > "$WORK/posted.tsv"
   bundle="$(bundle_id "$app")"
   CELL_RULE=""
   if [[ $RULE_KNOWN == 1 && -n "$bundle" ]] && ! type_in_mode "$bundle" "$([[ $UNDERLINE == 1 ]] && print on || print off)"; then
@@ -714,7 +721,7 @@ for app in "${APPS[@]}"; do
   save_cell_evidence "$app" "$start" "$got"
   if stopped; then
     log_error "Dừng $app: không có kết quả (xem thông báo dừng ở trên)."
-    cell_status "$app" stopped
+    cell_status "$app" stopped "" "$(cat "$STOP_REASON_FILE" 2>/dev/null)"
     NO_RESULT=$(( NO_RESULT + 1 ))
     break
   fi
@@ -726,7 +733,7 @@ for app in "${APPS[@]}"; do
   fi
   if [[ -e "$NO_RESULT_FILE" ]]; then
     log_error "$app không có kết quả: $(<"$NO_RESULT_FILE")"
-    cell_status "$app" none
+    cell_status "$app" none "" "$(<"$NO_RESULT_FILE")"
     NO_RESULT=$(( NO_RESULT + 1 ))
     continue
   fi
@@ -757,6 +764,15 @@ for app in "${APPS[@]}"; do
   fi
   if (( NO_ANSWER )); then log_detail "$app: không có đáp án, chữ đọc lại: \"$got_trimmed\""
   elif [[ $ok == 1 ]]; then log_ok "$app đạt: \"$got_trimmed\""; else log_error "$app sai: \"$got_trimmed\""; cell_wrong=1; fi
+  # Someone typed during the cell: a wrong text then says nothing about Dấu. A right one stands.
+  if [[ $cell_wrong == 1 && "$CELL_FOREIGN" == <1-> ]]; then
+    foreign_reason="bộ gõ nhận $CELL_FOREIGN phím script không gửi (có người gõ trong lúc chạy)"
+    log_warn "$app không có kết quả, không tính là sai: $foreign_reason"
+    cell_status "$app" none "" "$foreign_reason"
+    NO_RESULT=$(( NO_RESULT + 1 ))
+    continue
+  fi
+  (( cell_wrong )) && cell_digest "$app" "$EXPECT_TRIMMED" "$got_trimmed"
   raw_file=""; raw_who=""
   case "$app" in
     ghostty*) raw_file="$GHOSTTY_RAW"; raw_who=Ghostty ;;
@@ -810,8 +826,9 @@ for app in "${APPS[@]}"; do
     :   # another input method: nothing of Dấu's to report
   elif [[ "$IM_CONFIG" == Release ]]; then
     log_detail "bộ gõ bản Release không ghi nhật ký từng phím (D8): không có số đo thời gian"
-  else
-    grep -E 'count_|gap_|lag_us|handle_replace_us|selectedRange_us|insertText_us|attributedSubstring_us|event_' "$EVID/$app.perf-report.txt" || true
+  elif (( ! cell_wrong )); then
+    # Counts of 0 are left out; a wrong cell has its digest instead. All of it: <app>.perf-report.txt.
+    grep -E 'count_|gap_|lag_us|handle_replace_us|selectedRange_us|insertText_us|attributedSubstring_us|event_' "$EVID/$app.perf-report.txt" | awk '!(NF == 2 && $2 == 0)' || true
   fi
   underline_line=""
   if (( UNDERLINE && ! DAU_RUN )); then

@@ -53,7 +53,7 @@ commit=$(git rev-parse --verify --quiet "$ref^{commit}") || arg_missing "--ref: 
 # What each part of --all reads. A part passes for the content of these paths, not for a commit.
 parts=(static tests scripts xcode mutants)
 # Sentences the tests of DauInputMethodCore type too.
-sentences=(scripts/selftest/typing/{correction,spotlight}-sentences.tsv)
+sentences=(scripts/selftest/typing/{correction-sentences,spotlight-sentences,regression-cases,regression-cases-vni,regression-cases-simple-telex}.tsv)
 typeset -A names=(
   static  "Dạng mã, comment và chữ giao diện"
   tests   "Test Swift của bốn gói"

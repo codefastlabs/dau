@@ -1,0 +1,7 @@
+# Focused real-app cases for the Simple Telex input method.
+# id	apps	keys	expect	what
+simple-basics	all	Tooi yeeu Haf Nooij	Tôi yêu Hà Nội	basic vowels, circumflex and tone keys shared with Telex
+simple-w	all	Tooi gox wen	Tôi gõ wen	a w that starts a word stays a letter: Simple Telex does not turn it into ư
+simple-aw	all	Banj thichs awn	Bạn thích ăn	w after a makes ă
+simple-backspace	all	serq⌫ver 	server 	backspace inside an English word, given back at the space
+simple-return	textedit,safari	Banj thichs awn↩Chucs muwngf	Bạn thích ăn\nChúc mừng	Return commits a line and the next word

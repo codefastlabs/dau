@@ -68,6 +68,7 @@ request_drain() { # start|end timeout
 save_cell_evidence() { # app start text
   local app="$1" start="$2" raw_file=""
   print -r -- "$3" > "$EVID/$app.txt"
+  [[ -s "$WORK/posted.tsv" ]] && cp "$WORK/posted.tsv" "$EVID/$app.posted.tsv"
   case "$app" in
     ghostty*) raw_file="$GHOSTTY_RAW" ;;
     vscodeterm|vscodeswitch|webstormterm) raw_file="$VSCODE_RAW" ;;
@@ -80,7 +81,6 @@ save_cell_evidence() { # app start text
   CELL_DIAG=""
   cell_window "$start" || PERF_LOG_OK=0
   if diag_cell && (( PERF_LOG_OK )); then
-    cp "$WORK/perf.window.log" "$EVID/$app.perf-window.log"
     if [[ "$(grep -c ' kind=' "$WORK/perf.window.log")" != 0 && "$(grep -c ' drain trigger=' "$WORK/perf.window.log")" == 0 ]]; then
       DIAG_CUT=0
       CELL_DIAG="none bản Debug này không có DiagnosticLog (không có dòng drain): nhật ký cắt theo giờ"
@@ -91,19 +91,34 @@ save_cell_evidence() { # app start text
         || print -r -- "none cell-log thoát $?, không cắt được nhật ký của ô" > "$WORK/cell-diag"
       CELL_DIAG="$(<"$WORK/cell-diag")"
       # Only a complete cell gives per-key numbers: a partial one would skew them.
-      [[ "$CELL_DIAG" == ok* ]] || : > "$WORK/perf.log"
+      if [[ "$CELL_DIAG" != ok* ]]; then
+        : > "$WORK/perf.log"
+        cp "$WORK/perf.window.log" "$EVID/$app.perf-window.log"
+      fi
     fi
   else
     cp "$WORK/perf.window.log" "$WORK/perf.log" 2>/dev/null || : > "$WORK/perf.log"
   fi
   cp "$WORK/perf.log" "$EVID/$app.perf.log"
   CELL_TIMING="$(timing_state "$app")"
+  # Keys the input method handled and the script did not post; "-" when the log cannot tell.
+  CELL_FOREIGN=-
+  (( DAU_RUN )) && [[ "$CELL_DIAG" == ok* ]] \
+    && CELL_FOREIGN="$("$CELL_DIGEST" foreign --posted "$WORK/posted.tsv" --log "$WORK/perf.log")"
   if (( DAU_RUN )) && [[ "$IM_CONFIG" != Release ]]; then
     "$ROOT/scripts/perf/perf-report.sh" --input "$WORK/perf.log" --app "$(perf_filter "$app")" > "$EVID/$app.perf-report.txt" 2>&1
   fi
 }
-cell_status() { # app word [underline line]
+# What went wrong in a wrong cell, from CellDigest.swift: in <app>.digest.txt and in the output.
+cell_digest() { # app expected got
+  "$CELL_DIGEST" digest --posted "$WORK/posted.tsv" --log "$WORK/perf.log" --expect "$2" --got "$3" > "$EVID/$1.digest.txt" || return 0
+  sed 's/^/      /' "$EVID/$1.digest.txt"
+}
+# <app>.status: the word, then `name: value` lines; `reason:` says why a cell has no result.
+cell_status() { # app word [underline line] [reason]
   { print -r -- "$2"; [[ -z "${3:-}" ]] || print -r -- "$3"; print -r -- "timing: ${CELL_TIMING:-ok}"
+    [[ -z "${4:-}" ]] || print -r -- "reason: ${4//$'\n'/ }"
+    [[ "${CELL_FOREIGN:--}" == (-|0) ]] || print -r -- "foreign_keys: $CELL_FOREIGN"
     [[ -z "$CELL_DIAG" ]] || print -r -- "diagnostics: $CELL_DIAG"
     [[ -z "${CELL_SYSTEM_CORRECTION:-}" ]] || print -r -- "system_correction: $CELL_SYSTEM_CORRECTION"; } > "$EVID/$1.status"
 }

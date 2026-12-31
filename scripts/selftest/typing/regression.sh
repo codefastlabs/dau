@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Types the Vietnamese scenarios of regression-cases.tsv into real apps with the installed Dấu build
+# Types the Vietnamese scenarios from the selected method corpus into real apps with installed Dấu
 # and checks the text each app holds at the end (one run.sh call per app, case and run).
 # Side effects: builds, takes the screen, changes input source, changes user settings, kills processes, writes repo files
 # (writes repo files only with --record; the rest is what run.sh does: a call to it per cell; webstorm and webstormterm: a WebStorm that was not
@@ -9,7 +9,7 @@
 # document is left; safari, zed, vscodefile: the same, app-once.sh. An app that was running is never quit)
 #
 # Usage:
-#   scripts/selftest/typing/regression.sh (--apps A,B | --cases ID,ID | --all) [options]
+#   scripts/selftest/typing/regression.sh (--apps A,B | --cases ID,ID | --all) [--method MODE] [options]
 #   Without --apps, --cases or --all the script prints the plan (the cases and the apps --all would
 #   type into) and exits 2, opening nothing.
 #   --all             every case in the default apps (textedit safari chrome tiptap vscodefile
@@ -17,7 +17,10 @@
 #   --apps A,B        apps to type into, comma-separated, any app of run.sh (with --cases alone:
 #                     those of --all). A case whose apps column leaves an app out, or whose keys
 #                     use ↩ where run.sh refuses it, is skipped for it and shown as such.
-#   --cases ID,ID     only these cases of regression-cases.tsv (default: all of them)
+#   --cases ID,ID     only these cases of the selected method corpus (default: all of them)
+#   --method MODE     telex, simpleTelex or vni: type the cases of that typing method, setting it in
+#                     Dấu for the suite (needs the Debug app) and giving the old one back; default the
+#                     method Dấu has. Not with --source
 #   --runs N          runs of every case in every app (default 1)
 #   --delay MS --jitter MS --word-pause MS
 #                     pauses of the key sender (default 80, 30, 250: close to everyday typing)
@@ -28,7 +31,8 @@
 #   --out DIR         evidence folder (default build/regression/<YYYYmmdd-HHMMSS>): environment.txt,
 #                     cells.tsv (start time and exit status of every cell; a cell --changed skips
 #                     is there with result "same") and, per cell, <app>/<case>-<run>/ with run.sh's
-#                     evidence (--out) and run.log
+#                     evidence (--out) and run.log. A passed cell keeps no log of its own: it is in
+#                     input-method.log
 #   --changed         type only the cells whose key changed: a cell is skipped (shown as =) when
 #                     the newest ledger row with its key, among builds with the same product as
 #                     the installed one, passed (regression-ledger.sh). A build from a tree with
@@ -45,12 +49,9 @@
 # the input method's log of the whole suite is one `log stream` that every run.sh call reads
 # (--log-stream), kept as input-method.log in the evidence folder.
 #
-# regression-cases.tsv: one case per line, columns separated by one TAB: id, apps (all or a comma
-# list of run.sh app names), keys (run.sh --keys), expect (run.sh --expect, \n for a new line),
+# regression-cases.tsv (Telex), regression-cases-simple-telex.tsv and regression-cases-vni.tsv: one case
+# per line, columns separated by one TAB: id, apps (all or a comma list of run.sh app names), keys (run.sh --keys), expect (run.sh --expect, \n for a new line),
 # what. Lines that start with # are comments.
-#
-# Every case is Telex: when Dấu is set to another typing method (and no --source) the suite stops
-# before anything opens, exit 3.
 #
 # Needs what run.sh needs (Accessibility, Dấu installed and enabled, Automation for Notes and
 # TextEdit, the apps). All cases of one app (every run) are typed before the next app, so an app
@@ -63,8 +64,8 @@
 # and 2 not run or interrupted: the whole suite stops.
 #
 # Exit status: 0 every cell passed; 1 a cell was wrong, or --record could not write the results; 5 none wrong but some without a result;
-# 6 a cell left something it made (each named, left: in the summary); 3 Dấu is not set to Telex,
-# nothing typed; 2 not run (a bad call, no target, or run.sh could not run). The summary block (--- tóm tắt) has evidence, pass, pass_system_correction (passes where macOS changed words by itself, run.sh), wrong, no_result,
+# 6 a cell left something it made (each named, left: in the summary); 3 Dấu did not take --method,
+# nothing typed; 7 every cell passed but the old typing method is not back; 2 not run (a bad call, no target, or run.sh could not run). The summary block (--- tóm tắt) has evidence, pass, pass_system_correction (passes where macOS changed words by itself, run.sh), wrong, no_result,
 # level, the installed build and, per wrong cell, the run.sh line that runs it alone.
 set -uo pipefail
 
@@ -78,15 +79,17 @@ source "$HERE/typing-common.sh"
 source "$HERE/regression-ledger.sh"
 source "$HERE/app-once.sh"
 source "$ROOT/scripts/lib/bundle-info.sh"
+source "$ROOT/scripts/lib/wait.sh"
 RUN="$HERE/run.sh"
-CASES_FILE="$HERE/regression-cases.tsv"
+APP_BIN=/Applications/Dau.app/Contents/MacOS/Dau
+CASES_FILE=""
 DEFAULT_APPS=(textedit safari chrome tiptap vscodefile webstorm zed notes obsidian)
 # The apps run.sh accepts Return (↩) in, and its apps that take --busy.
 RETURN_APPS=(ghostty xterm vscodeterm vscodeswitch webstormterm safari chrome edge firefox brave vivaldi zen vscode vscodefile grokbuild notes textedit mail sublime zed xcode obsidian tiptap webstorm)
 BUSY_APPS=(safari chrome edge firefox brave vivaldi zen)
 SETTINGS_PLIST=$TYPING_SETTINGS_PLIST
 
-APPS=(); CASES=(); RUNS=1; DELAY=80; JITTER=30; WORD_PAUSE=250; BUSY=""; SOURCE_ID=""; OUT=""; DRY_RUN=0; ALL=0; CHANGED_ONLY=0; RECORD=0; RECORD_TAG=""
+APPS=(); CASES=(); RUNS=1; DELAY=80; JITTER=30; WORD_PAUSE=250; BUSY=""; SOURCE_ID=""; METHOD=""; METHOD_GIVEN=0; OUT=""; DRY_RUN=0; ALL=0; CHANGED_ONLY=0; RECORD=0; RECORD_TAG=""
 while (( $# )); do
   case $1 in
     --apps)       arg_list APPS "$@"; shift 2 ;;
@@ -98,6 +101,7 @@ while (( $# )); do
     --word-pause) arg_int "$@"; WORD_PAUSE=$2; shift 2 ;;
     --busy)       arg_value "$@"; BUSY=$2; shift 2 ;;
     --source)     arg_value "$@"; SOURCE_ID=$2; shift 2 ;;
+    --method)     arg_value "$@"; METHOD=$2; METHOD_GIVEN=1; shift 2 ;;
     --out)        arg_value "$@"; OUT=$2; shift 2 ;;
     --dry-run)    DRY_RUN=1; shift ;;
     --changed)    CHANGED_ONLY=1; shift ;;
@@ -111,6 +115,7 @@ done
 (( ALL && ( ${#APPS} || ${#CASES} ) )) && arg_conflict --all "--apps hay --cases"
 (( CHANGED_ONLY )) && [[ -n "$SOURCE_ID" ]] && arg_conflict --changed --source
 (( RECORD )) && [[ -n "$SOURCE_ID" ]] && arg_conflict --record --source
+(( METHOD_GIVEN )) && [[ -n "$SOURCE_ID" ]] && arg_conflict --method --source
 (( RECORD )) && [[ -n "$BUSY" ]] && arg_conflict --record --busy
 (( RECORD && ! ALL )) && arg_missing "--record cần --all: trang chỉ hiện kết quả của lượt đầy đủ"
 (( RECORD )) && [[ "$DELAY $JITTER $WORD_PAUSE" != "80 30 250" ]] && arg_missing "--record cần nhịp gõ mặc định"
@@ -121,8 +126,22 @@ TARGETED=$(( ALL || ${#APPS} || ${#CASES} ))
 (( RUNS >= 1 )) || arg_missing "--runs phải là số nguyên dương"
 (( DELAY >= 1 )) || arg_missing "--delay ít nhất là 1 ms: phím gửi không cách nhau bị mất trước khi tới app (docs/internal/Compatibility.md 4.2)"
 [[ -z "$BUSY" || "$BUSY" =~ ^[0-9]+:[0-9]+$ ]] || arg_missing "--busy phải có dạng MS:PERIOD, ví dụ 300:1000"
-[[ -f "$CASES_FILE" ]] || log_die 2 "Không thấy $CASES_FILE"
 [[ -x "$RUN" ]] || log_die 2 "Không thấy $RUN"
+
+CURRENT_METHOD="$(typing_method)"
+TYPING_METHOD=""
+[[ -z "$SOURCE_ID" ]] && TYPING_METHOD="$CURRENT_METHOD"
+if [[ -z "$METHOD" ]]; then
+  [[ -z "$SOURCE_ID" ]] && METHOD="$CURRENT_METHOD" || METHOD=telex
+fi
+[[ "$METHOD" == (telex|simpleTelex|vni) ]] || arg_missing "--method phải là telex, simpleTelex hoặc vni"
+(( RECORD )) && [[ "$METHOD" != telex ]] && arg_missing "--record hiện chỉ nhận corpus Telex"
+case "$METHOD" in
+  telex) CASES_FILE="$HERE/regression-cases.tsv" ;;
+  simpleTelex) CASES_FILE="$HERE/regression-cases-simple-telex.tsv" ;;
+  vni) CASES_FILE="$HERE/regression-cases-vni.tsv" ;;
+esac
+[[ -f "$CASES_FILE" ]] || log_die 2 "Chưa có corpus hồi quy cho $METHOD: $CASES_FILE"
 
 # The apps run.sh accepts, from the list both scripts share, so a typo stops here and not mid-suite.
 for app in $APPS; do
@@ -156,20 +175,8 @@ if (( ! DRY_RUN && ! TARGETED )); then
   arg_missing "Chưa chọn đích: dùng --apps, --cases hoặc --all (trên đây là việc --all sẽ làm); không mở app, không gõ"
 fi
 
-# Every case is typed in Telex: under another typing method every cell would read as wrong text, so
-# the suite stops before anything opens. Another input source (--source) is not Dấu's method.
-TYPING_METHOD=""
-if [[ -z "$SOURCE_ID" ]]; then
-  TYPING_METHOD="$(typing_method)"
-  if [[ "$TYPING_METHOD" != telex ]]; then
-    log_error "Dừng: mọi ca gõ theo Telex, mà Dấu đang đặt cách gõ $TYPING_METHOD; chưa mở app nào, không gõ."
-    log_hint "Đổi về Telex trong cài đặt của Dấu rồi chạy lại."
-    log_facts "typing_method: $TYPING_METHOD" "exit: 3"
-    exit 3
-  fi
-fi
 if (( DRY_RUN )); then
-  log_detail "cách gõ của Dấu: ${TYPING_METHOD:-không áp dụng (--source)}"
+  log_detail "cách gõ của Dấu: ${TYPING_METHOD:-không áp dụng (--source)}; corpus: $METHOD"
   log_done "chỉ liệt kê (--dry-run), không mở app, không gõ"
   exit 0
 fi
@@ -177,6 +184,32 @@ fi
 [[ -n "$OUT" ]] || OUT="$ROOT/build/regression/$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$OUT" || log_die 2 "Không tạo được thư mục $OUT"
 OUT="${OUT:A}"
+
+# --- typing method -------------------------------------------------------------------
+method_is() { [[ "$(typing_method)" == "$1" ]]; }
+set_method() { "$APP_BIN" --set-typing-method "$1" >/dev/null 2>&1; wait_until -i 0.1 10 method_is "$1"; }
+restore_method() {
+  # Only a method this suite set: one changed by hand meanwhile stays.
+  [[ "$CURRENT_METHOD" == "$METHOD" ]] && return 0
+  method_is "$CURRENT_METHOD" || set_method "$CURRENT_METHOD" && return 0
+  log_error "Không trả lại được cách gõ $CURRENT_METHOD; đặt lại trong Cài đặt của Dấu"
+  return 1
+}
+finish() {
+  local st=$?
+  app_once_finish_all; te_finish; ws_finish; stop_log_stream
+  [[ -n "$SOURCE_ID" ]] || restore_method || (( st )) || st=7
+  exit $st
+}
+trap 'exit 130' INT
+trap 'exit 143' TERM
+if [[ -z "$SOURCE_ID" && "$CURRENT_METHOD" != "$METHOD" ]]; then
+  [[ "$(bundle_config /Applications/Dau.app)" == Debug ]] || log_die 3 "Đổi cách gõ cần Dau.app bản Debug (scripts/dev/install-app.sh --debug)"
+  log_step "đổi tạm cách gõ từ $CURRENT_METHOD sang $METHOD"
+  trap 'restore_method' EXIT   # the suite's own cleanup takes over below
+  set_method "$METHOD" || log_die 3 "Dấu không nhận cách gõ $METHOD; không gõ"
+  TYPING_METHOD=$METHOD
+fi
 
 # --- environment --------------------------------------------------------------------
 settings_text() { # the typing settings JSON of Dấu, decoded
@@ -228,7 +261,7 @@ write_environment() {
     print -r -- "settings file mtime: $(settings_mtime)"
     print -r -- "typing_method: ${TYPING_METHOD:-không áp dụng (--source)}"
     print -r -- "settings: $(settings_text)"
-    print -r -- "options: apps=${APPS[*]} runs=$RUNS delay=$DELAY jitter=$JITTER word-pause=$WORD_PAUSE busy=${BUSY:-không} source=${SOURCE_ID:-Dấu}"
+    print -r -- "options: method=$METHOD apps=${APPS[*]} runs=$RUNS delay=$DELAY jitter=$JITTER word-pause=$WORD_PAUSE busy=${BUSY:-không} source=${SOURCE_ID:-Dấu}"
     for app in $APPS; do
       APP_VERSION[$app]="$(app_version "$app")"
       print -r -- "app $app: ${APP_VERSION[$app]}"
@@ -313,13 +346,11 @@ stop_log_stream() {
   [[ -n "$LOG_STREAM_FILE" ]] && rm -f "$LOG_STREAM_FILE.pid"
   LOG_STREAM_PID=""
 }
-trap 'app_once_finish_all; te_finish; ws_finish; stop_log_stream' EXIT
-trap 'exit 130' INT
-trap 'exit 143' TERM
+trap finish EXIT
 
 # --- the cells ----------------------------------------------------------------------
 typeset -A CELL_N CELL_PASS CELL_WRONG CELL_NONE CELL_SKIP
-PASS=0; WRONG=0; NO_RESULT=0; SKIPPED=0; SYSTEM_CORRECTED=0
+PASS=0; WRONG=0; WRONG_CELLS=0; NO_RESULT=0; SKIPPED=0; SYSTEM_CORRECTED=0
 WRONG_LINES=(); STOPPED_NOT_RUN=0; NOT_RUN_WHY=""; STOPPED_LEFT=0; LEFT_LINES=()
 CELLS_TSV="$OUT/cells.tsv"
 print -r -- "app	case	run	start	exit	result" > "$CELLS_TSV"
@@ -360,6 +391,9 @@ run_cell() { # index app run → sets CELL_RESULT: pass|wrong|none|stopped|notru
   esac
   CELL_TEXT=""
   [[ -r "$dir/$app.txt" ]] && CELL_TEXT="$(<"$dir/$app.txt")"
+  # The suite's log holds the same lines.
+  [[ $CELL_RESULT == pass && -s "$LOG_STREAM_FILE" ]] && rm -f "$dir/$app.perf.log"
+  CELL_REASON="$(sed -n 's/^reason: //p' "$dir/$app.status" 2>/dev/null)"
   CELL_SYSTEM_CORRECTION="$(sed -n 's/^system_correction: //p' "$dir/$app.status" 2>/dev/null)"
 }
 
@@ -370,7 +404,7 @@ log_detail "nhịp gõ: nghỉ $DELAY ms ±$JITTER, sau mỗi dấu cách thêm 
 log_detail "bằng chứng: $OUT"
 
 IM_BUNDLE="$HOME/Library/Input Methods/DauInputMethod.app"
-IM_ID="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$IM_BUNDLE/Contents/Info.plist" 2>/dev/null)"
+IM_ID="$(plutil -extract CFBundleIdentifier raw -o - "$IM_BUNDLE/Contents/Info.plist" 2>/dev/null)" || IM_ID=""
 if [[ -n "$IM_ID" ]]; then
   LOG_STREAM_FILE="$OUT/input-method.log"
   if typing_log_stream_start "$LOG_STREAM_FILE" "$IM_ID"; then
@@ -481,16 +515,19 @@ for app in $APPS; do
           if [[ -n "$CELL_SYSTEM_CORRECTION" ]]; then
             (( SYSTEM_CORRECTED++ ))
             print -r -- "✓ $app  $id  #$n  $CELL_START  macOS tự sửa: $CELL_SYSTEM_CORRECTION"
-          else
+          elif (( ! ${DAU_LOG_AGENT:-0} )); then   # an agent reads it off the matrix
             print -r -- "✓ $app  $id  #$n  $CELL_START"
           fi ;;
         wrong)
           CELL_WRONG[$key]=$(( ${CELL_WRONG[$key]:-0} + 1 )); (( WRONG++ ))
+          (( CELL_WRONG[$key] == 1 && ++WRONG_CELLS ))
           print -r -- "✗ $app  $id  #$n  $CELL_START  đọc lại: \"$(shown "$CELL_TEXT")\"  mong đợi: \"$(shown "${CASE_EXPECT[i]}")\""
-          WRONG_LINES+=("$app $id #$n: $(rerun_command $i $app)") ;;
+          # Three digests say whether the cells fail alike; the others are in the evidence folder.
+          (( CELL_WRONG[$key] == 1 && WRONG_CELLS <= 3 )) && [[ -s "$OUT/$app/$id-$n/$app.digest.txt" ]] && sed 's/^/    /' "$OUT/$app/$id-$n/$app.digest.txt"
+          (( CELL_WRONG[$key] == 1 )) && WRONG_LINES+=("$app $id #$n: $(rerun_command $i $app)") ;;
         none|stopped)
           CELL_NONE[$key]=$(( ${CELL_NONE[$key]:-0} + 1 )); (( NO_RESULT++ ))
-          print -r -- "– $app  $id  #$n  $CELL_START  không có kết quả (run.sh thoát $CELL_EXIT; xem $OUT/$app/$id-$n/run.log)" ;;
+          print -r -- "– $app  $id  #$n  $CELL_START  không có kết quả: ${CELL_REASON:-không rõ lý do} (run.sh thoát $CELL_EXIT; xem $OUT/$app/$id-$n/run.log)" ;;
         left)
           CELL_NONE[$key]=$(( ${CELL_NONE[$key]:-0} + 1 )); (( NO_RESULT++ ))
           STOPPED_LEFT=1
