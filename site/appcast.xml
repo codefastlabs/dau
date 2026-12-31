@@ -7,6 +7,70 @@
         <language>vi</language>
         <item>
             <title>0.1.0</title>
+            <pubDate>Thu, 31 Dec 2026 00:55:26 +0000</pubDate>
+            <sparkle:channel>beta</sparkle:channel>
+            <sparkle:version>14540</sparkle:version>
+            <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<h3>Có gì mới</h3>
+<ul>
+<li>Dấu có thêm tuỳ chọn "Tự viết hoa đầu câu" ở Cài đặt › Thông minh, viết hoa được cả những từ mà macOS hay bỏ sót như "mẹ", "bạn". Tuỳ chọn này tắt sẵn, bạn bật khi cần.</li>
+<li>Gõ hai dấu cách sau một từ nay ra dấu chấm khi macOS đang bật "Thêm dấu chấm với hai dấu cách". Ứng dụng soạn mã và ứng dụng bật gạch chân thì giữ nguyên hai dấu cách.</li>
+<li>Trong Spotlight, gõ nhầm rồi xoá bằng ⌫ nay sửa đúng chỗ, không còn ra thừa chữ như "noọi".</li>
+<li>Trong TextEdit, Tin nhắn và Safari, từ gõ ngay sau một từ mà macOS vừa tự sửa nay ra đúng ("Trangg ddepj" ra "Trang đẹp" thay cho "Trang dđẹp").</li>
+<li>Trong Chrome, bấm chuột vào sau một từ rồi gõ phím dấu nay thêm dấu cho đúng từ đó, dấu không còn rơi vào từ vừa gõ.</li>
+<li>Trong Chrome và Firefox, từ tiếng Anh gõ lúc trang đang bận nay giữ đúng chữ.</li>
+</ul>
+<h3>Giới hạn đã biết</h3>
+<ul>
+<li>Trong Terminal không gạch chân, phím gõ ngay sau ⌫ còn tính trên chữ đã xoá ("tooi", ⌫, "s" ra "tôs" thay cho "tố"), Return bấm ngay sau một từ tiếng Anh có thể chạy sai lệnh ("cd windows" chạy "cd ưindows") và phím dồn dưới 30 ms có thể ra sai. Bật gạch chân, cách Dấu đề xuất cho Terminal trong Cài đặt › Ứng dụng, thì cả ba đều đúng.</li>
+<li>Trong Terminal có gạch chân, phím ↑ và ↓ bấm ngay sau một từ còn sai ở một số chương trình, như dấu nhắc của Python. Bạn gõ dấu cách trước khi bấm phím đó.</li>
+<li>Trong ô Tìm của Terminal và Ghostty có gạch chân, Return, Tab hay phím mũi tên bấm ngay sau một từ để lại ký tự lạ trong ô. Tắt gạch chân thì ô đó gõ đúng.</li>
+<li>Trong terminal tích hợp của VS Code, Grok Build và WebStorm, chữ thay tại chỗ ra sai vì terminal đó bỏ qua chữ Dấu thay, còn trình soạn thảo của ba ứng dụng này thì gõ đúng.</li>
+<li>Ghostty và Warp không nhận chữ thay tại chỗ, nên bạn bật gạch chân ở Cài đặt › Ứng dụng. Return bấm ngay sau một từ đang gạch chân bị mất do lỗi của chính hai ứng dụng này, Telex của Apple cũng gặp. Bạn gõ dấu cách trước Return để từ hết gạch chân.</li>
+<li>Trong Figma, chữ trên vùng thiết kế chỉ gõ đúng khi bật gạch chân, còn ô tên tệp thì gõ đúng sẵn.</li>
+<li>Trong CapCut và LibreOffice, chữ thay tại chỗ bị lặp ("Aos" ra "AoÁo"), nên bạn bật gạch chân ở Cài đặt › Ứng dụng.</li>
+<li>Trong Grok Build, gõ nhanh ngay sau ⌘L vào ô chat đã có sẵn chữ hay phần đính kèm có thể ghi đè lên phần có sẵn đó.</li>
+<li>Trong Google Docs (Chrome và Safari), chữ gõ liền có thể ra sai dấu ("minhf" thay cho "mình") và Dấu không thêm dấu được cho từ đã gõ, vì Google Docs chỉ cho bộ gõ thấy một ký tự trước con trỏ. Bật gạch chân cho trình duyệt ở Cài đặt › Ứng dụng thì chữ gõ liền đúng, nhưng quy tắc này áp cho mọi trang trong trình duyệt đó.</li>
+<li>Trong Chrome, khi trang đang treo, ⌘A rồi gõ đè ngay có thể ra sai vài chữ đầu.</li>
+<li>Trong Chrome và Firefox, khi trang đứng yên từ khoảng một giây đúng lúc gõ, từ đầu tiên sau khi bạn chuyển về trình duyệt có thể ra sai. Trong Firefox, dấu thêm sau ⌫ lúc đó cũng có thể vào sai chỗ.</li>
+</ul>
+<h3>Cảm ơn</h3>
+<ul>
+<li>Cảm ơn @trieuvi2032 đã góp ý tự viết hoa đầu câu và mọi người đã gõ thử các bản trước.</li>
+</ul>
+<h3>What's new</h3>
+<ul>
+<li>A new option, Capitalize the start of sentences, in Settings › Smart Typing also capitalizes the words macOS often misses, such as "mẹ" and "bạn". It is off until you turn it on.</li>
+<li>Two spaces after a word now give a period when "Add period with double-space" is on in macOS. Code editors and apps with underline on keep the two spaces.</li>
+<li>In Spotlight, deleting a wrong key with Delete (⌫) now fixes the right letter and no longer leaves extra ones, as in "noọi".</li>
+<li>In TextEdit, Messages and Safari, a word typed right after one that macOS has just corrected now comes out right ("Trangg ddepj" gives "Trang đẹp" instead of "Trang dđẹp").</li>
+<li>In Chrome, clicking right after a word and typing a mark key now marks that word, and the mark no longer lands on the word typed last.</li>
+<li>In Chrome and Firefox, English words typed while the page is busy now keep their letters.</li>
+</ul>
+<h3>Known limits</h3>
+<ul>
+<li>In Terminal without underline, a key typed right after Delete still applies to the deleted letter ("tooi", Delete, "s" gives "tôs" instead of "tố"), Return right after an English word can run the wrong command ("cd windows" runs "cd ưindows"), and keys less than 30 ms apart can come out wrong. With underline on, which Dấu suggests for Terminal in Settings › Apps, all three type right.</li>
+<li>In Terminal with underline on, the up and down arrows pressed right after a word still go wrong in some programs, such as the Python prompt. Type a space before pressing them.</li>
+<li>In the Find box of Terminal and Ghostty with underline on, Return, Tab or an arrow key pressed right after a word leaves stray characters in the box. With underline off, that box types right.</li>
+<li>In the built-in terminal of VS Code, Grok Build and WebStorm, text replaced in place comes out wrong because that terminal ignores what Dấu replaces, while the editors of these three apps type right.</li>
+<li>Ghostty and Warp do not take text replaced in place, so turn on underline for them in Settings › Apps. Return pressed right after an underlined word is lost because of a bug in both apps that Apple's Telex also hits. Type a space before Return so the word is no longer underlined.</li>
+<li>In Figma, text on the canvas types right only with underline on, while the file name box types right as it is.</li>
+<li>In CapCut and LibreOffice, text replaced in place is doubled ("Aos" gives "AoÁo"), so turn on underline for them in Settings › Apps.</li>
+<li>In Grok Build, typing fast right after Command-L into a chat box that already holds text or an attachment can overwrite what is there.</li>
+<li>In Google Docs (Chrome and Safari), words typed in one go can get wrong marks ("minhf" instead of "mình") and Dấu cannot add marks to a word already typed, because Google Docs shows the input method only one character before the cursor. Turning on underline for the browser in Settings › Apps types those words right, but the rule applies to every page in that browser.</li>
+<li>In Chrome, while a page hangs, Command-A followed at once by typing over can get the first few letters wrong.</li>
+<li>In Chrome and Firefox, when the page stands still for about a second or more just as you type, the first word after you switch back to the browser can come out wrong. In Firefox, a mark added after Delete at such a moment can also land in the wrong place.</li>
+</ul>
+<h3>Thanks</h3>
+<ul>
+<li>Thank you to @trieuvi2032 for suggesting capitals at the start of sentences, and to everyone who tried the earlier builds.</li>
+</ul>
+]]></description>
+            <enclosure url="https://github.com/codefastlabs/dau/releases/download/v0.1.0-beta.8/dau-0.1.0-beta.8.dmg" length="6460269" type="application/octet-stream" sparkle:edSignature="LZmaag5CtlaM6NGQIDAQMd6/T4m1qqvZBaW3lkYJcTmzgWkLp5kmcJsxqWFBXugDS+lNKPpp+d+tXKNSeR4HAw=="/>
+        </item>
+        <item>
+            <title>0.1.0</title>
             <pubDate>Sat, 26 Dec 2026 17:05:40 +0000</pubDate>
             <sparkle:channel>beta</sparkle:channel>
             <sparkle:version>13970</sparkle:version>
@@ -128,48 +192,6 @@
 </ul>
 ]]></description>
             <enclosure url="https://github.com/codefastlabs/dau/releases/download/v0.1.0-beta.6/dau-0.1.0-beta.6.dmg" length="6282978" type="application/octet-stream" sparkle:edSignature="R0iPd64tlEpSVSyFJNVVB4Ua3On2MujFrA9jlr/JrtAlo3o97IHwkmEzE/kxcZtwFWL1qGjBdyjrJJ5qHfH3BQ=="/>
-        </item>
-        <item>
-            <title>0.1.0</title>
-            <pubDate>Sat, 12 Dec 2026 01:06:08 +0000</pubDate>
-            <sparkle:channel>beta</sparkle:channel>
-            <sparkle:version>10150</sparkle:version>
-            <sparkle:shortVersionString>0.1.0</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <description><![CDATA[<h3>Có gì mới</h3>
-<ul>
-<li>Dấu không còn thoát đột ngột khi đóng cửa sổ Cài đặt lúc con trỏ đang ở ô tìm của trang Ứng dụng.</li>
-<li>Nút "Báo lỗi…" ở trang Cập nhật &amp; hỗ trợ nay mở cửa sổ "Báo ứng dụng gõ lỗi" riêng. Cửa sổ giữ bản nháp khi bạn mở GitHub hay đóng cửa sổ Cài đặt, và báo lỗi quá dài cho GitHub thì Dấu sao chép vào clipboard để bạn dán.</li>
-<li>Báo lỗi có thể kèm nhật ký lỗi của Dấu và các lần bộ gõ thoát đột ngột trong 7 ngày qua. Mỗi phần có ô chọn riêng, và báo lỗi chỉ có những gì hiện trong cửa sổ.</li>
-<li>Thẻ quy tắc riêng ở trang Ứng dụng nay có nút + và − ở đáy như Cài đặt hệ thống, và bấm vào một quy tắc thì chọn quy tắc đó.</li>
-</ul>
-<h3>Giới hạn đã biết</h3>
-<ul>
-<li>Trong Terminal, phím cách nhau dưới 30 ms có thể ra sai khi Dấu thay chữ tại chỗ (Telex của Apple cũng vậy), còn gạch chân khi gõ, cách Dấu đề xuất cho Terminal trong Cài đặt › Ứng dụng, thì gõ đúng.</li>
-<li>Terminal không chuyển ⌫, ⌃W và ⌃U cho bộ gõ, nên sau các phím này phím gõ tiếp có thể tính trên chữ đã xoá ("tooi", ⌫, "s" ra "tôs" thay cho "tố") và Dấu không thêm dấu được cho từ đã gõ.</li>
-<li>Trong terminal tích hợp của VS Code và WebStorm, chữ thay tại chỗ ra sai vì terminal đó bỏ qua chữ Dấu thay; trình soạn thảo của hai ứng dụng này thì gõ đúng.</li>
-<li>Trong Google Docs (Chrome và Safari), chữ gõ liền có thể ra sai dấu ("minhf" thay cho "mình") và Dấu không thêm dấu được cho từ đã gõ, vì Google Docs chỉ cho bộ gõ thấy một ký tự trước con trỏ. Trong Chrome, bật Gạch chân khi gõ ở Cài đặt › Ứng dụng thì chữ gõ liền đúng, nhưng quy tắc này áp cho mọi trang trong Chrome.</li>
-<li>Ghostty không nhận chữ thay tại chỗ, nên Dấu đề xuất bật Gạch chân khi gõ trong Ghostty ở Cài đặt › Ứng dụng.</li>
-<li>Trong Ghostty, phím Return gõ ngay sau một từ đang gạch chân bị mất do lỗi của chính Ghostty, Telex của Apple cũng gặp lỗi này.</li>
-</ul>
-<h3>What's new</h3>
-<ul>
-<li>Dấu no longer quits unexpectedly when you close the Settings window while the cursor is in the search field of the Apps page.</li>
-<li>The "Report a Problem…" button on the Updates &amp; Support page now opens its own "Report a Typing Problem" window. The window keeps your draft when you open GitHub or close Settings, and when a report is too long for GitHub, Dấu copies it to the clipboard for you to paste.</li>
-<li>A report can include Dấu's error log and the times the input method quit unexpectedly in the last 7 days. Each part has its own checkbox, and the report holds only what the window shows.</li>
-<li>The custom rules card on the Apps page now ends in + and − buttons like System Settings, and clicking a rule selects it.</li>
-</ul>
-<h3>Known limits</h3>
-<ul>
-<li>In Terminal, keys less than 30 ms apart can come out wrong when Dấu replaces text in place (Apple's Telex too), while underlining while typing, which Dấu suggests for Terminal in Settings › Apps, types them right.</li>
-<li>Terminal does not pass Delete (⌫), Control-W or Control-U to the input method, so after these keys the next key can apply to the deleted letters ("tooi", Delete, "s" gives "tôs" instead of "tố") and Dấu cannot add marks to a word already typed.</li>
-<li>In the built-in terminal of VS Code and WebStorm, text replaced in place comes out wrong because that terminal ignores what Dấu replaces; the editors of both apps type right.</li>
-<li>In Google Docs (Chrome and Safari), words typed in one go can get wrong marks ("minhf" instead of "mình") and Dấu cannot add marks to a word already typed, because Google Docs shows the input method only one character before the cursor. In Chrome, turning on Underline while typing in Settings › Apps types those words right, but the rule applies to every page in Chrome.</li>
-<li>Ghostty does not take text replaced in place, so Dấu suggests turning on Underline while typing in Ghostty in Settings › Apps.</li>
-<li>In Ghostty, Return typed right after an underlined word is lost because of a bug in Ghostty that Apple's Telex also hits.</li>
-</ul>
-]]></description>
-            <enclosure url="https://github.com/codefastlabs/dau/releases/download/v0.1.0-beta.5/dau-0.1.0-beta.5.dmg" length="6157563" type="application/octet-stream" sparkle:edSignature="SCfrR2JtZ6NhnHIQzl1ZV0YvZyrRf0pi2kxB//HxQa8QKL5ik0CA4I0doJ65vBPjkSErjemmhAHZp5hsvx42Dw=="/>
         </item>
     </channel>
 </rss>
