@@ -63,10 +63,12 @@ const faces = [400, 500, 600, 700, 800]
   )
   .join("");
 
-/** The values the app artboards show before anything is clicked, with the wallpaper off. */
+/** The values the app artboards show before anything is clicked, with the wallpaper off and the window at its default size. */
 const defaults: Record<string, string> = {
   accent: "#0A64D8",
   wallClass: "nowall",
+  windowHeight: "560",
+  frameHeight: "680",
   methodName: "Telex",
   markName: "Kiểu mới",
   typed: "hoaf binhf, tieengs Vieetj",
@@ -167,8 +169,10 @@ const keepVietnamese = new Set<string>([
   "Dấu 0.1.0 (6520)",
   "hoaf binhf, tieengs Vieetj",
   "hoà bình, tiếng Việt",
-  "việt",
+  "Chúc bạn weekend vui vẻ",
+  "Gặp nhau ở Sunrise nhé",
   "học",
+  "Cảm ơn bạn. Hẹn gặp lại.",
   "Tôi yêu tiếng Việt",
 ]);
 

@@ -34,7 +34,7 @@ function Question({
   );
 }
 
-/** FAQ: nine questions, each a <details>. */
+/** FAQ: ten questions, each a <details>. */
 export function Faq({ messages }: SectionProps) {
   const t = messages.faq;
   return (
