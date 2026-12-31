@@ -40,8 +40,6 @@
   --color-ink-haze: #edeff5;
   --color-frame-fill: rgb(175 194 232 / 0.45);
   --color-navy: #10285a;
-  /* The icon where it sits on Ink. */
-  --color-ink-deep: #0b1d43;
   --color-cream: #f6f1e7;
   --color-than: #1d1d1f;
   --color-action: #10285a;
@@ -187,64 +185,6 @@
     font-weight: 600;
     color: var(--color-charcoal);
   }
-  .key-cap.large {
-    min-width: 42px;
-    height: 42px;
-    padding: 0 13px;
-    border-radius: 10px;
-    border-color: color-mix(in srgb, var(--color-ink) 14%, transparent);
-    box-shadow: 0 2px 0 color-mix(in srgb, var(--color-ink) 14%, transparent);
-    font-size: 16px;
-    font-weight: 700;
-  }
-  /* The keys over the two windows of the comparison (sections/Compare.tsx). */
-  .compare-key {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: clamp(40px, 5.4vw, 46px);
-    height: 46px;
-    padding: 0 clamp(9px, 1.4vw, 14px);
-    box-sizing: border-box;
-    border-radius: 11px;
-    background: var(--color-keycap);
-    border: 1px solid color-mix(in srgb, var(--color-ink) 14%, transparent);
-    box-shadow: 0 2px 0 color-mix(in srgb, var(--color-ink) 14%, transparent);
-    font-size: clamp(15px, 1.7vw, 17px);
-    font-weight: 700;
-  }
-  /* The way to the Internet, cut (sections/PrivacyPromise.tsx). */
-  .privacy-cut {
-    position: relative;
-    width: 3px;
-    height: 56px;
-    background: repeating-linear-gradient(
-      to bottom,
-      var(--color-ink-pale) 0 6px,
-      transparent 6px 12px
-    );
-  }
-  @media (min-width: 868px) {
-    .privacy-cut {
-      width: 120px;
-      height: 3px;
-      margin-top: 45px;
-      background: repeating-linear-gradient(
-        to right,
-        var(--color-ink-pale) 0 6px,
-        transparent 6px 12px
-      );
-    }
-  }
-  .other-ways summary {
-    list-style: none;
-  }
-  .other-ways summary::-webkit-details-marker {
-    display: none;
-  }
-  .other-ways[open] summary svg {
-    transform: rotate(180deg);
-  }
   .typing-field {
     position: relative;
     height: 64px;
@@ -371,43 +311,6 @@
   color: var(--color-on-action);
 }
 
-/* The comparison: six keys, a second each, one frame and one lit key at a time. At rest it shows the
-   key before Space, where the two windows differ. */
-.compare-frame {
-  opacity: 0;
-  animation: compare-shown 6s step-end infinite;
-}
-.compare-frame.rest {
-  opacity: 1;
-}
-.compare-key {
-  animation: compare-lit 6s step-end infinite;
-}
-.compare-key.rest {
-  background: var(--color-action);
-  color: var(--color-on-action);
-}
-@keyframes compare-shown {
-  0% {
-    opacity: 1;
-  }
-  16.667%,
-  100% {
-    opacity: 0;
-  }
-}
-@keyframes compare-lit {
-  0% {
-    background: var(--color-action);
-    color: var(--color-on-action);
-  }
-  16.667%,
-  100% {
-    background: var(--color-keycap);
-    color: var(--color-charcoal);
-  }
-}
-
 @keyframes caret-blink {
   50% {
     opacity: 0;
@@ -425,9 +328,7 @@
   .frame.last {
     opacity: 1;
   }
-  .hero-caret,
-  .compare-frame,
-  .compare-key {
+  .hero-caret {
     animation: none;
   }
   .motion-toggle {
@@ -443,9 +344,7 @@ html[data-motion="paused"] {
   .frame.last {
     opacity: 1;
   }
-  .hero-caret,
-  .compare-frame,
-  .compare-key {
+  .hero-caret {
     animation: none;
   }
 }
@@ -466,7 +365,7 @@ html[data-motion="paused"] {
   }
 }
 
-/* Marks landing: the title of the hero shows its bare letters, then the marks of each fall onto it in Vermilion
+/* Marks landing: a title shows its bare letters, then the marks of each fall onto it in Vermilion
    and take the colour of the title (components/MarkedText.tsx). The letter itself is always in the
    text and is what shows without motion; here two layers draw it, the bare letter and the marks,
    which `--marks` cuts out of the whole letter. The heights are shares of Be Vietnam Pro's line
@@ -522,6 +421,11 @@ html[data-motion="paused"] {
       --wait: calc(var(--start, 0.35s) + var(--order) * var(--apart, 30ms));
       -webkit-text-fill-color: transparent;
     }
+    /* A title further down lands faster, so it is whole by the time it is read. */
+    [data-reveal] .marks-land {
+      --start: 0.38s;
+      --apart: 16ms;
+    }
     .marked::before,
     .marked::after {
       position: absolute;
@@ -550,6 +454,16 @@ html[data-motion="paused"] {
         marks-fall 0.56s cubic-bezier(0.3, 1.45, 0.55, 1) var(--wait) both,
         marks-cool 0.5s ease-in calc(var(--wait) + 0.3s) both,
         marks-whole 1ms linear calc(var(--wait) + 0.9s) forwards;
+    }
+    /* A title still to come starts from its bare letters, whatever ran before the script marked it. */
+    html[data-reveal-ready] [data-reveal]:not([data-revealed]) .marks-land .marked {
+      &::before {
+        animation: none;
+      }
+      &::after {
+        animation: none;
+        opacity: 0;
+      }
     }
   }
 }

@@ -459,7 +459,7 @@
       "y": 0,
       "w": 1280,
       "h": 73,
-      "page": "archive",
+      "page": "website",
       "title": "Thanh điều hướng",
       "expand": "fill"
     },
@@ -468,7 +468,7 @@
       "y": 0,
       "w": 1280,
       "h": 260,
-      "page": "archive",
+      "page": "website",
       "title": "Đã cuộn · Thanh điều hướng",
       "expand": "fill"
     },
@@ -477,7 +477,7 @@
       "y": 0,
       "w": 768,
       "h": 73,
-      "page": "archive",
+      "page": "website",
       "title": "Cửa sổ 768 px · Thanh điều hướng",
       "expand": "fill"
     },
@@ -486,7 +486,7 @@
       "y": 0,
       "w": 1280,
       "h": 260,
-      "page": "archive",
+      "page": "website",
       "title": "Rê chuột khi đang xem Hỏi đáp · Thanh điều hướng",
       "expand": "fill"
     },
@@ -494,7 +494,7 @@
       "x": 0,
       "y": 340,
       "w": 1280,
-      "h": 789,
+      "h": 747,
       "page": "website",
       "title": "Hero",
       "expand": "fill"
@@ -511,7 +511,7 @@
       "x": 2880,
       "y": 340,
       "w": 1280,
-      "h": 823,
+      "h": 781,
       "page": "website",
       "title": "Máy Windows · Hero",
       "expand": "fill"
@@ -520,7 +520,7 @@
       "x": 4240,
       "y": 340,
       "w": 1280,
-      "h": 789,
+      "h": 747,
       "page": "website",
       "title": "Hình động đã tạm dừng · Hero",
       "expand": "fill"
@@ -529,7 +529,7 @@
       "x": 5600,
       "y": 340,
       "w": 1280,
-      "h": 789,
+      "h": 747,
       "page": "website",
       "title": "Buổi trưa · Hero",
       "expand": "fill"
@@ -538,7 +538,7 @@
       "x": 6960,
       "y": 340,
       "w": 1280,
-      "h": 789,
+      "h": 747,
       "page": "website",
       "title": "Buổi chiều · Hero",
       "expand": "fill"
@@ -547,7 +547,7 @@
       "x": 8320,
       "y": 340,
       "w": 1280,
-      "h": 789,
+      "h": 747,
       "page": "website",
       "title": "Buổi tối · Hero",
       "expand": "fill"
@@ -556,7 +556,7 @@
       "x": 9680,
       "y": 340,
       "w": 1280,
-      "h": 789,
+      "h": 747,
       "page": "website",
       "title": "Đêm khuya · Hero",
       "expand": "fill"
@@ -565,7 +565,7 @@
       "x": 11040,
       "y": 340,
       "w": 1280,
-      "h": 789,
+      "h": 747,
       "page": "website",
       "title": "Giáng sinh · Hero",
       "expand": "fill"
@@ -574,7 +574,7 @@
       "x": 12400,
       "y": 340,
       "w": 1280,
-      "h": 789,
+      "h": 747,
       "page": "website",
       "title": "Tết Dương lịch · Hero",
       "expand": "fill"
@@ -583,7 +583,7 @@
       "x": 13760,
       "y": 340,
       "w": 1280,
-      "h": 789,
+      "h": 747,
       "page": "website",
       "title": "Tết Nguyên đán · Hero",
       "expand": "fill"
@@ -592,7 +592,7 @@
       "x": 15120,
       "y": 340,
       "w": 1280,
-      "h": 789,
+      "h": 747,
       "page": "website",
       "title": "Không có JS · Hero",
       "expand": "fill"
@@ -601,14 +601,14 @@
       "x": 0,
       "y": 1220,
       "w": 1280,
-      "h": 1276,
-      "page": "archive",
+      "h": 1231,
+      "page": "website",
       "title": "Tính năng",
       "expand": "fill"
     },
     "WebsiteWhy.dc.html": {
       "x": 0,
-      "y": 2599,
+      "y": 2531,
       "w": 1280,
       "h": 1343,
       "page": "website",
@@ -617,16 +617,16 @@
     },
     "WebsiteMeasured.dc.html": {
       "x": 0,
-      "y": 4022,
+      "y": 3954,
       "w": 1280,
-      "h": 1238,
+      "h": 1422,
       "page": "website",
       "title": "Ứng dụng đã gõ thử",
       "expand": "fill"
     },
     "WebsiteTests.dc.html": {
       "x": 0,
-      "y": 5340,
+      "y": 5456,
       "w": 1280,
       "h": 1481,
       "page": "website",
@@ -635,7 +635,7 @@
     },
     "WebsitePrivacy.dc.html": {
       "x": 0,
-      "y": 6901,
+      "y": 7017,
       "w": 1280,
       "h": 1269,
       "page": "website",
@@ -644,61 +644,61 @@
     },
     "WebsiteDownload.dc.html": {
       "x": 0,
-      "y": 8405,
+      "y": 8366,
       "w": 1280,
-      "h": 952,
-      "page": "archive",
+      "h": 907,
+      "page": "website",
       "title": "Tải về",
       "expand": "fill"
     },
     "WebsiteDownloadTablet.dc.html": {
       "x": 1360,
-      "y": 8405,
+      "y": 8366,
       "w": 820,
-      "h": 905,
-      "page": "archive",
+      "h": 837,
+      "page": "website",
       "title": "Cửa sổ 820 px · Tải về",
       "expand": "fill"
     },
     "WebsiteDownloadOther.dc.html": {
       "x": 2260,
-      "y": 8405,
+      "y": 8366,
       "w": 1280,
-      "h": 1020,
-      "page": "archive",
+      "h": 975,
+      "page": "website",
       "title": "Máy Windows · Tải về",
       "expand": "fill"
     },
     "WebsiteDownloadCopied.dc.html": {
       "x": 3620,
-      "y": 8405,
+      "y": 8366,
       "w": 1280,
-      "h": 952,
-      "page": "archive",
+      "h": 907,
+      "page": "website",
       "title": "Lệnh đã sao chép · Tải về",
       "expand": "fill"
     },
     "WebsiteDownloadCopyManual.dc.html": {
       "x": 4980,
-      "y": 8405,
+      "y": 8366,
       "w": 1280,
-      "h": 952,
-      "page": "archive",
+      "h": 907,
+      "page": "website",
       "title": "Trình duyệt không cho sao chép · Tải về",
       "expand": "fill"
     },
     "WebsiteDownloadChecksumCopied.dc.html": {
       "x": 6340,
-      "y": 8405,
+      "y": 8366,
       "w": 1280,
-      "h": 952,
-      "page": "archive",
+      "h": 907,
+      "page": "website",
       "title": "Lệnh SHA-256 đã sao chép · Tải về",
       "expand": "fill"
     },
     "WebsiteStart.dc.html": {
       "x": 0,
-      "y": 9350,
+      "y": 9421,
       "w": 1280,
       "h": 1261,
       "page": "website",
@@ -707,7 +707,7 @@
     },
     "WebsiteTypingTable.dc.html": {
       "x": 0,
-      "y": 10691,
+      "y": 10762,
       "w": 1280,
       "h": 1877,
       "page": "website",
@@ -716,7 +716,7 @@
     },
     "WebsiteTypingTableVni.dc.html": {
       "x": 1360,
-      "y": 10691,
+      "y": 10762,
       "w": 1280,
       "h": 1877,
       "page": "website",
@@ -725,7 +725,7 @@
     },
     "WebsiteApp.dc.html": {
       "x": 0,
-      "y": 12648,
+      "y": 12719,
       "w": 1280,
       "h": 1333,
       "page": "website",
@@ -734,7 +734,7 @@
     },
     "WebsiteFaq.dc.html": {
       "x": 0,
-      "y": 14061,
+      "y": 14132,
       "w": 1280,
       "h": 1210,
       "page": "website",
@@ -743,7 +743,7 @@
     },
     "WebsiteFaqStates.dc.html": {
       "x": 1360,
-      "y": 14061,
+      "y": 14132,
       "w": 1280,
       "h": 1514,
       "page": "website",
@@ -752,7 +752,7 @@
     },
     "WebsiteContribute.dc.html": {
       "x": 0,
-      "y": 15655,
+      "y": 15726,
       "w": 1280,
       "h": 2494,
       "page": "website",
@@ -761,7 +761,7 @@
     },
     "ContributeChristmas.dc.html": {
       "x": 1360,
-      "y": 15655,
+      "y": 15726,
       "w": 1280,
       "h": 1205,
       "page": "website",
@@ -770,7 +770,7 @@
     },
     "ContributeNewYear.dc.html": {
       "x": 2720,
-      "y": 15655,
+      "y": 15726,
       "w": 1280,
       "h": 1205,
       "page": "website",
@@ -779,7 +779,7 @@
     },
     "ContributeTet.dc.html": {
       "x": 4080,
-      "y": 15655,
+      "y": 15726,
       "w": 1280,
       "h": 1219,
       "page": "website",
@@ -788,9 +788,9 @@
     },
     "WebsiteFooter.dc.html": {
       "x": 0,
-      "y": 18229,
+      "y": 18300,
       "w": 1280,
-      "h": 200,
+      "h": 158,
       "page": "website",
       "title": "Chân trang",
       "expand": "fill"
@@ -800,7 +800,7 @@
       "y": 0,
       "w": 390,
       "h": 68,
-      "page": "archive",
+      "page": "website",
       "title": "Thanh điều hướng · điện thoại",
       "expand": "fill"
     },
@@ -809,7 +809,7 @@
       "y": 0,
       "w": 390,
       "h": 240,
-      "page": "archive",
+      "page": "website",
       "title": "Đã cuộn · Thanh điều hướng · điện thoại",
       "expand": "fill"
     },
@@ -818,7 +818,7 @@
       "y": 0,
       "w": 390,
       "h": 580,
-      "page": "archive",
+      "page": "website",
       "title": "Menu mở · Thanh điều hướng · điện thoại",
       "expand": "fill"
     },
@@ -826,23 +826,23 @@
       "x": 18480,
       "y": 660,
       "w": 390,
-      "h": 848,
+      "h": 836,
       "page": "website",
       "title": "Hero · điện thoại",
       "expand": "fill"
     },
     "WebsiteDayMobile.dc.html": {
       "x": 18480,
-      "y": 1570,
+      "y": 1576,
       "w": 390,
-      "h": 2266,
-      "page": "archive",
+      "h": 2190,
+      "page": "website",
       "title": "Tính năng · điện thoại",
       "expand": "fill"
     },
     "WebsiteWhyMobile.dc.html": {
       "x": 18480,
-      "y": 3934,
+      "y": 3846,
       "w": 390,
       "h": 1557,
       "page": "website",
@@ -851,16 +851,16 @@
     },
     "WebsiteMeasuredMobile.dc.html": {
       "x": 18480,
-      "y": 5571,
+      "y": 5483,
       "w": 390,
-      "h": 2288,
+      "h": 2510,
       "page": "website",
       "title": "Ứng dụng đã gõ thử · điện thoại",
       "expand": "fill"
     },
     "WebsiteTestsMobile.dc.html": {
       "x": 18480,
-      "y": 7939,
+      "y": 8073,
       "w": 390,
       "h": 2339,
       "page": "website",
@@ -869,7 +869,7 @@
     },
     "WebsitePrivacyMobile.dc.html": {
       "x": 18480,
-      "y": 10358,
+      "y": 10492,
       "w": 390,
       "h": 2113,
       "page": "website",
@@ -878,16 +878,16 @@
     },
     "WebsiteDownloadMobile.dc.html": {
       "x": 18480,
-      "y": 12836,
+      "y": 12685,
       "w": 390,
-      "h": 1376,
-      "page": "archive",
+      "h": 1300,
+      "page": "website",
       "title": "Tải về · điện thoại",
       "expand": "fill"
     },
     "WebsiteStartMobile.dc.html": {
       "x": 18480,
-      "y": 14007,
+      "y": 14065,
       "w": 390,
       "h": 1068,
       "page": "website",
@@ -896,7 +896,7 @@
     },
     "WebsiteTypingTableMobile.dc.html": {
       "x": 18480,
-      "y": 15155,
+      "y": 15213,
       "w": 390,
       "h": 2586,
       "page": "website",
@@ -905,7 +905,7 @@
     },
     "WebsiteAppMobile.dc.html": {
       "x": 18480,
-      "y": 17821,
+      "y": 17879,
       "w": 390,
       "h": 964,
       "page": "website",
@@ -914,7 +914,7 @@
     },
     "WebsiteFaqMobile.dc.html": {
       "x": 18480,
-      "y": 18865,
+      "y": 18923,
       "w": 390,
       "h": 1238,
       "page": "website",
@@ -923,7 +923,7 @@
     },
     "WebsiteFaqStatesMobile.dc.html": {
       "x": 18950,
-      "y": 18865,
+      "y": 18923,
       "w": 390,
       "h": 1763,
       "page": "website",
@@ -932,7 +932,7 @@
     },
     "WebsiteContributeMobile.dc.html": {
       "x": 18480,
-      "y": 20708,
+      "y": 20766,
       "w": 390,
       "h": 4209,
       "page": "website",
@@ -941,7 +941,7 @@
     },
     "ContributeTetMobile.dc.html": {
       "x": 18950,
-      "y": 20708,
+      "y": 20766,
       "w": 390,
       "h": 2396,
       "page": "website",
@@ -950,9 +950,9 @@
     },
     "WebsiteFooterMobile.dc.html": {
       "x": 18480,
-      "y": 24997,
+      "y": 25055,
       "w": 390,
-      "h": 278,
+      "h": 248,
       "page": "website",
       "title": "Chân trang · điện thoại",
       "expand": "fill"
@@ -961,14 +961,14 @@
       "x": 20690,
       "y": 0,
       "w": 1440,
-      "h": 801,
+      "h": 802,
       "page": "website",
       "title": "Trang hiện sau khi bấm Tải về",
       "expand": "fill"
     },
     "NotFound.dc.html": {
       "x": 20690,
-      "y": 1181,
+      "y": 1182,
       "w": 1280,
       "h": 720,
       "page": "website",
@@ -977,7 +977,7 @@
     },
     "ModelKeyFlow.dc.html": {
       "x": 20690,
-      "y": 2281,
+      "y": 2282,
       "w": 1200,
       "h": 720,
       "page": "website",
@@ -985,7 +985,7 @@
     },
     "WebsiteWhyScrolling.dc.html": {
       "x": 1360,
-      "y": 2599,
+      "y": 2531,
       "w": 1280,
       "h": 1343,
       "page": "website",
@@ -994,186 +994,11 @@
     },
     "WebsiteWhyCards.dc.html": {
       "x": 2720,
-      "y": 2599,
+      "y": 2531,
       "w": 1280,
       "h": 1052,
       "page": "website",
       "title": "Trình duyệt đời cũ, giảm chuyển động · Cách hoạt động",
-      "expand": "fill"
-    },
-    "WebsiteHome.dc.html": {
-      "x": 0,
-      "y": 0,
-      "w": 1280,
-      "h": 8149,
-      "page": "website-next",
-      "title": "Trang chủ · máy tính",
-      "expand": "fill",
-      "is_interactive": true
-    },
-    "WebsiteHomeMobile.dc.html": {
-      "x": 1440,
-      "y": 0,
-      "w": 390,
-      "h": 8792,
-      "page": "website-next",
-      "title": "Trang chủ · điện thoại",
-      "expand": "fill",
-      "is_interactive": true
-    },
-    "WebsiteTopBar.dc.html": {
-      "x": 2000,
-      "y": 0,
-      "w": 1280,
-      "h": 72,
-      "page": "website-next",
-      "title": "Thanh điều hướng",
-      "expand": "fill"
-    },
-    "WebsiteCompare.dc.html": {
-      "x": 2000,
-      "y": 192,
-      "w": 1280,
-      "h": 1033,
-      "page": "website-next",
-      "title": "So với bộ gõ có sẵn",
-      "expand": "fill",
-      "is_interactive": true
-    },
-    "WebsiteFeatures.dc.html": {
-      "x": 2000,
-      "y": 1345,
-      "w": 1280,
-      "h": 703,
-      "page": "website-next",
-      "title": "Hai điều khác biệt",
-      "expand": "fill"
-    },
-    "WebsiteAppSearch.dc.html": {
-      "x": 2000,
-      "y": 2168,
-      "w": 1280,
-      "h": 838,
-      "page": "website-next",
-      "title": "Ứng dụng của bạn",
-      "expand": "fill",
-      "is_interactive": true
-    },
-    "WebsiteAppSearchRight.dc.html": {
-      "x": 3360,
-      "y": 2168,
-      "w": 1280,
-      "h": 860,
-      "page": "website-next",
-      "title": "Tìm Zalo · Ứng dụng của bạn",
-      "expand": "fill"
-    },
-    "WebsiteAppSearchMixed.dc.html": {
-      "x": 4720,
-      "y": 2168,
-      "w": 1280,
-      "h": 960,
-      "page": "website-next",
-      "title": "Tìm Word · Ứng dụng của bạn",
-      "expand": "fill"
-    },
-    "WebsiteAppSearchUnderline.dc.html": {
-      "x": 6080,
-      "y": 2168,
-      "w": 1280,
-      "h": 860,
-      "page": "website-next",
-      "title": "Tìm Google Docs · Ứng dụng của bạn",
-      "expand": "fill"
-    },
-    "WebsitePrivacyPromise.dc.html": {
-      "x": 2000,
-      "y": 3248,
-      "w": 1280,
-      "h": 828,
-      "page": "website-next",
-      "title": "Quyền riêng tư",
-      "expand": "fill"
-    },
-    "WebsiteGetDau.dc.html": {
-      "x": 2000,
-      "y": 4196,
-      "w": 1280,
-      "h": 688,
-      "page": "website-next",
-      "title": "Tải về",
-      "expand": "fill"
-    },
-    "WebsiteGetDauOpen.dc.html": {
-      "x": 3360,
-      "y": 4196,
-      "w": 1280,
-      "h": 1042,
-      "page": "website-next",
-      "title": "Cách cài khác đang mở · Tải về",
-      "expand": "fill"
-    },
-    "WebsiteGetDauOther.dc.html": {
-      "x": 4720,
-      "y": 4196,
-      "w": 1280,
-      "h": 812,
-      "page": "website-next",
-      "title": "Máy Windows · Tải về",
-      "expand": "fill"
-    },
-    "WebsiteGetDauPhone.dc.html": {
-      "x": 6080,
-      "y": 4196,
-      "w": 390,
-      "h": 712,
-      "page": "website-next",
-      "title": "Điện thoại · Tải về",
-      "expand": "fill"
-    },
-    "WebsiteGetInvolved.dc.html": {
-      "x": 2000,
-      "y": 5358,
-      "w": 1280,
-      "h": 455,
-      "page": "website-next",
-      "title": "Góp sức",
-      "expand": "fill"
-    },
-    "WebsiteHowItWorks.dc.html": {
-      "x": 8000,
-      "y": 0,
-      "w": 1280,
-      "h": 3971,
-      "page": "website-next",
-      "title": "Trang Cách hoạt động",
-      "expand": "fill"
-    },
-    "WebsiteGuide.dc.html": {
-      "x": 9360,
-      "y": 0,
-      "w": 1280,
-      "h": 3338,
-      "page": "website-next",
-      "title": "Trang Hướng dẫn",
-      "expand": "fill"
-    },
-    "WebsitePrivacyPage.dc.html": {
-      "x": 10720,
-      "y": 0,
-      "w": 1280,
-      "h": 1469,
-      "page": "website-next",
-      "title": "Trang Quyền riêng tư",
-      "expand": "fill"
-    },
-    "WebsiteSupport.dc.html": {
-      "x": 12080,
-      "y": 0,
-      "w": 1280,
-      "h": 2694,
-      "page": "website-next",
-      "title": "Trang Góp sức",
       "expand": "fill"
     }
   },
@@ -1252,7 +1077,7 @@
       "kind": "title1",
       "maxW": 5360,
       "page": "website",
-      "text": "Từng mục – máy tính",
+      "text": "Trang chủ – máy tính",
       "w": 240,
       "x": 0,
       "y": -260
@@ -1261,7 +1086,7 @@
       "kind": "title1",
       "maxW": 1330,
       "page": "website",
-      "text": "Từng mục – điện thoại",
+      "text": "Trang chủ – điện thoại",
       "w": 240,
       "x": 18480,
       "y": -260
@@ -1292,33 +1117,6 @@
       "w": 240,
       "x": 20690,
       "y": 2020
-    },
-    "nextHome": {
-      "kind": "title1",
-      "maxW": 1280,
-      "page": "website-next",
-      "text": "Trang chủ",
-      "w": 240,
-      "x": 0,
-      "y": -260
-    },
-    "nextSections": {
-      "kind": "title1",
-      "maxW": 1280,
-      "page": "website-next",
-      "text": "Từng mục và trạng thái",
-      "w": 240,
-      "x": 2000,
-      "y": -260
-    },
-    "nextPages": {
-      "kind": "title1",
-      "maxW": 1280,
-      "page": "website-next",
-      "text": "Các trang riêng",
-      "w": 240,
-      "x": 8000,
-      "y": -260
     }
   },
   "order": [
@@ -1438,26 +1236,7 @@
     "WebsiteFooterMobile.dc.html",
     "WebsiteDownloading.dc.html",
     "NotFound.dc.html",
-    "ModelKeyFlow.dc.html",
-    "WebsiteHome.dc.html",
-    "WebsiteHomeMobile.dc.html",
-    "WebsiteTopBar.dc.html",
-    "WebsiteCompare.dc.html",
-    "WebsiteFeatures.dc.html",
-    "WebsiteAppSearch.dc.html",
-    "WebsiteAppSearchRight.dc.html",
-    "WebsiteAppSearchMixed.dc.html",
-    "WebsiteAppSearchUnderline.dc.html",
-    "WebsitePrivacyPromise.dc.html",
-    "WebsiteGetDau.dc.html",
-    "WebsiteGetDauOpen.dc.html",
-    "WebsiteGetDauOther.dc.html",
-    "WebsiteGetDauPhone.dc.html",
-    "WebsiteGetInvolved.dc.html",
-    "WebsiteHowItWorks.dc.html",
-    "WebsiteGuide.dc.html",
-    "WebsitePrivacyPage.dc.html",
-    "WebsiteSupport.dc.html"
+    "ModelKeyFlow.dc.html"
   ],
   "pages": [
     {
@@ -1478,15 +1257,7 @@
     },
     {
       "id": "website",
-      "name": "Trang web – từng mục"
-    },
-    {
-      "id": "website-next",
-      "name": "Trang web – cả trang"
-    },
-    {
-      "id": "archive",
-      "name": "Lưu trữ"
+      "name": "Trang web"
     }
   ],
   "title": "Bộ gõ tiếng Việt cho macOS – Mockup"

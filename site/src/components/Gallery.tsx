@@ -31,7 +31,6 @@ export function GalleryCard({
   title,
   text,
   tall = false,
-  heading: Heading = "h3",
   children,
 }: {
   label: string;
@@ -39,17 +38,15 @@ export function GalleryCard({
   text: string;
   /** The stage is taller for the settings window. */
   tall?: boolean;
-  /** One level below the title of the section the gallery is in. */
-  heading?: "h2" | "h3";
   children: ReactNode;
 }) {
   return (
     <li className="box-border flex shrink-0 grow-0 basis-[min(880px,calc(100%-48px))] snap-start flex-col overflow-hidden rounded-[28px] border border-ink/8 bg-card max-[720px]:basis-[calc(100%-48px)]">
       <div className="box-border flex h-[184px] flex-none flex-col gap-2.5 px-10 pt-8 pb-7 max-[720px]:h-auto max-[720px]:flex-auto max-[720px]:px-[22px] max-[720px]:pt-6 max-[720px]:pb-[22px]">
         <span className="text-sm font-bold text-ink-soft">{label}</span>
-        <Heading className="m-0 text-[clamp(20px,1.9vw,24px)] leading-[1.2] font-extrabold tracking-[-0.4px] text-charcoal">
+        <h3 className="m-0 text-[clamp(20px,1.9vw,24px)] leading-[1.2] font-extrabold tracking-[-0.4px] text-charcoal">
           {title}
-        </Heading>
+        </h3>
         <p className="m-0 max-w-[640px] text-[clamp(16px,1.33vw,17px)] leading-[1.55] text-slate">
           {text}
         </p>

@@ -12,7 +12,7 @@ import { spawn } from "node:child_process";
 import { join, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import puppeteer from "puppeteer-core";
-import { isSection, planShots } from "#tools/screenshot-plan";
+import { isOtherPage, planShots, wholePage } from "#tools/screenshot-plan";
 import { siteDir } from "#tools/text-sources";
 
 const { values } = parseArgs({
@@ -82,7 +82,7 @@ try {
         await page.evaluate(() => document.fonts.ready);
         for (const shot of group.filter((candidate) => candidate.path === path)) {
           const file = join(outDir, shot.file);
-          if (!isSection(shot.target)) {
+          if (shot.target === wholePage || isOtherPage(shot.target)) {
             await page.screenshot({ path: file, fullPage: true });
             continue;
           }

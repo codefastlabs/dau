@@ -1,5 +1,5 @@
 // Serves dist/client on localhost the way Vercel serves it (vercel.json): clean URLs (/en is
-// en.html), 404.html for unknown paths, the configured headers (CSP included) and brotli or
+// en.html), the redirects, 404.html for unknown paths, the configured headers (CSP included) and brotli or
 // gzip like a CDN. Lighthouse CI measures through it (lighthouserc.json): its own static server
 // serves /en only as /en.html, a path the router does not know, so the English page would be
 // measured as the 404 page.
@@ -16,6 +16,7 @@ const root = join(siteDir, "dist/client");
 const port = Number(process.argv[2] ?? 4173);
 const vercel = JSON.parse(readFileSync(join(siteDir, "vercel.json"), "utf8")) as {
   headers: { source: string; headers: { key: string; value: string }[] }[];
+  redirects: { source: string; destination: string }[];
 };
 
 const contentTypes: Record<string, string> = {
@@ -50,6 +51,11 @@ function resolve(path: string): { file: string; status: number } {
 
 createServer((request, response) => {
   const path = decodeURIComponent(new URL(request.url ?? "/", "http://localhost").pathname);
+  const redirect = vercel.redirects.find(({ source }) => source === path);
+  if (redirect) {
+    response.writeHead(307, { Location: redirect.destination }).end();
+    return;
+  }
   const { file, status } = resolve(path);
   let body: Buffer = readFileSync(join(root, file));
   const headers: Record<string, string> = {

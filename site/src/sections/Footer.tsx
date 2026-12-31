@@ -1,14 +1,14 @@
 import { AppIcon } from "#components/AppIcon";
-import { guidePath, howItWorksPath, privacyPath, supportPath } from "#data/site-data";
-import { localizedPath } from "#i18n/locale";
 import { issuesUrl, releasesUrl, repositoryUrl } from "#links";
 import type { SectionProps } from "#sections/context";
 
 const link = "text-cream no-underline";
 
-/** Footer on Charcoal: outlined logo and links to every page (D39 asks for "Ủng hộ dự án" here). */
-export function Footer({ locale, messages }: SectionProps) {
-  const to = (path: string) => localizedPath(path, locale);
+/**
+ * Footer on Charcoal: outlined logo and links (D39 asks for "Ủng hộ dự án" here). `home` is the
+ * home page's path on every other page.
+ */
+export function Footer({ messages, home = "" }: SectionProps & { home?: string }) {
   const t = messages.footer;
   return (
     <footer className="bg-than text-cream/75">
@@ -21,15 +21,6 @@ export function Footer({ locale, messages }: SectionProps) {
           <span>{t.tagline}</span>
         </div>
         <nav aria-label={t.label} className="flex flex-wrap gap-x-7 gap-y-3">
-          <a href={to(howItWorksPath)} className={link}>
-            {t.howItWorks}
-          </a>
-          <a href={to(guidePath)} className={link}>
-            {t.guide}
-          </a>
-          <a href={to(privacyPath)} className={link}>
-            {t.privacy}
-          </a>
           <a href={repositoryUrl} className={link}>
             {t.source}
           </a>
@@ -39,10 +30,10 @@ export function Footer({ locale, messages }: SectionProps) {
           <a href={releasesUrl} className={link}>
             {t.history}
           </a>
-          <a href={`${to("/")}#uninstall`} className={link}>
+          <a href={`${home}#uninstall`} className={link}>
             {t.uninstall}
           </a>
-          <a href={to(supportPath)} className={link}>
+          <a href={`${home}#contribute`} className={link}>
             {t.donate}
           </a>
         </nav>

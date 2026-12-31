@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { AppFinder } from "#components/AppFinder";
 import { ResultMark } from "#components/ResultMark";
 import { Section, SectionHeading } from "#components/SectionHeading";
 import {
@@ -81,7 +82,7 @@ export function Measured({ locale, messages }: SectionProps) {
   const t = messages.measured;
   const underlinedInBrowser = underlinedWebApps(locale).map(onOneLine);
   return (
-    <Section id="apps" className="bg-mist">
+    <Section id="measured" className="bg-mist">
       <SectionHeading
         balanced
         eyebrow={t.eyebrow}
@@ -93,6 +94,7 @@ export function Measured({ locale, messages }: SectionProps) {
           underline: compatibilityCounts.underlined,
         })}.`}
       />
+      <AppFinder locale={locale} messages={messages} />
       <ul
         data-reveal
         className="m-0 grid list-none grid-cols-1 gap-4 p-0 min-[560px]:grid-cols-2 min-[1024px]:grid-cols-4"

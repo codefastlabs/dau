@@ -1,5 +1,5 @@
-// Plays the reader in the built page, in headless Chrome, and checks what motion could hide: the hero's
-// title must never lose a letter while its marks land, the scroll must press the right keys, and a reader
+// Plays the reader in the built page, in headless Chrome, and checks what motion could hide: a title
+// must never lose a letter while its marks land, the scroll must press the right keys, and a reader
 // who asks for less motion must get the whole page standing still. Run `pnpm build` first.
 //
 //   node tools/check-motion.ts
@@ -17,7 +17,7 @@ async function titlesWithGaps(page: Page): Promise<string[]> {
     const titles = [...document.querySelectorAll<HTMLElement>(".marks-land")];
     const gaps = new Set<string>();
     const perTitle = 150;
-    const landing = 2500;
+    const landing = 1500;
     const started = performance.now();
     let reached = 0;
     for (let now = 0; now < titles.length * perTitle + landing; now = performance.now() - started) {
@@ -27,7 +27,7 @@ async function titlesWithGaps(page: Page): Promise<string[]> {
       }
       for (const title of titles) {
         for (const letter of title.querySelectorAll(".marked")) {
-          const bare = Number(getComputedStyle(letter, "::before").opacity) > 0;
+          const bare = getComputedStyle(letter, "::before").opacity === "1";
           const whole = getComputedStyle(letter, "::after").clipPath === "none";
           if (!bare && !whole) gaps.add(title.textContent);
         }
@@ -50,10 +50,6 @@ async function sceneAt(page: Page, percent: number) {
     scrollTo({ top: top + (length * share) / 100, behavior: "instant" });
   }, percent);
   await pause(80);
-  // A busy Mac paints late: the scene follows the scroll only once a frame has been drawn.
-  await page.evaluate(
-    () => new Promise((drawn) => requestAnimationFrame(() => requestAnimationFrame(drawn))),
-  );
   return page.evaluate(() => {
     const shown = (selector: string, from: ParentNode) =>
       [...from.querySelectorAll<HTMLElement>(selector)].filter(
@@ -71,12 +67,12 @@ await withBuiltSite(async (browser, origin) => {
   const page = await browser.newPage();
   await page.setViewport({ width: 1280, height: 800 });
   for (const home of ["/", "/en"]) {
-    await page.goto(origin + home, { waitUntil: "domcontentloaded" });
+    await page.goto(origin + home, { waitUntil: "networkidle0" });
     const gaps = await titlesWithGaps(page);
     expect(gaps.length === 0, `${home}: tiêu đề không mất chữ khi dấu rơi ${gaps.join(" · ")}`);
   }
 
-  await page.goto(`${origin}/how-it-works`, { waitUntil: "networkidle0" });
+  await page.goto(`${origin}/`, { waitUntil: "networkidle0" });
   const scenes: [number, string[], string[]][] = [
     [1, [], ["", "", ""]],
     [10, ["V"], ["V", "V", "V"]],
@@ -93,41 +89,17 @@ await withBuiltSite(async (browser, origin) => {
     );
   }
 
-  // The home page's comparison: one key and one frame of each window at a time, still once paused.
-  await page.goto(`${origin}/`, { waitUntil: "networkidle0" });
-  const comparison = () =>
-    page.evaluate(() => ({
-      frames: [...document.querySelectorAll(".compare-frame")]
-        .filter((frame) => getComputedStyle(frame).opacity === "1")
-        .map((frame) => frame.textContent),
-      running: document.querySelector("#compare")?.getAnimations({ subtree: true }).length,
-    }));
-  const playing = await comparison();
-  expect(
-    playing.frames.length === 2 && playing.frames[0] === playing.frames[1],
-    `so sánh: hai cửa sổ hiện cùng một câu "${playing.frames.join('" "')}"`,
-  );
-  await page.click("#compare .motion-toggle");
-  const paused = await comparison();
-  expect(
-    paused.running === 0 && paused.frames.every((text) => text === "Hôm nay trời đẹp"),
-    `so sánh: tạm dừng thì đứng yên ở "${paused.frames.join('" "')}"`,
-  );
-
   await page.emulateMediaFeatures([{ name: "prefers-reduced-motion", value: "reduce" }]);
-  for (const path of ["/", "/how-it-works", "/privacy", "/guide", "/support"]) {
-    await page.goto(origin + path, { waitUntil: "networkidle0" });
-    const still = await page.evaluate(() => ({
-      running: document.getAnimations().length,
-      hidden: [...document.querySelectorAll<HTMLElement>("[data-reveal], [data-play] *, .marked")]
-        .filter((element) => !element.closest(".ways-by-scroll"))
-        .filter((element) => getComputedStyle(element).opacity === "0").length,
-      cards: getComputedStyle(document.querySelector(".ways-in-cards") ?? document.body).display,
-    }));
-    expect(still.running === 0, `${path}, giảm chuyển động: không hoạt ảnh nào chạy`);
-    expect(still.hidden === 0, `${path}, giảm chuyển động: không chỗ nào bị ẩn`);
-    if (path === "/how-it-works")
-      expect(still.cards === "grid", "giảm chuyển động: phần so sánh hiện dạng ba thẻ");
-  }
+  await page.reload({ waitUntil: "networkidle0" });
+  const still = await page.evaluate(() => ({
+    running: document.getAnimations().length,
+    hidden: [...document.querySelectorAll<HTMLElement>("[data-reveal], [data-play] *, .marked")]
+      .filter((element) => !element.closest(".ways-by-scroll"))
+      .filter((element) => getComputedStyle(element).opacity === "0").length,
+    cards: getComputedStyle(document.querySelector(".ways-in-cards") ?? document.body).display,
+  }));
+  expect(still.running === 0, `giảm chuyển động: không hoạt ảnh nào chạy (${still.running})`);
+  expect(still.hidden === 0, `giảm chuyển động: không chỗ nào bị ẩn (${still.hidden})`);
+  expect(still.cards === "grid", "giảm chuyển động: phần so sánh hiện dạng ba thẻ");
 });
 finish("Chuyển động của trang");

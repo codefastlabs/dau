@@ -12,10 +12,6 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as NotFoundRouteImport } from './routes/not-found'
 import { Route as Char123LocaleChar125IndexRouteImport } from './routes/{-$locale}/index'
 import { Route as Char123LocaleChar125DownloadingRouteImport } from './routes/{-$locale}/downloading'
-import { Route as Char123LocaleChar125GuideRouteImport } from './routes/{-$locale}/guide'
-import { Route as Char123LocaleChar125HowItWorksRouteImport } from './routes/{-$locale}/how-it-works'
-import { Route as Char123LocaleChar125PrivacyRouteImport } from './routes/{-$locale}/privacy'
-import { Route as Char123LocaleChar125SupportRouteImport } from './routes/{-$locale}/support'
 
 const NotFoundRoute = NotFoundRouteImport.update({
   id: '/not-found',
@@ -34,96 +30,34 @@ const Char123LocaleChar125DownloadingRoute =
     path: '/{-$locale}/downloading',
     getParentRoute: () => rootRouteImport,
   } as any)
-const Char123LocaleChar125GuideRoute =
-  Char123LocaleChar125GuideRouteImport.update({
-    id: '/{-$locale}/guide',
-    path: '/{-$locale}/guide',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const Char123LocaleChar125HowItWorksRoute =
-  Char123LocaleChar125HowItWorksRouteImport.update({
-    id: '/{-$locale}/how-it-works',
-    path: '/{-$locale}/how-it-works',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const Char123LocaleChar125PrivacyRoute =
-  Char123LocaleChar125PrivacyRouteImport.update({
-    id: '/{-$locale}/privacy',
-    path: '/{-$locale}/privacy',
-    getParentRoute: () => rootRouteImport,
-  } as any)
-const Char123LocaleChar125SupportRoute =
-  Char123LocaleChar125SupportRouteImport.update({
-    id: '/{-$locale}/support',
-    path: '/{-$locale}/support',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/not-found': typeof NotFoundRoute
   '/{-$locale}/downloading': typeof Char123LocaleChar125DownloadingRoute
-  '/{-$locale}/guide': typeof Char123LocaleChar125GuideRoute
-  '/{-$locale}/how-it-works': typeof Char123LocaleChar125HowItWorksRoute
-  '/{-$locale}/privacy': typeof Char123LocaleChar125PrivacyRoute
-  '/{-$locale}/support': typeof Char123LocaleChar125SupportRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
 }
 export interface FileRoutesByTo {
   '/not-found': typeof NotFoundRoute
   '/{-$locale}/downloading': typeof Char123LocaleChar125DownloadingRoute
-  '/{-$locale}/guide': typeof Char123LocaleChar125GuideRoute
-  '/{-$locale}/how-it-works': typeof Char123LocaleChar125HowItWorksRoute
-  '/{-$locale}/privacy': typeof Char123LocaleChar125PrivacyRoute
-  '/{-$locale}/support': typeof Char123LocaleChar125SupportRoute
   '/{-$locale}': typeof Char123LocaleChar125IndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/not-found': typeof NotFoundRoute
   '/{-$locale}/downloading': typeof Char123LocaleChar125DownloadingRoute
-  '/{-$locale}/guide': typeof Char123LocaleChar125GuideRoute
-  '/{-$locale}/how-it-works': typeof Char123LocaleChar125HowItWorksRoute
-  '/{-$locale}/privacy': typeof Char123LocaleChar125PrivacyRoute
-  '/{-$locale}/support': typeof Char123LocaleChar125SupportRoute
   '/{-$locale}/': typeof Char123LocaleChar125IndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths:
-    | '/not-found'
-    | '/{-$locale}/downloading'
-    | '/{-$locale}/guide'
-    | '/{-$locale}/how-it-works'
-    | '/{-$locale}/privacy'
-    | '/{-$locale}/support'
-    | '/{-$locale}/'
+  fullPaths: '/not-found' | '/{-$locale}/downloading' | '/{-$locale}/'
   fileRoutesByTo: FileRoutesByTo
-  to:
-    | '/not-found'
-    | '/{-$locale}/downloading'
-    | '/{-$locale}/guide'
-    | '/{-$locale}/how-it-works'
-    | '/{-$locale}/privacy'
-    | '/{-$locale}/support'
-    | '/{-$locale}'
-  id:
-    | '__root__'
-    | '/not-found'
-    | '/{-$locale}/downloading'
-    | '/{-$locale}/guide'
-    | '/{-$locale}/how-it-works'
-    | '/{-$locale}/privacy'
-    | '/{-$locale}/support'
-    | '/{-$locale}/'
+  to: '/not-found' | '/{-$locale}/downloading' | '/{-$locale}'
+  id: '__root__' | '/not-found' | '/{-$locale}/downloading' | '/{-$locale}/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   NotFoundRoute: typeof NotFoundRoute
   Char123LocaleChar125DownloadingRoute: typeof Char123LocaleChar125DownloadingRoute
-  Char123LocaleChar125GuideRoute: typeof Char123LocaleChar125GuideRoute
-  Char123LocaleChar125HowItWorksRoute: typeof Char123LocaleChar125HowItWorksRoute
-  Char123LocaleChar125PrivacyRoute: typeof Char123LocaleChar125PrivacyRoute
-  Char123LocaleChar125SupportRoute: typeof Char123LocaleChar125SupportRoute
   Char123LocaleChar125IndexRoute: typeof Char123LocaleChar125IndexRoute
 }
 
@@ -150,44 +84,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123LocaleChar125DownloadingRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/{-$locale}/guide': {
-      id: '/{-$locale}/guide'
-      path: '/{-$locale}/guide'
-      fullPath: '/{-$locale}/guide'
-      preLoaderRoute: typeof Char123LocaleChar125GuideRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/{-$locale}/how-it-works': {
-      id: '/{-$locale}/how-it-works'
-      path: '/{-$locale}/how-it-works'
-      fullPath: '/{-$locale}/how-it-works'
-      preLoaderRoute: typeof Char123LocaleChar125HowItWorksRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/{-$locale}/privacy': {
-      id: '/{-$locale}/privacy'
-      path: '/{-$locale}/privacy'
-      fullPath: '/{-$locale}/privacy'
-      preLoaderRoute: typeof Char123LocaleChar125PrivacyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/{-$locale}/support': {
-      id: '/{-$locale}/support'
-      path: '/{-$locale}/support'
-      fullPath: '/{-$locale}/support'
-      preLoaderRoute: typeof Char123LocaleChar125SupportRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   NotFoundRoute: NotFoundRoute,
   Char123LocaleChar125DownloadingRoute: Char123LocaleChar125DownloadingRoute,
-  Char123LocaleChar125GuideRoute: Char123LocaleChar125GuideRoute,
-  Char123LocaleChar125HowItWorksRoute: Char123LocaleChar125HowItWorksRoute,
-  Char123LocaleChar125PrivacyRoute: Char123LocaleChar125PrivacyRoute,
-  Char123LocaleChar125SupportRoute: Char123LocaleChar125SupportRoute,
   Char123LocaleChar125IndexRoute: Char123LocaleChar125IndexRoute,
 }
 export const routeTree = rootRouteImport

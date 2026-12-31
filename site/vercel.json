@@ -8,6 +8,16 @@
   "outputDirectory": "dist/client",
   "trailingSlash": false,
   "cleanUrls": true,
+  "redirects": [
+    { "source": "/how-it-works", "destination": "/#why", "permanent": false },
+    { "source": "/en/how-it-works", "destination": "/en#why", "permanent": false },
+    { "source": "/guide", "destination": "/#start", "permanent": false },
+    { "source": "/en/guide", "destination": "/en#start", "permanent": false },
+    { "source": "/privacy", "destination": "/#privacy", "permanent": false },
+    { "source": "/en/privacy", "destination": "/en#privacy", "permanent": false },
+    { "source": "/support", "destination": "/#contribute", "permanent": false },
+    { "source": "/en/support", "destination": "/en#contribute", "permanent": false }
+  ],
   "headers": [
     {
       "source": "/(.*)",

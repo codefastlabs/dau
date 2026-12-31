@@ -2,7 +2,7 @@ import { appImageSources, type AppImage } from "#data/app-images";
 import type { Locale } from "#i18n/locale";
 
 /**
- * The picture of one app artboard on a stage; `first` loads at once, for a picture near the top of its page. The stage is a
+ * The picture of one app artboard on a stage; only the first one loads at once. The stage is a
  * size container with `--stage-pad`: the window keeps its size until the stage is too narrow or
  * too low for it, then shrinks to fit with that margin above and below. The transparent margin
  * of the artboard around the window may spill past the stage, which clips it.

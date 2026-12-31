@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
+import { countMarks, MarkedText } from "#components/MarkedText";
 
-/** Eyebrow, title and lead that open a section. */
+/** Eyebrow, title and lead that open every section; the title's marks land as it comes into view. */
 export function SectionHeading({
   eyebrow,
   title,
@@ -9,7 +10,6 @@ export function SectionHeading({
   leadWidth = "max-w-[760px]",
   balanced = false,
   onInk = false,
-  opensPage = false,
 }: {
   eyebrow: string;
   title: string;
@@ -20,10 +20,7 @@ export function SectionHeading({
   /** Even title lines and no single word left on the lead's last line. */
   balanced?: boolean;
   onInk?: boolean;
-  /** The section opens a page, so its title is the page's. */
-  opensPage?: boolean;
 }) {
-  const Title = opensPage ? "h1" : "h2";
   return (
     <div data-reveal className="flex flex-col gap-3.5">
       <span
@@ -31,14 +28,16 @@ export function SectionHeading({
       >
         {eyebrow}
       </span>
-      <Title
-        className={`m-0 max-w-[940px] text-[clamp(32px,4.2vw,48px)] leading-[1.22] font-extrabold tracking-[-1px] ${balanced ? "text-balance" : ""} ${onInk ? "text-cream" : "text-charcoal"}`}
+      <h2
+        className={`marks-land m-0 max-w-[940px] text-[clamp(32px,4.2vw,48px)] leading-[1.22] font-extrabold tracking-[-1px] ${balanced ? "text-balance" : ""} ${onInk ? "text-cream" : "text-charcoal"}`}
       >
-        {title}
+        <MarkedText text={title} />
         {titleTail ? (
-          <span className={onInk ? "text-ink-pale" : "text-title-tail"}>{titleTail}</span>
+          <span className={onInk ? "text-ink-pale" : "text-title-tail"}>
+            <MarkedText text={titleTail} from={countMarks(title)} />
+          </span>
         ) : null}
-      </Title>
+      </h2>
       {lead ? (
         <p
           className={`m-0 text-[clamp(17px,1.5vw,19px)] leading-relaxed ${balanced ? "text-pretty" : ""} ${leadWidth} ${onInk ? "text-cream/85" : "text-slate"}`}
@@ -50,27 +49,19 @@ export function SectionHeading({
   );
 }
 
-/** Space above the first section of a page. */
-export const pageTop = "pt-[clamp(40px,5vw,72px)]";
-
 /** A full-width band holding one section in the page column. */
 export function Section({
   id,
   className = "",
-  opensPage = false,
   children,
 }: {
   id: string;
   className?: string;
-  /** The section follows the bar, so it needs less space above. */
-  opensPage?: boolean;
   children: ReactNode;
 }) {
   return (
     <section id={id} className={className}>
-      <div
-        className={`mx-auto box-content flex max-w-[1120px] flex-col gap-10 px-6 pb-[clamp(72px,9.4vw,120px)] ${opensPage ? pageTop : "pt-[clamp(72px,9.4vw,120px)]"}`}
-      >
+      <div className="mx-auto box-content flex max-w-[1120px] flex-col gap-10 px-6 py-[clamp(72px,9.4vw,120px)]">
         {children}
       </div>
     </section>

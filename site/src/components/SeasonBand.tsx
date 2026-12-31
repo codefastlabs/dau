@@ -261,7 +261,7 @@ const art = {
 
 /** Greeting and drawing for one season; on a phone the drawing goes above the greeting. */
 export function SeasonBand({ season, messages }: { season: Season; messages: Messages }) {
-  const t = messages.support;
+  const t = messages.contribute;
   const greeting = {
     christmas: t.seasonChristmas,
     newYear: t.seasonNewYear,

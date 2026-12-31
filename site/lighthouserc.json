@@ -3,14 +3,7 @@
     "collect": {
       "startServerCommand": "node tools/serve-dist.ts 4173",
       "startServerReadyPattern": "Đang phục vụ",
-      "url": [
-        "http://127.0.0.1:4173/",
-        "http://127.0.0.1:4173/en",
-        "http://127.0.0.1:4173/how-it-works",
-        "http://127.0.0.1:4173/guide",
-        "http://127.0.0.1:4173/privacy",
-        "http://127.0.0.1:4173/support"
-      ],
+      "url": ["http://127.0.0.1:4173/", "http://127.0.0.1:4173/en"],
       "numberOfRuns": 3
     },
     "assert": {

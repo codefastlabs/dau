@@ -16,7 +16,7 @@ Dấu là bộ gõ tiếng Việt cho máy Mac, cần macOS 14 trở lên. Tải
 - Chữ thay đổi ngay trong app, mặc định không có gạch chân lúc đang gõ.
 - Không cần quyền Accessibility. Phần gõ chữ không vào được Internet.
 
-Xem thêm tại https://dau.codefastlabs.com.
+Xem thêm tại https://dau.codefastlabs.com/#day.
 
 **Có gì mới trong bản này**
 
@@ -40,7 +40,7 @@ Dấu is a Vietnamese input method for macOS. Download the DMG below, open it an
 - Dấu installs in macOS as a keyboard (an input source) and replaces text in place. It needs no Accessibility permission.
 - The typing part of Dấu can’t go online.
 
-More at https://dau.codefastlabs.com/en.
+More at https://dau.codefastlabs.com/#day.
 
 **What's new in this build**
 
@@ -50,6 +50,6 @@ More at https://dau.codefastlabs.com/en.
 
 When you open Dấu and a new build is out, Dấu tells you and asks before installing it.
 
-Apps checked with Dấu, including those with known limits, are listed at https://dau.codefastlabs.com/en#measured.
+Apps checked with Dấu, including those with known limits, are listed at https://dau.codefastlabs.com/#measured.
 
 <!-- changelog -->

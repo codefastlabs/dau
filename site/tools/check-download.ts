@@ -1,5 +1,6 @@
-// Clicks through the way to the download in the built page, in headless Chrome, then follows old
-// links and searches for apps: a broken step here means nobody can get Dấu, and neither the output check nor Lighthouse presses a button.
+// Clicks through the way to the download in the built page, in headless Chrome, then opens the
+// redirected addresses and searches for apps: a broken step here means nobody can get Dấu, and
+// neither the output check nor Lighthouse presses a button.
 // Run `pnpm build` first. The DMG is never fetched: its request is answered here.
 //
 //   node tools/check-download.ts
@@ -8,8 +9,10 @@
 
 import type { Browser, Page } from "puppeteer-core";
 import { checker, pause, until, withBuiltSite } from "#tools/built-site";
+import vercel from "#site/vercel.json" with { type: "json" };
 
 const { expect, finish } = checker();
+const { redirects } = vercel;
 
 /** A page that answers the DMG itself and counts how often it was asked for. */
 async function open(browser: Browser, setUp?: (page: Page) => Promise<void>) {
@@ -83,51 +86,6 @@ async function fromSharedLink(browser: Browser, origin: string) {
   await close();
 }
 
-/** The search answers for an app that types right, one nobody typed in, and one it does not know. */
-async function searchApps(browser: Browser, origin: string) {
-  const { page, close } = await open(browser, asMac);
-  const answers = () =>
-    page.evaluate(() => document.querySelector("#measured [aria-live]")?.textContent ?? "");
-  // Typed as soon as the field is there, maybe before the page's script runs.
-  await page.goto(origin, { waitUntil: "domcontentloaded" });
-  await page.type("#measured input", "zalo");
-  expect(await until(async () => (await answers()).includes("Gõ đúng ngay")), "tìm Zalo: gõ đúng");
-  await page.reload({ waitUntil: "networkidle0" });
-  await page.type("#measured input", "photoshop");
-  expect(await until(async () => (await answers()).includes("Chưa có kết quả")), "tìm app lạ");
-  await page.reload({ waitUntil: "networkidle0" });
-  await page.evaluate(() =>
-    [...document.querySelectorAll<HTMLButtonElement>("#measured button")]
-      .find((button) => button.textContent === "Excel")
-      ?.click(),
-  );
-  expect(await until(async () => (await answers()).includes("Chưa gõ thử")), "bấm Excel: chưa thử");
-  await close();
-}
-
-/** Links in release notes and on other sites still lead to the section they name. */
-async function fromOldLinks(browser: Browser, origin: string) {
-  const { page, close } = await open(browser, asMac);
-  for (const [from, to] of [
-    ["/#typing-table", "/guide#typing-table"],
-    ["/#why", "/how-it-works#why"],
-    ["/en#start", "/en/guide#start"],
-    ["/#measured", "/#measured"],
-    ["/#day", "/#day"],
-  ]) {
-    await page.goto("about:blank");
-    await page.goto(origin + from, { waitUntil: "load" });
-    expect(await until(async () => (await at(page)) === to), `liên kết cũ ${from} dẫn tới ${to}`);
-  }
-  await page.goto("about:blank");
-  await page.goto(`${origin}/#homebrew`, { waitUntil: "networkidle0" });
-  const shown = await page.evaluate(
-    () => document.getElementById("homebrew")?.checkVisibility() ?? false,
-  );
-  expect(shown, "liên kết #homebrew mở sẵn lệnh cài");
-  await close();
-}
-
 async function onPhone(browser: Browser, origin: string, refused: boolean) {
   const { page, asked, close } = await open(browser, async (phone) => {
     await phone.emulate({
@@ -176,13 +134,49 @@ async function onPhone(browser: Browser, origin: string, refused: boolean) {
   await close();
 }
 
+/** The addresses the site once gave to pages of their own lead to the section they held. */
+async function fromPageAddresses(browser: Browser, origin: string) {
+  const { page, close } = await open(browser, asMac);
+  for (const { source, destination } of redirects) {
+    await page.goto("about:blank");
+    await page.goto(origin + source, { waitUntil: "load" });
+    const { pathname, hash } = new URL(page.url());
+    expect(pathname + hash === destination, `địa chỉ ${source} dẫn tới ${destination}`);
+    const found = await page.evaluate(() => document.querySelector(location.hash) !== null);
+    expect(found, `trang có mục ${hash}`);
+  }
+  await close();
+}
+
+/** The search answers for an app that types right, one nobody typed in, and one it does not know. */
+async function searchApps(browser: Browser, origin: string) {
+  const { page, close } = await open(browser, asMac);
+  const answers = () =>
+    page.evaluate(() => document.querySelector("#measured [aria-live]")?.textContent ?? "");
+  // Typed as soon as the field is there, maybe before the page's script runs.
+  await page.goto(origin, { waitUntil: "domcontentloaded" });
+  await page.type("#measured input", "zalo");
+  expect(await until(async () => (await answers()).includes("Gõ đúng ngay")), "tìm Zalo: gõ đúng");
+  await page.reload({ waitUntil: "networkidle0" });
+  await page.type("#measured input", "photoshop");
+  expect(await until(async () => (await answers()).includes("Chưa có kết quả")), "tìm app lạ");
+  await page.reload({ waitUntil: "networkidle0" });
+  await page.evaluate(() =>
+    [...document.querySelectorAll<HTMLButtonElement>("#measured button")]
+      .find((button) => button.textContent === "Excel")
+      ?.click(),
+  );
+  expect(await until(async () => (await answers()).includes("Chưa gõ thử")), "bấm Excel: chưa thử");
+  await close();
+}
+
 await withBuiltSite(async (browser, origin) => {
   await onMac(browser, origin, "/", "/downloading");
   await onMac(browser, origin, "/en", "/en/downloading");
   await fromSharedLink(browser, origin);
-  await fromOldLinks(browser, origin);
-  await searchApps(browser, origin);
   await onPhone(browser, origin, false);
   await onPhone(browser, origin, true);
+  await fromPageAddresses(browser, origin);
+  await searchApps(browser, origin);
 });
-finish("Đường tải về, liên kết cũ và ô tìm ứng dụng");
+finish("Đường tải về, địa chỉ trang riêng và ô tìm ứng dụng");

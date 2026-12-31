@@ -1,7 +1,8 @@
 import { useEffect, type ReactNode } from "react";
+import { countMarks, MarkedText } from "#components/MarkedText";
 import { PermissionDialog } from "#components/PermissionDialog";
 import { appImageSources, imageAt, startSteps } from "#data/app-images";
-import { downloadUrl, guidePath, startMark } from "#data/site-data";
+import { downloadUrl, startMark } from "#data/site-data";
 import { localizedPath, type Locale } from "#i18n/locale";
 import type { SectionProps } from "#sections/context";
 
@@ -80,9 +81,11 @@ export function Downloading({ locale, messages }: SectionProps) {
   return (
     <div className="mx-auto box-content flex max-w-[1120px] flex-col gap-[26px] px-6 pt-[26px] pb-16">
       <div className="flex flex-col gap-2.5">
-        <h1 className="m-0 text-[clamp(32px,3.6vw,46px)] leading-[1.22] font-extrabold tracking-[-1px] text-balance text-charcoal">
-          {t.title}
-          <span className="text-title-tail">{t.titleTail}</span>
+        <h1 className="marks-land m-0 text-[clamp(32px,3.6vw,46px)] leading-[1.22] font-extrabold tracking-[-1px] text-balance text-charcoal">
+          <MarkedText text={t.title} />
+          <span className="text-title-tail">
+            <MarkedText text={t.titleTail} from={countMarks(t.title)} />
+          </span>
         </h1>
         <p className="m-0 text-[17px] leading-normal text-slate">
           {t.again}{" "}
@@ -124,10 +127,6 @@ export function Downloading({ locale, messages }: SectionProps) {
         {t.help}{" "}
         <a href={`${localizedPath("/", locale)}#faq`} className={link}>
           {t.helpLink}
-        </a>
-        . {t.keys}{" "}
-        <a href={`${localizedPath(guidePath, locale)}#typing-table`} className={link}>
-          {t.keysLink}
         </a>
         .
       </p>

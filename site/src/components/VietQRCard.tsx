@@ -127,7 +127,7 @@ const saveClass =
  * leaves the page; the prerendered page already draws the plain code, so it shows without scripts.
  */
 export function VietQRCard({ locale, messages }: { locale: Locale; messages: Messages }) {
-  const t = messages.support;
+  const t = messages.contribute;
   const ids = { amount: useId(), amountHint: useId(), name: useId(), nameHint: useId() };
   const [amountText, setAmountText] = useState("");
   const [nameText, setNameText] = useState("");
@@ -152,9 +152,9 @@ export function VietQRCard({ locale, messages }: { locale: Locale; messages: Mes
       className="flex min-w-0 flex-col gap-[18px] rounded-[22px] bg-paper p-[clamp(20px,3vw,28px)] text-ink"
     >
       <div className="flex flex-col gap-1.5">
-        <h3 id="vietqr-title" className="m-0 text-xl leading-tight font-extrabold text-ink">
+        <h4 id="vietqr-title" className="m-0 text-xl leading-tight font-extrabold text-ink">
           {t.vietQRTitle}
-        </h3>
+        </h4>
         <p className="m-0 text-sm leading-normal text-slate">{t.vietQRIntro}</p>
       </div>
       <fieldset className="m-0 flex min-w-0 flex-col gap-2 border-0 p-0">

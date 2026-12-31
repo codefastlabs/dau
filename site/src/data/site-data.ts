@@ -89,12 +89,6 @@ export const downloadUrl: string = offeredBuild?.url ?? releasesUrl;
 /** The page a download button opens (sections/Downloading.tsx), without its mark. */
 export const downloadingPath = "/downloading";
 
-/** The pages behind the home page, each holding the detail of one thing the home page says. */
-export const howItWorksPath = "/how-it-works";
-export const privacyPath = "/privacy";
-export const guidePath = "/guide";
-export const supportPath = "/support";
-
 /** On the address, tells the page that a button of the site opened it and the download may start. */
 export const startMark = "#start";
 

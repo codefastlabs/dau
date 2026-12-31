@@ -1,119 +1,128 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { track } from "#analytics/tracking";
 import { AppIcon } from "#components/AppIcon";
 import { CopyButton } from "#components/CopyButton";
 import { DownloadButton } from "#components/DownloadButton";
-import { HomeHeading, homePadding } from "#components/HomeHeading";
-import { DownloadIcon } from "#components/Icons";
+import { DownloadIcon, LinkIcon } from "#components/Icons";
 import { press } from "#components/press";
+import { SectionHeading } from "#components/SectionHeading";
+import { SendToMacButton } from "#components/SendToMacButton";
 import { checksum, downloadUrl, homebrewCask, offeredBuild } from "#data/site-data";
 import { format } from "#i18n/locale";
-import { homebrewCommand } from "#links";
+import { homebrewCommand, releasesUrl } from "#links";
 import type { SectionProps } from "#sections/context";
-import { formatMegabytes } from "#sections/formatting";
-
-const note = "m-0 hidden text-[17px] leading-normal text-pretty text-slate";
-const heading = "m-0 text-[15px] font-bold text-charcoal";
-const commandRow = "flex items-center rounded-[14px] bg-card py-2 pr-2 pl-[18px]";
-const command = "command-line flex-auto font-mono text-sm leading-normal text-charcoal";
-const copy =
-  "box-border inline-flex h-9 flex-none cursor-pointer items-center gap-[5px] rounded-full border-0 bg-ink/8 px-3.5 text-sm font-semibold text-ink hover:bg-ink/14";
-
-/** Opens the other ways to install for a link to the Homebrew command inside them. */
-function useOpenAtHomebrew() {
-  const details = useRef<HTMLDetailsElement>(null);
-  useEffect(() => {
-    const open = () => {
-      if (window.location.hash !== "#homebrew" || !details.current) return;
-      details.current.open = true;
-      document.getElementById("homebrew")?.scrollIntoView();
-    };
-    open();
-    window.addEventListener("hashchange", open);
-    return () => window.removeEventListener("hashchange", open);
-  }, []);
-  return details;
-}
+import { formatDate, formatMegabytes } from "#sections/formatting";
 
 /**
- * Download: the offered build from the appcast, then Homebrew once the cask exists (D6) and the
- * checksum. A phone gets the button that sends the page to a Mac, another computer the link to
- * copy and the file itself (docs/internal/Website.md, "Tải về").
+ * Download: the offered build from the appcast, its checksum, Homebrew once the cask exists (D6).
+ * A phone gets the button that sends the page to a Mac first, another computer the link to copy
+ * (docs/internal/Website.md).
  */
 export function Download(props: SectionProps) {
-  const { locale, messages } = props;
+  const { locale, messages, pageUrl } = props;
   const t = messages.download;
-  const details = useOpenAtHomebrew();
   const homebrewCode = useRef<HTMLElement>(null);
   const checksumCode = useRef<HTMLElement>(null);
   const manualLabels = {
     label: messages.copyButton.manual,
     message: messages.copyButton.manualMessage,
   };
+  const version = offeredBuild?.shortVersion ?? t.versionPlaceholder;
+  const date = offeredBuild?.pubDate ? formatDate(offeredBuild.pubDate, locale) : t.datePlaceholder;
   const size = offeredBuild?.lengthBytes
     ? format(t.sizeValue, { size: formatMegabytes(offeredBuild.lengthBytes, locale) })
     : t.sizePlaceholder;
-  const beta = offeredBuild?.betaNumber;
   // The .dmg keeps its release asset name, so the command names the file the browser saved.
   const checksumCommand = `shasum -a 256 ~/Downloads/${
     offeredBuild ? downloadUrl.slice(downloadUrl.lastIndexOf("/") + 1) : t.fileNamePlaceholder
   }`;
+  const beta = offeredBuild?.betaNumber;
   return (
     <section id="download">
-      <div
-        className={`mx-auto box-border flex max-w-[768px] flex-col items-center gap-6 text-center ${homePadding}`}
-      >
-        <div data-reveal className="flex flex-col items-center gap-6">
-          <AppIcon size={112} marksLand />
-          <HomeHeading title={t.title} titleTail={t.titleTail} />
-        </div>
-        <DownloadButton
-          {...props}
-          className="box-border inline-flex min-h-16 items-center justify-center gap-3 rounded-full border-0 bg-action px-10 text-xl font-bold text-on-action no-underline"
+      <div className="mx-auto box-content flex max-w-[1120px] flex-col gap-10 px-6 py-[clamp(72px,9.4vw,120px)]">
+        <SectionHeading eyebrow={t.eyebrow} title={t.title} titleTail={t.titleTail} />
+        <div
+          data-reveal
+          className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,320px),1fr))] items-center gap-10 rounded-[32px] border border-ink/10 bg-card p-[clamp(20px,5vw,56px)]"
         >
-          {t.dmg}
-        </DownloadButton>
-        <p className={`${note} phone:block`}>{messages.sendToMac.note}</p>
-        <p className={`${note} other-computer:block`}>{messages.copyLink.macOnly}</p>
-        {/* On another computer the file itself, to carry to a Mac. */}
-        <a
-          href={downloadUrl}
-          onClick={() => track("download_click", { locale })}
-          className={`hidden min-h-12 items-center gap-2.5 rounded-full bg-ink/8 px-6 text-base font-semibold text-ink no-underline other-computer:inline-flex ${press}`}
-        >
-          <DownloadIcon />
-          {t.dmg}
-        </a>
-        <p className="m-0 text-[17px] leading-relaxed text-balance text-slate">
-          {format(t.requirements, { size })}
-          <br />
-          {beta === undefined
-            ? format(t.stable, { version: offeredBuild?.shortVersion ?? t.versionPlaceholder })
-            : format(t.beta, { beta })}
-        </p>
-        <details ref={details} className="other-ways w-full">
-          <summary className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-base font-bold text-ink">
-            {t.otherWays}
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 14 14"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
+          <div className="col-[1/-1] hidden flex-col gap-3 phone:flex">
+            <SendToMacButton
+              messages={messages}
+              pageUrl={pageUrl}
+              className="box-border inline-flex h-14 items-center justify-center gap-2.5 rounded-full border-0 bg-action px-7 text-lg font-bold text-on-action"
+            />
+            <span className="text-[15px] leading-normal text-pretty text-slate">
+              {messages.sendToMac.note}
+            </span>
+          </div>
+          <div className="col-[1/-1] hidden flex-col items-start gap-3 rounded-2xl bg-mist p-4 other-computer:flex">
+            <span className="text-[15px] leading-normal font-semibold text-charcoal">
+              {messages.copyLink.macOnly}
+            </span>
+            <CopyButton
+              text={pageUrl}
+              copiedLabel={messages.copyLink.copied}
+              copiedMessage={messages.copyLink.copied}
+              checkSize={18}
+              className="box-border inline-flex cursor-pointer items-center gap-2.5 rounded-full border-0 bg-action px-6 py-[13px] text-base font-bold text-on-action"
             >
-              <path d="M3 5l4 4 4-4" />
-            </svg>
-          </summary>
-          <div className="flex flex-col gap-3.5 pt-3.5 text-left text-[15px] leading-[1.55] text-slate">
+              <LinkIcon />
+              {messages.copyLink.label}
+            </CopyButton>
+          </div>
+          <div className="flex min-w-0 flex-col gap-[18px]">
+            <div className="flex items-center gap-4">
+              <AppIcon size={72} marksLand />
+              <div className="flex flex-col gap-0.5">
+                <span className="text-3xl font-extrabold text-charcoal">
+                  {beta === undefined
+                    ? format(t.name, { version })
+                    : format(t.nameBeta, { version, beta })}
+                </span>
+                <span className="text-sm text-muted">{format(t.released, { size, date })}</span>
+              </div>
+            </div>
+            <span className="text-[15px] leading-relaxed text-slate">{t.requirements}</span>
+            {beta === undefined ? null : (
+              <span className="text-[15px] leading-relaxed font-semibold text-charcoal">
+                {t.beta}
+              </span>
+            )}
+            <div className="flex flex-wrap gap-3">
+              <span className="contents non-mac:hidden">
+                <DownloadButton
+                  {...props}
+                  className="box-border inline-flex items-center gap-2.5 rounded-full bg-action px-7 py-[15px] text-base font-bold text-on-action no-underline"
+                >
+                  {t.dmg}
+                </DownloadButton>
+              </span>
+              {/* On another computer the file itself, to carry to a Mac. */}
+              <a
+                href={downloadUrl}
+                onClick={() => track("download_click", { locale })}
+                className={`hidden items-center gap-2.5 rounded-full bg-ink/8 px-6 py-[15px] text-base font-semibold text-ink no-underline other-computer:inline-flex ${press}`}
+              >
+                <DownloadIcon />
+                {t.dmg}
+              </a>
+              <a
+                href={releasesUrl}
+                className={`inline-flex items-center rounded-full bg-ink/8 px-6 py-[15px] text-base font-semibold text-ink no-underline ${press}`}
+              >
+                {t.history}
+              </a>
+            </div>
+          </div>
+          <div className="flex min-w-0 flex-col gap-3.5">
             {homebrewCask ? (
               <div id="homebrew" className="flex flex-col gap-3.5">
-                <h3 className={heading}>{t.homebrewTitle}</h3>
-                <div className={commandRow}>
-                  <code ref={homebrewCode} className={command}>
+                <span className="text-sm font-bold text-charcoal">{t.homebrewTitle}</span>
+                <div className="flex items-center rounded-2xl bg-than py-3.5 pr-3.5 pl-5">
+                  <code
+                    ref={homebrewCode}
+                    className="command-line flex-auto py-[5px] font-mono text-[13px] leading-normal text-cream [--fade:16px]"
+                  >
                     {homebrewCommand}
                   </code>
                   <CopyButton
@@ -123,35 +132,57 @@ export function Download(props: SectionProps) {
                     manual={{ target: homebrewCode, ...manualLabels }}
                     ariaLabel={t.homebrewCopyLabel}
                     onCopied={() => track("homebrew_copy", { locale })}
-                    className={copy}
+                    className="box-border inline-flex h-[34px] flex-none cursor-pointer items-center gap-[5px] rounded-full border-0 bg-cream/14 px-3.5 text-sm font-semibold text-cream hover:bg-cream/22"
                   >
                     {t.homebrewCopy}
                   </CopyButton>
                 </div>
               </div>
             ) : null}
-            <h3 className={heading}>{t.checksumLabel}</h3>
-            <code className="block rounded-[14px] bg-card px-[18px] py-3.5 font-mono text-sm leading-[1.55] wrap-anywhere text-charcoal">
-              {checksum ?? t.checksumPlaceholder}
-            </code>
-            <p className="m-0">{t.verifiableText}</p>
-            <div className={commandRow}>
-              <code ref={checksumCode} className={command}>
-                {checksumCommand}
+            <div className="flex min-w-0 flex-col gap-1">
+              <span className="text-xs font-semibold tracking-[0.3px] text-muted">
+                {t.checksumLabel}
+              </span>
+              <code className="max-w-[32ch] font-mono text-xs leading-normal wrap-anywhere text-slate">
+                {checksum ?? t.checksumPlaceholder}
               </code>
+            </div>
+            <div className="flex flex-col gap-1 border-t border-ink/10 pt-3.5">
+              <span className="text-sm font-bold text-charcoal">{t.verifiableTitle}</span>
+              <span className="text-sm leading-normal text-slate">{t.verifiableText}</span>
+              <div className="mt-1.5 box-border inline-flex max-w-full items-center self-start rounded-full bg-ink/6 py-[3px] pr-[3px] pl-3">
+                <code
+                  ref={checksumCode}
+                  className="command-line font-mono text-[13px] leading-normal text-ink"
+                >
+                  {checksumCommand}
+                </code>
+                <CopyButton
+                  text={checksumCommand}
+                  copiedLabel=""
+                  copiedMessage={t.checksumCopied}
+                  manual={{ target: checksumCode, ...manualLabels }}
+                  ariaLabel={t.checksumCopyLabel}
+                  className="box-border inline-flex h-[26px] flex-none cursor-pointer items-center gap-[5px] rounded-full border-0 bg-ink/10 px-[11px] text-[13px] font-semibold text-ink hover:bg-ink/16"
+                >
+                  {t.homebrewCopy}
+                </CopyButton>
+              </div>
+            </div>
+            <div className="rounded-2xl bg-mist px-4 py-3.5 text-sm leading-normal text-slate non-mac:hidden">
+              {t.otherDeviceBefore}
               <CopyButton
-                text={checksumCommand}
-                copiedLabel=""
-                copiedMessage={t.checksumCopied}
-                manual={{ target: checksumCode, ...manualLabels }}
-                ariaLabel={t.checksumCopyLabel}
-                className={copy}
+                text={pageUrl}
+                copiedMessage={messages.copyLink.copied}
+                checkSize={14}
+                className="cursor-pointer border-0 bg-transparent p-0 font-bold text-ink underline"
               >
-                {t.homebrewCopy}
+                {t.otherDeviceLink}
               </CopyButton>
+              {t.otherDeviceAfter}
             </div>
           </div>
-        </details>
+        </div>
       </div>
     </section>
   );

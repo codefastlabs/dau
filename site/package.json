@@ -6,8 +6,6 @@
     "#site/*": "./*",
     "#tools/*": "./tools/*.ts",
     "#i18n/*": "./src/i18n/*.ts",
-    "#links": "./src/links.ts",
-    "#data/site-map": "./src/data/site-map.ts",
     "#*": [
       "./src/*",
       "./src/*.ts",
