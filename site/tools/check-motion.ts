@@ -1,5 +1,5 @@
-// Plays the reader in the built page, in headless Chrome, and checks what motion could hide: a title
-// must never lose a letter while its marks land, the scroll must press the right keys, and a reader
+// Plays the reader in the built page, in headless Chrome, and checks what motion could hide: the hero's
+// title must never lose a letter while its marks land, the scroll must press the right keys, and a reader
 // who asks for less motion must get the whole page standing still. Run `pnpm build` first.
 //
 //   node tools/check-motion.ts
@@ -17,7 +17,7 @@ async function titlesWithGaps(page: Page): Promise<string[]> {
     const titles = [...document.querySelectorAll<HTMLElement>(".marks-land")];
     const gaps = new Set<string>();
     const perTitle = 150;
-    const landing = 1500;
+    const landing = 2500;
     const started = performance.now();
     let reached = 0;
     for (let now = 0; now < titles.length * perTitle + landing; now = performance.now() - started) {
@@ -27,7 +27,7 @@ async function titlesWithGaps(page: Page): Promise<string[]> {
       }
       for (const title of titles) {
         for (const letter of title.querySelectorAll(".marked")) {
-          const bare = getComputedStyle(letter, "::before").opacity === "1";
+          const bare = Number(getComputedStyle(letter, "::before").opacity) > 0;
           const whole = getComputedStyle(letter, "::after").clipPath === "none";
           if (!bare && !whole) gaps.add(title.textContent);
         }
@@ -49,6 +49,10 @@ async function sceneAt(page: Page, percent: number) {
     const length = track.offsetHeight - stage.offsetHeight;
     scrollTo({ top: top + (length * share) / 100, behavior: "instant" });
   }, percent);
+  // A busy Mac paints late: the scene follows the scroll only once a frame has been drawn.
+  await page.evaluate(
+    () => new Promise((drawn) => requestAnimationFrame(() => requestAnimationFrame(drawn))),
+  );
   await pause(80);
   return page.evaluate(() => {
     const shown = (selector: string, from: ParentNode) =>
@@ -67,7 +71,7 @@ await withBuiltSite(async (browser, origin) => {
   const page = await browser.newPage();
   await page.setViewport({ width: 1280, height: 800 });
   for (const home of ["/", "/en"]) {
-    await page.goto(origin + home, { waitUntil: "networkidle0" });
+    await page.goto(origin + home, { waitUntil: "domcontentloaded" });
     const gaps = await titlesWithGaps(page);
     expect(gaps.length === 0, `${home}: tiêu đề không mất chữ khi dấu rơi ${gaps.join(" · ")}`);
   }

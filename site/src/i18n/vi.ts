@@ -128,6 +128,38 @@ export const vi = {
     easyTitle: "Cài cho bố mẹ cũng dễ",
     easyText:
       "Dấu cài vào máy như bàn phím tiếng Việt có sẵn của macOS. Chữ bạn gõ không ra khỏi máy.",
+    more: [
+      {
+        id: "methods",
+        title: "Gõ kiểu bạn đã quen",
+        text: "Chọn Telex, VNI hay Telex đơn giản rồi gõ thử ngay trong cửa sổ cài đặt.",
+      },
+      {
+        id: "tone",
+        title: "Dấu kiểu mới hay kiểu cũ",
+        text: "Bạn quen viết “hoà” hay “hòa”? Chọn một lần, Dấu luôn đặt dấu theo ý bạn.",
+      },
+      {
+        id: "capitals",
+        title: "Tự viết hoa đầu câu",
+        text: "Bật lên thì câu mới tự có chữ hoa. Ứng dụng viết mã vẫn giữ nguyên chữ thường.",
+      },
+      {
+        id: "shortcuts",
+        title: "Gõ tắt phụ âm",
+        text: "Bật lên thì gõ f thay cho ph, gõ h cuối từ thay cho nh: “nhah” ra “nhanh”.",
+      },
+      {
+        id: "period",
+        title: "Hai dấu cách thành dấu chấm",
+        text: "Gõ dấu cách hai lần để kết câu, theo đúng cài đặt bàn phím của macOS.",
+      },
+      {
+        id: "apps",
+        title: "Chỉnh riêng từng ứng dụng",
+        text: "Bật gạch chân cho một ứng dụng thì các ứng dụng khác vẫn như cũ.",
+      },
+    ],
   },
   app: {
     eyebrow: "Cài đặt",
@@ -297,7 +329,7 @@ export const vi = {
     eyebrow: "Ứng dụng đã gõ thử",
     title: "Ứng dụng bạn dùng,",
     titleTail: " Dấu gõ đúng chưa?",
-    lead: "Cách làm ấy chỉ có ích khi gõ đúng trong ứng dụng của bạn. Đã gõ thử {total} ứng dụng: {right} đúng ngay, {underline} cần bật gạch chân",
+    lead: "Cách làm ấy chỉ có ích khi gõ đúng trong ứng dụng của bạn. Đã gõ thử {total} ứng dụng: {right} đúng ngay, {underline} đúng khi bật gạch chân",
     categories: {
       browsers: "Trình duyệt",
       messaging: "Thư và tin nhắn",
@@ -309,12 +341,10 @@ export const vi = {
     },
     right: "gõ đúng",
     underline: "cần bật gạch chân",
-    untestedTitle: "Chưa gõ thử",
-    untestedText: "{apps} và nhiều ứng dụng nữa. Bạn cứ dùng thử, gặp chữ sai thì báo để Dấu sửa.",
-    reportLink: "Báo ứng dụng gõ sai",
-    underlineBefore: "Bật gạch chân thì từ đang gõ có nét gạch dưới, như ",
-    underlineAfter:
-      ", cho tới khi gõ xong. Bạn bật một lần cho từng ứng dụng, trong cửa sổ cài đặt của Dấu.",
+    underlineTitle: "Bật gạch chân thế nào?",
+    underlineBefore:
+      "Bạn bật một lần trong cửa sổ cài đặt của Dấu là gõ đúng. Từ đang gõ có nét gạch dưới, như ",
+    underlineAfter: ", rồi nét đó mất đi khi bạn gõ xong từ.",
     underlineInBrowser: " Với {apps}, bạn bật cho trình duyệt đang dùng.",
     conditions: "Gõ thử trên macOS {macOS}, cập nhật ngày {date}.",
     conditionsLink: "Xem cách gõ thử",
@@ -347,10 +377,6 @@ export const vi = {
       busy: "Máy đang chạy hết công suất",
     },
     rightCount: "đúng {right}/{total} nơi",
-    wrongIn: "sai ở {apps}",
-    notTyped: "{count} nơi chưa gõ",
-    undoRedoReason:
-      "Ở Ghi chú, lệnh làm lại không trả về chữ vừa hoàn tác, kể cả khi gõ bằng bàn phím Telex có sẵn của macOS.",
     typedOn: "Gõ ngày {date} trên {machine}.",
     speedTitle: "Dấu xong việc trước khi bạn gõ phím kế tiếp",
     speedText:

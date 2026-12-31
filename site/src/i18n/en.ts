@@ -128,6 +128,38 @@ export const en = {
     easyTitle: "Easy to set up for your parents, too",
     easyText:
       "Dấu installs like the Vietnamese keyboard that comes with macOS. What you type never leaves your Mac.",
+    more: [
+      {
+        id: "methods",
+        title: "The typing method you know",
+        text: "Pick Telex, VNI or Simple Telex and try it right in the settings window.",
+      },
+      {
+        id: "tone",
+        title: "Modern or classic marks",
+        text: "Do you write “hoà” or “hòa”? Choose once, and Dấu always places the mark your way.",
+      },
+      {
+        id: "capitals",
+        title: "Capitals at the start of sentences",
+        text: "Turn it on and each new sentence gets its capital. Code editors keep your lowercase.",
+      },
+      {
+        id: "shortcuts",
+        title: "Consonant shortcuts",
+        text: "Turn them on to type f for ph, or h for nh at the end of a word: “nhah” gives “nhanh”.",
+      },
+      {
+        id: "period",
+        title: "Two spaces make a period",
+        text: "Press Space twice to end a sentence, following the keyboard setting of macOS.",
+      },
+      {
+        id: "apps",
+        title: "Settings for a single app",
+        text: "Turn on underline for one app, and the others stay as they are.",
+      },
+    ],
   },
   app: {
     eyebrow: "Settings",
@@ -311,12 +343,10 @@ export const en = {
     },
     right: "types right",
     underline: "needs underline on",
-    untestedTitle: "Not tested yet",
-    untestedText:
-      "{apps} and many more. Give Dấu a try there, and if a word comes out wrong, report it so it can be fixed.",
-    reportLink: "Report a typing problem",
-    underlineBefore: "With underline on, the word you’re typing is underlined, like ",
-    underlineAfter: ", until you finish it. You turn it on once per app, in Dấu’s settings window.",
+    underlineTitle: "How do I turn underline on?",
+    underlineBefore:
+      "Turn it on once in Dấu’s settings window and the app types right. The word you’re typing is underlined, like ",
+    underlineAfter: ", until you finish it.",
     underlineInBrowser: " For {apps}, turn it on for your browser.",
     conditions: "Tested on macOS {macOS}, updated {date}.",
     conditionsLink: "See how Dấu is tested",
@@ -349,10 +379,6 @@ export const en = {
       busy: "While the Mac runs flat out",
     },
     rightCount: "right in {right} of {total}",
-    wrongIn: "wrong in {apps}",
-    notTyped: "{count} places not typed",
-    undoRedoReason:
-      "In Notes, Redo doesn’t bring back the text just undone, with the built-in Telex keyboard of macOS as well.",
     typedOn: "Typed {date} on an {machine}.",
     speedTitle: "Dấu is done before you press the next key",
     speedText:

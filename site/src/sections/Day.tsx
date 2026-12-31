@@ -175,6 +175,43 @@ function Typed({
   );
 }
 
+const shortcut = typingExample("day-shortcut-pho");
+
+/** What each further feature gives, as text the reader recognizes at a glance. */
+const samples: Record<string, ReactNode> = {
+  methods: "Telex · VNI",
+  tone: "hoà · hòa",
+  capitals: (
+    <>
+      <span className="text-vermilion">C</span>ảm ơn bạn.
+    </>
+  ),
+  shortcuts: `${typingFrames(shortcut).at(-2)} → ${shortcut.expected.trim()}`,
+  period: "Xong.",
+  apps: <span className="border-b-2 border-current">Việt</span>,
+};
+
+/** The features that need a line each: what it gives, its name and when it applies. */
+function MoreFeatures({ t }: { t: SectionProps["messages"]["day"] }) {
+  return (
+    <ul className="m-0 grid list-none grid-cols-1 gap-x-10 p-0 min-[620px]:grid-cols-2 min-[960px]:grid-cols-3">
+      {t.more.map(({ id, title, text }) => (
+        <li key={id} className="border-t border-ink/12 py-6">
+          <span
+            lang="vi"
+            aria-hidden="true"
+            className="block text-[26px] leading-[1.35] font-bold text-ink"
+          >
+            {samples[id]}
+          </span>
+          <h3 className="m-0 mt-2.5 text-[18px] leading-[1.4] font-bold text-charcoal">{title}</h3>
+          <p className="m-0 mt-1 text-base leading-[1.55] text-pretty text-slate">{text}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** A day with Dấu: four cards, each at a time of day, with the animated part of its model. */
 export function Day({ messages }: SectionProps) {
   const t = messages.day;
@@ -231,6 +268,7 @@ export function Day({ messages }: SectionProps) {
       <div className="-mt-6 flex justify-end">
         <PauseButton messages={messages} />
       </div>
+      <MoreFeatures t={t} />
     </Section>
   );
 }

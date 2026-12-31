@@ -9,6 +9,7 @@ struct WebsiteExamplesTests {
     struct Example: Decodable, Sendable, CustomTestStringConvertible {
         struct Settings: Decodable, Sendable {
             let tonePlacement: String?
+            let consonantShortcuts: Bool?
         }
 
         let id: String
@@ -25,6 +26,7 @@ struct WebsiteExamplesTests {
             var options = EngineOptions()
             options.inputMethod = method == "vni" ? .vni : .telex
             if settings?.tonePlacement == "classic" { options.tonePlacement = .classic }
+            if settings?.consonantShortcuts == true { options.advanced = .consonantShortcuts }
             return options
         }
     }

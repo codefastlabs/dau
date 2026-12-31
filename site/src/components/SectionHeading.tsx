@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
-import { countMarks, MarkedText } from "#components/MarkedText";
 
-/** Eyebrow, title and lead that open every section; the title's marks land as it comes into view. */
+/** Eyebrow, title and lead that open every section. */
 export function SectionHeading({
   eyebrow,
   title,
@@ -29,13 +28,11 @@ export function SectionHeading({
         {eyebrow}
       </span>
       <h2
-        className={`marks-land m-0 max-w-[940px] text-[clamp(32px,4.2vw,48px)] leading-[1.22] font-extrabold tracking-[-1px] ${balanced ? "text-balance" : ""} ${onInk ? "text-cream" : "text-charcoal"}`}
+        className={`m-0 max-w-[940px] text-[clamp(32px,4.2vw,48px)] leading-[1.22] font-extrabold tracking-[-1px] ${balanced ? "text-balance" : ""} ${onInk ? "text-cream" : "text-charcoal"}`}
       >
-        <MarkedText text={title} />
+        {title}
         {titleTail ? (
-          <span className={onInk ? "text-ink-pale" : "text-title-tail"}>
-            <MarkedText text={titleTail} from={countMarks(title)} />
-          </span>
+          <span className={onInk ? "text-ink-pale" : "text-title-tail"}>{titleTail}</span>
         ) : null}
       </h2>
       {lead ? (

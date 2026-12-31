@@ -9,12 +9,11 @@ import {
   measuredAppGroups,
   releaseRuns,
   underlinedWebApps,
-  untestedApps,
   verifiedMacOS,
 } from "#data/site-data";
 import type { AppCategory, AppResult } from "#data/compatibility";
 import { format, joinList } from "#i18n/locale";
-import { compatibilityListUrl, reportTypingUrl } from "#links";
+import { compatibilityListUrl } from "#links";
 import type { SectionProps } from "#sections/context";
 import { formatDate } from "#sections/formatting";
 
@@ -139,27 +138,19 @@ export function Measured({ locale, messages }: SectionProps) {
           </li>
         ))}
         <li className={`${card} gap-2.5 border-[1.5px] border-dashed border-ink/30`}>
-          <span className="text-base leading-tight font-bold text-ink">{t.untestedTitle}</span>
-          <p className="m-0 text-[15px] leading-normal text-slate">
-            {format(t.untestedText, {
-              apps: untestedApps.map(({ name, label }) => label?.[locale] ?? name).join(", "),
-            })}
+          <span className="text-base leading-tight font-bold text-ink">{t.underlineTitle}</span>
+          <p className="m-0 text-[15px] leading-[1.55] text-slate">
+            {t.underlineBefore}
+            <span lang="vi" className="border-b-2 border-ink pb-px font-semibold text-charcoal">
+              Việt
+            </span>
+            {t.underlineAfter}
+            {underlinedInBrowser.length > 0 &&
+              format(t.underlineInBrowser, { apps: joinList(underlinedInBrowser, locale) })}
           </p>
-          <a href={reportTypingUrl} className="text-[15px] font-bold text-ink underline">
-            {t.reportLink}
-          </a>
         </li>
       </ul>
-      <div data-reveal className="flex max-w-[760px] flex-col gap-2">
-        <p className="m-0 text-[clamp(16px,1.33vw,17px)] leading-[1.55] text-slate">
-          {t.underlineBefore}
-          <span lang="vi" className="border-b-2 border-ink pb-px font-semibold text-charcoal">
-            Việt
-          </span>
-          {t.underlineAfter}
-          {underlinedInBrowser.length > 0 &&
-            format(t.underlineInBrowser, { apps: joinList(underlinedInBrowser, locale) })}
-        </p>
+      <div data-reveal>
         <p className="m-0 text-sm leading-normal text-muted">
           {format(t.conditions, { macOS: verifiedMacOS, date: formatDate(appListUpdated, locale) })}{" "}
           <a

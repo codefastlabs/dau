@@ -80,33 +80,19 @@ function Moments({
 }) {
   const t = messages.tests;
   const moments = momentResults(typing.cases);
-  const placeCount = typedPlaces(typing.cases).length;
-  const redoFailsInNotes = moments.some(
-    ({ id, places }) =>
-      id === "undoRedo" && places.some(({ app, right }) => app === "notes" && !right),
-  );
   const dates = [...new Set([typing.date, load.date])].sort();
   return (
     <div data-reveal className={card}>
       <ul className="m-0 list-none p-0 min-[1024px]:grid min-[1024px]:grid-cols-2 min-[1024px]:gap-x-14">
         {moments.map(({ id, sample, places }) => {
-          const wrong = places.filter(({ right }) => !right).map(({ app }) => named(t.places, app));
-          const notTyped = placeCount - places.length;
-          const notes = [
-            wrong.length > 0 ? format(t.wrongIn, { apps: joinList(wrong, locale) }) : "",
-            notTyped > 0 ? format(t.notTyped, { count: notTyped }) : "",
-          ].filter(Boolean);
+          const right = places.filter((place) => place.right).length;
           return (
             <Moment
               key={id}
               label={named(t.moments, id)}
               sample={sample}
-              allRight={wrong.length === 0}
-              count={format(t.rightCount, {
-                right: places.length - wrong.length,
-                total: places.length,
-              })}
-              note={notes.join(", ")}
+              allRight={right === places.length}
+              count={format(t.rightCount, { right, total: places.length })}
             />
           );
         })}
@@ -119,7 +105,6 @@ function Moments({
         />
       </ul>
       <p className={`${smallPrint} mt-4 border-t border-ink/10 pt-[18px]`}>
-        {redoFailsInNotes ? `${t.undoRedoReason} ` : ""}
         {format(t.typedOn, {
           date: joinList(
             dates.map((date) => formatDate(date, locale)),

@@ -418,13 +418,8 @@ html[data-motion="paused"] {
       --marks: -20% 41%, 62% 41%, 62% 57%, -20% 57%;
     }
     .marks-land .marked {
-      --wait: calc(var(--start, 0.35s) + var(--order) * var(--apart, 30ms));
+      --wait: calc(0.35s + var(--order) * 30ms);
       -webkit-text-fill-color: transparent;
-    }
-    /* A title further down lands faster, so it is whole by the time it is read. */
-    [data-reveal] .marks-land {
-      --start: 0.38s;
-      --apart: 16ms;
     }
     .marked::before,
     .marked::after {
@@ -454,16 +449,6 @@ html[data-motion="paused"] {
         marks-fall 0.56s cubic-bezier(0.3, 1.45, 0.55, 1) var(--wait) both,
         marks-cool 0.5s ease-in calc(var(--wait) + 0.3s) both,
         marks-whole 1ms linear calc(var(--wait) + 0.9s) forwards;
-    }
-    /* A title still to come starts from its bare letters, whatever ran before the script marked it. */
-    html[data-reveal-ready] [data-reveal]:not([data-revealed]) .marks-land .marked {
-      &::before {
-        animation: none;
-      }
-      &::after {
-        animation: none;
-        opacity: 0;
-      }
     }
   }
 }
