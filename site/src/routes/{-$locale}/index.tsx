@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Suspense } from "react";
 import { localizedHead } from "#i18n/head";
 import { localeFromParam, localizedPath, messagesFor, requireLocale } from "#i18n/locale";
 import { siteOrigin } from "#links";
@@ -27,6 +28,25 @@ export const Route = createFileRoute("/{-$locale}/")({
   component: DownloadPage,
 });
 
+/**
+ * The sections after the hero, in page order. Each has its own Suspense boundary though none waits
+ * for anything: React then hydrates them one at a time instead of the whole page in one long task,
+ * which would freeze a slow phone.
+ */
+const belowTheHero = [
+  Day,
+  Why,
+  Measured,
+  Tests,
+  Privacy,
+  Download,
+  Start,
+  TypingTable,
+  App,
+  Faq,
+  Contribute,
+];
+
 function DownloadPage() {
   const { locale: param } = Route.useParams();
   const locale = localeFromParam(param);
@@ -40,17 +60,11 @@ function DownloadPage() {
       <Nav {...props} />
       <main>
         <Hero {...props} />
-        <Day {...props} />
-        <Why {...props} />
-        <Measured {...props} />
-        <Tests {...props} />
-        <Privacy {...props} />
-        <Download {...props} />
-        <Start {...props} />
-        <TypingTable {...props} />
-        <App {...props} />
-        <Faq {...props} />
-        <Contribute {...props} />
+        {belowTheHero.map((Part, index) => (
+          <Suspense key={index}>
+            <Part {...props} />
+          </Suspense>
+        ))}
       </main>
       <Footer {...props} />
     </div>

@@ -4,7 +4,7 @@
       "startServerCommand": "node tools/serve-dist.ts 4173",
       "startServerReadyPattern": "Đang phục vụ",
       "url": ["http://127.0.0.1:4173/", "http://127.0.0.1:4173/en"],
-      "numberOfRuns": 3
+      "numberOfRuns": 5
     },
     "assert": {
       "assertions": {
