@@ -826,14 +826,14 @@
       "x": 18480,
       "y": 660,
       "w": 390,
-      "h": 804,
+      "h": 830,
       "page": "website",
       "title": "Hero · điện thoại",
       "expand": "fill"
     },
     "WebsiteDayMobile.dc.html": {
       "x": 18480,
-      "y": 1544,
+      "y": 1570,
       "w": 390,
       "h": 2266,
       "page": "website",
@@ -842,7 +842,7 @@
     },
     "WebsiteWhyMobile.dc.html": {
       "x": 18480,
-      "y": 3890,
+      "y": 3916,
       "w": 390,
       "h": 1633,
       "page": "website",
@@ -851,7 +851,7 @@
     },
     "WebsiteMeasuredMobile.dc.html": {
       "x": 18480,
-      "y": 5603,
+      "y": 5629,
       "w": 390,
       "h": 2365,
       "page": "website",
@@ -860,7 +860,7 @@
     },
     "WebsiteTestsMobile.dc.html": {
       "x": 18480,
-      "y": 8048,
+      "y": 8074,
       "w": 390,
       "h": 2413,
       "page": "website",
@@ -869,7 +869,7 @@
     },
     "WebsitePrivacyMobile.dc.html": {
       "x": 18480,
-      "y": 10541,
+      "y": 10567,
       "w": 390,
       "h": 2189,
       "page": "website",
@@ -878,7 +878,7 @@
     },
     "WebsiteDownloadMobile.dc.html": {
       "x": 18480,
-      "y": 12810,
+      "y": 12836,
       "w": 390,
       "h": 1376,
       "page": "website",
@@ -887,7 +887,7 @@
     },
     "WebsiteStartMobile.dc.html": {
       "x": 18480,
-      "y": 14266,
+      "y": 14292,
       "w": 390,
       "h": 1144,
       "page": "website",
@@ -896,7 +896,7 @@
     },
     "WebsiteTypingTableMobile.dc.html": {
       "x": 18480,
-      "y": 15490,
+      "y": 15516,
       "w": 390,
       "h": 2663,
       "page": "website",
@@ -905,7 +905,7 @@
     },
     "WebsiteAppMobile.dc.html": {
       "x": 18480,
-      "y": 18233,
+      "y": 18259,
       "w": 390,
       "h": 1040,
       "page": "website",
@@ -914,25 +914,25 @@
     },
     "WebsiteFaqMobile.dc.html": {
       "x": 18480,
-      "y": 19353,
+      "y": 19379,
       "w": 390,
-      "h": 1293,
+      "h": 1316,
       "page": "website",
       "title": "Hỏi đáp · điện thoại",
       "expand": "fill"
     },
     "WebsiteFaqStatesMobile.dc.html": {
       "x": 18950,
-      "y": 19353,
+      "y": 19379,
       "w": 390,
-      "h": 1818,
+      "h": 1841,
       "page": "website",
       "title": "Câu về quyền mở · Hỏi đáp · điện thoại",
       "expand": "fill"
     },
     "WebsiteContributeMobile.dc.html": {
       "x": 18480,
-      "y": 21251,
+      "y": 21300,
       "w": 390,
       "h": 4287,
       "page": "website",
@@ -941,7 +941,7 @@
     },
     "ContributeTetMobile.dc.html": {
       "x": 18950,
-      "y": 21251,
+      "y": 21300,
       "w": 390,
       "h": 2396,
       "page": "website",
@@ -950,7 +950,7 @@
     },
     "WebsiteFooterMobile.dc.html": {
       "x": 18480,
-      "y": 25618,
+      "y": 25667,
       "w": 390,
       "h": 248,
       "page": "website",

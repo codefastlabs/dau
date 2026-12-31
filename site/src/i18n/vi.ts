@@ -7,7 +7,7 @@ export const vi = {
   head: {
     title: "Dấu – Bộ gõ tiếng Việt cho macOS",
     description:
-      "Gõ đến đâu, dấu về đến đó. Dấu đặt dấu ngay vào chữ bạn vừa gõ, không gạch chân, không xoá đi gõ lại. Miễn phí, mã nguồn mở.",
+      "Gõ đến đâu, dấu về đến đó. Dấu đặt dấu ngay vào chữ bạn vừa gõ, mặc định không gạch chân, không xoá đi gõ lại. Miễn phí, mã nguồn mở.",
     ogLocale: "vi_VN",
     ogImage: "/og-image.png",
     ogImageAlt: "Dấu – Bộ gõ tiếng Việt cho macOS",
@@ -50,7 +50,8 @@ export const vi = {
     eyebrowSuffix: " · Mã nguồn mở",
     title: "Gõ tiếng Việt trên máy Mac,",
     titleSecond: "chữ hiện đúng ngay khi bạn gõ.",
-    subtitle: "Không gạch chân, không phải xoá đi gõ lại. Gõ Telex hay VNI như bạn vẫn quen.",
+    subtitle:
+      "Mặc định không gạch chân, không phải xoá đi gõ lại. Gõ Telex hay VNI như bạn vẫn quen.",
     download: "Tải về miễn phí",
     apps: "Xem {count} ứng dụng đã gõ thử",
     facts: [
@@ -115,7 +116,7 @@ export const vi = {
     placementLink: "Xem cách gõ dấu",
     afternoon: "15:00 · Buổi chiều",
     afternoonContext: "# Sửa file ",
-    foreignTitle: "Gõ tiếng Anh vẫn nguyên vẹn",
+    foreignTitle: "Gõ tiếng Anh không cần đổi bàn phím",
     foreignText:
       "Những từ như “bug”, “config” hay “push” vẫn ra đúng như bạn gõ. Với từ có thể bị hiểu nhầm là tiếng Việt như “car”, gõ “r” hai lần để giữ nguyên chữ.",
     evening: "21:00 · Buổi tối",
@@ -394,9 +395,9 @@ export const vi = {
       a: "Có. Tuỳ chọn này mặc định tắt, bạn bật ở Cài đặt của Dấu › Thông minh › Tự viết hoa đầu câu. Tính năng Tự động viết hoa chữ cái đầu từ (Capitalize words automatically) của macOS bỏ sót những từ có phím cuối làm đổi chữ, như “bạn” gõ là “banj”.",
     },
     skipped: {
-      q: "Vì sao Dấu không có gõ tắt hay chuyển mã?",
+      q: "Tôi quen gõ tắt, đổi Việt/Anh theo ứng dụng thì làm thế nào?",
       intro:
-        "Một số việc macOS đã làm sẵn, số khác nằm ngoài việc gõ chữ, nên Dấu không làm. Nếu bạn đã quen dùng chúng ở bộ gõ khác, đây là cách thay:",
+        "Bạn dùng tính năng có sẵn của macOS. Dấu không làm những việc macOS đã làm sẵn hay nằm ngoài việc gõ chữ, nên đây là cách thay:",
       items: [
         {
           term: "Gõ tắt (macro):",

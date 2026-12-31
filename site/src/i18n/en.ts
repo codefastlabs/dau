@@ -7,7 +7,7 @@ export const en = {
   head: {
     title: "Dấu – Vietnamese input method for macOS",
     description:
-      "Type, and every mark falls into place. Dấu places each mark right in the word you just typed, with no underline and no deleting and retyping. Free and open source.",
+      "Type, and every mark falls into place. Dấu places each mark right in the word you just typed, with no underline by default and no deleting and retyping. Free and open source.",
     ogLocale: "en_US",
     ogImage: "/og-image-en.png",
     ogImageAlt: "Dấu – Vietnamese input method for macOS",
@@ -50,7 +50,8 @@ export const en = {
     eyebrowSuffix: " · Open source",
     title: "Type Vietnamese on your Mac,",
     titleSecond: "and get it right as you type.",
-    subtitle: "No underline, no deleting and retyping. Telex or VNI, just the way you’re used to.",
+    subtitle:
+      "No underline by default, no deleting and retyping. Telex or VNI, just the way you’re used to.",
     download: "Download for Free",
     apps: "See the {count} Tested Apps",
     facts: [
@@ -115,7 +116,7 @@ export const en = {
     placementLink: "See how to type marks",
     afternoon: "15:00 · Afternoon",
     afternoonContext: "# Sửa file ",
-    foreignTitle: "English stays intact",
+    foreignTitle: "Type English without switching",
     foreignText:
       "Words like “bug”, “config” and “push” come out exactly as you type them. For a word that could pass for Vietnamese, like “car”, press “r” twice to keep the letters.",
     evening: "21:00 · Evening",
@@ -396,9 +397,9 @@ export const en = {
       a: "Yes. The option is off by default; turn it on in Dấu’s Settings › Smart Typing › Capitalize the start of sentences. Capitalize words automatically in macOS misses the words whose last key changes a letter, such as “bạn”, typed “banj”.",
     },
     skipped: {
-      q: "Why no macros or encoding conversion?",
+      q: "I’m used to macros and per-app language switching. What do I use?",
       intro:
-        "Some of these already come with macOS and the rest fall outside typing, so Dấu leaves them out. If you’re used to them elsewhere, here’s what to use instead:",
+        "Use what macOS already has. Dấu leaves out what macOS already does and what falls outside typing, so here’s what to use instead:",
       items: [
         { term: "Macros:", text: "use Text Replacements… in System Settings › Keyboard." },
         {
